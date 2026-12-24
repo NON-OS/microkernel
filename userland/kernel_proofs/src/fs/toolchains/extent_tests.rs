@@ -22,6 +22,7 @@ use crate::proofs_8::transport_takeover::text::code;
 const IDENTIFY: &str = include_str!("../../../../../src/hardware/block_device/identify.rs");
 const SELECT: &str = include_str!("../../../../../src/hardware/block_device/select.rs");
 const ROW: &str = include_str!("../../../../../src/hardware/block_device/boot_row.rs");
+const RULE: &str = include_str!("../../../../../src/hardware/block_device/boot_row_rule.rs");
 const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
 
 #[test]
@@ -30,10 +31,11 @@ fn the_kept_disk_carries_the_tools_partition_its_table_names() {
     assert!(id.contains(&code("let tools = gpt::tools(&entries);")));
     assert!(id.contains(&code("let kept = || Found::Layout { places, tools, boot };")));
     let arms = [
-        (ROW, "(Found::Layout { places, tools, boot: named }, _) if named || boot.is_none() => { Row::Keep(places, tools) }"),
-        (ROW, "(Found::Layout { places, tools, .. }, _) => Row::Other(places, tools),"),
-        (WALK, "Row::Keep(p, t) => return Outcome::Match((b, p, t)),"),
-        (WALK, "Row::Other(p, t) => { other.get_or_insert((b, p, t)); }"),
+        (ROW, "(Found::Layout { places, tools, boot }, _) => { Asked::Layout { names_b: boot, at: (places, tools) } }"),
+        (RULE, "Asked::Layout { names_b, at } if names_b || !b_named => RowClass::Keep(at),"),
+        (RULE, "Asked::Layout { at, .. } => RowClass::Other(at),"),
+        (WALK, "Row::Keep((p, t)) => return Outcome::Match((b, p, t)),"),
+        (WALK, "Row::Other((p, t)) => { other.get_or_insert((b, p, t)); }"),
         (SELECT, "Outcome::Match(l) => decide(l),"),
     ];
     for (text, arm) in arms {
