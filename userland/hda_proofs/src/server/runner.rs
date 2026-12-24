@@ -40,6 +40,7 @@ mod stream;
 
 mod jack_lost_tests;
 mod jack_poll_tests;
+mod jack_torn_tests;
 mod pcm_tests;
 mod poll_irq_tests;
 mod queue_tests;

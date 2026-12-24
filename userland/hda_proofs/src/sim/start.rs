@@ -32,6 +32,8 @@ pub fn start(codecs: Vec<(u8, SimCodec)>) -> Sim {
     let log = Arc::new(Mutex::new(Vec::new()));
     let plugged = Arc::new(AtomicBool::new(false));
     let coefs = Arc::new(Mutex::new(HashMap::new()));
+    let unanswered = Arc::new(Mutex::new(Vec::<(u8, u8, u16)>::new()));
+    let u2 = Arc::clone(&unanswered);
     let index = Arc::new(Mutex::new(HashMap::<(u8, u8), u16>::new()));
     let consumed = Arc::new(AtomicU16::new(0));
     let produced = Arc::new(AtomicU16::new(0));
@@ -51,7 +53,12 @@ pub fn start(codecs: Vec<(u8, SimCodec)>) -> Sim {
             let cmd = c2.wrote32(c as usize * 4);
             l2.lock().unwrap().push(cmd);
             let cad = (cmd >> 28) as u8;
-            if let Some(codec) = codecs.get(&cad) {
+            let key = (cad, ((cmd >> 20) & 0x7f) as u8, ((cmd >> 8) & 0xfff) as u16);
+            let deaf = {
+                let mut u = u2.lock().unwrap();
+                u.iter().position(|&k| k == key).map(|i| u.remove(i)).is_some()
+            };
+            if let Some(codec) = codecs.get(&cad).filter(|_| !deaf) {
                 let put = |resp: u32, ex: u32| {
                     let r = (produced.load(Ordering::Acquire) + 1) & 0xff;
                     r2.present32(r as usize * 8, resp);
@@ -71,5 +78,5 @@ pub fn start(codecs: Vec<(u8, SimCodec)>) -> Sim {
         // The core given back each pass, or a hundred models starve the waits.
         std::thread::yield_now();
     });
-    Sim { bar, corb, rirb, log, plugged, coefs, _dev: dev }
+    Sim { bar, corb, rirb, log, plugged, coefs, unanswered, _dev: dev }
 }
