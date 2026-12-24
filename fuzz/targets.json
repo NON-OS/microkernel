@@ -1597,6 +1597,10 @@
     {
       "crate": "userland/uvc_proofs",
       "target": "uvc_camera"
+    },
+    {
+      "crate": "userland/hda_proofs",
+      "target": "jack_follow"
     }
   ],
   "not_in_ci": [

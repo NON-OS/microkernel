@@ -43,4 +43,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "jack_follow"
+path = "fuzz_targets/jack_follow.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
