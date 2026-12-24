@@ -33,6 +33,8 @@ pub struct Battery {
     /// The _BST faults and odd _BIF or _BIX reports already said for this
     /// battery (`bst_told`, `info_odd`).
     pub told: u8,
+    /// What could not be read and was said so (`unread_words`).
+    pub unread_said: u8,
 }
 
 #[derive(Default)]

@@ -23,6 +23,7 @@ pub mod cooling {
 }
 #[cfg(test)]
 mod battery_odd_tests;
+mod battery_unread_tests;
 #[cfg(test)]
 mod cooling_words_tests;
 #[cfg(test)]

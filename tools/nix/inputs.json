@@ -2862,6 +2862,7 @@
    "userland/capsule_acpi/src/power/levels_rule.rs",
    "userland/capsule_acpi/src/power/off",
    "userland/capsule_acpi/src/power/presence_words.rs",
+   "userland/capsule_acpi/src/power/unread_words.rs",
    "userland/capsule_acpi/src/props/wire.rs",
    "userland/capsule_acpi/src/props/wire_cursor.rs",
    "userland/capsule_acpi/src/props/wire_read.rs",

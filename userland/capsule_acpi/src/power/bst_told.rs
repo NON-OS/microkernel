@@ -18,16 +18,19 @@
 //! firmware repeats at every reading is not a line at every reading: state
 //! bits past those defined, ignored; and charging and discharging at once,
 //! a firmware fault that leaves the direction unknown; and what its _BIF
-//! or _BIX reports oddly (`info_odd`), in words a person reads.
+//! or _BIX reports oddly (`info_odd`), in words a person reads; and a
+//! battery the firmware would not let be read (`unread_words`).
 
 use super::info_odd::{odd, odd_status, words, ALL};
 use super::state::Battery;
+use super::unread_words::{due, unread, words as unread_words, AGAIN, ALL as UNREAD};
 use crate::sys::log::Line;
 
 const RESERVED: u8 = 1;
 const BOTH: u8 = 2;
 
 pub fn tell(b: &mut Battery) {
+    tell_unread(b);
     tell_info(b);
     let Some(s) = b.status else { return };
     if s.reserved != 0 && b.told & RESERVED == 0 {
@@ -50,4 +53,16 @@ fn tell_info(b: &mut Battery) {
             b.told |= bit;
         }
     }
+}
+
+fn tell_unread(b: &mut Battery) {
+    let now = unread(b.unread, b.present, b.info.is_some(), b.status.is_some());
+    let (say, again, said) = due(now, b.unread_said);
+    for bit in UNREAD.into_iter().filter(|bit| say & bit != 0) {
+        Line::new(unread_words(bit)).end();
+    }
+    if again {
+        Line::new(AGAIN).end();
+    }
+    b.unread_said = said;
 }
