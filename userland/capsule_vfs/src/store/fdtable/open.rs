@@ -76,7 +76,7 @@ impl Store {
         // at the top, so a file opened to read and append is read whole first.
         let lock = Lock::Unlocked;
         self.fds[fd_slot] = Some(OpenFd { file_idx, owner_pid, pos: 0, append, writable, lock });
-        Ok(fd_slot as u32)
+        Ok(self.next_fd(fd_slot))
     }
 
     /// Create `path` and open it, or refuse with `Exists` if it is there: O_EXCL. The store

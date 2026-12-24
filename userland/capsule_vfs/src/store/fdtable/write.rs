@@ -39,7 +39,8 @@ impl Store {
         }
         data[start..end].copy_from_slice(bytes);
         self.files[file_idx].mtime = super::time::now_ms();
-        if let Some(entry) = self.fds[fd as usize].as_mut() {
+        let at = self.slot_of(fd).ok_or(StoreError::BadFd)?;
+        if let Some(entry) = self.fds[at].as_mut() {
             entry.pos = end;
         }
         Ok(bytes.len() as u32)

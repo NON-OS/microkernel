@@ -103,6 +103,8 @@ pub(super) struct OpenFd {
 pub struct Store {
     pub(super) files: Vec<File>,
     pub(super) fds: Vec<Option<OpenFd>>,
+    /// The generation each slot was last opened in (fd_gen.rs).
+    pub(super) fd_gens: Vec<u16>,
     pub(super) journal: Vec<(u64, String)>,
     /// /pkg, the package drive, served apart from the files above.
     pub(super) pkg: crate::pkg::Pkg,
