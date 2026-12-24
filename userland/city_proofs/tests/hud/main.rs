@@ -26,6 +26,7 @@ mod contrast;
 mod contrast_dots;
 mod faults;
 mod feet_tap;
+mod give_way;
 mod keys;
 mod layout;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]

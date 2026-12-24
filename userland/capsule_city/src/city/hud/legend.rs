@@ -39,14 +39,30 @@ pub const LINES: [(u32, &str, &str); 9] = [
     (WATER_GLINT, "Agora", "other cities met over Nym"),
 ];
 
+/// The width of the panel at the scale of the display.
+pub fn width() -> u32 {
+    px(380)
+}
+
+/// The height of the panel showing `lines` of its lines.
+pub fn height(lines: usize) -> u32 {
+    pad() * 2 + px(26 + 20 * lines as u32)
+}
+
 pub fn paint(fb: &mut PaintBuffer) {
-    let (w, h) = (px(380), pad() * 2 + px(26 + 20 * LINES.len() as u32));
-    let x = margin();
-    let y = fb.height.saturating_sub(h + margin() + px(34) + super::slider::height() + px(8));
-    glass(fb, x, y, w, h);
+    let h = height(LINES.len());
+    let keys = super::keys::band(fb.width);
+    let y =
+        fb.height.saturating_sub(h + margin() + px(keys + 12) + super::slider::height() + px(8));
+    paint_lines(fb, (margin(), y), 0..LINES.len());
+}
+
+/// The lines `shown` of the legend, under its heading, its corner at `at`.
+pub fn paint_lines(fb: &mut PaintBuffer, (x, y): (u32, u32), shown: core::ops::Range<usize>) {
+    glass(fb, x, y, width(), height(shown.len()));
     fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "What you are seeing", INK, body());
-    for (i, (c, name, says)) in LINES.iter().enumerate() {
-        let ry = y + pad() + px(26 + i as u32 * 20);
+    for (i, (c, name, says)) in LINES.iter().enumerate().skip(shown.start).take(shown.len()) {
+        let ry = y + pad() + px(26 + (i - shown.start) as u32 * 20);
         dot(fb, x + pad(), ry + px(4), *c);
         fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, INK, small());
         fb.text_ttf((x + pad() + px(120)) as i32, ry as i32, says, MUTED, small());

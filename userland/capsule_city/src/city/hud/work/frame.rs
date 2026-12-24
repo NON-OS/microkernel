@@ -46,7 +46,8 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, replaying: bool) {
     let inner = w.saturating_sub(2 * margin());
     let steps = nonos_city::world::steps::steps(&city.work);
     pipeline::paint(fb, &steps, (margin(), steps_y, inner, px(STEPS_H)));
-    let slider_top = h.saturating_sub(margin() + super::super::slider::height() + px(22));
+    let keys = super::super::keys::band(w);
+    let slider_top = h.saturating_sub(margin() + super::super::slider::height() + px(keys));
     let caption_y = slider_top.saturating_sub(gap + px(CAPTION_H));
     caption_bar(fb, city, (margin(), caption_y, inner, px(CAPTION_H)));
     let main_y = steps_y + px(STEPS_H) + gap;

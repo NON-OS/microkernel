@@ -48,13 +48,30 @@ fn rows(s: &Stats) -> [(u32, &'static str, String); 7] {
     ]
 }
 
+/// How many rows the panel has.
+pub const ROWS: usize = 7;
+
+/// The height of the panel showing `rows` of its rows.
+pub fn height(rows: usize) -> u32 {
+    pad() * 2 + px(ROW * rows as u32)
+}
+
 pub fn paint(fb: &mut PaintBuffer, s: &Stats) {
     let x = fb.width.saturating_sub(width() + margin());
-    let y = margin();
+    paint_rows(fb, s, (x, margin()), 0..ROWS);
+}
+
+/// The rows `shown` of the panel, its corner at `at`.
+pub fn paint_rows(
+    fb: &mut PaintBuffer,
+    s: &Stats,
+    (x, y): (u32, u32),
+    shown: core::ops::Range<usize>,
+) {
     let list = rows(s);
-    glass(fb, x, y, width(), pad() * 2 + px(ROW * list.len() as u32));
-    for (i, (c, name, value)) in list.iter().enumerate() {
-        let ry = y + pad() + px(i as u32 * ROW);
+    glass(fb, x, y, width(), height(shown.len()));
+    for (i, (c, name, value)) in list.iter().enumerate().skip(shown.start).take(shown.len()) {
+        let ry = y + pad() + px((i - shown.start) as u32 * ROW);
         dot(fb, x + pad(), ry + px(4), *c);
         fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, MUTED, body());
         let vw = fb.measure_ttf(value, body()).max(0) as u32;

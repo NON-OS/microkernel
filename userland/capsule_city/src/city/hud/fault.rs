@@ -30,7 +30,8 @@ pub fn paint(fb: &mut PaintBuffer, fault: Fault, count: u32) {
     };
     let w = fb.measure_ttf(&text, small()).max(0) as u32 + pad() * 2;
     // Just over the time slider, which sits over the keys.
-    let y = fb.height.saturating_sub(margin() + super::slider::height() + px(22 + 8 + 28));
+    let keys = super::keys::band(fb.width);
+    let y = fb.height.saturating_sub(margin() + super::slider::height() + px(keys + 8 + 28));
     glass(fb, margin(), y, w, px(28));
     fb.text_ttf((margin() + pad()) as i32, y as i32 + off(7), &text, EMBER, small());
 }

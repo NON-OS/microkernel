@@ -28,9 +28,19 @@ use super::state::Hud;
 use super::style::*;
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
+    let r = super::layout::street(fb.width, hud.replaying.is_some(), reaches(city, hud));
+    paint_at(fb, city, hud, r);
+}
+
+/// Whether the hand of the user reaches something, so the caption is taller.
+pub fn reaches(city: &City, hud: &Hud) -> bool {
+    hand(city, hud).is_some()
+}
+
+/// The caption in the rectangle `r`.
+pub fn paint_at(fb: &mut PaintBuffer, city: &City, hud: &Hud, (x, y, w, h): super::layout::Rect) {
     let picked = hud.picked;
     let hand = hand(city, hud);
-    let (x, y, w, h) = super::layout::street(fb.width, hud.replaying.is_some(), hand.is_some());
     glass(fb, x, y, w, h);
     let keys = "Left and Right walk  ·  Tab next agent  ·  E map";
     fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, keys, MUTED, small());

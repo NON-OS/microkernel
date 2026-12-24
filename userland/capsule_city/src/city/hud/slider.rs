@@ -45,7 +45,7 @@ pub fn clock(ms: u64) -> String {
 pub fn paint(fb: &mut PaintBuffer, playhead: Playhead, b: Bounds, label: &str, replaying: bool) {
     let (x, w) = (margin(), fb.width.saturating_sub(2 * margin()));
     let h = height();
-    let y = fb.height.saturating_sub(margin() + h + px(22));
+    let y = fb.height.saturating_sub(margin() + h + px(super::keys::band(fb.width)));
     glass(fb, x, y, w, h);
     let at = playhead.moment(b);
     let (state, colour) = match playhead {

@@ -49,6 +49,9 @@ pub struct Hud {
     pub at_hall: bool,
     /// What went wrong last, shown until it is old.
     pub faults: Faults,
+    /// The page of panels shown where they do not all fit (room.rs), turned
+    /// by Page Down and Page Up, counted round the pages there are.
+    pub page: i32,
 }
 
 /// What the time slider shows: the playhead, the bounds of the tape, and what
@@ -74,6 +77,7 @@ impl Hud {
             near: false,
             at_hall: false,
             faults: Faults::default(),
+            page: 0,
         }
     }
 

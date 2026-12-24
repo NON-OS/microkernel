@@ -31,14 +31,22 @@ use super::style::*;
 const HIGH: u32 = 26;
 
 /// How much of the foot of the screen the bar, the time slider and the key
-/// line under it take together, at the scale of the display.
+/// line under it take together, at the scale of the display, on a screen
+/// wide enough for the keys on one line.
+#[cfg(test)]
 pub fn foot() -> u32 {
-    margin() + slider::height() + px(22 + 10 + HIGH + 8)
+    foot_at(u32::MAX)
+}
+
+/// The foot on a screen `width` wide, where the keys may take more lines.
+pub fn foot_at(width: u32) -> u32 {
+    margin() + slider::height() + px(super::keys::band(width) + 10 + HIGH + 8)
 }
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, scene: &Scene, owner: &Owner, picked: usize) {
     let high = px(HIGH);
-    let Some(y) = fb.height.checked_sub(margin() + slider::height() + px(22 + 10) + high) else {
+    let keys = super::keys::band(fb.width);
+    let Some(y) = fb.height.checked_sub(margin() + slider::height() + px(keys + 10) + high) else {
         return;
     };
     let (x, w) = (margin(), fb.width.saturating_sub(2 * margin()));
