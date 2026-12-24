@@ -17,6 +17,8 @@
 //! The RADIO control op (E-72): turn the radio off or on. Off freezes every
 //! transmit path (join, data plane and the between-request upkeep) so
 //! nothing leaves the air; a held session stays inert and resumes when on.
+//! The networks the scan heard are forgotten, so none is listed after on
+//! that was not heard again.
 
 use super::control::code;
 use super::station::SoftStation;
@@ -27,7 +29,10 @@ impl<R: Radio, E: Env> SoftStation<R, E> {
     /// bad request. Whether it is on now is read back by the status op.
     pub(super) fn set_radio(&mut self, body: &[u8], out: &mut [u8]) -> usize {
         match body.first() {
-            Some(0) => self.off = true,
+            Some(0) => {
+                self.off = true;
+                self.scanner.forget();
+            }
             Some(1) => self.off = false,
             _ => return code(-1, out),
         }

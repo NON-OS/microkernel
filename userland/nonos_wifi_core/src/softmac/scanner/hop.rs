@@ -32,6 +32,14 @@ impl Scanner {
         (self.plan, self.at, self.hop_at_ms) = (None, None, 0);
     }
 
+    /// Forget the networks heard, as the radio goes off: none of them may
+    /// be on the air when it is on again, and none is listed until heard
+    /// afresh. Where each was heard stays, to speed a join to it.
+    pub fn forget(&mut self) {
+        self.results = ScanResults::new();
+        self.resume();
+    }
+
     /// Where `ssid` was last heard.
     pub fn hint(&self, ssid: &[u8]) -> Option<(Band, u8)> {
         self.hints.lookup(ssid)
