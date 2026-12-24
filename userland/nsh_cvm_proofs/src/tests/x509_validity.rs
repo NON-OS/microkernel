@@ -42,7 +42,7 @@ fn the_vcek_is_refused_outside_its_validity() {
 }
 
 fn v4_pem() -> &'static [u8] {
-    let q = quote::parse(V4).ok().expect("the recorded quote parses");
+    let q = quote::parse(V4).expect("the recorded quote parses");
     sigdata::parse(q.sig_data).expect("its certification data parses").pem
 }
 

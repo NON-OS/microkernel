@@ -41,7 +41,7 @@ pub const E_IO: i32 = -5;
 /// Call `op` with `body`; the payload of the answer is copied into `out`.
 pub fn call(op: u16, body: &[u8], out: &mut [u8]) -> Result<(), i32> {
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&SHELL, Some(&mut port), None);
+    let rc = service_lookup_into(SHELL, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return Err(E_IO);
     }

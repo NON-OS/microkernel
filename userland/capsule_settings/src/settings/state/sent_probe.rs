@@ -30,7 +30,7 @@ const CALL_TIMEOUT_MS: u64 = 500;
 pub fn probe_sent() -> Sent {
     let mut sent = Sent::new();
     let mut port: u32 = 0;
-    let rc = service_lookup_into(&SERVICE, Some(&mut port), None);
+    let rc = service_lookup_into(SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         sent.asked = Asked::NoService;
         return sent;

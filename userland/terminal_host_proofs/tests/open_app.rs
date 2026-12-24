@@ -48,3 +48,12 @@ fn the_terminal_alias_still_focuses_the_service() {
     assert!(run::run(&mut state, &[b"term"]));
     assert_eq!(state.scrollback.line, b"launched");
 }
+
+#[test]
+fn tide_is_named_as_missing_from_this_image_however_it_is_typed() {
+    for typed in [&b"tide"[..], b"Tide", b"T-i_de"] {
+        let said = open_name::elsewhere(typed).expect("tide is named");
+        assert!(said.starts_with(b"tide: not on this image"), "{typed:?}");
+    }
+    assert_eq!(open_name::elsewhere(b"wallet"), None, "an app this image has is not");
+}

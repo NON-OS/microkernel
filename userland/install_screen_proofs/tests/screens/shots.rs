@@ -72,7 +72,7 @@ fn a_screen_on_its_picture_keeps_its_goldens() {
     let s = (case.make)();
     for (w, h) in [(1280, 720), (1920, 1080), (3840, 2160)] {
         let shot = full_frame(&s, w, h, Some(&picture(w, h)));
-        check(&format!("install_04_erase_picture_{w}x{h}_halved"), &shot.halved());
+        check(&format!("install_04_erase_picture_{w}x{h}_halved"), &crate::halve::halved(&shot));
     }
 }
 

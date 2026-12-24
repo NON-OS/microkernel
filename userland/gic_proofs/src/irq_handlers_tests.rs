@@ -4,8 +4,8 @@
 //! the boot CPU's own handler there and nothing else.
 
 use crate::gic::irq_handlers::{
-    holds_kernel_handler, register, register_for_capsule, unregister, unregister_for_capsule,
-    GicIrqError,
+    holds_kernel_handler, is_handled, register, register_for_capsule, unregister,
+    unregister_for_capsule, GicIrqError,
 };
 
 // Different bodies, so the two are never folded into one address.
@@ -46,4 +46,14 @@ fn a_released_line_is_no_longer_held() {
     assert!(!holds_kernel_handler(28, tick));
     assert!(register(28, other).is_ok(), "free again");
     assert!(holds_kernel_handler(28, other));
+}
+
+#[test]
+fn a_line_is_handled_while_any_owner_holds_a_handler_there() {
+    assert!(!is_handled(41), "nothing there yet");
+    assert!(register_for_capsule(41, tick).is_ok());
+    assert!(is_handled(41), "a capsule's handler counts");
+    assert!(unregister_for_capsule(41).is_ok());
+    assert!(!is_handled(41), "released");
+    assert!(!is_handled(u32::MAX), "a line past the table is never handled");
 }

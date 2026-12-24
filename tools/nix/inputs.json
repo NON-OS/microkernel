@@ -10094,6 +10094,7 @@
    "userland/setup_screen_proofs/brand_shim",
    "userland/setup_screen_proofs/libc_shim",
    "userland/setup_screen_proofs/tests/screens/golden.rs",
+   "userland/setup_screen_proofs/tests/screens/halve.rs",
    "userland/setup_screen_proofs/tests/screens/png.rs",
    "userland/setup_screen_proofs/tests/screens/shot.rs",
    "userland/toolkit"

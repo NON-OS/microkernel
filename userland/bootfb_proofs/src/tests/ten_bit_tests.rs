@@ -67,7 +67,7 @@ fn a_flush_repacks_its_rectangle_and_nothing_beside_it() {
 
 /// A `w` x `h` shadow at `stride` pixels a line, each pixel its own place.
 fn places(w: u32, h: u32, stride: u32) -> (Vec<u8>, u32, u32, u32) {
-    let bytes = (0..stride * h).flat_map(|i| (0xFF00_0000 | i * 0x010203).to_le_bytes());
+    let bytes = (0..stride * h).flat_map(|i| (0xFF00_0000 | (i * 0x010203)).to_le_bytes());
     (bytes.collect(), w, h, stride * 4)
 }
 

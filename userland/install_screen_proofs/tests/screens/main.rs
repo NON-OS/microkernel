@@ -28,6 +28,8 @@ mod deflate;
 mod esc;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
 mod golden;
+#[path = "../../../setup_screen_proofs/tests/screens/halve.rs"]
+mod halve;
 mod machine;
 mod named;
 mod own_name;

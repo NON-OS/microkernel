@@ -53,6 +53,10 @@ fn every_bundle_is_served_wherever_the_partition_starts() {
     let names: Vec<_> = a.2.iter().map(|s: &Served| (s.name.as_str(), s.chunks)).collect();
     assert_eq!(names, [("go", 1), ("rust", 4)]);
     assert!(a.2.iter().all(|s| s.entries == 1 && s.start % 4096 == 0));
+    for (p, at) in [(&near, first), (&far, moved)] {
+        let table = common::entries(&std::fs::read(p).expect("read"));
+        assert!(table.iter().any(|e| e.1 == at), "the table names the partition served at {at}");
+    }
     for p in [near, far] {
         std::fs::remove_file(p).expect("rm");
     }

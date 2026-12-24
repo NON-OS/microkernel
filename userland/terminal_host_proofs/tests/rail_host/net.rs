@@ -17,7 +17,7 @@
 //! Lease decoding and the addresses the rail shows.
 
 use crate::paint::rail_addr::{ipv4_pfx, ipv6_str, IPV4_ONLY};
-use crate::paint::rail_metric::{pair, DASH};
+use crate::paint::rail_metric::pair;
 use crate::rail::net::Net;
 use crate::rail::net_decode::decode_lease;
 use crate::rail::value::Metric;

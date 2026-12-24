@@ -35,6 +35,12 @@ pub mod player {
         /// JPEG of that size would fill it, or refuses a short buffer.
         pub struct FrameDecoder;
 
+        impl Default for FrameDecoder {
+            fn default() -> Self {
+                Self::new()
+            }
+        }
+
         impl FrameDecoder {
             pub fn new() -> FrameDecoder {
                 FrameDecoder

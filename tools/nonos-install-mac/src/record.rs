@@ -37,6 +37,8 @@ impl Record {
         }
     }
 
+    /// The area to set, for the partition flows alone (src/main.rs).
+    #[cfg(feature = "partition")]
     pub fn area_mut(&mut self, area: Area) -> &mut Option<String> {
         match area {
             Area::Boot => &mut self.boot,

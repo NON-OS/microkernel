@@ -20,6 +20,12 @@ pub mod sync {
 pub mod serial {
     pub struct Line;
 
+    impl Default for Line {
+        fn default() -> Self {
+            Self::new()
+        }
+    }
+
     impl Line {
         pub fn new() -> Self {
             Self

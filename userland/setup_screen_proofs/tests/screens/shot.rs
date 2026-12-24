@@ -21,19 +21,3 @@ pub struct Shot {
     pub h: u32,
     pub px: Vec<u32>,
 }
-
-impl Shot {
-    /// At half its size, each pixel the mean of four: what a golden of a
-    /// frame with the picture in it is kept as, a quarter of the bytes.
-    pub fn halved(&self) -> Self {
-        let (w, h) = (self.w / 2, self.h / 2);
-        let at = |x: u32, y: u32| self.px[(y * self.w + x) as usize];
-        let mean = |x: u32, y: u32| {
-            let four = [at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)];
-            let channel = |s: u32| four.iter().map(|p| p >> s & 0xFF).sum::<u32>() / 4 << s;
-            0xFF00_0000 | channel(16) | channel(8) | channel(0)
-        };
-        let px = (0..h).flat_map(|y| (0..w).map(move |x| mean(2 * x, 2 * y))).collect();
-        Self { w, h, px }
-    }
-}
