@@ -16,16 +16,18 @@
 
 //! Running a line's blocks. Each node is gated on the status before it by
 //! its connector; a block's status is its last command's. An `if` with no
-//! branch taken is 0. `for` sets its name to each word in turn. `while`
-//! stops when its condition fails, after `MAX_ROUNDS` rounds, or when the
-//! line's steps run out; the last two fail. Every loop round is charged a
+//! branch taken is 0. `for` sets its name to each word in turn, wildcards
+//! expanded. `while` stops when its condition fails, after `MAX_ROUNDS`
+//! rounds, or when the line's steps run out; the last two fail. Every loop round is charged a
 //! step, so a loop with nothing in it is held to the line's steps too.
 
 use super::script::Node;
 use super::{Run, MAX_ROUNDS, VAR_REFUSED};
 use crate::expand::expand;
+use crate::glob::glob_line;
 use crate::parse::{parse, TOO_MANY};
 use crate::statements::Conn;
+use alloc::vec::Vec;
 
 impl Run<'_> {
     pub(super) fn block(&mut self, nodes: &[(Conn, Node<'_>)]) -> i32 {
@@ -62,6 +64,7 @@ impl Run<'_> {
 
     fn each(&mut self, name: &[u8], words: &[u8], body: &[(Conn, Node<'_>)]) -> i32 {
         let line = expand(words, &self.s.vars, self.s.last_status);
+        let Some(line) = self.globbed(&line) else { return 1 };
         let argv = parse(&line);
         if argv.cut {
             self.out.writeln(TOO_MANY);
@@ -82,6 +85,18 @@ impl Run<'_> {
             status = self.block(body);
         }
         status
+    }
+
+    /// `line` with each unquoted wildcard word replaced by the paths the
+    /// host lists for it; None, the bound said, when a pattern passes it.
+    pub(super) fn globbed(&mut self, line: &[u8]) -> Option<Vec<u8>> {
+        match glob_line(line, &mut |dir| self.host.list_dir(dir)) {
+            Ok(globbed) => Some(globbed),
+            Err(msg) => {
+                self.out.writeln(msg);
+                None
+            }
+        }
     }
 
     fn rounds(&mut self, cond: &[(Conn, Node<'_>)], body: &[(Conn, Node<'_>)]) -> i32 {

@@ -17,8 +17,8 @@
 //! A headless shell session: what an nsh session runs a typed line through.
 //! A line is split into statements (`;`, `&&`, `||`), read into its
 //! control flow (`if`/`then`/`else`/`fi`, `for`/`in`/`do`/`done`,
-//! `while`/`do`/`done`), and each simple command is alias- and
-//! `$NAME`-expanded only when it runs, so a loop's variable is read afresh
+//! `while`/`do`/`done`), and each simple command is alias-, `$NAME`- and
+//! wildcard-expanded only when it runs, so a loop variable is read afresh
 //! each round. A command runs the shared builtins or, after a `|`, the
 //! shared pipe filters. Every line is held to `MAX_STEPS` commands and every
 //! `while` to `MAX_ROUNDS` rounds, so no line runs without end.

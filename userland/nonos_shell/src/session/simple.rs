@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One simple command: its aliases and `$NAME`s expanded as it runs, its
-//! words read, and either one builtin run or, through `|`, a builtin whose
+//! One simple command: its aliases, `$NAME`s and wildcards expanded as it
+//! runs, its words read, and either one builtin run or, through `|`, a builtin whose
 //! lines then pass the shared pipe filters in turn. File redirects need a
 //! filesystem this shell does not hold and are refused.
 
@@ -45,6 +45,7 @@ impl Run<'_> {
         }
         let aliased = alias_expand(body, &self.s.aliases);
         let line = expand(&aliased, &self.s.vars, self.s.last_status);
+        let Some(line) = self.globbed(&line) else { return 1 };
         let argv = parse(&line);
         if argv.cut {
             self.out.writeln(TOO_MANY);

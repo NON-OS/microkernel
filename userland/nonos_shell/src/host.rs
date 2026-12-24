@@ -23,6 +23,7 @@
 //! None: a builtin whose host cannot answer says so and fails, it never
 //! guesses.
 
+use crate::glob::Listed;
 use alloc::vec::Vec;
 
 mod facts;
@@ -87,5 +88,11 @@ pub trait Host {
     /// it could not.
     fn write_file(&mut self, _path: &[u8], _bytes: &[u8]) -> bool {
         false
+    }
+    /// The entries of `dir`, named as a word spells it (`""` for the
+    /// working directory), that a wildcard is matched against. A host with
+    /// no filesystem lists nothing, so every pattern stays as typed.
+    fn list_dir(&mut self, _dir: &[u8]) -> Listed {
+        Vec::new()
     }
 }

@@ -73,3 +73,21 @@ fn read_takes_what_popen_writes() {
 fn lines_run_in_one_session() {
     assert_eq!(sh("a=1\necho $a\n\nexit 4\necho no", vec![]), (4, vec!["1".into()]));
 }
+
+/// sh lists a real directory for a wildcard, hidden names and quoted words
+/// kept out, and a `for` list expanded the same way.
+#[test]
+fn a_wildcard_lists_the_directory() {
+    let dir = std::env::temp_dir().join(format!("sh_glob_{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("sub")).expect("made");
+    for name in ["b.rs", "a.rs", ".h.rs", "c.txt", "sub/d.rs"] {
+        std::fs::write(dir.join(name), b"").expect("written");
+    }
+    let at = dir.to_str().expect("utf-8");
+    let mut out = Lines::default();
+    let cmd = format!("echo {at}/*.rs '{at}/*.rs'; for f in {at}/*/*.rs; do echo $f; done");
+    let code = script(cmd.as_bytes(), &mut out, &mut crate::host::Std);
+    std::fs::remove_dir_all(&dir).expect("removed");
+    let listed = format!("{at}/a.rs {at}/b.rs {at}/*.rs");
+    assert_eq!((code, out.0), (0, vec![listed, format!("{at}/sub/d.rs")]));
+}

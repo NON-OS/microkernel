@@ -17,6 +17,7 @@
 //! A `ShellOut` that keeps every line, and a `Host` whose answers a proof
 //! sets.
 
+use nonos_shell::glob::Listed;
 use nonos_shell::host::{Attest, Echo, Host, Mem, Proc, Resolve, Service};
 use nonos_shell::out::ShellOut;
 use std::collections::HashMap;
@@ -57,6 +58,8 @@ pub struct Script {
     /// What each echo answers, in turn, and every echo asked.
     pub echoes: Vec<Echo>,
     pub echoed: Vec<([u8; 4], u16)>,
+    /// Each directory a wildcard may list, by the name the word spells.
+    pub dirs: HashMap<Vec<u8>, Listed>,
 }
 
 impl Host for Script {
@@ -99,6 +102,9 @@ impl Host for Script {
             return Echo::Unavailable;
         }
         self.echoes.remove(0)
+    }
+    fn list_dir(&mut self, dir: &[u8]) -> Listed {
+        self.dirs.get(dir).cloned().unwrap_or_default()
     }
 }
 
