@@ -31,3 +31,4 @@ mod png;
 mod power;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
+mod wifi_join;
