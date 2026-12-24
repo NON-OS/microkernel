@@ -94,6 +94,7 @@ pub mod prove_job;
 mod refusal_tally;
 pub mod retired;
 pub mod send_consent;
+mod serial_share;
 pub mod spawn_instance;
 mod stdout_deliver;
 pub mod stdout_write;

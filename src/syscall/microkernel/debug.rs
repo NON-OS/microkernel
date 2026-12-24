@@ -63,7 +63,8 @@ pub fn sys_mk_debug(user_ptr: u64, len: u64) -> i64 {
     let private =
         crate::process::current_pid().is_some_and(crate::userspace::capsule_linux::is_private_run);
     if !private && cfg!(feature = "capsule-serial-debug") {
-        crate::sys::serial::passthrough(&buf[..len]);
+        let group = crate::process::current_pid().map_or(0, super::serial_share::group_of);
+        super::serial_share::echo(group, &buf[..len]);
     }
     proc_mirror::mirror_to_proc_inbox(&buf[..len]);
     buf[..len].fill(0);

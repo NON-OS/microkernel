@@ -156,6 +156,8 @@ mod mmap_masked;
 mod registry_support;
 #[cfg(test)]
 mod secret_wipe_paths_tests;
+#[cfg(test)]
+mod serial_share_tests;
 pub mod spec;
 pub mod sys;
 pub mod syscall;
