@@ -59,7 +59,7 @@ pub fn read(raw: &[u8]) -> Result<Response, Refusal> {
 /* HTML for text/html and XHTML, text for any other text/ type and JSON,
 and the kind this browser does not render for everything else. A
 response without Content-Type is taken as HTML, as it always was. */
-fn content_kind(m: &Mime) -> ContentKind {
+pub(super) fn content_kind(m: &Mime) -> ContentKind {
     if !m.present {
         return ContentKind::Html;
     }

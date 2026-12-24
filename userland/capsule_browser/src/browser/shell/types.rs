@@ -69,12 +69,12 @@ pub struct Download {
     pub state: DlState,
 }
 
-/// A response the engine could not show, handed from a tab to the window.
-/// `body` is `None` when it was too large to keep.
+/// A response the engine could not show, handed from a tab to the window:
+/// its body, or why there is none to keep (too large, or cut off).
 pub struct Downloaded {
     pub url: String,
     pub bytes: u64,
-    pub body: Option<Vec<u8>>,
+    pub body: Result<Vec<u8>, String>,
 }
 
 /// A download recorded as `Saving` whose body still waits to be written.

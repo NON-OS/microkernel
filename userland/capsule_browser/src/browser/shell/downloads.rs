@@ -19,8 +19,9 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::dl_name::name_of;
-use super::dl_words::cause;
+use super::dl_words::{cause, cut_off, TOO_LARGE};
 use super::types::{DlState, Download, Downloaded};
+use crate::browser::http::response::download_of;
 
 pub const MAX_DOWNLOADS: usize = 64;
 /// The most a download keeps: the most a fetch reads (MAX_BODY in
@@ -30,7 +31,16 @@ pub const MAX_SAVE: usize = 4 * 1024 * 1024;
 /// A tab's mailbox entry for `body`, which is kept only up to `MAX_SAVE`.
 pub fn received(url: String, body: Vec<u8>) -> Downloaded {
     let bytes = body.len() as u64;
-    Downloaded { url, bytes, body: (body.len() <= MAX_SAVE).then_some(body) }
+    let body = if body.len() <= MAX_SAVE { Ok(body) } else { Err(String::from(TOO_LARGE)) };
+    Downloaded { url, bytes, body }
+}
+
+/// A tab's mailbox entry for the response `raw` of `url` whose connection
+/// closed before it was whole, when it was a download: listed as cut off
+/// after what came of it, and nothing of it kept.
+pub fn cut(url: String, raw: &[u8]) -> Option<Downloaded> {
+    let (got, of) = download_of(raw)?;
+    Some(Downloaded { url, bytes: got as u64, body: Err(cut_off(got as u64, of)) })
 }
 
 /// Records a download, dropping the oldest past `MAX_DOWNLOADS`.
