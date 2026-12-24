@@ -19,6 +19,7 @@
  * takes its steps in, run against every interleaving with one waker.
  */
 
+mod edges_tests;
 mod glue_tests;
 mod glue_whole_tests;
 mod interleave;
