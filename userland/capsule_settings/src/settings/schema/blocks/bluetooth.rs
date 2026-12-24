@@ -19,7 +19,9 @@ use crate::settings::schema::rows::{Block, BtLive, Live, Pill, Row};
 pub const BLUETOOTH: &[Block] = &[
     Block {
         title: "Bluetooth",
-        note: Some("Keyboards and mice over Bluetooth LE. S scans or stops."),
+        note: Some(
+            "Keyboards and mice over Bluetooth LE. Bluetooth audio isn't in this version of NØNOS. S scans or stops.",
+        ),
         pill: Pill::Bt,
         rows: &[
             Row::Live("Controller", Live::Bt(BtLive::Controller)),
