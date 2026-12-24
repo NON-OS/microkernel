@@ -24,6 +24,8 @@ mod failure;
 mod fill_tests;
 #[path = "../../../capsule_driver_nvme/src/nvm/flush.rs"]
 mod flush;
+#[cfg(test)]
+mod gave_up_tests;
 #[path = "../../../capsule_driver_nvme/src/nvm/geometry/mod.rs"]
 mod geometry;
 #[cfg(test)]

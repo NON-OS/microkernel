@@ -31,7 +31,8 @@ impl IoQueue {
     /// returned.
     pub fn failure_status(&self, e: NvmeError) -> i32 {
         match e {
-            NvmeError::ControllerTimeout | NvmeError::ClockFailed => E_TIMEDOUT,
+            NvmeError::ControllerTimeout => gave_up(),
+            NvmeError::ClockFailed => E_TIMEDOUT,
             NvmeError::AdminCommandFailed => {
                 let c = self.last();
                 device_status(c.status_code_type(), c.status_code())
@@ -52,3 +53,13 @@ impl IoQueue {
         unsafe { read_volatile(at as *const Completion) }
     }
 }
+
+/// A command the controller never completed within its bound, said on the
+/// console in plain words each time one is given up: each costs the whole
+/// bound, so the lines come no faster than the commands do.
+fn gave_up() -> i32 {
+    let _ = nonos_libc::slice::bytes::debug_line(GAVE_UP);
+    E_TIMEDOUT
+}
+
+const GAVE_UP: &[u8] = b"[NVME] the controller did not answer in time; the command was given up\n";
