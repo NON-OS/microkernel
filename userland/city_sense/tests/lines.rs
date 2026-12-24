@@ -80,16 +80,30 @@ fn a_refused_ipc_send_is_known_and_is_not_a_syscall_refusal() {
 #[test]
 fn a_box_line_needs_every_kind_and_a_whole_policy() {
     let policy = "0f".repeat(32);
-    let kinds = "write=1 network=0 exec=2 jit=0 display=0 models=0 call=4 barred=0 unserved=1";
-    let line = format!("[BOX] v=1 preset=learn enforced=no policy={policy} refused=8 {kinds} started=no exit=127 source=capsule_linux");
+    let kinds =
+        "write=1 network=0 exec=2 jit=0 display=0 models=0 call=4 barred=0 unserved=1 memory=3";
+    let line = format!("[BOX] v=2 preset=learn enforced=no policy={policy} refused=11 {kinds} started=no exit=127 source=capsule_linux");
     let b = box_report(&line).unwrap().unwrap();
     assert_eq!(
         (b.preset, b.policy[0], b.refused, b.started, b.exit),
-        ("learn", 0x0f, [1, 0, 2, 0, 0, 0, 4, 0, 1], false, 127)
+        ("learn", 0x0f, [1, 0, 2, 0, 0, 0, 4, 0, 1, 3], false, 127)
     );
     assert!(box_report(&line.replace(" call=4", "")).is_err());
+    assert!(box_report(&line.replace(" memory=3", "")).is_err(), "v2 names its memory count");
     assert!(box_report(&line.replace(&policy, "0f")).is_err());
-    assert_eq!(box_report("[BOX] v=2 preset=x"), Ok(None), "another version is not this reader's");
+    assert_eq!(box_report("[BOX] v=3 preset=x"), Ok(None), "another version is not this reader's");
     assert_eq!(field("a=1 ba=2", "a"), Some("1"));
     assert_eq!(field("ba=2", "a"), None);
+}
+
+/// A line of BOX REPORT v1, from a log written before the memory kind,
+/// reads with no memory refusal.
+#[test]
+fn a_v1_box_line_from_an_older_log_reads_with_no_memory_refusal() {
+    let policy = "0f".repeat(32);
+    let kinds = "write=1 network=0 exec=2 jit=0 display=0 models=0 call=4 barred=0 unserved=1";
+    let line = format!("[BOX] v=1 preset=strict policy={policy} refused=8 {kinds} started=yes exit=0 source=capsule_linux");
+    let b = box_report(&line).unwrap().unwrap();
+    assert_eq!(b.refused, [1, 0, 2, 0, 0, 0, 4, 0, 1, 0]);
+    assert!(box_report(&line.replace(" call=4", "")).is_err(), "v1 still names its nine");
 }

@@ -17,7 +17,8 @@
 //!
 //!   [CAP-DENY] pid=41 syscall=MkLogTail(1196379981)
 //!   [CAP-KILL] pid=41 capsule=hello syscall=MkLogTail(0x474f4c4d) allowlist=manifest:0x1819
-//!   [BOX] v=1 preset=strict ... policy=<hex64> refused=3 write=1 ... started=yes exit=0 source=capsule_linux
+//!   [BOX] v=2 preset=strict ... policy=<hex64> refused=3 write=1 ... started=yes exit=0 source=capsule_linux
+//!   (a v1 line, from an older log, has no memory count)
 //!
 //! (src/syscall/contract/dispatch.rs, deny/line.rs; capsule_linux
 //! boxed/line.rs). A line that does not read whole is not a record.
@@ -85,16 +86,19 @@ pub struct Boxed<'a> {
     pub exit: i32,
 }
 
-/// What a `[BOX] v=1` line reports; a line without it is none, and one
+/// What a `[BOX] v=1` or `v=2` line reports; a line without it is none, and one
 /// with it that does not read is named.
 pub fn box_report(line: &str) -> Result<Option<Boxed<'_>>, &'static str> {
-    if !line.contains("[BOX] v=1 ") {
+    let v1 = line.contains("[BOX] v=1 ");
+    if !v1 && !line.contains("[BOX] v=2 ") {
         return Ok(None);
     }
-    boxed(line).map(Some).ok_or("a sandbox report line that does not read")
+    boxed(line, v1).map(Some).ok_or("a sandbox report line that does not read")
 }
 
-fn boxed(line: &str) -> Option<Boxed<'_>> {
+/// A v1 line, from a log written before the memory kind, names no memory
+/// count: it reads as none refused. A v2 line names every kind.
+fn boxed(line: &str, v1: bool) -> Option<Boxed<'_>> {
     let hex = field(line, "policy")?;
     let mut policy = [0u8; 32];
     if hex.len() != 64 {
@@ -105,7 +109,10 @@ fn boxed(line: &str) -> Option<Boxed<'_>> {
     }
     let mut refused = [0u32; BOX_KIND_NAMES.len()];
     for (n, name) in refused.iter_mut().zip(BOX_KIND_NAMES) {
-        *n = field(line, name)?.parse().ok()?;
+        *n = match (field(line, name), v1 && name == "memory") {
+            (None, true) => 0,
+            (value, _) => value?.parse().ok()?,
+        };
     }
     let started = match field(line, "started")? {
         "yes" => true,
