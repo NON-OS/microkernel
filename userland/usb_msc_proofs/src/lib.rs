@@ -49,28 +49,28 @@ mod bot_sweep;
 #[cfg(test)]
 mod scsi_sweep;
 
-#[cfg(test)]
-mod answers;
+#[cfg(any(test, feature = "harness"))]
+pub mod answers;
 #[cfg(test)]
 mod bot_sweep_tests;
 #[cfg(test)]
 mod change_tests;
 #[cfg(test)]
 mod csw_shape_tests;
-#[cfg(test)]
-mod fixture;
-#[cfg(test)]
-mod kernel;
+#[cfg(any(test, feature = "harness"))]
+pub mod fixture;
+#[cfg(any(test, feature = "harness"))]
+pub mod kernel;
 #[cfg(test)]
 mod scsi_sweep_tests;
 #[cfg(test)]
 mod sense_tests;
-#[cfg(test)]
-mod server;
-#[cfg(test)]
-mod serving;
-#[cfg(test)]
-mod sticks;
+#[cfg(any(test, feature = "harness"))]
+pub mod server;
+#[cfg(any(test, feature = "harness"))]
+pub mod serving;
+#[cfg(any(test, feature = "harness"))]
+pub mod sticks;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

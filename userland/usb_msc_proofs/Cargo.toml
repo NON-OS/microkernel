@@ -13,9 +13,18 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# The shipping server on the scripted stick, with the tests' helpers, for
+# the fuzz target that drives it (fuzz/fuzz_targets/usb_msc_pull.rs).
+harness = []
+
 [dependencies]
 # The UAS transport's IU codec and exchange, which disk/uas.rs runs on.
 nonos_uas = { path = "../nonos_uas" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[lints.clippy]
+# The shipping server, public here for the fuzz harness, is built by `new`.
+new_without_default = "allow"

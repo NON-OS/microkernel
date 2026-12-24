@@ -76,5 +76,7 @@ mod span_tests;
 mod step_window_tests;
 #[path = "transport_tests.rs"]
 mod transport_tests;
+#[path = "unflushed_tests.rs"]
+mod unflushed_tests;
 #[path = "window_tests.rs"]
 mod window_tests;
