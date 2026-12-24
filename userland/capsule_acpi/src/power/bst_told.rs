@@ -17,8 +17,10 @@
 //! What a battery's _BST got wrong, said once per battery so a fault that
 //! firmware repeats at every reading is not a line at every reading: state
 //! bits past those defined, ignored; and charging and discharging at once,
-//! a firmware fault that leaves the direction unknown.
+//! a firmware fault that leaves the direction unknown; and what its _BIF
+//! or _BIX reports oddly (`info_odd`), in words a person reads.
 
+use super::info_odd::{odd, words, ALL};
 use super::state::Battery;
 use crate::sys::log::Line;
 
@@ -26,6 +28,7 @@ const RESERVED: u8 = 1;
 const BOTH: u8 = 2;
 
 pub fn tell(b: &mut Battery) {
+    tell_info(b);
     let Some(s) = b.status else { return };
     if s.reserved != 0 && b.told & RESERVED == 0 {
         let line = Line::new(b"battery _BST: state bits past those defined, ignored: ");
@@ -36,5 +39,16 @@ pub fn tell(b: &mut Battery) {
         let fault = b"battery _BST: charging and discharging at once, a firmware fault; ";
         Line::new(fault).str(b"direction unknown, critical still heeded").end();
         b.told |= BOTH;
+    }
+}
+
+fn tell_info(b: &mut Battery) {
+    let Some(i) = &b.info else { return };
+    let bits = odd(i);
+    for bit in ALL {
+        if bits & bit != 0 && b.told & bit == 0 {
+            Line::new(words(bit)).end();
+            b.told |= bit;
+        }
     }
 }

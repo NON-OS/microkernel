@@ -2809,6 +2809,7 @@
    "userland/capsule_acpi/src/hotplug/native/step_timed.rs",
    "userland/capsule_acpi/src/hotplug/native/times.rs",
    "userland/capsule_acpi/src/power/alarm.rs",
+   "userland/capsule_acpi/src/power/info_odd.rs",
    "userland/capsule_acpi/src/power/levels_rule.rs",
    "userland/capsule_acpi/src/power/off",
    "userland/capsule_acpi/src/props/wire.rs",
