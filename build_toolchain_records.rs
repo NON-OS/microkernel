@@ -25,7 +25,7 @@ use std::path::PathBuf;
 // with the parser the packer writes it with, so a kernel never bakes
 // records its own reader would refuse. The kernel reads it as
 // NONOS_TOOLCHAIN_RECORDS_FILE (src/fs/toolchains/records.rs).
-pub(super) fn declare_toolchain_records() {
+pub(super) fn declare_toolchain_records() -> Vec<nonos_toolchain_bundle::Record> {
     println!("cargo:rerun-if-env-changed=NONOS_TOOLCHAIN_RECORDS");
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let file = match env::var_os("NONOS_TOOLCHAIN_RECORDS") {
@@ -54,4 +54,5 @@ pub(super) fn declare_toolchain_records() {
         sum => panic!("toolchain records {}: tables {sum:?} past {tables}", file.display()),
     }
     println!("cargo:rustc-env=NONOS_TOOLCHAIN_RECORDS_FILE={}", file.display());
+    records
 }

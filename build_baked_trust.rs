@@ -23,6 +23,8 @@ use std::path::PathBuf;
 mod records;
 #[path = "build_baked_trust_rule.rs"]
 mod rule;
+#[path = "build_toolchain_starts.rs"]
+mod starts;
 use rule::{refusal, TEST_TRUST};
 
 // The trust set is nonos-data/trust, or the directory NONOS_BAKED_TRUST_DIR
@@ -36,7 +38,7 @@ pub(crate) fn declare_baked_trust() -> PathBuf {
     if let Some(why) = refusal(release, &named) {
         panic!("{why}");
     }
-    records::declare_toolchain_records();
+    let records = records::declare_toolchain_records();
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let dir = match env::var_os("NONOS_BAKED_TRUST_DIR") {
         Some(d) => manifest.join(d),
@@ -50,5 +52,6 @@ pub(crate) fn declare_baked_trust() -> PathBuf {
         println!("cargo:rerun-if-changed={}", dir.join(sub).display());
     }
     println!("cargo:rustc-env=NONOS_BAKED_TRUST={}", dir.display());
+    starts::declare_toolchain_starts(&dir, &records);
     dir
 }

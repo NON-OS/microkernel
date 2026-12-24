@@ -15,3 +15,20 @@ mod ceiling;
 
 #[cfg(test)]
 mod ceiling_tests;
+
+#[cfg(test)]
+#[path = "../../../build_toolchain_starts_rule.rs"]
+mod starts_rule;
+
+#[cfg(test)]
+#[path = "../../../build_toolchain_names.rs"]
+mod names;
+
+#[cfg(test)]
+mod starts_tests;
+
+#[cfg(test)]
+mod starts_rerun_tests;
+
+#[cfg(test)]
+mod tool_ceiling_tests;
