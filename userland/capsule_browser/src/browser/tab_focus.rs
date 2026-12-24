@@ -43,6 +43,5 @@ pub fn show(s: &mut State) {
 pub fn release(mut s: Box<State>) {
     cancel_all(&mut s);
     s.engine = None;
-    s.world = None;
     s.page_dom = None;
 }

@@ -17,11 +17,9 @@
 mod free;
 mod land;
 mod land_image;
-mod land_js;
 pub(super) mod respond;
 mod scripts;
 
 pub(super) use free::free;
 pub(super) use land::land;
-pub(super) use land_js::land_js;
 pub(super) use scripts::run_held;

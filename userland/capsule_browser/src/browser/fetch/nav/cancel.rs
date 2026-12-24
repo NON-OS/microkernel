@@ -41,10 +41,6 @@ pub fn cancel_all(state: &mut State) {
     state.font_queue.clear();
     state.script_queue.clear();
     state.image_queue.clear();
-    if let Some(world) = state.world.as_mut() {
-        world.net.clear();
-        world.net_active = None;
-    }
     if sheets {
         crate::browser::event::relayout(state);
     }

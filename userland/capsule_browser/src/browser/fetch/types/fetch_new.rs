@@ -44,7 +44,6 @@ impl Fetch {
             image: None,
             hops: 0,
             post: None,
-            js_req: false,
             css: false,
             font: 0,
             script: false,

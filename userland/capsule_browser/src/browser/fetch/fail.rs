@@ -65,7 +65,6 @@ pub(super) fn fail(state: &mut State, code: &str, said: &str, again: Again) {
         state.box_doc = None;
         state.engine = None;
         state.page_dom = None;
-        state.world = None;
         state.title.clear();
         state.view = View::Page;
         state.ui.current_url = target.clone();

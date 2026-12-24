@@ -850,14 +850,6 @@
     },
     {
       "crate": "userland/capsule_browser_proofs",
-      "target": "regex"
-    },
-    {
-      "crate": "userland/capsule_browser_proofs",
-      "target": "json"
-    },
-    {
-      "crate": "userland/capsule_browser_proofs",
       "target": "browser_state"
     },
     {

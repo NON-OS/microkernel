@@ -4,6 +4,7 @@
 //! path that still answers like the full walk, and detached nodes are never
 //! found.
 
+use capsule_browser_proofs::browser::css::matching::select::select_in;
 use capsule_browser_proofs::browser::{css, dom};
 
 fn anchors(n: usize) -> dom::Dom {
@@ -26,12 +27,12 @@ fn queries_return_every_match() {
 fn an_element_query_walks_only_its_subtree() {
     let d = anchors(300);
     let bx = css::select(&d, "#box", 1)[0];
-    let hits = css::select_in(&d, bx, "a", usize::MAX);
+    let hits = select_in(&d, bx, "a", usize::MAX);
     assert_eq!(hits.len(), 300);
     assert!(hits.windows(2).all(|w| w[0] < w[1]), "tree order");
-    assert_eq!(css::select_in(&d, bx, ":scope > a:last-child", usize::MAX).len(), 1);
-    assert_eq!(css::select_in(&d, bx, "body a", usize::MAX).len(), 300, "ancestors outside count");
-    assert!(css::select_in(&d, bx, ":scope", usize::MAX).is_empty(), "the root is not a candidate");
+    assert_eq!(select_in(&d, bx, ":scope > a:last-child", usize::MAX).len(), 1);
+    assert_eq!(select_in(&d, bx, "body a", usize::MAX).len(), 300, "ancestors outside count");
+    assert!(select_in(&d, bx, ":scope", usize::MAX).is_empty(), "the root is not a candidate");
 }
 
 #[test]
