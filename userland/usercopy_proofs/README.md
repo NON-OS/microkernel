@@ -1,7 +1,7 @@
 # usercopy_proofs
 
 Host tests for the kernel's copies between its own buffers and user memory,
-`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:57`](src/lib.rs#L57 "src/usercopy/mod.rs")):
+`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:63`](src/lib.rs#L63 "src/usercopy/mod.rs")):
 the range policy, the four-level walk with its access and memory checks, the
 page by page transfer through the directmap, and the typed and heap readers
 over it.
@@ -19,20 +19,25 @@ landing where a copy answers TLB shootdowns.
 The properties live in `src/check.rs` and draw every choice from bytes, so
 the tests and the fuzz targets of [`fuzz/`](fuzz/README.md) ask the same questions:
 
-- `paths` ([`check.rs:168`](src/check.rs#L168 "pub fn paths")): a window of user pages, each absent,
+- `paths` ([`check.rs:175`](src/check.rs#L175 "pub fn paths")): a window of user pages, each absent,
   readable, writable, the kernel's alone or a device window, at an ordinary
   address, at the top of user space or at page zero, and ranges near it, in
   the kernel half or wrapping. Every path (validate, copy in and out, the
   heap and typed readers) answers as an independent reading of the policy
-  and the page states does ([`check.rs:73`](src/check.rs#L73 "pub fn expected")); an
+  and the page states does ([`check.rs:80`](src/check.rs#L80 "pub fn expected")); an
   accepted copy moves exactly its range, and a refused one moves no byte
   either way.
-- `unmapped` ([`check.rs:256`](src/check.rs#L256 "pub fn unmapped")): one page of a run is
+- `unmapped` ([`check.rs:263`](src/check.rs#L263 "pub fn unmapped")): one page of a run is
   taken out at a serve point of a copy under way, half the time the page a
-  copy is on when it first stops to serve ([`check.rs:276`](src/check.rs#L276 "first_stop")).
+  copy is on when it first stops to serve ([`check.rs:283`](src/check.rs#L283 "first_stop")).
   No byte reaches the frame after it left
-  ([`check.rs:314`](src/check.rs#L314 "a byte reached a frame")), a refused copy has moved a
+  ([`check.rs:321`](src/check.rs#L321 "a byte reached a frame")), a refused copy has moved a
   prefix and nothing else, and a reader answers with every byte or none.
+- `data_calls` ([`data.rs:24`](src/check/data.rs#L24 "pub fn data_calls")): the same windows,
+  and the user object calls and local_image's copy and digest on ranges near them.
+  Each answers as the call's words, the policy and the page states say, a put keeps
+  exactly the caller's bytes, a read writes exactly what it answers, and a refused
+  call moves no byte either way.
 
 `src/tests/edges.rs` names the cases: a range that wraps, one that ends one
 byte into the kernel half with its user part mapped, a gap in the middle, a
@@ -67,6 +72,12 @@ the same way, over drives kept by role with their rule as it ships. The user obj
 calls refuse one without UserFiles or an open volume, a length past 1 MiB and a range
 the caller does not hold before the heap is asked or the volume reached, over a
 stand-in volume that keeps each object by its length and byte sum alone.
+`src/syscall/microkernel/local_image.rs`, which gives the local sign, verify and grant
+calls the BLAKE3 of an image and a copy of a short argument, is mounted with its
+`digest/`: an image is digested whole across its 1 MiB chunks, a length out of bounds
+asks no heap, a range the caller does not hold or loses while it is read is EFAULT and
+holds nothing, a copy is refused before the heap is asked, and a caller asks only the
+capability bits it holds.
 
 ```sh
 cd userland/usercopy_proofs

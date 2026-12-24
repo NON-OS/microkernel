@@ -44,4 +44,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "data_calls"
+path = "fuzz_targets/data_calls.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

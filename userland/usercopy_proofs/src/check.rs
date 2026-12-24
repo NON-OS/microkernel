@@ -13,6 +13,13 @@
 //! way, as another CPU's unmap would: no byte reaches the frame after it
 //! left, a refused copy has moved a prefix and nothing else, and a reader
 //! that answers at all answers with every byte it was asked for.
+//!
+//! `data_calls` (data.rs) makes the user object calls and local_image's
+//! copy and digest over the same windows.
+
+mod data;
+
+pub use data::data_calls;
 
 use crate::model::{bytes, unmap, Space, KERNEL_RW, PAGE, USER_RO, USER_RW};
 use crate::smp::SERVE_UNIT;
