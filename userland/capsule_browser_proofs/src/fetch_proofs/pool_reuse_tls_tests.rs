@@ -23,6 +23,7 @@ use super::pool_reuse_tests::OK;
 use crate::browser::fetch::pool::{Idle, Pool};
 use crate::browser::fetch::tls::decrypt;
 use crate::browser::fetch::types::Phase;
+use crate::browser::http::request::Dest;
 use crate::browser::net::mixnet::Way;
 
 #[test]
@@ -47,7 +48,8 @@ fn tls_is_kept_and_reused_without_a_handshake() {
         way: Way::Direct,
     };
     pool.park(&mut w, idle);
-    let f = pool.start(&mut w, url_of("https://10.0.2.2/c.png"), None).expect("start");
+    let f =
+        pool.start(&mut w, url_of("https://10.0.2.2/c.png"), None, Dest::Document).expect("start");
     assert_eq!((f.handle, f.tx_seq), (handle, 1), "sealed at the connection's next sequence");
     assert_eq!(&w.sent_on(handle)[..3], &[23, 3, 3], "one application record, no hello");
     w.deliver(handle, &server_records(OK, 64, 0));

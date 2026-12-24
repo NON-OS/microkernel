@@ -20,6 +20,7 @@ use super::fetch_fixtures::url_of;
 use super::fetch_wire::FakeWire;
 use crate::browser::fetch::pool::{retain, Pool};
 use crate::browser::fetch::types::Phase;
+use crate::browser::http::request::Dest;
 
 pub const OK: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok";
 
@@ -28,7 +29,10 @@ fn plain_http_is_kept_and_reused_without_a_connect() {
     let mut w = FakeWire::at(0);
     w.writable = true;
     let mut pool = Pool::new();
-    let handle = pool.start(&mut w, url_of("http://10.0.2.2/a.png"), None).expect("start").handle;
+    let handle = pool
+        .start(&mut w, url_of("http://10.0.2.2/a.png"), None, Dest::Document)
+        .expect("start")
+        .handle;
     assert!(pool.step(&mut w, 30).is_empty(), "connected and asked");
     w.deliver(handle, OK);
     let mut done = pool.step(&mut w, 30);
@@ -37,7 +41,8 @@ fn plain_http_is_kept_and_reused_without_a_connect() {
     let body = core::mem::take(&mut job.buf);
     let idle = retain(&mut job, &body, 0).expect("framed, and not asked to close");
     pool.park(&mut w, idle);
-    let second = pool.start(&mut w, url_of("http://10.0.2.2/b.png"), None).expect("start");
+    let second =
+        pool.start(&mut w, url_of("http://10.0.2.2/b.png"), None, Dest::Document).expect("start");
     assert_eq!((second.handle, second.phase, second.keep_uses), (handle, Phase::ReadBody, 1));
     assert_eq!((w.opened.len(), w.connects.len()), (1, 1), "no second connection");
     assert!(w.sent_on(handle).ends_with(b"\r\n\r\n"));

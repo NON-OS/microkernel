@@ -18,6 +18,7 @@
 
 use crate::browser::fetch::net_wire::NetWire;
 use crate::browser::fetch::pool::Refused;
+use crate::browser::http::request::Dest;
 use crate::browser::state::State;
 use crate::browser::url;
 
@@ -28,7 +29,7 @@ pub(in crate::browser::fetch) fn css(state: &mut State, w: &mut NetWire) -> bool
     while at < state.css_queue.len() {
         let proxy = state.proxy.as_ref().map(|p| (p.host.as_str(), p.port));
         let started = match url::parse(&state.css_queue[at]) {
-            Some(u) => state.pool.start(w, u, proxy).map(|f| f.css = true),
+            Some(u) => state.pool.start(w, u, proxy, Dest::Style).map(|f| f.css = true),
             None => Err(Refused::Failed("bad url")),
         };
         if started == Err(Refused::Busy) {
@@ -51,7 +52,7 @@ pub(in crate::browser::fetch) fn fonts(state: &mut State, w: &mut NetWire) {
         let (key, target) = state.font_queue[at].clone();
         let proxy = state.proxy.as_ref().map(|p| (p.host.as_str(), p.port));
         let started = match url::parse(&target) {
-            Some(u) => state.pool.start(w, u, proxy).map(|f| f.font = key),
+            Some(u) => state.pool.start(w, u, proxy, Dest::Font).map(|f| f.font = key),
             None => Err(Refused::Failed("bad url")),
         };
         if started == Err(Refused::Busy) {

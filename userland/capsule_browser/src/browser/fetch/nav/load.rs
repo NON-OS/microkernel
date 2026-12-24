@@ -18,6 +18,7 @@ use crate::browser::fetch::net_wire::NetWire;
 use crate::browser::fetch::open::open;
 use crate::browser::fetch::reuse::reuse;
 use crate::browser::fetch::wire::Wire;
+use crate::browser::http::request::Dest;
 use crate::browser::net::mixnet::{silent_now, Network, Way};
 use crate::browser::state::State;
 use crate::browser::url;
@@ -55,7 +56,7 @@ pub fn load(state: &mut State, target: &str) -> Result<(), &'static str> {
     let proxy = state.proxy.as_ref().map(|p| (p.host.as_str(), p.port));
     let reusable = post.is_none() && (proxy.is_none() || way.proxied());
     let kept = if reusable { state.pool.take_idle(&mut w, &url) } else { None };
-    let mut f = match kept.and_then(|idle| reuse(&mut w, idle, url.clone(), true)) {
+    let mut f = match kept.and_then(|idle| reuse(&mut w, idle, url.clone(), true, Dest::Document)) {
         Some(f) => f,
         None => {
             /* The navigation comes before what the page being left still

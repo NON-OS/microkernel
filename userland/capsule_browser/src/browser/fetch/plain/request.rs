@@ -18,6 +18,7 @@ use alloc::string::String;
 
 use crate::browser::fetch::types::Fetch;
 use crate::browser::http;
+use crate::browser::http::request::Dest;
 
 /*
  * A GET asks to keep the connection whenever the fetch may be kept, so the
@@ -33,7 +34,18 @@ pub(in crate::browser::fetch) fn request(f: &Fetch, now_ms: i64) -> String {
     let cookie = f.cookies.then(|| crate::browser::cookie::request_header(f.net(), &f.url, now));
     let cookie = cookie.flatten();
     match f.post.as_deref() {
-        None if f.keep => http::request::build_keep_alive(&f.url, cookie.as_deref()),
-        post => http::request::build(&f.url, post, cookie.as_deref()),
+        None if f.keep => http::request::build_keep_alive(&f.url, cookie.as_deref(), dest(f)),
+        post => http::request::build(&f.url, post, cookie.as_deref(), dest(f)),
+    }
+}
+
+/// What `f` fetches, by what it was marked for: a page when nothing else.
+pub fn dest(f: &Fetch) -> Dest {
+    match () {
+        _ if f.image.is_some() => Dest::Image,
+        _ if f.css => Dest::Style,
+        _ if f.font != 0 => Dest::Font,
+        _ if f.script => Dest::Script,
+        _ => Dest::Document,
     }
 }

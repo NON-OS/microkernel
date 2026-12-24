@@ -19,9 +19,10 @@
 use super::fetch_fixtures::url_of;
 use super::fetch_wire::FakeWire;
 use crate::browser::fetch::pool::{Pool, Refused};
+use crate::browser::http::request::Dest;
 
 fn start(pool: &mut Pool, w: &mut FakeWire, target: &str) -> Result<(), Refused> {
-    pool.start(w, url_of(target), None).map(|_| ())
+    pool.start(w, url_of(target), None, Dest::Document).map(|_| ())
 }
 
 #[test]
