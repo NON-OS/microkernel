@@ -67,3 +67,5 @@ def check_launch(root):
     for other in ("app.simplex.1", "app.terminal", "simplex"):
         assert strict(other) == [f"{other}: would fail without AppInstall"], other
     assert strict("app.terminal", 8 | 1 << 30) == [], "AppInstall launches as before"
+    # The box is let off the four bits its shared tree names, and no other.
+    assert strict("linux_box") == ["linux_box: would fail without AppInstall"]

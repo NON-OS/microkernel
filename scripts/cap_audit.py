@@ -68,6 +68,13 @@ STATUS = {kern.HARD: "used", kern.CONDITIONAL: "conditional", kern.SOFT: "soft",
           kern.DIAGNOSTIC: "diagnostic"}
 KEEP = 4
 
+# A capsule built from the tree of another that leaves part of it unused, the
+# bits only that part asks for, and nothing else: a new one still fails.
+SHARED_TREE = {
+    # capsule_linux with its box-only rule (linux/box_only.rs): it installs and
+    # removes nothing, and a box shows no window, so the kernel refuses these.
+    "linux_box": {"GraphicsSurfaceCreate", "LocalSign", "StoreWrite", "one of AppInstall, LocalSign"},
+}
 # Capsules --strict does not hold to its rules, each with the reason.
 EXEMPT = {
     "attack": "the test-only attack suite: its calls are meant to be refused, and its "
@@ -340,7 +347,7 @@ def strict_failures(reports):
                 if m["strength"] == kern.HARD and not (m.get("dev_only") and m.get("degrades"))]
         unproved = [m["needs"] for m in r["missing"]
                     if m["strength"] == kern.HARD and m.get("dev_only") and not m.get("degrades")]
-        hard = [n for n in hard if n not in unproved]
+        hard = [n for n in hard if n not in unproved and n not in SHARED_TREE.get(r["capsule"], ())]
         if unproved:
             out.append(f"{r['capsule']}: a release image lacks {'; '.join(unproved)}, which only "
                        f"the development seal grants; name the host test proving the code goes "
