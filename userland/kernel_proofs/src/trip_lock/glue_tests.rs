@@ -61,6 +61,14 @@ fn g3_the_writer_lets_go_before_its_row_and_wakes_after_it() {
 
 #[test]
 fn g6_every_rest_first_checks_no_listed_lock_is_held() {
-    let first = "pub(super) fn rest_since(round: u32, mark: u64) { super::rest_mark::check();";
+    // rest_since is rest_as and nothing else, and rest_as checks first.
+    let since = "pub(super) fn rest_since(round: u32, mark: u64) { rest_as(round >= super::reply_wait::FAST_ROUNDS, mark); }";
+    assert!(code(REST).contains(&code(since)), "a rest that is not rest_as");
+    let first = "pub(super) fn rest_as(sleep: bool, mark: u64) { super::rest_mark::check();";
     assert!(code(REST).contains(&code(first)), "a rest that does not check first");
+    assert_eq!(
+        code(REST).matches(&code("fn rest")).count(),
+        3,
+        "rest, rest_since and rest_as, no other"
+    );
 }
