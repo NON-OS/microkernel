@@ -14,19 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A full queue still moves on a push.
+//! A notice put on a full panel waits: the panel does not change until one
+//! up leaves, and then it does, as the notice that waited goes up.
 
-use crate::toast_state::toast::UptimeMs;
+use crate::toast_state::toast::{UptimeMs, TOAST_LIFETIME_MS};
 use crate::toast_state::toasts::ToastQueue;
 use crate::toast_state::NotifyLevel;
 
 #[test]
-fn a_full_queue_still_moves_on_a_push() {
+fn a_notice_on_a_full_panel_moves_it_when_it_goes_up() {
     let mut q = ToastQueue::new();
     for i in 0..3 {
         q.push(&[b'a' + i as u8], NotifyLevel::Info, UptimeMs(i));
     }
     let g = q.generation();
     q.push(b"y", NotifyLevel::Info, UptimeMs(10));
-    assert_ne!(q.generation(), g, "the oldest toast was replaced: the panel changed");
+    assert_eq!(q.generation(), g, "it waits: the panel shows what it showed");
+    assert!(q.expire(UptimeMs(TOAST_LIFETIME_MS)), "the first left and y went up");
+    assert_ne!(q.generation(), g, "the panel changed");
+    assert!(q.iter_live().any(|t| &t.text[..t.len] == b"y"));
 }

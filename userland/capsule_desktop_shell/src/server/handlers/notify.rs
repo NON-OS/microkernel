@@ -14,9 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::compositor_client::push_damage_commit;
 use crate::protocol::{Request, E_INVAL, NOTIFY_BODY_MAX, NOTIFY_REQ_LEN};
-use crate::render::{menubar_rect, paint_chrome, sync_toast_layer};
 use crate::server::respond;
 use crate::state::{Context, NotifyLevel};
 
@@ -48,11 +46,9 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
     }
     let text_end = (8 + body_len as usize).min(body.len());
     let text = super::notify_from::attributed(sender_pid, &body[8..text_end]);
+    // Put up, not painted: the loop brings the panel in line with the queue
+    // once the inbox is drained (runner/run.rs), within a frame, so a burst
+    // of notices costs one frame, not a whole chrome painted for each.
     ctx.toasts.push(&text, level, crate::server::toast_clock::now());
-    paint_chrome(ctx);
-    let r = menubar_rect(ctx.width);
-    let rid = ctx.issue_request_id();
-    let _ = push_damage_commit(ctx.ports.compositor_port, rid, r.x, r.y, r.w, r.h);
-    sync_toast_layer(ctx);
     let _ = respond::status(sender_pid, req, 0, tx);
 }

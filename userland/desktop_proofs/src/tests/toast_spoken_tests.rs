@@ -19,7 +19,7 @@
 //! repeat of one still up says nothing again.
 
 use crate::sound::said;
-use crate::toast_state::toast::{UptimeMs, TOAST_TEXT_MAX};
+use crate::toast_state::toast::{UptimeMs, TOAST_LIFETIME_MS, TOAST_TEXT_MAX};
 use crate::toast_state::toasts::ToastQueue;
 use crate::toast_state::NotifyLevel;
 
@@ -42,11 +42,14 @@ fn each_toast_is_said_once_with_its_level_words_and_the_others_up() {
 }
 
 #[test]
-fn a_full_panel_says_the_new_toast_and_the_two_left_beside_it() {
+fn a_notice_that_waits_is_said_when_it_goes_up_beside_the_others() {
     let mut q = ToastQueue::new();
     for (i, t) in [&b"one"[..], b"two", b"three", b"four"].into_iter().enumerate() {
         q.push(t, NotifyLevel::Info, UptimeMs(i as i64));
     }
+    let last = said().last().cloned();
+    assert_eq!(last.as_deref(), Some("[TOAST] Note: three. 2 more."), "four waits, unsaid");
+    q.expire(UptimeMs(TOAST_LIFETIME_MS));
     assert_eq!(said().last().map(String::as_str), Some("[TOAST] Note: four. 2 more."));
 }
 

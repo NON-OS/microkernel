@@ -37,10 +37,12 @@ impl ToastQueue {
             self.entries = kept;
             self.generation = self.generation.wrapping_add(1);
         }
-        changed
+        // Every place a toast left is taken by the next that waits.
+        self.come_up(now) || changed
     }
 
-    /// Dismiss every toast: a press on the panel puts it away.
+    /// Dismiss every toast up: a press on the panel puts it away. Those that
+    /// wait come up on the next pass of the loop (`expire`), unseen yet.
     pub fn clear(&mut self) {
         if !self.is_empty() {
             self.generation = self.generation.wrapping_add(1);

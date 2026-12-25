@@ -20,8 +20,19 @@
 use super::super::toast::{Toast, UptimeMs};
 
 pub const MAX_TOASTS: usize = 3;
+
+/// The notices that wait for a place on the panel, in the order they came.
+pub const MAX_WAITING: usize = 32;
+
+#[derive(Clone)]
 pub struct ToastQueue {
     pub(super) entries: [Option<Toast>; MAX_TOASTS],
+    /// The notices that came while the panel was full, oldest first: each
+    /// goes up, for its whole time, when one up leaves (wait.rs).
+    pub(super) waiting: [Option<Toast>; MAX_WAITING],
+    /// Notices that came while even the waiting ones were full, said in one
+    /// notice of their own when there is room.
+    pub(super) unshown: u32,
     /// Bumped on every change to what the panel shows, so the chrome is
     /// repainted when, and only when, its toasts are out of date.
     pub(super) generation: u32,
@@ -29,7 +40,12 @@ pub struct ToastQueue {
 
 impl ToastQueue {
     pub const fn new() -> Self {
-        Self { entries: [None; MAX_TOASTS], generation: 0 }
+        Self {
+            entries: [None; MAX_TOASTS],
+            waiting: [None; MAX_WAITING],
+            unshown: 0,
+            generation: 0,
+        }
     }
 
     /// Changes with every push, expiry and dismissal, never otherwise.
@@ -43,6 +59,11 @@ impl ToastQueue {
 
     pub fn iter_live(&self) -> impl Iterator<Item = &Toast> {
         self.entries.iter().filter_map(|e| e.as_ref())
+    }
+
+    /// How many notices wait for a place on the panel.
+    pub fn waiting(&self) -> usize {
+        self.waiting.iter().flatten().count() + usize::from(self.unshown > 0)
     }
 
     /// When the next toast's time is up, so the serve loop wakes for it

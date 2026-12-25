@@ -47,6 +47,8 @@ fn surface_flip_draws_where_the_compositor_is_not_reading() {
 fn surface_flip_single_draws_in_place() {
     let f = Flip::single(0x3000);
     assert!(!f.flips(), "one backing, no handles");
+    assert!(f.unseen(), "not yet registered: drawn on in place, nothing reads it");
+    assert!(!two().unseen());
     assert_eq!(f.next_va(), 0x3000);
     let mut half = two();
     half.handle[1] = 0;

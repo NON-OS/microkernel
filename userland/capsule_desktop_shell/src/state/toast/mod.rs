@@ -23,6 +23,7 @@
 //! it stayed up for as long as the clock stood still, or for the length of
 //! the step back.
 
+mod clean;
 mod item;
 mod spoken;
 mod times;

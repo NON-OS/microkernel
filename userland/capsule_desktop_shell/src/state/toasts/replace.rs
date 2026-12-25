@@ -62,5 +62,12 @@ impl ToastQueue {
             self.entries = kept;
             self.generation = self.generation.wrapping_add(1);
         }
+        // A state that waits is as out of date as one up.
+        let mut waiting = [None; super::queue::MAX_WAITING];
+        let still = self.waiting.iter().flatten().filter(|t| !supersedes(&t.text[..t.len]));
+        for (slot, toast) in waiting.iter_mut().zip(still) {
+            *slot = Some(*toast);
+        }
+        self.waiting = waiting;
     }
 }

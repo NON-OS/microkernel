@@ -13,11 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A full queue of notices makes room by taking down the oldest one up,
-//! never a newer one, and the panel lists them in the order they came. A
+//! The panel lists notices in the order they came, and a full one takes
+//! none down: the next waits and goes up when the oldest up leaves. A
 //! notice that left early made a gap at the front of the queue, and the
-//! next one put up took that gap: it was then listed above older notices
-//! and was the first a full queue took down.
+//! next one put up took that gap: it was then listed above older notices.
+//! A full queue used to take down its oldest to make room, and a burst of
+//! notices showed its last three, the rest never drawn.
+
+use std::collections::BTreeSet;
 
 use crate::toast_state::toast::{UptimeMs, TOAST_LIFETIME_MS};
 use crate::toast_state::toasts::{ToastQueue, MAX_TOASTS};
@@ -28,7 +31,7 @@ fn said(q: &ToastQueue) -> Vec<&[u8]> {
 }
 
 #[test]
-fn a_full_queue_takes_down_the_oldest_after_one_left_early() {
+fn a_full_panel_keeps_its_notices_and_the_next_waits_its_turn() {
     assert_eq!(MAX_TOASTS, 3, "the walk below fills a queue of three");
     let mut q = ToastQueue::new();
     let late = TOAST_LIFETIME_MS - 1;
@@ -40,26 +43,45 @@ fn a_full_queue_takes_down_the_oldest_after_one_left_early() {
     q.push(b"Calculator opened", NotifyLevel::Info, now);
     assert_eq!(said(&q), [&b"Terminal opened"[..], b"Editor opened", b"Calculator opened"]);
     q.push(b"Clock opened", NotifyLevel::Info, now);
-    assert_eq!(said(&q), [&b"Editor opened"[..], b"Calculator opened", b"Clock opened"]);
+    assert_eq!(said(&q), [&b"Terminal opened"[..], b"Editor opened", b"Calculator opened"]);
+    assert_eq!(q.waiting(), 1, "Clock waits");
+    // "Terminal opened" and "Editor opened" leave together; "Clock opened"
+    // goes up for its whole time, after the one that came before it.
+    let later = UptimeMs(late + TOAST_LIFETIME_MS);
+    q.expire(later);
+    assert_eq!(said(&q), [&b"Calculator opened"[..], b"Clock opened"]);
+    let clock = q.iter_live().last().map(|t| t.expires_at_ms);
+    assert_eq!(clock, Some(later.0 + TOAST_LIFETIME_MS), "up from when it went up");
 }
 
 #[test]
-fn notices_are_listed_in_the_order_they_came_through_every_leaving() {
-    // Each second a notice comes; every one leaves at its own time. At each
-    // step the panel lists those up, oldest first, and a full queue has
-    // dropped only ones older than all it holds.
+fn notices_are_listed_in_the_order_they_came_and_every_one_is_shown() {
+    // A notice comes every fifth of a lifetime, faster than three places
+    // let them go, so some wait. At each step the panel lists those up,
+    // oldest first, and once the notices stop, each has been up in turn.
     let mut q = ToastQueue::new();
     let texts: Vec<Vec<u8>> = (0..40).map(|i| format!("notice {i:02}").into_bytes()).collect();
+    let mut shown = BTreeSet::new();
+    let mut seen = |q: &ToastQueue, step: usize| {
+        let up = said(q);
+        assert!(up.windows(2).all(|p| p[0] < p[1]), "step {step}: out of order: {up:?}");
+        assert!(up.len() <= MAX_TOASTS);
+        shown.extend(up.into_iter().map(<[u8]>::to_vec));
+    };
+    let mut step = 0;
     for (i, text) in texts.iter().enumerate() {
-        let now = UptimeMs(i as i64 * TOAST_LIFETIME_MS / 5);
-        q.push(text, NotifyLevel::Info, now);
-        let up = said(&q);
-        assert!(up.windows(2).all(|p| p[0] < p[1]), "step {i}: out of order: {up:?}");
-        assert_eq!(up.last().copied(), Some(&text[..]), "step {i}: the newest is not last");
-        let first = texts.iter().position(|t| t[..] == *up[0]).unwrap();
-        let alive = (0..=i).filter(|&j| (i - j) as i64 * TOAST_LIFETIME_MS / 5 < TOAST_LIFETIME_MS);
-        let expect: Vec<usize> =
-            alive.collect::<Vec<_>>().into_iter().rev().take(MAX_TOASTS).collect();
-        assert_eq!(first, *expect.last().unwrap(), "step {i}: a newer notice was dropped first");
+        q.push(text, NotifyLevel::Info, UptimeMs(i as i64 * TOAST_LIFETIME_MS / 5));
+        seen(&q, step);
+        step += 1;
     }
+    let mut now = 40 * TOAST_LIFETIME_MS / 5;
+    while !q.is_empty() {
+        now += TOAST_LIFETIME_MS / 5;
+        q.expire(UptimeMs(now));
+        seen(&q, step);
+        step += 1;
+    }
+    let all: BTreeSet<Vec<u8>> = texts.into_iter().collect();
+    assert_eq!(shown, all, "every notice was up");
+    assert_eq!(q.waiting(), 0);
 }

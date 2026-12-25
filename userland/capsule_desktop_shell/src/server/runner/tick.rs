@@ -44,6 +44,16 @@ pub fn wait_ms(now_ms: i64, wake_ms: i64, block_ms: u64) -> u64 {
     left.min(block_ms.max(1))
 }
 
+/// The longest toasts put up wait for the panel while messages keep coming:
+/// a frame.
+pub const TOAST_OWED_MS: i64 = 16;
+
+/// Whether toasts owed the panel since `since_ms` have waited a frame by
+/// `now_ms`, so the drain goes back to the loop to show them.
+pub fn toasts_owed(now_ms: i64, since_ms: i64) -> bool {
+    now_ms.saturating_sub(since_ms) >= TOAST_OWED_MS
+}
+
 /// Whether the drain should go back to the loop: a stream of messages (a
 /// pointer moving, an app redrawing) can arrive faster than any wait, and
 /// the loop still has to run once the wake is due, so a toast whose time is
