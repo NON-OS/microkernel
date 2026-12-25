@@ -35,4 +35,11 @@ pub trait Transport {
     /// Give the controller time between two empty polls; a capsule sleeps
     /// about a millisecond, the proofs' simulated controller not at all.
     fn pause(&mut self);
+    /// As `pause`, between two empty polls of a loop that keeps its own
+    /// time and waits on no answer: a transport may rest longer once
+    /// nothing has moved for a while. Loops that count their polls as a
+    /// budget pause instead, so the budget stays in milliseconds.
+    fn rest(&mut self) {
+        self.pause()
+    }
 }

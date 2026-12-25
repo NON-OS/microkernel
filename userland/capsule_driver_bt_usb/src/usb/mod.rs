@@ -22,6 +22,7 @@ mod choose;
 mod limit;
 mod ops;
 mod pipes;
+mod rest;
 
 pub use bind::{bind, Bound};
 pub use pipes::XhciPipes;

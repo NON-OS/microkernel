@@ -41,4 +41,7 @@ impl UsbPipes for SimPipes {
     fn pause(&mut self) {
         self.pauses += 1;
     }
+    fn rest(&mut self) {
+        self.rests += 1;
+    }
 }

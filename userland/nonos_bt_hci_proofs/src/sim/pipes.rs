@@ -35,13 +35,25 @@ pub struct SimPipes {
     /// Bytes the device takes of each bulk OUT, if not all.
     pub bulk_take: Option<usize>,
     pub pauses: u32,
+    /// The rests of idle loops (`Transport::rest`), counted apart.
+    pub rests: u32,
 }
 
 impl SimPipes {
     pub fn new(cfg: Config) -> Self {
         let (interrupt, bulk_in) = (VecDeque::new(), VecDeque::new());
         let (commands, bulk_out) = (Vec::new(), Vec::new());
-        Self { cfg, packet: 16, commands, interrupt, bulk_out, bulk_in, bulk_take: None, pauses: 0 }
+        Self {
+            cfg,
+            packet: 16,
+            commands,
+            interrupt,
+            bulk_out,
+            bulk_in,
+            bulk_take: None,
+            pauses: 0,
+            rests: 0,
+        }
     }
 
     /// Queue `event` as the device would send it.
