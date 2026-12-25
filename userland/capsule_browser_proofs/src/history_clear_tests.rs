@@ -93,5 +93,16 @@ fn nothing_of_history_or_downloads_is_written_to_disk() {
 fn image_and_style_caches_hold_only_the_page_on_screen() {
     let teardown = source("fetch/nav/teardown.rs");
     assert!(teardown.contains("state.images.reset();"));
-    assert!(teardown.contains("state.css_cache = None;"));
+    /* The next page takes the user-agent sheet, which is the browser's
+     * own, and nothing of the page left: no rule, style or layout of it. */
+    assert!(
+        teardown.contains("state.css_cache = state.css_cache.take().map(CssCache::for_next_page);")
+    );
+    let api = include_str!("../../capsule_browser/src/browser/css/cache/api.rs");
+    let next = &api[api.find("pub fn for_next_page").expect("for_next_page")..];
+    let next = &next[..next.find("\n    }\n").expect("end")];
+    for kept in ["ua: self.ua,", "author: Author::new(Vec::new()),", "memo: None,", "laid: None,"] {
+        assert!(next.contains(kept), "{kept}");
+    }
+    assert_eq!(next.matches("self.").count(), 1, "only the user-agent sheet is carried");
 }
