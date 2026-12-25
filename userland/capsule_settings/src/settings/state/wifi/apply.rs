@@ -19,6 +19,7 @@
 //! and status refreshed after it.
 
 use super::super::model::{State, WifiConnect, WifiScan};
+use super::landed::{landed, Landed};
 use super::saved::refresh_saved;
 use super::status::refresh_wifi_status;
 use super::worker_msg::Answer;
@@ -41,17 +42,27 @@ pub(super) fn apply(state: &mut State, answer: Answer) {
             }
         }
         Answer::Joined { result, kept, dropped } => {
+            let landed = landed(result.code, super::radio::radio_on(state));
+            if landed == Landed::LeftOff {
+                if let Some(driver) = state.wifi.driver {
+                    driver.disconnect();
+                }
+            }
             state.wifi.forget_rejoin();
             state.wifi.join_out_ms = None;
-            state.wifi.joined_ms = (result.code == 0).then(|| nonos_libc::mk_uptime_ms());
-            if result.code == 0 {
+            let joined = landed == Landed::Joined;
+            state.wifi.joined_ms = joined.then(|| nonos_libc::mk_uptime_ms());
+            if joined {
                 // A lease read before this join is not this network's: ask
                 // net_core afresh on the next poll.
                 state.wifi_diag.net = crate::wifi::NetStatus::Unbound { port: 0 };
                 state.wifi_diag.net_polled_ms = None;
             }
-            state.wifi_connect =
-                if result.code == 0 { WifiConnect::Connected } else { WifiConnect::Failed(result) };
+            state.wifi_connect = match landed {
+                Landed::Joined => WifiConnect::Connected,
+                Landed::LeftOff => WifiConnect::Idle,
+                Landed::Failed => WifiConnect::Failed(result),
+            };
             say_failed(state);
             if let Some(said) = kept {
                 state.wifi.notice = Some(said);
