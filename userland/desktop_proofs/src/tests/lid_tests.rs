@@ -16,8 +16,10 @@
 
 //! The lid keys in the shell: each is a system key, closing asks for the
 //! screen dark under the one choice there is, and every compositor hears
-//! what the lid asks exactly once, a restarted one again. Opening a lid
-//! that was shut says the machine stayed on.
+//! what the lid asks exactly once, a restarted one again. Closing the lid,
+//! and opening it after it was shut, says the screen is off and the
+//! computer keeps running. The lid changes no window: the compositor only
+//! darkens and redraws, and keeps its canvas.
 
 use nonos_app_skeleton::{KEY_LID_CLOSED, KEY_LID_OPENED};
 
@@ -67,16 +69,34 @@ fn each_compositor_hears_the_lid_once() {
 }
 
 #[test]
-fn opening_a_shut_lid_says_the_machine_stayed_on() {
-    assert_eq!(core::str::from_utf8(STAYED_ON), Ok("The lid was shut; NØNOS stayed on"));
+fn closing_and_opening_a_shut_lid_say_the_screen_is_off() {
+    let said = core::str::from_utf8(STAYED_ON);
+    assert_eq!(said, Ok("Lid closed: screen off, computer still running"));
     assert!(STAYED_ON.len() <= TOAST_TEXT_MAX, "cut in a toast");
-    assert!(says_stayed_on(Some(true), false));
-    // The first reading at boot, a lid read open again, or one shutting.
+    assert!(says_stayed_on(Some(false), true), "closed");
+    assert!(says_stayed_on(None, true), "read closed at boot");
+    assert!(says_stayed_on(Some(true), false), "opened after it was shut");
+    // A lid read open at boot, or read again as it was.
     assert!(!says_stayed_on(None, false));
     assert!(!says_stayed_on(Some(false), false));
     assert!(!says_stayed_on(Some(true), true));
-    assert!(!says_stayed_on(Some(false), true));
-    assert!(!says_stayed_on(None, true));
+}
+
+/// Closed and opened, no window moves: the compositor's lid darkens and
+/// damages the whole canvas and nothing more, and the shell's lid key
+/// tells it and says the words, never asking for a new canvas.
+#[test]
+fn the_lid_leaves_every_window_where_it_was() {
+    let comp = include_str!("../../../compositor/src/server/handlers/lid.rs");
+    let body = &comp[comp.find("pub fn handle").expect("handler")..];
+    for gone in ["ctx.width =", "ctx.height =", "ctx.plan", "scene", "layers", "heads"] {
+        assert!(!body.contains(gone), "the lid touches {gone}");
+    }
+    assert!(body.contains("ctx.damage.mark_full(ctx.width, ctx.height);"));
+    let shell = include_str!("../../../capsule_desktop_shell/src/server/handlers/lid.rs");
+    for gone in ["reshape", "canvas", "window"] {
+        assert!(!shell.contains(gone), "the shell's lid key touches {gone}");
+    }
 }
 
 #[test]
