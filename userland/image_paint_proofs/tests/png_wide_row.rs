@@ -66,22 +66,39 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
 }
 
 /// A PNG `width` by 1, RGBA at sixteen bits, whose IDAT is an empty stored
-/// zlib block: the header alone sizes the scanlines.
-fn wide(width: u32) -> Vec<u8> {
+/// zlib block and then `pad` zero bytes: the header alone sizes the
+/// scanlines, and the padding makes the stream long enough that it could
+/// inflate to them, so the decoder goes on to hold them.
+fn wide(width: u32, pad: usize) -> Vec<u8> {
     let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
     let mut ihdr = width.to_be_bytes().to_vec();
     ihdr.extend_from_slice(&1u32.to_be_bytes());
     ihdr.extend_from_slice(&[16, 6, 0, 0, 0]);
     chunk(&mut png, b"IHDR", &ihdr);
-    chunk(&mut png, b"IDAT", &[0x78, 0x01, 0x01, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x01]);
+    let mut z = vec![0x78, 0x01, 0x01, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x01];
+    z.resize(z.len() + pad, 0);
+    chunk(&mut png, b"IDAT", &z);
     chunk(&mut png, b"IEND", &[]);
     png
 }
 
 #[test]
 fn a_row_the_heap_cannot_hold_refuses_the_image() {
+    // 32 MB of scanline needs at least 31,008 bytes of deflate stream.
     let mut out = vec![0u32; 4_000_000];
-    assert_eq!(decode_png_argb8888(&wide(4_000_000), &mut out), Err(DecodeError::OutputTooSmall));
+    assert_eq!(
+        decode_png_argb8888(&wide(4_000_000, 32 << 10), &mut out),
+        Err(DecodeError::OutputTooSmall)
+    );
+}
+
+#[test]
+fn a_stream_too_short_for_its_rows_refuses_before_holding_them() {
+    // The same header with only the empty block: no deflate stream of 11
+    // bytes inflates to 32 MB, so the image is refused as cut short and the
+    // allocator, which would refuse the row, is never asked for it.
+    let mut out = vec![0u32; 4_000_000];
+    assert_eq!(decode_png_argb8888(&wide(4_000_000, 0), &mut out), Err(DecodeError::Truncated));
 }
 
 #[test]
@@ -89,5 +106,5 @@ fn a_row_the_heap_holds_still_decodes_as_far_as_its_data() {
     // A narrow image of the same form: its scanlines are reserved, and the
     // empty IDAT then ends it short.
     let mut out = vec![0u32; 64];
-    assert_eq!(decode_png_argb8888(&wide(64), &mut out), Err(DecodeError::Truncated));
+    assert_eq!(decode_png_argb8888(&wide(64, 0), &mut out), Err(DecodeError::Truncated));
 }
