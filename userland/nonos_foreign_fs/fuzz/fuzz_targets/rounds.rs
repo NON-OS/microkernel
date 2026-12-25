@@ -77,9 +77,11 @@ macro_rules! write_round {
 
 pub fn read_all<S: Sectors>(mut dev: S) {
     if let Ok(mut v) = Fat::mount(&mut dev) {
+        let _ = v.health();
         walk!(v);
     }
     if let Ok(mut v) = ExFat::mount(&mut dev) {
+        let _ = v.health();
         walk!(v);
     }
     if let Ok(mut v) = Ext4::mount(&mut dev) {

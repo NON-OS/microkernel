@@ -30,6 +30,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use crate::check::Health;
 use crate::exfat::ExFat;
 use crate::ext4::Ext4;
 use crate::fat::{Fat, Width};
@@ -74,6 +75,9 @@ pub struct Volume {
     /// Its first sector on the drive and its length in sectors.
     pub first: u64,
     pub sectors: u64,
+    /// What a read through it found (crate::check): FAT and exFAT volumes
+    /// are walked, other formats are left unchecked.
+    pub health: Health,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,7 +101,8 @@ pub fn look<S: Sectors>(dev: &mut S) -> Look {
         let Ok(mut window) = Window::new(&mut *dev, first, sectors) else { continue };
         match identify(&mut window) {
             Ok(Some((format, label))) => {
-                return Look::Volume(Volume { format, label, first, sectors });
+                let health = health_of(&mut window, format);
+                return Look::Volume(Volume { format, label, first, sectors, health });
             }
             Ok(None) => {}
             Err(e) => {
@@ -112,6 +117,18 @@ pub fn look<S: Sectors>(dev: &mut S) -> Look {
 }
 
 type Found = Option<(Format, Option<String>)>;
+
+/// What a read through the volume found, for the formats walked here.
+fn health_of<S: Sectors>(dev: &mut S, format: Format) -> Health {
+    let walked = match format {
+        Format::ExFat => ExFat::mount(&mut *dev).map(|mut v| v.health()),
+        Format::Fat12 | Format::Fat16 | Format::Fat32 => {
+            Fat::mount(&mut *dev).map(|mut v| v.health())
+        }
+        Format::Ext4 | Format::Ntfs => Ok(Health::Unchecked),
+    };
+    walked.unwrap_or(Health::Unchecked)
+}
 
 /// The format of the volume at sector 0 of `dev` and its label; None when
 /// it is none of them. Its root directory is listed too: a volume whose

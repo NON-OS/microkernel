@@ -16,7 +16,8 @@
 
 //! What may be done to a stick, decided once when it is looked at.
 
-use nonos_foreign_fs::look::{Format, Look};
+use nonos_foreign_fs::check::{Damage, Health};
+use nonos_foreign_fs::look::{Format, Look, Volume};
 use nonos_foreign_fs::FsError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,6 +37,8 @@ pub enum ReadOnly {
     NoWriteRight,
     /// A format read here but not written (NTFS).
     Format(Format),
+    /// A read through it found damage a write would make worse.
+    Damaged(Damage),
 }
 
 /// Why a stick is not opened.
@@ -53,6 +56,9 @@ pub fn access(seen: &Look, may_write: bool) -> Access {
     match seen {
         Look::Unknown => Access::Closed(Closed::Unknown),
         Look::Unreadable(e) => Access::Closed(Closed::Unreadable(*e)),
+        Look::Volume(Volume { health: Health::Damaged(d), .. }) => {
+            Access::ReadOnly(ReadOnly::Damaged(*d))
+        }
         Look::Volume(v) if !v.format.writes() => Access::ReadOnly(ReadOnly::Format(v.format)),
         Look::Volume(_) if !may_write => Access::ReadOnly(ReadOnly::NoWriteRight),
         Look::Volume(_) => Access::ReadWrite,

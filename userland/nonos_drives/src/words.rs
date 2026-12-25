@@ -77,6 +77,11 @@ pub fn note(shown: &Shown) -> Option<String> {
         Access::ReadOnly(ReadOnly::Format(f)) => {
             Some(format!("{} drives open read-only", f.name()))
         }
+        Access::ReadOnly(ReadOnly::Damaged(d)) => Some(format!(
+            "This drive is damaged: {}. It opens read-only, so nothing on it is changed; \
+             repair it on another computer",
+            d.words()
+        )),
         Access::Closed(Closed::Unknown) => Some(UNKNOWN.into()),
         Access::Closed(Closed::Unreadable(e)) => {
             Some(format!("This drive can't be read ({e}), so nothing on it is changed"))
