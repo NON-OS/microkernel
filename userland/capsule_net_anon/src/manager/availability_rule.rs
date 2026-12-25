@@ -48,6 +48,14 @@ pub const COLD_DEADLINE_SECONDS: u64 = 300;
  */
 pub const LINK_DEADLINE_SECONDS: u64 = 120;
 
+/*
+ * How long every connect may be refused for want of a link or an address
+ * before callers are told the network is down, deadline or not: no cable
+ * and no Wi-Fi is not a slow start, and a page should not wait minutes to
+ * say so. Long enough for a link that is coming up to get its address.
+ */
+pub const DOWN_SECONDS: u64 = 15;
+
 /// What the rule is judged from. Times are the manager's whole seconds.
 #[derive(Clone, Copy, Debug)]
 pub struct Facts {
@@ -65,12 +73,29 @@ pub struct Facts {
     pub last: Option<Why>,
     /// A signed consensus said this client is too old.
     pub outdated: bool,
+    /// Since when the connects tried have been refused for want of a link
+    /// or an address (`down_since`); 0 once one is not.
+    pub down_since: u64,
+}
+
+/// Since when the network has been down, after a connect at `now` that was
+/// (`down`) or was not refused for want of a link or an address, `was`
+/// being what it was before: kept while it stays down, 0 once it is not.
+pub fn down_since(was: u64, down: bool, now: u64) -> u64 {
+    match (down, was) {
+        (false, _) => 0,
+        (true, 0) => now.max(1),
+        (true, since) => since,
+    }
 }
 
 pub fn judge(f: &Facts) -> Availability {
     /* Said by a signed consensus: no deadline will change it. */
     if f.outdated {
         return Availability::Unavailable(Why::Outdated);
+    }
+    if !f.link_up && f.down_since != 0 && f.now.saturating_sub(f.down_since) >= DOWN_SECONDS {
+        return Availability::Unavailable(Why::NetworkDown);
     }
     if f.directory {
         if f.now >= f.valid_until {
