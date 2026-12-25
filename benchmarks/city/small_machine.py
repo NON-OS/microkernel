@@ -43,8 +43,13 @@ address-space limit of 256 MiB, the timing the proofs already keep:
       compositor held past the apps' surfaces and the screen;
   userland/compositor_proofs/examples/no_gpu.rs  the desktop with no
       graphics card, at 1024x768, 1920x1080 and 3840x2160: a window
-      dragged, the switcher stepped and a key typed, each frame composed
-      and copied to the plain framebuffer, median and 99th percentile.
+      dragged and resized, the switcher stepped and a key typed, each frame
+      composed and copied to the plain framebuffer, median and 99th
+      percentile;
+  userland/settings_screen_proofs/examples/resize_no_gpu.rs  the Settings
+      window resized from its corner at 1024x768 and 3840x2160: what the
+      processor draws at each size, the window's frame and the app's
+      content, median and 99th percentile.
 
 and says, beside each program's lines, its peak resident memory and whether
 it ran within the limit. One line each, in this form:
@@ -59,6 +64,7 @@ it ran within the limit. One line each, in this form:
     SMALL-MACHINE: ten drag back 3840x2160 median_ms=1.64 p99_ms=4.26
     SMALL-MACHINE: ten 3840x2160 compositor_heap_mib=31.6
     SMALL-MACHINE: no gpu switcher 3840x2160 median_ms=1.17 p99_ms=1.28
+    SMALL-MACHINE: settings resize content 3840x2160 median_ms=2.37 p99_ms=3.80
     SMALL-MACHINE: city peak_rss_mib=118.4 cap_mib=256 PASS
 
     python3 benchmarks/city/small_machine.py [--core N] [--cap-mib 256] [--target-dir DIR]
@@ -83,6 +89,7 @@ RUNS = (
     ("five booted", "userland/desktop_screen_proofs", "five_windows_booted"),
     ("ten", "userland/compositor_proofs", "ten_windows"),
     ("no gpu", "userland/compositor_proofs", "no_gpu"),
+    ("settings resize", "userland/settings_screen_proofs", "resize_no_gpu"),
 )
 CITY = re.compile(r"^(?P<look>.+) (?P<size>\d+x\d+): median (?P<med>[\d.]+) ms, 90th (?P<p90>[\d.]+) ms, heap peak (?P<heap>[\d.]+) MiB")
 FIVE = re.compile(r"^five windows (?P<what>.+) (?P<size>\d+x\d+): frame median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
@@ -92,6 +99,7 @@ PAST = re.compile(r"^five windows booted shell heap past its backings (?P<size>\
 TEN = re.compile(r"^ten windows (?P<what>.+) (?P<size>\d+x\d+): frame median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
 OWN = re.compile(r"^ten windows (?P<size>\d+x\d+): the compositor's own heap (?P<heap>[\d.]+) MiB")
 NOGPU = re.compile(r"^no gpu (?P<what>[a-z]+) (?P<size>\d+x\d+): frame median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
+RESIZE = re.compile(r"^resize no gpu (?P<size>\d+x\d+) (?P<what>frame|content): median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
 HEAP = re.compile(r"^five windows (?P<who>shell )?heap peak (?P<heap>[\d.]+) MiB")
 DESK = re.compile(r"^chrome after a menu click at (?P<size>\d+x\d+), scale \d+ quarters: mean (?P<mean>[\d.]+) ms, p99 (?P<p99>[\d.]+) ms")
 
@@ -117,6 +125,8 @@ def lines(name, out):
             said.append(f"SMALL-MACHINE: ten {m['what']} {m['size']} median_ms={m['med']} p99_ms={m['p99']}")
         elif name == "no gpu" and (m := NOGPU.match(line)):
             said.append(f"SMALL-MACHINE: no gpu {m['what']} {m['size']} median_ms={m['med']} p99_ms={m['p99']}")
+        elif name == "settings resize" and (m := RESIZE.match(line)):
+            said.append(f"SMALL-MACHINE: settings resize {m['what']} {m['size']} median_ms={m['med']} p99_ms={m['p99']}")
         elif name == "five" and (m := FIVE.match(line)):
             said.append(f"SMALL-MACHINE: five {m['what']} {m['size']} median_ms={m['med']} p99_ms={m['p99']}")
         elif name.startswith("five") and (m := HEAP.match(line)) and bool(m["who"]) == (name == "five shell"):

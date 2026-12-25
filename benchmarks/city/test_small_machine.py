@@ -109,6 +109,20 @@ class NoGpu(unittest.TestCase):
         self.assertEqual(lines("ten", NOGPU), [], "the no-gpu lines are not the ten's")
 
 
+RESIZE = """resize no gpu 1024x768 frame: median 0.33 ms, 99th 0.52 ms
+resize no gpu 3840x2160 content: median 2.37 ms, 99th 3.80 ms
+"""
+
+
+class SettingsResize(unittest.TestCase):
+    def test_the_frame_and_the_content_of_a_resized_window(self):
+        self.assertEqual(lines("settings resize", RESIZE), [
+            "SMALL-MACHINE: settings resize frame 1024x768 median_ms=0.33 p99_ms=0.52",
+            "SMALL-MACHINE: settings resize content 3840x2160 median_ms=2.37 p99_ms=3.80",
+        ])
+        self.assertEqual(lines("no gpu", RESIZE), [], "the Settings lines are not the compositor's")
+
+
 class Verdict(unittest.TestCase):
     def test_a_run_to_its_end_within_the_limit_passes(self):
         self.assertEqual(verdict("city", 0, 88678, 256), "SMALL-MACHINE: city peak_rss_mib=86.6 cap_mib=256 PASS")

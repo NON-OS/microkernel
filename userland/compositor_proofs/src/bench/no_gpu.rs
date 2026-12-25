@@ -19,9 +19,10 @@
 //! frame's flip (desk.rs). The desk is five.rs's five windows with the
 //! shell's chrome over all of it, as the shell submits it: a surface the
 //! size of the screen, clear but for the menu bar and what is shown on it.
-//! Three things a person does: drag the front window, step the window
-//! switcher (Alt+Tab), whose strip the shell redraws in its chrome, and
-//! type in the front window, whose app redraws the line typed in.
+//! Four things a person does: drag the front window, resize it by its
+//! corner, step the window switcher (Alt+Tab), whose strip the shell
+//! redraws in its chrome, and type in the front window, whose app redraws
+//! the line typed in.
 
 use crate::damage::Rect;
 use crate::scene::Layer;
@@ -39,6 +40,8 @@ const CHROME: (u32, u64) = (1, 4);
 pub enum Act {
     /// The front window dragged, the pointer with it.
     Drag,
+    /// The front window resized by its corner, its app drawing each size.
+    Resize,
     /// Alt+Tab pressed and pressed again: the strip redrawn, its ring on the
     /// next card.
     Switch,
@@ -47,11 +50,12 @@ pub enum Act {
 }
 
 impl Act {
-    pub const ALL: [Act; 3] = [Act::Drag, Act::Switch, Act::Type];
+    pub const ALL: [Act; 4] = [Act::Drag, Act::Resize, Act::Switch, Act::Type];
 
     pub fn name(self) -> &'static str {
         match self {
             Act::Drag => "drag",
+            Act::Resize => "resize",
             Act::Switch => "switcher",
             Act::Type => "typing",
         }
@@ -137,6 +141,7 @@ pub fn step(d: &mut Desk, act: Act, i: u32) {
     let (w, h) = (d.width, d.height);
     match act {
         Act::Drag => step_of(d, Kind::DragFront, i, WINDOWS),
+        Act::Resize => step_of(d, Kind::Resize, i, WINDOWS),
         Act::Switch => {
             // The strip's panel, its cards, and the ring on card i % 5.
             let s = strip(w, h);
