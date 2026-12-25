@@ -27,9 +27,10 @@ use crate::arch::x86_64::acpi::hw::madt_cpu::{keep_entry, needs_x2apic, processo
 use crate::arch::x86_64::acpi::tables::madt::*;
 use crate::arch::x86_64::acpi::tables::{MAX_TABLE_BYTES, SIG_MADT};
 
-pub fn parse_madt(registry: &mut TableRegistry) {
-    let Some(&phys) = registry.tables.get(&SIG_MADT) else { return };
-    let Some(addr) = super::super::phys::directmap(phys) else { return };
+/// Whether there was a MADT to read: listed, and mapped.
+pub fn parse_madt(registry: &mut TableRegistry) -> bool {
+    let Some(&phys) = registry.tables.get(&SIG_MADT) else { return false };
+    let Some(addr) = super::super::phys::directmap(phys) else { return false };
     // SAFETY: the directmap covers what firmware published; the fixed part
     // is read first, and the structures only through `walk`, which keeps
     // every one inside the length the header bounds.
@@ -68,6 +69,7 @@ pub fn parse_madt(registry: &mut TableRegistry) {
     if needs_x2apic(registry.data.processors.iter().map(|p| p.apic_id)) {
         crate::log::info!("[MADT] processor APIC ID exceeds xAPIC range; x2APIC required");
     }
+    true
 }
 
 /// Pass one: does any usable processor appear as a type 0 Local APIC? It

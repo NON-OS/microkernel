@@ -37,7 +37,7 @@ pub(crate) fn init_broker_irq_routing() -> Result<usize, ()> {
         match routed {
             Ok(_) => crate::hardware::broker::acpi::arm_power_button(),
             Err(()) => crate::sys::serial::println(
-                b"[ACPI] power button: device interrupt routing failed, so PWRBTN_EN stays clear",
+                b"[ACPI] power button: not armed, as device interrupts are not routed; use Power Off in the desktop's menu",
             ),
         }
         return routed;
