@@ -43,7 +43,7 @@ pub fn paint_at(fb: &mut PaintBuffer, city: &City, hud: &Hud, (x, y, w, h): supe
     let hand = hand(city, hud);
     glass(fb, x, y, w, h);
     let keys = "Left and Right walk  ·  Tab next agent  ·  E map";
-    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, keys, MUTED, small());
+    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, keys, muted(), small());
     let line = match city.agents.get(picked) {
         Some(a) => {
             let file = a.building.and_then(|b| city.buildings.get(b)).map(|b| b.path.as_str());
@@ -55,9 +55,9 @@ pub fn paint_at(fb: &mut PaintBuffer, city: &City, hud: &Hud, (x, y, w, h): supe
         }
         None => format!("{} agents in the city", city.agents.len()),
     };
-    fb.text_ttf((x + pad()) as i32, (y + pad() + px(22)) as i32, &line, INK, body());
+    fb.text_ttf((x + pad()) as i32, (y + pad() + px(22)) as i32, &line, ink(), body());
     if let Some(hand) = hand {
-        fb.text_ttf((x + pad()) as i32, (y + pad() + px(46)) as i32, &hand, WARM, small());
+        fb.text_ttf((x + pad()) as i32, (y + pad() + px(46)) as i32, &hand, warm(), small());
     }
 }
 

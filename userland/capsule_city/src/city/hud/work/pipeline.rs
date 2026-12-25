@@ -24,17 +24,16 @@ use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::world::steps::{Step, STEP_NAMES};
-use nonos_toolkit::design::roles::INK as R;
 use nonos_toolkit::design::scale::scale;
 
 use super::super::style::*;
 
 fn look(step: Step) -> (u32, u32, &'static str) {
     match step {
-        Step::Done => (SEALED, INK, "done"),
-        Step::Now => (ACCENT, INK, "happening now"),
-        Step::Failed => (EMBER, INK, "failed"),
-        Step::Waiting => (R.edge, MUTED, "to come"),
+        Step::Done => (ok_ink(), ink(), "done"),
+        Step::Now => (accent(), ink(), "happening now"),
+        Step::Failed => (ember(), ink(), "failed"),
+        Step::Waiting => (hud_roles().edge, muted(), "to come"),
     }
 }
 
@@ -86,7 +85,7 @@ pub fn paint_rows(
         let sx = x + col * (each + gap);
         let y = y + (row - shown.start) * (h + px(10));
         let (edge, ink, state) = look(*step);
-        let fill = if *step == Step::Now { R.select } else { R.surface };
+        let fill = if *step == Step::Now { hud_roles().select } else { hud_roles().surface };
         fb.fill_round(sx, y, each, h, px(12), fill);
         let thick = if *step == Step::Now { px(2) } else { scale().hair() };
         fb.stroke_round(sx, y, each, h, px(12), thick, edge);
@@ -102,7 +101,7 @@ pub fn paint_rows(
             Step::Failed => alloc::string::String::from("X"),
             _ => format!("{}", i + 1),
         };
-        let on = if matches!(step, Step::Waiting) { MUTED } else { R.on_accent };
+        let on = if matches!(step, Step::Waiting) { muted() } else { hud_roles().on_accent };
         let mw = fb.measure_ttf(&mark, small()).max(0) as u32;
         let my = cy + (d - px(14)) / 2;
         fb.text_ttf((cx + (d - mw) / 2) as i32, my as i32, &mark, on, small());
@@ -111,7 +110,7 @@ pub fn paint_rows(
         fb.text_ttf(tx, (y + px(36)) as i32, state, edge_text(*step), small());
         if i < 4 && col + 1 < k {
             let lx = sx + each + px(6);
-            let lc = if *step == Step::Done { SEALED } else { R.edge };
+            let lc = if *step == Step::Done { ok_ink() } else { hud_roles().edge };
             fb.fill_rect(lx, y + h / 2 - px(1), gap - px(12), px(2), lc);
         }
     }
@@ -120,7 +119,7 @@ pub fn paint_rows(
 /// The state word under a step, readable on the panel.
 fn edge_text(step: Step) -> u32 {
     match step {
-        Step::Waiting => MUTED,
+        Step::Waiting => muted(),
         _ => look(step).0,
     }
 }

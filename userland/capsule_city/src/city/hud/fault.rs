@@ -58,6 +58,6 @@ pub fn paint(fb: &mut PaintBuffer, fault: Fault, count: u32) {
     glass(fb, x, y, w, h);
     for (i, line) in lines.iter().enumerate() {
         let ly = y as i32 + off(7 + 18 * i as i32);
-        fb.text_ttf((x + pad()) as i32, ly, line, EMBER, small());
+        fb.text_ttf((x + pad()) as i32, ly, line, ember(), small());
     }
 }

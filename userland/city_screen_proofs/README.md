@@ -10,8 +10,9 @@ The City as the capsule paints a frame, drawn on the host at the canvas of a 108
 | [`tests/screens/frames.rs`](tests/screens/frames.rs#L59 "One test") | a frame drawn as the capsule draws it, on three canvases, and checked |
 | [`tests/screens/proofs.rs`](tests/screens/proofs.rs#L52 "STATES") | the proof panel, open over Work |
 | [`tests/screens/views.rs`](tests/screens/views.rs#L43 "STATES") | Watch with its legend, Command and Spectate |
+| [`tests/large_contrast/main.rs`](tests/large_contrast/main.rs#L17 "largest") | the City at the largest Text size and in high contrast, in its window on 1024x768, full screen there and at 1080p, with the toolkit watching its text, its own binary |
 | [`tests/screens/main.rs`](tests/screens/main.rs#L27 "deflate") | the deflate, PNG, shot and golden files of `boot_screen_proofs` and `setup_screen_proofs`, mounted as they are |
-| `tests/goldens/` | 15 frames: 5 states at 1920x1080, 2560x1440 and 3840x2160 pixels |
+| `tests/goldens/` | 23 frames: 5 states at 1920x1080, 2560x1440 and 3840x2160 pixels; and 8 of `tests/large_contrast/`: Watch, the Agora with a message drafted, the proofs and a receipt with a failed link, in high contrast at the largest Text size, in the City's window on 1024x768 and at 1920x1080 |
 
 ## What it proves
 
@@ -22,8 +23,10 @@ The City as the capsule paints a frame, drawn on the host at the canvas of a 108
 | Watch shows the figures of the City and the legend over the street | [`views.rs:31`](tests/screens/views.rs#L31 "city_03_watch_legend") |
 | Command lists every agent with the first picked | [`views.rs:35`](tests/screens/views.rs#L35 "city_04_command") |
 | Spectate with no visit made says so, and where visits come from | [`views.rs:39`](tests/screens/views.rs#L39 "city_05_spectate") |
+| In its window on 1024x768, full screen there and at 1080p, at the usual Text size and the largest, in the first theme and in high contrast, no word of the City is cut in any of eighteen views and overlays (Watch, the legend, Command, Spectate, the street near a building and at the hall, Work and its second page, the proofs, a receipt plain, sealed, with a failed link and on its second sheet, the recordings and none kept, a recording playing, the Agora open and drafting): no line laid short, cut with no mark or broken, no glyph past the window or past the panel it is drawn in. It found the proofs and the receipt wider than the window, and the overlays leaving slivers of the panels they half covered; the two now lay their rows in lines on sheets that Page Down turns, and every overlay stands on a scrim | [`main.rs:215`](tests/large_contrast/main.rs#L215 "no_word_of_the_city") |
+| In high contrast the City takes the high-contrast roles, as the desktop does: solid panels, and every colour it writes type in at 7:1 on them. It drew in its own dark Ink whatever was set | [`main.rs:271`](tests/large_contrast/main.rs#L271 "in_high_contrast") |
 
-Each canvas is drawn at the scale the skeleton sets for it, 5, 6 and 8 quarters, and the test fails if the skeleton sets another ([`frames.rs:43`](tests/screens/frames.rs#L43 "the scale")). The key help at the foot names the look the app starts in, as the app sets it ([`frames.rs:36`](tests/screens/frames.rs#L36 "LOOK")). All 15 frames are one test, because the scale is one setting for the process ([`frames.rs:59`](tests/screens/frames.rs#L59 "One test")).
+Each canvas is drawn at the scale the skeleton sets for it, 5, 6 and 8 quarters, and the test fails if the skeleton sets another ([`frames.rs:43`](tests/screens/frames.rs#L43 "the scale")). The key help at the foot names the look the app starts in, as the app sets it ([`frames.rs:36`](tests/screens/frames.rs#L36 "LOOK")). The 15 frames of `tests/screens/` are one test, because the scale is one setting for the process ([`frames.rs:59`](tests/screens/frames.rs#L59 "One test")).
 
 ## Run it
 

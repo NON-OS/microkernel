@@ -89,9 +89,9 @@ fn digest(px: &[u32]) -> String {
 
 /// Twenty recordings, the sixteenth picked, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "0195fb1ea9b89378da04080f44ec7ccda407b86a1aaf1e4e48c45629fc94f6c9",
-    "8e98eae1509dd69f5dba633d53b8c2b512e281c9714b23b6998b74e647f4a981",
-    "f5534e9b71a859c0da41088844a5029f0f0ccb31dd3ec9cda2fbd7e84b8a6fc6",
+    "4ef788bafa46b7bb48eaba1699c15f9f6efca653d8c56acad256545d1978d112",
+    "2898f5f174d7d9da88c8dfa5b34a91bc030522df2e27b4d70f3e2dfc286ce111",
+    "db3ad813b85a4b5a0437f2c96a8c9183ca43e517c52a1877036319b08caf2bef",
 ];
 
 const ALONE: &str = "CITY_RECORDINGS_SIZES_ALONE";

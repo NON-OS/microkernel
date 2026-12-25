@@ -19,41 +19,96 @@
 //! surface seen through; the accent is NØNOS Cyan.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::design::roles::INK as R;
+use nonos_toolkit::design::roles::{Roles, HIGH_CONTRAST, INK as R};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::{CARD_RADIUS, PILL_H};
 use nonos_toolkit::design::spacing::SPACE;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale::{scale as text_scale, ONE as TEXT_ONE};
 use nonos_toolkit::font::ttf::MIN_UI_PX;
+use nonos_toolkit::text::watch;
+use nonos_toolkit::theme::{snapshot, theme_of, Theme};
 
 /// `c` seen through, at `alpha` of 255.
 pub const fn through(c: u32, alpha: u32) -> u32 {
     (alpha << 24) | (c & 0x00FF_FFFF)
 }
 
+/// The roles the HUD is drawn in: the brand's dark Ink, or the high-contrast
+/// roles while the person has high contrast on. The City drew in Ink
+/// whatever was set, so with high contrast on its labels stayed grey on
+/// glass the street showed through, where every other window turned white on
+/// black.
+pub fn hud_roles() -> Roles {
+    match high_contrast() {
+        true => HIGH_CONTRAST,
+        false => R,
+    }
+}
+
+/// Whether the theme taken is high contrast: it replaces every scheme with
+/// the one, so it is that theme whatever was picked before, its colours
+/// compared and not the count of themes the store has taken.
+pub fn high_contrast() -> bool {
+    Theme { revision: 0, ..snapshot() } == theme_of(0, true)
+}
+
 /// Opaque enough that every colour the display writes on it holds 4.5:1
 /// even over a white pixel (city_proofs tests/hud/contrast.rs); the ember is
-/// the colour that sets the floor.
-pub const GLASS: u32 = through(R.surface, 0xDC);
-pub const EDGE: u32 = R.rule;
-pub const INK: u32 = R.text;
-pub const MUTED: u32 = R.text2;
-pub const ACCENT: u32 = R.accent;
-pub const WARM: u32 = R.warn;
-pub const EMBER: u32 = R.bad;
-pub const SEALED: u32 = R.ok;
+/// the colour that sets the floor. In high contrast the panels are solid, so
+/// nothing of the street shows behind a word.
+pub fn glass_fill() -> u32 {
+    through(hud_roles().surface, if high_contrast() { 0xFF } else { 0xDC })
+}
+/// What an overlay stands on (display.rs): the ground, dimming the City and
+/// its panels behind; in high contrast it hides them.
+pub fn scrim() -> u32 {
+    through(hud_roles().ground, if high_contrast() { 0xFF } else { 0xC0 })
+}
+pub fn edge() -> u32 {
+    hud_roles().rule
+}
+pub fn ink() -> u32 {
+    hud_roles().text
+}
+pub fn muted() -> u32 {
+    hud_roles().text2
+}
+pub fn accent() -> u32 {
+    hud_roles().accent
+}
+pub fn warm() -> u32 {
+    hud_roles().warn
+}
+pub fn ember() -> u32 {
+    hud_roles().bad
+}
+pub fn ok_ink() -> u32 {
+    hud_roles().ok
+}
 /// What waits on the user: the warning role, as the amber of the city is.
-pub const GOLD: u32 = R.warn;
+pub fn gold() -> u32 {
+    hud_roles().warn
+}
 /// The banner over the city while a recording plays, under dark type.
-pub const BANNER: u32 = through(WARM, 0xE0);
+pub fn banner_fill() -> u32 {
+    through(warm(), 0xE0)
+}
 /// A picked row fill, and the empty track of the slider.
-pub const SELECT: u32 = R.select;
-pub const TRACK: u32 = R.rule;
+pub fn select() -> u32 {
+    hud_roles().select
+}
+pub fn track() -> u32 {
+    hud_roles().rule
+}
 /// Dark type on a filled chip or banner.
-pub const ON_FILL: u32 = R.on_accent;
+pub fn on_fill() -> u32 {
+    hud_roles().on_accent
+}
 /// The districts of the map, alternating between the raised and the plain surface.
-pub const DISTRICTS: [u32; 2] = [R.raised, R.surface];
+pub fn districts() -> [u32; 2] {
+    [hud_roles().raised, hud_roles().surface]
+}
 
 /// `logical` pixels at the scale of the display, grown by the chosen text size.
 /// The skeleton sets the scale from the size of the display (2x at 3840x2160),
@@ -98,20 +153,44 @@ pub fn pill_h() -> u32 {
     px(PILL_H)
 }
 
+/// Whether a panel names itself to the watch: not in the Work view, whose
+/// cards are drawn on surfaces of their own after its one glass panel
+/// (work/frame.rs), and are held to their room by its own proofs.
+static SCOPED: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(true);
+
+pub fn scoped(on: bool) {
+    SCOPED.store(on, core::sync::atomic::Ordering::Relaxed);
+}
+
+/// The box at (x, y), `w` by `h`, holds the type drawn after it, for a proof
+/// watching the text (toolkit text/watch.rs); nothing in a built City.
+pub fn holds(x: u32, y: u32, w: u32, h: u32) {
+    if SCOPED.load(core::sync::atomic::Ordering::Relaxed) {
+        let (x0, y0) = (i64::from(x), i64::from(y));
+        watch::panel(Some([x0, y0, x0 + i64::from(w), y0 + i64::from(h)]));
+    }
+}
+
 pub fn glass(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32) {
-    fb.fill_round(x, y, w, h, px(CARD_RADIUS), GLASS);
-    fb.stroke_round(x, y, w, h, px(CARD_RADIUS), scale().hair(), EDGE);
+    // The panel the type after it is drawn in, for a proof watching the
+    // text (toolkit text/watch.rs); nothing in a built City.
+    holds(x, y, w, h);
+    fb.fill_round(x, y, w, h, px(CARD_RADIUS), glass_fill());
+    fb.stroke_round(x, y, w, h, px(CARD_RADIUS), scale().hair(), edge());
 }
 
 /// A rounded chip with `label`, filled when `on`; its width.
 pub fn chip(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, on: bool) -> u32 {
     let w = fb.measure_ttf(label, small()).max(0) as u32 + px(20);
     if on {
-        chip_filled(fb, x, y, label, ACCENT);
+        chip_filled(fb, x, y, label, accent());
     } else {
         let h = pill_h();
-        fb.stroke_round(x, y, w, h, h / 2, scale().hair(), R.edge);
-        fb.text_ttf(x as i32 + off(10), y as i32 + off(6), label, MUTED, small());
+        let around = watch::panel_now();
+        holds(x, y, w, h);
+        fb.stroke_round(x, y, w, h, h / 2, scale().hair(), hud_roles().edge);
+        fb.text_ttf(x as i32 + off(10), y as i32 + off(6), label, muted(), small());
+        watch::panel(around);
     }
     w
 }
@@ -125,7 +204,10 @@ pub fn dot(fb: &mut PaintBuffer, x: u32, y: u32, c: u32) {
 pub fn chip_filled(fb: &mut PaintBuffer, x: u32, y: u32, label: &str, c: u32) -> u32 {
     let w = fb.measure_ttf(label, small()).max(0) as u32 + px(20);
     let h = pill_h();
+    let around = watch::panel_now();
+    holds(x, y, w, h);
     fb.fill_round(x, y, w, h, h / 2, c);
-    fb.text_ttf(x as i32 + off(10), y as i32 + off(6), label, R.on_accent, small());
+    fb.text_ttf(x as i32 + off(10), y as i32 + off(6), label, hud_roles().on_accent, small());
+    watch::panel(around);
     w
 }

@@ -19,17 +19,16 @@
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::world::work::Work;
-use nonos_toolkit::design::roles::INK as R;
 
 use super::super::style::*;
 use super::text::{fit, secs};
 
 pub fn paint(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u32)) {
-    fb.fill_round(x, y, w, h, px(12), R.surface);
-    fb.stroke_round(x, y, w, h, px(12), px(1), R.rule);
-    fb.text_ttf((x + pad()) as i32, (y + px(14)) as i32, "What happened", INK, body());
+    fb.fill_round(x, y, w, h, px(12), hud_roles().surface);
+    fb.stroke_round(x, y, w, h, px(12), px(1), hud_roles().rule);
+    fb.text_ttf((x + pad()) as i32, (y + px(14)) as i32, "What happened", ink(), body());
     let Some(start) = work.story.first().map(|s| s.0) else {
-        fb.text_ttf((x + pad()) as i32, (y + px(52)) as i32, "Nothing yet", MUTED, small());
+        fb.text_ttf((x + pad()) as i32, (y + px(52)) as i32, "Nothing yet", muted(), small());
         return;
     };
     let row = px(26);
@@ -42,12 +41,12 @@ pub fn paint(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u3
         let newest = i == last;
         if newest {
             let bw = w.saturating_sub(px(12));
-            fb.fill_round(x + px(6), ly - px(4), bw, row - px(2), px(6), R.select);
+            fb.fill_round(x + px(6), ly - px(4), bw, row - px(2), px(6), hud_roles().select);
         }
         let when = alloc::format!("+{}", secs(t.saturating_sub(start)));
-        fb.text_ttf((x + pad()) as i32, ly as i32, &when, MUTED, small());
+        fb.text_ttf((x + pad()) as i32, ly as i32, &when, muted(), small());
         let room = w.saturating_sub(2 * pad() + when_w) as i32;
-        let tone = if newest { ACCENT } else { INK };
+        let tone = if newest { accent() } else { ink() };
         let text = fit(fb, line, room, small());
         fb.text_ttf((x + pad() + when_w) as i32, ly as i32, &text, tone, small());
     }
