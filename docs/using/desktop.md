@@ -12,6 +12,8 @@ The bar runs across the top of the screen and stays there, even over a full-scre
 
 With a second display set to Extended in Settings (Appearance, Arrangement), the bar, its menus, its tooltips and the notices stay on the first display, drawn as on that display alone. The second display has the desktop and any window dragged onto it, but no bar. Mirrored, both displays show the bar.
 
+Notices show at the bottom right, three at a time, the oldest at the top. More that come while three are up wait their turn, in the order they came, and each goes up for its whole time when one leaves, so a burst of notices loses none (`come_up`, [`userland/capsule_desktop_shell/src/state/toasts/wait.rs:40-57`](../../userland/capsule_desktop_shell/src/state/toasts/wait.rs#L40-L57 "come_up")). An app's notice is shown under the app's name. Control characters in it show as spaces, and words longer than a notice holds end at the last word that fits, with `…` (`clean`, [`userland/capsule_desktop_shell/src/state/toast/clean.rs:41-68`](../../userland/capsule_desktop_shell/src/state/toast/clean.rs#L41-L68 "clean")).
+
 - The brand at the left end brings the Terminal forward, raising its window or opening one ([`userland/capsule_desktop_shell/src/server/terminal_reach.rs:40`](../../userland/capsule_desktop_shell/src/server/terminal_reach.rs#L40 "brand_press")).
 - Five menu titles follow it. The first is named after the app whose window has focus, or reads `Desktop` when none has. Each menu has these fixed rows ([`userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs:42-59`](../../userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs#L42-L59 "GO_ITEMS")):
 

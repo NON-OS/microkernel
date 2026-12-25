@@ -21,5 +21,6 @@ mod expire;
 mod push;
 mod queue;
 mod replace;
+mod wait;
 
 pub use queue::{ToastQueue, MAX_TOASTS};

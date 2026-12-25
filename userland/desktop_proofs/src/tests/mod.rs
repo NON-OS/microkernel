@@ -68,6 +68,7 @@ mod system_key_tests;
 mod share_note_tests;
 mod text_paste_tests;
 mod text_typed_tests;
+mod toast_clean_tests;
 mod toast_generation_tests;
 mod toast_lifetime_tests;
 mod toast_order_tests;

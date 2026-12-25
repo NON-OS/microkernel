@@ -17,7 +17,7 @@
 use nonos_libc::{ipc_recv_from, mk_uptime_ms};
 
 use super::constants::{INPUT_MAGIC, RECV_BLOCK, RECV_RETRY_MS, SERVICE_INBOX};
-use super::tick::{wait_ms, wake_due};
+use super::tick::{toasts_owed, wait_ms, wake_due};
 use crate::protocol::parse;
 use crate::server::respond;
 use crate::state::Context;
@@ -25,15 +25,26 @@ use crate::state::Context;
 /// Handle what is in the inbox until it goes quiet or the wake of the loop at
 /// uptime `wake_ms` (the next tick, or the expiry of the next toast) is due.
 pub(super) fn drain(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8], wake_ms: i64) {
+    let mut owed_since = None;
     loop {
-        if wake_due(mk_uptime_ms(), wake_ms) {
+        let now = mk_uptime_ms();
+        if wake_due(now, wake_ms) {
+            return;
+        }
+        // Toasts put up that the panel does not show yet: the inbox is only
+        // looked at, not waited on, and the loop goes back to show them once
+        // it is empty or a frame has passed, whichever comes first.
+        let owed = ctx.toast_view.toasts_synced != ctx.toasts.generation();
+        if !owed {
+            owed_since = None;
+        } else if toasts_owed(now, *owed_since.get_or_insert(now)) {
             return;
         }
         let mut sender_pid = 0u32;
-        let most = if crate::server::ready_to_block::ready_to_block(ctx) {
-            RECV_BLOCK
-        } else {
-            RECV_RETRY_MS
+        let most = match (owed, crate::server::ready_to_block::ready_to_block(ctx)) {
+            (true, _) => 1,
+            (false, true) => RECV_BLOCK,
+            (false, false) => RECV_RETRY_MS,
         };
         let timeout = wait_ms(mk_uptime_ms(), wake_ms, most);
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
