@@ -23,6 +23,7 @@ work, but no recorded booted run says so yet.
 | Unplug or plug in a display and keep your windows on screen | not booted |
 | Plug in a second display beside the first and keep the bar, its clock, its status and the notices on the first | not booted |
 | See the keyboard focus ring on every control in every theme, at a contrast of at least 3:1 | not booted |
+| Open the menu bar with Super+Space and work it by keys alone: Left and Right between titles, Up, Down, Home and End between rows, Enter or Space to choose, Esc to close | not booted |
 | Lock the desktop with a passphrase; it starts locked, the wallpaper round the lock screen | not booted |
 | See the time left on the battery in plain words, and when the charger is in but not charging | not booted |
 | See "Battery reading not available" instead of an impossible charge, with a sudden jump held back until the reading stays put | not booted |
@@ -40,6 +41,7 @@ work, but no recorded booted run says so yet.
 | In the Terminal, pause a program with Ctrl+Z, go on with fg or bg, list paused programs with jobs, and be told once when one ends | not booted |
 | On Intel graphics, plug back in a display whose details cannot be read and have it lit at 1024 by 768, told it is on a safe mode | not booted |
 | Read every row of Settings whole at any text size, and a long search summary, wrapped instead of cut | not booted |
+| In Settings, go back a section with Shift+Tab, on the Wi-Fi and Bluetooth pages too, and reach the search field with Ctrl+F or / | not booted |
 | See a picture that cannot be read as a plain grey box in its place, and text in a font that cannot be read drawn in the built-in face, instead of an app failing | not booted |
 
 ## Files and the browser
