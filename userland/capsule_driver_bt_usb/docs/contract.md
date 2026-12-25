@@ -18,7 +18,7 @@ The capsule finds the keyring with a service lookup, and its own pid for the own
 ([`connect.rs:27-35`](../src/ring/connect.rs#L27-L35 "KEYRING")); it calls the keyring with `ipc_call`, bounded by a 1 s timeout
 ([`ipc.rs:29`](../src/ring/ipc.rs#L29 "TIMEOUT_MS"), [`ipc.rs:46`](../src/ring/ipc.rs#L46 "ipc_call")). driver.xhci0 is found by name
 ([`finder.rs:32`](../src/run/finder.rs#L32 "XHCI")). It waits with `ipc_recv_from` (MkIpcRecvFrom) and a timeout on its own inbox
-([`desk.rs:76`](../src/run/desk.rs#L76 "ipc_recv_from")), answers each NBTC request there with `ipc_reply`, and looks up who holds
+([`desk.rs:82`](../src/run/desk.rs#L82 "ipc_recv_from")), answers each NBTC request there with `ipc_reply`, and looks up who holds
 `app.settings` and `desktop_shell` for each ([`serve.rs:26-35`](../src/run/serve.rs#L26-L35 "serve"),
 [`serve.rs:43-47`](../src/run/serve.rs#L43-L47 "owner_of")). It posts input with `input_event_post`
 ([`post_wire.rs:17-22`](../../capsule_driver_usb_hid/src/hid/post_wire.rs#L17-L22 "input_event_post")), draws pairing keys and nonces,

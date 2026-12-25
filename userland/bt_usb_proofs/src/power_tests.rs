@@ -22,7 +22,7 @@
 use crate::air::Act;
 use crate::fixture::{air, keyboard, link};
 use crate::link::{forget, hang_up, End, OFF};
-use crate::power::{Power, LOOK_MS};
+use crate::power::{Power, IDLE_MS, LOOK_MS};
 use nonos_bt_hci::HciError;
 use nonos_bt_wire::hci::opcode as op;
 
@@ -104,4 +104,29 @@ fn a_store_that_stops_answering_keeps_the_last_reading() {
     assert!(!power.on(LOOK_MS, || None), "still off, not up on a lost answer");
     assert!(power.on(2 * LOOK_MS, || Some(true)));
     assert!(power.on(3 * LOOK_MS, || None), "still on");
+}
+
+/// A controller up with nothing to look for, waking each `idle_ms` to read
+/// the setting, turned off at `off_ms`: its wakeups in a minute, and how
+/// long after the turning off the radio still ran.
+fn idle(idle_ms: u64, off_ms: u64) -> (u64, u64) {
+    let (mut power, mut now, mut wakes) = (Power::new(), 0u64, 0u64);
+    loop {
+        if !power.on(now, || Some(now < off_ms)) {
+            return (wakes * 60_000 / now.max(1), now - off_ms);
+        }
+        now += idle_ms;
+        wakes += 1;
+    }
+}
+
+#[test]
+fn an_idle_controller_wakes_once_a_second_and_still_stops_within_one() {
+    let (was, _) = idle(250, 60_000);
+    let (now, _) = idle(IDLE_MS, 60_000);
+    assert_eq!((was, now), (240, 60), "wakeups a minute, before and after");
+    for off in [1, 499, 999, 1_000, 1_001, 30_250, 59_999] {
+        let (_, ran) = idle(IDLE_MS, off);
+        assert!(ran <= LOOK_MS, "off at {off} ms: ran {ran} ms on");
+    }
 }

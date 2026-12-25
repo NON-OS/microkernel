@@ -14,7 +14,7 @@ answers, and its capabilities and service.
 - `Realtek patch loaded: ROM`, firmware version and fragment count, or
   `Realtek controller runs its own firmware` ([`mod.rs:21-36`](../src/vendor/realtek/mod.rs#L21-L36 "Running"));
 - `controller up` ([`controller.rs:66`](../src/run/controller.rs#L66 "controller")), `connected`
-  ([`links.rs:82`](../src/run/links.rs#L82 "connected"));
+  ([`links.rs:81`](../src/run/links.rs#L81 "connected"));
 - `to pair, type the passkey Settings shows on the keyboard, then Enter` ([`env.rs:49`](../src/run/env.rs#L49 "pair")),
   `pairing waits on the user, in Settings` ([`env_desk.rs:38`](../src/run/env_desk.rs#L38 "pairing"));
 - `paired` ([`paired.rs:29`](../src/link/paired.rs#L29 "paired")), `bond kept` ([`env.rs:68`](../src/run/env.rs#L68 "bond")),
