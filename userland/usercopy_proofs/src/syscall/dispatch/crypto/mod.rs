@@ -43,3 +43,21 @@ pub fn wipes_of_a_refused_read(ptr: u64) -> [Answered; 2] {
     let aw = crate::crypto::take_wipes();
     [(p, pw), (a, aw)]
 }
+
+/// What a vector reader answered, by the length it read, and the wipes it
+/// made: how many, the last one's length, and whether each read all zero.
+pub type AnsweredVec = (Result<usize, i64>, (usize, usize, bool));
+
+/// The wipes each vector reader makes as it reads `len` bytes at `ptr`, at
+/// most `max`, the reader of primitives first, then that of aead; `arm`
+/// runs before each read.
+pub fn wipes_of_a_vec_read(ptr: u64, len: u64, max: usize, arm: &dyn Fn()) -> [AnsweredVec; 2] {
+    arm();
+    crate::crypto::take_wipes();
+    let p = primitives_copy::read_vec(ptr, len, max).map(|v| v.len()).map_err(|e| e.value);
+    let pw = crate::crypto::take_wipes();
+    arm();
+    let a = aead_copy::read_vec(ptr, len, max).map(|v| v.len()).map_err(|e| e.value);
+    let aw = crate::crypto::take_wipes();
+    [(p, pw), (a, aw)]
+}
