@@ -7,6 +7,8 @@ What plays sound in NONOS: the HD Audio driver, the audio server above it, the v
 - One output stream, 48 kHz, 16-bit, stereo (`PLAYBACK`, [`userland/capsule_driver_hda/src/controller/codec/format.rs:59-62`](../../userland/capsule_driver_hda/src/controller/codec/format.rs#L59-L62 "PLAYBACK")).
 - Through the analog speaker, headphone and line-out pins the pin configuration of the codec names, speakers first, up to six that have a path to a converter (`plan`, [`userland/capsule_driver_hda/src/controller/codec/plan.rs:24-70`](../../userland/capsule_driver_hda/src/controller/codec/plan.rs#L24-L70 "MAX_OUTPUTS"); `MAX_OUTPUTS`, [`userland/capsule_driver_hda/src/controller/codec/plan.rs:24`](../../userland/capsule_driver_hda/src/controller/codec/plan.rs#L24 "MAX_OUTPUTS")).
 - The headphone jack is read twice a second. With headphones in, the speakers are switched off; when they come out, the speakers come back (`POLL_MS`, [`userland/capsule_driver_hda/src/server/runner/jack_schedule.rs:24`](../../userland/capsule_driver_hda/src/server/runner/jack_schedule.rs#L24 "POLL_MS")).
+- The desktop bar says it when the sound moves: "Headphones in; sound moved to them" or "Headphones out; sound on the speakers". It says nothing for a jack that cannot sense a plug, or for an output with no speakers (`seen`, [`userland/capsule_desktop_shell/src/state/volume/jack.rs:53-66`](../../userland/capsule_desktop_shell/src/state/volume/jack.rs#L53-L66 "seen")).
+- At volume 0, or muted, every sample is written as silence (`gain`, [`userland/capsule_audio/src/volume.rs:37-45`](../../userland/capsule_audio/src/volume.rs#L37-L45 "gain")).
 - One master volume from 0 to 100 with a mute switch, which the volume keys step.
 
 Nothing plays at boot. The ring starts silent and the codec outputs stay muted until a player opens a stream (`RING_BYTES`, [`userland/capsule_driver_hda/src/controller/bdl.rs:19-27`](../../userland/capsule_driver_hda/src/controller/bdl.rs#L19-L27 "RING_BYTES")).
@@ -69,7 +71,7 @@ With Debug granted the driver writes `[HDA]` lines and the server `[AUDIO]` line
 
 ## How this is checked
 
-- [Proof crates](../overview/glossary-peer-list.md#proof-crate), all passing: `hda_proofs` puts modelled codecs on the link, among them a Realtek ALC236, an ALC269, an Intel display codec and the QEMU duplex codec, and holds the reset, the verb rings, the codec walk, the Realtek steps, the jack and the verdicts (116 tests); `audio_proto_proofs` holds the wire format, the refusals and the volume (38); `desktop_proofs` holds the volume key rules among its 230 tests.
+- [Proof crates](../overview/glossary-peer-list.md#proof-crate), all passing: `hda_proofs` puts modelled codecs on the link, among them a Realtek ALC236, an ALC269, an Intel display codec and the QEMU duplex codec, and holds the reset, the verb rings, the codec walk, the Realtek steps, the jack and the verdicts (116 tests); `audio_proto_proofs` holds the wire format, the refusals and the volume (38); `desktop_proofs` holds the volume key and headphone notice rules.
 - The QEMU run target attaches an `intel-hda` controller with an `hda-duplex` codec (`QEMU_AUDIO`, [`mk/10-qemu.mk:125`](../../mk/10-qemu.mk#L125 "QEMU_AUDIO")).
 - Intel HD Audio and the volume keys have one real-hardware report. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 
