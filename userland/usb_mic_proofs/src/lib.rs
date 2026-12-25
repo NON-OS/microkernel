@@ -41,6 +41,8 @@ mod capture_tests;
 #[cfg(test)]
 mod gate_tests;
 #[cfg(test)]
+mod record_tests;
+#[cfg(test)]
 mod ring_tests;
 #[cfg(test)]
 mod short_frame_tests;
