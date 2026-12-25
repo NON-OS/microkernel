@@ -21,7 +21,7 @@ use crate::settings::access::shell::{call, OP_DISPLAY_ARRANGEMENT, OP_DISPLAY_BR
 use crate::settings::state::status::StatusKind;
 use crate::settings::state::State;
 
-use super::levels::{levels, ANSWER_LEN};
+use super::levels::{kept_levels, levels, ANSWER_LEN};
 use super::wire::shown;
 
 /// The displays as the compositor lays them out now; the chosen display
@@ -48,4 +48,16 @@ fn brightness() -> [Option<u8>; 4] {
         Ok(()) => levels(&answer),
         Err(_) => [None; 4],
     }
+}
+
+/// Each display's brightness again, and nothing else: a tick on Appearance,
+/// after the brightness keys may have moved it. Only once the displays are
+/// read; an unanswered call leaves the levels as they were.
+pub fn levels_now(state: &mut State) {
+    if !state.screens.read {
+        return;
+    }
+    let mut answer = [0u8; ANSWER_LEN];
+    let got = call(OP_DISPLAY_BRIGHTNESS, &[], &mut answer).ok().map(|()| &answer);
+    state.screens.levels = kept_levels(state.screens.levels, got);
 }
