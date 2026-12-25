@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! No word of the desktop is cut, at the largest Text size and in high
-//! contrast, on the 1024x768 canvas of a screen with no GPU and on 1080p:
+//! contrast, on the 1024x768 canvas of a screen with no GPU, on 1080p and
+//! on 3840x2160:
 //! every frame the shell draws in every state a person brings up (the bare
 //! desk with its icons, each menu-bar drop-down, the desk's menu for the desk
 //! and for an icon, power off, both bar tooltips, the window switcher with
@@ -53,7 +54,11 @@ use desktop_screen_proofs::vfs_client::Entry;
 use golden::check;
 use shot::Shot;
 
-const CANVASES: [(u32, u32); 2] = [(1024, 768), (1920, 1080)];
+const CANVASES: [(u32, u32); 3] = [(1024, 768), (1920, 1080), (3840, 2160)];
+/// The canvases the high-contrast goldens were taken on.
+const HIGH_CONTRAST_GOLDENS: [(u32, u32); 2] = [(1024, 768), (1920, 1080)];
+/// The smallest canvas and the largest, for the goldens at the largest size.
+const LARGEST_GOLDENS: [(u32, u32); 2] = [(1024, 768), (3840, 2160)];
 /// The usual Text size and the largest.
 const STEPS: [u8; 2] = [1, 7];
 /// One test at a time: the scale, the Text size and the theme are the
@@ -226,7 +231,7 @@ fn the_high_contrast_desktop_at_the_largest_size_matches_its_goldens() {
     store::replace(theme_of(0, true));
     text_scale::set_steps(7);
     set_battery_state(57 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12);
-    for (w, h) in CANVASES {
+    for (w, h) in HIGH_CONTRAST_GOLDENS {
         for (name, state) in &named {
             let (shot, cut) = paint(w, h, &**state);
             assert!(cut.is_empty(), "{name} {w}x{h}: {cut:?}");
@@ -237,6 +242,32 @@ fn the_high_contrast_desktop_at_the_largest_size_matches_its_goldens() {
         }
     }
     store::replace(theme_of(0, false));
+    text_scale::set_steps(1);
+    set_battery_state(-19);
+}
+
+/* The top bar and a menu (with the dock where the shell builds one) at the
+ * largest Text size, on the smallest canvas and the largest: no word cut,
+ * and the frame as kept. */
+#[test]
+fn the_bar_menus_and_dock_at_the_largest_size_match_their_goldens() {
+    let _one = one();
+    let named: [(&str, Box<dyn Fn(&mut Context)>); 2] = [
+        ("desktop_39_bar_largest", Box::new(bare)),
+        ("desktop_40_menu_largest", Box::new(menu(0))),
+    ];
+    text_scale::set_steps(7);
+    set_battery_state(57 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12);
+    for (w, h) in LARGEST_GOLDENS {
+        for (name, state) in &named {
+            let (shot, cut) = paint(w, h, &**state);
+            assert!(cut.is_empty(), "{name} {w}x{h}: {cut:?}");
+            match cfg!(feature = "desktop-dock") {
+                true => check(&format!("{name}_dock"), &shot),
+                false => check(name, &shot),
+            }
+        }
+    }
     text_scale::set_steps(1);
     set_battery_state(-19);
 }

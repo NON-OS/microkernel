@@ -36,6 +36,7 @@ mod scan_list;
 mod sent_list;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
+mod titles;
 mod whole;
 mod wifi_join;
 mod wifi_rejoin;
