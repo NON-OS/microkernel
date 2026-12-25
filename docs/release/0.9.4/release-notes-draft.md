@@ -29,6 +29,7 @@ work, but no recorded booted run says so yet.
 | Lock the desktop with a passphrase; it starts locked, the wallpaper round the lock screen | not booted |
 | See the time left on the battery in plain words, and when the charger is in but not charging | not booted |
 | See "Battery reading not available" instead of an impossible charge, with a sudden jump held back until the reading stays put | not booted |
+| See the charge alone, with no time left, while two batteries charge or drain, and the right charge of the one left when the other is taken out | not booted |
 | See on the bar when the machine runs hot, and be told once to close heavy programs or let it cool | not booted |
 | Use high contrast at the largest text size, and read desktop icon names whole, wrapped instead of cut | not booted |
 | See the volume on the bar as a speaker, with its level and a cross when muted, and point at it to read "Volume 45%" or "Muted" | not booted |
@@ -94,13 +95,19 @@ work, but no recorded booted run says so yet.
 | See a ledger of what was sent since boot, and to where, in words | not booted |
 | Have no name looked up until the network names a DNS server, with no fixed public resolver to fall back on, and be told so in the browser | not booted |
 | Join Wi-Fi with WPA2 or WPA3, and read why a join failed, a weak signal or an empty scan | not booted |
+| Follow a Wi-Fi join step by step, Connecting, Getting an address and Connected, and read plainly why one failed, such as Wrong password, Network not found, No address or Connected, but no internet, with how to try again | not booted |
+| See each Wi-Fi network with its signal as Strong, Good or Weak, saved ones first, an open one marked as not protected, and the strongest of many in range | not booted |
+| Turn on Airplane mode, on the Wi-Fi or the Bluetooth page, to turn both radios off for this boot, with Airplane mode said on the bar; turning it off, or a restart, brings each radio back as it was | not booted |
+| Switch Wi-Fi and Bluetooth off and on as often as you like, with nothing typed or asked left behind | not booted |
+| Be told No Wi-Fi hardware found or No Bluetooth hardware found on a machine with none | not booted |
 | Be told when a network wants a sign-in first, with nothing opened for you | not booted |
 | Scan, pair and forget Bluetooth devices, and see what each step did | not booted |
+| See each paired Bluetooth device by its name, and read plainly when a pairing worked, timed out or failed and how to try again, with nothing kept of a pairing that did not finish | not booted |
 | See no lease while the network link is down | not booted |
 | Turn Bluetooth off with one key: the radio powers down, sends nothing, and stays off across a restart | not booted |
 | Turn Wi-Fi off and have it send nothing, with the Wi-Fi badge saying the radio is off | not booted |
 | Have a lost saved network rejoin by itself as soon as it is heard, with Settings saying when it has | not booted |
-| Save power on a low battery: Realtek Wi-Fi rests its background scan and Bluetooth looks less often, and Settings says so | not booted |
+| Save power on a low battery: Realtek and MediaTek Wi-Fi rest their background scan and Bluetooth looks less often, and Settings says so | not booted |
 
 ## Sound and hardware
 
