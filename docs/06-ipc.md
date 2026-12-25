@@ -71,7 +71,7 @@ flowchart TB
   when the server cannot take another pending call ([`sys_ipc_call.rs:33`](../src/syscall/microkernel/ipc/call/sys_ipc_call.rs#L33 "sys_ipc_call")).
   `MkIpcSendToPid` writes to `proc.<pid>`; it checks the reach gate and the
   gates of every endpoint that pid serves, and answers ENOENT for a receiver
-  that is gone and EBUSY for a full inbox ([`send_to_pid.rs:35`](../src/syscall/microkernel/ipc/send_to_pid.rs#L35 "sys_ipc_send_to_pid")).
+  that is gone and EBUSY for a full inbox ([`src/syscall/microkernel/ipc/send_to_pid.rs:36`](../src/syscall/microkernel/ipc/send_to_pid.rs#L36 "sys_ipc_send_to_pid")).
 
 ## 6.2 What an endpoint requires
 

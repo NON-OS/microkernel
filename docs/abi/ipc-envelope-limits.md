@@ -14,11 +14,11 @@ The kernel keeps each queued message as an `IpcMessage` ([`src/ipc/nonos_channel
 | `timestamp_ms` | `u64` | Time the message was built ([`src/ipc/nonos_channel/message.rs:59`](../../src/ipc/nonos_channel/message.rs#L59 "timestamp_millis")) |
 | `correlation` | `u64` | Token pairing a reply with its call; 0 for a plain send ([`src/ipc/nonos_channel/message.rs:67`](../../src/ipc/nonos_channel/message.rs#L67 "correlation")) |
 | `stamp` | `Option<(u64, u64)>` | The developer workbench of the sender and its generation, or none ([`src/ipc/nonos_channel/message.rs:39`](../../src/ipc/nonos_channel/message.rs#L39 "stamp")) |
-| `checksum64` | `u64` | Keyed BLAKE3 over the names, time and payload ([`src/ipc/nonos_channel/hash.rs:51`](../../src/ipc/nonos_channel/hash.rs#L51 "new_keyed")) |
+| `checksum64` | `u64` | Keyed BLAKE3 over the names, time and payload ([`src/ipc/nonos_channel/hash.rs:58`](../../src/ipc/nonos_channel/hash.rs#L58 "new_keyed")) |
 
 ## Limits
 
-These bound what one caller can make the kernel hold. A message the inbox has no slot or byte budget for is refused as a full queue ([`src/ipc/nonos_inbox/inbox/traffic.rs:34`](../../src/ipc/nonos_inbox/inbox/traffic.rs#L34 "admitted")): `EAGAIN` to a sender by endpoint ([`src/ipc/kernel_ipc.rs:65`](../../src/ipc/kernel_ipc.rs#L65 "EAGAIN")), `EBUSY` to a send by pid or a reply ([`src/syscall/microkernel/ipc/send_to_pid.rs:67`](../../src/syscall/microkernel/ipc/send_to_pid.rs#L67 "ERRNO_BUSY"), [`src/syscall/microkernel/ipc/reply_deliver.rs:33`](../../src/syscall/microkernel/ipc/reply_deliver.rs#L33 "ERRNO_BUSY")). `abi/syscalls.toml` publishes the same message size as `max_ipc_msg` ([`abi/syscalls.toml:55`](../../abi/syscalls.toml#L55 "max_ipc_msg")).
+These bound what one caller can make the kernel hold. A message the inbox has no slot or byte budget for is refused as a full queue ([`src/ipc/nonos_inbox/inbox/traffic.rs:34`](../../src/ipc/nonos_inbox/inbox/traffic.rs#L34 "admitted")): `EAGAIN` to a sender by endpoint ([`src/ipc/kernel_ipc.rs:65`](../../src/ipc/kernel_ipc.rs#L65 "EAGAIN")), `EBUSY` to a send by pid or a reply ([`src/syscall/microkernel/ipc/send_to_pid.rs:68`](../../src/syscall/microkernel/ipc/send_to_pid.rs#L68 "ERRNO_BUSY"), [`src/syscall/microkernel/ipc/reply_deliver.rs:33`](../../src/syscall/microkernel/ipc/reply_deliver.rs#L33 "ERRNO_BUSY")). `abi/syscalls.toml` publishes the same message size as `max_ipc_msg` ([`abi/syscalls.toml:55`](../../abi/syscalls.toml#L55 "max_ipc_msg")).
 
 | Constant | Value | Meaning | File |
 |---|---|---|---|
