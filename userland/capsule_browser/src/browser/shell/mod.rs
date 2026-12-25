@@ -21,6 +21,7 @@
 
 pub mod bookmarks;
 pub mod cards;
+pub mod clear_kept;
 pub mod clock;
 pub mod dl_line;
 pub mod dl_name;

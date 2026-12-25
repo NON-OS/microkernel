@@ -72,9 +72,8 @@ fn clear_all_takes_history_every_cookie_and_the_list() {
     let body = &privacy[at..at + privacy[at..].find("\n}\n").expect("end")];
     let steps = [
         "let before = kept_now::of(shell);",
-        "forget_history(tabs, shell);",
-        "for site in &sites {\n        forget_site(site);\n    }",
-        "shell.downloads.retain(|d| d.state == DlState::Saving);",
+        "forget_tabs(tabs);",
+        "clear_kept(shell);",
         "let said = cleared_words(before);",
         "state.ui.notice = Some((said, ",
     ];
@@ -85,12 +84,24 @@ fn clear_all_takes_history_every_cookie_and_the_list() {
         last = i;
     }
     assert!(!body.contains("bookmark") && !body.contains("store::"), "bookmarks and settings stay");
-    let history = &privacy[privacy.find("fn forget_history(").expect("history")..];
-    for step in
-        ["shell.visits.clear()", "keep_current()", "load_log::clear()", "forget_addresses()"]
-    {
-        assert!(history.contains(step), "{step}");
+    let tabs = &privacy[privacy.find("fn forget_tabs(").expect("forget_tabs")..];
+    assert!(tabs.contains("keep_current()") && tabs.contains("close_idle("));
+    let kept = include_str!("../../../capsule_browser/src/browser/shell/clear_kept.rs");
+    let steps = [
+        "shell.visits.clear()",
+        "load_log::clear()",
+        "forget_addresses()",
+        "for site in &sites {\n        forget_site(site);\n    }",
+        "shell.downloads.retain(|d| d.state == DlState::Saving);",
+    ];
+    for step in steps {
+        assert!(kept.contains(step), "{step}");
     }
+    let saves = kept.contains("store::sync") || kept.contains("store::save");
+    assert!(
+        !kept.contains("bookmark") && !saves,
+        "bookmarks and settings stay, nothing is written"
+    );
     let table = source("ui/settings_table.rs");
     assert!(table.contains(
         "const PRIVACY: &[Row] = &[\n    Row::Text(\"Kept now\", Line::KeptNow),\n    Row::Action(\"\", C::ClearAll),\n    Row::Text(\"\", Line::ClearAllNote),"

@@ -33,6 +33,8 @@ spin = { version = "0.9", default-features = false, features = ["mutex", "spin_m
 # The TLS client, from its real source, with the handlers of the crypto pool
 # answering its calls: the fetch machine is proven against real handshakes.
 tls_proofs = { path = "../tls_proofs" }
+# The uptime clock the remembered addresses read (net/resolve_cache.rs).
+nonos_libc = { package = "demo_screen_proofs_libc_shim", path = "../demo_screen_proofs/libc_shim" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
