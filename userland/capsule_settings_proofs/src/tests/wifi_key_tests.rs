@@ -21,7 +21,8 @@ use nonos_app_skeleton::{KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_TAB, KEY_UP};
 
 use crate::settings::wifi_key::{wifi_key, WifiKey};
 use crate::settings::wifi_refusal::{
-    join_refusal, scan_refusal, NOT_SCANNED, NO_DRIVER, RADIO_OFF, SWITCH_OFF,
+    absent_refusal, join_refusal, scan_refusal, NOT_SCANNED, NO_DRIVER, NO_HARDWARE, RADIO_OFF,
+    SWITCH_OFF,
 };
 
 #[test]
@@ -76,4 +77,17 @@ fn a_join_says_the_first_thing_in_its_way() {
     assert_eq!(join_refusal(true, false, false, true), Some(NO_DRIVER));
     assert_eq!(join_refusal(true, false, true, false), Some(NOT_SCANNED));
     assert_eq!(join_refusal(true, false, true, true), None);
+}
+
+/// With no driver answering, Enter says why there is nothing to scan with:
+/// no wireless chip at all, or a chip whose driver is not running.
+#[test]
+fn with_no_driver_there_is_nothing_to_scan_with() {
+    assert_eq!(absent_refusal(false, 0), Some(NO_HARDWARE));
+    assert_eq!(absent_refusal(false, 1), Some(NO_DRIVER));
+    assert_eq!(absent_refusal(true, 0), None, "a driver answers: scan");
+    let run = include_str!("../../../capsule_settings/src/settings/state/wifi/scan.rs");
+    let absent = run.find("absent_refusal(").expect("asked");
+    assert!(absent < run.find("Pending::ask(Work::Scan").expect("the scan"), "before any scan");
+    assert!(run.find("scan_refusal(").unwrap() < absent, "after the switches");
 }

@@ -20,6 +20,8 @@
 
 pub const RADIO_OFF: &str = "Wi-Fi is off; W turns it on";
 pub const NO_DRIVER: &str = "No Wi-Fi driver is running";
+/// No wireless chip on the bus at all.
+pub const NO_HARDWARE: &str = "No Wi-Fi hardware found";
 pub const NOT_SCANNED: &str = "Scan first: Enter, then C joins";
 /// The computer's own radio switch has the card off (the Intel driver alone
 /// reads it). No key on the page turns it on: the switch or its key does.
@@ -32,6 +34,17 @@ pub fn scan_refusal(radio_on: bool, switch_off: bool) -> Option<&'static str> {
         return Some(RADIO_OFF);
     }
     switch_off.then_some(SWITCH_OFF)
+}
+
+/// Why there is nothing to scan with, when no driver answers: no wireless
+/// chip on the bus, or one whose driver is not running. Asked after the
+/// switches, which say how to turn the radio on, and before any scan, so a
+/// machine with no Wi-Fi never shows one it cannot run.
+pub fn absent_refusal(driver: bool, adapters: usize) -> Option<&'static str> {
+    if driver {
+        return None;
+    }
+    Some(if adapters == 0 { NO_HARDWARE } else { NO_DRIVER })
 }
 
 /// Why a join will not run, if it will not: the switches first, then the

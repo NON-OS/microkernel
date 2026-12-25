@@ -76,7 +76,7 @@ fn with_no_controller_scan_and_pair_ask_nothing_and_say_why() {
         assert_eq!(act(&mut p, key), Step::Shown, "{key:?}");
         assert_eq!(p.notice, Some(NO_CONTROLLER_FOUND));
     }
-    assert_eq!(NO_CONTROLLER_FOUND, "No Bluetooth controller found");
+    assert_eq!(NO_CONTROLLER_FOUND, "No Bluetooth hardware found");
 }
 
 #[test]
