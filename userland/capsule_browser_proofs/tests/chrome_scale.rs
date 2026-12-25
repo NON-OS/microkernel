@@ -18,7 +18,7 @@
 //! and sidebar, is its 1x size at the display scale, and a window grown by the
 //! scale fits. Its own binary, so setting the scale races no other test.
 
-use capsule_browser_proofs::browser::omnibox::geometry::{pill_text, text_px, TEXT_PX};
+use capsule_browser_proofs::browser::omnibox::geometry::{notice_w, pill_text, text_px, TEXT_PX};
 use capsule_browser_proofs::browser::ui::layout::{compute, Layout, SidebarMode};
 use capsule_browser_proofs::browser::ui::sidebar_geom::{brand, rows};
 use capsule_browser_proofs::browser::ui::tabs_geom::{plus_rect, tab_rect, Strip};
@@ -39,11 +39,10 @@ fn sizes() -> Vec<i32> {
     let g = buttons(bar);
     let s = Strip { n: 2, active: 0, w: scale().px(900) as i32, h: scale().px(40) as i32 };
     let (t0, t1, r) = (tab_rect(&s, 0).unwrap(), tab_rect(&s, 1).unwrap(), rows(false, side, 2));
-    let notice = (pill_text(bar, false).w - pill_text(bar, true).w) as i32;
     vec![
         bar.h, wide.sidebar.w, narrow.sidebar.w, g.back.x, g.back.y, g.back.w, g.back.h,
         g.fwd.x - g.back.right(), g.pill.x - g.home.right(), g.text.x - g.pill.x,
-        bar.right() - g.sidebar.right(), notice, t0.w, t0.h, t1.x - t0.right(),
+        bar.right() - g.sidebar.right(), t0.w, t0.h, t1.x - t0.right(),
         plus_rect(&s).w, r[0].rect.x - side.x, r[0].rect.h, r[1].rect.y - r[0].rect.bottom(),
         brand(false, side).y - side.y,
     ]
@@ -69,6 +68,9 @@ fn every_frame_size_is_its_1x_size_and_the_window_fits_at_every_scale() {
         let want: Vec<i32> = lengths.iter().map(|&n| scale().px(n as u32) as i32).collect();
         assert_eq!(sizes(), want, "q={q}: a size is not its 1x size at the scale");
         assert_eq!(text_px(), scale().font(TEXT_PX), "q={q}");
+        /* The cut page's words take the room they measure at the scale. */
+        let bar = window(W, SidebarMode::Auto).toolbar;
+        assert_eq!(pill_text(bar, false).w - pill_text(bar, true).w, notice_w(), "q={q}");
         fits(q);
     }
     set_scale(4);

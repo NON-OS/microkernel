@@ -22,12 +22,12 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{Rect as TextBox, State as Lit, Surface};
 
 use super::{badge, look::lead};
-use crate::browser::omnibox::geometry::pill_text;
-use crate::browser::omnibox::notice::{network_notice, notice, NOTICE_GAP, NOTICE_PX};
+use crate::browser::omnibox::geometry::{pill_text, text_px};
+use crate::browser::omnibox::notice::{network_notice, notice, room, NOTICE_GAP, NOTICE_PX};
 use crate::browser::omnibox::LineEdit;
 use crate::browser::paint::{field_text, marked_text, FieldInk};
-use crate::browser::shell::host_shown::domain_span;
 use crate::browser::shell::host_shown::Doubt;
+use crate::browser::shell::host_shown::{domain_span, rest_span};
 use crate::browser::shell::route::Route;
 use crate::browser::ui::rect::Rect;
 use crate::browser::ui::toolbar_geom::ToolbarGeom;
@@ -101,13 +101,23 @@ pub fn paint(fb: &mut PaintBuffer, g: &ToolbarGeom, a: &Address) {
     };
     let t = TextBox { x: t.x + lead_room, w: t.w.saturating_sub(lead_room), ..t };
     match domain_span(&a.ed.text).filter(|_| !a.focused) {
-        Some(mark) => marked_text(fb, (t.x, t.y, t.w, t.h), &a.ed.text, a.off, mark, ink()),
+        Some(mark) => at_rest(fb, t, &a.ed.text, mark),
         None => field_text(fb, (t.x, t.y, t.w, t.h), a.ed, (a.focused, a.off), HINT, ink()),
     }
     if let Some((words, room)) = said {
         say(fb, t, words, room);
     }
     badge::paint(fb, g.route, a.route, a.route_lit);
+}
+
+/* The address no one is typing in, its domain set apart, as much of it as
+ * the box holds whole: the scheme goes first, then the path, never the
+ * host (host_shown.rs rest_span). */
+fn at_rest(fb: &mut PaintBuffer, t: TextBox, text: &str, (a, b): (usize, usize)) {
+    let fits = |s: &str| measure_ttf(s, text_px()).max(0) as u32 <= t.w;
+    let (s, e) = rest_span(text, fits);
+    let mark = (a.clamp(s, e) - s, b.clamp(s, e) - s);
+    marked_text(fb, (t.x, t.y, t.w, t.h), &text[s..e], 0, mark, ink());
 }
 
 /* The notice in the room the text leaves at its right end. */
@@ -122,7 +132,7 @@ fn say(fb: &mut PaintBuffer, t: TextBox, words: &str, room: u32) {
  * they take, gap included. */
 fn lead_words(fb: &mut PaintBuffer, t: TextBox, words: &str) -> u32 {
     let (gap, px) = (scale().px(NOTICE_GAP), scale().font(NOTICE_PX));
-    let room = (measure_ttf(words, px).max(0) as u32 + gap).min(t.w / 2);
+    let room = room(words).min(t.w / 2);
     let mut sub = fb.sub(t.x, t.y, room.saturating_sub(gap), t.h);
     let ty = (t.h as i32 - line_height(px)) / 2;
     sub.text_ttf(0, ty, words, roles().warn.argb(), px);

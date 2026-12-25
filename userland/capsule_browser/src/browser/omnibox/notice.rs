@@ -18,7 +18,8 @@
 //! it takes there: why its host is spelled out (shell/host_shown.rs)
 //! before a page cut short. The words that say why take what room they
 //! need, never more than half the text, and a shorter form where the
-//! whole sentence would take more; the cut page keeps its fixed room.
+//! whole sentence would take more; the cut page takes what its words need
+//! at the text size in force.
 
 use nonos_app_skeleton::measure_ttf;
 use nonos_toolkit::design::scale::scale;
@@ -54,13 +55,22 @@ pub fn network_notice(
  * the half; with the room it takes, gap included. */
 fn fit(long: &'static str, short: &'static str, text_w: u32) -> (&'static str, u32) {
     let half = text_w / 2;
-    let room =
-        |t: &str| measure_ttf(t, scale().font(NOTICE_PX)).max(0) as u32 + scale().px(NOTICE_GAP);
     match room(long) <= half {
         true => (long, room(long)),
         false => (short, room(short).min(half)),
     }
 }
+
+/// The room `words` take at the notice's size, gap included, with the
+/// edge a glyph's ink may reach past its advance: given just its advance,
+/// the last letter was clipped by a pixel.
+pub fn room(words: &str) -> u32 {
+    let s = scale();
+    measure_ttf(words, s.font(NOTICE_PX)).max(0) as u32 + s.px(NOTICE_GAP) + s.px(INK_EDGE)
+}
+
+/* How far a glyph's ink may reach past its advance, in logical pixels. */
+const INK_EDGE: u32 = 2;
 
 /// The words that say why in the least room.
 pub fn short_words(d: Doubt) -> &'static str {
