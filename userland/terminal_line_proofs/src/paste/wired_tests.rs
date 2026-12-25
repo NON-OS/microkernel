@@ -1,0 +1,102 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! How the capsule wires a paste: read from its own sources, since the
+//! clipboard and the shell's jobs are not on the host.
+
+const SRC: &str = "../capsule_terminal/src/";
+
+fn src(path: &str) -> String {
+    let at = alloc::format!("{}/{SRC}{path}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&at).unwrap_or_else(|e| panic!("{at}: {e}"))
+}
+
+/// The body of `fn name` in `text`, up to the next line that closes one.
+fn body<'a>(text: &'a str, name: &str) -> &'a str {
+    let at = text.find(&alloc::format!("fn {name}(")).unwrap_or_else(|| panic!("fn {name}"));
+    let end = text[at..].find("\n}\n").map_or(text.len(), |e| at + e);
+    &text[at..end]
+}
+
+#[test]
+fn copy_and_paste_keys_are_ctrl_shift_c_and_v() {
+    let clip = src("event/clip.rs");
+    let keys = body(&clip, "clip_key");
+    assert!(keys.contains("MOD_CTRL | MOD_SHIFT"));
+    assert!(keys.contains("'c' if state.sel.is_some() => Some(copy_selection(state))"));
+    assert!(keys.contains("'v' if state.fg_running => Some(super::paste_program::paste_to_program"));
+    // At the prompt Ctrl+V with or without Shift, and Shift+Insert, paste.
+    let ctrl = src("event/on_ctrl.rs");
+    assert!(ctrl.contains("CTRL_V | CTRL_V_LO => Some(paste_clipboard(state))"));
+    assert!(ctrl.contains("CTRL_C | CTRL_C_LO if shift => Some(copy_line(state))"));
+    assert!(
+        src("event/on_key.rs").contains("return super::paste_clipboard::paste_clipboard(state);")
+    );
+}
+
+#[test]
+fn a_paste_at_the_prompt_runs_nothing_by_itself() {
+    let paste = src("event/paste_clipboard.rs");
+    let f = body(&paste, "paste_clipboard");
+    assert!(f.contains("plan(&buf[..n], LINE_MAX)"));
+    assert!(f.contains("Plan::Lines(lines) => super::paste_lines::ask(state, lines)"));
+    assert!(f.contains("state.line.paste(&line)"));
+    assert!(!f.contains("on_enter") && !f.contains("run_line"));
+    let ask = body(&src("event/paste_lines.rs"), "ask").to_owned();
+    assert!(ask.contains("state.paste.ask = Some(lines)") && !ask.contains("run_next"));
+}
+
+#[test]
+fn the_question_takes_the_next_key_first() {
+    let first = body(&src("event/key_first.rs"), "key_first").to_owned();
+    let asked = first.find("state.paste.ask.is_some()").expect("the question is asked first");
+    assert!(asked < first.find("clip_key").expect("then copy and paste"));
+    assert!(first.contains("super::paste_lines::answer(state, &event)"));
+    let lines = src("event/paste_lines.rs");
+    let answer = body(&lines, "answer");
+    // Shift or Ctrl alone is no answer; Enter runs, anything else does not.
+    let modifier = answer.find("key_of(event).is_none()").expect("a modifier waits");
+    let taken = answer.find("state.paste.ask.take()").expect("the lines are taken once");
+    assert!(modifier < taken);
+    assert!(answer.contains("if event.code != KEY_ENTER {"));
+    assert!(answer.contains("none of the {} ran."));
+    assert!(answer.contains("state.paste.queue = lines.into();"));
+}
+
+#[test]
+fn each_line_waits_for_the_prompt_and_ctrl_c_stops_the_rest() {
+    let lines = src("event/paste_lines.rs");
+    let next = body(&lines, "run_next");
+    let gate = next.find("if state.fg_running {").expect("waits on a running program");
+    assert!(gate < next.find("pop_front()").expect("one line at a time"));
+    assert!(next.contains("super::on_enter(state)"));
+    assert!(next.contains("state.paste.queue.clear();"), "exit ends the rest");
+    let tick = src("term/terminal/app_impl_on_tick.rs");
+    assert!(tick.contains("crate::event::paste_tick(self.cur())"));
+    let stop = body(&lines, "stop");
+    assert!(stop.contains("state.paste.queue.clear();"));
+    let ctrl_c = src("event/interrupt.rs");
+    assert_eq!(ctrl_c.matches("super::paste_lines::stop(state);").count(), 2, "both ways it stops");
+}
+
+#[test]
+fn a_program_gets_the_paste_cleaned_too() {
+    let program = src("event/paste_program.rs");
+    let f = body(&program, "paste_to_program");
+    let cleaned = f.find("super::paste_clean::clean(").expect("cleaned first");
+    assert!(cleaned < f.find("reads_raw(").expect("then sent raw"));
+    assert!(cleaned < f.find("state.cooked.char(").expect("or typed"));
+}
