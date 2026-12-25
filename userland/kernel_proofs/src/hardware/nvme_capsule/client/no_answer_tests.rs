@@ -52,7 +52,9 @@ fn the_round_trip_maps_through_it_and_its_wait_is_bounded() {
     assert!(!trip.contains("fn map_err"), "one mapping, not two");
     let wait = include_str!("../../../../../../src/services/lifecycle/transport/round_trip.rs");
     assert!(wait.contains("for round in 0..RECV_YIELDS {"), "a bounded loop");
-    assert!(wait.contains("if !super::super::reply_wait::pause(round, started_ms, mark) {"));
+    assert!(
+        wait.contains("if !super::super::reply_wait::pause(round, started_ms, started_ns, mark) {")
+    );
     let pause = include_str!("../../../../../../src/services/lifecycle/reply_wait.rs");
     assert!(pause.contains("const SLOW_BUDGET_MS: u64 ="), "a time budget");
 }

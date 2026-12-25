@@ -24,10 +24,16 @@ pub fn rest(round: u32) {
 }
 
 pub(super) fn rest_since(round: u32, mark: u64) {
+    rest_as(round >= super::reply_wait::FAST_ROUNDS, mark);
+}
+
+/// One round: a tick's sleep when `sleep`, unless the wake `mark` names
+/// came first; a yield otherwise, and for a caller with no process.
+pub(super) fn rest_as(sleep: bool, mark: u64) {
     // No listed spin lock may be held where a caller gives up its CPU (L81b).
     super::rest_mark::check();
     let pid = match crate::process::current_pid() {
-        Some(pid) if round >= super::reply_wait::FAST_ROUNDS => pid,
+        Some(pid) if sleep => pid,
         _ => {
             crate::sched::yield_now();
             return;
