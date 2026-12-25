@@ -143,7 +143,7 @@ pub fn paste_on(disk: &mut impl Disk, state: &mut State) -> &'static [u8] {
     }
     let done: &'static [u8] = if cut { b"moved" } else { b"pasted" };
     let some = b"some items could not be pasted";
-    met.words(done, some, some)
+    met.words(done, some, b"nothing was pasted")
 }
 
 /// What Undo does to a pasted entry: a move goes back where it came from, a

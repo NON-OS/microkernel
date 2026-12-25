@@ -27,7 +27,7 @@ use files_screen_proofs::fm::duplicate::duplicate_on;
 use files_screen_proofs::fm::entries::Entry;
 use files_screen_proofs::fm::event_undo::undo_on;
 use files_screen_proofs::fm::full_words::{
-    Refusals, CAN_ONLY_READ, FULL, SOME_CAN_ONLY_READ, SOME_FULL,
+    Refusals, CAN_ONLY_READ, FULL, GONE, SOME_CAN_ONLY_READ, SOME_FULL, SOME_GONE,
 };
 use files_screen_proofs::fm::perms::toggle_on;
 use files_screen_proofs::fm::prompt_commit::commit_on;
@@ -268,4 +268,53 @@ fn a_move_of_several_where_one_is_read_only_moves_the_rest_and_says_so() {
     assert_eq!(disk.bytes("/pkg/tool.bin"), Some(&b"tool"[..]));
     assert_eq!(disk.bytes("/docs/sub/b.txt"), Some(&b"bbbb"[..]));
     assert!(!disk.has("/docs/b.txt"), "the one that could move moved whole");
+}
+
+/// The store at /docs, and a stick at /stick pulled out with a file on it.
+fn pulled_stick() -> FakeDisk {
+    FakeDisk::new(1 << 20)
+        .with("/docs/a.txt", b"aaaa")
+        .with("/stick/photo.jpg", b"jpeg")
+        .with_pulled_drive("/stick")
+}
+
+#[test]
+fn a_copy_or_a_move_off_a_pulled_stick_says_so_and_makes_nothing() {
+    for clips in [vec![clip("/stick/photo.jpg")], vec![cut("/stick/photo.jpg")]] {
+        let mut disk = pulled_stick();
+        let mut s = showing("/docs/", &[]);
+        s.clipboard = clips;
+        assert_eq!(paste_on(&mut disk, &mut s), GONE);
+        assert!(!disk.has("/docs/photo.jpg"), "nothing half made in the store");
+        assert_eq!(disk.bytes("/stick/photo.jpg"), Some(&b"jpeg"[..]), "the stick's file stays");
+        assert!(s.undo.is_empty());
+    }
+}
+
+#[test]
+fn a_paste_of_several_with_one_on_a_pulled_stick_pastes_the_rest_and_says_so() {
+    let mut disk = pulled_stick();
+    let mut s = showing("/docs/sub/", &[]);
+    s.clipboard = vec![clip("/stick/photo.jpg"), clip("/docs/a.txt")];
+    assert_eq!(paste_on(&mut disk, &mut s), SOME_GONE);
+    assert_eq!(disk.bytes("/docs/sub/a.txt"), Some(&b"aaaa"[..]));
+    assert!(!disk.has("/docs/sub/photo.jpg"));
+}
+
+#[test]
+fn a_delete_on_a_pulled_stick_says_so_and_keeps_the_undo() {
+    let mut disk = pulled_stick();
+    let mut s = showing("/stick/", &[("/stick/photo.jpg", false)]);
+    s.undo.push(Op::Unlink { path: "/docs/kept".into() });
+    assert_eq!(commit_on(&mut disk, &mut s, PromptKind::Delete, "y"), GONE);
+    assert!(disk.has("/stick/photo.jpg"));
+    assert!(!s.undo.is_empty());
+}
+
+#[test]
+fn a_paste_where_nothing_could_be_done_says_nothing_was_pasted() {
+    let mut disk = FakeDisk::new(64);
+    let mut s = showing("/docs/", &[]);
+    s.clipboard = vec![clip("/docs/vanished.txt")];
+    assert_eq!(paste_on(&mut disk, &mut s), b"nothing was pasted");
 }
