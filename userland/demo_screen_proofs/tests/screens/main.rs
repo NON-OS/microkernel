@@ -52,6 +52,7 @@ mod proofs_shots;
 mod proofs_steps;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
+mod terminal_contrast;
 mod terminal_damage;
 mod terminal_geometry;
 mod terminal_placed;
