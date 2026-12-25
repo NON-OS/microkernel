@@ -25,6 +25,10 @@ out, even where the code may already do it.
 | A link, form or script on another site sends no Strict cookie, and a Lax one only when it opens a page by GET in the whole tab; a form POST from another site sends neither | `capsule_browser_proofs/src/fetch_proofs/same_site_tests.rs::a_navigation_from_another_site_carries_lax_and_never_strict`, `capsule_browser_proofs/src/fetch_proofs/same_site_tests.rs::which_request_carries_which_kind`, `capsule_browser_proofs/src/fetch_proofs/same_site_tests.rs::the_jar_holds_back_what_samesite_says` | not booted |
 | Addresses you type, bookmarks, history and Reload count as your own visit, and a redirect chain that crossed sites stays cross-site for every later hop | `capsule_browser_proofs/src/fetch_proofs/same_site_tests.rs::where_a_navigation_is_made_from`, `capsule_browser_proofs/src/fetch_proofs/same_site_tests.rs::every_navigation_says_who_started_it` | not booted |
 | The browser asks Google for fonts only when the script of the page calls the font loader, not when a page only names it | `capsule_browser_proofs/src/browser/fetch/webfont_shim_tests.rs::the_call_shown_as_text_asks_nothing` | not booted |
+| No request carries a Referer, an Origin or any header beyond the same few, in the same order | `capsule_browser_proofs/tests/no_referrer.rs::no_request_carries_a_header_beyond_the_few` | not booted |
+| A request reads the same whatever page asked for it | `capsule_browser_proofs/tests/no_referrer.rs::a_request_reads_the_same_from_any_page` | not booted |
+| No code of the browser writes a referrer | `capsule_browser_proofs/tests/no_referrer.rs::no_code_of_the_browser_writes_a_referrer` | not booted |
+| A page reads only the fixed navigator and screen fields, with no plugins, battery, memory, canvas read-back, audio or font list | `nonos_qjs/tests/page.rs::a_page_sees_no_surface_beyond_the_fixed_fields_and_the_window` | not booted |
 
 ## The browser: what it keeps
 

@@ -29,6 +29,7 @@ work, but no recorded booted run says so yet.
 | Lock the desktop with a passphrase; it starts locked, the wallpaper round the lock screen | not booted |
 | See the time left on the battery in plain words, and when the charger is in but not charging | not booted |
 | See "Battery reading not available" instead of an impossible charge, with a sudden jump held back until the reading stays put | not booted |
+| See a battery, charger or temperature reading that the firmware gets stuck on said as unknown within a second and a half, with the other readings unharmed | not booted |
 | See the charge alone, with no time left, while two batteries charge or drain, and the right charge of the one left when the other is taken out | not booted |
 | See on the bar when the machine runs hot, and be told once to close heavy programs or let it cool | not booted |
 | Use high contrast at the largest text size, and read desktop icon names whole, wrapped instead of cut | not booted |
@@ -81,6 +82,7 @@ work, but no recorded booted run says so yet.
 | Have a download carry on through a link that drops out for a few seconds, see how much has come while it downloads, and be told plainly when a link is too slow to finish it | not booted |
 | Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
 | Have the SameSite rule of a cookie followed, with a cookie that sets none held as Lax, so the cookies of a site are not sent on requests other sites start | not booted |
+| Have every site see the same of any NØNOS machine: no request carries a referrer, every request carries the same few headers whatever page asked, and a page reads only fixed fields of the machine | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
 | Read in Files why a copy, paste, move or delete stopped, such as a file that could no longer be read or a drive that was removed, with nothing half-made kept | not booted |
 | Open a folder of thousands of files in Files and see every name, read a page at a time, with the tags of the files kept | not booted |
