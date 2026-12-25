@@ -27,6 +27,7 @@ use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOMEM,
 use super::payload_in::copy_in;
 use super::pending_reply::{self, Named};
 use super::reply_deliver::deliver;
+use crate::syscall::microkernel::stack_name::StackName;
 
 /// `MkIpcReplyTo`: answer the request MkIpcRecvReq named `request`, and
 /// only that one. EINVAL for request 0 (nothing owed) or a bad length;
@@ -50,8 +51,8 @@ pub fn sys_ipc_reply_to(request: u64, buf: u64, len: usize) -> i64 {
         Some(Named::GivenUp) => return ERRNO_TIMEDOUT,
         None => return ERRNO_NOENT,
     };
-    let from = alloc::format!("proc.{}", server);
-    let rc = match IpcMessage::new(&from, &inbox, &data) {
+    let from = StackName::proc(server);
+    let rc = match IpcMessage::new(from.as_str(), &inbox, &data) {
         Ok(mut msg) => {
             msg.correlation = token;
             deliver(server, caller as u64, &inbox, msg)

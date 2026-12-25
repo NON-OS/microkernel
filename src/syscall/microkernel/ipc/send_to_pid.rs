@@ -26,6 +26,7 @@ use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOMEM};
 
 use super::payload_in::copy_in;
+use crate::syscall::microkernel::stack_name::StackName;
 
 // `MkIpcSendToPid` delivers `buf` to the destination pid default
 // per-process inbox `proc.<pid>`. Used by servers replying to a
@@ -52,12 +53,12 @@ pub fn sys_ipc_send_to_pid(dest_pid: u64, buf: u64, len: usize) -> i64 {
     if !super::send_caps_inbox::caller_satisfies_inbox(dest_pid as u32) {
         return crate::syscall::microkernel::errnos::ERRNO_PERM;
     }
-    let dest = alloc::format!("proc.{}", dest_pid as u32);
-    let from = alloc::format!("proc.{}", caller_pid);
-    let Ok(msg) = IpcMessage::new(&from, &dest, &data) else {
+    let dest = StackName::proc(dest_pid as u32);
+    let from = StackName::proc(caller_pid);
+    let Ok(msg) = IpcMessage::new(from.as_str(), dest.as_str(), &data) else {
         return ERRNO_NOMEM;
     };
-    let rc = match try_enqueue_strict(&dest, msg) {
+    let rc = match try_enqueue_strict(dest.as_str(), msg) {
         Ok(()) => {
             crate::process::accounting::bump(caller_pid, crate::process::accounting::Kind::IpcTx);
             crate::process::accounting::bump_total(crate::process::accounting::Total::IpcMessages);

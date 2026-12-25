@@ -30,6 +30,7 @@
 
 use super::super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
 use crate::process::current_process_id;
+use crate::syscall::microkernel::stack_name::StackName;
 
 pub fn sys_stdin_read(buf_ptr: u64, buf_len: usize) -> i64 {
     if buf_ptr == 0 || buf_len == 0 {
@@ -47,8 +48,8 @@ pub fn sys_stdin_read(buf_ptr: u64, buf_len: usize) -> i64 {
     if crate::usercopy::validate_user_write(buf_ptr, buf_len).is_err() {
         return ERRNO_FAULT;
     }
-    let name = alloc::format!("stdin.{}", source);
-    let Some(mut bytes) = crate::ipc::nonos_inbox::take_front(&name, buf_len) else {
+    let name = StackName::of("stdin.", u64::from(source));
+    let Some(mut bytes) = crate::ipc::nonos_inbox::take_front(name.as_str(), buf_len) else {
         /* A tool stdin its parent never fed ends after a bound, so the
          * tool exits and frees its slot (NKA-2026-139). */
         if crate::userspace::tool_capsules::stdin_ended(caller) {
@@ -57,7 +58,7 @@ pub fn sys_stdin_read(buf_ptr: u64, buf_len: usize) -> i64 {
         return 0;
     };
     if bytes.is_empty() {
-        return closed(&name);
+        return closed(name.as_str());
     }
     let copied = crate::usercopy::copy_to_user(buf_ptr, &bytes);
     let n = bytes.len() as i64;

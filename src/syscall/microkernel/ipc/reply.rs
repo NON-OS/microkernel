@@ -28,6 +28,7 @@ use super::payload_in::copy_in;
 use super::pending_reply;
 use super::reply_deliver::deliver;
 use super::reply_inbox;
+use crate::syscall::microkernel::stack_name::StackName;
 
 pub fn sys_ipc_reply(dest_pid: u64, buf: u64, len: usize) -> i64 {
     if len == 0
@@ -49,8 +50,8 @@ pub fn sys_ipc_reply(dest_pid: u64, buf: u64, len: usize) -> i64 {
     let Some(token) = pending_reply::take_for_reply(caller_pid, &dest) else {
         return 0;
     };
-    let from = alloc::format!("proc.{}", caller_pid);
-    let mut msg = match IpcMessage::new(&from, &dest, &data) {
+    let from = StackName::proc(caller_pid);
+    let mut msg = match IpcMessage::new(from.as_str(), &dest, &data) {
         Ok(msg) => msg,
         Err(_) => return ERRNO_NOMEM,
     };

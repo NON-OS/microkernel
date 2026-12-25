@@ -46,7 +46,7 @@ const SITES: &[(&str, &str, &[&str])] = &[
     ),
     (
         "syscall/microkernel/proc_stdin.rs",
-        "let name = alloc::format!(\"stdin.{}\", target);",
+        "let name = StackName::of(\"stdin.\", u64::from(target));",
         &["crate::crypto::secure_zero(&mut data);"],
     ),
     (

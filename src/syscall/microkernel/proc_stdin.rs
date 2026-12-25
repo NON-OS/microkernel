@@ -27,6 +27,7 @@ mod read;
 use super::errnos::{ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_PERM};
 use crate::ipc::nonos_inbox::StrictEnqueueError;
 use crate::process::{current_process_id, get_parent_pid};
+use crate::syscall::microkernel::stack_name::StackName;
 
 pub use read::sys_stdin_read;
 
@@ -66,9 +67,9 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
             Err(_) => return ERRNO_FAULT,
         },
     };
-    let name = alloc::format!("stdin.{}", target);
-    let from = alloc::format!("proc.{}", caller);
-    let msg = crate::ipc::nonos_channel::IpcMessage::new(&from, &name, &data);
+    let name = StackName::of("stdin.", u64::from(target));
+    let from = StackName::proc(caller);
+    let msg = crate::ipc::nonos_channel::IpcMessage::new(from.as_str(), name.as_str(), &data);
     let len = data.len() as i64;
     crate::crypto::secure_zero(&mut data);
     // The length was held to the message size above, so a message that
@@ -77,7 +78,7 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     let Ok(msg) = msg else {
         return ERRNO_NOMEM;
     };
-    match crate::ipc::nonos_inbox::try_enqueue_strict(&name, msg) {
+    match crate::ipc::nonos_inbox::try_enqueue_strict(name.as_str(), msg) {
         Ok(()) => {
             crate::userspace::tool_capsules::stdin_fed(target);
             len

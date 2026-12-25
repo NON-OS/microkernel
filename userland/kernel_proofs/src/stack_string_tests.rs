@@ -18,6 +18,14 @@
 //! src as it ships: each is held in an array on the stack of its bound,
 //! after the length is refused past that bound, so the call asks the heap
 //! for nothing and a heap with no room left cannot end it in the OOM path.
+//! The inbox names the IPC and stdin calls make are made on the stack too
+//! (src/syscall/microkernel/stack_name.rs), and are the names `format!`
+//! would make.
+
+#[path = "../../../src/syscall/microkernel/stack_name.rs"]
+mod stack_name;
+
+use stack_name::StackName;
 
 /// The file under src/syscall, the function, its bound and its length.
 const STRINGS: &[(&str, &str, &str, &str)] = &[
@@ -57,5 +65,51 @@ fn each_bounded_string_is_held_on_the_stack_of_its_bound() {
             assert!(!body.contains(asks), "{file}: `{asks}` asks the heap");
         }
         assert!(!whole.contains("extern crate alloc"), "{file}: takes the heap");
+    }
+}
+
+/// The files that name an inbox `proc.<pid>` or `stdin.<pid>` and only
+/// lend the name, under src/syscall/microkernel.
+const NAMERS: &[&str] = &[
+    "ipc/send_to_pid.rs",
+    "ipc/reply.rs",
+    "ipc/reply_to.rs",
+    "ipc/send_reply.rs",
+    "ipc/send_reply_inbox.rs",
+    "proc_stdin.rs",
+    "proc_stdin/read.rs",
+];
+
+#[test]
+fn each_lent_inbox_name_is_made_on_the_stack() {
+    for file in NAMERS {
+        let src = read(&format!("microkernel/{file}"));
+        assert!(src.contains("StackName::"), "{file}: names no inbox on the stack");
+        for heap in ["format!(\"proc.", "format!(\"stdin."] {
+            assert!(!src.contains(heap), "{file}: `{heap}` asks the heap");
+        }
+    }
+}
+
+#[test]
+fn a_stack_name_is_the_name_format_makes() {
+    let mut edges = vec![0u64, 1, 9, 99, u64::from(u32::MAX), u64::MAX, u64::MAX - 1];
+    for p in 1..20 {
+        let ten = 10u64.pow(p);
+        edges.extend([ten - 1, ten, ten + 1]);
+    }
+    let mut x = 0x9E37_79B9_7F4A_7C15u64;
+    for _ in 0..2000 {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        edges.push(x >> (x % 64));
+    }
+    for n in edges {
+        for prefix in ["proc.", "stdin.", "endpoint.", ""] {
+            assert_eq!(StackName::of(prefix, n).as_str(), format!("{prefix}{n}"));
+        }
+        let pid = n as u32;
+        assert_eq!(StackName::proc(pid).as_str(), format!("proc.{pid}"));
     }
 }

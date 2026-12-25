@@ -52,9 +52,10 @@ fn a_parent_ending_ends_its_tool_runs_and_frees_the_slot() {
 #[test]
 fn a_write_marks_the_stdin_fed_and_an_empty_read_asks_the_bound() {
     assert!(
-        at(FEED, "tool_capsules::stdin_fed(target)") > at(FEED, "try_enqueue_strict(&name, msg)")
+        at(FEED, "tool_capsules::stdin_fed(target)")
+            > at(FEED, "try_enqueue_strict(name.as_str(), msg)")
     );
-    let empty = at(READ, "take_front(&name, buf_len) else {");
+    let empty = at(READ, "take_front(name.as_str(), buf_len) else {");
     let asks = at(READ, "tool_capsules::stdin_ended(caller)");
     assert!(asks > empty && asks < at(READ, "        return 0;\n    };"));
 }
@@ -66,5 +67,5 @@ fn a_close_from_a_null_pointer_reaches_the_child_without_a_user_copy() {
     assert!(close > at(FEED, "let mut data = match buf_len {"));
     assert!(close > at(FEED, "get_parent_pid(target) != Some(caller)"));
     assert!(close < at(FEED, "crate::usercopy::read_user_bytes(buf_ptr, buf_len)"));
-    assert!(at(FEED, "try_enqueue_strict(&name, msg)") > close);
+    assert!(at(FEED, "try_enqueue_strict(name.as_str(), msg)") > close);
 }
