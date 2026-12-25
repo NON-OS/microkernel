@@ -46,6 +46,8 @@ mod errno_of;
 
 const ENV: &str = "NONOS_LOW_MEMORY_WALK";
 const ERRNOS: &str = include_str!("../../../../src/syscall/microkernel/errnos.rs");
+/// The errno the capability calls alone answer, kept beside their map.
+const ERRNO_OF: &str = include_str!("../../../../src/syscall/microkernel/capability/errno_of.rs");
 const ERRNO_NOMEM: i64 = -12;
 const SEEDS: u64 = 10;
 const STEPS: usize = 600;
@@ -268,7 +270,9 @@ fn left(r: &mut Rng) -> usize {
 
 fn defined(errno: i64) -> bool {
     let line = format!(": i64 = {errno};");
-    ERRNOS.lines().any(|l| l.trim().starts_with("pub const ERRNO_") && l.ends_with(&line))
+    let named =
+        |l: &str| l.starts_with("pub const ERRNO_") || l.starts_with("pub(super) const ERRNO_");
+    ERRNOS.lines().chain(ERRNO_OF.lines()).any(|l| named(l.trim()) && l.ends_with(&line))
 }
 
 /// The walk, in its own process: run by the test below.

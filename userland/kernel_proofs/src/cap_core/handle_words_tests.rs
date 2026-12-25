@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Each capability error a program can see, one test for each: a handle
-//! that holds nothing or is past the table, an object of the wrong kind,
-//! and a right missing. Each is made through the core on a table built for
+//! that holds nothing, a handle past the table (EBADF, "that handle is not
+//! valid"), a valid handle of an object of the wrong kind (EINVAL, kept
+//! for that alone), and a right missing. Each is made through the core on a table built for
 //! it, read through the errno map of the kernel (errno_of), and must have
 //! the plain words of that call in nonos_libc (call_refusal), the ones a
 //! person is shown: named here word for word, so a change to them is seen.
@@ -88,6 +89,10 @@ fn errno(call: ObjectCall, at: Handle) -> i64 {
             let c = Call::Copy { src: at, dst: EMPTY + 1, rights: u16::MAX };
             run(&mut h, C, K, c).err().map(errno_of::refused)
         }
+        Move => {
+            let c = Call::Move { src: at, dst: EMPTY + 1 };
+            run(&mut h, C, K, c).err().map(errno_of::refused)
+        }
         Delete => run(&mut h, C, K, Call::Delete { slot: at }).err().map(errno_of::refused),
         Revoke => run(&mut h, C, K, Call::Revoke { slot: at }).err().map(errno_of::refused),
         Identify => identify(&mut h, C, K, at).err().map(errno_of::cap),
@@ -131,16 +136,57 @@ fn a_handle_that_holds_nothing_is_told_plainly() {
     ]);
 }
 
+const NOT_VALID: &str = "that handle is not valid";
+/// Copy, mint and move also answer EBADF for a source and target that are
+/// the same slot (core relink and derive), and say so.
+const NOT_VALID_OR_SAME: &str =
+    "that handle is not valid, or the source and target are the same slot";
+const EBADF: i64 = -9;
+
 #[test]
-fn a_handle_past_the_table_is_told_plainly() {
-    let fits = "that handle, kind or length does not fit";
+fn a_handle_past_the_table_is_named_not_valid() {
     told(&[
-        (Signal, PAST, EINVAL, "that is not a notification"),
-        (Wait, PAST, EINVAL, "that is not a notification"),
-        (Copy, PAST, EINVAL, fits),
-        (Delete, PAST, EINVAL, fits),
-        (Identify, PAST, EINVAL, fits),
+        (Signal, PAST, EBADF, NOT_VALID),
+        (Wait, PAST, EBADF, NOT_VALID),
+        (Send, PAST, EBADF, NOT_VALID),
+        (Call, PAST, EBADF, NOT_VALID),
+        (Receive, PAST, EBADF, NOT_VALID),
+        (Copy, PAST, EBADF, NOT_VALID_OR_SAME),
+        (Move, PAST, EBADF, NOT_VALID_OR_SAME),
+        (Delete, PAST, EBADF, NOT_VALID),
+        (Revoke, PAST, EBADF, NOT_VALID),
+        (Identify, PAST, EBADF, NOT_VALID),
     ]);
+    // Making an object into a slot past the table.
+    let mut h = table();
+    let e = make(&mut h, C, K, KIND_NOTIFICATION, PAST).unwrap_err();
+    assert_eq!(errno_of::make(e), EBADF);
+    assert_eq!(call_refusal(New, EBADF), NOT_VALID);
+}
+
+/// A copy or move onto its own slot: EBADF, and the words say so.
+#[test]
+fn a_copy_onto_its_own_slot_is_told_plainly() {
+    let mut h = table();
+    let same = Call::Copy { src: NOTE, dst: NOTE, rights: u16::MAX };
+    let e = errno_of::refused(run(&mut h, C, K, same).unwrap_err());
+    assert_eq!((e, call_refusal(Copy, e)), (EBADF, NOT_VALID_OR_SAME));
+    let e = errno_of::refused(run(&mut h, C, K, Call::Move { src: EP, dst: EP }).unwrap_err());
+    assert_eq!((e, call_refusal(Move, e)), (EBADF, NOT_VALID_OR_SAME));
+}
+
+/// The words for a handle that is not valid are never the words for an
+/// object of the wrong kind, nor those for a slot that holds nothing.
+#[test]
+fn a_handle_not_valid_is_never_told_as_the_wrong_kind() {
+    for call in [Signal, Wait, Send, Call, Receive, Copy, Mint, Move, Delete, Revoke, Identify, New]
+    {
+        let bad = call_refusal(call, EBADF);
+        assert!(bad.starts_with(NOT_VALID), "{call:?}: {bad}");
+        assert_ne!(bad, call_refusal(call, EINVAL), "{call:?}");
+        assert_ne!(bad, call_refusal(call, ENOENT), "{call:?}");
+        assert!(!call_refusal(call, EINVAL).contains("handle"), "{call:?}: EINVAL names a handle");
+    }
 }
 
 #[test]
@@ -161,7 +207,7 @@ fn an_object_of_the_wrong_kind_is_told_plainly() {
             EINVAL,
             "that is not an endpoint, or the slot to land a capability in is not free",
         ),
-        (New, 7, EINVAL, "that is not a kind of object that can be made, or not a slot"),
+        (New, 7, EINVAL, "that is not a kind of object that can be made"),
     ]);
 }
 
@@ -189,7 +235,7 @@ fn a_right_missing_is_told_plainly() {
 #[test]
 fn every_case_has_words_of_its_own() {
     for call in [Signal, Wait, Send, Call, Receive, Copy, Delete, Revoke, Identify, New] {
-        for errno in [ENOENT, EINVAL, EPERM] {
+        for errno in [ENOENT, EINVAL, EPERM, EBADF] {
             assert_ne!(call_refusal(call, errno), "the call was refused", "{call:?} {errno}");
         }
     }

@@ -23,14 +23,16 @@
 //! none); the kernel writes the badge of the sender at 0 and the slot where a
 //! capability landed at 8 (0 for none).
 
+use super::errno_of::ERRNO_BADF;
 use super::kept_out::{hand_bits, hand_over, received, waited};
 use super::message::{deadline, give, info_in, take, who, writable};
 use super::refusal::{fail, make};
 use crate::capabilities::calls;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOMEM};
 
+/// A handle as the core takes it: one past 32 bits names no slot (EBADF).
 fn h(x: u64) -> Result<u32, i64> {
-    u32::try_from(x).map_err(|_| ERRNO_INVAL)
+    u32::try_from(x).map_err(|_| ERRNO_BADF)
 }
 
 fn done(r: Result<i64, i64>) -> i64 {

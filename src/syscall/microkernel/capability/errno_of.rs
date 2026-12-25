@@ -28,10 +28,16 @@ use crate::syscall::microkernel::errnos::{
     ERRNO_PERM, ERRNO_SRCH,
 };
 
+/// EBADF, the Linux value: a handle past the end of the table of the
+/// caller, or one that names no slot. The capability calls alone answer
+/// it, so it is kept beside their map rather than in errnos.rs, which the
+/// extracted modules read.
+pub(super) const ERRNO_BADF: i64 = -9;
+
 pub(super) fn cap(e: CapError) -> i64 {
     match e {
         CapError::NoCaller => ERRNO_SRCH,
-        CapError::BadHandle => ERRNO_INVAL,
+        CapError::BadHandle => ERRNO_BADF,
         CapError::Empty => ERRNO_NOENT,
         CapError::Occupied => ERRNO_BUSY,
         CapError::RightsGrow
@@ -47,10 +53,8 @@ fn ipc(e: IpcError) -> i64 {
     match e {
         IpcError::NoCaller => ERRNO_SRCH,
         IpcError::NotRunning => ERRNO_BUSY,
-        IpcError::BadHandle
-        | IpcError::NotEndpoint
-        | IpcError::NotNotification
-        | IpcError::NoLanding => ERRNO_INVAL,
+        IpcError::BadHandle => ERRNO_BADF,
+        IpcError::NotEndpoint | IpcError::NotNotification | IpcError::NoLanding => ERRNO_INVAL,
         IpcError::Empty => ERRNO_NOENT,
         IpcError::NoRight => ERRNO_PERM,
         IpcError::OwesReply => ERRNO_ALREADY,

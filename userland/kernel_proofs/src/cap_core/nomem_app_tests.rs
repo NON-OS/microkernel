@@ -109,9 +109,9 @@ fn table_calls_out_of_memory_reach_the_program_as_enomem() {
         OBJECTS,
         &[
             "Err(held::RunFail::NoMemory) => ERRNO_NOMEM,",
-            "run(Call::Copy { src, dst, rights })",
+            "run(Call::Copy { src: h(src)?, dst: h(dst)?, rights: rights_of(rights)? })",
             "run(Call::Mint { src, dst, rights, badge })",
-            "run(Call::Move { src, dst })",
+            "run(Call::Move { src: h(src)?, dst: h(dst)? })",
             "run(Call::Delete { slot })",
             "run(Call::Revoke { slot })",
         ],
