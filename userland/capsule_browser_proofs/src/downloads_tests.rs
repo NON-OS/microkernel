@@ -6,7 +6,7 @@ use crate::browser::shell::dl_line::{count_line, status_line};
 use crate::browser::shell::downloads::{
     counts, filter, push, push_failed, push_saved, received, MAX_DOWNLOADS, MAX_SAVE,
 };
-use crate::browser::shell::types::{DlState, Download};
+use crate::browser::shell::types::{DlState, Download, Kept};
 
 fn list(states: &[DlState]) -> Vec<Download> {
     let mut l = Vec::new();
@@ -39,13 +39,13 @@ fn counts_are_all_saved_failed() {
 #[test]
 fn push_saved_settles_only_the_matching_record() {
     let mut l = list(&[DlState::Saving, DlState::Saving]);
-    push_saved(&mut l, "https://h.com/f1.zip", 1, Ok("f1 (2).zip".into()));
+    push_saved(&mut l, "https://h.com/f1.zip", 1, Ok(("f1 (2).zip".into(), Kept::Disk)));
     assert_eq!((l[1].state.clone(), l[1].name.as_str()), (DlState::Saved, "f1 (2).zip"));
     push_saved(&mut l, "https://h.com/f0.zip", 0, Err("no space left"));
     assert_eq!(l[0].state, DlState::Failed("The disk is full".into()));
     let mut l = list(&[DlState::Saving]);
-    push_saved(&mut l, "https://h.com/f0.zip", 99, Ok("y".into()));
-    push_saved(&mut l, "https://other/", 0, Ok("y".into()));
+    push_saved(&mut l, "https://h.com/f0.zip", 99, Ok(("y".into(), Kept::Disk)));
+    push_saved(&mut l, "https://other/", 0, Ok(("y".into(), Kept::Disk)));
     assert_eq!((l[0].state.clone(), l[0].name.as_str()), (DlState::Saving, "f0.zip"));
 }
 
@@ -67,7 +67,12 @@ fn the_start_page_lines_say_how_downloads_stand() {
     push(&mut l, "https://h.com/a.iso", 3 * 1024 * 1024 / 2, 0, DlState::Saving);
     assert_eq!(status_line(&l[0]), "Saving a.iso");
     l[0].state = DlState::Saved;
-    assert_eq!(status_line(&l[0]), "Saved a.iso (1.5 MB)");
+    l[0].kept = Kept::Disk;
+    assert_eq!(status_line(&l[0]), "Saved a.iso (1.5 MB) in /home/Downloads");
+    l[0].kept = Kept::ThisBoot;
+    let until = "Saved a.iso (1.5 MB) in /home/Downloads until this computer shuts down: this \
+                 boot keeps nothing on disk";
+    assert_eq!(status_line(&l[0]), until);
     push_failed(&mut l, "https://h.com/b.iso", 0, 1, "too large");
     let said = "b.iso not saved: Larger than 4 MB. Only files up to 4 MB can be downloaded.";
     assert_eq!(status_line(&l[1]), said);
@@ -81,4 +86,25 @@ fn the_state_pills_filter_newest_first() {
     assert_eq!(filter(&l, 2), [1]);
     assert_eq!(filter(&l, 7), [3, 2, 1, 0]);
     assert!(filter(&[], 1).is_empty());
+}
+
+/* A saved row says where the file is and whether it lasts: the disk's
+ * file in the Downloads folder, and one a boot that keeps nothing holds
+ * there until shutdown, which is when it goes. */
+#[test]
+fn a_saved_row_says_whether_its_file_lasts() {
+    use crate::browser::shell::dl_line::{kept_words, FOLDER, SAVED};
+    assert_eq!(kept_words(Kept::Disk), SAVED);
+    assert_eq!(SAVED, format!("Saved to {FOLDER}"));
+    assert_eq!(kept_words(Kept::ThisBoot), "Saved until shutdown");
+    let mut l = Vec::new();
+    push(&mut l, "https://h.com/a.zip", 10, 0, DlState::Saving);
+    assert_eq!(l[0].kept, Kept::ThisBoot, "nothing is said kept on disk before it is");
+    push_saved(&mut l, "https://h.com/a.zip", 0, Ok(("a.zip".into(), Kept::Disk)));
+    assert_eq!((l[0].state.clone(), l[0].kept), (DlState::Saved, Kept::Disk));
+    let save = include_str!("../../capsule_browser/src/browser/shell/save_dl.rs");
+    assert!(save.contains("const DIR: &str = \"/home/Downloads\";") && FOLDER == "/home/Downloads");
+    assert!(
+        save.contains("return Ok((file, if kept.is_ok() { Kept::Disk } else { Kept::ThisBoot }));")
+    );
 }
