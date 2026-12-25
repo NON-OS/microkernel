@@ -59,5 +59,5 @@ pub mod tokens;
 pub mod toolbar;
 
 pub(crate) use band::band_rows;
-pub(crate) use field_text::{field_text, FieldInk};
+pub(crate) use field_text::{field_text, marked_text, FieldInk};
 pub use paint::paint;

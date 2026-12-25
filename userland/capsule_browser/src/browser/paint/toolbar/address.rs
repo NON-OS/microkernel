@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::PaintBuffer;
+use nonos_app_skeleton::{measure_ttf, PaintBuffer};
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::paint::mixer::over;
@@ -25,7 +25,8 @@ use super::{badge, look::lead};
 use crate::browser::omnibox::geometry::pill_text;
 use crate::browser::omnibox::notice::{network_notice, notice, NOTICE_GAP, NOTICE_PX};
 use crate::browser::omnibox::LineEdit;
-use crate::browser::paint::{field_text, FieldInk};
+use crate::browser::paint::{field_text, marked_text, FieldInk};
+use crate::browser::shell::host_shown::domain_span;
 use crate::browser::shell::host_shown::Doubt;
 use crate::browser::shell::route::Route;
 use crate::browser::ui::rect::Rect;
@@ -51,7 +52,12 @@ pub struct Address<'a> {
     pub route_lit: Lit,
     /// How the network stands when it is not up, whole and short.
     pub network: Option<(&'static str, &'static str)>,
+    /// Whether the page shown came over plain http.
+    pub insecure: bool,
 }
+
+/// What an http page says at the start of the address.
+pub const NOT_SECURE: &str = "Not secure";
 
 fn ink() -> FieldInk {
     let r = roles();
@@ -86,7 +92,18 @@ pub fn paint(fb: &mut PaintBuffer, g: &ToolbarGeom, a: &Address) {
     let said = notice(a.doubt.filter(|_| !a.focused), a.truncated, full.w)
         .or_else(|| network_notice(a.network.filter(|_| !a.focused), full.w));
     let t = TextBox { w: full.w.saturating_sub(said.map_or(0, |(_, room)| room)), ..full };
-    field_text(fb, (t.x, t.y, t.w, t.h), a.ed, (a.focused, a.off), HINT, ink());
+    /* At rest, an http page says so before its address, and the address
+     * sets apart the domain the page belongs to; while typing, the text is
+     * the reader's alone. */
+    let lead_room = match a.insecure && !a.focused {
+        true => lead_words(fb, t, NOT_SECURE),
+        false => 0,
+    };
+    let t = TextBox { x: t.x + lead_room, w: t.w.saturating_sub(lead_room), ..t };
+    match domain_span(&a.ed.text).filter(|_| !a.focused) {
+        Some(mark) => marked_text(fb, (t.x, t.y, t.w, t.h), &a.ed.text, a.off, mark, ink()),
+        None => field_text(fb, (t.x, t.y, t.w, t.h), a.ed, (a.focused, a.off), HINT, ink()),
+    }
     if let Some((words, room)) = said {
         say(fb, t, words, room);
     }
@@ -99,4 +116,15 @@ fn say(fb: &mut PaintBuffer, t: TextBox, words: &str, room: u32) {
     let mut sub = fb.sub(t.x + t.w + gap, t.y, room.saturating_sub(gap), t.h);
     let ty = (t.h as i32 - line_height(px)) / 2;
     sub.text_ttf(0, ty, words, roles().warn.argb(), px);
+}
+
+/* `words` at the start of the text box, as the notice is drawn; the room
+ * they take, gap included. */
+fn lead_words(fb: &mut PaintBuffer, t: TextBox, words: &str) -> u32 {
+    let (gap, px) = (scale().px(NOTICE_GAP), scale().font(NOTICE_PX));
+    let room = (measure_ttf(words, px).max(0) as u32 + gap).min(t.w / 2);
+    let mut sub = fb.sub(t.x, t.y, room.saturating_sub(gap), t.h);
+    let ty = (t.h as i32 - line_height(px)) / 2;
+    sub.text_ttf(0, ty, words, roles().warn.argb(), px);
+    room
 }
