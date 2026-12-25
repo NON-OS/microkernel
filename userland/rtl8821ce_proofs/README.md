@@ -27,6 +27,9 @@ The receive path is also fuzzed: [`fuzz/`](fuzz/README.md) holds the
 - how long a scan drain pass of a full ring and a channel hop hold the core,
   and that the serve loop sleeps on a receive that fails at once, printed
   for `tools/radio-hold.sh` (`scanner_tests::hold`);
+- on a low battery the background scan rests five minutes on the first
+  channel between sweeps, and sweeps back to back on the charger; the rule
+  is the capsule's own (`scanner_tests::rest`);
 - the answer to a frame neither request family takes (`serve_refuse_tests`);
 - every DMA region within 32-bit reach and the rings set before the engines
   run (`dma_tests`), and a card that left the bus (`linkport_tests::gone`);
