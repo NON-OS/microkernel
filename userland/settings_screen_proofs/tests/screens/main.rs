@@ -38,3 +38,4 @@ mod sent_list;
 mod shot;
 mod whole;
 mod wifi_join;
+mod wifi_rejoin;
