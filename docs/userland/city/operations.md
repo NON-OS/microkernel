@@ -26,7 +26,7 @@ One key map serves every mode; H, Y and N act only in Command and Street. [`user
 | K | receipt panel | I | proof panel |
 | L | legend | Tab | in Street, stand behind the next agent |
 
-In Street, Left and Right walk while held instead of moving the playhead; A and D keep the Agora and the look there too. [`userland/capsule_city/src/city/feet.rs:50`](../../../userland/capsule_city/src/city/feet.rs#L50 "held") Esc steps back one layer at a time. [`userland/capsule_city/src/city/act.rs:97`](../../../userland/capsule_city/src/city/act.rs#L97 "close") H, Y and N write `command` and `sealed_approval` records, so the recorder keeps them. [`command.rs:16`](../../../userland/capsule_city/src/city/command.rs#L16 "Command")
+In Street, Left and Right walk while held instead of moving the playhead; A and D keep the Agora and the look there too. [`userland/capsule_city/src/city/feet.rs:50`](../../../userland/capsule_city/src/city/feet.rs#L50 "held") Esc steps back one layer at a time. [`userland/capsule_city/src/city/act.rs:107`](../../../userland/capsule_city/src/city/act.rs#L107 "close") H, Y and N write `command` and `sealed_approval` records, so the recorder keeps them. [`command.rs:16`](../../../userland/capsule_city/src/city/command.rs#L16 "Command")
 
 ## Serial lines
 
@@ -41,7 +41,7 @@ In Street, Left and Right walk while held instead of moving the playhead; A and 
 
 ## The gate tool
 
-`tools/nonos-city-gate` takes one gate per run; its options are in [`__main__.py:59`](../../../tools/nonos_city_gate/__main__.py#L59 "add_mutually_exclusive_group") and its walkthrough in [tools/nonos_city_gate/README.md](../../../tools/nonos_city_gate/README.md).
+`tools/nonos-city-gate` takes one gate per run; its options are in [`tools/nonos_city_gate/__main__.py:60`](../../../tools/nonos_city_gate/__main__.py#L60 "add_mutually_exclusive_group") and its walkthrough in [tools/nonos_city_gate/README.md](../../../tools/nonos_city_gate/README.md).
 
 | Gate | Option | Reads |
 |---|---|---|

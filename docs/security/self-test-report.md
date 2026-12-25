@@ -62,7 +62,7 @@ clear the TPM from the firmware. See
   and fails the run ([`nonos-ci/attack_suite/mutants.py:44`](../../nonos-ci/attack_suite/mutants.py#L44 "transforms"),
   [`mutant_run`](../../nonos-ci/attack_suite/selfcheck.py#L44-L52 "mutant_run")).
 - **Its tests.** `--self-test`, run by the flake
-  [`tools/nix/checks.nix:436`](../../tools/nix/checks.nix#L436 "attack_suite_check") check, runs the unit tests
+  [`tools/nix/checks.nix:437`](../../tools/nix/checks.nix#L437 "attack_suite_check") check, runs the unit tests
   in `nonos-ci/attack_suite/test_*.py`, then the mutants of a synthetic log written for
   that purpose (`sample.py`), which no report presents as those of a boot
   ([`self_test`](../../nonos-ci/attack_suite/selfcheck.py#L55-L59 "self_test")).
