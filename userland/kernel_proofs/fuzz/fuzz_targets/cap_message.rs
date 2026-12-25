@@ -32,11 +32,12 @@ use libfuzzer_sys::fuzz_target;
 mod capabilities {
     pub mod calls {
         /// As capabilities::calls::Caller.
-        #[derive(Clone, Copy, Debug)]
+        #[derive(Clone, Debug)]
         pub struct Caller {
             pub group: u32,
             pub key: usize,
             pub tid: u32,
+            pub me: std::sync::Arc<crate::process::nonos_core::ProcessControlBlock>,
         }
     }
     pub mod core {
@@ -45,8 +46,18 @@ mod capabilities {
 }
 
 mod process {
+    pub mod nonos_core {
+        /// The caller's process record; the steps only hand it on.
+        #[derive(Debug)]
+        pub struct ProcessControlBlock;
+    }
+
     pub fn current_pid() -> Option<u32> {
         Some(17)
+    }
+
+    pub fn get_process(_tid: u32) -> Option<std::sync::Arc<nonos_core::ProcessControlBlock>> {
+        Some(std::sync::Arc::new(nonos_core::ProcessControlBlock))
     }
 }
 
@@ -114,13 +125,27 @@ mod syscall {
     pub mod microkernel {
         pub mod errnos;
         pub mod capability {
+            pub mod args;
             pub mod message;
+
+            pub mod errno_of {
+                /// As capability/errno_of.rs.
+                pub(in crate::syscall::microkernel::capability) const ERRNO_BADF: i64 = -9;
+            }
 
             pub mod objects {
                 /// The caller's process and key, as capability/objects.rs.
                 pub(in crate::syscall::microkernel::capability) fn caller() -> Option<(u32, usize)>
                 {
                     Some((7, 0x77))
+                }
+
+                /// The caller's group and key, as capability/objects.rs.
+                pub(in crate::syscall::microkernel::capability) fn group_and_key(
+                    _pid: u32,
+                    _pcb: &crate::process::nonos_core::ProcessControlBlock,
+                ) -> (u32, usize) {
+                    (7, 0x77)
                 }
             }
 
@@ -177,7 +202,10 @@ mod syscall {
                             *b = (i as u8).wrapping_mul(31) ^ data.first().copied().unwrap_or(0);
                         }
                     });
-                    assert!(who().is_ok_and(|c| (c.group, c.key, c.tid) == (7, 0x77, 17)));
+                    assert!(who().is_ok_and(|c| {
+                        (c.group, c.key, c.tid) == (7, 0x77, 17)
+                            && std::sync::Arc::strong_count(&c.me) == 1
+                    }));
                     for op in data.chunks_exact(24) {
                         let (a, b) = (word(&op[1..9]), word(&op[9..17]));
                         let (s1, s2, s3) = (op[17], op[18], op[19]);
@@ -278,7 +306,7 @@ mod syscall {
                                     let v = word(&before[at..at + 8]);
                                     match u32::try_from(v) {
                                         Ok(slot) => assert_eq!(r, Ok(slot)),
-                                        Err(_) => assert_eq!(r, Err(ERRNO_INVAL)),
+                                        Err(_) => assert_eq!(r, Err(super::errno_of::ERRNO_BADF)),
                                     }
                                 }
                             }
