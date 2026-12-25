@@ -30,6 +30,7 @@ The crate adds its own model and tests:
 - [`gate_tests.rs`](src/gate_tests.rs#L2 "MicrophoneCapture") (4 tests): nothing opens or starts without `MicrophoneCapture`, asked every time; one peer owns the stream; the NMIC framing
 - [`ring_tests.rs`](src/ring_tests.rs#L2 "capture") (5 tests): the ring reads in whole frames, and a full ring loses its oldest whole frames and says how many bytes
 - [`capture_sweep_tests.rs`](src/capture_sweep_tests.rs#L2 "Captured") (1 test): over seeded batches, every byte sent is kept, counted lost, or never seen, and a lie costs exactly what it must
+- [`record_tests.rs`](src/record_tests.rs#L17 "recording") (1 test): ten minutes recorded through the driver's batch and ring, with the controller answering as driver.xhci0 does and the client on one busy core, reach the client whole: every frame once, in order, none lost
 - [`short_frame_tests.rs`](src/short_frame_tests.rs#L2 "anywhere") (1 test): a request cut short anywhere in its header is refused, never read past
 
 ## Run it
