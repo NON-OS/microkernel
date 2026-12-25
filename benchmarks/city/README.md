@@ -205,3 +205,29 @@ core, the median of seven runs each)
 | after | 1.47, 2.28 | 2.75, 5.27 |
 
 and 28% fewer instructions for twenty steps at both sizes, frame included.
+
+What remained of the content was mostly text measured. A pair of letters
+that does not kern, most of them, no longer works out the face's scale
+([`kern.rs`](../../userland/toolkit/src/font/ttf/gpos/kern.rs#L44 "kern_px")),
+and a character's glyph is looked up once, not again after its face is found
+([`fallback.rs`](../../userland/toolkit/src/font/ttf/fallback.rs#L29 "face_for")):
+both for every app that measures text. A card's head is measured once a
+paint, not three times, and a note is broken into lines by halving over
+its spaces
+([`note_wrap.rs`](../../userland/capsule_settings/src/settings/ui/note_wrap.rs#L42 "lines_at")),
+on the same words as before. The same pixels; the content of a resize step
+(median and 99th, ms, one core, the median of seven runs each, both builds
+run in turn)
+
+| | 1024x768 | 3840x2160 |
+|---|---|---|
+| before | 1.19, 1.93 | 2.36, 3.93 |
+| after | 0.81, 1.34 | 1.99, 4.20 |
+
+and 8% fewer instructions for twenty steps; the 99th at 3840x2160 is within
+the noise of the shared host. The two tables were run at different times,
+so compare within a table, not across. A larger table of kerning pairs
+would save as much again, but it is heap the glyph cache does not count,
+and the browser's test that the cache's heap is all accounted for
+([`held.rs`](../../userland/capsule_browser_proofs/tests/glyph_heap/held.rs#L47 "held"))
+fails with it; it stays at 512 pairs a face.

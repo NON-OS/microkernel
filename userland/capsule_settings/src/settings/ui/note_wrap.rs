@@ -18,6 +18,8 @@
 //! head by the same lines the painter draws, so a long note grows its card,
 //! and a long subtitle its page head, rather than running past the edge.
 
+use alloc::vec::Vec;
+
 use nonos_toolkit::font::ttf::{line_height, measure};
 
 use crate::settings::section::Section;
@@ -39,16 +41,25 @@ pub fn lines<'a>(note: &'a str, max_w: u32, f: impl FnMut(&'a str)) -> u32 {
 }
 
 /// The same, for text drawn at `px`.
+///
+/// A line ends at the last space whose words before it fit. Each word a line
+/// takes only adds to its width, so the spaces that fit come first and the
+/// last of them is found by halving, a few measures a line rather than one
+/// for every word of it: a long note was measured word by word from its
+/// start again for each line, at every paint of a resized window.
 pub fn lines_at<'a>(note: &'a str, max_w: u32, px: f32, mut f: impl FnMut(&'a str)) -> u32 {
     let fits = |s: &str| measure(s, px, false).max(0) as u32 <= max_w;
     let mut rest = note.trim();
+    let mut spaces = Vec::new();
     let mut n = 0;
     while !rest.is_empty() {
         let mut end = rest.len();
         if !fits(rest) {
-            let first = rest.find(' ').unwrap_or(rest.len());
-            let spaces = rest.match_indices(' ').map(|(i, _)| i);
-            end = spaces.take_while(|&i| fits(&rest[..i])).last().unwrap_or(first);
+            spaces.clear();
+            spaces.extend(rest.match_indices(' ').map(|(i, _)| i));
+            let first = spaces.first().copied().unwrap_or(rest.len());
+            let fit = spaces.partition_point(|&i| fits(&rest[..i]));
+            end = fit.checked_sub(1).map_or(first, |k| spaces[k]);
         }
         f(&rest[..end]);
         n += 1;

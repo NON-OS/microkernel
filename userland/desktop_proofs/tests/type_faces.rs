@@ -67,4 +67,7 @@ fn a_character_geist_lacks_is_drawn_from_the_fallback() {
     let boxed = run('\u{378}');
     assert_ne!(run('\u{186}'), boxed, "the wider Latin from Noto Sans alone");
     assert_ne!(run('\u{2713}'), boxed, "a check mark from JetBrains Mono");
+    // Two letters from Noto Sans alone are two glyphs: a fallback face's own
+    // box would measure the same for both.
+    assert_ne!(run('\u{186}'), run('\u{1A9}'), "each its own glyph in Noto Sans");
 }
