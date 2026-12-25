@@ -18,6 +18,7 @@
 //! or copying it without.
 
 use super::Line;
+use crate::cell::Cell;
 
 impl Line {
     /// Cells up to the last one a reader would miss.
@@ -38,6 +39,16 @@ impl Line {
              */
             self.cells.shrink_to_fit();
         }
+    }
+
+    /// The bytes the line holds on the heap and in the slot it is kept in:
+    /// what a bound on the scrollback's memory counts.
+    pub fn held_bytes(&self) -> usize {
+        let marks: usize = self.marks.iter().map(|m| m.capacity()).sum();
+        core::mem::size_of::<Line>()
+            + self.cells.capacity() * core::mem::size_of::<Cell>()
+            + self.marks.capacity() * core::mem::size_of::<alloc::string::String>()
+            + marks
     }
 
     /// The line as it goes to the scrollback, copied with no more room

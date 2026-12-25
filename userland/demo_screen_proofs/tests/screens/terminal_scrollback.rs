@@ -64,6 +64,11 @@ fn run(term: &mut Terminal, line: &[u8]) {
 
 /// A Terminal that ran `lines`, then `then`; the frame it paints.
 fn session(lines: &[&[u8]], then: impl Fn(&mut Terminal)) -> Vec<u32> {
+    framed(lines, then).0
+}
+
+/// What `session` paints, with the width of its frame.
+fn framed(lines: &[&[u8]], then: impl Fn(&mut Terminal)) -> (Vec<u32>, usize) {
     let (w, h) = (1024, 768);
     show(w, h, DRIVERS[0]);
     let mut term = Terminal::new();
@@ -77,7 +82,8 @@ fn session(lines: &[&[u8]], then: impl Fn(&mut Terminal)) -> Vec<u32> {
     then(&mut term);
     // The whole window, not the input row a key alone would repaint.
     term.paint_whole_next();
-    shoot(&mut term, w, h).pixels
+    let shot = shoot(&mut term, w, h);
+    (shot.pixels, shot.at.width as usize)
 }
 
 fn back(n: usize) -> impl Fn(&mut Terminal) {
@@ -137,4 +143,23 @@ fn the_history_is_bounded_and_the_oldest_lines_go() {
     assert!(long == session(&[b"seq 1 4000"], back(401)), "the top of what is kept");
     assert!(long == long_more, "past the bound, the oldest lines are dropped");
     assert!(long != short, "and the top is further on than seq's first line");
+}
+
+/// The bar at the foot of a frame: its last forty rows.
+fn foot((px, w): (Vec<u32>, usize), name: &str) -> Vec<u32> {
+    super::png_file::save(&format!("terminal-scrollback-{name}"), &px, w as u32);
+    px[px.len() - 40 * w..].to_vec()
+}
+
+#[test]
+fn read_back_to_a_top_whose_older_lines_went_the_bar_says_so() {
+    let _alone = super::frame::alone();
+    let top = back(400);
+    let live = foot(framed(&[b"seq 1 4000"], |_| {}), "live");
+    let gone = foot(framed(&[b"seq 1 4000"], &top), "dropped");
+    let kept = foot(framed(&[b"seq 1 100"], &top), "kept");
+    let below = foot(framed(&[b"seq 1 4000"], back(3)), "below");
+    assert!(gone != live, "at a top whose older lines went, the bar says so");
+    assert!(kept == live, "a history that kept its start says nothing more");
+    assert!(below == live, "nor does one read back short of its top");
 }

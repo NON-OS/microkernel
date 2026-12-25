@@ -25,7 +25,7 @@ use crate::term::terminal::MAX_TABS;
 /// Rows the index can hold: every verb, a slice of history, every session
 /// and project, and the actions. Fixed so building an index costs no
 /// allocation on the query path.
-pub const CAP: usize = 48;
+pub const CAP: usize = 59;
 
 // Every row the index can be asked for has room, so none is dropped.
 const _: () = assert!(VERBS.len() + HISTORY_MAX + MAX_TABS + MAX_PROJECTS + ACTIONS.len() <= CAP);

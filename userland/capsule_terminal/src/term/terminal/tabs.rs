@@ -22,7 +22,9 @@ use super::types::Terminal;
 use crate::term::prefs::RAIL_VISIBLE;
 use crate::term::state::State;
 
-pub(crate) const MAX_TABS: usize = 9;
+/// Twenty fit the heap, each with its history full (dimensions.rs
+/// SCROLLBACK_BYTES); Ctrl+1 to Ctrl+9 reach the first nine.
+pub(crate) const MAX_TABS: usize = 20;
 const KEY_T: u32 = 0x54;
 const KEY_W: u32 = 0x57;
 
