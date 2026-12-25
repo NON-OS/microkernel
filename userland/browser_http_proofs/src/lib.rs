@@ -36,6 +36,8 @@ mod css_fold_tests;
 #[cfg(test)]
 mod framing_tests;
 #[cfg(test)]
+mod hostile_tests;
+#[cfg(test)]
 mod inflate_tests;
 #[cfg(test)]
 mod keepalive_tests;

@@ -1,0 +1,7 @@
+HTTP/1.1 200 OK
+X-Seed: zqxj
+Content-Type: text/html
+Content-Length: 5
+Content-Length: 6
+
+<!doctype html><title>t</title><p>café ok</p>

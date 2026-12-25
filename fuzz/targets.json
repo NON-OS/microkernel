@@ -505,7 +505,8 @@
     },
     {
       "crate": "userland/browser_http_proofs",
-      "target": "http_response"
+      "target": "http_response",
+      "seed": true
     },
     {
       "crate": "userland/browser_http_proofs",

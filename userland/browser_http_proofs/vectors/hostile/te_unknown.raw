@@ -1,0 +1,6 @@
+HTTP/1.1 200 OK
+X-Seed: zqxj
+Content-Type: text/html
+Transfer-Encoding: compress
+
+<!doctype html><title>t</title><p>café ok</p>
