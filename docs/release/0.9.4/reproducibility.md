@@ -9,6 +9,21 @@ command that shows it.
 
 ## Shown today
 
+Built twice from one clean checkout, every file the same, on a 4-processor
+x86-64 Linux build machine (a build only: nothing here was booted):
+
+| What | Commit | Result | Command |
+|---|---|---|---|
+| The kernel, unsigned | 6b931975ba | `2 files identical` | `tools/nonos-repro-twice --unsigned-kernel` |
+| 12 capsules: acpi, attack, browser, city, compositor, desktop-shell, driver-nvme, terminal, toolkit, user-files, vfs, wm | 6b931975ba | `12 files identical` | `tools/nonos-repro-twice --only SLUG...` |
+| The capsules browser, city and settings, again after their changes | c1c8f3e821 | `3 files identical` | `tools/nonos-repro-twice --only browser city settings` |
+| 24 host crates with their test programs: audio_proto, bench_switch_proofs and its libc_shim, capsule_browser_proofs, city_proofs, city_screen_proofs, compositor_proofs, demo_screen_proofs and its libc_shim, desktop_proofs, desktop_screen_proofs, fs_proofs, kernel_proofs, nonos_aml_proofs, nonos_dev, nonos_shell, nonos_shell_proofs, nvme_proofs, spawn_bound_proofs, spawn_report_proofs, terminal_host_proofs, terminal_line_proofs, usb_msc_proofs, user_files_proofs | 6b931975ba | each `N files identical` | `tools/nonos-crate-twice DIR --tests` |
+| 10 crates changed after that, with their test programs: acpi_replay_proofs, capsule_acpi_proofs, capsule_browser_proofs, city_proofs, city_screen_proofs, desktop_proofs, nonos_aml, nonos_aml_proofs, route_link_proofs, settings_screen_proofs | c1c8f3e821 | each `N files identical` | `tools/nonos-crate-twice DIR --tests` |
+
+The linux capsule is not built from a bare tree: it needs the Linux
+userland its build is given. The libraries app_skeleton and libc have no
+test program of their own and were compared as libraries, the same.
+
 None of the whole builds, the image, the release outputs or the tool
 packs, has been run twice on main to the same bytes yet. The last recorded
 comparison, two builds of commit cb91f77aab, differed in 136 bytes; the two
@@ -21,6 +36,7 @@ builds. Their tests run in the flake checks:
 |---|---|---|
 | The bill of materials | two builds of one checkout write the same bytes: other hash seed, other directory, files written in the other order; no time, serial number, clock or random source in it (commit ffebe6186) | `tools/nonos_sbom/test_reproducible.py` |
 | The licence column of every source | each source, tool and flake input names its licence (commit 85659c6a2) | `tools/nonos_sbom/test_source_licences.py` |
+| One crate built twice | each library, program and test program is named, with what differs; a failed build compares nothing (commit 52d6b9bf5d) | `tools/nonos_crate_twice/test_crate_twice.py` |
 | The comparison of two builds | each file, GPT region or partition that differs is named; a pack is compared file by file | `tools/nonos_image_twice/test_diff.py`, `tools/nonos_image_twice/test_packs.py`, `tools/nonos_image_twice/test_release.py` |
 
 ## Not shown yet, and the command for each
@@ -35,7 +51,7 @@ its log names the commit, the machine and the result line.
 | The release outputs of the standard profile, unsigned | `tools/nonos-image-twice --release standard` | not run; the sha256 of each file goes to `target/image-twice/release-standard.json`, to compare with a second machine |
 | The bill of materials, as the flake builds it | `tools/nonos-image-twice --release standard --attr sbom` | not run; needs the git sources the bill reads, which a machine with no git access cannot fetch |
 | The bootloader | `make nonos-mk-verify-reproducible-boot` | not run on main |
-| What comes before signing, from two clean trees | `tools/nonos-repro-twice` | not run on main |
+| What comes before signing, from two clean trees, all at once | `tools/nonos-repro-twice` | the kernel and 13 capsules shown above, one part at a time; every capsule in one run not yet |
 | The release image on a second machine | the release procedure check of `nonos-build.json` (row SC-4) | no second machine has rebuilt a release tree |
 
 The flake output `default` is also built on three platforms in CI and
