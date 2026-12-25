@@ -25,6 +25,7 @@ mod leak;
 mod listen_tests;
 pub mod msg3_tests;
 mod port_tests;
+mod rest_tests;
 mod rsne_tests;
 mod secret_tests;
 mod select;

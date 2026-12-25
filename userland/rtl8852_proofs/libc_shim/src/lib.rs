@@ -23,5 +23,7 @@ pub use broker::*;
 pub use console::*;
 pub use services::*;
 
+mod battery;
 mod safe_forms;
+pub use battery::*;
 pub use safe_forms::*;

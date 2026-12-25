@@ -16,7 +16,7 @@
 
 //! Moving the background scan to its next channel, and what it has heard.
 
-use super::sweep::Scanner;
+use super::sweep::{Scanner, LOW_BATTERY_REST_MS};
 use crate::regdom::{Band, Domain, ScanPlan, PASSIVE_DWELL_MS};
 use crate::scan_list::ScanResults;
 use crate::softmac::radio::{Env, Radio};
@@ -29,7 +29,7 @@ impl Scanner {
 
     /// Start the sweep afresh after a session held the radio elsewhere.
     pub fn resume(&mut self) {
-        (self.plan, self.at, self.hop_at_ms) = (None, None, 0);
+        (self.plan, self.at, self.hop_at_ms, self.resting) = (None, None, 0, false);
     }
 
     /// Forget the networks heard, as the radio goes off: none of them may
@@ -51,8 +51,17 @@ impl Scanner {
         let step = match next {
             Some(s) => Some(s),
             None => {
-                // A sweep ended: age the picture and start the next one.
-                self.results.end_sweep();
+                // A sweep ended: age the picture and start the next one, five
+                // minutes later on a low battery.
+                if !self.resting {
+                    self.results.end_sweep();
+                    if env.low_battery() {
+                        self.resting = true;
+                        self.hop_at_ms = env.now_ms().saturating_add(LOW_BATTERY_REST_MS);
+                        return;
+                    }
+                }
+                self.resting = false;
                 let mut plan = ScanPlan::new(domain, g2, g5);
                 let first = plan.next();
                 self.plan = Some(plan);

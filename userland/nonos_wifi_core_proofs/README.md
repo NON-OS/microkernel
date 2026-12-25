@@ -30,6 +30,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 | `scan_list_tests.rs`, `scan_list_bounds_tests.rs` | 7 | the shared scan list: signal encoding, refresh, dBm to percent clamping, and malformed input dropped |
 | `privacy/hold_tests.rs` | 1 | how long one step of the background scan holds the core on a busy air of many networks, printed as a `[HOLD]` line for `tools/radio-hold.sh` |
 | `privacy/listen_tests.rs` | 1 | the background scan, swept over the world domain thousands of times with a hidden network on the air, hands the radio no frame to send: no probe, so nothing leaves the machine while nothing is joined |
+| `privacy/rest_tests.rs` | 3 | on a low battery the background scan rests five minutes between sweeps, at most a sweep's tuning in each, and sends nothing; the rest runs out once the battery is not low; the five minutes and the 20% are libc's own rule |
 
 `tests/capped_heap.rs` runs in a binary of its own, under an allocator that
 refuses any block taking the live heap past 64 KiB, a 256th of the 16 MiB
