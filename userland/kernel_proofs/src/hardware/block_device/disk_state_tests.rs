@@ -26,6 +26,7 @@ use crate::proofs_8::transport_takeover::text::{between, code};
 
 const STATE: &str = include_str!("../../../../../src/hardware/block_device/disk_state.rs");
 const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
+const SETTLE: &str = include_str!("../../../../../src/hardware/block_device/settle.rs");
 const RECORDS: &str =
     include_str!("../../../../../src/syscall/microkernel/install_source_records.rs");
 const KEEPING: &str = include_str!("../../../../../src/security/zerostate/keep.rs");
@@ -81,13 +82,22 @@ fn every_walk_is_noted_and_a_disk_found_waits_on_its_keep() {
     let walk = between(WALK, "pub(super) fn walk() -> Outcome {", "fn steps()");
     assert_eq!(walk, code("pub(super) fn walk() -> Outcome { let end = steps(); super::disk_state::note(&end); end }"));
     let note = code(STATE);
-    let waits = "Outcome::Match(_) | Outcome::Pending(_) => DiskState::Waiting,";
-    assert!(note.contains(&code(waits)), "a disk not kept yet shown settled");
-    assert!(note.contains(&code("Outcome::NoBootDisk(_) => DiskState::NoBoot,")));
+    let waits = [
+        "Outcome::Match(_) | Outcome::Pending(_) => DiskState::Waiting,",
+        "Outcome::NoBootDisk(Some(_)) => DiskState::Waiting,",
+    ];
+    for w in waits {
+        assert!(note.contains(&code(w)), "{w}: a disk not kept yet shown settled");
+    }
+    assert!(note.contains(&code("Outcome::NoBootDisk(None) => DiskState::NoBoot,")));
     assert!(note.contains(&code("Outcome::Caller(_) => return,")));
     let set = "|p| Some(latched(p, next))";
     assert!(note.contains(&code(set)), "saving off taken back");
     assert!(note.contains(&code("state_of(verdict(), LAST.load(Ordering::Acquire))")));
+    let left =
+        "Other::Wait | Other::Leave => { super::disk_state::left(); Err(BlockDeviceError::Dead) }";
+    assert!(code(SETTLE).contains(&code(left)), "a disk never kept shown waiting");
+    assert!(note.contains(&code("pub(super) fn left() { set(DiskState::NoBoot); }")));
     assert!(!STATE.contains("uptime") && !STATE.contains("timestamp"), "a clock decides");
 }
 

@@ -21,13 +21,21 @@
 
 /// Said once the disk has been on its way a while (server/disk_health.rs).
 pub const WAITING_LINE: &[u8] = "Waiting for the NØNOS disk; nothing saved yet".as_bytes();
+/// Said while no disk carries NONOS that may be kept; a disk found later
+/// takes it down (server/disk_health.rs).
+pub const NO_DISK_LINE: &[u8] = "Saving off: no NØNOS disk to keep".as_bytes();
+/// Said in place of NO_DISK_LINE once a disk is kept after all.
+pub const KEPT_LINE: &[u8] = "Saving on: the NØNOS disk is kept".as_bytes();
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DiskWord {
     /// A disk the kernel may keep cannot say yet.
     Waiting,
-    /// Kept, or no NONOS disk on this boot: nothing to say here.
+    /// Kept: nothing to say here.
     Settled,
+    /// No disk carries NONOS that may be kept, for now: a stick a driver is
+    /// still looking for may yet be kept.
+    NoDisk,
     /// Saving is off for the boot, and why.
     Off(&'static [u8]),
 }
@@ -36,7 +44,8 @@ pub enum DiskWord {
 pub fn disk_word(record: &[u8]) -> Option<DiskWord> {
     match record {
         [1, 0, 0, 0] => Some(DiskWord::Waiting),
-        [1, 1 | 3, 0, 0] => Some(DiskWord::Settled),
+        [1, 1, 0, 0] => Some(DiskWord::Settled),
+        [1, 3, 0, 0] => Some(DiskWord::NoDisk),
         [1, 2, why, 0] => off_line(*why).map(DiskWord::Off),
         _ => None,
     }
