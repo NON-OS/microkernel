@@ -38,7 +38,7 @@ pub(super) fn meta<S: Sectors>(v: &mut ExFat<S>) -> Result<Meta, FsError> {
     v.bytes(0, &mut bs)?;
     let fat_bytes = u32_at(&bs, 84) as u64 * v.geo.sector_bytes as u64;
     let (bc, blen) = scan(v)?.bitmap.ok_or(FsError::Corrupt("no allocation bitmap"))?;
-    if blen * 8 < v.geo.clusters as u64 || bc < 2 || bc > v.geo.clusters + 1 {
+    if blen < (v.geo.clusters as u64).div_ceil(8) || bc < 2 || bc > v.geo.clusters + 1 {
         return Err(FsError::Corrupt("allocation bitmap"));
     }
     Ok(Meta { bitmap_at: v.cluster_offset(bc), fats: bs[110] as u32, fat_bytes, upcase: load(v)? })
