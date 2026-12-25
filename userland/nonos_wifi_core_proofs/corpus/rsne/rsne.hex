@@ -1,0 +1,2 @@
+# An RSN element body (no ID or length): CCMP group and pairwise, PSK.
+01 00 00 0f ac 04 01 00 00 0f ac 04 01 00 00 0f ac 02 0c 00

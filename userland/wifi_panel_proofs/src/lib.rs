@@ -6,6 +6,11 @@
 
 extern crate alloc;
 
+#[cfg(test)]
+#[path = "../../nonos_wifi_core_proofs/src/fuzz_mut.rs"]
+mod fuzz_mut;
+#[cfg(test)]
+mod scan_fuzz_tests;
 pub mod wifi;
 
 // The saved list names these at the crate root, as in the client crate.

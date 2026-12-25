@@ -1,0 +1,8 @@
+# A WPA3 transition beacon: RSN offering PSK and SAE, with PMF capable, and
+# an SSID at the longest, 32 octets.
+80 00 00 00  ff ff ff ff ff ff  02 11 22 33 44 55  02 11 22 33 44 55  00 00   # beacon, broadcast, from 02:11:22:33:44:55
+00 00 00 00 00 00 00 00  64 00  11 04
+00 20 47 72 61 6e 64 20 43 65 6e 74 72 61 6c 20 54 65 72 6d 69 6e 61 6c 20 46 72 65 65 20 57 69 46 69
+01 08 82 84 8b 96 0c 12 18 24
+03 01 24
+30 18 01 00 00 0f ac 04 01 00 00 0f ac 04 02 00 00 0f ac 02 00 0f ac 08 8c 00   # RSN: PSK and SAE

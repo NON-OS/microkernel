@@ -1,0 +1,7 @@
+# A WPA2-Personal beacon: privacy set and an RSN element with PSK.
+80 00 00 00  ff ff ff ff ff ff  02 11 22 33 44 55  02 11 22 33 44 55  00 00   # beacon, broadcast, from 02:11:22:33:44:55
+00 00 00 00 00 00 00 00  64 00  11 04   # capability ESS and privacy
+00 0e 52 69 76 65 72 73 69 64 65 20 4c 69 62 72   # SSID "Riverside Libr"
+01 08 82 84 8b 96 0c 12 18 24
+03 01 0b
+30 14 01 00 00 0f ac 04 01 00 00 0f ac 04 01 00 00 0f ac 02 0c 00   # RSN: CCMP, PSK

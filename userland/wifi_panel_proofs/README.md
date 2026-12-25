@@ -9,6 +9,7 @@ saved-network list are included through `#[path]`, and
 | Tests | What they hold |
 |---|---|
 | `join_tests` | the join and link messages |
+| `scan_fuzz_tests.rs` | the scan reply from `corpus/scan_reply`, cut short, grown past its end, with counts and lengths at their extremes and entries repeated: read to the first entry that is not whole, never more networks than the count or the octets hold, no SSID over 32, no panic |
 | `saved/saved_tests.rs` | the saved-network list, including the flags that keep a WPA3 network off WPA2 |
 
 Run: `cargo test` in this directory. Settings is described in

@@ -1,0 +1,5 @@
+# GCMP-256, two pairwise ciphers, SAE and FT-SAE, PMF required, one PMKID,
+# BIP-GMAC-256 for management frames.
+01 00 00 0f ac 09 02 00 00 0f ac 09 00 0f ac 04 02 00 00 0f ac 08 00 0f ac 09 cc 00
+01 00 00 11 22 33 44 55 66 77 88 99 aa bb cc dd ee ff
+00 0f ac 0c

@@ -39,6 +39,8 @@ mod crypto_tests;
 mod data_parse_tests;
 mod eapol_bounds_tests;
 mod ext_caps;
+mod fuzz_mut;
+mod fuzz_parse_tests;
 mod gcm_key_tests;
 mod gcm_tests;
 mod gcmp_frame_tests;
