@@ -67,6 +67,22 @@ fn build_entries_respects_prefix() {
 }
 
 #[test]
+fn a_folder_of_ten_thousand_files_lists_each_name_once_in_first_order() {
+    // 10,000 files, then 100 folders each named by 10 paths below it,
+    // interleaved with the files named again.
+    let mut p: Vec<String> = (0..10_000).map(|i| alloc::format!("/big/f{i:05}")).collect();
+    for i in 0..1_000 {
+        p.push(alloc::format!("/big/d{:02}/x{i}", i % 100));
+        p.push(alloc::format!("/big/f{:05}", i * 7));
+    }
+    let e = build_entries("/big/", &p);
+    assert_eq!(e.len(), 10_100);
+    assert!(e[..10_000].iter().enumerate().all(|(i, x)| x.label == alloc::format!("f{i:05}")));
+    assert!(e[10_000..].iter().enumerate().all(|(i, x)| x.label == alloc::format!("d{i:02}/")));
+    assert!(e[10_000..].iter().all(|x| x.is_dir));
+}
+
+#[test]
 fn ext_reads_the_final_component() {
     assert_eq!(ext("file.txt"), "txt");
     assert_eq!(ext("archive.tar.gz"), "gz");
