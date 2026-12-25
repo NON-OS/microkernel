@@ -1,0 +1,56 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The lines of the small-machine run, held on output written here."""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from small_machine import lines, verdict  # noqa: E402
+
+CITY = (
+    "Model city 3840x2160: median 44.04 ms, 90th 51.66 ms, heap peak 8.0 MiB, held 7.9 MiB, drawn\n"
+    "Neon megacity 3840x2160: draws itself from 32 MiB\n"
+    "Neon megacity 1920x1080: median 6.84 ms, 90th 7.02 ms, heap peak 45.6 MiB, held 44.8 MiB, drawn\n"
+)
+DESK = "chrome after a menu click at 3840x2160, scale 8 quarters: mean 6.89 ms, p99 8.02 ms\n"
+
+
+class Lines(unittest.TestCase):
+    def test_each_frame_line_of_the_city_is_one_line_in_its_order(self):
+        self.assertEqual(lines("city", CITY), [
+            "SMALL-MACHINE: city Model city 3840x2160 median_ms=44.04 p90_ms=51.66 heap_mib=8.0",
+            "SMALL-MACHINE: city Neon megacity 1920x1080 median_ms=6.84 p90_ms=7.02 heap_mib=45.6",
+        ])
+
+    def test_the_desktop_line_keeps_its_mean_and_its_99th(self):
+        self.assertEqual(lines("desktop", DESK), ["SMALL-MACHINE: desktop 3840x2160 mean_ms=6.89 p99_ms=8.02"])
+        self.assertEqual(lines("desktop", CITY), [])
+
+
+class Verdict(unittest.TestCase):
+    def test_a_run_to_its_end_within_the_limit_passes(self):
+        self.assertEqual(verdict("city", 0, 88678, 256), "SMALL-MACHINE: city peak_rss_mib=86.6 cap_mib=256 PASS")
+
+    def test_a_run_past_the_limit_or_cut_short_fails(self):
+        self.assertTrue(verdict("city", 0, 300 * 1024, 256).endswith("FAIL"))
+        self.assertTrue(verdict("city", -6, 1024, 256).endswith("FAIL"), "a run the limit ended")
+
+
+if __name__ == "__main__":
+    unittest.main()
