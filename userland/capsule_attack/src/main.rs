@@ -86,6 +86,7 @@ pub unsafe extern "C" fn _start() -> ! {
     line::marker(b"[ATTACK-START] capsule pid ", u64::from(nonos_libc::mk_getpid()), b"\n");
     network::cap_escape();
     peer_list::peer_escape();
+    peer_list::peer_repeat();
     raw_net::raw_escape();
     attempts::inbox_escape();
     reply_escape::reply_escape();
