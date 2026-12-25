@@ -54,6 +54,7 @@ impl State {
             splash_art: Default::default(),
             uptime_row: core::cell::Cell::new(None),
             theme_pick: None,
+            paste: Default::default(),
             key_lat: crate::term::latency::Latency::new(),
         }
     }

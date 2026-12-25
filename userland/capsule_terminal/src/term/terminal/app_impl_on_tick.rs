@@ -35,6 +35,8 @@ impl Terminal {
         let state = self.cur();
         let said = follow_installs(&mut state.scrollback, state.fg_running);
         let other = jobs::pump(self.cur()) || handed || said;
+        // A pasted line runs once the one before it gave the prompt back.
+        let other = crate::event::paste_tick(self.cur()) || other;
         let row = row && !other && self.frame_key() == before;
         self.uptime_only = row;
         self.whole_owed |= (sampled || other) && !row;

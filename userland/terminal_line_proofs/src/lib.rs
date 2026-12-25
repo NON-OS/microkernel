@@ -44,6 +44,7 @@ mod neighbours;
 pub mod neofetch;
 mod network;
 pub mod paint;
+pub mod paste;
 pub mod procs;
 mod shell;
 pub mod tab_path;
