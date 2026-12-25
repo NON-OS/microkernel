@@ -16,6 +16,7 @@
 
 //! Letting go of the page on screen when the next one commits.
 
+use crate::browser::css::CssCache;
 use crate::browser::fetch::net_wire::NetWire;
 use crate::browser::fetch::pool::Idle;
 use crate::browser::net::Source;
@@ -42,7 +43,7 @@ pub(in crate::browser::fetch) fn teardown(state: &mut State, w: &mut NetWire) {
     state.font_seen.clear();
     crate::browser::fonts::clear();
     state.page_css.clear();
-    state.css_cache = None;
+    state.css_cache = state.css_cache.take().map(CssCache::for_next_page);
     state.scroll = 0;
     if let Some(dom) = state.page_dom.as_mut() {
         dom.scroll_y = 0;

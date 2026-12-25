@@ -15,13 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use crate::browser::css::rule::Rule;
 use crate::browser::dom::Dom;
 
 use crate::browser::css::compute_cached;
 
+use super::text::TextKey;
 use super::{flips::flips, parsed, CssCache, Memo};
+use crate::browser::css::compute::Author;
 
 impl CssCache {
     /* Bring the kept styles up to date for `dom` at `viewport`. When they
@@ -64,5 +67,23 @@ impl CssCache {
         let print = c.style_key(print);
         c.memo = Some(Memo { print, viewport, js, styled });
         Some(text)
+    }
+
+    /* What the next page takes of this one's cache: the user-agent sheet,
+     * parsed and indexed once for the window, and nothing of the page.
+     * Every page used to parse it again from its text, three quarters of
+     * the styling of a small page. Its text key matches no CSS text, so
+     * the next restyle parses the page's own sheets whole beside it, and
+     * its <noscript> inputs are those of no cache at all. */
+    pub fn for_next_page(self) -> CssCache {
+        CssCache {
+            text: TextKey { len: usize::MAX, hash: 0, closed: false },
+            viewport: (0, 0),
+            ua: self.ua,
+            author: Author::new(Vec::new()),
+            memo: None,
+            laid: None,
+            js: (true, None),
+        }
     }
 }
