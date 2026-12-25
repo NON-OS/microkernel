@@ -29,6 +29,7 @@ pub const ALL_FIELDS: &[Field] = &[
     Field::ClockFormat24,        // shell menubar clock
     Field::NotificationsEnabled, // shell notify handler
     Field::WifiRadio,            // this app scan and join
+    Field::BluetoothRadio,       // driver.bt_usb0 radio power
     Field::Wallpaper,            // wallpaper capsule
     Field::WallpapersKept,       // wallpaper catalog: the only ones read
     Field::MouseSensitivity,     // input router
