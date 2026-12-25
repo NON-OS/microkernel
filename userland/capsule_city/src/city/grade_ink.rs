@@ -19,23 +19,25 @@
 /// `now` with `last` kept at `persist` of 256, channel by channel: the brighter
 /// of the two, so a lit cell fades over frames instead of going out at once.
 pub fn persist(now: u32, last: u32, persist: u32) -> u32 {
-    let ch = |s: u32| {
-        let held = ((last >> s) & 0xFF) * persist / 256;
-        ((now >> s) & 0xFF).max(held) << s
-    };
-    ch(16) | ch(8) | ch(0)
+    brighter(now, scale(last, persist))
 }
 
-/// `c` at `k` of 256 of its brightness.
+/// `c` at `k` of 256 of its brightness, `k` at most 256: each channel times
+/// `k` over 256, red and blue in one product and green in another, each
+/// channel's product in 16 bits of its own, so the bits are those of the
+/// channels taken one at a time.
 pub fn scale(c: u32, k: u32) -> u32 {
-    let ch = |s: u32| ((((c >> s) & 0xFF) * k / 256) & 0xFF) << s;
-    ch(16) | ch(8) | ch(0)
+    let rb = ((c & 0x00FF_00FF) * k >> 8) & 0x00FF_00FF;
+    let g = ((c & 0x0000_FF00) * k >> 8) & 0x0000_FF00;
+    rb | g
 }
 
-/// The brighter of `a` and `b`, channel by channel.
+/// The brighter of `a` and `b`, channel by channel, the byte above them
+/// dropped: written a byte at a time, so the compiler can take each pair in
+/// one unsigned byte max.
 pub fn brighter(a: u32, b: u32) -> u32 {
-    let ch = |s: u32| ((a >> s) & 0xFF).max((b >> s) & 0xFF) << s;
-    ch(16) | ch(8) | ch(0)
+    let (a, b) = (a.to_le_bytes(), b.to_le_bytes());
+    u32::from_le_bytes([a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2]), 0])
 }
 
 /// Pixel (x, y) of a `w` by `h` frame graded `c`, kept at `k` of 256 over
