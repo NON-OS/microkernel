@@ -72,3 +72,20 @@ fn cpus_left_offline_are_said_in_plain_words() {
         assert!(!w.contains("MAX_CPUS") && !w.contains("0xFE") && !w.contains("APIC id"), "{w}");
     }
 }
+
+/// With no MADT the boot processor runs alone: no secondary is started on an
+/// APIC id the firmware did not name, whatever CPUID counts
+/// (probe_x86_64/mod.rs, `secondaries`, which reaches the APIC and the
+/// tables and so is held by its text).
+#[test]
+fn with_no_madt_no_secondary_is_started_on_a_guessed_id() {
+    const PROBE: &str = include_str!("../../../../src/smp/topology/detection/probe_x86_64/mod.rs");
+    let body = &PROBE[PROBE.find("fn secondaries(").expect("secondaries")..];
+    let none = body.find("if processors.is_empty() {").expect("the no-MADT branch");
+    let branch = &body[none..none + body[none..].find("\n    }").expect("its end")];
+    assert!(branch.trim_end().ends_with("return Vec::new();"), "{branch}");
+    assert!(
+        !branch.contains("cpuid_cpus.min") && !branch.contains(".."),
+        "no ids guessed: {branch}"
+    );
+}

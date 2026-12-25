@@ -109,3 +109,18 @@ fn the_word_knows_the_minutes_the_heat_and_nothing_past_them() {
         assert_eq!(KNOWN_BITS & (1 << bit), 0, "bit {bit}");
     }
 }
+
+/// MkAcpiPower refuses a word with any bit past the known ones before it
+/// keeps anything: the check comes first in the call, answers EINVAL, and
+/// nothing is recorded on that path (src/syscall/microkernel/acpi/power.rs,
+/// which reaches the clock and the trace and so is held by its text).
+#[test]
+fn mk_acpi_power_refuses_unknown_bits_before_it_records() {
+    const CALL: &str = include_str!("../../../../src/syscall/microkernel/acpi/power.rs");
+    let body = &CALL[CALL.find("pub fn sys_acpi_power(").expect("the call")..];
+    let check = body.find("if report & !KNOWN_BITS != 0 {").expect("the known bits are checked");
+    let refused = &body[check..check + body[check..].find('}').expect("its end")];
+    assert!(refused.contains("return ERRNO_INVAL;"), "{refused}");
+    let kept = body.find("record(report,").expect("the word is kept");
+    assert!(check < kept, "checked before it is kept");
+}
