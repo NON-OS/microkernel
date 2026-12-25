@@ -23,6 +23,7 @@ mod about_battery;
 mod bare_machine_tests;
 #[path = "../../../../capsule_desktop_shell/src/state/indicators/battery_text/mod.rs"]
 mod battery_text;
+mod charger_tests;
 mod declared_tests;
 mod dying_tests;
 mod full_tests;
