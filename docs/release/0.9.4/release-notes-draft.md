@@ -22,6 +22,7 @@ work, but no recorded booted run says so yet.
 | Make text up to twice its size, with names and help still shown whole | not booted |
 | Read the menu bar, its open menus and every window title whole at the largest text size, at 4K and at 1024 by 768 | not booted |
 | Unplug or plug in a display and keep your windows on screen | not booted |
+| On a machine short of memory, see a window that cannot be shown yet appear once memory frees, with every other window drawn meanwhile | not booted |
 | Plug in a second display beside the first and keep the bar, its clock, its status and the notices on the first | not booted |
 | See the keyboard focus ring on every control in every theme, at a contrast of at least 3:1 | not booted |
 | Open the menu bar with Super+Space and work it by keys alone: Left and Right between titles, Up, Down, Home and End between rows, Enter or Space to choose, Esc to close | not booted |
@@ -103,6 +104,7 @@ work, but no recorded booted run says so yet.
 | What you can do | Booted |
 |---|---|
 | Be told "No sound device" on a machine with none, on the bar too | not booted |
+| Hear a sound play through from its first moment on HD Audio, and USB audio play on while one processor is busy | not booted |
 | Be told at boot, on a machine whose firmware gives no interrupt table that reads, what that means, and that Power Off in the menu turns the machine off | not booted |
 | Read and write virtio, NVMe and SATA disks | not booted |
 | Pull out a USB mouse or tablet in the middle of a drag, or while the system is busy, and have no button stay held | not booted |
