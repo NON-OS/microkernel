@@ -22,7 +22,8 @@
 //! Nothing may panic or run on, framing never claims more bytes than
 //! arrived, and a response it says is complete frames where it says.
 //! Bytes after a frame never move it, a refusal is for a reason the
-//! other readings agree with, and its words are the page's sentence.
+//! other readings agree with, and its words are the page's sentence. A
+//! read never holds more than a bound of its size at once.
 
 #![no_main]
 
@@ -32,6 +33,8 @@ use browser_http_proofs::browser::http::response::{
     cut_short, ends_at_close, frame_len, has_headers, is_complete, parse, read, wants_close,
 };
 use libfuzzer_sys::fuzz_target;
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
 fuzz_target!(|raw: &[u8]| {
     let _ = (has_headers(raw), wants_close(raw), ends_at_close(raw), is_complete(raw));
@@ -41,7 +44,7 @@ fuzz_target!(|raw: &[u8]| {
         assert_eq!(frame_len(&raw[..n]), Some(n));
     }
     let _ = parse(raw);
-    if let Err(why) = read(raw) {
+    if let Err(why) = within_bound(raw) {
         refused(raw, why);
     }
     let _ = cut_short(raw).words();
@@ -84,4 +87,56 @@ fn refused(raw: &[u8], why: Refusal) {
             assert!(has_headers(raw));
         }
     }
+}
+
+/* The most a response of `n` bytes may hold at once while it is read: a
+body at the inflate cap, its UTF-8 (up to three bytes a byte) as it
+grows from half again its size, and the raw bytes over again for a
+chunked body and its coded layer. */
+fn bound(n: usize) -> usize {
+    6 * nonos_inflate::MAX_OUT + 2 * n + 64 * 1024
+}
+
+/// What `read` makes of `raw`, which held no more than its bound.
+fn within_bound(raw: &[u8]) -> Result<(), Refusal> {
+    let base = NOW.load(Relaxed);
+    PEAK.store(base, Relaxed);
+    let got = read(raw).map(drop);
+    let peak = PEAK.load(Relaxed) - base;
+    assert!(peak <= bound(raw.len()), "held {peak} bytes for {} in", raw.len());
+    got
+}
+
+static NOW: AtomicUsize = AtomicUsize::new(0);
+static PEAK: AtomicUsize = AtomicUsize::new(0);
+
+/* Counts what is held; a fuzz run reads on one thread. */
+struct Counting;
+
+// SAFETY: every call passes through to the system allocator unchanged;
+// the counters are plain atomics and never allocate.
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        held(l.size(), 0);
+        System.alloc(l)
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        held(0, l.size());
+        System.dealloc(p, l)
+    }
+    /* A move holds both blocks for a moment: the new one counts first. */
+    unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+        held(n, 0);
+        held(0, l.size());
+        System.realloc(p, l, n)
+    }
+}
+
+#[global_allocator]
+static ALLOC: Counting = Counting;
+
+fn held(add: usize, sub: usize) {
+    let now = NOW.load(Relaxed).saturating_add(add).saturating_sub(sub);
+    NOW.store(now, Relaxed);
+    PEAK.fetch_max(now, Relaxed);
 }

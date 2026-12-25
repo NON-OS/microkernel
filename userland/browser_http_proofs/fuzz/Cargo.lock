@@ -22,6 +22,7 @@ version = "0.0.0"
 dependencies = [
  "browser_http_proofs",
  "libfuzzer-sys",
+ "nonos_inflate",
 ]
 
 [[package]]

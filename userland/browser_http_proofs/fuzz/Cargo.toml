@@ -29,6 +29,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 browser_http_proofs = { path = ".." }
+# The inflate cap a read is bounded by.
+nonos_inflate = { path = "../../inflate" }
 
 [[bin]]
 name = "http_response"
