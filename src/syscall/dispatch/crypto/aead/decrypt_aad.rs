@@ -38,10 +38,24 @@ pub fn handle_crypto_decrypt_aad(
     if let Err(e) = algorithm::require_known(algo) {
         return e;
     }
-    let key = match copy::read_array::<32>(key_ptr) {
+    let mut key = match copy::read_array::<32>(key_ptr) {
         Ok(v) => v,
         Err(e) => return e,
     };
+    let done = open_with(algo, &key, nonce_ptr, frame_ptr, frame_len, plaintext_ptr);
+    // The key is wiped in this frame on every way out of the open.
+    crate::crypto::secure_zero(&mut key);
+    done
+}
+
+fn open_with(
+    algo: u64,
+    key: &[u8; 32],
+    nonce_ptr: u64,
+    frame_ptr: u64,
+    frame_len: u64,
+    plaintext_ptr: u64,
+) -> SyscallResult {
     let nonce = match copy::read_array::<12>(nonce_ptr) {
         Ok(v) => v,
         Err(e) => return e,
@@ -57,7 +71,7 @@ pub fn handle_crypto_decrypt_aad(
     if ciphertext.len() <= TAG_LEN {
         return errno(22);
     }
-    match algorithm::open(algo, &key, &nonce, aad, ciphertext) {
+    match algorithm::open(algo, key, &nonce, aad, ciphertext) {
         Ok(pt) => copy::write_result(plaintext_ptr, &pt),
         Err(e) => map_capsule_error(e, CryptoErrorContext::Authenticated),
     }
