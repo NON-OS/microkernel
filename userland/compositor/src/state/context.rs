@@ -38,6 +38,8 @@ pub struct Context {
     pub attach: AttachCache,
     /// Which programs were told they hold their share of windows.
     pub share_note: super::share_note::ShareNote,
+    /// Who sends damage faster than frames are composed (flood.rs).
+    pub flood: super::flood::Flood,
     /// `width`, `height`, `stride` and the backing above are the canvas
     /// clients draw for; `screen` is what is presented, the canvas itself
     /// when this is one. Quarters of a screen pixel per canvas pixel on

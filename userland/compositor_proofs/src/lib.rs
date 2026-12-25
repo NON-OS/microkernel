@@ -28,8 +28,8 @@ pub mod state;
 
 pub use frame_pacer::{drain_batch, drain_damage};
 pub use state::{
-    attach, damage, damage_bound, hidden, indicator, raise_rule, scene, scene_raise, scene_remove,
-    scene_submit, trusted_rule, visible,
+    attach, commit_rule, damage, damage_bound, flood, hidden, indicator, raise_rule, scene,
+    scene_raise, scene_remove, scene_submit, trusted_rule, visible,
 };
 
 #[path = "../../compositor/src/sw_blitter/mod.rs"]
@@ -81,6 +81,8 @@ pub mod rejected;
 pub mod runner {
     #[path = "../../compositor/src/server/runner/pace.rs"]
     pub mod pace;
+    #[path = "../../compositor/src/server/runner/pass_rule.rs"]
+    pub mod pass_rule;
     #[path = "../../compositor/src/server/runner/stall_line.rs"]
     pub mod stall_line;
     #[path = "../../compositor/src/server/runner/stall_rule.rs"]

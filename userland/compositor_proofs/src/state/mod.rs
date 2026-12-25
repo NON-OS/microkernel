@@ -22,6 +22,8 @@
 pub mod answer_rule;
 #[path = "../../../compositor/src/state/attach/mod.rs"]
 pub mod attach;
+#[path = "../../../compositor/src/state/commit_rule.rs"]
+pub mod commit_rule;
 #[path = "../../../compositor/src/state/content_rule.rs"]
 pub mod content_rule;
 #[path = "../../../compositor/src/state/cursor.rs"]
@@ -40,6 +42,8 @@ pub mod direct;
 pub mod direct_rule;
 #[path = "../../../compositor/src/state/display_rule.rs"]
 pub mod display_rule;
+#[path = "../../../compositor/src/state/flood.rs"]
+pub mod flood;
 #[path = "../../../compositor/src/state/hidden.rs"]
 pub mod hidden;
 #[path = "../../../compositor/src/state/indicator.rs"]

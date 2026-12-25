@@ -43,6 +43,7 @@ impl Desk {
             opaque: false,
             unread: false,
             curtain: false,
+            watch: Default::default(),
         };
         for rect in submit_layer(&mut self.scene, l).expect("room").into_iter().flatten() {
             self.damage.accumulate(rect);

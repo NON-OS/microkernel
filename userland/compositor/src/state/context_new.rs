@@ -43,6 +43,7 @@ impl Context {
             cursor: CursorTracker::at(p.width / 2, p.height / 2),
             attach: AttachCache::new(),
             share_note: super::share_note::ShareNote::default(),
+            flood: super::flood::Flood::default(),
             scale_q: 4,
             output_scale: [None; 4],
             screen: crate::sw_blitter::Surface::default(),

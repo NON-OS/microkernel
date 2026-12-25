@@ -1,0 +1,189 @@
+[
+ {
+  "name": "huge-without-the-edge-slack",
+  "file": "userland/compositor/src/state/scene/watch.rs",
+  "old": "asked.0 > canvas.0.saturating_add(EDGE_SLACK)",
+  "new": "asked.0 >= canvas.0",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "blank-a-frame-late",
+  "file": "userland/compositor/src/state/scene/watch.rs",
+  "old": "now.saturating_sub(self.since) >= BLANK_MS",
+  "new": "now.saturating_sub(self.since) > BLANK_MS",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "a-new-buffer-keeps-the-old-ones-drawing",
+  "file": "userland/compositor/src/state/scene/watch.rs",
+  "old": "        if same_surface {\n",
+  "new": "        if same_surface || asked.0 > 0 {\n",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "the-desktops-own-layers-told-of",
+  "file": "userland/compositor/src/state/scene/look.rs",
+  "old": ".filter(|l| l.in_use && l.keyed && l.window_id != 0)",
+  "new": ".filter(|l| l.in_use)",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "notes-changed-repaint-nothing",
+  "file": "userland/compositor/src/state/scene/look.rs",
+  "old": "                repaint(Rect { x: l.x, y: l.y, width: l.width, height: l.height });\n",
+  "new": "",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "a-present-is-not-drawing",
+  "file": "userland/compositor/src/state/scene/set_opaque.rs",
+  "old": "            l.watch.drawn = true;\n            any = true;",
+  "new": "            any = true;",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "asked-size-taken-after-the-cut",
+  "file": "userland/compositor/src/requests/place.rs",
+  "old": "Watch { asked: (width, height), ..Watch::default() }",
+  "new": "Watch { asked: (width.min(w), height.min(h)), ..Watch::default() }",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "flood-never-drawn-whole",
+  "file": "userland/compositor/src/state/flood.rs",
+  "old": "        if core::mem::replace(&mut s.whole, true) {",
+  "new": "        if s.count > 0 {",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "flood-drawn-whole-once-not-each-pass",
+  "file": "userland/compositor/src/state/flood.rs",
+  "old": "        self.seen.iter_mut().for_each(|s| s.whole = false);",
+  "new": "        self.seen.iter_mut().for_each(|s| s.whole |= false);",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "flood-share-never-ends",
+  "file": "userland/compositor/src/state/flood.rs",
+  "old": "        if s.count <= PER_WINDOW {",
+  "new": "        if s.count <= PER_WINDOW || s.pid != 0 {",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "whole-damage-only-the-commit",
+  "file": "userland/compositor/src/state/commit_rule.rs",
+  "old": "        Commit::Whole => Rect { x: 0, y: 0, width: f.canvas.0, height: f.canvas.1 },",
+  "new": "        Commit::Whole => r,",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "every-commit-passed",
+  "file": "userland/compositor/src/server/runner/pass_rule.rs",
+  "old": "    commit && dropping",
+  "new": "    commit || dropping",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "passed-commits-counted",
+  "file": "userland/compositor/src/server/runner/drain.rs",
+  "old": "        if passing {\n            passed += 1;\n            continue;\n        }\n",
+  "new": "        if passing && passed == usize::MAX {\n            passed += 1;\n            continue;\n        }\n",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "note-drawn-over-the-title-bar",
+  "file": "userland/compositor/src/frame_pacer/window_note.rs",
+  "old": "let rect = Rect { x: l.x, y: l.y + l.height - tall, width: l.width, height: tall };",
+  "new": "let rect = Rect { x: l.x, y: l.y, width: l.width, height: tall };",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "note-never-composed",
+  "file": "userland/compositor/src/frame_pacer/compose.rs",
+  "old": "            if layer.watch.notes != 0 {",
+  "new": "            if layer.watch.notes == u8::MAX {",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "undrawn-window-left-a-hole",
+  "file": "userland/compositor/src/frame_pacer/window_note.rs",
+  "old": "    if l.watch.notes & BLANK != 0 {\n        if let Some(r)",
+  "new": "    if l.watch.notes & BLANK == u8::MAX {\n        if let Some(r)",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "a-word-cut-where-a-space-was",
+  "file": "userland/compositor/src/frame_pacer/window_note.rs",
+  "old": "                if let Some(space) = words.text[at..stop].iter().rposition(|&c| c == b' ') {",
+  "new": "                if let Some(space) = words.text[at..stop].iter().rposition(|&c| c == b'\\x00') {",
+  "test": "hostile",
+  "args": [
+   "--release"
+  ],
+  "crate": "userland/compositor_proofs"
+ }
+]

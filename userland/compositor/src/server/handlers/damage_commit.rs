@@ -16,9 +16,8 @@
 
 use crate::protocol::{Request, E_INVAL};
 use crate::server::respond;
+use crate::state::commit_rule::{commit, Frame};
 use crate::state::damage::Rect;
-use crate::state::hidden::shown_by_owner;
-use crate::state::scene_submit::rect_of;
 use crate::state::Context;
 
 pub fn handle(
@@ -34,22 +33,11 @@ pub fn handle(
     let Some(a) = area.and_then(|a| a.clip(ctx.width, ctx.height)) else {
         return respond::status(sender_pid, req, E_INVAL, tx);
     };
-    let (x, y, width, height) = (a.x, a.y, a.width, a.height);
-    // Only where the sender's own layers are (state/damage_bound.rs). Damage
-    // past them is answered 0, not refused: a window that damages the place
-    // it just left was already repainted there by its move. A part wholly
-    // under an opaque layer over it shows nothing and is left (hidden.rs).
-    let r = Rect { x, y, width, height };
-    for part in shown_by_owner(&ctx.scene, r, sender_pid) {
-        ctx.damage.accumulate(part);
-    }
-    // What it drew there may let anything through: its layers there are
-    // opaque again only when a present says so, or, drawn whole, when their
-    // pixels are read (frame_pacer/compose.rs).
-    let whole = |l: &crate::state::scene::Layer| {
-        let o = rect_of(l);
-        r.x <= o.x && r.y <= o.y && r.right() >= o.right() && r.bottom() >= o.bottom()
-    };
-    ctx.scene.drew(sender_pid, |l| r.intersect(rect_of(l)).is_some(), whole);
+    let r = Rect { x: a.x, y: a.y, width: a.width, height: a.height };
+    let canvas = (ctx.width, ctx.height);
+    let Context { scene, damage, flood, .. } = ctx;
+    let f = Frame { scene, damage, flood, canvas };
+    // Whatever was taken, the commit is answered 0 (state/commit_rule.rs).
+    let _ = commit(f, sender_pid, r, nonos_libc::mk_uptime_ms());
     respond::status(sender_pid, req, 0, tx)
 }

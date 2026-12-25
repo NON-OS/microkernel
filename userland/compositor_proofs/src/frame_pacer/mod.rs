@@ -54,6 +54,17 @@ pub mod indicator_band;
 pub mod look;
 #[path = "../../../compositor/src/frame_pacer/look_matrix.rs"]
 pub mod look_matrix;
+#[path = "."]
+pub mod note_font {
+    #[path = "../../../toolkit/src/font/glyph.rs"]
+    pub mod glyph;
+    #[path = "../../../toolkit/src/font/lower.rs"]
+    mod lower;
+    #[path = "../../../toolkit/src/font/punct.rs"]
+    mod punct;
+    #[path = "../../../toolkit/src/font/upper.rs"]
+    mod upper;
+}
 #[path = "../../../compositor/src/frame_pacer/night_tint.rs"]
 pub mod night_tint;
 #[path = "../../../compositor/src/frame_pacer/own_look.rs"]
@@ -62,6 +73,9 @@ pub mod own_look;
 pub mod present_note;
 
 /// The frame trace's pure parts: the record, the clock's rate and the line.
+#[path = "../../../compositor/src/frame_pacer/window_note.rs"]
+pub mod window_note;
+
 #[path = "."]
 pub mod trace {
     #[path = "../../../compositor/src/frame_pacer/trace/calib.rs"]

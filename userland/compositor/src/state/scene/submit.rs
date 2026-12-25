@@ -17,6 +17,7 @@
 use super::layer::{Layer, MAX_LAYERS, MAX_LAYERS_PER_OWNER};
 use super::refused::Refused;
 use super::table::SceneTable;
+use super::watch::Watch;
 
 impl SceneTable {
     // A layer submitted the old way is its owner's one layer in its z band: a
@@ -37,7 +38,10 @@ impl SceneTable {
             if slot.in_use && !slot.keyed && slot.owner_pid == layer.owner_pid && slot.z == layer.z
             {
                 let (stack, cursor, content) = (slot.stack, slot.cursor, slot.content);
-                *slot = Layer { stack, cursor, content, window_id: 0, keyed: false, ..layer };
+                let same = slot.surface_handle == layer.surface_handle;
+                let watch = Watch::carried(slot.watch, layer.watch.asked, same);
+                *slot =
+                    Layer { stack, cursor, content, watch, window_id: 0, keyed: false, ..layer };
                 return Ok(());
             }
         }

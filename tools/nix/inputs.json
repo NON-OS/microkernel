@@ -7537,7 +7537,11 @@
    "userland/nonos_edid",
    "userland/nonos_gfx_wire",
    "userland/nonos_modes",
-   "userland/nonos_pixel_rows"
+   "userland/nonos_pixel_rows",
+   "userland/toolkit/src/font/glyph.rs",
+   "userland/toolkit/src/font/lower.rs",
+   "userland/toolkit/src/font/punct.rs",
+   "userland/toolkit/src/font/upper.rs"
   ],
   "md": [],
   "signed": []
@@ -7546,6 +7550,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/ipc/nonos_inbox/registry.rs",
    "src/services/registry/display_hints.rs",
    "src/services/registry/displays.rs",
    "src/syscall/microkernel/ipc/wait_rule.rs",
@@ -7578,7 +7583,11 @@
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swapchain.rs",
    "userland/nonos_surface/src/swapchain_damage.rs",
-   "userland/nonos_surface/src/swapchain_turns.rs"
+   "userland/nonos_surface/src/swapchain_turns.rs",
+   "userland/toolkit/src/font/glyph.rs",
+   "userland/toolkit/src/font/lower.rs",
+   "userland/toolkit/src/font/punct.rs",
+   "userland/toolkit/src/font/upper.rs"
   ],
   "md": [],
   "signed": []

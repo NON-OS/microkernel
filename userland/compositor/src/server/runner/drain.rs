@@ -20,6 +20,7 @@ use nonos_libc::{mk_ipc_recv_from_at, mk_uptime_ms};
 use super::breadcrumb::{request, step};
 use super::dispatch::dispatch;
 use super::pace::{follow_up, paced_from, Last};
+use super::pass_rule;
 use super::stall_rule::Step;
 use crate::protocol::{
     parse, OP_CURSOR_UPDATE, OP_DAMAGE_COMMIT, OP_PRESENT, OP_SCENE_SUBMIT, OP_SCENE_SUBMIT_LAYER,
@@ -37,6 +38,11 @@ const SERVICE_INBOX: u64 = 0;
 /// is not held to the next timer tick.
 const RECV_FRAME_MS: u64 = 16;
 const MAX_BATCH: usize = 16;
+/// Commits a flooding program sends that are answered without drawing
+/// (state/flood.rs) are not counted in the batch, up to this many a pass:
+/// as many as the inbox holds (the kernel's DEFAULT_INBOX_CAPACITY), so
+/// the pass still ends.
+const MAX_PASSED: usize = 1024;
 
 /// The first request this drain served (op, sender), if any. `last` is
 /// when the last passes served input and drew.
@@ -47,7 +53,10 @@ pub fn drain_ipc(
     last: Last,
 ) -> Option<(u16, u32)> {
     let mut first = None;
-    for i in 0..MAX_BATCH {
+    let (mut served, mut passed) = (0, 0);
+    while served < MAX_BATCH && passed < MAX_PASSED {
+        // How many this pass has looked at: the first waits a frame.
+        let i = served + passed;
         let now = mk_uptime_ms();
         let timeout = if i == 0 {
             RECV_FRAME_MS
@@ -70,16 +79,25 @@ pub fn drain_ipc(
         let (req, body) = match parse(&rx[..n as usize]) {
             Ok(parsed) => parsed,
             Err((code, req)) => {
+                // Refused unread, and counted, so a stream of them ends the
+                // pass as any other requests do.
                 let _ = respond::status(sender_pid, &req, code, tx);
+                served += 1;
                 continue;
             }
         };
         first = first.or(Some((req.op, sender_pid)));
         request(req.op, sender_pid, mk_uptime_ms());
         let op = req.op;
+        let passing = pass_rule::passes(op == OP_DAMAGE_COMMIT, ctx.flood.dropping(sender_pid));
         if dispatch(ctx, sender_pid, req, body, tx).is_err() {
             return first;
         }
+        if passing {
+            passed += 1;
+            continue;
+        }
+        served += 1;
         // The requests that change what is on the screen start a frame
         // latency: the picture of the client was ready when it was queued.
         if matches!(

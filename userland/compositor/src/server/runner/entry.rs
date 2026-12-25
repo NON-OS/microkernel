@@ -45,6 +45,7 @@ pub fn run(mut ctx: Context) -> ! {
         let now = mk_uptime_ms();
         step(Step::Upkeep, now);
         upkeep.run(&mut ctx, now);
+        look(&mut ctx, now);
         notice.run(&ctx, now);
         shown.run(&ctx, now);
         if now.saturating_sub(last_heal) >= HEAL_INTERVAL_MS {
@@ -64,6 +65,7 @@ pub fn run(mut ctx: Context) -> ! {
             last.drew = t2;
         }
         let ticked = frame_pacer::tick(&mut ctx);
+        ctx.flood.frame_done();
         step(Step::Wait, mk_uptime_ms());
         let at = [t0, now, t2, mk_uptime_ms()];
         let turn = Turn { at, request, released: ctx.first_frame_since.is_none() };
@@ -79,4 +81,11 @@ pub fn run(mut ctx: Context) -> ! {
         }
         // No vsync sleep: drain_ipc's first receive paces the loop (drain.rs).
     }
+}
+
+/// Every window looked at for what its frame should say (state/scene/watch.rs):
+/// one whose notes changed is damaged whole, so this pass's frame shows it.
+fn look(ctx: &mut Context, now: i64) {
+    let Context { scene, flood, damage, width, height, .. } = ctx;
+    scene.look((*width, *height), now, |pid| flood.flooding(pid, now), |r| damage.accumulate(r));
 }

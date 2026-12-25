@@ -20,6 +20,7 @@ mod drain;
 mod entry;
 mod heal;
 pub mod pace;
+mod pass_rule;
 mod stall_line;
 pub mod stall_rule;
 pub mod stall_step;

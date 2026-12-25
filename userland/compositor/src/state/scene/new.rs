@@ -16,6 +16,7 @@
 
 use super::layer::{Content, Layer, MAX_LAYERS};
 use super::table::SceneTable;
+use super::watch::Watch;
 
 impl SceneTable {
     pub const fn new() -> Self {
@@ -38,6 +39,7 @@ impl SceneTable {
                 opaque: false,
                 unread: false,
                 curtain: false,
+                watch: Watch { asked: (0, 0), drawn: false, since: 0, notes: 0 },
             }; MAX_LAYERS],
             count: 0,
             next_stack: 1,
