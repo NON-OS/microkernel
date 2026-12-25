@@ -11,7 +11,7 @@ MkPciConfigWrite(device_id: u64, claim_epoch: u64, offset: u32,
                  value: u16) -> 0                                       MPCW 0x5743504D
 ```
 
-`mk_pci_config_read`, `mk_pci_config_write` ([`userland/libc/src/broker/pci.rs:40`](../../userland/libc/src/broker/pci.rs#L40 "mk_pci_config_read"), [`userland/libc/src/broker/pci.rs:52`](../../userland/libc/src/broker/pci.rs#L52 "mk_pci_config_write"); numbers [`src/syscall/microkernel/numbers/hardware.rs:70-71`](../../src/syscall/microkernel/numbers/hardware.rs#L70-L71 "SYS_PCI_CONFIG_READ")). A read is 1, 2 or 4 bytes, aligned
+`mk_pci_config_read`, `mk_pci_config_write` ([`userland/libc/src/broker/pci.rs:40`](../../userland/libc/src/broker/pci.rs#L40 "mk_pci_config_read"), [`userland/libc/src/broker/pci.rs:52`](../../userland/libc/src/broker/pci.rs#L52 "mk_pci_config_write"); numbers [`src/syscall/microkernel/numbers/hardware.rs:72-73`](../../src/syscall/microkernel/numbers/hardware.rs#L72-L73 "SYS_PCI_CONFIG_READ")). A read is 1, 2 or 4 bytes, aligned
 to its width, inside the first 256 bytes, and returns the value
 ([`src/hardware/broker/pci/read.rs:40-51`](../../src/hardware/broker/pci/read.rs#L40-L51 "validate")). A write is one 16-bit register and may
 change only the Memory Space (bit 1), Bus Master (bit 2) and Interrupt

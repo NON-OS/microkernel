@@ -12,7 +12,7 @@ MkMmioUnmap(grant_id: u64) -> 0                                         MMUM 0x4
 MmioMapOut { u64 user_va; u64 length; u64 grant_id; }   // 24 bytes
 ```
 
-Numbers [`src/syscall/microkernel/numbers/hardware.rs:44-45`](../../src/syscall/microkernel/numbers/hardware.rs#L44-L45 "SYS_MMIO_MAP"); `MmioMapOut` [`src/syscall/microkernel/mmio/map.rs:30-39`](../../src/syscall/microkernel/mmio/map.rs#L30-L39 "MmioMapOut").
+Numbers [`src/syscall/microkernel/numbers/hardware.rs:46-47`](../../src/syscall/microkernel/numbers/hardware.rs#L46-L47 "SYS_MMIO_MAP"); `MmioMapOut` [`src/syscall/microkernel/mmio/map.rs:30-39`](../../src/syscall/microkernel/mmio/map.rs#L30-L39 "MmioMapOut").
 `mk_mmio_map(device_id, claim_epoch, bar_index, flags, offset, length, out)`,
 `mk_mmio_unmap` ([`userland/libc/src/broker/mmio.rs:31`](../../userland/libc/src/broker/mmio.rs#L31 "mk_mmio_map"), [`userland/libc/src/broker/mmio.rs:48`](../../userland/libc/src/broker/mmio.rs#L48 "mk_mmio_unmap")). The call has seven inputs and six registers, so `a2` packs
 `(bar_index << 32) | flags` ([`src/syscall/microkernel/dispatch/unpack.rs:35-43`](../../src/syscall/microkernel/dispatch/unpack.rs#L35-L43 "mmio_map")).

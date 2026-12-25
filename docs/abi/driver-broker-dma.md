@@ -12,7 +12,7 @@ MkDmaUnmap(grant_id: u64) -> 0                                          MDMU 0x5
 DmaMapOut { u64 user_va; u64 device_addr; u64 length; u64 grant_id; }   // 32 bytes
 ```
 
-`mk_dma_map`, `mk_dma_unmap` ([`userland/libc/src/broker/dma.rs:51`](../../userland/libc/src/broker/dma.rs#L51 "mk_dma_map"), [`userland/libc/src/broker/dma.rs:65`](../../userland/libc/src/broker/dma.rs#L65 "mk_dma_unmap"); numbers [`src/syscall/microkernel/numbers/hardware.rs:51-52`](../../src/syscall/microkernel/numbers/hardware.rs#L51-L52 "SYS_DMA_MAP"); `DmaMapOut` [`src/syscall/microkernel/dma/map.rs:33-41`](../../src/syscall/microkernel/dma/map.rs#L33-L41 "DmaMapOut")). Both need the `Dma` capability ([`src/syscall/contract/cap_table/mk_device.rs:32`](../../src/syscall/contract/cap_table/mk_device.rs#L32 "can_dma")). The broker
+`mk_dma_map`, `mk_dma_unmap` ([`userland/libc/src/broker/dma.rs:51`](../../userland/libc/src/broker/dma.rs#L51 "mk_dma_map"), [`userland/libc/src/broker/dma.rs:65`](../../userland/libc/src/broker/dma.rs#L65 "mk_dma_unmap"); numbers [`src/syscall/microkernel/numbers/hardware.rs:53-54`](../../src/syscall/microkernel/numbers/hardware.rs#L53-L54 "SYS_DMA_MAP"); `DmaMapOut` [`src/syscall/microkernel/dma/map.rs:33-41`](../../src/syscall/microkernel/dma/map.rs#L33-L41 "DmaMapOut")). Both need the `Dma` capability ([`src/syscall/contract/cap_table/mk_device.rs:32`](../../src/syscall/contract/cap_table/mk_device.rs#L32 "can_dma")). The broker
 does not pin a caller buffer: it allocates `length` bytes of physically
 contiguous frames, zeroes them ([`src/hardware/broker/dma/map/alloc.rs:38-57`](../../src/hardware/broker/dma/map/alloc.rs#L38-L57 "zero_run")), maps them into the caller and returns where the
 driver sees them (`user_va`) and where the device does (`device_addr`): an IOVA
@@ -48,7 +48,7 @@ DmaImportOut { u64 device_addr; u64 length; u64 import_id; }            // 24 by
 ```
 
 `mk_dma_import_surface`, `mk_dma_unimport_surface`
-([`userland/libc/src/broker/dma.rs:78`](../../userland/libc/src/broker/dma.rs#L78 "mk_dma_import_surface"), [`userland/libc/src/broker/dma.rs:93`](../../userland/libc/src/broker/dma.rs#L93 "mk_dma_unimport_surface"); numbers [`src/syscall/microkernel/numbers/hardware.rs:55-56`](../../src/syscall/microkernel/numbers/hardware.rs#L55-L56 "SYS_DMA_IMPORT_SURFACE"); `DmaImportOut` [`src/syscall/microkernel/dma/import.rs:34-41`](../../src/syscall/microkernel/dma/import.rs#L34-L41 "DmaImportOut"); [`src/hardware/broker/dma/import/import.rs:30`](../../src/hardware/broker/dma/import/import.rs#L30 "import_surface")).
+([`userland/libc/src/broker/dma.rs:78`](../../userland/libc/src/broker/dma.rs#L78 "mk_dma_import_surface"), [`userland/libc/src/broker/dma.rs:93`](../../userland/libc/src/broker/dma.rs#L93 "mk_dma_unimport_surface"); numbers [`src/syscall/microkernel/numbers/hardware.rs:57-58`](../../src/syscall/microkernel/numbers/hardware.rs#L57-L58 "SYS_DMA_IMPORT_SURFACE"); `DmaImportOut` [`src/syscall/microkernel/dma/import.rs:34-41`](../../src/syscall/microkernel/dma/import.rs#L34-L41 "DmaImportOut"); [`src/hardware/broker/dma/import/import.rs:30`](../../src/hardware/broker/dma/import/import.rs#L30 "import_surface")).
 A display driver lends its device a surface another capsule drew, so the
 plane scans it out with no copy. Both calls need `Dma` and
 `GraphicsSurfaceMap` ([`src/syscall/contract/cap_table/mk_device.rs:35-37`](../../src/syscall/contract/cap_table/mk_device.rs#L35-L37 "can_surface_map")).
