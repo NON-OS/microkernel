@@ -30,6 +30,12 @@ use crate::watch::{Drive, Shown};
 pub const NO_LABEL: &str = "USB drive";
 
 pub const NOT_OPENABLE: &str = "USB drives can't be opened on this build yet";
+/// A device on the stick's port that is not a stick: of another class, or
+/// with a configuration whose lengths do not add up.
+pub const OTHER_DEVICE: &str = "This device isn't supported";
+/// The stage the stick driver reports for such a device, the first byte of
+/// its report (capsule_driver_usb_msc scan/stage.rs, `NotStorage`).
+pub const STAGE_NOT_STORAGE: u8 = 6;
 pub const UNKNOWN: &str = "NONOS can't read this drive's format, so nothing on it is changed";
 pub const NO_WRITES: &str =
     "Writing to USB drives isn't available yet, so this drive opens read-only";
@@ -76,4 +82,10 @@ pub fn note(shown: &Shown) -> Option<String> {
             Some(format!("This drive can't be read ({e}), so nothing on it is changed"))
         }
     }
+}
+
+/// The words for the stick driver's last stage, or None for a stage the
+/// card says nothing of its own for.
+pub fn stage_note(stage: u8) -> Option<&'static str> {
+    (stage == STAGE_NOT_STORAGE).then_some(OTHER_DEVICE)
 }

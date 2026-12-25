@@ -3,6 +3,17 @@
 version = 4
 
 [[package]]
+name = "nonos_drives"
+version = "0.1.0"
+dependencies = [
+ "nonos_foreign_fs",
+]
+
+[[package]]
+name = "nonos_foreign_fs"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_uas"
 version = "0.1.0"
 
@@ -10,5 +21,6 @@ version = "0.1.0"
 name = "usb_msc_proofs"
 version = "0.3.0"
 dependencies = [
+ "nonos_drives",
  "nonos_uas",
 ]
