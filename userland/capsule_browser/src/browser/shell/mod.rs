@@ -34,8 +34,9 @@ pub mod kept_now;
 pub mod listing;
 pub mod punycode;
 pub mod route;
-#[cfg(not(feature = "harness"))]
 pub mod save_dl;
+#[cfg(not(feature = "harness"))]
+pub mod save_vfs;
 pub mod search;
 pub mod settings_ui;
 pub mod site_data;

@@ -12,7 +12,7 @@ use crate::browser::shell::downloads::{cut, push_failed, unasked, MAX_SAVE};
 
 /// Every cause the browser records: its own, and every refusal the file
 /// server client gives a write.
-const CODES: [&str; 19] = [
+const CODES: [&str; 22] = [
     TOO_LARGE,
     BACKLOG,
     OFFLINE,
@@ -32,6 +32,9 @@ const CODES: [&str; 19] = [
     "operation failed",
     "vfs path invalid",
     "vfs reply short",
+    "read-only",
+    "drive removed",
+    "vfs short write",
 ];
 
 #[test]
@@ -56,6 +59,10 @@ fn the_causes_a_person_can_act_on_say_what_to_do() {
         ("access denied", "The Downloads folder refused it", "/home/Downloads"),
         ("busy", "The file store was busy", "in a moment"),
         ("try again", "The file store was busy", "in a moment"),
+        ("read-only", "The disk can only be read", "once the disk can be written to"),
+        ("drive removed", "The disk was taken out", "Put the disk back"),
+        ("vfs short write", "The disk took only part of it", "check the disk"),
+        ("already exists", "Every free name was taken", "Download it again"),
     ];
     for (code, why, then) in says {
         assert_eq!(cause(code), why, "{code}");
@@ -152,10 +159,12 @@ fn a_full_disk_refuses_the_save_and_keeps_no_file() {
     assert_eq!(nonos_app_skeleton::clients::vfs::errmsg(-28), DISK_FULL);
     let src = concat!(env!("CARGO_MANIFEST_DIR"), "/../capsule_browser/src/browser/shell");
     let save = std::fs::read_to_string(format!("{src}/save_dl.rs")).unwrap();
-    assert!(!save.contains("vfs::write_file("), "a name is only ever taken new");
+    let vfs = std::fs::read_to_string(format!("{src}/save_vfs.rs")).unwrap();
+    assert!(!vfs.contains("vfs::write_file("), "a name is only ever taken new");
     let refused = "if let Some(err) = unkept(kept) {\n            \
-                   let _ = vfs::unlink(pid, path.as_bytes());\n            return Err(err);";
+                   folder.remove(&file);\n            return Err(err);";
     assert!(save.contains(refused), "a refused keep removes the copy");
+    assert!(vfs.contains("let _ = vfs::unlink(self.pid, self.path(name).as_bytes());"));
     let skel = concat!(env!("CARGO_MANIFEST_DIR"), "/../app_skeleton/src/clients/vfs");
     let write = std::fs::read_to_string(format!("{skel}/write_file.rs")).unwrap();
     assert!(write.contains(
