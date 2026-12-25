@@ -6,6 +6,7 @@ use super::fetch_wire::FakeWire;
 use crate::browser::cookie::store::{
     absorb, page as page_net, request_header, script_get, script_set, set_page,
 };
+use crate::browser::cookie::Reach;
 use crate::browser::fetch::open::open;
 use crate::browser::fetch::run::run;
 use crate::browser::fetch::types::Phase;
@@ -29,6 +30,8 @@ fn way_of(net: Network) -> Way {
 fn sent_for(target: &str, net: Network) -> Vec<u8> {
     let mut w = FakeWire::at(0);
     let mut f = open(&mut w, url_of(target), None).expect("open");
+    /* As nav::load marks a navigation the reader started. */
+    f.reach = Reach::Same;
     f.way = way_of(net);
     run(&mut w, &mut f, 30);
     w.writable = true;
@@ -79,6 +82,7 @@ fn proxied_request(routes: Routes, target: &str) -> (Vec<u8>, crate::browser::fe
     let mut w = FakeWire::at(0);
     w.routes = Some(routes);
     let mut f = open(&mut w, url_of(target), None).expect("open");
+    f.reach = Reach::Same;
     run(&mut w, &mut f, 30);
     w.deliver(f.handle, &[5, 0]);
     run(&mut w, &mut f, 30);
@@ -105,8 +109,8 @@ fn an_tor_page_with_nym_chosen_reads_and_writes_only_the_tor_jar() {
     /* What its response sets goes to the Tor jar (land::respond absorbs
      * into the fetch's own network), never Nym's or Direct's. */
     absorb(f.net(), &f.url, set("fresh=2").as_bytes(), NOW);
-    let nym = request_header(Network::Nym, &page, NOW).unwrap_or_default();
-    let direct = request_header(Network::Direct, &page, NOW).unwrap_or_default();
+    let nym = request_header(Network::Nym, &page, Reach::Same, NOW).unwrap_or_default();
+    let direct = request_header(Network::Direct, &page, Reach::Same, NOW).unwrap_or_default();
     assert!(!nym.contains("fresh") && !direct.contains("fresh"));
 
     /* The committed page's document.cookie reads and writes that jar too. */
@@ -115,9 +119,9 @@ fn an_tor_page_with_nym_chosen_reads_and_writes_only_the_tor_jar() {
     let seen = script_get(&page, NOW);
     assert!(seen.contains("on_tor=1") && seen.contains("fresh=2") && !seen.contains("on_nym"));
     script_set(&page, "from_script=3", NOW);
-    let tor = request_header(Network::Tor, &page, NOW).unwrap_or_default();
+    let tor = request_header(Network::Tor, &page, Reach::Same, NOW).unwrap_or_default();
     assert!(tor.contains("from_script=3"));
-    let nym = request_header(Network::Nym, &page, NOW).unwrap_or_default();
+    let nym = request_header(Network::Nym, &page, Reach::Same, NOW).unwrap_or_default();
     assert!(!nym.contains("from_script"), "a script on an onion page never writes Nym's jar");
 
     /* A clearnet image of that page rides Tor, and so reads Tor's jar. */

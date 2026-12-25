@@ -22,6 +22,31 @@ pub struct ProxyConfig {
     pub port: u16,
 }
 
+/// Who started the navigation now pending or loading, as the SameSite
+/// rules of its cookies read it (`cookie::nav_reach`).
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum NavFrom {
+    /// The reader, from the browser itself: the address bar, a bookmark,
+    /// history, a reload, a tab coming back.
+    Reader,
+    /// A page of this site: a link clicked on it, a form sent from it, or
+    /// its script.
+    Page(String),
+    /// A hop of this navigation was already made from another site, so
+    /// every later hop of it is too.
+    Crossed,
+}
+
+impl NavFrom {
+    /// From the page committed at `base`; the reader's when none is.
+    pub fn page(base: Option<&crate::browser::url::Url>) -> NavFrom {
+        match base {
+            Some(u) => NavFrom::Page(crate::browser::cookie::site::site(&u.host)),
+            None => NavFrom::Reader,
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum View {
     Home,

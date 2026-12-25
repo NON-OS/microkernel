@@ -59,6 +59,7 @@ impl Fetch {
             not_before: 0,
             silent_base: None,
             cookies: true,
+            reach: crate::browser::cookie::Reach::Cross,
         }
     }
 

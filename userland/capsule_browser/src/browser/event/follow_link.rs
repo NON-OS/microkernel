@@ -19,7 +19,7 @@ use alloc::string::ToString;
 use nonos_app_skeleton::EventOutcome;
 
 use crate::browser::omnibox::{link_action, Change, LinkAction};
-use crate::browser::state::{Origin, State};
+use crate::browser::state::{NavFrom, Origin, State};
 use crate::browser::url;
 
 /* Follow a clicked link. A fragment of the page on screen scrolls to its
@@ -36,7 +36,12 @@ pub(super) fn follow_link(state: &mut State, href: &str) -> EventOutcome {
         None => href.to_string(),
     };
     match link_action(&state.ui.current_url, &resolved) {
-        LinkAction::Navigate(u) => super::navigate::navigate(state, u, Origin::User),
+        LinkAction::Navigate(u) => {
+            let from = NavFrom::page(state.base.as_ref());
+            let out = super::navigate::navigate(state, u, Origin::User);
+            state.nav_from = from;
+            out
+        }
         LinkAction::Anchor(frag) => {
             super::anchor::scroll_to_fragment(state, &frag);
             state.ui.history.push(&resolved);

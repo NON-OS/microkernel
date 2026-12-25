@@ -29,13 +29,15 @@ mod tell;
 mod types;
 
 pub use chrome::{Chrome, Origin, PaintTrack};
-pub use types::{ProxyConfig, View};
+pub use types::{NavFrom, ProxyConfig, View};
 
 /* Everything the browser holds: `ui` is the chrome (address bar, focus,
  * history), `track` what changed on screen since the last paint. */
 pub struct State {
     pub status: String,
     pub pending_nav: Option<String>,
+    /* Who started it, for the SameSite rules of its cookies. */
+    pub nav_from: NavFrom,
     pub document: Option<crate::browser::layout::doc::RenderDocument>,
     pub box_doc: Option<crate::browser::layout::boxmodel::BoxDocument>,
     pub page_dom: Option<crate::browser::dom::Dom>,

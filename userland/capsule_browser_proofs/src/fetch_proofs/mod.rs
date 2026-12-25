@@ -53,6 +53,7 @@ mod proxy_fault_tests;
 mod retain_tests;
 mod retry_tests;
 mod route_off_tests;
+mod same_site_tests;
 mod sending_tests;
 mod session_log_tests;
 mod site_census_tests;

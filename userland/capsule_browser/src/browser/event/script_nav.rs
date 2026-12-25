@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::browser::state::{Origin, State};
+use crate::browser::state::{NavFrom, Origin, State};
 
 /* Act on what a script asked of the browser while it was running: a
  * scroll of the page (scroll_by::follow_script_scroll), a dialog to tell
@@ -45,13 +45,18 @@ pub fn take_script_nav(state: &mut State) {
     match (engine.take_navigation(), engine.take_history_step()) {
         (Some(next), _) if !next.is_empty() => {
             state.pending_nav = Some(next);
+            state.nav_from = NavFrom::page(state.base.as_ref());
             state.ui.origin = Origin::Auto;
             state.ui.asked = false;
         }
         /* history.back(), forward() or go(n): the same step the toolbar's
          * buttons take, and nothing when it would run off either end. */
         (_, Some(delta)) => {
+            let from = NavFrom::page(state.base.as_ref());
             super::nav_history::nav_history(state, delta);
+            if state.pending_nav.is_some() {
+                state.nav_from = from;
+            }
         }
         _ => {}
     }

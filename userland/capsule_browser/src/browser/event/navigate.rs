@@ -19,12 +19,14 @@ use alloc::string::String;
 use nonos_app_skeleton::EventOutcome;
 
 use crate::browser::omnibox::Change;
-use crate::browser::state::{Origin, State, View};
+use crate::browser::state::{NavFrom, Origin, State, View};
 
-/* Queue a navigation; the tick starts it. */
+/* Queue a navigation the reader started; the tick starts it. A page's
+ * own, a link on it, sets where it came from after (`follow_link`). */
 pub(super) fn navigate(state: &mut State, url: String, origin: Origin) -> EventOutcome {
     state.status = alloc::format!("loading {}", url);
     state.pending_nav = Some(url);
+    state.nav_from = NavFrom::Reader;
     state.ui.origin = origin;
     state.mark(Change::Toolbar);
     EventOutcome::Repaint

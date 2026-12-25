@@ -34,6 +34,7 @@ pub(in crate::browser::fetch) fn relaunch_nav(
     let Ok(mut next) = open(w, job.url.clone(), proxy) else { return false };
     w.close(job.handle);
     next.suppress = job.suppress;
+    next.reach = job.reach;
     next.post = job.post.take();
     next.silent_base = job.silent_base;
     state.status = progress::status(&next);

@@ -19,6 +19,7 @@
 use super::pool::Idle;
 use super::types::{Fetch, Phase};
 use super::wire::Wire;
+use crate::browser::cookie::Reach;
 use crate::browser::http;
 use crate::browser::http::request::Dest;
 use crate::browser::tls13;
@@ -36,15 +37,15 @@ pub fn reuse<W: Wire>(
     w: &mut W,
     mut idle: Idle,
     url: Url,
-    cookies: bool,
+    cookies: Option<Reach>,
     dest: Dest,
 ) -> Option<Fetch> {
     /* The request rides the kept connection's way (the pool hands one out
      * only to a request whose host takes that way now), so it reads that
      * network's jar, as the Fetch made below records. */
     let now = crate::browser::cookie::unix_secs(w.wall_ms());
-    let cookie =
-        cookies.then(|| crate::browser::cookie::request_header(idle.way.network(), &url, now));
+    let cookie = cookies
+        .map(|reach| crate::browser::cookie::request_header(idle.way.network(), &url, reach, now));
     let cookie = cookie.flatten();
     let req = http::request::build_keep_alive(&url, cookie.as_deref(), dest);
     let bytes = match idle.tls.as_mut() {
@@ -67,6 +68,7 @@ pub fn reuse<W: Wire>(
     f.keep = true;
     f.requested = true;
     f.way = idle.way;
-    f.cookies = cookies;
+    f.cookies = cookies.is_some();
+    f.reach = cookies.unwrap_or(Reach::Cross);
     Some(f)
 }

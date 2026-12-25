@@ -158,10 +158,11 @@ fn document_cookie_reads_the_committed_address_which_no_script_moves() {
 fn a_kept_connection_is_judged_first_party_as_a_fresh_one_is() {
     let start = fs::read_to_string(root().join("browser/fetch/pool/start.rs")).unwrap();
     assert!(start.contains("let cookies = crate::browser::cookie::first_party(&url);"));
-    assert!(start.contains("reuse(w, idle, url.clone(), cookies, dest)"));
+    assert!(start.contains("let reach = cookies.then_some(crate::browser::cookie::Reach::Same);"));
+    assert!(start.contains("reuse(w, idle, url.clone(), reach, dest)"));
     let reuse = fs::read_to_string(root().join("browser/fetch/reuse.rs")).unwrap();
-    assert!(reuse.contains("cookies.then(|| crate::browser::cookie::request_header("));
-    assert!(reuse.contains("f.cookies = cookies;"), "and what it answers is kept only then");
+    assert!(reuse.contains(".map(|reach| crate::browser::cookie::request_header("));
+    assert!(reuse.contains("f.cookies = cookies.is_some();"), "what it answers is kept only then");
     /* Only a navigation's own fetch starts with its cookies on. */
     assert_eq!(naming("cookies: true"), ["browser/fetch/types/fetch_new.rs"]);
 }

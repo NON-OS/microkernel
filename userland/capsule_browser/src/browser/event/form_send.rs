@@ -17,7 +17,7 @@
 use alloc::string::String;
 
 use crate::browser::omnibox::Change;
-use crate::browser::state::{Origin, State};
+use crate::browser::state::{NavFrom, Origin, State};
 
 /* Queue the navigation a form submission makes: a POST carries the fields
  * as its body, a GET appends them to the target's query. */
@@ -38,6 +38,7 @@ pub(super) fn form_send(state: &mut State, target: String, body: String, post: b
         state.pending_nav = Some(t);
     }
     state.ui.origin = Origin::User;
+    state.nav_from = NavFrom::page(state.base.as_ref());
     state.status = String::from("submitting form");
     state.mark(Change::Toolbar);
 }

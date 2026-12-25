@@ -41,5 +41,6 @@ pub mod types;
 
 pub use clock::unix_secs;
 pub use store::{
-    absorb, first_party, request_header, script_get, script_set, set_page, set_page_site,
+    absorb, first_party, nav_reach, request_header, script_get, script_set, set_page, set_page_site,
 };
+pub use types::Reach;

@@ -20,7 +20,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::matching::{domain_match, path_match};
-use super::types::Cookie;
+use super::types::{Cookie, Reach};
 
 #[path = "jar_bound.rs"]
 mod bound;
@@ -100,14 +100,29 @@ impl Jar {
         before - self.cookies.len()
     }
 
-    /// The `Cookie` header value for a request to `host` at `path`, or what
-    /// `document.cookie` reads when `for_script`.
+    /// The `Cookie` header value for a request to `host` at `path` made
+    /// from its own site, or what `document.cookie` reads when
+    /// `for_script`.
     pub fn header(
         &self,
         host: &str,
         path: &str,
         secure: bool,
         for_script: bool,
+        now: i64,
+    ) -> String {
+        self.header_from(host, path, secure, for_script, Reach::Same, now)
+    }
+
+    /// `header`, for a request made from where `reach` says: one from
+    /// another site carries only the cookies whose SameSite lets it.
+    pub fn header_from(
+        &self,
+        host: &str,
+        path: &str,
+        secure: bool,
+        for_script: bool,
+        reach: Reach,
         now: i64,
     ) -> String {
         let host = host.to_ascii_lowercase();
@@ -119,6 +134,7 @@ impl Jar {
             .filter(|c| path_match(path, &c.path))
             .filter(|c| secure || !c.secure)
             .filter(|c| !(for_script && c.http_only))
+            .filter(|c| c.same_site.sent(reach))
             .collect();
         /* Longer paths first, then older first: RFC 6265 section 5.4 step 2. */
         sent.sort_by(|a, b| b.path.len().cmp(&a.path.len()).then(a.seq.cmp(&b.seq)));

@@ -23,7 +23,7 @@ use nonos_libc::mk_uptime_ms;
 
 use crate::browser::fonts::font_resident::{self, PROCESS_FONT_BYTES};
 use crate::browser::omnibox::Change;
-use crate::browser::state::{Origin, State};
+use crate::browser::state::{NavFrom, Origin, State};
 use crate::browser::tab_focus::release;
 use crate::browser::tabs::Tabs;
 use crate::browser::ui::tab_rest::{pick, short, Seen, Short, UNLOADED};
@@ -98,6 +98,7 @@ pub fn come_back(s: &mut State) {
     }
     s.status = alloc::format!("loading {}", url);
     s.pending_nav = Some(url);
+    s.nav_from = NavFrom::Reader;
     s.suppress_history_push = true;
     s.ui.origin = Origin::User;
     s.ui.notice = Some((String::from(UNLOADED), mk_uptime_ms() + NOTICE_MS));
