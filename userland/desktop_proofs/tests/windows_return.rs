@@ -105,10 +105,40 @@ fn a_full_screen_window_takes_the_new_canvas() {
         assert_eq!(full_on(was, to.0, to.1), Some(full_screen(to.0, to.1)), "{from:?}->{to:?}");
         assert_eq!(full_on(full_screen(to.0, to.1), to.0, to.1), None, "{to:?}: left");
         let back = full_screen(to.0, to.1);
-        assert_eq!(full_on(back, from.0, from.1), Some(was), "{to:?}->{from:?}: grows back");
+        // As tall and wider: a display plugged in beside it, which it does
+        // not take (a_full_screen_window_keeps_its_display_when_one_is_plugged_in).
+        let grows = (from.1 != to.1).then_some(was);
+        assert_eq!(full_on(back, from.0, from.1), grows, "{to:?}->{from:?}");
     }
     assert_eq!(full_on((0, 0, 10, 10), 0, 0), None, "no canvas, no move");
     assert_eq!(back_on((5000, 0, 10, 10), (10, 10), 0, 0, 0), None, "no canvas, no move");
+}
+
+/// Extended, a display plugged in lies to the right of the first and the
+/// canvas grows wider at the same height: a window filling the first keeps
+/// filling it alone, and keeps it when the display is pulled out again. A
+/// canvas that changes height, as a new scale gives it, is filled again.
+#[test]
+fn a_full_screen_window_keeps_its_display_when_one_is_plugged_in() {
+    for first in LEFT {
+        let full = full_screen(first.0, first.1);
+        for second in [first.0, 1280, 2560] {
+            let beside = (first.0 + second, first.1);
+            assert_eq!(full_on(full, beside.0, beside.1), None, "{first:?} + {second}: plugged in");
+            assert_eq!(full_on(full, first.0, first.1), None, "{first:?}: pulled out");
+        }
+        let scaled = (first.0 * 5 / 4, first.1 * 5 / 4);
+        assert_eq!(full_on(full, scaled.0, scaled.1), Some(full_screen(scaled.0, scaled.1)));
+        let lower = (first.0 * 4 / 5, first.1 * 4 / 5);
+        assert_eq!(full_on(full, lower.0, lower.1), Some(full_screen(lower.0, lower.1)));
+    }
+    // Filling both, as the button gives it there, the second pulled out.
+    let both = full_screen(3840, 1080);
+    assert_eq!(full_on(both, 1920, 1080), Some(full_screen(1920, 1080)));
+    // A window that does not fill the first display is not taken for one.
+    let (x, y, w, h) = full_screen(1920, 1080);
+    assert_eq!(full_on((x, y, w, h - 1), 3840, 1080), Some(full_screen(3840, 1080)));
+    assert_eq!(full_on((x + 1, y, w, h), 3840, 1080), Some(full_screen(3840, 1080)));
 }
 
 #[test]

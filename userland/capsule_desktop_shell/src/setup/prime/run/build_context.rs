@@ -40,6 +40,7 @@ pub fn build_context(
         },
         width: overlay.width,
         height: overlay.height,
+        main: None,
         scale: crate::state::scale::quarters_for(overlay.width, overlay.height),
         stride: overlay.stride,
         backing_va: overlay.backing_va,

@@ -45,7 +45,7 @@ fn anchors(ctx: &Context) -> Option<(Option<Rect>, Rect)> {
         None => b"--:--",
     };
     let btext = fitted(ctx, &bbuf[..blen], when);
-    let bar = menubar_rect(ctx.width);
+    let bar = menubar_rect(ctx.main().0);
     let x = cluster_x(ctx, btext, when)?;
     let bw = battery_w(btext);
     let batt = (bw > 0).then(|| Rect { x, y: bar.y, w: bw - gap(), h: bar.h });
@@ -98,13 +98,13 @@ fn text(buf: &[u8]) -> &str {
 pub fn tip_rect(ctx: &Context) -> Option<Rect> {
     let mut buf = [0u8; SPOKEN_MAX];
     let (at, n) = shown(ctx, &mut buf)?;
-    Some(tip_view::place(text(&buf[..n]), at, bounds(ctx.width, ctx.height)))
+    Some(tip_view::place(text(&buf[..n]), at, bounds(ctx.main().0, ctx.main().1)))
 }
 
 /// Draws the tooltip, if one shows.
 pub fn paint_tip(ctx: &Context) {
     let mut buf = [0u8; SPOKEN_MAX];
     if let Some((at, n)) = shown(ctx, &mut buf) {
-        tip_view::draw(&mut surface(ctx), text(&buf[..n]), at, bounds(ctx.width, ctx.height));
+        tip_view::draw(&mut surface(ctx), text(&buf[..n]), at, bounds(ctx.main().0, ctx.main().1));
     }
 }

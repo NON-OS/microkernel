@@ -20,7 +20,7 @@ use crate::render::layout::menubar_rect;
 use crate::state::Context;
 
 pub(super) fn background(ctx: &Context) {
-    let bar = menubar_rect(ctx.width);
+    let bar = menubar_rect(ctx.main().0);
     let edge = crate::render::ui_font::scale();
     let mut fb = crate::render::surface::surface(ctx);
     fb.blend_rect(bar.x, bar.y, bar.w, bar.h, ctx.palette.bar);

@@ -36,7 +36,7 @@ pub fn paint_titles(ctx: &Context) {
     for i in 0..TITLE_COUNT {
         let x = title_x(ctx, i);
         let w = title_w(ctx, i);
-        if x + w > ctx.width {
+        if x + w > ctx.main().0 {
             break;
         }
         let open = ctx.menubar.open == Some(i);
