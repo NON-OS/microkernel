@@ -45,7 +45,9 @@ QMP = ROOT / "target/qemu/qmp.sock"
 
 
 def one(image, out, args, wait):
-    """The store-read line of one boot, read, or None."""
+    """The store-read line of one boot, read, with its split of a request's
+    time (disk_rate.split, None when vfs could not time one); None when no
+    line came."""
     out.mkdir(parents=True, exist_ok=True)
     serial = out / "serial.log"
     serial.write_text("")
@@ -61,7 +63,9 @@ def one(image, out, args, wait):
         q.quit()
     finally:
         machine.stop(qemu)
-    return found
+    if found is None:
+        return None
+    return found, disk_rate.split(serial.read_text(errors="replace").splitlines())
 
 
 def main():
@@ -73,14 +77,21 @@ def main():
     ap.add_argument("--wait", type=int, default=1800)
     ap.add_argument("--qemu-arg", action="append", default=[])
     a = ap.parse_args()
-    results = {}
+    results, missing = {}, 0
     for disk, n, args in disk_rate.machines(tuple(a.disk or disk_rate.DISKS), tuple(a.cpus or disk_rate.CPUS)):
-        r = one(a.image, a.out / f"{disk}-{n}cpu", [*args, *a.qemu_arg], a.wait)
+        got = one(a.image, a.out / f"{disk}-{n}cpu", [*args, *a.qemu_arg], a.wait)
+        r, parts = got if got else (None, None)
         results[(disk, n)] = r
+        missing += r is None
         said = "no store-read line" if r is None else f"{r[0]} KiB in {r[1]} requests, {r[3]} KiB/s"
+        if parts:
+            said += (f"; a request {parts[0]} us in the kernel and driver (longest {parts[1]} us, "
+                     f"{parts[2]} over 0.5 ms), {parts[3]} us in vfs")
         print(f"{disk} on {n} CPU(s): {said}", flush=True)
     print("\n".join(disk_rate.table(results)))
+    # A boot that said no store-read line measured nothing.
+    return 1 if missing else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -18,8 +18,12 @@
 //! asked of the disk, how many requests they took, and the milliseconds
 //! spent reading, the idle slots between two slices left out. Said once the
 //! read is done, so a disk, its driver and its bus can be told apart by speed
-//! on the same machine (tools/nonos-disk-rate). Also the line for the kept
-//! files the memory free could not hold, which that boot left out.
+//! on the same machine (tools/nonos-disk-rate). Where the cycle counter can
+//! be read, each request is timed too, so the line says how long one spent
+//! in the kernel and the disk's driver and how long vfs's own work took:
+//! the two are told apart when a machine with more CPUs reads slower. Also
+//! the line for the kept files the memory free could not hold, which that
+//! boot left out.
 
 use alloc::format;
 use alloc::string::String;
@@ -29,13 +33,49 @@ pub struct ReadRate {
     pub bytes: u64,
     pub requests: u64,
     pub busy_ms: u64,
+    /// Nanoseconds the timed requests spent in the store read call, the
+    /// kernel and the driver behind it; 0 when none could be timed.
+    pub in_call_ns: u64,
+    /// The requests timed, and the longest of them.
+    pub timed: u64,
+    pub longest_ns: u64,
+    /// The timed requests that took longer than SLOW_NS.
+    pub slow: u64,
 }
+
+/// A request longer than this waited for something past the disk: a sleep
+/// to the next tick where a wake was missed, or a CPU busy elsewhere.
+pub const SLOW_NS: u64 = 500_000;
 
 impl ReadRate {
     /// One request of `bytes` read.
     pub fn read(&mut self, bytes: u64) {
         self.bytes = self.bytes.saturating_add(bytes);
         self.requests = self.requests.saturating_add(1);
+    }
+
+    /// One request's time in the store read call, in nanoseconds.
+    pub fn timed(&mut self, ns: u64) {
+        self.in_call_ns = self.in_call_ns.saturating_add(ns);
+        self.timed = self.timed.saturating_add(1);
+        self.longest_ns = self.longest_ns.max(ns);
+        if ns > SLOW_NS {
+            self.slow = self.slow.saturating_add(1);
+        }
+    }
+
+    /// What the timed requests came to, in microseconds: one request's mean
+    /// time in the call, the longest, and the mean time of vfs's own work
+    /// a request; None when none was timed.
+    pub fn split_us(&self) -> Option<(u64, u64, u64)> {
+        if self.timed == 0 {
+            return None;
+        }
+        let call = self.in_call_ns / self.timed / 1000;
+        let own = (self.busy_ms.saturating_mul(1_000_000).saturating_sub(self.in_call_ns))
+            / self.timed
+            / 1000;
+        Some((call, self.longest_ns / 1000, own))
     }
 
     /// Kibibytes a second, over the time spent reading; a read too short to
@@ -49,9 +89,18 @@ impl ReadRate {
 
     pub fn line(&self) -> String {
         let kib = self.bytes / 1024;
+        let split = match self.split_us() {
+            Some((call, longest, own)) => format!(
+                "; a request {call} us in the kernel and driver (longest {longest} us, {} over \
+                 0.5 ms), {own} us in vfs",
+                self.slow
+            ),
+            None => String::new(),
+        };
         match self.kib_per_s() {
             Some(rate) => format!(
-                "[VFSD] store read at boot: {kib} KiB in {} requests, {} ms reading, {rate} KiB/s\n",
+                "[VFSD] store read at boot: {kib} KiB in {} requests, {} ms reading, {rate} \
+                 KiB/s{split}\n",
                 self.requests, self.busy_ms
             ),
             None => format!(
