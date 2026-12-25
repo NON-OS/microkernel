@@ -61,4 +61,9 @@ impl Scope {
     pub fn forget_faces(&mut self) {
         self.fonts = Faces::default();
     }
+
+    /// Whether the page out of view holds web fonts here.
+    pub fn has_faces(&self) -> bool {
+        !self.fonts.is_empty()
+    }
 }

@@ -113,6 +113,13 @@ void njs_set_limits(JSRuntime *rt, size_t memory, size_t stack, uint64_t budget_
     JS_SetInterruptHandler(rt, njs_interrupt, NULL);
 }
 
+/* The bytes the runtime holds now, as its own allocator counts them. */
+size_t njs_heap_used(JSRuntime *rt) {
+    JSMemoryUsage u;
+    JS_ComputeMemoryUsage(rt, &u);
+    return u.malloc_size > 0 ? (size_t)u.malloc_size : 0;
+}
+
 /* The budget for the entries that follow, the limits otherwise as they
  * were set. An entry already running keeps the deadline it started with. */
 void njs_set_budget(uint64_t budget_ms) {

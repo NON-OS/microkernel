@@ -24,6 +24,7 @@ mod face;
 mod face_weight;
 mod faces;
 mod lookup;
+pub mod resident;
 mod sfnt_bound;
 
 use face::Face;

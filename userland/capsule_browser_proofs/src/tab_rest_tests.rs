@@ -19,38 +19,58 @@
 //! the window unloads one when room runs short, loads it again when it is
 //! shown, and keeps what the reader would miss.
 
-use crate::browser::ui::tab_rest::{pick, Seen, FULL, ROOM_FLOOR, UNLOADED};
+use crate::browser::ui::tab_rest::{
+    pick, short, Seen, Short, FONT_FLOOR, FULL, ROOM_FLOOR, SCRIPT_FLOOR, UNLOADED,
+};
 
-const SHORT: u64 = ROOM_FLOOR - 1;
+const ROOM: u64 = ROOM_FLOOR;
+const JS: usize = SCRIPT_FLOOR;
+const FONTS: usize = FONT_FLOOR;
 
 fn idle(used: u32) -> Seen {
-    Seen { kept: true, busy: false, saving: false, used }
+    Seen { kept: true, engine: true, faces: true, busy: false, saving: false, used }
 }
 
 #[test]
-fn nothing_is_unloaded_with_room_at_or_above_the_floor() {
+fn nothing_runs_short_at_or_above_every_floor() {
+    assert_eq!(short(ROOM, JS, FONTS), Short::No);
+    assert_eq!(short(u64::MAX, usize::MAX, usize::MAX), Short::No);
+    assert_eq!(short(ROOM - 1, JS, FONTS), Short::Memory);
+    assert_eq!(short(ROOM, JS - 1, FONTS), Short::Scripts);
+    assert_eq!(short(ROOM, JS, FONTS - 1), Short::Fonts);
+}
+
+#[test]
+fn memory_comes_first_then_scripts_then_fonts() {
+    assert_eq!(short(0, 0, 0), Short::Memory);
+    assert_eq!(short(ROOM, 0, 0), Short::Scripts);
+    assert_eq!(short(0, JS, 0), Short::Memory);
+}
+
+#[test]
+fn nothing_is_unloaded_when_nothing_runs_short() {
     let tabs = [idle(3), idle(1), idle(2)];
-    assert_eq!(pick(ROOM_FLOOR, 0, &tabs), None);
-    assert_eq!(pick(u64::MAX, 0, &tabs), None);
-    assert_eq!(pick(SHORT, 0, &tabs), Some(1));
-    assert_eq!(pick(0, 0, &tabs), Some(1));
+    assert_eq!(pick(Short::No, 0, &tabs), None);
+    for s in [Short::Memory, Short::Scripts, Short::Fonts] {
+        assert_eq!(pick(s, 0, &tabs), Some(1), "{s:?}");
+    }
 }
 
 #[test]
 fn the_tab_in_view_longest_ago_goes_first() {
     let tabs = [idle(9), idle(4), idle(7), idle(2), idle(5)];
-    assert_eq!(pick(SHORT, 0, &tabs), Some(3));
+    assert_eq!(pick(Short::Memory, 0, &tabs), Some(3));
     let tabs = [idle(9), idle(4), idle(7), idle(8), idle(5)];
-    assert_eq!(pick(SHORT, 0, &tabs), Some(1));
+    assert_eq!(pick(Short::Memory, 0, &tabs), Some(1));
 }
 
 #[test]
 fn the_tab_in_view_is_never_unloaded() {
     let tabs = [idle(0), idle(5)];
-    assert_eq!(pick(0, 0, &tabs), Some(1));
-    assert_eq!(pick(0, 1, &tabs), Some(0));
-    assert_eq!(pick(0, 0, &[idle(0)]), None);
-    assert_eq!(pick(0, 0, &[]), None);
+    assert_eq!(pick(Short::Memory, 0, &tabs), Some(1));
+    assert_eq!(pick(Short::Memory, 1, &tabs), Some(0));
+    assert_eq!(pick(Short::Memory, 0, &[idle(0)]), None);
+    assert_eq!(pick(Short::Memory, 0, &[]), None);
 }
 
 #[test]
@@ -58,8 +78,21 @@ fn a_tab_loading_saving_or_holding_no_page_stays() {
     let busy = Seen { busy: true, ..idle(0) };
     let saving = Seen { saving: true, ..idle(0) };
     let empty = Seen { kept: false, ..idle(0) };
-    assert_eq!(pick(0, 0, &[idle(9), busy, saving, empty]), None);
-    assert_eq!(pick(0, 0, &[idle(9), busy, saving, empty, idle(8)]), Some(4));
+    assert_eq!(pick(Short::Memory, 0, &[idle(9), busy, saving, empty]), None);
+    assert_eq!(pick(Short::Memory, 0, &[idle(9), busy, saving, empty, idle(8)]), Some(4));
+}
+
+#[test]
+fn a_tab_unloaded_for_scripts_or_fonts_holds_them() {
+    let bare = Seen { engine: false, faces: false, ..idle(0) };
+    let script = Seen { faces: false, ..idle(5) };
+    let fonts = Seen { engine: false, ..idle(6) };
+    let tabs = [idle(9), bare, script, fonts];
+    assert_eq!(pick(Short::Memory, 0, &tabs), Some(1));
+    assert_eq!(pick(Short::Scripts, 0, &tabs), Some(2));
+    assert_eq!(pick(Short::Fonts, 0, &tabs), Some(3));
+    assert_eq!(pick(Short::Scripts, 0, &[idle(9), bare, fonts]), None);
+    assert_eq!(pick(Short::Fonts, 0, &[idle(9), bare, script]), None);
 }
 
 #[test]
@@ -78,6 +111,18 @@ const TABS: &str = include_str!("../../capsule_browser/src/browser/tabs.rs");
 #[test]
 fn the_window_unloads_when_room_runs_short_and_reloads_on_show() {
     assert!(TICK.contains("tabs.unload_one(crate::browser::mem_room::room_now());"));
+    /* A tab out of view gives back its decoded images after each step. */
+    let step = TICK.find("super::tick::step(s, shell);").expect("step");
+    let away = TICK.find("s.images.put_away(&s.image_queue);\n    s.image_queue.clear();");
+    assert!(step < away.expect("put away"), "decoded, then given back");
+    for left in [
+        "nonos_qjs::pool::ALL_SCRIPTS.saturating_sub(nonos_qjs::pool::held())",
+        "PROCESS_FONT_BYTES.saturating_sub(font_resident::held())",
+        "engine: s.engine.is_some(),",
+        "faces: s.scope.has_faces(),",
+    ] {
+        assert!(UNLOAD.contains(left), "{left}");
+    }
     for (name, src) in [("switch", SWITCH), ("close", CLOSE)] {
         let shown = src.find("show(self.active_mut());").expect(name);
         let back = src.find("come_back(self.active_mut());").expect(name);
