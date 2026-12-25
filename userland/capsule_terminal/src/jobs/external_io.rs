@@ -28,6 +28,11 @@ use crate::command::output::Output;
 /// printing fast is read at about 8 KiB a second; this keeps a frame
 /// bounded while letting a build log or a scan scroll at full speed.
 pub(super) const TICK_BUDGET: usize = 64 * 1024;
+/// The time a tick may give to it, whatever the bytes: on a slow machine
+/// 64 KiB of short lines takes longer to draw than a tick, and the frame and
+/// Ctrl+C would wait behind them. Looked at every `CHECK_READS` reads.
+pub(super) const TICK_MS: i64 = 8;
+pub(super) const CHECK_READS: usize = 16;
 /// Messages read and dropped from a killed program, at most: four times what
 /// an inbox holds by default, and a bound whatever the kernel answers.
 const DISCARD_MAX: usize = 4096;

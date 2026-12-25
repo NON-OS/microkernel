@@ -19,6 +19,7 @@
 use crate::command::builtin::nox::install;
 use crate::command::builtin::ping;
 use crate::command::builtin::qwen;
+use crate::command::builtin::seq_job;
 use crate::command::output::Output;
 use crate::jobs::work::JobWork;
 use crate::term::state::State;
@@ -35,6 +36,19 @@ pub(super) fn builtin_job(state: &mut State, args: &[&[u8]]) -> Verdict {
             match ping::prepare(&mut out, args) {
                 Some(job) => Verdict::Job(JobWork::Ping(job)),
                 None => Verdict::Handled,
+            }
+        }
+        // Written a slice a tick, so a long one leaves the screen and
+        // Ctrl+C their turn; in a pipe or to a file it is not plain, and
+        // runs whole.
+        b"seq" => {
+            let mut out = Output::new(&mut state.scrollback);
+            match seq_job::prepare(&mut out, args) {
+                Some(job) => Verdict::Job(JobWork::Seq(job)),
+                None => {
+                    state.last_status = 1;
+                    Verdict::Handled
+                }
             }
         }
         b"install" => match install::prepare(state, &args[1..]) {

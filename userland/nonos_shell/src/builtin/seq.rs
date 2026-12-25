@@ -18,7 +18,9 @@
 //!
 //! `seq LAST`, `seq FIRST LAST`, and `seq FIRST STEP LAST`, one number per
 //! line. The count is capped so a slipped bound cannot flood the scrollback;
-//! past the cap it stops and says so rather than run without end.
+//! past the cap it stops and says so rather than run without end. It can
+//! also be written a slice at a time (`plan`, `Seq::emit`), as the Terminal
+//! does, so a long one leaves the screen and Ctrl+C their turn.
 
 use crate::out::ShellOut;
 use crate::util::format_u64;
@@ -29,44 +31,78 @@ const MAX_ROWS: u64 = 100_000;
 /// Emit the sequence. Returns false on a bad argument or an overrun, so the
 /// status reflects whether the whole run printed.
 pub fn run(out: &mut dyn ShellOut, argv: &[&[u8]]) -> bool {
+    match plan(argv) {
+        Err(why) => {
+            out.writeln(why);
+            false
+        }
+        Ok(mut seq) => loop {
+            if let Step::Done(ok) = seq.emit(out, usize::MAX) {
+                return ok;
+            }
+        },
+    }
+}
+
+/// A sequence on its way: where it stands, and how far it has come.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Seq {
+    value: i64,
+    step: i64,
+    last: i64,
+    rows: u64,
+    ended: bool,
+}
+
+/// Where a slice of the sequence left it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Step {
+    /// More rows to come.
+    More,
+    /// It ended: true when the whole run printed.
+    Done(bool),
+}
+
+/// The sequence `argv` asks for, or the line that says why it cannot be.
+pub fn plan(argv: &[&[u8]]) -> Result<Seq, &'static [u8]> {
     let nums = argv.get(1..).unwrap_or(&[]);
     let (first, step, last) = match nums.len() {
         1 => (Some(1), Some(1), parse(nums[0])),
         2 => (parse(nums[0]), Some(1), parse(nums[1])),
         3 => (parse(nums[0]), parse(nums[1]), parse(nums[2])),
-        _ => {
-            out.writeln(b"usage: seq [first [step]] last");
-            return false;
-        }
+        _ => return Err(b"usage: seq [first [step]] last"),
     };
     let (Some(first), Some(step), Some(last)) = (first, step, last) else {
-        out.writeln(b"seq: arguments must be whole numbers");
-        return false;
+        return Err(b"seq: arguments must be whole numbers");
     };
     if step == 0 {
-        out.writeln(b"seq: step may not be zero");
-        return false;
+        return Err(b"seq: step may not be zero");
     }
-    emit(out, first, step, last)
+    Ok(Seq { value: first, step, last, rows: 0, ended: false })
 }
 
-/// Walk from `first` to `last` by `step`, up or down, bounded by `MAX_ROWS`.
-fn emit(out: &mut dyn ShellOut, first: i64, step: i64, last: i64) -> bool {
-    let mut value = first;
-    let mut rows = 0u64;
-    while (step > 0 && value <= last) || (step < 0 && value >= last) {
-        if rows == MAX_ROWS {
-            out.writeln(b"seq: stopped at 100000 lines");
-            return false;
+impl Seq {
+    /// Write at most `rows` more rows, from `first` to `last` by `step`, up
+    /// or down, the whole run bounded by `MAX_ROWS`.
+    pub fn emit(&mut self, out: &mut dyn ShellOut, rows: usize) -> Step {
+        for _ in 0..rows {
+            let (step, value, last) = (self.step, self.value, self.last);
+            if self.ended || !((step > 0 && value <= last) || (step < 0 && value >= last)) {
+                return Step::Done(true);
+            }
+            if self.rows == MAX_ROWS {
+                out.writeln(b"seq: stopped at 100000 lines");
+                return Step::Done(false);
+            }
+            write_line(out, value);
+            self.rows += 1;
+            match value.checked_add(step) {
+                Some(v) => self.value = v,
+                None => self.ended = true,
+            }
         }
-        write_line(out, value);
-        rows += 1;
-        value = match value.checked_add(step) {
-            Some(v) => v,
-            None => break,
-        };
+        Step::More
     }
-    true
 }
 
 fn write_line(out: &mut dyn ShellOut, v: i64) {

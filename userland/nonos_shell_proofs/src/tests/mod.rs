@@ -33,6 +33,7 @@ mod ps;
 mod read;
 mod release;
 mod role_gate;
+mod seq_slices;
 mod service;
 mod session;
 mod start_env;

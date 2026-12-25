@@ -96,3 +96,7 @@ mod kill_target_tests;
 mod pkg_handoff_tests;
 #[cfg(test)]
 mod tool_busy_tests;
+
+#[cfg(test)]
+#[path = "jobs/flood_wired_tests.rs"]
+mod flood_wired_tests;

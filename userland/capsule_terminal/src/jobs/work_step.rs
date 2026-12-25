@@ -57,6 +57,7 @@ pub fn step(job: &mut JobRecord, out: &mut Output<'_>, held: bool) -> JobProgres
             }
         },
         JobWork::InstallDrain(job) => job.step_once(out),
+        JobWork::Seq(job) => job.step_once(out),
         JobWork::ExternalStage { pid, stdin, capture, boxed } => {
             super::super::external::step_external(
                 *pid,
