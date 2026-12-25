@@ -15,14 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::browser::fetch::proxy_fault::PROXY_ENDED;
-use crate::browser::fetch::socks::{next_phase, recv_some, response_len};
 use crate::browser::fetch::socks::hold::again;
+use crate::browser::fetch::socks::{next_phase, recv_some, response_len};
 use crate::browser::fetch::types::{Fetch, Phase, Wait};
 use crate::browser::fetch::wire::Wire;
+use crate::browser::net::mixnet::NO_NETWORK;
 
 /// The reply code net.socks5 and net.anon give while their network has not
 /// connected (route_link's REP_NOT_YET).
 const REP_NOT_YET: u8 = 0x03;
+
+/// The reply code net.anon gives while Tor is unavailable, which it does
+/// not take back on asking again; its status says why (rep.rs there).
+const REP_UNAVAILABLE: u8 = 0x0A;
 
 pub fn connect<W: Wire>(w: &mut W, f: &mut Fetch) {
     let closed = recv_some::recv_some(w, f);
@@ -58,6 +63,11 @@ pub fn connect<W: Wire>(w: &mut W, f: &mut Fetch) {
          * to go and look at, and on a machine with no console this line is
          * the only place the difference shows.
          */
+        /* No link, or a link with no address: said as that, and not
+         * asked again, since nothing will change until the network does. */
+        if f.way.proxied() && f.socks[1] == REP_UNAVAILABLE && w.network_down(f.way) {
+            return f.stop(NO_NETWORK);
+        }
         return f.stop(f.way.refused(f.socks[1]));
     }
     f.socks.clear();
