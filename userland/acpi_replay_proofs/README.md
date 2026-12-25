@@ -28,6 +28,7 @@ Real machines' ACPI tables and PCI lists, replayed on the host into the table de
 | [`matcher.rs`](tests/matcher.rs) | the device matcher on the committed PCI lists and on every class byte for every vendor seen ([`matcher.rs:34`](tests/matcher.rs#L34 "every_class_byte_for_every_vendor_seen")) |
 | [`svga_ports.rs`](tests/svga_ports.rs) | SVGA ports in BAR0 for VMware and BAR1 for VirtualBox; the fixed VBoxVGA DISPI ports are never taken as the window ([`svga_ports.rs:34`](tests/svga_ports.rs#L34 "vboxvga_fixed_dispi_ports_are_not_the_window")) |
 | [`heap_peak.rs`](tests/heap_peak.rs) | the boot's ACPI scan of every committed machine, each block charged as the capsule's heap holds it, peaks within the 8 MiB that heap maps when it starts, with every size class's free list full on top: no machine needs the heap to grow, and half its 16 MiB cap is left ([`heap_peak.rs:72`](tests/heap_peak.rs#L72 "the_scan_of_every_committed_machine_fits_in_the_heap_as_it_starts")) |
+| [`boot_lines.rs`](tests/boot_lines.rs) | with every region refused, one boot's scan says each step's failures in one line of counts, each refused region once for the whole boot by capsule_acpi's own rule (`host/told.rs`, at most its bound and one line more), and the device list stands ([`boot_lines.rs:128`](tests/boot_lines.rs#L128 "a_boot_says_each_failure_once_and_acpi_stands")) |
 | [`skylake_lpss.rs`](tests/skylake_lpss.rs) | regression for HW-T2-001: an SSDT whose package length overruns its entries loads, and the table after it too ([`skylake_lpss.rs:2`](tests/skylake_lpss.rs#L2 "HW-T2-001")) |
 
 ## Run it
@@ -52,6 +53,9 @@ Run here on 2026-12-24, the start of the day (`df6818a6d`) against `898de1e8f`, 
 ## The scan's heap
 
 Run here on 2026-12-25 (`cargo test --test heap_peak -- --nocapture`): the largest machine, `FC0103F0D68C` with 260 220 bytes of AML, peaks at 3 334 560 bytes and holds 3 214 908 after; `418B3B8D51D7` (166 980 bytes) peaks at 2 852 908; the other nine stay under 810 000. That is 12 to 17 bytes of heap for each byte of AML; at that rate a machine past about 500 kB of AML would make the heap grow, and one past about 1 MB would reach its cap; the corpus committed has none.
+## The lines a boot says of what failed
+
+Run here on 2026-12-25 (`cargo test --test boot_lines -- --nocapture`), every region refused: `418B3B8D51D7` meets 150 refusals and 71 failed `_INI` and `_STA` across the steps, and says 6 refused regions and 3 step lines; the other ten meet 18 to 75 refusals and say 2 to 9 regions and 2 to 4 step lines. Every machine still lists its devices (56 to 194). The step lines are counted by the steps' own rule (one line each, `boot/bringup_say.rs`), not read from the capsule's log.
 
 ## Limits
 
