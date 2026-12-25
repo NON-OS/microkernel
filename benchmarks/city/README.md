@@ -146,3 +146,41 @@ it was and where it is
 ([`repaint.rs`](../../userland/capsule_desktop_shell/src/server/repaint.rs#L63 "repaint_strip")):
 5.6 to 6.1 ms at 3840x2160, and 2.4 to 2.8 ms at 1920x1080 where it took 4.8
 to 6.8 ms (mean of each run, one core).
+
+### No graphics card
+
+With no graphics card the processor composes every frame and copies it to
+the firmware's framebuffer; Settings says so on Appearance, under Displays
+(`Graphics`). Three things a person does, on one core
+([`no_gpu.rs`](../../userland/compositor_proofs/examples/no_gpu.rs#L17 "no graphics card")):
+a window dragged, the switcher stepped and a key typed, on the desk of five
+windows under the shell's chrome, which covers the screen as the shell
+submits it
+([`no_gpu.rs`](../../userland/compositor_proofs/src/bench/no_gpu.rs#L17 "the chrome")).
+The compositor's share, composing and the copy to the framebuffer (median
+and 99th, ms):
+
+| what | 1024x768 | 1920x1080 | 3840x2160 |
+|---|---|---|---|
+| a window dragged | 0.29, 0.42 | 0.70, 1.38 | 3.11, 7.52 |
+| the switcher stepped | 0.08, 0.12 | 0.29, 0.35 | 1.17, 1.28 |
+| a key typed | 0.01, 0.01 | 0.01, 0.03 | 0.03, 0.05 |
+
+The chrome is a third of a drag's frame at 3840x2160 (2.32 ms median
+without it) and more than half the switcher's, for it lies over everything
+composed. The copy is measured into memory here; a real framebuffer is
+written over the bus and is slower, so these are the least a frame costs.
+
+The slowest step was the shell's own, the switcher's strip: each press drew
+every card's icon again from its mask, worked out pixel by pixel
+(the shell drew its icons through `draw_mask`, past the toolkit's kept set).
+It now draws them from the masks the toolkit works out once for each size
+([`badge.rs`](../../userland/capsule_desktop_shell/src/render/icons/badge.rs#L57 "art")),
+the same pixels: a press with ten windows in the strip (mean, ms, one core)
+
+| | 1024x768 | 1920x1080 | 3840x2160 |
+|---|---|---|---|
+| before | 1.93 | 3.46 | 5.72 |
+| after | 0.62 | 1.47 | 3.67 |
+
+and the same holds for the desktop's own icons.

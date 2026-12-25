@@ -16,17 +16,14 @@
 
 use crate::state::apps::LauncherIcon;
 use crate::state::Context;
-use nonos_toolkit::icons::{mask, IconId};
+use badge::Mark;
+use nonos_toolkit::icons::IconId;
 
 pub(super) mod badge;
 mod nonos_logo;
 
 pub fn draw_app_icon(ctx: &Context, x: u32, y: u32, icon: LauncherIcon, size: u32) {
-    badge::badge(ctx, x, y, size, icon_bytes(icon), ctx.palette.accent);
-}
-
-pub(super) fn icon_bytes(icon: LauncherIcon) -> &'static [u8] {
-    mask(icon_id(icon))
+    badge::badge(ctx, x, y, size, Mark::Id(icon_id(icon)), ctx.palette.accent);
 }
 
 pub(super) fn icon_id(icon: LauncherIcon) -> IconId {
@@ -55,14 +52,14 @@ pub(super) fn icon_id(icon: LauncherIcon) -> IconId {
 /// document glyph for regular files. Untiled, so the wallpaper shows through.
 pub fn draw_fs_icon(ctx: &Context, x: u32, y: u32, size: u32, is_dir: bool) {
     let id = if is_dir { IconId::FsFolder } else { IconId::FsFile };
-    badge::art(ctx, x, y, size, mask(id), ctx.palette.accent);
+    badge::art(ctx, x, y, size, Mark::Id(id), ctx.palette.accent);
 }
 
 /// An installed-tool tile from its own 96x96 glyph mask, in the same badge
 /// and cyan tile language as the desktop apps.
 #[cfg(feature = "desktop-dock")]
 pub fn draw_tool_icon(ctx: &Context, x: u32, y: u32, size: u32, glyph: &'static [u8]) {
-    badge::badge(ctx, x, y, size, glyph, ctx.palette.accent);
+    badge::badge(ctx, x, y, size, Mark::Bytes(glyph), ctx.palette.accent);
 }
 
 /// The real NØNOS logo, drawn as the top-left brand mark on the menu bar.

@@ -22,6 +22,7 @@ pub mod clock;
 pub mod desk;
 pub mod five;
 pub mod kernel;
+pub mod no_gpu;
 pub mod reference;
 pub mod run;
 pub mod scenes;
