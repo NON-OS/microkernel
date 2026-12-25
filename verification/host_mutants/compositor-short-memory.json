@@ -1,0 +1,38 @@
+[
+ {
+  "name": "window-short-of-memory-is-reaped",
+  "file": "userland/compositor/src/state/attach/mod.rs",
+  "old": "                true => Attached::Short,",
+  "new": "                true => Attached::Missing,",
+  "test": "short_memory",
+  "args": [],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "memory-note-said-every-frame",
+  "file": "userland/compositor/src/state/attach/short_note.rs",
+  "old": "        self.said_short = self.short > 0;",
+  "new": "        self.said_short = false;",
+  "test": "short_memory",
+  "args": [],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "opacity-read-skips-the-row-end",
+  "file": "userland/compositor/src/frame_pacer/compose.rs",
+  "old": "    runs.all(joined) && joined(rest)",
+  "new": "    let _ = rest;\n    runs.all(joined)",
+  "test": "opacity_read",
+  "args": [],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "opacity-read-skips-the-runs",
+  "file": "userland/compositor/src/frame_pacer/compose.rs",
+  "old": "    runs.all(joined) && joined(rest)",
+  "new": "    let _ = &mut runs;\n    joined(rest)",
+  "test": "opacity_read",
+  "args": [],
+  "crate": "userland/compositor_proofs"
+ }
+]

@@ -26,8 +26,13 @@
 //!
 //!     ten windows drag front 1920x1080: frame median 1.23 ms, 99th 2.34 ms, 1234567 px a frame
 //!
-//! at each size the most heap the compositor held past the apps' surfaces
-//! and the screen it scans out, which a booted one has mapped:
+//! at each size the first frame of the ten windows newly opened, each read
+//! whole for opacity, over one desk a scene:
+//!
+//!     ten windows 3840x2160: the first frame of ten new windows median 9.87 ms, worst 10.12 ms
+//!
+//! and the most heap the compositor held past the apps' surfaces and the
+//! screen it scans out, which a booted one has mapped:
 //!
 //!     ten windows 3840x2160: the compositor's own heap 31.7 MiB
 //!
@@ -75,20 +80,23 @@ const SIZES: [(u32, u32); 2] = [(1920, 1080), (3840, 2160)];
 fn main() {
     let frames = std::env::args().nth(1).and_then(|n| n.parse().ok()).unwrap_or(240u32);
     for (w, h) in SIZES {
-        let mut own = 0;
+        let (mut own, mut firsts) = (0, Vec::new());
         for kind in Kind::ALL {
             let clock = Clock::new();
             PEAK.store(LIVE.load(Relaxed), Relaxed);
             let base = LIVE.load(Relaxed);
             let mut d = desk_of(w, h, WINDOWS);
-            d.frame(&clock);
+            firsts.push(d.frame(&clock));
             // What the compositor held past the apps' surfaces and the
             // screen it scans out, which a booted one has mapped: taken each
-            // frame, against the surfaces as they stand for it.
+            // frame, against the surfaces as they stand for it. The peak is
+            // taken from after the apps' step, so a surface an app makes
+            // anew before its old one is let go, as a resize does, is the
+            // app's, not the compositor's.
             let recs: Vec<_> = (0..frames)
                 .map(|i| {
-                    PEAK.store(LIVE.load(Relaxed), Relaxed);
                     step_of(&mut d, kind, i, WINDOWS);
+                    PEAK.store(LIVE.load(Relaxed), Relaxed);
                     let rec = d.frame(&clock);
                     let outside = d.kernel.bytes() + d.scanout.capacity() * 4;
                     own = own.max(PEAK.load(Relaxed) - base - outside as isize);
@@ -104,6 +112,14 @@ fn main() {
                 p99 as f64 / 1e6,
             );
         }
+        // The first frame of each desk: ten windows that have just opened,
+        // each read whole for opacity and composed.
+        let (f50, f99) = spread(&firsts, |s| s.total);
+        println!(
+            "ten windows {w}x{h}: the first frame of ten new windows median {:.2} ms, worst {:.2} ms",
+            f50 as f64 / 1e6,
+            f99 as f64 / 1e6,
+        );
         let mib = own as f64 / (1 << 20) as f64;
         println!("ten windows {w}x{h}: the compositor's own heap {mib:.1} MiB");
     }
