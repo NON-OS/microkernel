@@ -24,6 +24,7 @@
 extern crate alloc;
 
 pub mod desk;
+pub mod job_probe;
 pub mod refused;
 
 #[path = "../../capsule_about/src/about/mod.rs"]

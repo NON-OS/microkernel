@@ -14,35 +14,36 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::command::output::Output;
-use crate::jobs::JobTable;
-use crate::term::util::{copy_into, format_u64};
+//! `bg [id]`: let a job Ctrl+Z paused run on behind the prompt. With no id,
+//! the last job paused.
 
-// Every job in this shell already runs cooperatively as soon as it's
-// submitted (there is no Ctrl-Z stop/resume), so `bg` has nothing to do
-// beyond confirming that fact for a valid job id.
-pub fn run(out: &mut Output<'_>, jobs: &JobTable, argv: &[&[u8]]) {
-    if argv.len() < 2 {
-        out.writeln(b"usage: bg <id>");
-        return;
-    }
-    let id = match core::str::from_utf8(argv[1]).ok().and_then(|s| s.parse::<u32>().ok()) {
-        Some(id) => id,
-        None => {
-            out.writeln(b"bg: invalid job id");
-            return;
-        }
+use super::pick::{pick, Picked};
+use crate::command::output::Output;
+use crate::jobs::{job_said, resume, JobState};
+use crate::term::state::State;
+
+fn err(state: &mut State, msg: &[u8]) {
+    Output::new(&mut state.scrollback).writeln(msg);
+    state.last_status = 1;
+}
+
+pub fn run(state: &mut State, argv: &[&[u8]]) {
+    let id = match pick(state, argv, "bg") {
+        Picked::Job(id) => id,
+        Picked::Said(msg) => return err(state, &msg),
     };
-    if jobs.get(id).is_none() {
-        out.writeln(b"bg: no such job");
-        return;
+    let Some(job) = state.jobs.get(id) else { return };
+    match job.state {
+        JobState::Done => {
+            return err(state, alloc::format!("bg: job {id} has already ended").as_bytes())
+        }
+        JobState::Running => return err(state, &job_said::already_behind(id)),
+        JobState::Paused => {}
     }
-    let mut line = [0u8; 40];
-    let mut n = 0;
-    n += copy_into(&mut line[n..], b"job ");
-    let mut num = [0u8; 20];
-    let nk = format_u64(id as u64, &mut num);
-    n += copy_into(&mut line[n..], &num[..nk]);
-    n += copy_into(&mut line[n..], b" already running");
-    out.writeln(&line[..n]);
+    if !resume(state, id) {
+        return err(state, &job_said::would_not_go_on("bg", id));
+    }
+    let line = state.jobs.get(id).map(|j| job_said::behind(id, &j.cmdline)).unwrap_or_default();
+    Output::new(&mut state.scrollback).writeln(&line);
+    state.last_status = 0;
 }

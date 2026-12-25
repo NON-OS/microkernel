@@ -19,11 +19,7 @@ pub(crate) const JOBS: &[(&[u8], &[u8], &[u8])] = &[
     (b"type", b"type <name...>", b"say which of the four routes a name runs through"),
     (b"which", b"which <name...>", b"the same as type"),
     (b"history", b"history", b"the commands this session has run"),
-    (b"jobs", b"jobs", b"what is running in the background"),
-    (b"fg", b"fg <id>", b"bring a job to the foreground"),
-    (
-        b"bg",
-        b"bg <id>",
-        b"say that a job runs on; nothing is ever stopped, so every job already runs behind",
-    ),
+    (b"jobs", b"jobs", b"each job, running, paused by Ctrl+Z, or done"),
+    (b"fg", b"fg [id]", b"bring a job to the front, going on if Ctrl+Z paused it"),
+    (b"bg", b"bg [id]", b"let a job Ctrl+Z paused run on behind the prompt"),
 ];

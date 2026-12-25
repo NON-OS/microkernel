@@ -45,6 +45,7 @@ mod paste_clean;
 mod paste_clipboard;
 pub mod paste_lines;
 mod paste_program;
+mod pause_key;
 mod print_started;
 mod readline;
 mod run_line;

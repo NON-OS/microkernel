@@ -31,8 +31,14 @@ use super::work::{step, JobWork};
 // a Linux app with a window of its own, asks for no repaint, which would
 // draw the whole window again every tick for as long as the app runs.
 pub fn pump(state: &mut State) -> bool {
-    let ids: Vec<u32> =
-        state.jobs.iter().filter(|j| j.state == JobState::Running).map(|j| j.id).collect();
+    // A paused program is still asked whether it ended (a nonblocking wait),
+    // so one killed while paused is reported; paused slices are not stepped.
+    let stepped = |j: &&super::table::JobRecord| match j.state {
+        JobState::Running => true,
+        JobState::Paused => matches!(j.work, JobWork::ExternalStage { .. }),
+        JobState::Done => false,
+    };
+    let ids: Vec<u32> = state.jobs.iter().filter(stepped).map(|j| j.id).collect();
     if ids.is_empty() {
         return false;
     }

@@ -17,6 +17,7 @@
 mod bg;
 mod fg;
 mod list;
+mod pick;
 
 pub use bg::run as run_bg;
 pub use fg::run as run_fg;
