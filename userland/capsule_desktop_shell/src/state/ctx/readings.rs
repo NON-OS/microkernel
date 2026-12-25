@@ -42,6 +42,8 @@ pub struct Readings {
     /// Whether the desktop follows the canvas to a new size now
     /// (server/canvas.rs).
     pub canvas: crate::state::canvas_follow::CanvasFollow,
+    /// Whether the machine was hot at the last tick (heat_text.rs).
+    pub was_hot: Option<bool>,
     /// The headphone jack the audio service last reported
     /// (server/jack_follow.rs), and when it may next be asked.
     pub jack: crate::state::volume::JackWatch,
@@ -72,6 +74,7 @@ impl Readings {
             frame_trace: false,
             status_said: None,
             canvas: crate::state::canvas_follow::CanvasFollow::default(),
+            was_hot: None,
             jack: crate::state::volume::JackWatch::new(),
             jack_gap: crate::state::quiet_gap::QuietGap::new(),
             sound: None,

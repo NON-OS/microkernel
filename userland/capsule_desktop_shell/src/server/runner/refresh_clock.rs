@@ -34,6 +34,7 @@ pub(super) fn refresh_clock(ctx: &mut Context) {
     ctx.readings.net_was_online = net_now;
     ctx.readings.net_no_internet = net_now && net_reach::no_internet();
     super::say_status::say_status(ctx);
+    hot_notice(ctx);
     crate::server::handlers::lid::tell(ctx);
     // paint_chrome redraws the whole overlay backing, but only the top bar's
     // pixels actually change each second. Damage just that strip, and show
@@ -55,6 +56,17 @@ pub(super) fn refresh_clock(ctx: &mut Context) {
         let rid = ctx.issue_request_id();
         let _ = push_damage_commit(ctx.ports.compositor_port, rid, x, y, w, h);
     }
+}
+
+/// The notice once the machine turns hot (state/indicators/heat_text.rs).
+fn hot_notice(ctx: &mut Context) {
+    use crate::state::indicators::heat_text::{says_hot, Heat, NOTICE};
+    let hot = crate::state::indicators::battery::heat() != Heat::Cool;
+    if says_hot(ctx.readings.was_hot, hot) && notify_gate::shows(NotifyLevel::Warn) {
+        let now = crate::server::toast_clock::now();
+        ctx.toasts.replace(NOTICE, NotifyLevel::Warn, now, |t| t == NOTICE);
+    }
+    ctx.readings.was_hot = Some(hot);
 }
 
 /*
