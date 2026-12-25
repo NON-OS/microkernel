@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The fs builtins' whole-file read: the real caller, slurp and cat.
+//! The fs builtins over the stand-in vfs: the real caller, slurp and cat,
+//! cd, rm, cp, mv and ls.
 
 #[path = "../../../capsule_terminal/src/command/builtin/fs/caller.rs"]
 mod caller;
@@ -22,15 +23,40 @@ mod caller;
 pub mod cat;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/cd.rs"]
 pub mod cd;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/cp.rs"]
+pub mod cp;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/fs_said.rs"]
 mod fs_said;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/mv.rs"]
+pub mod mv;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/read_file.rs"]
 mod read_file;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/rm.rs"]
 pub mod rm;
 
+#[path = "../../../capsule_terminal/src/command/builtin/fs"]
+mod ls_files {
+    pub mod ls;
+    mod ls_date;
+    mod ls_dots;
+    mod ls_emit;
+    mod ls_flags;
+    mod ls_list;
+    mod ls_long;
+    mod ls_meta;
+    mod ls_missing;
+    mod ls_num;
+    mod ls_order;
+    mod ls_total;
+
+    use super::{abspath, fs_said, pid};
+}
+pub use ls_files::ls::ls;
+
 #[path = "fs_tests.rs"]
 mod fs_tests;
+#[path = "names_tests.rs"]
+mod names_tests;
 #[path = "said_tests.rs"]
 mod said_tests;
 

@@ -121,14 +121,21 @@ fn the_commands_say_their_refusals_through_strerror() {
     let rm = include_str!("../../../capsule_terminal/src/command/builtin/fs/rm.rs");
     let read = include_str!("../../../capsule_terminal/src/command/builtin/fs/read_file.rs");
     let list = include_str!("../../../capsule_terminal/src/command/builtin/fs/ls_list.rs");
-    assert!(cd.contains("writeln(&said(b\"cd\", target, why))"));
+    assert!(cd.contains("writeln(&said(b\"cd\", &shown(target), why))"));
     assert!(cd.contains("Err(told) => told_words(told, vfs::errmsg),"));
-    assert!(rm.contains("writeln(&cannot(b\"rm\", b\"remove\", arg, why))"));
+    assert!(rm.contains("let line = cannot(b\"rm\", b\"remove\", &shown(arg), why);"));
     assert_eq!(rm.matches("told_words(").count(), 3, "rmdir, unlink and the stat");
-    assert!(read.contains("writeln(&said(cmd, arg, why))"));
+    assert!(read.contains("writeln(&said(cmd, &shown(arg), why))"));
     assert!(read.contains("Err(ReadFailed::Refused(status)) => strerror(status),"));
     assert!(read.contains("Err(ReadFailed::Unread(told)) => told_words(told, vfs::errmsg),"));
-    for (name, src) in [("cd", cd), ("rm", rm), ("read_file", read), ("ls_list", list)] {
+    let cp = include_str!("../../../capsule_terminal/src/command/builtin/fs/cp.rs");
+    let mv = include_str!("../../../capsule_terminal/src/command/builtin/fs/mv.rs");
+    for src in [cp, mv] {
+        assert!(src.contains("let why = told_words(told, vfs::errmsg);"));
+    }
+    let all =
+        [("cd", cd), ("rm", rm), ("read_file", read), ("ls_list", list), ("cp", cp), ("mv", mv)];
+    for (name, src) in all {
         assert!(
             !src.contains(".as_bytes())") && !src.contains("format_u64"),
             "{name} says a raw message or a number"

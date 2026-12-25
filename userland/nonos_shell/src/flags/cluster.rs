@@ -45,7 +45,7 @@ pub(super) fn cluster<'a>(
             return Ok(i);
         }
         if !spec.bools.contains(&c) {
-            return Err(unknown(spec, c));
+            return Err(unknown(spec, &body[j - 1..]));
         }
         out.seen.push(c);
     }

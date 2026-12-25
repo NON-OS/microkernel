@@ -17,6 +17,7 @@
 //! Remove files and directories. A directory needs -r; -f swallows errors.
 
 use nonos_app_skeleton::clients::vfs;
+use nonos_shell::edit::shown::shown;
 
 use super::fs_said::{cannot, strerror, told_words, ENOENT};
 use super::{abspath, pid};
@@ -52,7 +53,8 @@ pub fn rm(state: &mut State, argv: &[&[u8]]) {
         };
         if let Err(why) = res {
             if !force {
-                Output::new(&mut state.scrollback).writeln(&cannot(b"rm", b"remove", arg, why));
+                let line = cannot(b"rm", b"remove", &shown(arg), why);
+                Output::new(&mut state.scrollback).writeln(&line);
             }
         }
     }

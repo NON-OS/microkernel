@@ -24,3 +24,6 @@ pub mod flags {
     pub mod parse;
     pub mod spec;
 }
+
+/// How the flag errors show a name, from the library itself.
+pub use nonos_shell::edit;

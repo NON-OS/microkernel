@@ -35,3 +35,5 @@ nonos_git = { path = "../nonos_git" }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 # The one product token a pull sends, as the capsule links it.
 nonos_user_agent = { path = "../nonos_user_agent" }
+# How a flag error shows a name (nonos_shell::edit::shown), for tests/flags_host.
+nonos_shell = { path = "../nonos_shell" }

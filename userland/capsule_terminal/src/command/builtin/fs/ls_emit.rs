@@ -15,9 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Filter, sort and print one directory's entries, returning the subdirectory
-//! paths so `-R` can queue them.
+//! paths so `-R` can queue them. Each name is printed as a line shows it
+//! (nonos_shell::edit::shown) and queued as its bytes.
 
 use alloc::vec::Vec;
+
+use nonos_shell::edit::shown::shown;
 
 use super::ls_dots::{dot_names, dot_rows};
 use super::ls_flags::LsFlags;
@@ -42,7 +45,7 @@ pub fn emit(
     let dots = dot_names(base, flags.all);
     let mut out = Output::new(&mut state.scrollback);
     if header {
-        let mut line = base.to_vec();
+        let mut line = shown(base);
         line.push(b':');
         out.writeln(&line);
     }
@@ -51,7 +54,7 @@ pub fn emit(
         let leading = dot_rows(&dots);
         for row in leading.iter().chain(rows.iter()) {
             if row.is_dir {
-                out.writeln_dir(&long_prefix(row, flags.human), &row.name);
+                out.writeln_dir(&long_prefix(row, flags.human), &shown(&row.name));
             } else {
                 out.writeln(&long_row(row, flags.human));
             }
@@ -59,9 +62,9 @@ pub fn emit(
     } else {
         for name in dots.iter().chain(ordered.iter()) {
             if name.last() == Some(&b'/') {
-                out.writeln_dir(b"", name);
+                out.writeln_dir(b"", &shown(name));
             } else {
-                out.writeln(name);
+                out.writeln(&shown(name));
             }
         }
     }

@@ -25,7 +25,7 @@ pub mod vfs {
     // fails (here, no file), and a file longer than max_bytes handed back
     // cut to max_bytes, Ok, since the real loop stops there. write_file,
     // mkdir, stat_full, list_paths, unlink, chmod and VfsStream answer from
-    // the same store.
+    // the same store; copy and rename move a file and write down each ask.
     use std::cell::RefCell;
     use std::collections::BTreeMap;
 
@@ -37,6 +37,7 @@ pub mod vfs {
         static DIRS: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
         static UNREAD: RefCell<BTreeMap<Vec<u8>, i32>> = const { RefCell::new(BTreeMap::new()) };
         static WRITES: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
+        static MOVES: RefCell<Vec<(&'static str, Vec<u8>, Vec<u8>)>> = const { RefCell::new(Vec::new()) };
     }
 
     pub fn read_file(_owner: u32, path: &[u8], max_bytes: u32) -> Result<Vec<u8>, &'static str> {
@@ -99,6 +100,9 @@ pub mod vfs {
     }
 
     pub fn stat_full(_owner: u32, path: &[u8]) -> Result<(u64, bool, u64, bool), &'static str> {
+        if DIRS.with(|d| d.borrow().iter().any(|p| p == path)) {
+            return Ok((0, true, 0, false));
+        }
         FILES.with(|f| match f.borrow().get(path) {
             Some(data) => Ok((data.len() as u64, false, 0, false)),
             None => Err("vfs stat failed"),
@@ -107,6 +111,66 @@ pub mod vfs {
 
     pub fn list_paths(_owner: u32, _prefix: &[u8]) -> Result<Vec<String>, &'static str> {
         Ok(Vec::new())
+    }
+
+    /// Why a listing failed, as the real client tells it.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum ListFail {
+        Status(i32),
+        Local(&'static str),
+    }
+
+    /// Every path under `prefix`, a directory's with a `/` after it; a
+    /// prefix the store refuses with its status. As the real client, a
+    /// name that is not UTF-8 makes the whole listing malformed.
+    pub fn list_paths_why(_owner: u32, prefix: &[u8]) -> Result<Vec<String>, ListFail> {
+        if prefix.len() > 255 {
+            return Err(ListFail::Local("vfs path invalid"));
+        }
+        if let Some(status) = refused(prefix) {
+            return Err(ListFail::Status(status));
+        }
+        let mut under: Vec<Vec<u8>> = FILES.with(|f| f.borrow().keys().cloned().collect());
+        under.extend(
+            DIRS.with(|d| d.borrow().iter().map(|p| [p, &b"/"[..]].concat()).collect::<Vec<_>>()),
+        );
+        under.retain(|p| p.starts_with(prefix) && p.len() > prefix.len());
+        under.sort();
+        under
+            .into_iter()
+            .map(|p| String::from_utf8(p).map_err(|_| ListFail::Local("vfs list malformed")))
+            .collect()
+    }
+
+    /// Each copy and rename asked for, the paths as sent.
+    pub fn moves() -> Vec<(&'static str, Vec<u8>, Vec<u8>)> {
+        MOVES.with(|m| std::mem::take(&mut *m.borrow_mut()))
+    }
+
+    /// Copy or rename `src` to `dst`, as the real client checks each path
+    /// and the store answers.
+    fn moved(verb: &'static str, src: &[u8], dst: &[u8], keep: bool) -> Result<(), &'static str> {
+        if src.is_empty() || src.len() > 255 || dst.is_empty() || dst.len() > 255 {
+            return Err("vfs path invalid");
+        }
+        MOVES.with(|m| m.borrow_mut().push((verb, src.to_vec(), dst.to_vec())));
+        if let Some(status) = refused(src).or_else(|| refused(dst)) {
+            return Err(errmsg(status));
+        }
+        let data = FILES.with(|f| f.borrow().get(src).cloned()).ok_or(errmsg(-2))?;
+        if !keep {
+            FILES.with(|f| f.borrow_mut().remove(src));
+        }
+        put(dst, data);
+        Ok(())
+    }
+
+    pub fn copy(_owner: u32, src: &[u8], dst: &[u8], _recursive: bool) -> Result<(), &'static str> {
+        moved("copy", src, dst, true)
+    }
+
+    pub fn rename(_owner: u32, src: &[u8], dst: &[u8]) -> Result<(), &'static str> {
+        moved("rename", src, dst, false)
     }
 
     pub fn unlink(_owner: u32, path: &[u8]) -> Result<(), &'static str> {
