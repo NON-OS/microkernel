@@ -37,6 +37,8 @@ impl Panel {
         if req.op == OP_PAIR {
             (self.window_from_ms, self.window_closed) = (Some(now_ms), false);
             self.passkey_asked = false;
+            (self.paired, self.said_paired) = (false, false);
+            (self.asked_from_ms, self.said_stuck) = (None, false);
         }
     }
 }

@@ -73,7 +73,7 @@ pub fn pairing_news(p: &mut Panel) -> Option<(&'static str, &'static str)> {
         p.said_failed = Some(f);
         return Some(failed_line(f, p.passkey_asked));
     }
-    if p.window_closed && !p.said_closed {
+    if p.window_closed && !p.said_closed && !p.paired {
         p.said_closed = true;
         return Some(("", WINDOW_CLOSED_SAID));
     }

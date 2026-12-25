@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::settings::schema::rows::{Live, Tone};
+use crate::settings::schema::rows::{BtLive, Live, Tone};
 use crate::settings::state::audio_output;
 use crate::settings::state::clock;
 use crate::settings::state::machine_key::said;
@@ -110,6 +110,7 @@ pub fn note(state: &State, live: Live) -> Option<&'static str> {
         Live::Clock => Some(clock::said(state.clock).2),
         Live::LinkState => link_note(state),
         Live::WifiJoin => join_note(state),
+        Live::Bt(BtLive::Failed) => super::live_bt_pair::failed_note(&state.bt),
         _ => None,
     }
 }
