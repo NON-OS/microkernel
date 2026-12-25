@@ -20,7 +20,7 @@ use nonos_libc::mk_time_millis;
 
 use crate::stream::StreamStage;
 
-use crate::manager::{availability, Availability, Bootstrap};
+use crate::manager::{availability, settled, Availability, Bootstrap};
 use crate::manager::{
     circuit_tick, directory_tick, link_tick, onion_tick, pump_tick, retire_tick, sendme_tick,
     Manager,
@@ -103,8 +103,8 @@ pub fn wait_ms(state: &Manager) -> u64 {
 }
 
 /// How long the serve loop waits for a request at uptime `now_ms`: as
-/// `wait_ms`, or, cold with nothing in flight, until the next directory
-/// sweep (`cold_idle`).
+/// `wait_ms`; up with nothing to do, a second (`settled_idle`); or, cold
+/// with nothing in flight, until the next directory sweep (`cold_idle`).
 pub fn loop_wait_ms(state: &Manager, now_ms: u64) -> u64 {
     let cold = state.bootstrap == Bootstrap::Cold
         && state.dir.job.is_none()
@@ -112,7 +112,8 @@ pub fn loop_wait_ms(state: &Manager, now_ms: u64) -> u64 {
         && state.circuits.is_empty()
         && state.streams.is_empty()
         && state.onion.is_empty();
-    super::cold_idle::wait(cold, now_ms, state.retry_after, wait_ms(state))
+    let idle = super::settled_idle::wait(settled(state, now_ms / 1000), wait_ms(state));
+    super::cold_idle::wait(cold, now_ms, state.retry_after, idle)
 }
 
 /*
