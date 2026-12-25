@@ -21,7 +21,7 @@ use crate::browser::fetch::deadline::read_ms;
 use crate::browser::fetch::tls;
 use crate::browser::fetch::types::{Fetch, Phase};
 use crate::browser::fetch::wire::Wire;
-use crate::browser::http::response::{has_headers, is_complete};
+use crate::browser::http::response::{ends_at_close, is_complete};
 use crate::browser::net::drain::drain;
 
 /*
@@ -47,11 +47,11 @@ pub(in crate::browser::fetch) fn read_body<W: Wire>(
         f.received += read.got;
     }
     let secure = f.tls.is_some();
-    let (headed, whole, close) = if secure {
+    let (unframed, whole, close) = if secure {
         let Some(plain) = tls::plain(f) else { return f.stop("tls record failed") };
-        (has_headers(plain), is_complete(plain), read.closed.then(|| at_close(plain)))
+        (ends_at_close(plain), is_complete(plain), read.closed.then(|| at_close(plain)))
     } else {
-        (has_headers(&f.buf), is_complete(&f.buf), read.closed.then(|| at_close(&f.buf)))
+        (ends_at_close(&f.buf), is_complete(&f.buf), read.closed.then(|| at_close(&f.buf)))
     };
     if secure && tls::broken(f) {
         return f.stop("tls record failed");
@@ -69,7 +69,11 @@ pub(in crate::browser::fetch) fn read_body<W: Wire>(
             Some(code) => f.stop(code),
             None => closed(f, close, end),
         }
-    } else if headed && read.got == 0 && w.now_ms().wrapping_sub(f.progress_ms) > b.idle_ms {
+    } else if unframed && read.got == 0 && w.now_ms().wrapping_sub(f.progress_ms) > b.idle_ms {
+        /* Only a response with no framing ends on quiet: one that gave
+         * its length or chunks waits for its last byte, or for its silent
+         * budget to say it stalled. On a lossy link a resend waits a
+         * second and more, and the page was cut where the quiet fell. */
         f.phase = end;
     }
 }

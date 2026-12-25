@@ -32,12 +32,14 @@ pub fn retryable_error(msg: &str) -> bool {
 }
 
 /// Whether a navigation that failed with `msg` is tried again. Never one
-/// that failed a security check, and never a form sent with POST once its
-/// request may have reached the server: the server may already have acted
-/// on it, and a second submission would act twice (RFC 9110 9.2.2). A POST
-/// that failed before its request left is tried again as the POST it was.
-pub fn retry_nav(msg: &str, post: bool, requested: bool) -> bool {
+/// that failed a security check, and never once its request may have
+/// left (`requested`), GET or POST: no request is sent twice without the
+/// person asking, as a server may already have acted on it (RFC 9110
+/// 9.2.2) and on a slow link each repeat costs the wait again. One that
+/// failed before its request left, a connection never made, is tried
+/// again as the request it was; a reload is the person's to ask.
+pub fn retry_nav(msg: &str, requested: bool) -> bool {
     retryable_error(msg)
         && !crate::browser::fetch::security_error::security_error(msg)
-        && !(post && requested)
+        && !requested
 }
