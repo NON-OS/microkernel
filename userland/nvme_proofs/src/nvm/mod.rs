@@ -70,6 +70,8 @@ mod submit;
 mod transfer;
 #[path = "../../../capsule_driver_nvme/src/nvm/wait.rs"]
 mod wait;
+#[cfg(test)]
+mod zero_tests;
 
 pub(crate) use constants::IO_QID;
 pub use constants::{MAX_SECTORS, SECTOR_SIZE};
