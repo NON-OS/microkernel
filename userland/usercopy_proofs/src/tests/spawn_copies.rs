@@ -71,6 +71,18 @@ fn a_copy_the_heap_cannot_hold_is_enomem_and_holds_nothing() {
 }
 
 #[test]
+fn a_copy_at_its_bound_is_taken_whole() {
+    let _alone = BIG.lock().unwrap_or_else(|e| e.into_inner());
+    let _space = space(44);
+    for kind in [Artifact::Cert, Artifact::Manifest, Artifact::Trailer, Artifact::Args] {
+        let max = kind.max();
+        let kept =
+            read_blob(kind, BASE, max as u32).unwrap_or_else(|e| panic!("{kind:?} at {max}: {e}"));
+        assert_eq!(kept.take(), Ok(user(BASE, max)), "{kind:?} at its bound");
+    }
+}
+
+#[test]
 fn an_image_is_copied_whole_across_its_pieces() {
     let _space = space(43);
     let len = (PAGES * PAGE - 300) as usize;
