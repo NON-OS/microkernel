@@ -17,6 +17,7 @@
 //! the eight little-endian words of `core::ipc::Msg`, and the caller and
 //! deadline every endpoint call takes.
 
+use super::errno_of::ERRNO_BADF;
 use crate::capabilities::calls::Caller;
 use crate::capabilities::core::deadline::{deadline as core_deadline, Deadline};
 use crate::capabilities::core::ipc::Msg;
@@ -79,7 +80,7 @@ pub(super) fn info_in(info: u64) -> Result<u32, i64> {
     validate_user_write(info, 16).map_err(|_| ERRNO_FAULT)?;
     let mut b = [0u8; 8];
     copy_from_user(info.saturating_add(8), &mut b).map_err(|_| ERRNO_FAULT)?;
-    u32::try_from(u64::from_le_bytes(b)).map_err(|_| ERRNO_INVAL)
+    u32::try_from(u64::from_le_bytes(b)).map_err(|_| ERRNO_BADF)
 }
 
 /// The badge at `info` and the slot a capability landed in after it.
