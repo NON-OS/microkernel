@@ -33,7 +33,7 @@ fn a_stopped_run_keeps_its_report_and_draws_it_last() {
         "discard_output(pid, boxed.as_deref_mut());",
         "out.program_ended();",
         "capture.interrupted(out);",
-        "out.writeln(b\"interrupted\");",
+        "out.writeln(said);",
         "super::box_wait::stopped(boxed, out, leave_modes)",
     ];
     let places: Vec<usize> = order.iter().map(|w| at(stop, w)).collect();

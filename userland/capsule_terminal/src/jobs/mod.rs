@@ -43,6 +43,7 @@ mod pump_shown;
 mod reap;
 mod stdin_cut;
 mod stdin_queue;
+pub mod stopped_said;
 mod submit;
 mod table;
 mod tool_redirect;

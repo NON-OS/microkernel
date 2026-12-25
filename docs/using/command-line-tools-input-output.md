@@ -47,7 +47,7 @@ Not tested in this release.
 
 ### Stopping a tool
 
-`Ctrl+C` sends SIGINT (2) to the tool in front and ends its job. The kernel ends a child its parent signals this way. The Terminal prints `^C` and `interrupted`, and `$?` becomes 130. With a redirect, nothing is written: the Terminal prints `<path>: not written: the program was interrupted`, and the file stays as it was before the command, empty after `>` and unchanged after `>>`.
+`Ctrl+C` sends SIGINT (2) to the tool in front and ends its job. The kernel ends a child its parent signals this way. The Terminal prints `^C` and then says which program it stopped, by the name it was run under, as `Stopped ping.`, and `$?` becomes 130. With a redirect, nothing is written: the Terminal prints `<path>: not written: the program was stopped`, and the file stays as it was before the command, empty after `>` and unchanged after `>>`.
 
 ### 64 words per command
 

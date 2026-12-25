@@ -47,6 +47,12 @@ pub mod dev_refused;
 #[cfg(test)]
 #[path = "../../nonos_dev/src/words.rs"]
 pub mod dev_words;
+/* The line Ctrl+C leaves when it stops a program. */
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/jobs/stopped_said.rs"]
+pub mod stopped_said;
+#[cfg(test)]
+mod stopped_said_tests;
 
 #[cfg(test)]
 mod agentproof_job_sweep_tests;
