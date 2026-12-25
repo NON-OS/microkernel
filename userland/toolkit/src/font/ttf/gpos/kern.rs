@@ -27,9 +27,19 @@ use super::pair::pair_x;
  * cache, whose clearing is when page faces are freed. */
 const MAX_FACES: usize = 16;
 
+/* Each face also remembers the kerning of the pairs it was asked for, in
+ * font units: one pair walks every lookup's subtables and their coverage
+ * and class tables, and text asks for the same pairs on every line. */
+const PAIRS: usize = 512;
+
 type Lookups = Vec<Vec<usize>>;
 
-static FACES: Mutex<Vec<(usize, usize, Lookups)>> = Mutex::new(Vec::new());
+struct Kerns {
+    lookups: Lookups,
+    pairs: Vec<Option<(u32, i32)>>,
+}
+
+static FACES: Mutex<Vec<(usize, usize, Kerns)>> = Mutex::new(Vec::new());
 
 /// The kerning between `a` and `b` in px: the face's GPOS kern lookups
 /// when it has them (each lookup's first covering subtable, summed over
@@ -48,20 +58,31 @@ pub(in crate::font::ttf) fn kern_px<F: Font, S: ScaleFont<F>>(
             if faces.len() >= MAX_FACES {
                 faces.remove(0);
             }
-            faces.push((key.0, key.1, kern_lookups(d)));
+            let k = Kerns { lookups: kern_lookups(d), pairs: alloc::vec![None; PAIRS] };
+            faces.push((key.0, key.1, k));
             faces.len() - 1
         }
     };
-    if faces[i].2.is_empty() {
+    let k = &mut faces[i].2;
+    if k.lookups.is_empty() {
         drop(faces);
         return sf.kern(a, b);
     }
-    let units: i32 = faces[i]
-        .2
-        .iter()
-        .filter_map(|subs| subs.iter().find_map(|&s| pair_x(d, s, a.0, b.0)))
-        .map(i32::from)
-        .sum();
+    let pair = (u32::from(a.0) << 16) | u32::from(b.0);
+    let at = (pair.wrapping_mul(0x9E37_79B1) >> 23) as usize % PAIRS;
+    let units = match k.pairs[at] {
+        Some((p, u)) if p == pair => u,
+        _ => {
+            let u: i32 = k
+                .lookups
+                .iter()
+                .filter_map(|subs| subs.iter().find_map(|&s| pair_x(d, s, a.0, b.0)))
+                .map(i32::from)
+                .sum();
+            k.pairs[at] = Some((pair, u));
+            u
+        }
+    };
     units as f32 * sf.h_scale_factor()
 }
 
