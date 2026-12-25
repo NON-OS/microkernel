@@ -83,7 +83,7 @@ fn steps() -> Outcome {
             gave_up(b, e);
             Outcome::Pending(Some(e))
         }
-        Step::Off(why, (i, g)) => Outcome::Off(told(why, &g, ended(i))),
+        Step::Off(why, (i, g)) => Outcome::Off(told(why, &g, ended(i, g.state.pid()))),
         Step::Caller(e) => Outcome::Caller(e),
         Step::NoBootDisk(other) => Outcome::NoBootDisk(other.map(|(b, (p, t)): (_, At)| (b, p, t))),
     }
@@ -93,8 +93,10 @@ fn driver(i: usize, g: &Driven) -> Driver {
     if !g.built {
         return Driver::NotBuilt;
     }
+    // Read before the liveness check, which clears it once the driver left.
+    let spawned = g.state.pid();
     if g.state.is_alive() {
         return Driver::Alive;
     }
-    ended(i).map_or(Driver::NotYet, |e| Driver::Ended(e.end))
+    ended(i, spawned).map_or(Driver::NotYet, |e| Driver::Ended(e.end))
 }

@@ -16,37 +16,36 @@
 
 //! The last end of each driver the boot disk is looked for behind, written
 //! on the exit path (process/exit/end_note.rs) by the name the driver runs
-//! under. It is kept apart from the state the client keeps, so a driver
-//! that exits before its spawn records its pid still leaves its end, and a
-//! later start never clears it. Atomics only: the exit path takes no lock.
+//! under. It is kept apart from the state
+//! the client keeps, so a driver that exits before its spawn records its
+//! pid still leaves its end, and a later start never clears it. Atomics
+//! only: the exit path takes no lock. An end is read only once it is bound
+//! to the pid init spawned (end_word.rs).
 
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
 use super::boot_class::End;
 use super::boot_groups::{count, group, MAX_GROUPS};
+use super::end_word::{believed, end_of, pack, unpack, Codes, Rec};
 use crate::process::exit::end_rule::{EXIT_ABSENT, EXIT_EMPTY, EXIT_GAVE_UP};
 
 struct Slot {
-    pid: AtomicU32,
-    generation: AtomicU64,
-    /// VALID, SIGNAL and the status in the low 32 bits, stored last.
+    /// The end, packed (end_word.rs).
     end: AtomicU64,
+    /// The pid of the end once it was seen to be the spawned one.
+    bound: AtomicU32,
 }
 
-const VALID: u64 = 1 << 33;
-const SIGNAL: u64 = 1 << 32;
+static SLOTS: [Slot; MAX_GROUPS] =
+    [const { Slot { end: AtomicU64::new(0), bound: AtomicU32::new(0) } }; MAX_GROUPS];
 
-static SLOTS: [Slot; MAX_GROUPS] = [const {
-    Slot { pid: AtomicU32::new(0), generation: AtomicU64::new(0), end: AtomicU64::new(0) }
-}; MAX_GROUPS];
+const CODES: Codes = Codes { absent: EXIT_ABSENT, empty: EXIT_EMPTY, gave_up: EXIT_GAVE_UP };
 
-/// One recorded end: how, the pid that ended, and the start count its
-/// state held then.
+/// One believed end: how, and the pid that ended.
 #[derive(Clone, Copy)]
 pub(super) struct Ended {
     pub end: End,
     pub pid: u32,
-    pub generation: u64,
 }
 
 /// From the exit path: `name` ended with `status`. Any other name is not a
@@ -55,34 +54,29 @@ pub fn driver_ended(name: &str, pid: u32, status: i32, by_signal: bool) {
     let Some(i) = (0..count()).find(|&i| group(i).is_some_and(|g| g.name == name)) else {
         return;
     };
-    let (Some(slot), Some(g)) = (SLOTS.get(i), group(i)) else { return };
-    slot.pid.store(pid, Ordering::Release);
-    slot.generation.store(g.state.generation(), Ordering::Release);
-    let status = u64::from(u32::from_ne_bytes(status.to_ne_bytes()));
-    let signal = if by_signal { SIGNAL } else { 0 };
-    slot.end.store(VALID | signal | status, Ordering::Release);
+    let rec = Rec { pid, status, by_signal };
+    write(i, rec, group(i).map_or(0, |g| g.state.pid()));
 }
 
-/// The last end of group `i`'s driver, if it ever ended.
-pub(super) fn ended(i: usize) -> Option<Ended> {
+fn write(i: usize, rec: Rec, spawned: u32) {
+    let Some(slot) = SLOTS.get(i) else { return };
+    slot.end.store(pack(rec), Ordering::Release);
+    if rec.pid != 0 && rec.pid == spawned {
+        slot.bound.store(rec.pid, Ordering::Release);
+    }
+}
+
+/// The last end of group `i`'s driver, if it ever ended as the driver init
+/// spawned; `spawned` is the pid its state holds now, read before any
+/// liveness check clears it.
+pub(super) fn ended(i: usize, spawned: u32) -> Option<Ended> {
     let slot = SLOTS.get(i)?;
-    let word = slot.end.load(Ordering::Acquire);
-    if word & VALID == 0 {
+    let rec = unpack(slot.end.load(Ordering::Acquire))?;
+    if !believed(&rec, spawned, slot.bound.load(Ordering::Acquire)) {
         return None;
     }
-    let low = u32::try_from(word & u64::from(u32::MAX)).ok()?;
-    let status = i32::from_ne_bytes(low.to_ne_bytes());
-    let end = end_of(status, word & SIGNAL != 0);
-    let pid = slot.pid.load(Ordering::Acquire);
-    Some(Ended { end, pid, generation: slot.generation.load(Ordering::Acquire) })
-}
-
-fn end_of(status: i32, by_signal: bool) -> End {
-    match status {
-        _ if by_signal => End::Fault,
-        EXIT_ABSENT => End::Absent,
-        EXIT_EMPTY => End::Empty,
-        EXIT_GAVE_UP => End::GaveUp,
-        other => End::Other(other),
+    if rec.pid != 0 && rec.pid == spawned {
+        slot.bound.store(rec.pid, Ordering::Release);
     }
+    Some(Ended { end: end_of(rec.status, rec.by_signal, &CODES), pid: rec.pid })
 }

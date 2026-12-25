@@ -22,7 +22,7 @@
 
 #[allow(dead_code)]
 #[path = "../../../../src/process/exit/end_rule.rs"]
-mod end_rule;
+pub(crate) mod end_rule;
 
 #[cfg(test)]
 mod tests {

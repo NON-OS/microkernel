@@ -35,7 +35,7 @@ fn each_group_is_fed_as_its_census_and_driver_say() {
         "let rows = g.rows().filter(|&b| !super::data_drive::is_data_drive(b));",
         "let rows = rows.map(move |b| (b, row(b, boot, serving)));",
         "Group { at: (i, g), class, departed: census == Census::Departed, rows }",
-        "Step::Off(why, (i, g)) => Outcome::Off(told(why, &g, ended(i))),",
+        "Step::Off(why, (i, g)) => Outcome::Off(told(why, &g, ended(i, g.state.pid()))),",
     ];
     for f in fed {
         assert!(walk.contains(&code(f)), "{f}");
