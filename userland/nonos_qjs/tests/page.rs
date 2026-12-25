@@ -642,6 +642,41 @@ fn a_pages_storage_goes_with_the_page() {
     );
 }
 
+/* Two pages open at once, as two tabs are, each of its own site, share
+ * neither store: each engine has its own, and neither reads the other's. */
+#[test]
+fn two_pages_open_at_once_share_no_storage() {
+    let _turn = one_page_at_a_time();
+    let (a, b) = (page(), page());
+    a.eval("localStorage.setItem('k','from a');sessionStorage.setItem('s','a')");
+    b.eval("localStorage.setItem('k','from b')");
+    assert_eq!(a.eval("localStorage.getItem('k')+','+sessionStorage.getItem('s')"), "from a,a");
+    assert_eq!(b.eval("localStorage.getItem('k')+','+sessionStorage.length"), "from b,0");
+    b.eval("localStorage.clear()");
+    assert_eq!(a.eval("localStorage.length"), "1", "a clear on one page is that page's");
+}
+
+/* The stores are plain objects in the page's own heap: nothing of them
+ * goes to the host, so no host path can hand one site's store to another,
+ * or keep it past the page. */
+#[test]
+fn storage_never_reaches_the_host() {
+    let _turn = one_page_at_a_time();
+    let prelude = include_str!("../vendor/dom_prelude_3.inc");
+    let from = prelude.find("\"var mkstore=function(){").expect("the stores");
+    let to = from + prelude[from..].find("globalThis.sessionStorage=mkstore();").expect("end");
+    let stores = &prelude[from..to];
+    assert!(stores.contains("var m={};"), "an object of the page's");
+    assert!(!stores.contains("njs_") && !stores.contains("__host"), "{stores}");
+    assert_eq!(prelude.matches("mkstore()").count(), 2, "one each, made once");
+    let e = page();
+    assert_eq!(
+        e.eval("typeof indexedDB+','+typeof caches+','+typeof openDatabase"),
+        "undefined,undefined,undefined",
+        "no other store to share"
+    );
+}
+
 /* A date reads as Firefox writes it in UTC, with the zone's name. */
 #[test]
 fn a_date_reads_as_firefox_writes_it_in_utc() {
