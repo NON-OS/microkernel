@@ -203,7 +203,8 @@ def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=
     `net_extra` goes on the uplink network (netdev)."""
     swap = swaps or {}
     gpu = swap.get("gpu", f"virtio-vga,vectors=0,edid=on,xres={size[0]},yres={size[1]}")
-    args = ["-device", gpu, "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
+    # gpu=none: no display device of any kind.
+    args = ([] if gpu == "none" else ["-device", gpu]) + ["-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
     card, uplink_slot = lab_card(lab == "first") if lab else ([], None)
     if lab == "first":
         args += card
