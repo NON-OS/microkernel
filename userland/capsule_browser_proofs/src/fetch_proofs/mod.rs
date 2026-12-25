@@ -31,6 +31,7 @@ mod fetch_fixtures;
 mod fetch_tls_fixtures;
 mod fetch_wire;
 mod fetch_wire_calls;
+mod first_start_tests;
 mod flight_capture_tests;
 mod flight_trickle_tests;
 mod forget_tests;
