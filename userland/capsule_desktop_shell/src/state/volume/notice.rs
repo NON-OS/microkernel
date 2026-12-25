@@ -56,6 +56,23 @@ pub fn notice(heard: Heard, out: &mut [u8]) -> usize {
     line.n
 }
 
+/// The console line for a volume key whose notice is `notice`, in `out`,
+/// as the Sleep key says its own: a boot with no screen to read still shows
+/// what the key came to. Returns the bytes written; `out` holds
+/// `SAID_LINE_MAX`, which every notice fits.
+pub fn said_line(notice: &[u8], out: &mut [u8]) -> usize {
+    let mut line = Line { out, n: 0 };
+    line.put(SAID_HEAD);
+    line.put(notice);
+    line.put(SAID_TAIL);
+    line.n
+}
+
+const SAID_HEAD: &[u8] = b"[SHELL] volume key: ";
+const SAID_TAIL: &[u8] = b"; said on screen\n";
+/// The longest console line, for a notice of a toast's worth of bytes.
+pub const SAID_LINE_MAX: usize = 160;
+
 /// Whether a toast's `text` is a volume notice, which the next one replaces
 /// rather than stacks under: a held key would otherwise fill the panel with
 /// the levels it passed through.
