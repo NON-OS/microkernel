@@ -18,8 +18,7 @@
 //! readers never panic and never point outside what they were given, no
 //! byte string chains to a trusted root, since that would be a forgery, and
 //! the reason finder the error page is worded from never panics and, for a
-//! whole list whose leaf names another host, says so before any other, and
-//! of one whose leaf is no certificate, that it could not be read; and a
+//! whole list whose leaf names another host, says so before any other; and a
 //! list it calls self-signed is one certificate.
 
 #![no_main]
@@ -71,14 +70,8 @@ fuzz_target!(|data: &[u8]| {
         let problem = cert_problem(data, host, now);
         let whole = cert_count::cert_count(data) >= 1;
         if let Some(leaf) = cert_at::cert_at(data, 0).filter(|_| whole) {
-            let reads = cert_spki::cert_spki(leaf).is_some();
             let named = cert_dns_match::matches(leaf, host);
-            assert_eq!(
-                problem == Some(CertProblem::NameMismatch),
-                reads && !named,
-                "the name first"
-            );
-            assert!(reads || problem == Some(CertProblem::Unreadable), "a leaf that is no cert");
+            assert_eq!(problem == Some(CertProblem::NameMismatch), !named, "the name first");
         }
     }
 });

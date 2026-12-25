@@ -66,7 +66,7 @@ fn read(name: &str, flight: &[u8]) -> (Progress, Option<CertProblem>) {
     for chain in [true, false] {
         assert!(state.verify(HOST, NOW, chain).is_err(), "{name} verified unsigned");
     }
-    let problem = state.cert_problem(HOST, NOW);
+    let problem = state.page_problem(HOST, NOW);
     let peak = PEAK.with(Cell::get) - base;
     assert!(peak <= bound(flight.len()), "{name}: held {peak} bytes for {}", flight.len());
     (progress, problem)
@@ -116,6 +116,7 @@ fn the_real_chain_is_refused_for_its_own_host_as_an_unknown_authority() {
     assert!(matches!(state.advance(&flight), Progress::Complete(_)));
     assert!(state.verify(b"nonos.software", NOW, true).is_err());
     assert_eq!(state.cert_problem(b"nonos.software", NOW), Some(CertProblem::UnknownIssuer));
+    assert_eq!(state.page_problem(b"nonos.software", NOW), Some(CertProblem::UnknownIssuer));
 }
 
 #[test]
@@ -167,4 +168,19 @@ fn note(d: isize) {
         now.set(v);
         let _ = PEAK.try_with(|p| p.set(p.get().max(v)));
     });
+}
+
+#[test]
+fn a_leaf_that_is_no_certificate_is_unreadable_on_the_page_alone() {
+    /* cert_problem, which other callers read, says what it always said; the
+    browser's page_problem says such a leaf could not be read. */
+    for name in ["cert_der_indefinite_length", "cert_der_nested_deep", "cert_der_zero_length"] {
+        let flight = from_input(&seed(name)).unwrap();
+        let Start::Ready(mut state) = HandshakeState::begin(&server().client, &flight) else {
+            panic!("{name}: keyed")
+        };
+        let _ = state.advance(&flight);
+        assert_eq!(state.cert_problem(HOST, NOW), Some(CertProblem::NameMismatch), "{name}");
+        assert_eq!(state.page_problem(HOST, NOW), Some(CertProblem::Unreadable), "{name}");
+    }
 }
