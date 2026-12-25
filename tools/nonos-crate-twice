@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Build one crate twice on the host and say whether its outputs are the
+same bytes (tools/nonos_crate_twice).
+
+    tools/nonos-crate-twice CRATE [--rev REV] [--profile P] [--target TRIPLE]
+                                  [--offline] [--work DIR] [--keep] [-- CARGO ARGS]
+
+CRATE is the directory of the crate's Cargo.toml in the tree, such as
+userland/nonos_hash. Each build is of a `git archive` copy of REV, at one
+path, with a target directory of its own that is removed before the next,
+so the second starts with no cargo state of the first; the environments
+differ as in tools/nonos-repro-twice. Prints `REPRO: <n> files identical`
+and exits 0 when every program and library came out twice and the same;
+else names each that differs or was built once and exits 1; exits 2 when
+a build fails, with nothing compared."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_crate_twice import cargo_command, outputs, profile_dir  # noqa: E402
+from nonos_repro_twice import ENVS, UMASKS, env_for, verdict  # noqa: E402
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True).stdout
+
+
+def build(i, rev, when, a, work):
+    """The {name: sha256} of build `i`, or None when it fails."""
+    tree, target = work / "tree", work / "target"
+    shutil.rmtree(tree, ignore_errors=True)
+    shutil.rmtree(target, ignore_errors=True)
+    tree.mkdir(parents=True)
+    archive = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", rev], check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(tree)], input=archive, check=True)
+    env = env_for(i, when, os.environ)
+    env["CARGO_TARGET_DIR"] = str(target)
+    cmd = cargo_command(Path(a.crate) / "Cargo.toml", a.profile, a.target, a.cargo, a.offline)
+    print(f"crate-twice: build {i + 1} of 2: {' '.join(cmd)}", flush=True)
+    old = os.umask(UMASKS[i])
+    try:
+        code = subprocess.run(cmd, cwd=tree, env=env).returncode
+    finally:
+        os.umask(old)
+    return outputs(profile_dir(target, a.profile, a.target)) if code == 0 else None
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("crate", help="the crate directory in the tree, holding its Cargo.toml")
+    ap.add_argument("--rev", default="HEAD")
+    ap.add_argument("--profile", default="release")
+    ap.add_argument("--target", help="a target triple; the host's when left out")
+    ap.add_argument("--offline", action="store_true", help="build from what cargo has, with no network")
+    ap.add_argument("--work", type=Path, default=ROOT / "target" / "crate-twice")
+    ap.add_argument("--keep", action="store_true", help="keep the second tree and target")
+    ap.add_argument("cargo", nargs="*", help="more cargo arguments, after --")
+    a = ap.parse_args(argv)
+    rev = git("rev-parse", "--verify", a.rev + "^{commit}").strip()
+    if not git("ls-tree", "--name-only", rev, f"{a.crate.rstrip('/')}/Cargo.toml").strip():
+        print(f"crate-twice: no {a.crate}/Cargo.toml at {rev[:12]}", file=sys.stderr)
+        return 2
+    when = int(git("log", "-1", "--format=%ct", rev))
+    maps = []
+    for i in (0, 1):
+        got = build(i, rev, when, a, a.work)
+        if got is None:
+            print("REPRO: a build failed, nothing compared")
+            return 2
+        maps.append(got)
+        if i == 0 or not a.keep:
+            shutil.rmtree(a.work / "tree", ignore_errors=True)
+            shutil.rmtree(a.work / "target", ignore_errors=True)
+    status, lines = verdict(*maps)
+    print("\n".join(lines))
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
