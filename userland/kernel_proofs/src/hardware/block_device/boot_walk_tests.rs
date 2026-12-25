@@ -16,8 +16,9 @@
 
 //! What the walk for the boot disk is fed, read out of the kernel source
 //! (src/hardware/block_device/boot_loop.rs, boot_row.rs): each group as
-//! its census and driver say, each disk as identify saw it, in the order
-//! the block layer always asked its rows. The walk itself is held in
+//! its census and driver say, each disk as identify saw it, an empty unit
+//! only from a block-wire driver, in the order the block layer always
+//! asked its rows. The walk itself is held in
 //! boot_walk_rule_tests.rs.
 
 use crate::proofs_8::transport_takeover::text::code;
@@ -70,9 +71,20 @@ fn each_disk_is_read_into_the_row_rule_as_identify_saw_it() {
     }
     assert!(row.contains(&code("row_of(a, boot.is_some(), serving)")));
     let walk = code(WALK);
-    let serving = "let (state, at_start) = (g.state, g.state.generation()); \
-                   let serving = move || state.is_alive() && state.generation() == at_start;";
+    let serving = "let (state, at_start, wire) = (g.state, g.state.generation(), g.empty_final()); \
+                   let serving = move || wire && state.is_alive() && state.generation() == at_start;";
     assert!(walk.contains(&code(serving)), "an empty unit judged on a driver that left");
+}
+
+#[test]
+fn only_a_block_wire_driver_says_a_unit_is_empty_for_the_boot() {
+    let groups = code(GROUPS);
+    let rule = "pub(super) fn empty_final(&self) -> bool { self.wire.is_some() }";
+    assert!(groups.contains(&code(rule)), "a stick still looked for taken for none");
+    let one = "Group { name, state, built, when, one: Some(b), wire: None }";
+    assert!(groups.contains(&code(one)), "the stick, NVMe, SATA or virtio-blk as block-wire");
+    assert_eq!(groups.matches(&code("wire: Some(")).count(), 1, "another group as block-wire");
+    assert!(groups.contains(&code("one: None, wire: Some(n),")));
 }
 
 #[test]
