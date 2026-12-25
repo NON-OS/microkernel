@@ -11,7 +11,11 @@
 #
 # Each entry was also measured without a boot, from the flake output that
 # builds it on the host at 0e5a76246d (nix build .#<output>), and is marked
-# host-measured, not booted. The rest line was not measured on the host.
+# host-measured, not booted. Four are marked not measured: the git fetch of
+# their source in the build sandbox failed there ("SSL certificate OpenSSL
+# verify result: self-signed certificate in certificate chain (19)"), mruby
+# for /linux/usr/bin/mruby and llama.cpp for the three qwenchat builds. The
+# rest line was not measured on the host.
 # host-measured, not booted: 28315676 bytes (-11)
 28315687 /toolchains/r-test/r-test.pack
 # host-measured, not booted: the same
@@ -22,15 +26,15 @@
 7580177 /usr/lib/python314.zip
 # host-measured, not booted: the same
 6921259 /linux/usr/lib/python312.zip
-# host-measured, not booted: the same
+# not measured on the host: source unreachable
 6420080 /linux/bin/qwenchat
 # host-measured, not booted: the same
 6137312 /linux/usr/bin/openssl
 # host-measured, not booted: the same
 5953664 /linux/usr/bin/perl
-# host-measured, not booted: the same
+# not measured on the host: source unreachable
 5804016 /linux/bin/qwenchat-x86_64_v2
-# host-measured, not booted: the same
+# not measured on the host: source unreachable
 5787392 /linux/bin/qwenchat-x86_64
 # host-measured, not booted: 5483240 bytes (+2592)
 5480648 /capsules/egui_proof.elf
@@ -46,7 +50,7 @@
 2270808 /linux/usr/bin/sqlite3
 # host-measured, not booted: the same
 1708184 /linux/usr/bin/tclsh
-# host-measured, not booted: the same
+# not measured on the host: source unreachable
 1240032 /linux/usr/bin/mruby
 # host-measured, not booted: 1235296 bytes (+4920)
 1230376 /capsules/game_2048.elf
