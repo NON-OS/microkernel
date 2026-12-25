@@ -23,7 +23,9 @@ use crate::browser::ui::tab_turn::next_busy;
 
 /* Every tab with a load in flight keeps loading. Each tick steps the tab
  * in view, then one busy tab out of view in turn, under one budget for
- * calls to the proxies. True when the tab in view has something to show. */
+ * calls to the proxies, then unloads at most one tab out of view when
+ * memory runs short (`ui::tab_rest`). True when the tab in view has
+ * something to show. */
 pub(super) fn tick_tabs(tabs: &mut Tabs, shell: &mut Shell, cursor: &mut usize) -> bool {
     new_tick();
     let shown = super::tick::tick_body(tabs.active_mut(), shell);
@@ -35,6 +37,9 @@ pub(super) fn tick_tabs(tabs: &mut Tabs, shell: &mut Shell, cursor: &mut usize) 
     if let Some(i) = next_busy(*cursor % n, &busy[..n]) {
         out_of_view(&mut tabs.list[i], shell);
         *cursor = i + 1;
+    }
+    if tabs.list.len() > 1 {
+        tabs.unload_one(crate::browser::mem_room::room_now());
     }
     let listed = super::downloads::tick(tabs, shell);
     shown || listed

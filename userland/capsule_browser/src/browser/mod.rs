@@ -74,6 +74,8 @@ mod tab_scope;
 #[cfg(not(feature = "harness"))]
 mod tab_switch;
 #[cfg(not(feature = "harness"))]
+mod tab_unload;
+#[cfg(not(feature = "harness"))]
 mod tabs;
 #[cfg(not(feature = "harness"))]
 /* TLS lives in the nonos_tls crate now, shared rather than copied. The

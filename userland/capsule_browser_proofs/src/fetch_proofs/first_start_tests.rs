@@ -122,7 +122,18 @@ fn only_the_person_or_a_page_they_opened_queues_a_navigation() {
             "browser/fetch/exits/offer.rs",
             "browser/fetch/fail.rs",
             "browser/fetch/redirect.rs",
+            "browser/tab_unload.rs",
         ]
+    );
+    /* A tab unloaded to save memory loads again only once it is shown. */
+    let unload = source("browser/tab_unload.rs");
+    assert!(body(&unload, "pub fn come_back(").contains("if !core::mem::take(&mut s.unloaded) {"));
+    for f in ["browser/tab_switch.rs", "browser/tab_close.rs"] {
+        assert!(source(f).contains("come_back(self.active_mut());"), "{f}");
+    }
+    assert_eq!(
+        naming("come_back("),
+        ["browser/tab_close.rs", "browser/tab_switch.rs", "browser/tab_unload.rs"]
     );
     let mut callers = naming("navigate(");
     callers.retain(|f| f != "browser/event/navigate.rs");

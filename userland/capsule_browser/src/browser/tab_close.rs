@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::browser::tab_focus::{release, show};
+use crate::browser::tab_unload::come_back;
 use crate::browser::tabs::Tabs;
 
 impl Tabs {
@@ -37,6 +38,7 @@ impl Tabs {
         if was_active {
             drop(self.take_globals());
             show(self.active_mut());
+            come_back(self.active_mut());
         }
         release(gone);
         true

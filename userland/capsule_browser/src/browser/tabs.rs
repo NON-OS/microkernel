@@ -15,12 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::boxed::Box;
+use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 
+use crate::browser::omnibox::Change;
 use crate::browser::state::State;
+use crate::browser::ui::tab_rest::FULL;
 
-pub const MAX_TABS: usize = 6;
+/// The most tabs the window holds; a tab out of view is unloaded to
+/// save memory when room runs short (`ui::tab_rest`).
+pub const MAX_TABS: usize = 10;
+
+/* How long the reader is told no tab can be opened. */
+const FULL_MS: i64 = 6_000;
 
 /// One page state per tab, boxed: a page's script engine holds a raw
 /// pointer into its `page_dom`, which must not move when the list grows or
@@ -57,6 +65,9 @@ impl Tabs {
     /// Opens a blank tab in `group` and shows it.
     pub fn open(&mut self, group: Option<u8>) -> bool {
         if self.list.len() >= MAX_TABS {
+            let until = nonos_libc::mk_uptime_ms() + FULL_MS;
+            self.active_mut().ui.notice = Some((String::from(FULL), until));
+            self.active_mut().mark(Change::Toolbar);
             return false;
         }
         let mut s = self.fresh();

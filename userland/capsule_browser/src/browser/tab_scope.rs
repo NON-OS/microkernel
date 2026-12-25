@@ -54,3 +54,11 @@ pub fn swap(scope: &mut Scope) {
     swap_page_site(&mut scope.site);
     swap_faces(&mut scope.fonts);
 }
+
+impl Scope {
+    /// Let go of the page's web fonts, keeping its route, jar and site:
+    /// the page they were for is gone, and loads them again.
+    pub fn forget_faces(&mut self) {
+        self.fonts = Faces::default();
+    }
+}

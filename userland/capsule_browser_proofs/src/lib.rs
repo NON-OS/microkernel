@@ -133,6 +133,7 @@ mod site_data_tests;
 mod start_geom_tests;
 mod store_after_tests;
 mod svg_paint_tests;
+mod tab_rest_tests;
 mod tab_turn_tests;
 mod table_pct_tests;
 mod table_tests;
