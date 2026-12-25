@@ -28,6 +28,7 @@ use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::wifi::join_step::*;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::wifi::pending::{Pending, Work};
+use settings_screen_proofs::settings::state::wifi::step_said::{line, news};
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::live_wifi::{join, join_note};
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
@@ -102,10 +103,35 @@ fn steps_in_order() {
     assert!(!stuck(JoinStep::Connecting) && !stuck(JoinStep::Address));
 }
 
+/// Each step on serial as the row says it, and once: a page ticked again
+/// with the step unchanged says nothing more.
+fn each_step_said_once() {
+    let said = |step| String::from_utf8(line(step).bytes().to_vec()).expect("words");
+    assert_eq!(
+        said(JoinStep::NoAnswer),
+        "[SETTINGS] Wi-Fi: Last join: No answer. None in 30 seconds; turn Wi-Fi off and on, then retry\n"
+    );
+    assert_eq!(said(JoinStep::Connected), "[SETTINGS] Wi-Fi: Last join: Connected\n");
+    for step in [JoinStep::Connecting, JoinStep::Address, JoinStep::NoAddress] {
+        let words =
+            format!("Last join: {}. {}\n", step_value(step), step_note(step).expect("a note"));
+        assert!(said(step).ends_with(&words), "{step:?} whole on one line");
+    }
+    let mut s = out(1_000);
+    assert_eq!(news(&mut s), Some(JoinStep::Connecting));
+    assert_eq!(news(&mut s), None, "said once");
+    s.wifi.join_out_ms = Some(now() - STUCK_MS - ANSWER_GRACE_MS);
+    assert_eq!(news(&mut s), Some(JoinStep::NoAnswer), "the stuck step is said");
+    assert_eq!(news(&mut s), None);
+    s.wifi.pending = Pending::Idle;
+    assert_eq!(news(&mut s), None, "no join from this page: nothing said");
+}
+
 /// Held in the Power test: the text size is one setting for the process.
 pub fn a_join_says_each_step_and_matches_its_goldens() {
     steps_in_order();
     the_row_follows_each_step();
+    each_step_said_once();
     check("settings_wifi_step_connecting_usual", &shot(&out(1_000)));
     check(
         "settings_wifi_step_address_usual",
