@@ -50,3 +50,20 @@ fn a_blank_line_holds_nothing_and_a_wrapped_one_keeps_its_width() {
     wrapped.trim();
     assert_eq!(wrapped.cells.len(), 120, "its spaces run on into the next line");
 }
+
+/// The copy a line leaves the screen as is the line trimmed, made at the
+/// size it keeps: one vector exactly as long, not one at the screen's
+/// width given back afterwards.
+#[test]
+fn the_kept_copy_is_the_line_trimmed_at_the_size_it_keeps() {
+    let mut runs_on = written(120, "runs on");
+    runs_on.wrapped = true;
+    for line in [written(120, "42"), written(120, ""), written(120, &"x".repeat(120)), runs_on] {
+        let kept = line.kept();
+        let mut trimmed = line.clone();
+        trimmed.trim();
+        assert_eq!(kept, trimmed);
+        assert_eq!(kept.cells.capacity(), kept.cells.len(), "no room past what it keeps");
+        assert_eq!(line.cells.len(), 120, "the line on the screen is left as it was");
+    }
+}

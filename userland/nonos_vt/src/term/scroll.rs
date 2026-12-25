@@ -32,7 +32,7 @@ impl Term {
         }
         if to_history {
             for i in 0..n {
-                let line = self.primary.lines[top + i].clone();
+                let line = self.primary.lines[top + i].kept();
                 self.push_history(line);
             }
         }
