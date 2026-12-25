@@ -135,7 +135,7 @@ fn object_new_out_of_memory_reaches_the_program_as_enomem() {
         ENDPOINT,
         &[
             "pub fn sys_obj_new(",
-            "calls::make(c, kind, h(dst)?)",
+            "calls::make(&c, kind, h(dst)?)",
             "calls::MakeFail::NoMemory => ERRNO_NOMEM,",
         ],
     );
@@ -162,7 +162,7 @@ fn notification_out_of_memory_reaches_the_program_as_enomem() {
         KEPT_OUT,
         &["_ => calls::wait(c, n, until).map_err(|e| fail(e, polled)),"],
     );
-    holds("endpoint.rs", ENDPOINT, &["let bits = waited(c, n, until, polled)?;"]);
+    holds("endpoint.rs", ENDPOINT, &["let bits = waited(&c, n, until, polled)?;"]);
     errno_is_nomem();
     libc_words(Wait);
     libc_words(Signal);

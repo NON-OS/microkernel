@@ -98,9 +98,31 @@ const CALLS: &str = include_str!("../../../../src/capabilities/calls.rs");
 #[test]
 fn a_refused_wait_leaves_no_listing() {
     let flat: String = CALLS.split_whitespace().collect();
-    let wait = flat.find("pubfnwait(c:Caller").expect("wait");
+    let wait = flat.find("pubfnwait(c:&Caller").expect("wait");
     let unlist =
         flat[wait..].find("ifgot.is_err(){with(|h|h.waits.unlist(c.tid));}").expect("unlist");
     let bail = flat[wait..].find("letbits=got.map_err(Fail::Refused)?;").expect("bail");
     assert!(unlist < bail);
+}
+
+const TABLE_OPS: &str = include_str!("../../../../src/process/core/table/ops.rs");
+
+/// A waiting thread sees itself end from the record it holds, with no table
+/// scan; the table marks a record Terminated before it lets go of it, so a
+/// thread the table no longer holds still reads as ended.
+#[test]
+fn a_waiting_thread_sees_its_end_without_a_table_scan() {
+    let flat: String = CALLS.split_whitespace().collect();
+    let ended = flat.find("fnended(c:&Caller)->bool{").expect("ended");
+    let body = &flat[ended..ended + flat[ended..].find('}').expect("end of ended")];
+    assert!(body.contains(
+        "matches!(*c.me.state.lock(),ProcessState::Zombie(_)|ProcessState::Terminated(_))"
+    ));
+    assert!(!flat.contains("find_by_pid"), "no scan in the wait loop");
+    assert!(flat.contains("letout=ended(c);"));
+    let ops: String = TABLE_OPS.split_whitespace().collect();
+    let mark = ops.find("*inner[pos].state.lock()=ProcessState::Terminated(0);").expect("mark");
+    let drop = ops.find("letgone=inner.remove(pos);").expect("remove");
+    assert!(mark < drop, "marked before it leaves the table");
+    assert_eq!(ops.matches("inner.remove(").count(), 1, "the one way out");
 }

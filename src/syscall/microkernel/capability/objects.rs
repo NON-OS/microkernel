@@ -32,10 +32,17 @@ use crate::usercopy::copy_to_user;
 /// ended, its pid since reused, reaches no table (ESRCH).
 pub(super) fn caller() -> Option<(u32, usize)> {
     let pid = crate::process::current_pid()?;
-    crate::process::with_process(pid, |pcb| {
-        let g = pcb.thread_group_id();
-        (if g != 0 { g } else { pid }, held::key_of(pcb))
-    })
+    crate::process::with_process(pid, |pcb| group_and_key(pid, pcb))
+}
+
+/// The thread group of thread `pid` (its own pid when it has none) and the
+/// key of its process, from its record.
+pub(super) fn group_and_key(
+    pid: u32,
+    pcb: &crate::process::nonos_core::ProcessControlBlock,
+) -> (u32, usize) {
+    let g = pcb.thread_group_id();
+    (if g != 0 { g } else { pid }, held::key_of(pcb))
 }
 
 fn run(call: Call) -> i64 {

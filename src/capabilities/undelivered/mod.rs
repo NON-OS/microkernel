@@ -43,16 +43,16 @@ fn object(c: &Caller, n: Handle) -> Option<(u64, u16)> {
 
 /// Keep `kept`, taken through `n`, for `c` next call on `n`. When the
 /// slot is empty by now there is nothing to hand it back through.
-pub fn keep(c: Caller, n: Handle, kept: Kept<Got>) {
-    if let Some((object, _)) = object(&c, n) {
+pub fn keep(c: &Caller, n: Handle, kept: Kept<Got>) {
+    if let Some((object, _)) = object(c, n) {
         SHELF.lock().keep(c.key, c.tid, n, object, kept);
     }
 }
 
 /// What `c` kept through `n`, taken, if the slot still holds every right
 /// in `need` (the right to receive, or to wait) on the same object.
-pub fn take(c: Caller, n: Handle, need: u16) -> Option<Kept<Got>> {
-    let now = object(&c, n);
+pub fn take(c: &Caller, n: Handle, need: u16) -> Option<Kept<Got>> {
+    let now = object(c, n);
     SHELF.lock().take(c.key, c.tid, n, now, need)
 }
 
