@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod crash_tests;
+mod full_said_tests;
 mod fuzz_tests;
 mod gone_said_tests;
 mod live;
