@@ -42,7 +42,7 @@ pub(super) fn total(btext: &[u8], sound: u32, when: &[u8]) -> u32 {
 /// Where the status cluster starts, or None when the bar has no room for it.
 pub(super) fn cluster_x(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<u32> {
     let bar = menubar_rect(ctx.main().0);
-    let span = total(btext, sound_w(ctx.readings.volume), when);
+    let span = total(btext, sound_w(ctx.readings.sound), when);
     if bar.w <= span + right_margin() {
         return None;
     }
@@ -54,7 +54,7 @@ pub(super) fn search_box(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<(u3
     let bar = menubar_rect(ctx.main().0);
     let x = cluster_x(ctx, btext, when)?
         + battery_w(btext)
-        + sound_w(ctx.readings.volume)
+        + sound_w(ctx.readings.sound)
         + net_glyph_w()
         + gap();
     let y = bar.y + (bar.h - 10 * glyph_scale()) / 2;
