@@ -33,6 +33,7 @@ impl Scanner {
             steps: 0,
             raw: 0,
             beacons: 0,
+            resting: false,
         }
     }
 }

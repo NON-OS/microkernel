@@ -32,4 +32,7 @@ impl Env for CapsuleEnv {
     fn random(&mut self, out: &mut [u8]) -> bool {
         fill(out)
     }
+    fn low_battery(&self) -> bool {
+        nonos_libc::on_low_battery()
+    }
 }

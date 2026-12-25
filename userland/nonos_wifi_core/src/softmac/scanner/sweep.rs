@@ -27,6 +27,10 @@ use crate::softmac::radio::{Env, Radio};
 
 use super::hints::Hints;
 
+/// Between two sweeps on a low battery: the radio stays on the channel the
+/// sweep ended on and the next sweep starts this much later.
+pub const LOW_BATTERY_REST_MS: u64 = 300_000;
+
 /// Frames drained per step, so a busy channel never starves the serve loop.
 const DRAIN_PER_STEP: usize = 16;
 
@@ -41,6 +45,8 @@ pub struct Scanner {
     pub steps: u32,
     pub raw: u32,
     pub beacons: u32,
+    /// A sweep ended on a low battery and the next one waits.
+    pub(super) resting: bool,
 }
 
 impl Scanner {

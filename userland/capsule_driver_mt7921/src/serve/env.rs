@@ -19,6 +19,10 @@ impl Env for Kernel {
     fn random(&mut self, out: &mut [u8]) -> bool {
         nonos_libc::random_fill(&mut out[..]) == out.len() as i64
     }
+
+    fn low_battery(&self) -> bool {
+        nonos_libc::on_low_battery()
+    }
 }
 
 /// Which process owns net.core now, asked on each link request so a
