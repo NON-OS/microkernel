@@ -24,7 +24,7 @@ pub const EMBLEM_H: usize = 30;
 /// A half block is about 7 by 10 screen pixels; the shape is in screen pixels.
 const PW: f32 = 7.0;
 const PH: f32 = 10.0;
-const CX: f32 = 15.5;
+pub const CX: f32 = 15.5;
 const CY: f32 = 14.0;
 /// The zero's half width and half height, and its stroke.
 const ZW: f32 = 84.0;
@@ -33,8 +33,8 @@ const STROKE: f32 = 22.0;
 /// The slash: its direction (52 degrees up), half width and half length.
 const UX: f32 = 0.615_7;
 const UY: f32 = -0.788_0;
-const SLASH_W: f32 = 10.0;
-const SLASH_L: f32 = 150.0;
+pub const SLASH_W: f32 = 10.0;
+pub const SLASH_L: f32 = 150.0;
 /// How far the side reaches in pixels down; 1.4 times that across, 45 degrees.
 pub const DEPTH: f32 = 3.0;
 const ACROSS: f32 = 1.4;
@@ -49,10 +49,38 @@ fn within(x: f32, y: f32, a: f32, b: f32) -> bool {
 
 /// Whether a point, in the emblem's pixels, is on the face.
 pub fn inside(px: f32, py: f32) -> bool {
-    let (x, y) = ((px - CX) * PW, (py - CY) * PH);
-    let zero = within(x, y, ZW, ZH) && !within(x, y, ZW - STROKE, ZH - STROKE);
-    let (along, across) = (x * UX + y * UY, -x * UY + y * UX);
+    let zero = in_zero(px, py, false) && !in_zero(px, py, true);
+    let (along, across) = slash_at(px, py);
     zero || (across.abs() <= SLASH_W && along.abs() <= SLASH_L)
+}
+
+/// Whether a point is within the zero's outline, or with `counter` within
+/// the counter it encloses. Along a row each holds the nearer a point is to
+/// `CX`, step for step as the arithmetic is rounded.
+pub fn in_zero(px: f32, py: f32, counter: bool) -> bool {
+    let (x, y) = ((px - CX) * PW, (py - CY) * PH);
+    match counter {
+        false => within(x, y, ZW, ZH),
+        true => within(x, y, ZW - STROKE, ZH - STROKE),
+    }
+}
+
+/// How far a point lies along the slash and across it, in screen pixels;
+/// along a row both grow with `px`, step for step as they are rounded.
+pub fn slash_at(px: f32, py: f32) -> (f32, f32) {
+    let (x, y) = ((px - CX) * PW, (py - CY) * PH);
+    (x * UX + y * UY, -x * UY + y * UX)
+}
+
+/// Sample `i` of four across an area `w` wide from `fx`, moved by `shift`
+/// down the side, in the emblem's pixels.
+pub fn sample_x(fx: f32, w: f32, shift: f32, i: usize) -> f32 {
+    fx - shift * ACROSS + w * (i as f32 + 0.5) / 4.0
+}
+
+/// Sample `j` of four down an area `h` high from `fy`, moved by `shift`.
+pub fn sample_y(fy: f32, h: f32, shift: f32, j: usize) -> f32 {
+    fy - shift + h * (j as f32 + 0.5) / 4.0
 }
 
 /// How much of pixel `(x, y)` the face covers when moved by `shift` down and
@@ -67,8 +95,8 @@ pub fn cover_at(fx: f32, fy: f32, size: (f32, f32), shift: f32) -> u32 {
     let mut n = 0;
     for i in 0..4 {
         for j in 0..4 {
-            let px = fx - shift * ACROSS + size.0 * (i as f32 + 0.5) / 4.0;
-            n += u32::from(inside(px, fy - shift + size.1 * (j as f32 + 0.5) / 4.0));
+            let px = sample_x(fx, size.0, shift, i);
+            n += u32::from(inside(px, sample_y(fy, size.1, shift, j)));
         }
     }
     n

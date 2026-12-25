@@ -41,11 +41,29 @@ pub fn pixel(x: i32, y: i32, bg: Rgb) -> Option<Rgb> {
 
 /// The colour of the area `size` from `(fx, fy)`, in the emblem's pixels.
 pub fn shade_at(fx: f32, fy: f32, size: (f32, f32), bg: Rgb) -> Option<Rgb> {
-    let face = cover_at(fx, fy, size, 0.0);
+    shade_by(fx, fy, bg, |look| match look {
+        Look::Side(step) => cover_at(fx, fy, size, step as f32 / 2.0),
+        Look::Lit => cover_at(fx - 1.0, fy - 1.0, size, 0.0),
+    })
+}
+
+/// A coverage the light asks for: the face moved down the side by `step`
+/// half pixels (0 is the face itself), or the face one pixel up and left.
+#[derive(Clone, Copy)]
+pub enum Look {
+    Side(i32),
+    Lit,
+}
+
+/// How many steps down the side reaches.
+pub const STEPS: i32 = (DEPTH * 2.0) as i32;
+
+/// The colour at `(fx, fy)` from the coverages `cover` gives, in sixteenths.
+pub fn shade_by(fx: f32, fy: f32, bg: Rgb, cover: impl Fn(Look) -> u32) -> Option<Rgb> {
+    let face = cover(Look::Side(0));
     let (mut side, mut depth) = (0, 0);
-    let steps = (DEPTH * 2.0) as i32;
-    for step in 1..=steps {
-        let s = cover_at(fx, fy, size, step as f32 / 2.0);
+    for step in 1..=STEPS {
+        let s = cover(Look::Side(step));
         if s > side {
             (side, depth) = (s, if depth == 0 { step } else { depth });
         }
@@ -55,9 +73,9 @@ pub fn shade_at(fx: f32, fy: f32, size: (f32, f32), bg: Rgb) -> Option<Rgb> {
     }
     let lean = (6.0 * fx + 10.0 * fy).clamp(0.0, 444.0) as u32;
     let mut colour = mix(TOP, BOT, lean, 444);
-    if face > 0 && cover_at(fx - 1.0, fy - 1.0, size, 0.0) < 8 {
+    if face > 0 && cover(Look::Lit) < 8 {
         colour = mix(colour, LIT, 45, 100);
     }
-    let under = mix(bg, mix(NEAR, FAR, depth.max(1) as u32 - 1, steps as u32 - 1), side, 16);
+    let under = mix(bg, mix(NEAR, FAR, depth.max(1) as u32 - 1, STEPS as u32 - 1), side, 16);
     Some(mix(under, colour, face, 16))
 }
