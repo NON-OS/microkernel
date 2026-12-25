@@ -28,7 +28,7 @@
 use capsule_browser_proofs::browser::cookie::store::{absorb, cookie_sites};
 use capsule_browser_proofs::browser::fetch::load_log;
 use capsule_browser_proofs::browser::fetch::pool::{Idle, Pool};
-use capsule_browser_proofs::browser::fetch::wire::{HostFail, Refused, Resolved, Wire};
+use capsule_browser_proofs::browser::fetch::wire::{Refused, Resolved, Wire};
 use capsule_browser_proofs::browser::net::mixnet::{Network, Way};
 use capsule_browser_proofs::browser::net::{remember, remembered_hosts, Recv, Source};
 use capsule_browser_proofs::browser::omnibox::History;
@@ -85,9 +85,6 @@ impl Wire for Closes {
     }
     fn connect_nb(&mut self, _: u32, _: [u8; 4], _: u16) -> Result<(), Refused> {
         Err(Refused)
-    }
-    fn connect_host(&mut self, _: u32, _: &str, _: u16) -> Result<(), HostFail> {
-        Err(HostFail::Refused)
     }
     fn poll(&mut self, _: u32) -> Result<u8, Refused> {
         Err(Refused)

@@ -59,6 +59,14 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
              looked up. Check the network connection, or choose Nym or Tor, which look names \
              up at their exit."
         ),
+        "dns bad answer" => format!(
+            "The name lookup for {host} came back with an answer that failed its check, so \
+             nothing was sent to it. Try again later."
+        ),
+        "dns not running" => format!(
+            "Name lookup is not running on this computer, so {host} was not looked up and \
+             nothing was sent. Restart this computer if it keeps happening."
+        ),
         "timed out" if way.proxied() => format!(
             "No answer came back through {} in {}. The site, its exit or the network may be \
              down; try again later.",

@@ -18,7 +18,7 @@
 
 use nonos_libc::slice::bytes::debug_line;
 
-use super::wire::{HostFail, Refused, Resolved, Wire};
+use super::wire::{Refused, Resolved, Wire};
 use crate::browser::net::mixnet::{Heard, Progress, Way, NETWORK_DOWN};
 use crate::browser::net::{self, Recv, Source};
 
@@ -56,12 +56,6 @@ impl Wire for NetWire {
     }
     fn connect_nb(&mut self, handle: u32, ip: [u8; 4], port: u16) -> Result<(), Refused> {
         net::socket_connect_nb(self.0, handle, ip, port).map_err(|()| Refused)
-    }
-    fn connect_host(&mut self, handle: u32, host: &str, port: u16) -> Result<(), HostFail> {
-        net::socket_connect_host(self.0, handle, host, port).map_err(|status| match status {
-            Some(net::E_NO_DNS) => HostFail::NoDns,
-            _ => HostFail::Refused,
-        })
     }
     fn poll(&mut self, handle: u32) -> Result<u8, Refused> {
         net::socket_poll(self.0, handle).map_err(|()| Refused)

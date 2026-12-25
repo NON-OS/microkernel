@@ -73,7 +73,7 @@ fn the_navigation_opens_no_socket() {
             }
         }
         assert!(w.ways.iter().all(|way| way.proxied()), "{routes:?}");
-        assert_eq!((w.connects.len(), w.waited.len(), w.resolves), (0, 0, 0), "{routes:?}");
+        assert_eq!((w.connects.len(), w.resolves), (0, 0), "{routes:?}");
     }
 }
 
