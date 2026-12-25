@@ -1,0 +1,8 @@
+# Three reports in one event: a mouse at a private address naming the HID
+# service among two and a shortened name, a battery-only device, and a
+# non-connectable beacon with manufacturer data.
+3e 4b 02   # LE Meta, length 75, subevent 0x02
+03   # three reports
+00 01 01 02 03 04 05 45 0e 02 01 06 05 02 0f 18 12 18 04 08 4d 6f 75 c4   # mouse, random address, short name "Mou"
+00 00 a1 a2 a3 a4 a5 a6 07 02 01 06 03 03 0f 18 c4   # battery service only
+03 01 10 20 30 40 50 c0 16 15 ff 4c 00 02 15 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f c4   # ADV_NONCONN_IND, manufacturer data

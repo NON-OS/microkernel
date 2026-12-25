@@ -1,0 +1,9 @@
+# An LE Advertising Report (Vol 4, Part E, 7.7.65.2) from a keyboard:
+# ADV_IND, public address, flags, the HID service, a keyboard appearance and
+# its complete name.
+3e 21 02   # LE Meta, length 33, subevent 0x02
+01   # one report
+00 00 11 22 33 44 55 66   # ADV_IND, public, address
+15   # data length
+02 01 06 03 03 12 18 03 19 c1 03 09 09 4b 65 79 62 6f 61 72 64   # flags, HID UUID, appearance, name "Keyboard"
+c4   # RSSI -60

@@ -86,6 +86,9 @@ pub mod qwen_tier;
 #[cfg(test)]
 mod bt_tests;
 #[cfg(test)]
+#[path = "../../nonos_wifi_core_proofs/src/fuzz_mut.rs"]
+mod fuzz_mut;
+#[cfg(test)]
 mod hover_scroll_tests;
 #[cfg(test)]
 mod hover_tests;

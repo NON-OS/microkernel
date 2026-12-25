@@ -1,0 +1,4 @@
+# A name that tries to turn the row around and hide text: a right-to-left
+# override, a zero-width joiner and space, a byte-order mark, a tab, a
+# newline and a run of spaces.
+4d 6f 75 73 65 e2 80 ae 67 6e 70 2e 65 78 65 e2 80 8d e2 80 8b ef bb bf 09 41 0a 42 20 20 20 20 20 43

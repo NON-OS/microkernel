@@ -1,0 +1,3 @@
+# A name whose UTF-8 is cut and broken: a lead octet with no follower,
+# a lone follower, an overlong form and a surrogate.
+50 65 6e e2 82 20 78 80 79 20 c0 af 20 ed a0 80 7a

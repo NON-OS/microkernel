@@ -1,0 +1,5 @@
+# An LE Directed Advertising Report (Vol 4, Part E, 7.7.65.11): a bonded
+# device aiming at one of this host's private addresses.
+3e 12 0b   # LE Meta, length 18, subevent 0x0b
+01   # one report
+01 01 33 22 11 00 ff 5a 01 44 33 22 11 00 7b c8   # ADV_DIRECT_IND, random, address, random target, RSSI

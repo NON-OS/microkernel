@@ -7,6 +7,7 @@
 #![cfg(test)]
 extern crate alloc;
 
+mod adv_fuzz_tests;
 mod air;
 mod battery_link_tests;
 mod bond_keep_tests;
@@ -71,3 +72,5 @@ mod trust_tests;
 mod unauth_tests;
 mod usb;
 mod usb_tests;
+#[path = "../../nonos_wifi_core_proofs/src/fuzz_mut.rs"]
+mod wifi_fuzz;

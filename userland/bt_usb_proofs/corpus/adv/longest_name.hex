@@ -1,0 +1,4 @@
+# Advertising data at its most, 31 octets: one complete local name of 29.
+3e 2b 02   # LE Meta, length 43, subevent 0x02
+01   # one report
+00 00 09 08 07 06 05 04 1f 1e 09 41 20 6b 65 79 62 6f 61 72 64 20 77 69 74 68 20 61 20 6c 6f 6e 67 20 6e 61 6d 65 21 21 c4   # ADV_IND, a 29-octet name
