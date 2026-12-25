@@ -11,6 +11,7 @@ pub mod aml;
 pub mod corpus;
 mod dmar_counts;
 pub mod hardware;
+pub mod heap_charge;
 
 // The rule of the kernel for values that cross its typed user copies; the kernel
 // records included here implement it with `plain!`.
