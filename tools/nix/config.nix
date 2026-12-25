@@ -151,7 +151,7 @@ let
       about = "the qemu image with the loader's development policy and path-only attestation; the seal refuses it for release";
       for = "working on NONOS itself";
       privacy = "none promised: the loader's development override is compiled in, and the gates admit capsules on their path alone, without the STARK proof";
-      kernel = [ "microkernel-desktop-gui" "microkernel-setup-wizard" "nonos-dev-attest" ];
+      kernel = [ "microkernel-desktop-gui" "microkernel-setup-wizard" "nonos-dev-attest" "nonos-capsule-drives" ];
       loader = "dev-qemu";
       drop = [ ];
     };

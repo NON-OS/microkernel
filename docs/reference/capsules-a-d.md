@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-85 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
+86 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `tools/nix/capsules.json` and `abi/caps.toml`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -93,3 +93,4 @@ Part of the [generated reference](README.md).
 | `driver-vmware-svga` | `userland/capsule_driver_vmware_svga` | IPC, MEMORY, GRAPHICS_SURFACE_CREATE, DEVICE_ENUM, DRIVER, MMIO, PIO | DEBUG | `service:4280:driver.vmware_svga0` | no |
 | `driver-vmxnet3` | `userland/capsule_driver_vmxnet3` | IPC, MEMORY, DEVICE_ENUM, DRIVER, MMIO, DMA | DEBUG | `service:4276:driver.vmxnet3_0` | no |
 | `driver-xhci` | `userland/capsule_driver_xhci` | IPC, MEMORY, DEVICE_ENUM, DRIVER, MMIO, IRQ, DMA | DEBUG | `service:4206:driver.xhci0` | no |
+| `drives` | `userland/capsule_drives` | IPC, MEMORY | none | `service:4456:drives` | yes |
