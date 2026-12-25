@@ -65,7 +65,9 @@ pub(super) fn laid(ctx: &Context) -> (Vec<Toast<'_>>, Vec<Rect>) {
         .iter_live()
         .map(|t| toast(valid_str(&t.text[..t.len])).tone(t.level.tone()))
         .collect();
-    let right = ctx.width.saturating_sub(px(TOAST_RIGHT_INSET_LOGICAL));
-    let boxes = stack(&toasts, right, foot(ctx.width, ctx.height), room(ctx.width));
+    // On the display the bar is on (state/main_display.rs).
+    let (w, h) = ctx.main();
+    let right = w.saturating_sub(px(TOAST_RIGHT_INSET_LOGICAL));
+    let boxes = stack(&toasts, right, foot(w, h), room(w));
     (toasts, boxes)
 }

@@ -42,7 +42,7 @@ pub fn sync_toast_layer(ctx: &mut Context) {
     // The toasts change only their own rectangle, so the frame is shown
     // with only that composed again (render/chrome/show.rs), unless the
     // dock owes a show or hide or the lock screen is up.
-    let r = toast_rect(ctx.width, ctx.height);
+    let r = toast_rect(ctx.main().0, ctx.main().1);
     if ctx.toast_view.toasts_drawn != ctx.toasts.generation() {
         let owed = crate::state::taskbar::dock_owed(&ctx.taskbar) || ctx.lock.screen.covers();
         let changed = match owed {
