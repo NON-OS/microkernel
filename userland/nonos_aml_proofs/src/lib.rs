@@ -88,6 +88,22 @@ pub mod video;
 #[path = "../../nonos_aml/src/wmi/mod.rs"]
 pub mod wmi;
 
+// Settings' Power card (capsule_settings state/power.rs, mounted in the
+// power tests) names its tone by this path; the three tones it uses, so the
+// card's own words are read here without the rest of the Settings schema.
+#[cfg(test)]
+mod settings {
+    pub mod schema {
+        pub mod rows {
+            #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+            pub enum Tone {
+                Ok,
+                Warn,
+                Idle,
+            }
+        }
+    }
+}
 #[cfg(test)]
 mod support;
 #[cfg(test)]
