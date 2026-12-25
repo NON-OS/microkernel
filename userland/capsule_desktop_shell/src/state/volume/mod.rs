@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the volume keys do to the master volume, and the notice that says
-//! what came of it. Kept apart from the IPC (sound/volume.rs) so each rule
+//! What the volume keys do to the master volume, the notice that says what
+//! came of it, and what the bar's speaker shows of it. Kept apart from the IPC (sound/volume.rs) so each rule
 //! is proven on the host (desktop_proofs volume_tests).
 //!
 //! The keys reach the shell whatever has focus (the input router's
@@ -27,7 +27,9 @@ pub mod jack;
 pub mod keys;
 mod line;
 mod notice;
+mod speaker;
 
 pub use jack::{is_jack_notice, jack_notice, jack_said_line, JackWatch};
 pub use keys::{press, volume_key, VolumeKey};
 pub use notice::{is_volume_notice, notice, said_line, Heard, SAID_LINE_MAX};
+pub use speaker::{speaker, speaker_after, waves};

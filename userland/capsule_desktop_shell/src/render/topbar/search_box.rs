@@ -18,7 +18,9 @@
 //! from here, so a click always lands on the glyph that was drawn.
 
 use super::cluster::cluster_x;
-use super::glyph_w::batt_glyph_w;
+use nonos_audio_proto::MasterVolume;
+
+use super::glyph_w::{batt_glyph_w, sound_glyph_w};
 use super::metrics::gap;
 use crate::render::measure_aa::measure_aa_bytes;
 use crate::render::ui_font::{px, STATUS_PX};
@@ -39,6 +41,11 @@ pub(super) fn battery_w(btext: &[u8]) -> u32 {
     }
     let glyph = if has_gauge(btext) { batt_glyph_w() + px(6) } else { 0 };
     glyph + measure_aa_bytes(btext, STATUS_PX) + gap()
+}
+
+/// The speaker and the gap after it while a volume plays, else nothing.
+pub(super) fn sound_w(volume: Option<MasterVolume>) -> u32 {
+    volume.map_or(0, |_| sound_glyph_w() + gap())
 }
 
 /// The battery label to draw: the full one when the cluster fits with it,

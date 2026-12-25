@@ -24,13 +24,15 @@ With a second display set to Extended in Settings (Appearance, Arrangement), the
 | `Help` | `About this system`, `Processes` |
 
 - A menu row that opens an app brings that app window forward if it has one, and opens a window only when it has none.
-- The status area at the right end holds, in order, the battery label, a network mark that dims while there is no DHCP lease, and the date and time. The magnifier is not drawn ([`userland/capsule_desktop_shell/src/render/topbar/magnifier.rs:29-30`](../../userland/capsule_desktop_shell/src/render/topbar/magnifier.rs#L29-L30 "magnifier")).
+- The status area at the right end holds, in order, the battery label, a speaker while sound plays, a network mark that dims while there is no DHCP lease, and the date and time. The magnifier is not drawn ([`userland/capsule_desktop_shell/src/render/topbar/magnifier.rs:29-30`](../../userland/capsule_desktop_shell/src/render/topbar/magnifier.rs#L29-L30 "magnifier")).
 - Apps may put short text labels in the tray, just left of the status area. Labels that do not fit are counted as `+N`.
 - The clock follows the time zone and the 24-hour switch in [Settings](settings.md).
 
 The battery label shows the charge the ACPI service read, as `57%` or `57% Charging`. On its battery it adds the time left once the battery's rate has held steady for two minutes, as `57% 1 h 40 min left`, and `57% Calculating` until then; with no rate from the firmware it shows the charge alone; it reads `No battery` when the firmware declares none, and `Battery status unavailable` when there is a battery whose charge cannot be read. It never shows a number the firmware did not give.
 
 Point at the battery icon and its tooltip says the charge and the time left in plain words: `Battery 57%, about 1 hour 40 minutes left`, `Battery 57%, charging, full in about 40 minutes`, or `Battery 8%, about 25 minutes left, low: plug in the charger`. The time is rounded, to five minutes under an hour and to ten above it, and `less than 5 minutes` at the end. While the rate has not held for two minutes the tooltip says `calculating the time left` (or `calculating the time to full`). When the firmware gives no rate, or two batteries are in use at once, the tooltip says `time left unknown` or `time to full unknown` instead of a guess.
+
+The speaker shows the master volume: no wave at 0, one up to 50, two above it, and a cross for the waves while it is muted (`waves`, [`userland/capsule_desktop_shell/src/state/volume/speaker.rs:45-52`](../../userland/capsule_desktop_shell/src/state/volume/speaker.rs#L45-L52 "waves")). Point at it and its tooltip says `Volume 45%` or `Muted`, the words of the volume keys' notice. It follows the volume once a second, whichever app set it, and is not drawn while nothing can play, such as on a machine with no sound output (`speaker`, [`userland/capsule_desktop_shell/src/state/volume/speaker.rs:27-33`](../../userland/capsule_desktop_shell/src/state/volume/speaker.rs#L27-L33 "speaker")). The audio service keeps the volume in memory only, so it is back at full and not muted at every boot (`FULL`, [`userland/audio_proto/src/volume.rs:55`](../../userland/audio_proto/src/volume.rs#L55 "FULL")).
 
 ## Opening apps
 
