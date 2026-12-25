@@ -38,6 +38,7 @@ pub fn get(field: Field) -> Option<bool> {
         Field::MeteredConnection => s.metered_connection,
         Field::WifiRadio => s.wifi_radio,
         Field::BluetoothRadio => s.bluetooth_radio,
+        Field::AirplaneMode => s.airplane_mode,
         Field::WifiAskToJoin => s.wifi_ask_to_join,
         Field::AlertSounds => s.alert_sounds,
         Field::StartupChime => s.startup_chime,

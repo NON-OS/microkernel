@@ -81,6 +81,10 @@ pub enum Field {
     /// The Bluetooth radio. Off, its driver powers the controller down and
     /// sends nothing until it is turned on again.
     BluetoothRadio = 0x0133,
+    /// Wi-Fi and Bluetooth off together, for this boot only. While on, the
+    /// store answers both radio switches as off and leaves them as they
+    /// were set, so turning it off, or a restart, brings them back.
+    AirplaneMode = 0x0134,
     KernelAslr = 0x0201,
     KernelStackGuard = 0x0202,
     KernelNxBit = 0x0203,
