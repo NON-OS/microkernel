@@ -31,7 +31,8 @@ use nonos_toolkit::widgets::Pointer;
 const KEY_SPACE: u32 = 0x20;
 
 /// Open the first title by keys, or close the menu bar's drop-down if one
-/// is open.
+/// is open. With the dock, Super+Space is the Launchpad's.
+#[cfg(not(feature = "desktop-dock"))]
 pub fn toggle(ctx: &mut Context) {
     if ctx.menubar.open.is_some() || ctx.desk_ui.desktop_menu.is_some() {
         return super::menu_key::close_menus(ctx);
