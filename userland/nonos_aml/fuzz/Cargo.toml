@@ -40,6 +40,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "aml_tables"
+path = "fuzz_targets/aml_tables.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "apei"
 path = "fuzz_targets/apei.rs"
 test = false
