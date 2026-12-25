@@ -18,8 +18,10 @@
 //! made to loop, sleep for ever, fault or answer what is no state. A move
 //! through one stops at the budget of one evaluation with a fault; the
 //! device keeps the state it was in, every resource count stays true, and
-//! once its firmware behaves again the same move works. A _PSC that answers
-//! garbage gives no state, never a wrong one.
+//! once its firmware behaves again the same move works. One whose _OFF alone
+//! fails is a failed move: the device stays recorded on, and its next move
+//! runs every step. A _PSC that answers garbage gives no state, never a
+//! wrong one, and a status read stops at the status budget.
 
 use super::rig::say;
 use crate::consts::at;
@@ -172,17 +174,42 @@ fn a_resource_on_that_will_not_end_refuses_the_move_and_holds_nothing() {
 }
 
 #[test]
-fn a_resource_off_that_will_not_end_is_reported_and_its_count_stays_true() {
+fn a_resource_off_that_will_not_end_fails_the_move_and_keeps_the_device_on() {
     for k in [LOOPS, SLEEPS, FAULTS] {
         let mut r = Rig::new();
         r.set(DState::D3Cold, DState::D0).unwrap();
         r.mode("\\MOFF", k);
-        assert!(kind(r.set(DState::D0, DState::D3Cold)).is_some(), "{k}: the failure said");
-        assert_eq!(r.pool.holders(r.res), 0, "{k}: no device holds it");
-        assert_eq!(r.dp.state(r.dev), Some(DState::D3Cold), "{k}: _PS3 ran: the device is off");
+        assert!(kind(r.set(DState::D0, DState::D3Cold)).is_some(), "{k}: the move failed");
+        assert_eq!(r.dp.state(r.dev), Some(DState::D0), "{k}: no state claimed it did not reach");
+        assert_eq!(r.pool.holders(r.res), 1, "{k}: still on, still held by the device");
         r.mode("\\MOFF", 0);
+        let before = r.probe.debug.len();
+        assert!(r.set(DState::D0, DState::D0).is_ok(), "{k}: back to D0");
+        let ran = &r.probe.debug[before..];
+        assert!(ran.contains(&"Integer(64)".to_string()), "{k}: its _PS0 run again: {ran:?}");
+        assert_eq!((r.dp.state(r.dev), r.pool.holders(r.res)), (Some(DState::D0), 1), "{k}");
+        assert!(r.set(DState::D0, DState::D3Cold).is_ok(), "{k}: off once _OFF behaves");
+        assert_eq!((r.dp.state(r.dev), r.pool.holders(r.res)), (Some(DState::D3Cold), 0), "{k}");
         assert!(r.set(DState::D3Cold, DState::D0).is_ok(), "{k}: on again, _ON run afresh");
-        assert_eq!(r.pool.holders(r.res), 1);
+        assert_eq!(r.pool.holders(r.res), 1, "{k}");
+    }
+}
+
+/// A status read stops at the status budget: a looping _STA or _PSC after a
+/// tenth of a million steps, a sleeping one after 1.5 s of sleep asked.
+#[test]
+fn a_status_read_that_will_not_end_stops_at_the_status_budget() {
+    use crate::exec::{ExecLimits, Machine};
+    let mut r = Rig::new();
+    for (k, want) in [(LOOPS, FaultKind::Steps), (SLEEPS, FaultKind::Time)] {
+        r.mode("\\MPSC", k);
+        let psc = at(&r.aml, "\\_SB.HDEV._PSC").unwrap();
+        let mut probe = Probe::default();
+        let lim = ExecLimits::for_method(*b"_PSC");
+        let mut m = Machine::new(&mut r.aml, &mut probe, lim);
+        let got = m.evaluate(&mut r.aml, psc, vec![]).unwrap_err().kind;
+        assert!(m.steps() <= ExecLimits::STATUS.steps + 1, "{k}: {} steps", m.steps());
+        assert_eq!(got, want, "{k}");
     }
 }
 

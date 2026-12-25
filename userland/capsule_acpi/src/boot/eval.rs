@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One evaluation, with a fresh budget, under the capsule's host.
+//! One evaluation, with a fresh budget, under the capsule's host: a status
+//! read (_STA, _PSC) the shorter one `ExecLimits::for_method` gives.
 
 use crate::host::CapsuleHost;
 use crate::sys::log::Line;
@@ -41,7 +42,8 @@ pub fn evaluate(
 ) -> Result<Object, Fault> {
     let (before, tables, reg) = (aml.rt.left_held, aml.tables.len(), aml.rt.reg_faults);
     let outer = core::mem::take(&mut host.ec_waited_in_eval);
-    let r = Machine::new(aml, host, ExecLimits::DEFAULT).evaluate(aml, id, args);
+    let limits = aml.ns.get(id).map_or(ExecLimits::DEFAULT, |e| ExecLimits::for_method(e.seg));
+    let r = Machine::new(aml, host, limits).evaluate(aml, id, args);
     let ec_time = matches!(&r, Err(f) if f.kind == FaultKind::Time) && host.ec_waited_in_eval;
     if ec_time && TOLD_EC.fetch_add(1, Ordering::Relaxed) < TELL {
         Line::new(crate::ec::EVAL_STOPPED).end();

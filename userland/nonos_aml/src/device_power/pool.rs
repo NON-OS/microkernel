@@ -25,6 +25,7 @@ use crate::load::Aml;
 use crate::namespace::Id;
 use crate::platform::Eval;
 use alloc::collections::BTreeMap;
+use alloc::vec::Vec;
 
 #[derive(Debug, Default)]
 pub struct PowerPool {
@@ -49,6 +50,35 @@ impl PowerPool {
             *self.held.entry(r).or_insert(0) += 1;
         }
         Ok(())
+    }
+
+    /// Gives each resource back as `release` does, except that one whose
+    /// _OFF fails stays counted, as still on and held: the resources so kept,
+    /// and the first fault.
+    pub fn release_keeping(
+        &mut self,
+        aml: &mut Aml,
+        eval: &mut Eval<'_>,
+        res: &[Id],
+    ) -> (Result<(), Fault>, Vec<Id>) {
+        let (mut first, mut kept) = (Ok(()), Vec::new());
+        for &r in res.iter().rev() {
+            match self.held.get(&r).copied() {
+                Some(1) => {
+                    if let Err(f) = run(aml, eval, r, *b"_OFF") {
+                        first = first.and(Err(f));
+                        kept.push(r);
+                    } else {
+                        self.held.remove(&r);
+                    }
+                }
+                Some(n) => {
+                    self.held.insert(r, n - 1);
+                }
+                None => {}
+            }
+        }
+        (first, kept)
     }
 
     /// Gives each resource back, last taken first; the first _OFF to fail
