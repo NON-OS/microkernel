@@ -5,9 +5,11 @@
 is each program, library and archive cargo leaves in the profile's output
 directory, never its own state; two builds that agree pass, one file that
 differs or is built once fails by name, and a build that fails or a crate
-the tree does not hold compares nothing."""
+the tree does not hold compares nothing. With --tests, each test program
+cargo reports is compared too, by its target."""
 
 import contextlib
+import json
 import importlib.machinery
 import importlib.util
 import io
@@ -21,7 +23,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from nonos_crate_twice import cargo_command, outputs, profile_dir  # noqa: E402
+from nonos_crate_twice import cargo_command, outputs, profile_dir, test_programs, tested  # noqa: E402
 
 TOOL = HERE.parent / "nonos-crate-twice"
 
@@ -65,16 +67,43 @@ class Outputs(unittest.TestCase):
                          ["--target", "wasm32-unknown-unknown", "--offline", "--bin", "x"])
 
 
+class Tests(unittest.TestCase):
+    def messages(self, d):
+        lines = []
+        for name, kind, test, exe in [("kernel_proofs", ["lib"], True, "kp-1"), ("caps", ["test"], True, "caps-2"),
+                                      ("kernel_proofs", ["lib"], False, None), ("tool", ["bin"], False, "tool")]:
+            path = None
+            if exe:
+                path = str(Path(d) / exe)
+                Path(path).write_bytes(exe.encode())
+            lines.append(json.dumps({"reason": "compiler-artifact", "target": {"name": name, "kind": kind},
+                                     "profile": {"test": test}, "executable": path}))
+        lines += [json.dumps({"reason": "build-finished", "success": True}), "not json"]
+        return "\n".join(lines)
+
+    def test_each_test_program_cargo_reports_is_named_by_its_target(self):
+        with tempfile.TemporaryDirectory() as d:
+            msgs = self.messages(d)
+            self.assertEqual(sorted(test_programs(msgs)), ["test caps (test)", "test kernel_proofs (lib)"])
+            got = tested(msgs)
+        self.assertEqual(len(got["test caps (test)"]), 64)
+        self.assertNotEqual(got["test caps (test)"], got["test kernel_proofs (lib)"])
+
+    def test_the_cargo_line_of_tests_builds_and_does_not_run(self):
+        self.assertEqual(cargo_command("a/Cargo.toml", tests=True)[:6],
+                         ["cargo", "test", "--no-run", "--message-format=json-render-diagnostics", "--locked", "--manifest-path"])
+
+
 class Verdict(unittest.TestCase):
     def setUp(self):
         self.tool = load()
 
-    def run_with(self, maps, crate="userland/nonos_hash"):
+    def run_with(self, maps, crate="userland/nonos_hash", args=()):
         out = io.StringIO()
         with mock.patch.object(self.tool, "build", side_effect=maps), \
                 tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(out), \
                 contextlib.redirect_stderr(io.StringIO()):
-            code = self.tool.main([crate, "--work", d])
+            code = self.tool.main([crate, "--work", d, *args])
         return code, out.getvalue()
 
     def test_two_builds_that_agree_pass(self):
@@ -87,6 +116,11 @@ class Verdict(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("differs: tool", out)
         self.assertIn("built once: libx.rlib", out)
+
+    def test_a_test_program_that_differs_fails_by_name(self):
+        code, out = self.run_with([{"test caps (test)": "a" * 64}, {"test caps (test)": "b" * 64}], args=["--tests"])
+        self.assertEqual(code, 1)
+        self.assertIn("differs: test caps (test)", out)
 
     def test_a_failed_build_compares_nothing(self):
         code, out = self.run_with([{"libx.rlib": "a" * 64}, None])
