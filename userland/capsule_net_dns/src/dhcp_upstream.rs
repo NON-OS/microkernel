@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `apply`: asks net.dhcp.client for its lease status and, if the lease names
-//! a DNS server, makes it the upstream resolver.
+//! a DNS server, makes it the upstream resolver. With none named the upstream
+//! stays as it was: none at boot, so lookups are refused, never sent to a
+//! resolver of this capsule's choosing.
 
 mod lookup;
 mod status;

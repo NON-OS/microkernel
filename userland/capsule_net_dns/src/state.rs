@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! net.dns state: cache, net.udp port, a random local port in 49152..65535 and
-//! the upstream resolver (1.1.1.1 until set).
+//! the upstream resolver: none until the network's lease or an admin names
+//! one, so no name goes to a resolver nobody chose.
 
 use core::sync::atomic::{AtomicU16, AtomicU32, Ordering};
 use spin::Mutex;
@@ -23,12 +24,13 @@ use spin::Mutex;
 use crate::dns::Cache;
 
 pub const DNS_PORT: u16 = 53;
-pub const DEFAULT_UPSTREAM: [u8; 4] = [1, 1, 1, 1];
+/// No upstream resolver: a lookup is refused before any query leaves.
+pub const NO_UPSTREAM: [u8; 4] = [0; 4];
 
 pub static CACHE: Mutex<Cache> = Mutex::new(Cache::new());
 pub static UDP_PORT: AtomicU32 = AtomicU32::new(0);
 static LOCAL_PORT: AtomicU16 = AtomicU16::new(0);
-static UPSTREAM: Mutex<[u8; 4]> = Mutex::new(DEFAULT_UPSTREAM);
+static UPSTREAM: Mutex<[u8; 4]> = Mutex::new(NO_UPSTREAM);
 
 fn rand_u16() -> Option<u16> {
     let mut b = [0u8; 2];
