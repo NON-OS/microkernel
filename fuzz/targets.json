@@ -243,6 +243,10 @@
     },
     {
       "crate": "userland/nonos_aml",
+      "target": "aml_tables"
+    },
+    {
+      "crate": "userland/nonos_aml",
       "target": "apei"
     },
     {
