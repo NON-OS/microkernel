@@ -63,6 +63,8 @@ def _run(a, target_dir, size, qmp, delayed=None):
         sys.exit(stop)
     if a.installed and not os.path.exists(target):
         sys.exit("no install target yet: boot with --install-target and install first")
+    if a.data_throttle is not None and (a.data_throttle <= 0 or a.stick or a.installed):
+        sys.exit("--data-throttle holds the data disk to a rate above 0: not with --stick or --installed, which have none")
     if a.usb_data and (a.stick or a.installed):
         sys.exit("--usb-data moves the data disk: not with --stick or --installed, which have none")
     if a.usb and (not a.stick or a.installed):
@@ -116,7 +118,8 @@ def _run(a, target_dir, size, qmp, delayed=None):
            "-k", a.keymap,
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb,
-                          lane.swaps.get("data", "virtio-blk-pci"), a.usb_data, a.data_cache, lane.swaps.get("target")),
+                          lane.swaps.get("data", "virtio-blk-pci"), a.usb_data, a.data_cache, lane.swaps.get("target"),
+                          a.data_throttle),
            *machine.devices(a.net, sock, qmp, lane.swaps, forwards, size, a.lab,
                             net_extra), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),

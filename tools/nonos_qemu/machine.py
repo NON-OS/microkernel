@@ -85,7 +85,8 @@ def firmware(code, vars_copy):
             "-drive", f"if=pflash,format=raw,unit=1,file={vars_copy}"]
 
 
-def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=False, cache=None, target_dev=None):
+def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=False, cache=None, target_dev=None,
+          throttle=None):
     """What the image boots from: the stick alone, or (a pair) the ESP as a
     FAT drive with the virtio data disk; and the NVMe disk the installer
     writes to, on NVMe or a target= lane `target_dev`; alone when installed.
@@ -95,12 +96,15 @@ def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=Fa
     device here: `usb_data_disk` gives it one on the xHCI controller, and
     must follow `devices`, which makes that controller. `cache` is the data
     the QEMU cache mode of the disk, QEMU (host-cached) when None; "none" reads
-    the disk with O_DIRECT, so the page cache of the host holds none of it."""
+    the disk with O_DIRECT, so the page cache of the host holds none of it.
+    `throttle`, bytes a second, holds the data disk to that rate read and
+    written together (QEMU throttling.bps-total), as a slow disk is."""
     if installed or (usb and not isinstance(boot, tuple)):
         args = []
     elif isinstance(boot, tuple):
         esp_dir, data_disk = boot
-        args = ["-drive", f"format=raw,file=fat:rw:{esp_dir}", "-drive", f"file={data_disk},if=none,id=vd0,format=raw" + (f",cache={cache}" if cache else "")]
+        args = ["-drive", f"format=raw,file=fat:rw:{esp_dir}", "-drive", f"file={data_disk},if=none,id=vd0,format=raw" + (f",cache={cache}" if cache else "")
+                + (f",throttling.bps-total={throttle}" if throttle else "")]
         if not usb_data:
             args += ["-device", f"{data},drive=vd0"]
     else:
