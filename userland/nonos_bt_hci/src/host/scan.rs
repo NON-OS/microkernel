@@ -47,6 +47,12 @@ impl Scan {
 
 pub const DEFAULT_SCAN: Scan = Scan { interval: 0x0060, window: 0x0030 };
 
+/// On a low battery: listening 30 ms of every 1.28 s, about 2% of the
+/// radio's time. A bonded keyboard waking advertises every 20 to 30 ms at
+/// first (Vol 6, Part B, 4.4.2.2), so it is still heard within a second or
+/// two; a device left advertising slowly takes longer.
+pub const LOW_POWER_SCAN: Scan = Scan { interval: 0x0800, window: 0x0030 };
+
 const PASSIVE: u8 = 0x00;
 /// Scanning_Filter_Policy (7.8.10; Vol 6, Part B, 4.3.3): 0x00 drops a
 /// directed advertisement whose TargetA is not this device's address;

@@ -22,7 +22,7 @@ use crate::air::PEER;
 use crate::bond_tests::{press, static_identity};
 use crate::fixture::{air, keyboard, link, HID_ADV};
 use crate::fixture_link::plain;
-use crate::link::find_hid;
+use crate::look::find_hid;
 use crate::reconnect_tests::STRANGER;
 
 const OTHER: [u8; 6] = [0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0xca];

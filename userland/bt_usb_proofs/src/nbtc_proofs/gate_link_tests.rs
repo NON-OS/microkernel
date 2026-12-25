@@ -22,7 +22,8 @@ use crate::air::PEER;
 use crate::bond_tests::{press, static_identity};
 use crate::fixture::{air, keyboard, link};
 use crate::fixture_link::plain;
-use crate::link::{find_hid, End, FORGOTTEN};
+use crate::link::{End, FORGOTTEN};
+use crate::look::find_hid;
 
 #[test]
 fn a_new_device_is_passed_over_while_pairing_is_shut() {

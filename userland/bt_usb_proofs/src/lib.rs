@@ -32,6 +32,8 @@ mod liar;
 #[path = "../../capsule_driver_bt_usb/src/link/mod.rs"]
 mod link;
 mod link_tests;
+mod look;
+mod low_power_tests;
 #[path = "../../capsule_driver_bt_usb/src/hid/modifier.rs"]
 mod modifier;
 mod modifier_tests;
