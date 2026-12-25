@@ -533,7 +533,8 @@ static void sk_reset(void)
 	pthread_mutex_unlock(&inbox_m);
 }
 
-int fake_accept_empty;
+int fake_accept_empty, fake_recv_empty, fake_recv_from_refused;
+const char *fake_recv_body;
 uint32_t fake_accept_child;
 
 static uint16_t sockets(uint16_t op, const unsigned char *pl, size_t plen, unsigned char *body, size_t *blen)
@@ -573,7 +574,11 @@ static uint16_t sockets(uint16_t op, const unsigned char *pl, size_t plen, unsig
 		return 0;
 	case 8:                                        /* RECV: nothing yet (NO_TRANSPORT) */
 		if (watch_of(h)) watch_of(h)->armed |= 1 & watch_of(h)->interest;   /* the E_AGAIN rule */
-		return 6;
+		if (fake_recv_empty) return fake_recv_empty--, 6;
+		if (!fake_recv_body) return 6;
+		*blen = strlen(fake_recv_body);
+		memcpy(body, fake_recv_body, *blen);
+		return 0;
 	case 5:                                        /* ACCEPT: none waiting (NO_TRANSPORT) */
 		if (fake_accept_empty) return fake_accept_empty--, 6;
 		if (!fake_accept_child) return 0;
@@ -881,6 +886,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 		/* Endpoint 0, the inbox of the caller; timeout 0 waits without end,
 		 * u64 max not at all (wait_rule.rs). */
 		if (a != 0) return -EACCES;
+		if (fake_recv_from_refused) return fake_recv_from_refused;
 		struct timespec until;
 		clock_gettime(CLOCK_REALTIME, &until);
 		until.tv_sec += (unsigned long)d / 1000;
