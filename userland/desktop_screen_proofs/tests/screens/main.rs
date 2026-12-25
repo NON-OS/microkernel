@@ -18,6 +18,9 @@
 //! the canvas of each panel. SETUP_GOLDEN=update refreshes the comparison frames: the
 //! golden check is the one of setup_screen_proofs, mounted as it is.
 
+// The frames here are of the desktop with no dock (Cargo.toml).
+#![cfg(not(feature = "desktop-dock"))]
+
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 mod desktop;

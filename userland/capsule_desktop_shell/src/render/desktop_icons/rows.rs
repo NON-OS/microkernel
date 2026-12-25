@@ -16,11 +16,11 @@
 
 //! How many icon rows fit in a column before wrapping.
 
-use super::metrics::{bottom_reserve, cell_h};
+use super::metrics::bottom_reserve;
 use super::top::top;
 use crate::state::Context;
 
-pub(super) fn rows(ctx: &Context) -> u32 {
+pub(super) fn rows(ctx: &Context, cell_h: u32) -> u32 {
     let usable = ctx.height.saturating_sub(top() + bottom_reserve());
-    (usable / cell_h()).max(1)
+    (usable / cell_h.max(1)).max(1)
 }

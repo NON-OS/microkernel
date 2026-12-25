@@ -15,7 +15,9 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
-nonos_toolkit = { path = "../toolkit", default-features = false }
+# Watching the text it draws, so a title bar that cuts its title fails
+# (tests/title_bars.rs).
+nonos_toolkit = { path = "../toolkit", default-features = false, features = ["text-watch"] }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 # The master volume request the shell's volume keys send audio.server.
 nonos_audio_proto = { path = "../audio_proto" }

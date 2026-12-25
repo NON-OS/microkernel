@@ -18,6 +18,7 @@ pub(super) fn line(ctx: &Context, x: u32, top_y: u32, text: &str, argb: u32, px:
         text_aa(ctx, x, top_y, text, argb, px);
         return;
     }
+    nonos_toolkit::text::watch::cut(nonos_toolkit::text::watch::Kind::Ellipsis, text);
     let room = max_w.saturating_sub(measure_aa(ELLIPSIS, px));
     let cut = fit(text, px, room);
     // text_aa answers where the pen stopped, not how far it went: the
@@ -33,7 +34,10 @@ pub(super) fn wrap_at(text: &str, px: f32, max_w: u32) -> usize {
     }
     match fitted.rfind(' ') {
         Some(i) if i > 0 => i,
-        _ if !fitted.is_empty() => fitted.len(),
+        _ if !fitted.is_empty() => {
+            nonos_toolkit::text::watch::cut(nonos_toolkit::text::watch::Kind::Broken, text);
+            fitted.len()
+        }
         _ => text.char_indices().nth(1).map_or(text.len(), |(i, _)| i),
     }
 }

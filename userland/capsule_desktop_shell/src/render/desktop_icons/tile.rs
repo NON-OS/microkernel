@@ -17,6 +17,8 @@
 //! The translucent tile under a desktop entry, so its name reads on any
 //! wallpaper, light or dark.
 
+use super::grid::room;
+use super::label::shown;
 use super::meta::{meta_text, META_CAP};
 use super::metrics::icon;
 use super::pill::{pill_pad, pill_vpad};
@@ -25,7 +27,6 @@ use crate::render::measure_aa::measure_aa;
 use crate::render::palette;
 use crate::render::ui_font::{line_h, LABEL_PX, META_PX};
 use crate::state::Context;
-use nonos_toolkit::widgets::text;
 
 /*
  * Each entry sits on a translucent tile in the theme's ground, under the
@@ -44,20 +45,17 @@ pub(super) fn scrim(
     cw: u32,
     label_y: u32,
 ) {
-    let shown = fit_label(&item.name, cw);
+    let shown = shown(&item.name, room(cw));
     let mut buf = [0u8; META_CAP];
     let meta = meta_text(item, &mut buf);
-    let widest = measure_aa(shown, LABEL_PX).max(measure_aa(meta, META_PX)).max(icon());
+    let words = shown.iter().map(|l| measure_aa(l, LABEL_PX)).max().unwrap_or(0);
+    let widest = words.max(measure_aa(meta, META_PX)).max(icon());
     let width = (widest + pill_pad() * 2).min(cw);
     let top = cy.saturating_sub(pill_pad());
-    let bottom = label_y + line_h(LABEL_PX) + line_h(META_PX) + pill_vpad() * 2;
+    let lines = shown.len().max(1) as u32;
+    let bottom = label_y + lines * line_h(LABEL_PX) + line_h(META_PX) + pill_vpad() * 2;
     let rect = Rect { x: cx + (cw - width) / 2, y: top, w: width, h: bottom - top };
     crate::render::panel::round_fill(ctx, rect, palette::R_TILE, ctx.palette.icon_scrim);
-}
-
-// The longest start of a name that fits a cell, padding off both sides.
-pub(super) fn fit_label(name: &str, cw: u32) -> &str {
-    text::clip_by(name, cw.saturating_sub(pill_pad() * 2) as i32, label_w)
 }
 
 pub(super) fn label_w(text: &str) -> i32 {
