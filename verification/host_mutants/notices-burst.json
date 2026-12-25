@@ -1,0 +1,47 @@
+[
+ {
+  "name": "notice-that-waits-never-comes-up",
+  "file": "userland/capsule_desktop_shell/src/state/toasts/wait.rs",
+  "old": "        while self.entries.iter().any(|e| e.is_none()) {",
+  "new": "        while self.entries.iter().any(|e| e.is_none()) && self.generation == u32::MAX {",
+  "test": "",
+  "args": ["--release", "--test", "toasts"],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "full-panel-takes-a-notice-it-has-no-place-for",
+  "file": "userland/capsule_desktop_shell/src/state/toasts/push.rs",
+  "old": "        if self.entries.iter().any(|e| e.is_none()) {\n            self.put_up(toast);",
+  "new": "        if self.entries.iter().any(|e| e.is_none()) || self.generation < u32::MAX {\n            self.put_up(toast);",
+  "test": "toast_order",
+  "args": ["--release"],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "control-characters-shown-as-they-come",
+  "file": "userland/capsule_desktop_shell/src/state/toast/clean.rs",
+  "old": "            if unshown(c) || c.is_whitespace() {",
+  "new": "            if c == ' ' {",
+  "test": "toast_clean",
+  "args": ["--release"],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "cut-lands-inside-a-letter",
+  "file": "userland/capsule_desktop_shell/src/state/toast/clean.rs",
+  "old": "    while n + MORE.len() > TOAST_TEXT_MAX || (n > 0 && out[n] & 0xC0 == 0x80) {",
+  "new": "    while n + MORE.len() > TOAST_TEXT_MAX {",
+  "test": "toast_clean",
+  "args": ["--release"],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "drain-waits-while-toasts-are-owed",
+  "file": "userland/capsule_desktop_shell/src/server/runner/drain.rs",
+  "old": "            (true, _) => 1,",
+  "new": "            (true, _) => RECV_BLOCK,",
+  "test": "toast_lifetime",
+  "args": ["--release"],
+  "crate": "userland/desktop_proofs"
+ }
+]

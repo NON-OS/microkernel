@@ -22,6 +22,7 @@
 //! waits on its inbox until `wake_at`, expires the queue on every pass, and
 //! syncs the panel whenever the queue moved.
 
+mod burst;
 mod clock;
 mod expiry;
 mod held;

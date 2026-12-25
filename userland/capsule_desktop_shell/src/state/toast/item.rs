@@ -17,6 +17,7 @@
 //! A toast's text, level and times.
 
 use super::super::NotifyLevel;
+use super::clean::clean;
 use super::times::UptimeMs;
 
 pub const TOAST_TEXT_MAX: usize = 48;
@@ -32,23 +33,29 @@ pub struct Toast {
 }
 
 impl Toast {
-    /// Text longer than the box holds is cut rather than refused.
+    /// The words made fit to show (clean.rs): text longer than the box
+    /// holds is cut, cleanly, rather than refused.
     pub fn new(text: &[u8], level: NotifyLevel, now: UptimeMs, lifetime_ms: i64) -> Self {
-        let len = text.len().min(TOAST_TEXT_MAX);
-        let mut toast = Toast {
-            text: [0; TOAST_TEXT_MAX],
+        let mut words = [0; TOAST_TEXT_MAX];
+        let len = clean(text, &mut words);
+        Toast {
+            text: words,
             len,
             level,
             shown_at_ms: now.0,
             expires_at_ms: now.0.saturating_add(lifetime_ms),
-        };
-        toast.text[..len].copy_from_slice(&text[..len]);
-        toast
+        }
     }
 
-    /// Whether this says `text` at `level`, cut as a toast cuts it.
-    pub fn says(&self, text: &[u8], level: NotifyLevel) -> bool {
-        self.level == level && self.text[..self.len] == text[..text.len().min(TOAST_TEXT_MAX)]
+    /// Whether this says what `other` says, at its level.
+    pub fn says_as(&self, other: &Toast) -> bool {
+        self.level == other.level && self.text[..self.len] == other.text[..other.len]
+    }
+
+    /// The same notice shown from `now`, for as long as it was to be up.
+    pub fn shown_from(&self, now: UptimeMs) -> Self {
+        let lifetime = self.expires_at_ms.saturating_sub(self.shown_at_ms);
+        Toast { shown_at_ms: now.0, expires_at_ms: now.0.saturating_add(lifetime), ..*self }
     }
 
     /// Whether its time is up at `now`. A reading behind the time it was
