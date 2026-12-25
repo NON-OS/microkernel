@@ -154,5 +154,41 @@
    "screens"
   ],
   "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-row-unwrapped",
+  "file": "userland/capsule_settings/src/settings/ui/row.rs",
+  "old": "    toolkit_row(state, row, |l| f(l.wrap()))",
+  "new": "    toolkit_row(state, row, f)",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-row-band-only",
+  "file": "userland/capsule_settings/src/settings/ui/walk_metrics.rs",
+  "old": "    band.max(row::height(state, r, card_w(state.win_w)))",
+  "new": "    band",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-row-card-too-wide",
+  "file": "userland/capsule_settings/src/settings/ui/walk_metrics.rs",
+  "old": "    win_w.saturating_sub(m.sidebar_w + m.pane_pad_x * 2)",
+  "new": "    win_w.saturating_sub(m.sidebar_w + m.pane_pad_x)",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
  }
 ]

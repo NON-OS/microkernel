@@ -16,11 +16,13 @@
 
 //! At the usual text size every row of every page keeps its words, whatever
 //! is chosen in it or read for it: no label, note or value ends in an
-//! ellipsis.
+//! ellipsis. At every text size every row of every page as it opens keeps
+//! them too, wrapped in the height the walker gives it.
 
 use nonos_audio_proto::{FLAG_HEADPHONE, FLAG_LINE_OUT, FLAG_PLUGGED, FLAG_SPEAKER, OUTPUT_READY};
 use nonos_bt_proto::ops::*;
 use nonos_policy_proto::enum_table;
+use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::widgets::Rect;
 use nonos_wifi_client::{ConnectResult, SavedError};
 use settings_screen_proofs::bluetooth::panel::notice::done;
@@ -42,6 +44,7 @@ use settings_screen_proofs::settings::state::{store_value, FieldValue, State};
 use settings_screen_proofs::settings::ui::live_wifi::failed_line;
 use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::row::whole;
+use settings_screen_proofs::settings::ui::walk_metrics::row_h;
 
 use crate::power::general;
 
@@ -49,10 +52,23 @@ use crate::power::general;
 fn cut(s: &State) -> Vec<String> {
     let m = metrics();
     let w = s.win_w - m.sidebar_w - 2 * m.pane_pad_x;
-    let at = Rect { x: 0, y: 0, w, h: m.row_note_h };
+    let at = |r| Rect { x: 0, y: 0, w, h: row_h(s, r) };
     let cards = blocks_for(s.section).iter();
     let rows = cards.flat_map(|b| b.rows.iter().enumerate().map(|(i, r)| (b.title, i, r)));
-    rows.filter(|(.., r)| !whole(s, r, at)).map(|(t, i, _)| format!("{t}, row {i}")).collect()
+    rows.filter(|(.., r)| !whole(s, r, at(r))).map(|(t, i, _)| format!("{t}, row {i}")).collect()
+}
+
+pub fn no_row_is_cut_at_any_text_size() {
+    let mut lost = Vec::new();
+    for step in 0..text_scale::step_count() {
+        for section in SECTIONS {
+            let mut s = general(step);
+            s.section = section;
+            lost.extend(cut(&s).into_iter().map(|c| format!("text step {step}: {c}")));
+        }
+    }
+    text_scale::set_steps(1);
+    assert!(lost.is_empty(), "{lost:#?}");
 }
 
 fn page(section: Section) -> State {

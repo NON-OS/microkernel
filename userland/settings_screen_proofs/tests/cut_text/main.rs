@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The sidebar and every page's head at every text size: no entry's label,
-//! page title or subtitle is cut. Each is painted with the toolkit watching
-//! its text (toolkit text/watch.rs), the sidebar on every page, on a 1080p
-//! canvas and on the 1024x768 canvas of a screen with no GPU, and the test
-//! fails on any line laid short with an ellipsis or drawn past its clip,
-//! naming it. Every entry also lies inside the sidebar and the window, and
-//! every head inside the band the walker gives it. Then the Accessibility
+//! The sidebar, every page's head and every row of every page at every text
+//! size: no entry's label, page title or subtitle, or row's label, note or
+//! value is cut. Each is painted with the toolkit watching its text (toolkit
+//! text/watch.rs), the sidebar on every page, on a 1080p canvas and on the
+//! 1024x768 canvas of a screen with no GPU, and the test fails on any line
+//! laid short with an ellipsis or drawn past its clip, naming it. Every entry
+//! also lies inside the sidebar and the window, and every head and row inside
+//! the band the walker gives it. Then the Accessibility
 //! page, whose entry is the widest and whose subtitle wraps first, is held
 //! to goldens at the usual and the largest text. Its own binary: the scale, the Text size and the watch are
 //! the process's. SETUP_GOLDEN=update refreshes the frames.
@@ -43,6 +44,7 @@ use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::text::watch;
 use settings_screen_proofs::settings::manifest::manifest;
 use settings_screen_proofs::settings::paint::paint;
+use settings_screen_proofs::settings::schema::blocks_for;
 use settings_screen_proofs::settings::section::{Section, SECTIONS};
 use settings_screen_proofs::settings::section_text::nav;
 use settings_screen_proofs::settings::state::{state_new, State};
@@ -50,7 +52,7 @@ use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::nav_geom::{pitch, row_w, row_x, row_y};
 use settings_screen_proofs::settings::ui::note_wrap::page_head_h;
 use settings_screen_proofs::settings::ui::walk::{walk, Item};
-use settings_screen_proofs::settings::ui::{page_head, sidebar};
+use settings_screen_proofs::settings::ui::{page_head, row, sidebar};
 
 use golden::check;
 use shot::Shot;
@@ -129,6 +131,47 @@ fn head_cuts(s: &State) -> Vec<(watch::Kind, String)> {
     watch::take()
 }
 
+/// What the rows of the page on show cut, each painted alone at the top of
+/// a buffer as tall as the band the walker gives it, that band named as its
+/// panel, as wide as the pane draws a card, with nothing under the cursor or
+/// the pointer.
+fn row_cuts(s: &State) -> Vec<(watch::Kind, String)> {
+    let (blocks, w, x) =
+        (blocks_for(s.section), s.win_w - metrics().sidebar_w, metrics().pane_pad_x);
+    let mut bands = Vec::new();
+    walk(s, |_, h, item| {
+        if let Item::Row(bi, ri) = item {
+            bands.push((&blocks[bi].rows[ri], h));
+        }
+    });
+    let mut cuts = Vec::new();
+    for (r, h) in bands {
+        let mut px = vec![0u32; (w * h) as usize];
+        let _ = watch::take();
+        watch::panel(Some([0, 0, i64::from(w), i64::from(h)]));
+        let fb = &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+        let at = nonos_toolkit::widgets::Rect { x, y: 0, w: w - 2 * x, h };
+        row::paint(fb, s, r, 0, at, usize::MAX);
+        watch::panel(None);
+        cuts.extend(watch::take());
+    }
+    cuts
+}
+
+fn no_row_is_cut_at_any_text_size() {
+    let mut lost = Vec::new();
+    for (dw, dh) in CANVASES {
+        for step in 0..text_scale::step_count() {
+            for on in SECTIONS {
+                let s = window(dw, dh, step, on);
+                let at = format!("{dw}x{dh}, text step {step}, {}", nav(on));
+                lost.extend(row_cuts(&s).into_iter().map(|c| format!("{at}: {c:?}")));
+            }
+        }
+    }
+    assert!(lost.is_empty(), "{lost:#?}");
+}
+
 fn no_head_is_cut_at_any_text_size() {
     let mut lost = Vec::new();
     for (dw, dh) in CANVASES {
@@ -168,6 +211,7 @@ fn shot(s: &State) -> Shot {
 fn every_entry_and_page_head_is_whole_and_matches_its_goldens() {
     no_entry_is_cut_at_any_text_size();
     no_head_is_cut_at_any_text_size();
+    no_row_is_cut_at_any_text_size();
     the_watch_sees_a_cut_label();
     let largest = text_scale::step_count() - 1;
     for (name, step) in [("settings_sidebar_usual", 1), ("settings_sidebar_largest", largest)] {

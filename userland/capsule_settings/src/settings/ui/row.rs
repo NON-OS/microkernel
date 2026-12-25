@@ -31,7 +31,8 @@ use super::live_value::{note, resolve};
 
 /// Draws the row of a card at `at`, in content coordinates, through the toolkit
 /// row; the control of a field then goes in the room the row leaves for it, and
-/// the label and note end short of the value. `index` is the row among the
+/// the label and note end short of the value. A label, note or value too
+/// wide for its column wraps, in a row `height` tall. `index` is the row among the
 /// section cursor stops: the row of the keyboard cursor draws focused, and the
 /// pointer draws hovered or pressed.
 pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Rect, index: usize) {
@@ -49,6 +50,13 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Re
     }
 }
 
+/// How tall the row's wrapped lines stand at `w` wide, or 0 for a row this
+/// file does not draw through a line of text. The walker gives a row the
+/// taller of this and its band.
+pub fn height(state: &State, row: &Row, w: u32) -> u32 {
+    line(state, row, |l| l.height(w)).unwrap_or(0)
+}
+
 /// Whether every word of the row is drawn at `at`, none cut with an ellipsis.
 /// A row this file does not draw through a line of text has none to cut.
 /// Asked on the host alone, by settings_screen_proofs.
@@ -58,8 +66,12 @@ pub fn whole(state: &State, row: &Row, at: Rect) -> bool {
 }
 
 /// Hands `f` the toolkit row of a field, a live value or an action, in no
-/// state yet. A field leaves only the room its own control takes.
+/// state yet, wrapping. A field leaves only the room its own control takes.
 fn line<R>(state: &State, row: &Row, f: impl FnOnce(ListRow) -> R) -> Option<R> {
+    toolkit_row(state, row, |l| f(l.wrap()))
+}
+
+fn toolkit_row<R>(state: &State, row: &Row, f: impl FnOnce(ListRow) -> R) -> Option<R> {
     match row {
         Row::Field(field) => {
             let l = ListRow::new(as_str(label_of(*field))).trailing(room(state, *field));
