@@ -13,6 +13,7 @@ use crate::settings::state::wifi::join_step::{join_step, step_note, step_value, 
 use crate::settings::state::wifi::pending::Work;
 use crate::settings::state::{State, WifiConnect};
 
+use super::live_net::NO_INTERNET;
 use super::net_signal::weak;
 use super::valbuf::ValBuf;
 
@@ -65,8 +66,12 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
             b.push_str(NET_GONE);
             return Tone::Warn;
         }
-        WifiConnect::Connected => match now_step(state) {
-            Some(step) => {
+        WifiConnect::Connected => match (now_step(state), cut_off(state)) {
+            (Some(JoinStep::Connected), Some(line)) => {
+                b.push_str(line.0);
+                return Tone::Warn;
+            }
+            (Some(step), _) => {
                 b.push_str(step_value(step));
                 return match step {
                     _ if stuck(step) => Tone::Warn,
@@ -74,10 +79,10 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
                     _ => Tone::Idle,
                 };
             }
-            None => b.push_str(join_text(0)),
+            (None, _) => b.push_str(join_text(0)),
         },
-        WifiConnect::Failed(_) => {
-            b.push_str(NOT_JOINED);
+        WifiConnect::Failed(r) => {
+            b.push_str(failed_value(&r));
             return Tone::Warn;
         }
     }
@@ -87,6 +92,64 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
 /// The row's value for a failed join; why it failed is said under it, as
 /// the reasons run longer than the value's room.
 pub const NOT_JOINED: &str = "Not joined";
+
+/// The row's value when the password was not the network's, and what is
+/// said under it.
+pub const WRONG_PASSWORD: &str = "Wrong password";
+pub const WRONG_PASSWORD_NOTE: &str = "Check it, then C on the network tries again";
+
+/// The row's value when the network was not heard when joined, and what is
+/// said under it.
+pub const NOT_FOUND: &str = "Network not found";
+pub const NOT_FOUND_NOTE: &str = "Not heard on any channel; C on the network tries again";
+
+/// The row's value for a network joined that wants a sign-in on a page of
+/// its own: the Network page's words, shortened to the row.
+pub const SIGN_IN: &str = "Connected, but wants a sign-in";
+
+/// Under a network joined but reaching nothing past itself, and under one
+/// that wants a sign-in on a page of its own.
+pub const NO_INTERNET_NOTE: &str = "Nothing past the network answers; C on it tries again";
+pub const SIGN_IN_NOTE: &str = "Its sign-in page does not open here; C on it tries again";
+
+/// The join's status for a passphrase whose handshake did not finish, and
+/// for a WPA3 password the access point did not accept.
+const DROPPED: i32 = -6;
+const SAE_REFUSED: i32 = -10;
+
+/// The password was not the network's: a WPA3 password refused, the access
+/// point's own word that the handshake's check failed, or a handshake that
+/// ran and was dropped with no other reason given (which is how a wrong
+/// WPA2 passphrase ends). An access point that never answered says so
+/// instead (`said_text`).
+pub fn wrong_password(r: &ConnectResult) -> bool {
+    match r.code {
+        SAE_REFUSED => true,
+        DROPPED => matches!(r.ap_code, 14 | 15) || (r.ap_code == 0 && said_text(r).is_none()),
+        _ => false,
+    }
+}
+
+/// The row's value for a failed join: what happened, in plain words.
+pub fn failed_value(r: &ConnectResult) -> &'static str {
+    match r.code {
+        _ if wrong_password(r) => WRONG_PASSWORD,
+        NOT_HEARD => NOT_FOUND,
+        _ => NOT_JOINED,
+    }
+}
+
+/// A joined network with an address that reaches nothing past itself, as
+/// net_core judged it: the row's value and the note under it. One that
+/// answers every site itself wants a sign-in first.
+fn cut_off(state: &State) -> Option<(&'static str, &'static str)> {
+    let d = &state.wifi_diag;
+    match (d.no_internet, d.sign_in) {
+        (true, true) => Some((SIGN_IN, SIGN_IN_NOTE)),
+        (true, false) => Some((NO_INTERNET, NO_INTERNET_NOTE)),
+        _ => None,
+    }
+}
 
 /// The row's value once the network joined has gone, and what is said
 /// under it.
@@ -118,10 +181,15 @@ pub fn join_note(state: &State) -> Option<&'static str> {
         WifiConnect::Failed(r) if r.code == NOT_HEARD && faint(state.wifi.join_net.signal) => {
             Some(WEAK_UNHEARD)
         }
+        WifiConnect::Failed(r) if wrong_password(&r) => Some(WRONG_PASSWORD_NOTE),
+        WifiConnect::Failed(r) if r.code == NOT_HEARD => Some(NOT_FOUND_NOTE),
         WifiConnect::Failed(r) => Some(failed_line(&r)),
         WifiConnect::Connected if lost(state) && state.wifi.rejoins() => Some(NET_GONE_BACK),
         WifiConnect::Connected if lost(state) => Some(NET_GONE_NOTE),
-        WifiConnect::Connected => now_step(state).and_then(step_note),
+        WifiConnect::Connected => match now_step(state) {
+            Some(JoinStep::Connected) => cut_off(state).map(|line| line.1),
+            step => step.and_then(step_note),
+        },
         _ => None,
     }
 }
@@ -131,7 +199,7 @@ const NOT_HEARD: i32 = -2;
 
 /// Said for a network not heard when it was joined, that the scan before
 /// heard only weakly: it is likely just out of reach.
-pub const WEAK_UNHEARD: &str = "Not heard this time; its signal was weak, so move closer";
+pub const WEAK_UNHEARD: &str = "Its signal was weak; move closer, then C on it tries again";
 
 /// Heard, but weakly. A signal of 0 is a driver that gave none, which says
 /// nothing of the distance.

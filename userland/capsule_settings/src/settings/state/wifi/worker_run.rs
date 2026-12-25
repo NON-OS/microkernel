@@ -19,6 +19,7 @@
 //! answer left where a tick picks it up.
 
 use super::super::model::WIFI_NET_MAX;
+use super::remember::keeps_password;
 use super::worker::ANSWER;
 use super::worker_msg::{Answer, Ask, REMEMBERED};
 use crate::wifi::ScanNetwork;
@@ -46,14 +47,15 @@ pub(super) fn perform(ask: &Ask) -> Answer {
         Ask::Join { driver, net, pass, remember: keep } => {
             let result = driver.connect(net.ssid(), pass.as_slice());
             let mut dropped = None;
-            let kept =
-                (result.code == 0 && *keep).then(|| match remember(net.ssid(), pass.as_slice()) {
+            let kept = keeps_password(result.code, *keep).then(|| {
+                match remember(net.ssid(), pass.as_slice()) {
                     Ok(gone) => {
                         dropped = gone;
                         REMEMBERED
                     }
                     Err(e) => e.text(),
-                });
+                }
+            });
             Answer::Joined { result, kept, dropped }
         }
     }

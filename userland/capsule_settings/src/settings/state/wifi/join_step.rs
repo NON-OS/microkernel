@@ -98,5 +98,6 @@ pub const NO_ANSWER_NOTE: &str = "None in 30 seconds; turn Wi-Fi off and on, the
 pub const ADDRESS: &str = "Getting an address";
 pub const ADDRESS_NOTE: &str = "Joined; asking the network for an address";
 pub const NO_ADDRESS: &str = "No address";
-pub const NO_ADDRESS_NOTE: &str = "None in 30 seconds; join again or restart the router";
+pub const NO_ADDRESS_NOTE: &str =
+    "None in 30 seconds; C on the network tries again, or restart the router";
 pub const CONNECTED: &str = "Connected";

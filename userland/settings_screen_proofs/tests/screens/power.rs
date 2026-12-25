@@ -157,6 +157,7 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     crate::keys::every_page_is_read_to_its_end_by_keyboard();
     crate::keys::every_section_and_the_search_are_reached_by_keys_both_ways();
     crate::wifi_steps::a_join_says_each_step_and_matches_its_goldens();
+    crate::wifi_join_plain::sign_in_matches_its_golden();
     crate::bt::pairing_by_keyboard_matches_its_goldens();
     crate::bt_outcome::a_pairing_says_how_it_came_out();
     crate::scan_words::the_networks_list_reads_in_plain_words();

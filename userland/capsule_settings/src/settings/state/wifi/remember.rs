@@ -24,3 +24,12 @@ pub fn toggle_remember(state: &mut State) {
         Err(e) => state.wifi.notice = Some(e.text()),
     }
 }
+
+/// Whether a join's password is kept: only when the join took (the driver's
+/// status 0, the password checked by the handshake) and remembering is on.
+/// A wrong password, a network not found or any other failed join keeps
+/// nothing; a join that took and then got no address, or reaches no
+/// internet, had the right password.
+pub fn keeps_password(code: i32, remember: bool) -> bool {
+    code == 0 && remember
+}

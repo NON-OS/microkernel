@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A Wi-Fi join that failed reads in the panel as what it is, in words a
-//! person can act on: a wrong passphrase says to check it, a network out of
-//! range says it was not heard. The passphrase typed for it is wiped the
-//! moment the join is handed off, so no line after it can show it.
+//! person can act on: a wrong password says so and to check it, a network
+//! out of range that it was not found, each with how to try again. The
+//! passphrase typed for it is wiped the moment the join is handed off, so
+//! no line after it can show it.
 
 use nonos_wifi_client::{ConnectResult, Link, LinkEnded, ScanNetwork};
 use settings_screen_proofs::settings::schema::rows::Tone;
@@ -26,7 +27,8 @@ use settings_screen_proofs::settings::state::wifi::join::join_now;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::live_wifi::{
-    join, join_note, NET_GONE, NET_GONE_NOTE, NOT_JOINED, WEAK_UNHEARD,
+    join, join_note, NET_GONE, NET_GONE_NOTE, NOT_FOUND, NOT_FOUND_NOTE, WEAK_UNHEARD,
+    WRONG_PASSWORD, WRONG_PASSWORD_NOTE,
 };
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
 
@@ -45,30 +47,42 @@ fn after_join(r: ConnectResult) -> State {
     s
 }
 
-/// Why the join failed, as said under the row, and the row's tone; the row
-/// itself says only that it did not join.
-fn line(s: &State) -> (String, Tone) {
+/// What the row says of the failed join, the note under it, and its tone.
+fn said(s: &State) -> (String, String, Tone) {
     let mut b = ValBuf::new();
     let tone = join(&mut b, s);
-    assert_eq!(b.as_str(), NOT_JOINED);
-    (join_note(s).expect("why, under the row").to_string(), tone)
+    let note = join_note(s).expect("what to do, under the row").to_string();
+    (b.as_str().to_string(), note, tone)
+}
+
+/// The note under the row, which says how to try again or why.
+fn line(s: &State) -> (String, Tone) {
+    let (_, note, tone) = said(s);
+    (note, tone)
 }
 
 #[test]
-fn a_wrong_passphrase_says_to_check_it() {
-    // The handshake ran (frames went both ways), and the access point dropped it.
-    let s = after_join(ConnectResult { code: -6, sent: 4, eapol: 2, ..Default::default() });
-    let (said, tone) = line(&s);
-    assert_eq!(said, "The handshake did not finish; check the passphrase");
-    assert!(tone == Tone::Warn);
-    let s = after_join(ConnectResult { code: -10, sent: 4, akm: 8, ..Default::default() });
-    assert_eq!(line(&s).0, "WPA3: the access point did not accept the password");
+fn a_wrong_password_says_so_and_to_check_it() {
+    // The handshake ran (frames went both ways), and the access point dropped
+    // it; the access point said the check failed; WPA3 refused the password.
+    for r in [
+        ConnectResult { code: -6, sent: 4, eapol: 2, ..Default::default() },
+        ConnectResult { code: -6, ap_code: 15, sent: 4, eapol: 2, ..Default::default() },
+        ConnectResult { code: -10, sent: 4, akm: 8, ..Default::default() },
+    ] {
+        let (value, note, tone) = said(&after_join(r));
+        assert_eq!((value.as_str(), note.as_str()), (WRONG_PASSWORD, WRONG_PASSWORD_NOTE));
+        assert!(tone == Tone::Warn);
+    }
+    assert!(WRONG_PASSWORD_NOTE.contains("tries again"));
 }
 
 #[test]
-fn a_network_out_of_range_says_it_was_not_heard() {
+fn a_network_out_of_range_says_it_was_not_found() {
     let s = after_join(ConnectResult { code: -2, ..Default::default() });
-    assert_eq!(line(&s).0, "The network was not heard on any channel");
+    let (value, note, _) = said(&s);
+    assert_eq!((value.as_str(), note.as_str()), (NOT_FOUND, NOT_FOUND_NOTE));
+    assert!(NOT_FOUND_NOTE.contains("tries again"));
 }
 
 #[test]
@@ -169,12 +183,12 @@ fn a_weak_network_not_heard_says_to_move_closer() {
     assert_eq!(not_heard(10), WEAK_UNHEARD);
     assert_eq!(not_heard(25), WEAK_UNHEARD);
     // Heard well when scanned, or with no signal given: the driver's reason.
-    assert_eq!(not_heard(26), "The network was not heard on any channel");
-    assert_eq!(not_heard(0), "The network was not heard on any channel");
+    assert_eq!(not_heard(26), NOT_FOUND_NOTE);
+    assert_eq!(not_heard(0), NOT_FOUND_NOTE);
     // Weak, but heard and refused: the refusal is the reason.
     let mut s = after_join(ConnectResult { code: -6, sent: 4, eapol: 2, ..Default::default() });
     s.wifi.join_net = ScanNetwork::new(b"Station Cafe", 10, true);
-    assert_eq!(line(&s).0, "The handshake did not finish; check the passphrase");
+    assert_eq!(line(&s).0, WRONG_PASSWORD_NOTE);
 }
 
 /*
