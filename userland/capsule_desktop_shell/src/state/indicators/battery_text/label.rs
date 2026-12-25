@@ -16,7 +16,8 @@
 
 //! The label for a reading, never a number the kernel did not give.
 
-use super::reading::{Ac, Battery};
+use super::reading::{Ac, Battery, TimeLeft};
+use super::time::short;
 
 /// The longest label, "Battery reports an impossible value".
 pub const LABEL_MAX: usize = 35;
@@ -35,6 +36,10 @@ pub const CHARGING: &[u8] = b" Charging";
 /// battery that is full or held by its firmware does not read as running on
 /// itself.
 pub const PLUGGED_IN: &[u8] = b" Plugged in";
+
+/// Said after a reading on its battery while its rate has not held long
+/// enough for a time left.
+pub const CALCULATING: &[u8] = b" Calculating";
 
 fn put(buf: &mut [u8; LABEL_MAX], at: usize, words: &[u8]) -> usize {
     buf[at..at + words.len()].copy_from_slice(words);
@@ -70,12 +75,19 @@ pub fn label(b: Battery, buf: &mut [u8; LABEL_MAX]) -> usize {
 }
 
 /// The bar's label: `label`, and " Plugged in" after a charge that is not
-/// charging while the charger is in. A machine with no battery says "No
-/// battery" whatever the charger: never that it runs on a battery.
-pub fn bar_label(b: Battery, ac: Ac, buf: &mut [u8; LABEL_MAX]) -> usize {
+/// charging while the charger is in. On its battery, the time left once the
+/// rate held ("57% 2 h 30 min left"), " Calculating" until then, and the
+/// percent alone when firmware gives no rate. A machine with no battery says
+/// "No battery" whatever the charger: never that it runs on a battery.
+pub fn bar_label(b: Battery, ac: Ac, t: TimeLeft, buf: &mut [u8; LABEL_MAX]) -> usize {
     let n = label(b, buf);
-    match (b, ac) {
-        (Battery::Percent(_), Ac::Online) => put(buf, n, PLUGGED_IN),
+    match (b, ac, t) {
+        (Battery::Percent(_), Ac::Online, _) => put(buf, n, PLUGGED_IN),
+        (Battery::Percent(_), _, TimeLeft::EmptyCalculating) => put(buf, n, CALCULATING),
+        (Battery::Percent(_), _, TimeLeft::ToEmpty(m)) => {
+            let at = put(buf, n, b" ");
+            short(m, buf, at).map_or(n, |e| put(buf, e, b" left"))
+        }
         _ => n,
     }
 }

@@ -29,6 +29,7 @@ use super::laptop_read::read;
 use super::laptop_regs::*;
 use super::read::{read_adapter, read_moved, read_status};
 use super::state::Power;
+use super::steady::hold;
 use super::word::*;
 use crate::exec::{ExecLimits, Machine};
 use crate::load::Aml;
@@ -84,10 +85,12 @@ fn battery_notified(r: &mut Rig, p: &mut Power) {
     moved(r, p, bat);
 }
 
+/// The bar for the word as first sent after a change: its rate has not
+/// held yet (capsule_acpi power/steady.rs).
 fn bar(w: u64) -> String {
-    let rc = w as i64;
+    let rc = hold(w, false) as i64;
     let mut buf = [0u8; LABEL_MAX];
-    let n = bar_label(Said::from_state(rc), Ac::from_state(rc), &mut buf);
+    let n = bar_label(Said::from_state(rc), Ac::from_state(rc), TimeLeft::from_state(rc), &mut buf);
     String::from_utf8(buf[..n].to_vec()).unwrap()
 }
 
@@ -110,13 +113,13 @@ fn the_charger_out_shows_with_the_charging_ended() {
     moved(&mut r, &mut p, adapter);
     let w = word(&p);
     assert_eq!(w & (AC_KNOWN | AC_ONLINE | CHARGING | DISCHARGING), AC_KNOWN | DISCHARGING);
-    assert_eq!(bar(w), "57%");
+    assert_eq!(bar(w), "57% Calculating", "on its battery, the rate not yet held");
 }
 
 #[test]
 fn the_charger_in_shows_with_the_charging_begun() {
     let (mut r, mut p) = laptop_at(DISCHARGE, OUT);
-    assert_eq!(bar(word(&p)), "57%");
+    assert_eq!(bar(word(&p)), "57% Calculating");
     set(&mut r, CHARGE, IN);
     battery_notified(&mut r, &mut p);
     let w = word(&p);
@@ -149,7 +152,7 @@ fn a_notify_to_the_battery_alone_reads_the_charger_too() {
         AC_KNOWN | DISCHARGING,
         "not still on AC"
     );
-    assert_eq!(bar(w), "57%");
+    assert_eq!(bar(w), "57% Calculating");
 }
 
 #[test]

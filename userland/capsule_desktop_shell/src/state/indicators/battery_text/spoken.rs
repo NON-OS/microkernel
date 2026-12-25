@@ -72,7 +72,8 @@ pub fn battery_low(b: Battery, ac: Ac) -> bool {
 
 /// The battery icon's line, from the reading, what firmware says of the
 /// charger and the time left: "Battery 57%, about 1 hour 40 minutes left",
-/// "Battery 57%, time left unknown", "Battery 8%, about 25 minutes left,
+/// "Battery 57%, time left unknown", "Battery 57%, calculating the time
+/// left", "Battery 8%, about 25 minutes left,
 /// low: plug in the charger", "Battery 57%, charging, full in about 40
 /// minutes", "Battery 57%, charging, time to full unknown", "Battery 100%,
 /// full", "Battery 57%, plugged in, not charging", "No battery" or "Battery
@@ -99,6 +100,7 @@ pub fn battery_spoken(b: Battery, ac: Ac, t: TimeLeft, buf: &mut [u8; SPOKEN_MAX
                         .unwrap_or_else(|| put(buf, n, b", time to full unknown"))
                 }
                 TimeLeft::FullUnknown => put(buf, n, b", time to full unknown"),
+                TimeLeft::FullCalculating => put(buf, n, b", calculating the time to full"),
                 _ => n,
             }
         }
@@ -113,6 +115,7 @@ pub fn battery_spoken(b: Battery, ac: Ac, t: TimeLeft, buf: &mut [u8; SPOKEN_MAX
                     }
                 }
                 TimeLeft::EmptyUnknown => put(buf, n, b", time left unknown"),
+                TimeLeft::EmptyCalculating => put(buf, n, b", calculating the time left"),
                 _ => n,
             };
             if battery_low(b, ac) {

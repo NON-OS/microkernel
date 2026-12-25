@@ -57,4 +57,6 @@ pub struct Power {
     /// The machine's heat, as `heat::heat` gave it from the thermal zones,
     /// carried in the word.
     pub heat: u64,
+    /// Whether the moving battery's rate held long enough for a time left.
+    pub rate: super::steady::Steady,
 }

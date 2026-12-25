@@ -40,10 +40,10 @@ pub(super) fn status(ctx: &Context) {
     // painted on every menu hover and press, and each paint asked the DHCP
     // client, on the shell's only thread, which waits while it gets an address.
     let online = ctx.readings.net_was_online;
-    let (batt, ac, _) = battery::reading();
+    let (batt, ac, left) = battery::reading();
     let pct = batt.percent();
     let mut bbuf = [0u8; battery_text::LABEL_MAX];
-    let blen = battery_text::bar_label(batt, ac, &mut bbuf);
+    let blen = battery_text::bar_label(batt, ac, left, &mut bbuf);
     let mut sbuf = [b'-'; STAMP_LEN];
     let when: &[u8] = match stamp(&mut sbuf, ctx.readings.clock_24h, ctx.readings.tz_hours) {
         Some(n) => &sbuf[..n],

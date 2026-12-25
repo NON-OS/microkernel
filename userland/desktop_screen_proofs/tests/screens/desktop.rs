@@ -115,7 +115,13 @@ fn battery_tip(c: &mut Context) {
 /// hours and minutes up to the longest, 23 hours 50, and unknown.
 fn every_battery_line() -> Vec<String> {
     let mut all = Vec::new();
-    let mut times = vec![TimeLeft::Idle, TimeLeft::EmptyUnknown, TimeLeft::FullUnknown];
+    let mut times = vec![
+        TimeLeft::Idle,
+        TimeLeft::EmptyUnknown,
+        TimeLeft::FullUnknown,
+        TimeLeft::EmptyCalculating,
+        TimeLeft::FullCalculating,
+    ];
     for m in [3, 45, 60, 70, 600, 610, 23 * 60 + 50, 24 * 60] {
         times.extend([TimeLeft::ToEmpty(m), TimeLeft::ToFull(m)]);
     }
