@@ -28,6 +28,9 @@ mod file_ext;
 mod file_kind;
 #[path = "../../../capsule_file_manager/src/fm/filetype.rs"]
 mod filetype;
+/// The pager of the Files listing (`app_skeleton` `clients/vfs/list_pages.rs`).
+#[path = "../../../app_skeleton/src/clients/vfs/list_pages.rs"]
+pub mod list_pages;
 #[path = "../../../capsule_file_manager/src/fm/listing_state.rs"]
 pub mod listing_state;
 #[path = "../../../capsule_file_manager/src/fm/open_with_table.rs"]
