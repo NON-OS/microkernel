@@ -19,6 +19,7 @@ check names each. A blank column fails.
 
     python3 -m nonos_sbom.source_licences --cache DIR [--git DIR]
     python3 -m nonos_sbom.source_licences --toolchain NAME=PATH...
+    python3 -m nonos_sbom.source_licences --columns
 
 DIR holds the fetched files by the base name of their URL, as
 tools/nonos-linux-userland-build caches them; --git holds a checkout of each
@@ -26,10 +27,13 @@ git pin by its name. A source not in DIR is named, not judged.
 
 --toolchain checks tools/nix/toolchain.txt the same way, the tools the build
 runs and the inputs flake.lock pins, against the store paths
-tools/nix/toolchain-sources.nix names."""
+tools/nix/toolchain-sources.nix names. --columns reads the two files alone,
+with nothing fetched, so the change that adds a source with no licence
+column fails at once (nonos-ci/local-checks.sh)."""
 
 import argparse
 import fnmatch
+import json
 import os
 import re
 import sys
@@ -43,6 +47,10 @@ SOURCES = os.path.join(ROOT, "tools", "nix", "sources.txt")
 TOOLCHAIN = os.path.join(ROOT, "tools", "nix", "toolchain.txt")
 TOP = re.compile(r"^(LICEN[CS]E|COPYING|COPYRIGHT|UNLICENSE|Artistic|LICEN[CS]E[-.][A-Za-z0-9.-]+|COPYING[-.][A-Za-z0-9.-]+)$", re.I)
 TERM = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+-]*")
+# An SPDX id or LicenseRef as an expression names it, or NOASSERTION.
+SPDX = re.compile(r"(?:LicenseRef-)?[A-Za-z0-9][A-Za-z0-9.-]*(?:\+)?")
+# The tools sbom.nix lists beside the flake inputs (toolchain.txt).
+TOOLS = {"rust", "cmake", "clang", "python"}
 
 
 def pins(text):
@@ -185,12 +193,44 @@ def check_toolchain(where, text=None):
     return bad, none
 
 
+def columns(sources=None, toolchain=None, inputs=None):
+    """Failures of the columns alone, with nothing fetched: a line of
+    sources.txt or toolchain.txt that names no licence, a column with a
+    term that is no SPDX id, and a tool or flake input with no line."""
+    if sources is None:
+        with open(SOURCES) as f:
+            sources = f.read()
+    if toolchain is None:
+        with open(TOOLCHAIN) as f:
+            toolchain = f.read()
+    if inputs is None:
+        with open(os.path.join(ROOT, "flake.lock")) as f:
+            inputs = {n for n, v in json.load(f)["nodes"].items() if "locked" in v}
+    bad = []
+    lines = [(n, v) for n, _, v in pins(sources)] + [(n, v.strip()) for n, v in tools(toolchain)]
+    for name, value in lines:
+        ids, _ = column(value)
+        if not ids:
+            bad.append(f"{name}: no licence column")
+        words = [w for w in re.split(r"[\s()]+", value.partition(":")[0]) if w and w not in ("AND", "OR", "WITH")]
+        bad += [f"{name}: {w} is no SPDX id" for w in words if not SPDX.fullmatch(w)]
+    have = {n for n, _ in tools(toolchain)}
+    bad += [f"{n}: no line in toolchain.txt" for n in sorted(TOOLS | set(inputs)) if n not in have]
+    return bad
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cache")
     ap.add_argument("--git")
     ap.add_argument("--toolchain", nargs="*", metavar="NAME=PATH")
+    ap.add_argument("--columns", action="store_true", help="the columns alone, nothing fetched")
     a = ap.parse_args(argv)
+    if a.columns:
+        bad = columns()
+        for line in bad:
+            print(f"source_licences: {line}")
+        return 1 if bad else 0
     if a.toolchain is not None:
         bad, none = check_toolchain(dict(w.split("=", 1) for w in a.toolchain))
         for line in bad:

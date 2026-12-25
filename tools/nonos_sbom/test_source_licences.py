@@ -88,6 +88,25 @@ class Column(unittest.TestCase):
             self.assertTrue(ids, f"{name} has no licence column")
 
 
+class Columns(unittest.TestCase):
+    TOOLS = "rust NOASSERTION:x\ncmake BSD-3-Clause\nclang Apache-2.0 WITH LLVM-exception\npython PSF-2.0\nnixpkgs MIT\n"
+
+    def test_the_tree_has_every_column(self):
+        self.assertEqual(sl.columns(), [])
+
+    def test_a_new_source_with_no_column_fails(self):
+        bad = sl.columns("a https://x/a.tar.gz 00 MIT\nb https://x/b.tar.gz 11\n", self.TOOLS, {"nixpkgs"})
+        self.assertEqual(bad, ["b: no licence column"])
+
+    def test_a_term_that_is_no_spdx_id_fails(self):
+        bad = sl.columns("a https://x/a.tar.gz 00 MIT/Apache-2.0\n", self.TOOLS, {"nixpkgs"})
+        self.assertEqual(bad, ["a: MIT/Apache-2.0 is no SPDX id"])
+
+    def test_a_tool_or_input_with_no_line_fails(self):
+        bad = sl.columns("", self.TOOLS.replace("python PSF-2.0\n", ""), {"nixpkgs", "starks"})
+        self.assertEqual(bad, ["python: no line in toolchain.txt", "starks: no line in toolchain.txt"])
+
+
 class Check(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
