@@ -56,3 +56,10 @@ path = "fuzz_targets/vt_url.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "vt_escapes"
+path = "fuzz_targets/vt_escapes.rs"
+test = false
+doc = false
+bench = false
