@@ -86,7 +86,10 @@ fn the_bind_program_and_silence_use_the_share() {
     assert!(BIND.contains("let count = super::msix_share::granted(asked);"));
     assert!(BIND.contains("        count,\n        asked,\n"));
     assert!(BIND.contains("asked {} MSI-X vectors, given {}: its other entries share them"));
-    assert!(PROGRAM.contains("data: b.vectors[vector_for(i, b.count)].data });"));
+    // Every entry asked for gets a message, not only one per vector given.
+    assert!(PROGRAM.contains(
+        "(0..b.asked).map(|i| MsiMessage { address, data: b.vectors[vector_for(i, b.count)].data });"
+    ));
     assert!(PROGRAM.contains("run(handle, &msix, b.asked as u16, messages)"));
     assert!(SILENCE.contains("for e in entries_of(i as u16, msix.vector_count(), b.asked) {"));
 }
