@@ -21,7 +21,7 @@ use crate::decorations::Rect;
 use crate::design::scale::scale;
 use crate::theme::roles;
 use crate::widgets::digits::Digits;
-use crate::widgets::rect::contains;
+use crate::widgets::rect::{contains, inset};
 use crate::widgets::{draw, text, Surface};
 
 impl Pill<'_> {
@@ -61,7 +61,10 @@ impl Pill<'_> {
             text::left(fb, at.x, p.label_top, Digits::of(n).as_str(), self.count_ink(&r), p.px);
         }
         if live && st.focused {
-            draw::outline(fb, p.body, p.radius, s.hair().saturating_mul(2), r.focus_ring);
+            /* Inside the outline, on the body, as the slider's knob. */
+            let (hair, body) = (s.hair(), self.fill_by().map(|_| self.body_fill(&r)));
+            let ring = (inset(p.body, hair), p.radius.saturating_sub(hair));
+            draw::focus(fb, ring.0, ring.1, hair.saturating_mul(2), body, false);
         }
     }
 

@@ -51,7 +51,7 @@ impl Tabs<'_> {
             text::centre(fb, tab.label, p.label_top, &line, ink, p.px);
             if live && on && st.focused {
                 let width = s.hair().saturating_mul(2);
-                draw::outline(fb, tab.body, p.radius, width, r.focus_ring);
+                draw::focus(fb, tab.body, p.radius, width, None, false);
             }
         }
     }

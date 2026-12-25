@@ -18,6 +18,8 @@
 
 use super::Field;
 use crate::design::scale::scale;
+use crate::paint::mixer::over;
+use crate::theme::contrast::{at_least, LARGE};
 use crate::theme::{roles, Opaque, Translucent};
 
 /// A field's body fill, hover wash, edge colour and width, ink and icon ink.
@@ -32,8 +34,9 @@ pub(super) struct Look {
 
 impl Field<'_> {
     /// A `raised` body with a hairline `border_strong` edge. Focused swaps
-    /// the edge for `accent` at two hairlines, which is the focus mark;
-    /// hovered and not focused adds `hover_wash`. Text inks in `text`, the
+    /// the edge for `accent` at two hairlines, which is the focus mark, and
+    /// leaves the rest as it was; hovered adds `hover_wash`. Where the accent
+    /// would not hold 3:1 against the washed body, the mark is in `text`. Text inks in `text`, the
     /// placeholder in `quiet` and the icon in `muted`. Disabled draws edge, ink and icon
     /// in `disabled` and ignores the other states.
     pub(super) fn look(&self) -> Look {
@@ -44,10 +47,13 @@ impl Field<'_> {
         if st.disabled {
             return look(None, r.disabled, hair, r.disabled);
         }
-        if st.focused {
-            return look(None, r.accent, hair.saturating_mul(2), ink);
-        }
         let wash = st.hovered.then_some(r.hover_wash);
+        if st.focused {
+            let under = wash.map_or(r.raised.argb(), |w| over(r.raised.argb(), w.argb()));
+            let shows = at_least(r.accent.argb(), under, LARGE + 1);
+            let mark = if shows { r.accent } else { r.text };
+            return look(wash, mark, hair.saturating_mul(2), ink);
+        }
         look(wash, r.border_strong, hair, ink)
     }
 }

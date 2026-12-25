@@ -39,8 +39,6 @@ mod wcag;
 #[cfg(test)]
 mod brand_roles_tests;
 #[cfg(test)]
-mod signal_tests;
-#[cfg(test)]
 mod category_ink_tests;
 #[cfg(test)]
 mod category_tests;
@@ -55,10 +53,6 @@ mod derive_tests;
 #[cfg(test)]
 mod design_token_tests;
 #[cfg(test)]
-mod nonos_scheme_tests;
-#[cfg(test)]
-mod oklab;
-#[cfg(test)]
 mod icon_action_tests;
 #[cfg(test)]
 mod icon_chevron_tests;
@@ -71,13 +65,19 @@ mod icon_mark_tests;
 #[cfg(test)]
 mod icon_minus_tests;
 #[cfg(test)]
-mod icon_nav_tests;
-#[cfg(test)]
 mod icon_nav2_tests;
+#[cfg(test)]
+mod icon_nav_tests;
 #[cfg(test)]
 mod icon_text_tests;
 #[cfg(test)]
+mod nonos_scheme_tests;
+#[cfg(test)]
+mod oklab;
+#[cfg(test)]
 mod roles_alpha_tests;
+#[cfg(test)]
+mod roles_ring_tests;
 #[cfg(test)]
 mod roles_tests;
 #[cfg(test)]
@@ -86,6 +86,8 @@ mod scheme_accent_tests;
 mod scheme_contrast_tests;
 #[cfg(test)]
 mod scheme_tests;
+#[cfg(test)]
+mod signal_tests;
 #[cfg(test)]
 mod text_scale_range_tests;
 #[cfg(test)]

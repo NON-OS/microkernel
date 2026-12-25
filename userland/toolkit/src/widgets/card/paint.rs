@@ -54,7 +54,7 @@ impl Card<'_> {
             draw::outline(fb, p.body, radius, hair, r.border);
         }
         if live && st.focused {
-            draw::outline(fb, p.body, radius, hair.saturating_mul(2), r.focus_ring);
+            draw::focus(fb, p.body, radius, hair.saturating_mul(2), Some(fill), st.hovered);
         }
         let Some(title) = self.title else { return };
         let (ink, note_ink) = if live { (r.text, r.muted) } else { (r.disabled, r.disabled) };

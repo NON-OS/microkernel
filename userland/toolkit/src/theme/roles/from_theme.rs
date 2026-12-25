@@ -26,6 +26,7 @@ use super::fixed::fixed;
 use super::grounds::{flat_grounds, state_grounds, StateGrounds};
 use super::light::is_light;
 use super::on_accent::on_accent;
+use super::ring::focus_ring;
 use super::status::status;
 use super::table::Roles;
 
@@ -38,11 +39,14 @@ pub fn from_theme(t: &Theme) -> Roles {
     let f = fixed(light);
     let flat @ [_, sunken, _, raised] = flat_grounds(bg, surface, accent);
     let StateGrounds { accent_wash, hover_wash, all: grounds } = state_grounds(flat, accent, text);
+    let inset = mix(bg, surface, 128);
+    let mut ringed = [inset; 17];
+    ringed[..16].copy_from_slice(&grounds);
     Roles {
         bg: Opaque::new(bg),
         sunken: Opaque::new(sunken),
         surface: Opaque::new(surface),
-        inset: Opaque::new(mix(bg, surface, 128)),
+        inset: Opaque::new(inset),
         raised: Opaque::new(raised),
         border: Opaque::new(border),
         border_soft: Opaque::new(mix(bg, border, 87)),
@@ -57,7 +61,7 @@ pub fn from_theme(t: &Theme) -> Roles {
         on_accent: Opaque::new(on_accent(accent, bg, text)),
         accent_wash: Translucent::new(accent_wash),
         accent_edge: Translucent::new(with_alpha(accent, 0x59)),
-        focus_ring: Translucent::new(with_alpha(accent, 0x80)),
+        focus_ring: Translucent::new(focus_ring(accent, text, &ringed)),
         hover_wash: Translucent::new(hover_wash),
         ok: status(f.ok, light, &grounds),
         warn: status(f.warn, light, &grounds),

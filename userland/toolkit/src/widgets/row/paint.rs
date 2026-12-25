@@ -36,8 +36,9 @@ impl Row<'_> {
     pub fn draw(&self, fb: &mut impl Surface, at: Rect) {
         let (p, r, s, st) = (self.parts(at), roles(), scale(), self.state);
         let live = !st.disabled;
-        if live && st.pressed {
-            draw::fill(fb, p.body, draw::pressed(r.surface, r.text));
+        let held = (live && st.pressed).then(|| draw::pressed(r.surface, r.text));
+        if let Some(held) = held {
+            draw::fill(fb, p.body, held);
         }
         if live && st.selected {
             draw::blend(fb, p.body, r.accent_wash);
@@ -60,7 +61,7 @@ impl Row<'_> {
         }
         if live && st.focused {
             let (hair, radius) = (s.hair(), s.px(CONTROL_RADIUS));
-            draw::outline(fb, inset(p.body, hair), radius, hair.saturating_mul(2), r.focus_ring);
+            draw::focus(fb, inset(p.body, hair), radius, hair.saturating_mul(2), held, st.hovered);
         }
     }
 

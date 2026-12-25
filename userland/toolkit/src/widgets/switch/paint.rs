@@ -52,7 +52,7 @@ impl Switch {
         draw::outline(fb, p.track, p.radius, s.hair(), border);
         draw::dot(fb, p.knob_x, p.knob_y, p.knob_r, knob);
         if live && st.focused {
-            draw::outline(fb, p.track, p.radius, s.hair().saturating_mul(2), r.focus_ring);
+            draw::focus(fb, p.track, p.radius, s.hair().saturating_mul(2), Some(fill), st.hovered);
         }
     }
 

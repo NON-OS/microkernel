@@ -10,7 +10,7 @@ High contrast is not a tenth entry. `theme_of(index, high_contrast)` takes `HIGH
 
 ## Roles
 
-A widget draws with roles, never with a seed or a literal. `theme::roles()` returns the `Roles` value for the theme in force, cached and worked out again only when the stored theme changes ([`userland/toolkit/src/theme/roles/cache.rs:31-42`](../../../userland/toolkit/src/theme/roles/cache.rs#L31-L42 "Roles"), `roles`). `from_theme` works each role out from the seeds with `derive::mix`, where `t` runs out of 255 ([`userland/toolkit/src/theme/roles/from_theme.rs:34`](../../../userland/toolkit/src/theme/roles/from_theme.rs#L34 "from_theme"); [`userland/toolkit/src/theme/derive.rs:33`](../../../userland/toolkit/src/theme/derive.rs#L33 "mix"), `mix`).
+A widget draws with roles, never with a seed or a literal. `theme::roles()` returns the `Roles` value for the theme in force, cached and worked out again only when the stored theme changes ([`userland/toolkit/src/theme/roles/cache.rs:31-42`](../../../userland/toolkit/src/theme/roles/cache.rs#L31-L42 "Roles"), `roles`). `from_theme` works each role out from the seeds with `derive::mix`, where `t` runs out of 255 ([`userland/toolkit/src/theme/roles/from_theme.rs:35`](../../../userland/toolkit/src/theme/roles/from_theme.rs#L35 "from_theme"); [`userland/toolkit/src/theme/derive.rs:33`](../../../userland/toolkit/src/theme/derive.rs#L33 "mix"), `mix`).
 
 The **state grounds** are the four flat grounds, `bg`, `sunken`, `surface` and `raised`, each also under `accent_wash`, under `hover_wash` and under both: sixteen in all ([`userland/toolkit/src/theme/roles/grounds.rs:42-61`](../../../userland/toolkit/src/theme/roles/grounds.rs#L42-L61 "hover_wash"), `flat_grounds`, `state_grounds`). A widget may draw ink on any of them, so every ink below is held to its floor on all sixteen.
 
@@ -34,7 +34,7 @@ The **state grounds** are the four flat grounds, `bg`, `sunken`, `surface` and `
 | `on_accent` | opaque | ink on an accent fill | the first of `bg`, `text`, black, white to reach 4.5:1 |
 | `accent_wash` | translucent | selected or active fill | `accent` at 0x20, thinned until `text` reads through it |
 | `accent_edge` | translucent | active outline | `with_alpha(accent, 0x59)` |
-| `focus_ring` | translucent | keyboard focus | `with_alpha(accent, 0x80)` |
+| `focus_ring` | translucent | keyboard focus | `accent` from 0x80 up, to the least alpha that changes every ground by 3:1, else `text` the same way |
 | `hover_wash` | translucent | hovered row | `text` at 0x14, thinned the same way |
 | `ok`, `warn`, `danger` | opaque | status | the hue from `theme/palette.rs`, lifted to clear 4.5:1 |
 | `warn_soft` | opaque | warning banner | fixed: dark `0xFF3A2A0C`, light `0xFFFEF3C7` |

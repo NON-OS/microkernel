@@ -19,6 +19,7 @@
 use super::Marked;
 use crate::design::scale::scale;
 use crate::theme::{roles, Opaque};
+use crate::widgets::rect::inset;
 use crate::widgets::{draw, text, State, Surface};
 
 /// Paints the mark, the hover wash, the outline, what `inner` draws when
@@ -63,6 +64,9 @@ pub(crate) fn paint<S: Surface>(
     let cut = text::truncate(label, p.label.w, p.px);
     text::left(fb, p.label.x, p.label_top, &cut, text_ink, p.px);
     if live && st.focused {
-        draw::outline(fb, p.mark, radius, s.hair().saturating_mul(2), r.focus_ring);
+        /* Inside the outline, on the mark, as the slider's knob. */
+        let (hair, ring) = (s.hair(), inset(p.mark, s.hair()));
+        let radius = radius.saturating_sub(hair);
+        draw::focus(fb, ring, radius, hair.saturating_mul(2), fill, st.hovered);
     }
 }

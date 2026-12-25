@@ -3,7 +3,7 @@
 Version 1 holds the widgets in [Widget list](../widget-list.md). Apps still draw these others
 by hand, so version 2 adds them, to the same contract: `new`, builders, `.state(State)`, `size`,
 `draw` into a `Rect`, `hit`, and one geometry function shared by `draw` and `hit`
-([Widgets](../widgets.md)). Each gets tests in `theme_proofs/src/widget_tests/` [`widget_tests/mod.rs:47`](../../../../userland/theme_proofs/src/widget_tests/mod.rs#L47 "menu") for bounds, hit and
+([Widgets](../widgets.md)). Each gets tests in `theme_proofs/src/widget_tests/` [`widget_tests/mod.rs:48`](../../../../userland/theme_proofs/src/widget_tests/mod.rs#L48 "menu") for bounds, hit and
 readability in every scheme and state, the same as version 1.
 
 | Widget | `new` | Builders | `hit` returns | Draws | Replaces, in |

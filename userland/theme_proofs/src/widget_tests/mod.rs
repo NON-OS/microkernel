@@ -38,6 +38,7 @@ mod dialog_spans;
 mod dialogs;
 mod field_pick;
 mod field_role;
+mod focus_ring;
 mod hide;
 mod hits;
 mod icon_button;

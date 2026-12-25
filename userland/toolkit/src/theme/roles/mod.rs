@@ -22,6 +22,7 @@ mod from_theme;
 mod grounds;
 mod light;
 mod on_accent;
+mod ring;
 mod status;
 mod table;
 
