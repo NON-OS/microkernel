@@ -21,7 +21,8 @@
 use super::blit_over::over;
 
 /// Lay `means`, a picture `dw` pixels wide kept already scaled (state/ctx/
-/// logo_kept.rs), with its top left at (dx, dy), clipped to the surface.
+/// logo_kept.rs), with its top left at (dx, dy), clipped to the surface and
+/// to the rows the paint may change (toolkit paint/clip.rs).
 pub fn blit_means(
     (base_va, stride_bytes, surface_width, surface_height): (u64, u32, u32, u32),
     (dx, dy): (u32, u32),
@@ -32,6 +33,9 @@ pub fn blit_means(
         let py = dy + row as u32;
         if py >= surface_height {
             break;
+        }
+        if !nonos_toolkit::paint::clip::keeps(py) {
+            continue;
         }
         for (col, mean) in line.iter().enumerate() {
             let px = dx + col as u32;

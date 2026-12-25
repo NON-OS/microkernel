@@ -26,7 +26,9 @@
 //! (the cursor moving over them), another title's drop-down, closed; the
 //! right-click menu over the desk and its rows; the bar icon's tooltip shown
 //! and taken away; toasts put up over open menus and taken down; and the
-//! same walk at 1024x768 and 1920x1080. Its own binary: the text size, the
+//! same walk at 1024x768 and 1920x1080. The first whole frame on the two
+//! backings keeps no frame on the heap, and a part frame is then drawn as
+//! its band with none to draw it on. Its own binary: the text size, the
 //! scale and the off-screen frame are the process's.
 
 // The frames here are of the desktop with no dock (Cargo.toml).
@@ -40,7 +42,7 @@ use desktop_screen_proofs::render::band_frame::Apart;
 use desktop_screen_proofs::render::layout::Rect;
 use desktop_screen_proofs::render::ui_font::set_scale;
 use desktop_screen_proofs::render::{
-    desktop_icons, desktop_menu, menubar_menu, paint_chrome, toasts, topbar,
+    band, desktop_icons, desktop_menu, menubar_menu, paint_chrome, toasts, topbar, Changed,
 };
 use desktop_screen_proofs::server::handlers::menubar_click;
 use desktop_screen_proofs::server::repaint::{
@@ -230,8 +232,14 @@ fn walk(ctx: &mut Context, b: &mut Backings, w: u32, h: u32) -> usize {
     set(Scene { answer: compositor, ..Scene::default() });
     let screens = [Screen::default(), Screen::default()];
     let mut walk = Walk { b, screens, words, steps: 0, at: format!("{w}x{h}") };
-    // A whole frame first, as the shell paints when it starts.
+    // A whole frame first, as the shell paints when it starts. On two
+    // backings it keeps no frame on the heap, and a part frame is drawn as
+    // its band with none to draw it on. (The whole frames each step is
+    // held to are drawn on one backing, and keep one.)
     repaint(ctx);
+    assert_eq!(ctx.back.capacity(), 0, "{w}x{h}: two backings keep no frame on the heap");
+    let part = Changed::Part(0, 0, ctx.width, 8);
+    assert_eq!(band(ctx, part, &[], words), Some((0, 8)), "{w}x{h}: a part frame is a band");
     walk.check(ctx, "the first whole frame");
     for title in [0usize, 2, 1] {
         let was = menubar_menu::reach(ctx);

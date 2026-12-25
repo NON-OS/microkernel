@@ -1,0 +1,218 @@
+[
+ {
+  "name": "paint-clip-fill-rect",
+  "file": "userland/toolkit/src/paint/fill_rect.rs",
+  "old": "        let (y0, y1) = super::clip::cut(y, y + ch);",
+  "new": "        let (y0, y1) = (y, y + ch);",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-blend-px",
+  "file": "userland/toolkit/src/paint/blend.rs",
+  "old": " || y >= self.height || !super::clip::keeps(y) {",
+  "new": " || y >= self.height {",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-blend-rect",
+  "file": "userland/toolkit/src/paint/blend.rs",
+  "old": "        let (y, y1) = super::clip::cut(y, y1);",
+  "new": "        let (y, y1) = (y, y1);",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-clear",
+  "file": "userland/toolkit/src/paint/clear.rs",
+  "old": "        let (y0, y1) = super::clip::cut(0, self.height);",
+  "new": "        let (y0, y1) = (0, self.height);",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-blit",
+  "file": "userland/toolkit/src/paint/blit.rs",
+  "old": "            if !super::clip::keeps(py) {",
+  "new": "            if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-glyph",
+  "file": "userland/toolkit/src/font/render/draw_glyph.rs",
+  "old": " || !crate::paint::clip::keeps(py as u32) {",
+  "new": " {",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-glyph-scaled",
+  "file": "userland/toolkit/src/font/render/draw_glyph_scaled.rs",
+  "old": " || !crate::paint::clip::keeps(py) {",
+  "new": " {",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-ttf-top",
+  "file": "userland/toolkit/src/font/ttf/watched.rs",
+  "old": "    t.clip[1] = clip[1].max(i64::from(top));\n",
+  "new": "",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-ttf-bottom",
+  "file": "userland/toolkit/src/font/ttf/watched.rs",
+  "old": "    t.clip[3] = clip[3].min(i64::from(bottom));\n",
+  "new": "",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-cut-open",
+  "file": "userland/toolkit/src/paint/clip.rs",
+  "old": "    (a, b.max(a))\n",
+  "new": "    let _ = (a, b);\n    (y0, y1)\n",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "paint-clip-keeps-open",
+  "file": "userland/toolkit/src/paint/clip.rs",
+  "old": "    y >= top && y < bottom\n",
+  "new": "    let _ = (top, bottom);\n    y < u32::MAX\n",
+  "test": "",
+  "args": [
+   "--test",
+   "paint_clip"
+  ],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "shell-clip-fill",
+  "file": "userland/capsule_desktop_shell/src/render/fill.rs",
+  "old": "    let (y0, y1) = nonos_toolkit::paint::clip::cut(rect_y, rect_y + h);",
+  "new": "    let (y0, y1) = (rect_y, rect_y + h);",
+  "test": "",
+  "args": [
+   "--test",
+   "clip"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "shell-clip-blit",
+  "file": "userland/capsule_desktop_shell/src/render/blit.rs",
+  "old": "        if !nonos_toolkit::paint::clip::keeps(py) {",
+  "new": "        if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "clip"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "band-unclipped",
+  "file": "userland/capsule_desktop_shell/src/render/band_frame.rs",
+  "old": "        nonos_toolkit::paint::clip::set_rows(rows.0, rows.1);\n",
+  "new": "",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "band-no-sync",
+  "file": "userland/capsule_desktop_shell/src/render/band_frame.rs",
+  "old": "            surface[behind.clone()].copy_from_slice(&on_screen[behind]);\n",
+  "new": "            let _ = (surface, behind);\n",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "band-only-with-heap",
+  "file": "userland/capsule_desktop_shell/src/render/chrome/frame.rs",
+  "old": "    if !(kept || ctx.desk.flips() && ctx.chrome.flips()) {",
+  "new": "    if !kept {",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "whole-direct-always-new",
+  "file": "userland/capsule_desktop_shell/src/render/whole_frame.rs",
+  "old": "        return drawn != on_screen;",
+  "new": "        return !drawn.is_empty() || on_screen.is_empty();",
+  "test": "",
+  "args": [
+   "--lib",
+   "whole_frame_tests"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "whole-direct-keeps-heap",
+  "file": "userland/capsule_desktop_shell/src/render/whole_frame.rs",
+  "old": "        if back.capacity() > 0 {\n            *back = Vec::new();\n        }\n",
+  "new": "",
+  "test": "",
+  "args": [
+   "--lib",
+   "whole_frame_tests"
+  ],
+  "crate": "userland/desktop_proofs"
+ }
+]
