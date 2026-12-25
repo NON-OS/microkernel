@@ -47,7 +47,9 @@ impl Desk for CapsuleEnv {
     fn hang_up(&mut self) -> bool {
         core::mem::take(&mut self.desk.board().drop_link)
     }
+    // Scanning off, or the radio turned off in Settings.
     fn radio_off(&mut self) -> bool {
-        !self.desk.board().scan
+        let scan = self.desk.board().scan;
+        !scan || !self.desk.powered()
     }
 }

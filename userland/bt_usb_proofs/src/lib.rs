@@ -42,6 +42,9 @@ mod nbtc_proofs;
 mod off_tests;
 mod pair_tests;
 mod pick_tests;
+#[path = "../../capsule_driver_bt_usb/src/run/power.rs"]
+mod power;
+mod power_tests;
 mod private_link_tests;
 mod private_tests;
 pub mod realtek;
