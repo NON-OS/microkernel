@@ -20,7 +20,8 @@
 //! driver.bt_usb0 again, which sends nothing unprompted (decision 7 of
 //! letter E-25), so a question pairing asks is seen only by asking. The
 //! General page reads the battery again, so a battery running down is not
-//! left showing the charge it had when the page opened.
+//! left showing the charge it had when the page opened. The Appearance
+//! page reads the displays' brightness again, which the keys change.
 
 use crate::bluetooth::{panel::poll_ms, poll};
 use crate::wifi::{DataPath, DriverStage, NetStatus};
@@ -33,8 +34,9 @@ use super::state::wifi::status::refresh_wifi_status;
 use super::state::State;
 use super::tick_view::reread;
 
-/// Whether the page changed and wants painting: the Wi-Fi, Network and
-/// Security pages when what they show came back different (tick_view.rs).
+/// Whether the page changed and wants painting: the Wi-Fi, Network,
+/// Appearance and Security pages when what they show came back different
+/// (tick_view.rs).
 /// The Bluetooth page is painted each poll, since its pairing panel counts
 /// its window down.
 pub fn page_tick(state: &mut State) -> bool {
@@ -84,6 +86,11 @@ fn page(state: &mut State) -> bool {
                 super::state::power_say::say_battery(state.battery);
             }
             changed
+        }
+        // The brightness keys move a panel while the page is open; the row
+        // follows a tick later, one call, painted only when a level moved.
+        Section::Appearance => {
+            reread(state, |s| s.screens.levels, super::screens::read::levels_now)
         }
         Section::Security if state.lock_set != Some(true) => {
             reread(state, |s| s.lock_set, |s| s.lock_set = super::actions::lock_set())
