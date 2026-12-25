@@ -31,6 +31,7 @@ mod gate_link_tests;
 mod level_tests;
 mod look_tests;
 mod name_tests;
+mod pair_fail_tests;
 mod user_tests;
 mod who_tests;
 mod window_tests;

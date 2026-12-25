@@ -43,6 +43,8 @@ pub struct TestEnv {
     pub rng: Rng,
     pub bonds: Store<MemoryKeys>,
     pub user: User,
+    /// Each pairing failure the link told, as the board would keep it.
+    pub failed: Vec<nonos_bt_proto::Failed>,
 }
 
 impl TestEnv {
@@ -64,6 +66,7 @@ impl TestEnv {
             rng,
             bonds,
             user,
+            failed: Vec::new(),
         }
     }
 

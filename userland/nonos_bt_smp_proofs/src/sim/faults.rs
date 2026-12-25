@@ -28,4 +28,10 @@ pub struct Faults {
     pub keys_reversed: bool,
     /// The IRK sent twice before the identity address.
     pub irk_twice: bool,
+    /// Answer the Pairing Request with Pairing Failed for this reason, as
+    /// a device that will not pair with this host does.
+    pub refuse: Option<u8>,
+    /// Encrypt with the key agreed but send none of its own after, as a
+    /// device gone out of range between the two would.
+    pub no_keys: bool,
 }

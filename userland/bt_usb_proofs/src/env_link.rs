@@ -55,6 +55,9 @@ impl Env for TestEnv {
     fn keep(&mut self, record: BondRecord) {
         self.bonds.keep(record).unwrap();
     }
+    fn pairing_failed(&mut self, failed: nonos_bt_proto::Failed) {
+        self.failed.push(failed);
+    }
     fn forget(&mut self, record: &BondRecord) {
         assert!(self.bonds.forget(record.identity_type, &record.identity).unwrap());
     }
