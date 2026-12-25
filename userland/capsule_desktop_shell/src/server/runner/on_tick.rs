@@ -17,7 +17,8 @@
 //! What the shell does once a tick, on the uptime clock: the clock read
 //! again, the chrome's band kept (server/trusted_band.rs), subscriptions
 //! that failed retried, the desktop followed when the store moved, the
-//! policy store's prompts checked while it is awake, dead windows and
+//! policy store's prompts checked while it is awake, the headphone jack
+//! followed, dead windows and
 //! overdue launches said, and the dock's pulses expired.
 
 use super::refresh_clock::refresh_clock;
@@ -56,6 +57,7 @@ pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
     crate::server::wallpaper_policy::retry(ctx);
     crate::server::installed_apps::load_once(ctx);
     crate::server::store_health::check(ctx);
+    crate::server::jack_follow::follow(ctx, tick_ms.max(0) as u64);
     // Asks the policy store, so not while it is quiet (refresh_clock).
     if ctx.readings.policy_gap.due(tick_ms.max(0) as u64) {
         crate::server::handlers::live_prompt::check(ctx);

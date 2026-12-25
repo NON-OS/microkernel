@@ -45,6 +45,17 @@ pub(super) fn output(port: u32) -> Option<u32> {
     if known != NOT_LEARNT {
         return Some(known);
     }
+    let (code, _) = status(port)?;
+    if code != OUTPUT_NOT_ANSWERING {
+        OUTPUT.store(code, Ordering::Relaxed);
+    }
+    Some(code)
+}
+
+/// The output code and flags of the service as it answers now, not kept:
+/// the headphone jack (bit 8) changes while the machine runs. None when the
+/// service did not answer.
+pub(super) fn status(port: u32) -> Option<(u32, u32)> {
     let mut req = [0u8; HDR_LEN];
     let n = output_status_request(&mut req, REQUEST_ID);
     let mut resp = [0u8; OUTPUT_REPLY_LEN];
@@ -52,9 +63,5 @@ pub(super) fn output(port: u32) -> Option<u32> {
     if got <= 0 {
         return None;
     }
-    let (code, _) = read_output_status(&resp[..(got as usize).min(resp.len())])?;
-    if code != OUTPUT_NOT_ANSWERING {
-        OUTPUT.store(code, Ordering::Relaxed);
-    }
-    Some(code)
+    read_output_status(&resp[..(got as usize).min(resp.len())])
 }
