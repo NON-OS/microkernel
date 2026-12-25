@@ -17,24 +17,42 @@
 //! A paste at the prompt. One line is put on it and waits for Enter; more
 //! are shown, and run only if the next key is Enter.
 
+use alloc::string::String;
 use alloc::vec;
+use alloc::vec::Vec;
 
-use nonos_app_skeleton::{clipboard_paste, EventOutcome};
+use nonos_app_skeleton::{clipboard_paste_held, EventOutcome};
 
 use super::paste_clean::{plan, Plan};
 use crate::term::dimensions::LINE_MAX;
 use crate::term::state::State;
 
-/// Largest paste taken at once, as a running program takes.
-const PASTE_MAX: usize = 16 * 1024;
+/// Largest paste taken: the most one clipboard entry holds
+/// (capsule_clipboard's MAX_ENTRY_BYTES), so a paste is always whole.
+pub(super) const PASTE_MAX: usize = 64 * 1024;
+
+/// What the clipboard holds, whole; or the line that says why there is
+/// nothing to paste. A clipboard holding more than PASTE_MAX is refused
+/// whole, never cut: a cut could end in part of a command.
+pub(super) fn taken() -> Result<Vec<u8>, String> {
+    let mut buf = vec![0u8; PASTE_MAX];
+    let (n, held) =
+        clipboard_paste_held(&mut buf).map_err(|_| String::from("paste: clipboard unavailable"))?;
+    if held > n {
+        return Err(alloc::format!(
+            "paste: the clipboard holds {held} bytes, more than the {PASTE_MAX} a paste takes; nothing was pasted."
+        ));
+    }
+    buf.truncate(n);
+    Ok(buf)
+}
 
 pub fn paste_clipboard(state: &mut State) -> EventOutcome {
-    let mut buf = vec![0u8; PASTE_MAX];
-    let n = match clipboard_paste(&mut buf) {
-        Ok(n) => n.min(buf.len()),
-        Err(_) => return say(state, b"paste: clipboard unavailable"),
+    let buf = match taken() {
+        Ok(buf) => buf,
+        Err(why) => return say(state, why.as_bytes()),
     };
-    let (plan, dropped) = plan(&buf[..n], LINE_MAX);
+    let (plan, dropped) = plan(&buf, LINE_MAX);
     if dropped > 0 {
         let said = alloc::format!("paste: left out {dropped} control or direction marks");
         state.scrollback.push_line(said.as_bytes());

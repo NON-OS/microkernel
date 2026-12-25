@@ -32,7 +32,9 @@ pub mod swap;
 pub mod wire;
 
 pub use app::{App, AppManifest, EventOutcome, WindowKind};
-pub use clients::clipboard::{clipboard_copy, clipboard_paste, clipboard_paste_line};
+pub use clients::clipboard::{
+    clipboard_copy, clipboard_paste, clipboard_paste_held, clipboard_paste_line,
+};
 pub use input::{
     feed, InputEvent, InputKind, KEY_BACKSPACE, KEY_BRIGHTNESS_DOWN, KEY_BRIGHTNESS_UP, KEY_DELETE,
     KEY_DOWN, KEY_END, KEY_ENTER, KEY_ESC, KEY_F1, KEY_F12, KEY_F6, KEY_HOME, KEY_INSERT, KEY_LEFT,
