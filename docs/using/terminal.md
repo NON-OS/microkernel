@@ -37,7 +37,7 @@ The prompt reads `nonos@nonos ~/workspace/project main 1 job %`: who and where y
 
 - The window opens at 1240 by 720 pixels, centred below the menu bar on a 1920 by 1080 screen: about 130 columns and 30 rows. On a smaller screen it opens as large as fits, centred. The prompt sits on the line under the last output and moves down with it until the window is full.
 - `Ctrl+Alt+T` brings the Terminal forward from anywhere on the desktop, or opens it, and so does a click on the brand at the left of the menu bar ([`userland/capsule_desktop_shell/src/server/terminal_reach.rs:40-44`](../../userland/capsule_desktop_shell/src/server/terminal_reach.rs#L40-L44 "brand_press")). The label of an app typed at the prompt opens that app; see [Opening apps](desktop.md#opening-apps).
-- `F12` drops the window down under the menu bar, the full width of the screen and 45% of its height, drawn whole before it shows; `F12` again, or `Esc` on an empty line with nothing else open, puts it back where it was. `F12` is the even of the drop-down while a program runs.
+- `F12` drops the window down under the menu bar, the full width of the screen and 45% of its height, drawn whole before it shows; `F12` again, or `Esc` on an empty line with nothing else open, puts it back where it was. `F12` works even while a program runs; `Esc` puts the window back only when no program runs.
 - A new tab opens on a splash: the NONOS banner, the system facts with a `start` row naming `help`, `Tab`, `Ctrl+R` and `Ctrl+K`, and, when the window is wide enough, the same slashed zero drawn at the resolution of the screen itself.
 - A window holds up to twenty tabs ([`tabs.rs:27`](../../userland/capsule_terminal/src/term/terminal/tabs.rs#L27 "MAX_TABS")). `Ctrl+Shift+T` opens one, `Ctrl+Shift+W` closes one, `Ctrl+PgUp` and `Ctrl+PgDn` switch, and `Ctrl+1` to `Ctrl+9` jump to one of the first nine.
 - `Ctrl+Shift+D` splits the window: a new tab opens beside the one you were in, each pane with its own size, so a program in it sees its own rows and columns. The pane with the keys has a line of the accent along its top; `Ctrl+Shift+Left` and `Ctrl+Shift+Right`, or a click, give the keys to the other. `Ctrl+Shift+D` again shows one tab; closing the tab of a pane leaves the other in front.
@@ -108,7 +108,7 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 
 `Ctrl+Shift+C` copies and never interrupts.
 
-`Ctrl+D` on an empty input line ends the input of a Linux program. Any other program has no end of input yet, and the terminal prints `^D (end of input is not delivered to this program)`.
+`Ctrl+D` on an empty input line ends the input of the program in front, after what it has not read yet. When its input is already over, the terminal prints `^D (this program's input is already over)`.
 
 ## See also
 

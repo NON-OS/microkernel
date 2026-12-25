@@ -24,7 +24,7 @@ The source behind the facts of the Terminal pages, at the commit in the footer.
   - The split: `halves`, `sides`, `retarget` and `after_close` in `userland/capsule_terminal/src/term/split.rs`.
   - The size and place it opens at: `manifest` in `userland/capsule_terminal/src/term/manifest.rs`.
   - The prompt under the last output: `follow` in `userland/capsule_terminal/src/layout/follow.rs`.
-  - Nine tabs at most: `MAX_TABS` in [`userland/capsule_terminal/src/term/terminal/tabs.rs:27`](../../userland/capsule_terminal/src/term/terminal/tabs.rs#L27 "MAX_TABS").
+  - Twenty tabs at most: `MAX_TABS` in [`userland/capsule_terminal/src/term/terminal/tabs.rs:27`](../../userland/capsule_terminal/src/term/terminal/tabs.rs#L27 "MAX_TABS").
   - SIGTERM to the programs of a closed tab: `hang_up` in [`userland/capsule_terminal/src/jobs/hang_up.rs:32-42`](../../userland/capsule_terminal/src/jobs/hang_up.rs#L32-L42 "hang_up").
   - What the palette lists: `build` in [`userland/capsule_terminal/src/palette/index.rs:33-39`](../../userland/capsule_terminal/src/palette/index.rs#L33-L39 "build").
   - Font scale 1 to 6: `MAX_FONT_SCALE` in [`userland/capsule_terminal/src/term/dimensions.rs:32`](../../userland/capsule_terminal/src/term/dimensions.rs#L32 "MAX_FONT_SCALE").
@@ -39,7 +39,7 @@ The source behind the facts of the Terminal pages, at the commit in the footer.
 - Pipes, redirects and chains
   - The ten built-ins that read a pipe, `grep` and the rest: [`userland/capsule_terminal/docs/commands.md:14-19`](../../userland/capsule_terminal/docs/commands.md#L14-L19 "builtins").
 - Background jobs
-  - Built-ins that run as jobs: `is_job_command` in [`userland/capsule_terminal/src/jobs/classify.rs:55-63`](../../userland/capsule_terminal/src/jobs/classify.rs#L55-L63 "is_job_command"); `network` in [`userland/capsule_terminal/src/jobs/classify.rs:68-75`](../../userland/capsule_terminal/src/jobs/classify.rs#L68-L75 "network"); `package` in [`userland/capsule_terminal/src/jobs/classify.rs:71-75`](../../userland/capsule_terminal/src/jobs/classify.rs#L71-L75 "package").
+  - Built-ins that run as jobs: `is_job_command` in [`userland/capsule_terminal/src/jobs/classify.rs:55-63`](../../userland/capsule_terminal/src/jobs/classify.rs#L55-L63 "is_job_command"); `network` in [`userland/capsule_terminal/src/jobs/classify_network.rs:32`](../../userland/capsule_terminal/src/jobs/classify_network.rs#L32 "network"); `package` in [`userland/capsule_terminal/src/jobs/classify_package.rs:32`](../../userland/capsule_terminal/src/jobs/classify_package.rs#L32 "package").
 - What Ctrl+C does
   - Each case in the table: `interrupt` in [`userland/capsule_terminal/src/event/interrupt.rs:29-39`](../../userland/capsule_terminal/src/event/interrupt.rs#L29-L39 "interrupt").
 - Built-in commands
@@ -51,7 +51,7 @@ The source behind the facts of the Terminal pages, at the commit in the footer.
 - Git
   - A client written for NONOS: `nonos_git` in [`userland/nonos_git/README.md:3-5`](../../userland/nonos_git/README.md#L3-L5 "nonos_git").
   - The subcommands: `usage` in [`userland/capsule_terminal/src/command/builtin/git/dispatch.rs:62-64`](../../userland/capsule_terminal/src/command/builtin/git/dispatch.rs#L62-L64 "usage").
-  - 64 MiB per response: `MAX_RESPONSE` in `userland/capsule_terminal/src/command/builtin/git/clone/job.rs:49`.
+  - 64 MiB per response: `MAX_RESPONSE` in [`userland/capsule_terminal/src/command/builtin/git/clone/job_ask.rs:29`](../../userland/capsule_terminal/src/command/builtin/git/clone/job_ask.rs#L29 "MAX_RESPONSE") and [`userland/capsule_terminal/src/git/transport/round_trip.rs:40`](../../userland/capsule_terminal/src/git/transport/round_trip.rs#L40 "MAX_RESPONSE").
   - The credentials message: `say_failure` in [`userland/capsule_terminal/src/command/builtin/git/clone/fail.rs:40-51`](../../userland/capsule_terminal/src/command/builtin/git/clone/fail.rs#L40-L51 "say_failure").
 - The network a command uses
   - The refusal that ends `so nothing was sent`: `refusal_line` in [`userland/capsule_terminal/src/command/builtin/direct_gate.rs:47-55`](../../userland/capsule_terminal/src/command/builtin/direct_gate.rs#L47-L55 "refusal_line").
