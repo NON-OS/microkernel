@@ -74,6 +74,7 @@ mod search_tests;
 mod sleep;
 mod store_tests;
 mod sync_tests;
+mod table_work_tests;
 mod text_tests;
 mod transaction_tests;
 mod truncation_tests;

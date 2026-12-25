@@ -23,10 +23,14 @@ use alloc::vec::Vec;
 impl Aml {
     /// Loads every object of the TERMS node `terms` into `scope`. A failure
     /// in one object is noted and the walk goes on, so one bad definition
-    /// does not take the rest of the table with it.
+    /// does not take the rest of the table with it; once the budget is spent
+    /// the walk stops, as the table is then taken back out whole.
     pub(crate) fn walk(&mut self, table: u16, terms: u32, scope: Id, exec: &mut impl LoadExec) {
         let kids: Vec<u32> = self.tables[table as usize].arena.kids(terms).to_vec();
         for node in kids {
+            if exec.cut().is_some() {
+                return;
+            }
             self.define(table, node, scope, exec);
         }
     }
