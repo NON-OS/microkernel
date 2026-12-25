@@ -19,5 +19,6 @@
 
 pub mod bidi;
 mod fit;
+pub mod watch;
 
 pub use fit::{fit_end, ELLIPSIS};

@@ -28,6 +28,13 @@ pub fn clip_by(s: &str, max_w: i32, measure: impl Fn(&str) -> i32) -> &str {
     if measure(s) <= max_w {
         return s;
     }
+    crate::text::watch::cut(crate::text::watch::Kind::Cut, s);
+    prefix_by(s, max_w, measure)
+}
+
+/// The longest char-aligned prefix of `s` within `max_w`, for a caller that
+/// has already found `s` too wide.
+pub(super) fn prefix_by(s: &str, max_w: i32, measure: impl Fn(&str) -> i32) -> &str {
     let ends: Vec<usize> = s.char_indices().map(|(i, c)| i + c.len_utf8()).collect();
     let (mut lo, mut hi) = (0usize, ends.len());
     while lo < hi {
@@ -49,6 +56,7 @@ pub fn clip_tail_by(s: &str, max_w: i32, measure: impl Fn(&str) -> i32) -> &str 
     if measure(s) <= max_w {
         return s;
     }
+    crate::text::watch::cut(crate::text::watch::Kind::Cut, s);
     let starts: Vec<usize> = s.char_indices().map(|(i, _)| i).collect();
     let (mut lo, mut hi) = (0usize, starts.len());
     while lo < hi {

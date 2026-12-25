@@ -44,7 +44,7 @@ pub(super) fn draw_glyph(
 ) {
     if let Some(slot) = store.get(&key) {
         if let Some(r) = slot.as_ref().filter(|r| r.area() <= t.glyph_limit()) {
-            t.blit(r, at.x + r.min_x, at.y + r.min_y, at.argb);
+            super::watched::blit(t, r, at.x + r.min_x, at.y + r.min_y, at.argb);
         }
         return;
     }
@@ -59,7 +59,7 @@ pub(super) fn draw_glyph(
     }
     let raster = rasterize(&og, at.bias);
     if let Some(r) = &raster {
-        t.blit(r, at.x + r.min_x, at.y + r.min_y, at.argb);
+        super::watched::blit(t, r, at.x + r.min_x, at.y + r.min_y, at.argb);
     }
     store.put(key, raster);
 }

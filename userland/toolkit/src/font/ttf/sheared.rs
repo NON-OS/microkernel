@@ -52,7 +52,7 @@ pub(super) fn draw_sheared<F: Font>(
                     let py = bb.min.y as i32 + dy as i32;
                     let shear = (baseline - py as f32) * slant;
                     let x = bb.min.x as i32 + dx as i32 + shear as i32;
-                    t.blend(x, py, argb, (c * 255.0 + 0.5) as u8);
+                    super::watched::blend(t, x, py, argb, (c * 255.0 + 0.5) as u8);
                 });
             }
         }

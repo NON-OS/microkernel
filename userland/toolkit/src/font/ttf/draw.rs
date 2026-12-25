@@ -39,7 +39,10 @@ pub fn draw_text(
     let px = readable_px_for(px, mono);
     let Some(f) = face(mono) else { return x };
     let mut t = Target { buf, stride, w, h, clip: [0, 0, w as i64, h as i64] };
-    draw_cached(f, mono, &mut t, (x, top_y), text, argb, px)
+    crate::text::watch::begin();
+    let pen = draw_cached(f, mono, &mut t, (x, top_y), text, argb, px);
+    crate::text::watch::end(text);
+    pen
 }
 
 /* Same rendering with extra advance between glyphs, for letter-spacing. */

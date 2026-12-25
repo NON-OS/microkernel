@@ -41,8 +41,11 @@ pub fn draw_text_clipped<F: Font>(
     let clip = [x0, y0, x1.min(w as i64), y1.min(h as i64)];
     let mut t = Target { buf, stride, w, h, clip };
     let (px, spacing, slant) = style;
-    if slant == 0.0 {
-        return draw_upright(f, &mut t, at, text, argb, px, spacing);
-    }
-    draw_sheared(f, &mut t, at, text, argb, px, (spacing, slant))
+    crate::text::watch::begin();
+    let pen = match slant == 0.0 {
+        true => draw_upright(f, &mut t, at, text, argb, px, spacing),
+        false => draw_sheared(f, &mut t, at, text, argb, px, (spacing, slant)),
+    };
+    crate::text::watch::end(text);
+    pen
 }

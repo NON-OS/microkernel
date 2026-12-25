@@ -21,6 +21,8 @@ path = "src/main.rs"
 # standalone toolkit bin. std capsules disable it and keep the lib only.
 default = ["runtime"]
 runtime = ["nonos_libc/heap", "nonos_libc/panic-handler"]
+# Host proofs only: record the text a frame cuts (src/text/watch.rs).
+text-watch = []
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc", default-features = false }
