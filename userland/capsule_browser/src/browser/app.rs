@@ -30,6 +30,7 @@ mod paint;
 mod print;
 mod pumps;
 mod route;
+mod site_keeps;
 mod strip;
 mod theme;
 mod tick;
@@ -37,6 +38,7 @@ mod tick_tabs;
 mod visits;
 
 pub use browser::Browser;
+pub(crate) use site_keeps::site_keeps;
 
 impl App for Browser {
     fn manifest(&self) -> AppManifest {
@@ -48,6 +50,7 @@ impl App for Browser {
     }
     fn paint(&mut self, fb: &mut PaintBuffer) {
         self.shell.cards = cards::cards(&self.tabs);
+        self.gather_sites();
         paint::paint_app(self.tabs.active_mut(), &self.shell, fb);
     }
     fn on_tick(&mut self) -> bool {

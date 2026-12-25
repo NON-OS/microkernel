@@ -30,7 +30,7 @@ pub fn current(state: &State, shell: &Shell) -> Option<RowKind> {
         Page::Reader => Some(RowKind::Reader),
         Page::Downloads => Some(RowKind::Downloads),
         Page::History => Some(RowKind::History),
-        Page::Settings => Some(RowKind::Settings),
+        Page::Settings | Page::Sites => Some(RowKind::Settings),
         Page::Start | Page::Web => None,
     }
 }

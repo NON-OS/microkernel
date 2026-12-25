@@ -38,6 +38,7 @@ pub enum Control {
     SearchUse,
     ClearHistory,
     ClearDownloads,
+    SiteData,
     RemoveBookmarks,
     ReaderTheme(u8),
     Smaller,

@@ -44,6 +44,7 @@ pub(super) fn click(tabs: &mut Tabs, shell: &mut Shell, at: &InputEvent) -> Even
         Some(PagePart::Pill(p)) => pick(shell, p),
         Some(p) if !live(shell, p) => EventOutcome::Repaint,
         Some(PagePart::Open(i, _)) => list_rows::open(tabs.active_mut(), shell, i),
+        Some(PagePart::Remove(i, _)) if shell.page == Page::Sites => forget_row(tabs, shell, i),
         Some(PagePart::Remove(i, _)) => list_rows::remove(shell, i),
         Some(part) => tab_click::act(tabs, shell, part),
         None if renaming => EventOutcome::Repaint,
@@ -63,5 +64,16 @@ fn pick(shell: &mut Shell, pick: Pick) -> EventOutcome {
         }
     }
     shell.page_scroll = 0;
+    EventOutcome::Repaint
+}
+
+/* A Site data row's button: everything of its site goes, as Ctrl+Shift+
+ * Delete forgets the site in view, and the list is gathered again. */
+fn forget_row(tabs: &mut Tabs, shell: &mut Shell, i: usize) -> EventOutcome {
+    let Some(site) = shell.sites.get(i).map(|k| k.site.clone()) else {
+        return EventOutcome::Idle;
+    };
+    super::forget_site::forget_named(tabs, shell, &site);
+    shell.sites = crate::browser::app::site_keeps(tabs, shell);
     EventOutcome::Repaint
 }

@@ -32,6 +32,7 @@ impl Browser {
             self.bar.left();
         }
         self.shell.cards = cards::cards(&self.tabs);
+        self.gather_sites();
         if let Some(out) = tab_key(&mut self.tabs, &event, inherit(&self.shell)) {
             return self.shown_tab(out);
         }

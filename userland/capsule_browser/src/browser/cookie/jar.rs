@@ -89,6 +89,11 @@ impl Jar {
 
     /// Drop every cookie of `site` (a registrable domain, site.rs), and no
     /// other. Returns how many went.
+    /// The site of each cookie held, one entry a cookie.
+    pub fn sites(&self) -> impl Iterator<Item = String> + '_ {
+        self.cookies.iter().map(|c| super::site::site(&c.domain))
+    }
+
     pub fn forget_site(&mut self, site: &str) -> usize {
         let before = self.cookies.len();
         self.cookies.retain(|c| super::site::site(&c.domain) != site);

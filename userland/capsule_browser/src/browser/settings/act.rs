@@ -39,6 +39,11 @@ pub(super) fn act(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
         Control::ClearHistory | Control::ClearDownloads | Control::RemoveBookmarks => {
             return super::privacy::clear(tabs, shell, ctl);
         }
+        Control::SiteData => {
+            shell.show(crate::browser::shell::Page::Sites);
+            shell.sites = crate::browser::app::site_keeps(tabs, shell);
+            return;
+        }
         Control::ReaderTheme(i) => shell.reader.theme = i,
         Control::Smaller => shell.reader.size = shell.reader.size.saturating_sub(1),
         Control::Larger => shell.reader.size = (shell.reader.size + 1).min(MAX_SIZE),

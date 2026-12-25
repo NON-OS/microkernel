@@ -33,6 +33,7 @@ pub fn key_at(shell: &Shell, i: usize) -> Option<u64> {
         Page::Bookmarks => shell.bookmarks.get(i).map(|b| key(&b.url, b.at_ms)),
         Page::Downloads => shell.downloads.get(i).map(|d| key(&d.url, d.at_ms)),
         Page::Tabs => shell.cards.get(i).map(|c| u64::from(c.serial)),
+        Page::Sites => shell.sites.get(i).map(|k| key(&k.site, 0)),
         _ => None,
     }
 }

@@ -42,14 +42,22 @@ const NOTICE_MS: i64 = 6_000;
  * is to be given. */
 pub fn forget(tabs: &mut Tabs, shell: &mut Shell) {
     let host = tabs.active().base.as_ref().map(|url| url.host.clone());
-    let line = match host {
-        Some(host) if !host.is_empty() => {
-            let (gone_site, gone) = forget_site(&host);
-            forget_kept(tabs, shell, &gone_site);
-            forgot_words(&gone_site, gone)
-        }
-        _ => String::from("No site is open, so nothing was forgotten"),
-    };
+    match host {
+        Some(host) if !host.is_empty() => forget_named(tabs, shell, &host),
+        _ => tell(tabs, String::from("No site is open, so nothing was forgotten")),
+    }
+}
+
+/// Forget everything kept of the site `host` belongs to, as `forget` does,
+/// from the page in view or a row of the Site data page.
+pub fn forget_named(tabs: &mut Tabs, shell: &mut Shell, host: &str) {
+    let (gone_site, gone) = forget_site(host);
+    forget_kept(tabs, shell, &gone_site);
+    tell(tabs, forgot_words(&gone_site, gone));
+}
+
+/* The words of a forget, on the status line, over the page and on serial. */
+fn tell(tabs: &mut Tabs, line: String) {
     let _ = say(&Line::new(b"BROWSER").text(line.as_bytes()));
     let state = tabs.active_mut();
     state.status = line.clone();

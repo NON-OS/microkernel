@@ -47,6 +47,7 @@ const PRIVACY: &[Row] = &[
     Row::Action("", C::ClearHistory),
     Row::Action("Downloads", C::ClearDownloads),
     Row::Action("Bookmarks", C::RemoveBookmarks),
+    Row::Action("Site data", C::SiteData),
 ];
 const DOWNLOADS: &[Row] = &[Row::Text("Folder", Line::DownloadsDir)];
 const READER: &[Row] = &[

@@ -43,6 +43,7 @@ pub fn caption(s: &Shows, c: Control) -> String {
         Control::SearchUse => String::from("Use"),
         Control::ClearHistory => String::from("Clear history now"),
         Control::ClearDownloads => String::from("Clear download list"),
+        Control::SiteData => String::from("See what each site keeps"),
         Control::RemoveBookmarks if s.armed => match s.bookmarks {
             1 => String::from("Click again to remove 1 bookmark"),
             n => format!("Click again to remove {} bookmarks", n),
