@@ -50,13 +50,15 @@ pub fn verify_ed25519(
         return Err(CryptoCapsuleError::OversizedRequest);
     }
 
-    let mut body: Vec<u8> = Vec::with_capacity(HEADER_LEN + message.len());
+    let mut body: Vec<u8> = Vec::new();
+    body.try_reserve_exact(HEADER_LEN + message.len())
+        .map_err(|_| CryptoCapsuleError::OutOfMemory)?;
     body.extend_from_slice(pubkey);
     body.extend_from_slice(signature);
     body.extend_from_slice(message);
 
     let request_id = next_request_id();
-    let frame = encode_request(OP_ED25519_VERIFY, 0, request_id, &body);
+    let frame = encode_request(OP_ED25519_VERIFY, 0, request_id, &body)?;
     let resp = round_trip(request_id, frame)?;
 
     if !resp.body.is_empty() {

@@ -42,7 +42,7 @@ pub(super) fn variable(
 ) -> Result<Vec<u8>, CryptoCapsuleError> {
     gate_hash()?;
     let request_id = next_request_id();
-    let frame = encode_request(op, 0, request_id, body);
+    let frame = encode_request(op, 0, request_id, body)?;
     let mut resp = round_trip(request_id, frame)?;
     let refused = match resp.status {
         0 if resp.body.len() == out_len => return Ok(resp.body),

@@ -35,7 +35,7 @@ pub(super) fn fixed_size_hash<const N: usize>(
         return Err(CryptoCapsuleError::OversizedRequest);
     }
     let request_id = next_request_id();
-    let frame = encode_request(op, 0, request_id, input);
+    let frame = encode_request(op, 0, request_id, input)?;
     let resp = round_trip(request_id, frame)?;
     if resp.status != 0 {
         return Err(map_status(resp.status));

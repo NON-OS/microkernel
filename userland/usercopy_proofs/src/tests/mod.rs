@@ -5,6 +5,7 @@ mod capsule_wipes;
 mod drawn;
 mod edges;
 mod ipc_key;
+mod low_heap;
 mod race;
 mod random_calls;
 mod refusals;

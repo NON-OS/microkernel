@@ -25,7 +25,9 @@ use super::prf_op;
 const OP_HMAC_SHA256: u16 = 16;
 
 pub fn hmac_sha256(key: &[u8], data: &[u8]) -> Result<[u8; 32], CryptoCapsuleError> {
-    let mut body = Vec::with_capacity(4 + key.len() + data.len());
+    let mut body = Vec::new();
+    body.try_reserve_exact(4 + key.len() + data.len())
+        .map_err(|_| CryptoCapsuleError::OutOfMemory)?;
     body.extend_from_slice(&(key.len() as u32).to_le_bytes());
     body.extend_from_slice(key);
     body.extend_from_slice(data);

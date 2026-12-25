@@ -45,8 +45,8 @@ pub(crate) fn open(
         return Err(CryptoCapsuleError::OversizedRequest);
     }
     let request_id = next_request_id();
-    let mut body = frame::build(key, nonce, aad, ciphertext);
-    let request = encode_request(op, 0, request_id, &body);
+    let mut body = frame::build(key, nonce, aad, ciphertext)?;
+    let request = encode_request(op, 0, request_id, &body)?;
     // The body holds the key: it is wiped once the request is built from it.
     crate::crypto::secure_zero(&mut body);
     let mut resp = round_trip(request_id, request)?;

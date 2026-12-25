@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Kernel-side capsule IPC round-trip. The crypto, entropy, and vfs
 //! capsules all need the same protocol-agnostic dance: capture the
 //! the generation of capsule, enqueue the request, drain the reply inbox
@@ -28,5 +27,8 @@ mod frame;
 mod round_trip;
 
 pub use super::transport_lock::lock_yielding;
-pub use frame::{decode_v1_response, encode_request, next_request_id, DecodedResponse, ResponseBytes, TransportError, FRAME_HDR_LEN};
+pub use frame::{
+    decode_v1_response, encode_request, next_request_id, try_encode_request, DecodedResponse,
+    ResponseBytes, TransportError, FRAME_HDR_LEN,
+};
 pub use round_trip::round_trip;

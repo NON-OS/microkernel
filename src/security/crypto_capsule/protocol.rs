@@ -20,6 +20,7 @@
 
 use alloc::vec::Vec;
 
+use super::error::CryptoCapsuleError;
 use crate::services::lifecycle::transport;
 
 pub(super) const MAGIC: u32 = 0x4E4F_4358; // "NOCX"
@@ -63,8 +64,15 @@ pub(super) const MAX_PAYLOAD_BYTES: u32 = {
 
 pub(super) use crate::services::lifecycle::transport::DecodedResponse;
 
-pub(super) fn encode_request(op: u16, flags: u16, request_id: u32, body: &[u8]) -> Vec<u8> {
-    transport::encode_request(MAGIC, VERSION, op, flags, request_id, body)
+/// The request frame, or OutOfMemory when the heap cannot hold it.
+pub(super) fn encode_request(
+    op: u16,
+    flags: u16,
+    request_id: u32,
+    body: &[u8],
+) -> Result<Vec<u8>, CryptoCapsuleError> {
+    transport::try_encode_request(MAGIC, VERSION, op, flags, request_id, body)
+        .ok_or(CryptoCapsuleError::OutOfMemory)
 }
 
 pub(super) fn decode_response(buf: &[u8]) -> Option<DecodedResponse<'_>> {
