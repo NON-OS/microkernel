@@ -24,10 +24,10 @@ The source behind the facts of the Terminal pages, at the commit in the footer.
   - The split: `halves`, `sides`, `retarget` and `after_close` in `userland/capsule_terminal/src/term/split.rs`.
   - The size and place it opens at: `manifest` in `userland/capsule_terminal/src/term/manifest.rs`.
   - The prompt under the last output: `follow` in `userland/capsule_terminal/src/layout/follow.rs`.
-  - Nine tabs at most: `MAX_TABS` in [`userland/capsule_terminal/src/term/terminal/tabs.rs:25`](../../userland/capsule_terminal/src/term/terminal/tabs.rs#L25 "MAX_TABS").
+  - Nine tabs at most: `MAX_TABS` in [`userland/capsule_terminal/src/term/terminal/tabs.rs:27`](../../userland/capsule_terminal/src/term/terminal/tabs.rs#L27 "MAX_TABS").
   - SIGTERM to the programs of a closed tab: `hang_up` in [`userland/capsule_terminal/src/jobs/hang_up.rs:32-42`](../../userland/capsule_terminal/src/jobs/hang_up.rs#L32-L42 "hang_up").
   - What the palette lists: `build` in [`userland/capsule_terminal/src/palette/index.rs:33-39`](../../userland/capsule_terminal/src/palette/index.rs#L33-L39 "build").
-  - Font scale 1 to 6: `MAX_FONT_SCALE` in [`userland/capsule_terminal/src/term/dimensions.rs:26`](../../userland/capsule_terminal/src/term/dimensions.rs#L26 "MAX_FONT_SCALE").
+  - Font scale 1 to 6: `MAX_FONT_SCALE` in [`userland/capsule_terminal/src/term/dimensions.rs:32`](../../userland/capsule_terminal/src/term/dimensions.rs#L32 "MAX_FONT_SCALE").
 - Editing a line
   - `Esc` leaving a search, and `Enter` running nothing on `no match`: `escape` and `runs` in `userland/capsule_terminal/src/term/search_step.rs`.
   - What the prompt shows while searching: `head` in `userland/capsule_terminal/src/paint/search_head.rs`.
