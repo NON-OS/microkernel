@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::clients::vfs::{read_file, write_file};
+use nonos_app_skeleton::clients::vfs::read_file;
 use nonos_libc::mk_getpid;
 
+use super::disk::{replace, Disk, Said, Vfs};
 use super::favorites::Favorites;
 use super::listing_state::read_until_silent;
 use super::prefs::Prefs;
@@ -61,15 +62,36 @@ pub fn load_meta(state: &mut State) -> bool {
     silent
 }
 
-/// Write the sidecar state back. Best-effort by design: a failed write leaves
-/// the in-memory state authoritative for the session rather than taking down
-/// the action that produced it.
-pub fn save_meta(state: &State) {
-    if !state.meta_loaded {
-        return;
+/// Write the sidecar state back. A failed write leaves the in-memory state
+/// authoritative for the session rather than taking down the action that
+/// produced it; a disk that is full or served read only is said, since what
+/// was just changed will not be there at the next open.
+pub fn save_meta(state: &mut State) {
+    if let Err(e) = save_on(&mut Vfs(state.owner_pid), state) {
+        if super::full_words::no_space(e) || super::full_words::read_only(e) {
+            state.status = super::full_words::said(e);
+        }
     }
-    let pid = state.owner_pid;
-    let _ = write_file(pid, TAGS_KEY, &state.tags.to_blob());
-    let _ = write_file(pid, FAVORITES_KEY, &state.favorites.to_blob());
-    let _ = write_file(pid, PREFS_KEY, &state.prefs.to_blob());
+}
+
+/// Write the tags, favourites and preferences to `disk`, each one whole
+/// (disk.rs, `replace`): a disk that fills leaves every file as it was.
+/// The first refusal, when there is one; every file is still tried.
+pub fn save_on(disk: &mut impl Disk, state: &State) -> Said {
+    if !state.meta_loaded {
+        return Ok(());
+    }
+    let blobs = [
+        (TAGS_KEY, state.tags.to_blob()),
+        (FAVORITES_KEY, state.favorites.to_blob()),
+        (PREFS_KEY, state.prefs.to_blob()),
+    ];
+    let mut first = Ok(());
+    for (key, blob) in &blobs {
+        let done = replace(disk, key, blob);
+        if first.is_ok() {
+            first = done;
+        }
+    }
+    first
 }

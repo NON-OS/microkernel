@@ -18,8 +18,9 @@ use nonos_app_skeleton::clients::vfs::{persist, store_remove};
 use nonos_policy_client::{get_bool, lookup};
 use nonos_policy_proto::Field;
 
+use super::disk::Vfs;
 use super::state::State;
-use super::store_meta::{save_meta, FAVORITES_KEY, PREFS_KEY, TAGS_KEY};
+use super::store_meta::{save_on, FAVORITES_KEY, PREFS_KEY, TAGS_KEY};
 
 // The message `errmsg` renders for EEXIST. The block container writes a TOC
 // name once and refuses different bytes under it, so this is the one failure
@@ -36,7 +37,7 @@ const ALREADY: &str = "already exists";
 /// extent that `store_remove` cannot reclaim (it frees the TOC slot, not the
 /// bytes), so this belongs on a session boundary, never on a keystroke.
 pub fn persist_meta(state: &State) {
-    save_meta(state);
+    let _ = save_on(&mut Vfs(state.owner_pid), state);
     // An amnesic boot keeps nothing: vfs refuses each persist and says so on
     // the serial console, three lines every time the window closed. Files
     // not read from the store are not written over either (store_meta.rs).

@@ -83,7 +83,7 @@ pub fn remove_tag(state: &mut State, name: &str) -> EventOutcome {
     };
     let path = entry.full_path.clone();
     state.tags.remove(path.as_str(), name);
-    save_meta(state);
     state.status = b"untagged";
+    save_meta(state);
     EventOutcome::Repaint
 }

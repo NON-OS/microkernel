@@ -1,0 +1,197 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A disk for Files to write to on the host, kept as the vfs store keeps
+//! one: each entry costs its bytes and one more against the room left, a
+//! copy is made whole or not at all, a rename replaces a file, and a write
+//! that fails leaves no file (the client's `write_new`). One tree may be
+//! served read only, as the tools partition is.
+
+use std::collections::BTreeMap;
+
+use files_screen_proofs::fm::disk::{Disk, Said};
+use nonos_app_skeleton::clients::vfs::{NO_SPACE, READ_ONLY};
+
+/// A file's bytes, or `None` for a folder.
+pub type Kept = Option<Vec<u8>>;
+
+pub struct FakeDisk {
+    pub entries: BTreeMap<String, Kept>,
+    pub modes: BTreeMap<String, u16>,
+    pub room: usize,
+    pub read_only: Option<&'static str>,
+}
+
+fn cost(kept: &Kept) -> usize {
+    1 + kept.as_ref().map_or(0, Vec::len)
+}
+
+fn text(path: &[u8]) -> String {
+    String::from_utf8(path.to_vec()).unwrap()
+}
+
+fn within(path: &str, root: &str) -> bool {
+    path == root || path.strip_prefix(root).is_some_and(|rest| rest.starts_with('/'))
+}
+
+impl FakeDisk {
+    pub fn new(room: usize) -> Self {
+        FakeDisk { entries: BTreeMap::new(), modes: BTreeMap::new(), room, read_only: None }
+    }
+
+    /// `path` holding `data`, made without spending room.
+    pub fn with(mut self, path: &str, data: &[u8]) -> Self {
+        self.entries.insert(path.into(), Some(data.to_vec()));
+        self
+    }
+
+    pub fn folder(mut self, path: &str) -> Self {
+        self.entries.insert(path.into(), None);
+        self
+    }
+
+    pub fn serving_read_only(mut self, root: &'static str) -> Self {
+        self.read_only = Some(root);
+        self
+    }
+
+    pub fn bytes(&self, path: &str) -> Option<&[u8]> {
+        self.entries.get(path)?.as_deref()
+    }
+
+    pub fn has(&self, path: &str) -> bool {
+        self.entries.contains_key(path)
+    }
+
+    fn refuses(&self, path: &str) -> Said {
+        match self.read_only {
+            Some(root) if within(path, root) => Err(READ_ONLY),
+            _ => Ok(()),
+        }
+    }
+
+    /// `path` and every entry inside it.
+    fn tree(&self, path: &str) -> Vec<(String, Kept)> {
+        let at = |(name, kept): (&String, &Kept)| (name.clone(), kept.clone());
+        self.entries.iter().filter(|(n, _)| within(n, path)).map(at).collect()
+    }
+
+    fn spend(&mut self, made: &[(String, Kept)]) -> Said {
+        let need: usize = made.iter().map(|(_, k)| cost(k)).sum();
+        if need > self.room {
+            return Err(NO_SPACE);
+        }
+        self.room -= need;
+        self.entries.extend(made.iter().cloned());
+        Ok(())
+    }
+
+    fn drop_tree(&mut self, path: &str) {
+        for (name, kept) in self.tree(path) {
+            self.room += cost(&kept);
+            self.entries.remove(&name);
+        }
+    }
+}
+
+impl Disk for FakeDisk {
+    fn write_new(&mut self, path: &[u8], data: &[u8]) -> Result<bool, &'static str> {
+        let path = text(path);
+        self.refuses(&path)?;
+        if self.has(&path) {
+            return Ok(false);
+        }
+        self.spend(&[(path, Some(data.to_vec()))]).map(|()| true)
+    }
+
+    fn mkdir_one(&mut self, path: &[u8]) -> Said {
+        let path = text(path);
+        self.refuses(&path)?;
+        if self.has(&path) {
+            return Err("already exists");
+        }
+        self.spend(&[(path, None)])
+    }
+
+    fn rename(&mut self, old: &[u8], new: &[u8]) -> Said {
+        let (old, new) = (text(old), text(new));
+        self.refuses(&old)?;
+        self.refuses(&new)?;
+        if !self.has(&old) {
+            return Err("not found");
+        }
+        self.drop_tree(&new);
+        for (name, kept) in self.tree(&old) {
+            self.entries.remove(&name);
+            self.entries.insert(format!("{new}{}", &name[old.len()..]), kept);
+        }
+        Ok(())
+    }
+
+    fn copy(&mut self, src: &[u8], dst: &[u8], recursive: bool) -> Said {
+        let (src, dst) = (text(src), text(dst));
+        self.refuses(&dst)?;
+        if self.has(&dst) {
+            return Err("already exists");
+        }
+        let mut made: Vec<(String, Kept)> = self.tree(&src);
+        if !recursive {
+            made.retain(|(name, _)| *name == src);
+        }
+        if made.is_empty() {
+            return Err("not found");
+        }
+        let made: Vec<_> =
+            made.into_iter().map(|(n, k)| (format!("{dst}{}", &n[src.len()..]), k)).collect();
+        self.spend(&made)
+    }
+
+    fn unlink(&mut self, path: &[u8]) -> Said {
+        let path = text(path);
+        self.refuses(&path)?;
+        match self.entries.get(&path) {
+            Some(Some(_)) => {
+                self.drop_tree(&path);
+                Ok(())
+            }
+            Some(None) => Err("is a directory"),
+            None => Err("not found"),
+        }
+    }
+
+    fn rmdir(&mut self, path: &[u8], _recursive: bool) -> Said {
+        let path = text(path);
+        self.refuses(&path)?;
+        match self.entries.get(&path) {
+            Some(None) => {
+                self.drop_tree(&path);
+                Ok(())
+            }
+            Some(Some(_)) => Err("not a directory"),
+            None => Err("not found"),
+        }
+    }
+
+    fn chmod(&mut self, path: &[u8], mode: u16) -> Said {
+        let path = text(path);
+        self.refuses(&path)?;
+        if !self.has(&path) {
+            return Err("not found");
+        }
+        self.modes.insert(path, mode);
+        Ok(())
+    }
+}

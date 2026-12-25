@@ -17,8 +17,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_app_skeleton::clients::vfs::copy;
-
+use super::disk::{Disk, Vfs};
+use super::full_words::Refusals;
 use super::refresh::refresh;
 use super::selection_acting::acting;
 use super::selection_clear::clear;
@@ -28,41 +28,36 @@ use super::undo::Op;
 // Copy the acting set (selection or cursor) into the current directory under a
 // non-colliding "(copy)" name, so an entry can be duplicated in place.
 pub fn duplicate(state: &mut State) {
-    let act = acting(state);
-    if act.is_empty() {
+    if acting(state).is_empty() {
         state.status = b"nothing to duplicate";
         return;
     }
-    let pid = state.owner_pid;
-    let mut failed = false;
-    let mut no_room = false;
+    let msg = duplicate_on(&mut Vfs(state.owner_pid), state);
+    refresh(state);
+    state.status = msg;
+}
+
+/// Duplicate the acting set on `disk`: what the status then says. Each copy
+/// is made whole or not at all, as a paste's is.
+pub fn duplicate_on(disk: &mut impl Disk, state: &mut State) -> &'static [u8] {
+    let mut met = Refusals::default();
     let mut undo = Vec::new();
-    for (full, is_dir) in &act {
+    for (full, is_dir) in &acting(state) {
         let src = full.trim_end_matches('/');
         let base = src.rsplit('/').next().unwrap_or("");
         let name = unique_name(state, base);
         let dest = alloc::format!("{}{}", state.prefix, name);
-        if let Err(e) = copy(pid, src.as_bytes(), dest.as_bytes(), *is_dir) {
-            failed = true;
-            no_room |= super::full_words::no_space(e);
-        } else if *is_dir {
-            undo.push(Op::Rmdir { path: dest });
-        } else {
-            undo.push(Op::Unlink { path: dest });
+        if !met.note(disk.copy(src.as_bytes(), dest.as_bytes(), *is_dir)) {
+            continue;
         }
+        undo.push(if *is_dir { Op::Rmdir { path: dest } } else { Op::Unlink { path: dest } });
     }
     if let Some(op) = Op::group(undo) {
         state.undo.push(op);
     }
     clear(state);
-    refresh(state);
-    state.status = if no_room {
-        super::full_words::SOME_FULL
-    } else if failed {
-        b"some items could not be duplicated"
-    } else {
-        b"duplicated"
-    };
+    let some = b"some items could not be duplicated";
+    met.words(b"duplicated", some, some)
 }
 
 // Build "name (copy).ext", then "(copy 2)", "(copy 3)"... until it does not

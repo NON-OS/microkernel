@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::clients::vfs::chmod;
-
+use super::disk::{Disk, Vfs};
+use super::full_words::Refusals;
 use super::refresh::refresh;
 use super::selection_acting::acting;
 use super::selection_clear::clear;
@@ -28,24 +28,26 @@ pub const MODE_RO: u16 = 0o444;
 // Flip the read-only state of the acting set (selection or cursor). An entry
 // currently writable becomes read-only and vice versa.
 pub fn toggle_readonly(state: &mut State) {
-    let act = acting(state);
-    if act.is_empty() {
+    if acting(state).is_empty() {
         state.status = b"nothing selected";
         return;
     }
-    let pid = state.owner_pid;
-    let mut failed = false;
-    for (full, _is_dir) in &act {
+    let msg = toggle_on(&mut Vfs(state.owner_pid), state);
+    refresh(state);
+    state.status = msg;
+}
+
+/// Flip the acting set's permissions on `disk`: what the status then says.
+pub fn toggle_on(disk: &mut impl Disk, state: &mut State) -> &'static [u8] {
+    let mut met = Refusals::default();
+    for (full, _is_dir) in &acting(state) {
         let writable = state.all.iter().find(|e| e.full_path == *full).is_none_or(|e| e.writable);
         let mode = if writable { MODE_RO } else { MODE_RW };
-        if chmod(pid, full.trim_end_matches('/').as_bytes(), mode).is_err() {
-            failed = true;
-        } else {
+        if met.note(disk.chmod(full.trim_end_matches('/').as_bytes(), mode)) {
             state.undo.push(Op::Chmod { path: full.clone(), writable });
         }
     }
     clear(state);
-    refresh(state);
-    state.status =
-        if failed { b"some permissions could not be changed" } else { b"permissions changed" };
+    let some = b"some permissions could not be changed";
+    met.words(b"permissions changed", some, some)
 }

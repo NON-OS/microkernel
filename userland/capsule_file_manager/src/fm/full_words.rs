@@ -14,29 +14,102 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What Files says when the NØNOS Drive has no room for a write: the store
-//! answers ENOSPC, which the vfs client words "no space left". Every place
-//! that writes (a new file or folder, a rename, a paste, a duplicate) says
-//! the drive is full and what to do, and the drive card shows the space.
+//! What Files says when a disk takes no write: the store answers ENOSPC
+//! when it has no room, which the vfs client words "no space left", and
+//! EROFS for a disk served read only, "read-only". Every place that writes
+//! (a new file or folder, a rename, a delete, a paste, a duplicate, the
+//! permissions, an undo, the tags and preferences) says which, plainly,
+//! and the drive card shows the space.
 
-use nonos_app_skeleton::clients::vfs::NO_SPACE;
+use nonos_app_skeleton::clients::vfs::{NO_SPACE, READ_ONLY};
+
+use super::disk::Said;
 
 /// A write that did not fit.
-pub const FULL: &[u8] = "The NØNOS Drive is full: delete files to make room".as_bytes();
+pub const FULL: &[u8] = b"The disk is full: delete files to make room";
+/// A write to a disk served read only.
+pub const CAN_ONLY_READ: &[u8] = b"This disk can only be read";
 /// Some of several writes did not fit.
 pub const SOME_FULL: &[u8] =
-    "Some items did not fit: the NØNOS Drive is full; delete files to make room".as_bytes();
+    b"Some items could not be done: the disk is full; delete files to make room";
+/// Some of several writes went to a disk served read only.
+pub const SOME_CAN_ONLY_READ: &[u8] = b"Some items could not be done: this disk can only be read";
 
 /// Whether `err`, a vfs client's refusal, is the store having no room.
 pub fn no_space(err: &str) -> bool {
     err == NO_SPACE
 }
 
+/// Whether `err`, a vfs client's refusal, is a disk served read only.
+pub fn read_only(err: &str) -> bool {
+    err == READ_ONLY
+}
+
 /// The status for a single write refused with `err`.
 pub fn said(err: &'static str) -> &'static [u8] {
     if no_space(err) {
         FULL
+    } else if read_only(err) {
+        CAN_ONLY_READ
     } else {
         err.as_bytes()
+    }
+}
+
+/// What a run of writes met: how many were tried and refused, and whether
+/// a refusal was the disk being full or served read only.
+#[derive(Default)]
+pub struct Refusals {
+    pub tried: usize,
+    pub refused: usize,
+    full: bool,
+    read_only: bool,
+}
+
+impl Refusals {
+    /// Count one write's answer; true when it was done.
+    pub fn note(&mut self, done: Said) -> bool {
+        self.tried += 1;
+        let Err(err) = done else { return true };
+        self.refused += 1;
+        self.full |= no_space(err);
+        self.read_only |= read_only(err);
+        false
+    }
+
+    /// Whether every write tried was refused.
+    pub fn none_done(&self) -> bool {
+        self.tried > 0 && self.refused == self.tried
+    }
+
+    /// Why none was done, as a vfs refusal `said` words: the full disk or
+    /// the read-only one when either was met, else `other`.
+    pub fn why(&self, other: &'static str) -> &'static str {
+        match (self.full, self.read_only) {
+            (true, _) => NO_SPACE,
+            (_, true) => READ_ONLY,
+            _ => other,
+        }
+    }
+
+    /// The status for the run: `done` when nothing was refused, `none` when
+    /// all was, `some` when part was; a full or read-only disk is said as
+    /// such in place of either of the last two.
+    pub fn words(
+        &self,
+        done: &'static [u8],
+        some: &'static [u8],
+        none: &'static [u8],
+    ) -> &'static [u8] {
+        let all = self.none_done();
+        match (self.refused, self.full, self.read_only) {
+            (0, _, _) => done,
+            (_, true, _) if all => FULL,
+            (_, true, _) => SOME_FULL,
+            (_, _, true) if all => CAN_ONLY_READ,
+            (_, _, true) => SOME_CAN_ONLY_READ,
+            _ if all => none,
+            _ => some,
+        }
     }
 }
