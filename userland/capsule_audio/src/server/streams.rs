@@ -115,6 +115,11 @@ impl StreamTable {
         self.slots.iter().flatten().any(|s| !s.paused)
     }
 
+    /// Whether a stream that plays holds at least `samples` to mix.
+    pub fn holds(&self, samples: usize) -> bool {
+        self.slots.iter().flatten().any(|s| !s.paused && s.feed.len() >= samples)
+    }
+
     pub fn feed(&mut self, id: u32, owner: u32, s: &[i16]) -> i32 {
         match self.find(id, owner) {
             Some(st) if FEED_SAMPLES - st.feed.len() >= s.len() => {

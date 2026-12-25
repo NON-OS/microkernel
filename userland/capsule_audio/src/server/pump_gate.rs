@@ -18,12 +18,13 @@
 //! when the last one stops.
 
 use super::pump::PumpState;
+use super::pump_ahead::Ahead;
 use super::pump_rule::started;
 use super::streams::StreamTable;
 use crate::mark::mark;
 use crate::sink::Sink;
 
-pub(super) fn gate(state: &mut PumpState, table: &StreamTable, sink: &Sink) -> bool {
+pub(super) fn gate(state: &mut PumpState, table: &StreamTable, sink: &Sink, now_ms: u64) -> bool {
     if !table.any_active() {
         if state.running {
             state.pending = None;
@@ -39,6 +40,7 @@ pub(super) fn gate(state: &mut PumpState, table: &StreamTable, sink: &Sink) -> b
         if !state.running {
             return false;
         }
+        state.ahead = Ahead::started(now_ms);
         mark("[AUDIO] dac-start\n");
     }
     true

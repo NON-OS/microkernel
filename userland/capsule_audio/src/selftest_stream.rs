@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_yield;
+use nonos_libc::{mk_uptime_ms, mk_yield};
 
 use crate::server::pump::{self, PumpState, KEEP_AHEAD, PERIOD_SAMPLES};
 use crate::server::streams::{StreamTable, E_AGAIN};
@@ -45,7 +45,7 @@ pub fn run_streams(sink: &Sink) {
     for _ in 0..MAX_ITERS {
         feed_retry(&mut table, id_a, &a);
         feed_retry(&mut table, id_b, &b);
-        pump::step(&mut pump_state, &mut table, sink);
+        pump::step(&mut pump_state, &mut table, sink, mk_uptime_ms().max(0) as u64);
         if pump_state.sent() >= TARGET_SENT {
             break;
         }

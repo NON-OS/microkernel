@@ -19,9 +19,12 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-/// About 85 ms at 48 kHz stereo: four of the audio server's pieces, so a
-/// write is taken while the one before plays, and a stop is heard soon.
-pub const QUEUE_BYTES: usize = 16 * 1024;
+/// About 170 ms at 48 kHz stereo: eight of the audio server's pieces, so
+/// once one has played the queue holds 149 ms or more, and the server may
+/// be off a busy core that long before the device runs dry. At four
+/// pieces, a server held off 64 ms on one core left gaps. A stop drops what
+/// is queued, so it is heard as soon at either size.
+pub const QUEUE_BYTES: usize = 32 * 1024;
 
 pub struct PcmQueue {
     buf: Vec<u8>,

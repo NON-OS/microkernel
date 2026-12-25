@@ -25,6 +25,15 @@ extern crate alloc;
 
 pub mod server;
 
+// The server's log, sink client and the machine it plays on, for the pump's
+// tests (server/play_tests.rs).
+#[cfg(test)]
+mod mark;
+#[cfg(test)]
+mod sim;
+#[cfg(test)]
+mod sink;
+
 // The master volume's gain curve and the mixer that applies it to every
 // sample written out, at the `crate::` paths the mixer names them by.
 #[allow(dead_code, clippy::new_without_default)]
@@ -46,6 +55,8 @@ mod move_line_tests;
 mod no_output_tests;
 #[cfg(test)]
 mod output_tests;
+#[cfg(test)]
+mod pump_ahead_tests;
 #[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]

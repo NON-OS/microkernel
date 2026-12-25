@@ -43,3 +43,21 @@ pub mod wire;
 // The rule that leaves a driver that missed an answer alone for a while.
 #[path = "../../../capsule_audio/src/sink/quiet.rs"]
 pub mod quiet;
+// The pump that keeps the driver fed, run in play_tests against the
+// drivers of `crate::sim` through the server's own sink client.
+#[cfg(test)]
+mod play_tests;
+#[cfg(test)]
+#[path = "../../../capsule_audio/src/server/pump.rs"]
+pub mod pump;
+#[path = "../../../capsule_audio/src/server/pump_ahead.rs"]
+pub mod pump_ahead;
+#[cfg(test)]
+#[path = "../../../capsule_audio/src/server/pump_gate.rs"]
+mod pump_gate;
+#[cfg(test)]
+#[path = "../../../capsule_audio/src/server/pump_mix.rs"]
+mod pump_mix;
+#[cfg(test)]
+#[path = "../../../capsule_audio/src/server/pump_state.rs"]
+mod pump_state;

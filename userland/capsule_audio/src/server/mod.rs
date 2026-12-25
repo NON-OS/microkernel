@@ -19,6 +19,7 @@ mod dispatch;
 mod ops;
 pub mod proto;
 pub mod pump;
+pub mod pump_ahead;
 mod pump_gate;
 mod pump_mix;
 pub mod pump_rule;
