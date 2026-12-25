@@ -36,6 +36,7 @@ pub mod eject;
 pub mod size;
 pub mod stick;
 pub mod watch;
+pub mod wire;
 pub mod words;
 
 pub use access::{Access, ReadOnly};
