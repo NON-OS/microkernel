@@ -15,10 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Which firmware tables the ACPI capsule may read, and the checks a copy
- * passes first. Both files are included by path, as the kernel builds them.
+ * Which firmware tables the ACPI capsule may read, the checks a copy passes
+ * first, and the count of entries after a header. The files are included by
+ * path, as the kernel builds them.
  */
 
+#[path = "../../../../src/arch/x86_64/acpi/tables/sdt/entry_count.rs"]
+pub mod entry_count;
+#[cfg(test)]
+mod gate_check;
+#[cfg(test)]
+mod gate_seed_tests;
 #[path = "../../../../src/hardware/broker/acpi/table_allow.rs"]
 pub mod table_allow;
 #[path = "../../../../src/hardware/broker/acpi/table_check.rs"]

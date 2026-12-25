@@ -22,6 +22,9 @@
 # byte for byte: cargo +nightly-2026-01-16 fuzz run msg_wire
 # peer_rows holds the layout check of MkPeerReadRows, src/process/foreign/
 # peer_rows_shape.rs mounted unchanged: cargo +nightly-2026-01-16 fuzz run peer_rows
+# acpi_table_gate: any bytes at the gate a firmware table passes before the ACPI
+# capsule (src/hardware/broker/acpi/table_check.rs): cargo +nightly-2026-01-16 fuzz run
+# acpi_table_gate seeds/acpi_table_gate
 
 [package]
 name = "kernel_proofs-fuzz"
@@ -331,6 +334,13 @@ bench = false
 [[bin]]
 name = "attest_v5_path"
 path = "fuzz_targets/attest_v5_path.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "acpi_table_gate"
+path = "fuzz_targets/acpi_table_gate.rs"
 test = false
 doc = false
 bench = false
