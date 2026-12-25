@@ -33,6 +33,7 @@ use crate::sw_blitter::Surface;
 
 mod answer;
 mod let_go;
+pub mod short_note;
 
 pub use answer::{Attached, SurfaceKernel};
 
@@ -56,6 +57,10 @@ pub struct AttachCache {
     clock: u64,
     /// The slot the next sweep looks at first.
     swept: usize,
+    /// Windows the last composite could not map for want of memory.
+    pub short: usize,
+    /// Whether the log was told that windows wait for memory.
+    pub said_short: bool,
 }
 
 impl AttachCache {
@@ -64,6 +69,8 @@ impl AttachCache {
             slots: [Slot { handle: 0, surface: EMPTY, in_use: false, used: 0 }; MAX_ATTACH],
             clock: 0,
             swept: 0,
+            short: 0,
+            said_short: false,
         }
     }
 
@@ -104,7 +111,10 @@ impl AttachCache {
             return Attached::NoRoom;
         };
         let Some(surface) = kernel.attach(handle) else {
-            return Attached::Missing;
+            return match kernel.short_of_memory() {
+                true => Attached::Short,
+                false => Attached::Missing,
+            };
         };
         self.slots[free] = Slot { handle, surface, in_use: true, used: self.clock };
         Attached::Live(surface)

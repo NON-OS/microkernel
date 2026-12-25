@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use core::sync::atomic::{AtomicI64, Ordering};
+
 use nonos_libc::{
     mk_surface_release, mk_thread_group, slice::into::surface_attach_into, SurfaceDescriptor,
 };
@@ -25,11 +27,19 @@ use crate::sw_blitter::Surface;
 /// The real surface registry, through its two syscalls.
 pub struct Kernel;
 
+/// What the kernel answered the last attach it turned down: ENOMEM when its
+/// table of surfaces is full, ENOTSUP when the map into this process failed
+/// (surface_ops.rs map_err), both a want of memory.
+static LAST_REFUSAL: AtomicI64 = AtomicI64::new(0);
+const ENOMEM: i64 = -12;
+const ENOTSUP: i64 = -95;
+
 impl SurfaceKernel for Kernel {
     fn attach(&mut self, handle: u64) -> Option<Surface> {
         let mut desc = SurfaceDescriptor::default();
         let rc = surface_attach_into(handle, &mut desc);
         if rc <= 0 {
+            LAST_REFUSAL.store(rc, Ordering::Relaxed);
             return None;
         }
         Some(Surface {
@@ -43,6 +53,10 @@ impl SurfaceKernel for Kernel {
 
     fn release(&mut self, handle: u64) -> bool {
         mk_surface_release(handle) >= 0
+    }
+
+    fn short_of_memory(&self) -> bool {
+        matches!(LAST_REFUSAL.load(Ordering::Relaxed), ENOMEM | ENOTSUP)
     }
 }
 

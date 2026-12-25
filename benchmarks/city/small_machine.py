@@ -62,6 +62,7 @@ it ran within the limit. One line each, in this form:
     SMALL-MACHINE: five booted whole 3840x2160 mean_ms=10.22 p99_ms=10.71
     SMALL-MACHINE: five booted 3840x2160 heap_past_backings_mib=0.0
     SMALL-MACHINE: ten drag back 3840x2160 median_ms=1.64 p99_ms=4.26
+    SMALL-MACHINE: ten first frame 3840x2160 median_ms=23.22 worst_ms=25.04
     SMALL-MACHINE: ten 3840x2160 compositor_heap_mib=31.6
     SMALL-MACHINE: no gpu switcher 3840x2160 median_ms=1.17 p99_ms=1.28
     SMALL-MACHINE: settings resize content 3840x2160 median_ms=2.37 p99_ms=3.80
@@ -97,6 +98,7 @@ SHELL = re.compile(r"^five windows shell (?P<what>.+) (?P<size>\d+x\d+): mean (?
 BOOTED = re.compile(r"^five windows booted shell (?P<what>.+) (?P<size>\d+x\d+): mean (?P<mean>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
 PAST = re.compile(r"^five windows booted shell heap past its backings (?P<size>\d+x\d+) (?P<heap>[\d.]+) MiB")
 TEN = re.compile(r"^ten windows (?P<what>.+) (?P<size>\d+x\d+): frame median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
+FIRST = re.compile(r"^ten windows (?P<size>\d+x\d+): the first frame of ten new windows median (?P<med>[\d.]+) ms, worst (?P<worst>[\d.]+) ms")
 OWN = re.compile(r"^ten windows (?P<size>\d+x\d+): the compositor's own heap (?P<heap>[\d.]+) MiB")
 NOGPU = re.compile(r"^no gpu (?P<what>[a-z]+) (?P<size>\d+x\d+): frame median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
 RESIZE = re.compile(r"^resize no gpu (?P<size>\d+x\d+) (?P<what>frame|content): median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
@@ -119,6 +121,8 @@ def lines(name, out):
             said.append(f"SMALL-MACHINE: five booted {m['size']} heap_past_backings_mib={m['heap']}")
         elif name == "five booted" and (m := BOOTED.match(line)):
             said.append(f"SMALL-MACHINE: five booted {m['what']} {m['size']} mean_ms={m['mean']} p99_ms={m['p99']}")
+        elif name == "ten" and (m := FIRST.match(line)):
+            said.append(f"SMALL-MACHINE: ten first frame {m['size']} median_ms={m['med']} worst_ms={m['worst']}")
         elif name == "ten" and (m := OWN.match(line)):
             said.append(f"SMALL-MACHINE: ten {m['size']} compositor_heap_mib={m['heap']}")
         elif name == "ten" and (m := TEN.match(line)):
