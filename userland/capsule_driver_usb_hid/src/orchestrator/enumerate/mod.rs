@@ -22,6 +22,7 @@ mod devices;
 mod drop_port;
 mod forget;
 mod gone_line;
+mod leaving;
 mod read_configuration;
 mod root_ports;
 mod run;

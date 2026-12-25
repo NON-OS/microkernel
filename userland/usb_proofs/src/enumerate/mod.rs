@@ -23,10 +23,13 @@ pub mod devices;
 pub mod drop_port;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/enumerate/gone_line.rs"]
 pub mod gone_line;
+#[path = "../../../capsule_driver_usb_hid/src/orchestrator/enumerate/leaving.rs"]
+pub mod leaving;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/enumerate/types.rs"]
 pub mod types;
 
 pub use devices::Devices;
+pub use leaving::Leaving;
 pub use types::HidEndpoint;
 
 #[cfg(test)]

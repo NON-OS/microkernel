@@ -51,6 +51,8 @@ mod drain_tests;
 #[cfg(test)]
 mod feeding;
 #[cfg(test)]
+mod hotplug_tests;
+#[cfg(test)]
 mod pace_tests;
 #[cfg(test)]
 mod per_interface_more_tests;

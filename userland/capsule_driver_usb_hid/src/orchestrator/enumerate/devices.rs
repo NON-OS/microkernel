@@ -14,20 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the driver holds: the HID endpoints it reads.
+//! What the driver holds: the HID endpoints it reads, and the devices gone
+//! with a release the input queue has not yet taken.
 
 use alloc::vec::Vec;
 
+use super::leaving::Leaving;
 use super::types::HidEndpoint;
 
 #[derive(Default)]
 pub struct Devices {
     pub eps: Vec<HidEndpoint>,
+    pub leaving: Leaving,
 }
 
 impl Devices {
     pub fn new() -> Self {
-        Self { eps: Vec::new() }
+        Self { eps: Vec::new(), leaving: Leaving::new() }
     }
 
     /// Whether `slot` is kept: an endpoint is bound on it.

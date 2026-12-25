@@ -30,7 +30,7 @@ use super::say_port::say_port;
 
 pub(super) fn forget(xhci_port: u32, port: u8, tried: &mut u8, devs: &mut Devices) {
     *tried = 0;
-    let slots = drop_port(&mut devs.eps, port);
+    let slots = drop_port(&mut devs.eps, port, &mut devs.leaving);
     for &slot in &slots {
         disable_slot(xhci_port, slot);
     }

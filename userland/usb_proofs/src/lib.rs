@@ -57,6 +57,8 @@ mod keyboard_odd_tests;
 #[cfg(test)]
 mod keyboard_tests;
 #[cfg(test)]
+mod live_bytes;
+#[cfg(test)]
 mod malformed_tests;
 #[cfg(test)]
 mod mouse;

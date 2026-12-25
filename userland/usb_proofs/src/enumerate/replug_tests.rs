@@ -20,6 +20,7 @@
 //! behind, and never touches the device that stays.
 
 use super::drop_port::{drop_port, drop_slot};
+use super::leaving::Leaving;
 use crate::descriptors::HidKind;
 use crate::endpoints::{ep, posted};
 use nonos_libc::{reset, INPUT_KIND_BUTTON_UP as BUTTON_UP, INPUT_KIND_KEY_UP as KEY_UP};
@@ -50,11 +51,11 @@ fn a_thousand_unplugs_each_let_go_of_their_own_and_nothing_else() {
             e.dev.feed(report);
         }
         let _ = posted();
-        assert_eq!(drop_port(&mut eps, port), vec![slot], "cycle {i}");
+        assert_eq!(drop_port(&mut eps, port, &mut Leaving::new()), vec![slot], "cycle {i}");
         assert_eq!(posted(), vec![held], "cycle {i}");
         assert_eq!(eps.len(), 1, "cycle {i}");
     }
-    drop_slot(&mut eps, STAYS.1);
+    drop_slot(&mut eps, STAYS.1, &mut Leaving::new());
     assert_eq!(posted(), vec![(BUTTON_UP, 1)], "the mouse that stayed still held its button");
     assert!(eps.is_empty());
 }
