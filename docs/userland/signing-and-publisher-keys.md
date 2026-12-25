@@ -113,7 +113,7 @@ For a capsule loaded from the file store, `MkCapsuleLoad` answers with an errno:
 | `-EFAULT` | a pointer in the request is not readable user memory |
 | `-ENOMEM` | the kernel heap cannot hold an artifact |
 
-The size limit is `MAX_ARTIFACT` ([`src/syscall/microkernel/capsule_load/errno.rs:32`](../../src/syscall/microkernel/capsule_load/errno.rs#L32 "load_errno")), the missing endpoint case is `endpoint` ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/endpoint.rs:23-29`](../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/endpoint.rs#L23-L29 "endpoint")), and the mapping from loader errors is `load_errno` ([`src/syscall/microkernel/capsule_load/errno.rs:32-37`](../../src/syscall/microkernel/capsule_load/errno.rs#L32-L37 "load_errno")).
+The size limit is `MAX_ARTIFACT` ([`src/syscall/microkernel/capsule_load/errno.rs:33`](../../src/syscall/microkernel/capsule_load/errno.rs#L33 "load_errno")), the missing endpoint case is `endpoint` ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/endpoint.rs:23-29`](../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/endpoint.rs#L23-L29 "endpoint")), and the mapping from loader errors is `load_errno` ([`src/syscall/microkernel/capsule_load/errno.rs:32-37`](../../src/syscall/microkernel/capsule_load/errno.rs#L32-L37 "load_errno")).
 
 ## See also
 

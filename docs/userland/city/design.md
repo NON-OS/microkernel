@@ -65,9 +65,9 @@ The wire rules for seals and forks are in sections 2 and 5 of [abi/event_log.md]
 
 ## Modes, looks and art directions
 
-- Modes: Work (the default: goal, five steps, agent cards, code, tests, reviewer), Watch, Command, Spectate and Street. [`userland/capsule_city/src/city/mode.rs:30`](../../../userland/capsule_city/src/city/mode.rs#L30 "Mode") [`userland/capsule_city/src/city/hud/state.rs:68`](../../../userland/capsule_city/src/city/hud/state.rs#L68 "Work")
+- Modes: Work (the default: goal, five steps, agent cards, code, tests, reviewer), Watch, Command, Spectate and Street. [`userland/capsule_city/src/city/mode.rs:30`](../../../userland/capsule_city/src/city/mode.rs#L30 "Mode") [`userland/capsule_city/src/city/hud/state.rs:72`](../../../userland/capsule_city/src/city/hud/state.rs#L72 "Work")
 - Looks, stepped with D: ASCII (the first shown), neon megacity, model city, Blueprint. [`looks.rs:38`](../../../userland/capsule_city/src/city/looks.rs#L38 "next") [`userland/capsule_city/src/city/app.rs:95`](../../../userland/capsule_city/src/city/app.rs#L95 "Ascii")
-- Art directions, stepped with T: glacier (the default), neon-noir, phosphor, toolkit themes applied by the grade after the look and before the HUD. [`toolkit/src/design/city_theme.rs:109`](../../../userland/toolkit/src/design/city_theme.rs#L109 "CITY_THEMES") [`userland/capsule_city/src/city/grade.rs:65`](../../../userland/capsule_city/src/city/grade.rs#L65 "apply")
+- Art directions, stepped with T: glacier (the default), neon-noir, phosphor, toolkit themes applied by the grade after the look and before the HUD. [`toolkit/src/design/city_theme.rs:109`](../../../userland/toolkit/src/design/city_theme.rs#L109 "CITY_THEMES") [`userland/capsule_city/src/city/grade.rs:82`](../../../userland/capsule_city/src/city/grade.rs#L82 "apply")
 - Z holds the decoration still in every mode, and a still city leaves no trail. [`city_proofs/tests/deco/still.rs:29`](../../../userland/city_proofs/tests/deco/still.rs#L29 "z_stills_the_decoration_in_every_mode")
 
 Pictures of each direction in each look: [directions/](directions/README.md).

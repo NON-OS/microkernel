@@ -24,7 +24,7 @@ What callers do when the clock cannot be read:
 
 - The shield refuses before the handshake, with `no clock to check the certificate against` (`run` in `userland/shield_core/src/net/tor/tls.rs:45-50`).
 - The wallet refuses with a message that starts `this machine clock could not be read` (`NO_CLOCK` in [`userland/capsule_wallet_nonos/src/wallet/net/step/exchange/said.rs:34-35`](../../userland/capsule_wallet_nonos/src/wallet/net/step/exchange/said.rs#L34-L35 "NO_CLOCK")).
-- The browser runs the walk with zero and shows the refusal with `the clock could not be read` in place of the clock reading (`clock` in [`userland/capsule_browser/src/browser/fetch/tls_reason.rs:86-89`](../../userland/capsule_browser/src/browser/fetch/tls_reason.rs#L86-L89 "clock")).
+- The browser runs the walk with zero and shows the refusal with `the clock could not be read` in place of the clock reading (`clock` in [`userland/capsule_browser/src/browser/fetch/tls_reason.rs:92-95`](../../userland/capsule_browser/src/browser/fetch/tls_reason.rs#L92-L95 "clock")).
 - The Terminal, the model download, the audio player and `net.nym` pass zero to the walk, which refuses every chain.
 
 The Python dates come from the clock the personality answers for Linux programs, `mk_time_millis` (`now_ms` in [`userland/capsule_linux/src/linux/call/clock.rs:37-46`](../../userland/capsule_linux/src/linux/call/clock.rs#L37-L46 "now_ms")). The kernel anchors that clock at boot to the time in the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff), or to the hardware clock when the handoff carries none (`resolve_epoch_ms` in [`src/sys/clock/core/init.rs:45-51`](../../src/sys/clock/core/init.rs#L45-L51 "resolve_epoch_ms")). The loader fills the handoff from the firmware `GetTime`, read as UTC (`get_uefi_time_epoch` in [`nonos-bootloader/src/handoff/timing.rs:25-48`](../../nonos-bootloader/src/handoff/timing.rs#L25-L48 "get_uefi_time_epoch")). On the desktop image, with no network time, a wrong firmware clock breaks the Python certificate checks too.
@@ -39,7 +39,7 @@ The Python dates come from the clock the personality answers for Linux programs,
 
 ## What it does not do
 
-- No TLS 1.2 or older. The browser says `This site only speaks TLS 1.2, which this browser does not support yet.` (`Tls12Only` in [`userland/capsule_browser/src/browser/fetch/tls_reason.rs:51-53`](../../userland/capsule_browser/src/browser/fetch/tls_reason.rs#L51-L53 "Tls12Only")).
+- No TLS 1.2 or older. The browser says `This site only speaks TLS 1.2, which this browser does not support yet.` (`Tls12Only` in [`userland/capsule_browser/src/browser/fetch/tls_reason.rs:56-58`](../../userland/capsule_browser/src/browser/fetch/tls_reason.rs#L56-L58 "Tls12Only")).
 - No HelloRetryRequest: the handshake ends instead.
 - No session resumption, pre-shared keys or 0-RTT. A NewSessionTicket is read past and dropped (`take` in `userland/nonos_tls/src/app_reader.rs:67-72`).
 - No client certificates. A CertificateRequest gets an empty Certificate.
