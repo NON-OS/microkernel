@@ -11,7 +11,7 @@ Use the Browser to open web pages and search over the network you choose, and le
 ## Open the Browser
 
 - Choose `Go` then `Browser` on the menu bar ([`userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs:57-58`](../../userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs#L57-L58 "GO_ITEMS")), or type `browser` in a Terminal. The window is titled `NONOS Browser`.
-- It opens on its home page with the caret in the address bar. The home page has a search field, `Search or enter a URL`, and four shortcuts to plain http sites: `neverssl.com`, `example.com`, `info.cern.ch` and `httpforever.com`.
+- It opens on its home page with the caret in the address bar. The home page has a search field, `Search or enter address`, and four shortcuts to plain http sites: `neverssl.com`, `example.com`, `info.cern.ch` and `httpforever.com`.
 - The Browser is one of the eight optional apps first-boot setup can turn off. Asking for it then says the app was `turned off at setup`.
 - Init keeps it off on the Safe Mode, Air-Gapped and Recovery [boot profiles](../overview/glossary-amnesic-boot.md#boot-profile).
 - An image built with the `airgapped` [build profile](../overview/glossary-boot-root-record.md#build-profile) does not carry it at all: that profile drops `nonos-capsule-browser` with every other network feature.
@@ -33,7 +33,7 @@ Type in the address bar and press `Enter`. What you typed decides what happens:
 | `proxy socks5://host:port` or `proxy off` | sets or clears your own SOCKS5 proxy, see [Your own SOCKS5 proxy](browser-networks.md#your-own-socks5-proxy) |
 | Anything else, words with spaces included | searches for it |
 
-Searches go to `https://html.duckduckgo.com/html/?q=%s`, the version of DuckDuckGo that works without scripts. The Settings panel shows it as `Search: html.duckduckgo.com`, and nothing changes it. Another scheme typed in the bar, such as `ftp:` or `file:`, is searched for, not opened.
+Searches go to `https://html.duckduckgo.com/html/?q=%s`, the version of DuckDuckGo that works without scripts. That is the default: in the Settings panel you can choose `Custom` and give your own address, starting with `https://` or `http://`, with `%s` where the words go. Another scheme typed in the bar, such as `ftp:` or `file:`, is searched for, not opened.
 
 A `.onion` name opens over plain http because the onion circuit already encrypts the stream end to end and proves the service key, and few certificate authorities sign `.onion` names.
 
@@ -62,14 +62,14 @@ While a page loads, Reload turns into a Stop cross, and the page on screen, or t
 | `Enter`, `Space` | page | clicks the link, button, check box or list `Tab` reached, as a press on it would; `Space` scrolls past a link |
 | `Esc` | page | leaves what `Tab` reached or a form field, or stops a page that is loading |
 
-While the page has the keyboard, its scripts hear each key first, and a script that cancels a key keeps it. The wheel scrolls the page. The toolbar keys work wherever the keyboard is, and the page does not hear them. There are no keys for zoom or find in page: in the address bar, `Ctrl` with any letter but `A`, `C`, `X`, `V`, `L` and the toolbar's does nothing.
+While the page has the keyboard, its scripts hear each key first, and a script that cancels a key keeps it. The wheel scrolls the page. The toolbar keys work wherever the keyboard is, and the page does not hear them. There are no keys for zoom or find in page: in the address bar, `Ctrl` with any letter but `A`, `C`, `X`, `V`, `L`, `T`, `W` and those of the toolbar does nothing. Anywhere in the window, `Ctrl+T` opens a tab, `Ctrl+W` closes the current one, and `Ctrl+Tab` and `Ctrl+Shift+Tab` go to the next and the previous ([`on_tabbar.rs:39`](../../userland/capsule_browser/src/browser/event/on_tabbar.rs#L39 "tab_key")).
 
 ## Links, forms and windows
 
 - A click on a link opens it in the same window, and a link to another part of the page scrolls there. Links to `javascript:`, `mailto:`, `tel:` or any scheme other than http and https do nothing. Pointing at a link shows its address at the bottom of the page.
 - Text fields, text areas, check boxes, radio buttons, lists and buttons work. A form is sent as a GET or a urlencoded POST. A file field is left out, so nothing can be uploaded, and a form with more than 512 fields is not sent.
 - A page follows the desktop's text size as a zoom: at `Largest`, twice the usual size, it is drawn twice as large and laid out again to the width of the window, so its text wraps rather than running off the side.
-- There are no tabs. Each window is a process of its own, with its own cookies, history and network choice.
+- A window holds up to 10 tabs, and an eleventh says `No more tabs can be opened. Close a tab to open another.` ([`tab_rest.rs:48`](../../userland/capsule_browser/src/browser/ui/tab_rest.rs#L48 "FULL")). Each window is a process of its own, with its own cookies, history and network choice. When memory runs short, the tab out of view that was in view longest ago lets go of its page, and loads it again when shown, saying `This tab was unloaded to save memory, so it is loading again.` ([`tab_rest.rs:45`](../../userland/capsule_browser/src/browser/ui/tab_rest.rs#L45 "UNLOADED")); text typed into a form on that page is not kept.
 - One process, `app.browser`, starts at boot with the other apps and waits without a window. A window you open is normally a new process, `app.browser.1`, `app.browser.2` or `app.browser.3`, each an [endpoint](../overview/glossary-dma-pool.md#endpoint) declared in the signed [manifest](../overview/glossary-linux-personality.md#manifest). With all three open, a request for another raises one of them instead.
 - `Go` then `Browser`, and `browser` typed in a Terminal, raise a Browser window that is already open, and open a new one only when there is none ([`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/targets.rs:36-40`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/targets.rs#L36-L40 "go_step")).
 - Closing a window ends its process, and what the process held in memory goes with it. The boot-time `app.browser` process draws a window only when the kernel will not queue a new one; it then goes back to waiting when that window closes, and keeps what it holds in memory.
@@ -104,9 +104,9 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 
 ## Downloads
 
-A response the Browser cannot show, such as an archive, a PDF or a picture opened on its own, is saved to `/home/Downloads` under the last part of its address, with ` (2)` and so on added when that name is taken. The Downloads page lists each one this session, newest first. A file is at most 4 MB, the most the Browser reads of any response ([downloads.rs:29](../../userland/capsule_browser/src/browser/shell/downloads.rs#L29 "MAX_SAVE")).
+A response the Browser cannot show, such as an archive, a PDF or a picture opened on its own, is saved to `/home/Downloads` when you opened it yourself under the last part of its address, with ` (2)` and so on added when that name is taken. The Downloads page lists each one this session, newest first. A file is at most 4 MB, the most the Browser reads of any response ([downloads.rs:29](../../userland/capsule_browser/src/browser/shell/downloads.rs#L29 "MAX_SAVE")). A file a script of the page sends the tab to is listed and not saved: its row says `The page started it, not you`.
 
-A download that was not saved says why on its row, and what to do on the line under its name: `The disk is full`, then `Free some space, then download it again` ([`userland/capsule_browser/src/browser/shell/dl_words.rs:43`](../../userland/capsule_browser/src/browser/shell/dl_words.rs#L43 "The disk is full")). A file is never opened or run after it is saved: the Browser has no way to start a program or hand a file to one, and a test reads its sources to hold that ([`userland/capsule_browser_proofs/src/dl_words_tests.rs:74`](../../userland/capsule_browser_proofs/src/dl_words_tests.rs#L74 "mk_spawn_instance")). A download whose connection closed before it was whole is listed as cut off, with how much of it came, and nothing of it is kept. On an amnesic boot a saved file stays in memory and goes at shutdown, and the Downloads page says so under its title: `Downloads go at power off unless copied to a kept drive`.
+A download that was not saved says why on its row, and what to do on the line under its name: `The disk is full`, then `Free some space, then download it again` ([`userland/capsule_browser/src/browser/shell/dl_words.rs:46`](../../userland/capsule_browser/src/browser/shell/dl_words.rs#L46 "The disk is full")). A file is never opened or run after it is saved: the Browser has no way to start a program or hand a file to one, and a test reads its sources to hold that ([`userland/capsule_browser_proofs/src/dl_words_tests.rs:76`](../../userland/capsule_browser_proofs/src/dl_words_tests.rs#L76 "mk_spawn_instance")). A download whose connection closed before it was whole is listed as cut off, with how much of it came, and nothing of it is kept. On an amnesic boot a saved file stays in memory and goes at shutdown, and the Downloads page says so under its title: `Downloads go at power off unless copied to a kept drive`.
 
 ## What the Browser keeps
 

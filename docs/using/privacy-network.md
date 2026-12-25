@@ -14,9 +14,9 @@ Choose which network the connections of NONOS itself leave through, and know wha
 | `Tor` | `net.anon`: an onion circuit through three Tor relays, guard, middle and exit | The guard relay, and your local network, which sees that you use Tor | Much faster than the mixnet. |
 | `Direct` | `net.sockets` straight to the host | Every site, every mirror and your local network | Fastest, and nothing hides you. |
 
-The labels are the ones Settings shows. The Nym mixnet is the default: the `Network route` step of setup lists `Nym mixnet (default)` first, and a value the [policy store](../overview/glossary-peer-list.md#policy-store) does not hold, does not know or cannot answer is read as Nym, never as Direct.
+The labels are the ones Settings shows. The Nym mixnet is the default: the `Network route` step of setup lists `Nym mixnet` first, marked `Default`, and a value the [policy store](../overview/glossary-peer-list.md#policy-store) does not hold, does not know or cannot answer is read as Nym, never as Direct.
 
-The words of Setup for each choice: the mixnet "Hides who you talk to, even from someone watching the whole internet"; Tor means "Sites never see this machine address" and "Someone watching both ends at once could match the traffic"; Direct means "Every site, the model mirror and your own network see this machine address".
+The words of Setup for each choice: the mixnet "Hides who you talk to, even from someone watching the whole internet"; Tor means "Sites never see the address of this computer" and "Someone watching both ends at once could match the traffic"; Direct, offered only in a development build, means "every site and your own network see the address of this computer".
 
 ## Switch networks
 
@@ -79,7 +79,7 @@ In more detail:
 
 ## How names are looked up
 
-- Direct: names are looked up in the clear by `net.dns`, which on the desktop is `net.core`, at the DNS servers the DHCP lease named. There is no other resolver, and no DNS over TLS or HTTPS.
+- Direct: names are looked up in the clear by `net.dns`, which on the desktop is `net.core`, at the DNS servers the DHCP lease named. There is no other resolver, and no DNS over TLS or HTTPS. When the network has named no DNS server, a lookup is refused and nothing is sent.
 - Nym: the host name travels unresolved inside the SOCKS5 CONNECT; the exit resolves it.
 - Tor: the host name travels inside the BEGIN cell of the stream to the exit, which resolves it. `net.anon` does no lookup of its own.
 - `.onion` addresses never leave the Tor network: the address is the service key, and no lookup is made for it.
