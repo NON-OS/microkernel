@@ -82,6 +82,9 @@ pub struct State {
     // Read once per refresh, like `dir_info`, because the sidebar's drive card
     // draws every frame and paint must never block on IPC.
     pub usage: Option<(u32, u64, u32)>,
+    // The store's byte budget and what of it is free, read with `usage`;
+    // None from a vfs that sends neither. Free at 0 is the drive full.
+    pub space: Option<(u64, u64)>,
     pub tags: super::tags::TagMap,
     pub tag_filter: String,
     // Which top-level surface is drawn, and the persisted sidecar state the

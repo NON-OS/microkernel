@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::clients::vfs::{journal_list, list_paths, usage};
+use nonos_app_skeleton::clients::vfs::{journal_list, list_paths, usage_space};
 use nonos_libc::mk_getpid;
 
 use super::entries::{build_entries, RESERVED_PREFIX};
@@ -43,7 +43,10 @@ pub fn refresh(state: &mut State) {
         listing_failed(state, SILENT);
         return;
     }
-    state.usage = usage(state.owner_pid).ok();
+    match usage_space(state.owner_pid) {
+        Ok((usage, space)) => (state.usage, state.space) = (Some(usage), space),
+        Err(_) => (state.usage, state.space) = (None, None),
+    }
     match list_paths(state.owner_pid, state.prefix.as_bytes()) {
         Ok(paths) => {
             state.all = build_entries(state.prefix.as_str(), &paths);

@@ -83,6 +83,8 @@ pub mod filetype;
 pub mod filter;
 #[path = "../../../capsule_file_manager/src/fm/fmt_time.rs"]
 pub mod fmt_time;
+#[path = "../../../capsule_file_manager/src/fm/full_words.rs"]
+pub mod full_words;
 #[path = "../../../capsule_file_manager/src/fm/grid_card.rs"]
 pub mod grid_card;
 #[path = "../../../capsule_file_manager/src/fm/grid_geom.rs"]

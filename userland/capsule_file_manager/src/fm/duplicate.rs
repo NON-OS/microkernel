@@ -35,14 +35,16 @@ pub fn duplicate(state: &mut State) {
     }
     let pid = state.owner_pid;
     let mut failed = false;
+    let mut no_room = false;
     let mut undo = Vec::new();
     for (full, is_dir) in &act {
         let src = full.trim_end_matches('/');
         let base = src.rsplit('/').next().unwrap_or("");
         let name = unique_name(state, base);
         let dest = alloc::format!("{}{}", state.prefix, name);
-        if copy(pid, src.as_bytes(), dest.as_bytes(), *is_dir).is_err() {
+        if let Err(e) = copy(pid, src.as_bytes(), dest.as_bytes(), *is_dir) {
             failed = true;
+            no_room |= super::full_words::no_space(e);
         } else if *is_dir {
             undo.push(Op::Rmdir { path: dest });
         } else {
@@ -54,7 +56,13 @@ pub fn duplicate(state: &mut State) {
     }
     clear(state);
     refresh(state);
-    state.status = if failed { b"some items could not be duplicated" } else { b"duplicated" };
+    state.status = if no_room {
+        super::full_words::SOME_FULL
+    } else if failed {
+        b"some items could not be duplicated"
+    } else {
+        b"duplicated"
+    };
 }
 
 // Build "name (copy).ext", then "(copy 2)", "(copy 3)"... until it does not

@@ -39,7 +39,7 @@ pub fn commit(state: &mut State, kind: PromptKind) {
             record(state, kind, &target, &name, prior);
             msg
         }
-        Err(e) => e.as_bytes(),
+        Err(e) => super::full_words::said(e),
     };
     refresh(state);
     state.status = msg;

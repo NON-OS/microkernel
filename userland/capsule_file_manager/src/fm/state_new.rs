@@ -48,6 +48,7 @@ impl State {
             win_h: super::layout::px(super::manifest::HEIGHT),
             dir_info: None,
             usage: None,
+            space: None,
             tags: super::tags::TagMap::default(),
             tag_filter: String::new(),
             screen: super::screen::Screen::Browse,
