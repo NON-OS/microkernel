@@ -1,4 +1,7 @@
 target/
-corpus/
+corpus/*
+!corpus/usb_msc/
+corpus/usb_msc/*
+!corpus/usb_msc/hostile-*
 artifacts/
 coverage/

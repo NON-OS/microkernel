@@ -38,8 +38,13 @@ under the slug `userland-usb_msc_proofs-<target>` ([fuzz](../../../fuzz/README.m
 
 ## Seeds and corpus
 
-No seed script and no committed corpus: libFuzzer starts empty and grows `corpus/<target>/`, which
-`.gitignore` keeps out of the tree (line 2, `corpus/`).
+`corpus/usb_msc/` holds the 43 configurations of `../src/hostile_configs.rs`
+as `hostile-*` inputs, each four zero knob bytes and then the
+configuration. `../src/hostile_config_tests.rs` fails when one is stale, and
+`NONOS_CORPUS=write` writes them. With them one pass of the corpus reaches
+193 edges, where an empty start reaches 19 (cargo-fuzz 0.13.2). Anything
+else libFuzzer grows under `corpus/` stays out of the tree (`.gitignore`).
+A 300 s run from that corpus made 36,854,124 runs with no failure.
 
 ## Limits
 
