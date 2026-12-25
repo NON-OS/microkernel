@@ -94,7 +94,7 @@ pub fn repaint_tip(ctx: &mut Context, was: Option<Rect>) {
 /// dock's own.
 pub(super) fn owed_parts(ctx: &Context, changed: &[Area], dock_owed: bool) -> Option<Parts> {
     let new_toasts = ctx.toast_view.toasts_drawn != ctx.toasts.generation();
-    let toasts = new_toasts.then(|| area(toast_rect(ctx.width, ctx.height)));
+    let toasts = new_toasts.then(|| area(toast_rect(ctx.main().0, ctx.main().1)));
     part_frame(changed, toasts, dock_owed, ctx.lock.screen.covers())
 }
 
