@@ -896,7 +896,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 		return r;
 	}
 	if (n == MK_FUTEX_WAIT || n == MK_FUTEX_WAKE) return fake_futex(n, a, b, c);   /* fake_futex.c */
-	if (n == MK_YIELD) { sched_yield(); return 0; }
+	if (n == MK_YIELD) { fake_yields++; sched_yield(); return 0; }
 	if (n == CRYPTO_RANDOM) { memset((void *)a, 0x5a, b); return 0; }
 	if (n == MK_TIME_MONO || n == MK_TIME_MILLIS || n == MK_CPU_TIME) return fake_clock(n, a);   /* fake_clock.c */
 	if (n == MK_MMAP || n == MK_MUNMAP || n == MK_MPROTECT) return fake_mem(n, a, b, c);   /* fake_mem.c */
@@ -912,8 +912,13 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 	return -ENOSYS;
 }
 
+int fake_yields, fake_sleeps;
+unsigned long fake_slept_ms;
+
 void __nonos_sleep_ms(unsigned long ms)
 {
+	fake_sleeps++;
+	fake_slept_ms += ms;
 	struct timespec ts = { ms / 1000, (ms % 1000) * 1000000 };
 	nanosleep(&ts, 0);
 }

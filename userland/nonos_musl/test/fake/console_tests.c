@@ -2,7 +2,9 @@
  * A write to stdout (overlay/src/nonos/console.c) when the parent of this
  * process reads its output (route Pipe): a full output is waited out and
  * the write goes through whole, a non-blocking descriptor is answered
- * EAGAIN instead, and a parent that has gone is a broken pipe. Before, the
+ * EAGAIN instead, and a parent that has gone is a broken pipe. The wait
+ * sleeps, a little longer each time, rather than yield: a yield on one core
+ * with nothing else runnable comes straight back. Before, the
  * first write to a full output failed with EIO and its bytes were lost.
  */
 #include <errno.h>
@@ -18,9 +20,14 @@ int console_full_waits(void)
 {
 	fake_console(0, "", 0);
 	fake_con_full = 3;
+	fake_yields = fake_sleeps = 0;
+	fake_slept_ms = 0;
 	long r = fs(SYS_write, 1, (long)"hello", 5, 0);
 	CHECK(r == 5, "a write to a full output gave %ld, not 5", r);
 	CHECK(fake_con_full == 0, "%d EAGAIN answers left unasked", fake_con_full);
+	CHECK(fake_yields == 0, "the wait yielded %d times instead of sleeping", fake_yields);
+	CHECK(fake_sleeps == 3 && fake_slept_ms == 1 + 2 + 3,
+	      "the wait slept %d times for %lu ms, not 3 for 6", fake_sleeps, fake_slept_ms);
 	CHECK(fake_stdout_len == 5 && !memcmp(fake_stdout, "hello", 5), "stdout holds %zu bytes", fake_stdout_len);
 	return 0;
 }
