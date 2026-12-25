@@ -31,6 +31,8 @@ pub(in crate::browser::fetch) const NO_DNS: &str = "dns unreachable";
 pub(in crate::browser::fetch) const DNS_REFUSED: &str = "dns refused";
 /* An answer came that failed its check (Resolved::BadAnswer). */
 pub(in crate::browser::fetch) const DNS_BAD: &str = "dns bad answer";
+/* The network named no DNS server (Resolved::NoResolver). */
+pub(in crate::browser::fetch) const DNS_NO_RESOLVER: &str = "dns no resolver";
 /* No name lookup runs to be asked (Resolved::Unavailable). */
 pub(in crate::browser::fetch) const DNS_DOWN: &str = "dns not running";
 
@@ -76,6 +78,7 @@ fn address<W: Wire>(w: &mut W, f: &mut Fetch) -> Option<[u8; 4]> {
         Resolved::Unknown => f.stop("dns failed"),
         Resolved::Refused => f.stop(DNS_REFUSED),
         Resolved::BadAnswer => f.stop(DNS_BAD),
+        Resolved::NoResolver => f.stop(DNS_NO_RESOLVER),
         Resolved::Unavailable => f.stop(DNS_DOWN),
     }
     None

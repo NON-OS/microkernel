@@ -45,6 +45,8 @@ pub enum Resolved {
     /// An answer came that failed its check: net.dns could not read the
     /// server's reply to this query, or its own reply was not one.
     BadAnswer,
+    /// The network named no DNS server, so the name was asked of no one.
+    NoResolver,
 }
 
 /// A socket call the network service refused or could not carry out.

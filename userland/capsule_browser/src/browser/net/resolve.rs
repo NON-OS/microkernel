@@ -35,6 +35,10 @@ const SERVER_FAILED: u16 = 8;
  * read. */
 const BAD_ANSWER: u16 = 13;
 
+/* net.dns's E_NO_RESOLVER: the network named no DNS server, so it sent
+ * nothing. */
+const NO_RESOLVER: u16 = 14;
+
 /* Longer than net.dns gives the server (its DEADLINE_MS, 3 s), so its own
  * word on a server that never answered arrives rather than this wait's. */
 const RESOLVE_MS: u64 = 4000;
@@ -70,6 +74,8 @@ pub fn resolve(host: &str) -> Resolved {
         /* An answer that failed its check: the server's, as net.dns read
          * it, or net.dns's own reply, too short or not its frame. */
         Err(Fault::Status(BAD_ANSWER) | Fault::Garbled) | Ok(_) => Resolved::BadAnswer,
+        /* The network named no DNS server: nothing was asked of anyone. */
+        Err(Fault::Status(NO_RESOLVER)) => Resolved::NoResolver,
         /* A name that does not exist. */
         Err(Fault::Status(_)) => Resolved::Unknown,
         /* net.dns gave no word at all in its own deadline and more. */
