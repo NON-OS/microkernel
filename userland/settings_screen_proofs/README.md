@@ -8,6 +8,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 |---|---|
 | [`src/settings_mount/settings.rs`](src/settings_mount/settings.rs#L17 "Settings modules") | the mount, one `#[path]` per module |
 | [`tests/screens/fit.rs`](tests/screens/fit.rs#L17 "keeps what is wrong") | the status line held to its strip |
+| [`tests/radio_toggle/main.rs`](tests/radio_toggle/main.rs#L17 "Wi-Fi and Bluetooth switched") | Wi-Fi and Bluetooth switched off and on fifty times, one by one and through Airplane mode, with a passphrase and Bluetooth digits being typed and a scan asked each time: no passphrase, request, question or digits left after any switch off, and the heap the page holds the same after fifty rounds as after one |
 | [`tests/radio_text/main.rs`](tests/radio_text/main.rs#L17 "No word of the Wi-Fi") | every Wi-Fi and Bluetooth state painted whole with the toolkit watching its text, at the usual and the largest size, in the usual theme and high contrast, in the 1024x768 and 1080p windows: no word of the pages laid short, cut or broken, their rows grown to hold them; and the high contrast pages' goldens on 1024x768 at both sizes |
 | [`tests/screens/census.rs`](tests/screens/census.rs#L17 "every module") | the mount held to the modules the capsule declares |
 | [`tests/screens/power.rs`](tests/screens/power.rs#L17 "Power card") | the Power card by keyboard alone, its values held to their column, and its goldens at the usual and largest text |
