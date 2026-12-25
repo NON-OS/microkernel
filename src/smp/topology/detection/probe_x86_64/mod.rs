@@ -23,6 +23,7 @@
 extern crate alloc;
 
 mod leaves;
+mod named;
 mod plan;
 mod words;
 
@@ -59,7 +60,9 @@ pub(super) fn detect() -> (CpuTopology, Vec<u32>) {
     // The count is what will actually be started, plus this CPU: the MADT's
     // enabled entries after the planner has dropped duplicates, reserved-id entries,
     // unaddressable ids and anything past MAX_CPUS. With no MADT it is one.
-    let aps = secondaries(topology.logical_cpus);
+    // Only leaf 0B counts the package's logical processors; the older
+    // leaves give the most ids it could have, which may be more.
+    let aps = secondaries(topology.logical_cpus, max_basic >= 0x0B);
     topology.logical_cpus = (aps.len() + 1).min(MAX_CPUS);
 
     (topology, aps)
@@ -68,7 +71,7 @@ pub(super) fn detect() -> (CpuTopology, Vec<u32>) {
 /// Every processor the MADT says to start, by APIC id, except this one.
 /// Without a MADT nothing says which APIC ids are processors the firmware
 /// enabled, so none is guessed: this CPU runs alone, and the line says so.
-fn secondaries(cpuid_cpus: usize) -> Vec<u32> {
+fn secondaries(cpuid_cpus: usize, counted: bool) -> Vec<u32> {
     let own = crate::arch::interrupt_controller::local_id();
     let processors = crate::arch::x86_64::acpi::processors();
     if processors.is_empty() {
@@ -98,6 +101,12 @@ fn secondaries(cpuid_cpus: usize) -> Vec<u32> {
     l.str(b" unaddressable=").dec(counts.unaddressable as u64);
     l.str(b" over_limit=").dec(counts.over_limit as u64);
     l.end();
+    for id in named::turned_off(&entries) {
+        crate::log_warn!("[SMP] the processor with APIC id {} {}", id, words::TURNED_OFF);
+    }
+    if let Some((n, named)) = named::fewer_named(cpuid_cpus, &entries, own).filter(|_| counted) {
+        crate::log_warn!("[SMP] {} ({} counted, {} named)", words::NAMED_FEWER, n, named);
+    }
     if counts.over_limit > 0 {
         crate::log_warn!("[SMP] {} {} {}", counts.over_limit, words::PAST_LIMIT, MAX_CPUS);
     }

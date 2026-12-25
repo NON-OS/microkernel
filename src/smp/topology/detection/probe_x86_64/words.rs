@@ -23,6 +23,13 @@ pub(crate) const ONE_CPU: &[u8] = b"[SMP] one CPU: firmware lists no others";
 
 /// CPUs the firmware lists that are left off: more than NONOS runs, and
 /// numbers the interrupt controller's older mode (xAPIC) cannot reach.
+/// A processor the firmware's table lists but turned off, and a table that
+/// names fewer than the processor counts: said, and the others run.
+pub(crate) const TURNED_OFF: &str = "is turned off in the firmware's table (MADT): it is not \
+    started, and the others run";
+pub(crate) const NAMED_FEWER: &str = "the firmware's table (MADT) names fewer processors than the \
+    chip counts: only those it names are started";
+
 pub(crate) const PAST_LIMIT: &str = "CPUs left offline: NONOS runs at most";
 pub(crate) const UNREACHABLE: &str = "CPUs left offline: their numbers are past what the \
     interrupt controller's older mode (xAPIC) can reach";
