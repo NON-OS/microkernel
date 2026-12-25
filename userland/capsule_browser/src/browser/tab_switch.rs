@@ -16,6 +16,7 @@
 
 use crate::browser::tab_focus::{blur, show};
 use crate::browser::tab_scope::{swap, Scope};
+use crate::browser::tab_unload::come_back;
 use crate::browser::tabs::Tabs;
 
 impl Tabs {
@@ -26,7 +27,10 @@ impl Tabs {
             let was = self.active;
             self.active = i;
             self.list[was].scope = self.take_globals();
+            let used = self.list.iter().map(|s| s.used).max().unwrap_or(0);
+            self.active_mut().used = used.saturating_add(1);
             show(self.active_mut());
+            come_back(self.active_mut());
         }
         moved
     }
