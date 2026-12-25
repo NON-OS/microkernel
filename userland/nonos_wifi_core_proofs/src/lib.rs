@@ -74,6 +74,7 @@ mod rsn_tests;
 mod sa_query_tests;
 mod sae;
 mod scan_list_bounds_tests;
+mod scan_list_full_tests;
 mod scan_list_tests;
 mod soft;
 mod softmac;

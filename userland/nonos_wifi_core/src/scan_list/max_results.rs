@@ -26,10 +26,10 @@
 //!
 //! The picture ages: each full channel sweep is counted, a network not heard
 //! for `MAX_AGE` sweeps is dropped, and when the list is full a network heard
-//! now replaces the one heard longest ago. Without that the first sixteen
-//! networks ever heard stayed listed for the whole boot, gone or not, and any
-//! seventeenth was never shown. Kept free of hardware so it is checked on the
-//! host.
+//! now replaces the weakest listed if it is stronger (`sweep.rs`). Without
+//! that the first sixteen networks heard in a sweep stayed listed, and in a
+//! place with more in range a stronger seventeenth was never shown. Kept free
+//! of hardware so it is checked on the host.
 
 /// The most networks a scan reports.
 pub const MAX_RESULTS: usize = 16;
