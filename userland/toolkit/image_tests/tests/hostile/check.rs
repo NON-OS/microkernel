@@ -70,6 +70,13 @@ const BOX: (u32, u32) = (64, 48);
 /// 512 KiB) held twice, as the PNG decoder holds its two scanlines, and a
 /// megabyte more for windows and tables.
 pub const PICTURE_HEAP: usize = 2 * 8 * OUT_PX + (1 << 20);
+/// A PNG decoder holds two scanlines, never more than its stream could
+/// inflate to (deflate writes at most 1032 bytes for each byte it reads),
+/// and a 32 KiB window with its tables; so beside the output bound, a PNG
+/// may take twice 1032 bytes for each byte of the file, and 64 KiB more.
+fn png_heap(file: usize) -> usize {
+    (2 * 1032 * file + (64 << 10)).min(PICTURE_HEAP)
+}
 /// What drawing in a face may take: the glyph cache to its budget, the
 /// float accumulator of the largest glyph box rasterised, and a megabyte.
 pub const FONT_HEAP: usize = GLYPH_CACHE_BUDGET + 4 * MAX_GLYPH_AREA as usize + (1 << 20);
@@ -116,6 +123,13 @@ pub fn picture(kind: Kind, name: &str, bytes: &[u8], want: Want) {
         let (shown, heap, took) =
             measured(name, || decode_or_placeholder(kind, bytes, out, BOX.0, BOX.1));
         assert!(heap <= PICTURE_HEAP, "{kind:?} {name}: {heap} heap bytes");
+        if kind == Kind::Png {
+            assert!(
+                heap <= png_heap(bytes.len()),
+                "{name}: {heap} heap bytes from a {}-byte file",
+                bytes.len()
+            );
+        }
         assert!(took <= TIME, "{kind:?} {name}: {took:?}");
         match (shown, want) {
             (Shown::Picture(_), Want::Refused) => {

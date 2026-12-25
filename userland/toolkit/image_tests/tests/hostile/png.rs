@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Hostile PNG files: chunk lengths past the file, a header far larger than
-//! any output, two thousand empty IDAT chunks, image data split by another
+//! any output, a whole image one row larger than the output, two thousand empty IDAT chunks, image data split by another
 //! chunk, deflate streams that never finish, reach back before their start,
 //! carry broken Huffman tables, or inflate a tiny file into megabytes, and
 //! palette indices past the palette.
@@ -130,6 +130,13 @@ pub fn cases() -> Vec<(&'static str, Vec<u8>, Want)> {
     v.push((
         "header_row_fills_output",
         png(ihdr(1 << 16, 1, 16, 6, 0), &[(b"IDAT", stored(&raw4()))]),
+        Want::Refused,
+    ));
+    let rows: Vec<u8> =
+        (0..257).flat_map(|_| std::iter::once(0).chain(std::iter::repeat(0x5A).take(32))).collect();
+    v.push((
+        "whole_one_row_past_output",
+        png(ihdr(256, 257, 1, 0, 0), &[(b"IDAT", stored(&rows))]),
         Want::Refused,
     ));
     v.push(("header_zero", png(ihdr(0, 4, 8, 2, 0), &[(b"IDAT", stored(&raw4()))]), Want::Refused));
