@@ -55,14 +55,14 @@ later signed kernel image no longer carries that spawn site.
 `scripts/check_baked_names.py` holds the tables to the image spawn sites
 and to each capsule `Capsule.mk` namespace, and runs a self-test
 ([`--self-test`](../../scripts/check_baked_names.py#L52 "add_argument"),
-[`tools/nix/checks.nix:442`](../../tools/nix/checks.nix#L442 "check_baked_names")).
+[`tools/nix/checks.nix:443`](../../tools/nix/checks.nix#L443 "check_baked_names")).
 
 A refused load answers `EPERM`, -1
-([`ReservedName`](../../src/syscall/microkernel/capsule_load/errno.rs#L41 "ReservedName")).
+([`src/syscall/microkernel/capsule_load/errno.rs:44`](../../src/syscall/microkernel/capsule_load/errno.rs#L44 "ReservedName")).
 That is apart from `EACCES` for a signature or proof that fails
-([`src/syscall/microkernel/capsule_load/errno.rs:62`](../../src/syscall/microkernel/capsule_load/errno.rs#L62 "TrustAnchor")), and
+([`src/syscall/microkernel/capsule_load/errno.rs:65`](../../src/syscall/microkernel/capsule_load/errno.rs#L65 "TrustAnchor")), and
 `EEXIST` for a name a live instance already holds
-([`EndpointCollision`](../../src/syscall/microkernel/capsule_load/errno.rs#L37 "EndpointCollision")).
+([`src/syscall/microkernel/capsule_load/errno.rs:38`](../../src/syscall/microkernel/capsule_load/errno.rs#L38 "EndpointCollision")).
 
 ## See also
 
