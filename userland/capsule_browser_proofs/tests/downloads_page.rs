@@ -37,7 +37,7 @@ use capsule_browser_proofs::browser::pages::downloads::tile_w;
 use capsule_browser_proofs::browser::pages::header::downloads_note;
 use capsule_browser_proofs::browser::shell::dl_words::{cut_off, BACKLOG, OFFLINE, TOO_LARGE};
 use capsule_browser_proofs::browser::shell::downloads::{push, push_failed};
-use capsule_browser_proofs::browser::shell::types::DlState;
+use capsule_browser_proofs::browser::shell::types::{DlState, Kept};
 use capsule_browser_proofs::browser::shell::{Page, Shell};
 use capsule_browser_proofs::browser::ui::list_geom::ListGeom;
 use nonos_app_skeleton::{measure_ttf, PaintBuffer};
@@ -66,6 +66,9 @@ fn the_downloads_page_reads_whole_at_the_largest_text_size() {
     let mut s = Shell { page: Page::Downloads, ..Shell::default() };
     let l = &mut s.downloads;
     push(l, "https://files.example/report.pdf", 812 * 1024, 0, DlState::Saved);
+    l[0].kept = Kept::Disk;
+    push(l, "https://files.example/photo.jpg", 96 * 1024, 6, DlState::Saved);
+    l[1].kept = Kept::ThisBoot;
     push_failed(l, "https://files.example/disk.img", 2 << 20, 1, "no space left");
     push_failed(l, "https://files.example/big.iso", 9 << 20, 2, TOO_LARGE);
     push_failed(l, "https://files.example/notes.txt", 4096, 3, OFFLINE);

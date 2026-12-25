@@ -20,7 +20,7 @@ use alloc::vec::Vec;
 
 use super::dl_name::name_of;
 use super::dl_words::{cause, cut_off, TOO_LARGE};
-use super::types::{DlState, Download, Downloaded};
+use super::types::{DlState, Download, Downloaded, Kept};
 use crate::browser::http::response::download_of;
 
 pub const MAX_DOWNLOADS: usize = 64;
@@ -45,21 +45,28 @@ pub fn cut(url: String, raw: &[u8]) -> Option<Downloaded> {
 
 /// Records a download, dropping the oldest past `MAX_DOWNLOADS`.
 pub fn push(list: &mut Vec<Download>, url: &str, bytes: u64, at_ms: i64, state: DlState) {
-    list.push(Download { name: name_of(url), url: String::from(url), bytes, at_ms, state });
+    let name = name_of(url);
+    list.push(Download { name, url: String::from(url), bytes, at_ms, state, kept: Kept::ThisBoot });
     let over = list.len().saturating_sub(MAX_DOWNLOADS);
     list.drain(..over);
 }
 
 /// Settles the `Saving` record of `url` started at `at_ms`: `Saved` under the
 /// name it was written as, or `Failed` with the reason.
-pub fn push_saved(list: &mut [Download], url: &str, at_ms: i64, saved: Result<String, &str>) {
+pub fn push_saved(
+    list: &mut [Download],
+    url: &str,
+    at_ms: i64,
+    saved: Result<(String, Kept), &str>,
+) {
     let Some(d) = list.iter_mut().find(|d| d.url == url && d.at_ms == at_ms) else {
         return;
     };
     match saved {
-        Ok(name) => {
+        Ok((name, kept)) => {
             d.state = DlState::Saved;
             d.name = name;
+            d.kept = kept;
         }
         Err(why) => d.state = DlState::Failed(cause(why)),
     }

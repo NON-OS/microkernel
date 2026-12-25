@@ -24,16 +24,18 @@ use nonos_libc::mk_getpid;
 use super::dl_name::unique_name;
 use super::dl_words::{unkept, OFFLINE};
 use super::store::gate;
+use super::types::Kept;
 
 const DIR: &str = "/home/Downloads";
 /* Names tried when another writer takes each free one first. */
 const TRIES: usize = 4;
 
 /// Writes `body` into the Downloads folder under `name`, or under the first
-/// free `name (N)` when that is taken. Returns the name it was saved as.
+/// free `name (N)` when that is taken. Returns the name it was saved as,
+/// and whether the disk keeps it or this boot alone does.
 /// A save refused part way leaves no file: a write that fails removes what
 /// it made, and a disk with no room removes the copy in memory as well.
-pub fn save(name: &str, body: &[u8]) -> Result<String, &'static str> {
+pub fn save(name: &str, body: &[u8]) -> Result<(String, Kept), &'static str> {
     let pid = mk_getpid();
     if !gate::live() || pid == 0 {
         return Err(OFFLINE);
@@ -66,7 +68,9 @@ pub fn save(name: &str, body: &[u8]) -> Result<String, &'static str> {
             let _ = vfs::unlink(pid, path.as_bytes());
             return Err(err);
         }
-        return Ok(file);
+        /* A keep refused for any other cause (a boot that keeps nothing, no
+         * disk) leaves the file in memory until the computer shuts down. */
+        return Ok((file, if kept.is_ok() { Kept::Disk } else { Kept::ThisBoot }));
     }
     Err("already exists")
 }

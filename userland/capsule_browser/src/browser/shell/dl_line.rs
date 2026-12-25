@@ -19,7 +19,7 @@ use alloc::string::String;
 
 use super::dl_words::next;
 use super::downloads::{counts, human_bytes};
-use super::types::{DlState, Download};
+use super::types::{DlState, Download, Kept};
 
 /// How this session's downloads stand, for the start page: how many were
 /// saved and how many failed.
@@ -36,7 +36,31 @@ pub fn count_line(list: &[Download]) -> String {
 pub fn status_line(d: &Download) -> String {
     match &d.state {
         DlState::Saving => format!("Saving {}", d.name),
-        DlState::Saved => format!("Saved {} ({})", d.name, human_bytes(d.bytes)),
+        DlState::Saved => {
+            format!("Saved {} ({}) in {FOLDER}{}", d.name, human_bytes(d.bytes), until(d.kept))
+        }
         DlState::Failed(why) => format!("{} not saved: {}. {}.", d.name, why, next(why)),
+    }
+}
+
+/// The folder a download is saved in (save_dl.rs `DIR`).
+pub const FOLDER: &str = "/home/Downloads";
+/// What a row says of a download the disk keeps.
+pub const SAVED: &str = "Saved to /home/Downloads";
+
+/// What a saved row says of where its file is: in the Downloads folder,
+/// or there until shutdown on a boot that keeps nothing on disk.
+pub fn kept_words(kept: Kept) -> &'static str {
+    match kept {
+        Kept::Disk => SAVED,
+        Kept::ThisBoot => "Saved until shutdown",
+    }
+}
+
+/* The status line's end for a file the disk does not keep. */
+fn until(kept: Kept) -> &'static str {
+    match kept {
+        Kept::Disk => "",
+        Kept::ThisBoot => " until this computer shuts down: this boot keeps nothing on disk",
     }
 }
