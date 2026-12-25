@@ -5,7 +5,7 @@
 //! free and what the machine can still back, never by running out of it.
 
 use crate::browser::mem_room::{
-    image_fits, page_need, page_refused, room, Stand, KEEP_FOR_OTHERS, PAGE_BASE,
+    image_fits, page_need, page_refused, refused_line, room, Stand, KEEP_FOR_OTHERS, PAGE_BASE,
 };
 
 const MB: u64 = 1 << 20;
@@ -47,4 +47,12 @@ fn an_image_whose_decode_will_not_fit_is_refused() {
     assert!(image_fits(1920 * 1080 * 4, r), "a full-HD picture fits");
     assert!(!image_fits(4000 * 4000 * 4, r), "64 MB of pixels at once does not");
     assert!(image_fits(r, r) && !image_fits(r + 1, r));
+}
+
+#[test]
+fn the_log_says_what_was_refused_and_the_sizes_never_the_site() {
+    let line = refused_line("page", 260 * MB, 44 * MB);
+    assert_eq!(line, "[BROWSER-MEM] page refused: needs 260.0 MB, 44.0 MB free\n");
+    let line = refused_line("image", 256 * MB, 30 * MB);
+    assert_eq!(line, "[BROWSER-MEM] image refused: needs 256.0 MB, 30.0 MB free\n");
 }

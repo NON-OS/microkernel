@@ -72,8 +72,14 @@ pub fn decode_body(bytes: &[u8], hint: (u32, u32)) -> Result<Decoded, &'static s
  * has no machine to ask and always fits. */
 #[cfg(not(feature = "harness"))]
 fn fits_now(bytes: u64) -> bool {
-    use crate::browser::mem_room::{image_fits, room_now};
-    image_fits(bytes, room_now())
+    use crate::browser::mem_room::{image_fits, refused_line, room_now};
+    let room = room_now();
+    let fits = image_fits(bytes, room);
+    if !fits {
+        let line = refused_line("image", bytes, room);
+        nonos_libc::slice::bytes::debug_line(line.as_bytes());
+    }
+    fits
 }
 
 #[cfg(feature = "harness")]
