@@ -27,6 +27,8 @@ mod levels;
 mod owner;
 #[path = "off_restart_tests.rs"]
 mod restart;
+#[path = "off_route_tests.rs"]
+mod route;
 
 /// F-96: firmware's _BCM drives a panel only when the broker says nobody
 /// holds its GPU; an engine that holds it, or a GPU that cannot be told,

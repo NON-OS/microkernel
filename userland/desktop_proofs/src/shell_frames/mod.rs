@@ -83,13 +83,18 @@ pub mod vfs_constants;
 
 // What the shell does with the system keys the input router hands it whatever
 // has focus: the volume keys' steps, the request they send and the notice they
-// put up, and the power key. Beside them, the router's own list of those keys.
+// put up, the power key and the confirmation it asks for. Beside them, the
+// router's own list of those keys.
 #[path = "."]
 pub mod shell_system_keys {
     #[path = "../../../capsule_desktop_shell/src/state/brightness.rs"]
     pub mod brightness;
+    #[path = "../../../capsule_desktop_shell/src/state/input_source_rule.rs"]
+    pub mod input_source_rule;
     #[path = "../../../capsule_desktop_shell/src/state/lid.rs"]
     pub mod lid;
+    #[path = "../../../capsule_desktop_shell/src/state/power_off.rs"]
+    pub mod power_off;
     #[path = "../../../capsule_desktop_shell/src/state/system_key.rs"]
     pub mod system_key;
     #[path = "../../../capsule_desktop_shell/src/state/volume/mod.rs"]
