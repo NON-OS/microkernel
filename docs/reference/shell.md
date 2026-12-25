@@ -71,7 +71,7 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/system.rs`.
 | `ping` | `ping <host>` | round trip to a host |
 | `capsules` | `capsules` | every capsule running, by name, with the capabilities the kernel granted it |
 | `service` | `service <name>` | the port and pid answering a service name |
-| `ps` | `ps` | every process in the kernel process table, with its parent and state |
+| `ps` | `ps` | every process, what it is doing and the memory it holds |
 | `kill` | `kill <pid\|name> [signal]` | signal a process by pid, or by name as kill browser; signal 9 by default |
 | `sys` | `sys` | version and build identity together |
 | `nonos` | `nonos dev new NAME LANGUAGE \| grant NAME PHRASE \| confirm CODE` | start an app of your own from a template, and grant it a capability at the console |

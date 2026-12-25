@@ -40,7 +40,7 @@ The commands built into the shell, part of [Terminal](terminal.md).
 |---|---|
 | `capsules` | Every running capsule, with the capabilities the kernel granted it ([`system.rs:21`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L21 "capsules")). |
 | `service <name>` | The port and pid answering a service name ([`system.rs:25`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L25 "service")). |
-| `ps` | Every process in the kernel table, with its parent and state ([`system.rs:26`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L26 "ps")). |
+| `ps` | Every process by its name, what it is doing (running, waiting, stopped or ended) and the memory it holds in MB, with its pid; a table where the Terminal is wide enough, else each process on two lines ([`system.rs:26`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L26 "ps"), [`ps_rows.rs:43`](../../userland/capsule_terminal/src/command/builtin/ps_rows.rs#L43 "state_said")). |
 | `kill <pid or name> [signal]` | Signal a process, as in `kill browser`. Signal 9 by default ([`system.rs:28`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L28 "kill")). |
 | `sys` | Version and build identity together ([`system.rs:32`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L32 "sys")). |
 | `battery` | The charge, when the kernel gives one. In this release it prints `No battery` or `Battery status unavailable`, never a charge ([`system.rs:38`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L38 "battery")). |

@@ -14,39 +14,35 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `ps`: every process in the kernel process table, with its parent and state,
-//! rather than a fixed service list, which is neither every process nor
-//! anything about them but whether a name is registered.
+//! `ps`: every process in the kernel process table, by its name, what it
+//! is doing in plain words and the memory it holds (ps_rows.rs), laid out
+//! for the width of the Terminal.
 
 use alloc::vec::Vec;
 
-use super::proc_table::{state_word, table};
+use super::proc_table::table;
+use super::ps_rows::{lines, Proc};
 use crate::command::output::Output;
-use crate::term::util::format_u64;
 
-fn col(line: &mut Vec<u8>, v: u32, width: usize) {
-    let mut num = [0u8; 12];
-    let n = format_u64(v as u64, &mut num);
-    line.resize(line.len() + width.saturating_sub(n), b' ');
-    line.extend_from_slice(&num[..n]);
-}
-
-pub fn run(out: &mut Output<'_>) {
+/// `cols`: the width of the Terminal, or None when the output goes to a
+/// pipe or a file, which takes the table whole.
+pub fn run(out: &mut Output<'_>, cols: Option<usize>) {
     let procs = table();
     if procs.is_empty() {
         out.writeln(b"ps: the kernel did not hand over its process table");
         return;
     }
-    out.writeln(b"   pid  ppid  state     name");
-    for p in procs.iter().filter(|p| p.pid != 0) {
-        let mut line = Vec::with_capacity(64);
-        col(&mut line, p.pid, 6);
-        col(&mut line, p.ppid, 6);
-        line.extend_from_slice(b"  ");
-        let state = state_word(p.state);
-        line.extend_from_slice(state);
-        line.resize(line.len() + 10usize.saturating_sub(state.len()), b' ');
-        line.extend_from_slice(p.name_str().as_bytes());
+    let listed: Vec<Proc<'_>> = procs
+        .iter()
+        .filter(|p| p.pid != 0)
+        .map(|p| Proc {
+            pid: p.pid,
+            name: p.name_str().as_bytes(),
+            state: p.state,
+            mem_kb: p.mem_kb,
+        })
+        .collect();
+    for line in lines(&listed, cols.unwrap_or(usize::MAX)) {
         out.writeln(&line);
     }
 }
