@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod accessibility;
+mod airplane;
 mod appearance;
 mod bluetooth;
 mod developer;

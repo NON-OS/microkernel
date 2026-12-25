@@ -29,7 +29,7 @@ use crate::settings::section::{Section, SECTIONS};
 fn bluetooth_follows_wi_fi() {
     let at = SECTIONS.iter().position(|s| *s == Section::Bluetooth).unwrap();
     assert!(SECTIONS[at - 1] == Section::Wifi);
-    assert_eq!(field_count(Section::Bluetooth), 1);
+    assert_eq!(field_count(Section::Bluetooth), 2, "its switch, and Airplane mode");
 }
 
 #[test]
@@ -37,6 +37,8 @@ fn its_cards_read_the_service_and_list_the_devices() {
     let blocks = blocks_for(Section::Bluetooth);
     assert!(matches!(blocks[0].pill, Pill::Bt));
     assert!(matches!(blocks[0].rows[0], Row::Field(Field::BluetoothRadio)), "the switch first");
+    let last = blocks.last().unwrap();
+    assert!(matches!(last.rows[0], Row::Field(Field::AirplaneMode)), "Airplane mode last");
     let rows: Vec<Row> = blocks.iter().flat_map(|b| b.rows.iter().copied()).collect();
     let lives: Vec<BtLive> = rows
         .iter()
@@ -57,7 +59,7 @@ fn its_cards_read_the_service_and_list_the_devices() {
     assert!(lives == every, "each live row once, in the page's order");
     assert_eq!(rows.iter().filter(|r| matches!(r, Row::BtDevices)).count(), 1);
     assert_eq!(rows.iter().filter(|r| matches!(r, Row::Live(_, Live::BtSaving))).count(), 1);
-    assert_eq!(rows.len(), every.len() + 3, "nothing else: one field, battery saving");
+    assert_eq!(rows.len(), every.len() + 4, "nothing else: two fields, battery saving");
 }
 
 /// B is the switch's key, the page's own; the service is asked nothing for it.

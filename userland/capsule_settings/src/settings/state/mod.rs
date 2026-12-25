@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod absent;
+pub mod airplane;
 pub mod audio_output;
 pub mod audio_output_probe;
 pub mod cache;

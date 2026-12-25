@@ -17,6 +17,7 @@
 use nonos_policy_proto::Field;
 
 use crate::settings::ipc::op_set_bool;
+use crate::settings::state::airplane;
 use crate::settings::state::status::StatusKind;
 use crate::settings::state::wifi::radio::radio_switched_off;
 use crate::settings::state::{store_value, FieldValue, State};
@@ -24,6 +25,9 @@ use crate::settings::state::{store_value, FieldValue, State};
 use super::report::report;
 
 pub fn commit_bool(state: &mut State, field: Field, value: bool) {
+    if airplane::refused(state, field) {
+        return;
+    }
     let port = state.policy_port;
     match op_set_bool(port, field, value) {
         Ok(()) => {
@@ -31,6 +35,9 @@ pub fn commit_bool(state: &mut State, field: Field, value: bool) {
             state.status.set(StatusKind::Ok, b"updated");
             if field == Field::WifiRadio && !value {
                 radio_switched_off(state);
+            }
+            if field == Field::AirplaneMode {
+                airplane::took(state, value);
             }
         }
         Err(e) => report(state, e),
