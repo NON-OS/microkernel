@@ -31,5 +31,8 @@ pub fn x25519_shared(
     let mut body = Vec::with_capacity(64);
     body.extend_from_slice(private);
     body.extend_from_slice(public);
-    prf_op::fixed32(OP_X25519_SHARED, &body)
+    let shared = prf_op::fixed32(OP_X25519_SHARED, &body);
+    // The body holds the private value: it is wiped once used.
+    crate::crypto::secure_zero(&mut body);
+    shared
 }

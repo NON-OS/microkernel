@@ -41,18 +41,21 @@ pub(super) struct ResponseBytes {
 
 pub(super) fn round_trip(
     request_id: u32,
-    request: Vec<u8>,
+    mut request: Vec<u8>,
 ) -> Result<ResponseBytes, CryptoCapsuleError> {
     let guard = transport::lock_yielding(&TRANSPORT_LOCK);
-    let resp = transport::round_trip(
+    let sent = transport::round_trip(
         request_id,
         &request,
         SENDER_NAME,
         REPLY_INBOX,
         state::shared_state(),
         decode_response,
-    )
-    .map_err(map_err)?;
+    );
+    // The request, which may hold a key, is wiped once sent, whatever the
+    // answer.
+    crate::crypto::secure_zero(&mut request);
+    let resp = sent.map_err(map_err)?;
     drop(guard);
     Ok(ResponseBytes { status: resp.status, body: resp.body })
 }
