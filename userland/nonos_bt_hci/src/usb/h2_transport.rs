@@ -48,4 +48,7 @@ impl<P: UsbPipes> Transport for UsbHci<P> {
     fn pause(&mut self) {
         self.pipes.pause()
     }
+    fn rest(&mut self) {
+        self.pipes.rest()
+    }
 }

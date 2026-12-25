@@ -46,4 +46,9 @@ pub trait UsbPipes {
     fn bulk_in_poll(&mut self, out: &mut [u8]) -> Result<Option<usize>, i32>;
     /// Wait about a millisecond.
     fn pause(&mut self);
+    /// Wait between two empty looks of a loop that keeps its own time
+    /// (`Transport::rest`); about a millisecond unless the pipes rest longer.
+    fn rest(&mut self) {
+        self.pause()
+    }
 }

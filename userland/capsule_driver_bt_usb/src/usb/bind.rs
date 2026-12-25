@@ -22,6 +22,7 @@
 use super::choose::{choose, Verdict};
 use super::ops::configure_interrupt;
 use super::pipes::XhciPipes;
+use super::rest::Rest;
 use crate::run::Desk;
 use nonos_bt_hci::usb::BtInterface;
 use nonos_usbnet::xhci::{XhciBus, E_INVAL};
@@ -58,7 +59,7 @@ pub fn bind(mut bus: XhciBus, found: &Found, desk: Desk) -> Bind<Bound> {
     if let Err(e) = bus.control_out(Setup::set_configuration(c.value), &[]) {
         return Bind::Failed("SET_CONFIGURATION refused", e);
     }
-    let pipes = XhciPipes { bus, dci, event_read: c.event_read, desk };
+    let pipes = XhciPipes { bus, dci, event_read: c.event_read, desk, rest: Rest::new() };
     let ids = (found.info.vendor, found.info.product);
     Bind::Ours(Bound { pipes, iface: c.iface, ids })
 }

@@ -20,7 +20,7 @@ notifications, signaling frames, raw events, and the link dropping. The
 the clock of the environment moves a millisecond each time it is read, and the
 peer user types whatever passkey the capsule shows.
 
-240 tests. The table below holds 38 of them and the Intel table 38; the
+245 tests. The table below holds 43 of them and the Intel table 38; the
 `liar/`, `nbtc_proofs/`, `directed_proofs/`, `realtek/` and `usb/` groups
 hold the other 164.
 
@@ -29,6 +29,7 @@ hold the other 164.
 | `usb_tests.rs` | 3 | an event read arms the whole packet and never more than 64 octets; the Bluetooth configuration and its value taken; another device, an empty list, an over-long event packet, a short header and non-configuration descriptors told apart |
 | `pick_tests.rs` | 4 | the HID service in either UUID list; a HID appearance, and others not; report types a central may not answer passed over; broken advertising data ends the walk without a match |
 | `adv_fuzz_tests.rs` | 3 | advertising events from `corpus/adv`, cut short, grown past their end, with counts and lengths at their extremes and fields repeated, through the event, the LE Meta split, the Advertising and Directed Advertising Reports and what the link reads of a report: read or refused with no panic, nothing from past the event, no report data over 31 octets and no name kept over 29 |
+| `rest_tests.rs` | 5 | a quiet second is about 125 looks at the controller, not 1000; an answer within 16 ms is taken as soon as before; nothing waits past the longest rest of 8 ms; reports a connection interval apart never wait; the rests grow 1, 2, 4, 8 ms and fall back to 1 when anything is heard |
 | `name_in_tests.rs` | 2 | the name an advertisement gives, complete before shortened, none when it gives none; the octets as sent, and a broken walk giving none |
 | `modifier_tests.rs` | 2 | the eight modifier usages to their boot report bits; the layout chord |
 | `find_tests.rs` | 2 | no HID device: the look ends after 10 s, passive, with the scan stopped; the scan stops before connecting |

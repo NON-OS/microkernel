@@ -61,4 +61,7 @@ fn bring_up_stops_without_le_on_a_failed_command_and_on_silence() {
     let mut silent = stack_with_budget(Config { silent: true, ..Config::default() }, 50);
     assert_eq!(silent.bring_up(), Err(HciError::Timeout(op::RESET)));
     assert_eq!(silent.transport().pipes().pauses, 50);
+    // A wait on an answer pauses, never rests: its budget stays in
+    // milliseconds however long the capsule rests when idle.
+    assert_eq!(silent.transport().pipes().rests, 0);
 }

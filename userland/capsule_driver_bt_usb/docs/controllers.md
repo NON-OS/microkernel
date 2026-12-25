@@ -15,7 +15,7 @@ B-43 is what lets this capsule bind anything ([Capsule.mk](../Capsule.mk#L6-L7 "
   [`poll.rs:16`](../../capsule_driver_xhci/src/server/handlers/bulk/poll.rs#L16 "OP_BULK_IN_POLL")).
 
 Without it, the ACL endpoints are refused, and the capsule
-logs `controller not usable: ACL endpoints refused` ([`bind.rs:56`](../src/usb/bind.rs#L56 "ACL"),
+logs `controller not usable: ACL endpoints refused` ([`bind.rs:57`](../src/usb/bind.rs#L57 "ACL"),
 [`probe.rs:54`](../src/run/probe.rs#L54 "not")).
 
 ## The layers

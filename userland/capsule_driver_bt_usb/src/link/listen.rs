@@ -44,7 +44,7 @@ pub(super) fn listen<T: Transport, E: Env>(
             _ => {}
         }
         let Some(event) = host.next_event()? else {
-            host.transport().pause();
+            host.transport().rest();
             continue;
         };
         match heard_in(&event, env, us)? {
