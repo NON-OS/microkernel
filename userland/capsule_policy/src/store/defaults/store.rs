@@ -43,6 +43,7 @@ pub const fn store() -> Store {
         metered_connection: false,
         proxy_mode: 0,
         wifi_radio: true,
+        bluetooth_radio: true,
         wifi_ask_to_join: true,
         volume: 64,
         audio_balance: 50,

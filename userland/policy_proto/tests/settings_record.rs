@@ -57,6 +57,7 @@ fn every_kept() -> Vec<(Field, Value<'static>)> {
         (Field::AutoLockTimeout, Value::U8(15)),
         (Field::LockOnLid, Value::Bool(false)),
         (Field::LockInhibitHolds, Value::Bool(true)),
+        (Field::BluetoothRadio, Value::Bool(false)),
     ]
 }
 
@@ -107,6 +108,7 @@ fn a_record_that_does_not_frame_is_refused_whole() {
 fn the_lock_fields_decode_by_their_ids_and_are_kept() {
     assert!(nonos_policy_proto::decode_field(0x0130) == Some(Field::LockOnLid));
     assert!(nonos_policy_proto::decode_field(0x0131) == Some(Field::LockInhibitHolds));
+    assert!(nonos_policy_proto::decode_field(0x0133) == Some(Field::BluetoothRadio));
     for f in [Field::AutoLockTimeout, Field::LockOnLid, Field::LockInhibitHolds] {
         assert!(KEPT.contains(&f));
     }
