@@ -70,6 +70,7 @@ work, but no recorded booted run says so yet.
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
 | Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
+| Open a folder of thousands of files in Files and see every name, read a page at a time, with the tags of the files kept | not booted |
 
 ## Networks and wireless
 
