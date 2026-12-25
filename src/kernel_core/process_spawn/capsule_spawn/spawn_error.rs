@@ -26,6 +26,9 @@ pub enum SpawnError {
     FeatureDisabled,
     ElfLoad,
     ProcessCreation,
+    /// No memory for the capability table of the new process
+    /// (capabilities::held::open_process): told to the program as ENOMEM.
+    NoMemory,
     AddressSpace,
     EndpointCollision,
     /// The reply inbox name is empty or longer than a process stores.

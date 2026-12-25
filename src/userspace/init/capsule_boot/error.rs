@@ -27,6 +27,7 @@ pub(super) fn message(prefix: &str, err: SpawnError) -> alloc::string::String {
         SpawnError::FeatureDisabled => alloc::format!("{}: not built into this kernel", prefix),
         SpawnError::ElfLoad => alloc::format!("{}: capsule ELF load failed", prefix),
         SpawnError::ProcessCreation => alloc::format!("{}: process creation failed", prefix),
+        SpawnError::NoMemory => alloc::format!("{prefix}: no memory for its capability table"),
         SpawnError::AddressSpace => {
             alloc::format!("{}: address space allocation failed", prefix)
         }

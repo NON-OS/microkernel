@@ -34,6 +34,8 @@ use {
 pub(crate) enum Refused {
     #[cfg(feature = "nonos-staged-load")]
     ParentEnded,
+    /// No memory for the capability table of the new process.
+    NoMemory,
     Create(&'static str),
 }
 
@@ -49,6 +51,7 @@ impl Refused {
         match self {
             #[cfg(feature = "nonos-staged-load")]
             Refused::ParentEnded => "the attested parent ended",
+            Refused::NoMemory => "no memory for the capability table",
             Refused::Create(why) => why,
         }
     }
