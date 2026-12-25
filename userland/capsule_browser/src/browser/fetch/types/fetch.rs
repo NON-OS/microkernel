@@ -83,4 +83,8 @@ pub struct Fetch {
     /* Its cookies are sent and kept: a navigation, or what a page pulls in
      * from its own site. Off for a third party (`cookie::first_party`). */
     pub cookies: bool,
+    /* Where the request is made from, for the SameSite rules of the
+     * cookies it carries: set by whoever starts it, and from another site
+     * until then, so a fetch nobody judged carries the fewest. */
+    pub reach: crate::browser::cookie::Reach,
 }

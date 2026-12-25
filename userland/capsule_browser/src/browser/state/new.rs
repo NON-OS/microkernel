@@ -33,6 +33,7 @@ impl State {
         State {
             status: String::from("ready"),
             pending_nav: None,
+            nav_from: super::NavFrom::Reader,
             document: None,
             box_doc: None,
             page_dom: None,

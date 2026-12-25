@@ -21,7 +21,7 @@ use alloc::string::ToString;
 use super::attrs::Attrs;
 use super::matching::{default_path, domain_match};
 use super::suffix::is_public_suffix;
-use super::types::Cookie;
+use super::types::{Cookie, SameSite};
 
 /// The longest name and value together a cookie may have, RFC 6265bis 5.6.
 pub const MAX_NAME_VALUE: usize = 4096;
@@ -92,6 +92,13 @@ pub fn parse(line: &str, at: &Origin, now: i64, from_script: bool) -> Option<Coo
         path,
         secure: attrs.secure,
         http_only: attrs.http_only,
+        /* None is taken only with Secure; without it, and with no
+         * SameSite at all, the cookie is Lax. */
+        same_site: match attrs.same_site {
+            Some(SameSite::None) if !attrs.secure => SameSite::Lax,
+            Some(kind) => kind,
+            None => SameSite::Lax,
+        },
         expires: attrs.max_age.or(attrs.expires),
         seq: 0,
     })
