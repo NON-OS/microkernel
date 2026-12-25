@@ -39,6 +39,9 @@ pub enum Resolved {
     /// The resolver answered that no DNS server it asks is reachable: every
     /// name fails the same way until the network comes back.
     NoDns,
+    /// The DNS server answered, but refused or failed the lookup: the name
+    /// may well exist, so it is not said as a misspelling.
+    Refused,
 }
 
 /// A socket call the network service refused or could not carry out.
