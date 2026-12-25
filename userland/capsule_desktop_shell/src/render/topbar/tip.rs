@@ -37,8 +37,8 @@ use crate::state::Context;
 /// network glyph were drawn, the bar's height each.
 fn anchors(ctx: &Context) -> Option<(Option<Rect>, Rect)> {
     let mut bbuf = [0u8; battery_text::LABEL_MAX];
-    let (batt, ac, _) = battery::reading();
-    let blen = battery_text::bar_label(batt, ac, &mut bbuf);
+    let (batt, ac, left) = battery::reading();
+    let blen = battery_text::bar_label(batt, ac, left, &mut bbuf);
     let mut sbuf = [b'-'; STAMP_LEN];
     let when: &[u8] = match stamp(&mut sbuf, ctx.readings.clock_24h, ctx.readings.tz_hours) {
         Some(n) => &sbuf[..n],

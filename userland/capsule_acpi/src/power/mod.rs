@@ -31,6 +31,7 @@ mod report;
 pub mod retry;
 mod say;
 mod state;
+mod steady;
 mod trace_say;
 pub(crate) mod unread_words;
 mod word;

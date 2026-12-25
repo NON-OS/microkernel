@@ -31,6 +31,10 @@ pub const UNKNOWN_PERCENT: u64 = 0xFF;
 pub const MINUTES_KNOWN: u64 = 1 << 13;
 pub const MINUTES_SHIFT: u32 = 16;
 pub const MINUTES_MAX: u32 = 0xFFFF;
+/// The minutes' bits all set under a clear known bit: one battery moves and
+/// its firmware gives a rate, but it has not held long enough for a time
+/// (`steady`).
+pub const CALCULATING: u64 = (MINUTES_MAX as u64) << MINUTES_SHIFT;
 /// A battery gave a value no battery has (`nonos_aml::power::MOST`): the
 /// percent is then unknown and no time left is given.
 pub const IMPOSSIBLE: u64 = 1 << 14;

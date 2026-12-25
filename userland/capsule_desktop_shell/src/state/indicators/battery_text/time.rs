@@ -68,3 +68,25 @@ pub fn words(m: u32, buf: &mut [u8], at: usize) -> Option<usize> {
     }
     Some(n)
 }
+
+/// The same time as the bar says it, short: "2 h 30 min", "1 h", "45 min"
+/// or "under 5 min" at `at`; None past a day, nothing written.
+pub fn short(m: u32, buf: &mut [u8], at: usize) -> Option<usize> {
+    let (h, mm) = rounded(m)?;
+    if (h, mm) == (0, 0) {
+        return Some(put(buf, at, b"under 5 min"));
+    }
+    let mut n = at;
+    if h > 0 {
+        n = number(buf, n, h);
+        n = put(buf, n, b" h");
+    }
+    if mm > 0 {
+        if h > 0 {
+            n = put(buf, n, b" ");
+        }
+        n = number(buf, n, mm);
+        n = put(buf, n, b" min");
+    }
+    Some(n)
+}

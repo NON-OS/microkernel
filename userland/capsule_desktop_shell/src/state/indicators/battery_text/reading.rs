@@ -27,6 +27,9 @@ const AC_ONLINE: i64 = 1 << 11;
 const AC_KNOWN: i64 = 1 << 12;
 /// Set when bits 16-31 hold the minutes left.
 const MINUTES_KNOWN: i64 = 1 << 13;
+/// Bits 16-31 all set with MINUTES_KNOWN clear: one battery moves and its
+/// firmware gives a rate, which has not held long enough for a time yet.
+const CALCULATING: i64 = 0xFFFF << 16;
 const IMPOSSIBLE: i64 = 1 << 14;
 const MINUTES_SHIFT: u32 = 16;
 
@@ -98,8 +101,9 @@ impl Battery {
 }
 
 /// What the same word says of the time left: until empty while discharging,
-/// until full while charging, each known or not; nothing while the battery
-/// neither charges nor discharges, or when there is no word.
+/// until full while charging, each known, still being worked out, or not
+/// known; nothing while the battery neither charges nor discharges, or when
+/// there is no word.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TimeLeft {
     /// Minutes until empty.
@@ -110,6 +114,10 @@ pub enum TimeLeft {
     EmptyUnknown,
     /// Charging, and firmware gives no rate.
     FullUnknown,
+    /// Discharging, the rate not steady long enough for a time yet.
+    EmptyCalculating,
+    /// Charging, the rate not steady long enough for a time yet.
+    FullCalculating,
     /// Neither charging nor discharging, no report, or a value no
     /// battery has.
     Idle,
@@ -121,10 +129,13 @@ impl TimeLeft {
             return Self::Idle;
         }
         let minutes = (rc & MINUTES_KNOWN != 0).then(|| ((rc >> MINUTES_SHIFT) & 0xFFFF) as u32);
+        let calculating = minutes.is_none() && rc & CALCULATING == CALCULATING;
         match (rc & CHARGING != 0, rc & DISCHARGING != 0, minutes) {
             (true, false, Some(m)) => Self::ToFull(m),
+            (true, false, None) if calculating => Self::FullCalculating,
             (true, false, None) => Self::FullUnknown,
             (false, true, Some(m)) => Self::ToEmpty(m),
+            (false, true, None) if calculating => Self::EmptyCalculating,
             (false, true, None) => Self::EmptyUnknown,
             _ => Self::Idle,
         }
