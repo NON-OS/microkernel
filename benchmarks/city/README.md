@@ -254,3 +254,17 @@ would save as much again, but it is heap the glyph cache does not count,
 and the browser's test that the cache's heap is all accounted for
 ([`held.rs`](../../userland/capsule_browser_proofs/tests/glyph_heap/held.rs#L47 "held"))
 fails with it; it stays at 512 pairs a face.
+
+The window's frame is mostly its shadow, a ring of rounded outlines, and
+most of that was a square root for every pixel of every corner. A pixel is
+whole or empty unless it lies within a pixel of the curve, and comparing
+the squared distance says which, exactly
+([`radius.rs`](../../userland/toolkit/src/paint/radius.rs#L45 "coverage")):
+the root is taken only on the curve, for every rounded thing the toolkit
+draws. The same pixels; the frame of a resize step (median and 99th, ms,
+one core, the median of seven runs each)
+
+| | 1024x768 | 3840x2160 |
+|---|---|---|
+| before | 0.33, 0.47 | 1.39, 2.27 |
+| after | 0.28, 0.40 | 1.12, 1.59 |
