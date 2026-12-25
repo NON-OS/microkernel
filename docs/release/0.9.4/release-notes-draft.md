@@ -41,6 +41,7 @@ work, but no recorded booted run says so yet.
 | In the Terminal, pause a program with Ctrl+Z, go on with fg or bg, list paused programs with jobs, and be told once when one ends | not booted |
 | On Intel graphics, plug back in a display whose details cannot be read and have it lit at 1024 by 768, told it is on a safe mode | not booted |
 | Read every row of Settings whole at any text size, and a long search summary, wrapped instead of cut | not booted |
+| See in Settings, under Displays, whether a graphics card draws the desktop or the processor does | not booted |
 | In Settings, go back a section with Shift+Tab, on the Wi-Fi and Bluetooth pages too, and reach the search field with Ctrl+F or / | not booted |
 | See a picture that cannot be read as a plain grey box in its place, and text in a font that cannot be read drawn in the built-in face, instead of an app failing | not booted |
 
@@ -71,6 +72,7 @@ work, but no recorded booted run says so yet.
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
 | Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
+| Read in Files why a copy, paste, move or delete stopped, such as a file that could no longer be read or a drive that was removed, with nothing half-made kept | not booted |
 | Open a folder of thousands of files in Files and see every name, read a page at a time, with the tags of the files kept | not booted |
 | Have the key of an encrypted volume cleared from memory however the volume closes, on an error too | not booted |
 | Search in Files and see each result as it is found, and stop the search with Esc, keeping what it found | not booted |
