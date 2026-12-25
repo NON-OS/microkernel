@@ -23,7 +23,7 @@ pub(crate) const SYSTEM: &[(&[u8], &[u8], &[u8])] = &[
         b"every capsule running, by name, with the capabilities the kernel granted it",
     ),
     (b"service", b"service <name>", b"the port and pid answering a service name"),
-    (b"ps", b"ps", b"every process in the kernel process table, with its parent and state"),
+    (b"ps", b"ps", b"every process, what it is doing and the memory it holds"),
     (
         b"kill",
         b"kill <pid|name> [signal]",
