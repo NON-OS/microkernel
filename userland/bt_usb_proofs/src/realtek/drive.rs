@@ -7,7 +7,8 @@
 use super::board_env::BoardEnv;
 use crate::fixture::Stack;
 use crate::link::us::Us;
-use crate::link::{begin, find_hid, serve, End};
+use crate::link::{begin, serve, End};
+use crate::look::find_hid;
 use crate::nbtc::ops::{CONNECTING, SCANNING, SECURING};
 use nonos_bt_hci::host::{Connect, DEFAULT_LINK, DEFAULT_SCAN};
 use nonos_bt_wire::addr::{AddrType, BdAddr};

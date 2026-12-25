@@ -20,7 +20,7 @@
 use crate::fixture::{air, keyboard, with};
 use crate::fixture_link::plain;
 use crate::hogp_sim::keyboard_mouse;
-use crate::link::find_hid;
+use crate::look::find_hid;
 use crate::smp_sim::Peer;
 use nonos_bt_smp::method::IoCap;
 use nonos_bt_wire::hci::opcode as op;

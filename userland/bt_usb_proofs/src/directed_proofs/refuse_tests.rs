@@ -21,7 +21,8 @@
 use super::fixture::{bonded, old_rpa};
 use crate::fixture::{air, keyboard};
 use crate::fixture_link::plain;
-use crate::link::{find_hid, Private};
+use crate::link::Private;
+use crate::look::find_hid;
 use crate::private_tests::IRK;
 use nonos_bt_bond::LocalIrk;
 
