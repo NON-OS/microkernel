@@ -223,3 +223,20 @@ fn gzip(data: &[u8]) -> Vec<u8> {
     }
     out
 }
+
+#[test]
+fn a_utf8_page_with_stray_bytes_is_held_once_as_it_decodes() {
+    /* 4 MB of UTF-8 with a byte that is not UTF-8 in every thousand: it
+    reads as UTF-8 with each stray byte a U+FFFD, decoded into the page
+    without a whole copy on the way. */
+    let mut text = "<p>caf\u{e9} ".repeat(400_000).into_bytes();
+    for i in (500..text.len()).step_by(1000) {
+        text[i] = 0xFF;
+    }
+    let raw = response(&["HTTP/1.1 200 OK", "Content-Encoding: gzip"], &gzip(&text));
+    let (got, peak) = measured(&raw);
+    let body = got.expect("a page").body;
+    assert_eq!(body, String::from_utf8_lossy(&text).as_bytes());
+    let held = nonos_inflate::MAX_OUT + text.len() * 3 / 2 + raw.len() + 64 * 1024;
+    assert!(peak <= held, "held {peak} bytes, more than {held}");
+}
