@@ -67,6 +67,7 @@ pub use disk::LentRead;
 pub use error::BlockDeviceError;
 pub use flush::flush;
 pub use geometry::geometry;
+pub use gone_said::gone as kept_disk_gone;
 pub use gpt::{Extent, Places};
 pub use kept::{chosen, places, tools};
 pub use kind::Kind;
