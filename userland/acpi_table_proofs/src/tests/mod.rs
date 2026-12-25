@@ -26,6 +26,7 @@ mod missing;
 mod numa;
 mod power;
 mod random;
+mod root_pick;
 mod srat;
 mod walks;
 mod wdat;
