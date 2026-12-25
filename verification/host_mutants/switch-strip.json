@@ -1,0 +1,14 @@
+[
+ {
+  "name": "switch-strip-no-shadow",
+  "file": "userland/capsule_desktop_shell/src/render/switch/paint.rs",
+  "old": "    let spread = crate::render::panel::shadow_spread() + 1;\n",
+  "new": "    let spread = 0;\n",
+  "test": "",
+  "args": [
+   "--test",
+   "band"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ }
+]

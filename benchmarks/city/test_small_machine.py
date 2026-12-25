@@ -80,6 +80,22 @@ class Five(unittest.TestCase):
         self.assertEqual(lines("five booted", SHELL), [], "nor the shell's the booted ones")
 
 
+TEN = (
+    "ten windows drag back 3840x2160: frame median 1.64 ms, 99th 4.26 ms, 2135435 px a frame\n"
+    "ten windows 3840x2160: the compositor's own heap 31.6 MiB\n"
+    "ten windows heap peak 176.1 MiB\n"
+)
+
+
+class Ten(unittest.TestCase):
+    def test_the_ten_window_scenes_and_the_compositor_s_own_heap(self):
+        self.assertEqual(lines("ten", TEN), [
+            "SMALL-MACHINE: ten drag back 3840x2160 median_ms=1.64 p99_ms=4.26",
+            "SMALL-MACHINE: ten 3840x2160 compositor_heap_mib=31.6",
+        ])
+        self.assertEqual(lines("five", TEN), [], "the ten lines are not the five's")
+
+
 class Verdict(unittest.TestCase):
     def test_a_run_to_its_end_within_the_limit_passes(self):
         self.assertEqual(verdict("city", 0, 88678, 256), "SMALL-MACHINE: city peak_rss_mib=86.6 cap_mib=256 PASS")

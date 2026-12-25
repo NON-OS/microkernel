@@ -57,6 +57,24 @@ pub fn repaint_part(ctx: &mut Context, r: Rect) {
     super::trusted_band::sync(ctx);
 }
 
+/// An Alt+Tab press moved the strip on: the strip where it was, `was`, and
+/// where it is now, both with their shadow (render/switch strip_area). With
+/// no strip up before or after, the whole chrome.
+pub fn repaint_strip(ctx: &mut Context, was: Option<Rect>) {
+    let now = crate::render::switch::strip_area(ctx);
+    let r = match (was, now) {
+        (Some(a), Some(b)) => {
+            let (x, y) = (a.x.min(b.x), a.y.min(b.y));
+            let x1 = (a.x + a.w).max(b.x + b.w);
+            let y1 = (a.y + a.h).max(b.y + b.h);
+            Rect { x, y, w: x1 - x, h: y1 - y }
+        }
+        (Some(a), None) | (None, Some(a)) => a,
+        (None, None) => return repaint(ctx),
+    };
+    repaint_part(ctx, r);
+}
+
 /// A change of the menu bar's drop-down (opened, closed, or gone to another
 /// title): the bar and the drop-down where it was, `was`, its reach before
 /// the change, and where it is now (state/taskbar/dropdown_parts.rs), with
