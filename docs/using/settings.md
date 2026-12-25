@@ -73,8 +73,8 @@ The source behind the facts above, at the commit in the footer.
   - The status strip when the policy store does not answer: `message` in [`userland/capsule_settings/src/settings/ui/status_bar.rs:70-73`](../../userland/capsule_settings/src/settings/ui/status_bar.rs#L70-L73 "message").
   - The build checks rows against the list of fields: `all_placed` in [`userland/capsule_settings/src/settings/schema/coverage.rs:50-61`](../../userland/capsule_settings/src/settings/schema/coverage.rs#L50-L61 "all_placed"), and `all_listed` in [`userland/capsule_settings/src/settings/schema/coverage_listed.rs:38-60`](../../userland/capsule_settings/src/settings/schema/coverage_listed.rs#L38-L60 "all_listed").
 - Moving around
-  - The keys: `on_event_browsing` in [`userland/capsule_settings/src/settings/event/on_event_browsing.rs:32`](../../userland/capsule_settings/src/settings/event/on_event_browsing.rs#L32 "on_event_browsing").
-- The ten panels
+  - The keys: `keyboard_only` in [`userland/capsule_settings/src/settings/event/on_event.rs:97`](../../userland/capsule_settings/src/settings/event/on_event.rs#L97 "keyboard_only") for `Shift+Tab`, `Ctrl+F` and `/`, and `on_event_browsing` in [`userland/capsule_settings/src/settings/event/on_event_browsing.rs:32`](../../userland/capsule_settings/src/settings/event/on_event_browsing.rs#L32 "on_event_browsing") for the rest.
+- The eleven panels
   - Sidebar order: `SECTIONS` in [`userland/capsule_settings/src/settings/section.rs:32`](../../userland/capsule_settings/src/settings/section.rs#L32 "SECTIONS").
   - The rows of each panel are in `userland/capsule_settings/src/settings/schema/blocks/`, and the labels come from `label_of` in [`userland/policy_proto/src/field_label.rs:19`](../../userland/policy_proto/src/field_label.rs#L19 "label_of").
 - Network

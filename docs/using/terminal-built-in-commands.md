@@ -80,7 +80,8 @@ The commands built into the shell, part of [Terminal](terminal.md).
 | `type <name...>`, `which <name...>` | Say which of the four routes a name runs through ([`jobs.rs:19`](../../userland/capsule_terminal/src/command/builtin/help_usage/jobs.rs#L19 "type")). |
 | `history` | The commands run in this tab ([`jobs.rs:21`](../../userland/capsule_terminal/src/command/builtin/help_usage/jobs.rs#L21 "history")). |
 | `jobs`, `fg [id]`, `bg [id]` | List the jobs, bring one to the front, or let one `Ctrl+Z` paused run on behind the prompt ([`jobs.rs:22`](../../userland/capsule_terminal/src/command/builtin/help_usage/jobs.rs#L22 "jobs")). |
-| `env` | The shell variables that are set ([`settings.rs:19`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L19 "env")). |
+| `env` | What a program started here is given: the variables set with `export` ([`settings.rs:19`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L19 "env")). |
+| `export name[=value]` | Gives a variable to every program started here; `NAME=V` before one command gives it to that command alone ([`settings.rs:20`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L20 "export")). |
 | `set [name value]`, `unset <name>` | List, set or remove a shell variable ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:21`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L21 "set")). |
 | `alias [name expansion]`, `unalias <name>` | List, define or remove an alias, as in `alias ll ls -l` ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:23`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L23 "alias")). |
 | `theme [name]` | Switch the terminal colours, or list them ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:25`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L25 "theme")). |

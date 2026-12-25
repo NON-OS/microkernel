@@ -86,7 +86,7 @@ huniq
 
 Not tested in this release beyond the `huniq --version` run of the boot self-test ([`tool_runs.rs:38`](../../src/userspace/init/tool_runs.rs#L38 "huniq")).
 
-Type a line and press `Enter`. A line it has not seen before is printed back, and a repeat is not. Press `Ctrl+C` when you are done. `-c`, `-s` and `-S` count and sort, and print only when the input ends, which keyboard input to a tool never does in this release ([`tool_admit.rs:25`](../../userland/nonos_shell/src/tool_admit.rs#L25 "stdin")).
+Type a line and press `Enter`. A line it has not seen before is printed back, and a repeat is not. Press `Ctrl+C` when you are done. `-c`, `-s` and `-S` count and sort, and print when the input ends: press `Ctrl+D` on an empty line ([`stdin_end.rs:37`](../../userland/capsule_terminal/src/jobs/stdin_end.rs#L37 "end")).
 
 For a file, use the built-ins: `sort -u /home/nonos/names.txt` prints each line once, sorted ([`text.rs:48`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L48 "sort")), and `uniq -c /home/nonos/names.txt` counts runs of the same line ([`text.rs:49`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L49 "uniq")).
 
