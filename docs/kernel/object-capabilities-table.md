@@ -29,7 +29,7 @@ The kinds are numbered as in the formal model, from process 0 to verdict
 
 `KNEW` makes an endpoint or a notification and puts its root capability,
 with every right of the kind, in an empty slot
-([`src/syscall/microkernel/capability/endpoint.rs:42-50`](../../src/syscall/microkernel/capability/endpoint.rs#L42-L50 "sys_obj_new")).
+([`src/syscall/microkernel/capability/endpoint.rs:40-48`](../../src/syscall/microkernel/capability/endpoint.rs#L40-L48 "sys_obj_new")).
 An endpoint root has Send, Receive and Grant; a notification root has
 Signal and Wait ([`src/capabilities/core/make_steps.rs:28-31`](../../src/capabilities/core/make_steps.rs#L28-L31 "rights_of")).
 Both are made under the IPC class, so a process whose manifest grants no
@@ -64,7 +64,7 @@ second failure is refused, never a panic
 
 Identify needs no right: a badge cannot be set again and every IPC step takes
 the badge from the capability, not from the sender, so knowing it gives
-nothing ([`src/syscall/microkernel/capability/objects.rs:91-100`](../../src/syscall/microkernel/capability/objects.rs#L91-L100 "cap_identify")).
+nothing ([`src/syscall/microkernel/capability/objects.rs:89-98`](../../src/syscall/microkernel/capability/objects.rs#L89-L98 "cap_identify")).
 
 ## Errors
 
@@ -84,4 +84,4 @@ nothing ([`src/syscall/microkernel/capability/objects.rs:91-100`](../../src/sysc
 
 From `cap` and `make` in [`src/syscall/microkernel/capability/errno_of.rs:37-81`](../../src/syscall/microkernel/capability/errno_of.rs#L37-L81 "ClassDenied"),
 `run` in [`src/syscall/microkernel/capability/objects.rs:46`](../../src/syscall/microkernel/capability/objects.rs#L46 "NoMemory")
-and `sys_obj_identify` in [`src/syscall/microkernel/capability/objects.rs:119`](../../src/syscall/microkernel/capability/objects.rs#L119 "ERRNO_FAULT").
+and `sys_obj_identify` in [`src/syscall/microkernel/capability/objects.rs:109`](../../src/syscall/microkernel/capability/objects.rs#L109 "ERRNO_FAULT").
