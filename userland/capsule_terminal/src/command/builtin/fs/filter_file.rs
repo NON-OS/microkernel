@@ -48,7 +48,7 @@ pub fn filter_file(state: &mut State, argv: &[&[u8]]) {
     }
     let mut lines = Vec::new();
     for file in &parsed.operands {
-        let Some(bytes) = slurp(state, file) else {
+        let Some(bytes) = slurp(state, name, file) else {
             state.last_status = 1;
             return;
         };

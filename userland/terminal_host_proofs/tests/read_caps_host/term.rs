@@ -21,10 +21,13 @@
 pub mod cwd {
     mod as_bytes;
     mod home;
+    mod home_var;
     mod new;
     mod resolve;
+    mod set;
     mod types;
 
+    pub use home_var::home_var;
     pub use resolve::resolve;
     pub use types::Cwd;
 }
@@ -61,5 +64,6 @@ pub mod state {
         pub scrollback: super::scrollback::Scrollback,
         pub cwd: super::cwd::Cwd,
         pub owner_pid: u32,
+        pub vars: Vec<(Vec<u8>, Vec<u8>)>,
     }
 }

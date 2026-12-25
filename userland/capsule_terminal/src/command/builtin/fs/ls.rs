@@ -110,7 +110,7 @@ fn walk(state: &mut State, mut queue: Vec<Vec<u8>>, flags: &LsFlags, header: boo
 fn missing(state: &mut State, dir: &[u8]) -> bool {
     let owner = pid(state);
     let path = dir.strip_suffix(b"/").filter(|p| !p.is_empty()).unwrap_or(dir);
-    let Some(line) = missing_line(dir, vfs::lookup(owner, path)) else { return false };
+    let Some(line) = missing_line(dir, vfs::lookup(owner, path), vfs::errmsg) else { return false };
     Output::new(&mut state.scrollback).writeln(&line);
     state.last_status = 2;
     true

@@ -17,10 +17,11 @@
 //! The line for a directory operand that listed nothing: said only when
 //! its stat finds nothing there or fails, never for an empty directory.
 
+use crate::errmsg::errmsg;
 use crate::ls_missing::{cannot_access, missing_line, status_words};
 
 fn line(dir: &[u8], found: Result<Option<(u64, bool)>, &str>) -> Option<String> {
-    missing_line(dir, found).map(|l| String::from_utf8(l).expect("the line is utf-8"))
+    missing_line(dir, found, errmsg).map(|l| String::from_utf8(l).expect("the line is utf-8"))
 }
 
 /// The shell expands no wildcard, so `ls -l /toolchains/*` asks for a
@@ -44,7 +45,7 @@ fn an_empty_directory_or_a_file_lists_as_it_is() {
 fn a_stat_that_failed_is_said() {
     assert_eq!(
         line(b"/toolchains/rust/", Err("vfs stat failed")).as_deref(),
-        Some("ls: cannot access '/toolchains/rust': vfs stat failed")
+        Some("ls: cannot access '/toolchains/rust': Input/output error")
     );
 }
 
@@ -64,34 +65,28 @@ fn the_walk_asks_before_it_prints() {
     let asked = walk.find("found.is_empty() && missing(state, &dir)").expect("the walk asks");
     let printed = walk.find("emit(state, &dir").expect("the walk prints");
     assert!(asked < printed);
-    assert!(walk.contains("missing_line(dir, vfs::lookup(owner, path))"));
+    assert!(walk.contains("missing_line(dir, vfs::lookup(owner, path), vfs::errmsg)"));
 }
 
 /// A listing vfs refused says why from its errno, as Linux ls words the
 /// two a person meets, and the client message for the rest.
 #[test]
 fn a_refused_listing_says_its_errno() {
-    let said = |status, told| {
-        String::from_utf8(cannot_access(b"/toolchains/x/", status_words(status, told)))
+    let said = |status: i32| {
+        String::from_utf8(cannot_access(b"/toolchains/x/", status_words(status))).expect("utf-8")
     };
-    let said = |status: i32, told: &'static str| said(status, told).expect("utf-8");
-    assert_eq!(
-        said(-2, "not found"),
-        "ls: cannot access '/toolchains/x': No such file or directory"
-    );
-    assert_eq!(said(-20, "not a directory"), "ls: cannot access '/toolchains/x': Not a directory");
-    assert_eq!(
-        said(-5, "input/output error"),
-        "ls: cannot access '/toolchains/x': input/output error"
-    );
-    assert_eq!(said(-11, "try again"), "ls: cannot access '/toolchains/x': try again");
+    assert_eq!(said(-2), "ls: cannot access '/toolchains/x': No such file or directory");
+    assert_eq!(said(-20), "ls: cannot access '/toolchains/x': Not a directory");
+    assert_eq!(said(-5), "ls: cannot access '/toolchains/x': Input/output error");
+    assert_eq!(said(-11), "ls: cannot access '/toolchains/x': Resource temporarily unavailable");
+    assert_eq!(said(-13), "ls: cannot access '/toolchains/x': Permission denied");
 }
 
-/// The listing is asked once, with its errno kept, and no stat after it.
 #[test]
 fn a_refused_listing_is_read_from_its_errno() {
     let list = include_str!("../../../capsule_terminal/src/command/builtin/fs/ls_list.rs");
     assert!(list.contains("vfs::list_paths_why(owner, base)"));
-    assert!(list.contains("ListFail::Status(status) => status_words(status, vfs::errmsg(status)),"));
+    assert!(list.contains("ListFail::Status(status) => status_words(status),"));
+    assert!(list.contains("ListFail::Local(told) => told_words(told, vfs::errmsg),"));
     assert!(!list.contains("vfs::lookup") && list.contains("state.last_status = 2;"));
 }

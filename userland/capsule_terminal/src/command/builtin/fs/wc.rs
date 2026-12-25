@@ -40,7 +40,7 @@ pub fn wc(state: &mut State, argv: &[&[u8]]) {
     let many = parsed.operands.len() > 1;
     let mut total = [0u64; 3];
     for file in &parsed.operands {
-        let Some(bytes) = slurp(state, file) else { continue };
+        let Some(bytes) = slurp(state, b"wc", file) else { continue };
         let counts = [
             bytes.iter().filter(|&&b| b == b'\n').count() as u64,
             word_count(&bytes),

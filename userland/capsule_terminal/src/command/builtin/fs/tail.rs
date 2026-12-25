@@ -29,7 +29,7 @@ pub fn tail(state: &mut State, argv: &[&[u8]]) {
         Err(e) => return Output::new(&mut state.scrollback).writeln(&e),
     };
     for (i, file) in files.iter().enumerate() {
-        let Some(bytes) = slurp(state, file) else { continue };
+        let Some(bytes) = slurp(state, b"tail", file) else { continue };
         let lines = lines_of(&bytes);
         let mut out = Output::new(&mut state.scrollback);
         if files.len() > 1 {

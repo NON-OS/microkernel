@@ -28,7 +28,12 @@ pub fn sized(n: usize) -> Vec<u8> {
 
 /// A State in the home directory, its pid already resolved.
 pub fn state() -> State {
-    State { scrollback: Scrollback::default(), cwd: Cwd::new(), owner_pid: TERMINAL_PID }
+    State {
+        scrollback: Scrollback::default(),
+        cwd: Cwd::new(),
+        owner_pid: TERMINAL_PID,
+        vars: vec![(b"HOME".to_vec(), b"/home/nonos".to_vec())],
+    }
 }
 
 /// The rows a printer that pushes each line of `data` leaves.

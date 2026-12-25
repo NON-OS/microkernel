@@ -20,10 +20,18 @@
 mod caller;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/cat.rs"]
 pub mod cat;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/cd.rs"]
+pub mod cd;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/fs_said.rs"]
+mod fs_said;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/read_file.rs"]
 mod read_file;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/rm.rs"]
+pub mod rm;
 
 #[path = "fs_tests.rs"]
 mod fs_tests;
+#[path = "said_tests.rs"]
+mod said_tests;
 
 pub(super) use caller::{abspath, pid};

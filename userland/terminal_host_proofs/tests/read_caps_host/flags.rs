@@ -17,32 +17,42 @@
 //! Host stand-in for the terminal's command/flags, as cat calls it.
 
 // Replaces command/flags, whose builder and accessors for valued and word
-// flags cat never calls. cat's table is `-n` alone: this takes a leading
-// `-n` and passes every other word as an operand, as the real parser does
-// for that table.
+// flags cat and rm never call. Their tables are single-letter flags alone:
+// this takes the leading words of those letters, `-n` or `-rf`, and passes
+// every other word as an operand, as the real parser does for such a table.
 use alloc::vec::Vec;
 
-pub struct Spec;
+pub struct Spec {
+    bools: Vec<u8>,
+}
 
 impl Spec {
-    pub fn new(_name: &[u8], _bools: &[u8]) -> Self {
-        Spec
+    pub fn new(_name: &[u8], bools: &[u8]) -> Self {
+        Spec { bools: bools.to_vec() }
     }
 }
 
 pub struct Parsed<'a> {
     pub operands: Vec<&'a [u8]>,
-    numbered: bool,
+    set: Vec<u8>,
 }
 
 impl Parsed<'_> {
     pub fn has(&self, flag: u8) -> bool {
-        flag == b'n' && self.numbered
+        self.set.contains(&flag)
     }
 }
 
-pub fn parse<'a>(_spec: &Spec, args: &[&'a [u8]]) -> Result<Parsed<'a>, Vec<u8>> {
-    let numbered = args.first() == Some(&&b"-n"[..]);
-    let operands = args[usize::from(numbered)..].to_vec();
-    Ok(Parsed { operands, numbered })
+pub fn parse<'a>(spec: &Spec, args: &[&'a [u8]]) -> Result<Parsed<'a>, Vec<u8>> {
+    let mut set = Vec::new();
+    let mut at = 0;
+    while let Some(word) = args.get(at) {
+        let Some(letters) = word.strip_prefix(b"-").filter(|l| !l.is_empty()) else { break };
+        if !letters.iter().all(|c| spec.bools.contains(c)) {
+            break;
+        }
+        set.extend_from_slice(letters);
+        at += 1;
+    }
+    Ok(Parsed { operands: args[at..].to_vec(), set })
 }

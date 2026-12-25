@@ -25,6 +25,7 @@ mod cd;
 mod cp;
 mod filter_file;
 mod find;
+mod fs_said;
 mod glob;
 mod glob_dir;
 mod grep;

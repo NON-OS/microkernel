@@ -37,7 +37,7 @@ pub fn cat(state: &mut State, argv: &[&[u8]]) {
     let mut seq = 0u64;
     for arg in parsed.operands {
         /* Whole or not at all: slurp refuses a file past what it reads. */
-        let Some(bytes) = slurp(state, arg) else { continue };
+        let Some(bytes) = slurp(state, b"cat", arg) else { continue };
         let mut out = Output::new(&mut state.scrollback);
         for line in bytes.split(|&b| b == b'\n') {
             if !number {

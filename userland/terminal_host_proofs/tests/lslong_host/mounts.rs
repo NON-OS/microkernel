@@ -40,8 +40,14 @@ pub mod ls_num;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/ls_total.rs"]
 pub mod ls_total;
 
+#[path = "../../../capsule_terminal/src/command/builtin/fs/fs_said.rs"]
+pub mod fs_said;
+
 #[path = "../../../capsule_terminal/src/command/builtin/fs/ls_missing.rs"]
 pub mod ls_missing;
+
+#[path = "../../../app_skeleton/src/clients/vfs/errmsg.rs"]
+pub mod errmsg;
 
 #[path = "../../../capsule_terminal/src/command/builtin/fs/ls_flags.rs"]
 pub mod ls_flags;
