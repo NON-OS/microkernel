@@ -53,6 +53,7 @@ work, but no recorded booted run says so yet.
 | See in Settings, under Displays, whether a graphics card draws the desktop or the processor does | not booted |
 | In Settings, go back a section with Shift+Tab, on the Wi-Fi and Bluetooth pages too, and reach the search field with Ctrl+F or / | not booted |
 | See a picture that cannot be read as a plain grey box in its place, and text in a font that cannot be read drawn in the built-in face, instead of an app failing | not booted |
+| See a window that asks to be bigger than the screen, draws nothing, or sends updates faster than the screen can show them said so in plain words along the bottom of its frame, drawn by the desktop and not by the app, with every other window still drawn each frame | not booted |
 
 ## Files and the browser
 
@@ -174,6 +175,7 @@ test image ([what still needs a booted run](booted-run-list.md)).
 | The first frame of the desktop after login | timed by `tools/app-start/run.sh` on one core at 1920x1080, the median of seven runs: from 5702 to 3482 us cold and from 6252 to 2219 us warm, with the same pixels (`desktop_screen_proofs` tests `first_frame` and `start_time`) | not booted |
 | Bluetooth left idle | an idle controller wakes the driver once a second, not four times, and a quiet link is looked at about 125 times a second, not 1000, with no report kept waiting (`bt_usb_proofs` tests `an_idle_controller_wakes_once_a_second_and_still_stops_within_one` and `a_quiet_second_is_an_eighth_of_the_looks`) | not booted |
 | Tor left idle | once Tor is up with nothing to carry, its loop wakes once a second, 60 times a minute instead of 300, and a request still wakes it at once; anything opening or in flight keeps its shorter wait (`net_anon_proofs` tests `a_settled_minute_wakes_sixty_times_not_three_hundred` and `anything_opening_or_in_flight_keeps_its_wait`) | not booted |
+| A window that floods the desktop | on one thread on the host, a thousand updates of a 1280x720 window ahead of an update from another app: the other is shown after 5 passes and 2.2 ms, not 63 passes and 23.6 ms, with the same last frame, and a flood of 600 small changes loses none of them (`compositor_proofs` tests `a_flood_ahead_of_another_programs_commit_is_passed_in_one_frame` and `a_flood_of_small_changes_loses_none_of_them`) | not booted |
 | The kernel and 13 capsules built twice | from one clean checkout on one build machine, every file the same ([reproducibility](reproducibility.md)) | not booted |
 | 24 host crates built twice with their test programs, 10 of them again after their changes, and 57 proof crates changed since then | every file the same ([reproducibility](reproducibility.md)) | not booted |
 | The whole image built twice | not shown yet: the last two builds compared differed in 136 bytes, and both causes are fixed since but not built twice again ([reproducibility](reproducibility.md)) | not booted |
@@ -185,6 +187,8 @@ test image ([what still needs a booted run](booted-run-list.md)).
 - With a second display connected, the full-screen button of a window
   covers both displays.
 - If firmware tables fail to load, nothing on screen says so yet.
+- The note the desktop draws in the frame of a window that does not keep
+  to the rules grows with the screen, but does not follow Text size yet.
 - On Intel graphics, a second display whose details cannot be read stays
   dark on a safe mode; only the first is lit.
 - An unsupported USB device shows no message yet: the drive service does
@@ -224,7 +228,7 @@ test image ([what still needs a booted run](booted-run-list.md)).
   notices a change, and once a minute besides.
 - With Settings open on Appearance, the Brightness row follows the
   brightness keys up to a second later: the page reads the level once a
-  second, as nothing tells it of a key. Each key's own notice says the
+  second, as nothing tells it of a key. The notice of each key says the
   level at once (`capsule_settings_proofs` test
   `a_hundred_presses_are_each_the_level_the_row_shows_a_tick_later`).
 - An app can be sent through Nym or Tor on its own, but not set to Direct or
