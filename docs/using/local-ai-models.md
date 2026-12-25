@@ -75,4 +75,4 @@ A model is kept on the data volume. The kernel seals every sector of it with Cha
 
 ## What reads a model file
 
-`qwenchat` reads a model with the GGUF loader of llama.cpp itself, inside the Linux personality ([`userland.nix:117-118`](../../tools/nix/userland.nix#L117-L118 "qwenchat")). Only a file whose SHA-256 is the pin reaches it. The strict GGUF header reader in the source tree is used by no capsule in this release.
+`qwenchat` reads a model with the GGUF loader of llama.cpp itself, inside the Linux personality ([`tools/nix/userland.nix:120-121`](../../tools/nix/userland.nix#L120-L121 "qwenchat")). Only a file whose SHA-256 is the pin reaches it. The strict GGUF header reader in the source tree is used by no capsule in this release.

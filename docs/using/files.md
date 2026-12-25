@@ -15,11 +15,11 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 
 ## What Files shows
 
-Files (`app.file_manager`) browses the file store and nothing else ([`sidebar_model.rs:72`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L72 "Home")). Its sidebar has:
+Files (`app.file_manager`) browses the file store and nothing else ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:74`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L74 "Home")). Its sidebar has:
 
 - Home, Recents and Tags. Recents lists the files you opened, from the file store access journal ([`journal.rs:43`](../../userland/capsule_vfs/src/store/fdtable/journal.rs#L43 "journal_list")).
 - Favourites, the entries you pinned with `f` ([`event_actions.rs:39`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L39 "toggle_favorite")).
-- Places: Downloads (`/downloads/`), Root (`/`), Documents (`/docs/`) and Capsules (`/capsules/`) ([`sidebar_model.rs:36`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L36 "Root")). A fresh boot does not make `/downloads/` and no app saves into it, so Downloads shows an empty folder ([`sidebar_model.rs:31`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L31 "DOWNLOADS")). The Browser saves its downloads in `/home/Downloads` ([`save_dl.rs:27`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L27 "DIR")), and Music keeps its downloads in `/home/nonos/music` ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")).
+- Places: Downloads (`/downloads/`), Root (`/`), Documents (`/docs/`) and Capsules (`/capsules/`) ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:38`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L38 "Root")). A fresh boot does not make `/downloads/` and no app saves into it, so Downloads shows an empty folder ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:33`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L33 "DOWNLOADS")). The Browser saves its downloads in `/home/Downloads` ([`userland/capsule_browser/src/browser/shell/save_dl.rs:28`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L28 "DIR")), and Music keeps its downloads in `/home/nonos/music` ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")).
 - At the foot, the drive card, labelled `NØNOS Drive` ([`sidebar_storage.rs:38`](../../userland/capsule_file_manager/src/fm/sidebar_storage.rs#L38 "DRIVE")). Its bar counts file slots in use, not bytes, because the store reports no byte ceiling to divide by ([`sidebar_usage.rs:27`](../../userland/capsule_file_manager/src/fm/sidebar_usage.rs#L27 "fill_pct")).
 
 What a fresh boot holds:
