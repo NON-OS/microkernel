@@ -76,6 +76,8 @@ pub const NOT_JOINED: &str = "Not joined";
 /// under it.
 pub const NET_GONE: &str = "Network lost";
 pub const NET_GONE_NOTE: &str = "Out of range or turned off; join again once it is back";
+/// Said instead for a saved network, which is joined again on its own.
+pub const NET_GONE_BACK: &str = "Out of range or turned off; it joins again once it is back";
 
 /// The network joined has gone: the driver's link is down and ended on its
 /// own (the access point left or went unheard), not by a leave. A driver
@@ -96,6 +98,7 @@ pub fn join_note(state: &State) -> Option<&'static str> {
             Some(WEAK_UNHEARD)
         }
         WifiConnect::Failed(r) => Some(failed_line(&r)),
+        WifiConnect::Connected if lost(state) && state.wifi.rejoins() => Some(NET_GONE_BACK),
         WifiConnect::Connected if lost(state) => Some(NET_GONE_NOTE),
         _ => None,
     }

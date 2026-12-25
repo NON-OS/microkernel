@@ -52,6 +52,7 @@ pub fn refresh_wifi_status(state: &mut State) {
         clear_list(state);
     }
     state.wifi.link = driver.and_then(|d| d.link());
+    state.wifi.note_link();
     state.wifi.keeps = keeps_state();
     state.wifi.remember &= state.wifi.keeps;
     state.wifi_diag.datapath = driver_datapath();
