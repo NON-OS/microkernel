@@ -69,10 +69,13 @@ Files works with the mouse and with single keys. Press `?` for the key list; any
 | `t` | Tag or untag. ([`event_browse.rs:46`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L46 "Tag")) |
 | `s` | Sort by name, size, date or type in turn. ([`event_actions.rs:42`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L42 "code")) |
 | `/` | Filter; type to search. ([`event_modes.rs:23`](../../userland/capsule_file_manager/src/fm/event_modes.rs#L23 "code")) |
-| `Esc` | Close the window. |
+| `Esc` | Close the window. While a large file is being copied, cancel the copy instead. ([`app.rs:63`](../../userland/capsule_file_manager/src/fm/app.rs#L63 "KEY_ESC")) |
 
 - Search finds files by name and by content. Content matching skips files over 1 MiB and binary files, which are still matched by name ([`search.rs:71`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L71 "SEARCH_MAX_FILE_BYTES")).
 - The undo button of the header reverses a new file, new folder, rename, permission change, paste, move or duplicate, and says whether all, part or none of it was put back ([`userland/capsule_file_manager/src/fm/event_undo.rs:29`](../../userland/capsule_file_manager/src/fm/event_undo.rs#L29 "undo")).
+- A copy of one file of 8 MiB or more is made a part at a time, and the footer says how far it has got, as in `Copying 1.2 GB of 4.0 GB` ([`copy_job.rs:48`](../../userland/capsule_file_manager/src/fm/copy_job.rs#L48 "LARGE"), [`copy_job.rs:142`](../../userland/capsule_file_manager/src/fm/copy_job.rs#L142 "words")). The window goes on answering while it runs.
+- Before such a copy starts, Files checks the room left on the disk. If the file does not fit, it says `Not enough room for this copy` and writes nothing ([`copy_job.rs:50`](../../userland/capsule_file_manager/src/fm/copy_job.rs#L50 "NO_ROOM")).
+- `Esc`, or closing the window, cancels the copy. A disk that fills part way through also ends it. Either way the part already written is removed, so no half copy is left ([`copy_vfs.rs:47`](../../userland/capsule_file_manager/src/fm/copy_vfs.rs#L47 "remove")). A finished copy can be undone like any paste.
 - A delete cannot be undone. There is no trash, so a delete also empties the undo list ([`prompt_run_op.rs:65`](../../userland/capsule_file_manager/src/fm/prompt_run_op.rs#L65 "trash")).
 - A folder whose listing failed shows `Files are not available` with the reason, never an empty folder ([`listing_state.rs:29`](../../userland/capsule_file_manager/src/fm/listing_state.rs#L29 "available")).
 

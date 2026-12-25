@@ -19,6 +19,8 @@ mod browse_hit;
 mod chip;
 mod clipboard;
 mod clipboard_paste;
+mod copy_job;
+mod copy_vfs;
 mod crumbs;
 mod disk;
 mod duplicate;
