@@ -33,6 +33,7 @@ use nonos_toolkit::widgets::text;
 use settings_screen_proofs::bluetooth::panel::{failed_line, status, Reach, Request};
 use settings_screen_proofs::settings::schema::rows::BtLive;
 use settings_screen_proofs::settings::section::Section;
+use settings_screen_proofs::settings::state::power_radio::{BT_SAVING, SAVING_OFF, WIFI_SAVING};
 use settings_screen_proofs::settings::state::wifi::refusal::{RADIO_OFF, SWITCH_OFF};
 use settings_screen_proofs::settings::state::{store_value, FieldValue, State};
 use settings_screen_proofs::settings::ui::live_bt::{bt, bt_pill, RADIO_OFF as BT_RADIO_OFF};
@@ -101,7 +102,8 @@ fn failure_lines_fit() {
 }
 
 /// What the Wi-Fi and Bluetooth pages say with a radio off, and how to
-/// turn it on, each whole in its value at the usual text.
+/// turn it on, and what each does on a low battery, each whole in its value
+/// at the usual text.
 fn radio_off_lines_fit() {
     let half = note_w(general(1).win_w) / 2;
     let px = scale().font(TextRole::Body.px());
@@ -109,7 +111,7 @@ fn radio_off_lines_fit() {
     off.bt.link = Some(Link { state: IDLE, flags: 0, place: 0 });
     let bt_off = status(&off.bt).0;
     assert_eq!(bt_off, "Off; S turns it on");
-    for line in [SWITCH_OFF, RADIO_OFF, bt_off] {
+    for line in [SWITCH_OFF, RADIO_OFF, bt_off, SAVING_OFF, WIFI_SAVING, BT_SAVING] {
         let w = text::width(line, px);
         assert!(w <= half, "{line:?} is {w} px, the value has {half}");
     }

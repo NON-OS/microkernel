@@ -1,6 +1,6 @@
 # Join errors
 
-The `Last join` row [`wifi.rs:32`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Last join") reads `Not joined` after a join that failed, and says under it the driver answer [`live_wifi.rs:73`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L73 "Not joined"):
+The `Last join` row [`wifi.rs:34`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L34 "Last join") reads `Not joined` after a join that failed, and says under it the driver answer [`live_wifi.rs:73`](../../../userland/capsule_settings/src/settings/ui/live_wifi.rs#L73 "Not joined"):
 
 | Line | Code | What it means |
 |---|---:|---|
