@@ -128,6 +128,7 @@ These keys go to the desktop shell whatever window has focus:
 | Volume Up, Volume Down | Steps the master volume by 5 out of 100 and shows a notice such as `Volume 45%`. See [Sound and media](audio.md). |
 | Mute | Mutes or unmutes, and shows `Muted` or the level. |
 | Power | Asks `Power off and wipe memory?`; Power Off wipes memory and turns the machine off. |
+| Lid closed, lid opened | Closing the lid turns the screen off and shows `Lid closed: screen off, computer still running`. NØNOS has no sleep, so the computer keeps running. Opening the lid brings the screen back with every window where it was, and shows the same notice again. With `Lock when the lid closes` on in Settings and a passphrase set, the screen is locked first. |
 
 One more chord never reaches a window: `Ctrl+Alt+Space` cycles the keyboard layout inside the keyboard driver. See [Keyboard layouts](keyboard-layouts.md).
 
