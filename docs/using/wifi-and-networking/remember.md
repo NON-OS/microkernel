@@ -11,7 +11,7 @@ At boot, `net.core` scans and joins the first saved network in range. A network 
 
 ## What the status shows
 
-The `Status` row on the Wi-Fi page [`wifi.rs:32`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L32 "Status") reads:
+The `Status` row on the Wi-Fi page [`wifi.rs:33`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L33 "Status") reads:
 
 | Line | Meaning |
 |---|---|

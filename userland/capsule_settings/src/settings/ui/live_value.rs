@@ -20,6 +20,7 @@ use crate::settings::state::clock;
 use crate::settings::state::machine_key::said;
 use crate::settings::state::nym_cover::{self, NymCover};
 use crate::settings::state::power;
+use crate::settings::state::power_radio;
 use crate::settings::state::State;
 
 use super::build_info::{ARCHITECTURE, GIT_SHA, TOOLCHAIN, VERSION};
@@ -63,6 +64,16 @@ pub fn resolve(state: &State, live: Live) -> (ValBuf, Tone) {
         Live::Sleep => text(&mut b, power::SLEEP),
         Live::Airplane => text(&mut b, power::AIRPLANE_VALUE),
         Live::Lid => text(&mut b, power::LID),
+        Live::WifiSaving => {
+            let (words, tone) = power_radio::wifi_saving(state.battery);
+            b.push_str(words);
+            tone
+        }
+        Live::BtSaving => {
+            let (words, tone) = power_radio::bt_saving(state.battery);
+            b.push_str(words);
+            tone
+        }
         Live::AudioOutput => {
             let (words, tone, _) = audio_output::said(state.audio_output);
             b.push_str(words);

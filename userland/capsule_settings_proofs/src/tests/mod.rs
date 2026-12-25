@@ -18,6 +18,7 @@
 //! the crate root.
 
 mod access_page_tests;
+mod battery_saving_tests;
 mod card_text_break_tests;
 mod card_text_tests;
 mod edit_wipe_tests;

@@ -39,7 +39,7 @@ Bluetooth at all: both drop `radioFeatures` ([`config.nix:72`](../../tools/nix/c
 - [ ] A BLE keyboard (one that pairs by passkey): put it in pairing mode,
       press P on the page. The Asks row shows `Type NNNNNN on it, then
       its Enter`; type those six digits on the keyboard and Enter. The log
-      shows `bt-usb: connected` ([`run/links.rs:70`](../../userland/capsule_driver_bt_usb/src/run/links.rs#L70 "say")), `paired` ([`paired.rs:29`](../../userland/capsule_driver_bt_usb/src/link/paired.rs#L29 "say")), `bond kept` ([`userland/capsule_driver_bt_usb/src/run/env.rs:45`](../../userland/capsule_driver_bt_usb/src/run/env.rs#L45 "say")), `HID ready:
+      shows `bt-usb: connected` ([`run/links.rs:81`](../../userland/capsule_driver_bt_usb/src/run/links.rs#L81 "say")), `paired` ([`paired.rs:29`](../../userland/capsule_driver_bt_usb/src/link/paired.rs#L29 "say")), `bond kept` ([`userland/capsule_driver_bt_usb/src/run/env.rs:45`](../../userland/capsule_driver_bt_usb/src/run/env.rs#L45 "say")), `HID ready:
       keyboard` ([`att.rs:60`](../../userland/capsule_driver_bt_usb/src/link/att.rs#L60 "say")), and no digits. Type in the Terminal: the letters appear.
       The Paired devices row reads `Paired with a passkey or number
       checked`, `Connected, battery N%`.
