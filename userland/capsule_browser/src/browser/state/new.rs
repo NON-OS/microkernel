@@ -62,6 +62,8 @@ impl State {
             on_own: true,
             group: None,
             serial: SERIAL.fetch_add(1, Ordering::Relaxed),
+            used: 0,
+            unloaded: false,
             title: String::new(),
             visited: None,
             downloaded: None,

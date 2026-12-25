@@ -81,6 +81,10 @@ pub struct State {
      * of the window's life shares. */
     pub group: Option<u8>,
     pub serial: u32,
+    /* When the tab was last in view, by the window's count of switches,
+     * and whether its page was let go to save memory (`tab_unload`). */
+    pub used: u32,
+    pub unloaded: bool,
     /* The committed page's title, which the bookmark star files it under,
      * and the address a load just committed, for the window's visit log. */
     pub title: String,
