@@ -103,6 +103,7 @@ work, but no recorded booted run says so yet.
 |---|---|
 | Be told "No sound device" on a machine with none, on the bar too | not booted |
 | Read and write virtio, NVMe and SATA disks | not booted |
+| Pull out a USB mouse or tablet in the middle of a drag, or while the system is busy, and have no button stay held | not booted |
 | Run the system on 64-bit Arm machines under emulation | not booted |
 
 ## AI on the machine
