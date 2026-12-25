@@ -71,11 +71,22 @@ class Verdict(unittest.TestCase):
         self.assertFalse(verdict([], GOOD)[0], "a row with nothing to judge passes nothing")
 
     def test_conditions_that_cannot_be_judged_are_refused(self):
-        for bad in ("ok", "line:", "line", "none:", "regex:", "regex:(", "summary:x", "liner:x", ""):
+        for bad in ("ok", "line:", "line", "none:", "regex:", "regex:(", "summary:x", "liner:x", "",
+                    "most:", "most:1", "most:1:", "most:0:x", "most:x:y", "most:-1:x", "most::x", "most:1.5:x"):
             with self.assertRaises(JudgeError, msg=bad):
                 check(bad)
-        for good in ("summary", "line:x", "none:FAIL", "regex:a+"):
+        for good in ("summary", "line:x", "none:FAIL", "regex:a+", "most:1:x", "most:12:a:b"):
             check(good)
+
+    def test_most_holds_a_line_to_how_often_it_was_said(self):
+        text = "[ACPI] power battery=no\nother\n[ACPI] power battery=no\n"
+        self.assertEqual(verdict(["most:2:[ACPI] power battery=no"], text), (True, ""))
+        ok, why = verdict(["most:1:[ACPI] power battery=no"], text)
+        self.assertFalse(ok)
+        self.assertIn("printed 2 times, more than 1", why)
+        self.assertEqual(verdict(["most:1:never said"], text), (True, ""), "never said is at most once")
+        self.assertEqual(verdict(["most:1:a:b"], "a:b\n"), (True, ""), "TEXT may hold a colon")
+        self.assertFalse(verdict(["most:1:a:b"], "a:b a:b\n")[0])
 
 
 REF = """SKIP big.lua: not run here

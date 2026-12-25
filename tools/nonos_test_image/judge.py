@@ -26,6 +26,9 @@ they pass, and every condition of the list must hold:
     line:TEXT    TEXT was printed
     regex:RE     RE matches what was printed
     none:TEXT    TEXT was not printed
+    most:N:TEXT  TEXT was printed at most N times (N a whole number, 1 or
+                 more): a line said once is not said again, so a service
+                 that started again, or says a line in a loop, fails
     expected:F   the cases of F, a file of the repository with one
                  PASS, FAIL or SKIP line a case and its SUMMARY (the
                  reference run of the suite), each ran, and every case F
@@ -44,7 +47,7 @@ from nonos_libc_compare import parse
 
 ROOT = Path(__file__).resolve().parents[2]
 SUMMARY = re.compile(r"SUMMARY total (\d+)((?: [a-z]+ \d+)*)")
-KINDS = ("summary", "line", "regex", "none", "expected")
+KINDS = ("summary", "line", "regex", "none", "most", "expected")
 FAILING = ("fail", "crash", "timeout", "unfinished")
 
 
@@ -58,7 +61,9 @@ def check(cond):
     if kind == "summary" and not colon:
         return
     if kind not in KINDS[1:] or not colon or not arg:
-        raise JudgeError(f"{cond!r} is not summary, line:TEXT, regex:RE, none:TEXT or expected:FILE")
+        raise JudgeError(f"{cond!r} is not summary, line:TEXT, regex:RE, none:TEXT, most:N:TEXT or expected:FILE")
+    if kind == "most":
+        most(cond)
     if kind == "expected":
         reference(arg)
     if kind == "regex":
@@ -66,6 +71,15 @@ def check(cond):
             re.compile(arg)
         except re.error as e:
             raise JudgeError(f"{cond!r}: {e}") from None
+
+
+def most(cond):
+    """(N, TEXT) of a `most:N:TEXT` condition; JudgeError when N is not a
+    whole number of 1 or more or TEXT is empty."""
+    n, colon, text = cond.partition(":")[2].partition(":")
+    if not colon or not text or not n.isdigit() or int(n) < 1:
+        raise JudgeError(f"{cond!r} is not most:N:TEXT with N a whole number of 1 or more")
+    return int(n), text
 
 
 def summary(text):
@@ -141,6 +155,10 @@ def verdict(conds, text):
             why = None if re.search(arg, text) else f"nothing printed matches {arg!r}"
         elif kind == "none":
             why = f"{arg!r} was printed" if arg in text else None
+        elif kind == "most":
+            n, said = most(cond)
+            times = text.count(said)
+            why = f"{said!r} was printed {times} times, more than {n}" if times > n else None
         else:
             why = f"{cond!r} is no condition"
         if why:
