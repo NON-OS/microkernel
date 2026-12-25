@@ -170,6 +170,13 @@ test image ([what still needs a booted run](booted-run-list.md)).
   not learn that the stick driver refused it, so Files shows nothing.
 - The machine cannot sleep to memory and wake again: there is no suspend
   ([platform rulings](../../hardware/platform-rulings.md)).
+- On a machine with no IOMMU in service, NØNOS starts only once DMA
+  protection is set off in the boot menu, and then only the boot disk and
+  the display run: USB, the network, Wi-Fi and sound stay off
+  ([platform coverage](../../hardware/coverage-platform.md); the rule is
+  [`src/hardware/broker/confine/unconfined_rule.rs:50`](../../../src/hardware/broker/confine/unconfined_rule.rs#L50 "admits"),
+  held by the `kernel_proofs` tests `no_other_bus_master_goes_unconfined`
+  and `the_first_display_controller_goes_unconfined_in_its_own_slot`).
 - When a Nym exit goes silent after a page was asked for, the browser does
   not ask again through another exit on its own: reload the page.
 - A tab unloaded to save memory loads its page again when it is shown, so
