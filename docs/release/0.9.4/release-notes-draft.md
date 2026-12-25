@@ -52,6 +52,7 @@ work, but no recorded booted run says so yet.
 | See what each site keeps, in plain words | not booted |
 | See a look-alike web address spelled out, so it cannot pass for another | not booted |
 | Read the address bar of the browser whole at the largest text size | not booted |
+| Keep up to ten tabs open: when memory is short, a tab out of view is let go and loads again in place when shown, saying so, and an eleventh tab is refused in words | not booted |
 | Read why a certificate was refused, or that the security of a site can't be checked when its secure connection failed, and why a download failed and what to do | not booted |
 | Be told on a boot that keeps nothing that downloads will go when it ends | not booted |
 | Be told what to do when Tor or Nym is not up | not booted |
@@ -71,6 +72,8 @@ work, but no recorded booted run says so yet.
 | Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
 | Open a folder of thousands of files in Files and see every name, read a page at a time, with the tags of the files kept | not booted |
+| Have the key of an encrypted volume cleared from memory however the volume closes, on an error too | not booted |
+| Search in Files and see each result as it is found, and stop the search with Esc, keeping what it found | not booted |
 
 ## Networks and wireless
 
@@ -111,6 +114,8 @@ work, but no recorded booted run says so yet.
 |---|---|
 | Run x86-64 and 64-bit Arm Linux programs | not booted |
 | Give a Linux program the network only when the system grants it | not booted |
+| Have a program that waits for typing, for room on a full screen or for a connection sleep while it waits, instead of keeping a processor busy | not booted |
+| Have a program told it is out of memory, and able to ask again, when its input, output or messages need more room than the system has spare | not booted |
 | Run Zig, Embedded Swift, JavaScript, Lua, OCaml and Haskell programs as native programs | not booted |
 | Run Go programs as native programs | not booted |
 | Run C, Python, Java and Kotlin programs as native programs | not booted |
