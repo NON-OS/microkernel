@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https:#www.gnu.org/licenses/>.
+
+"""Key-to-screen time on an idle desktop and during big writes, and what a
+disk says when it fills.
+
+    tools/nonos-key-latency --image BEFORE.img --image AFTER.img --out DIR
+        [--samples 20] [--writes 12] [--per-write 10] [--lines 400000]
+        [--smp 1] [--timeout 10] [--qemu-arg ARG ...]
+
+Each image is booted headless (nix run .#qemu, as tools/nonos-drive does)
+on --smp CPUs with a fresh data disk, and walked through setup to the
+Terminal's console as every booted row is (nonos_test_image), but in the
+kept mode, so a keep goes to the disk. The disk is the machine's own; give
+--qemu-arg=--lane --qemu-arg=data=nvme or data=ahci for those, and
+--qemu-arg=--data-throttle --qemu-arg=BYTES_PER_S for a slow disk.
+
+The key timed is Super+Space, which the desktop shell answers over any
+window (nonos_drive/key_latency.py says how a new screen is told from the
+idle one). --samples keys are timed on the idle desktop. Then --writes times
+a file of --lines numbered lines is written and kept (nox keep, one big
+store write each), and --per-write keys are timed while each keep runs. The
+writes stop early once vfs says the disk is full.
+
+For each image it prints both phases' median, 95th percentile and longest
+time, the keys that brought no new screen within --timeout seconds, how
+many store writes landed, and whether the disk said it was full;
+DIR/<n>/serial.log keeps the log. A screen dump takes QEMU some
+milliseconds, which sets the finest time it can tell; the report gives it.
+Run it on an image before a change and one after it to measure the change.
+It needs QEMU and nix, so it runs where images are built.
+"""
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+sys.path.insert(0, str(ROOT / "tools"))
+from qmp import Qmp  # noqa: E402
+from nonos_drive import burst, machine  # noqa: E402
+from nonos_drive import key_latency as k  # noqa: E402
+from nonos_drive.step import run  # noqa: E402
+from nonos_test_image.walk import prelude  # noqa: E402
+
+QMP = ROOT / "target/qemu/qmp.sock"
+
+
+def dump(q, path):
+    """One screen as QEMU has it, and how long the dump took."""
+    began = time.monotonic()
+    reply = q.cmd("screendump", filename=str(path), format="ppm")
+    if "error" in reply:
+        raise RuntimeError(f"QEMU refused a screen dump: {reply['error']}")
+    return path.read_bytes(), time.monotonic() - began
+
+
+def time_key(q, scratch, timeout, dumps):
+    """Time Super+Space to the first new screen, then take the launcher down
+    and wait for an idle screen; the milliseconds, or None for no new
+    screen within `timeout`. Each dump's time is added to `dumps`."""
+    seen = set()
+    for _ in range(3):
+        frame, took = dump(q, scratch)
+        seen.add(k.digest(frame))
+        dumps.append(took)
+    began = time.monotonic()
+    q.key(*k.CHORD)
+    ms = None
+    while time.monotonic() - began < timeout:
+        frame, took = dump(q, scratch)
+        dumps.append(took)
+        if k.first_new(seen, [frame]) == 0:
+            ms = (time.monotonic() - began) * 1000
+            break
+    q.key(*k.CHORD)
+    settle = time.monotonic()
+    while time.monotonic() - settle < timeout:
+        if k.digest(dump(q, scratch)[0]) in seen:
+            break
+        time.sleep(0.2)
+    return ms
+
+
+def phase(q, scratch, count, timeout, dumps):
+    times, missed = [], 0
+    for _ in range(count):
+        ms = time_key(q, scratch, timeout, dumps)
+        if ms is None:
+            missed += 1
+        else:
+            times.append(ms)
+    return times, missed
+
+
+def one(a, image, out):
+    out.mkdir(parents=True, exist_ok=True)
+    serial = out / "serial.log"
+    serial.write_text("")
+    scratch = out / "screen.ppm"
+    QMP.unlink(missing_ok=True)
+    args = ["--smp", str(a.smp), *a.qemu_arg] + ([] if "--fresh" in a.qemu_arg else ["--fresh"])
+    qemu = machine.start(ROOT, image, out, serial, args)
+    dumps = []
+    try:
+        q = Qmp(str(QMP), wait=600)
+        steps = k.kept(burst.prelude_steps((ROOT / burst.PRELUDE).read_text()))
+        status, at, reason = prelude(q, steps, str(out), str(serial), run)
+        if status != "pass":
+            print(f"{image}: the walk to the console stopped at step {at + 1} ({steps[at]}): {reason}")
+            q.quit()
+            return None
+        for s in ("type:mkdir /docs", "key:ret", "wait:3"):
+            run(q, s, out, str(serial))
+        idle = phase(q, scratch, a.samples, a.timeout, dumps)
+        busy_times, busy_missed, writes = [], 0, 0
+        for i in range(a.writes):
+            for s in k.write_steps(i, a.lines):
+                run(q, s, out, str(serial))
+            writes += 1
+            t, m = phase(q, scratch, a.per_write, a.timeout, dumps)
+            busy_times += t
+            busy_missed += m
+            if k.FULL in serial.read_text(errors="replace"):
+                break
+        q.quit()
+    finally:
+        machine.stop(qemu)
+    log = serial.read_text(errors="replace")
+    return {"idle": k.summary(*idle), "busy": k.summary(busy_times, busy_missed), "writes": writes,
+            "landed": log.count(k.LANDED), "full": k.FULL in log, "panic": "panicked at" in log,
+            "dump_ms": 1000 * k.percentile(dumps, 50) if dumps else None}
+
+
+def report(image, r):
+    if r is None:
+        return
+    print(f"{image}:")
+    print("  " + k.said("idle desktop", r["idle"]))
+    print("  " + k.said(f"during {r['writes']} big write(s)", r["busy"]))
+    print(f"  {r['landed']} store writes landed; the disk "
+          + ("said it was full" if r["full"] else "never said it was full"))
+    if r["dump_ms"] is not None:
+        print(f"  a screen dump took {r['dump_ms']:.0f} ms (median): no time finer than that is told")
+    if r["panic"]:
+        print("  the kernel panicked: read serial.log")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--image", action="append", required=True)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--samples", type=int, default=20)
+    ap.add_argument("--writes", type=int, default=12)
+    ap.add_argument("--per-write", type=int, default=10)
+    ap.add_argument("--lines", type=int, default=400000)
+    ap.add_argument("--smp", type=int, default=1)
+    ap.add_argument("--timeout", type=float, default=10.0)
+    ap.add_argument("--qemu-arg", action="append", default=[])
+    a = ap.parse_args()
+    for n, image in enumerate(a.image):
+        report(image, one(a, image, a.out / str(n)))
+
+
+if __name__ == "__main__":
+    main()
