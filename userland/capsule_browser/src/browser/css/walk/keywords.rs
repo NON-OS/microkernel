@@ -33,16 +33,18 @@ pub(super) enum Kw {
 /* The keyword `value` is, read for property `name`; None for a value, and
  * for the cases that start value cannot stand for: inherit on a property
  * that does not inherit, initial on one that does. */
+/* Every declaration of every element is asked this as it is styled, and
+ * most values are no keyword: whether the property inherits is looked up
+ * only for the two keywords whose meaning turns on it. */
 pub(super) fn keyword(name: &str, value: &str) -> Option<Kw> {
     let v = value.trim();
-    let inherited = inherits(name);
     match () {
         _ if v.eq_ignore_ascii_case("unset") => Some(Kw::Reset),
         _ if v.eq_ignore_ascii_case("revert") || v.eq_ignore_ascii_case("revert-layer") => {
             Some(Kw::Revert)
         }
-        _ if v.eq_ignore_ascii_case("inherit") && inherited => Some(Kw::Reset),
-        _ if v.eq_ignore_ascii_case("initial") && !inherited => Some(Kw::Reset),
+        _ if v.eq_ignore_ascii_case("inherit") => inherits(name).then_some(Kw::Reset),
+        _ if v.eq_ignore_ascii_case("initial") => (!inherits(name)).then_some(Kw::Reset),
         _ => None,
     }
 }
