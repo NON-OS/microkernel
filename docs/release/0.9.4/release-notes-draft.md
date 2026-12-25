@@ -31,6 +31,7 @@ this page yet.
 | See on the bar when the machine runs hot | not booted |
 | Use high contrast at the largest text size, and read desktop icon names whole, wrapped instead of cut | not booted |
 | Use the volume keys | not booted |
+| See the volume on the bar as a speaker, with its level and a cross when muted, and point at it to read "Volume 45%" or "Muted" | not booted |
 | Press the power button and be asked before the machine powers off | not booted |
 | In the Terminal, bring back the commands of a tab with Up and Down, kept in memory only and never written to the disk | not booted |
 | In the Terminal, complete a file name with Tab from the names in the folder it points into | not booted |
@@ -82,7 +83,7 @@ this page yet.
 
 | What you can do | Booted |
 |---|---|
-| Be told "No sound device" on a machine with none, and why a stream stopped | not booted |
+| Be told "No sound device" on a machine with none, on the bar too, and why a stream stopped | not booted |
 | Read in plain words a battery, lid, brightness or firmware event the machine could not use | not booted |
 | Read and write virtio, NVMe and SATA disks at the rate the release asks | booted, 076b |
 | Run the system on 64-bit Arm machines under emulation | not booted |
@@ -120,6 +121,7 @@ this page yet.
 
 - With a second display connected, the full-screen button of a window
   covers both displays.
+- If firmware tables fail to load, nothing on screen says so yet.
 - The machine cannot sleep to memory and wake again: there is no suspend
   ([platform rulings](../../hardware/platform-rulings.md)).
 - A USB stick cannot be opened in Files: the file store reads only the
