@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use alloc::string::String;
+
 use nonos_app_skeleton::PaintBuffer;
 
 use super::address::{self, Address};
@@ -34,6 +36,7 @@ pub(super) fn paint(state: &State, g: &ToolbarGeom, fb: &mut PaintBuffer) {
         true => (&blank, 0),
         false => (&state.ui.omnibox, state.ui.text_off),
     };
+    let said = network_words();
     let a = Address {
         ed,
         focused: !home && state.ui.kbd == Focus::Omnibox,
@@ -43,14 +46,14 @@ pub(super) fn paint(state: &State, g: &ToolbarGeom, fb: &mut PaintBuffer) {
         truncated: state.ui.truncated,
         route: route_of(state),
         route_lit: state.ui.bar.state(Part::Route),
-        network: network_words(),
+        network: said.as_ref().map(|(long, short)| (long.as_str(), short.as_str())),
         insecure: !home && state.view == View::Page && state.ui.current_url.starts_with("http://"),
     };
     address::paint(fb, g, &a);
 }
 
-/* How the chosen network stands, in the bar's words (net/mixnet/standing.rs). */
-fn network_words() -> Option<(&'static str, &'static str)> {
-    let net = crate::browser::net::mixnet::chosen();
-    standing::words(net, standing::last(net))
+/* How the chosen network stands, in the bar's words, and for how long it
+ * has been connecting (net/mixnet/standing.rs). */
+fn network_words() -> Option<(String, String)> {
+    standing::said(crate::browser::net::mixnet::chosen())
 }

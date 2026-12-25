@@ -17,7 +17,7 @@
 use crate::browser::fetch::net_wire::NetWire;
 use crate::browser::fetch::progress::{status_at, waiting};
 use crate::browser::fetch::run::run;
-use crate::browser::net::mixnet::standing::{note, standing, Standing};
+use crate::browser::net::mixnet::standing::{note, standing, waited, Standing};
 use crate::browser::net::mixnet::{heard, Way};
 use crate::browser::net::Source;
 use crate::browser::omnibox::Change;
@@ -38,8 +38,10 @@ pub(in crate::browser::fetch) fn step(state: &mut State, w: &mut NetWire, until:
         let changed = said
             .and_then(|(net, h)| Some((net, standing(h)?)))
             .is_some_and(|(net, s)| note(net, s));
+        /* While it connects, the bar counts the seconds. */
+        let turned = said.is_some_and(|(net, _)| waited(net, now));
         state.status = status_at(f, now, said.map(|(_, h)| h));
-        if changed {
+        if changed || turned {
             state.mark(Change::Toolbar);
         }
         return false;

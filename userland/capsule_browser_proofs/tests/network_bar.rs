@@ -33,7 +33,7 @@ mod shot;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use capsule_browser_proofs::browser::net::mixnet::standing::{
-    last, note, standing, words, Standing,
+    connecting, last, note, said, seconds, standing, waited, words, Standing,
 };
 use capsule_browser_proofs::browser::net::mixnet::status::{Heard, Progress};
 use capsule_browser_proofs::browser::net::mixnet::Network;
@@ -55,6 +55,12 @@ use shot::Shot;
 const W: i32 = 1280;
 const PAGE: &str = "https://example.org/news";
 static SCALE: Mutex<()> = Mutex::new(());
+/* How each network stands is the process's: one test of it at a time. */
+static STANDING: Mutex<()> = Mutex::new(());
+
+fn one_standing() -> MutexGuard<'static, ()> {
+    STANDING.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 fn at_scale(q: u32) -> MutexGuard<'static, ()> {
     let held = SCALE.lock().unwrap_or_else(PoisonError::into_inner);
@@ -63,7 +69,7 @@ fn at_scale(q: u32) -> MutexGuard<'static, ()> {
 }
 
 /// The toolbar's pixels on Tor with `url`, saying `network`.
-fn bar(url: &str, focused: bool, network: Option<(&'static str, &'static str)>) -> (Vec<u32>, u32) {
+fn bar(url: &str, focused: bool, network: Option<(&str, &str)>) -> (Vec<u32>, u32) {
     let shown = url_shown(url);
     let mut ed = LineEdit::new();
     ed.set(&shown.text);
@@ -104,6 +110,7 @@ fn progress(ready: bool, unavailable: Option<u8>) -> Heard {
 
 #[test]
 fn what_the_proxy_said_is_how_its_network_stands() {
+    let _one = one_standing();
     assert_eq!(standing(progress(true, None)), Some(Standing::Up));
     assert_eq!(standing(progress(false, None)), Some(Standing::Connecting));
     assert_eq!(standing(progress(false, Some(1))), Some(Standing::Stopped));
@@ -131,7 +138,8 @@ fn the_bar_says_what_to_do_and_nothing_once_up() {
         assert!(long.contains(&format!("press {badge} to choose another network")), "{long}");
         assert!(short.ends_with("stopped") && long.len() > short.len());
         let (long, short) = words(net, Some(Standing::Connecting)).unwrap();
-        assert!(long.ends_with("pages load once it is up") && short.ends_with("connecting"));
+        assert!(long.starts_with("Connecting through ") && long.ends_with('\u{2026}'), "{long}");
+        assert!(short.ends_with('\u{2026}') && long.len() > short.len());
         for w in [long, short] {
             assert!(!w.contains("net.") && !w.contains("socks"), "no service names: {w}");
         }
@@ -144,6 +152,9 @@ fn a_stopped_network_is_said_on_the_bar() {
     let stopped = words(Network::Tor, Some(Standing::Stopped));
     let (px, h) = bar(PAGE, false, stopped);
     check("address_tor_stopped", &Shot { w: W as u32, h, px: px.clone() });
+    let counted = connecting(Network::Tor, Some(42)).unwrap();
+    let counted = Some((counted.0.as_str(), counted.1.as_str()));
+    check("address_tor_connecting", &Shot { w: W as u32, h, px: bar(PAGE, false, counted).0 });
     let connecting = words(Network::Tor, Some(Standing::Connecting));
     let none = bar(PAGE, false, None).0;
     assert_ne!(bar(PAGE, false, connecting).0, none, "connecting is said");
@@ -168,7 +179,43 @@ fn the_bar_hears_only_what_a_load_already_asked() {
     assert!(open.contains("note(net, Standing::Stopped);\n            net.absent()"));
     let standing = include_str!("../../capsule_browser/src/browser/net/mixnet/standing.rs");
     assert!(!standing.contains("exchange(") && !standing.contains("ipc_call"), "it asks nothing");
+    assert!(step.contains("let turned = said.is_some_and(|(net, _)| waited(net, now));"));
+    assert!(step.contains("if changed || turned {"), "drawn again as the seconds turn");
     let pill = include_str!("../../capsule_browser/src/browser/paint/toolbar/pill.rs");
-    assert!(pill.contains("standing::words(net, standing::last(net))"));
-    assert!(pill.contains("        network: network_words(),\n"), "the field is given it");
+    assert!(pill.contains("standing::said(crate::browser::net::mixnet::chosen())"));
+    assert!(pill.contains("        network: said.as_ref().map(|(long, short)| (long.as_str(), short.as_str())),\n"), "the field is given it");
+}
+
+/* While Tor connects the bar says for how long, from when the browser
+ * first heard it connecting to when it last heard so: the count stops
+ * when nothing asks, and goes once it is up or stopped. */
+#[test]
+fn the_bar_counts_the_seconds_tor_has_been_connecting() {
+    let _one = one_standing();
+    let tor = Network::Tor;
+    assert_eq!(
+        connecting(tor, Some(23)).unwrap(),
+        ("Connecting through Tor\u{2026} 23 s".into(), "Tor\u{2026} 23 s".into())
+    );
+    assert_eq!(connecting(tor, None).unwrap().0, "Connecting through Tor\u{2026}");
+    assert_eq!(connecting(Network::Direct, Some(1)), None);
+    note(tor, Standing::Up);
+    assert!(!waited(tor, 5_000) && seconds(tor).is_none(), "up: nothing counted");
+    note(tor, Standing::Connecting);
+    assert!(waited(tor, 10_000), "first heard: drawn");
+    assert_eq!(seconds(tor), Some(0));
+    assert!(!waited(tor, 10_600), "the same second");
+    assert!(waited(tor, 11_000), "a second turned");
+    assert!(waited(tor, 33_400));
+    assert_eq!(seconds(tor), Some(23));
+    assert_eq!(said(tor).unwrap().0, "Connecting through Tor\u{2026} 23 s");
+    assert!(!note(tor, Standing::Connecting), "still connecting");
+    assert_eq!(seconds(tor), Some(23), "the count stands until heard again");
+    note(tor, Standing::Stopped);
+    assert_eq!((seconds(tor), said(tor).unwrap().1.as_str()), (None, "Tor stopped"));
+    note(tor, Standing::Connecting);
+    waited(tor, 90_000);
+    assert_eq!(seconds(tor), Some(0), "a new connection counts from its start");
+    note(tor, Standing::Up);
+    assert_eq!(said(tor), None);
 }

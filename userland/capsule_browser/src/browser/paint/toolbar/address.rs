@@ -51,7 +51,7 @@ pub struct Address<'a> {
     pub route: Route,
     pub route_lit: Lit,
     /// How the network stands when it is not up, whole and short.
-    pub network: Option<(&'static str, &'static str)>,
+    pub network: Option<(&'a str, &'a str)>,
     /// Whether the page shown came over plain http.
     pub insecure: bool,
 }
