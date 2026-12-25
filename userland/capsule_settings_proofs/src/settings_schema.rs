@@ -24,6 +24,9 @@ pub mod manifest;
 pub mod schema;
 #[path = "../../capsule_settings/src/settings/section.rs"]
 pub mod section;
+// The sidebar's names, which the sidebar's width is measured from.
+#[path = "../../capsule_settings/src/settings/section_text.rs"]
+pub mod section_text;
 // The hover's geometry, over a stand-in for the panel's state.
 #[path = "settings_state.rs"]
 pub mod state;

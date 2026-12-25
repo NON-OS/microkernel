@@ -1,0 +1,98 @@
+[
+ {
+  "name": "settings-sidebar-fixed-width",
+  "file": "userland/capsule_settings/src/settings/ui/metrics.rs",
+  "old": "        sidebar_w: s.px(SIDEBAR_W).max(widest_entry().saturating_add(s.px(NAV_PAD_X))),",
+  "new": "        sidebar_w: s.px(SIDEBAR_W),",
+  "test": "",
+  "args": [
+   "--test",
+   "sidebar"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-sidebar-width-no-pad",
+  "file": "userland/capsule_settings/src/settings/ui/metrics.rs",
+  "old": "widest_entry().saturating_add(s.px(NAV_PAD_X))",
+  "new": "widest_entry()",
+  "test": "",
+  "args": [
+   "--test",
+   "sidebar"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-nav-never-squeezed",
+  "file": "userland/capsule_settings/src/settings/ui/nav_geom.rs",
+  "old": "    if n * (m.nav_h + gap) <= room {",
+  "new": "    if n * (m.nav_h + gap) <= room || true {",
+  "test": "",
+  "args": [
+   "--test",
+   "sidebar"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-nav-squeeze-early",
+  "file": "userland/capsule_settings/src/settings/ui/nav_geom.rs",
+  "old": "    let room = win_h.saturating_sub(m.nav_top) + gap;",
+  "new": "    let room = win_h.saturating_sub(m.nav_top);",
+  "test": "",
+  "args": [
+   "--test",
+   "settings_hit_scale"
+  ],
+  "crate": "userland/capsule_settings_proofs"
+ },
+ {
+  "name": "settings-nav-no-floor",
+  "file": "userland/capsule_settings/src/settings/ui/nav_geom.rs",
+  "old": "    ((room / n).saturating_sub(gap).max(line), gap)",
+  "new": "    ((room / n).saturating_sub(gap), gap)",
+  "test": "",
+  "args": [
+   "--test",
+   "settings_hit_scale"
+  ],
+  "crate": "userland/capsule_settings_proofs"
+ },
+ {
+  "name": "settings-nav-click-unsqueezed",
+  "file": "userland/capsule_settings/src/settings/ui/nav_geom.rs",
+  "old": "    let (m, (h, gap)) = (metrics(), pitch(win_h));",
+  "new": "    let (m, (h, gap)) = (metrics(), (metrics().nav_h, metrics().nav_gap));",
+  "test": "",
+  "args": [
+   "--test",
+   "settings_hit_scale"
+  ],
+  "crate": "userland/capsule_settings_proofs"
+ },
+ {
+  "name": "settings-nav-painted-unsqueezed",
+  "file": "userland/capsule_settings/src/settings/ui/sidebar.rs",
+  "old": "    let (x, row_h) = (row_x(), pitch(h).0);",
+  "new": "    let (x, row_h) = (row_x(), metrics().nav_h);",
+  "test": "",
+  "args": [
+   "--test",
+   "sidebar"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-nav-row-y-unsqueezed",
+  "file": "userland/capsule_settings/src/settings/ui/nav_geom.rs",
+  "old": "    let (h, gap) = pitch(win_h);\n    metrics().nav_top",
+  "new": "    let (h, gap) = (metrics().nav_h, metrics().nav_gap);\n    metrics().nav_top",
+  "test": "",
+  "args": [
+   "--test",
+   "sidebar"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ }
+]
