@@ -51,7 +51,7 @@ fn copy_and_paste_keys_are_ctrl_shift_c_and_v() {
 fn a_paste_at_the_prompt_runs_nothing_by_itself() {
     let paste = src("event/paste_clipboard.rs");
     let f = body(&paste, "paste_clipboard");
-    assert!(f.contains("plan(&buf[..n], LINE_MAX)"));
+    assert!(f.contains("plan(&buf, LINE_MAX)"));
     assert!(f.contains("Plan::Lines(lines) => super::paste_lines::ask(state, lines)"));
     assert!(f.contains("state.line.paste(&line)"));
     assert!(!f.contains("on_enter") && !f.contains("run_line"));
@@ -126,4 +126,40 @@ fn many_lines_into_a_program_are_asked_about_once() {
     let to = body(&program, "deliver");
     let gate = to.find("if !state.fg_running || !takes_input(state) {").expect("checked again");
     assert!(gate < to.find("send(state").expect("before anything is sent"));
+}
+
+/// A paste is the whole clipboard entry or nothing: the Terminal takes as
+/// much as one entry holds, and a clipboard that says it holds more is
+/// refused whole, never cut, so a paste never ends in part of a command.
+#[test]
+fn a_paste_is_the_whole_clipboard_or_nothing() {
+    let clip = std::fs::read_to_string(alloc::format!(
+        "{}/../capsule_clipboard/src/protocol/limits.rs",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .expect("clipboard limits");
+    assert!(clip.contains("pub const MAX_ENTRY_BYTES: usize = 64 * 1024;"));
+    let prompt = src("event/paste_clipboard.rs");
+    assert!(prompt.contains("pub(super) const PASTE_MAX: usize = 64 * 1024;"));
+    let taken = body(&prompt, "taken");
+    let refused = taken.find("if held > n {").expect("a larger clipboard is refused");
+    assert!(refused < taken.find("buf.truncate(n);").expect("then kept whole"));
+    assert!(taken.contains("nothing was pasted."));
+    assert!(body(&prompt, "paste_clipboard").contains("let buf = match taken() {"));
+    let program = src("event/paste_program.rs");
+    assert!(body(&program, "paste_to_program").contains("super::paste_clipboard::taken()"));
+    for (name, text) in [("paste_clipboard", &prompt), ("paste_program", &program)] {
+        assert!(!text.contains("clipboard_paste("), "{name} reads only through taken");
+    }
+}
+
+/// A paste into a program whose input is full is said, and not echoed.
+#[test]
+fn a_paste_the_program_has_no_room_for_is_said() {
+    let program = src("event/paste_program.rs");
+    assert!(program.contains("\"paste: the program's input is full; nothing was pasted.\""));
+    let to = body(&program, "deliver");
+    assert_eq!(to.matches("if !send(state, &").count(), 2, "raw and line readers both");
+    let sent = to.find("if !send(state, &fx.send) {").expect("a line reader's paste");
+    assert!(sent < to.find("feed_raw(&fx.echo)").expect("echoed after"));
 }

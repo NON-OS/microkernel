@@ -16598,6 +16598,7 @@
    "userland/apps.list",
    "userland/assets/icons",
    "userland/base64",
+   "userland/capsule_clipboard/src/protocol/limits.rs",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/capsule_installer/src/protocol/types.rs",
    "userland/capsule_linux/src/linux/boxed/frames.rs",
