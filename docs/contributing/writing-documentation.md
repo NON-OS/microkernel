@@ -90,7 +90,7 @@ with the specific fact.
   [`src/syscall/abi/tag.rs:23`](../../src/syscall/abi/tag.rs#L23 "tag4").
   `tools/doc_cite` fails the citation when the file is gone, the line is
   past the end, or the line range no longer holds the name, and
-  `tools/doc_cite/doc_cite.py --fix PAGE` moves a citation to where its
+  `python3 tools/doc_cite/doc_cite.py --fix PAGE` moves a citation to where its
   name is now. A bare `path:line` without a name is the older form: still
   checked for range, and refused on a line a unit adds.
 
@@ -100,19 +100,19 @@ you know?" and none of the patterns above appear.
 ## Checks
 
 `nonos-ci/check-docs.sh [base]` fails first when the generated reference
-under `docs/reference/` is stale (`tools/doc_ref/doc_ref.py --check`) or when
+under `docs/reference/` is stale (`python3 tools/doc_ref/doc_ref.py --check`) or when
 the hardware matrix and the Standard image disagree
 (`tools/matrix_check/matrix_check.py`)
 ([`nonos-ci/check-docs.sh:20-29`](../../nonos-ci/check-docs.sh#L20-L29 "matrix_check")). Then, for every page changed since
 `base` (default `origin/main`), it fails a filler word from its list, the
 first person, and a page over 250 lines that is not a `README.md` or a
 changelog ([`nonos-ci/check-docs.sh:36-61`](../../nonos-ci/check-docs.sh#L36-L61 "filler")). Last it runs
-`tools/doc_cite/doc_cite.py --changed`, which fails a citation the unit
+`python3 tools/doc_cite/doc_cite.py --changed`, which fails a citation the unit
 writes that does not hold, and a new bare `path:line` with no name. Run it
 before every push that touches `docs/`.
 
 Three more tools read the pages and change nothing.
-`tools/doc_style/doc_style.py PATH` reports a line of prose that holds a
+`python3 tools/doc_style/doc_style.py PATH` reports a line of prose that holds a
 pattern from the table above; `check-docs.sh` does not run it.
 `tools/doc_audit/doc_audit.py` counts, per area, crates with no `README.md`,
 `.rs` files over 200 lines, files with no module comment and pages with

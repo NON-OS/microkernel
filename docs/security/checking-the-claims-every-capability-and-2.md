@@ -9,7 +9,7 @@ agree` and exited 0: the kernel defines bits 0 to 51, the last `Enrol`
 ([`src/capabilities/types/defs.rs:101`](../../src/capabilities/types/defs.rs#L101 "Enrol = 1 << 51")). A difference prints `cap-parity: the capability tables disagree`, one line
 per mismatch, and exits 1.
 
-`scripts/cap_audit.py --strict` holds each capsule mask to what its code can
+`python3 scripts/cap_audit.py --strict` holds each capsule mask to what its code can
 be shown to need. It fails a capsule whose own code makes a call its mask has no
 bit for, a capsule that requires `Debug` outside `DEBUG_REQUIRED`, and a
 crates.io tool whose manifest lacks part of the tool sandbox or that is spawned
