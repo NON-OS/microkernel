@@ -30,6 +30,12 @@ impl Line {
         if !self.wrapped {
             let n = self.content_len();
             self.cells.truncate(n);
+            /*
+             * A line kept in the scrollback is never written again as it
+             * stands, so the room past its text is given back: truncate
+             * keeps the whole width it was made with.
+             */
+            self.cells.shrink_to_fit();
         }
     }
 }
