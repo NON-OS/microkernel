@@ -21,7 +21,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::attr::{attrs, Attr, ATTRIBUTE_LIST, DATA};
+use super::attr::{attrs, Attr, Body, ATTRIBUTE_LIST, DATA};
 use super::boot::{self, Geometry};
 use super::index::{names, Entry};
 use super::record::{self, IS_DIR};
@@ -32,6 +32,9 @@ use crate::le::u16_at;
 use crate::{read_at, FsError, Sectors};
 
 const ROOT: u64 = 5;
+/// The record of $Volume, and the attribute that holds its name.
+const VOLUME: u64 = 3;
+const VOLUME_NAME: u32 = 0x60;
 
 pub struct Ntfs<S: Sectors> {
     dev: S,
@@ -52,6 +55,17 @@ impl<S: Sectors> Ntfs<S> {
 
     pub fn geometry(&self) -> Geometry {
         self.geo
+    }
+
+    /// The volume name, the resident $VOLUME_NAME of record 3 ($Volume), or
+    /// None.
+    pub fn label(&mut self) -> Option<String> {
+        let rec = record::read(self, VOLUME).ok()?;
+        let list = attrs(&rec).ok()?;
+        match list.iter().find(|a| a.kind == VOLUME_NAME)?.body {
+            Body::Resident(name) => crate::label::from_utf16(name),
+            Body::NonResident { .. } => None,
+        }
     }
 
     pub fn stat(&mut self, path: &str) -> Result<Entry, FsError> {

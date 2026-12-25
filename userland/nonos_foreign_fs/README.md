@@ -2,7 +2,7 @@
 
 The file systems of drives NONOS did not format: MBR and GPT tables, and
 FAT12, FAT16, FAT32, exFAT, ext4 and NTFS volumes, read as directories
-with long names and file bytes. A pure library over a sector source the
+with long names and file bytes, each named with its label. A pure library over a sector source the
 caller supplies (`Sectors`), with no capability and no device of its own.
 
 ## How it works
@@ -81,6 +81,7 @@ caller supplies (`Sectors`), with no capability and no device of its own.
   exFAT marks its bitmap, hashes each name through the up-case table of
   the volume, and writes each sealed entry set in one piece. ext4 seals
   all it changes and moves extents to a leaf block past four runs.
+- `look` says what a plugged-in drive holds before anything else reads it: the first volume of a format read here, with its label and extent, or `Unknown` when no partition holds one, or `Unreadable` with the error when one matched but did not read. It reads only ([`src/look.rs:88-108`](src/look.rs#L88-L108 "look")). A label is the one the formatting tool wrote, with padding cut; a blank one, FAT's "NO NAME", or one with a control byte is none ([`src/label.rs`](src/label.rs)).
 - Every byte from the drive is untrusted: a damaged volume comes back as
   an `FsError`, and nothing is read past the end of the drive
   ([`src/dev.rs:46-70`](src/dev.rs#L46-L70 "read_at")).

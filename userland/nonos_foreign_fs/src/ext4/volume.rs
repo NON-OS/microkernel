@@ -46,6 +46,13 @@ impl<S: Sectors> Ext4<S> {
         self.geo
     }
 
+    /// The volume name, 16 bytes at 120 in the superblock, or None.
+    pub fn label(&mut self) -> Option<String> {
+        let mut name = [0u8; 16];
+        read_at(&mut self.dev, 1024 + 120, &mut name).ok()?;
+        crate::label::from_utf8(&name)
+    }
+
     pub fn stat(&mut self, path: &str) -> Result<Entry, FsError> {
         let (ino, node) = self.resolve(path)?;
         let name = path.rsplit('/').find(|p| !p.is_empty()).unwrap_or("").into();

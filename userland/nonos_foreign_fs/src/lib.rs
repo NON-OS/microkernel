@@ -36,7 +36,9 @@ pub mod exfat;
 pub mod ext4;
 pub mod fat;
 mod fold;
+mod label;
 mod le;
+pub mod look;
 pub mod ntfs;
 pub mod part;
 
