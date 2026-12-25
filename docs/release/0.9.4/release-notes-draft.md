@@ -74,7 +74,7 @@ work, but no recorded booted run says so yet.
 | Clear history and have no visit, download or page load left in what the browser keeps | not booted |
 | Keep the sites you visit out of the system log | not booted |
 | Be told first, in words, when a page is too large to show on this computer, then what it needs and what to do, instead of the browser running out of memory | not booted |
-| Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all | not booted |
+| Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all, a download still waiting to be saved wiped with them | not booted |
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
 | Read on a download that was not saved whether the disk can only be read, was taken out, took only part of it or had no free name left, and what to do next | not booted |
 | Have a download carry on through a link that drops out for a few seconds, see how much has come while it downloads, and be told plainly when a link is too slow to finish it | not booted |
@@ -114,6 +114,7 @@ work, but no recorded booted run says so yet.
 | What you can do | Booted |
 |---|---|
 | Be told "No sound device" on a machine with none, on the bar too | not booted |
+| Record ten minutes from a USB microphone while the machine is busy, with nothing lost | not booted |
 | Hear a sound play through from its first moment on HD Audio, and USB audio play on while one processor is busy | not booted |
 | Be told at boot, on a machine whose firmware gives no interrupt table that reads, what that means, and that Power Off in the menu turns the machine off | not booted |
 | Read in the kernel log, with `log` in the Terminal, each processor the firmware turned off, and when the firmware names fewer processors than the chip has, so you know why fewer run | not booted |
