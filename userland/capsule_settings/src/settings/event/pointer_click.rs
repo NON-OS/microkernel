@@ -24,6 +24,7 @@ use crate::settings::state::State;
 use crate::settings::ui::bytes::as_str;
 use crate::settings::ui::results;
 use crate::settings::ui::results_geom::index_at;
+use crate::settings::ui::results_head;
 use nonos_app_skeleton::EventOutcome;
 
 /// A click on a found network starts its join, as C does: a secured one
@@ -41,7 +42,9 @@ pub(super) fn click_network(state: &mut State, i: usize) {
 
 pub(super) fn results_click(state: &mut State, y: i32) -> EventOutcome {
     let n = results::count(as_str(state.search.text.as_slice()));
-    let Some(i) = index_at(y, state.search.scroll, n) else { return EventOutcome::Idle };
+    let Some(i) = index_at(y, state.search.scroll, n, results_head::height_for(state)) else {
+        return EventOutcome::Idle;
+    };
     state.search.cursor = i;
     open_selected(state)
 }

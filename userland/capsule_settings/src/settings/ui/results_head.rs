@@ -20,9 +20,33 @@ use nonos_toolkit::icons::{draw, IconId};
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::text;
 
+use crate::settings::state::State;
+
+use super::bytes::as_str;
 use super::metrics::metrics;
+use super::note_wrap::{lines_at, page_head_w};
+use super::results;
 use super::valbuf::ValBuf;
 
+/// How tall the head of the results for `query`, `n` of them, stands in a
+/// window `win_w` wide: the title, then the summary in as many lines as it
+/// needs, and never shorter than a page's head band.
+pub fn height(query: &str, n: usize, win_w: u32) -> u32 {
+    let (m, mut sub) = (metrics(), ValBuf::new());
+    summary(&mut sub, query, n);
+    let lines = lines_at(sub.as_str(), page_head_w(win_w), m.subtitle_px, |_| {});
+    let below = lines.max(1) * line_height(m.subtitle_px).max(0) as u32;
+    m.head_h.max(line_height(m.title_px).max(0) as u32 + m.head_line_gap + below)
+}
+
+/// The height of the head of the search on show in `state`.
+pub fn height_for(state: &State) -> u32 {
+    let query = as_str(state.search.text.as_slice());
+    height(query, results::count(query), state.win_w)
+}
+
+/// The head at `top`: the title, then the summary wrapped to the pane, as
+/// many lines as `height` gave it.
 pub fn paint(fb: &mut PaintBuffer, query: &str, n: usize, top: i32) {
     let (r, m) = (roles(), metrics());
     let x = m.pane_pad_x;
@@ -31,10 +55,14 @@ pub fn paint(fb: &mut PaintBuffer, query: &str, n: usize, top: i32) {
     }
     let text_x = x + m.head_icon + m.head_icon_gap;
     text::left(fb, text_x, top, "Search", r.text, m.title_px);
-    let below = top + line_height(m.title_px) + m.head_line_gap as i32;
+    let mut below = top + line_height(m.title_px) + m.head_line_gap as i32;
     let mut sub = ValBuf::new();
     summary(&mut sub, query, n);
-    text::left(fb, text_x, below, sub.as_str(), r.muted, m.subtitle_px);
+    let (room, step) = (fb.width.saturating_sub(text_x + x), line_height(m.subtitle_px));
+    lines_at(sub.as_str(), room, m.subtitle_px, |line| {
+        text::left(fb, text_x, below, line, r.muted, m.subtitle_px);
+        below += step;
+    });
 }
 
 fn summary(sub: &mut ValBuf, query: &str, n: usize) {

@@ -27,10 +27,18 @@ use super::nav_geom;
 use super::results_geom::index_at;
 use super::target::Target;
 
+/// The search on show: how many settings it found, and how tall the head
+/// above their card stands.
+#[derive(Clone, Copy)]
+pub struct Found {
+    pub count: usize,
+    pub head: u32,
+}
+
 /// The target at `(x, y)` in content coordinates, in the click path's own
 /// order: the sidebar, then the pane above `view_h`, its y shifted by the
 /// scroll. `found` is the result count while a search is on screen.
-pub fn target_at(state: &State, x: i32, y: i32, view_h: u32, found: Option<usize>) -> Target {
+pub fn target_at(state: &State, x: i32, y: i32, view_h: u32, found: Option<Found>) -> Target {
     if x < 0 || y < 0 {
         return Target::None;
     }
@@ -41,8 +49,9 @@ pub fn target_at(state: &State, x: i32, y: i32, view_h: u32, found: Option<usize
     if y >= view_h as i32 {
         return Target::None;
     }
-    if let Some(n) = found {
-        return index_at(y, state.search.scroll, n).map_or(Target::None, Target::Result);
+    if let Some(f) = found {
+        return index_at(y, state.search.scroll, f.count, f.head)
+            .map_or(Target::None, Target::Result);
     }
     let pane_w = state.win_w.saturating_sub(side);
     let scroll = state.scroll_px[state.section.index()];

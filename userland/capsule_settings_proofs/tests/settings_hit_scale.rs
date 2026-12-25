@@ -2,7 +2,8 @@
 //! At 1x, 1.25x, 1.5x and 2x a click lands on what was drawn under it: each
 //! sidebar entry's painted box, in a window of the manifest's height and in
 //! one too short for the entries' full height, and each search result's row,
-//! both read from the metrics at the scale. A window just tall enough for the
+//! below a head of one band and of two, both read from the metrics at the
+//! scale. A window just tall enough for the
 //! entries' full height squeezes none, and however short a window, no entry is
 //! shorter than its label's line. Its own binary, so setting the scale races no
 //! other test.
@@ -40,10 +41,14 @@ fn a_nav_or_result_click_lands_on_what_was_drawn_at_every_scale() {
         let line = line_height(m.body_px) as u32;
         assert_eq!(pitch(1).0, line, "q={q}: an entry shorter than its line");
         for i in 0..12 {
-            let (top, bottom) = (result_y(i) as i32, (result_y(i) + m.row_h) as i32);
-            assert_eq!(index_at(top, 0, 12), Some(i), "q={q}: result {i}'s top");
-            assert_eq!(index_at(bottom - 1, 0, 12), Some(i), "q={q}: result {i}'s bottom");
-            assert_ne!(index_at(bottom, 0, 12), Some(i), "q={q}: result {i} overruns");
+            for head in [m.head_h, m.head_h * 2] {
+                let y = result_y(i, head);
+                let (top, bottom) = (y as i32, (y + m.row_h) as i32);
+                let what = format!("q={q}, a head {head} tall: result {i}");
+                assert_eq!(index_at(top, 0, 12, head), Some(i), "{what}'s top");
+                assert_eq!(index_at(bottom - 1, 0, 12, head), Some(i), "{what}'s bottom");
+                assert_ne!(index_at(bottom, 0, 12, head), Some(i), "{what} overruns");
+            }
         }
     }
     set_scale(4);

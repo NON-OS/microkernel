@@ -16,9 +16,10 @@
 
 use super::metrics::metrics;
 
-pub fn card_y() -> u32 {
-    let m = metrics();
-    m.pane_pad_top + m.head_h
+/// Where the results card starts, below a head `head` tall: the band
+/// `results_head::height` gives the query's summary.
+pub fn card_y(head: u32) -> u32 {
+    metrics().pane_pad_top + head
 }
 
 pub fn card_h(n: usize) -> u32 {
@@ -26,21 +27,21 @@ pub fn card_h(n: usize) -> u32 {
     m.card_head_h + m.row_h * n.max(1) as u32
 }
 
-pub fn row_y(i: usize) -> u32 {
+pub fn row_y(i: usize, head: u32) -> u32 {
     let m = metrics();
-    card_y() + m.card_head_h + m.row_h * i as u32
+    card_y(head) + m.card_head_h + m.row_h * i as u32
 }
 
-pub fn content_h(n: usize) -> u32 {
-    card_y() + card_h(n) + metrics().card_gap
+pub fn content_h(n: usize, head: u32) -> u32 {
+    card_y(head) + card_h(n) + metrics().card_gap
 }
 
-pub fn max_scroll(n: usize, view_h: u32) -> u32 {
-    content_h(n).saturating_sub(view_h)
+pub fn max_scroll(n: usize, view_h: u32, head: u32) -> u32 {
+    content_h(n, head).saturating_sub(view_h)
 }
 
-pub fn index_at(y: i32, scroll: u32, n: usize) -> Option<usize> {
-    let first = row_y(0) as i32;
+pub fn index_at(y: i32, scroll: u32, n: usize, head: u32) -> Option<usize> {
+    let first = row_y(0, head) as i32;
     let abs = y + scroll as i32;
     if abs < first {
         return None;
