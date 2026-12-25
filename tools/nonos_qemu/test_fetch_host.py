@@ -20,9 +20,11 @@ connection on its standard input, output and error."""
 
 import os
 import socket
+import struct
 import subprocess
 import sys
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -69,6 +71,36 @@ class Lane(unittest.TestCase):
             self.assertIn("guestfwd=tcp:10.0.2.100:443-cmd:", dev)
             self.assertIn(",guestfwd=tcp:10.0.2.101:80-cmd:", dev)
         self.assertNotIn("-netdev", machine.devices("off", None, None, net_extra=extra))
+
+
+class Large(unittest.TestCase):
+    def test_the_large_page_is_near_the_most_the_browser_reads(self):
+        got, code = run(b"GET /large.html HTTP/1.1\r\nHost: 10.0.2.101\r\n\r\n")
+        head, _, body = got.partition(b"\r\n\r\n")
+        self.assertEqual(code, 0)
+        self.assertIn(b"Content-Type: text/html", head)
+        self.assertEqual(len(body), fetch_host.LARGE_PAGE_BYTES)
+        self.assertLess(len(body), 4 << 20, "under the 4 MiB the Browser reads")
+        self.assertTrue(body.startswith(b"<!doctype html>"))
+
+    def test_the_large_image_names_its_size_in_a_whole_png_header(self):
+        got, _ = run(b"GET /large.png HTTP/1.1\r\nHost: 10.0.2.101\r\n\r\n")
+        head, _, png = got.partition(b"\r\n\r\n")
+        self.assertIn(b"Content-Type: image/png", head)
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        side = fetch_host.LARGE_IMAGE_SIDE
+        self.assertEqual(struct.unpack(">II", png[16:24]), (side, side))
+        self.assertEqual(struct.unpack(">I", png[29:33])[0], zlib.crc32(png[12:29]) & 0xFFFFFFFF)
+        self.assertGreater(side * side * 4, 256 << 20, "more than the machine holds")
+
+    def test_the_image_page_holds_the_image(self):
+        got, _ = run(b"GET /large-image.html HTTP/1.1\r\nHost: 10.0.2.101\r\n\r\n")
+        self.assertIn(b'<img src="/large.png">', got)
+
+    def test_any_other_path_is_the_one_page(self):
+        for path in (b"/", b"/large", b"/x/large.html"):
+            got, _ = run(b"GET " + path + b" HTTP/1.1\r\n\r\n")
+            self.assertTrue(got.endswith(fetch_host.PAGE), path)
 
 
 class Serve(unittest.TestCase):
