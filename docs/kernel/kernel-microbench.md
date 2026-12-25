@@ -26,7 +26,7 @@ flowchart LR
 |---|---|---|
 | `counter_overhead` | Two back-to-back counter reads; the median is the floor every other case subtracts | [`src/sys/microbench/counter_overhead.rs:27-36`](../../src/sys/microbench/counter_overhead.rs#L27-L36 "measure") |
 | `ipc_build_64B`, `ipc_build_1KiB` | `IpcMessage::new`: deriving the channel key and checksumming the payload | [`src/sys/microbench/ipc_message.rs:19-40`](../../src/sys/microbench/ipc_message.rs#L19-L40 "IPC") |
-| `ipc_validate_64B`, `ipc_validate_1KiB` | `validate_integrity` of a received message | [`src/ipc/nonos_channel/message.rs:82-85`](../../src/ipc/nonos_channel/message.rs#L82-L85 "validate_integrity") |
+| `ipc_validate_64B`, `ipc_validate_1KiB` | `validate_integrity` of a received message | [`src/ipc/nonos_channel/message.rs:92-95`](../../src/ipc/nonos_channel/message.rs#L92-L95 "validate_integrity") |
 
 The order of the cases and their names are in [`src/sys/microbench/run.rs:31-53`](../../src/sys/microbench/run.rs#L31-L53 "run"). A build or validation that fails is not counted ([`src/sys/microbench/ipc_message.rs:34-37`](../../src/sys/microbench/ipc_message.rs#L34-L37 "Keep")).
 
