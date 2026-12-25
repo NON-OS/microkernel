@@ -15,10 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Show a path's kind, size, write bit and modification time: everything the
-//! vfs reports about it. `help stat` promised times; it printed none.
+//! vfs reports about it. `help stat` promised times; it printed none. The
+//! path is printed as a line shows it; a path it cannot read is said in
+//! strerror's words.
 
 use nonos_app_skeleton::clients::vfs;
+use nonos_shell::edit::shown::shown;
 
+use super::fs_said::{said, strerror, told_words, EIO, ENOENT};
 use super::{abspath, pid};
 use crate::command::output::Output;
 use crate::term::state::State;
@@ -48,9 +52,18 @@ pub fn stat(state: &mut State, argv: &[&[u8]]) {
                 line.extend_from_slice(&super::ls_date::stamp(mtime));
                 line.extend_from_slice(b"  ");
             }
-            line.extend_from_slice(&path);
+            line.extend_from_slice(&shown(&path));
             Output::new(&mut state.scrollback).writeln(&line);
         }
-        Err(e) => Output::new(&mut state.scrollback).writeln(e.as_bytes()),
+        Err(_) => {
+            // stat_full tells no reason; a lookup says whether it is there.
+            let why = match vfs::lookup(owner, &path) {
+                Ok(None) => strerror(ENOENT),
+                Ok(Some(_)) => strerror(EIO),
+                Err(told) => told_words(told, vfs::errmsg),
+            };
+            let line = said(b"stat", &shown(argv[1]), why);
+            Output::new(&mut state.scrollback).writeln(&line);
+        }
     }
 }

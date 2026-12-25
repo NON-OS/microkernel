@@ -19,6 +19,8 @@
 
 use alloc::vec::Vec;
 
+use nonos_shell::edit::shown::shown;
+
 use super::read_file::slurp;
 use crate::command::dispatch::lines_of;
 use crate::command::output::Output;
@@ -29,13 +31,14 @@ mod head_args;
 
 pub(super) use head_args::ends_args;
 
-/// "==> name <==" over the lines of each file when there is more than one.
+/// "==> name <==" over the lines of each file when there is more than one,
+/// the name as a line shows it.
 pub(super) fn header(out: &mut Output<'_>, file: &[u8], first: bool) {
     if !first {
         out.writeln(b"");
     }
     let mut row = Vec::from(&b"==> "[..]);
-    row.extend_from_slice(file);
+    row.extend_from_slice(&shown(file));
     row.extend_from_slice(b" <==");
     out.writeln(&row);
 }
