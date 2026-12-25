@@ -198,3 +198,5 @@ mod walk_ops;
 mod walk_tests;
 #[cfg(test)]
 mod walk_world;
+#[cfg(test)]
+mod wire_calls_tests;

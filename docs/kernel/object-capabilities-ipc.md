@@ -20,7 +20,7 @@ The receiver never trusts the sender to say who it is. It learns the badge
 of the capability the message came through, which the holder of the root
 set with `KMNT` before handing the copy out; every IPC step takes the badge
 from the capability, never from the sender
-([`src/syscall/microkernel/capability/objects.rs:96-100`](../../src/syscall/microkernel/capability/objects.rs#L96-L100 "badge")).
+([`src/syscall/microkernel/capability/objects.rs:93-97`](../../src/syscall/microkernel/capability/objects.rs#L93-L97 "badge")).
 A server can give each client its own badged copy and tell clients apart by
 badge.
 
@@ -52,13 +52,13 @@ send is refused and nothing changes. The copy in the receiver table is
 derived from the slot of the sender, so a revoke by the sender reaches it
 ([`src/capabilities/core/ipc/transfer.rs:27-34`](../../src/capabilities/core/ipc/transfer.rs#L27-L34 "transfer")).
 A send with a capability and no receiver waiting fails with `EAGAIN`
-([`src/syscall/microkernel/capability/endpoint.rs:58-60`](../../src/syscall/microkernel/capability/endpoint.rs#L58-L60 "EAGAIN")).
+([`src/syscall/microkernel/capability/endpoint.rs:53-55`](../../src/syscall/microkernel/capability/endpoint.rs#L53-L55 "EAGAIN")).
 
 ## Notifications
 
 `KSIG` ORs bits into the word of a notification; `KWAI` takes the pending
 bits, clears them and writes them as eight bytes, waiting up to its timeout
-([`src/syscall/microkernel/capability/endpoint.rs:108-127`](../../src/syscall/microkernel/capability/endpoint.rs#L108-L127 "sys_ntf_wait")).
+([`src/syscall/microkernel/capability/endpoint.rs:115-126`](../../src/syscall/microkernel/capability/endpoint.rs#L115-L126 "sys_ntf_wait")).
 Neither call blocks inside the core; a waiting thread sleeps in the
 scheduler until a signal comes
 ([`src/capabilities/core/ipc/notify.rs:17-20`](../../src/capabilities/core/ipc/notify.rs#L17-L20 "signal")).
@@ -97,5 +97,5 @@ nothing it held or waited on outlives it
 | `EFAULT` | a message, reply or answer buffer could not be read or written |
 
 From `ipc` in [`src/syscall/microkernel/capability/errno_of.rs:52-63`](../../src/syscall/microkernel/capability/errno_of.rs#L52-L63 "OwesReply") and `fail` in [`src/syscall/microkernel/capability/refusal.rs:26-34`](../../src/syscall/microkernel/capability/refusal.rs#L26-L34 "fail"),
-the length check of `take` in [`src/syscall/microkernel/capability/message.rs:36-37`](../../src/syscall/microkernel/capability/message.rs#L36-L37 "ERRNO_INVAL"),
+the length check `msg_len` that `take` calls in [`src/syscall/microkernel/capability/args.rs:43-44`](../../src/syscall/microkernel/capability/args.rs#L43-L44 "ERRNO_INVAL"),
 and the buffer copies in [`src/syscall/microkernel/capability/message.rs:40-82`](../../src/syscall/microkernel/capability/message.rs#L40-L82 "ERRNO_FAULT").
