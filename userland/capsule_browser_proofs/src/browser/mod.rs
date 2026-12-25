@@ -31,6 +31,7 @@ pub mod url;
  * with no window state, so the proofs press what they paint. */
 #[path = "../../../capsule_browser/src/browser/paint/toolbar"]
 pub mod toolbar {
+    pub mod address;
     pub mod badge;
     pub mod buttons;
     pub mod look;
@@ -97,9 +98,13 @@ pub mod start {
 pub mod clip;
 #[path = "../../../capsule_browser/src/browser/paint/doc_paint.rs"]
 pub mod doc_paint;
+/* One line of field text, as the address field draws its own. */
+#[path = "../../../capsule_browser/src/browser/paint/field_text.rs"]
+pub mod field_text;
 /* The painters name their siblings under `paint`, as the capsule lays
  * them out. */
 pub mod paint {
+    pub use super::field_text::{field_text, FieldInk};
     pub use super::{clip, pages, sidebar, start, tokens};
 }
 

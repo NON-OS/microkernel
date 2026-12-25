@@ -75,6 +75,7 @@ mod gzip_tests;
 mod history_clear_tests;
 mod history_tests;
 mod hit_screen_tests;
+mod host_shown_tests;
 mod hostile_geom_tests;
 #[cfg(test)]
 mod inline_style_tests;

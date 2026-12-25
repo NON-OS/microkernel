@@ -16,24 +16,28 @@
 
 use alloc::string::String;
 
+use super::host_shown::{hidden, host_shown};
 use super::visits::host_of;
 
-/// What names the site at `url`: its host, or the whole address for one
-/// with no host, such as `about:nonos`.
+/// What names the site at `url`: its host as the address bar shows it
+/// (host_shown.rs), or the whole address for one with no host, such as
+/// `about:nonos`.
 pub fn site(url: &str) -> String {
     let host = if url.contains("://") { host_of(url) } else { String::new() };
     if host.is_empty() {
         String::from(url.trim())
     } else {
-        host
+        host_shown(&host).0
     }
 }
 
-/// What a page is called: its title, or the site it came from when the
-/// title is blank. Empty only when both are.
+/// What a page is called: its title with every character that is not
+/// drawn or that turns the text around taken out, or the site it came
+/// from when that leaves it blank. Empty only when both are.
 pub fn title(title: &str, url: &str) -> String {
-    match title.trim().is_empty() {
+    let shown: String = title.chars().filter(|&c| !hidden(c)).collect();
+    match shown.trim().is_empty() {
         true => site(url),
-        false => String::from(title),
+        false => shown,
     }
 }

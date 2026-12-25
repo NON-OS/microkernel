@@ -39,6 +39,7 @@ mod line_edit;
 mod line_move;
 mod line_select;
 mod link_action;
+pub mod notice;
 #[cfg(test)]
 pub mod parts;
 mod query_encode;

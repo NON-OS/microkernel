@@ -30,7 +30,9 @@ pub fn on_key(state: &mut State, event: InputEvent) -> EventOutcome {
         EditKey::Cancel => {
             let home = state.view == View::Home;
             let url = if home { String::new() } else { state.ui.current_url.clone() };
-            state.ui.omnibox.set(&url);
+            let shown = crate::browser::shell::host_shown::url_shown(&url);
+            state.ui.doubt = shown.doubt;
+            state.ui.omnibox.set(&shown.text);
             state.ui.omnibox.select_all();
             state.ui.text_off = 0;
             state.focus_page(None);

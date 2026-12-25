@@ -55,12 +55,15 @@ impl State {
         self.focus = field;
     }
 
-    /* Show `url` in the address bar unless the reader is typing there. */
+    /* Show `url` in the address bar unless the reader is typing there,
+     * its host spelled out when its letters are in doubt. */
     pub fn show_url(&mut self, url: &str) {
         if self.ui.kbd == Focus::Omnibox {
             return;
         }
-        self.ui.omnibox.set(url);
+        let shown = crate::browser::shell::host_shown::url_shown(url);
+        self.ui.doubt = shown.doubt;
+        self.ui.omnibox.set(&shown.text);
         self.ui.text_off = 0;
         self.mark_omnibox();
     }

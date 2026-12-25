@@ -27,8 +27,10 @@ pub mod dl_name;
 pub mod dl_words;
 pub mod downloads;
 pub mod groups;
+pub mod host_shown;
 pub mod kept;
 pub mod listing;
+pub mod punycode;
 pub mod route;
 #[cfg(not(feature = "harness"))]
 pub mod save_dl;
