@@ -34,12 +34,12 @@ cargo +nightly-2026-01-16 fuzz run volumes
 ## Seeds and corpus
 
 A corpus is committed: `corpus/volumes/` holds one input per image, once
-read only and once writing (18 files), and as `hostile-*` the 34 drives
+read only and once writing (18 files), and as `hostile-*` the 35 drives
 of `tests/hostile.rs` that are not cut short (`tests/common/hostile.rs`):
 tables, boot regions, roots and folders that loop or are sized past the
 drive, each with the checksum it broke sealed again. That test fails when
 one is stale, and `NONOS_CORPUS=write` writes them. With them the corpus
-reaches 3,804 edges where the 18 reached 3,713 (cargo-fuzz 0.13.2, one
+reaches 4,638 edges where the 18 reach 4,416 (cargo-fuzz 0.13.2, one
 pass of the corpus). `.gitignore` keeps any other corpus
 out.
 

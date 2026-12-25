@@ -198,3 +198,37 @@ fn exfat_files_on_one_cluster_and_a_folder_in_itself_are_named() {
     let found = ExFat::mount(&mut img).expect("mounts").health();
     assert_eq!(found, Health::Damaged(Damage::FolderLoop));
 }
+
+/// The root's entry of type `kind`: its offset.
+fn exfat_table(img: &mut Image, kind: u8) -> usize {
+    let g = ExFat::mount(&mut *img).expect("mounts").geometry();
+    let root = (g.heap_offset + (g.root as u64 - 2) * g.cluster_bytes as u64) as usize;
+    (0..g.cluster_bytes as usize / 32)
+        .map(|k| root + k * 32)
+        .find(|&at| img.bytes[at] == kind)
+        .unwrap_or_else(|| panic!("no entry {kind:#x}"))
+}
+
+#[test]
+fn exfat_a_file_laid_over_the_bitmap_or_the_up_case_table_shares_its_space() {
+    for kind in [0x81, 0x82] {
+        let mut img = Image::load("exfat");
+        let at = exfat_table(&mut img, kind);
+        let first = u32::from_le_bytes(img.bytes[at + 20..at + 24].try_into().unwrap());
+        let (b, count) = exfat_set(&mut img, "lower.txt");
+        exfat_point(&mut img, b, count, first);
+        let found = ExFat::mount(&mut img).expect("mounts").health();
+        assert_eq!(found, Health::Damaged(Damage::Shared), "{kind:#x}");
+    }
+}
+
+#[test]
+fn exfat_without_its_bitmap_or_up_case_table_is_damaged() {
+    for kind in [0x81, 0x82] {
+        let mut img = Image::load("exfat");
+        let at = exfat_table(&mut img, kind);
+        img.bytes[at] = kind & 0x7F;
+        let found = ExFat::mount(&mut img).expect("mounts").health();
+        assert!(matches!(found, Health::Damaged(Damage::Broken(_))), "{kind:#x}: {found:?}");
+    }
+}
