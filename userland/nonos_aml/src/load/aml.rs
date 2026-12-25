@@ -55,6 +55,10 @@ impl Aml {
         scope: Id,
         exec: &mut impl LoadExec,
     ) -> Result<u16, Error> {
+        // An evaluation already out of budget loads nothing.
+        if let Some(at) = exec.cut() {
+            return Err(Error::new(ErrorKind::Budget, at));
+        }
         let block = Block::new(&bytes, self.limits.max_table)?;
         let ordered = in_order(block.signature(), self.tables.is_empty());
         ordered.then_some(()).ok_or(Error::new(ErrorKind::Signature, 0))?;
@@ -62,11 +66,11 @@ impl Aml {
         let mut arena = Arena::new(self.limits);
         let root = parse::load(&block, &mut arena, &mut ParseScopes::new(&self.ns, scope))?;
         self.tables.push(Table { bytes, arena, root });
-        let (saved, cut) = (self.ns.journal_pause(), exec.cut());
+        let saved = self.ns.journal_pause();
         self.walk(index, root, scope, exec);
         self.ns.journal_resume(saved);
         // Cut short by the budget: taken back out whole (the DSDT cannot be).
-        if let (None, Some(at)) = (cut, exec.cut()) {
+        if let Some(at) = exec.cut() {
             self.unload(index);
             return Err(Error::new(ErrorKind::Budget, at));
         }
