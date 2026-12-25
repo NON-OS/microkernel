@@ -8751,6 +8751,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_net_dhcp/src/dhcp",
    "userland/capsule_net_dhcp/src/dora/lease_line.rs",
    "userland/capsule_net_dhcp/src/protocol",
    "userland/capsule_net_dhcp/src/server/parse_req.rs",

@@ -30,7 +30,13 @@ pub mod server;
 #[path = "../../capsule_net_dhcp/src/dora/lease_line.rs"]
 pub mod lease_line;
 
+// The message builder a DISCOVER and a REQUEST are written by.
+#[path = "../../capsule_net_dhcp/src/dhcp/mod.rs"]
+pub mod dhcp;
+
 #[cfg(test)]
 mod lease_line_tests;
+#[cfg(test)]
+mod names_tests;
 #[cfg(test)]
 mod refusal_tests;
