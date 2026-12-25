@@ -39,6 +39,13 @@ const CALLS: &[(&str, &str, &str, &str, &str)] = &[
         "crate::crypto::secure_zero(&mut key);",
     ),
     (
+        "aead/decrypt.rs",
+        "fn open_with(",
+        "Ok(mut pt) => {",
+        "let done = copy::write_result(plaintext_ptr, &pt);",
+        "crate::crypto::secure_zero(&mut pt);",
+    ),
+    (
         "aead/encrypt_aad.rs",
         "pub fn handle_crypto_encrypt_aad(",
         "let mut key = match copy::read_array::<32>(key_ptr) {",
@@ -51,6 +58,13 @@ const CALLS: &[(&str, &str, &str, &str, &str)] = &[
         "let mut key = match copy::read_array::<32>(key_ptr) {",
         "let done = open_with(",
         "crate::crypto::secure_zero(&mut key);",
+    ),
+    (
+        "aead/decrypt_aad.rs",
+        "fn open_with(",
+        "Ok(mut pt) => {",
+        "let done = copy::write_result(plaintext_ptr, &pt);",
+        "crate::crypto::secure_zero(&mut pt);",
     ),
     (
         "primitives/hmac.rs",
@@ -72,6 +86,13 @@ const CALLS: &[(&str, &str, &str, &str, &str)] = &[
         "let mut frame = match copy::read_vec(frame_ptr, frame_len, MAX_FRAME) {",
         "let done = derive_with(",
         "crate::crypto::secure_zero(&mut frame);",
+    ),
+    (
+        "primitives/hkdf.rs",
+        "fn derive_with(",
+        "Ok(mut out) => {",
+        "let done = copy::write(out_ptr, &out);",
+        "crate::crypto::secure_zero(&mut out);",
     ),
     (
         "primitives/ecdh.rs",

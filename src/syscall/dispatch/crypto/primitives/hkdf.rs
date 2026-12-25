@@ -53,7 +53,12 @@ pub fn handle_hkdf_sha256(
 
 fn derive_with(frame: &[u8], out_ptr: u64, out_len: usize) -> SyscallResult {
     match client::hkdf_sha256(frame, out_len) {
-        Ok(out) => copy::write(out_ptr, &out),
+        Ok(mut out) => {
+            let done = copy::write(out_ptr, &out);
+            // The key derived is wiped in this frame once it is handed on, or refused.
+            crate::crypto::secure_zero(&mut out);
+            done
+        }
         Err(e) => map_capsule_error(e, CryptoErrorContext::Digest),
     }
 }
