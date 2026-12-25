@@ -744,6 +744,79 @@ fn a_page_has_no_way_to_learn_an_address_of_this_machine() {
     assert_eq!(e.eval(&walk), "", "an address read from a page global");
 }
 
+/* What a page can ask of the machine is the agent's few fixed fields and
+ * the window's size, and nothing else: no plugin, battery, memory, touch,
+ * canvas, audio or font list to tell one NONOS from another. A field or
+ * an API added to what a page sees fails here until it is chosen. */
+#[test]
+fn a_page_sees_no_surface_beyond_the_fixed_fields_and_the_window() {
+    let _turn = one_page_at_a_time();
+    let e = page();
+    let names = |o: &str| e.eval(&format!("Object.getOwnPropertyNames({o}).sort().join()"));
+    assert_eq!(
+        names("navigator"),
+        "appVersion,cookieEnabled,hardwareConcurrency,language,languages,platform,product,userAgent,vendor"
+    );
+    assert_eq!(names("screen"), "availHeight,availWidth,colorDepth,height,pixelDepth,width");
+    assert_eq!(
+        e.eval("screen.width+'x'+screen.height"),
+        e.eval("innerWidth+'x'+innerHeight"),
+        "the window, not the display"
+    );
+    let none = [
+        "navigator.plugins",
+        "navigator.mimeTypes",
+        "navigator.deviceMemory",
+        "navigator.getBattery",
+        "navigator.maxTouchPoints",
+        "navigator.oscpu",
+        "navigator.buildID",
+        "navigator.doNotTrack",
+        "navigator.webdriver",
+        "navigator.gpu",
+        "navigator.keyboard",
+        "navigator.storage",
+        "navigator.permissions",
+        "navigator.serviceWorker",
+        "navigator.getGamepads",
+        "navigator.userAgentData",
+        "document.fonts",
+        "globalThis.FontFace",
+        "globalThis.Intl",
+        "globalThis.HTMLCanvasElement",
+        "globalThis.OffscreenCanvas",
+        "globalThis.CanvasRenderingContext2D",
+        "globalThis.WebGLRenderingContext",
+        "globalThis.AudioContext",
+        "globalThis.OfflineAudioContext",
+        "globalThis.webkitAudioContext",
+        "globalThis.speechSynthesis",
+        "globalThis.Notification",
+        "globalThis.indexedDB",
+        "globalThis.caches",
+        "globalThis.crypto",
+    ];
+    let mut seen = Vec::new();
+    for api in none {
+        if e.eval(&format!("typeof {api}")) != "undefined" {
+            seen.push(api);
+        }
+    }
+    assert!(seen.is_empty(), "a page can read: {seen:?}");
+    /* An element here is a node of the browser's tree, so the prelude is
+     * where a canvas to draw on and read back would be bound: it is not. */
+    for part in [
+        include_str!("../vendor/dom_prelude.inc"),
+        include_str!("../vendor/dom_prelude_1.inc"),
+        include_str!("../vendor/dom_prelude_2.inc"),
+        include_str!("../vendor/dom_prelude_3.inc"),
+    ] {
+        for word in ["getContext", "toDataURL", "getImageData", "measureText", "toBlob"] {
+            assert!(!part.contains(word), "the prelude binds {word}");
+        }
+    }
+}
+
 /* The bindings keep one listener table, one entry depth and one budget
  * deadline per process. A test that makes an engine without its turn runs
  * beside another and moves those under it, which is how the listener test
