@@ -38,6 +38,7 @@ work, but no recorded booted run says so yet.
 | Close the lid to turn every display off and open it to find every window as it was, told that the computer kept running | not booted |
 | In the Terminal, paste many lines at once: they are listed and run in turn only after Enter, with control and direction marks left out | not booted |
 | In the Terminal, paste the whole of what was copied, up to 64 KiB, or be told plainly that nothing was pasted when it is larger or the program has no room for it | not booted |
+| In the Terminal, have a program in a tab behind keep running and printing, and have a closed tab give back its memory | not booted |
 | In the Terminal, keep working while a program prints fast, and stop it with Ctrl+C within 200 ms | not booted |
 | In the Terminal, open up to 20 tabs, each keeping up to 3000 lines of history, and be told when older lines are gone | not booted |
 | In the Terminal, see the next line whole after a program ends in the middle of a control sequence | not booted |
@@ -74,6 +75,7 @@ work, but no recorded booted run says so yet.
 | Be told first, in words, when a page is too large to show on this computer, then what it needs and what to do, instead of the browser running out of memory | not booted |
 | Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all | not booted |
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
+| Have a download carry on through a link that drops out for a few seconds, see how much has come while it downloads, and be told plainly when a link is too slow to finish it | not booted |
 | Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
 | Have the SameSite rule of a cookie followed, with a cookie that sets none held as Lax, so the cookies of a site are not sent on requests other sites start | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
