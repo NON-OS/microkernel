@@ -600,4 +600,4 @@ key:ret
 upto:BATCH|SUMMARY:420
 shot:round-60
 # A run that never printed its verdict fails here, not in the comparison.
-until:SUMMARY modules:900
+ends:SUMMARY modules|BATCH:900

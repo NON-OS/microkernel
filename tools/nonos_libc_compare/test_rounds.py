@@ -49,9 +49,9 @@ class Rounds(unittest.TestCase):
         setup, one = rounds.split(rounds.lines_of(LIBC), LIBC.resume)
         self.assertEqual(out[:len(setup)], setup)
         end = rounds.tail(rounds.lines_of(LIBC))
-        self.assertEqual(end, ["until:SUMMARY total:900"])
+        self.assertEqual(end, ["ends:SUMMARY total|BATCH:900"])
         self.assertEqual(len(out), len(setup) + 3 * len(one) + len(end))
-        self.assertEqual(out[-1], "until:SUMMARY total:900", "a later boot waits for the verdict")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900", "a later boot waits for the verdict")
         commands = [l for l in out if l.startswith("type:libc-test")]
         self.assertEqual(commands, ["type:libc-test 147", LIBC.resume, LIBC.resume])
         self.assertEqual([l for l in out if l.startswith("shot:run-")],

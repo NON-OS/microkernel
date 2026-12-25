@@ -92,7 +92,7 @@ class Php(unittest.TestCase):
         out = rounds.steps(php, 3200, 2)
         commands = [l for l in out if l.startswith("type:php-test")]
         self.assertEqual(commands, ["type:php-test 3200", php.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:900")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900")
 
     def test_one_boot_reaches_the_last_case(self):
         php = SUITES["php"]

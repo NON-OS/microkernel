@@ -92,7 +92,7 @@ class Elixir(unittest.TestCase):
         out = rounds.steps(elixir, 60, 2)
         commands = [l for l in out if l.startswith("type:elixir-test")]
         self.assertEqual(commands, ["type:elixir-test 60", elixir.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:900")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900")
 
 
 if __name__ == "__main__":

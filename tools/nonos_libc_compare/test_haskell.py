@@ -82,7 +82,7 @@ class Haskell(unittest.TestCase):
         out = rounds.steps(haskell, 120, 2)
         commands = [l for l in out if l.startswith("type:haskell-test")]
         self.assertEqual(commands, ["type:haskell-test 120", haskell.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:900")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900")
 
 
 if __name__ == "__main__":
