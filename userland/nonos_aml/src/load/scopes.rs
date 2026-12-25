@@ -28,33 +28,61 @@ use alloc::vec::Vec;
 /// the namespace yet: a table is parsed before its objects are added. Methods
 /// the table declares as it goes are remembered beside the namespace, so a
 /// load-time call to one defined earlier in the same table is read with its
-/// arguments.
+/// arguments. Each is kept under its scope's number and its own NameSeg: a
+/// scope's path is kept once, numbered when the first object is declared in
+/// it, so a declaration copies and compares no path.
 pub struct ParseScopes<'n> {
     pub(super) ns: &'n Namespace,
     path: Vec<Seg>,
-    saved: Vec<Vec<Seg>>,
-    pub(super) declared: BTreeMap<Vec<Seg>, u8>,
+    /// The number of `path`, once something was declared in it.
+    here: Option<u32>,
+    saved: Vec<(Vec<Seg>, Option<u32>)>,
+    pub(super) scopes: BTreeMap<Vec<Seg>, u32>,
+    pub(super) declared: BTreeMap<(u32, Seg), u8>,
 }
 
 impl<'n> ParseScopes<'n> {
     /// Stands in `scope`: the root for a table, a method for its body.
     pub fn new(ns: &'n Namespace, scope: Id) -> Self {
-        Self { ns, path: absolute(ns, scope), saved: Vec::new(), declared: BTreeMap::new() }
+        let (path, saved) = (absolute(ns, scope), Vec::new());
+        Self { ns, path, here: None, saved, scopes: BTreeMap::new(), declared: BTreeMap::new() }
     }
+}
+
+/// The number of the scope at `path`, given it now if it has none.
+fn number(scopes: &mut BTreeMap<Vec<Seg>, u32>, path: &[Seg]) -> u32 {
+    if let Some(&n) = scopes.get(path) {
+        return n;
+    }
+    let n = scopes.len() as u32;
+    scopes.insert(path.to_vec(), n);
+    n
 }
 
 impl Scopes for ParseScopes<'_> {
     fn enter(&mut self, bytes: &[u8], name: NamePath) {
         let next = joined(&self.path, bytes, name);
-        self.saved.push(core::mem::replace(&mut self.path, next));
+        let was = (core::mem::replace(&mut self.path, next), self.here.take());
+        self.saved.push(was);
     }
     fn leave(&mut self) {
-        if let Some(p) = self.saved.pop() {
-            self.path = p;
+        if let Some((p, here)) = self.saved.pop() {
+            (self.path, self.here) = (p, here);
         }
     }
     fn declare(&mut self, bytes: &[u8], name: NamePath, args: u8) {
-        self.declared.insert(joined(&self.path, bytes, name), args);
+        if !name.root && name.up == 0 && name.count == 1 {
+            let here = match self.here {
+                Some(n) => n,
+                None => *self.here.insert(number(&mut self.scopes, &self.path)),
+            };
+            self.declared.insert((here, name.seg(bytes, 0)), args);
+            return;
+        }
+        let full = joined(&self.path, bytes, name);
+        let Some((last, scope)) = full.split_last() else { return };
+        let n = number(&mut self.scopes, scope);
+        self.declared.insert((n, *last), args);
     }
     /// Section 5.3's search rules for a lone NameSeg, the exact path for
     /// anything else.
@@ -62,10 +90,17 @@ impl Scopes for ParseScopes<'_> {
         if name.root || name.up > 0 || name.count != 1 {
             return self.lookup(&joined(&self.path, bytes, name)).unwrap_or(0);
         }
+        // One buffer for every depth: the scope cut to it, then the name.
         let seg = name.seg(bytes, 0);
-        (0..=self.path.len())
-            .rev()
-            .find_map(|depth| self.lookup(&[&self.path[..depth], &[seg][..]].concat()))
-            .unwrap_or(0)
+        let mut at = Vec::with_capacity(self.path.len() + 1);
+        at.extend_from_slice(&self.path);
+        for depth in (0..=self.path.len()).rev() {
+            at.truncate(depth);
+            at.push(seg);
+            if let Some(args) = self.lookup(&at) {
+                return args;
+            }
+        }
+        0
     }
 }
