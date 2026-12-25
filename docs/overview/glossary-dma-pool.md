@@ -39,7 +39,7 @@ no capsule source changed. The pad seed is derived from the enroll key and the m
 ([derive.rs:119](../../nonos-stark-enroll/src/derive.rs#L119 "pad_seed")), so the same
 members under the same key give the same root. Explained in [STARK
 attestation](../security/stark-attestation-trailers.md#who-makes-the-trailers). Code:
-[`nonos-stark-enroll/src/commands.rs:25`](../../nonos-stark-enroll/src/commands.rs#L25 "emit"), [`tools/nonos_seal/__main__.py:32`](../../tools/nonos_seal/__main__.py#L32 "main").
+[`nonos-stark-enroll/src/commands.rs:25`](../../nonos-stark-enroll/src/commands.rs#L25 "emit"), [`tools/nonos_seal/__main__.py:34`](../../tools/nonos_seal/__main__.py#L34 "main").
 
 ## ESP
 
