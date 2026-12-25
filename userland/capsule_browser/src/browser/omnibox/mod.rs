@@ -42,6 +42,7 @@ mod link_action;
 pub mod notice;
 #[cfg(test)]
 pub mod parts;
+pub mod paste;
 mod query_encode;
 mod rect;
 #[cfg(test)]

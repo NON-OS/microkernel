@@ -44,6 +44,7 @@ pub(super) fn paint(state: &State, g: &ToolbarGeom, fb: &mut PaintBuffer) {
         route: route_of(state),
         route_lit: state.ui.bar.state(Part::Route),
         network: network_words(),
+        insecure: !home && state.view == View::Page && state.ui.current_url.starts_with("http://"),
     };
     address::paint(fb, g, &a);
 }

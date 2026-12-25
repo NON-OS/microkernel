@@ -218,7 +218,7 @@ fn latin_like(c: char) -> bool {
 
 /* Where the host of `url` is: after `://`, up to the path, query or
  * fragment, short of a port. None for an address with no host. */
-fn host_span(url: &str) -> Option<(usize, usize)> {
+pub fn host_span(url: &str) -> Option<(usize, usize)> {
     let start = url.find("://")? + 3;
     let rest = &url[start..];
     let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
@@ -228,4 +228,16 @@ fn host_span(url: &str) -> Option<(usize, usize)> {
         _ => authority.len(),
     };
     (host_end > 0).then_some((start, start + host_end))
+}
+
+/// Where the registrable domain of the host of `url` is in it: the one
+/// label above its public suffix (cookie/site.rs), which says whose site
+/// the page is; an address is its own. None for an address with no host.
+pub fn domain_span(url: &str) -> Option<(usize, usize)> {
+    let (start, end) = host_span(url)?;
+    let host = &url[start..end];
+    let site = crate::browser::cookie::site::site(host);
+    let lower = host.to_ascii_lowercase();
+    let at = lower.strip_suffix(site.as_str()).map_or(0, str::len);
+    Some((start + at, end))
 }

@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::string::String;
 use alloc::vec;
 
 use nonos_app_skeleton::{clipboard_copy, clipboard_paste};
 
+use crate::browser::omnibox::paste::pasted;
 use crate::browser::omnibox::{EditKey, LineEdit, MAX_LEN};
 
 /* Apply an editing key to one line of text. Ok says whether the text,
@@ -47,19 +47,9 @@ pub fn edit(ed: &mut LineEdit, k: EditKey) -> Result<bool, &'static str> {
         EditKey::Paste => {
             let mut buf = vec![0u8; MAX_LEN];
             let n = clipboard_paste(&mut buf)?;
-            ed.replace_selection(&one_line(&buf[..n]));
+            ed.replace_selection(&pasted(&buf[..n]));
         }
         EditKey::Commit | EditKey::Cancel | EditKey::Ignore => return Ok(false),
     }
     Ok(true)
-}
-
-/* Pasted text on one line: line breaks go, other control characters
- * become spaces, as a browser address bar takes a multi-line paste. */
-fn one_line(bytes: &[u8]) -> String {
-    let text = String::from_utf8_lossy(bytes);
-    text.chars()
-        .filter(|&c| c != '\r' && c != '\n')
-        .map(|c| if c.is_control() { ' ' } else { c })
-        .collect()
 }
