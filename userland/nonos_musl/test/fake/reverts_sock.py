@@ -17,6 +17,24 @@ SOCK_REVERTS = {
         (SOCK, "\t\t__nonos_sleep_ms(ms);\n\t\tif (ms < 10) ms++;\n\t}\n\tstruct nonos_ofd *c",
               "\t\t__nonos_sleep_ms(ms);\n\t}\n\tstruct nonos_ofd *c"),
     ]),
+    "recv-sleeps": ("recv_empty_waits", "tests", [
+        (SOCK, "\t\t__nonos_sleep_ms(nap);\n\t\tif (nap < 10) nap++;\n", "\t\t__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);\n"),
+    ]),
+    "recv-backoff": ("recv_empty_waits", "tests", [
+        (SOCK, "\t\t__nonos_sleep_ms(nap);\n\t\tif (nap < 10) nap++;\n", "\t\t__nonos_sleep_ms(nap);\n"),
+    ]),
+    "recv-nonblock": ("recv_empty_waits", "tests", [
+        (SOCK, "\t\tif (nonblock || timed_out(o, start)) return -EAGAIN;\n\t\t/* Wait, more patiently",
+              "\t\tif (timed_out(o, start)) return -EAGAIN;\n\t\t/* Wait, more patiently"),
+    ]),
+    "poll-no-inbox-sleeps": ("poll_no_inbox_sleeps", "tests", [
+        ("src/nonos/poll.c", "\t\t\t__nonos_sleep_ms(nap < 0 || nap > POLL_SLICE_MS ? POLL_SLICE_MS : nap);\n",
+         "\t\t\t__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);\n"),
+    ]),
+    "poll-no-inbox-slice": ("poll_no_inbox_sleeps", "tests", [
+        ("src/nonos/poll.c", "__nonos_sleep_ms(nap < 0 || nap > POLL_SLICE_MS ? POLL_SLICE_MS : nap);",
+         "__nonos_sleep_ms(nap < 0 ? POLL_SLICE_MS : nap);"),
+    ]),
     "accept-nonblock": ("accept_empty_waits", "tests", [
         (SOCK, "\t\tif ((ofd_flags(o) & O_NONBLOCK) || timed_out(o, start)) { err = -EAGAIN; goto out; }",
               "\t\tif (timed_out(o, start)) { err = -EAGAIN; goto out; }"),
