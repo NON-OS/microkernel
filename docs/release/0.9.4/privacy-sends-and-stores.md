@@ -42,6 +42,7 @@ out, even where the code may already do it.
 | Log lines of the browser come only from the places the test lists | `capsule_browser_proofs/src/fetch_proofs/session_log_tests.rs::the_log_is_written_in_these_places_only` | not booted |
 | Clear history takes every kind of entry it lists | `capsule_browser_proofs/src/history_clear_tests.rs::clearing_takes_every_kind_and_says_so` | not booted |
 | Clear all takes history, every cookie jar and the list of downloads | `capsule_browser_proofs/src/fetch_proofs/clear_all_tests.rs::clear_all_takes_history_every_cookie_and_the_list` | not booted |
+| Clear all wipes to zeros every byte of a download still waiting to be saved, so it is never written | `capsule_browser_proofs/src/fetch_proofs/clear_all_tests.rs::a_waiting_save_is_wiped_to_zeros` (18143eb59e) | not booted |
 | After Clear all and a restart, nothing of a visited site can be read back, on disk or in memory | `capsule_browser_proofs/tests/clear_restart.rs::after_clear_all_and_a_restart_nothing_of_the_site_is_read_back` | not booted |
 
 ## Joining a network
