@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The user-files broker capsule.
 
 #![no_std]
@@ -23,6 +22,7 @@
 extern crate alloc;
 
 mod desk;
+mod gone_said;
 mod runner;
 mod volume;
 

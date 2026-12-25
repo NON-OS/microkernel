@@ -20,7 +20,7 @@
 /// The line for a keep refused with the vfs client's `why`.
 pub fn refused(why: &str) -> &[u8] {
     match why {
-        "drive removed" => b"the drive was removed; the file was not saved",
+        "drive removed" => b"The drive was removed; the file was not saved",
         _ => why.as_bytes(),
     }
 }

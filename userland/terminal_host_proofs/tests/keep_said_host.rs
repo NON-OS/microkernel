@@ -32,7 +32,7 @@ const ENODEV: i32 = -19;
 #[test]
 fn a_keep_no_drive_took_says_the_drive_was_removed() {
     assert_eq!(errmsg(ENODEV), "drive removed");
-    assert_eq!(refused(errmsg(ENODEV)), b"the drive was removed; the file was not saved");
+    assert_eq!(refused(errmsg(ENODEV)), b"The drive was removed; the file was not saved");
 }
 
 #[test]
