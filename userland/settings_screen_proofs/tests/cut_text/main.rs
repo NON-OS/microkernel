@@ -21,7 +21,10 @@
 //! 1024x768 canvas of a screen with no GPU, and the test fails on any line
 //! laid short with an ellipsis or drawn past its clip, naming it. Every entry
 //! also lies inside the sidebar and the window, and every head and row inside
-//! the band the walker gives it. Then the Accessibility
+//! the band the walker gives it. The search's head, for a query that finds
+//! settings, one that finds none and the longest the field holds, wraps
+//! inside its band, and a pointer on each result row below it names that
+//! row. Then the Accessibility
 //! page, whose entry is the widest and whose subtitle wraps first, is held
 //! to goldens at the usual and the largest text. Its own binary: the scale, the Text size and the watch are
 //! the process's. SETUP_GOLDEN=update refreshes the frames.
@@ -47,12 +50,16 @@ use settings_screen_proofs::settings::paint::paint;
 use settings_screen_proofs::settings::schema::blocks_for;
 use settings_screen_proofs::settings::section::{Section, SECTIONS};
 use settings_screen_proofs::settings::section_text::nav;
-use settings_screen_proofs::settings::state::{state_new, State};
+use settings_screen_proofs::settings::state::{state_new, view_h, State};
+use settings_screen_proofs::settings::ui::hover::target_at;
+use settings_screen_proofs::settings::ui::hover_look::found;
 use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::nav_geom::{pitch, row_w, row_x, row_y};
 use settings_screen_proofs::settings::ui::note_wrap::page_head_h;
+use settings_screen_proofs::settings::ui::results_geom::row_y as result_y;
+use settings_screen_proofs::settings::ui::target::Target;
 use settings_screen_proofs::settings::ui::walk::{walk, Item};
-use settings_screen_proofs::settings::ui::{page_head, row, sidebar};
+use settings_screen_proofs::settings::ui::{page_head, results_head, row, sidebar};
 
 use golden::check;
 use shot::Shot;
@@ -172,6 +179,67 @@ fn no_row_is_cut_at_any_text_size() {
     assert!(lost.is_empty(), "{lost:#?}");
 }
 
+/// Searches whose summary runs past one line at a large text size: two
+/// that find settings, one of them a whole long label, one that finds none,
+/// and the longest the field holds.
+fn queries() -> Vec<String> {
+    let longest = "wireless network passphrase ".repeat(16);
+    let label = "Timezone (hours from UTC)".into();
+    vec!["network".into(), label, "a setting nobody has".into(), longest]
+}
+
+/// The search head for `query` painted alone in the band its height gives
+/// it, that band named as its panel; and every result row a pointer at its
+/// top or its bottom names, which must be that row's.
+fn search_cuts(s: &mut State, query: &str) -> Vec<String> {
+    while s.search.text.pop() {}
+    for b in query.bytes() {
+        if !s.search.text.push(b) {
+            break;
+        }
+    }
+    let f = found(s).expect("a query on show");
+    let (w, top) = (s.win_w - metrics().sidebar_w, metrics().pane_pad_top);
+    let mut px = vec![0u32; (w * (top + f.head)) as usize];
+    let _ = watch::take();
+    watch::panel(Some([0, i64::from(top), i64::from(w), i64::from(top + f.head)]));
+    let fb = &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: top + f.head };
+    let q = String::from_utf8_lossy(&s.search.text.bytes[..s.search.text.len]).into_owned();
+    results_head::paint(fb, &q, f.count, top as i32);
+    watch::panel(None);
+    let mut lost: Vec<String> = watch::take().into_iter().map(|c| format!("{c:?}")).collect();
+    let x = (metrics().sidebar_w + metrics().pane_pad_x * 2) as i32;
+    for i in 0..f.count {
+        let top = result_y(i, f.head) as i32;
+        for y in [top + 1, top + metrics().row_h as i32 - 1] {
+            if y >= view_h(s) as i32 {
+                continue;
+            }
+            if target_at(s, x, y, view_h(s), Some(f)) != Target::Result(i) {
+                lost.push(format!("result {i} at y {y} is not under the pointer"));
+            }
+        }
+    }
+    lost
+}
+
+fn no_search_head_is_cut_at_any_text_size() {
+    let (mut lost, mut wrapped_over_results) = (Vec::new(), false);
+    for (dw, dh) in CANVASES {
+        for step in 0..text_scale::step_count() {
+            for q in queries() {
+                let mut s = window(dw, dh, step, Section::General);
+                let at = format!("{dw}x{dh}, text step {step}, {q:?}");
+                lost.extend(search_cuts(&mut s, &q).into_iter().map(|c| format!("{at}: {c}")));
+                let f = found(&s).expect("a query on show");
+                wrapped_over_results |= f.count > 0 && f.head > metrics().head_h;
+            }
+        }
+    }
+    assert!(lost.is_empty(), "{lost:#?}");
+    assert!(wrapped_over_results, "no head above results wrapped, so no click was held to it");
+}
+
 fn no_head_is_cut_at_any_text_size() {
     let mut lost = Vec::new();
     for (dw, dh) in CANVASES {
@@ -212,6 +280,7 @@ fn every_entry_and_page_head_is_whole_and_matches_its_goldens() {
     no_entry_is_cut_at_any_text_size();
     no_head_is_cut_at_any_text_size();
     no_row_is_cut_at_any_text_size();
+    no_search_head_is_cut_at_any_text_size();
     the_watch_sees_a_cut_label();
     let largest = text_scale::step_count() - 1;
     for (name, step) in [("settings_sidebar_usual", 1), ("settings_sidebar_largest", largest)] {

@@ -20,8 +20,8 @@
 use crate::settings::state::{searching, view_h, State};
 use crate::settings::ui::bytes::as_str;
 use crate::settings::ui::results;
-use crate::settings::ui::results_geom;
 use crate::settings::ui::scroll::max_scroll;
+use crate::settings::ui::{results_geom, results_head};
 use nonos_app_skeleton::EventOutcome;
 use nonos_toolkit::design::scale::scale;
 
@@ -48,7 +48,7 @@ pub fn wheel(state: &mut State, delta_y: i32) -> EventOutcome {
 
 fn wheel_results(state: &mut State, delta_y: i32, steps: u32) -> EventOutcome {
     let n = results::count(as_str(state.search.text.as_slice()));
-    let limit = results_geom::max_scroll(n, view_h(state));
+    let limit = results_geom::max_scroll(n, view_h(state), results_head::height_for(state));
     state.search.scroll = if delta_y > 0 {
         state.search.scroll.saturating_sub(steps)
     } else {

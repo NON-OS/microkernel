@@ -190,5 +190,41 @@
    "cut_text"
   ],
   "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-search-head-unwrapped",
+  "file": "userland/capsule_settings/src/settings/ui/results_head.rs",
+  "old": "    lines_at(sub.as_str(), room, m.subtitle_px, |line| {",
+  "new": "    lines_at(sub.as_str(), u32::MAX, m.subtitle_px, |line| {",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-search-head-one-band",
+  "file": "userland/capsule_settings/src/settings/ui/results_head.rs",
+  "old": "    m.head_h.max(line_height(m.title_px).max(0) as u32 + m.head_line_gap + below)",
+  "new": "    m.head_h.max(below * 0)",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-search-click-fixed-head",
+  "file": "userland/capsule_settings/src/settings/ui/results_geom.rs",
+  "old": "    let first = row_y(0, head) as i32;",
+  "new": "    let first = row_y(0, metrics().head_h) as i32;",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
  }
 ]
