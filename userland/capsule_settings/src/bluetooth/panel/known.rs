@@ -59,6 +59,16 @@ pub struct Panel {
     /// (`pairing_news`).
     pub said_failed: Option<Failed>,
     pub said_closed: bool,
+    /// BONDS has been read once, so a bond it lists after can be new.
+    pub bonds_read: bool,
+    /// A device paired in this page's window: a bond came that was not
+    /// listed before. Cleared by the next PAIR (`outcome.rs`).
+    pub paired: bool,
+    pub said_paired: bool,
+    /// When pairing began waiting on the user or the device, so a wait
+    /// with no answer can time out (`outcome.rs`).
+    pub asked_from_ms: Option<i64>,
+    pub said_stuck: bool,
     pub request_id: u32,
 }
 
@@ -85,6 +95,11 @@ impl Panel {
             said_controller: None,
             said_failed: None,
             said_closed: false,
+            bonds_read: false,
+            paired: false,
+            said_paired: false,
+            asked_from_ms: None,
+            said_stuck: false,
             request_id: 0,
         }
     }

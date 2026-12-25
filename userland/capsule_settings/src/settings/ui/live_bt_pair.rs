@@ -19,7 +19,8 @@
 use nonos_bt_proto::{Asked, Link};
 use nonos_libc::mk_uptime_ms;
 
-use crate::bluetooth::panel::{failed_line, window, Panel, Reach, DIGITS};
+use crate::bluetooth::panel::outcome::{PAIRED, PAIRED_ANOTHER, STUCK, TRY_AGAIN};
+use crate::bluetooth::panel::{failed_line, stuck, window, Panel, Reach, DIGITS};
 use crate::settings::schema::rows::Tone;
 
 use super::valbuf::ValBuf;
@@ -31,6 +32,11 @@ pub(super) fn pairing(b: &mut ValBuf, p: &Panel) -> Tone {
     match window(p, mk_uptime_ms()) {
         // A window this page opened has run out: say so, and how to open
         // another, rather than read as if none was ever opened.
+        // One that paired a device says so, and how to pair another.
+        None if p.reach == Reach::Answered && p.paired => {
+            b.push_str(PAIRED_ANOTHER);
+            return Tone::Ok;
+        }
         None if p.reach == Reach::Answered && p.window_closed => b.push_str(WINDOW_CLOSED),
         None if p.reach == Reach::Answered => b.push_str("Only paired devices connect"),
         None => b.push_str("--"),
@@ -49,6 +55,11 @@ pub(super) fn pairing(b: &mut ValBuf, p: &Panel) -> Tone {
 
 pub(super) fn asked(b: &mut ValBuf, p: &Panel) -> Tone {
     let waiting = p.has(Link::WAITING);
+    // A question, or a wait on the device, unanswered for 30 s.
+    if stuck(p, mk_uptime_ms()) {
+        b.push_str(STUCK);
+        return Tone::Warn;
+    }
     match p.asked {
         Asked::None if waiting => b.push_str("Waiting"),
         Asked::None => {
@@ -74,7 +85,8 @@ fn six(b: &mut ValBuf, before: &str, n: u32, after: &str) {
 }
 
 /// The last pairing: why it failed, until a new window opens or a pairing
-/// takes; "None failed" otherwise.
+/// takes; "Paired" once this page's window paired a device; "None failed"
+/// otherwise.
 pub(super) fn last_failed(b: &mut ValBuf, p: &Panel) -> Tone {
     match p.failed.filter(|_| p.reach == Reach::Answered) {
         Some(f) => {
@@ -82,6 +94,10 @@ pub(super) fn last_failed(b: &mut ValBuf, p: &Panel) -> Tone {
             b.push_str(by);
             b.push_str(words);
             Tone::Warn
+        }
+        None if p.reach == Reach::Answered && p.paired => {
+            b.push_str(PAIRED);
+            Tone::Ok
         }
         None if p.reach == Reach::Answered => {
             b.push_str("None failed");
@@ -92,4 +108,9 @@ pub(super) fn last_failed(b: &mut ValBuf, p: &Panel) -> Tone {
             Tone::Idle
         }
     }
+}
+
+/// Under the Last pairing row: how to try again, while it says one failed.
+pub fn failed_note(p: &Panel) -> Option<&'static str> {
+    p.failed.filter(|_| p.reach == Reach::Answered).map(|_| TRY_AGAIN)
 }
