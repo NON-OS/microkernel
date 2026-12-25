@@ -31,6 +31,8 @@ The carrier board is outside 0.9.4.
 
 The steps from a green main to the publish, each with its command or who
 does it, are in [the release checklist](release-checklist.md).
+Every row still waiting for a booted run is in
+[what still needs a booted run](booted-run-list.md).
 
 Areas: **kernel** (kernel core, capabilities, IPC, the thought, boot chain,
 formal), **engine** (Tide, CPU kernels, agents, the Mesh, the agent loop of the

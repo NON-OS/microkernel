@@ -1,0 +1,174 @@
+# What still needs a booted run for 0.9.4
+
+Every row of the 0.9.4 release table whose status is **built**: the code is
+on main and the gate of the row has not passed on a booted image yet. Read from
+the row pages at commit 4d96ae1748; 82 rows, each listed once, under the first page
+that names it. A row passes only by its own page, with the commit, the
+image sha256 and the log of the run
+([the release gates](../0.9.4-gates.md)).
+
+A few of these gates run on the host and not on a boot: a fuzz target, a
+static check or a count of source lines. The run below needs only its
+part that boots; the page of the row says which.
+
+## How to run them
+
+One image for every row: the test image of one commit, booted on the KVM
+host.
+
+1. `tools/kvm-host/gate.sh <commit>`: the static checks, `make dev-image`,
+ `make selftest` and the City image to the desktop
+ ([release checklist](release-checklist.md)).
+2. `make test-image`, then `make test-rows`: every row the test image
+ carries, judged by its steps file (`tools/nonos_test_image/rows.toml`).
+3. On real machines, the checks no emulator can show:
+ [what to check on real hardware](../../hardware/real-hardware-0.9.4.md).
+
+Tick a row here only once its page reads passed.
+
+## [0.9.4 rows: the AI records](ai-records.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | B-R4 | R4: 70B for 32 agents on 16 GB (10 tokens per second aggregate), 8 agents on 8 GB. Built as the R4 pass of the gate … | built |
+
+## [0.9.4 rows: the AI computer](ai.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | B-1 | decode tokens per second at or above llama.cpp on every machine class (existing T23) | built (x86 ahead in a host KVM guest; Arm not run) |
+| [ ] | B-2 | prefill tokens per second at or above llama.cpp on every class | built (x86 ahead in a host KVM guest; Arm not run) |
+| [ ] | B-3 | time to first token at or below llama.cpp | built (x86 ahead in a host KVM guest; Arm not run) |
+| [ ] | B-8 | layer n+1 read while layer n computes; experts read only when routed and predicted ahead | built |
+| [ ] | B-9 | speculative waves; self-drafting on every class | built |
+| [ ] | B-11 | copy drafts from the project (T20) | built |
+| [ ] | B-12 | exact memoisation with sameness receipts (T22) | built |
+| [ ] | B-13 | deterministic mode: identical tokens on two machines of a class | built |
+| [ ] | B-15 | the GGUF header, its metadata and its tensor table fuzzed (`gguf_header`): a malformed header is refused, never a panic | built |
+| [ ] | B-16 | Q4_K blocks fuzzed against ggml decode and the scalar class on every class the CPU runs, tiles included (`q4k_block`) | built |
+| [ ] | B-17 | a models drive read by its pins fuzzed with a bit flipped anywhere: refused, or the bytes of the file itself (`pkg_models`) | built |
+| [ ] | B-18 | the tile kernels read only inside the packed batch: a batch whose activations are not the rows' length is not tiled | built |
+| [ ] | B-19 | every unsafe block and unsafe fn in the tide crates names its invariant, checked by `tide_unsafe` | built |
+| [ ] | B-20 | no hand-written tide source file over 125 lines; a generated Unicode table may be longer | built |
+| [ ] | B-21 | the tile path fuzzed with any kind, row and activation length, its inputs ending at a guard page (`tile_rows`): no read past them | built |
+| [ ] | B-S3 | the model set chosen by free memory: `tiers::choose(free_mib)` takes the largest class whose floor the free memory reaches and checks that every held … | built |
+| [ ] | B-S4 | the browser model: SmolLM2-135M-Instruct Q4_K_M, 105,454,432 bytes, SHA-256 2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d, run by … | built |
+| [ ] | TH-2 | 1,000 agents sharing one project prefix | built |
+| [ ] | TH-4 | a thought moved between two machines mid-task | built |
+| [ ] | C-1 | the planner writes spec and tests; the user approves once; the tests are sealed (C4) | built |
+| [ ] | C-2 | one box per agent with its worktree alone (C5) | built |
+| [ ] | C-3 | diffs, review and merge only on green | built |
+| [ ] | C-4 | recovery from the flight recorder (C6, I5) | built |
+| [ ] | C-8 | persistent agents across reboots | built |
+| [ ] | C-10 | the morning report: every claim with a receipt (I6) | built |
+| [ ] | M-1 | everything the user does remembered, encrypted per record | built |
+| [ ] | M-4 | forgetting erases the key of the record; the record no longer decrypts | built |
+| [ ] | M-5 | amnesic mode: nothing persists after a session | built |
+| [ ] | MS-1 | two machines paired by a console code, local link only | built |
+| [ ] | MS-2 | a model split by layers by measured speed across the pair | built |
+| [ ] | MS-3 | a thought moved mid-task to the other machine | built |
+| [ ] | MS-4 | backups to each other, restored | built |
+
+## [0.9.4 rows: design](design.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | DS-1 | one design system in the toolkit for every window, the City and the terminal (U1; `userland/toolkit/src/design/mod.rs`) | built |
+| [ ] | DS-2 | three booted art directions shown before a redesign; glacier chosen as the default City and terminal look … | built |
+
+## [0.9.4 rows: formal verification](formal.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | F-2 | 0 sorry, 0 admit; formal/ and verification/lean on the three Lean axioms only (check_axioms, proof-corpus-root.sh); the extraction tier on the three … | built |
+| [ ] | F-3 | the extraction refuses a module with a hole (`tools/extraction/regen.py` stops on `holes.refusal` before it writes or compares a file; the ratchet … | built |
+| [ ] | F-4 | the scoreboard in every report: holes, functions tied to the model, functions refined | built |
+| [ ] | F-12 | M8: the compiler assumption stated per theorem | built |
+| [ ] | F-13 | M9: timing, status published in timing.md: not proved | built |
+| [ ] | F-18 | Mesh pairing, a hand model of named code in formal/Formal/Mesh | built |
+| [ ] | F-22 | every core change lands with its extraction regenerated and the Lean build green | built |
+
+## [0.9.4 rows: NØNOS native on the Apple M5](m5.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | A-4 | the coprocessors through RTKit and the ASC mailbox | built |
+| [ ] | A-5 | DMA only through the DARTs (memory::iommu) | built |
+| [ ] | A-14 | the Mac installer, its partition build reviewed (done) and run | built |
+
+## [0.9.4 rows: applications, runtimes, installation](os-apps.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | O-A12 | setup wizard: first boot to a working desktop in every step | built (goldens on the host; no booted run) |
+| [ ] | O-A20 | the Agora window: search, reviews, receipts, the eleven install gates in words | built: one sentence per gate (`userland/capsule_app_store/src/store/ui/gates.rs`) for the gates of `userland/market_proto/src/readiness.rs`; not yet recorded on a booted image at 1080p and 4K |
+| [ ] | O-I9 | uninstall leaves the other system booting and its data intact | built (no booted run) |
+| [ ] | O-I10 | recovery mode from the boot menu | built (no booted run) |
+
+## [0.9.4 rows: the operating system](os.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | O-K8 | every unsafe block carries a SAFETY comment that names its invariant; the ratchet at 0 | built, a static check: [`tools/ratchets/safety_comments.py`](../../../tools/ratchets/safety_comments.py) reports 0 listed, 0 found over src, userland, nonos-bootloader, nonos-mldsa65 and nonos-sign, and `tools/ratchets/safety-comments.txt` lists no file; run in [`nonos-ci/run-static-checks.sh`](../../../nonos-ci/run-static-checks.sh) |
+
+## [0.9.4 rows: privacy, decentralisation, NOX](privacy.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | E-12 | the marketplace of proofs: a listing bought, installed and paid on the fork, recorded | built, on a local mainnet fork, not on chain: [`nox/vyper/tests/test_fork_market.py`](../../../nox/vyper/tests/test_fork_market.py) on a fork of block 26,571,166 (`tests/fork.py` defaults to 26,578,595), the set deployed as planned (the plan self-check, 45 checks today), v2 claimed at the real supply, a machine registered, a listing bought and the seller paid (P-256 on the test stand-in); the quote check on a real P256VERIFY by `test_anvil_quote.py` on anvil 1.8.6 with `--hardfork osaka`, a signed quote accepted and four altered ones refused, and on `--hardfork prague` (no precompile) the signed quote refused; the wallet install on the fork open |
+
+## [0.9.4 rows: security, supply chain, release](security.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | SEC-2 | every trust-path change reviewed within hours, the review recorded with the commit | built |
+| [ ] | SEC-4 | fuzz crashes triaged within a day; each fixed or a row in holes.md | built: the triage ledger `audit/fuzz-triage.md`, held by [](../../../nonos-ci/fuzz_triage.py#L65 "ledger_problems") (a crash goes to a fix on main or a holes.md row by the next day) and [](../../../nonos-ci/fuzz_triage.py#L88 "run_problems") (a crash of a run with no row fails after a day); no crash triaged yet |
+| [ ] | REL-4 | this release table attached to the release | built: [](../../../nonos-ci/release_procedure/checks_image.py#L100 "bundle") gathers the table pages, the notes and the image sums of a release run; attaching them is a manual step |
+| [ ] | REL-8 | the full gate (`tools/kvm-host/gate.sh`) passed at the release commit | built: [](../../../nonos-ci/release_procedure/checks_bench.py#L46 "gate") passes this row only for a finished `tools/kvm-host/gate.sh` run of the release commit with every step passed; no run at a release commit yet |
+
+## [0.9.4 gates: the thought, Tide and agents](../0.9.4-gates-ai.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | B-4 | 4 GB: a 1.5-3B coder runs the agents, chat usable | built |
+| [ ] | B2 | NVMe DMA path at 90% of the drive measured read speed | built |
+| [ ] | B3 | waves with prefetch: a model four times RAM runs, tokens per wave measured | built |
+| [ ] | B4 | speculative waves: tokens per pass against plain decoding | built |
+| [ ] | B11 | deterministic mode: identical tokens on two machines of a class | built |
+| [ ] | Bd | identical tokens and receipt on two machines of one class | built (4 of 4 on one host) |
+| [ ] | T11 | nightly drafter: acceptance length after each night | built |
+| [ ] | T20 | copy drafts: accepted tokens per pass on code | built |
+| [ ] | T21 | self-drafting: passes per token, output unchanged | built (no speed-up recorded on main) |
+| [ ] | T22 | exact memoisation: hit rate, a replay matches | built |
+| [ ] | T23 | first on every class against llama.cpp, and MLX on the M5 | built (x86 classes ahead in a host KVM guest; Arm and the M5 not run) |
+| [ ] | R4 | 70B for 32 agents on 16 GB (10 aggregate), 8 agents on 8 GB (4), on 4 GB at all (1) | built (run pending) |
+| [ ] | R5 | fewest joules per token in each class | built (RAPL columns beside llama.cpp) |
+| [ ] | C1 | a goal typed, tests approved, a program shipped without help, booted | built (rules proved in Lean) |
+| [ ] | C2 | the 50-prompt benchmark per machine class, published | built (10 of 50 on small models) |
+
+## [0.9.4 gates: the City and design, Memory, Vault, Mesh, NOX and the Agora](../0.9.4-gates-city.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | D1 | every moving element traced to a real record | built |
+| [ ] | D2 | 60 frames per second with 16 agents, 1080p and 4K, under KVM | built (23.4 and 13.5 under TCG, not the gate; the KVM gate run drew the city at 1080p and 4K, image e559defb…2b7db2, frame times not yet reported; the 4K neon shot showed the model view) |
+| [ ] | D3 | rewind, fork, replay; the city survives a reboot | built (part) |
+| [ ] | E1 | contract suites: unit, fuzz, invariant, symbolic, mainnet fork | built (459 test functions in `nox/vyper/tests`; 19 symbolic checks) |
+
+## [0.9.4 gates: proofs, privacy, hardware and comparisons](../0.9.4-gates-proofs.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | P2 | one receipt chain, frozen as an interface | built (part) |
+| [ ] | P4 | every seal opens a receipt P3 accepts | built (panel; checker pending) |
+| [ ] | P5 | AI work checked by deterministic re-execution | built (Tide replay) |
+| [ ] | F-M8 | binary-level assurance, or the compiler assumption stated | built (the assumption stated for every theorem, in formal/, verification/lean and the extraction; no binary-level assurance; F-12) |
+| [ ] | F-M9 | timing channels and WCET, status published | built (status: not proved, [timing.md](../security/timing.md); F-13) |
+| [ ] | X1 | every security finding fixed or reported, rechecked on a booted image | built |
+| [ ] | CMP-ENG | Tide against llama.cpp (every class) and MLX (M5): prefill, decode, joules per token | built (coder-1.5b, 4 threads: decode 18.3-19.0 vs 18.6, prefill 107-120 vs 207, at d6e3b3470e; host run) |
+
+## [0.9.4 release gates](../0.9.4-gates.md)
+
+| Done | Row | What the run must show | Status now |
+|---|---|---|---|
+| [ ] | A3 | every runtime on aarch64; toolchains as signed packages | built (part) |
