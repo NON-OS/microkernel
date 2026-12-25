@@ -577,6 +577,11 @@
       "target": "vt_url"
     },
     {
+      "crate": "userland/nonos_vt",
+      "target": "vt_escapes",
+      "seed": true
+    },
+    {
       "crate": "userland/simplex_ui_proofs",
       "target": "simplex_wire"
     },
