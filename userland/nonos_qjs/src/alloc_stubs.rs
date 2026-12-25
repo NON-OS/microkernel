@@ -16,11 +16,13 @@
 
 //! C allocator ABI over the Rust global allocator. Each block carries a header
 //! word holding its payload size so free, realloc and usable-size recover it
-//! without a separate table.
+//! without a separate table, and every block is counted in `pool`.
 
 use alloc::alloc::{alloc, dealloc, realloc as grow};
 use core::alloc::Layout;
 use core::ptr;
+
+use crate::pool;
 
 const HDR: usize = 16;
 
@@ -30,11 +32,12 @@ unsafe fn layout(total: usize) -> Layout {
 
 #[no_mangle]
 pub unsafe extern "C" fn malloc(size: usize) -> *mut u8 {
-    if size == 0 {
+    if size == 0 || !pool::take(size) {
         return ptr::null_mut();
     }
     let base = alloc(layout(size + HDR));
     if base.is_null() {
+        pool::give(size);
         return ptr::null_mut();
     }
     *(base as *mut usize) = size;
@@ -49,6 +52,7 @@ pub unsafe extern "C" fn free(p: *mut u8) {
     let base = p.sub(HDR);
     let size = *(base as *mut usize);
     dealloc(base, layout(size + HDR));
+    pool::give(size);
 }
 
 #[no_mangle]
@@ -72,10 +76,15 @@ pub unsafe extern "C" fn realloc(p: *mut u8, size: usize) -> *mut u8 {
     }
     let base = p.sub(HDR);
     let old = *(base as *mut usize);
-    let nbase = grow(base, layout(old + HDR), size + HDR);
-    if nbase.is_null() {
+    if size > old && !pool::take(size - old) {
         return ptr::null_mut();
     }
+    let nbase = grow(base, layout(old + HDR), size + HDR);
+    if nbase.is_null() {
+        pool::give(size.saturating_sub(old));
+        return ptr::null_mut();
+    }
+    pool::give(old.saturating_sub(size));
     *(nbase as *mut usize) = size;
     nbase.add(HDR)
 }
