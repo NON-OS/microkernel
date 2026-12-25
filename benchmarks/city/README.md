@@ -119,3 +119,30 @@ for it, and holds none now. Peak resident fell from 154.7 to 147.0 MiB. With
 no limit the whole chrome at 3840x2160 takes about 1 ms more than when it was
 drawn on the back frame (10.2 against 9.1 ms): the desk and the chrome each
 draw on their own hidden backing where they shared the one frame before.
+
+### Ten windows open
+
+With ten windows open the compositor composes each scene within a quarter
+of a frame at 60 Hz
+([`ten_windows.rs`](../../userland/compositor_proofs/examples/ten_windows.rs#L17 "ten windows open"),
+the desk of [`five.rs`](../../userland/compositor_proofs/src/bench/five.rs#L17 "as many as asked")
+with ten), on one core under the 256 MiB limit (median and 99th, ms):
+
+| what | 1920x1080 | 3840x2160 |
+|---|---|---|
+| the front window dragged | 0.54, 0.93 | 2.13, 4.32 |
+| the back window dragged | 0.49, 1.14 | 1.77, 4.65 |
+| the front window resized | 0.36, 0.75 | 1.52, 4.42 |
+| a window raised | 0.39, 0.88 | 1.88, 3.89 |
+
+A drag reaches the screen in the frame that follows it. The compositor's
+own heap is its canvas, 7.9 and 31.6 MiB; the apps' surfaces and the screen
+are mapped on a booted machine.
+
+The slowest step was the shell's: Alt+Tab drew the whole chrome again on
+each press, and with ten windows in the strip that took 24 to 27 ms at
+3840x2160, past a frame at 60 Hz. It now draws the strip's band alone, where
+it was and where it is
+([`repaint.rs`](../../userland/capsule_desktop_shell/src/server/repaint.rs#L63 "repaint_strip")):
+5.6 to 6.1 ms at 3840x2160, and 2.4 to 2.8 ms at 1920x1080 where it took 4.8
+to 6.8 ms (mean of each run, one core).

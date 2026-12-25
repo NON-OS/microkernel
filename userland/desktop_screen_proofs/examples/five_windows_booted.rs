@@ -19,7 +19,8 @@
 //! frame. The chrome is painted again and shown by the shell's own code the
 //! way it repaints after what a person does (server/repaint.rs): a menubar
 //! menu opened and closed, focus moved from one window to the next, a window
-//! closed and opened again, and the whole chrome, at 1920x1080 and
+//! closed and opened again, the whole chrome, and Alt+Tab pressed with ten
+//! windows open, as the shell's handler shows it, at 1920x1080 and
 //! 3840x2160. Then the most heap the shell took while it painted, past its
 //! four backings, which a booted shell has mapped and not on its heap: the
 //! frame it keeps off screen, when it keeps one. Run with --release on one
@@ -39,8 +40,11 @@ use std::time::Instant;
 use desktop_screen_proofs::desk::paint_seen;
 use desktop_screen_proofs::render::band_frame::Apart;
 use desktop_screen_proofs::render::menubar_menu;
+use desktop_screen_proofs::render::switch::strip_area;
 use desktop_screen_proofs::render::ui_font::set_scale;
-use desktop_screen_proofs::server::repaint::{repaint, repaint_dropdown, repaint_focus};
+use desktop_screen_proofs::server::repaint::{
+    repaint, repaint_dropdown, repaint_focus, repaint_strip,
+};
 use desktop_screen_proofs::state::ctx::flip::Flip;
 use desktop_screen_proofs::state::{
     track_window_closed, track_window_opened, Context, LAUNCHER_APPS,
@@ -74,6 +78,10 @@ unsafe impl GlobalAlloc for Counted {
 static ALLOC: Counted = Counted;
 
 const WINDOWS: u32 = 5;
+/// The uptime of the `demo_screen_proofs` libc shim.
+const NOW: i64 = 8_049_000;
+/// How many windows are open when Alt+Tab walks them.
+const SWITCHED: u32 = 10;
 const TIMES: usize = 200;
 
 /// The compositor (pid 7 of the fixed machine, port 4007): every call
@@ -88,8 +96,8 @@ fn compositor(name: &str, ask: &[u8]) -> Option<Vec<u8>> {
     Some(reply)
 }
 
-fn open(c: &mut Context) {
-    for i in 0..WINDOWS {
+fn open(c: &mut Context, windows: u32) {
+    for i in 0..windows {
         let app = i as usize % LAUNCHER_APPS.len().min(c.taskbar.open.len());
         track_window_opened(&mut c.taskbar, 1, 100 + i, app);
         c.switch.focused((100 + i, 1));
@@ -119,6 +127,14 @@ fn act(c: &mut Context, what: &str, n: usize) {
             }
             repaint_focus(c);
         }
+        // Alt+Tab as the shell's handler takes it (server/handlers/
+        // switch_key.rs) once the window has taken focus: the run steps on
+        // and the strip is shown again.
+        "switch" => {
+            let was = strip_area(c);
+            let _ = c.switch.step(NOW + n as i64, false);
+            repaint_strip(c, was);
+        }
         _ => repaint(c),
     }
 }
@@ -147,7 +163,7 @@ fn run(w: u32, h: u32, what: &str) -> (Vec<u64>, isize) {
             c.ports.compositor_port = 4007;
             set(Scene { answer: compositor, ..Scene::default() });
             set_scale(c.scale);
-            open(c);
+            open(c, if what == "switch" { SWITCHED } else { WINDOWS });
             let base = LIVE.load(Relaxed);
             PEAK.store(base, Relaxed);
             for n in 0..2 * TIMES {
@@ -168,7 +184,7 @@ fn run(w: u32, h: u32, what: &str) -> (Vec<u64>, isize) {
 fn main() {
     for (w, h) in [(1920u32, 1080u32), (3840, 2160)] {
         let mut most = 0;
-        for what in ["menu", "focus", "close and open", "whole"] {
+        for what in ["menu", "focus", "close and open", "whole", "switch"] {
             let (t, took) = run(w, h, what);
             most = most.max(took);
             let mean = t.iter().sum::<u64>() as f64 / t.len() as f64 / 1000.0;

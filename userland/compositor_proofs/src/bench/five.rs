@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A desk with five windows open: the wallpaper, the shell's menu bar along
-//! the top, five windows cascaded down from the left, each half the screen,
-//! and the dock. Each window drew all of itself before it was shown, as an
+//! A desk with five windows open, or as many as asked (`desk_of`): the
+//! wallpaper, the shell's menu bar along the top, the windows cascaded down
+//! from the left, each half the screen, and the dock. Each window drew all of itself before it was shown, as an
 //! app's first frame does, so the compositor reads whether it is opaque. The
 //! scenes are what a person does among them: drag the front window, drag
-//! the one at the back, scroll the front one, a caret in it, raise each
-//! window in turn, and move the pointer over them.
+//! the one at the back, resize the front one, scroll it, a caret in it,
+//! raise each window in turn, and move the pointer over them.
 
 use crate::damage::Rect;
 use crate::scene::Layer;
@@ -36,8 +36,11 @@ pub const WINDOWS: u32 = 5;
 pub enum Kind {
     /// The front window dragged across the others, the pointer with it.
     DragFront,
-    /// The window at the back dragged, under the four over it.
+    /// The window at the back dragged, under the others.
     DragBack,
+    /// The front window resized by its corner, its app drawing each size
+    /// into a buffer of its own, the pointer with the corner.
+    Resize,
     /// The front window's content scrolled: all of it redrawn.
     Scroll,
     /// A caret blinking in the front window.
@@ -49,13 +52,21 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] =
-        [Kind::DragFront, Kind::DragBack, Kind::Scroll, Kind::Caret, Kind::Raise, Kind::Cursor];
+    pub const ALL: [Kind; 7] = [
+        Kind::DragFront,
+        Kind::DragBack,
+        Kind::Resize,
+        Kind::Scroll,
+        Kind::Caret,
+        Kind::Raise,
+        Kind::Cursor,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
             Kind::DragFront => "drag front",
             Kind::DragBack => "drag back",
+            Kind::Resize => "resize",
             Kind::Scroll => "scroll",
             Kind::Caret => "caret",
             Kind::Raise => "raise",
@@ -67,6 +78,8 @@ impl Kind {
 const WALL: (u32, u64) = (1, 1);
 const BAR: (u32, u64) = (1, 2);
 const DOCK: (u32, u64) = (1, 3);
+/// The two buffers the front window's app draws its sizes into, resized.
+const RESIZED: u64 = 900;
 
 /// Window `i`'s owner and surface: one app to a window.
 fn who(i: u32) -> (u32, u64) {
@@ -96,10 +109,11 @@ fn layer(who: (u32, u64), r: Rect, z: u32) -> Layer {
 }
 
 /// Window `i`, 0 at the back: half the screen, each a sixteenth further
-/// right and down than the one under it.
+/// right and down than the one under it, the cascade starting again after
+/// six so a desk of more windows stays on the screen.
 pub fn window(width: u32, height: u32, i: u32) -> Rect {
-    let (dx, dy) = (width / 16, height / 16);
-    Rect { x: dx + i * dx, y: height / 12 + i * dy, width: width / 2, height: height / 2 }
+    let (dx, dy, k) = (width / 16, height / 16, i % 6);
+    Rect { x: dx + k * dx, y: height / 12 + k * dy, width: width / 2, height: height / 2 }
 }
 
 fn window_px(i: u32) -> impl Fn(u32, u32) -> u32 {
@@ -108,12 +122,17 @@ fn window_px(i: u32) -> impl Fn(u32, u32) -> u32 {
 
 /// The desk at rest, before its first frame: the windows at the back first.
 pub fn desk(width: u32, height: u32) -> Desk {
+    desk_of(width, height, WINDOWS)
+}
+
+/// The same with `n` windows open.
+pub fn desk_of(width: u32, height: u32, n: u32) -> Desk {
     let mut d = Desk::new(width, height);
     let screen = Rect { x: 0, y: 0, width, height };
     d.kernel.register(WALL.1, width, height, |x, y| 0xFF00_0000 | (x & 0xFF) << 16 | (y & 0xFF));
     d.submit(layer(WALL, screen, 0));
     d.scene.drew(WALL.0, |l| l.surface_handle == WALL.1, |_| true);
-    for i in 0..WINDOWS {
+    for i in 0..n {
         let r = window(width, height, i);
         d.kernel.register(who(i).1, r.width, r.height, window_px(i));
         d.submit(layer(who(i), r, 2));
@@ -130,16 +149,16 @@ pub fn desk(width: u32, height: u32) -> Desk {
     d
 }
 
-/// The window `i` frames into the run, of `WINDOWS`, front last: the window
-/// raised in the raise scene, back first.
-fn turn(i: u32) -> u32 {
-    i % WINDOWS
-}
-
 /// What the person and the apps do before frame `i`.
 pub fn step(d: &mut Desk, kind: Kind, i: u32) {
+    step_of(d, kind, i, WINDOWS);
+}
+
+/// The same on a desk of `n` windows; in the raise scene the window raised
+/// `i` frames into the run is window `i` of the `n`, back first.
+pub fn step_of(d: &mut Desk, kind: Kind, i: u32, n: u32) {
     let (w, h) = (d.width, d.height);
-    let front = WINDOWS - 1;
+    let front = n.max(1) - 1;
     match kind {
         Kind::DragFront | Kind::DragBack => {
             let n = if kind == Kind::DragFront { front } else { 0 };
@@ -149,6 +168,20 @@ pub fn step(d: &mut Desk, kind: Kind, i: u32) {
             let at = Rect { x: base.x + (i * dx) % room.0, y: base.y + (i * dy) % room.1, ..base };
             d.submit(layer(who(n), at, 2));
             move_cursor(d, (at.x + 40, at.y + 10));
+        }
+        Kind::Resize => {
+            let base = window(w, h, front);
+            let (dx, dy) = ((w / 240).max(1), (h / 270).max(1));
+            let room = ((w - base.x) / 2, (h - base.y) / 2);
+            let grow = (i * dx % room.0, i * dy % room.1);
+            let at =
+                Rect { width: base.width / 2 + grow.0, height: base.height / 2 + grow.1, ..base };
+            // Two buffers in turn, as an app keeps one on screen while it
+            // draws the next size into the other.
+            let handle = RESIZED + u64::from(i % 2);
+            d.kernel.register(handle, at.width, at.height, window_px(front));
+            d.submit(layer((who(front).0, handle), at, 2));
+            move_cursor(d, (at.x + at.width - 4, at.y + at.height - 4));
         }
         Kind::Scroll => {
             let win = window(w, h, front);
@@ -172,7 +205,7 @@ pub fn step(d: &mut Desk, kind: Kind, i: u32) {
             d.damage.accumulate(c);
         }
         Kind::Raise => {
-            let n = turn(i);
+            let n = i % n.max(1);
             let win = d.scene.layers().find(|l| l.owner_pid == who(n).0).map(|l| Rect {
                 x: l.x,
                 y: l.y,

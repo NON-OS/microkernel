@@ -30,11 +30,21 @@ pub struct MemKernel {
 impl MemKernel {
     /// A `w` by `h` surface whose pixels `paint` gives.
     pub fn register(&mut self, handle: u64, w: u32, h: u32, paint: impl Fn(u32, u32) -> u32) {
+        // A surface registered again lets go of its old pixels first, as a
+        // kernel unmaps a buffer before it maps the next, so the heap here
+        // holds one of them, not both.
+        self.surfaces.remove(&handle);
         let mut px = Vec::with_capacity((w * h) as usize);
         for y in 0..h {
             px.extend((0..w).map(|x| paint(x, y)));
         }
         self.surfaces.insert(handle, (px, w, h));
+    }
+
+    /// The bytes every surface registered holds, which on a booted system
+    /// are the apps' and the shell's, mapped and not the compositor's heap.
+    pub fn bytes(&self) -> usize {
+        self.surfaces.values().map(|s| s.0.capacity() * 4).sum()
     }
 
     pub fn pixels(&mut self, handle: u64) -> Option<&mut Vec<u32>> {

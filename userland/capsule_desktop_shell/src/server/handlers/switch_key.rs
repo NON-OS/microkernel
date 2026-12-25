@@ -20,7 +20,7 @@
 
 use nonos_libc::mk_uptime_ms;
 
-use super::escape_chord::clear_chrome;
+use super::escape_chord::close_chrome;
 use super::launcher_request::focus_pid;
 use alloc::vec::Vec;
 
@@ -36,6 +36,7 @@ const MOD_SHIFT: u16 = nonos_app_skeleton::MOD_SHIFT;
 
 pub fn switch(ctx: &mut Context, flags: u16) {
     let (now, back) = (mk_uptime_ms(), flags & MOD_SHIFT != 0);
+    let was = crate::render::switch::strip_area(ctx);
     // A window whose process has gone takes no focus: it is forgotten as its
     // close would have been, and the press goes on to the next one.
     for _ in 0..ORDER_MAX {
@@ -45,8 +46,14 @@ pub fn switch(ctx: &mut Context, flags: u16) {
         }
         ctx.switch.closed(w);
     }
-    // Menus and the Launchpad close, and the strip is painted.
-    clear_chrome(ctx);
+    // Menus and the Launchpad close, and the strip is painted: the whole
+    // chrome when one of them was up, else the strip's band alone, where it
+    // was and where it is (server/repaint.rs repaint_strip). The focus that
+    // follows is shown when the window manager says it moved.
+    match close_chrome(ctx) {
+        true => crate::server::repaint::repaint(ctx),
+        false => crate::server::repaint::repaint_strip(ctx, was),
+    }
     say(ctx);
 }
 

@@ -21,4 +21,4 @@ pub(crate) mod geometry;
 mod paint;
 
 pub(crate) use face::name;
-pub use paint::paint_switcher;
+pub use paint::{paint_switcher, strip_area};
