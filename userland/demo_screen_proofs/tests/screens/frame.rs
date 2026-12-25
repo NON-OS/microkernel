@@ -83,6 +83,17 @@ pub fn foot_band() -> u32 {
     0
 }
 
+/// A golden's name in the lane it is drawn in. The dock keeps a band at the
+/// foot, so a window stands shorter and the rows a picture holds can fall
+/// elsewhere in it: such a picture is held to one of its own per lane.
+pub fn lane(name: &str) -> String {
+    if foot_band() == 0 {
+        name.to_owned()
+    } else {
+        format!("{name}_dock")
+    }
+}
+
 /// The top of the band at the foot of a `w` by `h` display.
 pub fn foot_top(w: u32, h: u32) -> u32 {
     h - nonos_app_skeleton::runner::chrome::band_for(foot_band(), w, h)
