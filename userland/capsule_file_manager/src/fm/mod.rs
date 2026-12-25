@@ -47,6 +47,7 @@ mod file_kind;
 mod filetype;
 mod filter;
 mod fmt_time;
+mod full_words;
 mod grid_card;
 mod grid_geom;
 mod header_bar;

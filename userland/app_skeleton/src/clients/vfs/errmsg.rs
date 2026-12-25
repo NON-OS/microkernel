@@ -17,6 +17,9 @@
 // Turn a vfs errno reply into a short human message so a caller can surface the
 // real reason a request failed instead of one generic string. Values mirror the
 // service's errno table.
+/// What `errmsg` says for ENOSPC: the store has no room for the write.
+pub const NO_SPACE: &str = "no space left";
+
 #[must_use]
 pub fn errmsg(status: i32) -> &'static str {
     match status {
@@ -33,7 +36,7 @@ pub fn errmsg(status: i32) -> &'static str {
         -20 => "not a directory",
         -21 => "is a directory",
         -22 => "invalid request",
-        -28 => "no space left",
+        -28 => NO_SPACE,
         -39 => "directory not empty",
         -90 => "too large",
         _ => "operation failed",
