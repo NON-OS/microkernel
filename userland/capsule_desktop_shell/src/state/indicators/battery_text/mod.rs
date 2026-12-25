@@ -24,7 +24,9 @@ mod spoken;
 mod time;
 mod tip;
 
-pub use label::{label, LABEL_MAX};
+#[cfg(test)]
+pub use label::label;
+pub use label::{bar_label, LABEL_MAX};
 pub use reading::{Ac, Battery, TimeLeft};
 pub use spoken::{battery_low, battery_spoken, net_spoken, SPOKEN_MAX};
 #[cfg(test)]

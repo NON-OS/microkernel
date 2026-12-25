@@ -18,15 +18,6 @@ use nonos_libc::mk_battery_state;
 
 use super::battery_text::{Ac, Battery, TimeLeft};
 
-/// What the kernel says about the battery (`MkBatteryStatus` form 1,
-/// `src/syscall/microkernel/battery.rs`): the charge and whether it is
-/// charging, from the ACPI capsule's fresh report; no battery at all (the
-/// firmware declares none: a desktop); or a battery whose charge cannot be
-/// read, which the bar says in words instead of drawing a gauge.
-pub fn percent() -> Battery {
-    Battery::from_state(mk_battery_state())
-}
-
 /// The battery, the charger and the time left, from one read of the same
 /// word.
 pub fn reading() -> (Battery, Ac, TimeLeft) {

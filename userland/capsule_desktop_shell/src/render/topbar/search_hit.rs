@@ -26,7 +26,8 @@ use super::search_box::fitted;
 
 pub fn search_hit(ctx: &Context, px: u32, py: u32) -> bool {
     let mut bbuf = [0u8; battery_text::LABEL_MAX];
-    let blen = battery_text::label(battery::percent(), &mut bbuf);
+    let (batt, ac, _) = battery::reading();
+    let blen = battery_text::bar_label(batt, ac, &mut bbuf);
     let mut sbuf = [b'-'; STAMP_LEN];
     let when: &[u8] = match stamp(&mut sbuf, ctx.readings.clock_24h, ctx.readings.tz_hours) {
         Some(n) => &sbuf[..n],
