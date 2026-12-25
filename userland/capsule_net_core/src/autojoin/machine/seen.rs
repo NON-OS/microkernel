@@ -20,13 +20,21 @@
 pub(super) struct Rejoin {
     /// The link was associated when last seen.
     pub(super) up: bool,
-    /// Attempts left in the rejoin under way; 0 when none is.
+    /// Nonzero while a rejoin is under way.
     pub(super) left: u8,
     pub(super) backoff_ms: i64,
     /// When the link is next looked at.
     pub(super) next_ms: i64,
+    /// When a rejoin waiting out its back-off next looks at what the
+    /// background scan heard.
+    pub(super) heard_ms: i64,
+    /// The earliest a network heard again may bring a pass forward: one
+    /// such pass a back-off at most, so hearing it never makes the passes
+    /// come faster than the back-off.
+    pub(super) early_ms: i64,
 }
 
 impl Rejoin {
-    pub(super) const NEW: Self = Self { up: false, left: 0, backoff_ms: 0, next_ms: 0 };
+    pub(super) const NEW: Self =
+        Self { up: false, left: 0, backoff_ms: 0, next_ms: 0, heard_ms: 0, early_ms: 0 };
 }

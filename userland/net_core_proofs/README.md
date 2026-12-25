@@ -47,6 +47,13 @@ the code that ships.
   answered from a byte autojoin keeps where it already looks at the card,
   with no driver call while net.core serves and no network name kept
   (`src/autojoin_tests/wifi_state_tests.rs`).
+- A saved network lost on its own is joined again: the first try 2 s after
+  the loss, each wait twice the last up to a minute, then a try every
+  minute without end; the network heard again by the background scan is
+  tried at once, so one back after an hour is joined within 30 s, and
+  hearing it never makes the tries come faster than the back-off
+  (`src/autojoin_tests/rejoin.rs`, `src/autojoin_tests/heard.rs`,
+  `src/autojoin_tests/leave.rs`).
 - Whether the bound network wants a sign-in (`OP_SIGN_IN`, 8, one byte)
   is said only when a public name came back with one of the network's own
   addresses and no public one since, on that lease alone; nothing is sent

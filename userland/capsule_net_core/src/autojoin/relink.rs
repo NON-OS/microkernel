@@ -21,11 +21,12 @@
 
 use spin::Mutex;
 
-use nonos_wifi_client::{find, Link, LinkEnded};
+use nonos_wifi_client::{find, Link, LinkEnded, ScanNetwork, ScanOutcome};
 
 use super::attempt::attempt;
 use super::link::up_on;
 use super::machine::{Machine, Step, CALL_MS};
+use super::ready::ready;
 use super::tick::say;
 
 /// The joins the driver had finished when the pass began.
@@ -61,5 +62,22 @@ pub(super) fn watch(m: &mut Machine, now: i64) {
         Some((_, true)) => say(b"[NET-CORE] joined a saved Wi-Fi network\n"),
         Some((_, false)) => say(b"[NET-CORE] saved Wi-Fi network not joined in time\n"),
         None => {}
+    }
+}
+
+/// While a rejoin waits out its back-off: did the background scan hear the
+/// network again? A driver answers a scan from what its background scan
+/// heard, which only listens, so the look sends nothing; and with Wi-Fi off
+/// it is not made (`ready`). A hidden network, whose beacons carry no name,
+/// is never heard by name and keeps its back-off.
+pub(super) fn hear(m: &mut Machine, now: i64) {
+    m.heard_looked(now);
+    let Ok(driver) = ready() else { return };
+    let mut heard = [ScanNetwork::EMPTY; 16];
+    let (count, outcome, _) = driver.scan_within(&mut heard, CALL_MS);
+    let (ssid, len) = up_on();
+    let back = len > 0 && heard[..count.min(heard.len())].iter().any(|n| n.ssid() == &ssid[..len]);
+    if outcome == ScanOutcome::Scanned && back && m.heard_again(now) {
+        say(b"[NET-CORE] the lost Wi-Fi network is heard again; joining it now\n");
     }
 }

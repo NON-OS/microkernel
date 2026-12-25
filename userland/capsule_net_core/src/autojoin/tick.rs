@@ -12,7 +12,7 @@ use spin::Mutex;
 use super::attempt::attempt;
 use super::link::look;
 use super::machine::{Due, Machine, Step};
-use super::relink::{rejoin_pass, watch};
+use super::relink::{hear, rejoin_pass, watch};
 use super::saved::forget_saved;
 
 static MACHINE: Mutex<Machine> = Mutex::new(Machine::new());
@@ -29,6 +29,9 @@ pub fn tick(now: i64) {
             m.card_seen(now)
         }
         Due::Nothing if m.link_due(now) => look(&mut m, now),
+        // A rejoin waiting out its back-off: the network heard again is
+        // joined at once (`hear`).
+        Due::Nothing if m.hear_due(now) => hear(&mut m, now),
         Due::Nothing => {}
         Due::Attempt if !m.rejoining() && crate::setup::bound_port() != 0 => m.bound(now),
         Due::Attempt => {
