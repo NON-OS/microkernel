@@ -60,7 +60,7 @@ pub fn run() -> ! {
         }
         if !nonos_libc::recv_ready(n) {
             if let Some(ref s) = sink {
-                super::pump::step(&mut pump, &mut table, s);
+                super::pump::step(&mut pump, &mut table, s, now.max(0) as u64);
             }
             continue;
         }

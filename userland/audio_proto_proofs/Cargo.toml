@@ -11,5 +11,9 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# capsule_audio's, named by the pump state it mounts.
+nonos-audio-smoketest = []
+
 [dependencies]
 nonos_audio_proto = { path = "../audio_proto" }

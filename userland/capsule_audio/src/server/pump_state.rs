@@ -15,10 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the pump keeps between steps: the mixer, a period waiting on a full
-//! driver, how many went out, whether the driver's stream runs, and the
-//! master volume.
+//! driver, how many went out, whether the driver's stream runs, how much
+//! the driver holds by the count, and the master volume.
 
 use super::pump::PERIOD_SAMPLES;
+use super::pump_ahead::Ahead;
 use crate::mixer::Mixer;
 use crate::volume::Volume;
 use nonos_audio_proto::MasterVolume;
@@ -30,6 +31,8 @@ pub struct PumpState {
     pub(super) running: bool,
     /// The driver answered that it lost its device, not yet acted on.
     pub(super) lost: bool,
+    /// What the driver holds, counted from its stream's start.
+    pub(super) ahead: Ahead,
     // The master volume, held with the output it shapes. Full and not muted
     // until a client sets it, so nothing plays quieter than it did before
     // there was a master volume.
@@ -43,6 +46,7 @@ impl PumpState {
             sent: 0,
             running: false,
             lost: false,
+            ahead: Ahead::started(0),
             volume: Volume::new(),
         }
     }
@@ -67,5 +71,11 @@ impl PumpState {
     #[cfg(feature = "nonos-audio-smoketest")]
     pub fn sent(&self) -> usize {
         self.sent
+    }
+}
+
+impl Default for PumpState {
+    fn default() -> Self {
+        Self::new()
     }
 }
