@@ -25,7 +25,8 @@ use crate::error::{AhciError, AhciResult};
 use crate::regs::Regs;
 
 /// Read or write `sectors` sectors at `lba`. The span is held to the served
-/// capacity here, before any command is built, whatever the caller checked.
+/// capacity here, before any command is built, whatever the caller checked,
+/// and a read's bytes of the data buffer are zeroed before it is issued.
 /// A read or a write is done only when the HBA moved every byte it asked
 /// for: PRDBC counts both directions (AHCI 1.3.1, 4.2.2), so a write the
 /// drive never took is an error, not Ok.
@@ -43,6 +44,10 @@ pub fn transfer(
     // The HBA of a wedged port may still own the command table.
     if port.wedged {
         return Err(AhciError::Wedged);
+    }
+    // A read starts on a zeroed buffer.
+    if !write && !port.data.clear(bytes as u64) {
+        return Err(AhciError::OutOfRange);
     }
     let cmd = if write { ATA_WRITE_DMA_EXT } else { ATA_READ_DMA_EXT };
     super::build::build_slot0(port, cmd, lba, sectors, write)?;
