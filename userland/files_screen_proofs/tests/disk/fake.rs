@@ -25,6 +25,7 @@
 use std::collections::BTreeMap;
 
 use files_screen_proofs::fm::disk::{Disk, Said};
+use files_screen_proofs::fm::full_words::DRIVE_REMOVED;
 use nonos_app_skeleton::clients::vfs::{NO_SPACE, READ_ONLY};
 
 /// A file's bytes, or `None` for a folder.
@@ -37,6 +38,8 @@ pub struct FakeDisk {
     pub read_only: Option<&'static str>,
     /// A second drive, holding this tree, with no room left.
     pub full: Option<&'static str>,
+    /// A drive pulled out, which held this tree: nothing on it answers.
+    pub pulled: Option<&'static str>,
 }
 
 fn cost(kept: &Kept) -> usize {
@@ -59,6 +62,7 @@ impl FakeDisk {
             room,
             read_only: None,
             full: None,
+            pulled: None,
         }
     }
 
@@ -83,6 +87,11 @@ impl FakeDisk {
         self
     }
 
+    pub fn with_pulled_drive(mut self, root: &'static str) -> Self {
+        self.pulled = Some(root);
+        self
+    }
+
     fn on_full(&self, path: &str) -> bool {
         self.full.is_some_and(|root| within(path, root))
     }
@@ -96,6 +105,9 @@ impl FakeDisk {
     }
 
     fn refuses(&self, path: &str) -> Said {
+        if self.pulled.is_some_and(|root| within(path, root)) {
+            return Err(DRIVE_REMOVED);
+        }
         match self.read_only {
             Some(root) if within(path, root) => Err(READ_ONLY),
             _ => Ok(()),
@@ -165,6 +177,9 @@ impl Disk for FakeDisk {
 
     fn copy(&mut self, src: &[u8], dst: &[u8], recursive: bool) -> Said {
         let (src, dst) = (text(src), text(dst));
+        if self.pulled.is_some_and(|root| within(&src, root)) {
+            return Err(DRIVE_REMOVED);
+        }
         self.refuses(&dst)?;
         if self.has(&dst) {
             return Err("already exists");

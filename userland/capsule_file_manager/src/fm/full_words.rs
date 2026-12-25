@@ -19,12 +19,19 @@
 //! EROFS for a disk served read only, "read-only". Every place that writes
 //! (a new file or folder, a rename, a delete, a paste, a duplicate, the
 //! permissions, an undo, the tags and preferences) says which, plainly,
-//! and the drive card shows the space.
+//! and the drive card shows the space. A drive pulled out (ENODEV, "drive
+//! removed") is said as such too.
 
 use nonos_app_skeleton::clients::vfs::{NO_SPACE, READ_ONLY};
 
 use super::disk::Said;
 
+/// What the vfs client says for ENODEV: the drive was pulled out.
+pub const DRIVE_REMOVED: &str = "drive removed";
+/// Anything asked of a drive that was pulled out.
+pub const GONE: &[u8] = b"The drive was removed: nothing on it can be used until it is back";
+/// Some of several asked of a drive that was pulled out.
+pub const SOME_GONE: &[u8] = b"Some items could not be done: their drive was removed";
 /// A write that did not fit.
 pub const FULL: &[u8] = b"The disk is full: delete files to make room";
 /// A write to a disk served read only.
@@ -71,6 +78,8 @@ pub fn said(err: &'static str) -> &'static [u8] {
         FULL
     } else if read_only(err) {
         CAN_ONLY_READ
+    } else if err == DRIVE_REMOVED {
+        GONE
     } else {
         err.as_bytes()
     }
@@ -84,6 +93,7 @@ pub struct Refusals {
     pub refused: usize,
     full: bool,
     read_only: bool,
+    gone: bool,
 }
 
 impl Refusals {
@@ -94,6 +104,7 @@ impl Refusals {
         self.refused += 1;
         self.full |= no_space(err);
         self.read_only |= read_only(err);
+        self.gone |= err == DRIVE_REMOVED;
         false
     }
 
@@ -102,19 +113,20 @@ impl Refusals {
         self.tried > 0 && self.refused == self.tried
     }
 
-    /// Why none was done, as a vfs refusal `said` words: the full disk or
-    /// the read-only one when either was met, else `other`.
+    /// Why none was done, as a vfs refusal `said` words: the full disk, the
+    /// read-only one or the drive pulled out when one was met, else `other`.
     pub fn why(&self, other: &'static str) -> &'static str {
-        match (self.full, self.read_only) {
-            (true, _) => NO_SPACE,
-            (_, true) => READ_ONLY,
+        match (self.full, self.read_only, self.gone) {
+            (true, _, _) => NO_SPACE,
+            (_, true, _) => READ_ONLY,
+            (_, _, true) => DRIVE_REMOVED,
             _ => other,
         }
     }
 
     /// The status for the run: `done` when nothing was refused, `none` when
-    /// all was, `some` when part was; a full or read-only disk is said as
-    /// such in place of either of the last two.
+    /// all was, `some` when part was; a full or read-only disk, or a drive
+    /// pulled out, is said as such in place of either of the last two.
     pub fn words(
         &self,
         done: &'static [u8],
@@ -128,6 +140,8 @@ impl Refusals {
             (_, true, _) => SOME_FULL,
             (_, _, true) if all => CAN_ONLY_READ,
             (_, _, true) => SOME_CAN_ONLY_READ,
+            _ if self.gone && all => GONE,
+            _ if self.gone => SOME_GONE,
             _ if all => none,
             _ => some,
         }
