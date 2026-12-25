@@ -48,7 +48,7 @@ pub const OUTPUT_REPLY_LEN: usize = HDR_LEN + STATUS_LEN + 8;
 
 const MESSAGES: [&str; 8] = [
     "Sound plays through this computer's speakers and headphone jack",
-    "No sound hardware was found on this computer",
+    "No sound device was found on this computer",
     "This laptop's audio needs Intel's DSP firmware (SOF), which NØNOS does not support",
     "The sound controller answered, but no sound chip (codec) is connected to it",
     "Only HDMI or DisplayPort audio was found; NØNOS plays through speakers, headphones and line out only",
@@ -59,7 +59,7 @@ const MESSAGES: [&str; 8] = [
 
 const SHORT: [&str; 8] = [
     "Working",
-    "No sound hardware",
+    "No sound device",
     "Needs Intel SOF firmware",
     "No sound chip found",
     "HDMI audio only",

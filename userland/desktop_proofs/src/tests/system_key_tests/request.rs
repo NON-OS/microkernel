@@ -56,5 +56,5 @@ fn the_notice_says_the_level_or_muted_or_that_nothing_plays() {
         said(Heard::NoOutput(Some(OUTPUT_NEEDS_SOF))),
         "No sound output: Needs Intel SOF firmware"
     );
-    assert_eq!(said(Heard::NoOutput(Some(OUTPUT_NO_DEVICE))), "No sound output: No sound hardware");
+    assert_eq!(said(Heard::NoOutput(Some(OUTPUT_NO_DEVICE))), "No sound output: No sound device");
 }

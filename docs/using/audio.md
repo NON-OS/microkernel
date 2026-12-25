@@ -52,7 +52,7 @@ When a machine cannot play, the driver says why rather than staying silent. Sett
 
 | Short form | Sentence |
 |---|---|
-| `No sound hardware` | `No sound hardware was found on this computer` |
+| `No sound device` | `No sound device was found on this computer` |
 | `Needs Intel SOF firmware` | `This laptop's audio needs Intel's DSP firmware (SOF), which NØNOS does not support` |
 | `No sound chip found` | `The sound controller answered, but no sound chip (codec) is connected to it` |
 | `HDMI audio only` | `Only HDMI or DisplayPort audio was found; NØNOS plays through speakers, headphones and line out only` |
