@@ -25,10 +25,11 @@ impl<'a> PaintBuffer<'a> {
         }
         let stride = self.stride_words as usize;
         let cw = core::cmp::min(w, self.width - x) as usize;
-        let ch = core::cmp::min(h, self.height - y) as usize;
+        let ch = core::cmp::min(h, self.height - y);
+        let (y0, y1) = super::clip::cut(y, y + ch);
         let len = self.pixels.len();
-        for row in 0..ch {
-            let start = (y as usize + row) * stride + x as usize;
+        for py in y0..y1 {
+            let start = py as usize * stride + x as usize;
             if start >= len {
                 break;
             }

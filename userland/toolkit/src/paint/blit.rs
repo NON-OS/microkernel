@@ -47,6 +47,9 @@ impl<'a> PaintBuffer<'a> {
             if py >= self.height {
                 break;
             }
+            if !super::clip::keeps(py) {
+                continue;
+            }
             let sy0 = row * sh / dh;
             let sy1 = core::cmp::max(sy0 + 1, (row + 1) * sh / dh).min(sh);
             for col in 0..dw {

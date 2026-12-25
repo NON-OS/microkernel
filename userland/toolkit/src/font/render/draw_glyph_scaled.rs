@@ -35,7 +35,7 @@ pub fn draw_glyph_scaled(
                 for dx in 0..scale {
                     let px = x + col * scale + dx;
                     let py = y + row * scale + dy;
-                    if px >= w || py >= h {
+                    if px >= w || py >= h || !crate::paint::clip::keeps(py) {
                         continue;
                     }
                     let idx = (py as usize) * stride + px as usize;

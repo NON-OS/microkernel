@@ -30,6 +30,12 @@
 //! shown once it is whole (state/ctx/flip.rs). Only rows that changed are
 //! written: a clock tick touches the menubar's rows alone.
 //!
+//! On a surface kept as two backings the frame is drawn straight on the
+//! hidden one, which the compositor is not reading, and compared with the
+//! shown one; no frame is kept on the heap for it, and one kept for a single
+//! backing before is given back. The heap frame is for a surface of one
+//! backing, drawn on while the compositor reads it.
+//!
 //! A frame that changed a part only (the clock's tick, the dock, a menu row)
 //! and came out the same as the frame on screen is not copied or shown at
 //! all: the clock shows minutes, and its tick redrew and presented both
@@ -41,8 +47,10 @@ use alloc::vec::Vec;
 use super::back_refused::BackRefused;
 
 /// Draw one frame of `words` pixels with `draw`, which is handed the address
-/// to draw at, and leave it on the surface at `target`. `back` is kept by
-/// the caller and reused from frame to frame. When the heap cannot hold a
+/// to draw at, and leave it on the surface at `target`. When `shown` is
+/// another backing, `draw` draws on `target` itself, and `back` is emptied.
+/// Otherwise `back` is kept by the caller and reused from frame to frame,
+/// and the frame copied from it. When the heap cannot hold a
 /// frame, `draw` draws on the surface itself, as before, and `refused` notes
 /// it once and keeps the heap from being asked on every paint. `shown` is the
 /// backing on screen, given for a frame that may be left unshown when it is
@@ -50,7 +58,7 @@ use super::back_refused::BackRefused;
 ///
 /// True when the frame is to be shown: drawn on the surface, or differing
 /// from the one on screen. False only for a frame the same as `shown`,
-/// which leaves `target` as it was.
+/// which leaves `target` as it was, or, drawn on it, the same as `shown`.
 pub fn draw_whole(
     back: &mut Vec<u32>,
     refused: &mut BackRefused,
@@ -60,6 +68,22 @@ pub fn draw_whole(
     row_words: usize,
     draw: impl FnOnce(u64),
 ) -> bool {
+    if let Some(va) = shown.filter(|&va| va != target) {
+        if back.capacity() > 0 {
+            *back = Vec::new();
+        }
+        draw(target);
+        // SAFETY: `target` and `va` are the caller's two mapped backings of
+        // `words` pixels, apart; the compositor reads `va` only, and the
+        // painters are done with `target`.
+        let (drawn, on_screen) = unsafe {
+            (
+                core::slice::from_raw_parts(target as *const u32, words),
+                core::slice::from_raw_parts(va as *const u32, words),
+            )
+        };
+        return drawn != on_screen;
+    }
     if back.len() != words {
         back.clear();
         if row_words == 0 || !refused.ask(words) {

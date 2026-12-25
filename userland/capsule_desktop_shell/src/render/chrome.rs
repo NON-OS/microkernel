@@ -25,7 +25,7 @@ mod frame;
 mod sent;
 mod show;
 
-pub use frame::{paint_chrome, paint_chrome_in, paint_chrome_parts};
+pub use frame::{band, paint_chrome, paint_chrome_in, paint_chrome_parts};
 pub use show::Changed;
 
 /// The chrome band: everything the shell draws over the windows.

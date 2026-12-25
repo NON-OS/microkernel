@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A rectangle filled with one colour, clipped to the surface.
+//! A rectangle filled with one colour, clipped to the surface and to the
+//! rows the paint may change (toolkit paint/clip.rs).
 
 /// `surface` is its address, stride in bytes, width and height; `rect` is x,
 /// y, width and height on it.
@@ -29,8 +30,9 @@ pub fn fill_rect(
     let w = core::cmp::min(rect_w, surface_width - rect_x);
     let h = core::cmp::min(rect_h, surface_height - rect_y);
     let stride = stride_bytes as usize;
-    for row in 0..h as usize {
-        let row_base = base_va as usize + (rect_y as usize + row) * stride + rect_x as usize * 4;
+    let (y0, y1) = nonos_toolkit::paint::clip::cut(rect_y, rect_y + h);
+    for y in y0 as usize..y1 as usize {
+        let row_base = base_va as usize + y * stride + rect_x as usize * 4;
         // SAFETY: the row is clipped to the surface above: `w` words from
         // `row_base` lie inside it, and nothing else writes them while the
         // shell paints.

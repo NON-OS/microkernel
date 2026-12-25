@@ -31,7 +31,11 @@ address-space limit of 256 MiB, the timing the proofs already keep:
   userland/desktop_screen_proofs/examples/five_windows.rs  the shell's share
       with five windows open: its chrome repainted and shown the way it does
       for a menu, a change of focus, a window closed and opened, and whole,
-      at the same sizes: mean and 99th percentile, and the most heap held.
+      at the same sizes: mean and 99th percentile, and the most heap held;
+  userland/desktop_screen_proofs/examples/five_windows_booted.rs  the same
+      as the shell is booted, each surface kept as two backings and every
+      frame taken: mean and 99th percentile, and at each size the most heap
+      the shell took past its four backings.
 
 and says, beside each program's lines, its peak resident memory and whether
 it ran within the limit. One line each, in this form:
@@ -41,6 +45,8 @@ it ran within the limit. One line each, in this form:
     SMALL-MACHINE: five drag front 3840x2160 median_ms=1.95 p99_ms=4.17
     SMALL-MACHINE: five shell menu 3840x2160 mean_ms=2.70 p99_ms=3.75
     SMALL-MACHINE: five heap_mib=136.5
+    SMALL-MACHINE: five booted whole 3840x2160 mean_ms=10.22 p99_ms=10.71
+    SMALL-MACHINE: five booted 3840x2160 heap_past_backings_mib=0.0
     SMALL-MACHINE: city peak_rss_mib=118.4 cap_mib=256 PASS
 
     python3 benchmarks/city/small_machine.py [--core N] [--cap-mib 256] [--target-dir DIR]
@@ -62,10 +68,13 @@ RUNS = (
     ("desktop", "userland/desktop_screen_proofs", "repaint"),
     ("five", "userland/compositor_proofs", "five_windows"),
     ("five shell", "userland/desktop_screen_proofs", "five_windows"),
+    ("five booted", "userland/desktop_screen_proofs", "five_windows_booted"),
 )
 CITY = re.compile(r"^(?P<look>.+) (?P<size>\d+x\d+): median (?P<med>[\d.]+) ms, 90th (?P<p90>[\d.]+) ms, heap peak (?P<heap>[\d.]+) MiB")
 FIVE = re.compile(r"^five windows (?P<what>.+) (?P<size>\d+x\d+): frame median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
 SHELL = re.compile(r"^five windows shell (?P<what>.+) (?P<size>\d+x\d+): mean (?P<mean>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
+BOOTED = re.compile(r"^five windows booted shell (?P<what>.+) (?P<size>\d+x\d+): mean (?P<mean>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
+PAST = re.compile(r"^five windows booted shell heap past its backings (?P<size>\d+x\d+) (?P<heap>[\d.]+) MiB")
 HEAP = re.compile(r"^five windows (?P<who>shell )?heap peak (?P<heap>[\d.]+) MiB")
 DESK = re.compile(r"^chrome after a menu click at (?P<size>\d+x\d+), scale \d+ quarters: mean (?P<mean>[\d.]+) ms, p99 (?P<p99>[\d.]+) ms")
 
@@ -81,6 +90,10 @@ def lines(name, out):
             said.append(f"SMALL-MACHINE: desktop {m['size']} mean_ms={m['mean']} p99_ms={m['p99']}")
         elif name == "five shell" and (m := SHELL.match(line)):
             said.append(f"SMALL-MACHINE: five shell {m['what']} {m['size']} mean_ms={m['mean']} p99_ms={m['p99']}")
+        elif name == "five booted" and (m := PAST.match(line)):
+            said.append(f"SMALL-MACHINE: five booted {m['size']} heap_past_backings_mib={m['heap']}")
+        elif name == "five booted" and (m := BOOTED.match(line)):
+            said.append(f"SMALL-MACHINE: five booted {m['what']} {m['size']} mean_ms={m['mean']} p99_ms={m['p99']}")
         elif name == "five" and (m := FIVE.match(line)):
             said.append(f"SMALL-MACHINE: five {m['what']} {m['size']} median_ms={m['med']} p99_ms={m['p99']}")
         elif name.startswith("five") and (m := HEAP.match(line)) and bool(m["who"]) == (name == "five shell"):

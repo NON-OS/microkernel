@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The shell's whole paint: the desk surface under the windows, then the
-//! chrome over them, each drawn off-screen whole and copied over its
-//! surface, the painters pointed at each frame in turn. A frame that changed
-//! a band of rows only is cleared, compared and copied in that band
-//! (render/band_frame.rs).
+//! chrome over them, each drawn whole on its hidden backing, or on one
+//! backing off screen and copied over it, the painters pointed at each frame
+//! in turn (render/whole_frame.rs). A frame that changed a band of rows only
+//! is drawn, compared and copied in that band (render/band_frame.rs).
 
 use crate::render::back_refused::Note;
 use crate::render::band_frame::{band_of, draw_band, Pair, Rows, NONE};
@@ -45,8 +45,8 @@ pub fn paint_chrome_in(ctx: &mut Context, changed: Changed) -> Painted {
 }
 
 /// The same, for a frame that changed `changed` and `parts` besides: a part
-/// frame is drawn as the band of rows they all span when the off-screen
-/// frame is there to draw it on, and whole when it is not.
+/// frame is drawn as the band of rows they all span when each surface flips
+/// or the off-screen frame is there to draw it on, and whole when not.
 pub fn paint_chrome_parts(
     ctx: &mut Context,
     changed: Changed,
@@ -65,8 +65,8 @@ pub fn paint_chrome_parts(
     // A whole frame is held to the one on screen as a part frame is, so a
     // surface it did not change is not shown again (render/changed_rows.rs).
     let (desk_shown, chrome_shown) = (Some(ctx.desk.shown_va()), Some(ctx.chrome.shown_va()));
-    // Every painter draws on `backing_va`; it points at the off-screen frame
-    // for each pass, and at the chrome again after them.
+    // Every painter draws on `backing_va`; it points at the frame drawn for
+    // each pass, and at the chrome again after them.
     let mut back = core::mem::take(&mut ctx.back);
     let mut refused = ctx.back_refused;
     let desk_new = super::super::whole_frame::draw_whole(
@@ -112,15 +112,17 @@ pub fn paint_chrome_parts(
 }
 
 /// The band a frame is drawn as: the rows its parts span, for a part frame
-/// with the off-screen frame there to draw on; None to draw it whole.
-fn band(
+/// whose every surface either flips, and is drawn on its hidden backing, or
+/// has the off-screen frame there to draw on; None to draw it whole.
+pub fn band(
     ctx: &Context,
     changed: Changed,
     parts: &[(u32, u32, u32, u32)],
     words: usize,
 ) -> Option<Rows> {
     let Changed::Part(x, y, w, h) = changed else { return None };
-    if ctx.back.len() != words {
+    let kept = ctx.back.len() == words;
+    if !(kept || ctx.desk.flips() && ctx.chrome.flips()) {
         return None;
     }
     let mut all = alloc::vec::Vec::with_capacity(parts.len() + 1);
@@ -129,8 +131,8 @@ fn band(
     band_of(&all, ctx.height)
 }
 
-/// A band frame: both surfaces drawn on the off-screen frame, with only
-/// `rows` cleared and copied (render/band_frame.rs).
+/// A band frame: both surfaces drawn in `rows` alone, on the hidden backing
+/// or the off-screen frame (render/band_frame.rs).
 fn paint_band(
     ctx: &mut Context,
     changed: Changed,

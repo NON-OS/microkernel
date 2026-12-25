@@ -22,7 +22,8 @@ impl<'a> PaintBuffer<'a> {
     shadow beside its content), and a whole-slice fill painted over it. */
     pub fn clear(&mut self, argb: u32) {
         let (w, stride) = (self.width as usize, self.stride_words as usize);
-        for row in 0..self.height as usize {
+        let (y0, y1) = super::clip::cut(0, self.height);
+        for row in y0 as usize..y1 as usize {
             let at = row * stride;
             let end = (at + w).min(self.pixels.len());
             if at < end {

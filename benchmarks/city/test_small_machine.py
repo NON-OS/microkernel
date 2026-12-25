@@ -51,6 +51,10 @@ SHELL = (
     "five windows shell close and open 3840x2160: mean 1.12 ms, 99th 1.60 ms\n"
     "five windows shell heap peak 95.0 MiB\n"
 )
+BOOTED = (
+    "five windows booted shell whole 3840x2160: mean 10.22 ms, 99th 10.71 ms\n"
+    "five windows booted shell heap past its backings 3840x2160 0.0 MiB\n"
+)
 
 
 class Five(unittest.TestCase):
@@ -66,6 +70,14 @@ class Five(unittest.TestCase):
             "SMALL-MACHINE: five shell heap_mib=95.0",
         ])
         self.assertEqual(lines("five", SHELL), [], "the shell's lines are not the compositor's")
+
+    def test_the_booted_shell_s_repaints_and_its_heap_past_its_backings(self):
+        self.assertEqual(lines("five booted", BOOTED), [
+            "SMALL-MACHINE: five booted whole 3840x2160 mean_ms=10.22 p99_ms=10.71",
+            "SMALL-MACHINE: five booted 3840x2160 heap_past_backings_mib=0.0",
+        ])
+        self.assertEqual(lines("five shell", BOOTED), [], "the booted lines are not the shell's")
+        self.assertEqual(lines("five booted", SHELL), [], "nor the shell's the booted ones")
 
 
 class Verdict(unittest.TestCase):
