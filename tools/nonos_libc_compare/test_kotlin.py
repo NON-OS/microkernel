@@ -82,7 +82,7 @@ class Kotlin(unittest.TestCase):
         out = rounds.steps(kotlin, 40, 2)
         commands = [l for l in out if l.startswith(f"type:{KOTLIN}")]
         self.assertEqual(commands, [f"type:{KOTLIN} 40", kotlin.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:1800")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900")
         self.assertEqual(rounds.next_start([NONOS]), 4)
 
 
