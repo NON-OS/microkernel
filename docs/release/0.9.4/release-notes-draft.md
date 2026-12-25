@@ -75,6 +75,7 @@ work, but no recorded booted run says so yet.
 | Be told first, in words, when a page is too large to show on this computer, then what it needs and what to do, instead of the browser running out of memory | not booted |
 | Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all | not booted |
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
+| Read on a download that was not saved whether the disk can only be read, was taken out, took only part of it or had no free name left, and what to do next | not booted |
 | Have a download carry on through a link that drops out for a few seconds, see how much has come while it downloads, and be told plainly when a link is too slow to finish it | not booted |
 | Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
 | Have the SameSite rule of a cookie followed, with a cookie that sets none held as Lax, so the cookies of a site are not sent on requests other sites start | not booted |
