@@ -86,12 +86,14 @@ fn pad(line: &mut Vec<u8>, to: usize) {
 
 /// The lines of `ps` for `procs` at a Terminal `cols` characters wide.
 pub fn lines(procs: &[Proc<'_>], cols: usize) -> Vec<Vec<u8>> {
+    // Each said once: the widths are read from them, and the rows written.
     let mems: Vec<Vec<u8>> = procs.iter().map(|p| mb(p.mem_kb)).collect();
+    let pids: Vec<Vec<u8>> = procs.iter().map(|p| number(p.pid)).collect();
     let name_w = procs.iter().map(|p| p.name.len()).max().unwrap_or(0).clamp(4, NAME_MAX);
     let mem_w = mems.iter().map(Vec::len).max().unwrap_or(0).max(6);
-    let pid_w = procs.iter().map(|p| number(p.pid).len()).max().unwrap_or(0).max(3);
+    let pid_w = pids.iter().map(Vec::len).max().unwrap_or(0).max(3);
     let wide = name_w + GAP + STATE + GAP + mem_w + GAP + pid_w;
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(procs.len() + 1);
     if wide <= cols {
         let mut head = Vec::from(&b"name"[..]);
         pad(&mut head, name_w + GAP);
@@ -102,17 +104,18 @@ pub fn lines(procs: &[Proc<'_>], cols: usize) -> Vec<Vec<u8>> {
         head.extend_from_slice(b"pid");
         out.push(head);
     }
-    for (p, mem) in procs.iter().zip(&mems) {
+    for ((p, mem), pid) in procs.iter().zip(&mems).zip(&pids) {
         let state = state_said(p.state);
-        let pid = number(p.pid);
         if wide <= cols && p.name.len() <= name_w {
-            let mut line = Vec::from(p.name);
+            // Made at the row's width, so padding it grows nothing.
+            let mut line = Vec::with_capacity(wide);
+            line.extend_from_slice(p.name);
             pad(&mut line, name_w + GAP);
             line.extend_from_slice(state);
             pad(&mut line, name_w + GAP + STATE + GAP + mem_w - mem.len());
             line.extend_from_slice(mem);
             pad(&mut line, wide - pid.len());
-            line.extend_from_slice(&pid);
+            line.extend_from_slice(pid);
             out.push(line);
             continue;
         }
@@ -121,7 +124,7 @@ pub fn lines(procs: &[Proc<'_>], cols: usize) -> Vec<Vec<u8>> {
         let edge = cols.max(1);
         out.extend(p.name.chunks(edge).map(Vec::from));
         let mut pid_said = Vec::from(&b"pid "[..]);
-        pid_said.extend_from_slice(&pid);
+        pid_said.extend_from_slice(pid);
         let parts = [state, mem.as_slice(), pid_said.as_slice()];
         let joined = parts.iter().map(|w| w.len()).sum::<usize>() + 2 * (parts.len() - 1);
         if INDENT + joined <= cols {
