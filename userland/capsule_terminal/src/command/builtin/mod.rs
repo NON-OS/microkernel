@@ -55,6 +55,7 @@ pub mod qwen;
 pub mod receipt;
 #[cfg(feature = "scene-direct")]
 pub mod scene;
+pub mod seq_job;
 pub mod service;
 pub mod theme;
 pub mod tool;

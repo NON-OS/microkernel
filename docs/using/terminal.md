@@ -92,7 +92,7 @@ After a `|`, only ten built-ins read the piped lines: `grep`, `sort`, `uniq`, `c
 
 `a &` starts a job and gives the prompt back. `jobs` lists the jobs, and `fg <id>` brings one to the foreground. Nothing is ever stopped, so `bg <id>` only says that a job runs on.
 
-The built-ins that wait on the network or on an install run as jobs even in the foreground, so the window keeps drawing and `Ctrl+C` is read: `ping`, `install`, `curl` with its other names, `git clone`, and `pkg install` or `pkg remove`.
+The built-ins that wait on the network or on an install run as jobs even in the foreground, so the window keeps drawing and `Ctrl+C` is read: `ping`, `install`, `curl` with its other names, `git clone`, and `pkg install` or `pkg remove`. So does `seq` at the prompt, a few thousand lines a tick ([`seq_job.rs:29`](../../userland/capsule_terminal/src/command/builtin/seq_job.rs#L29 "SLICE_ROWS")). A program that prints fast is shown at most 64 KiB or 8 ms of its output a tick, the rest waiting for the next, so the window keeps answering and `Ctrl+C` stops it at the next tick ([`external_io.rs:34`](../../userland/capsule_terminal/src/jobs/external_io.rs#L34 "TICK_MS")); the scrollback keeps the last 3000 lines of it.
 
 ## What Ctrl+C does
 
