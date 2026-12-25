@@ -21,6 +21,7 @@ use crate::clients::{compositor, wm};
 use crate::discover::Peers;
 
 use super::super::boot::BootedApp;
+use super::super::bring_back::{bring_to, target};
 use super::super::hide_steps::{hide, hover_after_hide, show, HideSteps, ShowSteps};
 use super::super::repaint::repaint;
 use super::super::request_id::next;
@@ -46,26 +47,19 @@ impl<A: App> HideSteps for Calls<'_, A> {
 
 impl<A: App> ShowSteps for Calls<'_, A> {
     fn scene_submit(&mut self) -> bool {
-        let (peers, id) = (self.peers, self.booted.manifest.window_id);
+        // Brought onto the canvas as it is now, as a display pulled out
+        // under an open window is (bring_back.rs): it may have shrunk while
+        // the window was on the dock, and a layer past its edge is refused.
+        let (peers, request_id) = (self.peers, &mut *self.request_id);
+        let size = compositor::display_info(peers.compositor, next(request_id))
+            .map(|di| (di.width, di.height));
+        if let Some(to) = size.ok().and_then(|s| target(self.booted, peers, request_id, s)) {
+            return bring_to(self.booted, peers, request_id, to);
+        }
         let b = &self.booted.binding;
-        let (w, h) = (b.width, b.height);
-        // Kept on the display, as a move is: it may have shrunk while the
-        // window was on the dock, and a layer past its edge is refused.
-        let (x, y) = match compositor::display_info(peers.compositor, next(self.request_id)) {
-            Ok(di) => (b.x.min(di.width.saturating_sub(w)), b.y.min(di.height.saturating_sub(h))),
-            Err(_) => (b.x, b.y),
-        };
-        let handle = b.surface_handle();
+        let (x, y, w, h, handle) = (b.x, b.y, b.width, b.height, b.surface_handle());
         let rid = next(self.request_id);
-        if compositor::scene_submit(peers.compositor, rid, handle, x, y, w, h, APP_LAYER_Z).is_err()
-        {
-            return false;
-        }
-        if (x, y) != (b.x, b.y) {
-            let _ = wm::window_move(peers.wm, next(self.request_id), id, x, y);
-            (self.booted.binding.x, self.booted.binding.y) = (x, y);
-        }
-        true
+        compositor::scene_submit(peers.compositor, rid, handle, x, y, w, h, APP_LAYER_Z).is_ok()
     }
 
     fn wm_raise(&mut self) {

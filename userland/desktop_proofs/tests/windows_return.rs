@@ -23,7 +23,8 @@
 //! window already on it is left where it was. A full-screen window takes the
 //! new canvas's full-screen rect. Then the wiring is pinned: both loops look,
 //! a minimised or dragged window is left, a window that shrinks is drawn whole
-//! before it is shown.
+//! before it is shown, one on the dock is brought back the same way when it
+//! is shown again, and a move leaves the focus where it was.
 
 use nonos_app_skeleton::runner::canvas_rule::{back_on, full_on, Seen, LOOK_MS};
 use nonos_app_skeleton::runner::chrome::{full_screen, work_area};
@@ -127,6 +128,9 @@ fn the_canvas_is_asked_every_look_and_the_first_answer_moves_nothing() {
 }
 
 const FOLLOW: &str = include_str!("../../app_skeleton/src/runner/display_follow.rs");
+const BRING: &str = include_str!("../../app_skeleton/src/runner/bring_back.rs");
+const RESTORE: &str = include_str!("../../app_skeleton/src/runner/window_ops/restore.rs");
+const WM_MOVE: &str = include_str!("../../capsule_wm/src/server/handlers/window_move.rs");
 const FRAME_LOOP: &str = include_str!("../../app_skeleton/src/runner/frame_loop.rs");
 const RUN_LOOP: &str = include_str!("../../app_skeleton/src/runner/run_loop.rs");
 
@@ -140,9 +144,44 @@ fn both_loops_follow_the_display_and_a_shrunk_window_is_drawn_first() {
         at(src, "display_follow::follow_display(");
     }
     at(FOLLOW, "|| booted.minimized || booted.drag.active");
-    let shrink = &FOLLOW[at(FOLLOW, "fn resize_to")..];
+    assert!(at(FOLLOW, "target(") < at(FOLLOW, "bring_to("), "placed by the rule, then shown");
+    let bring = &BRING[at(BRING, "fn bring_to")..at(BRING, "fn move_to")];
+    assert!(
+        at(bring, "(to.2, to.3) == (b.width, b.height)") < at(bring, "resize_to("),
+        "a new size is drawn"
+    );
+    let shrink = &BRING[at(BRING, "fn resize_to")..];
     assert!(at(shrink, "reopen(") < at(shrink, "wm::window_place("), "drawn before told");
-    let mv = &FOLLOW[at(FOLLOW, "fn move_to")..at(FOLLOW, "fn resize_to")];
+    let mv = &BRING[at(BRING, "fn move_to")..at(BRING, "fn resize_to")];
     assert!(at(mv, "scene_submit(") < at(mv, "wm::window_move("), "shown before told");
     assert!(at(mv, "is_err()") < at(mv, "booted.binding.x"), "a refused move keeps the place");
+}
+
+/// A window on the dock while its display was pulled out comes back from
+/// the dock the same way, shrunk and drawn whole if it must, never shown at
+/// a place past the new edge; and raised once shown.
+#[test]
+fn a_window_on_the_dock_comes_back_onto_the_display_that_is_left() {
+    let show = &RESTORE[at(RESTORE, "fn scene_submit")..at(RESTORE, "fn wm_raise")];
+    assert!(at(show, "display_info(") < at(show, "target("), "the canvas as it is now");
+    assert!(at(show, "target(") < at(show, "bring_to("), "placed by the rule, then shown");
+    assert!(
+        at(show, "bring_to(") < at(show, "compositor::scene_submit("),
+        "left where it was only when it fits"
+    );
+    let target = &BRING[at(BRING, "fn target")..at(BRING, "fn bring_to")];
+    assert!(
+        target.contains("back_on(") && target.contains("full_on("),
+        "the rule of an open window"
+    );
+}
+
+/// Bringing a window back moves it and nothing more: the window manager
+/// takes the place and keeps its focus, so the window a person was in is
+/// still the one keys go to.
+#[test]
+fn a_window_brought_back_keeps_its_focus() {
+    let handle = &WM_MOVE[at(WM_MOVE, "pub fn handle")..];
+    assert!(!handle.contains("focus"), "a move leaves focus where it was");
+    assert!(at(handle, "clamp_to_display(") > 0, "and the place is kept on the display");
 }
