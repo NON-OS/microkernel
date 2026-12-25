@@ -30,3 +30,4 @@ mod prt_fixture_tests;
 mod prt_tests;
 mod pxm_tests;
 pub(crate) mod run;
+mod sta_hostile_tests;
