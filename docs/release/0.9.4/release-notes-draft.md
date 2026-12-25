@@ -1,0 +1,97 @@
+# 0.9.4 release notes: draft
+
+What a person can do with NØNOS 0.9.4 that they could not with 0.9.3.5,
+in plain words, by area. It is drawn from the commit subjects on main since
+the last commit before the 0.9.3.5 seal; the full account, with the line of
+code behind each change, is in
+[the 0.9.4 what is new pages](../0.9.4-what-is-new/README.md).
+
+This is a draft. 0.9.4 has not shipped; it ships when every row of
+[the release gates](../0.9.4-gates.md) has passed on one booted image.
+
+**Booted** marks a line whose release row passed on a booted image: the
+test image of commit 1961cde08f, booted under KVM with 8 processors and
+8 GiB (job 076b). **Not booted** marks every other line: it may work, but no
+booted run says so yet, and anything that landed after that commit has not
+been booted. The rows of the test images 074h and 074i are not read into
+this page yet.
+
+## Desktop
+
+| What you can do | Booted |
+|---|---|
+| Start apps from the Launchpad | not booted |
+| Make text up to twice its size, with names and help still shown whole | not booted |
+| Unplug or plug in a display and keep your windows on screen | not booted |
+| Lock the desktop with a passphrase; it starts locked, the wallpaper round the lock screen | not booted |
+| Hear the window switcher and the notices read out by a screen reader | not booted |
+| See the time left on the battery in plain words, and when the charger is in but not charging | not booted |
+| See on the bar when the machine runs hot | not booted |
+| Use the volume keys | not booted |
+
+## Files and the browser
+
+| What you can do | Booted |
+|---|---|
+| Be told when a full disk or a pulled drive left a file unsaved | not booted |
+| See what each site keeps, in plain words | not booted |
+| See a look-alike web address spelled out, so it cannot pass for another | not booted |
+| Read why a certificate was refused, and why a download failed and what to do | not booted |
+| Be told on a boot that keeps nothing that downloads will go when it ends | not booted |
+| Be told what to do when Tor or Nym is not up | not booted |
+
+## Networks and wireless
+
+| What you can do | Booted |
+|---|---|
+| Choose the route each app takes: Tor, Nym, or Direct on development builds only | not booted |
+| See a ledger of what was sent since boot, and to where, in words | not booted |
+| Join Wi-Fi with WPA2 or WPA3, and read why a join failed, a weak signal or an empty scan | not booted |
+| Be told when a network wants a sign-in first, with nothing opened for you | not booted |
+| Scan, pair and forget Bluetooth devices, and see what each step did | not booted |
+| See no lease while the network link is down | not booted |
+
+## Sound and hardware
+
+| What you can do | Booted |
+|---|---|
+| Be told "No sound device" on a machine with none, and why a stream stopped | not booted |
+| Read in plain words a battery, lid, brightness or firmware event the machine could not use | not booted |
+| Read and write virtio, NVMe and SATA disks at the rate the release asks | booted, 076b |
+| Run the system on 64-bit Arm machines under emulation | not booted |
+
+## AI on the machine
+
+| What you can do | Booted |
+|---|---|
+| Run language models on the processor, including models larger than memory | not booted |
+| Get a receipt for an answer of a model that a second machine can check | not booted |
+| Give agents a goal and approved tests, and have them build the project in boxes, merged only when the tests pass and you approve | not booted |
+| Keep records that are sealed one by one and recalled only when you allow it | not booted |
+| Pair two of your machines with an eight-digit code | not booted |
+
+## Programs and languages
+
+| What you can do | Booted |
+|---|---|
+| Run x86-64 and 64-bit Arm Linux programs, with every Linux call served or refused by name | not booted |
+| Give a Linux program the network only when the system grants it | not booted |
+| Run Zig, Swift, JavaScript, Lua, OCaml and Haskell programs as native programs, each passing its own test suite | booted, 076b |
+| Run Go programs as native programs | not booted: its test failed on 076b and the fix is not booted yet |
+| Run C, C++, Python, WebAssembly, Java, Kotlin, Ruby and more as native programs | not booted |
+| Run Node.js | not booted |
+
+## Making apps
+
+| What you can do | Booted |
+|---|---|
+| Make, build, run and publish an app on the machine itself | not booted |
+| Use git with credentials the keyring holds | not booted |
+| Be told in the terminal what a development app was refused, and how to allow it | not booted |
+
+## Not in this release
+
+- The Agora contracts are written but not deployed, so nothing can be
+  bought or sold through them yet.
+- The City desktop is a development app that no release image carries.
+- The snake game is gone.
