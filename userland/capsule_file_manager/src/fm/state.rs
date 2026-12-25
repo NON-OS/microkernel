@@ -115,4 +115,7 @@ pub struct State {
     pub place_stats: Vec<super::info_cache::DirWalk>,
     // The pointer over the window, and the control or row under it.
     pub hover: super::hover::Hover,
+    // The plugged-in stick as the drive service last sent it, and how many
+    // ticks to let the service be after a call it did not answer.
+    pub stick: super::stick_poll::StickCard,
 }

@@ -80,6 +80,7 @@ impl App for FileManager {
     }
 
     fn on_tick(&mut self) -> bool {
-        super::open_arg::poll_open_arg(&mut self.state)
+        let opened = super::open_arg::poll_open_arg(&mut self.state);
+        super::stick_poll::poll_stick(&mut self.state) || opened
     }
 }

@@ -27,7 +27,7 @@ use super::state::State;
 
 /// The sidebar's rows for the state on show, as `paint_sidebar` draws them.
 pub fn shown_rows(state: &State) -> Vec<SideRow> {
-    side_rows(&state.favorites.list(), state.win_h)
+    side_rows(&state.favorites.list(), state.win_h, state.stick.card.as_ref())
 }
 
 /// Route a sidebar click through the one layout pass `paint_sidebar` drew from.
@@ -42,6 +42,10 @@ pub fn on_side(state: &mut State, index: usize) -> EventOutcome {
         }
         Some(SideHit::Path(path)) => {
             navigate(state, path.as_str());
+            EventOutcome::Repaint
+        }
+        Some(SideHit::Eject) => {
+            super::stick_poll::eject_stick(state);
             EventOutcome::Repaint
         }
         None => EventOutcome::Idle,

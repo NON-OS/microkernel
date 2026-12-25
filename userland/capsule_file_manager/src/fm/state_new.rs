@@ -63,6 +63,7 @@ impl State {
             help_page: 0,
             place_stats: Vec::new(),
             hover: super::hover::Hover::new(),
+            stick: super::stick_poll::StickCard::new(),
         }
     }
 }

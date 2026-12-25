@@ -1886,6 +1886,7 @@
  "userland/apps_proofs": {
   "exclude": [
    "userland/audio_proto/fuzz",
+   "userland/nonos_foreign_fs/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -2084,6 +2085,8 @@
    "userland/fs_proofs/src/fm_logic/state.rs",
    "userland/fs_proofs/src/fm_whole_tests.rs",
    "userland/libc",
+   "userland/nonos_drives",
+   "userland/nonos_foreign_fs",
    "userland/nonos_hwreport",
    "userland/nonos_qr",
    "userland/nonos_surface/src/present.rs",
@@ -4745,6 +4748,7 @@
  },
  "userland/capsule_file_manager": {
   "exclude": [
+   "userland/nonos_foreign_fs/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -4756,6 +4760,8 @@
    "userland/capsule_file_manager",
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/libc",
+   "userland/nonos_drives",
+   "userland/nonos_foreign_fs",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",
@@ -9274,6 +9280,7 @@
  "userland/files_screen_proofs": {
   "exclude": [
    "userland/inflate/fuzz",
+   "userland/nonos_foreign_fs/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -9290,6 +9297,8 @@
    "userland/files_screen_proofs",
    "userland/inflate",
    "userland/libc",
+   "userland/nonos_drives",
+   "userland/nonos_foreign_fs",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",

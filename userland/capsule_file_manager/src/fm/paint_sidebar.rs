@@ -24,6 +24,7 @@ use super::sidebar_brand::paint_brand;
 use super::sidebar_metrics::rail;
 use super::sidebar_model::SideKind;
 use super::sidebar_row_paint::{nav_row, rule};
+use super::sidebar_stick::paint_stick;
 use super::sidebar_storage::paint_storage;
 use super::state::State;
 
@@ -44,6 +45,7 @@ pub fn paint_sidebar(state: &State, fb: &mut PaintBuffer) {
             SideKind::Rule => rule(fb, row.y, row.h),
             SideKind::Nav => nav_row(state, fb, i, row),
             SideKind::Storage => paint_storage(state, fb, i, row.y),
+            SideKind::Stick => paint_stick(state, fb, i, row.y),
         }
     }
 }

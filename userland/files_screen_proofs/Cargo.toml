@@ -34,6 +34,7 @@ nonos_policy_client = { package = "demo_screen_proofs_policy_shim", path = "../d
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_policy_proto = { path = "../policy_proto" }
+nonos_drives = { path = "../nonos_drives" }
 
 [dev-dependencies]
 nonos_inflate = { path = "../inflate" }
