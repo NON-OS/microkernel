@@ -101,7 +101,7 @@ class Php(unittest.TestCase):
         total = int(re.search(r"^SUMMARY total (\d+)", LINUX, re.M)[1])
         reach = lines.count(php.resume) * batch * BOOTED_PER_SECOND
         self.assertGreater(reach, 1.2 * total, f"the rounds reach case {reach:.0f} of {total}")
-        waits = [int(lines[i + 2].split(":")[1]) for i, l in enumerate(lines) if l == php.resume]
+        waits = [int(lines[i + 2].rsplit(":", 1)[1]) for i, l in enumerate(lines) if l == php.resume]
         self.assertTrue(all(w >= batch + 60 for w in waits), f"a round ends before its batch: {waits}")
 
 
