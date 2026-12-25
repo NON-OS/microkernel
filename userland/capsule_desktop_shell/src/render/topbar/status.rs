@@ -16,7 +16,7 @@
 
 //! The right-hand status cluster: battery (a gauge for a reading, plain
 //! words for no battery or an unreadable one, in the warning colour when
-//! low), the speaker while sound plays, network and the date-time stamp, all from live readings, set
+//! low), the speaker (the volume, or that nothing can play), network and the date-time stamp, all from live readings, set
 //! straight on the bar with no tile behind them. The machine's heat, when a
 //! zone is past a mark, sits just left of it (`heat`), the tray's labels left
 //! of that.
@@ -72,9 +72,9 @@ pub(super) fn status(ctx: &Context) {
         };
         x = text_aa_bytes(ctx, x, text_y, btext, ink, STATUS_PX) + gap();
     }
-    if let Some(volume) = ctx.readings.volume {
-        sound_glyph(ctx, x, glyph_y, volume);
-        x += sound_w(Some(volume));
+    if let Some(speaker) = ctx.readings.sound {
+        sound_glyph(ctx, x, glyph_y, speaker);
+        x += sound_w(Some(speaker));
     }
     net_glyph(ctx, x, glyph_y, online, ctx.readings.net_no_internet);
     x += net_glyph_w() + gap();

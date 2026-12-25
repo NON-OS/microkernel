@@ -32,7 +32,7 @@ pub fn key(ctx: &mut Context, code: u32) -> bool {
     match key {
         SystemKey::Volume(key) => {
             let heard = crate::sound::volume_key(key);
-            ctx.readings.volume = speaker_after(heard);
+            ctx.readings.sound = speaker_after(heard);
             let mut line = [0u8; TOAST_TEXT_MAX];
             let n = notice(heard, &mut line);
             // Info: the notice is the answer to the key, and an alert tone

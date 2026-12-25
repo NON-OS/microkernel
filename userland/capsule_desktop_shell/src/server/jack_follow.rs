@@ -34,11 +34,11 @@ pub fn follow(ctx: &mut Context, now_ms: u64) {
     let reading = crate::sound::jack_reading().filter(|&(code, _)| code != OUTPUT_NOT_ANSWERING);
     let Some((code, flags)) = reading else {
         ctx.readings.jack_gap.missed(now_ms);
-        ctx.readings.volume = None;
+        ctx.readings.sound = None;
         return;
     };
     ctx.readings.jack_gap.answered();
-    ctx.readings.volume = speaker(code, crate::sound::volume_reading);
+    ctx.readings.sound = speaker(code, crate::sound::volume_reading);
     let Some(moved) = ctx.readings.jack.seen(code, flags) else { return };
     let mut line = [0u8; TOAST_TEXT_MAX];
     let n = jack_notice(moved, &mut line);

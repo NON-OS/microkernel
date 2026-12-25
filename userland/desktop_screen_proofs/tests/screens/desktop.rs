@@ -21,7 +21,8 @@
 //! low at the largest Text size and charging at the usual, on the 1080p
 //! canvas: the top quarter of the frame, where the bar and its tooltip are.
 //! And the speaker the bar shows while sound plays: quiet with its tooltip,
-//! loud, and muted with its tooltip.
+//! loud, muted with its tooltip, and struck through with its tooltip where
+//! no sound device was found.
 
 use desktop_screen_proofs::desk::toolkit::widgets::Tooltip;
 use desktop_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
@@ -33,8 +34,9 @@ use desktop_screen_proofs::state::indicators::battery_text::BarIcon;
 use desktop_screen_proofs::state::indicators::battery_text::{
     battery_spoken, Ac, Battery, TimeLeft, SPOKEN_MAX,
 };
+use desktop_screen_proofs::state::volume::Speaker;
 use desktop_screen_proofs::state::Context;
-use nonos_audio_proto::MasterVolume;
+use nonos_audio_proto::{MasterVolume, OUTPUT_NO_DEVICE};
 
 use crate::golden::check;
 use crate::shot::Shot;
@@ -109,7 +111,7 @@ const HEAT: [(&str, Option<u8>); 2] =
     [("desktop_25_running_hot", Some(1)), ("desktop_26_running_hot_largest", None)];
 
 fn playing(c: &mut Context, level: u8, muted: bool) {
-    c.readings.volume = Some(MasterVolume { level, muted });
+    c.readings.sound = Some(Speaker::Playing(MasterVolume { level, muted }));
 }
 
 /// At 30, one wave, the pointer on it: "Volume 30%".
@@ -129,10 +131,17 @@ fn speaker_muted_tip(c: &mut Context) {
     c.bar_tip = Some(BarIcon::Sound);
 }
 
-const SPEAKER: [Drawn; 3] = [
+/// No sound device found, the pointer on it: "No sound device".
+fn no_sound_device_tip(c: &mut Context) {
+    c.readings.sound = Some(Speaker::Silent(OUTPUT_NO_DEVICE));
+    c.bar_tip = Some(BarIcon::Sound);
+}
+
+const SPEAKER: [Drawn; 4] = [
     ("desktop_34_speaker_quiet_tip", speaker_quiet_tip),
     ("desktop_35_speaker_loud", speaker_loud),
     ("desktop_36_speaker_muted_tip", speaker_muted_tip),
+    ("desktop_37_no_sound_device_tip", no_sound_device_tip),
 ];
 
 /// The pointer on the bar's battery, its tooltip showing.

@@ -16,8 +16,8 @@
 
 //! The tooltip over the bar's battery, speaker or network icon while the
 //! pointer is on it (`Context::bar_tip`): the words a screen reader gives
-//! that icon (state/indicators/battery_text/tip.rs), the speaker's the
-//! volume notice's ("Volume 45%", "Muted", state/volume/notice.rs), below the icon where the status
+//! that icon (state/indicators/battery_text/tip.rs), the speaker's from
+//! state/volume/speaker.rs ("Volume 45%", "Muted", "No sound device"), below the icon where the status
 //! cluster drew it (status.rs), by the shared tooltip (render/tip_view.rs).
 //! Not while a menu, the Launchpad or an icon drag has the pointer.
 
@@ -33,7 +33,7 @@ use crate::render::tip_view;
 use crate::state::indicators::battery;
 use crate::state::indicators::battery_text::{self, tip, BarIcon, SPOKEN_MAX};
 use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
-use crate::state::volume::{notice, Heard};
+use crate::state::volume::speaker_words;
 use crate::state::Context;
 
 /// Where the battery (glyph and label, when the bar has room for them), the
@@ -59,7 +59,7 @@ fn anchors(ctx: &Context) -> Option<Anchors> {
     let x = cluster_x(ctx, btext, when)?;
     let bw = battery_w(btext);
     let batt = (bw > 0).then(|| Rect { x, y: bar.y, w: bw - gap(), h: bar.h });
-    let sw = sound_w(ctx.readings.volume);
+    let sw = sound_w(ctx.readings.sound);
     let sound = (sw > 0).then(|| Rect { x: x + bw, y: bar.y, w: sound_glyph_w(), h: bar.h });
     let net = Rect { x: x + bw + sw, y: bar.y, w: net_glyph_w(), h: bar.h };
     Some(Anchors { batt, sound, net })
@@ -103,8 +103,7 @@ fn shown(ctx: &Context, buf: &mut [u8; SPOKEN_MAX]) -> Option<(Rect, usize)> {
     let icon = ctx.bar_tip.filter(|_| pointer_free(ctx))?;
     let at = anchor(ctx, icon)?;
     if icon == BarIcon::Sound {
-        let volume = ctx.readings.volume?;
-        return Some((at, notice(Heard::Playing(volume), buf)));
+        return Some((at, speaker_words(ctx.readings.sound?, buf)));
     }
     let net = (ctx.readings.net_was_online, ctx.readings.net_no_internet);
     Some((at, tip(icon, net, battery::reading(), buf)))
