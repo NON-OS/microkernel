@@ -9,31 +9,26 @@ code behind each change, is in
 This is a draft. 0.9.4 has not shipped; it ships when every row of
 [the release gates](../0.9.4-gates.md) has passed on one booted image.
 
-**Booted** marks a line whose release row passed on a booted image: the
-test image of commit 1961cde08f, booted under KVM with 8 processors and
-8 GiB (job 076b). **Not booted** marks every other line: it may work, but no
-booted run says so yet, and anything that landed after that commit has not
-been booted. The rows of the test images 074h and 074i are not read into
-this page yet.
+**Booted** marks a line whose release row passed on a booted image whose
+run is recorded on main. No line reads booted yet: the run of the test
+image of commit 1961cde08f (job 076b) is not recorded on main, so its two
+lines read not booted until it is. **Not booted** marks every line: it may
+work, but no recorded booted run says so yet.
 
 ## Desktop
 
 | What you can do | Booted |
 |---|---|
-| Start apps from the Launchpad | not booted |
 | Make text up to twice its size, with names and help still shown whole | not booted |
 | Unplug or plug in a display and keep your windows on screen | not booted |
 | Plug in a second display beside the first and keep the bar, its clock, its status and the notices on the first | not booted |
 | See the keyboard focus ring on every control in every theme, at a contrast of at least 3:1 | not booted |
 | Lock the desktop with a passphrase; it starts locked, the wallpaper round the lock screen | not booted |
-| Hear the window switcher and the notices read out by a screen reader | not booted |
 | See the time left on the battery in plain words, and when the charger is in but not charging | not booted |
 | See "Battery reading not available" instead of an impossible charge, with a sudden jump held back until the reading stays put | not booted |
 | See on the bar when the machine runs hot, and be told once to close heavy programs or let it cool | not booted |
 | Use high contrast at the largest text size, and read desktop icon names whole, wrapped instead of cut | not booted |
-| Use the volume keys | not booted |
 | See the volume on the bar as a speaker, with its level and a cross when muted, and point at it to read "Volume 45%" or "Muted" | not booted |
-| Press the power button and be asked before the machine powers off | not booted |
 | In the Terminal, bring back the commands of a tab with Up and Down, kept in memory only and never written to the disk | not booted |
 | In the Terminal, complete a file name with Tab from the names in the folder it points into | not booted |
 | In the Terminal, read in help one plain line for what each command is for, whole on a 1024 by 768 screen at the largest text size | not booted |
@@ -41,6 +36,8 @@ this page yet.
 | In the Terminal, paste many lines at once: they are listed and run in turn only after Enter, with control and direction marks left out | not booted |
 | In the Terminal, keep working while a program prints fast, and stop it with Ctrl+C within 200 ms | not booted |
 | In the Terminal, open up to 20 tabs, each keeping up to 3000 lines of history, and be told when older lines are gone | not booted |
+| In the Terminal, pause a program with Ctrl+Z, go on with fg or bg, list paused programs with jobs, and be told once when one ends | not booted |
+| On Intel graphics, plug back in a display whose details cannot be read and have it lit at 1024 by 768, told it is on a safe mode | not booted |
 | Read every row of Settings whole at any text size, and a long search summary, wrapped instead of cut | not booted |
 | See a picture that cannot be read as a plain grey box in its place, and text in a font that cannot be read drawn in the built-in face, instead of an app failing | not booted |
 
@@ -48,7 +45,6 @@ this page yet.
 
 | What you can do | Booted |
 |---|---|
-| Be told when a full disk or a pulled drive left a file unsaved | not booted |
 | Be told in Files, when a write fails, that the disk is full and to delete files to make room, or that the disk can only be read | not booted |
 | See what each site keeps, in plain words | not booted |
 | See a look-alike web address spelled out, so it cannot pass for another | not booted |
@@ -68,14 +64,13 @@ this page yet.
 | Be told first, in words, when a page is too large to show on this computer, then what it needs and what to do, instead of the browser running out of memory | not booted |
 | Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all | not booted |
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
-| See a plugged-in USB stick in Files by its name and size, and eject it, or be told it can't be read; on the development image only, and it cannot be opened yet | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
 
 ## Networks and wireless
 
 | What you can do | Booted |
 |---|---|
-| Choose the route each app takes: Tor, Nym, or Direct on development builds only | not booted |
+| Send each app through Tor or Nym, or leave it on the network of the system; Direct is a choice for the whole system, on development builds only | not booted |
 | See which network an app on the default takes, such as "Default: Tor" | not booted |
 | See a ledger of what was sent since boot, and to where, in words | not booted |
 | Join Wi-Fi with WPA2 or WPA3, and read why a join failed, a weak signal or an empty scan | not booted |
@@ -85,15 +80,14 @@ this page yet.
 | Turn Bluetooth off with one key: the radio powers down, sends nothing, and stays off across a restart | not booted |
 | Turn Wi-Fi off and have it send nothing, with the Wi-Fi badge saying the radio is off | not booted |
 | Have a lost saved network rejoin by itself as soon as it is heard, with Settings saying when it has | not booted |
-| Save power on a low battery: Wi-Fi rests its background scan and Bluetooth looks less often, and Settings says so | not booted |
+| Save power on a low battery: Realtek Wi-Fi rests its background scan and Bluetooth looks less often, and Settings says so | not booted |
 
 ## Sound and hardware
 
 | What you can do | Booted |
 |---|---|
-| Be told "No sound device" on a machine with none, on the bar too, and why a stream stopped | not booted |
-| Read in plain words a battery, lid, brightness or firmware event the machine could not use | not booted |
-| Read and write virtio, NVMe and SATA disks at the rate the release asks | booted, 076b |
+| Be told "No sound device" on a machine with none, on the bar too | not booted |
+| Read and write virtio, NVMe and SATA disks | not booted |
 | Run the system on 64-bit Arm machines under emulation | not booted |
 
 ## AI on the machine
@@ -101,27 +95,24 @@ this page yet.
 | What you can do | Booted |
 |---|---|
 | Run language models on the processor, including models larger than memory | not booted |
-| Get a receipt for an answer of a model that a second machine can check | not booted |
-| Give agents a goal and approved tests, and have them build the project in boxes, merged only when the tests pass and you approve | not booted |
-| Keep records that are sealed one by one and recalled only when you allow it | not booted |
-| Pair two of your machines with an eight-digit code | not booted |
+| Get a receipt for an answer of a model that replays to the same bits | not booted |
+| Give agents a goal and approved tests, and have them build the project in boxes, merged only when the tests pass and a reviewer approves | not booted |
 
 ## Programs and languages
 
 | What you can do | Booted |
 |---|---|
-| Run x86-64 and 64-bit Arm Linux programs, with every Linux call served or refused by name | not booted |
+| Run x86-64 and 64-bit Arm Linux programs | not booted |
 | Give a Linux program the network only when the system grants it | not booted |
-| Run Zig, Swift, JavaScript, Lua, OCaml and Haskell programs as native programs, each passing its own test suite | booted, 076b |
-| Run Go programs as native programs | not booted: its test failed on 076b and the fix is not booted yet |
-| Run C, C++, Python, WebAssembly, Java, Kotlin, Ruby and more as native programs | not booted |
-| Run Node.js | not booted |
+| Run Zig, Embedded Swift, JavaScript, Lua, OCaml and Haskell programs as native programs | not booted |
+| Run Go programs as native programs | not booted |
+| Run C, Python, Java and Kotlin programs as native programs | not booted |
 
 ## Making apps
 
 | What you can do | Booted |
 |---|---|
-| Make, build, run and publish an app on the machine itself | not booted |
+| Build and run a Rust program on the machine itself | not booted |
 | Use git with credentials the keyring holds | not booted |
 | Be told in the terminal what a development app was refused, and how to allow it | not booted |
 
@@ -149,6 +140,8 @@ test image ([what still needs a booted run](booted-run-list.md)).
 - With a second display connected, the full-screen button of a window
   covers both displays.
 - If firmware tables fail to load, nothing on screen says so yet.
+- On Intel graphics, a second display whose details cannot be read stays
+  dark on a safe mode; only the first is lit.
 - An unsupported USB device shows no message yet: the drive service does
   not learn that the stick driver refused it, so Files shows nothing.
 - The machine cannot sleep to memory and wake again: there is no suspend
@@ -156,13 +149,12 @@ test image ([what still needs a booted run](booted-run-list.md)).
 - When a Nym exit goes silent after a page was asked for, the browser does
   not ask again through another exit on its own: reload the page.
 - A USB stick cannot be opened in Files: the file store reads only the
-  NØNOS disk the machine booted from ([Files](../../using/files.md)). On
-  the development image Files shows a plugged-in stick by its name and
-  size and can eject it; a release image has no drive service and shows
-  no stick.
-- On Realtek Wi-Fi cards the receiver stays on between scans: the card
-  sleeps only on a quiet joined link, so a machine with no network joined
-  draws more power than it could.
+  NØNOS disk the machine booted from ([Files](../../using/files.md)). The
+  drive service of the development image is given no right to a stick
+  yet, so Files shows no stick and says `USB drives can't be opened on
+  this build yet`; a release image has no drive service.
+- On Realtek Wi-Fi cards the receiver never sleeps yet: the power save of
+  the card is off, so the machine draws more power than it could.
 - An app can be sent through Nym or Tor on its own, but not set to Direct or
   switched off on its own; every other app takes the network chosen at setup
   or in Settings ([network for each app](../../using/settings-general-and-connections.md)).
