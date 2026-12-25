@@ -27,6 +27,7 @@ mod drop_wipe;
 mod error_wipe;
 mod format;
 mod session;
+mod stretch_refusal;
 
 use std::sync::{Mutex, MutexGuard};
 
