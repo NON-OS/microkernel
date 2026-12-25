@@ -37,6 +37,7 @@ impl Chrome {
             notice: None,
             select: None,
             truncated: false,
+            doubt: None,
             nav_gen: 0,
             loading_gen: 0,
             origin: Origin::Auto,

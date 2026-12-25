@@ -18,6 +18,8 @@ Use the Browser to open web pages and search over the network you choose, and le
 
 The toolbar holds, from the left, Back, Forward, Reload (a Stop cross while a page loads), Home, the address bar, and at the right end the menu button that opens the Settings panel of the Browser itself. The right end of the address bar always names the network the next request leaves through, for example `Network: Nym mixnet`.
 
+An address whose host could pass for another is shown spelled out in its ASCII form, as `xn--80ak6aa92e.com` for a host written in Cyrillic letters that look like `apple.com`. That happens when one part of the host mixes alphabets, is written only in letters that look like Latin ones, holds a character in no alphabet a name is written in, or hides a character that is not drawn or that turns the text around ([host_doubt](../../userland/capsule_browser/src/browser/shell/host_shown.rs#L88 "host_doubt")). While you are not typing there, the right end of the bar then says why: `This address uses look-alike letters` or `This address hides some of its characters` ([words](../../userland/capsule_browser/src/browser/shell/host_shown.rs#L40 "words")). Tabs, history and bookmarks name the site the same way. A page's title is drawn only on its own tab, with any such character taken out ([title](../../userland/capsule_browser/src/browser/shell/site_label.rs#L37 "title")).
+
 ## Open a page or search
 
 Type in the address bar and press `Enter`. What you typed decides what happens:

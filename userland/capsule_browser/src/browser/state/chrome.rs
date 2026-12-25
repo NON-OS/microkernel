@@ -19,6 +19,7 @@ use alloc::string::String;
 use nonos_toolkit::widgets::Controls;
 
 use crate::browser::omnibox::{Damage, Focus, History, LineEdit};
+use crate::browser::shell::host_shown::Doubt;
 use crate::browser::ui::page_part::PagePart;
 use crate::browser::ui::reader_hit::Control as ReaderControl;
 use crate::browser::ui::settings_geom::Control;
@@ -57,6 +58,9 @@ pub struct Chrome {
     pub select: Option<crate::browser::event::select_list::SelectList>,
     /* The page stopped short of its end (node cap or cut body). */
     pub truncated: bool,
+    /* Why the host on show is spelled out in its ASCII form, if it is
+     * (shell/host_shown.rs). */
+    pub doubt: Option<Doubt>,
     /* Generation of the newest navigation, and of the one loading. */
     pub nav_gen: u32,
     pub loading_gen: u32,

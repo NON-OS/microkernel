@@ -25,15 +25,18 @@ use crate::browser::state::{Origin, State};
 pub(super) fn commit(state: &mut State) -> EventOutcome {
     let text = state.ui.omnibox.text.clone();
     if crate::browser::proxy::command(state, &text) {
-        let url = state.ui.current_url.clone();
-        state.ui.omnibox.set(&url);
+        let shown = crate::browser::shell::host_shown::url_shown(&state.ui.current_url);
+        state.ui.doubt = shown.doubt;
+        state.ui.omnibox.set(&shown.text);
         state.focus_page(None);
         return EventOutcome::Repaint;
     }
     match classify(&text, &state.ui.search) {
         Nav::Nothing => EventOutcome::Idle,
         Nav::Internal(u) | Nav::Url(u) | Nav::Search(u) => {
-            state.ui.omnibox.set(&u);
+            let shown = crate::browser::shell::host_shown::url_shown(&u);
+            state.ui.doubt = shown.doubt;
+            state.ui.omnibox.set(&shown.text);
             state.ui.text_off = 0;
             state.focus_page(None);
             state.mark_omnibox();

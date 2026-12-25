@@ -52,7 +52,7 @@ The Browser is a [capsule](../overview/glossary-boot-root-record.md#capsule) who
 | Connections | eight in all, six to one host ([limits.rs:24](../../userland/capsule_browser/src/browser/fetch/pool/limits.rs#L24-L25 "PER_HOST")) |
 | Connections through Nym or Tor | four ([limits.rs:32](../../userland/capsule_browser/src/browser/fetch/pool/limits.rs#L32 "PROXIED_IN_ALL")) |
 | A kept connection | closed after 20 seconds unused ([kept.rs:26](../../userland/capsule_browser/src/browser/fetch/pool/kept.rs#L26 "IDLE_MAX_MS")) |
-| One document | 60,000 nodes ([limits.rs:17](../../userland/capsule_browser/src/browser/dom/limits.rs#L17 "MAX_NODES")), past which the address bar shows `page truncated` ([pill.rs:88](../../userland/capsule_browser/src/browser/paint/toolbar/pill.rs#L88 "page truncated")) |
+| One document | 60,000 nodes ([limits.rs:17](../../userland/capsule_browser/src/browser/dom/limits.rs#L17 "MAX_NODES")), past which the address bar shows `page truncated` ([notice.rs:32](../../userland/capsule_browser/src/browser/omnibox/notice.rs#L32 "page truncated")) |
 | A PNG, GIF or BMP image | 4,000,000 pixels ([decode_full.rs:27](../../userland/capsule_browser/src/browser/image/decode_full.rs#L27 "MAX_PIXELS")) |
 | Back and Forward history | 100 entries a window ([history.rs:21](../../userland/capsule_browser/src/browser/omnibox/history.rs#L21 "HISTORY_CAP")) |
 
