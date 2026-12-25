@@ -16,7 +16,7 @@
 
 //! The label for a reading, never a number the kernel did not give.
 
-use super::reading::Battery;
+use super::reading::{Ac, Battery};
 
 /// The longest label, "Battery reports an impossible value".
 pub const LABEL_MAX: usize = 35;
@@ -30,6 +30,11 @@ pub const IMPOSSIBLE: &[u8] = b"Battery reports an impossible value";
 
 /// Said after a reading firmware says is charging.
 pub const CHARGING: &[u8] = b" Charging";
+
+/// Said after a reading that is not charging while the charger is in, so a
+/// battery that is full or held by its firmware does not read as running on
+/// itself.
+pub const PLUGGED_IN: &[u8] = b" Plugged in";
 
 fn put(buf: &mut [u8; LABEL_MAX], at: usize, words: &[u8]) -> usize {
     buf[at..at + words.len()].copy_from_slice(words);
@@ -60,6 +65,17 @@ pub fn label(b: Battery, buf: &mut [u8; LABEL_MAX]) -> usize {
     n = put(buf, n, b"%");
     match b {
         Battery::Charging(_) => put(buf, n, CHARGING),
+        _ => n,
+    }
+}
+
+/// The bar's label: `label`, and " Plugged in" after a charge that is not
+/// charging while the charger is in. A machine with no battery says "No
+/// battery" whatever the charger: never that it runs on a battery.
+pub fn bar_label(b: Battery, ac: Ac, buf: &mut [u8; LABEL_MAX]) -> usize {
+    let n = label(b, buf);
+    match (b, ac) {
+        (Battery::Percent(_), Ac::Online) => put(buf, n, PLUGGED_IN),
         _ => n,
     }
 }

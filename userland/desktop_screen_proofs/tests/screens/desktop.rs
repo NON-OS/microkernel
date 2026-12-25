@@ -96,6 +96,12 @@ fn bar(_: &mut Context) {}
 
 /// The heat frames: a name and the Text size step (the largest when none),
 /// on a battery at 57% discharging with 77 minutes left.
+/// The charger frames: a name and the Text size step (the largest when
+/// none), on a battery at 57% with the charger in and not charging, as a
+/// battery its firmware holds is: the bar says "57% Plugged in".
+const PLUGGED: [(&str, Option<u8>); 2] =
+    [("desktop_29_plugged_in", Some(1)), ("desktop_30_plugged_in_largest", None)];
+
 const HEAT: [(&str, Option<u8>); 2] =
     [("desktop_25_running_hot", Some(1)), ("desktop_26_running_hot_largest", None)];
 
@@ -200,6 +206,11 @@ fn the_desktop_menus_and_power_off_match_their_goldens_on_each_canvas() {
     }
     set_battery_state(57 | PRESENT | DISCHARGING | AC_KNOWN | minutes(77) | RUNNING_HOT);
     for (name, step) in HEAT {
+        text_scale::set_steps(step.unwrap_or(text_scale::step_count() - 1));
+        check(name, &top(shot(CANVASES[0], bar)));
+    }
+    set_battery_state(57 | PRESENT | AC_ONLINE | AC_KNOWN);
+    for (name, step) in PLUGGED {
         text_scale::set_steps(step.unwrap_or(text_scale::step_count() - 1));
         check(name, &top(shot(CANVASES[0], bar)));
     }
