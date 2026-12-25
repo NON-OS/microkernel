@@ -20,7 +20,8 @@
 
 use crate::kernel_core::process_spawn::capsule_spawn::{LoadError, SpawnError};
 use crate::syscall::microkernel::errnos::{
-    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_EXIST, ERRNO_INVAL, ERRNO_PERM, ERRNO_SRCH,
+    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_EXIST, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM,
+    ERRNO_SRCH,
 };
 
 // Map a loader failure to the negative errno the syscall returns. A malformed
@@ -37,6 +38,8 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         LoadError::Spawn(SpawnError::EndpointCollision) => ERRNO_EXIST,
         // Killed while it was being installed: no such process is left.
         LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
+        // No memory for the capability table of the new process.
+        LoadError::Spawn(SpawnError::NoMemory) => ERRNO_NOMEM,
         // A name the image reserves, or outside those of the publisher.
         LoadError::ReservedName => ERRNO_PERM,
         // The attested parent ended before the child entered the table (C2).
