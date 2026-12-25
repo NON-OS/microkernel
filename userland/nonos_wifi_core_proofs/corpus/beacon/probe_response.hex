@@ -1,0 +1,6 @@
+# A probe response (subtype 5) for a WPA3-only network, SAE alone.
+50 00 00 00  02 aa bb cc dd ee  02 11 22 33 44 55  02 11 22 33 44 55  10 00
+00 00 00 00 00 00 00 00  64 00  11 04
+00 05 43 61 66 65 33
+03 01 01
+30 14 01 00 00 0f ac 04 01 00 00 0f ac 04 01 00 00 0f ac 08 c0 00
