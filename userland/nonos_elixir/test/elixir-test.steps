@@ -183,4 +183,4 @@ key:ret
 upto:BATCH|SUMMARY:480
 shot:run-12
 # A run that never printed its verdict fails here, not in the comparison.
-until:SUMMARY total:900
+ends:SUMMARY total|BATCH:900

@@ -82,7 +82,7 @@ class Ocaml(unittest.TestCase):
         out = rounds.steps(ocaml, 120, 2)
         commands = [l for l in out if l.startswith("type:ocaml-test")]
         self.assertEqual(commands, ["type:ocaml-test 120", ocaml.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:900")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900")
 
 
 if __name__ == "__main__":
