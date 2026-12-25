@@ -14,7 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer};
+use nonos_app_skeleton::{
+    App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer, KEY_ESC,
+};
+
+use super::clipboard_paste::{cancel_copy, tick_copy};
+use super::copy_job::PER_TICK;
 
 use super::event::on_event;
 use super::manifest::manifest;
@@ -24,8 +29,14 @@ use super::refresh::refresh;
 use super::state::State;
 use super::target_at::rehover;
 
+/// Milliseconds between the ticks of a copy running, and how many of them
+/// make the second the polls keep to.
+const COPY_TICK_MS: i64 = 16;
+const POLL_EVERY: u32 = 60;
+
 pub struct FileManager {
     state: State,
+    ticks: u32,
 }
 
 impl FileManager {
@@ -34,7 +45,7 @@ impl FileManager {
         // refresh reads the tags, favourites and preferences first, and stops
         // at the first call the store does not answer.
         refresh(&mut state);
-        FileManager { state }
+        FileManager { state, ticks: 0 }
     }
 }
 
@@ -47,6 +58,13 @@ impl App for FileManager {
     /// click or the wheel can change what lies under it. A change of hover or
     /// press repaints an event that would otherwise not.
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
+        // Esc stops a copy running, and closing the window does too: neither
+        // leaves the part made.
+        if self.state.copy.is_some() && event.is_key_down() && event.code == KEY_ESC {
+            cancel_copy(&mut self.state.copy, &mut self.state.status);
+            refresh(&mut self.state);
+            return EventOutcome::Repaint;
+        }
         let lit = self.state.hover.feed(&event);
         let lit = rehover(&mut self.state) || lit;
         // A listing that failed is tried again on the user's next key or click,
@@ -59,6 +77,7 @@ impl App for FileManager {
         let outcome = on_event(&mut self.state, event);
         let moved = rehover(&mut self.state);
         if outcome == EventOutcome::Close {
+            cancel_copy(&mut self.state.copy, &mut self.state.status);
             persist_meta(&self.state);
         }
         if outcome == EventOutcome::Idle && (lit || moved) {
@@ -79,8 +98,31 @@ impl App for FileManager {
         paint(&self.state, fb);
     }
 
+    /// A copy running moves a slice each tick, at a frame's pace; the polls
+    /// still run once a second, as they do with no copy.
     fn on_tick(&mut self) -> bool {
-        let opened = super::open_arg::poll_open_arg(&mut self.state);
-        super::stick_poll::poll_stick(&mut self.state) || opened
+        let s = &mut self.state;
+        let copying = tick_copy(&mut s.copy, PER_TICK, &mut s.status, &mut s.undo);
+        if copying && s.copy.is_none() {
+            refresh(s);
+        }
+        self.ticks = self.ticks.wrapping_add(1);
+        if copying && s.copy.is_some() && !self.ticks.is_multiple_of(POLL_EVERY) {
+            return true;
+        }
+        let opened = super::open_arg::poll_open_arg(s);
+        super::stick_poll::poll_stick(s) || opened || copying
+    }
+
+    fn tick_interval_ms(&self) -> i64 {
+        if self.state.copy.is_some() {
+            COPY_TICK_MS
+        } else {
+            1000
+        }
+    }
+
+    fn busy(&self) -> bool {
+        self.state.copy.is_some()
     }
 }

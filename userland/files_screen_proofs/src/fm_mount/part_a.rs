@@ -27,6 +27,10 @@ pub mod chip;
 pub mod clipboard;
 #[path = "../../../capsule_file_manager/src/fm/clipboard_paste.rs"]
 pub mod clipboard_paste;
+#[path = "../../../capsule_file_manager/src/fm/copy_job.rs"]
+pub mod copy_job;
+#[path = "../../../capsule_file_manager/src/fm/copy_vfs.rs"]
+pub mod copy_vfs;
 #[path = "../../../capsule_file_manager/src/fm/crumbs.rs"]
 pub mod crumbs;
 #[path = "../../../capsule_file_manager/src/fm/disk.rs"]

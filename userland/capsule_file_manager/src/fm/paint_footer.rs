@@ -24,6 +24,8 @@ use super::sel_summary::count_label;
 use super::state::{Mode, State};
 
 const HINT: &str = "n new    m dir    r rename    d del    c/x/p copy    / find    ? help";
+/// What the hint strip says while a large copy runs.
+const COPY_HINT: &str = "Esc cancels the copy";
 const GAP: u32 = 10;
 /// The widest a prompt field grows, in logical pixels.
 const FIELD_W: u32 = 360;
@@ -47,7 +49,12 @@ pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
         let _ = fb.text_ttf(left as i32, ty, count.as_str(), r.accent.argb(), foot_px);
         left += text::width(count.as_str(), foot_px) + gap;
     }
-    let status = core::str::from_utf8(state.status).unwrap_or("");
+    // A copy running says how far it has got in place of the status.
+    let progress = state.copy.as_ref().map(|job| job.words());
+    let status = match &progress {
+        Some(words) => words.as_str(),
+        None => core::str::from_utf8(state.status).unwrap_or(""),
+    };
     let _ = fb.text_ttf(left as i32, ty, status, r.muted.argb(), foot_px);
     match state.mode {
         Mode::Prompt(_) | Mode::Filter => {
@@ -66,10 +73,11 @@ pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
             field.draw(fb, Rect { x, y: fy, w: end.saturating_sub(x).min(px(FIELD_W)), h });
         }
         _ => {
-            let hw = text::width(HINT, foot_px);
+            let hint = if progress.is_some() { COPY_HINT } else { HINT };
+            let hw = text::width(hint, foot_px);
             if w > x0 + m.pad_x * 2 + hw {
                 let hx = w.saturating_sub(m.pad_x + hw) as i32;
-                let _ = fb.text_ttf(hx, ty, HINT, r.quiet.argb(), foot_px);
+                let _ = fb.text_ttf(hx, ty, hint, r.quiet.argb(), foot_px);
             }
         }
     }
