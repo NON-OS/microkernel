@@ -267,8 +267,13 @@ fn glass_over(behind: u32) -> u32 {
     px[(h / 2 * w + w / 2) as usize] & 0x00FF_FFFF
 }
 
+/// WCAG 1.4.6 at AAA for body text: what high contrast asks of the City,
+/// past 1.4.3 at AA for body text and for large text.
+const ENHANCED: f64 = 7.0;
+
 #[test]
 fn in_high_contrast_the_city_writes_at_seven_to_one_on_solid_panels() {
+    assert!(ENHANCED > wcag::BODY && wcag::BODY > wcag::LARGE, "AAA asks more than AA");
     let _one = one();
     store::replace(theme_of(3, true));
     let (over_white, over_black) = (glass_over(0xFFFF_FFFF), glass_over(0xFF00_0000));
@@ -283,13 +288,13 @@ fn in_high_contrast_the_city_writes_at_seven_to_one_on_solid_panels() {
     ];
     for (name, c) in type_colours {
         let r = wcag::ratio(c & 0x00FF_FFFF, over_white);
-        assert!(r >= 7.0, "{name} {c:08x} on {over_white:06x}: {r:.2}:1");
+        assert!(r >= ENHANCED, "{name} {c:08x} on {over_white:06x}: {r:.2}:1");
     }
     for (name, fill) in
         [("accent", accent()), ("ember", ember()), ("warm", warm()), ("sealed", ok_ink())]
     {
         let r = wcag::ratio(on_fill() & 0x00FF_FFFF, fill & 0x00FF_FFFF);
-        assert!(r >= 7.0, "dark on {name} {fill:08x}: {r:.2}:1");
+        assert!(r >= ENHANCED, "dark on {name} {fill:08x}: {r:.2}:1");
     }
     store::replace(theme_of(0, false));
     assert!(!high_contrast(), "back to the usual theme");
