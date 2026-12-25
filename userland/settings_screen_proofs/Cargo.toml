@@ -33,7 +33,7 @@ doctest = false
 [dependencies]
 nonos_libc = { package = "demo_screen_proofs_libc_shim", path = "../demo_screen_proofs/libc_shim" }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
-nonos_toolkit = { path = "../toolkit", default-features = false }
+nonos_toolkit = { path = "../toolkit", default-features = false, features = ["text-watch"] }
 nonos_audio_proto = { path = "../audio_proto" }
 nonos_bt_proto = { path = "../bt_proto" }
 nonos_policy_proto = { path = "../policy_proto" }
@@ -52,5 +52,9 @@ path = "tests/screens/main.rs"
 [[test]]
 name = "cut_text"
 path = "tests/cut_text/main.rs"
+
+[[test]]
+name = "radio_text"
+path = "tests/radio_text/main.rs"
 
 [workspace]
