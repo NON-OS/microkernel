@@ -32,9 +32,15 @@ under KVM or TCG, and ticks the row only once its page reads passed.
 Parts of a row that is open as a whole, built on main and waiting for the
 same booted run. They tick the part, not the row.
 
+The USB rows take real devices, one at a time, on the same port.
+
 | Done | Row | What the run must show | Status now | Machine | KVM or TCG |
 |---|---|---|---|---|---|
 | [ ] | O-D13, battery | on a laptop on battery, the bar shows a percent the firmware gave, `Calculating` for about two minutes after the charger comes out and then the time left; a firmware whose battery status reads a value no battery has, or whose charge leaps between two reads, shows `Battery reading not available` and never a number | open; the battery part of [the bar](../../using/desktop.md#the-menu-bar) built |  |  |
+| [ ] | O-D3, Bulk-Only stick | on a real machine, a USB stick of the Bulk-Only Transport (most sticks) plugged in shows its card in Files within about a second and lists its files, and Eject says `Safe to remove`; on serial, `[USB-MSC] port N: bound, ... blocks` | open; the stick part of [USB mass storage](../../drivers/storage/usb-mass-storage.md) built |  |  |
+| [ ] | O-D3, UAS stick | a USB stick or SSD case that uses USB Attached SCSI, on the same port: the same as the Bulk-Only stick | open; the UAS part of [USB mass storage](../../drivers/storage/usb-mass-storage.md) built |  |  |
+| [ ] | O-D3, keyboard and hub | a USB keyboard types and nothing hangs; then a USB hub with a stick behind it: on serial, `not a USB stick: interface class 03` for the keyboard and `interface class 09` for the hub, and Files shows no card and no message (a known limit); the run notes whether the stick behind the hub is served | open; the parts of [USB keyboards and mice](../../drivers/usb/hid.md) and [USB hubs](../../drivers/usb/hubs.md) built |  |  |
+| [ ] | O-D10, camera | a USB camera (UVC) plugged in hangs nothing and puts no card in Files; on serial, `not a USB stick: interface class 0e`; unplugged and a stick plugged in its place, the stick is served as the Bulk-Only stick is | open; the camera driver built |  |  |
 
 ## [0.9.4 rows: the AI records](ai-records.md)
 
