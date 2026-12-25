@@ -10,7 +10,7 @@ The code behind each section, at the commit in the footer.
   - The setup modes, the amnesic one first: `MODES` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:18-40`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L18-L40 "MODES").
 - What Files shows
   - Files browses only the file store: `capsule_file_manager` in [`userland/capsule_file_manager/README.md:5-7`](../../userland/capsule_file_manager/README.md#L5-L7 "capsule_file_manager").
-  - The sidebar rows: `side_rows` in [`userland/capsule_file_manager/src/fm/sidebar_rows.rs:28-47`](../../userland/capsule_file_manager/src/fm/sidebar_rows.rs#L28-L47 "side_rows"), with the places in `PLACES` in [`userland/capsule_file_manager/src/fm/sidebar_model.rs:35-36`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L35-L36 "PLACES").
+  - The sidebar rows: `side_rows` in [`userland/capsule_file_manager/src/fm/sidebar_rows.rs:28-47`](../../userland/capsule_file_manager/src/fm/sidebar_rows.rs#L28-L47 "side_rows"), with the places in `PLACES` in [`userland/capsule_file_manager/src/fm/sidebar_model.rs:37-38`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L37-L38 "PLACES").
   - What a fresh boot holds, with no Downloads folder: `seed` in [`userland/capsule_vfs/src/store/fdtable/seed.rs:27-47`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L27-L47 "seed").
   - Ordinary writes refused under Capsules: `is_read_only` in [`userland/capsule_vfs/src/server/handlers/path/is_read_only.rs:25-26`](../../userland/capsule_vfs/src/server/handlers/path/is_read_only.rs#L25-L26 "is_read_only").
   - The sample media: `NONOS_STORE_MEDIA_ENTRIES` in [`mk/40-boot-disk.mk:75-78`](../../mk/40-boot-disk.mk#L75-L78 "NONOS_STORE_MEDIA_ENTRIES"), made by `tools/nonos-sample-media`.
@@ -19,7 +19,7 @@ The code behind each section, at the commit in the footer.
   - Which app opens which extension: `TABLE` in [`userland/capsule_file_manager/src/fm/open_with_table.rs:45-61`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L45-L61 "TABLE").
   - The preview when no app starts: `open_selected` in [`userland/capsule_file_manager/src/fm/event_open.rs:26-48`](../../userland/capsule_file_manager/src/fm/event_open.rs#L26-L48 "open_selected").
 - Working with files
-  - The key list, closed by any key: `KEYS` in [`userland/capsule_file_manager/src/fm/help.rs:39`](../../userland/capsule_file_manager/src/fm/help.rs#L39 "KEYS"), and `on_key` in [`userland/capsule_file_manager/src/fm/help.rs:86`](../../userland/capsule_file_manager/src/fm/help.rs#L86 "on_key").
+  - The key list, closed by any key: `KEYS` in [`userland/capsule_file_manager/src/fm/help.rs:43`](../../userland/capsule_file_manager/src/fm/help.rs#L43 "KEYS"), and `on_key` in [`userland/capsule_file_manager/src/fm/help.rs:61`](../../userland/capsule_file_manager/src/fm/help.rs#L61 "on_key").
   - Content search skips files over 1 MiB and binary files: `SEARCH_MAX_FILE_BYTES` in [`userland/capsule_vfs/src/store/fdtable/search.rs:24`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L24 "SEARCH_MAX_FILE_BYTES"), applied in [`userland/capsule_vfs/src/store/fdtable/search.rs:24-28`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L24-L28 "SEARCH_MAX_FILE_BYTES").
 - Limits of the file store
   - 2048 names and 64 MiB for one file: `MAX_FILES` and `MAX_FILE_BYTES` in [`userland/capsule_vfs/src/store/fdtable/types.rs:26-31`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L26-L31 "MAX_FILE_BYTES").

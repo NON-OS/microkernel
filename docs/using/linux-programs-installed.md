@@ -4,11 +4,11 @@ The Linux programs that come with NONOS, and where they come from.
 
 ## What is installed
 
-Standard images carry these programs: BusyBox inside the personality, the rest in the store under `/linux` ([`userland.nix:221`](../../tools/nix/userland.nix#L221 "store")). The store programs are built from sources pinned by SHA-256, or for mruby by the commit its 3.4.0 tag names ([`mruby.sh:6`](../../tools/linux-userland/mruby.sh#L6 "commit")). Each is built as a static, non-PIE x86-64 musl program ([`crate.sh:11`](../../tools/linux-userland/lib/crate.sh#L11 "static")).
+Standard images carry these programs: BusyBox inside the personality, the rest in the store under `/linux` ([`tools/nix/userland.nix:225`](../../tools/nix/userland.nix#L225 "store")). The store programs are built from sources pinned by SHA-256, or for mruby by the commit its 3.4.0 tag names ([`mruby.sh:6`](../../tools/linux-userland/mruby.sh#L6 "commit")). Each is built as a static, non-PIE x86-64 musl program ([`crate.sh:11`](../../tools/linux-userland/lib/crate.sh#L11 "static")).
 
 | Command | Program | Version |
 |---|---|---|
-| `sh` and the other BusyBox programs | BusyBox | 1.36.1 ([`userland.nix:181`](../../tools/nix/userland.nix#L181 "busybox")) |
+| `sh` and the other BusyBox programs | BusyBox | 1.36.1 ([`tools/nix/userland.nix:187`](../../tools/nix/userland.nix#L187 "busybox")) |
 | `python3`, also `python` and `python3.12` | CPython | 3.12.15, standard library in `/usr/lib/python312.zip` ([`sources.txt:13`](../../tools/nix/sources.txt#L13 "python")) |
 | `sqlite3` | SQLite shell, with readline | 3.53.4 ([`sources.txt:19`](../../tools/nix/sources.txt#L19 "sqlite")) |
 | `lua` | Lua | 5.4.9 ([`sources.txt:10`](../../tools/nix/sources.txt#L10 "lua")) |
@@ -26,7 +26,7 @@ Standard images carry these programs: BusyBox inside the personality, the rest i
 | `make` | GNU make | 4.4.1 ([`sources.txt:48`](../../tools/nix/sources.txt#L48 "make")) |
 | `openssl` | OpenSSL command line | 3.5.9 ([`sources.txt:15`](../../tools/nix/sources.txt#L15 "openssl")) |
 
-The other names (`python`, `python3.12`, `tclsh8.6`) are links in `/etc/nonos-links` ([`nonos-links:1`](../../userland/linux_userland/nonos-links#L1 "python")). The `/bin/qwenchat` programs are there too; they run the local model, see [Local AI](local-ai.md) ([`userland.nix:117`](../../tools/nix/userland.nix#L117 "qwenchat")).
+The other names (`python`, `python3.12`, `tclsh8.6`) are links in `/etc/nonos-links` ([`nonos-links:1`](../../userland/linux_userland/nonos-links#L1 "python")). The `/bin/qwenchat` programs are there too; they run the local model, see [Local AI](local-ai.md) ([`tools/nix/userland.nix:120`](../../tools/nix/userland.nix#L120 "qwenchat")).
 
 BusyBox is built into the personality itself, so a machine with nothing in its store still runs a real Linux program. A name the Linux tree does not hold runs as a BusyBox program when BusyBox has one by that name ([`applets.rs:17`](../../userland/capsule_linux/src/linux/applets.rs#L17 "BusyBox")). Its table in the shipped binary lists 305 names, `[` and `[[` among them: `ash`, `awk`, `sed`, `grep`, `vi`, `tar`, `less`, `xxd` and the rest ([`applets_tests.rs:28`](../../userland/capsule_linux_proofs/src/tests/calls/applets_tests.rs#L28 "305")). To see what is in the tree:
 
