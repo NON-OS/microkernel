@@ -57,6 +57,10 @@ def problem(step):
     kind, sep, arg = step.partition(":")
     if kind in ("wait", "pause"):
         return None if SECS.match(arg) else "not a number of seconds"
+    if kind == "upto":
+        texts, _, secs = arg.rpartition(":")
+        ok = all(texts.split("|")) and SECS.match(secs)
+        return None if ok else "not TEXT|TEXT:SECS"
     if kind in WAITS:
         return None if arg else "nothing to wait for"
     if kind == "key":
