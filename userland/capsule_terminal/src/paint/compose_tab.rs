@@ -18,9 +18,9 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::{complete_panel::draw_completions, SWATCHES};
 use crate::layout::{follow, Layout};
 use crate::paint::block_chrome::draw_block_chrome;
-use super::{complete_panel::draw_completions, SWATCHES};
 use crate::paint::draw_input_line::draw_input_line;
 use crate::paint::fetch::draw_fetch;
 use crate::paint::footer::{draw_footer, hint_sets};
@@ -63,7 +63,14 @@ pub fn paint(
         draw_vt(&f, fb, rows, state.shade());
     }
     let running = state.fg_running || vt.alt_active();
-    let mode = hint_sets::mode(running, state.find.is_some(), state.search.is_some());
+    // Read back to the top of a history whose older lines were dropped, the
+    // bar says so: that top is not the start.
+    let at_top =
+        !owned && !state.fresh && vt.view_offset() > 0 && rows.first(vt) == vt.first_line();
+    let mode = match hint_sets::mode(running, state.find.is_some(), state.search.is_some()) {
+        hint_sets::Mode::Prompt if at_top && vt.history_dropped() > 0 => hint_sets::Mode::Dropped,
+        mode => mode,
+    };
     draw_footer(fb, l.footer, mode);
     if let Some(find) = &state.find {
         draw_find_bar(find, fb, l.input, l.footer);

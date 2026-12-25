@@ -17,19 +17,15 @@
 use nonos_vt::Term;
 
 use super::types::Scrollback;
-use crate::term::dimensions::{COLS, SCROLLBACK_ROWS, VISIBLE_ROWS};
+use crate::term::dimensions::{COLS, SCROLLBACK_BYTES, SCROLLBACK_ROWS, VISIBLE_ROWS};
 
 impl Scrollback {
     /// The size here is only where it starts: the paint resizes it to the
     /// window before anything is drawn.
     pub fn new() -> Self {
-        Self {
-            capture: None,
-            vt: Term::new(COLS, VISIBLE_ROWS, SCROLLBACK_ROWS),
-            onlcr: true,
-            theme_of: None,
-            fed: 0,
-        }
+        let mut vt = Term::new(COLS, VISIBLE_ROWS, SCROLLBACK_ROWS);
+        vt.set_history_bytes(SCROLLBACK_BYTES);
+        Self { capture: None, vt, onlcr: true, theme_of: None, fed: 0 }
     }
 }
 

@@ -36,6 +36,12 @@ pub struct Term {
     pub(super) alt_active: bool,
     pub(super) scrollback: VecDeque<Line>,
     pub(super) scrollback_limit: usize,
+    /// What the scrollback's lines hold, by `Line::held_bytes`, and the
+    /// most it may hold before its oldest lines go; no bound by default.
+    pub(super) scrollback_bytes: usize,
+    pub(super) scrollback_bytes_limit: usize,
+    /// Lines the bounds have dropped from the top of the scrollback, ever.
+    pub(super) dropped: u64,
     /// Lines that ever left the top of the normal screen. The first line of
     /// the normal screen is absolute line `scrolled`.
     pub(super) scrolled: u64,
