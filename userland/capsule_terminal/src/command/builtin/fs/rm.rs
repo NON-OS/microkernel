@@ -18,6 +18,7 @@
 
 use nonos_app_skeleton::clients::vfs;
 
+use super::fs_said::{cannot, strerror, told_words, ENOENT};
 use super::{abspath, pid};
 use crate::command::flags::{parse, Spec};
 use crate::command::output::Output;
@@ -39,14 +40,20 @@ pub fn rm(state: &mut State, argv: &[&[u8]]) {
     for arg in parsed.operands {
         let path = abspath(state, arg);
         let owner = pid(state);
-        let res = match vfs::stat(owner, &path) {
-            Ok((_, true)) => vfs::rmdir(owner, &path, recursive),
-            Ok((_, false)) => vfs::unlink(owner, &path),
-            Err(e) => Err(e),
+        let res = match vfs::lookup(owner, &path) {
+            Ok(Some((_, true))) => {
+                vfs::rmdir(owner, &path, recursive).map_err(|t| told_words(t, vfs::errmsg))
+            }
+            Ok(Some((_, false))) => {
+                vfs::unlink(owner, &path).map_err(|t| told_words(t, vfs::errmsg))
+            }
+            Ok(None) => Err(strerror(ENOENT)),
+            Err(told) => Err(told_words(told, vfs::errmsg)),
         };
-        match res {
-            Err(e) if !force => Output::new(&mut state.scrollback).writeln(e.as_bytes()),
-            _ => {}
+        if let Err(why) = res {
+            if !force {
+                Output::new(&mut state.scrollback).writeln(&cannot(b"rm", b"remove", arg, why));
+            }
         }
     }
 }

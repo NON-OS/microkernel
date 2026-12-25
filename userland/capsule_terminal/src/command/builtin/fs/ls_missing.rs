@@ -21,26 +21,29 @@
 
 use alloc::vec::Vec;
 
+use super::fs_said::{cannot, strerror, told_words, ENOENT};
+
 /// The error line for `dir` when its stat answered `found`: None when it
 /// is there, an empty directory or a file, so the empty listing stands.
-pub fn missing_line(dir: &[u8], found: Result<Option<(u64, bool)>, &str>) -> Option<Vec<u8>> {
-    let why: &[u8] = match found {
+/// A stat the vfs client refused is said in the words of its errno, which
+/// `errmsg` names.
+pub fn missing_line(
+    dir: &[u8],
+    found: Result<Option<(u64, bool)>, &str>,
+    errmsg: fn(i32) -> &'static str,
+) -> Option<Vec<u8>> {
+    let why = match found {
         Ok(Some(_)) => return None,
-        Ok(None) => b"No such file or directory",
-        Err(e) => e.as_bytes(),
+        Ok(None) => strerror(ENOENT),
+        Err(e) => told_words(e, errmsg),
     };
     Some(cannot_access(dir, why))
 }
 
-/// The words for a listing vfs refused with `status`, as Linux ls says the
-/// two a person meets, and else `told`, the vfs client message for it.
+/// The words for a listing vfs refused with `status`, as strerror says it.
 #[must_use]
-pub fn status_words(status: i32, told: &'static str) -> &'static [u8] {
-    match status {
-        -2 => b"No such file or directory",
-        -20 => b"Not a directory",
-        _ => told.as_bytes(),
-    }
+pub fn status_words(status: i32) -> &'static [u8] {
+    strerror(status)
 }
 
 /// `ls: cannot access '<dir>': <why>`, the directory without its slash.
@@ -50,9 +53,5 @@ pub fn cannot_access(dir: &[u8], why: &[u8]) -> Vec<u8> {
         Some(trimmed) if !trimmed.is_empty() => trimmed,
         Some(_) | None => dir,
     };
-    let mut line = Vec::from(&b"ls: cannot access '"[..]);
-    line.extend_from_slice(shown);
-    line.extend_from_slice(b"': ");
-    line.extend_from_slice(why);
-    line
+    cannot(b"ls", b"access", shown, why)
 }

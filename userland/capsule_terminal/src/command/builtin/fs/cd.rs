@@ -19,6 +19,7 @@
 
 use nonos_app_skeleton::clients::vfs;
 
+use super::fs_said::{said, strerror, told_words, ENOENT, ENOTDIR};
 use super::{abspath, pid};
 use crate::command::output::Output;
 use crate::term::state::State;
@@ -36,9 +37,11 @@ pub fn cd(state: &mut State, argv: &[&[u8]]) {
         state.cwd.set(path);
         return;
     }
-    match vfs::stat(owner, &path) {
-        Ok((_, true)) => state.cwd.set(path),
-        Ok((_, false)) => Output::new(&mut state.scrollback).writeln(b"cd: not a directory"),
-        Err(_) => Output::new(&mut state.scrollback).writeln(b"cd: no such directory"),
-    }
+    let why = match vfs::lookup(owner, &path) {
+        Ok(Some((_, true))) => return state.cwd.set(path),
+        Ok(Some((_, false))) => strerror(ENOTDIR),
+        Ok(None) => strerror(ENOENT),
+        Err(told) => told_words(told, vfs::errmsg),
+    };
+    Output::new(&mut state.scrollback).writeln(&said(b"cd", target, why));
 }

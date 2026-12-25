@@ -32,7 +32,7 @@ pub(super) struct Opts {
 }
 
 pub(super) fn scan(state: &mut State, path: &[u8], pat: &[u8], opts: &Opts) {
-    let Some(bytes) = slurp(state, path) else { return };
+    let Some(bytes) = slurp(state, b"grep", path) else { return };
     let mut hits = 0u64;
     let mut rows: Vec<(Vec<u8>, usize)> = Vec::new();
     for (i, line) in bytes.split(|&b| b == b'\n').enumerate() {

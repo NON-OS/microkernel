@@ -32,6 +32,8 @@ mod files;
 mod missing;
 #[path = "lslong_host/mounts.rs"]
 mod mounts;
+#[path = "lslong_host/said.rs"]
+mod said;
 #[path = "lslong_host/stamps.rs"]
 mod stamps;
 #[path = "lslong_host/support.rs"]
@@ -40,5 +42,6 @@ mod support;
 mod totals;
 
 use mounts::{
-    format_u64, ls_date, ls_dots, ls_flags, ls_long, ls_missing, ls_order, ls_total, term,
+    errmsg, format_u64, fs_said, ls_date, ls_dots, ls_flags, ls_long, ls_missing, ls_order,
+    ls_total, term,
 };
