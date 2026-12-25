@@ -42,6 +42,7 @@ this page yet.
 | In the Terminal, keep working while a program prints fast, and stop it with Ctrl+C within 200 ms | not booted |
 | In the Terminal, open up to 20 tabs, each keeping up to 3000 lines of history, and be told when older lines are gone | not booted |
 | Read every row of Settings whole at any text size, and a long search summary, wrapped instead of cut | not booted |
+| See a picture that cannot be read as a plain grey box in its place, and text in a font that cannot be read drawn in the built-in face, instead of an app failing | not booted |
 
 ## Files and the browser
 
@@ -135,6 +136,7 @@ test image ([what still needs a booted run](booted-run-list.md)).
 |---|---|---|
 | Each change to main, before it lands | the static checks and the tests of every proof crate the change reaches, built and run on a host machine (`nonos-ci/local-checks.sh`); 284 proof crates in the tree, and a nightly run takes every one (`.github/workflows/ci-proofs-all.yml`) | not booted |
 | Parsers of untrusted bytes and device boundaries | 436 fuzz targets named in `fuzz/targets.json`, 408 of them fuzzed each night for 30 minutes and 28 left out of the nightly run ([the fuzz targets](../../../fuzz/README.md)) | not booted |
+| Hostile fonts and pictures | 109 broken or hostile TrueType, PNG, GIF, BMP and JPEG files through the toolkit on the host, each also cut at every length and with bytes changed, about 6000 inputs: none panics, a refused picture leaves only its placeholder, and refused font data draws as the built-in face | not booted |
 | Hostile USB devices | 43 broken or hostile USB configurations walked through the stick, keyboard, hub, camera, network and host controller drivers on the host: none panics or hangs, and the stick driver takes only the two sound sticks | not booted |
 | The kernel and 13 capsules built twice | from one clean checkout on one build machine, every file the same ([reproducibility](reproducibility.md)) | not booted |
 | 24 host crates built twice with their test programs, and 10 of them again after their changes | every file the same ([reproducibility](reproducibility.md)) | not booted |
