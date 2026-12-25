@@ -1156,6 +1156,9 @@
    "userland/acpi_replay_proofs",
    "userland/capsule_acpi/test/loop-ini.aml",
    "userland/capsule_acpi/test/loop-load.aml",
+   "userland/libc/src/heap/growth.rs",
+   "userland/libc/src/heap/init.rs",
+   "userland/libc/src/heap/size_class.rs",
    "userland/nonos_aml"
   ],
   "md": [],
