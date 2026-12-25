@@ -24,7 +24,8 @@
 //! the band the walker gives it. The search's head, for a query that finds
 //! settings, one that finds none and the longest the field holds, wraps
 //! inside its band, and a pointer on each result row below it names that
-//! row. Then the Accessibility
+//! row. Each entry stays whole when the display scale changes and the Text
+//! size does not. Then the Accessibility
 //! page, whose entry is the widest and whose subtitle wraps first, is held
 //! to goldens at the usual and the largest text. Its own binary: the scale, the Text size and the watch are
 //! the process's. SETUP_GOLDEN=update refreshes the frames.
@@ -112,6 +113,23 @@ fn no_entry_is_cut_at_any_text_size() {
                 lost.extend(cuts(&s).into_iter().map(|c| format!("{at}: {c:?}")));
                 lost.extend(outside(&s).into_iter().map(|n| format!("{at}: {n} is outside")));
             }
+        }
+    }
+    assert!(lost.is_empty(), "{lost:#?}");
+}
+
+/// The sidebar keeps the width of its widest entry for as long as the display
+/// scale and the Text size stay as they are (ui/metrics.rs). Here each text
+/// step is drawn on a 1x canvas and then on a 2x one, so a width kept past a
+/// change of scale alone is drawn too, and cuts an entry or leaves it outside.
+fn no_entry_is_cut_after_a_change_of_scale() {
+    let mut lost = Vec::new();
+    for step in 0..text_scale::step_count() {
+        for (dw, dh) in [(1024, 768), (3840, 2160), (1024, 768)] {
+            let s = window(dw, dh, step, Section::Accessibility);
+            let at = format!("{dw}x{dh}, text step {step}");
+            lost.extend(cuts(&s).into_iter().map(|c| format!("{at}: {c:?}")));
+            lost.extend(outside(&s).into_iter().map(|n| format!("{at}: {n} is outside")));
         }
     }
     assert!(lost.is_empty(), "{lost:#?}");
@@ -278,6 +296,7 @@ fn shot(s: &State) -> Shot {
 #[test]
 fn every_entry_and_page_head_is_whole_and_matches_its_goldens() {
     no_entry_is_cut_at_any_text_size();
+    no_entry_is_cut_after_a_change_of_scale();
     no_head_is_cut_at_any_text_size();
     no_row_is_cut_at_any_text_size();
     no_search_head_is_cut_at_any_text_size();
