@@ -48,8 +48,8 @@ pub fn shown(level: &[f32]) -> [u8; WINDOWS] {
 pub fn centres(map: &Image) -> Vec<(i16, i16)> {
     let mut sum: Vec<(u32, u32, u32)> = alloc::vec![(0, 0, 0); 255];
     for y in 0..map.h {
-        for x in 0..map.w {
-            let n = map.at(0, x, y) as usize;
+        for (x, &n) in map.row(0, y).iter().enumerate() {
+            let n = n as usize;
             if n > 0 {
                 let s = &mut sum[n - 1];
                 *s = (s.0 + x as u32, s.1 + y as u32, s.2 + 1);
