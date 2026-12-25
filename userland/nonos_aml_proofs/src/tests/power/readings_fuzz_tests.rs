@@ -35,7 +35,9 @@ use super::state::{Battery, Power};
 use super::steady::{hold, Steady, STEADY_MS};
 use super::word::{word, CALCULATING, IMPOSSIBLE, MINUTES_KNOWN, UNKNOWN_PERCENT};
 use crate::object::Object;
-use crate::power::{online, parse_bif, parse_bix, parse_bst, percent, MOST};
+use crate::power::{
+    online, parse_bif, parse_bix, parse_bst, percent, BatteryInfo, BatteryStatus, MOST,
+};
 use crate::thermal::{Verdict, Watch};
 
 const SEEDS: u64 = 20_000;
@@ -255,7 +257,6 @@ fn check(seed: u64, (p, zones): (&Power, &[Watch]), w: u64, sent: u64) {
     }
     if w & MINUTES_KNOWN != 0 {
         let read_moving = counted(p)
-            .filter(|b| b.info.is_some())
             .filter_map(|b| b.status.as_ref())
             .filter(|s| s.charging || s.discharging)
             .count();
@@ -327,4 +328,46 @@ fn readings_no_battery_has_keep_every_word_true() {
     ] {
         assert!(n >= floor, "only {n} words with a {what}");
     }
+}
+
+/// Two batteries draining, one whose information firmware would not give:
+/// both move, so no time is given, and the bar says the charge alone, not
+/// a "Calculating" the rate of two could never end.
+#[test]
+fn a_battery_unread_beside_one_draining_gives_no_time() {
+    let s = BatteryStatus {
+        discharging: true,
+        rate: Some(15_000),
+        remaining: Some(22_500),
+        ..Default::default()
+    };
+    let i = BatteryInfo {
+        design_capacity: Some(50_000),
+        last_full: Some(45_000),
+        ..Default::default()
+    };
+    let one = |id, info| Battery {
+        id,
+        present: true,
+        unread: false,
+        info,
+        status: Some(s),
+        told: 0,
+        unread_said: 0,
+    };
+    let p = Power {
+        batteries: vec![one(1, Some(i)), one(2, None)],
+        adapters: vec![(10, Some(false))],
+        ..Power::default()
+    };
+    let mut rate = Steady::default();
+    let mut sent = 0;
+    for minute in 0..4 {
+        rate.seen(moving(&p), minute * STEADY_MS);
+        sent = hold(word(&p), rate.held);
+    }
+    assert_eq!(sent & (MINUTES_KNOWN | CALCULATING), 0, "{sent:#x}");
+    assert_eq!(TimeLeft::from_state(sent as i64), TimeLeft::EmptyUnknown);
+    let (label, bar, _, _) = said(sent as i64);
+    assert_eq!((label.as_str(), bar.as_str()), ("50%", "50%"));
 }

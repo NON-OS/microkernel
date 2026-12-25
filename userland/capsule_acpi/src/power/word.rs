@@ -53,12 +53,15 @@ pub fn word(p: &Power) -> u64 {
     let (mut moving, mut minutes, mut impossible) = (0u32, None, false);
     for b in p.batteries.iter().filter(|b| b.present || b.unread) {
         flags |= BATTERY_PRESENT;
+        // Moving by its _BST alone, as `report` counts it: one whose
+        // information was not read still drains or charges beside another.
+        let moves = b.status.is_some_and(|s| s.charging || s.discharging);
+        moving += u32::from(moves);
         let (Some(i), Some(s)) = (&b.info, &b.status) else { continue };
         impossible |= impossible_info(i) || impossible_status(s);
         flags |=
             if s.charging { CHARGING } else { 0 } | if s.discharging { DISCHARGING } else { 0 };
-        if s.charging || s.discharging {
-            moving += 1;
+        if moves {
             minutes = minutes_left(i, s);
         }
         // Weighed by the energy `full` holds: a last full charge of zero, as
