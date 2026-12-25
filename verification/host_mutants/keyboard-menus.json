@@ -1,0 +1,62 @@
+[
+ {
+  "name": "menu-ring-not-drawn",
+  "file": "userland/toolkit/src/widgets/menu/paint.rs",
+  "old": "            if live && self.focused == Some(i) {",
+  "new": "            if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "menu_keys"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "menubar-down-stays",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/menubar_key.rs",
+  "old": "        KEY_DOWN => ctx.menubar.key_row = row_step(ctx, title, row, 1),",
+  "new": "        KEY_DOWN => {}",
+  "test": "",
+  "args": [
+   "--test",
+   "menu_keys"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "menubar-right-stays",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/menubar_key.rs",
+  "old": "            open_title(ctx, title_step(ctx, title, step));",
+  "new": "            open_title(ctx, title);",
+  "test": "",
+  "args": [
+   "--test",
+   "menu_keys"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "menubar-pointer-keeps-key-row",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/menubar_click.rs",
+  "old": "    let keyed = ctx.menubar.key_row.take().is_some();",
+  "new": "    let keyed = false;",
+  "test": "",
+  "args": [
+   "--test",
+   "menu_keys"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "menus-close-keeps-key-row",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/menu_key.rs",
+  "old": "    ctx.menubar.key_row = None;\n    ctx.desk_ui.desktop_menu = None;",
+  "new": "    ctx.desk_ui.desktop_menu = None;",
+  "test": "",
+  "args": [
+   "--test",
+   "menu_keys"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ }
+]

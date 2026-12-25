@@ -56,12 +56,17 @@ fn close_chrome_counts_every_thing_it_takes_down() {
         "ctx.desk_ui.menu_target = None;",
         "ctx.menubar.open = None;",
         "ctx.menubar.pointer = Pointer::new();",
+        "ctx.menubar.key_row = None;",
     ] {
         assert!(b.contains(down), "{down}");
     }
     let bar = MENUBAR.split("pub struct MenubarState {").nth(1).expect("the state");
     let fields = &bar[..bar.find('}').expect("its end")];
-    assert_eq!(fields.matches(": ").count(), 2, "no lit title outlives the open one: {fields}");
+    assert_eq!(
+        fields.matches(": ").count(),
+        3,
+        "no lit title or ringed row outlives the open one: {fields}"
+    );
     assert!(!b.contains("repaint("), "the caller says whether to draw");
 }
 

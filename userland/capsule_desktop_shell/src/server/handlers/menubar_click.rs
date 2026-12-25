@@ -27,6 +27,7 @@ pub fn click(ctx: &mut Context, px: u32, py: u32) -> bool {
         let same = ctx.menubar.open == Some(title);
         ctx.menubar.open = if same { None } else { Some(title) };
         ctx.menubar.pointer = Pointer::new();
+        ctx.menubar.key_row = None;
         ctx.desk_ui.desktop_menu = None;
         ctx.desk_ui.menu_target = None;
         return true;
@@ -38,6 +39,7 @@ pub fn click(ctx: &mut Context, px: u32, py: u32) -> bool {
         menubar_menu::row_hit(ctx, px, py).and_then(|r| menubar_menu::action(ctx, title, r));
     ctx.menubar.open = None;
     ctx.menubar.pointer = Pointer::new();
+    ctx.menubar.key_row = None;
     if let Some(action) = action {
         activate(ctx, action);
     }
@@ -52,6 +54,8 @@ pub fn motion(ctx: &mut Context, px: u32, py: u32) -> bool {
     if let Some(title) = menubar_menu::title_hit(ctx, px, py) {
         ctx.menubar.open = Some(title);
     }
+    // The pointer moving takes the rows back from the keys.
+    let keyed = ctx.menubar.key_row.take().is_some();
     ctx.menubar.pointer.moved(px as i32, py as i32);
-    ctx.menubar.open != open || menubar_menu::lit(ctx) != lit
+    keyed || ctx.menubar.open != open || menubar_menu::lit(ctx) != lit
 }

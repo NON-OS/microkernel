@@ -50,6 +50,7 @@ pub(crate) mod market_call;
 pub(crate) mod menu_key;
 pub mod menubar_action;
 pub mod menubar_click;
+pub mod menubar_key;
 pub mod notify;
 mod notify_from;
 pub mod open_with;

@@ -87,5 +87,6 @@ pub fn close_chrome(ctx: &mut Context) -> bool {
     ctx.desk_ui.menu_target = None;
     ctx.menubar.open = None;
     ctx.menubar.pointer = Pointer::new();
+    ctx.menubar.key_row = None;
     up
 }

@@ -15,17 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Which menu-bar title is open, an index into the tables in
-//! `render::menubar_menu`, and the pointer over its drop-down. The row the
-//! pointer lights comes from the menu's own hit test, so the painter and the
-//! hit test agree without carrying geometry in state.
+//! `render::menubar_menu`, the pointer over its drop-down, and the row the
+//! keyboard is on. The row the pointer lights comes from the menu's own hit
+//! test, so the painter and the hit test agree without carrying geometry in
+//! state; a row reached by the arrow keys is held here until the pointer
+//! moves.
 
 use nonos_toolkit::widgets::Pointer;
 
 pub struct MenubarState {
     pub open: Option<usize>,
     pub pointer: Pointer,
+    /// The row the arrow keys are on, drawn lit and ringed; None while the
+    /// pointer lights the rows.
+    pub key_row: Option<usize>,
 }
 
 pub fn new_menubar_state() -> MenubarState {
-    MenubarState { open: None, pointer: Pointer::new() }
+    MenubarState { open: None, pointer: Pointer::new(), key_row: None }
 }

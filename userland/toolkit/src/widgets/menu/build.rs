@@ -25,6 +25,7 @@ pub struct Menu<'a> {
     pub(super) items: &'a [Item<'a>],
     pub(super) hovered: Option<usize>,
     pub(super) pressed: Option<usize>,
+    pub(super) focused: Option<usize>,
     pub(super) width: Option<u32>,
     pub(super) state: State,
 }
@@ -33,7 +34,14 @@ impl<'a> Menu<'a> {
     /// A menu of `items`, top to bottom, with no row lit, as wide as its
     /// widest row.
     pub fn new(items: &'a [Item<'a>]) -> Self {
-        Menu { items, hovered: None, pressed: None, width: None, state: State::default() }
+        Menu {
+            items,
+            hovered: None,
+            pressed: None,
+            focused: None,
+            width: None,
+            state: State::default(),
+        }
     }
 
     /// The row under the pointer, or the one the arrow keys have reached. It
@@ -47,6 +55,14 @@ impl<'a> Menu<'a> {
     /// heading or disabled.
     pub fn pressed(mut self, index: Option<usize>) -> Self {
         self.pressed = index;
+        self
+    }
+
+    /// The row the keyboard is on. It is drawn with the focus ring round it,
+    /// over its hover wash, so a menu used by keys alone shows where Enter
+    /// lands; a separator, a heading or a disabled row takes no ring.
+    pub fn focused(mut self, index: Option<usize>) -> Self {
+        self.focused = index;
         self
     }
 
