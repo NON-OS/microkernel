@@ -74,7 +74,8 @@ fn the_tick_asks_the_rule_with_the_tab_it_draws_and_keeps_sampling() {
         .expect("the rule asked");
     assert!(banner < rule && tick < rule);
     assert_eq!(ON_TICK.matches("self.rail.tick()").count(), 1, "sampled every tick, shown or not");
-    assert!(ON_TICK.contains("let other = jobs::pump(self.cur()) || handed || said;"));
+    assert!(ON_TICK.contains("let front = !self.pump_behind() && jobs::pump(self.cur());"));
+    assert!(ON_TICK.contains("let other = front || handed || said;"));
     assert!(ON_TICK.contains("\n        sampled || other\n    }\n"), "a sample still repaints");
 }
 
