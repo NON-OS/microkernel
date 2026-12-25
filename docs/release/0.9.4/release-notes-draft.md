@@ -23,7 +23,7 @@ this page yet.
 | Start apps from the Launchpad | not booted |
 | Make text up to twice its size, with names and help still shown whole | not booted |
 | Unplug or plug in a display and keep your windows on screen | not booted |
-| Plug in a second display beside the first and keep the bar, its clock and status on the first | not booted |
+| Plug in a second display beside the first and keep the bar, its clock, its status and the notices on the first | not booted |
 | See the keyboard focus ring on every control in every theme, at a contrast of at least 3:1 | not booted |
 | Lock the desktop with a passphrase; it starts locked, the wallpaper round the lock screen | not booted |
 | Hear the window switcher and the notices read out by a screen reader | not booted |
@@ -42,8 +42,10 @@ this page yet.
 | What you can do | Booted |
 |---|---|
 | Be told when a full disk or a pulled drive left a file unsaved | not booted |
+| Be told in Files, when a write fails, that the disk is full and to delete files to make room, or that the disk can only be read | not booted |
 | See what each site keeps, in plain words | not booted |
 | See a look-alike web address spelled out, so it cannot pass for another | not booted |
+| Read the address bar of the browser whole at the largest text size | not booted |
 | Read why a certificate was refused, and why a download failed and what to do | not booted |
 | Be told on a boot that keeps nothing that downloads will go when it ends | not booted |
 | Be told what to do when Tor or Nym is not up | not booted |
