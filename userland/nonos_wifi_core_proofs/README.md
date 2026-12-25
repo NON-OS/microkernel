@@ -7,7 +7,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 
 ## What is tested
 
-464 tests, among them:
+465 tests, among them:
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -28,6 +28,7 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 | `station_tests.rs`, `station_counter_tests.rs` | 5 | the station data path with hardware and software CCMP, counters, and no transmit while unassociated |
 | `netif/` | 7 | the `net.core` link protocol: MAC address, link status, transmit, receive and malformed requests, over a mock link |
 | `scan_list_tests.rs`, `scan_list_bounds_tests.rs` | 7 | the shared scan list: signal encoding, refresh, dBm to percent clamping, and malformed input dropped |
+| `privacy/hold_tests.rs` | 1 | how long one step of the background scan holds the core on a busy air of many networks, printed as a `[HOLD]` line for `tools/radio-hold.sh` |
 | `privacy/listen_tests.rs` | 1 | the background scan, swept over the world domain thousands of times with a hidden network on the air, hands the radio no frame to send: no probe, so nothing leaves the machine while nothing is joined |
 
 `tests/capped_heap.rs` runs in a binary of its own, under an allocator that

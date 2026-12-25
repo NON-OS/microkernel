@@ -28,7 +28,7 @@ use nonos_wifi_core::softmac::scanner::Scanner;
 use nonos_wifi_core::softmac::{Env, Radio, RxInfo};
 
 /// A beacon from `bssid` named `ssid` (empty for a hidden one) on `channel`.
-fn beacon(bssid: [u8; 6], ssid: &[u8], channel: u8) -> Vec<u8> {
+pub(super) fn beacon(bssid: [u8; 6], ssid: &[u8], channel: u8) -> Vec<u8> {
     let mut f = vec![0x80, 0x00, 0, 0];
     f.extend_from_slice(&[0xff; 6]);
     f.extend_from_slice(&bssid);
@@ -46,11 +46,11 @@ fn beacon(bssid: [u8; 6], ssid: &[u8], channel: u8) -> Vec<u8> {
 
 /// A radio that delivers, each time it is tuned, the beacons on that
 /// channel, and counts every frame it is handed to send.
-struct Counting {
-    air: Vec<(Band, u8, Vec<u8>)>,
-    queue: Vec<usize>,
-    tuned: usize,
-    sent: usize,
+pub(super) struct Counting {
+    pub(super) air: Vec<(Band, u8, Vec<u8>)>,
+    pub(super) queue: Vec<usize>,
+    pub(super) tuned: usize,
+    pub(super) sent: usize,
 }
 
 impl Radio for Counting {
@@ -85,7 +85,7 @@ impl Radio for Counting {
     fn set_bss(&mut self, _bssid: Option<[u8; 6]>) {}
 }
 
-struct Clock(Cell<u64>);
+pub(super) struct Clock(pub(super) Cell<u64>);
 
 impl Env for Clock {
     fn now_ms(&self) -> u64 {
