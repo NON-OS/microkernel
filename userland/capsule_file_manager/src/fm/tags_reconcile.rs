@@ -32,14 +32,21 @@ fn in_subtree(path: &str, prefix: &str) -> bool {
     base.is_empty() || path.as_bytes()[base.len()] == b'/'
 }
 
-// Drop tag assignments whose path no longer exists. Scoped to `prefix` because
-// `live` only lists the directory currently loaded, so a global sweep would
-// delete every tag outside the view.
+// A path that names a child of `prefix` itself: a file in it, or a folder
+// in it with its trailing slash, never anything deeper.
+fn is_child(path: &str, prefix: &str) -> bool {
+    let base = prefix.trim_end_matches('/');
+    in_subtree(path, prefix) && !path[base.len() + 1..].trim_end_matches('/').contains('/')
+}
+
+// Drop tag assignments whose path no longer exists. Scoped to the children of
+// `prefix` because `live` lists those alone, so a wider sweep would delete
+// every tag below or outside the view.
 pub fn reconcile(map: &mut TagMap, prefix: &str, live: &[String]) {
     let stale: alloc::vec::Vec<String> = map
         .tagged_paths()
         .into_iter()
-        .filter(|p| in_subtree(p, prefix) && !live.iter().any(|l| l == p))
+        .filter(|p| is_child(p, prefix) && !live.iter().any(|l| l == p))
         .map(String::from)
         .collect();
     for path in stale {

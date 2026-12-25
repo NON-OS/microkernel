@@ -29,6 +29,8 @@ mod dirstat_wire_tests;
 mod favorites_tests;
 #[path = "files_tests.rs"]
 mod files_tests;
+#[path = "fm_big_dir_tests.rs"]
+mod fm_big_dir_tests;
 #[path = "fm_paste_tests.rs"]
 mod fm_paste_tests;
 #[path = "fm_tests.rs"]

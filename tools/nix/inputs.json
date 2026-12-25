@@ -9483,6 +9483,7 @@
    "tools/nonos_data_plan/image.py",
    "tools/nonos_test_image/store-sizes.txt",
    "tools/nonos_toolchain/src/stick.rs",
+   "userland/app_skeleton/src/clients/vfs/list_pages.rs",
    "userland/app_skeleton/src/clients/vfs/read_file.rs",
    "userland/app_skeleton/src/clients/vfs/types.rs",
    "userland/app_skeleton/src/scroll.rs",
