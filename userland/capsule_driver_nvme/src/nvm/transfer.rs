@@ -35,7 +35,8 @@ impl IoQueue {
     }
 
     /// A transfer whose data is at device address `base`: the queue data
-    /// buffer, or an IOVA the kernel lent for a read (`read_at`).
+    /// buffer, or an IOVA the kernel lent for a read (`read_at`). A read
+    /// into the queue data buffer zeroes its bytes there first.
     pub(super) fn transfer_at(
         &mut self,
         regs: Regs,
@@ -49,6 +50,12 @@ impl IoQueue {
         // by max_sectors(); this is the defensive floor against a bad count.
         let bytes = self.bytes(sectors)? as u64;
         self.settle(regs)?;
+        if !write && base == self.data.device_addr() {
+            // SAFETY: the data buffer is DATA_BYTES long, at least `bytes`,
+            // and no command is out (settle), so the controller is not
+            // moving data through it.
+            unsafe { core::ptr::write_bytes(self.data.user_va() as *mut u8, 0, bytes as usize) };
+        }
         let (prp1, prp2) = build_prp_at(self, base, bytes);
         let cid = self.cid;
         self.cid = self.cid.wrapping_add(1).max(1);

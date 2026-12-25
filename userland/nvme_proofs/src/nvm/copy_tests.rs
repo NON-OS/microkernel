@@ -58,8 +58,12 @@ fn nothing_of_no_blocks_past_the_buffer_or_the_wrong_size_goes_out() {
 fn a_read_hands_back_its_own_blocks_once_its_completion_is_clean() {
     nonos_libc::set_clock(1_000);
     let (regs, mut io) = (registers(), io_queue());
-    // SAFETY: as for `data`; the controller's DMA of the blocks it read.
-    unsafe { core::ptr::write_bytes(io.data.user_va() as *mut u8, 0x3c, BUFFER) };
+    // The controller's DMA of the blocks it read, once the command is out:
+    // the wait's first look at the clock.
+    let va = io.data.user_va();
+    // SAFETY: `va` is the queue's own data buffer, BUFFER bytes of host
+    // memory that live as long as the queue, which outlives this test's reads.
+    nonos_libc::on_tick(move || unsafe { core::ptr::write_bytes(va as *mut u8, 0x3c, BUFFER) });
     post(&io, 0, entry(1, 1, 0, 1));
     // Command 2: Unrecovered Read Error (SCT 2, SC 81h) with Do Not Retry.
     post(&io, 1, entry(2, 1, 0, 0x8000 | (2 << 9) | (0x81 << 1) | 1));
@@ -71,4 +75,5 @@ fn a_read_hands_back_its_own_blocks_once_its_completion_is_clean() {
     let r = io.read_into(regs, 0, 64, &mut client);
     assert!(matches!(r, Err(NvmeError::AdminCommandFailed)), "{r:?}");
     assert!(client.iter().all(|&b| b == 0xa5), "a failed read handed bytes back");
+    nonos_libc::on_tick(|| {});
 }
