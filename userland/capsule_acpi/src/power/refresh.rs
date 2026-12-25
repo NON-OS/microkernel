@@ -16,13 +16,14 @@
 
 //! When to read: everything at start and every minute; sooner while a
 //! reading is owed (`retry`); a battery's state on its Notify 0x80 and its
-//! information on 0x81 (ACPI 6.5, 10.2.1), an adapter on its 0x80 (10.3).
+//! information on 0x81 (ACPI 6.5, 10.2.1), an adapter on its 0x80 (10.3);
+//! and on either, every battery's state and every adapter (`read_moved`).
 
 use super::alarm::set_trip;
 use super::bst_told::tell;
 use super::levels::check;
 use super::presence_words::presence_words;
-use super::read::{read_adapter, read_info, read_notified, read_status};
+use super::read::{read_adapter, read_info, read_moved, read_notified, read_status};
 use super::report::send;
 use super::state::Power;
 use crate::boot::evaluator;
@@ -83,14 +84,22 @@ pub fn notified(p: &mut Power, aml: &mut Aml, host: &mut CapsuleHost, id: Id, va
         if p.first_read {
             say_presence(aml, b.id, was, b.present);
         }
-    } else if let Some(a) = p.adapters.iter_mut().find(|a| a.0 == id) {
-        read_adapter(a, aml, &mut evaluator(host));
-    } else {
+    } else if !p.adapters.iter().any(|a| a.0 == id) {
         return false;
     }
+    moved(p, aml, host, id);
     send(p);
     check(p);
     true
+}
+
+/// After a Notify to one battery or adapter: the others read again
+/// (`read_moved`), and anything odd in a battery's new state said.
+fn moved(p: &mut Power, aml: &mut Aml, host: &mut CapsuleHost, id: Id) {
+    read_moved(p, id, aml, &mut evaluator(host));
+    for b in p.batteries.iter_mut().filter(|b| b.id != id && b.present) {
+        tell(b);
+    }
 }
 
 /// A battery put in or taken out: the line the tools read, then in words.

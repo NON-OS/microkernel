@@ -112,3 +112,17 @@ pub fn read_status(b: &mut Battery, aml: &mut Aml, eval: &mut Eval<'_>) {
 pub fn read_adapter(ac: &mut (Id, Option<bool>), aml: &mut Aml, eval: &mut Eval<'_>) {
     ac.1 = call(aml, eval, ac.0, *b"_PSR").and_then(|v| online(&v));
 }
+
+/// After a Notify to the battery or adapter `notified`: every other present
+/// battery's state and every adapter, read again. Firmware tells of the
+/// charger going in or out on the adapter, on the battery, or on both, and
+/// the bar shows the charger and the charging together, so neither waits for
+/// the minute's reading. The notified battery itself was read already.
+pub fn read_moved(p: &mut Power, notified: Id, aml: &mut Aml, eval: &mut Eval<'_>) {
+    for b in p.batteries.iter_mut().filter(|b| b.id != notified && b.present) {
+        read_status(b, aml, eval);
+    }
+    for a in p.adapters.iter_mut() {
+        read_adapter(a, aml, eval);
+    }
+}
