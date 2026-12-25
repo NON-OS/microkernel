@@ -37,7 +37,8 @@ pub(super) fn emit_text(
     // Only ASCII spaces separate words. A non breaking space is whitespace
     // to Unicode but the one character an author uses to say "do not break
     // here", so splitting on it undoes exactly what it was written for.
-    for w in text.split_ascii_whitespace() {
+    let words = text.split_ascii_whitespace().flat_map(|w| wrap::pieces(cur, w, scale, bold));
+    for w in words.collect::<Vec<_>>() {
         let (span, wrapped) = wrap::word(cur, w, href.clone(), scale, bold, color, bg);
         if wrapped {
             lines.push(core::mem::replace(

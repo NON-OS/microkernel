@@ -54,6 +54,19 @@ impl RenderDocument {
         *self = super::build::build(&source, width, advance);
     }
 
+    /// Laid out again at `width` when it was laid out at another, `width`
+    /// being the page area's in CSS px, as it was first built: its lines
+    /// are drawn at the page's scale, so a width in device px laid them
+    /// out wider than the area at any text size but the smallest. True
+    /// when it moved.
+    pub fn fit(&mut self, width: u32, advance: u32) -> bool {
+        if width == 0 || width == self.width {
+            return false;
+        }
+        self.reflow(width, advance);
+        true
+    }
+
     pub fn link_at(&self, x: i32, y: i32) -> Option<&str> {
         for line in &self.lines {
             let sy = line.y as i32;
