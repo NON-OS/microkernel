@@ -152,6 +152,14 @@ mod hardware {
                                 let mine = entries_of(g, v.msix_table_size, BROKER_VEC_COUNT)
                                     .any(|e| usize::from(e) == entry);
                                 assert_eq!(mine, usize::from(g) == at, "entry {entry} of {n}");
+                                // The aarch64 bind programs the entries asked for only,
+                                // and silences inside them.
+                                let theirs = entries_of(g, v.msix_table_size, n)
+                                    .any(|e| usize::from(e) == entry);
+                                assert_eq!(theirs, usize::from(g) == at, "aarch64 entry {entry}");
+                                assert!(
+                                    entries_of(g, v.msix_table_size, n).all(|e| usize::from(e) < n)
+                                );
                             }
                         }
                     }
