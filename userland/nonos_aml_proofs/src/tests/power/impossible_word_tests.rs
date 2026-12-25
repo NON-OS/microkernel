@@ -17,8 +17,8 @@
 //! A battery that gives a value no battery has (power/time.rs `MOST`), as
 //! the word carries it (capsule_acpi power/word.rs `IMPOSSIBLE`, bit 14)
 //! and the desktop says it: no percent and no time, the kernel takes the
-//! bit, and the bar, the tooltip and the lock screen say "Battery reports
-//! an impossible value", never low.
+//! bit, and the bar, the tooltip and the lock screen say "Battery reading
+//! not available", never low.
 
 use super::battery_text::{
     battery_low, battery_spoken, label, Ac, Battery as Said, TimeLeft, LABEL_MAX, SPOKEN_MAX,
@@ -28,7 +28,7 @@ use super::state::{Battery, Power};
 use super::word::{word, IMPOSSIBLE, MINUTES_KNOWN, UNKNOWN_PERCENT};
 use crate::power::{BatteryInfo, BatteryStatus, MOST};
 
-const SAID: &str = "Battery reports an impossible value";
+const SAID: &str = "Battery reading not available";
 
 fn info(design: u32, full: u32) -> BatteryInfo {
     BatteryInfo { design_capacity: Some(design), last_full: Some(full), ..Default::default() }

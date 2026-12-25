@@ -21,6 +21,7 @@
 mod label;
 mod reading;
 mod spoken;
+mod steady_charge;
 mod time;
 mod tip;
 
@@ -31,6 +32,9 @@ pub use reading::{Ac, Battery, TimeLeft};
 pub use spoken::{battery_low, battery_spoken, net_spoken, SPOKEN_MAX};
 #[cfg(test)]
 pub use spoken::{LOW_PERCENT, NET_NO_INTERNET, NET_OFFLINE, NET_ONLINE};
+pub use steady_charge::Steady;
+#[cfg(test)]
+pub use steady_charge::{CONFIRM_MS, JUMP, MS_PER_POINT};
 #[cfg(test)]
 pub use time::{rounded, DAY};
 pub use tip::{tip, BarIcon};

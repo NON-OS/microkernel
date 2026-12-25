@@ -62,11 +62,11 @@ fn the_laptop_reads_57_percent_charging_on_the_bar_and_in_about() {
     assert_eq!(bar(state(300_000).unwrap() as i64), "No battery");
     assert_eq!(about(state(300_000).unwrap() as i64), ["No battery", "", "unknown"]);
     // Errnos, as MkBatteryStatus answers without a fresh report.
-    assert_eq!((bar(-19), bar(-95)), ("No battery".into(), "Battery status unavailable".into()));
+    assert_eq!((bar(-19), bar(-95)), ("No battery".into(), "Battery reading not available".into()));
     assert_eq!(about(-95), ["unavailable", "", "unknown"]);
     let unknown = k::BATTERY_PRESENT | k::PERCENT_MASK;
     assert_eq!(
         (bar(unknown as i64), &about(unknown as i64)[0][..]),
-        ("Battery status unavailable".into(), "unknown")
+        ("Battery reading not available".into(), "unknown")
     );
 }
