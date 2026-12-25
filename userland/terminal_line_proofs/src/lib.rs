@@ -53,7 +53,9 @@ pub mod theme;
 
 pub use filters::{input, tree_render};
 pub use handed::{handed_cadence, handed_parse, handed_pick};
-pub use help::{help_layout, help_pages, hint_sets, receipt_own, tool_list};
+pub use help::{
+    help_layout, help_lines, help_pages, hint_sets, receipt_own, tool_list, wrap_words,
+};
 pub use input_line::{cooked, cooked_kill, expand, line, line_chars, line_window, select};
 pub use jobs::{
     agentproof_job, box_app, box_hold, box_log, box_missing, box_screen, install_follow,
