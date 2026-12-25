@@ -39,6 +39,20 @@ const CALLS: &[(&str, &str, &str, &str, &str)] = &[
         "crate::crypto::secure_zero(&mut key);",
     ),
     (
+        "aead/encrypt_aad.rs",
+        "pub fn handle_crypto_encrypt_aad(",
+        "let mut key = match copy::read_array::<32>(key_ptr) {",
+        "let done = seal_with(",
+        "crate::crypto::secure_zero(&mut key);",
+    ),
+    (
+        "aead/decrypt_aad.rs",
+        "pub fn handle_crypto_decrypt_aad(",
+        "let mut key = match copy::read_array::<32>(key_ptr) {",
+        "let done = open_with(",
+        "crate::crypto::secure_zero(&mut key);",
+    ),
+    (
         "primitives/hmac.rs",
         "pub fn handle_hmac_sha256(",
         "Ok(mut out) => {",
@@ -68,6 +82,11 @@ const CALLS: &[(&str, &str, &str, &str, &str)] = &[
     ),
 ];
 
+/// The 32-byte values a call reads from a program that are public, by file
+/// and line: the peer's X25519 value.
+const PUBLIC: &[(&str, &str)] =
+    &[("primitives/ecdh.rs", "let public = match copy::read_array::<32>(public_ptr) {")];
+
 fn read(file: &str) -> String {
     let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../src/syscall/dispatch/crypto")
@@ -91,6 +110,16 @@ fn each_value_is_wiped_in_its_frame_on_every_way_out() {
             true => h + at(&src[h..], "};", file) + 2,
             false => h + held.len(),
         };
+        if held.starts_with("let ") {
+            // The read's own refusal is its one way out: its match passes the
+            // value on and does nothing else.
+            let arms: Vec<&str> = src[h + held.len()..from - 2].split_whitespace().collect();
+            assert_eq!(
+                arms.join(" "),
+                "Ok(v) => v, Err(e) => return e,",
+                "{file}: a way out in the read of the value"
+            );
+        }
         let u = at(src, used, file);
         let w = at(src, wipe, file);
         assert!(from <= u && u < w, "{file}: the value is used, then wiped");
@@ -106,6 +135,51 @@ fn each_value_is_wiped_in_its_frame_on_every_way_out() {
             "{file}: the answer is given only after the wipe"
         );
     }
+}
+
+/// Every file under src/syscall/dispatch/crypto, by its path there.
+fn each_file(dir: &std::path::Path, root: &std::path::Path, out: &mut Vec<String>) {
+    let mut entries: Vec<_> = std::fs::read_dir(dir)
+        .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+        .map(|e| e.expect("an entry").path())
+        .collect();
+    entries.sort();
+    for path in entries {
+        if path.is_dir() {
+            each_file(&path, root, out);
+        } else if path.extension().is_some_and(|x| x == "rs") {
+            let rel = path.strip_prefix(root).expect("under the root");
+            out.push(rel.to_string_lossy().replace('\\', "/"));
+        }
+    }
+}
+
+#[test]
+fn each_key_a_call_reads_is_one_held_above() {
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/syscall/dispatch/crypto");
+    let mut files = Vec::new();
+    each_file(&root, &root, &mut files);
+    let mut reads = 0;
+    for file in &files {
+        let src = read(file);
+        for (i, line) in src.lines().enumerate() {
+            let line = line.trim();
+            if !line.contains("copy::read_array::<32>(") {
+                continue;
+            }
+            reads += 1;
+            if PUBLIC.iter().any(|&(f, public)| f == file && public == line) {
+                continue;
+            }
+            assert!(
+                CALLS.iter().any(|&(f, _, held, _, _)| f == file && held == line),
+                "{file}:{}: a 32-byte value read from a program that no row holds to its wipe",
+                i + 1
+            );
+        }
+    }
+    assert_eq!(reads, 7, "the 32-byte values the calls read from a program");
 }
 
 #[test]
