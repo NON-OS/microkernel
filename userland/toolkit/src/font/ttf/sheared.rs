@@ -38,7 +38,7 @@ pub(super) fn draw_sheared<F: Font>(
     let mut pen = x as f32;
     let mut prev: Option<GlyphId> = None;
     for ch in text.chars() {
-        let mut g: Glyph = sf.scaled_glyph(ch);
+        let mut g: Glyph = super::ids::id_of(f, ch).with_scale(sf.scale());
         if let Some(p) = prev {
             pen += super::gpos::kern::kern_px(&sf, p, g.id);
         }

@@ -46,7 +46,7 @@ pub(super) fn draw_cached(
         let gf = super::fallback::face_for(f, mono, ch);
         let sf = gf.as_scaled(PxScale::from(px));
         let (face, len) = face_id(gf);
-        let g = sf.scaled_glyph(ch);
+        let g = super::ids::id_of(gf, ch).with_scale(sf.scale());
         if let Some((_, p)) = prev.filter(|(pf, _)| core::ptr::eq(*pf, gf)) {
             pen += super::gpos::kern::kern_px(&sf, p, g.id);
         }
