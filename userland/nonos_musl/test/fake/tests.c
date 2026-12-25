@@ -999,11 +999,39 @@ static void *write_later(void *arg)
 	return 0;
 }
 
+/* One wait of poll_doorbell_local on the socket and the pipe, which a
+ * thread writes 100 ms in: it ends in time, and in round 2 sleeps without
+ * looking again on a slice. */
+static int local_round(int round, long s, int rfd)
+{
+	struct pollfd p[2] = { { s, POLLIN, 0 }, { rfd, POLLIN, 0 } };
+	pthread_t t;
+	long waits = fake_inbox_waits;
+	struct timespec a;
+	clock_gettime(CLOCK_MONOTONIC, &a);
+	pthread_create(&t, 0, write_later, 0);
+	long r = sk(SYS_poll, (long)p, 2, 3000, 0, 0, 0);
+	long ms = ms_since(&a);
+	pthread_join(t, 0);
+	CHECK(r == 1 && p[1].revents == POLLIN, "round %d: poll returned %ld (%x, %x)", round, r,
+	      p[0].revents, p[1].revents);
+	CHECK(ms < 1000, "round %d: poll woke %ld ms after a pipe write made 100 ms in", round, ms);
+	if (round == 2)
+		CHECK(fake_inbox_waits - waits <= 3, "round 2: %ld sleeps in a 100 ms wait, after the wake was "
+		      "seen to work: it still looked again on a slice", fake_inbox_waits - waits);
+	char c;
+	fs(SYS_read, rfd, (long)&c, 1, 0);
+	return 0;
+}
+
 /* A poll asleep in its inbox on a socket and a pipe wakes as soon as the
  * pipe is written: the change is sent to its inbox. Where the kernel
  * refuses that send (a capsule held to a peer list), the wait looks again
- * on a slice and still ends in time; once a send has been seen to work,
- * it sleeps without looking again. */
+ * on a slice and still ends in time (round 0); once a send has been seen to
+ * work, it sleeps without looking again (round 2). A send is made only to a
+ * poll asleep in its inbox when the change comes, so round 1 is waited
+ * again until one was: a write that lands between two looks on a slice is
+ * seen by the next look, and sends nothing. */
 static int poll_doorbell_local(void)
 {
 	fake_watch = 1;
@@ -1011,27 +1039,15 @@ static int poll_doorbell_local(void)
 	int pf[2];
 	CHECK(s >= 0 && fs(SYS_pipe2, (long)pf, 0, 0, 0) == 0, "socket and pipe");
 	wake_fd = pf[1];
-	for (int round = 0; round < 3; round++) {
-		fake_wake_refused = round == 0;
-		struct pollfd p[2] = { { s, POLLIN, 0 }, { pf[0], POLLIN, 0 } };
-		pthread_t t;
-		long waits = fake_inbox_waits;
-		struct timespec a;
-		clock_gettime(CLOCK_MONOTONIC, &a);
-		pthread_create(&t, 0, write_later, 0);
-		long r = sk(SYS_poll, (long)p, 2, 3000, 0, 0, 0);
-		long ms = ms_since(&a);
-		pthread_join(t, 0);
-		CHECK(r == 1 && p[1].revents == POLLIN, "round %d: poll returned %ld (%x, %x)", round, r,
-		      p[0].revents, p[1].revents);
-		CHECK(ms < 1000, "round %d: poll woke %ld ms after a pipe write made 100 ms in", round, ms);
-		if (round == 2)
-			CHECK(fake_inbox_waits - waits <= 3, "round 2: %ld sleeps in a 100 ms wait, after the wake was "
-			      "seen to work: it still looked again on a slice", fake_inbox_waits - waits);
-		char c;
-		fs(SYS_read, pf[0], (long)&c, 1, 0);
+	fake_wake_refused = 1;
+	if (local_round(0, s, pf[0])) return 1;
+	fake_wake_refused = 0;
+	long sent = fake_wakes_sent;
+	for (int tries = 0; fake_wakes_sent == sent; tries++) {
+		CHECK(tries < 20, "round 1: no change was sent to the inbox of a poll asleep in it, in 20 waits");
+		if (local_round(1, s, pf[0])) return 1;
 	}
-	return 0;
+	return local_round(2, s, pf[0]);
 }
 
 struct poll_one { long fd, r, ms; short revents; };

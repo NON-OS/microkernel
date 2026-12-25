@@ -391,7 +391,7 @@ char fake_host_name[256];
 long fake_sends, fake_last_send_len;
 struct fake_rise fake_rise;
 int fake_threads_alive;
-long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits, fake_futex_waits;
+long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits, fake_futex_waits, fake_wakes_sent;
 static uint32_t next_handle;
 static unsigned sk_level[128];
 
@@ -517,6 +517,7 @@ static void sk_reset(void)
 {
 	fake_watch = fake_wake_refused = fake_watch_cap = 0;
 	fake_doorbells = fake_dropped = fake_arms = fake_watch_calls = fake_inbox_waits = fake_futex_waits = 0;
+	fake_wakes_sent = 0;
 	next_handle = 0;
 	bell_seq = 0;
 	memset(&fake_rise, 0, sizeof fake_rise);
@@ -880,7 +881,9 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 	if (n == MK_IPC_SEND_PID) {
 		if (fake_wake_refused) return -EPERM;
 		if (!our_thread(a)) return -ENOENT;
-		return inbox_put(a, tid(), (const void *)b, c);
+		long put = inbox_put(a, tid(), (const void *)b, c);
+		if (!put) __atomic_fetch_add(&fake_wakes_sent, 1, __ATOMIC_SEQ_CST);
+		return put;
 	}
 	if (n == MK_IPC_RECV_FROM) {
 		/* Endpoint 0, the inbox of the caller; timeout 0 waits without end,
