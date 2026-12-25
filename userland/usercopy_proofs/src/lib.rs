@@ -146,7 +146,38 @@ pub mod crypto {
     }
 }
 
+/// The kernel's client of the crypto capsule, over the lifecycle in
+/// services: every caller holds CAP_CRYPTO, and the capsule is always up.
+#[path = "../../../src/security/crypto_capsule"]
+pub mod crypto_capsule {
+    pub mod client;
+    pub mod error;
+    mod protocol;
+
+    mod capability {
+        pub fn gate_hash() -> Result<u32, super::error::CryptoCapsuleError> {
+            Ok(7)
+        }
+    }
+
+    /// The inbox the client's replies come to, which spawning names.
+    pub fn reply_inbox() -> &'static str {
+        client::REPLY_INBOX
+    }
+
+    mod state {
+        use crate::services::lifecycle::CapsuleState;
+
+        static STATE: CapsuleState = CapsuleState::new();
+
+        pub fn shared_state() -> &'static CapsuleState {
+            &STATE
+        }
+    }
+}
+
 pub mod security {
+    pub use crate::crypto_capsule;
     pub mod capsule_manifest {
         pub use crate::manifest_constants::*;
     }
@@ -157,6 +188,8 @@ pub mod security {
 
 /// The caller's group: none here, so each process is its own.
 pub mod services {
+    pub mod lifecycle;
+
     pub mod registry {
         pub fn caller_group() -> Option<u32> {
             None

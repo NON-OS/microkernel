@@ -29,5 +29,8 @@ pub fn hmac_sha256(key: &[u8], data: &[u8]) -> Result<[u8; 32], CryptoCapsuleErr
     body.extend_from_slice(&(key.len() as u32).to_le_bytes());
     body.extend_from_slice(key);
     body.extend_from_slice(data);
-    prf_op::fixed32(OP_HMAC_SHA256, &body)
+    let tag = prf_op::fixed32(OP_HMAC_SHA256, &body);
+    // The body holds the key: it is wiped once the request is built from it.
+    crate::crypto::secure_zero(&mut body);
+    tag
 }
