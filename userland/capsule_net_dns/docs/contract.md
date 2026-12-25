@@ -39,7 +39,7 @@ requests carry the 20-byte header shared by the stack capsules, magic
 
 no capsule registers `net.admin`, so the last two answer `E_PERM` to everyone
 (`userland/capsule_net_dns/src/server/authz.rs`). errnos: `E_TIMEOUT`, `E_NXDOMAIN`, `E_SERVFAIL`,
-`E_BAD_ANSWER`, `E_NAME_INVALID`, `E_PERM` and the header errors.
+`E_BAD_ANSWER`, `E_NO_RESOLVER`, `E_NAME_INVALID`, `E_PERM` and the header errors.
 
 ## Authority
 
@@ -61,9 +61,11 @@ look a name up in the clear ask `nonos_route_link::direct_refusal` first.
 
 `_start` (`userland/capsule_net_dns/src/main.rs`) initialises the heap, loops `setup::run` behind
 `MkYield` until `net.udp` is resolved (`userland/capsule_net_dns/src/setup.rs`), and asks
-`net.dhcp.client` for the lease; the leased DNS server replaces
-`DEFAULT_UPSTREAM`, 1.1.1.1, when there is one
-(`src/dhcp_upstream`). it then serves inbox 0 forever
+`net.dhcp.client` for the lease; the leased DNS server becomes the upstream
+when there is one (`src/dhcp_upstream`). there is no default resolver: until
+the lease or an admin names one, a lookup asks the lease again (500 ms at
+most) and is otherwise refused with `E_NO_RESOLVER` (14) before any query
+leaves. it then serves inbox 0 forever
 (`userland/capsule_net_dns/src/server/runner.rs`). it is not restarted.
 
 ## Failure model
@@ -76,7 +78,8 @@ timed with `MkTimeMillis`. it reads a packet further only when it comes from the
 upstream address and port 53 and is a response with the id of this query and
 question; anything else is ignored and the wait goes on, so a stray or forged
 packet cannot end the lookup. a server failure maps to `E_SERVFAIL`, a reply to
-this query whose answer cannot be read to `E_BAD_ANSWER` (13), a missing
+this query whose answer cannot be read to `E_BAD_ANSWER` (13), no resolver to
+`E_NO_RESOLVER` (14), a missing
 name to `E_NXDOMAIN`, a malformed name to `E_NAME_INVALID`. if the heap cannot
 initialise at start, `_start` calls `mk_exit(1)`.
 

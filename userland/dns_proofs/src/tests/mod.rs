@@ -20,6 +20,7 @@ mod cache_entries;
 mod cache_ttl;
 mod exchange;
 mod lookup_route;
+mod no_resolver;
 mod onion;
 mod refusal;
 mod slow_link;
