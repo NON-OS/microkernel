@@ -64,7 +64,9 @@ leave its cable out, so the lease can only come through the adapter.
       `[usbnet rtl8153] port N: bound` ([`classify.rs:51`](../../userland/nonos_usbnet/src/scan/classify.rs#L51 "say_port")),
       `[usbnet rtl8153] port N up, drawn station address programmed` ([`say/line.rs:70`](../../userland/nonos_usbnet/src/say/line.rs#L70 "put")),
       `[NET-CORE] bind: interface up on driver.rtl8153_0` ([`setup/log.rs:62`](../../userland/capsule_net_core/src/setup/log.rs#L62 "tag")), then the lease
-      line (`[NET-CORE] lease <address>/<prefix> gw <gateway>`, [`emit_lease_marker.rs:25`](../../userland/capsule_net_core/src/iface/dhcp/emit_lease_marker.rs#L25 "fill_marker")), and a page
+      line, `[NET-CORE] lease held, with a gateway` (or `with no gateway` where the
+      network names none; the line gives no address,
+      [`emit_lease_marker.rs:26`](../../userland/capsule_net_core/src/iface/dhcp/emit_lease_marker.rs#L26 "lease held, with a gateway")), and a page
       loads in the browser.
 - [ ] A refusal names its step: `chip is an RTL8156, not this driver
       errno -19` (another chip under a listed id, [`rtl/model.rs:56`](../../userland/capsule_driver_rtl8153/src/rtl/model.rs#L56 "Err")), `chip never finished
