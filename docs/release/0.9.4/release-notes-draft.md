@@ -20,6 +20,7 @@ work, but no recorded booted run says so yet.
 | What you can do | Booted |
 |---|---|
 | Make text up to twice its size, with names and help still shown whole | not booted |
+| Read the menu bar, its open menus and every window title whole at the largest text size, at 4K and at 1024 by 768 | not booted |
 | Unplug or plug in a display and keep your windows on screen | not booted |
 | Plug in a second display beside the first and keep the bar, its clock, its status and the notices on the first | not booted |
 | See the keyboard focus ring on every control in every theme, at a contrast of at least 3:1 | not booted |
@@ -72,6 +73,7 @@ work, but no recorded booted run says so yet.
 | Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all | not booted |
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
 | Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
+| Have the SameSite rule of a cookie followed, with a cookie that sets none held as Lax, so the cookies of a site are not sent on requests other sites start | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
 | Read in Files why a copy, paste, move or delete stopped, such as a file that could no longer be read or a drive that was removed, with nothing half-made kept | not booted |
 | Open a folder of thousands of files in Files and see every name, read a page at a time, with the tags of the files kept | not booted |
