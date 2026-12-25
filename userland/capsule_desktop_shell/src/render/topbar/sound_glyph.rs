@@ -16,26 +16,23 @@
 
 //! A speaker for the master volume: a box and a cone, with no wave at level
 //! 0, one up to half and two past it, and a cross in place of the waves,
-//! dimmer, while it is muted. Only drawn while the output plays (status.rs).
-
-use nonos_audio_proto::MasterVolume;
+//! dimmer, while it is muted. Where nothing can play (no sound device, or
+//! one NØNOS cannot drive) the speaker is dimmer still and struck through.
 
 use crate::render::surface::surface;
 use crate::render::ui_font::glyph_scale as scale;
-use crate::state::volume::waves;
+use crate::state::volume::{waves, Speaker};
 use crate::state::Context;
 
-pub(super) fn sound_glyph(ctx: &Context, x: u32, y: u32, volume: MasterVolume) {
+pub(super) fn sound_glyph(ctx: &Context, x: u32, y: u32, speaker: Speaker) {
+    let volume = match speaker {
+        Speaker::Playing(volume) => volume,
+        Speaker::Silent(_) => return silent(ctx, x, y),
+    };
     let s = scale();
     let color = if volume.muted { ctx.palette.text_muted } else { ctx.palette.text_dim };
+    body(ctx, x, y, color);
     let mut fb = surface(ctx);
-    // The box, 3 by 4, then the cone widening a row each way a column, over
-    // 4 columns, to the glyph's whole 12.
-    fb.fill_rect(x + s, y + 4 * s, 3 * s, 4 * s, color);
-    for c in 0..4 {
-        let rise = 1 + c;
-        fb.fill_rect(x + (4 + c) * s, y + (4 - rise) * s, s, (4 + 2 * rise) * s, color);
-    }
     let (cx, cy) = ((x + 7 * s) as i32, (y + 6 * s) as i32);
     if volume.muted {
         let (l, r, t, b) =
@@ -49,6 +46,31 @@ pub(super) fn sound_glyph(ctx: &Context, x: u32, y: u32, volume: MasterVolume) {
     for wave in 1..=waves(volume) {
         let r = (wave * 3 + 1) * s;
         arc(&mut fb, cx, cy, r as i32, s as i32, color);
+    }
+}
+
+/// The box, 3 by 4, then the cone widening a row each way a column, over 4
+/// columns, to the glyph's whole 12.
+fn body(ctx: &Context, x: u32, y: u32, color: u32) {
+    let s = scale();
+    let mut fb = surface(ctx);
+    fb.fill_rect(x + s, y + 4 * s, 3 * s, 4 * s, color);
+    for c in 0..4 {
+        let rise = 1 + c;
+        fb.fill_rect(x + (4 + c) * s, y + (4 - rise) * s, s, (4 + 2 * rise) * s, color);
+    }
+}
+
+/// Nothing can play: the speaker with no waves, struck through corner to
+/// corner of the glyph.
+fn silent(ctx: &Context, x: u32, y: u32) {
+    let s = scale();
+    let color = ctx.palette.text_muted;
+    body(ctx, x, y, color);
+    let mut fb = surface(ctx);
+    let (l, r, t, b) = (x as i32, (x + 13 * s) as i32, y as i32, (y + 11 * s) as i32);
+    for k in 0..s as i32 {
+        fb.line(l + k, b, r + k, t, color);
     }
 }
 

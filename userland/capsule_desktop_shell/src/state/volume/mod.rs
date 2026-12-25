@@ -32,4 +32,4 @@ mod speaker;
 pub use jack::{is_jack_notice, jack_notice, jack_said_line, JackWatch};
 pub use keys::{press, volume_key, VolumeKey};
 pub use notice::{is_volume_notice, notice, said_line, Heard, SAID_LINE_MAX};
-pub use speaker::{speaker, speaker_after, waves};
+pub use speaker::{speaker, speaker_after, speaker_words, waves, Speaker};
