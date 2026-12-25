@@ -1,0 +1,26 @@
+[
+ {
+  "name": "settings-shift-tab-forward",
+  "file": "userland/capsule_settings/src/settings/event/on_event.rs",
+  "old": "    if code == KEY_TAB && mods == MOD_SHIFT {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "screens"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-search-not-focused",
+  "file": "userland/capsule_settings/src/settings/event/on_event.rs",
+  "old": "        state.search.focused = true;\n        return Some(EventOutcome::Repaint);",
+  "new": "        return Some(EventOutcome::Repaint);",
+  "test": "",
+  "args": [
+   "--test",
+   "screens"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ }
+]

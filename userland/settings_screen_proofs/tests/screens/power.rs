@@ -155,6 +155,7 @@ fn values_fit_at_every_text_size() {
 fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     reached_by_keyboard_at_every_text_size();
     crate::keys::every_page_is_read_to_its_end_by_keyboard();
+    crate::keys::every_section_and_the_search_are_reached_by_keys_both_ways();
     crate::bt::pairing_by_keyboard_matches_its_goldens();
     crate::scan_list::the_scan_list_wraps_and_matches_its_goldens();
     values_fit_at_every_text_size();
