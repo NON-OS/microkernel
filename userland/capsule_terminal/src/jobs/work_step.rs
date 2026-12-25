@@ -28,6 +28,7 @@ use crate::jobs::table::{JobProgress, JobRecord};
 pub fn step(job: &mut JobRecord, out: &mut Output<'_>, held: bool) -> JobProgress {
     let leave_modes = job.background && held;
     if job.cancel {
+        let said = super::super::stopped_said::stopped_line(&job.cmdline);
         if let JobWork::ExternalStage { pid, ref capture, ref mut boxed, .. } = job.work {
             let (capture, boxed) = (capture.as_deref(), boxed.as_deref_mut());
             return super::super::external_stop::stop_external(
@@ -36,13 +37,14 @@ pub fn step(job: &mut JobRecord, out: &mut Output<'_>, held: bool) -> JobProgres
                 boxed,
                 out,
                 leave_modes,
+                &said,
             );
         }
         if let JobWork::Publish(p) = &job.work {
             p.stopped(out);
             return JobProgress::Done(super::super::box_wait::STOPPED);
         }
-        out.writeln(b"interrupted");
+        out.writeln(&said);
         return JobProgress::Done(super::super::box_wait::STOPPED);
     }
     match &mut job.work {

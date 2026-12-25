@@ -53,7 +53,7 @@ impl Capture {
     /// the file left as it stood when it started.
     pub fn interrupted(&self, out: &mut Output<'_>) {
         if !self.path.is_empty() {
-            out.writeln_error(&not_written(&self.path, "the program was interrupted"));
+            out.writeln_error(&not_written(&self.path, "the program was stopped"));
         }
     }
 }
