@@ -3,13 +3,17 @@
 # with tools/nonos-drive. Setup, the unlock, the Terminal and its console
 # are the steps of userland/nonos_musl/test/libc-test.steps, with the same
 # throwaway passphrase that only this disposable image ever sees. The
-# console then runs `go-test build` once, in the run the kernel roots it
-# at: the runner of cmd/go/internal/nonosrun fixes the environment and the
-# flags, and the go tool starts compile, asm and link by name from the
-# images the kernel carries, each on a [TOOL-START] line with
-# image=<name>. There is no resume. The expected lines are
-# userland/nonos_go/test/go-build.expected; 900 s leave room for a slow
-# machine.
+# console then runs `go-test build -mod=readonly` once, in the run the
+# kernel roots it at. The runner of cmd/go/internal/nonosrun refuses a
+# build not told to only read its module (EINVAL, exit 22), and test/hello
+# has no vendor folder, so the build reads it read-only. The runner fixes
+# the environment and the flags, and the go tool starts compile, asm and
+# link by name from the images the kernel carries, each on a [TOOL-START]
+# line with image=<name>. There is no resume. The expected lines are
+# userland/nonos_go/test/go-build.expected. The row waits for the last of
+# them, not a fixed time: 1800 s leave room for a slow machine, and a fast
+# one goes on as soon as it is printed. test/test_steps.py holds the typed
+# run to the rule of the runner, and the row to no long fixed wait.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -62,9 +66,8 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-type:go-test build
+type:go-test build -mod=readonly
 key:ret
-wait:900
-shot:run-01
 # A run that never printed its last line fails here, not in the comparison.
-until:hello: ok:1800
+then:hello: ok:1800
+shot:run-01

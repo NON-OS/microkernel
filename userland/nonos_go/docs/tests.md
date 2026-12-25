@@ -30,6 +30,15 @@ image packed, ENOENT at its named start, and with the whole pack, each tool
 started by name, then the program it wrote, rooted at `child/run.0`. It fails when the output is not [`test/go-build.expected`](../test/go-build.expected), or
 when a call, file operation or service the probe has no answer for was asked.
 
+`python3 -m unittest discover -s userland/nonos_go/test -p 'test_*.py'` holds
+what a steps file types at the console to the rule of the runner, read from
+patch 0024: `build` and `list` carry `-mod=readonly` or `-mod=vendor`, or the
+runner refuses the run with EINVAL and exit code 22
+([`test/test_steps.py:72`](../test/test_steps.py#L72 "reads_it_only")). It
+holds the booted row to no fixed wait over a minute: the row waits for the
+last line of the run, `hello: ok`, and goes on as soon as it comes
+([`test/test_steps.py:79`](../test/test_steps.py#L79 "the_row_waits")).
+
 The probe is not the kernel, and a run predicts a booted run and is not
 one. It checks no signature and reads no manifest. It starts its first
 program whatever its size, and notes one over the kernel bound. It starts
