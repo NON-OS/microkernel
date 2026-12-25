@@ -17,14 +17,16 @@
 //! Which datagram from the server ends a lookup, and with what.
 
 use crate::dns::{first_address, question_matches, Answer, Header, RCODE_NO_ERROR, RCODE_NXDOMAIN};
-use crate::protocol::{E_NXDOMAIN, E_SERVFAIL, E_TIMEOUT};
+use crate::protocol::{E_BAD_ANSWER, E_NXDOMAIN, E_SERVFAIL, E_TIMEOUT};
 
 /*
  * Only a response to this query, with its id and its question, is read any
  * further; anything else from the server's address and port, malformed or
  * not, is ignored and the wait goes on (E_TIMEOUT). It used to be parsed
  * first and a parse failure taken as the server's answer, so one stray or
- * forged packet ended the lookup as SERVFAIL.
+ * forged packet ended the lookup as SERVFAIL. One that is ours but whose
+ * answer cannot be read fails its check, said as that (E_BAD_ANSWER) and
+ * not as the server refusing the name.
  */
 pub(super) fn parse_response(query: &[u8], payload: &[u8], xid: u16) -> Result<Answer, u16> {
     let ours = Header::parse(payload)
@@ -32,7 +34,7 @@ pub(super) fn parse_response(query: &[u8], payload: &[u8], xid: u16) -> Result<A
     if !ours {
         return Err(E_TIMEOUT);
     }
-    let (hdr, answer) = first_address(payload).map_err(|_| E_SERVFAIL)?;
+    let (hdr, answer) = first_address(payload).map_err(|_| E_BAD_ANSWER)?;
     if hdr.rcode() == RCODE_NXDOMAIN {
         return Err(E_NXDOMAIN);
     }
