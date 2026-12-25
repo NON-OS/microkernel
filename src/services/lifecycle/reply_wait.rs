@@ -16,7 +16,8 @@
 
 //! How a kernel caller waits for a capsule's reply.
 
-use super::reply_rest::rest_since;
+use super::reply_rest::rest_as;
+use super::reply_spin::sleeps;
 
 /// Rounds of plain yielding first: a capsule that outranks the caller runs
 /// on the first of them, so the common case costs no sleep.
@@ -39,14 +40,19 @@ const SLOW_BUDGET_MS: u64 = 35_000;
  * wakes no one, so each sleep is a single tick.
  */
 /// Wait one round for a reply. False once the budget is spent. `mark` is
-/// the caller's `wake_mark`, read before it last looked for the reply.
-pub(super) fn pause(round: u32, started_ms: u64, mark: u64) -> bool {
+/// the caller's `wake_mark`, read before it last looked for the reply;
+/// `started_ns` when the request was sent, on the monotonic clock, for
+/// how long a caller on more than one CPU yields before it sleeps
+/// (reply_spin.rs).
+pub(super) fn pause(round: u32, started_ms: u64, started_ns: u64, mark: u64) -> bool {
     if round >= FAST_ROUNDS
         && crate::time::timestamp_millis().saturating_sub(started_ms) >= SLOW_BUDGET_MS
     {
         return false;
     }
-    rest_since(round, mark);
+    let waited_ns = crate::time::monotonic_ns().saturating_sub(started_ns);
+    let other_cpus = crate::smp::cpus_online() > 1;
+    rest_as(sleeps(round, FAST_ROUNDS, waited_ns, other_cpus), mark);
     true
 }
 

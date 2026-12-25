@@ -14,14 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! One request to a capsule and its reply, under the generation of the capsule.
 
-use super::alloc::format;
 use super::super::state::CapsuleState;
+use super::alloc::format;
+use super::frame::{DecodedResponse, ResponseBytes, TransportError};
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::ipc::nonos_inbox;
-use super::frame::{DecodedResponse, ResponseBytes, TransportError};
 
 const RECV_YIELDS: u32 = 50_000;
 
@@ -65,6 +64,7 @@ pub fn round_trip(
     }
     let capsule = nonos_inbox::sender_group(&target);
     let started_ms = crate::time::timestamp_millis();
+    let started_ns = crate::time::monotonic_ns();
     let _waiting = super::super::waiting::Waiting::on(reply_inbox);
     for round in 0..RECV_YIELDS {
         // A caller killed meanwhile returns now, the guard of its lock dropped on
@@ -83,7 +83,10 @@ pub fn round_trip(
         let mark = super::super::reply_wait::wake_mark();
         if let Some(reply) = nonos_inbox::try_dequeue_existing(reply_inbox) {
             // Only the capsule asked answers; anything else is dropped.
-            if !super::super::reply_from::from_capsule(nonos_inbox::sender_group(&reply.from), capsule) {
+            if !super::super::reply_from::from_capsule(
+                nonos_inbox::sender_group(&reply.from),
+                capsule,
+            ) {
                 continue;
             }
             if state.generation() != gen_at_send {
@@ -95,7 +98,7 @@ pub fn round_trip(
             }
             return Ok(ResponseBytes { status: resp.status, body: resp.body.to_vec() });
         }
-        if !super::super::reply_wait::pause(round, started_ms, mark) {
+        if !super::super::reply_wait::pause(round, started_ms, started_ns, mark) {
             break;
         }
     }

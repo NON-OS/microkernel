@@ -122,6 +122,7 @@ mod isolation;
 #[cfg(kani)]
 mod kani_proofs;
 pub mod refusal_tally;
+pub mod reply_spin;
 // The decision of MkJob, as the kernel makes it (docs/kernel/job-control-stop.md).
 #[cfg(any(test, kani))]
 mod job_control;

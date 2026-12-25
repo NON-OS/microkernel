@@ -30,7 +30,11 @@ const NOWAIT: &str = include_str!("../../../src/services/lifecycle/transport_now
 fn only_the_capsules_own_group_answers() {
     for capsule in 0..64u32 {
         for from in 0..64u32 {
-            assert_eq!(from_capsule(from, capsule), from == capsule && from != 0, "{from} to {capsule}");
+            assert_eq!(
+                from_capsule(from, capsule),
+                from == capsule && from != 0,
+                "{from} to {capsule}"
+            );
         }
     }
     assert!(!from_capsule(0, 0), "the kernel's own stamp is no capsule's answer");
@@ -39,9 +43,13 @@ fn only_the_capsules_own_group_answers() {
 
 #[test]
 fn the_waiting_round_trip_drops_another_groups_reply_before_reading_it() {
-    let read = TRANSPORT.find("try_dequeue_existing(reply_inbox)").expect("the read");
-    let rest = &TRANSPORT[read..];
-    let check = rest.find("from_capsule(nonos_inbox::sender_group(&reply.from), capsule)").expect("the check");
+    // Read with whitespace dropped, so the order holds however the lines wrap.
+    let flat: String = TRANSPORT.split_whitespace().collect();
+    let read = flat.find("try_dequeue_existing(reply_inbox)").expect("the read");
+    let rest = &flat[read..];
+    let check = rest
+        .find("from_capsule(nonos_inbox::sender_group(&reply.from),capsule")
+        .expect("the check");
     let decode = rest.find("decode(&reply.data)").expect("the decode");
     assert!(check < decode, "a reply is decoded before its sender is asked");
     assert!(TRANSPORT.contains("let capsule = nonos_inbox::sender_group(&target);"));
@@ -51,7 +59,9 @@ fn the_waiting_round_trip_drops_another_groups_reply_before_reading_it() {
 fn the_round_trip_that_does_not_wait_drops_it_too() {
     let read = NOWAIT.find("try_dequeue_existing(reply_inbox)?").expect("the read");
     let rest = &NOWAIT[read..];
-    let check = rest.find("from_capsule(nonos_inbox::sender_group(&reply.from), capsule)").expect("the check");
+    let check = rest
+        .find("from_capsule(nonos_inbox::sender_group(&reply.from), capsule)")
+        .expect("the check");
     let handed = rest.find("Some(Ok(reply))").expect("the reply handed on");
     assert!(check < handed);
 }

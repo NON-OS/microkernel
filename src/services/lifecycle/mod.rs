@@ -30,6 +30,7 @@
 mod registry;
 mod reply_from;
 mod reply_rest;
+mod reply_spin;
 mod reply_wait;
 mod rest_mark;
 mod state;
