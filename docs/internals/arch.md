@@ -56,7 +56,7 @@ pub fn init_ap() -> Result<(), &'static str> {
 | `syscall/` | the entry, MSR programming ([`syscall/msr.rs:62`](../../src/arch/x86_64/syscall/msr.rs#L62 "IA32_LSTAR")) |
 | `paging/` | CR3, the boot identity map, PCID invalidation |
 | `iommu/` | VT-d and AMD-Vi: `backend/`, `unit/`, `mapping/`, `remap/`, `tables/`, `acs/` ([`iommu/backend/select.rs:28`](../../src/arch/x86_64/iommu/backend/select.rs#L28 "select_vendor"), [`iommu/backend/dispatch.rs:40`](../../src/arch/x86_64/iommu/backend/dispatch.rs#L40 "map")) |
-| `acpi/` | MADT, FADT, HPET, DMAR parsing, AML ([`acpi/parser/madt/parse.rs:30`](../../src/arch/x86_64/acpi/parser/madt/parse.rs#L30 "parse_madt")) |
+| `acpi/` | MADT, FADT, HPET, DMAR parsing, AML ([`src/arch/x86_64/acpi/parser/madt/parse.rs:31`](../../src/arch/x86_64/acpi/parser/madt/parse.rs#L31 "parse_madt")) |
 | `cpu/`, `time/`, `pat/`, `smm/`, `watchdog/` | CPUID, MSRs, topology, TSC, xstate; clocks; PAT; SMM; the watchdog |
 | `boot/`, `multiboot/`, `uefi/`, `asm/` | the boot stage machine, its entry environments, `start.S` and `syscall.S` |
 | `guest/`, `hypervisor/` | foreign-guest frames; hypervisor detection |
