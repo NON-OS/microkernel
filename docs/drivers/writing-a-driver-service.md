@@ -58,7 +58,7 @@ A driver serves its device raw, so its endpoint goes into `HELD` with the servic
 
 ## 14. Feature, profile and build
 
-- Add the feature `nonos-capsule-driver-<name> = []` beside the others ([`Cargo.toml:298-366`](../../Cargo.toml#L298-L366 "nonos-capsule-driver-virtio-rng")), and a single-driver profile in the shape of `microkernel-driver-virtio-rng` ([`Cargo.toml:612-617`](../../Cargo.toml#L612-L617 "microkernel-driver-virtio-rng")).
+- Add the feature `nonos-capsule-driver-<name> = []` beside the others ([`Cargo.toml:298-366`](../../Cargo.toml#L298-L366 "nonos-capsule-driver-virtio-rng")), and a single-driver profile in the shape of `microkernel-driver-virtio-rng` ([`Cargo.toml:621-626`](../../Cargo.toml#L621-L626 "microkernel-driver-virtio-rng")).
 - Add the feature to each image profile that should carry the driver: `microkernel-desktop-offline` for every image with a desktop, or `microkernel-full-gui` for the real-hardware images only ([`Cargo.toml:1171-1222`](../../Cargo.toml#L1171-L1222 "microkernel-desktop-offline"), [`Cargo.toml:1274-1326`](../../Cargo.toml#L1274-L1326 "microkernel-full-gui")).
 - A network driver also goes into `networkFeatures`, so the Air-Gapped image leaves it out ([`tools/nix/config.nix:50-60`](../../tools/nix/config.nix#L50-L60 "networkFeatures")), and into `NETWORK_DRIVERS`, so Air-Gapped, Safe Mode and Recovery boots refuse to start it (`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:21-28`).
 - Include the manifest with the other drivers (`mk/20-build.mk:528-547`).

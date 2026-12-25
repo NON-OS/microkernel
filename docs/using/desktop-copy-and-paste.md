@@ -2,7 +2,7 @@
 
 The second part of [The desktop](desktop.md).
 
-All apps share one clipboard, the `clipboard` service. It holds text only, and every desktop image carries it ([`Cargo.toml:1212`](../../Cargo.toml#L1212 "clipboard")). The keys differ from app to app:
+All apps share one clipboard, the `clipboard` service. It holds text only, and every desktop image carries it ([`Cargo.toml:1216`](../../Cargo.toml#L1216 "clipboard")). The keys differ from app to app:
 
 | App | Copy | Paste |
 |---|---|---|
@@ -13,7 +13,7 @@ All apps share one clipboard, the `clipboard` service. It holds text only, and e
 | Settings, Calculator | | `Ctrl+V` or `Shift+Insert` into the field being edited; Calculator takes a number or a sum ([`on_paste.rs:17`](../../userland/capsule_calculator/src/calc/event/on_paste.rs#L17 "sum")) |
 | Files, Processes, Music | | `Ctrl+V` or `Shift+Insert` into the search or filter field ([`field_paste.rs:17`](../../userland/capsule_file_manager/src/fm/field_paste.rs#L17 "filter")) |
 
-In the Terminal, `help keys` names the Shift keys ([`help.rs:60`](../../userland/capsule_terminal/src/command/builtin/help.rs#L60 "keys")). A one-line field takes the first line of the clipboard, with the spaces around it trimmed ([`paste_line.rs:33`](../../userland/app_skeleton/src/input/text/paste_line.rs#L33 "trimmed")). Text on a web page cannot be copied: the address bar is the only part of the Browser that uses the clipboard ([`line_keys.rs:20`](../../userland/capsule_browser/src/browser/event/line_keys.rs#L20 "clipboard_copy")). Files' own `c`, `x` and `p` keys copy and move files, with a list kept inside Files, not text through the clipboard ([`event_actions.rs:34-36`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L34-L36 "yank")).
+In the Terminal, `help keys` names the Shift keys ([`help.rs:60`](../../userland/capsule_terminal/src/command/builtin/help.rs#L60 "keys")). A one-line field takes the first line of the clipboard, with the spaces around it trimmed ([`paste_line.rs:33`](../../userland/app_skeleton/src/input/text/paste_line.rs#L33 "trimmed")). Text on a web page cannot be copied: the address bar is the only part of the Browser that uses the clipboard ([`userland/capsule_browser/src/browser/event/line_keys.rs:19`](../../userland/capsule_browser/src/browser/event/line_keys.rs#L19 "clipboard_copy")). Files' own `c`, `x` and `p` keys copy and move files, with a list kept inside Files, not text through the clipboard ([`event_actions.rs:34-36`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L34-L36 "yank")).
 
 The wallet copies addresses only, never a key or the recovery words ([`mod.rs:18`](../../userland/capsule_wallet_nonos/src/wallet/copy/mod.rs#L18 "never")), and its recipient field takes a paste only when it is one whole address, `0x` and 40 hex digits; anything else leaves the field unchanged ([`key_address.rs:49`](../../userland/capsule_wallet_nonos/src/wallet/screen/pay/key_address.rs#L49 "leaves")). See [Wallet](wallet.md).
 

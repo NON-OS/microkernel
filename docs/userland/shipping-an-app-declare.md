@@ -55,7 +55,7 @@ For hello it finds a use of each of the five required bits, marks Debug as diagn
 
 ## 2. The include line and the catalogues
 
-hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:756`](../../mk/20-build.mk#L756 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:216-218`](../../nonos-mk/capsule.mk#L216-L218 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
+hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:757`](../../mk/20-build.mk#L757 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:216-218`](../../nonos-mk/capsule.mk#L216-L218 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
 
 Then regenerate two committed files:
 
@@ -66,7 +66,7 @@ python3 tools/nix/inputs.py
 
 Not tested in this release.
 
-- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:490-498`](../../tools/nix/checks.nix#L490-L498 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
+- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:499-507`](../../tools/nix/checks.nix#L499-L507 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
 - `inputs.py` rewrites `tools/nix/inputs.json`, which changes with every new crate root, path dependency, `#[path]` or `include_bytes!`; the new crate and the four `include_bytes!` of the kernel mirror below are such changes ([`tools/nix/checks.nix:303-306`](../../tools/nix/checks.nix#L303-L306 "inputs"), `inputs`).
 
 ## 3. The Cargo feature and the profile
