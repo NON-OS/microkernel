@@ -49,7 +49,7 @@ The code behind [Update](update.md), section by section.
   - Without a TPM, Hardened and Air-Gapped refused and the rest warned: `Floor::Refuse` and `Floor::Unprotected` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:57-78`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L57-L78 "Unprotected").
 - Firmware changes and the data volume
   - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in [`src/security/tpm/machine_key/pcrs.rs:24-27`](../../src/security/tpm/machine_key/pcrs.rs#L24-L27 "BOUND_PCRS").
-  - A newer kernel opens no older volume, by design: the note of the boot tool above `serial` in [`tools/nonos_qemu/__main__.py:50-52`](../../tools/nonos_qemu/__main__.py#L50-L52 "serial").
+  - A newer kernel opens no older volume, by design: the note of the boot tool above `serial` in [`tools/nonos_qemu/__main__.py:54-56`](../../tools/nonos_qemu/__main__.py#L54-L56 "serial").
   - An update clears neither the key header nor the ring: `keep_queue` in [`userland/nonos_disk/src/session/queue_keep.rs:46-52`](../../userland/nonos_disk/src/session/queue_keep.rs#L46-L52 "keep_queue").
   - Never formatted over: `mount_or_format` in [`src/fs/blockfs_volume/mount_or_format.rs:54-80`](../../src/fs/blockfs_volume/mount_or_format.rs#L54-L80 "mount_or_format").
   - EIO and the `[DATA] refused with EIO:` line: `errno` in [`src/syscall/microkernel/data/errno.rs:30-53`](../../src/syscall/microkernel/data/errno.rs#L30-L53 "errno").
