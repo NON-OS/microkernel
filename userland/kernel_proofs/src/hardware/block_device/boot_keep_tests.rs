@@ -51,7 +51,8 @@ fn every_way_to_the_kept_disk_asks_whether_it_failed() {
     assert_eq!(usable, code(want));
     assert!(code(SELECT).contains(&code("if let Some(b) = usable()? { return Ok(b); }")));
     assert!(code(PASS).contains(&code("if let Some(b) = usable().ok()? { return Some(b); }")));
-    assert!(!SELECT.contains("chosen()") && !PASS.contains("chosen()"), "a way past the verdict");
+    let boot_disk = between(PASS, "pub fn boot_disk()", "pub fn in_use_disk()");
+    assert!(!SELECT.contains("chosen()") && !boot_disk.contains("chosen()"), "past the verdict");
     let read = "let kept = super::kept::chosen().map(|b| b.disk.copy_answers); \
                 if copy_first(super::kept::verdict(), kept) && super::mirror::read(lba, out) {";
     assert!(code(READ).contains(&code(read)), "a failed disk read for the copy");

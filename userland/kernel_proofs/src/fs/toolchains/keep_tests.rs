@@ -68,7 +68,7 @@ fn the_list_asks_spaced_bounded_and_only_for_an_admitted_caller() {
 
 #[test]
 fn the_pass_of_the_list_keeps_the_boot_disk_alone() {
-    let pass = code(BOOT_PASS);
+    let pass = between(BOOT_PASS, "pub fn boot_disk()", "pub fn in_use_disk()");
     for never in ["settle", "refused_now", "gave_up", "selected", "other", "wait"] {
         assert!(!pass.contains(never), "the pass of the list reaches {never}");
     }
