@@ -1,0 +1,182 @@
+[
+ {
+  "name": "grade-row-halved-first-row",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "            *a = if first { top } else { brighter(*a, top) };",
+  "new": "            *a = brighter(*a, top);",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-halved-no-hold",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "            let (c0, c1) = (brighter(pair[0], held), brighter(pair[1], held));",
+  "new": "            let (c0, c1) = (pair[0], pair[1]);",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-halved-top-one",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "            let top = brighter(c0, c1);",
+  "new": "            let top = c0;",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-halved-lone-unheld",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "            *c = brighter(*c, scale(cells[j], k));\n",
+  "new": "\n",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-halved-lone-never-kept",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "            let whole = n / 2 + usize::from(n % 2 == 1 && n == w);",
+  "new": "            let whole = n / 2;",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-halved-lone-always-kept",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "            let whole = n / 2 + usize::from(n % 2 == 1 && n == w);",
+  "new": "            let whole = n / 2 + n % 2;",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-halved-last-odd-row",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "        if y % 2 == 1 || y + 1 == h {",
+  "new": "        if y % 2 == 1 {",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-whole-not-kept",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "            *cell = *c;\n",
+  "new": "\n",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-runs-not-reset",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "fn ink_row(theme: &CityTheme, row: &[u32], inks: &mut [u32]) {\n    let mut seen: Option<(u32, u32)> = None;\n    for (ink, &p) in inks.iter_mut().zip(row.iter()) {\n        *ink = match seen {\n            Some((was, ink)) if was == p => ink,",
+  "new": "fn ink_row(theme: &CityTheme, row: &[u32], inks: &mut [u32]) {\n    let mut seen: Option<(u32, u32)> = None;\n    for (ink, &p) in inks.iter_mut().zip(row.iter()) {\n        *ink = match seen {\n            Some((_, ink)) => ink,",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-alpha-dropped",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "        *p = (*p >> 24 << 24) | c;\n    }\n}\n\n/// `rows` with a trail of 2x2",
+  "new": "        *p = c;\n    }\n}\n\n/// `rows` with a trail of 2x2",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-row-short-frame-goes-on",
+  "file": "userland/capsule_city/src/city/grade.rs",
+  "old": "        out_row(row, inks, dim);\n        if n < w {\n            return;\n        }\n    }\n}\n\n/// The ink",
+  "new": "        out_row(row, inks, dim);\n    }\n}\n\n/// The ink",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-scale-green-lost",
+  "file": "userland/capsule_city/src/city/grade_ink.rs",
+  "old": "    rb | g\n",
+  "new": "    rb\n",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-scale-rb-spill",
+  "file": "userland/capsule_city/src/city/grade_ink.rs",
+  "old": "    let rb = ((c & 0x00FF_00FF) * k >> 8) & 0x00FF_00FF;",
+  "new": "    let rb = ((c & 0x00FF_00FF) * k >> 8) & 0x00FF_FFFF;",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-brighter-low-byte-lost",
+  "file": "userland/capsule_city/src/city/grade_ink.rs",
+  "old": "    u32::from_le_bytes([a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2]), 0])",
+  "new": "    u32::from_le_bytes([a[0], a[1].max(b[1]), a[2].max(b[2]), 0])",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ },
+ {
+  "name": "grade-brighter-keeps-top-byte",
+  "file": "userland/capsule_city/src/city/grade_ink.rs",
+  "old": "a[2].max(b[2]), 0])",
+  "new": "a[2].max(b[2]), a[3].max(b[3])])",
+  "test": "grade",
+  "args": [
+   "--test",
+   "frames"
+  ],
+  "crate": "userland/city_proofs"
+ }
+]
