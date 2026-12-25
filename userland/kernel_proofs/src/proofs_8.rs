@@ -52,6 +52,9 @@ pub mod cap_core;
 /// IPC under one flooding sender on one core.
 #[path = "ipc_fair/mod.rs"]
 pub mod ipc_fair;
+/// IPC on one core under many senders to one service.
+#[path = "ipc_many/mod.rs"]
+pub mod ipc_many;
 /// The trip lock (L81b): rows, rule table and world model.
 #[path = "pending_run/mod.rs"]
 pub mod pending_run;
