@@ -30,18 +30,24 @@ use super::kept::verdict;
 static LAST: AtomicU8 = AtomicU8::new(last_of(DiskState::Waiting));
 
 /// From the walk (boot_loop.rs). A boot disk found waits on its keep: one
-/// whose head could not be read stays waiting. A caller refusal says
-/// nothing of any disk.
+/// whose head could not be read stays waiting. Another NONOS disk waits on
+/// settle.rs, which may keep it. A caller refusal says nothing of any disk.
 pub(super) fn note(o: &Outcome) {
     let s = match o {
         Outcome::Match(_) | Outcome::Pending(_) => DiskState::Waiting,
-        Outcome::NoBootDisk(_) => DiskState::NoBoot,
+        Outcome::NoBootDisk(Some(_)) => DiskState::Waiting,
+        Outcome::NoBootDisk(None) => DiskState::NoBoot,
         Outcome::Off(Why::DriverEnded) => DiskState::Off(DiskOff::DriverEnded),
         Outcome::Off(Why::NoPlaces) => DiskState::Off(DiskOff::NoPlaces),
         Outcome::Off(Why::Departed) => DiskState::Off(DiskOff::Departed),
         Outcome::Caller(_) => return,
     };
     set(s);
+}
+
+/// From settle.rs: the other NONOS disk is not kept now.
+pub(super) fn left() {
+    set(DiskState::NoBoot);
 }
 
 fn set(s: DiskState) {

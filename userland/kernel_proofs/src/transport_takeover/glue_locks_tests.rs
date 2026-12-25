@@ -54,7 +54,7 @@ fn a_killed_callers_failure_never_settles_the_disk() {
         " let (named, own_copy, usb) = (partition().is_some(), store_from_boot_disk(), from_usb());",
         " let end = other_disk(named, own_copy, usb, false, false); said(end, [named, usb, own_copy], b);",
         " match end { Other::Keep => decide((b, p, t)),",
-        " Other::Wait | Other::Leave => Err(BlockDeviceError::Dead), } }",
+        " Other::Wait | Other::Leave => { super::disk_state::left(); Err(BlockDeviceError::Dead) } } }",
     );
     assert_eq!(tail(SELECT, "let Some("), code(end), "a disk kept wrong");
     let stamp = "pub(super) fn refused_now() { if !caller_gone() { stamp(&SINCE, uptime_ms()); } }";

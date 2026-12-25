@@ -32,6 +32,24 @@ impl ToastQueue {
         now: UptimeMs,
         supersedes: impl Fn(&[u8]) -> bool,
     ) {
+        self.take_down(supersedes);
+        self.push(text, level, now);
+    }
+
+    /// As `replace`, but the notice put up is held (`push_held`): a warning
+    /// that says the state for the boot (the disk, server/disk_health.rs).
+    pub fn replace_held(
+        &mut self,
+        text: &[u8],
+        level: NotifyLevel,
+        now: UptimeMs,
+        supersedes: impl Fn(&[u8]) -> bool,
+    ) {
+        self.take_down(supersedes);
+        self.push_held(text, level, now);
+    }
+
+    fn take_down(&mut self, supersedes: impl Fn(&[u8]) -> bool) {
         let mut kept = [None; MAX_TOASTS];
         let mut n = 0;
         for toast in self.entries.iter().flatten() {
@@ -44,6 +62,5 @@ impl ToastQueue {
             self.entries = kept;
             self.generation = self.generation.wrapping_add(1);
         }
-        self.push(text, level, now);
     }
 }
