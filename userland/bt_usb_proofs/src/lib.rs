@@ -54,6 +54,9 @@ mod private_tests;
 pub mod realtek;
 mod reconnect_tests;
 mod refuse_tests;
+#[path = "../../capsule_driver_bt_usb/src/usb/rest.rs"]
+mod rest;
+mod rest_tests;
 mod ring;
 mod ring_refuse_tests;
 mod ring_sim;

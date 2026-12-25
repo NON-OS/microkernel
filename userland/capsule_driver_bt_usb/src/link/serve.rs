@@ -66,7 +66,7 @@ fn turns<T: Transport, E: Env>(
             s.on_acl(host, a, env)?;
         }
         if event.is_none() && acl.is_none() {
-            host.transport().pause();
+            host.transport().rest();
         }
     }
 }

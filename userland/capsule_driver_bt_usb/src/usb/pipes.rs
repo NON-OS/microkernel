@@ -19,6 +19,7 @@
 //! bulk pair (Vol 4, Part B, 2.1).
 
 use super::ops::interrupt_poll;
+use super::rest::Rest;
 use crate::run::Desk;
 use nonos_bt_hci::usb::{Setup, UsbPipes};
 use nonos_usbnet::xhci::XhciBus;
@@ -32,27 +33,44 @@ pub struct XhciPipes {
     pub event_read: usize,
     /// Every pause answers NBTC requests (`run/desk.rs`).
     pub desk: Desk,
+    /// How long the next pause rests (`rest.rs`).
+    pub rest: Rest,
+}
+
+/// A look that found something, or a send: the next pauses are short again.
+fn heard<T>(rest: &mut Rest, r: Result<Option<T>, i32>) -> Result<Option<T>, i32> {
+    if matches!(r, Ok(Some(_))) {
+        rest.heard();
+    }
+    r
 }
 
 impl UsbPipes for XhciPipes {
     fn control_out(&mut self, s: Setup, data: &[u8]) -> Result<(), i32> {
         let setup = nonos_usbnet::Setup::new(s.request_type, s.request, s.value, s.index);
+        self.rest.heard();
         self.bus.control_out(setup, data)
     }
     fn interrupt_in_poll(&mut self, out: &mut [u8]) -> Result<Option<usize>, i32> {
         // Never more than driver.xhci0 reads, whatever the transport asks.
         let n = out.len().min(self.event_read);
-        interrupt_poll(self.bus.xhci, self.bus.slot, self.dci, &mut out[..n])
+        heard(&mut self.rest, interrupt_poll(self.bus.xhci, self.bus.slot, self.dci, &mut out[..n]))
     }
     fn bulk_out(&mut self, data: &[u8]) -> Result<usize, i32> {
+        self.rest.heard();
         self.bus.bulk_out(data)
     }
     fn bulk_in_poll(&mut self, out: &mut [u8]) -> Result<Option<usize>, i32> {
-        self.bus.bulk_in_poll(out)
+        heard(&mut self.rest, self.bus.bulk_in_poll(out))
     }
     /// About a millisecond: what the HCI transport asks for between two
-    /// empty looks at the controller.
+    /// empty looks at the controller while it waits on an answer.
     fn pause(&mut self) {
         self.desk.wait(1);
+    }
+    /// Between two empty looks of an idle loop: a millisecond while
+    /// anything moves, longer once nothing has (`rest.rs`).
+    fn rest(&mut self) {
+        self.desk.wait(self.rest.next_ms());
     }
 }
