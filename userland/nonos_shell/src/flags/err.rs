@@ -19,12 +19,15 @@
 use alloc::vec::Vec;
 
 use super::spec::Spec;
+use crate::edit::shown::shown_first;
 
-pub(super) fn unknown(spec: &Spec, flag: u8) -> Vec<u8> {
+/// `<cmd>: unknown flag -<c>`, `c` the first character of `rest` as a line
+/// shows it: a whole character, never part of one or a control.
+pub(super) fn unknown(spec: &Spec, rest: &[u8]) -> Vec<u8> {
     let mut msg = Vec::new();
     msg.extend_from_slice(spec.name);
     msg.extend_from_slice(b": unknown flag -");
-    msg.push(flag);
+    msg.extend_from_slice(&shown_first(rest));
     msg
 }
 

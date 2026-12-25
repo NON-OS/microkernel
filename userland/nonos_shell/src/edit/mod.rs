@@ -58,6 +58,7 @@ pub mod paint;
 pub mod prompt;
 mod search;
 pub mod session_catalog;
+pub mod shown;
 pub mod style;
 pub mod undo;
 pub mod width;

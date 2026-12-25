@@ -14,17 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The terminal's command module as these readers see it: the real Output, a
-//! flags stand-in, and the builtins and dispatch that read whole files.
+//! The terminal's command module as these readers see it: the real Output,
+//! the real flags of nonos_shell, and the builtins and dispatch that read
+//! whole files.
 
-#[path = "flags.rs"]
-pub mod flags;
+pub use nonos_shell::flags;
 
 #[path = "../../../capsule_terminal/src/command/output"]
 pub mod output {
     mod new;
     mod types;
     mod writeln;
+    mod writeln_dir;
 
     pub use types::Output;
 }

@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Copy a path. A directory needs -r.
+//! Copy a path. A directory needs -r; `--` ends the flags, so a name that
+//! looks like one is copied as itself.
 
 use nonos_app_skeleton::clients::vfs;
 
+use super::fs_said::told_words;
+use super::mv::cannot_to;
 use super::{abspath, pid};
 use crate::command::flags::{parse, Spec};
 use crate::command::output::Output;
@@ -28,14 +31,13 @@ pub fn cp(state: &mut State, argv: &[&[u8]]) {
         Ok(p) => p,
         Err(e) => return Output::new(&mut state.scrollback).writeln(&e),
     };
-    if parsed.operands.len() != 2 {
-        Output::new(&mut state.scrollback).writeln(b"usage: cp [-r] <src> <dst>");
-        return;
-    }
-    let src = abspath(state, parsed.operands[0]);
-    let dst = abspath(state, parsed.operands[1]);
+    let [from, to] = parsed.operands[..] else {
+        return Output::new(&mut state.scrollback).writeln(b"usage: cp [-r] <src> <dst>");
+    };
+    let (src, dst) = (abspath(state, from), abspath(state, to));
     let owner = pid(state);
-    if let Err(e) = vfs::copy(owner, &src, &dst, parsed.has(b'r')) {
-        Output::new(&mut state.scrollback).writeln(e.as_bytes());
+    if let Err(told) = vfs::copy(owner, &src, &dst, parsed.has(b'r')) {
+        let why = told_words(told, vfs::errmsg);
+        Output::new(&mut state.scrollback).writeln(&cannot_to(b"cp", b"copy", from, to, why));
     }
 }

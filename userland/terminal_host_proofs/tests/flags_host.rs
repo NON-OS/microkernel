@@ -31,4 +31,4 @@ mod values;
 #[path = "flags_host/words.rs"]
 mod words;
 
-use mounts::flags;
+use mounts::{edit, flags};

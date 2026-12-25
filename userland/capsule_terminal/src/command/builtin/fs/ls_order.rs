@@ -20,6 +20,8 @@
 
 use alloc::vec::Vec;
 
+use nonos_shell::edit::shown::shown;
+
 use super::ls_flags::LsFlags;
 use super::ls_long::{long_row, Row};
 
@@ -33,12 +35,13 @@ pub fn order(rows: &mut [Row], flags: &LsFlags) {
     }
 }
 
-/// The lines for the file operands of one `ls`, as typed.
+/// The lines for the file operands of one `ls`, as typed, each name as a
+/// line shows it.
 #[must_use]
 pub fn file_lines(mut rows: Vec<Row>, flags: &LsFlags) -> Vec<Vec<u8>> {
     rows.sort_by(|a, b| a.name.cmp(&b.name));
     order(&mut rows, flags);
     rows.iter()
-        .map(|r| if flags.long { long_row(r, flags.human) } else { r.name.clone() })
+        .map(|r| if flags.long { long_row(r, flags.human) } else { shown(&r.name) })
         .collect()
 }
