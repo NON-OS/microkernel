@@ -63,7 +63,7 @@ The key header sector, tagged `NONOSDK1`, names the mode: 1 TPM, 2 passphrase, 3
 | `read`, `write` | [`cryptoblock/read.rs:26`](../../src/fs/cryptoblock/read.rs#L26 "read") | Read and write by LBA with a key. |
 | `flush_held`, `drop_held` | [`cryptoblock/write_deferred.rs:48`](../../src/fs/cryptoblock/write_deferred.rs#L48 "flush_held") | Send what is held; drop it unsent. |
 | `passphrase_volume` | [`blockfs_volume/passphrase.rs:34`](../../src/fs/blockfs_volume/passphrase.rs#L34 "passphrase_volume") | Create or open a passphrase-keyed volume. |
-| `mount_volume` | [`blockfs_volume/mount_volume.rs:29`](../../src/fs/blockfs_volume/mount_volume.rs#L29 "mount_volume") | Mount a volume by key id. |
+| `mount_volume` | [`src/fs/blockfs_volume/mount_volume.rs:32`](../../src/fs/blockfs_volume/mount_volume.rs#L32 "mount_volume") | Mount a volume by key id. |
 
 Paths in the table are under `src/fs/`. Callers: the `syscall/microkernel/data/` handlers, process exit, userspace init, zerostate and `hardware/block_device`.
 

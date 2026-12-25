@@ -83,5 +83,5 @@ nothing ([`src/syscall/microkernel/capability/objects.rs:89-98`](../../src/sysca
 | `EFAULT` | identify could not write its answer |
 
 From `cap` and `make` in [`src/syscall/microkernel/capability/errno_of.rs:37-81`](../../src/syscall/microkernel/capability/errno_of.rs#L37-L81 "ClassDenied"),
-`run` in [`src/syscall/microkernel/capability/objects.rs:46`](../../src/syscall/microkernel/capability/objects.rs#L46 "NoMemory")
-and `sys_obj_identify` in [`src/syscall/microkernel/capability/objects.rs:109`](../../src/syscall/microkernel/capability/objects.rs#L109 "ERRNO_FAULT").
+`run` in [`src/syscall/microkernel/capability/objects.rs:53`](../../src/syscall/microkernel/capability/objects.rs#L53 "NoMemory")
+and `sys_obj_identify` in [`src/syscall/microkernel/capability/objects.rs:116`](../../src/syscall/microkernel/capability/objects.rs#L116 "ERRNO_FAULT").

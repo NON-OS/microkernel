@@ -32,7 +32,7 @@ Kernel code outside `src/crypto` names these items by the short path.
 | Caller | Name | Where |
 |---|---|---|
 | Capability token material | `Blake3Hasher` | [`src/capabilities/token/material.rs:22`](../../src/capabilities/token/material.rs#L22 "Blake3Hasher") |
-| IPC inbox, on taking a message | `secure_zero` | [`src/ipc/nonos_inbox/take.rs:46`](../../src/ipc/nonos_inbox/take.rs#L46 "secure_zero") |
+| IPC inbox, on taking a message | `secure_zero` | [`src/ipc/nonos_inbox/take.rs:53`](../../src/ipc/nonos_inbox/take.rs#L53 "secure_zero") |
 | Data volume key switch | `secure_zero` | [`src/fs/blockfs_volume/keep_switch.rs:66`](../../src/fs/blockfs_volume/keep_switch.rs#L66 "secure_zero") |
 | Trusted keys | `verify_signature` | [`src/security/crypto/trusted_keys.rs:60`](../../src/security/crypto/trusted_keys.rs#L60 "verify_signature") |
 | Shutdown wipe | `vault` | [`src/security/hardening/memory_sanitization/shutdown_wipe.rs:50`](../../src/security/hardening/memory_sanitization/shutdown_wipe.rs#L50 "vault") |

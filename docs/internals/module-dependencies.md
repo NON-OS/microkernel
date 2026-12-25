@@ -80,7 +80,7 @@ The timer reaches the scheduler through the `sched` shim, `interrupts` to `sched
 
 | Edge | Count | One site |
 |---|--:|---|
-| ipc to crypto | 5 | [`src/ipc/nonos_inbox/take.rs:46`](../../src/ipc/nonos_inbox/take.rs#L46 "secure_zero") |
+| ipc to crypto | 5 | [`src/ipc/nonos_inbox/take.rs:53`](../../src/ipc/nonos_inbox/take.rs#L53 "secure_zero") |
 | fs to crypto / security | 31 / 21 | [`src/fs/cryptoblock/sector_open.rs:26`](../../src/fs/cryptoblock/sector_open.rs#L26 "chacha20poly1305"), [`src/fs/ramfs_capsule/spawn.rs:27`](../../src/fs/ramfs_capsule/spawn.rs#L27 "IdCertVerifyError") |
 | elf to memory | 20 | [`src/elf/loader/core/map_image.rs:25`](../../src/elf/loader/core/map_image.rs#L25 "VirtAddr") |
 | userspace to elf | 4 | [`src/userspace/capsule_attack/reloc.rs:28`](../../src/userspace/capsule_attack/reloc.rs#L28 "load_elf_entry_into") |

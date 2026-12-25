@@ -14,7 +14,7 @@ What the Browser draws, what page scripts can do, what it keeps and where it sto
 
 - Scripts run in QuickJS-ng through `nonos_qjs` ([qjs_run.rs:21](../../userland/capsule_browser/src/browser/qjs_run.rs#L21 "nonos_qjs")), in document order, with module scripts and `defer` scripts that have a `src` after the rest ([script_plan.rs:52](../../userland/capsule_browser/src/browser/js/script_plan.rs#L52 "defer")).
 - Every script is evaluated as a classic script, so a module that uses `import` or `export` fails.
-- They get the document and its elements, events for clicks, input, submits and keys, timers, `location`, `history`, `matchMedia`, scrolling, and cookies through `document.cookie`, never the HttpOnly ones ([attrs.rs:67](../../userland/capsule_browser/src/browser/cookie/attrs.rs#L67 "http_only")).
+- They get the document and its elements, events for clicks, input, submits and keys, timers, `location`, `history`, `matchMedia`, scrolling, and cookies through `document.cookie`, never the HttpOnly ones ([`userland/capsule_browser/src/browser/cookie/attrs.rs:68`](../../userland/capsule_browser/src/browser/cookie/attrs.rs#L68 "http_only")).
 - When the script engine cannot start, most likely for want of memory, the page shows without its scripts and a notice says so.
 - A script cannot open a connection of its own: there is no `fetch`, `XMLHttpRequest` or `WebSocket`. It can still send the window to another address through `location`, and that page loads under the same network rules as any other.
 - `localStorage` and `sessionStorage` last only as long as the page. There is no WebAssembly, WebGL or worker.

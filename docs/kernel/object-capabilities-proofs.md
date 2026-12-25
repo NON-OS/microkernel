@@ -53,7 +53,7 @@ are refined the same way; the F-6 row names each theorem and its file.
 
 The system calls reach that code directly: the table calls go through
 `capabilities::held::run`, the extracted `life::run` under the core lock
-([`src/syscall/microkernel/capability/objects.rs:41-46`](../../src/syscall/microkernel/capability/objects.rs#L41-L46 "held::run")).
+([`src/syscall/microkernel/capability/objects.rs:50-55`](../../src/syscall/microkernel/capability/objects.rs#L50-L55 "held::run")).
 
 ## Where the proofs stop
 

@@ -22,7 +22,7 @@ These six act on the table of the caller itself and name both slots, as
 capability reaches another process only by IPC transfer: a `send` through
 an endpoint held with `Grant` carrying it into a slot the receiver named
 (`Formal.Cap.Step.transfer`, [Spec.lean](../../formal/Formal/Cap/Spec.lean#L358 "transfer")). They are in the kernel as
-`src/syscall/microkernel/capability/objects.rs` ([`src/syscall/microkernel/capability/objects.rs:57`](../../src/syscall/microkernel/capability/objects.rs#L57 "sys_obj_copy") to [`src/syscall/microkernel/capability/objects.rs:95`](../../src/syscall/microkernel/capability/objects.rs#L95 "sys_obj_identify")), one `step` of
+`src/syscall/microkernel/capability/objects.rs` ([`src/syscall/microkernel/capability/objects.rs:64`](../../src/syscall/microkernel/capability/objects.rs#L64 "sys_obj_copy") to [`src/syscall/microkernel/capability/objects.rs:102`](../../src/syscall/microkernel/capability/objects.rs#L102 "sys_obj_identify")), one `step` of
 `capabilities::core` each.
 
 ### IPC (6)
