@@ -76,7 +76,7 @@ The pins, the scope and what extraction does not cover are in `verification/extr
 
 ## 3. The evidence file
 
-`verification/evidence/EVIDENCE.json` is a machine-readable inventory of all of the above: the counts, the pinned toolchains, the axiom policy. The `static-evidence` flake check regenerates it from the tree and fails if it differs from the committed copy ([`tools/nix/checks.nix:485`](../../tools/nix/checks.nix#L485 "static-evidence")). To check it yourself:
+`verification/evidence/EVIDENCE.json` is a machine-readable inventory of all of the above: the counts, the pinned toolchains, the axiom policy. The `static-evidence` flake check regenerates it from the tree and fails if it differs from the committed copy ([`tools/nix/checks.nix:486`](../../tools/nix/checks.nix#L486 "static-evidence")). To check it yourself:
 
 ```sh
 bash verification/evidence/collect-evidence.sh > /tmp/evidence.json
