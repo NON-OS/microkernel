@@ -42,6 +42,10 @@ pub mod core_kind;
 pub mod hybrid;
 #[path = "../../../../src/smp/topology/detection/probe_x86_64/plan.rs"]
 pub mod madt_plan;
+#[path = "../../../../src/smp/topology/detection/probe_x86_64/named.rs"]
+pub mod named;
+// named.rs reaches the planner as its sibling `plan`, as in the kernel.
+use madt_plan as plan;
 #[path = "../../../../src/smp/topology/detection/probe_x86_64/words.rs"]
 pub mod probe_words;
 // Only the timer band is checked; the TSC band and the cache are kernel-side.
@@ -61,6 +65,7 @@ mod madt_limit_tests;
 #[cfg(test)]
 mod madt_support;
 mod madt_tests;
+mod many_core_tests;
 mod park_tests;
 mod shapes_tests;
 mod startup_tests;
