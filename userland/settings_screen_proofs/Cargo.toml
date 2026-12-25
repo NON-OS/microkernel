@@ -43,9 +43,14 @@ nonos_wifi_client = { path = "../nonos_wifi_client" }
 
 [dev-dependencies]
 nonos_inflate = { path = "../inflate" }
+nonos_toolkit = { path = "../toolkit", default-features = false, features = ["text-watch"] }
 
 [[test]]
 name = "screens"
 path = "tests/screens/main.rs"
+
+[[test]]
+name = "sidebar"
+path = "tests/sidebar/main.rs"
 
 [workspace]

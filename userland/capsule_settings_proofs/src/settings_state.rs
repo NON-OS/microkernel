@@ -17,6 +17,9 @@
 //! The parts of the state of the panel its geometry reads, standing in for the
 //! capsule `State`, which holds syscall handles the host does not have.
 
+use nonos_toolkit::design::scale::scale;
+
+use super::manifest::HEIGHT;
 use super::section::{Section, SECTION_COUNT};
 use super::ui::target::Target;
 
@@ -34,7 +37,7 @@ use network::ScanNetwork;
 /// How many networks a scan keeps, as the capsule's limits have it.
 pub const WIFI_NET_MAX: usize = 16;
 
-/// The page on show, its scroll, the width of the window, the lists' lengths and
+/// The page on show, its scroll, the size of the window, the lists' lengths and
 /// whether the address row shows, which is all the walk and the hit tests
 /// read; and the hover, so a proof can show that setting it moves nothing.
 pub struct State {
@@ -42,6 +45,7 @@ pub struct State {
     pub scroll_px: [u32; SECTION_COUNT],
     pub search: Search,
     pub win_w: u32,
+    pub win_h: u32,
     pub wifi_networks: [ScanNetwork; WIFI_NET_MAX],
     pub wifi_network_count: usize,
     pub wifi: Wifi,
@@ -96,8 +100,9 @@ pub struct Sent {
 }
 
 impl State {
-    /// The page of Section `section`, `win_w` wide, nothing scrolled, found or
-    /// saved, and nothing under the pointer.
+    /// The page of Section `section`, `win_w` wide and as tall as the panel
+    /// opens at the scale, nothing scrolled, found or saved, and nothing under
+    /// the pointer.
     pub fn page(section: Section, win_w: u32) -> State {
         let (scroll_px, hover) = ([0; SECTION_COUNT], Target::None);
         let (search, wifi, wifi_diag, bt, sent) = Default::default();
@@ -107,6 +112,7 @@ impl State {
             scroll_px,
             search,
             win_w,
+            win_h: scale().px(HEIGHT),
             wifi_networks,
             wifi_network_count,
             wifi,

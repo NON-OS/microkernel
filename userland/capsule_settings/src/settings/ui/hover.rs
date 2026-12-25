@@ -36,7 +36,7 @@ pub fn target_at(state: &State, x: i32, y: i32, view_h: u32, found: Option<usize
     }
     let side = metrics().sidebar_w;
     if x < side as i32 {
-        return nav_geom::at(x, y).map_or(Target::None, Target::Nav);
+        return nav_geom::at(x, y, state.win_h).map_or(Target::None, Target::Nav);
     }
     if y >= view_h as i32 {
         return Target::None;

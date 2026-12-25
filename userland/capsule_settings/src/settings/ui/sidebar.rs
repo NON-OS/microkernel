@@ -26,24 +26,25 @@ use crate::settings::state::State;
 use super::hover_look::pointed;
 use super::icon_table::icon;
 use super::metrics::metrics;
-use super::nav_geom::{row_w, row_x, row_y};
+use super::nav_geom::{pitch, row_w, row_x, row_y};
 use super::target::Target;
 
 /// The sidebar down the window's left side, `state.win_h` tall; each entry
-/// draws the pointer's hover and press.
+/// draws the pointer's hover and press, in the box `nav_geom` clicks.
 pub fn paint(fb: &mut PaintBuffer, state: &State) {
     let (r, h, w, hair) = (roles(), state.win_h, metrics().sidebar_w, scale().hair());
     fb.fill_rect(0, 0, w, h, r.sunken.argb());
     fb.fill_rect(w - hair, 0, hair, h, r.border.argb());
+    let (x, row_h) = (row_x(), pitch(h).0);
     for (i, section) in SECTIONS.iter().enumerate() {
         let look = pointed(state, |t| t == Target::Nav(*section));
-        paint_row(fb, *section, row_y(i), *section == state.section, look);
+        let at = Rect { x, y: row_y(i, h), w: row_w(), h: row_h };
+        paint_row(fb, *section, at, *section == state.section, look);
     }
 }
 
 /// One entry: the toolkit item over the whole row box, drawing its own icon
 /// and label inside it, so the active wash covers both.
-fn paint_row(fb: &mut PaintBuffer, section: Section, y: u32, active: bool, look: Look) {
-    let at = Rect { x: row_x(), y, w: row_w(), h: metrics().nav_h };
+fn paint_row(fb: &mut PaintBuffer, section: Section, at: Rect, active: bool, look: Look) {
     NavItem::new(nav(section)).icon(icon(section)).active(active).state(look).draw(fb, at);
 }
