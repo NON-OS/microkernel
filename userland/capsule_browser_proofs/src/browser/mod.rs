@@ -105,7 +105,7 @@ pub mod field_text;
 /* The painters name their siblings under `paint`, as the capsule lays
  * them out. */
 pub mod paint {
-    pub use super::field_text::{field_text, FieldInk};
+    pub use super::field_text::{field_text, marked_text, FieldInk};
     pub use super::{clip, pages, sidebar, start, tokens};
 }
 

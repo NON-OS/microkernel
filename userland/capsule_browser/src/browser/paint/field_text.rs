@@ -64,6 +64,26 @@ pub fn field_text(
     }
 }
 
+/// One line of field text no one is typing in, in the box (x, y, w, h)
+/// scrolled left by `off`: the byte range `mark` of it in the text's ink
+/// and the rest in the hint's, as an address sets its domain apart.
+pub fn marked_text(
+    fb: &mut PaintBuffer,
+    (x, y, w, h): (u32, u32, u32, u32),
+    text: &str,
+    off: i32,
+    (a, b): (usize, usize),
+    ink: FieldInk,
+) {
+    let mut sub = fb.sub(x, y, w, h);
+    let (line_h, px) = (scale().px(18) as i32, text_px());
+    let ty = (h as i32 - line_h) / 2;
+    let at = |s: &str| sub_measure(s) - off;
+    sub.text_ttf(-off, ty, &text[..a], ink.hint, px);
+    sub.text_ttf(at(&text[..a]), ty, &text[a..b], ink.text, px);
+    sub.text_ttf(at(&text[..b]), ty, &text[b..], ink.hint, px);
+}
+
 fn sub_measure(s: &str) -> i32 {
     nonos_app_skeleton::measure_ttf(s, text_px())
 }

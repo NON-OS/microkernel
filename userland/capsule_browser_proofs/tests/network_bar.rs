@@ -77,6 +77,7 @@ fn bar(url: &str, focused: bool, network: Option<(&'static str, &'static str)>) 
         route: Route::Tor,
         route_lit: Lit::default(),
         network,
+        insecure: false,
     };
     let (w, h) = (W as u32, toolbar_h() as u32);
     let g = toolbar_geom::buttons(Rect::new(0, 0, W, h as i32));
