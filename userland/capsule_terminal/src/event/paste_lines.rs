@@ -16,7 +16,8 @@
 
 //! A paste of more than one line at the prompt: the lines are shown and
 //! asked about once, and only on Enter run one after another, each when the
-//! one before it has given the prompt back.
+//! one before it has given the prompt back. Into a running program, more
+//! than one line is asked about the same way, and on Enter goes in whole.
 
 use alloc::collections::VecDeque;
 use alloc::string::String;
@@ -34,6 +35,26 @@ const SHOWN: usize = 10;
 pub struct PasteLines {
     pub ask: Option<Vec<String>>,
     pub queue: VecDeque<String>,
+    /// A paste for the program in front, asked about.
+    pub program: Option<String>,
+}
+
+impl PasteLines {
+    /// Whether a paste waits on the next key.
+    pub fn asking(&self) -> bool {
+        self.ask.is_some() || self.program.is_some()
+    }
+}
+
+/// Ask once whether to paste `text`, of more than one line, into the program.
+pub(super) fn ask_program(state: &mut State, text: String) -> EventOutcome {
+    let n = super::paste_clean::line_count(&text);
+    let said =
+        alloc::format!("Paste {n} lines into this program? Enter pastes; any other key does not.");
+    state.scrollback.push_line(said.as_bytes());
+    state.scrollback.jump_bottom();
+    state.paste.program = Some(text);
+    EventOutcome::Repaint
 }
 
 /// Show `lines` and ask once whether to run them.
@@ -57,6 +78,13 @@ pub(super) fn ask(state: &mut State, lines: Vec<String>) -> EventOutcome {
 pub(super) fn answer(state: &mut State, event: &InputEvent) -> EventOutcome {
     if super::keymap::key_of(event).is_none() {
         return EventOutcome::Idle;
+    }
+    if let Some(text) = state.paste.program.take() {
+        if event.code == KEY_ENTER {
+            return super::paste_program::deliver(state, &text);
+        }
+        state.scrollback.push_line(b"paste: nothing was pasted.");
+        return EventOutcome::Repaint;
     }
     let Some(lines) = state.paste.ask.take() else { return EventOutcome::Idle };
     if event.code != KEY_ENTER {

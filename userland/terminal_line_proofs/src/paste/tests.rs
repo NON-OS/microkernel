@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::paste_clean::{clean, is_bidi, keeps, plan, Plan};
+use super::paste_clean::{clean, is_bidi, keeps, line_count, plan, Plan};
 
 const MAX: usize = 64;
 
@@ -88,4 +88,15 @@ fn what_is_not_text_is_refused_and_a_cut_character_dropped() {
     // The clipboard held more than was read: the half character goes.
     let cut = &"echo é".as_bytes()[..6];
     assert_eq!(plan(cut, MAX), (Plan::Line("echo".into()), 0));
+}
+
+#[test]
+fn lines_are_counted_as_a_program_would_get_them() {
+    assert_eq!(line_count(""), 0);
+    assert_eq!(line_count("ls"), 1);
+    // The newline a copied line brings makes it no more than one.
+    assert_eq!(line_count("ls\n"), 1);
+    assert_eq!(line_count("\n  \nls\n\t\n"), 1);
+    assert_eq!(line_count("print(1)\nprint(2)\n"), 2);
+    assert_eq!(line_count(&clean("a\r\nb\rc").0), 3);
 }

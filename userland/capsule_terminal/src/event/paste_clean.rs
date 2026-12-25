@@ -51,6 +51,11 @@ pub fn clean(text: &str) -> (String, usize) {
     (out, dropped)
 }
 
+/// How many lines of `text`, cleaned, hold more than white space.
+pub fn line_count(text: &str) -> usize {
+    text.split('\n').filter(|l| !l.trim().is_empty()).count()
+}
+
 /// What a paste at the prompt is.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Plan {

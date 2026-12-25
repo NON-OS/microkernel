@@ -62,7 +62,7 @@ fn a_paste_at_the_prompt_runs_nothing_by_itself() {
 #[test]
 fn the_question_takes_the_next_key_first() {
     let first = body(&src("event/key_first.rs"), "key_first").to_owned();
-    let asked = first.find("state.paste.ask.is_some()").expect("the question is asked first");
+    let asked = first.find("state.paste.asking()").expect("the question is asked first");
     assert!(asked < first.find("clip_key").expect("then copy and paste"));
     assert!(first.contains("super::paste_lines::answer(state, &event)"));
     let lines = src("event/paste_lines.rs");
@@ -97,6 +97,33 @@ fn a_program_gets_the_paste_cleaned_too() {
     let program = src("event/paste_program.rs");
     let f = body(&program, "paste_to_program");
     let cleaned = f.find("super::paste_clean::clean(").expect("cleaned first");
-    assert!(cleaned < f.find("reads_raw(").expect("then sent raw"));
-    assert!(cleaned < f.find("state.cooked.char(").expect("or typed"));
+    assert!(cleaned < f.find("line_count(&text) > 1").expect("then counted"));
+    let to = body(&program, "deliver");
+    assert!(to.contains("reads_raw(") && to.contains("state.cooked.char("));
+    assert!(to.contains("encode_paste(text,"), "what is sent is the cleaned text");
+}
+
+#[test]
+fn many_lines_into_a_program_are_asked_about_once() {
+    let program = src("event/paste_program.rs");
+    let f = body(&program, "paste_to_program");
+    let asks = f.find("return super::paste_lines::ask_program(state, text);").expect("asks");
+    assert!(asks < f.find("deliver(state, &text)").expect("one line goes straight in"));
+    let lines = src("event/paste_lines.rs");
+    let ask = body(&lines, "ask_program");
+    assert!(ask.contains("Paste {n} lines into this program?"));
+    assert!(ask.contains("state.paste.program = Some(text)") && !ask.contains("deliver"));
+    let answer = body(&lines, "answer");
+    let modifier = answer.find("key_of(event).is_none()").expect("a modifier waits");
+    let taken = answer.find("state.paste.program.take()").expect("taken once");
+    assert!(modifier < taken);
+    assert!(answer.contains("if event.code == KEY_ENTER {\n            return super::paste_program::deliver(state, &text);"));
+    assert!(answer.contains("paste: nothing was pasted."));
+    // The question holds the next key whichever paste it is about.
+    assert!(lines.contains("self.ask.is_some() || self.program.is_some()"));
+    assert!(body(&src("event/key_first.rs"), "key_first").contains("if state.paste.asking() {"));
+    // A program that ended while the question waited gets nothing.
+    let to = body(&program, "deliver");
+    let gate = to.find("if !state.fg_running || !takes_input(state) {").expect("checked again");
+    assert!(gate < to.find("send(state").expect("before anything is sent"));
 }
