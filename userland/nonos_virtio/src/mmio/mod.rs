@@ -18,6 +18,7 @@
 //! A register window also orders each access against DMA memory.
 
 mod access;
+mod bulk;
 mod order;
 mod window;
 
