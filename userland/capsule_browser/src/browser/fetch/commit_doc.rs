@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::render_error::render_error;
 use crate::browser::http::response::Response;
+use crate::browser::mem_room::layout_refused;
 use crate::browser::reader::title::title_of;
 use crate::browser::state::State;
 
@@ -42,6 +44,16 @@ pub(super) fn commit_doc(state: &mut State, resp: &Response, raw_len: usize) {
              * home the new DOM and run its scripts against that stable
              * address. */
             state.engine = None;
+            /* The page left goes before the new one is weighed: what it
+             * held is the new page's to take. One that would not fit in
+             * what is left is refused in words before it is laid out. */
+            state.page_dom = None;
+            state.box_doc = None;
+            if let Some(why) = layout_refused(&dom, resp.body.len()) {
+                state.document = Some(render_error(&why, state.css_viewport().0));
+                state.status = why;
+                return;
+            }
             state.ui.truncated = super::committed::parser_cut(&dom);
             state.page_dom = Some(dom);
             state.document = None;
