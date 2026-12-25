@@ -19,7 +19,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::dl_name::name_of;
-use super::dl_words::{cause, cut_off, TOO_LARGE};
+use super::dl_words::{cause, cut_off, TOO_LARGE, UNASKED};
 use super::types::{DlState, Download, Downloaded, Kept};
 use crate::browser::http::response::download_of;
 
@@ -33,6 +33,12 @@ pub fn received(url: String, body: Vec<u8>) -> Downloaded {
     let bytes = body.len() as u64;
     let body = if body.len() <= MAX_SAVE { Ok(body) } else { Err(String::from(TOO_LARGE)) };
     Downloaded { url, bytes, body }
+}
+
+/// A tab's mailbox entry for a file of `bytes` a script sent the tab to,
+/// which the person did not ask for: listed as not saved, nothing kept.
+pub fn unasked(url: String, bytes: usize) -> Downloaded {
+    Downloaded { url, bytes: bytes as u64, body: Err(String::from(UNASKED)) }
 }
 
 /// A tab's mailbox entry for the response `raw` of `url` whose connection

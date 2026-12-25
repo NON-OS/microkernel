@@ -29,6 +29,8 @@ pub const TOO_LARGE: &str = "too large";
 pub const BACKLOG: &str = "too many downloads waiting";
 /// The cause of a save the file server was not there to take.
 pub const OFFLINE: &str = "file server unavailable";
+/// The cause of a file a script sent the tab to, which nobody asked for.
+pub const UNASKED: &str = "not asked for";
 /// The refusal of a keep the disk has no room for.
 pub const DISK_FULL: &str = "no space left";
 
@@ -39,6 +41,7 @@ pub fn cause(code: &str) -> String {
         c if c.starts_with("Cut off") => return String::from(c),
         TOO_LARGE => return format!("Larger than {} MB", MAX_SAVE >> 20),
         BACKLOG => "Too many at once",
+        UNASKED => "The page started it, not you",
         OFFLINE => "The file store is not running",
         DISK_FULL => "The disk is full",
         "access denied" => "The Downloads folder refused it",
@@ -56,6 +59,7 @@ pub fn next(cause: &str) -> String {
             return format!("Only files up to {} MB can be downloaded", MAX_SAVE >> 20)
         }
         "Too many at once" => "Try again once the others are saved",
+        "The page started it, not you" => "Follow its link yourself to download it",
         "The file store is not running" | "The file store was busy" => {
             "Download it again in a moment"
         }

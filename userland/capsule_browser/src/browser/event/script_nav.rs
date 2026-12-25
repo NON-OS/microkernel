@@ -46,6 +46,7 @@ pub fn take_script_nav(state: &mut State) {
         (Some(next), _) if !next.is_empty() => {
             state.pending_nav = Some(next);
             state.ui.origin = Origin::Auto;
+            state.ui.asked = false;
         }
         /* history.back(), forward() or go(n): the same step the toolbar's
          * buttons take, and nothing when it would run off either end. */
