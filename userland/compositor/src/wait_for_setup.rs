@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_uptime_ms, mk_yield};
+use nonos_libc::{mk_idle_ms, mk_uptime_ms};
 
-use crate::refusal_note::{note, Note};
+use crate::refusal_note::{note, Note, NO_DISPLAY};
 use crate::say::{say, say_display};
 use crate::state::Context;
 use crate::waiting_line::waiting_line;
@@ -28,8 +28,11 @@ use crate::waiting_line::waiting_line;
 // number of cores. A driver that announces later still gets the display
 // through upgrade_from_gop.
 const VIRTIO_WAIT_MS: i64 = 500;
-// Between two asks, so a machine with neither display does not spin.
-const RETRY_MS: i64 = 20;
+// Between two asks, so a machine with neither display does not spin. The
+// wait between asks is a sleep: it was a run of yields, which hand the
+// processor only to a process of higher rank, so on one CPU with no
+// display the wait held it from every process of lower rank.
+const RETRY_MS: u64 = 20;
 
 pub fn wait_for_setup() -> Context {
     let start = mk_uptime_ms();
@@ -51,6 +54,7 @@ pub fn wait_for_setup() -> Context {
                         }
                         Note::Log => {
                             say(&waiting_line(why, true));
+                            say(NO_DISPLAY);
                             logged = true;
                         }
                         Note::Quiet => {}
@@ -58,10 +62,7 @@ pub fn wait_for_setup() -> Context {
                 }
             }
         }
-        let next = mk_uptime_ms().saturating_add(RETRY_MS);
-        while mk_uptime_ms() < next {
-            mk_yield();
-        }
+        let _ = mk_idle_ms(RETRY_MS);
     }
 }
 

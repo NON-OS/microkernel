@@ -23,6 +23,10 @@
 /// How long after the first failed ask the second line is said.
 pub const LOG_AFTER_MS: i64 = 10_000;
 
+/// Said beside the second line, as a person reads it: the machine has no
+/// screen to draw on, and what it says goes to the serial port.
+pub const NO_DISPLAY: &str = "No display found; using serial";
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Note {
     Say,

@@ -17,7 +17,7 @@
 //! while no display has come up, the compositor says why once at
 //! once, once more 10 s on, and nothing else; the reason is that of the kernel.
 
-use super::refusal_note::{note, reason, Note, LOG_AFTER_MS};
+use super::refusal_note::{note, reason, Note, LOG_AFTER_MS, NO_DISPLAY};
 
 const WAIT: &str = include_str!("../../../compositor/src/wait_for_setup.rs");
 const LINE: &str = include_str!("../../../compositor/src/waiting_line.rs");
@@ -71,4 +71,19 @@ fn the_wait_names_the_kernels_reason_and_keeps_waiting() {
     assert_eq!(WAIT.matches("say(&waiting_line(").count(), 2, "said only as note says");
     assert!(WAIT.contains("match note(since, said, logged) {"));
     assert!(!WAIT.contains("return Err"), "the wait gives up");
+}
+
+#[test]
+fn a_machine_with_no_display_is_told_so_in_plain_words_once_at_the_bound() {
+    assert_eq!(NO_DISPLAY, "No display found; using serial");
+    let log_arm = "say(&waiting_line(why, true));\n                            say(NO_DISPLAY);";
+    assert!(WAIT.contains(log_arm), "said beside the second line");
+    assert_eq!(WAIT.matches("say(NO_DISPLAY)").count(), 1, "said once");
+}
+
+#[test]
+fn the_wait_between_asks_sleeps_and_never_spins() {
+    assert!(WAIT.contains("let _ = mk_idle_ms(RETRY_MS);"));
+    assert!(!WAIT.contains("mk_yield"), "a yield hands the processor to none of lower rank");
+    assert!(WAIT.contains("const RETRY_MS: u64 = 20;"));
 }
