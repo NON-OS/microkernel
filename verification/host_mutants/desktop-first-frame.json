@@ -1,0 +1,20 @@
+[
+ {
+  "name": "first-frame-through-a-heap-frame",
+  "file": "userland/capsule_desktop_shell/src/state/ctx/flip.rs",
+  "old": "        self.handle == [0, 0]",
+  "new": "        false",
+  "test": "",
+  "args": ["--release", "--test", "first_frame"],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "logo-mean-weighed-by-columns-alone",
+  "file": "userland/capsule_desktop_shell/src/render/blit_mean.rs",
+  "old": "    let wsum = xs.clone().map(wx).sum::<u64>() * ys.clone().map(wy).sum::<u64>();",
+  "new": "    let wsum = xs.clone().map(wx).sum::<u64>() << 16;",
+  "test": "",
+  "args": ["--release", "--test", "screens"],
+  "crate": "userland/desktop_screen_proofs"
+ }
+]

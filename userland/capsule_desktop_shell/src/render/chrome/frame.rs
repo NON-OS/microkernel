@@ -67,32 +67,51 @@ pub fn paint_chrome_parts(
     let (desk_shown, chrome_shown) = (Some(ctx.desk.shown_va()), Some(ctx.chrome.shown_va()));
     // Every painter draws on `backing_va`; it points at the frame drawn for
     // each pass, and at the chrome again after them.
+    // A surface the compositor does not read yet (setup, a reshape) is
+    // drawn on in place: the first frame of the desktop made and zeroed a
+    // frame on the heap the size of the screen for each surface, painted it
+    // and copied it over, to keep a reader that was not there from seeing
+    // it half drawn.
     let mut back = core::mem::take(&mut ctx.back);
     let mut refused = ctx.back_refused;
-    let desk_new = super::super::whole_frame::draw_whole(
-        &mut back,
-        &mut refused,
-        desk,
-        desk_shown,
-        words,
-        row_words,
-        |va| {
-            ctx.backing_va = va;
+    let desk_new = match ctx.desk.unseen() {
+        true => {
+            ctx.backing_va = desk;
             paint_desk(ctx);
-        },
-    );
-    let chrome_new = super::super::whole_frame::draw_whole(
-        &mut back,
-        &mut refused,
-        chrome,
-        chrome_shown,
-        words,
-        row_words,
-        |va| {
-            ctx.backing_va = va;
+            true
+        }
+        false => super::super::whole_frame::draw_whole(
+            &mut back,
+            &mut refused,
+            desk,
+            desk_shown,
+            words,
+            row_words,
+            |va| {
+                ctx.backing_va = va;
+                paint_desk(ctx);
+            },
+        ),
+    };
+    let chrome_new = match ctx.chrome.unseen() {
+        true => {
+            ctx.backing_va = chrome;
             super::paint_over_windows(ctx);
-        },
-    );
+            true
+        }
+        false => super::super::whole_frame::draw_whole(
+            &mut back,
+            &mut refused,
+            chrome,
+            chrome_shown,
+            words,
+            row_words,
+            |va| {
+                ctx.backing_va = va;
+                super::paint_over_windows(ctx);
+            },
+        ),
+    };
     ctx.back = back;
     say(refused.take_note());
     ctx.back_refused = refused;
