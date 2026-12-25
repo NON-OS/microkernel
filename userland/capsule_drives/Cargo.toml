@@ -1,0 +1,33 @@
+# NØNOS userland: capsule_drives
+#
+# The drive service: the USB stick someone plugged in, shown to Files and
+# ejected safely, over IPC. The rules are nonos_drives; this crate is its
+# IPC loop and the kernel calls under it.
+
+[package]
+name = "nonos_capsule_drives"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "NONOS drive service capsule"
+
+[[bin]]
+name = "drives"
+path = "src/main.rs"
+
+[dependencies]
+nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_drives = { path = "../nonos_drives" }
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = false
+debug = false
+strip = true
+
+[profile.dev]
+panic = "abort"
+opt-level = 0
+debug = true
