@@ -22,7 +22,8 @@
 /// "NBTC", a namespace of its own, so a frame meant for another service is
 /// never read as one of these.
 pub const MAGIC: u32 = u32::from_le_bytes(*b"NBTC");
-pub const VERSION: u16 = 1;
+/// 2: each BONDS entry carries the name the device gave, if any.
+pub const VERSION: u16 = 2;
 pub const HDR_LEN: usize = 20;
 pub const STATUS_LEN: usize = 4;
 /// Where a reply's own payload starts.

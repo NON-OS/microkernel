@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NBTC v1, the wire format of driver.bt_usb0's control service, for both
+//! NBTC v2, the wire format of driver.bt_usb0's control service, for both
 //! ends of it. The capsule answers it; Settings and the shell ask it.
 
 #![no_std]
@@ -29,9 +29,9 @@ pub mod ops;
 pub mod part;
 
 pub use body::{answer_body, forget_body, scan_body, Reply};
-pub use bonds::{Bond, Bonds};
+pub use bonds::{Bond, Bonds, Name};
 pub use header::{read_reply, request, DATA_AT, HDR_LEN, MAGIC, STATUS_LEN, VERSION};
 pub use levels::{Level, Levels};
-pub use list::{BONDS_MAX, BOND_LEN, LEVELS_MAX, LEVEL_LEN, REPLY_MAX};
+pub use list::{BONDS_MAX, BOND_LEN, LEVELS_MAX, LEVEL_LEN, NAME_MAX, REPLY_MAX};
 pub use look::{Failed, Health, Link, NO_PLACE};
 pub use part::{Asked, PASSKEY_MAX};

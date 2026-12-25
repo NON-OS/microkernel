@@ -19,6 +19,7 @@
 //! a link that is not encrypted (HOGP 1.0, 4.1).
 
 use alloc::collections::VecDeque;
+use nonos_bt_proto::Name;
 
 use super::env::Env;
 use super::find::Peer;
@@ -47,7 +48,8 @@ impl Session {
         let request = Pairing { init_keys, ..REQUEST };
         let now = env.now_ms();
         let (smp, pdu) = Initiator::start_private(request, us.identity, a, b, env, now)?;
-        let mut s = Self::new(link, Peer { kind: link.peer_type, addr: link.peer });
+        let mut s =
+            Self::new(link, Peer { kind: link.peer_type, addr: link.peer, name: Name::NONE });
         s.smp = Some(smp);
         s.send(SMP, &pdu);
         Ok(s)

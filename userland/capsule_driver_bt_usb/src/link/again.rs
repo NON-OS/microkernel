@@ -25,6 +25,7 @@ use super::find::Peer;
 use super::session::Session;
 use nonos_bt_bond::BondRecord;
 use nonos_bt_hci::{HciError, Host, Transport};
+use nonos_bt_proto::Name;
 use nonos_bt_smp::pairing::Bond;
 use nonos_bt_wire::hci::le_meta::LeConnectionComplete;
 
@@ -37,7 +38,8 @@ impl Session {
         record: BondRecord,
         env: &mut E,
     ) -> Result<Self, HciError> {
-        let mut s = Self::new(link, Peer { kind: link.peer_type, addr: link.peer });
+        let mut s =
+            Self::new(link, Peer { kind: link.peer_type, addr: link.peer, name: Name::NONE });
         match host.encrypt(link.handle, &record.ltk) {
             Ok(()) => {
                 let identity = Some((record.identity_type, record.identity));

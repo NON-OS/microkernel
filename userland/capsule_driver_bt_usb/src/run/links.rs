@@ -71,6 +71,7 @@ pub fn links(
             Err(e) => return e,
         };
         env.desk.board().state = CONNECTING;
+        env.desk.board().heard_name = peer.name;
         let (peer_type, peer, scan, link) = (peer.kind, peer.addr, DEFAULT_SCAN, DEFAULT_LINK);
         let c = Connect { scan, peer_type, peer, link };
         let link = match host.connect(&c) {

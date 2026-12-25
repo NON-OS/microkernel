@@ -23,6 +23,7 @@ mod failed_tests;
 mod fixture;
 mod key_tests;
 mod lost_tests;
+mod name_tests;
 mod outcome_tests;
 mod page_tests;
 mod proto_list_tests;

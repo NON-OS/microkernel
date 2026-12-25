@@ -26,6 +26,7 @@ pub mod digits;
 pub mod key;
 mod known;
 mod left;
+pub mod name;
 pub mod notice;
 pub mod outcome;
 mod reach;

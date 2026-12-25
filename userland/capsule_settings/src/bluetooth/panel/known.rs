@@ -16,7 +16,7 @@
 
 //! What Settings knows of driver.bt_usb0, as the service last answered.
 
-use nonos_bt_proto::{Asked, Bond, Failed, Health, Level, Link, BONDS_MAX, LEVELS_MAX};
+use nonos_bt_proto::{Asked, Bond, Failed, Health, Level, Link, Name, BONDS_MAX, LEVELS_MAX};
 
 use super::digits::Digits;
 use super::reach::Reach;
@@ -79,7 +79,13 @@ impl Panel {
             reach: Reach::Unasked,
             health: None,
             link: None,
-            bonds: [Bond { kind: 0, addr: [0; 6], authenticated: false, linked: false }; BONDS_MAX],
+            bonds: [Bond {
+                kind: 0,
+                addr: [0; 6],
+                authenticated: false,
+                linked: false,
+                name: Name::NONE,
+            }; BONDS_MAX],
             bond_count: 0,
             levels: [Level { place: 0, instance: 0, percent: 0 }; LEVELS_MAX],
             level_count: 0,

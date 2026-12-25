@@ -45,6 +45,12 @@ pub struct Board<K> {
     /// Why the last pairing failed, until a new window opens or a pairing
     /// succeeds (OP_FAILED).
     pub failed: Option<nonos_bt_proto::Failed>,
+    /// The name the peer being connected advertised, kept for its bond once
+    /// the link runs on it.
+    pub heard_name: nonos_bt_proto::Name,
+    /// Each bond's name as its device last advertised it, held only while
+    /// the capsule runs, as the bonds are: never written to the store.
+    pub names: Vec<(Identity, nonos_bt_proto::Name)>,
 }
 
 impl<K> Board<K> {
@@ -64,6 +70,8 @@ impl<K> Board<K> {
             drop_link: false,
             levels: Vec::new(),
             failed: None,
+            heard_name: nonos_bt_proto::Name::NONE,
+            names: Vec::new(),
         }
     }
 }
