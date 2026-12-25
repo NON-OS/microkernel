@@ -24,7 +24,7 @@ use crate::term::state::State;
 
 pub fn key_first(state: &mut State, event: InputEvent) -> Option<EventOutcome> {
     // A paste of many lines waits on one key: Enter runs them, any other none.
-    if state.paste.ask.is_some() {
+    if state.paste.asking() {
         return Some(super::paste_lines::answer(state, &event));
     }
     if let Some(out) = super::clip::clip_key(state, &event) {
