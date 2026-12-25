@@ -31,6 +31,8 @@ mod close_load_tests;
 #[path = "../../../../src/capabilities/core/mod.rs"]
 pub mod core_rule;
 #[cfg(test)]
+mod cost_200_tests;
+#[cfg(test)]
 mod deadline_tests;
 #[cfg(test)]
 mod death_leak_tests;
