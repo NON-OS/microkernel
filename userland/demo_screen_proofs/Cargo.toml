@@ -35,7 +35,8 @@ doctest = false
 
 [dependencies]
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
-nonos_toolkit = { path = "../toolkit", default-features = false }
+# The toolkit watching the text it draws, for tests/screens/terminal_contrast.
+nonos_toolkit = { path = "../toolkit", default-features = false, features = ["text-watch"] }
 nonos_policy_proto = { path = "../policy_proto" }
 # The shell lock screen names the keyring lock wire and its rules.
 nonos_lock = { path = "../nonos_lock" }
