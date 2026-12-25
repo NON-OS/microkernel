@@ -1595,6 +1595,11 @@
       "target": "data_calls"
     },
     {
+      "crate": "userland/usercopy_proofs",
+      "target": "crypto_calls",
+      "seed": true
+    },
+    {
       "crate": "userland/kernel_proofs",
       "target": "wx_calls"
     },

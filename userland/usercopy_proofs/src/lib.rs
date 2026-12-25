@@ -26,6 +26,12 @@ pub mod capabilities {
     pub fn caps_to_bits(held: &u64) -> u64 {
         *held
     }
+
+    /// The one capability the crypto calls ask for.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Capability {
+        Crypto,
+    }
 }
 pub mod check;
 pub mod fs;
@@ -153,6 +159,8 @@ pub mod crypto_capsule {
     pub mod client;
     pub mod error;
     mod protocol;
+
+    pub use error::CryptoCapsuleError;
 
     mod capability {
         pub fn gate_hash() -> Result<u32, super::error::CryptoCapsuleError> {
