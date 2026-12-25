@@ -39,7 +39,7 @@ requests carry the 20-byte header shared by the stack capsules, magic
 
 no capsule registers `net.admin`, so the last two answer `E_PERM` to everyone
 (`userland/capsule_net_dns/src/server/authz.rs`). errnos: `E_TIMEOUT`, `E_NXDOMAIN`, `E_SERVFAIL`,
-`E_NAME_INVALID`, `E_PERM` and the header errors.
+`E_BAD_ANSWER`, `E_NAME_INVALID`, `E_PERM` and the header errors.
 
 ## Authority
 
@@ -75,7 +75,8 @@ it names, or under zeros when it is too short. the two `net.admin` ops answer
 timed with `MkTimeMillis`. it reads a packet further only when it comes from the
 upstream address and port 53 and is a response with the id of this query and
 question; anything else is ignored and the wait goes on, so a stray or forged
-packet cannot end the lookup. a server failure maps to `E_SERVFAIL`, a missing
+packet cannot end the lookup. a server failure maps to `E_SERVFAIL`, a reply to
+this query whose answer cannot be read to `E_BAD_ANSWER` (13), a missing
 name to `E_NXDOMAIN`, a malformed name to `E_NAME_INVALID`. if the heap cannot
 initialise at start, `_start` calls `mk_exit(1)`.
 

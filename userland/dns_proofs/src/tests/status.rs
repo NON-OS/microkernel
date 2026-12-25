@@ -16,7 +16,7 @@
 
 //! What status ends a failed lookup: the exchange's own, not one for all.
 
-use crate::protocol::{E_NXDOMAIN, E_SERVFAIL, E_TIMEOUT};
+use crate::protocol::{E_BAD_ANSWER, E_NXDOMAIN, E_SERVFAIL, E_TIMEOUT};
 use crate::upstream::{fresh, queries, resolve_a, script, Datagram};
 
 /*
@@ -58,4 +58,19 @@ fn a_name_with_no_address_of_the_type_is_nxdomain() {
     let _g = fresh();
     script(|q| vec![Datagram::from_server(with_rcode(&q.bytes, 0))]);
     assert_eq!(resolve_a("example.com"), (E_NXDOMAIN, None));
+}
+
+/* A reply to this query, its id and question matched, that says it holds
+ * an answer and holds none: it fails its check, and says so, not as the
+ * server refusing the name, nor as a name that does not exist. */
+#[test]
+fn an_answer_that_fails_its_check_is_said_as_that() {
+    let _g = fresh();
+    script(|q| {
+        let mut m = with_rcode(&q.bytes, 0);
+        m[7] = 1;
+        vec![Datagram::from_server(m)]
+    });
+    assert_eq!(resolve_a("example.com"), (E_BAD_ANSWER, None));
+    assert_ne!(E_BAD_ANSWER, E_SERVFAIL);
 }
