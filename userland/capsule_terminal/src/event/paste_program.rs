@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A paste into a running program: bracketed and stripped of escapes for a
-//! raw reader, typed line by line for a line reader.
+//! A paste into a running program, its control and direction marks left
+//! out: bracketed for a raw reader, typed line by line for a line reader.
 
 use alloc::string::String;
 use alloc::vec;
@@ -43,7 +43,7 @@ pub(super) fn paste_to_program(state: &mut State) -> EventOutcome {
             return EventOutcome::Repaint;
         }
     };
-    let text = String::from_utf8_lossy(&buf[..n]).into_owned();
+    let (text, _) = super::paste_clean::clean(&String::from_utf8_lossy(&buf[..n]));
     if reads_raw(&state.scrollback.vt) {
         let mut bytes = alloc::vec::Vec::new();
         encode_paste(&text, &state.scrollback.vt.modes, &mut bytes);
@@ -54,8 +54,7 @@ pub(super) fn paste_to_program(state: &mut State) -> EventOutcome {
     let mut fx = Effect::default();
     for c in text.chars() {
         match c {
-            '\r' | '\n' => state.cooked.enter(&mut fx),
-            c if c.is_control() && c != '\t' => {}
+            '\n' => state.cooked.enter(&mut fx),
             c => state.cooked.char(c, &mut fx),
         }
     }

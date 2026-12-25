@@ -32,6 +32,7 @@ pub fn interrupt(state: &mut State) -> EventOutcome {
     if state.fg_running && super::fg_input::to_linux_tty(state, &[INTR]) {
         state.cooked.line.clear();
         state.scrollback.push_line(b"^C");
+        super::paste_lines::stop(state);
         state.scrollback.jump_bottom();
         return EventOutcome::Repaint;
     }
@@ -50,6 +51,7 @@ pub fn interrupt(state: &mut State) -> EventOutcome {
         state.history.reset_cursor();
     }
     state.scrollback.push_line(b"^C");
+    super::paste_lines::stop(state);
     state.scrollback.jump_bottom();
     EventOutcome::Repaint
 }

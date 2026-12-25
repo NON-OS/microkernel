@@ -77,6 +77,8 @@ pub struct State {
     pub uptime_row: core::cell::Cell<Option<crate::layout::Rect>>,
     /// The theme picker, while `theme` with no name has it open.
     pub theme_pick: Option<crate::term::theme_pick::Pick>,
+    /// A paste of many lines, asked about or running one after another.
+    pub paste: crate::event::paste_lines::PasteLines,
     /// How long keys took to reach the screen, for `latency`.
     pub key_lat: crate::term::latency::Latency,
 }

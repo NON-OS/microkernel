@@ -14,38 +14,57 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::{clipboard_paste_line, EventOutcome};
+//! A paste at the prompt. One line is put on it and waits for Enter; more
+//! are shown, and run only if the next key is Enter.
 
+use alloc::vec;
+
+use nonos_app_skeleton::{clipboard_paste, EventOutcome};
+
+use super::paste_clean::{plan, Plan};
 use crate::term::dimensions::LINE_MAX;
 use crate::term::state::State;
 
+/// Largest paste taken at once, as a running program takes.
+const PASTE_MAX: usize = 16 * 1024;
+
 pub fn paste_clipboard(state: &mut State) -> EventOutcome {
-    // One byte past what the line holds, so a line too long to fit is seen
-    // to be, rather than read in cut to exactly the space there is.
-    let mut buf = [0u8; LINE_MAX + 1];
-    // Stop at the first newline rather than skipping over it. Dropping
-    // newlines glued separate commands into one line, which the next Enter
-    // then ran as a single mangled command.
-    let line = match clipboard_paste_line(&mut buf) {
-        Ok(Some(line)) => line,
-        Ok(None) => {
-            state.scrollback.push_line(b"paste: the clipboard does not hold text");
-            return EventOutcome::Repaint;
-        }
-        Err(_) => return EventOutcome::Idle,
+    let mut buf = vec![0u8; PASTE_MAX];
+    let n = match clipboard_paste(&mut buf) {
+        Ok(n) => n.min(buf.len()),
+        Err(_) => return say(state, b"paste: clipboard unavailable"),
     };
-    let pasted = state.line.paste(line.text);
-    // The input line holds LINE_MAX bytes, so anything longer cannot fit. Say so
-    // instead of leaving a silently shortened command on the prompt.
-    if line.more {
-        state.scrollback.push_line(b"paste: first line only");
-    } else if pasted.full {
-        state.scrollback.push_line(b"paste: line full, clipboard truncated");
+    let (plan, dropped) = plan(&buf[..n], LINE_MAX);
+    if dropped > 0 {
+        let said = alloc::format!("paste: left out {dropped} control or direction marks");
+        state.scrollback.push_line(said.as_bytes());
     }
-    if !pasted.changed {
-        return EventOutcome::Repaint;
+    match plan {
+        Plan::NotText => say(state, b"paste: the clipboard does not hold text"),
+        Plan::Empty => say(state, b"paste: the clipboard holds no text to paste"),
+        Plan::TooLong(at) => {
+            let said = alloc::format!("paste: line {at} is longer than a command; none ran.");
+            say(state, said.as_bytes())
+        }
+        Plan::Lines(lines) => super::paste_lines::ask(state, lines),
+        Plan::Line(line) => {
+            let pasted = state.line.paste(&line);
+            // The input line holds LINE_MAX bytes: say so rather than leave
+            // a silently shortened command on the prompt.
+            if pasted.full {
+                state.scrollback.push_line(b"paste: line full, clipboard truncated");
+            }
+            if pasted.changed {
+                state.history.reset_cursor();
+                state.scrollback.jump_bottom();
+            }
+            EventOutcome::Repaint
+        }
     }
-    state.history.reset_cursor();
+}
+
+fn say(state: &mut State, said: &[u8]) -> EventOutcome {
+    state.scrollback.push_line(said);
     state.scrollback.jump_bottom();
     EventOutcome::Repaint
 }
