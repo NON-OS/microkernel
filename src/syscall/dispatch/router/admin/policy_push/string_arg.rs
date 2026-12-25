@@ -17,10 +17,6 @@
 //! `push_string_arg`: reads up to 63 bytes of UTF-8 from user memory and
 //! applies it to a policy field, an empty value clearing it.
 
-extern crate alloc;
-
-use alloc::vec;
-
 use crate::sys::policy::{push_string, PolicyField};
 use crate::usercopy::{copy_from_user, validate_user_read};
 
@@ -38,11 +34,14 @@ pub(super) fn push_string_arg(field: PolicyField, value_ptr: u64, value_len: usi
     if value_ptr == 0 || validate_user_read(value_ptr, value_len).is_err() {
         return E_FAULT;
     }
-    let mut buf = vec![0u8; value_len];
-    if copy_from_user(value_ptr, &mut buf).is_err() {
+    // The value is held on the stack, at most STR_MAX bytes: it asks the
+    // heap for nothing.
+    let mut held = [0u8; STR_MAX];
+    let buf = &mut held[..value_len];
+    if copy_from_user(value_ptr, buf).is_err() {
         return E_FAULT;
     }
-    let text = match core::str::from_utf8(&buf) {
+    let text = match core::str::from_utf8(buf) {
         Ok(s) => s,
         Err(_) => return E_INVAL,
     };

@@ -18,10 +18,6 @@
 //! built programs and names `register_allowed` denies, and registers the
 //! name and port for the caller.
 
-extern crate alloc;
-
-use alloc::vec;
-
 use crate::capabilities::Capability;
 use crate::process::current_pid;
 use crate::services::registry::{register_endpoint, required_caps, RegError};
@@ -43,11 +39,14 @@ pub fn sys_service_register(name_ptr: u64, name_len: usize, port: u32) -> i64 {
         Some(p) => p,
         None => return ERRNO_PERM,
     };
-    let mut name_buf = vec![0u8; name_len];
-    if crate::usercopy::copy_from_user(name_ptr, &mut name_buf).is_err() {
+    // The name is held on the stack, at most NAME_MAX bytes: it asks the
+    // heap for nothing.
+    let mut held = [0u8; NAME_MAX];
+    let name_buf = &mut held[..name_len];
+    if crate::usercopy::copy_from_user(name_ptr, name_buf).is_err() {
         return ERRNO_FAULT;
     }
-    let name = match core::str::from_utf8(&name_buf) {
+    let name = match core::str::from_utf8(name_buf) {
         Ok(s) => s,
         Err(_) => return ERRNO_INVAL,
     };
