@@ -48,6 +48,12 @@ desktop-dock = ["demo_screen_proofs/desktop-dock"]
 [package.metadata.nonos]
 feature-lanes = ["desktop-dock"]
 
+# tests/brightness_presses holds each pass of the shell to a frame, as the
+# proofs build it (tools/nonos_proofs_affected, opt-level 1); unoptimised,
+# a pass runs some thirty times slower than the shell ships.
+[profile.dev]
+opt-level = 1
+
 [[test]]
 name = "screens"
 path = "tests/screens/main.rs"
