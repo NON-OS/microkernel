@@ -8,7 +8,7 @@ How the command-line tools read the keyboard, take redirects and pipes, stop, an
 
 A tool that reads its input reads the keyboard. The Terminal edits the line and sends it on `Enter`. `Backspace` deletes a character, `Ctrl+U` clears the line and `Ctrl+W` deletes a word.
 
-The keyboard input of a tool has no end in this release. `Ctrl+D` on an empty line prints `^D (end of input is not delivered to this program)`. A program that waits for the end of its input waits until you press `Ctrl+C`, so give it a file instead.
+`Ctrl+D` on an empty line ends the keyboard input of the tool, so a program that waits for the end of its input goes on.
 
 ### Redirects
 
@@ -34,7 +34,7 @@ The Terminal could only hand the file over as keyboard input, and the input of a
 A tool cannot stand on either side of a `|`.
 
 - After a `|`, only ten built-ins read the piped lines: `grep`, `sort`, `uniq`, `cut`, `nl`, `wc`, `head`, `tail`, `tac` and `rev`. In `cat /home/nonos/tools.json | jsonxf`, `cat` runs and the line stops at `jsonxf` with `pipe: jsonxf does not read from a pipe; these do: grep sort uniq cut nl wc head tail tac rev`.
-- Before a `|`, a tool is refused: `tokei /home/nonos | head` prints `tokei: the output of a tool does not feed a pipe; use > file, then the filter on the file`.
+- Before a `|`, a tool is refused: `tokei /home/nonos | head` prints a line that starts with `tokei:` and says that the output of a tool does not feed a pipe, and to use `> file`, then the filter on the file.
 
 Do it in two steps instead:
 
