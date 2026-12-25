@@ -21,6 +21,8 @@
 
 use alloc::vec::Vec;
 
+use nonos_shell::edit::shown::shown as as_shown;
+
 use super::fs_said::{cannot, strerror, told_words, ENOENT};
 
 /// The error line for `dir` when its stat answered `found`: None when it
@@ -46,12 +48,13 @@ pub fn status_words(status: i32) -> &'static [u8] {
     strerror(status)
 }
 
-/// `ls: cannot access '<dir>': <why>`, the directory without its slash.
+/// `ls: cannot access '<dir>': <why>`, the directory without its slash and
+/// as a line shows it.
 #[must_use]
 pub fn cannot_access(dir: &[u8], why: &[u8]) -> Vec<u8> {
     let shown = match dir.strip_suffix(b"/") {
         Some(trimmed) if !trimmed.is_empty() => trimmed,
         Some(_) | None => dir,
     };
-    cannot(b"ls", b"access", shown, why)
+    cannot(b"ls", b"access", &as_shown(shown), why)
 }

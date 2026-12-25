@@ -20,6 +20,8 @@
 
 use alloc::vec::Vec;
 
+use nonos_shell::edit::shown::shown;
+
 use super::ls_date::stamp;
 use super::ls_num::{decimal, human_size, pad_left};
 
@@ -31,9 +33,10 @@ pub struct Row {
     pub writable: bool,
 }
 
+/// The row, its name as a line shows it.
 pub fn long_row(row: &Row, human: bool) -> Vec<u8> {
     let mut line = long_prefix(row, human);
-    line.extend_from_slice(&row.name);
+    line.extend_from_slice(&shown(&row.name));
     line
 }
 

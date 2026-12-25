@@ -55,6 +55,11 @@ pub mod scrollback {
         pub fn push_error(&mut self, line: &[u8]) {
             self.rows.push((true, line.to_vec()));
         }
+
+        /// A directory's row: what comes before its name, then the name.
+        pub fn push_dir_row(&mut self, plain: &[u8], name: &[u8]) {
+            self.rows.push((false, [plain, name].concat()));
+        }
     }
 }
 
@@ -65,5 +70,6 @@ pub mod state {
         pub cwd: super::cwd::Cwd,
         pub owner_pid: u32,
         pub vars: Vec<(Vec<u8>, Vec<u8>)>,
+        pub last_status: i32,
     }
 }

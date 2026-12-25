@@ -18,6 +18,14 @@ pub mod util {
     pub use super::util_is_space::is_space;
 }
 
+/// How the flag errors show a name: the library's own files.
+#[path = "../../nonos_shell/src/edit"]
+pub mod edit {
+    pub mod shown;
+    pub mod width;
+    pub mod width_table;
+}
+
 pub mod command {
     pub use super::flags_inner as flags;
 }

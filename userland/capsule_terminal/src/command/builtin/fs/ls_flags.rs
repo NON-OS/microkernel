@@ -36,7 +36,9 @@ impl LsFlags {
     }
 }
 
-pub fn parse<'a>(argv: &[&'a [u8]]) -> Result<(LsFlags, Vec<&'a [u8]>), u8> {
+/// The flags and operands of `argv`; or the flag word from the first byte
+/// that is no flag of ls, for the error to say that character back.
+pub fn parse<'a>(argv: &[&'a [u8]]) -> Result<(LsFlags, Vec<&'a [u8]>), &'a [u8]> {
     let mut flags = LsFlags::default();
     let mut operands: Vec<&'a [u8]> = Vec::new();
     let mut ended = false;
@@ -49,7 +51,7 @@ pub fn parse<'a>(argv: &[&'a [u8]]) -> Result<(LsFlags, Vec<&'a [u8]>), u8> {
             operands.push(arg);
             continue;
         }
-        for &c in &arg[1..] {
+        for (i, &c) in arg.iter().enumerate().skip(1) {
             match c {
                 b'l' => flags.long = true,
                 b'a' => flags.all = true,
@@ -58,7 +60,7 @@ pub fn parse<'a>(argv: &[&'a [u8]]) -> Result<(LsFlags, Vec<&'a [u8]>), u8> {
                 b'R' => flags.recurse = true,
                 b't' => flags.by_time = true,
                 b'S' => flags.by_size = true,
-                _ => return Err(c),
+                _ => return Err(&arg[i..]),
             }
         }
     }

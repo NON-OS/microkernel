@@ -19,6 +19,7 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::{self, ReadFailed};
+use nonos_shell::edit::shown::shown;
 
 use super::fs_said::{said, strerror, told_words, EIO, ENAMETOOLONG, ENOENT};
 use super::{abspath, pid};
@@ -30,7 +31,8 @@ const MAX_READ: u32 = 256 * 1024;
 const TOO_LARGE: &[u8] = b"File too large, more than 256 KiB";
 
 /// The file `arg` names, whole, for the command `cmd`; or None, with the
-/// line `cmd: <arg>: <why>` said in the words of the errno.
+/// line `cmd: <arg>: <why>` said in the words of the errno, the name as a
+/// line shows it.
 pub(super) fn slurp(state: &mut State, cmd: &[u8], arg: &[u8]) -> Option<Vec<u8>> {
     let path = abspath(state, arg);
     let owner = pid(state);
@@ -44,6 +46,6 @@ pub(super) fn slurp(state: &mut State, cmd: &[u8], arg: &[u8]) -> Option<Vec<u8>
         Err(ReadFailed::Late) => strerror(EIO),
         Err(ReadFailed::Unread(told)) => told_words(told, vfs::errmsg),
     };
-    Output::new(&mut state.scrollback).writeln(&said(cmd, arg, why));
+    Output::new(&mut state.scrollback).writeln(&said(cmd, &shown(arg), why));
     None
 }

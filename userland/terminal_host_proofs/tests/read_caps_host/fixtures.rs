@@ -33,6 +33,7 @@ pub fn state() -> State {
         cwd: Cwd::new(),
         owner_pid: TERMINAL_PID,
         vars: vec![(b"HOME".to_vec(), b"/home/nonos".to_vec())],
+        last_status: 0,
     }
 }
 

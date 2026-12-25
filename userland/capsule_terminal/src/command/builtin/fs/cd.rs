@@ -18,6 +18,7 @@
 //! every tab starts with as /home/nonos, the directory the vfs seeds.
 
 use nonos_app_skeleton::clients::vfs;
+use nonos_shell::edit::shown::shown;
 
 use super::fs_said::{said, strerror, told_words, ENOENT, ENOTDIR};
 use super::{abspath, pid};
@@ -43,5 +44,5 @@ pub fn cd(state: &mut State, argv: &[&[u8]]) {
         Ok(None) => strerror(ENOENT),
         Err(told) => told_words(told, vfs::errmsg),
     };
-    Output::new(&mut state.scrollback).writeln(&said(b"cd", target, why));
+    Output::new(&mut state.scrollback).writeln(&said(b"cd", &shown(target), why));
 }

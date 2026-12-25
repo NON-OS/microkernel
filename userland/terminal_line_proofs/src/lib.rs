@@ -26,7 +26,7 @@ pub mod fmt_u64;
 
 // The command language core of the nonos_shell library (shell_core.rs).
 mod shell_core;
-pub use shell_core::{command, flags, flags_inner, util};
+pub use shell_core::{command, edit, flags, flags_inner, util};
 
 /// `qwen` pure parts and their proofs.
 pub mod qwen;

@@ -23,6 +23,7 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
+use nonos_shell::edit::shown::shown_first;
 
 use super::ls_emit::emit;
 use super::ls_flags::{parse, LsFlags};
@@ -37,9 +38,9 @@ use crate::term::state::State;
 pub fn ls(state: &mut State, argv: &[&[u8]]) {
     let (flags, operands) = match parse(argv) {
         Ok(parsed) => parsed,
-        Err(c) => {
+        Err(rest) => {
             let mut msg = Vec::from(&b"ls: unrecognized option -- "[..]);
-            msg.push(c);
+            msg.extend_from_slice(&shown_first(rest));
             Output::new(&mut state.scrollback).writeln(&msg);
             return;
         }

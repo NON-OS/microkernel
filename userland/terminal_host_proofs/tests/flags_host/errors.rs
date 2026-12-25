@@ -47,3 +47,32 @@ fn parse_usize_rejects_anything_but_digits() {
     assert_eq!(parse_usize(b""), None);
     assert_eq!(parse_usize(b"1x"), None);
 }
+
+/// A flag a command does not know is said back as one whole character, and
+/// one a terminal would act on is said escaped: an operand that only looks
+/// like a flag can never put an escape, or half a character, on the line.
+#[test]
+fn an_unknown_flag_is_said_back_as_one_shown_character() {
+    for (arg, said) in [
+        (&b"-\x1b[2J"[..], &b"rm: unknown flag -^["[..]),
+        (b"-\x07", b"rm: unknown flag -^G"),
+        (b"-\n", b"rm: unknown flag -^J"),
+        ("-é".as_bytes(), "rm: unknown flag -é".as_bytes()),
+        ("-r\u{202E}".as_bytes(), b"rm: unknown flag -<U+202E>"),
+        (b"-\xff\xfe", "rm: unknown flag -\u{FFFD}".as_bytes()),
+        (b"-\xc3", "rm: unknown flag -\u{FFFD}".as_bytes()),
+    ] {
+        let err = parse(&rm_spec(), &[arg]).unwrap_err();
+        assert_eq!(err, said.to_vec(), "{arg:?}");
+        assert!(core::str::from_utf8(&err).is_ok(), "{arg:?}: whole characters");
+    }
+}
+
+/// `--` ends the flags: every word after it is an operand, however it looks.
+#[test]
+fn after_two_dashes_a_flag_like_name_is_an_operand() {
+    let args: [&[u8]; 4] = [b"-r", b"--", b"-rf", b"--"];
+    let p = parse(&rm_spec(), &args).unwrap();
+    assert!(p.has(b'r') && !p.has(b'f'));
+    assert_eq!(p.operands, [&b"-rf"[..], b"--"]);
+}
