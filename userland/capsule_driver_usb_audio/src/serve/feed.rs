@@ -24,8 +24,9 @@ use crate::bind::Speaker;
 use crate::xhci::isoch_out;
 
 /// One batch: what is queued, then silence, so the device's clock does not
-/// stop while the stream runs. isoch_out returns once the batch before has
-/// played, which paces the run loop at the device's rate.
+/// stop while the stream runs. isoch_out returns at once while driver.xhci0
+/// holds fewer than its depth of batches (about 100 ms), then once the
+/// oldest has played, which paces the run loop at the device's rate.
 pub fn feed(play: &mut Play, b: &Bound<Speaker>, buf: &mut [u8]) -> Result<(), i32> {
     let t = b.nic.timing;
     let batch = buf.get_mut(..t.batch_bytes()).ok_or(E_INVAL)?;

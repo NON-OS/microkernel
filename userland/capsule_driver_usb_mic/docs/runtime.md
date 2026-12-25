@@ -35,7 +35,10 @@ started it; a new START begins an empty ring. Nothing is written anywhere.
 
 Spawned once, after the USB hosts and usb_hub0. It looks for a microphone
 every second until one binds, then answers its inbox; while a stream runs
-each batch call waits on the one before, which paces the loop.
+once driver.xhci0 holds its depth of batches (about 100 ms) each batch call
+waits on the oldest, which paces the loop. The first twelve answers after a start are
+dropped: on a fresh endpoint they hold no packets, and after a stop and a
+start they are the batches queued before the stop.
 
 ## Failure model
 
