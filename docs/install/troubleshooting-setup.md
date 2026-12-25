@@ -53,7 +53,7 @@ When a write stops, the Stopped screen names the disk, says whether it has a com
 
 | Log line or message | Meaning |
 |---|---|
-| `[DATA] refused with EIO: MachineKey(...)` ([errno.rs](../../src/syscall/microkernel/data/errno.rs#L50 "line")) | no TPM key, so the [data volume](../overview/glossary-claim-epoch.md#data-volume) stays closed |
+| `[DATA] refused with EIO: MachineKey(...)` ([`src/syscall/microkernel/data/errno.rs:57`](../../src/syscall/microkernel/data/errno.rs#L57 "line")) | no TPM key, so the [data volume](../overview/glossary-claim-epoch.md#data-volume) stays closed |
 | `[DATA] refused with EIO: Unopenable` | the boot state changed since the volume was made, and the kernel will not format over it ([Update](update.md)) |
 | `[DATA] live boot:` and `no volume in memory` ([session.rs](../../src/fs/blockfs_volume/session.rs#L48 "live")) | a boot from the stick with too little free memory for the data volume in RAM |
 | `[VFS] refused persist: amnesic boot (pid N)` ([persist_said.rs](../../userland/capsule_vfs/src/server/handlers/persist_said.rs#L58 "amnesic")) | the Mode step chose Amnesic, so nothing is kept; the program with that pid asked to keep a file, and its next refusals are counted, the count said at the 100th and each power of ten on |

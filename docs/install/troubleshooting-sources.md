@@ -51,7 +51,7 @@ section by section.
   - `[DATA] no machine key` and `MachineKey`: `open_machine_volume` in [`src/fs/blockfs_volume/open_machine.rs:36-40`](../../src/fs/blockfs_volume/open_machine.rs#L36-L40 "open_machine_volume").
   - `Unopenable`, and `[DATA] formatted a volume of` on the console: `mount_or_format` in [`src/fs/blockfs_volume/mount_or_format.rs:76-80`](../../src/fs/blockfs_volume/mount_or_format.rs#L76-L80 "Unopenable").
   - The live boot line: `LEAST` in [`src/fs/blockfs_volume/session.rs:37-47`](../../src/fs/blockfs_volume/session.rs#L37-L47 "LEAST").
-  - The `refused with EIO` lines on the console: `ERRNO_IO` in [`src/syscall/microkernel/data/errno.rs:53-56`](../../src/syscall/microkernel/data/errno.rs#L53-L56 "ERRNO_IO").
+  - The `refused with EIO` lines on the console: `ERRNO_IO` in [`src/syscall/microkernel/data/errno.rs:62-65`](../../src/syscall/microkernel/data/errno.rs#L62-L65 "ERRNO_IO").
   - The amnesic refusal: `require_persistent` in [`userland/capsule_vfs/src/server/handlers/persist_gate.rs:40-47`](../../userland/capsule_vfs/src/server/handlers/persist_gate.rs#L40-L47 "require_persistent").
 
 ## See also
