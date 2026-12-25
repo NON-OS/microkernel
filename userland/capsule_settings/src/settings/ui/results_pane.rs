@@ -38,28 +38,28 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, scroll: u32, view_w: u32, view
     let (card_x, row_h, px) = (m.pane_pad_x, m.row_h, m.note_px);
     let card_w = view_w.saturating_sub(card_x * 2);
     let query = as_str(state.search.text.as_slice());
-    let n = results::count(query);
+    let (n, band) = (results::count(query), results_head::height_for(state));
     results_head::paint(fb, query, n, m.pane_pad_top as i32 - scroll as i32);
     let head = if n == 0 { "No matches" } else { "Matching settings" };
-    let at = Rect { x: card_x, y: card_y(), w: card_w, h: card_h(n) };
+    let at = Rect { x: card_x, y: card_y(band), w: card_w, h: card_h(n) };
     Card::new().title(head).draw(&mut Scrolled::new(fb, scroll), at);
     if n == 0 {
-        let top = text::centre_top(row_y(0), row_h, px);
+        let top = text::centre_top(row_y(0, band), row_h, px);
         let muted = roles().muted;
         text::left(&mut Scrolled::new(fb, scroll), card_x + m.card_pad_x, top, EMPTY, muted, px);
         return;
     }
     for i in 0..n {
-        let sy = row_y(i) as i32 - scroll as i32;
+        let sy = row_y(i, band) as i32 - scroll as i32;
         if sy >= view_h as i32 || sy + row_h as i32 <= 0 {
             continue;
         }
         let Some((section, _, label)) = results::at(query, i) else { continue };
-        let at = Rect { x: card_x, y: row_y(i), w: card_w, h: row_h };
+        let at = Rect { x: card_x, y: row_y(i, band), w: card_w, h: row_h };
         let look = look(state, |t| t == Target::Result(i), i == state.search.cursor);
         results_row::paint(fb, label, section, scroll, at, look);
         if i + 1 < n {
-            row::hairline(fb, scroll, card_x, card_w, row_y(i), row_h);
+            row::hairline(fb, scroll, card_x, card_w, row_y(i, band), row_h);
         }
     }
 }

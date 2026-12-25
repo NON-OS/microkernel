@@ -22,9 +22,9 @@ use nonos_toolkit::widgets::State as Look;
 use crate::settings::state::{searching, view_h, State};
 
 use super::bytes::as_str;
-use super::hover::target_at;
-use super::results;
+use super::hover::{target_at, Found};
 use super::target::Target;
+use super::{results, results_head};
 
 /// The look the pointer gives a widget, where `mine` says which targets are
 /// its own. Only a widget under the hover asks the pointer, so a paint walks
@@ -43,8 +43,9 @@ pub fn look(state: &State, mine: impl Fn(Target) -> bool, focused: bool) -> Look
     Look { focused, ..pointed(state, mine) }
 }
 
-/// The result count while a search is on screen, which turns the pane's
-/// targets into result rows.
-pub fn found(state: &State) -> Option<usize> {
-    searching(state).then(|| results::count(as_str(state.search.text.as_slice())))
+/// The result count and the head above them while a search is on screen,
+/// which turns the pane's targets into result rows.
+pub fn found(state: &State) -> Option<Found> {
+    let count = || results::count(as_str(state.search.text.as_slice()));
+    searching(state).then(|| Found { count: count(), head: results_head::height_for(state) })
 }
