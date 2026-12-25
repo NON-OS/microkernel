@@ -41,7 +41,7 @@ pub fn sys_obj_new(kind: u64, dst: u64) -> i64 {
     done((|| {
         let kind = kind_of(kind)?;
         let c = who()?;
-        calls::make(c, kind, h(dst)?).map(|_| 0).map_err(|e| match e {
+        calls::make(&c, kind, h(dst)?).map(|_| 0).map_err(|e| match e {
             calls::MakeFail::Refused(e) => make(e),
             calls::MakeFail::NoMemory => ERRNO_NOMEM,
         })
@@ -54,7 +54,7 @@ pub fn sys_obj_new(kind: u64, dst: u64) -> i64 {
 pub fn sys_ep_send(ep: u64, msg: u64, len: u64, cap: u64) -> i64 {
     done((|| {
         let (c, ep, m, cap) = (who()?, h(ep)?, take(msg, len)?, h(cap)?);
-        calls::send(c, ep, m, false, cap).map(|_| 0).map_err(|e| fail(e, false))
+        calls::send(&c, ep, m, false, cap).map(|_| 0).map_err(|e| fail(e, false))
     })())
 }
 
@@ -65,7 +65,7 @@ pub fn sys_ep_call(ep: u64, msg: u64, len: u64, reply: u64, rlen: u64, cap: u64)
     done((|| {
         let (c, ep, m, cap) = (who()?, h(ep)?, take(msg, len)?, h(cap)?);
         writable(reply, rlen)?;
-        match calls::send(c, ep, m, true, cap).map_err(|e| fail(e, false))? {
+        match calls::send(&c, ep, m, true, cap).map_err(|e| fail(e, false))? {
             Some(g) => give(&g.d.msg, reply, rlen),
             None => Err(fail(calls::Fail::Cancelled, false)),
         }
@@ -80,8 +80,8 @@ pub fn sys_ep_receive(ep: u64, buf: u64, len: u64, info: u64, timeout_ns: u64) -
         writable(buf, len)?;
         let land = info_in(info)?;
         let (until, polled) = deadline(timeout_ns);
-        let g = received(c, ep, land, until, polled)?;
-        hand_over(c, ep, g, info, buf, len)
+        let g = received(&c, ep, land, until, polled)?;
+        hand_over(&c, ep, g, info, buf, len)
     })())
 }
 
@@ -98,16 +98,16 @@ pub fn sys_ep_reply_receive(ep: u64, msg: u64, len: u64, buf: u64, blen: u64, in
             }
             None => 0,
         };
-        calls::reply(c, m).map_err(|e| fail(e, false))?;
+        calls::reply(&c, m).map_err(|e| fail(e, false))?;
         let Some(ep) = ep else { return Ok(0) };
-        let g = received(c, ep, land, None, false)?;
-        hand_over(c, ep, g, info, buf, blen)
+        let g = received(&c, ep, land, None, false)?;
+        hand_over(&c, ep, g, info, buf, blen)
     })())
 }
 
 /// `notify(n, bits)`: OR bits into a notification.
 pub fn sys_ntf_signal(n: u64, bits: u64) -> i64 {
-    done((|| calls::signal(who()?, h(n)?, bits).map(|()| 0).map_err(|e| fail(e, false)))())
+    done((|| calls::signal(&who()?, h(n)?, bits).map(|()| 0).map_err(|e| fail(e, false)))())
 }
 
 /// `wait(n, timeout_ns, out)`: take and clear the pending bits, written as
@@ -120,7 +120,7 @@ pub fn sys_ntf_wait(n: u64, timeout_ns: u64, out: u64) -> i64 {
         }
         writable(out, 8)?;
         let (until, polled) = deadline(timeout_ns);
-        let bits = waited(c, n, until, polled)?;
-        hand_bits(c, n, bits, out)
+        let bits = waited(&c, n, until, polled)?;
+        hand_bits(&c, n, bits, out)
     })())
 }

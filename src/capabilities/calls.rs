@@ -48,29 +48,32 @@ pub enum Fail {
     NoMemory,
 }
 
-/// Who is calling: the process table pid, its key, and the thread.
-#[derive(Clone, Copy, Debug)]
+/// Who is calling: the process table pid, its key, the thread, and the
+/// record of the thread, held for the call so a wait can see the thread
+/// ending without looking it up again.
+#[derive(Clone)]
 pub struct Caller {
     pub group: Pid,
     pub key: usize,
     pub tid: Pid,
+    pub me: alloc::sync::Arc<crate::process::nonos_core::ProcessControlBlock>,
 }
 
 fn no_table() -> Fail {
     Fail::Refused(Refused::Ipc(super::core::ipc::IpcError::NoCaller))
 }
 
-fn ended(tid: Pid) -> bool {
+/// Whether the calling thread is ending: its record, held since the call
+/// began, says so whether or not the process table still holds it.
+fn ended(c: &Caller) -> bool {
     use crate::process::core::ProcessState;
-    crate::process::nonos_core::PROCESS_TABLE.find_by_pid(tid).is_none_or(|pcb| {
-        matches!(*pcb.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_))
-    })
+    matches!(*c.me.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_))
 }
 
 /// Wake whom `went` names, then wait for the call to finish if it blocked.
 /// `deadline` is in milliseconds of `time::timestamp_millis`; None waits
 /// until the call ends.
-fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Got>, Fail> {
+fn settle(c: &Caller, went: Went, deadline: Option<u64>) -> Result<Option<Got>, Fail> {
     wake(went.wake);
     if let Now::Done(d) = went.now {
         return Ok(d);
@@ -85,7 +88,7 @@ fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Got>, F
             Polled::Pending => {}
         }
         let t = crate::time::timestamp_millis();
-        let out = ended(c.tid);
+        let out = ended(c);
         if out || deadline.is_some_and(|d| t >= d) {
             return match with(|h| give_up(h, c.group, c.key, c.tid)) {
                 Some(Polled::Done(d)) => Ok(d),
@@ -103,7 +106,13 @@ fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Got>, F
 
 /// `send` (`call` false) or `call`, carrying the capability at `cap`
 /// unless it is 0; a call returns the reply.
-pub fn send(c: Caller, ep: Handle, msg: Msg, call: bool, cap: Handle) -> Result<Option<Got>, Fail> {
+pub fn send(
+    c: &Caller,
+    ep: Handle,
+    msg: Msg,
+    call: bool,
+    cap: Handle,
+) -> Result<Option<Got>, Fail> {
     let went = with(|h| rendezvous::send(h, c.group, c.key, c.tid, ep, msg, call, cap))
         .ok_or_else(no_table)?;
     settle(c, went.map_err(Fail::Refused)?, None)
@@ -111,28 +120,28 @@ pub fn send(c: Caller, ep: Handle, msg: Msg, call: bool, cap: Handle) -> Result<
 
 /// `receive`, waiting until `deadline` (None: until a message comes); a
 /// capability sent with the message lands in `land` (0 takes none).
-pub fn receive(c: Caller, ep: Handle, land: Handle, deadline: Option<u64>) -> Result<Got, Fail> {
+pub fn receive(c: &Caller, ep: Handle, land: Handle, deadline: Option<u64>) -> Result<Got, Fail> {
     let went =
         with(|h| rendezvous::receive(h, c.group, c.key, c.tid, ep, land)).ok_or_else(no_table)?;
     settle(c, went.map_err(Fail::Refused)?, deadline)?.ok_or(Fail::Cancelled)
 }
 
 /// `reply` to the call the process took.
-pub fn reply(c: Caller, msg: Msg) -> Result<(), Fail> {
+pub fn reply(c: &Caller, msg: Msg) -> Result<(), Fail> {
     let to = with(|h| rendezvous::reply(h, c.group, c.key, c.tid, msg)).ok_or_else(no_table)?;
     wake(to.map_err(Fail::Refused)?);
     Ok(())
 }
 
 /// `signal` bits on a notification.
-pub fn signal(c: Caller, n: Handle, bits: u64) -> Result<(), Fail> {
+pub fn signal(c: &Caller, n: Handle, bits: u64) -> Result<(), Fail> {
     let woken = with(|h| notice::signal(h, c.group, c.key, c.tid, n, bits)).ok_or_else(no_table)?;
     wake(woken.map_err(Fail::Refused)?);
     Ok(())
 }
 
 /// `wait` on a notification until bits are pending or `deadline` passes.
-pub fn wait(c: Caller, n: Handle, deadline: Option<u64>) -> Result<u64, Fail> {
+pub fn wait(c: &Caller, n: Handle, deadline: Option<u64>) -> Result<u64, Fail> {
     loop {
         let (got, token) = with(|h| {
             if !super::core::room::room_wait(h, c.group, c.tid, n) {
@@ -148,7 +157,7 @@ pub fn wait(c: Caller, n: Handle, deadline: Option<u64>) -> Result<u64, Fail> {
         }
         let bits = got.map_err(Fail::Refused)?;
         let t = crate::time::timestamp_millis();
-        let out = ended(c.tid);
+        let out = ended(c);
         if bits != 0 || out || deadline.is_some_and(|d| t >= d) {
             with(|h| h.waits.unlist(c.tid));
             return match (bits, out) {
@@ -174,7 +183,7 @@ pub enum MakeFail {
 
 /// Make an endpoint or notification; its root capability goes in `dst`.
 /// The room comes first, under the same lock, so the make cannot run out.
-pub fn make(c: Caller, kind: u8, dst: Handle) -> Result<u64, MakeFail> {
+pub fn make(c: &Caller, kind: u8, dst: Handle) -> Result<u64, MakeFail> {
     with(|h| {
         if !super::core::room::room(h, c.group) {
             return Err(MakeFail::NoMemory);
