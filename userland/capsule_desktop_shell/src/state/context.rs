@@ -23,6 +23,9 @@ pub struct Context {
     pub links: crate::state::ctx::links::Links,
     pub width: u32,
     pub height: u32,
+    /// Output 0's size while the displays are extended, None otherwise
+    /// (`state/main_display.rs`); `main()` reads it.
+    pub main: Option<(u32, u32)>,
     /// Drawing pixels per logical pixel, in quarters (`state::scale`).
     pub scale: u32,
     pub stride: u32,
@@ -95,4 +98,19 @@ pub struct Context {
     pub palette: crate::render::palette::ShellPalette,
     /// The logo scaled to the sizes it is drawn at (`ctx/logo_kept.rs`).
     pub logo: core::cell::RefCell<crate::state::ctx::logo_kept::LogoKept>,
+}
+
+impl Context {
+    /// The width and height of the display the bar is on.
+    pub fn main(&self) -> (u32, u32) {
+        crate::state::main_display::main_size(self.main, (self.width, self.height))
+    }
+
+    /// Take `main` as the main display, and the scale the shell draws at
+    /// from it: a taller second display beside it leaves the bar as it was.
+    pub fn set_main(&mut self, main: Option<(u32, u32)>) {
+        self.main = main;
+        let (w, h) = self.main();
+        self.scale = crate::state::scale::quarters_for(w, h);
+    }
 }

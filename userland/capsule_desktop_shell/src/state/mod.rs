@@ -44,6 +44,7 @@ pub mod lid;
 pub mod live_prompt;
 pub mod lock;
 pub mod login_terminal;
+pub mod main_display;
 pub mod menubar;
 pub mod notify;
 pub mod open_arg;

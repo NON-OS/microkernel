@@ -22,8 +22,10 @@
 use nonos_libc::slice::debug_held::debug_line_if_held;
 
 use super::reshape::{reshape, Surfaces};
+use crate::compositor_client::output_rects::output_rects;
 use crate::compositor_client::{push_damage_commit, push_scene_submit, query_display_info};
 use crate::setup::prime::{overlay, register};
+use crate::state::main_display::main_of;
 use crate::state::Context;
 
 /// The compositor and the memory system as the booted shell has them.
@@ -63,6 +65,10 @@ pub fn follow(ctx: &mut Context) {
         return;
     }
     let from = (ctx.width, ctx.height);
+    // Output 0's part of the new canvas before the new frame is painted, so
+    // the bar is drawn on it; the old kept if the desktop stays.
+    let main = read_main(ctx, (canvas.0, canvas.1));
+    let was = core::mem::replace(&mut ctx.main, main);
     match follow_to(ctx, canvas) {
         Ok(()) => {
             ctx.readings.canvas.followed();
@@ -70,11 +76,20 @@ pub fn follow(ctx: &mut Context) {
             after(ctx);
         }
         Err(e) => {
+            ctx.main = was;
             if ctx.readings.canvas.refused(canvas) {
                 say(b"[SHELL] desktop stays ", from, b", not ", (canvas.0, canvas.1), e.as_bytes());
             }
         }
     }
+}
+
+/// Output 0's size on a `canvas` while the displays are extended
+/// (state/main_display.rs); None mirrored, alone, or not answered.
+pub fn read_main(ctx: &mut Context, canvas: (u32, u32)) -> Option<(u32, u32)> {
+    let rid = ctx.issue_request_id();
+    let rects = output_rects(ctx.ports.compositor_port, rid)?;
+    main_of(&rects, canvas)
 }
 
 fn follow_to(ctx: &mut Context, canvas: (u32, u32, u32)) -> Result<(), &'static str> {

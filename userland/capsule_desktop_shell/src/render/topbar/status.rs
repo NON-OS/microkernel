@@ -35,7 +35,7 @@ use crate::state::indicators::{battery, battery_text};
 use crate::state::Context;
 
 pub(super) fn status(ctx: &Context) {
-    let bar = menubar_rect(ctx.width);
+    let bar = menubar_rect(ctx.main().0);
     // Read once a second by the tick (refresh_clock), not here: the chrome is
     // painted on every menu hover and press, and each paint asked the DHCP
     // client, on the shell's only thread, which waits while it gets an address.
