@@ -104,6 +104,12 @@ another machine, is refused: build it again. A machine whose Setup answered
 refuses the same way ([`userland/nonos_dev/src/start.rs:80`](../../userland/nonos_dev/src/start.rs#L80 "Installed software")); answer `Also software installed here` (step 13 of
 [First boot](../install/first-boot.md)). The boot log says which of the two it was.
 
+If the app is refused something you can grant, the Terminal says so when the app
+ends, names what the app wanted, and gives the `nonos dev grant` and `nonos dev
+confirm` commands that allow it; if the manifest does not list that phrase under
+`may ask for`, it says to add it there and build again
+([dev_refused.rs:88](../../userland/capsule_terminal/src/jobs/dev_refused.rs#L88 "said")).
+
 ## Grant it more
 
 ```
