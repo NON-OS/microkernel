@@ -23,7 +23,8 @@
 use nonos_app_skeleton::{
     KEY_DOWN, KEY_END, KEY_ENTER, KEY_HOME, KEY_LEFT, KEY_PAGE_DOWN, KEY_RIGHT, KEY_UP,
 };
-use nonos_policy_proto::apps::OPTIONAL;
+use nonos_policy_proto::apps::routes::{with_route, NYM as APP_NYM, TOR as APP_TOR};
+use nonos_policy_proto::apps::{BROWSER, OPTIONAL, STORE, WALLET};
 use nonos_policy_proto::Field;
 use nonos_toolkit::font::ttf::text_scale;
 use settings_screen_proofs::settings::schema::{field_count, Slot};
@@ -32,6 +33,7 @@ use settings_screen_proofs::settings::state::status::StatusKind;
 use settings_screen_proofs::settings::state::{
     current_slot, store_value, view_h, FieldValue, State,
 };
+use settings_screen_proofs::settings::ui::app_route_row::{route_words, SHORT};
 use settings_screen_proofs::settings::ui::scroll::cursor_rect;
 use settings_screen_proofs::settings::ui::spoken::{
     connection_line, focused_line, page_lines, status_line, UNREAD,
@@ -181,8 +183,31 @@ fn the_control_under_the_cursor_says_its_keys_and_its_place() {
         let line = focused_line(&s).unwrap();
         plain(&line);
         let name = core::str::from_utf8(app.name).unwrap();
-        assert!(line.starts_with(&format!("{name}: System default. ")), "{line}");
+        assert!(line.starts_with(&format!("{name}: Default: Nym. ")), "{line}");
         assert!(line.ends_with(&format!("{} of {n}", i + 3)), "{line}");
+    }
+}
+
+/* Each app says the network it leaves through: its own, or the default of
+ * the system by name, as the network it will take. */
+#[test]
+fn each_app_says_the_network_it_leaves_through() {
+    let mut s = known(1);
+    let own = with_route(with_route(0, BROWSER, APP_TOR), WALLET, APP_NYM);
+    store_value(&mut s, Field::AppRoutes, FieldValue::U64(own));
+    let said = |s: &State, bit| route_words(s, bit).unwrap();
+    assert_eq!((said(&s, BROWSER), said(&s, WALLET)), ("Tor".into(), "Nym mixnet".into()));
+    assert_eq!(said(&s, STORE), "Default: Nym");
+    store_value(&mut s, Field::NetworkRoute, FieldValue::U8(nonos_policy_proto::route::TOR));
+    assert_eq!(said(&s, STORE), "Default: Tor", "the default as it is now");
+    assert_eq!(said(&s, BROWSER), "Tor", "its own stays its own");
+    store_value(&mut s, Field::NetworkRoute, FieldValue::Unknown);
+    assert_eq!(said(&s, STORE), "System default", "a default not read is not named");
+    store_value(&mut s, Field::AppRoutes, FieldValue::Unknown);
+    assert_eq!(route_words(&s, STORE), None);
+    for (short, long) in SHORT.iter().zip(nonos_policy_proto::route::ROUTE_LABELS) {
+        assert!(long.starts_with(short.as_bytes()), "{short} in the order of the stored byte");
+        assert!(format!("Default: {short}").len() <= "System default".len() + 1);
     }
 }
 
