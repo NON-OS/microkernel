@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A key while a menu is open: Esc closes the menu bar's drop-down or the
-//! desktop's right-click menu, and any other key is swallowed.
+//! desktop's right-click menu, the arrows, Home, End, Enter and Space work
+//! the menu bar's (menubar_key.rs), and any other key is swallowed.
 
 use crate::render::{desktop_menu, menubar_menu};
 use crate::server::repaint::{repaint, repaint_dropdown, repaint_part};
@@ -33,6 +34,8 @@ pub(super) fn menu_key(ctx: &mut Context, code: u32) -> bool {
     }
     if code == KEY_ESC {
         close_menus(ctx);
+    } else if ctx.menubar.open.is_some() {
+        super::menubar_key::key(ctx, code);
     }
     true
 }
@@ -45,6 +48,7 @@ pub(crate) fn close_menus(ctx: &mut Context) {
     let desk = ctx.desk_ui.desktop_menu.map(|_| desktop_menu::reach(ctx));
     ctx.menubar.open = None;
     ctx.menubar.pointer = Pointer::new();
+    ctx.menubar.key_row = None;
     ctx.desk_ui.desktop_menu = None;
     ctx.desk_ui.menu_pointer = Pointer::new();
     ctx.desk_ui.menu_target = None;

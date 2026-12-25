@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The chords the input router hands the shell over whatever window has
-//! focus: Ctrl+Alt+Esc, Ctrl+Alt+T, Alt+Tab, Super+L and Super+Space.
+//! focus: Ctrl+Alt+Esc, Ctrl+Alt+T, Alt+Tab, Super+L and Super+Space (the
+//! Launchpad, or with no dock the menu bar opened to the keyboard).
 
 use crate::server::handlers::escape_chord as escape;
 use crate::server::handlers::switch_key;
@@ -41,10 +42,15 @@ pub(super) fn chord(ctx: &mut Context, kind: u16, code: u32, flags: u16) -> bool
         return true;
     }
     if escape::is_launchpad_chord(kind, code, flags) {
-        // The Launchpad is that of the dock; without it the chord does nothing.
+        // The Launchpad is that of the dock; without it the chord opens the
+        // menu bar to the keyboard, its Go menu the apps a Launchpad would show.
         #[cfg(feature = "desktop-dock")]
         if !held {
             crate::server::handlers::spotlight_toggle::toggle(ctx);
+        }
+        #[cfg(not(feature = "desktop-dock"))]
+        if !held {
+            crate::server::handlers::menubar_key::toggle(ctx);
         }
         return true;
     }

@@ -61,5 +61,15 @@ pub fn paint(ctx: &Context) {
         return;
     };
     let rows = items(ctx, index, true);
-    draw(&mut surface(ctx), Menu::new(&rows), at(ctx, index, &rows), &ctx.menubar.pointer);
+    match ctx.menubar.key_row {
+        None => {
+            draw(&mut surface(ctx), Menu::new(&rows), at(ctx, index, &rows), &ctx.menubar.pointer)
+        }
+        // Reached by the arrow keys: lit and ringed, the pointer's lighting
+        // set aside until it moves.
+        Some(row) => {
+            let keyed = Menu::new(&rows).hovered(Some(row)).focused(Some(row));
+            keyed.draw(&mut surface(ctx), at(ctx, index, &rows));
+        }
+    }
 }

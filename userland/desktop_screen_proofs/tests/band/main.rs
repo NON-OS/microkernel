@@ -49,6 +49,8 @@ use desktop_screen_proofs::render::{
     desktop_icons, desktop_menu, menubar_menu, paint_chrome, toasts, topbar, Changed,
 };
 use desktop_screen_proofs::server::handlers::menubar_click;
+#[cfg(not(feature = "desktop-dock"))]
+use desktop_screen_proofs::server::handlers::menubar_key;
 use desktop_screen_proofs::server::repaint::{
     repaint, repaint_dropdown, repaint_part, repaint_strip, repaint_tip,
 };
@@ -57,6 +59,14 @@ use desktop_screen_proofs::state::toast::UptimeMs;
 use desktop_screen_proofs::state::{track_window_opened, Context, NotifyLevel, LAUNCHER_APPS};
 use desktop_screen_proofs::vfs_client::Entry;
 use nonos_libc::scene::{set, Scene};
+
+/// The arrow keys' codes, as app_skeleton names them (input/keys.rs).
+#[cfg(not(feature = "desktop-dock"))]
+const KEY_UP: u32 = 0x1201;
+#[cfg(not(feature = "desktop-dock"))]
+const KEY_DOWN: u32 = 0x1202;
+#[cfg(not(feature = "desktop-dock"))]
+const KEY_RIGHT: u32 = 0x1204;
 
 /// The uptime of the `demo_screen_proofs` libc shim.
 const NOW: i64 = 8_049_000;
@@ -262,6 +272,26 @@ fn walk(ctx: &mut Context, b: &mut Backings, w: u32, h: u32) -> usize {
             }
             walk.check(ctx, &format!("drop-down {title} lit at {x},{y}"));
         }
+    }
+    // The menu bar by keys: each title in turn, and each row of it ringed.
+    #[cfg(not(feature = "desktop-dock"))]
+    {
+        let was = menubar_menu::reach(ctx);
+        ctx.menubar.open = None;
+        repaint_dropdown(ctx, was);
+        walk.check(ctx, "the drop-down closed before the keys");
+        menubar_key::toggle(ctx);
+        walk.check(ctx, "Super+Space opened the first title by keys");
+        for t in 0..5 {
+            for n in 0..6 {
+                menubar_key::key(ctx, KEY_DOWN);
+                walk.check(ctx, &format!("title {t} row step {n} by keys"));
+            }
+            menubar_key::key(ctx, KEY_RIGHT);
+            walk.check(ctx, &format!("the title after {t} by keys"));
+        }
+        menubar_key::key(ctx, KEY_UP);
+        walk.check(ctx, "Up by keys");
     }
     toasts_up(ctx, 2);
     walk.check(ctx, "two toasts put up over the open drop-down");
