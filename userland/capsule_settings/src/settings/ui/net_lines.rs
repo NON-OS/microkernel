@@ -21,6 +21,7 @@
 //! being cut at any text size, and the walker, the painter and the hit test
 //! keep one height for the list.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_toolkit::design::scale::scale;
@@ -76,26 +77,48 @@ pub fn name(state: &State, i: usize) -> &str {
 }
 
 /// What a screen reader says for network `i`: its name, its note, and
-/// whether it is the one joined.
-pub fn spoken(state: &State, i: usize, out: &mut ValBuf) {
-    out.push_str(name(state, i));
-    out.push_str(", ");
-    note(state, i, out);
+/// whether it is the one joined. Longer than a row's value can hold, so
+/// it is a `String`, never cut.
+pub fn spoken(state: &State, i: usize) -> String {
+    let mut note_words = ValBuf::new();
+    note(state, i, &mut note_words);
+    let mut out = String::from(name(state, i));
+    out.push_str(". ");
+    out.push_str(note_words.as_str());
     if joined(state, i) {
-        out.push_str(", connected");
+        out.push_str(". Connected");
+    }
+    out
+}
+
+/// Said of a network anyone can join, which nothing encrypts.
+pub const OPEN: &str = "Not protected: others nearby can see what you send";
+/// Said of a protected network not saved here.
+pub const NEEDS_PASSWORD: &str = "Needs a password";
+pub const SAVED: &str = "Saved";
+
+/// Whether a password is needed, or that none protects it: "Saved" for one
+/// kept here, which joins with what was kept, and the warning for an open
+/// one, saved or not.
+pub fn guard(saved: bool, secured: bool) -> (Option<&'static str>, Option<&'static str>) {
+    match (saved, secured) {
+        (true, true) => (Some(SAVED), None),
+        (true, false) => (Some(SAVED), Some(OPEN)),
+        (false, true) => (None, Some(NEEDS_PASSWORD)),
+        (false, false) => (None, Some(OPEN)),
     }
 }
 
-/// "Saved", "Secured" or "Open", and the signal in words.
+/// The signal in words, then whether a password is needed: "Strong
+/// signal. Needs a password", "Weak signal. Not protected: ...".
 pub fn note(state: &State, i: usize, out: &mut ValBuf) {
     let net = state.wifi_networks[i];
-    out.push_str(match (state.wifi.is_saved(net.ssid()), net.secured) {
-        (true, _) => "Saved",
-        (false, true) => "Secured",
-        (false, false) => "Open",
-    });
-    out.push_str(", ");
     out.push_str(signal_words(net.signal));
+    let (saved, rest) = guard(state.wifi.is_saved(net.ssid()), net.secured);
+    for part in [saved, rest].into_iter().flatten() {
+        out.push_str(". ");
+        out.push_str(part);
+    }
 }
 
 pub fn body_px() -> f32 {

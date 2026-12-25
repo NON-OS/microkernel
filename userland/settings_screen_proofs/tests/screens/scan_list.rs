@@ -63,20 +63,18 @@ fn scanned(step: u8) -> State {
 }
 
 fn spoken(s: &State, i: usize) -> String {
-    let mut out = ValBuf::new();
-    net_lines::spoken(s, i, &mut out);
-    out.as_str().into()
+    net_lines::spoken(s, i)
 }
 
 /// What is spoken for each row as Down walks the list.
 fn said_in_words() {
     let mut s = scanned(1);
     let want = [
-        "Home, Saved, strong signal",
-        "Riverside Library Public Wi-Fi, Secured, fair signal",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW, Secured, fair signal",
-        "Station Cafe, Open, weak signal",
-        "Network with no name shown, Secured, strong signal",
+        "Home. Strong signal. Saved",
+        "Riverside Library Public Wi-Fi. Good signal. Needs a password",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Good signal. Needs a password",
+        "Station Cafe. Weak signal. Not protected: others nearby can see what you send",
+        "Network with no name shown. Strong signal. Needs a password",
     ];
     for (i, w) in want.iter().enumerate() {
         assert_eq!(s.wifi_cursor, i);
@@ -88,16 +86,16 @@ fn said_in_words() {
     assert_eq!(
         words,
         [
-            "weak signal",
-            "weak signal",
-            "weak signal",
-            "fair signal",
-            "fair signal",
-            "strong signal",
-            "strong signal",
-            "strong signal",
-            "strong signal",
-            "strong signal",
+            "Weak signal",
+            "Weak signal",
+            "Weak signal",
+            "Good signal",
+            "Good signal",
+            "Strong signal",
+            "Strong signal",
+            "Strong signal",
+            "Strong signal",
+            "Strong signal",
         ]
     );
 }

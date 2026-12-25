@@ -31,10 +31,9 @@ pub(super) fn apply(state: &mut State, answer: Answer) {
         Answer::Scanned { nets, count, outcome, stats } => {
             let count = count.min(state.wifi_networks.len());
             state.wifi_networks[..count].copy_from_slice(&nets[..count]);
-            // Strongest signal first, so the most reachable networks head the list
-            // once the driver reports real RSSI.
-            state.wifi_networks[..count].sort_unstable_by(|a, b| b.signal.cmp(&a.signal));
             state.wifi_network_count = count;
+            // Saved first, then the strongest (order.rs).
+            super::order::order(state);
             state.wifi_scan = WifiScan::Done(outcome);
             state.wifi_diag.stats = stats;
             if state.wifi_cursor >= count {

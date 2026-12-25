@@ -50,11 +50,15 @@ pub fn weak(signal: u8) -> bool {
 }
 
 /// The signal said in words, from the bars it lights, so the words and the
-/// bars never disagree: three or four is strong, two fair, one or none weak.
+/// bars never disagree: three or four is strong, two good, one or none weak.
 pub fn signal_words(signal: u8) -> &'static str {
     match lit(signal) {
-        3.. => "strong signal",
-        2 => "fair signal",
-        _ => "weak signal",
+        3.. => STRONG,
+        2 => GOOD,
+        _ => WEAK,
     }
 }
+
+pub const STRONG: &str = "Strong signal";
+pub const GOOD: &str = "Good signal";
+pub const WEAK: &str = "Weak signal";
