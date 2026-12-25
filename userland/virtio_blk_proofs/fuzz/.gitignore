@@ -1,4 +1,7 @@
 target/
-corpus/
+corpus/*
+!corpus/virtio_blk_used/
+corpus/virtio_blk_used/*
+!corpus/virtio_blk_used/hostile-*
 artifacts/
 coverage/
