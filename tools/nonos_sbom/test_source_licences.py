@@ -58,6 +58,9 @@ class Rules(unittest.TestCase):
         self.assertIn("ZPL-2.1", spdx.ids("Zope Public License (ZPL) Version 2.1\nA copyright notice accompanies this license."))
         self.assertIn("LLVM-exception", spdx.ids("---- LLVM Exceptions to the Apache 2.0 License ----"))
         self.assertNotIn("curl", spdx.ids(MIT))
+        unicode = ("UNICODE LICENSE V3\nPermission is hereby granted, free of charge, to any person obtaining a "
+                   "copy of data files and any associated documentation")
+        self.assertEqual(spdx.ids(unicode), {"Unicode-3.0"})
 
     def test_a_notice_names_or_later_and_a_full_text_does_not(self):
         self.assertEqual(spdx.ids(LATER), {"GPL-2.0-or-later"})
@@ -137,6 +140,11 @@ class Toolchain(unittest.TestCase):
         self.assertEqual(len(bad), 4, bad)
         self.assertIn("n: no source given", bad[0])
         self.assertIn("x: no line in toolchain.txt", bad[1])
+
+    def test_a_source_not_in_the_store_is_named(self):
+        bad, _ = sl.check_toolchain({"a": os.path.join(self.d, "gone.tar.gz")}, "a  MIT\n")
+        self.assertEqual(len(bad), 1)
+        self.assertIn("is not here", bad[0])
 
     def test_every_tool_and_input_has_a_line(self):
         with open(sl.TOOLCHAIN) as f:

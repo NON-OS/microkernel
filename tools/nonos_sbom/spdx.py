@@ -45,6 +45,7 @@ RULES = (
     ("FTL", ("the freetype project license", "portions of this software are copyright"), ()),
     ("curl", ("copyright and permission notice",
               "permission to use, copy, modify, and distribute this software for any purpose with or without fee is hereby granted"), ()),
+    ("Unicode-3.0", ("unicode license v3", "permission is hereby granted, free of charge, to any person obtaining a copy of data files"), ()),
     ("ZPL-2.1", ("zope public license (zpl) version 2.1",), ()),
     ("LLVM-exception", ("llvm exceptions to the apache 2.0 license",), ()),
     ("BSL-1.0", ("boost software license - version 1.0",), ()),
