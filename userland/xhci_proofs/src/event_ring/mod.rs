@@ -54,6 +54,7 @@ mod erdp_poll_tests;
 mod erdp_tests;
 mod fuzz_tests;
 mod hostile_tests;
+mod isoch_in_depth_tests;
 mod isoch_pipe;
 mod isoch_tests;
 mod isoch_wait_tests;

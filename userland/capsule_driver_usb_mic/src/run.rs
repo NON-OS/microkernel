@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The loop of the driver: requests answered, the stream pumped while it runs
-//! (each batch call waits on the one before, which paces it), a
+//! (once driver.xhci0 holds its depth of batches, each call waits on the
+//! oldest, which paces it), a
 //! microphone looked for while there is none, a stream whose client the
 //! kernel says is gone stopped, and a microphone gone from its port given
 //! back (its stream stopped first).

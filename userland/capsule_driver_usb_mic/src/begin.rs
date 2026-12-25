@@ -22,7 +22,7 @@ use crate::notify::capture;
 use crate::ops::holds;
 use crate::ring::Ring;
 use crate::start::start;
-use crate::stream::stop;
+use crate::stream::{stop, XHCI_DEPTH};
 use crate::uac::{RATE_HZ, SAMPLE_BYTES};
 use crate::wire::{E_NODEV, E_PERM};
 
@@ -48,6 +48,7 @@ pub fn begin(d: &mut Dev, peer: u32) -> Result<[u8; 8], i32> {
     let frame = SAMPLE_BYTES as usize * channels as usize;
     let share = b.nic.timing.packet_bytes as usize + frame;
     (d.streaming, d.ring) = (true, Ring::new(frame).sharing(share));
+    d.stale = XHCI_DEPTH;
     let r = RATE_HZ.to_le_bytes();
     Ok([channels, 0, 0, 0, r[0], r[1], r[2], r[3]])
 }

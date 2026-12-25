@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A batch's packets put in the free half of the pipe's memory and queued,
+//! A batch's packets put in a free slot of the pipe's memory and queued,
 //! a TD each.
 
 use super::burst::burst_fields;
@@ -23,12 +23,17 @@ use crate::error::{XhciError, XhciResult};
 use crate::protocol::ISOCH_MAX;
 use crate::trb::builders::isoch::isoch;
 
-/// Copy `data` into the half no TD in flight reads, its batch completed
-/// before the last call returned, and queue one TD per packet, IOC on the
-/// last. Returns that last TD's address. The ring has room for them all.
-pub(super) fn queue_tds(pipe: &mut IsochPipe, lens: &[u16], data: &[u8]) -> XhciResult<u64> {
+/// Copy `data` into slot `at_slot`, which no TD on the ring reads, and
+/// queue one TD per packet, IOC on the last. Returns that last TD's
+/// address. The ring has room for them all.
+pub(super) fn queue_tds(
+    pipe: &mut IsochPipe,
+    at_slot: usize,
+    lens: &[u16],
+    data: &[u8],
+) -> XhciResult<u64> {
     let ep = pipe.ep;
-    let base = pipe.half * ISOCH_MAX;
+    let base = at_slot * ISOCH_MAX;
     if !pipe.buf.copy_from_at(base, data) {
         return Err(XhciError::ControllerUnsupported);
     }

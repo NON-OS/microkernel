@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An isoch IN batch: TDs of one service interval's payload each, queued
-//! into one half of the pipe's buffer. Pure, so the host proofs hold it.
+//! into one slot of the pipe's buffer. Pure, so the host proofs hold it.
 
 use crate::protocol::{ISOCH_IN_MAX, ISOCH_PACKETS_MAX};
 
@@ -24,13 +24,13 @@ pub const ISOCH_TIMEOUT_MS: u64 = 1_000;
 /// Each TD's completion code and residual, as its event gave them.
 pub type Got = [(u8, u32); ISOCH_PACKETS_MAX];
 
-/// A batch on the ring: each TD's TRB address, the half its bytes land in,
+/// A batch on the ring: each TD's TRB address, the slot its bytes land in,
 /// and the bytes each TD may take.
 #[derive(Clone, Copy)]
 pub struct InBatch {
     pub tds: [u64; ISOCH_PACKETS_MAX],
     pub n: usize,
-    pub half: usize,
+    pub slot: usize,
     pub td_len: u32,
 }
 

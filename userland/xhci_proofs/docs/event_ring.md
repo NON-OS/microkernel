@@ -53,8 +53,9 @@ valid under either cycle state, so a read past the segment shows.
   wait that reads it first parks it for them, and with every place taken
   nothing is queued. The polled IN answers at once while nothing came and
   consumes a command completion nobody waits for. An isoch batch is a TD per
-  packet in the free half of its buffer; two full batches fit the isoch ring
-  at once, and a batch it has no room for is refused whole.
+  packet in a free slot of its buffer; up to twelve full batches sit on the
+  isoch ring at once, the oldest waited for (or, IN, collected and answered
+  with) only then, and a batch it has no room for is refused whole.
 - Fuzz (`fuzz_tests`): 200,000 xorshift rounds of up to four random events,
   their steering fields biased to the edges above, handed to a random
   consumer, with half-written TRBs left at the enqueue slot. After every
