@@ -20,5 +20,5 @@ use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
 pub struct Reasm {
-    pub(super) segs: BTreeMap<u32, Vec<u8>>,
+    pub(crate) segs: BTreeMap<u32, Vec<u8>>,
 }
