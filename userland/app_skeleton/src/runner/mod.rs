@@ -18,6 +18,7 @@ mod apply_drain;
 mod asks;
 mod boot;
 mod booted;
+mod bring_back;
 pub mod canvas_rule;
 pub mod changed_band;
 pub mod changed_runs;

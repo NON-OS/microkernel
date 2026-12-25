@@ -93,13 +93,16 @@ fn a_restore_the_compositor_refuses_hides_the_window_again() {
 }
 
 /// The restore keeps the window on a display that shrank while it was on
-/// the dock, as a move does; a layer past the edge is refused.
+/// the dock, as an open window is kept (bring_back.rs): moved, or shrunk and
+/// drawn whole, and the window manager told; a layer past the edge is refused.
 #[test]
 fn a_restore_keeps_the_window_on_the_display() {
     const RESTORE: &str = include_str!("../../../../app_skeleton/src/runner/window_ops/restore.rs");
-    assert!(RESTORE.contains("b.x.min(di.width.saturating_sub(w))"));
-    assert!(RESTORE.contains("b.y.min(di.height.saturating_sub(h))"));
-    assert!(RESTORE.contains("wm::window_move("), "the window manager told the kept place");
+    const BRING: &str = include_str!("../../../../app_skeleton/src/runner/bring_back.rs");
+    assert!(RESTORE.contains("target(self.booted, peers, request_id, s)"));
+    assert!(RESTORE.contains("return bring_to(self.booted, peers, request_id, to);"));
+    assert!(BRING.contains("wm::window_move("), "the window manager told the kept place");
+    assert!(BRING.contains("wm::window_place("), "and a shrunk one's rect");
     const DRAIN: &str = include_str!("../../../../app_skeleton/src/runner/apply_drain.rs");
     assert!(DRAIN.contains("minimize(booted, peers, request_id);"));
     assert!(!DRAIN.contains("scene_remove"), "the layer goes only by hide_steps");

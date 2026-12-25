@@ -106,5 +106,29 @@
    "windows_return"
   ],
   "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-dock-window-left-off",
+  "file": "userland/app_skeleton/src/runner/window_ops/restore.rs",
+  "old": "            return bring_to(self.booted, peers, request_id, to);",
+  "new": "            let _ = to;",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-shrunk-shown-moved",
+  "file": "userland/app_skeleton/src/runner/bring_back.rs",
+  "old": "    match (to.2, to.3) == (b.width, b.height) {",
+  "new": "    match true {",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
  }
 ]
