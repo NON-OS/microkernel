@@ -36,6 +36,7 @@ work, but no recorded booted run says so yet.
 | In the Terminal, paste many lines at once: they are listed and run in turn only after Enter, with control and direction marks left out | not booted |
 | In the Terminal, keep working while a program prints fast, and stop it with Ctrl+C within 200 ms | not booted |
 | In the Terminal, open up to 20 tabs, each keeping up to 3000 lines of history, and be told when older lines are gone | not booted |
+| In the Terminal, see the next line whole after a program ends in the middle of a control sequence | not booted |
 | In the Terminal, pause a program with Ctrl+Z, go on with fg or bg, list paused programs with jobs, and be told once when one ends | not booted |
 | On Intel graphics, plug back in a display whose details cannot be read and have it lit at 1024 by 768, told it is on a safe mode | not booted |
 | Read every row of Settings whole at any text size, and a long search summary, wrapped instead of cut | not booted |
@@ -57,6 +58,7 @@ work, but no recorded booted run says so yet.
 | Be told on a boot that keeps nothing that bookmarks go at power off | not booted |
 | Be told when a name lookup was refused by the server, and what to do when the clock is not set | not booted |
 | Be told plainly why a name lookup failed: no DNS, refused, a bad answer, not running or failed | not booted |
+| Open a page that names Google fonts without the browser asking Google for them, unless a script of the page does | not booted |
 | Load a page whole over a slow or lossy link, or see it shown cut off with how many of its bytes came | not booted |
 | Open the browser and have it send nothing until you open an address | not booted |
 | Clear history and have no visit, download or page load left in what the browser keeps | not booted |
@@ -64,6 +66,7 @@ work, but no recorded booted run says so yet.
 | Be told first, in words, when a page is too large to show on this computer, then what it needs and what to do, instead of the browser running out of memory | not booted |
 | Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all | not booted |
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
+| Have a file a script of the page started left unsaved, and read in Downloads that the page started it and to follow its link yourself | not booted |
 | Copy a large file in Files a part at a time, with how far it has got and Esc to cancel | not booted |
 
 ## Networks and wireless
@@ -73,6 +76,7 @@ work, but no recorded booted run says so yet.
 | Send each app through Tor or Nym, or leave it on the network of the system; Direct is a choice for the whole system, on development builds only | not booted |
 | See which network an app on the default takes, such as "Default: Tor" | not booted |
 | See a ledger of what was sent since boot, and to where, in words | not booted |
+| Have no name looked up until the network names a DNS server, with no fixed public resolver to fall back on, and be told so in the browser | not booted |
 | Join Wi-Fi with WPA2 or WPA3, and read why a join failed, a weak signal or an empty scan | not booted |
 | Be told when a network wants a sign-in first, with nothing opened for you | not booted |
 | Scan, pair and forget Bluetooth devices, and see what each step did | not booted |
