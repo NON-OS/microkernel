@@ -50,6 +50,9 @@ pub struct Intel<M: Mmio, F: Frames, C: Clock, P: Park> {
     /// The hot-plug lines once `watch` armed them, and when they were
     /// last polled.
     pub plugs: Option<(Poller, u64)>,
+    /// Per output, the polls its line was high under it dark and its EDID
+    /// did not read (`plug_edge`).
+    pub unread: [u8; MAX_HEADS],
     /// The sleep on the function's interrupt, and per pipe whether its
     /// flips use it.
     pub park: P,
@@ -67,7 +70,8 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Intel<M, F, C, P> {
         park: P,
     ) -> Self {
         let (ddc, blank) = ([Pacer::new(); MAX_HEADS], [Blank::Irq; MAX_PIPES]);
-        Intel { m, clock, gen, heads, ddc, plugs: None, park, blank, consent: None }
+        let unread = [0; MAX_HEADS];
+        Intel { m, clock, gen, heads, ddc, plugs: None, unread, park, blank, consent: None }
     }
 
     pub fn count(&self) -> usize {

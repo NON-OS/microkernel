@@ -25,4 +25,5 @@ mod heat;
 mod hostile;
 mod launches;
 mod no_internet;
+mod safe_display;
 mod time_left;

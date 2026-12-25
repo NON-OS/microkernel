@@ -44,6 +44,8 @@ pub struct Readings {
     pub canvas: crate::state::canvas_follow::CanvasFollow,
     /// Whether the machine was hot at the last tick (heat_text.rs).
     pub was_hot: Option<bool>,
+    /// The outputs on a safe mode at the last answer (display_safe.rs).
+    pub was_safe: Option<u32>,
     /// The headphone jack the audio service last reported
     /// (server/jack_follow.rs), and when it may next be asked.
     pub jack: crate::state::volume::JackWatch,
@@ -75,6 +77,7 @@ impl Readings {
             status_said: None,
             canvas: crate::state::canvas_follow::CanvasFollow::default(),
             was_hot: None,
+            was_safe: None,
             jack: crate::state::volume::JackWatch::new(),
             jack_gap: crate::state::quiet_gap::QuietGap::new(),
             sound: None,

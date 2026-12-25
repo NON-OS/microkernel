@@ -20,8 +20,8 @@ use crate::protocol::{
     OP_DISPLAY_INFO, OP_FOCUS_SET, OP_FOCUS_SET_WINDOW, OP_FRAME_TIME, OP_FRAME_TRACE,
     OP_HEALTHCHECK, OP_IDLE_BLANK, OP_INDICATOR, OP_INPUT_SOURCES, OP_INPUT_SUBSCRIBE,
     OP_LAYER_CONTENT, OP_LAYER_CONTENT_PARTS, OP_LID, OP_NIGHT_LIGHT, OP_OUTPUT_ARRANGEMENT,
-    OP_OUTPUT_LAYOUT, OP_OUTPUT_NOTICE, OP_OUTPUT_RECTS, OP_OUTPUT_SCALE, OP_PRESENT,
-    OP_PRESENT_LAYER, OP_PRESENT_LAYER_PARTS, OP_SCANOUT_PEER, OP_SCENE_REMOVE,
+    OP_OUTPUT_LAYOUT, OP_OUTPUT_NOTICE, OP_OUTPUT_RECTS, OP_OUTPUT_SAFE, OP_OUTPUT_SCALE,
+    OP_PRESENT, OP_PRESENT_LAYER, OP_PRESENT_LAYER_PARTS, OP_SCANOUT_PEER, OP_SCENE_REMOVE,
     OP_SCENE_REMOVE_LAYER, OP_SCENE_SUBMIT, OP_SCENE_SUBMIT_LAYER, OP_SCREENSHOT, OP_SET_VCP,
 };
 use crate::server::{handlers, respond};
@@ -84,6 +84,9 @@ pub fn dispatch(
         }
         OP_OUTPUT_RECTS if body.is_empty() => {
             handlers::output_rects::handle(ctx, sender_pid, &req, tx)
+        }
+        OP_OUTPUT_SAFE if body.is_empty() => {
+            handlers::output_safe::handle(ctx, sender_pid, &req, tx)
         }
         OP_FRAME_TIME if body.is_empty() => handlers::frame_time::handle(ctx, sender_pid, &req, tx),
         OP_SCANOUT_PEER if body.is_empty() => {

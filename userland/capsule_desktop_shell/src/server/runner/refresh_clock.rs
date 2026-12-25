@@ -35,6 +35,7 @@ pub(super) fn refresh_clock(ctx: &mut Context) {
     ctx.readings.net_no_internet = net_now && net_reach::no_internet();
     super::say_status::say_status(ctx);
     hot_notice(ctx);
+    safe_notice(ctx);
     crate::server::handlers::lid::tell(ctx);
     // paint_chrome redraws the whole overlay backing, but only the top bar's
     // pixels actually change each second. Damage just that strip, and show
@@ -67,6 +68,20 @@ fn hot_notice(ctx: &mut Context) {
         ctx.toasts.replace(NOTICE, NotifyLevel::Warn, now, |t| t == NOTICE);
     }
     ctx.readings.was_hot = Some(hot);
+}
+
+/// The notice once a display is on a safe mode (state/display_safe.rs); a
+/// tick the compositor does not answer keeps what it said last.
+fn safe_notice(ctx: &mut Context) {
+    use crate::state::display_safe::{says_safe, NOTICE};
+    let rid = ctx.issue_request_id();
+    let port = ctx.ports.compositor_port;
+    let Some(now) = crate::compositor_client::output_safe::output_safe(port, rid) else { return };
+    if says_safe(ctx.readings.was_safe, now) && notify_gate::shows(NotifyLevel::Warn) {
+        let at = crate::server::toast_clock::now();
+        ctx.toasts.replace(NOTICE, NotifyLevel::Warn, at, |t| t == NOTICE);
+    }
+    ctx.readings.was_safe = Some(now);
 }
 
 /*

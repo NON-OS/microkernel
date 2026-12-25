@@ -90,3 +90,5 @@ pub const OP_LAYER_CONTENT: u16 = 0x0023;
 pub const OP_PRESENT_LAYER_PARTS: u16 = 0x0024;
 /// OP_LAYER_CONTENT, its changed box told apart the same way.
 pub const OP_LAYER_CONTENT_PARTS: u16 = 0x0025;
+/// From the shell only: the outputs lit on a safe mode, a bit each.
+pub const OP_OUTPUT_SAFE: u16 = 0x0026;

@@ -52,6 +52,7 @@ impl Context {
             cursor_code: 0,
             sw_cursor_code: 0,
             resize: crate::display::resize_rule::Resize::default(),
+            safe_mode: 0,
             indicators: super::indicator::Indicators::default(),
             want_extend: false,
             plan: None,
