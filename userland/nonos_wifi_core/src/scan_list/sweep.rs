@@ -21,9 +21,10 @@ use super::*;
 impl ScanResults {
     /// Record one beacon with its security flags and signal (0 to 100). An
     /// access point already listed is refreshed (flags and signal updated); a
-    /// new one is added, or, with the list full, replaces the one heard
-    /// longest ago if that was in an earlier sweep. Hidden networks (an empty
-    /// SSID) and overlong SSIDs are not listed.
+    /// new one is added, or, with the list full, takes the place of the
+    /// weakest one listed if it is stronger, or as strong and that one was
+    /// last heard in an earlier sweep (`full_slot`). Hidden networks (an
+    /// empty SSID) and overlong SSIDs are not listed.
     pub fn heard(&mut self, bssid: [u8; 6], ssid: &[u8], flags: u8, signal: u8) {
         if ssid.is_empty() || ssid.len() > SSID_MAX {
             return;
@@ -39,11 +40,10 @@ impl ScanResults {
             self.count += 1;
             self.count - 1
         } else {
-            let oldest = (0..self.count).min_by_key(|&i| self.entries[i].seen).unwrap_or(0);
-            if self.entries[oldest].seen >= sweep {
-                return;
+            match self.full_slot(signal) {
+                Some(i) => i,
+                None => return,
             }
-            oldest
         };
         let mut e = Entry {
             ssid: [0; SSID_MAX],
@@ -55,6 +55,20 @@ impl ScanResults {
         };
         e.ssid[..ssid.len()].copy_from_slice(ssid);
         self.entries[slot] = e;
+    }
+
+    /// With the list full, the place a new network heard at `signal` takes:
+    /// the weakest listed, the one heard longest ago among the weakest, if
+    /// the new one is stronger, or as strong and that one was not heard in
+    /// this sweep. With more networks in range than the list holds, the
+    /// strongest are kept, not the first heard; networks with no signal
+    /// measured (`add_bss`) all tie, and take turns as they did.
+    fn full_slot(&self, signal: u8) -> Option<usize> {
+        let e = &self.entries[..self.count];
+        let weakest = (0..e.len()).min_by_key(|&i| (e[i].signal, e[i].seen))?;
+        let w = &e[weakest];
+        let room = signal > w.signal || (signal == w.signal && w.seen < self.sweep);
+        room.then_some(weakest)
     }
 
     /// A channel sweep finished: count it and drop networks not heard for
