@@ -55,6 +55,7 @@ mod shot;
 mod terminal_damage;
 mod terminal_geometry;
 mod terminal_placed;
+mod terminal_ps;
 mod terminal_refused;
 mod terminal_shots;
 mod terminal_tabs;
