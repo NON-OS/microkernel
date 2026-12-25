@@ -30,6 +30,7 @@ pub const ALL_FIELDS: &[Field] = &[
     Field::NotificationsEnabled, // shell notify handler
     Field::WifiRadio,            // this app scan and join
     Field::BluetoothRadio,       // driver.bt_usb0 radio power
+    Field::AirplaneMode,         // the store answers both radios off; the bar
     Field::Wallpaper,            // wallpaper capsule
     Field::WallpapersKept,       // wallpaper catalog: the only ones read
     Field::MouseSensitivity,     // input router

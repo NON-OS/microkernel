@@ -50,4 +50,5 @@ pub const BLUETOOTH: &[Block] = &[
         pill: Pill::None,
         rows: &[Row::BtDevices],
     },
+    super::airplane::AIRPLANE,
 ];

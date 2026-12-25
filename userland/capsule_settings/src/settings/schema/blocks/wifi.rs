@@ -47,4 +47,5 @@ pub const WIFI: &[Block] = &[
         pill: Pill::None,
         rows: &[Row::Live("Remember networks I join", Live::WifiRemember), Row::Saved],
     },
+    super::airplane::AIRPLANE,
 ];
