@@ -6200,7 +6200,7 @@ unset host_out
 if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_plug nonos_drive.test_record nonos_drive.test_steps_files \
     nonos_drive.test_glide nonos_drive.test_screen nonos_drive.test_burst \
-    nonos_drive.test_disk_rate nonos_drive.test_key_latency) 2>&1)"; then
+    nonos_drive.test_disk_rate nonos_drive.test_key_latency nonos_drive.test_tool_runs) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2

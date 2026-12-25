@@ -121,7 +121,8 @@ def one(a, image, out):
     try:
         q = Qmp(str(QMP), wait=600)
         steps = k.kept(burst.prelude_steps((ROOT / burst.PRELUDE).read_text()))
-        status, at, reason = prelude(q, steps, str(out), str(serial), run)
+        # The folder as a Path: a step names its files under it (shot:, regs:).
+        status, at, reason = prelude(q, steps, out, str(serial), run)
         if status != "pass":
             print(f"{image}: the walk to the console stopped at step {at + 1} ({steps[at]}): {reason}")
             q.quit()
@@ -174,9 +175,14 @@ def main():
     ap.add_argument("--timeout", type=float, default=10.0)
     ap.add_argument("--qemu-arg", action="append", default=[])
     a = ap.parse_args()
+    stopped = 0
     for n, image in enumerate(a.image):
-        report(image, one(a, image, a.out / str(n)))
+        result = one(a, image, a.out / str(n))
+        report(image, result)
+        stopped += result is None
+    # A run the walk stopped timed no key: the measure is not there.
+    return 1 if stopped else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
