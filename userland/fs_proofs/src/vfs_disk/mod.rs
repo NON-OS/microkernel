@@ -38,6 +38,8 @@ mod tests_cache;
 #[cfg(test)]
 mod tests_corrupt;
 #[cfg(test)]
+mod tests_cpus;
+#[cfg(test)]
 mod tests_damage;
 #[cfg(test)]
 mod tests_early;
