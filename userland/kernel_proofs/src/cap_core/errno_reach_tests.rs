@@ -47,6 +47,8 @@ use call_refusal::{call_refusal, ObjectCall, ObjectCall::*};
 
 const BARE: &str = "the call was refused";
 const ERRNOS: &str = include_str!("../../../../src/syscall/microkernel/errnos.rs");
+/// The errno the capability calls alone answer, kept beside their map.
+const ERRNO_OF: &str = include_str!("../../../../src/syscall/microkernel/capability/errno_of.rs");
 const TABLE_PAGE: &str = include_str!("../../../../docs/kernel/object-capabilities-table.md");
 const IPC_PAGE: &str = include_str!("../../../../docs/kernel/object-capabilities-ipc.md");
 
@@ -90,7 +92,11 @@ impl Rng {
 fn names() -> BTreeMap<i64, String> {
     ERRNOS
         .lines()
-        .filter_map(|l| l.trim().strip_prefix("pub const ERRNO_"))
+        .chain(ERRNO_OF.lines())
+        .filter_map(|l| {
+            let l = l.trim();
+            l.strip_prefix("pub const ERRNO_").or_else(|| l.strip_prefix("pub(super) const ERRNO_"))
+        })
         .filter_map(|l| {
             let (name, rest) = l.split_once(": i64 = ")?;
             Some((rest.trim_end_matches(';').parse().ok()?, format!("E{name}")))

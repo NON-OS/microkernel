@@ -47,6 +47,7 @@ mod tests {
     const EAGAIN: i64 = -11;
     const EBUSY: i64 = -16;
     const EINVAL: i64 = -22;
+    const EBADF: i64 = -9;
 
     fn fresh() -> std::sync::MutexGuard<'static, ()> {
         let g = ONE.lock().unwrap_or_else(|p| p.into_inner());
@@ -127,6 +128,18 @@ mod tests {
         shows(run(), "a wait was refused", "nothing is held at that handle");
     }
 
+    /// A handle past the table: named not valid, not the wrong kind.
+    #[test]
+    fn a_handle_that_is_not_valid_is_named_so() {
+        let _g = fresh();
+        model::refuse_signal(EBADF);
+        shows(run(), "a signal was refused", "that handle is not valid");
+        model::refuse_wait(EBADF);
+        shows(run(), "a wait was refused", "that handle is not valid");
+        model::refuse_new(EBADF);
+        shows(run(), "no notification could be made", "that handle is not valid");
+    }
+
     /// The wrong type: the handle names an object of another kind.
     #[test]
     fn an_object_of_the_wrong_kind_is_said_plainly() {
@@ -139,7 +152,7 @@ mod tests {
         shows(
             run(),
             "no notification could be made",
-            "that is not a kind of object that can be made, or not a slot",
+            "that is not a kind of object that can be made",
         );
     }
 

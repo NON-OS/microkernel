@@ -54,7 +54,10 @@ fn table() -> BTreeMap<String, i64> {
 fn consts(src: &str, prefix: &str, negate: bool) -> BTreeMap<String, i64> {
     src.lines()
         .filter_map(|l| {
-            let rest = l.trim().strip_prefix("pub const ")?.strip_prefix(prefix)?;
+            let l = l.trim();
+            let decl =
+                l.strip_prefix("pub const ").or_else(|| l.strip_prefix("pub(super) const "))?;
+            let rest = decl.strip_prefix(prefix)?;
             let (name, value) = rest.split_once(':')?;
             let n: i64 =
                 value.split('=').nth(1)?.trim().trim_end_matches(';').trim().parse().ok()?;
@@ -92,13 +95,19 @@ fn every_errno_the_table_names_has_the_value_the_kernel_gives_it() {
 #[test]
 fn every_errno_a_capability_call_answers_is_in_the_table() {
     let table = table();
-    let micro = consts(MICRO, "ERRNO_", false);
+    // The microkernel's errnos, and the one the capability calls alone
+    // answer, kept beside their map (errno_of.rs, CALLS[0]).
+    let mut micro = consts(MICRO, "ERRNO_", false);
+    micro.extend(consts(CALLS[0], "ERRNO_", false));
     let mut answered: Vec<String> = Vec::new();
     for src in CALLS {
         for word in src.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
             if let Some(n) = word.strip_prefix("ERRNO_") {
                 let name = format!("E{n}");
-                assert!(micro.contains_key(&name), "{word} is no constant of errnos.rs");
+                assert!(
+                    micro.contains_key(&name),
+                    "{word} is no constant of errnos.rs or errno_of.rs"
+                );
                 if !answered.contains(&name) {
                     answered.push(name);
                 }

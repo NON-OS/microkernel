@@ -21,6 +21,7 @@
 //! another process only by IPC transfer. The caller is the thread group,
 //! so every thread of a process acts on the one table of the process.
 
+use super::errno_of::ERRNO_BADF;
 use crate::capabilities::core::Call;
 use crate::capabilities::held;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_SRCH};
@@ -48,43 +49,47 @@ fn run(call: Call) -> i64 {
     }
 }
 
-fn h(x: u64) -> Option<u32> {
-    u32::try_from(x).ok()
+/// A handle as the core takes it: one past 32 bits names no slot (EBADF).
+fn h(x: u64) -> Result<u32, i64> {
+    u32::try_from(x).map_err(|_| ERRNO_BADF)
+}
+
+/// Rights as the core takes them: past 16 bits, EINVAL.
+fn rights_of(x: u64) -> Result<u16, i64> {
+    u16::try_from(x).map_err(|_| ERRNO_INVAL)
+}
+
+fn done(r: Result<i64, i64>) -> i64 {
+    r.unwrap_or_else(|e| e)
 }
 
 /// `cap_copy(src, dst, rights)`: a derived copy into the empty `dst`.
 pub fn sys_obj_copy(src: u64, dst: u64, rights: u64) -> i64 {
-    match (h(src), h(dst), u16::try_from(rights)) {
-        (Some(src), Some(dst), Ok(rights)) => run(Call::Copy { src, dst, rights }),
-        _ => ERRNO_INVAL,
-    }
+    done((|| Ok(run(Call::Copy { src: h(src)?, dst: h(dst)?, rights: rights_of(rights)? })))())
 }
 
 /// `cap_mint(src, dst, rights, badge)`: a badged copy of an unbadged
 /// endpoint or notification.
 pub fn sys_obj_mint(src: u64, dst: u64, rights: u64, badge: u64) -> i64 {
-    match (h(src), h(dst), u16::try_from(rights)) {
-        (Some(src), Some(dst), Ok(rights)) => run(Call::Mint { src, dst, rights, badge }),
-        _ => ERRNO_INVAL,
-    }
+    done((|| {
+        let (src, dst, rights) = (h(src)?, h(dst)?, rights_of(rights)?);
+        Ok(run(Call::Mint { src, dst, rights, badge }))
+    })())
 }
 
 /// `cap_move(src, dst)`: to another slot of the table of the caller.
 pub fn sys_obj_move(src: u64, dst: u64) -> i64 {
-    match (h(src), h(dst)) {
-        (Some(src), Some(dst)) => run(Call::Move { src, dst }),
-        _ => ERRNO_INVAL,
-    }
+    done((|| Ok(run(Call::Move { src: h(src)?, dst: h(dst)? })))())
 }
 
 /// `cap_delete(slot)`: its children hang off its parent.
 pub fn sys_obj_delete(slot: u64) -> i64 {
-    h(slot).map_or(ERRNO_INVAL, |slot| run(Call::Delete { slot }))
+    h(slot).map_or_else(|e| e, |slot| run(Call::Delete { slot }))
 }
 
 /// `cap_revoke(slot)`: everything derived from it, in every table.
 pub fn sys_obj_revoke(slot: u64) -> i64 {
-    h(slot).map_or(ERRNO_INVAL, |slot| run(Call::Revoke { slot }))
+    h(slot).map_or_else(|e| e, |slot| run(Call::Revoke { slot }))
 }
 
 /// `cap_identify(h, out)`: writes kind (u8), rights (u16) and badge (u64),
@@ -98,7 +103,10 @@ pub fn sys_obj_revoke(slot: u64) -> i64 {
 /// and every IPC step takes the badge from the capability, never from the
 /// sender. So no right gates it beyond holding the slot.
 pub fn sys_obj_identify(slot: u64, out: u64) -> i64 {
-    let Some(slot) = h(slot) else { return ERRNO_INVAL };
+    let slot = match h(slot) {
+        Ok(slot) => slot,
+        Err(e) => return e,
+    };
     let Some((c, key)) = caller() else { return ERRNO_SRCH };
     let (kind, rights, badge) = match held::identify(c, key, slot) {
         Ok(k) => k,

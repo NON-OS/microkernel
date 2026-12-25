@@ -29,7 +29,7 @@ The kinds are numbered as in the formal model, from process 0 to verdict
 
 `KNEW` makes an endpoint or a notification and puts its root capability,
 with every right of the kind, in an empty slot
-([`src/syscall/microkernel/capability/endpoint.rs:40-48`](../../src/syscall/microkernel/capability/endpoint.rs#L40-L48 "sys_obj_new")).
+([`src/syscall/microkernel/capability/endpoint.rs:42-50`](../../src/syscall/microkernel/capability/endpoint.rs#L42-L50 "sys_obj_new")).
 An endpoint root has Send, Receive and Grant; a notification root has
 Signal and Wait ([`src/capabilities/core/make_steps.rs:28-31`](../../src/capabilities/core/make_steps.rs#L28-L31 "rights_of")).
 Both are made under the IPC class, so a process whose manifest grants no
@@ -64,14 +64,15 @@ second failure is refused, never a panic
 
 Identify needs no right: a badge cannot be set again and every IPC step takes
 the badge from the capability, not from the sender, so knowing it gives
-nothing ([`src/syscall/microkernel/capability/objects.rs:86-95`](../../src/syscall/microkernel/capability/objects.rs#L86-L95 "cap_identify")).
+nothing ([`src/syscall/microkernel/capability/objects.rs:91-100`](../../src/syscall/microkernel/capability/objects.rs#L91-L100 "cap_identify")).
 
 ## Errors
 
 | errno | Cause |
 |---|---|
 | `ESRCH` | the caller has no table |
-| `EINVAL` | a handle out of range, source and target the same, or a kind `KNEW` does not make |
+| `EBADF` | a handle past the end of the table or one that names no slot, or source and target the same |
+| `EINVAL` | rights past 16 bits, or a kind `KNEW` does not make |
 | `ENOENT` | the source slot is empty |
 | `EBUSY` | the target slot is taken |
 | `EPERM` | rights would grow, a second badge, mint on another kind, or a class the table does not admit; for every call, a program with no powers left ([`src/syscall/contract/cap_table/mk.rs:58`](../../src/syscall/contract/cap_table/mk.rs#L58 "is_valid")) |
@@ -81,6 +82,6 @@ nothing ([`src/syscall/microkernel/capability/objects.rs:86-95`](../../src/sysca
 | `EIO` | the derivation index broke twice |
 | `EFAULT` | identify could not write its answer |
 
-From `cap` and `make` in [`src/syscall/microkernel/capability/errno_of.rs:31-77`](../../src/syscall/microkernel/capability/errno_of.rs#L31-L77 "ClassDenied"),
-`run` in [`src/syscall/microkernel/capability/objects.rs:45`](../../src/syscall/microkernel/capability/objects.rs#L45 "NoMemory")
-and `sys_obj_identify` in [`src/syscall/microkernel/capability/objects.rs:111`](../../src/syscall/microkernel/capability/objects.rs#L111 "ERRNO_FAULT").
+From `cap` and `make` in [`src/syscall/microkernel/capability/errno_of.rs:37-81`](../../src/syscall/microkernel/capability/errno_of.rs#L37-L81 "ClassDenied"),
+`run` in [`src/syscall/microkernel/capability/objects.rs:46`](../../src/syscall/microkernel/capability/objects.rs#L46 "NoMemory")
+and `sys_obj_identify` in [`src/syscall/microkernel/capability/objects.rs:119`](../../src/syscall/microkernel/capability/objects.rs#L119 "ERRNO_FAULT").

@@ -64,7 +64,7 @@ pub fn call_refusal(call: ObjectCall, errno: i64) -> &'static str {
             "the slot to put it in is already taken"
         }
         (New, -1) => or_spent!("this program may not make objects"),
-        (New, -22) => "that is not a kind of object that can be made, or not a slot",
+        (New, -22) => "that is not a kind of object that can be made",
         (Send, -11) | (Call, -11) => "no receiver was waiting to take the capability sent with it",
         (Send, -1) | (Call, -1) => {
             or_spent!("the endpoint is not held with the right to send, or to pass a capability on")
@@ -109,6 +109,9 @@ pub fn call_refusal(call: ObjectCall, errno: i64) -> &'static str {
             "the kernel has counted all the capability changes it can make until it restarts"
         }
         (Move, -1) => or_spent!("the table it would move to does not take this kind"),
+        (Copy, -9) | (Mint, -9) | (Move, -9) => {
+            "that handle is not valid, or the source and target are the same slot"
+        }
         (Move, -12) | (Delete, -12) | (Revoke, -12) => {
             "the kernel has no memory to wake the threads this would release"
         }

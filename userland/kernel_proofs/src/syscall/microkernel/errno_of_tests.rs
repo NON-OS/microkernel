@@ -18,7 +18,7 @@
 //! table the target calls publish, pinned variant by variant, so a change
 //! to what a caller sees is a change to this test too.
 
-use super::errno_of::{cap, make, refused};
+use super::errno_of::{cap, make, refused, ERRNO_BADF};
 use super::errnos::*;
 use crate::capabilities::core::ipc::IpcError;
 use crate::capabilities::core::make::MakeError;
@@ -29,7 +29,7 @@ use crate::capabilities::core::CapError;
 fn each_capability_refusal_has_its_errno() {
     let table = [
         (CapError::NoCaller, ERRNO_SRCH),
-        (CapError::BadHandle, ERRNO_INVAL),
+        (CapError::BadHandle, ERRNO_BADF),
         (CapError::Empty, ERRNO_NOENT),
         (CapError::Occupied, ERRNO_BUSY),
         (CapError::RightsGrow, ERRNO_PERM),
@@ -49,7 +49,7 @@ fn each_ipc_refusal_has_its_errno() {
     let table = [
         (IpcError::NoCaller, ERRNO_SRCH),
         (IpcError::NotRunning, ERRNO_BUSY),
-        (IpcError::BadHandle, ERRNO_INVAL),
+        (IpcError::BadHandle, ERRNO_BADF),
         (IpcError::NotEndpoint, ERRNO_INVAL),
         (IpcError::NotNotification, ERRNO_INVAL),
         (IpcError::NoLanding, ERRNO_INVAL),

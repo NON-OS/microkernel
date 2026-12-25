@@ -17,11 +17,13 @@
 //! The table of the capability core calls: each names slots in the calling
 //! the capability table of the process by handle. A capability reaches another
 //! process only by IPC transfer. Every call returns 0, or a negative errno:
-//! EINVAL for a handle out of range, ENOENT for an empty slot, EBUSY for an
+//! EBADF for a handle out of range, ENOENT for an empty slot, EBUSY for an
 //! occupied destination, EPERM for rights that would grow, a badge set
 //! twice, a kind that cannot be minted or a class the table refuses.
 
-use crate::syscall::{call_raw, N_OBJ_COPY, N_OBJ_DELETE, N_OBJ_IDENTIFY, N_OBJ_MINT, N_OBJ_MOVE, N_OBJ_REVOKE};
+use crate::syscall::{
+    call_raw, N_OBJ_COPY, N_OBJ_DELETE, N_OBJ_IDENTIFY, N_OBJ_MINT, N_OBJ_MOVE, N_OBJ_REVOKE,
+};
 
 /// A derived copy of `src` into the empty `dst`, with at most `rights`.
 pub fn cap_copy(src: u32, dst: u32, rights: u16) -> i64 {
