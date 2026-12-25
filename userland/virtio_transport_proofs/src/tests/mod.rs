@@ -26,6 +26,7 @@ mod bringup_tests;
 mod caps_tests;
 mod features_tests;
 mod map_tests;
+mod mmio_bulk_tests;
 mod mmio_tests;
 mod modern_caps_tests;
 mod modern_only_tests;

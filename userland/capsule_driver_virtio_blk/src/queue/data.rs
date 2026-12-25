@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The data buffer, which the driver touches only while no request holds
-//! it, and empties with volatile writes the compiler keeps.
+//! it, and empties with volatile writes the compiler keeps, each range
+//! moved at once (nonos_virtio `mmio/bulk.rs`).
 
 use nonos_virtio::Mmio;
 
@@ -23,14 +24,7 @@ use super::layout::Queue;
 
 /// Zero the first `len` bytes of `m`, at most its length.
 pub(super) fn wipe(m: Mmio, len: usize) {
-    let len = len.min(m.len());
-    let words = len / 4 * 4;
-    for at in (0..words).step_by(4) {
-        m.w32(at, 0);
-    }
-    for at in words..len {
-        m.w8(at, 0);
-    }
+    m.zero(0, len.min(m.len()));
 }
 
 impl Queue {
@@ -41,14 +35,7 @@ impl Queue {
         if !self.idle() || src.len() > m.len() {
             return false;
         }
-        let mut words = src.chunks_exact(4);
-        for (i, w) in words.by_ref().enumerate() {
-            m.w32(4 * i, u32::from_le_bytes([w[0], w[1], w[2], w[3]]));
-        }
-        let tail = src.len() - words.remainder().len();
-        for (i, b) in words.remainder().iter().enumerate() {
-            m.w8(tail + i, *b);
-        }
+        m.write_bytes(0, src);
         true
     }
 
@@ -59,15 +46,7 @@ impl Queue {
         if !self.idle() || n > m.len() {
             return false;
         }
-        let mut words = out.chunks_exact_mut(4);
-        for (i, w) in words.by_ref().enumerate() {
-            w.copy_from_slice(&m.r32(4 * i).to_le_bytes());
-        }
-        let rest = words.into_remainder();
-        let tail = n - rest.len();
-        for (i, b) in rest.iter_mut().enumerate() {
-            *b = m.r8(tail + i);
-        }
+        m.read_bytes(0, out);
         true
     }
 }
