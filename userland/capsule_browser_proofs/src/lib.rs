@@ -42,6 +42,7 @@ mod contrast_tests;
 mod cookie_suffix_tests;
 #[cfg(test)]
 mod cookie_tests;
+mod css_carry_tests;
 mod css_utf8_tests;
 mod damage_tests;
 mod dl_name_tests;
