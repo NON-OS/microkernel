@@ -20,11 +20,14 @@
 //! flat list. Neither shows how a tree is arranged, which is the thing anyone
 //! opening an unfamiliar directory wants first. One vfs call returns every
 //! path beneath the prefix, so this costs the same as a recursive `find`.
+//! The root and each name are drawn as a line shows them.
 
 use alloc::vec::Vec;
 
-use nonos_app_skeleton::clients::vfs;
+use nonos_app_skeleton::clients::vfs::{self, ListFail};
+use nonos_shell::edit::shown::shown;
 
+use super::fs_said::{said, strerror, told_words};
 use super::pid;
 use crate::command::output::Output;
 use crate::term::cwd::resolve;
@@ -45,10 +48,14 @@ pub fn tree(state: &mut State, argv: &[&[u8]]) {
     }
 
     let owner = pid(state);
-    let paths = match vfs::list_paths(owner, &base) {
+    let paths = match vfs::list_paths_why(owner, &base) {
         Ok(p) => p,
         Err(e) => {
-            Output::new(&mut state.scrollback).writeln(e.as_bytes());
+            let why = match e {
+                ListFail::Status(status) => strerror(status),
+                ListFail::Local(told) => told_words(told, vfs::errmsg),
+            };
+            Output::new(&mut state.scrollback).writeln(&said(b"tree", &shown(arg), why));
             state.last_status = 1;
             return;
         }
@@ -64,7 +71,7 @@ pub fn tree(state: &mut State, argv: &[&[u8]]) {
         .collect();
 
     let mut out = Output::new(&mut state.scrollback);
-    out.writeln(&base);
+    out.writeln(&shown(&base));
     if rel.is_empty() {
         out.writeln(b"  (empty)");
         state.last_status = 0;

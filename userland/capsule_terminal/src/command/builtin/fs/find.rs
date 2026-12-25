@@ -15,10 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! List every path under a directory, recursively. The vfs returns the whole
-//! subtree for a prefix, so this just filters it.
+//! subtree for a prefix, so this just filters it. Each path is printed as a
+//! line shows it; a listing refused is said in strerror's words.
 
-use nonos_app_skeleton::clients::vfs;
+use nonos_app_skeleton::clients::vfs::{self, ListFail};
+use nonos_shell::edit::shown::shown;
 
+use super::fs_said::{said, strerror, told_words};
 use super::glob::{basename, matches};
 use super::{abspath, pid};
 use crate::command::flags::{parse, Spec};
@@ -47,7 +50,7 @@ pub fn find(state: &mut State, argv: &[&[u8]]) {
         dir.push(b'/');
     }
     let owner = pid(state);
-    match vfs::list_paths(owner, &dir) {
+    match vfs::list_paths_why(owner, &dir) {
         Ok(paths) => {
             let mut out = Output::new(&mut state.scrollback);
             for p in &paths {
@@ -60,9 +63,15 @@ pub fn find(state: &mut State, argv: &[&[u8]]) {
                         continue;
                     }
                 }
-                out.writeln(path);
+                out.writeln(&shown(path));
             }
         }
-        Err(e) => Output::new(&mut state.scrollback).writeln(e.as_bytes()),
+        Err(e) => {
+            let why = match e {
+                ListFail::Status(status) => strerror(status),
+                ListFail::Local(told) => told_words(told, vfs::errmsg),
+            };
+            Output::new(&mut state.scrollback).writeln(&said(b"find", &shown(arg), why));
+        }
     }
 }

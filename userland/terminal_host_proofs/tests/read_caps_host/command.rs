@@ -26,6 +26,7 @@ pub mod output {
     mod types;
     mod writeln;
     mod writeln_dir;
+    mod writeln_styled;
 
     pub use types::Output;
 }

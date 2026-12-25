@@ -18,13 +18,17 @@
 
 use alloc::vec::Vec;
 
+use nonos_shell::edit::shown::shown;
+
 use super::grep_scan::Opts;
 use crate::term::util::format_u64;
 
+/// `<path>:` ahead of a hit when grep labels its rows, the path as a line
+/// shows it.
 pub(super) fn prefix(path: &[u8], opts: &Opts) -> Vec<u8> {
     let mut row = Vec::new();
     if opts.label {
-        row.extend_from_slice(path);
+        row.extend_from_slice(&shown(path));
         row.push(b':');
     }
     row

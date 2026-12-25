@@ -35,28 +35,28 @@ use crate::term::state::State;
 
 const HOME: &[u8] = b"/home/nonos/";
 /// Sets the window title, then shows `t`.
-const TITLE: &[u8] = b"\x1b]0;owned\x07t";
+pub(super) const TITLE: &[u8] = b"\x1b]0;owned\x07t";
 /// A link around the word `link` (a name holds no `/`, so no site).
 const LINK: &[u8] = b"\x1b]8;;x\x07link\x1b]8;;\x07";
 /// Clears the screen, then shows `c`.
-const CLEAR: &[u8] = b"\x1b[2Jc";
+pub(super) const CLEAR: &[u8] = b"\x1b[2Jc";
 /// Two rows for one name.
-const TWO_ROWS: &[u8] = b"a\nb";
+pub(super) const TWO_ROWS: &[u8] = b"a\nb";
 /// Reads right to left: `exe.png` on the screen.
-const BIDI: &str = "\u{202E}gnp.exe";
+pub(super) const BIDI: &str = "\u{202E}gnp.exe";
 const FLAG: &[u8] = b"-rf";
 
-fn at(name: &[u8]) -> Vec<u8> {
+pub(super) fn at(name: &[u8]) -> Vec<u8> {
     [HOME, name].concat()
 }
 
-fn text(rows: &[(bool, Vec<u8>)]) -> Vec<String> {
+pub(super) fn text(rows: &[(bool, Vec<u8>)]) -> Vec<String> {
     rows.iter().map(|(_, r)| String::from_utf8(r.clone()).expect("rows are UTF-8")).collect()
 }
 
 /// Whether no character of any row is one a terminal acts on or that reads
 /// differently from what it holds.
-fn all_shown(st: &State) -> bool {
+pub(super) fn all_shown(st: &State) -> bool {
     st.scrollback
         .rows
         .iter()

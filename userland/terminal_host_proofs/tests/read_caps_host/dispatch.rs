@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The dispatcher as the `<` input sees it: a stand-in for the filter input's
-//! line split, and the run module holding only run_source.
+//! line split, and the run module holding only run_source; and, for head,
+//! tail and wc, the library's own line split, flag tables and counts.
 
 pub mod filter {
     pub mod input {
@@ -30,3 +31,7 @@ pub mod filter {
 
 #[path = "dispatch_run.rs"]
 mod run;
+
+// What head, tail and wc take from the dispatcher: the library's own.
+pub use nonos_shell::filter::count::{wc_row, word_count};
+pub use nonos_shell::filter::input::{lines_of, spec_for};

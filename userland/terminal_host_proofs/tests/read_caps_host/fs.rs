@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The fs builtins over the stand-in vfs: the real caller, slurp and cat,
-//! cd, rm, cp, mv and ls.
+//! cd, rm, cp, mv, ls, grep, find, tree, stat, head, tail and wc.
 
 #[path = "../../../capsule_terminal/src/command/builtin/fs/caller.rs"]
 mod caller;
@@ -25,19 +25,43 @@ pub mod cat;
 pub mod cd;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/cp.rs"]
 pub mod cp;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/find.rs"]
+pub mod find;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/fs_said.rs"]
 mod fs_said;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/glob.rs"]
+mod glob;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/grep.rs"]
+pub mod grep;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/grep_match.rs"]
+mod grep_match;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/grep_paint.rs"]
+mod grep_paint;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/grep_scan.rs"]
+mod grep_scan;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/head.rs"]
+pub mod head;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/mv.rs"]
 pub mod mv;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/read_file.rs"]
 mod read_file;
 #[path = "../../../capsule_terminal/src/command/builtin/fs/rm.rs"]
 pub mod rm;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/stat.rs"]
+pub mod stat;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/tail.rs"]
+pub mod tail;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/tree.rs"]
+pub mod tree;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/tree_render.rs"]
+pub mod tree_render;
+#[path = "../../../capsule_terminal/src/command/builtin/fs/wc.rs"]
+pub mod wc;
 
 #[path = "../../../capsule_terminal/src/command/builtin/fs"]
 mod ls_files {
     pub mod ls;
-    mod ls_date;
+    pub mod ls_date;
     mod ls_dots;
     mod ls_emit;
     mod ls_flags;
@@ -52,9 +76,12 @@ mod ls_files {
     use super::{abspath, fs_said, pid};
 }
 pub use ls_files::ls::ls;
+use ls_files::ls_date;
 
 #[path = "fs_tests.rs"]
 mod fs_tests;
+#[path = "names_more_tests.rs"]
+mod names_more_tests;
 #[path = "names_tests.rs"]
 mod names_tests;
 #[path = "said_tests.rs"]
