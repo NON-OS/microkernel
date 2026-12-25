@@ -108,6 +108,9 @@ this page yet.
 
 ## Known limits
 
+- With a second display connected, notices show on the second display.
+- With a second display connected, the full-screen button of a window
+  covers both displays.
 - The machine cannot sleep to memory and wake again: there is no suspend
   ([platform rulings](../../hardware/platform-rulings.md)).
 - A USB stick cannot be opened in Files: the file store reads only the
