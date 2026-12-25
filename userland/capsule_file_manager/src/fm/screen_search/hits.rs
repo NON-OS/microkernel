@@ -22,7 +22,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_app_skeleton::clients::vfs::{search, SEARCH_CONTENT, SEARCH_NAMES};
+use nonos_app_skeleton::clients::vfs::{search_page, SEARCH_CONTENT, SEARCH_NAMES};
+use nonos_libc::mk_uptime_ms;
 
 use super::super::entries::RESERVED_PREFIX;
 use super::super::file_kind::kind_of_name;
@@ -34,24 +35,67 @@ use super::super::recents_tally::kind_tally;
 use super::super::screen_list::Line;
 use super::super::screen_row::{label_adv, list_row_h};
 use super::super::state::State;
+use super::job::{step, Search, Step};
 
-const MAX_HITS: u32 = 256;
+/// The most a tick spends on pages of a search, so the window still
+/// answers a key in that tick: each page takes a few milliseconds.
+const TICK_SEARCH_MS: i64 = 8;
 
-/// Runs the query against the store and keeps the hits the manager is willing
-/// to show; the reserved sidecar namespace is filtered here so no caller has to
-/// remember to. A fresh hit set retires the old chip, whose count no longer
-/// describes anything.
+pub const SEARCHING: &[u8] = b"searching: results appear as they are found, Esc stops";
+pub const STOPPED: &[u8] = b"search stopped: these are the results found so far";
+
+/// Starts the query against the store, a page at a time: the first page runs
+/// now and the rest on the ticks (`tick_search`), so the screen shows hits
+/// as they are found. A fresh hit set retires the old chip, whose count no
+/// longer describes anything.
 pub fn run_search(state: &mut State) {
     state.hits.clear();
     state.hit_filter = None;
+    state.search = None;
     if state.query.is_empty() {
         return;
     }
+    state.search = Some(Search { after: None });
+    tick_search(state);
+}
+
+/// The next pages of the search under way, if any, for TICK_SEARCH_MS at
+/// most: one page when the clock cannot be read. True when one ran.
+pub fn tick_search(state: &mut State) -> bool {
+    let Some(search) = state.search.as_mut() else { return false };
+    let (pid, query) = (state.owner_pid, state.query.as_bytes());
     let flags = SEARCH_NAMES | SEARCH_CONTENT;
-    if let Ok(hits) = search(state.owner_pid, state.query.as_bytes(), flags, MAX_HITS) {
-        state.hits =
-            hits.into_iter().filter(|(_, _, path)| !path.starts_with(RESERVED_PREFIX)).collect();
+    let start = mk_uptime_ms();
+    let got = loop {
+        let got = step(search, &mut state.hits, RESERVED_PREFIX, |after, room| {
+            search_page(pid, query, flags, room, after)
+        });
+        let now = mk_uptime_ms();
+        if got == Step::Done || start < 0 || now < 0 || now - start >= TICK_SEARCH_MS {
+            break got;
+        }
+    };
+    state.status = match got {
+        Step::Going => SEARCHING,
+        Step::Done => {
+            state.search = None;
+            if state.hits.is_empty() {
+                b"no matches"
+            } else {
+                b"click a result to open"
+            }
+        }
+    };
+    true
+}
+
+/// Stops the search under way, keeping what it found. True when one ran.
+pub fn stop_search(state: &mut State) -> bool {
+    if state.search.take().is_none() {
+        return false;
     }
+    state.status = STOPPED;
+    true
 }
 
 /// The filetype chip row for the hit set, counted over the *unfiltered* hits so

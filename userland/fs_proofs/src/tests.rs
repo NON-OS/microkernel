@@ -87,6 +87,8 @@ mod rooted_link_store_tests;
 mod rooted_link_sweep_tests;
 #[path = "search_limit_tests.rs"]
 mod search_limit_tests;
+#[path = "search_page_tests.rs"]
+mod search_page_tests;
 #[path = "search_tests.rs"]
 mod search_tests;
 #[path = "search_wire_tests.rs"]

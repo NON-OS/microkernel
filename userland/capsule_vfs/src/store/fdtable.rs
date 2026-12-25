@@ -49,6 +49,7 @@ mod rename_rule;
 mod rmdir;
 mod rooted;
 mod search;
+mod search_page;
 mod seed;
 mod seek;
 mod shown;
