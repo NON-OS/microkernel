@@ -23,9 +23,11 @@
 //! keeps stepping; Mute acts once per press, its repeats dropped by the
 //! keyboard drivers.
 
+pub mod jack;
 pub mod keys;
 mod line;
 mod notice;
 
+pub use jack::{is_jack_notice, jack_notice, jack_said_line, JackWatch};
 pub use keys::{press, volume_key, VolumeKey};
 pub use notice::{is_volume_notice, notice, said_line, Heard, SAID_LINE_MAX};
