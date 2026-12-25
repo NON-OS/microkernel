@@ -37,6 +37,9 @@ pub(super) fn reap(state: &mut State) {
         } else if let Some(env) = fg_env.take() {
             let elapsed = (mk_time_millis() - state.fg_started_ms).clamp(0, u32::MAX as i64) as u32;
             state.close_block(status == 0, elapsed);
+            // As Enter does after a command: blocks whose lines the
+            // scrollback has dropped while the job printed go with them.
+            state.evict_blocks();
             env.merge_back(state);
             state.fg_running = false;
             // A program that ended with its tty still raw, or not echoing, leaves

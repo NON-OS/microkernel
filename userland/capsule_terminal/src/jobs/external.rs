@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::bytes::proc_output_into, mk_wait};
+use nonos_libc::{mk_uptime_ms, mk_wait, slice::bytes::proc_output_into};
 
-use super::external_io::{drain_remaining, TICK_BUDGET};
+use super::external_io::{drain_remaining, CHECK_READS, TICK_BUDGET, TICK_MS};
 use super::{box_hold::BoxHold, capture::Capture, external_route::route, stdin_queue::StdinQueue};
 use crate::command::output::Output;
 use crate::jobs::JobProgress;
@@ -35,7 +35,7 @@ pub fn step_external(
     }
     stdin.feed(pid);
     let mut buf = [0u8; 256];
-    let mut taken = 0;
+    let (mut taken, mut reads, start) = (0, 0, mk_uptime_ms());
     while taken < TICK_BUDGET {
         let n = proc_output_into(pid, &mut buf[..]);
         if n <= 0 {
@@ -44,6 +44,11 @@ pub fn step_external(
         let n = (n as usize).min(buf.len());
         route(&buf[..n], capture.as_deref_mut(), boxed.as_deref_mut(), out);
         taken += n;
+        reads += 1;
+        // The rest waits in the kernel for the next tick.
+        if reads % CHECK_READS == 0 && mk_uptime_ms().saturating_sub(start) >= TICK_MS {
+            break;
+        }
     }
     // What the program asked the terminal (its cursor position, its identity)
     // is answered on its stdin, as a tty answers.

@@ -22,6 +22,7 @@ use crate::command::builtin::nox::http::HttpJob;
 use crate::command::builtin::nox::install::InstallJob;
 use crate::command::builtin::nox::pkg::PkgJob;
 use crate::command::builtin::ping::PingJob;
+use crate::command::builtin::seq_job::SeqJob;
 
 use super::box_hold::BoxHold;
 use super::capture::Capture;
@@ -43,6 +44,8 @@ pub use work_step::step;
 pub enum JobWork {
     Noop,
     Ping(PingJob),
+    /* `seq` at the prompt, a slice a tick. */
+    Seq(SeqJob),
     InstallDrain(InstallJob),
     PipelineStages(PipelineJob),
     /* A program the terminal started. `capture` holds its output when it
