@@ -52,6 +52,13 @@ pub(super) fn with_pieces(
     mut f: impl FnMut(&FontRef, &str, &FontRef),
 ) -> Option<bool> {
     let walk = |primary: &FontRef| {
+        /* Text of printable ASCII in a built-in face is one piece in that
+         * face: the built-in faces draw every such character (proved by
+         * fallback_tests), so asking each one is skipped. */
+        if builtin_ascii(primary, mono, bold, text) {
+            f(primary, text, primary);
+            return;
+        }
         let face_of = |ch: char| match has_glyph(primary, ch) {
             true => None,
             false => fallback_face(ch).or(ttf::builtin_face(mono, bold)),
@@ -72,4 +79,16 @@ pub(super) fn with_pieces(
         }
     };
     with_run_face(key, mono, bold, walk).map(|((), real_bold)| real_bold)
+}
+
+/// The printable ASCII characters, each of which every built-in face
+/// draws itself.
+const PRINTABLE: core::ops::RangeInclusive<u8> = 0x20..=0x7e;
+
+/* Whether `text`, not empty, is all printable ASCII and `primary` is the
+ * built-in face for `mono` and `bold`. */
+fn builtin_ascii(primary: &FontRef, mono: bool, bold: bool, text: &str) -> bool {
+    !text.is_empty()
+        && ttf::builtin_face(mono, bold).is_some_and(|b| core::ptr::eq(b, primary))
+        && text.bytes().all(|b| PRINTABLE.contains(&b))
 }
