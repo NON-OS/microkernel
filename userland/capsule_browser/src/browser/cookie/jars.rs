@@ -60,6 +60,11 @@ impl Jars {
             .sum()
     }
 
+    /// The site of each cookie in every network's jar.
+    pub fn sites(&self) -> alloc::vec::Vec<alloc::string::String> {
+        [&self.direct, &self.nym, &self.tor].into_iter().flat_map(Jar::sites).collect()
+    }
+
     pub fn get(&self, net: Network) -> &Jar {
         match net {
             Network::Direct => &self.direct,

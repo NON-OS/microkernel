@@ -43,6 +43,11 @@ pub fn forget_all() {
 
 /// Forget the remembered address of every host `gone` names, as
 /// forgetting a site does.
+/// The hosts an address is remembered for.
+pub fn remembered() -> Vec<String> {
+    NAMES.lock().iter().map(|(name, _, _)| name.clone()).collect()
+}
+
 pub fn forget_hosts(gone: impl Fn(&str) -> bool) {
     NAMES.lock().retain(|(name, _, _)| !gone(name));
 }

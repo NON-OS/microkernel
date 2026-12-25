@@ -17,7 +17,7 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Controls;
 
-use crate::browser::paint::pages::{bookmarks, downloads, header, history, tab_grid};
+use crate::browser::paint::pages::{bookmarks, downloads, header, history, sites, tab_grid};
 use crate::browser::shell::cards::shown;
 use crate::browser::shell::{Page, Shell};
 use crate::browser::ui::list_geom::ListGeom;
@@ -39,6 +39,7 @@ pub fn draw(
         Page::Tabs => tab_grid::paint(shell, &shown, g, fb, c),
         Page::Bookmarks => bookmarks::paint(shell, g, now, fb, c),
         Page::Downloads => downloads::paint(shell, g, fb, c),
+        Page::Sites => sites::paint(shell, g, fb, c),
         _ => history::paint(shell, g, fb, c),
     }
     header::paint(shell, shown.len(), g, fb, c);

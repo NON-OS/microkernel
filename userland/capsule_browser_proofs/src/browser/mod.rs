@@ -79,6 +79,7 @@ pub mod pages {
     pub mod pill_row;
     pub mod pills;
     pub mod rows;
+    pub mod sites;
     pub mod tab_chip;
     pub mod tab_grid;
     pub mod tab_head;

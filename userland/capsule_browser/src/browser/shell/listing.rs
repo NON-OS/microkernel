@@ -22,7 +22,7 @@ use super::{downloads, visits};
 
 /// True for the pages the window draws itself as a header over a list.
 pub fn is_list(page: Page) -> bool {
-    matches!(page, Page::Tabs | Page::Bookmarks | Page::Downloads | Page::History)
+    matches!(page, Page::Tabs | Page::Bookmarks | Page::Downloads | Page::History | Page::Sites)
 }
 
 /// Indices into `shell.visits` the History page lists, newest first.
@@ -46,6 +46,7 @@ pub fn row_count(shell: &Shell) -> usize {
         Page::History => history_rows(shell).len(),
         Page::Bookmarks => shell.bookmarks.len(),
         Page::Downloads => download_rows(shell).len(),
+        Page::Sites => shell.sites.len(),
         _ => 0,
     }
 }

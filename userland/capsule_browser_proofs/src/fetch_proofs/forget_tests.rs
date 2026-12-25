@@ -224,8 +224,11 @@ fn forgetting_a_site_takes_what_every_tab_and_the_window_kept_of_it() {
     ] {
         assert!(body.contains(step), "{step}");
     }
-    let whole = &forget[forget.find("pub fn forget(").expect("forget")..at];
-    let cookies = whole.find("forget_site(&host)").expect("cookies");
+    let named = forget.find("pub fn forget_named(").expect("forget_named");
+    let key = &forget[forget.find("pub fn forget(").expect("forget")..named];
+    assert!(key.contains("forget_named(tabs, shell, &host)"), "the key forgets as a row does");
+    let whole = &forget[named..at];
+    let cookies = whole.find("forget_site(host)").expect("cookies");
     assert!(cookies < whole.find("forget_kept(tabs, shell, &gone_site)").expect("the rest"));
     for kept in ["bookmarks", "downloads"] {
         assert!(!body.contains(kept), "{kept} are the person's and stay");

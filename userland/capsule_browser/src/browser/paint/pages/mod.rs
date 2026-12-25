@@ -28,6 +28,7 @@ mod paint;
 mod pill_row;
 pub mod pills;
 mod rows;
+mod sites;
 pub mod tab_chip;
 mod tab_grid;
 mod tab_head;

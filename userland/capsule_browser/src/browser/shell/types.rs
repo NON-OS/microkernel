@@ -32,6 +32,8 @@ pub enum Page {
     History,
     Reader,
     Settings,
+    /* What each site keeps, opened from Settings. */
+    Sites,
 }
 
 /// A page committed this session, kept only in memory: what it was called,

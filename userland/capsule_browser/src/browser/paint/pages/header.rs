@@ -21,7 +21,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::{Controls, SectionHeader, State};
 
 use crate::browser::paint::pages::{group_head, look, pills};
-use crate::browser::shell::{Page, Shell};
+use crate::browser::shell::{site_data, Page, Shell};
 use crate::browser::ui::list_geom::ListGeom;
 use crate::browser::ui::page_part::PagePart;
 use crate::browser::ui::rect::area;
@@ -57,6 +57,7 @@ fn heading(shell: &Shell, tabs: usize) -> (&'static str, String) {
         Page::Tabs => ("Tabs", format!("{} open in this window", tabs)),
         Page::Bookmarks => ("Bookmarks", format!("{} saved", shell.bookmarks.len())),
         Page::Downloads => ("Downloads", String::from(downloads_note(shell.keeping))),
+        Page::Sites => (site_data::TITLE, String::from(site_data::NOTE)),
         _ => ("History", String::from("Pages visited this session. History clears at shutdown")),
     }
 }

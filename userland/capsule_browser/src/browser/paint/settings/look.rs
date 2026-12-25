@@ -64,6 +64,7 @@ pub fn look(s: &Shows, c: Control) -> Look {
         Control::ProxyOff => can(s.proxy),
         Control::ClearHistory => can(s.history),
         Control::ClearDownloads => can(s.downloads),
+        Control::SiteData => Look::Plain,
         Control::RemoveBookmarks if s.bookmarks == 0 => Look::Dim,
         Control::RemoveBookmarks if s.armed => Look::Armed,
         Control::RemoveBookmarks => Look::Danger,

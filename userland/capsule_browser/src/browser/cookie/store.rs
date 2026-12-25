@@ -90,6 +90,11 @@ pub fn forget_site(host: &str) -> (String, usize) {
     (site, gone)
 }
 
+/// The site of each cookie kept, on every network.
+pub fn cookie_sites() -> alloc::vec::Vec<String> {
+    JARS.lock().sites()
+}
+
 /// The words a forget is told with: on the status line, in the notice over
 /// the page and on serial, where a screen reader is to be given them.
 pub fn forgot_words(site: &str, gone: usize) -> String {

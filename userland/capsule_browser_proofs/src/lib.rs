@@ -127,6 +127,7 @@ mod sibling_tests;
 mod sidebar_groups_tests;
 mod sidebar_mode_tests;
 mod sidebar_tests;
+mod site_data_tests;
 mod start_geom_tests;
 mod svg_paint_tests;
 mod tab_turn_tests;

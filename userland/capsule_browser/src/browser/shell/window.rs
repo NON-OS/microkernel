@@ -35,6 +35,9 @@ pub struct Shell {
     /* The open tabs, as the start page counts them and the Tabs page and
      * the sidebar draw them. */
     pub cards: Vec<TabCard>,
+    /* What each site keeps, as the Site data page lists it, gathered
+     * across the tabs before each paint and event of that page. */
+    pub sites: Vec<super::site_data::SiteKeeps>,
     /* Bookmarks this window took out, so a merge with another window's
      * save does not bring them back. */
     pub removed_bookmarks: Vec<String>,
