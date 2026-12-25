@@ -48,7 +48,7 @@ HDMI and DisplayPort audio are not played: NØNOS plays through speakers, headph
 
 ## When nothing plays
 
-When a machine cannot play, the driver says why rather than staying silent. Settings shows the sentence, Music shows it on its transport bar, and the volume keys show the short form:
+When a machine cannot play, the driver says why rather than staying silent. Music shows the sentence on its transport bar; Settings and the volume keys show the short form, and Settings adds under the row a short line that says what to do:
 
 | Short form | Sentence |
 |---|---|

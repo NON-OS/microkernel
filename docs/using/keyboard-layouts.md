@@ -43,7 +43,7 @@ The accent keys of the German, French and Spanish layouts are dead keys: press t
 These letters reach Linux apps too, as every Latin-1 letter does.
 
 
-The first step of setup is `Keyboard layout`.
+The first screen of setup is `Keyboard`, which asks `Which layout do your keys follow?`.
 
 1. Move to a layout with `Up` and `Down`, or press its digit, `1` to `6`.
 2. Press `Enter`.
