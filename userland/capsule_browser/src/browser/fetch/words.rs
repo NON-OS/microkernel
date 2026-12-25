@@ -49,6 +49,11 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
         "dns failed" => {
             format!("No address was found for {host}. Check the spelling of the address.")
         }
+        "dns refused" => format!(
+            "The DNS server would not look up {host}: it refused or failed the request, so \
+             the name may well exist. Try again later, or choose Nym or Tor, which look names \
+             up at their exit."
+        ),
         "dns unreachable" => format!(
             "Name lookup is not answering: no DNS server is reachable, so {host} could not be \
              looked up. Check the network connection, or choose Nym or Tor, which look names \

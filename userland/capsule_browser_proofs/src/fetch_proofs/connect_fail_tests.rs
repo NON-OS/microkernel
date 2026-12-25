@@ -114,3 +114,51 @@ fn no_dns_server_is_said_as_the_network_and_not_retried() {
     assert!(said.contains("no DNS server is reachable") && said.contains("example.test"), "{said}");
     assert!(!said.contains("spelling"), "{said}");
 }
+
+/// A DNS server that answered but refused or failed the lookup (net.dns's
+/// E_SERVFAIL) is said as the server's refusal, never as a misspelling,
+/// says what to do, and is not tried again at once.
+#[test]
+fn a_refused_lookup_is_said_as_the_servers_and_not_as_the_spelling() {
+    use crate::browser::fetch::wire::Resolved;
+    use crate::browser::fetch::words::words;
+    use crate::browser::net::mixnet::{Network, Way};
+
+    let mut w = FakeWire::at(0);
+    w.resolver = Some(Resolved::Refused);
+    let mut f = open(&mut w, url_of("http://example.test/"), None).expect("open");
+    run(&mut w, &mut f, 30);
+    run(&mut w, &mut f, 30);
+    assert_eq!(f.error, Some("dns refused"));
+    assert!(w.waited.is_empty(), "net.sockets is not asked to look it up again");
+    assert!(!retryable_error("dns refused"));
+    let said = words("dns refused", Way::Direct, "example.test");
+    assert!(said.contains("refused or failed") && said.contains("example.test"), "{said}");
+    assert!(said.contains("Try again later"), "it says what to do: {said}");
+    assert!(!said.contains("spelling"), "{said}");
+    let absent = Network::Direct.absent();
+    assert!(
+        absent.contains("restart this computer"),
+        "no direct network says what to do: {absent}"
+    );
+}
+
+/* The browser reads net.dns's status codes by number (net/resolve.rs):
+ * each must be the code net.dns sends for what the browser says of it. */
+#[test]
+fn the_dns_codes_the_browser_reads_are_net_dns_own() {
+    let at = |rel: &str| {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        std::fs::read_to_string(root.join(rel)).expect(rel)
+    };
+    let browser = at("capsule_browser/src/browser/net/resolve.rs");
+    let dns = at("capsule_net_dns/src/protocol/errno.rs");
+    for (ours, theirs) in [
+        ("NO_UPSTREAM: u16 = 6;", "E_TIMEOUT: u16 = 6;"),
+        ("SERVER_FAILED: u16 = 8;", "E_SERVFAIL: u16 = 8;"),
+    ] {
+        assert!(browser.contains(ours), "{ours}");
+        assert!(dns.contains(theirs), "{theirs}");
+    }
+    assert!(browser.contains("Err(Fault::Status(SERVER_FAILED)) => Resolved::Refused,"));
+}

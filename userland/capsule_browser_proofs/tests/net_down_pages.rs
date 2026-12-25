@@ -16,7 +16,8 @@
 
 //! What a page says when the network is down or blocked, drawn at the
 //! largest text size, as the tab shows it, against its golden: a name with
-//! no address, no DNS server reachable, and Tor or the Nym mixnet not up.
+//! no address, no DNS server reachable, a DNS server that refused the
+//! lookup, and Tor or the Nym mixnet not up.
 //! Each page says what happened and what to do, in words that fit the
 //! window whole. Its own binary, so the scale and the text size race no
 //! other test. SETUP_GOLDEN=update refreshes the frames.
@@ -55,6 +56,7 @@ fn each_page_reads_whole_at_the_largest_text_size() {
     let cases = [
         ("net_no_address", words("dns failed", Way::Direct, "shop.example"), "Check the spelling"),
         ("net_no_dns", words("dns unreachable", Way::Direct, "shop.example"), "Check the network"),
+        ("net_dns_refused", words("dns refused", Way::Direct, "shop.example"), "Try again later"),
         ("net_tor_down", words(NOT_READY, TOR, "shop.example"), "Settings, Network"),
         ("net_nym_down", words(NOT_READY, NYM, "shop.example"), "Settings, Network"),
     ];
