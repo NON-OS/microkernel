@@ -1190,6 +1190,7 @@
    "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
    "src/arch/x86_64/acpi/parser/other/wdat_decode.rs",
    "src/arch/x86_64/acpi/parser/other/wdat_entry.rs",
+   "src/arch/x86_64/acpi/parser/root_pick.rs",
    "userland/acpi_table_proofs"
   ],
   "md": [],
