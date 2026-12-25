@@ -56,7 +56,7 @@ Files works with the mouse and with single keys. Press `?` for the key list; Spa
 | Key | What it does |
 |---|---|
 | arrows, or `j`, `k`, `h`, `l` | Move, open, go up. ([`event_browse.rs:39`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L39 "move_cursor")) |
-| `Enter`, `l` | Open a folder, or preview a file. |
+| `Enter`, `l` | Open a folder, or preview a file. In the preview, `Up` and `Down` scroll and `Esc` goes back to the list ([`preview_key.rs:26`](../../userland/capsule_file_manager/src/fm/preview_key.rs#L26 "Browse")). |
 | `Backspace`, `h` | Up one folder. ([`event_browse.rs:41`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L41 "open_parent")) |
 | `Space`, `a` | Check or uncheck an entry; select everything in view. |
 | `n`, `m` | New file; new folder. ([`event_browse.rs:43-44`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L43-L44 "NewFile")) |

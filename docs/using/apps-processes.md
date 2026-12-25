@@ -16,6 +16,7 @@ Press `?` to see this list in the window. Letters work in either case.
 |---|---|
 | `1` to `6`, `Tab` | Go to a screen by its number, go to the next screen |
 | `s` | Go to Security, and back to the table |
+| `Enter` | On Security, go to the process the selected finding names ([`event_scroll.rs:41`](../../userland/capsule_process_manager/src/pm/event_scroll.rs#L41 "jump_to_alert")) |
 | `/` | Search by name. `Esc` empties the search. |
 | `Up`, `Down`, `Page Up`, `Page Down`, `Home`, `End` | Move the selection |
 | `c`, `m`, `n`, `p`, `i`, `y` | Sort by CPU share, resident memory, name, pid, messages per second, syscalls per second |

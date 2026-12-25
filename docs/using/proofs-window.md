@@ -25,6 +25,7 @@ A filled cyan square means proven in this boot. An empty square means not checke
 | Key | What it does |
 |---|---|
 | `Up`, `Down`, `Page Up`, `Page Down`, `Home`, `End` | Move through the lines |
+| `Tab`, `Shift+Tab` | The next or previous section ([`keys.rs:31`](../../userland/capsule_about/src/about/event/keys.rs#L31 "select_prev_section")) |
 | `Enter` or a click | Open a line: what was checked, against which key or root, the whole value, what it does not cover, and how to check it on another machine |
 | `Esc` | One page back, and then close |
 | `R` | Check again: read the kernel again and ask the TPM to sign a new random challenge |
