@@ -24,6 +24,12 @@
 /// The longest the radio runs on after it was turned off.
 pub const LOOK_MS: u64 = 1_000;
 
+/// How long a controller with nothing to look for waits between two looks
+/// at the setting: the request that starts a scan ends the wait at once
+/// (`Desk::wait_for`), so only the turning off waits on it, and that is
+/// read once a `LOOK_MS` at most anyway.
+pub const IDLE_MS: u64 = LOOK_MS;
+
 pub struct Power {
     /// The setting as last read; `None` until the store answered.
     on: Option<bool>,

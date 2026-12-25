@@ -68,6 +68,12 @@ impl Desk {
 
     /// About `ms` milliseconds, answering each request that arrives.
     pub fn wait(&self, ms: u64) {
+        self.wait_for(ms, |_| false);
+    }
+
+    /// As `wait`, but done as soon as a request answered leaves `done` true
+    /// of the board: a wait that a request ends rather than a clock.
+    pub fn wait_for(&self, ms: u64, done: impl Fn(&Board<Kept>) -> bool) {
         let until = now().saturating_add(ms);
         let mut rx = [0u8; RX_MAX];
         loop {
@@ -88,6 +94,9 @@ impl Desk {
             // The messages of the kernel carry pid 0 and wait on no reply.
             if from != 0 {
                 serve(&self.0, &rx[..(n as usize).min(RX_MAX)], from);
+                if self.0.try_borrow().is_ok_and(|b| done(&b)) {
+                    return;
+                }
             }
             if now() >= until {
                 return;

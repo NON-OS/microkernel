@@ -21,12 +21,11 @@ use nonos_bt_hci::{usb::UsbHci, HciError, Host};
 
 use super::ended::ended;
 use super::env::CapsuleEnv;
+use super::power::IDLE_MS;
 use super::say::say;
 use crate::link::{begin, find_hid_with, look_scan, serve, Desk as _, End, Private};
 use crate::nbtc::ops::{CONNECTING, IDLE, SCANNING, SECURING};
 use crate::usb::XhciPipes;
-
-const IDLE_MS: u64 = 250;
 
 /// Said when a low battery turns the looks to the low-duty scan, and back.
 const SAVING: &[u8] =
@@ -57,7 +56,7 @@ pub fn links(
         };
         env.desk.board().state = if scan { SCANNING } else { IDLE };
         if !scan {
-            env.desk.wait(IDLE_MS);
+            env.desk.wait_for(IDLE_MS, |b| b.scan);
             continue;
         }
         let scan = look_scan(nonos_libc::on_low_battery(), env.may_pair());
