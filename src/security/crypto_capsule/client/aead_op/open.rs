@@ -49,12 +49,13 @@ pub(crate) fn open(
     let request = encode_request(op, 0, request_id, &body);
     // The body holds the key: it is wiped once the request is built from it.
     crate::crypto::secure_zero(&mut body);
-    let resp = round_trip(request_id, request)?;
-    if resp.status != 0 {
-        return Err(status::map(resp.status));
-    }
-    if resp.body.len() + AEAD_TAG_BYTES as usize != ciphertext.len() {
-        return Err(CryptoCapsuleError::ProtocolMismatch);
-    }
-    Ok(resp.body)
+    let mut resp = round_trip(request_id, request)?;
+    let refused = match resp.status {
+        0 if resp.body.len() + AEAD_TAG_BYTES as usize == ciphertext.len() => return Ok(resp.body),
+        0 => CryptoCapsuleError::ProtocolMismatch,
+        status => status::map(status),
+    };
+    // A reply refused, which may hold plaintext, is wiped before the refusal.
+    crate::crypto::secure_zero(&mut resp.body);
+    Err(refused)
 }

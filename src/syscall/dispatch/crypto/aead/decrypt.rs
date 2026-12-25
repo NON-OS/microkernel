@@ -69,7 +69,12 @@ fn open_with(
         Err(e) => return e,
     };
     match algorithm::open(algo, key, &nonce, &[], &ciphertext) {
-        Ok(pt) => copy::write_result(plaintext_ptr, &pt),
+        Ok(mut pt) => {
+            let done = copy::write_result(plaintext_ptr, &pt);
+            // The plaintext is wiped in this frame once it is handed on, or refused.
+            crate::crypto::secure_zero(&mut pt);
+            done
+        }
         Err(e) => map_capsule_error(e, CryptoErrorContext::Authenticated),
     }
 }

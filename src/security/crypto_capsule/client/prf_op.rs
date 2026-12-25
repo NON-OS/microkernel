@@ -27,9 +27,11 @@ use super::seq::next_request_id;
 use super::transport::round_trip;
 
 pub(super) fn fixed32(op: u16, body: &[u8]) -> Result<[u8; 32], CryptoCapsuleError> {
-    let out = variable(op, body, 32)?;
+    let mut out = variable(op, body, 32)?;
     let mut fixed = [0u8; 32];
     fixed.copy_from_slice(&out);
+    // The reply may be a tag or a shared value: wiped once copied out.
+    crate::crypto::secure_zero(&mut out);
     Ok(fixed)
 }
 
@@ -41,14 +43,15 @@ pub(super) fn variable(
     gate_hash()?;
     let request_id = next_request_id();
     let frame = encode_request(op, 0, request_id, body);
-    let resp = round_trip(request_id, frame)?;
-    if resp.status != 0 {
-        return Err(map_status(resp.status));
-    }
-    if resp.body.len() != out_len {
-        return Err(CryptoCapsuleError::ProtocolMismatch);
-    }
-    Ok(resp.body)
+    let mut resp = round_trip(request_id, frame)?;
+    let refused = match resp.status {
+        0 if resp.body.len() == out_len => return Ok(resp.body),
+        0 => CryptoCapsuleError::ProtocolMismatch,
+        status => map_status(status),
+    };
+    // A reply refused is wiped before the refusal.
+    crate::crypto::secure_zero(&mut resp.body);
+    Err(refused)
 }
 
 fn map_status(status: i32) -> CryptoCapsuleError {
