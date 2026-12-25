@@ -377,6 +377,7 @@ let
       "-m unittest discover -s tools/nonos_release_tests -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_image_twice -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_repro_twice -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_crate_twice -t tools -p 'test_*.py'"
       # The full walk of the one image: every row and boot judged, per area.
       "-m unittest discover -s tools/nonos_full_walk -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_sbom -t tools -p 'test_*.py'"
