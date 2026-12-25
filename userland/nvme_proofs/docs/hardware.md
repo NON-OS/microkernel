@@ -26,6 +26,14 @@ succeeds where the spec does not allow it, no index leaves its range, and every
 branch is reached in more than one round in a hundred. Named sets then pin 12
 ready wait edges and 12 completion entry edges on every ring size
 (`hostile_edge_tests.rs`) and 16 identify edges.
+On the I/O queue (`nvm/hostile_status_tests.rs`), all 65,536 status words
+end a read as they say: success only with every bit above the phase clear,
+sent again twice only with Do Not Retry clear and no media error, and
+answered with the controller's own status otherwise. Then 4,000 reads on
+one queue meet a completion ring filled at random, each answered inside the
+kernel's 35 s wait (the slowest 34.0 s on a 500 ms clock step) with a status
+a client can read, at most three commands sent, and none sent behind a
+command still the controller's.
 The identify pages and the host memory buffer ask also have a cargo-fuzz
 target, coverage guided ([fuzz](../fuzz/README.md)).
 
