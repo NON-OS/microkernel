@@ -37,10 +37,9 @@ pub(super) fn told(why: Why, g: &Group, end: Option<Ended>) -> Why {
     let name = g.name;
     let line = match (why, end) {
         (Why::DriverEnded, Some(e)) => alloc::format!(
-            "[BLOCK] {name} (pid {}, start {}) ended ({:?}) and is not started again; \
+            "[BLOCK] {name} (pid {}) ended ({:?}) and is not started again; \
              the boot disk may lie behind it, so no disk is kept this boot",
             e.pid,
-            e.generation,
             e.end
         ),
         (Why::DriverEnded, None) => alloc::format!(
