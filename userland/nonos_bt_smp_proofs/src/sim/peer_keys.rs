@@ -26,6 +26,9 @@ use nonos_bt_smp::pdu::*;
 impl Peer {
     pub(super) fn on_request(&mut self, p: &[u8]) -> Vec<Vec<u8>> {
         let req = Pairing::parse(p).unwrap();
+        if let Some(reason) = self.faults.refuse {
+            return vec![vec![PAIRING_FAILED, reason]];
+        }
         let mitm = |p: &Pairing| p.auth_req & auth::MITM != 0;
         self.method = select(req.io_cap, mitm(&req), self.ours.io_cap, mitm(&self.ours));
         self.req = Some(req);
@@ -62,7 +65,9 @@ impl Peer {
     pub fn keys(&self) -> Vec<Vec<u8>> {
         let irk = frame(IDENTITY_INFORMATION, &le(&self.irk)).unwrap();
         let addr = frame(IDENTITY_ADDRESS_INFORMATION, &self.identity).unwrap();
-        if self.faults.keys_reversed {
+        if self.faults.no_keys {
+            Vec::new()
+        } else if self.faults.keys_reversed {
             vec![addr, irk]
         } else if self.faults.irk_twice {
             vec![irk.clone(), irk, addr]

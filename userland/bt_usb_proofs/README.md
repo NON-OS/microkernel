@@ -20,9 +20,9 @@ notifications, signaling frames, raw events, and the link dropping. The
 the clock of the environment moves a millisecond each time it is read, and the
 peer user types whatever passkey the capsule shows.
 
-232 tests. The table below holds 35 of them and the Intel table 38; the
+237 tests. The table below holds 35 of them and the Intel table 38; the
 `liar/`, `nbtc_proofs/`, `directed_proofs/`, `realtek/` and `usb/` groups
-hold the other 159.
+hold the other 164.
 
 | File | Tests | What it checks |
 |---|---|---|
