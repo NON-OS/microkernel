@@ -32,6 +32,8 @@ pub mod field_note_user;
 pub mod hit;
 #[path = "../../capsule_settings/src/settings/ui/hover.rs"]
 pub mod hover;
+#[path = "../../capsule_settings/src/settings/ui/icon_table.rs"]
+pub mod icon_table;
 #[path = "../../capsule_settings/src/settings/ui/metrics.rs"]
 pub mod metrics;
 #[path = "../../capsule_settings/src/settings/ui/nav_geom.rs"]

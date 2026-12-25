@@ -38,7 +38,7 @@ pub(super) fn on_pointer(state: &mut State, x: i32, y: i32) -> EventOutcome {
 fn route(state: &mut State, x: i32, y: i32) -> EventOutcome {
     let side = metrics().sidebar_w;
     if x < side as i32 {
-        let Some(section) = nav_geom::at(x, y) else { return EventOutcome::Idle };
+        let Some(section) = nav_geom::at(x, y, state.win_h) else { return EventOutcome::Idle };
         search_clear(state);
         set_section(state, section);
         return EventOutcome::Repaint;

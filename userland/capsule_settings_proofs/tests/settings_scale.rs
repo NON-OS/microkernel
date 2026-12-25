@@ -10,7 +10,7 @@ use capsule_settings_proofs::settings::manifest::{HEIGHT, WIDTH};
 use capsule_settings_proofs::settings::section::SECTIONS;
 use capsule_settings_proofs::settings::ui::control_geom::{right_edge, slider_x, switch_rect};
 use capsule_settings_proofs::settings::ui::metrics::metrics;
-use capsule_settings_proofs::settings::ui::nav_geom::{row_w, row_x, row_y};
+use capsule_settings_proofs::settings::ui::nav_geom::{pitch, row_w, row_x, row_y};
 use nonos_policy_proto::font_size_labels::FONT_SIZE_LABELS;
 use nonos_toolkit::design::scale::{scale, set_scale};
 use nonos_toolkit::font::ttf::{line_height, text_scale};
@@ -46,7 +46,7 @@ fn every_size_grows_with_the_scale_and_the_window_still_fits() {
         let want = (px, fonts.iter().map(|&f| s.font(f)).collect());
         assert_eq!(sizes(), want, "q={q}: a size is not its 1x size at the scale");
         let (w, h) = (s.px(WIDTH), s.px(HEIGHT));
-        let last = row_y(SECTIONS.len() - 1) + m.nav_h;
+        let last = row_y(SECTIONS.len() - 1, h) + pitch(h).0;
         assert!(last <= h, "q={q}: the sidebar's last entry leaves the window");
         assert!(row_x() + row_w() <= m.sidebar_w, "q={q}: a nav entry leaves the sidebar");
         let (card_x, pane_w) = (m.pane_pad_x, w - m.sidebar_w);
@@ -77,12 +77,12 @@ fn every_size_grows_with_the_scale_and_the_window_still_fits() {
 fn fits_every_band(what: &str, h: u32) {
     let m = metrics();
     let line = line_height(m.body_px) as u32;
-    assert!(line <= m.nav_h, "{what}: a section name leaves its entry");
+    assert!(line <= pitch(h).0, "{what}: a section name leaves its entry");
     assert!(line <= m.card_head_h, "{what}: a card title leaves its head");
     assert!(2 * line <= m.card_head_note_h, "{what}: a card note leaves its head");
     assert!(line <= m.row_h, "{what}: a row label leaves its row");
     assert!(2 * line <= m.row_note_h, "{what}: a row note leaves its row");
     assert!(m.switch_h <= m.row_h && m.pill_h <= m.card_head_h, "{what}: a control");
-    let last = row_y(SECTIONS.len() - 1) + m.nav_h;
+    let last = row_y(SECTIONS.len() - 1, h) + pitch(h).0;
     assert!(last <= h, "{what}: the sidebar's last entry leaves the window");
 }

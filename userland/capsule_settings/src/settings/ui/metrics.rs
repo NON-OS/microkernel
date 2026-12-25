@@ -23,6 +23,12 @@
 
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::font::ttf::{band, line_height};
+use nonos_toolkit::widgets::NavItem;
+
+use crate::settings::section::SECTIONS;
+use crate::settings::section_text::nav;
+
+use super::icon_table::icon;
 
 const SIDEBAR_W: u32 = 212;
 const NAV_TOP: u32 = 14;
@@ -91,6 +97,13 @@ pub struct Metrics {
 /// Air kept above and below the text of a band that has grown to hold it.
 const BAND_AIR: u32 = 8;
 
+/// The width the widest sidebar entry asks for, icon and label whole, at the
+/// text size chosen: the sidebar grows to it rather than cut a label.
+fn widest_entry() -> u32 {
+    let wants = SECTIONS.iter().map(|&at| NavItem::new(nav(at)).icon(icon(at)).size().0);
+    wants.max().unwrap_or(0)
+}
+
 /// The panel sizes at the display scale in force: each logical size above
 /// read once through `scale()`. The page head band is never shorter than the
 /// title and subtitle it holds, at whatever text size is chosen.
@@ -102,7 +115,7 @@ pub fn metrics() -> Metrics {
     let block = (lines.max(0) as u32 + head_line_gap).max(s.px(HEAD_ICON));
     let (body_px, air) = (s.font(BODY_PX), s.px(BAND_AIR));
     Metrics {
-        sidebar_w: s.px(SIDEBAR_W),
+        sidebar_w: s.px(SIDEBAR_W).max(widest_entry().saturating_add(s.px(NAV_PAD_X))),
         nav_top: s.px(NAV_TOP),
         nav_h: band(s.px(NAV_H), body_px, 1, air),
         nav_gap: s.px(NAV_GAP),
