@@ -4,6 +4,11 @@
 # reads the tables and ends its first publish pass; init's wait for it ends
 # with the pass, not the give-up, and the census is taken after. A refused
 # block would say [HEAP] refused and the service's own words for it, which
-# the row's pass list holds to none. No steps type: the lines come at boot.
+# the row's pass list holds to none. The machine has no battery, no AC
+# adapter, no lid and no thermal zone: the service says once that there is
+# no battery, and over the two minutes after the census, in which it reads
+# the batteries and the zones twice, says none of it again, so it neither
+# loops nor starts again. No steps type: the lines come at boot and in the
+# wait.
 until:[CENSUS] taken:1800
-wait:10
+wait:150

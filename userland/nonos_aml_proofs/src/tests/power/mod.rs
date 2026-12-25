@@ -20,6 +20,7 @@
 
 #[path = "../../../../capsule_about/src/about/data/battery.rs"]
 mod about_battery;
+mod bare_machine_tests;
 #[path = "../../../../capsule_desktop_shell/src/state/indicators/battery_text/mod.rs"]
 mod battery_text;
 mod declared_tests;
@@ -28,6 +29,8 @@ mod full_tests;
 #[path = "../../../../capsule_acpi/src/power/heat.rs"]
 mod heat;
 mod heat_tests;
+#[path = "../../../../capsule_desktop_shell/src/state/indicators/heat_text.rs"]
+mod heat_text;
 mod impossible_tests;
 mod impossible_word_tests;
 mod info_tests;
