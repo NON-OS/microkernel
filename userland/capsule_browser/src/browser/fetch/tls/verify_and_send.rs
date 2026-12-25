@@ -53,7 +53,7 @@ pub(super) fn verify_and_send<W: Wire>(w: &mut W, f: &mut Fetch, end: usize) {
         }
         Err(Refusal::Unverified) => {
             /* Read after the refusal, for the page; it decides nothing. */
-            let why = match hs.page_problem(host, tls.now) {
+            let why = match hs.cert_problem(host, tls.now) {
                 Some(CertProblem::UnknownIssuer) if hs.self_signed() => TlsWhy::SelfSigned,
                 problem => TlsWhy::Cert(problem, tls.now),
             };

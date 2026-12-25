@@ -37,7 +37,7 @@ pub enum CertProblem {
  * error page. It never runs before a decision and its answer changes none:
  * the chain walk in chain_walk.rs is what refuses.
  *
- * It follows the walk's order (the leaf's name, the leaf's window, each
+ * It follows the walk's order (a leaf that reads, its name, its window, each
  * issuer's window, then the anchor) and stops at the first finding. It
  * checks no signatures: a link whose signature fails is not something a
  * person can act on, so it falls through to `None`, which the caller words
@@ -55,6 +55,12 @@ pub fn cert_problem(body: &[u8], host: &[u8], now: u64) -> Option<CertProblem> {
     let Some(leaf) = super::cert_at::cert_at(body, 0) else {
         return Some(CertProblem::Unreadable);
     };
+    /* A leaf with no public key where a certificate holds one is no
+    certificate: it names no host, and is said as what it is, not as one
+    made out to another name. */
+    if super::cert_spki::cert_spki(leaf).is_none() {
+        return Some(CertProblem::Unreadable);
+    }
     if !super::cert_dns_match::matches(leaf, host) {
         return Some(CertProblem::NameMismatch);
     }
