@@ -30,6 +30,7 @@ mod face;
 mod fallback;
 mod glyph;
 mod gpos;
+mod ids;
 mod line_metrics;
 mod metrics;
 mod raster;

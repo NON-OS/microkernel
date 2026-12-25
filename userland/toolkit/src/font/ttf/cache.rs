@@ -36,6 +36,7 @@ pub(super) fn lock() -> MutexGuard<'static, Store> {
 pub fn clear_glyph_cache() {
     CACHE.lock().clear();
     super::gpos::kern::clear();
+    super::ids::clear();
 }
 
 /// Bytes the glyph cache holds against `GLYPH_CACHE_BUDGET`.

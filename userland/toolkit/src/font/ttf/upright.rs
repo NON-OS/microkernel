@@ -53,7 +53,7 @@ pub(super) fn draw_upright<F: Font>(
     let mut prev: Option<GlyphId> = None;
     let mut store = cache::lock();
     for ch in text.chars() {
-        let id = sf.glyph_id(ch);
+        let id = super::ids::id_of(f, ch);
         if let Some(p) = prev {
             pen += super::gpos::kern::kern_px(&sf, p, id);
         }

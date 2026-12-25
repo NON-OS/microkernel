@@ -38,7 +38,7 @@ pub fn measure_tracked<F: Font>(f: &F, text: &str, px: f32, spacing: f32) -> i32
     let mut pen = 0.0f32;
     let mut prev: Option<GlyphId> = None;
     for ch in text.chars() {
-        let g = sf.glyph_id(ch);
+        let g = super::ids::id_of(f, ch);
         if let Some(p) = prev {
             pen += super::gpos::kern::kern_px(&sf, p, g);
         }

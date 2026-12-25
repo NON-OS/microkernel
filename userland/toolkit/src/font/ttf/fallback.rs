@@ -35,7 +35,7 @@ pub(super) fn face_for(
     mono: bool,
     ch: char,
 ) -> &'static FontRef<'static> {
-    let has = |g: &FontRef| g.glyph_id(ch).0 != 0;
+    let has = |g: &FontRef| super::ids::id_of(g, ch).0 != 0;
     if has(f) {
         return f;
     }
@@ -54,7 +54,7 @@ pub fn measure(text: &str, px: f32, mono: bool) -> i32 {
     for ch in text.chars() {
         let gf = face_for(f, mono, ch);
         let sf = gf.as_scaled(PxScale::from(px));
-        let g = sf.glyph_id(ch);
+        let g = super::ids::id_of(gf, ch);
         if let Some((_, p)) = prev.filter(|(pf, _)| core::ptr::eq(*pf, gf)) {
             pen += super::gpos::kern::kern_px(&sf, p, g);
         }
