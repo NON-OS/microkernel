@@ -5,11 +5,13 @@
  * port no loopback listener holds is ECONNREFUSED. A datagram bind the
  * chosen network refuses (status 15, capsule_net_sockets bind.rs) is
  * EACCES, and a bind to port 0 stops there instead of trying another port.
- * A blocking accept with nothing waiting sleeps out the wait.
+ * A blocking accept or stream read with nothing waiting sleeps out the wait,
+ * and so does a poll with no inbox to sleep in.
  */
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
+#include <poll.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
@@ -98,5 +100,59 @@ int accept_empty_waits(void)
 	fake_accept_child = 0;
 	CHECK(c == -EAGAIN && left == 1 && fake_sleeps == 0,
 	      "a non-blocking accept with none waiting gave %ld after %d asks", c, 2 - left);
+	return 0;
+}
+
+/* A blocking stream read with nothing come yet sleeps between asks, a little
+ * longer each time, rather than yield; a non-blocking one is EAGAIN at the
+ * first ask. */
+int recv_empty_waits(void)
+{
+	char buf[16];
+	long s = stream_to(0x0a000001);
+	CHECK(s >= 0, "socket and connect: %ld", s);
+	fake_recv_empty = 3;
+	fake_recv_body = "hey";
+	fake_yields = fake_sleeps = 0;
+	fake_slept_ms = 0;
+	long r = sk(SYS_recvfrom, s, (long)buf, sizeof buf, 0, 0, 0);
+	int left = fake_recv_empty;
+	fake_recv_empty = 0;
+	CHECK(r == 3 && !memcmp(buf, "hey", 3), "the read once bytes came gave %ld", r);
+	CHECK(left == 0, "%d empty answers left unasked", left);
+	CHECK(fake_yields == 0, "the wait yielded %d times instead of sleeping", fake_yields);
+	CHECK(fake_sleeps == 3 && fake_slept_ms == 1 + 2 + 3,
+	      "the wait slept %d times for %lu ms, not 3 for 6", fake_sleeps, fake_slept_ms);
+	fake_recv_empty = 2;
+	fake_sleeps = 0;
+	r = sk(SYS_recvfrom, s, (long)buf, sizeof buf, MSG_DONTWAIT, 0, 0);
+	left = fake_recv_empty;
+	fake_recv_empty = 0;
+	fake_recv_body = 0;
+	CHECK(r == -EAGAIN && left == 1 && fake_sleeps == 0,
+	      "a non-blocking read with nothing come gave %ld after %d asks", r, 2 - left);
+	return 0;
+}
+
+/* A poll with nothing ready, on a thread whose inbox cannot be slept in,
+ * sleeps a slice of at most 5 ms at a time until its timeout, rather than
+ * yield in a loop. */
+int poll_no_inbox_sleeps(void)
+{
+	fake_watch = 1;
+	long s = stream_to(0x0a000001);
+	CHECK(s >= 0, "socket and connect: %ld", s);
+	fake_recv_from_refused = -ENOENT;
+	fake_yields = fake_sleeps = 0;
+	fake_slept_ms = 0;
+	struct pollfd p = { s, POLLIN, 0 };
+	long r = sk(SYS_poll, (long)&p, 1, 40, 0, 0, 0);
+	fake_recv_from_refused = 0;
+	fake_watch = 0;
+	CHECK(r == 0, "a poll with nothing ready gave %ld", r);
+	CHECK(fake_yields == 0, "the wait yielded %d times", fake_yields);
+	CHECK(fake_sleeps >= 4, "the 40 ms wait slept only %d times", fake_sleeps);
+	CHECK(fake_slept_ms <= (unsigned long)fake_sleeps * 5, "a sleep past the 5 ms slice: %lu ms in %d",
+	      fake_slept_ms, fake_sleeps);
 	return 0;
 }

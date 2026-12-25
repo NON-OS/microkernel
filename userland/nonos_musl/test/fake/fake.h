@@ -80,6 +80,12 @@ extern int fake_con_empty;
  * (NO_TRANSPORT); after them ACCEPT hands out fake_accept_child, when set. */
 extern int fake_accept_empty;
 extern uint32_t fake_accept_child;
+/* The next fake_recv_empty RECVs find nothing (NO_TRANSPORT); after them RECV
+ * answers fake_recv_body, when set. */
+extern int fake_recv_empty;
+extern const char *fake_recv_body;
+/* When not 0, MkIpcRecvFrom answers this at once: a thread with no inbox. */
+extern int fake_recv_from_refused;
 /* MK_YIELD traps, and the __nonos_sleep_ms calls with the ms they asked
  * for in all: what a caller does while it waits. */
 extern int fake_yields, fake_sleeps;

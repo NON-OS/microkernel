@@ -2046,7 +2046,7 @@ static int connect_loopback_nb(void)
 	return 0;
 }
 
-int statfs_store(void), statfs_lies(void), utime_times(void), loop_rx_empty(void), loop_refused(void), bind_route_refused(void), accept_empty_waits(void);
+int statfs_store(void), statfs_lies(void), utime_times(void), loop_rx_empty(void), loop_refused(void), bind_route_refused(void), accept_empty_waits(void), recv_empty_waits(void), poll_no_inbox_sleeps(void);
 int statx_file(void), statx_dir_dev(void), statx_refusals(void), statx_fresh(void);
 int sig_pending(void), sig_handler_mask(void), sig_alt_stack(void), sig_defaults(void);
 
@@ -2121,7 +2121,7 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "udp_datagrams", udp_datagrams },
 	{ "connect_loopback_nb", connect_loopback_nb },
 	{ "statfs_store", statfs_store }, { "statfs_lies", statfs_lies },
-	{ "utime_times", utime_times }, { "loop_rx_empty", loop_rx_empty }, { "loop_refused", loop_refused }, { "bind_route_refused", bind_route_refused }, { "accept_empty_waits", accept_empty_waits },
+	{ "utime_times", utime_times }, { "loop_rx_empty", loop_rx_empty }, { "loop_refused", loop_refused }, { "bind_route_refused", bind_route_refused }, { "accept_empty_waits", accept_empty_waits }, { "recv_empty_waits", recv_empty_waits }, { "poll_no_inbox_sleeps", poll_no_inbox_sleeps },
 	{ "statx_file", statx_file }, { "statx_dir_dev", statx_dir_dev }, { "statx_refusals", statx_refusals }, { "statx_fresh", statx_fresh },
 	CALL_TESTS
 	{ "sig_pending", sig_pending },
