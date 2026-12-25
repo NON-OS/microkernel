@@ -241,3 +241,15 @@ pub fn domain_span(url: &str) -> Option<(usize, usize)> {
     let at = lower.strip_suffix(site.as_str()).map_or(0, str::len);
     Some((start + at, end))
 }
+
+/// The part of address `url` shown at rest in room `fits` says it holds:
+/// the whole when it fits, else without its scheme, else its host alone,
+/// so the host, which says whose page it is, is never the part cut. The
+/// host is the last to go: shown alone, past the room or not.
+pub fn rest_span(url: &str, fits: impl Fn(&str) -> bool) -> (usize, usize) {
+    let Some((start, end)) = host_span(url) else { return (0, url.len()) };
+    [(0, url.len()), (start, url.len())]
+        .into_iter()
+        .find(|&(a, b)| fits(&url[a..b]))
+        .unwrap_or((start, end))
+}

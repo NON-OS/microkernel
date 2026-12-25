@@ -25,19 +25,18 @@ use crate::browser::ui::toolbar_geom::{buttons, ToolbarGeom};
  * left corner. The painters and the hit tests both read these, so what is
  * drawn and what a click finds can never disagree, at any window width. */
 
-/* Address text size, and the room the truncated-page notice takes at the
- * right end of the text, in logical pixels. */
+/* Address text size, in logical pixels. */
 pub const TEXT_PX: f32 = 15.0;
-pub const NOTICE_W: u32 = 116;
 
 /// The address text size at the display scale.
 pub fn text_px() -> f32 {
     scale().font(TEXT_PX)
 }
 
-/// The truncated-page notice's room at the display scale.
+/// The truncated-page notice's room at the display scale and text size:
+/// its words measured as they are drawn, so a larger text size is not cut.
 pub fn notice_w() -> u32 {
-    scale().px(NOTICE_W)
+    super::notice::room(super::notice::TRUNCATED)
 }
 
 /* The pill of the toolbar `bar`, from the toolbar geometry its painter and

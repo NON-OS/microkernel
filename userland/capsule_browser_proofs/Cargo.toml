@@ -41,6 +41,8 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 # The keyboard layout tables the drivers resolve through, so the address bar
 # text input is checked against the exact characters a keyboard delivers.
 nonos_keymap = { path = "../nonos_keymap" }
+# The toolkit watching the text it draws, for tests/cut_text.
+nonos_toolkit = { path = "../toolkit", default-features = false, features = ["text-watch"] }
 
 # The proofs again with direct-route on, as a development build.
 [package.metadata.nonos]
