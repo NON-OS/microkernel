@@ -176,7 +176,9 @@ def check_toolchain(where, text=None):
     bad += [f"{n}: no line in toolchain.txt" for n in sorted(set(where) - {n for n, _ in lines})]
     none = []
     for name, value in lines:
-        if name in where:
+        if name in where and not os.path.exists(where[name]):
+            bad.append(f"{name}: {where[name]} is not here (realise it first)")
+        elif name in where:
             b, n = entry(name, where[name], value, named=True)
             bad += b
             none += [name] if n else []
