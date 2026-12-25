@@ -76,8 +76,9 @@ impl Tablet {
         if report.wheel != 0 {
             ok &= send(INPUT_KIND_WHEEL, 0, 0, 0, report.wheel);
         }
-        pointer_drops::note(&mut self.drops, ok & publish_buttons(self.buttons, report.buttons));
-        self.buttons = report.buttons;
+        let told = publish_buttons(self.buttons, report.buttons);
+        pointer_drops::note(&mut self.drops, ok & (told == report.buttons));
+        self.buttons = told;
         self.heard = true;
     }
 
@@ -90,13 +91,15 @@ impl Tablet {
         if core::mem::take(&mut self.heard) {
             self.quiet_from = now_ms;
         } else if now_ms.saturating_sub(self.quiet_from) >= SILENT_MS {
-            self.release_all();
+            let _ = self.release_all();
         }
     }
 
-    /// The pointer went away: every button it held comes up.
-    pub fn release_all(&mut self) {
+    /// The pointer went away: every button it held comes up. False while
+    /// the input queue has refused a release, as Mouse::release_all.
+    pub fn release_all(&mut self) -> bool {
         self.apply(TabletReport { buttons: 0, x: 0, y: 0, wheel: 0, at: false });
+        self.buttons == 0
     }
 }
 

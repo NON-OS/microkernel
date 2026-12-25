@@ -47,12 +47,16 @@ impl Mouse {
     /// Take one report, read in the boot layout or through a report
     /// descriptor: its motion, its wheel and every button that changed.
     pub fn apply(&mut self, event: MouseEvent) {
-        pointer_drops::note(&mut self.drops, post_mouse::publish(event, self.buttons));
-        self.buttons = event.buttons;
+        let (ok, told) = post_mouse::publish(event, self.buttons);
+        pointer_drops::note(&mut self.drops, ok);
+        self.buttons = told;
     }
 
     /// The mouse went away: every button it held comes up, so a drag ends.
-    pub fn release_all(&mut self) {
+    /// False while the input queue has refused a release: asked again, it
+    /// posts only the releases still owed.
+    pub fn release_all(&mut self) -> bool {
         self.apply(MouseEvent { dx: 0, dy: 0, dz: 0, buttons: 0 });
+        self.buttons == 0
     }
 }

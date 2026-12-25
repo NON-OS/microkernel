@@ -20,6 +20,7 @@
 //! the focused window for up to 30 s and never come up.
 
 use super::drop_port::drop_port;
+use super::leaving::Leaving;
 use crate::descriptors::HidKind;
 use crate::endpoints::{ep, posted};
 use crate::hid::keyboard::BootReport;
@@ -37,7 +38,7 @@ fn unplugging_a_keyboard_with_keys_held_releases_each_with_its_code() {
     eps[0].dev.feed(&[0x02, 0, 0x04, 0x05, 0, 0, 0, 0]);
     eps[1].dev.feed(&[0, 0, 0x06, 0, 0, 0, 0, 0]);
     let _ = posted();
-    assert_eq!(drop_port(&mut eps, 3), vec![1]);
+    assert_eq!(drop_port(&mut eps, 3, &mut Leaving::new()), vec![1]);
     assert_eq!(posted(), vec![(KEY_UP, A), (KEY_UP, B)]);
     assert_eq!(eps.len(), 1, "the other keyboard's C stays down");
 }
