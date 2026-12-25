@@ -39,6 +39,7 @@ work, but no recorded booted run says so yet.
 | In the Terminal, open up to 20 tabs, each keeping up to 3000 lines of history, and be told when older lines are gone | not booted |
 | In the Terminal, see the next line whole after a program ends in the middle of a control sequence | not booted |
 | In the Terminal, pause a program with Ctrl+Z, go on with fg or bg, list paused programs with jobs, and be told once when one ends | not booted |
+| In the Terminal, see a file name that holds control, direction or invisible characters shown escaped, one name a row, while ls, cat, cp, mv, rm and the rest still act on the real name | not booted |
 | On Intel graphics, plug back in a display whose details cannot be read and have it lit at 1024 by 768, told it is on a safe mode | not booted |
 | Read every row of Settings whole at any text size, and a long search summary, wrapped instead of cut | not booted |
 | See in Settings, under Displays, whether a graphics card draws the desktop or the processor does | not booted |
