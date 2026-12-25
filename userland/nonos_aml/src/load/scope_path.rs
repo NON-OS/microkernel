@@ -25,7 +25,9 @@ impl ParseScopes<'_> {
     /// The arity of the object at `path`: Some(0) for one that is not a
     /// method, None for none at all.
     pub(super) fn lookup(&self, path: &[Seg]) -> Option<u8> {
-        if let Some(args) = self.declared.get(path) {
+        let scope = path.split_last().filter(|_| !self.declared.is_empty());
+        let n = scope.and_then(|(last, scope)| Some((*self.scopes.get(scope)?, *last)));
+        if let Some(args) = n.and_then(|k| self.declared.get(&k)) {
             return Some(*args);
         }
         let id = path.iter().try_fold(ROOT, |at, s| self.ns.unalias(self.ns.child(at, *s)?))?;

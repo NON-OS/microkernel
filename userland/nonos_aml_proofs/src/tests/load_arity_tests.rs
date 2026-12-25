@@ -60,7 +60,8 @@ fn a_nearer_name_shadows_a_method_further_up() {
 fn a_name_earlier_in_the_same_table_shadows_a_method_further_up() {
     let dsdt = cat(&[&method("\\ASMI", 1, &[0xA3]), &device("\\_SB.PCI0", &[])]);
     let region = cat(&[&op(0x5B80), &name("PSMI"), &[1], &name("ASMI"), &int(2)]);
-    let body = cat(&[&name_obj("ASMI", &int(0xB2)), &region, &field("PSMI", 0, &[unit("SMIC", 8)])]);
+    let body =
+        cat(&[&name_obj("ASMI", &int(0xB2)), &region, &field("PSMI", 0, &[unit("SMIC", 8)])]);
     let ssdt = scope("\\_SB.PCI0", &body);
     let (aml, _) = load(&dsdt, &[ssdt]);
     assert!(at(&aml, "\\_SB.PCI0.PSMI").is_some(), "the region is defined");
@@ -77,4 +78,64 @@ fn without_the_name_the_method_is_still_called() {
     let ssdt = scope("\\_SB.PCI0", &region);
     let (aml, _) = load(&dsdt, &[ssdt]);
     assert!(at(&aml, "\\_SB.PCI0.PSMI").is_some());
+}
+
+/// The scopes as the parser drives them, from the root of an empty namespace:
+/// `name` read as a NameString.
+fn path(bytes: &[u8]) -> crate::grammar::NamePath {
+    let mut c = crate::grammar::Cursor::new(bytes, 0, bytes.len() as u32);
+    crate::grammar::name_string(&mut c).expect("a NameString")
+}
+
+fn declared_in(run: impl FnOnce(&mut ParseScopes<'_>, &dyn Fn(&str) -> Vec<u8>)) {
+    use crate::arena::Limits;
+    let aml = crate::load::Aml::new(Limits::DEFAULT);
+    let mut s = ParseScopes::new(&aml.ns, crate::namespace::ROOT);
+    run(&mut s, &|p: &str| name(p));
+}
+
+/// A method declared by its whole path is found by that path from anywhere,
+/// and by its NameSeg alone from inside its scope.
+#[test]
+fn a_method_declared_by_its_whole_path_is_found_by_either() {
+    use crate::parse::Scopes;
+    declared_in(|s, n| {
+        let full = n("\\_SB_.MTHA");
+        s.declare(&full, path(&full), 3);
+        assert_eq!(s.arity(&full, path(&full)), 3, "by its path, from the root");
+        let sb = n("\\_SB_");
+        s.enter(&sb, path(&sb));
+        let lone = n("MTHA");
+        assert_eq!(s.arity(&lone, path(&lone)), 3, "by its NameSeg, inside \\_SB");
+        s.leave();
+        assert_eq!(s.arity(&lone, path(&lone)), 0, "not at the root");
+    });
+}
+
+/// Each scope keeps its own declarations: one made inside a scope is not the
+/// root's, one made after leaving it is not the scope's, and a lone name is
+/// still found by searching up.
+#[test]
+fn each_scope_keeps_its_own_declarations() {
+    use crate::parse::Scopes;
+    declared_in(|s, n| {
+        let (a, b, c) = (n("AAAA"), n("BBBB"), n("CCCC"));
+        s.declare(&a, path(&a), 2);
+        let sb = n("\\_SB_");
+        s.enter(&sb, path(&sb));
+        s.declare(&b, path(&b), 1);
+        assert_eq!(s.arity(&a, path(&a)), 2, "the root's, found by the search rules");
+        assert_eq!(s.arity(&b, path(&b)), 1);
+        let pci = n("PCI0");
+        s.enter(&pci, path(&pci));
+        assert_eq!(s.arity(&b, path(&b)), 1, "found one scope up");
+        s.leave();
+        s.leave();
+        let (rb, sbb) = (n("\\BBBB"), n("\\_SB_.BBBB"));
+        assert_eq!(s.arity(&rb, path(&rb)), 0, "BBBB is \\_SB's, not the root's");
+        assert_eq!(s.arity(&sbb, path(&sbb)), 1);
+        s.declare(&c, path(&c), 1);
+        let (rc, sbc) = (n("\\CCCC"), n("\\_SB_.CCCC"));
+        assert_eq!((s.arity(&rc, path(&rc)), s.arity(&sbc, path(&sbc))), (1, 0), "the root's");
+    });
 }
