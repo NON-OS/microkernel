@@ -23,16 +23,19 @@
 use super::errnos::{ERRNO_FAULT, ERRNO_NOENT};
 use super::install_source_in_use::{in_use_record, AHCI, NVME, USB_MSC, VIRTIO_BLK};
 use super::install_source_kinds::{KIND_IN_USE_DISK, KIND_KERNEL_APPROVAL};
-use crate::hardware::block_device::disk_record as state;
-use crate::hardware::block_device::{chosen, disk_state, selected, DiskOff, DiskState, Kind};
+use crate::hardware::block_device::{
+    chosen, disk_record, disk_state, selected, Kind, KIND_DISK_STATE,
+};
 
 /// What `kind` serves when it is such a record, None when it is not one.
 pub(super) fn record(kind: u64, offset: u64, out_ptr: u64, out_len: u64) -> Option<i64> {
     if kind == u64::from(KIND_KERNEL_APPROVAL) {
         return Some(super::install_source_approval::approval(offset, out_ptr, out_len));
     }
-    if kind == u64::from(state::KIND_DISK_STATE) {
-        return Some(serve(&disk_state_record(), offset, out_ptr, out_len));
+    /* What the block layer has come to now; asking runs no walk, so a
+     * desktop that polls it never moves the boot disk rule. */
+    if kind == u64::from(KIND_DISK_STATE) {
+        return Some(serve(&disk_record(disk_state()), offset, out_ptr, out_len));
     }
     (kind == u64::from(KIND_IN_USE_DISK)).then(|| in_use(offset, out_ptr, out_len))
 }
@@ -54,21 +57,6 @@ fn in_use(offset: u64, out_ptr: u64, out_len: u64) -> i64 {
         Kind::Wire => return ERRNO_NOENT,
     };
     serve(&in_use_record(code, 0), offset, out_ptr, out_len)
-}
-
-/* What the block layer has come to now; asking runs no pass, so a desktop
- * that polls it never keeps a disk. */
-fn disk_state_record() -> [u8; state::DISK_STATE_LEN] {
-    let (at, why) = match disk_state() {
-        DiskState::Waiting => (state::WAITING, state::WHY_NONE),
-        DiskState::Kept => (state::KEPT, state::WHY_NONE),
-        DiskState::NoBoot => (state::NO_BOOT, state::WHY_NONE),
-        DiskState::Off(DiskOff::Differs) => (state::OFF, state::WHY_DIFFERS),
-        DiskState::Off(DiskOff::DriverEnded) => (state::OFF, state::WHY_DRIVER_ENDED),
-        DiskState::Off(DiskOff::NoPlaces) => (state::OFF, state::WHY_NO_PLACES),
-        DiskState::Off(DiskOff::Departed) => (state::OFF, state::WHY_DEPARTED),
-    };
-    state::disk_state_record(at, why)
 }
 
 /// `all` from `offset`, at most `out_len` bytes; zero past the end.

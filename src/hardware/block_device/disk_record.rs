@@ -14,27 +14,100 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The record `MkInstallSource` serves for the boot disk state
-//! (disk_state.rs): four bytes, the version, the state, why
-//! saving is off, and zero. Pure, so `kernel_proofs` holds it against the
-//! desktop that reads it (capsule_desktop_shell state/disk_word.rs).
+//! Where the boot disk rule stands, and the record `MkInstallSource` serves
+//! of it (syscall/microkernel/install_source_records.rs): four bytes, the
+//! version, the state, why saving is off, and zero. Pure, so the proofs
+//! hold it against the desktop that reads it (capsule_desktop_shell
+//! state/disk_word.rs). Saving off is held for the boot once said.
+
+use super::verdict::Verdict;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiskState {
+    /// A disk that may hold it cannot say yet, or nothing has asked.
+    Waiting,
+    /// Kept, and not failed for the boot.
+    Kept,
+    /// Never this boot.
+    Off(DiskOff),
+    /// Every driver answered, and no disk carries NONOS that may be kept.
+    NoBoot,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiskOff {
+    /// The boot disk carries another store than the loader read.
+    Differs,
+    /// A driver it may lie behind ended and is never started again.
+    DriverEnded,
+    /// The boot disk holds neither the store nor the plan.
+    NoPlaces,
+    /// A controller it may have been on has left.
+    Departed,
+}
 
 /// The kind; libc install_source.rs names it INSTALL_SOURCE_DISK_STATE.
-pub(crate) const KIND_DISK_STATE: u32 = 0x102;
-pub(crate) const DISK_STATE_LEN: usize = 4;
+pub const KIND_DISK_STATE: u32 = 0x102;
+const DISK_STATE_LEN: usize = 4;
 const VERSION: u8 = 1;
 
-pub(crate) const WAITING: u8 = 0;
-pub(crate) const KEPT: u8 = 1;
-pub(crate) const OFF: u8 = 2;
-pub(crate) const NO_BOOT: u8 = 3;
+const WAITING: u8 = 0;
+const KEPT: u8 = 1;
+const OFF: u8 = 2;
+const NO_BOOT: u8 = 3;
 
-pub(crate) const WHY_NONE: u8 = 0;
-pub(crate) const WHY_DIFFERS: u8 = 1;
-pub(crate) const WHY_DRIVER_ENDED: u8 = 2;
-pub(crate) const WHY_NO_PLACES: u8 = 3;
-pub(crate) const WHY_DEPARTED: u8 = 4;
-
-pub(crate) const fn disk_state_record(state: u8, why: u8) -> [u8; DISK_STATE_LEN] {
+/// The four bytes of `s`.
+pub fn record(s: DiskState) -> [u8; DISK_STATE_LEN] {
+    let (state, why) = match s {
+        DiskState::Waiting => (WAITING, 0),
+        DiskState::Kept => (KEPT, 0),
+        DiskState::NoBoot => (NO_BOOT, 0),
+        DiskState::Off(o) => (OFF, why_of(o)),
+    };
     [VERSION, state, why, 0]
+}
+
+/// The why byte of saving off.
+const fn why_of(o: DiskOff) -> u8 {
+    match o {
+        DiskOff::Differs => 1,
+        DiskOff::DriverEnded => 2,
+        DiskOff::NoPlaces => 3,
+        DiskOff::Departed => 4,
+    }
+}
+
+/// The end of the last walk, as disk_state.rs keeps it until a disk is
+/// kept: none yet, or `Waiting`, `NoBoot` or `Off`.
+pub(super) const fn last_of(s: DiskState) -> u8 {
+    match s {
+        DiskState::Waiting | DiskState::Kept => WAITING,
+        DiskState::NoBoot => NO_BOOT,
+        DiskState::Off(o) => OFF << 4 | why_of(o),
+    }
+}
+
+/// The end kept after `prev` once a walk ended at `next`: saving off, once
+/// noted, is never taken back.
+pub(super) fn latched(prev: u8, next: u8) -> u8 {
+    if prev >> 4 == OFF {
+        prev
+    } else {
+        next
+    }
+}
+
+/// Where the rule stands: the verdict of the kept disk, else the end of
+/// the last walk.
+pub(super) fn state_of(v: Option<Verdict>, last: u8) -> DiskState {
+    let off = [DiskOff::DriverEnded, DiskOff::NoPlaces, DiskOff::Departed];
+    match v {
+        Some(Verdict::Failed) => DiskState::Off(DiskOff::Differs),
+        Some(Verdict::Agrees | Verdict::Foreign | Verdict::Unchecked) => DiskState::Kept,
+        None if last == NO_BOOT => DiskState::NoBoot,
+        None => off
+            .into_iter()
+            .find(|&o| last == last_of(DiskState::Off(o)))
+            .map_or(DiskState::Waiting, DiskState::Off),
+    }
 }

@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where the boot disk rule stands, for the desktop
-//! (src/hardware/block_device/disk_state.rs, served by
+//! (src/hardware/block_device/disk_record.rs, disk_state.rs, served by
 //! syscall/microkernel/install_source_records.rs): it reports and never
-//! decides, a head that could not be read is waiting and never kept, and
-//! the data volume still asks keeping() alone.
+//! decides, a head that could not be read is waiting and never kept,
+//! saving off is held once said, and the record keeps no disk.
 
-use super::disk_record as s;
+use super::disk_record::{last_of, latched, record, state_of, DiskOff, DiskState, KIND_DISK_STATE};
+use super::verdict::Verdict;
 use crate::proofs_8::transport_takeover::text::{between, code};
 
 const STATE: &str = include_str!("../../../../../src/hardware/block_device/disk_state.rs");
@@ -30,40 +31,74 @@ const RECORDS: &str =
 const KEEPING: &str = include_str!("../../../../../src/security/zerostate/keep.rs");
 const LIBC: &str = include_str!("../../../../../userland/libc/src/install_source.rs");
 
+const OFF: [DiskOff; 4] =
+    [DiskOff::Differs, DiskOff::DriverEnded, DiskOff::NoPlaces, DiskOff::Departed];
+
 #[test]
 fn the_record_is_four_bytes_the_desktop_reads_alike() {
-    assert_eq!(s::KIND_DISK_STATE, 0x102);
+    assert_eq!(KIND_DISK_STATE, 0x102);
     assert!(LIBC.contains("pub const INSTALL_SOURCE_DISK_STATE: u64 = 0x102;"));
-    assert_eq!(s::disk_state_record(s::WAITING, s::WHY_NONE), [1, 0, 0, 0]);
-    assert_eq!(s::disk_state_record(s::KEPT, s::WHY_NONE), [1, 1, 0, 0]);
-    assert_eq!(s::disk_state_record(s::NO_BOOT, s::WHY_NONE), [1, 3, 0, 0]);
-    let whys = [s::WHY_DIFFERS, s::WHY_DRIVER_ENDED, s::WHY_NO_PLACES, s::WHY_DEPARTED];
-    assert_eq!(whys, [1, 2, 3, 4], "the desktop reads these codes");
-    for why in whys {
-        assert_eq!(s::disk_state_record(s::OFF, why), [1, 2, why, 0]);
+    assert_eq!(record(DiskState::Waiting), [1, 0, 0, 0]);
+    assert_eq!(record(DiskState::Kept), [1, 1, 0, 0]);
+    assert_eq!(record(DiskState::NoBoot), [1, 3, 0, 0]);
+    for (off, why) in OFF.into_iter().zip(1..) {
+        assert_eq!(record(DiskState::Off(off)), [1, 2, why, 0], "{off:?}");
     }
 }
 
 #[test]
-fn every_walk_is_noted_and_a_boot_disk_found_waits_on_its_keep() {
+fn the_kept_verdict_comes_first_and_a_failed_disk_is_never_shown_kept() {
+    let ends = [DiskState::Waiting, DiskState::NoBoot, DiskState::Off(DiskOff::DriverEnded)];
+    for last in ends.map(last_of) {
+        assert_eq!(state_of(Some(Verdict::Failed), last), DiskState::Off(DiskOff::Differs));
+        for v in [Verdict::Agrees, Verdict::Foreign, Verdict::Unchecked] {
+            assert_eq!(state_of(Some(v), last), DiskState::Kept, "{v:?}");
+        }
+    }
+    let more = [DiskState::Off(DiskOff::NoPlaces), DiskState::Off(DiskOff::Departed)];
+    for s in ends.into_iter().chain(more) {
+        assert_eq!(state_of(None, last_of(s)), s, "{s:?}");
+    }
+    assert_eq!(state_of(None, last_of(DiskState::Kept)), DiskState::Waiting, "no verdict");
+}
+
+#[test]
+fn saving_off_once_noted_is_never_taken_back() {
+    let all = [DiskState::Waiting, DiskState::NoBoot].into_iter().chain(OFF.map(DiskState::Off));
+    for next in all.clone() {
+        for off in OFF.into_iter().skip(1) {
+            let held = last_of(DiskState::Off(off));
+            assert_eq!(latched(held, last_of(next)), held, "{off:?} then {next:?}");
+        }
+        for prev in [DiskState::Waiting, DiskState::NoBoot] {
+            assert_eq!(latched(last_of(prev), last_of(next)), last_of(next), "{prev:?} {next:?}");
+        }
+    }
+}
+
+#[test]
+fn every_walk_is_noted_and_a_disk_found_waits_on_its_keep() {
     let walk = between(WALK, "pub(super) fn walk() -> Outcome {", "fn steps()");
     assert_eq!(walk, code("pub(super) fn walk() -> Outcome { let end = steps(); super::disk_state::note(&end); end }"));
     let note = code(STATE);
-    assert!(
-        note.contains(&code("Outcome::Match(_) | Outcome::Pending(_) => WAITING,")),
-        "a head unread is kept"
-    );
+    let waits = "Outcome::Match(_) | Outcome::Pending(_) => DiskState::Waiting,";
+    assert!(note.contains(&code(waits)), "a disk not kept yet shown settled");
+    assert!(note.contains(&code("Outcome::NoBootDisk(_) => DiskState::NoBoot,")));
     assert!(note.contains(&code("Outcome::Caller(_) => return,")));
-    let derived = "match verdict() { Some(Verdict::Failed) => DiskState::Off(DiskOff::Differs), \
-                   Some(Verdict::Agrees | Verdict::Foreign | Verdict::Unchecked) => DiskState::Kept,";
-    assert!(note.contains(&code(derived)), "saving shown on for a failed disk");
+    let set = "|p| Some(latched(p, next))";
+    assert!(note.contains(&code(set)), "saving off taken back");
+    assert!(note.contains(&code("state_of(verdict(), LAST.load(Ordering::Acquire))")));
     assert!(!STATE.contains("uptime") && !STATE.contains("timestamp"), "a clock decides");
 }
 
 #[test]
-fn the_record_runs_no_pass_and_keeping_is_untouched() {
-    let record = between(RECORDS, "fn disk_state_record()", "pub(super) fn serve(");
-    assert!(!record.contains("selected") && !record.contains("boot_disk"), "{record}");
-    assert!(record.contains(&code("match disk_state() {")));
+fn the_record_keeps_no_disk_and_keeping_is_untouched() {
+    let serve = "return Some(serve(&disk_record(disk_state()), offset, out_ptr, out_len));";
+    let asked = between(RECORDS, "if kind == u64::from(KIND_DISK_STATE) {", "(kind == u64");
+    assert_eq!(
+        asked,
+        code(&format!("if kind == u64::from(KIND_DISK_STATE) {{ {serve} }}")),
+        "the record keeps a disk"
+    );
     assert!(!KEEPING.contains("disk_state"), "the data volume decided by the display");
 }
