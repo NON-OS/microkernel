@@ -35,4 +35,5 @@ pub mod sae;
 mod sae_forged;
 mod sae_tests;
 pub mod sim;
+mod stall_tests;
 mod stray;
