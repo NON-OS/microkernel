@@ -67,9 +67,10 @@ fn steps() -> Outcome {
         .map(|(i, g)| {
             let census = census(i, &g);
             let class = group_class(census, driver(i, &g));
-            // The driver asked, as it was before the walk asked its disks.
-            let (state, at_start) = (g.state, g.state.generation());
-            let serving = move || state.is_alive() && state.generation() == at_start;
+            // The driver asked, as it was before the walk asked its disks;
+            // only one whose empty units are final may say so (boot_groups.rs).
+            let (state, at_start, wire) = (g.state, g.state.generation(), g.empty_final());
+            let serving = move || wire && state.is_alive() && state.generation() == at_start;
             let rows = g.rows().filter(|&b| !super::data_drive::is_data_drive(b));
             let rows = rows.map(move |b| (b, row(b, boot, serving)));
             Group { at: (i, g), class, departed: census == Census::Departed, rows }

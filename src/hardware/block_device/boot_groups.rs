@@ -108,6 +108,13 @@ impl Group {
         self.one.into_iter().chain(self.wire.into_iter().flat_map(rows_of))
     }
 
+    /// Whether a unit it calls empty is empty for the boot: a block-wire
+    /// driver answers only once its scan is done, while the stick driver
+    /// calls its unit empty for as long as it still looks for a medium.
+    pub(super) fn empty_final(&self) -> bool {
+        self.wire.is_some()
+    }
+
     /// Whether it serves sticks.
     pub(super) fn usb(&self) -> bool {
         self.name == "driver.usb_msc0"
