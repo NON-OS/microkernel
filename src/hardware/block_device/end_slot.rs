@@ -16,7 +16,8 @@
 
 //! The last end of each driver the boot disk is looked for behind, written
 //! on the exit path (process/exit/end_note.rs) by the name the driver runs
-//! under. It is kept apart from the state
+//! under, or by init when it could not spawn the driver or left it out
+//! (userspace/init/capsule_boot/run.rs). It is kept apart from the state
 //! the client keeps, so a driver that exits before its spawn records its
 //! pid still leaves its end, and a later start never clears it. Atomics
 //! only: the exit path takes no lock. An end is read only once it is bound
@@ -28,6 +29,7 @@ use super::boot_class::End;
 use super::boot_groups::{count, group, MAX_GROUPS};
 use super::end_word::{believed, end_of, pack, unpack, Codes, Rec};
 use crate::process::exit::end_rule::{EXIT_ABSENT, EXIT_EMPTY, EXIT_GAVE_UP};
+use crate::services::lifecycle::CapsuleState;
 
 struct Slot {
     /// The end, packed (end_word.rs).
@@ -41,7 +43,7 @@ static SLOTS: [Slot; MAX_GROUPS] =
 
 const CODES: Codes = Codes { absent: EXIT_ABSENT, empty: EXIT_EMPTY, gave_up: EXIT_GAVE_UP };
 
-/// One believed end: how, and the pid that ended.
+/// One believed end: how, and the pid that ended (0 for a spawn refused).
 #[derive(Clone, Copy)]
 pub(super) struct Ended {
     pub end: End,
@@ -54,8 +56,19 @@ pub fn driver_ended(name: &str, pid: u32, status: i32, by_signal: bool) {
     let Some(i) = (0..count()).find(|&i| group(i).is_some_and(|g| g.name == name)) else {
         return;
     };
-    let rec = Rec { pid, status, by_signal };
+    let rec = Rec { pid, status, by_signal, refused: false, left_out: false };
     write(i, rec, group(i).map_or(0, |g| g.state.pid()));
+}
+
+/// From init: the driver whose state is `state` was not spawned, refused
+/// by its trust checks (`left_out` false) or left out by choice.
+pub fn spawn_refused(state: &'static CapsuleState, left_out: bool) {
+    let Some(i) = (0..count()).find(|&i| group(i).is_some_and(|g| core::ptr::eq(g.state, state)))
+    else {
+        return;
+    };
+    let rec = Rec { pid: 0, status: 0, by_signal: false, refused: !left_out, left_out };
+    write(i, rec, 0);
 }
 
 fn write(i: usize, rec: Rec, spawned: u32) {
@@ -78,5 +91,10 @@ pub(super) fn ended(i: usize, spawned: u32) -> Option<Ended> {
     if rec.pid != 0 && rec.pid == spawned {
         slot.bound.store(rec.pid, Ordering::Release);
     }
-    Some(Ended { end: end_of(rec.status, rec.by_signal, &CODES), pid: rec.pid })
+    let end = match rec {
+        Rec { refused: true, .. } => End::Refused,
+        Rec { left_out: true, .. } => End::LeftOut,
+        r => end_of(r.status, r.by_signal, &CODES),
+    };
+    Some(Ended { end, pid: rec.pid })
 }

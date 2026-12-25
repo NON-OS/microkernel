@@ -36,6 +36,12 @@ pub(crate) fn boot(
             super::super::supervisor::watch(prefix, name, spawn_fn, state_fn);
         }
         Err(e) => {
+            // A disk driver init will not or may not run is the end of its
+            // group for the boot disk rule; any other failure leaves the
+            // group waiting.
+            if let Some(left_out) = refusal(e) {
+                crate::hardware::block_device::spawn_refused(state_fn(), left_out);
+            }
             super::failures::note(e);
             crate::sys::bringup::event(prefix, crate::sys::bringup::Ev::Failed);
             // A capsule the build or profile left out is a choice, as
@@ -46,6 +52,18 @@ pub(crate) fn boot(
                 _ => boot_log::error(&said),
             }
         }
+    }
+}
+
+/// Whether `e` says the capsule will never run this boot: left out by
+/// choice (`Some(true)`), or refused by its trust checks (`Some(false)`).
+fn refusal(e: SpawnError) -> Option<bool> {
+    use SpawnError as E;
+    match e {
+        E::FeatureDisabled | E::ProfileRefused => Some(true),
+        E::NonosIdCertRejected(_) | E::ManifestRejected(_) | E::AttestationRejected => Some(false),
+        E::NoPeerList | E::ImageCeiling => Some(false),
+        _ => None,
     }
 }
 

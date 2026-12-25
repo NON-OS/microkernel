@@ -17,8 +17,8 @@
 //! Whether the boot disk may lie behind one driver, pure, so `kernel_proofs`
 //! holds it. A group is passed over only when it is known to hold nothing:
 //! the census says its controller is not on this machine and no driver of
-//! it runs, its driver is not in this kernel, or its driver left saying it
-//! found nothing to serve. Init never starts a block driver twice
+//! it runs, its driver is not in this kernel or was left out, or its driver
+//! left saying it found nothing to serve. Init never starts a block driver twice
 //! (supervisor/watch_rule.rs), so a driver that ended any other way never
 //! comes back: its group stays undecided for the boot, and nothing behind
 //! it is passed over.
@@ -37,7 +37,7 @@ pub(super) enum Census {
     Departed,
 }
 
-/// How a driver ended (process/exit/end_rule.rs).
+/// How a driver ended (process/exit/end_rule.rs), or why it never started.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum End {
     /// No controller.
@@ -48,13 +48,19 @@ pub(super) enum End {
     /// Killed by a signal or a fault.
     Fault,
     Other(i32),
+    /// Init may not run it: its signature, manifest or attestation was
+    /// refused.
+    Refused,
+    /// Init left it out: the build, the profile or the person.
+    LeftOut,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Driver {
     Alive,
     Ended(End),
-    /// Not started yet, or its start was refused.
+    /// Not started yet, or its spawn failed for a reason that says
+    /// nothing of the driver.
     NotYet,
     /// Not in this kernel.
     NotBuilt,
@@ -75,7 +81,7 @@ pub(super) fn group_class(census: Census, driver: Driver) -> GroupClass {
     use GroupClass::{Ask, Skip, Unknown};
     let nothing = |e| matches!(e, End::Absent | End::Empty);
     match (census, driver) {
-        (_, Driver::NotBuilt) => Skip,
+        (_, Driver::NotBuilt | Driver::Ended(End::LeftOut)) => Skip,
         // A controller come after the census closed is still asked.
         (_, Driver::Alive) => Ask,
         (Census::Absent, _) => Skip,
