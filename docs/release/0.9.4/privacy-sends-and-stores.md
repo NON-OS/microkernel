@@ -1,0 +1,54 @@
+# Privacy in 0.9.4: what NØNOS sends and stores
+
+What the browser, the name service and Wi-Fi send over the network and
+keep on disk, line by line. Each line is held by the test it names, under
+`userland/`, on main. Every test here runs on a host machine: none of it
+is booted yet, so each line reads not booted until a booted run shows it
+([what still needs a booted run](booted-run-list.md)).
+
+A line here says only what its test shows. Anything no test holds is left
+out, even where the code may already do it.
+
+## The browser: what it sends
+
+| What the test shows | Test | Booted |
+|---|---|---|
+| The browser fetches nothing that the person or a page they opened did not ask for | `capsule_browser_proofs/src/fetch_proofs/first_start_tests.rs::nothing_is_fetched_of_the_browsers_own_accord` | not booted |
+| A fresh tab holds nothing queued to send | `capsule_browser_proofs/src/fetch_proofs/first_start_tests.rs::a_fresh_tab_holds_nothing_to_send` | not booted |
+| Only the person, or a page they opened, starts a navigation | `capsule_browser_proofs/src/fetch_proofs/first_start_tests.rs::only_the_person_or_a_page_they_opened_queues_a_navigation` | not booted |
+| The network is first reached by a navigation, not before | `capsule_browser_proofs/src/fetch_proofs/first_start_tests.rs::the_network_is_first_looked_up_by_a_navigation` | not booted |
+| Every connection is a navigation, its redirect, or the images, scripts, style sheets and fonts of the page itself | `capsule_browser_proofs/tests/privacy_inventory.rs::every_connection_is_one_the_person_or_their_page_asked_for` | not booted |
+| The only hosts named in the code are the search engine, the shortcuts of the start page, fetched only when clicked, and names that are compared and never fetched | `capsule_browser_proofs/tests/privacy_inventory.rs::no_host_is_named_but_these_and_none_is_fetched_unasked` | not booted |
+| A request to a third-party site carries no cookie | `capsule_browser_proofs/src/fetch_proofs/third_party_tests.rs::a_tracker_on_another_site_carries_no_cookie` | not booted |
+| The browser asks Google for fonts only when the script of the page calls the font loader, not when a page only names it | `capsule_browser_proofs/src/browser/fetch/webfont_shim_tests.rs::the_call_shown_as_text_asks_nothing` | not booted |
+
+## The browser: what it keeps
+
+| What the test shows | Test | Booted |
+|---|---|---|
+| The browser writes to disk only the record of the person (bookmarks, tab groups, reader and appearance settings, the search choice) and the files they downloaded | `capsule_browser_proofs/tests/privacy_inventory.rs::only_the_person_s_own_record_and_their_downloads_are_written` | not booted |
+| No history and no list of downloads is written to disk | `capsule_browser_proofs/src/history_clear_tests.rs::nothing_of_history_or_downloads_is_written_to_disk` | not booted |
+| A cookie a third-party site sets is not kept | `capsule_browser_proofs/src/fetch_proofs/third_party_tests.rs::a_third_party_response_keeps_nothing_and_a_page_sets_its_site` | not booted |
+| A file a script of the page sent the tab to is listed and not saved: a download is written only when the person started the load | `capsule_browser_proofs/src/dl_words_tests.rs::a_file_a_script_sent_the_tab_to_is_listed_and_nothing_kept`, `capsule_browser_proofs/tests/privacy_inventory.rs::a_file_a_script_sent_the_tab_to_is_not_written` | not booted |
+| The log of a browsing session names no site or address that was visited | `capsule_browser_proofs/src/fetch_proofs/session_log_tests.rs::a_browsing_session_logs_no_place_it_visited` | not booted |
+| Log lines of the browser come only from the places the test lists | `capsule_browser_proofs/src/fetch_proofs/session_log_tests.rs::the_log_is_written_in_these_places_only` | not booted |
+| Clear history takes every kind of entry it lists | `capsule_browser_proofs/src/history_clear_tests.rs::clearing_takes_every_kind_and_says_so` | not booted |
+| Clear all takes history, every cookie jar and the list of downloads | `capsule_browser_proofs/src/fetch_proofs/clear_all_tests.rs::clear_all_takes_history_every_cookie_and_the_list` | not booted |
+| After Clear all and a restart, nothing of a visited site can be read back, on disk or in memory | `capsule_browser_proofs/tests/clear_restart.rs::after_clear_all_and_a_restart_nothing_of_the_site_is_read_back` | not booted |
+
+## Names: what is looked up, and where
+
+| What the test shows | Test | Booted |
+|---|---|---|
+| The name service uses no public resolver of its own | `dns_proofs/src/tests/no_resolver.rs::net_dns_starts_with_no_resolver_of_its_own` | not booted |
+| With no resolver named by the network, a lookup is refused and nothing is sent | `dns_proofs/src/tests/no_resolver.rs::with_no_resolver_a_lookup_is_refused_and_nothing_is_sent` | not booted |
+| The resolver comes only from the DHCP lease of the network | `dns_proofs/src/tests/no_resolver.rs::a_lookup_with_no_resolver_asks_the_lease_again_within_a_bound` | not booted |
+| A `.onion` name never goes to a resolver | `dns_proofs/src/tests/onion.rs::an_onion_name_is_nxdomain_with_no_query_sent` | not booted |
+| A page on Tor asks no resolver | `capsule_browser_proofs/src/fetch_proofs/dns_words_tests.rs::a_page_on_tor_asks_no_resolver_whatever_one_would_say` | not booted |
+| A failed lookup is asked once, of the name service only, and never handed to another resolver | `capsule_browser_proofs/src/fetch_proofs/dns_words_tests.rs::each_failure_is_said_as_itself_after_one_ask_of_net_dns` | not booted |
+
+## Wi-Fi
+
+| What the test shows | Test | Booted |
+|---|---|---|
+| On Intel Wi-Fi, scans only listen: no probe goes on the air except for a network the person marked hidden, so the name of no saved network is broadcast | `iwlwifi_proofs/src/serve_tests/quiet.rs::sweeps_and_hunts_ask_only_for_passive_scans_and_queue_nothing` | not booted |
