@@ -2290,6 +2290,9 @@
    "userland/capsule_audio/src/server/ops.rs",
    "userland/capsule_audio/src/server/proto.rs",
    "userland/capsule_audio/src/server/pump.rs",
+   "userland/capsule_audio/src/server/pump_ahead.rs",
+   "userland/capsule_audio/src/server/pump_gate.rs",
+   "userland/capsule_audio/src/server/pump_mix.rs",
    "userland/capsule_audio/src/server/pump_rule.rs",
    "userland/capsule_audio/src/server/pump_state.rs",
    "userland/capsule_audio/src/server/refuse_rule.rs",
@@ -2301,13 +2304,16 @@
    "userland/capsule_audio/src/sink/call.rs",
    "userland/capsule_audio/src/sink/choose.rs",
    "userland/capsule_audio/src/sink/client.rs",
+   "userland/capsule_audio/src/sink/control.rs",
    "userland/capsule_audio/src/sink/pcm.rs",
    "userland/capsule_audio/src/sink/quiet.rs",
    "userland/capsule_audio/src/sink/switch.rs",
    "userland/capsule_audio/src/sink/wire.rs",
    "userland/capsule_audio/src/volume.rs",
    "userland/capsule_audio_player/src/audio_client/call.rs",
-   "userland/capsule_driver_usb_audio/src/serve/answer.rs"
+   "userland/capsule_driver_hda/src/audio/queue.rs",
+   "userland/capsule_driver_usb_audio/src/serve/answer.rs",
+   "userland/capsule_driver_usb_audio/src/serve/queue.rs"
   ],
   "md": [],
   "signed": []

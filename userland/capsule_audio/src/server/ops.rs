@@ -25,6 +25,7 @@ use crate::sink::Sink;
 
 use nonos_audio_proto::read_volume_request;
 use nonos_audio_proto::TONE_PAYLOAD_LEN as TONE_PAYLOAD;
+use nonos_libc::mk_uptime_ms;
 const PCM_HDR: usize = 8;
 const STREAM_FEED_HDR: usize = 8;
 
@@ -107,7 +108,7 @@ pub fn stream_feed(
         sink.output_status(0).map_or(super::proto::OUTPUT_NOT_ANSWERING, |(code, _)| code)
     });
     if status == E_OK {
-        super::pump::step(pump, table, sink);
+        super::pump::step(pump, table, sink, mk_uptime_ms().max(0) as u64);
     }
     status
 }

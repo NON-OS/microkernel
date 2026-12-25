@@ -19,7 +19,7 @@ output status are mounted, not copied):
 
 - `HEALTHCHECK` (1): 0.
 - `WRITE_PCM` (7): 1 to 4096 bytes of 48 kHz stereo s16le, queued whole;
-  -11 while the 16 KiB queue cannot take it (the server pump retries),
+  -11 while the 32 KiB queue cannot take it (the server pump retries),
   -19 with no device.
 - `STREAM_START` (8): -19 with no device. `STREAM_STOP` (9): stops and drops
   what was queued.

@@ -4,6 +4,7 @@
 use crate::ask::{ask, bound, ctl, write};
 use crate::peers::sink;
 use crate::serve::play::Play;
+use crate::serve::queue::QUEUE_BYTES;
 use crate::uac::Outputs;
 use crate::wire::{E_AGAIN, E_NODEV, E_OK, OUTPUT_NO_DEVICE};
 
@@ -36,7 +37,7 @@ fn writes_queue_until_full_then_ask_again() {
     assert_eq!(sink::reply_status(&ask(&mut play, &ctl(sink::start_request, 1))), E_OK);
     assert!(play.running);
     let piece = write(&[1u8; 4096]);
-    for _ in 0..4 {
+    for _ in 0..QUEUE_BYTES / 4096 {
         assert_eq!(sink::reply_status(&ask(&mut play, &piece)), E_OK);
     }
     assert_eq!(sink::reply_status(&ask(&mut play, &piece)), E_AGAIN);

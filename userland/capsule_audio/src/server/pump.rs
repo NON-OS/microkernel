@@ -31,10 +31,12 @@ pub const KEEP_AHEAD: usize = 3;
 
 /// Keep the driver fed, every period mixed at the master volume. A period
 /// already mixed and waiting on a full driver keeps the gain it was mixed at;
-/// the next one takes the new one, a period (about 21 ms) later.
-pub fn step(state: &mut PumpState, table: &mut StreamTable, sink: &Sink) {
+/// the next one takes the new one, a period (about 21 ms) later. A period
+/// short of the clients' sound waits while the driver holds enough
+/// (pump_ahead.rs). `now_ms` is the uptime.
+pub fn step(state: &mut PumpState, table: &mut StreamTable, sink: &Sink, now_ms: u64) {
     let gain = state.gain();
-    if !gate(state, table, sink) {
+    if !gate(state, table, sink, now_ms) {
         return;
     }
     if let Some(pending) = state.pending {
@@ -49,9 +51,13 @@ pub fn step(state: &mut PumpState, table: &mut StreamTable, sink: &Sink) {
         }
         state.pending = None;
         state.sent += 1;
+        state.ahead.wrote(now_ms);
         mark_progress(state.sent);
     }
     for _ in 0..KEEP_AHEAD {
+        if !table.holds(PERIOD_SAMPLES) && !state.ahead.may_pad(now_ms) {
+            break;
+        }
         let samples = mix(&mut state.mixer, table, gain);
         let status = sink.write_pcm_status(&to_bytes(&samples), state.sent as u32);
         if status == E_AGAIN || !still_running(status) {
@@ -64,6 +70,7 @@ pub fn step(state: &mut PumpState, table: &mut StreamTable, sink: &Sink) {
             break;
         }
         state.sent += 1;
+        state.ahead.wrote(now_ms);
         mark_progress(state.sent);
     }
 }

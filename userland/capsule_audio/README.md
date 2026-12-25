@@ -70,9 +70,10 @@ play because it lost its device is `E_NODEV` too (`src/server/refuse_rule.rs`).
 A frame the
 decoder refuses is answered with `E_INVAL` under the op and request id it named, or zeros when it
 is too short to name them (`refuse` in `src/server/dispatch.rs`). The pump in
-`src/server/pump.rs` mixes 1024-frame periods from every unpaused stream, keeps up to three ahead
-at the sink, and sends start and stop to the driver as streams appear and go
-(`src/sink/wire.rs`, ops 7, 8 and 9).
+`src/server/pump.rs` mixes 1024-frame periods from every unpaused stream, writes up to three a
+step until the sink's queue is full, and sends start and stop to the driver as streams appear and
+go (`src/sink/wire.rs`, ops 7, 8 and 9). A period short of the clients' sound is padded with
+silence only once the driver holds less than a period by the pump's count (`src/server/pump_ahead.rs`).
 
 ## State and privacy
 
