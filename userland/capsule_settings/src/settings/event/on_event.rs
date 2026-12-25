@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::next_section::prev_section;
 use super::on_event_browsing::on_event_browsing;
 use super::on_event_editing::on_event_editing;
 use super::on_hover::{on_hover, rehover};
@@ -25,7 +26,9 @@ use super::sign_in_key::sign_in_key;
 use super::wheel::wheel;
 use crate::settings::state::State;
 use nonos_app_skeleton::input::text::is_paste;
-use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, MOD_ALT, MOD_CTRL, MOD_META};
+use nonos_app_skeleton::{
+    EventOutcome, InputEvent, InputKind, KEY_TAB, MOD_ALT, MOD_CTRL, MOD_META, MOD_SHIFT,
+};
 
 pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
     if let Some(out) = on_hover(state, &event) {
@@ -67,6 +70,9 @@ pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
     if let Some(out) = sign_in_key(state, event.code) {
         return out;
     }
+    if let Some(out) = keyboard_only(state, &event) {
+        return out;
+    }
     if let Some(out) = on_section_key(state, event.code) {
         return out;
     }
@@ -82,4 +88,22 @@ fn press(state: &mut State, x: i32, y: i32) -> EventOutcome {
         return EventOutcome::Repaint;
     }
     out
+}
+
+/* The two ways round the window that need a modifier, ahead of every page's
+ * own keys: Shift+Tab goes back a section as Tab goes on (the Wi-Fi and
+ * Bluetooth pages included), and Ctrl+F or / puts the keyboard in the
+ * search field, which only a press could focus. */
+fn keyboard_only(state: &mut State, event: &InputEvent) -> Option<EventOutcome> {
+    let mods = event.flags & (MOD_CTRL | MOD_ALT | MOD_META | MOD_SHIFT);
+    let (code, f) = (event.code, |c: u32| c == b'f' as u32 || c == b'F' as u32);
+    if code == KEY_TAB && mods == MOD_SHIFT {
+        prev_section(state);
+        return Some(EventOutcome::Repaint);
+    }
+    if (mods == MOD_CTRL && f(code)) || (mods & !MOD_SHIFT == 0 && code == b'/' as u32) {
+        state.search.focused = true;
+        return Some(EventOutcome::Repaint);
+    }
+    None
 }

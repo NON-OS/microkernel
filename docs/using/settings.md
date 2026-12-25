@@ -23,11 +23,12 @@ A card note breaks across as many lines as the window width needs, and the card 
 | `Left`, `Right` | Step a value down or up. |
 | `Space`, `Enter` | Switch a toggle, or step a choice. |
 | `Tab`, `]` | Next panel. |
-| `[` | Previous panel. |
+| `Shift+Tab`, `[` | Previous panel. |
+| `Ctrl+F`, `/` | Put the keyboard in the search field. `Esc` leaves it. |
 | `Ctrl+V`, `Shift+Insert` | Paste into the field being edited. |
 | `Esc` | Close the window. |
 
-Click the search field to find a row by name. The Wi-Fi and Bluetooth panels have keys of their own, listed under [Wi-Fi](settings-general-and-connections.md#wi-fi) and [Bluetooth](settings-general-and-connections.md#bluetooth).
+Click the search field, or press `Ctrl+F` or `/`, to find a row by name; `Up` and `Down` pick a result and `Enter` opens it. The Wi-Fi and Bluetooth panels have keys of their own, listed under [Wi-Fi](settings-general-and-connections.md#wi-fi) and [Bluetooth](settings-general-and-connections.md#bluetooth).
 
 ## The eleven panels
 
