@@ -28,7 +28,7 @@ use crate::regs::Regs;
 /// The NSID this controller is served through: the first active one the
 /// controller lists (Identify CNS 02h), or NSID 1 on a controller that
 /// cannot list them. None for a controller with no namespace, or none
-/// active, which is served for identify and health alone.
+/// active, which gets no I/O queue and is given back (main.rs).
 pub fn served_nsid(
     admin: &mut AdminQueue,
     regs: Regs,

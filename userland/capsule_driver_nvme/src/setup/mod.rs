@@ -28,4 +28,5 @@ mod sequence;
 
 pub use device::Device;
 pub use driver::Driver;
+pub use say::no_disk;
 pub use sequence::run;

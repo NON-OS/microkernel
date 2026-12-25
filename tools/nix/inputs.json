@@ -8832,6 +8832,7 @@
    "userland/capsule_driver_ahci/src/server/handlers/rw_parse.rs",
    "userland/capsule_driver_buslogic/src",
    "userland/capsule_driver_mpt/src",
+   "userland/capsule_driver_nvme/src",
    "userland/capsule_driver_piix_ide/src",
    "userland/capsule_driver_pvscsi/src",
    "userland/capsule_driver_storvsc/src",

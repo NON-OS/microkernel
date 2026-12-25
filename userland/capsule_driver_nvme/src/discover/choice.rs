@@ -25,7 +25,7 @@ pub enum Outcome {
     /// The bring-up failed; nothing of it is held.
     Failed,
     /// Up, but its namespace got no I/O queue (none, empty, or a format the
-    /// driver does not serve): identify and health only.
+    /// driver does not serve): the driver gives it back (main.rs).
     NoIo,
     /// Up with an I/O queue on a non-empty namespace.
     Io,
@@ -52,7 +52,7 @@ pub const fn settled(cache: bool, outcome: Outcome) -> bool {
 /// module or an empty namespace instead would hold the boot to the wrong
 /// disk for good. With every disk up and none holding I/O, a cache module
 /// with I/O is served, and then the first controller that came up at all,
-/// so identify and health still answer.
+/// which the driver gives back with EXIT_EMPTY (main.rs).
 pub fn choose(tries: &[(bool, Outcome)]) -> Choice {
     let first = |want: &dyn Fn(bool, Outcome) -> bool| {
         tries.iter().position(|&(cache, outcome)| want(cache, outcome))

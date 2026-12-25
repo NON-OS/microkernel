@@ -23,6 +23,6 @@ mod refused;
 mod serving;
 
 pub use failure::{attempt_failed, step_failed, unsupported};
-pub use namespace::{geometry, list_refused, no_namespace};
+pub use namespace::{geometry, list_refused, no_disk, no_namespace};
 pub use refused::refused;
 pub use serving::serving;

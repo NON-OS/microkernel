@@ -40,7 +40,7 @@ mod setup;
 #[cfg(feature = "throughput")]
 mod throughput;
 
-use nonos_libc::{heap_init, mk_exit, start_driver};
+use nonos_libc::{bringup::EXIT_EMPTY, heap_init, mk_exit, start_driver};
 
 use crate::error::reason;
 
@@ -53,7 +53,10 @@ const DRIVER: &[u8] = b"driver.nvme";
 /// Without a controller the driver says so and leaves (`EXIT_ABSENT`) before
 /// claiming anything. A controller that is there is brought up on the shared
 /// bounded schedule, each failed attempt releasing what it took, and running
-/// out is `EXIT_GAVE_UP`.
+/// out is `EXIT_GAVE_UP`. A controller that came up with no namespace it can
+/// serve block I/O on has no disk behind it: it is given back, and the
+/// driver leaves with `EXIT_EMPTY`, not `EXIT_ABSENT`: the controller is
+/// there.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
@@ -65,6 +68,11 @@ pub unsafe extern "C" fn _start() -> ! {
         Ok(driver) => driver,
         Err(code) => mk_exit(code),
     };
+    if driver.io.is_none() {
+        drop(driver);
+        setup::no_disk();
+        mk_exit(EXIT_EMPTY);
+    }
     #[cfg(feature = "throughput")]
     throughput::run(&mut driver);
     server::run(&mut driver);

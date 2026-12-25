@@ -22,18 +22,19 @@
 
 use crate::bringup_policy::{EXIT_ABSENT, EXIT_EMPTY};
 
-const MAINS: [(&str, &str); 6] = [
+const MAINS: [(&str, &str); 7] = [
     ("virtio_scsi", include_str!("../../capsule_driver_virtio_scsi/src/main.rs")),
     ("pvscsi", include_str!("../../capsule_driver_pvscsi/src/main.rs")),
     ("buslogic", include_str!("../../capsule_driver_buslogic/src/main.rs")),
     ("mpt", include_str!("../../capsule_driver_mpt/src/main.rs")),
     ("piix_ide", include_str!("../../capsule_driver_piix_ide/src/main.rs")),
     ("storvsc", include_str!("../../capsule_driver_storvsc/src/main.rs")),
+    ("nvme", include_str!("../../capsule_driver_nvme/src/main.rs")),
 ];
 
 /// The status the code after the driver's "no disk" line exits with.
 fn no_disk_exit(src: &str) -> &str {
-    let at = src.find("say::no_disk(").expect("a no-disk branch");
+    let at = src.find("::no_disk(").expect("a no-disk branch");
     let rest = &src[at..];
     let call = rest.find("mk_exit(").expect("an exit after it") + "mk_exit(".len();
     rest[call..].split(')').next().unwrap()
@@ -46,4 +47,18 @@ fn a_controller_with_no_disk_leaves_with_exit_empty() {
         assert_eq!(no_disk_exit(src), "EXIT_EMPTY", "{name}");
         assert!(!src.contains("mk_exit(EXIT_ABSENT)"), "{name} still leaves absent");
     }
+}
+
+/// An NVMe controller is served only when the namespace it came up with
+/// takes block I/O; any other leaves empty before it serves a request, so
+/// the boot disk walk never waits on a drive that answers every size with
+/// no device.
+#[test]
+fn an_nvme_controller_with_no_io_queue_leaves_before_it_serves() {
+    let main = include_str!("../../capsule_driver_nvme/src/main.rs");
+    let flat: String = main.split_whitespace().collect();
+    let at = |s: &str| flat.find(s).unwrap_or_else(|| panic!("no {s}"));
+    let gate = "ifdriver.io.is_none(){drop(driver);setup::no_disk();mk_exit(EXIT_EMPTY);}";
+    assert!(at(gate) < at("server::run(&mutdriver);"), "an empty controller served");
+    assert!(at(gate) > at("Err(code)=>mk_exit(code),"));
 }

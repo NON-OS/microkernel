@@ -13,7 +13,7 @@ One namespace is served per controller: the first active NSID the list names. It
 - its block size is 512 or 4096 bytes;
 - the controller MDTS lets one command move at least one block.
 
-Otherwise the controller is still served for identify and health, and read and write requests answer `E_NODEV` ([`userland/capsule_driver_nvme/src/server/handlers/read.rs:27-30`](../../../userland/capsule_driver_nvme/src/server/handlers/read.rs#L27-L30 "E_NODEV"), `E_NODEV`). The kernel addresses 512-byte sectors and maps them onto a 4096-byte namespace itself; see [Storage drivers](README-disks.md#sector-sizes).
+Otherwise the controller is given back and the driver leaves with `EXIT_EMPTY`, so the boot disk walk passes over it ([`userland/capsule_driver_nvme/src/main.rs:71-75`](../../../userland/capsule_driver_nvme/src/main.rs#L71-L75 "EXIT_EMPTY"), `EXIT_EMPTY`). A namespace lost while it is served takes the I/O queue with it, and read and write requests then answer `E_NODEV` ([`userland/capsule_driver_nvme/src/server/handlers/read.rs:27-30`](../../../userland/capsule_driver_nvme/src/server/handlers/read.rs#L27-L30 "E_NODEV"), `E_NODEV`). The kernel addresses 512-byte sectors and maps them onto a 4096-byte namespace itself; see [Storage drivers](README-disks.md#sector-sizes).
 
 ## Queues and transfer sizes
 

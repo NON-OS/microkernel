@@ -51,8 +51,8 @@ The controller registers and completion entries are treated as hostile:
   least one namespace (NN), NSZE is not zero, the format FLBAS selects is one
   the namespace has (index at most NLBAF, FLBAS bits 6:5 clear), that format
   carries no metadata, and its block size is 512 or 4096 bytes. Otherwise the
-  controller is still served for identify and health, and block requests
-  answer `E_NODEV`. A namespace deleted or formatted away while it is served, which the
+  controller is given back and the driver leaves with `EXIT_EMPTY`, so the
+  boot disk walk passes over it. A namespace deleted or formatted away while it is served, which the
   controller then answers Invalid Namespace or Format (status 0Bh), is said
   once on the console in plain words and takes the I/O queue with it: every
   later read, write or flush of its files is answered `E_NODEV` at once. A

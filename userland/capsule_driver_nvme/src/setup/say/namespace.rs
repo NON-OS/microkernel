@@ -22,9 +22,15 @@ use crate::nvm::NamespaceGeometry;
 
 pub fn no_namespace(namespace_count: u32) {
     let mut line = Line::new();
-    line.text(b"no active namespace (NN ")
-        .dec(namespace_count as u64)
-        .text(b"); identify and health only");
+    line.text(b"no active namespace (NN ").dec(namespace_count as u64).text(b")");
+    emit(&mut line);
+}
+
+/// The controller came up with no namespace it serves block I/O on, and is
+/// given back (main.rs).
+pub fn no_disk() {
+    let mut line = Line::new();
+    line.text(b"no namespace to serve block I/O on; controller given back");
     emit(&mut line);
 }
 
