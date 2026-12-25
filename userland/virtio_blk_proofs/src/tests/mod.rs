@@ -47,6 +47,8 @@ mod discover_tests;
 #[cfg(test)]
 mod fields_tests;
 #[cfg(test)]
+mod hostile_used_tests;
+#[cfg(test)]
 mod instance_tests;
 #[cfg(test)]
 mod irq_tests;

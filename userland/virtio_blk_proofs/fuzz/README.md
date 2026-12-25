@@ -29,12 +29,16 @@ runs it through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz ru
 
 ## Seeds and corpus
 
-No seed script and no committed corpus: libFuzzer starts empty and grows `corpus/<target>/`, which
-[`.gitignore`](.gitignore#L2 "corpus") keeps out of the tree.
+No seed script. The tree holds 15 named seeds in `corpus/virtio_blk_used/hostile-*`, one for each way
+a device answers out of turn (an index moved by two, not at all or backward, a foreign descriptor,
+a length short, long or zero, a failed status, all of them at once, a stall then more requests), and
+two good runs. They reach 250 edges where an empty corpus reaches 52. What libFuzzer adds beside
+them [`.gitignore`](.gitignore#L2 "corpus") keeps out of the tree.
 
 ## Limits
 
-- Run for 300 s on 2026-12-23, about 2.6 million inputs, no failure. With the descriptor left out
+- Run for 300 s on 2026-12-23, about 2.6 million inputs, no failure; again for 300 s from the
+  named seeds on 2026-12-25, 2,717,747 inputs, 272 edges, no failure. With the descriptor left out
   of the match of a used entry as a planted fault, it failed within seconds.
 - One sector a request, and one used entry an answer. Several requests in flight, the interrupt
   line and recovery after a stall are covered by the tests of the proof crate.
