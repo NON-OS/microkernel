@@ -16,10 +16,11 @@
 
 //! A brightness key: the compositor steps the focused output's panel
 //! (state/brightness.rs says what came of it), and the notice replaces the
-//! last brightness notice rather than stacking under it.
+//! last brightness notice rather than stacking under it. Where no panel
+//! takes a brightness nothing is said.
 
 use crate::compositor_client::brightness::step;
-use crate::state::brightness::{heard, is_brightness_notice, notice};
+use crate::state::brightness::{heard, is_brightness_notice, notice, says};
 use crate::state::toast::TOAST_TEXT_MAX;
 use crate::state::{Context, NotifyLevel};
 
@@ -27,6 +28,9 @@ use crate::state::{Context, NotifyLevel};
 pub fn key(ctx: &mut Context, up: bool) {
     let rid = ctx.issue_request_id();
     let lit = heard(step(ctx.ports.compositor_port, rid, up));
+    if !says(lit) {
+        return;
+    }
     let mut line = [0u8; TOAST_TEXT_MAX];
     let n = notice(lit, &mut line);
     let now = crate::server::toast_clock::now();
