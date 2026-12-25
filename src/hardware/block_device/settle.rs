@@ -40,7 +40,11 @@ pub(super) fn settle(
     said(end, [named, usb, own_copy], b);
     match end {
         Other::Keep => decide((b, p, t)),
-        /* A dead disk to every caller, so the data volume is held in RAM. */
-        Other::Wait | Other::Leave => Err(BlockDeviceError::Dead),
+        /* A dead disk to every caller, so the data volume is held in RAM,
+         * and the desktop says saving is off. */
+        Other::Wait | Other::Leave => {
+            super::disk_state::left();
+            Err(BlockDeviceError::Dead)
+        }
     }
 }
