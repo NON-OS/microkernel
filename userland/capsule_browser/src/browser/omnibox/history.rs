@@ -41,6 +41,9 @@ impl History {
      * back or forward to. */
     pub fn keep_current(&mut self) {
         let current = self.current().map(String::from);
+        for url in self.entries.iter_mut() {
+            crate::browser::shell::wipe::string(url);
+        }
         self.entries = current.into_iter().collect();
         self.index = 0;
     }

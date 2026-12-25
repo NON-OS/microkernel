@@ -13,18 +13,23 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+#![cfg(test)]
 
 //! Clear history now takes everything that says where the window has been,
 //! and nothing of it was ever written to disk or sent anywhere: the visits,
 //! each tab's way back and forward (the page on screen stays), the page
 //! loads about:loads keeps, the addresses remembered for hosts lately
-//! visited and the connections kept open to them.
+//! visited, the connections kept open to them and the reader's copy of
+//! a page no longer read, each wiped to zeros before it is let go.
 
 use std::fs;
 use std::path::Path;
 
 use crate::browser::fetch::load_log;
 use crate::browser::omnibox::History;
+use crate::browser::reader::extract::{Article, Para};
+use crate::browser::shell::clear_kept::{forget_article, wipe_article};
+use crate::browser::shell::{wipe, Page, Shell};
 
 fn source(rel: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../capsule_browser/src/browser");
@@ -76,7 +81,85 @@ fn clearing_takes_every_kind_and_says_so() {
     }
     assert!(body.contains("for tab in tabs.list.iter_mut()"), "every tab, not the one in view");
     let cache = source("net/resolve_cache.rs");
-    assert!(cache.contains("pub fn forget_all() {\n    NAMES.lock().clear();\n}"));
+    let all = &cache[cache.find("pub fn forget_all() {").expect("forget_all")..];
+    let all = &all[..all.find("\n}\n").expect("end")];
+    assert!(all.contains("names.clear();"), "every remembered address goes");
+}
+
+/* What Clear history lets go is set to zero first: the visits, each
+ * tab's way back, the page loads kept and the hosts remembered. Once let
+ * go it cannot be read back, so each place is held to wipe before it
+ * drops, and the wipe itself to every byte. */
+#[test]
+fn what_clear_history_lets_go_is_wiped_to_zeros_first() {
+    let mut s = String::from("https://visited.example/account?id=7");
+    wipe::string(&mut s);
+    assert_eq!(s.len(), 36, "the same bytes, not a new buffer");
+    assert!(s.bytes().all(|b| b == 0), "every byte is zero");
+    let mut b = vec![0x5a_u8; 4097];
+    wipe::bytes(&mut b);
+    assert!(b.iter().all(|&x| x == 0));
+    let body = |rel: &str, from: &str| {
+        let src = source(rel);
+        let at = src.find(from).unwrap_or_else(|| panic!("{rel}: {from}"));
+        let end = src[at..].find("\n}\n").or(src[at..].find("\n    }\n")).expect("end");
+        src[at..at + end].to_string()
+    };
+    for (rel, from, wipe, drop) in [
+        (
+            "shell/clear_kept.rs",
+            "pub fn forget_visits(",
+            "wipe::string(&mut v.url);",
+            "shell.visits.clear();",
+        ),
+        ("fetch/load_log.rs", "pub fn clear() {", "wipe::string(l);", "lines.clear();"),
+        ("net/resolve_cache.rs", "pub fn forget_all() {", "wipe::string(name);", "names.clear();"),
+        ("omnibox/history.rs", "pub fn keep_current(", "wipe::string(url);", "self.entries = "),
+    ] {
+        let b = body(rel, from);
+        let w = b.find(wipe).unwrap_or_else(|| panic!("{rel} wipes: {wipe}"));
+        let d = b.find(drop).unwrap_or_else(|| panic!("{rel} drops: {drop}"));
+        assert!(w < d, "{rel} wipes before it lets go");
+    }
+    let kept = body("shell/clear_kept.rs", "pub fn forget_visits(");
+    assert!(kept.contains("forget_article(shell);"), "the reader's copy goes too");
+    for field in ["v.url", "v.title", "v.host"] {
+        assert!(kept.contains(&format!("wipe::string(&mut {field});")), "{field}");
+    }
+}
+
+fn article(site: &str) -> Article {
+    Article {
+        title: String::from("Account statement"),
+        site: String::from(site),
+        paras: vec![Para::Heading("Balance".into()), Para::Text("Paid to a.example".into())],
+        words: 6,
+    }
+}
+
+/* The reader keeps its copy of a page after it is closed. Clear history
+ * takes it, wiped, unless the reader is on screen, where it is the page
+ * on screen and stays. */
+#[test]
+fn the_readers_copy_of_a_page_left_goes_with_history() {
+    let mut shell =
+        Shell { article: Some(article("visited.example")), page: Page::Web, ..Shell::default() };
+    forget_article(&mut shell);
+    assert!(shell.article.is_none(), "the copy of a page no longer read is kept");
+    shell.article = Some(article("reading.example"));
+    shell.page = Page::Reader;
+    forget_article(&mut shell);
+    let kept = shell.article.as_ref().map(|a| a.site.as_str());
+    assert_eq!(kept, Some("reading.example"), "the page on screen stays");
+    let mut a = article("visited.example");
+    wipe_article(&mut a);
+    let words =
+        [a.title.as_str(), a.site.as_str()].into_iter().chain(a.paras.iter().map(|p| match p {
+            Para::Heading(t) | Para::Text(t) | Para::Quote(t) => t.as_str(),
+        }));
+    for w in words {
+        assert!(!w.is_empty() && w.bytes().all(|b| b == 0), "every word of it is zero");
+    }
 }
 
 #[test]

@@ -16,7 +16,8 @@
 
 //! What Clear history and Clear all take of the window, apart from each
 //! tab's way back and its open connections: the visits, the page loads
-//! about:loads keeps and the addresses remembered for the hosts visited;
+//! about:loads keeps, the addresses remembered for the hosts visited and
+//! the reader's copy of a page no longer read, each wiped to zeros first;
 //! and for Clear all, every site's cookies on every network, the
 //! download list, and each save still waiting to be written, its bytes
 //! wiped first. Bookmarks, settings and the files saved stay; none of the
@@ -26,16 +27,33 @@ use crate::browser::cookie::store::{cookie_sites, forget_site};
 use crate::browser::fetch::load_log;
 use crate::browser::net::forget_addresses;
 
-use core::sync::atomic::{compiler_fence, Ordering};
+use crate::browser::reader::extract::{Article, Para};
 
 use super::types::PendingSave;
-use super::Shell;
+use super::{wipe, Page, Shell};
 
 /// History, as Clear history now takes it from the window.
 pub fn forget_visits(shell: &mut Shell) {
+    for v in shell.visits.iter_mut() {
+        wipe::string(&mut v.url);
+        wipe::string(&mut v.title);
+        wipe::string(&mut v.host);
+    }
     shell.visits.clear();
+    forget_article(shell);
     load_log::clear();
     forget_addresses();
+}
+
+/// The reader's copy of a page, wiped, once the reader is closed; one
+/// on screen is the page on screen, and stays.
+pub fn forget_article(shell: &mut Shell) {
+    if shell.page != Page::Reader {
+        if let Some(a) = shell.article.as_mut() {
+            wipe_article(a);
+        }
+        shell.article = None;
+    }
 }
 
 /// Everything Clear all takes from the window.
@@ -56,10 +74,17 @@ pub fn clear_kept(shell: &mut Shell) {
 /// is not left in memory once its save is dropped.
 pub fn wipe_saves(saving: &mut [PendingSave]) {
     for job in saving.iter_mut() {
-        for b in job.body.iter_mut() {
-            // SAFETY: `b` is a live, aligned and unique borrow of one byte.
-            unsafe { core::ptr::write_volatile(b, 0) };
+        wipe::bytes(&mut job.body);
+    }
+}
+
+/// Sets every byte of the reader's copy of a page to zero.
+pub fn wipe_article(a: &mut Article) {
+    wipe::string(&mut a.title);
+    wipe::string(&mut a.site);
+    for p in a.paras.iter_mut() {
+        match p {
+            Para::Heading(t) | Para::Text(t) | Para::Quote(t) => wipe::string(t),
         }
     }
-    compiler_fence(Ordering::SeqCst);
 }
