@@ -53,5 +53,6 @@ pub(super) fn boot<A: App>(
         drag: DragState::new(),
         focused: true,
         painted: (0, 0, FrameState { hover: DecorationHit::None, focused: true }, false),
+        seen: super::canvas_rule::Seen::new(mk_uptime_ms()),
     })
 }

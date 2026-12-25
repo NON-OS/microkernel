@@ -46,4 +46,6 @@ pub(super) struct BootedApp<A: App> {
     /* Size, frame state and maximized state of the last repaint, so a repaint
      * that changes none of them can leave the frame as it is. */
     pub painted: (u32, u32, FrameState, bool),
+    /// The canvas the window last saw (display_follow.rs).
+    pub seen: super::canvas_rule::Seen,
 }
