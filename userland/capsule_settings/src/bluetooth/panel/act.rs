@@ -55,7 +55,7 @@ pub fn act(p: &mut Panel, key: BtKey) -> Step {
 }
 
 /// Said when there is nothing to scan or pair with.
-pub const NO_CONTROLLER_FOUND: &str = "No Bluetooth controller found";
+pub const NO_CONTROLLER_FOUND: &str = "No Bluetooth hardware found";
 
 /// The service said there is no controller: HEALTH without one, or the
 /// link in NO_CONTROLLER. Unknown is not none: before either answer comes,

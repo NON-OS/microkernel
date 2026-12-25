@@ -18,7 +18,7 @@ use super::super::model::{State, WifiScan};
 use super::answer::refuse_while_out;
 use super::pending::{Pending, Work};
 use super::radio::radio_on;
-use super::refusal::scan_refusal;
+use super::refusal::{absent_refusal, scan_refusal};
 use super::status::refresh_wifi_status;
 use nonos_libc::mk_time_millis;
 
@@ -33,6 +33,12 @@ pub fn run_wifi_scan(state: &mut State) {
     refresh_wifi_status(state);
     if let Some(why) = scan_refusal(radio_on(state), state.wifi_diag.radio_switch_off) {
         // A switch is off: no scan, and no stale list to join from.
+        clear_list(state);
+        state.wifi.notice = Some(why);
+        return;
+    }
+    // No Wi-Fi here: no scan asked, so "Scanning..." never shows.
+    if let Some(why) = absent_refusal(state.wifi.driver.is_some(), state.wifi_adapter_count) {
         clear_list(state);
         state.wifi.notice = Some(why);
         return;
