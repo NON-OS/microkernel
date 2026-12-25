@@ -18,3 +18,5 @@
 
 pub mod madt;
 pub mod other;
+#[path = "../../../../../../../src/arch/x86_64/acpi/parser/root_pick.rs"]
+pub mod root_pick;

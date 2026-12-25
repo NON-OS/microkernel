@@ -22,6 +22,7 @@ use core::sync::atomic::Ordering;
 use super::fadt::parse_fadt;
 use super::madt::parse_madt;
 use super::other::{missing, parse_other_tables};
+use super::root_pick::{pick, Root};
 use super::rsdp::find_rsdp;
 use super::state::{TableRegistry, INITIALIZED, STATS, TABLES};
 use super::{parse_rsdt, parse_xsdt};
@@ -38,29 +39,23 @@ pub fn init() -> AcpiResult<()> {
         crate::log_warn!("{} ({})", missing::NO_RSDP, e);
     })?;
 
+    let mut fresh = |r: &mut TableRegistry| {
+        *r = TableRegistry::new();
+        (r.data.revision, r.data.oem_id) = (rsdp.base.revision, rsdp.base.oem_id);
+    };
     let mut registry = TableRegistry::new();
-
-    registry.data.revision = rsdp.base.revision;
-    registry.data.oem_id = rsdp.base.oem_id;
+    fresh(&mut registry);
 
     // ACPI 2.0+ firmware must be read through the XSDT (64-bit pointers,
-    // tables above 4 GiB). The RSDT is the fallback only when there is no
-    // XSDT or it cannot be read (ACPI 6.5, 5.2.5.3; recalled, unverified).
-    let mut root = Err(AcpiError::NoRootTable);
-    if rsdp.has_xsdt() {
-        root = parse_xsdt(&mut registry, rsdp.xsdt_address);
-        if let Err(e) = root {
-            crate::log_warn!("{} ({})", missing::XSDT_NOT_READ, e);
-            registry = TableRegistry::new();
-            registry.data.revision = rsdp.base.revision;
-            registry.data.oem_id = rsdp.base.oem_id;
-        }
-    }
-    if root.is_err() && rsdp.rsdt_address() != 0 {
-        root = parse_rsdt(&mut registry, rsdp.rsdt_address() as u64);
-    }
-    if let Err(e) = root {
-        crate::log_warn!("{} ({})", missing::NO_ROOT, e);
+    // tables above 4 GiB); the RSDT only when there is none or it does not read.
+    let mut read = |r: &mut TableRegistry, root| match root {
+        Root::Xsdt => parse_xsdt(r, rsdp.xsdt_address),
+        Root::Rsdt => parse_rsdt(r, rsdp.rsdt_address() as u64),
+    };
+    let mut say = |line: &str, e: &AcpiError| crate::log_warn!("{} ({})", line, e);
+    let names = [rsdp.has_xsdt(), rsdp.rsdt_address() != 0];
+    let none = AcpiError::NoRootTable;
+    if let Err(e) = pick(&mut registry, names, none, &mut read, &mut fresh, &mut say) {
         INITIALIZED.store(false, Ordering::SeqCst);
         return Err(e);
     }

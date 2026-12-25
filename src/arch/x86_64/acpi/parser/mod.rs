@@ -24,6 +24,7 @@ pub mod init;
 pub mod madt;
 pub mod other;
 pub mod phys;
+mod root_pick;
 mod root_rsdt;
 mod root_xsdt;
 pub mod rsdp;
