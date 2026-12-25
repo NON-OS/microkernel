@@ -16,6 +16,7 @@
 
 //! A paste into a running program, its control and direction marks left
 //! out: bracketed for a raw reader, typed line by line for a line reader.
+//! One line goes straight in; more are asked about once first.
 
 use alloc::string::String;
 use alloc::vec;
@@ -44,9 +45,21 @@ pub(super) fn paste_to_program(state: &mut State) -> EventOutcome {
         }
     };
     let (text, _) = super::paste_clean::clean(&String::from_utf8_lossy(&buf[..n]));
+    if super::paste_clean::line_count(&text) > 1 {
+        return super::paste_lines::ask_program(state, text);
+    }
+    deliver(state, &text)
+}
+
+/// Hand `text`, already cleaned, to the program in front.
+pub(super) fn deliver(state: &mut State, text: &str) -> EventOutcome {
+    if !state.fg_running || !takes_input(state) {
+        state.scrollback.push_line(b"paste: the program has ended; nothing was pasted.");
+        return EventOutcome::Repaint;
+    }
     if reads_raw(&state.scrollback.vt) {
         let mut bytes = alloc::vec::Vec::new();
-        encode_paste(&text, &state.scrollback.vt.modes, &mut bytes);
+        encode_paste(text, &state.scrollback.vt.modes, &mut bytes);
         send(state, &bytes);
         return EventOutcome::Repaint;
     }
