@@ -107,15 +107,15 @@ pub fn said(
         lines.push(if app.optional & bits == bits {
             format!(
                 "{name} was refused: it wanted to {phrase}. To allow it, type \
-                 nonos dev grant {name} {phrase}, then nonos dev confirm with the code \
-                 the console shows, and run it again."
+                 \"nonos dev grant {name} {phrase}\", then \"nonos dev confirm\" with \
+                 the code the console shows, and run it again."
             )
         } else {
             format!(
                 "{name} was refused: it wanted to {phrase}, which its manifest does not \
-                 ask for. To allow it, add {phrase} to the may ask for: line of \
-                 {name}/app.manifest, run nonos dev build {name}, then \
-                 nonos dev grant {name} {phrase}."
+                 ask for. To allow it, add \"{phrase}\" to the \"may ask for:\" line of \
+                 {name}/app.manifest, run \"nonos dev build {name}\", then \
+                 \"nonos dev grant {name} {phrase}\"."
             )
         });
     }
