@@ -16,10 +16,11 @@
 
 //! An I/O wait gives the processor away between rounds of polling: it parks
 //! on the controller's MSI-X interrupt, which the I/O completion queue is
-//! created to raise, or yields when none is bound. It used to spin a core
-//! for a command's whole latency.
+//! created to raise, or sleeps 1 ms when none is bound, so a process of any
+//! rank runs meanwhile. It used to spin a core for a command's whole
+//! latency, and with no vector to yield, which gave way to none of lower rank.
 
-use nonos_libc::{calls, REFUSED_GRANT};
+use nonos_libc::{calls, idles, REFUSED_GRANT};
 
 use crate::fake::up;
 
@@ -41,15 +42,18 @@ fn a_command_not_done_within_a_round_parks_on_the_interrupt() {
     let mut up = up();
     up.fake.borrow_mut().hold = 3;
     let mut buf = [0u8; 512];
-    assert!(up.io.read_into(up.regs, 0, 1, &mut buf).is_ok(), "no vector: it yields");
+    let (before, _) = idles();
+    assert!(up.io.read_into(up.regs, 0, 1, &mut buf).is_ok(), "no vector: it sleeps");
     assert!(parks().is_empty());
+    let (after, _) = idles();
+    assert!(after > before, "no vector: each round sleeps");
     up.io.park_on(5);
     assert!(up.io.read_into(up.regs, 0, 1, &mut buf).is_ok());
     assert!(!parks().is_empty() && parks().iter().all(|&g| g == 5), "{:?}", parks());
 }
 
 #[test]
-fn a_grant_the_kernel_refuses_is_dropped_and_the_wait_yields() {
+fn a_grant_the_kernel_refuses_is_dropped_and_the_wait_sleeps() {
     let mut up = up();
     up.fake.borrow_mut().hold = 3;
     up.io.park_on(REFUSED_GRANT);
@@ -57,6 +61,18 @@ fn a_grant_the_kernel_refuses_is_dropped_and_the_wait_yields() {
     assert!(up.io.read_into(up.regs, 0, 1, &mut buf).is_ok());
     assert!(up.io.read_into(up.regs, 0, 1, &mut buf).is_ok());
     assert_eq!(parks(), [REFUSED_GRANT], "asked once, then never again");
+}
+
+#[test]
+fn a_wait_with_no_vector_sleeps_1_ms_a_round() {
+    let mut up = up();
+    up.fake.borrow_mut().hold = 3;
+    let (n0, ms0) = idles();
+    let mut buf = [0u8; 512];
+    assert!(up.io.read_into(up.regs, 0, 1, &mut buf).is_ok());
+    let (n1, ms1) = idles();
+    assert!(n1 > n0, "it never slept");
+    assert_eq!(ms1 - ms0, n1 - n0, "each sleep is 1 ms");
 }
 
 #[test]

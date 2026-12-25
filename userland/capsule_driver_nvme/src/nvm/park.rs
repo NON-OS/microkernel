@@ -18,10 +18,14 @@
 //! used to spin a core for the whole latency of a command, up to the 30 s a
 //! stalled DRAM-less drive may take. Now each round of polls (the shared
 //! the DEADLINE_CHECK_SPINS of the loop) ends in a park on the controller MSI-X
-//! interrupt, as the waits of the xHCI driver do, or, with no vector bound, one
-//! yield. A command that completes within the round never parks.
+//! interrupt, as the waits of the xHCI driver do, or, with no vector bound, a
+//! sleep of IDLE_MS. A command that completes within the round never parks.
+//! The sleep was a yield, which hands the processor only to a process of
+//! higher rank: on one CPU a slow disk held it for a command's whole
+//! latency, and a process of lower rank, the desktop and its input among
+//! them, waited that long. The AHCI driver sleeps the same between looks.
 
-use nonos_libc::{mk_yield, slice::into::irq_wait_into};
+use nonos_libc::{mk_idle_ms, slice::into::irq_wait_into};
 
 use crate::clock::{self, Budget};
 
@@ -29,6 +33,8 @@ use crate::clock::{self, Budget};
 /// lands, so this bounds only the path where none comes: a command that
 /// never completes costs a wakeup every 2 ms, not a core.
 const PARK_MS: u64 = 2;
+/// One sleep between rounds with no vector bound.
+const IDLE_MS: u64 = 1;
 
 #[derive(Clone, Copy)]
 pub(crate) struct Park {
@@ -45,13 +51,13 @@ impl Park {
 
     /// Park until the interrupt or PARK_MS, whichever is first; spurious
     /// wakes only end the park early. A grant the kernel refuses is dropped,
-    /// and the queue yields from then on.
+    /// and the queue sleeps IDLE_MS a round from then on.
     fn step(&mut self) {
         if self.grant != 0 && irq_wait_into(self.grant, self.seq, PARK_MS, &mut self.seq) >= 0 {
             return;
         }
         self.grant = 0;
-        let _ = mk_yield();
+        let _ = mk_idle_ms(IDLE_MS);
     }
 }
 
