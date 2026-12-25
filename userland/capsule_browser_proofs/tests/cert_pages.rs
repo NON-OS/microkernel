@@ -17,7 +17,9 @@
 //! Each refused certificate the reader is most likely to meet (expired, a
 //! wrong name, self-signed, an unknown authority) drawn as the page the tab
 //! shows, against its golden. Its own binary, so the scale races no other
-//! test. SETUP_GOLDEN=update refreshes the frames.
+//! test. A page refused because this machine's clock is not set says so,
+//! and what to do, against its golden too. SETUP_GOLDEN=update refreshes
+//! the frames.
 
 #[path = "../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
@@ -30,7 +32,8 @@ mod shot;
 
 use capsule_browser_proofs::browser::doc_paint::paint_doc;
 use capsule_browser_proofs::browser::fetch::cert_page::cert_page;
-use capsule_browser_proofs::browser::fetch::render_error::render_page;
+use capsule_browser_proofs::browser::fetch::render_error::{render_error, render_page};
+use capsule_browser_proofs::browser::fetch::tls_reason::sentence;
 use capsule_browser_proofs::browser::fetch::types::TlsWhy;
 use capsule_browser_proofs::browser::tls13::CertProblem;
 use nonos_app_skeleton::PaintBuffer;
@@ -64,4 +67,26 @@ fn each_certificate_page_matches_its_golden() {
         assert!(ink > 2000, "{name}: the words are drawn, {ink} pixels");
         check(name, &Shot { w, h, px });
     }
+}
+
+#[test]
+fn the_clock_not_set_page_says_what_to_do() {
+    set_scale(4);
+    let said = sentence(TlsWhy::Clock(0), "shop.example");
+    assert!(
+        said.contains("clock is not set") && said.contains("Set the date and time in Settings"),
+        "{said}"
+    );
+    assert!(
+        cert_page(TlsWhy::Clock(0), "shop.example").is_none(),
+        "it is refused, not a certificate page"
+    );
+    let (w, h) = (800u32, 360u32);
+    let doc = render_error(&said, w);
+    let bottom = doc.lines.last().map(|l| l.y + l.height).unwrap_or(0);
+    assert!(bottom <= h, "the page fits the frame, {bottom} > {h}");
+    let mut px = vec![0u32; (w * h) as usize];
+    let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+    paint_doc(Some(&doc), "", 0, &mut fb);
+    check("cert_clock_not_set", &Shot { w, h, px });
 }

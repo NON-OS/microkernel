@@ -41,7 +41,7 @@ fn an_unset_clock_sends_nothing_and_says_so() {
     assert_eq!((f.phase, f.error), (Phase::Error, Some("tls handshake refused")));
     assert_eq!(f.tls_why, Some(TlsWhy::Clock(0)));
     assert!(w.sent_on(7).is_empty(), "no ClientHello");
-    assert_eq!(reason(&f), "The clock isn't set, so this site can't be checked.");
+    assert_eq!(reason(&f), "This computer's clock is not set, so the site's certificate cannot be checked. Set the date and time in Settings, then try again.");
 }
 
 #[test]
