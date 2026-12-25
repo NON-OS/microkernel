@@ -16,7 +16,7 @@
 //! What a rejoin pass, and a join it hands the driver, lead to.
 
 use super::codes::step_for;
-use super::{Machine, Phase, Step, JOIN_WATCH_MS, REJOIN_MAX_MS, WATCH_EVERY_MS};
+use super::{Machine, Phase, Step, JOIN_WATCH_MS, REJOIN_FIRST_MS, REJOIN_MAX_MS, WATCH_EVERY_MS};
 
 impl Machine {
     pub(super) fn after_rejoin(&mut self, now_ms: i64, step: Step) {
@@ -32,12 +32,15 @@ impl Machine {
             | Step::NoCard
             | Step::NoneInRange
             | Step::Answered { joined: false, .. } => {
-                self.link.left = self.link.left.saturating_sub(1);
-                if self.link.left == 0 {
-                    return self.give_up();
-                }
+                // A rejoin does not run out of passes: past the cap it tries
+                // every `REJOIN_MAX_MS`, so a network back after an hour is
+                // joined all the same.
                 self.link.backoff_ms = self.link.backoff_ms.saturating_mul(2).min(REJOIN_MAX_MS);
                 self.next_ms = now_ms.saturating_add(self.link.backoff_ms);
+                // A network heard again brings no pass within the first
+                // wait of this one.
+                let first = now_ms.saturating_add(REJOIN_FIRST_MS);
+                self.link.early_ms = self.link.early_ms.max(first);
             }
         }
     }

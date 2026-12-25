@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod codes;
+mod heard;
 mod join_reason;
 mod leave;
 mod no_card;
