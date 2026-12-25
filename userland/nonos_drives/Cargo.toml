@@ -1,0 +1,23 @@
+# NONOS userland: nonos_drives
+#
+# The drive service's logic: a USB stick someone plugged in, watched, looked
+# at (nonos_foreign_fs), shown to Files in words, and ejected so its writes
+# reach it before it is pulled. no_std; the capsule supplies the kernel
+# calls behind the Stick trait, and the host tests a fake stick.
+
+[package]
+name = "nonos_drives"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The plugged-in stick as Files shows it: watch, look, words, eject"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+nonos_foreign_fs = { path = "../nonos_foreign_fs" }
+
+[package.metadata.nonos]
+test-lane = true
