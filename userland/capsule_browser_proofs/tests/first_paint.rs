@@ -286,3 +286,31 @@ fn time_from_enter_to_first_paint() {
         }
     }
 }
+
+/// One shape of page from its answer to its laid out boxes, once, for a
+/// profiler to count: PAGE is article, grid, form, script or table.
+///
+///   PAGE=table valgrind --tool=callgrind target/release/deps/first_paint-* \
+///       --ignored --exact one_shape_for_a_profiler
+#[test]
+#[ignore]
+fn one_shape_for_a_profiler() {
+    let html = match std::env::var("PAGE").unwrap_or_default().as_str() {
+        "article" => article(),
+        "grid" => image_grid(),
+        "form" => form(),
+        "script" => script_heavy(),
+        _ => long_table(),
+    };
+    let raw = answer("text/html", &html);
+    let resp = parse(&raw).expect("an answer");
+    let Rendered::Html(dom) = render_response(&resp, css_px(VIEW.0 as i32) as u32).0 else {
+        panic!("a document")
+    };
+    let mut cache = None;
+    let mut css = || collect_css(&dom);
+    let _ = CssCache::restyle(&mut cache, &dom, &mut css, VIEW, (1, 1), (false, None));
+    let s = cache.as_ref().and_then(CssCache::styled).expect("styled");
+    let root = build(&dom, &s.styles, &s.bg_images, &s.svg_paint, &s.grids, &s.pseudos, &|_| None);
+    assert!(!layout(&root, VIEW).frags.is_empty());
+}
