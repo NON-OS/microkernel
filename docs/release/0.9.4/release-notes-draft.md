@@ -30,6 +30,8 @@ this page yet.
 | Use high contrast at the largest text size, and read desktop icon names whole, wrapped instead of cut | not booted |
 | Use the volume keys | not booted |
 | Press the power button and be asked before the machine powers off | not booted |
+| In the Terminal, bring back the commands of a tab with Up and Down, kept in memory only and never written to the disk | not booted |
+| In the Terminal, complete a file name with Tab from the names in the folder it points into | not booted |
 
 ## Files and the browser
 
@@ -45,8 +47,10 @@ this page yet.
 | Open the browser and have it send nothing until you open an address | not booted |
 | Clear history and have no visit, download or page load left in what the browser keeps | not booted |
 | Keep the sites you visit out of the system log | not booted |
-| Be told in words when a page is too large to show, instead of the browser running out of memory | not booted |
+| Be told first, in words, when a page is too large to show on this computer, then what it needs and what to do, instead of the browser running out of memory | not booted |
+| Read in the Settings of the browser what it keeps, and take history, the cookies of every site and the download list at once with Clear all | not booted |
 | Have a download the disk has no room for taken away whole, not listed as saved | not booted |
+| See a plugged-in USB stick in Files by its name and size, and eject it; on the development image only, and it cannot be opened yet | not booted |
 
 ## Networks and wireless
 
@@ -106,9 +110,11 @@ this page yet.
 
 - The machine cannot sleep to memory and wake again: there is no suspend
   ([platform rulings](../../hardware/platform-rulings.md)).
-- A USB stick written by another system does not show in Files: the file
-  store reads only the NØNOS disk the machine booted from
-  ([Files](../../using/files.md)).
+- A USB stick cannot be opened in Files: the file store reads only the
+  NØNOS disk the machine booted from ([Files](../../using/files.md)). On
+  the development image Files shows a plugged-in stick by its name and
+  size and can eject it; a release image has no drive service and shows
+  no stick.
 - On Realtek Wi-Fi cards the receiver stays on between scans: the card
   sleeps only on a quiet joined link, so a machine with no network joined
   draws more power than it could.
