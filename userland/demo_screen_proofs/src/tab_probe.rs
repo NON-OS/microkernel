@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What tests/terminal_tabs_cost reads and sets in a Terminal's tab in
-//! front: output fed as a program's, and what its history holds.
+//! What tests/terminal_tabs_cost and tests/terminal_tabs_flood read and
+//! set in a Terminal's tabs: output fed as a program's, what a history
+//! holds, and how far each tab's output has come.
 
 use crate::term::Terminal;
 
@@ -28,4 +29,16 @@ pub fn feed_as_program(t: &mut Terminal, bytes: &[u8]) {
 pub fn history_held(t: &Terminal) -> usize {
     let vt = &t.cur_ref().scrollback.vt;
     vt.history_bytes() + vt.link_bytes()
+}
+
+/// Each tab, in order: how many writes it has been fed, what its history and
+/// link targets hold, and whether a program holds its prompt.
+pub fn each_tab(t: &Terminal) -> Vec<(u64, usize, bool)> {
+    t.tabs
+        .iter()
+        .map(|s| {
+            let vt = &s.scrollback.vt;
+            (s.scrollback.fed, vt.history_bytes() + vt.link_bytes(), s.fg_running)
+        })
+        .collect()
 }

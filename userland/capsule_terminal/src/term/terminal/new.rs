@@ -54,10 +54,16 @@ impl Terminal {
             whole_refresh: 0,
             row_painted: false,
             uptime_only: false,
+            behind_turn: 0,
+            behind_wait: 0,
             whole_owed: false,
             started_ms: mk_time_millis(),
             handed_due_ms: 0,
-            world: crate::world::World::new(prefs.world & 1 != 0, prefs.world & 2 != 0, prefs.world & 4 != 0),
+            world: crate::world::World::new(
+                prefs.world & 1 != 0,
+                prefs.world & 2 != 0,
+                prefs.world & 4 != 0,
+            ),
         }
     }
 }
