@@ -40,3 +40,4 @@ mod titles;
 mod whole;
 mod wifi_join;
 mod wifi_rejoin;
+mod wifi_steps;

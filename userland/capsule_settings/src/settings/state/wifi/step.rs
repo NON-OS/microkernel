@@ -47,6 +47,7 @@ pub fn step_wifi(state: &mut State) -> bool {
             }
             Look::Idle => {
                 state.wifi.pending = Pending::Idle;
+                state.wifi.join_out_ms = None;
                 state.wifi.notice = Some(LOST);
                 true
             }
