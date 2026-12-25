@@ -49,7 +49,7 @@ work, but no recorded booted run says so yet.
 | See what each site keeps, in plain words | not booted |
 | See a look-alike web address spelled out, so it cannot pass for another | not booted |
 | Read the address bar of the browser whole at the largest text size | not booted |
-| Read why a certificate was refused, and why a download failed and what to do | not booted |
+| Read why a certificate was refused, or that the security of a site can't be checked when its secure connection failed, and why a download failed and what to do | not booted |
 | Be told on a boot that keeps nothing that downloads will go when it ends | not booted |
 | Be told what to do when Tor or Nym is not up | not booted |
 | See in the address bar of the browser how many seconds Tor has been connecting | not booted |
