@@ -65,16 +65,21 @@ impl ExecLimits {
         ExecLimits { steps: 100_000, time_ms: 1_500, ..ExecLimits::DEFAULT };
 
     /// The budget the method named `seg` runs under: STATUS for _STA and
-    /// _PSC, and for the readings taken again on a timer, a battery's _BST,
-    /// _BIX and _BIF, an adapter's _PSR and a zone's _TMP; DEFAULT for every
-    /// other. Of those readings on the committed corpus the longest that
-    /// ends is a _BIF that reads its strings a byte at a time, 26 363 steps
-    /// under registers that keep it reading, a quarter of the steps. A _PSR
+    /// _PSC, for the readings taken again on a timer, a battery's _BST,
+    /// _BIX and _BIF, an adapter's _PSR and a zone's _TMP, and for the
+    /// questions put to firmware, _OSC and _DSM; DEFAULT for every other.
+    /// Of those readings on the committed corpus the longest that ends is a
+    /// _BIF that reads its strings a byte at a time, 26 363 steps under
+    /// registers that keep it reading, a quarter of the steps. A _PSR
     /// there polls for ever: it costs this each time it is read, not the
-    /// full budget, and so would a _TMP read every second on a hot zone.
+    /// full budget, and so would a _TMP read every second on a hot zone. Of
+    /// the corpus's _OSC and _DSM, asked with each UUID NONOS sends, the
+    /// longest that ends takes 15 174 steps, and a _DSM there polls for
+    /// ever.
     pub fn for_method(seg: [u8; 4]) -> ExecLimits {
         match &seg {
-            b"_STA" | b"_PSC" | b"_BST" | b"_BIX" | b"_BIF" | b"_PSR" | b"_TMP" => Self::STATUS,
+            b"_STA" | b"_PSC" | b"_BST" | b"_BIX" | b"_BIF" | b"_PSR" | b"_TMP" | b"_OSC"
+            | b"_DSM" => Self::STATUS,
             _ => Self::DEFAULT,
         }
     }
