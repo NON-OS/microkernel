@@ -173,7 +173,7 @@ test image ([what still needs a booted run](booted-run-list.md)).
 | The first frame of the desktop after login | timed by `tools/app-start/run.sh` on one core at 1920x1080, the median of seven runs: from 5702 to 3482 us cold and from 6252 to 2219 us warm, with the same pixels (`desktop_screen_proofs` tests `first_frame` and `start_time`) | not booted |
 | Bluetooth left idle | an idle controller wakes the driver once a second, not four times, and a quiet link is looked at about 125 times a second, not 1000, with no report kept waiting (`bt_usb_proofs` tests `an_idle_controller_wakes_once_a_second_and_still_stops_within_one` and `a_quiet_second_is_an_eighth_of_the_looks`) | not booted |
 | The kernel and 13 capsules built twice | from one clean checkout on one build machine, every file the same ([reproducibility](reproducibility.md)) | not booted |
-| 24 host crates built twice with their test programs, and 10 of them again after their changes | every file the same ([reproducibility](reproducibility.md)) | not booted |
+| 24 host crates built twice with their test programs, 10 of them again after their changes, and 56 proof crates changed since then | every file the same ([reproducibility](reproducibility.md)) | not booted |
 | The whole image built twice | not shown yet: the last two builds compared differed in 136 bytes, and both causes are fixed since but not built twice again ([reproducibility](reproducibility.md)) | not booted |
 | The bill of materials | each fetched source holds one sha256 wherever it is pinned, and names its licence (`tools/nonos_sbom`) | not booted |
 | The size of each program the test image carries | measured on the host, not booted (`tools/nonos_test_image/store-sizes.txt`) | not booted |
