@@ -30,6 +30,15 @@ impl Term {
         self.parser = parser;
     }
 
+    /// The stream ended, as when its program did: whatever sequence it left
+    /// open is dropped unread, so what is fed next is read from the ground
+    /// state, plain text drawn as text.
+    pub fn reset_parser(&mut self) {
+        let mut parser = core::mem::take(&mut self.parser);
+        parser.reset(self);
+        self.parser = parser;
+    }
+
     pub(super) fn scr(&mut self) -> &mut Screen {
         if self.alt_active {
             &mut self.alt
