@@ -29,6 +29,7 @@ pub fn facts(state: &super::Manager, now: u64) -> Facts {
         link_wanted_since: state.link_wanted_since,
         last: state.last,
         outdated: state.outdated,
+        down_since: state.down_since,
     }
 }
 

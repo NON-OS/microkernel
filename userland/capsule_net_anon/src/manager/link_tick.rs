@@ -21,6 +21,7 @@ use crate::trace;
 
 use crate::path::guard_pick::give_up;
 
+use super::availability_rule::down_since;
 use super::guard::{draw, Guard};
 use super::guard_rule::after_failure;
 use super::link_stage::stage_of;
@@ -54,6 +55,7 @@ pub fn tick(state: &mut Manager, now: u64) {
         Ok(link) => {
             trace::say(b"link open to guard");
             state.link = Some(link);
+            state.down_since = 0;
             state.link_wanted_since = 0;
             if let Some(g) = state.guard.as_mut() {
                 g.failures = 0;
@@ -61,6 +63,7 @@ pub fn tick(state: &mut Manager, now: u64) {
         }
         Err(cause) => {
             let network_down = cause == LinkError::NoNetwork;
+            state.down_since = down_since(state.down_since, network_down, now);
             if let Some(g) = state.guard.as_mut() {
                 g.failures = after_failure(g.failures, network_down);
             }

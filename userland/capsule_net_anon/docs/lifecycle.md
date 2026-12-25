@@ -45,7 +45,9 @@ serves and stops.
  (`userland/capsule_net_anon/src/manager/refresh_rule.rs`). No relay is used after `valid_until`.
  Every answer also says whether Tor is available (`userland/capsule_net_anon/src/manager/availability_rule.rs`):
  starting, up, or unavailable with a reason. A cold start that has no directory 300 s after
- it began, or a directory with no link to any guard for 120 s, is unavailable; so is an
+ it began, or a directory with no link to any guard for 120 s, is unavailable; so is a
+ machine whose every connect has been refused for want of a link or an address for 15 s
+ (reason 1, before either deadline, and cleared by the next connect that is not); so is an
  expired directory, and a network that requires a newer client (said at once by a signed
  consensus). The reasons are wire values: 1 no network, 2 no authority answered, 3 nothing
  served verified, 4 the network requires a newer client, 5 no guard reachable, 6 directory
