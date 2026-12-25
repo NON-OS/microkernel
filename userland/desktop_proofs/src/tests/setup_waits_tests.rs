@@ -32,3 +32,9 @@ fn the_wm_and_the_login_screen_name_what_their_setup_waits_for() {
         assert!(!src.contains("Err(_) => {\n                for"), "{who} drops no reason unsaid");
     }
 }
+
+#[test]
+fn the_wm_sleeps_between_tries_and_never_spins() {
+    assert!(WM.contains("let _ = mk_idle_ms(RETRY_MS);"));
+    assert!(!WM.contains("mk_yield"), "a yield hands the processor to none of lower rank");
+}
