@@ -212,6 +212,11 @@ test image ([what still needs a booted run](booted-run-list.md)).
   this build yet`; a release image has no drive service.
 - On Realtek Wi-Fi cards the receiver never sleeps yet: the power save of
   the card is off, so the machine draws more power than it could.
+- With Settings open on Appearance, the Brightness row follows the
+  brightness keys up to a second later: the page reads the level once a
+  second, as nothing tells it of a key. Each key's own notice says the
+  level at once (`capsule_settings_proofs` test
+  `a_hundred_presses_are_each_the_level_the_row_shows_a_tick_later`).
 - An app can be sent through Nym or Tor on its own, but not set to Direct or
   switched off on its own; every other app takes the network chosen at setup
   or in Settings ([network for each app](../../using/settings-general-and-connections.md)).
