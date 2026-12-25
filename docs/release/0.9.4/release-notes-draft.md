@@ -102,6 +102,7 @@ work, but no recorded booted run says so yet.
 | See each Wi-Fi network with its signal as Strong, Good or Weak, saved ones first, an open one marked as not protected, and the strongest of many in range | not booted |
 | Turn on Airplane mode, on the Wi-Fi or the Bluetooth page, to turn both radios off for this boot, with Airplane mode said on the bar; turning it off, or a restart, brings each radio back as it was | not booted |
 | Switch Wi-Fi and Bluetooth off and on as often as you like, with nothing typed or asked left behind | not booted |
+| Turn Airplane mode on in the middle of a Wi-Fi join and have Wi-Fi left off and not joined, and a pairing question still open go away | not booted |
 | Be told No Wi-Fi hardware found or No Bluetooth hardware found on a machine with none | not booted |
 | Be told when a network wants a sign-in first, with nothing opened for you | not booted |
 | Scan, pair and forget Bluetooth devices, and see what each step did | not booted |
