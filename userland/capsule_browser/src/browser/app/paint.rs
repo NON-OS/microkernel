@@ -51,9 +51,9 @@ pub(super) fn paint_app(state: &mut State, shell: &Shell, fb: &mut PaintBuffer) 
         crate::browser::event::relayout(state);
         state.track.painting = Damage::FULL;
     }
-    // A text or error page wraps at the window's width, not the one it guessed.
-    if let Some(doc) = state.document.as_mut().filter(|d| fb.width != 0 && d.width != fb.width) {
-        doc.reflow(fb.width, nonos_app_skeleton::font_advance());
+    // A text or error page wraps at the page area's width, in CSS px.
+    let css_w = state.css_viewport().0;
+    if state.document.as_mut().is_some_and(|d| d.fit(css_w, nonos_app_skeleton::font_advance())) {
         state.track.painting = Damage::FULL;
     }
     let parts = core::mem::replace(&mut state.track.painting, Damage::FULL);

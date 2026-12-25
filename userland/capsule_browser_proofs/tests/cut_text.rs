@@ -199,14 +199,17 @@ fn page(w: u32, h: u32, said: &str) -> (Shot, Vec<String>) {
     (Shot { w, h, px }, seen())
 }
 
-/// The watch itself, on the paths the browser draws by: a word too long
-/// for its page is seen clipped, and every run of the bar, held to a panel
-/// of one pixel, is seen past it. The bar scrolls its address in the field
+/// The watch itself, on the paths the browser draws by: a page narrower
+/// than its own margins is seen clipped, and every run of the bar, held to
+/// a panel of one pixel, is seen past it. A word too long for a page that
+/// has room is broken over lines, so nothing of it is cut. The bar scrolls its address in the field
 /// and picks the network words that fit, so its runs are whole by
 /// construction; this shows they are watched all the same.
 fn watch_sees_a_cut() {
     let (_, cut) = page(80, 400, "Antidisestablishmentarianism is long.");
-    assert_eq!(cut, ["Clipped \"Antidisestablishmentarianism\""]);
+    assert!(cut.is_empty(), "a long word is broken over lines: {cut:?}");
+    let (_, cut) = page(8, 400, "Antidisestablishmentarianism");
+    assert!(cut.iter().any(|c| c.starts_with("Clipped")), "{cut:?}");
     let stopped = bars().into_iter().find(|b| b.name == "Tor stopped").unwrap();
     watch::panel(Some([0, 0, 1, 1]));
     let (_, cut) = bar(1024, &stopped);
