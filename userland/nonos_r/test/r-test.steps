@@ -76,7 +76,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:330
+upto:BATCH|SUMMARY:330
 shot:run-01
 type:libctest1
 key:ret
@@ -85,7 +85,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-02
 type:libctest1
 key:ret
@@ -94,7 +94,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-03
 type:libctest1
 key:ret
@@ -103,7 +103,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-04
 type:libctest1
 key:ret
@@ -112,7 +112,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-05
 type:libctest1
 key:ret
@@ -121,7 +121,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-06
 type:libctest1
 key:ret
@@ -130,7 +130,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-07
 type:libctest1
 key:ret
@@ -139,7 +139,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-08
 type:libctest1
 key:ret
@@ -148,7 +148,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-09
 type:libctest1
 key:ret
@@ -157,7 +157,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-10
 type:libctest1
 key:ret
@@ -166,7 +166,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-11
 type:libctest1
 key:ret
@@ -175,7 +175,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-12
 type:libctest1
 key:ret
@@ -184,7 +184,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-13
 type:libctest1
 key:ret
@@ -193,7 +193,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-14
 type:libctest1
 key:ret
@@ -202,7 +202,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-15
 type:libctest1
 key:ret
@@ -211,7 +211,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-16
 type:libctest1
 key:ret
@@ -220,7 +220,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-17
 type:libctest1
 key:ret
@@ -229,7 +229,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-18
 type:libctest1
 key:ret
@@ -238,7 +238,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-19
 type:libctest1
 key:ret
@@ -247,7 +247,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-20
 type:libctest1
 key:ret
@@ -256,7 +256,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-21
 type:libctest1
 key:ret
@@ -265,7 +265,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-22
 type:libctest1
 key:ret
@@ -274,7 +274,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:330
+upto:BATCH|SUMMARY:330
 shot:run-23
 type:libctest1
 key:ret
@@ -283,7 +283,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:450
+upto:BATCH|SUMMARY:450
 shot:run-24
 type:libctest1
 key:ret
@@ -292,7 +292,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:270
+upto:BATCH|SUMMARY:270
 shot:run-25
 type:libctest1
 key:ret
@@ -301,7 +301,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:210
+upto:BATCH|SUMMARY:210
 shot:run-26
 type:libctest1
 key:ret
@@ -310,7 +310,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-27
 type:libctest1
 key:ret
@@ -319,7 +319,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-28
 type:libctest1
 key:ret
@@ -328,7 +328,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-29
 type:libctest1
 key:ret
@@ -337,7 +337,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-30
 type:libctest1
 key:ret
@@ -346,7 +346,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-31
 type:libctest1
 key:ret
@@ -355,7 +355,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-32
 type:libctest1
 key:ret
@@ -364,7 +364,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-33
 type:libctest1
 key:ret
@@ -373,7 +373,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-34
 type:libctest1
 key:ret
@@ -382,7 +382,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-35
 type:libctest1
 key:ret
@@ -391,7 +391,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-36
 type:libctest1
 key:ret
@@ -400,7 +400,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-37
 type:libctest1
 key:ret
@@ -409,7 +409,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-38
 type:libctest1
 key:ret
@@ -418,7 +418,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-39
 type:libctest1
 key:ret
@@ -427,7 +427,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-40
 type:libctest1
 key:ret
@@ -436,7 +436,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:150
+upto:BATCH|SUMMARY:150
 shot:run-41
 type:libctest1
 key:ret
@@ -445,7 +445,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-42
 type:libctest1
 key:ret
@@ -454,7 +454,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-43
 type:libctest1
 key:ret
@@ -463,7 +463,7 @@ key:ctrl+c
 wait:5
 type:r-test resume
 key:ret
-wait:90
+upto:BATCH|SUMMARY:90
 shot:run-44
 # A run that never printed its verdict fails here, not in the comparison.
 until:SUMMARY total:900

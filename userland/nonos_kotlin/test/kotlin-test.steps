@@ -80,7 +80,7 @@ key:ctrl+c
 wait:5
 type:java-test kotlin resume
 key:ret
-wait:600
+upto:BATCH|SUMMARY:600
 shot:run-01
 type:libctest1
 key:ret
@@ -89,7 +89,7 @@ key:ctrl+c
 wait:5
 type:java-test kotlin resume
 key:ret
-wait:600
+upto:BATCH|SUMMARY:600
 shot:run-02
 type:libctest1
 key:ret
@@ -98,7 +98,7 @@ key:ctrl+c
 wait:5
 type:java-test kotlin resume
 key:ret
-wait:600
+upto:BATCH|SUMMARY:600
 shot:run-03
 type:libctest1
 key:ret
@@ -107,7 +107,7 @@ key:ctrl+c
 wait:5
 type:java-test kotlin resume
 key:ret
-wait:600
+upto:BATCH|SUMMARY:600
 shot:run-04
 # A run that never printed its verdict fails here, not in the comparison.
 until:SUMMARY total:1800

@@ -74,7 +74,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-01
 type:libctest1
 key:ret
@@ -83,7 +83,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-02
 type:libctest1
 key:ret
@@ -92,7 +92,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-03
 type:libctest1
 key:ret
@@ -101,7 +101,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-04
 type:libctest1
 key:ret
@@ -110,7 +110,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-05
 type:libctest1
 key:ret
@@ -119,7 +119,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-06
 type:libctest1
 key:ret
@@ -128,7 +128,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-07
 type:libctest1
 key:ret
@@ -137,7 +137,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-08
 type:libctest1
 key:ret
@@ -146,7 +146,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-09
 type:libctest1
 key:ret
@@ -155,7 +155,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-10
 type:libctest1
 key:ret
@@ -164,7 +164,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-11
 type:libctest1
 key:ret
@@ -173,7 +173,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-12
 type:libctest1
 key:ret
@@ -182,7 +182,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-13
 type:libctest1
 key:ret
@@ -191,7 +191,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-14
 type:libctest1
 key:ret
@@ -200,7 +200,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-15
 type:libctest1
 key:ret
@@ -209,7 +209,7 @@ key:ctrl+c
 wait:5
 type:ruby-test resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-16
 # A run that never printed its verdict fails here, not in the comparison.
 until:SUMMARY total:900

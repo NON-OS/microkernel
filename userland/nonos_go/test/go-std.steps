@@ -77,7 +77,7 @@ key:ctrl+c
 wait:5
 type:go-std resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-01
 type:libctest1
 key:ret
@@ -86,7 +86,7 @@ key:ctrl+c
 wait:5
 type:go-std resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-02
 type:libctest1
 key:ret
@@ -95,7 +95,7 @@ key:ctrl+c
 wait:5
 type:go-std resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-03
 type:libctest1
 key:ret
@@ -104,7 +104,7 @@ key:ctrl+c
 wait:5
 type:go-std resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-04
 type:libctest1
 key:ret
@@ -113,7 +113,7 @@ key:ctrl+c
 wait:5
 type:go-std resume
 key:ret
-wait:300
+upto:BATCH|SUMMARY:300
 shot:run-05
 # A run that never printed its verdict fails here, not in the comparison.
 until:SUMMARY total:900
