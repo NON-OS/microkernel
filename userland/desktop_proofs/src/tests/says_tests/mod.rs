@@ -18,6 +18,7 @@
 //! menu bar claims no battery state it was never given: a reading is a
 //! percent, no battery is "No battery", and an unreadable one says so.
 
+mod airplane;
 mod apps;
 mod bar_words;
 mod battery;

@@ -55,6 +55,7 @@ pub(super) fn status(ctx: &Context) {
         return;
     };
     let room = super::heat::heat(ctx, x);
+    let room = super::airplane::airplane(ctx, room);
     super::tray::tray(ctx, room);
     let glyph_y = bar.y + (bar.h - 12 * glyph_scale()) / 2;
     let text_y = top_y_centered(bar.y, bar.h, STATUS_PX);

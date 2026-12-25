@@ -43,6 +43,10 @@ pub mod says;
 #[path = "../../../capsule_desktop_shell/src/state/indicators/battery_text/mod.rs"]
 pub mod battery_text;
 
+// Airplane mode on the bar in words, as Settings turned it on.
+#[path = "../../../capsule_desktop_shell/src/state/indicators/airplane_text.rs"]
+pub mod airplane_text;
+
 // The machine's heat in words, from the ACPI service's THERMAL answer.
 #[path = "../../../capsule_desktop_shell/src/state/indicators/heat_text.rs"]
 pub mod heat_text;
