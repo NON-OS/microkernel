@@ -5,7 +5,9 @@
 //! the file server's refusals, the disk full, too large and the backlog.
 
 use crate::browser::shell::dl_line::status_line;
-use crate::browser::shell::dl_words::{cause, cut_off, next, BACKLOG, OFFLINE, TOO_LARGE};
+use crate::browser::shell::dl_words::{
+    cause, cut_off, next, unkept, BACKLOG, DISK_FULL, OFFLINE, TOO_LARGE,
+};
 use crate::browser::shell::downloads::{cut, push_failed, MAX_SAVE};
 
 /// Every cause the browser records: its own, and every refusal the file
@@ -134,4 +136,28 @@ fn a_page_or_a_failed_status_cut_off_is_not_a_download() {
     ] {
         assert!(cut("u".into(), &raw).is_none(), "{:?}", String::from_utf8_lossy(&raw));
     }
+}
+
+/// A save the disk has no room for is refused, and its copy in memory goes
+/// with it; an amnesic boot or no disk keeps the copy for this boot.
+#[test]
+fn a_full_disk_refuses_the_save_and_keeps_no_file() {
+    assert_eq!(unkept(Err(DISK_FULL)), Some("no space left"));
+    assert_eq!(cause(DISK_FULL), "The disk is full");
+    for kept in [Ok(()), Err("access denied"), Err("drive removed"), Err("vfs ipc failed")] {
+        assert_eq!(unkept(kept), None, "{kept:?}");
+    }
+    assert_eq!(nonos_app_skeleton::clients::vfs::errmsg(-28), DISK_FULL);
+    let src = concat!(env!("CARGO_MANIFEST_DIR"), "/../capsule_browser/src/browser/shell");
+    let save = std::fs::read_to_string(format!("{src}/save_dl.rs")).unwrap();
+    assert!(!save.contains("vfs::write_file("), "a name is only ever taken new");
+    let refused = "if let Some(err) = unkept(kept) {\n            \
+                   let _ = vfs::unlink(pid, path.as_bytes());\n            return Err(err);";
+    assert!(save.contains(refused), "a refused keep removes the copy");
+    let skel = concat!(env!("CARGO_MANIFEST_DIR"), "/../app_skeleton/src/clients/vfs");
+    let write = std::fs::read_to_string(format!("{skel}/write_file.rs")).unwrap();
+    assert!(write.contains(
+        "if result.is_err() && flags & super::types::O_EXCL != 0 {\n        \
+         let _ = super::unlink::unlink(owner_pid, path);"
+    ));
 }
