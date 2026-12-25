@@ -44,19 +44,19 @@ use nonos_app_skeleton::runner::fit_rule::fit_manifest;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::decorations::content_rect_at;
 use nonos_toolkit::design::scale::scale;
-use nonos_toolkit::font::ttf::text_scale;
+use nonos_toolkit::font::ttf::{measure, text_scale};
 use nonos_toolkit::text::watch;
 use settings_screen_proofs::settings::manifest::manifest;
 use settings_screen_proofs::settings::paint::paint;
 use settings_screen_proofs::settings::schema::blocks_for;
 use settings_screen_proofs::settings::section::{Section, SECTIONS};
-use settings_screen_proofs::settings::section_text::nav;
+use settings_screen_proofs::settings::section_text::{nav, subtitle};
 use settings_screen_proofs::settings::state::{state_new, view_h, State};
 use settings_screen_proofs::settings::ui::hover::target_at;
 use settings_screen_proofs::settings::ui::hover_look::found;
 use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::nav_geom::{pitch, row_w, row_x, row_y};
-use settings_screen_proofs::settings::ui::note_wrap::page_head_h;
+use settings_screen_proofs::settings::ui::note_wrap::{lines_at, page_head_h};
 use settings_screen_proofs::settings::ui::results_geom::row_y as result_y;
 use settings_screen_proofs::settings::ui::target::Target;
 use settings_screen_proofs::settings::ui::walk::{walk, Item};
@@ -133,6 +133,51 @@ fn no_entry_is_cut_after_a_change_of_scale() {
         }
     }
     assert!(lost.is_empty(), "{lost:#?}");
+}
+
+/// The lines a note breaks into as they were found before the halving
+/// search (ui/note_wrap.rs): every space measured from the start of the line.
+fn lines_word_by_word(note: &str, max_w: u32, px: f32) -> Vec<String> {
+    let fits = |s: &str| measure(s, px, false).max(0) as u32 <= max_w;
+    let (mut rest, mut out) = (note.trim(), Vec::new());
+    while !rest.is_empty() {
+        let mut end = rest.len();
+        if !fits(rest) {
+            let first = rest.find(' ').unwrap_or(rest.len());
+            let spaces = rest.match_indices(' ').map(|(i, _)| i);
+            end = spaces.take_while(|&i| fits(&rest[..i])).last().unwrap_or(first);
+        }
+        out.push(rest[..end].to_string());
+        rest = rest[end..].trim_start();
+    }
+    out
+}
+
+/// Every card note and page subtitle breaks where it broke word by word, at
+/// every text size, from a width that holds one word a line to one that
+/// holds the whole note.
+fn notes_break_where_they_did() {
+    let mut texts: Vec<&str> = SECTIONS.iter().map(|&at| subtitle(at)).collect();
+    for at in SECTIONS {
+        texts.extend(blocks_for(at).iter().filter_map(|b| b.note));
+    }
+    let mut moved = Vec::new();
+    for step in 0..text_scale::step_count() {
+        text_scale::set_steps(step);
+        let px = metrics().note_px;
+        for text in &texts {
+            for max_w in (40..1600).step_by(23) {
+                let mut now = Vec::new();
+                let n = lines_at(text, max_w, px, |l| now.push(l.to_string()));
+                let then = lines_word_by_word(text, max_w, px);
+                if now != then || n as usize != then.len() {
+                    moved.push(format!("step {step}, {max_w} wide: {text:?}"));
+                }
+            }
+        }
+    }
+    text_scale::set_steps(1);
+    assert!(moved.is_empty(), "{moved:#?}");
 }
 
 /// What the head of the page on show cut, painted alone in the pane, in the
@@ -297,6 +342,7 @@ fn shot(s: &State) -> Shot {
 fn every_entry_and_page_head_is_whole_and_matches_its_goldens() {
     no_entry_is_cut_at_any_text_size();
     no_entry_is_cut_after_a_change_of_scale();
+    notes_break_where_they_did();
     no_head_is_cut_at_any_text_size();
     no_row_is_cut_at_any_text_size();
     no_search_head_is_cut_at_any_text_size();

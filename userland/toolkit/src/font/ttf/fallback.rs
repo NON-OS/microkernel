@@ -27,19 +27,24 @@ use ab_glyph::{Font, FontRef, GlyphId, PxScale, ScaleFont};
 use super::face::{face, wide};
 use super::readable::readable_px_for;
 
-/// The face that draws `ch`: the one asked for when it has the glyph, else
-/// the first of Noto Sans and the other built-in face that has it, else the
-/// one asked for, which draws its own box.
+/// The face that draws `ch`, and the glyph it draws: the one asked for when
+/// it has the glyph, else the first of Noto Sans and the other built-in face
+/// that has it, else the one asked for, which draws its own box (glyph 0).
+/// The glyph comes back with the face, as finding the face looked it up.
 pub(super) fn face_for(
     f: &'static FontRef<'static>,
     mono: bool,
     ch: char,
-) -> &'static FontRef<'static> {
-    let has = |g: &FontRef| super::ids::id_of(g, ch).0 != 0;
-    if has(f) {
-        return f;
+) -> (&'static FontRef<'static>, GlyphId) {
+    let id = super::ids::id_of(f, ch);
+    if id.0 != 0 {
+        return (f, id);
     }
-    [wide(), face(!mono)].into_iter().flatten().find(|g| has(g)).unwrap_or(f)
+    let found = [wide(), face(!mono)].into_iter().flatten().find_map(|g| {
+        let id = super::ids::id_of(g, ch);
+        (id.0 != 0).then_some((g, id))
+    });
+    found.unwrap_or((f, id))
 }
 
 /*
@@ -52,9 +57,8 @@ pub fn measure(text: &str, px: f32, mono: bool) -> i32 {
     let mut pen = 0.0f32;
     let mut prev: Option<(*const FontRef<'static>, GlyphId)> = None;
     for ch in text.chars() {
-        let gf = face_for(f, mono, ch);
+        let (gf, g) = face_for(f, mono, ch);
         let sf = gf.as_scaled(PxScale::from(px));
-        let g = super::ids::id_of(gf, ch);
         if let Some((_, p)) = prev.filter(|(pf, _)| core::ptr::eq(*pf, gf)) {
             pen += super::gpos::kern::kern_px(&sf, p, g);
         }
