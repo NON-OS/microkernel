@@ -113,7 +113,8 @@ fn a_part_frame_the_same_as_the_one_on_screen_is_not_shown() {
     let mut shown = backing(7);
     shown[..W].fill(1);
     let mut next = backing(9);
-    let mut back = Vec::new();
+    // A frame kept on the heap while the surface was one backing.
+    let mut back = backing(3);
     let on = va(&mut shown);
     let new = draw_whole(
         &mut back,
@@ -125,7 +126,8 @@ fn a_part_frame_the_same_as_the_one_on_screen_is_not_shown() {
         frame(1, 7),
     );
     assert!(!new, "the same picture: nothing to show");
-    assert_eq!(next, backing(9), "the hidden backing is left as it was");
+    assert_eq!(next, shown, "drawn on, the hidden backing holds the screen's picture");
+    assert_eq!(back.capacity(), 0, "two backings keep no frame on the heap");
 }
 
 #[test]

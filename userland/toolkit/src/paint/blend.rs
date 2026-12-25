@@ -20,7 +20,7 @@ use super::PaintBuffer;
 impl<'a> PaintBuffer<'a> {
     pub fn blend_px(&mut self, x: u32, y: u32, argb: u32) {
         let a = (argb >> 24) & 0xFF;
-        if a == 0 || x >= self.width || y >= self.height {
+        if a == 0 || x >= self.width || y >= self.height || !super::clip::keeps(y) {
             return;
         }
         let idx = (y * self.stride_words + x) as usize;
@@ -52,6 +52,7 @@ impl<'a> PaintBuffer<'a> {
         // Each row's span taken once, as blend_px would reach it pixel by
         // pixel: the pixels past the end of the buffer are left alone.
         let stride = self.stride_words as usize;
+        let (y, y1) = super::clip::cut(y, y1);
         for py in y..y1 {
             let at = py as usize * stride;
             let (from, to) = (at + x as usize, (at + x1 as usize).min(self.pixels.len()));

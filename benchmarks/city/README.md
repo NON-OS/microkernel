@@ -93,3 +93,29 @@ surface backings and its back frame, and the wallpaper are each 31.6 MiB,
 about 221 MiB before a window opens. Each program here ran within 256 MiB
 (peak resident: compositor 138.7 MiB, the windows' and the screen's buffers
 in it; shell 65.2 MiB).
+
+The shell no longer keeps that back frame on a surface of two backings, as
+it is booted: every primitive that writes pixels keeps to the rows a paint
+may change ([`clip.rs`](../../userland/toolkit/src/paint/clip.rs#L17 "rows a paint may change")),
+so a part of the frame is drawn in its band straight on the hidden backing,
+and a whole frame on it too ([`band_frame.rs`](../../userland/capsule_desktop_shell/src/render/band_frame.rs#L17 "band of rows")).
+That leaves about 190 MiB before a window opens. Run the way it is booted,
+two backings a surface and every frame taken
+([`five_windows_booted.rs`](../../userland/desktop_screen_proofs/examples/five_windows_booted.rs#L17 "as it is booted")),
+under the 256 MiB limit on one core (mean and 99th, ms; heap past the four
+backings, MiB):
+
+| what, 3840x2160 | before | after |
+|---|---|---|
+| a menu opened or closed | 13.13, 14.58 | 2.32, 2.62 |
+| focus moved | 12.72, 14.52 | 1.15, 1.22 |
+| a window closed and opened | 12.84, 14.05 | 1.15, 1.30 |
+| the whole chrome | 14.72, 17.11 | 9.88, 11.31 |
+| heap past the backings | none: the heap refused it | none |
+
+Before, the heap refused the 31.6 MiB back frame at 3840x2160 under the
+limit, so every repaint there was drawn whole; at 1920x1080 it held 7.9 MiB
+for it, and holds none now. Peak resident fell from 154.7 to 147.0 MiB. With
+no limit the whole chrome at 3840x2160 takes about 1 ms more than when it was
+drawn on the back frame (10.2 against 9.1 ms): the desk and the chrome each
+draw on their own hidden backing where they shared the one frame before.

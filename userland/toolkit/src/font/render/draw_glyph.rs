@@ -34,7 +34,7 @@ pub fn draw_glyph(
             }
             let px = x as usize + col;
             let py = y as usize + row;
-            if px >= w || py >= h {
+            if px >= w || py >= h || !crate::paint::clip::keeps(py as u32) {
                 continue;
             }
             let idx = py.saturating_mul(stride).saturating_add(px);

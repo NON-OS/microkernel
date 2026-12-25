@@ -19,6 +19,7 @@ mod blit;
 mod buffer;
 mod circle;
 mod clear;
+pub mod clip;
 mod fill_rect;
 mod glyph_advance;
 mod gradient;
