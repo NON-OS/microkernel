@@ -49,7 +49,7 @@ Direct route of net.sockets ([`tools/nix/config.nix:121`](../../tools/nix/config
   NAT, which accepts no inbound connection except through a host port
   forward. `nix run .#qemu -- --forward 2222:2222` adds one bound to the
   loopback of the host (`hostfwd=tcp:127.0.0.1:2222-:2222`;
-  [`tools/nonos_qemu/machine.py:171`](../../tools/nonos_qemu/machine.py#L171 "hostfwd")), so the listener is
+  [`tools/nonos_qemu/machine.py:172`](../../tools/nonos_qemu/machine.py#L172 "hostfwd")), so the listener is
   reachable from the test machine only, never from its public address. Do not
   use the make variable `QEMU_NET_MODE=hostfwd` for this: it binds its forwards on every
   host interface ([`mk/10-qemu.mk:144`](../../mk/10-qemu.mk#L144 "QEMU_NET")), and it already takes host port 2222 for the guest port
