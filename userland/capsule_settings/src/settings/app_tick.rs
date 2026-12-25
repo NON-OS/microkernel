@@ -20,6 +20,7 @@
 use super::app_ready::Settings;
 use super::page_tick::{page_tick, page_tick_ms};
 use super::state::wifi::step::step_wifi;
+use super::state::wifi::step_said::say_step;
 
 /// Between the ticks that show and then run a pending Wi-Fi scan or join.
 const WIFI_TICK_MS: i64 = 30;
@@ -57,6 +58,9 @@ impl Settings {
             self.ensure_ready();
             return true;
         }
+        // A join's step goes to serial when it changes, whatever page is
+        // open: a stuck one is heard there too (step_said.rs).
+        say_step(&mut self.state);
         // A scan or join asked for runs from here, a tick after the panel
         // said it would, whatever page is open by then.
         if step_wifi(&mut self.state) {

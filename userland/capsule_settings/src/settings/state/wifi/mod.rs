@@ -43,6 +43,7 @@ mod secret;
 use nonos_wifi_client::wipe;
 pub mod status;
 pub mod step;
+pub mod step_said;
 pub mod worker;
 mod worker_msg;
 pub use worker_msg::REMEMBERED;
