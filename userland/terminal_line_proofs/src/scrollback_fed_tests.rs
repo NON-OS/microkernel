@@ -52,3 +52,16 @@ fn a_capture_is_not_the_screen() {
     assert_eq!(sb.fed, at);
     assert_eq!(sb.end_capture(), vec![b"to a file".to_vec()]);
 }
+
+/// A program that ended inside a sequence: the title it was writing is
+/// dropped, and the next line shows.
+#[test]
+fn a_program_ended_mid_sequence_leaves_the_next_line_shown() {
+    let mut sb = Scrollback::new();
+    sb.feed_raw(b"\x1b]0;a title cut sh");
+    sb.program_ended();
+    sb.push_line(b"the prompt again");
+    assert_eq!(sb.vt.title(), "");
+    let shown: Vec<String> = sb.vt.screen_text();
+    assert!(shown.iter().any(|l| l.starts_with("the prompt again")), "{shown:#?}");
+}
