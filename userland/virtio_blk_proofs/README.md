@@ -29,6 +29,12 @@ few flag values it cannot mount are held to the text of the libc (`abi_tests`).
   the legacy notes of the specification allow: bhyve reports one); an index moved
   out of turn stalls the queue. The buffer of a read is emptied before the device
   is given it.
+- 4,000 runs of eight requests against a device that answers each at random
+  (any used index, descriptor, length and status, data over only part of
+  the buffer, or no answer), on both transports: each request ends within
+  its budget, a read is served only on the entry that answers it and holds
+  the device's bytes and zeros past them, and a stalled queue serves nothing
+  (`hostile_used_tests`).
 - The chain, the available ring and the ring sizes as the specification lays
   them out, every power of two from 4 to 32768, across the index wrap.
 - Bring-up against a legacy device on ports (`tests::legacy_dev`) that can
