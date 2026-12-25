@@ -63,4 +63,15 @@ impl Parser {
             self.advance(h, b);
         }
     }
+
+    /// Back to the ground state, acting on nothing that was being collected:
+    /// an open sequence or string is dropped unread. A character cut short
+    /// is shown as U+FFFD, as a control byte would show it.
+    pub fn reset<H: Handler>(&mut self, h: &mut H) {
+        self.flush_utf8(h);
+        self.seq.clear();
+        self.buf.clear();
+        self.buf_full = false;
+        self.state = State::Ground;
+    }
 }
