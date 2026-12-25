@@ -21,10 +21,10 @@ pub const LINE_MAX: usize = 1024;
 /// History lines each tab keeps.
 pub const SCROLLBACK_ROWS: usize = 3000;
 /// The most each tab's history may hold, in bytes, before its oldest lines
-/// go. Short lines keep all 3000 rows in a third of it; a line that wraps
-/// keeps the screen's whole width, over 6 KiB at the widest, and 3000 of
-/// those held 19.7 MB a tab, more than the Terminal's whole heap. With
-/// this, twenty tabs full of them fit (TERMINAL_HEAP in main.rs).
+/// go. A character takes a 20-byte cell, so lines of up to 23 characters
+/// keep all 3000 rows, of 40 about 1800, of the screen's width about 800;
+/// 3000 wrapped lines at the widest held 19.7 MB, more than the whole heap.
+/// With this, twenty tabs full of them fit (TERMINAL_HEAP in main.rs).
 pub const SCROLLBACK_BYTES: usize = 1536 * 1024;
 pub const VISIBLE_ROWS: usize = 40;
 pub const HISTORY_DEPTH: usize = 32;

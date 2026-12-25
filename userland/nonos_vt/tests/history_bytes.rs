@@ -95,3 +95,23 @@ fn a_cleared_scrollback_holds_nothing_and_drops_nothing() {
     t.set_history_bytes(8 << 10);
     assert!(t.history_bytes() <= 8 << 10 && t.history_len() >= 1);
 }
+
+/// What a Terminal tab keeps (3000 rows, 1.5 MB, 96 columns, as
+/// capsule_terminal's dimensions.rs says): a character takes a 20-byte
+/// cell, so lines of up to 23 characters keep all 3000 rows, of 40 about
+/// 1800, and of the screen's width about 800.
+#[test]
+fn a_terminal_tab_keeps_what_its_bounds_say() {
+    assert_eq!(core::mem::size_of::<nonos_vt::Cell>(), 20);
+    let kept = |chars: usize| {
+        let mut t = Term::new(96, 40, 3000);
+        t.set_history_bytes(1536 * 1024);
+        let line = format!("{}\r\n", "x".repeat(chars));
+        (0..4000).for_each(|_| t.feed(line.as_bytes()));
+        t.history_len()
+    };
+    assert_eq!(kept(23), 3000);
+    assert!(kept(24) < 3000);
+    assert!((1750..=1900).contains(&kept(40)), "{}", kept(40));
+    assert!((750..=850).contains(&kept(96)), "{}", kept(96));
+}

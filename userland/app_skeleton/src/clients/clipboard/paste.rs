@@ -24,17 +24,23 @@ const CONTENT_TYPE_TEXT: u32 = 1;
 const STATUS_LEN: usize = 4;
 
 pub fn clipboard_paste(out: &mut [u8]) -> Result<usize, &'static str> {
+    clipboard_paste_held(out).map(|(n, _)| n)
+}
+
+/// As `clipboard_paste`, with how many bytes the clipboard holds: more
+/// than were copied when `out` is too small for them.
+pub fn clipboard_paste_held(out: &mut [u8]) -> Result<(usize, usize), &'static str> {
     let port = lookup_port(b"clipboard").ok_or("clipboard not available")?;
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN + 4 + out.len()];
     let ct = CONTENT_TYPE_TEXT.to_le_bytes();
     let total = call_payload(port, NCLP_MAGIC, OP_PASTE, 0, &ct, &mut rx)?;
     let base = HDR_LEN + STATUS_LEN;
     if total < base + 4 {
-        return Ok(0);
+        return Ok((0, 0));
     }
     let len = read_u32(&rx, base)? as usize;
     let avail = total - base - 4;
     let n = len.min(avail).min(out.len());
     out[..n].copy_from_slice(&rx[base + 4..base + 4 + n]);
-    Ok(n)
+    Ok((n, len))
 }

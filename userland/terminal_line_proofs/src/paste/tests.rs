@@ -100,3 +100,20 @@ fn lines_are_counted_as_a_program_would_get_them() {
     assert_eq!(line_count("print(1)\nprint(2)\n"), 2);
     assert_eq!(line_count(&clean("a\r\nb\rc").0), 3);
 }
+
+/// A whole clipboard entry, 64 KiB of commands, is planned line by line
+/// with none cut, the last as whole as the first.
+#[test]
+fn a_whole_clipboard_of_lines_keeps_every_line() {
+    let mut text = String::new();
+    let mut n = 0;
+    while text.len() + 40 <= 64 * 1024 {
+        n += 1;
+        text.push_str(&alloc::format!("echo line {n:>6} of a long pasted script\n"));
+    }
+    let (p, dropped) = plan(text.as_bytes(), MAX);
+    assert_eq!(dropped, 0);
+    let Plan::Lines(lines) = p else { panic!("lines") };
+    assert_eq!(lines.len(), n);
+    assert_eq!(lines.last().unwrap(), &alloc::format!("echo line {n:>6} of a long pasted script"));
+}

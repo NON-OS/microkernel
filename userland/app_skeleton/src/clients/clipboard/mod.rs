@@ -25,5 +25,5 @@ pub use clear::clipboard_clear;
 pub use clear_if::clipboard_clear_if;
 pub use copy::clipboard_copy;
 pub use generation::clipboard_generation;
-pub use paste::clipboard_paste;
+pub use paste::{clipboard_paste, clipboard_paste_held};
 pub use paste_line::clipboard_paste_line;
