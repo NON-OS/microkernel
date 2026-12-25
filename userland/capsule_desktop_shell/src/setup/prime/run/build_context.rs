@@ -23,6 +23,7 @@ pub fn build_context(
     desk: &Overlay,
     wallpaper_policy_sent: bool,
 ) -> Context {
+    crate::state::indicators::battery::forget();
     Context {
         ports: crate::state::ctx::ports::Ports {
             compositor_port: peers.compositor_port,

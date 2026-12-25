@@ -109,7 +109,7 @@ fn acpi_mode_first_leaves_the_smis_nothing_to_take() {
 }
 
 /// An EC that starts late: the battery is reported present with its charge
-/// unknown (the bar says "Battery status unavailable", not "No battery")
+/// unknown (the bar says "Battery reading not available", not "No battery")
 /// until the EC answers, then with its charge.
 #[test]
 fn a_slow_ec_start_costs_seconds_not_the_boot() {
