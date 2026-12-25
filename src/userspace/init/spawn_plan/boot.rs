@@ -37,6 +37,7 @@ pub(super) fn capsule(
     }
     /* An app the person turned off at setup; nothing else is ever withheld. */
     if super::super::app_choice::capsule_off(name) {
+        crate::hardware::block_device::spawn_refused(state_fn(), true);
         crate::sys::boot_log::ok(prefix, "turned off at setup, not spawned");
         return;
     }

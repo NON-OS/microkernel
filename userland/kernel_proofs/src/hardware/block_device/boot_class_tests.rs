@@ -22,7 +22,8 @@
 use super::boot_class::{census_of, group_class, Census, Driver, End, GroupClass};
 
 const CENSUS: [Census; 4] = [Census::Open, Census::Absent, Census::Present, Census::Departed];
-const ENDS: [End; 5] = [End::Absent, End::Empty, End::GaveUp, End::Fault, End::Other(0)];
+const ENDS: [End; 7] =
+    [End::Absent, End::Empty, End::GaveUp, End::Fault, End::Other(0), End::Refused, End::LeftOut];
 
 fn drivers() -> Vec<Driver> {
     let mut all = vec![Driver::Alive, Driver::NotYet, Driver::NotBuilt];
@@ -40,6 +41,8 @@ fn a_controller_not_on_the_machine_or_a_driver_not_built_is_passed_over() {
     }
     for c in CENSUS {
         assert_eq!(group_class(c, Driver::NotBuilt), GroupClass::Skip, "{c:?} waits forever");
+        let out = Driver::Ended(End::LeftOut);
+        assert_eq!(group_class(c, out), GroupClass::Skip, "{c:?} left out by choice");
     }
 }
 
@@ -54,7 +57,7 @@ fn a_live_driver_is_asked_wherever_its_controller_may_be() {
 fn only_a_driver_that_found_nothing_lets_the_walk_go_past() {
     assert_eq!(group_class(Census::Present, Driver::Ended(End::Absent)), GroupClass::Skip);
     assert_eq!(group_class(Census::Present, Driver::Ended(End::Empty)), GroupClass::Skip);
-    for e in [End::GaveUp, End::Fault, End::Other(0), End::Other(1)] {
+    for e in [End::GaveUp, End::Fault, End::Other(0), End::Other(1), End::Refused] {
         let d = Driver::Ended(e);
         assert_eq!(group_class(Census::Present, d), NEVER, "{e:?} passed over or waited on");
         assert_eq!(group_class(Census::Departed, d), NEVER, "{e:?}");
@@ -66,14 +69,15 @@ fn a_census_still_open_or_a_driver_not_started_holds_the_walk() {
     assert_eq!(group_class(Census::Present, Driver::NotYet), UNDECIDED);
     assert_eq!(group_class(Census::Departed, Driver::NotYet), UNDECIDED);
     assert_eq!(group_class(Census::Open, Driver::NotYet), UNDECIDED, "read as absent");
-    for e in ENDS {
+    for e in ENDS.into_iter().filter(|&e| e != End::LeftOut) {
         assert_eq!(group_class(Census::Open, Driver::Ended(e)), UNDECIDED, "{e:?}");
     }
 }
 
 #[test]
 fn a_departed_controller_is_never_passed_over() {
-    for d in drivers().into_iter().filter(|&d| d != Driver::NotBuilt) {
+    let chosen = [Driver::NotBuilt, Driver::Ended(End::LeftOut)];
+    for d in drivers().into_iter().filter(|d| !chosen.contains(d)) {
         assert_ne!(group_class(Census::Departed, d), GroupClass::Skip, "{d:?}");
     }
 }

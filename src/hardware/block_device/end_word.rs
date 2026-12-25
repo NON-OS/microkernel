@@ -28,6 +28,10 @@ use super::boot_class::End;
 
 const VALID: u64 = 1 << 63;
 const SIGNAL: u64 = 1 << 62;
+/// Init could not spawn the driver at all.
+const REFUSED: u64 = 1 << 61;
+/// Init left the driver out: the build, the profile or the person.
+const LEFT_OUT: u64 = 1 << 60;
 const PID: u64 = 0xFFFF_FFFF;
 
 /// One end as written.
@@ -38,13 +42,20 @@ pub(super) struct Rec {
     /// the bring-up names lies there.
     pub status: i32,
     pub by_signal: bool,
+    pub refused: bool,
+    pub left_out: bool,
 }
 
 pub(super) fn pack(r: Rec) -> u64 {
     let status = i16::try_from(r.status).unwrap_or(i16::MIN);
     let status = u64::from(u16::from_ne_bytes(status.to_ne_bytes())) << 32;
     let flag = |on: bool, bit: u64| if on { bit } else { 0 };
-    VALID | flag(r.by_signal, SIGNAL) | status | u64::from(r.pid)
+    VALID
+        | flag(r.by_signal, SIGNAL)
+        | flag(r.refused, REFUSED)
+        | flag(r.left_out, LEFT_OUT)
+        | status
+        | u64::from(r.pid)
 }
 
 pub(super) fn unpack(w: u64) -> Option<Rec> {
@@ -56,14 +67,20 @@ pub(super) fn unpack(w: u64) -> Option<Rec> {
         i16::MIN => i32::MIN,
         s => i32::from(s),
     };
-    Some(Rec { pid: u32::try_from(w & PID).ok()?, status, by_signal: w & SIGNAL != 0 })
+    Some(Rec {
+        pid: u32::try_from(w & PID).ok()?,
+        status,
+        by_signal: w & SIGNAL != 0,
+        refused: w & REFUSED != 0,
+        left_out: w & LEFT_OUT != 0,
+    })
 }
 
-/// Whether `r` is the end of the driver init spawned: an exit whose pid is
-/// the one the state holds now (`spawned`) or held when the end was bound
-/// (`bound`).
+/// Whether `r` is the end of the driver init spawned: a spawn init could
+/// not make or left out, or an exit whose pid is the one the state holds
+/// now (`spawned`) or held when the end was bound (`bound`).
 pub(super) fn believed(r: &Rec, spawned: u32, bound: u32) -> bool {
-    r.pid != 0 && (r.pid == spawned || r.pid == bound)
+    r.refused || r.left_out || (r.pid != 0 && (r.pid == spawned || r.pid == bound))
 }
 
 /// The statuses the bring-up names (process/exit/end_rule.rs).

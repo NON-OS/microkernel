@@ -25,7 +25,7 @@ use crate::driver_end::end_rule::{EXIT_ABSENT, EXIT_EMPTY, EXIT_GAVE_UP};
 const CODES: Codes = Codes { absent: EXIT_ABSENT, empty: EXIT_EMPTY, gave_up: EXIT_GAVE_UP };
 
 fn exit(pid: u32, status: i32) -> Rec {
-    Rec { pid, status, by_signal: false }
+    Rec { pid, status, by_signal: false, refused: false, left_out: false }
 }
 
 #[test]
@@ -37,6 +37,8 @@ fn an_end_reads_back_as_written() {
         exit(7, i32::from(i16::MAX)),
         exit(7, i32::from(i16::MIN) + 1),
         Rec { by_signal: true, ..exit(9, 11) },
+        Rec { refused: true, ..exit(0, 0) },
+        Rec { left_out: true, ..exit(0, 0) },
     ];
     for r in ends {
         assert_eq!(unpack(pack(r)), Some(r), "{r:?}");
@@ -55,6 +57,8 @@ fn an_end_is_believed_only_from_the_spawned_pid() {
     assert!(!believed(&e, 0, 0), "a name alone");
     assert!(!believed(&e, 41, 39), "another process under the name");
     assert!(!believed(&exit(0, EXIT_EMPTY), 0, 0), "no pid");
+    assert!(believed(&Rec { refused: true, ..exit(0, 0) }, 0, 0), "init could not spawn it");
+    assert!(believed(&Rec { left_out: true, ..exit(0, 0) }, 0, 0), "init left it out");
 }
 
 #[test]

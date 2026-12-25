@@ -17,8 +17,8 @@
 //! What the boot disk walk reads, out of the kernel source: the census
 //! closes only once the ACPI first pass is done or cannot come, each
 //! driver end is kept by name apart from the state a start resets and read
-//! only from the pid init spawned, and a departure counts only for the
-//! driver that held it.
+//! only from the pid init spawned, a spawn init will not or may not run is
+//! an end, and a departure counts only for the driver that held it.
 
 use crate::proofs_8::transport_takeover::text::{between, code, tail};
 
@@ -32,6 +32,8 @@ const DEPART: &str = include_str!("../../../../../src/hardware/broker/acpi/depar
 const RECORD: &str = include_str!("../../../../../src/hardware/broker/acpi/depart_record.rs");
 const BLOCK: &str = include_str!("../../../../../src/hardware/block_device/mod.rs");
 const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
+const RUN: &str = include_str!("../../../../../src/userspace/init/capsule_boot/run.rs");
+const PLAN: &str = include_str!("../../../../../src/userspace/init/spawn_plan/boot.rs");
 
 #[test]
 fn the_census_closes_only_when_the_table_is_whole() {
@@ -89,7 +91,6 @@ fn every_driver_end_is_kept_by_name_and_no_start_clears_it() {
     assert!(at("if g.state.is_alive()") < at("ended(i, spawned)"));
     assert!(!SLOT.contains("lock()"), "the exit path waits on a lock");
     assert!(!LIVE.contains("end_slot") && !LIVE.contains("block_device"));
-    assert!(BLOCK.contains("pub use end_slot::driver_ended;"));
 }
 
 #[test]
@@ -101,4 +102,24 @@ fn a_departure_counts_only_for_the_driver_that_held_it() {
     assert!(code(CENSUS).contains(&code("if serves && g.state.pid() == pid {")));
     let holder = "let Some(pid) = holder.filter(|&p| p != 0) else { return };";
     assert!(code(CENSUS).contains(&code(holder)), "an unheld departure counts");
+}
+
+#[test]
+fn a_spawn_init_will_not_or_may_not_run_is_the_end_of_its_group() {
+    let run = between(RUN, "Err(e) => {", "super::failures::note(e);");
+    let ends = "if let Some(left_out) = refusal(e) { \
+                crate::hardware::block_device::spawn_refused(state_fn(), left_out); }";
+    assert!(run.contains(&code(ends)), "{run}");
+    let rule = between(RUN, "fn refusal(e: SpawnError)", "pub(crate) fn restart(");
+    let chosen = "E::FeatureDisabled | E::ProfileRefused => Some(true),";
+    let trust = "E::NonosIdCertRejected(_) | E::ManifestRejected(_) | E::AttestationRejected \
+                 => Some(false),";
+    for arm in [chosen, trust, "E::NoPeerList | E::ImageCeiling => Some(false),", "_ => None,"] {
+        assert!(rule.contains(&code(arm)), "{arm}");
+    }
+    assert_eq!(rule.matches("=>").count(), 4, "a passing failure read as a refusal");
+    let off = between(PLAN, "capsule_off(name) {", "boot_log::ok(");
+    assert!(off.contains(&code("crate::hardware::block_device::spawn_refused(state_fn(), true);")));
+    assert!(code(SLOT).contains(&code("group(i).is_some_and(|g| core::ptr::eq(g.state, state))")));
+    assert!(BLOCK.contains("pub use end_slot::{driver_ended, spawn_refused};"));
 }

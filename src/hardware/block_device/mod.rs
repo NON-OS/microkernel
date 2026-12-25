@@ -86,7 +86,7 @@ pub use capacity::capacity;
 pub use census::{census_close, census_departed, census_wait_over};
 pub use disk::LentRead;
 pub use disk_state::{disk_state, DiskOff, DiskState};
-pub use end_slot::driver_ended;
+pub use end_slot::{driver_ended, spawn_refused};
 pub use error::BlockDeviceError;
 pub use flush::flush;
 pub use geometry::geometry;
