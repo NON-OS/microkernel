@@ -36,18 +36,6 @@
   "crate": "userland/toolkit/image_tests"
  },
  {
-  "name": "png-output-size-unchecked",
-  "file": "userland/toolkit/src/image/png/decoder.rs",
-  "old": "    if w.saturating_mul(ht) > out.len() {",
-  "new": "    if false {",
-  "test": "",
-  "args": [
-   "--test",
-   "hostile"
-  ],
-  "crate": "userland/toolkit/image_tests"
- },
- {
   "name": "bmp-output-size-unchecked",
   "file": "userland/toolkit/src/image/bmp/decode.rs",
   "old": "    if count > out.len() {",
@@ -70,5 +58,29 @@
    "hostile"
   ],
   "crate": "userland/toolkit/image_tests"
+ },
+ {
+  "name": "png-rows-past-stream-held",
+  "file": "userland/toolkit/src/image/png/decoder.rs",
+  "old": "    if raw_len(&h) / MAX_INFLATE > chunks.idat_len {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "hostile"
+  ],
+  "crate": "userland/toolkit/image_tests"
+ },
+ {
+  "name": "png-rows-past-stream-held-wide-row",
+  "file": "userland/toolkit/src/image/png/decoder.rs",
+  "old": "    if raw_len(&h) / MAX_INFLATE > chunks.idat_len {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "png_wide_row"
+  ],
+  "crate": "userland/image_paint_proofs"
  }
 ]
