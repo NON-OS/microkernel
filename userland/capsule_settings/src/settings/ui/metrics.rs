@@ -21,8 +21,10 @@
 //! `ttf::MIN_UI_PX` (14) for draw *and* measure. The scale below starts at the
 //! body size, 17, and the rows are tall enough to hold two lines of it.
 
+use core::sync::atomic::{AtomicU64, Ordering};
+
 use nonos_toolkit::design::scale::scale;
-use nonos_toolkit::font::ttf::{band, line_height};
+use nonos_toolkit::font::ttf::{band, line_height, text_scale};
 use nonos_toolkit::widgets::NavItem;
 
 use crate::settings::section::SECTIONS;
@@ -100,9 +102,33 @@ const BAND_AIR: u32 = 8;
 /// The width the widest sidebar entry asks for, icon and label whole, at the
 /// text size chosen: the sidebar grows to it rather than cut a label.
 fn widest_entry() -> u32 {
+    let key = widest_key();
+    let kept = WIDEST.load(Ordering::Relaxed);
+    if (kept >> 32) as u32 == key {
+        return kept as u32;
+    }
+    let wide = measure_widest();
+    WIDEST.store((u64::from(key) << 32) | u64::from(wide), Ordering::Relaxed);
+    wide
+}
+
+fn measure_widest() -> u32 {
     let wants = SECTIONS.iter().map(|&at| NavItem::new(nav(at)).icon(icon(at)).size().0);
     wants.max().unwrap_or(0)
 }
+
+/// The two things the widest entry depends on: the display scale and the text
+/// size. The faces are fixed for the life of the capsule. A display scale is at
+/// least 4 quarters, so a key is never 0, the value `WIDEST` starts at.
+fn widest_key() -> u32 {
+    (scale().quarters() << 16) | (text_scale::scale() & 0xffff)
+}
+
+/// The widest entry last measured, the key it was measured at in the high half
+/// and the width in the low half, in one word so a reader never pairs one
+/// key with another key's width. A resize asks for the panel sizes dozens of
+/// times a frame; measuring eleven labels each time was over a quarter of it.
+static WIDEST: AtomicU64 = AtomicU64::new(0);
 
 /// The panel sizes at the display scale in force: each logical size above
 /// read once through `scale()`. The page head band is never shorter than the

@@ -1,0 +1,26 @@
+[
+ {
+  "name": "settings-sidebar-width-kept-past-a-text-size",
+  "file": "userland/capsule_settings/src/settings/ui/metrics.rs",
+  "old": "    if (kept >> 32) as u32 == key {",
+  "new": "    if kept != 0 {",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-sidebar-width-kept-past-a-display-scale",
+  "file": "userland/capsule_settings/src/settings/ui/metrics.rs",
+  "old": "    (scale().quarters() << 16) | (text_scale::scale() & 0xffff)",
+  "new": "    text_scale::scale() & 0xffff",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ }
+]

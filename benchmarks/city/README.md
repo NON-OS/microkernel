@@ -151,22 +151,23 @@ to 6.8 ms (mean of each run, one core).
 
 With no graphics card the processor composes every frame and copies it to
 the firmware's framebuffer; Settings says so on Appearance, under Displays
-(`Graphics`). Three things a person does, on one core
+(`Graphics`). Four things a person does, on one core
 ([`no_gpu.rs`](../../userland/compositor_proofs/examples/no_gpu.rs#L17 "no graphics card")):
-a window dragged, the switcher stepped and a key typed, on the desk of five
+a window dragged and resized, the switcher stepped and a key typed, on the desk of five
 windows under the shell's chrome, which covers the screen as the shell
 submits it
 ([`no_gpu.rs`](../../userland/compositor_proofs/src/bench/no_gpu.rs#L17 "the chrome")).
 The compositor's share, composing and the copy to the framebuffer (median
-and 99th, ms):
+and 99th, ms, the median of three runs):
 
 | what | 1024x768 | 1920x1080 | 3840x2160 |
 |---|---|---|---|
-| a window dragged | 0.29, 0.42 | 0.70, 1.38 | 3.11, 7.52 |
-| the switcher stepped | 0.08, 0.12 | 0.29, 0.35 | 1.17, 1.28 |
-| a key typed | 0.01, 0.01 | 0.01, 0.03 | 0.03, 0.05 |
+| a window dragged | 0.28, 0.43 | 0.75, 1.28 | 2.72, 6.60 |
+| a window resized | 0.20, 0.37 | 0.50, 1.00 | 2.11, 5.57 |
+| the switcher stepped | 0.09, 0.16 | 0.27, 0.35 | 1.05, 1.38 |
+| a key typed | 0.01, 0.01 | 0.01, 0.03 | 0.03, 0.07 |
 
-The chrome is a third of a drag's frame at 3840x2160 (2.32 ms median
+The chrome is a fifth of a drag's frame at 3840x2160 (2.18 ms median
 without it) and more than half the switcher's, for it lies over everything
 composed. The copy is measured into memory here; a real framebuffer is
 written over the bus and is slower, so these are the least a frame costs.
@@ -184,3 +185,23 @@ the same pixels: a press with ten windows in the strip (mean, ms, one core)
 | after | 0.62 | 1.47 | 3.67 |
 
 and the same holds for the desktop's own icons.
+
+A resize costs the app more than the compositor: at each size the window's
+frame and all its content are drawn again before anything is composed.
+For the Settings window resized from its corner, a step a frame
+([`resize_no_gpu.rs`](../../userland/settings_screen_proofs/examples/resize_no_gpu.rs#L17 "resize")),
+the frame takes 0.38 ms at 1024x768 and 1.6 ms at 3840x2160, the content
+several times that. Over a quarter of the content's work went to the panel sizes:
+asked for dozens of times a frame, each time they measured all eleven
+sidebar labels for the widest. They now measure them once for each display
+scale and text size
+([`metrics.rs`](../../userland/capsule_settings/src/settings/ui/metrics.rs#L102 "widest entry")),
+the same pixels. The content of a resize step (median and 99th, ms, one
+core, the median of seven runs each)
+
+| | 1024x768 | 3840x2160 |
+|---|---|---|
+| before | 2.19, 3.44 | 3.77, 7.20 |
+| after | 1.47, 2.28 | 2.75, 5.27 |
+
+and 28% fewer instructions for twenty steps at both sizes, frame included.
