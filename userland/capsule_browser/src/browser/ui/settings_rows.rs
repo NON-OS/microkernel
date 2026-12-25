@@ -55,6 +55,7 @@ pub enum Line {
     ProxyHint,
     SearchHint,
     KeptNow,
+    ClearAllNote,
     HistoryNote,
     DownloadsDir,
     Name,
