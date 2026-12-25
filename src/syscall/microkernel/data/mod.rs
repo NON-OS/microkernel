@@ -28,6 +28,7 @@ mod feed;
 mod feed_begin;
 mod feed_errno;
 mod feed_piece;
+mod gone_errno;
 mod handover;
 mod import;
 mod import_read;

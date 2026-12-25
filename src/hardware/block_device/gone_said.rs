@@ -43,3 +43,8 @@ pub(super) fn note<T>(r: Result<T, BlockDeviceError>) -> Result<T, BlockDeviceEr
     }
     r
 }
+
+/// Whether the kept disk last answered a request as no disk.
+pub fn gone() -> bool {
+    GONE.load(Ordering::Relaxed)
+}
