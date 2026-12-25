@@ -17,6 +17,7 @@
 //! The frame trace record, rate and line, and the harness that prints it.
 
 mod clock_tests;
+mod five_tests;
 mod harness_tests;
 mod input_stamp_tests;
 mod record_tests;

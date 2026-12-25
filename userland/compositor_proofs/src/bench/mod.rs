@@ -20,6 +20,7 @@
 
 pub mod clock;
 pub mod desk;
+pub mod five;
 pub mod kernel;
 pub mod reference;
 pub mod run;

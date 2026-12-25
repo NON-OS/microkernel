@@ -43,6 +43,31 @@ class Lines(unittest.TestCase):
         self.assertEqual(lines("desktop", CITY), [])
 
 
+FIVE = (
+    "five windows drag front 3840x2160: frame median 1.95 ms, 99th 4.17 ms, 2140631 px a frame\n"
+    "five windows heap peak 136.5 MiB\n"
+)
+SHELL = (
+    "five windows shell close and open 3840x2160: mean 1.12 ms, 99th 1.60 ms\n"
+    "five windows shell heap peak 95.0 MiB\n"
+)
+
+
+class Five(unittest.TestCase):
+    def test_the_compositor_s_scenes_and_its_heap(self):
+        self.assertEqual(lines("five", FIVE), [
+            "SMALL-MACHINE: five drag front 3840x2160 median_ms=1.95 p99_ms=4.17",
+            "SMALL-MACHINE: five heap_mib=136.5",
+        ])
+
+    def test_the_shell_s_repaints_and_its_heap(self):
+        self.assertEqual(lines("five shell", SHELL), [
+            "SMALL-MACHINE: five shell close and open 3840x2160 mean_ms=1.12 p99_ms=1.60",
+            "SMALL-MACHINE: five shell heap_mib=95.0",
+        ])
+        self.assertEqual(lines("five", SHELL), [], "the shell's lines are not the compositor's")
+
+
 class Verdict(unittest.TestCase):
     def test_a_run_to_its_end_within_the_limit_passes(self):
         self.assertEqual(verdict("city", 0, 88678, 256), "SMALL-MACHINE: city peak_rss_mib=86.6 cap_mib=256 PASS")
