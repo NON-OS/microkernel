@@ -62,3 +62,16 @@ pub fn partitions<S: Sectors>(dev: &mut S) -> Result<Vec<Partition>, FsError> {
     }
     Ok(entries)
 }
+
+/// Whether sector 0 is an MBR, its four status bytes as a table holds
+/// them, that names a partition reaching past the end of the drive.
+/// `partitions` takes such a sector for no table, since a volume formatted
+/// whole also ends in 0x55AA; a caller that then finds no volume on the
+/// whole drive has a damaged table, not an unknown one.
+pub fn reaches_past_end<S: Sectors>(dev: &mut S) -> bool {
+    let mut lba0 = [0u8; SECTOR];
+    if dev.read(0, &mut lba0).is_err() || lba0[510] != 0x55 || lba0[511] != 0xAA {
+        return false;
+    }
+    mbr::past_end(&lba0, dev.count())
+}

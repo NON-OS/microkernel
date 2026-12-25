@@ -43,3 +43,18 @@ pub(super) fn entries(lba0: &[u8; 512], drive: u64) -> Vec<Partition> {
     }
     out
 }
+
+/// Whether the four entries are shaped as a table's and one of them, of a
+/// type set and a length, runs past `drive`.
+pub(super) fn past_end(lba0: &[u8; 512], drive: u64) -> bool {
+    let entry = |i: usize| &lba0[446 + i * 16..446 + (i + 1) * 16];
+    if (0..4).any(|i| !matches!(entry(i)[0], 0 | 0x80)) {
+        return false;
+    }
+    (0..4).any(|i| {
+        let e = entry(i);
+        let first = u32::from_le_bytes([e[8], e[9], e[10], e[11]]) as u64;
+        let sectors = u32::from_le_bytes([e[12], e[13], e[14], e[15]]) as u64;
+        e[4] != 0 && sectors != 0 && first + sectors > drive
+    })
+}
