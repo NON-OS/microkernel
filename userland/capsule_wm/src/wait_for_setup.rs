@@ -14,7 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_yield;
+use nonos_libc::mk_idle_ms;
+
+/// How long to sleep between two tries. Sixty-four yields stood here: a
+/// yield hands the processor only to a process of higher rank, so on one
+/// CPU with no display, where the setup never holds, the wait held the
+/// processor from every process of lower rank. The shell and the login
+/// screen sleep the same way.
+const RETRY_MS: u64 = 20;
 
 /// Run the setup until it holds. Each reason it waits for is said once, when
 /// it first comes: a step that never holds (a service missing, a map the
@@ -30,9 +37,7 @@ pub fn wait_for_setup() -> crate::state::Context {
                     let line = alloc::format!("[WM] setup waits: {why}; trying again\n");
                     let _ = nonos_libc::slice::debug_held::debug_line_if_held(line.as_ref());
                 }
-                for _ in 0..64 {
-                    mk_yield();
-                }
+                let _ = mk_idle_ms(RETRY_MS);
             }
         }
     }
