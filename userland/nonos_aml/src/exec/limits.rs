@@ -53,6 +53,27 @@ impl ExecLimits {
     };
 }
 
+impl ExecLimits {
+    /// A status read, _STA or _PSC: the longest that ends on any committed
+    /// machine of the corpus (acpi_replay_proofs, tests/status_budget.rs) is
+    /// 9 449 steps and asks for no wait, so a tenth of a million steps is a
+    /// tenfold margin; 1.5 s is three embedded controller transactions at
+    /// their 500 ms bound, after which the controller counts as stalled and
+    /// answers at once. One that loops or sleeps for ever costs this, not
+    /// the full budget, each time it is read.
+    pub const STATUS: ExecLimits =
+        ExecLimits { steps: 100_000, time_ms: 1_500, ..ExecLimits::DEFAULT };
+
+    /// The budget the method named `seg` runs under: STATUS for _STA and
+    /// _PSC, DEFAULT for every other.
+    pub fn for_method(seg: [u8; 4]) -> ExecLimits {
+        match &seg {
+            b"_STA" | b"_PSC" => Self::STATUS,
+            _ => Self::DEFAULT,
+        }
+    }
+}
+
 impl Default for ExecLimits {
     fn default() -> Self {
         Self::DEFAULT
