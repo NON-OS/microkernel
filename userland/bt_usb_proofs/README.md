@@ -20,7 +20,7 @@ notifications, signaling frames, raw events, and the link dropping. The
 the clock of the environment moves a millisecond each time it is read, and the
 peer user types whatever passkey the capsule shows.
 
-245 tests. The table below holds 43 of them and the Intel table 38; the
+246 tests. The table below holds 44 of them and the Intel table 38; the
 `liar/`, `nbtc_proofs/`, `directed_proofs/`, `realtek/` and `usb/` groups
 hold the other 164.
 
@@ -40,7 +40,7 @@ hold the other 164.
 | `credit_tests.rs` | 1 | three LE buffers freed late: the public key waits whole for buffers, and pairing finishes |
 | `early_tests.rs` | 1 | the peer reads the Device Name before pairing and is answered on the clear link |
 | `trust_tests.rs` | 1 | a keyboard paired by Just Works moves the pointer but its keys are not posted, and the log says so |
-| `power_tests.rs` | 5 | Bluetooth switched off: the live link ends with one Disconnect and the controller one Reset, then a minute of turns sends nothing; the switch read once a second at most, the radio down until it is read, off taking hold within a second, and the last reading kept when the store stops answering |
+| `power_tests.rs` | 6 | Bluetooth switched off: the live link ends with one Disconnect and the controller one Reset, then a minute of turns sends nothing; the switch read once a second at most, the radio down until it is read, off taking hold within a second, and the last reading kept when the store stops answering; a controller with nothing to look for wakes once a second, not four times, and still stops within a second of the turning off |
 | `low_power_tests.rs` | 3 | on a low battery a look takes the low-duty scan, 30 ms of every 1.28 s, unless a new device may pair; that scan is passive with its interval and window and still finds an advertising keyboard; no look and no whole link ever sends a command that sets up or turns on advertising |
 
 Breaks tried, each caught by at least one test: the 64-octet cap, the
