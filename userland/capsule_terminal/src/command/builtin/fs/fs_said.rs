@@ -27,8 +27,8 @@ pub const ENOTDIR: i32 = -20;
 pub const ENAMETOOLONG: i32 = -36;
 
 /// The errnos vfs answers with: each one errmsg has its own message for.
-pub const VFS_ERRNOS: [i32; 14] =
-    [-2, -5, -9, -11, -13, -16, -17, -19, -20, -21, -22, -28, -39, -90];
+pub const VFS_ERRNOS: [i32; 15] =
+    [-2, -5, -9, -11, -13, -16, -17, -19, -20, -21, -22, -28, -30, -39, -90];
 
 /// What strerror says of `status`, an errno as vfs answers it, negative.
 /// One it does not know is said as an input/output error: a number would
