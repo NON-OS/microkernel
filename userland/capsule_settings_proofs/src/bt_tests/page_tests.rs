@@ -56,7 +56,8 @@ fn its_cards_read_the_service_and_list_the_devices() {
     ];
     assert!(lives == every, "each live row once, in the page's order");
     assert_eq!(rows.iter().filter(|r| matches!(r, Row::BtDevices)).count(), 1);
-    assert_eq!(rows.len(), every.len() + 2, "nothing else: one field is stored");
+    assert_eq!(rows.iter().filter(|r| matches!(r, Row::Live(_, Live::BtSaving))).count(), 1);
+    assert_eq!(rows.len(), every.len() + 3, "nothing else: one field, battery saving");
 }
 
 /// B is the switch's key, the page's own; the service is asked nothing for it.

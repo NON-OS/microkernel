@@ -165,10 +165,12 @@ fn the_general_page_shows_the_power_card_and_its_five_rows() {
 #[test]
 fn opening_general_reads_the_battery_and_says_it_on_serial() {
     let src = include_str!("../../../capsule_settings/src/settings/state/set_section.rs");
-    let at = src.find("if section == Section::General {").expect("the General arm");
+    let arm = "if matches!(section, Section::General | Section::Wifi | Section::Bluetooth) {";
+    let at = src.find(arm).expect("the arm that reads the battery");
     let read = src[at..].find("power::battery(nonos_libc::mk_battery_state())").expect("reads");
+    let general = src[at..].find("if section == Section::General {").expect("General alone says");
     let said = src[at..].find("power_say::say(state.battery)").expect("says");
-    assert!(read < said);
+    assert!(read < general && general < said);
     let say = include_str!("../../../capsule_settings/src/settings/state/power_say.rs");
     assert!(say.contains("Line::new(b\"SETTINGS\").text(b\"Power: battery \")"));
     assert!(say.contains("battery_said(b)"), "the card's own words");

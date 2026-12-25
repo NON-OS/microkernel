@@ -29,7 +29,11 @@ pub const WIFI: &[Block] = &[
         title: "Connection",
         note: Some("Joins WPA2 and WPA3 networks with a password. Open networks are refused."),
         pill: Pill::None,
-        rows: &[Row::Live("Status", Live::WifiLink), Row::Live("Last join", Live::WifiJoin)],
+        rows: &[
+            Row::Live("Status", Live::WifiLink),
+            Row::Live("Last join", Live::WifiJoin),
+            Row::Live("Battery saving", Live::WifiSaving),
+        ],
     },
     Block {
         title: "Networks",

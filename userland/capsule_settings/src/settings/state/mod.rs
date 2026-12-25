@@ -40,6 +40,7 @@ pub mod new;
 pub mod nym_cover;
 pub mod nym_cover_probe;
 pub mod power;
+pub mod power_radio;
 pub mod power_say;
 pub mod route_offer;
 pub mod search;

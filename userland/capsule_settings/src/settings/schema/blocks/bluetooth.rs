@@ -31,6 +31,7 @@ pub const BLUETOOTH: &[Block] = &[
             Row::Live("Status", Live::Bt(BtLive::Status)),
             Row::Live("Scanning", Live::Bt(BtLive::Scanning)),
             Row::Live("Last action", Live::Bt(BtLive::Notice)),
+            Row::Live("Battery saving", Live::BtSaving),
         ],
     },
     Block {

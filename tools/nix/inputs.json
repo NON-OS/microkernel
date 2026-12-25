@@ -10976,6 +10976,7 @@
    "userland/kernel_proofs",
    "userland/libc/src/attest.rs",
    "userland/libc/src/battery.rs",
+   "userland/libc/src/battery_low.rs",
    "userland/libc/src/boot_facts/record.rs",
    "userland/libc/src/bringup/policy.rs",
    "userland/libc/src/broker/device.rs",

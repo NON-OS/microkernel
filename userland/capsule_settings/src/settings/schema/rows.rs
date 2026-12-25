@@ -43,6 +43,10 @@ pub enum Live {
     Sleep,
     Airplane,
     Lid,
+    /// What Wi-Fi does to save a low battery.
+    WifiSaving,
+    /// What Bluetooth does to save a low battery.
+    BtSaving,
 }
 
 /// A row that asks another part of the system to do something.

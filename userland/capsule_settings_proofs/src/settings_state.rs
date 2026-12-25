@@ -23,6 +23,8 @@ use super::ui::target::Target;
 // The Power page's battery reading and words, pure.
 #[path = "../../capsule_settings/src/settings/state/power.rs"]
 pub mod power;
+#[path = "../../capsule_settings/src/settings/state/power_radio.rs"]
+pub mod power_radio;
 
 // A scanned network, as the Wi-Fi client keeps it, mounted under `wifi`.
 pub use crate::wifi::network;
