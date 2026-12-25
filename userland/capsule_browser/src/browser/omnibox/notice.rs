@@ -44,16 +44,13 @@ pub fn notice(doubt: Option<Doubt>, truncated: bool, text_w: u32) -> Option<(&'s
 /// How the network the window is on stands, when it is not up, in the
 /// words that fit beside address text `text_w` wide (net/mixnet/standing.rs
 /// `words`): said only when the address has nothing of its own to say.
-pub fn network_notice(
-    said: Option<(&'static str, &'static str)>,
-    text_w: u32,
-) -> Option<(&'static str, u32)> {
+pub fn network_notice<'a>(said: Option<(&'a str, &'a str)>, text_w: u32) -> Option<(&'a str, u32)> {
     said.map(|(long, short)| fit(long, short, text_w))
 }
 
 /* `long` when it takes no more than half the text, else `short`, held to
  * the half; with the room it takes, gap included. */
-fn fit(long: &'static str, short: &'static str, text_w: u32) -> (&'static str, u32) {
+fn fit<'a>(long: &'a str, short: &'a str, text_w: u32) -> (&'a str, u32) {
     let half = text_w / 2;
     match room(long) <= half {
         true => (long, room(long)),

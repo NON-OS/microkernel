@@ -20,8 +20,14 @@
 //! while a page waits (heard.rs), and an open its proxy refused. Nothing
 //! is asked for it: between loads the bar says what the last load learned.
 //!
+//! While it connects, the bar says for how long: from when the browser
+//! first heard it connecting to when it last heard so, so the count stops
+//! when nothing is asking rather than run on unheard.
+//!
 //! Pure but for the last standing of each network; the proofs hold it.
 
+use alloc::format;
+use alloc::string::String;
 use spin::Mutex;
 
 use super::choice::Network;
@@ -60,13 +66,68 @@ pub fn standing(heard: Heard) -> Option<Standing> {
     }
 }
 
+/* When each network was first heard connecting, and last heard so, in
+ * uptime ms; 0 while it is not connecting. */
+static SINCE: Mutex<[(i64, i64); 2]> = Mutex::new([(0, 0); 2]);
+
 /// Keep `s` as how `net` stands; true when that changed it.
 pub fn note(net: Network, s: Standing) -> bool {
     let Some(i) = slot(net) else { return false };
     let mut last = LAST.lock();
     let changed = last[i] != Some(s);
     last[i] = Some(s);
+    if s != Standing::Connecting {
+        SINCE.lock()[i] = (0, 0);
+    }
     changed
+}
+
+/// Note that `net` was heard connecting at `now`; true when the whole
+/// seconds the bar gives turned, so it is drawn again.
+pub fn waited(net: Network, now: i64) -> bool {
+    let Some(i) = slot(net).filter(|_| last(net) == Some(Standing::Connecting)) else {
+        return false;
+    };
+    let mut since = SINCE.lock();
+    let (from, heard) = since[i];
+    let from = if from == 0 { now.max(1) } else { from };
+    since[i] = (from, now);
+    heard == 0 || (now - from) / 1000 != (heard - from) / 1000
+}
+
+/// For how many whole seconds `net` has been heard connecting; None
+/// while it is not.
+pub fn seconds(net: Network) -> Option<u64> {
+    let i = slot(net).filter(|_| last(net) == Some(Standing::Connecting))?;
+    let (from, heard) = SINCE.lock()[i];
+    (from != 0).then(|| (heard.saturating_sub(from) / 1000) as u64)
+}
+
+/// What the bar says of `net` now, whole and short: for how long it has
+/// been connecting, or the words of how it stands.
+pub fn said(net: Network) -> Option<(String, String)> {
+    let s = last(net)?;
+    if s != Standing::Connecting {
+        let (long, short) = words(net, Some(s))?;
+        return Some((String::from(long), String::from(short)));
+    }
+    connecting(net, seconds(net))
+}
+
+/// The bar's words for `net` connecting for `secs` whole seconds, or just
+/// begun.
+pub fn connecting(net: Network, secs: Option<u64>) -> Option<(String, String)> {
+    let (through, name) = match net {
+        Network::Tor => ("Tor", "Tor"),
+        Network::Nym => ("the mixnet", "Mixnet"),
+        Network::Direct => return None,
+    };
+    Some(match secs {
+        Some(s) => {
+            (format!("Connecting through {through}\u{2026} {s} s"), format!("{name}\u{2026} {s} s"))
+        }
+        None => (format!("Connecting through {through}\u{2026}"), format!("{name}\u{2026}")),
+    })
 }
 
 /// How `net` last stood, when anything was heard of it.
@@ -80,11 +141,9 @@ pub fn last(net: Network) -> Option<Standing> {
 pub fn words(net: Network, s: Option<Standing>) -> Option<(&'static str, &'static str)> {
     Some(match (net, s?) {
         (_, Standing::Up) | (Network::Direct, _) => return None,
-        (Network::Tor, Standing::Connecting) => {
-            ("Tor is connecting; pages load once it is up", "Tor connecting")
-        }
+        (Network::Tor, Standing::Connecting) => ("Connecting through Tor\u{2026}", "Tor\u{2026}"),
         (Network::Nym, Standing::Connecting) => {
-            ("The mixnet is connecting; pages load once it is up", "Mixnet connecting")
+            ("Connecting through the mixnet\u{2026}", "Mixnet\u{2026}")
         }
         (Network::Tor, Standing::Stopped) => {
             ("Tor stopped; press Tor to choose another network", "Tor stopped")
