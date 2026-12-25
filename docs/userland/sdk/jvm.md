@@ -32,7 +32,7 @@ public class Hello {
 "$JDK/bin/jar" --create --file hello.jar -C build/hello .
 ```
 
-`$JDK` is the boot JDK the build fetched ([`userland/nonos_java/suite/classes.sh:32-33`](../../../userland/nonos_java/suite/classes.sh#L32-L33 "Hello.java")). For Kotlin, `kotlinc` with `-jvm-target 25` writes the jar the same way, and `kotlin-stdlib.jar` goes beside it.
+`$JDK` is the boot JDK the build fetched ([`userland/nonos_java/suite/classes.sh:38-39`](../../../userland/nonos_java/suite/classes.sh#L38-L39 "Hello.java")). For Kotlin, `kotlinc` with `-jvm-target 25` writes the jar the same way, and `kotlin-stdlib.jar` goes beside it.
 
 ## How a call reaches NONOS
 
