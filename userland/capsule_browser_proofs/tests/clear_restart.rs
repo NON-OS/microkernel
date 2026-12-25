@@ -21,10 +21,10 @@
 //! nothing of the site can be read back. Every kind of thing the Site
 //! data page counts is looked for (shell/site_data.rs `Kept`, matched
 //! whole, so a kind added there must be looked for here), with the
-//! downloads list, a save still waiting to be written and the record on
-//! disk. The test fails naming each piece that remains. Its own binary:
-//! Clear all empties what the whole process keeps, which other tests
-//! read.
+//! downloads list, a save still waiting to be written, the reader's copy
+//! of the page and the record on disk. The test fails naming each piece
+//! that remains. Its own binary: Clear all empties what the whole process
+//! keeps, which other tests read.
 
 use capsule_browser_proofs::browser::cookie::store::{absorb, cookie_sites};
 use capsule_browser_proofs::browser::fetch::load_log;
@@ -33,6 +33,7 @@ use capsule_browser_proofs::browser::fetch::wire::{Refused, Resolved, Wire};
 use capsule_browser_proofs::browser::net::mixnet::{Network, Way};
 use capsule_browser_proofs::browser::net::{remember, remembered_hosts, Recv, Source};
 use capsule_browser_proofs::browser::omnibox::History;
+use capsule_browser_proofs::browser::reader::extract::{Article, Para};
 use capsule_browser_proofs::browser::shell::clear_kept::clear_kept;
 use capsule_browser_proofs::browser::shell::downloads::push;
 use capsule_browser_proofs::browser::shell::route::Route;
@@ -161,6 +162,8 @@ fn remains(shell: &Shell, tabs: &[Tab], disk: &[u8]) -> Vec<String> {
     }
     seen("the downloads list", shell.downloads.iter().any(|d| names_site(&d.url)));
     seen("a save waiting to be written", !shell.saving.is_empty());
+    let read = shell.article.as_ref().is_some_and(|a| names_site(&a.site) || names_site(&a.title));
+    seen("the reader's copy", read);
     seen("the record on disk", disk.windows(SITE.len()).any(|w| w == SITE.as_bytes()));
     found
 }
@@ -185,6 +188,13 @@ fn browsed() -> (Shell, Vec<Tab>) {
         at_ms: 4,
         name: String::from("letter.pdf"),
         body: b"%PDF-1".to_vec(),
+    });
+    /* The page was read in the reader, then the reader closed. */
+    shell.article = Some(Article {
+        title: format!("Account at {HOST}"),
+        site: String::from(HOST),
+        paras: vec![Para::Text(String::from("Balance"))],
+        words: 1,
     });
     shell.toggle_bookmark(BOOKMARK, "Kept", 3);
     shell.search = Some(String::from("https://search.example/?q=%s"));
@@ -221,6 +231,7 @@ fn after_clear_all_and_a_restart_nothing_of_the_site_is_read_back() {
         "Load",
         "the downloads list",
         "a save waiting to be written",
+        "the reader's copy",
     ];
     assert_eq!(remains(&shell, &tabs, &disk), every, "each piece is there to clear");
     /* Clear all, as settings/privacy.rs runs it: each tab, then the window. */

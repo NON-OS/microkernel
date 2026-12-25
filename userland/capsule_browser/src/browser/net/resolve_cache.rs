@@ -38,7 +38,11 @@ pub fn cached(host: &str) -> Option<[u8; 4]> {
 /// Forget every remembered address, as clearing history does: the names
 /// held are the hosts lately visited.
 pub fn forget_all() {
-    NAMES.lock().clear();
+    let mut names = NAMES.lock();
+    for (name, _, _) in names.iter_mut() {
+        crate::browser::shell::wipe::string(name);
+    }
+    names.clear();
 }
 
 /// Forget the remembered address of every host `gone` names, as
