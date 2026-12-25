@@ -16,7 +16,7 @@
 
 //! The bodies the shell passes to the compositor unchanged: OUTPUT_LAYOUT
 //! takes the mode (0 mirror, 1 extend), OUTPUT_SCALE the display and its
-//! quarters, and OUTPUT_ARRANGEMENT answers eight u32s (`arrange::Shown`).
+//! quarters, and OUTPUT_ARRANGEMENT answers nine u32s (`arrange::Shown`).
 
 use super::arrange::{Shown, OUTPUTS, SCALES};
 
@@ -35,9 +35,9 @@ pub fn scale(output: u32, q: u32) -> Option<[u8; 8]> {
 pub fn shown(b: &[u8]) -> Option<Shown> {
     let u = |i: usize| Some(u32::from_le_bytes(b.get(i * 4..i * 4 + 4)?.try_into().ok()?));
     let chosen = [u(4)?, u(5)?, u(6)?, u(7)?];
-    let s =
-        Shown { outputs: u(0)?, extend: u(1)? == 1, extended: u(2)? == 1, scale_q: u(3)?, chosen };
-    let flags = u(1)? <= 1 && u(2)? <= 1;
+    let (outputs, scale_q, no_gpu) = (u(0)?, u(3)?, u(8)? == 1);
+    let s = Shown { outputs, extend: u(1)? == 1, extended: u(2)? == 1, scale_q, chosen, no_gpu };
+    let flags = u(1)? <= 1 && u(2)? <= 1 && u(8)? <= 1;
     let scales = SCALES[1..].contains(&s.scale_q) && chosen.iter().all(|q| SCALES.contains(q));
-    (b.len() == 32 && (1..=OUTPUTS).contains(&s.outputs) && flags && scales).then_some(s)
+    (b.len() == 36 && (1..=OUTPUTS).contains(&s.outputs) && flags && scales).then_some(s)
 }

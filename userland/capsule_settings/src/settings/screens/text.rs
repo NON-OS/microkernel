@@ -22,6 +22,11 @@ use crate::settings::schema::access_knob::Knob;
 
 const DISPLAYS: [&str; 4] = ["Display 1", "Display 2", "Display 3", "Display 4"];
 
+/// The Graphics row with no graphics card behind the screen: who draws it,
+/// and what that costs a person.
+pub const NO_GPU: &str =
+    "None: the processor draws every frame, so a large screen or scale is slower";
+
 fn percent(q: u32) -> &'static str {
     match q {
         4 => "100%",
@@ -61,6 +66,8 @@ pub fn value(page: &ScreenPage, knob: Knob) -> &'static str {
             0 => "Automatic",
             q => percent(q),
         },
+        Knob::Graphics if s.no_gpu => NO_GPU,
+        Knob::Graphics => "A graphics card",
         Knob::Brightness => match page.levels.get(page.output as usize).copied().flatten() {
             Some(l) => percent_of(l),
             None => "not offered",
