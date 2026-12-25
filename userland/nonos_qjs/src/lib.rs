@@ -31,6 +31,7 @@ mod engine;
 mod math_stubs;
 #[cfg(not(feature = "hosted"))]
 mod misc_stubs;
+pub mod pool;
 #[cfg(not(feature = "hosted"))]
 mod str_stubs;
 

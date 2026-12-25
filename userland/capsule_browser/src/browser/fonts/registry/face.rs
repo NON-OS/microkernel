@@ -19,6 +19,8 @@ use core::mem::ManuallyDrop;
 
 use nonos_toolkit::font::ttf::FontRef;
 
+use super::resident;
+
 /* One installed page face: its data, out of its Box while the entry lives,
 and the face parsed over it once (a borrow, so not two plain fields). */
 pub(super) struct Face {
@@ -38,8 +40,12 @@ unsafe impl Send for Face {}
 
 impl Face {
     /* The parsed face over `bytes`, or None, with the bytes freed, when they
-    are not a face. */
+    are not a face or do not fit beside every tab's faces (`resident`). */
     pub fn parse(key: u32, bytes: Box<[u8]>) -> Option<Face> {
+        let n = bytes.len();
+        if !resident::fits(n) {
+            return None;
+        }
         let data = Box::into_raw(bytes);
         /* SAFETY: `data` came from Box::into_raw just above and stays
         allocated until drop frees it, after the face that borrows it. */
@@ -47,6 +53,7 @@ impl Face {
         match FontRef::try_from_slice(slice) {
             Ok(font) => {
                 let wght = super::face_weight::wght_default(&font);
+                resident::charge(n);
                 Some(Face { key, weight: 0, wght, font: ManuallyDrop::new(font), data })
             }
             Err(_) => {
@@ -65,11 +72,13 @@ impl Face {
 
 impl Drop for Face {
     fn drop(&mut self) {
+        let n = self.data.len();
         /* SAFETY: the face goes first and is never used again, so nothing
         borrows `data` when its Box is rebuilt; it is freed exactly once. */
         unsafe {
             ManuallyDrop::drop(&mut self.font);
             drop(Box::from_raw(self.data));
         }
+        resident::refund(n);
     }
 }

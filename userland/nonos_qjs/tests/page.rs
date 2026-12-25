@@ -726,3 +726,25 @@ fn every_test_here_takes_its_turn_first() {
     }
     assert!(tests >= 9, "{tests} tests found");
 }
+
+/* What an engine holds, as its allocator counts it: one with the DOM
+ * bindings and nothing run costs a tab little, what a page builds shows
+ * in the count as it is built, and the count never passes the limit. */
+#[test]
+fn what_a_page_engine_holds() {
+    let _turn = one_page_at_a_time();
+    const MIB: usize = 1024 * 1024;
+    let e = page();
+    let base = e.heap_used();
+    e.eval("var a = []; for (var i = 0; i < 1000; i++) a.push({i: i, s: 'x' + i});");
+    let small = e.heap_used();
+    e.eval("var b = []; for (var i = 0; i < 100000; i++) b.push({i: i, s: 'y' + i});");
+    let big = e.heap_used();
+    e.eval("var t = 'z'.repeat(4 * 1024 * 1024);");
+    let text = e.heap_used();
+    println!("ENGINE base {base}, 1k objects {small}, 100k objects {big}, a 4 MiB string {text}");
+    assert!(0 < base && base < MIB, "an engine with nothing run: {base}");
+    assert!(base < small && small < big, "{base} {small} {big}");
+    assert!(text >= big + 4 * MIB, "the string is counted: {big} then {text}");
+    assert!(text <= 32 * MIB, "under the engine's limit: {text}");
+}

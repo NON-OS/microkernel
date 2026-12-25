@@ -46,11 +46,15 @@ pub(super) fn tick_tabs(tabs: &mut Tabs, shell: &mut Shell, cursor: &mut usize) 
 }
 
 /* A tab out of view steps with its own route, jar and faces in the
- * globals, and leaves streams at each proxy for the tab in view. */
+ * globals, and leaves streams at each proxy for the tab in view. It
+ * holds no decoded image: what its load decoded or queued goes back as
+ * it does when it leaves the screen, and comes back when it is shown. */
 fn out_of_view(s: &mut State, shell: &mut Shell) {
     swap(&mut s.scope);
     leave_spare(SPARE);
     super::tick::step(s, shell);
     leave_spare(0);
     swap(&mut s.scope);
+    s.images.put_away(&s.image_queue);
+    s.image_queue.clear();
 }

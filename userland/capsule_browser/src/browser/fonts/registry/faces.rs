@@ -28,6 +28,13 @@ use super::FONTS;
 #[derive(Default)]
 pub struct Faces(Vec<Face>);
 
+impl Faces {
+    /// Whether no face is held here.
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
 /// Exchange the registry's faces with `faces`.
 pub fn swap_faces(faces: &mut Faces) {
     core::mem::swap(&mut *FONTS.lock(), &mut faces.0);

@@ -16,7 +16,7 @@
 
 //! How much time, heap and stack the code of a page may take.
 
-use super::ffi::{njs_set_budget, njs_set_clocks, njs_set_limits, njs_take_stopped};
+use super::ffi::{njs_heap_used, njs_set_budget, njs_set_clocks, njs_set_limits, njs_take_stopped};
 use super::lifecycle::Engine;
 
 /// What an engine is bounded by.
@@ -73,6 +73,13 @@ impl Engine {
     pub fn set_budget(&self, budget_ms: u64) {
         // SAFETY: the call sets an integer the binding keeps; nothing is borrowed.
         unsafe { njs_set_budget(budget_ms) };
+    }
+
+    /// The bytes of heap the runtime holds now, as its allocator counts
+    /// them: what `Limits::memory` bounds.
+    pub fn heap_used(&self) -> usize {
+        // SAFETY: `rt` is the live runtime `self` owns; the call only reads it.
+        unsafe { njs_heap_used(self.rt) }
     }
 
     /// Whether the code of the page was stopped since this was last asked, and

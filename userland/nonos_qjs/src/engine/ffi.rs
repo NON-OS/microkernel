@@ -61,4 +61,5 @@ extern "C" {
     pub(super) fn njs_set_limits(rt: *mut c_void, memory: usize, stack: usize, budget_ms: u64);
     pub(super) fn njs_take_stopped() -> i32;
     pub(super) fn njs_set_budget(budget_ms: u64);
+    pub(super) fn njs_heap_used(rt: *mut c_void) -> usize;
 }

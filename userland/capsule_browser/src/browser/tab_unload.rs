@@ -21,29 +21,39 @@ use alloc::string::String;
 
 use nonos_libc::mk_uptime_ms;
 
+use crate::browser::fonts::font_resident::{self, PROCESS_FONT_BYTES};
 use crate::browser::omnibox::Change;
 use crate::browser::state::{Origin, State};
 use crate::browser::tab_focus::release;
 use crate::browser::tabs::Tabs;
-use crate::browser::ui::tab_rest::{pick, Seen, UNLOADED};
+use crate::browser::ui::tab_rest::{pick, short, Seen, Short, UNLOADED};
 
 /* How long the reader is told why the tab is loading again. */
 const NOTICE_MS: i64 = 8_000;
 
 impl Tabs {
-    /// Unload the tab `pick` chooses with `room` bytes left; true when one
-    /// was.
+    /// Unload the tab `pick` chooses with `room` bytes left and what is
+    /// left for every page's JavaScript and every tab's fonts; true when
+    /// one was.
     pub fn unload_one(&mut self, room: u64) -> bool {
+        let scripts = nonos_qjs::pool::ALL_SCRIPTS.saturating_sub(nonos_qjs::pool::held());
+        let fonts = PROCESS_FONT_BYTES.saturating_sub(font_resident::held());
+        let short = short(room, scripts, fonts);
+        if short == Short::No {
+            return false;
+        }
         let mut seen = [Seen::default(); crate::browser::tabs::MAX_TABS];
         for (t, s) in seen.iter_mut().zip(self.list.iter()) {
             *t = Seen {
                 kept: !s.unloaded && (s.page_dom.is_some() || s.document.is_some()),
+                engine: s.engine.is_some(),
+                faces: s.scope.has_faces(),
                 busy: s.loading(),
                 saving: s.downloaded.is_some(),
                 used: s.used,
             };
         }
-        match pick(room, self.active, &seen[..self.list.len()]) {
+        match pick(short, self.active, &seen[..self.list.len()]) {
             Some(i) => self.unload(i),
             None => false,
         }
