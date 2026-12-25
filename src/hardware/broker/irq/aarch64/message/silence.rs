@@ -23,9 +23,11 @@ use crate::drivers::pci::msi::{disable_msix, mask_all_msix, mask_msix_vector, ze
 use crate::hardware::broker::pci_index::{msi_of, PciHandle};
 
 use super::msi_program::clear;
+use super::msix_share::entries_of;
 use super::record::MessageBind;
 
-/// Vector `i` masked and its entry zeroed, or the one MSI turned off.
+/// Vector `i` masked and zeroed in its own entry and in each entry sharing
+/// it, or the one MSI turned off.
 pub(super) fn vector(b: &MessageBind, handle: Option<&PciHandle>, i: usize) {
     let Some(h) = handle else {
         return;
@@ -35,8 +37,10 @@ pub(super) fn vector(b: &MessageBind, handle: Option<&PciHandle>, i: usize) {
             let _ = clear(&h.address, &msi);
         }
     } else if let Some(msix) = h.msix {
-        let _ = mask_msix_vector(&h.address, &msix, &h.bars, i as u16);
-        let _ = zero_msix_vector(&h.address, &msix, &h.bars, i as u16);
+        for e in entries_of(i as u16, msix.vector_count(), b.asked) {
+            let _ = mask_msix_vector(&h.address, &msix, &h.bars, e);
+            let _ = zero_msix_vector(&h.address, &msix, &h.bars, e);
+        }
     }
 }
 

@@ -37,6 +37,9 @@ pub(in super::super) struct MessageBind {
     pub(super) msix: bool,
     pub(super) vectors: [Vector; MAX_VECTORS],
     pub(super) count: usize,
+    /// The MSI-X table entries programmed, entry `i` at vector `i % count`
+    /// (`msix_share`); one for MSI.
+    pub(super) asked: usize,
     /// Vectors the controller holds for this bind, a bit each.
     pub(super) live: u32,
     /// The doorbell page as the device reaches it, zero until mapped, and

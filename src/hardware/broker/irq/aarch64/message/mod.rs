@@ -18,8 +18,9 @@
 //! MSI controller the device tree names, the function programmed to write
 //! them to its doorbell, which the capsule's IOMMU domain maps for it.
 //!
-//! The capability layout, its programming and the quieting of the other
-//! kind are the x86 broker's files, mounted here: config space is the same
+//! The capability layout, its programming, the quieting of the other kind
+//! and the share of MSI-X entries among the vectors of a claim are the x86
+//! broker's files, mounted here: config space is the same
 //! on both arches, only the message differs.
 
 #[path = "../../bind/handle_view.rs"]
@@ -28,6 +29,8 @@ mod handle_view;
 mod msi_layout;
 #[path = "../../bind/msi_program.rs"]
 mod msi_program;
+#[path = "../../bind/msix_share.rs"]
+mod msix_share;
 #[path = "../../bind/quiet.rs"]
 mod quiet;
 

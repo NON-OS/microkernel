@@ -28,18 +28,21 @@ use crate::hardware::broker::irq::types::IrqBindError;
 use crate::hardware::broker::pci_index::{msi_of, PciHandle};
 
 use super::msi_program;
+use super::msix_share::vector_for;
 use super::record::MessageBind;
 
-/// Point every vector at the doorbell, at `address` as the device sees it.
+/// Point every entry asked for at the doorbell, at `address` as the device
+/// sees it, with the message of the vector it shares (`msix_share`).
 pub(super) fn program(
     b: &MessageBind,
     handle: &PciHandle,
     address: u64,
 ) -> Result<(), IrqBindError> {
-    let messages = b.vectors[..b.count].iter().map(|v| MsiMessage { address, data: v.data });
+    let messages =
+        (0..b.asked).map(|i| MsiMessage { address, data: b.vectors[vector_for(i, b.count)].data });
     if b.msix {
         let msix = handle.msix.ok_or(IrqBindError::NoMsixCap)?;
-        run(handle, &msix, b.count as u16, messages).map_err(|_| IrqBindError::MsixProgramFailed)
+        run(handle, &msix, b.asked as u16, messages).map_err(|_| IrqBindError::MsixProgramFailed)
     } else {
         let msi = msi_of(handle).ok_or(IrqBindError::NoMsiCap)?;
         // A 32-bit capability keeps the low address word alone, and would

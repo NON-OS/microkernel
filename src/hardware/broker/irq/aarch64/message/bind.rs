@@ -16,7 +16,8 @@
 
 //! aarch64 MSI and MSI-X `bind`: validates the request as x86 does, takes a
 //! `BINDS` slot and opens vectors for the function requester id through
-//! the device tree `msi-map`.
+//! the device tree `msi-map`. An MSI-X bind is given at most
+//! `MSIX_CLAIM_MAX` vectors, its other entries sharing them, as on x86.
 
 use crate::arch::aarch64::gic::msi::{self, Vector, MAX_VECTORS};
 use crate::hardware::broker::irq::types::{IrqBindError, IrqBindRequest, IrqBindResult, BIND_MSIX};
@@ -49,6 +50,16 @@ pub(in super::super) fn bind(
     let a = handle.address;
     let rid = u16::from(a.bus) << 8 | u16::from(a.device) << 3 | u16::from(a.function);
     let msi_id = msi::device_id(rid).ok_or(IrqBindError::PlatformError)?;
+    let asked = if msix { req.vector_count as usize } else { 1 };
+    let count = super::msix_share::granted(asked);
+    if count < asked {
+        crate::log::info!(
+            "[IRQ] {} asked {} MSI-X vectors, given {}: its other entries share them",
+            a,
+            asked,
+            count
+        );
+    }
     let mut b = MessageBind {
         base: 0,
         pid,
@@ -56,7 +67,8 @@ pub(in super::super) fn bind(
         msi_id,
         msix,
         vectors: [Vector::default(); MAX_VECTORS],
-        count: if msix { req.vector_count as usize } else { 1 },
+        count,
+        asked,
         live: 0,
         doorbell: 0,
         confined: false,
