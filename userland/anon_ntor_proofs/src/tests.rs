@@ -89,4 +89,5 @@ mod stream_path_tests;
 mod stream_rule_tests;
 mod stream_scope_tests;
 mod stream_share_tests;
+mod take_tests;
 mod tor_authority_tests;

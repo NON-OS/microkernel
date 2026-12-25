@@ -84,6 +84,38 @@ pub fn carry_over(entries: &mut [Entry], micro: &mut Vec<([u8; 32], Microdesc)>)
     entries.iter().take_while(|e| !held(e)).count()
 }
 
+/*
+ * A batch's microdescriptors were each put in place one by one, shifting
+ * the table along: with ten thousand relays in random digest order that
+ * was twenty five million moves of near 300 bytes, the most a cold start
+ * spent of its own time. A batch is now ordered on its own and merged in
+ * from the back, each held one moved once.
+ */
+
+/// Take `got`, a batch's microdescriptors keyed by digest in any order,
+/// into `held`, kept ordered by digest. One already held, or named twice
+/// in the batch, is kept once: the one held, else the first. Returns how
+/// many were added.
+pub fn take(held: &mut Vec<([u8; 32], Microdesc)>, mut got: Vec<([u8; 32], Microdesc)>) -> usize {
+    got.sort_by(|a, b| a.0.cmp(&b.0));
+    got.dedup_by(|later, first| later.0 == first.0);
+    got.retain(|(d, _)| held.binary_search_by(|(h, _)| h.cmp(d)).is_err());
+    let (mut i, mut j) = (held.len(), got.len());
+    held.resize_with(i + j, Default::default);
+    let mut k = i + j;
+    while j > 0 {
+        k -= 1;
+        if i > 0 && held[i - 1].0 > got[j - 1].0 {
+            i -= 1;
+            held.swap(i, k);
+        } else {
+            j -= 1;
+            held[k] = core::mem::take(&mut got[j]);
+        }
+    }
+    got.len()
+}
+
 /// Family IDs numbered in the order they are first met. The numbers mean
 /// something only within the relay set one `join` builds.
 #[derive(Default)]

@@ -16,12 +16,15 @@
 
 //! Fetching the microdescriptors a consensus points at.
 
+use alloc::vec::Vec;
+
 use crate::crypto::sha256;
 use crate::directory::microdesc::{parse, pieces};
 use crate::trace;
 
 use super::batch::{batch_at, batch_count, batch_entries};
 use super::dir_job::{turn, Turn};
+use super::relays::take;
 use super::state::Manager;
 
 pub(super) struct Batch {
@@ -53,7 +56,7 @@ pub(super) fn gather_one(state: &mut Manager) -> Batch {
     let Some(body) = body else {
         return Batch { added: 0, last };
     };
-    let mut added = 0usize;
+    let mut got = Vec::new();
     for (from, to) in pieces(&body) {
         let piece = &body[from..to];
         let Ok(digest) = sha256(piece) else { continue };
@@ -63,14 +66,14 @@ pub(super) fn gather_one(state: &mut Manager) -> Batch {
         if !batch_entries(wanted, asked).iter().any(|e| e.microdesc_digest == digest) {
             continue;
         }
-        let Err(at) = state.micro.binary_search_by(|(held, _)| held.cmp(&digest)) else {
+        if state.micro.binary_search_by(|(held, _)| held.cmp(&digest)).is_ok() {
             continue;
-        };
+        }
         if let Some(micro) = parse(piece) {
-            state.micro.insert(at, (digest, micro));
-            added += 1;
+            got.push((digest, micro));
         }
     }
+    let added = take(&mut state.micro, got);
     trace::say_two(b"microdescs", added as u64, state.micro.len() as u64);
     Batch { added, last }
 }
