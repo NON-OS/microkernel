@@ -37,6 +37,10 @@ pub fn stream_transfer(
         return Err(XhciError::ControllerUnsupported);
     }
     let buf_phys = pipes.buf.phys();
+    // An IN starts on a zeroed page.
+    if dir_in {
+        pipes.buf.zero();
+    }
     let (streams, dci) = if dir_in {
         (pipes.in_streams.as_mut(), pipes.dci_in)
     } else {

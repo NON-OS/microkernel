@@ -44,6 +44,10 @@ pub fn bulk_transfer(
     if (dir_in && pipes.in_streams.is_some()) || (!dir_in && pipes.out_streams.is_some()) {
         return Err(XhciError::ControllerUnsupported);
     }
+    // An IN starts on a zeroed page.
+    if dir_in {
+        pipes.buf.zero();
+    }
     let (ring, dci) = if dir_in {
         (&mut pipes.in_ring, pipes.dci_in)
     } else {
