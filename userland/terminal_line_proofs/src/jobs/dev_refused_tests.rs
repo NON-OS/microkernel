@@ -73,8 +73,8 @@ fn a_refusal_a_grant_undoes_says_how_to_grant_it() {
     assert_eq!(
         lines,
         ["hello was refused: it wanted to use the network. To allow it, type \
-          nonos dev grant hello use the network, then nonos dev confirm with the code \
-          the console shows, and run it again."]
+          \"nonos dev grant hello use the network\", then \"nonos dev confirm\" with \
+          the code the console shows, and run it again."]
     );
     // The phrase the line names is the one `nonos dev grant` takes.
     assert_eq!(bits_of("use the network"), Some(NETWORK));
@@ -88,9 +88,9 @@ fn a_refusal_the_manifest_does_not_ask_for_says_the_line_to_add() {
     assert_eq!(
         lines,
         ["hello was refused: it wanted to use the network, which its manifest does not \
-          ask for. To allow it, add use the network to the may ask for: line of \
-          hello/app.manifest, run nonos dev build hello, then \
-          nonos dev grant hello use the network."]
+          ask for. To allow it, add \"use the network\" to the \"may ask for:\" line of \
+          hello/app.manifest, run \"nonos dev build hello\", then \
+          \"nonos dev grant hello use the network\"."]
     );
 }
 
