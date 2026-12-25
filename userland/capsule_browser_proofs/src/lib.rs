@@ -129,6 +129,7 @@ mod sidebar_mode_tests;
 mod sidebar_tests;
 mod site_data_tests;
 mod start_geom_tests;
+mod store_after_tests;
 mod svg_paint_tests;
 mod tab_turn_tests;
 mod table_pct_tests;
