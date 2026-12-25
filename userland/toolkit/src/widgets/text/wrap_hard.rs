@@ -19,7 +19,7 @@
 
 use alloc::vec::Vec;
 
-use super::clip::clip_by;
+use super::clip::prefix_by;
 use super::wrap::words;
 use crate::paint::measure_ttf;
 
@@ -38,6 +38,9 @@ pub fn wrap_hard_by(text: &str, max_w: i32, measure: impl Fn(&str) -> i32) -> Ve
         }
         lines.extend(line);
         let mut from = start;
+        if measure(&text[from..end]) > max_w {
+            crate::text::watch::cut(crate::text::watch::Kind::Broken, &text[start..end]);
+        }
         while from < end && measure(&text[from..end]) > max_w {
             let cut = from + piece(&text[from..end], max_w, &measure);
             lines.push((from, cut));
@@ -58,7 +61,7 @@ pub fn wrap_hard(text: &str, max_w: u32, px: f32) -> Vec<(usize, usize)> {
 /// The byte length of the longest prefix of `word` that fits `max_w`, or of
 /// its first char when not even that fits, so every cut moves on.
 fn piece(word: &str, max_w: i32, measure: &impl Fn(&str) -> i32) -> usize {
-    match clip_by(word, max_w, measure).len() {
+    match prefix_by(word, max_w, measure).len() {
         0 => word.chars().next().map_or(word.len(), char::len_utf8),
         kept => kept,
     }

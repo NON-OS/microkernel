@@ -31,6 +31,7 @@ pub fn truncate_by(s: &str, max_w: i32, measure: impl Fn(&str) -> i32) -> String
     if measure(s) <= max_w {
         return String::from(s);
     }
+    crate::text::watch::cut(crate::text::watch::Kind::Ellipsis, s);
     if measure(ELLIPSIS) > max_w {
         return String::new();
     }

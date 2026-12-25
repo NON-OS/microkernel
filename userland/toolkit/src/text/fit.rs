@@ -27,6 +27,7 @@ pub fn fit_end(s: &str, max_w: u32, measure: impl Fn(&str) -> u32) -> String {
     if measure(s) <= max_w {
         return String::from(s);
     }
+    super::watch::cut(super::watch::Kind::Ellipsis, s);
     let mut cut = s.len();
     while cut > 0 {
         cut = s[..cut].char_indices().next_back().map_or(0, |(i, _)| i);
