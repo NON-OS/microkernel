@@ -36,6 +36,7 @@ mod limbo_tests;
 mod mode_set_tests;
 mod mode_sweep_tests;
 mod plug_again_tests;
+mod plug_storm_tests;
 mod plug_sweep_tests;
 mod plug_tests;
 mod present_bench;

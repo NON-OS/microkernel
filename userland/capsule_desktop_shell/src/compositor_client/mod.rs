@@ -23,6 +23,7 @@ pub mod health;
 pub mod input_sources;
 pub mod lid;
 pub mod output_rects;
+pub mod output_safe;
 pub mod present_body;
 pub mod present_layer;
 pub mod scene_remove_band;

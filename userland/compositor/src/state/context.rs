@@ -59,6 +59,8 @@ pub struct Context {
     pub sw_cursor_code: u8,
     /// The host's wanted size and what was asked for (G 6).
     pub resize: crate::display::resize_rule::Resize,
+    /// The outputs whose driver lit them on a safe mode, a bit each.
+    pub safe_mode: u32,
     /// Who has the camera or the microphone on (the capture indicator).
     pub indicators: super::indicator::Indicators,
     /// The shell's choice for several outputs, and the extended canvas's

@@ -42,6 +42,7 @@ pub mod output_arrangement;
 pub mod output_layout;
 pub mod output_notice;
 pub mod output_rects;
+pub mod output_safe;
 pub mod output_scale;
 pub mod present;
 mod present_layer;

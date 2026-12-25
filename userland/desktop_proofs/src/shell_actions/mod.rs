@@ -47,6 +47,10 @@ pub mod battery_text;
 #[path = "../../../capsule_desktop_shell/src/state/indicators/heat_text.rs"]
 pub mod heat_text;
 
+// The notice that a display is on a safe mode.
+#[path = "../../../capsule_desktop_shell/src/state/display_safe.rs"]
+pub mod display_safe;
+
 // net_core's answer to whether the bound network leads past itself.
 #[path = "../../../capsule_desktop_shell/src/state/indicators/reach_reply.rs"]
 pub mod reach_reply;

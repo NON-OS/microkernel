@@ -25,6 +25,7 @@ pub mod delete_prompt;
 pub mod dialog_keys;
 pub mod disk_word;
 pub mod display_keep;
+pub mod display_safe;
 pub mod display_start;
 pub mod display_told;
 pub mod grab_rule;

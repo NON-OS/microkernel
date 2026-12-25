@@ -22,6 +22,7 @@ use nonos_libc::mk_surface_release;
 
 use super::heads::{head, prime_heads, release_heads};
 use crate::display::head_rule::{head_slot, head_step, heads_missing, heads_wanted, HeadStep};
+use crate::display::safe_rule::mark;
 use crate::display::{ops, Head};
 use crate::state::Context;
 
@@ -32,6 +33,7 @@ pub fn poll_heads(ctx: &mut Context, port: u32) -> Option<&'static str> {
         link.outputs = outputs;
         let had = ctx.own_colours();
         release_heads(&mut ctx.heads);
+        ctx.safe_mode &= 1;
         ctx.heads = prime_heads(port, outputs);
         shown_anew(ctx, had);
         return Some("outputs plugged or pulled; laid out again");
@@ -42,7 +44,9 @@ pub fn poll_heads(ctx: &mut Context, port: u32) -> Option<&'static str> {
     let mut what = None;
     for i in 0..ctx.heads.len() {
         let h = ctx.heads[i];
-        match head_step(&h, ops::state(port, h.output).ok()) {
+        let state = ops::state(port, h.output).ok();
+        ctx.safe_mode = mark(ctx.safe_mode, h.output, state.as_ref());
+        match head_step(&h, state) {
             HeadStep::Keep => continue,
             HeadStep::Repaint => {
                 (ctx.heads[i].shaped, ctx.heads[i].owed) = (false, false);

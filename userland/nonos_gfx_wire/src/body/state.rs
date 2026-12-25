@@ -26,6 +26,9 @@ pub const STATE_LEN: usize = 32;
 
 pub const SCANNING_OUT: u32 = 1 << 0;
 pub const LOST: u32 = 1 << 1;
+/// The monitor's own details (its EDID) could not be read, so the driver
+/// offers a safe mode in their place: the desktop says so.
+pub const SAFE_MODE: u32 = 1 << 2;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct State {

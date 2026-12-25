@@ -19,7 +19,9 @@
 //! flips to it at the vertical blank, then copies them into the new back
 //! as well, so both surfaces hold the whole picture and the next FLUSH
 //! needs only its own rectangles: nothing is drawn into a surface the
-//! engine is scanning out, so nothing tears.
+//! engine is scanning out, so nothing tears. A replugged output on the
+//! safe monitor names its size as the one wanted, which the compositor
+//! asks for when the size before cannot be put back.
 
 use nonos_gfx_serve::{Display, Shadow};
 use nonos_gfx_wire::errno::{EBUSY, ENXIO, ETIMEDOUT};
@@ -31,6 +33,7 @@ use super::direct::{leave, own_stride};
 use super::frames::Frames;
 use super::intel::{Intel, FLIP_US};
 use super::modes::modes;
+use super::monitor_safe::SAFE_SIZE;
 use super::plug::Plug;
 use crate::engine::access::{Clock, Mmio, Until};
 use crate::engine::irq_regs::irq_regs;
@@ -49,7 +52,11 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Display for Intel<M, F, C, P> {
         let flags = self.health(output)?;
         let h = self.head(output)?;
         let (width, height, generation) = (h.scan.width, h.scan.height, h.generation);
-        Ok(State { generation, width, height, flags, ..State::default() })
+        let safe = h.plug == Plug::Back && h.modeset.is_some_and(|ms| ms.monitor.is_safe());
+        let (hint_width, hint_height) = if safe { SAFE_SIZE } else { (0, 0) };
+        let st =
+            State { generation, width, height, hint_width, hint_height, flags, ..State::default() };
+        Ok(st)
     }
 
     fn set_mode(&mut self, output: u16, w: u32, h: u32, shadow: &Shadow) -> Result<(), Errno> {

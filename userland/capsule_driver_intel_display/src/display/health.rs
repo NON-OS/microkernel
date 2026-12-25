@@ -18,9 +18,10 @@
 //! the plane pointed at the front surface again, a lost DisplayPort link is
 //! trained again (`link_keep`), each answered LOST so the compositor
 //! repaints; a stopped transcoder stays LOST, not scanning out. A pulled
-//! output is dark (no flags) and one plugged back LOST (`plug`).
+//! output is dark (no flags) and one plugged back LOST (`plug`). A lit or
+//! replugged output on the safe monitor (`monitor_safe`) says SAFE_MODE too.
 
-use nonos_gfx_wire::body::state::{LOST, SCANNING_OUT};
+use nonos_gfx_wire::body::state::{LOST, SAFE_MODE, SCANNING_OUT};
 use nonos_gfx_wire::errno::ENXIO;
 use nonos_gfx_wire::Errno;
 
@@ -60,6 +61,8 @@ impl<M: Mmio, F: Frames, C: Clock, P: Park> Intel<M, F, C, P> {
                 }
             },
         };
+        let safe = h.plug != Plug::Out && h.modeset.is_some_and(|ms| ms.monitor.is_safe());
+        let flags = if safe { flags | SAFE_MODE } else { flags };
         if flags != h.flags || flags & LOST != 0 {
             h.generation = h.generation.wrapping_add(1);
         }

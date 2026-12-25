@@ -66,6 +66,8 @@ pub mod poll_rule;
 pub mod resize_rule;
 #[path = "../../../compositor/src/display/return_rule.rs"]
 pub mod return_rule;
+#[path = "../../../compositor/src/display/safe_rule.rs"]
+pub mod safe_rule;
 #[path = "../../../compositor/src/display/scale_rule.rs"]
 pub mod scale_rule;
 #[path = "../../../compositor/src/display/screenshot_rule.rs"]
