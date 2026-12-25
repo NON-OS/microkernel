@@ -51,8 +51,9 @@ pub fn walk<F: FnMut(u32, u32, Item)>(state: &State, mut f: F) {
         let mut ry = y + head_h(state, b);
         for (ri, r) in b.rows.iter().enumerate() {
             let Some((n, item, h)) = list_of(state, r) else {
-                f(ry, row_h(r), Item::Row(bi, ri));
-                ry += row_h(r);
+                let h = row_h(state, r);
+                f(ry, h, Item::Row(bi, ri));
+                ry += h;
                 continue;
             };
             for i in 0..n {

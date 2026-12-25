@@ -20,19 +20,30 @@ use crate::settings::state::State;
 use super::field_note::note_of;
 use super::metrics::metrics;
 use super::note_wrap;
+use super::row;
 use super::walk_list::list_of;
 
 pub fn head_h(state: &State, b: &Block) -> u32 {
     b.note.map_or(metrics().card_head_h, |n| note_wrap::head_h(n, state.win_w))
 }
 
-pub fn row_h(r: &Row) -> u32 {
+/// How tall row `r` stands: its band, or its wrapped lines at the card's
+/// width when they are taller, at a large text size.
+pub fn row_h(state: &State, r: &Row) -> u32 {
     let m = metrics();
-    match r {
+    let band = match r {
         Row::Field(f) if note_of(*f).is_some() => m.row_note_h,
         Row::Live(_, Live::AudioOutput | Live::NymCover | Live::Clock) => m.row_note_h,
         _ => m.row_h,
-    }
+    };
+    band.max(row::height(state, r, card_w(state.win_w)))
+}
+
+/// How wide a card is in a window `win_w` wide: the pane, less its pad each
+/// side, as the painter lays it out.
+pub fn card_w(win_w: u32) -> u32 {
+    let m = metrics();
+    win_w.saturating_sub(m.sidebar_w + m.pane_pad_x * 2)
 }
 
 pub fn network_rows(state: &State) -> usize {
@@ -58,6 +69,7 @@ pub fn sent_rows(state: &State) -> usize {
 }
 
 pub fn block_h(state: &State, b: &Block) -> u32 {
-    let rows = b.rows.iter().map(|r| list_of(state, r).map_or(row_h(r), |l| l.2 * l.0 as u32));
+    let rows =
+        b.rows.iter().map(|r| list_of(state, r).map_or(row_h(state, r), |l| l.2 * l.0 as u32));
     head_h(state, b) + rows.sum::<u32>()
 }
