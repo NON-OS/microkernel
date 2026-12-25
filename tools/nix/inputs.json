@@ -1569,6 +1569,7 @@
    "userland/capsule_net_anon/src/manager/body_step.rs",
    "userland/capsule_net_anon/src/manager/cert_rule.rs",
    "userland/capsule_net_anon/src/manager/dir_job/reading.rs",
+   "userland/capsule_net_anon/src/manager/dir_micro.rs",
    "userland/capsule_net_anon/src/manager/dir_tick.rs",
    "userland/capsule_net_anon/src/manager/guard_rule.rs",
    "userland/capsule_net_anon/src/manager/link_tick.rs",
