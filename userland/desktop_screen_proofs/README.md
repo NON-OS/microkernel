@@ -25,7 +25,7 @@ The menus and the power-off prompt of the desktop, drawn on the host through the
 | The third menubar menu opens under its own title | [`desktop.rs:126`](tests/screens/desktop.rs#L126 "desktop_02_third_menu") |
 | A right click on the desk opens its menu where it was clicked | [`desktop.rs:127`](tests/screens/desktop.rs#L127 "desktop_03_desk_menu") |
 | Power off asks first, and says that memory is wiped | [`desktop.rs:128`](tests/screens/desktop.rs#L128 "desktop_04_power_off") |
-| At the largest Text size a battery at 8% with the charger out shows "8%" in the warning colour, and its tooltip says "Battery 8%, low: plug in the charger" whole | [`desktop.rs:69`](tests/screens/desktop.rs#L69 "desktop_05_battery_tip_low_largest") |
+| At the largest Text size a battery at 8% with the charger out and a rate held shows "8% 25 min left" in the warning colour, and its tooltip says "Battery 8%, low: plug in the charger" whole | [`desktop.rs:69`](tests/screens/desktop.rs#L69 "desktop_05_battery_tip_low_largest") |
 | At the usual size a charging battery shows "57% Charging", and its tooltip says "Battery 57%, charging" | [`desktop.rs:70`](tests/screens/desktop.rs#L70 "desktop_06_battery_tip_charging") |
 | At the largest Text size on every canvas, every line the battery can be said in is whole in the bar's tooltip and fits the lock screen's width | [`desktop.rs:100`](tests/screens/desktop.rs#L100 "every_battery_line_is_whole") |
 | With fifty windows open, after four presses of Alt+Tab, the switcher rings the fifth and says under its row "Music  5 of 50", at the usual size and at the largest, where its cells grow so each name reads whole | [`main.rs:67`](tests/switch/main.rs#L67 "desktop_07_switch_fifty") |

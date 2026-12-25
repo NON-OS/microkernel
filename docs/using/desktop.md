@@ -26,9 +26,9 @@ The bar runs across the top of the screen and stays there, even over a full-scre
 - Apps may put short text labels in the tray, just left of the status area. Labels that do not fit are counted as `+N`.
 - The clock follows the time zone and the 24-hour switch in [Settings](settings.md).
 
-The battery label shows the charge the ACPI service read, as `57%` or `57% Charging`; it reads `No battery` when the firmware declares none, and `Battery status unavailable` when there is a battery whose charge cannot be read. It never shows a number the firmware did not give.
+The battery label shows the charge the ACPI service read, as `57%` or `57% Charging`. On its battery it adds the time left once the battery's rate has held steady for two minutes, as `57% 1 h 40 min left`, and `57% Calculating` until then; with no rate from the firmware it shows the charge alone; it reads `No battery` when the firmware declares none, and `Battery status unavailable` when there is a battery whose charge cannot be read. It never shows a number the firmware did not give.
 
-Point at the battery icon and its tooltip says the charge and the time left in plain words: `Battery 57%, about 1 hour 40 minutes left`, `Battery 57%, charging, full in about 40 minutes`, or `Battery 8%, about 25 minutes left, low: plug in the charger`. The time is rounded, to five minutes under an hour and to ten above it, and `less than 5 minutes` at the end. When the firmware gives no rate, or two batteries are in use at once, the tooltip says `time left unknown` or `time to full unknown` instead of a guess.
+Point at the battery icon and its tooltip says the charge and the time left in plain words: `Battery 57%, about 1 hour 40 minutes left`, `Battery 57%, charging, full in about 40 minutes`, or `Battery 8%, about 25 minutes left, low: plug in the charger`. The time is rounded, to five minutes under an hour and to ten above it, and `less than 5 minutes` at the end. While the rate has not held for two minutes the tooltip says `calculating the time left` (or `calculating the time to full`). When the firmware gives no rate, or two batteries are in use at once, the tooltip says `time left unknown` or `time to full unknown` instead of a guess.
 
 ## Opening apps
 

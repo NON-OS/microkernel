@@ -31,7 +31,9 @@ pub const AC_ONLINE: u64 = 1 << 11;
 pub const AC_KNOWN: u64 = 1 << 12;
 /// The bits above, then bit 13, set when bits 16-31 hold the minutes left
 /// (until empty while discharging, until full while charging; clear when
-/// firmware gives no rate, or more than one battery is moving), then bit
+/// firmware gives no rate, or more than one battery is moving, with bits
+/// 16-31 then all set while a rate given has not held long enough for a
+/// time, capsule_acpi power/steady.rs), then bit
 /// 14, set when a battery gave a value no battery has (the charge is then
 /// unknown and no minutes are given). Then the machine's heat: bit 15, set
 /// when a thermal zone is at or past a mark, and bits 32-39, its degrees
