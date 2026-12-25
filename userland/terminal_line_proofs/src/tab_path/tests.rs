@@ -17,17 +17,17 @@
 use super::complete_path::{children, extension, offer, split};
 use super::resolve::resolve;
 
-/// A vfs listing of the home folder: everything under it, at any depth,
+/// A vfs listing of a working folder: everything under it, at any depth,
 /// with a folder named by what it holds and once as itself.
 const HOME: &[&str] = &[
-    "/home/nonos/notes.txt",
-    "/home/nonos/notebook.md",
-    "/home/nonos/docs/",
-    "/home/nonos/docs/a.txt",
-    "/home/nonos/docs/deep/c.txt",
-    "/home/nonos/.profile",
-    "/home/nonos/music/song.ogg",
-    "/home/nonosX/stray",
+    "/work/notes.txt",
+    "/work/notebook.md",
+    "/work/docs/",
+    "/work/docs/a.txt",
+    "/work/docs/deep/c.txt",
+    "/work/.profile",
+    "/work/music/song.ogg",
+    "/workX/stray",
 ];
 
 fn names(dir: &str) -> Vec<String> {
@@ -37,12 +37,12 @@ fn names(dir: &str) -> Vec<String> {
         .collect()
 }
 
-/// The line after Tab on `typed` in the home folder.
+/// The line after Tab on `typed` in the working folder.
 fn tab(typed: &str) -> (String, Vec<String>) {
     let line = typed.as_bytes();
     let start = line.iter().rposition(|&b| b == b' ').map_or(0, |i| i + 1);
     let word = &line[start..];
-    let dir = resolve(b"/home/nonos", split(word).0);
+    let dir = resolve(b"/work", split(word).0);
     let o = offer(word, &children(&dir, HOME));
     let ext = extension(word, &o.words);
     let shown = if ext.is_empty() && o.words.len() > 1 { o.shown } else { Vec::new() };
@@ -60,10 +60,10 @@ fn a_word_splits_at_its_last_slash() {
 
 #[test]
 fn a_folder_offers_its_own_names_once_folders_with_a_slash() {
-    assert_eq!(names("/home/nonos"), ["notes.txt", "notebook.md", "docs/", ".profile", "music/"]);
-    assert_eq!(names("/home/nonos/"), names("/home/nonos"));
-    assert_eq!(names("/home/nonos/docs"), ["a.txt", "deep/"]);
-    assert!(names("/home/nonos/none").is_empty());
+    assert_eq!(names("/work"), ["notes.txt", "notebook.md", "docs/", ".profile", "music/"]);
+    assert_eq!(names("/work/"), names("/work"));
+    assert_eq!(names("/work/docs"), ["a.txt", "deep/"]);
+    assert!(names("/work/none").is_empty());
 }
 
 #[test]
@@ -95,11 +95,11 @@ fn an_empty_word_offers_the_working_folder_and_hides_dot_names() {
 
 #[test]
 fn a_word_outside_the_working_folder_looks_where_it_points() {
-    assert_eq!(tab("cat ../nonos/notes.").0, "cat ../nonos/notes.txt ");
-    assert_eq!(tab("cat /home/nonos/mu").0, "cat /home/nonos/music/");
+    assert_eq!(tab("cat ../work/notes.").0, "cat ../work/notes.txt ");
+    assert_eq!(tab("cat /work/mu").0, "cat /work/music/");
     assert_eq!(tab("cat ./do").0, "cat ./docs/");
-    let (line, _) = tab("cat /home/no");
-    assert_eq!(line, "cat /home/nonos", "two folders begin so: nonos and nonosX");
+    let (line, _) = tab("cat /wo");
+    assert_eq!(line, "cat /work", "two folders begin so: work and workX");
 }
 
 /// The Terminal's Tab takes its file names from these, by the folder the
