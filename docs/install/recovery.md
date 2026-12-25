@@ -59,7 +59,7 @@ This erases the old store and data volume. If the stick itself is refused, the s
 ## Where this comes from
 
 - Start Recovery
-  - A USB stick that carries NONOS comes first: `ORDER` in `src/hardware/block_device/select.rs:39-48`.
+  - The disk the loader was read from is kept, and no other NONOS disk in its place when the loader came through USB or read the store from that disk: `selected` in [`src/hardware/block_device/select.rs:33-45`](../../src/hardware/block_device/select.rs#L33-L45 "selected"), and `settle` in [`src/hardware/block_device/settle.rs:33-50`](../../src/hardware/block_device/settle.rs#L33-L50 "settle").
   - The loader ran the profile checks, and the kernel changes what it starts: `BootProfile` in [`src/boot/handoff/api/profile.rs:25-33`](../../src/boot/handoff/api/profile.rs#L25-L33 "BootProfile").
 - What runs
   - No network driver or service starts: `refused` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:35-40`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L35-L40 "refused").

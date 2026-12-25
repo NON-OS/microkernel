@@ -6,7 +6,7 @@ accepts.
 
 ## How a disk becomes the NONOS disk
 
-The kernel block layer asks the drivers in a fixed order and keeps the first disk that carries NONOS: a USB stick first, then NVMe, then SATA or eMMC, then virtio-blk (`src/hardware/block_device/select.rs:39-48`, `ORDER`). The firmware does not tell the kernel which disk it booted, so this order stands in for that answer. A stick goes first because a person who boots from a stick keeps the state of that boot on it.
+The kernel block layer keeps the disk whose partition table holds the partition the loader was read from, as the loader recorded it ([`src/hardware/block_device/select.rs:33-45`](../../../src/hardware/block_device/select.rs#L33-L45 "selected"), `selected`). It asks the drivers in turn, the stick, NVMe, SATA, the block-wire drivers, then each virtio-blk instance ([`src/hardware/block_device/boot_groups.rs:17-19`](../../../src/hardware/block_device/boot_groups.rs#L17-L19 "NVMe")), and on a boot through USB it asks only sticks, otherwise only the other disks ([`src/hardware/block_device/boot_rule.rs:26-28`](../../../src/hardware/block_device/boot_rule.rs#L26-L28 "asks"), `asks`). When no disk holds that partition, another NONOS disk is kept only when the loader neither came through USB nor read the store from the disk it named; otherwise nothing is kept and the copy the loader holds answers reads ([`src/hardware/block_device/settle.rs:33-50`](../../../src/hardware/block_device/settle.rs#L33-L50 "settle"), `settle`).
 
 The cost falls on machines with an xHCI controller: every disk waits while `driver.usb_msc0` looks for a stick. With no stick plugged in, that look ends once the ports have had 1.5 s to report a device (`userland/capsule_driver_usb_msc/src/scan/scanner.rs:38-44`, `SETTLE_MS`).
 
