@@ -28,9 +28,9 @@ use files_screen_proofs::fm::copy_job::{
     begin, fits, size_words, CopyJob, Sink, Source, Step, CANCELLED, CHUNK, COPIED, LARGE, NO_ROOM,
     PER_TICK,
 };
-use files_screen_proofs::fm::full_words::FULL;
+use files_screen_proofs::fm::full_words::{CAN_ONLY_READ, FULL, LOST, UNREAD, WRITE_STOPPED};
 use files_screen_proofs::fm::undo::{Op, UndoStack};
-use nonos_app_skeleton::clients::vfs::NO_SPACE;
+use nonos_app_skeleton::clients::vfs::{NO_SPACE, READ_ONLY};
 
 const GB: u64 = 1024 * 1024 * 1024;
 const MB: u64 = 1024 * 1024;
@@ -73,10 +73,15 @@ struct Landed {
 struct FakeSink {
     disk: Rc<RefCell<Landed>>,
     room: u64,
+    /// Every write refused with this, as by a disk that stopped taking them.
+    refuse: Option<&'static str>,
 }
 
 impl Sink for FakeSink {
     fn append(&mut self, data: &[u8]) -> Result<(), &'static str> {
+        if let Some(e) = self.refuse {
+            return Err(e);
+        }
         let mut disk = self.disk.borrow_mut();
         if disk.bytes.len() as u64 + data.len() as u64 > self.room {
             return Err(NO_SPACE);
@@ -95,7 +100,7 @@ impl Sink for FakeSink {
 
 fn sink(room: u64) -> (FakeSink, Rc<RefCell<Landed>>) {
     let disk = Rc::new(RefCell::new(Landed { made: true, ..Landed::default() }));
-    (FakeSink { disk: disk.clone(), room }, disk)
+    (FakeSink { disk: disk.clone(), room, refuse: None }, disk)
 }
 
 fn job(len: u64, room: u64) -> (CopyJob<FakeSource, FakeSink>, Rc<RefCell<Landed>>) {
@@ -178,7 +183,7 @@ fn a_source_that_stops_answering_keeps_no_part() {
     let src = FakeSource { len: 16 * MB, at: 0, fail_at: Some(3 * MB) };
     let mut j = CopyJob::new(src, k, 16 * MB, "/docs/film.mkv".into());
     assert_eq!(j.step(PER_TICK), Step::Going);
-    assert_eq!(j.step(PER_TICK), Step::Failed("vfs read failed"));
+    assert_eq!(j.step(PER_TICK), Step::Lost("vfs read failed"));
     assert!(disk.borrow().removed && disk.borrow().bytes.is_empty());
 }
 
@@ -255,4 +260,61 @@ fn only_one_large_file_copied_goes_a_slice_at_a_time() {
     let two = [clip("/a/film.mkv", false, false), clip("/a/b.mkv", false, false)];
     assert_eq!(streamed(&two, big), None);
     assert_eq!(streamed(&[clip("/a/gone", false, false)], |_| None), None);
+}
+
+/// Run `job` on the ticks to its end: the status it ends with.
+fn run(job: CopyJob<FakeSource, FakeSink>) -> (&'static [u8], UndoStack) {
+    let mut running = Some(job);
+    let (mut status, mut undo): (&'static [u8], _) = (b"", UndoStack::default());
+    while running.is_some() {
+        assert!(tick_copy(&mut running, PER_TICK, &mut status, &mut undo));
+    }
+    (status, undo)
+}
+
+#[test]
+fn a_stick_pulled_out_mid_copy_is_said_plainly_and_keeps_no_part() {
+    // The file's drive stops answering 5 MiB in, as a stick pulled out does.
+    let (k, disk) = sink(u64::MAX);
+    let src = FakeSource { len: 64 * MB, at: 0, fail_at: Some(5 * MB) };
+    let (status, undo) = run(CopyJob::new(src, k, 64 * MB, "/docs/film.mkv".into()));
+    assert_eq!(status, LOST);
+    assert!(undo.is_empty(), "nothing to undo where nothing was kept");
+    assert!(disk.borrow().removed && disk.borrow().bytes.is_empty());
+    assert!(!status.starts_with(b"vfs"), "the words are the client's, not a person's");
+}
+
+#[test]
+fn a_write_refused_for_no_named_reason_is_said_plainly_and_keeps_no_part() {
+    let disk = Rc::new(RefCell::new(Landed { made: true, ..Landed::default() }));
+    let k = FakeSink { disk: disk.clone(), room: u64::MAX, refuse: Some("vfs write failed") };
+    let (status, _) = run(CopyJob::new(FakeSource::new(LARGE), k, LARGE, "/docs/f".into()));
+    assert_eq!(status, WRITE_STOPPED);
+    assert!(disk.borrow().removed && disk.borrow().bytes.is_empty());
+    // A disk turned read only under the copy is said as one.
+    let disk = Rc::new(RefCell::new(Landed { made: true, ..Landed::default() }));
+    let k = FakeSink { disk: disk.clone(), room: u64::MAX, refuse: Some(READ_ONLY) };
+    let (status, _) = run(CopyJob::new(FakeSource::new(LARGE), k, LARGE, "/docs/f".into()));
+    assert_eq!(status, CAN_ONLY_READ);
+    assert!(disk.borrow().removed);
+}
+
+#[test]
+fn a_copy_to_a_read_only_disk_or_of_a_file_that_will_not_open_makes_nothing() {
+    let made = RefCell::new(false);
+    let to_ro: Result<CopyJob<FakeSource, FakeSink>, _> =
+        begin(LARGE, None, "/pkg/f".into(), || Ok(FakeSource::new(LARGE)), || Err(READ_ONLY));
+    assert_eq!(to_ro.err(), Some(CAN_ONLY_READ));
+    let gone: Result<CopyJob<FakeSource, FakeSink>, _> = begin(
+        LARGE,
+        None,
+        "/docs/f".into(),
+        || Err("vfs open failed"),
+        || {
+            *made.borrow_mut() = true;
+            Ok(sink(u64::MAX).0)
+        },
+    );
+    assert_eq!(gone.err(), Some(UNREAD));
+    assert!(!*made.borrow(), "nothing was made for a file that would not open");
 }

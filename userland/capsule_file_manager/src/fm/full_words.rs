@@ -32,6 +32,15 @@ pub const CAN_ONLY_READ: &[u8] = b"This disk can only be read";
 /// Some of several writes did not fit.
 pub const SOME_FULL: &[u8] =
     b"Some items could not be done: the disk is full; delete files to make room";
+/// A copy whose source stopped answering, as a file on a drive pulled out
+/// does: the part made is gone.
+pub const LOST: &[u8] = b"The copy stopped: the file could no longer be read, so nothing was kept";
+/// A copy whose source would not open: nothing was made.
+pub const UNREAD: &[u8] = b"The file could not be read, so nothing was copied";
+/// A copy whose write the disk refused, for no reason Files has words for:
+/// the part made is gone.
+pub const WRITE_STOPPED: &[u8] =
+    b"The copy stopped: the disk refused the write, so nothing was kept";
 /// Some of several writes went to a disk served read only.
 pub const SOME_CAN_ONLY_READ: &[u8] = b"Some items could not be done: this disk can only be read";
 
@@ -43,6 +52,17 @@ pub fn no_space(err: &str) -> bool {
 /// Whether `err`, a vfs client's refusal, is a disk served read only.
 pub fn read_only(err: &str) -> bool {
     err == READ_ONLY
+}
+
+/// The status for a large copy's write refused with `err`: a full or
+/// read-only disk said as such, the client's own words for a refusal it
+/// names (as "already exists") kept, and a call that failed in the client
+/// ("vfs ...") as WRITE_STOPPED.
+pub fn copy_said(err: &'static str) -> &'static [u8] {
+    match said(err) {
+        words if err.starts_with("vfs ") && words == err.as_bytes() => WRITE_STOPPED,
+        words => words,
+    }
 }
 
 /// The status for a single write refused with `err`.

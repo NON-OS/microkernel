@@ -18,7 +18,9 @@
 //! one: each entry costs its bytes and one more against the room left, a
 //! copy is made whole or not at all, a rename replaces a file, and a write
 //! that fails leaves no file (the client's `write_new`). One tree may be
-//! served read only, as the tools partition is.
+//! served read only, as the tools partition is, and one may be a second
+//! drive with no room left: a move into it from elsewhere needs room there,
+//! as a move from one drive to another does.
 
 use std::collections::BTreeMap;
 
@@ -33,6 +35,8 @@ pub struct FakeDisk {
     pub modes: BTreeMap<String, u16>,
     pub room: usize,
     pub read_only: Option<&'static str>,
+    /// A second drive, holding this tree, with no room left.
+    pub full: Option<&'static str>,
 }
 
 fn cost(kept: &Kept) -> usize {
@@ -49,7 +53,13 @@ fn within(path: &str, root: &str) -> bool {
 
 impl FakeDisk {
     pub fn new(room: usize) -> Self {
-        FakeDisk { entries: BTreeMap::new(), modes: BTreeMap::new(), room, read_only: None }
+        FakeDisk {
+            entries: BTreeMap::new(),
+            modes: BTreeMap::new(),
+            room,
+            read_only: None,
+            full: None,
+        }
     }
 
     /// `path` holding `data`, made without spending room.
@@ -66,6 +76,15 @@ impl FakeDisk {
     pub fn serving_read_only(mut self, root: &'static str) -> Self {
         self.read_only = Some(root);
         self
+    }
+
+    pub fn with_full_drive(mut self, root: &'static str) -> Self {
+        self.full = Some(root);
+        self
+    }
+
+    fn on_full(&self, path: &str) -> bool {
+        self.full.is_some_and(|root| within(path, root))
     }
 
     pub fn bytes(&self, path: &str) -> Option<&[u8]> {
@@ -91,7 +110,7 @@ impl FakeDisk {
 
     fn spend(&mut self, made: &[(String, Kept)]) -> Said {
         let need: usize = made.iter().map(|(_, k)| cost(k)).sum();
-        if need > self.room {
+        if need > self.room || made.iter().any(|(name, _)| self.on_full(name)) {
             return Err(NO_SPACE);
         }
         self.room -= need;
@@ -132,6 +151,9 @@ impl Disk for FakeDisk {
         self.refuses(&new)?;
         if !self.has(&old) {
             return Err("not found");
+        }
+        if self.on_full(&new) && !self.on_full(&old) {
+            return Err(NO_SPACE);
         }
         self.drop_tree(&new);
         for (name, kept) in self.tree(&old) {

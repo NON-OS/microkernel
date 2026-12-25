@@ -211,3 +211,61 @@ fn tags_that_fit_replace_the_file_whole_and_leave_nothing_beside() {
     assert_eq!(disk.bytes(TAGS), Some(&s.tags.to_blob()[..]));
     assert!(!disk.has(STAGED));
 }
+
+fn cut(path: &str) -> Clip {
+    Clip { path: path.into(), is_dir: false, cut: true }
+}
+
+/// A store at /docs beside a second drive at /stick with no room left, and
+/// the tools tree /pkg served read only.
+fn two_drives() -> FakeDisk {
+    FakeDisk::new(1 << 20)
+        .with("/docs/a.txt", b"aaaa")
+        .with("/docs/b.txt", b"bbbb")
+        .with("/pkg/tool.bin", b"tool")
+        .with_full_drive("/stick")
+        .serving_read_only("/pkg")
+}
+
+#[test]
+fn a_copy_or_a_move_to_a_full_drive_says_full_and_leaves_the_source() {
+    for clips in [vec![clip("/docs/a.txt")], vec![cut("/docs/a.txt")]] {
+        let mut disk = two_drives();
+        let mut s = showing("/stick/", &[]);
+        s.clipboard = clips;
+        assert_eq!(paste_on(&mut disk, &mut s), FULL);
+        assert!(!disk.has("/stick/a.txt"), "no part of it is on the full drive");
+        assert_eq!(disk.bytes("/docs/a.txt"), Some(&b"aaaa"[..]), "the source is as it was");
+        assert!(s.undo.is_empty());
+    }
+}
+
+#[test]
+fn a_move_into_or_out_of_a_read_only_drive_leaves_the_source() {
+    let mut disk = two_drives();
+    let mut s = showing("/pkg/", &[]);
+    s.clipboard = vec![cut("/docs/a.txt")];
+    assert_eq!(paste_on(&mut disk, &mut s), CAN_ONLY_READ);
+    assert!(!disk.has("/pkg/a.txt"));
+    assert_eq!(disk.bytes("/docs/a.txt"), Some(&b"aaaa"[..]));
+    let mut s = showing("/docs/", &[]);
+    s.clipboard = vec![cut("/pkg/tool.bin")];
+    assert_eq!(paste_on(&mut disk, &mut s), CAN_ONLY_READ);
+    assert!(!disk.has("/docs/tool.bin"));
+    assert_eq!(disk.bytes("/pkg/tool.bin"), Some(&b"tool"[..]), "the read-only file stays");
+    // A copy out of the read-only drive is a read, and is made.
+    s.clipboard = vec![clip("/pkg/tool.bin")];
+    assert_eq!(paste_on(&mut disk, &mut s), b"pasted");
+    assert_eq!(disk.bytes("/docs/tool.bin"), Some(&b"tool"[..]));
+}
+
+#[test]
+fn a_move_of_several_where_one_is_read_only_moves_the_rest_and_says_so() {
+    let mut disk = two_drives();
+    let mut s = showing("/docs/sub/", &[]);
+    s.clipboard = vec![cut("/pkg/tool.bin"), cut("/docs/b.txt")];
+    assert_eq!(paste_on(&mut disk, &mut s), SOME_CAN_ONLY_READ);
+    assert_eq!(disk.bytes("/pkg/tool.bin"), Some(&b"tool"[..]));
+    assert_eq!(disk.bytes("/docs/sub/b.txt"), Some(&b"bbbb"[..]));
+    assert!(!disk.has("/docs/b.txt"), "the one that could move moved whole");
+}
