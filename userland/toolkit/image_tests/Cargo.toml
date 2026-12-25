@@ -22,3 +22,10 @@ nonos_toolkit = { path = "..", default-features = false }
 
 [package.metadata.nonos]
 test-lane = true
+
+# The face parser carries debug-only assertions on lengths a hostile file
+# controls; the capsules build it in release, where they are not compiled
+# and the same read is refused. The hostile tests run it as it ships. The
+# toolkit and these tests keep every assertion.
+[profile.dev.package.ttf-parser]
+debug-assertions = false

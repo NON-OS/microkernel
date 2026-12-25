@@ -1,0 +1,74 @@
+[
+ {
+  "name": "placeholder-not-painted",
+  "file": "userland/toolkit/src/image/shown.rs",
+  "old": "            paint_placeholder(out, w, h);\n",
+  "new": "",
+  "test": "",
+  "args": [
+   "--test",
+   "hostile"
+  ],
+  "crate": "userland/toolkit/image_tests"
+ },
+ {
+  "name": "placeholder-no-far-edge",
+  "file": "userland/toolkit/src/image/shown.rs",
+  "old": "let edge = x == 0 || y == 0 || x + 1 == w || y + 1 == h;",
+  "new": "let edge = x == 0 || y == 0;",
+  "test": "",
+  "args": [
+   "--test",
+   "hostile"
+  ],
+  "crate": "userland/toolkit/image_tests"
+ },
+ {
+  "name": "given-face-no-builtin",
+  "file": "userland/toolkit/src/font/ttf/given.rs",
+  "old": "        Err(_) => builtin_face(mono, false)",
+  "new": "        Err(_) => builtin_face(mono, true)",
+  "test": "",
+  "args": [
+   "--test",
+   "hostile"
+  ],
+  "crate": "userland/toolkit/image_tests"
+ },
+ {
+  "name": "png-output-size-unchecked",
+  "file": "userland/toolkit/src/image/png/decoder.rs",
+  "old": "    if w.saturating_mul(ht) > out.len() {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "hostile"
+  ],
+  "crate": "userland/toolkit/image_tests"
+ },
+ {
+  "name": "bmp-output-size-unchecked",
+  "file": "userland/toolkit/src/image/bmp/decode.rs",
+  "old": "    if count > out.len() {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "hostile"
+  ],
+  "crate": "userland/toolkit/image_tests"
+ },
+ {
+  "name": "gif-output-size-unchecked",
+  "file": "userland/toolkit/src/image/gif/decoder.rs",
+  "old": "    if count > out.len() {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "hostile"
+  ],
+  "crate": "userland/toolkit/image_tests"
+ }
+]
