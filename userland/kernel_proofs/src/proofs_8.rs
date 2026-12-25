@@ -46,6 +46,12 @@ pub mod serial_line;
 // CPUID is x86_64 alone, so its proofs are too.
 #[path = "block_slow/mod.rs"]
 pub mod block_slow;
+/// The capability core of the target object model: one pure step.
+#[path = "cap_core/mod.rs"]
+pub mod cap_core;
+/// IPC under one flooding sender on one core.
+#[path = "ipc_fair/mod.rs"]
+pub mod ipc_fair;
 /// The trip lock (L81b): rows, rule table and world model.
 #[path = "pending_run/mod.rs"]
 pub mod pending_run;
@@ -74,6 +80,3 @@ pub mod usable_runs;
 pub mod virtio_rng_ring;
 #[path = "volume_kill/mod.rs"]
 pub mod volume_kill;
-/// The capability core of the target object model: one pure step.
-#[path = "cap_core/mod.rs"]
-pub mod cap_core;
