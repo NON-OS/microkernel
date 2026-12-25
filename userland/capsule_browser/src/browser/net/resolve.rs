@@ -27,6 +27,9 @@ use crate::browser::fetch::Resolved;
 
 /* net.dns's E_TIMEOUT: no upstream server answered it within its deadline. */
 const NO_UPSTREAM: u16 = 6;
+/* net.dns's E_SERVFAIL: the server answered with a refusal or a failure
+ * (any code but NXDOMAIN), or with nothing it could read. */
+const SERVER_FAILED: u16 = 8;
 
 /* One RESOLVE_A answers in a round trip or two; this bounds a slow one. */
 const RESOLVE_MS: u64 = 2000;
@@ -57,7 +60,10 @@ pub fn resolve(host: &str) -> Resolved {
         /* No upstream server answered net.dns (its E_TIMEOUT): no name will
          * resolve, so it is said as the network, not the spelling. */
         Err(Fault::Status(NO_UPSTREAM)) => Resolved::NoDns,
-        /* A name that does not exist, or a resolver that failed for it. */
+        /* The server would not answer for the name: said as the server's,
+         * not as the spelling. */
+        Err(Fault::Status(SERVER_FAILED)) => Resolved::Refused,
+        /* A name that does not exist. */
         Ok(_) | Err(Fault::Status(_)) => Resolved::Unknown,
         Err(Fault::Lost | Fault::Garbled) => Resolved::Unavailable,
     }

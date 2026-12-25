@@ -55,7 +55,10 @@ impl Network {
     /// Why a request was refused when the service is not registered.
     pub fn absent(self) -> &'static str {
         match self {
-            Network::Direct => "net.sockets is not running, so there is no direct network.",
+            Network::Direct => {
+                "net.sockets is not running, so there is no direct network. Try again in a \
+                 moment; if it keeps happening, restart this computer."
+            }
             Network::Nym => {
                 "The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing \
                  was sent. Choose another network in the browser's settings, or try again once \

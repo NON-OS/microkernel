@@ -27,6 +27,8 @@ use crate::browser::net::parse_ipv4;
 /// back, so it is said as the network, never as the spelling, and not tried
 /// again at once (net.sockets refuses lookups for a few seconds after one).
 pub(in crate::browser::fetch) const NO_DNS: &str = "dns unreachable";
+/* The DNS server refused or failed the lookup (Resolved::Refused). */
+pub(in crate::browser::fetch) const DNS_REFUSED: &str = "dns refused";
 
 /// Move a connecting fetch on as far as it can go without waiting.
 pub(in crate::browser::fetch) fn connect<W: Wire>(w: &mut W, f: &mut Fetch) {
@@ -70,6 +72,7 @@ fn address<W: Wire>(w: &mut W, f: &mut Fetch) -> Option<[u8; 4]> {
         (_, Some(Ok(()))) => connected(f),
         (Resolved::NoDns, _) | (_, Some(Err(HostFail::NoDns))) => f.stop(NO_DNS),
         (Resolved::Unknown, _) => f.stop("dns failed"),
+        (Resolved::Refused, _) => f.stop(DNS_REFUSED),
         _ => f.stop("connect failed"),
     }
     None
