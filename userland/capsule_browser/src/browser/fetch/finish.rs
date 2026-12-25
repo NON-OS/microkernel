@@ -17,6 +17,7 @@
 use crate::browser::fetch::{redirect, render_error};
 use crate::browser::http;
 use crate::browser::http::response::ContentKind;
+use crate::browser::mem_room::page_refused;
 use crate::browser::omnibox::{should_commit, Change};
 use crate::browser::shell::downloads::received;
 use crate::browser::state::{State, View};
@@ -37,6 +38,14 @@ pub(super) fn finish(state: &mut State, raw: &[u8], suppress: bool) {
                 }
             }
             state.redirect_count = 0;
+            /* A page that would not fit in the memory left is refused in
+             * words before any of it is built. */
+            let text = matches!(resp.content_kind, ContentKind::Html | ContentKind::Text);
+            let room = crate::browser::mem_room::room_now();
+            if let Some(why) = page_refused(resp.body.len(), room).filter(|_| text) {
+                state.status = why.clone();
+                return refuse(state, &why);
+            }
             /* The page takes its history entry before its scripts run, so
              * an inline history.length or history.back() is counted from
              * this page and not the one before it. */
@@ -53,19 +62,22 @@ pub(super) fn finish(state: &mut State, raw: &[u8], suppress: bool) {
         None => {
             state.redirect_count = 0;
             state.status = alloc::format!("bad resp raw={}", raw.len());
-            state.document = Some(render_error::render_error(
-                &super::incomplete::incomplete(raw),
-                state.css_viewport().0,
-            ));
-            state.box_doc = None;
-            state.page_dom = None;
-            state.engine = None;
-            state.title.clear();
-            let target = state.ui.last_target.clone();
-            state.ui.current_url = target.clone();
-            state.show_url(&target);
-            state.mark(Change::Full);
+            refuse(state, &super::incomplete::incomplete(raw));
         }
     }
+    state.view = View::Page;
+}
+
+/* The page shown instead of a response that is not shown, saying why. */
+fn refuse(state: &mut State, why: &str) {
+    state.document = Some(render_error::render_error(why, state.css_viewport().0));
+    state.box_doc = None;
+    state.page_dom = None;
+    state.engine = None;
+    state.title.clear();
+    let target = state.ui.last_target.clone();
+    state.ui.current_url = target.clone();
+    state.show_url(&target);
+    state.mark(Change::Full);
     state.view = View::Page;
 }
