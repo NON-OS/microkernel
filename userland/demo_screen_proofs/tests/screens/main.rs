@@ -59,6 +59,7 @@ mod terminal_history;
 mod terminal_placed;
 mod terminal_ps;
 mod terminal_refused;
+mod terminal_scrollback;
 mod terminal_shots;
 mod terminal_tabs;
 mod wallpaper_mount;

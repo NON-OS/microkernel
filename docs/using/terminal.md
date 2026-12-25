@@ -61,6 +61,7 @@ The prompt reads `nonos@nonos ~/workspace/project main 1 job %`: who and where y
 | `Up`, `Down`, `Ctrl+P`, `Ctrl+N` | Walk the history. |
 | `Ctrl+R` | Search the history. Press it again for the next match. The prompt says `history` and what you typed, or `no match` when nothing holds it; then `Enter` runs nothing. `Esc` or `Ctrl+C` leaves the search and puts back the line you had. |
 | `Ctrl+L` | Empty the scrollback. |
+| `Shift+PageUp`, `Shift+PageDown` | Read back through the scrollback a page at a time, and forward again; also while a program runs ([`fg_keys.rs:44`](../../userland/capsule_terminal/src/event/fg_keys.rs#L44 "PageUp")). At the prompt `PageUp` and `PageDown` alone do the same, and typing comes back to the end. A tab keeps its last 3000 lines, in its memory only: nothing of them is written to the disk, and they are gone when the tab closes ([`dimensions.rs:22`](../../userland/capsule_terminal/src/term/dimensions.rs#L22 "3000")). |
 | `Ctrl+V`, `Ctrl+Shift+V`, `Shift+Insert` | Paste. |
 | `Ctrl+Shift+C` | Copy the selection, or the line when nothing is selected. |
 | `Ctrl+Shift+F` | Find in the scrollback. `Enter` goes to older matches, `Shift+Enter` to newer. |
