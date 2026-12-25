@@ -16,7 +16,8 @@
 
 //! The lid keys: what the lid asks of the screen (state/lid.rs), told to
 //! the compositor now and, on the clock's tick, to one that has not heard.
-//! Opening a lid that was shut says the machine stayed on.
+//! Closing the lid, and opening it after it was shut, says the screen is
+//! off and the computer keeps running.
 
 use super::launcher_request::lookup_pid;
 use crate::compositor_client::lid::lid;

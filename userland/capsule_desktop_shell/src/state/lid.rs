@@ -47,15 +47,16 @@ pub fn locks(lock_on_lid: bool, offered: bool) -> bool {
     lock_on_lid && offered
 }
 
-/// Said when the lid opens after it was shut. NONOS has no sleep state,
-/// so the machine ran on the whole time with only the screen dark.
-pub const STAYED_ON: &[u8] = "The lid was shut; NØNOS stayed on".as_bytes();
+/// Said when the lid closes, and again when it opens after it was shut,
+/// so it is up when the screen comes back. NONOS has no sleep state: the
+/// machine runs on the whole time with only the screen dark.
+pub const STAYED_ON: &[u8] = b"Lid closed: screen off, computer still running";
 
-/// Whether a lid key `closed` that follows the reading `before` opens a
-/// lid that was shut. The first reading at boot follows none, and a lid
-/// already open that is read open again says nothing.
+/// Whether a lid key `closed` that follows the reading `before` says so: a
+/// lid closing, or opening after it was shut. A lid read again as it was
+/// says nothing, nor does a lid read open at boot.
 pub fn says_stayed_on(before: Option<bool>, closed: bool) -> bool {
-    before == Some(true) && !closed
+    before != Some(closed) && (closed || before == Some(true))
 }
 
 /// The lid last read, the darkness last asked for, and which compositor
