@@ -33,6 +33,8 @@ The steps from a green main to the publish, each with its command or who
 does it, are in [the release checklist](release-checklist.md).
 Every row still waiting for a booted run is in
 [what still needs a booted run](booted-run-list.md).
+What the browser, the name service and Wi-Fi send and keep, each line with
+its test, is in [what NØNOS sends and stores](privacy-sends-and-stores.md).
 
 Areas: **kernel** (kernel core, capabilities, IPC, the thought, boot chain,
 formal), **engine** (Tide, CPU kernels, agents, the Mesh, the agent loop of the
