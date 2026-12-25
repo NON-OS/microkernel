@@ -1,0 +1,10 @@
+# A beacon with vendor elements, an empty SSID (hidden) after them and a
+# second SSID element, HT capabilities, and an extended capabilities element.
+80 00 00 00  ff ff ff ff ff ff  02 11 22 33 44 55  02 11 22 33 44 55  00 00   # beacon, broadcast, from 02:11:22:33:44:55
+00 00 00 00 00 00 00 00  64 00  31 04
+dd 07 00 50 f2 02 01 01 00         # WMM
+00 00                              # SSID, empty: hidden
+2d 1a ef 19 1b ff ff 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 04 4e 65 78 74                  # a second SSID element
+7f 08 04 00 08 00 00 00 00 40
+dd 05 00 10 18 02 00               # another vendor

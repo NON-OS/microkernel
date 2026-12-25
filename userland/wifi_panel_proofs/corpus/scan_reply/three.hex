@@ -1,0 +1,6 @@
+# A scan reply as the drivers send it: count 3, then per network signal,
+# flags (secured 1, WPA2 2, WPA3 4), SSID length and SSID.
+03
+5a 03 04 48 6f 6d 65                         # 90, WPA2, "Home"
+2d 07 0e 52 69 76 65 72 73 69 64 65 20 4c 69 62 72   # 45, WPA2+WPA3
+0a 00 0c 53 74 61 74 69 6f 6e 20 43 61 66 65  # 10, open, "Station Cafe"
