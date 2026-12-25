@@ -103,5 +103,9 @@ impl Wire for FakeWire {
     fn broke(&self, handle: u32) -> Option<&'static str> {
         self.broken.iter().find(|(h, _)| *h == handle).map(|(_, code)| *code)
     }
+    fn network_down(&mut self, _way: Way) -> bool {
+        self.down_asks += 1;
+        self.down
+    }
     fn trace(&mut self, _line: &[u8]) {}
 }
