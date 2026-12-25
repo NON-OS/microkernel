@@ -21,7 +21,7 @@ use crate::browser::fetch::deadline::read_ms;
 use crate::browser::fetch::tls;
 use crate::browser::fetch::types::{Fetch, Phase};
 use crate::browser::fetch::wire::Wire;
-use crate::browser::http::response::{ends_at_close, is_complete};
+use crate::browser::http::response::{ends_at_close, has_headers, is_complete};
 use crate::browser::net::drain::drain;
 
 /*
@@ -47,12 +47,17 @@ pub(in crate::browser::fetch) fn read_body<W: Wire>(
         f.received += read.got;
     }
     let secure = f.tls.is_some();
-    let (unframed, whole, close) = if secure {
+    let headed = f.headed;
+    let (unframed, whole, close, head) = if secure {
         let Some(plain) = tls::plain(f) else { return f.stop("tls record failed") };
-        (ends_at_close(plain), is_complete(plain), read.closed.then(|| at_close(plain)))
+        let head = headed || has_headers(plain);
+        (ends_at_close(plain), is_complete(plain), read.closed.then(|| at_close(plain)), head)
     } else {
-        (ends_at_close(&f.buf), is_complete(&f.buf), read.closed.then(|| at_close(&f.buf)))
+        let head = headed || has_headers(&f.buf);
+        let at = read.closed.then(|| at_close(&f.buf));
+        (ends_at_close(&f.buf), is_complete(&f.buf), at, head)
     };
+    f.headed = head;
     if secure && tls::broken(f) {
         return f.stop("tls record failed");
     }

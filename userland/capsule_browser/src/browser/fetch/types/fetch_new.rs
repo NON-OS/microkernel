@@ -54,6 +54,8 @@ impl Fetch {
             keep: false,
             requested: false,
             truncated: false,
+            cut: None,
+            headed: false,
             way: Way::Direct,
             hold: None,
             not_before: 0,
