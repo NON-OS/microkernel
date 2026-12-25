@@ -155,6 +155,16 @@ test image ([what still needs a booted run](booted-run-list.md)).
   ([platform rulings](../../hardware/platform-rulings.md)).
 - When a Nym exit goes silent after a page was asked for, the browser does
   not ask again through another exit on its own: reload the page.
+- A tab unloaded to save memory loads its page again when it is shown, so
+  text typed into a form on that page is not kept.
+- Tor and Nym start at every boot of an image that carries them, before any
+  app asks, not when a person first chooses them
+  ([what NØNOS sends and stores](privacy-sends-and-stores.md#tor-and-nym)).
+- The clock is set from the network only when Direct is the default
+  network, which only development builds offer, and then by asking one fixed
+  public time server; on Tor or Nym the clock keeps the time the machine
+  booted with (`route_link_proofs` test
+  `a_time_server_is_asked_only_under_direct`).
 - A USB stick cannot be opened in Files: the file store reads only the
   NØNOS disk the machine booted from ([Files](../../using/files.md)). The
   drive service of the development image is given no right to a stick
