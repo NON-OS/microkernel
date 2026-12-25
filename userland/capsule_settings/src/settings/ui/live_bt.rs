@@ -17,16 +17,21 @@
 //! The Bluetooth page's live rows and its card's badge, worded from what
 //! driver.bt_usb0 last said (`crate::bluetooth::panel`).
 
+use nonos_policy_proto::Field;
+
 use crate::bluetooth::panel::{controller, scanning, status, Reach};
 use crate::settings::schema::rows::{BtLive, Tone};
-use crate::settings::state::State;
+use crate::settings::state::{cached_value, FieldValue, State};
 
 use super::live_bt_pair::{asked, last_failed, pairing};
 use super::valbuf::ValBuf;
 
 pub fn bt(b: &mut ValBuf, state: &State, which: BtLive) -> Tone {
     let p = &state.bt;
+    let off = radio_off(state);
     let (words, tone) = match which {
+        BtLive::Controller if off => (RADIO_OFF, Tone::Idle),
+        BtLive::Status if off => ("Off", Tone::Idle),
         BtLive::Controller => controller(p),
         BtLive::Status => status(p),
         BtLive::Scanning => scanning(p),
@@ -42,10 +47,24 @@ pub fn bt(b: &mut ValBuf, state: &State, which: BtLive) -> Tone {
 /// The badge: scanning on or off, or why there is nothing to ask.
 pub fn bt_pill(state: &State) -> (ValBuf, Tone) {
     let mut b = ValBuf::new();
-    let tone = bt(&mut b, state, BtLive::Scanning);
-    if state.bt.reach != Reach::Answered {
+    let mut tone = bt(&mut b, state, BtLive::Scanning);
+    if radio_off(state) {
+        tone = Tone::Idle;
+    }
+    if state.bt.reach != Reach::Answered || radio_off(state) {
         b = ValBuf::new();
-        b.push_str(if state.bt.reach == Reach::NoAnswer { "Not answering" } else { "Off" });
+        let no_answer = state.bt.reach == Reach::NoAnswer && !radio_off(state);
+        b.push_str(if no_answer { "Not answering" } else { "Off" });
     }
     (b, tone)
+}
+
+/// The controller row while the Bluetooth switch is off: driver.bt_usb0 has
+/// reset the controller and given it back, and sends it nothing more.
+pub const RADIO_OFF: &str = "Radio off; nothing is sent to it";
+
+/// The Bluetooth switch read as off. One not read yet counts as on, as the
+/// store's default is.
+pub fn radio_off(state: &State) -> bool {
+    matches!(cached_value(state, Field::BluetoothRadio), FieldValue::Bool(false))
 }

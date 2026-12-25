@@ -25,7 +25,7 @@ Bluetooth at all: both drop `radioFeatures` ([`config.nix:72`](../../tools/nix/c
       says `Realtek controller runs its own firmware` ([`realtek/mod.rs:22`](../../userland/capsule_driver_bt_usb/src/vendor/realtek/mod.rs#L22 "say")) instead of loading.
       Try that warm case too, second, and note which line it gave.
 - [ ] Boot a `standard-dev` image. In the Terminal: `log bt-usb`. Expected,
-      in order: `bt-usb: started, looking for a controller` ([`run/drive.rs:32`](../../userland/capsule_driver_bt_usb/src/run/drive.rs#L32 "say")), then within a
+      in order: `bt-usb: started, looking for a controller` ([`run/drive.rs:33`](../../userland/capsule_driver_bt_usb/src/run/drive.rs#L33 "say")), then within a
       few seconds `bt-usb: Realtek patch loaded: ROM 1, firmware
       1975054488, 139 fragments` (ROM 0: 78 fragments; [`realtek/mod.rs:29`](../../userland/capsule_driver_bt_usb/src/vendor/realtek/mod.rs#L29 "Realtek")), then
       `bt-usb: controller up` ([`run/controller.rs:66`](../../userland/capsule_driver_bt_usb/src/run/controller.rs#L66 "say")).
@@ -33,13 +33,13 @@ Bluetooth at all: both drop `radioFeatures` ([`config.nix:72`](../../tools/nix/c
       `ACL endpoints refused` keep the whole log), `Realtek patch not
       loaded: no patch for this ROM version` (keep the Linux `rom_version`
       line), `... controller failed or refused the setup` (a fragment
-      refused; [`error.rs:45-50`](../../userland/nonos_bt_rtl/src/error.rs#L45-L50 "NoPatchFor")), `controller given back: ...` ([`run/drive.rs:48`](../../userland/capsule_driver_bt_usb/src/run/drive.rs#L48 "say")). Keep that line.
+      refused; [`error.rs:45-50`](../../userland/nonos_bt_rtl/src/error.rs#L45-L50 "NoPatchFor")), `controller given back: ...` ([`run/drive.rs:60`](../../userland/capsule_driver_bt_usb/src/run/drive.rs#L60 "say")). Keep that line.
 - [ ] Settings, Bluetooth: Controller reads `Controller ready`, Status
       `Looking for devices`, Scanning `On` ([`said.rs:34-47`](../../userland/capsule_settings/src/bluetooth/panel/said.rs#L34-L47 "Controller")).
 - [ ] A BLE keyboard (one that pairs by passkey): put it in pairing mode,
       press P on the page. The Asks row shows `Type NNNNNN on it, then
       its Enter`; type those six digits on the keyboard and Enter. The log
-      shows `bt-usb: connected` ([`run/links.rs:65`](../../userland/capsule_driver_bt_usb/src/run/links.rs#L65 "say")), `paired` ([`paired.rs:29`](../../userland/capsule_driver_bt_usb/src/link/paired.rs#L29 "say")), `bond kept` ([`userland/capsule_driver_bt_usb/src/run/env.rs:45`](../../userland/capsule_driver_bt_usb/src/run/env.rs#L45 "say")), `HID ready:
+      shows `bt-usb: connected` ([`run/links.rs:70`](../../userland/capsule_driver_bt_usb/src/run/links.rs#L70 "say")), `paired` ([`paired.rs:29`](../../userland/capsule_driver_bt_usb/src/link/paired.rs#L29 "say")), `bond kept` ([`userland/capsule_driver_bt_usb/src/run/env.rs:45`](../../userland/capsule_driver_bt_usb/src/run/env.rs#L45 "say")), `HID ready:
       keyboard` ([`att.rs:60`](../../userland/capsule_driver_bt_usb/src/link/att.rs#L60 "say")), and no digits. Type in the Terminal: the letters appear.
       The Paired devices row reads `Paired with a passkey or number
       checked`, `Connected, battery N%`.
@@ -50,6 +50,14 @@ Bluetooth at all: both drop `radioFeatures` ([`config.nix:72`](../../tools/nix/c
       passkey typed` ([`att.rs:66`](../../userland/capsule_driver_bt_usb/src/link/att.rs#L66 "say")).
 - [ ] Switch the keyboard off and on: `link lost` ([`ended.rs:47`](../../userland/capsule_driver_bt_usb/src/run/ended.rs#L47 "say")), then `encrypted with the
       kept bond` ([`again.rs:46`](../../userland/capsule_driver_bt_usb/src/link/again.rs#L46 "say")) and it types again without pairing. F forgets it.
+- [ ] With the keyboard connected, press `B` on the Bluetooth page: within a
+      second `link ended: the radio was turned off`, `controller given back:
+      Bluetooth turned off` ([`say.rs:49`](../../userland/capsule_driver_bt_usb/src/run/say.rs#L49 "Off")), then
+      `off; the radio stays down until Bluetooth is turned on` once
+      ([`run/drive.rs:41`](../../userland/capsule_driver_bt_usb/src/run/drive.rs#L41 "say")), and no more `bt-usb:` lines. The keyboard stops
+      typing and the Controller row reads `Radio off; nothing is sent to it`.
+      Restart: it stays off. `B` again: `controller up`, and the keyboard
+      comes back on its kept bond, not paired afresh.
 - [ ] With Wi-Fi joined, pair and type again: the card Wi-Fi and
       Bluetooth share one antenna, and NONOS sets no coexistence; note any
       drop in either.

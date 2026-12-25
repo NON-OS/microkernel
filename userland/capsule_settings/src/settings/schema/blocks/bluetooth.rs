@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_policy_proto::Field;
+
 use crate::settings::schema::rows::{Block, BtLive, Live, Pill, Row};
 
 pub const BLUETOOTH: &[Block] = &[
@@ -24,6 +26,7 @@ pub const BLUETOOTH: &[Block] = &[
         ),
         pill: Pill::Bt,
         rows: &[
+            Row::Field(Field::BluetoothRadio),
             Row::Live("Controller", Live::Bt(BtLive::Controller)),
             Row::Live("Status", Live::Bt(BtLive::Status)),
             Row::Live("Scanning", Live::Bt(BtLive::Scanning)),
