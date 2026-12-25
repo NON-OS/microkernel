@@ -26,6 +26,8 @@ nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 # The display scale the metrics of the panel are read at, and the font the cards
 # are measured and drawn in.
 nonos_toolkit = { path = "../toolkit", default-features = false }
+# How a network's name is shown (ShownName), which the Wi-Fi rows read.
+nonos_wifi_client = { path = "../nonos_wifi_client" }
 
 [dev-dependencies]
 # The policy store, its record and its restore, which a change goes through.

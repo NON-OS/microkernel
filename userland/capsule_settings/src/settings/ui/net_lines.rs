@@ -32,7 +32,8 @@ use nonos_toolkit::widgets::{text, Rect, Row};
 
 use crate::settings::state::State;
 
-use super::bytes::as_str;
+use nonos_wifi_client::ShownName;
+
 use super::metrics::metrics;
 use super::net_signal::signal_words;
 use super::valbuf::ValBuf;
@@ -68,10 +69,17 @@ pub fn trailing(state: &State, i: usize) -> u32 {
     }
 }
 
-/// Network `i`'s name, or `NO_NAME`.
-pub fn name(state: &State, i: usize) -> &str {
-    match as_str(state.wifi_networks[i].ssid()) {
-        "" => NO_NAME,
+/// Network `i`'s name as it is shown (nonos_wifi_client ShownName), or
+/// `NO_NAME` for one with nothing to show.
+pub fn name(state: &State, i: usize) -> ShownName {
+    shown(state.wifi_networks[i].ssid())
+}
+
+/// A network's `ssid` as it is shown, or `NO_NAME` for one with nothing to
+/// show.
+pub fn shown(ssid: &[u8]) -> ShownName {
+    match ShownName::of(ssid) {
+        n if n.is_blank() => ShownName::of(NO_NAME.as_bytes()),
         n => n,
     }
 }
@@ -82,7 +90,7 @@ pub fn name(state: &State, i: usize) -> &str {
 pub fn spoken(state: &State, i: usize) -> String {
     let mut note_words = ValBuf::new();
     note(state, i, &mut note_words);
-    let mut out = String::from(name(state, i));
+    let mut out = String::from(name(state, i).as_str());
     out.push_str(". ");
     out.push_str(note_words.as_str());
     if joined(state, i) {
@@ -172,7 +180,7 @@ pub fn count(state: &State, i: usize, win_w: u32) -> u32 {
     let w = column(state, i, card(win_w)).w;
     let mut n = ValBuf::new();
     note(state, i, &mut n);
-    let (a, b) = lines(name(state, i), n.as_str(), w);
+    let (a, b) = lines(name(state, i).as_str(), n.as_str(), w);
     (a.len().max(1) + b.len().max(1)) as u32
 }
 

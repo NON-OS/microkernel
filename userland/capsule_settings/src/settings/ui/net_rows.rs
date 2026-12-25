@@ -66,7 +66,8 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at:
     let mut note = ValBuf::new();
     net_lines::note(state, i, &mut note);
     let col = net_lines::column(state, i, at);
-    let (name, note) = (net_lines::name(state, i), note.as_str());
+    let shown = net_lines::name(state, i);
+    let (name, note) = (shown.as_str(), note.as_str());
     let (names, notes) = net_lines::lines(name, note, col.w);
     let n = (names.len().max(1) + notes.len().max(1)) as u32;
     let (lh, gap) = net_lines::line_step();

@@ -31,14 +31,14 @@ pub fn rejoin(b: &mut ValBuf, state: &State) -> Option<Tone> {
             return None;
         }
         b.push_str(REJOINED);
-        b.push_bytes(ssid);
+        b.push_name(ssid);
         return Some(Tone::Ok);
     }
     if !state.wifi.rejoins() {
         return None;
     }
     b.push_str("Lost ");
-    b.push_bytes(state.wifi.last_up());
+    b.push_name(state.wifi.last_up());
     b.push_str(REJOINS);
     Some(Tone::Warn)
 }
@@ -58,7 +58,7 @@ pub fn link(b: &mut ValBuf, state: &State) -> Tone {
     }
     if let Some(ssid) = state.wifi.joined() {
         b.push_str("Connected to ");
-        b.push_bytes(ssid);
+        b.push_name(ssid);
         return Tone::Ok;
     }
     if state.wifi_diag.stage == Some(DriverStage::Ready) {
