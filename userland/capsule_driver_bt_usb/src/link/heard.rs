@@ -23,9 +23,10 @@
 use super::aimed::directed;
 use super::env::Env;
 use super::find::Peer;
-use super::pick::{connectable, hid_advertiser};
+use super::pick::{connectable, hid_advertiser, name_in};
 use super::us::Us;
 use nonos_bt_hci::HciError;
+use nonos_bt_proto::Name;
 use nonos_bt_wire::hci::event::parse_event;
 use nonos_bt_wire::hci::event_code::{
     LE_ADVERTISING_REPORT, LE_DIRECTED_ADVERTISING_REPORT, LE_META,
@@ -62,7 +63,7 @@ pub(super) fn heard_in<E: Env>(
     let may_pair = env.may_pair();
     let mut new = None;
     for r in adv_reports(sub)? {
-        let peer = Peer { kind: r.addr_type, addr: r.addr };
+        let peer = Peer { kind: r.addr_type, addr: r.addr, name: Name::new(name_in(&r)) };
         if connectable(&r) && env.bonded(r.addr_type, &r.addr).is_some() {
             return Ok(Some(Heard::Bonded(peer)));
         }

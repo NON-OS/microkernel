@@ -27,7 +27,7 @@ use nonos_bt_proto as p;
 fn health_and_link_read_as_the_client_reads_them() {
     let mut b = board();
     let health = p::Health::read(&call(&mut b, OP_HEALTH, &[], 0).1).unwrap();
-    assert_eq!(health, p::Health { version: 1, controller: true });
+    assert_eq!(health, p::Health { version: p::VERSION, controller: true });
     bonded(&mut b, KB, true);
     b.linked(KB, false);
     b.ready(true, true, false);

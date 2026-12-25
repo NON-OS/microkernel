@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NBTC v1's operations, and the status words its replies carry. The
+//! NBTC v2's operations, and the status words its replies carry. The
 //! payloads are in look.rs, list.rs, part.rs and body.rs; the table is in
 //! letter E-25.
 

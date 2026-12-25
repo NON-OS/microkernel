@@ -33,6 +33,7 @@ impl<K> Board<K> {
     /// pairing window: one start lets one device in.
     pub fn linked(&mut self, who: Identity, fresh: bool) {
         self.current = Some(who);
+        self.keep_name(who);
         if fresh {
             (self.pair_until, self.failed) = (0, None);
         }
@@ -89,5 +90,25 @@ impl<K> Board<K> {
 
     pub fn may_pair(&self, now_ms: u64) -> bool {
         now_ms < self.pair_until
+    }
+
+    /// The name heard for the peer the link now runs on, kept for its bond.
+    /// A link made with no name heard, as from a directed advertisement,
+    /// keeps the name it had.
+    fn keep_name(&mut self, who: Identity) {
+        let name = core::mem::take(&mut self.heard_name);
+        if name.as_bytes().is_empty() {
+            return;
+        }
+        match self.names.iter().position(|(w, _)| *w == who) {
+            Some(i) => self.names[i].1 = name,
+            None if self.names.len() < nonos_bt_bond::MAX_BONDS => self.names.push((who, name)),
+            None => {}
+        }
+    }
+
+    /// The name kept for a bond, if its device gave one.
+    pub fn name_of(&self, who: Identity) -> nonos_bt_proto::Name {
+        self.names.iter().find(|(w, _)| *w == who).map_or(nonos_bt_proto::Name::NONE, |k| k.1)
     }
 }

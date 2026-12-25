@@ -25,6 +25,7 @@ use super::env::Env;
 use super::find::Peer;
 use super::us::Us;
 use nonos_bt_hci::HciError;
+use nonos_bt_proto::Name;
 use nonos_bt_smp::privacy::resolves;
 use nonos_bt_wire::addr::BdAddr;
 use nonos_bt_wire::hci::directed::directed_reports;
@@ -44,7 +45,7 @@ pub(super) fn directed<E: Env>(sub: &[u8], env: &mut E, us: &Us) -> Result<Optio
     let irk = us.identity.as_ref().map(|i| &i.irk);
     for r in directed_reports(sub)? {
         if aimed_here(&r.direct_addr, irk) && env.bonded(r.addr_type, &r.addr).is_some() {
-            return Ok(Some(Peer { kind: r.addr_type, addr: r.addr }));
+            return Ok(Some(Peer { kind: r.addr_type, addr: r.addr, name: Name::NONE }));
         }
     }
     Ok(None)

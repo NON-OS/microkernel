@@ -32,8 +32,9 @@ fn the_bond_list_gives_identities_and_how_they_were_made() {
     b.linked(MOUSE, false);
     let (status, list) = ask(&mut b, Settings, OP_BONDS, &[], 0);
     assert_eq!(status, E_OK);
-    let kb = [&body(KB)[..], &[1, 0]].concat();
-    let mouse = [&body(MOUSE)[..], &[0, 1]].concat();
+    let none = [0u8; 1 + nonos_bt_proto::NAME_MAX];
+    let kb = [&body(KB)[..], &[1, 0], &none].concat();
+    let mouse = [&body(MOUSE)[..], &[0, 1], &none].concat();
     assert_eq!(list, [&[2u8][..], &kb, &mouse].concat());
     assert!(!list.windows(4).any(|w| w == &LTK[..4]), "no key leaves the capsule");
 }

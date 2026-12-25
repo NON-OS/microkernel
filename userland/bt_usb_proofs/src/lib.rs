@@ -38,6 +38,7 @@ mod low_power_tests;
 mod modifier;
 mod modifier_tests;
 mod mouse_tests;
+mod name_in_tests;
 #[path = "../../capsule_driver_bt_usb/src/nbtc/mod.rs"]
 pub mod nbtc;
 mod nbtc_proofs;

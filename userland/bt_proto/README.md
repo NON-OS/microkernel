@@ -1,6 +1,6 @@
 # bt_proto
 
-`nonos_bt_proto` is NBTC v1, the wire format of `driver.bt_usb0` control
+`nonos_bt_proto` is NBTC v2, the wire format of `driver.bt_usb0` control
 service (`userland/capsule_driver_bt_usb`), written once for both ends:
 the capsule answers it, Settings' Bluetooth page asks it. `no_std`, no
 dependencies. The table of ops is in the capsule README and letter E-25.

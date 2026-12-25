@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NBTC v1's operations, the status words its replies carry, and the
+//! NBTC v2's operations, the status words its replies carry, and the
 //! numbers of LINK's states and PASSKEY's kinds. They are the shared
 //! crate's, which Settings reads too, so the two ends cannot drift.
 

@@ -35,7 +35,9 @@ fn a_request_decodes_to_its_op_id_and_payload() {
 fn each_header_field_is_checked() {
     let good = request(OP_HEALTH, &[]);
     // Magic, version, the zero half-word, and a length that disagrees.
-    for (at, v) in [(0, b'X'), (4, 2), (10, 1), (16, 1)] {
+    // A version this capsule does not speak, one past its own.
+    let other = nonos_bt_proto::VERSION as u8 + 1;
+    for (at, v) in [(0, b'X'), (4, other), (10, 1), (16, 1)] {
         let mut f = good.clone();
         f[at] = v;
         let (status, data) = raw(&mut board(), Settings, &f, 0, OP_HEALTH);

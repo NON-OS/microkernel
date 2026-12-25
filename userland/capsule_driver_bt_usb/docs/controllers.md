@@ -26,7 +26,7 @@ logs `controller not usable: ACL endpoints refused` ([`bind.rs:56`](../src/usb/b
 | `link` | One link, from scan to end, over `nonos_bt_hci`, `nonos_bt_smp` and `nonos_bt_hogp`. Its host side is the `Env` trait, so it holds no libc call ([`env.rs:18`](../src/link/env.rs#L18 "ring")). |
 | `hid` | Input posting. The keymap, key event, repeat and posting files of `capsule_driver_usb_hid` are compiled here, so a Bluetooth key is posted with the same code, flags, layout and repeat as a USB one ([`mod.rs:24-40`](../src/hid/mod.rs#L24-L40 "keys")). |
 | `ring` | The bond store `Keys` over the keyring: OP_STORE, OP_RETRIEVE, OP_DELETE and OP_LIST, with the layouts `capsule_keyring` reads ([`wire.rs:17-21`](../src/ring/wire.rs#L17-L21 "capsule_keyring"), [`keyring.rs:24`](../src/ring/keyring.rs#L24 "OP_DELETE")). |
-| `nbtc` | NBTC v1, the protocol driver.bt_usb0 answers ([NBTC v1](nbtc.md#nbtc-v1)): the frame, who may ask what, and the board it reads and changes ([`mod.rs:17-18`](../src/nbtc/mod.rs#L17-L18 "Settings")). |
+| `nbtc` | NBTC v2, the protocol driver.bt_usb0 answers ([NBTC v2](nbtc.md#nbtc-v2)): the frame, who may ask what, and the board it reads and changes ([`mod.rs:17-18`](../src/nbtc/mod.rs#L17-L18 "Settings")). |
 | `run` | The clock, log and random source; the desk, whose every wait answers NBTC; the bond store opened; finding the controller on the ports, and the loop of links ([`drive.rs:17-18`](../src/run/drive.rs#L17-L18 "controller")). |
 | `vendor` | The setup of a controller before HCI bring-up, by its USB id: `intel` loads the firmware of an Intel controller, `mediatek` patches an MT7921 or MT7922, `realtek` patches an RTL8821C ([`mod.rs:7-9`](../src/vendor/mod.rs#L7-L9 "intel"); MediaTek and Intel in [their page](vendors.md)). |
 | `firmware` | The RTL8821C patch and config, those of linux-firmware, embedded unmodified and pinned ([README](../firmware/README.md), [SHA256SUMS](../firmware/SHA256SUMS)). |
@@ -52,8 +52,8 @@ controller back ([`mod.rs:39-46`](../src/vendor/realtek/mod.rs#L39-L46 "RtlError
 1. Between scans, a new resolvable private address if the last one has
    served 15 minutes ([`rotation.rs:27`](../../nonos_bt_bond/src/rotation.rs#L27 "ROTATE_MS")), given to the controller
    with LE Set Random Address ([`private.rs:17-19`](../src/link/private.rs#L17-L19 "resolvable")).
-2. Passive scan, while scanning is on (NBTC SCAN), for at most 10 s ([`find.rs:32`](../src/link/find.rs#L32 "SCAN_MS"),
-   [`find.rs:48`](../src/link/find.rs#L48 "scan_passive")).
+2. Passive scan, while scanning is on (NBTC SCAN), for at most 10 s ([`find.rs:33`](../src/link/find.rs#L33 "SCAN_MS"),
+   [`find.rs:62`](../src/link/find.rs#L62 "scan_passive")).
    A bonded peer is taken the moment it is heard, from directed
    advertising too ([`heard.rs:17-21`](../src/link/heard.rs#L17-L21 "advertisers")). A device with no bond is taken only while
    the pairing window Settings opens (the PAIR of NBTC) is open: the first
@@ -63,7 +63,7 @@ controller back ([`mod.rs:39-46`](../src/vendor/realtek/mod.rs#L39-L46 "RtlError
 3. LE Create Connection, from the private address ([`begin.rs:17-19`](../src/link/begin.rs#L17-L19 "link")).
 4. A bonded peer is encrypted with the kept key and not paired again. If it
    answers PIN or Key Missing it has dropped the bond: ours is forgotten
-   and the next link pairs afresh ([`again.rs:17-21`](../src/link/again.rs#L17-L21 "bonded"), [`again.rs:51-52`](../src/link/again.rs#L51-L52 "KEY_MISSING")).
+   and the next link pairs afresh ([`again.rs:17-21`](../src/link/again.rs#L17-L21 "bonded"), [`again.rs:53-54`](../src/link/again.rs#L53-L54 "KEY_MISSING")).
 5. Any other peer: SMP pairing at once ([`open.rs:17-19`](../src/link/open.rs#L17-L19 "session")), LE Secure Connections only
    ([`start.rs:32-33`](../../nonos_bt_smp/src/pairing/start.rs#L32-L33 "Secure")). This
    host offers its IRK and public identity, so the peer can resolve its

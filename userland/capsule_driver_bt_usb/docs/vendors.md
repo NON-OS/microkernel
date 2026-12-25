@@ -38,7 +38,7 @@ modelled chip ([`mod.rs:12-13`](../src/vendor/mediatek/mod.rs#L12-L13 "glue")).
   of the capsule until it stops; the log says which ([`bonds.rs:17-20`](../src/run/bonds.rs#L17-L20 "bonds"),
   [`bonds.rs:46-49`](../src/run/bonds.rs#L46-L49 "say")).
 - Turning scanning off takes effect when the look under way ends, at
-  most 10 s later ([`links.rs:38`](../src/run/links.rs#L38 "scan"), [`find.rs:32`](../src/link/find.rs#L32 "SCAN_MS")).
+  most 10 s later ([`links.rs:49`](../src/run/links.rs#L49 "scan"), [`find.rs:33`](../src/link/find.rs#L33 "SCAN_MS")).
 - Directed advertising to an older private address of this host is heard
   only from a controller with the Extended Scanner Filter Policies
   feature, bit 7 of the LE features ([`masks.rs:38-40`](../../nonos_bt_hci/src/host/masks.rs#L38-L40 "Extended"),

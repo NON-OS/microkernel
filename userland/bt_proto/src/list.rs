@@ -22,7 +22,12 @@ pub const BONDS_MAX: usize = 15;
 /// The most battery levels the capsule keeps: four Battery Services for
 /// each of eight devices.
 pub const LEVELS_MAX: usize = 32;
-pub const BOND_LEN: usize = 9;
+/// The longest name a bond carries: what one legacy advertisement holds
+/// (Vol 3, Part C, 11: 31 octets, less the name's own length and type).
+pub const NAME_MAX: usize = 29;
+/// A bond's entry: type, address, two flags, the name's length and its
+/// octets, padded to `NAME_MAX`.
+pub const BOND_LEN: usize = 10 + NAME_MAX;
 pub const LEVEL_LEN: usize = 3;
 /// The longest reply, a full bond list, for a client's receive buffer.
 pub const REPLY_MAX: usize = super::header::DATA_AT + 1 + BOND_LEN * BONDS_MAX;

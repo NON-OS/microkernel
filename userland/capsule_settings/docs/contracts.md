@@ -19,7 +19,7 @@ What `capsule_settings` asks of the kernel, the interface it serves, the authori
 - `MkDeviceList` finds the Wi-Fi adapters the device broker knows.
 - `MkIpcCall` to `net.dhcp.client` reads the lease; the Wi-Fi client
   (`nonos_wifi_client`) scans, joins and remembers networks.
-- `MkIpcCall` to `driver.bt_usb0` asks NBTC v1 (`nonos_bt_proto`, the
+- `MkIpcCall` to `driver.bt_usb0` asks NBTC v2 (`nonos_bt_proto`, the
   wire format shared with the capsule) for the Bluetooth page: LINK and
   PASSKEY each poll, HEALTH, BONDS and BATTERY when the page opens, after
   a change, when the link moves and every 5 s; PAIR, SCAN, FORGET and

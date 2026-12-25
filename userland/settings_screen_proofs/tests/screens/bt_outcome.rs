@@ -20,7 +20,7 @@
 //! paired and timed out at the usual text.
 
 use nonos_bt_proto::ops::{READY, SECURING};
-use nonos_bt_proto::{Asked, Bond, Failed, Health, Link, VERSION};
+use nonos_bt_proto::{Asked, Bond, Failed, Health, Link, Name, VERSION};
 use nonos_policy_proto::Field;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::text_role::TextRole;
@@ -55,11 +55,19 @@ fn read(s: &State, which: BtLive) -> (String, Tone) {
 }
 
 /// The window this page opened paired a keyboard, now linked, and has shut.
+/// It gave a long name with a mark that turns text round: the row shows it
+/// made safe and cut at a word.
 fn paired() -> State {
     let mut s = page(READY, Link::KEYBOARD);
     (s.bt.paired, s.bt.window_closed) = (true, true);
     let kb = [0x11, 0x22, 0x33, 0x44, 0x55, 0xc6];
-    s.bt.bonds[0] = Bond { kind: 1, addr: kb, authenticated: true, linked: true };
+    s.bt.bonds[0] = Bond {
+        kind: 1,
+        addr: kb,
+        authenticated: true,
+        linked: true,
+        name: Name::new("\u{202E}Desk keyboard by the window seat".as_bytes()),
+    };
     s.bt.bond_count = 1;
     s
 }

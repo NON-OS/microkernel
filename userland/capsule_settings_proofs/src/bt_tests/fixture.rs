@@ -36,7 +36,15 @@ pub fn asked(p: &mut Panel, a: Asked) {
 
 /// A BONDS entry.
 pub fn bond(kind: u8, addr: [u8; 6], authenticated: bool, linked: bool) -> Vec<u8> {
-    [&[kind][..], &addr, &[u8::from(authenticated), u8::from(linked)]].concat()
+    named(kind, addr, authenticated, linked, b"")
+}
+
+/// A BONDS entry for a device that gave `name`.
+pub fn named(kind: u8, addr: [u8; 6], authenticated: bool, linked: bool, name: &[u8]) -> Vec<u8> {
+    let mut padded = [0u8; nonos_bt_proto::NAME_MAX];
+    padded[..name.len()].copy_from_slice(name);
+    let flags = [u8::from(authenticated), u8::from(linked), name.len() as u8];
+    [&[kind][..], &addr, &flags, &padded].concat()
 }
 
 /// A counted list of entries.

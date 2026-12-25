@@ -20,14 +20,15 @@ notifications, signaling frames, raw events, and the link dropping. The
 the clock of the environment moves a millisecond each time it is read, and the
 peer user types whatever passkey the capsule shows.
 
-203 tests. The table below holds 25 of them and the Intel table 38; the
+232 tests. The table below holds 35 of them and the Intel table 38; the
 `liar/`, `nbtc_proofs/`, `directed_proofs/`, `realtek/` and `usb/` groups
-hold the other 140.
+hold the other 159.
 
 | File | Tests | What it checks |
 |---|---|---|
 | `usb_tests.rs` | 3 | an event read arms the whole packet and never more than 64 octets; the Bluetooth configuration and its value taken; another device, an empty list, an over-long event packet, a short header and non-configuration descriptors told apart |
 | `pick_tests.rs` | 4 | the HID service in either UUID list; a HID appearance, and others not; report types a central may not answer passed over; broken advertising data ends the walk without a match |
+| `name_in_tests.rs` | 2 | the name an advertisement gives, complete before shortened, none when it gives none; the octets as sent, and a broken walk giving none |
 | `modifier_tests.rs` | 2 | the eight modifier usages to their boot report bits; the layout chord |
 | `find_tests.rs` | 2 | no HID device: the look ends after 10 s, passive, with the scan stopped; the scan stops before connecting |
 | `link_tests.rs` | 2 | a keyboard heard, connected, paired by passkey entry, encrypted with the responder key, HID ready, a key down and up posted, the link lost; HID services past the first four left with one line |

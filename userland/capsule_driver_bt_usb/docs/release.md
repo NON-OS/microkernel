@@ -7,7 +7,7 @@ verification.
 ## Failure model
 
 Every wait is bounded: a command by the HCI poll budget ([`state.rs:29`](../../nonos_bt_hci/src/host/state.rs#L29 "POLL_BUDGET")), a scan by 10 s
-([`find.rs:32`](../src/link/find.rs#L32 "SCAN_MS")), pairing and ATT by their 30 s timers ([`timers.rs:17-18`](../src/link/timers.rs#L17-L18 "timers")).
+([`find.rs:33`](../src/link/find.rs#L33 "SCAN_MS")), pairing and ATT by their 30 s timers ([`timers.rs:17-18`](../src/link/timers.rs#L17-L18 "timers")).
 Data from the peer that does not parse costs that PDU only ([`acl.rs:17-20`](../src/link/acl.rs#L17-L20 "ACL")). A link this host gives up on
 ends with Disconnect and a 30 s pause ([`ended.rs:17-19`](../src/run/ended.rs#L17-L19 "link"), [`ended.rs:32`](../src/run/ended.rs#L32 "BACK_OFF_MS")).
 A failed USB transfer gives the controller back ([`serve.rs:20-22`](../src/link/serve.rs#L20-L22 "loop")). A failed random draw stops the

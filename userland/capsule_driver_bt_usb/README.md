@@ -19,7 +19,7 @@ host proofs of the Realtek patch loader pass on a modelled RTL8821C
 driver.xhci0 ([`pipes.rs:17-19`](src/usb/pipes.rs#L17-L19 "xhci0")), brings it up with standard
 HCI commands after the setup its vendor needs, and sends a controller of any other vendor no
 vendor command ([`mod.rs:4-5`](src/vendor/mod.rs#L4-L5 "vendor")). It finds a HID keyboard or mouse
-with a passive scan ([`find.rs:48`](src/link/find.rs#L48 "scan_passive")), pairs with LE Secure
+with a passive scan ([`find.rs:62`](src/link/find.rs#L62 "scan_passive")), pairs with LE Secure
 Connections ([`again.rs:18`](src/link/again.rs#L18 "Secure")), and posts the input of the device
 as driver.usb_hid0 posts a USB keyboard and mouse
 ([`keys.rs:17-18`](src/hid/keys.rs#L17-L18 "HID")).
@@ -44,6 +44,6 @@ The class is [`descriptor.rs:27`](../nonos_bt_hci/src/usb/descriptor.rs#L27 "CLA
 
 - [What it needs from driver.xhci0, the layers, Realtek controllers and a link](docs/controllers.md)
 - [MediaTek and Intel controllers, and what is not yet done](docs/vendors.md)
-- [The log, the NBTC v1 protocol and the contract](docs/nbtc.md)
+- [The log, the NBTC v2 protocol and the contract](docs/nbtc.md)
 - [The microkernel and interface contracts, authority, privacy and the runtime lifecycle](docs/contract.md)
 - [The failure model, the implemented surface, wire, state, operating rules and release](docs/release.md)
