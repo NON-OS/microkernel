@@ -51,7 +51,7 @@ const ENV: &str = "NONOS_LOW_MEMORY_CALL";
 
 /// Every object call the kernel serves, and opening a table and joining
 /// one, which a spawn does.
-const CALLS: [&str; 16] = [
+pub(super) const CALLS: [&str; 16] = [
     "new", "copy", "mint", "move", "delete", "revoke", "identify", "send", "send_cap", "call",
     "receive", "reply", "signal", "wait", "open", "join",
 ];
@@ -60,7 +60,7 @@ const CALLS: [&str; 16] = [
 /// 102 (listed on C's notification) and 104 (listed on it through the copy,
 /// so a delete, move or revoke of the copy wakes it); S with 200 (waiting to receive),
 /// 201 (owing 101 its reply) and 202 (which receives).
-fn world() -> Held {
+pub(super) fn world() -> Held {
     let mut h = Held::new(0, 0);
     open(&mut h, C, KC, IPC, 64);
     open(&mut h, S, KS, IPC, 64);
@@ -122,7 +122,7 @@ pub(super) fn tight(h: &mut Held) {
 
 /// A refusal written out with no allocation, as the heap is full.
 #[derive(PartialEq)]
-struct Words([u8; 96], usize);
+pub(super) struct Words([u8; 96], usize);
 
 impl std::fmt::Write for Words {
     fn write_str(&mut self, s: &str) -> std::fmt::Result {
@@ -142,7 +142,7 @@ impl std::fmt::Debug for Words {
 /// What a call came to: it ran, or it was refused for want of memory
 /// (ENOMEM), or the core refused it for another reason.
 #[derive(Debug, PartialEq)]
-enum Came {
+pub(super) enum Came {
     Ran,
     NoMemory,
     Refused(Words),
@@ -172,7 +172,7 @@ fn step(h: &mut Held, call: Call) -> Came {
 }
 
 /// Call `name` on `h` as the kernel does.
-fn call(h: &mut Held, name: &str) -> Came {
+pub(super) fn call(h: &mut Held, name: &str) -> Came {
     let all = h.tables[C as usize].slots[NOTE as usize].map_or(0, |k| k.rights);
     match name {
         "new" if !room(h, C) => Came::NoMemory,
