@@ -12611,6 +12611,7 @@
    "userland/capsule_acpi/test/unread.aml",
    "userland/capsule_desktop_shell/src/state/indicators/battery_text",
    "userland/capsule_desktop_shell/src/state/indicators/heat_text.rs",
+   "userland/capsule_settings/src/settings/state/power.rs",
    "userland/nonos_aml/src/aei",
    "userland/nonos_aml/src/apei",
    "userland/nonos_aml/src/arena",

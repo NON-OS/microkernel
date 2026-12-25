@@ -39,6 +39,7 @@ mod laptop;
 mod laptop_read;
 mod laptop_regs;
 mod laptop_tests;
+mod laptop_two;
 mod minutes_tests;
 #[path = "../../../../../src/hardware/broker/acpi/power_report.rs"]
 mod power_report;
@@ -54,6 +55,8 @@ mod report_tests;
 #[path = "../../../../capsule_acpi/src/power/retry.rs"]
 mod retry;
 mod retry_tests;
+#[path = "../../../../capsule_settings/src/settings/state/power.rs"]
+mod settings_power;
 #[path = "../../../../capsule_acpi/src/power/state.rs"]
 mod state;
 mod status_tests;
@@ -61,5 +64,6 @@ mod status_tests;
 mod steady;
 mod steady_tests;
 mod string_hid_tests;
+mod two_battery_tests;
 #[path = "../../../../capsule_acpi/src/power/word.rs"]
 mod word;
