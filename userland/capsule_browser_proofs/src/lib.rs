@@ -113,6 +113,7 @@ mod replaced_clamp_tests;
 mod round2_tests;
 mod round_clip_tests;
 mod route_tests;
+mod save_tests;
 #[cfg(test)]
 mod script_plan_tests;
 mod scroll_tests;

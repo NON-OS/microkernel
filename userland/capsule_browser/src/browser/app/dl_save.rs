@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::browser::shell::downloads::push_saved;
-use crate::browser::shell::save_dl;
+use crate::browser::shell::save_vfs;
 use crate::browser::shell::Shell;
 use crate::browser::state::State;
 
@@ -27,7 +27,7 @@ pub(super) fn save_next(active: &State, shell: &mut Shell) -> bool {
         return false;
     }
     let job = shell.saving.remove(0);
-    let saved = save_dl::save(&job.name, &job.body);
+    let saved = save_vfs::save(&job.name, &job.body);
     push_saved(&mut shell.downloads, &job.url, job.at_ms, saved);
     true
 }

@@ -103,7 +103,8 @@ fn a_saved_row_says_whether_its_file_lasts() {
     push_saved(&mut l, "https://h.com/a.zip", 0, Ok(("a.zip".into(), Kept::Disk)));
     assert_eq!((l[0].state.clone(), l[0].kept), (DlState::Saved, Kept::Disk));
     let save = include_str!("../../capsule_browser/src/browser/shell/save_dl.rs");
-    assert!(save.contains("const DIR: &str = \"/home/Downloads\";") && FOLDER == "/home/Downloads");
+    let vfs = include_str!("../../capsule_browser/src/browser/shell/save_vfs.rs");
+    assert!(vfs.contains("const DIR: &str = \"/home/Downloads\";") && FOLDER == "/home/Downloads");
     assert!(
         save.contains("return Ok((file, if kept.is_ok() { Kept::Disk } else { Kept::ThisBoot }));")
     );
