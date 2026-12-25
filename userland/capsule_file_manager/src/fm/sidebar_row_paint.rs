@@ -59,6 +59,7 @@ pub fn row_active(state: &State, hit: &SideHit) -> bool {
     match hit {
         SideHit::Screen(s) => state.screen == *s,
         SideHit::Path(p) => state.screen == Screen::Browse && state.prefix.as_str() == p.as_str(),
+        SideHit::Eject => false,
     }
 }
 /// The hairline between two groups, centred in the band the rule owns.

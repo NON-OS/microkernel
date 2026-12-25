@@ -21,11 +21,12 @@ use alloc::{string::String, string::ToString, vec::Vec};
 use super::layout::{metrics, px};
 use super::sidebar_model::{Rows, SideHit, SideKind, SideRow, CARD_FOOT, CARD_H};
 use super::sidebar_model::{DOWNLOADS, NAV, PLACES, SEC_GAP};
+use nonos_drives::wire::Card;
 
 /// The one layout pass: `paint_sidebar` draws these rows and `side_at` tests
 /// against them, so a click can never land where nothing was drawn. Favorites is
 /// variable-length, so every row below it is placed by the running y, not by index.
-pub fn side_rows(favorites: &[&str], win_h: u32) -> Vec<SideRow> {
+pub fn side_rows(favorites: &[&str], win_h: u32, stick: Option<&Card>) -> Vec<SideRow> {
     let mut b = Rows { rows: Vec::new(), y: metrics().side_first_y };
     for (text, screen) in NAV {
         b.row(text.to_string(), SideHit::Screen(screen));
@@ -43,8 +44,26 @@ pub fn side_rows(favorites: &[&str], win_h: u32) -> Vec<SideRow> {
     for (text, path) in PLACES {
         b.row(text.to_string(), SideHit::Path(path.to_string()));
     }
+    let groups_end = b.y;
     storage_slot(win_h, &mut b);
+    if let Some(card) = stick {
+        stick_slot(win_h, groups_end, card, &mut b);
+    }
     b.rows
+}
+
+// The stick card sits on the drive card, one card band higher, and is
+// withheld like it when the groups would overlap it. Its click ejects, and
+// only while the service offers Eject: a card that says drives cannot be
+// opened, or one already safe to remove, does nothing.
+fn stick_slot(win_h: u32, groups_end: u32, card: &Card, b: &mut Rows) {
+    let (h, foot) = (px(CARD_H), px(CARD_FOOT));
+    let y = win_h.saturating_sub(2 * (h + foot));
+    if y < groups_end + foot {
+        return;
+    }
+    let hit = card.can_eject.then_some(SideHit::Eject);
+    b.pinned(y, h, SideKind::Stick, hit);
 }
 
 // The drive card is pinned to the foot of the rail rather than stacked after the
