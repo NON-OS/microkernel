@@ -121,4 +121,7 @@ pub struct State {
     // The plugged-in stick as the drive service last sent it, and how many
     // ticks to let the service be after a call it did not answer.
     pub stick: super::stick_poll::StickCard,
+    // A large file being copied a slice at a time on the ticks, so the
+    // window answers and the footer says how far it has got.
+    pub copy: Option<super::copy_vfs::FileCopy>,
 }
