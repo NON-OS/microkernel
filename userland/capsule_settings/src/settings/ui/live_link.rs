@@ -15,6 +15,34 @@ use crate::settings::state::State;
 use super::live_no_driver::no_driver;
 use super::valbuf::ValBuf;
 
+/// The link's row once a network lost on its own is up again with no join
+/// from this page since, before the network's name.
+pub const REJOINED: &str = "Rejoined ";
+/// After the name of a saved network that was lost on its own.
+pub const REJOINS: &str = "; joins again once it is back";
+
+/// The link of a network lost on its own: up again with no join from this
+/// page since, it was rejoined; still down, a saved one is joined again
+/// once it is back (net_core's rejoin). The name, at most 32 bytes, fits the
+/// 72. `None` when neither is so.
+pub fn rejoin(b: &mut ValBuf, state: &State) -> Option<Tone> {
+    if let Some(ssid) = state.wifi.joined() {
+        if !state.wifi.rejoined {
+            return None;
+        }
+        b.push_str(REJOINED);
+        b.push_bytes(ssid);
+        return Some(Tone::Ok);
+    }
+    if !state.wifi.rejoins() {
+        return None;
+    }
+    b.push_str("Lost ");
+    b.push_bytes(state.wifi.last_up());
+    b.push_str(REJOINS);
+    Some(Tone::Warn)
+}
+
 /// Which driver runs and where its link stands.
 pub fn link(b: &mut ValBuf, state: &State) -> Tone {
     let Some(driver) = state.wifi.driver else {
@@ -24,6 +52,9 @@ pub fn link(b: &mut ValBuf, state: &State) -> Tone {
         // Nothing on the page turns it back on: the switch or its key does.
         b.push_str(SWITCH_OFF);
         return Tone::Warn;
+    }
+    if let Some(tone) = rejoin(b, state) {
+        return tone;
     }
     if let Some(ssid) = state.wifi.joined() {
         b.push_str("Connected to ");

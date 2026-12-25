@@ -41,7 +41,7 @@ one of them:
       NVM and PNVM limits). Note the signal of the joined network beside
       what Linux shows at the same spot.
 - [ ] Panel: on any failure, a photo of the Settings Wi-Fi row, which reads
-      `Intel Wi-Fi: stopped at N: <what> (0x<detail>)` ([`userland/capsule_settings/src/settings/ui/live_link.rs:39`](../../userland/capsule_settings/src/settings/ui/live_link.rs#L39 "Intel")); the step and detail
+      `Intel Wi-Fi: stopped at N: <what> (0x<detail>)` ([`userland/capsule_settings/src/settings/ui/live_link.rs:70`](../../userland/capsule_settings/src/settings/ui/live_link.rs#L70 "Intel")); the step and detail
       table is [status.md](../drivers/wifi/iwlwifi/status.md). Step 8 detail
       0x01ggcc0w names the command (group gg, command cc) and how it ended
       (w: 1 timed out, 2 the error of the firmware, 3 too large, 4 busy).

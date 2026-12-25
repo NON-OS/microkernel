@@ -42,6 +42,7 @@ pub(super) fn apply(state: &mut State, answer: Answer) {
             }
         }
         Answer::Joined { result, kept, dropped } => {
+            state.wifi.forget_rejoin();
             state.wifi_connect =
                 if result.code == 0 { WifiConnect::Connected } else { WifiConnect::Failed(result) };
             say_failed(state);
