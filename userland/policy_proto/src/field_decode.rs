@@ -69,6 +69,7 @@ pub fn decode(id: u32) -> Option<Field> {
         0x0131 => Field::LockInhibitHolds,
         0x0132 => Field::KeptRefused,
         0x0133 => Field::BluetoothRadio,
+        0x0134 => Field::AirplaneMode,
         0x0201 => Field::KernelAslr,
         0x0202 => Field::KernelStackGuard,
         0x0203 => Field::KernelNxBit,

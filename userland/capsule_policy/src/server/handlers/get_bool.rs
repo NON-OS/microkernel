@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_policy_proto::{Field, E_NOT_FOUND, KIND_BOOL, OP_GET};
+use crate::store::answered::answered;
 use crate::store::get_bool;
+use nonos_policy_proto::{Field, E_NOT_FOUND, KIND_BOOL, OP_GET};
 
 use super::super::respond;
 
 pub fn handle(pid: u32, field: Field) {
-    match get_bool::get(field) {
+    match answered(field, get_bool::get(field), get_bool::get(Field::AirplaneMode)) {
         Some(v) => {
             let payload = [if v { 1 } else { 0 }];
             respond::ok(pid, OP_GET, field as u32, KIND_BOOL, &payload);

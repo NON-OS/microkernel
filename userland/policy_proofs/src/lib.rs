@@ -54,6 +54,8 @@ pub mod deadline;
 pub mod write_steps;
 
 #[cfg(test)]
+mod airplane_tests;
+#[cfg(test)]
 mod chosen_tests;
 #[cfg(test)]
 mod deadline_tests;

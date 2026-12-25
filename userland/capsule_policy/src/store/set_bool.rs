@@ -38,6 +38,7 @@ pub fn set(field: Field, value: bool) -> bool {
         Field::MeteredConnection => s.metered_connection = value,
         Field::WifiRadio => s.wifi_radio = value,
         Field::BluetoothRadio => s.bluetooth_radio = value,
+        Field::AirplaneMode => s.airplane_mode = value,
         Field::WifiAskToJoin => s.wifi_ask_to_join = value,
         Field::AlertSounds => s.alert_sounds = value,
         Field::StartupChime => s.startup_chime = value,

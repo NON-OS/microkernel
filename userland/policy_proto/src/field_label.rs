@@ -68,6 +68,7 @@ pub fn label_of(field: Field) -> &'static [u8] {
         Field::LockInhibitHolds => b"A playing video holds back auto-lock",
         Field::KeptRefused => b"Saved settings could not be read",
         Field::BluetoothRadio => b"Bluetooth",
+        Field::AirplaneMode => b"Airplane mode",
         Field::NetworkRoute => b"Default network",
         Field::KernelAslr => b"Kernel ASLR",
         Field::KernelStackGuard => b"Stack guard pages",

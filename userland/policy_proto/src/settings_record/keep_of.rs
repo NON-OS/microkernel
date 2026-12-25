@@ -87,6 +87,8 @@ pub const fn keep_of(field: Field) -> Keep {
         Field::Persistent
         // What this boot found of the record, asked by Settings alone.
         | Field::KeptRefused
+        // Both radios off for now: a restart brings them back as set.
+        | Field::AirplaneMode
         // The panel has its own level, moved by the brightness keys; no
         // program reads or sets the number held here.
         | Field::Brightness
