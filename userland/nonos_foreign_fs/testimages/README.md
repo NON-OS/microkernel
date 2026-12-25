@@ -26,6 +26,7 @@ volume to about 85 KiB.
   window and its files read back. A broken primary GPT is read from its
   backup, and one broken twice is refused. 4,000 tables with bytes flipped
   at random give only extents that lie on the drive.
+- `tests/look.rs`: each image is named with its format and the label its tool wrote; the partitioned drives give their first volume, and FAT's "NO NAME" reads as none. A blank drive and one of noise are `Unknown`, a FAT boot sector with no FATs is `Unreadable`, and looking writes nothing.
 - `tests/exfat_read.rs`: the same tree on an exFAT image formatted by
   mkfs.exfat (exfatprogs 1.2) and filled through exfat-fuse 1.4
   (`make_exfat.sh`, which needs root, a loop device and `/dev/fuse`), read

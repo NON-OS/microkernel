@@ -18,6 +18,7 @@
 //! gave, and the one sector of the allocation table read last, since a
 //! chain walks the same sector entry after entry.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::boot::{parse, Geometry, Width};
@@ -38,6 +39,20 @@ impl<S: Sectors> Fat<S> {
         dev.read(0, &mut bs)?;
         let geo = parse(&bs, dev.count().saturating_mul(SECTOR as u64))?;
         Ok(Fat { dev, geo, table: None })
+    }
+
+    /// The volume label from the boot sector, or None for a volume with
+    /// none (`crate::label`). The extended boot signature 0x29 says the
+    /// field is there; it sits at 43 on FAT12 and FAT16 and at 71 on FAT32.
+    pub fn label(&mut self) -> Option<String> {
+        let mut bs = [0u8; SECTOR];
+        self.dev.read(0, &mut bs).ok()?;
+        let (sig, at) = match self.geo.width {
+            Width::Fat32 => (66, 71),
+            _ => (38, 43),
+        };
+        (bs[sig] == 0x29).then_some(())?;
+        crate::label::from_bytes(&bs[at..at + 11])
     }
 
     pub fn width(&self) -> Width {
