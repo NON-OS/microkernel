@@ -16,8 +16,10 @@
 
 use nonos_app_skeleton::log_line::{say, Line};
 
+use crate::browser::cookie::store::{cookie_sites, forget_site};
 use crate::browser::fetch::{load_log, NetWire};
 use crate::browser::net::forget_addresses;
+use crate::browser::shell::kept_now::{self, cleared_words};
 use crate::browser::shell::settings_ui::{press, Press};
 use crate::browser::shell::store;
 use crate::browser::shell::types::DlState;
@@ -32,6 +34,7 @@ use crate::browser::ui::settings_geom::Control;
 /// bring them back.
 pub(super) fn clear(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
     match ctl {
+        Control::ClearAll => clear_all(tabs, shell),
         Control::ClearHistory => clear_history(tabs, shell),
         Control::ClearDownloads => shell.downloads.retain(|d| d.state == DlState::Saving),
         _ => match press(shell.settings.armed, shell.bookmarks.len()) {
@@ -52,6 +55,33 @@ pub(super) fn clear(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
  * the hosts lately visited, and the connections each tab keeps open to
  * them. None of it was ever written to disk or sent anywhere. */
 fn clear_history(tabs: &mut Tabs, shell: &mut Shell) {
+    forget_history(tabs, shell);
+    let _ = say(&Line::new(b"BROWSER").text(CLEARED.as_bytes()));
+}
+
+/* Clear all: history as Clear history now takes it, the cookies of every
+ * site on every network, and the download list (a save still being
+ * written keeps its row; the files saved stay). Said on the status line,
+ * over the page and on serial, by how much went: no site is named. */
+fn clear_all(tabs: &mut Tabs, shell: &mut Shell) {
+    let before = kept_now::of(shell);
+    forget_history(tabs, shell);
+    let mut sites = cookie_sites();
+    sites.sort();
+    sites.dedup();
+    for site in &sites {
+        forget_site(site);
+    }
+    shell.downloads.retain(|d| d.state == DlState::Saving);
+    let said = cleared_words(before);
+    let _ = say(&Line::new(b"BROWSER").text(said.as_bytes()));
+    let state = tabs.active_mut();
+    state.status = said.clone();
+    state.ui.notice = Some((said, nonos_libc::mk_uptime_ms() + NOTICE_MS));
+}
+
+/* Everything that says where the window has been, of history. */
+fn forget_history(tabs: &mut Tabs, shell: &mut Shell) {
     shell.visits.clear();
     for tab in tabs.list.iter_mut() {
         tab.ui.history.keep_current();
@@ -59,8 +89,10 @@ fn clear_history(tabs: &mut Tabs, shell: &mut Shell) {
     }
     load_log::clear();
     forget_addresses();
-    let _ = say(&Line::new(b"BROWSER").text(CLEARED.as_bytes()));
 }
+
+/* How long the words of Clear all stay over the page. */
+const NOTICE_MS: i64 = 8_000;
 
 /// What a screen reader is to be given once history is cleared.
 pub const CLEARED: &str =

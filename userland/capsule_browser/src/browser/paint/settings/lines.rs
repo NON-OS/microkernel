@@ -24,6 +24,7 @@ use nonos_toolkit::widgets::{Ink, Label};
 
 use crate::browser::settings::network_line;
 use crate::browser::shell::kept::MAX_SIZE;
+use crate::browser::shell::kept_now::{kept_line, of};
 use crate::browser::shell::Shell;
 use crate::browser::state::State;
 use crate::browser::ui::rect::{area, Rect};
@@ -42,6 +43,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, shell: &Shell, l: Line, r: Rec
         #[cfg(feature = "direct-route")]
         Line::ProxyHint => hint(shell.settings.proxy_err, PROXY_HINT),
         Line::SearchHint => hint(shell.settings.search_err, SEARCH_HINT),
+        Line::KeptNow => (kept_line(of(shell)), Ink::Text2),
         Line::HistoryNote => (String::from("History clears at shutdown"), Ink::Text2),
         Line::DownloadsDir => (String::from("Saved files go to /home/Downloads"), Ink::Text2),
         Line::Name => (String::from("N\u{d8}NOS Browser"), Ink::Text),

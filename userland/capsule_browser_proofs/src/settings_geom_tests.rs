@@ -25,7 +25,7 @@ fn overlap(a: Rect, b: Rect) -> bool {
 /// live, as a paint leaves them for a press.
 pub fn hits(g: &SettingsGeom, h: i32) -> Controls<Control> {
     let had = Shows { size: 1, proxy: true, history: true, ..Shows::default() };
-    let live = Shows { downloads: true, bookmarks: 1, ..had };
+    let live = Shows { downloads: true, bookmarks: 1, kept: true, ..had };
     let (w, h) = (g.head.right() as u32, h as u32);
     let mut px = vec![0u32; (w * h) as usize];
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
