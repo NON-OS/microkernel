@@ -35,7 +35,9 @@ fn every_part_frame_takes_the_toasts_and_commits_only_once_shown() {
     assert!(owed.contains("toast_rect(ctx.width, ctx.height)"));
     assert!(owed.contains("ctx.lock.screen.covers()"));
     let show = body(REPAINT, "pub(super) fn show_parts(");
-    assert!(show.contains("let painted = paint_chrome_in(ctx, Changed::Part(x, y, w, h));"));
+    // Drawn as the band of rows the parts change (render/band_frame.rs).
+    let painted = "paint_chrome_parts(ctx, Changed::Part(x, y, w, h), parts.as_slice());";
+    assert!(show.contains(painted));
     assert!(show.contains("for &(x, y, w, h) in painted.owed().of(parts.as_slice()) {"));
     let part = body(REPAINT, "pub fn repaint_part(");
     assert!(part.contains("owed_parts(ctx, &[area(r)], dock_owed(ctx))"));
