@@ -101,7 +101,8 @@ pub fn reshape(
     let was = take(ctx);
     let o = &chrome[0];
     (ctx.width, ctx.height, ctx.stride) = (o.width, o.height, o.stride);
-    ctx.scale = crate::state::scale::quarters_for(o.width, o.height);
+    let (mw, mh) = ctx.main();
+    ctx.scale = crate::state::scale::quarters_for(mw, mh);
     ctx.backing_va = o.backing_va;
     ctx.desk = Flip::single(desk[0].backing_va);
     ctx.chrome = Flip::single(o.backing_va);

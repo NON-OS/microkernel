@@ -10,6 +10,8 @@ The screenshot does not show this commit. The places of the menu bar and the des
 
 The bar runs across the top of the screen and stays there, even over a full-screen window.
 
+With a second display set to Extended in Settings (Appearance, Arrangement), the bar, its menus and its tooltips stay on the first display, drawn as on that display alone. The second display has the desktop and any window dragged onto it, but no bar. Notices still show at the right edge of the second display. Mirrored, both displays show the bar.
+
 - The brand at the left end brings the Terminal forward, raising its window or opening one ([`userland/capsule_desktop_shell/src/server/terminal_reach.rs:40`](../../userland/capsule_desktop_shell/src/server/terminal_reach.rs#L40 "brand_press")).
 - Five menu titles follow it. The first is named after the app whose window has focus, or reads `Desktop` when none has. Each menu has these fixed rows ([`userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs:42-59`](../../userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs#L42-L59 "GO_ITEMS")):
 
@@ -58,7 +60,8 @@ Every app window has a title bar with its name at the left and three controls at
 - A name too long for the bar ends in `…` before the controls.
 - Drag the title bar to move the window. A window cannot be dragged under the menu bar.
 - Drag any edge or corner to resize: the pointer becomes a two-headed arrow over each, and the edge you hold follows it while the opposite one stays. The top edge is the thin band above the controls. The new size and place are applied together when you let go, never as a move and then a resize. A window cannot be made smaller than its app allows, or dragged above the menu bar.
-- Full screen makes the window the whole width, from the foot of the menu bar to the bottom edge. Press it again to get the old size back.
+- Full screen makes the window the whole width, from the foot of the menu bar to the bottom edge. Press it again to get the old size back. With two displays extended, the whole width covers both of them.
+- Plugging in a second display leaves every window where it is. A full-screen window keeps filling the first display when the second is no taller than it; beside a taller one, it fills the width of both. Pulling a display out brings the windows on it back onto the one that is left.
 - A click in a window raises it and gives it the keyboard in one step. `Alt+Tab` does the same from the keyboard (see [Keys the desktop answers](#keys-the-desktop-answers)).
 - The first new window opens in the middle of the work area, below the menu bar. Each later one, in runs of five, steps down and to the right so its title bar stays reachable.
 

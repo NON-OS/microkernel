@@ -43,7 +43,7 @@ pub(super) fn heat(ctx: &Context, right: u32) -> u32 {
         return right;
     }
     let x = right - measure_aa_bytes(&buf[..n], STATUS_PX) - gap();
-    let bar = menubar_rect(ctx.width);
+    let bar = menubar_rect(ctx.main().0);
     let y = top_y_centered(bar.y, bar.h, STATUS_PX);
     text_aa_bytes(ctx, x, y, &buf[..n], ctx.palette.warn, STATUS_PX);
     x

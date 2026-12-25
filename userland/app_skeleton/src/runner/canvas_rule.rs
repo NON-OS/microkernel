@@ -25,7 +25,10 @@
 //! the dock's band), by min_size.rs's rule, where the display wins, and
 //! pulled back along each edge until all of it is on screen. A full-screen
 //! window takes the full-screen rect of the new canvas, and the rect it goes
-//! back to is brought on screen the same way.
+//! back to is brought on screen the same way, but for a display plugged in
+//! beside it: with the displays extended the compositor lays the new one to
+//! the right of the first and the canvas grows wider at the same height, and
+//! a window filling the first display keeps filling it alone.
 
 use super::chrome::{full_screen, work_area};
 use super::min_size::settle;
@@ -54,6 +57,9 @@ pub fn back_on(rect: Rect, opened: (u32, u32), width: u32, height: u32, band: u3
 /// the new canvas when it differs.
 pub fn full_on(rect: Rect, width: u32, height: u32) -> Option<Rect> {
     if width == 0 || height == 0 {
+        return None;
+    }
+    if rect.2 < width && rect == full_screen(rect.2, height) {
         return None;
     }
     let want = full_screen(width, height);

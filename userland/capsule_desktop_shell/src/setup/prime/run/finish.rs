@@ -35,6 +35,9 @@ pub(super) fn finish(
     held: &mut [Option<u64>; 4],
 ) -> Result<Context, &'static str> {
     let mut ctx = build_context(peers, &chrome[0], &desk[0], wallpaper_policy_sent);
+    let canvas = (ctx.width, ctx.height);
+    let main = crate::server::canvas::read_main(&mut ctx, canvas);
+    ctx.set_main(main);
     crate::render::ui_font::set_scale(ctx.scale);
     paint_chrome(&mut ctx);
     crate::bench::mark(b"painted");
