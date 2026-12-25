@@ -10,6 +10,7 @@ use std::cell::Cell;
 
 thread_local! {
     static REFUSE: Cell<bool> = const { Cell::new(false) };
+    static ALLOW: Cell<usize> = const { Cell::new(0) };
     static REFUSED: Cell<usize> = const { Cell::new(0) };
     static LIVE: Cell<isize> = const { Cell::new(0) };
 }
@@ -21,7 +22,12 @@ fn held(delta: isize) {
 pub struct Heap;
 
 fn refused() -> bool {
-    let on = REFUSE.try_with(Cell::get).unwrap_or(false);
+    let left = ALLOW.try_with(Cell::get).unwrap_or(0);
+    let mut on = REFUSE.try_with(Cell::get).unwrap_or(false);
+    if on && left > 0 {
+        let _ = ALLOW.try_with(|n| n.set(left - 1));
+        on = false;
+    }
     if on {
         let _ = REFUSED.try_with(|n| n.set(n.get() + 1));
     }
@@ -86,6 +92,26 @@ pub fn refusing<R>(f: impl FnOnce() -> R) -> (R, usize) {
     let out = f();
     REFUSE.with(|r| r.set(false));
     (out, REFUSED.with(Cell::get))
+}
+
+/// `f` run with the first `allowed` allocations of this thread made and
+/// every one after them refused, as a heap that runs out partway; and how
+/// many were refused.
+pub fn refusing_from<R>(allowed: usize, f: impl FnOnce() -> R) -> (R, usize) {
+    ALLOW.with(|n| n.set(allowed));
+    let got = refusing(f);
+    ALLOW.with(|n| n.set(0));
+    got
+}
+
+/// `f` run with this thread's allocations made whatever a test asked: what
+/// stands in for code outside the one under test takes its memory here.
+pub fn unrefused<R>(f: impl FnOnce() -> R) -> R {
+    let (was, left) = (REFUSE.with(|r| r.replace(false)), ALLOW.with(|n| n.replace(0)));
+    let out = f();
+    REFUSE.with(|r| r.set(was));
+    ALLOW.with(|n| n.set(left));
+    out
 }
 
 /// The bytes this thread holds on the heap now, net of what it gave back.

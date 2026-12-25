@@ -28,7 +28,8 @@ pub fn x25519_shared(
     private: &[u8; 32],
     public: &[u8; 32],
 ) -> Result<[u8; 32], CryptoCapsuleError> {
-    let mut body = Vec::with_capacity(64);
+    let mut body = Vec::new();
+    body.try_reserve_exact(64).map_err(|_| CryptoCapsuleError::OutOfMemory)?;
     body.extend_from_slice(private);
     body.extend_from_slice(public);
     let shared = prf_op::fixed32(OP_X25519_SHARED, &body);

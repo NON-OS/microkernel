@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_security_crypto_capsule_client_aead_op_status
 
 /-- [nonos_m_security_crypto_capsule_client_aead_op_status::security::crypto_capsule::error::CryptoCapsuleError]
-    Source: 'src/security/crypto_capsule/../../../../../../../src/security/crypto_capsule/error.rs', lines 18:0-33:1
+    Source: 'src/security/crypto_capsule/../../../../../../../src/security/crypto_capsule/error.rs', lines 18:0-35:1
     Visibility: public -/
 @[discriminant isize]
 inductive security.crypto_capsule.error.CryptoCapsuleError where
@@ -28,5 +28,6 @@ inductive security.crypto_capsule.error.CryptoCapsuleError where
 | TransportFailure : security.crypto_capsule.error.CryptoCapsuleError
 | ProtocolMismatch : security.crypto_capsule.error.CryptoCapsuleError
 | AuthFailure : security.crypto_capsule.error.CryptoCapsuleError
+| OutOfMemory : security.crypto_capsule.error.CryptoCapsuleError
 
 end nonos_m_security_crypto_capsule_client_aead_op_status

@@ -30,4 +30,6 @@ pub enum CryptoCapsuleError {
     /// to the userland EBADMSG (-74) status the cipher primitive
     /// emits on a tag-verify break.
     AuthFailure,
+    /// The heap could not hold a request or its body: nothing was sent.
+    OutOfMemory,
 }

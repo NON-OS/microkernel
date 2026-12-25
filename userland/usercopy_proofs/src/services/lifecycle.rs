@@ -36,8 +36,8 @@ pub mod transport {
     use std::cell::{Cell, RefCell};
 
     pub use super::frame::{
-        decode_v1_response, encode_request, next_request_id, DecodedResponse, ResponseBytes,
-        TransportError,
+        decode_v1_response, encode_request, next_request_id, try_encode_request, DecodedResponse,
+        ResponseBytes, TransportError,
     };
 
     std::thread_local! {
@@ -74,11 +74,15 @@ pub mod transport {
         _state: &'static super::CapsuleState,
         _decode: fn(&[u8]) -> Option<DecodedResponse<'_>>,
     ) -> Result<ResponseBytes, TransportError> {
-        ASKED.with(|a| *a.borrow_mut() = request.to_vec());
-        if REFUSE.get() {
-            return Err(TransportError::Dead);
-        }
-        let (status, body) = REPLY.with(|r| r.borrow().clone());
-        Ok(ResponseBytes { status, body })
+        // The lifecycle's own copies of the request and the reply are its
+        // own to take: the heap a test runs out is the client's alone.
+        crate::heap::unrefused(|| {
+            ASKED.with(|a| *a.borrow_mut() = request.to_vec());
+            if REFUSE.get() {
+                return Err(TransportError::Dead);
+            }
+            let (status, body) = REPLY.with(|r| r.borrow().clone());
+            Ok(ResponseBytes { status, body })
+        })
     }
 }
