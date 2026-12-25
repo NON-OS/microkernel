@@ -18,6 +18,8 @@
 //! the compositor's BRIGHTNESS_GET through the shell, a count u32 then per
 //! panel its identity u32 (the output, with the top bit set) and its level
 //! in percent u32. A level past 100, or an output past four, is not shown.
+//! While Appearance is open each tick reads them again (page_tick.rs), so a
+//! level the brightness keys moved is the one the row shows a tick later.
 
 pub const ANSWER_LEN: usize = 28;
 
@@ -34,4 +36,11 @@ pub fn levels(answer: &[u8; ANSWER_LEN]) -> [Option<u8>; 4] {
         }
     }
     out
+}
+
+/// The levels a tick shows: those `answer` reads, or, when none came, the
+/// ones shown already, so an unanswered read never turns a display's level
+/// into "not offered".
+pub fn kept_levels(shown: [Option<u8>; 4], answer: Option<&[u8; ANSWER_LEN]>) -> [Option<u8>; 4] {
+    answer.map_or(shown, levels)
 }
