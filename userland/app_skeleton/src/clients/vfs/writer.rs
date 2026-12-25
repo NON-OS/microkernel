@@ -40,6 +40,12 @@ impl VfsWriter {
         Self::open(owner_pid, path, super::types::O_CREATE | super::types::O_TRUNC)
     }
 
+    /// Create `path` only where no file is (O_EXCL), so a copy never empties a
+    /// file already of that name: the store refuses it as "already exists".
+    pub fn create_new(owner_pid: u32, path: &[u8]) -> Result<VfsWriter, &'static str> {
+        Self::open(owner_pid, path, super::types::O_CREATE | super::types::O_EXCL)
+    }
+
     /// Open `path` to go on writing at its end, creating it if it is not
     /// there: a download resumed from the part that came before.
     pub fn reopen(owner_pid: u32, path: &[u8]) -> Result<VfsWriter, &'static str> {
