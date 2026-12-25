@@ -115,11 +115,14 @@ fn allocate_four(
 }
 
 /// The new frame shown whole, the chrome kept in its band (and the lock
-/// screen marked again), and the toasts' presses claimed where they now are.
+/// screen marked again), the dock's window moved to the new foot, and the
+/// toasts' presses claimed where they now are.
 fn after(ctx: &mut Context) {
     let rid = ctx.issue_request_id();
     let _ = push_damage_commit(ctx.ports.compositor_port, rid, 0, 0, ctx.width, ctx.height);
     super::trusted_band::sync(ctx);
+    #[cfg(feature = "desktop-dock")]
+    dock_window(ctx);
     if !ctx.toasts.is_empty() {
         crate::render::sync_toast_layer(ctx);
     }
@@ -142,4 +145,19 @@ fn say(head: &[u8], (w0, h0): (u32, u32), mid: &[u8], (w1, h1): (u32, u32), why:
     }
     line.push(b'\n');
     debug_line_if_held(&line);
+}
+
+/// The dock's window opened again over the dock's new rectangle: the window
+/// manager takes an open of a window it holds as a move there, so the
+/// presses at the new foot reach the dock and windows open clear of it.
+#[cfg(feature = "desktop-dock")]
+fn dock_window(ctx: &mut Context) {
+    const WINDOW_KIND_POPUP: u32 = 3;
+    let r = crate::render::layout::bottom_dock_rect(ctx.width, ctx.height);
+    let rid = ctx.issue_request_id();
+    let id = crate::state::chrome::TASKBAR_WINDOW_ID;
+    let at = (r.x, r.y, r.w, r.h);
+    if crate::wm_client::window_open(ctx.ports.wm_port, rid, id, WINDOW_KIND_POPUP, at).is_err() {
+        debug_line_if_held(b"[SHELL] the dock's window was not moved to the new foot\n");
+    }
 }
