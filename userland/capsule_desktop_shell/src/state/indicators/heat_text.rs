@@ -43,6 +43,17 @@ pub const HOT: &[u8] = b"Running hot";
 pub const SHORT: &[u8] = b"Hot";
 pub const LABEL_MAX: usize = 20;
 
+/// The notice when the machine turns hot: what is true and what helps.
+/// NONOS does not slow the processor for heat, so it says nothing of that.
+pub const NOTICE: &[u8] = b"Running hot. Close heavy programs or let it cool";
+
+/// Whether the reading `hot` that follows `before` puts the notice up: a
+/// machine that turns hot, or is hot at its first reading; once, not on
+/// every tick it stays hot.
+pub fn says_hot(before: Option<bool>, hot: bool) -> bool {
+    hot && before != Some(true)
+}
+
 impl Heat {
     /// Decode the state form's answer: an errno, or no report, is cool.
     pub fn from_state(rc: i64) -> Self {

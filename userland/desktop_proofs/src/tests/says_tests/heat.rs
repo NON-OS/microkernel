@@ -103,3 +103,29 @@ fn no_word_says_the_processor_is_slowed() {
         }
     }
 }
+
+/// Turned hot, the notice says what is true and what helps, once: never
+/// that the processor is slowed, which NONOS does not do.
+#[test]
+fn turning_hot_puts_up_one_notice_that_claims_no_slowing() {
+    use crate::heat_text::{says_hot, NOTICE};
+    use crate::toast_state::toast::TOAST_TEXT_MAX;
+    let words = core::str::from_utf8(NOTICE).unwrap();
+    assert_eq!(words, "Running hot. Close heavy programs or let it cool");
+    assert!(NOTICE.len() <= TOAST_TEXT_MAX, "cut in a toast");
+    for claim in ["slow", "lower", "throttl", "performance", "reduc"] {
+        assert!(!words.to_lowercase().contains(claim), "{words}: {claim}");
+    }
+    assert!(says_hot(None, true), "hot at its first reading");
+    assert!(says_hot(Some(false), true), "turned hot");
+    assert!(!says_hot(Some(true), true), "stays hot: once");
+    assert!(!says_hot(Some(true), false));
+    assert!(!says_hot(Some(false), false));
+    assert!(!says_hot(None, false));
+    let src = include_str!("../../../../capsule_desktop_shell/src/server/runner/refresh_clock.rs");
+    let body = &src[src.find("fn hot_notice").expect("notice")..];
+    let asked = body.find("if says_hot(ctx.readings.was_hot, hot)").expect("asked");
+    let kept = body.find("ctx.readings.was_hot = Some(hot);").expect("kept");
+    assert!(asked < kept, "the last reading is read before it is kept");
+    assert!(body.contains("ctx.toasts.replace(NOTICE,"), "put up as one notice");
+}
