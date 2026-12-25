@@ -1,0 +1,20 @@
+[
+ {
+  "name": "corner-whole-a-pixel-too-far-out",
+  "file": "userland/toolkit/src/paint/radius.rs",
+  "old": "    if edge > 255 && d2 < (edge - 255) * (edge - 255) {",
+  "new": "    if edge > 253 && d2 < (edge - 253) * (edge - 253) {",
+  "test": "",
+  "args": ["--release", "--test", "round_coverage"],
+  "crate": "userland/image_paint_proofs"
+ },
+ {
+  "name": "corner-empty-inside-the-curve",
+  "file": "userland/toolkit/src/paint/radius.rs",
+  "old": "    if d2 >= edge * edge {",
+  "new": "    if d2 + 512 * edge >= edge * edge {",
+  "test": "",
+  "args": ["--release", "--test", "round_coverage"],
+  "crate": "userland/image_paint_proofs"
+ }
+]
