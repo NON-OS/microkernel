@@ -29,6 +29,8 @@ mod gave_up_tests;
 #[path = "../../../capsule_driver_nvme/src/nvm/geometry/mod.rs"]
 mod geometry;
 #[cfg(test)]
+mod hostile_status_tests;
+#[cfg(test)]
 mod late_tests;
 #[cfg(test)]
 mod model;
