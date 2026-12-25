@@ -15,10 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A refused certificate is shown as a page in plain words, one for each
-//! reason, and none of them offers a way on to the site.
+//! reason, and none of them offers a way on to the site. A secure
+//! connection whose server sent what is no handshake or record is shown
+//! as one whose security can't be checked, in the words of its failure.
 
-use crate::browser::fetch::cert_page::{cert_page, NO_WAY_ON};
+use super::fetch_fixtures::awaiting_flight;
+use super::fetch_wire::FakeWire;
+use crate::browser::fetch::cert_page::{cert_page, security_page, NO_WAY_ON, SECURITY_UNCHECKED};
+use crate::browser::fetch::constants::MAX_TLS_FLIGHT;
+use crate::browser::fetch::run::run;
+use crate::browser::fetch::types::Phase;
 use crate::browser::fetch::types::TlsWhy;
+use crate::browser::fetch::words::words;
+use crate::browser::net::mixnet::Way;
 use crate::browser::tls13::CertProblem;
 
 const AT: u64 = 20261003091500;
@@ -97,4 +106,61 @@ fn a_failed_fetch_shows_the_page_unless_it_is_retried() {
     assert!(fail < set, "the page comes after the failure");
     assert!(src[set..].contains("filter(|_| state.pending_nav.is_none())"));
     assert!(src[set..].contains("render_page(&page.heading, &page.paragraphs, width)"));
+}
+
+/* What a server sends on a secure connection that is no handshake: a
+ * record of a type no hello is, a flight cut by the close, one that runs
+ * past the cap. Each stops the fetch with a code whose page says the
+ * site's security can't be checked, in that code's words. */
+#[test]
+fn a_flight_that_is_no_handshake_is_shown_as_unchecked_security() {
+    let mut huge = vec![0x16, 0x03, 0x03, 0xff, 0xff];
+    huge.resize(MAX_TLS_FLIGHT + 1024, 0x41);
+    let cases: [(&str, Vec<u8>, bool); 3] = [
+        ("a record that is no hello", b"\x16\x03\x03\x00\x04\x02\x00\x00\x00".to_vec(), false),
+        ("a flight cut by the close", b"\x16\x03\x03\x00\x40\x02".to_vec(), true),
+        ("a flight past the cap", huge, false),
+    ];
+    for (name, bytes, close) in cases {
+        let mut w = FakeWire::at(0);
+        let cf = crate::browser::tls13::client_flight(b"shop.example").expect("a hello");
+        let mut f = awaiting_flight("https://shop.example/", 11, 0, cf);
+        w.deliver(11, &bytes);
+        if close {
+            w.finished.push(11);
+        }
+        for _ in 0..64 {
+            let until = w.now.get() + 30;
+            run(&mut w, &mut f, until);
+            if f.phase == Phase::Error {
+                break;
+            }
+        }
+        assert_eq!(f.phase, Phase::Error, "{name}");
+        let code = f.error.expect("a code");
+        let said = words(code, Way::Direct, "shop.example");
+        let page =
+            security_page(code, &said).unwrap_or_else(|| panic!("{name}: {code} has no page"));
+        assert_eq!(page.heading, SECURITY_UNCHECKED, "{name}");
+        assert_eq!(page.paragraphs, std::slice::from_ref(&said), "{name}");
+        assert!(said.contains("shop.example") && said.ends_with('.'), "{name}: {said}");
+    }
+}
+
+#[test]
+fn only_a_connection_that_could_not_be_read_has_that_page() {
+    for code in ["tls handshake failed", "tls record failed", "tls flight too large"] {
+        assert!(security_page(code, "x").is_some(), "{code}");
+    }
+    for code in ["tls handshake refused", "tls too slow", "tls init failed", "timed out"] {
+        assert!(security_page(code, "x").is_none(), "{code}");
+    }
+}
+
+#[test]
+fn a_certificate_page_comes_before_the_unchecked_one() {
+    let src = include_str!("../../../capsule_browser/src/browser/fetch/nav/commit_nav.rs");
+    let cert = src.find("cert_page(why, &job.url.host)").expect("the certificate page");
+    let unchecked = src.find("or_else(|| security_page(code, &said))").expect("the other");
+    assert!(cert < unchecked);
 }
