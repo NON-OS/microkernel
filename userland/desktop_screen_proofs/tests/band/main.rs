@@ -25,7 +25,9 @@
 //! too. The steps: a menu-bar drop-down opened, its rows lit one by one
 //! (the cursor moving over them), another title's drop-down, closed; the
 //! right-click menu over the desk and its rows; the bar icon's tooltip shown
-//! and taken away; toasts put up over open menus and taken down; and the
+//! and taken away; toasts put up over open menus and taken down; Alt+Tab
+//! pressed through ten windows and back, and six of them closed under it,
+//! the strip shown in its band; and the
 //! same walk at 1024x768 and 1920x1080. The first whole frame on the two
 //! backings keeps no frame on the heap, and a part frame is then drawn as
 //! its band with none to draw it on. Its own binary: the text size, the
@@ -41,17 +43,18 @@ use desktop_screen_proofs::desk::paint_seen;
 use desktop_screen_proofs::render::band_frame::Apart;
 use desktop_screen_proofs::render::chrome::frame::band;
 use desktop_screen_proofs::render::layout::Rect;
+use desktop_screen_proofs::render::switch::strip_area;
 use desktop_screen_proofs::render::ui_font::set_scale;
 use desktop_screen_proofs::render::{
     desktop_icons, desktop_menu, menubar_menu, paint_chrome, toasts, topbar, Changed,
 };
 use desktop_screen_proofs::server::handlers::menubar_click;
 use desktop_screen_proofs::server::repaint::{
-    repaint, repaint_dropdown, repaint_part, repaint_tip,
+    repaint, repaint_dropdown, repaint_part, repaint_strip, repaint_tip,
 };
 use desktop_screen_proofs::state::ctx::flip::Flip;
 use desktop_screen_proofs::state::toast::UptimeMs;
-use desktop_screen_proofs::state::{Context, NotifyLevel};
+use desktop_screen_proofs::state::{track_window_opened, Context, NotifyLevel, LAUNCHER_APPS};
 use desktop_screen_proofs::vfs_client::Entry;
 use nonos_libc::scene::{set, Scene};
 
@@ -324,6 +327,31 @@ fn walk(ctx: &mut Context, b: &mut Backings, w: u32, h: u32) -> usize {
     ctx.toasts.clear();
     toasts::sync_toast_layer(ctx);
     walk.check(ctx, "the toasts taken down");
+    // Alt+Tab with ten windows open, pressed on through them and back,
+    // shown as the handler shows it: the strip's band where it was and
+    // where it is (server/repaint.rs repaint_strip).
+    for i in 0..10u32 {
+        let app = i as usize % LAUNCHER_APPS.len().min(ctx.taskbar.open.len());
+        track_window_opened(&mut ctx.taskbar, 1, 200 + i, app);
+        ctx.switch.focused((200 + i, 1));
+    }
+    repaint(ctx);
+    walk.check(ctx, "ten windows open");
+    for press in 0..14 {
+        let was = strip_area(ctx);
+        let _ = ctx.switch.step(NOW + press, press >= 11);
+        repaint_strip(ctx, was);
+        assert!(strip_area(ctx).is_some(), "{w}x{h}: the strip is up at press {press}");
+        walk.check(ctx, &format!("Alt+Tab press {press}"));
+    }
+    // Windows closed while the strip is up: it narrows, and the band it
+    // leaves is drawn again with it.
+    for i in (4..10u32).rev() {
+        let was = strip_area(ctx);
+        ctx.switch.closed((200 + i, 1));
+        repaint_strip(ctx, was);
+        walk.check(ctx, &format!("window {i} closed under the strip"));
+    }
     walk.steps
 }
 
