@@ -4,7 +4,7 @@ How to work the NONOS desktop: the menu bar, how apps open, windows, the apps th
 
 ![The NONOS desktop: the menu bar at the top, desktop icons on the left, and a dock at the bottom that no image now builds](../../screenshots/desktop.png)
 
-The screenshot does not show this commit. The places of the menu bar and the desktop icons are as described here, but it has no menu titles, its icons are the entries of `/` rather than of the home folder, it shows a dock (see [Opening apps](#opening-apps)), and it shows a battery percentage, which this commit cannot show, since its kernel gives no charge.
+The screenshot does not show this commit. The places of the menu bar and the desktop icons are as described here, but it has no menu titles, its icons are the entries of `/` rather than of the home folder, it shows a dock (see [Opening apps](#opening-apps)), and its battery label may not match the one this machine shows.
 
 ## The menu bar
 
@@ -91,7 +91,9 @@ These are the apps the shell opens, in the order of its table ([`userland/capsul
 | Qwen | `tool.qwen` | A chat with the local Qwen model. It is not a [capsule](../overview/glossary-boot-root-record.md#capsule): the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) runs it in a window of its own. See [Local model](local-ai.md). |
 | Music | `app.audio_player` | The music player, titled `Resonare`. See [Sound and media](audio.md). |
 | Video | `app.video_player` | The video player. See [Sound and media](audio.md). |
+| SimpleX | `app.simplex` | Messages with no user identifiers. See [SimpleX Chat](simplex.md). |
 | Install | `app.install` | Writes NONOS onto a disk you choose. See [Install to disk](../install/install-to-disk.md). |
+| City | `app.city` | The work of the agents drawn as a city, only in images that carry it. |
 | Image Viewer | `app.image_viewer` | A picture viewer that no image in this release carries. An opened picture ends in a notice. See [Image Viewer and Clock](apps.md#image-viewer-and-clock). |
 
 First-boot setup can turn off eight optional groups: Browser, Wallet, the app store (Marketplace), Files, the text editor, Calculator, the media apps (Music, Video, Image Viewer), and Linux with Qwen. Setup shows the desktop, Terminal, Settings and Processes as always on, and About and Install have no switch either. Settings has no switch to turn an optional app back on in this release: the `Apps turned off at setup` field is not among the fields it lists.
@@ -131,6 +133,7 @@ These keys go to the desktop shell whatever window has focus:
 | `Ctrl+Alt+T` | Brings the Terminal forward, opening it if it is not running. The focused window never sees it; a window that grabs the keyboard keeps it, and while a prompt is up the shell ignores it. |
 | `Alt+Tab` | Raises the window you used before this one and gives it the keyboard, and shows a strip of the open windows with that one ringed. Each press while the strip is up goes on to the next window, in the order they last had focus; `Shift+Alt+Tab` goes back. The strip leaves 1.2 seconds after the last press. The focused window never sees the chord, and `Tab` and `Ctrl+Tab` stay with the window; a window that grabs the keyboard keeps it, and while a prompt is up the shell ignores it. |
 | `Super+Space` | Opens the first menu of the menu bar with its first row ringed, or closes the menu bar if a menu is open. While a menu is open the shell holds the keys: `Left` and `Right` go to the menu beside, `Up`, `Down`, `Home` and `End` move the ring over the rows, `Enter` or `Space` does what the ringed row says, and `Esc` closes the menu ([`userland/capsule_desktop_shell/src/server/handlers/menubar_key.rs`](../../userland/capsule_desktop_shell/src/server/handlers/menubar_key.rs)). Moving the pointer gives the rows back to the pointer. |
+| `Super+L` | Locks the screen at once. No window sees it. |
 | Volume Up, Volume Down | Steps the master volume by 5 out of 100 and shows a notice such as `Volume 45%`. See [Sound and media](audio.md). |
 | Mute | Mutes or unmutes, and shows `Muted` or the level. |
 | Power | Asks `Power off and wipe memory?`; Power Off wipes memory and turns the machine off. |
