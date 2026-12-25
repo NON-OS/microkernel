@@ -39,10 +39,11 @@ use std::sync::Mutex;
 
 use desktop_screen_proofs::desk::paint_seen;
 use desktop_screen_proofs::render::band_frame::Apart;
+use desktop_screen_proofs::render::chrome::frame::band;
 use desktop_screen_proofs::render::layout::Rect;
 use desktop_screen_proofs::render::ui_font::set_scale;
 use desktop_screen_proofs::render::{
-    band, desktop_icons, desktop_menu, menubar_menu, paint_chrome, toasts, topbar, Changed,
+    desktop_icons, desktop_menu, menubar_menu, paint_chrome, toasts, topbar, Changed,
 };
 use desktop_screen_proofs::server::handlers::menubar_click;
 use desktop_screen_proofs::server::repaint::{
