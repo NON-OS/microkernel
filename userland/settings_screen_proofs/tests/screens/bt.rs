@@ -16,10 +16,12 @@
 
 //! Pairing on the Bluetooth page by keyboard alone, and what it says when a
 //! pairing fails: the digits a device shows typed with the number keys, a
-//! wrong passkey, and a device lost mid-pairing. Its goldens hold the page
-//! typing a passkey at the largest text, and at the usual a device lost,
-//! Bluetooth off, a device asking that its digits be checked, and a wrong
-//! passkey (at the largest, a long value wraps onto a second line).
+//! wrong passkey, a device lost mid-pairing and one that would not pair,
+//! each said plainly with how to try again and nothing left asked. Its
+//! goldens hold the page typing a passkey at the largest text, and at the
+//! usual a device lost, Bluetooth off, a device asking that its digits be
+//! checked, a wrong passkey and a refusal (at the largest, a long value
+//! wraps onto a second line).
 //! What the last scan, pair or forget came to is read on its own row.
 
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_PAGE_DOWN};
@@ -30,13 +32,16 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale;
 use nonos_toolkit::widgets::text;
+use settings_screen_proofs::bluetooth::panel::outcome::TRY_AGAIN;
 use settings_screen_proofs::bluetooth::panel::{failed_line, status, Reach, Request};
 use settings_screen_proofs::settings::schema::rows::BtLive;
+use settings_screen_proofs::settings::schema::rows::Live;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::power_radio::{BT_SAVING, SAVING_OFF, WIFI_SAVING};
 use settings_screen_proofs::settings::state::wifi::refusal::{RADIO_OFF, SWITCH_OFF};
 use settings_screen_proofs::settings::state::{store_value, FieldValue, State};
 use settings_screen_proofs::settings::ui::live_bt::{bt, bt_pill, RADIO_OFF as BT_RADIO_OFF};
+use settings_screen_proofs::settings::ui::live_value::note;
 use settings_screen_proofs::settings::ui::note_wrap::note_w;
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
 
@@ -82,6 +87,46 @@ const GONE: Failed = Failed { reason: 0x08, by_peer: false, lost: true };
 
 /// The device saw other digits than those shown: a wrong passkey.
 const MISMATCH: Failed = Failed { reason: 0x04, by_peer: true, lost: false };
+
+/// The device would not pair with this host: Pairing Not Supported.
+const REFUSED: Failed = Failed { reason: 0x05, by_peer: true, lost: false };
+
+/// A failed pairing as FAILED tells it, after the device asked for digits
+/// when `asked`, the pane paged down by keyboard to the pairing card.
+fn failed(f: Failed, asked: bool) -> State {
+    let mut s = bluetooth(1, SCANNING, 0);
+    if asked {
+        assert!(s.bt.took_asked(&Asked::Show(123_456).write()));
+        assert!(s.bt.took_asked(&Asked::None.write()));
+    }
+    assert!(s.bt.took_failed(&Failed::write(Some(f))));
+    key(&mut s, KEY_PAGE_DOWN);
+    s
+}
+
+/// A wrong passkey, a device gone out of range and one that would not pair
+/// each read on Last pairing as what happened, with how to try again under
+/// it, the Asks row back to asking nothing and no device listed paired.
+fn each_failure_says_what_happened_and_offers_to_try_again() {
+    let read = |s: &State, which: BtLive| {
+        let mut b = ValBuf::new();
+        bt(&mut b, s, which);
+        String::from(b.as_str())
+    };
+    let nothing_asked = read(&bluetooth(1, SCANNING, 0), BtLive::Asked);
+    for (f, asked, said) in [
+        (MISMATCH, true, "Failed: the passkey was wrong"),
+        (GONE, false, "Lost: out of range or switched off"),
+        (REFUSED, false, "Refused: the device would not pair"),
+    ] {
+        let s = failed(f, asked);
+        assert_eq!(read(&s, BtLive::Failed), said);
+        assert_eq!(note(&s, Live::Bt(BtLive::Failed)), Some(TRY_AGAIN), "{said}");
+        assert_eq!(read(&s, BtLive::Asked), nothing_asked, "{said}");
+        assert_eq!(s.bt.bond_count, 0, "{said}");
+    }
+    assert_eq!(TRY_AGAIN, "Press P to try again");
+}
 
 /// Every line a failed pairing can read, each within the half of the row the
 /// toolkit gives a value at the usual text, so none is cut there.
@@ -162,6 +207,7 @@ fn the_switch_off_reads_on_every_row() {
 /// Held in the Power test: the text size is one setting for the process.
 pub fn pairing_by_keyboard_matches_its_goldens() {
     last_action_reads_what_came_of_it();
+    each_failure_says_what_happened_and_offers_to_try_again();
     failure_lines_fit();
     radio_off_lines_fit();
     the_switch_off_reads_on_every_row();
@@ -176,11 +222,7 @@ pub fn pairing_by_keyboard_matches_its_goldens() {
     assert!(confirm.bt.took_asked(&Asked::Confirm(271_828).write()));
     key(&mut confirm, KEY_PAGE_DOWN);
     check("settings_bt_confirm_usual", &shot(&confirm));
-    let mut wrong = bluetooth(1, SCANNING, 0);
-    assert!(wrong.bt.took_asked(&Asked::Show(123_456).write()));
-    assert!(wrong.bt.took_asked(&Asked::None.write()));
-    assert!(wrong.bt.took_failed(&Failed::write(Some(MISMATCH))));
-    key(&mut wrong, KEY_PAGE_DOWN);
-    check("settings_bt_wrong_passkey_usual", &shot(&wrong));
+    check("settings_bt_wrong_passkey_usual", &shot(&failed(MISMATCH, true)));
+    check("settings_bt_refused_usual", &shot(&failed(REFUSED, false)));
     text_scale::set_steps(1);
 }

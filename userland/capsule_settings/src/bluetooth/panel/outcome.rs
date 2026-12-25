@@ -35,7 +35,7 @@ pub const PAIRED_ANOTHER: &str = "Paired; P pairs another";
 /// The Asks row once a question has waited too long.
 pub const STUCK: &str = "No answer in 30 s; P to try again";
 /// Under the Last pairing row while it says a pairing failed.
-pub const TRY_AGAIN: &str = "P opens the window to try again";
+pub const TRY_AGAIN: &str = "Press P to try again";
 
 /// Pairing waits on someone: a question asked of the user, or the device.
 fn busy(p: &Panel) -> bool {

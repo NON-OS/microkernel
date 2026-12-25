@@ -28,7 +28,7 @@ fn each_reason_reads_as_what_happened() {
     assert_eq!(failed_words(0x0c), "the numbers did not match");
     assert_eq!(failed_words(0x01), "no passkey was typed");
     assert_eq!(failed_words(0x09), "too many tries; wait");
-    assert_eq!(failed_words(0x05), "the device does not pair");
+    assert_eq!(failed_words(0x05), "the device would not pair");
     assert_eq!(failed_words(0x08), "the pairing stopped");
     assert_eq!(failed_by(true), "Refused: ");
     assert_eq!(failed_by(false), "Failed: ");
@@ -52,7 +52,7 @@ fn every_line_fits_the_row() {
 #[test]
 fn a_mismatch_after_a_passkey_reads_as_a_wrong_passkey() {
     let digits = Failed { reason: 0x04, by_peer: true, lost: false };
-    assert_eq!(failed_line(digits, true), ("Refused: ", "wrong passkey"));
+    assert_eq!(failed_line(digits, true), ("Failed: ", "the passkey was wrong"), "not a refusal");
     assert_eq!(failed_line(digits, false), ("Refused: ", "the digits did not match"));
     let mut p = answered(IDLE, 0);
     assert!(p.took_asked(&nonos_bt_proto::Asked::Show(123_456).write()));
@@ -68,7 +68,7 @@ fn a_mismatch_after_a_passkey_reads_as_a_wrong_passkey() {
 #[test]
 fn a_device_lost_mid_pairing_reads_as_out_of_range() {
     for reason in [0x08, 0x22, 0x3e] {
-        assert_eq!(lost_line(reason), (LOST_BY, "out of range or off"), "{reason:#x}");
+        assert_eq!(lost_line(reason), (LOST_BY, "out of range or switched off"), "{reason:#x}");
     }
     assert_eq!(lost_line(0x13), ("Refused: ", "it stopped pairing"));
     assert_eq!(lost_line(0x05), (LOST_BY, "the link dropped"));

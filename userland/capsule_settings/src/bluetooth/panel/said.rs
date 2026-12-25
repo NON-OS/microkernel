@@ -124,7 +124,7 @@ pub fn failed_words(reason: u8) -> &'static str {
         0x01 => "no passkey was typed",
         0x02 | 0x03 => "it asks for other security",
         0x04 => "the digits did not match",
-        0x05 => "the device does not pair",
+        0x05 => "the device would not pair",
         0x06 => "its key is too short",
         0x09 => "too many tries; wait",
         0x0b => "the keys did not match",
@@ -141,26 +141,30 @@ pub fn failed_line(f: Failed, passkey_asked: bool) -> (&'static str, &'static st
     if f.lost {
         return lost_line(f.reason);
     }
-    let words = match f.reason {
-        0x04 if passkey_asked => WRONG_PASSKEY,
-        r => failed_words(r),
-    };
-    (failed_by(f.by_peer), words)
+    match f.reason {
+        // The device checked the digits and they were not its own: a
+        // passkey typed or read wrong, not a device refusing.
+        0x04 if passkey_asked => (FAILED_BY, WRONG_PASSKEY),
+        r => (failed_by(f.by_peer), failed_words(r)),
+    }
 }
 
 /// Said when a passkey shown or typed did not match.
-pub const WRONG_PASSKEY: &str = "wrong passkey";
+pub const WRONG_PASSKEY: &str = "the passkey was wrong";
 
 /// A link lost mid-pairing. Connection Timeout (0x08), LL Response Timeout
 /// (0x22) and Connection Failed to be Established (0x3e) all mean the
 /// device stopped answering: gone out of range, or switched off.
 pub fn lost_line(reason: u8) -> (&'static str, &'static str) {
     match reason {
-        0x08 | 0x22 | 0x3e => (LOST_BY, "out of range or off"),
+        0x08 | 0x22 | 0x3e => (LOST_BY, OUT_OF_RANGE),
         0x13 => (REFUSED_BY, "it stopped pairing"),
         _ => (LOST_BY, "the link dropped"),
     }
 }
+
+/// Said when the device stopped answering mid-pairing.
+pub const OUT_OF_RANGE: &str = "out of range or switched off";
 
 /// The start of a lost-link line.
 pub const LOST_BY: &str = "Lost: ";
@@ -173,6 +177,10 @@ pub fn failed_by(by_peer: bool) -> &'static str {
     if by_peer {
         REFUSED_BY
     } else {
-        "Failed: "
+        FAILED_BY
     }
 }
+
+/// The start of the line when this side stopped it, or the digits were
+/// wrong.
+pub const FAILED_BY: &str = "Failed: ";
