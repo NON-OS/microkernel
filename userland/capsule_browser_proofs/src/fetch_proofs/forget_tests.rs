@@ -28,6 +28,7 @@ use nonos_app_skeleton::{KEY_DELETE, MOD_ALT, MOD_CTRL, MOD_SHIFT};
 use super::fetch_fixtures::url_of;
 use super::fetch_wire::FakeWire;
 use crate::browser::cookie::store::{absorb, forget_site, forgot_words, request_header};
+use crate::browser::cookie::Reach;
 use crate::browser::fetch::pool::{Idle, Pool};
 use crate::browser::net::mixnet::{Network, Way};
 use crate::browser::ui::toolbar_key::{forget_key, toolbar_part};
@@ -44,7 +45,7 @@ fn set(lines: &[&str]) -> String {
 }
 
 fn sent(net: Network, target: &str) -> String {
-    request_header(net, &url_of(target), NOW).unwrap_or_default()
+    request_header(net, &url_of(target), Reach::Same, NOW).unwrap_or_default()
 }
 
 #[test]

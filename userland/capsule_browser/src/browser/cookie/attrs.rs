@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The attributes of a Set-Cookie line, each read as RFC 6265 section 5.2 says.
 
 use alloc::string::{String, ToString};
 
 use super::parse::is_space;
+use super::types::SameSite;
 
 /// Attribute values longer than this are ignored, RFC 6265bis 5.6.
 pub(super) const MAX_ATTRIBUTE: usize = 1024;
@@ -32,6 +32,7 @@ pub(super) struct Attrs {
     pub(super) path: Option<String>,
     pub(super) secure: bool,
     pub(super) http_only: bool,
+    pub(super) same_site: Option<SameSite>,
 }
 
 impl Attrs {
@@ -65,6 +66,13 @@ impl Attrs {
             self.secure = true;
         } else if key.eq_ignore_ascii_case("httponly") {
             self.http_only = true;
+        } else if key.eq_ignore_ascii_case("samesite") {
+            /* A value it does not know is Lax, RFC 6265bis 5.6.7. */
+            self.same_site = Some(match value {
+                v if v.eq_ignore_ascii_case("strict") => SameSite::Strict,
+                v if v.eq_ignore_ascii_case("none") => SameSite::None,
+                _ => SameSite::Lax,
+            });
         }
     }
 }
