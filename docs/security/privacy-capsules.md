@@ -55,7 +55,7 @@ then its v3 manifests are refused at spawn. The boot menu `Air-Gapped`,
 | `capsule_tokio_smoke` | A runtime test for one test build | no | `net.dns`, `net.sockets` ([peers](../../userland/capsule_tokio_smoke/Capsule.mk#L33 "CAPSULE_IPC_PEERS")) |
 
 The copy of the kernel itself of each grant is in `src/userspace/<capsule>/spawn.rs`,
-and `scripts/cap_audit.py --strict` holds it to `Capsule.mk`
+and `python3 scripts/cap_audit.py --strict` holds it to `Capsule.mk`
 ([`scripts/cap_audit.py:328`](../../scripts/cap_audit.py#L328 "strict_failures")).
 
 Only `capsule_linux` install role holds Network, for the mirror a package

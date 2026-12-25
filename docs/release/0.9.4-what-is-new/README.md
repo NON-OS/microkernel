@@ -6,11 +6,12 @@ code that holds it, gives the status of its release rows, and ends with the
 commands to check it. The short form is [CHANGELOG-0.9.4.md](../../../CHANGELOG-0.9.4.md);
 the rows themselves are in [the release gates](../0.9.4-gates.md).
 
-The base is 5e48785fb1, the last main commit before the 0.9.3.5 seal. Every
-commit since it has an area, from
+The base is 5e48785fb1, the last main commit before the 0.9.3.5 seal. Each
+commit since it is given an area by
 [`tools/release_notes`](../../../tools/release_notes/README.md):
-`python3 tools/release_notes/notes.py 5e48785fb1 origin/main --check` reports
-0 commits in other.
+`python3 tools/release_notes/notes.py 5e48785fb1 origin/main --check` lists
+each commit with no area and fails while one is left. On main at 252f7fc6c8,
+read with the whole history, it lists 1507; the release procedure needs 0.
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%

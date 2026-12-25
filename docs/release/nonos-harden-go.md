@@ -46,7 +46,7 @@ GO means all of these were true when the command ran:
 6. **The verifiers pass of the tree.** These are:
    - `nonos-verify` hygiene, trust-chain and supply-chain (built with
      `--locked`)
-   - `tools/nix/inputs.py --check`
+   - `python3 tools/nix/inputs.py --check`
    - the verify matrix static-checks and proof-crates rows
 
 A GO always carries at least one limit, so it reads with a count. For a
