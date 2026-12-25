@@ -30,8 +30,10 @@ fn a_large_page_is_refused_in_words_and_a_small_one_is_built() {
     let r = room(small(48));
     assert_eq!(page_refused(300 * 1024, r), None, "an ordinary article is built");
     let why = page_refused(4 << 20, r).expect("a 4 MB page does not fit in 44 MB");
-    assert!(why.starts_with("This page is 4.0 MB and needs about 260.0 MB"), "{why}");
-    assert!(why.contains("44.0 MB this machine has free"), "{why}");
+    let first = "This page is too large to show on this computer. It is 4.0 MB and needs about \
+                 260.0 MB";
+    assert!(why.starts_with(first), "{why}");
+    assert!(why.contains("; 44.0 MB is free for it."), "{why}");
     assert!(why.ends_with("Close other tabs or programs, then reload."), "{why}");
     assert!(why.is_ascii() && !why.contains('!'), "{why}");
     /* The edge: a page needing exactly the room is built. */

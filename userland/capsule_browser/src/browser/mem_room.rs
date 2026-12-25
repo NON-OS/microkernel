@@ -110,14 +110,16 @@ pub fn counts(dom: &Dom) -> (usize, usize) {
     (elements, words)
 }
 
+/// What a page too large for the memory left says first.
+pub const TOO_LARGE: &str = "This page is too large to show on this computer.";
+
 /// Why a page of `bytes` that takes `need` to show is not built with
 /// `room` bytes free, in the words its error page gives.
 pub fn refused(bytes: usize, need: u64, room: u64) -> Option<String> {
     (need > room).then(|| {
         format!(
-            "This page is {} and needs about {} of memory to show, more than the {} this \
-             machine has free for it, so it was not built. Close other tabs or programs, then \
-             reload.",
+            "{TOO_LARGE} It is {} and needs about {} of memory to show; {} is free for it. \
+             Close other tabs or programs, then reload.",
             mb(bytes as u64),
             mb(need),
             mb(room)
