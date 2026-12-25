@@ -15,22 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The network the arrows land on, on serial as a screen reader would say
-//! it: `[SETTINGS] Wi-Fi: Home, Secured, strong signal, connected`. NONOS
+//! it: `[SETTINGS] Wi-Fi: Home. Strong signal. Saved. Connected`. NONOS
 //! has no screen reader yet; this line is the words one is to be given.
 
 use nonos_app_skeleton::log_line::{say as log, Line};
 
 use crate::settings::state::State;
 use crate::settings::ui::net_lines::spoken;
-use crate::settings::ui::valbuf::ValBuf;
 
 /// Says the network under the cursor, when the cursor is on one.
 pub(super) fn say_network(state: &State) {
     if state.wifi_cursor >= state.wifi_network_count {
         return;
     }
-    let mut words = ValBuf::new();
-    spoken(state, state.wifi_cursor, &mut words);
+    let words = spoken(state, state.wifi_cursor);
     let line = Line::new(b"SETTINGS").text(b"Wi-Fi: ");
-    let _ = log(&line.text(words.as_str().as_bytes()));
+    let _ = log(&line.text(words.as_bytes()));
 }
