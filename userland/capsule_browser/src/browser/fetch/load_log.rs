@@ -148,7 +148,11 @@ pub fn keep(line: &str) {
 
 /// Forget every kept line, as clearing history does.
 pub fn clear() {
-    LINES.lock().clear();
+    let mut lines = LINES.lock();
+    for l in lines.iter_mut() {
+        crate::browser::shell::wipe::string(l);
+    }
+    lines.clear();
 }
 
 /// Forget the kept lines of every host `gone` names, as forgetting a site

@@ -46,6 +46,7 @@ pub mod types;
 pub mod visits;
 pub mod window;
 mod window_keep;
+pub mod wipe;
 
 pub use types::Page;
 pub use window::Shell;
