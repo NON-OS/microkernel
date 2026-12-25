@@ -93,6 +93,8 @@ mod member_tests;
 #[cfg(test)]
 mod msg_wire_tests;
 #[cfg(test)]
+mod nomem_app_tests;
+#[cfg(test)]
 mod notice_stir_tests;
 #[cfg(test)]
 mod notice_tests;
