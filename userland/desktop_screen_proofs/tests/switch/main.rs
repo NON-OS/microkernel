@@ -20,6 +20,9 @@
 //! whole and which of the fifty it is. Its own binary, so its scale and
 //! Text size race no other frame. SETUP_GOLDEN=update refreshes the frames.
 
+// The frames here are of the desktop with no dock (Cargo.toml).
+#![cfg(not(feature = "desktop-dock"))]
+
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]

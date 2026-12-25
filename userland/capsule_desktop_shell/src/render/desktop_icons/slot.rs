@@ -19,8 +19,8 @@
 use super::rows::rows;
 use crate::state::Context;
 
-pub(super) fn slot(ctx: &Context, index: usize) -> (u32, u32) {
-    let r = rows(ctx);
+pub(super) fn slot(ctx: &Context, cell_h: u32, index: usize) -> (u32, u32) {
+    let r = rows(ctx, cell_h);
     let i = index as u32;
     (i / r, i % r)
 }

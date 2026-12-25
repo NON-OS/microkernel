@@ -29,6 +29,9 @@
 //! same walk at 1024x768 and 1920x1080. Its own binary: the text size, the
 //! scale and the off-screen frame are the process's.
 
+// The frames here are of the desktop with no dock (Cargo.toml).
+#![cfg(not(feature = "desktop-dock"))]
+
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 

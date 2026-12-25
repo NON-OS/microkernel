@@ -19,8 +19,11 @@
 //! title bar leaves it (toolkit decorations/title.rs, the room before the
 //! controls) in the window its manifest asks for, at every text
 //! size and at each scale the shell draws at, 1024x768 and up. A title too
-//! wide would be cut with `…`. Its own binary, so the text size it sets
-//! races no other test.
+//! wide would be cut with `…`. Then each title bar is drawn, focused and not,
+//! on the 1024x768 scale and the others, at the usual Text size and the
+//! largest, in the first theme and in high contrast, with the toolkit
+//! watching its text (toolkit text/watch.rs): a title cut there fails, named.
+//! Its own binary, so the text size and the theme it sets race no other test.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -29,7 +32,10 @@ use nonos_toolkit::decorations::{
     content_rect_at, controls_left_at, frame_rect_at, scaled, scaled_px, ACCESSORY_INSET,
     TITLE_INSET, TITLE_PX,
 };
-use nonos_toolkit::paint::measure_ttf;
+use nonos_toolkit::decorations::{draw_frame_at, DecorationHit, FrameState};
+use nonos_toolkit::paint::{measure_ttf, PaintBuffer};
+use nonos_toolkit::text::watch;
+use nonos_toolkit::theme::{store, theme_of};
 use nonos_toolkit::ttf::text_scale::{set_steps, step_count};
 
 /// The source files of the programs, under userland/, but the proofs.
@@ -160,8 +166,16 @@ fn room(content: u32, quarters: u32) -> u32 {
     end.saturating_sub(scaled(ACCESSORY_INSET, quarters)).saturating_sub(x)
 }
 
+/// One test at a time: the text size and the theme are the process's.
+static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn one() -> std::sync::MutexGuard<'static, ()> {
+    ONE.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 #[test]
 fn every_window_title_is_whole_in_its_window_at_every_text_size() {
+    let _one = one();
     let titles = titles_and_widths();
     assert!(titles.len() >= 20, "the manifests read: {titles:?}");
     for name in ["City", "Calculator", "NØNOS Settings"] {
@@ -181,4 +195,51 @@ fn every_window_title_is_whole_in_its_window_at_every_text_size() {
         }
     }
     set_steps(1);
+}
+
+#[test]
+fn every_title_bar_drawn_in_high_contrast_at_the_largest_size_cuts_nothing() {
+    let _one = one();
+    assert!(watch::WATCHING, "the toolkit is built watching its text");
+    let titles = titles_and_widths();
+    let largest = step_count() - 1;
+    let mut cut = Vec::new();
+    let mut drawn = 0;
+    for high in [false, true] {
+        store::replace(theme_of(0, high));
+        for quarters in [4, 5, 6, 8] {
+            for steps in [1, largest] {
+                set_steps(steps);
+                for (t, w) in &titles {
+                    let content = w * quarters / 4;
+                    let fw = content + (1000 - content_rect_at(1000, 1000, false, quarters).w);
+                    // On 1024x768 a window opens no wider than the runner's cap of it.
+                    let fw = if quarters == 4 { fw.min(1024 * 88 / 100) } else { fw };
+                    let fh = 200 * quarters / 4;
+                    let mut px = vec![0u32; (fw * fh) as usize];
+                    let fb = &mut PaintBuffer {
+                        pixels: &mut px,
+                        stride_words: fw,
+                        width: fw,
+                        height: fh,
+                    };
+                    for focused in [true, false] {
+                        let _ = watch::take();
+                        let state = FrameState { hover: DecorationHit::None, focused };
+                        draw_frame_at(fb, false, t.as_bytes(), state, 0, quarters);
+                        drawn += 1;
+                        for (k, text) in watch::take() {
+                            cut.push(format!(
+                                "{t:?} at {quarters}/4, size {steps}, high {high}: {k:?} {text:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    store::replace(theme_of(0, false));
+    set_steps(1);
+    assert!(drawn >= 600, "only {drawn} title bars drawn");
+    assert!(cut.is_empty(), "{} cut:\n{}", cut.len(), cut.join("\n"));
 }

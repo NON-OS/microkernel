@@ -16,12 +16,19 @@
 
 //! Screen rectangle a desktop cell occupies, for drawing and hit-testing.
 
-use super::metrics::{cell_h, cell_w, left};
+use super::metrics::left;
 use super::slot::slot;
 use super::top::top;
 use crate::state::Context;
 
-pub(super) fn cell_rect(ctx: &Context, index: usize) -> (u32, u32, u32, u32) {
-    let (col, row) = slot(ctx, index);
-    (left() + col * cell_w(), top() + row * cell_h(), cell_w(), cell_h())
+/// The `index`th entry's cell, `cell` the grid's (grid.rs) worked out once a
+/// pass, so a pass over every entry measures the names once, not once an
+/// entry.
+pub(super) fn cell_rect_in(
+    ctx: &Context,
+    (w, h): (u32, u32),
+    index: usize,
+) -> (u32, u32, u32, u32) {
+    let (col, row) = slot(ctx, h, index);
+    (left() + col * w, top() + row * h, w, h)
 }
