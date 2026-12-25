@@ -19,11 +19,13 @@
 //!
 //! A failed read is never taken for a disk without NONOS: the sector it
 //! could not read may hold it. Two answers are not reads that failed. A
-//! driver still serving that refuses a size because no disk is at that unit
-//! (ENXIO, no device, no medium) has said its unit is empty: a block-wire
-//! driver serves only after its scan, so its empty units answer so for the
-//! boot. And a disk whose table does not hold the loader partition is never
-//! the boot disk, whatever a sector it could not read holds.
+//! block-wire driver still serving that refuses a size because no disk is
+//! at that unit (ENXIO, no device, no medium) has said its unit is empty:
+//! it serves only after its scan, so its empty units answer so for the
+//! boot. The stick driver says the same while it still looks for a stick,
+//! so from it that answer is only a wait. And a disk whose table does not
+//! hold the loader partition is never the boot disk, whatever a sector it
+//! could not read holds.
 
 use super::BlockDeviceError as E;
 
@@ -61,7 +63,8 @@ pub(super) enum RowClass<P> {
 }
 
 /// `b_named`: the loader named its partition. `serving`: the driver asked
-/// is the same live instance after the ask as before it.
+/// says an empty unit for the boot (boot_groups.rs empty_final), and is
+/// the same live instance after the ask as before it.
 pub(super) fn row_of<P>(a: Asked<P>, b_named: bool, serving: bool) -> RowClass<P> {
     match a {
         Asked::Layout { names_b, at } if names_b || !b_named => RowClass::Keep(at),
