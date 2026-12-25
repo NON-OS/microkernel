@@ -45,7 +45,7 @@ impl Encoding {
     error as U+FFFD, following the standard's decoder for `self`. */
     pub fn decode(self, b: &[u8], out: &mut String) {
         match self {
-            Encoding::Utf8 => out.push_str(&String::from_utf8_lossy(b)),
+            Encoding::Utf8 => utf8(b, out),
             Encoding::Utf16Be => utf16::decode(b, true, out),
             Encoding::Utf16Le => utf16::decode(b, false, out),
             Encoding::Single(n) => single_byte::decode(usize::from(n), b, out),
@@ -67,6 +67,18 @@ impl Encoding {
         match self {
             Encoding::Utf16Be | Encoding::Utf16Le => Encoding::Utf8,
             e => e,
+        }
+    }
+}
+
+/* UTF-8 with each maximal invalid run as one U+FFFD, as the standard and
+`String::from_utf8_lossy` give it, written straight into `out`: a page
+at the inflate cap is not held a second time on the way. */
+fn utf8(b: &[u8], out: &mut String) {
+    for chunk in b.utf8_chunks() {
+        out.push_str(chunk.valid());
+        if !chunk.invalid().is_empty() {
+            out.push(char::REPLACEMENT_CHARACTER);
         }
     }
 }
