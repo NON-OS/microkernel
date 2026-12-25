@@ -18,9 +18,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::doc::{RenderLine, Span, LINE_H};
-use super::wrap::{Cursor, MARGIN};
-
-const FG: u32 = 0xFFE6_EDF3;
+use super::wrap::{Cursor, FG, MARGIN};
 
 pub fn emit_pre(lines: &mut Vec<RenderLine>, line: &mut RenderLine, cur: &mut Cursor, text: &str) {
     let max_px = cur.width.saturating_sub(MARGIN * 2).max(cur.advance);

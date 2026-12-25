@@ -28,7 +28,7 @@ pub mod hit_screen;
 mod line_height;
 mod px_for;
 mod span_metrics;
-mod wrap;
+pub mod wrap;
 
 pub use build::build;
 pub use px_for::px_for;
