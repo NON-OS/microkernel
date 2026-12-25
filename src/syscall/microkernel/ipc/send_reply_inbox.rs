@@ -20,6 +20,7 @@ extern crate alloc;
 
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::ipc::nonos_inbox;
+use crate::syscall::microkernel::stack_name::StackName;
 
 /*
  * A capsule replying to a kernel-mediated round trip (crypto_pool,
@@ -30,7 +31,7 @@ use crate::ipc::nonos_inbox;
  * guarded, and dropping instead stranded every kernel round trip.
  */
 pub(super) fn to_reply_inbox(pid: u32, target: &str, data: &[u8]) -> i64 {
-    if let Ok(msg) = IpcMessage::new(&alloc::format!("proc.{}", pid), target, data) {
+    if let Ok(msg) = IpcMessage::new(StackName::proc(pid).as_str(), target, data) {
         if nonos_inbox::try_enqueue_strict(target, msg).is_ok() {
             nonos_inbox::wake_waiter(target);
         }

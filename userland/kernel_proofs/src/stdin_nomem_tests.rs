@@ -35,7 +35,7 @@ const CALLS: [(&str, &str, &str); 4] = [
     (
         "ipc/send_to_pid.rs",
         include_str!("../../../src/syscall/microkernel/ipc/send_to_pid.rs"),
-        "let Ok(msg) = IpcMessage::new(&from, &dest, &data) else {",
+        "let Ok(msg) = IpcMessage::new(from.as_str(), dest.as_str(), &data) else {",
     ),
 ];
 
@@ -52,7 +52,8 @@ fn answer<'a>(name: &str, src: &'a str, arm: &str) -> &'a str {
 #[test]
 fn proc_input_holds_the_length_before_it_builds() {
     let src = CALLS[0].1;
-    let build = src.find("IpcMessage::new(&from, &name, &data)").expect("the build");
+    let build =
+        src.find("IpcMessage::new(from.as_str(), name.as_str(), &data)").expect("the build");
     let held =
         src.find("buf_len > crate::ipc::nonos_channel::MAX_MESSAGE_SIZE").expect("the length held");
     assert!(held < build, "the length is held to the message size before the build");
