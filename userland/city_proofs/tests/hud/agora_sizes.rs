@@ -183,9 +183,9 @@ fn digest(px: &[u32]) -> String {
 
 /// Twelve peers, the eleventh picked, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "dfecd95dd0c096b0945017135b1ec06e2940ec9afc8f093079a538bab758816d",
-    "a6ba3f91fbd86f36d80b13f9a8ad5d80c59bf85a690780e52fa788c9963e8f32",
-    "f5b0095c80a411d37fc8383c2de0a4294c3773a92d1ce6489d53b4e2ff961fa7",
+    "c88c555b9e3542f0ab9a90f19b69fa92eec0bac3eab179ad8cafdaef74bd9b3e",
+    "7eaa00c83864dcedfe0ae009c35089e3783098608a8dfcaee27e0efc43c57ce5",
+    "b6c391117b85284c20f6d856b03a2f80d62bb8e7af0b657735b14168b113ea59",
 ];
 
 const ALONE: &str = "CITY_AGORA_SIZES_ALONE";

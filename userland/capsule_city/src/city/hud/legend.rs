@@ -61,11 +61,11 @@ pub fn paint(fb: &mut PaintBuffer) {
 /// The lines `shown` of the legend, under its heading, its corner at `at`.
 pub fn paint_lines(fb: &mut PaintBuffer, (x, y): (u32, u32), shown: core::ops::Range<usize>) {
     glass(fb, x, y, width(), height(shown.len()));
-    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "What you are seeing", INK, body());
+    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "What you are seeing", ink(), body());
     for (i, (c, name, says)) in LINES.iter().enumerate().skip(shown.start).take(shown.len()) {
         let ry = y + pad() + px(26 + (i - shown.start) as u32 * 20);
         dot(fb, x + pad(), ry + px(4), *c);
-        fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, INK, small());
-        fb.text_ttf((x + pad() + px(120)) as i32, ry as i32, says, MUTED, small());
+        fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, ink(), small());
+        fb.text_ttf((x + pad() + px(120)) as i32, ry as i32, says, muted(), small());
     }
 }

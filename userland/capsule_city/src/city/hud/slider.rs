@@ -78,11 +78,11 @@ pub fn paint(fb: &mut PaintBuffer, playhead: Playhead, b: Bounds, label: &str, r
     glass(fb, x, y, w, h);
     let at = playhead.moment(b);
     let (state, colour) = match playhead {
-        Playhead::Live if replaying => (String::from("END"), WARM),
-        Playhead::Live => (String::from("LIVE"), EMBER),
-        Playhead::Held { .. } => (format!("-{}", clock(b.end - at)), WARM),
+        Playhead::Live if replaying => (String::from("END"), warm()),
+        Playhead::Live => (String::from("LIVE"), ember()),
+        Playhead::Held { .. } => (format!("-{}", clock(b.end - at)), warm()),
         Playhead::Playing { speed, .. } => {
-            (format!("-{}  x{}", clock(b.end - at), SPEEDS[speed]), SEALED)
+            (format!("-{}  x{}", clock(b.end - at), SPEEDS[speed]), ok_ink())
         }
     };
     chip_filled(fb, x + pad(), y + px(15), &state, colour);
@@ -91,22 +91,29 @@ pub fn paint(fb: &mut PaintBuffer, playhead: Playhead, b: Bounds, label: &str, r
         if stacked { w.saturating_sub(pad() * 2 + px(120)) } else { track_beside(fb.width) };
     let mid = if stacked { y + px(HEIGHT) / 2 } else { y + h / 2 };
     let (bar, round) = (px(4), px(2));
-    fb.fill_round(track_x, mid - round, track_w, bar, round, TRACK);
+    fb.fill_round(track_x, mid - round, track_w, bar, round, track());
     let span = b.end.saturating_sub(b.first).max(1);
     let filled = ((at - b.first.min(at)) as u128 * track_w as u128 / span as u128) as u32;
-    fb.fill_round(track_x, mid - round, filled.max(bar), bar, round, ACCENT);
+    fb.fill_round(track_x, mid - round, filled.max(bar), bar, round, accent());
     let knob = px(7);
-    fb.fill_round(track_x + filled.saturating_sub(knob), mid - knob, 2 * knob, 2 * knob, knob, INK);
+    fb.fill_round(
+        track_x + filled.saturating_sub(knob),
+        mid - knob,
+        2 * knob,
+        2 * knob,
+        knob,
+        ink(),
+    );
     if stacked {
         let tx = (x + pad()) as i32;
-        fb.text_ttf(tx, (y + px(HEIGHT)) as i32, label, INK, small());
+        fb.text_ttf(tx, (y + px(HEIGHT)) as i32, label, ink(), small());
         for (i, line) in key_lines(fb.width).iter().enumerate() {
             let ly = y + px(HEIGHT + 18 + 18 * i as u32);
-            fb.text_ttf(tx, ly as i32, line, MUTED, small());
+            fb.text_ttf(tx, ly as i32, line, muted(), small());
         }
         return;
     }
     let tx = (track_x + track_w + px(16)) as i32;
-    fb.text_ttf(tx, (y + px(10)) as i32, label, INK, small());
-    fb.text_ttf(tx, (y + px(28)) as i32, KEYS, MUTED, small());
+    fb.text_ttf(tx, (y + px(10)) as i32, label, ink(), small());
+    fb.text_ttf(tx, (y + px(28)) as i32, KEYS, muted(), small());
 }

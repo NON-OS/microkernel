@@ -28,7 +28,6 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::world::caption;
 use nonos_city::City;
-use nonos_toolkit::design::roles::INK as R;
 
 use super::super::style::*;
 use super::text::{fit, secs, wrap};
@@ -82,7 +81,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, replaying: bool, page: i32) {
 
 fn usual(fb: &mut PaintBuffer, city: &City, replaying: bool) {
     let (w, h) = (fb.width, fb.height);
-    fb.fill_rect(0, 0, w, h, R.ground);
+    fb.fill_rect(0, 0, w, h, hud_roles().ground);
     let gap = px(12);
     let left = margin() + super::super::top::width(w) + gap;
     head(fb, city, (left, margin(), w.saturating_sub(left + margin())), replaying);
@@ -140,16 +139,22 @@ fn head_lines(
     glass(fb, x, y, w, height);
     if from > 0 {
         let label = "THE TASK, CONTINUED";
-        fb.text_ttf((x + pad()) as i32, (y + px(12)) as i32, label, ACCENT, small());
+        fb.text_ttf((x + pad()) as i32, (y + px(12)) as i32, label, accent(), small());
         for (i, line) in lines.iter().enumerate() {
-            fb.text_ttf((x + pad()) as i32, (y + px(38 + 24 * i as u32)) as i32, line, INK, body());
+            fb.text_ttf(
+                (x + pad()) as i32,
+                (y + px(38 + 24 * i as u32)) as i32,
+                line,
+                ink(),
+                body(),
+            );
         }
         return;
     }
     let work = &city.work;
     let label =
         if replaying { "AGENTS AT WORK, REPLAY OF A RECORDED RUN" } else { "AGENTS AT WORK" };
-    fb.text_ttf((x + pad()) as i32, (y + px(12)) as i32, label, ACCENT, small());
+    fb.text_ttf((x + pad()) as i32, (y + px(12)) as i32, label, accent(), small());
     let (tokens, wall) = work.spend.values().fold((0, 0), |a, s| (a.0 + s.tokens, a.1 + s.wall_ms));
     let model = work.crew.values().next().map(|c| {
         let engine = if c.engine == 1 { "Tide" } else { "llama.cpp" };
@@ -164,18 +169,18 @@ fn head_lines(
         cx = cx.saturating_sub(px(8));
     }
     for (i, line) in lines.iter().enumerate() {
-        fb.text_ttf((x + pad()) as i32, (y + px(38 + 24 * i as u32)) as i32, line, INK, body());
+        fb.text_ttf((x + pad()) as i32, (y + px(38 + 24 * i as u32)) as i32, line, ink(), body());
     }
 }
 
 fn caption_bar(fb: &mut PaintBuffer, city: &City, (x, y, w, h): (u32, u32, u32, u32)) {
-    fb.fill_round(x, y, w, h, px(10), R.raised);
-    fb.stroke_round(x, y, w, h, px(10), scale_hair(), ACCENT);
+    fb.fill_round(x, y, w, h, px(10), hud_roles().raised);
+    fb.stroke_round(x, y, w, h, px(10), scale_hair(), accent());
     let say = caption(&city.work);
     let say = fit(fb, &say, w.saturating_sub(2 * pad()) as i32, title());
     let tw = fb.measure_ttf(&say, title()).max(0) as u32;
     let ty = y + h.saturating_sub(px(28)) / 2;
-    fb.text_ttf((x + w.saturating_sub(tw) / 2) as i32, ty as i32, &say, INK, title());
+    fb.text_ttf((x + w.saturating_sub(tw) / 2) as i32, ty as i32, &say, ink(), title());
 }
 
 fn scale_hair() -> u32 {
@@ -336,7 +341,7 @@ pub fn note(fb: &PaintBuffer, pages: &[Page], at: usize) -> String {
 
 fn paged(fb: &mut PaintBuffer, city: &City, replaying: bool, page: i32) {
     let (w, h) = (fb.width, fb.height);
-    fb.fill_rect(0, 0, w, h, R.ground);
+    fb.fill_rect(0, 0, w, h, hud_roles().ground);
     let gap = px(12);
     let inner = w.saturating_sub(2 * margin());
     let steps = nonos_city::world::steps::steps(&city.work);
@@ -376,11 +381,11 @@ fn paged(fb: &mut PaintBuffer, city: &City, replaying: bool, page: i32) {
 
 /// The sentence of what is happening, on all the lines it takes.
 fn caption_lines_bar(fb: &mut PaintBuffer, city: &City, (x, y, w, h): (u32, u32, u32, u32)) {
-    fb.fill_round(x, y, w, h, px(10), R.raised);
-    fb.stroke_round(x, y, w, h, px(10), scale_hair(), ACCENT);
+    fb.fill_round(x, y, w, h, px(10), hud_roles().raised);
+    fb.stroke_round(x, y, w, h, px(10), scale_hair(), accent());
     for (i, line) in caption_lines(fb, city, w).iter().enumerate() {
         let tw = fb.measure_ttf(line, title()).max(0) as u32;
         let ty = y + px(10) + px(28) * i as u32;
-        fb.text_ttf((x + w.saturating_sub(tw) / 2) as i32, ty as i32, line, INK, title());
+        fb.text_ttf((x + w.saturating_sub(tw) / 2) as i32, ty as i32, line, ink(), title());
     }
 }

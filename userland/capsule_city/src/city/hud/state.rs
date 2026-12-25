@@ -52,6 +52,10 @@ pub struct Hud {
     /// The page of panels shown where they do not all fit (room.rs), turned
     /// by Page Down and Page Up, counted round the pages there are.
     pub page: i32,
+    /// The sheet of the proofs or the receipt shown where the panel lays its
+    /// rows in more lines than the window holds (stacked.rs), turned by
+    /// Page Down and Page Up while one of them is open.
+    pub sheet: i32,
 }
 
 /// What the time slider shows: the playhead, the bounds of the tape, and what
@@ -78,6 +82,7 @@ impl Hud {
             at_hall: false,
             faults: Faults::default(),
             page: 0,
+            sheet: 0,
         }
     }
 

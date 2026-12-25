@@ -90,12 +90,12 @@ pub fn paint_at(fb: &mut PaintBuffer, city: &City, picked: usize, (x, y): (u32, 
     let first = picked.saturating_sub(rows - 1);
     let shown = city.agents.len().saturating_sub(first).min(rows);
     glass(fb, x, y, width(), height(shown));
-    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Agents", INK, body());
+    fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Agents", ink(), body());
     fb.text_ttf(
         (x + pad()) as i32,
         (y + pad() + px(18)) as i32,
         "Up, Down to pick  H halt or resume",
-        MUTED,
+        muted(),
         small(),
     );
     if city.agents.is_empty() {
@@ -103,7 +103,7 @@ pub fn paint_at(fb: &mut PaintBuffer, city: &City, picked: usize, (x, y): (u32, 
             (x + pad()) as i32,
             (y + pad() + px(44)) as i32,
             "No agent has worked yet",
-            MUTED,
+            muted(),
             small(),
         );
         return;
@@ -111,17 +111,17 @@ pub fn paint_at(fb: &mut PaintBuffer, city: &City, picked: usize, (x, y): (u32, 
     for (i, a) in city.agents.iter().enumerate().skip(first).take(shown) {
         let ry = y + pad() + px(44 + (i - first) as u32 * ROW);
         if i == picked {
-            fb.fill_round(x + px(6), ry - px(3), width() - px(12), px(ROW - 2), px(6), SELECT);
+            fb.fill_round(x + px(6), ry - px(3), width() - px(12), px(ROW - 2), px(6), select());
         }
         dot(fb, x + pad(), ry + px(4), nonos_city::render::palette::agent(a.id));
         let name = format!("agent {}", a.id);
-        let after = fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, &name, INK, small());
+        let after = fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, &name, ink(), small());
         let st = state(a);
         let sw = fb.measure_ttf(st, small()).max(0) as u32;
         let right = (x + width() - pad() - sw) as i32;
-        fb.text_ttf(right, ry as i32, st, MUTED, small());
+        fb.text_ttf(right, ry as i32, st, muted(), small());
         let title = a.task.and_then(|t| city.tasks.get(&t)).map_or("", |t| t.title.as_str());
         let room = right - after - off(18);
-        fb.text_ttf(after + off(8), ry as i32, fit(fb, title, room), MUTED, small());
+        fb.text_ttf(after + off(8), ry as i32, fit(fb, title, room), muted(), small());
     }
 }

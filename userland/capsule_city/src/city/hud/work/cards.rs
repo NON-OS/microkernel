@@ -25,7 +25,6 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_city::render::palette;
 use nonos_city::world::steps::{Step, ROLE_NAMES};
 use nonos_city::world::work::{Crew, Work};
-use nonos_toolkit::design::roles::INK as R;
 
 use super::super::style::*;
 use super::text::{fit, secs, wrap};
@@ -98,34 +97,34 @@ pub fn paint_roles(
     for role in shown.clone() {
         let cy = y + u32::from(role - shown.start) * (each + gap);
         let now = steps[usize::from(role)] == Step::Now;
-        let fill = if now { R.select } else { R.surface };
+        let fill = if now { hud_roles().select } else { hud_roles().surface };
         fb.fill_round(x, cy, w, each, px(12), fill);
-        let edge = if now { ACCENT } else { R.rule };
+        let edge = if now { accent() } else { hud_roles().rule };
         fb.stroke_round(x, cy, w, each, px(12), if now { px(2) } else { px(1) }, edge);
         let found = work.crew.iter().find(|(_, c)| c.role == role);
         let (id, crew) = (found.map_or(u16::from(role), |(k, _)| *k), found.map(|(_, c)| c));
         let (tx, room) = (x + pad() + px(18), w.saturating_sub(2 * pad() + px(18)) as i32);
         fb.fill_round(x + pad(), cy + px(18), px(10), px(10), px(5), palette::agent(id));
-        fb.text_ttf(tx as i32, (cy + px(12)) as i32, ROLE_NAMES[usize::from(role)], INK, body());
+        fb.text_ttf(tx as i32, (cy + px(12)) as i32, ROLE_NAMES[usize::from(role)], ink(), body());
         let Some(c) = crew else {
-            fb.text_ttf(tx as i32, (cy + px(38)) as i32, "not in this run", MUTED, small());
+            fb.text_ttf(tx as i32, (cy + px(38)) as i32, "not in this run", muted(), small());
             continue;
         };
         let engine = if c.engine == 1 { "Tide" } else { "llama.cpp" };
         let model = fit(fb, &format!("{} on {engine}", c.name), room, small());
-        fb.text_ttf(tx as i32, (cy + px(38)) as i32, &model, MUTED, small());
+        fb.text_ttf(tx as i32, (cy + px(38)) as i32, &model, muted(), small());
         let what = fit(fb, &doing(work, c), room, small());
-        let tone = if now { ACCENT } else { INK };
+        let tone = if now { accent() } else { ink() };
         fb.text_ttf(tx as i32, (cy + px(58)) as i32, &what, tone, small());
         if c.tokens > 0 && each > px(96) {
             let cost = format!("{} tokens in {}", c.tokens, secs(c.wall_ms));
-            fb.text_ttf(tx as i32, (cy + px(78)) as i32, &cost, MUTED, small());
+            fb.text_ttf(tx as i32, (cy + px(78)) as i32, &cost, muted(), small());
         }
         let max = (each.saturating_sub(px(110)) / px(20)) as usize;
         if max > 0 {
             for (i, l) in wrap(fb, &words(c), room, small(), max).iter().enumerate() {
                 let ly = cy + px(104 + 20 * i as u32);
-                fb.text_ttf(tx as i32, ly as i32, l, MUTED, small());
+                fb.text_ttf(tx as i32, ly as i32, l, muted(), small());
             }
         }
     }

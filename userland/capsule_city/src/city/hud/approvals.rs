@@ -29,22 +29,22 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, x: u32, y: u32) {
     let (lx, ly) = ((x + pad()) as i32, (y + px(12)) as i32);
     match city.hall.pending.values().next() {
         Some(suite) => {
-            fb.text_ttf(lx, ly, &format!("{waiting} sealed suite(s) awaiting you"), GOLD, body());
+            fb.text_ttf(lx, ly, &format!("{waiting} sealed suite(s) awaiting you"), gold(), body());
             fb.text_ttf(
                 lx,
                 ly + off(20),
                 &format!("{suite}   Y approve  N refuse"),
-                MUTED,
+                muted(),
                 small(),
             );
         }
         None => {
-            fb.text_ttf(lx, ly, "No sealed suite awaits you", INK, body());
+            fb.text_ttf(lx, ly, "No sealed suite awaits you", ink(), body());
             fb.text_ttf(
                 lx,
                 ly + off(20),
                 "Suites arrive when a task graph is sealed",
-                MUTED,
+                muted(),
                 small(),
             );
         }

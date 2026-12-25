@@ -23,19 +23,21 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::city::hud::style::{
-    glass, ACCENT, EMBER, GOLD, INK, MUTED, ON_FILL, SEALED, SELECT, WARM,
+    accent, ember, glass, gold, ink, muted, ok_ink, on_fill, select, warm,
 };
 use super::wcag;
 
 /// Every colour the display writes text in on its glass.
-const ON_GLASS: [(&str, u32); 6] = [
-    ("ink", INK),
-    ("muted", MUTED),
-    ("accent", ACCENT),
-    ("ember", EMBER),
-    ("gold", GOLD),
-    ("warm", WARM),
-];
+pub(super) fn on_glass() -> [(&'static str, u32); 6] {
+    [
+        ("ink", ink()),
+        ("muted", muted()),
+        ("accent", accent()),
+        ("ember", ember()),
+        ("gold", gold()),
+        ("warm", warm()),
+    ]
+}
 
 /// The colour a 64x64 panel shows at its centre, painted by `paint` over
 /// `behind`, read back through the shipping blend.
@@ -54,7 +56,7 @@ pub(super) fn glass_over(behind: u32) -> u32 {
 #[test]
 fn every_text_colour_holds_body_contrast_on_glass_over_white() {
     let ground = glass_over(0xFFFF_FFFF);
-    for (name, c) in ON_GLASS {
+    for (name, c) in on_glass() {
         let r = wcag::ratio(c & 0x00FF_FFFF, ground);
         assert!(r >= wcag::BODY, "{name} {c:08x} on glass {ground:06x}: {r:.2}:1");
     }
@@ -64,7 +66,7 @@ fn every_text_colour_holds_body_contrast_on_glass_over_white() {
 fn the_glass_over_black_is_no_lighter_than_over_white() {
     let (dark, light) = (glass_over(0xFF00_0000), glass_over(0xFFFF_FFFF));
     assert!(wcag::luminance(dark) <= wcag::luminance(light), "{dark:06x} {light:06x}");
-    for (name, c) in ON_GLASS {
+    for (name, c) in on_glass() {
         let r = wcag::ratio(c & 0x00FF_FFFF, dark);
         assert!(r >= wcag::BODY, "{name} {c:08x} on glass {dark:06x}: {r:.2}:1");
     }
@@ -73,8 +75,10 @@ fn the_glass_over_black_is_no_lighter_than_over_white() {
 #[test]
 fn dark_type_holds_body_contrast_on_every_filled_chip() {
     // The chips the display fills: live, held, playing, sealed, open, closed.
-    for (name, fill) in [("accent", ACCENT), ("ember", EMBER), ("warm", WARM), ("sealed", SEALED)] {
-        let r = wcag::ratio(ON_FILL & 0x00FF_FFFF, fill & 0x00FF_FFFF);
+    for (name, fill) in
+        [("accent", accent()), ("ember", ember()), ("warm", warm()), ("sealed", ok_ink())]
+    {
+        let r = wcag::ratio(on_fill() & 0x00FF_FFFF, fill & 0x00FF_FFFF);
         assert!(r >= wcag::BODY, "dark on {name} {fill:08x}: {r:.2}:1");
     }
 }
@@ -83,8 +87,8 @@ fn dark_type_holds_body_contrast_on_every_filled_chip() {
 fn ink_holds_body_contrast_on_a_picked_row_on_glass() {
     let ground = painted(0xFFFF_FFFF, |fb, w| {
         glass(fb, 0, 0, w, w);
-        fb.fill_round(4, 4, w - 8, w - 8, 6, SELECT);
+        fb.fill_round(4, 4, w - 8, w - 8, 6, select());
     });
-    let r = wcag::ratio(INK & 0x00FF_FFFF, ground);
+    let r = wcag::ratio(ink() & 0x00FF_FFFF, ground);
     assert!(r >= wcag::BODY, "ink on a picked row {ground:06x}: {r:.2}:1");
 }

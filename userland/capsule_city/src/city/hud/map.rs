@@ -62,22 +62,22 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, scene: &Scene, owner: &Owner, pi
     fb.fill_rect(at(0), mid - px(2), at(SQUARE) - at(0), px(4), GOLD);
     for (i, &from) in scene.street.districts.iter().enumerate() {
         let to = scene.street.districts.get(i + 1).copied().unwrap_or(len);
-        let shade = DISTRICTS[i % 2];
+        let shade = districts()[i % 2];
         fb.fill_rect(at(from), mid - px(1), (at(to) - at(from)).max(1), px(2), shade);
     }
     let (from, to) = (at(scene.cam), at(scene.cam + scene.canvas.w as i64));
     let hair = px(1);
-    fb.fill_rect(from, y + px(4), hair, high - px(8), ACCENT);
-    fb.fill_rect(to.saturating_sub(hair), y + px(4), hair, high - px(8), ACCENT);
+    fb.fill_rect(from, y + px(4), hair, high - px(8), accent());
+    fb.fill_rect(to.saturating_sub(hair), y + px(4), hair, high - px(8), accent());
     for f in &scene.figures {
         let Some(a) = city.agents.get(f.agent) else { continue };
         if f.agent == picked {
-            fb.ring(at(f.x), mid, px(6), px(2), INK);
+            fb.ring(at(f.x), mid, px(6), px(2), ink());
         }
         fb.circle(at(f.x), mid, px(3), agent(a.id));
     }
     let o = at(owner.at());
     for i in 0..px(6) {
-        fb.fill_rect(o.saturating_sub(i), mid - px(10) + i, 2 * i + 1, 1, INK);
+        fb.fill_rect(o.saturating_sub(i), mid - px(10) + i, 2 * i + 1, 1, ink());
     }
 }

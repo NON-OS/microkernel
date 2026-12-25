@@ -74,9 +74,9 @@ fn digest(px: &[u32]) -> String {
 
 /// At Largest: 800x600 the peers, 800x600 the address, 960x720 the panel whole.
 const GOLDEN: [&str; 3] = [
-    "11cd6b3e433b813cd1200d55daa5021799a191fcd0e9e0539b02fca613316bb7",
-    "af27e4da870dc9d025f18dc9cbd7c02200c9cefc5fd2b0ff707cc8cf053b8d74",
-    "233b6324aa3c21b8d2748dbc313acda903053f06fa4055bbbbd42a370f4084f9",
+    "50be7da40240cf12cff52eaef62d0774e4812da0cd059d8a0355b585dc88c2cf",
+    "dabcdcf2d49e0606ea9c0b2cc24032130ca01c0e9787679a10d2c2cb32e85c6f",
+    "c5818995aecc2d9ad4e219cffaf2bff8af3eb8d6060da6ee2a5053263b287c09",
 ];
 
 const ALONE: &str = "CITY_AGORA_APART_ALONE";

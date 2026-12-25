@@ -42,6 +42,10 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
             app.hud.mode = mode;
             app.hud.page = 0;
         }
+        // The proofs and the receipt turn their own sheets while they are open.
+        Action::Page(by) if app.hud.proofs || app.hud.receipt.is_some() => {
+            app.hud.sheet = app.hud.sheet.wrapping_add(by)
+        }
         Action::Page(by) => app.hud.page = app.hud.page.wrapping_add(by),
         Action::NextAgent => {
             let n = app.scene.figures.len();
@@ -62,8 +66,14 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         }
         Action::Theme => app.theme = (app.theme + 1) % CITY_THEMES.len(),
         Action::Zoom(closer) => app.looks.zoom(closer),
-        Action::Receipt => app.hud.receipt = app.hud.receipt.xor(Some(0)),
-        Action::Proofs => app.hud.proofs = !app.hud.proofs,
+        Action::Receipt => {
+            app.hud.receipt = app.hud.receipt.xor(Some(0));
+            app.hud.sheet = 0;
+        }
+        Action::Proofs => {
+            app.hud.proofs = !app.hud.proofs;
+            app.hud.sheet = 0;
+        }
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {
                 Some(_) => None,

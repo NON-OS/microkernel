@@ -40,11 +40,11 @@ fn rows(s: &Stats) -> [(u32, &'static str, String); 7] {
     [
         (AGENTS[0], "Agents", format!("{} at work of {}", s.working, s.agents)),
         (BUILDING, "Buildings", format!("{} in {} districts", s.buildings, s.districts)),
-        (ACCENT, "Capsules", format!("{} running", s.capsules)),
-        (EMBER, "Refusals", format!("{}", s.refusals)),
-        (WARM, power, format!("{}.{}% load", s.load_permille / 10, s.load_permille % 10)),
-        (SEALED, "Ships", format!("{} built", s.ships)),
-        (MUTED, "Records", format!("{}", s.records)),
+        (accent(), "Capsules", format!("{} running", s.capsules)),
+        (ember(), "Refusals", format!("{}", s.refusals)),
+        (warm(), power, format!("{}.{}% load", s.load_permille / 10, s.load_permille % 10)),
+        (ok_ink(), "Ships", format!("{} built", s.ships)),
+        (muted(), "Records", format!("{}", s.records)),
     ]
 }
 
@@ -73,8 +73,8 @@ pub fn paint_rows(
     for (i, (c, name, value)) in list.iter().enumerate().skip(shown.start).take(shown.len()) {
         let ry = y + pad() + px((i - shown.start) as u32 * ROW);
         dot(fb, x + pad(), ry + px(4), *c);
-        fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, MUTED, body());
+        fb.text_ttf((x + pad() + px(16)) as i32, ry as i32, name, muted(), body());
         let vw = fb.measure_ttf(value, body()).max(0) as u32;
-        fb.text_ttf((x + width() - pad() - vw) as i32, ry as i32, value, INK, body());
+        fb.text_ttf((x + width() - pad() - vw) as i32, ry as i32, value, ink(), body());
     }
 }

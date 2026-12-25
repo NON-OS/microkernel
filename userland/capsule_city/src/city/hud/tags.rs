@@ -48,7 +48,7 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, marks: &[(i32, i32, usize)], pic
         }
         glass(fb, x, y, w, HIGH);
         dot(fb, x + px(9), y + px(7), agent(a.id));
-        let ink = if who == picked { INK } else { MUTED };
+        let ink = if who == picked { ink() } else { muted() };
         fb.text_ttf(x as i32 + off(22), y as i32 + off(4), &line, ink, small());
     }
 }

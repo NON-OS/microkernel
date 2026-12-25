@@ -38,10 +38,15 @@ city_scene = { path = "../city_scene" }
 nonos_city = { path = "../nonos_city" }
 nonos_eventlog = { path = "../nonos_eventlog" }
 nonos_inflate = { path = "../inflate" }
-nonos_toolkit = { path = "../toolkit", default-features = false }
+# Watching the text it draws, for tests/large_contrast.
+nonos_toolkit = { path = "../toolkit", default-features = false, features = ["text-watch"] }
 
 [[test]]
 name = "screens"
 path = "tests/screens/main.rs"
+
+[[test]]
+name = "large_contrast"
+path = "tests/large_contrast/main.rs"
 
 [workspace]
