@@ -6,13 +6,14 @@
 same bytes (tools/nonos_crate_twice).
 
     tools/nonos-crate-twice CRATE [--rev REV] [--profile P] [--target TRIPLE]
-                                  [--offline] [--work DIR] [--keep] [-- CARGO ARGS]
+                                  [--tests] [--offline] [--work DIR] [--keep] [-- CARGO ARGS]
 
 CRATE is the directory of the crate's Cargo.toml in the tree, such as
 userland/nonos_hash. Each build is of a `git archive` copy of REV, at one
 path, with a target directory of its own that is removed before the next,
 so the second starts with no cargo state of the first; the environments
-differ as in tools/nonos-repro-twice. Prints `REPRO: <n> files identical`
+differ as in tools/nonos-repro-twice. --tests builds each test program
+too, with cargo test --no-run, and compares it by its target. Prints `REPRO: <n> files identical`
 and exits 0 when every program and library came out twice and the same;
 else names each that differs or was built once and exits 1; exits 2 when
 a build fails, with nothing compared."""
@@ -26,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from nonos_crate_twice import cargo_command, outputs, profile_dir  # noqa: E402
+from nonos_crate_twice import cargo_command, outputs, profile_dir, tested  # noqa: E402
 from nonos_repro_twice import ENVS, UMASKS, env_for, verdict  # noqa: E402
 
 
@@ -44,14 +45,19 @@ def build(i, rev, when, a, work):
     subprocess.run(["tar", "-x", "-C", str(tree)], input=archive, check=True)
     env = env_for(i, when, os.environ)
     env["CARGO_TARGET_DIR"] = str(target)
-    cmd = cargo_command(Path(a.crate) / "Cargo.toml", a.profile, a.target, a.cargo, a.offline)
+    cmd = cargo_command(Path(a.crate) / "Cargo.toml", a.profile, a.target, a.cargo, a.offline, a.tests)
     print(f"crate-twice: build {i + 1} of 2: {' '.join(cmd)}", flush=True)
     old = os.umask(UMASKS[i])
     try:
-        code = subprocess.run(cmd, cwd=tree, env=env).returncode
+        r = subprocess.run(cmd, cwd=tree, env=env, stdout=subprocess.PIPE if a.tests else None, text=True)
     finally:
         os.umask(old)
-    return outputs(profile_dir(target, a.profile, a.target)) if code == 0 else None
+    if r.returncode != 0:
+        return None
+    got = outputs(profile_dir(target, a.profile, a.target))
+    if a.tests:
+        got.update(tested(r.stdout))
+    return got
 
 
 def main(argv=None):
@@ -60,6 +66,7 @@ def main(argv=None):
     ap.add_argument("--rev", default="HEAD")
     ap.add_argument("--profile", default="release")
     ap.add_argument("--target", help="a target triple; the host's when left out")
+    ap.add_argument("--tests", action="store_true", help="build and compare each test program too")
     ap.add_argument("--offline", action="store_true", help="build from what cargo has, with no network")
     ap.add_argument("--work", type=Path, default=ROOT / "target" / "crate-twice")
     ap.add_argument("--keep", action="store_true", help="keep the second tree and target")
