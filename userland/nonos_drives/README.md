@@ -17,7 +17,9 @@ the capsule and in the host tests.
   ([`src/access.rs:52-60`](src/access.rs#L52-L60 "access")):
   - written, when its format is written here and the kernel grants this
     service writes;
-  - read only, for NTFS, or when the kernel grants no writes;
+  - read only, for NTFS, when the kernel grants no writes, or when the
+    read through a FAT or exFAT volume its look makes finds damage a write
+    would make worse (`nonos_foreign_fs::check`);
   - not opened and never written, when no format is read here or its
     volume does not read.
 - A write names the generation it was decided under, and the kernel refuses
@@ -45,8 +47,9 @@ the capsule and in the host tests.
 | FAT, exFAT or ext4, with writes granted | its name and size, nothing more |
 | any readable one, without writes granted | "Writing to USB drives isn't available yet, so this drive opens read-only" |
 | NTFS | "NTFS drives open read-only" |
+| a FAT or exFAT volume damaged deeper down: two files on the same space, a folder inside itself, a file cut short | "This drive is damaged: (what). It opens read-only, so nothing on it is changed; repair it on another computer", the damage said as "two of its files use the same space", "a folder on it contains itself" or "a file or folder on it is cut short" |
 | a format not read here | "NONOS can't read this drive's format, so nothing on it is changed" |
-| a damaged volume | "This drive can't be read (the reason), so nothing on it is changed" |
+| a volume whose boot sector or tables do not add up (a table shorter than its clusters, a drive shorter than its volume) | "This drive can't be read (the reason), so nothing on it is changed" |
 | no read granted to the service | "USB drives can't be opened on this build yet" |
 | ejected | "Safe to remove" and its name |
 | ejected, but the flush failed | its name, then "could not finish writing. Keep it plugged in and choose Eject again" |

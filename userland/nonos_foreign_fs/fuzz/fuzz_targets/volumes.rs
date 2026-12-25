@@ -18,9 +18,11 @@
 //! changed. The first input byte picks the image and whether to write; each
 //! five bytes after it set one byte (a 32-bit offset, wrapped into the
 //! image, then the value). Each run reads the partition table and every
-//! partition, mounts the whole drive as each file system, walks its tree
-//! within bounds and reads every file; nothing may panic. On an image left
-//! unchanged, a written file must read back as written.
+//! partition, mounts the whole drive as each file system, reads a FAT or
+//! exFAT volume through for damage (check.rs), walks its tree within bounds
+//! and reads every file; nothing may panic or hang. On an image left
+//! unchanged, the look finds no damage, and a written file must read back
+//! as written.
 
 #![no_main]
 
@@ -36,6 +38,8 @@ use std::collections::BTreeMap;
 use disk::Disk;
 use images::{image, IMAGES};
 use libfuzzer_sys::fuzz_target;
+use nonos_foreign_fs::check::Health;
+use nonos_foreign_fs::look::{look, Look};
 use nonos_foreign_fs::part::{partitions, Window};
 use rounds::{read_all, write_all};
 
@@ -54,6 +58,12 @@ fuzz_target!(|data: &[u8]| {
         }
     }
     read_all(&mut disk);
+    let seen = look(&mut disk);
+    if rest.len() < 5 {
+        if let Look::Volume(v) = &seen {
+            assert!(!matches!(v.health, Health::Damaged(_)), "an unchanged image is damaged");
+        }
+    }
     if pick & 0x80 != 0 {
         write_all(&mut disk, rest.len() < 5);
     }

@@ -19,6 +19,7 @@
 
 mod boot;
 mod chain;
+mod check;
 mod dir;
 mod dirent;
 mod name;

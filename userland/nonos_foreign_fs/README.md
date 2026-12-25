@@ -20,6 +20,16 @@ caller supplies (`Sectors`), with no capability and no device of its own.
   out of order, short of their count, or carrying another checksum are
   dropped, and the short name stands
   ([`src/fat/dirent.rs:86-111`](src/fat/dirent.rs#L86-L111 "step")).
+- `Fat::health` and `ExFat::health` read a volume through once for damage a
+  reader passes by but a write would make worse: from the root, each
+  directory once and each chain to its end, every cluster claimed once. A
+  folder that names itself, a folder it is in, or the root contains itself;
+  a cluster claimed twice is space two entries share (or a chain that loops);
+  a chain short of its size, into a free or bad cluster, or off the volume
+  is cut short. Only reads; a volume of more than 8 Mi clusters, or more
+  than 1 Mi entries, is left unchecked rather than read without end. `look`
+  keeps what it found ([`src/check.rs`](src/check.rs),
+  [`src/fat/check.rs`](src/fat/check.rs), [`src/exfat/check.rs`](src/exfat/check.rs)).
 - `partitions` reads an MBR, or the GPT a protective MBR points to. A GPT
   header and its entry array must each match their CRC-32; a primary that
   fails gives way to the backup header at the last sector, as firmware

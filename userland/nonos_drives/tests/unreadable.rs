@@ -18,7 +18,9 @@
 //! or names sizes past the drive, as nonos_foreign_fs builds them: each is
 //! shown as "This drive can't be read", is never written, and is looked at
 //! in a bounded number of reads. One damaged only in a folder or file
-//! deeper down opens as any other, and only that folder or file refuses.
+//! deeper down is found so by the read through it its look makes
+//! (nonos_foreign_fs::check): it opens read-only with a line that says so,
+//! is never written, and that folder or file still refuses.
 
 #[path = "common/fake.rs"]
 mod fake;
@@ -27,7 +29,7 @@ mod hostile;
 
 use fake::FakeStick;
 use hostile::{cases, load, Guard, Reach};
-use nonos_drives::access::{Access, Closed};
+use nonos_drives::access::{Access, Closed, ReadOnly};
 use nonos_drives::words::note;
 use nonos_drives::{Shown, Watch, POLL_MS};
 use nonos_foreign_fs::exfat::ExFat;
@@ -95,7 +97,7 @@ fn ask(bytes: &[u8], reach: Reach) -> Result<(), FsError> {
 }
 
 #[test]
-fn a_stick_damaged_only_deeper_down_opens_and_refuses_that_alone() {
+fn a_stick_damaged_only_deeper_down_opens_read_only_and_says_why() {
     let deeper: Vec<_> = cases(IMAGES)
         .into_iter()
         .filter(|c| matches!(c.reach, Reach::List(_) | Reach::Read(..)))
@@ -106,7 +108,16 @@ fn a_stick_damaged_only_deeper_down_opens_and_refuses_that_alone() {
         let mut w = Watch::new(true);
         w.tick(0, &mut s);
         let Shown::Drive(d) = w.shown() else { panic!("{}: {:?}", case.name, w.shown()) };
-        assert_eq!(d.access, Access::ReadWrite, "{}", case.name);
+        assert!(
+            matches!(d.access, Access::ReadOnly(ReadOnly::Damaged(_))),
+            "{}: {:?}",
+            case.name,
+            d.access
+        );
+        let line = note(w.shown()).unwrap_or_default();
+        assert!(line.starts_with("This drive is damaged: "), "{}: {line}", case.name);
+        assert_eq!(w.writable(), None, "{}", case.name);
+        assert_eq!(s.writes, 0, "{}", case.name);
         assert!(ask(&case.bytes, case.reach).is_err(), "{}: {:?} answered", case.name, case.reach);
     }
 }

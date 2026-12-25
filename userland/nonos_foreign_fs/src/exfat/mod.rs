@@ -20,6 +20,7 @@
 
 mod boot;
 mod chain;
+mod check;
 mod dir;
 mod entry;
 mod path;
