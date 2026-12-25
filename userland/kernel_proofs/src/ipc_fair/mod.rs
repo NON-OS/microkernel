@@ -46,6 +46,7 @@ pub const INPUT: u32 = 42;
 /// held to, admitted and given back as traffic.rs does.
 pub struct Inbox {
     capacity: usize,
+    cap: usize,
     msgs: VecDeque<(u32, usize, u64)>,
     held: Held,
     total: usize,
@@ -54,8 +55,15 @@ pub struct Inbox {
 
 impl Inbox {
     pub fn new(capacity: usize) -> Self {
+        Self::with_cap(capacity, TOTAL_BYTES_MAX)
+    }
+
+    /// An inbox of `capacity` slots, every inbox together held to `cap`
+    /// bytes (total_cap of the heap of the machine).
+    pub fn with_cap(capacity: usize, cap: usize) -> Self {
         Self {
             capacity,
+            cap,
             msgs: VecDeque::new(),
             held: Held::new(capacity),
             total: 0,
@@ -68,14 +76,7 @@ impl Inbox {
     pub fn send(&mut self, sender: u32, bytes: usize, at: u64) -> bool {
         let c = cost(bytes);
         let admitted = self.msgs.len() < self.capacity
-            && self.held.admit_with(
-                &mut self.total,
-                TOTAL_BYTES_MAX,
-                &mut self.own,
-                sender,
-                false,
-                c,
-            );
+            && self.held.admit_with(&mut self.total, self.cap, &mut self.own, sender, false, c);
         if admitted {
             self.msgs.push_back((sender, c, at));
         }
@@ -91,6 +92,11 @@ impl Inbox {
 
     pub fn len(&self) -> usize {
         self.msgs.len()
+    }
+
+    /// The bytes the messages waiting are charged.
+    pub fn bytes(&self) -> usize {
+        self.total
     }
 }
 
