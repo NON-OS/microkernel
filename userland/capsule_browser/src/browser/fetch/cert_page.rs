@@ -17,6 +17,8 @@
 //! The page a refused certificate is shown with, in plain words: what was
 //! found, what it can mean, and that there is no way on to the site from
 //! here. No certificate refusal offers to continue anyway, for any site.
+//! A secure connection whose handshake or records did not hold together
+//! has a page of its own, with the sentence its failure is said in.
 
 use alloc::format;
 use alloc::string::String;
@@ -31,6 +33,11 @@ use crate::browser::tls13::CertProblem;
 pub const NO_WAY_ON: &str = "This browser does not let you go on to a site whose certificate it \
 could not check, so nobody in between can pass for the real one. You can try again later, or \
 reach the site another way.";
+
+/// The heading of a secure connection that could not be checked: what the
+/// server sent did not read as a handshake or a record this browser can
+/// open, so it cannot tell who answered.
+pub const SECURITY_UNCHECKED: &str = "This site's security can't be checked";
 
 /// A certificate page: its heading and its paragraphs, in order.
 pub struct CertPage {
@@ -102,5 +109,19 @@ pub fn cert_page(why: TlsWhy, host: &str) -> Option<CertPage> {
     Some(CertPage {
         heading: String::from(heading),
         paragraphs: Vec::from([found, String::from(NO_WAY_ON)]),
+    })
+}
+
+/// The page for a fetch stopped with `code` because what the server sent
+/// on the secure connection could not be read: a handshake that did not
+/// complete, a record that did not open, a flight past its cap. `said` is
+/// the sentence `words` gives the code. `None` for any other code, which
+/// keeps the page it has.
+pub fn security_page(code: &str, said: &str) -> Option<CertPage> {
+    let unchecked =
+        matches!(code, "tls handshake failed" | "tls record failed" | "tls flight too large");
+    unchecked.then(|| CertPage {
+        heading: String::from(SECURITY_UNCHECKED),
+        paragraphs: Vec::from([String::from(said)]),
     })
 }
