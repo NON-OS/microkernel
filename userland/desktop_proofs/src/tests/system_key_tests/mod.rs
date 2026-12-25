@@ -17,10 +17,12 @@
 //! The volume and power keys in the shell: the codes it answers are the ones
 //! the router sends it, a press steps and clamps the level or flips mute and
 //! asks the audio service for exactly that, and the notice says what plays
-//! in one toast that the next press replaces.
+//! in one toast that the next press replaces; headphones in and out are said
+//! only where the jack sensed them.
 
 mod codes;
 mod held;
+mod jack;
 mod notices;
 mod power_press;
 mod request;
