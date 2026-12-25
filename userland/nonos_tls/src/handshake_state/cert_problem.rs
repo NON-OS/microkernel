@@ -34,6 +34,20 @@ impl HandshakeState {
         crate::cert_problem::cert_problem(self.certificate()?, host, now)
     }
 
+    /// The reason the browser's page gives: `cert_problem`, but a leaf with
+    /// no public key where a certificate holds one is said as unreadable,
+    /// not as one made out to another name. For the error page only.
+    pub fn page_problem(&self, host: &[u8], now: u64) -> Option<CertProblem> {
+        let unreadable = self
+            .certificate()
+            .and_then(|body| crate::cert_at::cert_at(body, 0))
+            .is_some_and(|leaf| crate::cert_spki::cert_spki(leaf).is_none());
+        match self.cert_problem(host, now) {
+            Some(CertProblem::NameMismatch) if unreadable => Some(CertProblem::Unreadable),
+            problem => problem,
+        }
+    }
+
     /// Whether the server sent one certificate that issued itself: what an
     /// unknown issuer is, said plainly, when the site vouches for itself.
     /// For the error page only, like `cert_problem`.
