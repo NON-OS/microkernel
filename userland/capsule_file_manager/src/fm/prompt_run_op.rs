@@ -14,28 +14,31 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::clients::vfs::{mkdir_one, rename, rmdir, unlink, write_file};
-
+use super::disk::Disk;
+use super::full_words::Refusals;
 use super::selection_acting::acting;
 use super::state::{PromptKind, State};
 
 pub fn run_op(
+    disk: &mut impl Disk,
     state: &State,
     kind: PromptKind,
     name: &str,
     target: &str,
 ) -> Result<&'static [u8], &'static str> {
-    let pid = state.owner_pid;
     match kind {
-        PromptKind::NewFile => {
-            write_file(pid, target.as_bytes(), b"").map(|_| b"created".as_slice())
-        }
+        // Only where no file is: a name already taken keeps its file whole,
+        // where an open that truncates would have emptied it.
+        PromptKind::NewFile => match disk.write_new(target.as_bytes(), b"")? {
+            true => Ok(b"created"),
+            false => Err("already exists"),
+        },
         PromptKind::MkDir => {
-            mkdir_one(pid, target.as_bytes()).map(|_| b"folder created".as_slice())
+            disk.mkdir_one(target.as_bytes()).map(|_| b"folder created".as_slice())
         }
         PromptKind::Rename => {
             let old = state.entries.get(state.cursor).ok_or("no selection")?;
-            rename(pid, old.full_path.trim_end_matches('/').as_bytes(), target.as_bytes())
+            disk.rename(old.full_path.trim_end_matches('/').as_bytes(), target.as_bytes())
                 .map(|_| b"renamed".as_slice())
         }
         PromptKind::Tag => Err("tagging is not a filesystem op"),
@@ -51,26 +54,24 @@ pub fn run_op(
             if targets.is_empty() {
                 return Err("no selection");
             }
-            let mut failed = 0usize;
+            let mut met = Refusals::default();
             for (path, is_dir) in &targets {
-                let done = if *is_dir {
-                    rmdir(pid, path.trim_end_matches('/').as_bytes(), true)
+                met.note(if *is_dir {
+                    disk.rmdir(path.trim_end_matches('/').as_bytes(), true)
                 } else {
-                    unlink(pid, path.as_bytes())
-                };
-                if done.is_err() {
-                    failed += 1;
-                }
+                    disk.unlink(path.as_bytes())
+                });
             }
             // The store keeps no trash, so the undo stack is emptied
             // (`undo_record.rs`) and the status says so.
-            if failed == 0 {
-                Ok(b"deleted; a delete cannot be undone")
-            } else if failed == targets.len() {
-                Err("delete failed")
-            } else {
-                Ok(b"some items not deleted; a delete cannot be undone")
+            if met.none_done() {
+                return Err(met.why("delete failed"));
             }
+            Ok(met.words(
+                b"deleted; a delete cannot be undone",
+                b"some items not deleted; a delete cannot be undone",
+                b"",
+            ))
         }
     }
 }

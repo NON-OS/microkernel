@@ -16,6 +16,7 @@
 
 use alloc::format;
 
+use super::disk::{Disk, Vfs};
 use super::prompt_run_op::run_op;
 use super::refresh::refresh;
 use super::state::{Mode, PromptKind, State};
@@ -32,15 +33,26 @@ pub fn commit(state: &mut State, kind: PromptKind) {
     if matches!(kind, PromptKind::Tag) {
         return tag_commit(state, name.as_str());
     }
+    let msg = commit_on(&mut Vfs(state.owner_pid), state, kind, &name);
+    refresh(state);
+    state.status = msg;
+}
+
+/// Make, rename or delete `name` on `disk` and keep its undo: what the
+/// status then says, a full or read-only disk said as such.
+pub fn commit_on(
+    disk: &mut impl Disk,
+    state: &mut State,
+    kind: PromptKind,
+    name: &str,
+) -> &'static [u8] {
     let target = format!("{}{}", state.prefix, name);
     let prior = state.entries.get(state.cursor).map(|e| e.full_path.clone());
-    let msg = match run_op(state, kind, &name, &target) {
+    match run_op(disk, state, kind, name, &target) {
         Ok(msg) => {
-            record(state, kind, &target, &name, prior);
+            record(state, kind, &target, name, prior);
             msg
         }
         Err(e) => super::full_words::said(e),
-    };
-    refresh(state);
-    state.status = msg;
+    }
 }

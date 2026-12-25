@@ -17,9 +17,9 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_app_skeleton::clients::vfs::{copy, rename};
-
 use super::clipboard::Clip;
+use super::disk::{Disk, Vfs};
+use super::full_words::Refusals;
 use super::refresh::refresh;
 use super::state::State;
 use super::undo::Op;
@@ -29,26 +29,29 @@ pub fn paste(state: &mut State) {
         state.status = b"clipboard empty";
         return;
     }
+    let msg = paste_on(&mut Vfs(state.owner_pid), state);
+    refresh(state);
+    state.status = msg;
+}
+
+/// Paste the clipboard into the folder shown, on `disk`: what the status
+/// then says. Each copy is made whole or not at all (the store's copy), so
+/// a disk that fills keeps the items that fitted and none half made.
+pub fn paste_on(disk: &mut impl Disk, state: &mut State) -> &'static [u8] {
     let clips = state.clipboard.clone();
     let cut = clips.first().map(|c| c.cut).unwrap_or(false);
-    let pid = state.owner_pid;
-    let mut failed = false;
-    let mut no_room = false;
+    let mut met = Refusals::default();
     let mut undo = Vec::new();
     for clip in &clips {
         let Some(base) = clip.path.rsplit('/').next().filter(|b| !b.is_empty()) else { continue };
         let dest = alloc::format!("{}{}", state.prefix, base);
         let result = if clip.cut {
-            rename(pid, clip.path.as_bytes(), dest.as_bytes())
+            disk.rename(clip.path.as_bytes(), dest.as_bytes())
         } else {
-            copy(pid, clip.path.as_bytes(), dest.as_bytes(), clip.is_dir)
+            disk.copy(clip.path.as_bytes(), dest.as_bytes(), clip.is_dir)
         };
-        match result {
-            Ok(_) => undo.push(inverse(clip, dest)),
-            Err(e) => {
-                failed = true;
-                no_room |= super::full_words::no_space(e);
-            }
+        if met.note(result) {
+            undo.push(inverse(clip, dest));
         }
     }
     if let Some(op) = Op::group(undo) {
@@ -57,16 +60,9 @@ pub fn paste(state: &mut State) {
     if cut {
         state.clipboard.clear();
     }
-    refresh(state);
-    state.status = if no_room {
-        super::full_words::SOME_FULL
-    } else if failed {
-        b"some items could not be pasted"
-    } else if cut {
-        b"moved"
-    } else {
-        b"pasted"
-    };
+    let done: &'static [u8] = if cut { b"moved" } else { b"pasted" };
+    let some = b"some items could not be pasted";
+    met.words(done, some, some)
 }
 
 /// What Undo does to a pasted entry: a move goes back where it came from, a
