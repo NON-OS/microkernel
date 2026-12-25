@@ -96,6 +96,19 @@ class Ten(unittest.TestCase):
         self.assertEqual(lines("five", TEN), [], "the ten lines are not the five's")
 
 
+NOGPU = """no gpu switcher 3840x2160: frame median 1.17 ms, 99th 1.28 ms, compose 0.92 ms, copy 0.24 ms, 691200 px a frame
+no gpu drag without chrome 1024x768: frame median 0.23 ms, 99th 0.30 ms, compose 0.15 ms, copy 0.08 ms, 201243 px a frame
+"""
+
+
+class NoGpu(unittest.TestCase):
+    def test_the_desktop_with_the_chrome_and_no_graphics_card(self):
+        self.assertEqual(lines("no gpu", NOGPU), [
+            "SMALL-MACHINE: no gpu switcher 3840x2160 median_ms=1.17 p99_ms=1.28",
+        ], "the run without the chrome is a comparison, not a line")
+        self.assertEqual(lines("ten", NOGPU), [], "the no-gpu lines are not the ten's")
+
+
 class Verdict(unittest.TestCase):
     def test_a_run_to_its_end_within_the_limit_passes(self):
         self.assertEqual(verdict("city", 0, 88678, 256), "SMALL-MACHINE: city peak_rss_mib=86.6 cap_mib=256 PASS")

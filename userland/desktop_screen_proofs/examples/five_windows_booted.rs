@@ -182,7 +182,7 @@ fn run(w: u32, h: u32, what: &str) -> (Vec<u64>, isize) {
 }
 
 fn main() {
-    for (w, h) in [(1920u32, 1080u32), (3840, 2160)] {
+    for (w, h) in [(1024u32, 768u32), (1920, 1080), (3840, 2160)] {
         let mut most = 0;
         for what in ["menu", "focus", "close and open", "whole", "switch"] {
             let (t, took) = run(w, h, what);

@@ -20,7 +20,8 @@
  * it reads as off before a click says so.
  */
 
-use super::icons::{badge, icon_bytes};
+use super::icons::badge::{self, Mark};
+use super::icons::icon_id;
 use super::palette::ShellPalette;
 use super::surface::surface;
 use crate::apps_off::{dim, is_off};
@@ -40,7 +41,7 @@ pub fn tile_icon(ctx: &Context, x: u32, y: u32, app: &LauncherApp, size: u32) {
         return;
     }
     let tint = dim(ctx.palette.accent);
-    badge::tiled(ctx, x, y, size, icon_bytes(app.icon), tint, ctx.palette.tile_off);
+    badge::tiled(ctx, x, y, size, Mark::Id(icon_id(app.icon)), tint, ctx.palette.tile_off);
     marker(ctx, x, y, size);
 }
 
