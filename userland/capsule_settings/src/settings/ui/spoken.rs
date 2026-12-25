@@ -106,7 +106,7 @@ fn field_words(state: &State, f: Field) -> String {
 
 fn app_line(state: &State, i: u8) -> String {
     let Some(app) = OPTIONAL.get(i as usize) else { return String::new() };
-    let route = super::app_route_row::route_words(state, app.bit);
+    let route = super::app_route_row::route_said(state, app.bit);
     format!("{}: {}", as_str(app.name), route.as_deref().unwrap_or(UNREAD))
 }
 

@@ -33,7 +33,7 @@ use settings_screen_proofs::settings::state::status::StatusKind;
 use settings_screen_proofs::settings::state::{
     current_slot, store_value, view_h, FieldValue, State,
 };
-use settings_screen_proofs::settings::ui::app_route_row::{route_words, SHORT};
+use settings_screen_proofs::settings::ui::app_route_row::{route_said, route_words, SHORT};
 use settings_screen_proofs::settings::ui::scroll::cursor_rect;
 use settings_screen_proofs::settings::ui::spoken::{
     connection_line, focused_line, page_lines, status_line, UNREAD,
@@ -183,7 +183,10 @@ fn the_control_under_the_cursor_says_its_keys_and_its_place() {
         let line = focused_line(&s).unwrap();
         plain(&line);
         let name = core::str::from_utf8(app.name).unwrap();
-        assert!(line.starts_with(&format!("{name}: Default: Nym. ")), "{line}");
+        assert!(
+            line.starts_with(&format!("{name}: Uses the system's choice: Nym mixnet. ")),
+            "{line}"
+        );
         assert!(line.ends_with(&format!("{} of {n}", i + 3)), "{line}");
     }
 }
@@ -198,11 +201,15 @@ fn each_app_says_the_network_it_leaves_through() {
     let said = |s: &State, bit| route_words(s, bit).unwrap();
     assert_eq!((said(&s, BROWSER), said(&s, WALLET)), ("Tor".into(), "Nym mixnet".into()));
     assert_eq!(said(&s, STORE), "Default: Nym");
+    let spoken = |s: &State, bit| route_said(s, bit).unwrap();
+    assert_eq!(spoken(&s, STORE), "Uses the system's choice: Nym mixnet");
+    assert_eq!((spoken(&s, BROWSER), spoken(&s, WALLET)), ("Tor".into(), "Nym mixnet".into()));
     store_value(&mut s, Field::NetworkRoute, FieldValue::U8(nonos_policy_proto::route::TOR));
     assert_eq!(said(&s, STORE), "Default: Tor", "the default as it is now");
     assert_eq!(said(&s, BROWSER), "Tor", "its own stays its own");
     store_value(&mut s, Field::NetworkRoute, FieldValue::Unknown);
     assert_eq!(said(&s, STORE), "System default", "a default not read is not named");
+    assert_eq!(spoken(&s, STORE), "System default");
     store_value(&mut s, Field::AppRoutes, FieldValue::Unknown);
     assert_eq!(route_words(&s, STORE), None);
     for (short, long) in SHORT.iter().zip(nonos_policy_proto::route::ROUTE_LABELS) {
