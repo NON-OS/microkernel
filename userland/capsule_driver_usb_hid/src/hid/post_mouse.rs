@@ -26,7 +26,10 @@ use super::mouse_event::MouseEvent;
 use super::mouse_report::MOUSE_BUTTONS;
 use super::post_wire::send;
 
-pub fn publish(ev: MouseEvent, previous_buttons: u8) -> bool {
+/// Post `ev`'s motion, wheel and button edges against `previous_buttons`.
+/// Returns whether every post went through, and the buttons as the input
+/// router now has them (publish_buttons).
+pub fn publish(ev: MouseEvent, previous_buttons: u8) -> (bool, u8) {
     let mut ok = true;
     if ev.dx != 0 || ev.dy != 0 {
         ok &= send(INPUT_KIND_POINTER_REL, 0, 0, ev.dx as i32, ev.dy as i32);
@@ -34,16 +37,23 @@ pub fn publish(ev: MouseEvent, previous_buttons: u8) -> bool {
     if ev.dz != 0 {
         ok &= send(INPUT_KIND_WHEEL, 0, 0, 0, ev.dz as i32);
     }
-    ok & publish_buttons(previous_buttons, ev.buttons)
+    let told = publish_buttons(previous_buttons, ev.buttons);
+    (ok & (told == ev.buttons), told)
 }
 
 /// A button event for each of the five buttons that changed, as a boot
 /// mouse and any pointer read through a report descriptor number them.
-pub fn publish_buttons(previous: u8, current: u8) -> bool {
-    let mut ok = true;
+/// Returns the buttons as the input router now has them: one whose event
+/// the input queue refused keeps its previous state, so the next report
+/// posts its edge again. Kept as reported, a release the queue refused was
+/// never posted, and the drag went on in the router until the next click.
+pub fn publish_buttons(previous: u8, current: u8) -> u8 {
+    let mut told = current;
     button_changes(previous, current, MOUSE_BUTTONS, |button, down| {
         let kind = if down { INPUT_KIND_BUTTON_DOWN } else { INPUT_KIND_BUTTON_UP };
-        ok &= send(kind, 0, button, 0, 0);
+        if !send(kind, 0, button, 0, 0) {
+            told ^= 1u8 << (button - 1);
+        }
     });
-    ok
+    told
 }

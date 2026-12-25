@@ -67,10 +67,12 @@ impl ReportDevice {
         self.tablet.tick(now_ms);
     }
 
-    pub fn release_all(&mut self) {
+    /// Every part lets go of what it held. False while the input queue has
+    /// refused a button release of its pointer (Mouse::release_all).
+    pub fn release_all(&mut self) -> bool {
         self.keys.release_all();
         self.media.iter_mut().for_each(Keyboard::release_all);
-        self.mouse.release_all();
-        self.tablet.release_all();
+        let mouse = self.mouse.release_all();
+        mouse & self.tablet.release_all()
     }
 }

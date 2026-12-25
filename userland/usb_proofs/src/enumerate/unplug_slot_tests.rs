@@ -19,6 +19,7 @@
 //! free one the controller driver has since given to the next device.
 
 use super::drop_port::drop_port;
+use super::leaving::Leaving;
 use crate::descriptors::HidKind;
 use crate::endpoints::ep;
 
@@ -29,7 +30,7 @@ fn a_receiver_with_a_keyboard_and_a_mouse_gives_back_its_one_slot_once() {
         ep(3, 1, 5, HidKind::Mouse),
         ep(4, 2, 3, HidKind::Mouse),
     ];
-    assert_eq!(drop_port(&mut eps, 3), vec![1]);
+    assert_eq!(drop_port(&mut eps, 3, &mut Leaving::new()), vec![1]);
     assert_eq!(eps.len(), 1);
     assert_eq!((eps[0].root_port, eps[0].slot), (4, 2));
 }
@@ -37,7 +38,7 @@ fn a_receiver_with_a_keyboard_and_a_mouse_gives_back_its_one_slot_once() {
 #[test]
 fn an_empty_port_with_nothing_bound_gives_back_nothing() {
     let mut eps = vec![ep(4, 2, 3, HidKind::Keyboard)];
-    assert!(drop_port(&mut eps, 9).is_empty());
+    assert!(drop_port(&mut eps, 9, &mut Leaving::new()).is_empty());
     assert_eq!(eps.len(), 1);
 }
 
@@ -49,7 +50,7 @@ fn devices_behind_one_root_port_give_back_every_slot_each_once() {
         ep(2, 5, 5, HidKind::Report),
         ep(1, 4, 3, HidKind::Mouse),
     ];
-    assert_eq!(drop_port(&mut eps, 2), vec![5, 6]);
+    assert_eq!(drop_port(&mut eps, 2, &mut Leaving::new()), vec![5, 6]);
     assert!(eps.iter().all(|e| e.root_port == 1));
-    assert!(drop_port(&mut eps, 2).is_empty());
+    assert!(drop_port(&mut eps, 2, &mut Leaving::new()).is_empty());
 }

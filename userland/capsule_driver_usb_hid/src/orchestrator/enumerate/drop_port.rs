@@ -16,16 +16,18 @@
 
 //! Which endpoints go when a device leaves, and what each lets go of first:
 //! every key and button its interface held comes up and its key repeat
-//! ends, before its state is dropped. Pure but for those posts, so the
-//! bookkeeping is proven on the host.
+//! ends, before its state is dropped. A device whose button release the
+//! input queue refused goes to `leaving` (leaving.rs) and is asked again.
+//! Pure but for those posts, so the bookkeeping is proven on the host.
 
 use alloc::vec::Vec;
 
+use super::leaving::Leaving;
 use super::types::HidEndpoint;
 
 /// Drop every endpoint bound on root port `port` and return the slots they
 /// were on, each once, for the caller to give back.
-pub fn drop_port(eps: &mut Vec<HidEndpoint>, port: u8) -> Vec<u8> {
+pub fn drop_port(eps: &mut Vec<HidEndpoint>, port: u8, leaving: &mut Leaving) -> Vec<u8> {
     let mut slots = Vec::new();
     for ep in eps.iter().filter(|e| e.root_port == port) {
         if !slots.contains(&ep.slot) {
@@ -33,15 +35,22 @@ pub fn drop_port(eps: &mut Vec<HidEndpoint>, port: u8) -> Vec<u8> {
         }
     }
     for &slot in &slots {
-        drop_slot(eps, slot);
+        drop_slot(eps, slot, leaving);
     }
     slots
 }
 
 /// Drop every endpoint bound on `slot`, each releasing what it held.
-pub fn drop_slot(eps: &mut Vec<HidEndpoint>, slot: u8) {
-    for ep in eps.iter_mut().filter(|e| e.slot == slot) {
-        ep.dev.release_all();
+pub fn drop_slot(eps: &mut Vec<HidEndpoint>, slot: u8, leaving: &mut Leaving) {
+    let mut i = 0;
+    while i < eps.len() {
+        if eps[i].slot != slot {
+            i += 1;
+            continue;
+        }
+        let mut ep = eps.remove(i);
+        if !ep.dev.release_all() {
+            leaving.keep(ep.dev);
+        }
     }
-    eps.retain(|e| e.slot != slot);
 }

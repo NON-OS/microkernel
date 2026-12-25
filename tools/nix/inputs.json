@@ -17629,6 +17629,7 @@
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/drop_port.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/forget.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/gone_line.rs",
+   "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/leaving.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/root_ports.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/run.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/say_port.rs",

@@ -50,13 +50,21 @@ impl Device {
     }
 
     /// The interface is gone: every key and button it held comes up, and
-    /// its key repeat ends.
-    pub fn release_all(&mut self) {
+    /// its key repeat ends. False while the input queue has refused a
+    /// pointer button's release; asked again, only what is still owed is
+    /// posted. A key's release is posted once, as the keyboard posts it.
+    pub fn release_all(&mut self) -> bool {
         match self {
-            Device::Keyboard(k) => k.release_all(),
+            Device::Keyboard(k) => {
+                k.release_all();
+                true
+            }
             Device::Mouse(m) => m.release_all(),
             Device::Report(r) => r.release_all(),
-            Device::Pad(p) => p.release_all(),
+            Device::Pad(p) => {
+                p.release_all();
+                true
+            }
         }
     }
 }

@@ -53,7 +53,9 @@ yields and no bound, a spin for the life of a machine without xHCI.
   Volume and Power on consumer and system control collections, with report
   IDs.
 - Keyboard, mouse and pointer state per bound interface, released whole
-  when the device leaves.
+  when the device leaves. A button release the kernel input ring refuses is
+  posted again: with the next report while the device is plugged in, and on
+  each pass of the poll loop once it is gone, for at most 8 gone devices.
 - Gamepads, read through their report descriptors.
 - State counters for descriptor probes and report ingestion.
 - Key, motion and button events posted to the kernel input ring.

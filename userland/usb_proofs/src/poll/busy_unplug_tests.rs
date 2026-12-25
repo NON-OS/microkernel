@@ -27,6 +27,7 @@ use super::rescan::{Rescan, BUSY_RESCAN_MS, FAILED_RESCAN_MS};
 use crate::descriptors::HidKind;
 use crate::endpoints::{ep, posted};
 use crate::enumerate::drop_port::drop_port;
+use crate::enumerate::Leaving;
 use crate::state::State;
 use crate::xhci::interrupt::{clear, fail, queue};
 use nonos_libc::{reset, INPUT_KIND_KEY_DOWN as KEY_DOWN, INPUT_KIND_KEY_UP as KEY_UP};
@@ -75,7 +76,7 @@ fn pull_beside_a_moving_mouse(reads_fail: bool) -> (u64, usize) {
             after_pull += keys.iter().filter(|&&k| k == KEY_DOWN).count();
         }
         if t >= PULLED_AT && ports.rescan(t) {
-            assert_eq!(drop_port(&mut eps, KBD.0), vec![KBD.1]);
+            assert_eq!(drop_port(&mut eps, KBD.0, &mut Leaving::new()), vec![KBD.1]);
             assert_eq!(posted(), vec![(KEY_UP, u32::from(b'a'))], "the held key comes up");
             return (t, after_pull);
         }

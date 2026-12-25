@@ -63,6 +63,8 @@ pub fn run(mut hosts: Hosts<Held>) -> ! {
         }
         // A held key repeats from here: the keyboard reports only changes.
         hosts.each(|_, held| held.devs.eps.iter_mut().for_each(|ep| ep.dev.tick(now)));
+        // A device gone while the input queue was full posts what it owes.
+        hosts.each(|_, held| held.devs.leaving.let_go());
         // Every port is looked at again while the devices are quiet, not only
         // until the first one binds: a keyboard or mouse plugged in after
         // another is bound, or pulled out and plugged back, was otherwise
