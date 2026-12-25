@@ -33,6 +33,7 @@ pub(super) fn start_pending(state: &mut State) {
     }
     if state.ui.origin != Origin::Auto {
         state.focus_page(None);
+        state.ui.asked = true;
     }
     state.ui.origin = Origin::Auto;
     state.ui.nav_gen = state.ui.nav_gen.wrapping_add(1);
