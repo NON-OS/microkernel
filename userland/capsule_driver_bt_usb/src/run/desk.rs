@@ -24,10 +24,12 @@ use alloc::rc::Rc;
 use core::cell::{RefCell, RefMut};
 
 use super::kept::Kept;
+use super::power::Power;
 use super::serve::{now, serve};
 use crate::nbtc::Board;
 use nonos_libc::bringup::{recv_turn, RecvTurn};
 use nonos_libc::{ipc_recv_from, mk_idle_ms};
+use nonos_policy_proto::Field;
 
 const INBOX: u64 = 0;
 /// Room for any NBTC request: the header and five octets at most; a longer
@@ -37,11 +39,25 @@ const RX_MAX: usize = 64;
 /// Shared by the link environment and the USB pipes, whose waits answer
 /// requests in the middle of an HCI exchange.
 #[derive(Clone)]
-pub struct Desk(Rc<RefCell<Board<Kept>>>);
+pub struct Desk(Rc<RefCell<Board<Kept>>>, Rc<RefCell<Power>>);
+
+/// The longest a look at the Bluetooth setting waits for the store.
+const SETTING_MS: u64 = 25;
 
 impl Desk {
     pub fn new(board: Board<Kept>) -> Self {
-        Self(Rc::new(RefCell::new(board)))
+        Self(Rc::new(RefCell::new(board)), Rc::new(RefCell::new(Power::new())))
+    }
+
+    /// Whether the radio may be up: the Bluetooth setting, read from the
+    /// policy store once a second at most (`power.rs`).
+    pub fn powered(&self) -> bool {
+        self.1.borrow_mut().on(now(), setting)
+    }
+
+    /// Whether the Bluetooth setting has been read yet.
+    pub fn setting_known(&self) -> bool {
+        self.1.borrow().known()
     }
 
     /// The board, for the environment of the link. No wait runs while it is
@@ -78,4 +94,10 @@ impl Desk {
             }
         }
     }
+}
+
+/// The Bluetooth setting as the policy store answers it, if it does.
+fn setting() -> Option<bool> {
+    let policy = nonos_policy_client::lookup()?;
+    nonos_policy_client::get_bool_within(policy, Field::BluetoothRadio, SETTING_MS)
 }

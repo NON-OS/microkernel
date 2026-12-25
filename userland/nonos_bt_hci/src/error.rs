@@ -47,6 +47,9 @@ pub enum HciError {
     /// A Three-wire UART link never became active, or its peer stopped
     /// acknowledging what was sent (Vol 4, Part D).
     NoLink,
+    /// The person turned the radio off: the controller is reset and given
+    /// back, and nothing more is sent to it until it is turned on.
+    Off,
 }
 
 impl From<WireError> for HciError {

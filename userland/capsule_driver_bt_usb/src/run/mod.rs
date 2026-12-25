@@ -28,6 +28,7 @@ mod env_desk;
 mod finder;
 mod kept;
 mod links;
+pub mod power;
 mod probe;
 mod say;
 mod search;
