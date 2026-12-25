@@ -16,10 +16,11 @@
 //! A link that was up and went down is joined again: within a bound, a
 //! W1 (c): only a lost link is rejoined. A Leave from Settings or the setup
 //! wizard never is, before a rejoin or during one, and a join the driver ran
-//! on that came back with a transient code is tried again within the bounds.
+//! on that came back with a transient code is tried again, never faster than
+//! the back-off and without end.
 
 use super::rejoin::{lost_at, unheard};
-use crate::autojoin_machine::{Due, Machine, Step, REJOIN_ATTEMPTS, REJOIN_FIRST_MS};
+use crate::autojoin_machine::{Due, Machine, Step, REJOIN_FIRST_MS, REJOIN_MAX_MS};
 
 #[test]
 fn a_leave_from_settings_or_the_wizard_is_never_rejoined() {
@@ -48,18 +49,22 @@ fn a_leave_during_a_rejoin_ends_it() {
 }
 
 #[test]
-fn a_join_run_on_then_a_transient_code_retries_within_the_bounds() {
+fn a_join_run_on_then_a_transient_code_retries_without_end() {
     let mut m = lost_at(0);
-    let (mut t, mut passes) = (0, 0u8);
-    while m.rejoining() {
-        t = (t..).find(|&t| m.due(t) == Due::Attempt).unwrap();
-        m.after_attempt(t, Step::Started(1));
-        passes += 1;
-        assert_eq!(m.due(t + 1_000), Due::Watch, "the join runs on");
-        assert_eq!(m.join_ended(t + 1_000, -2), Some((1, false)), "not heard: transient");
+    let mut t = 0;
+    let mut wait = REJOIN_FIRST_MS;
+    for pass in 0..20 {
+        let next = (t..).step_by(500).find(|&n| m.due(n) == Due::Attempt).unwrap();
+        if pass > 0 {
+            assert!(next - t >= wait, "no faster than the back-off: pass {pass}");
+        }
+        m.after_attempt(next, Step::Started(1));
+        assert_eq!(m.due(next + 1_000), Due::Watch, "the join runs on");
+        assert_eq!(m.join_ended(next + 1_000, -2), Some((1, false)), "not heard: transient");
+        assert!(m.rejoining(), "a transient code never ends the rejoin");
+        wait = (wait * 2).min(REJOIN_MAX_MS);
+        t = next + 1_000;
     }
-    assert_eq!(passes, REJOIN_ATTEMPTS, "each transient code used one attempt");
-    assert!(m.done() && m.due(i64::MAX) == Due::Nothing);
     // A join run on that came back joined, or refused, ends the rejoin at once.
     for (code, joined) in [(0, true), (-9, false), (-11, false)] {
         let mut m = lost_at(0);

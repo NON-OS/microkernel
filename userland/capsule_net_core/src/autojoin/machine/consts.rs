@@ -39,9 +39,10 @@ pub const JOIN_WATCH_MS: i64 = 25_000;
 pub const WATCH_EVERY_MS: i64 = 1_000;
 /// How often the link is looked at once autojoin is done.
 pub const LINK_EVERY_MS: i64 = 2_000;
-/// Passes a rejoin makes after one loss before it gives up.
+/// Rounds the boot's autojoin makes before it gives up. A rejoin after a
+/// loss has no such bound (`rejoin`).
 pub const REJOIN_ATTEMPTS: u8 = 8;
 /// From the loss to a rejoin's first pass; each later wait is twice the one
-/// before, up to `REJOIN_MAX_MS`.
+/// before, up to `REJOIN_MAX_MS`, and every later one that long.
 pub const REJOIN_FIRST_MS: i64 = 2_000;
 pub const REJOIN_MAX_MS: i64 = 60_000;

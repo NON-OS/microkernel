@@ -13,8 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A link that was up and went down is joined again: within a bound, a
-//! bounded number of times, and never after the passphrase was turned down.
+//! A link that was up and went down is joined again: within a bound, a pass
+//! every minute past the back-off for as long as it takes, and never after
+//! the passphrase was turned down.
 
 use crate::autojoin_machine::{Due, Machine, Step, JOIN_WATCH_MS, LINK_EVERY_MS, REJOIN_ATTEMPTS};
 use crate::autojoin_machine::{REJOIN_FIRST_MS, REJOIN_MAX_MS, WATCH_EVERY_MS};
@@ -62,14 +63,26 @@ fn an_access_point_that_returns_is_joined_again_within_the_bound() {
 }
 
 #[test]
-fn an_access_point_that_never_returns_stops_the_attempts() {
+fn an_access_point_that_never_returns_is_tried_every_minute() {
     let mut m = lost_at(0);
-    let (passes, t) = unheard(&mut m, 0, u8::MAX);
-    assert_eq!(passes, REJOIN_ATTEMPTS);
+    let (passes, mut t) = unheard(&mut m, 0, 40);
+    assert_eq!(passes, 40, "the rejoin does not run out of passes");
+    assert!(m.rejoining() && !m.done());
+    // Past the back-off, a pass every REJOIN_MAX_MS.
+    for _ in 0..5 {
+        let next = (t + 1..).find(|&n| m.due(n) == Due::Attempt).unwrap();
+        assert_eq!(next - t, REJOIN_MAX_MS, "a minute between passes");
+        m.after_attempt(next, Step::NoneInRange);
+        t = next;
+    }
+    assert!(REJOIN_ATTEMPTS < 40, "more passes than the boot's rounds");
+    // The network forgotten (or Wi-Fi with nothing saved): the pass ends it.
+    let next = (t..).find(|&n| m.due(n) == Due::Attempt).unwrap();
+    m.after_attempt(next, Step::Done);
     assert!(m.done() && !m.rejoining());
     assert_eq!(m.due(i64::MAX), Due::Nothing);
     // Still down: no new rejoin until a link is seen up (from Settings).
-    assert!(m.link_due(t) && !m.after_link(t, Some(false), false));
-    assert!(!m.after_link(t + LINK_EVERY_MS, Some(true), false));
-    assert!(m.after_link(t + 2 * LINK_EVERY_MS, Some(false), false));
+    assert!(m.link_due(next) && !m.after_link(next, Some(false), false));
+    assert!(!m.after_link(next + LINK_EVERY_MS, Some(true), false));
+    assert!(m.after_link(next + 2 * LINK_EVERY_MS, Some(false), false));
 }
