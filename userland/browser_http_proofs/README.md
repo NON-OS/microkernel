@@ -19,12 +19,14 @@ browser itself is described in
 `vectors/` holds the inputs: 54 synthetic RFC 9110 and RFC 9112 cases listed
 in `vectors/cases.txt` with the outcome each must give, pages in legacy
 encodings under `vectors/encodings/`, and a gzip vector (`kernel.gz`) with its
-expected output, and a gzip of bytes that are not text that stops before its
-trailer (`gzip_binary_no_trailer.raw`).
+expected output, a gzip of bytes that are not text that stops before its
+trailer (`gzip_binary_no_trailer.raw`), and 44 hostile responses under
+`vectors/hostile/` listed in `vectors/hostile.txt` with the outcome each
+must give.
 
 ## What the tests check
 
-45 `#[test]` functions in thirteen test modules, listed in `src/lib.rs`:
+50 `#[test]` functions in fourteen test modules, listed in `src/lib.rs`:
 
 - `cases_tests.rs`, `framing_tests.rs`, `chunked_tests.rs`, `keepalive_tests.rs`:
   every conformance case parses as listed, and framing agrees with parsing on
@@ -44,6 +46,12 @@ trailer (`gzip_binary_no_trailer.raw`).
   (status line, header cap, `Content-Length` against the body that came,
   lengths that disagree, chunked framing, codings), and the error page's
   words for each say what happened and hold none of the response.
+- `hostile_tests.rs`: heads cut anywhere or past their cap, lengths too
+  large or unreadable, chunk sizes that are no size, codings that do not
+  undo or stack too deep, and bombs in every framing: each ends as listed,
+  frames within the bytes that came, says why in words that hold none of
+  the response, and holds no more than six times the inflate cap and
+  twice its size at once.
 - `css_fold_tests.rs`: a page lays out once whatever its sheets do, and an
   oversized sheet is cut after a whole rule.
 
