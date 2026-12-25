@@ -28,4 +28,4 @@ mod line;
 mod notice;
 
 pub use keys::{press, volume_key, VolumeKey};
-pub use notice::{is_volume_notice, notice, Heard};
+pub use notice::{is_volume_notice, notice, said_line, Heard, SAID_LINE_MAX};

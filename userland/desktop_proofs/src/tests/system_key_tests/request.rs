@@ -18,7 +18,7 @@
 
 use super::rig::{said, v};
 use crate::shell_system_keys::volume::keys::after_key;
-use crate::shell_system_keys::volume::{press, Heard, VolumeKey};
+use crate::shell_system_keys::volume::{press, said_line, Heard, VolumeKey, SAID_LINE_MAX};
 use nonos_audio_proto::{
     read_volume_request, HDR_LEN, OP_SET_VOLUME, OUTPUT_NEEDS_SOF, OUTPUT_NO_DEVICE, VOLUME_MSG_LEN,
 };
@@ -57,4 +57,35 @@ fn the_notice_says_the_level_or_muted_or_that_nothing_plays() {
         "No sound output: Needs Intel SOF firmware"
     );
     assert_eq!(said(Heard::NoOutput(Some(OUTPUT_NO_DEVICE))), "No sound output: No sound device");
+}
+
+#[test]
+fn the_console_is_told_what_the_key_showed() {
+    let mut out = [0u8; SAID_LINE_MAX];
+    let n = said_line(b"Volume 45%", &mut out);
+    assert_eq!(&out[..n], b"[SHELL] volume key: Volume 45%; said on screen\n");
+    let n = said_line(b"No sound output: No sound device", &mut out);
+    assert_eq!(
+        &out[..n],
+        b"[SHELL] volume key: No sound output: No sound device; said on screen\n"
+    );
+}
+
+#[test]
+fn every_notice_fits_the_console_line_whole() {
+    use crate::shell_system_keys::volume::notice;
+    for code in 0..9 {
+        let mut toast = [0u8; 128];
+        let n = notice(Heard::NoOutput(Some(code)), &mut toast);
+        let mut out = [0u8; SAID_LINE_MAX];
+        let m = said_line(&toast[..n], &mut out);
+        assert!(out[..m].ends_with(b"; said on screen\n"), "code {code}");
+    }
+}
+
+#[test]
+fn the_shell_says_the_line_beside_the_toast() {
+    let keys = include_str!("../../../../capsule_desktop_shell/src/server/handlers/system_keys.rs");
+    assert!(keys.contains("let m = said_line(&line[..n], &mut said);"));
+    assert!(keys.contains("debug_line_if_held(&said[..m]);"));
 }

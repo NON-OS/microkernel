@@ -22,7 +22,7 @@
 
 use crate::state::system_key::{system_key, SystemKey, SLEEP_NOT_SUPPORTED, SLEEP_SAID_LINE};
 use crate::state::toast::TOAST_TEXT_MAX;
-use crate::state::volume::{is_volume_notice, notice};
+use crate::state::volume::{is_volume_notice, notice, said_line, SAID_LINE_MAX};
 use crate::state::{Context, NotifyLevel};
 
 /// Act on `code` if it is a system key, and say whether it was.
@@ -37,6 +37,9 @@ pub fn key(ctx: &mut Context, code: u32) -> bool {
             // Info: the notice is the answer to the key, and an alert tone
             // over a volume change would be heard at the level just left.
             ctx.toasts.replace(&line[..n], NotifyLevel::Info, now, is_volume_notice);
+            let mut said = [0u8; SAID_LINE_MAX];
+            let m = said_line(&line[..n], &mut said);
+            let _ = nonos_libc::slice::debug_held::debug_line_if_held(&said[..m]);
         }
         SystemKey::Power => super::power_off::ask(ctx),
         SystemKey::Lid(closed) => super::lid::key(ctx, closed),
