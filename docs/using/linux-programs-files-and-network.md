@@ -25,7 +25,7 @@ See [Files](files.md) for the NONOS side.
 
 ## Network
 
-A program started with `linux` has no internet. The kernel starts the personality for the Terminal in the role `app.linux.term.1` or `app.linux.term.2`, which asks for no optional [capability](../overview/glossary-boot-root-record.md#capability), so the network services refuse it ([`roles.rs:27-31`](../../src/userspace/capsule_linux/terminal/roles.rs#L27-L31 "name")). `wget`, or an HTTP request from `python3`, to an internet host fails.
+A program started with `linux` has no internet unless a box names where it may go: only `linux --box allow:net:<host>:<port>` lets it open streams, and only to those destinations, over the anonymity network ([Linux box](linux-box.md)). The kernel starts the personality for the Terminal in the role `app.linux.term.1` or `app.linux.term.2`, which asks for no optional [capability](../overview/glossary-boot-root-record.md#capability), so the network services refuse it ([`roles.rs:27-31`](../../src/userspace/capsule_linux/terminal/roles.rs#L27-L31 "name")). `wget`, or an HTTP request from `python3`, to an internet host fails.
 
 Inside the family of the program itself, sockets work: it may bind and listen on 127.0.0.0/8 and use Unix sockets ([`bind.rs:17`](../../userland/capsule_linux/src/linux/net/bind.rs#L17 "bind")). A bind or listen anywhere else is EACCES, a datagram leaving the family is ENETUNREACH, and a raw socket is EPERM ([`policy.rs:17-20`](../../userland/capsule_linux/src/linux/net/policy.rs#L17-L20 "capsule")).
 

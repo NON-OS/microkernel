@@ -57,7 +57,7 @@ Seven programs in the catalogue are listed with a window: swayimg, Telegram Desk
 
 - A Linux system call the personality does not serve returns ENOSYS. Which calls are served and which are refused is on [the Linux personality page](../userland/linux-personality.md).
 - A program is told the machine has one CPU, whatever it has. That is only what the Linux personality reports to its guests: the kernel itself schedules on every core, and the threads of a program can run on several cores at once.
-- No internet, as above.
+- No internet unless a box names where it may go, as above.
 - Nothing a program writes outlives it, except what a `>` redirect keeps.
 - More packages come only from the Linux tab of the Marketplace, and the standard build lists none; see [Marketplace](marketplace.md).
 

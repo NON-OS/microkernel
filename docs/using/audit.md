@@ -37,7 +37,7 @@ audit v2
 - `signed by`: who signed the ceiling the kernel recorded when the spawn gate
   admitted the capsule: `vendor`, `publisher`, or `developer` for a key enrolled
   on this machine ([own.rs:41](../../userland/capsule_terminal/src/command/builtin/receipt/own.rs#L41-L43 "vendor")).
-- A process the registry does not list reads `not in the kernel registry: no
+- A process the registry does not list reads `not in the kernel's registry: no
   signed ceiling recorded` ([agent.rs:37](../../userland/capsule_terminal/src/command/builtin/audit/agent.rs#L37 "no signed ceiling recorded")), and its reach is not counted.
 - `; debug withheld (holds InputSource)` after the capabilities: the kernel
   spawn gate withheld the `Debug` its manifest offered, because it holds
@@ -60,7 +60,7 @@ The same capsule; the measurement is the first six bytes of its own, in hex:
 ```
 audit v2
 acpi, pid 7
-  authority  the ceiling of its signed manifest, signed by vendor, measurement <12 hex digits>
+  authority  its signed manifest's ceiling, signed by vendor, measurement <12 hex digits>
   network    no
   storage    no
   devices*   YES, through Driver, Irq
@@ -104,7 +104,7 @@ or a file, each capsule stays one line. `receipt` and `capsules` do the same.
 | `audit: unexpected <word>; usage: ...` ([format.rs:49](../../userland/capsule_terminal/src/command/builtin/audit/format.rs#L53 "unexpected")) | any other word after `audit` |
 | `audit: the kernel did not hand over its registry` ([read.rs:30](../../userland/capsule_terminal/src/command/builtin/audit/read.rs#L30 "did not hand over")) | `MkAttestEntries` refused |
 | `audit: the kernel did not hand over its process table` ([read.rs:33](../../userland/capsule_terminal/src/command/builtin/audit/read.rs#L33 "process table")) | `MkProcStat` answered nothing |
-| `audit: the registry of the kernel is not whole entries; refused` ([read.rs:43](../../userland/capsule_terminal/src/command/builtin/audit/read.rs#L43 "not whole entries")) | the length of the registry is not a multiple of its 45-byte entry ([join.rs:24](../../userland/capsule_terminal/src/command/builtin/audit/join.rs#L24 "ENTRY_LEN")), so this build and the kernel disagree |
+| `audit: the kernel's registry is not whole entries; refused` ([read.rs:43](../../userland/capsule_terminal/src/command/builtin/audit/read.rs#L43 "not whole entries")) | the length of the registry is not a multiple of its 45-byte entry ([join.rs:24](../../userland/capsule_terminal/src/command/builtin/audit/join.rs#L24 "ENTRY_LEN")), so this build and the kernel disagree |
 | `audit: no running capsule has that name; ...` ([run.rs:43](../../userland/capsule_terminal/src/command/builtin/audit/run.rs#L42 "no running capsule")) | `--agent` named no running process |
 
 ## What it does not show

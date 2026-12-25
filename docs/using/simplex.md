@@ -10,7 +10,7 @@ First draft, 2026-10-27. SimpleX Chat is a messenger with no user identifiers: n
 The core, for the app, is meant to be listed in one of two ways:
 
 - **Primary.** `linux.nonos-simplex-chat`: one static (musl) program, built from the SimpleX source at the v7.0.3 release commit on the machine of the project, and pinned by BLAKE3. *design* (the build is in progress)
-- **Fallback.** The glibc release binary SimpleX publishes, with the Debian libraries it needs, in the box FILES_HOME NET_ANON NET_LISTEN_LO. Today that binary is listed only as the terminal client above, under the id `linux.kali.nonos-simplex-chat`. The rest of the "What you install" section describes this binary.
+- **Fallback.** The glibc release binary SimpleX publishes, with the Debian libraries it needs, in the box FILES_HOME NET_ANON NET_LISTEN_LO. The same binary is listed as the terminal client above, under the id `linux.kali.nonos-simplex-chat`, and as the core of the app, `linux.kali.nonos-simplex-core`, in the box FILES_HOME NET_ANON, serving the app on port 5225. The rest of the "What you install" section describes this binary.
 
 Each claim is marked with how far it has been checked, as in [Privacy apps](privacy-apps.md): **booted**, **host-tested** or **design**. Nothing on this page is booted yet.
 
