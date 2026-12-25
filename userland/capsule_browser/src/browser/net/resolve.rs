@@ -31,15 +31,19 @@ const NO_UPSTREAM: u16 = 6;
  * (any code but NXDOMAIN), or with nothing it could read. */
 const SERVER_FAILED: u16 = 8;
 
-/* One RESOLVE_A answers in a round trip or two; this bounds a slow one. */
-const RESOLVE_MS: u64 = 2000;
+/* net.dns's E_BAD_ANSWER: the server's reply to this query could not be
+ * read. */
+const BAD_ANSWER: u16 = 13;
 
-/// Ask net.dns for `host`. `Unavailable` when it cannot be asked or does not
-/// answer in time, so the caller can let net.sockets resolve instead.
+/* Longer than net.dns gives the server (its DEADLINE_MS, 3 s), so its own
+ * word on a server that never answered arrives rather than this wait's. */
+const RESOLVE_MS: u64 = 4000;
+
+/// Ask net.dns for `host`, once. `Unavailable` when it cannot be asked;
+/// every other way it fails is said as itself, and nothing else is asked.
 pub fn resolve(host: &str) -> Resolved {
     // net.dns asks in the clear; only a page whose network is Direct is
-    // resolved that way. Unavailable sends the caller to net.sockets, which
-    // refuses too.
+    // resolved that way.
     if !super::mixnet::direct_allowed() {
         return Resolved::Unavailable;
     }
@@ -63,8 +67,12 @@ pub fn resolve(host: &str) -> Resolved {
         /* The server would not answer for the name: said as the server's,
          * not as the spelling. */
         Err(Fault::Status(SERVER_FAILED)) => Resolved::Refused,
+        /* An answer that failed its check: the server's, as net.dns read
+         * it, or net.dns's own reply, too short or not its frame. */
+        Err(Fault::Status(BAD_ANSWER) | Fault::Garbled) | Ok(_) => Resolved::BadAnswer,
         /* A name that does not exist. */
-        Ok(_) | Err(Fault::Status(_)) => Resolved::Unknown,
-        Err(Fault::Lost | Fault::Garbled) => Resolved::Unavailable,
+        Err(Fault::Status(_)) => Resolved::Unknown,
+        /* net.dns gave no word at all in its own deadline and more. */
+        Err(Fault::Lost) => Resolved::NoDns,
     }
 }
