@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! No word of the Wi-Fi or Bluetooth pages is cut at the usual Text size, in
-//! the usual theme and in high contrast, in the window the runner opens on a
-//! 1024x768 screen and on 1080p. Every state a person
+//! No word of the Wi-Fi or Bluetooth pages is cut at the usual or the
+//! largest Text size, in the usual theme and in high contrast, in the window
+//! the runner opens on a 1024x768 screen and on 1080p. Every state a person
 //! brings these pages to (a scan with long names, a join that failed, a
 //! network lost, each step of a join and its time-outs, Wi-Fi off, Bluetooth
 //! scanning, off, pairing, a failed
@@ -24,10 +24,8 @@
 //! the toolkit watching its text (toolkit text/watch.rs), and fails on any
 //! line laid short with an ellipsis, any run cut or drawn past its clip, and
 //! any word broken across lines, naming it. Then the high contrast pages, as
-//! the 1024x768 window shows them, are held to goldens. At the largest Text
-//! size a value longer than half its row, and a note longer than one line,
-//! are still laid short: the rows of Settings are one height, so they do not
-//! grow to hold them. Its
+//! the 1024x768 window shows them, are held to goldens, at the usual Text
+//! size and at the largest, where the rows grow to hold their words. Its
 //! own binary: the Text size and the theme are the process's.
 //! SETUP_GOLDEN=update refreshes the frames.
 
@@ -55,12 +53,14 @@ use nonos_wifi_client::{ConnectResult, LinkEnded, ScanNetwork};
 use settings_screen_proofs::bluetooth::panel::Reach;
 use settings_screen_proofs::settings::manifest::manifest;
 use settings_screen_proofs::settings::paint::paint;
+use settings_screen_proofs::settings::schema::blocks_for;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::power::Battery;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
 use settings_screen_proofs::settings::state::wifi::pending::{Pending, Work};
 use settings_screen_proofs::settings::state::{state_new, store_value, view_h, FieldValue, State};
 use settings_screen_proofs::settings::ui::scroll::max_scroll;
+use settings_screen_proofs::settings::ui::walk::{walk, Item};
 
 use golden::check;
 use shot::Shot;
@@ -278,8 +278,7 @@ fn no_radio_word_is_cut_on_1024x768_or_in_high_contrast() {
     for high in [false, true] {
         store::replace(theme_of(0, high));
         for canvas in CANVASES {
-            let step = 1;
-            {
+            for step in [1, text_scale::step_count() - 1] {
                 for (section, name, setup) in every() {
                     let mut s = page(canvas, step, section);
                     setup(&mut s);
@@ -296,26 +295,68 @@ fn no_radio_word_is_cut_on_1024x768_or_in_high_contrast() {
     }
     store::replace(theme_of(0, false));
     text_scale::set_steps(1);
-    assert_eq!(frames, 72, "every state, canvas and theme");
+    assert_eq!(frames, 144, "every state, canvas, size and theme");
     assert!(cuts.is_empty(), "{} runs cut:\n{}", cuts.len(), cuts.join("\n"));
 }
 
 #[test]
 fn the_high_contrast_radio_pages_match_their_goldens() {
     let _one = one();
-    let named: [(&str, Section, usize); 4] = [
-        ("settings_radio_01_wifi_scan_high_contrast", Section::Wifi, 0),
-        ("settings_radio_02_wifi_failed_high_contrast", Section::Wifi, 1),
-        ("settings_radio_03_bt_looking_high_contrast", Section::Bluetooth, 0),
-        ("settings_radio_04_bt_digits_high_contrast", Section::Bluetooth, 3),
+    let big = text_scale::step_count() - 1;
+    // At the largest size, each scrolled to the card its state is about.
+    let named: [(&str, Section, usize, u8, &str); 8] = [
+        ("settings_radio_01_wifi_scan_high_contrast", Section::Wifi, 0, 1, ""),
+        ("settings_radio_02_wifi_failed_high_contrast", Section::Wifi, 1, 1, ""),
+        ("settings_radio_03_bt_looking_high_contrast", Section::Bluetooth, 0, 1, ""),
+        ("settings_radio_04_bt_digits_high_contrast", Section::Bluetooth, 3, 1, ""),
+        ("settings_radio_05_wifi_scan_largest_high_contrast", Section::Wifi, 0, big, "Networks"),
+        (
+            "settings_radio_06_wifi_failed_largest_high_contrast",
+            Section::Wifi,
+            1,
+            big,
+            "Connection",
+        ),
+        (
+            "settings_radio_07_bt_looking_largest_high_contrast",
+            Section::Bluetooth,
+            0,
+            big,
+            "Bluetooth",
+        ),
+        (
+            "settings_radio_08_bt_digits_largest_high_contrast",
+            Section::Bluetooth,
+            3,
+            big,
+            "Pair a device",
+        ),
     ];
     store::replace(theme_of(0, true));
-    for (name, section, which) in named {
+    for (name, section, which, step, card) in named {
         let states = if section == Section::Wifi { wifi_states() } else { bt_states() };
-        let mut s = page(CANVASES[0], 1, section);
+        let mut s = page(CANVASES[0], step, section);
         (states[which].1)(&mut s);
+        scroll_to(&mut s, card);
         check(name, &shot(&s));
     }
     store::replace(theme_of(0, false));
     text_scale::set_steps(1);
+}
+
+/// The pane scrolled so the card titled `title` heads it, as far as the
+/// page scrolls; none named, the page stays at its top.
+fn scroll_to(s: &mut State, title: &str) {
+    let blocks = blocks_for(s.section);
+    let mut top = None;
+    walk(s, |y, _, item| {
+        if let Item::Card(bi) = item {
+            if blocks[bi].title == title && top.is_none() {
+                top = Some(y);
+            }
+        }
+    });
+    let Some(y) = top else { return };
+    let i = s.section.index();
+    s.scroll_px[i] = y.min(max_scroll(s, view_h(s)));
 }

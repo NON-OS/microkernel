@@ -19,7 +19,7 @@
 //! wrong passkey, and a device lost mid-pairing. Its goldens hold the page
 //! typing a passkey at the largest text, and at the usual a device lost,
 //! Bluetooth off, a device asking that its digits be checked, and a wrong
-//! passkey (at the largest, a long value is still cut until rows wrap).
+//! passkey (at the largest, a long value wraps onto a second line).
 //! What the last scan, pair or forget came to is read on its own row.
 
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_PAGE_DOWN};
