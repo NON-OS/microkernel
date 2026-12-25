@@ -50,9 +50,9 @@ nix run .#qemu -- --image target/dev/tree/target/release/qemu-dev/nonos.img \
 - `--tpm` attaches a software TPM whose state is kept from boot to boot
   (`target/qemu`), so the attestation key and the measured PCRs stay the same
   across boots. `--fresh` makes a new TPM, and the enrolment below has to be
-  made again ([`tools/nonos_qemu/tpm.py:42-46`](../../tools/nonos_qemu/tpm.py#L42-L46 "start"), [`tools/nonos_qemu/x86.py:97`](../../tools/nonos_qemu/x86.py#L97 "swtpm")).
+  made again ([`tools/nonos_qemu/tpm.py:42-46`](../../tools/nonos_qemu/tpm.py#L42-L46 "start"), [`tools/nonos_qemu/x86.py:99`](../../tools/nonos_qemu/x86.py#L99 "swtpm")).
 - `--forward 2222:2222` adds `hostfwd=tcp:127.0.0.1:2222-:2222`: the guest
-  listener is reachable from this host only ([`tools/nonos_qemu/machine.py:171`](../../tools/nonos_qemu/machine.py#L171 "hostfwd")). Do not use make
+  listener is reachable from this host only ([`tools/nonos_qemu/machine.py:172`](../../tools/nonos_qemu/machine.py#L172 "hostfwd")). Do not use make
   `QEMU_NET_MODE=hostfwd`: it binds every interface and already takes host
   port 2222 for the guest port 22.
 - Set the network of the guest to Direct. net.sockets opens a listener only on
