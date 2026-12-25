@@ -15,11 +15,11 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 
 ## What Files shows
 
-Files (`app.file_manager`) browses the file store and nothing else ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:74`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L74 "Home")). Its sidebar has:
+Files (`app.file_manager`) browses the file store and nothing else ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:78`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L78 "Home")). Its sidebar has:
 
 - Home, Recents and Tags. Recents lists the files you opened, from the file store access journal ([`journal.rs:43`](../../userland/capsule_vfs/src/store/fdtable/journal.rs#L43 "journal_list")).
 - Favourites, the entries you pinned with `f` ([`event_actions.rs:39`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L39 "toggle_favorite")).
-- Places: Downloads (`/downloads/`), Root (`/`), Documents (`/docs/`) and Capsules (`/capsules/`) ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:38`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L38 "Root")). A fresh boot does not make `/downloads/` and no app saves into it, so Downloads shows an empty folder ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:33`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L33 "DOWNLOADS")). The Browser saves its downloads in `/home/Downloads` ([`userland/capsule_browser/src/browser/shell/save_dl.rs:28`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L28 "DIR")), and Music keeps its downloads in `/home/nonos/music` ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")).
+- Places: Downloads (`/downloads/`), Root (`/`), Documents (`/docs/`) and Capsules (`/capsules/`) ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:38`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L38 "Root")). A fresh boot does not make `/downloads/` and no app saves into it, so Downloads shows an empty folder ([`userland/capsule_file_manager/src/fm/sidebar_model.rs:33`](../../userland/capsule_file_manager/src/fm/sidebar_model.rs#L33 "DOWNLOADS")). The Browser saves its downloads in `/home/Downloads` ([`userland/capsule_browser/src/browser/shell/save_dl.rs:29`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L29 "DIR")), and Music keeps its downloads in `/home/nonos/music` ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")).
 - At the foot, the drive card, labelled `NØNOS Drive` ([`sidebar_storage.rs:38`](../../userland/capsule_file_manager/src/fm/sidebar_storage.rs#L38 "DRIVE")). Its bar counts file slots in use, not bytes, because the store reports no byte ceiling to divide by ([`sidebar_usage.rs:27`](../../userland/capsule_file_manager/src/fm/sidebar_usage.rs#L27 "fill_pct")).
 
 What a fresh boot holds:
@@ -72,7 +72,7 @@ Files works with the mouse and with single keys. Press `?` for the key list; any
 | `Esc` | Close the window. |
 
 - Search finds files by name and by content. Content matching skips files over 1 MiB and binary files, which are still matched by name ([`search.rs:71`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L71 "SEARCH_MAX_FILE_BYTES")).
-- The undo button of the header reverses a new file, new folder, rename, permission change, paste, move or duplicate, and says whether all, part or none of it was put back ([`event_undo.rs:38`](../../userland/capsule_file_manager/src/fm/event_undo.rs#L38 "undo")).
+- The undo button of the header reverses a new file, new folder, rename, permission change, paste, move or duplicate, and says whether all, part or none of it was put back ([`userland/capsule_file_manager/src/fm/event_undo.rs:29`](../../userland/capsule_file_manager/src/fm/event_undo.rs#L29 "undo")).
 - A delete cannot be undone. There is no trash, so a delete also empties the undo list ([`prompt_run_op.rs:65`](../../userland/capsule_file_manager/src/fm/prompt_run_op.rs#L65 "trash")).
 - A folder whose listing failed shows `Files are not available` with the reason, never an empty folder ([`listing_state.rs:29`](../../userland/capsule_file_manager/src/fm/listing_state.rs#L29 "available")).
 

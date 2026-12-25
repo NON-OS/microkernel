@@ -23,7 +23,7 @@ and suspend) follow from the same bench.
   refuses anything else ([`tools/bench_receive/__main__.py:58`](../../../tools/bench_receive/__main__.py#L58 "add_argument"), [`tools/bench_receive/__main__.py:37`](../../../tools/bench_receive/__main__.py#L37 "send_error")).
 - A USB Ethernet adapter NONOS drives, for `push`: any CDC ECM or NCM
   adapter, which Standard carries ([`Cargo.toml:348-349`](../../../Cargo.toml#L348-L349 "nonos-capsule-driver-cdc-ecm")), or an ASIX AX88179 or Realtek
-  RTL8153, whose drivers are only in their own profiles ([`Cargo.toml:884`](../../../Cargo.toml#L884 "microkernel-driver-ax88179"), [`Cargo.toml:852`](../../../Cargo.toml#L852 "microkernel-driver-rtl8153")), so a
+  RTL8153, whose drivers are only in their own profiles ([`Cargo.toml:888`](../../../Cargo.toml#L888 "microkernel-driver-ax88179"), [`Cargo.toml:856`](../../../Cargo.toml#L856 "microkernel-driver-rtl8153")), so a
   Standard image does not drive them. The Wi-Fi of the laptop is row H3 and
   may have no driver yet; `push` needs the Direct network up ([`userland/capsule_terminal/src/command/builtin/nox/push/run.rs:39`](../../../userland/capsule_terminal/src/command/builtin/nox/push/run.rs#L39 "refusal_line")).
 

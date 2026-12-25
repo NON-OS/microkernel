@@ -66,10 +66,10 @@ pub(crate) fn next(alive: bool, started: bool, due: bool, spent: bool, dead_for:
 
 | Item | Where | What it does |
 |---|---|---|
-| `run_init` | [`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init") | The fixed-order bring-up, then the loop; re-exported at [`src/userspace/mod.rs:86`](../../src/userspace/mod.rs#L86 "run_init"). |
+| `run_init` | [`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init") | The fixed-order bring-up, then the loop; re-exported at [`src/userspace/mod.rs:87`](../../src/userspace/mod.rs#L87 "run_init"). |
 | `spawn_ramfs` ... `spawn_market` | [`src/userspace/init/spawn_plan/orchestrator.rs:17`](../../src/userspace/init/spawn_plan/orchestrator.rs#L17 "spawn_ramfs") | The stages; `spawn_apps` is in `app_orchestrator.rs`. |
 | `watch` / `tick` | [`src/userspace/init/supervisor/watch.rs:42`](../../src/userspace/init/supervisor/watch.rs#L42 "watch") / [`:58`](../../src/userspace/init/supervisor/watch.rs#L58 "tick") | Watch a core service; restart or give up. |
-| `restart` | [`src/userspace/init/capsule_boot/run.rs:53`](../../src/userspace/init/capsule_boot/run.rs#L53 "restart") | Spawn a watched service again. |
+| `restart` | [`src/userspace/init/capsule_boot/run.rs:71`](../../src/userspace/init/capsule_boot/run.rs#L71 "restart") | Spawn a watched service again. |
 | `request` | [`src/userspace/init/instance_spawn/request.rs:39`](../../src/userspace/init/instance_spawn/request.rs#L39 "request") | Queue a runtime app spawn for init to serve. |
 
 The tree holds 78 `capsule_<name>/` mirrors, most with `mod.rs`, `embed.rs`, `spawn.rs` and `state.rs` (for example `src/userspace/capsule_net_core/`), `tool_capsules/` for the command-line tools, and `init/` (counted on 2026-12-14).

@@ -23,7 +23,7 @@ The 16 driver capsules for what a person sees, touches and hears: display adapte
 | `capsule_driver_usb_audio` | Audio: USB Audio playback | [`Cargo.toml:337`](../../Cargo.toml#L337 "nonos-capsule-driver-usb-audio") | [`Cargo.toml:337`](../../Cargo.toml#L337 "nonos-capsule-driver-usb-audio") | [README](../../userland/capsule_driver_usb_audio/README.md) |
 | `capsule_driver_usb_mic` | Audio: USB microphone | [`Cargo.toml:341`](../../Cargo.toml#L341 "nonos-capsule-driver-usb-mic") | no | [README](../../userland/capsule_driver_usb_mic/README.md) |
 
-Eleven of the 16 are in `microkernel-full-gui`. `capsule_driver_bootfb` has no feature and sets `CAPSULE_NOT_IN_IMAGE` ([`userland/capsule_driver_bootfb/Capsule.mk:36`](../../userland/capsule_driver_bootfb/Capsule.mk#L36 "CAPSULE_NOT_IN_IMAGE")). The Intel display engine, HID over SPI and the USB microphone build only through their own profiles ([`Cargo.toml:837`](../../Cargo.toml#L837 "microkernel-driver-intel-display"), [`Cargo.toml:959`](../../Cargo.toml#L959 "microkernel-driver-spi-hid"), [`Cargo.toml:921`](../../Cargo.toml#L921 "microkernel-driver-usb-mic")).
+Eleven of the 16 are in `microkernel-full-gui`. `capsule_driver_bootfb` has no feature and sets `CAPSULE_NOT_IN_IMAGE` ([`userland/capsule_driver_bootfb/Capsule.mk:36`](../../userland/capsule_driver_bootfb/Capsule.mk#L36 "CAPSULE_NOT_IN_IMAGE")). The Intel display engine, HID over SPI and the USB microphone build only through their own profiles ([`Cargo.toml:841`](../../Cargo.toml#L841 "microkernel-driver-intel-display"), [`Cargo.toml:963`](../../Cargo.toml#L963 "microkernel-driver-spi-hid"), [`Cargo.toml:925`](../../Cargo.toml#L925 "microkernel-driver-usb-mic")).
 
 ## Who may reach them
 

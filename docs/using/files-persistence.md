@@ -26,9 +26,9 @@ On a machine where `Keep data across reboots` is on, as on a NONOS installed to 
 - The answers of setup: your name, keyboard layout, time zone, wallpaper, the wallpapers kept, Qwen model, the apps turned off, the name of the computer and the network route ([`commit.rs:40-50`](../../userland/capsule_setup_wizard/src/render/screens/commit.rs#L40-L50 "Username")).
 - Every value you change in [Settings](settings.md) that the policy store keeps ([`live.rs:3`](../../userland/capsule_policy/src/keep/live.rs#L3 "settings")).
 - Saved Wi-Fi networks, sealed with the TPM machine key ([`key.rs:6-7`](../../userland/nonos_wifi_client/src/saved/key.rs#L6-L7 "TPM")).
-- The theme of the Terminal, font size and side rail ([`types.rs:25-30`](../../userland/capsule_terminal/src/term/prefs/types.rs#L25-L30 "theme")), and Files' tags, favourites and view settings ([`persist_meta.rs:38`](../../userland/capsule_file_manager/src/fm/persist_meta.rs#L38 "persist_meta")).
+- The theme of the Terminal, font size and side rail ([`types.rs:25-30`](../../userland/capsule_terminal/src/term/prefs/types.rs#L25-L30 "theme")), and Files' tags, favourites and view settings ([`userland/capsule_file_manager/src/fm/persist_meta.rs:39`](../../userland/capsule_file_manager/src/fm/persist_meta.rs#L39 "persist_meta")).
 - The wallet files under `/data`, a folder of the file store, not the data volume: its account key and recovery words, which the keyring seals, and three small files that are not secret ([`path.rs:23`](../../userland/capsule_wallet_nonos/src/wallet/vault/path.rs#L23 "VAULT_PATH")). See [Wallet](wallet.md).
-- Files the Browser downloads into `/home/Downloads` ([`save_dl.rs:53`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L53 "persist")).
+- Files the Browser downloads into `/home/Downloads` ([`userland/capsule_browser/src/browser/shell/save_dl.rs:63`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L63 "persist")).
 - Qwen models installed from the store, in the data volume ([`model_dep.rs:22`](../../userland/capsule_linux/src/linux/install/model_dep.rs#L22 "volume")).
 - The data volume, on the disk, under a random key wrapped by a key the TPM of this machine gives an approved kernel ([`key_pick.rs:18-20`](../../src/fs/blockfs_volume/key_pick.rs#L18-L20 "random")).
 - Files you created in the Terminal and kept with `keep` ([`userland/capsule_terminal/src/command/builtin/nox/keep.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L33 "persisted")).
@@ -38,7 +38,7 @@ Everything in this list but the Qwen models and the data volume that holds them 
 
 These are not kept, even on an installed disk:
 
-- Files you create or change in Files or in Editor. Neither app asks for a file to be kept ([`persist_meta.rs:38`](../../userland/capsule_file_manager/src/fm/persist_meta.rs#L38 "persist_meta")).
+- Files you create or change in Files or in Editor. Neither app asks for a file to be kept ([`userland/capsule_file_manager/src/fm/persist_meta.rs:39`](../../userland/capsule_file_manager/src/fm/persist_meta.rs#L39 "persist_meta")).
 - Music downloads in `/home/nonos/music` ([`downloads.rs:58`](../../userland/capsule_audio_player/src/ui/screen/downloads.rs#L58 "music")).
 - Terminal history, scrollback, variables and aliases ([`types.rs:23`](../../userland/capsule_terminal/src/term/prefs/types.rs#L23 "Prefs")).
 - Linux packages installed from the store. Each is held in memory until restart ([`mod.rs:17`](../../userland/capsule_linux/src/linux/install/place/mod.rs#L17 "Placing")).

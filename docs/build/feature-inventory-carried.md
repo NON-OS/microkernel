@@ -4,7 +4,7 @@ The features the default image carries, the drivers this change adds, what was t
 
 ## What the default image carries
 
-`microkernel-full-gui` ([`Cargo.toml:1291`](../../Cargo.toml#L1291 "microkernel-full-gui")) is the desktop and every real program and driver:
+`microkernel-full-gui` ([`Cargo.toml:1295`](../../Cargo.toml#L1295 "microkernel-full-gui")) is the desktop and every real program and driver:
 
 - the desktop: the compositor, window manager, shell, login, settings, the apps, the terminal, the Linux personality, the browser, the wallet and the market;
 - the network stack and both anonymity networks: `net.core`, `net.sockets`, Nym (`net.nym`, `net.socks5`) and Tor (`net.anon`);
@@ -44,7 +44,7 @@ The rule of the project: a driver QEMU can exercise goes in once a boot shows it
 | ccid | E | up with a card reader present (`usb-ccid`, no card) | booted, up |
 | uvc, fido | every lane | up and idle with no device; QEMU has no UVC camera, and a FIDO key needs one from the host | booted, idle |
 | prove-fetch | every lane | up; it sent no frame the capture failed | booted, up |
-| nox-settle | none | not reached: the boot of every lane waits at first-boot setup (`app.setup_wizard`), and nox-settle comes up with the desktop services after it ([desktop_services.rs](../../src/userspace/init/spawn_plan/desktop_services.rs#L31 "nox_settle")) | host-tested |
+| nox-settle | none | not reached: the boot of every lane waits at first-boot setup (`app.setup_wizard`), and nox-settle comes up with the desktop services after it ([`src/userspace/init/spawn_plan/desktop_services.rs:32`](../../src/userspace/init/spawn_plan/desktop_services.rs#L32 "nox_settle")) | host-tested |
 
 ## Taken back out, after the lanes
 
@@ -61,7 +61,7 @@ These were in the first draft of this change and are out of the default image ag
 - Runs: the backlight (`_BCM`, the brightness keys, SET_BRIGHTNESS from the desktop shell); the tables loaded, the EC found, the regions connected with their _REG, `_INI`, ACPI mode with the runtime GPEs and the SCI, the GPE and _Qxx of the EC, batteries and AC adapters (`_STA`, `_BIX`/`_BIF`, `_BST`, `_PSR`) reported through `MkAcpiPower`, lids and control-method buttons, and what only reads (inventory, `_PRT`, SMBIOS, serial and legacy devices, proximity, the PCI `_DSM` facts, hotkey names).
 - Left out: `\_PIC(1)`, every `_OSC`, `\_S5` to the kernel and the PREPARE_SLEEP `\_TTS`/`\_PTS`, the reserved ranges, hidden functions' `_PS0`, hot plug, platform device records, `_BTP`, the wiped power-off of the capsule itself, the hand-over of the fixed power button, cooling, processor records, hardware-error acknowledgement, port facts, Type-C, device power with runtime wake, and the ops that act (PREPARE_SLEEP, DEVICE_POWER, GPIO_EVENT, SET_POWER_CAP answer EPERM). Hot plug and runtime wake are said to be off in this release at start, and again when firmware or a driver asks for them.
 - A power-button press reaching the capsule (a PNP0C0C Notify) goes to the desktop as its Power key; the fixed button stays with the kernel poll. A critical battery is reported, and the watch of the kernel itself (ask the desktop, then power off 30 s later) acts on it.
-- MkBatteryStatus form 1 hands the bar and About the whole word of the report, so they say "57% Charging". The word carries the minutes left as well when one battery alone is charging or discharging and its firmware gives a rate (bits 16-31 under bit 13, [`src/hardware/broker/acpi/power_report.rs:40`](../../src/hardware/broker/acpi/power_report.rs#L40 "KNOWN_BITS")), so the bar's tooltip says "about 1 hour 40 minutes left" or "full in about 40 minutes", rounded, and "time left unknown" otherwise.
+- MkBatteryStatus form 1 hands the bar and About the whole word of the report, so they say "57% Charging". The word carries the minutes left as well when one battery alone is charging or discharging and its firmware gives a rate (bits 16-31 under bit 13, [`src/hardware/broker/acpi/power_report.rs:42`](../../src/hardware/broker/acpi/power_report.rs#L42 "KNOWN_BITS")), so the bar's tooltip says "about 1 hour 40 minutes left" or "full in about 40 minutes", rounded, and "time left unknown" otherwise.
 
 Still open from before: a `Firmware` capability bit in place of Admin, and the seal.
 
@@ -88,7 +88,7 @@ The kernel embeds each capsule certificate, manifest and attestation trailer fro
 
 Two registry tools in the release profiles, CPython and the libc-test suite, have no trust set and wait on the next seal. A development image (`make dev-image`, `tools/nonos-dev-image`) is sealed with throwaway keys and builds and boots now.
 
-The unsealed list, as `scripts/baselines/unsealed.txt` holds it ([unsealed.txt](../../scripts/baselines/unsealed.txt#L4 "cpython")). The flake `static-release-trust` check ([`tools/nix/checks.nix:466`](../../tools/nix/checks.nix#L466 "static-release-trust")) fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
+The unsealed list, as `scripts/baselines/unsealed.txt` holds it ([unsealed.txt](../../scripts/baselines/unsealed.txt#L4 "cpython")). The flake `static-release-trust` check ([`tools/nix/checks.nix:467`](../../tools/nix/checks.nix#L467 "static-release-trust")) fails when a release profile ships any other capsule without its trust set, when one of these is sealed and still listed, or when this list and the baseline differ:
 
 <!-- unsealed: begin -->
 - `cpython`
