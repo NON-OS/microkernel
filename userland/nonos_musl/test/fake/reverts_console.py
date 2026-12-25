@@ -14,6 +14,13 @@ CONSOLE_REVERTS = {
     "console-backoff": ("console_full_waits", "tests", [
         (CONSOLE, "\t\t\tif (ms < 10) ms++;\n", ""),
     ]),
+    "console-read-sleeps": ("console_empty_waits", "tests", [
+        ("src/nonos/fd.c", "\t\t__nonos_sleep_ms(ms);\n\t\tif (ms < 10) ms++;\n",
+         "\t\t__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);\n"),
+    ]),
+    "console-read-backoff": ("console_empty_waits", "tests", [
+        ("src/nonos/fd.c", "\t\t__nonos_sleep_ms(ms);\n\t\tif (ms < 10) ms++;\n", "\t\t__nonos_sleep_ms(ms);\n"),
+    ]),
     "console-nonblock": ("console_nonblock", "tests", [
         (CONSOLE, "\t\tif (r == -EAGAIN && !nonblock) {\n", "\t\tif (r == -EAGAIN) {\n"),
     ]),

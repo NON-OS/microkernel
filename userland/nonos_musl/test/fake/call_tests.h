@@ -24,7 +24,7 @@ int tool_form_elf_unread(void), spawn_form_signed_resend(void), spawn_form_tool_
 int start_blob_large(void), start_blob_past(void), start_blob_vars(void), start_blob_words(void);
 int spawn_root_named(void), spawn_root_environ(void), spawn_root_unresolved(void);
 int realpath_rooted(void), realpath_unrooted(void), realpath_link(void), realpath_link_shut(void);
-int console_full_waits(void), console_nonblock(void), console_broken(void);
+int console_full_waits(void), console_nonblock(void), console_broken(void), console_empty_waits(void);
 int flags_race(void), tty_race(void);
 
 #define CALL_TESTS \
@@ -52,7 +52,7 @@ int flags_race(void), tty_race(void);
 	{ "spawn_root_unresolved", spawn_root_unresolved }, \
 	{ "realpath_rooted", realpath_rooted }, { "realpath_unrooted", realpath_unrooted }, \
 	{ "realpath_link", realpath_link }, { "realpath_link_shut", realpath_link_shut }, \
-	{ "console_full_waits", console_full_waits }, \
+	{ "console_full_waits", console_full_waits }, { "console_empty_waits", console_empty_waits }, \
 	{ "console_nonblock", console_nonblock }, { "console_broken", console_broken }, \
 	LINK_TESTS
 
