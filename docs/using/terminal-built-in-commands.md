@@ -2,7 +2,7 @@
 
 The commands built into the shell, part of [Terminal](terminal.md).
 
-`help` lists the commands in groups, and `help <command>` shows the usage of one command ([`help.rs:40`](../../userland/nonos_shell/src/session/help.rs#L40 "man")). The tables group built-in commands by task.
+`help` lists the commands in groups, each on a row of its own with one plain line, every row narrow enough to read whole on a small screen at the largest text size ([`help_lines.rs:25`](../../userland/capsule_terminal/src/command/builtin/help_lines.rs#L25 "NARROW")). `help <command>` shows the usage of one command ([`help.rs:40`](../../userland/nonos_shell/src/session/help.rs#L40 "man")), broken between words to fit the screen ([`help_one.rs:46`](../../userland/capsule_terminal/src/command/builtin/help_one.rs#L46 "writeln_words")). `Shift+PageUp` reads back to the top of the list. The tables group built-in commands by task.
 
 | Files | What it does |
 |---|---|

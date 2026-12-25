@@ -24,7 +24,9 @@ use crate::command::output::Output;
 /// the same spawn gate as everything else. They are worth naming here because
 /// nothing else on screen says they exist, and a tool nobody can discover may
 /// as well not be installed.
+/// Under their own heading, the names broken between them to fit.
 pub fn tools(out: &mut Output<'_>) {
     let list = super::tool_list::tool_list(super::tool::TOOLS);
-    super::help::row(out, b"tools", &list, super::help_layout::GROUP_PAD);
+    super::help::heading(out, b"tools");
+    out.writeln_words(&[&b"  "[..], &list].concat(), 2);
 }

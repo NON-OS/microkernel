@@ -31,6 +31,7 @@ pub mod fs;
 pub mod git;
 pub mod help;
 mod help_layout;
+pub(crate) mod help_lines;
 pub mod help_one;
 pub mod help_pages;
 mod help_tools;

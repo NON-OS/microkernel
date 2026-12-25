@@ -10,8 +10,9 @@ fn the_tools_row_names_each_program_once() {
     let tools: [(&[u8], &[u8]); 3] =
         [(b"rg", b"ripgrep"), (b"ripgrep", b"ripgrep"), (b"fd", b"fd")];
     assert_eq!(tool_list(&tools), b"rg  fd".to_vec());
-    let row = help_tables()[0].1.last().unwrap().clone();
-    let mut names: Vec<&str> = row.split_whitespace().skip(1).collect();
+    let tables = help_tables();
+    let row = tables.iter().find(|(n, _)| *n == "tools").unwrap().1[0].clone();
+    let mut names: Vec<&str> = row.split_whitespace().collect();
     let n = names.len();
     names.dedup();
     assert!(n >= 5 && names.len() == n, "{row:?}");

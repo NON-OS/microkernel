@@ -42,3 +42,6 @@ mod world;
 
 /// Where the tab strip starts: after the WORLD/CONSOLE switch.
 pub use paint::tab_bar::mode_switch::switch_w as terminal_switch_w;
+// The cells the Terminal's body holds at a size and zoom, as it sizes its
+// screen before painting: what help is held to fit.
+pub use paint::grid_size as terminal_grid_size;

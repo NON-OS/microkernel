@@ -14,25 +14,44 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `help`: the commands, grouped, and the way to each deeper page. Keys and
-//! shell syntax were in the same wall once, which filled the window and pushed
-//! the command that asked for it out of sight; now `help keys`, `help shell`.
+//! `help`: the commands, grouped, one plain line each, and the way to each
+//! deeper page. Keys and shell syntax were in the same wall once, which
+//! filled the window and pushed the command that asked for it out of sight;
+//! now `help keys`, `help shell`. Every row fits a small screen at the
+//! largest text size (help_lines.rs).
 
 use crate::command::output::Output;
 
-use super::help_layout::{plain_row, DEEPER, DEEPER_PAD, GROUPS, GROUP_PAD, INTRO, PAGE_PAD};
+use super::help_layout::{plain_row, DEEPER, DEEPER_PAD, GROUPS, INTRO, OUTRO, PAGE_PAD};
+use super::help_lines::{line_of, LINE_PAD};
 
+/// Each group under its name, each command on a row of its own with one
+/// plain line, then the tools and the way to each deeper page.
 pub fn run(out: &mut Output<'_>) {
-    out.writeln(INTRO);
+    INTRO.iter().for_each(|line| out.writeln(line));
     out.writeln(b"");
-    for (name, list) in GROUPS {
-        row(out, name, list, GROUP_PAD);
+    for (group, names) in GROUPS {
+        heading(out, group);
+        for name in names.split(|&b| b == b' ').filter(|n| !n.is_empty()) {
+            row(out, name, line_of(name).unwrap_or_default(), LINE_PAD);
+        }
     }
     super::help_tools::tools(out);
     out.writeln(b"");
     for (name, what) in DEEPER {
         row(out, name, what, DEEPER_PAD);
     }
+    out.writeln(b"");
+    out.writeln(OUTRO);
+}
+
+/// A group's name, in bold, over its commands.
+pub(super) fn heading(out: &mut Output<'_>, name: &[u8]) {
+    let mut styled = alloc::vec::Vec::with_capacity(name.len() + 8);
+    styled.extend_from_slice(b"\x1b[1m");
+    styled.extend_from_slice(name);
+    styled.extend_from_slice(b"\x1b[0m");
+    out.writeln_styled(name, &styled);
 }
 
 /// `help keys` and `help shell`; false for anything else.

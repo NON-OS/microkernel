@@ -19,16 +19,17 @@
 
 use alloc::vec::Vec;
 
-use super::help_layout::{GROUP_PAD, WIDTH};
+use super::help_layout::WIDTH;
 
 /*
  * The tools, one name for each: two names for one service run the same
- * program, and listing both says there are two. A name that would push
- * the row past the width is left out rather than wrapped; the list points
- * at what exists.
+ * program, and listing both says there are two. The list stands on its
+ * own lines under the tools heading, broken between names to fit the
+ * screen; a name that would take it past the width is left out, since the
+ * list points at what exists.
  */
 pub fn tool_list(tools: &[(&[u8], &[u8])]) -> Vec<u8> {
-    let room = WIDTH - 2 - GROUP_PAD;
+    let room = WIDTH - 2;
     let mut list: Vec<u8> = Vec::with_capacity(room);
     for (i, (typed, service)) in tools.iter().enumerate() {
         if tools[..i].iter().any(|(_, s)| s == service) {

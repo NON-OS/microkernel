@@ -23,5 +23,6 @@ mod writeln_dir;
 mod writeln_error;
 mod writeln_list;
 mod writeln_styled;
+mod writeln_words;
 
 pub use types::Output;

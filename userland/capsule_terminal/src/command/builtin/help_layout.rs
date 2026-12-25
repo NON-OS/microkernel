@@ -23,12 +23,17 @@ use alloc::vec::Vec;
 
 /// The width `help` has to fit: what every terminal opens at.
 pub const WIDTH: usize = 80;
-/// Where the text column starts, after the label, in each table.
-pub const GROUP_PAD: usize = 9;
+/// Where the text column starts, after the label, in each table; the
+/// commands' own in help_lines.rs.
 pub const DEEPER_PAD: usize = 13;
 pub const PAGE_PAD: usize = 10;
 
-pub const INTRO: &[u8] = b"Type a command and press Enter. Tab completes.";
+/// What `help` says first, a line at a time, each as narrow as a row.
+pub const INTRO: &[&[u8]] = &[b"Type a command and press Enter.", b"Tab completes a name."];
+
+/// What it says last, where the screen stops: the list runs past the top
+/// of a small one, and this is how to read it.
+pub const OUTRO: &[u8] = b"Shift+PageUp reads back to the top.";
 
 pub const GROUPS: &[(&[u8], &[u8])] = &[
     (b"files", b"ls  tree  cat  cd  pwd  mkdir  touch  rm  rmdir  mv  cp"),
@@ -42,9 +47,9 @@ pub const GROUPS: &[(&[u8], &[u8])] = &[
 ];
 
 pub const DEEPER: &[(&[u8], &[u8])] = &[
-    (b"help keys", b"editing, history, tabs, selection and search keys"),
-    (b"help shell", b"pipes, redirects, jobs and aliases"),
-    (b"help <cmd>", b"what one command takes"),
+    (b"help keys", b"the keys and what they do"),
+    (b"help shell", b"pipes, redirects and jobs"),
+    (b"help <cmd>", b"more on one command"),
 ];
 
 /// A row as plain text: indent, the label padded to `pad`, then the text.

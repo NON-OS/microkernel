@@ -18,8 +18,10 @@ mod copy_into;
 mod format_u64;
 mod hang;
 mod is_space;
+mod wrap_words;
 
 pub use copy_into::copy_into;
 pub use format_u64::format_u64;
 pub use hang::hang;
 pub use is_space::is_space;
+pub use wrap_words::wrap_words;
