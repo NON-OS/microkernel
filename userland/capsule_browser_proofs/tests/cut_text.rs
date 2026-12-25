@@ -41,7 +41,9 @@ use capsule_browser_proofs::browser::fetch::proxy_fault::NOT_READY;
 use capsule_browser_proofs::browser::fetch::render_error::render_error;
 use capsule_browser_proofs::browser::fetch::words::words;
 use capsule_browser_proofs::browser::layout::boxmodel::css_px;
-use capsule_browser_proofs::browser::net::mixnet::standing::{words as standing, Standing};
+use capsule_browser_proofs::browser::net::mixnet::standing::{
+    connecting, words as standing, Standing,
+};
 use capsule_browser_proofs::browser::net::mixnet::{Network, Way, NO_NETWORK};
 use capsule_browser_proofs::browser::omnibox::geometry::notice_w;
 use capsule_browser_proofs::browser::omnibox::notice::{room, TRUNCATED};
@@ -87,6 +89,13 @@ struct Bar {
     truncated: bool,
 }
 
+/* The words of a network connecting for 59 minutes and 59 seconds, the
+ * widest the count is likely to grow. */
+fn an_hour(net: Network) -> Option<(&'static str, &'static str)> {
+    let (long, short) = connecting(net, Some(3599)).unwrap();
+    Some((long.leak(), short.leak()))
+}
+
 fn bars() -> Vec<Bar> {
     let b = |name, url, focused, network, truncated| Bar { name, url, focused, network, truncated };
     let (tor, nym) = (Network::Tor, Network::Nym);
@@ -110,6 +119,7 @@ fn bars() -> Vec<Bar> {
             standing(tor, Some(Standing::Connecting)),
             false,
         ),
+        b("Tor connecting an hour", "https://example.org/news", false, an_hour(tor), false),
         b(
             "Nym stopped",
             "https://example.org/news",
