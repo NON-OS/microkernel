@@ -18,11 +18,25 @@
  * longhand puts back after its shorthand. */
 
 pub(super) fn inherits(name: &str) -> bool {
-    const LIST: &str = "color font line-height letter-spacing word-spacing text-align \
-        text-indent text-transform white-space visibility direction cursor quotes tab-size";
     name.starts_with("font-")
         || name.starts_with("list-style")
-        || LIST.split(' ').any(|n| n == name)
+        || matches!(
+            name,
+            "color"
+                | "font"
+                | "line-height"
+                | "letter-spacing"
+                | "word-spacing"
+                | "text-align"
+                | "text-indent"
+                | "text-transform"
+                | "white-space"
+                | "visibility"
+                | "direction"
+                | "cursor"
+                | "quotes"
+                | "tab-size"
+        )
 }
 
 /* The initial value of a longhand that does not inherit, applied where a
