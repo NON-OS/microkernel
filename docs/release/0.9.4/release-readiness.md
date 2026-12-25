@@ -50,7 +50,7 @@ exit goes silent, reload the page.
 | What | Host test | Booted |
 |---|---|---|
 | Settings says which network each app leaves through | `settings_screen_proofs/tests/screens/network_access.rs::each_app_says_the_network_it_leaves_through` | not booted |
-| A wrong Wi-Fi passphrase says to check it | `settings_screen_proofs/tests/screens/wifi_join.rs::a_wrong_passphrase_says_to_check_it` | not booted |
+| A wrong Wi-Fi passphrase says to check it | `settings_screen_proofs/tests/screens/wifi_join.rs::a_wrong_password_says_so_and_to_check_it` | not booted |
 | Bluetooth off sends one disconnect and one reset, then nothing | `bt_usb_proofs/src/power_tests.rs::off_sends_one_disconnect_and_one_reset_then_nothing` | not booted |
 
 Known limits: an app can be sent through Nym or Tor on its own, but not set
@@ -87,5 +87,5 @@ booted.
 | What | Shown by | Booted |
 |---|---|---|
 | The kernel and the changed capsules build twice to the same bytes | `tools/nonos-repro-twice`, [reproducibility](reproducibility.md) | not booted |
-| The host crates changed since commit c724524a1b, their test programs and the fuzz crates build twice to the same bytes | `tools/nonos-crate-twice`, on main at commit e9308ca2b4 | not booted |
+| Host crates, their test programs and the fuzz crates build twice to the same bytes, in the runs recorded | `tools/nonos-crate-twice`, [reproducibility](reproducibility.md) | not booted |
 | The whole image built twice | not shown yet ([reproducibility](reproducibility.md)) | not booted |
