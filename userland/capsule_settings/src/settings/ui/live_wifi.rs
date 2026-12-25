@@ -50,7 +50,7 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
         }
         Some(Work::Join) => {
             b.push_str("Joining ");
-            b.push_bytes(state.wifi.join_net.ssid());
+            b.push_name(state.wifi.join_net.ssid());
             b.push_str("...");
             return Tone::Idle;
         }

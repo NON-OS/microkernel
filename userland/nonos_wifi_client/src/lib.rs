@@ -21,6 +21,7 @@ mod driver;
 mod join_wire;
 mod network;
 mod saved;
+mod shown;
 mod wipe;
 mod wire;
 
@@ -35,5 +36,6 @@ pub use saved::{
     forget, forget_all, keeps_state, load, pin_wpa3, remember, remember_with, saved_flags,
     sealing_ready, Dropped, SavedError, SavedFlags, SavedList, PASS_MAX, SAVED_UNREADABLE, SLOTS,
 };
+pub use shown::ShownName;
 pub use wipe::wipe;
 pub use wire::parse_scan;

@@ -11,6 +11,8 @@ extern crate alloc;
 mod fuzz_mut;
 #[cfg(test)]
 mod scan_fuzz_tests;
+#[cfg(test)]
+mod shown_tests;
 pub mod wifi;
 
 // The saved list names these at the crate root, as in the client crate.

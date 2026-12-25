@@ -33,6 +33,13 @@ impl ValBuf {
         }
     }
 
+    /// Append a network's name as it is shown (nonos_wifi_client
+    /// ShownName): a letter of any script kept, what it cannot show as
+    /// itself a `?`.
+    pub fn push_name(&mut self, ssid: &[u8]) {
+        self.push_str(nonos_wifi_client::ShownName::of(ssid).as_str());
+    }
+
     pub fn push_bytes(&mut self, s: &[u8]) {
         for b in s {
             self.push(if b.is_ascii_graphic() || *b == b' ' { *b } else { b'?' });

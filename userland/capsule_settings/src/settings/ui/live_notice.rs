@@ -18,7 +18,7 @@ pub fn say(b: &mut ValBuf, state: &State, notice: &'static str) {
     match state.wifi.dropped.as_ref().filter(|_| notice == REMEMBERED) {
         Some(gone) => {
             b.push_str("Remembered; forgot ");
-            b.push_bytes(gone.ssid());
+            b.push_name(gone.ssid());
             b.push_str(" to make room");
         }
         None => b.push_str(notice),
