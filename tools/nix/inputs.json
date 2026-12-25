@@ -8807,6 +8807,8 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_net_dns/src/dhcp_upstream",
+   "userland/capsule_net_dns/src/dhcp_upstream.rs",
    "userland/capsule_net_dns/src/dns",
    "userland/capsule_net_dns/src/protocol",
    "userland/capsule_net_dns/src/server/authz.rs",

@@ -30,6 +30,7 @@ use super::handlers;
 use super::parse_req::{parse, refused, HDR_LEN};
 use super::respond::respond;
 use super::route_chosen::lookup_allowed;
+use crate::state::{upstream, NO_UPSTREAM};
 
 const SERVICE_INBOX: u64 = 0;
 
@@ -53,6 +54,11 @@ pub fn run() -> ! {
         if let Err(errno) = lookup_allowed(req.op) {
             let _ = respond(sender_pid, req.op, errno, req.request_id, 0, &mut tx);
             continue;
+        }
+        /* A lookup with no resolver yet asks the lease again: net.dns may have
+         * started before the network handed one out. */
+        if matches!(req.op, OP_RESOLVE_A | OP_RESOLVE_AAAA) && upstream() == NO_UPSTREAM {
+            crate::dhcp_upstream::apply();
         }
         match req.op {
             OP_HEALTHCHECK => handlers::health::handle(sender_pid, &req, &mut tx),

@@ -24,9 +24,9 @@ use core::str;
 use nonos_libc::{mk_time_millis, mk_yield};
 
 use crate::dns::Answer;
-use crate::protocol::{E_NAME_INVALID, E_NXDOMAIN, E_TIMEOUT};
+use crate::protocol::{E_NAME_INVALID, E_NO_RESOLVER, E_NXDOMAIN, E_TIMEOUT};
 use crate::server::handlers::resolve_reply::parse_response;
-use crate::state::{local_port, next_xid, udp_port, upstream, DNS_PORT};
+use crate::state::{local_port, next_xid, udp_port, upstream, DNS_PORT, NO_UPSTREAM};
 use crate::udp_client::{recv_from, send_to};
 
 const DEADLINE_MS: i64 = 3000;
@@ -55,6 +55,10 @@ fn onion(name: &str) -> bool {
 
 pub fn exchange(query: &[u8], xid: u16) -> Result<Answer, u16> {
     let upstream = upstream();
+    /* No resolver the network named or an admin set: the name goes nowhere. */
+    if upstream == NO_UPSTREAM {
+        return Err(E_NO_RESOLVER);
+    }
     let lport = local_port().ok_or(E_TIMEOUT)?;
     let t0 = mk_time_millis();
     let mut last_send = t0 - RESEND_MS;
