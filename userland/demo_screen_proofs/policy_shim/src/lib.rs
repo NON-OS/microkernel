@@ -15,9 +15,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! No policy store on the host: every read answers that it has none, so
-//! the apps show their defaults.
+//! the apps show their defaults. A test may stand a store in for boolean
+//! reads (`answer_bools`, desktop_screen_proofs airplane_bar).
+
+use std::sync::Mutex;
 
 use nonos_policy_proto::{Field, Header, IPC_PAYLOAD_MAX};
+
+/// What answers a boolean read in this process; none until a test sets it.
+static BOOLS: Mutex<Option<fn(u32, Field) -> Option<bool>>> = Mutex::new(None);
+
+/// Have `store` answer every boolean read from here on: the port asked and
+/// the field, None for no answer.
+pub fn answer_bools(store: fn(u32, Field) -> Option<bool>) {
+    *BOOLS.lock().unwrap() = Some(store);
+}
 
 pub fn lookup() -> Option<u32> {
     None
@@ -27,8 +39,8 @@ pub fn get_u8(_port: u32, _field: Field) -> Option<u8> {
     None
 }
 
-pub fn get_bool(_port: u32, _field: Field) -> Option<bool> {
-    None
+pub fn get_bool(port: u32, field: Field) -> Option<bool> {
+    (*BOOLS.lock().unwrap()).and_then(|store| store(port, field))
 }
 
 pub fn get_i8(_port: u32, _field: Field) -> Option<i8> {
