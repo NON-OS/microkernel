@@ -15,10 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What a brightness key came to, as the toast says it: the level the
-//! focused output's panel is at now, that no panel here takes a brightness,
-//! or that the change did not go through. Pure, so the words are proven on
-//! the host (desktop_proofs brightness_tests). A held key repeats as more
-//! presses, and each notice replaces the last.
+//! focused output's panel is at now, or that the change did not go through.
+//! Where no panel here takes a brightness the key says nothing, as it
+//! changes nothing. Pure, so the words are proven on the host (desktop_proofs
+//! brightness_tests). A held key repeats as more presses, and each notice
+//! replaces the last.
 
 /// What the compositor answered for a brightness key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,7 +36,6 @@ pub enum Lit {
 const E_NOENT: i32 = -2;
 
 const LEVEL: &[u8] = b"Brightness ";
-const NO_PANEL: &[u8] = b"No brightness control on this display";
 const FAILED: &[u8] = b"Brightness did not change";
 
 /// The answer `status` and `level`, or None when none came.
@@ -47,7 +47,14 @@ pub fn heard(answer: Option<(i32, u32)>) -> Lit {
     }
 }
 
-/// The notice for `lit` in `out`, which holds a toast's worth; the bytes.
+/// Whether a key that came to `lit` says anything: not where no panel takes
+/// a brightness, a machine with no backlight control.
+pub fn says(lit: Lit) -> bool {
+    lit != Lit::NoPanel
+}
+
+/// The notice for `lit` in `out`, which holds a toast's worth; the bytes,
+/// none for a key that says nothing.
 pub fn notice(lit: Lit, out: &mut [u8]) -> usize {
     let mut n = 0;
     let mut put = |b: &[u8], n: &mut usize| {
@@ -62,7 +69,7 @@ pub fn notice(lit: Lit, out: &mut [u8]) -> usize {
             put(&digits[(v < 100) as usize + (v < 10) as usize..], &mut n);
             put(b"%", &mut n);
         }
-        Lit::NoPanel => put(NO_PANEL, &mut n),
+        Lit::NoPanel => {}
         Lit::Failed => put(FAILED, &mut n),
     }
     n
@@ -71,5 +78,5 @@ pub fn notice(lit: Lit, out: &mut [u8]) -> usize {
 /// Whether a toast's `text` is a brightness notice, which the next one
 /// replaces rather than stacks under.
 pub fn is_brightness_notice(text: &[u8]) -> bool {
-    text.starts_with(LEVEL) || text == NO_PANEL || text == FAILED
+    text.starts_with(LEVEL) || text == FAILED
 }

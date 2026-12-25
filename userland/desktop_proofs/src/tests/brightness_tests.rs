@@ -16,11 +16,12 @@
 
 //! The brightness keys in the shell: each is a system key, and what the
 //! compositor answers becomes one notice that fits a toast whole and
-//! replaces the last brightness notice.
+//! replaces the last brightness notice; on a machine with no backlight
+//! control a key says nothing, as it changes nothing.
 
 use nonos_app_skeleton::{KEY_BRIGHTNESS_DOWN, KEY_BRIGHTNESS_UP};
 
-use crate::shell_system_keys::brightness::{heard, is_brightness_notice, notice, Lit};
+use crate::shell_system_keys::brightness::{heard, is_brightness_notice, notice, says, Lit};
 use crate::shell_system_keys::system_key::{system_key, SystemKey};
 use crate::toast_state::toast::TOAST_TEXT_MAX;
 
@@ -53,9 +54,20 @@ fn each_notice_fits_and_is_known_for_a_brightness_notice() {
     for v in 0..=100 {
         assert!(is_brightness_notice(said(Lit::Level(v)).as_bytes()));
     }
-    for lit in [Lit::NoPanel, Lit::Failed] {
-        let s = said(lit);
-        assert!(s.len() < TOAST_TEXT_MAX && is_brightness_notice(s.as_bytes()), "{s}");
-    }
+    let s = said(Lit::Failed);
+    assert!(s.len() < TOAST_TEXT_MAX && is_brightness_notice(s.as_bytes()), "{s}");
     assert!(!is_brightness_notice(b"Volume 40%") && !is_brightness_notice(b"Muted"));
+}
+
+const KEY: &str =
+    include_str!("../../../capsule_desktop_shell/src/server/handlers/brightness_key.rs");
+
+#[test]
+fn no_backlight_control_says_nothing() {
+    assert!(!says(Lit::NoPanel));
+    assert_eq!(said(Lit::NoPanel), "", "no words for a key that changes nothing");
+    assert!(says(Lit::Level(40)) && says(Lit::Failed));
+    let at = |n: &str| KEY.find(n).unwrap_or_else(|| panic!("{n} is gone"));
+    assert!(at("if !says(lit) {") < at("ctx.toasts.replace("), "nothing put up before it is asked");
+    assert!(!is_brightness_notice(b""), "and no empty notice replaces a brightness one");
 }
