@@ -37,17 +37,30 @@ impl Image {
             _ => b.get(k + 1..k + 1 + n).ok_or(Bad::Short)?.to_vec(),
         };
         k += 1 + dark.len();
-        let mut idx = Vec::with_capacity(w * h);
-        for pair in b[k..].chunks(2) {
-            let [run, i] = pair else { return Err(Bad::Short) };
-            idx.extend(core::iter::repeat_n(*i, *run as usize));
+        /* The runs are counted before any pixel is written, so the image
+         * is made once at its size, clear, and only the runs of a colour are
+         * filled; each run's index is checked once, as every pixel of it has
+         * that index, and a run of none has no pixel to check. */
+        let runs = &b[k..];
+        if runs.len() % 2 == 1 {
+            return Err(Bad::Short);
         }
-        if frames == 0 || idx.len() != w * h || w % frames != 0 {
+        let len: usize = runs.chunks_exact(2).map(|p| p[0] as usize).sum();
+        if frames == 0 || len != w * h || w % frames != 0 {
             return Err(Bad::Size);
         }
         let colours = n > 0;
         let past = |i: u8| colours && i as usize > n;
-        if idx.iter().any(|&i| past(i)) || dark.iter().any(|&i| i == 0 || past(i)) {
+        let (mut idx, mut at, mut bad) = (alloc::vec![0u8; len], 0, false);
+        for p in runs.chunks_exact(2) {
+            let (run, i) = (p[0] as usize, p[1]);
+            bad |= run != 0 && past(i);
+            if i != 0 {
+                idx[at..at + run].fill(i);
+            }
+            at += run;
+        }
+        if bad || dark.iter().any(|&i| i == 0 || past(i)) {
             return Err(Bad::Index);
         }
         Ok(Image { w, h, frames, pal, dark, idx })

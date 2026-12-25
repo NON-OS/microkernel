@@ -59,6 +59,17 @@ impl Image {
         self.idx[y * self.w + frame * fw + x]
     }
 
+    /// Row `y` of `frame`, `fw()` indices long: `at(frame, x, y)` for each
+    /// x on the frame. Empty off the image.
+    pub fn row(&self, frame: usize, y: usize) -> &[u8] {
+        let fw = self.fw();
+        if y >= self.h || frame >= self.frames {
+            return &[];
+        }
+        let at = y * self.w + frame * fw;
+        &self.idx[at..at + fw]
+    }
+
     /// The colour of index `i` (not 0), or its unlit twin.
     pub fn colour(&self, i: u8, lit: bool) -> [u8; 3] {
         let i = if lit || self.dark.is_empty() { i } else { self.dark[i as usize - 1] };

@@ -60,9 +60,13 @@ impl Canvas {
         let (y0, y1) = (y.max(0), (y + img.h as i64).min(self.h as i64));
         for sy in y0..y1 {
             let iy = (sy - y) as usize;
+            let row = img.row(pen.frame, iy);
+            if row.is_empty() {
+                continue;
+            }
             for sx in x0..x1 {
                 let ix = if pen.flip { fw - 1 - (sx - x) } else { sx - x } as usize;
-                let i = img.at(pen.frame, ix, iy);
+                let i = row[ix];
                 if i == 0 {
                     continue;
                 }
