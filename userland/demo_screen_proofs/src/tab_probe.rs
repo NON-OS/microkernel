@@ -1,0 +1,31 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What tests/terminal_tabs_cost reads and sets in a Terminal's tab in
+//! front: output fed as a program's, and what its history holds.
+
+use crate::term::Terminal;
+
+/// Bytes into the tab in front as a program's output would come.
+pub fn feed_as_program(t: &mut Terminal, bytes: &[u8]) {
+    t.cur().scrollback.feed_raw(bytes);
+}
+
+/// What the tab in front's history and its link targets hold, in bytes.
+pub fn history_held(t: &Terminal) -> usize {
+    let vt = &t.cur_ref().scrollback.vt;
+    vt.history_bytes() + vt.link_bytes()
+}
