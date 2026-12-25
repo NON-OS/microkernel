@@ -34,5 +34,6 @@ pub fn nav_icon(hit: &SideHit) -> Mark {
         SideHit::Path(p) if p == PLACES[1].1 => Mark::Kit(IconId::FsFile),
         SideHit::Path(p) if p == PLACES[2].1 => Mark::Cube,
         SideHit::Path(_) => Mark::Kit(IconId::FsFolder),
+        SideHit::Eject => Mark::Kit(IconId::ChevronRight),
     }
 }

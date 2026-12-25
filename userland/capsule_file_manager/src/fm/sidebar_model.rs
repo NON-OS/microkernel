@@ -47,6 +47,8 @@ pub const CARD_FOOT: u32 = 16;
 pub enum SideHit {
     Screen(Screen),
     Path(String),
+    /// The stick card: eject the plugged-in stick.
+    Eject,
 }
 
 /// What a laid-out line is, so the painter can pick its mark from the same list
@@ -57,6 +59,8 @@ pub enum SideKind {
     Rule,
     Nav,
     Storage,
+    /// The plugged-in stick, stacked on the drive card.
+    Stick,
 }
 
 /// One laid-out sidebar line. A section label and a rule carry no `hit` and are

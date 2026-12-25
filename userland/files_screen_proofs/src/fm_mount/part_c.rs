@@ -107,6 +107,8 @@ pub mod sidebar_model;
 pub mod sidebar_row_paint;
 #[path = "../../../capsule_file_manager/src/fm/sidebar_rows.rs"]
 pub mod sidebar_rows;
+#[path = "../../../capsule_file_manager/src/fm/sidebar_stick.rs"]
+pub mod sidebar_stick;
 #[path = "../../../capsule_file_manager/src/fm/sidebar_storage.rs"]
 pub mod sidebar_storage;
 #[path = "../../../capsule_file_manager/src/fm/sidebar_usage.rs"]
@@ -119,5 +121,7 @@ pub mod sort_next;
 pub mod state;
 #[path = "../../../capsule_file_manager/src/fm/state_new.rs"]
 pub mod state_new;
+#[path = "../../../capsule_file_manager/src/fm/stick_poll.rs"]
+pub mod stick_poll;
 #[path = "../../../capsule_file_manager/src/fm/store_meta.rs"]
 pub mod store_meta;

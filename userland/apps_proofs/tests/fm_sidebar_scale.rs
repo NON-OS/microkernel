@@ -39,7 +39,7 @@ fn every_sidebar_row_with_a_place_is_named_where_it_is_drawn_at_every_scale() {
         for (favs, (_, h)) in
             [(vec![], sizes[0]), (vec!["/docs/a/", "/b/"], sizes[1]), (vec!["/c/"], sizes[2])]
         {
-            let rows = side_rows(&favs, h);
+            let rows = side_rows(&favs, h, None);
             assert!(rows.iter().all(|r| r.y + r.h <= h), "q={q}: the rail fits {favs:?}");
             let mut cs = Vec::new();
             for (i, r) in rows.iter().enumerate().filter(|(_, r)| r.hit.is_some()) {
