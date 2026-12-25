@@ -25,6 +25,7 @@ With a second display set to Extended in Settings (Appearance, Arrangement), the
 
 - A menu row that opens an app brings that app window forward if it has one, and opens a window only when it has none.
 - The status area at the right end holds, in order, the battery label, a speaker for the sound, a network mark that dims while there is no DHCP lease, and the date and time. The magnifier is not drawn ([`userland/capsule_desktop_shell/src/render/topbar/magnifier.rs:29-30`](../../userland/capsule_desktop_shell/src/render/topbar/magnifier.rs#L29-L30 "magnifier")).
+- While Airplane mode is on in Settings, `Airplane mode` is drawn just left of the status area, `Airplane` on a bar with room for one word ([`airplane_text.rs:25`](../../userland/capsule_desktop_shell/src/state/indicators/airplane_text.rs#L25 "fitted")).
 - Apps may put short text labels in the tray, just left of the status area. Labels that do not fit are counted as `+N`.
 - The clock follows the time zone and the 24-hour switch in [Settings](settings.md).
 

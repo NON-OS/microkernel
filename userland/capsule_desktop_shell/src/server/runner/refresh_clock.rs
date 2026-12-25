@@ -108,6 +108,7 @@ fn read_policy(ctx: &mut Context) -> bool {
                 ctx.readings.clock_24h = v;
             }
             notify_gate::follow(ctx.ports.policy_port);
+            crate::state::indicators::airplane::follow(ctx.ports.policy_port);
             if let Some(v) = timezone::timezone(ctx.ports.policy_port) {
                 ctx.readings.tz_hours = v;
             }

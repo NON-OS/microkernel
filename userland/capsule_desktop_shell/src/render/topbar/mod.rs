@@ -20,6 +20,7 @@
 //! (while sound plays), network and clock, and with the dock the magnifier that opens the Launchpad. Styled to
 //! match the dock so the two bars read as one system.
 
+mod airplane;
 mod background;
 mod battery_glyph;
 mod brand;
