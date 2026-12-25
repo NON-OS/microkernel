@@ -44,6 +44,11 @@ pub struct WifiExtra {
     /// The network the link was last seen up on: a lost link names none.
     last_up: [u8; SSID_ROOM],
     last_up_len: usize,
+    /// When the driver was handed the join that is out, if one is.
+    pub join_out_ms: Option<i64>,
+    /// When the driver last said a join from this page succeeded; cleared
+    /// once the page no longer shows it joined.
+    pub joined_ms: Option<i64>,
 }
 
 /// The longest network name.
@@ -67,6 +72,8 @@ impl WifiExtra {
             rejoined: false,
             last_up: [0; SSID_ROOM],
             last_up_len: 0,
+            join_out_ms: None,
+            joined_ms: None,
         }
     }
 

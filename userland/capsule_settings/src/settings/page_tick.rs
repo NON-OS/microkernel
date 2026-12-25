@@ -117,12 +117,13 @@ type WifiShown = (
     (bool, bool),
     Option<DataPath>,
     NetStatus,
-    Option<u32>,
+    (Option<u32>, Option<crate::settings::state::wifi::join_step::JoinStep>),
 );
 
 fn wifi_shown(s: &State) -> WifiShown {
     let (w, d) = (&s.wifi, &s.wifi_diag);
-    (w.driver, d.stage, d.stop, w.link, (w.keeps, w.remember), d.datapath, d.net, d.station)
+    let step = crate::settings::ui::live_wifi::now_step(s);
+    (w.driver, d.stage, d.stop, w.link, (w.keeps, w.remember), d.datapath, d.net, (d.station, step))
 }
 
 pub fn page_tick_ms(state: &State) -> i64 {

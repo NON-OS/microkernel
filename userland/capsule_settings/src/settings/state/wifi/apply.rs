@@ -43,6 +43,14 @@ pub(super) fn apply(state: &mut State, answer: Answer) {
         }
         Answer::Joined { result, kept, dropped } => {
             state.wifi.forget_rejoin();
+            state.wifi.join_out_ms = None;
+            state.wifi.joined_ms = (result.code == 0).then(|| nonos_libc::mk_uptime_ms());
+            if result.code == 0 {
+                // A lease read before this join is not this network's: ask
+                // net_core afresh on the next poll.
+                state.wifi_diag.net = crate::wifi::NetStatus::Unbound { port: 0 };
+                state.wifi_diag.net_polled_ms = None;
+            }
             state.wifi_connect =
                 if result.code == 0 { WifiConnect::Connected } else { WifiConnect::Failed(result) };
             say_failed(state);

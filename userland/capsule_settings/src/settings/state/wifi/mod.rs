@@ -25,6 +25,7 @@ pub mod diag;
 pub mod enter;
 pub mod extra;
 pub mod join;
+pub mod join_step;
 pub mod kinds;
 pub mod pass;
 pub mod pass_words;

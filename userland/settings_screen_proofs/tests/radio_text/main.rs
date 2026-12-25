@@ -18,7 +18,8 @@
 //! the usual theme and in high contrast, in the window the runner opens on a
 //! 1024x768 screen and on 1080p. Every state a person
 //! brings these pages to (a scan with long names, a join that failed, a
-//! network lost, Wi-Fi off, Bluetooth scanning, off, pairing, a failed
+//! network lost, each step of a join and its time-outs, Wi-Fi off, Bluetooth
+//! scanning, off, pairing, a failed
 //! pairing, the battery saving) is painted whole, at the window's width, with
 //! the toolkit watching its text (toolkit text/watch.rs), and fails on any
 //! line laid short with an ellipsis, any run cut or drawn past its clip, and
@@ -57,6 +58,7 @@ use settings_screen_proofs::settings::paint::paint;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::power::Battery;
 use settings_screen_proofs::settings::state::wifi::kinds::WifiConnect;
+use settings_screen_proofs::settings::state::wifi::pending::{Pending, Work};
 use settings_screen_proofs::settings::state::{state_new, store_value, view_h, FieldValue, State};
 use settings_screen_proofs::settings::ui::scroll::max_scroll;
 
@@ -145,6 +147,34 @@ fn wifi_states() -> Vec<(&'static str, Setup)> {
             "Wi-Fi, off",
             Box::new(|s: &mut State| {
                 store_value(s, Field::WifiRadio, FieldValue::Bool(false));
+            }),
+        ),
+        (
+            "Wi-Fi, connecting",
+            Box::new(|s: &mut State| {
+                s.wifi.pending = Pending::Out(Work::Join);
+                s.wifi.join_out_ms = Some(nonos_libc::mk_uptime_ms());
+            }),
+        ),
+        (
+            "Wi-Fi, no answer from the driver",
+            Box::new(|s: &mut State| {
+                s.wifi.pending = Pending::Out(Work::Join);
+                s.wifi.join_out_ms = Some(nonos_libc::mk_uptime_ms() - 40_000);
+            }),
+        ),
+        (
+            "Wi-Fi, getting an address",
+            Box::new(|s: &mut State| {
+                s.wifi_connect = WifiConnect::Connected;
+                s.wifi.joined_ms = Some(nonos_libc::mk_uptime_ms());
+            }),
+        ),
+        (
+            "Wi-Fi, no address",
+            Box::new(|s: &mut State| {
+                s.wifi_connect = WifiConnect::Connected;
+                s.wifi.joined_ms = Some(nonos_libc::mk_uptime_ms() - 40_000);
             }),
         ),
         (
@@ -266,7 +296,7 @@ fn no_radio_word_is_cut_on_1024x768_or_in_high_contrast() {
     }
     store::replace(theme_of(0, false));
     text_scale::set_steps(1);
-    assert_eq!(frames, 56, "every state, canvas and theme");
+    assert_eq!(frames, 72, "every state, canvas and theme");
     assert!(cuts.is_empty(), "{} runs cut:\n{}", cuts.len(), cuts.join("\n"));
 }
 

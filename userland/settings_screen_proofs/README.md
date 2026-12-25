@@ -15,6 +15,7 @@ The Settings window mounted on the host from its own source. Every module the ca
 | [`tests/screens/clock.rs`](tests/screens/clock.rs#L17 "clock") | the Network page's Clock row, its words, its floor and its golden |
 | [`tests/screens/wifi_join.rs`](tests/screens/wifi_join.rs#L17 "join") | a failed Wi-Fi join's line, and the passphrase wiped as the join is handed off |
 | [`tests/screens/wifi_rejoin.rs`](tests/screens/wifi_rejoin.rs#L17 "A saved network") | a saved network lost on its own says it joins again once back, and its link row reads `Rejoined <name>` when up again with no join from the page; one not saved, a boot that keeps nothing and one the person left do not |
+| [`tests/screens/wifi_steps.rs`](tests/screens/wifi_steps.rs#L17 "A join from the Wi-Fi page") | a join says Connecting, Getting an address, then Connected on its Last join row, and No answer or No address with what to do once a step waits past 30 seconds; its goldens hold the page connecting, getting an address and with no address |
 | [`tests/screens/bt.rs`](tests/screens/bt.rs#L17 "Pairing on the Bluetooth page") | pairing typed by keyboard, every failed-pairing line held to its column, and the Bluetooth goldens |
 | [`tests/screens/scan_list.rs`](tests/screens/scan_list.rs#L17 "scan list") | the Wi-Fi scan list by keyboard, long names wrapped, the signal in words, and its goldens, with the top of the Wi-Fi page |
 | [`tests/screens/no_internet.rs`](tests/screens/no_internet.rs#L17 "leads nowhere") | a network that leads nowhere, its words on the Network page and its golden |

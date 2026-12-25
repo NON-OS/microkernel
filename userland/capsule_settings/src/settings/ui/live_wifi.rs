@@ -9,6 +9,7 @@
 use nonos_wifi_client::{join_text, said_text, ConnectResult, LinkEnded};
 
 use crate::settings::schema::rows::Tone;
+use crate::settings::state::wifi::join_step::{join_step, step_note, step_value, stuck, JoinStep};
 use crate::settings::state::wifi::pending::Work;
 use crate::settings::state::{State, WifiConnect};
 
@@ -41,6 +42,11 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
             b.push_str("Scanning...");
             return Tone::Idle;
         }
+        Some(Work::Join) if state.wifi.pending.is_out() => {
+            let step = now_step(state).unwrap_or(JoinStep::Connecting);
+            b.push_str(step_value(step));
+            return if stuck(step) { Tone::Warn } else { Tone::Idle };
+        }
         Some(Work::Join) => {
             b.push_str("Joining ");
             b.push_bytes(state.wifi.join_net.ssid());
@@ -59,7 +65,17 @@ pub fn join(b: &mut ValBuf, state: &State) -> Tone {
             b.push_str(NET_GONE);
             return Tone::Warn;
         }
-        WifiConnect::Connected => b.push_str(join_text(0)),
+        WifiConnect::Connected => match now_step(state) {
+            Some(step) => {
+                b.push_str(step_value(step));
+                return match step {
+                    _ if stuck(step) => Tone::Warn,
+                    JoinStep::Connected => Tone::Ok,
+                    _ => Tone::Idle,
+                };
+            }
+            None => b.push_str(join_text(0)),
+        },
         WifiConnect::Failed(_) => {
             b.push_str(NOT_JOINED);
             return Tone::Warn;
@@ -89,8 +105,13 @@ fn lost(state: &State) -> bool {
 /// Why the last join failed, said under the row while the row shows it:
 /// nothing typed, under way or said since.
 pub fn join_note(state: &State) -> Option<&'static str> {
-    if state.wifi_pass.active || state.wifi.pending.work().is_some() || state.wifi.notice.is_some()
-    {
+    if state.wifi_pass.active || state.wifi.notice.is_some() {
+        return None;
+    }
+    if state.wifi.pending.work() == Some(Work::Join) && state.wifi.pending.is_out() {
+        return now_step(state).and_then(step_note);
+    }
+    if state.wifi.pending.work().is_some() {
         return None;
     }
     match state.wifi_connect {
@@ -100,6 +121,7 @@ pub fn join_note(state: &State) -> Option<&'static str> {
         WifiConnect::Failed(r) => Some(failed_line(&r)),
         WifiConnect::Connected if lost(state) && state.wifi.rejoins() => Some(NET_GONE_BACK),
         WifiConnect::Connected if lost(state) => Some(NET_GONE_NOTE),
+        WifiConnect::Connected => now_step(state).and_then(step_note),
         _ => None,
     }
 }
@@ -132,4 +154,11 @@ pub fn remember(b: &mut ValBuf, state: &State) -> Tone {
         (true, false) => b.push_str("Off"),
     }
     Tone::Idle
+}
+
+/// The step of the join from this page now (`state/wifi/join_step.rs`).
+pub fn now_step(state: &State) -> Option<JoinStep> {
+    let out = state.wifi.join_out_ms.filter(|_| state.wifi.pending.is_out());
+    let joined = state.wifi.joined_ms.filter(|_| state.wifi_connect == WifiConnect::Connected);
+    join_step(out, joined, &state.wifi_diag.net, nonos_libc::mk_uptime_ms())
 }

@@ -36,7 +36,13 @@ pub const WAITED: &str = "Paused until Wi-Fi answered";
 /// had, it runs here, as it did before workers, and the panel says so.
 pub(super) fn hand_off(state: &mut State, work: Work, ask: Ask) {
     match send(Box::new(ask)) {
-        Sent::Out => state.wifi.pending = Pending::Out(work),
+        Sent::Out => {
+            state.wifi.pending = Pending::Out(work);
+            if work == Work::Join {
+                state.wifi.join_out_ms = Some(nonos_libc::mk_uptime_ms());
+                state.wifi.joined_ms = None;
+            }
+        }
         Sent::Busy => state.wifi.notice = Some(STILL_OUT),
         Sent::Refused(ask) => {
             let answer = perform(&ask);
