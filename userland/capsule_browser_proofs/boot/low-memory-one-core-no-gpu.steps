@@ -1,0 +1,107 @@
+# The Browser on the slowest machine it meets: one core, 256 MiB, and the
+# firmware's framebuffer alone, no GPU (--lane gpu=gop-only), with the
+# machine's own fetch host (--fetch-host, tools/nonos_qemu/fetch_host.py)
+# on the wired link an IOMMU brings up. Setup, the unlock, the Terminal
+# and its console are the steps of open-close.steps, so the row shares its
+# boot. A private address is reached only on Direct, so Direct is made the
+# default route in Settings as net-wired.steps makes it. The Browser then
+# opens /large.html, a page of 3.5 MB, which a machine this small cannot
+# build: it says so in words, `[BROWSER-MEM] page refused: needs ...`.
+# Then /large-image.html, whose picture names 10000 by 10000 pixels: the
+# page is shown and the picture refused, `[BROWSER-MEM] image refused:`.
+# The Browser is closed from the Terminal. A refusal that ends a program
+# (`[APP-FAIL]`) or a panic fails the row.
+until:[SETUP-WIZARD] capsule spawned:1800
+then:[SETUP] keyboard held:1800
+key:ret
+then:[SETUP] screen 2 of 14: time zone:300
+key:ret
+then:[SETUP] screen 3 of 14: name:300
+type:libctest1
+key:ret
+then:[SETUP] screen 4 of 14: host:300
+type:libctest1
+key:ret
+then:[SETUP] screen 5 of 14: lock:300
+type:libctest1
+key:ret
+wait:2
+type:libctest1
+key:ret
+then:[SETUP] screen 6 of 14: mode:300
+key:ret
+then:[SETUP] screen 7 of 14: network:300
+key:ret
+then:[SETUP] screen 8 of 14: route:300
+key:ret
+then:[SETUP] screen 9 of 14: privacy:300
+key:ret
+then:[SETUP] screen 10 of 14: appearance:300
+key:ret
+then:[SETUP] screen 11 of 14: qwen:300
+key:ret
+then:[SETUP] screen 12 of 14: apps:300
+key:ret
+then:[SETUP] screen 13 of 14: local software:300
+key:ret
+then:[SETUP] screen 14 of 14: review:300
+shot:review
+key:ret
+until:name=desktop_shell:1800
+then:[SHELL] lock screen up:900
+type:libctest1
+key:ret
+then:[SHELL] lock screen: unlocked:300
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+until:[NET-CORE] lease :600
+key:ctrl+alt+t
+wait:20
+key:esc
+wait:5
+type:run settings
+key:ret
+wait:20
+key:tab
+wait:3
+key:right
+wait:5
+key:right
+wait:5
+shot:route-direct
+key:esc
+wait:10
+key:ctrl+alt+t
+wait:10
+type:browser
+key:ret
+until:[APP] NONOS Browser: first frame at:180
+wait:10
+key:ctrl+l
+wait:2
+type:http://10.0.2.101/large.html
+key:ret
+until:[BROWSER-MEM] page refused:600
+wait:10
+shot:page-refused
+key:ctrl+l
+wait:2
+type:http://10.0.2.101/large-image.html
+key:ret
+until:[BROWSER-MEM] image refused:300
+wait:10
+shot:image-refused
+key:ctrl+alt+t
+wait:10
+type:kill browser
+key:ret
+until:[WIN-CLOSE] Browser closed:60
+shot:closed
