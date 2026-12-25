@@ -1,7 +1,7 @@
 # capsule_driver_bt_usb
 
 Status: in Standard (`microkernel-full-gui`,
-[`Cargo.toml:1289`](../../Cargo.toml#L1289 "nonos")), spawned at boot wherever an xHCI host is
+[`Cargo.toml:1310`](../../Cargo.toml#L1310 "nonos")), spawned at boot wherever an xHCI host is
 ([`drivers_bt.rs:26-35`](../../src/userspace/init/spawn_plan/drivers_bt.rs#L26-L35 "nonos")); not
 in Hardened or Air-Gapped, which take Bluetooth out (`radioFeatures`,
 [`config.nix:72`](../../tools/nix/config.nix#L72 "radioFeatures"),
