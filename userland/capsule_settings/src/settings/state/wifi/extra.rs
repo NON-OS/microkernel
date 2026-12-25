@@ -10,6 +10,7 @@
 
 use nonos_wifi_client::{Driver, Dropped, Link, LinkEnded, SavedError, ScanNetwork, SLOTS};
 
+use super::join_step::JoinStep;
 use super::pending::Pending;
 
 pub struct WifiExtra {
@@ -49,6 +50,9 @@ pub struct WifiExtra {
     /// When the driver last said a join from this page succeeded; cleared
     /// once the page no longer shows it joined.
     pub joined_ms: Option<i64>,
+    /// The join step last said on serial, so each is said once
+    /// (`step_said.rs`).
+    pub said_step: Option<JoinStep>,
 }
 
 /// The longest network name.
@@ -74,6 +78,7 @@ impl WifiExtra {
             last_up_len: 0,
             join_out_ms: None,
             joined_ms: None,
+            said_step: None,
         }
     }
 
