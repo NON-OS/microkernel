@@ -46,7 +46,7 @@ pub const APPEARANCE: &[Block] = &[
     },
     Block {
         title: "Displays",
-        note: Some("Extended waits for a second display; each display has its own scale. Brightness follows the brightness keys."),
+        note: Some("Extended waits for a second display; each display has its own scale. Brightness follows the brightness keys and is not kept: it starts where the firmware leaves it each time NØNOS starts."),
         pill: Pill::None,
         rows: &[
             Row::Access(Knob::Arrange),
