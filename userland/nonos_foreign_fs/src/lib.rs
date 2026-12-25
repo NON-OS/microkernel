@@ -29,6 +29,7 @@
 
 extern crate alloc;
 
+pub mod check;
 mod dev;
 mod dev_write;
 mod error;
