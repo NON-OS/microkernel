@@ -76,11 +76,10 @@ fn over_the_mixnet_the_greeting_goes_at_once() {
 }
 
 /// No DNS server reachable is said as the network, not the spelling, and is
-/// not tried again at once: net.dns said no upstream answered it, or
-/// net.sockets, asked to look the name up itself, said the same (E_NO_DNS).
+/// not tried again at once: net.dns said no upstream answered it.
 #[test]
 fn no_dns_server_is_said_as_the_network_and_not_retried() {
-    use crate::browser::fetch::wire::{HostFail, Resolved};
+    use crate::browser::fetch::wire::Resolved;
     use crate::browser::fetch::words::words;
     use crate::browser::net::mixnet::Way;
 
@@ -90,24 +89,7 @@ fn no_dns_server_is_said_as_the_network_and_not_retried() {
     run(&mut w, &mut f, 30);
     run(&mut w, &mut f, 30);
     assert_eq!(f.error, Some("dns unreachable"));
-    assert!(w.waited.is_empty(), "net.sockets is not asked to look it up again");
-
-    let mut w = FakeWire::at(0);
-    w.resolver = Some(Resolved::Unavailable);
-    w.host_fail = Some(HostFail::NoDns);
-    let mut f = open(&mut w, url_of("http://example.test/"), None).expect("open");
-    run(&mut w, &mut f, 30);
-    run(&mut w, &mut f, 30);
-    assert_eq!(f.error, Some("dns unreachable"));
-    assert_eq!(w.waited.len(), 1);
-
-    let mut w = FakeWire::at(0);
-    w.resolver = Some(Resolved::Unavailable);
-    w.host_fail = Some(HostFail::Refused);
-    let mut f = open(&mut w, url_of("http://example.test/"), None).expect("open");
-    run(&mut w, &mut f, 30);
-    run(&mut w, &mut f, 30);
-    assert_eq!(f.error, Some("connect failed"), "a refused connect is still a refused connect");
+    assert_eq!((w.resolves, w.connects.len()), (1, 0), "asked once, nothing else");
 
     assert!(!retryable_error("dns unreachable"));
     let said = words("dns unreachable", Way::Direct, "example.test");
@@ -130,7 +112,7 @@ fn a_refused_lookup_is_said_as_the_servers_and_not_as_the_spelling() {
     run(&mut w, &mut f, 30);
     run(&mut w, &mut f, 30);
     assert_eq!(f.error, Some("dns refused"));
-    assert!(w.waited.is_empty(), "net.sockets is not asked to look it up again");
+    assert_eq!((w.resolves, w.connects.len()), (1, 0), "asked once, nothing else");
     assert!(!retryable_error("dns refused"));
     let said = words("dns refused", Way::Direct, "example.test");
     assert!(said.contains("refused or failed") && said.contains("example.test"), "{said}");

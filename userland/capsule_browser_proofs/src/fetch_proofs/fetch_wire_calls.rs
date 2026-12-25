@@ -17,7 +17,7 @@
 //! The fake socket's side of the fetch machine's calls.
 
 use super::fetch_wire::FakeWire;
-use crate::browser::fetch::wire::{HostFail, Refused, Resolved, Wire};
+use crate::browser::fetch::wire::{Refused, Resolved, Wire};
 use crate::browser::net::mixnet::{Network, Way};
 use nonos_route_link::Proxy;
 
@@ -67,10 +67,6 @@ impl Wire for FakeWire {
     fn connect_nb(&mut self, handle: u32, ip: [u8; 4], port: u16) -> Result<(), Refused> {
         self.connects.push((handle, ip, port));
         Ok(())
-    }
-    fn connect_host(&mut self, handle: u32, host: &str, _port: u16) -> Result<(), HostFail> {
-        self.waited.push((handle, String::from(host)));
-        self.host_fail.map_or(Ok(()), Err)
     }
     fn poll(&mut self, _handle: u32) -> Result<u8, Refused> {
         self.polls += 1;

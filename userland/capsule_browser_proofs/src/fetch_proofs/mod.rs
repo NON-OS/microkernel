@@ -25,6 +25,7 @@ mod connect_tests;
 mod conv_tests;
 mod cookie_request_tests;
 mod deadline_tests;
+mod dns_words_tests;
 mod drain_tests;
 mod exits_status_tests;
 mod exits_tests;

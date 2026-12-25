@@ -35,15 +35,12 @@ pub struct FakeWire {
     pub opened: Vec<u32>,
     pub closed: Vec<u32>,
     pub connects: Vec<(u32, [u8; 4], u16)>,
-    pub waited: Vec<(u32, String)>,
     pub writable: bool,
     pub polls: u32,
     pub resolves: u32,
     pub names: Vec<(String, [u8; 4])>,
     /* When set, what every lookup answers, whatever the name. */
     pub resolver: Option<crate::browser::fetch::wire::Resolved>,
-    /* When set, how every connect by name fails. */
-    pub host_fail: Option<crate::browser::fetch::wire::HostFail>,
     pub sent: Vec<(u32, Vec<u8>)>,
     /* Handles whose sends a proxy has not answered yet, and the asks. */
     pub unanswered: Vec<u32>,

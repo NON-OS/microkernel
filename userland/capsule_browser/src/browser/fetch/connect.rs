@@ -20,7 +20,7 @@
 //! first bytes go out in the tick it is accepted.
 
 use super::types::Fetch;
-use super::wire::{HostFail, Resolved, Wire, WRITABLE};
+use super::wire::{Resolved, Wire, WRITABLE};
 use crate::browser::net::parse_ipv4;
 
 /// No DNS server is reachable: every name fails alike until the network is
@@ -29,6 +29,10 @@ use crate::browser::net::parse_ipv4;
 pub(in crate::browser::fetch) const NO_DNS: &str = "dns unreachable";
 /* The DNS server refused or failed the lookup (Resolved::Refused). */
 pub(in crate::browser::fetch) const DNS_REFUSED: &str = "dns refused";
+/* An answer came that failed its check (Resolved::BadAnswer). */
+pub(in crate::browser::fetch) const DNS_BAD: &str = "dns bad answer";
+/* No name lookup runs to be asked (Resolved::Unavailable). */
+pub(in crate::browser::fetch) const DNS_DOWN: &str = "dns not running";
 
 /// Move a connecting fetch on as far as it can go without waiting.
 pub(in crate::browser::fetch) fn connect<W: Wire>(w: &mut W, f: &mut Fetch) {
@@ -63,17 +67,16 @@ fn address<W: Wire>(w: &mut W, f: &mut Fetch) -> Option<[u8; 4]> {
         d.ip = Some(ip);
         return d.ip;
     }
-    /* net.dns cannot be asked, so net.sockets resolves, and waits. */
-    let joined = match found {
-        Resolved::Unavailable => Some(w.connect_host(f.handle, &d.host, d.port)),
-        _ => None,
-    };
-    match (found, joined) {
-        (_, Some(Ok(()))) => connected(f),
-        (Resolved::NoDns, _) | (_, Some(Err(HostFail::NoDns))) => f.stop(NO_DNS),
-        (Resolved::Unknown, _) => f.stop("dns failed"),
-        (Resolved::Refused, _) => f.stop(DNS_REFUSED),
-        _ => f.stop("connect failed"),
+    /* Each failure is said as itself, and nothing else is asked: the name
+     * is never handed to another resolver, or to net.sockets to look up
+     * over again, in the clear or otherwise. */
+    match found {
+        Resolved::Ip(_) => {}
+        Resolved::NoDns => f.stop(NO_DNS),
+        Resolved::Unknown => f.stop("dns failed"),
+        Resolved::Refused => f.stop(DNS_REFUSED),
+        Resolved::BadAnswer => f.stop(DNS_BAD),
+        Resolved::Unavailable => f.stop(DNS_DOWN),
     }
     None
 }

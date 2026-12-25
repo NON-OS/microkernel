@@ -34,7 +34,7 @@ pub enum Resolved {
     Ip([u8; 4]),
     /// The resolver answered that the name has no address.
     Unknown,
-    /// The resolver could not be asked, or did not answer in time.
+    /// The resolver could not be asked: no name lookup runs here.
     Unavailable,
     /// The resolver answered that no DNS server it asks is reachable: every
     /// name fails the same way until the network comes back.
@@ -42,21 +42,14 @@ pub enum Resolved {
     /// The DNS server answered, but refused or failed the lookup: the name
     /// may well exist, so it is not said as a misspelling.
     Refused,
+    /// An answer came that failed its check: net.dns could not read the
+    /// server's reply to this query, or its own reply was not one.
+    BadAnswer,
 }
 
 /// A socket call the network service refused or could not carry out.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Refused;
-
-/// Why a connect by name did not go through.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum HostFail {
-    /// The service refused it, or the connection was not made.
-    Refused,
-    /// net.sockets could not have the name looked up: no DNS server is
-    /// reachable (its E_NO_DNS).
-    NoDns,
-}
 
 pub trait Wire: Source {
     /// The wall clock certificates are judged against, as YYYYMMDDhhmmss.
@@ -77,8 +70,6 @@ pub trait Wire: Source {
     fn resolve(&mut self, host: &str) -> Resolved;
     /// Start connecting and return at once.
     fn connect_nb(&mut self, handle: u32, ip: [u8; 4], port: u16) -> Result<(), Refused>;
-    /// Resolve and connect in one call that waits for the handshake.
-    fn connect_host(&mut self, handle: u32, host: &str, port: u16) -> Result<(), HostFail>;
     fn poll(&mut self, handle: u32) -> Result<u8, Refused>;
     fn send(&mut self, handle: u32, bytes: &[u8]) -> Result<(), Refused>;
     /// Whether bytes sent on `handle` still wait for their answer, after

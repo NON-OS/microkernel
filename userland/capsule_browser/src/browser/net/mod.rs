@@ -27,7 +27,6 @@ mod recv_seq;
 mod resolve;
 pub mod resolve_cache;
 mod socket_close;
-mod socket_connect_host;
 mod socket_connect_nb;
 mod socket_open;
 mod socket_poll;
@@ -44,7 +43,6 @@ pub use resolve_cache::{
     remembered as remembered_hosts,
 };
 pub use socket_close::socket_close;
-pub use socket_connect_host::{socket_connect_host, E_NO_DNS};
 pub use socket_connect_nb::socket_connect_nb;
 pub use socket_open::socket_open;
 pub use socket_poll::socket_poll;

@@ -42,7 +42,7 @@ fn no_network_is_said_at_once_with_no_lookup_or_connect() {
     let f = refused(&mut w);
     assert_eq!(f.error, Some(NO_NETWORK));
     assert_eq!(w.down_asks, 1, "the status is asked once, after the refusal");
-    assert_eq!((w.resolves, w.connects.len(), w.waited.len()), (0, 0, 0));
+    assert_eq!((w.resolves, w.connects.len()), (0, 0));
     assert!(!retryable_error(NO_NETWORK), "not asked again");
     assert_eq!(words(NO_NETWORK, TOR, "example.org"), NO_NETWORK);
     assert_eq!(NO_NETWORK, "No network: connect a cable or join Wi-Fi in Settings.");
