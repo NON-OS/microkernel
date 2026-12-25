@@ -33,6 +33,11 @@ the capsule and in the host tests.
   not opened, opened read only, or ejected
   ([`src/words.rs:52-79`](src/words.rs#L52-L79 "note")).
 
+- `wire` is what the drive service is asked over IPC and answers: the
+  card Files draws, in words already chosen here, so Files keeps no rule of
+  its own about sticks. Op 1 asks for the card, op 2 ejects and answers the
+  card after ([`src/wire.rs`](src/wire.rs)).
+
 ## What a person sees
 
 | The stick | Files says |
