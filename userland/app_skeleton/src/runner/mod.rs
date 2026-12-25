@@ -18,6 +18,7 @@ mod apply_drain;
 mod asks;
 mod boot;
 mod booted;
+pub mod canvas_rule;
 pub mod changed_band;
 pub mod changed_runs;
 pub mod chrome;
@@ -26,6 +27,7 @@ mod control;
 mod control_frame;
 mod decorations;
 mod dispatch;
+mod display_follow;
 mod drag;
 mod ensure_primed;
 #[cfg(feature = "runtime")]

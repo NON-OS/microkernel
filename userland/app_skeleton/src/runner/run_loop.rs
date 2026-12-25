@@ -59,6 +59,8 @@ pub fn run_loop<A: App, F: Fn() -> A>(build: F) -> ! {
                     repaint(&mut booted, peers, &mut request_id);
                 }
             }
+            // A display pulled out or plugged in: the window kept on screen.
+            super::display_follow::follow_display(&mut booted, peers, &mut request_id);
             // Pace the frame. With pending async work, yield cooperatively so
             // the next tick lands promptly and peer capsules (the network
             // driver) still run; the load then advances on the free-running

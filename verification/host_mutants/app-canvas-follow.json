@@ -1,0 +1,110 @@
+[
+ {
+  "name": "app-canvas-left-off-the-edge",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "    if x.saturating_add(w) <= width && y.saturating_add(h) <= height {",
+  "new": "    if x < width && y < height {",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-moved-when-on",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "    if x.saturating_add(w) <= width && y.saturating_add(h) <= height {\n        return None;\n    }",
+  "new": "    if false {\n        return None;\n    }",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-not-pulled-left",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "    let nx = x.min(width.saturating_sub(nw));",
+  "new": "    let nx = x;",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-under-the-dock",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "    let ny = y.min((top + area_h).saturating_sub(nh));",
+  "new": "    let ny = y.min(height.saturating_sub(nh));",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-larger-than-area",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "    let (nw, nh) = settle((w, h), opened, Some((area_w, area_h)));",
+  "new": "    let (nw, nh) = settle((w, h), opened, Some((width, height)));",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-full-screen-kept",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "    (want != rect).then_some(want)",
+  "new": "    (want != rect).then_some(rect)",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-first-answer-moves",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "        was.is_some_and(|w| w != size)",
+  "new": "        was != Some(size)",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-asked-every-frame",
+  "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
+  "old": "        now < self.at_ms || now - self.at_ms >= LOOK_MS",
+  "new": "        true",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "app-canvas-dragged-window-moved",
+  "file": "userland/app_skeleton/src/runner/display_follow.rs",
+  "old": "|| booted.minimized || booted.drag.active",
+  "new": "|| booted.minimized",
+  "test": "",
+  "args": [
+   "--test",
+   "windows_return"
+  ],
+  "crate": "userland/desktop_proofs"
+ }
+]
