@@ -10,7 +10,7 @@ only when its id is in one of the capsule id files ([`ids.rs:27-31`](../../userl
 absent ([`gone.rs:35`](../../userland/capsule_driver_intel_display/src/gone.rs#L35 "EXIT_ABSENT")), and the desktop stays on the firmware framebuffer. The generation of each family, and
 whether that generation sets modes, comes from `Family::gen` ([`userland/capsule_driver_intel_display/src/family.rs:60`](../../userland/capsule_driver_intel_display/src/family.rs#L60 "gen")) and `Family::sets_modes`
 ([`userland/capsule_driver_intel_display/src/family.rs:72-74`](../../userland/capsule_driver_intel_display/src/family.rs#L72-L74 "sets_modes")). Only Gen9 answers `MODE_SET`.
-The capsule ships only in `microkernel-driver-intel-display` ([`Cargo.toml:832-836`](../../Cargo.toml#L832-L836 "microkernel-driver-intel-display")) and has never been booted
+The capsule ships only in `microkernel-driver-intel-display` ([`Cargo.toml:837-841`](../../Cargo.toml#L837-L841 "microkernel-driver-intel-display")) and has never been booted
 on a machine. Its proofs run against a register model ([`userland/intel_display_proofs/src/model`](../../userland/intel_display_proofs/src/model)).
 
 ## Families

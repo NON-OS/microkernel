@@ -83,7 +83,7 @@ status of the Settings Wi-Fi panel (stage, step, detail).
       port open; sent 4 recv N eapol 2 state 4 refused 0` (WPA3: `sent 5`, [`join/say.rs:26`](../../userland/capsule_driver_iwlwifi/src/server/radio/join/say.rs#L26 "text"));
       the panel reads Joined.
 - [ ] DHCP: `[NET-CORE] bind: interface up on driver.iwlwifi0` ([`setup/log.rs:62`](../../userland/capsule_net_core/src/setup/log.rs#L62 "tag")), then a
-      lease (`[NET-CORE] lease-status state=...`, [`emit_status_selfcheck.rs:32`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L32 "NET-CORE")); a page loads in the
+      lease (`[NET-CORE] lease-status state=...`, [`userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs:31`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L31 "NET-CORE")); a page loads in the
       browser.
 - [ ] Send back: the boot log (`log > boot-log.txt`), `log driver- exit >
       drivers.txt`, the Linux lines above if any, which card and laptop

@@ -62,7 +62,7 @@ MT7922.
       group rekey of the access point (often an hour): a second `group key in the
       chip`, and traffic still flowing, is the rekey working.
 - [ ] DHCP: `[NET-CORE] bind: interface up on driver.mt7921e0` ([`setup/log.rs:62`](../../userland/capsule_net_core/src/setup/log.rs#L62 "tag")), then a
-      lease (`[NET-CORE] lease-status state=...`, [`emit_status_selfcheck.rs:32`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L32 "NET-CORE")); a page loads in the
+      lease (`[NET-CORE] lease-status state=...`, [`userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs:31`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L31 "NET-CORE")); a page loads in the
       browser. Leave it a few minutes, on battery too: a line `[mt7921]
       ownership: taken back from the firmware, time N` ([`wake.rs:46`](../../userland/capsule_driver_mt7921/src/power/wake.rs#L46 "Line")) means the laptop
       power management took the card and the driver took it back (expected

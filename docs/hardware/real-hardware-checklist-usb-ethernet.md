@@ -27,7 +27,7 @@ whether the wired interface came up.
       not listed or it showed no vendor interface.
 - [ ] Link: with the cable in, `[NET-CORE] bind: interface up on
       driver.ax88179_0` ([`setup/log.rs:62`](../../userland/capsule_net_core/src/setup/log.rs#L62 "tag")) within about ten seconds, then a lease
-      (`[NET-CORE] lease-status state=...`, [`emit_status_selfcheck.rs:32`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L32 "NET-CORE")); a page loads in the browser.
+      (`[NET-CORE] lease-status state=...`, [`userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs:31`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L31 "NET-CORE")); a page loads in the browser.
       Note the speed the switch or router shows for the port (10, 100 or
       1000).
 - [ ] Unplug the cable, wait ten seconds, plug it in: the lease comes back.

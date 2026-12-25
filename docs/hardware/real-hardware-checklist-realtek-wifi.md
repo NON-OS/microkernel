@@ -45,7 +45,7 @@ DPK yet, so a weaker signal than under Linux is expected, not a fault.
       phone shows at the same spots.
 - [ ] Join (WPA2, then WPA3 if an access point offers it): the panel reads
       Joined; `[NET-CORE] bind: interface up on driver.rtl8822ce0` ([`setup/log.rs:62`](../../userland/capsule_net_core/src/setup/log.rs#L62 "tag")), then a
-      lease (`[NET-CORE] lease-status state=...`, [`emit_status_selfcheck.rs:32`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L32 "NET-CORE")); a page loads in the
+      lease (`[NET-CORE] lease-status state=...`, [`userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs:31`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L31 "NET-CORE")); a page loads in the
       browser. A download of a hundred megabytes completes; note how long.
 - [ ] Send back: `log rtl8822ce net-core > rtl8822ce.txt`, the boot log
       (`log > boot-log.txt`), `log HW > devices.txt`, the Linux lines
@@ -95,7 +95,7 @@ not a fault.
 - [ ] Join (WPA2, then WPA3 if an access point offers it, once on a
       2.4 GHz and once on a 5 GHz network): the panel reads Joined;
       `[NET-CORE] bind: interface up on driver.rtl8852be0` ([`setup/log.rs:62`](../../userland/capsule_net_core/src/setup/log.rs#L62 "tag")), then a lease
-      (`[NET-CORE] lease-status state=...`, [`emit_status_selfcheck.rs:32`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L32 "NET-CORE")); a page loads in the browser.
+      (`[NET-CORE] lease-status state=...`, [`userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs:31`](../../userland/capsule_net_core/src/iface/dhcp/emit_status_selfcheck.rs#L31 "NET-CORE")); a page loads in the browser.
       A download of a hundred megabytes completes; note how long, and the
       distance to the access point.
 - [ ] Keys: as the join finishes, `[rtl8852be] pairwise key in the chip`
