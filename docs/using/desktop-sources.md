@@ -11,7 +11,7 @@ The code behind each section, at the commit in the footer.
   - A menu row raises an open window before it opens one: `launch` in [`userland/capsule_desktop_shell/src/server/handlers/menubar_action.rs:48-59`](../../userland/capsule_desktop_shell/src/server/handlers/menubar_action.rs#L48-L59 "launch").
   - The status area, in order: `status` in [`userland/capsule_desktop_shell/src/render/topbar/status.rs:35-69`](../../userland/capsule_desktop_shell/src/render/topbar/status.rs#L35-L69 "status").
   - The two battery labels: `NO_BATTERY` and `UNAVAILABLE` in [`userland/capsule_desktop_shell/src/state/indicators/battery_text/label.rs:26-27`](../../userland/capsule_desktop_shell/src/state/indicators/battery_text/label.rs#L26-L27 "UNAVAILABLE").
-  - No percentage without an AML interpreter: `sys_battery_status` in [`src/syscall/microkernel/battery.rs:54-63`](../../src/syscall/microkernel/battery.rs#L54-L63 "sys_battery_status").
+  - The charge the ACPI service read, which the kernel passes on: `sys_battery_status` in [`src/syscall/microkernel/battery.rs:56`](../../src/syscall/microkernel/battery.rs#L56 "sys_battery_status").
 - Opening apps
   - No dock and no Launchpad in any image: `desktop-dock` in [`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock").
   - A label typed in a Terminal opens its app: `named` in [`userland/capsule_terminal/src/command/builtin/nox/open_name.rs:32-36`](../../userland/capsule_terminal/src/command/builtin/nox/open_name.rs#L32-L36 "named"), and `launch` in [`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs:51-62`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs#L51-L62 "launch").
@@ -44,9 +44,9 @@ The code behind each section, at the commit in the footer.
   - The Shift keys of the Terminal: `clip_key` in [`userland/capsule_terminal/src/event/clip.rs:24`](../../userland/capsule_terminal/src/event/clip.rs#L24 "clip_key").
   - A one-line field takes the first line, trimmed: `first_line` in [`userland/app_skeleton/src/input/text/paste_line.rs:35-37`](../../userland/app_skeleton/src/input/text/paste_line.rs#L35-L37 "first_line").
   - The wallet takes one whole address only: `pasted` in [`userland/capsule_wallet_nonos/src/wallet/event/address_text.rs:33-35`](../../userland/capsule_wallet_nonos/src/wallet/event/address_text.rs#L33-L35 "pasted").
-  - 16 copies, 64 KiB each, 256 KiB in all, ten minutes idle: `MAX_DEPTH` to `DEFAULT_IDLE_TIMEOUT_MS` in [`userland/capsule_clipboard/src/protocol/limits.rs:22`](../../userland/capsule_clipboard/src/protocol/limits.rs#L22 "DEFAULT_IDLE_TIMEOUT_MS").
+  - One copy of each type at a time, at most 64 KiB, emptied after ten minutes idle: `MAX_ENTRY_BYTES` and `DEFAULT_IDLE_TIMEOUT_MS` in [`userland/capsule_clipboard/src/protocol/limits.rs:22`](../../userland/capsule_clipboard/src/protocol/limits.rs#L22 "DEFAULT_IDLE_TIMEOUT_MS"), and `copy` in [`userland/capsule_clipboard/src/state/clipboard/storage.rs:24`](../../userland/capsule_clipboard/src/state/clipboard/storage.rs#L24 "copy").
   - IPC and Memory only: `CAPSULE_REQUIRED_CAPS` in [`userland/capsule_clipboard/Capsule.mk:13`](../../userland/capsule_clipboard/Capsule.mk#L13 "CAPSULE_REQUIRED_CAPS").
-  - No check on who reads: `route` in [`userland/capsule_clipboard/src/server/handlers/router.rs:25`](../../userland/capsule_clipboard/src/server/handlers/router.rs#L25 "route").
+  - Only the owner of the focused window, or the shell, may copy, paste or clear: `needs_hand` in `route`, [`userland/capsule_clipboard/src/server/handlers/router.rs:30`](../../userland/capsule_clipboard/src/server/handlers/router.rs#L30 "needs_hand").
 - About and its Proofs screen
   - The four sections: `SECTIONS` in [`userland/capsule_about/src/about/section.rs:28-43`](../../userland/capsule_about/src/about/section.rs#L28-L43 "SECTIONS").
   - The titles and the two lines under them: `verdict` in [`userland/capsule_about/src/about/data/proofs/judge/verdict.rs:104-143`](../../userland/capsule_about/src/about/data/proofs/judge/verdict.rs#L104-L143 "verdict").
