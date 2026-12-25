@@ -59,10 +59,7 @@ pub fn run(out: &mut Output<'_>, _argv: &[&[u8]]) {
     }
     match switch(&mut buf, overhead) {
         Ok(s) => row(out, b"switch", &s),
-        Err(why) => {
-            let line = [b"switch     ".as_slice(), why.as_bytes(), b", nothing measured"].concat();
-            out.writeln(&line);
-        }
+        Err(why) => out.writeln(&why.line()),
     }
     for p in PROBES.iter() {
         note(out, p);

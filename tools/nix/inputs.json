@@ -2378,7 +2378,9 @@
    ".cargo",
    "nonos-bench",
    "userland/bench_switch_proofs",
-   "userland/capsule_terminal/src/command/builtin/bench/switch.rs"
+   "userland/capsule_terminal/src/command/builtin/bench/switch.rs",
+   "userland/libc/src/caps/call_refusal.rs",
+   "userland/libc/src/caps/refusal_words.rs"
   ],
   "md": [],
   "signed": []
