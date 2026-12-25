@@ -16,10 +16,11 @@
 
 //! What the boot disk walk reads, out of the kernel source: the census
 //! closes only once the ACPI first pass is done or cannot come, each
-//! driver end is kept by name apart from the state a start resets, a
-//! departure counts only for the driver that held it.
+//! driver end is kept by name apart from the state a start resets and read
+//! only from the pid init spawned, and a departure counts only for the
+//! driver that held it.
 
-use crate::proofs_8::transport_takeover::text::{between, code};
+use crate::proofs_8::transport_takeover::text::{between, code, tail};
 
 const CENSUS: &str = include_str!("../../../../../src/hardware/block_device/census.rs");
 const SLOT: &str = include_str!("../../../../../src/hardware/block_device/end_slot.rs");
@@ -30,6 +31,7 @@ const WAIT: &str = include_str!("../../../../../src/arch/acpi_capsule.rs");
 const DEPART: &str = include_str!("../../../../../src/hardware/broker/acpi/depart.rs");
 const RECORD: &str = include_str!("../../../../../src/hardware/broker/acpi/depart_record.rs");
 const BLOCK: &str = include_str!("../../../../../src/hardware/block_device/mod.rs");
+const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_loop.rs");
 
 #[test]
 fn the_census_closes_only_when_the_table_is_whole() {
@@ -69,9 +71,22 @@ fn every_driver_end_is_kept_by_name_and_no_start_clears_it() {
     assert!(at < note.find(&code("if !told(")).expect("told"), "only told ends recorded");
     assert!(note.find("pcb.name.try_lock()").expect("name") < at);
     assert_eq!(SLOT.matches(".end.store(").count(), 1, "an end cleared");
-    assert!(
-        code(SLOT).contains(&code("slot.end.store(VALID | signal | status, Ordering::Release);"))
-    );
+    let (touched, read) =
+        (code(SLOT).matches(".end.").count(), code(SLOT).matches(".end.load(").count());
+    assert_eq!((touched, read), (2, 1), "an end cleared when read");
+    let bind =
+        "if rec.pid != 0 && rec.pid == spawned { slot.bound.store(rec.pid, Ordering::Release); }";
+    assert_eq!(code(SLOT).matches(&code(bind)).count(), 2, "an end never bound");
+    let exit = "write(i, rec, group(i).map_or(0, |g| g.state.pid()));";
+    assert!(code(SLOT).contains(&code(exit)), "an exit bound to no pid");
+    assert!(code(SLOT).contains(&code("slot.end.store(pack(rec), Ordering::Release);")));
+    let believed =
+        "if !believed(&rec, spawned, slot.bound.load(Ordering::Acquire)) { return None; }";
+    assert!(code(SLOT).contains(&code(believed)), "an end read by its name alone");
+    let driver = tail(WALK, "fn driver(");
+    let at = |s: &str| driver.find(&code(s)).unwrap_or_else(|| panic!("no {s}"));
+    assert!(at("let spawned = g.state.pid();") < at("if g.state.is_alive()"), "read once cleared");
+    assert!(at("if g.state.is_alive()") < at("ended(i, spawned)"));
     assert!(!SLOT.contains("lock()"), "the exit path waits on a lock");
     assert!(!LIVE.contains("end_slot") && !LIVE.contains("block_device"));
     assert!(BLOCK.contains("pub use end_slot::driver_ended;"));

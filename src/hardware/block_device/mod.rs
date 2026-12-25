@@ -35,6 +35,7 @@ mod disk;
 pub(crate) mod disk_record;
 mod disk_state;
 mod end_slot;
+mod end_word;
 mod error;
 mod fit;
 mod flush;
