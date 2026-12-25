@@ -1,0 +1,98 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+#![cfg(test)]
+//! The Privacy rows of the browser's Settings page say in words what the
+//! browser keeps of where it has been, and Clear all empties it: history
+//! as Clear history now takes it, the cookies of every site on every
+//! network, and the download list. It says what went, by how much, and
+//! that bookmarks, settings and saved files stay.
+
+use super::fetch_fixtures::url_of;
+use crate::browser::cookie::store::{absorb, cookie_sites, forget_site};
+use crate::browser::net::mixnet::Network;
+use crate::browser::shell::downloads::push;
+use crate::browser::shell::kept_now::{cleared_words, kept_line, of, KeptNow, STAYS};
+use crate::browser::shell::route::Route;
+use crate::browser::shell::types::{DlState, Visit};
+use crate::browser::shell::Shell;
+
+const NOW: i64 = 1_791_028_800;
+
+#[test]
+fn what_is_kept_is_said_in_words_and_counted() {
+    assert_eq!(kept_line(KeptNow::default()), "Nothing kept from browsing");
+    let k = KeptNow { visits: 12, sites: 3, downloads: 1 };
+    assert_eq!(kept_line(k), "12 visits, cookies of 3 sites, 1 download listed");
+    let one = KeptNow { visits: 1, sites: 1, downloads: 2 };
+    assert_eq!(kept_line(one), "1 visit, cookies of 1 site, 2 downloads listed");
+    assert_eq!(
+        cleared_words(k),
+        "Cleared 12 visits, cookies of 3 sites and 1 download from the list. Bookmarks, \
+         settings and saved files stay."
+    );
+    assert_eq!(cleared_words(KeptNow::default()), format!("There was nothing to clear. {STAYS}"));
+    assert!(!KeptNow::default().any() && k.any());
+}
+
+#[test]
+fn the_count_is_of_the_window_and_every_cookie_jar() {
+    let mut shell = Shell::default();
+    let host = String::from("clear-all.example");
+    shell.visits.push(Visit {
+        url: "https://clear-all.example/".into(),
+        title: String::new(),
+        host,
+        at_ms: 0,
+        route: Route::Tor,
+    });
+    push(&mut shell.downloads, "https://clear-all.example/a.zip", 9, 0, DlState::Saved);
+    let raw = "HTTP/1.1 200 OK\r\nSet-Cookie: a=1\r\nSet-Cookie: b=2\r\n\r\n";
+    absorb(Network::Tor, &url_of("https://www.clear-all.example/"), raw.as_bytes(), NOW);
+    absorb(Network::Nym, &url_of("https://clear-all.example/"), raw.as_bytes(), NOW);
+    let k = of(&shell);
+    assert_eq!((k.visits, k.downloads), (1, 1));
+    assert!(k.sites >= 1, "a site with cookies on two networks is one site");
+    let mut sites = cookie_sites();
+    sites.sort();
+    sites.dedup();
+    assert_eq!(k.sites, sites.len());
+    forget_site("clear-all.example");
+    assert!(!cookie_sites().iter().any(|s| s == "clear-all.example"));
+}
+
+fn source(rel: &str) -> String {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../capsule_browser/src/browser/");
+    std::fs::read_to_string(format!("{root}{rel}")).expect(rel)
+}
+
+/* What Clear all does, in order, and where the page offers it. */
+#[test]
+fn clear_all_takes_history_every_cookie_and_the_list() {
+    let privacy = source("settings/privacy.rs");
+    let at = privacy.find("fn clear_all(").expect("clear_all");
+    let body = &privacy[at..at + privacy[at..].find("\n}\n").expect("end")];
+    let steps = [
+        "let before = kept_now::of(shell);",
+        "forget_history(tabs, shell);",
+        "for site in &sites {\n        forget_site(site);\n    }",
+        "shell.downloads.retain(|d| d.state == DlState::Saving);",
+        "let said = cleared_words(before);",
+        "state.ui.notice = Some((said, ",
+    ];
+    let mut last = 0;
+    for step in steps {
+        let i = body.find(step).unwrap_or_else(|| panic!("{step}"));
+        assert!(i >= last, "{step} in its order");
+        last = i;
+    }
+    assert!(!body.contains("bookmark") && !body.contains("store::"), "bookmarks and settings stay");
+    let history = &privacy[privacy.find("fn forget_history(").expect("history")..];
+    for step in
+        ["shell.visits.clear()", "keep_current()", "load_log::clear()", "forget_addresses()"]
+    {
+        assert!(history.contains(step), "{step}");
+    }
+    let table = source("ui/settings_table.rs");
+    assert!(table.contains(
+        "const PRIVACY: &[Row] = &[\n    Row::Text(\"Kept now\", Line::KeptNow),\n    Row::Action(\"\", C::ClearAll),"
+    ));
+}

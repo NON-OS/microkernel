@@ -34,6 +34,8 @@ pub struct Shows {
     pub downloads: bool,
     pub bookmarks: usize,
     pub armed: bool,
+    /// Whether the browser keeps anything Clear all takes.
+    pub kept: bool,
 }
 
 /* How a button is drawn: the choice in force, another choice, a plain
@@ -62,6 +64,8 @@ pub fn look(s: &Shows, c: Control) -> Look {
         Control::Larger => can(s.size < MAX_SIZE),
         #[cfg(feature = "direct-route")]
         Control::ProxyOff => can(s.proxy),
+        Control::ClearAll if s.kept => Look::Danger,
+        Control::ClearAll => Look::Dim,
         Control::ClearHistory => can(s.history),
         Control::ClearDownloads => can(s.downloads),
         Control::SiteData => Look::Plain,

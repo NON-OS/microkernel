@@ -145,8 +145,9 @@ fn the_log_is_written_in_these_places_only() {
         ("browser/fetch/tick.rs", 1),
         ("browser/image/decode.rs", 1),
         ("browser/mem_room.rs", 1),
-        /* "history cleared", fixed words */
-        ("browser/settings/privacy.rs", 1),
+        /* "history cleared", fixed words, and what Clear all took, by
+         * counts alone (kept_now.rs `cleared_words`) */
+        ("browser/settings/privacy.rs", 2),
     ]
     .iter()
     .map(|(f, n)| (String::from(*f), *n))
@@ -156,7 +157,9 @@ fn the_log_is_written_in_these_places_only() {
     assert!(read("browser/event/forget_site.rs")
         .contains("say(&Line::new(b\"BROWSER\").text(load_log::unnamed(&line).as_bytes()));"));
     assert!(read("browser/fetch/tick.rs").contains("debug_line(super::load_log::log_copy(&line)"));
-    assert!(read("browser/settings/privacy.rs").contains("text(CLEARED.as_bytes())"));
+    let privacy = read("browser/settings/privacy.rs");
+    assert!(privacy.contains("text(CLEARED.as_bytes())"));
+    assert!(privacy.contains("let said = cleared_words(before);\n    let _ = say(&Line::new(b\"BROWSER\").text(said.as_bytes()));"));
     let finish = read("browser/fetch/finish.rs");
     assert!(finish.contains("let line = refused_line(\"page\", page_need(resp.body.len()), room);"));
 }

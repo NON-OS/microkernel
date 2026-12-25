@@ -29,6 +29,7 @@ pub mod downloads;
 pub mod groups;
 pub mod host_shown;
 pub mod kept;
+pub mod kept_now;
 pub mod listing;
 pub mod punycode;
 pub mod route;

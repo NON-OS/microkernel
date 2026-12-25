@@ -53,6 +53,7 @@ fn a_control_with_nothing_to_act_on_never_lights_or_acts() {
     let dim = [
         #[cfg(feature = "direct-route")]
         Control::ProxyOff,
+        Control::ClearAll,
         Control::ClearHistory,
         Control::ClearDownloads,
         Control::Smaller,

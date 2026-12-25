@@ -39,7 +39,7 @@ pub fn at_scale(q: u32) -> MutexGuard<'static, ()> {
 /// download, two bookmarks and a text size with room both ways.
 pub fn live() -> Shows {
     let had = Shows { size: 1, network: Some(0), proxy: true, history: true, ..Shows::default() };
-    Shows { downloads: true, bookmarks: 2, ..had }
+    Shows { downloads: true, bookmarks: 2, kept: true, ..had }
 }
 
 /// The page `W` wide, tall enough that nothing scrolls.

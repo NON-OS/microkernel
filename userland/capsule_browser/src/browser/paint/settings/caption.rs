@@ -41,6 +41,7 @@ pub fn caption(s: &Shows, c: Control) -> String {
         #[cfg(feature = "direct-route")]
         Control::ProxyOff => String::from("Off"),
         Control::SearchUse => String::from("Use"),
+        Control::ClearAll => String::from("Clear all"),
         Control::ClearHistory => String::from("Clear history now"),
         Control::ClearDownloads => String::from("Clear download list"),
         Control::SiteData => String::from("See what each site keeps"),

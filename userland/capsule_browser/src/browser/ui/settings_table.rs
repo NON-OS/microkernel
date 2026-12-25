@@ -43,6 +43,8 @@ const SEARCH: &[Row] = &[
     Row::Field("Template", Field::Search, &[C::SearchUse], Line::SearchHint),
 ];
 const PRIVACY: &[Row] = &[
+    Row::Text("Kept now", Line::KeptNow),
+    Row::Action("", C::ClearAll),
     Row::Text("History", Line::HistoryNote),
     Row::Action("", C::ClearHistory),
     Row::Action("Downloads", C::ClearDownloads),

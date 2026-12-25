@@ -36,6 +36,7 @@ pub enum Control {
     ProxyOff,
     Search(u8),
     SearchUse,
+    ClearAll,
     ClearHistory,
     ClearDownloads,
     SiteData,
@@ -53,6 +54,7 @@ pub enum Line {
     #[cfg(feature = "direct-route")]
     ProxyHint,
     SearchHint,
+    KeptNow,
     HistoryNote,
     DownloadsDir,
     Name,
