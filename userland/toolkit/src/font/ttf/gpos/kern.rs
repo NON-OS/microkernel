@@ -83,6 +83,11 @@ pub(in crate::font::ttf) fn kern_px<F: Font, S: ScaleFont<F>>(
             u
         }
     };
+    // Most pairs do not kern, and the scale is worked out from the face's
+    // head table each time it is asked for.
+    if units == 0 {
+        return 0.0;
+    }
     units as f32 * sf.h_scale_factor()
 }
 
