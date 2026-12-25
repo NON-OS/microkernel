@@ -31,7 +31,7 @@ The usage is `pkg install <path> [--yes] | remove <name> | status`.
 - `pkg install <path>` checks the file and prints its `name`, `namespace`, `tier` (`enrolled` or `publisher`), `caps` and the first 16 hex digits of its `digest`, then `run again with --yes to install`. It writes nothing. The path may be anywhere in the file store, `/pkgs` or elsewhere.
 - `pkg install <path> --yes` checks the file, installs it and prints `installed <name>`.
 - `pkg remove <name>` deletes whichever of the installed parts exist, from memory and from the disk store, and prints `removed <name>`.
-- `pkg status` says whether the disk store that keeps packages can be used: `store healthy`, `store loaded; a damaged entry was left out`, `no NONOS disk on this boot: packages are not kept`, or `store error` with a code.
+- `pkg status` says whether the disk store that keeps packages can be used: `store healthy`, `store loaded; a damaged entry was left out`, `no NØNOS disk on this boot: packages are not kept`, or `store error` with a code.
 
 `pkg install` and `pkg remove` run as jobs, so the window keeps drawing while the installer works. `Ctrl+C` stops the waiting, not the install: the installer finishes what it was asked, and its answer is dropped. A second request while one is out is refused with `pkg: the last request is still with the installer; try again shortly`.
 
@@ -57,7 +57,7 @@ The four parts go to `/capsules/<name>.elf`, `<name>.manifest.bin`, `<name>.nono
 
 ### Running it
 
-An installed package opens when its name is typed in a Terminal, and the desktop first asks `Launch third-party app?` ([`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs:37-38`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs#L37-L38 "pending_consent")), with the note `Its signature is checked as it loads; it gets only its manifest permissions.` `Approve` has the installer load it, and the kernel runs its checks again before it starts; if it is already running, its window comes forward. The Terminal `install <name>` starts it without the question.
+An installed package opens when its name is typed in a Terminal, and the desktop first asks `Launch third-party app?` ([`userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs:37-38`](../../userland/capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs#L37-L38 "pending_consent")), with the note `Its signature is checked as it loads; it gets only its manifest's permissions.` `Approve` has the installer load it, and the kernel runs its checks again before it starts; if it is already running, its window comes forward. The Terminal `install <name>` starts it without the question.
 
 ### When a package is refused
 

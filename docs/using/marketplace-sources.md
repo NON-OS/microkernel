@@ -30,7 +30,7 @@ The code behind each section, at the commit in the footer.
   - The held-in-memory line: `installed_line` in [`userland/market_proto/src/reason/line.rs:25-32`](../../userland/market_proto/src/reason/line.rs#L25-L32 "installed_line").
 - When an install stops
   - The reasons, and when Retry is offered: `reason` in [`userland/market_proto/src/reason/line.rs:54-59`](../../userland/market_proto/src/reason/line.rs#L54-L59 "reason").
-  - Host tests that pass: `market_proofs` (62 tests).
+  - Host tests that pass: `market_proofs` (425 tests in the crate; 418 passed on 2026-12-21).
 - Install a package file
   - What the installer does: `userland/capsule_installer/README.md`.
   - The images that carry it: `nonos-capsule-installer` in the `microkernel-desktop-base` list in `Cargo.toml`, dropped from the air-gapped profile by `networkFeatures` in [`tools/nix/config.nix:50-58`](../../tools/nix/config.nix#L50-L58 "networkFeatures").

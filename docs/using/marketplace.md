@@ -44,6 +44,8 @@ Open `Marketplace` by typing `marketplace` in a Terminal ([`userland/capsule_ter
 | `u` | Uninstall. |
 | `d` | Install a Qwen tier with its model downloaded directly. |
 | `r` | Reload the catalogue. |
+| `w` | Write a review of the selected app, once it is installed here. |
+| `t` | Stop trusting the developer key of the selected listing. |
 
 The card of the selected listing shows its publisher, version, description and each install gate as a sentence, green when the gate passes and red when it fails.
 
@@ -58,7 +60,7 @@ market uninstall linux.qwen-small
 
 Not tested in this release.
 
-`market list` prints as pacman prints a search: a `:: 12 listings` heading, then a row a listing, `linux/htop  htop  [installed]`, the names lined up and the standing in brackets, green when installed, cyan when ready to install, yellow while installing or uninstalling, red when the last try failed and dim when it cannot install here; sent to a file it is the same words with no colour (`row` in `userland/capsule_terminal/src/command/builtin/market/list_row.rs`). `market` asks the same market service as the window, `market.index`, and takes these four forms. `market install` refuses any id that does not start with `linux.`: `NONOS capsules come with the image`. When the market says a listing cannot install, it prints each gate that fails. After `install`, `market info <id>` shows how the install goes.
+`market list` prints as pacman prints a search: a `:: 12 listings` heading, then a row a listing, `linux/htop  htop  [installed]`, the names lined up and the standing in brackets, green when installed, cyan when ready to install, yellow while installing or uninstalling, red when the last try failed and dim when it cannot install here; sent to a file it is the same words with no colour (`row` in `userland/capsule_terminal/src/command/builtin/market/list_row.rs`). `market` asks the same market service as the window, `market.index`, and takes these four forms. `market install` refuses any id that does not start with `linux.`: `NØNOS capsules come with the image`. When the market says a listing cannot install, it prints each gate that fails. After `install`, `market info <id>` shows how the install goes.
 
 ## What needs a network
 
@@ -88,11 +90,11 @@ The window and `market info` give the reason in words, and offer Retry only when
 | `The model did not finish downloading; retry to go on from there` | Yes |
 | `This machine has too little memory to run it; choose a smaller tier` | No |
 | `This boot runs no network (Air-Gapped, Safe Mode or Recovery), and a model is downloaded or taken off the data volume only on a boot that does` | No |
-| `Tor did not build a circuit within 3 minutes; retry, or press d to download direct (the mirror sees this machine address)` | Yes |
+| `Tor did not build a circuit within 3 minutes; retry, or press d to download direct (the mirror sees this machine's address)` | Yes |
 | `This system has no mirror for it` | No |
 | `This system holds no key to check it with` | No |
 
-The host tests of the market, 418 in `market_proofs`, passed on 2026-12-21.
+The host tests of the market, 418 in `market_proofs`, passed on 2026-12-21; the crate holds 425 now.
 
 ## See also
 
