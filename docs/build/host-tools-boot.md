@@ -24,6 +24,7 @@ The host tools that boot a sealed image, drive it and serve package mirrors to a
 |---|---|
 | `until:TEXT` or `until:TEXT:SECS` | waits for `TEXT` printed on the serial console after the step began, 600 seconds unless `SECS` says otherwise, so a line of an earlier step or suite never meets it (`until`, `userland/capsule_install/e2e/steps.py`) |
 | `upto:TEXT\|TEXT:SECS` | waits for the first of the texts printed since the step before began, at most `SECS` seconds, and goes on either way: a round of a test runner ends on its `BATCH` or `SUMMARY` line, and one that hung waits out the time a fixed wait did (`upto`, `tools/nonos_drive/step.py`) |
+| `ends:WANT\|STOP:SECS` | judges the last round from where its `upto` began: `WANT` passes; `STOP`, such as a runner's `BATCH` line, fails at once with that line, as no one is left to print the summary; nothing in `SECS` seconds fails with the last line of the log (`ends`, `tools/nonos_drive/step.py`) |
 | `wait:SECS` | sleeps |
 | `shot:NAME` | saves a screenshot as `NAME.png` in the output folder |
 | `key:A+B` | presses keys together, by QEMU key name: `ret`, `tab`, `esc`, `ctrl`, `alt`, `shift`, `f1`, a letter |
