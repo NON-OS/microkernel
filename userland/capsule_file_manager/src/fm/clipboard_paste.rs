@@ -23,7 +23,7 @@ use super::clipboard::Clip;
 use super::copy_job::{CopyJob, Sink, Source, Step, BUSY, CANCELLED, COPIED, LARGE};
 use super::copy_vfs::start_copy;
 use super::disk::{Disk, Vfs};
-use super::full_words::{said, Refusals};
+use super::full_words::{copy_said, Refusals, LOST};
 use super::refresh::refresh;
 use super::state::State;
 use super::undo::Op;
@@ -95,7 +95,11 @@ pub fn tick_copy<S: Source, K: Sink>(
         }
         Step::Failed(e) => {
             *job = None;
-            *status = said(e);
+            *status = copy_said(e);
+        }
+        Step::Lost(_) => {
+            *job = None;
+            *status = LOST;
         }
     }
     true

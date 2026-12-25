@@ -24,7 +24,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::full_words::said;
+use super::full_words::{copy_said, UNREAD};
 use super::human_size::human_size;
 
 /// Where the bytes come from: `read` adds at most `want` to `out`, and
@@ -57,8 +57,12 @@ pub const BUSY: &[u8] = b"A copy is running: Esc cancels it";
 pub enum Step {
     Going,
     Done,
-    /// The copy stopped with this vfs refusal, and the part made is gone.
+    /// The copy stopped with this vfs refusal of a write, and the part made
+    /// is gone.
     Failed(&'static str),
+    /// The source stopped answering a read, as a file on a drive pulled
+    /// out does, with this vfs refusal; the part made is gone.
+    Lost(&'static str),
 }
 
 pub struct CopyJob<S, K> {
@@ -79,7 +83,9 @@ pub fn fits(size: u64, free: Option<u64>) -> bool {
 /// Start a copy of `size` bytes to `dest`: one the disk has no room for is
 /// refused with NO_ROOM before the source is opened or anything is made;
 /// else the source is opened and the copy made empty where nothing is of
-/// that name. The refusal comes back as the status words for it.
+/// that name. The refusal comes back as the status words for it: UNREAD
+/// for a source that would not open, and a refused copy as `copy_said`
+/// words it.
 pub fn begin<S: Source, K: Sink>(
     size: u64,
     free: Option<u64>,
@@ -90,8 +96,8 @@ pub fn begin<S: Source, K: Sink>(
     if !fits(size, free) {
         return Err(NO_ROOM);
     }
-    let src = open().map_err(said)?;
-    let sink = create().map_err(said)?;
+    let src = open().map_err(|_| UNREAD)?;
+    let sink = create().map_err(copy_said)?;
     Ok(CopyJob::new(src, sink, size, dest))
 }
 
@@ -108,7 +114,10 @@ impl<S: Source, K: Sink> CopyJob<S, K> {
             self.buf.clear();
             let read = match self.src.read(CHUNK, &mut self.buf) {
                 Ok(n) => n,
-                Err(e) => return self.fail(e),
+                Err(e) => {
+                    self.fail(e);
+                    return Step::Lost(e);
+                }
             };
             if read == 0 {
                 self.sink = None;
