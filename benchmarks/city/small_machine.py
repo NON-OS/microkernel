@@ -22,13 +22,25 @@ address-space limit of 256 MiB, the timing the proofs already keep:
       median and 90th percentile, and the most heap it held;
   userland/desktop_screen_proofs/examples/repaint.rs  the desktop's chrome
       painted again after a menu click, at 1920x1080, 2560x1440 and
-      3840x2160: mean and 99th percentile.
+      3840x2160: mean and 99th percentile;
+  userland/compositor_proofs/examples/five_windows.rs  the desktop with five
+      windows open, composed by the compositor's own code as a person drags,
+      scrolls, types in and raises them, at 1920x1080 and 3840x2160: each
+      frame's median and 99th percentile, and the most heap the program held
+      with the windows' and the screen's buffers in it;
+  userland/desktop_screen_proofs/examples/five_windows.rs  the shell's share
+      with five windows open: its chrome repainted and shown the way it does
+      for a menu, a change of focus, a window closed and opened, and whole,
+      at the same sizes: mean and 99th percentile, and the most heap held.
 
 and says, beside each program's lines, its peak resident memory and whether
 it ran within the limit. One line each, in this form:
 
     SMALL-MACHINE: city Model city 3840x2160 median_ms=36.10 p90_ms=40.22 heap_mib=7.9
     SMALL-MACHINE: desktop 3840x2160 mean_ms=1.20 p99_ms=1.43
+    SMALL-MACHINE: five drag front 3840x2160 median_ms=1.95 p99_ms=4.17
+    SMALL-MACHINE: five shell menu 3840x2160 mean_ms=2.70 p99_ms=3.75
+    SMALL-MACHINE: five heap_mib=136.5
     SMALL-MACHINE: city peak_rss_mib=118.4 cap_mib=256 PASS
 
     python3 benchmarks/city/small_machine.py [--core N] [--cap-mib 256] [--target-dir DIR]
@@ -48,8 +60,13 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 RUNS = (
     ("city", "userland/city_proofs", "busy_view"),
     ("desktop", "userland/desktop_screen_proofs", "repaint"),
+    ("five", "userland/compositor_proofs", "five_windows"),
+    ("five shell", "userland/desktop_screen_proofs", "five_windows"),
 )
 CITY = re.compile(r"^(?P<look>.+) (?P<size>\d+x\d+): median (?P<med>[\d.]+) ms, 90th (?P<p90>[\d.]+) ms, heap peak (?P<heap>[\d.]+) MiB")
+FIVE = re.compile(r"^five windows (?P<what>.+) (?P<size>\d+x\d+): frame median (?P<med>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
+SHELL = re.compile(r"^five windows shell (?P<what>.+) (?P<size>\d+x\d+): mean (?P<mean>[\d.]+) ms, 99th (?P<p99>[\d.]+) ms")
+HEAP = re.compile(r"^five windows (?P<who>shell )?heap peak (?P<heap>[\d.]+) MiB")
 DESK = re.compile(r"^chrome after a menu click at (?P<size>\d+x\d+), scale \d+ quarters: mean (?P<mean>[\d.]+) ms, p99 (?P<p99>[\d.]+) ms")
 
 
@@ -58,13 +75,16 @@ def lines(name, out):
     printed, in the order printed."""
     said = []
     for line in out.splitlines():
-        m = CITY.match(line) if name == "city" else DESK.match(line)
-        if not m:
-            continue
-        if name == "city":
+        if name == "city" and (m := CITY.match(line)):
             said.append(f"SMALL-MACHINE: city {m['look']} {m['size']} median_ms={m['med']} p90_ms={m['p90']} heap_mib={m['heap']}")
-        else:
+        elif name == "desktop" and (m := DESK.match(line)):
             said.append(f"SMALL-MACHINE: desktop {m['size']} mean_ms={m['mean']} p99_ms={m['p99']}")
+        elif name == "five shell" and (m := SHELL.match(line)):
+            said.append(f"SMALL-MACHINE: five shell {m['what']} {m['size']} mean_ms={m['mean']} p99_ms={m['p99']}")
+        elif name == "five" and (m := FIVE.match(line)):
+            said.append(f"SMALL-MACHINE: five {m['what']} {m['size']} median_ms={m['med']} p99_ms={m['p99']}")
+        elif name.startswith("five") and (m := HEAP.match(line)) and bool(m["who"]) == (name == "five shell"):
+            said.append(f"SMALL-MACHINE: {name} heap_mib={m['heap']}")
     return said
 
 

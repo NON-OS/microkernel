@@ -66,3 +66,30 @@ changed; its two runs differ by what the host did meanwhile.
 
 It is the host: no compositor copy, no wait for the display, no kernel,
 and one run of each. A booted run is `one_core.py`.
+
+### Five windows open
+
+`small_machine.py` also runs the desktop with five windows open: the
+compositor composing them as a person drags, scrolls, types in and raises
+them ([`five_windows.rs`](../../userland/compositor_proofs/examples/five_windows.rs#L1 "five windows open")),
+and the shell repainting its chrome the way it does for a menu, a change of
+focus, a window closed and opened, and whole
+([`five_windows.rs`](../../userland/desktop_screen_proofs/examples/five_windows.rs#L1 "five windows open")).
+On the same host, one core (median and 99th percentile, ms; the shell's
+mean and 99th):
+
+| what | 1920x1080 | 3840x2160 |
+|---|---|---|
+| compositor, the front window dragged | 0.59, 0.91 | 2.28, 5.13 |
+| compositor, the back window dragged | 0.54, 1.10 | 1.86, 4.65 |
+| compositor, a window raised | 0.36, 0.46 | 1.62, 2.11 |
+| shell, a menu opened or closed | 0.96, 1.20 | 2.31, 3.16 |
+| shell, focus moved | 0.36, 0.45 | 1.44, 1.59 |
+| shell, the whole chrome | 2.28, 2.54 | 6.15, 7.19 |
+
+Every frame is well inside one at 60 Hz. What does not fit a 256 MiB
+machine at 3840x2160 is memory: the compositor's canvas, the shell's four
+surface backings and its back frame, and the wallpaper are each 31.6 MiB,
+about 221 MiB before a window opens. Each program here ran within 256 MiB
+(peak resident: compositor 138.7 MiB, the windows' and the screen's buffers
+in it; shell 65.2 MiB).

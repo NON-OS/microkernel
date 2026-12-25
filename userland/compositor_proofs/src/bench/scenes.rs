@@ -155,7 +155,7 @@ pub fn desk(width: u32, height: u32) -> Desk {
     d
 }
 
-fn move_cursor(d: &mut Desk, to: (u32, u32)) {
+pub fn move_cursor(d: &mut Desk, to: (u32, u32)) {
     if let Some((x, y)) = d.cursor {
         d.damage.accumulate(reach(x, y, d.width, d.height));
     }
