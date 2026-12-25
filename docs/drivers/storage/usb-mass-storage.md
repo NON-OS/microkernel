@@ -66,6 +66,8 @@ The driver serves service [endpoint](../../overview/glossary-dma-pool.md#endpoin
 
 When a stick carries NONOS, the block layer asks it before any internal disk, so a live boot keeps its state on the stick; see [Storage drivers](README-disks.md#how-a-disk-becomes-the-nonos-disk).
 
+Files does not open a stick on this build. The drive service that reads one for Files is given no right to it, so each of its stick calls answers that it has none ([`userland/capsule_drives/src/kernel_stick.rs:34-35`](../../../userland/capsule_drives/src/kernel_stick.rs#L34-L35 "NoRight"), `NoRight`), and Files says `USB drives can't be opened on this build yet` ([`userland/nonos_drives/src/words.rs:32`](../../../userland/nonos_drives/src/words.rs#L32 "NOT_OPENABLE"), `NOT_OPENABLE`). A device that is not a stick shows no message in Files either: only the `[USB-MSC]` line below names it.
+
 The driver holds no Debug capability and writes nothing to the [serial console](../../overview/glossary-rollback-index.md#serial-console) ([`src/userspace/capsule_driver_usb_msc/spawn.rs:54-56`](../../../src/userspace/capsule_driver_usb_msc/spawn.rs#L54-L56 "requested_caps"), `requested_caps`). The kernel says where the search of the driver stands instead, in one `[USB-MSC]` line read from the state reply of the driver ([`src/hardware/usb_msc_capsule/report.rs:49-51`](../../../src/hardware/usb_msc_capsule/report.rs#L49-L51 "report_line"), `report_line`).
 
 ## How it was verified
