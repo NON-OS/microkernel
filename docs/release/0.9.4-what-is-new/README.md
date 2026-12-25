@@ -10,8 +10,8 @@ The base is 5e48785fb1, the last main commit before the 0.9.3.5 seal. Each
 commit since it is given an area by
 [`tools/release_notes`](../../../tools/release_notes/README.md):
 `python3 tools/release_notes/notes.py 5e48785fb1 origin/main --check` lists
-each commit with no area and fails while one is left. On main at 252f7fc6c8,
-read with the whole history, it lists 1507; the release procedure needs 0.
+each commit with no area and fails while one is left; read with the whole
+history it reports 0 commits in other.
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%

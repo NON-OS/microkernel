@@ -17,7 +17,8 @@ patterns = ["formal", "extraction", "verification", "lean", "STARKs", "stark*", 
   "proofs", "proof-*", "proof_*", "assumptions", "attest-path", "spawn_proof", "spawn-proof",
   "zk", "zk_*", "zerostate", "holes", "kernel_proofs", "mechanism_proofs", "nonos_proofs_*",
   "fs-proofs", "std_proof", "nonos_proof_abi", "isolation_*", "nonos-proof-*", "Proof*",
-  "scoreboard"]
+  "scoreboard",
+  "isolation", "piix_ide_proofs_shim"]
 
 [[area]]
 name = "privacy"
@@ -27,21 +28,29 @@ patterns = ["nox", "nox*", "nonos_nox*", "capsule_nox*", "wallet", "capsule_wall
   "capsule_net_anon", "capsule_net_nym", "privacy", "socks5", "capsule_socks5", "allowance",
   "nonos_allowance", "market*", "capsule_market", "marketplace_*", "city_agora", "nonos_eth_rpc",
   "send_consent", "nonos-privacy", "anon", "devnet*", "nonos_receipt*", "receipt", "records", "world_record",
-  "eth_proof", "eth_rpc", "beacon_light", "egress", "no-telemetry"]
+  "eth_proof", "eth_rpc", "beacon_light", "egress", "no-telemetry",
+  "#1[0-5][0-9]*", "#160", "#164", "#164_fix", "#165", "B7", "B8", "PURCHASE", "DarkFi_app",
+  "darkfi-app", "darkirc", "chunks", "consent", "consent_follow-ups", "escrow", "eth-proof",
+  "nonos_eth_proof", "logos", "meter", "monero", "nonos_market_catalogue", "nonos_privacy",
+  "orders", "priv", "privacy-guarantees", "refundCommit", "v1.4.17", "wallet_sal_abi",
+  "zero-state", "zero-state_check", "zero_state"]
 
 [[area]]
 name = "apple"
 title = "Apple M5"
 patterns = ["apple*", "aarch64*", "nonos-install-mac", "nonos-apple-*", "smmu", "iommu/dart",
   "fdt", "proof-sme",
-  "install-mac", "dart", "check_mediatek_firmware"]
+  "install-mac", "dart", "check_mediatek_firmware",
+  "gic", "msi", "asm", "epd1", "pac", "bti", "psci", "smccc", "timer", "iort", "battery",
+  "relocate", "lint", "cpu"]
 
 [[area]]
 name = "engine"
 title = "Tide and agents"
 patterns = ["tide*", "capsule_tide", "engine.tide", "agent_*", "agent-*", "forge", "qwenchat",
   "nonos_agentfeed", "thought", "neon", "Tide",
-  "nonos_memory", "mesh", "vault", "nonos_vault", "nonos_tide_ladder", "world"]
+  "nonos_memory", "mesh", "vault", "nonos_vault", "nonos_tide_ladder", "world",
+  "default_tier", "models", "qwen36-2", "vl-2b_proven"]
 
 [[area]]
 name = "desktop"
@@ -59,7 +68,12 @@ patterns = ["city*", "capsule_city*", "nonos_city*", "nonos-city-gate", "composi
   "workbench", "street-art", "process_manager", "process-manager", "text_editor", "image_viewer",
   "qrgen", "login", "game_*", "clock", "image", "UI", "dark-features", "nonos_pixel_rows", "switch",
   "input_proof", "gui_proof", "egui_proof", "gui_demo", "hello", "prove", "workbench_*", "qjs",
-  "files"]
+  "files",
+  "#162", "About", "Alt+Tab_switches_windows", "City", "Marketplace_detail_pane", "Settings",
+  "WM", "brand", "focus_a_child", "jpeg", "png", "svg", "webp", "lock_screen", "nonos_qr",
+  "nonos_surface", "processes", "prove-fetch", "publisher_names", "setup-wizard", "simplex.ui",
+  "simplex_ui", "sleep_key", "split", "ui", "ui/*", "wallpaper", "wallpapers", "fmt",
+  "exposure_map"]
 
 [[area]]
 name = "kernel"
@@ -81,7 +95,15 @@ patterns = ["kernel", "kernel_core", "capabilit*", "caps", "cap_*", "syscall", "
   "process_spawn", "proc_spawn", "signal", "faults", "frame_alloc", "apic", "entropy", "boot_*",
   "device-attest", "attest-lane", "anon-fail-closed", "image-ceiling", "hardware_broker", "dev_grants",
   "input_ring", "nonos_selftest", "nonos_hash", "refinement", "Formal.Cap", "nonos_linux_policy",
-  "ed25519"]
+  "ed25519",
+  "#172", "(a)", "(b)", "(wip)", "A12", "L77b", "L77c", "L77d", "L77e", "L80b", "L81a",
+  "with_and_L81a", "DMAR", "dmar", "PCR_14", "SyscallNumber", "amd-vi", "argv-bound",
+  "baked_names", "contract", "diag", "dump_trap", "entry", "exit", "hyperv", "interrupt",
+  "ioapic", "ivrs", "kill", "launch", "layout", "ledger", "load", "load_bound", "multiboot",
+  "nonos_abi", "nonos_cap", "nonos_id_cert", "numa", "page_fault", "park_stack", "pin", "present",
+  "random_api", "remap", "rollback", "safe_mode", "sci", "shootdown", "speculation", "surface",
+  "surface_cap", "surfaces", "syscalls", "time", "tool_bound", "trip_lock", "tui", "uefi", "vt-d",
+  "watchdog", "art", "fonts", "gop", "firmware_package"]
 
 [[area]]
 name = "platform"
@@ -107,7 +129,27 @@ patterns = ["capsule_*", "net", "net.*", "net_*", "linux*", "libc*", "nonos_musl
   "nonos_rustc", "nonos_r", "nonos_llvm", "rustc-test", "cc-test", "php-test", "musl",
   "intel-display", "vmware-svga", "virtio-gpu", "bga", "gfx-serve", "aml", "nonos_terminal_*",
   "ahci", "nonos_ocaml", "i2c_hid", "fido", "nonos_vt", "roughtime",
-  "nonos_foreign_fs", "nonos_ruby", "ixgbe", "igc", "e1000e", "iwlwifi"]
+  "nonos_foreign_fs", "nonos_ruby", "ixgbe", "igc", "e1000e", "iwlwifi",
+  "#161", "#163", "#166", "#168", "#168a", "#170", "#171", "NICs", "Standard", "ax88179",
+  "Terminal", "W2", "W2c", "W3", "W4", "W6", "Wi-Fi_core", "ac97", "aes", "blk_client",
+  "blk_wire", "block", "block_clients", "block_device:leave", "block_layer", "block_wire",
+  "bootfb", "box-lines", "box_report_v2", "bt.*", "nonos_bt_*", "buslogic", "ccid", "cdc_*",
+  "census", "cryptoblock", "data_volume", "disk_map", "displays", "edid", "nonos_edid", "ehci",
+  "files-home", "firmware", "fork", "gfx_*", "nonos_gfx_*", "go-std", "gpio", "i2c", "i2c_*",
+  "ide", "import", "inflate", "inflate_no_memory_test", "input_probe", "input_router",
+  "install-oom", "inventory", "keep-my-data_update", "kotlin-test", "modes", "nonos_modes", "mpt",
+  "mruby", "ncm", "netvsc", "nonos_alloc", "nonos_app_image", "nonos_backup", "nonos_blk_wire",
+  "nonos_brotli", "nonos_erlang", "nonos_intel_*", "nonos_java", "nonos_keymap",
+  "nonos_linux_pack", "nonos_perl", "nonos_php", "nonos_scsi", "nonos_tokio", "nonos_toolchain",
+  "nonos_toolchain_bundle", "nonos_user_files", "nonos_vmbus", "nonos_wasm", "ohci",
+  "originality", "pcnet", "piix-ide", "pinctrl", "platform", "policy", "power-off", "prefs_host",
+  "ps2_*", "pty", "pvscsi", "rndis", "rtsx", "runners", "sdhci", "serve-one", "serve_wire",
+  "smbios", "smbus", "spi", "spi_hid", "split_by_meaning", "stage_pad", "stage_reaper", "start",
+  "storvsc", "thermal", "tokio", "tokio-suite", "tulip", "uas", "ucsi", "uhci", "ufs", "update",
+  "usb_*", "user_files", "uvc", "virtio", "virtio-*", "vmbus", "vmmdev", "vmmouse", "vmware_svga",
+  "vmxnet3", "volume", "volume_gate", "wayland", "wayland_coverage", "wifi_client", "wifi_core",
+  "bt_usb", "bt_hci", "bt_hogp", "bt_smp", "bt_wire", "bt_bond", "mt7921", "mt7921e_wired",
+  "nonos_http", "term-net"]
 
 [[area]]
 name = "release"
@@ -125,4 +167,16 @@ patterns = ["release*", "supply-chain", "nonos-ci", "ci", "prepush", "checks", "
   "net-fuzz", "e1000-fuzz", "egress-audit", "cap-audit-kill", "debug", "data-plan", "flake", "make",
   "baselines", "baked-names", "nonos_build_budget",
   "native-check", "hygiene", "bringup_gate", "preflight", "profiles", "unenforced", "nonos_devkey",
-  "audit", "tcb", "deny", "image-twice"]
+  "audit", "tcb", "deny", "image-twice",
+  ".github", "CI", "Capsule.mk", "Evidence", "Host_test_lane", "I2", "README", "U1", "VERSION",
+  "amnesic_boot_check", "amnesic_check", "argv_bound", "booted_at_7ddeb68dc", "bootmatrix",
+  "cap-audit", "capsules.json", "cargo", "cargo_config", "catalogues", "check", "closed",
+  "config", "config_check", "coverage", "crate-twice", "debug-grants", "dev-image", "dev_image",
+  "diagrams", "doctor", "drive", "feature-inventory", "gitattributes", "gpu", "gpu.md",
+  "host-mutants", "host_mutants", "mutants", "hw", "inputs.json", "kvm-host", "lanes", "local",
+  "menu", "mirror_relay", "nonos_mirror_relay", "need", "nonos_need", "nonos.toml",
+  "nonos_own_image", "nonos_own_keys", "nonos_test262", "nonos_test_image", "pcap-egress",
+  "plan-a-runtime", "platform-state", "policy-late", "ports", "proofs_affected", "proving_bench",
+  "receipts", "receipts_(unfinished)", "replay", "repro-twice", "root", "rows", "sbom", "sources",
+  "static-release-trust", "step_5", "store.json", "test-image", "test_image", "test_lanes",
+  "test_rows", "third_party", "unit_check", "unreachable_scan"]
