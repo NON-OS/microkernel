@@ -23,7 +23,7 @@
 use super::fixture::{bonded, old_rpa};
 use crate::air::PEER;
 use crate::fixture::air;
-use crate::link::find_hid;
+use crate::look::find_hid;
 use crate::private_tests::IRK;
 
 #[test]

@@ -23,7 +23,8 @@ use crate::air::{advertised, PEER};
 use crate::bond_tests::{press, static_identity};
 use crate::fixture::{air, keyboard, link, HID_ADV};
 use crate::fixture_link::plain;
-use crate::link::{find_hid, End};
+use crate::link::End;
+use crate::look::find_hid;
 use nonos_bt_hogp::report::Input;
 
 pub const STRANGER: [u8; 6] = [0x01, 0x02, 0x03, 0x04, 0x05, 0xc9];

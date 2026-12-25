@@ -22,11 +22,16 @@ use nonos_bt_hci::{usb::UsbHci, HciError, Host};
 use super::ended::ended;
 use super::env::CapsuleEnv;
 use super::say::say;
-use crate::link::{begin, find_hid, serve, End, Private};
+use crate::link::{begin, find_hid_with, look_scan, serve, Desk as _, End, Private};
 use crate::nbtc::ops::{CONNECTING, IDLE, SCANNING, SECURING};
 use crate::usb::XhciPipes;
 
 const IDLE_MS: u64 = 250;
+
+/// Said when a low battery turns the looks to the low-duty scan, and back.
+const SAVING: &[u8] =
+    b"battery under 20%: looking for devices less often until pairing or the charger";
+const NOT_SAVING: &[u8] = b"looking for devices as usual";
 
 pub fn links(
     host: &mut Host<UsbHci<XhciPipes>>,
@@ -34,6 +39,7 @@ pub fn links(
     env: &mut CapsuleEnv,
 ) -> HciError {
     let mut was_off = false;
+    let mut saving = false;
     loop {
         // Turned off: the run ends here, any link already hung up (`turns`);
         // the controller is reset and given back (`controller`, `drive`).
@@ -54,7 +60,12 @@ pub fn links(
             env.desk.wait(IDLE_MS);
             continue;
         }
-        let peer = match find_hid(host, env, &me) {
+        let scan = look_scan(nonos_libc::on_low_battery(), env.may_pair());
+        let now_saving = scan != DEFAULT_SCAN;
+        if now_saving != core::mem::replace(&mut saving, now_saving) {
+            say(&[if now_saving { SAVING } else { NOT_SAVING }]);
+        }
+        let peer = match find_hid_with(host, env, &me, scan) {
             Ok(Some(peer)) => peer,
             Ok(None) => continue,
             Err(e) => return e,

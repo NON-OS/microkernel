@@ -38,6 +38,7 @@ hold the other 140.
 | `early_tests.rs` | 1 | the peer reads the Device Name before pairing and is answered on the clear link |
 | `trust_tests.rs` | 1 | a keyboard paired by Just Works moves the pointer but its keys are not posted, and the log says so |
 | `power_tests.rs` | 5 | Bluetooth switched off: the live link ends with one Disconnect and the controller one Reset, then a minute of turns sends nothing; the switch read once a second at most, the radio down until it is read, off taking hold within a second, and the last reading kept when the store stops answering |
+| `low_power_tests.rs` | 2 | on a low battery a look takes the low-duty scan, 30 ms of every 1.28 s, unless a new device may pair; that scan is passive with its interval and window and still finds an advertising keyboard |
 
 Breaks tried, each caught by at least one test: the 64-octet cap, the
 configuration header length, the connectable report types, a zero-length

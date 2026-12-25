@@ -23,7 +23,7 @@
 use super::env::Env;
 use super::listen::listen;
 use super::us::Us;
-use nonos_bt_hci::host::DEFAULT_SCAN;
+use nonos_bt_hci::host::{Scan, DEFAULT_SCAN, LOW_POWER_SCAN};
 use nonos_bt_hci::{HciError, Host, Transport};
 use nonos_bt_wire::addr::{AddrType, BdAddr};
 
@@ -37,15 +37,26 @@ pub struct Peer {
     pub addr: BdAddr,
 }
 
-/// The peer to connect to, if one is heard within SCAN_MS. The scan is
-/// stopped whatever happened, before any error is returned, so a failed
-/// look never leaves the controller scanning.
-pub fn find_hid<T: Transport, E: Env>(
+/// The scan a look takes: on a low battery the low-duty one, unless a new
+/// device may pair now, when the person is waiting on the look.
+pub fn look_scan(low_battery: bool, may_pair: bool) -> Scan {
+    if low_battery && !may_pair {
+        LOW_POWER_SCAN
+    } else {
+        DEFAULT_SCAN
+    }
+}
+
+/// The peer to connect to, if one is heard within SCAN_MS, looking with
+/// `scan`. The scan is stopped whatever happened, before any error is
+/// returned, so a failed look never leaves the controller scanning.
+pub fn find_hid_with<T: Transport, E: Env>(
     host: &mut Host<T>,
     env: &mut E,
     us: &Us,
+    scan: Scan,
 ) -> Result<Option<Peer>, HciError> {
-    host.scan_passive(DEFAULT_SCAN)?;
+    host.scan_passive(scan)?;
     let heard = listen(host, env, us);
     let stopped = host.scan_stop();
     let heard = heard?;

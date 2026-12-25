@@ -21,7 +21,7 @@
 use crate::air::advertised;
 use crate::fixture::{air, keyboard, HID_ADV};
 use crate::fixture_link::plain;
-use crate::link::find_hid;
+use crate::look::find_hid;
 use crate::reconnect_tests::STRANGER;
 use crate::ring_tests::record;
 
