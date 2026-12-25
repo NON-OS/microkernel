@@ -23,6 +23,8 @@ this page yet.
 | Start apps from the Launchpad | not booted |
 | Make text up to twice its size, with names and help still shown whole | not booted |
 | Unplug or plug in a display and keep your windows on screen | not booted |
+| Plug in a second display beside the first and keep the bar, its clock and status on the first | not booted |
+| See the keyboard focus ring on every control in every theme, at a contrast of at least 3:1 | not booted |
 | Lock the desktop with a passphrase; it starts locked, the wallpaper round the lock screen | not booted |
 | Hear the window switcher and the notices read out by a screen reader | not booted |
 | See the time left on the battery in plain words, and when the charger is in but not charging | not booted |
