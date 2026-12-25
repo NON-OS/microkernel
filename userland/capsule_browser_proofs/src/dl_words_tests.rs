@@ -6,16 +6,17 @@
 
 use crate::browser::shell::dl_line::status_line;
 use crate::browser::shell::dl_words::{
-    cause, cut_off, next, unkept, BACKLOG, DISK_FULL, OFFLINE, TOO_LARGE,
+    cause, cut_off, next, unkept, BACKLOG, DISK_FULL, OFFLINE, TOO_LARGE, UNASKED,
 };
-use crate::browser::shell::downloads::{cut, push_failed, MAX_SAVE};
+use crate::browser::shell::downloads::{cut, push_failed, unasked, MAX_SAVE};
 
 /// Every cause the browser records: its own, and every refusal the file
 /// server client gives a write.
-const CODES: [&str; 18] = [
+const CODES: [&str; 19] = [
     TOO_LARGE,
     BACKLOG,
     OFFLINE,
+    UNASKED,
     "not found",
     "input/output error",
     "bad handle",
@@ -49,6 +50,7 @@ fn the_causes_a_person_can_act_on_say_what_to_do() {
     let says = [
         (TOO_LARGE, "Larger than 4 MB", "Only files up to 4 MB can be downloaded"),
         (BACKLOG, "Too many at once", "Try again once the others are saved"),
+        (UNASKED, "The page started it, not you", "Follow its link yourself"),
         (OFFLINE, "The file store is not running", "Download it again in a moment"),
         ("no space left", "The disk is full", "Free some space, then download it again"),
         ("access denied", "The Downloads folder refused it", "/home/Downloads"),
@@ -160,4 +162,15 @@ fn a_full_disk_refuses_the_save_and_keeps_no_file() {
         "if result.is_err() && flags & super::types::O_EXCL != 0 {\n        \
          let _ = super::unlink::unlink(owner_pid, path);"
     ));
+}
+
+#[test]
+fn a_file_a_script_sent_the_tab_to_is_listed_and_nothing_kept() {
+    let d = unasked(String::from("https://h.com/tracker.bin"), 2048);
+    assert_eq!((d.bytes, d.body.as_ref().err().map(String::as_str)), (2048, Some(UNASKED)));
+    let mut l = Vec::new();
+    push_failed(&mut l, &d.url, d.bytes, 0, UNASKED);
+    let want = "tracker.bin not saved: The page started it, not you. Follow its link yourself to \
+                download it.";
+    assert_eq!(status_line(&l[0]), want);
 }

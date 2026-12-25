@@ -41,6 +41,7 @@ impl Chrome {
             nav_gen: 0,
             loading_gen: 0,
             origin: Origin::Auto,
+            asked: true,
             bar: Controls::acting_on_press(),
             side: Controls::acting_on_press(),
             settings: Controls::acting_on_press(),

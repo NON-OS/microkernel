@@ -65,6 +65,10 @@ pub struct Chrome {
     pub nav_gen: u32,
     pub loading_gen: u32,
     pub origin: Origin,
+    /* Whether the person started the load in this tab: true for one they
+     * began, kept through its redirects and retries, false for one a
+     * script began. Only a download they asked for is written to disk. */
+    pub asked: bool,
     /* The toolbar's controls, as its last full paint laid them out. */
     pub bar: Controls<Part>,
     /* The sidebar's rows, as its last full paint laid them out. */

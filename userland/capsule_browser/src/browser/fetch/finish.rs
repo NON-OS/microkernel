@@ -19,7 +19,7 @@ use crate::browser::http;
 use crate::browser::http::response::ContentKind;
 use crate::browser::mem_room::{page_need, page_refused, refused_line};
 use crate::browser::omnibox::{should_commit, Change};
-use crate::browser::shell::downloads::received;
+use crate::browser::shell::downloads::{received, unasked};
 use crate::browser::state::{State, View};
 
 /* The document response arrived. A response for a load that was stopped or
@@ -57,7 +57,13 @@ pub(super) fn finish(state: &mut State, raw: &[u8], suppress: bool) {
             if resp.status / 100 == 2
                 && !matches!(resp.content_kind, ContentKind::Html | ContentKind::Text)
             {
-                state.downloaded = Some(received(url.clone(), resp.body));
+                /* Written to disk only when the person asked for the load:
+                 * a file a script sent the tab to is listed, not kept. */
+                let got = match state.ui.asked {
+                    true => received(url.clone(), resp.body),
+                    false => unasked(url.clone(), resp.body.len()),
+                };
+                state.downloaded = Some(got);
             }
             state.visited = Some(url);
         }
