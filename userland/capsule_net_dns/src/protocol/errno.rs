@@ -31,3 +31,7 @@ pub const E_PERM: u16 = 10;
 /// name would go to the resolver in the clear (server/lookup_route.rs). A
 /// program on that route reaches the host by name through net.sockets.
 pub const E_NOT_DIRECT: u16 = 12;
+/// The server's reply to this query, its id and question matched, whose
+/// answer could not be read: an answer that fails its check, apart from a
+/// server that refused or failed the name (E_SERVFAIL).
+pub const E_BAD_ANSWER: u16 = 13;
