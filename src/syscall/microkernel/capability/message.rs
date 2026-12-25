@@ -25,11 +25,13 @@ use crate::capabilities::core::msg_wire::{decode, encode, MSG_BYTES};
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_SRCH};
 use crate::usercopy::{copy_from_user, copy_to_user, validate_user_write};
 
-/// The calling thread, its process table pid and the key of the process.
+/// The calling thread, its process table pid, the key of the process and
+/// the record of the thread, found once for the whole call.
 pub(super) fn who() -> Result<Caller, i64> {
     let tid = crate::process::current_pid().ok_or(ERRNO_SRCH)?;
-    let (group, key) = super::objects::caller().ok_or(ERRNO_SRCH)?;
-    Ok(Caller { group, key, tid })
+    let me = crate::process::get_process(tid).ok_or(ERRNO_SRCH)?;
+    let (group, key) = super::objects::group_and_key(tid, &me);
+    Ok(Caller { group, key, tid, me })
 }
 
 /// The `len` bytes at `ptr` as a message.

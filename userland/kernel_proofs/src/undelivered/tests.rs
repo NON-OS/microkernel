@@ -28,7 +28,11 @@ fn a_message_that_could_not_be_written_comes_back_once() {
     let mut s: Shelf<u32> = Shelf::new();
     s.keep(KEY, T, EP, OBJ, Kept::Got(41));
     s.keep(KEY, T, EP, OBJ, Kept::Got(42));
-    assert_eq!(s.take(KEY, T, EP, Some((OBJ, ALL)), RECV), Some(Kept::Got(41)), "the first, not replaced");
+    assert_eq!(
+        s.take(KEY, T, EP, Some((OBJ, ALL)), RECV),
+        Some(Kept::Got(41)),
+        "the first, not replaced"
+    );
     assert_eq!(s.take(KEY, T, EP, Some((OBJ, ALL)), RECV), None, "once");
 }
 
@@ -49,15 +53,27 @@ fn only_the_same_thread_slot_object_and_process_get_it() {
     assert_eq!(s.take(KEY, T + 1, EP, Some((OBJ, ALL)), RECV), None, "another thread");
     assert_eq!(s.take(KEY, T, EP, Some((OBJ, ALL)), RECV), Some(Kept::Got(9)));
     kept(&mut s);
-    assert_eq!(s.take(KEY, T, EP, Some((OBJ + 1, ALL)), RECV), None, "the slot names another object now");
+    assert_eq!(
+        s.take(KEY, T, EP, Some((OBJ + 1, ALL)), RECV),
+        None,
+        "the slot names another object now"
+    );
     assert_eq!(s.take(KEY, T, EP, Some((OBJ, ALL)), RECV), None, "and it was dropped");
     kept(&mut s);
     assert_eq!(s.take(KEY, T, EP, None, RECV), None, "the slot is empty now");
     kept(&mut s);
-    assert_eq!(s.take(KEY + 1, T, EP, Some((OBJ, ALL)), RECV), None, "a new process at the reused id");
+    assert_eq!(
+        s.take(KEY + 1, T, EP, Some((OBJ, ALL)), RECV),
+        None,
+        "a new process at the reused id"
+    );
     s.keep(KEY + 1, T, EP, OBJ, Kept::Bits(1));
     kept(&mut s);
-    assert_eq!(s.take(KEY, T, EP, Some((OBJ, ALL)), RECV), Some(Kept::Got(9)), "a new process's entry replaces the old");
+    assert_eq!(
+        s.take(KEY, T, EP, Some((OBJ, ALL)), RECV),
+        Some(Kept::Got(9)),
+        "a new process's entry replaces the old"
+    );
 }
 
 #[test]
@@ -79,7 +95,11 @@ fn a_slot_without_the_right_to_receive_gets_nothing() {
     assert_eq!(s.take(KEY, T, EP, Some((OBJ, ALL & !RECV)), RECV), None, "same object, no RECV");
     assert_eq!(s.take(KEY, T, EP, Some((OBJ, ALL)), RECV), None, "and it was dropped");
     s.keep(KEY, T, EP, OBJ, Kept::Got(6));
-    assert_eq!(s.take(KEY, T, EP, Some((OBJ, RECV)), RECV), Some(Kept::Got(6)), "RECV alone is enough");
+    assert_eq!(
+        s.take(KEY, T, EP, Some((OBJ, RECV)), RECV),
+        Some(Kept::Got(6)),
+        "RECV alone is enough"
+    );
 }
 
 const ENDPOINT: &str = include_str!("../../../../src/syscall/microkernel/capability/endpoint.rs");
@@ -89,12 +109,15 @@ const KEPT_OUT: &str = include_str!("../../../../src/syscall/microkernel/capabil
 #[test]
 fn receive_reply_receive_and_wait_keep_what_they_cannot_write() {
     let e: String = ENDPOINT.split_whitespace().collect();
-    assert_eq!(e.matches("received(c,ep,land,").count(), 2);
-    assert_eq!(e.matches("hand_over(c,ep,g,info,").count(), 2);
-    assert!(e.contains("letbits=waited(c,n,until,polled)?;hand_bits(c,n,bits,out)"));
+    assert_eq!(e.matches("received(&c,ep,land,").count(), 2);
+    assert_eq!(e.matches("hand_over(&c,ep,g,info,").count(), 2);
+    assert!(e.contains("letbits=waited(&c,n,until,polled)?;hand_bits(&c,n,bits,out)"));
     assert!(!e.contains("calls::receive(") && !e.contains("calls::wait("), "no way round");
     let k: String = KEPT_OUT.split_whitespace().collect();
     assert!(k.contains("ifout.is_err(){keep(c,ep,Kept::Got(g));}"));
-    assert!(k.contains("matchtake(c,ep,RIGHT_RECV){") && k.contains("matchtake(c,n,RIGHT_WAIT){"), "the right asked");
+    assert!(
+        k.contains("matchtake(c,ep,RIGHT_RECV){") && k.contains("matchtake(c,n,RIGHT_WAIT){"),
+        "the right asked"
+    );
     assert!(k.contains("ifr.is_err(){keep(c,n,Kept::Bits(bits));}"));
 }
