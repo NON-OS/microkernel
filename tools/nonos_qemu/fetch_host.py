@@ -18,10 +18,11 @@ row fetches over TCP from a host it can reach with no internet and that
 learns nothing of the guest. The guest dials GUEST, port 80, and QEMU hands
 each such connection to a new run of this file, which reads one request and
 answers it with PAGE. Nothing else is forwarded and nothing is reached from
-here: without the lane nothing answers at GUEST. Three paths answer
+here: without the lane nothing answers at GUEST. Four paths answer
 otherwise, for the Browser on a small machine: /large.html is a page near
-the most it reads, /large-image.html a page holding /large.png, a PNG whose
-header names a picture far larger than the machine can decode.
+the most it reads, /dense.html one small enough to be read but far too
+dense to lay out there, /large-image.html a page holding /large.png, a PNG
+whose header names a picture far larger than the machine can decode.
 
   nix run .#qemu -- --fetch-host
 
@@ -45,6 +46,10 @@ PAGE = b"NONOS fetch host: this page came from the test machine.\n"
 # The large page: under the 4 MiB the Browser reads of a response, and far
 # more than a machine of 256 MiB can build.
 LARGE_PAGE_BYTES = 3_500_000
+# The dense page: the large page's lines, cut to 512 KiB. Its size lets it be
+# read, and its 10,700 paragraphs need more memory to lay out than a machine
+# of 256 MiB has (capsule_browser mem_room.rs `layout_need`).
+DENSE_PAGE_BYTES = 524_288
 # The picture /large.png names: 400 MB of pixels decoded whole, more than
 # the whole of a machine of 256 MiB.
 LARGE_IMAGE_SIDE = 10000
@@ -61,12 +66,12 @@ def netdev_option(python=sys.executable):
     return f",guestfwd=tcp:{GUEST}:{GUEST_PORT}-cmd:" + cmd.replace(",", ",,")
 
 
-def large_page():
-    """A plain HTML page of exactly LARGE_PAGE_BYTES."""
+def large_page(size=LARGE_PAGE_BYTES):
+    """A plain HTML page of exactly `size` bytes, of short paragraphs."""
     head = b"<!doctype html><title>Large page</title>\n"
     line = b"<p>NONOS fetch host: a line of a large page.</p>\n"
-    body = head + line * ((LARGE_PAGE_BYTES - len(head)) // len(line))
-    return body + b" " * (LARGE_PAGE_BYTES - len(body))
+    body = head + line * ((size - len(head)) // len(line))
+    return body + b" " * (size - len(body))
 
 
 def large_png():
@@ -84,6 +89,8 @@ def body_for(path):
     """The type and body a request for `path` is answered with."""
     if path == b"/large.html":
         return b"text/html", large_page()
+    if path == b"/dense.html":
+        return b"text/html", large_page(DENSE_PAGE_BYTES)
     if path == b"/large-image.html":
         return b"text/html", b'<!doctype html><title>Large image</title><img src="/large.png">\n'
     if path == b"/large.png":

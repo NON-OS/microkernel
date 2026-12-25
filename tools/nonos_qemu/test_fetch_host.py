@@ -83,6 +83,14 @@ class Large(unittest.TestCase):
         self.assertLess(len(body), 4 << 20, "under the 4 MiB the Browser reads")
         self.assertTrue(body.startswith(b"<!doctype html>"))
 
+    def test_the_dense_page_is_the_large_pages_lines_cut_short(self):
+        got, code = run(b"GET /dense.html HTTP/1.1\r\nHost: 10.0.2.101\r\n\r\n")
+        head, _, body = got.partition(b"\r\n\r\n")
+        self.assertEqual(code, 0)
+        self.assertIn(b"Content-Type: text/html", head)
+        self.assertEqual(len(body), fetch_host.DENSE_PAGE_BYTES)
+        self.assertTrue(fetch_host.large_page().startswith(body.rstrip(b" ")))
+
     def test_the_large_image_names_its_size_in_a_whole_png_header(self):
         got, _ = run(b"GET /large.png HTTP/1.1\r\nHost: 10.0.2.101\r\n\r\n")
         head, _, png = got.partition(b"\r\n\r\n")
