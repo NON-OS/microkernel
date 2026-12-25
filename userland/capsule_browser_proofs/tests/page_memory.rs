@@ -164,8 +164,9 @@ fn the_fetch_hosts_pages_are_shown_or_refused_before_they_outgrow_the_heap() {
     let need = layout_need(elements, words);
     assert!(need >= took, "the estimate {need} is short of {took}");
     let said = refused(part.len(), need, HEAP).expect("refused");
-    assert!(said.starts_with("This page is 1.0 MB and needs about "), "{said}");
-    assert!(said.ends_with("so it was not built. Close other tabs or programs, then reload."));
+    let first = "This page is too large to show on this computer. It is 1.0 MB and needs about ";
+    assert!(said.starts_with(first), "{said}");
+    assert!(said.ends_with("is free for it. Close other tabs or programs, then reload."));
 }
 
 fn repeat(bytes: usize, head: &str, unit: &str, tail: &str) -> String {
