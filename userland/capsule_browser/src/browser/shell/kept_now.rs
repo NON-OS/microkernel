@@ -48,6 +48,11 @@ pub fn of(shell: &super::Shell) -> KeptNow {
     KeptNow { visits: shell.visits.len(), sites: sites.len(), downloads: shell.downloads.len() }
 }
 
+/// What the line under Clear all says it does before it is pressed:
+/// site data is the cookies, kept records the visits and page loads.
+pub const CLEARS: &str =
+    "Clears site data, downloads list and kept records. Bookmarks and settings stay.";
+
 /// What stays when Clear all is pressed.
 pub const STAYS: &str = "Bookmarks, settings and saved files stay.";
 
