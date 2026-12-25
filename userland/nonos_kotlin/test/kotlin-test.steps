@@ -15,10 +15,10 @@
 # a case that has hung, which the next resume records as a CRASH, and is
 # nothing at a prompt; each round types the passphrase first, which unlocks
 # a locked screen and is a harmless "not found" at the prompt otherwise.
-# Each round waits 600 s, as the Zero VM interprets every method, the start
-# of the VM included; where the run needs more than 4 rounds, the next boot
-# starts where this one stopped (python3 -m nonos_libc_compare.rounds
-# next). The results are the RUN/PASS/FAIL/CRASH/BATCH/SUMMARY lines, on
+# Each round waits up to 600 s for its BATCH or SUMMARY line, as the Zero
+# VM interprets every method, the start of the VM included; where the run
+# needs more than 4 rounds, the next boot starts where this one stopped
+# (python3 -m nonos_libc_compare.rounds next). The results are the RUN/PASS/FAIL/CRASH/BATCH/SUMMARY lines, on
 # the Terminal and in serial.log, compared with kotlin-test.expected, the
 # Linux reference (python3 -m nonos_libc_compare LINUX SERIAL --suite kotlin).
 until:[SETUP-WIZARD] capsule spawned:1800
@@ -109,5 +109,7 @@ type:java-test kotlin resume
 key:ret
 upto:BATCH|SUMMARY:600
 shot:run-04
-# A run that never printed its verdict fails here, not in the comparison.
-until:SUMMARY total:1800
+# A run that never printed its verdict fails here, not in the comparison:
+# at once, with its BATCH line, when the last round stopped at a batch, as
+# no one is left to print the summary; or with the last line of the log.
+ends:SUMMARY total|BATCH:900
