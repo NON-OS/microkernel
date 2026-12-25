@@ -30,7 +30,7 @@ Ten of the 16 are in `microkernel-full-gui`. `capsule_driver_gpio` has a feature
 | Endpoint | Who may send | Where |
 |---|---|---|
 | `driver.xhci0` | every USB class driver and the Bluetooth host | [`src/services/registry/held_table.rs:52`](../../src/services/registry/held_table.rs#L52 "XHCI_CLIENTS"), [`held_lists.rs:55`](../../src/services/registry/held_lists.rs#L55 "XHCI_CLIENTS") |
-| `driver.ehci0`, `driver.ohci0`, `driver.uhci0` | the hub walker and every USB class driver | [`src/services/registry/held_table.rs:57-59`](../../src/services/registry/held_table.rs#L57-L59 "USB_CLIENTS") |
+| `driver.ehci0`, `driver.ohci0`, `driver.uhci0` | the hub walker and every USB class driver | [`src/services/registry/held_table.rs:60-62`](../../src/services/registry/held_table.rs#L60-L62 "USB_CLIENTS") |
 | `driver.i2c_pci0` | `driver.i2c_hid0` | [`src/services/registry/held_table.rs:53`](../../src/services/registry/held_table.rs#L53 "driver.i2c_pci0") |
 | `driver.spi0` | `driver.spi_hid0` | [`src/services/registry/held_table.rs:49`](../../src/services/registry/held_table.rs#L49 "driver.spi0") |
 | `driver.gpio0` | `driver.i2c_pci0`, `driver.spi0` | [`src/services/registry/held_table.rs:65`](../../src/services/registry/held_table.rs#L65 "driver.gpio0") |
