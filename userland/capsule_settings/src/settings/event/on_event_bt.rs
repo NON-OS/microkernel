@@ -19,15 +19,31 @@
 //! each key asks is decided in `crate::bluetooth::panel::act`.
 
 use nonos_app_skeleton::EventOutcome;
+use nonos_policy_proto::Field;
 
+use crate::bluetooth::panel::key::BtKey;
 use crate::bluetooth::panel::{act, bt_key, Step};
 use crate::bluetooth::run;
 use crate::settings::state::State;
+use crate::settings::ui::live_bt::radio_off;
 
+use super::commit_bool::commit_bool;
 use super::next_section::{next_section, prev_section};
 
 pub(super) fn on_event_bt(state: &mut State, code: u32) -> EventOutcome {
     let Some(key) = bt_key(code) else { return EventOutcome::Idle };
+    // B: the same switch the row's toggle flips, through the same store
+    // write, so the key and the click cannot disagree.
+    if key == BtKey::Radio {
+        commit_bool(state, Field::BluetoothRadio, radio_off(state));
+        return EventOutcome::Repaint;
+    }
+    // With the switch off the radio is down: a scan or a pairing asked
+    // then would be told yes and never happen.
+    if matches!(key, BtKey::Scan | BtKey::Pair) && radio_off(state) {
+        state.bt.notice = Some(SWITCHED_OFF);
+        return EventOutcome::Repaint;
+    }
     match act(&mut state.bt, key) {
         Step::Close => return EventOutcome::Close,
         Step::NextSection => next_section(state),
@@ -44,3 +60,6 @@ pub(super) fn pick_device(state: &mut State, i: usize) -> EventOutcome {
     state.bt.cursor = i;
     EventOutcome::Repaint
 }
+
+/// Said for S or P while the Bluetooth switch is off.
+pub const SWITCHED_OFF: &str = "Bluetooth is off. Turn it on first";

@@ -35,6 +35,8 @@ pub fn act(p: &mut Panel, key: BtKey) -> Step {
         BtKey::Close => return Step::Close,
         BtKey::NextSection => return Step::NextSection,
         BtKey::PrevSection => return Step::PrevSection,
+        // The switch is a stored setting, not the service's (`on_event_bt`).
+        BtKey::Radio => return Step::Nothing,
         BtKey::Up => p.cursor = p.cursor.saturating_sub(1),
         BtKey::Down if p.cursor + 1 < p.bond_count => p.cursor += 1,
         BtKey::Down => {}

@@ -25,6 +25,7 @@
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_PAGE_DOWN};
 use nonos_bt_proto::ops::{E_BUSY, E_OK, IDLE, OP_FORGET, OP_SCAN, SCANNING, SECURING};
 use nonos_bt_proto::{Asked, Failed, Health, Link, VERSION};
+use nonos_policy_proto::Field;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::text_scale;
@@ -33,19 +34,20 @@ use settings_screen_proofs::bluetooth::panel::{failed_line, status, Reach, Reque
 use settings_screen_proofs::settings::schema::rows::BtLive;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::wifi::refusal::{RADIO_OFF, SWITCH_OFF};
-use settings_screen_proofs::settings::state::State;
-use settings_screen_proofs::settings::ui::live_bt::bt;
+use settings_screen_proofs::settings::state::{store_value, FieldValue, State};
+use settings_screen_proofs::settings::ui::live_bt::{bt, bt_pill, RADIO_OFF as BT_RADIO_OFF};
 use settings_screen_proofs::settings::ui::note_wrap::note_w;
 use settings_screen_proofs::settings::ui::valbuf::ValBuf;
 
 use crate::golden::check;
 use crate::power::{general, key, shot};
 
-/// The Bluetooth page with a controller up, a pairing window open, and the
-/// link at `state` with `flags`.
+/// The Bluetooth page with the switch on, a controller up, a pairing window
+/// open, and the link at `state` with `flags`.
 fn bluetooth(step: u8, state: u8, flags: u8) -> State {
     let mut s = general(step);
     s.section = Section::Bluetooth;
+    store_value(&mut s, Field::BluetoothRadio, FieldValue::Bool(true));
     s.bt.reach = Reach::Answered;
     s.bt.health = Some(Health { version: VERSION, controller: true });
     s.bt.link = Some(Link { state, flags: flags | Link::WINDOW | Link::SCANNING, place: 0 });
@@ -131,16 +133,43 @@ fn last_action_reads_what_came_of_it() {
     assert_eq!(read(&s), "Forgotten. Pair it again to use it");
 }
 
+/// The Bluetooth switch off: the controller row says the radio is down and
+/// sent nothing, whatever the service last said, and the badge reads Off.
+fn the_switch_off_reads_on_every_row() {
+    let read = |s: &State, which: BtLive| {
+        let mut b = ValBuf::new();
+        bt(&mut b, s, which);
+        String::from(b.as_str())
+    };
+    let mut s = bluetooth(1, SCANNING, 0);
+    assert_eq!(read(&s, BtLive::Controller), "Controller ready");
+    assert_eq!(bt_pill(&s).0.as_str(), "On");
+    store_value(&mut s, Field::BluetoothRadio, FieldValue::Bool(false));
+    assert_eq!(read(&s, BtLive::Controller), BT_RADIO_OFF);
+    assert_eq!(read(&s, BtLive::Status), "Off");
+    assert_eq!(bt_pill(&s).0.as_str(), "Off");
+    for k in [b's', b'p'] {
+        s.bt.notice = None;
+        key(&mut s, u32::from(k));
+        assert_eq!(read(&s, BtLive::Notice), "Bluetooth is off. Turn it on first");
+    }
+    let w = text::width(BT_RADIO_OFF, scale().font(TextRole::Body.px()));
+    assert!(w <= note_w(s.win_w) / 2, "{BT_RADIO_OFF:?} is {w} px");
+}
+
 /// Held in the Power test: the text size is one setting for the process.
 pub fn pairing_by_keyboard_matches_its_goldens() {
     last_action_reads_what_came_of_it();
     failure_lines_fit();
     radio_off_lines_fit();
+    the_switch_off_reads_on_every_row();
     check("settings_bt_typing_largest", &shot(&typing(text_scale::step_count() - 1)));
     check("settings_bt_lost_usual", &shot(&lost(1)));
     let mut off = bluetooth(1, IDLE, 0);
     off.bt.link = Some(Link { state: IDLE, flags: 0, place: 0 });
     check("settings_bt_off_usual", &shot(&off));
+    store_value(&mut off, Field::BluetoothRadio, FieldValue::Bool(false));
+    check("settings_bt_radio_off_usual", &shot(&off));
     let mut confirm = bluetooth(1, SECURING, Link::WAITING);
     assert!(confirm.bt.took_asked(&Asked::Confirm(271_828).write()));
     key(&mut confirm, KEY_PAGE_DOWN);

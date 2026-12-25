@@ -20,6 +20,7 @@ pub fn note(field: Field) -> Option<&'static str> {
     Some(match field {
         Field::NotificationsEnabled => "News from apps. Warnings and errors always show.",
         Field::WifiRadio => "Scan for and join wireless networks.",
+        Field::BluetoothRadio => "Off resets the radio and sends it nothing. B switches it.",
         Field::Timezone => "Hours from UTC, used by the menu bar clock.",
         Field::MouseSensitivity => "Scales mouse movement only.",
         Field::Persistent => "Files and installed apps are kept between boots.",

@@ -27,6 +27,8 @@ pub enum BtKey {
     PrevSection,
     Up,
     Down,
+    /// The Bluetooth switch: the radio on or off.
+    Radio,
     /// Scanning on or off.
     Scan,
     /// Let one new device pair.
@@ -55,6 +57,7 @@ pub fn bt_key(code: u32) -> Option<BtKey> {
             Ok(b']') => BtKey::NextSection,
             Ok(b'[') => BtKey::PrevSection,
             Ok(d @ b'0'..=b'9') => BtKey::Digit(d),
+            Ok(b'b') => BtKey::Radio,
             Ok(b's') => BtKey::Scan,
             Ok(b'p') => BtKey::Pair,
             Ok(b'f') => BtKey::Forget,
