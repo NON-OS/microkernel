@@ -48,6 +48,8 @@ pub mod note_wrap;
 pub mod results;
 #[path = "../../capsule_settings/src/settings/ui/results_geom.rs"]
 pub mod results_geom;
+#[path = "settings_row.rs"]
+pub mod row;
 #[path = "../../capsule_settings/src/settings/ui/target.rs"]
 pub mod target;
 // The value buffer is mounted once, under `text`, and named here too.
