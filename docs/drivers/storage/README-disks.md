@@ -34,7 +34,7 @@ flowchart TD
     Plan -->|no| Next
 ```
 
-The first disk that passes is kept for the rest of the boot. A driver that cannot answer yet stops the search instead of letting a later disk win, so reads and writes never split across two disks ([`src/hardware/block_device/select.rs:65-76`](../../../src/hardware/block_device/select.rs#L65-L76 "Refused"), `Found::Refused`). The disk plan sits at `PLAN_LBA`, 120 MiB in ([`src/fs/blockfs_volume/plan_types.rs:37-39`](../../../src/fs/blockfs_volume/plan_types.rs#L37-L39 "PLAN_LBA"), `PLAN_LBA`).
+The first disk that passes is kept for the rest of the boot. A driver that cannot answer yet stops the search instead of letting a later disk win, so reads and writes never split across two disks ([`src/hardware/block_device/found.rs:31`](../../../src/hardware/block_device/found.rs#L31 "Refused"), `Found::Refused`). The disk plan sits at `PLAN_LBA`, 120 MiB in ([`src/fs/blockfs_volume/plan_types.rs:37-39`](../../../src/fs/blockfs_volume/plan_types.rs#L37-L39 "PLAN_LBA"), `PLAN_LBA`).
 
 Until a disk is kept, and for as long as the kept disk is a USB stick, a read that the copy the loader holds in memory can answer is answered from that copy ([`src/hardware/block_device/read.rs:36-52`](../../../src/hardware/block_device/read.rs#L36-L52 "copy_answers"), `copy_answers`). The copy holds the sector of the live plan and the model files it names, in at most 31 ranges ([`src/hardware/block_device/mirror/record.rs:20-21`](../../../src/hardware/block_device/mirror/record.rs#L20-L21 "EXTENTS"), `EXTENTS`). So a live boot opens its volume even from a stick no kernel driver serves.
 

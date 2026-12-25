@@ -35,7 +35,7 @@ The code behind [First boot](first-boot.md), section by section.
   - The installer adds the marker beside the answers: `carry`, [`userland/nonos_disk/src/carry/setup.rs:42-49`](../../userland/nonos_disk/src/carry/setup.rs#L42-L49 "carry").
   - The paths: `ANSWERS_PATH` and `DONE_PATH`, [`userland/policy_proto/src/setup_record/layout.rs:38-39`](../../userland/policy_proto/src/setup_record/layout.rs#L38-L39 "DONE_PATH"); `CONSENT_PATH`, [`userland/policy_proto/src/setup_record/consent.rs:22`](../../userland/policy_proto/src/setup_record/consent.rs#L22 "CONSENT_PATH"); asking again, [`userland/capsule_setup_wizard/src/consent/again.rs`](../../userland/capsule_setup_wizard/src/consent/again.rs); `PATH`, [`userland/nonos_wifi_client/src/saved/file.rs:21`](../../userland/nonos_wifi_client/src/saved/file.rs#L21 "PATH").
   - Answers first, marker last, in the one mode that would keep them on this disk, USB live: `save`, [`userland/capsule_setup_wizard/src/keep/save.rs:37-52`](../../userland/capsule_setup_wizard/src/keep/save.rs#L37-L52 "DONE_PATH").
-  - The store written as it is: `block_device::write`, [`src/syscall/microkernel/store_write.rs:54`](../../src/syscall/microkernel/store_write.rs#L54 "write").
+  - The store written as it is: `block_device::write`, [`src/syscall/microkernel/store_write.rs:57`](../../src/syscall/microkernel/store_write.rs#L57 "write").
 - When setup cannot start
   - The 30-second wait and the `[SETUP] not started:` line: `STORE_WAIT_MS` and `say`, [`userland/capsule_setup_wizard/src/keep/skip.rs:29-31`](../../userland/capsule_setup_wizard/src/keep/skip.rs#L29-L31 "STORE_WAIT_MS").
 - After setup

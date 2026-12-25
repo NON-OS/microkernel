@@ -16,7 +16,7 @@ platform figures (boot, install, network, storage) are in
   carries it prints them.
 - A run under TCG, or one whose line does not come, is not a record.
 - The City figures run over the 16-agent recorded log, after `--warm`
-  seconds (120, [__main__.py](../../tools/nonos_city_gate/__main__.py#L57 "--warm")), so every look draws the same city.
+  seconds (120, [`tools/nonos_city_gate/__main__.py:58`](../../tools/nonos_city_gate/__main__.py#L58 "--warm")), so every look draws the same city.
 
 ## Records
 
@@ -75,10 +75,10 @@ so a p99 past its target names whether the look, the grade, or the rest of
 the paint (the HUD, the display, time descheduled) took it.
 
 **The City at 4K 60.** The frame rate gate takes two `[CITY-FT]` lines ([frametime.rs](../../userland/capsule_city/src/city/frametime.rs#L78 "CITY-FT"))
-`--window` seconds (300, [__main__.py](../../tools/nonos_city_gate/__main__.py#L58 "--window")) apart and gives paints per second by the clock of
+`--window` seconds (300, [`tools/nonos_city_gate/__main__.py:59`](../../tools/nonos_city_gate/__main__.py#L59 "--window")) apart and gives paints per second by the clock of
 the City and shown per second by the wall; the record is shown per second.
 The heap figure is the largest `heap_mapped_kb` any `[CITY-SLOW]` line of
-the run gives. The host test `heap_4k` ([`userland/city_proofs/tests/frames/main.rs:45`](../../userland/city_proofs/tests/frames/main.rs#L45 "heap_4k")) holds the
+the run gives. The host test `heap_4k` ([`userland/city_proofs/tests/frames/main.rs:46`](../../userland/city_proofs/tests/frames/main.rs#L46 "heap_4k")) holds the
 same bound on every look at 3840x2160 without a boot; a refused heap growth
 says itself on the log as `[HEAP] refused` with the largest free block.
 

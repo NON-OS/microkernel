@@ -46,7 +46,7 @@ The code behind [Install to disk](install-to-disk.md) and
   - The files of the ESP: `tree`, [`userland/nonos_disk/src/image/nonos.rs:55-69`](../../userland/nonos_disk/src/image/nonos.rs#L55-L69 "tree").
   - Loader and kernel read back from the kernel: `mk_install_source`, [`userland/capsule_install/src/install/source/load.rs:99-104`](../../userland/capsule_install/src/install/source/load.rs#L99-L104 "mk_install_source").
   - What the store carries, in order: `gather` and `linux_data`, [`userland/nonos_disk/src/carry/gather.rs:96-105`](../../userland/nonos_disk/src/carry/gather.rs#L96-L105 "linux_data").
-  - The store written as given: `block_device::write_store`, [`src/syscall/microkernel/store_write.rs:67`](../../src/syscall/microkernel/store_write.rs#L67 "write_store").
+  - The store written as given: `block_device::write_store`, [`src/syscall/microkernel/store_write.rs:74`](../../src/syscall/microkernel/store_write.rs#L74 "write_store").
   - Key header cleared, header ring zeroed: `state_jobs`, [`userland/nonos_disk/src/session/queue_state.rs:35-55`](../../userland/nonos_disk/src/session/queue_state.rs#L35-L55 "state_jobs").
   - The order of the writes: `queue`, [`userland/nonos_disk/src/session/queue.rs:60-78`](../../userland/nonos_disk/src/session/queue.rs#L60-L78 "queue").
 - What an update writes
@@ -61,7 +61,7 @@ The code behind [Install to disk](install-to-disk.md) and
   - The write time on Done: `seconds`, [`userland/capsule_install/src/install/ui/screens/done.rs:86`](../../userland/capsule_install/src/install/ui/screens/done.rs#L86 "seconds").
 - After the install
   - The fallback path: `tree`, [`userland/nonos_disk/src/image/nonos.rs:55-56`](../../userland/nonos_disk/src/image/nonos.rs#L55-L56 "tree").
-  - The disk the loader came from is kept, and no other in its place: `selected`, [`src/hardware/block_device/select.rs:40-75`](../../src/hardware/block_device/select.rs#L40-L75 "selected"), and `settle`, [`src/hardware/block_device/settle.rs:33-46`](../../src/hardware/block_device/settle.rs#L33-L46 "settle"), by the rule `other_disk`, [`src/hardware/block_device/other_disk.rs:46-54`](../../src/hardware/block_device/other_disk.rs#L46-L54 "other_disk").
+  - The disk the loader came from is kept, and no other in its place: `selected`, [`src/hardware/block_device/select.rs:33-45`](../../src/hardware/block_device/select.rs#L33-L45 "selected"), and `settle`, [`src/hardware/block_device/settle.rs:33-46`](../../src/hardware/block_device/settle.rs#L33-L46 "settle"), by the rule `other_disk`, [`src/hardware/block_device/other_disk.rs:46-54`](../../src/hardware/block_device/other_disk.rs#L46-L54 "other_disk").
   - Which disk started, on the boot menu: `classify`, [`nonos-bootloader/src/loader/file/device_kind.rs:41-55`](../../nonos-bootloader/src/loader/file/device_kind.rs#L41-L55 "classify"), shown by `boot_from` in [`nonos-bootloader/src/bootmenu/model.rs:74`](../../nonos-bootloader/src/bootmenu/model.rs#L74 "boot_from").
   - First boot keys and formats the volume: `derive_for_kernel` and `mount_or_format`, [`src/security/tpm/machine_key/kernel_label.rs:37-41`](../../src/security/tpm/machine_key/kernel_label.rs#L37-L41 "derive_for_kernel"), and `volume_sectors`, [`src/fs/blockfs_volume/mount_or_format.rs:69`](../../src/fs/blockfs_volume/mount_or_format.rs#L69 "volume_sectors").
   - The EIO line on the serial console: `errno`, [`src/syscall/microkernel/data/errno.rs:30-53`](../../src/syscall/microkernel/data/errno.rs#L30-L53 "errno").
