@@ -56,7 +56,7 @@ impl Network {
     pub fn absent(self) -> &'static str {
         match self {
             Network::Direct => {
-                "net.sockets is not running, so there is no direct network. Try again in a \
+                "The direct network is not running, so nothing was sent. Try again in a \
                  moment; if it keeps happening, restart this computer."
             }
             Network::Nym => {
