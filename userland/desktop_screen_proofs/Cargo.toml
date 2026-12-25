@@ -35,6 +35,17 @@ demo_screen_proofs = { path = "../demo_screen_proofs" }
 [dev-dependencies]
 nonos_inflate = { path = "../inflate" }
 nonos_libc = { package = "demo_screen_proofs_libc_shim", path = "../demo_screen_proofs/libc_shim" }
+# The toolkit watching the text it draws, for tests/cut_text.
+nonos_toolkit = { path = "../toolkit", default-features = false, features = ["text-watch"] }
+
+# The shell's dock and Launchpad (capsule_desktop_shell's `desktop-dock`),
+# off as the shell ships. Its lane runs tests/cut_text with the dock drawn;
+# the frames of the other tests are of the desktop without it.
+[features]
+desktop-dock = ["demo_screen_proofs/desktop-dock"]
+
+[package.metadata.nonos]
+feature-lanes = ["desktop-dock"]
 
 [[test]]
 name = "screens"

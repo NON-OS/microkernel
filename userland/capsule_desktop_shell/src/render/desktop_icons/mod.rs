@@ -20,7 +20,9 @@
 
 mod cell_rect;
 mod ghost;
+mod grid;
 mod hit;
+mod label;
 mod meta;
 mod metrics;
 mod paint;

@@ -47,6 +47,7 @@
  "userland/city_sense": "",
  "userland/demo_screen_proofs+desktop-dock": "--features desktop-dock",
  "userland/desktop_proofs+desktop-dock": "--features desktop-dock",
+ "userland/desktop_screen_proofs+desktop-dock": "--features desktop-dock",
  "userland/docs_core": "",
  "userland/inflate": "",
  "userland/installer_proofs+nonos-staged-load": "--features nonos-staged-load",

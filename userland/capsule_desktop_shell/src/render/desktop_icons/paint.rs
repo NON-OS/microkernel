@@ -17,22 +17,23 @@
 //! Draw each desktop entry: its mark, the centred name, and a dimmer line
 //! naming what the entry is.
 
-use super::cell_rect::cell_rect;
+use super::cell_rect::cell_rect_in;
+use super::grid::{room, GLYPH_GAP_LOGICAL};
+use super::label::shown;
 use super::meta::paint_meta;
 use super::metrics::icon;
 use super::rename::paint_rename;
-use super::tile::{fit_label, scrim};
+use super::tile::scrim;
 use crate::render::icons::draw_fs_icon;
 use crate::render::measure_aa::measure_aa;
 use crate::render::text_aa::text_aa;
 use crate::render::ui_font::{line_h, px, LABEL_PX};
 use crate::state::Context;
 
-const GLYPH_GAP_LOGICAL: u32 = 7;
-
 pub fn paint_desktop_icons(ctx: &Context) {
+    let cell = super::grid::cell(ctx);
     for (i, item) in ctx.desktop_items.iter().enumerate() {
-        let (cx, cy, cw, _) = cell_rect(ctx, i);
+        let (cx, cy, cw, _) = cell_rect_in(ctx, cell, i);
         let label_y = cy + icon() + px(GLYPH_GAP_LOGICAL);
         let renaming = ctx.desk_ui.rename == Some(i);
         if !renaming {
@@ -43,8 +44,8 @@ pub fn paint_desktop_icons(ctx: &Context) {
         if renaming {
             paint_rename(ctx, cx, cw, label_y);
         } else {
-            paint_label(ctx, &item.name, cx, cw, label_y);
-            paint_meta(ctx, item, cx, cw, label_y + line_h(LABEL_PX));
+            let lines = paint_label(ctx, &item.name, cx, cw, label_y);
+            paint_meta(ctx, item, cx, cw, label_y + lines * line_h(LABEL_PX));
         }
     }
 }
@@ -62,8 +63,13 @@ pub fn paint_drag_ghost(ctx: &Context) {
 }
 
 // The name, centred in the cell.
-fn paint_label(ctx: &Context, name: &str, cx: u32, cw: u32, label_y: u32) {
-    let shown = fit_label(name, cw);
-    let x = cx + cw.saturating_sub(measure_aa(shown, LABEL_PX)) / 2;
-    text_aa(ctx, x, label_y, shown, ctx.palette.text, LABEL_PX);
+/// The name's lines, each centred in the cell; how many.
+fn paint_label(ctx: &Context, name: &str, cx: u32, cw: u32, label_y: u32) -> u32 {
+    let lines = shown(name, room(cw));
+    for (i, line) in lines.iter().enumerate() {
+        let x = cx + cw.saturating_sub(measure_aa(line, LABEL_PX)) / 2;
+        let y = label_y + i as u32 * line_h(LABEL_PX);
+        text_aa(ctx, x, y, line, ctx.palette.text, LABEL_PX);
+    }
+    lines.len().max(1) as u32
 }

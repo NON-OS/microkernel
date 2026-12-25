@@ -16,12 +16,13 @@
 
 //! Index of the desktop item under a point, if any.
 
-use super::cell_rect::cell_rect;
+use super::cell_rect::cell_rect_in;
 use crate::state::Context;
 
 pub fn hit(ctx: &Context, px: u32, py: u32) -> Option<usize> {
+    let cell = super::grid::cell(ctx);
     (0..ctx.desktop_items.len()).find(|&i| {
-        let (x, y, w, h) = cell_rect(ctx, i);
+        let (x, y, w, h) = cell_rect_in(ctx, cell, i);
         px >= x && px < x + w && py >= y && py < y + h
     })
 }
