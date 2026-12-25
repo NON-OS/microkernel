@@ -26,7 +26,7 @@ use super::backend::Backend;
 use super::boot_keep::decide;
 use super::boot_loop::{walk, Outcome};
 use super::booted::partition;
-use super::kept::usable;
+use super::kept::{chosen, usable};
 
 /// The kept disk, or the boot disk kept now; None when the loader named no
 /// partition, the walk did not end at it, or it is failed for the boot.
@@ -38,5 +38,20 @@ pub fn boot_disk() -> Option<Backend> {
     match walk() {
         Outcome::Match(l) => decide(l).ok(),
         Outcome::Pending(_) | Outcome::Off(_) | Outcome::Caller(_) | Outcome::NoBootDisk(_) => None,
+    }
+}
+
+/// The disk NONOS runs from or may yet keep, for the installer to stay off
+/// (syscall/microkernel/install_source_records.rs), without keeping any:
+/// the kept disk, failed or not, else the disk the walk ends at, or the
+/// other NONOS disk a store write may keep. None while it cannot say.
+pub fn in_use_disk() -> Option<Backend> {
+    if let Some(b) = chosen() {
+        return Some(b);
+    }
+    match walk() {
+        Outcome::Match(l) => Some(l.0),
+        Outcome::NoBootDisk(other) => other.map(|l| l.0),
+        Outcome::Pending(_) | Outcome::Off(_) | Outcome::Caller(_) => None,
     }
 }

@@ -18,9 +18,9 @@
 //! so the boot disk rule never sees its reads. What keeps it off the disk
 //! NONOS runs from is the in-use record, beside the boot media checks of
 //! the survey and the write target, read out of the source here: the
-//! kernel names the kept disk even once it is failed for the boot, the
-//! survey withholds that disk before it reads a sector, and a write asks
-//! again before the first byte.
+//! kernel names the kept disk even once it is failed for the boot and
+//! keeps none to answer, the survey withholds that disk before it reads a
+//! sector, and a write asks again before the first byte.
 
 use crate::proofs_8::transport_takeover::text::{between, code};
 
@@ -33,7 +33,7 @@ const TARGET: &str = include_str!("../../../../nonos_blk_client/src/disks/target
 fn the_kernel_names_the_kept_disk_failed_or_not() {
     let in_use = between(RECORDS, "fn in_use(", "let code = match backend.kind() {");
     let want = "fn in_use(offset: u64, out_ptr: u64, out_len: u64) -> i64 { \
-                let Some(backend) = chosen().or_else(|| selected().ok()) else { return ERRNO_NOENT; };";
+                let Some(backend) = in_use_disk() else { return ERRNO_NOENT; };";
     assert_eq!(in_use, code(want), "a disk failed for the boot offered to the installer");
 }
 

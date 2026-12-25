@@ -23,9 +23,7 @@
 use super::errnos::{ERRNO_FAULT, ERRNO_NOENT};
 use super::install_source_in_use::{in_use_record, AHCI, NVME, USB_MSC, VIRTIO_BLK};
 use super::install_source_kinds::{KIND_IN_USE_DISK, KIND_KERNEL_APPROVAL};
-use crate::hardware::block_device::{
-    chosen, disk_record, disk_state, selected, Kind, KIND_DISK_STATE,
-};
+use crate::hardware::block_device::{disk_record, disk_state, in_use_disk, Kind, KIND_DISK_STATE};
 
 /// What `kind` serves when it is such a record, None when it is not one.
 pub(super) fn record(kind: u64, offset: u64, out_ptr: u64, out_len: u64) -> Option<i64> {
@@ -41,11 +39,12 @@ pub(super) fn record(kind: u64, offset: u64, out_ptr: u64, out_len: u64) -> Opti
 }
 
 /* A disk is chosen at the first read or write (select.rs), and an installer
- * opened before any must still learn it runs from its disk, so asking
- * chooses as a store write does. While a driver is still starting none is
- * kept, which is no such record. The block layer speaks to instance 0. */
+ * opened before any must still learn it runs from its disk, so asking walks
+ * as a store write does, but keeps nothing (block_device boot_pass.rs).
+ * While a driver is still starting it cannot say, which is no such record.
+ * The block layer speaks to instance 0. */
 fn in_use(offset: u64, out_ptr: u64, out_len: u64) -> i64 {
-    let Some(backend) = chosen().or_else(|| selected().ok()) else {
+    let Some(backend) = in_use_disk() else {
         return ERRNO_NOENT;
     };
     let code = match backend.kind() {

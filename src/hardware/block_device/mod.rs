@@ -82,7 +82,7 @@ pub mod wire;
 mod write;
 
 pub use backend::Backend;
-pub use boot_pass::boot_disk;
+pub use boot_pass::{boot_disk, in_use_disk};
 pub use capacity::capacity;
 pub use census::{census_close, census_departed, census_wait_over};
 pub use disk::LentRead;
