@@ -17,6 +17,7 @@
 pub mod apps;
 pub mod attention;
 pub mod brightness;
+pub mod canvas_follow;
 pub mod chrome;
 pub mod context;
 pub mod ctx;
