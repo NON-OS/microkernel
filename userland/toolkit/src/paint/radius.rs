@@ -51,7 +51,17 @@ pub fn coverage(px: u32, py: u32, w: u32, h: u32, r: u32) -> u32 {
     if dx == 0 || dy == 0 {
         return 255;
     }
-    let dist = isqrt(dx * dx + dy * dy);
+    // The root is taken only within a pixel of the curve: nearer the centre
+    // the pixel is whole, past the curve it is empty, and comparing squares
+    // says which (floor(sqrt(d)) < k exactly when d < k * k).
+    let (d2, edge) = (dx * dx + dy * dy, u64::from(r) * 256 + 128);
+    if edge > 255 && d2 < (edge - 255) * (edge - 255) {
+        return 255;
+    }
+    if d2 >= edge * edge {
+        return 0;
+    }
+    let dist = isqrt(d2);
     let v = (r * 256 + 128).saturating_sub(dist);
     if v > 255 {
         255
