@@ -57,7 +57,7 @@ def problem(step):
     kind, sep, arg = step.partition(":")
     if kind in ("wait", "pause"):
         return None if SECS.match(arg) else "not a number of seconds"
-    if kind == "upto":
+    if kind in ("upto", "ends"):
         texts, _, secs = arg.rpartition(":")
         ok = all(texts.split("|")) and SECS.match(secs)
         return None if ok else "not TEXT|TEXT:SECS"
@@ -146,7 +146,7 @@ class StepsFiles(unittest.TestCase):
                 continue
             with self.subTest(file=str(path.relative_to(ROOT))):
                 rest = ss[resumes[-1] + 1:]
-                self.assertTrue(any(s.startswith("until:SUMMARY") for s in rest), path)
+                self.assertTrue(any(s.startswith(("until:SUMMARY", "ends:SUMMARY")) for s in rest), path)
 
     def test_a_step_out_of_shape_is_caught(self):
         for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "then:", "click:middle", "type:\x01"):

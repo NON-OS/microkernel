@@ -128,6 +128,43 @@ def upto(serial, start, texts, secs):
         time.sleep(0.25)
 
 
+# Where the serial log stood when the last `upto` step began, by log: the
+# start of the last round, which an `ends:` step judges.
+ROUND = {}
+
+
+def first_line(seen, texts):
+    """The first line of `seen` that holds one of `texts`, and that text."""
+    for line in seen.splitlines():
+        hit = next((t for t in texts if t in line), None)
+        if hit is not None:
+            return hit, line.strip()
+    return None, None
+
+
+def ends(serial, start, texts, secs):
+    """How the last round ended, read from `start`: the first line said of
+    TEXTS and the text it holds, or (None, the last line of the log) once
+    SECS passed. Only the first text is a pass; a round that stopped with
+    another one is over, and waiting on for the first would wait for a
+    line no one is left to say."""
+    end, seen = time.time() + secs, ""
+    while True:
+        try:
+            with open(serial, "rb") as f:
+                f.seek(start if start <= os.path.getsize(serial) else 0)
+                seen = f.read().decode(errors="replace")
+        except FileNotFoundError:
+            pass
+        hit, line = first_line(seen, texts)
+        if hit is not None:
+            return hit, line
+        if time.time() >= end:
+            lines = seen.strip().splitlines()
+            return None, lines[-1].strip() if lines else "nothing"
+        time.sleep(0.25)
+
+
 def after(serial, text, secs):
     """TEXT once more than when the step began: a line every install says."""
     seen, end = count(serial, text), time.time() + secs
@@ -223,10 +260,22 @@ def run(q, s, out, serial, film=None):
             dump(q, out)
         return ok
     if kind == "upto":
+        ROUND[serial] = before
         texts, _, secs = arg.rpartition(":")
         hit = upto(serial, before, texts.split("|"), float(secs))
         print(f"  upto {texts!r}: {hit or 'none in ' + secs + ' s'}", flush=True)
         return True
+    if kind == "ends":
+        texts, _, secs = arg.rpartition(":")
+        want = texts.split("|")
+        hit, line = ends(serial, ROUND.get(serial, before), want, float(secs))
+        ok = hit == want[0]
+        why = "seen" if ok else f"NOT SEEN, the round ended on: {line}" if hit \
+            else f"NOT SEEN in {secs} s, the last line: {line}"
+        print(f"  ends {want[0]!r}: {why}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
     if kind == "after":
         timed = arg.rsplit(":", 1)[-1].isdigit()
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
