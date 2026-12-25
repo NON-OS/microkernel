@@ -48,6 +48,7 @@ pub mod output_rects;
 pub mod poll_rule;
 pub mod resize_rule;
 pub mod return_rule;
+pub mod safe_rule;
 pub mod scale_rule;
 pub mod screenshot_rule;
 pub mod srgb_rule;

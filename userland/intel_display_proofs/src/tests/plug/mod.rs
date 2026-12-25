@@ -22,4 +22,6 @@ mod midset_tests;
 mod pace_tests;
 pub mod plug_rig;
 mod pull_tests;
+mod safe_tests;
 mod still_tests;
+mod storm_tests;
