@@ -17,6 +17,7 @@
 use super::layer::Layer;
 use super::refused::Refused;
 use super::table::SceneTable;
+use super::watch::Watch;
 
 impl SceneTable {
     // A layer named by its owner, band and surface handle. An owner may hold
@@ -55,7 +56,9 @@ impl SceneTable {
         };
         let was = self.entries[at];
         let (stack, cursor, content) = (was.stack, was.cursor, was.content);
-        self.entries[at] = Layer { stack, cursor, content, ..layer };
+        let same = was.surface_handle == layer.surface_handle;
+        let watch = Watch::carried(was.watch, layer.watch.asked, same);
+        self.entries[at] = Layer { stack, cursor, content, watch, ..layer };
         Ok(Some(was))
     }
 }

@@ -75,6 +75,12 @@ Every app window has a title bar with its name at the left and three controls at
 
 A window that hangs, or takes every key, can always be ended: press `Ctrl+Alt+Esc` to bring Processes forward and end it there.
 
+A window that does not keep to the rules says so in its own frame. The compositor, not the app, draws a strip along the bottom of the window under a line in the warning colour, so the app's title bar and close button stay where they were and a window over it covers the strip as it covers the window (`draw`, [`userland/compositor/src/frame_pacer/window_note.rs:188-211`](../../userland/compositor/src/frame_pacer/window_note.rs#L188-L211 "draw")). Each of these has its own line (`due`, [`userland/compositor/src/state/scene/watch.rs:68-80`](../../userland/compositor/src/state/scene/watch.rs#L68-L80 "due")):
+
+- A window that asked to be bigger than the screen is shown cut to the screen, and gives the size it asked for and the size it is shown at.
+- A window that has drawn nothing for three seconds is a plain panel that says so and names `Ctrl+Alt+Esc`, instead of an empty place that takes clicks.
+- An app that sends updates faster than the screen can show them is drawn whole once a frame. What it sends past its share is answered at once, so every other window keeps answering in the same frame, and nothing it drew is missing from the screen (`commit`, [`userland/compositor/src/state/flood.rs:67-84`](../../userland/compositor/src/state/flood.rs#L67-L84 "commit")).
+
 ## Apps that ship
 
 These are the apps the shell opens, in the order of its table ([`userland/capsule_desktop_shell/src/state/apps/table.rs:23`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L23 "LAUNCHER_APPS")):

@@ -35,6 +35,7 @@ impl SceneTable {
         let l = self.entries.iter_mut().find(mine)?;
         let was = *l;
         l.content = if h == 0 { Content::default() } else { content };
+        l.watch.drawn |= h != 0;
         Some(was)
     }
 

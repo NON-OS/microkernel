@@ -20,6 +20,7 @@ mod drop_layer;
 mod drop_surface;
 mod layer;
 mod layers;
+mod look;
 mod new;
 mod raise;
 mod reap_unattachable;
@@ -31,7 +32,9 @@ mod snapshot;
 mod submit;
 mod submit_keyed;
 mod table;
+pub mod watch;
 
 pub use layer::{Content, Layer, MAX_LAYERS_PER_OWNER};
 pub use refused::Refused;
 pub use table::SceneTable;
+pub use watch::{Watch, BLANK, FLOOD, HUGE};
