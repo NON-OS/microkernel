@@ -73,6 +73,10 @@ void fake_console(int tty, const char *input, size_t len);
 extern char fake_stdout[4096];
 extern size_t fake_stdout_len;
 extern int fake_con_full;
+/* MK_YIELD traps, and the __nonos_sleep_ms calls with the ms they asked
+ * for in all: what a caller does while it waits. */
+extern int fake_yields, fake_sleeps;
+extern unsigned long fake_slept_ms;
 
 /* The child MkProcSpawn starts. The test sets what it will write
  * (output, NUL-separated pieces, one per MkProcOutput), whether it is

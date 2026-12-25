@@ -7,6 +7,13 @@ CONSOLE_REVERTS = {
     "console-wait": ("console_full_waits", "tests", [
         (CONSOLE, "\t\tif (r == -EAGAIN && !nonblock) {\n", "\t\tif (0) {\n"),
     ]),
+    "console-sleeps": ("console_full_waits", "tests", [
+        (CONSOLE, "\t\t\t__nonos_sleep_ms(ms);\n\t\t\tif (ms < 10) ms++;\n",
+         "\t\t\t__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);\n"),
+    ]),
+    "console-backoff": ("console_full_waits", "tests", [
+        (CONSOLE, "\t\t\tif (ms < 10) ms++;\n", ""),
+    ]),
     "console-nonblock": ("console_nonblock", "tests", [
         (CONSOLE, "\t\tif (r == -EAGAIN && !nonblock) {\n", "\t\tif (r == -EAGAIN) {\n"),
     ]),

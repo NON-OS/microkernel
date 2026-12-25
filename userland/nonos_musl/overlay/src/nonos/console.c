@@ -20,11 +20,15 @@ hidden long __nonos_console_write(const void *buf, size_t len, int nonblock)
 {
 	const unsigned char *p = buf;
 	size_t done = 0;
+	unsigned long ms = 1;
 	while (done < len) {
 		size_t n = len - done > MSOW_CHUNK ? MSOW_CHUNK : len - done;
 		long r = __nonos_trap(MK_STDOUT_WRITE, (long)(p + done), n, 0, 0, 0, 0);
+		/* A full output is slept out, 1 ms more each time up to 10, so the
+		 * reader gets the core even when nothing else is runnable. */
 		if (r == -EAGAIN && !nonblock) {
-			__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);
+			__nonos_sleep_ms(ms);
+			if (ms < 10) ms++;
 			continue;
 		}
 		if (r < 0) return done ? (long)done : r == -EAGAIN || r == -EPIPE ? r : -EIO;
