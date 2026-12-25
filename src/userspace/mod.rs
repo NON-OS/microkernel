@@ -48,6 +48,7 @@ pub mod capsule_desktop_shell;
 pub mod capsule_driver_i2c_hid;
 pub mod capsule_driver_usb_hid;
 pub mod capsule_driver_usb_msc;
+pub mod capsule_drives;
 pub mod capsule_go_proof;
 pub mod capsule_go_tests;
 pub mod capsule_image_codec;

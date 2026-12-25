@@ -36,6 +36,8 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("compositor", "systems.nonos.compositor"),
     ("crypto_pool", "systems.nonos.crypto"),
     ("desktop_shell", "systems.nonos.desktop_shell"),
+    // The drive service (nonos-capsule-drives), in a development image.
+    ("drives", "systems.nonos.drives"),
     ("engine.tide", "systems.nonos.tide"),
     ("entropy_pool", "systems.nonos.entropy"),
     ("image_codec", "systems.nonos.image_codec"),

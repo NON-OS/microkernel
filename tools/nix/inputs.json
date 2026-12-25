@@ -4700,6 +4700,21 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_drives": {
+  "exclude": [
+   "userland/nonos_foreign_fs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_drives",
+   "userland/libc",
+   "userland/nonos_drives",
+   "userland/nonos_foreign_fs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_echo": {
   "exclude": [],
   "include": [

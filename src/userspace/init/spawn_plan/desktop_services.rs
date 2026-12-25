@@ -25,6 +25,7 @@ pub(super) fn spawn() {
     spawn_clipboard();
     super::engine::spawn();
     super::user_files::spawn();
+    super::drives::spawn();
     spawn_attest();
     spawn_installer();
     super::payment::spawn();

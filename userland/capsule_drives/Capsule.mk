@@ -13,6 +13,9 @@ CAPSULE_REPLY_ENDPOINT   := reply:4457:endpoint.drives.reply
 # No Debug: the service logs nothing of what a stick holds.
 CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_drives
+# A development capsule: no make lane signs it; the seal enrols it only for
+# a development image that names nonos-capsule-drives.
+CAPSULE_DEV_ONLY         := 1
 
 CAPSULE_IPC_PEERS        := app.file_manager
 CAPSULE_LABEL            := USB drives
