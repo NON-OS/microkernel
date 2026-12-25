@@ -46,7 +46,13 @@
     },
     {
       "crate": "userland/tls_proofs",
-      "target": "tls_record"
+      "target": "tls_record",
+      "seed": true
+    },
+    {
+      "crate": "userland/tls_proofs",
+      "target": "tls_flight",
+      "seed": true
     },
     {
       "crate": "userland/tls_proofs",

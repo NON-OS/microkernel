@@ -13,6 +13,12 @@ step, HelloRetryRequest, the P-256 share, the flight order (one Certificate,
 none after CertificateVerify), the certificate message and SPKI parsing, the
 chain walk length, authority, validity and name rules (forged names
 included), the record size limits, alerts, and application data reads.
+`src/tests/hostile_flight.rs` replays 37 hostile flights that
+`src/hostile_flight.rs` seals under real handshake keys (overlong
+extensions and lengths, DER nested wrongly or too deep, messages out of
+order, records cut, flipped or of one byte): each ends as
+`src/fixtures/hostile.txt` lists beside its bytes, none verifies, and a read holds a
+bounded peak.
 
 Run: `cd userland/tls_proofs && cargo test --release`. `nix flake check` runs it
 as `proofs-tls_proofs` (`tools/nix/checks.nix`), and `.github/workflows/fuzz.yml`
