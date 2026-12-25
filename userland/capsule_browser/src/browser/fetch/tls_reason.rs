@@ -38,6 +38,11 @@ pub fn reason(job: &Fetch) -> String {
     }
 }
 
+/// What a page refused because this machine's clock is not set says: the
+/// certificate cannot be checked, and what to do. The page is refused all
+/// the same.
+pub const CLOCK_NOT_SET: &str = "This computer's clock is not set, so the site's certificate cannot be checked. Set the date and time in Settings, then try again.";
+
 /*
  * Each sentence says what was found and then what it means for the reader,
  * so a status line cut short still carries the finding. The certificate ones
@@ -51,9 +56,7 @@ pub fn sentence(why: TlsWhy, host: &str) -> String {
         TlsWhy::Tls12Only => String::from(
             "This site only speaks TLS 1.2, which this browser does not support yet.",
         ),
-        TlsWhy::Clock(0) => {
-            String::from("The clock isn't set, so this site can't be checked.")
-        }
+        TlsWhy::Clock(0) => String::from(CLOCK_NOT_SET),
         TlsWhy::Clock(now) => alloc::format!(
             "The clock is wrong ({}, before this browser was made), so this site can't be checked.",
             clock(now)
