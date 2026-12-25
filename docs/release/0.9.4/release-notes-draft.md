@@ -124,11 +124,31 @@ this page yet.
 | Use git with credentials the keyring holds | not booted |
 | Be told in the terminal what a development app was refused, and how to allow it | not booted |
 
+## What was tested and how
+
+What has been checked on the 0.9.4 code without booting it, drawn only from
+what is on main. None of it is a booted run: every line below reads not
+booted, and a line counts as booted only once its row passes on the one
+test image ([what still needs a booted run](booted-run-list.md)).
+
+| What was checked | How | Booted |
+|---|---|---|
+| Each change to main, before it lands | the static checks and the tests of every proof crate the change reaches, built and run on a host machine (`nonos-ci/local-checks.sh`); 284 proof crates in the tree, and a nightly run takes every one (`.github/workflows/ci-proofs-all.yml`) | not booted |
+| Parsers of untrusted bytes and device boundaries | 436 fuzz targets named in `fuzz/targets.json`, 408 of them fuzzed each night for 30 minutes and 28 left out of the nightly run ([the fuzz targets](../../../fuzz/README.md)) | not booted |
+| Hostile USB devices | 43 broken or hostile USB configurations walked through the stick, keyboard, hub, camera, network and host controller drivers on the host: none panics or hangs, and the stick driver takes only the two sound sticks | not booted |
+| The kernel and 13 capsules built twice | from one clean checkout on one build machine, every file the same ([reproducibility](reproducibility.md)) | not booted |
+| 24 host crates built twice with their test programs, and 10 of them again after their changes | every file the same ([reproducibility](reproducibility.md)) | not booted |
+| The whole image built twice | not shown yet: the last two builds compared differed in 136 bytes, and both causes are fixed since but not built twice again ([reproducibility](reproducibility.md)) | not booted |
+| The bill of materials | each fetched source holds one sha256 wherever it is pinned, and names its licence (`tools/nonos_sbom`) | not booted |
+| The size of each program the test image carries | measured on the host, not booted (`tools/nonos_test_image/store-sizes.txt`) | not booted |
+
 ## Known limits
 
 - With a second display connected, the full-screen button of a window
   covers both displays.
 - If firmware tables fail to load, nothing on screen says so yet.
+- An unsupported USB device shows no message yet: the drive service does
+  not learn that the stick driver refused it, so Files shows nothing.
 - The machine cannot sleep to memory and wake again: there is no suspend
   ([platform rulings](../../hardware/platform-rulings.md)).
 - When a Nym exit goes silent after a page was asked for, the browser does
