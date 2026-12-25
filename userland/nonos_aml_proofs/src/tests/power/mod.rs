@@ -26,6 +26,7 @@ mod battery_text;
 mod charger_tests;
 mod declared_tests;
 mod dying_tests;
+mod endless_tests;
 mod full_tests;
 #[path = "../../../../capsule_acpi/src/power/heat.rs"]
 mod heat;

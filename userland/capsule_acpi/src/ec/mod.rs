@@ -23,7 +23,7 @@ mod serve;
 mod state;
 
 pub use find::find;
-pub(crate) use off_words::EVAL_STOPPED;
+pub(crate) use off_words::{EVAL_STOPPED, READ_STOPPED};
 pub use retry::retry;
 pub use serve::{say_off, say_timeout, serve};
 pub use state::Ec;
