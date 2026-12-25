@@ -33,8 +33,14 @@ fn every_default() -> impl Iterator<Item = Option<u8>> {
 fn an_app_route_wins_over_every_default() {
     let routes = with_route(with_route(ALL_DEFAULT, BROWSER, TOR), WALLET, NYM);
     for d in every_default() {
-        assert_eq!(choice_for(d, Some(routes), b"app.browser"), Chosen { choice: Choice::Tor, how: How::Stored });
-        assert_eq!(choice_for(d, Some(routes), b"app.nonos_wallet"), Chosen { choice: Choice::Nym, how: How::Stored });
+        assert_eq!(
+            choice_for(d, Some(routes), b"app.browser"),
+            Chosen { choice: Choice::Tor, how: How::Stored }
+        );
+        assert_eq!(
+            choice_for(d, Some(routes), b"app.nonos_wallet"),
+            Chosen { choice: Choice::Nym, how: How::Stored }
+        );
     }
 }
 
@@ -55,5 +61,35 @@ fn an_app_route_is_never_direct() {
             let got = choice_for(d, Some(routes), b"app.browser");
             assert!(!got.choice.is_direct() || d == Some(route::DIRECT), "{routes:#x} {d:?}");
         }
+    }
+}
+
+const CONNECT: &str =
+    include_str!("../../capsule_net_sockets/src/server/handlers/connect/tunnel_connect.rs");
+const APP_ROUTE: &str = include_str!("../../capsule_net_sockets/src/server/handlers/app_route.rs");
+const READ: &str = include_str!("../../route_choice/src/read.rs");
+
+/* A route changed in Settings is the one the app's next connection takes:
+ * each connect asks for it afresh, of the store, and nothing on the way
+ * keeps one from before. */
+#[test]
+fn a_changed_route_is_taken_at_the_next_connection() {
+    let before = with_route(ALL_DEFAULT, BROWSER, TOR);
+    let after = with_route(before, BROWSER, NYM);
+    let stored = Some(route::TOR);
+    assert_eq!(choice_for(stored, Some(before), b"app.browser").choice, Choice::Tor);
+    assert_eq!(choice_for(stored, Some(after), b"app.browser").choice, Choice::Nym);
+    assert_eq!(choice_for(stored, Some(ALL_DEFAULT), b"app.browser"), choice(stored));
+    let body = &CONNECT[CONNECT.find("pub fn tunnel_connect(").expect("the connect")..];
+    assert!(
+        body.contains("let route = Route::for_choice(super::super::app_route::chosen_for(pid));")
+    );
+    assert!(APP_ROUTE.contains("Some(service) => nonos_route_choice::read_for(service),"));
+    let at = READ.find("pub fn read_for(").expect("read_for");
+    let read_for = &READ[at..at + READ[at..].find("\n}\n").expect("end")];
+    assert!(read_for.contains("let port = nonos_policy_client::lookup();"), "asked of the store");
+    assert!(read_for.contains("get_u64(p, Field::AppRoutes)"), "the routes as they are now");
+    for kept in [CONNECT, APP_ROUTE, READ] {
+        assert!(!kept.contains("static ") && !kept.contains("Mutex"), "no route kept");
     }
 }

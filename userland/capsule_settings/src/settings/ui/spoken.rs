@@ -25,11 +25,9 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::log_line::{say as log, Line};
-use nonos_policy_proto::apps::routes::{route_of, LABELS};
 use nonos_policy_proto::apps::OPTIONAL;
 use nonos_policy_proto::{kind_of, label_of, Field, KIND_BOOL, KIND_STR};
 
-use crate::settings::event::app_route::routes;
 use crate::settings::schema::rows::{Live, Row, Tone};
 use crate::settings::schema::{blocks_for, field_count, read_only, Slot};
 use crate::settings::state::route_offer::route_taken;
@@ -108,8 +106,8 @@ fn field_words(state: &State, f: Field) -> String {
 
 fn app_line(state: &State, i: u8) -> String {
     let Some(app) = OPTIONAL.get(i as usize) else { return String::new() };
-    let route = routes(state).map_or(UNREAD, |r| as_str(LABELS[route_of(r, app.bit) as usize]));
-    format!("{}: {route}", as_str(app.name))
+    let route = super::app_route_row::route_words(state, app.bit);
+    format!("{}: {}", as_str(app.name), route.as_deref().unwrap_or(UNREAD))
 }
 
 /// The control under the cursor: what it is and its state, the keys that
