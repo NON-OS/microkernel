@@ -40,6 +40,7 @@ fn each_failure_is_said_as_itself_after_one_ask_of_net_dns() {
         (Resolved::Refused, "dns refused", "refused or failed the request"),
         (Resolved::BadAnswer, "dns bad answer", "an answer that failed its check"),
         (Resolved::Unavailable, "dns not running", "Name lookup is not running"),
+        (Resolved::NoResolver, "dns no resolver", "has not named a DNS server"),
     ];
     for (found, code, plain) in cases {
         let (error, resolves, connects) = ends(found, false);
@@ -76,6 +77,9 @@ fn net_dns_is_read_as_it_answers_and_is_the_only_resolver() {
     assert!(resolve.contains("const RESOLVE_MS: u64 = 4000;"), "longer than net.dns's 3 s");
     assert!(errno.contains("pub const E_BAD_ANSWER: u16 = 13;"));
     assert!(resolve.contains("const BAD_ANSWER: u16 = 13;"));
+    assert!(errno.contains("pub const E_NO_RESOLVER: u16 = 14;"));
+    assert!(resolve.contains("const NO_RESOLVER: u16 = 14;"));
+    assert!(resolve.contains("Err(Fault::Status(NO_RESOLVER)) => Resolved::NoResolver,"));
     assert!(resolve.contains(
         "Err(Fault::Status(BAD_ANSWER) | Fault::Garbled) | Ok(_) => Resolved::BadAnswer,"
     ));

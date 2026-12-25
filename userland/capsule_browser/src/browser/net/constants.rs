@@ -19,7 +19,6 @@ pub const OP_SOCKET: u16 = 2;
 pub const OP_SEND: u16 = 7;
 pub const OP_RECV: u16 = 8;
 pub const OP_CLOSE: u16 = 9;
-pub const OP_CONNECT_HOST: u16 = 12;
 pub const OP_POLL: u16 = 13;
 pub const OP_CONNECT_NB: u16 = 14;
 pub const SOCKET_FAMILY_IP4: u16 = 4;

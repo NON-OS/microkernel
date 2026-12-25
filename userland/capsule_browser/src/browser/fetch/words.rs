@@ -63,6 +63,11 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             "The name lookup for {host} came back with an answer that failed its check, so \
              nothing was sent to it. Try again later."
         ),
+        "dns no resolver" => format!(
+            "This network has not named a DNS server, so {host} was not looked up and nothing \
+             was sent. Reconnect to the network, or choose Nym or Tor, which look names up at \
+             their exit."
+        ),
         "dns not running" => format!(
             "Name lookup is not running on this computer, so {host} was not looked up and \
              nothing was sent. Restart this computer if it keeps happening."
