@@ -27,6 +27,12 @@ pub trait SurfaceKernel {
     /// Drop this process view of and reference to `handle`; false when the
     /// kernel refused.
     fn release(&mut self, handle: u64) -> bool;
+    /// Whether the last `attach` that answered `None` was turned down for
+    /// want of memory, the kernel's table of surfaces full or the map into
+    /// this process refused, and not because the surface is gone.
+    fn short_of_memory(&self) -> bool {
+        false
+    }
 }
 
 /// What a lookup found.
@@ -43,4 +49,7 @@ pub enum Attached {
     /// Every slot holds a surface a layer of the scene is drawn from, so
     /// this one was not mapped: nothing is mapped that is not tracked.
     NoRoom,
+    /// The kernel had no memory to map it now. The window is not gone: it
+    /// waits, is said to wait (short_note.rs), and is drawn once it maps.
+    Short,
 }

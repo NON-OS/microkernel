@@ -55,7 +55,7 @@ pub fn visible_layers(
     // MAX_ATTACH layers never asks for).
     let mut attached = [0u64; MAX_ATTACH];
     let mut gone = [0u64; MAX_ATTACH];
-    let (mut n, mut n_attached, mut n_gone) = (0, 0, 0);
+    let (mut n, mut n_attached, mut n_gone, mut short) = (0, 0, 0, 0);
     for layer in layers.iter().take(count) {
         match attach.lookup(layer.surface_handle, in_scene, kernel) {
             Attached::Live(src) if n < out.len() => {
@@ -80,6 +80,12 @@ pub fn visible_layers(
                 attached[n_attached] = layer.surface_handle;
                 n_attached += 1;
             }
+            // Not a miss: a window that waits for memory is never reaped.
+            Attached::Short if n_attached < attached.len() => {
+                attached[n_attached] = layer.surface_handle;
+                n_attached += 1;
+                short += 1;
+            }
             Attached::Gone if n_gone < gone.len() => {
                 gone[n_gone] = layer.surface_handle;
                 n_gone += 1;
@@ -87,6 +93,7 @@ pub fn visible_layers(
             _ => {}
         }
     }
+    attach.short = short;
     let (gone, attached) = (&gone[..n_gone], &attached[..n_attached]);
     super::visible_drop::drop_lost(scene, attach, kernel, damage, gone, attached);
     super::visible_drop::drop_contents(scene, damage, &lost[..n_lost]);

@@ -234,14 +234,30 @@ fn spans(layer: &Layer, src: &Surface, rect: Rect) -> bool {
         && y0 + h >= r1.1
 }
 
-/// Every alpha byte of the `w` by `h` corner of `src` is 255; the first that
-/// is not ends the reading.
+/// Every alpha byte of the `w` by `h` corner of `src` is 255; the first run
+/// of pixels that is not ends the reading.
 pub fn every_alpha_255(src: &Surface, w: u32, h: u32) -> bool {
     (0..h).all(|y| match src.row_start(y, 0, w) {
-        // SAFETY: `row_start` bounds checked the row for `w` pixels.
-        Some(va) => unsafe { core::slice::from_raw_parts(va as *const u32, w as usize) }
-            .iter()
-            .all(|&p| p >> 24 == 0xFF),
+        Some(va) => {
+            // SAFETY: `row_start` bounds checked the row for `w` pixels.
+            let row = unsafe { core::slice::from_raw_parts(va as *const u32, w as usize) };
+            row_opaque(row)
+        }
         None => false,
     })
+}
+
+/// Pixels a row is read in at a time: their alpha bytes are joined with one
+/// AND and tested once, which the compiler does a vector at a time. Tested
+/// pixel by pixel, the first that was not opaque ending the reading, the read
+/// was one pixel a step, and a window presented whole each frame, scrolled or
+/// resized, was read whole each frame.
+const RUN: usize = 32;
+
+/// Every pixel of `row` has an alpha of 255.
+fn row_opaque(row: &[u32]) -> bool {
+    let mut runs = row.chunks_exact(RUN);
+    let rest = runs.remainder();
+    let joined = |px: &[u32]| px.iter().fold(u32::MAX, |a, &p| a & p) >> 24 == 0xFF;
+    runs.all(joined) && joined(rest)
 }

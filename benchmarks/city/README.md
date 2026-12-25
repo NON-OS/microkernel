@@ -137,7 +137,30 @@ with ten), on one core under the 256 MiB limit (median and 99th, ms):
 
 A drag reaches the screen in the frame that follows it. The compositor's
 own heap is its canvas, 7.9 and 31.6 MiB; the apps' surfaces and the screen
-are mapped on a booted machine.
+are mapped on a booted machine. The program counted a resize's new surface,
+which the app makes before it lets the old one go, as the compositor's, and
+said 38.3 MiB at 3840x2160; the count now starts after the apps' step.
+
+The slowest frame was the first: ten windows that have just opened, each
+read whole for opacity, pixel by pixel. The read now joins a row's alpha
+32 pixels at a time and tests it once
+([`compose.rs`](../../userland/compositor/src/frame_pacer/compose.rs#L237 "every_alpha_255")),
+with the same answer (the median of five runs, ms, one core, 256 MiB):
+
+| | 1920x1080 | 3840x2160 |
+|---|---|---|
+| before | 7.90 | 31.85 |
+| after | 6.17 | 23.22 |
+
+A window presented whole on every frame, as a scroll or a resize may be, is
+read the same way each time.
+
+When memory is too short for the kernel to map a window, the compositor no
+longer takes it for a window whose app is gone, which it drops after 60
+paints. It keeps it, goes on drawing every other window, and draws it as
+soon as it maps; the log says once that a window waits and once that every
+window shows again
+([`short_note.rs`](../../userland/compositor/src/state/attach/short_note.rs#L17 "waits")).
 
 The slowest step was the shell's: Alt+Tab drew the whole chrome again on
 each press, and with ten windows in the strip that took 24 to 27 ms at

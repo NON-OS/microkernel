@@ -46,6 +46,9 @@ pub fn paint(ctx: &mut Context, rect: Rect) {
         wallpaper,
     };
     compose(dst, rect, scene, shown.then_some((cursor.x, cursor.y)));
+    if let Some(line) = ctx.attach.memory_note() {
+        crate::say::say(line);
+    }
     super::look_paint::paint_looks(ctx, dst, rect);
     // Last: nothing a client draws or places can cover the band.
     let captured = ctx.screen_notice_until != 0;
