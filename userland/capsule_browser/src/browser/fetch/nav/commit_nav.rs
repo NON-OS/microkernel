@@ -19,7 +19,7 @@
 use super::outcome::{redirect, unreached};
 use super::teardown::teardown;
 use super::trace_line::trace;
-use crate::browser::fetch::cert_page::cert_page;
+use crate::browser::fetch::cert_page::{cert_page, security_page};
 use crate::browser::fetch::land::free;
 use crate::browser::fetch::land::respond::{dead_kept, response};
 use crate::browser::fetch::net_wire::NetWire;
@@ -119,8 +119,10 @@ pub(in crate::browser::fetch) fn land_nav(
             }
             trace(w, &job, &nav_trace::stopped(&job, &said));
             fail::fail(state, code, &said, again(&mut job));
-            /* A refused certificate is shown in plain words, with no way on. */
+            /* A refused certificate is shown in plain words, with no way on,
+             * and a secure connection that could not be read as one. */
             let page = job.tls_why.and_then(|why| cert_page(why, &job.url.host));
+            let page = page.or_else(|| security_page(code, &said));
             if let Some(page) = page.filter(|_| state.pending_nav.is_none()) {
                 let width = state.css_viewport().0;
                 state.document = Some(render_page(&page.heading, &page.paragraphs, width));
