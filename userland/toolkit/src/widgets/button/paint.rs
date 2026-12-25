@@ -52,7 +52,7 @@ impl Button<'_> {
             draw::icon(fb, id, i.x, i.y, i.w.min(i.h), look.ink);
         }
         if live && st.focused {
-            draw::outline(fb, p.body, p.radius, s.hair().saturating_mul(2), r.focus_ring);
+            draw::focus(fb, p.body, p.radius, s.hair().saturating_mul(2), fill, st.hovered);
         }
     }
 

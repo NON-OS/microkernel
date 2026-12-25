@@ -35,7 +35,7 @@ A rect, a point or a width crossing the boundary is in screen pixels. A size an 
 
 `State` has five flags: `hovered`, `focused`, `pressed`, `selected` and `disabled` ([`userland/toolkit/src/widgets/state.rs:31-32`](../../../userland/toolkit/src/widgets/state.rs#L31-L32 "disabled")). The app owns it and sets it from input. A widget never sees an input event, since that type lives in the app skeleton, which depends on the toolkit and not the other way round.
 
-The states draw in one order everywhere. `disabled` takes the `disabled` role and ignores the rest. `selected` fills with `accent_wash`, `hovered` adds `hover_wash`, `pressed` takes the fill through `draw::pressed`, and `focused` adds a `focus_ring` outline two hairlines wide on top ([`userland/toolkit/src/widgets/button/paint.rs:55-65`](../../../userland/toolkit/src/widgets/button/paint.rs#L55-L65 "focus_ring")).
+The states draw in one order everywhere. `disabled` takes the `disabled` role and ignores the rest. `selected` fills with `accent_wash`, `hovered` adds `hover_wash`, `pressed` takes the fill through `draw::pressed`, and `focused` adds a `focus_ring` outline two hairlines wide on top, through `draw::focus`, which takes the opaque fill the ring lies on and, where the ring would not change it by 3:1, draws the ring in the first ink that does ([`userland/toolkit/src/widgets/draw/focus.rs:37`](../../../userland/toolkit/src/widgets/draw/focus.rs#L37 "focus")). A ring on a control with an outline of its own, such as a pill, a checkbox or the knob of a slider, is drawn a hair inside that outline. A field marks focus with its accent edge instead, in `text` where the accent would not hold 3:1.
 
 ## Hover, press and focus
 
