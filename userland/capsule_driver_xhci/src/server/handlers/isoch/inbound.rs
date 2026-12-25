@@ -14,14 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `OP_ISOCH_IN`: queue a batch on the slot's isoch IN endpoint and answer
-//! with the batch queued before it. Request `slot, 0, packets, 0`: that many
-//! service intervals, each TD one interval's payload. Reply `cc, packets, 0,
-//! 0`, then ISOCH_PACKETS_MAX u16 lengths (the first `packets` used), then
-//! the packets' bytes one after another. `cc` is success (1), or missed
-//! service (23) when a packet brought nothing, which the class driver may
-//! count as a dropout. The first batch answers no packets. A batch that
-//! failed or never finished recovers the endpoint and answers E_IO.
+//! `OP_ISOCH_IN`: queue a batch on the slot's isoch IN endpoint. While the
+//! ring has room for it (up to ISOCH_DEPTH batches, about 100 ms) it answers
+//! no packets at once; else it first collects the oldest batch and answers
+//! with that. Request `slot, 0, packets, 0`: that many service intervals,
+//! each TD one interval's payload. Reply `cc, packets, 0, 0`, then
+//! ISOCH_PACKETS_MAX u16 lengths (the first `packets` used), then the
+//! packets' bytes one after another. `cc` is success (1), or missed service
+//! (23) when a packet brought nothing, which the class driver may count as
+//! a dropout. A batch that failed or never finished recovers the endpoint
+//! and answers E_IO.
 
 use crate::controller::isoch_in;
 use crate::error::XhciError;

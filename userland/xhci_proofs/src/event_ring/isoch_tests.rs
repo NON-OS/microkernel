@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An isoch OUT stream over the driver's own rings: each batch is a TD per
-//! packet in the free half of the buffer, the doorbell rung, and the batch
-//! before waited for. That wait takes its own TD's event, drops what its
-//! endpoint reports that no TD names, and parks other endpoints' events.
+//! packet in a free slot of the buffer, the doorbell rung, and the oldest
+//! batch waited for once the ring holds its depth. That wait takes its own
+//! TD's event, drops what its endpoint reports that no TD names, and parks
+//! other endpoints' events.
 
 use nonos_libc::dma_host;
 

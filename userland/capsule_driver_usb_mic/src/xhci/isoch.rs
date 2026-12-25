@@ -40,8 +40,8 @@ pub fn configure(xhci: u32, slot: u8, s: &Stream) -> Result<u8, i32> {
     Ok(resp[DATA_AT])
 }
 
-/// Queue `n` intervals and collect the batch before into `resp`; the
-/// reply's data length.
+/// Queue `n` intervals and, once driver.xhci0 holds its depth of batches,
+/// collect the oldest into `resp`; the reply's data length.
 pub fn isoch_in(xhci: u32, slot: u8, n: u8, resp: &mut [u8]) -> Result<usize, i32> {
     call(xhci, OP_ISOCH_IN, &[slot, 0, n, 0], resp)
 }

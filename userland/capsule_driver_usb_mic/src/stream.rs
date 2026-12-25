@@ -23,6 +23,12 @@ use crate::xhci::{isoch_in, DATA_AT, REPLY_LEN};
 /// Batches in a row in error before the stream is stopped.
 const LOSSES: u8 = 3;
 
+/// The batches driver.xhci0 keeps on an isoch ring (its ISOCH_DEPTH). The
+/// first this many answers after a start are dropped: on a fresh endpoint
+/// they hold no packets, and after a stop and start they are the batches
+/// queued before the stop, sound from then.
+pub const XHCI_DEPTH: u8 = 12;
+
 pub fn pump(d: &mut Dev, resp: &mut [u8; REPLY_LEN]) {
     let (Some(bus), Some(b)) = (d.bus(), d.bound.as_ref()) else { return };
     let Ok(n) = isoch_in(bus.xhci, bus.slot, b.nic.timing.packets, resp) else {
@@ -33,6 +39,10 @@ pub fn pump(d: &mut Dev, resp: &mut [u8; REPLY_LEN]) {
         return;
     };
     d.losses = 0;
+    if d.stale > 0 {
+        d.stale -= 1;
+        return;
+    }
     for p in payloads(&resp[DATA_AT..DATA_AT + n.min(REPLY_LEN - DATA_AT)]) {
         d.ring.put_packet(p);
     }

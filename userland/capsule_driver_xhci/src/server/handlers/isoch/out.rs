@@ -16,9 +16,10 @@
 
 //! `OP_ISOCH_OUT`: queue a batch on the slot's isoch endpoint. Request
 //! `slot, 0, packets, 0`, a u16 length per packet, then their bytes. Reply
-//! `cc, 0, 0, 0`: the completion of the batch sent before this one, success
-//! (1) or missed service (23), which the class driver may count as a
-//! dropout. A batch that failed or never finished recovers the endpoint and
+//! `cc, 0, 0, 0`: success at once while the ring has room for it (up to
+//! ISOCH_DEPTH batches, about 100 ms), else the completion of the oldest
+//! batch, waited for first: success (1) or missed service (23), which the
+//! class driver may count as a dropout. A batch that failed or never finished recovers the endpoint and
 //! answers E_IO; the next one starts the stream again.
 
 use crate::controller::isoch_out;

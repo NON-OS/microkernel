@@ -57,9 +57,9 @@ behind it.
 | `OP_BULK_OUT` / `OP_BULK_IN` | one transfer of up to 4096 bytes; a STALL replies `E_PIPE` | bytes moved, IN data |
 | `OP_BULK_IN_POLL` | one look at the armed bulk of the slot IN, its own page; `E_AGAIN` at once while nothing came | bytes moved, IN data |
 | `OP_CONFIGURE_ISOCH` | add one isochronous endpoint, OUT or IN by its address, one of each per slot (interval, bursts and Mult by speed, CErr 0) | DCI |
-| `OP_ISOCH_OUT` | queue up to 31 packets, a TD each, Start Isoch ASAP; waits for the batch before, so two are on the ring | the code of that batch: success or missed service |
+| `OP_ISOCH_OUT` | queue up to 31 packets, a TD each, Start Isoch ASAP; up to 12 batches (about 100 ms) stay on the ring, and once it holds that many, or has no room or event place for this one, the oldest is waited for first | success at once, or the code of the oldest batch: success or missed service |
 | `OP_PARK` (0x22) | from driver.usb_hub0, admitted on both the child slot and the hub (as its holder or a claimant; others get -1): a child it addressed below a hub, listed in `OP_PORT_STATUS` as a virtual port from 0x80 (nonos_usb_virt); `ADDRESS_DEVICE` naming a virtual port claims it, first claim wins, and the slot of the claimant stands for the parked one | status |
-| `OP_ISOCH_IN` | queue up to 31 service intervals, a TD each asking for its event; collects the batch before | that batch code, its packet count, 31 u16 length slots, then the packets' bytes (at most 4034) |
+| `OP_ISOCH_IN` | queue up to 31 service intervals, a TD each asking for its event; up to 12 batches stay on the ring, and once it holds that many, or has no room or event places for this one, the oldest is collected first | no packets at once, or the oldest batch's code, its packet count, 31 u16 length slots, then the packets' bytes (at most 4034) |
 
 ## Authority
 

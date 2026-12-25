@@ -31,6 +31,8 @@ pub struct Dev {
     pub session: Session,
     /// Batches in a row that came back in error.
     pub losses: u8,
+    /// Answers still to be dropped since the stream began (stream.rs).
+    pub stale: u8,
 }
 
 impl Dev {
