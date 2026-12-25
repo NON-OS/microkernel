@@ -13,6 +13,7 @@ mod fis;
 mod flush;
 mod foreign;
 mod gave_up;
+mod hostile_drive;
 mod identify;
 mod pace;
 mod power_off;
