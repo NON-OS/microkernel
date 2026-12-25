@@ -394,6 +394,10 @@ nonos-capsule-city              = []
 # takes the loopback, virtio-net and storage figures at boot and prints them
 # on the serial line. A development capsule; the records profile alone has it.
 nonos-capsule-records           = []
+# drives, the drive service (userland/capsule_drives): the plugged-in USB
+# stick shown to Files and ejected. A development capsule; it holds no
+# right to a stick, so its card says USB drives cannot be opened.
+nonos-capsule-drives            = []
 nonos-capsule-net-ntp           = []
 nonos-capsule-net-core          = []
 nonos-capsule-net-sockets       = []
