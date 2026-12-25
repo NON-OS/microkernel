@@ -56,6 +56,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "tls_flight"
+path = "fuzz_targets/tls_flight.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "tls_inproc_verify"
 path = "fuzz_targets/tls_inproc_verify.rs"
 test = false

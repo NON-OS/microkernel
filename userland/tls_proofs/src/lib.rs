@@ -59,6 +59,7 @@ extern crate self as nonos_tls;
 
 pub mod example_ca;
 pub mod example_leaf;
+pub mod hostile_flight;
 pub mod relay_cert;
 
 #[cfg(test)]

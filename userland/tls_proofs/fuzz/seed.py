@@ -15,9 +15,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Write the seed corpus for tls_cert: the re-signing gateway's chain as a TLS
-Certificate message body, the shape verify_chain reads, and every fixture
-certificate on its own, so the fuzzer starts deep inside the DER readers."""
+"""Write the seed corpus of a target, named by the corpus directory. tls_cert:
+the re-signing gateway's chain as a TLS Certificate message body, the shape
+verify_chain reads, and every fixture certificate on its own, so the fuzzer
+starts deep inside the DER readers. tls_flight: each hostile flight that
+../src/fixtures/hostile.txt lists in hex, a flags byte, a size byte and
+handshake messages the played server seals. tls_record: those flights as the wire carries them
+is not reachable without the keys, so their messages alone, as records."""
 
 import argparse
 import pathlib
@@ -33,11 +37,22 @@ def body(ders):
     return b"\0" + len(items).to_bytes(3, "big") + items
 
 
+def hostile(out, unsealed):
+    rows = (FIX / "fixtures" / "hostile.txt").read_text().split("\n")
+    rows = [r.split(" ") for r in rows if r]
+    for name, _, _, seed in rows:
+        data = bytes.fromhex(seed)
+        (out / f"seed-{name}").write_bytes(data[2:] if unsealed else data)
+    print(f"wrote {len(rows)} seeds to {out}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default="corpus/tls_cert", help="corpus directory")
     out = pathlib.Path(ap.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)
+    if out.name in ("tls_flight", "tls_record"):
+        return hostile(out, out.name == "tls_record")
     ders = [(FIX / c).read_bytes() for c in CERTS]
     (out / "seed-gateway-chain").write_bytes(body(ders[:3]))
     for name, d in zip(CERTS, ders):

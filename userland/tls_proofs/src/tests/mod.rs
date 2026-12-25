@@ -58,6 +58,7 @@ mod hello_retry;
 mod hello_retry_records;
 mod hkdf_label;
 mod hkdf_label_shape;
+mod hostile_flight;
 mod inner_plain;
 mod inner_plain_edges;
 mod key_share_offer;
