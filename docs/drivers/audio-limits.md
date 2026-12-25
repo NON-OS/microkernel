@@ -11,7 +11,7 @@ A machine whose audio the driver cannot play on is not an error. The driver give
 | Code | Case | What the person reads |
 |---|---|---|
 | 0 | plays | `Sound plays through this computer's speakers and headphone jack` |
-| 1 | no `driver.hda0` service for the server to send to | `No sound hardware was found on this computer` |
+| 1 | no `driver.hda0` service for the server to send to | `No sound device was found on this computer` |
 | 2 | Intel DSP machine | `This laptop's audio needs Intel's DSP firmware (SOF), which NØNOS does not support` |
 | 3 | controller with no codec | `The sound controller answered, but no sound chip (codec) is connected to it` |
 | 4 | HDMI or DisplayPort codecs only | `Only HDMI or DisplayPort audio was found; NØNOS plays through speakers, headphones and line out only` |
