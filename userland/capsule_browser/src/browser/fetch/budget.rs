@@ -27,13 +27,18 @@
 use crate::browser::net::mixnet::Network;
 
 /*
- * Silent: without a byte arriving or the phase moving. Total: in all,
+ * Silent: without a byte arriving or the phase moving. Body silent: the
+ * same once the body has begun to come, as long as TCP's longest wait
+ * before it sends a lost segment again (RTO_MAX_MS in net.tcp): after an
+ * outage of a few seconds the next segment can take that long, and the
+ * body still comes. Total: in all,
  * however steadily bytes arrive. Connect: for a connection to be accepted.
  * Idle: quiet after which a response with no length is taken as whole.
  * Reuse: for a request on a kept connection to draw its first byte.
  */
 pub struct Budget {
     pub silent_ms: i64,
+    pub body_silent_ms: i64,
     pub total_ms: i64,
     pub connect_ms: i64,
     pub idle_ms: i64,
@@ -42,6 +47,7 @@ pub struct Budget {
 
 pub const DIRECT: Budget = Budget {
     silent_ms: 12_000,
+    body_silent_ms: 60_000,
     total_ms: 120_000,
     connect_ms: 8_000,
     idle_ms: 2_000,
@@ -50,6 +56,7 @@ pub const DIRECT: Budget = Budget {
 
 pub const NYM: Budget = Budget {
     silent_ms: 180_000,
+    body_silent_ms: 180_000,
     total_ms: 900_000,
     connect_ms: 180_000,
     idle_ms: 24_000,
@@ -58,6 +65,7 @@ pub const NYM: Budget = Budget {
 
 pub const TOR: Budget = Budget {
     silent_ms: 30_000,
+    body_silent_ms: 60_000,
     total_ms: 300_000,
     connect_ms: 30_000,
     idle_ms: 8_000,

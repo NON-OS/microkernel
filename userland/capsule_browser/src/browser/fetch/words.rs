@@ -83,6 +83,11 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             span(budget(net).silent_ms)
         ),
         "stalled" => format!("{host} stopped sending part way through. Reload to try again."),
+        "too slow" => format!(
+            "{host} was still sending after {}, too slowly to finish. Try again on a faster \
+             connection.",
+            span(budget(net).total_ms)
+        ),
         "kept connection dead" => format!(
             "The connection kept open to {host} had been closed, and a new one did not start. \
              Reload to try again."
@@ -117,6 +122,22 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             site::words(other, host).unwrap_or_else(|| exit::words(other, way, host, proxy, lead))
         }
     }
+}
+
+/// The error page for a response of `host` by `way` that ran past its
+/// whole budget still coming: how much had come of how much, and that
+/// it was slow rather than stopped.
+pub fn too_slow(way: Way, host: &str, got: usize, of: Option<u64>) -> String {
+    let host = if host.is_empty() { "the site" } else { host };
+    let came = match of {
+        Some(n) => format!("{got} of the {n} bytes it declared had come"),
+        None => format!("{got} bytes had come"),
+    };
+    format!(
+        "{host} was still sending after {}, too slowly to finish: {came}. Try again on a faster \
+         connection.",
+        span(budget(way.network()).total_ms)
+    )
 }
 
 #[path = "words_say.rs"]

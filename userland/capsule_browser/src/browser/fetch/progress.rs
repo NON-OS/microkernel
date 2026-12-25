@@ -60,6 +60,9 @@ pub fn waiting(f: &Fetch, now: i64) -> bool {
 /// cold network reads as working, not hung: "Connecting to example.org:
 /// Tor is still building its circuit (step 5 of 5), 40 s".
 pub fn status_at(f: &Fetch, now: i64, heard: Option<Heard>) -> String {
+    if f.phase == Phase::ReadBody {
+        return reading(f, now);
+    }
     if !waiting(f, now) {
         return status(f);
     }
@@ -75,6 +78,23 @@ pub fn status_at(f: &Fetch, now: i64, heard: Option<Heard>) -> String {
         (None, None) => alloc::format!("through {}", net.in_text()),
     };
     alloc::format!("{} {}: {}, {} s", phase_label(f.phase), f.url.host, doing, secs)
+}
+
+/// How many bytes the line counts in: it moves once a step of them has
+/// come, not on every read, so a quick download costs few repaints.
+pub const SHOWN_STEP: usize = 64 * 1024;
+
+/* The line while the body comes in: how much has come, and while nothing
+ * new has for QUIET_MS, for how long, so a link that went down reads as
+ * waiting on it rather than as working or hung: "Downloading example.org:
+ * 192 KB so far, nothing has come for 6 s". */
+fn reading(f: &Fetch, now: i64) -> String {
+    let kb = f.received / SHOWN_STEP * (SHOWN_STEP / 1024);
+    let line = alloc::format!("{} {}: {kb} KB so far", phase_label(f.phase), f.url.host);
+    match now.wrapping_sub(f.progress_ms) {
+        q if q >= QUIET_MS => alloc::format!("{line}, nothing has come for {} s", q / 1_000),
+        _ => line,
+    }
 }
 
 /// The service that carries `net`.

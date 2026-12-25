@@ -106,10 +106,10 @@ fn a_link_that_goes_quiet_ends_at_its_budget_in_plain_words_and_is_not_asked_aga
      * it got and marked cut short, so the page says how much came. */
     let wire = answer(40_000);
     let part = wire.len() - 30_000;
-    let (w, f) = load(&wire[..part], |_| false, true, 60_000);
+    let (w, f) = load(&wire[..part], |_| false, true, 120_000);
     assert_eq!((f.phase, f.error, f.truncated), (Phase::Done, None, true));
     let quiet_at = w.now.get();
-    assert!(quiet_at <= 8 * RTT_MS + DIRECT.silent_ms + 2 * TICK_MS, "at {quiet_at} ms");
+    assert!(quiet_at <= 8 * RTT_MS + DIRECT.body_silent_ms + 2 * TICK_MS, "at {quiet_at} ms");
     let why = cut_short(&f.buf).words();
     assert!(why.contains("10000") && why.contains("40000"), "{why}");
     assert!(!retry_nav(&why, f.requested), "not sent again");

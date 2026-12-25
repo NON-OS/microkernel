@@ -3311,6 +3311,7 @@
    "userland/capsule_net_dns/src/protocol/errno.rs",
    "userland/capsule_net_dns/src/server/handlers/resolve_common.rs",
    "userland/capsule_net_dns/src/server/handlers/resolve_reply.rs",
+   "userland/capsule_net_tcp/src/tcp/constants.rs",
    "userland/capsule_prove_fetch/src/io.rs",
    "userland/capsule_terminal/src/mixnet/exchange/tls_check.rs",
    "userland/capsule_wallet_nonos/src/wallet/net/step/exchange/send.rs",

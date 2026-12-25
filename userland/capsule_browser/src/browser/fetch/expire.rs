@@ -35,5 +35,6 @@ pub(super) fn expire(f: &mut Fetch, reason: &'static str) {
         return f.stop(reason);
     }
     f.truncated |= !whole;
+    f.cut = (!whole).then_some(reason);
     f.phase = if f.tls.is_some() { Phase::Decrypt } else { Phase::Done };
 }

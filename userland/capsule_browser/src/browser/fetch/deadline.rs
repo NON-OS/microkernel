@@ -22,7 +22,8 @@ use super::types::{Fetch, Phase};
 /*
  * The message says what happened. A fetch that heard nothing timed out and
  * may be tried again; one that was hearing bytes and then stopped stalled,
- * and trying again only repeats the wait. Handshake bytes count: a flight
+ * and trying again only repeats the wait; one still hearing them when its
+ * whole budget ran out was too slow. Handshake bytes count: a flight
  * arriving slowly is progress, not silence.
  */
 /// Why `f` has run out of time at `now`, or `None` while it has not.
@@ -34,10 +35,18 @@ pub fn due(f: &Fetch, b: &Budget, now: i64) -> Option<&'static str> {
     if f.keep_uses > 0 && f.received == 0 && quiet > b.reuse_ms {
         return Some("kept connection dead");
     }
-    if quiet <= b.silent_ms && now.wrapping_sub(f.started_ms) <= b.total_ms {
-        return None;
+    let over = now.wrapping_sub(f.started_ms) > b.total_ms;
+    let silent = match f.phase == Phase::ReadBody && f.headed {
+        true => b.body_silent_ms,
+        false => b.silent_ms,
+    };
+    match () {
+        _ if quiet <= silent && !over => None,
+        _ if f.received == 0 => Some("timed out"),
+        /* Still coming, and past the whole budget: slow, not stopped. */
+        _ if quiet <= silent => Some("too slow"),
+        _ => Some("stalled"),
     }
-    Some(if f.received == 0 { "timed out" } else { "stalled" })
 }
 
 /// How long a read may take now: the read budget, cut short by `until`.

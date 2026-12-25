@@ -17,6 +17,7 @@
 
 //! Proofs of the fetch machine: its socket calls scripted, its TLS real.
 
+mod bad_link_tests;
 mod cert_page_tests;
 mod clear_all_tests;
 mod closed_tests;

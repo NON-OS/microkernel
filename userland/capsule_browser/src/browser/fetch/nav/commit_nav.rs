@@ -56,7 +56,7 @@ pub(in crate::browser::fetch) fn land_nav(
          * reader is told how much arrived of how much was declared.
          */
         (Phase::Decrypt | Phase::Done, Some(raw)) if job.truncated => {
-            let why = incomplete::incomplete(&raw);
+            let why = incomplete::cut_words(&raw, &job);
             trace(w, &job, &alloc::format!("response cut off: {why}"));
             let live = should_commit(state.ui.nav_gen, state.ui.loading_gen);
             fail::fail(state, &why, &why, again(&mut job));

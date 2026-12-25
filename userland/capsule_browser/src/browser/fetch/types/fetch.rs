@@ -69,6 +69,11 @@ pub struct Fetch {
     /* The connection closed before the response's framing was satisfied:
      * what arrived is kept to say how much, never used as the response. */
     pub truncated: bool,
+    /* Why a response kept as far as it got was ended: it went quiet
+     * ("stalled") or ran past its whole budget still coming ("too slow"). */
+    pub cut: Option<&'static str>,
+    /* The response's head has all come: its body has begun. */
+    pub headed: bool,
     /* How the connection leaves: decided for its host when it opened, and
      * never changed under it. */
     pub way: Way,
