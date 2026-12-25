@@ -38,6 +38,7 @@ impl Term {
         let cur = self.primary.cur;
         let old_top = self.scrollback.len();
         let mut phys: Vec<Line> = self.scrollback.drain(..).collect();
+        self.scrollback_bytes = 0;
         let used = self
             .primary
             .lines

@@ -28,6 +28,8 @@ pub enum Mode {
     Search,
     Find,
     Running,
+    /// Reading back at the top of a history whose older lines were dropped.
+    Dropped,
 }
 
 pub type Hint = (&'static str, &'static str);
@@ -47,6 +49,10 @@ pub const SEARCH: &[Hint] =
 
 pub const FIND: &[Hint] =
     &[("Enter", "older"), ("Shift+Enter", "newer"), ("Alt+C", "case"), ("Esc", "close")];
+
+/// Said where the history stops, so its top is not taken for the start.
+pub const DROPPED: &[Hint] =
+    &[("Older lines", "are gone: a tab keeps 3000, 1.5 MB at most"), ("Shift+PgDn", "newer")];
 
 pub const RUNNING: &[Hint] =
     &[("Ctrl+C", "stop"), ("Ctrl+Shift+V", "paste"), ("Ctrl+Shift+C", "copy")];
@@ -71,5 +77,6 @@ pub fn hints(m: Mode) -> &'static [Hint] {
         Mode::Search => SEARCH,
         Mode::Find => FIND,
         Mode::Running => RUNNING,
+        Mode::Dropped => DROPPED,
     }
 }

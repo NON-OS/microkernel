@@ -51,12 +51,10 @@ impl Term {
         screen.resize(rows, Line::new(cols, Cell::BLANK));
         for mut line in out {
             line.trim();
-            self.scrollback.push_back(line);
+            self.keep(line);
         }
         self.scrolled = base + self.scrollback.len() as u64;
-        while self.scrollback.len() > self.scrollback_limit {
-            self.scrollback.pop_front();
-        }
+        self.bound();
         let s = &mut self.primary;
         s.lines = screen;
         s.cur.y = at.line - start;

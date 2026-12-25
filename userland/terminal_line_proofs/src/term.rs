@@ -7,6 +7,7 @@ pub mod dimensions {
     pub const LINE_MAX: usize = 1024;
     pub const HISTORY_DEPTH: usize = 32;
     pub const SCROLLBACK_ROWS: usize = 3000;
+    pub const SCROLLBACK_BYTES: usize = 1536 * 1024;
     pub const VISIBLE_ROWS: usize = 40;
 }
 

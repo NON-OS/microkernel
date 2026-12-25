@@ -26,10 +26,8 @@ impl Term {
             return;
         }
         line.trim();
-        if self.scrollback.len() >= self.scrollback_limit {
-            self.scrollback.pop_front();
-        }
-        self.scrollback.push_back(line);
+        self.keep(line);
+        self.bound();
         if self.view > 0 {
             /*
              * Someone reading history keeps reading the same lines while
@@ -39,9 +37,46 @@ impl Term {
         }
     }
 
+    /// Put `line` at the foot of the scrollback, counting what it holds.
+    pub(super) fn keep(&mut self, line: Line) {
+        self.scrollback_bytes += line.held_bytes();
+        self.scrollback.push_back(line);
+    }
+
+    /// Drop the oldest lines while the scrollback holds more lines, or more
+    /// bytes, than it may: the newest line always stays.
+    pub(super) fn bound(&mut self) {
+        while self.scrollback.len() > self.scrollback_limit
+            || (self.scrollback_bytes > self.scrollback_bytes_limit && self.scrollback.len() > 1)
+        {
+            let Some(gone) = self.scrollback.pop_front() else { break };
+            self.scrollback_bytes = self.scrollback_bytes.saturating_sub(gone.held_bytes());
+            self.dropped = self.dropped.saturating_add(1);
+        }
+    }
+
+    /// The most the scrollback's lines may hold, in bytes, before the oldest
+    /// go; what is past it now goes at once.
+    pub fn set_history_bytes(&mut self, limit: usize) {
+        self.scrollback_bytes_limit = limit;
+        self.bound();
+        self.view = self.view.min(self.scrollback.len());
+    }
+
+    /// What the scrollback's lines hold, in bytes.
+    pub fn history_bytes(&self) -> usize {
+        self.scrollback_bytes
+    }
+
+    /// How many lines its bounds have dropped from the top of the scrollback.
+    pub fn history_dropped(&self) -> u64 {
+        self.dropped
+    }
+
     /// CSI 3 J: forget the scrollback.
     pub(super) fn clear_history(&mut self) {
         self.scrollback.clear();
+        self.scrollback_bytes = 0;
         self.view = 0;
         self.prompts.clear();
         self.touch_all();
