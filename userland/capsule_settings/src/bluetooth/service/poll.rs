@@ -19,14 +19,17 @@
 //! the page opens, after a change it asked for, when LINK moved, and every
 //! `LIST_MS` besides, since a battery level changes with nothing else.
 //! After each look, the controller row goes to serial when it changed:
-//! `[SETTINGS] Bluetooth: No Bluetooth controller found`, for one.
+//! `[SETTINGS] Bluetooth: No Bluetooth controller found`, for one; and how
+//! a pairing came out, once: paired, failed, or no answer in 30 seconds.
 
 use nonos_bt_proto::ops::{E_OK, OP_BATTERY, OP_BONDS, OP_FAILED, OP_HEALTH, OP_LINK, OP_PASSKEY};
 use nonos_bt_proto::{DATA_AT, REPLY_MAX};
 use nonos_libc::mk_uptime_ms;
 
 use super::call::call;
-use crate::bluetooth::panel::{controller_news, pairing_news, refused, Panel, Reach};
+use crate::bluetooth::panel::{
+    controller_news, mark_asked, outcome_news, pairing_news, refused, Panel, Reach,
+};
 use nonos_app_skeleton::log_line::{say, Line};
 
 const LIST_MS: i64 = 5000;
@@ -42,6 +45,13 @@ pub fn poll(p: &mut Panel, full: bool) {
     // device refused: the digits did not match", once a pairing.
     if let Some((by, words)) = pairing_news(p) {
         let line = Line::new(b"SETTINGS").text(b"Bluetooth: pairing: ").text(by.as_bytes());
+        let _ = say(&line.text(words.as_bytes()));
+    }
+    // A device paired, or a question unanswered for 30 s, once each.
+    let now = mk_uptime_ms();
+    mark_asked(p, now);
+    if let Some(words) = outcome_news(p, now) {
+        let line = Line::new(b"SETTINGS").text(b"Bluetooth: pairing: ");
         let _ = say(&line.text(words.as_bytes()));
     }
 }

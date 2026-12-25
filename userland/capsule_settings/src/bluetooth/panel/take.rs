@@ -39,6 +39,13 @@ impl Panel {
 
     pub fn took_bonds(&mut self, data: &[u8]) -> bool {
         let Some(list) = Bonds::read(data) else { return false };
+        let this_window = self.window_from_ms.is_some() || self.window_closed;
+        let was = &self.bonds[..self.bond_count];
+        let new = (0..list.len())
+            .filter_map(|i| list.get(i))
+            .any(|b| was.iter().all(|w| w.addr != b.addr));
+        self.paired |= self.bonds_read && this_window && new;
+        self.bonds_read = true;
         for (i, slot) in self.bonds.iter_mut().enumerate() {
             *slot = list.get(i).unwrap_or_default();
         }
@@ -69,6 +76,8 @@ impl Panel {
         let Some(asked) = Asked::read(data) else { return false };
         if asked != self.asked {
             self.digits.clear();
+            // A new question waits afresh.
+            (self.asked_from_ms, self.said_stuck) = (None, false);
         }
         if matches!(asked, Asked::Show(_) | Asked::Enter) {
             self.passkey_asked = true;
