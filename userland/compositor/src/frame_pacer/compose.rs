@@ -54,10 +54,7 @@ pub const TILE: u32 = 64;
 
 /// The squares of one band culled at a time: a band wider than this many
 /// squares is taken in parts.
-pub const ROW: usize = 128;
-
-/// Each square's cover in one band, as `band_covers` finds them.
-pub type Covers = [Option<usize>; ROW];
+const ROW: usize = 128;
 
 /// Compose `rect` of `dst`: the background, every visible layer bottom to
 /// top, then the arrow cursor at `cursor` when it is shown. The rectangle is
@@ -88,9 +85,7 @@ pub fn compose<K: SurfaceKernel>(
         let mut x = rect.x;
         while x < x1 {
             let w = part.min(x1 - x);
-            let band = Rect { x, y, width: w, height: h };
-            let under = band_covers(band, drawn, s.scene, &in_frame);
-            paint_band(dst, band, drawn, &under, &in_frame);
+            band(dst, Rect { x, y, width: w, height: h }, drawn, s.scene, &in_frame);
             x += w;
         }
         y += h;
@@ -122,36 +117,14 @@ fn ink(i: usize, under: Option<usize>) -> Ink {
     }
 }
 
-/// Each square's cover in one band of `rect`, at most `ROW` squares across
-/// and one high, reading for opacity each layer a commit drew whole that the
-/// search reaches. It reads only the layers' surfaces, never the canvas, so
-/// every band's covers may be found before any band is painted.
-pub fn band_covers(
+/// One band of `rect`, at most `ROW` squares across and one high: each
+/// square's cover found, then the background where none covers, then each
+/// layer `in_frame` takes in runs of squares it is drawn the same way on.
+fn band(
+    dst: Surface,
     rect: Rect,
     drawn: &mut [Drawn],
     scene: &mut SceneTable,
-    in_frame: &impl Fn(&Layer) -> bool,
-) -> Covers {
-    let mut under = [None; ROW];
-    let n = rect.width.div_ceil(TILE) as usize;
-    for (t, cover) in under.iter_mut().enumerate().take(n) {
-        let x = rect.x + t as u32 * TILE;
-        let square =
-            Rect { x, y: rect.y, width: TILE.min(rect.x + rect.width - x), height: rect.height };
-        *cover = top_cover(square, drawn, scene, in_frame);
-    }
-    under
-}
-
-/// One band painted from its covers: the background where none covers,
-/// then each layer `in_frame` takes in runs of squares it is drawn the same
-/// way on. It reads the layers and writes only the band's own rows of `dst`,
-/// so bands that do not share a row may be painted at once.
-pub fn paint_band(
-    dst: Surface,
-    rect: Rect,
-    drawn: &[Drawn],
-    under: &Covers,
     in_frame: &impl Fn(&Layer) -> bool,
 ) {
     let n = rect.width.div_ceil(TILE) as usize;
@@ -164,6 +137,10 @@ pub fn paint_band(
         let (a, b) = (square(from), square(to - 1));
         Rect { x: a.x, y: rect.y, width: b.x + b.width - a.x, height: rect.height }
     };
+    let mut under = [None; ROW];
+    for (t, cover) in under.iter_mut().enumerate().take(n) {
+        *cover = top_cover(square(t), drawn, scene, in_frame);
+    }
     let mut t = 0;
     while t < n {
         let from = t;
