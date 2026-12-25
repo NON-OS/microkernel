@@ -22,13 +22,17 @@ use nonos_app_skeleton::clients::vfs;
 use nonos_libc::mk_getpid;
 
 use super::dl_name::unique_name;
-use super::dl_words::OFFLINE;
+use super::dl_words::{unkept, OFFLINE};
 use super::store::gate;
 
 const DIR: &str = "/home/Downloads";
+/* Names tried when another writer takes each free one first. */
+const TRIES: usize = 4;
 
 /// Writes `body` into the Downloads folder under `name`, or under the first
 /// free `name (N)` when that is taken. Returns the name it was saved as.
+/// A save refused part way leaves no file: a write that fails removes what
+/// it made, and a disk with no room removes the copy in memory as well.
 pub fn save(name: &str, body: &[u8]) -> Result<String, &'static str> {
     let pid = mk_getpid();
     if !gate::live() || pid == 0 {
@@ -42,18 +46,29 @@ pub fn save(name: &str, body: &[u8]) -> Result<String, &'static str> {
     }
     let prefix = format!("{}/", DIR);
     let listed = vfs::list_paths(pid, prefix.as_bytes()).map_err(note)?;
-    let existing: Vec<String> = listed
+    let mut taken: Vec<String> = listed
         .iter()
         .filter_map(|p| p.strip_prefix(prefix.as_str()))
         .map(|rest| String::from(rest.split('/').next().unwrap_or("")))
         .collect();
-    let file = unique_name(&existing, name);
-    let path = format!("{}{}", prefix, file);
-    vfs::write_file(pid, path.as_bytes(), body).map_err(note)?;
-    if let Err(err) = vfs::persist(pid, path.as_bytes()) {
-        gate::note(err);
+    for _ in 0..TRIES {
+        let file = unique_name(&taken, name);
+        let path = format!("{}{}", prefix, file);
+        if !vfs::write_new(pid, path.as_bytes(), body).map_err(note)? {
+            taken.push(file);
+            continue;
+        }
+        let kept = vfs::persist(pid, path.as_bytes());
+        if let Err(err) = kept {
+            gate::note(err);
+        }
+        if let Some(err) = unkept(kept) {
+            let _ = vfs::unlink(pid, path.as_bytes());
+            return Err(err);
+        }
+        return Ok(file);
     }
-    Ok(file)
+    Err("already exists")
 }
 
 fn note(err: &'static str) -> &'static str {
