@@ -14,23 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `jobs`: each job with what it is doing, running, paused or done.
+
 use crate::command::output::Output;
-use crate::jobs::{JobState, JobTable};
-use crate::term::util::{copy_into, format_u64};
+use crate::jobs::{job_said, JobState, JobTable};
 
 pub fn run(out: &mut Output<'_>, jobs: &JobTable, _argv: &[&[u8]]) {
+    let mut any = false;
     for job in jobs.iter() {
-        let mut line = [0u8; 128];
-        let mut n = 0;
-        line[n] = b'[';
-        n += 1;
-        let mut num = [0u8; 20];
-        let nk = format_u64(job.id as u64, &mut num);
-        n += copy_into(&mut line[n..], &num[..nk]);
-        n += copy_into(&mut line[n..], b"] ");
-        let label: &[u8] = if job.state == JobState::Running { b"Running " } else { b"Done " };
-        n += copy_into(&mut line[n..], label);
-        n += copy_into(&mut line[n..], &job.cmdline);
-        out.writeln(&line[..n]);
+        let state = match job.state {
+            JobState::Running if job.background => "Running behind",
+            JobState::Running => "Running in front",
+            JobState::Paused => "Paused",
+            JobState::Done => "Done",
+        };
+        out.writeln(&job_said::row(job.id, state, &job.cmdline));
+        any = true;
+    }
+    if !any {
+        out.writeln(
+            b"No jobs. A command ending in & runs behind the prompt; Ctrl+Z pauses one in front.",
+        );
     }
 }

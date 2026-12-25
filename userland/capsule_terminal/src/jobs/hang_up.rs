@@ -31,7 +31,9 @@ const SIGTERM: u64 = 15;
 /// fails is not retried.
 pub fn hang_up(state: &State) {
     for job in state.jobs.iter() {
-        if job.state != JobState::Running {
+        // A paused program ends as a running one does: the kernel tears it
+        // down whatever its stop flag says (job-control-stop-continue.md).
+        if job.state == JobState::Done {
             continue;
         }
         if let JobWork::ExternalStage { pid, .. } = job.work {

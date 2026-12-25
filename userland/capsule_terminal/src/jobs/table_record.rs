@@ -28,9 +28,11 @@ pub enum JobProgress {
     Done(i32),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum JobState {
     Running,
+    /* Ctrl+Z: its program stopped or its slices not stepped (pause.rs). */
+    Paused,
     Done,
 }
 

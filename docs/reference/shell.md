@@ -58,9 +58,9 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/jobs.rs`.
 | `type` | `type <name...>` | say which of the four routes a name runs through |
 | `which` | `which <name...>` | the same as type |
 | `history` | `history` | the commands this session has run |
-| `jobs` | `jobs` | what is running in the background |
-| `fg` | `fg <id>` | bring a job to the foreground |
-| `bg` | `bg <id>` | say that a job runs on; nothing is ever stopped, so every job already runs behind |
+| `jobs` | `jobs` | each job, running, paused by Ctrl+Z, or done |
+| `fg` | `fg [id]` | bring a job to the front, going on if Ctrl+Z paused it |
+| `bg` | `bg [id]` | let a job Ctrl+Z paused run on behind the prompt |
 
 ## System
 

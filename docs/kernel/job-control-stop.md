@@ -14,7 +14,7 @@ are not stopped this way: their supervisor delivers SIGTSTP and SIGCONT inside t
 
 The shell line editor reports Ctrl-Z as `Event::Suspend`
 ([`userland/nonos_shell/src/edit/editor.rs:341`](../../userland/nonos_shell/src/edit/editor.rs#L341 "Suspend")); the terminal does not yet act
-on it ([`userland/nonos_shell/src/term.rs:162`](../../userland/nonos_shell/src/term.rs#L162 "Suspend")).
+on it ([`userland/nonos_shell/src/term.rs:162`](../../userland/nonos_shell/src/term.rs#L162 "Suspend")). The Terminal app does: Ctrl+Z stops the program in front with `MkJob`, and `fg` and `bg` continue it ([`userland/capsule_terminal/src/jobs/pause.rs:69`](../../userland/capsule_terminal/src/jobs/pause.rs#L69 "suspend")).
 
 ## Parts
 
