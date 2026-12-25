@@ -47,9 +47,11 @@ fn the_status_row_reads_the_link() {
 fn the_adapter_row_reads_health() {
     let mut p = answered(IDLE, 0);
     assert_eq!(controller(&p).0, "No Bluetooth controller found", "no HEALTH yet");
-    assert!(p.took_health(&Health { version: 1, controller: true }.write()));
+    assert!(p.took_health(&Health { version: nonos_bt_proto::VERSION, controller: true }.write()));
     assert_eq!(controller(&p), ("Controller ready", Tone::Ok));
-    assert!(p.took_health(&Health { version: 2, controller: true }.write()));
+    assert!(
+        p.took_health(&Health { version: nonos_bt_proto::VERSION + 1, controller: true }.write())
+    );
     assert_eq!(controller(&p), ("Bluetooth and Settings are different versions", Tone::Warn));
     assert_eq!(scanning(&answered(SCANNING, Link::SCANNING)).0, "On");
     assert_eq!(scanning(&p).0, "Off");

@@ -64,3 +64,26 @@ pub fn hid_advertiser(r: &AdvReport) -> bool {
     }
     false
 }
+
+/// Complete and Shortened Local Name (Core Specification Supplement, Part
+/// A, 1.2).
+const COMPLETE_NAME: u8 = 0x09;
+const SHORT_NAME: u8 = 0x08;
+
+/// The name an advertisement gives: its complete local name, or the
+/// shortened one when that is all it sends; empty when it gives none. The
+/// octets are as sent, not checked as text: Settings makes them safe to
+/// show. A structure that runs past the end ends the walk, as above.
+pub fn name_in<'a>(r: &AdvReport<'a>) -> &'a [u8] {
+    let (mut rest, mut short): (&'a [u8], &'a [u8]) = (r.data, &[]);
+    while let Some((&len, tail)) = rest.split_first() {
+        let Some(ad) = tail.get(..usize::from(len)).filter(|_| len > 0) else { break };
+        match ad[0] {
+            COMPLETE_NAME => return &ad[1..],
+            SHORT_NAME if short.is_empty() => short = &ad[1..],
+            _ => {}
+        }
+        rest = &tail[usize::from(len)..];
+    }
+    short
+}

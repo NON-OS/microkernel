@@ -18,7 +18,7 @@ The capsule finds the keyring with a service lookup, and its own pid for the own
 ([`connect.rs:27-35`](../src/ring/connect.rs#L27-L35 "KEYRING")); it calls the keyring with `ipc_call`, bounded by a 1 s timeout
 ([`ipc.rs:29`](../src/ring/ipc.rs#L29 "TIMEOUT_MS"), [`ipc.rs:46`](../src/ring/ipc.rs#L46 "ipc_call")). driver.xhci0 is found by name
 ([`finder.rs:32`](../src/run/finder.rs#L32 "XHCI")). It waits with `ipc_recv_from` (MkIpcRecvFrom) and a timeout on its own inbox
-([`desk.rs:59`](../src/run/desk.rs#L59 "ipc_recv_from")), answers each NBTC request there with `ipc_reply`, and looks up who holds
+([`desk.rs:76`](../src/run/desk.rs#L76 "ipc_recv_from")), answers each NBTC request there with `ipc_reply`, and looks up who holds
 `app.settings` and `desktop_shell` for each ([`serve.rs:26-35`](../src/run/serve.rs#L26-L35 "serve"),
 [`serve.rs:43-47`](../src/run/serve.rs#L43-L47 "owner_of")). It posts input with `input_event_post`
 ([`post_wire.rs:17-22`](../../capsule_driver_usb_hid/src/hid/post_wire.rs#L17-L22 "input_event_post")), draws pairing keys and nonces,
@@ -29,7 +29,7 @@ driver.xhci0 owns the controller ([Capsule.mk](../Capsule.mk#L28-L29 "Irq")).
 
 ## Interface contract
 
-Requests are NBTC v1 ([the protocol](nbtc.md#nbtc-v1)). Its other outputs are input events, the
+Requests are NBTC v2 ([the protocol](nbtc.md#nbtc-v2)). Its other outputs are input events, the
 same kinds and codes driver.usb_hid0 posts, through the files of that driver
 ([`mod.rs:24-39`](../src/hid/mod.rs#L24-L39 "keys")):
 
@@ -63,7 +63,7 @@ connects to a bonded device, or to a new one while the pairing window is open
 overwritten when dropped ([`ecdh.rs:53-56`](../../nonos_p256/src/ecdh.rs#L53-L56 "Drop")). A bond (LTK, the peer IRK
 and identity address) and the IRK of this host are kept as keyring records
 of types 10 and 11 ([`types.rs:25-27`](../../nonos_bt_bond/src/keys/types.rs#L25-L27 "KIND_BOND")), owned by driver.bt_usb0, or in the
-memory of this capsule; either way only for this boot ([`bonds.rs:17-20`](../src/run/bonds.rs#L17-L20 "bonds")). The log carries no
+memory of this capsule; either way only for this boot ([`bonds.rs:17-20`](../src/run/bonds.rs#L17-L20 "bonds")). The name a device advertised is held beside its bond in the memory of this capsule alone, never as a keyring record, and goes to Settings in BONDS as sent ([`tell.rs:111`](../src/nbtc/tell.rs#L111 "name_of")). The log carries no
 address, name, key or passkey: the passkey goes to Settings by the PASSKEY of NBTC alone, and a proof reads every `say` call in this
 source ([`log_tests.rs:4-7`](../../bt_usb_proofs/src/realtek/log_tests.rs#L4-L7 "log")). This host scans and
 connects from a resolvable private address renewed every 15 minutes
@@ -78,7 +78,7 @@ so whether a Bluetooth controller is there is known only once this capsule looks
 ([`drivers_bt.rs:18-21`](../../../src/userspace/init/spawn_plan/drivers_bt.rs#L18-L21 "Bluetooth")). While none is bound the free root ports
 are looked at after 1 s, then after twice as long each time, at most once a minute, since the USB host sends no word when a
 device is plugged in ([`search.rs:24-26`](../src/run/search.rs#L24-L26 "MOST_MS"), [`search.rs:52-53`](../src/run/search.rs#L52-L53 "wait_ms"),
-[`drive.rs:40`](../src/run/drive.rs#L40 "missed")); a controller is bound, brought up, and runs links one after
+[`drive.rs:52`](../src/run/drive.rs#L52 "missed")); a controller is bound, brought up, and runs links one after
 another until a USB transfer fails or the controller stops answering. Its slot is then given back and the ports are
 looked at again ([`drive.rs:28-52`](../src/run/drive.rs#L28-L52 "run")); a port that fails three binds is skipped
 ([`book.rs:28`](../../nonos_usbnet/src/scan/book.rs#L28 "TRIES")) until it reconnects or every port is retried, once a minute

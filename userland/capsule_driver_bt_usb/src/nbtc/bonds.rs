@@ -25,7 +25,8 @@ use nonos_bt_bond::Keys;
 
 /// BONDS: a count, then for each bond in the list's order its identity
 /// address type, the address (least significant octet first), 1 when
-/// pairing was authenticated, and 1 when the link runs on it.
+/// pairing was authenticated, 1 when the link runs on it, and the name its
+/// device advertised, as sent.
 pub fn bonds<K>(b: &Board<K>, tx: &mut [u8]) -> usize {
     let list = b.bonds.book().bonds();
     for (i, r) in list.iter().enumerate() {
@@ -35,6 +36,7 @@ pub fn bonds<K>(b: &Board<K>, tx: &mut [u8]) -> usize {
         tx[at + 1..at + 7].copy_from_slice(&r.identity);
         tx[at + 7] = u8::from(r.authenticated);
         tx[at + 8] = u8::from(linked);
+        b.name_of((r.identity_type, r.identity)).write(&mut tx[at + 9..at + BOND_LEN]);
     }
     tx[DATA_AT] = list.len() as u8;
     1 + BOND_LEN * list.len()
@@ -51,6 +53,7 @@ pub fn forget<K: Keys>(b: &mut Board<K>, body: &[u8]) -> i32 {
         Err(_) => return E_IO,
     }
     b.levels.retain(|l| l.who != Some(who));
+    b.names.retain(|(w, _)| *w != who);
     if b.current == Some(who) {
         b.drop_link = true;
     }

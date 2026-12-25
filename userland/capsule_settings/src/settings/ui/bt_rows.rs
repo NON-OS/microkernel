@@ -14,12 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One bonded device: its identity address, how it was paired, and, on the
-//! right, whether the link runs on it and its battery.
+//! One bonded device: the name it gave, made safe to show, or its identity
+//! address when it gave none; how it was paired; and, on the right, whether
+//! the link runs on it and its battery.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::{Ink, Rect, Row, Scrolled};
 
+use crate::bluetooth::panel::name::shown;
 use crate::bluetooth::panel::{addr_text, level_of, made, unreached, Reach};
 use crate::settings::state::State;
 
@@ -55,6 +57,8 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at:
         v.push_str("%");
     }
     let ink = if bond.linked { Ink::Ok } else { Ink::Muted };
-    let line = Row::new(as_str(&addr)).note(made(&bond)).value(v.as_str()).value_ink(ink);
+    let name = shown(bond.name.as_bytes());
+    let label = name.as_ref().map_or(as_str(&addr), |n| n.as_str());
+    let line = Row::new(label).note(made(&bond)).value(v.as_str()).value_ink(ink);
     line.state(look).draw(&mut Scrolled::new(fb, scroll), at);
 }

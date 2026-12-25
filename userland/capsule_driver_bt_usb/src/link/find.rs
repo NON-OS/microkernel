@@ -25,6 +25,7 @@ use super::listen::listen;
 use super::us::Us;
 use nonos_bt_hci::host::{Scan, DEFAULT_SCAN, LOW_POWER_SCAN};
 use nonos_bt_hci::{HciError, Host, Transport};
+use nonos_bt_proto::Name;
 use nonos_bt_wire::addr::{AddrType, BdAddr};
 
 /// One look lasts this long and the scan then stops, so a capsule with no
@@ -35,6 +36,8 @@ pub const SCAN_MS: u64 = 10_000;
 pub struct Peer {
     pub kind: AddrType,
     pub addr: BdAddr,
+    /// The name its advertisement gave, if it gave one (`pick::name_in`).
+    pub name: Name,
 }
 
 /// The scan a look takes: on a low battery the low-duty one, unless a new

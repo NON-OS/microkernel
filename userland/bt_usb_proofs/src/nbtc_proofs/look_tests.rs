@@ -25,9 +25,10 @@ use nonos_bt_hogp::host::Battery;
 #[test]
 fn health_gives_the_version_and_the_controller() {
     let mut b = board();
-    assert_eq!(ask(&mut b, Shell, OP_HEALTH, &[], 0), (E_OK, vec![1, 0, 1]));
+    let v = nonos_bt_proto::VERSION.to_le_bytes();
+    assert_eq!(ask(&mut b, Shell, OP_HEALTH, &[], 0), (E_OK, vec![v[0], v[1], 1]));
     b.controller = false;
-    assert_eq!(ask(&mut b, Shell, OP_HEALTH, &[], 0), (E_OK, vec![1, 0, 0]));
+    assert_eq!(ask(&mut b, Shell, OP_HEALTH, &[], 0), (E_OK, vec![v[0], v[1], 0]));
     assert_eq!(ask(&mut b, Shell, OP_LINK, &[], 0).1[0], NO_CONTROLLER);
 }
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NBTC v1, the protocol driver.bt_usb0 answers. The frame is NNET's
+//! NBTC v2, the protocol driver.bt_usb0 answers. The frame is NNET's
 //! (nonos_usbnet/src/nnet/wire.rs): a 20-byte header of magic, version, op,
 //! flags, a zero half-word, the request id and the payload's length; in a
 //! reply, a status word and then the op's payload, both counted in the length.

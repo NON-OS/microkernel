@@ -68,7 +68,8 @@ pub fn raw(b: &mut TestBoard, who: Caller, frame: &[u8], now: u64, op: u16) -> (
 pub fn reply(r: &[u8], op: u16) -> (i32, Vec<u8>) {
     let word = |at: usize| u32::from_le_bytes(r[at..at + 4].try_into().unwrap());
     assert_eq!(word(0), MAGIC);
-    assert_eq!(r[4..10], [1, 0, op as u8, (op >> 8) as u8, 0, 0]);
+    let v = VERSION.to_le_bytes();
+    assert_eq!(r[4..10], [v[0], v[1], op as u8, (op >> 8) as u8, 0, 0]);
     assert_eq!(word(12), ID, "the reply names the request");
     assert_eq!(word(16) as usize, r.len() - HDR_LEN, "the length counts status and payload");
     (word(20) as i32, r[HDR_LEN + 4..].to_vec())
