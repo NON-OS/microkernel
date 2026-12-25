@@ -1,0 +1,47 @@
+[
+ {
+  "name": "badge-icons-worked-out-each-time",
+  "file": "userland/capsule_desktop_shell/src/render/icons/badge.rs",
+  "old": "        Mark::Id(id) => nonos_toolkit::icons::draw(&mut buf, id, x, y, size, accent),",
+  "new": "        Mark::Id(id) => nonos_toolkit::icons::draw_mask(&mut buf, nonos_toolkit::icons::mask(id), x, y, size, accent),",
+  "test": "",
+  "args": [
+   "--test",
+   "icons_kept"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "plain-framebuffer-driver-not-plain",
+  "file": "userland/compositor/src/display/plain.rs",
+  "old": "    gop || driver == Some(PLAIN_DRIVER)",
+  "new": "    gop",
+  "test": "arrange",
+  "args": [
+   "--lib"
+  ],
+  "crate": "userland/compositor_proofs"
+ },
+ {
+  "name": "settings-no-gpu-word-dropped",
+  "file": "userland/capsule_settings/src/settings/screens/wire.rs",
+  "old": "    let (outputs, scale_q, no_gpu) = (u(0)?, u(3)?, u(8)? == 1);",
+  "new": "    let (outputs, scale_q, no_gpu) = (u(0)?, u(3)?, false);",
+  "test": "wire",
+  "args": [
+   "--lib"
+  ],
+  "crate": "userland/capsule_settings_proofs"
+ },
+ {
+  "name": "settings-graphics-row-says-a-card",
+  "file": "userland/capsule_settings/src/settings/screens/text.rs",
+  "old": "        Knob::Graphics if s.no_gpu => NO_GPU,\n",
+  "new": "",
+  "test": "graphics",
+  "args": [
+   "--lib"
+  ],
+  "crate": "userland/capsule_settings_proofs"
+ }
+]

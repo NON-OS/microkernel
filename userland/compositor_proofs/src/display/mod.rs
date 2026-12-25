@@ -60,6 +60,8 @@ pub mod night_rule;
 pub mod notice_rule;
 #[path = "../../../compositor/src/display/output_rects.rs"]
 pub mod output_rects;
+#[path = "../../../compositor/src/display/plain.rs"]
+pub mod plain;
 #[path = "../../../compositor/src/display/poll_rule.rs"]
 pub mod poll_rule;
 #[path = "../../../compositor/src/display/resize_rule.rs"]

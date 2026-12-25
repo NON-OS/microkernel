@@ -20,6 +20,7 @@
 //! otherwise): the shell, for Settings, as with OUTPUT_LAYOUT and SCALE.
 
 use crate::display::arrange_wire::{encode, Arrangement};
+use crate::display::plain::plain_rule;
 use crate::protocol::{Request, E_INVAL, E_PERM};
 use crate::server::respond;
 use crate::server::trusted_pids::trusted_pids;
@@ -44,6 +45,7 @@ pub fn handle(
         extended: ctx.plan.is_some(),
         scale_q: ctx.scale_q,
         chosen: ctx.output_scale,
+        no_gpu: plain_rule(ctx.gop_mode, ctx.wire.map(|w| w.name)),
     };
     respond::status_payload(sender, req, 0, &encode(&a), tx)
 }

@@ -32,7 +32,7 @@ use crate::settings::section::Section;
 fn appearance_stops_on_every_wallpaper_in_order() {
     let n = WALLPAPER_LABELS.len();
     let s = Section::Appearance;
-    assert_eq!(field_count(s), 6 + n + 1 + 4);
+    assert_eq!(field_count(s), 6 + n + 1 + 5);
     assert!(slot_at(s, 0) == Some(Slot::Field(Field::Theme)));
     assert!(slot_at(s, 1) == Some(Slot::Field(Field::HighContrast)));
     assert!(slot_at(s, 2) == Some(Slot::Field(Field::AnimationsEnabled)));
@@ -44,11 +44,11 @@ fn appearance_stops_on_every_wallpaper_in_order() {
         assert!(field_at(s, 6 + i).is_none(), "a wallpaper row names no field");
     }
     assert!(slot_at(s, 6 + n) == Some(Slot::Field(Field::MouseSensitivity)));
-    let displays = [Knob::Arrange, Knob::Screen, Knob::Scale, Knob::Brightness];
+    let displays = [Knob::Graphics, Knob::Arrange, Knob::Screen, Knob::Scale, Knob::Brightness];
     for (i, k) in displays.into_iter().enumerate() {
         assert!(slot_at(s, 7 + n + i) == Some(Slot::Access(k)), "display row {i}");
     }
-    assert!(slot_at(s, 11 + n).is_none());
+    assert!(slot_at(s, 12 + n).is_none());
 }
 
 #[test]

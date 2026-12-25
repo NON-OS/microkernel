@@ -34,12 +34,18 @@ pub enum Knob {
     Scale,
     /// The chosen display's brightness now: shown, never set here.
     Brightness,
+    /// Whether a graphics card draws the desktop or the processor alone:
+    /// shown, never set.
+    Graphics,
 }
 
 impl Knob {
     /// One of the displays' rows on Appearance, not Accessibility's.
     pub fn on_screens(self) -> bool {
-        matches!(self, Knob::Arrange | Knob::Screen | Knob::Scale | Knob::Brightness)
+        matches!(
+            self,
+            Knob::Arrange | Knob::Screen | Knob::Scale | Knob::Brightness | Knob::Graphics
+        )
     }
 }
 
@@ -55,6 +61,7 @@ impl Knob {
             Knob::Screen => "Display",
             Knob::Scale => "Scale",
             Knob::Brightness => "Brightness",
+            Knob::Graphics => "Graphics",
         }
     }
 }

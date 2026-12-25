@@ -16,7 +16,9 @@
 
 //! Brightness on Appearance is shown and never set: each display's level
 //! as the compositor answers it, exact to the percent, "not offered" for a
-//! display without one, and no key on the row changes anything.
+//! display without one, and no key on the row changes anything. The
+//! Graphics row says plainly when no graphics card draws the desktop, and
+//! no key changes it either.
 
 use super::step_tests::two;
 use crate::settings::schema::access_knob::Knob;
@@ -61,4 +63,20 @@ fn a_level_reads_exactly_and_the_row_never_changes_it() {
     }
     p.read = false;
     assert_eq!(value(&p, Knob::Brightness), "not read");
+}
+
+#[test]
+fn the_graphics_row_says_when_no_graphics_card_draws_the_desktop() {
+    use crate::settings::screens::text::NO_GPU;
+    let mut p = two();
+    p.shown.no_gpu = true;
+    assert_eq!(value(&p, Knob::Graphics), NO_GPU);
+    assert!(NO_GPU.starts_with("None: the processor draws"), "{NO_GPU}");
+    for delta in [-1, 1] {
+        assert!(!step(&mut p, Knob::Graphics, delta), "read only");
+    }
+    p.shown.no_gpu = false;
+    assert_eq!(value(&p, Knob::Graphics), "A graphics card");
+    p.read = false;
+    assert_eq!(value(&p, Knob::Graphics), "not read");
 }

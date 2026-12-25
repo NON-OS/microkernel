@@ -39,6 +39,9 @@ pub fn adjust(state: &mut State, knob: Knob, delta: i32) {
             .status
             .set(StatusKind::Error, b"brightness is changed with its keys, not here");
     }
+    if knob == Knob::Graphics {
+        return;
+    }
     if !step(&mut state.screens, knob, delta) || knob == Knob::Screen {
         return;
     }

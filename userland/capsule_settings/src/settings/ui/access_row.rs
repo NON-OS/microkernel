@@ -15,21 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One of the rows the compositor holds, on Accessibility or the displays'
-//! on Appearance: what it sets, and its value now.
+//! on Appearance: its value now.
 
-use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::widgets::{Rect, Row, Scrolled, State as Look};
-
-use crate::settings::access::text::value;
+use crate::settings::access::text::value as access_value;
 use crate::settings::schema::access_knob::Knob;
 use crate::settings::state::State;
 
-/// The row at `at`, in content coordinates, in the cursor stop's `look`.
-pub fn paint(fb: &mut PaintBuffer, state: &State, k: Knob, scroll: u32, at: Rect, look: Look) {
-    let v = match k.on_screens() {
+/// The value the row of `k` shows now, a display's on Appearance or an
+/// access setting's; drawn, wrapped and measured as any other row is
+/// (row.rs), so a long value wraps whole rather than ending in an ellipsis.
+pub fn value(state: &State, k: Knob) -> &'static str {
+    match k.on_screens() {
         true => crate::settings::screens::text::value(&state.screens, k),
-        false => value(&state.access, k),
-    };
-    let line = Row::new(k.label()).value(v).state(look);
-    line.draw(&mut Scrolled::new(fb, scroll), at);
+        false => access_value(&state.access, k),
+    }
 }

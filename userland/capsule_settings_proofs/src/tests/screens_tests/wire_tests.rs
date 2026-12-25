@@ -29,18 +29,22 @@ fn the_compositors_answer_reads_as_it_is_written() {
         extended: true,
         scale_q: 8,
         chosen: [None, Some(5), None, Some(16)],
+        no_gpu: true,
     };
-    let s = Shown { outputs: 3, extend: true, extended: true, scale_q: 8, chosen: [0, 5, 0, 16] };
+    let chosen = [0, 5, 0, 16];
+    let s = Shown { outputs: 3, extend: true, extended: true, scale_q: 8, chosen, no_gpu: true };
     assert_eq!(shown(&encode(&a)), Some(s));
     let bad = |i: usize, v: u32| {
         let mut b = encode(&a);
         b[i * 4..i * 4 + 4].copy_from_slice(&v.to_le_bytes());
         shown(&b)
     };
-    for (i, v) in [(0, 0), (0, 5), (1, 2), (2, 2), (3, 0), (3, 7), (5, 3)] {
+    for (i, v) in [(0, 0), (0, 5), (1, 2), (2, 2), (3, 0), (3, 7), (5, 3), (8, 2)] {
         assert_eq!(bad(i, v), None, "word {i} = {v}");
     }
-    assert_eq!(shown(&encode(&a)[..28]), None, "short");
+    assert_eq!(shown(&encode(&a)[..32]), None, "the eight words of before");
+    let card = Arrangement { no_gpu: false, ..a };
+    assert_eq!(shown(&encode(&card)).map(|s| s.no_gpu), Some(false), "a graphics card");
 }
 
 #[test]
