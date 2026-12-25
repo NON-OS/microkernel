@@ -116,6 +116,11 @@ def check_step(s):
         text_and_secs(arg, kind, 600.0)
     elif kind == "expect":
         text_and_secs(arg, kind, EXPECT_SECS)
+    elif kind == "upto":
+        texts, _, secs = arg.rpartition(":")
+        if not texts or not all(texts.split("|")):
+            raise RowsError(f"upto: {arg!r} is not TEXT|TEXT:SECS")
+        number(secs, kind)
     elif kind == "absent":
         if not arg:
             raise RowsError("absent: no text")

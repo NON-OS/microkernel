@@ -108,6 +108,26 @@ def then(serial, start, text, secs):
         time.sleep(0.25)
 
 
+def upto(serial, start, texts, secs):
+    """The first of TEXTS printed since `start`, or None once SECS passed: a
+    wait that ends as soon as a round says it is over, and is never a fault
+    when it says nothing, as the fixed wait it stands for was not."""
+    end = time.time() + secs
+    while True:
+        try:
+            with open(serial, "rb") as f:
+                f.seek(start if start <= os.path.getsize(serial) else 0)
+                seen = f.read().decode(errors="replace")
+                hit = next((t for t in texts if t in seen), None)
+                if hit is not None:
+                    return hit
+        except FileNotFoundError:
+            pass
+        if time.time() >= end:
+            return None
+        time.sleep(0.25)
+
+
 def after(serial, text, secs):
     """TEXT once more than when the step began: a line every install says."""
     seen, end = count(serial, text), time.time() + secs
@@ -202,6 +222,11 @@ def run(q, s, out, serial, film=None):
         if not ok:
             dump(q, out)
         return ok
+    if kind == "upto":
+        texts, _, secs = arg.rpartition(":")
+        hit = upto(serial, before, texts.split("|"), float(secs))
+        print(f"  upto {texts!r}: {hit or 'none in ' + secs + ' s'}", flush=True)
+        return True
     if kind == "after":
         timed = arg.rsplit(":", 1)[-1].isdigit()
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
