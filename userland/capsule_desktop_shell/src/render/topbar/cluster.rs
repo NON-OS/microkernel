@@ -22,7 +22,7 @@
 use super::glyph_w::search_glyph_w;
 use super::glyph_w::{net_glyph_w, search_slot_w};
 use super::metrics::{gap, right_margin};
-use super::search_box::battery_w;
+use super::search_box::{battery_w, sound_w};
 use crate::render::layout::menubar_rect;
 use crate::render::measure_aa::measure_aa_bytes;
 #[cfg(feature = "desktop-dock")]
@@ -30,14 +30,19 @@ use crate::render::ui_font::glyph_scale;
 use crate::render::ui_font::STATUS_PX;
 use crate::state::Context;
 
-pub(super) fn total(btext: &[u8], when: &[u8]) -> u32 {
-    battery_w(btext) + net_glyph_w() + gap() + search_slot_w() + measure_aa_bytes(when, STATUS_PX)
+pub(super) fn total(btext: &[u8], sound: u32, when: &[u8]) -> u32 {
+    battery_w(btext)
+        + sound
+        + net_glyph_w()
+        + gap()
+        + search_slot_w()
+        + measure_aa_bytes(when, STATUS_PX)
 }
 
 /// Where the status cluster starts, or None when the bar has no room for it.
 pub(super) fn cluster_x(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<u32> {
     let bar = menubar_rect(ctx.main().0);
-    let span = total(btext, when);
+    let span = total(btext, sound_w(ctx.readings.volume), when);
     if bar.w <= span + right_margin() {
         return None;
     }
@@ -47,7 +52,11 @@ pub(super) fn cluster_x(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<u32>
 #[cfg(feature = "desktop-dock")]
 pub(super) fn search_box(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<(u32, u32, u32)> {
     let bar = menubar_rect(ctx.main().0);
-    let x = cluster_x(ctx, btext, when)? + battery_w(btext) + net_glyph_w() + gap();
+    let x = cluster_x(ctx, btext, when)?
+        + battery_w(btext)
+        + sound_w(ctx.readings.volume)
+        + net_glyph_w()
+        + gap();
     let y = bar.y + (bar.h - 10 * glyph_scale()) / 2;
     Some((x, y, search_glyph_w()))
 }

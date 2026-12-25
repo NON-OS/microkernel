@@ -18,7 +18,8 @@
 //! the router sends it, a press steps and clamps the level or flips mute and
 //! asks the audio service for exactly that, and the notice says what plays
 //! in one toast that the next press replaces; headphones in and out are said
-//! only where the jack sensed them.
+//! only where the jack sensed them; the bar's speaker shows the volume while
+//! sound plays.
 
 mod codes;
 mod held;
@@ -27,4 +28,5 @@ mod notices;
 mod power_press;
 mod request;
 mod rig;
+mod speaker;
 mod steps;

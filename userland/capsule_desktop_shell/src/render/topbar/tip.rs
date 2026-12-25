@@ -14,16 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The tooltip over the bar's battery or network icon while the pointer is on
-//! it (`Context::bar_tip`): the words a screen reader gives that icon
-//! (state/indicators/battery_text/tip.rs), below the icon where the status
+//! The tooltip over the bar's battery, speaker or network icon while the
+//! pointer is on it (`Context::bar_tip`): the words a screen reader gives
+//! that icon (state/indicators/battery_text/tip.rs), the speaker's the
+//! volume notice's ("Volume 45%", "Muted", state/volume/notice.rs), below the icon where the status
 //! cluster drew it (status.rs), by the shared tooltip (render/tip_view.rs).
 //! Not while a menu, the Launchpad or an icon drag has the pointer.
 
 use super::cluster::cluster_x;
 use super::glyph_w::net_glyph_w;
+use super::glyph_w::sound_glyph_w;
 use super::metrics::gap;
-use super::search_box::{battery_w, fitted};
+use super::search_box::{battery_w, fitted, sound_w};
 use crate::render::layout::{menubar_rect, Rect};
 use crate::render::menu_view::bounds;
 use crate::render::surface::surface;
@@ -31,11 +33,19 @@ use crate::render::tip_view;
 use crate::state::indicators::battery;
 use crate::state::indicators::battery_text::{self, tip, BarIcon, SPOKEN_MAX};
 use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
+use crate::state::volume::{notice, Heard};
 use crate::state::Context;
 
-/// Where the battery (glyph and label, when the bar has room for them) and the
-/// network glyph were drawn, the bar's height each.
-fn anchors(ctx: &Context) -> Option<(Option<Rect>, Rect)> {
+/// Where the battery (glyph and label, when the bar has room for them), the
+/// speaker (while sound plays) and the network glyph were drawn, the bar's
+/// height each.
+struct Anchors {
+    batt: Option<Rect>,
+    sound: Option<Rect>,
+    net: Rect,
+}
+
+fn anchors(ctx: &Context) -> Option<Anchors> {
     let mut bbuf = [0u8; battery_text::LABEL_MAX];
     let (batt, ac, left) = battery::reading();
     let blen = battery_text::bar_label(batt, ac, left, &mut bbuf);
@@ -49,14 +59,18 @@ fn anchors(ctx: &Context) -> Option<(Option<Rect>, Rect)> {
     let x = cluster_x(ctx, btext, when)?;
     let bw = battery_w(btext);
     let batt = (bw > 0).then(|| Rect { x, y: bar.y, w: bw - gap(), h: bar.h });
-    Some((batt, Rect { x: x + bw, y: bar.y, w: net_glyph_w(), h: bar.h }))
+    let sw = sound_w(ctx.readings.volume);
+    let sound = (sw > 0).then(|| Rect { x: x + bw, y: bar.y, w: sound_glyph_w(), h: bar.h });
+    let net = Rect { x: x + bw + sw, y: bar.y, w: net_glyph_w(), h: bar.h };
+    Some(Anchors { batt, sound, net })
 }
 
 fn anchor(ctx: &Context, icon: BarIcon) -> Option<Rect> {
-    let (batt, net) = anchors(ctx)?;
+    let at = anchors(ctx)?;
     match icon {
-        BarIcon::Battery => batt,
-        BarIcon::Net => Some(net),
+        BarIcon::Battery => at.batt,
+        BarIcon::Sound => at.sound,
+        BarIcon::Net => Some(at.net),
     }
 }
 
@@ -64,11 +78,13 @@ fn anchor(ctx: &Context, icon: BarIcon) -> Option<Rect> {
 pub fn icon_at(ctx: &Context, x: i32, y: i32) -> Option<BarIcon> {
     let (x, y) = (u32::try_from(x).ok()?, u32::try_from(y).ok()?);
     let inside = |r: Rect| x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
-    let (batt, net) = anchors(ctx)?;
-    if batt.is_some_and(inside) {
+    let at = anchors(ctx)?;
+    if at.batt.is_some_and(inside) {
         Some(BarIcon::Battery)
+    } else if at.sound.is_some_and(inside) {
+        Some(BarIcon::Sound)
     } else {
-        inside(net).then_some(BarIcon::Net)
+        inside(at.net).then_some(BarIcon::Net)
     }
 }
 
@@ -86,6 +102,10 @@ fn pointer_free(ctx: &Context) -> bool {
 fn shown(ctx: &Context, buf: &mut [u8; SPOKEN_MAX]) -> Option<(Rect, usize)> {
     let icon = ctx.bar_tip.filter(|_| pointer_free(ctx))?;
     let at = anchor(ctx, icon)?;
+    if icon == BarIcon::Sound {
+        let volume = ctx.readings.volume?;
+        return Some((at, notice(Heard::Playing(volume), buf)));
+    }
     let net = (ctx.readings.net_was_online, ctx.readings.net_no_internet);
     Some((at, tip(icon, net, battery::reading(), buf)))
 }

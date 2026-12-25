@@ -33,6 +33,7 @@ doctest = false
 demo_screen_proofs = { path = "../demo_screen_proofs" }
 
 [dev-dependencies]
+nonos_audio_proto = { path = "../audio_proto" }
 nonos_inflate = { path = "../inflate" }
 nonos_libc = { package = "demo_screen_proofs_libc_shim", path = "../demo_screen_proofs/libc_shim" }
 # The toolkit watching the text it draws, for tests/cut_text.
