@@ -253,7 +253,7 @@ fn only_two_files_are_written_and_each_through_the_persist_gate() {
                 stack.push(path);
             } else if path.extension().is_some_and(|e| e == "rs") {
                 let text = fs::read_to_string(&path).expect("read");
-                if text.contains("vfs::write_file(") {
+                if text.contains("vfs::write_file(") || text.contains("vfs::write_new(") {
                     let rel = path.strip_prefix(&root).expect("under src").display().to_string();
                     assert!(
                         text.contains("vfs::persist(pid,"),

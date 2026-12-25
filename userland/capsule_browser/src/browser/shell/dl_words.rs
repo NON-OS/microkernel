@@ -29,6 +29,8 @@ pub const TOO_LARGE: &str = "too large";
 pub const BACKLOG: &str = "too many downloads waiting";
 /// The cause of a save the file server was not there to take.
 pub const OFFLINE: &str = "file server unavailable";
+/// The refusal of a keep the disk has no room for.
+pub const DISK_FULL: &str = "no space left";
 
 /// Why a download was not saved, from the cause a save or a fetch gave.
 pub fn cause(code: &str) -> String {
@@ -38,7 +40,7 @@ pub fn cause(code: &str) -> String {
         TOO_LARGE => return format!("Larger than {} MB", MAX_SAVE >> 20),
         BACKLOG => "Too many at once",
         OFFLINE => "The file store is not running",
-        "no space left" => "The disk is full",
+        DISK_FULL => "The disk is full",
         "access denied" => "The Downloads folder refused it",
         "input/output error" => "The disk could not be written",
         "busy" | "try again" => "The file store was busy",
@@ -63,6 +65,16 @@ pub fn next(cause: &str) -> String {
         c if c.starts_with("Cut off") => "Download it again",
         _ => "Download it again",
     })
+}
+
+/// The refusal that takes a saved file away again, from the answer to its
+/// keep: only a disk with no room for it. An amnesic boot or no disk keeps
+/// it in memory for this boot, as the person chose at setup.
+pub fn unkept(kept: Result<(), &'static str>) -> Option<&'static str> {
+    match kept {
+        Err(DISK_FULL) => Some(DISK_FULL),
+        _ => None,
+    }
 }
 
 /// The cause of a download whose connection closed after `got` bytes of
