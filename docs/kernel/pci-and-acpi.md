@@ -20,7 +20,7 @@ flowchart TD
 
 `init_acpi_tables` takes the RSDP address from the [boot handoff](../overview/glossary-amnesic-boot.md#boot-handoff) when there is one and prints `[NONOS] ACPI tables parsed` or `[NONOS] ACPI init failed; legacy fallbacks engaged` ([`src/boot/main/core_init/acpi_tables.rs:23-37`](../../src/boot/main/core_init/acpi_tables.rs#L23-L37 "init_acpi_tables")). Without a handoff address, or when nothing valid sits at it, `find_rsdp` searches the EBDA and then the BIOS ROM range ([`src/arch/x86_64/acpi/parser/rsdp.rs:29-55`](../../src/arch/x86_64/acpi/parser/rsdp.rs#L29-L55 "find_rsdp")).
 
-`init` reads the XSDT with `parse_xsdt` when the RSDP has one and falls back to `parse_rsdt` only when there is no XSDT or it cannot be read ([`src/arch/x86_64/acpi/parser/init.rs:57-71`](../../src/arch/x86_64/acpi/parser/init.rs#L57-L71 "parse_rsdt")). A missing or unreadable FADT fails the whole parse in `parse_fadt`; the other tables are optional ([`src/arch/x86_64/acpi/parser/init.rs:64-73`](../../src/arch/x86_64/acpi/parser/init.rs#L64-L73 "parse_fadt")).
+`init` reads the XSDT with `parse_xsdt` when the RSDP has one and falls back to `parse_rsdt` only when there is no XSDT or it cannot be read ([`src/arch/x86_64/acpi/parser/init.rs:53`](../../src/arch/x86_64/acpi/parser/init.rs#L53 "parse_rsdt"); the order is [`src/arch/x86_64/acpi/parser/root_pick.rs:34`](../../src/arch/x86_64/acpi/parser/root_pick.rs#L34 "pick")). A missing or unreadable FADT fails the whole parse in `parse_fadt`; the other tables are optional ([`src/arch/x86_64/acpi/parser/init.rs:64-73`](../../src/arch/x86_64/acpi/parser/init.rs#L64-L73 "parse_fadt")).
 
 ## What each table gives
 
