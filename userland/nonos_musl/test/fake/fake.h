@@ -135,13 +135,14 @@ extern long fake_renames, fake_unlinks;
  * transports under it would, and rings the thread watching it; POLL then
  * answers the level too. SOCKET hands out handles 1, 2, 3 ... from a reset.
  * The kernel side: every thread has an inbox, MkIpcSendToPid writes to it
- * (EPERM when fake_wake_refused) and MkIpcRecvFrom on endpoint 0 reads it,
+ * (EPERM when fake_wake_refused; fake_wakes_sent counts those it wrote)
+ * and MkIpcRecvFrom on endpoint 0 reads it,
  * and a service call loses whatever sits in the inbox of the caller, as a
  * thread waiting on the reply of a call drops every uncorrelated message.
  * fake_watch_cap bounds the watch table of the service (0: 64). */
 extern int fake_watch, fake_wake_refused, fake_watch_cap;
 void fake_sock_level(uint32_t handle, unsigned bits);
-extern long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits;
+extern long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits, fake_wakes_sent;
 /* MK_PID_ALIVE answers 1 for this process threads too (sys_tests). */
 extern int fake_threads_alive;
 #include "fake_futex.h"
