@@ -135,10 +135,24 @@ fn crop(shot: &Shot, x: (u32, u32), y: (u32, u32)) -> Shot {
     Shot { w: x.1 - x.0, h: y.1 - y.0, px }
 }
 
+/// Puts the theme and the text size back as every other test draws them,
+/// also when a check here fails: they are the process's, and the tests
+/// after this one would otherwise draw in high contrast at the largest size.
+struct Restore;
+
+impl Drop for Restore {
+    fn drop(&mut self) {
+        store::replace(theme_of(0, false));
+        text_scale::set_steps(1);
+    }
+}
+
 #[test]
 fn the_terminal_reads_whole_at_the_largest_size_in_high_contrast() {
     let _alone = super::frame::alone();
     assert!(watch::WATCHING, "the toolkit is built watching its text");
+    // Dropped before the lock, so the next test finds them back.
+    let _restore = Restore;
     store::replace(theme_of(0, true));
     text_scale::set_steps(LARGEST);
     let t = resolve(SYSTEM).0;
@@ -164,9 +178,7 @@ fn the_terminal_reads_whole_at_the_largest_size_in_high_contrast() {
         // The line printed last and the line being typed, from the window's
         // edge to past the cursor: the prompt and the cursor as drawn.
         let rows = (y.saturating_sub(bh * 2), (y + bh * 2).min(shot.h));
-        check(name, &crop(&shot, (0, (x + bw * 4).min(shot.w)), rows));
+        check(&super::frame::lane(name), &crop(&shot, (0, (x + bw * 4).min(shot.w)), rows));
     }
-    store::replace(theme_of(0, false));
-    text_scale::set_steps(1);
     assert!(said.is_empty(), "{} runs cut:\n{}", said.len(), said.join("\n"));
 }
