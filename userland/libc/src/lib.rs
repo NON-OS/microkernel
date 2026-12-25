@@ -20,6 +20,7 @@ pub mod admin;
 pub mod attest;
 pub mod attest_policy;
 pub mod battery;
+pub mod battery_low;
 pub mod boot_attest;
 pub mod boot_census;
 pub mod boot_facts;
@@ -88,7 +89,8 @@ pub use attest::{
     ZK_PATH_ONLY, ZK_STARK,
 };
 pub use attest_policy::{parse_attest_policy, AttestPolicy, PolicyTree, ATTEST_POLICY_LEN};
-pub use battery::{mk_battery_state, mk_battery_status};
+pub use battery::{mk_battery_state, mk_battery_status, on_low_battery};
+pub use battery_low::{battery_low, LOW_BATTERY_REST_MS, LOW_PERCENT};
 pub use boot_census::mk_boot_census;
 pub use bringup::{bring_up, recv_ready, say_absent, start_driver, EXIT_ABSENT, EXIT_GAVE_UP};
 pub use broker::*;
