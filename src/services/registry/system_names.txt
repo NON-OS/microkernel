@@ -137,6 +137,7 @@ driver.vmmouse0
 driver.vmware_svga0
 driver.vmxnet3_0
 driver.xhci0
+drives
 endpoint.4294967297
 endpoint.4294967298
 endpoint.4294967299
@@ -284,6 +285,7 @@ endpoint.clipboard.reply
 endpoint.compositor.reply
 endpoint.desktop_shell.reply
 endpoint.driver.virtio_net1.reply
+endpoint.drives.reply
 endpoint.go_proof.1.reply
 endpoint.go_proof.reply
 endpoint.go_tests.1.reply
