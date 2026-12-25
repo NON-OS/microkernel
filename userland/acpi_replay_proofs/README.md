@@ -27,6 +27,7 @@ Real machines' ACPI tables and PCI lists, replayed on the host into the table de
 | [`lock_word.rs`](tests/lock_word.rs) | the FACS Global Lock is a compare-and-swap returning the word found; every committed DSDT loads within the default budget ([`lock_word.rs:30`](tests/lock_word.rs#L30 "every_committed_dsdt_loads_within_the_default_budget")) |
 | [`matcher.rs`](tests/matcher.rs) | the device matcher on the committed PCI lists and on every class byte for every vendor seen ([`matcher.rs:34`](tests/matcher.rs#L34 "every_class_byte_for_every_vendor_seen")) |
 | [`svga_ports.rs`](tests/svga_ports.rs) | SVGA ports in BAR0 for VMware and BAR1 for VirtualBox; the fixed VBoxVGA DISPI ports are never taken as the window ([`svga_ports.rs:34`](tests/svga_ports.rs#L34 "vboxvga_fixed_dispi_ports_are_not_the_window")) |
+| [`heap_peak.rs`](tests/heap_peak.rs) | the boot's ACPI scan of every committed machine, each block charged as the capsule's heap holds it, peaks within the 8 MiB that heap maps when it starts, with every size class's free list full on top: no machine needs the heap to grow, and half its 16 MiB cap is left ([`heap_peak.rs:72`](tests/heap_peak.rs#L72 "the_scan_of_every_committed_machine_fits_in_the_heap_as_it_starts")) |
 | [`skylake_lpss.rs`](tests/skylake_lpss.rs) | regression for HW-T2-001: an SSDT whose package length overruns its entries loads, and the table after it too ([`skylake_lpss.rs:2`](tests/skylake_lpss.rs#L2 "HW-T2-001")) |
 
 ## Run it
@@ -47,6 +48,10 @@ python3 userland/acpi_replay_proofs/scan_cost.py --before HEAD   # one commit ag
 ```
 
 Run here on 2026-12-24, the start of the day (`df6818a6d`) against `898de1e8f`, fastest of 9 rounds of 11 runs on 4 host CPUs: the 11 machines took 14943 µs before and 14940 µs after, the same within the noise. Two more runs gave -0.8% and -0.2%; one commit against itself gave -0.6%, +0.0% and +0.1%. Every step found the same count of tables, `_INI`s and devices at both. A machine takes 0.4 to 3.5 ms; loading is about 60% of it, the `_STA` and `_INI` walk and the inventory near 20% each. These are a host's figures with no hardware answering, not a boot's.
+
+## The scan's heap
+
+Run here on 2026-12-25 (`cargo test --test heap_peak -- --nocapture`): the largest machine, `FC0103F0D68C` with 260 220 bytes of AML, peaks at 3 334 560 bytes and holds 3 214 908 after; `418B3B8D51D7` (166 980 bytes) peaks at 2 852 908; the other nine stay under 810 000. That is 12 to 17 bytes of heap for each byte of AML; at that rate a machine past about 500 kB of AML would make the heap grow, and one past about 1 MB would reach its cap; the corpus committed has none.
 
 ## Limits
 
