@@ -36,6 +36,17 @@ impl DmaRegion {
         true
     }
 
+    /// Zero the first `len` bytes of the region. False, zeroing nothing,
+    /// when the region is shorter.
+    pub fn clear(&self, len: u64) -> bool {
+        if len > self.len() {
+            return false;
+        }
+        // SAFETY: as in `put`, writing `len` bytes from the region's start.
+        unsafe { core::ptr::write_bytes(self.user_va() as *mut u8, 0, len as usize) };
+        true
+    }
+
     /// Fill `dst` from the start of the region. False, copying nothing,
     /// when the region is shorter.
     pub fn get(&self, dst: &mut [u8]) -> bool {
