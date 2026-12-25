@@ -27,6 +27,15 @@ host.
 For each row the run fills in the machine it booted on and whether it ran
 under KVM or TCG, and ticks the row only once its page reads passed.
 
+## Checks inside rows that are still open
+
+Parts of a row that is open as a whole, built on main and waiting for the
+same booted run. They tick the part, not the row.
+
+| Done | Row | What the run must show | Status now | Machine | KVM or TCG |
+|---|---|---|---|---|---|
+| [ ] | O-D13, battery | on a laptop on battery, the bar shows a percent the firmware gave, `Calculating` for about two minutes after the charger comes out and then the time left; a firmware whose battery status reads a value no battery has, or whose charge leaps between two reads, shows `Battery reading not available` and never a number | open; the battery part of [the bar](../../using/desktop.md#the-menu-bar) built |  |  |
+
 ## [0.9.4 rows: the AI records](ai-records.md)
 
 | Done | Row | What the run must show | Status now | Machine | KVM or TCG |
