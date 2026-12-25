@@ -19,7 +19,8 @@
 //! allocations so a test can show a path makes none. A thread can also
 //! give itself a heap that is nearly full (`with_heap_left`): past the
 //! bytes it allows, an allocation fails, as it does in a kernel whose heap
-//! is spent.
+//! is spent; or have one allocation of its own fail, the nth it makes
+//! (`with_nth_alloc_failing`), whatever its size.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -40,6 +41,8 @@ std::thread_local! {
     static LIVE: Cell<i64> = const { Cell::new(0) };
     /// The most `LIVE` may reach; i64::MAX for no limit.
     static LIMIT: Cell<i64> = const { Cell::new(i64::MAX) };
+    /// Allocations to let through before one fails; u64::MAX for none.
+    static FAIL_IN: Cell<u64> = const { Cell::new(u64::MAX) };
 }
 
 // SAFETY: every block comes from System and goes back to it with the
@@ -47,6 +50,20 @@ std::thread_local! {
 unsafe impl GlobalAlloc for Watching {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         ALLOCS.with(|n| n.set(n.get() + 1));
+        let fail = FAIL_IN.with(|n| match n.get() {
+            u64::MAX => false,
+            0 => {
+                n.set(u64::MAX);
+                true
+            }
+            k => {
+                n.set(k - 1);
+                false
+            }
+        });
+        if fail {
+            return core::ptr::null_mut();
+        }
         let size = layout.size() as i64;
         let live = LIVE.with(Cell::get);
         if live.saturating_add(size) > LIMIT.with(Cell::get) {
@@ -109,4 +126,13 @@ pub fn with_heap_left<R>(left: usize, f: impl FnOnce() -> R) -> R {
     let r = f();
     LIMIT.with(|l| l.set(before));
     r
+}
+
+/// `f` with the allocation of this thread at index `n` (from 0) failing, and
+/// every other one let through; with whether one failed.
+pub fn with_nth_alloc_failing<R>(n: u64, f: impl FnOnce() -> R) -> (bool, R) {
+    FAIL_IN.with(|c| c.set(n));
+    let r = f();
+    let failed = FAIL_IN.with(|c| c.replace(u64::MAX)) == u64::MAX;
+    (failed, r)
 }

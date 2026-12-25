@@ -82,7 +82,7 @@ fn by<T>(r: Result<T, Refused>) -> Came {
 /// Every part of the world a call can change, written out: two worlds
 /// that give the same are the same to every later call. A waiter list
 /// left empty and the length of a table kept by pid are not told apart.
-fn print(h: &Held) -> String {
+pub(super) fn print(h: &Held) -> String {
     let i = &h.ipc;
     let w = &h.waits;
     let o = &h.objects;
