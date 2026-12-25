@@ -50,7 +50,7 @@ name = "screens"
 path = "tests/screens/main.rs"
 
 [[test]]
-name = "sidebar"
-path = "tests/sidebar/main.rs"
+name = "cut_text"
+path = "tests/cut_text/main.rs"
 
 [workspace]
