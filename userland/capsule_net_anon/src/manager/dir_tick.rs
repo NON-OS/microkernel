@@ -21,6 +21,7 @@ use crate::directory::consensus::is_stale;
 use crate::trace;
 
 use super::availability::Why;
+use super::availability_rule::down_since;
 use super::cert_rule::enough;
 use super::dir_certs::sweep as sweep_certs;
 use super::dir_join;
@@ -57,6 +58,8 @@ pub fn tick(state: &mut Manager, now: u64) {
 
 fn anchor(state: &mut Manager, now: u64) {
     let Some(held) = sweep_certs(state, now) else { return };
+    let down = held == 0 && super::cold_wait::network_down();
+    state.down_since = down_since(state.down_since, down, now);
     if !enough(held, REQUIRED_SIGNATURES) {
         state.last = Some(if held > 0 {
             Why::NoQuorum

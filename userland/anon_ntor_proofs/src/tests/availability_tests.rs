@@ -30,6 +30,7 @@ fn cold(now: u64, last: Option<Why>) -> Facts {
         link_wanted_since: 0,
         last,
         outdated: false,
+        down_since: 0,
     }
 }
 
@@ -56,6 +57,8 @@ fn a_cold_start_is_starting_until_its_deadline_and_unavailable_at_it() {
     );
 }
 
+#[path = "availability_down_tests.rs"]
+mod availability_down_tests;
 #[path = "availability_edge_tests.rs"]
 mod availability_edge_tests;
 #[path = "availability_link_tests.rs"]

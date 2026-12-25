@@ -36,6 +36,7 @@ impl Manager {
             last: None,
             outdated: false,
             link_wanted_since: 0,
+            down_since: 0,
             said: None,
             micro: alloc::vec::Vec::new(),
             dir: Default::default(),

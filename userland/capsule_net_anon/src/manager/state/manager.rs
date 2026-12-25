@@ -113,6 +113,9 @@ pub struct Manager {
     pub outdated: bool,
     /// Since when a link has been wanted and not open; 0 otherwise.
     pub link_wanted_since: u64,
+    /// Since when every connect tried has been refused for want of a link
+    /// or an address; 0 once one is not (availability_rule.rs down_since).
+    pub down_since: u64,
     /// The availability last written to the serial log, so a change is
     /// said once.
     pub said: Option<super::super::availability::Availability>,
