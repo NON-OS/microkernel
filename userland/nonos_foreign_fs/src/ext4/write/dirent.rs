@@ -22,6 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::le::{u16_at, u32_at};
+use crate::FsError;
 
 pub(super) const FT_FILE: u8 = 1;
 pub(super) const FT_DIR: u8 = 2;
@@ -48,17 +49,30 @@ fn body(b: &[u8], sealed: bool) -> usize {
     }
 }
 
+/// A record whose name does not fit inside it: the block is damaged, and
+/// nothing in it is changed.
+const DAMAGED: FsError = FsError::Corrupt("a directory record");
+
 /// Adds `name` for `ino` where a record has room past its own name. False
 /// when the block has none.
-pub(super) fn insert(b: &mut [u8], sealed: bool, name: &[u8], ino: u32, ft: u8) -> bool {
+pub(super) fn insert(
+    b: &mut [u8],
+    sealed: bool,
+    name: &[u8],
+    ino: u32,
+    ft: u8,
+) -> Result<bool, FsError> {
     let end = body(b, sealed);
     let mut at = 0;
     while at + 8 <= end {
         let rec = u16_at(b, at + 4) as usize;
         if rec < 8 || at + rec > end {
-            return false;
+            return Ok(false);
         }
         let used = if u32_at(b, at) == 0 { 0 } else { need(b[at + 6] as usize) };
+        if used > rec {
+            return Err(DAMAGED);
+        }
         if rec - used >= need(name.len()) {
             if used == 0 {
                 record(b, at, ino, rec, name, ft);
@@ -66,37 +80,42 @@ pub(super) fn insert(b: &mut [u8], sealed: bool, name: &[u8], ino: u32, ft: u8) 
                 b[at + 4..at + 6].copy_from_slice(&(used as u16).to_le_bytes());
                 record(b, at + used, ino, rec - used, name, ft);
             }
-            return true;
+            return Ok(true);
         }
         at += rec;
     }
-    false
+    Ok(false)
 }
 
 /// Takes `name` out; the inode it named, or None when the block has none.
-pub(super) fn remove(b: &mut [u8], sealed: bool, name: &[u8]) -> Option<u32> {
+pub(super) fn remove(b: &mut [u8], sealed: bool, name: &[u8]) -> Result<Option<u32>, FsError> {
     let end = body(b, sealed);
     let (mut at, mut prev) = (0, None);
     while at + 8 <= end {
         let rec = u16_at(b, at + 4) as usize;
         if rec < 8 || at + rec > end {
-            return None;
+            return Ok(None);
         }
         let ino = u32_at(b, at);
-        if ino != 0 && &b[at + 8..at + 8 + b[at + 6] as usize] == name {
+        let len = b[at + 6] as usize;
+        if ino != 0 && 8 + len > rec {
+            return Err(DAMAGED);
+        }
+        if ino != 0 && &b[at + 8..at + 8 + len] == name {
             match prev {
                 Some(p) => {
-                    let grown = (u16_at(b, p + 4) as usize + rec) as u16;
+                    let grown = u16_at(b, p + 4) as usize + rec;
+                    let grown = u16::try_from(grown).map_err(|_| DAMAGED)?;
                     b[p + 4..p + 6].copy_from_slice(&grown.to_le_bytes());
                 }
                 None => b[at..at + 4].copy_from_slice(&0u32.to_le_bytes()),
             }
-            return Some(ino);
+            return Ok(Some(ino));
         }
         prev = Some(at);
         at += rec;
     }
-    None
+    Ok(None)
 }
 
 /// A block holding no names.

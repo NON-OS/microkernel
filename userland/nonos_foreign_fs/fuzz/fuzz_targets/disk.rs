@@ -68,7 +68,7 @@ impl Sectors for Disk {
 impl SectorsMut for Disk {
     fn write(&mut self, lba: u64, data: &[u8]) -> Result<(), FsError> {
         let n = (data.len() / SECTOR) as u64;
-        if lba.saturating_add(n) > self.count() || data.len() % SECTOR != 0 {
+        if lba.saturating_add(n) > self.count() || !data.len().is_multiple_of(SECTOR) {
             return Err(FsError::Device);
         }
         for (k, chunk) in data.chunks(SECTOR).enumerate() {

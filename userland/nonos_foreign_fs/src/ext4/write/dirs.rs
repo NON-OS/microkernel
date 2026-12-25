@@ -75,7 +75,7 @@ pub(super) fn add<S: SectorsMut>(
         let mut block = vec![0u8; bb];
         v.bytes(b * bb as u64, &mut block)?;
         let sealed = m.seed.is_some() && has_tail(&block);
-        if insert(&mut block, sealed, name, ino, ft) {
+        if insert(&mut block, sealed, name, ino, ft)? {
             if let (true, Some(s)) = (sealed, dir.1.seed) {
                 seal(&mut block, s);
             }
@@ -84,7 +84,7 @@ pub(super) fn add<S: SectorsMut>(
     }
     let new = blocks(v, m, 1)?[0];
     let mut block = empty(bb, m.seed.is_some());
-    insert(&mut block, m.seed.is_some(), name, ino, ft);
+    insert(&mut block, m.seed.is_some(), name, ino, ft)?;
     if let Some(s) = dir.1.seed {
         seal(&mut block, s);
     }
