@@ -123,3 +123,9 @@ pub struct Request<'a> {
     pub request_id: u32,
     pub payload: &'a [u8],
 }
+
+/// An OP_SEARCH flag: a page of the search (store/fdtable/search_page.rs).
+/// The query is followed by a u8 length and the name to go on after (0 for
+/// the first page), and the reply's hits by a u8 length and the name the
+/// next page goes on after (0 once the search is done).
+pub const SEARCH_PAGED: u32 = 1 << 3;

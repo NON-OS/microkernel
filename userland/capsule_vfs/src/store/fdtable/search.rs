@@ -17,7 +17,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::types::Store;
+use super::types::{File, Store};
 
 // Content matching is skipped past this size so one huge file cannot stall the
 // synchronous reply; such a file is still name-matched.
@@ -40,6 +40,43 @@ fn is_binary(data: &[u8]) -> bool {
     data.iter().take(SEARCH_SNIFF_BYTES).any(|b| *b == 0)
 }
 
+/// The needle `query` is matched as, folded unless the case is asked.
+pub(super) fn needle(query: &str, flags: u32) -> String {
+    if flags & FLAG_CASE != 0 {
+        String::from(query)
+    } else {
+        query.to_ascii_lowercase()
+    }
+}
+
+/// Whether `flags` asks for anything a search can match.
+pub(super) fn asks(needle: &str, flags: u32) -> bool {
+    !needle.is_empty() && flags & (FLAG_NAMES | FLAG_CONTENT) != 0
+}
+
+/// The hit `f` is for `needle`: its kind and line, or None.
+pub(super) fn hit_of(f: &File, needle: &str, flags: u32) -> Option<(u32, u32)> {
+    let fold = |s: &str| -> String {
+        if flags & FLAG_CASE != 0 {
+            String::from(s)
+        } else {
+            s.to_ascii_lowercase()
+        }
+    };
+    if flags & FLAG_NAMES != 0 && fold(&f.name).contains(needle) {
+        return Some((if f.is_dir { KIND_DIR_NAME } else { KIND_NAME }, 0));
+    }
+    if f.is_dir || flags & FLAG_CONTENT == 0 || f.data.len() > SEARCH_MAX_FILE_BYTES {
+        return None;
+    }
+    if is_binary(&f.data) {
+        return None;
+    }
+    let text = core::str::from_utf8(&f.data).ok()?;
+    let n = text.lines().position(|l| fold(l).contains(needle))?;
+    Some((KIND_CONTENT, n as u32 + 1))
+}
+
 impl Store {
     // Store-wide search over what `shown` leaves, so a guarded file is never
     // a hit and never takes a place under the cap. Returns (kind, line,
@@ -48,35 +85,17 @@ impl Store {
     // is a content match with a 1-based line. Name hits sort before content
     // hits so the result is deterministic.
     pub fn search(&self, query: &str, flags: u32, max_hits: usize) -> Vec<(u32, u32, &str)> {
-        let needle: String =
-            if flags & FLAG_CASE != 0 { String::from(query) } else { query.to_ascii_lowercase() };
-        if needle.is_empty() || flags & (FLAG_NAMES | FLAG_CONTENT) == 0 {
+        let needle = needle(query, flags);
+        if !asks(&needle, flags) {
             return Vec::new();
         }
-        let fold = |s: &str| -> String {
-            if flags & FLAG_CASE != 0 {
-                String::from(s)
-            } else {
-                s.to_ascii_lowercase()
-            }
-        };
         let mut names = Vec::new();
         let mut content = Vec::new();
         for f in self.shown("/") {
-            if flags & FLAG_NAMES != 0 && fold(&f.name).contains(needle.as_str()) {
-                let kind = if f.is_dir { KIND_DIR_NAME } else { KIND_NAME };
-                names.push((kind, 0u32, f.name.as_str()));
-                continue;
-            }
-            if f.is_dir || flags & FLAG_CONTENT == 0 || f.data.len() > SEARCH_MAX_FILE_BYTES {
-                continue;
-            }
-            if is_binary(&f.data) {
-                continue;
-            }
-            let Ok(text) = core::str::from_utf8(&f.data) else { continue };
-            if let Some(n) = text.lines().position(|l| fold(l).contains(needle.as_str())) {
-                content.push((KIND_CONTENT, n as u32 + 1, f.name.as_str()));
+            match hit_of(f, &needle, flags) {
+                Some((KIND_CONTENT, line)) => content.push((KIND_CONTENT, line, f.name.as_str())),
+                Some((kind, line)) => names.push((kind, line, f.name.as_str())),
+                None => {}
             }
         }
         names.sort_by(|a, b| a.2.cmp(b.2));

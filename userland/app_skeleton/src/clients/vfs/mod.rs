@@ -63,7 +63,7 @@ pub use persist::persist;
 pub use read_file::{read_file, read_file_why, read_file_within, ReadFailed};
 pub use rename::rename;
 pub use rmdir::rmdir;
-pub use search::{search, SEARCH_CASE, SEARCH_CONTENT, SEARCH_NAMES};
+pub use search::{search, search_page, Hit, SEARCH_CASE, SEARCH_CONTENT, SEARCH_NAMES};
 pub use stat::{lookup, stat};
 pub use stat_full::stat_full;
 pub use store_disk::{store_has_disk, store_was_read, NO_DISK};

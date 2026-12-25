@@ -18,7 +18,7 @@ use alloc::vec::Vec;
 use core::str;
 
 use super::util::split_caller;
-use crate::protocol::{encode_response, Request, EINVAL, MAX_WIRE_NAME, OP_SEARCH};
+use crate::protocol::{encode_response, Request, EINVAL, MAX_WIRE_NAME, OP_SEARCH, SEARCH_PAGED};
 use crate::store::Store;
 
 // Clamped on both sides: 200 hits at a 255-byte path stays inside
@@ -43,7 +43,18 @@ pub fn search(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         Ok(s) => s,
         Err(_) => return encode_response(OP_SEARCH, req.flags, req.request_id, EINVAL, &[]),
     };
-    let hits = store.search(query, flags, max_hits.min(SEARCH_MAX_HITS));
+    let max_hits = max_hits.min(SEARCH_MAX_HITS);
+    let (hits, next) = if flags & SEARCH_PAGED != 0 {
+        let tail = &rest[9 + n..];
+        let len = tail.first().map_or(0, |&l| usize::from(l));
+        let Some(after) = tail.get(1..1 + len).and_then(|a| str::from_utf8(a).ok()) else {
+            return encode_response(OP_SEARCH, req.flags, req.request_id, EINVAL, &[]);
+        };
+        let (hits, next) = store.search_page(query, flags, max_hits, (len > 0).then_some(after));
+        (hits, Some(next))
+    } else {
+        (store.search(query, flags, max_hits), None)
+    };
     // A Linux app's files are never a hit, whoever asks (guard.rs).
     let shown = |p: &&str| p.len() <= MAX_WIRE_NAME && !crate::store::owned::hidden(p);
     let sendable: Vec<_> = hits.iter().filter(|(_, _, p)| shown(p)).collect();
@@ -54,6 +65,12 @@ pub fn search(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
         body.extend_from_slice(&line.to_le_bytes());
         body.push(path.len() as u8);
         body.extend_from_slice(path.as_bytes());
+    }
+    // A page says where the next one goes on, past every name it examined.
+    if let Some(next) = next {
+        let next = next.unwrap_or("");
+        body.push(next.len() as u8);
+        body.extend_from_slice(next.as_bytes());
     }
     encode_response(OP_SEARCH, req.flags, req.request_id, 0, &body)
 }

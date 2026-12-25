@@ -124,4 +124,7 @@ pub struct State {
     // A large file being copied a slice at a time on the ticks, so the
     // window answers and the footer says how far it has got.
     pub copy: Option<super::copy_vfs::FileCopy>,
+    // A search under way, a page on each tick, so its hits appear as they
+    // are found and Esc stops it between two pages.
+    pub search: Option<super::screen_search::Search>,
 }

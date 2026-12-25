@@ -91,6 +91,8 @@ mod rmdir;
 pub mod rooted;
 #[path = "../../../capsule_vfs/src/store/fdtable/search.rs"]
 mod search;
+#[path = "../../../capsule_vfs/src/store/fdtable/search_page.rs"]
+pub mod search_page;
 #[path = "../../../capsule_vfs/src/store/fdtable/seek.rs"]
 mod seek;
 #[path = "../../../capsule_vfs/src/store/fdtable/shown.rs"]

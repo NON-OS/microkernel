@@ -35,8 +35,11 @@ use super::target_at::look;
 
 #[path = "screen_search/hits.rs"]
 mod hits;
+#[path = "screen_search/job.rs"]
+mod job;
 
-pub use hits::{run_search, search_chip_row, search_lines};
+pub use hits::{run_search, search_chip_row, search_lines, stop_search, tick_search};
+pub use job::Search;
 
 pub fn paint_search(state: &State, fb: &mut PaintBuffer) {
     let m = metrics();
