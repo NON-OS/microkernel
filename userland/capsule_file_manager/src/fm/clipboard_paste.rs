@@ -33,6 +33,7 @@ pub fn paste(state: &mut State) {
     let cut = clips.first().map(|c| c.cut).unwrap_or(false);
     let pid = state.owner_pid;
     let mut failed = false;
+    let mut no_room = false;
     let mut undo = Vec::new();
     for clip in &clips {
         let Some(base) = clip.path.rsplit('/').next().filter(|b| !b.is_empty()) else { continue };
@@ -44,7 +45,10 @@ pub fn paste(state: &mut State) {
         };
         match result {
             Ok(_) => undo.push(inverse(clip, dest)),
-            Err(_) => failed = true,
+            Err(e) => {
+                failed = true;
+                no_room |= super::full_words::no_space(e);
+            }
         }
     }
     if let Some(op) = Op::group(undo) {
@@ -54,7 +58,9 @@ pub fn paste(state: &mut State) {
         state.clipboard.clear();
     }
     refresh(state);
-    state.status = if failed {
+    state.status = if no_room {
+        super::full_words::SOME_FULL
+    } else if failed {
         b"some items could not be pasted"
     } else if cut {
         b"moved"
