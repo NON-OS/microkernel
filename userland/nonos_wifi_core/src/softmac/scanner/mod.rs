@@ -22,4 +22,4 @@ mod hop;
 mod new;
 mod sweep;
 pub use hints::Hints;
-pub use sweep::Scanner;
+pub use sweep::{Scanner, LOW_BATTERY_REST_MS};

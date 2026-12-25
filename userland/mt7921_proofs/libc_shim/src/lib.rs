@@ -30,5 +30,7 @@ pub unsafe fn mmio_read32(_addr: usize) -> u32 {
 /// Never dereferences `addr`.
 pub unsafe fn mmio_write32(_addr: usize, _value: u32) {}
 
+mod battery;
 mod safe_forms;
+pub use battery::*;
 pub use safe_forms::*;

@@ -21,4 +21,10 @@ pub trait Env {
     fn now_ms(&self) -> u64;
     /// Fill `out` with fresh randomness; false if none was available.
     fn random(&mut self, out: &mut [u8]) -> bool;
+    /// Whether the battery is low enough that the background scan rests
+    /// between sweeps (`scanner::LOW_BATTERY_REST_MS`). Asked once a sweep;
+    /// a driver that cannot tell keeps sweeping.
+    fn low_battery(&self) -> bool {
+        false
+    }
 }
