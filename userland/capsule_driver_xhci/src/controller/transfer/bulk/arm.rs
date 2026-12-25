@@ -33,6 +33,9 @@ pub(super) fn arm(
     if !evt_ring.can_expect() {
         return Err(XhciError::TooManyArmed);
     }
+    // Nothing is armed, so the controller is not writing the page: it starts
+    // zeroed.
+    pipes.poll_buf.zero();
     let trb = normal(pipes.poll_buf.phys(), len, pipes.in_ring.cycle() != 0, true, false);
     let phys = pipes.in_ring.enqueue(trb)?;
     ring_doorbell(doorbell_base, slot, pipes.dci_in);

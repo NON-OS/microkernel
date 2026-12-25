@@ -81,3 +81,4 @@ mod stream_transfer_tests;
 mod toggle_reset_tests;
 mod toggle_slot;
 mod toggle_tests;
+mod zero_in_tests;
