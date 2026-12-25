@@ -62,13 +62,23 @@ pub enum DlState {
     Failed(String),
 }
 
-/// A download this session: `name` is the file it is saved as.
+/// A download this session: `name` is the file it is saved as, and
+/// `kept` where, once saved.
 pub struct Download {
     pub name: String,
     pub url: String,
     pub bytes: u64,
     pub at_ms: i64,
     pub state: DlState,
+    pub kept: Kept,
+}
+
+/// Where a saved download is kept: on the disk, or for this boot alone,
+/// as a boot that keeps nothing (or a computer with no disk) has it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kept {
+    Disk,
+    ThisBoot,
 }
 
 /// A response the engine could not show, handed from a tab to the window:

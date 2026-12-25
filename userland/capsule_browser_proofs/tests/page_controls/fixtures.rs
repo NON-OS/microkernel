@@ -17,7 +17,7 @@
 use capsule_browser_proofs::browser::shell::cards::TabCard;
 use capsule_browser_proofs::browser::shell::kept::Group;
 use capsule_browser_proofs::browser::shell::route::Route;
-use capsule_browser_proofs::browser::shell::types::{Bookmark, DlState, Download, Visit};
+use capsule_browser_proofs::browser::shell::types::{Bookmark, DlState, Download, Kept, Visit};
 use capsule_browser_proofs::browser::shell::{Page, Shell};
 
 fn on(page: Page) -> Shell {
@@ -51,7 +51,8 @@ pub fn downloads() -> Shell {
     let states = [DlState::Saving, DlState::Saved, DlState::Failed("refused".into())];
     for (i, state) in states.into_iter().enumerate() {
         let (name, url) = (format!("file{i}.zip"), format!("http://dl.example/{i}"));
-        s.downloads.push(Download { name, url, bytes: 2048, at_ms: i as i64, state });
+        let kept = Kept::Disk;
+        s.downloads.push(Download { name, url, bytes: 2048, at_ms: i as i64, state, kept });
     }
     s
 }

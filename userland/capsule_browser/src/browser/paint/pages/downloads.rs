@@ -28,6 +28,7 @@ use nonos_toolkit::widgets::{draw, Controls, Ink, Row};
 use crate::browser::paint::pages::cells::{px, tile, TILE, WIDE_TILE};
 use crate::browser::paint::pages::rows::{self, place};
 use crate::browser::paint::start::tile_color;
+use crate::browser::shell::dl_line::kept_words;
 use crate::browser::shell::dl_words::next;
 use crate::browser::shell::downloads::human_bytes;
 use crate::browser::shell::listing::download_rows;
@@ -39,7 +40,6 @@ use crate::browser::ui::page_key::key;
 use crate::browser::ui::page_part::PagePart;
 
 const SAVING: &str = "Saving\u{2026}";
-const SAVED: &str = "Saved to /home/Downloads";
 const NONE_YET: &str = "No downloads yet. Files the page cannot show are saved here.";
 const NONE_HERE: &str = "No downloads match this filter.";
 
@@ -62,7 +62,7 @@ pub fn paint(shell: &Shell, g: &ListGeom, fb: &mut PaintBuffer, c: &mut Controls
         }
         let (said, ink, mark) = match &d.state {
             DlState::Saving => (SAVING, Ink::Accent, None),
-            DlState::Saved => (SAVED, Ink::Muted, Some((IconId::Check, Ink::Ok))),
+            DlState::Saved => (kept_words(d.kept), Ink::Muted, Some((IconId::Check, Ink::Ok))),
             DlState::Failed(why) => (why.as_str(), Ink::Muted, Some((IconId::Close, Ink::Danger))),
         };
         /* A failed row says what to do where the others give the host and
