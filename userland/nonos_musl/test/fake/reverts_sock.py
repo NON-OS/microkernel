@@ -9,6 +9,18 @@ SOCK_REVERTS = {
         (SOCK, " && !is_status(r, S_RX_EMPTY))\n\t\t\t\treturn sk_result(OP_RECV, r);",
               ")\n\t\t\t\treturn sk_result(OP_RECV, r);"),
     ]),
+    "accept-sleeps": ("accept_empty_waits", "tests", [
+        (SOCK, "\t\t__nonos_sleep_ms(ms);\n\t\tif (ms < 10) ms++;\n\t}\n\tstruct nonos_ofd *c",
+              "\t\t__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);\n\t}\n\tstruct nonos_ofd *c"),
+    ]),
+    "accept-backoff": ("accept_empty_waits", "tests", [
+        (SOCK, "\t\t__nonos_sleep_ms(ms);\n\t\tif (ms < 10) ms++;\n\t}\n\tstruct nonos_ofd *c",
+              "\t\t__nonos_sleep_ms(ms);\n\t}\n\tstruct nonos_ofd *c"),
+    ]),
+    "accept-nonblock": ("accept_empty_waits", "tests", [
+        (SOCK, "\t\tif ((ofd_flags(o) & O_NONBLOCK) || timed_out(o, start)) { err = -EAGAIN; goto out; }",
+              "\t\tif (timed_out(o, start)) { err = -EAGAIN; goto out; }"),
+    ]),
     "loop-refused": ("loop_refused", "tests", [
         (SOCK, "\tcase S_CONN_REFUSED: return -ECONNREFUSED;", ""),
     ]),

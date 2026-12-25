@@ -533,6 +533,9 @@ static void sk_reset(void)
 	pthread_mutex_unlock(&inbox_m);
 }
 
+int fake_accept_empty;
+uint32_t fake_accept_child;
+
 static uint16_t sockets(uint16_t op, const unsigned char *pl, size_t plen, unsigned char *body, size_t *blen)
 {
 	*blen = 0;
@@ -571,6 +574,12 @@ static uint16_t sockets(uint16_t op, const unsigned char *pl, size_t plen, unsig
 	case 8:                                        /* RECV: nothing yet (NO_TRANSPORT) */
 		if (watch_of(h)) watch_of(h)->armed |= 1 & watch_of(h)->interest;   /* the E_AGAIN rule */
 		return 6;
+	case 5:                                        /* ACCEPT: none waiting (NO_TRANSPORT) */
+		if (fake_accept_empty) return fake_accept_empty--, 6;
+		if (!fake_accept_child) return 0;
+		put32(body, fake_accept_child);
+		*blen = 4;
+		return 0;
 	case 9: {                                      /* CLOSE ends its watch */
 		struct watch *w = watch_of(h);
 		if (w) w->used = 0;

@@ -76,6 +76,10 @@ extern int fake_con_full;
 /* The next fake_con_empty stdin reads find nothing waiting (0), as before
  * anything is typed. */
 extern int fake_con_empty;
+/* The next fake_accept_empty ACCEPTs find no connection waiting
+ * (NO_TRANSPORT); after them ACCEPT hands out fake_accept_child, when set. */
+extern int fake_accept_empty;
+extern uint32_t fake_accept_child;
 /* MK_YIELD traps, and the __nonos_sleep_ms calls with the ms they asked
  * for in all: what a caller does while it waits. */
 extern int fake_yields, fake_sleeps;

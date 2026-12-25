@@ -7,7 +7,7 @@
  * The service RECV and ACCEPT answer NO_TRANSPORT both when nothing has
  * arrived yet and when the connection is gone. A blocking call tells the two
  * apart with POLL, which fails only for a connection that is gone, and waits
- * (yielding) while it is alive; a non-blocking one returns EAGAIN.
+ * (sleeping) while it is alive; a non-blocking one returns EAGAIN.
  *
  * BIND takes only a port: the address is ignored and the socket listens on
  * every address. Port 0 is not accepted by the service, so the library picks
@@ -435,8 +435,6 @@ out:
 	return err;
 }
 
-static void yield(void) { __nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0); }
-
 /* SO_RCVTIMEO: when a wait that began at `start` has run out (0 = never). */
 static int timed_out(const struct nonos_ofd *o, long start)
 {
@@ -451,6 +449,7 @@ static long do_accept(int fd, struct sockaddr *sa, socklen_t *len, int flags)
 	if (!o) return err;
 	if (!(st(o) & ST_LISTENING)) { err = -EINVAL; goto out; }
 	long start = __nonos_now_mono_ms();
+	unsigned long ms = 1;
 	for (;;) {
 		LOCK(o->stash_lock);
 		int had = o->stash_has_child;
@@ -462,7 +461,10 @@ static long do_accept(int fd, struct sockaddr *sa, socklen_t *len, int flags)
 		if (r >= 0) { err = -EPROTO; goto out; }
 		if (!is_status(r, S_NO_TRANSPORT)) { err = sk_result(OP_ACCEPT, r); goto out; }
 		if ((ofd_flags(o) & O_NONBLOCK) || timed_out(o, start)) { err = -EAGAIN; goto out; }
-		yield();
+		/* No connection waiting: slept out, 1 ms more each time up to 10,
+		 * so the peer that connects gets the core on one CPU. */
+		__nonos_sleep_ms(ms);
+		if (ms < 10) ms++;
 	}
 	struct nonos_ofd *c = __nonos_ofd_new(K_SOCKET);
 	if (!c) { sk_call(OP_CLOSE, &child, 4, 0, 0); err = -ENOMEM; goto out; }
