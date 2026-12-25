@@ -50,7 +50,7 @@ impl<S: SectorsMut> Ext4<S> {
             let mut block = vec![0u8; bb];
             self.bytes(b * bb as u64, &mut block)?;
             let sealed = m.seed.is_some() && has_tail(&block);
-            if remove(&mut block, sealed, name).is_some() {
+            if remove(&mut block, sealed, name)?.is_some() {
                 if let (true, Some(s)) = (sealed, dir.seed) {
                     seal(&mut block, s);
                 }

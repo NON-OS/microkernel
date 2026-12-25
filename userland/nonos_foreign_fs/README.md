@@ -90,7 +90,10 @@ caller supplies (`Sectors`), with no capability and no device of its own.
   table copy equal and gives a new name a unique `BASE~N.EXT` alias.
   exFAT marks its bitmap, hashes each name through the up-case table of
   the volume, and writes each sealed entry set in one piece. ext4 seals
-  all it changes and moves extents to a leaf block past four runs.
+  all it changes and moves extents to a leaf block past four runs. An
+  ext4 directory record whose name does not fit inside it is refused as
+  damage, and that block is not written
+  ([`src/ext4/write/dirent.rs`](src/ext4/write/dirent.rs)).
 - `look` says what a plugged-in drive holds before anything else reads it: the first volume of a format read here, with its label and extent, or `Unknown` when no partition holds one, or `Unreadable` with the error when one matched but did not read. A volume counts as read once its root directory lists, so one whose root loops is `Unreadable` at the look, not at the first folder opened. A drive with no volume read here whose MBR names a partition past its end is `Unreadable` too, as a damaged table, not an unknown one. It reads only ([`src/look.rs:89-112`](src/look.rs#L89-L112 "look"), [`src/part/mod.rs`](src/part/mod.rs)). A label is the one the formatting tool wrote, with padding cut; a blank one, FAT's "NO NAME", or one with a control byte is none ([`src/label.rs`](src/label.rs)).
 - Every byte from the drive is untrusted: a damaged volume comes back as
   an `FsError`, and nothing is read past the end of the drive

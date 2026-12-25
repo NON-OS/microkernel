@@ -2097,7 +2097,7 @@
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets",
    "userland/nonos_hwreport",
    "userland/nonos_qr",
    "userland/nonos_surface/src/present.rs",
@@ -2115,7 +2115,7 @@
   ],
   "md": [
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "signed": []
  },
@@ -4740,11 +4740,11 @@
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "md": [
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "signed": []
  },
@@ -4811,7 +4811,7 @@
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",
@@ -4824,7 +4824,7 @@
   ],
   "md": [
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "signed": []
  },
@@ -9371,7 +9371,7 @@
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",
@@ -9387,7 +9387,7 @@
   ],
   "md": [
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "signed": []
  },
@@ -13171,11 +13171,11 @@
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "md": [
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "signed": []
  },
@@ -13232,11 +13232,11 @@
    ".cargo",
    "userland/nonos_foreign_fs",
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "md": [
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets"
   ],
   "signed": []
  },
@@ -17600,7 +17600,7 @@
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets",
    "userland/nonos_uas",
    "userland/nonos_usbnet/src/hosts.rs",
    "userland/nonos_usbnet/src/hosts_first.rs",
@@ -17609,7 +17609,7 @@
   ],
   "md": [
    "userland/nonos_foreign_fs/fuzz/corpus",
-   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets",
    "userland/usb_msc_proofs/fuzz/corpus"
   ],
   "signed": []
