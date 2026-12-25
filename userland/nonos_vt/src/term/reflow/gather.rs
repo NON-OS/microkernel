@@ -39,6 +39,8 @@ impl Term {
         let old_top = self.scrollback.len();
         let mut phys: Vec<Line> = self.scrollback.drain(..).collect();
         self.scrollback_bytes = 0;
+        // Each line is counted again as it is kept, once placed.
+        self.link_refs.iter_mut().for_each(|n| *n = 0);
         let used = self
             .primary
             .lines

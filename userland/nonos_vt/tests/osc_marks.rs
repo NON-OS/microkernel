@@ -26,12 +26,23 @@ fn a_link_keeps_its_uri_and_its_number() {
 
 #[test]
 fn the_link_table_stops_at_its_cap() {
-    let mut t = Term::new(10, 2, 0);
+    // A screen with a cell for every target, so each stays named.
+    let mut t = Term::new(64, 17, 0);
     for i in 0..MAX_LINKS {
         t.feed(format!("\x1b]8;;u{i}\x07x").as_bytes());
     }
     t.feed(b"\x1b[H\x1b]8;;one-more\x07x");
     assert_eq!(link_at(&t, 0), 0, "past the cap a link is dropped");
+}
+
+#[test]
+fn a_target_no_cell_names_makes_room_at_the_cap() {
+    let mut t = Term::new(10, 2, 0);
+    for i in 0..MAX_LINKS {
+        t.feed(format!("\x1b]8;;u{i}\x07x").as_bytes());
+    }
+    t.feed(b"\x1b[H\x1b]8;;one-more\x07x");
+    assert_eq!(t.link_target(link_at(&t, 0)), Some("one-more"), "overwritten targets were freed");
 }
 
 #[test]

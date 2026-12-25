@@ -27,6 +27,7 @@ impl Term {
         }
         line.trim();
         self.keep(line);
+        self.maybe_sweep_links();
         self.bound();
         if self.view > 0 {
             /*
@@ -37,22 +38,45 @@ impl Term {
         }
     }
 
-    /// Put `line` at the foot of the scrollback, counting what it holds.
+    /// Put `line` at the foot of the scrollback, counting what it holds and
+    /// the links it names.
     pub(super) fn keep(&mut self, line: Line) {
         self.scrollback_bytes += line.held_bytes();
+        self.count_links(&line.link_ids(), true);
         self.scrollback.push_back(line);
     }
 
-    /// Drop the oldest lines while the scrollback holds more lines, or more
-    /// bytes, than it may: the newest line always stays.
+    /// Drop the oldest lines while the scrollback holds more lines, or it and
+    /// the link targets hold more bytes, than it may: the newest line always
+    /// stays.
     pub(super) fn bound(&mut self) {
         while self.scrollback.len() > self.scrollback_limit
-            || (self.scrollback_bytes > self.scrollback_bytes_limit && self.scrollback.len() > 1)
+            || self.scrollback_bytes + self.link_bytes > self.scrollback_bytes_limit
         {
-            let Some(gone) = self.scrollback.pop_front() else { break };
-            self.scrollback_bytes = self.scrollback_bytes.saturating_sub(gone.held_bytes());
-            self.dropped = self.dropped.saturating_add(1);
+            if !self.drop_oldest() {
+                break;
+            }
         }
+        // Past the bound with only the newest line left: the targets no line
+        // names any more go now, not at the next screenful.
+        if self.scrollback_bytes + self.link_bytes > self.scrollback_bytes_limit
+            && !self.link_pending.is_empty()
+        {
+            self.sweep_links();
+        }
+    }
+
+    /// Drop the oldest scrollback line, and the links only it named. False
+    /// when only the newest line is left.
+    pub(super) fn drop_oldest(&mut self) -> bool {
+        if self.scrollback.len() <= 1 && self.scrollback.len() <= self.scrollback_limit {
+            return false;
+        }
+        let Some(gone) = self.scrollback.pop_front() else { return false };
+        self.scrollback_bytes = self.scrollback_bytes.saturating_sub(gone.held_bytes());
+        self.count_links(&gone.link_ids(), false);
+        self.dropped = self.dropped.saturating_add(1);
+        true
     }
 
     /// The most the scrollback's lines may hold, in bytes, before the oldest
@@ -60,6 +84,7 @@ impl Term {
     pub fn set_history_bytes(&mut self, limit: usize) {
         self.scrollback_bytes_limit = limit;
         self.bound();
+        self.sweep_links();
         self.view = self.view.min(self.scrollback.len());
     }
 
@@ -77,6 +102,8 @@ impl Term {
     pub(super) fn clear_history(&mut self) {
         self.scrollback.clear();
         self.scrollback_bytes = 0;
+        self.link_refs.iter_mut().for_each(|n| *n = 0);
+        self.sweep_links();
         self.view = 0;
         self.prompts.clear();
         self.touch_all();

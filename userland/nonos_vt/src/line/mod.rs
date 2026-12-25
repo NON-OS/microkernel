@@ -22,6 +22,7 @@
 //! characters whole: overwriting either half blanks the other.
 
 mod data;
+mod links;
 mod marks;
 mod shift;
 mod size;
