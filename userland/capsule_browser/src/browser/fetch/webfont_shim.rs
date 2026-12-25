@@ -24,11 +24,13 @@ use crate::browser::dom::Dom;
 // share of sites pull Google fonts. Running the loader script is out of
 // scope, but the families it names are right there in the page, so synthesize
 // the stylesheet url the loader would have requested and let the ordinary
-// @font-face path take it from there.
+// @font-face path take it from there. Only a call in the page's own script
+// asks for it: the same words shown as text, in an article about the loader,
+// ask nothing of Google, and a request for them would be one nobody made.
 pub(super) fn webfont_css_urls(dom: &Dom) -> Vec<String> {
     let mut out = Vec::new();
     for node in &dom.nodes {
-        if node.kind != NodeKind::Text {
+        if node.kind != NodeKind::Text || !in_script(dom, node.parent) {
             continue;
         }
         let t = node.text.as_str();
@@ -58,4 +60,11 @@ pub(super) fn webfont_css_urls(dom: &Dom) -> Vec<String> {
         }
     }
     out
+}
+
+/// Whether the node at `parent` is a script element of the page.
+fn in_script(dom: &Dom, parent: usize) -> bool {
+    dom.nodes
+        .get(parent)
+        .is_some_and(|p| p.kind == NodeKind::Element && p.tag.eq_ignore_ascii_case("script"))
 }
