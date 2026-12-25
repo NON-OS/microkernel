@@ -43,7 +43,7 @@ fn presses_only_below_the_band(q: u32, (w, h): (i32, i32), scroll: i32) {
     let mut px = vec![0u32; (wu * hu) as usize];
     let fb = &mut PaintBuffer { pixels: &mut px, stride_words: wu, width: wu, height: hu };
     let had = Shows { size: 1, network: Some(0), proxy: true, history: true, ..Shows::default() };
-    paint(fb, &g, h, &Shows { downloads: true, bookmarks: 2, ..had }, &mut c);
+    paint(fb, &g, h, &Shows { downloads: true, bookmarks: 2, kept: true, ..had }, &mut c);
     let placed = g.items.iter().filter(|it| matches!(it.kind, Kind::Ctl(_)));
     for r in placed.map(|it| it.rect).filter(|r| r.bottom() > 0 && r.y < h) {
         let under = (r.y.max(0)..r.bottom().min(band_h())).all(|y| c.at(r.x + 1, y).is_none());

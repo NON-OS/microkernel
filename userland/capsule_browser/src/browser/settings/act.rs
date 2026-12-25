@@ -36,7 +36,10 @@ pub(super) fn act(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
         Control::ProxyOff => return super::net_act::proxy_off(tabs, shell),
         Control::Search(i) => return super::search_act::pick(tabs, shell, i),
         Control::SearchUse => return super::search_act::apply(tabs, shell),
-        Control::ClearHistory | Control::ClearDownloads | Control::RemoveBookmarks => {
+        Control::ClearAll
+        | Control::ClearHistory
+        | Control::ClearDownloads
+        | Control::RemoveBookmarks => {
             return super::privacy::clear(tabs, shell, ctl);
         }
         Control::SiteData => {

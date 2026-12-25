@@ -38,5 +38,6 @@ pub(super) fn shows(state: &State, shell: &Shell) -> Shows {
         downloads: shell.downloads.iter().any(|d| d.state != DlState::Saving),
         bookmarks: shell.bookmarks.len(),
         armed: shell.settings.armed,
+        kept: crate::browser::shell::kept_now::of(shell).any(),
     }
 }
