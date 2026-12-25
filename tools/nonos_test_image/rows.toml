@@ -316,12 +316,13 @@ machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "i
 pass = ["line:[LOG] [DISPLAY] on GOP framebuffer ", "line:[APP] City: first frame at", "line:[CITY-HEAP] minute 5 used_kb=", "line:[CITY-MOTION] off", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
 
 # The Browser on the same machine: a page and a picture too large for what
-# it has left are refused in words, and nothing ends for want of memory.
+# it has left, and a page too dense to lay out, are refused in words, and
+# nothing ends for want of memory.
 [[row]]
 id = "browser-low-memory-one-core-no-gpu"
 steps = "userland/capsule_browser_proofs/boot/low-memory-one-core-no-gpu.steps"
 machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
-pass = ["line:[BROWSER-MEM] page refused: needs ", "line:[BROWSER-MEM] image refused: needs ", "line:[WIN-CLOSE] Browser closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
+pass = ["line:[BROWSER-MEM] page refused: needs ", "line:[BROWSER-MEM] image refused: needs ", "line:[BROWSER-MEM] page refused: needs 144.8 MB, ", "line:[WIN-CLOSE] Browser closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
 
 [[row]]
 # The Sleep key: the shell says on screen that NONOS does not sleep, and the

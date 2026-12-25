@@ -30,7 +30,7 @@ use capsule_browser_proofs::browser::fetch::render_response::{render_response, R
 use capsule_browser_proofs::browser::http::response::parse;
 use capsule_browser_proofs::browser::layout::boxmodel::{build, layout, BoxDocument};
 use capsule_browser_proofs::browser::mem_room::{
-    counts, layout_need, page_need, refused, BOXES, PAGE_BASE,
+    counts, layout_need, page_need, refused, refused_line, BOXES, PAGE_BASE,
 };
 
 struct Counted;
@@ -247,4 +247,24 @@ fn the_display_list_shown_goes_before_the_next_is_laid_out() {
     assert!(weighed.expect("weighed") < homed.expect("homed"), "refused before it is laid out");
     let left = commit.find("state.page_dom = None;\n            state.box_doc = None;");
     assert!(left.expect("the page left goes") < weighed.unwrap());
+}
+
+/* The 256 MiB boot row opens the fetch host's /dense.html, a page its size
+ * lets through and its paragraphs do not: the row waits for this page's
+ * own refusal, by what it needs, so the refusal of /large.html before it,
+ * for its size, cannot stand in for it. */
+#[test]
+fn the_boot_row_waits_for_the_dense_pages_own_refusal() {
+    let host = include_str!("../../../tools/nonos_qemu/fetch_host.py");
+    assert!(host.contains("DENSE_PAGE_BYTES = 524_288\n"));
+    assert!(host.contains("return b\"text/html\", large_page(DENSE_PAGE_BYTES)"));
+    let page = large_page(524_288);
+    assert!(page_need(page.len()) < 40 * MIB, "read on a machine of 256 MiB");
+    let (elements, words) = counts(&dom::parse(page.as_bytes()));
+    let need = layout_need(elements, words);
+    assert!(need > HEAP, "never laid out in the browser's heap: {need}");
+    let line = refused_line("page", need, 0);
+    let want = &line[..line.find(',').expect("the need")];
+    let steps = include_str!("../boot/low-memory-one-core-no-gpu.steps");
+    assert!(steps.contains(&format!("until:{want}:")), "the row waits for {want:?}");
 }

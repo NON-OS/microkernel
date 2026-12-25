@@ -9,6 +9,9 @@
 # build: it says so in words, `[BROWSER-MEM] page refused: needs ...`.
 # Then /large-image.html, whose picture names 10000 by 10000 pixels: the
 # page is shown and the picture refused, `[BROWSER-MEM] image refused:`.
+# Then /dense.html, 512 KiB its size lets through, whose 10,700 paragraphs
+# would not fit when laid out: refused in words by what it needs, 144.8 MB
+# (tests/page_memory.rs holds the figure to the page).
 # The Browser is closed from the Terminal. A refusal that ends a program
 # (`[APP-FAIL]`) or a panic fails the row.
 until:[SETUP-WIZARD] capsule spawned:1800
@@ -99,6 +102,13 @@ key:ret
 until:[BROWSER-MEM] image refused:300
 wait:10
 shot:image-refused
+key:ctrl+l
+wait:2
+type:http://10.0.2.101/dense.html
+key:ret
+until:[BROWSER-MEM] page refused: needs 144.8 MB:300
+wait:10
+shot:dense-refused
 key:ctrl+alt+t
 wait:10
 type:kill browser
