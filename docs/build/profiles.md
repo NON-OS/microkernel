@@ -38,7 +38,7 @@ Not tested in this release.
 
 `capsule-serial-debug` lets service capsules write to the [serial console](../overview/glossary-rollback-index.md#serial-console), which no release image allows: `standard`, `hardened` and `airgapped` take it out, and only `qemu`, `dev`, `selftest`, `gauntlet`, `records` and a profile development twin keep it (`debugFeatures`, [`tools/nix/config.nix:76-78`](../../tools/nix/config.nix#L76-L78 "debugFeatures")). The network features the airgapped profile removes are everything that reaches a network: the drivers, the stack, and the programs whose only job is to go online, such as the browser, the market and the model fetcher (`networkFeatures`, [`tools/nix/config.nix:50-63`](../../tools/nix/config.nix#L50-L63 "networkFeatures")).
 
-The description of the profile says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, [`tools/nix/config.nix:113-120`](../../tools/nix/config.nix#L113-L120 "privacy")). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, [`tools/nix/image.nix:322`](../../tools/nix/image.nix#L322 "cargo")); the refusal itself is in the loader verification code and is not checked on this page.
+The description of the profile says the `production` loader refuses to start without [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm) to measure into (`privacy`, [`tools/nix/config.nix:113-120`](../../tools/nix/config.nix#L113-L120 "privacy")). The build only selects that policy, by building the loader with the cargo feature of the same name (`cargo`, [`tools/nix/image.nix:328`](../../tools/nix/image.nix#L328 "cargo")); the refusal itself is in the loader verification code and is not checked on this page.
 
 ## The keys of `nonos.toml`
 
@@ -87,7 +87,7 @@ profile = "hardened"
 loader = "standard"
 ```
 
-When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:396-400`](../../tools/nix/config.nix#L396-L400 "blocked"), `refuse`, [`tools/nix/image.nix:126-136`](../../tools/nix/image.nix#L126-L136 "refuse")).
+When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:396-400`](../../tools/nix/config.nix#L396-L400 "blocked"), `refuse`, [`tools/nix/image.nix:123-133`](../../tools/nix/image.nix#L123-L133 "refuse")).
 
 The `kernel-profile-<profile>` checks type-check the kernel with exactly each profile features (`profileChecks`, [`tools/nix/checks.nix:260-284`](../../tools/nix/checks.nix#L260-L284 "profileChecks")), and the build receipt reads the kernel bytes to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
 
