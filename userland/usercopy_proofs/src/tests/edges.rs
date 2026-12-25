@@ -126,6 +126,24 @@ fn the_typed_readers_take_whole_values_or_none() {
 }
 
 #[test]
+fn a_heap_copy_is_taken_at_none_and_at_its_cap_and_refused_past_it() {
+    let space = Space::fresh();
+    let base = 0x4000_0000;
+    let most = 16 * 1024 * 1024;
+    for i in 0..(most as u64 / BLOCK) {
+        bytes(space.map(base + i * BLOCK, BLOCK, USER_RW, true), BLOCK).fill(i as u8 + 1);
+    }
+    assert_eq!(read_user_bytes(base, 0), Ok(Vec::new()));
+    let all = read_user_bytes(base, most).expect("16 MiB mapped");
+    assert_eq!(all.len(), most);
+    assert!(all
+        .chunks(BLOCK as usize)
+        .enumerate()
+        .all(|(i, c)| c.iter().all(|&b| b == i as u8 + 1)));
+    assert_eq!(read_user_bytes(base, most + 1), Err(UsercopyError::SizeTooLarge));
+}
+
+#[test]
 fn the_oracle_refuses_what_the_policy_refuses() {
     let all = |_| Page::Write;
     assert_eq!(expected(all, 0, 1, false), Err(UsercopyError::NullPointer));
