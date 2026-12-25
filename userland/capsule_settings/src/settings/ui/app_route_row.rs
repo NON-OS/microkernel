@@ -23,6 +23,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use nonos_policy_proto::apps::routes::{route_of, DEFAULT, LABELS};
 use nonos_policy_proto::apps::OPTIONAL;
+use nonos_policy_proto::route::ROUTE_LABELS;
 use nonos_policy_proto::Field;
 use nonos_toolkit::widgets::{Rect, Row, Scrolled};
 
@@ -61,6 +62,20 @@ pub fn route_words(state: &State, bit: u8) -> Option<String> {
         _ => None,
     };
     Some(system.map_or_else(|| String::from(as_str(LABELS[0])), |s| format!("Default: {s}")))
+}
+
+/// The same, as a screen reader says it, where the row's room does not
+/// count: "Uses the system's choice: Tor".
+pub fn route_said(state: &State, bit: u8) -> Option<String> {
+    let route = route_of(routes(state)?, bit);
+    let system = match cached_value(state, Field::NetworkRoute) {
+        FieldValue::U8(v) => ROUTE_LABELS.get(route_taken(v) as usize).copied(),
+        _ => None,
+    };
+    Some(match system {
+        Some(s) if route == DEFAULT => format!("Uses the system's choice: {}", as_str(s)),
+        _ => String::from(as_str(LABELS[route as usize])),
+    })
 }
 
 /// The system's networks in short, in the order of their stored byte
