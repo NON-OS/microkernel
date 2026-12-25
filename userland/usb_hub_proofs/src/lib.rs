@@ -69,3 +69,11 @@ mod walk_tests;
 pub mod wire;
 #[cfg(test)]
 mod wire_reply_tests;
+
+#[cfg(test)]
+mod hostile_config_tests;
+/// Configurations a hostile or broken device might send, shared with the
+/// stick driver's proofs.
+#[cfg(test)]
+#[path = "../../usb_msc_proofs/src/hostile_configs.rs"]
+mod hostile_configs;

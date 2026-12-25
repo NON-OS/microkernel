@@ -88,3 +88,11 @@ mod xhci_wire_tests;
 
 #[cfg(kani)]
 mod kani_proofs;
+
+#[cfg(test)]
+mod hostile_config_tests;
+/// Configurations a hostile or broken device might send, shared with the
+/// stick driver's proofs.
+#[cfg(test)]
+#[path = "../../usb_msc_proofs/src/hostile_configs.rs"]
+mod hostile_configs;

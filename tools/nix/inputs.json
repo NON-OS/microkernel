@@ -17561,6 +17561,8 @@
    "userland/capsule_driver_usb_msc/src/xhci/wire.rs",
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
    "userland/nonos_uas",
    "userland/nonos_usbnet/src/hosts.rs",
    "userland/nonos_usbnet/src/hosts_first.rs",
@@ -17568,6 +17570,8 @@
    "userland/usb_msc_proofs/fuzz/corpus"
   ],
   "md": [
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
    "userland/usb_msc_proofs/fuzz/corpus"
   ],
   "signed": []
