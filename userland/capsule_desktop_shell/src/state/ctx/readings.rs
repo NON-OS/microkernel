@@ -39,6 +39,9 @@ pub struct Readings {
     pub frame_trace: bool,
     /// The network and battery the held log last said (server/runner/say_status.rs).
     pub status_said: Option<crate::state::indicators::battery::StatusSaid>,
+    /// Whether the desktop follows the canvas to a new size now
+    /// (server/canvas.rs).
+    pub canvas: crate::state::canvas_follow::CanvasFollow,
 }
 
 impl Default for Readings {
@@ -59,6 +62,7 @@ impl Readings {
             lid: crate::state::lid::LidTold::default(),
             frame_trace: false,
             status_said: None,
+            canvas: crate::state::canvas_follow::CanvasFollow::default(),
         }
     }
 }

@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod backoff;
+pub mod canvas;
 mod close_line;
 pub mod desktop;
 mod dispatch;
@@ -41,6 +42,7 @@ mod reap_tray;
 mod refresh_taskbar;
 pub mod repaint;
 mod repaint_focus;
+pub mod reshape;
 pub mod respond;
 mod retry_input_subscription;
 mod retry_wm_subscription;

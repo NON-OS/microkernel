@@ -1,0 +1,122 @@
+[
+ {
+  "name": "desktop-reshape-not-painted",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "    crate::render::paint_chrome(ctx);\n",
+  "new": "\n",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-reshape-old-scale-kept",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "    ctx.scale = crate::state::scale::quarters_for(o.width, o.height);",
+  "new": "    let _ = crate::state::scale::quarters_for(o.width, o.height);",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-reshape-painted-placed-first",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "    let order = [(&desk[1], DESK_Z), (&desk[0], DESK_Z), (&chrome[1], z), (&chrome[0], z)];",
+  "new": "    let order = [(&desk[0], DESK_Z), (&desk[1], DESK_Z), (&chrome[0], z), (&chrome[1], z)];",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-reshape-chrome-out-of-trusted-band",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "    if ctx.trusted.band.up {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-reshape-refused-not-put-back",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "                put_back(ctx, was);\n",
+  "new": "                let _ = was;\n",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-reshape-old-desk-left-out",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "        let _ = s.place(ctx, ctx.desk.shown_handle(), DESK_Z);",
+  "new": "        let _ = ctx;",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-reshape-old-kept-mapped",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "            s.unmap(va, byte_len);",
+  "new": "            let _ = (va, byte_len);",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-reshape-new-size-wrong-len",
+  "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
+  "old": "    let old_len = (was.size.2 as u64) * (was.size.1 as u64);",
+  "new": "    let old_len = (ctx.stride as u64) * (ctx.height as u64);",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-canvas-refused-tried-every-tick",
+  "file": "userland/capsule_desktop_shell/src/state/canvas_follow.rs",
+  "old": "            Some((size, left)) if *size == canvas && *left > 0 => {",
+  "new": "            Some((size, left)) if *size == canvas && *left > WAIT_TICKS => {",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-canvas-refusal-said-every-time",
+  "file": "userland/capsule_desktop_shell/src/state/canvas_follow.rs",
+  "old": "        let news = self.refused.map(|(size, _)| size) != Some(canvas);",
+  "new": "        let news = true;",
+  "test": "",
+  "args": [
+   "--test",
+   "reshape"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ }
+]

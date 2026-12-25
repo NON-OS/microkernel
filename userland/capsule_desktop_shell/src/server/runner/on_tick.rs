@@ -25,6 +25,9 @@ use crate::state::Context;
 
 pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
     refresh_clock(ctx);
+    // A display plugged in or pulled out: the desktop moved onto the new
+    // canvas before anything else draws this tick.
+    crate::server::canvas::follow(ctx);
     // A removal from the band the chrome left that went unanswered is asked
     // again here, not only after the next repaint, which may be long coming.
     crate::server::trusted_band::sync(ctx);

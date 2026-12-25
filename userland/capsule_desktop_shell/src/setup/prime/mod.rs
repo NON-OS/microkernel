@@ -19,7 +19,7 @@ pub(crate) mod bands;
 mod keep_band;
 #[cfg(feature = "desktop-dock")]
 mod open_chrome_windows;
-mod overlay;
+pub(crate) mod overlay;
 pub(crate) mod patient;
 mod peers;
 pub(crate) mod register;
