@@ -31,7 +31,7 @@ On a machine where `Keep data across reboots` is on, as on a NONOS installed to 
 - Files the Browser downloads into `/home/Downloads` ([`save_dl.rs:53`](../../userland/capsule_browser/src/browser/shell/save_dl.rs#L53 "persist")).
 - Qwen models installed from the store, in the data volume ([`model_dep.rs:22`](../../userland/capsule_linux/src/linux/install/model_dep.rs#L22 "volume")).
 - The data volume, on the disk, under a random key wrapped by a key the TPM of this machine gives an approved kernel ([`key_pick.rs:18-20`](../../src/fs/blockfs_volume/key_pick.rs#L18-L20 "random")).
-- Files you created in the Terminal and kept with `keep` ([`keep.rs:32`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L32 "persisted")).
+- Files you created in the Terminal and kept with `keep` ([`userland/capsule_terminal/src/command/builtin/nox/keep.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L33 "persisted")).
 - NONOS packages installed with the `pkg install` of the Terminal, or from a `.nonos` file in `/pkgs`. See [Install a package file](marketplace-install-a-package-file.md). ([`classify_package.rs:17`](../../userland/capsule_terminal/src/jobs/classify_package.rs#L17 "install"))
 
 Everything in this list but the Qwen models and the data volume that holds them is kept in the package [store](../overview/glossary-linux-personality.md#store) on the disk, which is not encrypted. Anyone who holds the disk can read a kept file there, unless the program that kept it sealed it first, as the Wi-Fi list and the wallet key and recovery words are.
@@ -53,7 +53,7 @@ keep /home/nonos/notes.txt
 
 Not tested in this release.
 
-`keep` prints `persisted` when the file reached the disk ([`keep.rs:32`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L32 "persisted")). Three rules hold it:
+`keep` prints `persisted` when the file reached the disk ([`userland/capsule_terminal/src/command/builtin/nox/keep.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L33 "persisted")). Three rules hold it:
 
 - Only the process that created a file may keep it, so a file made in Files, or in another Terminal window, cannot be kept from this one ([`userland/capsule_vfs/src/store/fdtable/persist.rs:33`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L33 "owner")).
 - Once a path is kept, `keep` replaces its copy on disk with the new contents, of any length: they go to free space first, and one sector then points the entry at them ([`userland/capsule_vfs/src/blk/store_replace.rs:79`](../../userland/capsule_vfs/src/blk/store_replace.rs#L79 "patch_entry")). Removing a kept file frees no disk space.
