@@ -44,6 +44,7 @@ mod neighbours;
 pub mod neofetch;
 mod network;
 pub mod paint;
+pub mod procs;
 mod shell;
 pub mod term_search;
 pub mod theme;

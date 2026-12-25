@@ -49,6 +49,7 @@ pub mod offline_probe;
 pub mod ping;
 pub mod proc_table;
 pub mod ps;
+pub mod ps_rows;
 pub mod qwen;
 pub mod receipt;
 #[cfg(feature = "scene-direct")]

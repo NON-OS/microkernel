@@ -41,7 +41,9 @@ pub(super) fn run(state: &mut State, cmd: Host, args: &[&[u8]], rest: &[&[u8]]) 
             true
         }
         Host::Ps => {
-            crate::command::builtin::ps::run(&mut Output::new(&mut state.scrollback));
+            let sb = &mut state.scrollback;
+            let cols = (!sb.capturing()).then(|| sb.vt.cols());
+            crate::command::builtin::ps::run(&mut Output::new(sb), cols);
             true
         }
         Host::Svc => {

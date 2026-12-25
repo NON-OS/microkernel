@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The process table of the kernel, as `MkProcStat` hands it to this terminal:
-//! every process pid, parent, name and state, which any caller may read.
+//! every process pid, parent, name, state and memory, which any caller may
+//! read.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -50,18 +51,4 @@ pub fn table() -> Vec<ProcStatEntry> {
         out.push(e);
     }
     out
-}
-
-/// The state code of the scheduler as a word, as the process monitor says it: a
-/// capsule parked on IPC is alive and answers at once, so it is "idle".
-pub fn state_word(state: u8) -> &'static [u8] {
-    match state {
-        0 => b"new",
-        1 => b"ready",
-        2 => b"running",
-        3 => b"idle",
-        4 => b"stopped",
-        5 => b"zombie",
-        _ => b"exited",
-    }
 }
