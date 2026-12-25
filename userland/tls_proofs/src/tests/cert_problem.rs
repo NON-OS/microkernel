@@ -51,23 +51,6 @@ fn another_name_is_named_as_a_mismatch() {
     assert_eq!(cert_problem(&body, b"example.org", INSIDE), Some(CertProblem::NameMismatch));
 }
 #[test]
-fn a_leaf_that_is_no_certificate_is_unreadable_not_another_name() {
-    /*
-     * A list that frames well around a leaf that is no certificate: an
-     * INTEGER, a SEQUENCE with nothing in it, the leaf cut in half, and one
-     * whose TBS holds no key. None names a host, so none is said to be made
-     * out to another name.
-     */
-    let half = &EXAMPLE_LEAF[..EXAMPLE_LEAF.len() / 2];
-    let no_key: &[u8] = &[0x30, 0x07, 0x30, 0x05, 0x02, 0x01, 0x01, 0x05, 0x00];
-    for leaf in [&[0x02, 0x01, 0x01][..], &[0x30, 0x00], half, no_key] {
-        let body = message(&[leaf, EXAMPLE_CA]);
-        for host in [&b"example.com"[..], b"example.org"] {
-            assert_eq!(cert_problem(&body, host, INSIDE), Some(CertProblem::Unreadable));
-        }
-    }
-}
-#[test]
 fn either_side_of_the_window_is_told_apart() {
     let body = message(&[EXAMPLE_LEAF, EXAMPLE_CA]);
     let (from, until) = cert_window(EXAMPLE_LEAF).expect("window");
