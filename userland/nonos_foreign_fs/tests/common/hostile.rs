@@ -388,14 +388,22 @@ pub fn cases(dir: &str) -> Vec<Case> {
         exfat_reseal_set(b, at, 18);
     });
     add("exfat-up-case-table-oversized", "exfat", Reach::Bounded, &|b| {
-        let g = ExFat::mount(Guard::new(b.clone())).expect("exFAT mounts").geometry();
-        let root = g.heap_offset + (g.root as u64 - 2) * g.cluster_bytes as u64;
-        let at = (0..g.cluster_bytes as u64 / 32)
-            .map(|k| root + k * 32)
-            .find(|&a| b[a as usize] == 0x82);
-        let at = at.expect("an up-case entry");
-        put(b, at + 20, &u32::MAX.to_le_bytes());
-        put(b, at + 24, &u64::MAX.to_le_bytes());
+        oversize_root_entry(b, 0x82);
+    });
+    add("exfat-bitmap-oversized", "exfat", Reach::Bounded, &|b| {
+        oversize_root_entry(b, 0x81);
     });
     out
+}
+
+/// The root's entry of type `kind` (bitmap or up-case table) pointed past
+/// the heap with the largest length.
+fn oversize_root_entry(b: &mut [u8], kind: u8) {
+    let g = ExFat::mount(Guard::new(b.to_vec())).expect("exFAT mounts").geometry();
+    let root = g.heap_offset + (g.root as u64 - 2) * g.cluster_bytes as u64;
+    let at =
+        (0..g.cluster_bytes as u64 / 32).map(|k| root + k * 32).find(|&a| b[a as usize] == kind);
+    let at = at.expect("a root entry of that kind");
+    put(b, at + 20, &u32::MAX.to_le_bytes());
+    put(b, at + 24, &u64::MAX.to_le_bytes());
 }

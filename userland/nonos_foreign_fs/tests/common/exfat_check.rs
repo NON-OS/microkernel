@@ -16,12 +16,14 @@
 
 //! A check of an exFAT volume after a write, from the raw bytes and the
 //! reader: every cluster a stream holds is marked in the allocation bitmap,
-//! no cluster lies in two streams, and every stream holds its length.
+//! no cluster lies in two streams, every stream holds its length, and the
+//! volume's own read-through (`health`) finds it sound.
 //! Clusters marked that no stream holds are counted, not refused: a cut may
 //! leave them.
 
 use std::collections::BTreeSet;
 
+use nonos_foreign_fs::check::Health;
 use nonos_foreign_fs::exfat::ExFat;
 
 use super::sparse::Image;
@@ -32,7 +34,9 @@ fn u32_at(b: &[u8], at: usize) -> u32 {
 
 /// Clusters marked in use that no stream holds; panics on anything worse.
 pub fn check(img: &mut Image) -> usize {
-    let g = ExFat::mount(&mut *img).expect("mount").geometry();
+    let mut v = ExFat::mount(&mut *img).expect("mount");
+    assert_eq!(v.health(), Health::Sound, "the read-through finds damage");
+    let g = v.geometry();
     let cl = g.cluster_bytes as usize;
     let at = |c: u32| g.heap_offset as usize + (c as usize - 2) * cl;
     let next = |img: &Image, c: u32| u32_at(&img.bytes, g.fat_offset as usize + 4 * c as usize);

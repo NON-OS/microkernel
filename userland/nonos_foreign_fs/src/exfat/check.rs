@@ -17,15 +17,18 @@
 //! An exFAT volume read through for damage (crate::check): from the root,
 //! every directory once and every stream's clusters, each claimed once: a
 //! run from its first cluster when its entry keeps no chain, else the
-//! allocation table to its end. A subdirectory that names the root, its
-//! own first cluster or one of the folders it is in is a folder inside
-//! itself.
+//! allocation table to its end. The allocation bitmap is claimed as the
+//! run the writer marks bits in, and the up-case table along its chain,
+//! so a file laid over either is space used twice. A subdirectory that
+//! names the root, its own first cluster or one of the folders it is in
+//! is a folder inside itself.
 
 use alloc::vec::Vec;
 
 use super::dir::list;
 use super::entry::Entry;
 use super::path::root;
+use super::special::scan;
 use super::volume::ExFat;
 use crate::check::{health, Claims, Damage, Health, Stop};
 use crate::Sectors;
@@ -58,6 +61,37 @@ fn claim_chain<S: Sectors>(v: &mut ExFat<S>, c: &mut Claims, first: u32) -> Resu
     }
 }
 
+/// Claim `want` clusters in a run from `first`.
+fn claim_run(c: &mut Claims, first: u32, want: u64) -> Result<(), Stop> {
+    let last = first as u64 + want - 1;
+    if last > u32::MAX as u64 {
+        return Err(Damage::Broken("a run past the cluster heap").into());
+    }
+    for n in first..=last as u32 {
+        c.claim(n)?;
+    }
+    Ok(())
+}
+
+/// Claim the allocation bitmap and the up-case table the root names.
+fn claim_tables<S: Sectors>(v: &mut ExFat<S>, c: &mut Claims) -> Result<(), Stop> {
+    let cl = v.geo.cluster_bytes as u64;
+    let found = scan(v)?;
+    let (first, len) = found.bitmap.ok_or(Damage::Broken("no allocation bitmap"))?;
+    if len < (v.geo.clusters as u64).div_ceil(8) {
+        return Err(Damage::Broken("allocation bitmap").into());
+    }
+    claim_run(c, first, len.div_ceil(cl))?;
+    let (first, len, _) = found.upcase.ok_or(Damage::Broken("no up-case table"))?;
+    if len == 0 {
+        return Err(Damage::Broken("up-case table").into());
+    }
+    if claim_chain(v, c, first)? < len.div_ceil(cl) {
+        return Err(Damage::Broken("a chain shorter than its stream").into());
+    }
+    Ok(())
+}
+
 /// Claim the clusters of `e`'s stream.
 fn claim_stream<S: Sectors>(v: &mut ExFat<S>, c: &mut Claims, e: &Entry) -> Result<(), Stop> {
     let cl = v.geo.cluster_bytes as u64;
@@ -66,14 +100,7 @@ fn claim_stream<S: Sectors>(v: &mut ExFat<S>, c: &mut Claims, e: &Entry) -> Resu
         return Ok(());
     }
     if e.contiguous {
-        let last = e.first as u64 + want - 1;
-        if last > u32::MAX as u64 {
-            return Err(Damage::Broken("a run past the cluster heap").into());
-        }
-        for n in e.first..=last as u32 {
-            c.claim(n)?;
-        }
-        return Ok(());
+        return claim_run(c, e.first, want);
     }
     if claim_chain(v, c, e.first)? < want {
         return Err(Damage::Broken("a chain shorter than its stream").into());
@@ -84,6 +111,7 @@ fn claim_stream<S: Sectors>(v: &mut ExFat<S>, c: &mut Claims, e: &Entry) -> Resu
 fn walk<S: Sectors>(v: &mut ExFat<S>, c: &mut Claims) -> Result<(), Stop> {
     let top = v.geo.root;
     claim_chain(v, c, top)?;
+    claim_tables(v, c)?;
     let mut todo: Vec<(Entry, Vec<u32>)> = Vec::from([(root(), Vec::new())]);
     while let Some((dir, mut above)) = todo.pop() {
         let listed = list(v, &dir)?;
