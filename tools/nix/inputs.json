@@ -2091,6 +2091,8 @@
    "userland/libc",
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
    "userland/nonos_hwreport",
    "userland/nonos_qr",
    "userland/nonos_surface/src/present.rs",
@@ -2106,7 +2108,10 @@
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
    "userland/wallet_proofs/fixtures/nox1-pinned.txt"
   ],
-  "md": [],
+  "md": [
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+  ],
   "signed": []
  },
  "userland/arch_paging_proofs": {
@@ -4718,9 +4723,14 @@
    "userland/capsule_drives",
    "userland/libc",
    "userland/nonos_drives",
-   "userland/nonos_foreign_fs"
+   "userland/nonos_foreign_fs",
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
   ],
-  "md": [],
+  "md": [
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+  ],
   "signed": []
  },
  "userland/capsule_echo": {
@@ -4785,6 +4795,8 @@
    "userland/libc",
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",
@@ -4795,7 +4807,10 @@
    "userland/policy_proto",
    "userland/toolkit"
   ],
-  "md": [],
+  "md": [
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+  ],
   "signed": []
  },
  "userland/capsule_game_2048": {
@@ -9326,6 +9341,8 @@
    "userland/libc",
    "userland/nonos_drives",
    "userland/nonos_foreign_fs",
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",
@@ -9339,7 +9356,10 @@
    "userland/setup_screen_proofs/tests/screens/shot.rs",
    "userland/toolkit"
   ],
-  "md": [],
+  "md": [
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+  ],
   "signed": []
  },
  "userland/fs_proofs": {
@@ -13112,9 +13132,14 @@
   "include": [
    ".cargo",
    "userland/nonos_drives",
-   "userland/nonos_foreign_fs"
+   "userland/nonos_foreign_fs",
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
   ],
-  "md": [],
+  "md": [
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+  ],
   "signed": []
  },
  "userland/nonos_ed25519": {
@@ -13168,9 +13193,14 @@
   ],
   "include": [
    ".cargo",
-   "userland/nonos_foreign_fs"
+   "userland/nonos_foreign_fs",
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
   ],
-  "md": [],
+  "md": [
+   "userland/nonos_foreign_fs/fuzz/corpus",
+   "userland/nonos_foreign_fs/fuzz/fuzz_targets/images.rs"
+  ],
   "signed": []
  },
  "userland/nonos_gfx_serve": {

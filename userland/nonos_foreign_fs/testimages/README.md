@@ -27,6 +27,7 @@ volume to about 85 KiB.
   backup, and one broken twice is refused. 4,000 tables with bytes flipped
   at random give only extents that lie on the drive.
 - `tests/look.rs`: each image is named with its format and the label its tool wrote; the partitioned drives give their first volume, and FAT's "NO NAME" reads as none. A blank drive and one of noise are `Unknown`, a FAT boot sector with no FATs is `Unreadable`, and looking writes nothing.
+- `tests/hostile.rs`: 40 drives made from these images to mislead a reader: an MBR or GPT whose partitions or entry array run past the drive or are sized past anything, FAT and exFAT boot regions sized past the drive, roots and folders whose chains loop or leave the cluster heap, files larger than their chains, and drives cut short. Each one damaged where the look reads is `Unreadable` at the look; one damaged in a folder or a file deeper down opens, and that folder or file refuses. None panics, asks for a sector past the end or reads on. `nonos_drives` shows the first kind as "This drive can't be read" (its `tests/unreadable.rs`), and the 34 not cut short are fuzz inputs in `fuzz/corpus/volumes/`.
 - `tests/exfat_read.rs`: the same tree on an exFAT image formatted by
   mkfs.exfat (exfatprogs 1.2) and filled through exfat-fuse 1.4
   (`make_exfat.sh`, which needs root, a loop device and `/dev/fuse`), read

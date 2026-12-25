@@ -22,8 +22,9 @@
 //! table order; one without is looked at whole. A partition whose bytes
 //! match no format here is passed over. A drive with none that matches is
 //! `Unknown`; one where a format matched but its volume does not add up,
-//! or uses a feature this crate leaves alone, is `Unreadable` with that
-//! error. A caller writes to neither, and writes to a `Volume` only when
+//! its root directory does not list, or it uses a feature this crate
+//! leaves alone, is `Unreadable` with that error. So is one with no format
+//! read here whose MBR names a partition past the end of the drive. A caller writes to neither, and writes to a `Volume` only when
 //! its format is one this crate writes (`Format::writes`).
 
 use alloc::string::String;
@@ -104,24 +105,32 @@ pub fn look<S: Sectors>(dev: &mut S) -> Look {
             }
         }
     }
+    if first_error.is_none() && crate::part::reaches_past_end(dev) {
+        return Look::Unreadable(FsError::Corrupt("partition past the end of the drive"));
+    }
     first_error.map_or(Look::Unknown, Look::Unreadable)
 }
 
 type Found = Option<(Format, Option<String>)>;
 
 /// The format of the volume at sector 0 of `dev` and its label; None when
-/// it is none of them.
+/// it is none of them. Its root directory is listed too: a volume whose
+/// root does not read would open as sound and fail at the first folder.
 fn identify<S: Sectors>(dev: &mut S) -> Result<Found, FsError> {
     if let Some(mut v) = matched(ExFat::mount(&mut *dev))? {
+        v.list("/")?;
         return Ok(Some((Format::ExFat, v.label())));
     }
     if let Some(mut v) = matched(Ntfs::mount(&mut *dev))? {
+        v.list("/")?;
         return Ok(Some((Format::Ntfs, v.label())));
     }
     if let Some(mut v) = matched(Ext4::mount(&mut *dev))? {
+        v.list("/")?;
         return Ok(Some((Format::Ext4, v.label())));
     }
     if let Some(mut v) = matched(Fat::mount(&mut *dev))? {
+        v.list("/")?;
         let format = match v.width() {
             Width::Fat12 => Format::Fat12,
             Width::Fat16 => Format::Fat16,
