@@ -86,8 +86,8 @@ pub fn words_end(fb: &PaintBuffer) -> u32 {
 pub fn paint(fb: &mut PaintBuffer, mode: Mode) {
     let (x, y) = (margin(), margin());
     glass(fb, x, y, width(fb.width), height(fb.width));
-    fb.text_ttf((x + pad()) as i32, (y + px(12)) as i32, "NØNOS", ACCENT, small());
-    fb.text_ttf((x + pad()) as i32, (y + px(26)) as i32, "City", INK, title());
+    fb.text_ttf((x + pad()) as i32, (y + px(12)) as i32, "NØNOS", accent(), small());
+    fb.text_ttf((x + pad()) as i32, (y + px(26)) as i32, "City", ink(), title());
     for (r, row) in rows(fb.width).into_iter().enumerate() {
         let mut cx = x + pad();
         let cy = y + px(58) + r as u32 * (pill_h() + px(6));

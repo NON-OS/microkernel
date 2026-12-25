@@ -19,7 +19,7 @@
 //! the rows of the panel) are not text, so they are held to the non-text bar of 3:1
 //! (WCAG 1.4.11) over the glass at its lightest and darkest.
 
-use super::city::hud::style::{BANNER, EMBER, MUTED, ON_FILL, SEALED};
+use super::city::hud::style::{banner_fill, ember, muted, ok_ink, on_fill};
 use super::contrast::{glass_over, painted};
 use super::wcag;
 
@@ -27,7 +27,7 @@ use super::wcag;
 fn every_state_dot_holds_non_text_contrast_on_glass() {
     for behind in [0xFF00_0000, 0xFFFF_FFFF] {
         let ground = glass_over(behind);
-        for (name, c) in [("sealed", SEALED), ("ember", EMBER), ("muted", MUTED)] {
+        for (name, c) in [("sealed", ok_ink()), ("ember", ember()), ("muted", muted())] {
             let r = wcag::ratio(c & 0x00FF_FFFF, ground);
             assert!(r >= wcag::LARGE, "{name} dot {c:08x} on glass {ground:06x}: {r:.2}:1");
         }
@@ -38,8 +38,8 @@ fn every_state_dot_holds_non_text_contrast_on_glass() {
 fn the_recording_banner_holds_dark_type_over_any_pixel() {
     // Dark type: the worst ground is the banner over black.
     for behind in [0xFF00_0000, 0xFFFF_FFFF] {
-        let ground = painted(behind, |fb, w| fb.fill_round(0, 0, w, w, w / 4, BANNER));
-        let r = wcag::ratio(ON_FILL & 0x00FF_FFFF, ground);
+        let ground = painted(behind, |fb, w| fb.fill_round(0, 0, w, w, w / 4, banner_fill()));
+        let r = wcag::ratio(on_fill() & 0x00FF_FFFF, ground);
         assert!(r >= wcag::BODY, "dark on banner {ground:06x}: {r:.2}:1");
     }
 }

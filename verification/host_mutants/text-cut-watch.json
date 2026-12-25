@@ -1,0 +1,134 @@
+[
+ {
+  "name": "desktop-icon-no-break-after-dash",
+  "file": "userland/capsule_desktop_shell/src/render/desktop_icons/label.rs",
+  "old": "        .filter(|&(_, c)| matches!(c, ' ' | '-' | '_' | '.'))",
+  "new": "        .filter(|&(_, c)| matches!(c, ' '))",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-icon-column-not-widened",
+  "file": "userland/capsule_desktop_shell/src/render/desktop_icons/grid.rs",
+  "old": "    let w = (piece + pill_pad() * 2).clamp(cell_w(), cell_w() * WIDEST);",
+  "new": "    let w = (piece * 0 + pill_pad() * 2).clamp(cell_w(), cell_w() * WIDEST);",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "desktop-icon-one-line-only",
+  "file": "userland/capsule_desktop_shell/src/render/desktop_icons/label.rs",
+  "old": "pub(super) const MAX_LINES: usize = 3;",
+  "new": "pub(super) const MAX_LINES: usize = 1;",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "toolkit-clip-not-watched",
+  "file": "userland/toolkit/src/widgets/text/clip.rs",
+  "old": "    crate::text::watch::cut(crate::text::watch::Kind::Cut, s);\n    prefix_by(s, max_w, measure)",
+  "new": "    prefix_by(s, max_w, measure)",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "toolkit-edge-drop-not-watched",
+  "file": "userland/toolkit/src/font/ttf/watched.rs",
+  "old": "            match x < x0 || y < y0 || x >= x1 || y >= y1 {\n                true => dropped(),\n                false => covered(x, y),\n            }\n        }\n    }\n}",
+  "new": "            let _ = (x, y, x0, y0, x1, y1);\n        }\n    }\n}",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/desktop_screen_proofs"
+ },
+ {
+  "name": "city-high-contrast-ignored",
+  "file": "userland/capsule_city/src/city/hud/style.rs",
+  "old": "        true => HIGH_CONTRAST,",
+  "new": "        true => R,",
+  "test": "",
+  "args": [
+   "--test",
+   "large_contrast"
+  ],
+  "crate": "userland/city_screen_proofs"
+ },
+ {
+  "name": "city-glass-seen-through",
+  "file": "userland/capsule_city/src/city/hud/style.rs",
+  "old": "    through(hud_roles().surface, if high_contrast() { 0xFF } else { 0xDC })",
+  "new": "    through(hud_roles().surface, 0xDC)",
+  "test": "",
+  "args": [
+   "--test",
+   "large_contrast"
+  ],
+  "crate": "userland/city_screen_proofs"
+ },
+ {
+  "name": "city-proofs-not-stacked",
+  "file": "userland/capsule_city/src/city/hud/proofs.rs",
+  "old": "    if width(fb.width) < px(WIDTH) {\n        return paint_stacked(fb, city, sheet);",
+  "new": "    if false {\n        return paint_stacked(fb, city, sheet);",
+  "test": "",
+  "args": [
+   "--test",
+   "large_contrast"
+  ],
+  "crate": "userland/city_screen_proofs"
+ },
+ {
+  "name": "city-receipt-not-stacked",
+  "file": "userland/capsule_city/src/city/hud/receipt.rs",
+  "old": "    if width_in(fb.width) < width() {",
+  "new": "    if false {",
+  "test": "",
+  "args": [
+   "--test",
+   "large_contrast"
+  ],
+  "crate": "userland/city_screen_proofs"
+ },
+ {
+  "name": "city-receipt-one-sheet",
+  "file": "userland/capsule_city/src/city/hud/stacked.rs",
+  "old": "            if i > from && (l.dy + off(LINE) - top) as u32 > room {",
+  "new": "            if false && (l.dy + off(LINE) - top) as u32 > room {",
+  "test": "",
+  "args": [
+   "--test",
+   "large_contrast"
+  ],
+  "crate": "userland/city_screen_proofs"
+ },
+ {
+  "name": "city-panel-not-held",
+  "file": "userland/capsule_city/src/city/hud/style.rs",
+  "old": "        watch::panel(Some([x0, y0, x0 + i64::from(w), y0 + i64::from(h)]));",
+  "new": "        let _ = (x0, y0, w, h);",
+  "test": "",
+  "args": [
+   "--test",
+   "large_contrast"
+  ],
+  "crate": "userland/city_screen_proofs"
+ }
+]

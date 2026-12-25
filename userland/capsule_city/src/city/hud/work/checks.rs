@@ -23,7 +23,6 @@ use alloc::format;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::world::steps::by_role;
 use nonos_city::world::work::Work;
-use nonos_toolkit::design::roles::INK as R;
 
 use super::super::style::*;
 use super::text::{fit, wrap};
@@ -36,9 +35,9 @@ pub fn paint(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u3
 }
 
 fn card(fb: &mut PaintBuffer, (x, y, w, h): (u32, u32, u32, u32), name: &str) {
-    fb.fill_round(x, y, w, h, px(12), R.surface);
-    fb.stroke_round(x, y, w, h, px(12), px(1), R.rule);
-    fb.text_ttf((x + pad()) as i32, (y + px(14)) as i32, name, INK, body());
+    fb.fill_round(x, y, w, h, px(12), hud_roles().surface);
+    fb.stroke_round(x, y, w, h, px(12), px(1), hud_roles().rule);
+    fb.text_ttf((x + pad()) as i32, (y + px(14)) as i32, name, ink(), body());
 }
 
 fn tests(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u32)) {
@@ -48,16 +47,16 @@ fn tests(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u32)) 
     let sum = format!("{passed} passed, {failed} failed");
     let sw = fb.measure_ttf(&sum, small()).max(0) as u32;
     let tone = if failed > 0 {
-        EMBER
+        ember()
     } else if passed > 0 {
-        SEALED
+        ok_ink()
     } else {
-        MUTED
+        muted()
     };
     fb.text_ttf((x + w - pad() - sw) as i32, (y + px(18)) as i32, &sum, tone, small());
     if work.cases.is_empty() {
         let none = "No test has run yet";
-        fb.text_ttf((x + pad()) as i32, (y + px(56)) as i32, none, MUTED, small());
+        fb.text_ttf((x + pad()) as i32, (y + px(56)) as i32, none, muted(), small());
         return;
     }
     let row = px(54);
@@ -66,19 +65,19 @@ fn tests(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u32)) 
     for (i, c) in work.cases.iter().enumerate().skip(first) {
         let ry = y + px(52) + (i - first) as u32 * row;
         let (label, colour) = match c.result {
-            1 => ("PASS", SEALED),
-            0 => ("FAIL", EMBER),
-            _ => ("NOT RUN", MUTED),
+            1 => ("PASS", ok_ink()),
+            0 => ("FAIL", ember()),
+            _ => ("NOT RUN", muted()),
         };
         let pw = chip_filled(fb, x + pad(), ry, label, colour);
         let tx = (x + pad() + pw + px(10)) as i32;
         let room = (x + w).saturating_sub(pad()) as i32 - tx;
         let name = c.name.rsplit('/').next().unwrap_or(&c.name);
-        fb.text_ttf(tx, ry as i32 + off(2), &fit(fb, name, room, small()), INK, small());
+        fb.text_ttf(tx, ry as i32 + off(2), &fit(fb, name, room, small()), ink(), small());
         let kind =
             if c.sealed { "sealed test, approved by the user" } else { "added by the tester" };
         let what = format!("{kind}, {} ms", c.duration_ms);
-        fb.text_ttf(tx, ry as i32 + off(22), &fit(fb, &what, room, small()), MUTED, small());
+        fb.text_ttf(tx, ry as i32 + off(22), &fit(fb, &what, room, small()), muted(), small());
     }
 }
 
@@ -86,10 +85,10 @@ fn review(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u32))
     card(fb, (x, y, w, h), "Review");
     let reviewer = by_role(work, 3);
     let (label, colour, reason) = match reviewer.and_then(|r| r.review.as_ref()) {
-        Some((0, why)) => ("APPROVED", SEALED, why.as_str()),
-        Some((1, why)) => ("TURNED DOWN", EMBER, why.as_str()),
-        _ if reviewer.is_some_and(|r| r.speaking) => ("READING", ACCENT, ""),
-        _ => ("WAITING", R.edge, "The reviewer reads the change once every test passes"),
+        Some((0, why)) => ("APPROVED", ok_ink(), why.as_str()),
+        Some((1, why)) => ("TURNED DOWN", ember(), why.as_str()),
+        _ if reviewer.is_some_and(|r| r.speaking) => ("READING", accent(), ""),
+        _ => ("WAITING", hud_roles().edge, "The reviewer reads the change once every test passes"),
     };
     let cw = fb.measure_ttf(label, small()).max(0) as u32 + px(20);
     chip_filled(fb, (x + w).saturating_sub(pad() + cw), y + px(12), label, colour);
@@ -97,6 +96,6 @@ fn review(fb: &mut PaintBuffer, work: &Work, (x, y, w, h): (u32, u32, u32, u32))
     let max = (h.saturating_sub(px(56)) / px(22)) as usize;
     for (i, l) in wrap(fb, reason, room, small(), max.max(1)).iter().enumerate() {
         let ly = y + px(52) + i as u32 * px(22);
-        fb.text_ttf((x + pad()) as i32, ly as i32, l, INK, small());
+        fb.text_ttf((x + pad()) as i32, ly as i32, l, ink(), small());
     }
 }

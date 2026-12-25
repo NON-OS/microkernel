@@ -173,9 +173,9 @@ fn foot_lines(room: i32) -> usize {
 /// The words on the gate's chip.
 fn gate(open: bool) -> (&'static str, u32) {
     if open {
-        ("Open to visitors", SEALED)
+        ("Open to visitors", ok_ink())
     } else {
-        ("Closed to visitors", EMBER)
+        ("Closed to visitors", ember())
     }
 }
 
@@ -349,20 +349,20 @@ fn paint_address(fb: &mut PaintBuffer, v: &AgoraView, page: &AddressPage) {
     let (x, y) = (margin(), page.y);
     glass(fb, x, y, page.width, page.height);
     let (lx, mut ly) = ((x + pad()) as i32, (y + pad()) as i32);
-    fb.text_ttf(lx, ly, "Agora", INK, body());
-    fb.text_ttf(lx + off(60), ly + off(2), v.status, MUTED, small());
+    fb.text_ttf(lx, ly, "Agora", ink(), body());
+    fb.text_ttf(lx + off(60), ly + off(2), v.status, muted(), small());
     ly += off(24);
     for line in &page.label {
-        fb.text_ttf(lx, ly, line, MUTED, small());
+        fb.text_ttf(lx, ly, line, muted(), small());
         ly += off(18);
     }
     for line in &page.address {
-        fb.text_ttf_mono(lx, ly, line, ACCENT, small());
+        fb.text_ttf_mono(lx, ly, line, accent(), small());
         ly += off(16);
     }
     ly += off(8);
     for line in &page.back {
-        fb.text_ttf(lx, ly, line, MUTED, small());
+        fb.text_ttf(lx, ly, line, muted(), small());
         ly += off(18);
     }
 }
@@ -381,16 +381,16 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     let x = margin();
     glass(fb, x, y, at.width, h);
     let (lx, mut ly) = ((x + pad()) as i32, (y + pad()) as i32);
-    fb.text_ttf(lx, ly, "Agora", INK, body());
-    fb.text_ttf(lx + off(60), ly + off(2), v.status, MUTED, small());
+    fb.text_ttf(lx, ly, "Agora", ink(), body());
+    fb.text_ttf(lx + off(60), ly + off(2), v.status, muted(), small());
     if at.apart > 0 {
         for (i, line) in lines(APART, room).iter().enumerate() {
-            fb.text_ttf(lx, ly + off(24 + 18 * i as i32), line, MUTED, small());
+            fb.text_ttf(lx, ly + off(24 + 18 * i as i32), line, muted(), small());
         }
     } else if at.joined {
-        fb.text_ttf(lx + label_x(v.status), ly + off(2), LABEL, MUTED, small());
+        fb.text_ttf(lx + label_x(v.status), ly + off(2), LABEL, muted(), small());
     } else {
-        fb.text_ttf(lx, ly + off(24), LABEL, MUTED, small());
+        fb.text_ttf(lx, ly + off(24), LABEL, muted(), small());
     }
     let (words, colour) = gate(v.open);
     if at.chip_up {
@@ -403,7 +403,7 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     let hex_shown = if at.apart > 0 { 0 } else { hex.len() };
     for (i, from) in (0..hex_shown).step_by(per).enumerate() {
         let part = &hex[from..(from + per).min(hex.len())];
-        fb.text_ttf_mono(lx, top + off(i as i32 * 16), part, ACCENT, small());
+        fb.text_ttf_mono(lx, top + off(i as i32 * 16), part, accent(), small());
     }
     if !at.chip_up {
         let cy = top + off(16 * at.address_lines as i32 + 8);
@@ -411,7 +411,7 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
     }
     ly += off(peers_off(&at) as i32);
     if v.peers.is_empty() {
-        fb.text_ttf(lx, ly, "No peer yet: P pastes an address", MUTED, small());
+        fb.text_ttf(lx, ly, "No peer yet: P pastes an address", muted(), small());
     }
     let mut row = 0;
     for (i, p) in v.peers.iter().enumerate().skip(from).take(shown) {
@@ -419,10 +419,10 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
         let ry = ly + off(row as i32 * ROW as i32);
         if i == v.picked {
             let tall = px(ROW * lines.len() as u32 - 2);
-            fb.fill_round(x + px(6), ry as u32 - px(3), at.width - px(12), tall, px(6), SELECT);
+            fb.fill_round(x + px(6), ry as u32 - px(3), at.width - px(12), tall, px(6), select());
         }
         for (k, line) in lines.iter().enumerate() {
-            fb.text_ttf(lx, ry + off(k as i32 * ROW as i32), line, INK, small());
+            fb.text_ttf(lx, ry + off(k as i32 * ROW as i32), line, ink(), small());
         }
         row += lines.len();
     }
@@ -439,11 +439,11 @@ pub fn paint(fb: &mut PaintBuffer, v: &AgoraView) {
             lx,
             foot + off(18 * i as i32),
             line,
-            if v.draft.is_some() { WARM } else { MUTED },
+            if v.draft.is_some() { warm() } else { muted() },
             small(),
         );
     }
     for (i, line) in keys.iter().enumerate() {
-        fb.text_ttf(lx, keys_top + off(18 * i as i32), line, MUTED, small());
+        fb.text_ttf(lx, keys_top + off(18 * i as i32), line, muted(), small());
     }
 }

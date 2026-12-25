@@ -32,6 +32,7 @@ pub(crate) mod recordings;
 pub mod room;
 pub(crate) mod slider;
 mod spectate;
+mod stacked;
 mod state;
 mod street;
 pub(crate) mod style;
