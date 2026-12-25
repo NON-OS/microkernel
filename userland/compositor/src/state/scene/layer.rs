@@ -91,4 +91,6 @@ pub struct Layer {
     /// The lock screen: under it only the wallpaper is composed
     /// (state/curtain_rule.rs). Set by the submit that places the layer.
     pub curtain: bool,
+    /// What its frame says of it (watch.rs).
+    pub watch: super::watch::Watch,
 }

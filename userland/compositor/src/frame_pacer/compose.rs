@@ -179,6 +179,10 @@ fn band(
             if let Some(c) = content {
                 super::content::draw(dst, layer, *c, clip);
             }
+            // What its frame says of it, over it and under what is over it.
+            if layer.watch.notes != 0 {
+                super::window_note::draw(dst, layer, clip);
+            }
         }
     }
 }

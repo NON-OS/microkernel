@@ -46,6 +46,18 @@ pub mod look;
 pub mod look_matrix;
 pub mod look_paint;
 pub mod mirror;
+#[path = "."]
+pub mod note_font {
+    //! The toolkit's own 8 by 8 glyphs, the same letters its fallback draws.
+    #[path = "../../../toolkit/src/font/glyph.rs"]
+    pub mod glyph;
+    #[path = "../../../toolkit/src/font/lower.rs"]
+    mod lower;
+    #[path = "../../../toolkit/src/font/punct.rs"]
+    mod punct;
+    #[path = "../../../toolkit/src/font/upper.rs"]
+    mod upper;
+}
 pub mod night_tint;
 pub mod own_look;
 pub mod present_note;
@@ -58,6 +70,7 @@ pub mod sw_cursor;
 pub mod tick;
 pub mod to_screen;
 pub mod trace;
+pub mod window_note;
 
 pub use show_band::show_band;
 pub use tick::tick;

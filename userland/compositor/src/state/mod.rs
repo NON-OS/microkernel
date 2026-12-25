@@ -17,6 +17,7 @@
 pub mod answer_rule;
 pub mod attach;
 pub mod attach_kernel;
+pub mod commit_rule;
 pub mod content_rule;
 pub mod context;
 pub mod context_ask;
@@ -29,6 +30,7 @@ pub mod damage_bound;
 pub mod direct;
 pub mod direct_rule;
 pub mod display_rule;
+pub mod flood;
 pub mod focus;
 pub mod hidden;
 pub mod indicator;

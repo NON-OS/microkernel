@@ -18,7 +18,7 @@
 
 use super::read::{wide, words};
 use crate::protocol::SCENE_SUBMIT_REQ_LEN;
-use crate::state::scene::Layer;
+use crate::state::scene::{Layer, Watch};
 
 pub use super::remove::scene_remove;
 
@@ -58,6 +58,9 @@ impl Placed {
         if width == 0 || height == 0 || x >= w || y >= h {
             return None;
         }
+        // The size asked for, before the cut: a window far bigger than the
+        // screen is told of in its frame (state/scene/watch.rs).
+        let watch = Watch { asked: (width, height), ..Watch::default() };
         let (width, height) = (width.min(w - x), height.min(h - y));
         // Stamped by the scene when it is placed, the arrow until its owner asks.
         let (surface_handle, in_use) = (handle, true);
@@ -71,6 +74,7 @@ impl Placed {
             z,
             in_use,
             curtain,
+            watch,
             ..Layer::default()
         })
     }

@@ -32,6 +32,7 @@ impl SceneTable {
         for l in self.entries.iter_mut().filter(shows) {
             l.opaque = opaque;
             l.unread = false;
+            l.watch.drawn = true;
             any = true;
         }
         any
@@ -52,6 +53,7 @@ impl SceneTable {
             if drawn(l) {
                 l.opaque = false;
                 l.unread = whole(l);
+                l.watch.drawn = true;
             }
         }
     }

@@ -22,6 +22,7 @@ mod direct;
 mod display;
 mod display_notice_tests;
 mod flush_budget_tests;
+mod hostile;
 mod map_answer_tests;
 mod pace_drag_tests;
 mod pace_sim;
