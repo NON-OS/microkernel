@@ -17,8 +17,10 @@
 use crate::browser::fetch::net_wire::NetWire;
 use crate::browser::fetch::progress::{status_at, waiting};
 use crate::browser::fetch::run::run;
+use crate::browser::net::mixnet::standing::{note, standing, Standing};
 use crate::browser::net::mixnet::{heard, Way};
 use crate::browser::net::Source;
+use crate::browser::omnibox::Change;
 use crate::browser::state::State;
 
 /// Step the navigation as far as it will go before `until`, keep the status
@@ -29,12 +31,22 @@ pub(in crate::browser::fetch) fn step(state: &mut State, w: &mut NetWire, until:
     if !f.ended() {
         let now = w.now_ms();
         let said = match f.way {
-            Way::Proxy { port, .. } if waiting(f, now) => Some(heard(port)),
+            Way::Proxy { net, port, .. } if waiting(f, now) => Some((net, heard(port))),
             _ => None,
         };
-        state.status = status_at(f, now, said);
+        /* What the proxy said of its network is what the bar says too. */
+        let changed = said
+            .and_then(|(net, h)| Some((net, standing(h)?)))
+            .is_some_and(|(net, s)| note(net, s));
+        state.status = status_at(f, now, said.map(|(_, h)| h));
+        if changed {
+            state.mark(Change::Toolbar);
+        }
         return false;
     }
     let Some(job) = state.fetch.take() else { return false };
+    if let (Way::Proxy { net, .. }, None) = (job.way, job.error) {
+        note(net, Standing::Up);
+    }
     super::commit_nav::land_nav(state, w, job)
 }

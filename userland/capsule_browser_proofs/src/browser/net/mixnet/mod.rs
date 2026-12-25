@@ -30,6 +30,8 @@ pub mod frames;
 pub mod pace;
 #[path = "../../../../../capsule_browser/src/browser/net/mixnet/refusal.rs"]
 mod refusal;
+#[path = "../../../../../capsule_browser/src/browser/net/mixnet/standing.rs"]
+pub mod standing;
 #[path = "../../../../../capsule_browser/src/browser/net/mixnet/status.rs"]
 pub mod status;
 #[path = "../../../../../capsule_browser/src/browser/net/mixnet/streams.rs"]

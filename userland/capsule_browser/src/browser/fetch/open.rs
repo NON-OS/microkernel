@@ -18,6 +18,7 @@
 
 use super::types::{Dial, Fetch, Phase};
 use super::wire::Wire;
+use crate::browser::net::mixnet::standing::{note, Standing};
 use crate::browser::net::mixnet::Way;
 use crate::browser::url::{Scheme, Url};
 
@@ -53,7 +54,12 @@ pub fn open<W: Wire>(
          * for a fault that is not there. The pool waits its turn instead
          * (`pool::start`), and a navigation makes room first (`nav::load`). */
         Way::Proxy { .. } if !w.room(way) => return Err(NO_STREAM),
-        Way::Proxy { net, .. } => w.open(way).map_err(|_| net.absent())?,
+        /* A proxy that will not open a stream is not running: the bar says
+         * the network stopped (net/mixnet/standing.rs). */
+        Way::Proxy { net, .. } => w.open(way).map_err(|_| {
+            note(net, Standing::Stopped);
+            net.absent()
+        })?,
         Way::Direct => w.open(way).map_err(|_| "socket failed")?,
     };
     let now = w.now_ms();

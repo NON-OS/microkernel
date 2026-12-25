@@ -76,6 +76,7 @@ fn bar(url: &str, focused: bool) -> (Vec<u32>, u32) {
         truncated: false,
         route: Route::Direct,
         route_lit: Lit::default(),
+        network: None,
     };
     let (w, h) = (W as u32, toolbar_h() as u32);
     let g = toolbar_geom::buttons(Rect::new(0, 0, W, h as i32));

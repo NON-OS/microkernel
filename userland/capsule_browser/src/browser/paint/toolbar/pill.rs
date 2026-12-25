@@ -17,6 +17,7 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::address::{self, Address};
+use crate::browser::net::mixnet::standing;
 use crate::browser::omnibox::{Focus, LineEdit};
 use crate::browser::paint::toolbar::route::route_of;
 use crate::browser::state::{State, View};
@@ -42,6 +43,13 @@ pub(super) fn paint(state: &State, g: &ToolbarGeom, fb: &mut PaintBuffer) {
         truncated: state.ui.truncated,
         route: route_of(state),
         route_lit: state.ui.bar.state(Part::Route),
+        network: network_words(),
     };
     address::paint(fb, g, &a);
+}
+
+/* How the chosen network stands, in the bar's words (net/mixnet/standing.rs). */
+fn network_words() -> Option<(&'static str, &'static str)> {
+    let net = crate::browser::net::mixnet::chosen();
+    standing::words(net, standing::last(net))
 }

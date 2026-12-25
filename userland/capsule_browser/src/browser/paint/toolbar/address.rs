@@ -23,7 +23,7 @@ use nonos_toolkit::widgets::{Rect as TextBox, State as Lit, Surface};
 
 use super::{badge, look::lead};
 use crate::browser::omnibox::geometry::pill_text;
-use crate::browser::omnibox::notice::{notice, NOTICE_GAP, NOTICE_PX};
+use crate::browser::omnibox::notice::{network_notice, notice, NOTICE_GAP, NOTICE_PX};
 use crate::browser::omnibox::LineEdit;
 use crate::browser::paint::{field_text, FieldInk};
 use crate::browser::shell::host_shown::Doubt;
@@ -49,6 +49,8 @@ pub struct Address<'a> {
     pub truncated: bool,
     pub route: Route,
     pub route_lit: Lit,
+    /// How the network stands when it is not up, whole and short.
+    pub network: Option<(&'static str, &'static str)>,
 }
 
 fn ink() -> FieldInk {
@@ -81,7 +83,8 @@ pub fn paint(fb: &mut PaintBuffer, g: &ToolbarGeom, a: &Address) {
     fb.icon(lead(a.secure), p.x as u32 + s.px(ICON_X), top, icon, r.muted.argb());
     let bar = Rect::new(0, 0, fb.width as i32, fb.height as i32);
     let full = pill_text(bar, false);
-    let said = notice(a.doubt.filter(|_| !a.focused), a.truncated, full.w);
+    let said = notice(a.doubt.filter(|_| !a.focused), a.truncated, full.w)
+        .or_else(|| network_notice(a.network.filter(|_| !a.focused), full.w));
     let t = TextBox { w: full.w.saturating_sub(said.map_or(0, |(_, room)| room)), ..full };
     field_text(fb, (t.x, t.y, t.w, t.h), a.ed, (a.focused, a.off), HINT, ink());
     if let Some((words, room)) = said {
