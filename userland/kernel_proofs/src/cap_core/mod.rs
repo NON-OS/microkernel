@@ -51,6 +51,8 @@ mod handle_close_load_tests;
 #[cfg(test)]
 mod handle_drop_load_tests;
 #[cfg(test)]
+mod handle_words_tests;
+#[cfg(test)]
 mod index_inv;
 #[cfg(test)]
 mod invariants;
