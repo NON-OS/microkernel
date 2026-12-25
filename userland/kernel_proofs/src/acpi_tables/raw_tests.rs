@@ -140,3 +140,14 @@ fn every_refusal_is_said_in_its_own_plain_words() {
         words.push(w);
     }
 }
+
+/// A table's slice reaches no further than the cap, whatever length its
+/// header claims: a header saying 4 GiB is read as the cap's bytes and then
+/// refused by the check for a length that does not match.
+#[test]
+fn a_table_is_read_no_further_than_the_cap_whatever_its_header_claims() {
+    let body = &RAW[RAW.find("pub(super) fn bytes(").unwrap()..RAW.find("fn said(").unwrap()];
+    let cap = body.find(".min(MAX_TABLE_BYTES)").expect("the header's length is capped");
+    let slice = body.find("from_raw_parts(addr as *const u8, len)").expect("the slice");
+    assert!(cap < slice, "capped before the slice is made");
+}
