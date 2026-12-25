@@ -1,0 +1,32 @@
+# The Terminal from its start to its first frame on the host, for
+# tools/app-start/run.sh (tests/start_time.rs, on the street) and to its
+# first prompt (tests/start_time_shell.rs): the whole Terminal as
+# demo_screen_proofs mounts it, over its libc stand-in. tests/splash_emblem
+# holds the splash's emblem to its golden, pixel for pixel.
+[package]
+name = "terminal_screen_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[dependencies]
+demo_screen_proofs = { path = "../demo_screen_proofs" }
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+
+[[test]]
+name = "start_time"
+path = "tests/start_time.rs"
+
+[[test]]
+name = "start_time_shell"
+path = "tests/start_time_shell.rs"
+
+[[test]]
+name = "splash_emblem"
+path = "tests/splash_emblem.rs"

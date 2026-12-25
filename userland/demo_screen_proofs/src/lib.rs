@@ -24,6 +24,7 @@
 extern crate alloc;
 
 pub mod desk;
+pub mod emblem_probe;
 pub mod job_probe;
 pub mod refused;
 pub mod tab_probe;
