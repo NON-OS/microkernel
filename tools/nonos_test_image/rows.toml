@@ -359,12 +359,20 @@ pass = ["line:[ACPI] Lid: the firmware does not say whether it is open, so closi
 # pass, and init's wait for it ends with the pass; its heap refuses nothing,
 # and nothing panics. A refusal would be said in the service's own words
 # (capsule_acpi/src/sys/heap_words.rs) and the service started again.
+# The machine is QEMU's own, with no battery, no AC adapter, no lid and no
+# thermal zone: the power word says no battery, its charge and the adapter
+# unknown, once, and no heat, so the bar shows "No battery" and nothing hot;
+# no thermal word, no lid and no battery words are said; and over two minutes
+# of the service's readings after the census, no line is said again and the
+# service does not start again. The kernel and the service each say the
+# first pass once.
 id = "acpi-small"
 steps = "userland/capsule_acpi/test/acpi-small.steps"
 machine = ["--smp", "1", "--mem", "256M"]
-# Its memory and cores are its own: no other row shares the boot.
+# Its memory and cores are its own, and its two idle minutes are judged by
+# what is not said: no other row shares the boot.
 alone = true
-pass = ["line:[ACPI] first publish pass done", "line:first publish pass in after", "line:[CENSUS] taken", "none:[HEAP] refused", "none:out of memory: the ACPI service stops", "none:no ACPI first pass in", "none:[PANIC]"]
+pass = ["line:[ACPI] first publish pass done", "most:2:[ACPI] first publish pass done", "line:first publish pass in after", "line:[CENSUS] taken", "line:[ACPI] power battery=no charge=unknown ac=unknown", "most:1:[ACPI] power battery=", "none:[ACPI] thermal hottest", "none:[ACPI] Lid", "none:[ACPI] Battery", "none:[HEAP] refused", "none:out of memory: the ACPI service stops", "none:no ACPI first pass in", "none:[PANIC]"]
 
 [[row]]
 # The Wi-Fi page of Settings on a machine with no Wi-Fi card says so plainly,
