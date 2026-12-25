@@ -27,6 +27,7 @@ this page yet.
 | Hear the window switcher and the notices read out by a screen reader | not booted |
 | See the time left on the battery in plain words, and when the charger is in but not charging | not booted |
 | See on the bar when the machine runs hot | not booted |
+| Use high contrast at the largest text size, and read desktop icon names whole, wrapped instead of cut | not booted |
 | Use the volume keys | not booted |
 
 ## Files and the browser
@@ -39,6 +40,7 @@ this page yet.
 | Read why a certificate was refused, and why a download failed and what to do | not booted |
 | Be told on a boot that keeps nothing that downloads will go when it ends | not booted |
 | Be told what to do when Tor or Nym is not up | not booted |
+| Be told when a name lookup was refused by the server, and what to do when the clock is not set | not booted |
 
 ## Networks and wireless
 
@@ -50,6 +52,10 @@ this page yet.
 | Be told when a network wants a sign-in first, with nothing opened for you | not booted |
 | Scan, pair and forget Bluetooth devices, and see what each step did | not booted |
 | See no lease while the network link is down | not booted |
+| Turn Bluetooth off with one key: the radio powers down, sends nothing, and stays off across a restart | not booted |
+| Turn Wi-Fi off and have it send nothing, with the Wi-Fi badge saying the radio is off | not booted |
+| Have a lost saved network rejoin by itself as soon as it is heard, with Settings saying when it has | not booted |
+| Save power on a low battery: Wi-Fi rests its background scan and Bluetooth looks less often, and Settings says so | not booted |
 
 ## Sound and hardware
 
@@ -88,6 +94,20 @@ this page yet.
 | Make, build, run and publish an app on the machine itself | not booted |
 | Use git with credentials the keyring holds | not booted |
 | Be told in the terminal what a development app was refused, and how to allow it | not booted |
+
+## Known limits
+
+- The machine cannot sleep to memory and wake again: there is no suspend
+  ([platform rulings](../../hardware/platform-rulings.md)).
+- A USB stick written by another system does not show in Files: the file
+  store reads only the NØNOS disk the machine booted from
+  ([Files](../../using/files.md)).
+- On Realtek Wi-Fi cards the receiver stays on between scans: the card
+  sleeps only on a quiet joined link, so a machine with no network joined
+  draws more power than it could.
+- An app can be sent through Nym or Tor on its own, but not set to Direct or
+  switched off on its own; every other app takes the network chosen at setup
+  or in Settings ([network for each app](../../using/settings-general-and-connections.md)).
 
 ## Not in this release
 
