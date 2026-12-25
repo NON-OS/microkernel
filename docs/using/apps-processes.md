@@ -17,7 +17,7 @@ Press `?` to see this list in the window. Letters work in either case.
 | `1` to `6`, `Tab` | Go to a screen by its number, go to the next screen |
 | `s` | Go to Security, and back to the table |
 | `/` | Search by name. `Esc` empties the search. |
-| Arrows, `Page Up`, `Page Down`, `Home`, `End` | Move the selection |
+| `Up`, `Down`, `Page Up`, `Page Down`, `Home`, `End` | Move the selection |
 | `c`, `m`, `n`, `p`, `i`, `y` | Sort by CPU share, resident memory, name, pid, messages per second, syscalls per second |
 | `a`, `e`, `t`, `g` | Show every process, only those with sensitive authority, only the protected core processes, only those the monitor flagged |
 | `r` | Read the table again now |
