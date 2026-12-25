@@ -21,6 +21,7 @@ mod bus_range_tests;
 mod ini_tests;
 mod inventory_tests;
 mod osc_claim_tests;
+mod osc_dsm_hostile_tests;
 mod osc_sweep_gen;
 mod osc_sweep_tests;
 mod osc_tests;
