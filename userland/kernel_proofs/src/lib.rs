@@ -103,6 +103,8 @@ mod rng_seed_wipe_tests;
 mod rtc_time;
 pub mod send_consent;
 #[cfg(test)]
+mod stack_string_tests;
+#[cfg(test)]
 mod switch_refs_tests;
 #[cfg(test)]
 mod syscall_pointer_tests;

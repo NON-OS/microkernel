@@ -31,11 +31,6 @@ const SITES: &[(&str, &str, &str)] = &[
     ("dispatch/crypto/primitives/copy.rs", ".resize(len, 0u8)", "take_buffer(len)"),
     ("dispatch/crypto/aead/copy.rs", ".resize(len, 0u8)", "take_buffer(len)"),
     ("dispatch/crypto/random.rs", "vec![0u8; len as usize]", "len > 4096"),
-    (
-        "dispatch/router/admin/policy_push/string_arg.rs",
-        "vec![0u8; value_len]",
-        "value_len > STR_MAX",
-    ),
     // The name and public area of a key the TPM made, not a length a
     // program gave.
     (
@@ -63,8 +58,6 @@ const SITES: &[(&str, &str, &str)] = &[
         "try_reserve_exact(buf_len as usize)",
     ),
     ("microkernel/drive_read.rs", ".resize(len, 0u8)", "try_reserve_exact(len)"),
-    ("microkernel/ipc/lookup.rs", "vec![0u8; name_len]", "name_len > NAME_MAX"),
-    ("microkernel/ipc/register.rs", "vec![0u8; name_len]", "name_len > NAME_MAX"),
     // `copied` is called on both lengths only after `before_copy` held them.
     (
         "microkernel/workbench_consent/quote.rs",
