@@ -19,14 +19,23 @@
 
 use alloc::vec::Vec;
 
+use super::super::super::error::CryptoCapsuleError;
 use super::super::super::protocol::AEAD_HEADER_BYTES;
 
-pub(super) fn build(key: &[u8; 32], nonce: &[u8; 12], aad: &[u8], payload: &[u8]) -> Vec<u8> {
-    let mut frame = Vec::with_capacity(AEAD_HEADER_BYTES as usize + aad.len() + payload.len());
+pub(super) fn build(
+    key: &[u8; 32],
+    nonce: &[u8; 12],
+    aad: &[u8],
+    payload: &[u8],
+) -> Result<Vec<u8>, CryptoCapsuleError> {
+    let mut frame = Vec::new();
+    frame
+        .try_reserve_exact(AEAD_HEADER_BYTES as usize + aad.len() + payload.len())
+        .map_err(|_| CryptoCapsuleError::OutOfMemory)?;
     frame.extend_from_slice(key);
     frame.extend_from_slice(nonce);
     frame.extend_from_slice(&(aad.len() as u32).to_le_bytes());
     frame.extend_from_slice(aad);
     frame.extend_from_slice(payload);
-    frame
+    Ok(frame)
 }

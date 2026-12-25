@@ -43,5 +43,6 @@ pub(super) fn map_capsule_error(
         CryptoCapsuleError::Dead => errno(19),
         CryptoCapsuleError::Stale => errno(116),
         CryptoCapsuleError::NoCallerPid | CryptoCapsuleError::TransportFailure => errno(5),
+        CryptoCapsuleError::OutOfMemory => errno(12),
     }
 }

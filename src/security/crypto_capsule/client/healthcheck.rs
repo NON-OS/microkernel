@@ -26,7 +26,7 @@ use super::transport::round_trip;
 pub fn healthcheck() -> Result<(), CryptoCapsuleError> {
     gate_hash()?;
     let request_id = next_request_id();
-    let frame = encode_request(OP_HEALTHCHECK, 0, request_id, &[]);
+    let frame = encode_request(OP_HEALTHCHECK, 0, request_id, &[])?;
     let resp = round_trip(request_id, frame)?;
     if resp.status != 0 || !resp.body.is_empty() {
         return Err(CryptoCapsuleError::ProtocolMismatch);
