@@ -21,20 +21,38 @@
 //! the partner never hears one.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
+pub use call_refusal::{call_refusal, ObjectCall};
+
+/// The words of nonos_libc for a refusal, its own files.
+#[path = "../../../libc/src/caps/call_refusal.rs"]
+mod call_refusal;
+#[path = "../../../libc/src/caps/refusal_words.rs"]
+mod refusal_words;
+
 pub const KIND_NOTIFICATION: u8 = 4;
-const EEXIST: i64 = -17;
-const EBADF: i64 = -9;
+/// What the kernel answers: an empty slot ENOENT, a taken one EBUSY, a kind
+/// it does not make EINVAL (capability/errno_of.rs).
+const ENOENT: i64 = -2;
+const EBUSY: i64 = -16;
+const EINVAL: i64 = -22;
 const ETIMEDOUT: i64 = -110;
 
 type Ntf = Arc<(Mutex<u64>, Condvar)>;
 pub(crate) static SLOTS: Mutex<Option<HashMap<u32, Ntf>>> = Mutex::new(None);
-pub(crate) static FAIL_NEW: AtomicBool = AtomicBool::new(false);
 pub(crate) static DROP_SIGNALS: AtomicBool = AtomicBool::new(false);
+/// The errno a make, a signal or a wait is refused with (0: none).
+pub(crate) static REFUSE_NEW: AtomicI64 = AtomicI64::new(0);
+pub(crate) static REFUSE_SIGNAL: AtomicI64 = AtomicI64::new(0);
+pub(crate) static REFUSE_WAIT: AtomicI64 = AtomicI64::new(0);
+
+fn refused(at: &AtomicI64) -> Option<i64> {
+    Some(at.load(Ordering::Acquire)).filter(|&e| e < 0)
+}
 
 fn slot(n: u32) -> Option<Ntf> {
     SLOTS.lock().unwrap().as_ref().and_then(|t| t.get(&n).cloned())
@@ -43,8 +61,14 @@ fn slot(n: u32) -> Option<Ntf> {
 pub fn object_new(kind: u8, dst: u32) -> i64 {
     let mut t = SLOTS.lock().unwrap();
     let t = t.get_or_insert_with(HashMap::new);
-    if kind != KIND_NOTIFICATION || FAIL_NEW.load(Ordering::Acquire) || t.contains_key(&dst) {
-        return EEXIST;
+    if let Some(e) = refused(&REFUSE_NEW) {
+        return e;
+    }
+    if kind != KIND_NOTIFICATION {
+        return EINVAL;
+    }
+    if t.contains_key(&dst) {
+        return EBUSY;
     }
     t.insert(dst, Arc::new((Mutex::new(0), Condvar::new())));
     0
@@ -54,12 +78,15 @@ pub fn cap_delete(n: u32) -> i64 {
     let mut t = SLOTS.lock().unwrap();
     match t.get_or_insert_with(HashMap::new).remove(&n) {
         Some(_) => 0,
-        None => EBADF,
+        None => ENOENT,
     }
 }
 
 pub fn ntf_signal(n: u32, bits: u64) -> i64 {
-    let Some(ntf) = slot(n) else { return EBADF };
+    if let Some(e) = refused(&REFUSE_SIGNAL) {
+        return e;
+    }
+    let Some(ntf) = slot(n) else { return ENOENT };
     if !DROP_SIGNALS.load(Ordering::Acquire) {
         *ntf.0.lock().unwrap() |= bits;
         ntf.1.notify_all();
@@ -68,7 +95,10 @@ pub fn ntf_signal(n: u32, bits: u64) -> i64 {
 }
 
 pub fn ntf_wait(n: u32, timeout_ns: u64) -> Result<u64, i64> {
-    let Some(ntf) = slot(n) else { return Err(EBADF) };
+    if let Some(e) = refused(&REFUSE_WAIT) {
+        return Err(e);
+    }
+    let Some(ntf) = slot(n) else { return Err(ENOENT) };
     let (word, woken) = (&ntf.0, &ntf.1);
     let guard = word.lock().unwrap();
     let wait = Duration::from_nanos(timeout_ns);

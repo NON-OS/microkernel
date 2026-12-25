@@ -14,16 +14,28 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a test turns and reads: the next object made fails, every signal
-//! is dropped, and how many notifications are still in the table.
+//! What a test turns and reads: every make, signal or wait refused with an
+//! errno as the kernel answers it, every signal dropped, and how many
+//! notifications are still in the table.
 
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 
-use super::{DROP_SIGNALS, FAIL_NEW, SLOTS};
+use super::{DROP_SIGNALS, REFUSE_NEW, REFUSE_SIGNAL, REFUSE_WAIT, SLOTS};
 
-pub fn fail_new(on: bool) {
-    FAIL_NEW.store(on, Ordering::Release);
+/// Every make refused with `errno` (0: none refused).
+pub fn refuse_new(errno: i64) {
+    REFUSE_NEW.store(errno, Ordering::Release);
+}
+
+/// Every signal refused with `errno` (0: none refused).
+pub fn refuse_signal(errno: i64) {
+    REFUSE_SIGNAL.store(errno, Ordering::Release);
+}
+
+/// Every wait refused with `errno` (0: none refused).
+pub fn refuse_wait(errno: i64) {
+    REFUSE_WAIT.store(errno, Ordering::Release);
 }
 
 pub fn drop_signals(on: bool) {

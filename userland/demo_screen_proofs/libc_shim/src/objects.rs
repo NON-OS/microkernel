@@ -18,6 +18,14 @@
 //! switch probe of the bench reports that nothing was measured, and no
 //! signal or wait reaches anything.
 
+pub use call_refusal::{call_refusal, ObjectCall};
+
+/// The words of nonos_libc for a refusal, its own files.
+#[path = "../../../libc/src/caps/call_refusal.rs"]
+mod call_refusal;
+#[path = "../../../libc/src/caps/refusal_words.rs"]
+mod refusal_words;
+
 const ENOSYS: i64 = -38;
 const EBADF: i64 = -9;
 
