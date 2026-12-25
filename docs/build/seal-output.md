@@ -13,18 +13,18 @@ The build receipt lists what a seal signs (`signs`, `tools/nonos-receipt:156-161
 | `boot_root.approval` and `kernel.approval` | the device policy key |
 | `BOOTX64.EFI` | the Secure Boot db key, when the seal has one |
 
-On top of the signatures, the capsules, the kernel and the loader each carry a STARK membership trailer. A [development image](../overview/glossary-claim-epoch.md#development-image) carries only the Merkle path in each trailer, with no [STARK proof](../overview/glossary-stark-proof.md#stark-proof), which only its own gates accept (`path_only`, [`tools/nonos_seal/__main__.py:56-63`](../../tools/nonos_seal/__main__.py#L56-L63 "path_only")). [Boot chain and signatures](../security/boot-chain-and-signatures.md) and [STARK attestation](../security/stark-attestation.md) describe how the boot checks them.
+On top of the signatures, the capsules, the kernel and the loader each carry a STARK membership trailer. A [development image](../overview/glossary-claim-epoch.md#development-image) carries only the Merkle path in each trailer, with no [STARK proof](../overview/glossary-stark-proof.md#stark-proof), which only its own gates accept (`path_only`, [`tools/nonos_seal/__main__.py:76-83`](../../tools/nonos_seal/__main__.py#L76-L83 "path_only")). [Boot chain and signatures](../security/boot-chain-and-signatures.md) and [STARK attestation](../security/stark-attestation.md) describe how the boot checks them.
 
 ## What it writes
 
-Everything goes to `target/release/<name>/`, where the name is that of the profile, with `-dev` or `-live` when they apply (`out`, [`tools/nonos_seal/__main__.py:37-44`](../../tools/nonos_seal/__main__.py#L37-L44 "args")):
+Everything goes to `target/release/<name>/`, where the name is that of the profile, with `-dev` or `-live` when they apply (`out`, [`tools/nonos_seal/__main__.py:51-58`](../../tools/nonos_seal/__main__.py#L51-L58 "args")):
 
 | output | what it is |
 |---|---|
 | `esp/` | the ESP the image boots from |
 | `nonos.img` | the USB image |
 | `nonos.iso` | a UEFI ISO of the same ESP |
-| `build-receipt.json` | the roots, the loader, the kernel and the media by hash (`build_receipt`, [`tools/nonos_seal/__main__.py:115-117`](../../tools/nonos_seal/__main__.py#L115-L117 "build_receipt")) |
+| `build-receipt.json` | the roots, the loader, the kernel and the media by hash (`build_receipt`, [`tools/nonos_seal/__main__.py:133-135`](../../tools/nonos_seal/__main__.py#L133-L135 "build_receipt")) |
 | `nonos-release.json` | the configuration, the build manifest and every sealed file by sha256 (`record`, [`tools/nonos_seal/verify.py:99-111`](../../tools/nonos_seal/verify.py#L99-L111 "record")) |
 | `IMAGE-SHA256SUMS`, `IMAGE-BLAKE3SUMS` | the SHA-256 and BLAKE3 of `nonos.img` and `nonos.iso`, one line per file by its name, which `sha256sum -c` and `b3sum -c` check; the release notes tell users to run both (`write`, [`tools/nonos_seal/sums.py:38-55`](../../tools/nonos_seal/sums.py#L38-L55 "write")) |
 | `logs/` | one log per command the seal ran |
@@ -37,7 +37,7 @@ The USB image starts as a 384 MiB GPT disk with one EFI partition named `NONOS-E
 
 The FAT serial and every timestamp on the media are pinned, so the media carry no clock (`IMAGE_DATE`, [`tools/nonos_seal/media.py:43-45`](../../tools/nonos_seal/media.py#L43-L45 "IMAGE_DATE")).
 
-After a seal, commit the files it staged under `nonos-data/`, so the next `nix build` of the tree gives exactly the sealed kernel and loader (`say`, [`tools/nonos_seal/__main__.py:112-114`](../../tools/nonos_seal/__main__.py#L112-L114 "say")).
+After a seal, commit the files it staged under `nonos-data/`, so the next `nix build` of the tree gives exactly the sealed kernel and loader (`say`, [`tools/nonos_seal/__main__.py:80-82`](../../tools/nonos_seal/__main__.py#L80-L82 "say")).
 
 ## The checks at the end
 

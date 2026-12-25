@@ -11,20 +11,20 @@ jq '.components | length' result
 
 Not tested in this release.
 
-`nix build .#sbom` writes `nonos.cdx.json`, a CycloneDX 1.5 document (`bom`, [`tools/nix/sbom.nix:68-80`](../../tools/nix/sbom.nix#L68-L80 "bom")). The same file sits in the `result/` of every build (`sbom`, [`tools/nix/artifacts.nix:71`](../../tools/nix/artifacts.nix#L71 "passthru")), is published with every release (`assets`, `.github/workflows/ci-release-artifacts.yml:60-64`), and is kept with the reports of the supply chain workflow, which fails when it is not CycloneDX or lists no component (`jq`, `.github/workflows/ci-supply-chain.yml:37-44`). `make check` ends by printing how many components it lists and how many are pinned by hash (`sbom_out`, `tools/nonos-check-report:92-110`).
+`nix build .#sbom` writes `nonos.cdx.json`, a CycloneDX 1.5 document (`bom`, [`tools/nix/sbom.nix:120-132`](../../tools/nix/sbom.nix#L120-L132 "bom")). The same file sits in the `result/` of every build (`sbom`, [`tools/nix/artifacts.nix:71`](../../tools/nix/artifacts.nix#L71 "passthru")), is published with every release (`assets`, `.github/workflows/ci-release-artifacts.yml:60-64`), and is kept with the reports of the supply chain workflow, which fails when it is not CycloneDX or lists no component (`jq`, `.github/workflows/ci-supply-chain.yml:37-44`). `make check` ends by printing how many components it lists and how many are pinned by hash (`sbom_out`, `tools/nonos-check-report:92-110`).
 
 It is computed from the pins themselves, the `lockFiles` and the other pin files, not from what one run happened to fetch, so it is the same file on every machine ([`tools/nix/sbom.nix:1-8`](../../tools/nix/sbom.nix#L1-L8 "lockFiles")). No SPDX document is produced.
 
 ## What it lists
 
-The component of the document itself is the operating system `nonos`, at the version in [VERSION](../../VERSION) (`metadata`, [`tools/nix/sbom.nix:72-75`](../../tools/nix/sbom.nix#L72-L75 "metadata")). The components are:
+The component of the document itself is the operating system `nonos`, at the version in [VERSION](../../VERSION) (`metadata`, [`tools/nix/sbom.nix:124-127`](../../tools/nix/sbom.nix#L124-L127 "metadata")). The components are:
 
 | component | type | identified by |
 |---|---|---|
 | every crate of every lock file the build reads | `library` | name, version and `pkg:cargo` package URL, with the SHA-256 from the lock for a crates.io crate, or the git URL and commit for a git crate (`crate`, [`tools/nix/sbom.nix:27-42`](../../tools/nix/sbom.nix#L27-L42 "crate")) |
 | every entry of [sources.txt](../../tools/nix/sources.txt): the sources of the Linux userland, the Zig and CMake releases, llama.cpp | `library`, or `application` for Zig and CMake | name and download URL, with the SHA-256 when the pin is one (`source`, [`tools/nix/sbom.nix:44-50`](../../tools/nix/sbom.nix#L44-L50 "source")) |
-| the flake inputs nixpkgs, rust-overlay and starks | `framework` | the locked commit, the repository URL and the NAR hash (`flakeInput`, [`tools/nix/sbom.nix:52-59`](../../tools/nix/sbom.nix#L52-L59 "flakeInput")) |
-| the toolchain | `application` | the versions of Rust, CMake, clang and Python (`toolchain`, [`tools/nix/sbom.nix:61-66`](../../tools/nix/sbom.nix#L61-L66 "toolchain")) |
+| the flake inputs nixpkgs, rust-overlay and starks | `framework` | the locked commit, the repository URL and the NAR hash (`flakeInput`, [`tools/nix/sbom.nix:105-112`](../../tools/nix/sbom.nix#L105-L112 "flakeInput")) |
+| the toolchain | `application` | the versions of Rust, CMake, clang and Python (`toolchain`, [`tools/nix/sbom.nix:113-118`](../../tools/nix/sbom.nix#L113-L118 "toolchain")) |
 
 Crates that appear in several locks are listed once for each name, version and source (`crates`, [`tools/nix/sbom.nix:10-12`](../../tools/nix/sbom.nix#L10-L12 "crates")).
 

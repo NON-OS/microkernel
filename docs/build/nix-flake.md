@@ -30,19 +30,19 @@ On x86_64-linux this lists 175 packages:
 
 | package | what it is |
 |---|---|
-| `default` | the build `nonos.toml` describes: every artifact and `nonos-build.json` (`default`, [`tools/nix/default.nix:74-76`](../../tools/nix/default.nix#L74-L76 "default")) |
-| `standard`, `hardened`, `airgapped`, `qemu`, `dev`, `core` | the same for each [build profile](../overview/glossary-boot-root-record.md#build-profile), the rest of `nonos.toml` unchanged (`profiles`, [`tools/nix/default.nix:134`](../../tools/nix/default.nix#L134 "profiles")) |
-| `standard-dev`, `hardened-dev`, `airgapped-dev`, `qemu-dev`, `core-dev` | each profile development twin, with path-only [attestation](../overview/glossary-amnesic-boot.md#attestation) (`nameValuePair`, [`tools/nix/default.nix:78-80`](../../tools/nix/default.nix#L78-L80 "nameValuePair")) |
-| `kernel`, `bootloader` | the kernel and the loader of the configured build alone (`kernel`, [`tools/nix/default.nix:82-83`](../../tools/nix/default.nix#L82-L83 "kernel")) |
-| `capsules` and `capsule-<slug>` | the entries of the build catalogue `tools/nix/capsules.json` that are not development tools, together and each alone: 170 of 205 on 2026-12-20, the 151 [capsules](../overview/glossary-boot-root-record.md#capsule) and the 19 signed Linux userland programs ([`tools/nix/default.nix:28-29`](../../tools/nix/default.nix#L28-L29 "devOnlySlugs")) (`capsules`, [`tools/nix/default.nix:92`](../../tools/nix/default.nix#L92 "capsules")) |
+| `default` | the build `nonos.toml` describes: every artifact and `nonos-build.json` (`default`, [`tools/nix/default.nix:82-84`](../../tools/nix/default.nix#L82-L84 "default")) |
+| `standard`, `hardened`, `airgapped`, `qemu`, `dev`, `core` | the same for each [build profile](../overview/glossary-boot-root-record.md#build-profile), the rest of `nonos.toml` unchanged (`profiles`, [`tools/nix/default.nix:142`](../../tools/nix/default.nix#L142 "profiles")) |
+| `standard-dev`, `hardened-dev`, `airgapped-dev`, `qemu-dev`, `core-dev` | each profile development twin, with path-only [attestation](../overview/glossary-amnesic-boot.md#attestation) (`nameValuePair`, [`tools/nix/default.nix:86-88`](../../tools/nix/default.nix#L86-L88 "nameValuePair")) |
+| `kernel`, `bootloader` | the kernel and the loader of the configured build alone (`kernel`, [`tools/nix/default.nix:90-91`](../../tools/nix/default.nix#L90-L91 "kernel")) |
+| `capsules` and `capsule-<slug>` | the entries of the build catalogue `tools/nix/capsules.json` that are not development tools, together and each alone: 170 of 205 on 2026-12-20, the 151 [capsules](../overview/glossary-boot-root-record.md#capsule) and the 19 signed Linux userland programs ([`tools/nix/default.nix:28-29`](../../tools/nix/default.nix#L28-L29 "devOnlySlugs")) (`capsules`, [`tools/nix/default.nix:100`](../../tools/nix/default.nix#L100 "capsules")) |
 | `linux-userland` and `linux-<program>` | the Linux userland together, and its 17 programs alone; `qwenchat` builds three of the 19 signed binaries, one per x86-64 level (`userland`, [`tools/nix/default.nix:15`](../../tools/nix/default.nix#L15 "userland")) |
-| `busybox` | BusyBox built from source (`busybox`, [`tools/nix/default.nix:68`](../../tools/nix/default.nix#L68 "busybox")) |
-| `upstream-<tool>` | the 10 crates.io tools packaged as capsules (`upstream`, [`tools/nix/default.nix:148`](../../tools/nix/default.nix#L148 "upstream")) |
-| `host-tools` and `host-<tool>` | the 7 host programs the [seal](../overview/glossary-rollback-index.md#seal) and the checks run, such as `capsule-sign` and `nonos-stark-enroll` (`hostTools`, [`tools/nix/default.nix:60`](../../tools/nix/default.nix#L60 "hostTools")) |
-| `sbom` | the CycloneDX bill of materials (`sbom`, [`tools/nix/default.nix:60`](../../tools/nix/default.nix#L60 "hostTools")) |
+| `busybox` | BusyBox built from source (`busybox`, [`tools/nix/default.nix:76`](../../tools/nix/default.nix#L76 "busybox")) |
+| `upstream-<tool>` | the 10 crates.io tools packaged as capsules (`upstream`, [`tools/nix/default.nix:156`](../../tools/nix/default.nix#L156 "upstream")) |
+| `host-tools` and `host-<tool>` | the 7 host programs the [seal](../overview/glossary-rollback-index.md#seal) and the checks run, such as `capsule-sign` and `nonos-stark-enroll` (`hostTools`, [`tools/nix/default.nix:68`](../../tools/nix/default.nix#L68 "hostTools")) |
+| `sbom` | the CycloneDX bill of materials (`sbom`, [`tools/nix/default.nix:68`](../../tools/nix/default.nix#L68 "hostTools")) |
 | `lock-files` | every lock the bill of materials reads, one repository-relative path a line; `nonos-verify supply-chain` runs the advisory scan over each (`lockFileList`, [`tools/nix/default.nix:49`](../../tools/nix/default.nix#L49 "lockFileList")) |
-| `profiles` | the text `make profiles` prints (`profiles`, [`tools/nix/default.nix:134`](../../tools/nix/default.nix#L134 "profiles")) |
-| `toolchain`, `rust-nonos-std`, `nonos-rt` | the pinned Rust, the standard library with the NONOS layer, and the startup object of `std` capsules (`toolchain`, [`tools/nix/default.nix:138-140`](../../tools/nix/default.nix#L138-L140 "toolchain")) |
+| `profiles` | the text `make profiles` prints (`profiles`, [`tools/nix/default.nix:142`](../../tools/nix/default.nix#L142 "profiles")) |
+| `toolchain`, `rust-nonos-std`, `nonos-rt` | the pinned Rust, the standard library with the NONOS layer, and the startup object of `std` capsules (`toolchain`, [`tools/nix/default.nix:147-149`](../../tools/nix/default.nix#L147-L149 "toolchain")) |
 | `verifier-wasm` | the STARK verifier from the `starks` input, built for the web (`verifier`, [`tools/nix/default.nix:97-112`](../../tools/nix/default.nix#L97-L112 "verifier")) |
 | `periodic-cache` | the periodic cache `nonos.shield` embeds (`periodic`, [`tools/nix/default.nix:16-18`](../../tools/nix/default.nix#L16-L18 "periodic")) |
 
@@ -59,7 +59,7 @@ Every app first moves to the root of the git checkout it was started in, and ref
 
 ### Development shell and formatter
 
-`devShells.default` is the shell [toolchain.md](toolchain.md) describes, and `formatter` is `nixfmt` (`formatter`, [`tools/nix/default.nix:175-176`](../../tools/nix/default.nix#L175-L176 "formatter")).
+`devShells.default` is the shell [toolchain.md](toolchain.md) describes, and `formatter` is `nixfmt` (`formatter`, [`tools/nix/default.nix:184-185`](../../tools/nix/default.nix#L184-L185 "formatter")).
 
 ## Parts
 
