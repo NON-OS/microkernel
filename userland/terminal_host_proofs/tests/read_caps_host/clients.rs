@@ -16,6 +16,9 @@
 
 //! Host stand-in for nonos_app_skeleton's vfs client, over an in-memory store.
 
+#[path = "../../../app_skeleton/src/clients/vfs/errmsg.rs"]
+mod vfs_errmsg;
+
 pub mod vfs {
     // Replaces app_skeleton/src/clients/vfs. read_file keeps what the real
     // chunked loop promises: the same path check, an error when the open
@@ -26,8 +29,13 @@ pub mod vfs {
     use std::cell::RefCell;
     use std::collections::BTreeMap;
 
+    pub use super::vfs_errmsg::errmsg;
+
     thread_local! {
         static FILES: RefCell<BTreeMap<Vec<u8>, Vec<u8>>> = const { RefCell::new(BTreeMap::new()) };
+        static REFUSED: RefCell<BTreeMap<Vec<u8>, i32>> = const { RefCell::new(BTreeMap::new()) };
+        static DIRS: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
+        static UNREAD: RefCell<BTreeMap<Vec<u8>, i32>> = const { RefCell::new(BTreeMap::new()) };
         static WRITES: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
     }
 
@@ -39,6 +47,45 @@ pub mod vfs {
             Some(data) => Ok(data[..data.len().min(max_bytes as usize)].to_vec()),
             None => Err("vfs open failed"),
         })
+    }
+
+    /// Why a read failed, as the real client tells it.
+    pub enum ReadFailed {
+        Invalid,
+        Absent,
+        Late,
+        Refused(i32),
+        Unread(&'static str),
+    }
+
+    /// read_file, with why it failed: a path refused with its status, a
+    /// path with no file absent.
+    pub fn read_file_why(
+        owner: u32,
+        path: &[u8],
+        max_bytes: u32,
+        _timeout_ms: u64,
+    ) -> Result<Vec<u8>, ReadFailed> {
+        if let Some(status) = refused(path) {
+            return Err(ReadFailed::Refused(status));
+        }
+        if let Some(status) = UNREAD.with(|u| u.borrow().get(path).copied()) {
+            return Err(ReadFailed::Unread(super::vfs_errmsg::read_refused(status)));
+        }
+        read_file(owner, path, max_bytes).map_err(|why| match why {
+            "vfs path invalid" => ReadFailed::Invalid,
+            _ => ReadFailed::Absent,
+        })
+    }
+
+    /// Makes vfs open `path` but fail its read with `status`.
+    pub fn fail_read(path: &[u8], status: i32) {
+        UNREAD.with(|u| u.borrow_mut().insert(path.to_vec(), status));
+    }
+
+    /// Makes vfs refuse to open `path` with `status`.
+    pub fn refuse(path: &[u8], status: i32) {
+        REFUSED.with(|r| r.borrow_mut().insert(path.to_vec(), status));
     }
 
     pub fn write_file(_owner: u32, path: &[u8], data: &[u8]) -> Result<(), &'static str> {
@@ -63,11 +110,58 @@ pub mod vfs {
     }
 
     pub fn unlink(_owner: u32, path: &[u8]) -> Result<(), &'static str> {
-        FILES.with(|f| f.borrow_mut().remove(path)).map(|_| ()).ok_or("vfs unlink failed")
+        if let Some(status) = refused(path) {
+            return Err(errmsg(status));
+        }
+        FILES.with(|f| f.borrow_mut().remove(path)).map(|_| ()).ok_or(errmsg(-2))
     }
 
-    pub fn rmdir(_owner: u32, _path: &[u8], _recursive: bool) -> Result<(), &'static str> {
+    /// A directory goes when it holds nothing, or with all it holds when
+    /// `recursive`; else vfs says it is not empty.
+    pub fn rmdir(_owner: u32, path: &[u8], recursive: bool) -> Result<(), &'static str> {
+        if let Some(status) = refused(path) {
+            return Err(errmsg(status));
+        }
+        let mut under = path.to_vec();
+        under.push(b'/');
+        let held = FILES.with(|f| f.borrow().keys().any(|k| k.starts_with(&under)));
+        if held && !recursive {
+            return Err(errmsg(-39));
+        }
+        FILES.with(|f| f.borrow_mut().retain(|k, _| !k.starts_with(&under)));
+        DIRS.with(|d| d.borrow_mut().retain(|p| p != path));
         Ok(())
+    }
+
+    /// What a stat finds at `path`: its size and whether it is a directory,
+    /// None when nothing is there, or the message of the status it was
+    /// refused with.
+    pub fn lookup(_owner: u32, path: &[u8]) -> Result<Option<(u64, bool)>, &'static str> {
+        if path.is_empty() || path.len() > 255 {
+            return Err("vfs path invalid");
+        }
+        if let Some(status) = refused(path) {
+            return Err(errmsg(status));
+        }
+        if DIRS.with(|d| d.borrow().iter().any(|p| p == path)) {
+            return Ok(Some((0, true)));
+        }
+        Ok(FILES.with(|f| f.borrow().get(path).map(|d| (d.len() as u64, false))))
+    }
+
+    fn refused(path: &[u8]) -> Option<i32> {
+        REFUSED.with(|r| r.borrow().get(path).copied())
+    }
+
+    /// Puts a directory at `path`.
+    pub fn put_dir(path: &[u8]) {
+        DIRS.with(|d| d.borrow_mut().push(path.to_vec()));
+    }
+
+    /// Whether anything is at `path`.
+    pub fn holds(path: &[u8]) -> bool {
+        DIRS.with(|d| d.borrow().iter().any(|p| p == path))
+            || FILES.with(|f| f.borrow().contains_key(path))
     }
 
     pub fn chmod(_owner: u32, path: &[u8], _mode: u16) -> Result<(), &'static str> {
@@ -81,7 +175,10 @@ pub mod vfs {
 
     impl VfsStream {
         pub fn open(_owner: u32, path: &[u8]) -> Result<VfsStream, &'static str> {
-            FILES.with(|f| f.borrow().get(path).cloned()).map(|data| VfsStream { data }).ok_or("vfs open failed")
+            FILES
+                .with(|f| f.borrow().get(path).cloned())
+                .map(|data| VfsStream { data })
+                .ok_or("vfs open failed")
         }
 
         pub fn read_window(&mut self, offset: u64, len: u32) -> Result<Vec<u8>, &'static str> {

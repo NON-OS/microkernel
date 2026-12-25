@@ -46,7 +46,7 @@ pub fn head(state: &mut State, argv: &[&[u8]]) {
         Err(e) => return Output::new(&mut state.scrollback).writeln(&e),
     };
     for (i, file) in files.iter().enumerate() {
-        let Some(bytes) = slurp(state, file) else { continue };
+        let Some(bytes) = slurp(state, b"head", file) else { continue };
         let mut out = Output::new(&mut state.scrollback);
         if files.len() > 1 {
             header(&mut out, file, i == 0);
