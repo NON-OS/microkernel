@@ -143,6 +143,9 @@ step "extracted modules current" extracted
 # fuzz/Cargo.toml has a target the list does not name; the same check here
 # fails the change that adds the target, not the night after it.
 step "fuzz target list" python3 nonos-ci/fuzz_targets.py --check
+# A source pinned in tools/nix/sources.txt, or a tool or flake input in
+# toolchain.txt, names its licence; one added without fails here.
+step "source licence columns" sh -c 'cd tools && python3 -m nonos_sbom.source_licences --columns'
 # Checks of the static run that landings broke when only the release run
 # had them: a new admission of unsupported work, a test crate no lane runs,
 # a kernel pub fn whose last caller a change removed, and a README figure
