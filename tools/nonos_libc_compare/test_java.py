@@ -86,7 +86,7 @@ class Java(unittest.TestCase):
         out = rounds.steps(java, 40, 2)
         commands = [l for l in out if l.startswith("type:java-test")]
         self.assertEqual(commands, ["type:java-test 40", java.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:1800")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:1800")
 
 
 if __name__ == "__main__":

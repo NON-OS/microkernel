@@ -85,7 +85,7 @@ class Swift(unittest.TestCase):
         out = rounds.steps(swift, 20, 2)
         commands = [l for l in out if l.startswith("type:swift-embedded-test")]
         self.assertEqual(commands, ["type:swift-embedded-test 20", swift.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:900")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900")
 
 
 if __name__ == "__main__":

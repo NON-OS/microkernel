@@ -82,7 +82,7 @@ class R(unittest.TestCase):
         out = rounds.steps(r, 20, 2)
         commands = [l for l in out if l.startswith("type:r-test")]
         self.assertEqual(commands, ["type:r-test 20", r.resume])
-        self.assertEqual(out[-1], "until:SUMMARY total:900")
+        self.assertEqual(out[-1], "ends:SUMMARY total|BATCH:900")
 
 
 if __name__ == "__main__":
