@@ -21,7 +21,7 @@ use crate::decorations::Rect;
 use crate::design::scale::scale;
 use crate::theme::derive::mix;
 use crate::theme::{roles, Opaque};
-use crate::widgets::rect::{contains, share};
+use crate::widgets::rect::{contains, inset, share};
 use crate::widgets::{draw, Surface};
 
 impl Slider {
@@ -50,7 +50,10 @@ impl Slider {
         }
         draw::outline(fb, p.knob, p.knob_r, hair, ink);
         if live && st.focused {
-            draw::outline(fb, p.knob, p.knob_r, hair.saturating_mul(2), r.focus_ring);
+            /* Inside the knob's outline, on its face: the knob is small, and
+             * a ring on its edge would be half antialiasing. */
+            let (ring, r) = (inset(p.knob, hair), p.knob_r.saturating_sub(hair));
+            draw::focus(fb, ring, r, hair.saturating_mul(2), Some(face), st.hovered);
         }
     }
 

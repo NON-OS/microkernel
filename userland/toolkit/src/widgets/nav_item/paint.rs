@@ -38,8 +38,8 @@ impl NavItem<'_> {
             draw::round(fb, p.body, p.radius, r.accent_wash);
             draw::outline(fb, p.body, p.radius, s.hair(), r.accent_edge);
         }
-        if live && !self.active && st.pressed {
-            let held = draw::pressed(r.surface, r.muted);
+        let held = (live && !self.active && st.pressed).then(|| draw::pressed(r.surface, r.muted));
+        if let Some(held) = held {
             draw::round(fb, p.body, p.radius, held);
         }
         if live && !self.active && st.hovered {
@@ -63,7 +63,7 @@ impl NavItem<'_> {
             text::right(fb, end, p.label_top, Digits::of(n).as_str(), soft, p.px);
         }
         if live && st.focused {
-            draw::outline(fb, p.body, p.radius, s.hair().saturating_mul(2), r.focus_ring);
+            draw::focus(fb, p.body, p.radius, s.hair().saturating_mul(2), held, st.hovered);
         }
     }
 
