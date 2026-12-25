@@ -17,7 +17,7 @@
 use crate::browser::fetch::{redirect, render_error};
 use crate::browser::http;
 use crate::browser::http::response::ContentKind;
-use crate::browser::mem_room::page_refused;
+use crate::browser::mem_room::{page_need, page_refused, refused_line};
 use crate::browser::omnibox::{should_commit, Change};
 use crate::browser::shell::downloads::received;
 use crate::browser::state::{State, View};
@@ -44,6 +44,8 @@ pub(super) fn finish(state: &mut State, raw: &[u8], suppress: bool) {
             let room = crate::browser::mem_room::room_now();
             if let Some(why) = page_refused(resp.body.len(), room).filter(|_| text) {
                 state.status = why.clone();
+                let line = refused_line("page", page_need(resp.body.len()), room);
+                nonos_libc::slice::bytes::debug_line(line.as_bytes());
                 return refuse(state, &why);
             }
             /* The page takes its history entry before its scripts run, so

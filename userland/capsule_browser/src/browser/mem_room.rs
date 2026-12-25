@@ -77,6 +77,12 @@ pub fn page_refused(bytes: usize, room: u64) -> Option<String> {
     })
 }
 
+/// The line the log gives a refusal of `what` ("page" or "image") that
+/// needed `need` bytes with `room` free: sizes only, never the site.
+pub fn refused_line(what: &str, need: u64, room: u64) -> String {
+    format!("[BROWSER-MEM] {what} refused: needs {}, {} free\n", mb(need), mb(room))
+}
+
 /// Whether an image whose decode holds `bytes` at once fits in `room`.
 pub fn image_fits(bytes: u64, room: u64) -> bool {
     bytes <= room
