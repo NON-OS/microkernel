@@ -39,7 +39,7 @@ Roles, by what a colour is for (`design/roles.rs`, values in
 Themes: ten schemes ([theme/schemes/table.rs](../../userland/toolkit/src/theme/schemes/table.rs#L38 "SCHEMES")): Ink, Slate, Nord, Dracula,
 Solarized Dark, Mono, Forest, Sunset, Paper, Light, plus high contrast. The
 person picks one in Settings and every app follows it
-([app_skeleton/src/runner/theme_follow.rs](../../userland/app_skeleton/src/runner/mod.rs#L75 "theme_follow")).
+([`userland/app_skeleton/src/runner/mod.rs:76`](../../userland/app_skeleton/src/runner/mod.rs#L76 "theme_follow")).
 
 Signals, for a state a screen shows as data ([design/signal.rs](../../userland/toolkit/src/design/signal.rs#L71 "INK_SIGNALS"), [PAPER_SIGNALS](../../userland/toolkit/src/design/signal.rs#L72 "PAPER_SIGNALS")): one
 colour each for healthy (the accent; `#006A70` in Paper), working (a magenta:
