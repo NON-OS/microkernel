@@ -10,7 +10,7 @@ The screenshot does not show this commit. The places of the menu bar and the des
 
 The bar runs across the top of the screen and stays there, even over a full-screen window.
 
-With a second display set to Extended in Settings (Appearance, Arrangement), the bar, its menus and its tooltips stay on the first display, drawn as on that display alone. The second display has the desktop and any window dragged onto it, but no bar. Notices still show at the right edge of the second display. Mirrored, both displays show the bar.
+With a second display set to Extended in Settings (Appearance, Arrangement), the bar, its menus, its tooltips and the notices stay on the first display, drawn as on that display alone. The second display has the desktop and any window dragged onto it, but no bar. Mirrored, both displays show the bar.
 
 - The brand at the left end brings the Terminal forward, raising its window or opening one ([`userland/capsule_desktop_shell/src/server/terminal_reach.rs:40`](../../userland/capsule_desktop_shell/src/server/terminal_reach.rs#L40 "brand_press")).
 - Five menu titles follow it. The first is named after the app whose window has focus, or reads `Desktop` when none has. Each menu has these fixed rows ([`userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs:42-59`](../../userland/capsule_desktop_shell/src/render/menubar_menu/rows.rs#L42-L59 "GO_ITEMS")):

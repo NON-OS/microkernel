@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A second display plugged in beside the first with the displays extended:
 //! the compositor's canvas is both side by side, output 0 at the left
-//! (compositor display/layout_rule.rs). The bar and its tooltip stay on the
-//! first display, drawn as on that display by itself, and nothing of the
-//! bar is on the second; a second display taller than the first leaves the
+//! (compositor display/layout_rule.rs). The bar, its tooltip and the
+//! notices stay on the first display, drawn as on that display by itself,
+//! and nothing of the shell's chrome is on the second; a second display taller than the first leaves the
 //! shell's scale the first one's. Pulled out, the desktop is the one display
 //! again. Its own binary: the scale and the Text size are the process's.
 //! SETUP_GOLDEN=update refreshes the frames.
@@ -39,10 +39,14 @@ use desktop_screen_proofs::render::layout::menubar_height;
 use desktop_screen_proofs::render::ui_font::set_scale;
 use desktop_screen_proofs::state::indicators::battery_text::BarIcon;
 use desktop_screen_proofs::state::main_display::{main_of, main_size};
-use desktop_screen_proofs::state::Context;
+use desktop_screen_proofs::state::toast::UptimeMs;
+use desktop_screen_proofs::state::{Context, NotifyLevel};
 
 use golden::check;
 use shot::Shot;
+
+/// The uptime of the `demo_screen_proofs` libc shim.
+const NOW: i64 = 8_049_000;
 
 /// The first display, 1080p.
 const FIRST: (u32, u32) = (1920, 1080);
@@ -52,13 +56,20 @@ const SIDE: (u32, u32) = (3840, 1080);
 const TALL: (u32, u32) = (4480, 1440);
 
 /// The desktop on `canvas` with the first display `main`, 57% charging, the
-/// battery's tooltip up.
+/// battery's tooltip up, and two notices.
 fn desk(canvas: (u32, u32), main: Option<(u32, u32)>) -> (Desk, u32) {
     set_battery_state(57 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12);
     let set = |c: &mut Context| {
         c.set_main(main);
         set_scale(c.scale);
         c.bar_tip = Some(BarIcon::Battery);
+        let said: [(&[u8], NotifyLevel); 2] = [
+            (b"Display connected", NotifyLevel::Info),
+            (b"Files: the disk is almost full, 300 MB left", NotifyLevel::Warn),
+        ];
+        for (i, (text, level)) in said.iter().enumerate() {
+            c.toasts.push(text, *level, UptimeMs(NOW - 1000 + 1000 * i as i64));
+        }
     };
     paint_seen(canvas.0, canvas.1, set, |c| c.scale)
 }
@@ -106,13 +117,13 @@ fn output_zero_is_the_main_display_only_while_extended() {
 
 /* One test for the frames: the scale and the Text size are the process's. */
 #[test]
-fn the_bar_stays_on_the_first_display_plugged_in_and_pulled_out() {
+fn the_bar_and_notices_stay_on_the_first_display_plugged_in_and_pulled_out() {
     let (alone, q) = desk(FIRST, None);
     let rows = menubar_height() * 3;
     for (canvas, name) in [(SIDE, "beside"), (TALL, "taller")] {
         let (d, scale) = desk(canvas, Some(FIRST));
         assert_eq!(scale, q, "{name}: the second display changed the shell's scale");
-        assert_eq!(chrome_from(&d, canvas.0, FIRST.0, rows), None, "{name}: bar on the second");
+        assert_eq!(chrome_from(&d, canvas.0, FIRST.0, canvas.1), None, "{name}: on the second");
         let first = part(&d, canvas.0, (0, FIRST.0), FIRST.1);
         let lone = part(&alone, FIRST.0, (0, FIRST.0), FIRST.1);
         assert!(first.px == lone.px, "{name}: the first display differs from it alone");

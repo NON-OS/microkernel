@@ -32,7 +32,7 @@ fn body<'a>(src: &'a str, head: &str) -> &'a str {
 fn every_part_frame_takes_the_toasts_and_commits_only_once_shown() {
     let owed = body(REPAINT, "pub(super) fn owed_parts(");
     assert!(owed.contains("ctx.toast_view.toasts_drawn != ctx.toasts.generation()"));
-    assert!(owed.contains("toast_rect(ctx.width, ctx.height)"));
+    assert!(owed.contains("toast_rect(ctx.main().0, ctx.main().1)"));
     assert!(owed.contains("ctx.lock.screen.covers()"));
     let show = body(REPAINT, "pub(super) fn show_parts(");
     // Drawn as the band of rows the parts change (render/band_frame.rs).
