@@ -25,14 +25,21 @@ const DS_MSG_MAC: &str = "NONOS:IPC:MAC:v1";
 static IPC_SECRET: Once<[u8; 32]> = Once::new();
 
 pub fn init_ipc_secret() -> Result<(), &'static str> {
-    let mut bytes = [0u8; 32];
-    if crate::crypto::random_api::get_bytes_secure(&mut bytes).is_err() {
-        return Err("rng failed to seed IPC MAC key");
+    let (mut drawn, mut key) = ([0u8; 32], [0u8; 32]);
+    init_from(&mut drawn, &mut key)
+}
+
+/// The MAC key derived from random bytes drawn into `drawn`, through `key`,
+/// and kept. Both are wiped whichever way it ends.
+pub(crate) fn init_from(drawn: &mut [u8; 32], key: &mut [u8; 32]) -> Result<(), &'static str> {
+    let filled = crate::crypto::random_api::get_bytes_secure(drawn);
+    if filled.is_ok() {
+        *key = *blake3::Hasher::new_derive_key(DS_IPC_SECRET).update(drawn).finalize().as_bytes();
+        IPC_SECRET.call_once(|| *key);
     }
-    let derived =
-        *blake3::Hasher::new_derive_key(DS_IPC_SECRET).update(&bytes).finalize().as_bytes();
-    IPC_SECRET.call_once(|| derived);
-    Ok(())
+    crate::crypto::secure_zero(drawn);
+    crate::crypto::secure_zero(key);
+    filled.map_err(|_| "rng failed to seed IPC MAC key")
 }
 
 #[inline]

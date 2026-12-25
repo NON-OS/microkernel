@@ -3,6 +3,7 @@
 
 mod drawn;
 mod edges;
+mod ipc_key;
 mod race;
 mod random_calls;
 mod refusals;

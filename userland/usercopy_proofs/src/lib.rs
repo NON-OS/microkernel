@@ -121,6 +121,29 @@ pub mod crypto {
     pub fn take_wipes() -> (usize, usize, bool) {
         WIPES.with(|w| w.replace((0, 0, true)))
     }
+
+    /// The seeded source the IPC key is drawn from: a draw fills its buffer
+    /// with the byte this thread gives, or, given none, fills half of it
+    /// and refuses.
+    pub mod random_api {
+        std::thread_local! {
+            pub static GIVE: std::cell::Cell<Option<u8>> = const { std::cell::Cell::new(None) };
+        }
+
+        pub fn get_bytes_secure(buffer: &mut [u8]) -> Result<(), ()> {
+            match GIVE.get() {
+                Some(byte) => {
+                    buffer.fill(byte);
+                    Ok(())
+                }
+                None => {
+                    let half = buffer.len() / 2;
+                    buffer[..half].fill(0xEE);
+                    Err(())
+                }
+            }
+        }
+    }
 }
 
 pub mod security {
@@ -156,7 +179,14 @@ pub mod syscall;
 #[path = "../../../src/ipc"]
 pub mod ipc {
     pub mod nonos_channel {
+        pub mod hash;
         mod wipe;
+
+        /// Whether `expected` is the checksum of a message, as a receiver
+        /// checks it.
+        pub fn verify(from: &str, to: &str, data: &[u8], ts_ms: u64, expected: u64) -> bool {
+            hash::verify_checksum(from, to, data, ts_ms, expected)
+        }
 
         pub use wipe::Payload;
 
