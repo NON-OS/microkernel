@@ -17,7 +17,7 @@
 //! the eight little-endian words of `core::ipc::Msg`, and the caller and
 //! deadline every endpoint call takes.
 
-use super::errno_of::ERRNO_BADF;
+use super::args::{fits, landing, msg_len};
 use crate::capabilities::calls::Caller;
 use crate::capabilities::core::deadline::{deadline as core_deadline, Deadline};
 use crate::capabilities::core::ipc::Msg;
@@ -34,7 +34,7 @@ pub(super) fn who() -> Result<Caller, i64> {
 
 /// The `len` bytes at `ptr` as a message.
 pub(super) fn take(ptr: u64, len: u64) -> Result<Msg, i64> {
-    let n = usize::try_from(len).ok().filter(|&n| n <= MSG_BYTES).ok_or(ERRNO_INVAL)?;
+    let n = msg_len(len)?;
     let mut bytes = [0u8; MSG_BYTES];
     if n > 0 {
         copy_from_user(ptr, &mut bytes[..n]).map_err(|_| ERRNO_FAULT)?;
@@ -56,7 +56,7 @@ pub(super) fn writable(ptr: u64, len: u64) -> Result<(), i64> {
 /// `msg` into the `cap` bytes at `ptr`, as much as fits; its full length.
 pub(super) fn give(msg: &Msg, ptr: u64, cap: u64) -> Result<i64, i64> {
     let (bytes, len) = encode(msg);
-    let n = len.min(usize::try_from(cap).unwrap_or(usize::MAX));
+    let n = fits(len, cap);
     if ptr != 0 && n > 0 {
         copy_to_user(ptr, &bytes[..n]).map_err(|_| ERRNO_FAULT)?;
     }
@@ -80,7 +80,7 @@ pub(super) fn info_in(info: u64) -> Result<u32, i64> {
     validate_user_write(info, 16).map_err(|_| ERRNO_FAULT)?;
     let mut b = [0u8; 8];
     copy_from_user(info.saturating_add(8), &mut b).map_err(|_| ERRNO_FAULT)?;
-    u32::try_from(u64::from_le_bytes(b)).map_err(|_| ERRNO_BADF)
+    landing(b)
 }
 
 /// The badge at `info` and the slot a capability landed in after it.

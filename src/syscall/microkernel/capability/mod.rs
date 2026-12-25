@@ -20,6 +20,7 @@
 //! the capability mask of the process reach `process::caps` directly, not this
 //! module.
 
+mod args;
 mod check_gate;
 mod decide;
 mod endpoint;
