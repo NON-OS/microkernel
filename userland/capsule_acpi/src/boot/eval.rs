@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One evaluation, with a fresh budget, under the capsule's host: a status
-//! read (_STA, _PSC) the shorter one `ExecLimits::for_method` gives.
+//! read (_STA, _PSC) and a reading taken on a timer (_BST, _BIX, _BIF,
+//! _PSR, _TMP) the shorter one `ExecLimits::for_method` gives.
 
 use crate::host::CapsuleHost;
 use crate::sys::log::Line;
@@ -46,7 +47,8 @@ pub fn evaluate(
     let r = Machine::new(aml, host, limits).evaluate(aml, id, args);
     let ec_time = matches!(&r, Err(f) if f.kind == FaultKind::Time) && host.ec_waited_in_eval;
     if ec_time && TOLD_EC.fetch_add(1, Ordering::Relaxed) < TELL {
-        Line::new(crate::ec::EVAL_STOPPED).end();
+        let short = limits == ExecLimits::STATUS;
+        Line::new(if short { crate::ec::READ_STOPPED } else { crate::ec::EVAL_STOPPED }).end();
     }
     host.ec_waited_in_eval |= outer;
     // A table loaded at run time may define or redefine \_S5 (F-111).

@@ -26,7 +26,7 @@ mod off_words;
 use nonos_aml::ec::TRANSACTION_MS;
 use nonos_aml::ec::{EcError, Health, Off, BUDGET, FIRST_BACKOFF_MS, STRIKES, TRIALS};
 use nonos_aml::exec::ExecLimits;
-use off_words::{off_words, ASKED_AGAIN, EVAL_STOPPED, TIMED_OUT};
+use off_words::{off_words, ASKED_AGAIN, EVAL_STOPPED, READ_STOPPED, TIMED_OUT};
 
 fn text(b: &[u8]) -> &str {
     core::str::from_utf8(b).unwrap()
@@ -109,15 +109,35 @@ fn being_asked_again_is_said_plainly() {
 fn a_timeout_says_the_time_it_had() {
     assert_eq!(TRANSACTION_MS, 500, "the words say half a second");
     assert_eq!(ExecLimits::DEFAULT.time_ms, 10_000, "the words say ten seconds");
-    let (t, e) = (text(TIMED_OUT), text(EVAL_STOPPED));
+    assert_eq!(ExecLimits::STATUS.time_ms, 1_500, "the words say a second and a half");
+    let (t, e, r) = (text(TIMED_OUT), text(EVAL_STOPPED), text(READ_STOPPED));
     assert!(t.contains("within half a second"), "{t}");
     assert!(e.contains("ten seconds") && e.contains("stopped"), "{e}");
-    for line in [t, e] {
+    assert!(r.contains("its second and a half") && r.contains("stopped"), "{r}");
+    assert!(!r.contains("ten seconds"), "{r}");
+    for line in [t, e, r] {
         assert!(line.starts_with("The "), "{line}");
         assert!(line.contains("embedded controller") && line.contains("not known this time"));
         for word in ["EC ", "GPE", "budget", "AML", "fault"] {
             assert!(!line.contains(word), "{line}: {word}");
         }
+    }
+}
+
+/// The line said is the one for the budget the method ran under, so a
+/// battery or temperature reading stopped at a second and a half is not
+/// said to have had ten seconds.
+#[test]
+fn a_stopped_reading_is_said_with_the_budget_it_ran_under() {
+    let eval = include_str!("../../capsule_acpi/src/boot/eval.rs");
+    let pick = "let limits = aml.ns.get(id).map_or(ExecLimits::DEFAULT, |e| ExecLimits::for_method(e.seg));";
+    let short = "let short = limits == ExecLimits::STATUS;";
+    let said =
+        "Line::new(if short { crate::ec::READ_STOPPED } else { crate::ec::EVAL_STOPPED }).end();";
+    let at = |l: &str| eval.lines().position(|x| x.trim() == l).unwrap_or_else(|| panic!("{l}"));
+    assert!(at(pick) < at(short) && at(short) < at(said));
+    for seg in [*b"_BST", *b"_BIX", *b"_BIF", *b"_PSR", *b"_TMP", *b"_STA"] {
+        assert_eq!(ExecLimits::for_method(seg), ExecLimits::STATUS, "{seg:?}");
     }
 }
 
