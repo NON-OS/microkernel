@@ -22,6 +22,7 @@
 mod codes;
 mod held;
 mod notices;
+mod power_press;
 mod request;
 mod rig;
 mod steps;
