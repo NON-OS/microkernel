@@ -19,7 +19,7 @@
 //! the page opens, after a change it asked for, when LINK moved, and every
 //! `LIST_MS` besides, since a battery level changes with nothing else.
 //! After each look, the controller row goes to serial when it changed:
-//! `[SETTINGS] Bluetooth: No Bluetooth controller found`, for one; and how
+//! `[SETTINGS] Bluetooth: No Bluetooth hardware found`, for one; and how
 //! a pairing came out, once: paired, failed, or no answer in 30 seconds.
 
 use nonos_bt_proto::ops::{E_OK, OP_BATTERY, OP_BONDS, OP_FAILED, OP_HEALTH, OP_LINK, OP_PASSKEY};

@@ -46,7 +46,7 @@ fn the_status_row_reads_the_link() {
 #[test]
 fn the_adapter_row_reads_health() {
     let mut p = answered(IDLE, 0);
-    assert_eq!(controller(&p).0, "No Bluetooth controller found", "no HEALTH yet");
+    assert_eq!(controller(&p).0, "No Bluetooth hardware found", "no HEALTH yet");
     assert!(p.took_health(&Health { version: nonos_bt_proto::VERSION, controller: true }.write()));
     assert_eq!(controller(&p), ("Controller ready", Tone::Ok));
     assert!(
@@ -75,7 +75,7 @@ fn the_controller_row_goes_to_serial_once_a_change() {
     assert_eq!(controller_news(&mut p), None, "nothing before the page asked");
     let mut p = answered(IDLE, 0);
     assert!(p.took_health(&Health { version: VERSION, controller: false }.write()));
-    assert_eq!(controller_news(&mut p), Some("No Bluetooth controller found"));
+    assert_eq!(controller_news(&mut p), Some("No Bluetooth hardware found"));
     assert_eq!(controller_news(&mut p), None, "said once");
     assert!(p.took_health(&Health { version: VERSION, controller: true }.write()));
     assert_eq!(controller_news(&mut p), Some("Controller ready"));

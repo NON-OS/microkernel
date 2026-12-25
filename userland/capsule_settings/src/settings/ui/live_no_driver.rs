@@ -7,6 +7,7 @@
 //! lists, with its vendor and device ids.
 
 use crate::settings::schema::rows::Tone;
+use crate::settings::state::wifi::refusal::NO_HARDWARE;
 use crate::settings::state::State;
 use crate::wifi::has_driver;
 
@@ -20,7 +21,7 @@ use super::valbuf::ValBuf;
  */
 pub fn no_driver(b: &mut ValBuf, state: &State) -> Tone {
     if state.wifi_adapter_count == 0 {
-        b.push_str("No Wi-Fi hardware found");
+        b.push_str(NO_HARDWARE);
         return Tone::Idle;
     }
     let (vendor, device) = state.wifi_adapters[0].ids();

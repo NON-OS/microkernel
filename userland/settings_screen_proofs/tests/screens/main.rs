@@ -30,6 +30,7 @@ mod keys;
 mod network_access;
 mod no_card;
 mod no_internet;
+mod no_radio;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod power;

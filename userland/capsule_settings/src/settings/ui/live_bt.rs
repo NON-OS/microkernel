@@ -19,6 +19,7 @@
 
 use nonos_policy_proto::Field;
 
+use crate::bluetooth::panel::act::no_controller;
 use crate::bluetooth::panel::{controller, scanning, status, Reach};
 use crate::settings::schema::rows::{BtLive, Tone};
 use crate::settings::state::{cached_value, FieldValue, State};
@@ -55,9 +56,17 @@ pub fn bt_pill(state: &State) -> (ValBuf, Tone) {
         b = ValBuf::new();
         let no_answer = state.bt.reach == Reach::NoAnswer && !radio_off(state);
         b.push_str(if no_answer { "Not answering" } else { "Off" });
+    } else if no_controller(&state.bt) {
+        // The driver runs and found no controller: nothing to scan with.
+        b = ValBuf::new();
+        b.push_str(NONE_HERE);
+        tone = Tone::Idle;
     }
     (b, tone)
 }
+
+/// The badge when the driver runs and this machine has no Bluetooth.
+pub const NONE_HERE: &str = "None";
 
 /// The controller row while the Bluetooth switch is off: driver.bt_usb0 has
 /// reset the controller and given it back, and sends it nothing more.

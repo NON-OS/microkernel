@@ -43,6 +43,6 @@ fn a_mouse_pairs_by_just_works_and_moves_the_pointer() {
 fn with_no_controller_the_page_says_so() {
     let mut env = BoardEnv::new(Default::default());
     env.look();
-    assert_eq!(env.settings.seen[0].0, "No Bluetooth controller found");
-    assert_eq!(env.settings.seen[0].1, "No Bluetooth controller found");
+    assert_eq!(env.settings.seen[0].0, "No Bluetooth hardware found");
+    assert_eq!(env.settings.seen[0].1, "No Bluetooth hardware found");
 }
