@@ -34,3 +34,9 @@ pub extern "C" fn mk_battery_state() -> i64 {
     // references, live and as long as the length beside it for the call.
     unsafe { call_raw(N_MK_BATTERY_STATUS, [1, 0, 0, 0, 0, 0]) }
 }
+
+/// Whether the battery is low now, by the ACPI capsule's fresh report
+/// (`battery_low`). One call; not low when there is no fresh report.
+pub fn on_low_battery() -> bool {
+    crate::battery_low::battery_low(mk_battery_state())
+}

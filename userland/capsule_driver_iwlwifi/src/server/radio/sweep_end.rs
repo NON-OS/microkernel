@@ -40,7 +40,13 @@ impl Radio {
                         .send();
                 }
                 self.results.end_sweep();
-                self.next_ms = now.saturating_add(REST_MS);
+                // A low battery: the next sweep waits five minutes.
+                let rest = if nonos_libc::on_low_battery() {
+                    nonos_libc::LOW_BATTERY_REST_MS
+                } else {
+                    REST_MS
+                };
+                self.next_ms = now.saturating_add(rest);
             }
             Tick::Stalled => {
                 if self.sweep.stalled <= STALLS_SAID {

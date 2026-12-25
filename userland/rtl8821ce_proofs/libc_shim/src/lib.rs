@@ -19,9 +19,11 @@ pub fn mk_debug(_buf: *const u8, _len: usize) -> i64 {
     0
 }
 
+mod battery;
 mod broker;
 mod services;
 mod time;
+pub use battery::*;
 pub mod types;
 pub use broker::*;
 pub use services::*;

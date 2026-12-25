@@ -31,12 +31,17 @@ impl Scanner {
             return;
         }
         self.ch_idx = (self.ch_idx + 1) % SCAN_CHANNELS.len();
+        let mut dwell = DWELL_MS;
         if self.ch_idx == 0 {
             self.results.end_sweep();
             self.say_sweep(regs);
+            // A low battery: the next sweep waits on the first channel.
+            if nonos_libc::on_low_battery() {
+                dwell = nonos_libc::LOW_BATTERY_REST_MS as i64;
+            }
         }
         set_rf(regs, SCAN_CHANNELS[self.ch_idx], Bw::W20);
-        self.hop_at_ms = now + DWELL_MS;
+        self.hop_at_ms = now + dwell;
     }
 
     // The running totals after each of the first sweeps of the 13 channels,

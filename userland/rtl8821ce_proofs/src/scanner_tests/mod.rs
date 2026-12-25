@@ -6,5 +6,6 @@
 
 mod drain;
 mod hold;
+mod rest;
 mod rig;
 mod tune;
