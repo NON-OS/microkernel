@@ -19,7 +19,7 @@ A card note breaks across as many lines as the window width needs, and the card 
 
 | Key | What it does |
 |---|---|
-| `Up`, `Down`, `Home`, `End`, `PgUp`, `PgDn` | Move between rows. |
+| `Up`, `Down`, `Home`, `End`, `PgUp`, `PgDn` | Move between rows. On the Wi-Fi and Bluetooth pages, and on a page of one row or none, they scroll the page instead. |
 | `Left`, `Right` | Step a value down or up. |
 | `Space`, `Enter` | Switch a toggle, or step a choice. |
 | `Tab`, `]` | Next panel. |

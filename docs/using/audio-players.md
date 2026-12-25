@@ -13,6 +13,8 @@ Music (`app.audio_player`) is the music player; its window is titled `Resonare`.
 - On the Search page, paste an `https://` address of an MP3 and press `Enter` to download it. The download goes over the network chosen in Settings, through TLS with the certificate chain checked, then lands in `/home/nonos/music`. A download that stopped resumes from where it got to.
 - Downloaded files live in the file store in memory, so they are gone at power off. See [Files](files-persistence.md#what-is-kept-after-power-off).
 
+On the Search page, a typed key, `Space` and the letters below included, goes into the search; there `Enter` plays the first result or starts the download, and `Esc` clears the search ([`search_key.rs:86`](../../userland/capsule_audio_player/src/ui/search_key.rs#L86 "PlayFirst")). Elsewhere:
+
 | Key | What it does |
 |---|---|
 | `Space`, `Enter` | Play or pause. With a control focused, `Enter` acts on it instead. |
