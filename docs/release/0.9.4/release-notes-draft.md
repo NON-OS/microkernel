@@ -29,6 +29,7 @@ this page yet.
 | See on the bar when the machine runs hot | not booted |
 | Use high contrast at the largest text size, and read desktop icon names whole, wrapped instead of cut | not booted |
 | Use the volume keys | not booted |
+| Press the power button and be asked before the machine powers off | not booted |
 
 ## Files and the browser
 
@@ -41,12 +42,18 @@ this page yet.
 | Be told on a boot that keeps nothing that downloads will go when it ends | not booted |
 | Be told what to do when Tor or Nym is not up | not booted |
 | Be told when a name lookup was refused by the server, and what to do when the clock is not set | not booted |
+| Open the browser and have it send nothing until you open an address | not booted |
+| Clear history and have no visit, download or page load left in what the browser keeps | not booted |
+| Keep the sites you visit out of the system log | not booted |
+| Be told in words when a page is too large to show, instead of the browser running out of memory | not booted |
+| Have a download the disk has no room for taken away whole, not listed as saved | not booted |
 
 ## Networks and wireless
 
 | What you can do | Booted |
 |---|---|
 | Choose the route each app takes: Tor, Nym, or Direct on development builds only | not booted |
+| See which network an app on the default takes, such as "Default: Tor" | not booted |
 | See a ledger of what was sent since boot, and to where, in words | not booted |
 | Join Wi-Fi with WPA2 or WPA3, and read why a join failed, a weak signal or an empty scan | not booted |
 | Be told when a network wants a sign-in first, with nothing opened for you | not booted |
