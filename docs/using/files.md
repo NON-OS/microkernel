@@ -34,7 +34,7 @@ What a fresh boot holds:
 | `/capsules` | Signed programs from the disk store. Ordinary writes are refused there. ([`store_rules.rs:29`](../../userland/capsule_vfs/src/blk/store_rules.rs#L29 "CAPSULE_TREE")) |
 | `/Movies` | The sample film, `test-pattern.avi`, on an image built with the media store (`store.media`). |
 
-A USB stick written by another system does not show up in Files. The file store reads one store, the one on the NONOS disk the machine booted from, and has no reader for other file systems ([`container.rs:17`](../../userland/nonos_disk_map/src/container.rs#L17 "store")).
+A USB stick cannot be opened in Files: on the development image Files says `USB drives can't be opened on this build yet` ([`words.rs:32`](../../userland/nonos_drives/src/words.rs#L32 "NOT_OPENABLE")), and a release image has no drive service. The file store reads one store, the one on the NONOS disk the machine booted from, and has no reader for other file systems ([`container.rs:17`](../../userland/nonos_disk_map/src/container.rs#L17 "store")).
 
 ## Opening a file
 
@@ -51,7 +51,7 @@ Any other file opens in the preview pane, as text or, for a binary file, as hex.
 
 ## Working with files
 
-Files works with the mouse and with single keys. Press `?` for the key list; any key closes it ([`event_modes.rs:27`](../../userland/capsule_file_manager/src/fm/event_modes.rs#L27 "code")).
+Files works with the mouse and with single keys. Press `?` for the key list; Space shows its next page when it has more than one, and any other key closes it ([`event_modes.rs:27`](../../userland/capsule_file_manager/src/fm/event_modes.rs#L27 "code")).
 
 | Key | What it does |
 |---|---|
@@ -75,7 +75,7 @@ Files works with the mouse and with single keys. Press `?` for the key list; any
 - Results appear as they are found: the store is searched a page at a time, each page at most 256 files and 4 MiB of their text ([`search_page.rs:28-30`](../../userland/capsule_vfs/src/store/fdtable/search_page.rs#L28-L30 "PAGE_FILES")), and Esc stops a search under way, keeping the results found so far ([`event_query.rs:41`](../../userland/capsule_file_manager/src/fm/event_query.rs#L41 "stop_search")).
 - The undo button of the header reverses a new file, new folder, rename, permission change, paste, move or duplicate, and says whether all, part or none of it was put back ([`userland/capsule_file_manager/src/fm/event_undo.rs:29`](../../userland/capsule_file_manager/src/fm/event_undo.rs#L29 "undo")).
 - A copy of one file of 8 MiB or more is made a part at a time, and the footer says how far it has got, as in `Copying 1.2 GB of 4.0 GB` ([`copy_job.rs:48`](../../userland/capsule_file_manager/src/fm/copy_job.rs#L48 "LARGE"), [`copy_job.rs:151`](../../userland/capsule_file_manager/src/fm/copy_job.rs#L151 "words")). The window goes on answering while it runs.
-- Before such a copy starts, Files checks the room left on the disk. If the file does not fit, it says `Not enough room for this copy` and writes nothing ([`copy_job.rs:50`](../../userland/capsule_file_manager/src/fm/copy_job.rs#L50 "NO_ROOM")).
+- Before such a copy starts, Files checks the room left on the disk. If the file does not fit, it says `Not enough room for this copy: delete files to make room` and writes nothing ([`copy_job.rs:50`](../../userland/capsule_file_manager/src/fm/copy_job.rs#L50 "NO_ROOM")).
 - `Esc`, or closing the window, cancels the copy. A disk that fills part way through also ends it, and so does a file that can no longer be read, as when its drive is pulled out: Files then says `The copy stopped: the file could no longer be read, so nothing was kept` ([`full_words.rs:44`](../../userland/capsule_file_manager/src/fm/full_words.rs#L44 "LOST")). Either way the part already written is removed, so no half copy is left, and the file copied is left as it was ([`copy_vfs.rs:47`](../../userland/capsule_file_manager/src/fm/copy_vfs.rs#L47 "remove")). A finished copy can be undone like any paste.
 - Copying, moving or deleting on a drive that has been pulled out says `The drive was removed: nothing on it can be used until it is back`, makes nothing and changes nothing ([`full_words.rs:32`](../../userland/capsule_file_manager/src/fm/full_words.rs#L32 "GONE")). When only some of a paste can be done, the rest is done and Files says which kind of drive refused the others.
 - A delete cannot be undone. There is no trash, so a delete also empties the undo list ([`prompt_run_op.rs:65`](../../userland/capsule_file_manager/src/fm/prompt_run_op.rs#L65 "trash")).
