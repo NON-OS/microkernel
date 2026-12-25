@@ -16,10 +16,12 @@
 
 use alloc::string::String;
 
+use crate::browser::fetch::NetWire;
 use crate::browser::omnibox::Change;
 use crate::browser::state::State;
 
-/* Stop loading: the fetch in flight is closed, nothing queued starts, and
+/* Stop loading: the fetch in flight is closed, and the page's own in
+ * flight beside it, nothing queued starts, no retry follows, and
  * the document on screen stays. A result still on its way belongs to the
  * stopped load and is dropped, because its generation is no longer the
  * current one. A page held back for its stylesheets shows what it has. */
@@ -27,6 +29,9 @@ pub fn stop(state: &mut State) {
     if let Some(job) = state.fetch.take() {
         let _ = crate::browser::net::socket_close(state.sockets_port, job.handle);
     }
+    /* The page's style sheets, images and scripts in flight stop too; the
+     * connections kept open between loads stay for the next. */
+    state.pool.cancel_live(&mut NetWire(state.sockets_port));
     if state.box_doc.is_none() && state.page_dom.is_some() {
         super::relayout::relayout(state);
     }
