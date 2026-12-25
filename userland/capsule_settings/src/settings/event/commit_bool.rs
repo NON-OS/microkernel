@@ -30,16 +30,24 @@ pub fn commit_bool(state: &mut State, field: Field, value: bool) {
     }
     let port = state.policy_port;
     match op_set_bool(port, field, value) {
-        Ok(()) => {
-            store_value(state, field, FieldValue::Bool(value));
-            state.status.set(StatusKind::Ok, b"updated");
-            if field == Field::WifiRadio && !value {
-                radio_switched_off(state);
-            }
-            if field == Field::AirplaneMode {
-                airplane::took(state, value);
-            }
-        }
+        Ok(()) => took_bool(state, field, value),
         Err(e) => report(state, e),
+    }
+}
+
+/// What the page does once the store has taken `value` for `field`: keep
+/// it, say so, and leave what the change ends behind it. Apart from the
+/// store write so the host can switch a radio as often as it likes.
+pub fn took_bool(state: &mut State, field: Field, value: bool) {
+    store_value(state, field, FieldValue::Bool(value));
+    state.status.set(StatusKind::Ok, b"updated");
+    if field == Field::WifiRadio && !value {
+        radio_switched_off(state);
+    }
+    if field == Field::BluetoothRadio && !value {
+        state.bt.radio_went_off();
+    }
+    if field == Field::AirplaneMode {
+        airplane::took(state, value);
     }
 }
