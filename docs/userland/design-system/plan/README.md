@@ -35,7 +35,7 @@ From the working rules of the project, and from what round 1 learned:
     -Zbuild-std-features=compiler-builtins-mem` for each touched crate; warnings must not exceed
     the baseline.
   - The app proofs crate, and `theme_proofs` when the toolkit changed.
-  - `python3 -I tools/nix/inputs.py --check`, run after staging, since it sees only tracked
+  - `python3 tools/nix/inputs.py --check`, run after staging, since it sees only tracked
     files.
   - `python3 scripts/check_ui_literals.py`, `check_allows.py` and `check_stubs.py`, without
     `-I`, since they import `scripts/gate.py`.

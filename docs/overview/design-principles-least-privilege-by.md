@@ -25,7 +25,7 @@ holders of StoreWrite (`permits` in
 on every request instead of caching the answer, so a verdict never outlives the
 process it was about.
 
-The checks: `scripts/cap_audit.py --strict` refuses a capsule whose own code
+The checks: `python3 scripts/cap_audit.py --strict` refuses a capsule whose own code
 makes a call its mask has no bit for, except the two capsules in `EXEMPT`,
 `attack` and `toolkit` ([`scripts/cap_audit.py:83-89`](../../scripts/cap_audit.py#L83-L89 "toolkit")). It reports a granted bit
 with no call behind it but does not refuse one. `scripts/check_mirror_caps.py`

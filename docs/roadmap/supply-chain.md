@@ -14,7 +14,7 @@ rebuild the image to the same digest. Rows SC-1 to SC-6 in
 - No binary enters the tree without a recorded source, version and hash;
   firmware blobs list their upstream and licence.
 - The list of every input a build reads is generated and checked
-  (`tools/nix/inputs.py --check`).
+  (`python3 tools/nix/inputs.py --check`).
 
 ## Reproducibility
 

@@ -94,7 +94,7 @@ Inputs that reach code with too little testing for what can send them.
 |---|---|---|---|---|---|
 | G-01 | JavaScript from any web page: QuickJS-ng 0.15.1 (71,291 lines of C) and 2,426 lines of hand-written C DOM bindings (`userland/nonos_qjs/vendor`), in the browser capsule, which holds Network and Crypto | remote web attacker | engine tests in `nonos_qjs/tests`; no fuzz target, no sanitizer run. The capsule build is `-fno-stack-protector -DNDEBUG` | fixed | fuzz targets `js_eval`, `dom_eval` (`fuzz/targets.json`) |
 | G-02 | MP3 files, local or fetched: minimp3 C in `capsule_audio_player`; the WAV reader beside it | malicious file | none | fixed | fuzz targets `minimp3_frames`, `wav_reader` |
-| G-03 | nsh/1 on TCP 2222 (`nsh.front`, in standard): 17 fuzz targets exist and are listed `not_in_ci` | remote network attacker | not run by CI | fixed | `nonos-ci/fuzz_targets.py --check` |
+| G-03 | nsh/1 on TCP 2222 (`nsh.front`, in standard): 17 fuzz targets exist and are listed `not_in_ci` | remote network attacker | not run by CI | fixed | `python3 nonos-ci/fuzz_targets.py --check` |
 | G-04 | NIC receive descriptors (e1000 family, rtl8169, vmxnet3, virtio-net), the xHCI event ring, iwlwifi receive frames | malicious device | unit tests and a few Kani harnesses; no fuzz target | fixed in part | 21 receive-path fuzz targets in `fuzz/targets.json` |
 | G-05 | AVI files: `userland/nonos_avi` | malicious file | unit tests only | fixed | fuzz target `avi_parse` |
 | G-06 | user memory: 2 of 120 Kani harnesses touch usercopy and both cover only the range check in `policy.rs`; the walker, the transfer loop and the shootdown ordering are unmodelled | malicious capsule | `syscall_gate` fuzz target, host tests | open |  |
