@@ -720,8 +720,11 @@ void fake_console(int tty, const char *input, size_t len)
 }
 
 /* MSRD: the next piece, or what of it fits; 0 when nothing is waiting. */
+int fake_con_empty;
+
 static long con_read(char *buf, size_t want)
 {
+	if (fake_con_empty) return fake_con_empty--, 0;
 	pthread_mutex_lock(&con_m);
 	size_t end = con_at;
 	while (end < con_len && con_in[end]) end++;

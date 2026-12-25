@@ -1081,6 +1081,7 @@ static long peek_take(void *buf, size_t len)
 static long console_read(struct nonos_ofd *o, void *buf, size_t len)
 {
 	if (!len) return 0;
+	unsigned long ms = 1;
 	for (;;) {
 		long r = peek_take(buf, len);
 		if (r == 0) return 0;           /* closed, as a readiness check found */
@@ -1090,7 +1091,10 @@ static long console_read(struct nonos_ofd *o, void *buf, size_t len)
 		if (r > 0) return r;
 		if (r < 0) return 0;            /* the launcher closed stdin */
 		if (ofd_flags(o) & O_NONBLOCK) return -EAGAIN;
-		__nonos_trap(MK_YIELD, 0, 0, 0, 0, 0, 0);
+		/* Nothing typed yet: slept out, 1 ms more each time up to 10, so
+		 * the writer gets the core even when nothing else is runnable. */
+		__nonos_sleep_ms(ms);
+		if (ms < 10) ms++;
 	}
 }
 
