@@ -22,6 +22,7 @@ use nonos_usbnet::xhci::disable_slot;
 use super::bonds;
 use super::controller::controller;
 use super::finder::Finder;
+use super::power::LOOK_MS;
 use super::say::{reason, say};
 use super::search::Search;
 
@@ -31,7 +32,18 @@ pub fn run() -> ! {
     let mut search = Search::new();
     say(&[b"started, looking for a controller"]);
     let mut told = false;
+    let mut off_told = false;
     loop {
+        // Off, or the setting not read yet: no controller is looked for, so
+        // nothing is sent to one, until Bluetooth is turned on.
+        if !env.desk.powered() {
+            if env.desk.setting_known() && !core::mem::replace(&mut off_told, true) {
+                say(&[b"off; the radio stays down until Bluetooth is turned on"]);
+            }
+            env.desk.wait(LOOK_MS);
+            continue;
+        }
+        off_told = false;
         let Some((bound, port)) = finder.pass(&env.desk) else {
             // Said once a search: a machine with no controller stays quiet.
             if !core::mem::replace(&mut told, true) {

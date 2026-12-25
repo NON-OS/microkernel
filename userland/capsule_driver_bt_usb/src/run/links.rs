@@ -35,6 +35,11 @@ pub fn links(
 ) -> HciError {
     let mut was_off = false;
     loop {
+        // Turned off: the run ends here, any link already hung up (`turns`);
+        // the controller is reset and given back (`controller`, `drive`).
+        if !env.desk.powered() {
+            return HciError::Off;
+        }
         let scan = env.desk.board().scan;
         if scan && was_off {
             us.resume(); // back on after off: next address drawn fresh (E-72)
