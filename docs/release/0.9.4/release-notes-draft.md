@@ -38,6 +38,7 @@ work, but no recorded booted run says so yet.
 | In the Terminal, complete a file name with Tab from the names in the folder it points into | not booted |
 | In the Terminal, read in help one plain line for what each command is for, whole on a 1024 by 768 screen at the largest text size | not booted |
 | Close the lid to turn every display off and open it to find every window as it was, told that the computer kept running | not booted |
+| See every notice of a burst in turn, three at a time and none lost, and a very long or garbled notice cut cleanly at a word | not booted |
 | Step the brightness of the focused display with the brightness keys, held down too, told its level each step, with the Brightness row in Settings following while it is open | not booted |
 | In the Terminal, paste many lines at once: they are listed and run in turn only after Enter, with control and direction marks left out | not booted |
 | In the Terminal, paste the whole of what was copied, up to 64 KiB, or be told plainly that nothing was pasted when it is larger or the program has no room for it | not booted |
