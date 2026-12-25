@@ -22,7 +22,7 @@ cd nonos-proof-verify && cargo build --release
 ```
 
 The same verifier runs in a browser: `nix build .#proof-verify-web`
-([`proof-verify-web`](../../tools/nix/default.nix#L116 "proof"))
+([`tools/nix/default.nix:121`](../../tools/nix/default.nix#L121 "proof"))
 gives the page and the module (`nonos-proof-verify/web`). The module runs the code of the command line over the files the page is handed, and the page
 shows its report. Nothing leaves the tab.
 
