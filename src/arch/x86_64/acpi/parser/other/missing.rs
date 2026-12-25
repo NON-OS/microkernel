@@ -25,6 +25,11 @@ pub(crate) const NO_HPET: &str = "[ACPI] no HPET table that reads: the clock's r
      the processor or the old PIT timer instead of the HPET timer";
 pub(crate) const NO_SRAT: &str =
     "[ACPI] no SRAT table that reads: all memory is treated as one bank";
+/// No MADT that reads: nothing names the other processors or the
+/// interrupt router, so this processor runs alone and no device wired to
+/// the router is heard.
+pub(crate) const NO_MADT: &str = "[ACPI] no MADT table that reads: one processor runs, and \
+     devices wired to the interrupt router (I/O APIC) get no interrupts";
 pub(crate) const NO_SLIT: &str =
     "[ACPI] no SLIT table that reads: how far apart the memory banks are is not known";
 

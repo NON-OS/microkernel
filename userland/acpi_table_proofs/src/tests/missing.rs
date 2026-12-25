@@ -18,8 +18,8 @@
 //! with what stands in for it; a table that reads is not.
 
 use crate::arch::x86_64::acpi::parser::other::missing::{
-    lines, Read, BAD_SUM_KEPT, NO_HPET, NO_MCFG, NO_ROOT, NO_RSDP, NO_SLIT, NO_SRAT, PCCT_IS,
-    RSDP_HINT_NOT_READ, SPCR_IS, XSDT_NOT_READ,
+    lines, Read, BAD_SUM_KEPT, NO_HPET, NO_MADT, NO_MCFG, NO_ROOT, NO_RSDP, NO_SLIT, NO_SRAT,
+    PCCT_IS, RSDP_HINT_NOT_READ, SPCR_IS, XSDT_NOT_READ,
 };
 use alloc::vec::Vec;
 
@@ -103,4 +103,38 @@ fn a_table_kept_on_a_bad_sum_says_why_and_the_rest_say_what_they_are() {
     assert!(BAD_SUM_KEPT.contains("refusing it would lose"));
     assert!(PCCT_IS.starts_with("[ACPI] PCCT (") && PCCT_IS.contains("mailboxes"));
     assert!(SPCR_IS.starts_with("[ACPI] SPCR (") && SPCR_IS.contains("serial console"));
+}
+
+/// No MADT that reads: the boot says so once, naming the table, that one
+/// processor runs and that devices wired to the interrupt router get none,
+/// the router named beside its acronym. parse_madt answers whether there
+/// was a table to read, false for one not listed or not mapped, and the
+/// boot says the line on that answer alone.
+#[test]
+fn no_madt_says_one_processor_runs_and_wired_devices_go_unheard() {
+    assert!(NO_MADT.starts_with("[ACPI] no MADT table that reads: "), "{NO_MADT}");
+    assert!(NO_MADT.contains("one processor runs"), "{NO_MADT}");
+    assert!(NO_MADT.contains("interrupt router (I/O APIC) get no interrupts"), "{NO_MADT}");
+    assert_eq!(NO_MADT.matches("APIC").count(), 1, "the acronym only beside its words");
+    const PARSE: &str = include_str!("../../../../src/arch/x86_64/acpi/parser/madt/parse.rs");
+    let body = &PARSE[PARSE.find("pub fn parse_madt(").unwrap()..];
+    let body = &body[..body.find("\n}\n").unwrap()];
+    assert!(body.contains("pub fn parse_madt(registry: &mut TableRegistry) -> bool {"));
+    assert!(body.contains("registry.tables.get(&SIG_MADT) else { return false };"), "not listed");
+    assert!(body.contains("directmap(phys) else { return false };"), "not mapped");
+    assert!(body.trim_end().ends_with("true"), "read: true");
+    const INIT: &str = include_str!("../../../../src/arch/x86_64/acpi/parser/init.rs");
+    let said =
+        "if !parse_madt(&mut registry) {\n        crate::log_warn!(\"{}\", missing::NO_MADT);";
+    assert!(INIT.contains(said), "said when there was none");
+}
+
+/// The power button whose interrupts are not routed says so in plain words
+/// and what to use instead, naming no register.
+#[test]
+fn an_unrouted_power_button_says_what_to_use_instead() {
+    const ROUTE: &str = include_str!("../../../../src/arch/init_broker_irq_routing.rs");
+    let line = "[ACPI] power button: not armed, as device interrupts are not routed; use Power Off in the desktop's menu";
+    assert!(ROUTE.contains(line));
+    assert!(!ROUTE.contains("PWRBTN_EN stays clear"), "no register named");
 }

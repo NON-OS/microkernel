@@ -74,7 +74,9 @@ pub fn init() -> AcpiResult<()> {
             "[ACPI] no FADT table that reads: the power button, sleep, restart and the power timer stay with the firmware; the other tables are read"
         );
     }
-    parse_madt(&mut registry);
+    if !parse_madt(&mut registry) {
+        crate::log_warn!("{}", missing::NO_MADT);
+    }
     parse_other_tables(&mut registry);
 
     {
