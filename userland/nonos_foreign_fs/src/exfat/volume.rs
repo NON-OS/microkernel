@@ -17,6 +17,7 @@
 //! A mounted exFAT volume: the sector source, the geometry its boot region
 //! gave, and the one sector of the allocation table read last.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::boot::{self, Geometry};
@@ -43,6 +44,12 @@ impl<S: Sectors> ExFat<S> {
 
     pub fn geometry(&self) -> Geometry {
         self.geo
+    }
+
+    /// The volume label from the root directory, or None for a volume
+    /// with none or a root that does not read.
+    pub fn label(&mut self) -> Option<String> {
+        super::special::scan(self).ok()?.label
     }
 
     /// The entry `path` names; the root is a directory with no name.
