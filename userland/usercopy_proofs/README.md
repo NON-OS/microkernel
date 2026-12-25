@@ -1,7 +1,7 @@
 # usercopy_proofs
 
 Host tests for the kernel's copies between its own buffers and user memory,
-`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:152`](src/lib.rs#L152 "src/usercopy/mod.rs")):
+`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:247`](src/lib.rs#L247 "src/usercopy/mod.rs")):
 the range policy, the four-level walk with its access and memory checks, the
 page by page transfer through the directmap, and the typed and heap readers
 over it.
@@ -19,19 +19,19 @@ landing where a copy answers TLB shootdowns.
 The properties live in `src/check.rs` and draw every choice from bytes, so
 the tests and the fuzz targets of [`fuzz/`](fuzz/README.md) ask the same questions:
 
-- `paths` ([`check.rs:176`](src/check.rs#L176 "pub fn paths")): a window of user pages, each absent,
+- `paths` ([`check.rs:179`](src/check.rs#L179 "pub fn paths")): a window of user pages, each absent,
   readable, writable, the kernel's alone or a device window, at an ordinary
   address, at the top of user space or at page zero, and ranges near it, in
   the kernel half or wrapping. Every path (validate, copy in and out, the
   heap and typed readers) answers as an independent reading of the policy
-  and the page states does ([`check.rs:81`](src/check.rs#L81 "pub fn expected")); an
+  and the page states does ([`check.rs:84`](src/check.rs#L84 "pub fn expected")); an
   accepted copy moves exactly its range, and a refused one moves no byte
   either way.
-- `unmapped` ([`check.rs:264`](src/check.rs#L264 "pub fn unmapped")): one page of a run is
+- `unmapped` ([`check.rs:267`](src/check.rs#L267 "pub fn unmapped")): one page of a run is
   taken out at a serve point of a copy under way, half the time the page a
-  copy is on when it first stops to serve ([`check.rs:284`](src/check.rs#L284 "first_stop")).
+  copy is on when it first stops to serve ([`check.rs:287`](src/check.rs#L287 "first_stop")).
   No byte reaches the frame after it left
-  ([`check.rs:322`](src/check.rs#L322 "a byte reached a frame")), a refused copy has moved a
+  ([`check.rs:325`](src/check.rs#L325 "a byte reached a frame")), a refused copy has moved a
   prefix and nothing else, and a reader answers with every byte or none.
 - `data_calls` ([`data.rs:33`](src/check/data.rs#L33 "pub fn data_calls")): the same windows,
   and the user object calls, MkDataFeed, the crypto calls' vector readers, the
@@ -39,6 +39,14 @@ the tests and the fuzz targets of [`fuzz/`](fuzz/README.md) ask the same questio
   them. Each answers as the call's words, the policy and the page states say, a
   put or a feed keeps exactly the caller's bytes, a read writes exactly what it
   answers, and a refused call moves no byte either way.
+- `crypto_calls` ([`crypto.rs:426`](src/check/crypto.rs#L426 "pub fn crypto_calls")): the same
+  windows, a capsule's answer drawn with them, and the crypto calls themselves:
+  the seals and opens with and without AAD, the HMAC, the HKDF and both X25519
+  calls, over the capsule client and a round trip that answers as drawn
+  ([`lifecycle.rs`](src/services/lifecycle.rs)). Each answers as the call's
+  checks, the policy, the page states and the capsule say, a call that answers
+  writes exactly the capsule's bytes where it says, and a refused one writes no
+  byte.
 
 `src/tests/edges.rs` names the cases: a range that wraps, one that ends one
 byte into the kernel half with its user part mapped, a gap in the middle, a
