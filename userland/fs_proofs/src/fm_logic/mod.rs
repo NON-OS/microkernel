@@ -43,6 +43,9 @@ pub mod recents_filter;
 pub mod recents_group;
 #[path = "../../../capsule_file_manager/src/fm/recents_tally.rs"]
 pub mod recents_tally;
+/// The search job of the search screen.
+#[path = "../../../capsule_file_manager/src/fm/screen_search/job.rs"]
+pub mod search_job;
 
 // Shim, not capsule source: see the header of `state.rs`.
 pub mod state;

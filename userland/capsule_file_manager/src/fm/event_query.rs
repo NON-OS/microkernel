@@ -19,7 +19,7 @@ use nonos_app_skeleton::{EventOutcome, InputEvent, KEY_BACKSPACE, KEY_ENTER, KEY
 
 use super::field_paste::paste_field;
 use super::screen::Screen;
-use super::screen_search::run_search;
+use super::screen_search::{run_search, stop_search};
 use super::state::State;
 // The store walk behind a search is not free, so the query is edited freely and
 // only run on Enter rather than on every keystroke.
@@ -37,6 +37,8 @@ pub fn on_key(state: &mut State, event: InputEvent) -> EventOutcome {
         return EventOutcome::Repaint;
     }
     match event.code {
+        // A search under way stops first, its results kept.
+        KEY_ESC if stop_search(state) => {}
         KEY_ESC => {
             if state.query.is_empty() {
                 state.screen = Screen::Browse;
@@ -48,11 +50,7 @@ pub fn on_key(state: &mut State, event: InputEvent) -> EventOutcome {
         KEY_BACKSPACE => {
             state.query.pop();
         }
-        KEY_ENTER => {
-            run_search(state);
-            state.status =
-                if state.hits.is_empty() { b"no matches" } else { b"click a result to open" };
-        }
+        KEY_ENTER => run_search(state),
         _ => {
             if let Some(ch) = typed_char(&event) {
                 push_within(&mut state.query, ch, QUERY_MAX, query_char);

@@ -66,6 +66,7 @@ impl State {
             hover: super::hover::Hover::new(),
             stick: super::stick_poll::StickCard::new(),
             copy: None,
+            search: None,
         }
     }
 }

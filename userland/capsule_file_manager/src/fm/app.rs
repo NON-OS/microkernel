@@ -102,6 +102,7 @@ impl App for FileManager {
     /// still run once a second, as they do with no copy.
     fn on_tick(&mut self) -> bool {
         let s = &mut self.state;
+        let searching = super::screen_search::tick_search(s);
         let copying = tick_copy(&mut s.copy, PER_TICK, &mut s.status, &mut s.undo);
         if copying && s.copy.is_none() {
             refresh(s);
@@ -111,11 +112,11 @@ impl App for FileManager {
             return true;
         }
         let opened = super::open_arg::poll_open_arg(s);
-        super::stick_poll::poll_stick(s) || opened || copying
+        super::stick_poll::poll_stick(s) || opened || copying || searching
     }
 
     fn tick_interval_ms(&self) -> i64 {
-        if self.state.copy.is_some() {
+        if self.state.copy.is_some() || self.state.search.is_some() {
             COPY_TICK_MS
         } else {
             1000
@@ -123,6 +124,6 @@ impl App for FileManager {
     }
 
     fn busy(&self) -> bool {
-        self.state.copy.is_some()
+        self.state.copy.is_some() || self.state.search.is_some()
     }
 }

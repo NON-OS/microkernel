@@ -18,6 +18,11 @@ use core::cmp::Ordering;
 
 use super::entries::Entry;
 
+/// By label, ignoring ASCII case, compared a byte at a time so a sort of a
+/// large directory makes no string per comparison.
 pub fn by_name(a: &Entry, b: &Entry) -> Ordering {
-    a.label.to_ascii_lowercase().cmp(&b.label.to_ascii_lowercase())
+    fn fold(e: &Entry) -> impl Iterator<Item = u8> + '_ {
+        e.label.bytes().map(|c| c.to_ascii_lowercase())
+    }
+    fold(a).cmp(fold(b))
 }
