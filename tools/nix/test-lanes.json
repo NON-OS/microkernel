@@ -76,6 +76,7 @@
  "userland/nonos_devmodel": "",
  "userland/nonos_disk": "",
  "userland/nonos_disk_map": "",
+ "userland/nonos_drives": "",
  "userland/nonos_ed25519": "",
  "userland/nonos_eth_proof": "",
  "userland/nonos_eth_rpc": "",

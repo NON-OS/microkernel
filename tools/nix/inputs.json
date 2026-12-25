@@ -13058,6 +13058,18 @@
   "md": [],
   "signed": []
  },
+ "userland/nonos_drives": {
+  "exclude": [
+   "userland/nonos_foreign_fs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "userland/nonos_drives",
+   "userland/nonos_foreign_fs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_ed25519": {
   "exclude": [],
   "include": [
