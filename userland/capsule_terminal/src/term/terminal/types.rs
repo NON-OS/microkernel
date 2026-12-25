@@ -39,6 +39,10 @@ pub struct Terminal {
     // The last tick changed the banner uptime row and nothing else, so the
     // next frame presents that row alone (damage.rs).
     pub(crate) uptime_only: bool,
+    // The tab behind whose programs ran last, and the ticks since one did
+    // (app_impl_on_tick.rs).
+    pub(crate) behind_turn: usize,
+    pub(crate) behind_wait: u8,
     // Something asked for a repaint that no frame has drawn whole yet (a tick
     // while the window was minimized): no frame presents a row alone until one
     // has, or that change would never reach the screen.

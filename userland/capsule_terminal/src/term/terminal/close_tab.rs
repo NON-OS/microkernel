@@ -27,6 +27,9 @@ impl Terminal {
             return EventOutcome::Close;
         }
         self.tabs.remove(self.active);
+        // A tab's state is held in the list itself, about 60 KB of it: the
+        // room it left is given back, so closing a tab frees all it held.
+        self.tabs.shrink_to_fit();
         // Closing one pane of a split leaves the other in front, alone.
         self.active = crate::term::split::after_close(self.split, self.active, self.tabs.len());
         self.split = None;
