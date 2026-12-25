@@ -19,6 +19,8 @@
 // service's errno table.
 /// What `errmsg` says for ENOSPC: the store has no room for the write.
 pub const NO_SPACE: &str = "no space left";
+/// What `errmsg` says for EROFS: the disk, or the tree, is served read only.
+pub const READ_ONLY: &str = "read-only";
 
 #[must_use]
 pub fn errmsg(status: i32) -> &'static str {
@@ -37,6 +39,7 @@ pub fn errmsg(status: i32) -> &'static str {
         -21 => "is a directory",
         -22 => "invalid request",
         -28 => NO_SPACE,
+        -30 => READ_ONLY,
         -39 => "directory not empty",
         -90 => "too large",
         _ => "operation failed",
