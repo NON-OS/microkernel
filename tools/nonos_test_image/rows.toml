@@ -175,6 +175,10 @@ steps = "userland/compositor_proofs/boot/no-display.steps"
 why = "a boot of its own with no display device (--lane gpu=none) on one CPU and 256 MiB, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--smp --qemu-arg=1 --qemu-arg=--mem --qemu-arg=256M --qemu-arg=--lane --qemu-arg=gpu=none --qemu-arg=--fresh, and read the console for panicked at"
 
 [[skip]]
+steps = "userland/capsule_desktop_shell/test/volume-key-no-sound.steps"
+why = "a boot of its own with no sound device (--lane hda=none), and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=hda=none --qemu-arg=--fresh, and read the console for panicked at"
+
+[[skip]]
 steps = "userland/e1000_proofs/boot/nic-pull.steps"
 why = "a boot of its own on --lane nic=e1000 --lane nic-pull, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=e1000 --qemu-arg=--lane --qemu-arg=nic-pull beside iommu=intel"
 
@@ -279,17 +283,25 @@ alone = true
 # The slowest machine the desktop meets: one core, 256 MiB, and the
 # firmware's framebuffer alone, no GPU (ramfb in virtio-vga's place), with
 # the wired link an IOMMU brings up and the machine's own fetch host for
-# the Browser's row. Its four rows share one boot: the Sleep key and a
-# program opened and closed as on the usual machine, then the City run as
-# city-run runs it, after the compositor's boot line is read back to name
-# the GOP framebuffer, then the Browser given a page and a picture too
-# large for it. Memory the City or the Browser cannot get is said in plain
-# words, and passes; a program ended for want of it, or a panic, fails.
+# the Browser's row. Its five rows share one boot: the Sleep key, the
+# volume keys, and a program opened and closed as on the usual machine,
+# then the City run as city-run runs it, after the compositor's boot line
+# is read back to name the GOP framebuffer, then the Browser given a page
+# and a picture too large for it. Memory the City or the Browser cannot get
+# is said in plain words, and passes; a program ended for want of it, or a
+# panic, fails.
 [[row]]
 id = "sleep-key-one-core-no-gpu"
 steps = "userland/capsule_desktop_shell/test/sleep-key.steps"
 machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
 pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
+
+[[row]]
+id = "volume-key-one-core-no-gpu"
+steps = "userland/capsule_desktop_shell/test/volume-key.steps"
+machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
+pass = ["regex:\\[SHELL\\] volume key: Volume [0-9]+%; said on screen",
+        "line:[SHELL] volume key: Muted; said on screen", "none:No sound output", "none:panicked at"]
 
 [[row]]
 id = "desktop-open-close-one-core-no-gpu"
