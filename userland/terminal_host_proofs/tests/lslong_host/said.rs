@@ -133,8 +133,21 @@ fn the_commands_say_their_refusals_through_strerror() {
     for src in [cp, mv] {
         assert!(src.contains("let why = told_words(told, vfs::errmsg);"));
     }
-    let all =
-        [("cd", cd), ("rm", rm), ("read_file", read), ("ls_list", list), ("cp", cp), ("mv", mv)];
+    let find = include_str!("../../../capsule_terminal/src/command/builtin/fs/find.rs");
+    let tree = include_str!("../../../capsule_terminal/src/command/builtin/fs/tree.rs");
+    // stat prints a size, so only its message is held to strerror's words.
+    let stat = include_str!("../../../capsule_terminal/src/command/builtin/fs/stat.rs");
+    assert!(!stat.contains(".as_bytes())") && stat.contains("Err(told) => told_words(told"));
+    let all = [
+        ("cd", cd),
+        ("rm", rm),
+        ("read_file", read),
+        ("ls_list", list),
+        ("cp", cp),
+        ("mv", mv),
+        ("find", find),
+        ("tree", tree),
+    ];
     for (name, src) in all {
         assert!(
             !src.contains(".as_bytes())") && !src.contains("format_u64"),

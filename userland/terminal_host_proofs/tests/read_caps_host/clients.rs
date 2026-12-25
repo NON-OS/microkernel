@@ -95,6 +95,11 @@ pub mod vfs {
         Ok(())
     }
 
+    /// A path's size and whether it is a directory, as find's -type asks.
+    pub fn stat(owner: u32, path: &[u8]) -> Result<(u64, bool), &'static str> {
+        stat_full(owner, path).map(|(size, dir, ..)| (size, dir))
+    }
+
     pub fn mkdir(_owner: u32, _path: &[u8]) -> Result<(), &'static str> {
         Ok(())
     }
@@ -109,8 +114,12 @@ pub mod vfs {
         })
     }
 
-    pub fn list_paths(_owner: u32, _prefix: &[u8]) -> Result<Vec<String>, &'static str> {
-        Ok(Vec::new())
+    /// list_paths_why, a refusal told as the real client tells it.
+    pub fn list_paths(owner: u32, prefix: &[u8]) -> Result<Vec<String>, &'static str> {
+        list_paths_why(owner, prefix).map_err(|e| match e {
+            ListFail::Status(_) => "vfs list failed",
+            ListFail::Local(why) => why,
+        })
     }
 
     /// Why a listing failed, as the real client tells it.

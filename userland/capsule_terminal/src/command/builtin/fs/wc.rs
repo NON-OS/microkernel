@@ -20,6 +20,8 @@
 
 use alloc::vec::Vec;
 
+use nonos_shell::edit::shown::shown;
+
 use super::read_file::slurp;
 use crate::command::dispatch::{spec_for, wc_row, word_count};
 use crate::command::flags::parse;
@@ -52,7 +54,7 @@ pub fn wc(state: &mut State, argv: &[&[u8]]) {
         let mut row = wc_row(counts[0], counts[1], counts[2], want);
         if many {
             row.extend_from_slice(b"  ");
-            row.extend_from_slice(file);
+            row.extend_from_slice(&shown(file));
         }
         Output::new(&mut state.scrollback).writeln(&row);
     }

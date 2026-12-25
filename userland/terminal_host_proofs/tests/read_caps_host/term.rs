@@ -56,6 +56,11 @@ pub mod scrollback {
             self.rows.push((true, line.to_vec()));
         }
 
+        /// A row with colour: the bytes the screen is fed, colour and all.
+        pub fn push_styled(&mut self, _plain: &[u8], styled: &[u8]) {
+            self.rows.push((false, styled.to_vec()));
+        }
+
         /// A directory's row: what comes before its name, then the name.
         pub fn push_dir_row(&mut self, plain: &[u8], name: &[u8]) {
             self.rows.push((false, [plain, name].concat()));
