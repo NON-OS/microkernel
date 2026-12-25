@@ -16,6 +16,7 @@
 
 mod crash_tests;
 mod fuzz_tests;
+mod gone_said_tests;
 mod live;
 mod measure;
 mod path_tests;
