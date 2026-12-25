@@ -72,6 +72,121 @@ fn small_page() -> String {
     s
 }
 
+/* Five shapes of page a person opens every day, each about the size
+ * such a page is. A long article: headings, paragraphs, a quote, links,
+ * under a sheet of its own. */
+fn article() -> String {
+    let mut s = String::from(
+        "<!doctype html><title>Article</title><style>body{font:16px/1.5 serif;max-width:42em;\
+         margin:0 auto;padding:1em}h1{font-size:2.2em}h2{margin-top:1.5em}p{margin:.8em 0}\
+         blockquote{border-left:3px solid #ccc;padding-left:1em;color:#555}\
+         a{color:#0645ad}.byline{color:#777;font-size:.9em}</style>\
+         <header><h1>An article of some length</h1><p class=byline>By a writer</p></header><main>",
+    );
+    for sec in 0..12 {
+        s.push_str(&format!("<h2 id=s{sec}>Section {sec}</h2>"));
+        for p in 0..6 {
+            s.push_str(&format!(
+                "<p>Paragraph {p} of section {sec}. The words of an article run on for a while, \
+                 with a <a href=\"/ref/{sec}/{p}\">reference</a>, an <em>emphasis</em> and a \
+                 <strong>strong word</strong>, so that each line breaks somewhere new and the \
+                 paragraph takes several lines of the column it is set in.</p>"
+            ));
+        }
+        s.push_str("<blockquote>A quoted line that stands apart from the text.</blockquote>");
+    }
+    s.push_str("</main>");
+    s
+}
+
+/* A grid of pictures with captions, as a shop or a gallery lays one out. */
+fn image_grid() -> String {
+    let mut s = String::from(
+        "<!doctype html><title>Grid</title><style>.grid{display:grid;\
+         grid-template-columns:repeat(4,1fr);gap:16px}figure{margin:0}\
+         img{width:100%;height:auto;aspect-ratio:4/3}figcaption{font-size:.9em}\
+         .price{font-weight:bold}</style><div class=grid>",
+    );
+    for i in 0..160 {
+        s.push_str(&format!(
+            "<figure><a href=\"/item/{i}\"><img src=\"/img/{i}.jpg\" alt=\"Item {i}\" \
+             width=320 height=240></a><figcaption>Item {i} <span class=price>{i}.99</span>\
+             </figcaption></figure>"
+        ));
+    }
+    s.push_str("</div>");
+    s
+}
+
+/* A long table of figures, as a report or a list of results is. */
+fn long_table() -> String {
+    let mut s = String::from(
+        "<!doctype html><title>Table</title><style>table{border-collapse:collapse}\
+         td,th{border:1px solid #ddd;padding:4px 8px}tr:nth-child(even){background:#f6f6f6}\
+         </style><table><thead><tr><th>#</th><th>Name</th><th>Kind</th><th>Size</th>\
+         <th>Date</th><th>State</th></tr></thead><tbody>",
+    );
+    for i in 0..1500 {
+        s.push_str(&format!(
+            "<tr><td>{i}</td><td>entry-{i}</td><td>file</td><td>{} KB</td>\
+             <td>2026-12-{:02}</td><td>kept</td></tr>",
+            i * 7 % 1000,
+            i % 28 + 1
+        ));
+    }
+    s.push_str("</tbody></table>");
+    s
+}
+
+/* A long form: fields with labels, choices, a text box. */
+fn form() -> String {
+    let mut s = String::from(
+        "<!doctype html><title>Form</title><style>form{max-width:40em}label{display:block;\
+         margin-top:.6em}input,select,textarea{width:100%;padding:4px}fieldset{margin:1em 0}\
+         </style><form action=\"/send\" method=post>",
+    );
+    for f in 0..8 {
+        s.push_str(&format!("<fieldset><legend>Part {f}</legend>"));
+        for i in 0..10 {
+            s.push_str(&format!(
+                "<label for=f{f}_{i}>Field {i} of part {f}</label>\
+                 <input id=f{f}_{i} name=f{f}_{i} type=text placeholder=\"Type here\">"
+            ));
+        }
+        s.push_str(&format!(
+            "<label>Choice</label><select name=c{f}><option>One</option><option>Two</option>\
+             <option>Three</option></select><label><input type=checkbox name=k{f}> Keep</label>\
+             </fieldset>"
+        ));
+    }
+    s.push_str("<textarea name=note rows=6></textarea><button>Send</button></form>");
+    s
+}
+
+/* A page built for its scripts: a thin shell of markup and a great deal of
+ * script, as a framework's page arrives before it runs. Its scripts are
+ * run by the engine (nonos_qjs), which these steps leave out; what they
+ * weigh here is the markup and the script text the parser reads past. */
+fn script_heavy() -> String {
+    let mut s = String::from(
+        "<!doctype html><title>App</title><style>#app{display:flex;flex-direction:column}\
+         .row{display:flex;gap:8px}.cell{flex:1}</style><div id=app>",
+    );
+    for r in 0..120 {
+        s.push_str("<div class=row>");
+        for c in 0..4 {
+            s.push_str(&format!("<div class=cell><span>r{r}c{c}</span></div>"));
+        }
+        s.push_str("</div>");
+    }
+    s.push_str("</div>");
+    let line = "var v=[1,2,3].map(function(x){return x*2;});if(v.length>2){v.push(v[0]);}\n";
+    for i in 0..60 {
+        s.push_str(&format!("<script>/* module {i} */{}</script>", line.repeat(40)));
+    }
+    s
+}
+
 fn answer(kind: &str, body: &str) -> Vec<u8> {
     let head = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\n\r\n",
@@ -157,10 +272,15 @@ fn time_from_enter_to_first_paint() {
         ("/ (text)", answer("text/plain", PLAIN)),
         ("small page", answer("text/html", &small_page())),
         ("/dense.html", answer("text/html", &large_page(DENSE_PAGE_BYTES))),
+        ("article", answer("text/html", &article())),
+        ("image grid", answer("text/html", &image_grid())),
+        ("long table", answer("text/html", &long_table())),
+        ("form", answer("text/html", &form())),
+        ("script-heavy", answer("text/html", &script_heavy())),
     ];
     for (name, raw) in &pages {
         let (steps, total) = least(raw);
-        println!("{name}: {:.2} ms", total.as_secs_f64() * 1e3);
+        println!("{name} ({} KB): {:.2} ms", raw.len() / 1024, total.as_secs_f64() * 1e3);
         for (step, d) in steps {
             println!("    {step:<16} {:>9.3} ms", d.as_secs_f64() * 1e3);
         }
