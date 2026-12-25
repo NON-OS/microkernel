@@ -10,7 +10,7 @@ use super::fetch_fixtures::url_of;
 use crate::browser::cookie::store::{absorb, cookie_sites, forget_site};
 use crate::browser::net::mixnet::Network;
 use crate::browser::shell::downloads::push;
-use crate::browser::shell::kept_now::{cleared_words, kept_line, of, KeptNow, STAYS};
+use crate::browser::shell::kept_now::{cleared_words, kept_line, of, KeptNow, CLEARS, STAYS};
 use crate::browser::shell::route::Route;
 use crate::browser::shell::types::{DlState, Visit};
 use crate::browser::shell::Shell;
@@ -93,6 +93,17 @@ fn clear_all_takes_history_every_cookie_and_the_list() {
     }
     let table = source("ui/settings_table.rs");
     assert!(table.contains(
-        "const PRIVACY: &[Row] = &[\n    Row::Text(\"Kept now\", Line::KeptNow),\n    Row::Action(\"\", C::ClearAll),"
+        "const PRIVACY: &[Row] = &[\n    Row::Text(\"Kept now\", Line::KeptNow),\n    Row::Action(\"\", C::ClearAll),\n    Row::Text(\"\", Line::ClearAllNote),"
     ));
+    let lines = source("paint/settings/lines.rs");
+    assert!(lines.contains("Line::ClearAllNote => (String::from(CLEARS), Ink::Muted),"));
+}
+
+/* The line under the button says what it takes and what it leaves. */
+#[test]
+fn the_button_says_what_it_clears_and_what_stays() {
+    assert_eq!(
+        CLEARS,
+        "Clears site data, downloads list and kept records. Bookmarks and settings stay."
+    );
 }
