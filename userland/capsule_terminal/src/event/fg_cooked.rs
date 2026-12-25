@@ -31,6 +31,7 @@ pub(super) fn cooked(state: &mut State, key: Key, m: Mods) -> EventOutcome {
     match key {
         Key::Char(c) if m.ctrl => match lc(c) {
             'c' => return interrupt(state),
+            'z' => return super::pause_key::pause_key(state),
             'u' => state.cooked.kill_line(&mut fx),
             'w' => state.cooked.kill_word(&mut fx),
             'd' if state.cooked.line.is_empty() => {

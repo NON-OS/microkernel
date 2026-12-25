@@ -43,9 +43,7 @@ pub(super) fn run(state: &mut State, cmd: Session, args: &[&[u8]]) {
             builtin::jobs::run_jobs(&mut Output::new(&mut state.scrollback), &state.jobs, args)
         }
         Session::Fg => builtin::jobs::run_fg(state, args),
-        Session::Bg => {
-            builtin::jobs::run_bg(&mut Output::new(&mut state.scrollback), &state.jobs, args)
-        }
+        Session::Bg => builtin::jobs::run_bg(state, args),
         Session::Which => {
             let ok = builtin::which::run(&mut Output::new(&mut state.scrollback), args);
             state.last_status = i32::from(!ok);

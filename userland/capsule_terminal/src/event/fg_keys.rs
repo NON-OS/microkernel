@@ -30,6 +30,7 @@ use nonos_vt::input::{encode_key, Key, Mods};
 use super::fg_input::{reads_raw, send, takes_input};
 use super::interrupt::interrupt;
 use super::keymap::key_of;
+use super::pause_key::pause_key;
 use crate::term::state::State;
 
 pub fn fg_key(state: &mut State, event: InputEvent) -> Option<EventOutcome> {
@@ -52,9 +53,11 @@ pub fn fg_key(state: &mut State, event: InputEvent) -> Option<EventOutcome> {
 
 fn raw_or_cooked(state: &mut State, key: Key, m: Mods) -> EventOutcome {
     if !takes_input(state) {
-        // A built-in job reads nothing; Ctrl+C still stops it.
-        if m.ctrl && key == Key::Char('c') {
-            return interrupt(state);
+        // A built-in job reads nothing; Ctrl+C still stops it, Ctrl+Z pauses it.
+        match key {
+            Key::Char(c) if m.ctrl && c.eq_ignore_ascii_case(&'c') => return interrupt(state),
+            Key::Char(c) if m.ctrl && c.eq_ignore_ascii_case(&'z') => return pause_key(state),
+            _ => {}
         }
         return EventOutcome::Idle;
     }

@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Processes and their streams: nothing runs beside the window on the host,
-//! so a spawn is refused and every pid reads as gone.
+//! so a spawn is refused and every pid reads as gone, but for the children a
+//! test names with `host_child`: alive until killed, stopped and continued as
+//! `MkJob` would, with every kill and every stop or continue kept.
 
 pub const TTY_STDIN: u64 = 1 << 0;
 pub const TTY_STDOUT: u64 = 1 << 1;
@@ -23,6 +25,8 @@ pub const TTY_STDERR: u64 = 1 << 2;
 pub const TAG_STDOUT: u8 = 1;
 pub const TAG_STDERR: u8 = 2;
 pub const TAG_BOX: u8 = 3;
+
+use std::vec::Vec;
 
 const ENOSYS: i64 = -38;
 const ESRCH: i64 = -3;
@@ -33,14 +37,71 @@ pub fn mk_tool_run(_name: &[u8], _argv: &[u8]) -> i64 {
 pub fn mk_tool_run_env(_name: &[u8], _argv: &[u8], _env: &[u8]) -> i64 {
     ENOSYS
 }
-pub fn mk_kill(_pid: u64, _sig: u64) -> i64 {
-    ESRCH
+const ETIMEDOUT: i64 = -110;
+const EPERM: i64 = -1;
+
+/// `MkJob` `op`: stop, and continue, the thread group of a child.
+pub const JOB_STOP: u64 = 1;
+pub const JOB_CONTINUE: u64 = 2;
+
+/// A child a test made: its pid, whether it is stopped, and its status
+/// once it has ended.
+struct Child {
+    pid: u64,
+    stopped: bool,
+    ended: Option<i64>,
 }
-pub fn mk_wait(_pid: u64, _timeout_ms: u64) -> i64 {
-    ESRCH
+
+std::thread_local! {
+    static CHILDREN: core::cell::RefCell<Vec<Child>> = const { core::cell::RefCell::new(Vec::new()) };
+    /// Every call made on a child: (pid, "kill" or "job", signal or op).
+    static CALLS: core::cell::RefCell<Vec<(u64, &'static str, u64)>> = const { core::cell::RefCell::new(Vec::new()) };
 }
-pub extern "C" fn mk_pid_alive(_pid: u32) -> bool {
-    false
+
+/// Name `pid` a running child of the caller, on this thread.
+pub fn host_child(pid: u64) {
+    CHILDREN.with(|c| c.borrow_mut().push(Child { pid, stopped: false, ended: None }));
+}
+
+/// Whether child `pid` is stopped, and whether it has ended.
+pub fn host_child_state(pid: u64) -> Option<(bool, bool)> {
+    CHILDREN
+        .with(|c| c.borrow().iter().find(|k| k.pid == pid).map(|k| (k.stopped, k.ended.is_some())))
+}
+
+/// The calls made on children so far, taken.
+pub fn host_child_calls() -> Vec<(u64, &'static str, u64)> {
+    CALLS.with(|c| core::mem::take(&mut *c.borrow_mut()))
+}
+
+fn with_child<T>(pid: u64, f: impl FnOnce(&mut Child) -> T) -> Option<T> {
+    CHILDREN.with(|c| c.borrow_mut().iter_mut().find(|k| k.pid == pid).map(f))
+}
+
+pub fn mk_kill(pid: u64, sig: u64) -> i64 {
+    CALLS.with(|c| c.borrow_mut().push((pid, "kill", sig)));
+    // The kernel tears a child down whether or not it is stopped.
+    with_child(pid, |k| {
+        k.ended.get_or_insert(128 + sig as i64);
+        0
+    })
+    .unwrap_or(ESRCH)
+}
+pub fn mk_wait(pid: u64, _timeout_ms: u64) -> i64 {
+    with_child(pid, |k| k.ended.unwrap_or(ETIMEDOUT)).unwrap_or(ESRCH)
+}
+pub fn mk_job(pid: u64, op: u64) -> i64 {
+    CALLS.with(|c| c.borrow_mut().push((pid, "job", op)));
+    with_child(pid, |k| {
+        if k.ended.is_none() {
+            k.stopped = op == JOB_STOP;
+        }
+        0
+    })
+    .unwrap_or(EPERM)
+}
+pub extern "C" fn mk_pid_alive(pid: u32) -> bool {
+    with_child(u64::from(pid), |k| k.ended.is_none()).unwrap_or(false)
 }
 pub fn mk_tty_set(_pid: u32, _streams: u64, _cols: u16, _rows: u16) -> i64 {
     ESRCH

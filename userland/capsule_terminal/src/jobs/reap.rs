@@ -19,7 +19,6 @@ use alloc::vec::Vec;
 use nonos_libc::mk_time_millis;
 
 use crate::term::state::State;
-use crate::term::util::{copy_into, format_u64};
 
 use super::table::{JobRecord, JobState};
 use super::JobEnv;
@@ -33,7 +32,7 @@ pub(super) fn reap(state: &mut State) {
     let mut fg_env = fg_id.and_then(|id| state.jobs.get_mut(id)).map(take_env);
     for (id, cmdline, status, background) in state.jobs.drop_done() {
         if background {
-            notice_bg_done(state, id, &cmdline);
+            notice_bg_done(state, id, &cmdline, status);
         } else if let Some(env) = fg_env.take() {
             let elapsed = (mk_time_millis() - state.fg_started_ms).clamp(0, u32::MAX as i64) as u32;
             state.close_block(status == 0, elapsed);
@@ -56,15 +55,6 @@ fn take_env(job: &mut JobRecord) -> JobEnv {
     core::mem::replace(&mut job.env, empty)
 }
 
-fn notice_bg_done(state: &mut State, id: u32, cmdline: &[u8]) {
-    let mut num = [0u8; 20];
-    let nk = format_u64(id as u64, &mut num);
-    let mut msg = [0u8; 128];
-    let mut k = 0;
-    msg[k] = b'[';
-    k += 1;
-    k += copy_into(&mut msg[k..], &num[..nk]);
-    k += copy_into(&mut msg[k..], b"] Done ");
-    k += copy_into(&mut msg[k..], cmdline);
-    state.scrollback.push_line(&msg[..k]);
+fn notice_bg_done(state: &mut State, id: u32, cmdline: &[u8], status: i32) {
+    state.scrollback.push_line(&super::job_said::ended(id, cmdline, status));
 }
