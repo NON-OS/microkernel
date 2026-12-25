@@ -36,6 +36,12 @@ out, even where the code may already do it.
 | Clear all takes history, every cookie jar and the list of downloads | `capsule_browser_proofs/src/fetch_proofs/clear_all_tests.rs::clear_all_takes_history_every_cookie_and_the_list` | not booted |
 | After Clear all and a restart, nothing of a visited site can be read back, on disk or in memory | `capsule_browser_proofs/tests/clear_restart.rs::after_clear_all_and_a_restart_nothing_of_the_site_is_read_back` | not booted |
 
+## Joining a network
+
+| What the test shows | Test | Booted |
+|---|---|---|
+| A DHCP request sends no host name, vendor class or client id: only what a lease needs | `dhcp_proofs/src/names_tests.rs::a_discover_and_a_request_name_nothing_of_the_machine` | not booted |
+
 ## Names: what is looked up, and where
 
 | What the test shows | Test | Booted |
