@@ -53,7 +53,8 @@ fn only_a_close_or_silence_on_nym_counts() {
 #[test]
 fn silent_exits_are_tried_again_then_tor_is_offered() {
     assert!(retryable_error(EXIT_SILENT), "net.socks5 takes another exit");
-    assert!(!retry_nav(EXIT_SILENT, true, true), "never a POST the server may have acted on");
+    assert!(!retry_nav(EXIT_SILENT, true), "never once the request left: the person reloads");
+    assert!(retry_nav(EXIT_SILENT, false), "before it left, another exit is asked");
     assert!(offers_tor(EXIT_SILENT, Network::Nym));
     assert!(offers_tor(NOT_READY, Network::Nym), "the open never answered in the hold budget");
     assert!(!offers_tor(NOT_READY, Network::Tor));

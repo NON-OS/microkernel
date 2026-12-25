@@ -49,7 +49,7 @@ fn a_close_before_any_answer_fails_at_once_and_is_not_tried_again() {
     assert_eq!(f.error, Some(PROXY_ENDED), "the greeting is the proxy's to answer, not the exit's");
     assert_eq!(EXIT_CLOSED, "the exit closed the connection");
     assert!(!retryable_error(EXIT_CLOSED));
-    assert!(!retry_nav(EXIT_CLOSED, false, false));
+    assert!(!retry_nav(EXIT_CLOSED, false));
 }
 
 #[test]
@@ -175,10 +175,10 @@ fn a_name_with_no_address_is_not_asked_again() {
 }
 
 #[test]
-fn a_post_is_tried_again_only_if_its_request_never_left() {
-    assert!(retry_nav("connect failed", true, false), "nothing reached the server");
-    assert!(!retry_nav("timed out", true, true), "the server may have acted on it");
-    assert!(retry_nav("timed out", false, true), "a GET may be asked again");
+fn a_request_is_tried_again_only_if_it_never_left() {
+    assert!(retry_nav("connect failed", false), "nothing reached the server");
+    assert!(!retry_nav("timed out", true), "the server may have acted on it");
+    assert!(!retry_nav("send failed", true), "a GET is not sent twice unasked either");
 }
 
 #[test]

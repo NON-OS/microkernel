@@ -119,5 +119,6 @@ fn a_close_the_proxy_caused_is_not_the_exit_s() {
 fn a_proxy_that_went_away_or_restarted_is_asked_again_from_the_start() {
     assert!(retryable_error(PROXY_GONE) && retryable_error(PROXY_LOST));
     assert!(!retryable_error(PROXY_GARBLED), "the same proxy would answer the same");
-    assert!(!retry_nav(PROXY_LOST, true, true), "a POST maybe acted on is not sent twice");
+    assert!(!retry_nav(PROXY_LOST, true), "a request maybe acted on is not sent twice");
+    assert!(retry_nav(PROXY_LOST, false), "one that never left is asked again from the start");
 }

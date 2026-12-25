@@ -55,6 +55,7 @@ mod route_off_tests;
 mod sending_tests;
 mod session_log_tests;
 mod site_census_tests;
+mod slow_link_tests;
 mod stream_frame_tests;
 mod stream_room_tests;
 mod stream_spare_tests;

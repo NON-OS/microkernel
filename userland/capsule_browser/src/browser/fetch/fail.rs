@@ -29,10 +29,11 @@ pub(super) struct Again {
     pub requested: bool,
 }
 
-/* The document load failed. A transient network error retries the address
- * that was being loaded (not whatever is typed in the address bar), as the
- * same request: a POST stays a POST with its body, where the retry used to
- * go out as a GET without it. Any other error shows its page, under the
+/* The document load failed. A transient network error before the request
+ * left retries the address that was being loaded (not whatever is typed in
+ * the address bar), as the same request: a POST stays a POST with its
+ * body, where the retry used to go out as a GET without it. Once the
+ * request left, nothing is sent again without the person asking. Any other error shows its page, under the
  * address that failed. A failure of a load that was stopped or overtaken
  * is dropped. */
 /*
@@ -44,7 +45,7 @@ pub(super) fn fail(state: &mut State, code: &str, said: &str, again: Again) {
         return;
     }
     let target = state.ui.last_target.clone();
-    if retryable_error::retry_nav(code, again.post.is_some(), again.requested)
+    if retryable_error::retry_nav(code, again.requested)
         && state.retries < constants::MAX_RETRIES
         && !target.is_empty()
     {

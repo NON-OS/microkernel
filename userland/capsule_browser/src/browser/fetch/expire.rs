@@ -16,22 +16,24 @@
 
 use super::tls;
 use super::types::{Fetch, Phase};
-use crate::browser::http::response::has_headers;
+use crate::browser::http::response::{has_headers, is_complete};
 
-/// Out of time. A response whose headers are in is kept as far as it got;
-/// anything else stops with `reason`, and a handshake that never verified
-/// is not verified now just to look for headers.
+/// Out of time. A response whose headers are in is kept as far as it got,
+/// and marked cut short when it is not whole, so the reader is told how
+/// much arrived rather than shown part of a page as all of it; anything
+/// else stops with `reason`, and a handshake that never verified is not
+/// verified now just to look for headers.
 pub(super) fn expire(f: &mut Fetch, reason: &'static str) {
     if f.phase != Phase::ReadBody {
         return f.stop(reason);
     }
-    let headed = match f.tls.is_some() {
-        true => tls::plain(f).is_some_and(has_headers),
-        false => has_headers(&f.buf),
+    let (headed, whole) = match f.tls.is_some() {
+        true => tls::plain(f).map_or((false, false), |p| (has_headers(p), is_complete(p))),
+        false => (has_headers(&f.buf), is_complete(&f.buf)),
     };
-    match (headed, f.tls.is_some()) {
-        (false, _) => f.stop(reason),
-        (true, true) => f.phase = Phase::Decrypt,
-        (true, false) => f.phase = Phase::Done,
+    if !headed {
+        return f.stop(reason);
     }
+    f.truncated |= !whole;
+    f.phase = if f.tls.is_some() { Phase::Decrypt } else { Phase::Done };
 }
