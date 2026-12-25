@@ -25,6 +25,8 @@ use super::spoken::{battery_spoken, net_spoken, SPOKEN_MAX};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BarIcon {
     Battery,
+    /// The speaker, whose words are the volume notice's (render/topbar/tip.rs).
+    Sound,
     Net,
 }
 
@@ -39,6 +41,8 @@ pub fn tip(
 ) -> usize {
     match icon {
         BarIcon::Battery => battery_spoken(b, ac, t, buf),
+        // Said from the volume in force, which this does not hold.
+        BarIcon::Sound => 0,
         BarIcon::Net => {
             let words = net_spoken(online, no_internet);
             buf[..words.len()].copy_from_slice(words);

@@ -16,8 +16,8 @@
 
 //! The menu bar across the top of the desktop: the real NØNOS logo and wordmark
 //! on the left, the menu titles, the tray's labels, and a live status cluster
-//! on the right holding the battery (when there is a reading), network and
-//! clock, and with the dock the magnifier that opens the Launchpad. Styled to
+//! on the right holding the battery (when there is a reading), the speaker
+//! (while sound plays), network and clock, and with the dock the magnifier that opens the Launchpad. Styled to
 //! match the dock so the two bars read as one system.
 
 mod background;
@@ -37,6 +37,7 @@ mod search_box;
 mod search_glyph;
 #[cfg(feature = "desktop-dock")]
 mod search_hit;
+mod sound_glyph;
 mod status;
 mod tip;
 mod tray;

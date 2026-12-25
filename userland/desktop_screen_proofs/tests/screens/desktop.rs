@@ -20,6 +20,8 @@
 //! picks for it. Then the bar with its battery tooltip open, the battery
 //! low at the largest Text size and charging at the usual, on the 1080p
 //! canvas: the top quarter of the frame, where the bar and its tooltip are.
+//! And the speaker the bar shows while sound plays: quiet with its tooltip,
+//! loud, and muted with its tooltip.
 
 use desktop_screen_proofs::desk::toolkit::widgets::Tooltip;
 use desktop_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
@@ -32,6 +34,7 @@ use desktop_screen_proofs::state::indicators::battery_text::{
     battery_spoken, Ac, Battery, TimeLeft, SPOKEN_MAX,
 };
 use desktop_screen_proofs::state::Context;
+use nonos_audio_proto::MasterVolume;
 
 use crate::golden::check;
 use crate::shot::Shot;
@@ -104,6 +107,33 @@ const PLUGGED: [(&str, Option<u8>); 2] =
 
 const HEAT: [(&str, Option<u8>); 2] =
     [("desktop_25_running_hot", Some(1)), ("desktop_26_running_hot_largest", None)];
+
+fn playing(c: &mut Context, level: u8, muted: bool) {
+    c.readings.volume = Some(MasterVolume { level, muted });
+}
+
+/// At 30, one wave, the pointer on it: "Volume 30%".
+fn speaker_quiet_tip(c: &mut Context) {
+    playing(c, 30, false);
+    c.bar_tip = Some(BarIcon::Sound);
+}
+
+/// At 80, two waves.
+fn speaker_loud(c: &mut Context) {
+    playing(c, 80, false);
+}
+
+/// Muted at 80, a cross for the waves, the pointer on it: "Muted".
+fn speaker_muted_tip(c: &mut Context) {
+    playing(c, 80, true);
+    c.bar_tip = Some(BarIcon::Sound);
+}
+
+const SPEAKER: [Drawn; 3] = [
+    ("desktop_34_speaker_quiet_tip", speaker_quiet_tip),
+    ("desktop_35_speaker_loud", speaker_loud),
+    ("desktop_36_speaker_muted_tip", speaker_muted_tip),
+];
 
 /// The pointer on the bar's battery, its tooltip showing.
 fn battery_tip(c: &mut Context) {
@@ -221,5 +251,9 @@ fn the_desktop_menus_and_power_off_match_their_goldens_on_each_canvas() {
         check(name, &top(shot(CANVASES[0], bar)));
     }
     text_scale::set_steps(1);
+    set_battery_state(57 | PRESENT | DISCHARGING | AC_KNOWN | minutes(77));
+    for (name, state) in SPEAKER {
+        check(name, &top(shot(CANVASES[0], state)));
+    }
     set_battery_state(-19);
 }

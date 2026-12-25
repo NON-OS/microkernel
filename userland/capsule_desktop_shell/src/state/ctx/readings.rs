@@ -46,6 +46,10 @@ pub struct Readings {
     /// (server/jack_follow.rs), and when it may next be asked.
     pub jack: crate::state::volume::JackWatch,
     pub jack_gap: crate::state::quiet_gap::QuietGap,
+    /// The master volume the audio service said at its last answer, the
+    /// bar's speaker; None while nothing plays (no output, or no service).
+    /// Kept by the service in memory, so it is full again at every boot.
+    pub volume: Option<nonos_audio_proto::MasterVolume>,
 }
 
 impl Default for Readings {
@@ -69,6 +73,7 @@ impl Readings {
             canvas: crate::state::canvas_follow::CanvasFollow::default(),
             jack: crate::state::volume::JackWatch::new(),
             jack_gap: crate::state::quiet_gap::QuietGap::new(),
+            volume: None,
         }
     }
 }

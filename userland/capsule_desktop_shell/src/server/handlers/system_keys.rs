@@ -22,7 +22,7 @@
 
 use crate::state::system_key::{system_key, SystemKey, SLEEP_NOT_SUPPORTED, SLEEP_SAID_LINE};
 use crate::state::toast::TOAST_TEXT_MAX;
-use crate::state::volume::{is_volume_notice, notice, said_line, SAID_LINE_MAX};
+use crate::state::volume::{is_volume_notice, notice, said_line, speaker_after, SAID_LINE_MAX};
 use crate::state::{Context, NotifyLevel};
 
 /// Act on `code` if it is a system key, and say whether it was.
@@ -32,6 +32,7 @@ pub fn key(ctx: &mut Context, code: u32) -> bool {
     match key {
         SystemKey::Volume(key) => {
             let heard = crate::sound::volume_key(key);
+            ctx.readings.volume = speaker_after(heard);
             let mut line = [0u8; TOAST_TEXT_MAX];
             let n = notice(heard, &mut line);
             // Info: the notice is the answer to the key, and an alert tone

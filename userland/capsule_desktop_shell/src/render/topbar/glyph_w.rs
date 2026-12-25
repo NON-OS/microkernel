@@ -14,17 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The widths of the status glyphs: battery, network and the magnifier.
+//! The widths of the status glyphs: battery, speaker, network and the
+//! magnifier.
 
 use crate::render::ui_font;
 
 const BATT_GLYPH_W_LOGICAL: u32 = 26;
 const NET_GLYPH_W_LOGICAL: u32 = 16;
+const SOUND_GLYPH_W_LOGICAL: u32 = 15;
 #[cfg(feature = "desktop-dock")]
 const SEARCH_GLYPH_W_LOGICAL: u32 = 15;
 
 pub(super) fn batt_glyph_w() -> u32 {
     BATT_GLYPH_W_LOGICAL * ui_font::glyph_scale()
+}
+
+pub(super) fn sound_glyph_w() -> u32 {
+    SOUND_GLYPH_W_LOGICAL * ui_font::glyph_scale()
 }
 
 pub(super) fn net_glyph_w() -> u32 {

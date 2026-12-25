@@ -44,6 +44,17 @@ pub(super) fn in_force(port: u32) -> Result<MasterVolume, Heard> {
     Ok(now)
 }
 
+/// The volume in force, asked of the service now and kept for the keys to
+/// step from; None when it did not answer, or has nothing to play on.
+pub fn volume_reading() -> Option<MasterVolume> {
+    let port = super::audio_port::port()?;
+    let mut req = [0u8; HDR_LEN];
+    let n = volume_query(&mut req, REQUEST_ID);
+    let now = call(port, &req[..n], SET_TIMEOUT_MS).ok()?;
+    keep(now);
+    Some(now)
+}
+
 pub(super) fn keep(volume: MasterVolume) {
     LEVEL.store(u32::from(volume.level), Ordering::Relaxed);
     MUTED.store(volume.muted, Ordering::Relaxed);

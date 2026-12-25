@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The two tones the desktop plays, the switches that decide whether it does,
-//! the master volume the volume keys set, and the headphone jack.
+//! the master volume the volume keys set and the bar shows, and the
+//! headphone jack.
 
 mod alert;
 mod audio_port;
@@ -32,5 +33,6 @@ mod volume_call;
 pub use alert::{mark, service};
 pub use chime::chime;
 pub use jack::jack_reading;
+pub use level_kept::volume_reading;
 pub use speak::speak;
 pub use volume::volume_key;
