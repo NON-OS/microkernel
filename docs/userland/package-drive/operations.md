@@ -54,7 +54,7 @@ The tool prints the entry count, data bytes, chunk count and image size
 
 `nix run .#qemu` attaches a packages drive, a models drive, or both,
 read-only, each on a virtio-blk device of its own
-([`tools/nonos_qemu/options.py:83`](../../../tools/nonos_qemu/options.py#L83 "--package-drive"),
+([`tools/nonos_qemu/options.py:86`](../../../tools/nonos_qemu/options.py#L86 "--package-drive"),
 [`nonos_qemu/pkg_drive.py:52`](../../../tools/nonos_qemu/pkg_drive.py#L52 "virtio-blk-pci")):
 
 ```
