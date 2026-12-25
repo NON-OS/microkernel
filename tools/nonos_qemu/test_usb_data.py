@@ -44,6 +44,13 @@ class UsbData(unittest.TestCase):
                                 "-drive", "file=/data.img,if=none,id=vd0,format=raw",
                                 "-device", "virtio-blk-pci,drive=vd0"])
 
+    def test_a_slow_data_disk_is_held_to_its_rate(self):
+        args = disks(self.BOOT, None, False, throttle=1048576)
+        self.assertEqual(args[3], "file=/data.img,if=none,id=vd0,format=raw,throttling.bps-total=1048576")
+        args = disks(self.BOOT, None, False, cache="none", throttle=4096)
+        self.assertEqual(args[3], "file=/data.img,if=none,id=vd0,format=raw,cache=none,throttling.bps-total=4096")
+        self.assertNotIn("throttling", " ".join(disks(self.BOOT, None, False)))
+
     def test_a_data_disk_read_past_the_page_cache(self):
         args = disks(self.BOOT, None, False, cache="none")
         self.assertEqual(args[3], "file=/data.img,if=none,id=vd0,format=raw,cache=none")

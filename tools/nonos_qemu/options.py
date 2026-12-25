@@ -48,6 +48,9 @@ def parse(description, target_dir):
                     help="with --stick, plug the stick into the xHCI controller as a USB mass-storage device")
     ap.add_argument("--data-cache", choices=["none", "writeback"],
                     help="QEMU cache mode for the data disk. Use none for direct I/O.")
+    ap.add_argument("--data-throttle", type=int, metavar="BYTES_PER_S",
+                    help="hold the data disk to BYTES_PER_S read and written together "
+                         "(QEMU throttling.bps-total): a slow disk")
     ap.add_argument("--usb-data", action="store_true",
                     help="the data disk on the xHCI controller as USB mass storage, in place of virtio-blk")
     ap.add_argument("--model", action="append", default=[], metavar="TIER",
