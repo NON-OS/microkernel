@@ -16,7 +16,7 @@
 
 extern crate alloc;
 
-use alloc::{string::String, vec::Vec};
+use alloc::{collections::BTreeSet, string::String, vec::Vec};
 
 // The manager's own sidecar blobs live under a reserved prefix. The store is a
 // flat path table and synthesizes directories from path prefixes, so without
@@ -33,8 +33,12 @@ pub struct Entry {
     pub writable: bool,
 }
 
+/// The entries directly under `prefix`, one per name, in the order the
+/// paths first name them. A name seen once is kept in a set, so a folder
+/// of n paths costs n log n, not n squared.
 pub fn build_entries(prefix: &str, paths: &[String]) -> Vec<Entry> {
     let mut out = Vec::new();
+    let mut seen: BTreeSet<String> = BTreeSet::new();
     for path in paths {
         let Some(rest) = path.strip_prefix(prefix) else { continue };
         if rest.is_empty() {
@@ -53,7 +57,7 @@ pub fn build_entries(prefix: &str, paths: &[String]) -> Vec<Entry> {
         if name.is_empty() || full_path.starts_with(RESERVED_PREFIX) {
             continue;
         }
-        if out.iter().any(|entry: &Entry| entry.full_path == full_path) {
+        if !seen.insert(full_path.clone()) {
             continue;
         }
         out.push(Entry { label, full_path, is_dir, size: None, mtime: 0, writable: true });
