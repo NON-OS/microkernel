@@ -37,6 +37,7 @@ mod iss_mss;
 mod karn;
 mod linger;
 mod lossy_link;
+mod lossy_receive;
 mod mss;
 mod orphans;
 mod overlap;
