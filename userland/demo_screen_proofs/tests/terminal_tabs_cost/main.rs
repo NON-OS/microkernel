@@ -22,7 +22,9 @@
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+use std::sync::Mutex;
 
+use demo_screen_proofs::tab_probe::{feed_as_program, history_held};
 use demo_screen_proofs::term::Terminal;
 use nonos_app_skeleton::{
     App, InputEvent, InputKind, PaintBuffer, KEY_BACKSPACE, KEY_ENTER, KEY_UP, MOD_CTRL, MOD_SHIFT,
@@ -33,6 +35,8 @@ struct Counting;
 
 static NOW: AtomicUsize = AtomicUsize::new(0);
 static PEAK: AtomicUsize = AtomicUsize::new(0);
+/// The tests here read one shared count, so they take turns.
+static TURN: Mutex<()> = Mutex::new(());
 
 // SAFETY: every call is passed to System unchanged; only the counts are kept.
 unsafe impl GlobalAlloc for Counting {
@@ -154,6 +158,7 @@ fn measured() -> Cost {
 
 #[test]
 fn every_tab_full_fits_the_terminal_s_heap() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let cost = measured();
     if std::env::var("NONOS_TABS_COST").as_deref() == Ok("print") {
         std::println!("{cost:?}");
@@ -176,4 +181,83 @@ fn every_tab_full_fits_the_terminal_s_heap() {
         "twenty full tabs hold {} bytes",
         cost.peak
     );
+}
+
+/// A hostile program's output: a new target of about two kilobytes on every
+/// line, `lines` of them.
+fn link_flood(lines: usize) -> Vec<u8> {
+    let mut out = Vec::new();
+    for n in 0..lines {
+        let target = format!("https://{n:08}.example/{}", "x".repeat(2000));
+        out.extend_from_slice(
+            format!("\x1b]8;;{target}\x07line {n:08}\x1b]8;;\x07\r\n").as_bytes(),
+        );
+    }
+    out
+}
+
+/// Ticks a fast printer is given: at 30 ms a tick, half a minute.
+const PRINTER_TICKS: usize = 1000;
+
+#[test]
+fn twenty_tabs_held_to_their_bound_and_a_fast_printer_fit_the_heap() {
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+    show(W, H, "driver.virtio_gpu0");
+    let mut px = vec![0u32; (W * H) as usize];
+    // The program's output is the test's, made before the count starts.
+    let flood = link_flood(1500);
+    let base = NOW.load(Relaxed);
+    PEAK.store(base, Relaxed);
+    let mut term = Terminal::new();
+    term.on_event(key(u32::from(b'x'), 0));
+    term.on_event(key(KEY_BACKSPACE, 0));
+    (0..6).for_each(|_| press(&mut term, ZOOM_OUT, MOD_CTRL));
+    paint(&mut term, &mut px);
+    for _ in 1..20 {
+        press(&mut term, KEY_T, MOD_CTRL | MOD_SHIFT);
+        paint(&mut term, &mut px);
+    }
+    // Every tab full of wide lines, then flooded with links, which push the
+    // lines out: each tab ends held to its bound by the worst it was shown.
+    let mut most_tab = 0;
+    let mut filled = 0;
+    for _ in 0..20 {
+        press(&mut term, 0x09, MOD_CTRL);
+        press(&mut term, nonos_app_skeleton::KEY_PAGE_UP, MOD_CTRL);
+        paint(&mut term, &mut px);
+        let before = NOW.load(Relaxed);
+        fill(&mut term);
+        filled += usize::from(NOW.load(Relaxed) > before + (256 << 10));
+        feed_as_program(&mut term, &flood);
+        most_tab = most_tab.max(history_held(&term));
+    }
+    paint(&mut term, &mut px);
+    assert_eq!(filled, 20, "each of the twenty tabs was filled");
+    let tabs_full = NOW.load(Relaxed) - base;
+    // A fast printer in front, on top of it all.
+    for b in "seq 1 1000000".bytes() {
+        term.on_event(key(u32::from(b), 0));
+    }
+    term.on_event(key(KEY_ENTER, 0));
+    for i in 0..PRINTER_TICKS {
+        let _ = term.on_tick();
+        if i % 50 == 0 {
+            paint(&mut term, &mut px);
+        }
+    }
+    paint(&mut term, &mut px);
+    let peak = PEAK.load(Relaxed) - base;
+    if std::env::var("NONOS_TABS_COST").as_deref() == Ok("print") {
+        std::println!(
+            "most a tab's history held {} KiB; twenty tabs {} KiB; peak with the printer {} KiB; heap {} KiB",
+            most_tab >> 10,
+            tabs_full >> 10,
+            peak >> 10,
+            HEAP >> 10
+        );
+    }
+    // A tab's history and link targets together stay within its 1.5 MB, as
+    // a link flood cannot push past it.
+    assert!(most_tab <= (1536 << 10) + (8 << 10), "a tab held {most_tab} bytes");
+    assert!(peak < HEAP / 8 * 7, "the peak was {peak} bytes of a {HEAP} byte heap");
 }
