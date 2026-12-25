@@ -63,7 +63,7 @@ The prompt reads `nonos@nonos ~/workspace/project main 1 job %`: who and where y
 | `Ctrl+L` | Empty the scrollback. |
 | `Shift+PageUp`, `Shift+PageDown` | Read back through the scrollback a page at a time, and forward again; also while a program runs ([`userland/capsule_terminal/src/event/fg_keys.rs:45`](../../userland/capsule_terminal/src/event/fg_keys.rs#L45 "PageUp")). At the prompt `PageUp` and `PageDown` alone do the same, and typing comes back to the end. A tab keeps its last 3000 lines, and no more than 1.5 MB of them with the targets of the links in them, so twenty tabs fit in the Terminal's memory however wide their lines or many their links. A character takes 20 bytes, so a tab keeps all 3000 only of lines up to 23 characters long: of lines of 40 characters it keeps about 1800, and of lines as wide as the screen about 800 ([`dimensions.rs:28`](../../userland/capsule_terminal/src/term/dimensions.rs#L28 "SCROLLBACK_BYTES")); read back to the top of one that dropped older lines, the bar under the prompt says so ([`hint_sets.rs:54`](../../userland/capsule_terminal/src/paint/hint_sets.rs#L54 "DROPPED")). It keeps them in its memory only: nothing of them is written to the disk, and they are gone when the tab closes ([`dimensions.rs:22`](../../userland/capsule_terminal/src/term/dimensions.rs#L22 "3000")). |
 | `Ctrl+V`, `Ctrl+Shift+V`, `Shift+Insert` | Paste. |
-| `Ctrl+Shift+C` | Copy the selection, or the line when nothing is selected. |
+| `Ctrl+Shift+C` | Copy the selection, or the line when nothing is selected. While a program runs, with nothing selected, it is `Ctrl+C`. |
 | `Ctrl+Shift+F` | Find in the scrollback. `Enter` goes to older matches, `Shift+Enter` to newer. |
 
 With the mouse: drag to select, double-click a word, triple-click a line, `Alt`+drag a block. `Ctrl+D` never closes the terminal; `exit` does.
@@ -106,7 +106,7 @@ The built-ins that wait on the network or on an install run as jobs even in the 
 | an installed tool runs in the foreground | Sends SIGINT (2) to it and ends the job. |
 | a built-in job runs | Cancels the job. A `git clone` closes its connection and writes nothing. |
 
-`Ctrl+Shift+C` copies and never interrupts.
+`Ctrl+Shift+C` copies a selection and never interrupts. With nothing selected while a program runs, it interrupts as `Ctrl+C` does ([`clip.rs:30`](../../userland/capsule_terminal/src/event/clip.rs#L30 "copy_selection")): select first to copy its output.
 
 `Ctrl+D` on an empty input line ends the input of the program in front, after what it has not read yet. When its input is already over, the terminal prints `^D (this program's input is already over)`.
 
