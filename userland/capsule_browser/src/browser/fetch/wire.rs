@@ -100,6 +100,12 @@ pub trait Wire: Source {
     fn broke(&self, _handle: u32) -> Option<&'static str> {
         None
     }
+    /// Whether the proxy `way` leaves by says its network is down: no
+    /// link, or a link with no address (`status::NETWORK_DOWN`). Asked only
+    /// once it has refused a connection as unavailable.
+    fn network_down(&mut self, _way: Way) -> bool {
+        false
+    }
     /// One line for the debug console.
     fn trace(&mut self, line: &[u8]);
 }

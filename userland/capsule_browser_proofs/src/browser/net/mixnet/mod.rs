@@ -43,4 +43,4 @@ pub use way::{Routes, Way};
 
 pub use choice::{choose, chosen, Network};
 pub use conv::Broke;
-pub use status::{still, Heard};
+pub use status::{still, Heard, Progress, NETWORK_DOWN, NO_NETWORK};

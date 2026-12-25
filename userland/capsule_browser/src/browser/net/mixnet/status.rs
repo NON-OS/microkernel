@@ -49,6 +49,13 @@ const VERSION: u8 = 1;
 /// 1 up, 2 unavailable) and why not (capsule_net_anon manager/availability_rule.rs).
 const VERSION_AVAILABLE: u8 = 2;
 
+/// net.anon's reason for a machine with no link, or a link with no address:
+/// every connect it tried was refused before it left (Why::NetworkDown).
+pub const NETWORK_DOWN: u8 = 1;
+
+/// What a page and the status line say then: no network, and what to do.
+pub const NO_NETWORK: &str = "No network: connect a cable or join Wi-Fi in Settings.";
+
 /// More steps than either proxy counts is not an answer.
 const STEPS_MAX: u8 = 8;
 
@@ -102,6 +109,9 @@ pub fn read(raw: &[u8]) -> Option<Progress> {
 /// it said nothing that helps: ready, or not asked, or too old to say.
 pub fn still(net: Network, heard: Option<Heard>) -> Option<String> {
     match heard? {
+        Heard::Known(Progress { unavailable: Some(NETWORK_DOWN), .. }) => {
+            Some(String::from(NO_NETWORK))
+        }
         Heard::Known(Progress { unavailable: Some(why), .. }) => {
             Some(format!("{} is unavailable: {}", name(net), unavailable_because(why)))
         }

@@ -36,7 +36,7 @@ pub use conv::Broke;
 pub use heard::{heard, silent_now};
 pub use io::{broke, new_tick, poll, recv, send, sending};
 pub use route::{direct_allowed, leave_spare, room, set_routes, way, UNSET};
-pub use status::{still, Heard};
+pub use status::{still, Heard, Progress, NETWORK_DOWN, NO_NETWORK};
 pub use streams::SPARE;
 pub use system_default::from_system_default;
 pub use way::{Routes, Way};

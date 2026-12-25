@@ -62,6 +62,10 @@ pub struct FakeWire {
     pub streams: Option<usize>,
     /* When set, what the wall clock reads, as YYYYMMDDhhmmss. */
     pub rtc: Option<u64>,
+    /* The proxy's status says its network is down, and how often it was
+     * asked. */
+    pub down: bool,
+    pub down_asks: u32,
 }
 
 impl FakeWire {

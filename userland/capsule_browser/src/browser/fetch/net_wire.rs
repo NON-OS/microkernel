@@ -19,7 +19,7 @@
 use nonos_libc::slice::bytes::debug_line;
 
 use super::wire::{HostFail, Refused, Resolved, Wire};
-use crate::browser::net::mixnet::Way;
+use crate::browser::net::mixnet::{Heard, Progress, Way, NETWORK_DOWN};
 use crate::browser::net::{self, Recv, Source};
 
 /// net.sockets, on the service port it answers at.
@@ -83,6 +83,11 @@ impl Wire for NetWire {
     }
     fn broke(&self, handle: u32) -> Option<&'static str> {
         net::mixnet::broke(handle).map(super::proxy_fault::code)
+    }
+    fn network_down(&mut self, way: Way) -> bool {
+        let Way::Proxy { port, .. } = way else { return false };
+        let said = net::mixnet::heard(port);
+        matches!(said, Heard::Known(Progress { unavailable: Some(NETWORK_DOWN), .. }))
     }
     fn trace(&mut self, line: &[u8]) {
         debug_line(line.as_ref());

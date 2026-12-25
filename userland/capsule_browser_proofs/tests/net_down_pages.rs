@@ -18,7 +18,7 @@
 //! largest text size, as the tab shows it, against its golden: a name with
 //! no address, no DNS server reachable, a DNS server that refused the
 //! lookup, a site that would not accept a connection, no direct network,
-//! and Tor or the Nym mixnet not up.
+//! Tor or the Nym mixnet not up, and no network at all.
 //! Each page says what happened and what to do, in words that fit the
 //! window whole. Its own binary, so the scale and the text size race no
 //! other test. SETUP_GOLDEN=update refreshes the frames.
@@ -37,7 +37,7 @@ use capsule_browser_proofs::browser::fetch::proxy_fault::NOT_READY;
 use capsule_browser_proofs::browser::fetch::render_error::render_error;
 use capsule_browser_proofs::browser::fetch::words::words;
 use capsule_browser_proofs::browser::layout::boxmodel::css_px;
-use capsule_browser_proofs::browser::net::mixnet::{Network, Way};
+use capsule_browser_proofs::browser::net::mixnet::{Network, Way, NO_NETWORK};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_route_link::Proxy;
 use nonos_toolkit::design::scale::set_scale;
@@ -69,6 +69,7 @@ fn each_page_reads_whole_at_the_largest_text_size() {
             "restart this computer",
         ),
         ("net_tor_down", words(NOT_READY, TOR, "shop.example"), "Settings, Network"),
+        ("net_no_network", words(NO_NETWORK, TOR, "shop.example"), "join Wi-Fi in Settings"),
         ("net_nym_down", words(NOT_READY, NYM, "shop.example"), "Settings, Network"),
     ];
     let (w, h) = (1280u32, 800u32);
