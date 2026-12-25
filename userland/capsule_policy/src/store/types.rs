@@ -53,6 +53,7 @@ pub struct Store {
     pub proxy_mode: u8,
     pub wifi_radio: bool,
     pub bluetooth_radio: bool,
+    pub airplane_mode: bool,
     pub wifi_ask_to_join: bool,
     pub volume: u8,
     pub audio_balance: u8,
