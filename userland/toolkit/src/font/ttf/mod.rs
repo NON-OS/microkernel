@@ -42,6 +42,7 @@ mod target;
 pub mod text_scale;
 mod upright;
 mod variants;
+mod watched;
 
 pub use band::{band, line_extra};
 pub use cache::{clear_glyph_cache, glyph_cache_bytes};
