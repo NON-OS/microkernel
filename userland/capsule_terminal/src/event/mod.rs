@@ -19,6 +19,7 @@ mod assignments;
 mod bool_to_outcome;
 mod clip;
 pub(crate) mod complete;
+pub mod complete_path;
 pub(crate) mod cooked;
 mod cooked_kill;
 mod copy_line;

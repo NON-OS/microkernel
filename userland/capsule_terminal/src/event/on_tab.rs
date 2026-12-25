@@ -19,14 +19,16 @@ use nonos_app_skeleton::clients::vfs::list_paths;
 use nonos_app_skeleton::EventOutcome;
 
 use super::complete::{command_candidates, common_prefix};
+use super::complete_path::{children, extension, offer, split};
 use super::word_candidates::word_candidates;
 use crate::term::cwd::resolve;
 use crate::term::state::State;
 
 // Tab completion. The first token completes against command names; any
-// later token completes against VFS paths. The completion extends the
-// word by the candidates' common prefix; if nothing can be extended and
-// several candidates exist, they are listed beside the prompt.
+// later token completes against the names in the folder it points into.
+// The completion extends the word by the candidates' common prefix (a single
+// file whole, with a space after it); if nothing can be extended and several
+// candidates exist, they are listed beside the prompt.
 pub fn on_tab(state: &mut State) -> EventOutcome {
     let line = state.line.as_bytes().to_vec();
     let start = line.iter().rposition(|&b| b == b' ').map(|i| i + 1).unwrap_or(0);
@@ -35,21 +37,25 @@ pub fn on_tab(state: &mut State) -> EventOutcome {
     // after the handful of commands whose argument is itself a command name.
     let first = line.split(|&b| b == b' ').next().unwrap_or(b"");
     let complete_command = start == 0 || super::complete::takes_command_argument(first);
-    let (cands, base): (Vec<Vec<u8>>, Vec<u8>) =
+    let (cands, shown, ext): (Vec<Vec<u8>>, Vec<Vec<u8>>, Vec<u8>) =
         if let Some(words) = word_candidates(&line[..start], word) {
-            (words.iter().map(|c| c.to_vec()).collect(), word.to_vec())
+            let cands: Vec<Vec<u8>> = words.iter().map(|c| c.to_vec()).collect();
+            let ext = prefix_past(word, &cands);
+            (cands.clone(), cands, ext)
         } else if complete_command {
-            (command_candidates(word).iter().map(|c| c.to_vec()).collect(), word.to_vec())
+            let cands: Vec<Vec<u8>> = command_candidates(word).iter().map(|c| c.to_vec()).collect();
+            let ext = prefix_past(word, &cands);
+            (cands.clone(), cands, ext)
         } else {
-            // A listing names a directory: the one that holds the word is
-            // listed, and its names kept by what the word begins with.
-            let resolved = resolve(state.cwd.as_bytes(), word);
-            let cut = resolved.iter().rposition(|&b| b == b'/').filter(|&i| i > 0);
-            let dir = cut.map_or(&b"/"[..], |i| &resolved[..i]);
-            match list_paths(state.owner_pid, dir) {
+            // The folder the word points into is listed, and its own names
+            // kept by what the word's last part begins with.
+            let (head, _) = split(word);
+            let dir = resolve(state.cwd.as_bytes(), head);
+            match list_paths(state.owner_pid, &dir) {
                 Ok(paths) => {
-                    let names = paths.iter().map(|s| s.as_bytes().to_vec());
-                    (names.filter(|n| n.starts_with(&resolved)).collect(), resolved)
+                    let o = offer(word, &children(&dir, &paths));
+                    let ext = extension(word, &o.words);
+                    (o.words, o.shown, ext)
                 }
                 Err(_) => return EventOutcome::Repaint,
             }
@@ -57,18 +63,21 @@ pub fn on_tab(state: &mut State) -> EventOutcome {
     if cands.is_empty() {
         return EventOutcome::Repaint;
     }
-    let refs: Vec<&[u8]> = cands.iter().map(|c| c.as_slice()).collect();
-    let cp = common_prefix(&refs);
-    let extension = cp.get(base.len()..).unwrap_or(b"");
-    if !extension.is_empty() {
+    if !ext.is_empty() {
         let mut nl = line[..start].to_vec();
         nl.extend_from_slice(word);
-        nl.extend_from_slice(extension);
+        nl.extend_from_slice(&ext);
         state.line.replace(&nl);
     } else if cands.len() > 1 {
         // Shown beside the prompt until the next key, never written into the
         // scrollback, where they used to land in the last command's output.
-        state.completions = cands;
+        state.completions = shown;
     }
     EventOutcome::Repaint
+}
+
+/// What every one of `cands` begins with past `word`.
+fn prefix_past(word: &[u8], cands: &[Vec<u8>]) -> Vec<u8> {
+    let refs: Vec<&[u8]> = cands.iter().map(|c| c.as_slice()).collect();
+    common_prefix(&refs).get(word.len()..).unwrap_or(b"").to_vec()
 }

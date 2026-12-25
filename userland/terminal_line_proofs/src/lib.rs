@@ -46,6 +46,7 @@ mod network;
 pub mod paint;
 pub mod procs;
 mod shell;
+pub mod tab_path;
 pub mod term_search;
 pub mod theme;
 
