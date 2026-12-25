@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod hostile_tests;
 mod keep_tests;
 mod move_tests;
 mod pci_tests;
