@@ -35,6 +35,23 @@ LINE = re.compile(r"\[VFSD\] store read at boot: (\d+) KiB in (\d+) requests, "
                   r"(?:(\d+) ms reading, (\d+) KiB/s|too quick to time)")
 
 
+# What a timed read adds to the line (capsule_vfs blk/load/rate.rs).
+SPLIT = re.compile(r"; a request (\d+) us in the kernel and driver \(longest (\d+) us, (\d+) over "
+                   r"0\.5 ms\), (\d+) us in vfs")
+
+
+def split(lines):
+    """(us in the kernel and driver, longest us, requests over 0.5 ms, us in
+    vfs), a request, from the last store-read line; None when the line has
+    no timing (a counter vfs could not read) or there is no line."""
+    found = None
+    for line in lines:
+        if LINE.search(line):
+            m = SPLIT.search(line)
+            found = tuple(int(g) for g in m.groups()) if m else None
+    return found
+
+
 def machines(disks=tuple(DISKS), cpus=CPUS):
     """[(disk, cpus, nonos-qemu arguments)] in the order they are booted."""
     return [(d, n, ["--smp", str(n), *DISKS[d]]) for d in disks for n in cpus]

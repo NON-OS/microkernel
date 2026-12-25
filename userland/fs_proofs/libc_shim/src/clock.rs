@@ -31,3 +31,26 @@ pub fn mk_uptime_ms() -> i64 {
         t
     })
 }
+
+/// The cycle counter, as the clock page gives it: here a count that moves
+/// 20 us each reading, in nanoseconds already, so a timed request takes
+/// 20 us.
+pub mod time {
+    use std::cell::Cell;
+
+    thread_local! {
+        static COUNT: Cell<u64> = const { Cell::new(0) };
+    }
+
+    pub fn counter_now() -> Option<u64> {
+        COUNT.with(|c| {
+            let t = c.get() + 20_000;
+            c.set(t);
+            Some(t)
+        })
+    }
+
+    pub fn counter_ns(count: u64) -> Option<u64> {
+        Some(count)
+    }
+}

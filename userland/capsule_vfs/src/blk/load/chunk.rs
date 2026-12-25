@@ -72,9 +72,21 @@ impl Load {
         let span = sector_span(want);
         let lba = (entry.offset + done) / SECTOR_SIZE as u64;
         let mut scratch = vec![0u8; span];
+        let began = nonos_libc::time::counter_now();
         read_blocks(lba, &mut scratch)?;
-        self.rate.read(span as u64);
+        if let Some(ns) = call_ns(began) {
+            self.rate.timed(ns);
+        }
         self.data.extend_from_slice(&scratch[..want]);
+        self.rate.read(span as u64);
         Ok(())
     }
+}
+
+/// Nanoseconds since the counter read `began`, where the counter can be
+/// read and turned into time; None otherwise.
+fn call_ns(began: Option<u64>) -> Option<u64> {
+    let start = nonos_libc::time::counter_ns(began?)?;
+    let end = nonos_libc::time::counter_ns(nonos_libc::time::counter_now()?)?;
+    Some(end.saturating_sub(start))
 }

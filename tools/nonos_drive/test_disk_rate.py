@@ -56,6 +56,20 @@ class Line(unittest.TestCase):
         line = "[VFSD] store read at boot: 4 KiB in 1 requests, too quick to time"
         self.assertEqual(disk_rate.read_rate([line]), (4, 1, None, None))
 
+    def test_a_timed_line_says_where_a_request_s_time_went(self):
+        line = ("[VFSD] store read at boot: 1024 KiB in 2 requests, 1 ms reading, 1024000 KiB/s; a "
+                "request 350 us in the kernel and driver (longest 600 us, 1 over 0.5 ms), 150 us in vfs")
+        self.assertEqual(disk_rate.read_rate([line]), (1024, 2, 1, 1024000))
+        self.assertEqual(disk_rate.split([line]), (350, 600, 1, 150))
+        untimed = "[VFSD] store read at boot: 10240 KiB in 320 requests, 500 ms reading, 20480 KiB/s"
+        self.assertIsNone(disk_rate.split([untimed]))
+        self.assertIsNone(disk_rate.split(["nothing"]))
+
+    def test_the_line_parsed_is_the_one_vfs_says(self):
+        rs = (ROOT / "userland/fs_proofs/src/vfs_disk/tests_rate.rs").read_text()
+        said = rs.split('quick.line(),\n        "')[1].split('"\n    );')[0].replace("\\\n         ", "")
+        self.assertEqual(disk_rate.split([said.replace("\\n", "")]), (350, 600, 1, 150))
+
     def test_no_line_is_none(self):
         self.assertIsNone(disk_rate.read_rate(["[VFSD] packages staged"]))
 

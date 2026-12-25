@@ -37,7 +37,7 @@ mod store;
 mod thread;
 pub mod toolchain;
 
-pub use clock::mk_uptime_ms;
+pub use clock::{mk_uptime_ms, time};
 pub use crypto::{crypto_decrypt, crypto_encrypt, crypto_random};
 pub use debug::{mk_debug, take_debug_lines};
 pub use drive::{mk_cap_check, mk_drive_read, mk_getpid, mk_time_millis};

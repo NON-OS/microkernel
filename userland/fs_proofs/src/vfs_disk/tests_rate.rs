@@ -44,25 +44,47 @@ fn a_load_counts_every_payload_byte_it_asked_for() {
         }
     };
     assert_eq!(rate.requests, 5, "1 + 1 + 3 requests: {rate:?}");
+    assert_eq!(rate.timed, 5, "every request timed: {rate:?}");
+    assert_eq!(rate.in_call_ns, 5 * 20_000, "20 us each on the host counter: {rate:?}");
     assert_eq!(rate.bytes, 1024 + 512 + 70 * 1024, "whole sectors: {rate:?}");
 }
 
 #[test]
 fn the_rate_is_over_the_time_spent_reading() {
-    let r = ReadRate { bytes: 10 << 20, requests: 320, busy_ms: 500 };
+    let r = ReadRate { bytes: 10 << 20, requests: 320, busy_ms: 500, ..Default::default() };
     assert_eq!(r.kib_per_s(), Some(20 * 1024));
     let line = r.line();
     assert_eq!(
         line,
         "[VFSD] store read at boot: 10240 KiB in 320 requests, 500 ms reading, 20480 KiB/s\n"
     );
-    let quick = ReadRate { bytes: 4096, requests: 1, busy_ms: 0 };
+    let quick = ReadRate { bytes: 4096, requests: 1, busy_ms: 0, ..Default::default() };
     assert_eq!(quick.kib_per_s(), None);
     assert!(quick.line().ends_with("too quick to time\n"), "{}", quick.line());
     let mut counted = ReadRate::default();
     counted.read(512);
     counted.read(32 * 1024);
     assert_eq!((counted.bytes, counted.requests), (512 + 32 * 1024, 2));
-    let full = ReadRate { bytes: u64::MAX, requests: 1, busy_ms: 1 };
+    let full = ReadRate { bytes: u64::MAX, requests: 1, busy_ms: 1, ..Default::default() };
     assert!(full.kib_per_s().is_some(), "no overflow");
+}
+
+#[test]
+fn a_timed_read_says_its_time_in_the_call_and_in_vfs_apart() {
+    let mut r = ReadRate { bytes: 10 << 20, requests: 320, busy_ms: 500, ..Default::default() };
+    for i in 0..320u64 {
+        r.timed(if i == 7 { 900_000 } else { 1_000_000 + i });
+    }
+    assert_eq!(r.slow, 320, "every request over 0.5 ms");
+    let mut quick = ReadRate { bytes: 1 << 20, requests: 2, busy_ms: 1, ..Default::default() };
+    quick.timed(100_000);
+    quick.timed(600_000);
+    assert_eq!((quick.slow, quick.longest_ns), (1, 600_000));
+    assert_eq!(quick.split_us(), Some((350, 600, 150)), "1 ms busy, 700 us in the call");
+    assert_eq!(
+        quick.line(),
+        "[VFSD] store read at boot: 1024 KiB in 2 requests, 1 ms reading, 1024000 KiB/s; a \
+         request 350 us in the kernel and driver (longest 600 us, 1 over 0.5 ms), 150 us in vfs\n"
+    );
+    assert_eq!(ReadRate::default().split_us(), None, "no request timed, no split");
 }
