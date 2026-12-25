@@ -51,4 +51,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "crypto_calls"
+path = "fuzz_targets/crypto_calls.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

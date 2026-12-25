@@ -16,10 +16,13 @@
 //!
 //! `data_calls` (data.rs) makes the user object calls, MkDataFeed, the crypto
 //! vector readers, the artifact copies of MkProcSpawn and local_image's copy
-//! and digest over the same windows.
+//! and digest over the same windows; `crypto_calls` (crypto.rs) the crypto
+//! calls themselves, over a window and a capsule's answer.
 
+mod crypto;
 mod data;
 
+pub use crypto::crypto_calls;
 pub use data::data_calls;
 
 use crate::model::{bytes, unmap, Space, KERNEL_RW, PAGE, USER_RO, USER_RW};

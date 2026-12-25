@@ -2,8 +2,14 @@
 //! The user copies of the crypto calls as they ship, the readers every one of
 //! those calls takes its arguments through, and a view for the tests.
 
+#[path = "../../../../../../src/syscall/dispatch/crypto/aead/mod.rs"]
+pub mod aead;
 #[path = "../../../../../../src/syscall/dispatch/crypto/aead/copy.rs"]
 mod aead_copy;
+#[path = "../../../../../../src/syscall/dispatch/crypto/error.rs"]
+mod error;
+#[path = "../../../../../../src/syscall/dispatch/crypto/primitives/mod.rs"]
+pub mod primitives;
 #[path = "../../../../../../src/syscall/dispatch/crypto/primitives/copy.rs"]
 mod primitives_copy;
 
