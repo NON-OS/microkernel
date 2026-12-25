@@ -28,5 +28,6 @@ mod leading;
 mod measure;
 mod options;
 mod paint;
+mod wrapped;
 
 pub use build::Row;
