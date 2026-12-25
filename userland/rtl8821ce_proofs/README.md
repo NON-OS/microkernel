@@ -10,7 +10,7 @@ The receive path is also fuzzed: [`fuzz/`](fuzz/README.md) holds the
 
 ## What it proves
 
-263 `#[test]` functions, among them:
+266 `#[test]` functions, among them:
 
 - the power sequence, efuse read, firmware header, sections, staging and
   download over DDMA and H2C (`pwr_tests`, `efuse_tests`, `fw_tests`,
@@ -24,6 +24,9 @@ The receive path is also fuzzed: [`fuzz/`](fuzz/README.md) holds the
 - association, the link and the link port net_core drives (`assoc_tests`,
   `link_tests`, `linkport_tests`);
 - the hardware security engine key install (`sec_tests`);
+- how long a scan drain pass of a full ring and a channel hop hold the core,
+  and that the serve loop sleeps on a receive that fails at once, printed
+  for `tools/radio-hold.sh` (`scanner_tests::hold`);
 - the answer to a frame neither request family takes (`serve_refuse_tests`);
 - every DMA region within 32-bit reach and the rings set before the engines
   run (`dma_tests`), and a card that left the bus (`linkport_tests::gone`);

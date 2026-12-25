@@ -5,5 +5,6 @@
 //! queued: the TX ring and buffers stay zero and the queue is never kicked.
 
 mod drain;
+mod hold;
 mod rig;
 mod tune;
