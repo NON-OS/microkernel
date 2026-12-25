@@ -62,6 +62,8 @@ const H: u32 = 768;
 const FLOOD: &str = "seq 1 100000";
 /// Ticks given at most; at 30 ms a tick, two minutes.
 const TICKS_MAX: usize = 4000;
+/// The longest one key or one tick, with its frame, may hold the Terminal.
+const HELD_MAX: Duration = Duration::from_millis(100);
 
 fn key(code: u32, flags: u16) -> InputEvent {
     InputEvent {
@@ -166,8 +168,11 @@ fn a_hundred_thousand_lines_leave_the_screen_and_ctrl_c_their_turn() {
     assert!(whole.ticks < TICKS_MAX, "the flood came to its end");
     // Written in one go it held the Terminal 134 ms here, the frame and
     // the keys waiting, and ended before Ctrl+C was read; now a slice a tick.
+    // Sliced, the longest hold of a run measured 27 to 67 ms over 128 runs
+    // on a four-core host under load, so the bound sits above that spread
+    // and below the 134 ms of the unsliced write.
     for run in [&whole, &stopped] {
-        assert!(run.held < Duration::from_millis(50), "held {:?}", run.held);
+        assert!(run.held < HELD_MAX, "held {:?}", run.held);
     }
     assert!(whole.ticks > 10, "it took {} ticks, so a key had its turn", whole.ticks);
     // Ctrl+C is read at the next key and ends it at the next tick: a tick
