@@ -49,7 +49,7 @@ impl App for Hello {
 }
 ```
 
-The skeleton also exports clipboard calls from its root ([`userland/app_skeleton/src/lib.rs:35`](../../userland/app_skeleton/src/lib.rs#L35 "clipboard_copy"), `clipboard_copy`), and its `clients` module talks to the desktop services, `vfs` for files among them.
+The skeleton also exports clipboard calls from its root ([`userland/app_skeleton/src/lib.rs:36`](../../userland/app_skeleton/src/lib.rs#L36 "clipboard_copy"), `clipboard_copy`), and its `clients` module talks to the desktop services, `vfs` for files among them.
 
 ### The window
 
