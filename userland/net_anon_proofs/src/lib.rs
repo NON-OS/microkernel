@@ -37,6 +37,10 @@ pub mod clock_rule;
 #[path = "../../capsule_net_anon/src/server/cold_idle.rs"]
 pub mod cold_idle;
 
+// How long the idle loop sleeps once Tor is up with nothing to do.
+#[path = "../../capsule_net_anon/src/server/settled_idle.rs"]
+pub mod settled_idle;
+
 // How long the directory waits after a whole consensus drew no path.
 #[path = "../../capsule_net_anon/src/manager/fetch_rule.rs"]
 pub mod fetch_rule;
@@ -99,6 +103,8 @@ mod no_path_tests;
 mod refusal_tests;
 #[cfg(test)]
 mod relay_header_tests;
+#[cfg(test)]
+mod settled_idle_tests;
 #[cfg(test)]
 mod spread_tests;
 #[cfg(test)]

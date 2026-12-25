@@ -30,6 +30,7 @@ mod report;
 mod request;
 mod respond;
 mod runner;
+mod settled_idle;
 mod socks;
 
 pub use runner::run;
