@@ -85,7 +85,7 @@ sudo cmp -n "$(stat -f %z target/release/standard/nonos.img)" target/release/sta
 
 Not tested in this release.
 
-`same` means the write arrived whole. Check before the first boot. The kernel keeps the state of a boot on a USB stick that carries NONOS before any internal disk, so a boot whose setup remembered a Wi-Fi network keeps it in the package [store](../overview/glossary-linux-personality.md#store) of the stick itself, and a used stick may no longer match the image.
+`same` means the write arrived whole. Check before the first boot. The kernel keeps the disk the loader was read from, and a boot from the stick never keeps an internal disk, so a boot whose setup remembered a Wi-Fi network keeps it in the package [store](../overview/glossary-linux-personality.md#store) of the stick itself, and a used stick may no longer match the image.
 
 ## Boot from the stick
 
@@ -102,7 +102,7 @@ If the firmware will not start the stick with [Secure Boot](../overview/glossary
 - With make, on Linux or macOS
   - The `usb` target, its prompts and both `dd` lines: `USB_IMG` in [`mk/top/boot.mk:35-50`](../../mk/top/boot.mk#L35-L50 "USB_IMG").
 - Check the write
-  - A USB stick that carries NONOS comes first: `ORDER` in `src/hardware/block_device/select.rs:39-48`.
+  - A boot from the stick keeps the stick, never an internal disk: `asks` in [`src/hardware/block_device/boot_rule.rs:26-28`](../../src/hardware/block_device/boot_rule.rs#L26-L28 "asks"), and `selected` in [`src/hardware/block_device/select.rs:33-45`](../../src/hardware/block_device/select.rs#L33-L45 "selected").
   - Install keeps no answers on the disk this boot came from: `MODES` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:18-40`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L18-L40 "MODES").
 
 ## See also
