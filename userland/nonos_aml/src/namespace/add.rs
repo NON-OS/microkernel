@@ -16,14 +16,18 @@
 
 //! Adding an object.
 
+use super::tree::key;
 use super::{Entry, Id, Kind, Namespace, Origin, Seg};
+use alloc::collections::btree_map::Entry as Slot;
 
 impl Namespace {
-    /// Adds an object under `parent`, or returns the one already there.
+    /// Adds an object under `parent`, or returns the one already there: the
+    /// index is searched once, for both.
     pub fn add(&mut self, parent: Id, seg: Seg, kind: Kind, origin: Origin) -> Result<Id, Id> {
-        if let Some(existing) = self.child(parent, seg) {
-            return Err(existing);
-        }
+        let slot = match self.index.entry(key(parent, seg)) {
+            Slot::Occupied(o) => return Err(*o.get()),
+            Slot::Vacant(v) => v,
+        };
         let (first, last, next, live) = (None, None, None, true);
         let id = match self.free.pop() {
             Some(id) => {
@@ -38,7 +42,7 @@ impl Namespace {
                 self.entries.len() as Id - 1
             }
         };
-        self.index.insert((parent, seg), id);
+        slot.insert(id);
         if self.journaling > 0 {
             self.journal.push(id);
         }

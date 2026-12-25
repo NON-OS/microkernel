@@ -51,7 +51,7 @@ impl Namespace {
         if self.entries[parent as usize].last == Some(id) {
             self.entries[parent as usize].last = prev;
         }
-        self.index.remove(&(parent, seg));
+        self.index.remove(&super::tree::key(parent, seg));
         let e = &mut self.entries[id as usize];
         (e.live, e.next, e.first, e.last) = (false, None, None, None);
         self.free.push(id);

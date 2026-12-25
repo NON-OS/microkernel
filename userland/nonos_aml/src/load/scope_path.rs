@@ -16,6 +16,7 @@
 
 //! Paths as the parser tracks them, and what lives at one.
 
+use super::scopes::declared_key;
 use super::ParseScopes;
 use crate::grammar::NamePath;
 use crate::namespace::{Kind, Seg, ROOT};
@@ -26,7 +27,7 @@ impl ParseScopes<'_> {
     /// method, None for none at all.
     pub(super) fn lookup(&self, path: &[Seg]) -> Option<u8> {
         let scope = path.split_last().filter(|_| !self.declared.is_empty());
-        let n = scope.and_then(|(last, scope)| Some((*self.scopes.get(scope)?, *last)));
+        let n = scope.and_then(|(last, scope)| Some(declared_key(*self.scopes.get(scope)?, *last)));
         if let Some(args) = n.and_then(|k| self.declared.get(&k)) {
             return Some(*args);
         }

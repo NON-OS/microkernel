@@ -38,7 +38,14 @@ pub struct ParseScopes<'n> {
     here: Option<u32>,
     saved: Vec<(Vec<Seg>, Option<u32>)>,
     pub(super) scopes: BTreeMap<Vec<Seg>, u32>,
-    pub(super) declared: BTreeMap<(u32, Seg), u8>,
+    /// Each declared method's arguments, under `declared_key`.
+    pub(super) declared: BTreeMap<u64, u8>,
+}
+
+/// The key of `seg` declared in the scope numbered `scope`: one to one, and
+/// never walked in order, so the packing's order does not matter.
+pub(super) fn declared_key(scope: u32, seg: Seg) -> u64 {
+    u64::from(scope) << 32 | u64::from(u32::from_le_bytes(seg))
 }
 
 impl<'n> ParseScopes<'n> {
@@ -76,13 +83,13 @@ impl Scopes for ParseScopes<'_> {
                 Some(n) => n,
                 None => *self.here.insert(number(&mut self.scopes, &self.path)),
             };
-            self.declared.insert((here, name.seg(bytes, 0)), args);
+            self.declared.insert(declared_key(here, name.seg(bytes, 0)), args);
             return;
         }
         let full = joined(&self.path, bytes, name);
         let Some((last, scope)) = full.split_last() else { return };
         let n = number(&mut self.scopes, scope);
-        self.declared.insert((n, *last), args);
+        self.declared.insert(declared_key(n, *last), args);
     }
     /// Section 5.3's search rules for a lone NameSeg, the exact path for
     /// anything else.

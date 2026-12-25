@@ -15,16 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The tree itself: entries in a vector, and an index from (parent, NameSeg)
-//! to child.
+//! to child, the pair packed into one word (`key`) so that a lookup compares
+//! integers, not a pair and four bytes.
 
 use super::{Entry, Id, Seg};
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
+/// The index's key for the child `seg` of `parent`: one to one, so two
+/// children share a key only when they share a parent and a name. The index
+/// is never walked in order, so the order the packing gives does not matter.
+pub(super) fn key(parent: Id, seg: Seg) -> u64 {
+    u64::from(parent) << 32 | u64::from(u32::from_le_bytes(seg))
+}
+
 #[derive(Debug)]
 pub struct Namespace {
     pub(super) entries: Vec<Entry>,
-    pub(super) index: BTreeMap<(Id, Seg), Id>,
+    pub(super) index: BTreeMap<u64, Id>,
     /// Slots of removed objects, reused before the vector grows.
     pub(super) free: Vec<Id>,
     /// What was added while a method ran, for removal when it returns.
@@ -53,7 +61,7 @@ impl Namespace {
     }
 
     pub fn child(&self, parent: Id, seg: Seg) -> Option<Id> {
-        self.index.get(&(parent, seg)).copied()
+        self.index.get(&key(parent, seg)).copied()
     }
 
     /// The children of `parent`, in the order they were defined.
