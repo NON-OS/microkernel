@@ -43,6 +43,15 @@ pub(super) fn decode_to(bytes: &[u8], size: (u32, u32)) -> Result<Decoded, &'sta
         return full::ico(bytes, size);
     }
     let p = probe(bytes).ok_or("unknown image format")?;
+    /* A raster decodes whole before it is shrunk, and a JPEG at about its
+     * target: refused when the memory left cannot hold it at once. */
+    let whole = match p.format {
+        Format::Jpeg => size.0 as u64 * size.1 as u64 * 4,
+        _ => p.w as u64 * p.h as u64 * 4,
+    };
+    if !fits_now(whole) {
+        return Err("not enough free memory to decode this image");
+    }
     match p.format {
         Format::Jpeg => super::jpeg::decode_jpeg(bytes, size),
         Format::Webp => super::webp::decode_webp(bytes, size).ok_or("webp decode failed"),
@@ -57,4 +66,17 @@ pub fn decode_body(bytes: &[u8], hint: (u32, u32)) -> Result<Decoded, &'static s
     use super::plan::{target, MAX_RASTER_PX};
     let nat = natural(bytes).ok_or("unknown image format")?;
     decode_to(bytes, target(nat, hint, MAX_RASTER_PX))
+}
+
+/* Whether `bytes` held at once fit in the memory left; the host harness
+ * has no machine to ask and always fits. */
+#[cfg(not(feature = "harness"))]
+fn fits_now(bytes: u64) -> bool {
+    use crate::browser::mem_room::{image_fits, room_now};
+    image_fits(bytes, room_now())
+}
+
+#[cfg(feature = "harness")]
+fn fits_now(_bytes: u64) -> bool {
+    true
 }

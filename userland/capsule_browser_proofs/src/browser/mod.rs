@@ -119,6 +119,8 @@ pub mod cookie;
 pub mod fetch;
 #[path = "../../../capsule_browser/src/browser/http/mod.rs"]
 pub mod http;
+#[path = "../../../capsule_browser/src/browser/mem_room.rs"]
+pub mod mem_room;
 pub mod net;
 #[cfg(test)]
 #[path = "../../../capsule_browser/src/browser/proxy/said.rs"]
