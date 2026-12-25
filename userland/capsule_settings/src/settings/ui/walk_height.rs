@@ -17,13 +17,14 @@
 //! How tall a section's pane is, for the scroll.
 
 use super::metrics::metrics;
+use super::note_wrap::page_head_h;
 use super::walk_metrics::block_h;
 use crate::settings::schema::blocks_for;
 use crate::settings::state::State;
 
 pub fn content_h(state: &State) -> u32 {
     let m = metrics();
-    let mut h = m.pane_pad_top + m.head_h;
+    let mut h = m.pane_pad_top + page_head_h(state.section, state.win_w);
     for b in blocks_for(state.section) {
         h += block_h(state, b) + m.card_gap;
     }

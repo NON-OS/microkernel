@@ -7,7 +7,7 @@
   "test": "",
   "args": [
    "--test",
-   "sidebar"
+   "cut_text"
   ],
   "crate": "userland/settings_screen_proofs"
  },
@@ -19,7 +19,7 @@
   "test": "",
   "args": [
    "--test",
-   "sidebar"
+   "cut_text"
   ],
   "crate": "userland/settings_screen_proofs"
  },
@@ -31,7 +31,7 @@
   "test": "",
   "args": [
    "--test",
-   "sidebar"
+   "cut_text"
   ],
   "crate": "userland/settings_screen_proofs"
  },
@@ -79,7 +79,7 @@
   "test": "",
   "args": [
    "--test",
-   "sidebar"
+   "cut_text"
   ],
   "crate": "userland/settings_screen_proofs"
  },
@@ -91,7 +91,67 @@
   "test": "",
   "args": [
    "--test",
-   "sidebar"
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-head-one-line",
+  "file": "userland/capsule_settings/src/settings/ui/note_wrap.rs",
+  "old": "    let below = n.max(1) * line_height(m.subtitle_px).max(0) as u32;",
+  "new": "    let below = line_height(m.subtitle_px).max(0) as u32;",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-head-no-icon",
+  "file": "userland/capsule_settings/src/settings/ui/note_wrap.rs",
+  "old": "    let inset = m.sidebar_w + m.pane_pad_x * 2 + m.head_icon + m.head_icon_gap;",
+  "new": "    let inset = m.sidebar_w + m.pane_pad_x * 2;",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-head-painted-unwrapped",
+  "file": "userland/capsule_settings/src/settings/ui/page_head.rs",
+  "old": "    lines_at(subtitle(section), room, m.subtitle_px, |line| {",
+  "new": "    lines_at(subtitle(section), u32::MAX, m.subtitle_px, |line| {",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-head-walk-fixed",
+  "file": "userland/capsule_settings/src/settings/ui/walk.rs",
+  "old": "    let (m, head) = (metrics(), page_head_h(state.section, state.win_w));",
+  "new": "    let (m, head) = (metrics(), metrics().head_h);",
+  "test": "",
+  "args": [
+   "--test",
+   "cut_text"
+  ],
+  "crate": "userland/settings_screen_proofs"
+ },
+ {
+  "name": "settings-head-scroll-fixed",
+  "file": "userland/capsule_settings/src/settings/ui/walk_height.rs",
+  "old": "    let mut h = m.pane_pad_top + page_head_h(state.section, state.win_w);",
+  "new": "    let mut h = m.pane_pad_top + m.head_h;",
+  "test": "",
+  "args": [
+   "--test",
+   "screens"
   ],
   "crate": "userland/settings_screen_proofs"
  }

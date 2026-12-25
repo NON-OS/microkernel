@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The sidebar at every text size: no entry's label is cut. Each entry is
-//! painted with the toolkit watching its text (toolkit text/watch.rs), on the
-//! page it names and with every other page on show, on a 1080p canvas and
-//! on the 1024x768 canvas of a screen with no GPU, and the test fails on any
-//! line laid short with an ellipsis or drawn past its clip, naming it. Every
-//! entry also lies inside the sidebar and the window. Then the Accessibility
-//! page, whose entry is the widest, is held to goldens at the usual and the
-//! largest text. Its own binary: the scale, the Text size and the watch are
+//! The sidebar and every page's head at every text size: no entry's label,
+//! page title or subtitle is cut. Each is painted with the toolkit watching
+//! its text (toolkit text/watch.rs), the sidebar on every page, on a 1080p
+//! canvas and on the 1024x768 canvas of a screen with no GPU, and the test
+//! fails on any line laid short with an ellipsis or drawn past its clip,
+//! naming it. Every entry also lies inside the sidebar and the window, and
+//! every head inside the band the walker gives it. Then the Accessibility
+//! page, whose entry is the widest and whose subtitle wraps first, is held
+//! to goldens at the usual and the largest text. Its own binary: the scale, the Text size and the watch are
 //! the process's. SETUP_GOLDEN=update refreshes the frames.
 
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
@@ -47,7 +48,9 @@ use settings_screen_proofs::settings::section_text::nav;
 use settings_screen_proofs::settings::state::{state_new, State};
 use settings_screen_proofs::settings::ui::metrics::metrics;
 use settings_screen_proofs::settings::ui::nav_geom::{pitch, row_w, row_x, row_y};
-use settings_screen_proofs::settings::ui::sidebar;
+use settings_screen_proofs::settings::ui::note_wrap::page_head_h;
+use settings_screen_proofs::settings::ui::walk::{walk, Item};
+use settings_screen_proofs::settings::ui::{page_head, sidebar};
 
 use golden::check;
 use shot::Shot;
@@ -105,6 +108,41 @@ fn no_entry_is_cut_at_any_text_size() {
     assert!(lost.is_empty(), "{lost:#?}");
 }
 
+/// What the head of the page on show cut, painted alone in the pane, in the
+/// band the walker gives it, with the watch told that band is its panel.
+fn head_cuts(s: &State) -> Vec<(watch::Kind, String)> {
+    let mut band = None;
+    walk(s, |y, h, item| {
+        if let Item::Head = item {
+            band = Some((y, h));
+        }
+    });
+    let (y, h) = band.expect("every page has a head");
+    assert_eq!(h, page_head_h(s.section, s.win_w), "the walker's head band");
+    let w = s.win_w - metrics().sidebar_w;
+    let mut px = vec![0u32; (w * (y + h)) as usize];
+    let _ = watch::take();
+    watch::panel(Some([0, i64::from(y), i64::from(w), i64::from(y + h)]));
+    let fb = &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: y + h };
+    page_head::paint(fb, s.section, y as i32);
+    watch::panel(None);
+    watch::take()
+}
+
+fn no_head_is_cut_at_any_text_size() {
+    let mut lost = Vec::new();
+    for (dw, dh) in CANVASES {
+        for step in 0..text_scale::step_count() {
+            for on in SECTIONS {
+                let s = window(dw, dh, step, on);
+                let at = format!("{dw}x{dh}, text step {step}, {}", nav(on));
+                lost.extend(head_cuts(&s).into_iter().map(|c| format!("{at}: {c:?}")));
+            }
+        }
+    }
+    assert!(lost.is_empty(), "{lost:#?}");
+}
+
 /// The watch sees a cut label: a sidebar narrower than its widest entry is
 /// caught, so the test above cannot pass by watching nothing.
 fn the_watch_sees_a_cut_label() {
@@ -127,8 +165,9 @@ fn shot(s: &State) -> Shot {
 }
 
 #[test]
-fn every_sidebar_entry_is_whole_and_matches_its_goldens() {
+fn every_entry_and_page_head_is_whole_and_matches_its_goldens() {
     no_entry_is_cut_at_any_text_size();
+    no_head_is_cut_at_any_text_size();
     the_watch_sees_a_cut_label();
     let largest = text_scale::step_count() - 1;
     for (name, step) in [("settings_sidebar_usual", 1), ("settings_sidebar_largest", largest)] {
