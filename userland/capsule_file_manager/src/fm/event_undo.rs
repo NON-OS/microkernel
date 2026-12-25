@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::clients::vfs::{chmod, rename, rmdir, unlink};
 use nonos_app_skeleton::EventOutcome;
 
+use super::disk::{Disk, Vfs};
+use super::full_words::Refusals;
 use super::perms::{MODE_RO, MODE_RW};
 use super::refresh::refresh;
 use super::state::State;
@@ -26,39 +27,40 @@ use super::undo::Op;
 /// a completed action, so this only has to run it and say whether the server
 /// accepted it -- a failure is reported, never papered over.
 pub fn undo(state: &mut State) -> EventOutcome {
-    let Some(op) = state.undo.pop() else {
+    if state.undo.is_empty() {
         state.status = b"nothing to undo";
         return EventOutcome::Repaint;
-    };
-    let (done, tried) = reverse(state.owner_pid, &op);
+    }
+    let msg = undo_on(&mut Vfs(state.owner_pid), state);
     refresh(state);
-    state.status = match done {
-        n if n == tried => b"undone",
-        0 => b"that could not be undone",
-        _ => b"undo: some could not be put back",
-    };
+    state.status = msg;
     EventOutcome::Repaint
 }
 
-/// Put `op` back; how many single steps took, of how many.
-fn reverse(pid: u32, op: &Op) -> (usize, usize) {
+/// Put the last recorded action back on `disk`: what the status then says.
+pub fn undo_on(disk: &mut impl Disk, state: &mut State) -> &'static [u8] {
+    let Some(op) = state.undo.pop() else { return b"nothing to undo" };
+    let mut met = Refusals::default();
+    reverse(disk, &op, &mut met);
+    met.words(b"undone", b"undo: some could not be put back", b"that could not be undone")
+}
+
+/// Put `op` back, each single step counted in `met`.
+fn reverse(disk: &mut impl Disk, op: &Op, met: &mut Refusals) {
     let done = match op {
         Op::Rename { from, to } => {
-            rename(pid, from.trim_end_matches('/').as_bytes(), to.as_bytes())
+            disk.rename(from.trim_end_matches('/').as_bytes(), to.as_bytes())
         }
-        Op::Rmdir { path } => rmdir(pid, path.trim_end_matches('/').as_bytes(), true),
-        Op::Unlink { path } => unlink(pid, path.as_bytes()),
+        Op::Rmdir { path } => disk.rmdir(path.trim_end_matches('/').as_bytes(), true),
+        Op::Unlink { path } => disk.unlink(path.as_bytes()),
         Op::Chmod { path, writable } => {
             let mode = if *writable { MODE_RW } else { MODE_RO };
-            chmod(pid, path.trim_end_matches('/').as_bytes(), mode)
+            disk.chmod(path.trim_end_matches('/').as_bytes(), mode)
         }
         Op::Batch(ops) => {
-            return ops
-                .iter()
-                .rev()
-                .map(|o| reverse(pid, o))
-                .fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
+            ops.iter().rev().for_each(|o| reverse(disk, o, met));
+            return;
         }
     };
-    (usize::from(done.is_ok()), 1)
+    met.note(done);
 }

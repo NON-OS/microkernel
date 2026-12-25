@@ -29,6 +29,8 @@ pub mod clipboard;
 pub mod clipboard_paste;
 #[path = "../../../capsule_file_manager/src/fm/crumbs.rs"]
 pub mod crumbs;
+#[path = "../../../capsule_file_manager/src/fm/disk.rs"]
+pub mod disk;
 #[path = "../../../capsule_file_manager/src/fm/duplicate.rs"]
 pub mod duplicate;
 #[path = "../../../capsule_file_manager/src/fm/entries.rs"]

@@ -17,7 +17,7 @@
 //! The NØNOS Drive's space as Files says it: the free space first and
 //! plainly once the vfs sends its budget, "Full" when none is left with the
 //! bar at its end, the file-slot line kept for a vfs that sends no budget,
-//! and every write the store refuses for room said as the drive being full.
+//! and every write the store refuses for room said as the disk being full.
 
 use files_screen_proofs::fm::full_words::{no_space, said, FULL, SOME_FULL};
 use files_screen_proofs::fm::home_stor_text::detail;
@@ -67,17 +67,16 @@ fn free_past_the_budget_never_reads_as_more_than_empty() {
 }
 
 #[test]
-fn a_write_refused_for_room_says_the_drive_is_full() {
+fn a_write_refused_for_room_says_the_disk_is_full() {
     assert_eq!(errmsg(-28), NO_SPACE);
     assert!(no_space(errmsg(-28)));
     assert_eq!(said(errmsg(-28)), FULL);
     assert_eq!(said(errmsg(-2)), b"not found", "any other refusal is said as it was");
     assert!(!no_space(errmsg(-19)));
+    assert!(FULL.starts_with(b"The disk is full"));
     for words in [FULL, SOME_FULL] {
         let text = core::str::from_utf8(words).unwrap();
-        assert!(
-            text.contains("NØNOS Drive is full") && text.ends_with("delete files to make room"),
-            "{text}"
-        );
+        assert!(text.to_lowercase().contains("the disk is full"), "{text}");
+        assert!(text.ends_with("delete files to make room"), "{text}");
     }
 }

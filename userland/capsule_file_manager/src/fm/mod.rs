@@ -20,6 +20,7 @@ mod chip;
 mod clipboard;
 mod clipboard_paste;
 mod crumbs;
+mod disk;
 mod duplicate;
 mod entries;
 mod event;
