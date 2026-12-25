@@ -109,6 +109,7 @@ work, but no recorded booted run says so yet.
 | Be told "No sound device" on a machine with none, on the bar too | not booted |
 | Hear a sound play through from its first moment on HD Audio, and USB audio play on while one processor is busy | not booted |
 | Be told at boot, on a machine whose firmware gives no interrupt table that reads, what that means, and that Power Off in the menu turns the machine off | not booted |
+| Read in the kernel log, with `log` in the Terminal, each processor the firmware turned off, and when the firmware names fewer processors than the chip has, so you know why fewer run | not booted |
 | Read and write virtio, NVMe and SATA disks | not booted |
 | Pull out a USB mouse or tablet in the middle of a drag, or while the system is busy, and have no button stay held | not booted |
 | Run the system on 64-bit Arm machines under emulation | not booted |
@@ -154,6 +155,7 @@ test image ([what still needs a booted run](booted-run-list.md)).
 | Parsers of untrusted bytes and device boundaries | 436 fuzz targets named in `fuzz/targets.json`, 408 of them fuzzed each night for 30 minutes and 28 left out of the nightly run ([the fuzz targets](../../../fuzz/README.md)) | not booted |
 | Hostile fonts and pictures | 109 broken or hostile TrueType, PNG, GIF, BMP and JPEG files through the toolkit on the host, each also cut at every length and with bytes changed, about 6000 inputs: none panics, a refused picture leaves only its placeholder, and refused font data draws as the built-in face | not booted |
 | Hostile USB devices | 43 broken or hostile USB configurations walked through the stick, keyboard, hub, camera, network and host controller drivers on the host: none panics or hangs, and the stick driver takes only the two sound sticks | not booted |
+| Starting programs until memory runs out | programs started as the kernel starts them, on one core and on eight, until its heap refuses one: each refusal is told to the program as out of memory, leaves the kernel as it was and keeps nothing, and a program that ends gives room for the next (`kernel_proofs` tests `spawning_until_refused_on_one_core_changes_nothing_and_leaks_nothing` and `spawning_until_refused_on_eight_cores_changes_nothing_and_leaks_nothing`) | not booted |
 | The kernel and 13 capsules built twice | from one clean checkout on one build machine, every file the same ([reproducibility](reproducibility.md)) | not booted |
 | 24 host crates built twice with their test programs, and 10 of them again after their changes | every file the same ([reproducibility](reproducibility.md)) | not booted |
 | The whole image built twice | not shown yet: the last two builds compared differed in 136 bytes, and both causes are fixed since but not built twice again ([reproducibility](reproducibility.md)) | not booted |
