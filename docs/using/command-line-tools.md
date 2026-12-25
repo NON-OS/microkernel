@@ -30,7 +30,7 @@ The tools are baked into the kernel image by the `nonos-tool-capsules` feature. 
 
 Type the name of the tool and its arguments, as in any shell. The Terminal looks the name up in its table of tools and asks the kernel to start the capsule `tool.<name>`.
 
-- `help` shows a `tools` row that names every installed tool.
+- `help` names every installed tool under its `tools` heading.
 - `help jsonxf` prints `an installed tool; run it with --help for its own options`.
 - `type jsonxf` prints `jsonxf is an installed tool, spawned as capsule tool.jsonxf`.
 - `--help` after the name of any tool prints all of its options.

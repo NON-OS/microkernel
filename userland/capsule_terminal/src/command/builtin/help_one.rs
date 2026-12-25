@@ -39,11 +39,11 @@ pub fn run(out: &mut Output<'_>, name: &[u8]) -> bool {
     let Some((_, usage, what)) = found else {
         return unknown(out, name);
     };
-    out.writeln(usage);
-    let mut line = [b' '; 118];
-    let n = 2 + what.len().min(line.len() - 2);
-    line[2..n].copy_from_slice(&what[..n - 2]);
-    out.writeln(&line[..n]);
+    // Broken between words to fit the screen, so it reads whole at any
+    // text size; a pipe or a file gets each as the one line it is.
+    let after_name = usage.iter().position(|&b| b == b' ').map_or(usage.len(), |i| i + 1);
+    out.writeln_words(usage, after_name);
+    out.writeln_words(&[&b"  "[..], what].concat(), 2);
     if name == b"qwen" {
         for more in super::qwen::HELP {
             out.writeln(more);
