@@ -50,6 +50,7 @@ pub fn took(state: &mut State, on: bool) {
         store_value(state, Field::WifiRadio, FieldValue::Bool(false));
         store_value(state, Field::BluetoothRadio, FieldValue::Bool(false));
         radio_switched_off(state);
+        state.bt.radio_went_off();
         return;
     }
     for field in [Field::WifiRadio, Field::BluetoothRadio] {

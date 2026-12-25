@@ -17,12 +17,16 @@
 //! The radio: whether the store has it on, the network it is on left, and
 //! the switch turned off. Off only stopped new scans and joins before, so a
 //! joined network stayed up while the card's badge said Off. Off now leaves
-//! that network too, and drops the list a join would be made from.
+//! that network too, and drops the list a join would be made from, the
+//! passphrase being typed for one (wiped), and a scan or join asked that no
+//! tick has run yet. One already out with the driver ends on its own.
 
 use super::super::cache::FieldValue;
 use super::super::cached_value::cached_value;
 use super::super::model::{State, WifiConnect, WifiScan};
 use super::answer::refuse_while_out;
+use super::pass::clear_passphrase;
+use super::pending::Pending;
 use super::status::refresh_wifi_status;
 use nonos_policy_proto::Field;
 
@@ -33,6 +37,10 @@ pub fn radio_switched_off(state: &mut State) {
     state.wifi_network_count = 0;
     state.wifi_cursor = 0;
     state.wifi_scan = WifiScan::Idle;
+    clear_passphrase(state);
+    if !state.wifi.pending.is_out() {
+        state.wifi.pending = Pending::Idle;
+    }
 }
 
 /// Leave the network the radio is associated with and clear its keys.

@@ -114,6 +114,16 @@ impl Panel {
         self.link.is_some_and(|l| l.has(flag))
     }
 
+    /// The Bluetooth switch went off: the radio is reset and the pairing it
+    /// was in the middle of is over, so the question it asked, the digits
+    /// typed for it and the wait on it go too. The next answer of the
+    /// service says what holds once the radio is back.
+    pub fn radio_went_off(&mut self) {
+        self.asked = Asked::None;
+        self.digits.clear();
+        (self.asked_from_ms, self.said_stuck) = (None, false);
+    }
+
     /// No Bluetooth to ask: no service running, or one that answers with no
     /// controller. The page looks again less and less often (absent.rs).
     pub fn nothing_there(&self) -> bool {

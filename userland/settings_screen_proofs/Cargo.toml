@@ -58,3 +58,7 @@ name = "radio_text"
 path = "tests/radio_text/main.rs"
 
 [workspace]
+
+[[test]]
+name = "radio_toggle"
+path = "tests/radio_toggle/main.rs"
