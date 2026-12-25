@@ -28,20 +28,27 @@ pub(super) fn area_mean(
 ) -> Option<(u32, u32, u32, u32)> {
     let sy_last = core::cmp::min((y1f - 1) >> 16, sh as u64 - 1);
     let sx_last = core::cmp::min((x1f - 1) >> 16, sw as u64 - 1);
-    let (mut sr, mut sg, mut sb, mut sa, mut wsum) = (0u64, 0u64, 0u64, 0u64, 0u64);
-    for syy in (y0f >> 16)..=sy_last {
-        let wy = core::cmp::min(y1f, (syy + 1) << 16) - core::cmp::max(y0f, syy << 16);
-        let bse = (syy as usize * sw as usize) * 4;
-        for sxx in (x0f >> 16)..=sx_last {
-            let wx = core::cmp::min(x1f, (sxx + 1) << 16) - core::cmp::max(x0f, sxx << 16);
-            let w = wx * wy;
+    let wx = |sxx: u64| core::cmp::min(x1f, (sxx + 1) << 16) - core::cmp::max(x0f, sxx << 16);
+    let wy = |syy: u64| core::cmp::min(y1f, (syy + 1) << 16) - core::cmp::max(y0f, syy << 16);
+    let (xs, ys) = ((x0f >> 16)..=sx_last, (y0f >> 16)..=sy_last);
+    // Every weight is a column's times a row's, so their sum is the sum of
+    // the one times the sum of the other; a clear pixel adds nothing else,
+    // and is passed over.
+    let wsum = xs.clone().map(wx).sum::<u64>() * ys.clone().map(wy).sum::<u64>();
+    let (mut sr, mut sg, mut sb, mut sa) = (0u64, 0u64, 0u64, 0u64);
+    for syy in ys {
+        let (wy, bse) = (wy(syy), (syy as usize * sw as usize) * 4);
+        for sxx in xs.clone() {
             let i = bse + sxx as usize * 4;
             let a = rgba[i + 3] as u64;
-            sr += rgba[i] as u64 * a * w;
-            sg += rgba[i + 1] as u64 * a * w;
-            sb += rgba[i + 2] as u64 * a * w;
-            sa += a * w;
-            wsum += w;
+            if a == 0 {
+                continue;
+            }
+            let aw = a * wx(sxx) * wy;
+            sr += rgba[i] as u64 * aw;
+            sg += rgba[i + 1] as u64 * aw;
+            sb += rgba[i + 2] as u64 * aw;
+            sa += aw;
         }
     }
     if wsum == 0 || sa == 0 {

@@ -16,7 +16,9 @@ tools/app-start/run.sh --count         # instructions, under callgrind
 A start on the host leaves out what only a booted system does: loading the
 capsule and its first message from the compositor. It holds what the app
 itself does before its first frame: its state, its fonts, its art and the
-paint.
+paint. The desktop is timed the same way: the shell's context built as its
+setup builds it after login, and its first frame painted whole at 1920x1080
+([`start_time.rs`](../../userland/desktop_screen_proofs/tests/start_time.rs#L17 "desktop")).
 
 ## Before and after
 
@@ -36,6 +38,29 @@ Each is the instructions of one start, in millions, from `--count`.
 | Markdown viewer | 2.0 | 1.9 | -8% |
 | Editor | 14.0 | 13.3 | -5% |
 | Image viewer | 1.8 | 1.7 | -4% |
+
+## The desktop after login
+
+The shell's start to its first frame, on one core, the median of seven
+runs of each build in turn (microseconds), and the instructions of all 15
+starts of one run, in millions, without the test's own two screen buffers:
+
+| | cold | warm | instructions |
+|---|---|---|---|
+| before | 5702 | 6252 | 616 |
+| after | 3482 | 2219 | 426 |
+
+The first frame is painted before the shell's surfaces are registered with
+the compositor, so on a single backing each, and a frame drawn on a single
+backing was drawn on a frame the size of the screen made and zeroed on the
+heap, then copied over, to keep a composite from reading it half drawn. No
+composite reads a surface not yet registered: such a frame is now drawn in
+place ([`frame.rs`](../../userland/capsule_desktop_shell/src/render/chrome/frame.rs#L70 "in place")),
+and no heap frame is made at all (a test holds it). The next step was the
+NØNOS mark in the bar, scaled once from its 512x556 source for the first
+frame: its mean now passes over clear pixels and weighs each column once
+([`blit_mean.rs`](../../userland/capsule_desktop_shell/src/render/blit_mean.rs#L31 "mean")).
+The same pixels, every golden of the desktop unchanged.
 
 Wall time, warm median in microseconds. The host is shared, so a figure
 can move by a fifth between runs of the same build.

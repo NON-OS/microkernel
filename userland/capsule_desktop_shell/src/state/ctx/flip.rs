@@ -37,6 +37,13 @@ impl Flip {
         Flip { va: [va, va], handle: [0, 0], shown: 0 }
     }
 
+    /// Whether no backing of the surface is registered with the compositor
+    /// yet, as in setup and a reshape before the first frame is shown:
+    /// nothing reads it, so a frame may be drawn on it in place.
+    pub fn unseen(&self) -> bool {
+        self.handle == [0, 0]
+    }
+
     /// Whether frames are finished off screen and flipped in.
     pub fn flips(&self) -> bool {
         self.handle[0] != 0 && self.handle[1] != 0 && self.va[0] != self.va[1]
