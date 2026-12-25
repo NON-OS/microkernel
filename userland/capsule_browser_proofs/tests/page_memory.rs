@@ -22,7 +22,7 @@
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 
 use capsule_browser_proofs::browser::css::{collect_css, CssCache};
 use capsule_browser_proofs::browser::dom::{self, Dom};
@@ -129,7 +129,7 @@ fn answer(kind: &str, body: &str) -> Vec<u8> {
 
 #[test]
 fn the_fetch_hosts_pages_are_shown_or_refused_before_they_outgrow_the_heap() {
-    let _one = ONE.lock().unwrap();
+    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
     let source = include_str!("../../../tools/nonos_qemu/fetch_host.py");
     assert!(source.contains(&format!("PAGE = b{PLAIN:?}")));
     assert!(source.contains("LARGE_PAGE_BYTES = 3_500_000"));
@@ -201,7 +201,7 @@ fn shapes(bytes: usize) -> Vec<(&'static str, String)> {
 
 #[test]
 fn the_estimate_is_never_short_and_never_far_over() {
-    let _one = ONE.lock().unwrap();
+    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
     for bytes in [32 << 10, 256 << 10] {
         for (shape, html) in shapes(bytes) {
             let d = dom::parse(html.as_bytes());
@@ -220,6 +220,7 @@ fn the_estimate_is_never_short_and_never_far_over() {
 
 #[test]
 fn a_script_or_a_style_sheet_is_not_counted_as_words() {
+    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
     let d = dom::parse(b"<p>one two</p><script>a b c d</script><style>p { x: y }</style>");
     assert_eq!(counts(&d).1, 2);
 }
@@ -229,7 +230,7 @@ fn a_script_or_a_style_sheet_is_not_counted_as_words() {
  * large page, 166 MB at the peak where 120 MB is enough. */
 #[test]
 fn the_display_list_shown_goes_before_the_next_is_laid_out() {
-    let _one = ONE.lock().unwrap();
+    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
     let d = dom::parse(large_page(256 << 10).as_bytes());
     let (mut cache, mut shown) = (None, None);
     relayout(&d, &mut cache, &mut shown, 1);
@@ -256,6 +257,8 @@ fn the_display_list_shown_goes_before_the_next_is_laid_out() {
  * for its size, cannot stand in for it. */
 #[test]
 fn the_boot_row_waits_for_the_dense_pages_own_refusal() {
+    /* It parses a page too: its allocations would count in another's. */
+    let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
     let host = include_str!("../../../tools/nonos_qemu/fetch_host.py");
     assert!(host.contains("DENSE_PAGE_BYTES = 524_288\n"));
     assert!(host.contains("return b\"text/html\", large_page(DENSE_PAGE_BYTES)"));
