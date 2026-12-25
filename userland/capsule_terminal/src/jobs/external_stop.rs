@@ -32,6 +32,7 @@ pub(super) fn stop_external(
     mut boxed: Option<&mut BoxHold>,
     out: &mut Output<'_>,
     leave_modes: bool,
+    said: &[u8],
 ) -> JobProgress {
     /* Stopped already, its report kept for the shell's screen. */
     if let Some(progress) = super::box_wait::waiting(boxed.as_deref_mut(), out, leave_modes) {
@@ -44,6 +45,6 @@ pub(super) fn stop_external(
     if let Some(capture) = capture {
         capture.interrupted(out);
     }
-    out.writeln(b"interrupted");
+    out.writeln(said);
     super::box_wait::stopped(boxed, out, leave_modes)
 }
