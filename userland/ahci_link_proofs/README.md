@@ -6,7 +6,7 @@ mirrors the module paths of the driver, so `cargo test` runs the code that boots
 
 ## What it proves
 
-162 `#[test]` functions over the decisions of the driver, its open path, its
+184 `#[test]` functions over the decisions of the driver, its open path, its
 command path and a port hand-back:
 
 - the SATA link-up predicates and the ATA disk signature (`sig_tests`, `tests`);
@@ -34,7 +34,11 @@ command path and a port hand-back:
   each failure gets (the ATA status only for the error of the disk), the time a
   request may take against the 35 s wait of the kernel, and recovery by cause
   (`model::tests`, `engine::cause_tests`, `engine::recover_cause_tests`,
-  `engine::comreset_tests`);
+  `engine::comreset_tests`); and 600 ports drawn at random with those faults
+  at once, six requests each, every one answered inside the 35 s with a
+  status a client can read, nothing issued on a wedged port, and a read
+  answered Ok holding its own sectors where the HBA counts honestly
+  (`model::tests::hostile_drive`; the slowest took 34.0 s);
 - which ports the mapped ABAR window reaches, which ports a sparse PI names,
   which hold a talking device in any link power state, the spin-up bits, and
   what the HBA reset must give back of CAP and PI (`window_tests`,
