@@ -115,7 +115,7 @@ fn wrapped_rows_fit_at_every_text_size() {
             let mut note = ValBuf::new();
             net_lines::note(&s, i, &mut note);
             let name = net_lines::name(&s, i);
-            let (names, notes) = net_lines::lines(name, note.as_str(), col.w);
+            let (names, notes) = net_lines::lines(&name, note.as_str(), col.w);
             let rejoined: String = names.iter().map(|&(a, b)| &name[a..b]).collect();
             assert_eq!(rejoined.replace(' ', ""), name.replace(' ', ""), "step {step}");
             for (a, b) in names.iter().copied() {

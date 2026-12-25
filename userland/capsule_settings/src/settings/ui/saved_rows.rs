@@ -13,7 +13,6 @@ use nonos_wifi_client::SavedError;
 
 use crate::settings::state::State;
 
-use super::bytes::as_str;
 use super::control_geom::right_edge;
 use super::hover_look::look;
 use super::metrics::metrics;
@@ -42,7 +41,8 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at:
     let note = if net.secured { "Passphrase sealed" } else { "Open network" };
     let (joined, px) = (w.joined() == Some(net.ssid()), metrics().body_px);
     let room = if joined { text::width("Connected", px) } else { 0 };
-    let line = Row::new(as_str(net.ssid())).note(note).trailing(room).state(look);
+    let name = super::net_lines::shown(net.ssid());
+    let line = Row::new(name.as_str()).note(note).trailing(room).state(look);
     line.draw(&mut Scrolled::new(fb, scroll), at);
     if joined {
         let top = text::centre_top(0, at.h, px) + at.y as i32 - scroll as i32;

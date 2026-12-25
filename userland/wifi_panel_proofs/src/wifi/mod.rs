@@ -7,6 +7,8 @@
 pub mod join_wire;
 #[path = "../../../nonos_wifi_client/src/network.rs"]
 pub mod network;
+#[path = "../../../nonos_wifi_client/src/shown.rs"]
+pub mod shown;
 #[path = "../../../nonos_wifi_client/src/wire.rs"]
 pub mod wire;
 
