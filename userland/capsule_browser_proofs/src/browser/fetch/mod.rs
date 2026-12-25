@@ -74,6 +74,11 @@ pub mod tls_reason;
 pub mod types;
 #[path = "../../../../capsule_browser/src/browser/fetch/unsupported_content.rs"]
 pub mod unsupported_content;
+#[cfg(test)]
+#[path = "../../../../capsule_browser/src/browser/fetch/webfont_shim.rs"]
+mod webfont_shim;
+#[cfg(test)]
+mod webfont_shim_tests;
 #[path = "../../../../capsule_browser/src/browser/fetch/wire.rs"]
 pub mod wire;
 #[path = "../../../../capsule_browser/src/browser/fetch/words.rs"]
