@@ -18,6 +18,7 @@ use crate::settings::schema::blocks_for;
 use crate::settings::state::State;
 
 use super::metrics::metrics;
+use super::note_wrap::page_head_h;
 use super::walk_list::list_of;
 use super::walk_metrics::{block_h, head_h, row_h};
 
@@ -39,10 +40,10 @@ pub enum Item {
 /// The one place section geometry is defined. The painter and the hit test both
 /// walk it, so a click can never land on pixels a different formula drew.
 pub fn walk<F: FnMut(u32, u32, Item)>(state: &State, mut f: F) {
-    let m = metrics();
+    let (m, head) = (metrics(), page_head_h(state.section, state.win_w));
     let mut y = m.pane_pad_top;
-    f(y, m.head_h, Item::Head);
-    y += m.head_h;
+    f(y, head, Item::Head);
+    y += head;
     for (bi, b) in blocks_for(state.section).iter().enumerate() {
         let bh = block_h(state, b);
         f(y, bh, Item::Card(bi));
