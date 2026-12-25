@@ -1,7 +1,7 @@
 # Privacy in 0.9.4: what NØNOS sends and stores
 
-What the browser, the name service and Wi-Fi send over the network and
-keep on disk, line by line. Each line is held by the test it names, under
+What the browser, a network join, the name service, Tor, Nym and Wi-Fi
+send over the network and keep on disk, line by line. Each line is held by the test it names, under
 `userland/`, on main. Every test here runs on a host machine: none of it
 is booted yet, so each line reads not booted until a booted run shows it
 ([what still needs a booted run](booted-run-list.md)).
@@ -52,6 +52,24 @@ out, even where the code may already do it.
 | A `.onion` name never goes to a resolver | `dns_proofs/src/tests/onion.rs::an_onion_name_is_nxdomain_with_no_query_sent` | not booted |
 | A page on Tor asks no resolver | `capsule_browser_proofs/src/fetch_proofs/dns_words_tests.rs::a_page_on_tor_asks_no_resolver_whatever_one_would_say` | not booted |
 | A failed lookup is asked once, of the name service only, and never handed to another resolver | `capsule_browser_proofs/src/fetch_proofs/dns_words_tests.rs::each_failure_is_said_as_itself_after_one_ask_of_net_dns` | not booted |
+
+## Tor and Nym
+
+Tor and Nym start at every boot, not when a person first chooses them:
+init starts both transports in every image that carries them
+(`src/userspace/init/spawn_plan/network/spawn.rs`), before any app asks.
+No host test holds this; the test-image row `route-capture`
+(`tools/nonos_test_image/rows.toml`) expects, on a fresh boot, the Nym
+gateway bound and Tor up, and it has not run on a booted image yet. Starting
+them only when needed waits for a ruling and a landed commit.
+
+| What the test shows | Test | Booted |
+|---|---|---|
+| On the Nym route, a name reaches the exit as the name it was asked by, not resolved first | `capsule_socks5_proofs/src/name_route_tests.rs::a_name_reaches_the_exit_as_the_name_it_was_asked_by` | not booted |
+| The Nym route never asks the name service | `capsule_socks5_proofs/src/name_route_tests.rs::the_nym_path_never_asks_the_name_service` | not booted |
+| No anonymous route (the SOCKS front end, Nym, Tor) asks the local resolver | `capsule_socks5_proofs/tests/quiet_paths.rs::no_anonymous_route_asks_the_local_resolver` | not booted |
+| No anonymous route keeps anything on disk or in the event log | `capsule_socks5_proofs/tests/quiet_paths.rs::no_anonymous_route_keeps_anything_on_disk` | not booted |
+| The only fixed addresses on those routes are the directory authorities of Tor, the Nym API and the first nodes Nym starts from | `capsule_socks5_proofs/tests/quiet_paths.rs::the_only_fixed_addresses_are_the_networks_own_directories_and_first_hops` | not booted |
 
 ## Wi-Fi
 
