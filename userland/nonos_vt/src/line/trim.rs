@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What of a line is text, and dropping the rest when it leaves the screen.
+//! What of a line is text, and dropping the rest when it leaves the screen,
+//! or copying it without.
 
 use super::Line;
 
@@ -36,6 +37,20 @@ impl Line {
              * keeps the whole width it was made with.
              */
             self.cells.shrink_to_fit();
+        }
+    }
+
+    /// The line as it goes to the scrollback, copied with no more room
+    /// than it keeps: its text, or the whole width when it wrapped. The
+    /// same as a copy then `trim`, without the copy at the screen's width
+    /// and the second one that gives it back.
+    pub fn kept(&self) -> Line {
+        let n = if self.wrapped { self.cells.len() } else { self.content_len() };
+        Line {
+            cells: self.cells[..n].to_vec(),
+            wrapped: self.wrapped,
+            size: self.size,
+            marks: self.marks.clone(),
         }
     }
 }
