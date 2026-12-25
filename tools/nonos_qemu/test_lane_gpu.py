@@ -39,6 +39,16 @@ class GpuLanes(unittest.TestCase):
         with self.assertRaises(lanes.LaneError):
             lanes.plan(["gpu=bga", "vmware-svga"], "/d")
 
+    def test_the_no_display_lane_has_no_display_device(self):
+        plain = machine.devices("nat", "/s", None)
+        none = machine.devices("nat", "/s", None, lanes.plan(["gpu=none"], "/d").swaps)
+        self.assertEqual([a for a in plain if a not in none], [plain[1]])
+        self.assertEqual(len(plain) - len(none), 2, "the GPU and its -device go together")
+        self.assertTrue(plain[1].startswith("virtio-vga"))
+        self.assertFalse(any(m in a for a in none for m in ("vga", "ramfb", "svga", "bochs")), none)
+        with self.assertRaises(lanes.LaneError):
+            lanes.plan(["gpu=none", "gpu=gop-only"], "/d")
+
     def test_a_sized_virtio_lane_is_the_virtio_gpu_at_its_size(self):
         plain = machine.devices("nat", "/s", None)
         swapped = machine.devices("nat", "/s", None, lanes.plan(["gpu=virtio-1280x800"], "/d").swaps)

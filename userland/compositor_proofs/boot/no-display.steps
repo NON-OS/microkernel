@@ -1,0 +1,16 @@
+# A machine with no display at all, on one CPU and 256 MiB: no display
+# device of any kind (the gpu=none lane), so the firmware has no Graphics
+# Output Protocol and the loader hands over no framebuffer. Boot goes on
+# without it: the kernel says why there is no framebuffer, once
+# (src/kernel_core/init/framebuffer/no_fb.rs), the disk and the network
+# come up, and the compositor, which waits on for a display driver that
+# may answer late, says in plain words at 10 s that it found no display
+# and that what the machine says goes to the serial port
+# (compositor/src/wait_for_setup.rs). Its wait between asks sleeps, so the
+# one CPU stays with the services. The last wait is the window the console
+# is read for a panic in.
+until:[GOP] no framebuffer handed over:600
+until:[BLOCK] NONOS disk on :600
+until:[DISPLAY] No display found; using serial:300
+until:[NET-CORE] DHCP asking for a lease:600
+wait:30

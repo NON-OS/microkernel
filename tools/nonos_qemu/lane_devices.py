@@ -80,6 +80,10 @@ SWAPS = {
     "gpu=1024x768": ("gpu", "virtio-vga,vectors=0,edid=on,xres=1024,yres=768"),
     # No PCI display at all: The GOP of OVMF over ramfb, the boot framebuffer alone.
     "gpu=gop-only": ("gpu", "ramfb"),
+    # No display device at all, not even ramfb: the firmware has no Graphics
+    # Output Protocol, the loader hands over no framebuffer, and the machine
+    # is a server with no screen; what it says goes to the serial port.
+    "gpu=none": ("gpu", "none"),
     # The same virtio GPU with another preferred mode in its EDID, so a UI
     # change can be booted and screendumped at more than one screen size.
     **{f"gpu=virtio-{w}x{h}": ("gpu", f"virtio-vga,vectors=0,edid=on,xres={w},yres={h}") for w, h in SCREENS},

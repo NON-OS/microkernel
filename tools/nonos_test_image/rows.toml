@@ -171,6 +171,10 @@ steps = "userland/usb_msc_proofs/boot/usb-data-write-pull.steps"
 why = "a boot of its own in the kept mode with the data disk on USB (--usb-data --lane usb-data-pull), and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--usb-data --qemu-arg=--lane --qemu-arg=usb-data-pull --qemu-arg=--fresh, and read the console for panicked at"
 
 [[skip]]
+steps = "userland/compositor_proofs/boot/no-display.steps"
+why = "a boot of its own with no display device (--lane gpu=none) on one CPU and 256 MiB, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--smp --qemu-arg=1 --qemu-arg=--mem --qemu-arg=256M --qemu-arg=--lane --qemu-arg=gpu=none --qemu-arg=--fresh, and read the console for panicked at"
+
+[[skip]]
 steps = "userland/e1000_proofs/boot/nic-pull.steps"
 why = "a boot of its own on --lane nic=e1000 --lane nic-pull, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=e1000 --qemu-arg=--lane --qemu-arg=nic-pull beside iommu=intel"
 
