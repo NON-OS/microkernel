@@ -71,13 +71,34 @@ impl Load {
         let want = core::cmp::min(entry.len - done, MAX_READ_BYTES as u64) as usize;
         let span = sector_span(want);
         let lba = (entry.offset + done) / SECTOR_SIZE as u64;
-        let mut scratch = vec![0u8; span];
-        let began = nonos_libc::time::counter_now();
-        read_blocks(lba, &mut scratch)?;
-        if let Some(ns) = call_ns(began) {
+        let in_call = if want == span {
+            /*
+             * Whole sectors: read straight into the entry's data, sized for
+             * the whole entry above, so no scratch buffer is made, zeroed
+             * and copied from for every request. A read that fails leaves
+             * the data as it was before it.
+             */
+            let at = self.data.len();
+            self.data.resize(at + span, 0);
+            let began = nonos_libc::time::counter_now();
+            if let Err(e) = read_blocks(lba, &mut self.data[at..]) {
+                self.data.truncate(at);
+                return Err(e);
+            }
+            call_ns(began)
+        } else {
+            // The entry's last sectors, past its end: through a buffer, so
+            // the data never holds more than the entry.
+            let mut scratch = vec![0u8; span];
+            let began = nonos_libc::time::counter_now();
+            read_blocks(lba, &mut scratch)?;
+            let ns = call_ns(began);
+            self.data.extend_from_slice(&scratch[..want]);
+            ns
+        };
+        if let Some(ns) = in_call {
             self.rate.timed(ns);
         }
-        self.data.extend_from_slice(&scratch[..want]);
         self.rate.read(span as u64);
         Ok(())
     }
