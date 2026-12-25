@@ -29,6 +29,9 @@ built, and written and reviewed. None of them is passed.
 
 The carrier board is outside 0.9.4.
 
+The steps from a green main to the publish, each with its command or who
+does it, are in [the release checklist](release-checklist.md).
+
 Areas: **kernel** (kernel core, capabilities, IPC, the thought, boot chain,
 formal), **engine** (Tide, CPU kernels, agents, the Mesh, the agent loop of the
 bot), **desktop** (the City, design system, applications, browser, Tor and
