@@ -20,6 +20,7 @@ mod band_tests;
 mod bg_layer_tests;
 mod blit_tests;
 mod block_in_inline_tests;
+mod bookmark_keep_tests;
 mod bookmark_tests;
 mod canvas_tests;
 mod cascade_proofs;

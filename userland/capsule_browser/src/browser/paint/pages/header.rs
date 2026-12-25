@@ -55,10 +55,20 @@ pub fn paint(
 fn heading(shell: &Shell, tabs: usize) -> (&'static str, String) {
     match shell.page {
         Page::Tabs => ("Tabs", format!("{} open in this window", tabs)),
-        Page::Bookmarks => ("Bookmarks", format!("{} saved", shell.bookmarks.len())),
+        Page::Bookmarks => ("Bookmarks", bookmarks_note(shell.bookmarks.len(), shell.keeping)),
         Page::Downloads => ("Downloads", String::from(downloads_note(shell.keeping))),
         Page::Sites => (site_data::TITLE, String::from(site_data::NOTE)),
         _ => ("History", String::from("Pages visited this session. History clears at shutdown")),
+    }
+}
+
+/// The line under the Bookmarks title: how many are saved, and on a boot
+/// that keeps nothing, that they go when the computer shuts down. A boot
+/// that would not say is not told it keeps nothing.
+pub fn bookmarks_note(n: usize, keeping: Option<bool>) -> String {
+    match keeping {
+        Some(false) => format!("{n} saved until shutdown: this boot keeps nothing on disk"),
+        _ => format!("{n} saved"),
     }
 }
 
