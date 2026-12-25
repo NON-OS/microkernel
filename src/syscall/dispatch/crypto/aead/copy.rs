@@ -47,7 +47,11 @@ pub(super) fn read_vec(ptr: u64, len: u64, max_len: usize) -> Result<Vec<u8>, Sy
     validate_user_read(ptr, len).map_err(|_| errno(14))?;
     let mut out = take_buffer(len).map_err(|_| errno(12))?;
     out.resize(len, 0u8);
-    copy_from_user(ptr, &mut out).map_err(|_| errno(14))?;
+    if copy_from_user(ptr, &mut out).is_err() {
+        // What a fault left copied in is wiped before the refusal.
+        crate::crypto::secure_zero(&mut out);
+        return Err(errno(14));
+    }
     Ok(out)
 }
 

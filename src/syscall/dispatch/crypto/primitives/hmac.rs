@@ -39,15 +39,22 @@ pub fn handle_hmac_sha256(
     if let Err(e) = require_capability(Capability::Crypto) {
         return e;
     }
-    let key = match read_optional(key_ptr, key_len, MAX_KEY) {
+    let mut key = match read_optional(key_ptr, key_len, MAX_KEY) {
         Ok(v) => v,
         Err(e) => return e,
     };
+    let done = tag_with(&key, data_ptr, data_len, out_ptr);
+    // The key is wiped in this frame on every way out of the tag.
+    crate::crypto::secure_zero(&mut key);
+    done
+}
+
+fn tag_with(key: &[u8], data_ptr: u64, data_len: u64, out_ptr: u64) -> SyscallResult {
     let data = match read_optional(data_ptr, data_len, MAX_DATA) {
         Ok(v) => v,
         Err(e) => return e,
     };
-    match client::hmac_sha256(&key, &data) {
+    match client::hmac_sha256(key, &data) {
         Ok(mut out) => {
             let done = copy::write(out_ptr, &out);
             // The tag is wiped in this frame once it is handed on, or refused.
