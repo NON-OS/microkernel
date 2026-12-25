@@ -266,8 +266,8 @@ fn only_two_files_are_written_and_each_through_the_persist_gate() {
         }
     }
     writers.sort();
-    assert_eq!(writers, ["browser/shell/save_dl.rs", "browser/shell/store/save.rs"]);
+    assert_eq!(writers, ["browser/shell/save_vfs.rs", "browser/shell/store/save.rs"]);
     assert!(source("shell/store/paths.rs")
         .contains("pub const STATE: &[u8] = b\"/home/.browser/state.bin\";"));
-    assert!(source("shell/save_dl.rs").contains("const DIR: &str = \"/home/Downloads\";"));
+    assert!(source("shell/save_vfs.rs").contains("const DIR: &str = \"/home/Downloads\";"));
 }

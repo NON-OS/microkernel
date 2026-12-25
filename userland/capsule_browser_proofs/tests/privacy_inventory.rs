@@ -78,12 +78,12 @@ fn only_the_person_s_own_record_and_their_downloads_are_written() {
     for call in ["vfs::write_file(", "vfs::write_new(", "vfs::persist(", "vfs::mkdir("] {
         let allowed: &[&str] = match call {
             "vfs::write_file(" => &["browser/shell/store/save.rs"],
-            "vfs::write_new(" => &["browser/shell/save_dl.rs"],
-            _ => &["browser/shell/store/save.rs", "browser/shell/save_dl.rs"],
+            "vfs::write_new(" => &["browser/shell/save_vfs.rs"],
+            _ => &["browser/shell/store/save.rs", "browser/shell/save_vfs.rs"],
         };
         only(call, allowed);
     }
-    only("save_dl::save(", &["browser/app/dl_save.rs"]);
+    only("save_vfs::save(", &["browser/app/dl_save.rs"]);
     let codec = include_str!("../../capsule_browser/src/browser/shell/store/codec.rs");
     let at = codec.find("pub struct Persisted {").expect("the record");
     let fields: Vec<&str> = codec[at..]

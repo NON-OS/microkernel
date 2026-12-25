@@ -14,68 +14,64 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::format;
+//! Saving a download into the Downloads folder, the steps alone: the folder
+//! is a `Folder`, the file server's in the capsule (save_vfs.rs), so the
+//! proofs walk every path a save can take against a folder of their own.
+
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_app_skeleton::clients::vfs;
-use nonos_libc::mk_getpid;
-
 use super::dl_name::unique_name;
-use super::dl_words::{unkept, OFFLINE};
-use super::store::gate;
+use super::dl_words::unkept;
 use super::types::Kept;
 
-const DIR: &str = "/home/Downloads";
-/* Names tried when another writer takes each free one first. */
-const TRIES: usize = 4;
+/// Names tried when another writer takes each free one first.
+pub const TRIES: usize = 4;
+/// The refusal of a save that found every name it tried taken.
+pub const ALL_TAKEN: &str = "already exists";
 
-/// Writes `body` into the Downloads folder under `name`, or under the first
-/// free `name (N)` when that is taken. Returns the name it was saved as,
-/// and whether the disk keeps it or this boot alone does.
+/// The folder a download is saved into.
+pub trait Folder {
+    /// Ready to take a file: there, and its server answering.
+    fn ready(&mut self) -> Result<(), &'static str>;
+    /// The names of what the folder holds now.
+    fn names(&mut self) -> Result<Vec<String>, &'static str>;
+    /// Write `body` as a new file `name`, all of it or none: false when
+    /// a file of that name is there already. A write that fails part way
+    /// leaves no file.
+    fn write_new(&mut self, name: &str, body: &[u8]) -> Result<bool, &'static str>;
+    /// Keep the file `name` past this boot.
+    fn keep(&mut self, name: &str) -> Result<(), &'static str>;
+    /// Take the file `name` away again.
+    fn remove(&mut self, name: &str);
+}
+
+/// Writes `body` into `folder` under `name`, or under the first free
+/// `name (N)` when that is taken. Returns the name it was saved as, and
+/// whether the disk keeps it or this boot alone does.
 /// A save refused part way leaves no file: a write that fails removes what
 /// it made, and a disk with no room removes the copy in memory as well.
-pub fn save(name: &str, body: &[u8]) -> Result<(String, Kept), &'static str> {
-    let pid = mk_getpid();
-    if !gate::live() || pid == 0 {
-        return Err(OFFLINE);
-    }
-    if let Err(err) = vfs::mkdir(pid, DIR.as_bytes()) {
-        gate::note(err);
-    }
-    if !gate::live() {
-        return Err(OFFLINE);
-    }
-    let prefix = format!("{}/", DIR);
-    let listed = vfs::list_paths(pid, prefix.as_bytes()).map_err(note)?;
-    let mut taken: Vec<String> = listed
-        .iter()
-        .filter_map(|p| p.strip_prefix(prefix.as_str()))
-        .map(|rest| String::from(rest.split('/').next().unwrap_or("")))
-        .collect();
+pub fn save_in<F: Folder>(
+    folder: &mut F,
+    name: &str,
+    body: &[u8],
+) -> Result<(String, Kept), &'static str> {
+    folder.ready()?;
+    let mut taken = folder.names()?;
     for _ in 0..TRIES {
         let file = unique_name(&taken, name);
-        let path = format!("{}{}", prefix, file);
-        if !vfs::write_new(pid, path.as_bytes(), body).map_err(note)? {
+        if !folder.write_new(&file, body)? {
             taken.push(file);
             continue;
         }
-        let kept = vfs::persist(pid, path.as_bytes());
-        if let Err(err) = kept {
-            gate::note(err);
-        }
+        let kept = folder.keep(&file);
         if let Some(err) = unkept(kept) {
-            let _ = vfs::unlink(pid, path.as_bytes());
+            folder.remove(&file);
             return Err(err);
         }
         /* A keep refused for any other cause (a boot that keeps nothing, no
          * disk) leaves the file in memory until the computer shuts down. */
         return Ok((file, if kept.is_ok() { Kept::Disk } else { Kept::ThisBoot }));
     }
-    Err("already exists")
-}
-
-fn note(err: &'static str) -> &'static str {
-    gate::note(err);
-    err
+    Err(ALL_TAKEN)
 }
