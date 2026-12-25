@@ -115,6 +115,11 @@ this page yet.
 - An app can be sent through Nym or Tor on its own, but not set to Direct or
   switched off on its own; every other app takes the network chosen at setup
   or in Settings ([network for each app](../../using/settings-general-and-connections.md)).
+- Downloads cannot be opened from the browser yet; open them in Files. The
+  browser saves each one to `/home/Downloads` and never opens or runs it
+  ([Downloads](../../using/browser.md#downloads)); the Downloads place in
+  the sidebar of Files is another folder, `/downloads/`, so look in
+  `/home/Downloads` ([Files](../../using/files.md)).
 
 ## Not in this release
 
