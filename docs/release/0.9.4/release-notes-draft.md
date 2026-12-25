@@ -52,6 +52,7 @@ this page yet.
 | Read why a certificate was refused, and why a download failed and what to do | not booted |
 | Be told on a boot that keeps nothing that downloads will go when it ends | not booted |
 | Be told what to do when Tor or Nym is not up | not booted |
+| See in the address bar of the browser how many seconds Tor has been connecting | not booted |
 | Be told to connect a cable or join Wi-Fi when a page cannot load for want of a network, within 15 seconds instead of five minutes over Tor | not booted |
 | Be told on a boot that keeps nothing that bookmarks go at power off | not booted |
 | Be told when a name lookup was refused by the server, and what to do when the clock is not set | not booted |
