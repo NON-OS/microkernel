@@ -56,6 +56,8 @@ While a page loads, Reload turns into a Stop cross, and the page on screen, or t
 | `Enter` | address bar | opens the address or searches |
 | `Esc` | address bar | puts back the address of the page on screen and hands the keyboard to the page |
 | `Ctrl+A`, `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | address bar | select all, copy, cut and paste, through the desktop clipboard |
+| `Shift+Delete`, `Ctrl+Insert`, `Shift+Insert` | address bar | cut, copy and paste, as `Ctrl+X`, `Ctrl+C` and `Ctrl+V` do ([`edit_key_map.rs:39`](../../userland/capsule_browser/src/browser/omnibox/edit_key_map.rs#L39 "Cut")) |
+| `Home`, `End` | address bar | the start or end of the address; `Shift` extends the selection |
 | `Ctrl+Left`, `Ctrl+Right`, `Ctrl+Backspace`, `Ctrl+Delete` | address bar | move or delete by word; `Shift` extends the selection |
 | `Up`, `Down`, `Page Up`, `Page Down`, `Space`, `Shift+Space`, `Home`, `End` | page | scroll |
 | `Tab`, `Shift+Tab` | page | move between the links, buttons, check boxes, lists and form fields of the page, drawing a ring round the one reached |
