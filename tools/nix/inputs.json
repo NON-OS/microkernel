@@ -10538,6 +10538,8 @@
    "nonos-sign/src/verify/glob.rs",
    "src",
    "third_party/pqclean",
+   "toolchain/nonos-std/sys/io/error/nonos/text.rs",
+   "toolchain/nonos-std/sys/pal/nonos/errno.rs",
    "tools/agentproof_gauntlet/run.py",
    "tools/devnet/market/index.json",
    "tools/nix/capsules.json",
