@@ -24,6 +24,8 @@ pub fn refresh_saved(state: &mut State) {
         }
         Err(e) => w.saved_err = Some(e),
     }
+    // A network saved or forgotten moves in the list (order.rs).
+    super::order::order(state);
 }
 
 /// Forget the highlighted saved network, or the highlighted scanned one if it

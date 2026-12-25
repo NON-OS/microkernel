@@ -27,6 +27,7 @@ pub mod extra;
 pub mod join;
 pub mod join_step;
 pub mod kinds;
+pub mod order;
 pub mod pass;
 pub mod pass_words;
 pub mod pending;
