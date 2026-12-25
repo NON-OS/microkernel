@@ -57,6 +57,9 @@ impl Term {
         self.bound();
         let s = &mut self.primary;
         s.lines = screen;
+        // Lines the new screen has no room for named links no line holds now.
+        self.sweep_links();
+        let s = &mut self.primary;
         s.cur.y = at.line - start;
         s.cur.x = at.col.min(cols - 1);
         s.cur.pending_wrap = at.pending;

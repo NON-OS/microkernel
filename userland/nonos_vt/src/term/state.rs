@@ -70,6 +70,13 @@ pub struct Term {
     pub(super) theme: Palette,
     pub(super) palette: Palette,
     pub(super) links: Vec<String>,
+    /// Scrollback lines naming each link, and what the links hold (osc/links.rs).
+    pub(super) link_refs: Vec<u32>,
+    pub(super) link_bytes: usize,
+    /// Links no scrollback line names any more, freed by the next sweep
+    /// unless the screen still names them, and where that sweep last was.
+    pub(super) link_pending: Vec<u16>,
+    pub(super) link_swept_at: u64,
     pub(super) cursor_shape: CursorShape,
     /// Absolute lines where a shell prompt started (OSC 133 A).
     pub(super) prompts: VecDeque<u64>,

@@ -104,17 +104,21 @@ fn the_history_is_bounded_where_the_screen_is_made() {
     assert!(made.contains("vt.set_history_bytes(SCROLLBACK_BYTES);"), "and in bytes");
     let new = read(&Path::new(VT).join("term/new.rs"));
     assert!(new.contains("scrollback_limit: scrollback.min(MAX_SCROLLBACK),"));
-    // Each line is kept, then the oldest go while either bound is passed;
-    // the newest always stays. The counts are in nonos_vt history_bytes.rs.
+    // Each line is kept, then the oldest go while either bound is passed,
+    // the link targets counted with the lines; the newest always stays. The
+    // counts are in nonos_vt history_bytes.rs and link_budget.rs.
     let kept = read(&Path::new(VT).join("term/history.rs"));
     let push = kept.find("self.keep(line);").expect("the newest is kept");
     let bound = kept.find("self.bound();").expect("then the bounds");
     assert!(push < bound);
     assert!(kept.contains("while self.scrollback.len() > self.scrollback_limit"));
+    assert!(
+        kept.contains("|| self.scrollback_bytes + self.link_bytes > self.scrollback_bytes_limit")
+    );
     assert!(kept.contains(
-        "(self.scrollback_bytes > self.scrollback_bytes_limit && self.scrollback.len() > 1)"
+        "if self.scrollback.len() <= 1 && self.scrollback.len() <= self.scrollback_limit {"
     ));
-    assert!(kept.contains("let Some(gone) = self.scrollback.pop_front() else { break };"));
+    assert!(kept.contains("let Some(gone) = self.scrollback.pop_front() else { return false };"));
     // Each tab makes its own, and the saved preferences hold none of it.
     let state = read(&Path::new(SRC).join("term/state/types.rs"));
     assert!(state.contains("pub scrollback: Scrollback,"));
