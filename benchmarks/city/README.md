@@ -170,6 +170,35 @@ it was and where it is
 5.6 to 6.1 ms at 3840x2160, and 2.4 to 2.8 ms at 1920x1080 where it took 4.8
 to 6.8 ms (mean of each run, one core).
 
+### Eight cores and one
+
+The compositor composes on one thread, whatever the machine has: its only
+other thread is the watchdog of its loop, which reads atomics and takes no
+lock, and the compositor takes none itself. So on eight cores a 4K frame
+takes what it takes on one. The frame can be split: each band's covers are
+found first on one thread
+([`compose.rs`](../../userland/compositor/src/frame_pacer/compose.rs#L125 "band_covers")),
+since finding them may read a window for opacity, and then each band
+paints only its own rows from what it only reads, so bands may be painted
+at once and joined before the frame is shown
+([`many.rs`](../../userland/compositor_proofs/src/bench/many.rs#L17 "many threads")).
+The same pixels as one frame on one thread, a test says, for a desk and a
+drag on 1 to 8 threads. On the host, which has four cores
+([`many_cores.rs`](../../userland/compositor_proofs/examples/many_cores.rs#L17 "many cores"),
+median and 99th, ms, the median of three runs, threads started each frame):
+
+| threads | a whole frame at 3840x2160 | the front window dragged |
+|---|---|---|
+| 1 | 6.62, 8.76 | 1.87, 3.74 |
+| 2 | 2.33, 4.78 | 1.00, 1.89 |
+| 4 | 1.61, 3.30 | 0.74, 2.05 |
+| 8 on four cores | 1.94, 2.74 | 0.87, 1.41 |
+
+A booted compositor cannot take this up yet: a process cannot ask how many
+cores there are, and a worker waiting for the next frame can only spin,
+which takes a core from the compositor itself on a machine of one, or
+sleep, for 2 ms at a time, longer than most of a frame.
+
 ### No graphics card
 
 With no graphics card the processor composes every frame and copies it to
