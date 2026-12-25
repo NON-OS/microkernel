@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The key or private value a crypto call copies in from a program, and a
-//! secret it is handed back, are wiped in the frame of the call on every
+//! The key, private value or key-bearing frame a crypto call copies in from
+//! a program, and a secret it is handed back, are wiped in the frame of the call on every
 //! way out, read from src as it ships: from where the value is held to its
 //! wipe there is no return and no `?`, the work that may refuse runs in a
 //! function of its own whose answer is kept, and the answer is given only
@@ -55,9 +55,23 @@ const CALLS: &[(&str, &str, &str, &str, &str)] = &[
     (
         "primitives/hmac.rs",
         "pub fn handle_hmac_sha256(",
+        "let mut key = match read_optional(key_ptr, key_len, MAX_KEY) {",
+        "let done = tag_with(",
+        "crate::crypto::secure_zero(&mut key);",
+    ),
+    (
+        "primitives/hmac.rs",
+        "fn tag_with(",
         "Ok(mut out) => {",
         "let done = copy::write(out_ptr, &out);",
         "crate::crypto::secure_zero(&mut out);",
+    ),
+    (
+        "primitives/hkdf.rs",
+        "pub fn handle_hkdf_sha256(",
+        "let mut frame = match copy::read_vec(frame_ptr, frame_len, MAX_FRAME) {",
+        "let done = derive_with(",
+        "crate::crypto::secure_zero(&mut frame);",
     ),
     (
         "primitives/ecdh.rs",
@@ -185,10 +199,19 @@ fn each_key_a_call_reads_is_one_held_above() {
 #[test]
 fn a_fault_in_the_middle_of_a_key_is_wiped_before_efault() {
     for file in ["aead/copy.rs", "primitives/copy.rs"] {
-        let src = read(file);
-        let fault = at(&src, "if copy_from_user(ptr, &mut out).is_err() {", file);
-        let wipe = at(&src[fault..], "crate::crypto::secure_zero(&mut out);", file) + fault;
-        let refused = at(&src[fault..], "return Err(errno(14));", file) + fault;
-        assert!(fault < wipe && wipe < refused, "{file}: the wipe comes before the refusal");
+        let whole = read(file);
+        // The array reader, then the vector reader.
+        for reader in ["fn read_array<", "fn read_vec("] {
+            let src = &whole[at(&whole, reader, file)..];
+            let fault = at(src, "if copy_from_user(ptr, &mut out).is_err() {", file);
+            let wipe = at(&src[fault..], "crate::crypto::secure_zero(&mut out);", file) + fault;
+            let refused = at(&src[fault..], "return Err(errno(14));", file) + fault;
+            assert!(
+                fault < wipe && wipe < refused,
+                "{file} {reader}: the wipe comes before the refusal"
+            );
+            let ends = at(src, "\n}\n", file);
+            assert!(refused < ends, "{file} {reader}: the refusal is the reader's own");
+        }
     }
 }

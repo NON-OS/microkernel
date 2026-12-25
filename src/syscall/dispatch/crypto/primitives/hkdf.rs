@@ -40,11 +40,19 @@ pub fn handle_hkdf_sha256(
     if out_len == 0 || out_len as usize > MAX_OUT {
         return errno(22);
     }
-    let frame = match copy::read_vec(frame_ptr, frame_len, MAX_FRAME) {
+    let mut frame = match copy::read_vec(frame_ptr, frame_len, MAX_FRAME) {
         Ok(v) => v,
         Err(e) => return e,
     };
-    match client::hkdf_sha256(&frame, out_len as usize) {
+    let done = derive_with(&frame, out_ptr, out_len as usize);
+    // The frame holds the input key: it is wiped in this frame on every way
+    // out of the derive.
+    crate::crypto::secure_zero(&mut frame);
+    done
+}
+
+fn derive_with(frame: &[u8], out_ptr: u64, out_len: usize) -> SyscallResult {
+    match client::hkdf_sha256(frame, out_len) {
         Ok(out) => copy::write(out_ptr, &out),
         Err(e) => map_capsule_error(e, CryptoErrorContext::Digest),
     }
