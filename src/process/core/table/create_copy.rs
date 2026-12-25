@@ -45,7 +45,7 @@ pub(crate) fn create_installing_copy(
     prio: Priority,
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
-) -> Result<(Pid, Pid), &'static str> {
+) -> Result<(Pid, Pid), Refused> {
     let mark = super::super::installing::INSTALLING | super::super::copy_mark::COPY;
-    create_flagged(name, state, prio, mem_kb, parent_override, mark).map_err(Refused::why)
+    create_flagged(name, state, prio, mem_kb, parent_override, mark)
 }

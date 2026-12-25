@@ -24,6 +24,7 @@ pub(super) fn spawn_error_name(e: SpawnError) -> &'static [u8] {
         SpawnError::FeatureDisabled => b"FeatureDisabled",
         SpawnError::ElfLoad => b"ElfLoad",
         SpawnError::ProcessCreation => b"ProcessCreation",
+        SpawnError::NoMemory => b"NoMemory",
         SpawnError::AddressSpace => b"AddressSpace",
         SpawnError::EndpointCollision => b"EndpointCollision",
         SpawnError::InboxName => b"InboxName",

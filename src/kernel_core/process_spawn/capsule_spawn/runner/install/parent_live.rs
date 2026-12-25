@@ -26,13 +26,25 @@ use super::super::super::spec::SpawnError;
 use crate::process::core::{ProcessState, Refused, PROCESS_TABLE};
 
 /// The error of a create refused: `ParentEnded` when the attested parent
-/// ended before the child entered the table (C2, EPERM), else
+/// ended before the child entered the table (C2, EPERM), `NoMemory` when
+/// there was no memory for its capability table (ENOMEM), else
 /// `ProcessCreation`.
 pub(super) fn refused(why: Refused) -> SpawnError {
     match why {
         #[cfg(feature = "nonos-staged-load")]
         Refused::ParentEnded => SpawnError::ParentEnded,
+        Refused::NoMemory => SpawnError::NoMemory,
         Refused::Create(_) => SpawnError::ProcessCreation,
+    }
+}
+
+/// The error of a create refused for a local build or an admitted copy:
+/// `NoMemory` when there was no memory for its capability table (ENOMEM),
+/// else `ProcessCreation`, as each was before.
+pub(super) fn unmade(why: Refused) -> SpawnError {
+    match why {
+        Refused::NoMemory => SpawnError::NoMemory,
+        _ => SpawnError::ProcessCreation,
     }
 }
 

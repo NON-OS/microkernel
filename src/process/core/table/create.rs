@@ -129,5 +129,5 @@ fn no_table(pid: Pid) -> Refused {
         crate::syscall::microkernel::errnos::ERRNO_NOMEM as i32,
         false,
     );
-    "no memory for the capability table".into()
+    Refused::NoMemory
 }

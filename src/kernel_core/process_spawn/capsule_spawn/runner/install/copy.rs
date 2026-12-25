@@ -68,7 +68,7 @@ pub(crate) fn run(
         0,
         Some(params.parent),
     )
-    .map_err(|_| SpawnError::ProcessCreation)?;
+    .map_err(super::parent_live::unmade)?;
     let outcome = match super::place::kept(params.parent)
         .and_then(|()| super::parent_live::live(pid, parent))
         .and_then(|()| finish((image, verdict), params, pid))

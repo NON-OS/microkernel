@@ -17,7 +17,8 @@
 //! What each refusal of `MkProcSpawn`, signed, local or copy, answers.
 
 use super::super::errnos::{
-    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOTSUP, ERRNO_PERM, ERRNO_SRCH,
+    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_NOTSUP, ERRNO_PERM,
+    ERRNO_SRCH,
 };
 use crate::kernel_core::process_spawn::capsule_spawn::{LoadError, SpawnError};
 
@@ -39,6 +40,8 @@ pub(super) fn errno(e: LoadError) -> i64 {
         LoadError::Limit => ERRNO_AGAIN,
         // Killed while it was being installed: no such process is left.
         LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
+        // No memory for the capability table of the new process.
+        LoadError::Spawn(SpawnError::NoMemory) => ERRNO_NOMEM,
         // Proved and admitted, but not an image the loader maps (its reason
         // is on the serial log): no rebuild of the proof can change that, so
         // it is not told as a refusal of authority.
