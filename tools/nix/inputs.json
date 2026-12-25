@@ -2340,6 +2340,7 @@
    "userland/nonos_usbnet/src/setup.rs",
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -7137,6 +7138,7 @@
    "userland/nonos_usbnet/src/setup.rs",
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -7177,6 +7179,7 @@
    "userland/nonos_usbnet/src/setup.rs",
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -7215,6 +7218,7 @@
    "userland/nonos_usbnet/src/setup.rs",
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -7259,6 +7263,7 @@
    "userland/nonos_usbnet/src/setup.rs",
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs",
    "userland/xhci_proofs/libc_shim"
   ],
@@ -9313,6 +9318,7 @@
    "userland/nonos_usbnet/src/setup.rs",
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -14849,6 +14855,7 @@
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
    "userland/rndis_proofs",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs",
    "userland/xhci_proofs/libc_shim"
   ],
@@ -15018,6 +15025,7 @@
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
    "userland/rtl8153_proofs",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -17428,6 +17436,7 @@
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
    "userland/usb_audio_proofs",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -17444,7 +17453,8 @@
    "userland/capsule_driver_usb_hub/src/wire.rs",
    "userland/nonos_usb_hub",
    "userland/nonos_usb_virt",
-   "userland/usb_hub_proofs"
+   "userland/usb_hub_proofs",
+   "userland/usb_msc_proofs/src/hostile_configs.rs"
   ],
   "md": [],
   "signed": []
@@ -17499,6 +17509,7 @@
    "userland/usb_audio_proofs/src/devices.rs",
    "userland/usb_audio_proofs/src/uac2.rs",
    "userland/usb_mic_proofs",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -17506,6 +17517,7 @@
  },
  "userland/usb_msc_proofs": {
   "exclude": [
+   "userland/nonos_foreign_fs/fuzz",
    "userland/usb_msc_proofs/fuzz"
   ],
   "include": [
@@ -17547,12 +17559,17 @@
    "userland/capsule_driver_usb_msc/src/xhci/slot.rs",
    "userland/capsule_driver_usb_msc/src/xhci/window.rs",
    "userland/capsule_driver_usb_msc/src/xhci/wire.rs",
+   "userland/nonos_drives",
+   "userland/nonos_foreign_fs",
    "userland/nonos_uas",
    "userland/nonos_usbnet/src/hosts.rs",
    "userland/nonos_usbnet/src/hosts_first.rs",
-   "userland/usb_msc_proofs"
+   "userland/usb_msc_proofs",
+   "userland/usb_msc_proofs/fuzz/corpus"
   ],
-  "md": [],
+  "md": [
+   "userland/usb_msc_proofs/fuzz/corpus"
+  ],
   "signed": []
  },
  "userland/usb_proofs": {
@@ -17631,6 +17648,7 @@
    "userland/nonos_keymap",
    "userland/nonos_usb_hub/src/budget.rs",
    "userland/nonos_usb_virt/src/table.rs",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usb_proofs"
   ],
   "md": [],
@@ -17666,6 +17684,7 @@
    "userland/nonos_usbnet/src/setup.rs",
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs"
   ],
   "md": [],
@@ -17756,6 +17775,7 @@
    "userland/nonos_usbnet/src/station.rs",
    "userland/nonos_usbnet/src/xhci",
    "userland/nonos_uvc",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/usbnet_proofs",
    "userland/uvc_proofs"
   ],
@@ -18365,6 +18385,7 @@
    "userland/nonos_devmodel",
    "userland/nonos_usb_virt",
    "userland/nonos_usbnet/src/xhci/wire.rs",
+   "userland/usb_msc_proofs/src/hostile_configs.rs",
    "userland/xhci_proofs"
   ],
   "md": [],

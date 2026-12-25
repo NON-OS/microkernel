@@ -59,6 +59,11 @@ mod change_tests;
 mod csw_shape_tests;
 #[cfg(any(test, feature = "harness"))]
 pub mod fixture;
+#[cfg(test)]
+mod hostile_config_tests;
+/// Configurations a hostile or broken device might send.
+#[cfg(test)]
+pub mod hostile_configs;
 #[cfg(any(test, feature = "harness"))]
 pub mod kernel;
 #[cfg(test)]

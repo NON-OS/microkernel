@@ -56,10 +56,11 @@ fn visit_interface(rec: &[u8], cur: &mut Option<MscBinding>) {
 }
 
 /// Bind a bulk endpoint of the current interface; returns its address, or 0
-/// when the record bound nothing.
+/// when the record bound nothing. Endpoint 0 is the control pipe of every
+/// device and never a bulk one, whatever a record says of it.
 fn visit_endpoint(rec: &[u8], cur: &mut Option<MscBinding>, out: &mut ProbeResult) -> u8 {
     let Some(mut binding) = *cur else { return 0 };
-    if rec.len() < 7 || rec[3] & EP_ATTR_TRANSFER_MASK != EP_ATTR_BULK {
+    if rec.len() < 7 || rec[3] & EP_ATTR_TRANSFER_MASK != EP_ATTR_BULK || rec[2] & EP_NUMBER == 0 {
         return 0;
     }
     bind_endpoint(rec, &mut binding);

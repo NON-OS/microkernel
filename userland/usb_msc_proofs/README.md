@@ -22,6 +22,19 @@ iterations a 64-byte total permits, so the bound does not truncate any path
 within the modeled size. Descriptors longer than 64 bytes are covered by the
 150,000-case runnable fuzz up to 600 bytes, not by the model checker.
 
+`src/hostile_configs.rs` names 43 configurations a hostile or broken device
+might send: headers cut short or of another type, totals of nothing or of
+64 KiB, records of length 0 or 1 or running past the total, interfaces and
+endpoints cut short, bulk pipes on endpoint 0, a stick's interface with one
+pipe or of the wrong protocol, one interface of each other class, and
+records repeated to the 255 bytes the driver reads. `src/hostile_config_tests.rs`
+walks each on a thread given two seconds: only the two `good-` sticks are
+taken, by UAS or Bulk-Only, and every other comes to the stage of a device
+that is not storage, which the drive service says as "This device isn't
+supported" (`nonos_drives` `stage_note`). The HID, hub, camera, network and
+xHCI proofs walk the same set with their own drivers' walks. Each case is
+also an input of the `usb_msc` fuzz target in `fuzz/corpus/usb_msc/`.
+
 ## Command status wrapper
 
 Every bulk-only transfer ends with a 13-byte CSW written by the device. The

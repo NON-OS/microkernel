@@ -22,6 +22,10 @@ harness = []
 # The UAS transport's IU codec and exchange, which disk/uas.rs runs on.
 nonos_uas = { path = "../nonos_uas" }
 
+[dev-dependencies]
+# The words the drive service shows for the stage this driver reports.
+nonos_drives = { path = "../nonos_drives" }
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 

@@ -29,3 +29,4 @@ pub const PROTOCOL_BULK_ONLY: u8 = 0x50;
 pub const EP_ATTR_TRANSFER_MASK: u8 = 0x03;
 pub const EP_ATTR_BULK: u8 = 0x02;
 pub const EP_DIR_IN: u8 = 0x80;
+pub const EP_NUMBER: u8 = 0x0F;
