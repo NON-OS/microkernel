@@ -5,8 +5,10 @@
  * port no loopback listener holds is ECONNREFUSED. A datagram bind the
  * chosen network refuses (status 15, capsule_net_sockets bind.rs) is
  * EACCES, and a bind to port 0 stops there instead of trying another port.
+ * A blocking accept with nothing waiting sleeps out the wait.
  */
 #include <errno.h>
+#include <fcntl.h>
 #include <netinet/in.h>
 #include <stdio.h>
 #include <string.h>
@@ -64,5 +66,37 @@ int bind_route_refused(void)
 	CHECK(r == -EACCES, "a bind the route refuses returned %ld, not EACCES", r);
 	r = bind_refused(s, 0);
 	CHECK(r == -EACCES, "a bind to port 0 the route refuses returned %ld, not EACCES", r);
+	return 0;
+}
+
+/* A blocking accept with no connection waiting sleeps between asks, a
+ * little longer each time, rather than yield; a non-blocking one is EAGAIN
+ * at the first ask. */
+int accept_empty_waits(void)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(8081) };
+	long l = sk(SYS_socket, AF_INET, SOCK_STREAM, 0, 0, 0, 0);
+	CHECK(l >= 0 && !sk(SYS_bind, l, (long)&a, sizeof a, 0, 0, 0) && !sk(SYS_listen, l, 4, 0, 0, 0, 0), "listen");
+	fake_accept_empty = 3;
+	fake_accept_child = 9;
+	fake_yields = fake_sleeps = 0;
+	fake_slept_ms = 0;
+	long c = sk(SYS_accept4, l, 0, 0, 0, 0, 0);
+	int left = fake_accept_empty;
+	fake_accept_empty = 0;
+	CHECK(c >= 0, "accept once a connection came gave %ld", c);
+	CHECK(left == 0, "%d empty answers left unasked", left);
+	CHECK(fake_yields == 0, "the wait yielded %d times instead of sleeping", fake_yields);
+	CHECK(fake_sleeps == 3 && fake_slept_ms == 1 + 2 + 3,
+	      "the wait slept %d times for %lu ms, not 3 for 6", fake_sleeps, fake_slept_ms);
+	CHECK(fs(SYS_fcntl, l, F_SETFL, O_NONBLOCK, 0) == 0, "F_SETFL O_NONBLOCK");
+	fake_accept_empty = 2;
+	fake_sleeps = 0;
+	c = sk(SYS_accept4, l, 0, 0, 0, 0, 0);
+	left = fake_accept_empty;
+	fake_accept_empty = 0;
+	fake_accept_child = 0;
+	CHECK(c == -EAGAIN && left == 1 && fake_sleeps == 0,
+	      "a non-blocking accept with none waiting gave %ld after %d asks", c, 2 - left);
 	return 0;
 }
