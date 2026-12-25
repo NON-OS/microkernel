@@ -7,7 +7,7 @@
 
 use crate::browser::omnibox::geometry::notice_w;
 use crate::browser::omnibox::notice::{notice, short_words, TRUNCATED};
-use crate::browser::shell::host_shown::{host_shown, url_shown, words, Doubt};
+use crate::browser::shell::host_shown::{host_shown, rest_span, url_shown, words, Doubt};
 use crate::browser::shell::punycode::ascii_label;
 use crate::browser::shell::site_label::{site, title};
 
@@ -130,4 +130,17 @@ fn a_narrow_bar_says_why_in_fewer_words_and_never_takes_over_half() {
         let (_, tiny) = notice(Some(d), false, 40).expect("said");
         assert!(tiny <= 20, "{d:?}: {tiny}");
     }
+}
+
+#[test]
+fn an_address_at_rest_drops_its_scheme_then_its_path_never_its_host() {
+    let url = "https://xn--80ak6aa92e.com/sign-in";
+    let room = |n: usize| move |s: &str| s.len() <= n;
+    assert_eq!(rest_span(url, room(99)), (0, url.len()), "whole when it fits");
+    assert_eq!(&url[rest_span(url, room(30)).0..], "xn--80ak6aa92e.com/sign-in");
+    let (a, b) = rest_span(url, room(20));
+    assert_eq!(&url[a..b], "xn--80ak6aa92e.com", "the host alone");
+    let (a, b) = rest_span(url, room(4));
+    assert_eq!(&url[a..b], "xn--80ak6aa92e.com", "the host is the last to go");
+    assert_eq!(rest_span("about:blank", room(2)), (0, 11), "no host: as it is");
 }

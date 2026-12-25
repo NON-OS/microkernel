@@ -4,7 +4,7 @@
 //! its route badge and its text box, and the painter, the click handler, the
 //! caret and the damage map all read it.
 
-use crate::browser::omnibox::geometry::{pill_rect, pill_text, NOTICE_W};
+use crate::browser::omnibox::geometry::{notice_w, pill_rect, pill_text};
 use crate::browser::ui::layout::{compute, SidebarMode};
 use crate::browser::ui::limits::TOOLBAR_H;
 use crate::browser::ui::rect::{area, Rect};
@@ -80,6 +80,6 @@ fn the_omnibox_reads_the_pill_the_toolbar_draws() {
         assert_eq!(pill_rect(bar), area(g.pill), "{w}");
         assert_eq!(pill_text(bar, false), area(g.text), "{w}");
         let cut = pill_text(bar, true);
-        assert_eq!((cut.x, cut.w), (g.text.x as u32, (g.text.w as u32).saturating_sub(NOTICE_W)));
+        assert_eq!((cut.x, cut.w), (g.text.x as u32, (g.text.w as u32).saturating_sub(notice_w())));
     }
 }
