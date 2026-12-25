@@ -27,7 +27,8 @@ use crate::widgets::{draw, text, Surface};
 impl Menu<'_> {
     /// Paints the `shadow` under the panel, the opaque `raised` panel over it
     /// with a `border` hairline, then each row: a separator as a
-    /// `border_soft` hairline, any other item with its tick and label in
+    /// `border_soft` hairline, the row the keyboard is on with the focus ring
+    /// round it, any other item with its tick and label in
     /// `text`, the label of a danger item in `danger`, a heading in `muted`,
     /// and its tag and shortcut in `muted`. The pressed row takes the held
     /// fill and the hovered row a `hover_wash`, those of never a heading. A disabled
@@ -70,6 +71,11 @@ impl Menu<'_> {
             let keys = text::truncate(item.shortcut, line.keys.w, px);
             let right = line.keys.x.saturating_add(line.keys.w);
             text::right(fb, right, line.top, &keys, ink(r.muted), px);
+            if live && self.focused == Some(i) {
+                let hovered = self.hovered == Some(i);
+                let width = s.hair().saturating_mul(2);
+                draw::focus(fb, line.row, p.row_radius, width, Some(r.raised), hovered);
+            }
         }
     }
 
