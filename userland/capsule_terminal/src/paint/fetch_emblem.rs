@@ -17,6 +17,7 @@
 //! The 3D Ø on the splash at the screen's own resolution, `neofetch`'s shape
 //! and light sampled per screen pixel, worked out once a size and kept.
 
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cell::RefCell;
 
@@ -24,7 +25,12 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::derive::opaque;
 
-use crate::command::builtin::neofetch::{emblem_light::shade_at, emblem_shape::*};
+use crate::command::builtin::neofetch::emblem_light::{shade_at, shade_by};
+use crate::command::builtin::neofetch::emblem_shape::*;
+
+#[path = "fetch_emblem_rows.rs"]
+mod fetch_emblem_rows;
+use fetch_emblem_rows::{slot, Rows, LOOKS};
 
 /// The emblem as drawn (ARGB, 0 clear) and the size and background it is for.
 #[derive(Default)]
@@ -49,15 +55,29 @@ pub fn width_for(h: u32) -> u32 {
     h * (EMBLEM_W as u32 * 7) / (EMBLEM_H as u32 * 10)
 }
 
-/// The emblem `h` pixels high over `bg` (0xRRGGBB), one ARGB value a pixel.
+/// The emblem `h` pixels high over `bg` (0xRRGGBB), one ARGB value a pixel:
+/// each pixel shaded from the shape, its covers counted a row at a time.
 pub fn render(h: u32, bg: u32) -> Vec<u32> {
     let w = width_for(h);
     let size = (EMBLEM_W as f32 / w as f32, EMBLEM_H as f32 / h as f32);
     let (rgb, mut px) = ([bg >> 16 & 0xFF, bg >> 8 & 0xFF, bg & 0xFF], Vec::new());
+    let argb = |c: Option<[u32; 3]>| c.map_or(0, |c| opaque(c[0] << 16 | c[1] << 8 | c[2]));
+    let n = w as usize;
+    // Samples out of order: each pixel shaded from the shape on its own.
+    let Some(mut rows) = Rows::new(n, size) else {
+        for v in 0..h {
+            for u in 0..w {
+                px.push(argb(shade_at(u as f32 * size.0, v as f32 * size.1, size, rgb)));
+            }
+        }
+        return px;
+    };
+    let mut covers = vec![0u8; LOOKS * n];
     for v in 0..h {
+        rows.row(v, &mut covers);
         for u in 0..w {
-            let at = shade_at(u as f32 * size.0, v as f32 * size.1, size, rgb);
-            px.push(at.map_or(0, |c| opaque(c[0] << 16 | c[1] << 8 | c[2])));
+            let cover = |l| u32::from(covers[slot(l) * n + u as usize]);
+            px.push(argb(shade_by(u as f32 * size.0, v as f32 * size.1, rgb, cover)));
         }
     }
     px

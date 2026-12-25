@@ -16,7 +16,8 @@
 
 //! What tests/terminal_tabs_cost and tests/terminal_tabs_flood read and
 //! set in a Terminal's tabs: output fed as a program's, what a history
-//! holds, and how far each tab's output has come.
+//! holds, and how far each tab's output has come; and, for
+//! terminal_screen_proofs, a Terminal that opens on the shell.
 
 use crate::term::Terminal;
 
@@ -41,4 +42,10 @@ pub fn each_tab(t: &Terminal) -> Vec<(u64, usize, bool)> {
             (s.scrollback.fed, vt.history_bytes() + vt.link_bytes(), s.fg_running)
         })
         .collect()
+}
+
+/// A Terminal that opens on the shell, as one whose prefs say it was left
+/// there does: the street not shown.
+pub fn open_on_shell(t: &mut Terminal) {
+    t.world.on = false;
 }
