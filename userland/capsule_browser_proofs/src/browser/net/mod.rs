@@ -23,6 +23,14 @@ pub mod mixnet;
 mod parse_ipv4;
 #[path = "../../../../capsule_browser/src/browser/net/recv_kind.rs"]
 mod recv_kind;
+/* The addresses remembered for the hosts lately visited, which clearing
+ * history forgets (shell/clear_kept.rs). */
+#[path = "../../../../capsule_browser/src/browser/net/resolve_cache.rs"]
+pub mod resolve_cache;
 
 pub use parse_ipv4::parse_ipv4;
 pub use recv_kind::{Recv, Source};
+pub use resolve_cache::{
+    cached, forget_all as forget_addresses, forget_hosts as forget_addresses_of, remember,
+    remembered as remembered_hosts,
+};

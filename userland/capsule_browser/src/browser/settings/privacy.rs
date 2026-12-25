@@ -16,9 +16,8 @@
 
 use nonos_app_skeleton::log_line::{say, Line};
 
-use crate::browser::cookie::store::{cookie_sites, forget_site};
-use crate::browser::fetch::{load_log, NetWire};
-use crate::browser::net::forget_addresses;
+use crate::browser::fetch::NetWire;
+use crate::browser::shell::clear_kept::{clear_kept, forget_visits};
 use crate::browser::shell::kept_now::{self, cleared_words};
 use crate::browser::shell::settings_ui::{press, Press};
 use crate::browser::shell::store;
@@ -55,7 +54,8 @@ pub(super) fn clear(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {
  * the hosts lately visited, and the connections each tab keeps open to
  * them. None of it was ever written to disk or sent anywhere. */
 fn clear_history(tabs: &mut Tabs, shell: &mut Shell) {
-    forget_history(tabs, shell);
+    forget_tabs(tabs);
+    forget_visits(shell);
     let _ = say(&Line::new(b"BROWSER").text(CLEARED.as_bytes()));
 }
 
@@ -65,14 +65,8 @@ fn clear_history(tabs: &mut Tabs, shell: &mut Shell) {
  * over the page and on serial, by how much went: no site is named. */
 fn clear_all(tabs: &mut Tabs, shell: &mut Shell) {
     let before = kept_now::of(shell);
-    forget_history(tabs, shell);
-    let mut sites = cookie_sites();
-    sites.sort();
-    sites.dedup();
-    for site in &sites {
-        forget_site(site);
-    }
-    shell.downloads.retain(|d| d.state == DlState::Saving);
+    forget_tabs(tabs);
+    clear_kept(shell);
     let said = cleared_words(before);
     let _ = say(&Line::new(b"BROWSER").text(said.as_bytes()));
     let state = tabs.active_mut();
@@ -80,15 +74,13 @@ fn clear_all(tabs: &mut Tabs, shell: &mut Shell) {
     state.ui.notice = Some((said, nonos_libc::mk_uptime_ms() + NOTICE_MS));
 }
 
-/* Everything that says where the window has been, of history. */
-fn forget_history(tabs: &mut Tabs, shell: &mut Shell) {
-    shell.visits.clear();
+/* Each tab's way back and forward, the page on screen kept, and the
+ * connections it keeps open to the hosts it went to. */
+fn forget_tabs(tabs: &mut Tabs) {
     for tab in tabs.list.iter_mut() {
         tab.ui.history.keep_current();
         tab.pool.close_idle(&mut NetWire(tab.sockets_port));
     }
-    load_log::clear();
-    forget_addresses();
 }
 
 /* How long the words of Clear all stay over the page. */

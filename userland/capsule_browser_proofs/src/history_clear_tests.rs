@@ -61,14 +61,18 @@ fn clearing_takes_every_kind_and_says_so() {
     let at = privacy.find("fn clear_history").expect("clear_history");
     let body = &privacy[at..];
     for step in [
-        "shell.visits.clear()",
+        "forget_tabs(tabs);\n    forget_visits(shell);",
         "tab.ui.history.keep_current()",
         "tab.pool.close_idle(",
-        "load_log::clear()",
-        "forget_addresses()",
         "say(&Line::new(b\"BROWSER\")",
     ] {
         assert!(body.contains(step), "{step}");
+    }
+    let kept = include_str!("../../capsule_browser/src/browser/shell/clear_kept.rs");
+    let visits = &kept[kept.find("pub fn forget_visits(").expect("forget_visits")..];
+    let visits = &visits[..visits.find("\n}\n").expect("end")];
+    for step in ["shell.visits.clear()", "load_log::clear()", "forget_addresses()"] {
+        assert!(visits.contains(step), "{step}");
     }
     assert!(body.contains("for tab in tabs.list.iter_mut()"), "every tab, not the one in view");
     let cache = source("net/resolve_cache.rs");
