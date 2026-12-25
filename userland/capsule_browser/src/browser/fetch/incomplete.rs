@@ -30,3 +30,18 @@ pub(super) fn incomplete(raw: &[u8]) -> alloc::string::String {
     };
     why.words()
 }
+
+/// What the reader is told of the response `raw` of `job`, cut before it
+/// was whole: as `incomplete` says, unless it was cut for running past its
+/// whole budget while still coming, which is said as slow, not stopped.
+pub(super) fn cut_words(
+    raw: &[u8],
+    job: &crate::browser::fetch::types::Fetch,
+) -> alloc::string::String {
+    match (job.cut, http::response::cut_short(raw)) {
+        (Some("too slow"), http::response::refusal::Refusal::Short { got, declared }) => {
+            super::words::too_slow(job.way, &job.url.host, got, declared)
+        }
+        _ => incomplete(raw),
+    }
+}

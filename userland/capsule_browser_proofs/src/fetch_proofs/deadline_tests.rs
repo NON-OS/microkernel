@@ -26,21 +26,36 @@ pub fn reading(received: usize, progress_ms: i64) -> Fetch {
     let mut f = Fetch::new(url_of("http://10.0.2.2/"), 11, Phase::ReadBody, 0);
     f.received = received;
     f.progress_ms = progress_ms;
+    f.headed = received > 0;
     f
 }
 
 #[test]
 fn silence_runs_from_the_last_byte_not_the_start() {
     let b = budget(Network::Direct);
-    assert_eq!(due(&reading(900, 11_000), b, 23_000), None, "12 s since the last byte");
-    assert_eq!(due(&reading(900, 11_000), b, 23_001), Some("stalled"));
+    assert_eq!(due(&reading(900, 11_000), b, 71_000), None, "60 s since the last byte");
+    assert_eq!(due(&reading(900, 11_000), b, 71_001), Some("stalled"));
+}
+
+#[test]
+fn the_first_byte_waits_only_the_shorter_silent_budget() {
+    let b = budget(Network::Direct);
+    assert_eq!(due(&reading(0, 0), b, 12_000), None);
+    assert_eq!(due(&reading(0, 0), b, 12_001), Some("timed out"));
+    /* Bytes of a handshake, or of a head not yet whole, are not yet a body. */
+    let mut f = reading(900, 0);
+    f.phase = Phase::TlsFlight;
+    assert_eq!(due(&f, b, 12_001), Some("stalled"));
+    let mut f = reading(20, 0);
+    f.headed = false;
+    assert_eq!(due(&f, b, 12_001), Some("stalled"));
 }
 
 #[test]
 fn a_steady_trickle_is_still_bounded() {
     let b = budget(Network::Direct);
     assert_eq!(due(&reading(5, 119_999), b, 120_000), None);
-    assert_eq!(due(&reading(5, 119_999), b, 120_001), Some("stalled"));
+    assert_eq!(due(&reading(5, 119_999), b, 120_001), Some("too slow"), "still coming");
 }
 
 #[test]
