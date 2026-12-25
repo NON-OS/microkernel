@@ -27,10 +27,21 @@ const SHELL: &str = include_str!("../../../../capsule_desktop_shell/src/server/d
 
 #[test]
 fn the_records_the_kernel_serves_read_as_it_means_them() {
-    assert!(KERNEL.contains("pub(crate) const fn disk_state_record(state: u8, why: u8)"));
-    assert!(
-        KERNEL.contains("[VERSION, state, why, 0]") && KERNEL.contains("const VERSION: u8 = 1;")
-    );
+    assert!(KERNEL.contains("[VERSION, state, why, 0]"));
+    let codes = [
+        "const VERSION: u8 = 1;",
+        "const WAITING: u8 = 0;",
+        "const KEPT: u8 = 1;",
+        "const OFF: u8 = 2;",
+        "const NO_BOOT: u8 = 3;",
+        "DiskOff::Differs => 1,",
+        "DiskOff::DriverEnded => 2,",
+        "DiskOff::NoPlaces => 3,",
+        "DiskOff::Departed => 4,",
+    ];
+    for c in codes {
+        assert!(KERNEL.contains(c), "{c}");
+    }
     assert_eq!(disk_word(&[1, 0, 0, 0]), Some(DiskWord::Waiting));
     assert_eq!(disk_word(&[1, 1, 0, 0]), Some(DiskWord::Settled), "kept");
     assert_eq!(disk_word(&[1, 3, 0, 0]), Some(DiskWord::Settled), "no NONOS disk");
