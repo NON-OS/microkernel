@@ -50,6 +50,8 @@ struct Child {
     pid: u64,
     stopped: bool,
     ended: Option<i64>,
+    /// The line it prints over and over while it runs, if it floods.
+    floods: Option<Vec<u8>>,
 }
 
 std::thread_local! {
@@ -60,7 +62,15 @@ std::thread_local! {
 
 /// Name `pid` a running child of the caller, on this thread.
 pub fn host_child(pid: u64) {
-    CHILDREN.with(|c| c.borrow_mut().push(Child { pid, stopped: false, ended: None }));
+    CHILDREN
+        .with(|c| c.borrow_mut().push(Child { pid, stopped: false, ended: None, floods: None }));
+}
+
+/// Name `pid` a running child that prints `line` as fast as it is read,
+/// until it is killed or stopped.
+pub fn host_child_flood(pid: u64, line: &[u8]) {
+    host_child(pid);
+    with_child(pid, |k| k.floods = Some(line.to_vec()));
 }
 
 /// Whether child `pid` is stopped, and whether it has ended.
@@ -106,8 +116,21 @@ pub extern "C" fn mk_pid_alive(pid: u32) -> bool {
 pub fn mk_tty_set(_pid: u32, _streams: u64, _cols: u16, _rows: u16) -> i64 {
     ESRCH
 }
-pub fn mk_proc_output(_pid: u32, _buf: *mut u8, _len: usize) -> i64 {
-    ESRCH
+/// What a flooding child has printed, as much as `len` holds, while it runs;
+/// nothing once it has stopped or ended; no stream for any other pid.
+pub fn mk_proc_output(pid: u32, buf: *mut u8, len: usize) -> i64 {
+    let line = with_child(u64::from(pid), |k| {
+        k.floods.clone().map(|line| (line, !k.stopped && k.ended.is_none()))
+    });
+    let Some(Some((line, runs))) = line else { return ESRCH };
+    if !runs {
+        return 0;
+    }
+    for i in 0..len {
+        // SAFETY: the caller hands `len` writable bytes at `buf`.
+        unsafe { crate::user_mem::put(buf as usize + i, line[i % line.len()]) };
+    }
+    len as i64
 }
 pub fn mk_proc_input(_pid: u64, _buf: *const u8, _len: u64) -> i64 {
     ESRCH
