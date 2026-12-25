@@ -35,7 +35,7 @@ fn an_unreadable_battery_says_so_in_words_not_zero_percent() {
         assert_eq!(b.percent(), None);
         let mut buf = [0u8; LABEL_MAX];
         let n = label(b, &mut buf);
-        assert_eq!(&buf[..n], b"Battery status unavailable");
+        assert_eq!(&buf[..n], b"Battery reading not available");
         assert!(!buf[..n].contains(&b'%'));
     }
 }

@@ -74,7 +74,7 @@ fn a_last_full_of_zero_falls_back_to_the_design_capacity() {
 fn no_capacity_at_all_is_unknown_and_divides_nothing() {
     let w = word(&read(&mut laptop(&on_battery(45, 0, 0))));
     assert_eq!(w & PERCENT, UNKNOWN_PERCENT);
-    assert_eq!(bar(w), "Battery status unavailable");
+    assert_eq!(bar(w), "Battery reading not available");
 }
 
 /// _BST stops answering after a good reading: the capsule drops the
@@ -85,7 +85,7 @@ fn a_reading_that_stops_is_unknown_not_the_last_number() {
     assert_eq!(word(&p) & PERCENT, 1);
     p.batteries[0].status = None;
     assert_eq!(word(&p) & PERCENT, UNKNOWN_PERCENT);
-    assert_eq!(bar(word(&p)), "Battery status unavailable");
+    assert_eq!(bar(word(&p)), "Battery reading not available");
 }
 
 #[test]

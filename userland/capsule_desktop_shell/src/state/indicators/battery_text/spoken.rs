@@ -82,7 +82,7 @@ pub fn battery_low(b: Battery, ac: Ac) -> bool {
 pub fn battery_spoken(b: Battery, ac: Ac, t: TimeLeft, buf: &mut [u8; SPOKEN_MAX]) -> usize {
     let (p, charging) = match b {
         Battery::None => return put(buf, 0, b"No battery"),
-        Battery::Unavailable => return put(buf, 0, b"Battery status unavailable"),
+        Battery::Unavailable => return put(buf, 0, super::label::UNAVAILABLE),
         Battery::Impossible => return put(buf, 0, IMPOSSIBLE),
         Battery::Percent(p) => (p.min(100), false),
         Battery::Charging(p) => (p.min(100), true),

@@ -123,7 +123,7 @@ fn the_line_says_the_time_left_or_that_it_is_unknown() {
         ),
         (Battery::Charging(100), Ac::Online, TimeLeft::ToFull(3), "Battery 100%, full"),
         (pc, Ac::Online, TimeLeft::Idle, "Battery 57%, plugged in, not charging"),
-        (Battery::Unavailable, Ac::Offline, TimeLeft::ToEmpty(60), "Battery status unavailable"),
+        (Battery::Unavailable, Ac::Offline, TimeLeft::ToEmpty(60), "Battery reading not available"),
         (Battery::None, Ac::Unknown, TimeLeft::ToEmpty(60), "No battery"),
     ];
     for (b, ac, t, want) in cases {

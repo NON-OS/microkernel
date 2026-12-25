@@ -78,7 +78,7 @@ fn the_battery_lines_say_what_the_reading_says() {
     assert_eq!(said(Battery::Percent(100), Ac::Online), "Battery 100%, full");
     assert_eq!(said(Battery::Percent(57), Ac::Online), "Battery 57%, plugged in, not charging");
     assert_eq!(said(Battery::None, Ac::Unknown), "No battery");
-    assert_eq!(said(Battery::Unavailable, Ac::Online), "Battery status unavailable");
+    assert_eq!(said(Battery::Unavailable, Ac::Online), "Battery reading not available");
 }
 
 #[test]
