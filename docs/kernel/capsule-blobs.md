@@ -57,7 +57,7 @@ A missing piece is a link error, never a run-time one. A piece whose symbols fai
 
 ## Build checks
 
-`tools/nonos-capsule-blobs check` reads every listed piece back out of the linked kernel by its symbols and fails, naming it, unless its bytes equal the file, it lies inside the capsules run in a read-only `PT_LOAD`, and no two pieces overlap ([`tools/nonos-capsule-blobs:32-37`](../../tools/nonos-capsule-blobs#L32-L37 "check")). The Nix `kernelLink` derivation replays the recorded kernel link with one object per piece and runs that check; with `drop` it leaves one piece out and succeeds only if the link fails naming it ([`tools/nix/image.nix:244-249`](../../tools/nix/image.nix#L244-L249 "kernelLink")). The targets are `kernel-blobs`, `default-blobs` and `kernel-blobs-drop-test` ([`tools/nix/default.nix:83-90`](../../tools/nix/default.nix#L83-L90 "kernel-blobs")).
+`tools/nonos-capsule-blobs check` reads every listed piece back out of the linked kernel by its symbols and fails, naming it, unless its bytes equal the file, it lies inside the capsules run in a read-only `PT_LOAD`, and no two pieces overlap ([`tools/nonos-capsule-blobs:32-37`](../../tools/nonos-capsule-blobs#L32-L37 "check")). The Nix `kernelLink` derivation replays the recorded kernel link with one object per piece and runs that check; with `drop` it leaves one piece out and succeeds only if the link fails naming it ([`tools/nix/image.nix:253-258`](../../tools/nix/image.nix#L253-L258 "kernelLink")). The targets are `kernel-blobs`, `default-blobs` and `kernel-blobs-drop-test` ([`tools/nix/default.nix:94-101`](../../tools/nix/default.nix#L94-L101 "kernel-blobs")).
 
 ## Tests
 
