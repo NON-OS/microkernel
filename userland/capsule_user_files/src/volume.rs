@@ -27,6 +27,8 @@ pub struct Volume;
 
 /// Whether the last write met a drive pulled out (gone_said.rs).
 static GONE: AtomicBool = AtomicBool::new(false);
+/// Whether the last write met a full disk (full_said.rs).
+static FULL: AtomicBool = AtomicBool::new(false);
 
 /// A kernel answer: its value, or the errno it carried.
 fn answer(rc: i64) -> Result<u64, Errno> {
@@ -41,6 +43,11 @@ impl Objects for Volume {
         let r = answer(mk_user_obj_put(id, bytes)).map(drop);
         let (gone, line) = crate::gone_said::said(GONE.load(Ordering::Relaxed), &r);
         GONE.store(gone, Ordering::Relaxed);
+        if let Some(line) = line {
+            let _ = debug_line(line);
+        }
+        let (full, line) = crate::full_said::said(FULL.load(Ordering::Relaxed), &r);
+        FULL.store(full, Ordering::Relaxed);
         if let Some(line) = line {
             let _ = debug_line(line);
         }

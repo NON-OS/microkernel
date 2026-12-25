@@ -17570,6 +17570,7 @@
    "userland/capsule_linux/src/linux/file/private/seed_rule.rs",
    "userland/capsule_linux/src/linux/file/resolve.rs",
    "userland/capsule_linux/src/linux/file/user",
+   "userland/capsule_user_files/src/full_said.rs",
    "userland/capsule_user_files/src/gone_said.rs",
    "userland/capsule_user_files/src/volume.rs",
    "userland/nonos_user_files",
