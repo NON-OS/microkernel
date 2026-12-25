@@ -27,13 +27,14 @@ use crate::browser::fetch::words::words;
 use crate::browser::net::mixnet::{Network, Way};
 use nonos_route_link::{Proxy, ONION_NEEDED};
 
-const NYM: Way = Way::Proxy { net: Network::Nym, port: 41, proxy: Proxy::Nym };
-const TOR: Way = Way::Proxy { net: Network::Tor, port: 42, proxy: Proxy::Tor };
+pub(super) const NYM: Way = Way::Proxy { net: Network::Nym, port: 41, proxy: Proxy::Nym };
+pub(super) const TOR: Way = Way::Proxy { net: Network::Tor, port: 42, proxy: Proxy::Tor };
 
 /// Every code the fetch machine stops with, by name.
-const CODES: [&str; 33] = [
+pub(super) const CODES: [&str; 34] = [
     "connect failed",
     "dns failed",
+    "dns refused",
     "timed out",
     "stalled",
     "kept connection dead",

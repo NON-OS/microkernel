@@ -56,9 +56,11 @@ pub fn forget_named(tabs: &mut Tabs, shell: &mut Shell, host: &str) {
     tell(tabs, forgot_words(&gone_site, gone));
 }
 
-/* The words of a forget, on the status line, over the page and on serial. */
+/* The words of a forget, on the status line and over the page; the serial
+ * line has the site put as "a site". */
 fn tell(tabs: &mut Tabs, line: String) {
-    let _ = say(&Line::new(b"BROWSER").text(line.as_bytes()));
+    /* The serial line says what was forgotten, not of which site. */
+    let _ = say(&Line::new(b"BROWSER").text(load_log::unnamed(&line).as_bytes()));
     let state = tabs.active_mut();
     state.status = line.clone();
     state.ui.notice = Some((line, nonos_libc::mk_uptime_ms() + NOTICE_MS));
