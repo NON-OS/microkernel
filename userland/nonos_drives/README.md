@@ -67,3 +67,8 @@ cargo +nightly-2026-01-16 test
 The tests use the images of `nonos_foreign_fs`
 ([its testimages page](../nonos_foreign_fs/testimages/README.md)), served by
 a fake stick with a cache of its own (`tests/common/fake.rs`).
+`tests/unreadable.rs` hands the stick the damaged drives that
+`nonos_foreign_fs` builds to mislead a reader
+(`../nonos_foreign_fs/tests/common/hostile.rs`): each damaged where the
+first look reads is shown as "This drive can't be read" and never
+written, and one damaged only in a folder or a file opens as any other.
