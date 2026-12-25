@@ -54,6 +54,9 @@ pub(super) fn run(state: &mut State) -> bool {
     /* A natural size is known once the raster, keyed by URL, decoded. */
     let (images, base) = (&state.images, state.base.as_ref());
     let natural = |src: &str| images.natural_for(base, src);
+    /* The display list shown is replaced whole: let it go before the new
+     * one is built, so a page is never laid out twice over in memory. */
+    state.box_doc = None;
     let root = build(dom, &s.styles, &s.bg_images, &s.svg_paint, &s.grids, &s.pseudos, &natural);
     let mut doc = layout(&root, viewport);
     drop(root);

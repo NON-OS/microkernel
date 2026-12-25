@@ -23,6 +23,9 @@
 use alloc::format;
 use alloc::string::String;
 
+use crate::browser::dom::node::NodeKind;
+use crate::browser::dom::Dom;
+
 /// Left for every other program when the browser counts what it can grow
 /// into: the system runs on, whatever a page asks.
 pub const KEEP_FOR_OTHERS: u64 = 16 << 20;
@@ -33,6 +36,16 @@ pub const KEEP_FOR_OTHERS: u64 = 16 << 20;
 pub const PAGE_PER_BYTE: u64 = 64;
 /// What building any page takes besides, whatever its size.
 pub const PAGE_BASE: u64 = 4 << 20;
+
+/// What laying out a parsed page takes, for each element: its styles.
+pub const PER_ELEMENT: u64 = 600;
+/// For each element that gets a box, up to the most boxes a page gets
+/// (`BOXES`): the box and the fragments it paints.
+pub const PER_BOX: u64 = 6_000;
+/// The most boxes a page is laid out with (layout collect.rs `MAX_BOXES`).
+pub const BOXES: usize = 20_000;
+/// For each word of its text: the fragment it is laid out as.
+pub const PER_WORD: u64 = 800;
 
 /// The heap and the machine as they stand, in bytes.
 #[derive(Clone, Copy, Debug)]
@@ -64,7 +77,42 @@ pub fn page_need(bytes: usize) -> u64 {
 /// Why a page of `bytes` is not built with `room` bytes to build it in, in
 /// the words its error page gives, or None when it fits.
 pub fn page_refused(bytes: usize, room: u64) -> Option<String> {
-    let need = page_need(bytes);
+    refused(bytes, page_need(bytes), room)
+}
+
+/// What laying out a parsed page of `elements` and `words` takes, its DOM
+/// aside: never short of what the pages the proofs measure took at their
+/// peak (page_memory.rs), whatever their shape.
+pub fn layout_need(elements: usize, words: usize) -> u64 {
+    let boxed = elements.min(BOXES) as u64;
+    PAGE_BASE
+        .saturating_add((elements as u64).saturating_mul(PER_ELEMENT))
+        .saturating_add(boxed.saturating_mul(PER_BOX))
+        .saturating_add((words as u64).saturating_mul(PER_WORD))
+}
+
+/// The elements and the words of the text laid out of `dom`: a script's
+/// or a style sheet's text is not laid out.
+pub fn counts(dom: &Dom) -> (usize, usize) {
+    let (mut elements, mut words) = (0, 0);
+    for n in &dom.nodes {
+        match n.kind {
+            NodeKind::Element => elements += 1,
+            NodeKind::Text => {
+                let tag = dom.nodes.get(n.parent).map_or("", |p| p.tag.as_str());
+                if tag != "script" && tag != "style" {
+                    words += n.text.split_ascii_whitespace().count();
+                }
+            }
+            _ => {}
+        }
+    }
+    (elements, words)
+}
+
+/// Why a page of `bytes` that takes `need` to show is not built with
+/// `room` bytes free, in the words its error page gives.
+pub fn refused(bytes: usize, need: u64, room: u64) -> Option<String> {
     (need > room).then(|| {
         format!(
             "This page is {} and needs about {} of memory to show, more than the {} this \
@@ -97,6 +145,17 @@ pub fn room_now() -> u64 {
     let heap_unmapped = h.size.saturating_sub(h.mapped) as u64;
     let machine_free = nonos_libc::mem_kb().map(|(_, free)| free.saturating_mul(1024));
     room(Stand { heap_free, heap_unmapped, machine_free })
+}
+
+/// Why the parsed page `dom` of `bytes` is not laid out with the room the
+/// browser has now, said in the log by its sizes, or None when it fits.
+#[cfg(not(feature = "harness"))]
+pub fn layout_refused(dom: &Dom, bytes: usize) -> Option<String> {
+    let (elements, words) = counts(dom);
+    let (need, room) = (layout_need(elements, words), room_now());
+    let why = refused(bytes, need, room)?;
+    nonos_libc::slice::bytes::debug_line(refused_line("page", need, room).as_bytes());
+    Some(why)
 }
 
 /* A size in MB with a tenth, as the error page gives it. */
