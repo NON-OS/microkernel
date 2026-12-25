@@ -45,6 +45,7 @@ pub mod notice_rule;
 pub mod ops;
 pub mod ops_mode;
 pub mod output_rects;
+pub mod plain;
 pub mod poll_rule;
 pub mod resize_rule;
 pub mod return_rule;

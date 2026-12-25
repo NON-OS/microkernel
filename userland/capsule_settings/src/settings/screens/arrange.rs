@@ -32,6 +32,8 @@ pub struct Shown {
     pub extended: bool,
     pub scale_q: u32,
     pub chosen: [u32; 4],
+    /// No graphics card draws the desktop (the compositor's ninth word).
+    pub no_gpu: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

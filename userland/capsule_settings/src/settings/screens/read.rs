@@ -27,7 +27,7 @@ use super::wire::shown;
 /// The displays as the compositor lays them out now; the chosen display
 /// kept while there are that many.
 pub fn read(state: &mut State) {
-    let mut out = [0u8; 32];
+    let mut out = [0u8; 36];
     match call(OP_DISPLAY_ARRANGEMENT, &[], &mut out).ok().and_then(|()| shown(&out)) {
         Some(s) => {
             let output = state.screens.output.min(s.outputs - 1);

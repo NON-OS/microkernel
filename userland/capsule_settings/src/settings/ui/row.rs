@@ -42,10 +42,6 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Re
     });
     match row {
         Row::Field(f) => control::paint(fb, state, *f, at, scroll, index),
-        Row::Access(k) => {
-            let look = stop(state, index);
-            super::access_row::paint(fb, state, *k, scroll, at, look);
-        }
         _ => {}
     }
 }
@@ -92,8 +88,10 @@ fn toolkit_row<R>(state: &State, row: &Row, f: impl FnOnce(ListRow) -> R) -> Opt
             let (value, tone) = super::action_value::resolve(state, *action);
             Some(f(ListRow::new(label).value(value).value_ink(ink(tone))))
         }
-        Row::Access(_)
-        | Row::Networks
+        Row::Access(k) => {
+            Some(f(ListRow::new(k.label()).value(super::access_row::value(state, *k))))
+        }
+        Row::Networks
         | Row::Saved
         | Row::Wallpapers
         | Row::BtDevices

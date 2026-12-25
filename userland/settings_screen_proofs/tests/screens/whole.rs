@@ -71,6 +71,21 @@ pub fn no_row_is_cut_at_any_text_size() {
     assert!(lost.is_empty(), "{lost:#?}");
 }
 
+/* The Displays card as read from a screen with no graphics card: the
+ * Graphics row's long value wraps whole at every text size. */
+pub fn the_graphics_row_is_whole_at_every_text_size() {
+    let mut lost = Vec::new();
+    for step in 0..text_scale::step_count() {
+        let mut s = general(step);
+        s.section = Section::Appearance;
+        s.screens.read = true;
+        (s.screens.shown.outputs, s.screens.shown.scale_q, s.screens.shown.no_gpu) = (1, 4, true);
+        lost.extend(cut(&s).into_iter().map(|c| format!("text step {step}: {c}")));
+    }
+    text_scale::set_steps(1);
+    assert!(lost.is_empty(), "{lost:#?}");
+}
+
 fn page(section: Section) -> State {
     let mut s = general(1);
     s.section = section;
