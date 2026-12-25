@@ -11022,6 +11022,7 @@
    "userland/hid_decode/src/report/globals.rs",
    "userland/hid_decode/src/report/item.rs",
    "userland/kernel_proofs",
+   "userland/kernel_proofs/fuzz/seeds",
    "userland/libc/src/attest.rs",
    "userland/libc/src/battery.rs",
    "userland/libc/src/battery_low.rs",
@@ -11145,7 +11146,8 @@
    "abi/driver_broker_abi_record.md",
    "docs/kernel/object-capabilities-ipc.md",
    "docs/kernel/object-capabilities-table.md",
-   "docs/userland/linux-personality-calls.md"
+   "docs/userland/linux-personality-calls.md",
+   "userland/kernel_proofs/fuzz/seeds"
   ],
   "signed": [
    "nonos-data/market/index.bin",
