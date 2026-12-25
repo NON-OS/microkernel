@@ -70,6 +70,7 @@ pub const fn keep_of(field: Field) -> Keep {
         // The network: a radio turned off, or a private route, that came
         // back as the default would put a person online unasked.
         | Field::WifiRadio
+        | Field::BluetoothRadio
         | Field::NetworkRoute
         | Field::AppRoutes
         // The apps setup turned off stay off.

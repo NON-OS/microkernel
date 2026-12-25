@@ -92,6 +92,7 @@ pub const KEPT: &[Field] = &[
     Field::AutoLockTimeout,
     Field::LockOnLid,
     Field::LockInhibitHolds,
+    Field::BluetoothRadio,
 ];
 
 /// The most a record can be, every kept field at its widest.

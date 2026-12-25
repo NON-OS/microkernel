@@ -37,6 +37,7 @@ pub fn set(field: Field, value: bool) -> bool {
         Field::PreferIpv6 => s.prefer_ipv6 = value,
         Field::MeteredConnection => s.metered_connection = value,
         Field::WifiRadio => s.wifi_radio = value,
+        Field::BluetoothRadio => s.bluetooth_radio = value,
         Field::WifiAskToJoin => s.wifi_ask_to_join = value,
         Field::AlertSounds => s.alert_sounds = value,
         Field::StartupChime => s.startup_chime = value,

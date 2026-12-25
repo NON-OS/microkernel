@@ -78,6 +78,9 @@ pub enum Field {
     /// Read only: the record of what Settings changed could not be read at
     /// this start, and nothing was changed since.
     KeptRefused = 0x0132,
+    /// The Bluetooth radio. Off, its driver powers the controller down and
+    /// sends nothing until it is turned on again.
+    BluetoothRadio = 0x0133,
     KernelAslr = 0x0201,
     KernelStackGuard = 0x0202,
     KernelNxBit = 0x0203,
