@@ -97,6 +97,7 @@ pub mod retired;
 pub mod send_consent;
 mod serial_share;
 pub mod spawn_instance;
+pub(crate) mod stack_name;
 mod stdout_deliver;
 mod stdout_refused;
 pub mod stdout_write;

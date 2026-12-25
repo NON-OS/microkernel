@@ -21,6 +21,7 @@ extern crate alloc;
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::ipc::nonos_inbox;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_PERM};
+use crate::syscall::microkernel::stack_name::StackName;
 
 /*
  * A capsule replying to a request another capsule made with mk_ipc_call:
@@ -53,7 +54,7 @@ pub(super) fn to_caller(
      * userland call into a kernel-reply service (crypto, the block
      * device, vfs) hung: the answer was delivered to the wrong inbox.
      */
-    match IpcMessage::new(&alloc::format!("proc.{}", pid), caller_inbox, data) {
+    match IpcMessage::new(StackName::proc(pid).as_str(), caller_inbox, data) {
         Ok(mut msg) => {
             msg.correlation = token;
             match nonos_inbox::try_enqueue_strict(caller_inbox, msg) {
