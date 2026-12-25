@@ -31,6 +31,7 @@ mod row_lanes;
 mod row_lead;
 mod row_lead_hit;
 mod row_read;
+mod row_wrap;
 mod section_header;
 mod section_header_caption;
 mod separator;

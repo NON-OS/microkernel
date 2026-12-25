@@ -44,6 +44,8 @@ pub(crate) fn variants() -> Vec<(String, Row<'static>)> {
         named("icon", Row::new("Wi-Fi").icon(IconId::FsFile)),
         named("icon with everything", full.icon(IconId::FsFile)),
         named("long with icon", Row::new(LONG).value(LONG).note(LONG).icon(IconId::Files)),
+        named("long wrapped", Row::new(LONG).value(LONG).note(LONG).chevron().trailing(40).wrap()),
+        named("everything wrapped", full.wrap()),
     ]
 }
 

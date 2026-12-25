@@ -1,0 +1,119 @@
+[
+ {
+  "name": "row-wrap-never",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        self.wrap = true;\n",
+  "new": "\n",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-height-unwrapped",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        if lines.single() {\n            return base;\n        }\n",
+  "new": "        if lines.single() || true {\n            return base;\n        }\n",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-no-pad",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        base.max(self.stacked(&lines, &p).saturating_add(pad.saturating_mul(2)))",
+  "new": "        base.max(self.stacked(&lines, &p))",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-single-one-column",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        self.label.len() <= 1 && self.note.len() <= 1 && self.value.len() <= 1",
+  "new": "        self.label.len() <= 1",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-note-unwrapped",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "            note: self.note.map(|n| wrap(n, p.label.w)).unwrap_or_default(),",
+  "new": "            note: self.note.map(|n| alloc::vec![(0, n.len())]).unwrap_or_default(),",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-value-wide",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "            value: self.value.map(|v| wrap(v, p.value.w)).unwrap_or_default(),",
+  "new": "            value: self.value.map(|v| wrap(v, p.value.w * 2)).unwrap_or_default(),",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-short-box-wraps",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        (!lines.single() && at.h >= self.height(at.w)).then_some(lines)",
+  "new": "        (!lines.single()).then_some(lines)",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-no-note-gap",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        n => scale().px(LINE_GAP).saturating_add(lh.saturating_mul(n as u32)),",
+  "new": "        n => lh.saturating_mul(n as u32),",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-value-stack-ignored",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        text.max(value)",
+  "new": "        text",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-top-not-centred",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        let top = |h: u32| at.y.saturating_add(at.h.saturating_sub(h) / 2);",
+  "new": "        let top = |h: u32| at.y.saturating_add(at.h.saturating_sub(h));",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-words-always-fit",
+  "file": "userland/toolkit/src/widgets/row/wrapped.rs",
+  "old": "        let fits = |t: &str, w: u32| t.split_whitespace().all(|word| text::width(word, p.px) <= w);",
+  "new": "        let fits = |_: &str, _: u32| true;",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-lines-one-place",
+  "file": "userland/toolkit/src/widgets/row/paint.rs",
+  "old": "            let y = y.saturating_add(p.lh.saturating_mul(i as u32));",
+  "new": "            let y = y.saturating_add(p.lh.saturating_mul(i.min(1) as u32));",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ },
+ {
+  "name": "row-wrap-whole-as-unwrapped",
+  "file": "userland/toolkit/src/widgets/row/paint.rs",
+  "old": "        if self.wrap && self.wrapped(at).is_some() {\n            return self.words_fit(at);\n        }\n",
+  "new": "",
+  "test": "row",
+  "args": [],
+  "crate": "userland/theme_proofs"
+ }
+]

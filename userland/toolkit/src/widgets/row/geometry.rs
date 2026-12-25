@@ -36,6 +36,8 @@ pub(super) struct Parts {
     pub(super) trailing: Rect,
     pub(super) chevron: Rect,
     pub(super) px: f32,
+    /// One line of body text at `px`.
+    pub(super) lh: u32,
 }
 
 impl Row<'_> {
@@ -68,6 +70,7 @@ impl Row<'_> {
             trailing,
             chevron,
             px,
+            lh,
         }
     }
 }

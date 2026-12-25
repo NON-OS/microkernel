@@ -32,7 +32,7 @@ Every widget in `nonos_toolkit::widgets`, with what it takes, what its hit test 
 |---|---|---|---|---|
 | `NavItem` | `(label)` | `.icon`, `.active(bool)`, `.count(u32)`, `.compact()` | `bool` | a sidebar entry |
 | `Tabs` | `(&labels, selected)` | `.icons`, `.busy`, `.hovered`; `tab(at, i)` | `Option<usize>` | a tab strip |
-| `Row` | `(label)` | `.value`, `.value_ink`, `.note`, `.chevron()`, `.icon`, `.leading(w)`, `.trailing(w)` | `bool` | a list row, 44 or 66 high |
+| `Row` | `(label)` | `.value`, `.value_ink`, `.note`, `.chevron()`, `.icon`, `.leading(w)`, `.trailing(w)`, `.wrap()`; `height(w)` | `bool` | a list row, 44 or 66 high; with `.wrap()`, as tall as its lines at `height(w)` |
 | `Table` | `(&[Col])` | `.rows`, `.first`, `.sort(col, up)`, `.selected`, `.hovered`, `.pressed`; `cell_rect`, `head_rect` | `Option<Cell>` | a `sunken` header with a sort mark over striped 32 px rows |
 | `Scrollbar` | `(offset, content, viewport)` | none | `Option<u32>`, the offset at `y` | a thin thumb in its track |
 

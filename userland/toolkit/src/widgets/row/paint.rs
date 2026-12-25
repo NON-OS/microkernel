@@ -16,13 +16,18 @@
 
 //! Painting and hit testing a row, both from `parts`.
 
+use super::geometry::Parts;
+use super::wrapped::Lines;
 use super::{chevron, Row};
 use crate::decorations::Rect;
 use crate::design::scale::scale;
-use crate::design::size::CONTROL_RADIUS;
+use crate::design::size::{CONTROL_RADIUS, LINE_GAP};
 use crate::theme::{roles, Opaque};
 use crate::widgets::rect::{contains, inset};
 use crate::widgets::{draw, text, Surface};
+
+/// The label's, the note's and the value's inks.
+type Inks = (Opaque, Opaque, Opaque);
 
 impl Row<'_> {
     /// Paints the state washes, any icon, the label and note, the value, the chevron
@@ -44,16 +49,11 @@ impl Row<'_> {
         if let Some((id, sq)) = self.icon.zip(p.icon) {
             draw::icon(fb, id, sq.x, sq.y, sq.w.min(sq.h), ink(r.muted));
         }
-        let label = text::truncate(self.label, p.label.w, p.px);
-        text::left(fb, p.label.x, p.label_top, &label, ink(r.text), p.px);
-        if let Some(note) = self.note {
-            let line = text::truncate(note, p.label.w, p.px);
-            text::left(fb, p.label.x, p.note_top, &line, ink(r.muted), p.px);
-        }
-        if let Some(value) = self.value {
-            let line = text::truncate(value, p.value.w, p.px);
-            let right = p.value.x.saturating_add(p.value.w);
-            text::right(fb, right, p.value_top, &line, ink(self.value_ink.colour(&r)), p.px);
+        let inks = (ink(r.text), ink(r.muted), ink(self.value_ink.colour(&r)));
+        if let Some(lines) = self.wrapped(at) {
+            self.paint_wrapped(fb, (&p, &lines, at), inks);
+        } else {
+            self.paint_lines(fb, &p, inks);
         }
         if self.chevron {
             chevron::paint(fb, p.chevron, ink(r.muted));
@@ -64,9 +64,58 @@ impl Row<'_> {
         }
     }
 
+    /// The label, the note and the value a line each, each cut to its column.
+    fn paint_lines(&self, fb: &mut impl Surface, p: &Parts, (text_ink, note_ink, value_ink): Inks) {
+        let label = text::truncate(self.label, p.label.w, p.px);
+        text::left(fb, p.label.x, p.label_top, &label, text_ink, p.px);
+        if let Some(note) = self.note {
+            let line = text::truncate(note, p.label.w, p.px);
+            text::left(fb, p.label.x, p.note_top, &line, note_ink, p.px);
+        }
+        if let Some(value) = self.value {
+            let line = text::truncate(value, p.value.w, p.px);
+            let right = p.value.x.saturating_add(p.value.w);
+            text::right(fb, right, p.value_top, &line, value_ink, p.px);
+        }
+    }
+
+    /// The label's lines and under them the note's, and beside them the
+    /// value's right-aligned, each stack centred down the row.
+    fn paint_wrapped(
+        &self,
+        fb: &mut impl Surface,
+        (p, lines, at): (&Parts, &Lines, Rect),
+        (text_ink, note_ink, value_ink): Inks,
+    ) {
+        let (label_y, value_y) = self.wrapped_tops(lines, p, at);
+        let top = |y: u32, i: usize| {
+            let y = y.saturating_add(p.lh.saturating_mul(i as u32));
+            i32::try_from(y).unwrap_or(i32::MAX)
+        };
+        for (i, &(s, e)) in lines.label.iter().enumerate() {
+            text::left(fb, p.label.x, top(label_y, i), &self.label[s..e], text_ink, p.px);
+        }
+        let note_y = label_y
+            .saturating_add(p.lh.saturating_mul(lines.label.len().max(1) as u32))
+            .saturating_add(scale().px(LINE_GAP));
+        for (i, &(s, e)) in lines.note.iter().enumerate() {
+            let note = self.note.unwrap_or_default();
+            text::left(fb, p.label.x, top(note_y, i), &note[s..e], note_ink, p.px);
+        }
+        let right = p.value.x.saturating_add(p.value.w);
+        for (i, &(s, e)) in lines.value.iter().enumerate() {
+            let value = self.value.unwrap_or_default();
+            text::right(fb, right, top(value_y, i), &value[s..e], value_ink, p.px);
+        }
+    }
+
     /// Whether the label, the note and the value are drawn whole at `at`,
-    /// with no ellipsis in any of them.
+    /// with no ellipsis in any of them. A wrapped row is whole when it is
+    /// given its `height` and no word is wider than its column.
     pub fn whole(&self, at: Rect) -> bool {
+        if self.wrap && self.wrapped(at).is_some() {
+            return self.words_fit(at);
+        }
         let p = self.parts(at);
         let fits = |t: &str, w: u32| text::width(t, p.px) <= w;
         let lane = |t: Option<&str>| t.is_none_or(|t| fits(t, p.label.w));
