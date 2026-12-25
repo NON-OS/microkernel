@@ -28,7 +28,7 @@ passphrase, but no capsule asks for that in this release ([key_pick.rs:33](../..
 volume is held in RAM under a key drawn for that boot and is gone at power off.
 Explained in [Device secrets and
 keys](../security/device-secrets-and-keys-storage.md#the-data-volume). Code:
-[`src/fs/blockfs_volume/open_machine.rs:36`](../../src/fs/blockfs_volume/open_machine.rs#L36 "open_machine_volume"), [`src/fs/blockfs_volume/session.rs:40`](../../src/fs/blockfs_volume/session.rs#L40 "open_session_volume").
+[`src/fs/blockfs_volume/open_machine.rs:36`](../../src/fs/blockfs_volume/open_machine.rs#L36 "open_machine_volume"), [`src/fs/blockfs_volume/session.rs:42`](../../src/fs/blockfs_volume/session.rs#L42 "open_session_volume").
 
 ## Development image
 

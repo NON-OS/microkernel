@@ -32,7 +32,7 @@ refused with `EPERM` when its first page holds one
 ([`src/hardware/broker/mmio/window.rs:32-37`](../../src/hardware/broker/mmio/window.rs#L32-L37 "MSI-X")). Pages are mapped user, read-write,
 not executable, and uncached unless write-combining was granted
 ([`src/memory/paging/manager/api/mapping/map_user_mmio.rs:44-52`](../../src/memory/paging/manager/api/mapping/map_user_mmio.rs#L44-L52 "PagePermissions"), [`src/memory/paging/types/permissions/convert.rs:43-45`](../../src/memory/paging/types/permissions/convert.rs#L43-L45 "EXECUTE")). If `out` cannot be written the grant is rolled back
-and the call returns `EFAULT` ([`src/syscall/microkernel/mmio/map.rs:86-89`](../../src/syscall/microkernel/mmio/map.rs#L86-L89 "write_user_value")).
+and the call returns `EFAULT` ([`src/syscall/microkernel/mmio/map.rs:83-86`](../../src/syscall/microkernel/mmio/map.rs#L83-L86 "write_user_value")).
 
 ## IRQ grants
 
@@ -51,7 +51,7 @@ IrqPollOut { u64 seq;      u64 overflow; }   // 16 bytes
 
 Numbers [`src/syscall/microkernel/numbers/hardware.rs:46-50`](../../src/syscall/microkernel/numbers/hardware.rs#L46-L50 "SYS_IRQ_BIND"); the two records and their sizes [`src/syscall/microkernel/irq/out.rs:27-43`](../../src/syscall/microkernel/irq/out.rs#L27-L43 "IrqBindOut").
 `mk_irq_bind`, `mk_irq_poll`, `mk_irq_ack`, `mk_irq_wait`, `mk_irq_unbind`
-([`userland/libc/src/broker/irq.rs:39`](../../userland/libc/src/broker/irq.rs#L39 "mk_irq_bind"), [`userland/libc/src/broker/irq.rs:71`](../../userland/libc/src/broker/irq.rs#L71 "mk_irq_poll"), [`userland/libc/src/broker/irq.rs:64`](../../userland/libc/src/broker/irq.rs#L64 "mk_irq_ack"), [`userland/libc/src/broker/irq_wait.rs:37`](../../userland/libc/src/broker/irq_wait.rs#L37 "mk_irq_wait"), [`userland/libc/src/broker/irq.rs:57`](../../userland/libc/src/broker/irq.rs#L57 "mk_irq_unbind")). `flags` picks the delivery path, one at a
+([`userland/libc/src/broker/irq.rs:41`](../../userland/libc/src/broker/irq.rs#L41 "mk_irq_bind"), [`userland/libc/src/broker/irq.rs:82`](../../userland/libc/src/broker/irq.rs#L82 "mk_irq_poll"), [`userland/libc/src/broker/irq.rs:75`](../../userland/libc/src/broker/irq.rs#L75 "mk_irq_ack"), [`userland/libc/src/broker/irq_wait.rs:37`](../../userland/libc/src/broker/irq_wait.rs#L37 "mk_irq_wait"), [`userland/libc/src/broker/irq.rs:68`](../../userland/libc/src/broker/irq.rs#L68 "mk_irq_unbind")). `flags` picks the delivery path, one at a
 time ([`src/hardware/broker/irq/types.rs:27-29`](../../src/hardware/broker/irq/types.rs#L27-L29 "BIND_MSIX")):
 
 | Mode | `flags` | `irq_source` | `vector_count` |

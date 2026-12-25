@@ -10,9 +10,9 @@ The kernel keeps each queued message as an `IpcMessage` ([`src/ipc/nonos_channel
 |---|---|---|
 | `from` | `String` | Sender, `proc.<pid>` for a capsule ([`src/ipc/nonos_channel/message.rs:30`](../../src/ipc/nonos_channel/message.rs#L30 "from")) |
 | `to` | `String` | Destination inbox name ([`src/ipc/nonos_channel/message.rs:31`](../../src/ipc/nonos_channel/message.rs#L31 "to")) |
-| `data` | `Vec<u8>` | The payload, at most `MAX_MESSAGE_SIZE` bytes ([`src/ipc/nonos_channel/message.rs:45`](../../src/ipc/nonos_channel/message.rs#L45 "MAX_MESSAGE_SIZE")) |
-| `timestamp_ms` | `u64` | Time the message was built ([`src/ipc/nonos_channel/message.rs:49`](../../src/ipc/nonos_channel/message.rs#L49 "timestamp_millis")) |
-| `correlation` | `u64` | Token pairing a reply with its call; 0 for a plain send ([`src/ipc/nonos_channel/message.rs:57`](../../src/ipc/nonos_channel/message.rs#L57 "correlation")) |
+| `data` | `Vec<u8>` | The payload, at most `MAX_MESSAGE_SIZE` bytes ([`src/ipc/nonos_channel/message.rs:55`](../../src/ipc/nonos_channel/message.rs#L55 "MAX_MESSAGE_SIZE")) |
+| `timestamp_ms` | `u64` | Time the message was built ([`src/ipc/nonos_channel/message.rs:59`](../../src/ipc/nonos_channel/message.rs#L59 "timestamp_millis")) |
+| `correlation` | `u64` | Token pairing a reply with its call; 0 for a plain send ([`src/ipc/nonos_channel/message.rs:67`](../../src/ipc/nonos_channel/message.rs#L67 "correlation")) |
 | `stamp` | `Option<(u64, u64)>` | The developer workbench of the sender and its generation, or none ([`src/ipc/nonos_channel/message.rs:39`](../../src/ipc/nonos_channel/message.rs#L39 "stamp")) |
 | `checksum64` | `u64` | Keyed BLAKE3 over the names, time and payload ([`src/ipc/nonos_channel/hash.rs:51`](../../src/ipc/nonos_channel/hash.rs#L51 "new_keyed")) |
 

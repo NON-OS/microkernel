@@ -24,7 +24,7 @@ runs:
   client of the kernel to a caller without it
   ([`src/security/keyring_capsule/capability.rs:30-39`](../../src/security/keyring_capsule/capability.rs#L30-L39 "gate_caller")). The only users of the client
   are `mount_volume` and `format_volume`, and nothing calls either
-  ([`src/fs/blockfs_volume/mount_volume.rs:29-30`](../../src/fs/blockfs_volume/mount_volume.rs#L29-L30 "mount_volume"),
+  ([`src/fs/blockfs_volume/mount_volume.rs:32-33`](../../src/fs/blockfs_volume/mount_volume.rs#L32-L33 "mount_volume"),
   [`src/fs/blockfs_volume/format_volume.rs:25-28`](../../src/fs/blockfs_volume/format_volume.rs#L25-L28 "format_volume")), so the check never runs in
   0.9.2.
 - `Entropy`: no kernel code asks for it. The kernel client `get_stats` and
