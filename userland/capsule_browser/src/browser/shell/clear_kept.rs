@@ -17,16 +17,18 @@
 //! What Clear history and Clear all take of the window, apart from each
 //! tab's way back and its open connections: the visits, the page loads
 //! about:loads keeps and the addresses remembered for the hosts visited;
-//! and for Clear all, every site's cookies on every network and the
-//! download list, a save still being written keeping its row. Bookmarks,
-//! settings and the files saved stay; none of the rest was written to
-//! disk.
+//! and for Clear all, every site's cookies on every network, the
+//! download list, and each save still waiting to be written, its bytes
+//! wiped first. Bookmarks, settings and the files saved stay; none of the
+//! rest was written to disk.
 
 use crate::browser::cookie::store::{cookie_sites, forget_site};
 use crate::browser::fetch::load_log;
 use crate::browser::net::forget_addresses;
 
-use super::types::DlState;
+use core::sync::atomic::{compiler_fence, Ordering};
+
+use super::types::PendingSave;
 use super::Shell;
 
 /// History, as Clear history now takes it from the window.
@@ -45,5 +47,19 @@ pub fn clear_kept(shell: &mut Shell) {
     for site in &sites {
         forget_site(site);
     }
-    shell.downloads.retain(|d| d.state == DlState::Saving);
+    wipe_saves(&mut shell.saving);
+    shell.saving.clear();
+    shell.downloads.clear();
+}
+
+/// Sets every byte of each waiting save to zero, so what was downloaded
+/// is not left in memory once its save is dropped.
+pub fn wipe_saves(saving: &mut [PendingSave]) {
+    for job in saving.iter_mut() {
+        for b in job.body.iter_mut() {
+            // SAFETY: `b` is a live, aligned and unique borrow of one byte.
+            unsafe { core::ptr::write_volatile(b, 0) };
+        }
+    }
+    compiler_fence(Ordering::SeqCst);
 }

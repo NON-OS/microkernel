@@ -21,9 +21,10 @@
 //! nothing of the site can be read back. Every kind of thing the Site
 //! data page counts is looked for (shell/site_data.rs `Kept`, matched
 //! whole, so a kind added there must be looked for here), with the
-//! downloads list and the record on disk. The test fails naming each piece
-//! that remains. Its own binary: Clear all empties what the whole process
-//! keeps, which other tests read.
+//! downloads list, a save still waiting to be written and the record on
+//! disk. The test fails naming each piece that remains. Its own binary:
+//! Clear all empties what the whole process keeps, which other tests
+//! read.
 
 use capsule_browser_proofs::browser::cookie::store::{absorb, cookie_sites};
 use capsule_browser_proofs::browser::fetch::load_log;
@@ -40,7 +41,7 @@ use capsule_browser_proofs::browser::shell::store::decode::decode;
 use capsule_browser_proofs::browser::shell::store::merge::{merge, Removed};
 use capsule_browser_proofs::browser::shell::store::record::fixed;
 use capsule_browser_proofs::browser::shell::store::Persisted;
-use capsule_browser_proofs::browser::shell::types::{DlState, Visit};
+use capsule_browser_proofs::browser::shell::types::{DlState, PendingSave, Visit};
 use capsule_browser_proofs::browser::shell::Shell;
 use capsule_browser_proofs::browser::url;
 
@@ -159,6 +160,7 @@ fn remains(shell: &Shell, tabs: &[Tab], disk: &[u8]) -> Vec<String> {
         seen(&format!("{kind:?}"), any);
     }
     seen("the downloads list", shell.downloads.iter().any(|d| names_site(&d.url)));
+    seen("a save waiting to be written", !shell.saving.is_empty());
     seen("the record on disk", disk.windows(SITE.len()).any(|w| w == SITE.as_bytes()));
     found
 }
@@ -175,6 +177,15 @@ fn browsed() -> (Shell, Vec<Tab>) {
         route: Route::Tor,
     });
     push(&mut shell.downloads, &format!("https://{HOST}/statement.pdf"), 4096, 2, DlState::Saved);
+    /* A second file downloaded, its save still waiting to be written. */
+    let waiting = format!("https://{HOST}/letter.pdf");
+    push(&mut shell.downloads, &waiting, 6, 4, DlState::Saving);
+    shell.saving.push(PendingSave {
+        url: waiting,
+        at_ms: 4,
+        name: String::from("letter.pdf"),
+        body: b"%PDF-1".to_vec(),
+    });
     shell.toggle_bookmark(BOOKMARK, "Kept", 3);
     shell.search = Some(String::from("https://search.example/?q=%s"));
     let raw = "HTTP/1.1 200 OK\r\nSet-Cookie: session=1\r\nSet-Cookie: seen=2\r\n\r\n";
@@ -201,7 +212,16 @@ fn after_clear_all_and_a_restart_nothing_of_the_site_is_read_back() {
     let (mut shell, mut tabs) = browsed();
     /* The person changed a setting while the site was open: a record. */
     let disk = written(&fixed(&mut Persisted::default()), &shell);
-    let every = ["Cookie", "Visit", "Page", "Connection", "Address", "Load", "the downloads list"];
+    let every = [
+        "Cookie",
+        "Visit",
+        "Page",
+        "Connection",
+        "Address",
+        "Load",
+        "the downloads list",
+        "a save waiting to be written",
+    ];
     assert_eq!(remains(&shell, &tabs, &disk), every, "each piece is there to clear");
     /* Clear all, as settings/privacy.rs runs it: each tab, then the window. */
     let mut w = Closes::default();

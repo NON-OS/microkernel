@@ -3,16 +3,18 @@
 //! The Privacy rows of the browser's Settings page say in words what the
 //! browser keeps of where it has been, and Clear all empties it: history
 //! as Clear history now takes it, the cookies of every site on every
-//! network, and the download list. It says what went, by how much, and
+//! network, the download list and each save still waiting to be written,
+//! its bytes wiped. It says what went, by how much, and
 //! that bookmarks, settings and saved files stay.
 
 use super::fetch_fixtures::url_of;
 use crate::browser::cookie::store::{absorb, cookie_sites, forget_site};
 use crate::browser::net::mixnet::Network;
+use crate::browser::shell::clear_kept::wipe_saves;
 use crate::browser::shell::downloads::push;
 use crate::browser::shell::kept_now::{cleared_words, kept_line, of, KeptNow, CLEARS, STAYS};
 use crate::browser::shell::route::Route;
-use crate::browser::shell::types::{DlState, Visit};
+use crate::browser::shell::types::{DlState, PendingSave, Visit};
 use crate::browser::shell::Shell;
 
 const NOW: i64 = 1_791_028_800;
@@ -92,7 +94,7 @@ fn clear_all_takes_history_every_cookie_and_the_list() {
         "load_log::clear()",
         "forget_addresses()",
         "for site in &sites {\n        forget_site(site);\n    }",
-        "shell.downloads.retain(|d| d.state == DlState::Saving);",
+        "wipe_saves(&mut shell.saving);\n    shell.saving.clear();\n    shell.downloads.clear();",
     ];
     for step in steps {
         assert!(kept.contains(step), "{step}");
@@ -108,6 +110,24 @@ fn clear_all_takes_history_every_cookie_and_the_list() {
     ));
     let lines = source("paint/settings/lines.rs");
     assert!(lines.contains("Line::ClearAllNote => (String::from(CLEARS), Ink::Muted),"));
+}
+
+/* A save waiting to be written is wiped to zeros, every byte of it,
+ * before Clear all lets it go. */
+#[test]
+fn a_waiting_save_is_wiped_to_zeros() {
+    let body = |n: usize| (0..n).map(|i| (i % 251) as u8 | 1).collect::<Vec<u8>>();
+    let job = |n| PendingSave {
+        url: "https://clear-all.example/a".into(),
+        at_ms: 0,
+        name: "a".into(),
+        body: body(n),
+    };
+    let mut saving = vec![job(4097), job(1), job(0)];
+    wipe_saves(&mut saving);
+    let lens: Vec<usize> = saving.iter().map(|j| j.body.len()).collect();
+    assert_eq!(lens, [4097, 1, 0], "the same bytes, not a new buffer");
+    assert!(saving.iter().all(|j| j.body.iter().all(|&b| b == 0)), "every byte is zero");
 }
 
 /* The line under the button says what it takes and what it leaves. */

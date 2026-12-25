@@ -60,8 +60,8 @@ fn clear_history(tabs: &mut Tabs, shell: &mut Shell) {
 }
 
 /* Clear all: history as Clear history now takes it, the cookies of every
- * site on every network, and the download list (a save still being
- * written keeps its row; the files saved stay). Said on the status line,
+ * site on every network, and the download list with each save still
+ * waiting to be written (the files saved stay). Said on the status line,
  * over the page and on serial, by how much went: no site is named. */
 fn clear_all(tabs: &mut Tabs, shell: &mut Shell) {
     let before = kept_now::of(shell);
