@@ -43,7 +43,10 @@ COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_qemu/install_target.py", "tools/nonos_test_image/kept/install.steps",
         "tools/nonos_test_image/kept/first.steps", "tools/nonos_test_image/kept/second.steps")
 # Read by the registry test, never mutated.
-LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need")
+LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need", "tools/nonos_dev_image",
+          "tools/nonos_kernel_replay", "tools/nonos_image_twice", "src/memory/heap")
+# Folders some files of which are copied: the rest of each is linked.
+REST = ("tools/nonos_seal",)
 
 
 def suite(tree: Path) -> int:
@@ -67,6 +70,10 @@ class Mutants(unittest.TestCase):
             for rel in LINKED:
                 (tree / rel).parent.mkdir(parents=True, exist_ok=True)
                 (tree / rel).symlink_to(ROOT / rel, target_is_directory=True)
+            for folder in REST:
+                for p in (ROOT / folder).iterdir():
+                    if not (tree / folder / p.name).exists():
+                        (tree / folder / p.name).symlink_to(p, target_is_directory=p.is_dir())
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")
             stale, survivors = [], []
             for m in MUTANTS:

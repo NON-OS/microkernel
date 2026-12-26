@@ -10,7 +10,8 @@ and the media apps the standard kernel already carries, and on top: Tide
 and the packages drive of --rust-drive for /pkg. The runner features are
 read from the rows, never listed here, so the image holds what the rows
 need. tools/nonos-test-image builds it and writes a stamp beside it: the
-image's sha256 and what it was built with. tools/nonos-drive-rows runs only
+image's sha256, what it was built with, and the least memory its kernel
+boots in (nonos_dev_image/kernel_fit.py). tools/nonos-drive-rows runs only
 on an image whose sha256 the stamp names.
 
 Before any build, tools/nonos-test-image judges the store's loaded bound
@@ -70,12 +71,27 @@ def sha256(path):
     return h.hexdigest()
 
 
+def least_memory_mib(root):
+    """The least memory, in MiB, the kernel of the image at `root` boots in:
+    its kernel.bin, the segments the loader lays out of it, and the least
+    heap the kernel carves at boot."""
+    from nonos_dev_image import kernel_fit
+    from nonos_kernel_replay import esp
+    root = Path(root)
+    try:
+        kernel = esp.kernel_of(root / IMAGE)
+    except esp.EspError as e:
+        raise StampError(f"{IMAGE}: no kernel to measure: {e}") from None
+    return kernel_fit.least_memory(kernel, kernel_fit.boot_heap(root))
+
+
 def stamp(root, rows, commit):
     """The record of a test image just built, as written beside it."""
     root = Path(root)
     return {"image": IMAGE, "sha256": sha256(root / IMAGE), "commit": commit,
             "args": build_args(rows), "features": features(rows),
-            "drive": DRIVE if drive_needed(rows) else None}
+            "drive": DRIVE if drive_needed(rows) else None,
+            "least_memory_mib": least_memory_mib(root)}
 
 
 def check(root, record):
