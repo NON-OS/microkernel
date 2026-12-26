@@ -83,7 +83,8 @@ def Part1 : List syscall.numbers.defs.SyscallNumber := [
     syscall.numbers.defs.SyscallNumber.MkTpmVendor,
     syscall.numbers.defs.SyscallNumber.MkSendConsentAsk,
     syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem,
-    syscall.numbers.defs.SyscallNumber.MkSendConsentTake]
+    syscall.numbers.defs.SyscallNumber.MkSendConsentTake,
+    syscall.numbers.defs.SyscallNumber.MkBootFacts]
 
 theorem matches_is_exactly_part1 (nr : syscall.numbers.defs.SyscallNumber) :
     ∃ b, syscall.dispatch.router.microkernel_ops.ops1.matches nr = ok b ∧
