@@ -21,7 +21,7 @@
 set -euo pipefail
 
 cores="1 8" count=0
-apps="desktop editor files image_viewer mdview processes settings terminal"
+apps="desktop editor files image_viewer processes settings terminal"
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--cores) cores="$2"; shift 2 ;;
