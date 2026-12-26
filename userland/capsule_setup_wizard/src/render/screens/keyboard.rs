@@ -42,7 +42,10 @@ pub fn draw(ctx: &Context) {
     let l = render::layout_of(ctx);
     let y = rows::list(cv, &items, ctx.kbd_sel as usize);
     let any = b"Ctrl+Alt+Space changes the layout at any time.";
-    lines::say(cv, y + l.gap, any, Style::Hint, HINT);
+    let y = lines::say(cv, y + l.gap, any, Style::Hint, HINT);
+    if ctx.keyless.offered {
+        super::keyless::notice(ctx, cv, y);
+    }
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

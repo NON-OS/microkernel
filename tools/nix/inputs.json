@@ -16212,6 +16212,7 @@
    "userland/capsule_setup_wizard/src/consent",
    "userland/capsule_setup_wizard/src/host",
    "userland/capsule_setup_wizard/src/keep",
+   "userland/capsule_setup_wizard/src/keyless",
    "userland/capsule_setup_wizard/src/lock",
    "userland/capsule_setup_wizard/src/name",
    "userland/capsule_setup_wizard/src/network",

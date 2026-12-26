@@ -23,6 +23,7 @@ use nonos_libc::{
     InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_KEY_DOWN, INPUT_KIND_TOUCH, INPUT_KIND_WHEEL,
 };
 
+use crate::keyless::SHIFT;
 use crate::render::screens;
 use crate::state::Context;
 
@@ -34,13 +35,20 @@ const PRIMARY: u32 = 1;
 /// What the event comes to, or none when it says nothing to this screen.
 pub fn outcome(ctx: &mut Context, ev: &InputEvent) -> Option<Outcome> {
     let press = match ev.kind {
-        INPUT_KIND_KEY_DOWN => Press::Key(ev.code),
+        INPUT_KIND_KEY_DOWN => {
+            ctx.keyless.key();
+            Press::Key(ev.code)
+        }
         INPUT_KIND_BUTTON_DOWN if ev.code == PRIMARY => ctx.spots.at(ev.x, ev.y)?,
         INPUT_KIND_TOUCH => ctx.spots.at(ev.x, ev.y)?,
         INPUT_KIND_WHEEL if listed(ctx) => Press::Row(-ev.delta_y.signum()),
         _ => return None,
     };
     match press {
+        Press::Key(SHIFT) => {
+            ctx.keyless.shift = !ctx.keyless.shift;
+            Some(Outcome::Stay)
+        }
         Press::Key(code) => Some(screens::on_key(ctx, code)),
         Press::Row(0) => None,
         Press::Row(by) => {

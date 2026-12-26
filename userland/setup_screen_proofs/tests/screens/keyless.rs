@@ -1,0 +1,184 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Setup on a machine where no key comes: after the quiet, screen 1 says so
+//! with what was found, and every screen that takes typing can be typed on
+//! by the pointer alone, a name and a passphrase included.
+
+use nonos_libc::{InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_KEY_DOWN};
+use setup_screen_proofs::keyless::quiet::QUIET_MS;
+use setup_screen_proofs::keyless::{caps, Found, Keyless, SHIFT};
+use setup_screen_proofs::lock::Stage;
+use setup_screen_proofs::render::screens::draw;
+use setup_screen_proofs::server::order::{HOST, KEYBOARD, LOCK, NAME};
+use setup_screen_proofs::server::press::outcome;
+use setup_screen_proofs::server::step::Outcome;
+use setup_screen_proofs::state::Context;
+
+use nonos_brand::screen::spots::{Press, Spot};
+
+const SIZES: [(u32, u32); 3] = [(1280, 720), (1920, 1080), (3840, 2160)];
+
+fn click(ctx: &mut Context, s: &Spot) -> Option<Outcome> {
+    let (x, y) = ((s.x + s.w / 2) as i32, (s.y + s.h / 2) as i32);
+    let ev = InputEvent {
+        kind: INPUT_KIND_BUTTON_DOWN,
+        flags: 0,
+        code: 1,
+        x,
+        y,
+        delta_x: 0,
+        delta_y: 0,
+        timestamp_ns: 0,
+    };
+    outcome(ctx, &ev)
+}
+
+fn key_spot(ctx: &Context, code: u32) -> Option<Spot> {
+    ctx.spots.all().into_iter().rev().find(|s| s.press == Press::Key(code))
+}
+
+/// Type `text` with the keyboard on screen, a click a key, Shift as needed.
+fn type_by_pointer(ctx: &mut Context, text: &[u8]) {
+    for &b in text {
+        let code = u32::from(b);
+        if key_spot(ctx, code).is_none() {
+            let shift = key_spot(ctx, SHIFT).expect("Shift on screen");
+            assert!(matches!(click(ctx, &shift), Some(Outcome::Stay)));
+            draw(ctx);
+        }
+        let spot = key_spot(ctx, code).unwrap_or_else(|| panic!("no key for {:?}", b as char));
+        let _ = click(ctx, &spot);
+        draw(ctx);
+    }
+}
+
+fn offered(step: u8, (w, h): (u32, u32), px: &mut Vec<u32>) -> Context {
+    px.resize((w * h) as usize, 0);
+    let mut ctx = crate::state::context(px.as_mut_ptr() as u64, w, h, step);
+    assert!(ctx.keyless.tick(QUIET_MS, || Found { built_in: false, usb: true }));
+    draw(&ctx);
+    ctx
+}
+
+#[test]
+fn the_quiet_offers_the_keyboard_on_screen_and_a_key_takes_it_back() {
+    let mut k = Keyless::default();
+    let found = || Found { built_in: true, usb: false };
+    assert!(!k.tick(QUIET_MS - 1, found), "too soon");
+    assert!(k.tick(QUIET_MS, found) && k.offered);
+    assert!(!k.tick(QUIET_MS + 1_000, found), "nothing new to show");
+    assert!(k.tick(QUIET_MS + 2_000, || Found { built_in: true, usb: true }), "a driver came up");
+    k.key();
+    assert!(!k.offered && !k.tick(QUIET_MS * 4, found), "a key came: no more offered");
+}
+
+#[test]
+fn screen_one_says_no_key_came_and_what_was_found() {
+    let k = Found { built_in: false, usb: true }.lines();
+    assert_eq!(k[0], b"Built-in keyboard: none answered.");
+    assert_eq!(k[1], &b"USB keyboard: the ports are read; no USB keyboard sent a key."[..]);
+    let k = Found { built_in: true, usb: false }.lines();
+    assert!(k[0].starts_with(b"Built-in keyboard: its controller answered"));
+    assert_eq!(k[1], b"USB keyboard: the USB ports are not read.");
+    for size in SIZES {
+        let mut px = Vec::new();
+        let ctx = offered(KEYBOARD, size, &mut px);
+        assert_eq!(ctx.spots.all().iter().filter(|s| matches!(s.press, Press::Row(_))).count(), 6);
+        assert!(key_spot(&ctx, 0x0D).is_some(), "Next by the pointer, {size:?}");
+        assert!(key_spot(&ctx, u32::from(b'q')).is_none(), "no keyboard on screen 1");
+    }
+}
+
+#[test]
+fn a_key_from_a_keyboard_takes_the_keyboard_on_screen_away() {
+    let mut px = Vec::new();
+    let mut ctx = offered(NAME, (1920, 1080), &mut px);
+    assert!(key_spot(&ctx, u32::from(b'q')).is_some());
+    let ev = InputEvent {
+        kind: INPUT_KIND_KEY_DOWN,
+        flags: 0,
+        code: u32::from(b'a'),
+        x: 0,
+        y: 0,
+        delta_x: 0,
+        delta_y: 0,
+        timestamp_ns: 0,
+    };
+    let _ = outcome(&mut ctx, &ev);
+    ctx.spots.clear();
+    draw(&ctx);
+    assert!(key_spot(&ctx, u32::from(b'q')).is_none());
+    assert_eq!(ctx.name.typed(), b"a");
+}
+
+#[test]
+fn a_name_and_a_host_name_are_typed_by_the_pointer() {
+    for size in SIZES {
+        let mut px = Vec::new();
+        let mut ctx = offered(NAME, size, &mut px);
+        type_by_pointer(&mut ctx, b"ada_7");
+        assert_eq!(ctx.name.typed(), b"ada_7", "{size:?}");
+        let enter = key_spot(&ctx, 0x0D).expect("Enter");
+        assert!(matches!(click(&mut ctx, &enter), Some(Outcome::Advance)));
+        let mut ctx = offered(HOST, size, &mut px);
+        type_by_pointer(&mut ctx, b"box-1");
+        assert_eq!(ctx.host.typed(), b"box-1", "{size:?}");
+    }
+}
+
+#[test]
+fn a_passphrase_of_every_printable_kind_is_typed_by_the_pointer_twice() {
+    let pass = b"Tr0ub4dor & 3: {x}|~`?";
+    for size in SIZES {
+        let mut px = Vec::new();
+        let mut ctx = offered(LOCK, size, &mut px);
+        type_by_pointer(&mut ctx, pass);
+        let enter = key_spot(&ctx, 0x0D).expect("Enter");
+        let _ = click(&mut ctx, &enter);
+        draw(&ctx);
+        assert_eq!(ctx.lock.stage, Stage::Again, "{size:?}");
+        type_by_pointer(&mut ctx, pass);
+        let enter = key_spot(&ctx, 0x0D).expect("Enter");
+        let _ = click(&mut ctx, &enter);
+        assert_eq!(ctx.lock.stage, Stage::Chosen, "{size:?}: the same passphrase twice");
+    }
+}
+
+#[test]
+fn every_key_on_screen_lies_in_its_box_and_none_overlaps_another() {
+    for shift in [false, true] {
+        let keys = caps(100, 200, 1300, 500, shift);
+        let printable = keys.iter().filter(|c| (0x21..0x7f).contains(&c.code)).count();
+        assert_eq!(printable, 47, "half of the 94 printable keys a row set");
+        for (i, a) in keys.iter().enumerate() {
+            assert!(a.x >= 100 && a.x + a.w <= 1400 && a.y >= 200 && a.y + a.h <= 700);
+            for b in &keys[i + 1..] {
+                let apart =
+                    a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+                assert!(apart, "{:?} over {:?}", a.label, b.label);
+            }
+        }
+    }
+    let mut all: Vec<u32> =
+        [false, true].iter().flat_map(|&s| caps(0, 0, 1300, 500, s)).map(|c| c.code).collect();
+    all.sort();
+    all.dedup();
+    assert!(
+        (0x21..0x7f).all(|c| all.contains(&c)),
+        "every printable ASCII key, once shifted or not"
+    );
+}

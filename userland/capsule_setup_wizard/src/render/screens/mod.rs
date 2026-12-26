@@ -7,6 +7,7 @@ mod dispatch;
 mod host;
 pub mod keyboard;
 pub mod keyboard_live;
+mod keyless;
 pub mod local_software;
 mod lock;
 pub mod mode;
