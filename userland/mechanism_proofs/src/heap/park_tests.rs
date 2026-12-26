@@ -93,7 +93,7 @@ fn a_shortage_takes_a_parked_run_back_before_mapping_new() {
     );
     let now = MAPPED.load(core::sync::atomic::Ordering::Relaxed);
     assert!(now <= at_peak, "a smaller peak maps no more than the first did");
-    assert!(parked_pages(peak) + (32 * MIB >> 12) <= given_pages, "the parked runs came back");
+    assert!(parked_pages(peak) + ((32 * MIB) >> 12) <= given_pages, "the parked runs came back");
     // SAFETY: the block is 48 MiB the heap handed out, mapped again.
     unsafe { again.write_bytes(0x5A, 48 * MIB) };
 }
