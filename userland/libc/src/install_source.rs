@@ -39,9 +39,6 @@ pub const INSTALL_SOURCE_KERNEL_APPROVAL: u64 = 0x100;
 /* Not an image: four bytes naming the disk the block layer of this boot chose,
  * backend and instance, so an installer leaves it off its list. */
 pub const INSTALL_SOURCE_IN_USE_DISK: u64 = 0x101;
-/* Not an image: four bytes saying where the boot disk rule of this boot
- * stands (version, state, why saving is off, zero), for the desktop. */
-pub const INSTALL_SOURCE_DISK_STATE: u64 = 0x102;
 
 /// Copy up to `out.len()` bytes of image `kind` starting at `offset`. Returns
 /// the bytes written, zero at the end of the image, or a negative errno. The

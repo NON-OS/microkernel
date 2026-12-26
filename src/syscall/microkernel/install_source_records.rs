@@ -15,25 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The kinds `MkInstallSource` serves that are records the kernel holds,
-//! not modules the loader left: the release approval of the kernel, the
-//! disk the block layer of this boot chose, and where its boot disk rule
-//! stands.
+//! not modules the loader left: the release approval of the kernel and the
+//! disk the block layer of this boot chose.
 //! Each is read like an image.
 
 use super::errnos::{ERRNO_FAULT, ERRNO_NOENT};
 use super::install_source_in_use::{in_use_record, AHCI, NVME, USB_MSC, VIRTIO_BLK};
 use super::install_source_kinds::{KIND_IN_USE_DISK, KIND_KERNEL_APPROVAL};
-use crate::hardware::block_device::{disk_record, disk_state, in_use_disk, Kind, KIND_DISK_STATE};
+use crate::hardware::block_device::{in_use_disk, Kind};
 
 /// What `kind` serves when it is such a record, None when it is not one.
 pub(super) fn record(kind: u64, offset: u64, out_ptr: u64, out_len: u64) -> Option<i64> {
     if kind == u64::from(KIND_KERNEL_APPROVAL) {
         return Some(super::install_source_approval::approval(offset, out_ptr, out_len));
-    }
-    /* What the block layer has come to now; asking runs no walk, so a
-     * desktop that polls it never moves the boot disk rule. */
-    if kind == u64::from(KIND_DISK_STATE) {
-        return Some(serve(&disk_record(disk_state()), offset, out_ptr, out_len));
     }
     (kind == u64::from(KIND_IN_USE_DISK)).then(|| in_use(offset, out_ptr, out_len))
 }

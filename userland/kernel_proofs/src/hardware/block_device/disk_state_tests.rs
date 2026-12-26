@@ -16,12 +16,12 @@
 
 //! Where the boot disk rule stands, for the desktop
 //! (src/hardware/block_device/disk_record.rs, disk_state.rs, served by
-//! syscall/microkernel/install_source_records.rs): it reports and never
+//! syscall/microkernel/keeping.rs): it reports and never
 //! decides, a head that could not be read is waiting and never kept,
 //! saving off is held once said, and neither the record nor the installer
 //! record keeps a disk.
 
-use super::disk_record::{last_of, latched, record, state_of, DiskOff, DiskState, KIND_DISK_STATE};
+use super::disk_record::{last_of, latched, record, state_of, DiskOff, DiskState, KEEPING_DISK};
 use super::verdict::Verdict;
 use crate::proofs_8::transport_takeover::text::{between, code, tail};
 
@@ -31,16 +31,17 @@ const SETTLE: &str = include_str!("../../../../../src/hardware/block_device/sett
 const PASS: &str = include_str!("../../../../../src/hardware/block_device/boot_pass.rs");
 const RECORDS: &str =
     include_str!("../../../../../src/syscall/microkernel/install_source_records.rs");
+const ASKED: &str = include_str!("../../../../../src/syscall/microkernel/keeping.rs");
 const KEEPING: &str = include_str!("../../../../../src/security/zerostate/keep.rs");
-const LIBC: &str = include_str!("../../../../../userland/libc/src/install_source.rs");
+const LIBC: &str = include_str!("../../../../../userland/libc/src/store.rs");
 
 const OFF: [DiskOff; 4] =
     [DiskOff::Differs, DiskOff::DriverEnded, DiskOff::NoPlaces, DiskOff::Departed];
 
 #[test]
 fn the_record_is_four_bytes_the_desktop_reads_alike() {
-    assert_eq!(KIND_DISK_STATE, 0x102);
-    assert!(LIBC.contains("pub const INSTALL_SOURCE_DISK_STATE: u64 = 0x102;"));
+    assert_eq!(KEEPING_DISK, 1);
+    assert!(LIBC.contains("const KEEPING_DISK: u64 = 1;"));
     assert_eq!(record(DiskState::Waiting), [1, 0, 0, 0]);
     assert_eq!(record(DiskState::Kept), [1, 1, 0, 0]);
     assert_eq!(record(DiskState::NoBoot), [1, 3, 0, 0]);
@@ -105,13 +106,9 @@ fn every_walk_is_noted_and_a_disk_found_waits_on_its_keep() {
 
 #[test]
 fn neither_record_keeps_a_disk_and_keeping_is_untouched() {
-    let serve = "return Some(serve(&disk_record(disk_state()), offset, out_ptr, out_len));";
-    let asked = between(RECORDS, "if kind == u64::from(KIND_DISK_STATE) {", "(kind == u64");
-    assert_eq!(
-        asked,
-        code(&format!("if kind == u64::from(KIND_DISK_STATE) {{ {serve} }}")),
-        "the record keeps a disk"
-    );
+    let refused = "KEEPING_DISK if !crate::syscall::caps::current_caps_or_default().can_spawn_window() => { ERRNO_PERM }";
+    let told = "KEEPING_DISK => i64::from(u32::from_le_bytes(disk_record(disk_state()))),";
+    assert!(code(ASKED).contains(&code(&format!("{refused} {told}"))), "{ASKED}");
     let records = code(RECORDS);
     let in_use = "let Some(backend) = in_use_disk() else { return ERRNO_NOENT; };";
     assert!(records.contains(&code(in_use)), "the installer asked another way");

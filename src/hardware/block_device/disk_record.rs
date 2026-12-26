@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the boot disk rule stands, and the record `MkInstallSource` serves
-//! of it (syscall/microkernel/install_source_records.rs): four bytes, the
+//! Where the boot disk rule stands, and the record `MkKeeping` answers
+//! of it (syscall/microkernel/keeping.rs): four bytes, the
 //! version, the state, why saving is off, and zero. Pure, so the proofs
 //! hold it against the desktop that reads it (capsule_desktop_shell
 //! state/disk_word.rs). Saving off is held for the boot once said.
@@ -46,8 +46,8 @@ pub enum DiskOff {
     Departed,
 }
 
-/// The kind; libc install_source.rs names it INSTALL_SOURCE_DISK_STATE.
-pub const KIND_DISK_STATE: u32 = 0x102;
+/// What `MkKeeping` is asked for it; libc store.rs names it the same.
+pub const KEEPING_DISK: u64 = 1;
 const DISK_STATE_LEN: usize = 4;
 const VERSION: u8 = 1;
 

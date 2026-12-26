@@ -49,7 +49,12 @@ pub fn mk_keeping() -> bool {
     crate::scene::get(|s| s.keeps)
 }
 
-/// The same, or `None` from a kernel that does not answer.
+/// The boot disk of the demo machine: version 1, kept, no reason, zero.
+pub fn mk_boot_disk() -> Result<[u8; 4], i64> {
+    Ok([1, 1, 0, 0])
+}
+
+/// `mk_keeping`, or `None` from a kernel that does not answer.
 pub fn keeping() -> Option<bool> {
     crate::scene::get(|s| s.answers.then_some(s.keeps))
 }

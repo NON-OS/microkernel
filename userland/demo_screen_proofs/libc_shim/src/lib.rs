@@ -26,7 +26,6 @@ pub mod boot_attest;
 pub mod boot_facts;
 mod calls;
 mod dev;
-pub mod install_source;
 mod jobs;
 mod machine;
 mod objects;
@@ -58,8 +57,9 @@ pub use attest::{
     ATTEST_ENTRY_LEN, ATTEST_POLICY_LEN, ZK_PATH_ONLY, ZK_STARK,
 };
 pub use calls::{
-    keeping, mk_cap_check, mk_getpid, mk_ipc_call_timeout, mk_keeping, mk_service_lookup,
-    mk_thread_group, mk_time_millis, mk_uptime_ms, nonos_display_dimensions, pass_ms,
+    keeping, mk_boot_disk, mk_cap_check, mk_getpid, mk_ipc_call_timeout, mk_keeping,
+    mk_service_lookup, mk_thread_group, mk_time_millis, mk_uptime_ms, nonos_display_dimensions,
+    pass_ms,
 };
 pub use dev::{
     mk_dev_grant_confirm, mk_dev_grant_request, mk_local_sign, mk_local_sign_len, DEV_TAG_LEN,
