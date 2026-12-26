@@ -77,7 +77,11 @@ key:ret
 wait:40
 key:ctrl+c
 wait:5
-type:libc-test 3
+# The machine of this row is QEMU, whose timer woke a timed wait 22 ms late
+# in the full run of 24 December (boot 16), past the 20 ms that hold on
+# hardware (late_bound.h); the row names the bound it measured, with room,
+# and the line at the end of the case says the bound it held to.
+type:USER_TIMEOUTS_LATE_MS=30 libc-test 3
 key:ret
 until:PASS nonos/user_rendezvous:600
 shot:user-rendezvous
