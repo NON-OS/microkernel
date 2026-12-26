@@ -41,11 +41,12 @@ BEGUN = re.compile(PREFIX + r"RUN (\d+) \S+\s*$")
 
 
 def split(lines, resume, lead=5):
-    """The setup steps and one round: the round is the lines from the
-    unlock before the first resume (`lead` lines, none for a runner that
-    never resumes) up to and with its screenshot."""
+    """The setup steps and one round: the round is the lines before the
+    first resume (`lead` lines with the unlock, fewer where the round of a
+    `rounds:` step opens with none, none for a runner that never resumes),
+    never past the screenshot before it, up to and with its screenshot."""
     at = lines.index(resume)
-    start = at - lead
+    start = max([at - lead] + [i + 1 for i in range(at) if lead and lines[i].startswith("shot:")])
     end = next(i for i in range(at, len(lines)) if lines[i].startswith("shot:"))
     return lines[:start], lines[start:end + 1]
 
