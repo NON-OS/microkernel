@@ -60,6 +60,15 @@ class Verdict(unittest.TestCase):
             self.assertFalse(ok, line)
             self.assertIn(f"- crash in boot-2: {line}", text)
 
+    def test_a_crash_in_the_boot_of_a_group_folder_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            walk(Path(d), [PASS], ["[INIT] up\n"])
+            (Path(d) / "m3-smp-1" / "boot-1").mkdir(parents=True)
+            (Path(d) / "m3-smp-1" / "boot-1" / "serial.log").write_text("[FATAL] context lost\n")
+            ok, text = fw.verdict(d)
+        self.assertFalse(ok)
+        self.assertIn("- crash in m3-smp-1/boot-1: [FATAL] context lost", text)
+
     def test_a_row_skipped_or_not_judged_fails(self):
         self.assertFalse(self.verdict([PASS, {"row": "b", "status": "skipped", "reason": "gone"}], [""])[0])
         self.assertFalse(self.verdict([{"row": "a", "status": "pass"}], [""])[0])

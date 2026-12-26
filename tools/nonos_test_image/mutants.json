@@ -646,5 +646,41 @@
   "file": "tools/nonos_test_image/walk.py",
   "old": "**clocks)[0]\n            finally:\n                close()",
   "new": "**clocks)[0]\n            finally:\n                pass"
+ },
+ {
+  "name": "groups-one-at-a-time",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:",
+  "new": "    with ThreadPoolExecutor(max_workers=1) as pool:"
+ },
+ {
+  "name": "every-machine-one-group",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        by.setdefault(tuple(b.machine), []).append(b)",
+  "new": "        by.setdefault((), []).append(b)"
+ },
+ {
+  "name": "results-line-unmarked",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                rec = dict(json.loads(line), group=group)",
+  "new": "                rec = json.loads(line)"
+ },
+ {
+  "name": "default-machine-not-first",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "    keys = sorted(by, key=lambda k: (k != (), list(by).index(k)))",
+  "new": "    keys = list(by)"
+ },
+ {
+  "name": "kept-disk-left-out",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "work + ([(\"kept\", None)] if chain else [])",
+  "new": "work"
+ },
+ {
+  "name": "table-pipe-kept",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": ".replace(\"|\", \"/\")",
+  "new": ""
  }
 ]

@@ -62,7 +62,7 @@ def plan(registry_ids, area_list):
 
 def verdict(out):
     """(passed, summary text) of a walk folder: results.jsonl of the rows,
-    and boot-*/serial.log of each boot."""
+    and the serial.log of each boot, in its group's folder."""
     out = Path(out)
     rows = {}
     if (out / "results.jsonl").exists():
@@ -71,8 +71,8 @@ def verdict(out):
                 rec = json.loads(line)
                 rows[rec["row"]] = rec
     crashed = []
-    for log in sorted(out.glob("boot-*/serial.log")):
-        crashed += [(log.parent.name, l) for l in crashes(log.read_text(errors="replace"))]
+    for log in sorted(out.glob("**/serial.log")):
+        crashed += [(str(log.parent.relative_to(out)), l) for l in crashes(log.read_text(errors="replace"))]
     lines = [f"- {rid}: {rec['status']}" + (f", {rec['reason']}" if rec.get("reason") else "")
              for rid, rec in sorted(rows.items())]
     lines += [f"- crash in {boot}: {l}" for boot, l in crashed]
