@@ -25,7 +25,7 @@ use crate::power_off_client::send::{send, Sent};
 use crate::server::repaint::repaint;
 use crate::state::dialog_keys::Choice;
 use crate::state::input_source_rule::Routed;
-use crate::state::power_off::POWER_OFF_FAILED;
+use crate::state::power_off::{ASKED_LINE, POWER_OFF_FAILED};
 use crate::state::system_key::POWER_OFF_UNAVAILABLE;
 use crate::state::{Context, NotifyLevel};
 
@@ -34,6 +34,7 @@ pub fn ask(ctx: &mut Context) {
     ctx.trusted.power_off.ask();
     ctx.dialog_focus.reset();
     clear_chrome(ctx);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(ASKED_LINE);
 }
 
 /// A press while the confirmation is up is its own (prompt_click.rs), on
