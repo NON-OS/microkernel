@@ -15,19 +15,21 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """The hda-beside-nic lane: the machine's HDA controller and its NIC as
-functions 0 and 1 of one device behind a PCIe root port, as an Intel PCH
-puts HDA (1f.3) beside its I219 LAN (1f.6). Behind a root port neither is
-a root complex integrated endpoint and neither has ACS, so the two share an
-isolation group as on the PCH (docs/hardware/platform-rulings.md), and the
-broker gives it to one capsule. Give it a nic= lane, so the NIC beside the
-HDA is an Intel model rather than virtio. It moves devices machine.py
-already makes, so like iommu.py it works on the finished command line,
-and before iommu.py, whose unit must come before the root port."""
+functions 0 and 1 of one device on the root complex, as an Intel PCH puts
+HDA (1f.3) beside its I219 LAN (1f.6) on bus 0. Neither has ACS, so the two
+share an isolation group as on the PCH (docs/hardware/platform-rulings.md).
+QEMU's HDA models are conventional PCI: behind a root port a function with
+no PCI Express capability is not taken to send under its own requester id
+(src/arch/x86_64/iommu/own_id.rs), and its claim is refused before its
+group is read, so the pair stays on bus 0. Give it a nic= lane, so the NIC
+beside the HDA is an Intel model rather than virtio. It moves devices
+machine.py already makes, so like iommu.py it works on the finished
+command line."""
 
 KINDS = ("beside-nic",)
-PORT = "pcie-root-port,id=lane-siblings,chassis=1,slot=1"
-HDA = ",bus=lane-siblings,addr=0.0,multifunction=on"
-NIC = ",bus=lane-siblings,addr=0.1"
+# Slot 1b, where the ICH put its HDA; q35 leaves it free.
+HDA = ",bus=pcie.0,addr=1b.0,multifunction=on"
+NIC = ",bus=pcie.0,addr=1b.1"
 
 
 def apply(cmd, swaps):
@@ -41,8 +43,6 @@ def apply(cmd, swaps):
     out, moved = [], []
     for i, word in enumerate(cmd):
         device = i > 0 and cmd[i - 1] == "-device"
-        if device and PORT not in out:
-            out[-1:] = ["-device", PORT, "-device"]
         if device and word == "intel-hda":
             out.append(word + HDA)
             moved.append("hda")

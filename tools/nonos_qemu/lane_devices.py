@@ -100,7 +100,7 @@ SWAPS = {
     # The install target on virtio-blk in place of NVMe, for --installed: the
     # the storage of installed system then measures virtio-blk (nonos-records).
     "target=virtio-blk": ("target", "virtio-blk-pci,serial=NONOS-TARGET"),
-    # Neither: siblings.py moves the HDA and the NIC behind one root port.
+    # Neither: siblings.py pairs the HDA and the NIC as one device on bus 0.
     "hda-beside-nic": ("audio", "beside-nic"),
     # No HDA controller at all, so the audio service finds no output device
     # and says so (capsule_audio server/announce.rs).
