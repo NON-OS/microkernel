@@ -39,6 +39,9 @@ the serial console printed since the row began:
     absent:TEXT          TEXT not printed since the row began, checked when
                          the row's other steps are done
 
+and nonos-drive's logged:TEXT[:SECS] reads the whole serial log of the
+boot, from before the first row, for a line printed once at start.
+
 A row stops at its first step that does not happen; the next row starts all
 the same. Only a machine that is gone ends the run: its monitor socket
 closed, QEMU saying it no longer runs the guest, or the kernel printing on
@@ -116,6 +119,8 @@ def check_step(s):
         text_and_secs(arg, kind, 600.0)
     elif kind == "expect":
         text_and_secs(arg, kind, EXPECT_SECS)
+    elif kind == "logged":
+        text_and_secs(arg, kind, 0.0)
     elif kind in ("upto", "ends"):
         texts, _, secs = arg.rpartition(":")
         if not texts or not all(texts.split("|")):
