@@ -182,3 +182,16 @@ class Link(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Power(unittest.TestCase):
+    def test_power_button_presses_the_acpi_button(self):
+        q = Machine()
+        q.cmd = lambda name, **args: (q.calls.append((name, args)), {"return": {}})[1]
+        self.assertTrue(step.run(q, "power:button", Path("."), None))
+        self.assertEqual(q.calls, [("system_powerdown", {})])
+
+    def test_nothing_but_the_button_is_pressed(self):
+        q = Machine()
+        self.assertFalse(step.run(q, "power:sleep", Path("."), None))
+        self.assertEqual(q.calls, [])
