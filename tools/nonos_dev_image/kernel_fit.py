@@ -75,6 +75,30 @@ def refusal(elf, limit):
     return None
 
 
+HEAP_SOURCE = "src/memory/heap/constants.rs"
+MIB = 1024 * 1024
+
+
+def boot_heap(root):
+    """SECOND_REGION_MIN of the kernel in the tree at `root`: the least heap
+    the kernel carves from free memory at boot. The bootstrap heap is a
+    static of the kernel, so its bytes are in the loaded segments already."""
+    m = re.search(r"SECOND_REGION_MIN: usize = ([0-9 *]+);", (Path(root) / HEAP_SOURCE).read_text())
+    if not m:
+        sys.exit(f"nonos-dev-image: no SECOND_REGION_MIN in {HEAP_SOURCE}")
+    heap = 1
+    for factor in m.group(1).split("*"):
+        heap *= int(factor)
+    return heap
+
+
+def least_memory(kernel, heap):
+    """The least memory, in whole MiB, a machine needs to boot the kernel
+    file `kernel`: the file the loader reads, the segments it loads beside
+    the file, and the heap the kernel carves at boot."""
+    return -(-(len(kernel) + span(kernel) + heap) // MIB)
+
+
 # Where the seal writes <attr>/nonos.img in the copy, by default.
 RELEASE = "target/release"
 
