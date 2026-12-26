@@ -76,6 +76,18 @@ class KernelFit(unittest.TestCase):
         cut = elf((0, 0x100000, MIB))[:80]
         self.assertRaises(SystemExit, kernel_fit.span, cut)
 
+    def test_the_boot_heap_is_the_least_second_region_of_the_kernel(self):
+        self.assertEqual(kernel_fit.boot_heap(ROOT), 32 * MIB)
+
+    def test_the_bootstrap_heap_is_a_static_inside_the_loaded_segments(self):
+        globals_rs = (ROOT / "src/memory/heap/manager/globals.rs").read_text()
+        self.assertIn("static mut BOOTSTRAP_HEAP_MEMORY: BootstrapHeap", globals_rs)
+
+    def test_the_least_memory_holds_the_file_the_segments_and_the_heap(self):
+        kernel = elf((0, 0x100000, 100 * MIB))
+        self.assertEqual(kernel_fit.least_memory(kernel, 32 * MIB), 133)
+        self.assertEqual(kernel_fit.least_memory(kernel + bytes(MIB), 32 * MIB), 134)
+
     def built(self, kernel):
         return (mock.patch.object(kernel_fit.paths, "sh", return_value="/nix/store/x"),
                 mock.patch.object(kernel_fit, "loader_limit", return_value=512 * MIB),
