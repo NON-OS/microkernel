@@ -53,7 +53,7 @@ impl Neon {
         let placed =
             super::towers::placed_in(near, &view, (w as i64, h as i64), city, chunks, (now, deco));
         // The still scene from its kept copy (still.rs), or drawn afresh.
-        let ground = |g: &mut Gbuf, v: &View| super::ground::ground(g, v, &tiles);
+        let ground = |g: &mut Gbuf, v: &View| super::ground::ground(g, v, tiles);
         let (done, rising) = super::still::finished(&placed);
         if !self.still.lay(&mut self.g, &view, &done, &mut self.kept, ground) {
             self.g.clear();
@@ -62,7 +62,7 @@ impl Neon {
         }
         super::tower::towers(&mut self.g, &view, &rising, &mut self.kept, deco);
         self.kept.sweep();
-        furniture(&mut self.g, &view, &tiles, city.power.load_permille, deco);
+        furniture(&mut self.g, &view, tiles, city.power.load_permille, deco);
         super::hall::draw(&mut self.g, &view, city, deco);
         super::harbour::draw(&mut self.g, &view, &city.ships, now);
         super::plant::draw(&mut self.g, &view, city.power.load_permille, deco);
@@ -72,7 +72,7 @@ impl Neon {
         }
         self.agents = super::marks::agents(&people, &view);
         self.names = super::marks::names(city, &view);
-        street_lights(&mut self.g, &view, &tiles, city.power.load_permille, deco);
+        street_lights(&mut self.g, &view, tiles, city.power.load_permille, deco);
         self.still.sea.lay(&mut self.g, &view, self.kept.room);
         self.lit.light(&self.g, self.focus, &mut self.out);
     }
