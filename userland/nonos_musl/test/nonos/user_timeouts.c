@@ -5,7 +5,9 @@
  * Timed waits on capability objects, as a program makes them. A wait on a
  * notification with nothing pending and a receive on an endpoint with
  * nothing to take end at their timeout, never more than a millisecond of
- * the kernel clock early and never more than LATE_MS late. A wait woken by
+ * the kernel clock early and never more than the bound of late_bound.h
+ * late: LATE_MS on hardware, and the bound a row measured on an emulated
+ * machine when it names one, said on the line at the end. A wait woken by
  * a signal long before its deadline returns the bits at once, and the
  * timed wait after it still runs its whole time: the deadline of the one
  * before was not left to end it. Then two threads hand a signal back and
@@ -26,6 +28,7 @@
 #include <time.h>
 #include "test.h"
 #include "../../overlay/src/nonos/nonos.h"
+#include "late_bound.h"
 
 #define NAME "nonos/user_timeouts"
 #define K_ENDPOINT 3
@@ -33,9 +36,6 @@
 #define SLOTS 64
 #define MS 1000000L
 #define SECOND 1000000000L
-/* How late past its deadline a timed wait may end: the tick that wakes it
- * and the turn it waits for on a busy machine. */
-#define LATE_MS 20
 #define REPEATS 10
 #define CYCLES 100000
 /* How far the kernel heap may move while the cycles run, for the work of
@@ -141,7 +141,7 @@ int main(void)
 	ping = free_[2];
 	pong = free_[3];
 	static const long timeouts_ms[] = { 1, 2, 5, 10, 20, 50 };
-	long late = 0;
+	long late = 0, bound_ms = late_bound_ms();
 	uint64_t bits;
 	char buf[16];
 	uint64_t info[2] = { 0, 0 };
@@ -164,8 +164,8 @@ int main(void)
 			const char *what = receive ? "a receive" : "a wait";
 			CHECK(got == -ETIMEDOUT, "%s of %ld ms with nothing to take ended with %ld\n", what, timeouts_ms[i], got);
 			CHECK(took >= want - 1000, "%s of %ld ms ended %ld us early\n", what, timeouts_ms[i], want - took);
-			CHECK(took <= want + LATE_MS * 1000, "%s of %ld ms ended %ld us late\n", what, timeouts_ms[i],
-				took - want);
+			CHECK(took <= want + bound_ms * 1000, "%s of %ld ms ended %ld us late, past the bound of %ld ms\n",
+				what, timeouts_ms[i], took - want, bound_ms);
 			if (took - want > late) late = took - want;
 		}
 	}
@@ -196,7 +196,8 @@ int main(void)
 	long took = now_us() - t0;
 	long after = heap_kb();
 	CHECK(fail == 0, "the cycles ended with %ld\n", fail);
-	printf(NAME ": %d cycles in %ld ms, a timed wait at most %ld us late\n", CYCLES, took / 1000, late);
+	printf(NAME ": %d cycles in %ld ms, a timed wait at most %ld us late of a bound of %ld ms\n", CYCLES,
+		took / 1000, late, bound_ms);
 	if (before < 0 || after < 0)
 		printf(NAME ": the kernel heap is not shown to this program\n");
 	else
