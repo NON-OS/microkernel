@@ -16,7 +16,7 @@
 //! When net.core says no network card started: once, a minute after
 //! it first looked and found no NIC driver running, and never while one runs.
 
-use crate::card_wait::{CardWait, NO_CARD_SAY_MS};
+use crate::card_wait::{any_started, CardWait, NO_CARD_SAY_MS};
 
 #[test]
 fn no_driver_is_said_once_after_the_wait() {
@@ -106,3 +106,31 @@ fn a_link_with_no_lease_after_the_wait_says_so_and_a_lease_ends_it() {
 }
 
 const _: () = assert!(crate::card_wait::STATE_NO_LEASE < crate::card_wait::STATE_BOUND);
+
+/// A q35 with a USB host and no NIC: the USB network drivers run from boot,
+/// their services found, and none has a device to give a MAC.
+#[test]
+fn a_running_driver_with_no_device_is_no_card() {
+    let names = || ["driver.virtio_net0", "driver.cdc_ecm0", "driver.rndis0"].into_iter();
+    let running = |n: &str| match n {
+        "driver.cdc_ecm0" => Some(7),
+        "driver.rndis0" => Some(9),
+        _ => None,
+    };
+    assert!(!any_started(names(), running, |_| false), "no device, no MAC");
+    assert!(any_started(names(), running, |port| port == 9), "a stick plugged into rndis");
+    // A card with no cable still has its MAC: it started.
+    assert!(any_started(names(), |n| (n == "driver.virtio_net0").then_some(3), |p| p == 3));
+}
+
+#[test]
+fn the_no_card_check_asks_for_a_started_card_not_a_running_driver() {
+    let src: String = include_str!("../../capsule_net_core/src/setup/no_card.rs")
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
+    assert!(src.contains(
+        "any_started((0..count()).map(candidate),port_of,|port|read_mac(port).is_some())"
+    ));
+    assert!(src.contains("WAIT.lock().observe(now_ms,any_card())"));
+}
