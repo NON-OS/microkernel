@@ -90,6 +90,9 @@ SWAPS = {
     # Not a device in place of another: iommu.py rewrites the machine for it.
     "iommu=intel": ("iommu", "intel"),
     "iommu=amd": ("iommu", "amd"),
+    # No IOMMU even where a drive attached would bring VT-d in
+    # (pkg_drive.iommu): the posture of a machine without one.
+    "iommu=none": ("iommu", "none"),
     # The data disk, with its plan and the models it lays down, on an NVMe
     # controller in place of virtio-blk: driver.nvme0 serves it, the disk
     # The direct reads of Tide lend to (docs/kernel/tide-direct-read.md).
