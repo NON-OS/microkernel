@@ -53,9 +53,11 @@ fn a_keyboards_media_keys_bind_beside_its_boot_keyboard() {
 
 #[test]
 fn an_interface_whose_reports_do_not_fit_one_read_is_not_bound() {
-    // Nine-byte reports: the controller driver reads at most eight.
-    for mps in [8u16, 9, 64, 1024] {
-        assert_eq!(bound(&one_interface(mps), LONG_MOUSE), vec![], "packet {mps}");
+    // Nine-byte reports need nine-byte packets; a report-protocol read takes
+    // a whole packet up to the controller driver's 64.
+    for mps in 1..=1024u16 {
+        let want = if mps >= 9 { vec![(HidKind::Report, 0)] } else { vec![] };
+        assert_eq!(bound(&one_interface(mps), LONG_MOUSE), want, "packet {mps}");
     }
     // QEMU's six-byte reports need six-byte packets.
     for mps in 1..=16u16 {

@@ -36,8 +36,9 @@ configuration, and interrupt-transfer scheduling remain in `driver.xhci0`.
 
 Vendor HID layouts (no vendor gamepad protocols), force feedback and output
 reports to pads, bitmap (n-key rollover) keyboards, multitouch past the first
-contact, touchpads, reports over 8 bytes (the most one `driver.xhci0` read
-returns) but a gamepad, report descriptors over 512 bytes, endpoint
+contact, touchpads, boot reports over 8 bytes, report-protocol and gamepad
+reports over 64 bytes (the most one `driver.xhci0` read returns), report
+descriptors over 512 bytes, endpoint
 scheduling, USB hub traversal (those of driver.usb_hub0), USB suspend and
 compositor focus policy do not live in this slice. Boot interfaces stay in
 boot protocol. Caps, Num and Scroll Lock LEDs wait on D10: they need a

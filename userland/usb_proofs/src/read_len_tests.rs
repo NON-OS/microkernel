@@ -19,7 +19,7 @@
 //! driver answers a longer read with E_INVAL, and an endpoint read that way
 //! never delivers a report.
 
-use crate::poll::read_len::{pad_read_len, read_len};
+use crate::poll::read_len::{read_len, report_read_len};
 use crate::xhci_limits::INTERRUPT_PAYLOAD_MAX;
 
 #[test]
@@ -42,9 +42,9 @@ fn every_packet_size_a_binding_allows_is_read_in_full_up_to_a_boot_report() {
 }
 
 #[test]
-fn a_gamepad_reads_its_whole_packet_up_to_64_bytes() {
+fn a_report_protocol_or_gamepad_read_takes_its_whole_packet_up_to_64_bytes() {
     for max_packet in 0..=u16::MAX {
-        let len = pad_read_len(max_packet);
+        let len = report_read_len(max_packet);
         assert!(len <= INTERRUPT_PAYLOAD_MAX, "{max_packet} byte packets read as {len}");
         assert_eq!(len, max_packet.min(64), "{max_packet} byte packets");
     }

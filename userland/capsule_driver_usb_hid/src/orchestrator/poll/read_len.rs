@@ -27,7 +27,10 @@ pub fn read_len(max_packet: u16) -> u16 {
     max_packet.min(HID_REPORT_MAX as u16)
 }
 
-/// A gamepad's: its whole packet, up to the controller driver's 64.
-pub fn pad_read_len(max_packet: u16) -> u16 {
+/// An interface read by its report descriptor, or a gamepad: its whole
+/// packet, up to the controller driver's 64. A keyboard in report protocol
+/// puts its report ID in front of the boot report's eight bytes, so a read
+/// of eight left it unbound.
+pub fn report_read_len(max_packet: u16) -> u16 {
     max_packet.min(PAD_REPORT_MAX as u16)
 }
