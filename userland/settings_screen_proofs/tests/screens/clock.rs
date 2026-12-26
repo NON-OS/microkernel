@@ -57,7 +57,7 @@ fn a_clock_that_is_not_right_says_what_to_do() {
 
 /// The floor each component holds the clock to, read from its source.
 fn floor_in(rel: &str, name: &str) -> String {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(rel);
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
     let src = std::fs::read_to_string(&path).expect(rel);
     let head = format!("pub const {name}: u64 = ");
     let at = src.find(&head).expect(name);
@@ -73,9 +73,9 @@ fn floor_in(rel: &str, name: &str) -> String {
 #[test]
 fn the_page_holds_the_clock_to_the_floor_the_links_hold_it_to() {
     let floor = FLOOR.to_string();
-    assert_eq!(floor_in("capsule_net_nym/src/directory_sync/clock.rs", "FLOOR"), floor);
-    assert_eq!(floor_in("capsule_browser/src/browser/fetch/tls/clock.rs", "FLOOR"), floor);
-    assert_eq!(floor_in("capsule_net_anon/src/manager/clock_rule.rs", "FLOOR_S"), "1767225600");
+    assert_eq!(floor_in("../capsule_net_nym/src/directory_sync/clock.rs", "FLOOR"), floor);
+    assert_eq!(floor_in("../capsule_browser/src/browser/fetch/tls/clock.rs", "FLOOR"), floor);
+    assert_eq!(floor_in("../capsule_net_anon/src/manager/clock_rule.rs", "FLOOR_S"), "1767225600");
 }
 
 /// Every value the row can show fits the half of the row a value has, at

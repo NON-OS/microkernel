@@ -109,7 +109,7 @@ fn the_words_are_plain() {
 }
 
 fn source(rel: &str) -> String {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(rel);
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
     std::fs::read_to_string(&path).expect(rel)
 }
 
@@ -117,10 +117,10 @@ fn source(rel: &str) -> String {
 // the page reads the lease as it opens, from net.core on this computer.
 #[test]
 fn the_nym_directory_and_the_lease_are_the_ones_in_use() {
-    let live = source("capsule_net_nym/src/directory_sync/live.rs");
+    let live = source("../capsule_net_nym/src/directory_sync/live.rs");
     let [a, b, c, d] = NYM_DIRECTORY;
     assert!(live.contains(&format!("API_ADDRESSES: &[[u8; 4]] = &[[{a}, {b}, {c}, {d}]];")));
-    let section = source("capsule_settings/src/settings/state/set_section.rs");
+    let section = source("../capsule_settings/src/settings/state/set_section.rs");
     let privacy = &section[section.find("if section == Section::Privacy {").unwrap()..];
     let privacy = &privacy[..privacy.find('}').unwrap()];
     assert!(privacy.contains("state.wifi_diag.net = crate::wifi::net_status();"), "{privacy}");

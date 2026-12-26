@@ -70,6 +70,9 @@ fn adaptive_apps_paint_to_the_buffer_not_their_manifest_size() {
     }
     let paint = fs::read_to_string("../capsule_browser/src/browser/app/paint.rs").unwrap();
     let flat: String = paint.split_whitespace().collect();
-    assert!(flat.contains("d.width!=fb.width)"), "a text page is laid out at the window's width");
-    assert!(flat.contains("doc.reflow(fb.width,"));
+    assert!(
+        flat.contains("letcss_w=state.css_viewport().0;"),
+        "the width of the page area, as shown"
+    );
+    assert!(flat.contains("|d|d.fit(css_w,"), "a text page wraps at it");
 }

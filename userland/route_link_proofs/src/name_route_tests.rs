@@ -155,6 +155,8 @@ fn the_captive_check_sends_nothing() {
 /* Only the stack, the two resolvers, time sync and net.sockets may reach
  * net.udp, and each of them is gated above: no other capsule can put a
  * query on the wire past the resolvers. */
+const CAPSULE_MKS: &str = "userland/*/Capsule.mk";
+
 #[test]
 fn only_gated_capsules_reach_udp() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
@@ -172,6 +174,7 @@ fn only_gated_capsules_reach_udp() {
             reach.push(dir.unwrap_or_default());
         }
     }
+    assert!(!reach.is_empty(), "no {CAPSULE_MKS} names net.udp");
     reach.sort();
     let gated = [
         "capsule_net_core",

@@ -38,6 +38,9 @@ use nonos_toolkit::text::watch;
 use nonos_toolkit::theme::{store, theme_of};
 use nonos_toolkit::ttf::text_scale::{set_steps, step_count};
 
+/// Where the programs are, as the clean build is handed them.
+const PROGRAMS: &str = "userland/capsule_*/src";
+
 /// The source files of the programs, under userland/, but the proofs.
 fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = fs::read_dir(dir) else { return };
@@ -177,7 +180,7 @@ fn one() -> std::sync::MutexGuard<'static, ()> {
 fn every_window_title_is_whole_in_its_window_at_every_text_size() {
     let _one = one();
     let titles = titles_and_widths();
-    assert!(titles.len() >= 20, "the manifests read: {titles:?}");
+    assert!(titles.len() >= 20, "the manifests of {PROGRAMS}: {titles:?}");
     for name in ["City", "Calculator", "NØNOS Settings"] {
         assert!(titles.iter().any(|(t, _)| t == name), "{name} not read: {titles:?}");
     }
@@ -200,7 +203,7 @@ fn every_window_title_is_whole_in_its_window_at_every_text_size() {
 #[test]
 fn every_title_bar_drawn_in_high_contrast_at_the_largest_size_cuts_nothing() {
     let _one = one();
-    assert!(watch::WATCHING, "the toolkit is built watching its text");
+    const { assert!(watch::WATCHING, "the toolkit is built watching its text") };
     let titles = titles_and_widths();
     let largest = step_count() - 1;
     let mut cut = Vec::new();

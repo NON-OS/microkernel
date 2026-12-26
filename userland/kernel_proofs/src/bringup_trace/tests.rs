@@ -123,13 +123,17 @@ fn only_a_traced_build_paints_its_milestones() {
 /// an image asks.
 #[test]
 fn no_image_carries_the_dots_of_the_loader() {
-    let read = |p: &str| std::fs::read_to_string(format!("../../{p}")).unwrap();
+    let read = |p: &str| std::fs::read_to_string(p).unwrap();
     let probe: String =
-        read("nonos-bootloader/src/handoff/exit/fb_probe.rs").split_whitespace().collect();
+        read("../../nonos-bootloader/src/handoff/exit/fb_probe.rs").split_whitespace().collect();
     assert!(probe.contains("if!cfg!(feature=\"exit-dots\")||"));
-    let manifest = read("nonos-bootloader/Cargo.toml");
+    let manifest = read("../../nonos-bootloader/Cargo.toml");
     assert_eq!(manifest.matches("exit-dots").count(), 1, "declared, and in no other feature");
-    for makes in ["mk/20-build.mk", "tools/nix/image.nix", "tools/nonos_dev_image/features.py"] {
+    for makes in [
+        "../../mk/20-build.mk",
+        "../../tools/nix/image.nix",
+        "../../tools/nonos_dev_image/features.py",
+    ] {
         assert!(!read(makes).contains("exit-dots"), "{makes}");
     }
 }
