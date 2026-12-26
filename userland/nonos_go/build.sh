@@ -43,7 +43,7 @@ step() { # LOG COMMAND...
 }
 
 fetch() { # URL FILE SHA256
-	[ -f "$2" ] || { curl -fsSL -o "$2.part" "$1"; mv "$2.part" "$2"; }
+	[ -f "$2" ] || { curl -fsSL --retry 5 --retry-delay 10 -o "$2.part" "$1"; mv "$2.part" "$2"; }
 	echo "$3  $2" | sha256sum -c --quiet -
 }
 

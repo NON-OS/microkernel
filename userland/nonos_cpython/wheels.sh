@@ -24,7 +24,7 @@ cp "${pip[0]}" "$WHEELS/"
 if [ -n "${SETUPTOOLS_WHEEL:-}" ]; then
 	cp "$SETUPTOOLS_WHEEL" "$WHEELS/$SETUPTOOLS.part"
 else
-	curl -fsSL -o "$WHEELS/$SETUPTOOLS.part" "$SETUPTOOLS_URL"
+	curl -fsSL --retry 5 --retry-delay 10 -o "$WHEELS/$SETUPTOOLS.part" "$SETUPTOOLS_URL"
 fi
 echo "$SETUPTOOLS_SHA  $WHEELS/$SETUPTOOLS.part" | sha256sum -c --quiet -
 mv "$WHEELS/$SETUPTOOLS.part" "$WHEELS/$SETUPTOOLS"

@@ -49,7 +49,7 @@ DL="${QJS_DIR:-$OUT/dl}"
 mkdir -p "$DL/gen"
 for f in "${FILES[@]}"; do
 	read -r name url sum <<< "$f"
-	[ -f "$DL/$name" ] || { curl -fsSL -o "$DL/$name.part" "$url"; mv "$DL/$name.part" "$DL/$name"; }
+	[ -f "$DL/$name" ] || { curl -fsSL --retry 5 --retry-delay 10 -o "$DL/$name.part" "$url"; mv "$DL/$name.part" "$DL/$name"; }
 	echo "$sum  $DL/$name" | sha256sum -c --quiet -
 done
 

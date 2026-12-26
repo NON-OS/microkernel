@@ -19,7 +19,7 @@ MIRRORS="${MUSL_MIRRORS:-https://musl.libc.org/releases https://distfiles.alpine
 
 for base in $MIRRORS; do
 	rm -f "$OUT.part"
-	if ! curl -fsSL --connect-timeout 20 -o "$OUT.part" "$base/musl-$VER.tar.gz"; then
+	if ! curl -fsSL --retry 5 --retry-delay 10 --connect-timeout 20 -o "$OUT.part" "$base/musl-$VER.tar.gz"; then
 		rm -f "$OUT.part"
 		echo "nonos_musl: $base did not give musl-$VER.tar.gz; trying the next host" >&2
 		continue
