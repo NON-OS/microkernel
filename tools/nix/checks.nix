@@ -657,6 +657,26 @@ let
       assert lib.all (p: !(res p false).release || proof (res p false) == has (res p false)) (builtins.attrNames (removeAttrs config.profiles [ "lab" ]));
       assert !(builtins.tryEval (has onStandard)).success;
       pkgs.writeText "profile-serial" "a development twin keeps capsule serial output; a release loader never";
+    # The development capsule features (capsules-dev.json): no release profile
+    # builds one. standard, server and hardened each resolve as a release, and
+    # each capsule with development features goes into them as make declares
+    # it, a build other than its development twin; the lab server stream of
+    # net.sockets is one of them (scripts/check_devnet_feature.py names it).
+    dev-features-release =
+      let
+        release = [ "standard" "server" "hardened" ];
+        res = p: config.resolve (config.file // { profile = p; dev = false; });
+        withDev = map (r: r.slug) (builtins.filter (r: r.dev_cargo_features != "") (lib.importJSON ./capsules-dev.json));
+        drv = set: slug: set.${slug}.drvPath;
+        plain = p: slug: drv (image.capsuleSet (res p)) slug == drv capsules.bySlug slug;
+      in
+      assert lib.assertMsg (builtins.elem "net-sockets" withDev) "dev-features-release: net-sockets has no development features";
+      assert lib.assertMsg (lib.all (p: (res p).release) release) "dev-features-release: a release profile resolved as a development image";
+      assert lib.assertMsg (lib.all (s: drv capsules.bySlug s != drv capsules.bySlugDev s) withDev)
+        "dev-features-release: a capsule's development twin is the build a release takes";
+      assert lib.assertMsg (lib.all (p: lib.all (plain p) withDev) release)
+        "dev-features-release: a release profile takes a development capsule build";
+      pkgs.writeText "dev-features-release" "no release profile builds a development capsule feature";
   };
 
   # The determinism property, proved on Linux alone. A capsule is built twice in

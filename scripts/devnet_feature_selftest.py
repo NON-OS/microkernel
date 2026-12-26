@@ -90,6 +90,13 @@ def self_test():
         (cat(CAT, ENTRY, slug="wallet-nonos", cargo_features="dev-chain"), False),
         (scan.anywhere("nonos.toml", 'features = ["dev-chain"]\n'), False),
         (scan.anywhere("tools/nix/config.nix", PROFILE.replace('gui" ]', 'gui" "dev-chain" ]')), False),
+        (scan.capsule_mk("u/Capsule.mk", MK.replace(":= devnet", ":= devnet,recon-lab-route")), True),
+        (scan.capsule_mk("u/Capsule.mk", MK + "CAPSULE_CARGO_FEATURES := recon-lab-route\n"), False),
+        (cat(DEVCAT, DEV, slug="net-sockets", dev_cargo_features="devnet,recon-lab-route"), True),
+        (cat(CAT, ENTRY, slug="net-sockets", cargo_features="recon-lab-route"), False),
+        (scan.cargo("c/Cargo.toml", TOML.replace('wide = ["x"]', 'default = ["recon-lab-route"]')), False),
+        (scan.anywhere("tools/nix/config.nix", PROFILE.replace('gui" ]', 'gui" "recon-lab-route" ]')), False),
+        (scan.anywhere(".github/workflows/r.yml", "run: cargo build --features recon-lab-route\n"), False),
         (tree.pinned(PINS), True),
         (bad_pins(scan.NAMES, '"NONOS-devnet-throwaway-root"', '"NONOS-devnet-root"'), False),
     ] + lane_cases()

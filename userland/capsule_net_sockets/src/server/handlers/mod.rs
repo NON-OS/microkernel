@@ -29,6 +29,8 @@ mod getsockopt;
 mod health;
 pub(crate) mod held;
 mod io;
+#[cfg(feature = "recon-lab-route")]
+mod lab_route;
 mod listen;
 mod listen_route;
 mod listen_who;

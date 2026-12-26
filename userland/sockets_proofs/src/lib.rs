@@ -77,6 +77,8 @@ mod go_status_tests;
 #[cfg(test)]
 mod held_reply_tests;
 #[cfg(test)]
+mod lab_route_tests;
+#[cfg(test)]
 mod loopback_bounds_tests;
 #[cfg(test)]
 mod loopback_dgram_edge_tests;

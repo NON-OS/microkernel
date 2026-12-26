@@ -27,6 +27,8 @@ pub mod ephemeral;
 pub mod held;
 #[path = "../../capsule_net_sockets/src/server/handlers/io.rs"]
 pub mod io;
+#[path = "../../capsule_net_sockets/src/server/handlers/lab_route.rs"]
+pub mod lab_route;
 #[path = "../../capsule_net_sockets/src/server/handlers/listen_route.rs"]
 pub mod listen_route;
 #[path = "../../capsule_net_sockets/src/server/handlers/listen_who.rs"]

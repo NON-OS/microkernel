@@ -13,7 +13,8 @@
 # GNU Affero General Public License for more details.
 """Keep the local test chain (the `devnet` cargo feature, P5), the wallet
 network on it (`dev-chain`, which alone may turn devnet on) and the std
-the TLS root of proof (`std-tls-chain`, tools/std-tls) out of every release. A capsule is built once per slug, so the feature reaches only the
+the TLS root of proof (`std-tls-chain`, tools/std-tls) and the recon probe's lab
+server stream (`recon-lab-route`) out of every release. A capsule is built once per slug, so the feature reaches only the
 the development set of the flake, capsules-dev, which no release takes. Fails when a
 Cargo.toml dependency or a feature not named devnet turns it on; when a
 Capsule.mk names it outside CAPSULE_DEV_CARGO_FEATURES, or a catalogue
@@ -44,7 +45,8 @@ def main():
     for line in failed:
         print(f"devnet-feature: {line}")
     if not failed:
-        print("devnet-feature: devnet, dev-chain, std-tls-chain and direct-route are development capsule features alone; no release can turn any on")
+        print("devnet-feature: devnet, dev-chain, std-tls-chain, direct-route and recon-lab-route are "
+              "development capsule features alone; no release can turn any on")
     return 1 if failed else 0
 
 
