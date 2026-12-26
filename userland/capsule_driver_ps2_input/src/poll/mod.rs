@@ -22,6 +22,7 @@ mod key_dropped;
 pub mod prefix;
 mod read_port;
 mod reset;
+pub mod untranslate;
 pub use absorb::absorb;
 pub use counters::Counters;
 pub use drain::drain;

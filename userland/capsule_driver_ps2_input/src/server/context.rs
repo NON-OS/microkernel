@@ -40,10 +40,11 @@ pub struct Context {
 impl Context {
     pub fn new(driver: Driver) -> Self {
         let mouse = MouseParser::new(driver.mouse_wheel);
+        let drainer = Drainer::with_set2(driver.untranslated);
         Self {
             driver,
             counters: Counters::default(),
-            drainer: Drainer::new(),
+            drainer,
             mouse,
             mouse_ring: MouseRing::new(),
             mouse_drops: MouseDrops::new(),

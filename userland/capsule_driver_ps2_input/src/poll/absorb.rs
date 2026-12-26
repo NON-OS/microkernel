@@ -25,6 +25,7 @@ use crate::keymap;
 /// posted but the code of a key still held, which its release carries.
 pub fn absorb(drainer: &mut Drainer, counters: &mut Counters, byte: u8) {
     counters.seen = counters.seen.wrapping_add(1);
+    let Some(byte) = drainer.untranslate.take(byte) else { return };
     if super::reset::reset_seen(drainer, byte) {
         return super::reset::let_go_all(drainer, counters);
     }

@@ -20,6 +20,8 @@ pub struct Driver {
     pub mouse_enabled: bool,
     /// The mouse negotiated the 4-byte IntelliMouse report with a scroll wheel.
     pub mouse_wheel: bool,
+    /// The controller hands on the keyboard's set 2 codes untranslated.
+    pub untranslated: bool,
 }
 
 impl Driver {

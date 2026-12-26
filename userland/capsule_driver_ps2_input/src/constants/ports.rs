@@ -23,6 +23,8 @@ pub const CTL_ENABLE_KBD: u8 = 0xAE;
 pub const CTL_DISABLE_KBD: u8 = 0xAD;
 pub const CTL_WRITE_AUX: u8 = 0xD4;
 pub const KBD_ENABLE_SCANNING: u8 = 0xF4;
+/// Asks the keyboard its two-byte ID.
+pub const KBD_GET_ID: u8 = 0xF2;
 /// Set the lock LEDs; the next data byte is the LED bitmap.
 pub const KBD_SET_LEDS: u8 = 0xED;
 pub const KBD_RESET: u8 = 0xFF;

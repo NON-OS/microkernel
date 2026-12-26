@@ -15,9 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::prefix::Prefix;
+use super::untranslate::Untranslate;
 use crate::keymap::{LED_CAPS, LED_NUM};
 
 pub struct Drainer {
+    /// Set 2 turned into set 1, when the controller does not translate.
+    pub untranslate: Untranslate,
     pub(super) prefix: Prefix,
     pub(super) mods: u16,
     /// The lock keys as the keyboard's LED byte (keymap/locks.rs). Caps Lock
@@ -34,12 +37,18 @@ pub struct Drainer {
 impl Drainer {
     pub const fn new() -> Self {
         Self {
+            untranslate: Untranslate::new(false),
             prefix: Prefix::IDLE,
             mods: 0,
             locks: LED_NUM,
             held: nonos_keymap::HeldKeys::new(),
             reply: None,
         }
+    }
+
+    /// A drainer for a controller that hands on `set2` codes untranslated.
+    pub const fn with_set2(set2: bool) -> Self {
+        Self { untranslate: Untranslate::new(set2), ..Self::new() }
     }
 
     pub(super) fn caps(&self) -> bool {

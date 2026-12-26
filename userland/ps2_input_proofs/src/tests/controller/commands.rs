@@ -18,8 +18,8 @@
 
 use super::state::{Controller, Pending, CONFIG_KBD_DISABLE};
 use crate::constants::{
-    CONFIG_AUX_DISABLE, CTL_DISABLE_AUX, CTL_DISABLE_KBD, CTL_ENABLE_AUX, CTL_ENABLE_KBD,
-    CTL_READ_CONFIG, CTL_WRITE_AUX, CTL_WRITE_CONFIG,
+    CONFIG_AUX_DISABLE, CONFIG_XLATE, CTL_DISABLE_AUX, CTL_DISABLE_KBD, CTL_ENABLE_AUX,
+    CTL_ENABLE_KBD, CTL_READ_CONFIG, CTL_WRITE_AUX, CTL_WRITE_CONFIG,
 };
 
 impl Controller {
@@ -46,6 +46,17 @@ impl Controller {
         }
     }
 
+    /// A keyboard byte as the controller hands it on: with its translation
+    /// on, the ID's 83 and 84 become 41 and 54, as set 2 codes become set 1.
+    fn translated(&self, byte: u8) -> u8 {
+        let on = self.config & CONFIG_XLATE != 0 && !self.never_translates;
+        match byte {
+            0x83 if on => 0x41,
+            0x84 if on => 0x54,
+            _ => byte,
+        }
+    }
+
     /// A data byte goes where the last command said: to the configuration,
     /// to the mouse if its clock is on, or to the keyboard if its clock is.
     pub(super) fn data(&mut self, value: u8) {
@@ -63,6 +74,7 @@ impl Controller {
             Pending::AuxWrite => {}
             Pending::Nothing if self.config & CONFIG_KBD_DISABLE == 0 => {
                 for (delay, byte) in self.keyboard.command(value) {
+                    let byte = self.translated(byte);
                     self.delayed.push((delay, byte, false));
                 }
             }

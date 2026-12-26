@@ -39,6 +39,9 @@ pub struct Controller {
     pub writes: Vec<(u16, u8)>,
     /// A controller whose input buffer never drains.
     pub input_stuck: bool,
+    /// A controller that leaves its translation off whatever bit 6 says,
+    /// handing on the keyboard's set 2 bytes as they come.
+    pub never_translates: bool,
     pub keyboard: Keyboard,
     pub mouse: Mouse,
     pub(super) pending: Pending,
@@ -55,6 +58,7 @@ impl Controller {
             output: VecDeque::new(),
             writes: Vec::new(),
             input_stuck: false,
+            never_translates: false,
             keyboard,
             mouse,
             pending: Pending::Nothing,

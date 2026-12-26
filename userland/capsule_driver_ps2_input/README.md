@@ -30,7 +30,11 @@ No key is kept once posted; a mouse queue emptied every pass, and counters
 
 ## Runtime lifecycle
 Claim, grant, bind both lines, bring the keyboard and the mouse up, serve; a
-mouse that resets is brought up again ([LIFECYCLE.md](LIFECYCLE.md)).
+mouse that resets is brought up again ([LIFECYCLE.md](LIFECYCLE.md)). The
+keymap reads scan code set 1, which the controller translates set 2 into.
+The keyboard's ID says whether it does: AB 83 reaching the driver means the
+controller hands on set 2, and the driver then translates it itself
+(src/poll/untranslate.rs).
 
 ## Failure model
 No i8042: `EXIT_ABSENT` (2); a keyboard that never comes up: `EXIT_GAVE_UP` (6);

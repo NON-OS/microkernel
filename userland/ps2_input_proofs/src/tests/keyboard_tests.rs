@@ -21,7 +21,7 @@ use super::controller::{Keyboard, MouseKind, CONFIG_KBD_DISABLE};
 use super::shared::{attached, machine, FIRMWARE_CONFIG};
 use crate::constants::{
     CONFIG_IRQ1, CONFIG_XLATE, CTL_DISABLE_KBD, CTL_ENABLE_KBD, CTL_READ_CONFIG, CTL_WRITE_CONFIG,
-    KBD_ENABLE_SCANNING, KBD_RESET,
+    KBD_ENABLE_SCANNING, KBD_GET_ID, KBD_RESET,
 };
 use crate::init::{enable_keyboard, flush_output, keyboard_config};
 
@@ -38,7 +38,7 @@ fn the_first_port_is_enabled_then_scanning_started_and_the_ack_consumed() {
         [CTL_DISABLE_KBD, CTL_READ_CONFIG, CTL_WRITE_CONFIG, CTL_ENABLE_KBD],
         "port quiet while the configuration is read, then the port firmware left off turned on"
     );
-    assert_eq!(c.data_writes(), [CONFIGURED, KBD_ENABLE_SCANNING]);
+    assert_eq!(c.data_writes(), [CONFIGURED, KBD_GET_ID, KBD_ENABLE_SCANNING]);
     assert_eq!(c.config, CONFIGURED);
     assert_eq!(c.config & CONFIG_KBD_DISABLE, 0);
     assert!(c.output.is_empty(), "the late acknowledgement was waited for and eaten");
@@ -50,7 +50,10 @@ fn a_keyboard_that_never_answers_is_tolerated() {
     enable_keyboard(7).expect("a dead keyboard is not a failed bring-up");
     // Scanning, then the reset that recovers a wedged keyboard, then nothing
     // more once the reset is not acknowledged either.
-    assert_eq!(ctl.borrow().data_writes(), [CONFIGURED, KBD_ENABLE_SCANNING, KBD_RESET]);
+    assert_eq!(
+        ctl.borrow().data_writes(),
+        [CONFIGURED, KBD_GET_ID, KBD_ENABLE_SCANNING, KBD_RESET]
+    );
 }
 
 #[test]
@@ -115,6 +118,9 @@ fn a_wedged_keyboard_is_reset_and_its_slow_self_test_is_waited_for() {
     let (ctl, _port) = machine(Keyboard::WEDGED, MouseKind::Absent);
     enable_keyboard(7).expect("keyboard up");
     let c = ctl.borrow();
-    assert_eq!(c.data_writes(), [CONFIGURED, KBD_ENABLE_SCANNING, KBD_RESET, KBD_ENABLE_SCANNING]);
+    assert_eq!(
+        c.data_writes(),
+        [CONFIGURED, KBD_GET_ID, KBD_ENABLE_SCANNING, KBD_RESET, KBD_ENABLE_SCANNING]
+    );
     assert!(c.output.is_empty(), "the reset ACK, self-test byte and scan ACK were all eaten");
 }
