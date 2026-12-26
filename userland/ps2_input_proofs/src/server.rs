@@ -29,5 +29,7 @@ pub mod pump;
 pub mod reinit;
 #[path = "../../capsule_driver_ps2_input/src/server/reinits.rs"]
 mod reinits;
+#[path = "../../capsule_driver_ps2_input/src/server/unheard.rs"]
+pub mod unheard;
 #[path = "../../capsule_driver_ps2_input/src/server/upkeep.rs"]
 pub mod upkeep;

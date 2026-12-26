@@ -43,6 +43,7 @@ mod reinit_tests;
 mod reset_tests;
 mod sequence_fallback_tests;
 mod sequence_tests;
+mod silent_line_tests;
 mod stream_sweep_tests;
 mod sync_tests;
 mod system_key_tests;

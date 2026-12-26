@@ -43,7 +43,8 @@ pub fn run(driver: Driver) -> ! {
         let n = ipc_recv(0, &mut rx[..HDR_LEN], POLL_IDLE_MS);
         if !nonos_libc::recv_ready(n) {
             // A port read by polling is drained on the next pass, not in 100 ms.
-            let wait = if ctx.driver.polled() { POLL_IDLE_MS } else { IRQ_WAIT_MS };
+            let polled = ctx.driver.polled() || ctx.unheard.silent();
+            let wait = if polled { POLL_IDLE_MS } else { IRQ_WAIT_MS };
             let _ = irq_wait_into(0, wait_seq, wait, &mut wait_seq);
             continue;
         }
