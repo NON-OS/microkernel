@@ -72,12 +72,12 @@ pub(super) fn park(regions: &Regions) -> usize {
             continue;
         }
         let Some(mut run) = next_run(left) else { break };
-        let block = loop {
-            let layout = Layout::from_size_align(run, PAGE).expect("a page-aligned run");
+        let (block, layout) = loop {
+            let Ok(layout) = Layout::from_size_align(run, PAGE) else { return given };
             // SAFETY: a valid layout; the block is ours until unpark frees it.
             let p = unsafe { regions.alloc(layout) };
             if !p.is_null() || run == RUN {
-                break p;
+                break (p, layout);
             }
             run /= 2;
         };
@@ -86,7 +86,7 @@ pub(super) fn park(regions: &Regions) -> usize {
         }
         if mk_munmap(block, run) != 0 {
             // SAFETY: the block came from `regions` in this layout and is still mapped.
-            unsafe { regions.dealloc(block, Layout::from_size_align(run, PAGE).unwrap()) };
+            unsafe { regions.dealloc(block, layout) };
             break;
         }
         AT[slot].store(block as usize, Ordering::Relaxed);
@@ -119,6 +119,7 @@ pub(super) fn unpark(regions: &Regions) -> Back {
         let mut at = AT[slot].load(Ordering::Relaxed);
         let mut run = left;
         while left > 0 {
+            let Ok(piece) = Layout::from_size_align(run, PAGE) else { return Back::Short };
             let got = mk_mmap(at as *mut u8, run, 0x1 | 0x2, 0x02 | 0x20, -1, 0);
             if got as usize == at {
                 AT[slot].store(at + run, Ordering::Relaxed);
@@ -126,7 +127,7 @@ pub(super) fn unpark(regions: &Regions) -> Back {
                 // SAFETY: these pages are the front of a block of `regions`,
                 // parked and never freed; they are mapped again, fresh, and
                 // the slot no longer holds them.
-                unsafe { regions.dealloc(got, Layout::from_size_align(run, PAGE).unwrap()) };
+                unsafe { regions.dealloc(got, piece) };
                 return Back::Bytes(run);
             }
             if run > RUN {
