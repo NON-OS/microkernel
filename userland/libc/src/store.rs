@@ -63,6 +63,17 @@ pub fn keeping() -> Option<bool> {
     }
 }
 
+/// What `mk_boot_disk` asks `MkKeeping`; the kernel names it the same.
+const KEEPING_DISK: u64 = 1;
+
+/// Where the boot disk rule stands: version, state, why saving is off, zero.
+/// Needs SpawnWindow. A negative errno when refused.
+pub fn mk_boot_disk() -> Result<[u8; 4], i64> {
+    // SAFETY: the call takes no pointer and touches no memory of the caller.
+    let got = unsafe { call_raw(N_MK_KEEPING, [KEEPING_DISK, 0, 0, 0, 0, 0]) };
+    u32::try_from(got).map(u32::to_le_bytes).map_err(|_| got)
+}
+
 /// Prepare the data volume of this disk for an update: its key sealed once more,
 /// for one boot, so the bootloader of the next release opens it. Needs StoreWrite
 /// and FileSystem. 0 once written; ENOTSUP this boot keeps nothing, EAGAIN

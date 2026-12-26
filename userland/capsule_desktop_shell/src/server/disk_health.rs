@@ -25,7 +25,7 @@
 use core::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 
 use nonos_app_skeleton::log_line::{say as log, Line};
-use nonos_libc::install_source::{mk_install_source, INSTALL_SOURCE_DISK_STATE};
+use nonos_libc::mk_boot_disk;
 
 use super::backoff::Backoff;
 use crate::render::sync_toast_layer;
@@ -48,10 +48,9 @@ pub fn check(ctx: &mut Context) {
         return;
     }
     GAP.missed();
-    let mut record = [0u8; 4];
-    let n = mk_install_source(INSTALL_SOURCE_DISK_STATE, 0, &mut record);
+    let record = mk_boot_disk();
     let now = crate::server::toast_clock::now();
-    match (n == 4).then(|| disk_word(&record)).flatten() {
+    match record.ok().and_then(|r| disk_word(&r)) {
         Some(DiskWord::Waiting) => {
             if TOLD_NO_DISK.swap(false, Ordering::Relaxed) {
                 TOLD_WAITING.store(true, Ordering::Relaxed);
@@ -102,7 +101,7 @@ pub fn check(ctx: &mut Context) {
         None => {
             DONE.store(true, Ordering::Relaxed);
             let line = Line::new(b"SHELL").text(b"disk: no boot disk state read, status ");
-            let _ = log(&line.num(n));
+            let _ = log(&line.num(record.err().unwrap_or(0)));
         }
     }
 }

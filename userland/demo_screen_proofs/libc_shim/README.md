@@ -1,8 +1,8 @@
 # demo_screen_proofs libc_shim
 
-A host stand-in for `nonos_libc`, built under that crate name, answering the kernel calls the demo apps make from one fixed machine whose display mode and driver a test sets, so every screen is drawn with values as long as those of a real boot ([`Cargo.toml:26`](Cargo.toml#L26 "nonos_libc"), [`src/lib.rs:17`](src/lib.rs#L17 "machine")). Its user is [`demo_screen_proofs`](../README.md) ([`../Cargo.toml:43`](../Cargo.toml#L43 "demo_screen_proofs_libc_shim")).
+A host stand-in for `nonos_libc`, built under that crate name, answering the kernel calls the demo apps make from one fixed machine whose display mode and driver a test sets, so every screen is drawn with values as long as those of a real boot ([`Cargo.toml:26`](Cargo.toml#L26 "nonos_libc"), [`src/lib.rs:17`](src/lib.rs#L17 "machine")). Its user is [`demo_screen_proofs`](../README.md) ([`userland/demo_screen_proofs/Cargo.toml:44`](../Cargo.toml#L44 "demo_screen_proofs_libc_shim")).
 
-Libc files that make no call (the procstat header, the worker handoff, the deadline) are mounted as they ship ([`src/lib.rs:39`](src/lib.rs#L39 "handoff")).
+Libc files that make no call (the procstat header, the worker handoff, the deadline) are mounted as they ship ([`userland/demo_screen_proofs/libc_shim/src/lib.rs:43`](src/lib.rs#L43 "handoff")).
 
 | File | Stands in for |
 |---|---|
