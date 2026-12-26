@@ -18,9 +18,13 @@
 //! a PC's banks exactly as the reference tools' extend of the same digests
 //! does, and a bank the TPM does not implement leaves the PCR as it was.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+
 use super::swtpm::Swtpm;
 use super::tools::{hex, tool};
 use crate::security::tpm::boot_reads::read_pcrs;
+use crate::security::tpm::machine_key::derive::derive;
 use crate::security::tpm::pcr_extend::pcr_extend;
 
 /// PCRs 14 and 15 in `bank`, as the reference tools read them.
@@ -59,5 +63,31 @@ fn a_bank_the_tpm_does_not_implement_extends_nothing() {
     let refused = pcr_extend(14, &[(0x000B, &[0xC3; 32]), (0x00FE, &[0; 32])]);
     assert!(refused.is_err(), "an unknown bank is refused");
     assert_eq!(read_pcrs(&[14]).expect("read"), before, "and the SHA-256 bank is unmoved");
+    drop(t);
+}
+
+/// A capsule measured into PCR 14 while another CPU derives a key: the key's
+/// policy names other PCRs, and still any extend would end its session.
+#[test]
+fn a_key_is_derived_while_capsules_are_measured() {
+    let Some(t) = Swtpm::start("a_key_is_derived_while_capsules_are_measured") else {
+        return;
+    };
+    let key = derive(b"nonos.volume.v1").expect("a key with nothing beside it");
+    let done = AtomicBool::new(false);
+    thread::scope(|s| {
+        let measured = s.spawn(|| {
+            let mut n = 0u32;
+            while !done.load(Ordering::Relaxed) {
+                pcr_extend(14, &[(0x000B, &[0xC3; 32])]).expect("extended");
+                n += 1;
+            }
+            n
+        });
+        let keys: Vec<_> = (0..40).map(|_| derive(b"nonos.volume.v1")).collect();
+        done.store(true, Ordering::Relaxed);
+        assert!(keys.iter().all(|k| *k == Ok(key)), "{keys:?}");
+        assert!(measured.join().expect("measured") > 0, "nothing was measured beside them");
+    });
     drop(t);
 }

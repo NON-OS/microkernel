@@ -22,6 +22,7 @@
 use alloc::vec::Vec;
 
 use super::machine_key::consts::TPM_ST_SESSIONS;
+use super::machine_key::derive::IN_PROGRESS;
 use super::machine_key::run::run;
 use super::machine_key::wire::{checked, frame};
 use super::machine_key::KeyError;
@@ -44,7 +45,10 @@ pub fn extend_body(pcr: u32, digests: &[(u16, &[u8])]) -> Vec<u8> {
     b
 }
 
+/// Any extend ends every PCR policy session a TPM holds (`TPM_RC_PCR_CHANGED`,
+/// Part 3, 23.7), so it waits for a key being derived under one.
 pub fn pcr_extend(pcr: u32, digests: &[(u16, &[u8])]) -> Result<(), KeyError> {
+    let _one = IN_PROGRESS.lock();
     let resp = run(&frame(TPM_ST_SESSIONS, TPM_CC_PCR_EXTEND, &extend_body(pcr, digests)))?;
     checked(&resp).map(|_| ())
 }
