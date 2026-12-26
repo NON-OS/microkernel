@@ -1,0 +1,58 @@
+# The first start of the kept disk (kept = "first"): the installed disk
+# alone, on the TPM its volume key was sealed to. The install set no lock
+# passphrase, so the desktop comes up unlocked. The NONOS-TOOLS partition
+# the installer copied is told once at boot ([TOOLS] tools list), read from
+# the whole log. Settings turns auto-lock off (six Lefts take the default 5
+# minutes to never); then the Terminal keeps a file, which an amnesic boot
+# would refuse ([VFS] refused persist).
+until:name=desktop_shell:1800
+wait:150
+desktop:120
+shot:desktop
+key:ctrl+alt+t
+wait:40
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+logged:[TOOLS] tools list at LBA:60
+type:run settings
+key:ret
+until:Settings: first frame at:60
+wait:5
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:home
+wait:2
+key:down
+wait:2
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+logged:[SETTINGS] auto-lock never:30
+key:esc
+wait:10
+type:mkdir /docs
+key:ret
+wait:5
+type:echo keptmark1 > /docs/kept-check
+key:ret
+wait:5
+type:nox keep /docs/kept-check
+key:ret
+none:[VFS] refused persist:15

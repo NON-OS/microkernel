@@ -68,8 +68,8 @@
  {
   "name": "no-drive",
   "file": "tools/nonos_test_image/rows.py",
-  "old": "\"--rust-drive\" in head, tuple(judge), alone))",
-  "new": "False, tuple(judge), alone))"
+  "old": "\"--rust-drive\" in head, tuple(judge), alone, kept))",
+  "new": "False, tuple(judge), alone, kept))"
  },
  {
   "name": "skip-without-why",
@@ -194,8 +194,8 @@
  {
   "name": "never-closed",
   "file": "tools/nonos_test_image/walk.py",
-  "old": "            finally:\n                close()",
-  "new": "            finally:\n                pass"
+  "old": "before=ready(step, folder) if shared else None, **clocks)\n            finally:\n                close()",
+  "new": "before=ready(step, folder) if shared else None, **clocks)\n            finally:\n                pass"
  },
  {
   "name": "boot-number-lost",
@@ -598,5 +598,53 @@
   "file": "tools/nonos_test_image/rows.py",
   "old": "*(\"key:left\", \"wait:1\") * 6",
   "new": "*(\"key:left\", \"wait:1\") * 4"
+ },
+ {
+  "name": "kept-start-taken-after-a-stop",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        if why:\n            record({\"row\": row.id, \"title\": \"\", \"status\": \"skipped\", \"reason\": why,",
+  "new": "        if False:\n            record({\"row\": row.id, \"title\": \"\", \"status\": \"skipped\", \"reason\": why,"
+ },
+ {
+  "name": "kept-start-new-tpm",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    \"first\": (\"--installed\", \"--lane\", \"target=virtio-blk\", \"--tpm\"),",
+  "new": "    \"first\": (\"--installed\", \"--lane\", \"target=virtio-blk\", \"--tpm\", \"--fresh\"),"
+ },
+ {
+  "name": "kept-rows-in-the-plan",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if r.kept:\n            continue\n",
+  "new": ""
+ },
+ {
+  "name": "part-of-a-chain-taken",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    if stages and sorted(stages, key=KEPT.index) != list(KEPT):",
+  "new": "    if False:"
+ },
+ {
+  "name": "kept-start-not-judged",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "            rec = final(judged(rec, row, serial) if rec[\"status\"] == \"pass\" else rec, f\"kept-{row.kept}\")",
+  "new": "            rec = final(rec, f\"kept-{row.kept}\")"
+ },
+ {
+  "name": "kept-machine-dropped",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        boot = Boot(row.prelude, tuple(machines[row.kept]), [row], kept=row.kept)",
+  "new": "        boot = Boot(row.prelude, (), [row], kept=row.kept)"
+ },
+ {
+  "name": "kept-row-split-at-console",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        prelude, body = (tuple(lines(body_text)), ()) if kept else split(lines(body_text))",
+  "new": "        prelude, body = split(lines(body_text))"
+ },
+ {
+  "name": "kept-never-closed",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "**clocks)[0]\n            finally:\n                close()",
+  "new": "**clocks)[0]\n            finally:\n                pass"
  }
 ]

@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import nonos_test_image as ti  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
-from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, load, plan, scoped,  # noqa: E402
+from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, kept_chain, load, plan, scoped,  # noqa: E402
                                    split, unlisted)
 
 PRELUDE = ["until:x:60", "key:ret", "key:ctrl+alt+t", "wait:3", CONSOLE, "wait:5"]
@@ -136,6 +136,22 @@ class Load(unittest.TestCase):
         self.bad('[[skip]]\nwhy = "x"\n', "needs steps and why")
         self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\n[[skip]]\nsteps = "u/a.steps"\nwhy = "x"\n', "also left out")
         self.bad('[[row]]\nid = "a"\nsteps = "u/e.steps"\npass = [\"summary\"]\n', "has no steps", dict(FILES, **{"u/e.steps": "# x\n"}))
+
+    def test_the_kept_disk_is_three_stages_and_no_boot_of_the_plan(self):
+        stages = ("install", "first", "second")
+        reg = REG + "".join(f'[[row]]\nid = "k{s}"\nsteps = "u/a.steps"\npass = ["summary"]\nkept = "{s}"\n'
+                            for s in reversed(stages))
+        d, _ = tree(FILES, reg)
+        rows, _ = load(d, reg)
+        self.assertEqual([r.id for r in kept_chain(rows)], ["kinstall", "kfirst", "ksecond"])
+        self.assertFalse(any(r.kept for b in plan(rows) for r in b.rows))
+        self.assertEqual(kept_chain(rows)[0].body, (), "a kept row is a boot taken whole")
+        self.bad(REG + '[[row]]\nid = "k"\nsteps = "u/a.steps"\npass = ["summary"]\nkept = "first"\n',
+                 "one row of each stage")
+        self.bad(REG + '[[row]]\nid = "k"\nsteps = "u/a.steps"\npass = ["summary"]\nkept = "third"\n',
+                 "kept is one of")
+        self.bad(REG + '[[row]]\nid = "k"\nsteps = "u/a.steps"\npass = ["summary"]\nkept = "first"\n'
+                 'machine = ["--smp", "1"]\n', "the machine the walk gives")
 
     def test_a_steps_file_in_neither_list_is_named(self):
         files = dict(FILES, **{"userland/x/new.steps": "shot:n\n", "userland/x/a.steps": "shot:a\n"})

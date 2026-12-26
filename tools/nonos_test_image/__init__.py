@@ -107,6 +107,17 @@ def machine_args(machine):
     return [*BOOT, *machine] + ([] if "--fresh" in machine else ["--fresh"])
 
 
+# The machine of each boot of the kept disk (rows.KEPT): the sealed stick
+# beside a blank NVMe target with a new TPM, for the installer; then the disk
+# it wrote, alone, on virtio-blk (the target=virtio-blk lane), with the TPM
+# its volume key was sealed to, so never --fresh (tools/nonos_records/boot.py).
+KEPT_MACHINE = {
+    "install": (*BOOT, "--tpm", "--install-target", "--fresh"),
+    "first": ("--installed", "--lane", "target=virtio-blk", "--tpm"),
+    "second": ("--installed", "--lane", "target=virtio-blk", "--tpm"),
+}
+
+
 def read(root):
     try:
         return json.loads((Path(root) / STAMP).read_text())

@@ -150,7 +150,9 @@ class Then(unittest.TestCase):
         benches = sorted(p for p in (ROOT / "benchmarks").rglob("*.steps") if "target" not in p.parts)
         for path in steps_files() + benches:
             ss = steps(path)
-            if "then:[SETUP] keyboard held:1800" not in ss:
+            # The walk to the installer (tools/nonos_test_image/kept/install.steps)
+            # ends in its screens, not at the desktop.
+            if "then:[SETUP] keyboard held:1800" not in ss or "until:name=desktop_shell:1800" not in ss:
                 continue
             walked += 1
             end = ss.index("key:esc", ss.index("until:name=desktop_shell:1800"))

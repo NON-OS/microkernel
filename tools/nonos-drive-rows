@@ -17,6 +17,7 @@ and the counts. The exit status is 0 only when every row passed."""
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -26,15 +27,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_drive.batch import stamp  # noqa: E402
-from nonos_test_image.rows import RegistryError, load, plan, unlisted  # noqa: E402
-from nonos_test_image.walk import summary, walk  # noqa: E402
+from nonos_test_image.rows import RegistryError, kept_chain, load, plan, unlisted  # noqa: E402
+from nonos_test_image.walk import summary, walk_all  # noqa: E402
 
 QMP = ROOT / "target/qemu/qmp.sock"
+# Where the boots of the kept disk keep it, its TPM and firmware variables
+# between them, apart from every other boot: made new at each walk.
+KEPT_STATE = ROOT / "target/test-image/kept"
 
 
-def describe(boots):
+def describe(boots, chain=()):
     return [{"boot": i + 1, "machine": list(b.machine), "prelude_steps": len(b.prelude) if any(r.body for r in b.rows) else 0,
-             "rows": [r.id for r in b.rows]} for i, b in enumerate(boots)]
+             "rows": [r.id for r in b.rows]} for i, b in enumerate(boots)] + \
+        [{"boot": f"kept-{r.kept}", "machine": list(ti.KEPT_MACHINE[r.kept]), "prelude_steps": 0, "rows": [r.id]}
+         for r in chain]
 
 
 def main(argv=None):
@@ -59,12 +65,12 @@ def main(argv=None):
         return 1
     if a.only:
         rows = [r for r in rows if r.id in a.only]
-    boots = plan(rows)
+    boots, chain = plan(rows), kept_chain(rows)
     if a.plan:
-        for b in describe(boots):
+        for b in describe(boots, chain):
             print(f"boot {b['boot']}: {' '.join(b['machine']) or 'the default machine'}, "
                   f"{len(b['rows'])} rows: {' '.join(b['rows'])}")
-        print(f"{len(rows)} rows in {len(boots)} boots; left out: {len(skipped)}")
+        print(f"{len(rows)} rows in {len(boots) + len(chain)} boots; left out: {len(skipped)}")
         return 0
     if not a.out:
         ap.error("--out is needed to walk the rows")
@@ -84,11 +90,16 @@ def main(argv=None):
         folder = Path(folder)
         serial = folder / "serial.log"
         serial.write_text("")
-        QMP.unlink(missing_ok=True)
-        args = ti.machine_args(boot.machine) + (["--package-drive", str(drive.relative_to(ROOT))] if drive else [])
+        # A boot of the kept disk takes its stage's machine as it is, in the
+        # kept disk's own state folder; every other boot is the sealed stick.
+        qmp = KEPT_STATE / "qmp.sock" if boot.kept else QMP
+        qmp.unlink(missing_ok=True)
+        args = (list(boot.machine) + ["--state", str(KEPT_STATE.relative_to(ROOT))] if boot.kept
+                else ti.machine_args(boot.machine))
+        args += ["--package-drive", str(drive.relative_to(ROOT))] if drive else []
         qemu = machine.start(ROOT, str(img.relative_to(ROOT)), folder, serial, args)
         try:
-            q = Qmp(str(QMP), wait=600)
+            q = Qmp(str(qmp), wait=600)
         except Exception:
             machine.stop(qemu)
             raise
@@ -102,15 +113,18 @@ def main(argv=None):
         return q, str(serial), close
 
     a.out.mkdir(parents=True, exist_ok=True)
+    if chain:
+        shutil.rmtree(KEPT_STATE, ignore_errors=True)
+        KEPT_STATE.mkdir(parents=True)
     reg = ROOT / ti.REGISTRY
     head = {"image": ti.IMAGE, "image_sha256": ti.sha256(img), "registry_sha256": hashlib.sha256(reg.read_bytes()).hexdigest(),
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-            "plan": describe(boots), "left_out": skipped, "started": stamp(time.time())}
+            "plan": describe(boots, chain), "left_out": skipped, "started": stamp(time.time())}
     with open(a.out / "results.jsonl", "w") as results:
-        records = walk(boots, open_boot, run, results, a.out)
+        records = walk_all(rows, ti.KEPT_MACHINE, open_boot, run, results, a.out)
     counts, ok = summary(records)
     head.update(finished=stamp(time.time()), counts=counts, ok=ok,
-                boots=max((r["boot"] for r in records), default=0))
+                boots=len({r["boot"] for r in records}))
     (a.out / "walk.json").write_text(json.dumps(head, indent=1, sort_keys=True) + "\n")
     print(f"nonos-drive-rows: {', '.join(f'{n} {k}' for k, n in sorted(counts.items()))} "
           f"in {head['boots']} boots; {a.out}")

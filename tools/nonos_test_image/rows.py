@@ -67,6 +67,11 @@ class RegistryError(ValueError):
     pass
 
 
+# The kept disk, in the order its boots come (walk.walk_kept): made by the
+# installer from the sealed stick, started once, and started again.
+KEPT = ("install", "first", "second")
+
+
 SCREENS = ("time zone", "name", "host", "lock", "mode", "network", "route", "privacy", "appearance",
            "qwen", "apps", "local software", "review")
 DESKTOP = ("name=desktop_shell", "[SHELL] lock screen up", "shot:desktop")
@@ -106,6 +111,7 @@ class Row:
     drive: bool = False
     judge: tuple = ()
     alone: bool = False
+    kept: str = ""
 
 
 @dataclass
@@ -113,6 +119,9 @@ class Boot:
     prelude: tuple
     machine: tuple
     rows: list = field(default_factory=list)
+    # The stage of the kept disk this boot is, or "": its machine is taken as
+    # it is, with no sealed stick or new TPM added (nonos_test_image.KEPT_MACHINE).
+    kept: str = ""
 
 
 def lines(text):
@@ -180,6 +189,11 @@ def load(root, text):
         alone = entry.get("alone", False)
         if not isinstance(alone, bool):
             raise RegistryError(f"row {rid}: alone is true or false")
+        kept = entry.get("kept", "")
+        if kept not in ("",) + KEPT:
+            raise RegistryError(f"row {rid}: kept is one of {', '.join(KEPT)}")
+        if kept and (machine or alone):
+            raise RegistryError(f"row {rid}: a row of the kept disk takes the machine the walk gives its stage")
         path = Path(root) / steps
         if not path.is_file():
             raise RegistryError(f"row {rid}: no {steps}")
@@ -187,12 +201,13 @@ def load(root, text):
         blind = blind_setup(lines(body_text))
         if blind:
             raise RegistryError(f"row {rid}: {steps} walks setup blind: {blind}")
-        prelude, body = split(lines(body_text))
+        # A row of the kept disk is a boot of its own, taken whole.
+        prelude, body = (tuple(lines(body_text)), ()) if kept else split(lines(body_text))
         if not prelude:
             raise RegistryError(f"row {rid}: {steps} has no steps")
         head = header(body_text)
         rows.append(Row(rid, steps, tuple(machine), prelude, body,
-                        tuple(sorted(set(FEATURE.findall(head)))), "--rust-drive" in head, tuple(judge), alone))
+                        tuple(sorted(set(FEATURE.findall(head)))), "--rust-drive" in head, tuple(judge), alone, kept))
     for n, entry in enumerate(reg.get("skip", []), 1):
         if not isinstance(entry, dict) or not isinstance(entry.get("steps"), str) \
                 or not isinstance(entry.get("why"), str) or not entry["why"].strip():
@@ -201,7 +216,17 @@ def load(root, text):
     for r in rows:
         if r.steps in out:
             raise RegistryError(f"row {r.id}: {r.steps} is also left out")
+    stages = [r.kept for r in rows if r.kept]
+    if stages and sorted(stages, key=KEPT.index) != list(KEPT):
+        raise RegistryError(f"the kept disk needs one row of each stage, {', '.join(KEPT)}: "
+                            f"the registry has {', '.join(stages) or 'none'}")
     return rows, out
+
+
+def kept_chain(rows):
+    """The rows of the kept disk in the order of KEPT; [] when there are none."""
+    by = {r.kept: r for r in rows if r.kept}
+    return [by[k] for k in KEPT if k in by]
 
 
 def unlisted(root, rows, skipped):
@@ -214,9 +239,12 @@ def unlisted(root, rows, skipped):
 def plan(rows):
     """The boots: rows that open the console and have the same prelude and
     machine share a boot, in registry order; every other row, and every row
-    marked alone, has its own."""
+    marked alone, has its own. The rows of the kept disk are none of them:
+    they take their own boots in turn (kept_chain)."""
     boots, shared = [], {}
     for r in rows:
+        if r.kept:
+            continue
         if not r.body or r.alone:
             boots.append(Boot(r.prelude, r.machine, [r]))
             continue
