@@ -106,8 +106,10 @@ jobs:
       # seal has to stop at that gate, after every step before it passed. The
       # step before it is the trust anchor's signature of the kernel's
       # aggregate root, which exists only once the kernel is built: the first
-      # seal stops for it, the runner signs it with its scratch anchor, and
-      # the second seal goes on to the floor gate (nonos-ci/release_seal_refusal.py).
+      # seal stops for it and the runner signs it with its scratch anchor. The
+      # second seal refuses that anchor, which no release publishes; the runner
+      # lists it in the key manifest of this checkout, and the third seal goes on
+      # to the floor gate (nonos-ci/release_seal_refusal.py).
       - name: The release seal refuses media without floor.approval
         run: |
           set -euo pipefail
@@ -126,6 +128,10 @@ jobs:
           else
             read -r -a sign <<<"$next"
             "$(nix build .#host-tools --no-link --print-out-paths)/bin/nonos-stark-enroll" "${sign[@]}"
+            seal "$RUNNER_TEMP/release-seal-2.log"
+            python3 nonos-ci/release_seal_refusal.py anchor "$RUNNER_TEMP/release-seal-2.log"
+            python3 nonos-ci/release_seal_refusal.py publish nonos-data/trust/keys/key-manifest.json \
+              nonos-data/trust/keys/nonos_trust_anchor_ed25519.pub nonos-data/trust/keys/nonos_trust_anchor_mldsa65.pub
             seal "$RUNNER_TEMP/release-seal.log"
           fi
           python3 nonos-ci/release_seal_refusal.py floor "$RUNNER_TEMP/release-seal.log"
