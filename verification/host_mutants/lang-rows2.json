@@ -1,0 +1,104 @@
+[
+ {
+  "name": "awake-not-held",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        with Awake(q):\n            return take(q, s, out, serial, film)",
+  "new": "        return take(q, s, out, serial, film)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_awake.py"
+  ]
+ },
+ {
+  "name": "awake-unlocked",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        q = Locked(q)\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_awake.py"
+  ]
+ },
+ {
+  "name": "awake-past-the-lock",
+  "file": "tools/nonos_drive/step.py",
+  "old": "KEEP_AWAKE_S = 120",
+  "new": "KEEP_AWAKE_S = 400",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_awake.py"
+  ]
+ },
+ {
+  "name": "awake-left-running",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        self.stop.set()\n",
+  "new": "",
+  "cmd": [
+   "timeout",
+   "60",
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_awake.py"
+  ]
+ },
+ {
+  "name": "awake-on-key-steps",
+  "file": "tools/nonos_drive/step.py",
+  "old": "WAITING = (\"then\",",
+  "new": "WAITING = (\"key\", \"then\",",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_awake.py"
+  ]
+ },
+ {
+  "name": "awake-types-a-letter",
+  "file": "tools/nonos_drive/step.py",
+  "old": "                self.q.key(\"shift\")",
+  "new": "                self.q.key(\"a\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_awake.py"
+  ]
+ },
+ {
+  "name": "known-sysv-dropped",
+  "file": "userland/nonos_musl/test/build-libc-test.sh",
+  "old": "functional/ipc_shm              no SysV IPC: shmget is ENOSYS, as NONOS shares no memory between processes (docs/mapping.md)\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_libc_compare.test_known"
+  ]
+ },
+ {
+  "name": "known-without-reason",
+  "file": "userland/nonos_musl/test/build-libc-test.sh",
+  "old": "functional/ipc_msg              no SysV IPC: msgget is ENOSYS, as NONOS shares no memory between processes (docs/mapping.md)",
+  "new": "functional/ipc_msg              fails",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_libc_compare.test_known"
+  ]
+ }
+]
