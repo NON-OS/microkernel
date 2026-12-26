@@ -85,3 +85,34 @@ fn the_long_double_helpers_give_the_same_answers() {
     assert!(__divtc3(1.0, 1.0, 0.0, 0.0).re.is_infinite());
     assert_eq!(Complex::<f128>::exponent(f128::from_bits(1)), Some(-16494));
 }
+
+#[test]
+fn the_larger_magnitude_is_taken_as_maxnum_takes_it() {
+    for (x, y) in [(1.0, 2.0), (2.0, 1.0), (3.0, f64::NAN), (f64::NAN, 3.0), (INF, 1.0)] {
+        let got = Complex::<f64>::larger(x, y);
+        assert_eq!(got.to_bits(), x.max(y).to_bits(), "{x} {y}");
+    }
+    assert!(Complex::<f64>::larger(f64::NAN, f64::NAN).is_nan());
+    // maxnum may give either zero; the divisor is scaled by a magnitude.
+    assert_eq!(Complex::<f64>::larger(-0.0, 0.0), 0.0);
+    let big: f128 = 1e300;
+    assert_eq!(Complex::<f128>::larger(big, 1.0), big);
+    assert_eq!(Complex::<f128>::larger(f128::NAN, big), big);
+    assert_eq!(Complex::<f128>::larger(big, f128::NAN), big);
+    assert!(Complex::<f128>::larger(f128::NAN, f128::NAN).is_nan());
+}
+
+/// The long double helpers make no libm call: f128 `max` and its kind call
+/// the libm of the platform's long double, which is no f128 on macOS for
+/// arm (fmaxl there reads two doubles), and the quotient came out NaN.
+#[test]
+fn the_helpers_call_no_libm_function() {
+    let src = [include_str!("complex.rs"), include_str!("complex_parts.rs")];
+    for text in src {
+        for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
+            for call in [".max(", ".min(", ".sqrt(", ".powi(", ".powf(", ".hypot(", ".mul_add("] {
+                assert!(!line.contains(call), "{call} in: {line}");
+            }
+        }
+    }
+}
