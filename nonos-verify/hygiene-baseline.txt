@@ -6,6 +6,9 @@
 #
 # Each row is `path kind count`, sorted, then indented lines saying why.
 
+nonos-bootloader/src/handoff/kernel_rules/mod.rs allow-dead-code 2
+    on #[path] mounts of the kernel's dma_rule and dma_verdict; the loader asks part
+
 src/arch/aarch64/fpu/sme_switch.rs panic 1
     the SME state of a task cannot be loaded on a core that grants another streaming vector length;
     aarch64 preview builds only
@@ -28,6 +31,9 @@ userland/capsule_acpi/src/platform/record/mod.rs allow-dead-code 1
 
 userland/capsule_acpi/src/reserved/mod.rs allow-dead-code 1
     on a #[path] mount of a kernel file; `decode` and `end` are the kernel's to use
+
+userland/capsule_city/src/city/hud/agora.rs expect 1
+    the last place tried, of two floors by two widths and at least one row each: never none
 
 userland/capsule_driver_intel_display/src/dmc_parse.rs panic 1
     const fn over the include_bytes! table into a static: a bad table fails the build
