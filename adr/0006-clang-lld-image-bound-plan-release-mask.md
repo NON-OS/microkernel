@@ -21,7 +21,7 @@ release kernel:
   held to the manifest
   ([`named.rs:44`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/named.rs#L44 "within_manifest"))
   and asked as given
-  ([`spawn.rs:65`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L65 "requested_caps")),
+  ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs:67`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/spawn.rs#L67 "requested_caps")),
   never through `start_request`; the mask cleared only LocalSign from a
   tool namespace with no tool tree.
 - A start by a caller: the envelope is the required and optional caps under
@@ -61,7 +61,7 @@ release kernel:
   ProcessSpawn`.
 - With nonos-dev-attest the mask is that of unit 4b, unchanged. Its
   module is `pub(crate)` for it
-  ([`mod.rs:47`](../src/userspace/tool_capsules/mod.rs#L47 "release_strip")).
+  ([`src/userspace/tool_capsules/mod.rs:49`](../src/userspace/tool_capsules/mod.rs#L49 "release_strip")).
   kernel_proofs mounts the file once, at its kernel path, under
   `userspace/tool_capsules.rs`, for the mask and the strip tests.
 
@@ -70,7 +70,7 @@ release kernel:
 Release entries ask the sandbox set or `0x15D`, libc-test the second
 ([`apps.rs:85`](../src/userspace/tool_capsules/apps.rs#L85 "0x15D"));
 the kernel asks bit 44 for libc-test only on a development kernel
-([`dev_tools.rs:96`](../src/userspace/tool_capsules/dev_tools.rs#L96 "configure_embedded")),
+([`src/userspace/tool_capsules/dev_tools.rs:105`](../src/userspace/tool_capsules/dev_tools.rs#L105 "configure_embedded")),
 for its echo spawn test, which alone is predicted to fail on release, as
 the entry page says. Its release manifest still offers bit 44, and the
 install mask takes it on release. `check_tool_start_caps.py` lists each

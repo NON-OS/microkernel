@@ -75,7 +75,7 @@ the gaps, are not read back; the kernel reads none of them.
 
 Decided under the T6c review: the installers take the measurement from
 `MkAttestStatus`, which already gives any caller the hash the loader took
-of the kernel ([`attest.rs:56`](../src/syscall/microkernel/attest.rs#L56 "kernel_blake3")),
+of the kernel ([`src/syscall/microkernel/attest.rs:48`](../src/syscall/microkernel/attest.rs#L48 "kernel_blake3")),
 and parse the footer of the kernel file themselves. No new call.
 
 - A call for the two installers alone would serve the same handoff value.

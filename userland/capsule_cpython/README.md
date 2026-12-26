@@ -23,7 +23,7 @@ the same as libc-test, which runs on the same C library:
   `multiprocessing` with spawn, pip building a pure-Python sdist, and the tests of the suite that start
   a child interpreter. An sdist with C extensions still does not build: the compilers are tools a script
   may not start. Only a development seal offers it and only a development kernel grants it
-  ([`src/userspace/tool_capsules/dev_tools.rs:115`](../../src/userspace/tool_capsules/dev_tools.rs#L115 "tool.cpython")); there a
+  ([`src/userspace/tool_capsules/dev_tools.rs:113`](../../src/userspace/tool_capsules/dev_tools.rs#L113 "tool.cpython")); there a
   script can start any program that has a signed manifest or a trailer of this machine, with no more
   than the capabilities of cpython. A release image grants none, so there those calls fail with EPERM.
 

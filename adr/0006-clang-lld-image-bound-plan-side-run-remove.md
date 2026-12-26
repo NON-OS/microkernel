@@ -33,7 +33,7 @@ reverts of the unit.
 - **The boot.** The store is in memory
   ([`seed.rs:32`](../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "/tmp")),
   but a tool owns its files
-  ([`persist.rs:29`](../userland/capsule_vfs/src/store/fdtable/persist.rs#L29 "owner")),
+  ([`userland/capsule_vfs/src/store/fdtable/persist.rs:33`](../userland/capsule_vfs/src/store/fdtable/persist.rs#L33 "owner")),
   and `OP_STORE_PERSIST` passes the gate
   ([`scope.rs:55`](../userland/capsule_vfs/src/server/fs_gate/scope.rs#L55 "OP_STORE_PERSIST")).
   Built: EACCES inside a tool tree ([`store_persist.rs:49`](../userland/capsule_vfs/src/server/handlers/store_persist.rs#L49 "tool_tree_of")),
@@ -54,9 +54,9 @@ reverts of the unit.
   the run, exit 2, nothing unpacked, the working directory taken as the
   run with no variable, no parents made, `resume` and every other word a
   usage error that makes nothing, `N` a fresh run from step N.
-  [`nonos_llvm/test_runner_ends.py`](../tools/nonos_llvm/test_runner_ends.py#L18 "Ends")
+  [`tools/nonos_llvm/test_runner_ends.py:19`](../tools/nonos_llvm/test_runner_ends.py#L19 "Ends")
   (four tests) and
-  [`nonos_rustc/test_runner_ends.py`](../tools/nonos_rustc/test_runner_ends.py#L18 "Ends")
+  [`tools/nonos_rustc/test_runner_ends.py:19`](../tools/nonos_rustc/test_runner_ends.py#L19 "Ends")
   (four tests): a pack that does not unpack (C, Rust) and a `Config` that
   fails (Rust) remove the run and exit 2; a run moved away during a step
   is not removed, exit 2 with the reason; a link out of the run is never

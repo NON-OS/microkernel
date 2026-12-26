@@ -40,7 +40,7 @@ claim that it does.
   grants inside `LOCAL_CEILING` and the caller (EPERM), and takes the
   tool tree the install recorded from the signed namespace, which must
   hold the run
-  ([`tool_again.rs:91`](../src/security/local_build/tool_again.rs#L91 "live.tree()"),
+  ([`src/security/local_build/tool_again.rs:100`](../src/security/local_build/tool_again.rs#L100 "live.tree()"),
   EPERM). The child starts at that root, by
   [`start_at`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs#L94 "start_at"),
   never at a root read a third time or held by `narrow_root`.
@@ -53,7 +53,7 @@ claim that it does.
   killed meanwhile gives its place and its bytes back
   ([place](0006-clang-lld-image-bound-plan-route-place.md) page).
 - The line, before the start:
-  [`src/security/local_build/tool_again.rs:99`](../src/security/local_build/tool_again.rs#L99 "tool_line")
+  [`src/security/local_build/tool_again.rs:108`](../src/security/local_build/tool_again.rs#L108 "tool_line")
   prints `[TOOL-START] tool=T pid=P measurement=M caps=C root=R`, the
   root last; with no space and no `=` in it, it forges no field.
 - The named rule holds the root by the same rule, between the form word

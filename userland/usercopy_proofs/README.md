@@ -1,7 +1,7 @@
 # usercopy_proofs
 
 Host tests for the kernel's copies between its own buffers and user memory,
-`src/usercopy`, mounted whole by `#[path]` ([`lib.rs:247`](src/lib.rs#L247 "src/usercopy/mod.rs")):
+`src/usercopy`, mounted whole by `#[path]` ([`userland/usercopy_proofs/src/lib.rs:251`](src/lib.rs#L251 "src/usercopy/mod.rs")):
 the range policy, the four-level walk with its access and memory checks, the
 page by page transfer through the directmap, and the typed and heap readers
 over it.
@@ -64,7 +64,7 @@ move after the call returns; a word read as a word is one the writer stored.
 
 `src/tests/refusals.rs` drives each buffer a system call takes fallibly to its refusal. The
 test heap refuses every allocation of a thread that asks it to, and counts them
-([`heap.rs:83`](src/heap.rs#L83 "pub fn refusing")). The payload of an IPC send
+([`userland/usercopy_proofs/src/heap.rs:89`](src/heap.rs#L89 "pub fn refusing")). The payload of an IPC send
 (`src/syscall/microkernel/ipc/payload_in.rs`), the bounce buffer of a data read
 (`src/syscall/microkernel/data/read_bounce.rs`), the buffers of MkStoreRead
 (`src/syscall/microkernel/store_read.rs`) and MkDriveRead

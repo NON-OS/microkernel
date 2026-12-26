@@ -78,7 +78,7 @@ A v5 trailer is 266 bytes: the magic, a depth byte of 8, eight 32-byte siblings 
 | `transact` | [`src/security/tpm/transport/dispatch.rs:38`](../../src/security/tpm/transport/dispatch.rs#L38 "transact") | One TPM command over FIFO or CRB, under one lock so two callers never share a doorbell. |
 | `ak_sign` | [`src/security/tpm/enroll/ak_calls.rs:40`](../../src/security/tpm/enroll/ak_calls.rs#L40 "ak_sign") | Sign with the attestation key. |
 | `parse_quote` | [`src/security/tpm/quote/response.rs:37`](../../src/security/tpm/quote/response.rs#L37 "parse_quote") | Parse a PCR quote. |
-| `machine_key::derive` | [`src/security/tpm/machine_key/derive.rs:43`](../../src/security/tpm/machine_key/derive.rs#L43 "derive") | A labelled key from the TPM-held machine key. |
+| `machine_key::derive` | [`src/security/tpm/machine_key/derive.rs:44`](../../src/security/tpm/machine_key/derive.rs#L44 "derive") | A labelled key from the TPM-held machine key. |
 
 The subtree also holds `nonos_id_cert/` and `nonos_trust_anchor/` (publisher certificates), `dev_roots/` and `local_build/` (enrolled and local roots), `image_ceiling/`, `boot/`, `hardening/`, `workbench/` and the `*_capsule/` clients for crypto, entropy, keyring and market ([`src/security/mod.rs`](../../src/security/mod.rs)). `security/crypto/` is a local helper, not `src/crypto`.
 

@@ -91,7 +91,7 @@ number names a step of the [checks](0004-spawn-image-staged-in-frames-checks.md)
 - Unsafe code of the change: in the kernel, one new block, the slice over
   the directmap of the run, live while the entry is `Live` and its ticket
   borrowed
-  ([`run_view.rs:52`](../src/syscall/microkernel/capsule_load/stage/run_view.rs#L52 "unsafe")),
+  ([`src/syscall/microkernel/capsule_load/stage/run_view.rs:46`](../src/syscall/microkernel/capsule_load/stage/run_view.rs#L46 "unsafe")),
   and the zero of a unit through the one write of the allocator, whose
   proof now names a run of the books
   ([`zeroing.rs:46`](../src/memory/phys/allocator/zeroing.rs#L46 "unsafe")); in the

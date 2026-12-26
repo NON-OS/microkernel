@@ -99,7 +99,7 @@ authority.
   library refuses `symlink` and `link` with EPERM
   ([`mapping.md`](../nonos_musl/docs/mapping.md)) and answers `readlink`
   of a path that exists with EINVAL, as for one that is not a link
-  ([`fd.c:2110`](../nonos_musl/overlay/src/nonos/fd.c#L2110 "SYS_readlinkat")),
+  ([`userland/nonos_musl/overlay/src/nonos/fd.c:2006`](../nonos_musl/overlay/src/nonos/fd.c#L2006 "SYS_readlinkat")),
   a stated refusal. `filename_SUITE` `t_basedir_xdg` builds paths from
   `HOME`, which the NONOS shell does not export; on Linux with `HOME`
   unset it fails the same way. The runner now sets `HOME` to the

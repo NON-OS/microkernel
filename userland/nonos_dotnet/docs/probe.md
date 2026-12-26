@@ -28,7 +28,7 @@ Each call, from the call site in the release objects (their line tables
 name the source line of .NET 10.0.16) and the cases of the C library:
 
 - `mprotect` stopped the program before MkMprotect. `InitGSCookie`
-  ([`src/syscall/microkernel/memory/mod.rs:24`](../../../src/syscall/microkernel/memory/mod.rs#L24 "mprotect"), called from `InitDLL`
+  ([`src/syscall/microkernel/memory/mod.rs:25`](../../../src/syscall/microkernel/memory/mod.rs#L25 "mprotect"), called from `InitDLL`
   at line 167) asks `PalVirtualProtect(&__security_cookie, 8,
   PAGE_READWRITE)`, which is `mprotect` of the page of
   `__security_cookie` with `PROT_READ | PROT_WRITE`; it writes the cookie
@@ -44,7 +44,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   it does not run and no execute is asked, so both calls are 0.
 - `membarrier` is `ENOSYS` for every command, `MEMBARRIER_CMD_QUERY` too,
   as on a Linux kernel built without it
-  ([`sys.c:735`](../../nonos_musl/overlay/src/nonos/sys.c#L735 "SYS_membarrier")):
+  ([`userland/nonos_musl/overlay/src/nonos/sys.c:734`](../../nonos_musl/overlay/src/nonos/sys.c#L734 "SYS_membarrier")):
   NONOS has no call that makes a barrier on the other cores that run a
   process. `CanFlushUsingMembarrier` (src/coreclr/gc/unix/gcenv.unix.cpp:161
   to 166) reads any failure of `QUERY` as no barrier call and maps a
@@ -57,7 +57,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
   Whether that round is the barrier the GC needs on more than one core is
   the guest job of `dotnet-hello`.
 - `get_mempolicy` is `ENOSYS`, as on a Linux kernel built without NUMA
-  ([`memlock.c:65`](../../nonos_musl/overlay/src/nonos/memlock.c#L65 "SYS_get_mempolicy")).
+  ([`userland/nonos_musl/overlay/src/nonos/memlock.c:69`](../../nonos_musl/overlay/src/nonos/memlock.c#L69 "SYS_get_mempolicy")).
   `NUMASupportInitialize` (src/coreclr/gc/unix/numasupport.cpp:60) reads
   any failure as a machine without NUMA and goes on.
 - `clone` is not refused. Both threads of the program are made by
@@ -74,7 +74,7 @@ name the source line of .NET 10.0.16) and the cases of the C library:
 - With the `mprotect` of the program image let through, the probe run
   printed every line of `hello.expected` and exited 0, with `mremap`
   refused as well.
-  `mremap` is refused ([`sys.c:656`](../../nonos_musl/overlay/src/nonos/sys.c#L656 "SYS_mremap")),
+  `mremap` is refused ([`userland/nonos_musl/overlay/src/nonos/sys.c:655`](../../nonos_musl/overlay/src/nonos/sys.c#L655 "SYS_mremap")),
   so `pthread_getattr_np` of musl gives the main thread a stack of one
   page, the bound the runtime takes for it; the hello program never
   reaches that bound.

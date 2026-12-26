@@ -12,7 +12,7 @@ Memory and FileSystem (scope, signature, trust root and audit log, through `vfs`
 in `src/userspace/capsule_recon_probe/mod.rs`
 ([`mod.rs:45`](../../../src/userspace/capsule_recon_probe/mod.rs#L45 "CAPS")); the tool registry
 spawns it with that, and refuses to run it for a caller that does not itself hold those bits
-([`src/userspace/tool_capsules/run.rs:65`](../../../src/userspace/tool_capsules/run.rs#L65 "check"),
+([`src/userspace/tool_capsules/run.rs:60`](../../../src/userspace/tool_capsules/run.rs#L60 "check"),
 [`bound.rs:6`](../../../src/userspace/tool_capsules/bound.rs#L6 "SpawnWindow")). It reaches the
 kernel through the std layer; it starts no process and touches no device. Its traffic goes in
 the clear: there is no TLS ([`bersaglio.rs:9`](../src/bersaglio.rs#L9 "https")).

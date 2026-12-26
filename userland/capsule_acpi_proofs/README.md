@@ -6,17 +6,17 @@ Host tests for the pure parts of `userland/capsule_acpi`, the ACPI service on po
 
 | Shipping source | Mounted at |
 |---|---|
-| `capsule_acpi/src/server/policy.rs`, which services each op answers | [`userland/capsule_acpi_proofs/src/lib.rs:41`](src/lib.rs#L41 "server/policy.rs") |
-| `capsule_acpi/src/aei/rate.rs`, the GPIO event rate of one controller | [`userland/capsule_acpi_proofs/src/lib.rs:45`](src/lib.rs#L45 "aei/rate.rs") |
+| `capsule_acpi/src/server/policy.rs`, which services each op answers | [`userland/capsule_acpi_proofs/src/lib.rs:60`](src/lib.rs#L60 "server/policy.rs") |
+| `capsule_acpi/src/aei/rate.rs`, the GPIO event rate of one controller | [`userland/capsule_acpi_proofs/src/lib.rs:70`](src/lib.rs#L70 "aei/rate.rs") |
 | `capsule_acpi/src/props/wire*.rs`, the PROPERTIES op wire | [`userland/capsule_acpi_proofs/src/props.rs:19-25`](src/props.rs#L19-L25 "props/wire.rs") |
 | `capsule_acpi/src/hotplug/native/*.rs`, the native hot-plug slot | [`userland/capsule_acpi_proofs/src/native.rs:20-36`](src/native.rs#L20-L36 "hotplug/native/fault.rs") |
 | `src/hardware/broker/acpi/slot_rule.rs` and `slot_wire.rs`, the kernel MkAcpiSlot rule | [`userland/capsule_acpi_proofs/src/native.rs:28-30`](src/native.rs#L28-L30 "slot_rule.rs") |
 | `capsule_acpi/src/serial/bus_key.rs`, `cpu/caps.rs`, `cpu/caps_kernel.rs`, `sys/line_frame.rs`, `power/off/rule.rs`, `boot/pass.rs`, `dpower/wake_sweep.rs` | [`userland/capsule_acpi_proofs/src/lib.rs:13-57`](src/lib.rs#L13-L57 "serial/bus_key.rs") |
-| `capsule_acpi/src/cooling/report_rule.rs` and `sys/thermal_word.rs`, when the thermal word is sent, said and powers off | [`userland/capsule_acpi_proofs/src/lib.rs:19-23`](src/lib.rs#L19-L23 "thermal report rule"), [`userland/capsule_acpi_proofs/src/lib.rs:52-55`](src/lib.rs#L52-L55 "thermal_word") |
-| `capsule_acpi/src/power/levels_rule.rs`, what a battery reading tells the kernel | [`userland/capsule_acpi_proofs/src/lib.rs:24-25`](src/lib.rs#L24-L25 "power/levels_rule.rs") |
+| `capsule_acpi/src/cooling/report_rule.rs` and `sys/thermal_word.rs`, when the thermal word is sent, said and powers off | [`userland/capsule_acpi_proofs/src/lib.rs:19-23`](src/lib.rs#L19-L23 "thermal report rule"), [`userland/capsule_acpi_proofs/src/lib.rs:92-95`](src/lib.rs#L92-L95 "thermal_word") |
+| `capsule_acpi/src/power/levels_rule.rs`, what a battery reading tells the kernel | [`userland/capsule_acpi_proofs/src/lib.rs:39-40`](src/lib.rs#L39-L40 "power/levels_rule.rs") |
 | `capsule_acpi/src/aei/answer.rs`, the GPIO_EVENT request read and the answer to a signal | [`userland/capsule_acpi_proofs/src/lib.rs:9-10`](src/lib.rs#L9-L10 "aei/answer.rs") |
 | `capsule_acpi/src/aei/list.rs`, the GPIO_EVENT LIST body | [`userland/capsule_acpi_proofs/src/lib.rs:11-12`](src/lib.rs#L11-L12 "aei/list.rs") |
-| `capsule_acpi/src/buttons/lid_rule.rs`, when the lids are read and what the kernel is told | [`userland/capsule_acpi_proofs/src/lib.rs:28-29`](src/lib.rs#L28-L29 "buttons/lid_rule.rs") |
+| `capsule_acpi/src/buttons/lid_rule.rs`, when the lids are read and what the kernel is told | [`userland/capsule_acpi_proofs/src/lib.rs:43-44`](src/lib.rs#L43-L44 "buttons/lid_rule.rs") |
 | `capsule_acpi/src/server/protocol.rs` and `release/rule.rs`, the power-only build | [`userland/capsule_acpi_proofs/src/release.rs:22-24`](src/release.rs#L22-L24 "server/protocol.rs") |
 | `capsule_acpi/src/cooling/ceilings.rs` | [`userland/capsule_acpi_proofs/src/ceilings_tests.rs:21`](src/ceilings_tests.rs#L21 "cooling/ceilings.rs") |
 | `capsule_acpi/src/host/spaces.rs` and `host/told.rs` | [`userland/capsule_acpi_proofs/src/spaces_tests.rs:21-23`](src/spaces_tests.rs#L21-L23 "host/spaces.rs") |
@@ -29,8 +29,8 @@ Some tests also read shipping source as text with `include_str!` and hold where 
 
 | Property | Test |
 |---|---|
-| Every op answers only the services named for it; any other admitted service, a sender owning nothing and pid 0 are refused; an op nobody is named for refuses everyone | [`userland/capsule_acpi_proofs/src/policy_tests.rs:44`](src/policy_tests.rs#L44 "fn each_op_answers_its_services_and_no_other") |
-| A named service that no one runs admits no one | [`userland/capsule_acpi_proofs/src/policy_tests.rs:61`](src/policy_tests.rs#L61 "fn a_service_no_one_runs_admits_no_one") |
+| Every op answers only the services named for it; any other admitted service, a sender owning nothing and pid 0 are refused; an op nobody is named for refuses everyone | [`userland/capsule_acpi_proofs/src/policy_tests.rs:51`](src/policy_tests.rs#L51 "fn each_op_answers_its_services_and_no_other") |
+| A named service that no one runs admits no one | [`userland/capsule_acpi_proofs/src/policy_tests.rs:68`](src/policy_tests.rs#L68 "fn a_service_no_one_runs_admits_no_one") |
 | The per-op table, op by op; DEVICE_POWER, PROPERTIES, GPIO_EVENT and QUIRKS are left to the kernel holder test | [`userland/capsule_acpi_proofs/src/policy_table_tests.rs:22`](src/policy_table_tests.rs#L22 "fn the_table_the_lead_set") |
 | Thread group 0 is no group; pid 0 is never a sender nor an owner | [`userland/capsule_acpi_proofs/src/policy_group_tests.rs:33-46`](src/policy_group_tests.rs#L33-L46 "fn a_group_of_zero_is_no_group") |
 | A worker thread of a named service is admitted for the ops of its process, and only those | [`userland/capsule_acpi_proofs/src/thread_tests.rs:44-52`](src/thread_tests.rs#L44-L52 "fn a_worker_thread_of_a_named_service_is_admitted") |
@@ -57,7 +57,7 @@ Some tests also read shipping source as text with `include_str!` and hold where 
 | A restart has no boot guard; the SCI line is opened once bound and the button taken after | [`userland/capsule_acpi_proofs/src/off_restart_tests.rs:27-54`](src/off_restart_tests.rs#L27-L54 "fn a_restart_has_no_boot_guard") |
 | The `\_S5` line says the path the kernel write takes, for every pair to 9/9 | [`userland/capsule_acpi_proofs/src/shutdown_say_tests.rs:33`](src/shutdown_say_tests.rs#L33 "fn the_line_says_the_path_the_write_takes") |
 | The thermal word is sent when it changes, once a minute when it does not, and at every reading while a zone is critical; said when the trip points reached change; a zone first critical powers off once | [`userland/capsule_acpi_proofs/src/report_rule_tests.rs:38-66`](src/report_rule_tests.rs#L38-L66 "fn an_unchanged_word_waits_a_minute_and_a_changed_one_does_not") |
-| A low battery is told once each time it starts; a critical one powers off as it starts, and is sent at every reading while it lasts and once as it ends | [`userland/capsule_acpi_proofs/src/levels_rule_tests.rs:28-45`](src/levels_rule_tests.rs#L28-L45 "fn low_is_told_once_each_time_it_starts") |
+| A low battery is told once each time it starts; a critical one powers off as it starts, and is sent at every reading while it lasts and once as it ends | [`userland/capsule_acpi_proofs/src/levels_rule_tests.rs:28-44`](src/levels_rule_tests.rs#L28-L44 "fn low_is_told_once_each_time_it_starts") |
 | The GPIO_EVENT LIST body: a count, then five octets a pin with every flag in its own bit, and no more than 101 pins, which fill a 512-octet reply | [`userland/capsule_acpi_proofs/src/aei_list_tests.rs:28-60`](src/aei_list_tests.rs#L28-L60 "fn each_pin_is_five_octets_after_the_count") |
 | A GPIO_EVENT request: the verb and controller first, LIST with or without a pin, SIGNAL only with one; each outcome of the method of the pin answered with what ran, ENOENT or EIO | [`userland/capsule_acpi_proofs/src/aei_answer_tests.rs:34-60`](src/aei_answer_tests.rs#L34-L60 "fn the_verb_and_controller_come_first_and_a_short_request_is_none") |
 | The lids read every two seconds while there is one; open when any lid reads open, an unread lid counting for nothing; the kernel told only a state it does not have | [`userland/capsule_acpi_proofs/src/lid_rule_tests.rs:24-48`](src/lid_rule_tests.rs#L24-L48 "fn a_lid_is_read_every_two_seconds_and_no_lid_never") |

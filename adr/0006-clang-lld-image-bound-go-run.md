@@ -77,7 +77,7 @@ measurement is checked against one fixed when the kernel is built.
   `-p 2` and `hello.elf`.
 - **No heap copy, or the heap floor.** The named form maps the image
   straight from its read-only piece; else it keeps the heap-floor half of
-  [`hold_admitted`](../src/syscall/microkernel/capsule_load/bounds.rs#L89 "hold_admitted").
+  [`src/syscall/microkernel/capsule_load/bounds.rs:99`](../src/syscall/microkernel/capsule_load/bounds.rs#L99 "hold_admitted").
   Condition 7: one kernel copy, measured and mapped from the same buffer.
 - **The root page moves.** Its tool child held to 16 MiB, under condition
   10, is amended for the named form, which carries no image from user

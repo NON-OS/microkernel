@@ -134,9 +134,9 @@ client units K1 to K3 are on main.
   `fstatat` with `AT_SYMLINK_NOFOLLOW` show a link of the caller as
   `S_IFLNK`, and `realpath` as below.
 - The calls that meet a link itself:
-  [`fd.c:1815`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1815 "do_unlinkat") stats the name of `unlinkat`
+  [`userland/nonos_musl/overlay/src/nonos/fd.c:1819`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1819 "do_unlinkat") stats the name of `unlinkat`
   without following, so a link to a directory is unlinked, never EISDIR;
-  [`fd.c:1745`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1745 "do_rename") stats both names of `renameat`
+  [`userland/nonos_musl/overlay/src/nonos/fd.c:1749`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1749 "do_rename") stats both names of `renameat`
   the same way, so a dangling link moves and a file replaces an own link
   to a directory. `open` with `O_NOFOLLOW` is ELOOP at an own link
   ([`fd.c:829`](../userland/nonos_musl/overlay/src/nonos/fd.c#L829 "O_NOFOLLOW")) and sends `REQ_NOFOLLOW`, so a

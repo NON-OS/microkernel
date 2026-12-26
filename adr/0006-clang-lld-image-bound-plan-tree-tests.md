@@ -22,14 +22,14 @@ not booted: every answer below is a host test or a prediction.
   ([`tool_tree.rs:78`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L78 "holds_tool_tree")).
   An open or truncate of one is left to the store, as before the unit:
   `/tmp` answers EISDIR
-  ([`open.rs:48`](../userland/capsule_vfs/src/store/fdtable/open.rs#L48 "IsDir")).
+  ([`userland/capsule_vfs/src/store/fdtable/open.rs:53`](../userland/capsule_vfs/src/store/fdtable/open.rs#L53 "IsDir")).
 - [`tool_served`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L39 "tool_served")
   holds sender 0 to the root of the pid it names, and pid 0 itself to
   none ([`tool_tree.rs:51`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L51 "caller == 0")).
   The kernel is asked for that root by
   [`tool_held`](../userland/capsule_vfs/src/server/fs_gate/root_ask.rs#L40 "tool_held"),
   and dispatch asks the gate after the owned trees and before any handler
-  ([`dispatch.rs:36`](../userland/capsule_vfs/src/server/dispatch.rs#L36 "tool_refusal")).
+  ([`userland/capsule_vfs/src/server/fs_gate/refuse.rs:93`](../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L93 "tool_refusal")).
   A refusal is ENOENT
   ([`userland/capsule_vfs/src/server/fs_gate/refuse.rs:93`](../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L93 "tool_refusal")).
 - The seed makes both trees beside `/tmp`
@@ -42,8 +42,8 @@ not booted: every answer below is a host test or a prediction.
   by [`is_tool_name`](../src/security/local_build/tool_trees.rs#L77 "is_tool_name"),
   with one `[CAP-DENY] names:` line; `ReservedName` is EPERM to the
   signed form and to a load
-  ([`errno.rs:37`](../src/syscall/microkernel/proc_spawn/errno.rs#L37 "ReservedName"),
-  [`errno.rs:41`](../src/syscall/microkernel/capsule_load/errno.rs#L41 "ReservedName")).
+  ([`src/syscall/microkernel/proc_spawn/errno.rs:38`](../src/syscall/microkernel/proc_spawn/errno.rs#L38 "ReservedName"),
+  [`src/syscall/microkernel/capsule_load/errno.rs:44`](../src/syscall/microkernel/capsule_load/errno.rs#L44 "ReservedName")).
   The line is an addition to the tree page: the judge of
   `test_cc_test_unregistered.py` reads it.
 

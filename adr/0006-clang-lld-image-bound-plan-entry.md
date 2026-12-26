@@ -17,7 +17,7 @@ is not booted: every answer below is a host test or a prediction.
   0 otherwise. It lives in `start_caps.rs`, not `spec.rs` as first
   planned: `spec.rs` is at 124 lines. Its module is held to
   `nonos-dev-attest` with one of the two tool features
-  ([`mod.rs:60`](../src/userspace/tool_capsules/mod.rs#L60 "start_caps")),
+  ([`src/userspace/tool_capsules/mod.rs:62`](../src/userspace/tool_capsules/mod.rs#L62 "start_caps")),
   so no build compiles it unused. The two bits join
   `CAPSULE_DEV_OPTIONAL_CAPS` of both `Capsule.mk` files
   ([`Capsule.mk:35`](../userland/capsule_cc_test/Capsule.mk#L35 "CAPSULE_DEV_OPTIONAL_CAPS"),
@@ -53,14 +53,14 @@ is not booted: every answer below is a host test or a prediction.
   variant, the const `LOCAL_SIGN` or a shift by 33. Both run with their self-tests, the plants of
   `tool_start_caps_plants.py` and `cap_audit_local_sign_plants.py`, in
   `nonos-ci/run-static-checks.sh`
-  ([`nonos-ci/run-static-checks.sh:5297`](../nonos-ci/run-static-checks.sh#L5297 "check_tool_start_caps"))
+  ([`nonos-ci/run-static-checks.sh:5274`](../nonos-ci/run-static-checks.sh#L5274 "check_tool_start_caps"))
   and in the flake check `static-abi`
-  ([`tools/nix/checks.nix:442`](../tools/nix/checks.nix#L442 "check_tool_start_caps")).
+  ([`tools/nix/checks.nix:448`](../tools/nix/checks.nix#L448 "check_tool_start_caps")).
 - `test_cc_test_unregistered.py`, booted, a guest job: on a development
   image built without `nonos-capsule-cc-test`, the Terminal starts a
   dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit
   44, and `MkLocalSign`, outside its declared word, ends it with SIGSYS,
-  status 159 ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")).
+  status 159 ([`src/syscall/contract/dispatch.rs:62`](../src/syscall/contract/dispatch.rs#L62 "end_if_undeclared")).
   Unit 6 changes its start to EPERM
   (amendment A5).
 
@@ -77,7 +77,7 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   is the pair; `strip(caps, dev)` (line 25) clears it unless `dev`;
   `start_request` (line 34) is `strip` with
   `cfg!(feature = "nonos-dev-attest")`, built in every kernel
-  ([`mod.rs:47`](../src/userspace/tool_capsules/mod.rs#L47 "release_strip")).
+  ([`src/userspace/tool_capsules/mod.rs:49`](../src/userspace/tool_capsules/mod.rs#L49 "release_strip")).
   Where `start_caps.rs` is built, a const assert holds its pair equal
   ([`start_caps.rs:24`](../src/userspace/tool_capsules/start_caps.rs#L24 "RELEASE_STRIPPED")).
 - Both spawn requests of the tool tree ask through it: the spawn of a
@@ -86,9 +86,9 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   and the model fetcher
   ([`src/userspace/tool_capsules/model_fetch/spawn.rs:65`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L65 "start_request")).
   Each MkToolRun bound weighs the same request
-  ([`run.rs:68`](../src/userspace/tool_capsules/run.rs#L68 "start_request")),
+  ([`src/userspace/tool_capsules/run.rs:74`](../src/userspace/tool_capsules/run.rs#L74 "start_request")),
   for the fetcher `REQUEST`, which is `start_request(CAPS)`
-  ([`run.rs:54`](../src/userspace/tool_capsules/run.rs#L54 "REQUEST"),
+  ([`src/userspace/tool_capsules/run.rs:60`](../src/userspace/tool_capsules/run.rs#L60 "REQUEST"),
   [`src/userspace/tool_capsules/model_fetch/spawn.rs:40`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L40 "REQUEST")).
   The Linux personality is no tool spec; its install role is a holder kind.
 - No release tool needs either bit. No release entry asks one: libc-test
@@ -98,7 +98,7 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   ([`Capsule.mk:24`](../userland/capsule_libc_test/Capsule.mk#L24 "ProcessSpawn")),
   which the install mask takes on release; the kernel asks it only on a
   development kernel
-  ([`src/userspace/tool_capsules/dev_tools.rs:107`](../src/userspace/tool_capsules/dev_tools.rs#L107 "configure_embedded")),
+  ([`src/userspace/tool_capsules/dev_tools.rs:105`](../src/userspace/tool_capsules/dev_tools.rs#L105 "configure_embedded")),
   so on release only that test is predicted to fail; not booted.
 - `check_tool_start_caps.py` pins the strip, each route, both bounds and
   the assert, and fails each `requested_caps` of the tool tree, in any

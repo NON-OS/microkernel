@@ -84,7 +84,7 @@ program of its own, which speaks the bridge as bytes to rustc-test.
 5. **Its environment.** `CARGO_PKG_NAME`, the `CARGO_PKG_VERSION`
    variables, `CARGO_CRATE_NAME` and `CARGO_MANIFEST_DIR` as remapped
    (bounds page), within the 4096 bytes of a start
-   (`src/process/core/argv_bound.rs:28`); a start over it fails the
+   ([`src/process/core/argv_bound.rs:31`](../src/process/core/argv_bound.rs#L31 "ARGV_BYTES_MAX")); a start over it fails the
    expansion naming the variable.
 6. **Lifetime.** Started at its first expansion. At most 4 live, the 4
    children of the [root](0006-clang-lld-image-bound-root.md) page, as no

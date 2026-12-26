@@ -61,7 +61,7 @@ of a bundle from `offset`, and answers `len`:
    nothing changes the bytes between the check and the copy. The hash runs
    before the lock of the cache is taken. A mismatch refuses the bundle.
 4. Shootdowns are served between chunks, as the data feed serves them
-   ([`feed.rs:51`](../src/syscall/microkernel/data/feed.rs#L51 "serve_shootdowns")).
+   ([`src/syscall/microkernel/data/feed.rs:56`](../src/syscall/microkernel/data/feed.rs#L56 "serve_shootdowns")).
 
 A refused bundle answers EBADMSG for the rest of the boot; the other
 bundles are still served. A failed read of the disk answers EIO and may be

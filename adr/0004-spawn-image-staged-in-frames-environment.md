@@ -68,7 +68,7 @@ The whole blob is checked where the words are joined. The errno of each is
   ([`child.rs:89`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child.rs#L89 "of_header"),
   [`start_header.rs:49`](../src/process/core/start_header.rs#L49 "of_header")),
   which refuses fail closed
-  ([`src/syscall/microkernel/proc_spawn/errno.rs:52`](../src/syscall/microkernel/proc_spawn/errno.rs#L52 "refused.errno")).
+  ([`src/syscall/microkernel/proc_spawn/errno.rs:55`](../src/syscall/microkernel/proc_spawn/errno.rs#L55 "refused.errno")).
   The rule reads the bytes the caller sent, before any word is turned
   into text, so the words pass as given once it holds. An argv with no
   header passes as it is; one whose first word is the magic word and that

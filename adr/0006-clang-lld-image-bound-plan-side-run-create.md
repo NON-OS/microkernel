@@ -9,7 +9,7 @@ refuses a start header, and how the runner makes the run.
 
 **The library learns the root. Not trust path. Built.** A tool start gives an
 argument vector and a header with no `cwd=` word
-([`run.rs:117`](../src/userspace/tool_capsules/run.rs#L117 "tool_words")),
+([`src/userspace/tool_capsules/run.rs:123`](../src/userspace/tool_capsules/run.rs#L123 "tool_words")),
 so the runner has no working directory to learn its root from. The C
 library ([`crt1.c:83`](../userland/nonos_musl/overlay/crt/crt1.c#L83 "cwd="))
 and the Rust std PAL
@@ -17,7 +17,7 @@ and the Rust std PAL
 gain one start rule: when the header names no `cwd=` and `MkCapCheck` says
 the process holds IPC, ask `MkFileRoot` of the own pid
 ([`file_root.rs:37`](../src/syscall/microkernel/process/file_root.rs#L37 "sys_file_root"),
-IPC by [`abi/syscalls.toml:847`](../abi/syscalls.toml#L847 "desc.MFRT")), and
+IPC by [`abi/syscalls.toml:851`](../abi/syscalls.toml#L851 "desc.MFRT")), and
 take a root it answers as the working directory. No root, or any error,
 leaves `/`, as today. It is the answer vfs already asks for each request
 ([`kernel_root.rs:44`](../userland/capsule_vfs/src/server/fs_gate/kernel_root.rs#L44 "mk_file_root")).
@@ -36,12 +36,12 @@ so a caller could set the `cwd=` and `env=` of a tool. Both tool start
 paths take their words from
 [`tool_words`](../src/userspace/tool_capsules/tool_argv.rs#L40 "tool_words"):
 `spawn_with_args`, Caller and Kernel
-([`run.rs:117`](../src/userspace/tool_capsules/run.rs#L117 "tool_words")),
+([`src/userspace/tool_capsules/run.rs:123`](../src/userspace/tool_capsules/run.rs#L123 "tool_words")),
 and the model fetcher
 ([`model_fetch/spawn.rs:70`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L70 "tool_words")),
 which drops empty words as before and refuses the blob when the first word
 left begins with byte 1 ([`tool_argv.rs:39`](../src/userspace/tool_capsules/tool_argv.rs#L39 "START_MARK")),
-`SpawnError::StartHeader` ([`spawn_error.rs:56`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L56 "StartHeader")),
+`SpawnError::StartHeader` ([`src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs:59`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L59 "StartHeader")),
 EINVAL
 ([`linux_terminal.rs:53`](../src/userspace/tool_capsules/linux_terminal.rs#L53 "ERRNO_INVAL"),
 [`refusal.rs:40`](../src/userspace/tool_capsules/model_fetch/refusal.rs#L40 "ERRNO_INVAL")).
@@ -52,7 +52,7 @@ the rule above, and has an empty environment: `CC_TEST_WORK` and
 **The runner makes the run. Not trust path. Built.** One `mkdir` of its
 working directory, mode 0700, no parents; the store answers EEXIST for a
 path already there
-([`mkdir.rs:28`](../userland/capsule_vfs/src/store/fdtable/mkdir.rs#L28 "Exists")).
+([`userland/capsule_vfs/src/store/fdtable/mkdir.rs:29`](../userland/capsule_vfs/src/store/fdtable/mkdir.rs#L29 "Exists")).
 In C, [`runner.c:68`](../userland/nonos_llvm/cc/runner.c#L68 "mkdir(run, 0700)")
 on the path of
 [`run_path`](../userland/nonos_llvm/cc/runner.c#L42 "run_path"): the

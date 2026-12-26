@@ -82,7 +82,7 @@ which a tool does not hold.
   ([`thread_spawn.rs:92`](../src/process/core/table/thread_spawn.rs#L92 "parent_ended")).
   A record flagged for a dead parent takes parent 0, so no process that
   takes the pid of the tool again is its parent
-  ([`kill.rs:42`](../src/syscall/microkernel/kill.rs#L42 "is_parent")).
+  ([`src/syscall/microkernel/kill.rs:44`](../src/syscall/microkernel/kill.rs#L44 "is_parent")).
   `is_dead` answers true for a flagged record on every CPU count
   ([`dead.rs:30`](../src/process/scheduler/selection/dead.rs#L30 "is_dead")),
   so no resume runs it, and the return to user of a syscall or trap parks

@@ -63,7 +63,7 @@ The shell reaches the machine through the `Host` trait, which `src/host.rs` impl
 | read a line | standard input up to a newline, which is dropped; end of input ends the script |
 
 Output is written one line at a time to standard output
-([`userland/capsule_sh/src/host.rs:55-60`](src/host.rs#L55-L60 "writeln")).
+([`userland/capsule_sh/src/host.rs:71-75`](src/host.rs#L71-L75 "writeln")).
 
 ## Images
 

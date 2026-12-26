@@ -37,7 +37,7 @@ main, 161 stay as they are, and the two in `tool_capsules/spec.rs` become
 one call of `spawn_verified_start`.
 [`InstallParams`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L30 "InstallParams")
 gains a field [`start`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/params.rs#L56 "start"),
-built in one place ([`image_start.rs:89`](../src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs#L89 "InstallParams")).
+built in one place ([`src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs:91`](../src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs#L91 "InstallParams")).
 Neither type is `Clone` or `Copy`. The start travels beside the spec,
 which 154 files build (amendment A1).
 
@@ -61,19 +61,19 @@ and `spawn_verified_start` refuses, before install, a `ToolStart` whose
 tree is not that one, by the pure
 [`src/kernel_core/process_spawn/capsule_spawn/runner/start.rs:49`](../src/kernel_core/process_spawn/capsule_spawn/runner/start.rs#L49 "agrees")
 ([`image_start.rs:80`](../src/kernel_core/process_spawn/capsule_spawn/runner/image_start.rs#L80 "agrees")):
-[`SpawnError::ToolNamespace`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L45 "ToolNamespace"),
+[`src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs:48`](../src/kernel_core/process_spawn/capsule_spawn/spawn_error.rs#L48 "ToolNamespace"),
 with an arm beside `NoPeerList` in each exhaustive match
-([`error_name.rs:36`](../src/userspace/init/instance_spawn/error_name.rs#L36 "ToolNamespace"),
-[`error.rs:51`](../src/userspace/init/capsule_boot/error.rs#L51 "ToolNamespace"),
+([`src/userspace/init/instance_spawn/error_name.rs:37`](../src/userspace/init/instance_spawn/error_name.rs#L37 "ToolNamespace"),
+[`src/userspace/init/capsule_boot/error.rs:52`](../src/userspace/init/capsule_boot/error.rs#L52 "ToolNamespace"),
 [`refusal.rs:36`](../src/userspace/tool_capsules/model_fetch/refusal.rs#L36 "ToolNamespace")).
 To `MkToolRun` it is EPERM: the errno of a refused tool spawn falls to
 EACCES for any error it does not name, so
-[`spawn_errno`](../src/userspace/tool_capsules/linux_terminal.rs#L44 "ToolNamespace")
+[`src/userspace/tool_capsules/linux_terminal.rs:52`](../src/userspace/tool_capsules/linux_terminal.rs#L52 "ToolNamespace")
 names it (condition 6 of the
 [conditions](0006-clang-lld-image-bound-plan-conditions.md)).
 
 **The self-test rule.** `StartedBy::Kernel` is named in one function:
-[`run_embedded_for_kernel`](../src/userspace/tool_capsules/run.rs#L102 "run_embedded_for_kernel"),
+[`src/userspace/tool_capsules/run.rs:108`](../src/userspace/tool_capsules/run.rs#L108 "run_embedded_for_kernel"),
 compiled only under `nonos-tool-selftest` ([`run.rs:107`](../src/userspace/tool_capsules/run.rs#L107 "nonos-tool-selftest"))
 and called only by the boot self-test of init ([`tool_selftest.rs:31`](../src/userspace/init/tool_selftest.rs#L31 "run_embedded_for_kernel")).
 It has no caller, so it runs no `holds`; `admits` refuses every start to

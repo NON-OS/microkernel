@@ -26,7 +26,7 @@ fails or eight seconds pass. it is long lived and holds the one endpoint open.
   [`src/server/handlers/connect/handle_host.rs`](../src/server/handlers/connect/handle_host.rs)).
 - a datagram `OP_BIND` that net.udp refuses because the chosen network is
   not Direct (net.core answers `E_REFUSED`,
-  [`../capsule_net_core/src/server/handlers/udp/dispatch.rs:34`](../../capsule_net_core/src/server/handlers/udp/dispatch.rs#L34 "clear_send_allowed"))
+  [`userland/capsule_net_core/src/server/handlers/udp/dispatch.rs:35`](../../capsule_net_core/src/server/handlers/udp/dispatch.rs#L35 "clear_send_allowed"))
   is answered `E_ROUTE_REFUSED`, the code 15 of `E_NAME_REFUSED`, EACCES
   to every runtime
   ([`src/protocol/errno.rs:41`](../src/protocol/errno.rs#L41 "E_ROUTE_REFUSED"),

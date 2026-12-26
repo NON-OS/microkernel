@@ -51,7 +51,7 @@ there, as the plan asks of a unit that meets one.
   cannot occur, and the fake case and its `reverts.py` entry wait with it.
 - **The entry `cc-test mark`.** cc-test is held native: no object of it
   traps by itself
-  ([`build.sh:85`](../userland/nonos_llvm/build.sh#L85 "cc-test is not native")),
+  ([`userland/nonos_llvm/build.sh:89`](../userland/nonos_llvm/build.sh#L89 "cc-test is not native")),
   and the C library shows no NONOS call to a program
   ([`nonos.h:8`](../userland/nonos_musl/overlay/src/nonos/nonos.h#L8 "Nothing here is visible")).
   A raw tool-form request and a raw `MkLocalSign` from the runner need an
@@ -63,7 +63,7 @@ there, as the plan asks of a unit that meets one.
 Since unit 4b, a tool the kernel starts holds neither ProcessSpawn nor
 LocalSign (row A9), and a call outside its declared word ends the whole
 process with SIGSYS, status 159
-([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")).
+([`src/syscall/contract/dispatch.rs:62`](../src/syscall/contract/dispatch.rs#L62 "end_if_undeclared")).
 So a single run cannot print the answers of two calls: the first ends
 it. The entry is then two runs, one probe each: `cc-test mark form`
 makes one raw tool-form request, `cc-test mark sign` one `MkLocalSign`.

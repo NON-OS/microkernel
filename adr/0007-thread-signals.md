@@ -45,7 +45,7 @@ taken inside an entry, or on the way out of a thread, where nothing is
 taken. The LOCK of musl is not counted, as musl holds it
 around user callbacks such as `pthread_atfork` handlers. Depth is touched only
 after the thread pointer exists
-([`sys.c:756`](../userland/nonos_musl/overlay/src/nonos/sys.c#L756 "__nonos_syscall")).
+([`userland/nonos_musl/overlay/src/nonos/sys.c:755`](../userland/nonos_musl/overlay/src/nonos/sys.c#L755 "__nonos_syscall")).
 An interruptible wait needs depth 1, so it is never reached with a library
 lock held.
 

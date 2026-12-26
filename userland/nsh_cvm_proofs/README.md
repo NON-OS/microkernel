@@ -16,7 +16,7 @@
 | [`tdx_fields.rs`](src/tests/tdx_fields.rs#L35 "seam_and_debug") | 3 | untrusted TDX module, debuggable TD, strict PEM |
 | [`tdx_tcb_info.rs`](src/tests/tdx_tcb_info.rs#L36 "the_recorded_files_open_inside_their_window"), [`tdx_qe_identity.rs`](src/tests/tdx_qe_identity.rs#L42 "the_recorded_file_opens_inside_its_window") | 5, 4 | collateral opens in its window under the pinned root; every signed byte counts |
 | [`tdx_tcb_grade.rs`](src/tests/tdx_tcb_grade.rs#L17 "TCB"), [`tdx_advisory.rs`](src/tests/tdx_advisory.rs#L34 "a_refused_advisory_refuses_the_quote") | 4, 4 | TCB level edges; advisories named and refusable |
-| [`tdx_revoke.rs`](src/tests/tdx_revoke.rs#L35 "every_accepted_quote_passes_inside_the_lists") | 3 | Intel lists cover the time or refuse; a listed PCK serial is refused |
+| [`userland/nsh_cvm_proofs/src/tests/tdx_revoke.rs:38`](src/tests/tdx_revoke.rs#L38 "every_accepted_quote_passes_inside_the_lists") | 3 | Intel lists cover the time or refuse; a listed PCK serial is refused |
 | [`der_fuzz.rs`](src/tests/der_fuzz.rs#L25 "every_proper_prefix_of_a_certificate_is_refused"), [`json_reader.rs`](src/tests/json_reader.rs#L36 "refused_forms"), [`x509_crl.rs`](src/tests/x509_crl.rs#L26 "times_read_as_seconds_since_1970") | 4, 4, 5 | readers refuse every prefix and non-canonical form and never panic on a changed byte |
 
 ## Run it

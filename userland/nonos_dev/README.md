@@ -27,7 +27,7 @@ crates. The user guide is [build an app](../../docs/using/build-an-app.md).
 | [`receipt`](src/receipt.rs#L31 "Made"), [`recipe`](src/recipe.rs#L34 "RECIPE_DOMAIN"), [`tree`](src/tree.rs#L25 "SEAL_DOMAIN") | the NRC v1 build receipt, the recipe digest, and the tree hashes it names |
 | [`recipe_file`](src/recipe_file.rs#L38 "recipe_of") | the recipe digest as build writes it under `out/` and publish reads it back, nothing else reading |
 | [`grant`](src/grant.rs#L38 "grantable") | the bits a phrase of `may ask for` stands for, and the line for each answer of `MkDevGrant` to `nonos dev grant` and `nonos dev confirm` |
-| [`start`](src/start.rs#L24 "ARGV_MAX") | the start blob `nonos dev run` hands the kernel, as nonos-std reads it |
+| [`userland/nonos_dev/src/start.rs:25`](src/start.rs#L25 "ARGV_MAX") | the start blob `nonos dev run` hands the kernel, as nonos-std reads it |
 | [`template`](src/template.rs#L59 "template"), [`scaffold`](src/scaffold.rs#L31 "scaffold") | the files of each template as the image carries them, and the folder `nonos dev new` writes, decided before a byte is written |
 | [`templates/`](templates/README.md) | the folders `nonos dev new` copies: [rust](templates/rust/README.md), c, go, python |
 

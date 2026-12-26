@@ -59,7 +59,7 @@ and finalize reparents only the children present then
 The parent is the stamped sender
 ([`load_by_name.rs:82`](../userland/capsule_installer/src/server/handlers/load_by_name.rs#L82 "sender.pid")),
 which a sibling holding IPC can end
-([`kill.rs:42`](../src/syscall/microkernel/kill.rs#L42 "is_parent")).
+([`src/syscall/microkernel/kill.rs:44`](../src/syscall/microkernel/kill.rs#L44 "is_parent")).
 A child can then be linked to a pid no longer in the table, never
 reparented and unlabelled. Response: step 11 attests again, and
 `create_flagged` checks the parent in the hold that adds the child
@@ -76,7 +76,7 @@ searching class, and the benchmark asserts it (alloc page, C3).
 **Wording defect: who fills the installer queue.** Holds. The share per
 caller is keyed by the thread pid
 ([`sys_ipc_call.rs:54`](../src/syscall/microkernel/ipc/call/sys_ipc_call.rs#L54 "push"),
-[`push.rs:46`](../src/syscall/microkernel/ipc/pending_reply/push.rs#L46 "mine")),
+[`src/syscall/microkernel/ipc/pending_reply/push.rs:48`](../src/syscall/microkernel/ipc/pending_reply/push.rs#L48 "mine")),
 so one application holding IPC alone, with eight threads, fills the 64
 places; no child and no ProcessSpawn are needed. Response: the installer
 page says so. Not a condition.

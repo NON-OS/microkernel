@@ -36,14 +36,14 @@ does not have
 ([`places.rs:80`](../src/hardware/block_device/gpt/places.rs#L80 "places")).
 Reads of the region go to the disk itself, never to the loader copy of
 the boot disk, which is RAM
-([`read.rs:36`](../src/hardware/block_device/read.rs#L36 "copy_answers")).
+([`src/hardware/block_device/read.rs:37`](../src/hardware/block_device/read.rs#L37 "copy_answers")).
 
 ## On the stick
 
 The image build writes the bundles, the list and a GPT entry of the
 `NONOS-TOOLS` type. It lays them after the ESP and the store, before the
 files of the model tier
-([`media.py:81`](../tools/nonos_seal/media.py#L81 "stick_tier")), and grows
+([`tools/nonos_seal/media.py:83`](../tools/nonos_seal/media.py#L83 "stick_tier")), and grows
 the image by their size. On a live boot the kernel reads the region in
 place. Nothing is copied into RAM, and nothing is hashed until a bundle is
 first opened.
@@ -76,8 +76,8 @@ read-back of the target against them.
 The running kernel must be the kernel the installer writes to the ESP.
 The loader hashes the kernel bytes its image parser takes out of the file,
 without the footer, or the whole file when it has none
-([`verify.rs:56`](../nonos-bootloader/src/kernel_verify/verify.rs#L56 "compute_and_display_hash"),
-[`hash.rs:46`](../nonos-bootloader/src/boot/crypto/hash.rs#L46 "kernel_hash")).
+([`nonos-bootloader/src/kernel_verify/verify.rs:59`](../nonos-bootloader/src/kernel_verify/verify.rs#L59 "compute_and_display_hash"),
+[`nonos-bootloader/src/boot/crypto/hash.rs:44`](../nonos-bootloader/src/boot/crypto/hash.rs#L44 "kernel_hash")).
 The installer hashes the same span of the file it writes, with the same
 parser, and compares it with that hash, which `MkAttestStatus` gives
 ([copy](0024-toolchains-in-a-verified-region-copy.md#the-kernel-identity)). It refuses to

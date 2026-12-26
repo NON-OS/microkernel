@@ -22,7 +22,7 @@ This page gives the microkernel contract of the capsule, the interface it offers
   ([`discover.rs:19`](../src/setup/discover.rs#L19 "service_lookup_into")) and drives both with `ipc_call`, sending and polling bootp frames on
   `net.l2` and installing the lease and address on `net.ip` and `net.l2` ([`tx.rs:22`](../src/l2_client/tx.rs#L22 "ipc_call"),
   [`set_config.rs:20`](../src/ip_client/set_config.rs#L20 "ipc_call")). It paces its ladder with `mk_yield` and calls `mk_exit` only when the
-  heap fails to initialise ([`main.rs:40-45`](../src/main.rs#L40-L45 "_start")). `random_fill`, which needs no capability, draws each
+  heap fails to initialise ([`userland/capsule_net_dhcp/src/main.rs:47-52`](../src/main.rs#L47-L52 "_start")). `random_fill`, which needs no capability, draws each
   transaction id ([`global.rs:17-18`](../src/state/global.rs#L17-L18 "STATE"), [`global.rs:61`](../src/state/global.rs#L61 "random_fill")).
 
 ## Interface contract

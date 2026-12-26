@@ -1,6 +1,6 @@
 # rtl8139_proofs libc_shim
 
-A host stand-in for `nonos_libc`, named `nonos_libc` so the RTL8139 driver files that [`rtl8139_proofs`](../README.md) mounts build unchanged ([`Cargo.toml:20`](../Cargo.toml#L20 "rtl8139_proofs_libc_shim")). It answers port I/O from a model the test attaches, lets a test switch entropy off, and logs every release and PCI Command write with what the part was doing at that instant, so a test can hold teardown to its order ([`steps.rs:19`](src/steps.rs#L19 "order")).
+A host stand-in for `nonos_libc`, named `nonos_libc` so the RTL8139 driver files that [`rtl8139_proofs`](../README.md) mounts build unchanged ([`userland/rtl8139_proofs/Cargo.toml:24`](../Cargo.toml#L24 "rtl8139_proofs_libc_shim")). It answers port I/O from a model the test attaches, lets a test switch entropy off, and logs every release and PCI Command write with what the part was doing at that instant, so a test can hold teardown to its order ([`steps.rs:19`](src/steps.rs#L19 "order")).
 
 | Module | Stands in for |
 |---|---|

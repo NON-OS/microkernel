@@ -12,7 +12,7 @@ rooted below its starter cannot read what its starter made.
 - **The signed files.** A chain start is made "the same way" as a root
   start, from `/capsules/tc-Q.nonos_id_cert.bin`, `.manifest.bin` and
   `.zk_trailer.bin`. A run reaches its root and `/toolchains/<own>` alone
-  ([`caller_root.rs:91`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L91 "CallerRoot::Rooted(root)")),
+  ([`userland/capsule_vfs/src/server/fs_gate/caller_root.rs:79`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L79 "CallerRoot::Rooted(root)")),
   so each read is EACCES and no chain start can be made.
 - **The child root.** A child rooted at `<root>/child/<word>` reaches
   neither the objects clang wrote for ld.lld nor the package files the go

@@ -47,18 +47,18 @@ run a scripted line
 [`boot.rs:59`](../userland/capsule_terminal/src/term/terminal/agentproof/boot.rs#L59 "on_enter")).
 [`check_tool_terminal.py`](../scripts/check_tool_terminal.py#L74 "scripted_builds"),
 run by the static checks
-([`nonos-ci/run-static-checks.sh:5713`](../nonos-ci/run-static-checks.sh#L5713 "check_tool_terminal")),
+([`nonos-ci/run-static-checks.sh:5687`](../nonos-ci/run-static-checks.sh#L5687 "check_tool_terminal")),
 fails when a build pairs either with `nonos-capsule-cc-test` or
 `nonos-capsule-rustc-test`: a make target that sets
 `terminal_CARGO_FEATURES` to a scripted feature and builds a kernel
 profile whose closure holds a tool feature (today
-[`mk/20-build.mk:1744`](../mk/20-build.mk#L1744 "nonos-autorun-selftest")
+[`mk/20-build.mk:1745`](../mk/20-build.mk#L1745 "nonos-autorun-selftest")
 builds `microkernel-terminal-smoketest`, which has none), a committed
 catalogue whose terminal entry names one, and an image whose terminal
 entry in `capsules.json` names one, as
 [`image.py:67`](../tools/agentproof_gauntlet/image.py#L67 "agentproof-headless")
 writes in a copy; for that copy the assert at
-[`tools/nix/config.nix:363`](../tools/nix/config.nix#L363 "assertMsg")
+[`tools/nix/config.nix:365`](../tools/nix/config.nix#L365 "assertMsg")
 refuses the pair, and the check holds the assert in place. Its self-test
 plants each pair. The check reads one make rule at a time: a scripted
 Terminal artifact left in the tree by an earlier rule, as

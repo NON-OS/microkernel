@@ -10,7 +10,7 @@ The session seals nothing. It writes the hello as a handshake record and every b
 
 ## Limits
 
-Nothing here checks a certificate or a record: the chain and the sealing are the real `nonos_tls`, which the wire calls unchanged ([`wire.rs:66`](../../capsule_net_nym/src/gateway_client/wire.rs#L66 "open")). These proofs hold only where the wire sends bytes, not what TLS does with them.
+Nothing here checks a certificate or a record: the chain and the sealing are the real `nonos_tls`, which the wire calls unchanged ([`userland/capsule_net_nym/src/gateway_client/wire.rs:67`](../../capsule_net_nym/src/gateway_client/wire.rs#L67 "open")). These proofs hold only where the wire sends bytes, not what TLS does with them.
 
 ## Check it yourself
 

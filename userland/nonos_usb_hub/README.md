@@ -20,7 +20,7 @@
 | [`src/read.rs`](src/read.rs#L29 "hub_descriptor"), [`src/request.rs`](src/request.rs#L39 "set_port_feature"), `power.rs` | class reads and writes |
 | [`src/attach.rs`](src/attach.rs#L32 "attach"), `attach_child.rs`, `status_endpoint.rs` | hub and child bring-up |
 | [`src/bringup.rs`](src/bringup.rs#L31 "Bringup"), `stage.rs`, `step.rs`, `step_port.rs`, `timing.rs`, `budget.rs`, `budget_left.rs` | one port, one step at a time |
-| [`src/scan_hubs.rs`](src/scan_hubs.rs#L30 "scan_hubs"), `scan_hub.rs`, [`src/roots.rs`](src/roots.rs#L43 "roots") | the walk over hubs and root ports |
+| [`src/scan_hubs.rs`](src/scan_hubs.rs#L30 "scan_hubs"), `scan_hub.rs`, [`userland/nonos_usb_hub/src/roots.rs:44`](src/roots.rs#L44 "roots") | the walk over hubs and root ports |
 | [`src/route.rs`](src/route.rs#L31 "Tt"), [`src/place.rs`](src/place.rs#L25 "Place"), `ep0_size.rs` | where a device sits; its EP0 size |
 | [`src/park.rs`](src/park.rs#L25 "park_body"), `parker.rs`, [`src/forget_slot.rs`](src/forget_slot.rs#L26 "forget_slot") | parking and forgetting children |
 | [`src/node.rs`](src/node.rs#L27 "Hub"), `error.rs`, `line.rs` | kept hub state, errors, `[usb-hub]` log lines |

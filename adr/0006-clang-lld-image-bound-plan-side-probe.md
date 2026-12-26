@@ -62,12 +62,12 @@ Not taken: a raw trap in cc-test, an `own` verdict
 the two functions in `libc.a`, where every program built on the machine
 could link them; `__nonos_syscall`, which answers ENOSYS to every number
 that is not Linux
-([`sys.c:744`](../userland/nonos_musl/overlay/src/nonos/sys.c#L744 "ENOSYS"));
+([`userland/nonos_musl/overlay/src/nonos/sys.c:743`](../userland/nonos_musl/overlay/src/nonos/sys.c#L743 "ENOSYS"));
 `--traps`, which holds names, not instructions.
 
 No new capability: the kernel is the boundary, not the native rule. Any
 process can trap, and the kernel answers by the declared word
-([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared"))
+([`src/syscall/contract/dispatch.rs:62`](../src/syscall/contract/dispatch.rs#L62 "end_if_undeclared"))
 and the start rule. `MkLocalSign` is made today by Rust std
 ([`local_spawn.rs:77`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L77 "tag")),
 the tool form by any trap, refused to every caller until unit 8

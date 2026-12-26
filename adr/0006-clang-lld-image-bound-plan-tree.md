@@ -109,7 +109,7 @@ bytes it did not write.
   tool neither ProcessSpawn nor LocalSign (row A9), so its first call of
   either, the tool form or `MkLocalSign`, is outside its declared word and
   ends it with SIGSYS, status 159
-  ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")),
+  ([`src/syscall/contract/dispatch.rs:62`](../src/syscall/contract/dispatch.rs#L62 "end_if_undeclared")),
   after one `[CAP-DENY] pid=` line and one `[CAP-KILL]` line, beside one
   `[CAP-DENY] install` line for each bit its manifest held; EPERM is only
   the handler refusal of a process that holds the bit.

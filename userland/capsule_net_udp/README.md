@@ -9,7 +9,7 @@
 and queues inbound datagrams per port ([`bind.rs:17`](src/state/bind.rs#L17 "BindEntry")).
 `net.dns` and `net.ntp.client` use it ([`state.rs:17`](../capsule_net_dns/src/state.rs#L17 "net"),
 [`state.rs:17`](../capsule_net_ntp/src/state.rs#L17 "net")), and `net.sockets` uses it for
-datagram sockets ([`state.rs:64`](../capsule_net_sockets/src/state.rs#L64 "lookup")). The kernel
+datagram sockets ([`userland/capsule_net_sockets/src/state.rs:106`](../capsule_net_sockets/src/state.rs#L106 "lookup")). The kernel
 holds no UDP state.
 
 ```text
@@ -28,8 +28,8 @@ The desktop image does not carry it: there `net.core` registers the `net.udp` na
 `microkernel-net-udp`, `microkernel-net-dhcp` and `microkernel-net-ntp` profiles and the
 `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci` test images
 ([`Cargo.toml:1113`](../../Cargo.toml#L1113 "nonos"), [`Cargo.toml:1123`](../../Cargo.toml#L1123 "nonos"),
-[`Cargo.toml:1134`](../../Cargo.toml#L1134 "nonos"), [`Cargo.toml:1457`](../../Cargo.toml#L1457 "nonos"),
-[`Cargo.toml:1496`](../../Cargo.toml#L1496 "nonos")). The capsule catalog is
+[`Cargo.toml:1134`](../../Cargo.toml#L1134 "nonos"), [`Cargo.toml:1463`](../../Cargo.toml#L1463 "nonos"),
+[`Cargo.toml:1493`](../../Cargo.toml#L1493 "nonos")). The capsule catalog is
 [docs/using/apps.md](../../docs/using/apps.md).
 
 ## Parts

@@ -76,7 +76,7 @@ then a signed 32-bit status (0 or a negated errno), then the data
 | Changed chunks held in RAM | 16 | `DIRTY_CHUNKS` ([`userland/nonos_user_files/src/limits.rs:31`](../nonos_user_files/src/limits.rs#L31 "DIRTY_CHUNKS")) |
 | Open files | 256 per client, 4096 in all | ([`userland/nonos_user_files/src/limits.rs:35-36`](../nonos_user_files/src/limits.rs#L35-L36 "HANDLES")) |
 | Entries per listing reply | 512 | `LIST_MAX` ([`userland/nonos_user_files/src/limits.rs:44`](../nonos_user_files/src/limits.rs#L44 "LIST_MAX")) |
-| Heap of the capsule | 96 MiB | `HEAP` ([`userland/capsule_user_files/src/main.rs:34`](src/main.rs#L34 "HEAP")) |
+| Heap of the capsule | 96 MiB | `HEAP` ([`userland/capsule_user_files/src/main.rs:35`](src/main.rs#L35 "HEAP")) |
 
 ## Lifecycle
 
@@ -99,7 +99,7 @@ machine off ([`src/security/zerostate/mod.rs:19-22`](../../src/security/zerostat
 ## Images
 
 `nonos-capsule-user-files` is in `microkernel-desktop-offline` and so in every
-desktop image built on it ([`Cargo.toml:1196`](../../Cargo.toml#L1196 "nonos-capsule-user-files")).
+desktop image built on it ([`Cargo.toml:262`](../../Cargo.toml#L262 "nonos-capsule-user-files")).
 
 ## Release evidence
 

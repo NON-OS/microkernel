@@ -42,7 +42,7 @@ nix run .#qemu -- --image target/dev/tree/target/stage/selftest-dev/nonos.img \
   raise `--timeout`.
 
 The boot ends 30 s after `[ATTACK-FAULT]` and the final line of the stage
-reaper ([`stage_lane.py:53`](../tools/nonos_selftest/stage_lane.py#L53 "REAPER_END")):
+reaper ([`tools/nonos_selftest/stage_lane.py:55`](../tools/nonos_selftest/stage_lane.py#L55 "REAPER_END")):
 `[ATTACK] stage-broker-kill`, or a note that it tried nothing, such as no
 installer within 60 s of the other stage tests ending.
 As the capsule boot, it ends at once on a kernel panic or a `[FATAL]` line;

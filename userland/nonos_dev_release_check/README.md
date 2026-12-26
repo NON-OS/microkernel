@@ -98,7 +98,7 @@ receipt is the one `nonos dev build` writes (`build_shape` of
 
 The Terminal runs the check on a folder another machine published: at
 `nonos dev import`, before the market lists anything
-([`import.rs:49`](../capsule_terminal/src/command/builtin/dev/import.rs#L49 "checked")),
+([`userland/capsule_terminal/src/command/builtin/dev/import.rs:51`](../capsule_terminal/src/command/builtin/dev/import.rs#L51 "checked")),
 and again before each start
 ([`imported.rs:77`](../capsule_terminal/src/command/builtin/dev/imported.rs#L77 "check")).
 Before a publish it runs `publishable` on the build it is about to list

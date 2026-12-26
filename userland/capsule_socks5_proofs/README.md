@@ -6,7 +6,7 @@ Host tests for `net.socks5`, the SOCKS5 proxy in `userland/capsule_socks5` that 
 
 | Shipping source | Module | Holds |
 |---|---|---|
-| `capsule_socks5/src/wire/mod.rs` | `wire` [`userland/capsule_socks5_proofs/src/lib.rs:51`](src/lib.rs#L51 "capsule_socks5/src/wire/mod.rs") | the RFC 1928 greeting, request and reply codec |
+| `capsule_socks5/src/wire/mod.rs` | `wire` [`userland/capsule_socks5_proofs/src/lib.rs:55`](src/lib.rs#L55 "capsule_socks5/src/wire/mod.rs") | the RFC 1928 greeting, request and reply codec |
 | `capsule_socks5/src/conn/mod.rs` | `conn` [`userland/capsule_socks5_proofs/src/lib.rs:19`](src/lib.rs#L19 "capsule_socks5/src/conn/mod.rs") | the handshake state machine of one client |
 | `capsule_socks5/src/server/request/mod.rs`, `reply.rs`, `inbox.rs`, `kept.rs`, `gather.rs`, `parked.rs`, `clients.rs`, `who.rs` | [`userland/capsule_socks5_proofs/src/lib.rs:17-39`](src/lib.rs#L17-L39 "server/clients.rs") | frame decode, reply markers, in-order delivery, the kept numbered answer, filling one answer, the parked state, the client table |
 | `capsule_socks5/src/manager/mod.rs` | `manager` [`userland/capsule_socks5_proofs/src/lib.rs:27`](src/lib.rs#L27 "capsule_socks5/src/manager/mod.rs") | the connection id table |
@@ -49,7 +49,7 @@ Host tests for `net.socks5`, the SOCKS5 proxy in `userland/capsule_socks5` that 
 | `terminal_route_tests.rs` | an unreadable policy store is the mixnet and never direct; Direct only when chosen and only with `direct-route`; Tor through `net.anon` [`userland/capsule_socks5_proofs/src/terminal_route_tests.rs:36-43`](src/terminal_route_tests.rs#L36-L43 "fn an_unreadable_store_is_the_mixnet_and_never_direct") |
 | `request_fuzz_tests.rs` | 200,000 random frames and handshakes through `ask` and the handshake machine: no panic, `ask` names exactly its bytes, replies fit, at most one request held [`userland/capsule_socks5_proofs/src/request_fuzz_tests.rs:33`](src/request_fuzz_tests.rs#L33 "const FUZZ_ROUNDS"), [`userland/capsule_socks5_proofs/src/request_fuzz_tests.rs:17-24`](src/request_fuzz_tests.rs#L17-L24 "//! Any bytes a client can send") |
 
-The cargo-fuzz target `socks5_request` runs the same two readers on any bytes [`userland/capsule_socks5_proofs/fuzz/fuzz_targets/socks5_request.rs:17-23`](fuzz/fuzz_targets/socks5_request.rs#L17-L23 "//! net.socks5's readers") and is listed under `ci` in [`fuzz/targets.json:699`](../../fuzz/targets.json#L699 "userland/capsule_socks5_proofs"); see [fuzz/README.md](fuzz/README.md).
+The cargo-fuzz target `socks5_request` runs the same two readers on any bytes [`userland/capsule_socks5_proofs/fuzz/fuzz_targets/socks5_request.rs:17-23`](fuzz/fuzz_targets/socks5_request.rs#L17-L23 "//! net.socks5's readers") and is listed under `ci` in [`fuzz/targets.json:770`](../../fuzz/targets.json#L770 "userland/capsule_socks5_proofs"); see [fuzz/README.md](fuzz/README.md).
 
 ## Run it
 
@@ -60,7 +60,7 @@ nix build .#checks.x86_64-linux.proofs-capsule_socks5_proofs -L
 nix build .#checks.x86_64-linux.proofs-capsule_socks5_proofs-direct-route -L
 ```
 
-`nix flake check` runs two lanes. `proofs-capsule_socks5_proofs` is the release build: every `userland/*_proofs` crate with a `Cargo.lock` is a proof lane [`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs ="). `proofs-capsule_socks5_proofs-direct-route` builds as a development image does, with Direct compiled in [`userland/capsule_socks5_proofs/Cargo.toml:27`](Cargo.toml#L27 "feature-lanes"), listed in [`tools/nix/test-lanes.json:37`](../../tools/nix/test-lanes.json#L37 "userland/capsule_socks5_proofs+direct-route"). Each lane runs `cargo test --release` with overflow checks on [`tools/nix/checks.nix:151`](../../tools/nix/checks.nix#L151 "cargo test --frozen --release --config"), then clippy with `-D warnings` over all targets [`tools/nix/checks.nix:112`](../../tools/nix/checks.nix#L112 "cargo clippy --frozen --release --all-targets").
+`nix flake check` runs two lanes. `proofs-capsule_socks5_proofs` is the release build: every `userland/*_proofs` crate with a `Cargo.lock` is a proof lane [`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs ="). `proofs-capsule_socks5_proofs-direct-route` builds as a development image does, with Direct compiled in [`userland/capsule_socks5_proofs/Cargo.toml:27`](Cargo.toml#L27 "feature-lanes"), listed in [`tools/nix/test-lanes.json:40`](../../tools/nix/test-lanes.json#L40 "userland/capsule_socks5_proofs+direct-route"). Each lane runs `cargo test --release` with overflow checks on [`tools/nix/checks.nix:151`](../../tools/nix/checks.nix#L151 "cargo test --frozen --release --config"), then clippy with `-D warnings` over all targets [`tools/nix/checks.nix:112`](../../tools/nix/checks.nix#L112 "cargo clippy --frozen --release --all-targets").
 
 ## Not covered
 

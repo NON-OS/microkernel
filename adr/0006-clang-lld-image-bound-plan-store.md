@@ -30,12 +30,12 @@ and the kernel at `ELF_MAX`, both EINVAL. The route as drafted:
 3. The verified spawn checks the staged digest against the payload hash
    of that manifest
    ([`manifest.rs:41`](../src/security/capsule_manifest/schema/manifest.rs#L41 "payload_hash"),
-   [`payload.rs:29`](../src/security/capsule_manifest/verify/payload.rs#L29 "payload_hash")):
+   [`src/security/capsule_manifest/verify/payload.rs:32`](../src/security/capsule_manifest/verify/payload.rs#L32 "payload_hash")):
    a mismatch is EACCES. A span over
    [`IMAGE_PAGES_MAX`](../src/elf/loader/core/image_pages.rs#L27 "IMAGE_PAGES_MAX")
    is EACCES as well: the map of `MkCapsuleLoad` answers every spawn
    failure so
-   ([`errno.rs:62`](../src/syscall/microkernel/capsule_load/errno.rs#L62 "Spawn")).
+   ([`src/syscall/microkernel/capsule_load/errno.rs:64`](../src/syscall/microkernel/capsule_load/errno.rs#L64 "Spawn")).
 4. The parent named by the installer has passed `admits` (unit 2, before
    the hold), and `tool_parent::holds` of units 3 and 4a: LocalSign and
    ProcessSpawn itself, installed with the Terminal holder, else EPERM.
@@ -67,7 +67,7 @@ and the kernel at `ELF_MAX`, both EINVAL. The route as drafted:
   A direct `MkCapsuleLoad` by any ProcessSpawn holder also matches
   `store_tools.rs`, so the start is not bound to the installer; the
   route skips `runs::record`
-  ([`run.rs:76`](../src/userspace/tool_capsules/run.rs#L76 "record"))
+  ([`src/userspace/tool_capsules/run.rs:82`](../src/userspace/tool_capsules/run.rs#L82 "record"))
   and the one-at-a-time EEXIST of `MkToolRun`; a registry entry and a
   store tool could both register `tool.cc-test` on one image; and no
   tool tree is defined for clang or ld.lld as store tools. The amendment

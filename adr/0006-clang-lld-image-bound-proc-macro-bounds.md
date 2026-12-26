@@ -24,12 +24,12 @@ next request or the result must echo it and name the number of that
 answer, counted from 1 in each expansion. Any other number or nonce, an
 earlier one or one ahead, ends the macro, so it cannot write requests
 ahead of answers it has not read. Answers go by `MkProcInput` in pieces
-of at most 1 MiB (`src/ipc/nonos_channel/limits.rs:26`) into the share of
+of at most 1 MiB ([`src/ipc/nonos_channel/limits.rs:26`](../src/ipc/nonos_channel/limits.rs#L26 "MAX_MESSAGE_SIZE")) into the share of
 one inbox, at most 8 MiB
-(`src/ipc/nonos_inbox/budget/limits.rs:22`); a full queue is asked again,
+([`src/ipc/nonos_inbox/budget/limits.rs:22`](../src/ipc/nonos_inbox/budget/limits.rs#L22 "SHARE_BYTES_MAX")); a full queue is asked again,
 on the time of the macro (Budgets). Frames from the macro go by
 `MkStderrWrite` in calls of at most 256 bytes, asked again on EAGAIN, as a full pipe answers
-(`src/syscall/microkernel/stdout_deliver.rs:89-93`).
+([`src/syscall/microkernel/stdout_deliver.rs:91-95`](../src/syscall/microkernel/stdout_deliver.rs#L91-L95 "into_inbox")).
 
 ## Decoding
 

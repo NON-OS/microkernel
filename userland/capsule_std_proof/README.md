@@ -73,7 +73,7 @@ check of either
 | Make include | the top-level build reads its `Capsule.mk` | [`mk/20-build.mk:689`](../../mk/20-build.mk#L689 "capsule_std_proof") |
 | Store | `/capsules/std_proof.*`, first in `NONOS_STORE_DEMO_ENTRIES` | [`mk/40-boot-disk.mk:87-91`](../../mk/40-boot-disk.mk#L87-L91 "std_proof") |
 | Terminal | a bare `std_proof` runs it from the store through the installer, as `install std_proof` does | [`userland/capsule_terminal/src/jobs/classify_tool.rs:29-31`](../capsule_terminal/src/jobs/classify_tool.rs#L29-L31 "std_proof") |
-| Kernel feature | `nonos-capsule-std-proof` embeds it and spawns it at boot with boot-log prefix `STD-PROOF`; no profile turns it on | [`Cargo.toml:142`](../../Cargo.toml#L142 "nonos-capsule-std-proof"), [`src/userspace/init/entry.rs:71-77`](../../src/userspace/init/entry.rs#L71-L77 "STD-PROOF") |
+| Kernel feature | `nonos-capsule-std-proof` embeds it and spawns it at boot with boot-log prefix `STD-PROOF`; no profile turns it on | [`Cargo.toml:148`](../../Cargo.toml#L148 "nonos-capsule-std-proof"), [`src/userspace/init/entry.rs:71-77`](../../src/userspace/init/entry.rs#L71-L77 "STD-PROOF") |
 | Kernel mirror | requests CoreExec, IPC, Memory, FileSystem and `serial_debug_cap()` | [`src/userspace/capsule_std_proof/spawn.rs:51-55`](../../src/userspace/capsule_std_proof/spawn.rs#L51-L55 "serial_debug_cap") |
 
 There is no host test crate for this capsule; its checks run only on NONOS.

@@ -45,14 +45,14 @@ the orphan line must name the pid of the installer the stage reaper killed.
   ([`over_run.rs:88`](../src/syscall/microkernel/capsule_load/staged/over_run.rs#L88 "staged_refusals")).
 - Step 11 reads the clock of the validity window again, not the one of
   step 6: the stage between can outlast a certificate
-  ([`staged.rs:94`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/staged.rs#L94 "super::trust::now_ms()")).
+  ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/staged.rs:96`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/staged.rs#L96 "super::trust::now_ms()")).
 - Step 11 reads the class of the parent again and refuses one that changed,
   EPERM ([`over_run.rs:77`](../src/syscall/microkernel/capsule_load/staged/over_run.rs#L77 "if class_of(caps) != self.call.class"));
   the C2 refusal of `create_flagged` is its own error, EPERM here
-  ([`errno.rs:44`](../src/syscall/microkernel/capsule_load/errno.rs#L44 "SpawnError::ParentEnded) => ERRNO_PERM")).
+  ([`src/syscall/microkernel/capsule_load/errno.rs:47`](../src/syscall/microkernel/capsule_load/errno.rs#L47 "SpawnError::ParentEnded) => ERRNO_PERM")).
 - Any other load error of step 12, the held run included, is `EACCES`, as
   `MkCapsuleLoad` maps a refused spawn
-  ([`errno.rs:62`](../src/syscall/microkernel/capsule_load/errno.rs#L62 "LoadError::Spawn(_) => ERRNO_ACCES")), not the
+  ([`src/syscall/microkernel/capsule_load/errno.rs:65`](../src/syscall/microkernel/capsule_load/errno.rs#L65 "LoadError::Spawn(_) => ERRNO_ACCES")), not the
   `ENOEXEC` of `MkProcSpawn`.
 - The digest of step 9 is tied to the run by its address and length, and
   the image of step 10 is made only over that run, hashed whole and in
