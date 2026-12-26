@@ -19,11 +19,16 @@
 
 use super::advice::Advice;
 
-pub const KERNEL: [(&[u8], Advice); 6] = [
+pub const KERNEL: [(&[u8], Advice); 7] = [
     (b"Kernel not found", Advice {
         title: b"No kernel on this disk",
         what: b"The loader looked for EFI/nonos/kernel.bin on the EFI partition and found no kernel.",
         remedy: b"Boot from the N\xD8NOS media you made, or write the release image to it again.",
+    }),
+    (b"Kernel not read", Advice {
+        title: b"The kernel could not be read",
+        what: b"The loader found the kernel on the EFI partition but could not read it whole: this machine has too little free memory for it, or the disk would not read.",
+        remedy: b"Give the machine more memory; if it has enough, write the boot media again.",
     }),
     (b"Kernel not signed", Advice {
         title: b"The kernel is not signed",

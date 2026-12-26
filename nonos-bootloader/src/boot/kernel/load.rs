@@ -40,7 +40,7 @@ pub fn run_kernel_load(st: &mut SystemTable<Boot>, gop: bool) -> Vec<u8> {
             }
             data
         }
-        Err(_) => {
+        Err(e) if e.not_there() => {
             log_error("loader", "kernel load failed");
             update_stage(STAGE_KERNEL_LOAD, StageStatus::Failed);
             if gop {
@@ -48,6 +48,15 @@ pub fn run_kernel_load(st: &mut SystemTable<Boot>, gop: bool) -> Vec<u8> {
             }
             show_error_screen(b"Kernel not found");
             fatal_reset(st, "kernel not found");
+        }
+        Err(_) => {
+            log_error("loader", "kernel found but not read whole");
+            update_stage(STAGE_KERNEL_LOAD, StageStatus::Failed);
+            if gop {
+                panel_error(b"FATAL: kernel.bin not read");
+            }
+            show_error_screen(b"Kernel not read");
+            fatal_reset(st, "kernel not read");
         }
     }
 }

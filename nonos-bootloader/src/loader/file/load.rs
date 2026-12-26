@@ -71,30 +71,27 @@ pub fn load_file_from_esp(system_table: &SystemTable<Boot>, path: &CStr16) -> Fi
 
 pub fn load_kernel_binary(system_table: &SystemTable<Boot>) -> FileResult<Vec<u8>> {
     log_info("file", "Searching for kernel binary...");
-
-    log_info("file", "Trying \\EFI\\nonos\\kernel.bin");
-    if let Ok(data) = load_file_from_esp(system_table, uefi::cstr16!("\\EFI\\nonos\\kernel.bin")) {
-        log_info("file", "Kernel found and loaded");
-        return Ok(data);
-    }
-
-    log_info("file", "Trying \\EFI\\nonos\\nonos_kernel");
-    if let Ok(data) = load_file_from_esp(system_table, uefi::cstr16!("\\EFI\\nonos\\nonos_kernel"))
-    {
-        log_info("file", "Kernel found and loaded");
-        return Ok(data);
-    }
-
-    log_info("file", "Trying \\nonos_kernel");
-    if let Ok(data) = load_file_from_esp(system_table, uefi::cstr16!("\\nonos_kernel")) {
-        log_info("file", "Kernel found and loaded");
-        return Ok(data);
-    }
-
-    log_info("file", "Trying \\kernel.bin");
-    if let Ok(data) = load_file_from_esp(system_table, uefi::cstr16!("\\kernel.bin")) {
-        log_info("file", "Kernel found and loaded");
-        return Ok(data);
+    let paths = [
+        ("Trying \\EFI\\nonos\\kernel.bin", uefi::cstr16!("\\EFI\\nonos\\kernel.bin")),
+        ("Trying \\EFI\\nonos\\nonos_kernel", uefi::cstr16!("\\EFI\\nonos\\nonos_kernel")),
+        ("Trying \\nonos_kernel", uefi::cstr16!("\\nonos_kernel")),
+        ("Trying \\kernel.bin", uefi::cstr16!("\\kernel.bin")),
+    ];
+    for (said, path) in paths {
+        log_info("file", said);
+        match load_file_from_esp(system_table, path) {
+            Ok(data) => {
+                log_info("file", "Kernel found and loaded");
+                return Ok(data);
+            }
+            // A kernel found but not read whole is said as that, not as one
+            // never found.
+            Err(e) if !e.not_there() => {
+                log_error("file", "Kernel found but not read whole");
+                return Err(e);
+            }
+            Err(_) => {}
+        }
     }
 
     log_error("file", "Kernel not found at any expected path");
