@@ -84,6 +84,8 @@ mod kept_tests;
 #[cfg(test)]
 mod kernel_pcr_tests;
 #[cfg(test)]
+mod kernel_read_tests;
+#[cfg(test)]
 mod key_class_tests;
 #[cfg(test)]
 mod leaving_tests;
