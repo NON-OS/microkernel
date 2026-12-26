@@ -41,3 +41,17 @@ fn q35_as_the_boot_matrix_runs_it_lets_every_claim_go_ahead() {
     let ahci: Vec<Bdf> = reach(&parts, (0, 0x1f, 2)).into_iter().map(|(m, _)| m).collect();
     assert_eq!(ahci, [(0, 0x1f, 0), (0, 0x1f, 3)], "LPC and SMBus, held by nobody");
 }
+
+/// The lane hda-beside-nic (tools/nonos_qemu/siblings.py): QEMU's HDA, with
+/// no PCI Express capability, and an e1000e as functions 0 and 1 of slot 1b
+/// on bus 0, as the PCH puts HDA beside its I219. No ACS stands between
+/// them, so the HDA's group holds the NIC and its claim after the NIC's is
+/// the one that shares (group_share.rs).
+#[test]
+fn the_hda_beside_its_nic_on_bus_0_reaches_the_nic() {
+    let hda = (0, 0x1b, 0);
+    let nic = (0, 0x1b, 1);
+    let parts =
+        vec![part(hda, None, (0x8086, 0x2668), None), part(nic, None, (0x8086, 0x10D3), Some(9))];
+    assert_eq!(reach(&parts, hda), [(nic, hda)]);
+}

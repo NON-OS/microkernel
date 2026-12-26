@@ -34,19 +34,20 @@ class Siblings(unittest.TestCase):
     def test_no_lane_leaves_the_machine_alone(self):
         self.assertEqual(siblings.apply(base(), {}), base())
 
-    def test_the_hda_and_the_nic_are_two_functions_behind_one_root_port(self):
+    def test_the_hda_and_the_nic_are_two_functions_of_one_device_on_bus_0(self):
         swaps = lanes.plan(PAIR, "/d").swaps
         devices = values(siblings.apply(base(swaps), swaps), "-device")
-        self.assertEqual(devices[0], siblings.PORT)
-        self.assertIn("intel-hda,bus=lane-siblings,addr=0.0,multifunction=on", devices)
-        self.assertIn("e1000,netdev=net0,bus=lane-siblings,addr=0.1", devices)
-        self.assertEqual(len(devices), len(values(base(swaps), "-device")) + 1)
+        self.assertIn("intel-hda,bus=pcie.0,addr=1b.0,multifunction=on", devices)
+        self.assertIn("e1000,netdev=net0,bus=pcie.0,addr=1b.1", devices)
+        # Behind a root port QEMU's HDA, which has no PCI Express capability,
+        # is not its own requester and is refused before its group is read.
+        self.assertFalse(any(d.startswith("pcie-root-port") for d in devices))
+        self.assertEqual(len(devices), len(values(base(swaps), "-device")))
 
-    def test_the_iommu_still_comes_before_the_root_port(self):
+    def test_the_iommu_still_comes_first(self):
         swaps = lanes.plan([*PAIR, "iommu=intel"], "/d").swaps
         devices = values(iommu.apply(siblings.apply(base(swaps), swaps), "intel"), "-device")
         self.assertTrue(devices[0].startswith("intel-iommu,"), devices[0])
-        self.assertEqual(devices[1], siblings.PORT)
 
     def test_it_needs_an_intel_nic_and_the_machine_to_have_both(self):
         with self.assertRaises(lanes.LaneError):
