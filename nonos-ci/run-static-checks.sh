@@ -5491,6 +5491,15 @@ else
     fail_with "the boot-root record took the wrong path for a release build or a test image"
 fi
 
+# The gate lints the crates a unit changes as the flake check does, on the
+# host and aarch64, with the flake's exceptions (nonos-ci/lint_changed.py).
+if lcg_out="$(python3 -m unittest -q nonos-ci/test_lint_changed.py 2>&1)"; then
+    note ok "the gate lints each changed proof crate strictly, host and aarch64 (lint_changed)"
+else
+    printf '%s\n' "${lcg_out}" >&2
+    fail_with "lint_changed: a changed proof crate is not linted, or linted past the flake's exceptions"
+fi
+unset lcg_out
 # The attest lane extra-cap fixture is one capsule-sign accepts, so the
 # kernel is the one that refuses its extra cap.
 if arf_out="$(python3 -m unittest -q nonos-ci/test_attest_refusal_fixture_check.py 2>&1 && NONOS_IN_FLAKE=1 python3 nonos-ci/attest_refusal_fixture_check.py 2>&1)"; then
