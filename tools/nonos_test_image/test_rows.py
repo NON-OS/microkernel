@@ -520,5 +520,19 @@ class ShippedAcpi(unittest.TestCase):
         self.assertIn("line:[SHELL] power off asked: Power Off or Cancel", shipped["pass"])
 
 
+class SmallMemory(unittest.TestCase):
+    """On 256 MiB the loader refuses the kernel once; the ACPI service is
+    judged on the least memory the stamp measured for the image."""
+
+    def test_the_small_rows_split_at_the_least_memory(self):
+        rows = {r["id"]: r for r in tomllib.loads((ROOT / ti.REGISTRY).read_text())["row"]}
+        refused, least = rows["acpi-small-refused"], rows["acpi-small"]
+        self.assertEqual(refused["machine"][-2:], ["--mem", "256M"])
+        self.assertIn("line:[FATAL] kernel not read", refused["pass"])
+        self.assertIn("most:1:[BOOT] NONOS Bootloader", refused["pass"])
+        self.assertEqual(least["machine"][-2:], ["--mem", "least"])
+        self.assertIn("line:[ACPI] first publish pass done", least["pass"])
+
+
 if __name__ == "__main__":
     unittest.main()
