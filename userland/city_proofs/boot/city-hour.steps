@@ -5,8 +5,11 @@
 # stays open an hour, twelve rounds of five minutes. Each round waits for one
 # more `[CITY-HEAP]` line, said every five minutes with the heap it holds
 # and, from minute 30, what it grew since (capsule_city/src/city/heap_say.rs),
-# presses Shift so the idle lock does not take the screen, and shoots it.
-# Then Ctrl+Alt+T and `kill city` close it. The row passes when the line of
+# presses Shift, and shoots it. The walk turns auto-lock off before the row;
+# Shift comes at most four minutes apart all the same, under the five of the
+# default, as a round waits up to five minutes for its line. The desktop is
+# looked for before Ctrl+Alt+T and `kill city` close it, so a lock screen is
+# said, not typed into. The row passes when the line of
 # minute 60 says under 100 KiB grown over the second half hour. A boot of
 # its own (alone): an hour of the City's saved state is left in /home/.city.
 until:[SETUP-WIZARD] capsule spawned:1800
@@ -65,54 +68,81 @@ key:ret
 until:[APP] City: first frame at:180
 wait:30
 shot:hour-00
+wait:120
+key:shift
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-01
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-02
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-03
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-04
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-05
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-06
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-07
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-08
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-09
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-10
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-11
 after:[CITY-HEAP]:600
 key:shift
-wait:240
+wait:120
+key:shift
+wait:120
 shot:hour-12
+desktop:
 key:ctrl+alt+t
 wait:10
 type:kill city
