@@ -46,11 +46,17 @@ class FakeAnvil:
     def __init__(self, mode, wait_s=10.0, port=None):
         self.dir = tempfile.TemporaryDirectory()
         self.log = os.path.join(self.dir.name, "calls")
+        # Started by this Python: a build sandbox has no /usr/bin/env.
+        anvil = os.path.join(self.dir.name, "anvil")
+        with open(anvil, "w") as f:
+            f.write(f"#!{sys.executable}\nimport runpy\n"
+                    f"runpy.run_path({FAKE!r}, run_name='__main__')\n")
+        os.chmod(anvil, 0o755)
         self.port = port or free_port()
         env = {"FAKE_ANVIL": mode, "FAKE_ANVIL_LOG": self.log}
         with mock.patch.dict(os.environ, env):
             self.node, self.why = fork.anvil_up("https://fork.invalid", self.port,
-                                                wait_s=wait_s, anvil=FAKE)
+                                                wait_s=wait_s, anvil=anvil)
 
     def calls(self):
         if not os.path.exists(self.log):
@@ -135,7 +141,7 @@ class Anvil(unittest.TestCase):
         env = {"FAKE_ANVIL": "garbled"}
         p = free_port()
         with mock.patch.dict(os.environ, env):
-            proc = subprocess.Popen([FAKE, "--port", str(p)])
+            proc = subprocess.Popen([sys.executable, FAKE, "--port", str(p)])
         try:
             for _ in range(50):
                 if not fork.port_free(p):

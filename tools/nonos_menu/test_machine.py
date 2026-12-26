@@ -15,7 +15,7 @@ import time
 import unittest
 
 from nonos_doctor import FLAKE
-from nonos_menu import builder, devices, disks, machine, record, runs, sample
+from nonos_menu import builder, devices, disks, machine, processes, record, runs, sample
 from nonos_menu.facts.steps import STEPS, Steps, clock
 
 LINES = ("make image: 40 features, no kernel guard refuses them", "Parts to build: 3", "Building app.clock capsule...",
@@ -107,7 +107,7 @@ class Build(Case):
         self.assertTrue(steps.stopped and steps.status)
         child = int(steps.last[0])
         while time.time() < limit:
-            state = subprocess.run(["ps", "-o", "stat=", "-p", str(child)], capture_output=True, text=True, check=False).stdout.strip()
+            state = processes.state_of(child)
             if not state or state.startswith("Z"):
                 break
             time.sleep(0.05)

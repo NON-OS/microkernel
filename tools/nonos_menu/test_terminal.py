@@ -20,6 +20,8 @@ import termios
 import time
 import unittest
 
+from nonos_menu import processes
+
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The menu on the sample catalogue, as __main__ starts it on the tree. The
 # parent holds the terminal and prints how its mode compares, as a shell would
@@ -78,7 +80,7 @@ echo "stub make: $*, flags ${MAKEFLAGS:-none}"
 if [ "$1" = image ]; then
     echo "Parts to build: 2"
     echo "Signing app.clock capsule manifest..."
-    [ -e slow ] && sleep 60
+    [ -e slow ] && echo $$ > make.pid && sleep 60
     echo "Signing vfs capsule manifest..."
     echo "Building kernel (stub)"
     [ -e bad ] && exit 2
@@ -97,7 +99,7 @@ KITTY = b"\x1b_Gi=7999;OK\x1b\\\x1b[6;18;9t\x1bP1$r0;48;2;1;2;3m\x1b\\\x1b[?62;c
 def alive(pid):
     """Whether a process still runs, after some time to end."""
     for _ in range(100):
-        state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, check=False).stdout.strip()
+        state = processes.state_of(pid)
         if not state or state.startswith("Z"):
             return False
         time.sleep(0.05)
@@ -269,8 +271,8 @@ class Menu(unittest.TestCase):
                 self.out = ""
                 self.build("slow")
                 self.see("1 of 2")
-                child = int(subprocess.run(["pgrep", "-f", os.path.join(self.dir, "make")], capture_output=True, text=True,
-                                           check=False).stdout.split()[0])
+                with open(os.path.join(self.dir, "make.pid"), encoding="ascii") as f:
+                    child = int(f.read())
                 if how == "ask":
                     self.send(b"\x03")
                     self.see("Stop the build?")
