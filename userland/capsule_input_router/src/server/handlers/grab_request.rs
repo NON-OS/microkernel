@@ -16,7 +16,7 @@
 
 use crate::clients::wire::lookup_pid;
 use crate::protocol::{read_u32, Request, E_ACCES, E_INVAL};
-use crate::route::grab_rule::GRABBERS;
+use crate::route::grab_rule::{GRABBERS, SPLASH, TAKERS};
 use crate::server::respond;
 use crate::state::Context;
 
@@ -54,7 +54,8 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
         let _ = respond::status(sender_pid, req, E_INVAL, tx);
         return;
     }
-    if !ctx.grabs.request(sender_pid, kind_mask) {
+    let taker = TAKERS.iter().any(|name| lookup_pid(name) == Some(sender_pid));
+    if !ctx.grabs.request_taking(sender_pid, kind_mask, lookup_pid(SPLASH), taker) {
         let _ = respond::status(sender_pid, req, E_BUSY, tx);
         return;
     }

@@ -65,6 +65,8 @@ mod router_route_tests;
 mod router_source_tests;
 #[path = "router_system_key_tests.rs"]
 mod router_system_key_tests;
+#[path = "router_take_over_tests.rs"]
+mod router_take_over_tests;
 #[path = "router_window_tests.rs"]
 mod router_window_tests;
 #[path = "stamp_tests.rs"]
