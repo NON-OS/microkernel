@@ -103,18 +103,32 @@ jobs:
             NONOS_SCRATCH_OPERATOR=0 nix develop --command bash nonos-ci/scratch-trust-bootstrap.sh
       # Release media carry a floor.approval the owner signs for each platform
       # family in floor_paths.toml; this runner has neither, so the release
-      # seal has to stop at that gate, after every step before it passed.
+      # seal has to stop at that gate, after every step before it passed. The
+      # step before it is the trust anchor's signature of the kernel's
+      # aggregate root, which exists only once the kernel is built: the first
+      # seal stops for it, the runner signs it with its scratch anchor, and
+      # the second seal goes on to the floor gate (nonos-ci/release_seal_refusal.py).
       - name: The release seal refuses media without floor.approval
         run: |
           set -euo pipefail
           approval=nonos-data/trust/policy/floor.approval
           if [ -e "$approval" ]; then mv "$approval" "$RUNNER_TEMP/floor.approval"; fi
-          if nix run .#seal -- --profile qemu 2>&1 | tee "$RUNNER_TEMP/release-seal.log"; then
-            echo "::error::the release seal wrote media with no floor.approval"
-            exit 1
+          seal() {
+            if nix run .#seal -- --profile qemu 2>&1 | tee "$1"; then
+              echo "::error::the release seal wrote media with no floor.approval"
+              exit 1
+            fi
+          }
+          seal "$RUNNER_TEMP/release-seal-1.log"
+          next="$(python3 nonos-ci/release_seal_refusal.py next "$RUNNER_TEMP/release-seal-1.log")"
+          if [ "$next" = floor ]; then
+            cp "$RUNNER_TEMP/release-seal-1.log" "$RUNNER_TEMP/release-seal.log"
+          else
+            read -r -a sign <<<"$next"
+            "$(nix build .#host-tools --no-link --print-out-paths)/bin/nonos-stark-enroll" "${sign[@]}"
+            seal "$RUNNER_TEMP/release-seal.log"
           fi
-          grep -q 'release media refused, floor.approval is not fit to ship' "$RUNNER_TEMP/release-seal.log"
-          grep -q 'no floor.approval' "$RUNNER_TEMP/release-seal.log"
+          python3 nonos-ci/release_seal_refusal.py floor "$RUNNER_TEMP/release-seal.log"
       # The image the boots below start: the same kernel features, path-only
       # attestation and the development policy of the loader, sealed in a copy
       # of the checkout under target/dev/tree with its own throwaway keys
