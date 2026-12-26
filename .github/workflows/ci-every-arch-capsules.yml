@@ -38,6 +38,7 @@ jobs:
         run: bash nonos-ci/build-every-capsule.sh ${{ matrix.target }} ${{ matrix.shard }}/4
       - name: The excused capsules still do not build
         # Runs even when the shard's build failed: a stale excuse is its own
-        # finding.
-        if: ${{ !cancelled() && matrix.shard == 1 }}
-        run: bash nonos-ci/build-every-capsule.sh ${{ matrix.target }} 1/1 --recheck
+        # finding. Each shard rechecks its quarter of the excused capsules,
+        # so every excuse is rechecked once and no shard carries them all.
+        if: ${{ !cancelled() }}
+        run: bash nonos-ci/build-every-capsule.sh ${{ matrix.target }} ${{ matrix.shard }}/4 --recheck
