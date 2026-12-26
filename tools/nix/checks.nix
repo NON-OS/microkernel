@@ -461,9 +461,9 @@ let
     # make nonos-mk-static: the grep gates over the whole tree, and the docs
     # links, which reach files the proofs-docs_pack source leaves out.
     # check-fetch drives the musl fetch script, which takes its tarball with
-    # curl, over file:// URLs alone.
+    # curl, over file:// URLs alone; the development keys are made by openssl.
     static-tree = static "tree" ''
-      export HOME=$TMPDIR CARGO_NET_OFFLINE=true PATH=${lib.getBin pkgs.curl}/bin:$PATH
+      export HOME=$TMPDIR CARGO_NET_OFFLINE=true PATH=${lib.getBin pkgs.curl}/bin:${lib.getBin pkgs.openssl}/bin:$PATH
       bash nonos-ci/run-static-checks.sh
       cargo test --release --frozen --manifest-path tools/docs_pack/Cargo.toml --test links
     '';

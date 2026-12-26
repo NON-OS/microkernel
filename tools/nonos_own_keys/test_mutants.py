@@ -29,6 +29,7 @@ def suite(tree: Path) -> int:
         return 1
 
 
+@unittest.skipUnless(shutil.which("openssl"), "test_keys, which kills most of them, needs openssl")
 class Mutants(unittest.TestCase):
     def test_each_mutant_applies_once_and_the_suite_kills_it(self):
         with tempfile.TemporaryDirectory() as d:
