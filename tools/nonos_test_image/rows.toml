@@ -537,3 +537,25 @@ why = "its suite is too large to share a kernel: with it the loader refuses the 
 [[skip]]
 steps = "userland/nonos_rustc/test/rustc-test.steps"
 why = "its suite is too large to share a kernel: with it the loader refuses the image, so it runs on an image of its own, built as its first lines say"
+
+# The kept disk: made by the installer from the sealed stick, then started
+# twice, each a boot of its own in turn, on the machine the walk gives the
+# stage (nonos_test_image.KEPT_MACHINE). The second start proves the first
+# was kept: its file, its auto-lock setting and the toolchains.
+[[row]]
+id = "kept-install"
+steps = "tools/nonos_test_image/kept/install.steps"
+kept = "install"
+pass = ["line:[INSTALL] done: wrote ", "none:[INSTALL] failed", "none:[PANIC]"]
+
+[[row]]
+id = "kept-first"
+steps = "tools/nonos_test_image/kept/first.steps"
+kept = "first"
+pass = ["line:[SETTINGS] auto-lock never", "none:[VFS] refused persist", "none:[PANIC]"]
+
+[[row]]
+id = "second-start"
+steps = "tools/nonos_test_image/kept/second.steps"
+kept = "second"
+pass = ["line:[KEPT-FILE] keptmark1", "regex:\\[KEPT-TOOLS\\] [1-9][0-9]*", "line:[SETTINGS] auto-lock after 1 min", "none:[PANIC]"]

@@ -47,3 +47,8 @@ rows = []
 name = "Power Off"
 owner = "the owner: Power Off is not to be touched"
 rows = []
+
+[[area]]
+name = "Kept state: a second start of an installed disk"
+owner = "the one-image test run"
+rows = ["kept-install", "kept-first", "second-start"]

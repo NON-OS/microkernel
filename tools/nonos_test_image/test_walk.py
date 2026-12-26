@@ -23,7 +23,8 @@ sys.path.insert(0, str(HERE.parent))
 
 from nonos_test_image.judge import verdict  # noqa: E402
 from nonos_test_image.rows import AUTO_LOCK_OFF, BETWEEN, UNLOCK, Row, bodies, load, plan, prelude_steps  # noqa: E402
-from nonos_test_image.walk import RETRIES, machine_output, summary, walk  # noqa: E402
+import nonos_test_image as ti  # noqa: E402
+from nonos_test_image.walk import RETRIES, machine_output, summary, walk, walk_all, walk_kept  # noqa: E402
 
 PRE = ("until:Capsules spawned:600", "key:ctrl+grave_accent", "wait:5")
 
@@ -276,6 +277,69 @@ class Judged(Walk):
         self.assertIn("the Ctrl-C before it went wrong", recs["g"]["reason"])
 
 
+def kept_rows():
+    return [Row(rid, f"{rid}.steps", (), (f"type:{rid}",), (), judge=(f"line:did type:{rid}",), kept=k)
+            for rid, k in (("kept-install", "install"), ("kept-first", "first"), ("second-start", "second"))]
+
+
+class Kept(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.out = d.name
+
+    def walk(self, m):
+        res = io.StringIO()
+        recs = walk_kept(kept_rows(), ti.KEPT_MACHINE, m.open_boot, m.step, res, self.out, alive=m.alive)
+        self.assertEqual([json.loads(l) for l in res.getvalue().splitlines()], recs)
+        self.assertEqual(m.closed, m.boots - len(m.dead), "every machine up is closed")
+        return {r["row"]: r for r in recs}
+
+    def test_the_three_starts_take_their_own_machine_in_turn(self):
+        m = Machine(self.out)
+        seen = []
+        open_boot = m.open_boot
+        m.open_boot = lambda boot, n, folder: (seen.append((boot.kept, boot.machine, n)), open_boot(boot, n, folder))[1]
+        recs = self.walk(m)
+        self.assertEqual({k: v["status"] for k, v in recs.items()},
+                         {"kept-install": "pass", "kept-first": "pass", "second-start": "pass"})
+        self.assertEqual([s[0] for s in seen], ["install", "first", "second"])
+        self.assertEqual([s[1] for s in seen], [ti.KEPT_MACHINE[k] for k in ("install", "first", "second")])
+        self.assertTrue(all(recs[k]["judged"] for k in recs))
+        self.assertEqual(sorted(os.listdir(self.out)), ["kept-first", "kept-install", "kept-second"])
+
+    def test_a_start_that_fails_skips_the_ones_after_and_says_which(self):
+        recs = self.walk(Machine(self.out, fail={"type:kept-install"}))
+        self.assertEqual([recs[k]["status"] for k in ("kept-install", "kept-first", "second-start")],
+                         ["fail", "skipped", "skipped"])
+        self.assertIn("the kept disk stopped at kept-install (fail)", recs["second-start"]["reason"])
+
+    def test_a_start_with_no_machine_is_an_error_with_its_output(self):
+        m = Machine(self.out, dead={"kept-first"}, said={"kept-first": ("qemu: no install target\n", "")})
+        recs = self.walk(m)
+        self.assertEqual([recs[k]["status"] for k in ("kept-install", "kept-first", "second-start")],
+                         ["pass", "error", "skipped"])
+        self.assertIn("QEMU last said: qemu: no install target", recs["kept-first"]["reason"])
+
+    def test_the_kept_machines_keep_the_disk_and_tpm(self):
+        self.assertIn("--stick", ti.KEPT_MACHINE["install"])
+        self.assertIn("--install-target", ti.KEPT_MACHINE["install"])
+        for stage in ("first", "second"):
+            self.assertIn("--installed", ti.KEPT_MACHINE[stage])
+            self.assertIn("--tpm", ti.KEPT_MACHINE[stage])
+            self.assertNotIn("--fresh", ti.KEPT_MACHINE[stage], "a new TPM would leave the volume closed")
+
+    def test_the_second_start_reads_what_the_first_wrote(self):
+        first = (HERE / "kept/first.steps").read_text()
+        second = (HERE / "kept/second.steps").read_text()
+        reg = (HERE / "rows.toml").read_text()
+        self.assertIn("echo keptmark1 > /docs/kept-check", first)
+        self.assertIn("/docs/kept-check", second)
+        self.assertIn('"line:[KEPT-FILE] keptmark1"', reg)
+        self.assertIn("logged:[TOOLS] tools list at LBA", second)
+        self.assertIn("then:[SETTINGS] auto-lock after 1 min", second)
+
+
 class Guest:
     """A machine for the real registry: every prelude step happens, and on
     each command typed the guest prints `says`."""
@@ -315,8 +379,8 @@ class TheRegistry(unittest.TestCase):
         sleep = lambda s: tick.__setitem__(0, tick[0] + s)
         g = Guest(says)
         with tempfile.TemporaryDirectory() as d:
-            recs = walk(plan(rows), g.open_boot, g.step, io.StringIO(), d,
-                        clock=clock, sleep=sleep, monotonic=clock, alive=g.alive)
+            recs = walk_all(rows, ti.KEPT_MACHINE, g.open_boot, g.step, io.StringIO(), d,
+                            clock=clock, sleep=sleep, monotonic=clock, alive=g.alive)
         self.assertEqual(sorted(r["row"] for r in recs), sorted(r.id for r in rows))
         return recs
 

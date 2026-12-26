@@ -114,6 +114,11 @@ class StepsFiles(unittest.TestCase):
                     continue
                 after = [x for x in ss[i + 1:i + 9] if not x.startswith(("shot:", "say:"))]
                 with self.subTest(file=str(path.relative_to(ROOT))):
+                    if after[1].startswith("desktop:"):
+                        # The kept disk: the install set no passphrase, and
+                        # the step fails if a lock screen is up all the same.
+                        self.assertEqual(after[0].partition(":")[0], "wait", after)
+                        continue
                     kinds = [x.partition(":")[0] for x in after[:5]]
                     self.assertIn(kinds, (["wait", "type", "key", "wait", "key"],
                                           ["then", "type", "key", "then", "key"]), after)

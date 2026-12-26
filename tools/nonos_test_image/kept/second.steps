@@ -1,0 +1,42 @@
+# The second start of the kept disk (kept = "second"): the same disk and TPM
+# again. It proves the first start was kept: the file it wrote, read by
+# CPython, whose print is on serial; the toolchains under /toolchains and the
+# [TOOLS] line of this boot; and the auto-lock setting, by one step Right in
+# Settings, which says auto-lock after 1 min only from never (6 from the
+# default 5), then Left again to never.
+until:name=desktop_shell:1800
+wait:150
+desktop:120
+shot:desktop
+key:ctrl+alt+t
+wait:40
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+logged:[TOOLS] tools list at LBA:60
+type:cpython -c "import os; p = '/docs/kept-check'; print('[KEPT-FILE]', open(p).read().strip() if os.path.exists(p) else 'absent'); t = '/toolchains'; print('[KEPT-TOOLS]', len(os.listdir(t)) if os.path.isdir(t) else 'absent')"
+key:ret
+until:[KEPT-TOOLS]:120
+type:run settings
+key:ret
+until:Settings: first frame at:60
+wait:5
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:home
+wait:2
+key:down
+wait:2
+key:right
+then:[SETTINGS] auto-lock after 1 min:30
+key:left
+then:[SETTINGS] auto-lock never:30
+key:esc
+wait:10

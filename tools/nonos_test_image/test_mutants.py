@@ -40,7 +40,8 @@ COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_test_image/test_region.py", "tools/nix/store.json", "tools/nonos_preflight/__init__.py",
         "tools/nonos_preflight/checks.py", "tools/nonos_seal/__init__.py", "tools/nonos_seal/test_region.py",
         "tools/nonos_seal/toolchains.py", "Cargo.toml", "tools/nonos_qemu/__init__.py",
-        "tools/nonos_qemu/install_target.py")
+        "tools/nonos_qemu/install_target.py", "tools/nonos_test_image/kept/install.steps",
+        "tools/nonos_test_image/kept/first.steps", "tools/nonos_test_image/kept/second.steps")
 # Read by the registry test, never mutated.
 LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need")
 

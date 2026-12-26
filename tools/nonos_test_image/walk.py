@@ -28,7 +28,7 @@ from pathlib import Path
 from nonos_drive.batch import GONE, Row as BatchRow, desktop_state, run_rows, since
 
 from .judge import verdict
-from .rows import UNLOCK, bodies, lead, prelude_steps
+from .rows import UNLOCK, Boot, bodies, kept_chain, lead, plan, prelude_steps
 
 RETRIES = 1
 PRELUDE = "prelude"
@@ -182,6 +182,54 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
             record(final({"row": r.id, "title": "", "status": "skipped", "reason": why or "not run",
                           "failed_step": None, "steps": len(r.body or r.prelude), "files": []}, n))
     return done
+
+
+def walk_kept(chain, machines, open_boot, step, results, out, **clocks):
+    """The boots of the kept disk, one a row in the order of `chain`, each
+    on `machines[stage]` in a folder of its own (kept-STAGE). They share the
+    disk the first makes, so none is taken again: once one does not pass,
+    the starts after it are skipped, saying which stopped and how."""
+    done, why = [], ""
+
+    def record(rec):
+        results.write(json.dumps(rec, sort_keys=True) + "\n")
+        results.flush()
+        done.append(rec)
+
+    for row in chain:
+        folder = Path(out) / f"kept-{row.kept}"
+        folder.mkdir(parents=True, exist_ok=True)
+        if why:
+            record({"row": row.id, "title": "", "status": "skipped", "reason": why, "failed_step": None,
+                    "steps": len(row.prelude), "files": [], "boot": f"kept-{row.kept}"})
+            continue
+        boot = Boot(row.prelude, tuple(machines[row.kept]), [row], kept=row.kept)
+        try:
+            q, serial, close = open_boot(boot, f"kept-{row.kept}", folder)
+        except Exception as e:  # no machine: an error, with what it printed
+            output = machine_output(folder)
+            rec = {"row": row.id, "title": "", "status": "error",
+                   "reason": no_machine(f"no machine came up: {type(e).__name__}: {e}", output),
+                   "machine_output": output, "failed_step": None, "steps": len(row.prelude), "files": [],
+                   "boot": f"kept-{row.kept}"}
+        else:
+            try:
+                with open(folder / "evidence.jsonl", "w") as ev:
+                    rec = run_rows(q, [BatchRow(row.id, "", 0, list(row.prelude))], folder, serial, step, ev,
+                                   **clocks)[0]
+            finally:
+                close()
+            rec = final(judged(rec, row, serial) if rec["status"] == "pass" else rec, f"kept-{row.kept}")
+        record(rec)
+        if rec["status"] != "pass":
+            why = f"the kept disk stopped at {row.id} ({rec['status']}): there is no kept start to take"
+    return done
+
+
+def walk_all(rows, machines, open_boot, step, results, out, **clocks):
+    """Every row: the boots of plan(rows), then the kept disk."""
+    return walk(plan(rows), open_boot, step, results, out, **clocks) + \
+        walk_kept(kept_chain(rows), machines, open_boot, step, results, out, **clocks)
 
 
 def summary(records):
