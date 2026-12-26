@@ -40,6 +40,12 @@ ship = true
 reason = "The claims the machine makes and how to check each one from the machine itself."
 
 [[section]]
+dir = "boot"
+title = "Starting up"
+ship = true
+reason = "The boot menu, the checks before the kernel and kernel setup, for the person at the machine."
+
+[[section]]
 dir = "nsh"
 title = "nsh"
 ship = true
