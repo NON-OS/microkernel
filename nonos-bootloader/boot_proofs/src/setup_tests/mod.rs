@@ -26,6 +26,7 @@ mod model;
 mod record;
 mod saved;
 mod seal;
+mod start;
 mod table;
 mod time;
 

@@ -33,5 +33,7 @@ pub mod model;
 pub mod review;
 #[path = "../../../src/setup/saved.rs"]
 pub mod saved;
+#[path = "../../../src/setup/start.rs"]
+pub mod start;
 #[path = "../../../src/setup/table.rs"]
 pub mod table;

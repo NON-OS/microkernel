@@ -35,9 +35,7 @@ use crate::display::look::{self as look_bits, set_look};
 use crate::display::scenes::usable;
 use crate::display::term::lines::any;
 use crate::display::text::Text;
-use crate::handoff::types::setup::{
-    Choices, DEFAULTS, MODULE_KIND_SETUP, NETWORK, NETWORK_ON, POLICY, SETUP_LEN, STORAGE,
-};
+use crate::handoff::types::setup::{Choices, MODULE_KIND_SETUP, SETUP_LEN, STORAGE};
 use crate::handoff::types::Module;
 use crate::kernel_verify::CryptoVerifyResult;
 use crate::loader::file::{boot_device, BootDevice};
@@ -113,13 +111,7 @@ pub fn choose(
 
 /// The values setup opens with: what is kept, or the defaults.
 fn start(st: &SystemTable<Boot>, loaded: &Loaded) -> Values {
-    let mut choices = loaded.choices().unwrap_or(DEFAULTS);
-    choices.set(POLICY, loaded.hardened() as u8);
-    /* The lanes of a developer reach the network of the emulator, as their
-     * loader gives the DMA consent itself. */
-    if EMULATION_CONSENT && !loaded.decided() {
-        choices.set(NETWORK, NETWORK_ON);
-    }
+    let choices = super::start::opening(loaded, EMULATION_CONSENT);
     let rt = st.runtime_services();
     let bits = look(rt);
     let bit = |b: u8| (bits & b != 0) as u8;
