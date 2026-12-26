@@ -190,6 +190,33 @@ const UNREACHED: &[(&str, &str, &str)] = &[
     // crates (alloctests, coretests), never linked into std; it goes when the
     // toolchain pin moves.
     ("tools/nix/rust-src.Cargo.lock", "RUSTSEC-2026-0097", "rand: std's test crates only"),
+    // DarkFi's app (tools/nix/sources/darkfi-app-build.sh) at v0.5.0 asks for
+    // tor-dirmgr 0.29 on Android and Windows alone, so its rusqlite, rsa and
+    // dalek 4 are in the lock but in no build for x86_64-unknown-linux-musl.
+    // None has a fix that 0.29 takes: rusqlite 0.32 pins libsqlite3-sys
+    // 0.30, rsa has no 0.9 fix, dalek's is 5.1.
+    (
+        "tools/nix/locks/darkfi-app-0.5.0.Cargo.lock",
+        "RUSTSEC-2026-0620",
+        "curve25519-dalek: tor-dirmgr's, Android and Windows only",
+    ),
+    (
+        "tools/nix/locks/darkfi-app-0.5.0.Cargo.lock",
+        "RUSTSEC-2026-0459",
+        "libsqlite3-sys: tor-dirmgr's, Android and Windows only",
+    ),
+    (
+        "tools/nix/locks/darkfi-app-0.5.0.Cargo.lock",
+        "RUSTSEC-2023-0071",
+        "rsa: tor-dirmgr's, Android and Windows only",
+    ),
+    // atty 0.2.14, the last release, is built through structopt's clap 2;
+    // its unaligned read is in the Windows console code alone.
+    (
+        "tools/nix/locks/darkfi-app-0.5.0.Cargo.lock",
+        "RUSTSEC-2021-0145",
+        "atty: its Windows code alone",
+    ),
 ];
 
 fn read_lock_list(path: &str) -> std::io::Result<Vec<String>> {
@@ -228,6 +255,19 @@ mod tests {
             assert!(root.join(lock).is_file(), "{lock}: not in the tree");
             assert!(id.starts_with("RUSTSEC-"), "{lock}: {id} is not an advisory");
             assert!(!why.trim().is_empty(), "{lock} {id}: no reason given");
+        }
+    }
+
+    /// Each reason opens with the crate it passes over, and that crate is
+    /// still in its lock: when the lock moves past it, the entry goes too.
+    #[test]
+    fn every_passed_over_crate_is_still_in_its_lock() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        for (lock, id, why) in UNREACHED {
+            let text = std::fs::read_to_string(root.join(lock)).unwrap_or_default();
+            let (krate, _) = why.split_once(':').unwrap_or_else(|| panic!("{lock} {id}: no crate"));
+            let named = format!("name = \"{krate}\"\n");
+            assert!(text.contains(&named), "{lock} {id}: {krate} is no longer in the lock");
         }
     }
 }
