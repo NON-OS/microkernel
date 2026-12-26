@@ -37,6 +37,7 @@ pub fn build_context(
             input_kind_mask: super::input_mask::SHELL_INPUT_MASK,
             input_ready: false,
             wm_notify_ready: false,
+            wm_subscribed_pid: 0,
             grab_held: Default::default(),
         },
         width: overlay.width,
