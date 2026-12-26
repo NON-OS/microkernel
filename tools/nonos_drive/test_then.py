@@ -109,6 +109,18 @@ class Then(unittest.TestCase):
                 return text in f.read()
         return until
 
+    def test_seen_meets_a_line_said_before_any_step(self):
+        """A lease taken while setup runs comes before the step that waits
+        for it; seen: reads the whole boot."""
+        Path(self.serial).write_text("[NET-CORE] lease of the guest network\n")
+        step.run(None, "wait:0", self.dir, self.serial)
+        self.assertTrue(step.run(None, "seen:[NET-CORE] lease :1", self.dir, self.serial))
+        self.assertFalse(step.then(self.serial, step.BEGAN[self.serial], "[NET-CORE] lease ", 0))
+
+    def test_seen_reads_from_the_start_of_the_boot_and_no_further_back(self):
+        Path(self.serial).write_text("[NET-CORE] bind: interface up on driver.virtio_net0\n")
+        self.assertFalse(step.then(self.serial, 0, "[NET-CORE] lease ", 0))
+
     def test_a_line_said_during_the_step_before_is_met(self):
         step.run(None, "wait:0", self.dir, self.serial)
         Path(self.serial).write_text("[SETUP] screen 2 of 14: time zone\n")

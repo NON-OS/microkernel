@@ -29,6 +29,9 @@ Each step is one of:
     then:TEXT[:SECS]    wait for TEXT printed since the step before this one
                         began (default 600 s): the line a key brings about,
                         though it came while that key step still ran
+    seen:TEXT[:SECS]    wait for TEXT printed at any time since the boot
+                        began (default 600 s): a line that may come before
+                        the step does, as a lease taken while setup runs
     none:TEXT:SECS      TEXT not printed in the next SECS seconds; the run
                         fails if it is: a key let up is not pressed on
     wait:SECS           sleep

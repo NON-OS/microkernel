@@ -32,7 +32,7 @@ from qmp import keys_for  # noqa: E402
 
 KEY = re.compile(r"^[a-z0-9_]+(\+[a-z0-9_]+)*$")
 SECS = re.compile(r"^\d+(\.\d+)?$")
-WAITS = ("until", "after", "then")
+WAITS = ("until", "after", "then", "seen")
 PLAIN = ("say", "shot", "regs", "unplug", "link", "plug", "goto", "seek", "move", "abs")
 MOUSE = ("click", "press", "release")
 
