@@ -1,0 +1,120 @@
+[
+ {
+  "name": "cc-local-software-skipped",
+  "file": "userland/nonos_llvm/test/cc-test.steps",
+  "old": "then:[SETUP] screen 13 of 14: local software:300\nkey:down\n",
+  "new": "then:[SETUP] screen 13 of 14: local software:300\nkey:ret\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_libc_compare.test_cc nonos_libc_compare.test_rustc"
+  ]
+ },
+ {
+  "name": "late-bound-loose",
+  "file": "userland/nonos_musl/test/nonos/late_bound.h",
+  "old": "#define LATE_MS 20",
+  "new": "#define LATE_MS 40",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_late_bound.py"
+  ]
+ },
+ {
+  "name": "late-bound-any-value",
+  "file": "userland/nonos_musl/test/nonos/late_bound.h",
+  "old": "\tif (*end || ms < 1 || ms > LATE_MS_MOST) return LATE_MS;\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_late_bound.py"
+  ]
+ },
+ {
+  "name": "late-bound-unused",
+  "file": "userland/nonos_musl/test/nonos/user_timeouts.c",
+  "old": "took <= want + bound_ms * 1000",
+  "new": "took <= want + LATE_MS * 1000",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_late_bound.py"
+  ]
+ },
+ {
+  "name": "late-row-unexplained",
+  "file": "userland/nonos_musl/test/user-rendezvous.steps",
+  "old": "# The machine of this row is QEMU, whose timer woke a timed wait 22 ms late\n",
+  "new": "# The machine of this row is QEMU.\n",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_late_bound.py"
+  ]
+ },
+ {
+  "name": "judge-known-unchecked",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if \"known\" in counts:\n        return known(text, counts[\"known\"], line)\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_known_judge"
+  ]
+ },
+ {
+  "name": "judge-known-count-free",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "    if count != len(listed):\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_known_judge"
+  ]
+ },
+ {
+  "name": "parse-xfail-unread",
+  "file": "tools/nonos_libc_compare/parse.py",
+  "old": "            kind = \"known\" if word == \"XFAIL\" else word.lower()",
+  "new": "            kind = word.lower()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_known_judge"
+  ]
+ },
+ {
+  "name": "runner-known-pass-kept",
+  "file": "userland/nonos_musl/test/runner.c",
+  "old": "\t\t\t\tcounts[C_FAIL]++;\n\t\t\t\trecord(\"FAIL %s (passed, but",
+  "new": "\t\t\t\tcounts[C_KNOWN]++;\n\t\t\t\trecord(\"FAIL %s (passed, but",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_libc_compare.test_runner_known"
+  ]
+ },
+ {
+  "name": "runner-known-not-resumed",
+  "file": "userland/nonos_musl/test/runner_resume.h",
+  "old": ", &counts[C_KNOWN]) == 7",
+  "new": ") == 6",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_libc_compare.test_runner_known"
+  ]
+ }
+]
