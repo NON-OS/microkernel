@@ -22,8 +22,7 @@ use super::floor_release::here;
 use super::floor_start_release::start_only;
 use super::swtpm::Swtpm;
 use super::tools::tool;
-use crate::loader_floor::authorize::{authorized, Policy};
-use crate::loader_floor::floor_cmd::succeeded;
+use crate::loader_floor::authorize::{authorized, ran_under, Policy};
 use crate::loader_floor::floor_seq::raise_with;
 use crate::loader_floor::pair::{BASE, BOOT, COUNTER};
 use crate::loader_floor::pair_cmd::{increment, write, write_lock};
@@ -37,10 +36,8 @@ fn submit(cmd: &[u8], out: &mut [u8]) -> Option<usize> {
 /// A command under whatever session the approvals give, for an index said to
 /// be `written` or not.
 fn forced(p: &Policy, cc: u32, written: bool, cmd: impl Fn(u32) -> Vec<u8>) -> bool {
-    let mut out = [0u8; 4096];
     authorized(&mut submit, p, cc, written)
-        .and_then(|session| submit(&cmd(session), &mut out))
-        .is_some_and(|n| succeeded(&out, n))
+        .is_some_and(|session| ran_under(&mut submit, session, &cmd(session)))
 }
 
 fn nothing_moves(p: &Policy) {

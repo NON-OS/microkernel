@@ -32,7 +32,7 @@
 //! not defined again (pair_read.rs); a TPM clear deletes both indices, and the
 //! floor shadow on the data volume restores the floor (anti_rollback).
 
-use super::authorize::{authorized, Policy};
+use super::authorize::{authorized, ran_under, Policy};
 use super::floor_cmd::{floor_read, succeeded, FloorRead};
 use super::old_pair::old_floor;
 use super::pair::{Pair, BOOT};
@@ -61,7 +61,7 @@ pub(super) fn ran(submit: &mut impl Submit, cmd: &[u8]) -> bool {
 /// policy.
 fn increment(submit: &mut impl Submit, policy: &Policy, counter: u32, written: bool) -> bool {
     match authorized(submit, policy, TPM_CC_NV_INCREMENT, written) {
-        Some(session) => ran(submit, &nv_increment(counter, session)),
+        Some(session) => ran_under(submit, session, &nv_increment(counter, session)),
         None => false,
     }
 }
@@ -109,12 +109,12 @@ pub(super) fn base(
     }
     let b = value - carried;
     let session = authorized(submit, policy, TPM_CC_NV_WRITE, false)?;
-    if !ran(submit, &write(p.base, b, session)) {
+    if !ran_under(submit, session, &write(p.base, b, session)) {
         return None;
     }
     /* A base left unlocked still holds the floor: only the policy writes it. */
     if let Some(session) = authorized(submit, policy, TPM_CC_NV_WRITE_LOCK, true) {
-        let _ = ran(submit, &write_lock(p.base, session));
+        let _ = ran_under(submit, session, &write_lock(p.base, session));
     }
     Some((value, b, true))
 }
