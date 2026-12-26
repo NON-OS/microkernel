@@ -33,6 +33,8 @@ pub mod reserved;
 pub mod table;
 
 pub use device::{Bar, BarKind, DeviceRecord, BAR_FLAG_FIXED};
+#[cfg(test)]
+pub use device::{BusKind, DEVICE_FLAG_IRQ_ACTIVE_LOW, DEVICE_FLAG_IRQ_EDGE};
 
 #[cfg(test)]
 mod bars_tests;
@@ -50,6 +52,8 @@ mod external_tests;
 mod first_pass_tests;
 #[cfg(test)]
 mod irq_flag_tests;
+#[cfg(test)]
+mod irq_mode_tests;
 #[cfg(test)]
 mod loaded_tests;
 #[cfg(test)]
