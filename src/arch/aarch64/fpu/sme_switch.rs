@@ -28,7 +28,7 @@
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
-use super::enable::enable;
+use super::enable::{enable, while_open};
 use super::restore::restore as fp_restore;
 use super::slot::FpSimdSlot;
 use super::sme::{restore, save};
@@ -70,18 +70,19 @@ fn open_here() -> Option<SmeLayout> {
 }
 
 /// The vector length this CPU grants tasks, 0 without SME. Asked while no task
-/// has SME open here.
+/// has SME open here. RDSVL traps while FP is shut, so FP is open for the
+/// asking and left as it was.
 pub(crate) fn length_here() -> u64 {
     if !has_feature(CpuFeature::Sme) {
         return 0;
     }
     // SAFETY: the core has SME, which EL2 leaves untrapped (asm/el2.h), and no
     // task has it open here, so the SVCR is 0 across both.
-    unsafe {
+    while_open(|| unsafe {
         let svl = ask(SMCR_LEN_M5);
         close();
         svl as u64
-    }
+    })
 }
 
 /// The first SME use of the task. False refuses it: no SME, or a vector
