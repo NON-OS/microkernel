@@ -22,6 +22,19 @@
 
 pub const NO_CARD_SAY_MS: i64 = 60_000;
 
+/// Whether any of `names` is a card that has started: its driver runs
+/// (`port_of` finds its service) and answers with its MAC (`has_mac`). A
+/// driver registers its service at spawn, before it has a device, and a USB
+/// network driver runs from boot with none, answering no MAC until one is
+/// plugged in: a running driver alone is no card.
+pub fn any_started(
+    names: impl Iterator<Item = &'static str>,
+    port_of: impl Fn(&str) -> Option<u32>,
+    has_mac: impl Fn(u32) -> bool,
+) -> bool {
+    names.filter_map(port_of).any(has_mac)
+}
+
 /// The lease-status state byte: no card NØNOS can start, no lease yet, a
 /// link that has waited too long for one, bound. A reader that takes
 /// `>= STATE_BOUND` as bound reads every other state as not bound.
@@ -58,7 +71,8 @@ impl CardWait {
         self.since_ms.is_some_and(|since| now_ms - since >= NO_CARD_SAY_MS)
     }
 
-    /// Whether to say it now: `driver` is whether any NIC driver is running.
+    /// Whether to say it now: `driver` is whether any card has started
+    /// (`any_started`).
     pub fn observe(&mut self, now_ms: i64, driver: bool) -> bool {
         if driver {
             self.since_ms = None;
