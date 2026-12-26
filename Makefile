@@ -107,7 +107,7 @@ BOOT_HW_CHECK = $(foreach v,IOMMU GPU SMP MEM TPM NET CAPTURE \
 	case "$$SCREEN" in "") ;; [1-9]*[0-9]x[1-9]*[0-9]) case "$$SCREEN" in *[!0-9x]*|*x*x*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac;; \
 	*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac
 
-.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice boot-image
+.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice boot-image copyleft-sources
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the
@@ -139,6 +139,16 @@ boot:
 ## Configure: what each profile is for, and its privacy posture
 profiles:
 	@cat "$$($(NIX) build .#profiles --no-link --print-out-paths)"
+
+# The pinned source of every copyleft program the image ships, the scripts
+# that build those programs, a manifest and SHA256SUMS, in one directory to
+# keep beside a release; it is checked complete against
+# tools/nonos_sbom/beside.json. It fetches what target/src-cache lacks and
+# publishes nothing.
+SOURCES_OUT ?= target/copyleft-sources
+## Build: the pinned sources and build scripts of the copyleft programs, in SOURCES_OUT
+copyleft-sources:
+	@$(HOST_PY) tools/nonos-copyleft-sources $(SOURCES_OUT)
 
 ## Tools: the pinned toolchain of the flake, for work by hand
 shell:

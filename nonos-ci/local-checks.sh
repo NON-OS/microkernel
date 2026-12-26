@@ -154,6 +154,10 @@ step "fuzz target list" python3 nonos-ci/fuzz_targets.py --check
 # A source pinned in tools/nix/sources.txt, or a tool or flake input in
 # toolchain.txt, names its licence; one added without fails here.
 step "source licence columns" sh -c 'cd tools && python3 -m nonos_sbom.source_licences --columns'
+# Every copyleft part of beside.json reaches a recipe that pins it, and every
+# source those recipes fetch is pinned, so make copyleft-sources gathers the
+# whole set; this reads the tree alone and fetches nothing.
+step "copyleft source set" sh -c 'cd tools && python3 -m nonos_sbom.copyleft_sources --plan >/dev/null'
 # Checks of the static run that landings broke when only the release run
 # had them: a new admission of unsupported work, a test crate no lane runs,
 # a kernel pub fn whose last caller a change removed, and a README figure
