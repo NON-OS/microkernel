@@ -999,6 +999,102 @@
    "file": "target/linux-userland/fonts/LICENSE"
   },
   {
+   "path": "/linux/usr/share/licenses/python/SOURCE",
+   "file": "target/linux-userland/licenses/python/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/python/LICENSE",
+   "file": "target/linux-userland/licenses/python/LICENSE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/bzip2/SOURCE",
+   "file": "target/linux-userland/licenses/bzip2/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/bzip2/LICENSE",
+   "file": "target/linux-userland/licenses/bzip2/LICENSE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/xz/SOURCE",
+   "file": "target/linux-userland/licenses/xz/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/xz/COPYING",
+   "file": "target/linux-userland/licenses/xz/COPYING"
+  },
+  {
+   "path": "/linux/usr/share/licenses/xz/COPYING.0BSD",
+   "file": "target/linux-userland/licenses/xz/COPYING.0BSD"
+  },
+  {
+   "path": "/linux/usr/share/licenses/util-linux/SOURCE",
+   "file": "target/linux-userland/licenses/util-linux/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/util-linux/COPYING.BSD-3-Clause",
+   "file": "target/linux-userland/licenses/util-linux/COPYING.BSD-3-Clause"
+  },
+  {
+   "path": "/linux/usr/share/licenses/readline/SOURCE",
+   "file": "target/linux-userland/licenses/readline/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/readline/COPYING",
+   "file": "target/linux-userland/licenses/readline/COPYING"
+  },
+  {
+   "path": "/linux/usr/share/licenses/john/SOURCE",
+   "file": "target/linux-userland/licenses/john/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/john/LICENSE",
+   "file": "target/linux-userland/licenses/john/LICENSE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/make/SOURCE",
+   "file": "target/linux-userland/licenses/make/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/make/COPYING",
+   "file": "target/linux-userland/licenses/make/COPYING"
+  },
+  {
+   "path": "/linux/usr/share/licenses/nano/SOURCE",
+   "file": "target/linux-userland/licenses/nano/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/nano/COPYING",
+   "file": "target/linux-userland/licenses/nano/COPYING"
+  },
+  {
+   "path": "/linux/usr/share/licenses/perl/SOURCE",
+   "file": "target/linux-userland/licenses/perl/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/perl/Artistic",
+   "file": "target/linux-userland/licenses/perl/Artistic"
+  },
+  {
+   "path": "/linux/usr/share/licenses/perl/Copying",
+   "file": "target/linux-userland/licenses/perl/Copying"
+  },
+  {
+   "path": "/linux/usr/share/licenses/tcl/SOURCE",
+   "file": "target/linux-userland/licenses/tcl/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/tcl/license.terms",
+   "file": "target/linux-userland/licenses/tcl/license.terms"
+  },
+  {
+   "path": "/linux/usr/share/licenses/dejavu-fonts/SOURCE",
+   "file": "target/linux-userland/licenses/dejavu-fonts/SOURCE"
+  },
+  {
+   "path": "/linux/usr/share/licenses/dejavu-fonts/LICENSE",
+   "file": "target/linux-userland/licenses/dejavu-fonts/LICENSE"
+  },
+  {
    "path": "/linux/etc/passwd",
    "file": "userland/linux_userland/passwd"
   },

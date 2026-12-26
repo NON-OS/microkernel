@@ -20,10 +20,21 @@ tool or the loader builds could carry any licence at all. The bill lists
 every crate with the licence its manifest declares (licences.py); this
 holds each to the allow list: an OR needs one allowed side, an AND both.
 
-    python3 -m nonos_sbom.allowed BOM DENY_TOML
+A part that is never linked into NONOS code, a program the Linux
+personality runs, data it reads, firmware a card runs or a tool of the
+build machine, may instead be named in beside.json with the exact licence
+the bill gives it. A part not named there is refused, and so is one named
+there whose licence is no longer the one written beside its name. Each
+entry says where the image carries its licence text and the record of its
+source, and each such path must be one the store (tools/nix/store.json) or
+the firmware directory (tools/nix/firmware.json) carries.
+
+    python3 -m nonos_sbom.allowed BOM DENY_TOML [BESIDE STORE_JSON FIRMWARE_JSON]
 """
 
+import fnmatch
 import json
+import os
 import re
 import sys
 import tomllib
@@ -84,8 +95,18 @@ def allowed(expr, allow):
     return v
 
 
-def refused(bom, allow):
-    """name version: expression, for each component whose licence is not allowed."""
+def beside_entry(component, beside):
+    """The entry of beside.json that names this component, by name and type, or None."""
+    for e in beside:
+        if fnmatch.fnmatchcase(component["name"], e["name"]) and component.get("type") == e["type"]:
+            return e
+    return None
+
+
+def refused(bom, allow, beside=(), used=None):
+    """name version: expression, for each component whose licence is not
+    allowed and that beside.json does not name with that very licence. The
+    entries that named one are added to `used`."""
     out = []
     for c in bom.get("components", []):
         for lic in c.get("licenses", []):
@@ -95,24 +116,75 @@ def refused(bom, allow):
             except ExprError as e:
                 out.append(f"{c['name']} {c.get('version', '')}: {e}")
                 continue
-            if not ok:
+            if ok:
+                continue
+            entry = beside_entry(c, beside)
+            if entry is None:
                 out.append(f"{c['name']} {c.get('version', '')}: {expr}")
+            elif entry["licence"] != expr:
+                out.append(f"{c['name']} {c.get('version', '')}: {expr}, and beside.json names it under "
+                           f"{entry['licence']}: read its terms again")
+            elif used is not None:
+                used.add(id(entry))
     return sorted(set(out))
 
 
+KINDS = {"program", "data", "firmware", "build tool", "not in the image"}
+
+
+def carried(store, firmware):
+    """Every path the image carries: the store's, and the firmware directory's on the boot medium."""
+    paths = {e["path"] for g in store.values() if isinstance(g, list) for e in g}
+    return paths | {f"EFI/nonos/firmware/mediatek/{os.path.basename(f['path'])}" for f in firmware["files"]}
+
+
+def beside_problems(beside, store, firmware, used):
+    """What is wrong with beside.json itself: an entry with no reason or of
+    no known kind, a part in the image whose licence text or source record
+    the image does not carry, a part not in the image that names one, and an
+    entry the bill no longer needs."""
+    out, paths = [], carried(store, firmware)
+    for e in beside:
+        who = f"beside.json {e['name']} ({e['type']})"
+        if e.get("kind") not in KINDS:
+            out.append(f"{who}: kind {e.get('kind')!r} is not one of {sorted(KINDS)}")
+        if not e.get("why", "").strip():
+            out.append(f"{who}: no reason it may ship beside AGPL code")
+        inside = e.get("kind") in ("program", "data", "firmware")
+        if inside and not e["text"] and not e.get("no_text", "").strip():
+            out.append(f"{who}: in the image, and names neither its licence text nor why it needs none")
+        if not inside and (e["text"] or e["source"] or e.get("ships")):
+            out.append(f"{who}: not in the image, yet names a place in it")
+        for path in e["text"] + ([e["source"]] if e["source"] else []):
+            if path not in paths:
+                out.append(f"{who}: {path} is not a path the image carries")
+        if id(e) not in used:
+            out.append(f"{who}: names no part the bill refuses under deny.toml; take it out")
+    return out
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def main(argv):
-    if len(argv) != 3:
+    if len(argv) not in (3, 6):
         sys.exit(__doc__)
-    with open(argv[1], encoding="utf-8") as f:
-        bom = json.load(f)
+    bom = load(argv[1])
     with open(argv[2], "rb") as f:
         allow = set(tomllib.load(f).get("licenses", {}).get("allow", []))
-    bad = refused(bom, allow)
+    beside, used = (load(argv[3])["parts"], set()) if len(argv) == 6 else ([], set())
+    bad = refused(bom, allow, beside, used)
     for line in bad:
         print(f"licence not allowed by deny.toml: {line}")
-    if bad:
+    problems = beside_problems(beside, load(argv[4]), load(argv[5]), used) if beside else []
+    for line in problems:
+        print(line)
+    if bad or problems:
         return 1
-    print(f"ok every licence in the bill of materials is one deny.toml allows ({len(allow)} allowed)")
+    print(f"ok every licence in the bill of materials is one deny.toml allows ({len(allow)} allowed), "
+          f"or one beside.json names for a part never linked into NONOS code ({len(beside)} entries)")
     return 0
 
 

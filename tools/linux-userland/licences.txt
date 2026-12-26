@@ -1,0 +1,21 @@
+# The licence text of each source a shipped Linux program is built from that
+# the bill of materials holds to the beside list (tools/nonos_sbom/beside.json)
+# rather than deny.toml. One line per source: the recipe, the file it makes
+# that the store carries, the pin in tools/nix/sources.txt, and each licence
+# file as the tarball holds it under its top directory. After the recipe,
+# tools/nonos-linux-userland-build copies those files to licenses/PIN/ beside
+# what it built, with licenses/PIN/SOURCE naming the URL and sha256 of the
+# source, and the store carries them at /linux/usr/share/licenses/PIN/
+# (userland/linux_userland/Userland.mk). A file the tarball no longer holds
+# stops the build.
+python  python3  python      LICENSE
+python  python3  bzip2       LICENSE
+python  python3  xz          COPYING COPYING.0BSD
+python  python3  util-linux  Documentation/licenses/COPYING.BSD-3-Clause
+python  python3  readline    COPYING
+john    john     john        doc/LICENSE
+make    make     make        COPYING
+nano    nano     nano        COPYING
+perl    perl     perl        Artistic Copying
+tclsh   tclsh    tcl         license.terms
+fonts   fonts/DejaVuSans.ttf  dejavu-fonts  LICENSE

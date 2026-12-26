@@ -9,7 +9,7 @@
 LINUX_USERLAND_DIR := userland/linux_userland
 LINUX_USERLAND_OUT := $(TARGET_DIR)/linux-userland
 LINUX_USERLAND_TOOLS := tools/nonos-linux-userland-build tools/nonos-zig
-LINUX_USERLAND_RECIPE = tools/linux-userland/$(1).sh
+LINUX_USERLAND_RECIPE = tools/linux-userland/$(1).sh tools/linux-userland/licences.txt
 LINUX_USERLAND_TERMINAL := tools/linux-userland/lib/terminal.sh
 
 $(LINUX_USERLAND_OUT)/lua: $(call LINUX_USERLAND_RECIPE,lua)
@@ -222,6 +222,19 @@ $(addprefix $(LINUX_USERLAND_OUT)/fonts/,$(filter-out DejaVuSans.ttf,$(LINUX_USE
 LINUX_USERLAND_STORE_DEPS += $(addprefix $(LINUX_USERLAND_OUT)/fonts/,$(LINUX_USERLAND_FONTS))
 LINUX_USERLAND_STORE_ENTRIES += $(foreach f,$(LINUX_USERLAND_FONTS),\
 	--entry /linux/usr/share/fonts/dejavu/$(f)=$(LINUX_USERLAND_OUT)/fonts/$(f))
+
+# The licence texts of the sources a program is built from that the bill of
+# materials holds to its beside list, each with the URL and sha256 of the
+# source (tools/linux-userland/licences.txt), where /usr/share/licenses puts
+# them: one directory per source, made by the program that links it.
+LINUX_USERLAND_LICENCE_LINES := $(shell awk '!/^\#/ && NF >= 4 { s = $$2 ":" $$3 ":SOURCE"; for (i = 4; i <= NF; i++) { n = split($$i, p, "/"); s = s "," p[n] } print s }' tools/linux-userland/licences.txt)
+define LINUX_USERLAND_LICENCE
+$(foreach f,$(subst $(_boot_comma), ,$(3)),$$(LINUX_USERLAND_OUT)/licenses/$(2)/$(f)): $$(LINUX_USERLAND_OUT)/$(1)
+	@test -f $$@
+LINUX_USERLAND_STORE_DEPS += $(foreach f,$(subst $(_boot_comma), ,$(3)),$$(LINUX_USERLAND_OUT)/licenses/$(2)/$(f))
+LINUX_USERLAND_STORE_ENTRIES += $(foreach f,$(subst $(_boot_comma), ,$(3)),--entry /linux/usr/share/licenses/$(2)/$(f)=$$(LINUX_USERLAND_OUT)/licenses/$(2)/$(f))
+endef
+$(foreach l,$(LINUX_USERLAND_LICENCE_LINES),$(eval $(call LINUX_USERLAND_LICENCE,$(word 1,$(subst :, ,$(l))),$(word 2,$(subst :, ,$(l))),$(word 3,$(subst :, ,$(l))))))
 
 # Who the guest is. Every guest runs as uid 0, and a program that asks for its
 # home by uid (John, through getpwuid, before HOME) needs the answer here:

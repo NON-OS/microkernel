@@ -1,0 +1,113 @@
+{
+ "about": "The parts of the bill of materials that are not linked into the AGPL kernel or capsules and so stay out of deny.toml: programs the Linux personality runs as separate processes, data they read, firmware a network card runs, and tools that run only on the build machine. Each is held to the exact licence the bill names; a part listed here whose licence changes is refused until this entry is read again. text and source are where the image carries the licence and the record of the source (tools/linux-userland/licences.txt).",
+ "parts": [
+  {
+   "name": "python", "type": "library", "licence": "PSF-2.0 AND 0BSD", "kind": "program",
+   "ships": "/linux/usr/bin/python3",
+   "why": "A separate program the Linux personality runs; it reaches NONOS code only through system calls, never by linking. PSF-2.0 asks for its licence beside the copy.",
+   "text": ["/linux/usr/share/licenses/python/LICENSE"], "source": "/linux/usr/share/licenses/python/SOURCE"
+  },
+  {
+   "name": "bzip2", "type": "library", "licence": "bzip2-1.0.6", "kind": "program",
+   "ships": "/linux/usr/bin/python3",
+   "why": "Linked into python3 alone (_bz2), a separate program. A BSD-style licence that asks for its notice beside the binary.",
+   "text": ["/linux/usr/share/licenses/bzip2/LICENSE"], "source": "/linux/usr/share/licenses/bzip2/SOURCE"
+  },
+  {
+   "name": "xz", "type": "library", "licence": "0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later", "kind": "program",
+   "ships": "/linux/usr/bin/python3",
+   "why": "Only liblzma, which is 0BSD, is linked, into python3 alone (_lzma); the LGPL and GPL parts of the tarball are build scripts and tools no image carries.",
+   "text": ["/linux/usr/share/licenses/xz/COPYING", "/linux/usr/share/licenses/xz/COPYING.0BSD"], "source": "/linux/usr/share/licenses/xz/SOURCE"
+  },
+  {
+   "name": "util-linux", "type": "library", "licence": "GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND MIT AND ISC AND GPL-2.0-only AND GPL-1.0-or-later AND GPL-3.0-or-later AND EUPL-1.2 AND BSD-4-Clause-UC", "kind": "program",
+   "ships": "/linux/usr/bin/python3",
+   "why": "Only libuuid, which is BSD-3-Clause, is built (--disable-all-programs --enable-libuuid) and linked into python3 alone (_uuid); no other part of util-linux is in the image.",
+   "text": ["/linux/usr/share/licenses/util-linux/COPYING.BSD-3-Clause"], "source": "/linux/usr/share/licenses/util-linux/SOURCE"
+  },
+  {
+   "name": "readline", "type": "library", "licence": "GPL-3.0-or-later", "kind": "program",
+   "ships": "/linux/usr/bin/python3 /linux/usr/bin/sqlite3",
+   "why": "Linked into python3 and sqlite3, separate programs, so each of those binaries is conveyed under GPL-3.0-or-later as a whole; PSF-2.0 and SQLite's public domain both allow that. Nothing of NONOS is linked with them.",
+   "text": ["/linux/usr/share/licenses/readline/COPYING"], "source": "/linux/usr/share/licenses/readline/SOURCE"
+  },
+  {
+   "name": "sqlite", "type": "library", "licence": "blessing", "kind": "program",
+   "ships": "/linux/usr/bin/sqlite3 /linux/usr/bin/python3",
+   "why": "Public domain; the blessing in sqlite3.c asks for no notice. Linked into sqlite3 and python3 (_sqlite3), separate programs.",
+   "text": [], "no_text": "public domain: no licence text to carry", "source": ""
+  },
+  {
+   "name": "john", "type": "library", "licence": "GPL-2.0-or-later", "kind": "program",
+   "ships": "/linux/usr/bin/john",
+   "why": "A separate program the Linux personality runs; under the GPL, aggregation beside other programs on one medium does not extend it to them.",
+   "text": ["/linux/usr/share/licenses/john/LICENSE"], "source": "/linux/usr/share/licenses/john/SOURCE"
+  },
+  {
+   "name": "make", "type": "library", "licence": "GPL-3.0-or-later", "kind": "program",
+   "ships": "/linux/usr/bin/make",
+   "why": "A separate program the Linux personality runs; aggregation beside other programs does not extend the GPL to them.",
+   "text": ["/linux/usr/share/licenses/make/COPYING"], "source": "/linux/usr/share/licenses/make/SOURCE"
+  },
+  {
+   "name": "nano", "type": "library", "licence": "GPL-3.0-or-later", "kind": "program",
+   "ships": "/linux/usr/bin/nano",
+   "why": "A separate program the Linux personality runs; aggregation beside other programs does not extend the GPL to them.",
+   "text": ["/linux/usr/share/licenses/nano/COPYING"], "source": "/linux/usr/share/licenses/nano/SOURCE"
+  },
+  {
+   "name": "perl", "type": "library", "licence": "Artistic-1.0-Perl OR GPL-1.0-or-later", "kind": "program",
+   "ships": "/linux/usr/bin/perl",
+   "why": "A separate program the Linux personality runs, conveyed under either licence; both texts ship.",
+   "text": ["/linux/usr/share/licenses/perl/Artistic", "/linux/usr/share/licenses/perl/Copying"], "source": "/linux/usr/share/licenses/perl/SOURCE"
+  },
+  {
+   "name": "tcl", "type": "library", "licence": "TCL", "kind": "program",
+   "ships": "/linux/usr/bin/tclsh",
+   "why": "A separate program the Linux personality runs. A BSD-style licence that asks for its notice beside the copy.",
+   "text": ["/linux/usr/share/licenses/tcl/license.terms"], "source": "/linux/usr/share/licenses/tcl/SOURCE"
+  },
+  {
+   "name": "dejavu-fonts", "type": "library", "licence": "Bitstream-Vera", "kind": "data",
+   "ships": "/linux/usr/share/fonts/dejavu",
+   "why": "Font files Linux window programs read; data, never linked or run. The licence allows redistribution with its notice.",
+   "text": ["/linux/usr/share/fonts/dejavu/LICENSE", "/linux/usr/share/licenses/dejavu-fonts/LICENSE"], "source": "/linux/usr/share/licenses/dejavu-fonts/SOURCE"
+  },
+  {
+   "name": "linux-firmware/LICENSES/LICENCE.mediatek", "type": "file", "licence": "LICENCE.mediatek", "kind": "firmware",
+   "ships": "EFI/nonos/firmware/mediatek",
+   "why": "The licence file of the MediaTek firmware itself, carried beside it.",
+   "text": ["EFI/nonos/firmware/mediatek/LICENCE.mediatek"], "source": ""
+  },
+  {
+   "name": "linux-firmware/mediatek/*", "type": "firmware", "licence": "LICENCE.mediatek", "kind": "firmware",
+   "ships": "EFI/nonos/firmware/mediatek",
+   "why": "Code the Wi-Fi and Bluetooth card runs on its own processor, loaded as data; the licence allows redistribution in binary form, unmodified, with its notice, which ships beside it. There is no source to offer.",
+   "text": ["EFI/nonos/firmware/mediatek/LICENCE.mediatek"], "source": ""
+  },
+  {
+   "name": "freetype", "type": "library", "licence": "FTL OR GPL-2.0-or-later", "kind": "not in the image",
+   "ships": "",
+   "why": "Pinned for the foot recipe (tools/linux-userland/foot.sh), which neither the flake nor the make build runs; no file of the image is built from it.",
+   "text": [], "source": ""
+  },
+  {
+   "name": "python", "type": "application", "licence": "PSF-2.0 AND 0BSD", "kind": "build tool",
+   "ships": "",
+   "why": "The Python of the build machine, which runs the build scripts; nothing of it is in the image.",
+   "text": [], "source": ""
+  },
+  {
+   "name": "cmake-linux-*", "type": "application", "licence": "BSD-3-Clause AND BSD-2-Clause AND 0BSD AND MIT AND curl", "kind": "build tool",
+   "ships": "",
+   "why": "Configures the llama.cpp build on the build machine; nothing of it is in the image.",
+   "text": [], "source": ""
+  },
+  {
+   "name": "zig-*", "type": "application", "licence": "MIT AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND LGPL-2.1-or-later AND ZPL-2.1", "kind": "build tool",
+   "ships": "",
+   "why": "The C compiler of the Linux programs. It runs on the build machine; the only part of it a program links is musl's libc and compiler-rt, both MIT, and the LGPL glibc and ZPL MinGW parts serve targets NONOS never builds.",
+   "text": [], "source": ""
+  }
+ ]
+}

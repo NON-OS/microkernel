@@ -66,6 +66,7 @@ in
     (at "tools/nonos-linux-userland-build")
     (at "tools/nonos-zig")
     (at "tools/linux-userland/${name}.sh")
+    (at "tools/linux-userland/licences.txt")
   ] ++ map at files));
   inherit root;
 }

@@ -90,3 +90,20 @@ if [ ! -f "$recipe" ]; then
 	exit 1
 fi
 . "$recipe"
+
+# The licence texts tools/linux-userland/licences.txt names for this recipe,
+# each from the pinned tarball, with the source it came from beside them.
+awk -v r="$program" '$1 == r && !/^#/ { $1 = $2 = ""; print }' "$root/tools/linux-userland/licences.txt" |
+	while read -r pin members; do
+		tarball=$(fetch "$pin")
+		mkdir -p "$out/licenses/$pin"
+		for m in $members; do
+			path=$(tar -tf "$tarball" | awk -v m="$m" '{ p = $0; sub(/^[^\/]*\//, "", p) } p == m { print; exit }')
+			if [ -z "$path" ]; then
+				echo "nonos-linux-userland-build: $pin no longer holds $m" >&3
+				exit 1
+			fi
+			tar -xOf "$tarball" "$path" >"$out/licenses/$pin/$(basename "$m")"
+		done
+		awk -v n="$pin" '$1 == n { print $1, $2, $3 }' "$root/tools/nix/sources.txt" >"$out/licenses/$pin/SOURCE"
+	done
