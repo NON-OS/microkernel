@@ -18,12 +18,12 @@ The sealed image still traces back to the source. The last check of the seal reb
 | git dependencies | STARKs by the flake input, every other one by tree hash in [git-sources.json](../../tools/nix/git-sources.json), the Dart VM sources by tree hash in [dart-sources.json](../../tools/nix/dart-sources.json), and the .NET NativeAOT packages by sha256 in [dotnet-sources.json](../../tools/nix/dotnet-sources.json) |
 | C sources and the Zig, CMake and llama.cpp releases | name, URL and hash in [sources.txt](../../tools/nix/sources.txt), 59 entries: a sha256 for each tarball, a commit and Nix tree hash for llama.cpp |
 | Python, Zig, CMake, Go, clang and Swift from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:79-84`](../../tools/nix/pins.nix#L79-L84 "assert")) |
-| the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:602-604`](../../tools/nix/checks.nix#L602-L604 "rustSrcLock")) |
+| the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:605-607`](../../tools/nix/checks.nix#L605-L607 "rustSrcLock")) |
 | the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:595-598`](../../tools/nix/checks.nix#L595-L598 "busybox")) |
 | GitHub Actions | each action by commit hash, such as `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | the devcontainer | the Debian base image by digest, and Nix 2.34.6 by the sha256 of its installer (`NIX_INSTALLER_SHA256`, `.devcontainer/Dockerfile:6-27`) |
 
-Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:554-556`](../../tools/nix/checks.nix#L554-L556 "starks")).
+Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:557-559`](../../tools/nix/checks.nix#L557-L559 "starks")).
 
 ## How the build keeps the host out
 
