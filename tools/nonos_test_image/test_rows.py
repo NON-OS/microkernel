@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import nonos_test_image as ti  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
-from nonos_test_image.rows import (BETWEEN, CONSOLE, RegistryError, Row, bodies, load, plan, scoped,  # noqa: E402
+from nonos_test_image.rows import (BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, load, plan, scoped,  # noqa: E402
                                    split, unlisted)
 
 PRELUDE = ["until:x:60", "key:ret", "key:ctrl+alt+t", "wait:3", CONSOLE, "wait:5"]
@@ -282,6 +282,43 @@ def stick(tools=True, tail=b""):
         + (128).to_bytes(4, "little") + bytes(4)
     entries = bytes(128) + ((TOOLS if tools else b"\x01" * 16) + bytes(112)) + bytes(256)
     return bytes(512) + head + bytes(512 - len(head)) + entries + tail
+
+
+WALK = (ROOT / "userland/nonos_musl/test/libc-test.steps").read_text()
+STEPS = [l.strip() for l in WALK.splitlines() if l.strip() and not l.strip().startswith("#")]
+# How lane-coherence walked setup before: fixed waits, Enter on each screen
+# and no passphrase, so the lock screen opened the mode and the mode sent it back.
+BLIND = ["until:Capsules spawned:1800", "until:[SPLASH] stepped aside:900", "wait:6", "key:ret", "type:user",
+         "key:ret"] + ["key:ret", "wait:6"] * 10 + ["key:esc", "shot:desktop", "key:ctrl+alt+t"]
+
+
+class Setup(unittest.TestCase):
+    def test_the_shared_walk_waits_for_every_screen(self):
+        self.assertIsNone(blind_setup(STEPS))
+
+    def test_a_blind_walk_is_refused(self):
+        self.assertIn("never waits for '[SETUP] screen 2 of 14: time zone'", blind_setup(BLIND))
+
+    def test_a_walk_that_skips_a_screen_line_is_refused(self):
+        gone = [s for s in STEPS if "screen 9 of 14" not in s]
+        self.assertIn("never waits for '[SETUP] screen 9 of 14: privacy'", blind_setup(gone))
+
+    def test_a_walk_with_no_passphrase_is_refused(self):
+        lock = STEPS.index("then:[SETUP] screen 5 of 14: lock:300")
+        mode = STEPS.index("then:[SETUP] screen 6 of 14: mode:300")
+        once = STEPS[:lock + 1] + ["type:libctest1", "key:ret"] + STEPS[mode:]
+        self.assertEqual(blind_setup(once), "it types no passphrase twice on the lock screen")
+
+    def test_a_row_that_only_waits_or_never_reaches_the_desktop_is_not_held_to_it(self):
+        self.assertIsNone(blind_setup(["until:[SETUP-WIZARD] capsule spawned:1800", "wait:10", "shot:desktop"]))
+        self.assertIsNone(blind_setup(["until:[SETUP] keyboard held:1800", "keydown:ret", "key:ret",
+                                       "then:[SETUP] screen 3 of 14: name:120"]))
+
+    def test_the_registry_refuses_a_blind_row(self):
+        files = dict(FILES, **{"u/a.steps": "\n".join(BLIND) + "\n"})
+        d, reg = tree(files, REG)
+        with self.assertRaisesRegex(RegistryError, "row a: u/a.steps walks setup blind"):
+            load(d, reg)
 
 
 class Stamp(unittest.TestCase):
