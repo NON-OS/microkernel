@@ -27,7 +27,7 @@ const MAX_BYTES_PER_DRAIN: u32 = 16;
 
 /// Empty the controller's output buffer, at most MAX_BYTES_PER_DRAIN bytes,
 /// routing each by its AUXDATA bit: keyboard bytes are decoded and posted,
-/// aux bytes assembled into mouse packets.
+/// aux bytes assembled into mouse packets. Returns how many were read.
 pub fn drain(
     grant_id: u64,
     drainer: &mut Drainer,
@@ -35,14 +35,14 @@ pub fn drain(
     mouse: &mut MouseParser,
     mouse_ring: &mut MouseRing,
     aux_enabled: bool,
-) {
+) -> u32 {
     // The packet assembler's clock, read once per drain: the bytes of one
     // drain arrived back to back.
     let mut now_ms = None;
-    for _ in 0..MAX_BYTES_PER_DRAIN {
-        let Some(status) = read_port(grant_id, STATUS_OFFSET) else { return };
+    for read in 0..MAX_BYTES_PER_DRAIN {
+        let Some(status) = read_port(grant_id, STATUS_OFFSET) else { return read };
         if status & STATUS_OUTPUT_FULL == 0 {
-            return;
+            return read;
         }
         if status & STATUS_PARITY != 0 {
             counters.parity_errors = counters.parity_errors.wrapping_add(1);
@@ -50,7 +50,7 @@ pub fn drain(
         if status & STATUS_TIMEOUT != 0 {
             counters.timeout_errors = counters.timeout_errors.wrapping_add(1);
         }
-        let Some(byte) = read_port(grant_id, DATA_OFFSET) else { return };
+        let Some(byte) = read_port(grant_id, DATA_OFFSET) else { return read };
         if status & STATUS_AUX_DATA == 0 {
             absorb(drainer, counters, byte);
         } else if aux_enabled {
@@ -62,4 +62,5 @@ pub fn drain(
             mouse.absorb(byte, now, mouse_ring);
         }
     }
+    MAX_BYTES_PER_DRAIN
 }

@@ -16,6 +16,7 @@
 use crate::mouse::{MouseDrops, MouseParser, MouseRing};
 use crate::poll::{Counters, Drainer};
 use crate::server::reinits::Reinits;
+use crate::server::unheard::Unheard;
 use crate::setup::Driver;
 
 pub struct Context {
@@ -26,6 +27,8 @@ pub struct Context {
     pub mouse_ring: MouseRing,
     /// Mouse events dropped on the way to the system, and the run of them.
     pub mouse_drops: MouseDrops,
+    /// Whether bytes come with no interrupt to say so.
+    pub unheard: Unheard,
     pub last_kbd_seq: u64,
     pub last_aux_seq: u64,
     /// The lock LEDs as last sent to the keyboard; None before the first.
@@ -44,6 +47,7 @@ impl Context {
             mouse,
             mouse_ring: MouseRing::new(),
             mouse_drops: MouseDrops::new(),
+            unheard: Unheard::default(),
             last_kbd_seq: 0,
             last_aux_seq: 0,
             leds_sent: None,

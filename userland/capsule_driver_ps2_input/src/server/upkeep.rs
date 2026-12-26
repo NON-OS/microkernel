@@ -34,7 +34,7 @@ pub fn sync_leds(ctx: &mut Context) {
     ctx.drainer.reply = None;
     let grant = ctx.driver.pio_grant_id;
     let _ = set_leds(grant, want, || {
-        drain_ports(ctx);
+        let _ = drain_ports(ctx);
         ctx.drainer.reply.take()
     });
 }

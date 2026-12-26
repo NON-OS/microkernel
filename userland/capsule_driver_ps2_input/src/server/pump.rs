@@ -25,13 +25,14 @@ pub fn pump(ctx: &mut Context, prev_buttons: &mut u8) {
     let kbd = poll_seq(ctx.driver.irq_grant_id);
     let aux = poll_seq(ctx.driver.aux_irq_grant_id);
     let fired = kbd != ctx.last_kbd_seq || aux != ctx.last_aux_seq;
-    drain_ports(ctx);
+    let read = drain_ports(ctx);
+    ctx.unheard.pass(read, fired);
     ctx.last_kbd_seq = kbd;
     ctx.last_aux_seq = aux;
     if fired {
         let _ = mk_irq_ack(ctx.driver.irq_grant_id);
         let _ = mk_irq_ack(ctx.driver.aux_irq_grant_id);
-        drain_ports(ctx);
+        let _ = drain_ports(ctx);
     }
     // Packets the driver's own queue had no room for are dropped mouse
     // input too, counted where the queue counts them.
@@ -48,7 +49,7 @@ pub fn pump(ctx: &mut Context, prev_buttons: &mut u8) {
 // masked edge is dropped, not latched: sweep the output buffer
 // again after the unmask so that byte cannot sit in the i8042
 // holding the line high with no further edge to wake us.
-pub(super) fn drain_ports(ctx: &mut Context) {
+pub(super) fn drain_ports(ctx: &mut Context) -> u32 {
     drain(
         ctx.driver.pio_grant_id,
         &mut ctx.drainer,
@@ -56,5 +57,5 @@ pub(super) fn drain_ports(ctx: &mut Context) {
         &mut ctx.mouse,
         &mut ctx.mouse_ring,
         ctx.driver.mouse_enabled,
-    );
+    )
 }
