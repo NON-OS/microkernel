@@ -284,6 +284,13 @@ class Run(unittest.TestCase):
         self.assertEqual([r["status"] for r in recs], ["pass", "skipped"])
         self.assertIn("the kernel stopped: [FATAL] IOMMU: refused", recs[1]["reason"])
 
+    def test_a_row_that_waited_for_the_stop_from_the_whole_boot_keeps_its_verdict(self):
+        for wait in ("until", "logged"):
+            m = Machine(self.serial, prints={"key:bad": "[FATAL] kernel not read\n"})
+            recs = self.run_rows(f"[a]\nkey:bad\n{wait}:[FATAL] kernel not read:2\n[b]\nsay:x\n", m)
+            self.assertEqual([r["status"] for r in recs], ["pass", "skipped"], wait)
+            open(self.serial, "w").close()
+
     def test_an_expect_that_fails_on_a_gone_machine_is_an_error_not_a_fail(self):
         m = Machine(self.serial, kill={"key:crash"})
         recs = self.run_rows("[a]\nkey:crash\nexpect:never:2\n[b]\nkey:y\n", m)

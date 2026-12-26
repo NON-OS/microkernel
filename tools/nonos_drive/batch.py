@@ -431,7 +431,7 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
             if death:
                 gone = f"the kernel stopped: {death}"
                 wanted = any(text_and_secs(s.partition(":")[2], "expect", EXPECT_SECS)[0] in death
-                             for s in row.steps if s.startswith("expect:"))
+                             for s in row.steps if s.startswith(("expect:", "until:", "logged:")))
                 if not wanted:
                     reason = f"the machine is gone: {gone}" + (f"; the step: {reason}" if reason else "")
                     status, failed = "error", len(row.steps) - 1 if failed is None else failed
