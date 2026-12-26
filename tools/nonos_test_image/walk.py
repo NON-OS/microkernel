@@ -29,6 +29,31 @@ from .rows import bodies, lead
 
 RETRIES = 1
 PRELUDE = "prelude"
+# How much of the machine's own output a row with no machine shows.
+OUTPUT_LINES = 40
+
+
+def machine_output(folder):
+    """The last lines QEMU wrote (qemu.log) and the serial console printed
+    (serial.log) in a boot's folder, each "(empty)" when it holds nothing
+    and "(none)" when there is no such file: why a machine never came up is
+    in them, and a row that says only that it did not is no result."""
+    out = {}
+    for name in ("qemu.log", "serial.log"):
+        try:
+            text = (Path(folder) / name).read_text(errors="replace")
+        except OSError:
+            out[name] = ["(none)"]
+            continue
+        lines = [l.rstrip() for l in text.splitlines() if l.strip()]
+        out[name] = lines[-OUTPUT_LINES:] or ["(empty)"]
+    return out
+
+
+def no_machine(why, output):
+    """The reason of a row whose machine never came up, ending with the last
+    line QEMU wrote."""
+    return f"{why}; QEMU last said: {output['qemu.log'][-1]}; serial: {output['serial.log'][-1]}"
 
 
 def prelude(q, steps, folder, serial, step):
@@ -73,7 +98,7 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
         done.append(rec)
 
     for boot in boots:
-        pending, why = list(boot.rows), ""
+        pending, why, output = list(boot.rows), "", None
         for _ in range(retries + 1):
             if not pending:
                 break
@@ -84,7 +109,9 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
                 q, serial, close = open_boot(boot, n, folder)
             except Exception as e:  # the machine never came up: the next boot may
                 why = f"no machine came up: {type(e).__name__}: {e}"
+                output = machine_output(folder)
                 continue
+            output = None
             try:
                 with open(folder / "evidence.jsonl", "w") as ev:
                     if any(r.body for r in pending):
@@ -126,6 +153,13 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
                 else:
                     record(final(rec, n))
         for r in pending:
+            if output is not None:
+                # No machine came up for its last boot: an error of the run,
+                # with what the machine itself printed, never a row skipped.
+                record(final({"row": r.id, "title": "", "status": "error", "reason": no_machine(why, output),
+                              "machine_output": output, "failed_step": None,
+                              "steps": len(r.body or r.prelude), "files": []}, n))
+                continue
             record(final({"row": r.id, "title": "", "status": "skipped", "reason": why or "not run",
                           "failed_step": None, "steps": len(r.body or r.prelude), "files": []}, n))
     return done

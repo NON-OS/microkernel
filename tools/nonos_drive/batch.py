@@ -354,7 +354,7 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
     dir, serial)` for nonos-drive's steps, `dir` the Path of the row's
     folder, writing one record per row to the open file `evidence` as it
     ends. `dead` says why there is no machine at all: every row is then
-    skipped. `alive(q)` is None while the machine runs, else why it is gone.
+    an error, with that reason. `alive(q)` is None while the machine runs, else why it is gone.
     Returns the records; RowsError, before any row runs, when a row's folder
     already holds files."""
     full = [r.id for r in rows if (Path(out) / r.id).is_dir() and any((Path(out) / r.id).iterdir())]
@@ -366,7 +366,10 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
         rowdir.mkdir(parents=True, exist_ok=True)
         start, t0 = size(serial), clock()
         status, failed, reason = "pass", None, ""
-        if gone:
+        if gone and dead is not None and gone == dead:
+            # No machine ever came up: an error of the run, not a row skipped.
+            status, reason = "error", f"not run: no machine came up ({dead})"
+        elif gone:
             status, reason = "skipped", f"not run: the machine was gone ({gone})"
         else:
             absent, tools = [], tools_of(row.steps)
