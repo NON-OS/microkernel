@@ -21,6 +21,14 @@ enum { T_THREADS = 1, T_FILLS = 2 };
 extern const char *t_skips[][2], *t_known[][2];
 extern volatile int t_status;
 
+/* Why the case `name` is known to fail on NONOS (build-libc-test.sh), or 0. */
+static const char *known_why(const char *name)
+{
+	for (int i = 0; t_known[i][0]; i++)
+		if (!strcmp(t_known[i][0], name)) return t_known[i][1];
+	return 0;
+}
+
 #include "runner_stubs.h"
 
 /* Another suite linked around this runner (libcxx-test) keeps its own place. */
@@ -97,6 +105,20 @@ int main(int argc, char **argv)
 		for (int r2 = 0; r2 < RLIM_NLIMITS; r2++) setrlimit(r2, &saved[r2]);
 		if (r == -2) { counts[C_CRASH]++; record("CRASH %s (its thread died)\n", t_table[i].name); }
 		else if (r < 0) { counts[C_TIMEOUT]++; record("FAIL %s (timed out after %d s)\n", t_table[i].name, TEST_SECONDS); }
+		else if (known_why(t_table[i].name)) {
+			/* A known failure is counted apart; one that passes is a
+			 * failure of the list, which then names a case that no
+			 * longer fails. */
+			if (r == 0 && t_status == 0) {
+				counts[C_FAIL]++;
+				record("FAIL %s (passed, but the known list says it fails: take it off the list)\n",
+					t_table[i].name);
+			} else {
+				counts[C_KNOWN]++;
+				record("XFAIL %s (status %d): %s\n", t_table[i].name, r ? r : t_status,
+					known_why(t_table[i].name));
+			}
+		}
 		else if (r == 0 && t_status == 0) { counts[C_PASS]++; record("PASS %s\n", t_table[i].name); }
 		else { counts[C_FAIL]++; record("FAIL %s (status %d)\n", t_table[i].name, r ? r : t_status); }
 		if (i + 1 < n && ((t_table[i].flags & T_FILLS) || lost_standard_streams())) {
@@ -105,8 +127,8 @@ int main(int argc, char **argv)
 			return 0;
 		}
 	}
-	record("SUMMARY total %d pass %d fail %d crash %d timeout %d skip %d\n", n + skip,
-		counts[C_PASS], counts[C_FAIL], counts[C_CRASH], counts[C_TIMEOUT], skip);
+	record("SUMMARY total %d pass %d fail %d known %d crash %d timeout %d skip %d\n", n + skip,
+		counts[C_PASS], counts[C_FAIL], counts[C_KNOWN], counts[C_CRASH], counts[C_TIMEOUT], skip);
 	mark(n, 'd');
 	close(at_fd);
 	close(open(DONE_FILE, O_WRONLY | O_CREAT, 0644));

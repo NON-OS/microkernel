@@ -29,7 +29,9 @@ from typing import NamedTuple
 # is a prediction until a booted run shows it.
 PREFIX = (r"^(?:\[serial\]\s*)?(?:\[(?:libc-test|libcxx-test|zig-std|lua-test|ruby-test|perl-test|php-test|ocaml-test"
           r"|java-test|erlang-test|elixir-test|haskell-test|r-test|swift-embedded-test|cc-test|rustc-test|go-std|cpython|regrtest)\]\s*)?")
-VERDICT = re.compile(PREFIX + r"(PASS|FAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
+# XFAIL is a case libc-test knows to fail on NONOS, failing for the reason
+# its list states (userland/nonos_musl/test/build-libc-test.sh): kind "known".
+VERDICT = re.compile(PREFIX + r"(PASS|FAIL|XFAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
 # The regrtest runner of CPython (userland/nonos_cpython/nonos_regrtest.py): one
 # RESULT line a module. NO_TESTS is a skip; ENV_CHANGED, INTERRUPTED and
 # ERROR are failures of their own name; HUNG is a timeout.
@@ -37,11 +39,12 @@ RESULT = re.compile(PREFIX + r"RESULT (\S+) (PASS|FAIL|SKIP|ENV_CHANGED|NO_TESTS
 RESULT_KIND = {"NO_TESTS": "skip", "HUNG": "timeout"}
 STARTED = re.compile(PREFIX + r"RUN \d+ (\S+)\s*$")
 # go-std ends its SUMMARY with the batch it ran: "(batch K)".
-SUMMARY = re.compile(PREFIX + r"SUMMARY total (\d+) pass (\d+) fail (\d+) "
+# libc-test counts its known failures apart: "fail F known K crash ...".
+SUMMARY = re.compile(PREFIX + r"SUMMARY total (\d+) pass (\d+) fail (\d+) (?:known (\d+) )?"
                      r"crash (\d+) timeout (\d+) skip (\d+)(?: \(batch \d+\))?\s*$")
 SUMMARY_LINE = re.compile(PREFIX + r"SUMMARY\b")
 SUMMARY_REPLAY = re.compile(PREFIX + r"SUMMARY already complete in this boot(?: \(batch \d+\))?\s*$")
-SUMMARY_KINDS = ("pass", "fail", "crash", "timeout", "skip")
+SUMMARY_KINDS = ("pass", "fail", "known", "crash", "timeout", "skip")
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
@@ -64,7 +67,7 @@ def report(text):
         if m:
             summary = None
             word, name, rest = m.groups()
-            kind = word.lower()
+            kind = "known" if word == "XFAIL" else word.lower()
             if kind == "fail" and "timed out" in rest:
                 kind = "timeout"
             out[name] = kind
@@ -77,9 +80,10 @@ def report(text):
         if SUMMARY_LINE.match(line) and not SUMMARY_REPLAY.match(line):
             summary = None
             if m := SUMMARY.match(line):
-                declared, *counts = map(int, m.groups())
-                if sum(counts) == declared:
-                    summary = Summary(declared, dict(zip(SUMMARY_KINDS, counts)))
+                declared, *counts = (None if g is None else int(g) for g in m.groups())
+                kinds = {k: c for k, c in zip(SUMMARY_KINDS, counts) if c is not None}
+                if sum(kinds.values()) == declared:
+                    summary = Summary(declared, kinds)
     return out, summary
 
 
