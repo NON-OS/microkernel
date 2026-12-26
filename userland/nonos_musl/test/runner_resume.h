@@ -9,8 +9,8 @@ static int resume(int n, int *first)
 	FILE *f = fopen(AT_FILE, "r");
 	int at, from = 0;
 	char state;
-	if (f && fscanf(f, "%d %c %d %d %d %d", &at, &state, &counts[C_PASS],
-	                &counts[C_FAIL], &counts[C_CRASH], &counts[C_TIMEOUT]) == 6
+	if (f && fscanf(f, "%d %c %d %d %d %d %d", &at, &state, &counts[C_PASS],
+	                &counts[C_FAIL], &counts[C_CRASH], &counts[C_TIMEOUT], &counts[C_KNOWN]) == 7
 	    && at >= 0 && at <= n) {
 		*first = 0;
 		if (state == 'n') {

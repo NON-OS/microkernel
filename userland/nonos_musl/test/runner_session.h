@@ -1,6 +1,6 @@
 /* Batch checkpoints, resource limits and the monotonic timer. */
-enum { C_PASS, C_FAIL, C_CRASH, C_TIMEOUT };
-static int counts[4];           /* across every batch of this boot */
+enum { C_PASS, C_FAIL, C_CRASH, C_TIMEOUT, C_KNOWN };
+static int counts[5];           /* across every batch of this boot */
 static volatile long started;
 
 /* Opened once, before any test can lower the descriptor or memory limits. */
@@ -22,8 +22,8 @@ static long now(void)
 static void mark(int i, char state)
 {
 	char b[96];
-	int n = snprintf(b, sizeof b, "%6d %c %6d %6d %6d %6d\n", i, state,
-		counts[C_PASS], counts[C_FAIL], counts[C_CRASH], counts[C_TIMEOUT]);
+	int n = snprintf(b, sizeof b, "%6d %c %6d %6d %6d %6d %6d\n", i, state,
+		counts[C_PASS], counts[C_FAIL], counts[C_CRASH], counts[C_TIMEOUT], counts[C_KNOWN]);
 	if (at_fd < 0) return;
 	pthread_mutex_lock(&at_lock);
 	ssize_t w = pwrite(at_fd, b, n, 0);

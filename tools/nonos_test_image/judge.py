@@ -22,7 +22,8 @@ they pass, and every condition of the list must hold:
 
     summary      the last `SUMMARY total T pass P fail F ...` line: P more
                  than 0, F and every crash and timeout 0, and the counts it
-                 gives adding up to T
+                 gives adding up to T; with `known K` (libc-test), the
+                 XFAIL cases exactly the cases of its printed known list
     line:TEXT    TEXT was printed
     regex:RE     RE matches what was printed
     none:TEXT    TEXT was not printed
@@ -99,6 +100,32 @@ def summary(text):
         return f"{line!r}: {', '.join(bad)}"
     if sum(counts.values()) != int(total):
         return f"{line!r}: the counts do not add up to the total"
+    if "known" in counts:
+        return known(text, counts["known"], line)
+    return None
+
+
+# libc-test names each case it knows to fail, with why, before its first
+# case ("KNOWN name: why"), and each such case that failed so ("XFAIL name").
+KNOWN_LISTED = re.compile(r"^(?:\[\S+\]\s*)?KNOWN (\S+): ", re.M)
+KNOWN_FAILED = re.compile(r"^(?:\[\S+\]\s*)?XFAIL (\S+) ", re.M)
+
+
+def known(text, count, line):
+    """None when the known failures are exactly the cases the list names,
+    each failing; else why not. A listed case that passed is a FAIL of the
+    run, so the list shrinks as cases are fixed."""
+    listed, failed = set(KNOWN_LISTED.findall(text)), set(KNOWN_FAILED.findall(text))
+    if not listed:
+        return f"{line!r}: known {count}, and no known list was printed"
+    if failed != listed:
+        gone = sorted(listed - failed)
+        extra = sorted(failed - listed)
+        return f"{line!r}: the known failures are not the list" + \
+            (f"; listed and not failing so: {', '.join(gone)}" if gone else "") + \
+            (f"; failing so and not listed: {', '.join(extra)}" if extra else "")
+    if count != len(listed):
+        return f"{line!r}: known {count}, and the list names {len(listed)}"
     return None
 
 
