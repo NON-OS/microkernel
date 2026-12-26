@@ -104,7 +104,7 @@ class Rounds(unittest.TestCase):
     def test_the_long_rows_resume_by_themselves_within_three_measured_runs(self):
         """Each row resumes its suite to the SUMMARY, and its most rounds are
         three times the measured run its comment names, at the most time a
-        round of it takes: the wait for the unlock, the Ctrl-C and its upto."""
+        round of it takes: the wait after its Ctrl-C and its upto."""
         for rel, name in (("userland/nonos_ruby/test/ruby-test.steps", "ruby-test"),
                           ("userland/nonos_erlang/test/erlang-test.steps", "erlang-test"),
                           ("userland/nonos_java/test/java-test.steps", "java-test"),

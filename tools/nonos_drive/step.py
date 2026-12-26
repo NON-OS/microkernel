@@ -286,7 +286,7 @@ def subtitle(text, film):
 # lock screen. A lone Shift every KEEP_AWAKE_S types nothing and counts as
 # input, so a long wait leaves the screen as it found it.
 KEEP_AWAKE_S = 120
-WAITING = ("then", "seen", "upto", "ends", "after", "until", "none", "wait", "pause")
+WAITING = ("then", "logged", "upto", "ends", "after", "until", "none", "wait", "pause")
 
 
 class Locked:
@@ -377,14 +377,6 @@ def take(q, s, out, serial, film=None):
         return ok
     if kind == "rounds":
         return rounds(q, arg, out, serial, film)
-    if kind == "seen":
-        timed = arg.rsplit(":", 1)[-1].isdigit()
-        text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
-        ok = then(serial, 0, text, float(secs or 600))
-        print(f"  seen {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
-        if not ok:
-            dump(q, out)
-        return ok
     if kind == "upto":
         ROUND[serial] = before
         texts, _, secs = arg.rpartition(":")

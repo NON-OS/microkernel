@@ -32,14 +32,12 @@ Each step is one of:
     logged:TEXT[:SECS]  TEXT anywhere in the serial log of this boot, from
                         its first byte, waiting up to SECS (default 0) for
                         it: a line printed once at start, long before
+                        this step
     after:TEXT[:SECS]   wait for TEXT to appear once more than when this step
                         began (default 600 s): a line each install says again
     then:TEXT[:SECS]    wait for TEXT printed since the step before this one
                         began (default 600 s): the line a key brings about,
                         though it came while that key step still ran
-    seen:TEXT[:SECS]    wait for TEXT printed at any time since the boot
-                        began (default 600 s): a line that may come before
-                        the step does, as a lease taken while setup runs
     none:TEXT:SECS      TEXT not printed in the next SECS seconds; the run
                         fails if it is: a key let up is not pressed on
     wait:SECS           sleep

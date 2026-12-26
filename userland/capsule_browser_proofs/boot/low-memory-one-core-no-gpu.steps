@@ -65,7 +65,7 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 wait:5
-seen:[NET-CORE] lease :600
+logged:[NET-CORE] lease :600
 key:ctrl+alt+t
 wait:20
 key:esc

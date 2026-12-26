@@ -9,12 +9,12 @@
 # Esc and Ctrl+` bring its console to the front; there it runs `libc-test resume`
 # until the run reaches its summary. The runner works in batches of about
 # 240 s (runner.c says why); the Ctrl-C before each round stops a test that
-# has hung, and is nothing at a prompt. The screen locks when idle, so each
-# round first types the passphrase and Enter, and waits 40 s for the hash:
-# that unlocks it, and when it is not locked it is a harmless "not found" at
-# the prompt. The rounds step takes a round again until the SUMMARY line;
-# its most rounds are three times a measured run of 15526 s, at 465 s a
-# round. The results are the RUN/PASS/FAIL/CRASH/SKIP/TIMEOUT/SUMMARY lines, on the Terminal and in
+# has hung, and is nothing at a prompt. No round types the passphrase: the
+# drive keeps the machine awake through its waits
+# (tools/nonos_drive/step.py), so the idle lock never comes up. The rounds
+# step takes a round again until the SUMMARY line; its most rounds are three
+# times a measured run of 15526 s, at 425 s a round. The results are the
+# RUN/PASS/FAIL/CRASH/SKIP/TIMEOUT/SUMMARY lines, on the Terminal and in
 # serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
@@ -70,7 +70,7 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-rounds:SUMMARY total:101:key:ctrl+c;wait:5;type:libc-test resume;key:ret;upto:BATCH|SUMMARY:420
+rounds:SUMMARY total:110:key:ctrl+c;wait:5;type:libc-test resume;key:ret;upto:BATCH|SUMMARY:420
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
 ends:SUMMARY total|BATCH:900
