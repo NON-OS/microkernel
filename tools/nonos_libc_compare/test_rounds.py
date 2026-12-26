@@ -41,7 +41,8 @@ class Rounds(unittest.TestCase):
             setup, one = rounds.split(lines, suite.resume)
             self.assertEqual(lines.count(suite.resume), rounds_in_file)
             self.assertEqual(rounds.steps(suite, 0, rounds_in_file), lines)
-            self.assertEqual(one[0], "type:libctest1", "a round unlocks first")
+            self.assertEqual(one[0], "type:libctest1" if rounds_in_file > 1 else "key:ctrl+c",
+                             "a round unlocks first, but for one a rounds: step runs with auto-lock off")
             self.assertEqual(one[-1], f"shot:{suite.shot}-01")
 
     def test_a_later_boot_starts_libc_test_at_its_test(self):
