@@ -96,7 +96,7 @@ fn one_object_costs_its_own_bytes_and_every_object_reads_as_git_reads_it() {
     let dir = scratch.path.join("repo");
     fs::create_dir_all(&dir).unwrap();
     g(&dir, &["init", "--quiet", "-b", "main"]);
-    // 1000 files of varied text over three commits, so git gc deltifies.
+    // 1000 files of varied text over three commits, so git repack deltifies.
     let mut x: u64 = 1;
     for round in 0..3 {
         for n in 0..1000 {
@@ -115,7 +115,7 @@ fn one_object_costs_its_own_bytes_and_every_object_reads_as_git_reads_it() {
         g(&dir, &["add", "-A"]);
         g(&dir, &["commit", "--quiet", "-m", &format!("round {round}")]);
     }
-    g(&dir, &["gc", "--quiet", "--aggressive"]);
+    g(&dir, &["repack", "-a", "-d", "-f", "-q", "--depth=50", "--window=250"]);
     let packs: Vec<_> = fs::read_dir(dir.join(".git/objects/pack"))
         .unwrap()
         .filter_map(|e| e.ok())
