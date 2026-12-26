@@ -38,6 +38,8 @@ pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
         let port = ctx.ports.input_router_port;
         crate::setup::subscribe_input(ctx, port);
     }
+    // A window manager started again knows no subscriber (wm_follow.rs).
+    crate::server::wm_follow::follow(ctx);
     if !ctx.links.wm_notify_ready {
         let port = ctx.ports.wm_port;
         crate::setup::subscribe_wm(ctx, port);

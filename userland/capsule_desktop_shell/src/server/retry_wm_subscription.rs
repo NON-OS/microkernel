@@ -24,5 +24,6 @@ pub fn retry_wm_subscription(ctx: &mut Context) {
     let rid = ctx.issue_request_id();
     if wm_client::lifecycle_subscribe(ctx.ports.wm_port, rid).is_ok() {
         ctx.links.wm_notify_ready = true;
+        ctx.links.wm_subscribed_pid = crate::server::wm_follow::registered();
     }
 }

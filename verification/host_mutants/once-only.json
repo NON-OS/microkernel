@@ -1,0 +1,57 @@
+[
+ {
+  "name": "sweep-resumes-at-bound",
+  "file": "userland/capsule_net_core/src/setup/sweep.rs",
+  "old": "Look::Probed { up: true } => return (Some(idx), 0),",
+  "new": "Look::Probed { up: true } => return (Some(idx), idx),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q sweep"
+  ]
+ },
+ {
+  "name": "sweep-absent-counted",
+  "file": "userland/capsule_net_core/src/setup/sweep.rs",
+  "old": "            Look::Absent => continue,\n",
+  "new": "            Look::Absent => probes += 1,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q sweep"
+  ]
+ },
+ {
+  "name": "shell-wm-not-followed",
+  "file": "userland/capsule_desktop_shell/src/server/runner/on_tick.rs",
+  "old": "    crate::server::wm_follow::follow(ctx);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q wm_follow"
+  ]
+ },
+ {
+  "name": "shell-wm-never-lost",
+  "file": "userland/capsule_desktop_shell/src/server/wm_follow_rule.rs",
+  "old": "    subscribed != 0 && registered != 0 && registered != subscribed",
+  "new": "    false",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q wm_follow"
+  ]
+ },
+ {
+  "name": "shell-wm-pid-unremembered",
+  "file": "userland/capsule_desktop_shell/src/server/retry_wm_subscription.rs",
+  "old": "        ctx.links.wm_subscribed_pid = crate::server::wm_follow::registered();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q wm_follow"
+  ]
+ }
+]

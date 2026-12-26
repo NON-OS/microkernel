@@ -69,6 +69,14 @@ pub mod shell_peer_rule;
 #[cfg(test)]
 mod peer_rule_tests;
 
+// When the shell subscribes to the window manager again: one that init
+// started again knows no subscriber.
+#[path = "../../capsule_desktop_shell/src/server/wm_follow_rule.rs"]
+pub mod shell_wm_follow_rule;
+
+#[cfg(test)]
+mod wm_follow_rule_tests;
+
 // The window switcher order and run, and where its strip sits.
 #[path = "../../capsule_desktop_shell/src/state/ctx/switch/mod.rs"]
 pub mod shell_switch;
