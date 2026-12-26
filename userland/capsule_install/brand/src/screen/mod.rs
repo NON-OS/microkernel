@@ -33,6 +33,7 @@ mod row;
 pub mod row_bands;
 pub mod rows;
 pub mod scroll;
+pub mod spots;
 pub mod theme;
 pub mod tick;
 pub mod wrap;

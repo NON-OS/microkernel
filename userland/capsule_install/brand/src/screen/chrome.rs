@@ -18,6 +18,7 @@
 
 use super::canvas::Canvas;
 use super::ink::{put, surface, width, Style};
+use super::spots::{key_named, Press};
 use super::theme::{ACCENT, DIM, FG, HINT, REFUSED};
 use super::wrap::cut;
 use crate::{logo, release, text, Face};
@@ -59,9 +60,18 @@ pub fn title(cv: &mut Canvas, title: &str, sub: &str) {
 pub fn keys(cv: &mut Canvas, keys: &[Key], warning: &str) {
     let l = cv.l;
     let mut x = l.edge;
+    let line = Style::Hint.step(&l);
     for (key, action) in keys {
+        let from = x;
         x = text(&mut surface(cv), x, l.keys_y, key, Face::Headline, FG, l.hint_px) + l.px(10);
-        x = put(cv, x, l.keys_y, action, Style::Hint, HINT) + l.px(40);
+        x = put(cv, x, l.keys_y, action, Style::Hint, HINT);
+        if let Some(code) = key_named(key) {
+            // As far out as half the space to the next key, all round.
+            let pad = l.px(20);
+            let at = (from.saturating_sub(pad), l.keys_y.saturating_sub(pad));
+            cv.spot((at.0, at.1, x + pad - at.0, line + 2 * pad), Press::Key(code));
+        }
+        x += l.px(40);
     }
     x = put(cv, x, l.keys_y, warning, Style::Hint, REFUSED);
     let release = release();

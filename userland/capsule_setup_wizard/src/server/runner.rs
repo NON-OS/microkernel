@@ -1,10 +1,10 @@
 use alloc::vec;
 
-use nonos_libc::{ipc_recv_from, mk_exit, INPUT_KIND_KEY_DOWN};
+use nonos_libc::ipc_recv_from;
 
 use nonos_brand::pictures::{preview, settled};
 
-use crate::clients::{compositor, input_router};
+use crate::clients::input_router;
 use crate::protocol::{parse_delivery, DELIVERY_LEN};
 use crate::render::screens;
 use crate::state::Context;
@@ -22,22 +22,27 @@ pub fn run(mut ctx: Context) -> ! {
      * The boot splash holds the keyboard until it hands off, and it may not
      * have when setup first asks. Keys sent while nobody holds it go to focus,
      * and before the desktop exists there is no focus to take them, so setup
-     * asks again until it holds the keyboard.
+     * asks again until it holds the keyboard. The clicks are asked for the
+     * same way, apart, so that setup has its keys whoever holds the pointer.
      */
-    let mut held = false;
+    let (mut keys, mut clicks) = (false, false);
     let mut rid = 2u32;
     redraw(&mut ctx);
     let mut said = announce(ctx.step, u8::MAX);
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
-        if !held {
-            held = input_router::grab_keyboard(ctx.router_port, rid).is_ok();
+        if !keys {
+            keys = input_router::grab_keyboard(ctx.router_port, rid).is_ok();
             rid = rid.wrapping_add(1).max(2);
-            if held {
+            if keys {
                 say(b"[SETUP] keyboard held\n");
             }
         }
-        let wait = super::wait::wait_ms(&ctx, held);
+        if keys && !clicks {
+            clicks = input_router::grab_clicks(ctx.router_port, rid).is_ok();
+            rid = rid.wrapping_add(1).max(2);
+        }
+        let wait = super::wait::wait_ms(&ctx, keys && clicks);
         let mut sender = 0u32;
         let n = ipc_recv_from(0, &mut rx[..], wait, &mut sender, None);
         if super::wait::tick(&mut ctx) {
@@ -52,10 +57,9 @@ pub fn run(mut ctx: Context) -> ! {
         let Some(ev) = parse_delivery(&rx[..n as usize]) else {
             continue;
         };
-        if ev.kind != INPUT_KIND_KEY_DOWN {
+        let Some(outcome) = super::press::outcome(&mut ctx, &ev) else {
             continue;
-        }
-        let outcome = screens::on_key(&mut ctx, ev.code);
+        };
         super::ask::end_if_decided(&ctx, &outcome);
         let installing = screens::mode::keeps(&ctx);
         if ctx.step == super::order::MODE && installing && matches!(outcome, step::Outcome::Advance)
@@ -65,8 +69,8 @@ pub fn run(mut ctx: Context) -> ! {
         ctx.step = ctx.navigation.apply(ctx.step, outcome, installing);
         if ctx.step >= DONE {
             ctx.lock.forget();
-            let _ = compositor::push_scene_remove(ctx.compositor_port, 3);
-            mk_exit(screens::mode::exit_code(&ctx));
+            let code = screens::mode::exit_code(&ctx);
+            super::leave::leave(&ctx, code);
         }
         redraw(&mut ctx);
         said = announce(ctx.step, said);

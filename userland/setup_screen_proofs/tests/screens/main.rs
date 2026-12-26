@@ -28,6 +28,7 @@ mod golden;
 mod halve;
 mod picture;
 mod png;
+mod presses;
 mod previews;
 mod qwen;
 mod review;

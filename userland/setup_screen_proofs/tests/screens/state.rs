@@ -40,6 +40,7 @@ pub fn context(base: u64, width: u32, height: u32, step: u8) -> Context {
         router_port: 0,
         policy_port: 0,
         step,
+        spots: Default::default(),
         navigation: Navigation::default(),
         kbd_sel: 0,
         tz_off: 0,

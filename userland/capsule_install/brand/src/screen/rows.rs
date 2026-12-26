@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 use super::canvas::Canvas;
 use super::ink::{latin1, put, put_short, width, Style};
 use super::layout::Layout;
+use super::spots::Press;
 use super::theme::{BAR, DIM, FG, HINT, ON_BAR, RULE};
 use super::wrap::wrap;
 
@@ -84,6 +85,8 @@ impl Rows {
                 cv.fill(self.x, y + h - l.hair, self.w, l.hair, RULE);
             }
             self.text(cv, &l, y, row, i == sel);
+            let left = self.x.saturating_sub(l.reach);
+            cv.spot((left, y, self.w + 2 * l.reach, h), Press::Row(i as i32 - sel as i32));
             y += h;
         }
         y

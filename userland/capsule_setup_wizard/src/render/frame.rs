@@ -48,9 +48,9 @@ pub fn layout_of(ctx: &Context) -> Layout {
 }
 
 /// The canvas of this setup, over the buffer above.
-pub fn canvas(ctx: &Context) -> Canvas<'static> {
+pub fn canvas(ctx: &Context) -> Canvas<'_> {
     let spx = ctx.stride as usize / 4;
-    Canvas::new(buffer(ctx), spx, layout_of(ctx))
+    Canvas { spots: Some(&ctx.spots), ..Canvas::new(buffer(ctx), spx, layout_of(ctx)) }
 }
 
 /// The shaded picture, when there is one.
@@ -63,6 +63,7 @@ fn art(ctx: &Context) -> Option<&'static [u32]> {
 }
 
 pub fn frame(ctx: &Context, title: &[u8], sub: &[u8], keys: &[Key]) {
+    ctx.spots.clear();
     let cv = &mut canvas(ctx);
     ground(cv.buf, art(ctx), ctx.step == APPEARANCE);
     chrome::rail(cv, ctx.step);

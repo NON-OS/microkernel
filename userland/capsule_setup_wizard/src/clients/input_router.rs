@@ -1,8 +1,15 @@
 use nonos_libc::ipc_call;
 
-use crate::protocol::{encode_request, OP_GRAB_REQUEST, OP_SUBSCRIBE, REQ_HDR_LEN};
+use nonos_libc::{INPUT_KIND_BUTTON_DOWN, INPUT_KIND_TOUCH, INPUT_KIND_WHEEL};
+
+use crate::protocol::{
+    encode_request, OP_GRAB_RELEASE, OP_GRAB_REQUEST, OP_SUBSCRIBE, REQ_HDR_LEN,
+};
 
 const KIND_MASK_KEYS: u32 = 0b11;
+/// Motion is left to the router, which moves the cursor by it.
+const KIND_MASK_CLICKS: u32 =
+    1 << INPUT_KIND_BUTTON_DOWN | 1 << INPUT_KIND_WHEEL | 1 << INPUT_KIND_TOUCH;
 const BODY_LEN: usize = 8;
 const STATUS_LEN: usize = 4;
 
@@ -21,20 +28,31 @@ fn call_status(router_port: u32, tx: &[u8]) -> Result<(), i32> {
     }
 }
 
-fn keys_request(out: &mut [u8], op: u16, request_id: u32) -> usize {
+/// Ask `op` of the kinds in `mask`.
+fn ask(router_port: u32, op: u16, request_id: u32, mask: u32) -> Result<(), i32> {
     let mut body = [0u8; BODY_LEN];
-    body[0..4].copy_from_slice(&KIND_MASK_KEYS.to_le_bytes());
-    encode_request(out, op, request_id, &body)
-}
-
-pub fn subscribe(router_port: u32, request_id: u32) -> Result<(), i32> {
+    body[0..4].copy_from_slice(&mask.to_le_bytes());
     let mut buf = [0u8; REQ_HDR_LEN + BODY_LEN];
-    let n = keys_request(&mut buf, OP_SUBSCRIBE, request_id);
+    let n = encode_request(&mut buf, op, request_id, &body);
     call_status(router_port, &buf[..n])
 }
 
+pub fn subscribe(router_port: u32, request_id: u32) -> Result<(), i32> {
+    ask(router_port, OP_SUBSCRIBE, request_id, KIND_MASK_KEYS)
+}
+
 pub fn grab_keyboard(router_port: u32, request_id: u32) -> Result<(), i32> {
-    let mut buf = [0u8; REQ_HDR_LEN + BODY_LEN];
-    let n = keys_request(&mut buf, OP_GRAB_REQUEST, request_id);
+    ask(router_port, OP_GRAB_REQUEST, request_id, KIND_MASK_KEYS)
+}
+
+/// The buttons, the wheel and touches, each with where the cursor stands.
+pub fn grab_clicks(router_port: u32, request_id: u32) -> Result<(), i32> {
+    ask(router_port, OP_GRAB_REQUEST, request_id, KIND_MASK_CLICKS)
+}
+
+/// Give back every grab.
+pub fn release(router_port: u32, request_id: u32) -> Result<(), i32> {
+    let mut buf = [0u8; REQ_HDR_LEN];
+    let n = encode_request(&mut buf, OP_GRAB_RELEASE, request_id, &[]);
     call_status(router_port, &buf[..n])
 }

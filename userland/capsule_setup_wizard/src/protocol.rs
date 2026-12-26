@@ -6,6 +6,7 @@ pub const REQ_HDR_LEN: usize = 20;
 
 pub const OP_SUBSCRIBE: u16 = 0x0002;
 pub const OP_GRAB_REQUEST: u16 = 0x0003;
+pub const OP_GRAB_RELEASE: u16 = 0x0004;
 
 pub const DELIVERY_MAGIC: u32 = 0x4E49_4E50; // "NINP"
 pub const DELIVERY_VERSION: u16 = 1;

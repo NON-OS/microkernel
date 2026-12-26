@@ -17,7 +17,6 @@
 //! The one step a boot that kept its answers shows, when the consent it
 //! kept no longer holds (`crate::consent::again`).
 
-use nonos_libc::mk_exit;
 use nonos_policy_proto::apps::exit_status;
 
 use super::order::LOCAL_SOFTWARE;
@@ -39,6 +38,5 @@ pub fn end_if_decided(ctx: &Context, outcome: &Outcome) {
     let Some(apps_off) = ctx.asking_again else { return };
     let Some(allow) = crate::consent::again::decide(outcome, ctx.local_sel) else { return };
     crate::consent::again::again(allow);
-    let _ = crate::clients::compositor::push_scene_remove(ctx.compositor_port, 3);
-    mk_exit(exit_status(0, apps_off));
+    super::leave::leave(ctx, exit_status(0, apps_off));
 }

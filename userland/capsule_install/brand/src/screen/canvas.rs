@@ -18,16 +18,26 @@
 //! where everything on it goes.
 
 use super::layout::Layout;
+use super::spots::{Press, Spot, Spots};
 
 pub struct Canvas<'a> {
     pub buf: &'a mut [u32],
     pub spx: usize,
     pub l: Layout,
+    /// Where the frame notes what can be pressed, for a screen that takes it.
+    pub spots: Option<&'a Spots>,
 }
 
 impl<'a> Canvas<'a> {
     pub fn new(buf: &'a mut [u32], spx: usize, l: Layout) -> Self {
-        Self { buf, spx, l }
+        Self { buf, spx, l, spots: None }
+    }
+
+    /// Note that a press on the rectangle stands for `press`.
+    pub fn spot(&self, (x, y, w, h): (u32, u32, u32, u32), press: Press) {
+        if let Some(spots) = self.spots {
+            spots.add(Spot { x, y, w, h, press });
+        }
     }
 
     /// Every pixel of the rectangle that is on the canvas, in one colour.
