@@ -30,20 +30,12 @@ use nonos_stark_set::attest_params::LOG_ROUNDS;
 
 #[path = "aggregate_key.rs"]
 mod aggregate_key;
-#[path = "../../src/security/boot_aggregate/check.rs"]
-pub mod check;
-#[path = "../../src/security/boot_aggregate/record.rs"]
-pub mod record;
-#[path = "../../src/security/boot_aggregate/rule.rs"]
-pub mod rule;
-#[path = "../../src/security/boot_aggregate/signed.rs"]
-pub mod signed;
-#[path = "../../src/security/boot_aggregate/timed.rs"]
-pub mod timed;
-
 pub use aggregate_key::key;
 #[cfg(test)]
 pub use aggregate_key::{key_with, prover};
+pub use nonos_boot_aggregate::{check, rule, signed};
+#[cfg(test)]
+pub use nonos_boot_aggregate::{record, timed};
 
 /// The epoch the table is drawn under; the kernel reads the one in the blob.
 const EPOCH: u64 = 1;
