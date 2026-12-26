@@ -3,7 +3,12 @@
 //! word, any case, or the newest when none is given; never one it said
 //! itself, so a second `log` does not print the first one's lines again.
 
-use super::log_lines::{said, shown, NEWEST, SAID};
+use super::log_lines::{said, shown_with, NEWEST, SAID};
+
+/// The console alone, before any census.
+fn shown<'a>(text: &'a [u8], words: &[&[u8]]) -> Vec<&'a [u8]> {
+    shown_with(text, b"", words)
+}
 
 #[test]
 fn the_words_pick_their_lines_in_any_case() {
@@ -27,4 +32,18 @@ fn with_no_word_the_newest_lines_are_shown() {
     let got = shown(&text, &[]);
     assert_eq!(got.len(), NEWEST);
     assert_eq!(got[0], b"line 5");
+}
+
+#[test]
+fn a_census_the_tail_let_go_is_still_shown_and_one_it_holds_is_shown_once() {
+    let census = b"[CENSUS] audio up expected=1 up=1\n[CENSUS] summary up=5 absent=6\n";
+    // A long boot: the tail holds the summary no more.
+    let tail = b"[SHELL] lock screen up\n[CENSUS] audio up expected=1 up=1\n";
+    let got = shown_with(tail, census, &[b"CENSUS"]);
+    let want: [&[u8]; 2] =
+        [b"[CENSUS] audio up expected=1 up=1", b"[CENSUS] summary up=5 absent=6"];
+    assert_eq!(got, want);
+    // Before any census, or with the tail holding all of it, nothing is added.
+    assert_eq!(shown_with(tail, b"", &[b"CENSUS"]), shown(tail, &[b"CENSUS"]));
+    assert_eq!(shown_with(census, census, &[]).len(), 2);
 }

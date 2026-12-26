@@ -24,13 +24,15 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_log_tail;
+use nonos_libc::{mk_boot_census, mk_log_tail};
 
-use super::log_lines::{said, shown};
+use super::log_lines::{said, shown_with};
 use crate::command::output::Output;
 
 /* The kernel keeps the first 64 KiB of the boot and the last 64 KiB. */
 const KEPT: usize = 128 * 1024;
+/* The census is a line a class and its summary: a few hundred bytes. */
+const CENSUS: usize = 4096;
 
 pub fn run(out: &mut Output<'_>, argv: &[&[u8]]) {
     let words = &argv[1.min(argv.len())..];
@@ -42,7 +44,10 @@ pub fn run(out: &mut Output<'_>, argv: &[&[u8]]) {
         );
         return;
     }
-    let lines = shown(&buf[..rc as usize], words);
+    // The census the kernel keeps whole, for when the tail has let it go.
+    let mut census = vec![0u8; CENSUS];
+    let held = usize::try_from(mk_boot_census(&mut census)).unwrap_or(0).min(CENSUS);
+    let lines = shown_with(&buf[..rc as usize], &census[..held], words);
     if lines.is_empty() {
         out.writeln(b"log: no line matches");
     }
