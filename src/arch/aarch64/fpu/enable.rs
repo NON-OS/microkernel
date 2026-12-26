@@ -39,6 +39,14 @@ pub fn enable() {
     }
 }
 
+/// Whether FP and SIMD run at EL1 and EL0 on this CPU.
+fn is_open() -> bool {
+    let cpacr: u64;
+    // SAFETY: EL1 reads its own CPACR_EL1; the read changes no state.
+    unsafe { asm!("mrs {}, cpacr_el1", out(reg) cpacr, options(nomem, nostack)) };
+    cpacr & CPACR_FPEN_MASK == CPACR_FPEN_FULL
+}
+
 pub fn disable() {
     let mut cpacr: u64;
     // SAFETY: EL1 reads its own CPACR_EL1; the read changes no state.
@@ -51,4 +59,16 @@ pub fn disable() {
     unsafe {
         asm!("msr cpacr_el1, {}", "isb", in(reg) cpacr, options(nomem, nostack));
     }
+}
+
+/// Run `f` with FP and SIMD open, then leave them as they were. A read of
+/// ZCR_EL1 and RDSVL trap to EL1 itself while CPACR_EL1.FPEN is shut.
+pub(in crate::arch::aarch64) fn while_open<T>(f: impl FnOnce() -> T) -> T {
+    let was_open = is_open();
+    enable();
+    let out = f();
+    if !was_open {
+        disable();
+    }
+    out
 }

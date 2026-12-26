@@ -21,7 +21,7 @@ use core::arch::asm;
 use super::record::Record;
 use crate::arch::aarch64::asm::vectors_el1_addr;
 use crate::arch::aarch64::cpu::{has_pmu, hwcap, hwcap_read};
-use crate::arch::aarch64::fpu::sme_switch;
+use crate::arch::aarch64::fpu::{sme_switch, while_open};
 use crate::arch::aarch64::mmu::trampoline::geometry;
 use crate::arch::aarch64::security::{pac, spectre};
 
@@ -62,7 +62,7 @@ pub(super) fn this_cpu() -> Record {
         mdscr: read!("mdscr_el1"),
         pmuserenr: if has_pmu(dfr0) { read!("pmuserenr_el0") } else { 0 },
         gcr: read!("s3_0_c1_c0_6" if ids.pfr1, 8, 2),
-        zcr: read!("s3_0_c1_c2_0" if pfr0, 32, 1),
+        zcr: while_open(|| read!("s3_0_c1_c2_0" if pfr0, 32, 1)),
         key_wrong: u64::from(!pac::kernel_key_here()),
         isar1: ids.isar1,
         isar2: ids.isar2,

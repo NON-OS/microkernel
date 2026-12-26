@@ -44,6 +44,7 @@ pub(crate) mod sme_tpidr2;
 mod switch;
 
 pub use context::FpSimdContext;
+pub(in crate::arch::aarch64) use enable::while_open;
 pub use enable::{disable, enable};
 pub use lazy::{try_enable_for_current_task, try_sme_for_current_task};
 pub use pcb_slot::PcbArchFpu;
