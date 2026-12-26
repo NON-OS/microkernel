@@ -26,5 +26,7 @@
  {"name": "glide-place-forgotten", "file": "tools/nonos_drive/glide.py", "old": "    q.pointer = (end, grid)\n", "new": "    pass\n"},
  {"name": "glide-across-grids", "file": "tools/nonos_drive/glide.py", "old": "and was == grid:", "new": "and True:"},
  {"name": "glide-bad-point-taken", "file": "tools/nonos_drive/glide.py", "old": "if len(numbers) not in (2, 4) or (ms and not smooth):", "new": "if False:"},
- {"name": "glide-jumps", "file": "tools/nonos_drive/glide.py", "old": "    if smooth and start is not None", "new": "    if False and start is not None"}
+ {"name": "glide-jumps", "file": "tools/nonos_drive/glide.py", "old": "    if smooth and start is not None", "new": "    if False and start is not None"},
+ {"name": "logged-reads-only-after", "file": "tools/nonos_drive/step.py", "old": "            with open(serial, \"rb\") as f:\n                if text in f.read().decode(errors=\"replace\"):", "new": "            with open(serial, \"rb\") as f:\n                f.seek(BEGAN.get(serial, 0))\n                if text in f.read().decode(errors=\"replace\"):"},
+ {"name": "logged-refused-in-rows", "file": "tools/nonos_drive/batch.py", "old": "    elif kind == \"logged\":\n        text_and_secs(arg, kind, 0.0)\n", "new": ""}
 ]

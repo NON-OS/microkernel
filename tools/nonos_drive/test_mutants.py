@@ -17,7 +17,8 @@
 """Each typing rule of qmp.py, removed (mutants.json), must fail test_keys.py;
 a caption written other than whole and renamed must fail test_caption.py;
 each rule of the record size, broken, must fail test_screen.py, and each
-rule of a glide, test_glide.py. Each mutant
+rule of a glide, test_glide.py; a logged: step that reads only what came
+after it began, test_logged.py. Each mutant
 is applied to a copy of the files and the suites must fail; the unmutated
 copy must pass; a mutant that no longer applies exactly once fails too, so
 none rots into testing nothing."""
@@ -38,9 +39,11 @@ COPY = ("userland/capsule_install/e2e/qmp.py", "tools/nonos_drive/__init__.py",
         "tools/nonos_drive/test_caption.py", "tools/nonos_drive/screen.py",
         "tools/nonos_drive/args.py", "tools/nonos_drive/record.py", "tools/nonos_drive/fill.py",
         "tools/nonos_drive/test_screen.py", "tools/nonos_drive/glide.py",
-        "tools/nonos_drive/test_glide.py")
+        "tools/nonos_drive/test_glide.py", "tools/nonos_drive/step.py", "tools/nonos_drive/batch.py",
+        "tools/nonos_drive/dump.py", "tools/nonos_drive/plug.py", "tools/nonos_drive/steer.py",
+        "userland/capsule_install/e2e/steps.py", "tools/nonos_drive/test_logged.py")
 SUITES = ("tools.nonos_drive.test_keys", "tools.nonos_drive.test_caption",
-          "tools.nonos_drive.test_screen", "tools.nonos_drive.test_glide")
+          "tools.nonos_drive.test_screen", "tools.nonos_drive.test_glide", "tools.nonos_drive.test_logged")
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 
 

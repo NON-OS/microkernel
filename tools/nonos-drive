@@ -23,7 +23,12 @@
 
 Each step is one of:
 
-    until:TEXT[:SECS]   wait for TEXT on the serial console (default 600 s)
+    until:TEXT[:SECS]   wait for TEXT printed on the serial console after
+                        this step begins (default 600 s); a line printed
+                        before it does not count
+    logged:TEXT[:SECS]  TEXT anywhere in the serial log of this boot, from
+                        its first byte, waiting up to SECS (default 0) for
+                        it: a line printed once at start, long before
     after:TEXT[:SECS]   wait for TEXT to appear once more than when this step
                         began (default 600 s): a line each install says again
     then:TEXT[:SECS]    wait for TEXT printed since the step before this one

@@ -166,6 +166,23 @@ def ends(serial, start, texts, secs):
         time.sleep(0.25)
 
 
+def logged(serial, text, secs):
+    """TEXT anywhere in the serial log of this boot, from its first byte,
+    within SECS: a line printed before the step began counts, where until:
+    counts only what is printed after it begins."""
+    end = time.time() + secs
+    while True:
+        try:
+            with open(serial, "rb") as f:
+                if text in f.read().decode(errors="replace"):
+                    return True
+        except FileNotFoundError:
+            pass
+        if time.time() >= end:
+            return False
+        time.sleep(0.25)
+
+
 def after(serial, text, secs):
     """TEXT once more than when the step began: a line every install says."""
     seen, end = count(serial, text), time.time() + secs
@@ -382,6 +399,14 @@ def take(q, s, out, serial, film=None):
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
         ok = until(serial, text, float(secs or 600))
         print(f"  until {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
+    if kind == "logged":
+        timed = arg.rsplit(":", 1)[-1].isdigit()
+        text, _, secs = arg.rpartition(":") if timed else (arg, "", "0")
+        ok = logged(serial, text, float(secs or 0))
+        print(f"  logged {text!r}: {'in the log' if ok else 'NOT IN THE LOG'}", flush=True)
         if not ok:
             dump(q, out)
         return ok
