@@ -43,7 +43,7 @@ DL="${LLVM_DL:-$OUT/dl}"
 TAR="$DL/llvm-project-$V.src.tar.xz"
 mkdir -p "$DL"
 [ -f "$TAR" ] || {
-	curl -fsSL -o "$TAR.part" "https://github.com/llvm/llvm-project/releases/download/llvmorg-$V/llvm-project-$V.src.tar.xz"
+	curl -fsSL --retry 5 --retry-delay 10 -o "$TAR.part" "https://github.com/llvm/llvm-project/releases/download/llvmorg-$V/llvm-project-$V.src.tar.xz"
 	mv "$TAR.part" "$TAR"
 }
 echo "$TAR_SUM  $TAR" | sha256sum -c --quiet -
