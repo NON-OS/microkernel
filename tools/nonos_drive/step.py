@@ -23,6 +23,7 @@ import time
 
 from steps import until
 
+from .batch import desktop_state
 from .caption import say
 from .dump import dump
 from .glide import glide
@@ -180,6 +181,21 @@ def logged(serial, text, secs):
             pass
         if time.time() >= end:
             return False
+        time.sleep(0.25)
+
+
+def desktop(serial, secs):
+    """The desktop up and not behind its lock screen, by the whole log,
+    within SECS; else what it is instead."""
+    end = time.time() + secs
+    while True:
+        try:
+            with open(serial, "rb") as f:
+                state = desktop_state(f.read().decode(errors="replace"))
+        except FileNotFoundError:
+            state = "no desktop"
+        if state == "desktop" or time.time() >= end:
+            return state
         time.sleep(0.25)
 
 
@@ -399,6 +415,14 @@ def take(q, s, out, serial, film=None):
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
         ok = until(serial, text, float(secs or 600))
         print(f"  until {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
+    if kind == "desktop":
+        state = desktop(serial, float(arg or 0))
+        ok = state == "desktop"
+        why = {"locked": "the lock screen is up", "no desktop": "the desktop shell has not started"}.get(state, "")
+        print(f"  desktop: {'up' if ok else 'NOT UP, ' + why}", flush=True)
         if not ok:
             dump(q, out)
         return ok

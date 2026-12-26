@@ -74,7 +74,7 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-rounds:SUMMARY total:24:type:libctest1;key:ret;wait:40;key:ctrl+c;wait:5;type:java-test resume;key:ret;upto:BATCH|SUMMARY:600
+rounds:SUMMARY total:24:key:ctrl+c;wait:5;type:java-test resume;key:ret;upto:BATCH|SUMMARY:600
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
 ends:SUMMARY total|BATCH:1800

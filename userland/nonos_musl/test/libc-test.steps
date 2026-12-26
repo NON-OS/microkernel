@@ -70,7 +70,7 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-rounds:SUMMARY total:101:type:libctest1;key:ret;wait:40;key:ctrl+c;wait:5;type:libc-test resume;key:ret;upto:BATCH|SUMMARY:420
+rounds:SUMMARY total:101:key:ctrl+c;wait:5;type:libc-test resume;key:ret;upto:BATCH|SUMMARY:420
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
 ends:SUMMARY total|BATCH:900

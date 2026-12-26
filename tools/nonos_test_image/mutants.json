@@ -556,5 +556,47 @@
   "file": "tools/nonos_test_image/rows.py",
   "old": "    if end is None or not any(s.split(\":\", 1)[0] in (\"key\", \"type\") for s in steps[:end]):\n        return None",
   "new": "    if end is None:\n        return None"
+ },
+ {
+  "name": "prelude-without-auto-lock-off",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    return tuple(boot.prelude) + (AUTO_LOCK_OFF if any(r.body for r in boot.rows) else ())",
+  "new": "    return tuple(boot.prelude)"
+ },
+ {
+  "name": "lock-not-looked-for",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "before=ready(step, folder) if shared else None",
+  "new": "before=None"
+ },
+ {
+  "name": "lock-refusal-ignored",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "            if refused:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "locked-read-as-desktop",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "text.rfind(LOCK_UP) > text.rfind(UNLOCKED)",
+  "new": "text.rfind(LOCK_UP) < text.rfind(UNLOCKED)"
+ },
+ {
+  "name": "passphrase-never-typed",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        back = all(step(q, s, Path(folder), serial) for s in UNLOCK)",
+  "new": "        back = True"
+ },
+ {
+  "name": "three-tabs",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "*(\"key:tab\", \"wait:2\") * 4",
+  "new": "*(\"key:tab\", \"wait:2\") * 3"
+ },
+ {
+  "name": "too-few-lefts",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "*(\"key:left\", \"wait:1\") * 6",
+  "new": "*(\"key:left\", \"wait:1\") * 4"
  }
 ]

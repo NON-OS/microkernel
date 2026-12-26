@@ -26,6 +26,9 @@ Each step is one of:
     until:TEXT[:SECS]   wait for TEXT printed on the serial console after
                         this step begins (default 600 s); a line printed
                         before it does not count
+    desktop:[SECS]      the desktop up and not behind its lock screen, by
+                        the last lock line of the whole log, waiting up to
+                        SECS (default 0); fails saying the lock screen is up
     logged:TEXT[:SECS]  TEXT anywhere in the serial log of this boot, from
                         its first byte, waiting up to SECS (default 0) for
                         it: a line printed once at start, long before
