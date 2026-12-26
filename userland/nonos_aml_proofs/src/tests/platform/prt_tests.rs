@@ -117,5 +117,5 @@ fn a_bad_entry_is_refused_alone_and_the_others_kept() {
         (6, None),
     ];
     assert_eq!(why, want);
-    assert!(PRT_MAX_ENTRIES >= 32 * 4, "every device and pin of a bridge");
+    const { assert!(PRT_MAX_ENTRIES >= 32 * 4, "every device and pin of a bridge") };
 }

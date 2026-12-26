@@ -4,6 +4,7 @@
 //! and GPIO controller parts that read only bytes. `device_scopes` lends
 //! the scan's `_HID` and `_CRS` readers to the fuzz target.
 
+#[cfg(test)]
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/block_len.rs"]
 pub mod block_len;
 #[path = "../../../../../../../src/arch/x86_64/acpi/aml/crs/mod.rs"]

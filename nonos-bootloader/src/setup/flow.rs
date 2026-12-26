@@ -76,6 +76,12 @@ pub enum Act {
 #[derive(Clone, Copy)]
 pub struct Settle(u32);
 
+impl Default for Settle {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Settle {
     pub const fn new() -> Self {
         Self(SETTLE_MS)

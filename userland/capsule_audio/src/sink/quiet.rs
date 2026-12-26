@@ -37,6 +37,12 @@ pub struct Quiet {
     until: [AtomicI64; SLOTS],
 }
 
+impl Default for Quiet {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Quiet {
     pub const fn new() -> Quiet {
         Quiet {

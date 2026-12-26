@@ -42,7 +42,7 @@ fn every_size_starts_each_ap_once_and_never_past_the_limit() {
             assert!(!set.contains(&bsp), "{n} CPUs: the boot CPU started as an AP");
             assert_eq!(aps.len(), (n as usize - 1).min(MAX - 1), "{n} CPUs stride {stride}");
             assert_eq!(c.over_limit, (n as usize - 1).saturating_sub(MAX - 1));
-            assert_eq!(c.accepted + 1 <= MAX, true);
+            assert!(c.accepted < MAX);
         }
     }
 }

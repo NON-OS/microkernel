@@ -126,7 +126,7 @@ fn a_held_key_answers_no_page_it_did_not_wait_for() {
 /// between them do not add up to a rest.
 #[test]
 fn only_an_unbroken_rest_settles_a_page() {
-    assert!(SETTLE_MS > 500);
+    const { assert!(SETTLE_MS > 500) };
     let mut s = Settle::new();
     for _ in 0..50 {
         s.pass(500);
@@ -264,18 +264,18 @@ fn any_keys_in_any_order_keep_the_display_and_the_values_together() {
     ];
     let mut b = Bytes(23);
     for _ in 0..3000 {
-        let (mut m, mut f) = (model(laptop()), Flow::new(b.next() % 2 == 0));
+        let (mut m, mut f) = (model(laptop()), Flow::new(b.next().is_multiple_of(2)));
         at(&mut f, rec::MODE);
         let mut shown = 0;
         for _ in 0..60 {
-            let key = b.next() % 3 != 0;
+            let key = !b.next().is_multiple_of(3);
             let act = if key {
                 press(&mut f, &mut m, KEYS[b.next() as usize % KEYS.len()])
             } else {
                 wait(&mut f, &mut m).1
             };
             match act {
-                Act::SetMode(v) if b.next() % 4 == 0 && f.page != Page::Options => {
+                Act::SetMode(v) if b.next().is_multiple_of(4) && f.page != Page::Options => {
                     let _ = v;
                     f.mode_refused(&mut m);
                 }

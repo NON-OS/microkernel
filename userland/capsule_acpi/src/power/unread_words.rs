@@ -32,7 +32,7 @@ pub(crate) const ALL: [u8; 3] = [STA, INFO, STATUS];
 pub(crate) fn unread(sta_faulted: bool, present: bool, info: bool, status: bool) -> u8 {
     match (sta_faulted, present) {
         (true, _) => STA,
-        (false, true) => u8::from(!info) * INFO | u8::from(!status) * STATUS,
+        (false, true) => (u8::from(!info) * INFO) | (u8::from(!status) * STATUS),
         (false, false) => 0,
     }
 }

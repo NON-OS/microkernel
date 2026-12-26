@@ -237,7 +237,7 @@ fn step(h: &mut Held, r: &mut Rng, seen: &mut Seen) {
             }
             h.waits.unlist(tid);
         }
-        8 | 9 | 10 | 11 | 12 => {
+        8..=12 => {
             let (call, c) = match r.next(5) {
                 0 => (Copy, Call::Copy { src: a, dst: b, rights }),
                 1 => (Mint, Call::Mint { src: a, dst: b, rights, badge }),

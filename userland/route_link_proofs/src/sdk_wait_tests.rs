@@ -44,7 +44,7 @@ fn handshake_ms() -> u64 {
 fn a_connect_outwaits_the_handshake() {
     assert!(CONNECT_WAIT_MS > handshake_ms());
     assert!(CONNECT_WAIT_MS > OPEN_MS as u64);
-    assert!(CONNECT_WAIT_MS > KERNEL_DEFAULT_MS);
+    const { assert!(CONNECT_WAIT_MS > KERNEL_DEFAULT_MS) };
     for op in CONNECTS {
         assert_eq!(wait_ms(op), CONNECT_WAIT_MS, "op {op}");
     }

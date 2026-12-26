@@ -40,9 +40,8 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Re
         let l = if matches!(row, Row::Live(..)) { l } else { l.state(stop(state, index)) };
         l.draw(&mut Scrolled::new(fb, scroll), at)
     });
-    match row {
-        Row::Field(f) => control::paint(fb, state, *f, at, scroll, index),
-        _ => {}
+    if let Row::Field(f) = row {
+        control::paint(fb, state, *f, at, scroll, index)
     }
 }
 

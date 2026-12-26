@@ -48,14 +48,15 @@ fn poke(m: u8, off: usize, bytes: &[u8]) -> Vec<u8> {
 
 pub fn cases() -> Vec<(&'static str, Vec<u8>, Want)> {
     let ok = seed();
-    let mut v: Vec<(&'static str, Vec<u8>, Want)> = Vec::new();
-    v.push(("base", ok.clone(), Want::Drawn));
-    v.push(("soi_only", ok[..2].to_vec(), Want::Refused));
-    v.push(("frame_ffff", poke(0xC0, 5, &[0xFF, 0xFF, 0xFF, 0xFF]), Want::Refused));
-    v.push(("frame_zero", poke(0xC0, 5, &[0, 0, 0, 0]), Want::Refused));
-    v.push(("segment_length_0", after_soi(&[0xFF, 0xE1, 0, 0]), Want::Refused));
-    v.push(("segment_length_1", after_soi(&[0xFF, 0xE1, 0, 1]), Want::Refused));
-    v.push(("segment_length_past_end", after_soi(&[0xFF, 0xE1, 0xFF, 0xFF]), Want::Refused));
+    let mut v: Vec<(&'static str, Vec<u8>, Want)> = std::vec![
+        ("base", ok.clone(), Want::Drawn),
+        ("soi_only", ok[..2].to_vec(), Want::Refused),
+        ("frame_ffff", poke(0xC0, 5, &[0xFF, 0xFF, 0xFF, 0xFF]), Want::Refused),
+        ("frame_zero", poke(0xC0, 5, &[0, 0, 0, 0]), Want::Refused),
+        ("segment_length_0", after_soi(&[0xFF, 0xE1, 0, 0]), Want::Refused),
+        ("segment_length_1", after_soi(&[0xFF, 0xE1, 0, 1]), Want::Refused),
+        ("segment_length_past_end", after_soi(&[0xFF, 0xE1, 0xFF, 0xFF]), Want::Refused),
+    ];
     let apps: Vec<u8> = (0..4_000).flat_map(|_| [0xFF, 0xE1, 0, 2]).collect();
     v.push(("app_four_thousand", after_soi(&apps), Want::Drawn));
     let mut fill = std::vec![0xFF; 8_000];

@@ -38,7 +38,7 @@ pub(crate) enum Refused {
 /// or None when they are not mapped.
 pub(crate) fn facs_head(phys: u64, head: Option<[u8; 8]>) -> Result<(), Refused> {
     let Some(h) = head else { return Err(Refused::Unmapped) };
-    if phys % ALIGN != 0 {
+    if !phys.is_multiple_of(ALIGN) {
         return Err(Refused::Unaligned);
     }
     if h[..4] != *b"FACS" {

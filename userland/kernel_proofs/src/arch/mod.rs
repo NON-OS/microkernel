@@ -5,6 +5,8 @@
 #[path = "../../../../src/arch/acpi_capsule/gate.rs"]
 mod acpi_gate;
 #[cfg(test)]
+mod acpi_gate_tests;
+#[cfg(test)]
 pub(crate) use acpi_gate::{acpi_only, msi_only};
 #[cfg(test)]
 pub mod fdt;

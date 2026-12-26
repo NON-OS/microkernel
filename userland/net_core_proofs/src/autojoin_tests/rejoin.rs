@@ -75,7 +75,7 @@ fn an_access_point_that_never_returns_is_tried_every_minute() {
         m.after_attempt(next, Step::NoneInRange);
         t = next;
     }
-    assert!(REJOIN_ATTEMPTS < 40, "more passes than the boot's rounds");
+    const { assert!(REJOIN_ATTEMPTS < 40, "more passes than the boot's rounds") };
     // The network forgotten (or Wi-Fi with nothing saved): the pass ends it.
     let next = (t..).find(|&n| m.due(n) == Due::Attempt).unwrap();
     m.after_attempt(next, Step::Done);

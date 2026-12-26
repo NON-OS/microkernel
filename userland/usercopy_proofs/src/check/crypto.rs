@@ -233,7 +233,7 @@ fn one(laid: &[Laid], base: u64, d: &mut Draw) -> Made {
     lens.resize(3, 0);
     let fixed = [32, if call >= 6 { 32 } else { 12 }];
     let words: Vec<u64> = vec![
-        pointer(laid, base, d, if call >= 4 && call < 6 { lens[0] } else { fixed[0] }, false),
+        pointer(laid, base, d, if (4..6).contains(&call) { lens[0] } else { fixed[0] }, false),
         pointer(laid, base, d, if call == 4 { lens[1] } else { fixed[1] }, false),
         pointer(laid, base, d, lens[0], false),
         0,
@@ -349,7 +349,7 @@ fn one(laid: &[Laid], base: u64, d: &mut Draw) -> Made {
                 } else {
                     (0, need!(read_vec(laid, words[2], lens[0], MAX_PT + TAG)).len())
                 };
-                if aad_len > MAX_AAD || ct_len < TAG || ct_len > MAX_PT + TAG {
+                if aad_len > MAX_AAD || !(TAG..=MAX_PT + TAG).contains(&ct_len) {
                     return Ok((-90, None));
                 }
                 capsule = Capsule::draw(d, ct_len - TAG);

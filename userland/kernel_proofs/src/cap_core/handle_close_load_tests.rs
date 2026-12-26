@@ -188,27 +188,29 @@ fn receive_on(w: &Mutex<World>, e: u32, stop: &AtomicBool) {
                 }
             }
         };
-        while blocked {
-            let mut g = w.lock().unwrap();
-            match poll(&mut g.h, S, KS, t) {
-                Polled::Done(Some(got)) => {
-                    took(&mut g, got.d.msg, e);
-                    break;
-                }
-                Polled::Pending if stop.load(Ordering::Relaxed) => {
-                    if let Polled::Done(Some(got)) = give_up(&mut g.h, S, KS, t) {
+        if blocked {
+            loop {
+                let mut g = w.lock().unwrap();
+                match poll(&mut g.h, S, KS, t) {
+                    Polled::Done(Some(got)) => {
                         took(&mut g, got.d.msg, e);
+                        break;
                     }
-                    return;
+                    Polled::Pending if stop.load(Ordering::Relaxed) => {
+                        if let Polled::Done(Some(got)) = give_up(&mut g.h, S, KS, t) {
+                            took(&mut g, got.d.msg, e);
+                        }
+                        return;
+                    }
+                    Polled::Pending => {}
+                    p => {
+                        g.faults.push(format!("receiver {e}: its receive ended {p:?}"));
+                        break;
+                    }
                 }
-                Polled::Pending => {}
-                p => {
-                    g.faults.push(format!("receiver {e}: its receive ended {p:?}"));
-                    break;
-                }
+                drop(g);
+                thread::yield_now();
             }
-            drop(g);
-            thread::yield_now();
         }
         if stop.load(Ordering::Relaxed) {
             return;

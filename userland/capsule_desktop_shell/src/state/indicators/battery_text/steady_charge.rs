@@ -29,10 +29,13 @@ pub const CONFIRM_MS: u64 = 5_000;
 /// Two reads this close are the same charge.
 const SAME: u32 = 2;
 
+/// A charge, and when it was read in milliseconds.
+type Reading = (u32, u64);
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Steady {
-    believed: Option<(u32, u64)>,
-    held: Option<(u32, u64)>,
+    believed: Option<Reading>,
+    held: Option<Reading>,
 }
 
 impl Steady {
@@ -57,11 +60,11 @@ impl Steady {
     }
 
     /// The state from what was kept, and back.
-    pub fn from_parts(believed: Option<(u32, u64)>, held: Option<(u32, u64)>) -> Self {
+    pub fn from_parts(believed: Option<Reading>, held: Option<Reading>) -> Self {
         Steady { believed, held }
     }
 
-    pub fn parts(self) -> (Option<(u32, u64)>, Option<(u32, u64)>) {
+    pub fn parts(self) -> (Option<Reading>, Option<Reading>) {
         (self.believed, self.held)
     }
 

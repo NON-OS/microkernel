@@ -39,7 +39,7 @@ fn the_kernel_clock_wins_then_the_own_measure_then_the_ceiling() {
     assert_eq!(pick(3_000_000_000, 2_000_000_000), 3_000_000_000);
     assert_eq!(pick(0, 2_000_000_000), 2_000_000_000);
     assert_eq!(pick(0, 0), CEILING_HZ);
-    assert!(CEILING_HZ >= 6_000_000_000, "above every x86 TSC");
+    const { assert!(CEILING_HZ >= 6_000_000_000, "above every x86 TSC") };
 }
 
 #[test]

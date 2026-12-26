@@ -51,7 +51,7 @@ pub(super) fn apply(state: &mut State, answer: Answer) {
             state.wifi.forget_rejoin();
             state.wifi.join_out_ms = None;
             let joined = landed == Landed::Joined;
-            state.wifi.joined_ms = joined.then(|| nonos_libc::mk_uptime_ms());
+            state.wifi.joined_ms = joined.then(nonos_libc::mk_uptime_ms);
             if joined {
                 // A lease read before this join is not this network's: ask
                 // net_core afresh on the next poll.

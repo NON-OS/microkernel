@@ -92,7 +92,7 @@ fn the_heap_is_sized_as_the_kernel_sizes_it() {
     ] {
         assert!(c.contains(line), "heap constants no longer have: {line}");
     }
-    assert_eq!(HEAP_256M, (64 << 20) + ((256usize << 20) / 8).max(32 << 20));
+    assert_eq!(HEAP_256M, (64 << 20) + (256usize << 20) / 8);
     assert_eq!(total_cap(HEAP_256M), 48 << 20);
 }
 
@@ -132,5 +132,5 @@ fn fifty_callers_through_an_endpoint_wait_alike() {
 #[test]
 fn a_stretch_holds_many_turns_of_every_sender() {
     assert!(STRETCH >= 8 * 2 * SENDERS as u64);
-    assert!(ROUNDS >= 8 * STRETCH);
+    const { assert!(ROUNDS >= 8 * STRETCH) };
 }

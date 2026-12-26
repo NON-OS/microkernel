@@ -161,7 +161,7 @@ fn a_hostile_access_point_starts_no_join_and_every_join_ends_in_time() {
     loop {
         assert!(round(&mut seed), "the real network started the join");
         rounds += 1;
-        if rounds % 25 == 0 {
+        if rounds.is_multiple_of(25) {
             assert_eq!(LIVE.load(Relaxed), base, "after {rounds} rounds the heap is as it was");
         }
         if rounds >= ROUNDS && Instant::now() >= until {

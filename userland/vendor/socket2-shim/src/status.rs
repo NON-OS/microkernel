@@ -39,7 +39,7 @@ pub(crate) fn error(code: u16) -> io::Error {
         16 => EHOSTUNREACH,
         18 => EAGAIN,
         19 => ECONNREFUSED,
-        _ => return io::Error::new(io::ErrorKind::Other, "net.sockets refused the request"),
+        _ => return io::Error::other("net.sockets refused the request"),
     };
     io::Error::from_raw_os_error(errno)
 }

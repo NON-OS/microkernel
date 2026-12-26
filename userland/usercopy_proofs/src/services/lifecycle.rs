@@ -21,6 +21,12 @@
 /// The capsule a client asks: none is ever down here.
 pub struct CapsuleState;
 
+impl Default for CapsuleState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl CapsuleState {
     pub const fn new() -> Self {
         Self

@@ -50,7 +50,7 @@ fn leave(state: &mut State) -> EventOutcome {
     EventOutcome::Repaint
 }
 
-/// Whether the words, the key or the password may be asked for now.
+/// Whether the words, the key or the password may be asked for yet.
 pub fn asks(state: &State) -> bool {
     !state.remove.proved && standing(state, now_s()).open.is_empty()
 }

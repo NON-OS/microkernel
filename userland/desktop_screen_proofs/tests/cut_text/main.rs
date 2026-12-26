@@ -129,8 +129,11 @@ fn toasts(c: &mut Context) {
     }
 }
 
-fn states() -> Vec<(String, Box<dyn Fn(&mut Context)>)> {
-    let mut all: Vec<(String, Box<dyn Fn(&mut Context)>)> = vec![
+/// What a scene does to the desktop before it is painted.
+type Scene = Box<dyn Fn(&mut Context)>;
+
+fn states() -> Vec<(String, Scene)> {
+    let mut all: Vec<(String, Scene)> = vec![
         ("the bare desk".into(), Box::new(bare)),
         ("the desk menu".into(), Box::new(desk_menu)),
         ("an icon's menu".into(), Box::new(icon_menu)),
@@ -194,7 +197,7 @@ fn watch_sees_a_cut() {
 #[test]
 fn no_word_of_the_desktop_is_cut_at_the_largest_size_or_in_high_contrast() {
     let _one = one();
-    assert!(watch::WATCHING, "the toolkit is built watching its text");
+    const { assert!(watch::WATCHING, "the toolkit is built watching its text") };
     watch_sees_a_cut();
     set_battery_state(57 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12);
     let mut cuts = Vec::new();
@@ -223,7 +226,7 @@ fn no_word_of_the_desktop_is_cut_at_the_largest_size_or_in_high_contrast() {
 #[test]
 fn the_high_contrast_desktop_at_the_largest_size_matches_its_goldens() {
     let _one = one();
-    let named: [(&str, Box<dyn Fn(&mut Context)>); 3] = [
+    let named: [(&str, Scene); 3] = [
         ("desktop_29_high_contrast_largest", Box::new(bare)),
         ("desktop_30_high_contrast_menu_largest", Box::new(menu(0))),
         ("desktop_31_high_contrast_toasts_largest", Box::new(toasts)),
@@ -252,7 +255,7 @@ fn the_high_contrast_desktop_at_the_largest_size_matches_its_goldens() {
 #[test]
 fn the_bar_menus_and_dock_at_the_largest_size_match_their_goldens() {
     let _one = one();
-    let named: [(&str, Box<dyn Fn(&mut Context)>); 2] = [
+    let named: [(&str, Scene); 2] = [
         ("desktop_39_bar_largest", Box::new(bare)),
         ("desktop_40_menu_largest", Box::new(menu(0))),
     ];

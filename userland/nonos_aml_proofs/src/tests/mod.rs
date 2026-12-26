@@ -54,7 +54,7 @@ mod pkg_length_tests;
 mod pkg_overrun_tests;
 mod platform;
 mod position_tests;
-mod power;
+pub mod power;
 mod predefined_tests;
 mod radio_switch;
 mod redefine_tests;

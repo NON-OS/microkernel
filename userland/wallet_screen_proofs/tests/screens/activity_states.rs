@@ -219,8 +219,8 @@ fn rows_of_another_network_or_account_are_not_listed() {
     let elsewhere = chain::current().id + 1;
     let paid = sent(21, 5, Act::Pay, ODD, Fate::Waiting);
     s.broadcast.sent.list.push(Sent { chain: elsewhere, ..paid });
-    let got = s.history.seen[2].clone();
-    s.history.seen.push(Seen { chain: elsewhere, ..got.clone() });
+    let got = s.history.seen[2];
+    s.history.seen.push(Seen { chain: elsewhere, ..got });
     s.history.seen.push(Seen { me: [0x11; 20], ..got });
     assert_eq!(listed(&s).len(), all);
 }

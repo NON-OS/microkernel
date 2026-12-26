@@ -57,7 +57,9 @@ fn rows_of_a_failed_commit_reach_the_screen_with_the_next() {
 fn one_band_refused_owes_the_whole_surface() {
     let mut c = Commits::default();
     let mut bands = Bands::new();
-    [10, 100].map(|y| bands.add(y));
+    for y in [10, 100] {
+        bands.add(y);
+    }
     c.send(bands, ROWS, |b| b.y != 100);
     assert!(c.owed());
     c.send(bands, ROWS, |_| false);

@@ -65,7 +65,7 @@ fn a_split_leaf_becomes_2_mib_leaves_with_its_flags() {
     assert_eq!(link & (PS | PAT_L | G), 0, "the link names a table");
     let pd = m.t[&(link & ADDR)];
     for (j, e) in pd.iter().enumerate() {
-        assert_eq!(*e, (1 << 30) + ((j as u64) << 21) | P | RW | PS | G | PAT_L | NX);
+        assert_eq!(*e, ((1 << 30) + ((j as u64) << 21)) | P | RW | PS | G | PAT_L | NX);
     }
 }
 

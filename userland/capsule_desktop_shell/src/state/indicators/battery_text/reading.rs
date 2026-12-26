@@ -128,7 +128,7 @@ impl TimeLeft {
         if rc < 0 || rc & PRESENT == 0 || rc & IMPOSSIBLE != 0 {
             return Self::Idle;
         }
-        let minutes = (rc & MINUTES_KNOWN != 0).then(|| ((rc >> MINUTES_SHIFT) & 0xFFFF) as u32);
+        let minutes = (rc & MINUTES_KNOWN != 0).then_some(((rc >> MINUTES_SHIFT) & 0xFFFF) as u32);
         let calculating = minutes.is_none() && rc & CALCULATING == CALCULATING;
         match (rc & CHARGING != 0, rc & DISCHARGING != 0, minutes) {
             (true, false, Some(m)) => Self::ToFull(m),

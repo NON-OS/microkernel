@@ -21,16 +21,12 @@ use core::sync::atomic::{AtomicPtr, AtomicU8};
 
 pub(super) const MAX_IRQ: u32 = 1024;
 
-pub(super) static IRQ_HANDLERS: [AtomicPtr<()>; MAX_IRQ as usize] = {
-    const INIT: AtomicPtr<()> = AtomicPtr::new(core::ptr::null_mut());
-    [INIT; MAX_IRQ as usize]
-};
+pub(super) static IRQ_HANDLERS: [AtomicPtr<()>; MAX_IRQ as usize] =
+    [const { AtomicPtr::new(core::ptr::null_mut()) }; MAX_IRQ as usize];
 
 pub(super) const OWNER_FREE: u8 = 0;
 pub(super) const OWNER_KERNEL: u8 = 1;
 pub(super) const OWNER_CAPSULE: u8 = 2;
 
-pub(super) static IRQ_OWNERS: [AtomicU8; MAX_IRQ as usize] = {
-    const INIT: AtomicU8 = AtomicU8::new(OWNER_FREE);
-    [INIT; MAX_IRQ as usize]
-};
+pub(super) static IRQ_OWNERS: [AtomicU8; MAX_IRQ as usize] =
+    [const { AtomicU8::new(OWNER_FREE) }; MAX_IRQ as usize];

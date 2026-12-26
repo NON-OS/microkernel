@@ -199,5 +199,5 @@ fn a_join_that_lands_after_the_radio_went_off_is_left() {
     let left = &left[..left.find("state.wifi.forget_rejoin();").expect("then the rest")];
     assert!(left.contains("driver.disconnect();"), "{left}");
     assert!(apply.contains("Landed::LeftOff => WifiConnect::Idle,"), "never said joined");
-    assert!(apply.contains("joined.then(|| nonos_libc::mk_uptime_ms())"), "no join time kept");
+    assert!(apply.contains("joined.then(nonos_libc::mk_uptime_ms)"), "no join time kept");
 }

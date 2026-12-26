@@ -63,7 +63,7 @@ fn reference_f(s: &mut [u64; 25]) {
 fn reference(data: &[u8]) -> [u8; 32] {
     let mut buf = data.to_vec();
     buf.push(0x01);
-    while buf.len() % 136 != 0 {
+    while !buf.len().is_multiple_of(136) {
         buf.push(0);
     }
     *buf.last_mut().unwrap() |= 0x80;

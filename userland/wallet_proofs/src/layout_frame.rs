@@ -17,7 +17,6 @@
 //! The frame's spacing the layout tests measure against.
 
 /// The frame's own spacing (`etna::tokens`): the content's inset in the
-/// column, the room above the foot, the gap between two columns.
+/// column, the room above the foot.
 pub(super) const SIDE: u32 = 24;
 pub(super) const ROOM: u32 = 28;
-pub(super) const GAP: u32 = 26;

@@ -37,7 +37,7 @@ pub enum Mark {
 }
 
 impl Mark {
-    /// The mark to ask for now, if any: `covers`, the lock screen is up and
+    /// The mark to ask for at this moment, if any: `covers`, the lock screen is up and
     /// `up`, its layer is in the trusted band. Out of the band there is
     /// nothing to mark.
     pub fn ask(self, covers: bool, up: bool) -> Option<bool> {

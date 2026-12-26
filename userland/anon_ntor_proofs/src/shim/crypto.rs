@@ -32,7 +32,7 @@ pub use sha1_once::sha1_digest;
 
 /// SHA-256 as the capsule asks the crypto pool for it, here from its own
 /// software digest.
-pub fn sha256(data: &[u8]) -> Result<[u8; 32], ()> {
+pub fn sha256(data: &[u8]) -> Result<[u8; 32], core::convert::Infallible> {
     Ok(crate::sha256::digest(data))
 }
 

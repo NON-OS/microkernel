@@ -28,6 +28,12 @@ const LEFT_OUT: u8 = 3;
 
 pub struct Roll<const N: usize>([AtomicU8; N]);
 
+impl<const N: usize> Default for Roll<N> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl<const N: usize> Roll<N> {
     pub const fn new() -> Self {
         Self([const { AtomicU8::new(EXPECTED) }; N])

@@ -142,8 +142,8 @@ pub fn no_row_is_cut_at_the_usual_text_size() {
     let ops =
         [(OP_SCAN, &[1][..]), (OP_SCAN, &[0]), (OP_PAIR, &[]), (OP_FORGET, &[]), (OP_ANSWER, &[])];
     let did = ops.map(|(op, body)| done(&Request::new(op, body)));
-    let refusals = [E_NOENT, E_IO, E_ACCES, E_BUSY, E_INVAL, -1].map(|e| refused(e));
-    let gone = [Reach::NoService, Reach::NoAnswer].map(|r| unreached(r));
+    let refusals = [E_NOENT, E_IO, E_ACCES, E_BUSY, E_INVAL, -1].map(refused);
+    let gone = [Reach::NoService, Reach::NoAnswer].map(unreached);
     let asked = ["No device is paired", "Type all six digits the device shows"];
     for notice in did.into_iter().chain(refusals).chain(gone).chain(asked) {
         let mut s = page(Section::Bluetooth);

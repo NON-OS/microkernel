@@ -48,7 +48,7 @@ mod verdict_tests;
 /// The words the System section and the boot splash share.
 #[cfg(test)]
 #[path = "../../capsule_about/src/about/data/dma_words.rs"]
-mod dma_words;
+pub mod dma_words;
 
 /// The pid 0 firmware entry of the registry: listed apart, never a program.
 #[cfg(test)]

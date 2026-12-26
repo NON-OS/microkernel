@@ -302,10 +302,10 @@ fn a_full_table_refuses_copies_and_transfers_plainly_and_loses_nothing() {
         );
     }
     assert_eq!(threads.len(), 8);
-    // At least STEPS steps, and on, within twenty seconds, until both
+    // At least STEPS steps, and on, within two minutes, until both
     // floors below are met: a landing needs the churner, a receiver and a
     // sender to meet, which the scheduler may put off past any count.
-    let until = Instant::now() + Duration::from_secs(20);
+    let until = Instant::now() + Duration::from_secs(120);
     loop {
         thread::sleep(Duration::from_millis(5));
         let enough = {

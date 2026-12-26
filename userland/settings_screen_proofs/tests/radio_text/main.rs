@@ -272,7 +272,7 @@ fn every() -> Vec<(Section, &'static str, Setup)> {
 #[test]
 fn no_radio_word_is_cut_on_1024x768_or_in_high_contrast() {
     let _one = one();
-    assert!(watch::WATCHING, "the toolkit is built watching its text");
+    const { assert!(watch::WATCHING, "the toolkit is built watching its text") };
     let mut cuts = Vec::new();
     let mut frames = 0;
     for high in [false, true] {

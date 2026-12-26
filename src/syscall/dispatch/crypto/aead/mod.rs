@@ -19,7 +19,7 @@
 
 mod algorithm;
 mod constants;
-mod copy;
+pub(super) mod copy;
 mod decrypt;
 mod decrypt_aad;
 mod encrypt;

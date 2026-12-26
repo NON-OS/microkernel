@@ -90,7 +90,7 @@ fn a_long_name_is_cut_at_a_word_with_a_mark() {
 #[test]
 fn bonds_carry_the_name_as_sent_and_no_longer_than_its_room() {
     let entry = named(1, KB, true, false, b"Desk\x1bkeyboard");
-    let one = list(&[entry.clone()]);
+    let one = list(std::slice::from_ref(&entry));
     let b = Bonds::read(&one).unwrap();
     assert_eq!(b.get(0).unwrap().name.as_bytes(), b"Desk\x1bkeyboard");
     let mut too_long = entry;

@@ -130,8 +130,11 @@ fn any_choices_come_back_as_saved() {
         let mut k = start;
         for _ in 0..500 {
             let c = Choices::new(core::array::from_fn(|i: usize| b.next() % LIMITS[i])).unwrap();
-            let settings =
-                Settings { choices: c, dma: b.next() % 2 == 0, by_menu: b.next() % 2 == 0 };
+            let settings = Settings {
+                choices: c,
+                dma: b.next().is_multiple_of(2),
+                by_menu: b.next().is_multiple_of(2),
+            };
             let raw = record_of(&mut k, &settings);
             let sealed = k.present;
             assert_eq!(load(&mut k, Some(&raw)), Loaded::Kept { settings, sealed });

@@ -109,4 +109,4 @@ mod support;
 #[cfg(test)]
 use support::*;
 #[cfg(test)]
-mod tests;
+pub mod tests;

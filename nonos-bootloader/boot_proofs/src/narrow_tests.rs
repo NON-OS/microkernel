@@ -48,7 +48,7 @@ fn root(shift: u32, flags: u64) -> PageTable {
             let pd = PageTable::from_phys(frame().unwrap());
             pdpt.write_entry(g as usize, pd.phys | PTE_P | PTE_RW);
             for i in 0..512u64 {
-                pd.write_entry(i as usize, (g << 30) + (i << 21) | flags | PTE_PS | PTE_P);
+                pd.write_entry(i as usize, ((g << 30) + (i << 21)) | flags | PTE_PS | PTE_P);
             }
         }
     }

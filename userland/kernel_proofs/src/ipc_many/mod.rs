@@ -164,8 +164,8 @@ pub fn inbox_calls(
         r += 1;
     }
     seen.rounds = r;
-    for s in 0..n {
-        seen.open[s] = tried[s].map_or(0, |t| r - t);
+    for (open, since) in seen.open.iter_mut().zip(&tried).take(n) {
+        *open = since.map_or(0, |t| r - t);
     }
     seen
 }

@@ -8,6 +8,9 @@ pub mod broker {
         pub mod errors;
         pub mod types;
 
+        /// What a refused bind answers.
+        pub type BindRefused = types::IrqBindError;
+
         pub mod riscv64 {
             pub mod ack;
             mod pending;

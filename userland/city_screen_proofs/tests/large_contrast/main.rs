@@ -82,8 +82,10 @@ fn window_on_1024() -> (u32, u32) {
     (r.w, r.h)
 }
 
-/// What is painted, with the screen whose scale it is painted at.
-fn sizes() -> [(&'static str, (u32, u32), (u32, u32)); 3] {
+/// A name, what is painted, and the screen whose scale it is painted at.
+type Painted = (&'static str, (u32, u32), (u32, u32));
+
+fn sizes() -> [Painted; 3] {
     [
         ("its window on 1024x768", window_on_1024(), (1024, 768)),
         ("full screen on 1024x768", (1024, 768), (1024, 768)),
@@ -214,7 +216,7 @@ fn paint(city: &City, (w, h): (u32, u32), view: &View) -> (Shot, Vec<String>) {
 #[test]
 fn no_word_of_the_city_is_cut_at_the_largest_size_or_in_high_contrast() {
     let _one = one();
-    assert!(watch::WATCHING, "the toolkit is built watching its text");
+    const { assert!(watch::WATCHING, "the toolkit is built watching its text") };
     let city = lived();
     let largest = step_count() - 1;
     let (mut cuts, mut frames) = (Vec::new(), 0);
@@ -273,7 +275,7 @@ const ENHANCED: f64 = 7.0;
 
 #[test]
 fn in_high_contrast_the_city_writes_at_seven_to_one_on_solid_panels() {
-    assert!(ENHANCED > wcag::BODY && wcag::BODY > wcag::LARGE, "AAA asks more than AA");
+    const { assert!(ENHANCED > wcag::BODY && wcag::BODY > wcag::LARGE, "AAA asks more than AA") };
     let _one = one();
     store::replace(theme_of(3, true));
     let (over_white, over_black) = (glass_over(0xFFFF_FFFF), glass_over(0xFF00_0000));

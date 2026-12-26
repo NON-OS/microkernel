@@ -28,7 +28,7 @@ fn lines() -> impl Iterator<Item = &'static Line> {
 fn every_choice_of_the_record_has_one_line_with_a_word_for_each_value() {
     for slot in 0..SLOTS {
         let found: Vec<_> = lines().filter(|l| l.kind == Kind::Choice(slot)).collect();
-        let limit = if slot < CHOICES { LIMITS[slot] as usize } else { 2 };
+        let limit = LIMITS.get(slot).filter(|_| slot < CHOICES).map_or(2, |&l| l as usize);
         if limit == 1 {
             assert!(found.is_empty(), "slot {slot} has no meaning yet");
             continue;

@@ -142,11 +142,11 @@ impl Term {
             }
         }
         self.link_pending.clear();
-        for i in 0..self.links.len() {
+        for (i, on_screen) in used.into_iter().enumerate() {
             if self.link_refs[i] != 0 || self.links[i].is_empty() {
                 continue;
             }
-            if used[i] {
+            if on_screen {
                 self.link_pending.push((i + 1) as u16);
             } else {
                 self.free_link(i);

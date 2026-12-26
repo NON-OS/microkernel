@@ -54,14 +54,14 @@ impl Fake {
 
 impl Disk for Fake {
     fn write(&mut self, path: &[u8], data: &[u8]) -> bool {
-        self.step() && self.ram.insert(path.to_vec(), data.to_vec()).map_or(true, |_| true)
+        self.step() && self.ram.insert(path.to_vec(), data.to_vec()).is_none_or(|_| true)
     }
     fn keep(&mut self, path: &[u8]) -> bool {
         if !self.step() {
             return false;
         }
         match self.ram.get(path) {
-            Some(d) => self.kept.insert(path.to_vec(), d.clone()).map_or(true, |_| true),
+            Some(d) => self.kept.insert(path.to_vec(), d.clone()).is_none_or(|_| true),
             None => false,
         }
     }
@@ -80,7 +80,7 @@ impl Disk for Fake {
             return false;
         }
         match self.ram.remove(from) {
-            Some(d) => self.ram.insert(to.to_vec(), d).map_or(true, |_| true),
+            Some(d) => self.ram.insert(to.to_vec(), d).is_none_or(|_| true),
             None => false,
         }
     }

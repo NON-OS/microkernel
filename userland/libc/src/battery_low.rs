@@ -42,6 +42,5 @@ pub const fn battery_low(word: i64) -> bool {
     if word & AC_KNOWN != 0 && word & AC_ONLINE != 0 {
         return false;
     }
-    let charge = word & CHARGE;
-    charge <= 100 && charge < LOW_PERCENT
+    word & CHARGE < LOW_PERCENT
 }

@@ -647,7 +647,7 @@ fn a_hundred_processes_half_killed_on_eight_threads_free_all_and_strand_no_partn
         .map(|wk| {
             let world = world.clone();
             thread::spawn(move || {
-                let mut rng = Rng(0xD1B5_4A32_D192_ED03 ^ (wk as u64 + 1) * 0x2545_F491);
+                let mut rng = Rng(0xD1B5_4A32_D192_ED03 ^ ((wk as u64 + 1) * 0x2545_F491));
                 let mine: Vec<Pid> = (1..=N).filter(|p| *p as usize % WORKERS == wk).collect();
                 for g in 0..GENERATIONS {
                     if wk == 0 {

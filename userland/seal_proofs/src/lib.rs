@@ -20,20 +20,19 @@ extern crate alloc;
 
 #[cfg(test)]
 mod arch;
-#[cfg(test)]
-mod errnos;
+pub mod errnos;
 #[cfg(test)]
 mod foreign;
 
 // The rule of the kernel for values that cross its typed user copies; the kernel
 // records included here implement it with `plain!`, and the usercopy stand-in
 // re-exports it where the module of the kernel would.
-#[cfg(test)]
-#[path = "../../../src/usercopy/value_rules.rs"]
-mod value_rules;
 /// The launch of the Linux personality, followed into the seal (linux/mod.rs).
 #[cfg(test)]
 mod linux;
+#[cfg(test)]
+#[path = "../../../src/usercopy/value_rules.rs"]
+mod value_rules;
 /// The path the live read takes its errnos by, as in the kernel.
 #[cfg(test)]
 mod syscall {
@@ -57,4 +56,3 @@ pub(crate) mod sys {
 }
 #[cfg(test)]
 pub(crate) use stand_in::usercopy;
-

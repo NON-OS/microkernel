@@ -67,7 +67,7 @@ fn take(ctx: &mut Context) -> Was {
         chrome: ctx.chrome,
         back: core::mem::take(&mut ctx.back),
         band: ctx.band.take(),
-        apart: core::mem::replace(&mut ctx.apart, Apart::new()),
+        apart: core::mem::take(&mut ctx.apart),
     }
 }
 

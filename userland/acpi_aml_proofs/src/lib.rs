@@ -14,6 +14,7 @@ pub mod arch;
 pub mod sdt_entry_count;
 
 // The FACS head check is pure, so it is included flat too.
+#[cfg(test)]
 #[path = "../../../src/arch/x86_64/acpi/facs_head.rs"]
 pub mod facs_head;
 

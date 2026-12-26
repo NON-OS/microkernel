@@ -94,6 +94,10 @@ impl Inbox {
         self.msgs.len()
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.msgs.is_empty()
+    }
+
     /// The bytes the messages waiting are charged.
     pub fn bytes(&self) -> usize {
         self.total
