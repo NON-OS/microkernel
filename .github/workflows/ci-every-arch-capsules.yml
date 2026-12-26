@@ -34,6 +34,10 @@ jobs:
       - uses: ./.github/actions/nix-setup
         with:
           cache: ${{ vars.NONOS_CACHIX }}
+      - name: The flake's Linux userland, which capsule_linux and the box bind
+        # From the binary cache: make would otherwise build every program
+        # from source in each shard that builds or rechecks either capsule.
+        run: bash nonos-ci/lay-linux-userland.sh
       - name: Build this shard's capsules
         run: bash nonos-ci/build-every-capsule.sh ${{ matrix.target }} ${{ matrix.shard }}/4
       - name: The excused capsules still do not build
