@@ -128,10 +128,6 @@ src/kernel_core/init/entry/init_vm_and_protection.rs 4
     GAP: NX/SMEP/SMAP init, stack guard pages. Elsewhere: no fault-stack guard pages; aarch64 has
     own protection report
 
-src/kernel_core/init/framebuffer/init.rs 2
-    GAP: PAT write-combining for framebuffer. Elsewhere: no write-combining (uncached); needs
-    Normal-NC attr
-
 src/kernel_core/init/mod.rs 1
     memory init from UEFI handoff. Elsewhere: nothing: aarch64/riscv64 init memory in arch boot
 
