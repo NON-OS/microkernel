@@ -71,7 +71,7 @@ pub fn client_hello_common(
     if !is_address(host) {
         super::ext_sni::ext_sni(&mut ext, host);
     }
-    super::push::ext(&mut ext, 11, &[3, 0, 1, 2]);
+    super::push::ext(&mut ext, 11, b"\x03\x00\x01\x02");
     let mut groups = Vec::with_capacity(2 + GROUPS.len() * 2);
     super::push::u16(&mut groups, (GROUPS.len() * 2) as u16);
     GROUPS.iter().for_each(|g| super::push::u16(&mut groups, *g));
