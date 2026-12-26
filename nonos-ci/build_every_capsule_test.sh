@@ -90,4 +90,9 @@ wf="${here}/../.github/workflows/ci-every-arch-capsules.yml"
 grep -qF 'build-every-capsule.sh ${{ matrix.target }} ${{ matrix.shard }}/4 --recheck' "${wf}" \
     || fail "the lane does not recheck each shard's share"
 ! grep -q 'matrix.shard == 1' "${wf}" || fail "the recheck is held to shard 1"
+# The Linux userland is laid from the flake before any capsule is built.
+lay="$(grep -n 'run: bash nonos-ci/lay-linux-userland.sh' "${wf}" | cut -d: -f1)"
+build="$(grep -n 'run: bash nonos-ci/build-every-capsule.sh' "${wf}" | head -1 | cut -d: -f1)"
+[ -n "${lay}" ] && [ "${lay}" -lt "${build}" ] || fail "the lane builds before it lays the Linux userland"
+grep -q 'bash nonos-ci/lay-linux-userland.sh' "${here}/lay-prebuilt.sh" || fail "lay-prebuilt lays its own copy"
 echo "build_every_capsule_test: ok"

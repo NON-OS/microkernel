@@ -39,9 +39,8 @@ for e in json.load(open("tools/nix/capsules.json")):
             shutil.copyfile(src, os.path.join(tool, name))
 EOF
 
-mkdir -p target/linux-userland
-cp -rL "$(nix build .#linux-userland --no-link --print-out-paths)"/. target/linux-userland/
-chmod -R u+w target/linux-userland target/upstream-*
+bash nonos-ci/lay-linux-userland.sh
+chmod -R u+w target/upstream-*
 # Newer than every recipe input, so make takes them as built.
-find target/linux-userland target/upstream-* -exec touch {} +
+find target/upstream-* -exec touch {} +
 echo "lay-prebuilt: upstream tools and Linux userland from the flake"
