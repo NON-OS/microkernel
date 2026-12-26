@@ -21,6 +21,8 @@ const POINTER_BITS: u32 = 0b1111_1100;
 
 impl GrabTable {
     pub fn request(&mut self, pid: u32, kind_mask: u32) -> bool {
+        // A grab asked for afresh starts with no missed events behind it.
+        self.answered(pid);
         if kind_mask & KEYBOARD_BITS != 0 {
             if self.keyboard.holder_pid != 0 && self.keyboard.holder_pid != pid {
                 return false;

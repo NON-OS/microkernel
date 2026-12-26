@@ -23,4 +23,6 @@ pub struct Grab {
 pub struct GrabTable {
     pub(crate) keyboard: Grab,
     pub(crate) pointer: Grab,
+    /// The holder whose events have gone untaken, and since when.
+    pub(crate) stalled: Option<(u32, i64)>,
 }
