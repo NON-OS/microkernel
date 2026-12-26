@@ -31,17 +31,21 @@ def nic(model, forbid=()):
                 expect=(f"[NET-CORE] bind: interface up on driver.{model}_0", "[NET-CORE] lease "))
 
 
-# HDA and the NIC as functions 0 and 1 of one device behind a root port, no
-# ACS between them, as an Intel PCH puts HDA (1f.3) beside its I219 (1f.6): one
-# isolation group, which the broker gives to one capsule. The NICs claim
-# before hda, so the network wins and hda is refused naming its holder (the
-# the maintainers' ruling, docs/hardware/platform-rulings.md). The port's bus is 01.
-SIBLINGS = ("-device pcie-root-port,id=cellsib,chassis=1,slot=1",
-            "-audiodev none,id=cellsnd",
-            "-device intel-hda,bus=cellsib,addr=0.0,multifunction=on",
+# HDA and the NIC as functions 0 and 1 of one device on bus 0, no ACS between
+# them, as an Intel PCH puts HDA (1f.3) beside its I219 (1f.6): one isolation
+# group (docs/hardware/platform-rulings.md). QEMU's HDA has no PCI Express
+# capability, so behind a root port it is not taken to send under its own
+# requester id and is refused before its group is read
+# (src/arch/x86_64/iommu/own_id.rs); on bus 0 it is. The NICs claim before
+# hda, and the eth image carries the shared-group posture of a standard
+# boot (group_share.rs): hda's claim goes ahead beside the e1000's, each in
+# its own domain, and says so.
+SIBLINGS = ("-audiodev none,id=cellsnd",
+            "-device intel-hda,bus=pcie.0,addr=1b.0,multifunction=on",
             "-device hda-duplex,audiodev=cellsnd",
-            "-device e1000,netdev=cellnet,bus=cellsib,addr=0.1")
-HDA_HELD = "[VT-D] refused: 01:00.1 reaches it through 01:00.0 without ACS; driver.e1000_0 holds it"
+            "-device e1000,netdev=cellnet,bus=pcie.0,addr=1b.1")
+HDA_SHARED = ("[VT-D] shared: 00:1b.1 reaches it through 00:1b.0 without ACS; driver.e1000_0 "
+              "holds it, each in its own domain")
 
 # The scratch disk is 64 MiB: 131072 sectors, which the driver names once it
 # read the namespace's size. Every image boots on the loader's copy of the
@@ -71,5 +75,6 @@ DEVICE_CELLS = [
     nic("rtl8139"),
     Cell("q35-iommu-hda-beside-e1000", "eth", "q35", 1, iommu="intel-iommu",
          devices=(USER_NET, *SIBLINGS),
-         expect=("[NET-CORE] bind: interface up on driver.e1000_0", "[NET-CORE] lease ", HDA_HELD)),
+         expect=("[NET-CORE] bind: interface up on driver.e1000_0", "[NET-CORE] lease ", HDA_SHARED,
+                 "[HDA] ready: ")),
 ]
