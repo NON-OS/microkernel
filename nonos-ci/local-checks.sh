@@ -11,7 +11,8 @@
 # every lock naming the STARKs commit flake.lock pins, the host signer kept
 # on the host, the documentation standard on every changed page, the demo
 # screens built when the change touches an app or libc, every proof crate
-# the change reaches built and tested, the extraction families current, and
+# the change reaches built and tested, every capsule it reaches checked
+# for its own target, the extraction families current, and
 # every fuzz target of the tree named in fuzz/targets.json, no admission of
 # unsupported work beyond the baseline, every crate's tests in a lane, no
 # kernel pub fn left without a caller, the README figures matching the
@@ -137,6 +138,13 @@ step "host signer stays on the host" python3 scripts/check_sign_host_only.py
 step "documentation" bash nonos-ci/check-docs.sh "$(git merge-base "$base" HEAD)"
 step "demo screens build" screens
 step "proof crates" proofs
+# The proof crates test a capsule's pure files on the host, never its
+# binary: each capsule the unit reaches, through its tree, a path dependency
+# or a file it embeds, is checked by cargo for x86_64-nonos-user too, so one
+# that no longer compiles for its target is refused here, not on main
+# (tools/nonos_capsule_check). One that needs an input only the image build
+# makes is named as unchecked, not passed.
+step "capsules build for their target" python3 -m tools.nonos_capsule_check --base "$base"
 step "extraction family readmes" families
 step "extracted modules current" extracted
 # The nightly fuzz workflow plans from fuzz/targets.json and stops when a
