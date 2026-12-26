@@ -62,7 +62,7 @@ then:[SHELL] lock screen: unlocked:300
 key:esc
 wait:5
 shot:desktop
-until:[NET-CORE] lease :600
+seen:[NET-CORE] lease :600
 key:ctrl+alt+t
 wait:40
 key:esc

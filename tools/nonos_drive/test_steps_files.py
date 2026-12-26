@@ -125,6 +125,19 @@ class StepsFiles(unittest.TestCase):
                         self.assertGreaterEqual(float(after[3][5:]), 30, "the hash needs about 30 s")
                     self.assertEqual(after[4], "key:esc", "the install offer")
 
+    def test_a_line_net_core_may_say_during_setup_is_waited_for_with_seen(self):
+        """The lease and the no-card line come as soon as the stack starts,
+        often while setup still runs: an until: after setup misses them."""
+        early = ("[NET-CORE] lease ", "[NET-CORE] no network card started")
+        files = steps_files() + [ROOT / "benchmarks/no-card/no-card.steps"]
+        for path in files:
+            ss = steps(path)
+            setup = [i for i, s in enumerate(ss) if s.startswith("until:name=desktop_shell")]
+            for s in ss[setup[0] + 1:] if setup else []:
+                kind, _, arg = s.partition(":")
+                if kind in ("until", "then", "after") and arg.startswith(early):
+                    self.fail(f"{path.relative_to(ROOT)}: {s!r} after setup; use seen:")
+
     def test_the_shared_walk_waits_for_each_screen_in_order(self):
         """Where setup is walked by its lines, each screen is waited for in
         the order Setup says them (capsule_setup_wizard/src/server/
