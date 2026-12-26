@@ -40,7 +40,7 @@ pub mod read_len;
 pub mod rescan;
 
 pub use pace::Pace;
-pub use read_len::read_len;
+pub use read_len::{read_len, report_read_len};
 
 #[cfg(test)]
 mod buffer_tests;

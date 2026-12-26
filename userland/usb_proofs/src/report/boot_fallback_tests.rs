@@ -57,6 +57,33 @@ fn a_keyboard_refusing_boot_protocol_is_read_by_its_report_descriptor() {
     assert!(matches!(dev, Device::Report(_)));
 }
 
+/// A keyboard in report protocol as receivers and laptop keyboards send it:
+/// report ID 1, modifiers, the reserved byte, the five LEDs out, and six key
+/// slots of 0 to 255. Its input report is nine bytes, ID first.
+const ID_KEYBOARD_RESERVED: &[u8] = &[
+    0x05, 0x01, 0x09, 0x06, 0xa1, 0x01, 0x85, 0x01, 0x05, 0x07, 0x19, 0xe0, 0x29, 0xe7, 0x15, 0x00,
+    0x25, 0x01, 0x75, 0x01, 0x95, 0x08, 0x81, 0x02, 0x95, 0x01, 0x75, 0x08, 0x81, 0x01, 0x95, 0x05,
+    0x75, 0x01, 0x05, 0x08, 0x19, 0x01, 0x29, 0x05, 0x91, 0x02, 0x95, 0x01, 0x75, 0x03, 0x91, 0x01,
+    0x95, 0x06, 0x75, 0x08, 0x15, 0x00, 0x26, 0xff, 0x00, 0x05, 0x07, 0x19, 0x00, 0x2a, 0xff, 0x00,
+    0x81, 0x00, 0xc0,
+];
+
+#[test]
+fn a_keyboard_of_nine_byte_reports_refusing_boot_protocol_is_bound_and_read() {
+    reset();
+    serve(ID_KEYBOARD_RESERVED);
+    stall_boot_protocol();
+    let binding = HidBinding { max_packet_size: 16, ..boot_keyboard(ID_KEYBOARD_RESERVED.len()) };
+    let Some((bound, mut dev)) = device_for(7, 1, binding) else {
+        panic!("a keyboard whose report is nine bytes was left unbound");
+    };
+    assert_eq!(bound.kind, HidKind::Report);
+    // Report ID 1, no modifier, the reserved byte, then A.
+    dev.feed(&[0x01, 0x00, 0x00, 0x04, 0, 0, 0, 0, 0]);
+    let codes: Vec<(u32, u16)> = take_posted().iter().map(|e| (e.code, e.flags)).collect();
+    assert_eq!(codes, vec![(u32::from(b'a'), 0)]);
+}
+
 #[test]
 fn a_keyboard_refusing_boot_protocol_with_no_layout_is_left_unbound() {
     serve(UPS);

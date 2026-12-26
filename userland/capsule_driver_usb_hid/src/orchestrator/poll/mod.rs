@@ -29,5 +29,5 @@ mod run;
 pub use held::Held;
 pub(super) use pace::Pace;
 pub(super) use period::period_ms;
-pub(super) use read_len::read_len;
+pub(super) use read_len::report_read_len;
 pub use run::run;

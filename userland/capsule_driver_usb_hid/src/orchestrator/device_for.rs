@@ -33,7 +33,7 @@ use crate::hid::{Device, Keyboard, Mouse, Pad, ReportDevice};
 use crate::protocol::REPORT_DESCRIPTOR_MAX;
 use crate::xhci::{control_transfer, Setup};
 
-use super::poll::read_len;
+use super::poll::report_read_len;
 use super::report_descriptor::read_report;
 
 /// A class request to an interface, host to device (HID 1.11, 7.2).
@@ -57,7 +57,8 @@ pub fn device_for(xhci_port: u32, slot: u8, binding: HidBinding) -> Option<(HidB
     let mut buf = [0u8; REPORT_DESCRIPTOR_MAX];
     let n = read_report(xhci_port, slot, binding, &mut buf)?;
     let raw = &buf[..n];
-    if let Some(layout) = parse(raw).ok().filter(|l| l.bindable(read_len(binding.max_packet_size)))
+    if let Some(layout) =
+        parse(raw).ok().filter(|l| l.bindable(report_read_len(binding.max_packet_size)))
     {
         let report = HidBinding { kind: HidKind::Report, ..binding };
         return Some((report, Device::Report(Box::new(ReportDevice::new(layout)))));

@@ -24,7 +24,7 @@ use crate::xhci::interrupt_in;
 
 use super::constants::PAD_REPORT_MAX;
 use super::feed_report::feed_report;
-use super::read_len::{pad_read_len, read_len};
+use super::read_len::{read_len, report_read_len};
 
 /// Reports read from one endpoint in one poll at most. A device that always
 /// has another ready held the loop on its endpoint: no other device, no
@@ -63,8 +63,8 @@ pub(super) fn drain_endpoint(
         return drained;
     }
     let len = match ep.kind {
-        HidKind::Gamepad => pad_read_len(ep.max_packet),
-        _ => read_len(ep.max_packet),
+        HidKind::Report | HidKind::Gamepad => report_read_len(ep.max_packet),
+        HidKind::Keyboard | HidKind::Mouse => read_len(ep.max_packet),
     };
     for _ in 0..REPORTS_PER_POLL {
         match interrupt_in(ep.port, ep.slot, ep.dci, len, buf) {
