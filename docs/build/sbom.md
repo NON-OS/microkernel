@@ -57,6 +57,8 @@ The `deny.toml` policy, for the kernel crate:
 - sources: crates.io and the STARKs git repository only (`sources`, `deny.toml:74-78`);
 - advisories: yanked crates are refused, and on 2026-12-20 no advisory is tolerated: the ignore list is empty ([`deny.toml:29`](../../deny.toml#L29 "ignore")).
 
+The flake check `sbom-licences` holds every licence the bill of materials names to that allow list, crates of every lock included. A part never linked into NONOS code can instead be named in [beside.json](../../tools/nonos_sbom/beside.json): a program the Linux personality runs, data it reads, firmware a card runs, or a tool of the build machine. Each entry gives the exact licence the bill names, why the part may ship beside AGPL code, and where the image carries its licence text and the record of its source (`refused`, [`tools/nonos_sbom/allowed.py:106`](../../tools/nonos_sbom/allowed.py#L106 "refused")). A part named nowhere is refused, and so is a listed part whose licence is no longer the one written for it. Each text and source path must be one the store or the firmware directory carries, and an entry the bill no longer needs fails too (`beside_problems`, [`tools/nonos_sbom/allowed.py:141`](../../tools/nonos_sbom/allowed.py#L141 "beside_problems")). The Linux programs get their licence texts from the pinned tarballs at build time, under `/linux/usr/share/licenses/<source>/` with a `SOURCE` file naming the URL and sha256 of that source ([licences.txt](../../tools/linux-userland/licences.txt)); the MediaTek licence lies beside the firmware at `EFI/nonos/firmware/mediatek/LICENCE.mediatek`.
+
 ## The other records
 
 | record | what it pins or lists |

@@ -411,7 +411,7 @@ let
     # reads the root lock alone (tools/nonos_sbom/allowed.py).
     sbom-licences = pkgs.runCommand "sbom-licences" { nativeBuildInputs = [ pins.python ]; } ''
       mkdir -p py && cp -r ${builtins.path { path = self + "/tools/nonos_sbom"; name = "nonos_sbom"; }} py/nonos_sbom
-      PYTHONPATH=py python3 -m nonos_sbom.allowed ${sbom} ${builtins.path { path = self + "/deny.toml"; name = "deny.toml"; }}
+      PYTHONPATH=py python3 -m nonos_sbom.allowed ${sbom} ${builtins.path { path = self + "/deny.toml"; name = "deny.toml"; }} py/nonos_sbom/beside.json ${./store.json} ${./firmware.json}
       touch $out
     '';
     # Each tree under userland/upstream-src against the .crate its record pins:
