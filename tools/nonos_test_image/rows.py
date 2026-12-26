@@ -43,6 +43,11 @@ BETWEEN = ("type:libctest1", "key:ret", "wait:40", "key:ctrl+c", "wait:5")
 FEATURE = re.compile(r"\bnonos-capsule-[a-z0-9-]+")
 ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
 GLOBS = ("userland/**/*.steps",)
+# What the walk itself chooses for every boot (nonos_test_image.BOOT): the
+# medium it boots and where its machine keeps state. A row that named one
+# would boot something other than the sealed stick.
+MEDIUM = ("--esp", "--data-disk", "--image", "--stick", "--installed", "--install-target",
+          "--keep-machine", "--state", "--profile", "--arch")
 
 
 class RegistryError(ValueError):
@@ -119,6 +124,10 @@ def load(root, text):
         if not isinstance(machine, list) or not all(isinstance(a, str) and a and not re.search(r"\s", a) for a in machine) \
                 or (machine and not machine[0].startswith("--")):
             raise RegistryError(f"row {rid}: machine is not a list of QEMU app options")
+        chosen = [a for a in machine if a.split("=", 1)[0] in MEDIUM]
+        if chosen:
+            raise RegistryError(f"row {rid}: machine names {chosen[0]}, which the walk chooses: every boot "
+                                "is the sealed stick")
         judge = entry.get("pass")
         if not isinstance(judge, list) or not judge or not all(isinstance(c, str) for c in judge):
             raise RegistryError(f"row {rid}: no pass list, so nothing says its tests passed")

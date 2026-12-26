@@ -32,12 +32,6 @@ from nonos_test_image.walk import summary, walk  # noqa: E402
 QMP = ROOT / "target/qemu/qmp.sock"
 
 
-def fresh(machine):
-    """The QEMU options of a boot, always with a new data disk and TPM: no
-    row reads what an earlier boot left behind."""
-    return list(machine) + ([] if "--fresh" in machine else ["--fresh"])
-
-
 def describe(boots):
     return [{"boot": i + 1, "machine": list(b.machine), "prelude_steps": len(b.prelude) if any(r.body for r in b.rows) else 0,
              "rows": [r.id for r in b.rows]} for i, b in enumerate(boots)]
@@ -91,7 +85,7 @@ def main(argv=None):
         serial = folder / "serial.log"
         serial.write_text("")
         QMP.unlink(missing_ok=True)
-        args = fresh(boot.machine) + (["--package-drive", str(drive.relative_to(ROOT))] if drive else [])
+        args = ti.machine_args(boot.machine) + (["--package-drive", str(drive.relative_to(ROOT))] if drive else [])
         qemu = machine.start(ROOT, str(img.relative_to(ROOT)), folder, serial, args)
         try:
             q = Qmp(str(QMP), wait=600)
