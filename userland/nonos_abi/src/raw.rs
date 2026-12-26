@@ -14,7 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#[cfg(target_arch = "x86_64")]
+// The NONOS x86_64 trap, for the NONOS target alone (target_os "none"): a
+// host build of the same arch would hand the instruction to the host's own
+// kernel, which kills a process on macOS. A host build, and every arch
+// with no trap here, answers ENOSYS without it.
+#[cfg(all(target_os = "none", target_arch = "x86_64"))]
 #[unsafe(naked)]
 pub(crate) unsafe extern "C" fn raw_syscall(
     _num: i64,
@@ -38,7 +42,7 @@ pub(crate) unsafe extern "C" fn raw_syscall(
     );
 }
 
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(not(all(target_os = "none", target_arch = "x86_64")))]
 pub(crate) unsafe extern "C" fn raw_syscall(
     _num: i64,
     _a1: u64,

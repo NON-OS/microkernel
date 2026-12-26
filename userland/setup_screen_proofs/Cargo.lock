@@ -157,6 +157,7 @@ dependencies = [
  "nonos_lock",
  "nonos_policy_proto",
  "nonos_toolkit",
+ "nonos_userland_libc",
  "nonos_wallpapers",
  "nonos_wifi_client",
  "setup_screen_proofs_brand",

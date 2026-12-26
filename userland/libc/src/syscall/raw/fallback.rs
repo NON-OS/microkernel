@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+/// No trap at all: every call is refused with ENOSYS, as a host build's.
+pub const TRAP: &str = "refused";
+
 #[inline]
 pub(in crate::syscall) unsafe fn raw(
     _num: i64,

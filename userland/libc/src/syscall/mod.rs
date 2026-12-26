@@ -63,3 +63,6 @@ pub(crate) use numbers::{
     N_MK_WORKBENCH_OF, N_MK_YIELD, N_NTF_SIGNAL, N_NTF_WAIT, N_OBJ_COPY, N_OBJ_DELETE,
     N_OBJ_IDENTIFY, N_OBJ_MINT, N_OBJ_MOVE, N_OBJ_NEW, N_OBJ_REVOKE,
 };
+/// Which trap this build calls the kernel with (raw/mod.rs): a NONOS
+/// target's, or `refused` on a host, where no call is made.
+pub use raw::TRAP;

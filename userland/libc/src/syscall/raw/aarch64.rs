@@ -24,6 +24,9 @@
 //! Only six arguments fit. The kernel's `SyscallArgs` carries six, so a seventh
 //! would have nowhere to go on either side of the trap.
 
+/// The trap this build makes a call with: the NONOS kernel's own.
+pub const TRAP: &str = "aarch64-nonos";
+
 /// Trap into the kernel.
 ///
 /// # Safety

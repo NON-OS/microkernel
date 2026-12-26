@@ -22,6 +22,9 @@
 //! reads, so the two have to be changed together. Six arguments, as on the
 //! other architectures, because the kernel's `SyscallArgs` carries six.
 
+/// The trap this build makes a call with: the NONOS kernel's own.
+pub const TRAP: &str = "riscv64-nonos";
+
 /// Trap into the kernel.
 ///
 /// # Safety

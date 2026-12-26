@@ -15,6 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use super::x86_asm::raw_syscall_asm;
 
+/// The trap this build makes a call with: the NONOS kernel's own.
+pub const TRAP: &str = "x86_64-nonos";
+
 #[inline]
 pub(in crate::syscall) unsafe fn raw(
     num: i64,

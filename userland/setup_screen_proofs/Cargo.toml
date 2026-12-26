@@ -41,3 +41,5 @@ direct-route = []
 
 [dev-dependencies]
 nonos_inflate = { path = "../inflate" }
+# The real C library its shim links, for the host's answer to a raw call.
+real_libc = { package = "nonos_userland_libc", path = "../libc", default-features = false }
