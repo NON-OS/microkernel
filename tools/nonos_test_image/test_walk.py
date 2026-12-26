@@ -15,6 +15,7 @@ import random
 import socket
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -24,7 +25,8 @@ sys.path.insert(0, str(HERE.parent))
 from nonos_test_image.judge import verdict  # noqa: E402
 from nonos_test_image.rows import AUTO_LOCK_OFF, BETWEEN, UNLOCK, Row, bodies, load, plan, prelude_steps  # noqa: E402
 import nonos_test_image as ti  # noqa: E402
-from nonos_test_image.walk import RETRIES, machine_output, summary, walk, walk_all, walk_kept  # noqa: E402
+from nonos_test_image.walk import (RETRIES, groups, machine_output, summary, table, walk, walk_all, walk_kept,  # noqa: E402
+                                   walk_side_by_side)
 
 PRE = ("until:Capsules spawned:600", "key:ctrl+grave_accent", "wait:5")
 
@@ -338,6 +340,61 @@ class Kept(unittest.TestCase):
         self.assertIn('"line:[KEPT-FILE] keptmark1"', reg)
         self.assertIn("logged:[TOOLS] tools list at LBA", second)
         self.assertIn("then:[SETTINGS] auto-lock after 1 min", second)
+
+
+class SideBySide(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.out = d.name
+
+    def rows(self):
+        return rows("a", "b") + rows("c", machine=("--smp", "1")) + rows("d", machine=("--net", "off")) + kept_rows()
+
+    def test_the_boots_of_each_machine_are_a_group_the_default_first(self):
+        got = [(name, [r.id for b in bs for r in b.rows]) for name, bs in groups(plan(rows("c", machine=("--smp", "1"))
+                                                                                     + rows("a", "b")))]
+        self.assertEqual(got, [("main", ["a", "b"]), ("m1-smp-1", ["c"])])
+
+    def test_two_machines_are_up_at_once_and_every_row_is_recorded_with_its_group(self):
+        m = Machine(self.out)
+        both = threading.Barrier(2, timeout=10)
+        up = m.open_boot
+
+        def open_boot(boot, n, folder):
+            if boot.machine in (("--smp", "1"), ("--net", "off")):
+                both.wait()  # passes only with the other machine up beside it
+            return up(boot, n, folder)
+        res = io.StringIO()
+        recs = walk_side_by_side(self.rows(), ti.KEPT_MACHINE, open_boot, m.step, res, self.out, jobs=4,
+                                 alive=m.alive)
+        by = {r["row"]: r for r in recs}
+        self.assertEqual({k: v["status"] for k, v in by.items()},
+                         {k: "pass" for k in ("a", "b", "c", "d", "kept-install", "kept-first", "second-start")})
+        self.assertEqual((by["a"]["group"], by["c"]["group"], by["d"]["group"], by["second-start"]["group"]),
+                         ("main", "m1-smp-1", "m2-net-off", "kept"))
+        lines = [json.loads(l) for l in res.getvalue().splitlines()]
+        self.assertEqual(sorted((l["row"], l["group"]) for l in lines), sorted((r["row"], r["group"]) for r in recs))
+        for folder in ("main/boot-1", "m1-smp-1/boot-1", "m2-net-off/boot-1", "kept/kept-second"):
+            self.assertTrue(os.path.isdir(os.path.join(self.out, folder)), folder)
+
+    def test_one_job_takes_the_groups_in_turn(self):
+        m = Machine(self.out)
+        order = []
+        up = m.open_boot
+        m.open_boot = lambda boot, n, folder: (order.append(boot.kept or boot.machine), up(boot, n, folder))[1]
+        walk_side_by_side(self.rows(), ti.KEPT_MACHINE, m.open_boot, m.step, io.StringIO(), self.out, jobs=1,
+                          alive=m.alive)
+        self.assertEqual(order[:3], [(), ("--smp", "1"), ("--net", "off")])
+
+    def test_the_table_has_a_line_a_row(self):
+        text = table([{"row": "a", "status": "fail", "group": "main", "boot": 1, "seconds": 2.5,
+                       "reason": "did not\nhappen | at all"}, {"row": "b", "status": "pass"}])
+        lines = text.splitlines()
+        self.assertEqual(lines[0], "| row | status | group | boot | seconds | why |")
+        self.assertEqual(lines[2], "| a | fail | main | 1 | 2.5 | did not happen / at all |")
+        self.assertEqual(lines[3], "| b | pass |  |  |  |  |")
+        self.assertEqual(len(lines), 4)
 
 
 class Guest:

@@ -23,6 +23,9 @@ run_rows writes it, a folder per row) and every row's final record goes to
 results.jsonl with the boot that ran it."""
 
 import json
+import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from nonos_drive.batch import GONE, Row as BatchRow, desktop_state, run_rows, since
@@ -31,6 +34,8 @@ from .judge import verdict
 from .rows import UNLOCK, Boot, bodies, kept_chain, lead, plan, prelude_steps
 
 RETRIES = 1
+# How many groups of boots run at once (walk_side_by_side).
+JOBS = 3
 PRELUDE = "prelude"
 # How much of the machine's own output a row with no machine shows.
 OUTPUT_LINES = 40
@@ -230,6 +235,81 @@ def walk_all(rows, machines, open_boot, step, results, out, **clocks):
     """Every row: the boots of plan(rows), then the kept disk."""
     return walk(plan(rows), open_boot, step, results, out, **clocks) + \
         walk_kept(kept_chain(rows), machines, open_boot, step, results, out, **clocks)
+
+
+def group_name(i, machine):
+    """The folder of the boots of one machine: main for the default one,
+    else its number and its options, in letters a folder name takes."""
+    if not machine:
+        return "main"
+    slug = re.sub(r"[^a-z0-9.=]+", "-", " ".join(a.lstrip("-") for a in machine).lower()).strip("-")
+    return f"m{i}-{slug[:48].rstrip('-')}"
+
+
+def groups(boots):
+    """[(folder, [boots])]: the boots of each machine together, in the order
+    of their first boot, the default machine first."""
+    by = {}
+    for b in boots:
+        by.setdefault(tuple(b.machine), []).append(b)
+    keys = sorted(by, key=lambda k: (k != (), list(by).index(k)))
+    return [(group_name(i, k), by[k]) for i, k in enumerate(keys)]
+
+
+class Shared:
+    """A results file several walks write at once, a record a line, each
+    marked with the group of boots it came from."""
+
+    def __init__(self, f):
+        self.f, self.lock = f, threading.Lock()
+
+    def writer(self, group):
+        shared = self
+
+        class Writer:
+            def write(self, line):
+                if not line.strip():
+                    return
+                rec = dict(json.loads(line), group=group)
+                with shared.lock:
+                    shared.f.write(json.dumps(rec, sort_keys=True) + "\n")
+
+            def flush(self):
+                with shared.lock:
+                    shared.f.flush()
+        return Writer()
+
+
+def walk_side_by_side(rows, machines, open_boot, step, results, out, jobs=JOBS, **clocks):
+    """Every row on one image: the boots of each machine (groups) as a walk
+    of their own in a folder of their own, and the kept disk as one more, at
+    most `jobs` at once. A row needing another machine is then a short boot
+    of the same image beside the rest, not after them. Returns the records,
+    each with its group, the groups in order."""
+    work = [(name, bs) for name, bs in groups(plan(rows))]
+    chain = kept_chain(rows)
+    shared = Shared(results)
+
+    def take(name, boots):
+        w, folder = shared.writer(name), Path(out) / name
+        recs = walk_kept(chain, machines, open_boot, step, w, folder, **clocks) if boots is None \
+            else walk(boots, open_boot, step, w, folder, **clocks)
+        return [dict(r, group=name) for r in recs]
+
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        futures = [pool.submit(take, name, bs) for name, bs in work + ([("kept", None)] if chain else [])]
+        return [r for f in futures for r in f.result()]
+
+
+def table(records):
+    """The results as one Markdown table, a row a line, in the order of the
+    groups."""
+    out = ["| row | status | group | boot | seconds | why |", "|---|---|---|---|---|---|"]
+    for r in records:
+        why = " ".join((r.get("reason") or "").replace("|", "/").split())
+        out.append(f"| {r['row']} | {r['status']} | {r.get('group', '')} | {r.get('boot', '')} | "
+                   f"{r.get('seconds', '')} | {why} |")
+    return "\n".join(out) + "\n"
 
 
 def summary(records):
