@@ -11,6 +11,7 @@ import random
 import re
 import shutil
 import string
+import struct
 import sys
 import tempfile
 import tomllib
@@ -22,6 +23,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import nonos_test_image as ti  # noqa: E402
+from nonos_kernel_replay import fixture  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
 from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, kept_chain, load, plan, scoped,  # noqa: E402
                                    split, unlisted)
@@ -407,6 +409,13 @@ class CityHour(unittest.TestCase):
     def test_the_old_rounds_left_five_minutes_without_a_key(self):
         old = ["after:[CITY-HEAP]:600", "key:shift", "wait:240", "shot:h"] * 3
         self.assertGreaterEqual(longest_idle(old), self.lock_s)
+def loads(memsz):
+    """An ELF of one PT_LOAD of `memsz` bytes at 1 MiB."""
+    head = bytearray(64)
+    head[:6] = b"\x7fELF\x02\x01"
+    struct.pack_into("<Q", head, 0x20, 64)
+    struct.pack_into("<HH", head, 0x36, 56, 1)
+    return bytes(head) + struct.pack("<IIQQQQQQ", 1, 4, 0, 0, 0x100000, 0, memsz, 0x1000)
 
 
 class Stamp(unittest.TestCase):
@@ -414,10 +423,19 @@ class Stamp(unittest.TestCase):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d, True)
         (self.d / ti.IMAGE).parent.mkdir(parents=True)
-        (self.d / ti.IMAGE).write_bytes(stick())
+        self.lay()
+        (self.d / "src/memory/heap").mkdir(parents=True)
+        shutil.copy(ROOT / "src/memory/heap/constants.rs", self.d / "src/memory/heap/constants.rs")
         (self.d / ti.DRIVE).parent.mkdir(parents=True, exist_ok=True)
         (self.d / ti.DRIVE).write_bytes(b"drive")
         self.rows = [Row("a", "a.steps", (), ("x",), ("y",), ("nonos-capsule-lua-test",), True)]
+
+    def lay(self, tools=True):
+        """The stick at its path: a kernel in its system partition, and its
+        partition table naming NONOS-TOOLS when `tools`."""
+        fixture.image(self.d / ti.IMAGE, fixture.kernel(body=loads(100 << 20)))
+        with open(self.d / ti.IMAGE, "r+b") as f:
+            f.write(stick(tools))
 
     def test_a_fresh_stamp_names_the_image_and_its_drive(self):
         rec = ti.stamp(self.d, self.rows, "c" * 40)
@@ -449,11 +467,11 @@ class Stamp(unittest.TestCase):
             ti.read(self.d)
 
     def test_an_image_with_no_tools_partition_is_refused(self):
-        (self.d / ti.IMAGE).write_bytes(stick(tools=False))
+        self.lay(tools=False)
         rec = ti.stamp(self.d, self.rows, "c")
         with self.assertRaisesRegex(ti.StampError, "not a sealed stick image: .*no NONOS-TOOLS"):
             ti.check(self.d, rec)
-        (self.d / ti.IMAGE).write_bytes(b"\0" * 4096)
+        fixture.image(self.d / ti.IMAGE, fixture.kernel(body=loads(100 << 20)))
         rec = ti.stamp(self.d, self.rows, "c")
         with self.assertRaisesRegex(ti.StampError, "not a sealed stick image"):
             ti.check(self.d, rec)
@@ -461,6 +479,17 @@ class Stamp(unittest.TestCase):
     def test_every_boot_is_the_sealed_stick_with_a_new_tpm(self):
         self.assertEqual(ti.machine_args(()), ["--stick", "--fresh"])
         self.assertEqual(ti.machine_args(("--smp", "1", "--fresh")), ["--stick", "--smp", "1", "--fresh"])
+
+    def test_the_stamp_holds_the_least_memory_of_the_image_kernel(self):
+        rec = ti.stamp(self.d, self.rows, "c")
+        kernel = fixture.kernel(body=loads(100 << 20))
+        self.assertEqual(rec["least_memory_mib"], -(-(len(kernel) + (100 << 20) + (32 << 20)) >> 20))
+        self.assertEqual(rec["least_memory_mib"], 133)
+
+    def test_an_image_with_no_kernel_is_not_stamped(self):
+        (self.d / ti.IMAGE).write_bytes(b"img")
+        with self.assertRaisesRegex(ti.StampError, "no kernel to measure"):
+            ti.stamp(self.d, self.rows, "c")
 
     def test_an_image_with_no_drive_needs_none(self):
         rows = [Row("a", "a.steps", (), ("x",), ("y",), (), False)]
