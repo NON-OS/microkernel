@@ -343,9 +343,9 @@
  },
  {
   "name": "not-fresh",
-  "file": "tools/nonos-drive-rows",
-  "old": "    return list(machine) + ([] if \"--fresh\" in machine else [\"--fresh\"])",
-  "new": "    return list(machine)"
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    return [*BOOT, *machine] + ([] if \"--fresh\" in machine else [\"--fresh\"])",
+  "new": "    return [*BOOT, *machine]"
  },
  {
   "name": "old-out-taken",
@@ -514,5 +514,23 @@
   "file": "tools/nonos_test_image/walk.py",
   "old": "lines[-OUTPUT_LINES:] or [\"(empty)\"]",
   "new": "lines[:OUTPUT_LINES] or [\"(empty)\"]"
+ },
+ {
+  "name": "stick-not-checked",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    if not carries_tools(img):",
+  "new": "    if False:"
+ },
+ {
+  "name": "walk-boots-fat-folder",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "BOOT = (\"--stick\",)",
+  "new": "BOOT = ()"
+ },
+ {
+  "name": "row-picks-its-medium",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if chosen:",
+  "new": "        if False:"
  }
 ]

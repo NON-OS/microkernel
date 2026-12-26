@@ -390,16 +390,17 @@ class Command(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("not an empty folder", r.stderr)
 
-    def test_every_boot_starts_fresh(self):
+    def test_every_boot_is_the_sealed_stick_and_starts_fresh(self):
         import importlib.machinery
         import importlib.util
         path = str(HERE.parents[1] / "tools/nonos-drive-rows")
         loader = importlib.machinery.SourceFileLoader("drive_rows", path)
         tool = importlib.util.module_from_spec(importlib.util.spec_from_loader("drive_rows", loader))
         loader.exec_module(tool)
-        self.assertEqual(tool.fresh(()), ["--fresh"])
-        self.assertEqual(tool.fresh(("--lane", "iommu=intel", "--fresh")), ["--lane", "iommu=intel", "--fresh"])
-
+        self.assertEqual(tool.ti.machine_args(()), ["--stick", "--fresh"])
+        self.assertEqual(tool.ti.machine_args(("--lane", "iommu=intel", "--fresh")),
+                         ["--stick", "--lane", "iommu=intel", "--fresh"])
+        self.assertIn("ti.machine_args(boot.machine)", Path(path).read_text())
 
 if __name__ == "__main__":
     unittest.main()

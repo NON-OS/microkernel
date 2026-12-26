@@ -22,6 +22,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from nonos_qemu.install_target import carries_tools
+
 PROFILE = "standard"
 ATTR = f"{PROFILE}-dev"
 IMAGE = f"target/dev/tree/target/release/{ATTR}/nonos.img"
@@ -30,6 +32,11 @@ STAMP = "target/dev/test-image.json"
 # Beside what the rows name: apps of the image a person opens by hand.
 EXTRA = ("nonos-capsule-image-viewer",)
 REGISTRY = "tools/nonos_test_image/rows.toml"
+# What the walk boots every machine with: the sealed stick as hardware boots
+# it, so its NONOS-TOOLS partition is there and /toolchains is not empty. The
+# other boot of nonos-qemu lays the ESP out as a FAT folder beside a data disk
+# and drops the partition table, toolchains and all.
+BOOT = ("--stick",)
 
 
 class StampError(ValueError):
@@ -83,12 +90,21 @@ def check(root, record):
     if sha256(img) != record["sha256"]:
         raise StampError(f"{IMAGE} is not the test image {STAMP} names (make full builds the same path); "
                          "run make test-image")
+    if not carries_tools(img):
+        raise StampError(f"{IMAGE} is not a sealed stick image: its partition table names no NONOS-TOOLS "
+                         "partition, so /toolchains would be empty; run make test-image")
     drive = record.get("drive")
     if drive is not None:
         if drive != DRIVE or not (root / DRIVE).is_file():
             raise StampError(f"no packages drive at {DRIVE}; run make test-image")
         return img, root / DRIVE
     return img, None
+
+
+def machine_args(machine):
+    """The nonos-qemu options of a boot of a row's `machine`: the sealed
+    stick (BOOT) and a new TPM, so no row reads what an earlier boot left."""
+    return [*BOOT, *machine] + ([] if "--fresh" in machine else ["--fresh"])
 
 
 def read(root):

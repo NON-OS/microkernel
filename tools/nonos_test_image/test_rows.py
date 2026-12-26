@@ -128,6 +128,9 @@ class Load(unittest.TestCase):
         self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = ["iommu=intel"]\n', "machine")
         self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = ["--lane", "a b"]\n', "machine")
         self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = "--fresh"\n', "machine")
+        for medium in ("--esp", "--data-disk=d.img", "--image", "--installed", "--stick", "--state"):
+            self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = ["%s"]\n' % medium,
+                     f"names {medium}, which the walk chooses")
         self.bad('[[skip]]\nsteps = "u/c.steps"\nwhy = " "\n', "needs steps and why")
         self.bad('[[skip]]\nwhy = "x"\n', "needs steps and why")
         self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\n[[skip]]\nsteps = "u/a.steps"\nwhy = "x"\n', "also left out")
@@ -269,12 +272,24 @@ class TreeRegistry(unittest.TestCase):
         self.assertEqual(ti.IMAGE, nonos_need.FULL_IMAGE)
 
 
+TOOLS = bytes.fromhex("a162f8d2efc92744b765b5abdb9e9002")
+
+
+def stick(tools=True, tail=b""):
+    """A disk whose primary GPT lists four 128-byte entries from LBA 2, the
+    second a NONOS-TOOLS partition when `tools`, as the sealed stick has."""
+    head = b"EFI PART" + bytes(64) + (2).to_bytes(8, "little") + (4).to_bytes(4, "little") \
+        + (128).to_bytes(4, "little") + bytes(4)
+    entries = bytes(128) + ((TOOLS if tools else b"\x01" * 16) + bytes(112)) + bytes(256)
+    return bytes(512) + head + bytes(512 - len(head)) + entries + tail
+
+
 class Stamp(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.d, True)
         (self.d / ti.IMAGE).parent.mkdir(parents=True)
-        (self.d / ti.IMAGE).write_bytes(b"img")
+        (self.d / ti.IMAGE).write_bytes(stick())
         (self.d / ti.DRIVE).parent.mkdir(parents=True, exist_ok=True)
         (self.d / ti.DRIVE).write_bytes(b"drive")
         self.rows = [Row("a", "a.steps", (), ("x",), ("y",), ("nonos-capsule-lua-test",), True)]
@@ -286,7 +301,7 @@ class Stamp(unittest.TestCase):
 
     def test_an_image_rebuilt_since_the_stamp_is_refused(self):
         rec = ti.stamp(self.d, self.rows, "c")
-        (self.d / ti.IMAGE).write_bytes(b"other")
+        (self.d / ti.IMAGE).write_bytes(stick(tail=b"other"))
         with self.assertRaisesRegex(ti.StampError, "not the test image"):
             ti.check(self.d, rec)
 
@@ -307,6 +322,20 @@ class Stamp(unittest.TestCase):
         (self.d / ti.STAMP).write_text("{")
         with self.assertRaisesRegex(ti.StampError, "test-image.json"):
             ti.read(self.d)
+
+    def test_an_image_with_no_tools_partition_is_refused(self):
+        (self.d / ti.IMAGE).write_bytes(stick(tools=False))
+        rec = ti.stamp(self.d, self.rows, "c")
+        with self.assertRaisesRegex(ti.StampError, "not a sealed stick image: .*no NONOS-TOOLS"):
+            ti.check(self.d, rec)
+        (self.d / ti.IMAGE).write_bytes(b"\0" * 4096)
+        rec = ti.stamp(self.d, self.rows, "c")
+        with self.assertRaisesRegex(ti.StampError, "not a sealed stick image"):
+            ti.check(self.d, rec)
+
+    def test_every_boot_is_the_sealed_stick_with_a_new_tpm(self):
+        self.assertEqual(ti.machine_args(()), ["--stick", "--fresh"])
+        self.assertEqual(ti.machine_args(("--smp", "1", "--fresh")), ["--stick", "--smp", "1", "--fresh"])
 
     def test_an_image_with_no_drive_needs_none(self):
         rows = [Row("a", "a.steps", (), ("x",), ("y",), (), False)]
