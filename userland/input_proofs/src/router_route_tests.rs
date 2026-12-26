@@ -112,3 +112,33 @@ fn the_cursor_reaches_the_whole_display_after_it_changes_size() {
     );
     assert_eq!((ctx.cursor_x, ctx.cursor_y), (1100, 800));
 }
+
+#[test]
+fn a_holder_whose_inbox_is_full_for_one_key_keeps_its_grab() {
+    let mut ctx = desk(800, 600);
+    window(&mut ctx, A, (0, 0, 300, 300));
+    assert!(ctx.grabs.request(SHELL, 1 << INPUT_KIND_KEY_DOWN));
+    nonos_libc::set_full(SHELL, true);
+    key_down(&mut ctx, u32::from(b'q'), 0);
+    nonos_libc::set_full(SHELL, false);
+    key_down(&mut ctx, u32::from(b'w'), 0);
+    assert_eq!(ctx.grabs.holder_for(INPUT_KIND_KEY_DOWN), Some(SHELL));
+    assert_eq!(of_kind(&sent(), INPUT_KIND_KEY_DOWN), [(SHELL, u32::from(b'w'))]);
+}
+
+#[test]
+fn a_holder_that_takes_no_event_for_the_stall_bound_lets_go() {
+    let mut ctx = desk(800, 600);
+    window(&mut ctx, A, (0, 0, 300, 300));
+    assert!(ctx.grabs.request(SHELL, 1 << INPUT_KIND_KEY_DOWN));
+    nonos_libc::set_full(SHELL, true);
+    key_down(&mut ctx, u32::from(b'q'), 0);
+    nonos_libc::advance_ms(crate::state::grabs::stall::STALL_MS - 1);
+    key_down(&mut ctx, u32::from(b'w'), 0);
+    assert_eq!(ctx.grabs.holder_for(INPUT_KIND_KEY_DOWN), Some(SHELL), "not yet");
+    nonos_libc::advance_ms(1);
+    key_down(&mut ctx, u32::from(b'e'), 0);
+    assert_eq!(ctx.grabs.holder_for(INPUT_KIND_KEY_DOWN), None);
+    key_down(&mut ctx, u32::from(b'r'), 0);
+    assert_eq!(of_kind(&sent(), INPUT_KIND_KEY_DOWN), [(A, u32::from(b'r'))]);
+}

@@ -56,14 +56,13 @@ pub fn route_event(ctx: &mut Context, event: &InputEvent) -> u32 {
     }
     if let Some(holder) = ctx.grabs.holder_for(event.kind) {
         let (n, pressed) = deliver_held(ctx, holder, event);
-        if n == 0 {
-            // A holder that cannot receive its grabbed stream (inbox full or
-            // dead) must not keep the grab: the lost event may be the very
-            // release edge that would have ended it, and a grab that outlives
-            // its release swallows all input forever. Routing normally again
-            // is strictly better than a permanent wedge.
+        // A holder that misses one event keeps its grab; one that is dead
+        // or has missed every event for a while lets go (grabs/stall.rs).
+        if n == 0 && ctx.grabs.unanswered(holder, now) {
             ctx.grabs.release(holder);
             ctx.forget_pid(holder);
+        } else if n > 0 {
+            ctx.grabs.answered(holder);
         }
         ctx.record(n + pressed);
         return n + pressed;

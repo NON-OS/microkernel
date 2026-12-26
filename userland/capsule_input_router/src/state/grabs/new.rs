@@ -21,6 +21,7 @@ impl GrabTable {
         Self {
             keyboard: Grab { holder_pid: 0, kind_mask: 0 },
             pointer: Grab { holder_pid: 0, kind_mask: 0 },
+            stalled: None,
         }
     }
 }

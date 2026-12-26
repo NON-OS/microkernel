@@ -18,6 +18,7 @@ use super::{Grab, GrabTable};
 
 impl GrabTable {
     pub fn release(&mut self, pid: u32) {
+        self.answered(pid);
         if self.keyboard.holder_pid == pid {
             self.keyboard = Grab::default();
         }
