@@ -25,6 +25,8 @@ mod canvas_tests;
 mod follow_limit_tests;
 #[path = "follow_tests.rs"]
 mod follow_tests;
+#[path = "splash_hold_tests.rs"]
+mod splash_hold_tests;
 #[path = "splash_layout_tests.rs"]
 mod splash_layout_tests;
 #[path = "warning_draw_tests.rs"]

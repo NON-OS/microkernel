@@ -28,6 +28,6 @@ pub(crate) fn line(text: &str) {
 }
 
 /// The splash stepping aside at `now`, and why.
-pub(crate) fn stepped_aside(now: i64, desktop_up_at: i64) {
-    line(&format!("stepped aside at {} ms: {}", now, crate::dwell::why(desktop_up_at)));
+pub(crate) fn stepped_aside(now: i64, desktop_up_at: i64, displaced: bool) {
+    line(&format!("stepped aside at {} ms: {}", now, crate::dwell::why(desktop_up_at, displaced)));
 }

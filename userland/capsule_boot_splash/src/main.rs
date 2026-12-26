@@ -11,6 +11,7 @@ mod display;
 mod dma;
 mod dwell;
 mod follow;
+mod hold;
 mod input;
 mod interact;
 mod keys;
