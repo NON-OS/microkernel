@@ -90,7 +90,7 @@ def seal(steps):
     # The Go standard library tests and go-std batches a development image
     # carries: named before the capsules are checked, as enrolled with them.
     go_entries = go_tests.prepare(step, cfg, out, nix_build) + go_std.prepare(step, cfg, out, nix_build, nix_json)
-    capsules_out, kept = current_capsules(step, tools)
+    capsules_out, kept = current_capsules(step, tools, args.release)
     release_set.refuse(capsules_out, cfg["release"])
     if capsules.DEVELOPMENT:
         dev_scope.require(capsules_out, capsules.catalogue(), cfg)

@@ -20,7 +20,7 @@ proves what was built, else built again at HEAD and enrolled anew."""
 import os
 import subprocess
 
-from . import capsules, keys
+from . import capsules, keys, stale
 from .run import nix_build, say
 
 
@@ -49,14 +49,17 @@ def unchanged_since(commit):
     return {0: True, 1: False}.get(r.returncode)
 
 
-def current_capsules(step, tools):
+def current_capsules(step, tools, release=False):
     """The capsules to seal. Every capsule build reads nonos-data/trust/COMMIT,
     the commit the set was enrolled at, so writing a new one changes their
     bytes and costs a whole enrollment. When git shows no capsule source has
     changed since that commit, COMMIT stays, and the enrollment in the tree is
     checked against what was built. When a source did change, COMMIT becomes
     HEAD before the one build. Only a recipe change that did change their
-    bytes builds them twice."""
+    bytes builds them twice. A release (`release`, nonos-seal --release)
+    first lists every capsule and Linux program the committed trust set no
+    longer proves, and stops there unless the owner acknowledged that list
+    (stale.py)."""
     commit = f"{keys.TRUST}/COMMIT"
     recorded = open(commit).read().strip() if os.path.isfile(commit) else ""
     # A source that differs in text (a comment, a lint) often builds the same
@@ -70,6 +73,8 @@ def current_capsules(step, tools):
         else:
             say(f"  capsule sources differ from {recorded[:12]}, their enrolled commit; checking whether the built bytes do")
         built = nix_build(step, capsules.attr())
+        if release:
+            stale.refuse_unacknowledged(stale.stale(tools.sign, built, capsules.catalogue()))
         if capsules.enrolled(step, tools, capsules.specs(built)):
             say("  kept: the enrollment in the tree proves these capsules")
             return built, True
