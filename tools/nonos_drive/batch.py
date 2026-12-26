@@ -185,6 +185,15 @@ def check_step(s):
         name, _, state = arg.rpartition(":")
         if not name or state not in ("up", "down"):
             raise RowsError(f"link: {arg!r} is not NAME:up or NAME:down")
+    elif kind == "rounds":
+        done, _, rest = arg.partition(":")
+        most, _, body = rest.partition(":")
+        if not done or not most.isdigit() or int(most) < 1 or not body:
+            raise RowsError(f"rounds: {arg!r} is not DONE:MOST:STEP;STEP")
+        for sub in body.split(";"):
+            if sub.partition(":")[0] in ("rounds", "expect", "absent"):
+                raise RowsError(f"rounds: a round holds no {sub.partition(':')[0]} step")
+            check_step(sub)
     elif kind in ("say", "type"):
         pass
     else:

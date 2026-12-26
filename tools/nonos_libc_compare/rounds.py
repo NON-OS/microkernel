@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """libc-test, libcxx-test and CPython regrtest in boots of a bounded length. A whole run
-(31 rounds of about 8 minutes for libc-test, 60 for regrtest, after
+(rounds of about 8 minutes for libc-test, 60 for regrtest, after
 setup) does not fit one runner step, and each boot starts from a new disk,
 so the runner keeps no place from one boot to the next. A boot here runs a
 given number of rounds from a given test: its first round starts the
@@ -57,9 +57,16 @@ def tail(lines):
 
 
 def lines_of(suite):
-    """The steps of the whole run of `suite`, comments and blanks left out."""
+    """The steps of the whole run of `suite`, comments and blanks left out;
+    a `rounds:` step (nonos_drive/step.py) reads as the steps of its round."""
     raw = (l.strip() for l in suite.steps.read_text().splitlines())
-    return [l for l in raw if l and not l.startswith("#")]
+    out = []
+    for l in raw:
+        if l.startswith("rounds:"):
+            out.extend(l.split(":", 3)[3].split(";"))
+        elif l and not l.startswith("#"):
+            out.append(l)
+    return out
 
 
 def steps(suite, start, rounds):

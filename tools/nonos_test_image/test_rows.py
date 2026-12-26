@@ -230,7 +230,10 @@ class TreeRegistry(unittest.TestCase):
 
     def test_the_unlock_between_rows_is_what_libc_test_does_at_the_console(self):
         libc = next(r for r in self.rows if r.id == "libc-test")
-        self.assertEqual(list(libc.body[1:1 + len(BETWEEN)]), list(BETWEEN))
+        first = next(s for s in libc.body[1:] if not s.startswith("shot:"))
+        # Its rounds step (nonos_drive/step.py) takes the unlock before each round.
+        self.assertTrue(first.startswith("rounds:SUMMARY total:"), first)
+        self.assertEqual(first.split(":", 3)[3].split(";")[:len(BETWEEN)], list(BETWEEN))
 
     def test_the_runtimes_share_one_boot(self):
         boots = plan(self.rows)
