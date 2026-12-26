@@ -344,8 +344,14 @@
  {
   "name": "not-fresh",
   "file": "tools/nonos_test_image/__init__.py",
-  "old": "    return [*BOOT, *machine] + ([] if \"--fresh\" in machine else [\"--fresh\"])",
-  "new": "    return [*BOOT, *machine]"
+  "old": "    return [*BOOT, *args] + ([] if \"--fresh\" in args else [\"--fresh\"])",
+  "new": "    return [*BOOT, *args]"
+ },
+ {
+  "name": "least-memory-not-the-stamp-one",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "            args[i + 1] = f\"{least}M\"",
+  "new": "            args[i + 1] = \"256M\""
  },
  {
   "name": "old-out-taken",

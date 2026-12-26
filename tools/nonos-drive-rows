@@ -89,7 +89,12 @@ def main(argv=None):
     if a.out.exists() and (not a.out.is_dir() or any(a.out.iterdir())):
         ap.error(f"--out {a.out}: not an empty folder; the files of an earlier walk would be read as this one's")
     try:
-        img, drive = ti.check(ROOT, ti.read(ROOT))
+        record = ti.read(ROOT)
+        img, drive = ti.check(ROOT, record)
+        least = record.get("least_memory_mib")
+        for b in boots:
+            if not b.kept:
+                ti.machine_args(b.machine, least)
     except ti.StampError as e:
         print(f"nonos-drive-rows: {e}", file=sys.stderr)
         return 1
@@ -109,7 +114,7 @@ def main(argv=None):
         state = KEPT_STATE if boot.kept else Path(tempfile.mkdtemp(prefix="nr-"))
         qmp = state / "qmp.sock"
         qmp.unlink(missing_ok=True)
-        args = list(boot.machine) if boot.kept else ti.machine_args(boot.machine)
+        args = list(boot.machine) if boot.kept else ti.machine_args(boot.machine, least)
         args += ["--state", str(state)] + (["--package-drive", str(drive.relative_to(ROOT))] if drive else [])
 
         def drop():

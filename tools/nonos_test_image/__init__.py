@@ -117,10 +117,18 @@ def check(root, record):
     return img, None
 
 
-def machine_args(machine):
+def machine_args(machine, least=None):
     """The nonos-qemu options of a boot of a row's `machine`: the sealed
-    stick (BOOT) and a new TPM, so no row reads what an earlier boot left."""
-    return [*BOOT, *machine] + ([] if "--fresh" in machine else ["--fresh"])
+    stick (BOOT) and a new TPM, so no row reads what an earlier boot left.
+    A --mem of "least" is the least memory the stamp measured for the
+    image's kernel, `least` MiB."""
+    args = list(machine)
+    for i in range(len(args) - 1):
+        if args[i] == "--mem" and args[i + 1] == "least":
+            if not isinstance(least, int) or least <= 0:
+                raise StampError(f"{STAMP} holds no least memory for --mem least; run make test-image")
+            args[i + 1] = f"{least}M"
+    return [*BOOT, *args] + ([] if "--fresh" in args else ["--fresh"])
 
 
 # The machine of each boot of the kept disk (rows.KEPT): the sealed stick
