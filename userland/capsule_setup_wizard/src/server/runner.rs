@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use nonos_libc::ipc_recv_from;
+use nonos_libc::{ipc_recv_from, mk_uptime_ms};
 
 use nonos_brand::pictures::{preview, settled};
 
@@ -26,20 +26,24 @@ pub fn run(mut ctx: Context) -> ! {
      * same way, apart, so that setup has its keys whoever holds the pointer.
      */
     let (mut keys, mut clicks) = (false, false);
+    let mut asked = 0u64;
     let mut rid = 2u32;
     redraw(&mut ctx);
     let mut said = announce(ctx.step, u8::MAX);
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
-        if !keys {
-            keys = input_router::grab_keyboard(ctx.router_port, rid).is_ok();
+        let now = mk_uptime_ms().max(0) as u64;
+        if super::wait::ask_grabs(keys && clicks, now, asked) {
+            asked = now;
+            let held = input_router::grab_keyboard(ctx.router_port, rid).is_ok();
             rid = rid.wrapping_add(1).max(2);
-            if keys {
-                say(b"[SETUP] keyboard held\n");
+            match (keys, held) {
+                (false, true) => say(b"[SETUP] keyboard held\n"),
+                (true, false) => say(b"[SETUP] keyboard no longer held; asking again\n"),
+                _ => {}
             }
-        }
-        if keys && !clicks {
-            clicks = input_router::grab_clicks(ctx.router_port, rid).is_ok();
+            keys = held;
+            clicks = keys && input_router::grab_clicks(ctx.router_port, rid).is_ok();
             rid = rid.wrapping_add(1).max(2);
         }
         let wait = super::wait::wait_ms(&ctx, keys && clicks);

@@ -14,6 +14,19 @@ use super::order::APPEARANCE;
 /// How long to wait for input before asking for the keyboard again.
 const GRAB_RETRY_MS: u64 = 100;
 
+/*
+ * How often setup asks again for the grabs it holds. The router lets a grab
+ * go when its holder takes no event for a while or seems gone, and setup
+ * learns nothing of it: its keys then go to a focus that does not exist yet.
+ * Asking again for a grab already held changes nothing.
+ */
+pub const REGRAB_MS: u64 = 1_000;
+
+/* Whether setup asks the router for its grabs on this pass. */
+pub fn ask_grabs(held: bool, now_ms: u64, asked_ms: u64) -> bool {
+    !held || now_ms.saturating_sub(asked_ms) >= REGRAB_MS
+}
+
 /// How often to ask whether the disk has loaded consent from an earlier boot.
 const RESTORE_RETRY_MS: u64 = 500;
 
@@ -37,11 +50,11 @@ pub fn wait_ms(ctx: &Context, held: bool) -> u64 {
         .then_some(PREVIEW_REST_MS);
     let art = ctx.art_due.then_some(ART_RETRY_MS);
     let commit = ctx.commits.owed().then_some(RETRY_MS);
-    [restore, network::wait_ms(ctx), disk, picture, art, commit]
+    [restore, network::wait_ms(ctx), disk, picture, art, commit, Some(REGRAB_MS)]
         .into_iter()
         .flatten()
         .min()
-        .unwrap_or(0)
+        .unwrap_or(REGRAB_MS)
 }
 
 /// Do what is due. True when the screen should be drawn again.
