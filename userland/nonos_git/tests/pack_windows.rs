@@ -39,6 +39,9 @@ fn g(dir: &Path, args: &[&str]) -> String {
         .env("GIT_CONFIG_GLOBAL", "/dev/null")
         .env("GIT_CONFIG_NOSYSTEM", "1")
         .args(["-c", "user.name=t", "-c", "user.email=t@e"])
+        // No maintenance of git's own beside the test: it packs in the
+        // background after a commit, and races the repack below.
+        .args(["-c", "gc.auto=0", "-c", "maintenance.auto=false"])
         .args(args)
         .output()
         .unwrap();
