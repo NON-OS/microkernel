@@ -89,12 +89,14 @@ def build(out):
     for name, text in (("model.c", MODEL), ("drive.c", DRIVE), ("reaper.c", REAPER)):
         (out / name).write_text(text)
     cc = [os.environ.get("CC", "cc"), "-O1", "-Wall", "-Wextra", "-Werror", "-I", str(CC_DIR)]
-    # No fortify: its inline open would bypass the macro of the model.
-    fake = ["-U_FORTIFY_SOURCE", "-Dopen=fake_open", "-Dsymlink=fake_symlink", "-Dfopen=fake_fopen",
-            "-include", str(out / "fake.h")]
-    (out / "fake.h").write_text("#include <stdio.h>\nint fake_open(const char *, int, ...);\n"
+    # The names change once the headers are read: a build that hardens open,
+    # or that calls open64 for it, declares it there past any earlier macro.
+    fake = ["-include", str(out / "fake.h")]
+    (out / "fake.h").write_text("#include <fcntl.h>\n#include <stdio.h>\n#include <unistd.h>\n"
+                                "int fake_open(const char *, int, ...);\n"
                                 "int fake_symlink(const char *, const char *);\n"
-                                "FILE *fake_fopen(const char *, const char *);\n")
+                                "FILE *fake_fopen(const char *, const char *);\n"
+                                "#define open fake_open\n#define symlink fake_symlink\n#define fopen fake_fopen\n")
     probe = str(ROOT / "userland/nonos_llvm/test/link_probe.c")
     subprocess.run([*cc, "-c", "-o", str(out / "model.o"), str(out / "model.c")], check=True)
     subprocess.run([*cc, *fake, "-o", str(out / "probe"), probe, str(out / "model.o"), str(out / "reaper.c")],
