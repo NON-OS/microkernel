@@ -29,14 +29,15 @@ use super::error::KeyError;
 use super::flush::build_flush;
 use super::hmac::{build_hmac, parse_hmac};
 use super::pcrs::BOUND_PCRS;
-use super::primary::{create_primary, current, OwnerAuth};
 use super::policy::{build_get_digest, build_policy_pcr, parse_get_digest, parse_policy_pcr};
+use super::primary::{create_primary, current, OwnerAuth};
 use super::run::run;
 use super::session::{build_start, parse_start};
 use crate::crypto::rng::fill_random_bytes_secure;
 
 /// One derivation at a time. Two in flight would each hold a session and an
-/// object, and that is the whole slot budget of a small part.
+/// object, and that is the whole slot budget of a small part. A PCR extend
+/// takes it too (pcr_extend.rs): one in the middle would end the session.
 pub(in crate::security::tpm) static IN_PROGRESS: Mutex<()> = Mutex::new(());
 
 /// The key for `label` on this machine in this boot state, or why not.
