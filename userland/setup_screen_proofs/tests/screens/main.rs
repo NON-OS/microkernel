@@ -26,6 +26,7 @@ mod deflate;
 mod filled;
 mod golden;
 mod halve;
+mod keyless;
 mod picture;
 mod png;
 mod presses;

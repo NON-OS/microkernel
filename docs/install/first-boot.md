@@ -25,6 +25,10 @@ There is no separate login: the lock screen passphrase of step 5 is the login, a
 | a digit | pick that row of a list, except the Time zone list |
 | Ctrl+Alt+Space | cycle the keyboard layout, at any time, in the PS/2 and the USB keyboard drivers alike |
 
+### With no working keyboard
+
+The rows of a list and the keys named on the last line of the screen take a click, so the pointer reaches every step. When no key has come for eight seconds ([quiet.rs](../../userland/capsule_setup_wizard/src/keyless/quiet.rs#L19 "QUIET_MS")), the Keyboard step says `No key has come from any keyboard.` and what it found: whether the built-in keyboard's controller answered, and whether the USB ports are read. The steps that take typing (your name, the computer name, the Wi-Fi passphrase and the lock screen passphrase) then show a keyboard on screen whose keys type as the keys of a keyboard do, with Shift for capitals and symbols ([grid.rs](../../userland/capsule_setup_wizard/src/keyless/grid.rs "caps")). A passphrase is shown as dots, as when typed. The first key that comes from a keyboard takes the keyboard on screen away.
+
 ## The steps
 
 The rail on the left names the six phases the steps belong to, and the last line of the screen the keys of the step. The picture behind the text is the wallpaper `Processor night`, whichever one the desktop shows. It is read from the disk this boot came from just after the first screen appears. When it cannot be read, or there is no memory for it, the ground is plain and the steps are the same.

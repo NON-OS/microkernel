@@ -25,6 +25,7 @@ pub fn run(mut ctx: Context) -> ! {
      * asks again until it holds the keyboard. The clicks are asked for the
      * same way, apart, so that setup has its keys whoever holds the pointer.
      */
+    ctx.keyless.quiet.since_ms = mk_uptime_ms().max(0) as u64;
     let (mut keys, mut clicks) = (false, false);
     let mut asked = 0u64;
     let mut rid = 2u32;
@@ -49,7 +50,12 @@ pub fn run(mut ctx: Context) -> ! {
         let wait = super::wait::wait_ms(&ctx, keys && clicks);
         let mut sender = 0u32;
         let n = ipc_recv_from(0, &mut rx[..], wait, &mut sender, None);
-        if super::wait::tick(&mut ctx) {
+        let offered = ctx.keyless.offered;
+        let looked = ctx.keyless.tick(mk_uptime_ms().max(0) as u64, crate::keyless::look);
+        if looked && !offered {
+            say(b"[SETUP] no key came; the keyboard on screen is offered\n");
+        }
+        if super::wait::tick(&mut ctx) || looked {
             redraw(&mut ctx);
         }
         if n <= 0 {

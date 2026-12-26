@@ -74,5 +74,6 @@ pub fn context(base: u64, width: u32, height: u32, step: u8) -> Context {
         unsaved: 0,
         unsaved_told: false,
         lock: LockStep::new(),
+        keyless: Default::default(),
     }
 }

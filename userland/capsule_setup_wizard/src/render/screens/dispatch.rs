@@ -6,8 +6,8 @@ use crate::server::step::{default_key, Outcome};
 use crate::state::Context;
 
 use super::{
-    appearance, apps, host, keyboard, local_software, lock, mode, name, network, privacy, qwen,
-    review, route, timezone,
+    appearance, apps, host, keyboard, keyless, local_software, lock, mode, name, network, privacy,
+    qwen, review, route, timezone,
 };
 
 pub fn draw(ctx: &Context) {
@@ -28,6 +28,14 @@ pub fn draw(ctx: &Context) {
         REVIEW => review::draw(ctx),
         _ => crate::render::frame(ctx, b"Setup", b"", crate::render::chrome::PLAIN),
     }
+    if ctx.keyless.offered && typed(ctx) {
+        keyless::keyboard(ctx);
+    }
+}
+
+/* The screen now shown takes a name, a host name or a passphrase. */
+fn typed(ctx: &Context) -> bool {
+    matches!(ctx.step, NAME | HOST | LOCK) || (ctx.step == NETWORK && ctx.net.typing)
 }
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {

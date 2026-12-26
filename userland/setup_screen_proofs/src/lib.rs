@@ -38,6 +38,8 @@ pub mod displays;
 pub mod host;
 #[path = "../../capsule_setup_wizard/src/keep/mod.rs"]
 pub mod keep;
+#[path = "../../capsule_setup_wizard/src/keyless/mod.rs"]
+pub mod keyless;
 #[path = "../../capsule_setup_wizard/src/lock/mod.rs"]
 pub mod lock;
 #[path = "../../capsule_setup_wizard/src/name/mod.rs"]

@@ -68,6 +68,8 @@ pub struct Context {
     pub unsaved_told: bool,
     /* The passphrase of the lock screen, until the review sends it. */
     pub lock: crate::lock::LockStep,
+    /* No key has come: what was found, and the keyboard on screen (keyless/). */
+    pub keyless: crate::keyless::Keyless,
 }
 
 impl Context {
@@ -122,6 +124,7 @@ impl Context {
             unsaved: 0,
             unsaved_told: false,
             lock: crate::lock::LockStep::new(),
+            keyless: Default::default(),
         }
     }
 }
