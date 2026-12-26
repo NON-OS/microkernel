@@ -280,6 +280,14 @@ def run(q, s, out, serial, film=None):
         return ok
     if kind == "rounds":
         return rounds(q, arg, out, serial, film)
+    if kind == "seen":
+        timed = arg.rsplit(":", 1)[-1].isdigit()
+        text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
+        ok = then(serial, 0, text, float(secs or 600))
+        print(f"  seen {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
     if kind == "upto":
         ROUND[serial] = before
         texts, _, secs = arg.rpartition(":")
