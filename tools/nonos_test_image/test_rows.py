@@ -470,5 +470,26 @@ class Stamp(unittest.TestCase):
         self.assertEqual(ti.check(self.d, rec), (self.d / ti.IMAGE, None))
 
 
+class ShippedAcpi(unittest.TestCase):
+    """Every image builds the ACPI service power-only (its Capsule.mk), which
+    reads no thermal zone and runs no fan: the rows test that build, and none
+    expects a cooling line it never says."""
+
+    def test_the_rows_test_the_power_only_build_that_ships(self):
+        mk = (ROOT / "userland/capsule_acpi/Capsule.mk").read_text()
+        self.assertIn("release-power-only", mk)
+        rows = tomllib.loads((ROOT / "tools/nonos_test_image/rows.toml").read_text())["row"]
+        cooling = ("thermal hottest", "thermal zones=", "[ACPI] fan ", "[ACPI] Fan ", "slow down")
+        for row in rows:
+            for c in row["pass"]:
+                kind, _, text = c.partition(":")
+                with self.subTest(row=row["id"], check=c):
+                    self.assertFalse(kind != "none" and any(w in text for w in cooling),
+                                     "a cooling line the shipped build never says")
+        shipped = next(r for r in rows if r["id"] == "acpi-power-only")
+        self.assertIn("line:[ACPI] build: power only", shipped["pass"])
+        self.assertIn("line:[SHELL] power off asked: Power Off or Cancel", shipped["pass"])
+
+
 if __name__ == "__main__":
     unittest.main()

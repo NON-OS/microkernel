@@ -15,6 +15,13 @@ off). One `[ACPI] build: power only` line says which build ran (`build:
 full` without the feature, which runs all of this README). In 0.9.4 hot
 plug and runtime wake ship off and the backlight ships on.
 
+Cooling by the OS is not shipped in 0.9.4: the service reads no thermal
+zone, turns on no fan and sets no passive limit. The firmware, its embedded
+controller and the processor's own thermal control keep the machine cool,
+as they do before any OS starts. The test image's row for this build
+(`acpi-power-only`) checks that the service says so and claims no cooling;
+the cooling cases are host tests in `capsule_acpi_proofs`.
+
 What is left off is never silent where a person may look for it. At start
 the power-only build says "Hot plug is off in this release: ..." and
 "Runtime wake is off in this release: ...". When firmware then asks for a
