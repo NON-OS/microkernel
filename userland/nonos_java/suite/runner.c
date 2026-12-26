@@ -31,6 +31,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include "../../test_region/region_open.h"
 #include "unpack.h"
 
 #ifndef JAVA_TEST_PACK
@@ -54,7 +55,7 @@ static int refuse(const char *what, const char *path)
 static unsigned char *read_pack(const char *path, unsigned long *len)
 {
 	struct stat st;
-	int fd = open(path, O_RDONLY);
+	int fd = region_open(path, O_RDONLY);
 	if (fd < 0) return NULL;
 	if (fstat(fd, &st) || st.st_size <= 0) {
 		close(fd);
@@ -86,12 +87,11 @@ int main(int argc, char **argv)
 	int kotlin = argc > 1 && !strcmp(argv[1], "kotlin");
 	unsigned long len = 0;
 	unsigned char *pack = read_pack(JAVA_TEST_PACK, &len);
-	if (!pack && (errno == ENOENT || errno == ENOTDIR))
-		return refuse("no NONOS-TOOLS region of this image serves the bundle java-test "
-			"(make test-image lays it):", JAVA_TEST_PACK);
-	if (!pack && errno == EIO)
-		return refuse("the region on this disk was changed; the kernel refused a chunk of",
-			JAVA_TEST_PACK);
+	if (!pack && region_why(errno)) {
+		printf("java-test: %s %s\n", JAVA_TEST_PACK, region_why(errno));
+		fflush(stdout);
+		return 2;
+	}
 	if (!pack) return refuse("could not read the pack", JAVA_TEST_PACK);
 	int placed = unpack_suite(JAVA_TEST_PLACE, pack, len);
 	free(pack);

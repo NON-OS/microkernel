@@ -1,0 +1,197 @@
+[
+ {
+  "name": "rounds-past-the-summary",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        if then(serial, began, done, 0):\n            break\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_rounds.py"
+  ]
+ },
+ {
+  "name": "rounds-a-failed-step-goes-on",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        if not all(run(q, s, out, serial, film) for s in body.split(\";\")):\n            return False\n",
+  "new": "        [run(q, s, out, serial, film) for s in body.split(\";\")]\n",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_rounds.py"
+  ]
+ },
+ {
+  "name": "rounds-unbounded-most",
+  "file": "tools/nonos_drive/step.py",
+  "old": "    for n in range(int(most)):",
+  "new": "    for n in range(int(most) * 100):",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_rounds.py"
+  ]
+ },
+ {
+  "name": "rounds-batch-takes-any-body",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "            check_step(sub)\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_rounds.py"
+  ]
+ },
+ {
+  "name": "rounds-batch-takes-nested",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "            if sub.partition(\":\")[0] in (\"rounds\", \"expect\", \"absent\"):",
+  "new": "            if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_rounds.py"
+  ]
+ },
+ {
+  "name": "ruby-row-fixed-rounds",
+  "file": "userland/nonos_ruby/test/ruby-test.steps",
+  "old": "rounds:SUMMARY total:57:",
+  "new": "rounds:SUMMARY total:16:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_rounds.py"
+  ]
+ },
+ {
+  "name": "rounds-ends-blind",
+  "file": "tools/nonos_drive/test_ends.py",
+  "old": " or t.startswith(\"rounds:\") and \";upto:\" in t",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_ends.py"
+  ]
+ },
+ {
+  "name": "region-no-wait",
+  "file": "userland/test_region/region_open.h",
+  "old": "if (fd >= 0 || errno != EAGAIN || tries >= REGION_WAIT_S * 4) return fd;",
+  "new": "return fd;",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_region_open.py"
+  ]
+ },
+ {
+  "name": "region-endless-wait",
+  "file": "userland/test_region/region_open.h",
+  "old": " || tries >= REGION_WAIT_S * 4) return fd;",
+  "new": ") return fd;",
+  "cmd": [
+   "timeout",
+   "20",
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_region_open.py"
+  ]
+ },
+ {
+  "name": "region-again-unexplained",
+  "file": "userland/test_region/region_open.h",
+  "old": "\tcase EAGAIN:\n",
+  "new": "\tcase EAGAIN + 1000:\n",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_region_open.py"
+  ]
+ },
+ {
+  "name": "region-java-bare-open",
+  "file": "userland/nonos_java/suite/runner.c",
+  "old": "int fd = region_open(path, O_RDONLY);",
+  "new": "int fd = open(path, O_RDONLY);",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_region_open.py"
+  ]
+ },
+ {
+  "name": "region-r-bare-open",
+  "file": "userland/nonos_r/suite/pack.h",
+  "old": "int fd = region_open(path, O_RDONLY | O_CLOEXEC);",
+  "new": "int fd = open(path, O_RDONLY | O_CLOEXEC);",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_region_open.py"
+  ]
+ },
+ {
+  "name": "region-nix-left-out",
+  "file": "tools/nix/r-test.nix",
+  "old": " \"userland/test_region\"",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_region_open.py"
+  ]
+ },
+ {
+  "name": "compare-rounds-unread",
+  "file": "tools/nonos_libc_compare/rounds.py",
+  "old": "            out.extend(l.split(\":\", 3)[3].split(\";\"))",
+  "new": "            out.append(l)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_libc_compare.test_rounds"
+  ]
+ },
+ {
+  "name": "libc-row-short-bound",
+  "file": "userland/nonos_musl/test/libc-test.steps",
+  "old": "rounds:SUMMARY total:101:",
+  "new": "rounds:SUMMARY total:31:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_drive/test_rounds.py"
+  ]
+ }
+]
