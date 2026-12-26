@@ -11,12 +11,15 @@
 
 # ncurses_build CFLAGS DEST: ncurses with its terminal descriptions compiled
 # in, so a program reads no terminfo files at run time. Writing them takes a
-# tic and an infocmp of the same release that run on the build machine.
+# tic and an infocmp of the same release that run on the build machine. They
+# keep a missing capability as a negative char, so they are built with a signed
+# char on every machine: an ARM one, whose char is unsigned, would write other
+# descriptions.
 ncurses_build() {
 	tar -xzf "$(fetch ncurses)" -C "$work"
 	mkdir "$work/ncurses-host"
 	(cd "$work/ncurses-host" &&
-		../ncurses-6.6/configure --without-shared --without-debug --without-ada --without-cxx \
+		CFLAGS="-O2 -fsigned-char" ../ncurses-6.6/configure --without-shared --without-debug --without-ada --without-cxx \
 			--without-cxx-binding --without-manpages --without-tests --enable-widec >/dev/null &&
 		make -C include >/dev/null && make -C ncurses -j8 >/dev/null &&
 		make -C progs -j8 tic infocmp >/dev/null)
