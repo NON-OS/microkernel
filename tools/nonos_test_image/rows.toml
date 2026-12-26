@@ -352,18 +352,20 @@ steps = "userland/capsule_acpi/test/sleep-facts.steps"
 pass = ['regex:\[LOG\] \[ACPI\] sleep: S3 (yes|no), S0 idle offered (yes|no) \(FADT flag (yes|no), LPIT [0-9]+ states, [^)]*\), entered never']
 
 [[row]]
-# The ACPI service reads a thermal zone past its passive trip point (an SSDT
-# QEMU adds, capsule_acpi/test/thermal_passive_ssdt.py) and says so in plain
-# words, and turns on the fan past its _AC0 and says its _FST; the zone is
-# below _HOT and _CRT, so nothing shuts down.
-id = "acpi-thermal-passive"
-steps = "userland/capsule_acpi/test/thermal-passive.steps"
+# What the image ships of the ACPI service: the power-only build
+# (capsule_acpi/docs/release.md), on a machine whose tables add a thermal
+# zone past its passive trip point and a fan (the lane acpi-thermal-passive,
+# capsule_acpi/test/thermal_passive_ssdt.py). The service says it is
+# power-only, claims no fan and no cooling of the zone, the census holds the
+# zone as the service's own to read, and a press of the power button puts up
+# the desktop's Power Off confirmation, cancelled. Cooling by the OS is not
+# shipped in 0.9.4; its cases are host tests (capsule_acpi_proofs).
+id = "acpi-power-only"
+steps = "userland/capsule_acpi/test/power-only.steps"
 machine = ["--lane", "acpi-thermal-passive"]
 # Its table changes what every row on the machine sees: no other row shares it.
 alone = true
-# The lane's lid (lid-open.aml) is found and read: one lid, and never the
-# words for a lid that cannot be read.
-pass = ['regex:\[ACPI\] buttons power=\d+ sleep=\d+ lid=1', "none:Lid: the firmware does not say whether it is open", "line:[ACPI] thermal zones=1", "line:[ACPI] thermal hottest 60.0 C passive", "line:[ACPI] A thermal zone has reached the temperature at which the processors are to slow down", "line:[ACPI] fan \\_SB_.FAN0 on", "line:[ACPI] Fan \\_SB_.FAN0 is on, turning at 1800 RPM", "none:[ACPI] thermal zone at _CRT", "none:over its critical temperature", "none:over its hot temperature"]
+pass = ["line:[ACPI] build: power only", "line:[ACPI] power button: read by NONOS; a press goes to the desktop as the Power key", "line:[SHELL] power off asked: Power Off or Cancel", "line:[CENSUS] thermal held expected=1 up=0 why=zones declared; their temperatures are the ACPI capsule's own", "none:[ACPI] fan ", "none:[ACPI] Fan ", "none:[ACPI] thermal zones=", "none:[ACPI] thermal hottest", "none:the processors are to slow down", "none:Power off failed"]
 
 [[row]]
 # Firmware code that never ends (the lane acpi-loop: two SSDTs QEMU adds,
