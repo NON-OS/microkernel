@@ -24,6 +24,7 @@ use crate::settings::state::route_offer::route_max;
 use crate::settings::state::status::StatusKind;
 use crate::settings::state::{cached_value, store_value, FieldValue, State};
 
+use super::auto_lock_said::auto_lock_said;
 use super::clamp_u8::clamp_u8;
 use super::report::report;
 
@@ -57,6 +58,15 @@ pub(super) fn adjust_u8(state: &mut State, field: Field, delta: i32) {
             if field == Field::FontSize {
                 let line = Line::new(b"SETTINGS").text(b"text size step ").num(i64::from(next));
                 let _ = say(&line.text(b" of ").num(max as i64));
+            }
+            // The line a boot check reads back to know auto-lock is off.
+            if field == Field::AutoLockTimeout {
+                let (before, minutes, after) = auto_lock_said(next);
+                let mut line = Line::new(b"SETTINGS").text(before);
+                if let Some(m) = minutes {
+                    line = line.num(i64::from(m));
+                }
+                let _ = say(&line.text(after));
             }
         }
         Err(e) => report(state, e),

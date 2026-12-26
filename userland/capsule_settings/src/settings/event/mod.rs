@@ -19,6 +19,7 @@ pub mod adjust_i8;
 mod adjust_tier;
 pub mod adjust_u8;
 pub mod app_route;
+mod auto_lock_said;
 pub mod clamp_u8;
 pub mod commit_bool;
 pub mod commit_string;

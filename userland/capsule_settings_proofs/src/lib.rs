@@ -29,6 +29,12 @@ pub mod net_poll;
 #[path = "../../capsule_settings/src/settings/tick_view.rs"]
 pub mod tick_view;
 
+/* The line Settings says when the auto-lock time takes. */
+#[path = "../../capsule_settings/src/settings/event/auto_lock_said.rs"]
+pub mod auto_lock_said;
+#[cfg(test)]
+mod auto_lock_said_tests;
+
 /* How often a page looks again for hardware that was not there. */
 #[path = "../../capsule_settings/src/settings/state/absent.rs"]
 pub mod absent;
