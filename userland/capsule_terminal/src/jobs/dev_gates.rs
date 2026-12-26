@@ -20,65 +20,70 @@
 //! dev_refused.rs reads a `[CAP-DENY] syscall=` line by it. The proofs hold
 //! it to the published table (terminal_line_proofs, dev_refused_tests).
 
+/// The number of a call from its four letters, the first in the low byte.
+const fn tag(letters: &[u8; 4]) -> u64 {
+    u32::from_le_bytes(*letters) as u64
+}
+
 pub const GATES: &[(u64, u64)] = &[
-    (0x424a504d, 0x8),            // MPJB
-    (0x424f4a4d, 0x8),            // MJOB
-    (0x4352494d, 0x8),            // MIRC
-    (0x4445494d, 0x1000000000),   // MIED
-    (0x444c434d, 0x19),           // MCLD
-    (0x444f554d, 0x10000000000),  // MUOD
-    (0x4452444d, 0x40),           // MDRD
-    (0x4452534d, 0x8),            // MSRD
-    (0x4453494d, 0x8),            // MISD
-    (0x4641464d, 0x4),            // MFAF
-    (0x4652494d, 0x8),            // MIRF
-    (0x4656434d, 0x19),           // MCVF
-    (0x4742444d, 0x100),          // MDBG
-    (0x4752534d, 0x1000),         // MSRG
-    (0x4853534d, 0x1000),         // MSSH
-    (0x4c43494d, 0x8),            // MICL
-    (0x4c494b4d, 0x8),            // MKIL
-    (0x4c52534d, 0x1000),         // MSRL
-    (0x4c56534d, 0x8),            // MSVL
-    (0x4d494447, 0x800),          // GDIM
-    (0x4d49444d, 0x4000040),      // MDIM
-    (0x4e49504d, 0x8),            // MPIN
-    (0x4e50504d, 0x100001000),    // MPPN
-    (0x4e50534d, 0x100000000019), // MSPN
-    (0x4e52544d, 0x8),            // MTRN
-    (0x4f48444d, 0x4000040),      // MDHO
-    (0x50414d4d, 0x10),           // MMAP
-    (0x504d554d, 0x10),           // MUMP
-    (0x504f554d, 0x10000000000),  // MUOP
-    (0x5053494d, 0x8),            // MISP
-    (0x5053544d, 0x8),            // MTSP
-    (0x5055504d, 0x100001000),    // MPUP
-    (0x5152494d, 0x8),            // MIRQ
-    (0x5246534d, 0x2000),         // MSFR
-    (0x5247544d, 0x8),            // MTGR
-    (0x5249444d, 0x4000040),      // MDIR
-    (0x524f554d, 0x10000000000),  // MUOR
-    (0x5250534d, 0x4000),         // MSPR
-    (0x5252454d, 0x8),            // MERR
-    (0x5256534d, 0x8),            // MSVR
-    (0x5349444d, 0x82000),        // MDIS
-    (0x534f554d, 0x10000000000),  // MUOS
-    (0x5355444d, 0x82000),        // MDUS
-    (0x5441534d, 0x2000),         // MSAT
-    (0x5441574d, 0x8),            // MWAT
-    (0x5443534d, 0x4),            // MSCT
-    (0x5452464d, 0x8),            // MFRT
-    (0x5452494d, 0x8),            // MIRT
-    (0x5452504d, 0x10),           // MPRT
-    (0x5453444d, 0x40),           // MDST
-    (0x54554f4d, 0x8),            // MOUT
-    (0x5745494d, 0x1000000000),   // MIEW
-    (0x5745534d, 0x8),            // MSEW
-    (0x5746534d, 0x1000),         // MSFW
-    (0x574f534d, 0x8),            // MSOW
-    (0x5750444d, 0x4000040),      // MDPW
-    (0x5756444d, 0x800),          // MDVW
-    (0x5756504d, 0x8),            // MPVW
-    (0x5952494d, 0x8),            // MIRY
-    (0x5954544d, 0x8),            // MTTY
+    (tag(b"MPJB"), 0x8),
+    (tag(b"MJOB"), 0x8),
+    (tag(b"MIRC"), 0x8),
+    (tag(b"MIED"), 0x1000000000),
+    (tag(b"MCLD"), 0x19),
+    (tag(b"MUOD"), 0x10000000000),
+    (tag(b"MDRD"), 0x40),
+    (tag(b"MSRD"), 0x8),
+    (tag(b"MISD"), 0x8),
+    (tag(b"MFAF"), 0x4),
+    (tag(b"MIRF"), 0x8),
+    (tag(b"MCVF"), 0x19),
+    (tag(b"MDBG"), 0x100),
+    (tag(b"MSRG"), 0x1000),
+    (tag(b"MSSH"), 0x1000),
+    (tag(b"MICL"), 0x8),
+    (tag(b"MKIL"), 0x8),
+    (tag(b"MSRL"), 0x1000),
+    (tag(b"MSVL"), 0x8),
+    (tag(b"GDIM"), 0x800),
+    (tag(b"MDIM"), 0x4000040),
+    (tag(b"MPIN"), 0x8),
+    (tag(b"MPPN"), 0x100001000),
+    (tag(b"MSPN"), 0x100000000019),
+    (tag(b"MTRN"), 0x8),
+    (tag(b"MDHO"), 0x4000040),
+    (tag(b"MMAP"), 0x10),
+    (tag(b"MUMP"), 0x10),
+    (tag(b"MUOP"), 0x10000000000),
+    (tag(b"MISP"), 0x8),
+    (tag(b"MTSP"), 0x8),
+    (tag(b"MPUP"), 0x100001000),
+    (tag(b"MIRQ"), 0x8),
+    (tag(b"MSFR"), 0x2000),
+    (tag(b"MTGR"), 0x8),
+    (tag(b"MDIR"), 0x4000040),
+    (tag(b"MUOR"), 0x10000000000),
+    (tag(b"MSPR"), 0x4000),
+    (tag(b"MERR"), 0x8),
+    (tag(b"MSVR"), 0x8),
+    (tag(b"MDIS"), 0x82000),
+    (tag(b"MUOS"), 0x10000000000),
+    (tag(b"MDUS"), 0x82000),
+    (tag(b"MSAT"), 0x2000),
+    (tag(b"MWAT"), 0x8),
+    (tag(b"MSCT"), 0x4),
+    (tag(b"MFRT"), 0x8),
+    (tag(b"MIRT"), 0x8),
+    (tag(b"MPRT"), 0x10),
+    (tag(b"MDST"), 0x40),
+    (tag(b"MOUT"), 0x8),
+    (tag(b"MIEW"), 0x1000000000),
+    (tag(b"MSEW"), 0x8),
+    (tag(b"MSFW"), 0x1000),
+    (tag(b"MSOW"), 0x8),
+    (tag(b"MDPW"), 0x4000040),
+    (tag(b"MDVW"), 0x800),
+    (tag(b"MPVW"), 0x8),
+    (tag(b"MIRY"), 0x8),
+    (tag(b"MTTY"), 0x8),
 ];
