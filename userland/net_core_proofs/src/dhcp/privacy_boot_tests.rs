@@ -97,9 +97,11 @@ fn no_frame_of_any_kind_leaves_before_a_cable_or_wi_fi_is_up() {
         .expect("the link first");
     assert!(found < re.find("build::build(").unwrap());
     let discover = &all.iter().find(|(p, _)| p == "setup/discover.rs").unwrap().1;
-    assert_eq!(discover.matches("return Some(").count(), 1);
+    // The one port a pass hands back is set in the arm of an up link alone.
+    assert_eq!(discover.matches("found = (port, name);").count(), 1);
     let up = discover.find("Some(true) => {").expect("an up link");
-    assert!(up < discover.find("return Some(").unwrap());
+    assert!(up < discover.find("found = (port, name);").unwrap());
+    assert!(discover.contains("bound.map(|_| found)"));
 }
 
 /// Every clear request an app can make of net.core on `chosen`, refused,

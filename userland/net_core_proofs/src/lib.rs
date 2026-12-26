@@ -62,6 +62,10 @@ pub mod lease_wait;
 #[path = "../../capsule_net_core/src/setup/card_wait.rs"]
 pub mod card_wait;
 
+// The rule of one discovery pass: where it binds and where the next starts.
+#[path = "../../capsule_net_core/src/setup/sweep.rs"]
+pub mod sweep;
+
 // What the bound link did since it was last asked.
 #[path = "../../capsule_net_core/src/iface/link_watch.rs"]
 pub mod link_watch;
@@ -94,6 +98,8 @@ mod lease_wait_tests;
 mod link_watch_tests;
 #[cfg(test)]
 mod refusal_tests;
+#[cfg(test)]
+mod sweep_tests;
 #[cfg(test)]
 mod tcp;
 pub mod udp;

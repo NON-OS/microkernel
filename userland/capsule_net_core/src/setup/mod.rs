@@ -24,6 +24,7 @@ mod discover;
 mod log;
 mod no_card;
 mod reevaluate;
+pub mod sweep;
 
 pub use bound::bound_port;
 pub use no_card::{check as no_card_check, no_card};
