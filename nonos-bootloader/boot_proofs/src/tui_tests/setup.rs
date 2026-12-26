@@ -159,7 +159,7 @@ fn a_source_with_nothing_does_nothing() {
 fn a_long_value_and_its_reason_never_run_together() {
     const VALUES: &[&[u8]] = &[b"Ed25519, ML-DSA-65", b"The TPM refused what was saved here"];
     let why: &[u8] = b"Needs Secure Boot, a TPM and an IOMMU";
-    for v in 0..VALUES.len() {
+    for (v, said) in VALUES.iter().enumerate() {
         let mut src = stub();
         src.rows[0][1] = (b"Hardware random numbers", v, VALUES, Some(why));
         let mut out = Lines(Vec::new());
@@ -167,7 +167,7 @@ fn a_long_value_and_its_reason_never_run_together() {
         let all = out.0.join("\n");
         let locked = format!("locked: {}", String::from_utf8_lossy(why));
         assert!(all.contains(&locked), "{all}");
-        assert!(!all.contains(&format!("{}locked", String::from_utf8_lossy(VALUES[v]))), "{all}");
+        assert!(!all.contains(&format!("{}locked", String::from_utf8_lossy(said))), "{all}");
         assert!(out.0.iter().all(|l| l.chars().count() <= text::WIDTH), "{all}");
     }
 }

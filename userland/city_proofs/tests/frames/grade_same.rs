@@ -116,7 +116,7 @@ impl Rng {
         let mut out = Vec::with_capacity(n);
         let mut c = 0;
         while out.len() < n {
-            if self.next() % 3 != 0 {
+            if !self.next().is_multiple_of(3) {
                 c = self.next();
             }
             let run = 1 + self.next() as usize % 5;

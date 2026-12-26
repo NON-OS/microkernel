@@ -63,7 +63,7 @@ fn every_count_up_to_a_large_machine_has_a_whole_sentence() {
         for f in 0..40 {
             let fl = line(fans(z, f));
             assert!(fl.contains("fan"), "{fl}");
-            assert_eq!(fl.contains(&f.to_string()) || f < 2, true, "{fl}");
+            assert!(fl.contains(&f.to_string()) || f < 2, "{fl}");
         }
     }
 }

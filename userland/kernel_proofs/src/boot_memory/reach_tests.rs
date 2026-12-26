@@ -54,7 +54,7 @@ fn the_bitmap_of_the_longest_span_fits_a_quarter_of_the_bootstrap_heap() {
     assert!(flat(HEAP).contains("pubconstBOOTSTRAP_HEAP_SIZE:usize=64*1024*1024;"));
     let heap: u64 = 64 << 20;
     assert_eq!(MOST / 4096 / 8, heap / 4, "16 MiB of bitmap for 512 GiB");
-    assert!(REACH <= MOST, "the whole x86_64 direct map is one span");
+    const { assert!(REACH <= MOST, "the whole x86_64 direct map is one span") };
 }
 
 #[test]

@@ -167,7 +167,7 @@ fn any_run_of_changes_undoes_to_the_start() {
             let s = b.next() as usize % SECTIONS.len();
             let r = b.next() as usize % SECTIONS[s].lines.len();
             let before = *m.values();
-            if m.step(s, r, b.next() % 2 == 0) {
+            if m.step(s, r, b.next().is_multiple_of(2)) {
                 assert_ne!(before, *m.values());
                 past.push(before);
             } else {

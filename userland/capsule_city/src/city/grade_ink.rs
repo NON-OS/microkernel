@@ -27,8 +27,8 @@ pub fn persist(now: u32, last: u32, persist: u32) -> u32 {
 /// channel's product in 16 bits of its own, so the bits are those of the
 /// channels taken one at a time.
 pub fn scale(c: u32, k: u32) -> u32 {
-    let rb = ((c & 0x00FF_00FF) * k >> 8) & 0x00FF_00FF;
-    let g = ((c & 0x0000_FF00) * k >> 8) & 0x0000_FF00;
+    let rb = (((c & 0xFF_00FF) * k) >> 8) & 0xFF_00FF;
+    let g = (((c & 0xFF00) * k) >> 8) & 0xFF00;
     rb | g
 }
 

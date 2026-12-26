@@ -49,7 +49,7 @@ fn the_rewritten_proof_verifies_unchanged() {
 #[test]
 fn a_query_more_or_less_is_refused() {
     refused(&[
-        ("a query fewer", |p| drop(p.queries.pop())),
+        ("a query fewer", |p| assert!(p.queries.pop().is_some())),
         ("a query more", |p| p.queries.push(p.queries[0].clone())),
     ]);
 }
@@ -57,13 +57,13 @@ fn a_query_more_or_less_is_refused() {
 #[test]
 fn a_frame_or_a_row_of_another_width_is_refused() {
     refused(&[
-        ("a short frame", |p| drop(p.ood_frame.pop())),
+        ("a short frame", |p| assert!(p.ood_frame.pop().is_some())),
         ("a long frame", |p| p.ood_frame.push(p.ood_frame[0])),
-        ("a composition column fewer", |p| drop(p.comp_ood.pop())),
+        ("a composition column fewer", |p| assert!(p.comp_ood.pop().is_some())),
         ("a composition column more", |p| p.comp_ood.push(p.comp_ood[0])),
-        ("a short trace row", |p| drop(p.queries[0].trace.pop())),
+        ("a short trace row", |p| assert!(p.queries[0].trace.pop().is_some())),
         ("a long trace row", |p| p.queries[0].trace.push(Fp::ZERO)),
-        ("a short composition row", |p| drop(p.queries[0].comp.pop())),
+        ("a short composition row", |p| assert!(p.queries[0].comp.pop().is_some())),
         ("a long composition row", |p| p.queries[0].comp.push(Fp::ZERO)),
     ]);
 }
@@ -71,21 +71,21 @@ fn a_frame_or_a_row_of_another_width_is_refused() {
 #[test]
 fn a_path_of_another_depth_is_refused() {
     refused(&[
-        ("a short trace path", |p| drop(p.queries[0].trace_path.pop())),
-        ("a short composition path", |p| drop(p.queries[0].comp_path.pop())),
-        ("a short pair path", |p| drop(p.fri.queries[0].layers[0].path.pop())),
+        ("a short trace path", |p| assert!(p.queries[0].trace_path.pop().is_some())),
+        ("a short composition path", |p| assert!(p.queries[0].comp_path.pop().is_some())),
+        ("a short pair path", |p| assert!(p.fri.queries[0].layers[0].path.pop().is_some())),
     ]);
 }
 
 #[test]
 fn a_fri_proof_of_another_shape_is_refused() {
     refused(&[
-        ("a fold fewer", |p| drop(p.fri.roots.pop())),
+        ("a fold fewer", |p| assert!(p.fri.roots.pop().is_some())),
         ("a fold more", |p| p.fri.roots.push(p.fri.roots[0])),
-        ("a short final layer", |p| drop(p.fri.final_layer.pop())),
+        ("a short final layer", |p| assert!(p.fri.final_layer.pop().is_some())),
         ("an empty final layer", |p| p.fri.final_layer.clear()),
-        ("a FRI query fewer", |p| drop(p.fri.queries.pop())),
-        ("a layer fewer", |p| drop(p.fri.queries[0].layers.pop())),
+        ("a FRI query fewer", |p| assert!(p.fri.queries.pop().is_some())),
+        ("a layer fewer", |p| assert!(p.fri.queries[0].layers.pop().is_some())),
     ]);
 }
 

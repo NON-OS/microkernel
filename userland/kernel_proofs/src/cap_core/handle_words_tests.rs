@@ -95,7 +95,7 @@ fn errno(call: ObjectCall, at: Handle) -> i64 {
         }
         Delete => run(&mut h, C, K, Call::Delete { slot: at }).err().map(errno_of::refused),
         Revoke => run(&mut h, C, K, Call::Revoke { slot: at }).err().map(errno_of::refused),
-        Identify => identify(&mut h, C, K, at).err().map(errno_of::cap),
+        Identify => identify(&h, C, K, at).err().map(errno_of::cap),
         New => make(&mut h, C, K, at as u8, EMPTY).err().map(errno_of::make),
         other => panic!("no case for {other:?}"),
     };

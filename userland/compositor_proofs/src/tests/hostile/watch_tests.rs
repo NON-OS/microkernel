@@ -35,7 +35,7 @@ fn a_size_past_the_screen_by_more_than_the_edge_is_huge_and_one_at_the_edge_is_n
     assert!(huge((1920 + EDGE_SLACK + 1, 10), c));
     assert!(huge((10, 1080 + EDGE_SLACK + 1), c));
     assert!(huge((u32::MAX, u32::MAX), c));
-    assert!(huge((u32::MAX, u32::MAX), (u32::MAX - 1, u32::MAX - 1)) == false, "no overflow");
+    assert!(!huge((u32::MAX, u32::MAX), (u32::MAX - 1, u32::MAX - 1)), "no overflow");
 }
 
 #[test]

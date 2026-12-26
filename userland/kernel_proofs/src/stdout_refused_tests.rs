@@ -113,5 +113,5 @@ fn a_refusal_answers_enomem_counts_and_says_it_without_the_heap() {
 #[test]
 fn a_write_is_far_inside_a_message() {
     assert!(WRITE.contains("const MAX_LEN: usize = 256;"));
-    assert!(256 <= crate::proofs::proofs_4::ipc_wipe::limits::MAX_MESSAGE_SIZE);
+    const { assert!(256 <= crate::proofs::proofs_4::ipc_wipe::limits::MAX_MESSAGE_SIZE) };
 }

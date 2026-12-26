@@ -23,7 +23,7 @@ fn replies_cut_grown_and_repeated_are_read_or_refused() {
         assert!(n <= usize::from(buf.first().copied().unwrap_or(0)));
         // Each network takes three octets and its SSID after the count.
         let used: usize = nets.iter().map(|m| 3 + m.ssid().len()).sum();
-        assert!(1 + used <= buf.len().max(1));
+        assert!(used < buf.len().max(1));
         assert!(nets.iter().all(|m| m.ssid().len() <= 32));
     });
 }

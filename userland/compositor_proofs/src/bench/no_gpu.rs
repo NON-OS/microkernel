@@ -167,7 +167,7 @@ pub fn step(d: &mut Desk, act: Act, i: u32) {
             let typed = l.x + ((i % (l.width / cw)) + 1) * cw;
             paint(d, 10 + u64::from(WINDOWS - 1), win.width, (win.x, win.y), l, |x, y| {
                 match x < typed {
-                    true => 0xFF00_0000 | ((x * 7 ^ y * 13) & 0xFF) << 8,
+                    true => 0xFF00_0000 | (((x * 7) ^ (y * 13)) & 0xFF) << 8,
                     false => 0xFFF0_F0F0,
                 }
             });

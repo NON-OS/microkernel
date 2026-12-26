@@ -23,6 +23,7 @@ use crate::security::hardening::memory_sanitization::canary::{
     get_stack_canary, init_stack_canary,
 };
 use crate::security::hardening::memory_sanitization::erase::{dod_5220_erase, gutmann_erase};
+use crate::security::hardening::memory_sanitization::erase_with;
 use crate::stand_in::rng;
 
 #[test]
@@ -50,4 +51,15 @@ fn the_erase_passes_wipe_with_no_seeded_draw() {
         assert_eq!(buf, [0; 64]);
         assert_eq!((rng::draws(), rng::weak()), (0, 1));
     }
+}
+
+#[test]
+fn a_seed_brought_along_draws_nothing_and_every_byte_is_erased() {
+    rng::refuse();
+    for seed in [0, 1, u64::MAX] {
+        let mut buf = [0x33u8; 64];
+        assert_eq!(erase_with(&mut buf, seed), 0, "bytes left set");
+        assert_eq!(buf, [0; 64]);
+    }
+    assert_eq!((rng::draws(), rng::weak()), (0, 0));
 }

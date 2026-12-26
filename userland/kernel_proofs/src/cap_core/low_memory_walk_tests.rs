@@ -182,7 +182,7 @@ fn call(h: &mut Held, r: &mut Rng, pick: usize) -> (&'static str, Came) {
     let b = at(r);
     let rights = [RIGHT_SEND, RIGHT_RECV, RIGHT_GRANT, 0b111][r.next(4)];
     let msg = Msg::EMPTY;
-    let mut step = |h: &mut Held, c: Call| {
+    let step = |h: &mut Held, c: Call| {
         if empties(c) && !room_woken(h) {
             return Came::NoMemory;
         }
@@ -356,7 +356,7 @@ fn every_call_from_random_tables_with_little_memory_refuses_plainly_and_leaks_no
         .unwrap();
     let text =
         String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
-    let last = text.lines().filter(|l| l.starts_with("CALL ")).next_back().unwrap_or("none");
+    let last = text.lines().rfind(|l| l.starts_with("CALL ")).unwrap_or("none");
     assert!(out.status.success(), "the walk ended at {last}:\n{}", tail(&text));
     let done = text.lines().find_map(|l| l.strip_prefix("WALK DONE ")).expect("the walk ran");
     let count = |what: &str| -> usize {

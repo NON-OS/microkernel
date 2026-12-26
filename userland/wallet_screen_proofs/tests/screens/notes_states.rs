@@ -68,7 +68,9 @@ pub fn notes_presses() {
     assert_eq!(presses(&notes()), [column(Side::Private), all.to_vec()].concat());
     assert_eq!(presses(&inserting()), column(Side::Private), "nothing while a proof runs");
     let mut s = notes();
-    s.shield_ui.pool.as_mut().map(|v| v.held.iter_mut().for_each(|h| h.pending = 0));
+    if let Some(v) = s.shield_ui.pool.as_mut() {
+        v.held.iter_mut().for_each(|h| h.pending = 0)
+    }
     assert!(!presses(&s).contains(&Press::Footer(0)), "nothing waits to be inserted");
     assert_eq!(presses(&refused())[column(Side::Private).len()], Press::Dismiss);
     let mut s = notes();

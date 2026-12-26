@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A picture from outside, or a plain placeholder where it cannot be read.
+//! A picture from outside, or a plain grey box where it cannot be read.
 //! Every decoder refuses a file it cannot read with a `DecodeError`; this is
 //! what a capsule shows in that case, so a broken, truncated or hostile file
 //! is a quiet grey box with a thin edge and never a panic or a half-drawn
@@ -23,7 +23,7 @@
 use super::types::{DecodeError, ImageSize};
 use super::{bmp, gif, jpeg, png};
 
-/// The placeholder's inside.
+/// The inside of the box.
 pub const PLACEHOLDER_FILL: u32 = 0xFF2B_2E35;
 /// Its one-pixel edge.
 pub const PLACEHOLDER_EDGE: u32 = 0xFF50_5562;
@@ -40,12 +40,12 @@ pub enum Kind {
 pub enum Shown {
     /// The picture, decoded into the front of `out`, row after row.
     Picture(ImageSize),
-    /// The file was refused for this reason; the box holds the placeholder.
+    /// The file was refused for this reason; the grey box is shown.
     Placeholder(DecodeError),
 }
 
 /* Decode `input` into `out`. Refused, the w x h box at the front of `out`
- * (rows of `w`) is painted with the placeholder instead, over whatever the
+ * (rows of `w`) is painted as that grey box instead, over whatever the
  * decoder had written before it stopped. */
 pub fn decode_or_placeholder(kind: Kind, input: &[u8], out: &mut [u32], w: u32, h: u32) -> Shown {
     let got = match kind {

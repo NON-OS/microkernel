@@ -46,7 +46,7 @@ pub fn paint(
     }
     let usual = super::room::fits_usual(fb, city, hud);
     // The Work view laid on pages shows the modes on its first page (work/frame.rs).
-    if usual && !(work && !work::fits(fb)) {
+    if usual && (!work || work::fits(fb)) {
         unscoped();
         top::paint(fb, hud.mode);
     }

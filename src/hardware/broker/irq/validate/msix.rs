@@ -24,17 +24,17 @@
 //!
 //!   1. `UnsupportedFlags`: flag bits the kernel does not know.
 //!   2. `BadVectorCount`  : count is zero, larger than the broker
-//!                           pool, or larger than the device's MSI-X
-//!                           table.
+//!      pool, or larger than the device's MSI-X
+//!      table.
 //!   3. `NoDeviceHandle`  : broker has no PCI side-table entry for
-//!                           this `device_id` (e.g. platform device).
+//!      this `device_id` (e.g. platform device).
 //!   4. `NoMsixCap`       : device does not advertise an MSI-X cap.
 //!   5. `BadMsixBar`      : table or PBA BAR is out of range, not
-//!                           memory-mapped, or not present.
+//!      memory-mapped, or not present.
 //!   6. `NotDeviceIrq`    : MSI-X mode requires `irq_source == 0`.
 //!   7. `AlreadyBound`:    the device already has an MSI or MSI-X
-//!                           grant; MSI-X bind is all-or-nothing per
-//!                           device.
+//!      grant; MSI-X bind is all-or-nothing per
+//!      device.
 
 use super::super::types::{IrqBindError, IrqBindRequest, BIND_MSIX, FLAGS_KNOWN};
 use super::msix_view::MsixHandleView;

@@ -31,13 +31,16 @@ pub mod vfs {
 
     pub use super::vfs_errmsg::errmsg;
 
+    /// The call, and the two paths it was given.
+    type Move = (&'static str, Vec<u8>, Vec<u8>);
+
     thread_local! {
         static FILES: RefCell<BTreeMap<Vec<u8>, Vec<u8>>> = const { RefCell::new(BTreeMap::new()) };
         static REFUSED: RefCell<BTreeMap<Vec<u8>, i32>> = const { RefCell::new(BTreeMap::new()) };
         static DIRS: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
         static UNREAD: RefCell<BTreeMap<Vec<u8>, i32>> = const { RefCell::new(BTreeMap::new()) };
         static WRITES: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
-        static MOVES: RefCell<Vec<(&'static str, Vec<u8>, Vec<u8>)>> = const { RefCell::new(Vec::new()) };
+        static MOVES: RefCell<Vec<Move>> = const { RefCell::new(Vec::new()) };
     }
 
     pub fn read_file(_owner: u32, path: &[u8], max_bytes: u32) -> Result<Vec<u8>, &'static str> {

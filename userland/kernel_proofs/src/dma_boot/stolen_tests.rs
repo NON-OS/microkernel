@@ -63,5 +63,5 @@ fn the_window_drops_the_lock_bit_and_refuses_the_unaligned_and_empty() {
     assert_eq!(window(0x0100, 0x7B00_0002), None, "a reserved low bit set");
     assert_eq!(window(0x0000, 0x7B00_0000), None, "no size");
     assert_eq!(window(0x0100, 0x0000_0001), None, "no base");
-    assert_eq!(window(0x0100, u64::MAX & !0xF_FFFF), None, "end does not fit");
+    assert_eq!(window(0x0100, !0xF_FFFF), None, "end does not fit");
 }

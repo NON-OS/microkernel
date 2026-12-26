@@ -35,12 +35,9 @@ fn storm(q: &mut Quota, kind: Kind, per_second: u64, seconds: u64) -> (u64, u64,
         if storms.hit(0x42, now) {
             return (said, held, true);
         }
-        match q.say(kind, 0x42, now) {
-            Some(h) => {
-                said += 1;
-                held += h;
-            }
-            None => {}
+        if let Some(h) = q.say(kind, 0x42, now) {
+            said += 1;
+            held += h;
         }
     }
     (said, held, false)
@@ -62,7 +59,7 @@ fn a_storm_past_the_bound_is_turned_off_with_one_line() {
     let (said, _, off) = storm(&mut q, Kind::EcFaulted, u64::from(RUNS) * 10, 600);
     assert!(off, "past the bound the source is turned off");
     assert_eq!(said, 1, "and its line said once before it was");
-    assert!(WINDOW_MS <= QUIET_MS, "turned off inside its first minute");
+    const { assert!(WINDOW_MS <= QUIET_MS, "turned off inside its first minute") };
 }
 
 #[test]

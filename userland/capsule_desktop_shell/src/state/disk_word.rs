@@ -33,7 +33,7 @@ pub enum DiskWord {
     Waiting,
     /// Kept: nothing to say here.
     Settled,
-    /// No disk carries NONOS that may be kept, for now: a stick a driver is
+    /// No disk carries NONOS that may be kept, so far: a stick a driver is
     /// still looking for may yet be kept.
     NoDisk,
     /// Saving is off for the boot, and why.

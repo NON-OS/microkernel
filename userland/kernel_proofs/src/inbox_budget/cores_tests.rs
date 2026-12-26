@@ -34,11 +34,14 @@ const MAX_MESSAGE: usize = 1 << 20;
 /// A 256 MiB kernel heap: the total held to half of it.
 const HEAP: usize = 256 << 20;
 
-/// One inbox: its books and its queue of (sender, own, cost), and the
+/// A message waiting: its sender, whether it is of the group, its cost.
+type Waiting = (u32, bool, usize);
+
+/// One inbox: its books and its queue, and the
 /// group of the threads that own it.
 struct Inbox {
     owner: u32,
-    q: Mutex<(Held, VecDeque<(u32, bool, usize)>)>,
+    q: Mutex<(Held, VecDeque<Waiting>)>,
 }
 
 struct Books {

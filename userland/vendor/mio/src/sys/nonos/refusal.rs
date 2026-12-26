@@ -6,7 +6,7 @@
 use std::io;
 
 #[path = "../../../../socket2-shim/src/status.rs"]
-mod status;
+pub(crate) mod status;
 
 /// The error of a bind net.sockets refused with `refused`, or of a call
 /// that never had its answer (None).

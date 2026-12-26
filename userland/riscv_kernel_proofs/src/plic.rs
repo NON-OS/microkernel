@@ -83,19 +83,23 @@ fn record(call: &'static str, source: u32) {
     }
 }
 
-pub fn enable_irq(source: u32) -> Result<(), ()> {
+/// The refusal of the PLIC, which this model never gives.
+#[derive(Debug)]
+pub struct Refused;
+
+pub fn enable_irq(source: u32) -> Result<(), Refused> {
     record("enable", source);
     chip(|c, hart| c.enabled.insert((hart, source)));
     Ok(())
 }
 
-pub fn disable_irq(source: u32) -> Result<(), ()> {
+pub fn disable_irq(source: u32) -> Result<(), Refused> {
     record("disable", source);
     chip(|c, hart| c.enabled.remove(&(hart, source)));
     Ok(())
 }
 
-pub fn claim_interrupt() -> Result<Option<u32>, ()> {
+pub fn claim_interrupt() -> Result<Option<u32>, Refused> {
     let claimed = chip(|c, hart| {
         let best = c.pending.iter().copied().find(|&s| c.enabled.contains(&(hart, s)));
         best.inspect(|s| _ = c.pending.remove(s))
@@ -107,7 +111,7 @@ pub fn claim_interrupt() -> Result<Option<u32>, ()> {
     Ok(claimed)
 }
 
-pub fn complete_interrupt(source: u32) -> Result<(), ()> {
+pub fn complete_interrupt(source: u32) -> Result<(), Refused> {
     chip(|c, hart| c.enabled.contains(&(hart, source)) && c.in_service.remove(&source));
     Ok(())
 }

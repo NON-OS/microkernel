@@ -24,7 +24,9 @@ use crate::syscall::SyscallResult;
 use crate::usercopy::{copy_from_user, copy_to_user, take_buffer, validate_user_read};
 use alloc::vec::Vec;
 
-pub(super) fn read_array<const N: usize>(ptr: u64) -> Result<[u8; N], SyscallResult> {
+pub(in crate::syscall::dispatch::crypto) fn read_array<const N: usize>(
+    ptr: u64,
+) -> Result<[u8; N], SyscallResult> {
     if ptr == 0 {
         return Err(errno(22));
     }
@@ -37,7 +39,11 @@ pub(super) fn read_array<const N: usize>(ptr: u64) -> Result<[u8; N], SyscallRes
     Ok(out)
 }
 
-pub(super) fn read_vec(ptr: u64, len: u64, max_len: usize) -> Result<Vec<u8>, SyscallResult> {
+pub(in crate::syscall::dispatch::crypto) fn read_vec(
+    ptr: u64,
+    len: u64,
+    max_len: usize,
+) -> Result<Vec<u8>, SyscallResult> {
     if ptr == 0 || len == 0 || len as usize > max_len {
         return Err(errno(22));
     }
@@ -55,7 +61,7 @@ pub(super) fn read_vec(ptr: u64, len: u64, max_len: usize) -> Result<Vec<u8>, Sy
     Ok(out)
 }
 
-pub(super) fn write_result(ptr: u64, bytes: &[u8]) -> SyscallResult {
+pub(in crate::syscall::dispatch::crypto) fn write_result(ptr: u64, bytes: &[u8]) -> SyscallResult {
     if ptr == 0 {
         return errno(22);
     }

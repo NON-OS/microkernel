@@ -73,21 +73,22 @@ fn sixteen() -> Vec<u8> {
 pub fn cases() -> Vec<(&'static str, Vec<u8>, Want)> {
     let f4 = [0, 0, 4, 4];
     let ok = gif((4, 4), &[], f4, 2, &sixteen());
-    let mut v: Vec<(&'static str, Vec<u8>, Want)> = Vec::new();
-    v.push(("base", ok.clone(), Want::Drawn));
-    v.push(("header_only", ok[..13].to_vec(), Want::Refused));
-    v.push(("screen_ffff", gif((0xFFFF, 0xFFFF), &[], f4, 2, &sixteen()), Want::Refused));
-    v.push(("screen_zero", gif((0, 0), &[], f4, 2, &sixteen()), Want::Any));
-    v.push((
-        "frame_past_screen",
-        gif((4, 4), &[], [0xFFF0, 0xFFF0, 0xFFFF, 0xFFFF], 2, &sixteen()),
-        Want::Any,
-    ));
-    v.push((
-        "code_not_in_table",
-        gif((4, 4), &[], f4, 2, &lzw(&[(4, 3), (7, 3), (6, 3), (5, 3)])),
-        Want::Any,
-    ));
+    let mut v: Vec<(&'static str, Vec<u8>, Want)> = std::vec![
+        ("base", ok.clone(), Want::Drawn),
+        ("header_only", ok[..13].to_vec(), Want::Refused),
+        ("screen_ffff", gif((0xFFFF, 0xFFFF), &[], f4, 2, &sixteen()), Want::Refused),
+        ("screen_zero", gif((0, 0), &[], f4, 2, &sixteen()), Want::Any),
+        (
+            "frame_past_screen",
+            gif((4, 4), &[], [0xFFF0, 0xFFF0, 0xFFFF, 0xFFFF], 2, &sixteen()),
+            Want::Any,
+        ),
+        (
+            "code_not_in_table",
+            gif((4, 4), &[], f4, 2, &lzw(&[(4, 3), (7, 3), (6, 3), (5, 3)])),
+            Want::Any,
+        ),
+    ];
     let mut full = std::vec![(256u32, 9u32)];
     let mut width = 9;
     let mut next = 258;

@@ -79,7 +79,8 @@ fn a_manifest_that_was_not_proved_is_refused_by_its_place() {
 fn a_set_of_another_size_is_refused() {
     let b = built();
     let (mut fewer, mut more) = (manifests(), manifests());
-    (fewer.pop(), more.push(vec![7; 9]));
+    fewer.pop();
+    more.push(vec![7; 9]);
     for held in [fewer, more] {
         assert_eq!(verdict(&b.blob, &b.root, &held), Verdict::Refused(Refusal::Count));
     }

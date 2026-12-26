@@ -22,7 +22,7 @@
 mod about_battery;
 mod bare_machine_tests;
 #[path = "../../../../capsule_desktop_shell/src/state/indicators/battery_text/mod.rs"]
-mod battery_text;
+pub mod battery_text;
 mod charger_tests;
 mod declared_tests;
 mod dying_tests;
@@ -32,7 +32,7 @@ mod full_tests;
 mod heat;
 mod heat_tests;
 #[path = "../../../../capsule_desktop_shell/src/state/indicators/heat_text.rs"]
-mod heat_text;
+pub mod heat_text;
 mod impossible_tests;
 mod impossible_word_tests;
 mod info_tests;
@@ -57,9 +57,9 @@ mod report_tests;
 mod retry;
 mod retry_tests;
 #[path = "../../../../capsule_settings/src/settings/state/power.rs"]
-mod settings_power;
+pub mod settings_power;
 #[path = "../../../../capsule_acpi/src/power/state.rs"]
-mod state;
+pub mod state;
 mod status_tests;
 #[path = "../../../../capsule_acpi/src/power/steady.rs"]
 mod steady;

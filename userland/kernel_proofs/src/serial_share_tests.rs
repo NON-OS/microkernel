@@ -35,7 +35,7 @@ const WRITE: usize = 256;
 #[test]
 fn the_tail_is_the_size_the_share_is_drawn_from() {
     assert!(TAIL.contains("pub const CAPACITY: usize = 64 * 1024;"));
-    assert!(4 * SHARE <= CAPACITY, "no program writes a tail's worth in a window");
+    const { assert!(4 * SHARE <= CAPACITY, "no program writes a tail's worth in a window") };
 }
 
 #[test]

@@ -114,26 +114,27 @@ fn far(dist: u32) -> Vec<u8> {
 pub fn cases() -> Vec<(&'static str, Vec<u8>, Want)> {
     let rgb = || ihdr(4, 4, 8, 2, 0);
     let ok = png(rgb(), &[(b"IDAT", stored(&raw4()))]);
-    let mut v: Vec<(&'static str, Vec<u8>, Want)> = Vec::new();
-    v.push(("base", ok.clone(), Want::Drawn));
-    v.push(("signature_only", ok[..8].to_vec(), Want::Refused));
-    v.push((
-        "header_7fffffff_square",
-        png(ihdr(0x7FFF_FFFF, 0x7FFF_FFFF, 8, 6, 0), &[(b"IDAT", stored(&raw4()))]),
-        Want::Refused,
-    ));
-    v.push((
-        "header_one_row_past_output",
-        png(ihdr(0x7FFF_FFFF, 1, 8, 6, 0), &[(b"IDAT", stored(&raw4()))]),
-        Want::Refused,
-    ));
-    v.push((
-        "header_row_fills_output",
-        png(ihdr(1 << 16, 1, 16, 6, 0), &[(b"IDAT", stored(&raw4()))]),
-        Want::Refused,
-    ));
+    let mut v: Vec<(&'static str, Vec<u8>, Want)> = std::vec![
+        ("base", ok.clone(), Want::Drawn),
+        ("signature_only", ok[..8].to_vec(), Want::Refused),
+        (
+            "header_7fffffff_square",
+            png(ihdr(0x7FFF_FFFF, 0x7FFF_FFFF, 8, 6, 0), &[(b"IDAT", stored(&raw4()))]),
+            Want::Refused,
+        ),
+        (
+            "header_one_row_past_output",
+            png(ihdr(0x7FFF_FFFF, 1, 8, 6, 0), &[(b"IDAT", stored(&raw4()))]),
+            Want::Refused,
+        ),
+        (
+            "header_row_fills_output",
+            png(ihdr(1 << 16, 1, 16, 6, 0), &[(b"IDAT", stored(&raw4()))]),
+            Want::Refused,
+        ),
+    ];
     let rows: Vec<u8> =
-        (0..257).flat_map(|_| std::iter::once(0).chain(std::iter::repeat(0x5A).take(32))).collect();
+        (0..257).flat_map(|_| std::iter::once(0).chain(std::iter::repeat_n(0x5A, 32))).collect();
     v.push((
         "whole_one_row_past_output",
         png(ihdr(256, 257, 1, 0, 0), &[(b"IDAT", stored(&rows))]),

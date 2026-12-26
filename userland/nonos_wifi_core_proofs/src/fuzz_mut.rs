@@ -104,7 +104,7 @@ pub fn unhex(text: &str) -> Vec<u8> {
         .map(|l| l.split('#').next().unwrap_or(""))
         .flat_map(|l| l.bytes().filter(|b| b.is_ascii_hexdigit()))
         .collect();
-    assert!(digits.len() % 2 == 0, "an odd number of hex digits");
+    assert!(digits.len().is_multiple_of(2), "an odd number of hex digits");
     let val = |d: u8| (d as char).to_digit(16).unwrap() as u8;
     digits.chunks(2).map(|p| val(p[0]) << 4 | val(p[1])).collect()
 }

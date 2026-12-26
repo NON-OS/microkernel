@@ -202,7 +202,7 @@ impl Walk<'_> {
         );
         self.steps += 1;
         // The compositor takes the next step's frames, but on every third.
-        TAKE.store(self.steps % 3 != 0, Ordering::SeqCst);
+        TAKE.store(!self.steps.is_multiple_of(3), Ordering::SeqCst);
         if let Ok(mut a) = ASKED.lock() {
             a.clear();
         }

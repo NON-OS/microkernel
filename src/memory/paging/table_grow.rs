@@ -21,10 +21,13 @@
 use super::table_book::{Book, Taken, BLOCK};
 use core::ops::DerefMut;
 
+/// A run of 4 KiB frames: base and count.
+type Run = (u64, u64);
+
 /// The 2 MiB-aligned block inside a run of `frames` 4 KiB frames from
 /// `start`, and the head and tail of the run around it, base and frames
 /// each; None when the run holds no whole block.
-pub fn carve(start: u64, frames: u64) -> Option<(u64, (u64, u64), (u64, u64))> {
+pub fn carve(start: u64, frames: u64) -> Option<(u64, Run, Run)> {
     let end = start.checked_add(frames.checked_mul(4096)?)?;
     let base = start.checked_add(BLOCK - 1)? & !(BLOCK - 1);
     let top = base.checked_add(BLOCK).filter(|&t| t <= end)?;

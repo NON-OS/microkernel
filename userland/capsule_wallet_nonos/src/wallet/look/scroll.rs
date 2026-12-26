@@ -44,7 +44,8 @@ static FIRST: AtomicU32 = AtomicU32::new(0);
 /// margins cleared start right of the column's line.
 pub fn begin(shift: u32, main: Rect, band: Rect) {
     SHIFT.store(shift, Relaxed);
-    (TOP.store(band.y, Relaxed), BOTTOM.store(band.y + band.h, Relaxed));
+    TOP.store(band.y, Relaxed);
+    BOTTOM.store(band.y + band.h, Relaxed);
     let line = nonos_toolkit::design::scale::scale().hair();
     LEFT.store(main.x + line, Relaxed);
     WIDTH.store(main.w.saturating_sub(line), Relaxed);

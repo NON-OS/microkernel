@@ -62,6 +62,12 @@ impl Pair {
     }
 }
 
+impl Default for Pair {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// The desk's and the chrome's pair.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Apart {

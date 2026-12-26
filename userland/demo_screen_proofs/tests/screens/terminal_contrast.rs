@@ -150,7 +150,7 @@ impl Drop for Restore {
 #[test]
 fn the_terminal_reads_whole_at_the_largest_size_in_high_contrast() {
     let _alone = super::frame::alone();
-    assert!(watch::WATCHING, "the toolkit is built watching its text");
+    const { assert!(watch::WATCHING, "the toolkit is built watching its text") };
     // Dropped before the lock, so the next test finds them back.
     let _restore = Restore;
     store::replace(theme_of(0, true));

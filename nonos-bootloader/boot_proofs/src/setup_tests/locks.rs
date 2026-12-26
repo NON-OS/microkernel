@@ -91,9 +91,7 @@ fn what_a_boot_runs_with_is_in_range_and_settles_at_once() {
         for v in settings() {
             let out = m.effective(&v);
             assert_eq!(m.effective(&out), out, "{m:?} {v:?}");
-            for slot in 0..rec::CHOICES {
-                assert!(out[slot] < rec::LIMITS[slot]);
-            }
+            assert!(out.iter().zip(&rec::LIMITS).take(rec::CHOICES).all(|(v, most)| v < most));
         }
     }
 }

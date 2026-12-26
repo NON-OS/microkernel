@@ -90,3 +90,23 @@ fn a_brightness_left_unchanged_says_why_and_what_stays() {
         assert!(w.len() < 200 && !text(w).contains("engine"), "{}", text(w));
     }
 }
+
+#[test]
+fn a_charger_line_reads_as_one_sentence_part_after_part() {
+    let line = [
+        typec::PORT,
+        b"1",
+        typec::TAKING,
+        typec::CHARGER,
+        typec::OFFERED,
+        b"65000",
+        typec::USING,
+        b"45000",
+        b" mW",
+    ]
+    .concat();
+    let said = "USB-C port 1: attached, N\u{d8}NOS taking power from it, a charger, \
+                offered up to 65000 mW, using 45000 mW";
+    assert_eq!(text(&line), said);
+    assert!(text(&[b"2", typec::PORTS_FOUND].concat()).starts_with("2 ports found"));
+}

@@ -158,8 +158,11 @@ fn spend(tx: Option<&str>) -> Spend {
     }
 }
 
+/// What is said, and what brings the wallet to say it.
+type Case = (&'static str, fn(&mut State));
+
 /// Each thing that is under way, by itself, and what is said of it.
-fn refusals() -> Vec<(&'static str, fn(&mut State))> {
+fn refusals() -> Vec<Case> {
     vec![
         (SENDING, sending),
         (SENDING, |s| {
@@ -250,7 +253,7 @@ fn settled_things() {
 /// What was not read is named, and goes only with a second hold over the
 /// same list.
 fn not_checked() {
-    let cases: [(&str, fn(&mut State)); 7] = [
+    let cases: [Case; 7] = [
         (NO_OWED, |s| s.shield_ui.owed.read = None),
         (OTHERS, |s| kept(s, [0x77; 20])),
         (NO_METER, |s| meter(s).total = 1),
@@ -309,7 +312,7 @@ fn the_proof() {
     }
     let hex = "0x".to_string() + &"0f".repeat(32);
     assert_eq!(*key_of(hex.as_bytes()).expect("a key"), [15; 32]);
-    assert_eq!(*key_of(hex[2..].as_bytes()).expect("a key"), [15; 32]);
+    assert_eq!(*key_of(&hex.as_bytes()[2..]).expect("a key"), [15; 32]);
     assert!(key_of(&hex.as_bytes()[..65]).is_err() && key_of("xy".repeat(32).as_bytes()).is_err());
 }
 

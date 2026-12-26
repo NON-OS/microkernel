@@ -28,7 +28,7 @@ fn the_edges_of_a_cooling_trip() {
 
 #[test]
 fn the_defaults_cool_sooner_than_the_bound_and_are_read_again() {
-    assert!(ACTIVE_DEFAULT_MC < PASSIVE_DEFAULT_MC && PASSIVE_DEFAULT_MC < COOL_HOTTEST_MC);
+    const { assert!(ACTIVE_DEFAULT_MC < PASSIVE_DEFAULT_MC && PASSIVE_DEFAULT_MC < COOL_HOTTEST_MC) };
     assert_eq!(UNREAD_TRIPS & (REFUSED_PSV | REFUSED_AC), REFUSED_PSV | REFUSED_AC);
 }
 

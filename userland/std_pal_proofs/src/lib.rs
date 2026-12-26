@@ -94,8 +94,7 @@ mod socket2_bind_tests;
 #[path = "../../vendor/socket2-shim/src/socket/ephemeral.rs"]
 mod socket2_ephemeral;
 #[cfg(test)]
-#[path = "../../vendor/socket2-shim/src/status.rs"]
-mod socket2_status;
+use mio_refusal::status as socket2_status;
 #[cfg(test)]
 mod socket2_status_tests;
 #[cfg(test)]

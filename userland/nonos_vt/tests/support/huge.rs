@@ -27,9 +27,11 @@ pub fn huge(head: &[u8], body: &[u8], tail: &[u8], len: usize) -> Vec<u8> {
     out
 }
 
-/// The sequences a hostile or broken program could make huge: (name, head,
-/// body, tail).
-pub const HUGE: &[(&str, &[u8], &[u8], &[u8])] = &[
+/// A name, a head, a body and a tail.
+type Sequence = (&'static str, &'static [u8], &'static [u8], &'static [u8]);
+
+/// The sequences a hostile or broken program could make huge.
+pub const HUGE: &[Sequence] = &[
     ("csi digits", b"\x1b[", b"9", b"m"),
     ("csi separators", b"\x1b[", b";", b"m"),
     ("csi colons", b"\x1b[38", b":", b"m"),

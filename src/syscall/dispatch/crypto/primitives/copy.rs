@@ -24,7 +24,9 @@ use crate::syscall::SyscallResult;
 use crate::usercopy::{copy_from_user, copy_to_user, take_buffer, validate_user_read};
 use alloc::vec::Vec;
 
-pub(super) fn read_array<const N: usize>(ptr: u64) -> Result<[u8; N], SyscallResult> {
+pub(in crate::syscall::dispatch::crypto) fn read_array<const N: usize>(
+    ptr: u64,
+) -> Result<[u8; N], SyscallResult> {
     if ptr == 0 {
         return Err(errno(22));
     }

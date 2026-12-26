@@ -26,7 +26,7 @@ fn m(pattern: &str, name: &str) -> bool {
 fn star_matches_any_run_and_none() {
     assert!(m("*", "a"));
     assert!(m("*.rs", "main.rs"));
-    assert!(m("*.rs", ".rs") == false, "a hidden name needs a leading dot");
+    assert!(!m("*.rs", ".rs"), "a hidden name needs a leading dot");
     assert!(m("a*", "a"));
     assert!(m("a*b*c", "aXbYc"));
     assert!(m("a*b*c", "abbbc"));

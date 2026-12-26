@@ -97,7 +97,7 @@ fn a_small_screen_at_the_largest_size_holds_every_row_of_help() {
 #[test]
 fn help_and_help_cd_draw_whole_at_the_largest_size() {
     let _alone = super::frame::alone();
-    assert!(watch::WATCHING, "the toolkit is built watching its text");
+    const { assert!(watch::WATCHING, "the toolkit is built watching its text") };
     let _restore = Restore;
     text_scale::set_steps(LARGEST);
     let (w, h) = (1024, 768);

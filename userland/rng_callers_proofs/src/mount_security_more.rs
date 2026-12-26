@@ -32,5 +32,12 @@ pub mod hardening {
         pub mod types;
         pub mod zero;
         pub use crate::stand_in::scrub_asm;
+
+        /// The pass of the shutdown wipe, which brings its own seed.
+        pub fn erase_with(buf: &mut [u8], seed: u64) -> usize {
+            // SAFETY: the pointer and the length are those of `buf`, borrowed
+            // for writing across the call.
+            unsafe { erase::erase_seeded(buf.as_mut_ptr(), buf.len(), seed) }
+        }
     }
 }

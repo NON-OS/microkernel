@@ -28,9 +28,12 @@ use super::BlockDeviceError as E;
 
 type Walked = Step<u8, char, usize>;
 
+/// A disk number and its class.
+type Row = (u8, RowClass<char>);
+
 /// Walks groups `(class, departed, rows)`, named by their index, each row
 /// named by its disk number; gives the end and every disk asked.
-fn walk(groups: &[(GroupClass, bool, &[(u8, RowClass<char>)])]) -> (Walked, Vec<u8>) {
+fn walk(groups: &[(GroupClass, bool, &[Row])]) -> (Walked, Vec<u8>) {
     let asked = RefCell::new(Vec::new());
     let end = walk_rule(groups.iter().enumerate().map(|(at, &(class, departed, rows))| Group {
         at,
@@ -50,7 +53,7 @@ fn groups_known_to_hold_nothing_are_passed_over_unasked() {
 
 #[test]
 fn an_undecided_group_ends_the_walk_before_any_disk_behind_it() {
-    let later: &[(u8, RowClass<char>)] = &[(9, Keep('z'))];
+    let later: &[Row] = &[(9, Keep('z'))];
     let (end, asked) =
         walk(&[(Unknown { terminal: false }, false, &[(1, Keep('a'))]), (Ask, false, later)]);
     assert_eq!(end, Step::Pending(None));
@@ -64,40 +67,40 @@ fn an_undecided_group_ends_the_walk_before_any_disk_behind_it() {
 
 #[test]
 fn an_undecided_disk_ends_the_walk_and_a_caller_refusal_is_the_callers() {
-    let rows: &[(u8, RowClass<char>)] = &[(1, NotIt), (2, Unread(E::NotReady)), (3, Keep('c'))];
+    let rows: &[Row] = &[(1, NotIt), (2, Unread(E::NotReady)), (3, Keep('c'))];
     let (end, asked) = walk(&[(Ask, false, rows)]);
     assert_eq!((end, asked), (Step::Pending(Some((2, E::NotReady))), vec![1, 2]));
     for e in [E::AccessDenied, E::NoCallerPid] {
-        let rows: &[(u8, RowClass<char>)] = &[(1, Unread(e)), (2, Keep('b'))];
+        let rows: &[Row] = &[(1, Unread(e)), (2, Keep('b'))];
         assert_eq!(walk(&[(Ask, false, rows)]).0, Step::Caller(e));
     }
 }
 
 #[test]
 fn the_boot_disk_without_its_places_ends_the_boot() {
-    let rows: &[(u8, RowClass<char>)] = &[(1, Other('a')), (2, Empty), (3, Keep('c'))];
+    let rows: &[Row] = &[(1, Other('a')), (2, Empty), (3, Keep('c'))];
     assert_eq!(walk(&[(Ask, false, &[]), (Ask, false, rows)]).0, Step::Off(Why::NoPlaces, 1));
 }
 
 #[test]
 fn a_departed_group_without_the_boot_disk_ends_the_boot() {
-    let rows: &[(u8, RowClass<char>)] = &[(1, Other('a')), (2, NotIt)];
-    let later: &[(u8, RowClass<char>)] = &[(3, Keep('c'))];
+    let rows: &[Row] = &[(1, Other('a')), (2, NotIt)];
+    let later: &[Row] = &[(3, Keep('c'))];
     let (end, asked) = walk(&[(Ask, true, rows), (Ask, false, later)]);
     assert_eq!((end, asked), (Step::Off(Why::Departed, 0), vec![1, 2]));
-    let found: &[(u8, RowClass<char>)] = &[(1, Keep('a'))];
+    let found: &[Row] = &[(1, Keep('a'))];
     assert_eq!(walk(&[(Ask, true, found)]).0, Step::Match(1, 'a'), "found before it left");
 }
 
 #[test]
 fn with_every_group_answered_the_first_other_nonos_disk_is_the_end() {
-    let one: &[(u8, RowClass<char>)] = &[(1, NotIt), (2, Other('b'))];
-    let two: &[(u8, RowClass<char>)] = &[(3, Other('c'))];
+    let one: &[Row] = &[(1, NotIt), (2, Other('b'))];
+    let two: &[Row] = &[(3, Other('c'))];
     assert_eq!(
         walk(&[(Ask, false, one), (Skip, false, &[]), (Ask, false, two)]).0,
         Step::NoBootDisk(Some((2, 'b')))
     );
     assert_eq!(walk(&[(Ask, false, &[(1, NotIt)]), (Skip, false, &[])]).0, Step::NoBootDisk(None));
-    let later_keep: &[(u8, RowClass<char>)] = &[(3, Keep('c'))];
+    let later_keep: &[Row] = &[(3, Keep('c'))];
     assert_eq!(walk(&[(Ask, false, two), (Ask, false, later_keep)]).0, Step::Match(3, 'c'));
 }

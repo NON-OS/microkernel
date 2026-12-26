@@ -45,13 +45,14 @@ fn bmp(w: i32, h: i32, bpp: u16, compression: u32, used: u32, rest: &[u8]) -> Ve
 pub fn cases() -> Vec<(&'static str, Vec<u8>, Want)> {
     let px: Vec<u8> = (0..16).map(|i| i * 15).collect();
     let ok = bmp(2, 2, 24, 0, 0, &px);
-    let mut v: Vec<(&'static str, Vec<u8>, Want)> = Vec::new();
-    v.push(("base", ok.clone(), Want::Drawn));
-    v.push(("magic_only", ok[..2].to_vec(), Want::Refused));
-    v.push(("width_7fffffff", bmp(0x7FFF_FFFF, 2, 24, 0, 0, &px), Want::Refused));
-    v.push(("height_i32_min", bmp(2, i32::MIN, 24, 0, 0, &px), Want::Refused));
-    v.push(("width_negative", bmp(-2, 2, 24, 0, 0, &px), Want::Refused));
-    v.push(("size_past_output", bmp(4096, 4096, 24, 0, 0, &px), Want::Refused));
+    let mut v: Vec<(&'static str, Vec<u8>, Want)> = std::vec![
+        ("base", ok.clone(), Want::Drawn),
+        ("magic_only", ok[..2].to_vec(), Want::Refused),
+        ("width_7fffffff", bmp(0x7FFF_FFFF, 2, 24, 0, 0, &px), Want::Refused),
+        ("height_i32_min", bmp(2, i32::MIN, 24, 0, 0, &px), Want::Refused),
+        ("width_negative", bmp(-2, 2, 24, 0, 0, &px), Want::Refused),
+        ("size_past_output", bmp(4096, 4096, 24, 0, 0, &px), Want::Refused),
+    ];
     let rows = std::vec![0x5A; 32 * 257];
     v.push((
         "whole_one_row_past_output",

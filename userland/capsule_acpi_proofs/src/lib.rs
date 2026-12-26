@@ -23,11 +23,13 @@ pub mod cooling {
 }
 #[cfg(test)]
 mod battery_odd_tests;
+#[cfg(test)]
 mod battery_unread_tests;
 #[cfg(test)]
 mod cooling_words_tests;
 #[cfg(test)]
 mod ec_words_tests;
+#[cfg(test)]
 #[path = "../../capsule_acpi/src/sys/heap_words.rs"]
 mod heap_words;
 #[cfg(test)]
@@ -63,17 +65,21 @@ pub mod props;
 mod prt_words_tests;
 #[path = "../../capsule_acpi/src/sys/quota.rs"]
 pub mod quota;
+#[cfg(test)]
 mod quota_tests;
 #[path = "../../capsule_acpi/src/aei/rate.rs"]
 pub mod rate;
 pub mod release;
+#[cfg(test)]
 #[path = "../../capsule_acpi/src/suspend/s3_words.rs"]
 mod s3_words;
 #[cfg(test)]
 mod s3_words_tests;
+#[cfg(test)]
 mod storm_words_tests;
 #[cfg(test)]
 mod suspend_off_tests;
+#[cfg(test)]
 mod table_words_tests;
 #[cfg(test)]
 mod typec_backlight_words_tests;

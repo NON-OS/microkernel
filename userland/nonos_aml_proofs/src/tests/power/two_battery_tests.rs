@@ -24,7 +24,7 @@
 
 use super::about_battery::rows;
 use super::battery_text::{
-    bar_label, battery_spoken, label, Ac, Battery as Said, TimeLeft, LABEL_MAX, SPOKEN_MAX,
+    bar_label, battery_spoken, Ac, Battery as Said, TimeLeft, LABEL_MAX, SPOKEN_MAX,
 };
 use super::laptop_read::read;
 use super::laptop_two::*;

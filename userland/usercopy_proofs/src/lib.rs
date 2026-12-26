@@ -136,7 +136,11 @@ pub mod crypto {
             pub static GIVE: std::cell::Cell<Option<u8>> = const { std::cell::Cell::new(None) };
         }
 
-        pub fn get_bytes_secure(buffer: &mut [u8]) -> Result<(), ()> {
+        /// No seeded randomness.
+        #[derive(Debug)]
+        pub struct Unseeded;
+
+        pub fn get_bytes_secure(buffer: &mut [u8]) -> Result<(), Unseeded> {
             match GIVE.get() {
                 Some(byte) => {
                     buffer.fill(byte);
@@ -145,7 +149,7 @@ pub mod crypto {
                 None => {
                     let half = buffer.len() / 2;
                     buffer[..half].fill(0xEE);
-                    Err(())
+                    Err(Unseeded)
                 }
             }
         }

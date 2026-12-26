@@ -79,7 +79,8 @@ fn mixed(r: &mut Rng, all: &[Vec<u8>], pieces: usize) -> Vec<u8> {
     let mut out = Vec::new();
     for _ in 0..pieces {
         let s = &all[(r.next() % all.len() as u64) as usize];
-        let cut = if r.next() % 3 == 0 { (r.next() as usize) % (s.len() + 1) } else { s.len() };
+        let cut =
+            if r.next().is_multiple_of(3) { (r.next() as usize) % (s.len() + 1) } else { s.len() };
         out.extend_from_slice(&s[..cut]);
     }
     out

@@ -110,7 +110,7 @@ fn act(c: &mut Context, what: &str, n: usize) {
     match what {
         "menu" => {
             let was = menubar_menu::reach(c);
-            c.menubar.open = if n % 2 == 0 { Some(0) } else { None };
+            c.menubar.open = if n.is_multiple_of(2) { Some(0) } else { None };
             repaint_dropdown(c, was);
         }
         "focus" => {
@@ -120,7 +120,7 @@ fn act(c: &mut Context, what: &str, n: usize) {
         }
         "close and open" => {
             let app = i as usize % LAUNCHER_APPS.len().min(c.taskbar.open.len());
-            if n % 2 == 0 {
+            if n.is_multiple_of(2) {
                 let _ = track_window_closed(&mut c.taskbar, 100 + i, 1);
             } else {
                 track_window_opened(&mut c.taskbar, 1, 100 + i, app);

@@ -203,27 +203,29 @@ fn take_all(w: &Mutex<World>, j: u32) {
                 Now::Wait => true,
             }
         };
-        while blocked {
-            let mut g = w.lock().unwrap();
-            match poll(&mut g.h, S, KS, tid) {
-                Polled::Done(Some(got)) => {
-                    if g.handed[j as usize].take() != Some(got.d.msg) {
-                        g.faults.push(format!("receiver {j} got a message no send handed it"));
+        if blocked {
+            loop {
+                let mut g = w.lock().unwrap();
+                match poll(&mut g.h, S, KS, tid) {
+                    Polled::Done(Some(got)) => {
+                        if g.handed[j as usize].take() != Some(got.d.msg) {
+                            g.faults.push(format!("receiver {j} got a message no send handed it"));
+                        }
+                        break;
                     }
-                    break;
+                    Polled::Pending if g.taken >= total => {
+                        give_up(&mut g.h, S, KS, tid);
+                        return;
+                    }
+                    Polled::Pending => {}
+                    p => {
+                        g.faults.push(format!("receiver {j}: its receive ended {p:?}"));
+                        break;
+                    }
                 }
-                Polled::Pending if g.taken >= total => {
-                    give_up(&mut g.h, S, KS, tid);
-                    return;
-                }
-                Polled::Pending => {}
-                p => {
-                    g.faults.push(format!("receiver {j}: its receive ended {p:?}"));
-                    break;
-                }
+                drop(g);
+                thread::yield_now();
             }
-            drop(g);
-            thread::yield_now();
         }
     }
 }

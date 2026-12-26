@@ -57,7 +57,7 @@ fn a_network_back_late_is_joined_within_thirty_seconds() {
         let joined = due + WATCH_EVERY_MS;
         assert_eq!(m.after_watch(joined, Some(true)), Some((1, true)));
         assert!(joined - back_after <= 30_000, "joined within 30 s of its return: {back_after}");
-        assert!(LINK_EVERY_MS + JOIN_WATCH_MS <= 30_000, "even a join watched to its end");
+        const { assert!(LINK_EVERY_MS + JOIN_WATCH_MS <= 30_000, "even a join watched to its end") };
     }
 }
 

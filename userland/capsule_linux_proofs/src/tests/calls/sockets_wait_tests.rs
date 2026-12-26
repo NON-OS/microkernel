@@ -30,7 +30,7 @@ const KERNEL_DEFAULT_MS: u64 = 5000;
 #[test]
 fn a_connect_outwaits_a_tunnel_opening() {
     assert!(CONNECT_WAIT_MS > OPEN_MS as u64);
-    assert!(CONNECT_WAIT_MS > KERNEL_DEFAULT_MS);
+    const { assert!(CONNECT_WAIT_MS > KERNEL_DEFAULT_MS) };
     assert_eq!(wait_ms(OP_CONNECT_HOST), CONNECT_WAIT_MS);
 }
 

@@ -60,7 +60,7 @@ fn the_most_is_under_the_memory_a_guest_is_told() {
     let line = sizes.lines().find(|l| l.starts_with("pub const MEMORY: u64 = ")).unwrap();
     let hex = line.trim_start_matches("pub const MEMORY: u64 = 0x").trim_end_matches(';');
     let memory = u64::from_str_radix(&hex.replace('_', ""), 16).unwrap();
-    assert!(MOST_MIB * MIB <= memory && (MOST_MIB + 1) * MIB > memory);
+    assert!((MOST_MIB * MIB..(MOST_MIB + 1) * MIB).contains(&memory));
 }
 
 #[test]

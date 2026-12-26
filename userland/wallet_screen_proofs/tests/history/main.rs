@@ -48,7 +48,7 @@ fn sent(n: u8, act: Act, fate: Fate) -> Sent {
         at_ms: 5,
         at_s: Some(1_800_000_000 + u64::from(n)),
         eth_cost: u128::MAX - 1,
-        token: (n % 2 == 0).then_some((1, u128::from(n) << 90)),
+        token: n.is_multiple_of(2).then_some((1, u128::from(n) << 90)),
         did: Did { act, asset: 2, amount: 3_000_000_000_000_001, to, fee_cap: 77 },
         fate,
         misses: 0,

@@ -63,26 +63,35 @@ fn the_rewritten_proof_verifies_unchanged() {
 
 #[test]
 fn a_query_more_or_less_is_refused() {
-    assert!(!holds_after(|p| drop(p.queries.pop())), "a query fewer verified");
+    assert!(!holds_after(|p| assert!(p.queries.pop().is_some())), "a query fewer verified");
     assert!(!holds_after(|p| p.queries.push(copy(&p.queries[0]))), "a query more verified");
 }
 
 #[test]
 fn a_frame_or_a_trace_row_of_another_width_is_refused() {
-    assert!(!holds_after(|p| drop(p.ood_frame.pop())), "a short frame verified");
+    assert!(!holds_after(|p| assert!(p.ood_frame.pop().is_some())), "a short frame verified");
     assert!(!holds_after(|p| p.ood_frame.push(p.ood_frame[0])), "a long frame verified");
-    assert!(!holds_after(|p| drop(p.queries[0].trace.pop())), "a short trace row verified");
+    assert!(
+        !holds_after(|p| assert!(p.queries[0].trace.pop().is_some())),
+        "a short trace row verified"
+    );
     assert!(!holds_after(|p| p.queries[0].trace.push(Fp::ZERO)), "a long trace row verified");
 }
 
 #[test]
 fn a_fri_proof_of_another_shape_is_refused() {
-    assert!(!holds_after(|p| drop(p.fri.roots.pop())), "a fold fewer verified");
+    assert!(!holds_after(|p| assert!(p.fri.roots.pop().is_some())), "a fold fewer verified");
     assert!(!holds_after(|p| p.fri.roots.push(p.fri.roots[0])), "a fold more verified");
-    assert!(!holds_after(|p| drop(p.fri.final_layer.pop())), "a short final layer verified");
+    assert!(
+        !holds_after(|p| assert!(p.fri.final_layer.pop().is_some())),
+        "a short final layer verified"
+    );
     assert!(!holds_after(|p| p.fri.final_layer.clear()), "an empty final layer verified");
-    assert!(!holds_after(|p| drop(p.fri.queries.pop())), "a FRI query fewer verified");
-    assert!(!holds_after(|p| drop(p.fri.queries[0].layers.pop())), "a layer fewer verified");
+    assert!(!holds_after(|p| assert!(p.fri.queries.pop().is_some())), "a FRI query fewer verified");
+    assert!(
+        !holds_after(|p| assert!(p.fri.queries[0].layers.pop().is_some())),
+        "a layer fewer verified"
+    );
 }
 
 #[test]
