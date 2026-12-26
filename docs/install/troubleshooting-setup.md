@@ -11,7 +11,7 @@ boots from an installed disk, what each one means, and what to do about it.
 | `This card is not supported; use Ethernet or USB tethering` ([stage_kind.rs](../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L70 "NoAirPath")) | the iwlwifi driver took the card but has no air path for it. A wired card does not help on real hardware in this release, for the reason in the row above |
 | `firmware stopped:` and a step ([stop.rs](../../userland/nonos_wifi_client/src/driver/stop.rs#L49 "put")) | the RTL8821CE firmware load stopped at that step; report it with the log |
 | `This boot runs no network: the boot menu chose it.` ([network_lines.rs](../../userland/capsule_setup_wizard/src/render/screens/network_lines.rs#L54 "This")) | Safe Mode or Air-Gapped; boot Standard for a network |
-| `[SETUP] not started:` and a reason ([main.rs](../../userland/capsule_setup_wizard/src/main.rs#L60 "say")) | setup could not draw; the desktop starts without it |
+| `[SETUP] not started:` and a reason ([main.rs](../../userland/capsule_setup_wizard/src/main.rs#L61 "not started")) | setup could not draw; the desktop starts without it |
 | `Not applied to this session:` and names ([unsaved.rs](../../userland/capsule_setup_wizard/src/render/screens/unsaved.rs#L51 "HEAD")) | the settings service refused those answers; set them again in Settings |
 | `Nothing was applied to this session: there is no settings service` ([unsaved.rs](../../userland/capsule_setup_wizard/src/render/screens/unsaved.rs#L53 "NONE_TAKEN")) | no answer took effect this boot |
 
