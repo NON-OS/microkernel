@@ -5797,7 +5797,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModProcessCoreArgvBound/Funs.lean",
-          "sha256": "b37dcbbc80c72a9b014130b2b9cd8d2cb8ccc920b4a4b99b8d1c14acd6927b4d"
+          "sha256": "90f62275a4f97f81120a9749fd77ac10f23dfa56b38bd07adaac85ff6d3eb91e"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModProcessCoreArgvBound/FunsExternal.lean",
@@ -5965,7 +5965,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSecurityCryptoCapsuleClientAeadOpStatus/Types.lean",
-          "sha256": "0c8e5a126d7f0bc840ef0e7c7854dfc9e2894d0ea678255f8f6eddfd2f66d037"
+          "sha256": "343f4adc298323a308d7da37934198421afc73397e30b7423e6ac4429fb5846f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSecurityDevGrantsGrantRule/Funs.lean",
@@ -6629,19 +6629,19 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Funs.lean",
-          "sha256": "e1f1ead97c04233f88649ff1bc0bc692c9423f313847acdcfe683eba01fe0c76"
+          "sha256": "3a0dc205180a688a0746f30957d386088a860006ab99980c1408bc400a07893d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Types.lean",
-          "sha256": "7339890ac9ce31d1b4e72739fbbadc9eeb8d38bc2efd7851c40964f827ed16dd"
+          "sha256": "5bfa3b7cc08e11e471c0fca00376cebff47a93ab11857e0319353b3a8ef47af2"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Funs.lean",
-          "sha256": "48bf6feebc618d9a06b8f9593076ab849660a94575d1cc3d5231fe56e7cfe30f"
+          "sha256": "dcb28ff053665018fa302a8d9becbfaa71ca612a06181d83a462be3e45d8cddb"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps2/Types.lean",
-          "sha256": "17f8ffea6c250b069ae8c1eb05a5ec8e8344c8978ca7bd5dec289dec02e87ffd"
+          "sha256": "b3f915346261e80eb136e84b2f1983b1060b18f0a1973f96f42e5972c029f501"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterSurfaceHandlersCap/Funs.lean",
@@ -7434,7 +7434,7 @@
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 281
+      "proof_crates": 284
     },
     "verus": {
       "source_files": 6
