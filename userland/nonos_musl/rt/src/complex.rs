@@ -50,7 +50,7 @@ macro_rules! complex_ops {
         #[unsafe(no_mangle)]
         pub extern "C" fn $div(a: $float, b: $float, c: $float, d: $float) -> Complex<$float> {
             type C = Complex<$float>;
-            let largest = c.abs().max(d.abs());
+            let largest = C::larger(c.abs(), d.abs());
             let shift = C::exponent(largest).unwrap_or(0);
             let (sc, sd) = (C::scale(c, -shift), C::scale(d, -shift));
             let denom = sc * sc + sd * sd;

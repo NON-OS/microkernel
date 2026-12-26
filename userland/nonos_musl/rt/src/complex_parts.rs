@@ -54,6 +54,19 @@ macro_rules! complex_parts {
                 x * pow2(n.clamp(1 - $bias, $bias))
             }
 
+            /// The larger of x and y, and the other where one is NaN, as
+            /// maxnum gives it, by comparison alone. `max` on f128 is a call
+            /// to fmaxl, the libm function of the platform's long double,
+            /// which is no f128 on macOS for arm: there it reads two doubles
+            /// and the quotient came out NaN. No other libm call is made here.
+            pub(crate) fn larger(x: $float, y: $float) -> $float {
+                if x.is_nan() || (!y.is_nan() && y > x) {
+                    y
+                } else {
+                    x
+                }
+            }
+
             /// 1 with the sign of x where x is infinite, else 0 with its sign.
             pub(crate) fn box_inf(x: $float) -> $float {
                 let unit: $float = if x.is_infinite() { 1.0 } else { 0.0 };
