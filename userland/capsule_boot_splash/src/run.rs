@@ -19,6 +19,7 @@
 
 use nonos_libc::{attest_status_into, mk_uptime_ms, AttestStatus};
 
+use crate::hold::Hold;
 use crate::{display, follow, input, interact, look, proto, ready, scene, show};
 
 pub fn run() -> i32 {
@@ -33,11 +34,13 @@ pub fn run() -> i32 {
     };
     let mut f = follow::Follow::new(size, mk_uptime_ms());
     let grab = proto::lookup(b"input_router");
-    if let Some(rp) = grab {
+    // No router: no grab is ever held, so none is ever read as handed on.
+    let first = grab.map_or(Err(-19), |rp| {
         let _ = input::subscribe(rp, 10);
-        let _ = input::grab(rp, 11);
-    }
-    while let Some(next) = interact::interact(comp, up.base, &look, &mut f) {
+        input::grab(rp, 11)
+    });
+    let mut hold = Hold::new(first, mk_uptime_ms());
+    while let Some(next) = interact::interact(comp, up.base, &look, &mut f, grab, &mut hold) {
         match show::raise(comp, next, att, chain) {
             Ok((u, l)) => {
                 show::give_back(&up);

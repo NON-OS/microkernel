@@ -15,18 +15,28 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The splash while up: a key toggles the attestation detail, the status
-//! line spins, and it ends when `dwell` says the desktop has it, or with
-//! the new size of the compositor when its canvas changes (`follow`).
+//! line spins, and it ends when `dwell` says the desktop has it or the
+//! keyboard was handed on (`hold`), or with the new size of the compositor
+//! when its canvas changes (`follow`).
 
 use nonos_libc::{ipc_recv_from, mk_uptime_ms, mk_yield};
 
 use crate::follow::{Follow, Size};
+use crate::hold::Hold;
 use crate::look::Look;
-use crate::{display, dwell, keys, proto};
+use crate::{display, dwell, input, keys, proto};
 
 /// Runs the splash on its surface at `base`; None when it is over, or the
-/// the new canvas size of the compositor to draw it again at.
-pub(crate) fn interact(comp: u32, base: u64, look: &Look, f: &mut Follow) -> Option<Size> {
+/// the new canvas size of the compositor to draw it again at. `router` is
+/// asked again for the keyboard grab while `hold` says it is due.
+pub(crate) fn interact(
+    comp: u32,
+    base: u64,
+    look: &Look,
+    f: &mut Follow,
+    router: Option<u32>,
+    hold: &mut Hold,
+) -> Option<Size> {
     let (w, h, stride) = f.size;
     let spx = stride as usize / 4;
     let mut rx = [0u8; 64];
@@ -42,8 +52,11 @@ pub(crate) fn interact(comp: u32, base: u64, look: &Look, f: &mut Follow) -> Opt
         if f.desktop_up_at < 0 && proto::lookup(b"desktop_shell").is_some() {
             f.desktop_up_at = now;
         }
-        if dwell::over(el, now, f.desktop_up_at, show_detail, f.iters) {
-            crate::say::stepped_aside(now, f.desktop_up_at);
+        if let Some(rp) = router.filter(|_| hold.due(now)) {
+            hold.answer(input::grab(rp, 11), now);
+        }
+        if dwell::over(el, now, f.desktop_up_at, hold.displaced(), show_detail, f.iters) {
+            crate::say::stepped_aside(now, f.desktop_up_at, hold.displaced());
             return None;
         }
         f.iters = f.iters.saturating_add(1);

@@ -30,8 +30,14 @@ pub mod canvas;
 #[path = "../../capsule_boot_splash/src/chrome.rs"]
 pub mod chrome;
 #[cfg(test)]
+#[path = "../../capsule_boot_splash/src/dwell.rs"]
+pub mod dwell;
+#[cfg(test)]
 #[path = "../../capsule_boot_splash/src/follow.rs"]
 pub mod follow;
+#[cfg(test)]
+#[path = "../../capsule_boot_splash/src/hold.rs"]
+pub mod hold;
 #[cfg(test)]
 #[path = "../../capsule_boot_splash/src/layout.rs"]
 pub mod layout;

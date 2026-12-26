@@ -27,15 +27,26 @@ const MAX_DWELL_MS: i64 = 30_000;
 pub(crate) const MAX_ITERS: u32 = 8_000_000;
 
 /// `elapsed` since the splash went up; `desktop_up_at` when the shell was
-/// first seen (negative: not yet). The detail view stays until dismissed.
-pub(crate) fn over(elapsed: i64, now: i64, desktop_up_at: i64, detail: bool, iters: u32) -> bool {
+/// first seen (negative: not yet); `displaced` when the keyboard was handed
+/// on to whoever took the screen, which ends the stay at once. The detail
+/// view stays until dismissed, but not over a screen taken from it.
+pub(crate) fn over(
+    elapsed: i64,
+    now: i64,
+    desktop_up_at: i64,
+    displaced: bool,
+    detail: bool,
+    iters: u32,
+) -> bool {
     let handed_off = desktop_up_at >= 0 && now >= desktop_up_at && now - desktop_up_at >= SETTLE_MS;
-    (!detail && (handed_off || elapsed >= MAX_DWELL_MS)) || iters >= MAX_ITERS
+    displaced || (!detail && (handed_off || elapsed >= MAX_DWELL_MS)) || iters >= MAX_ITERS
 }
 
 /// Why the splash stepped aside, for its log line.
-pub(crate) fn why(desktop_up_at: i64) -> &'static str {
-    if desktop_up_at >= 0 {
+pub(crate) fn why(desktop_up_at: i64, displaced: bool) -> &'static str {
+    if displaced {
+        "the keyboard was handed on"
+    } else if desktop_up_at >= 0 {
         "the desktop is up"
     } else {
         "the dwell ran out"
