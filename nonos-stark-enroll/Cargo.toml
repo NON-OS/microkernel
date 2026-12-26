@@ -8,6 +8,10 @@ description = "Enroll capsule, kernel and bootloader measurements and emit the v
 [package.metadata.nonos]
 test-lane = true
 
+[lib]
+name = "nonos_boot_aggregate"
+path = "src/kernel.rs"
+
 [[bin]]
 name = "nonos-stark-enroll"
 path = "src/main.rs"
