@@ -18,6 +18,7 @@
 
 import os
 import sys
+import threading
 import time
 
 from steps import until
@@ -246,6 +247,59 @@ def subtitle(text, film):
     print((f"  say {text!r}" if text else "  say: caption cleared") + at, flush=True)
 
 
+# A wait that sends no key leaves the machine idle, and the shell locks the
+# screen after the auto-lock time of its policy (5 minutes by default,
+# capsule_policy store/defaults): what the next step types then goes to the
+# lock screen. A lone Shift every KEEP_AWAKE_S types nothing and counts as
+# input, so a long wait leaves the screen as it found it.
+KEEP_AWAKE_S = 120
+WAITING = ("then", "seen", "upto", "ends", "after", "until", "none", "wait", "pause")
+
+
+class Locked:
+    """`q` with its calls one at a time, so a tap of Awake never meets a
+    call of the step on the same QMP socket."""
+
+    def __init__(self, q):
+        self._q, self._lock = q, threading.Lock()
+
+    def __getattr__(self, name):
+        attr = getattr(self._q, name)
+        if not callable(attr):
+            return attr
+
+        def call(*a, **k):
+            with self._lock:
+                return attr(*a, **k)
+        return call
+
+
+class Awake:
+    """Taps Shift on `q` every KEEP_AWAKE_S while the step it holds runs."""
+
+    def __init__(self, q, every=None):
+        self.q, self.every, self.stop, self.taps = q, every or KEEP_AWAKE_S, threading.Event(), 0
+        self.thread = threading.Thread(target=self.tap, daemon=True)
+
+    def tap(self):
+        while not self.stop.wait(self.every):
+            try:
+                self.q.key("shift")
+                self.taps += 1
+            except Exception:  # noqa: BLE001 - the step itself says what failed
+                return
+
+    def __enter__(self):
+        if callable(getattr(self.q, "key", None)):
+            self.thread.start()
+        return self
+
+    def __exit__(self, *_):
+        self.stop.set()
+        if self.thread.is_alive():
+            self.thread.join()
+
+
 def rounds(q, arg, out, serial, film=None):
     """A `rounds:DONE:MOST:STEP;STEP;...` step: the steps after the second
     colon, one round, again and again until DONE has been printed since the
@@ -267,7 +321,17 @@ def rounds(q, arg, out, serial, film=None):
 
 def run(q, s, out, serial, film=None):
     """Take step `s`; False when it did not happen. `film` is the Film of a
-    drive filmed (record.py), None for one that is not."""
+    drive filmed (record.py), None for one that is not. A step that waits
+    keeps the machine awake while it does (Awake)."""
+    if s.partition(":")[0] in WAITING and q is not None:
+        q = Locked(q)
+        with Awake(q):
+            return take(q, s, out, serial, film)
+    return take(q, s, out, serial, film)
+
+
+def take(q, s, out, serial, film=None):
+    """Take step `s` (run)."""
     kind, _, arg = s.partition(":")
     before, BEGAN[serial] = BEGAN.get(serial, 0), size(serial)
     if kind == "then":
