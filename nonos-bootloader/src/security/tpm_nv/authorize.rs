@@ -27,6 +27,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use super::approvals::Approvals;
+use super::floor_cmd::succeeded;
 use super::policy_cmd::{
     flush, get_digest, load_external, parse_digest, parse_loaded, parse_session, parse_ticket,
     policy_authorize, policy_command_code, policy_pcr, start_session, verify_signature,
@@ -57,7 +58,8 @@ fn ok(submit: &mut impl Submit, cmd: &[u8]) -> bool {
 /// A session authorized for `cc` on an index `written` before or not, which
 /// the TPM flushes once the command it authorizes has run; `None` when nothing
 /// approved holds here or the TPM refuses a step. The approval of this boot
-/// path comes first, then a start (start.rs).
+/// path comes first, then a start (start.rs). A command the TPM refuses
+/// leaves the session open, so it is sent through [`ran_under`].
 pub fn authorized(
     submit: &mut impl Submit,
     policy: &Policy,
@@ -68,6 +70,16 @@ pub fn authorized(
         policy.approvals.find(cc, &start_policy(cc, written)?)?;
         session_for(submit, policy, cc, |session| policy_nv_written(session, written))
     })
+}
+
+/// Whether the TPM carried out `cmd`, authorized by `session`. A refused
+/// command keeps the session, and a TPM may hold as few as three.
+pub fn ran_under(submit: &mut impl Submit, session: u32, cmd: &[u8]) -> bool {
+    let done = send(submit, cmd).is_some_and(|(r, n)| succeeded(&r, n));
+    if !done {
+        let _ = send(submit, &flush(session));
+    }
+    done
 }
 
 /// `asks`: what the approved policy asks beside the command code.
