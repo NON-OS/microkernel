@@ -38,6 +38,9 @@ SKIPS
 cat > "$OUT/known.txt" <<'KNOWN'
 functional/vfork                no fork: NONOS starts a program from its signed files and never copies a running one
 functional/popen                the shell has no kill, and no signal reaches a native process from another
+functional/ipc_msg              no SysV IPC: msgget is ENOSYS, as NONOS shares no memory between processes (docs/mapping.md)
+functional/ipc_sem              no SysV IPC: semget is ENOSYS, as NONOS shares no memory between processes (docs/mapping.md)
+functional/ipc_shm              no SysV IPC: shmget is ENOSYS, as NONOS shares no memory between processes (docs/mapping.md)
 KNOWN
 
 CFLAGS=(-O1 -g0 -std=c99 -D_XOPEN_SOURCE=700 -D_GNU_SOURCE -I"$LT/src/common"
