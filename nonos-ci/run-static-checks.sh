@@ -2878,7 +2878,7 @@ elif ! grep -rq 'paint_chrome' "${desktop_shell_prime}"; then
     fail_with "${desktop_shell_prime} must paint chrome before compositor submission"
 elif ! grep -q 'super::topbar::paint(ctx)' "${desktop_shell_render}" ||
      ! grep -q 'super::background::background(ctx)' userland/capsule_desktop_shell/src/render/topbar/paint.rs ||
-     ! grep -q 'let bar = menubar_rect(ctx.width)' userland/capsule_desktop_shell/src/render/topbar/background.rs ||
+     ! grep -q 'let bar = menubar_rect(ctx.main().0)' userland/capsule_desktop_shell/src/render/topbar/background.rs ||
      ! grep -qE '(fill|blend)_rect\(.*bar\.x, bar\.y, bar\.(width|w), bar\.(height|h)' userland/capsule_desktop_shell/src/render/topbar/background.rs; then
     fail_with "${desktop_shell_render} must own menubar chrome rendering"
 elif ! grep -A2 'super::panel::shadow_panel($' "${desktop_shell_render}" | grep '^[[:space:]]*bottom_dock_rect(ctx.width, ctx.height),$' >/dev/null; then
@@ -6075,6 +6075,7 @@ for suite in nonos_city_gate nonos_config nonos_data_plan nonos_doctor nonos_mak
     if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
         note ok "tools/${suite}: its suite passes"
     else
+        grep -E '^(FAIL|ERROR): |^[A-Za-z_.]*(Error|Exception)\b' <<< "${suite_out}" >&2 || true
         tail -n 8 <<< "${suite_out}" >&2
         fail_with "tools/${suite}: its suite fails"
     fi
@@ -6200,7 +6201,8 @@ unset host_out
 if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_plug nonos_drive.test_record nonos_drive.test_steps_files \
     nonos_drive.test_glide nonos_drive.test_screen nonos_drive.test_burst \
-    nonos_drive.test_disk_rate nonos_drive.test_key_latency nonos_drive.test_tool_runs) 2>&1)"; then
+    nonos_drive.test_disk_rate nonos_drive.test_key_latency nonos_drive.test_tool_runs \
+    nonos_drive.test_ends nonos_drive.test_then nonos_drive.test_upto) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2
