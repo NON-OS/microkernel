@@ -67,7 +67,66 @@ fn a_machine_without_an_i8042_is_absent_and_the_probe_gives_its_claim_back() {
     let dev = find_ps2_kbd().expect("the broker lists the record anyway");
     let before = released().len();
     assert!(!controller_answers(dev));
-    assert_eq!(released_since(before), [KBD.device_id]);
+    assert_eq!(released_since(before), [KBD.device_id; 5], "looked at five times, each given back");
+}
+
+/// An embedded controller streaming at the moment of the probe: the output
+/// buffer never empties, but its bytes are a controller's, not a floating
+/// bus's.
+struct Streaming(u8);
+
+impl Port for Streaming {
+    fn read(&mut self, offset: u16) -> Option<u8> {
+        if offset == crate::constants::STATUS_OFFSET {
+            return Some(0x21);
+        }
+        self.0 = self.0.wrapping_add(1);
+        Some(self.0)
+    }
+
+    fn write(&mut self, _offset: u16, _value: u8) -> bool {
+        true
+    }
+}
+
+/// A controller that reads 0xFF for its first `0` reads, as one still
+/// settling after power-on, then has nothing waiting.
+struct Settling(u32);
+
+impl Port for Settling {
+    fn read(&mut self, _offset: u16) -> Option<u8> {
+        if self.0 == 0 {
+            return Some(0);
+        }
+        self.0 -= 1;
+        Some(0xFF)
+    }
+
+    fn write(&mut self, _offset: u16, _value: u8) -> bool {
+        true
+    }
+}
+
+#[test]
+fn a_controller_streaming_at_the_probe_is_present() {
+    let _port = attach(Box::new(Streaming(0)));
+    present(&[KBD, AUX]);
+    let dev = find_ps2_kbd().expect("listed");
+    assert!(
+        controller_answers(dev),
+        "a full output buffer of a controller's bytes is no floating bus"
+    );
+}
+
+#[test]
+fn a_controller_that_floats_for_a_moment_is_looked_at_again_and_found() {
+    // Two whole looks of 0xFF (16 status and 16 data reads each), then quiet.
+    let _port = attach(Box::new(Settling(2 * 32)));
+    present(&[KBD, AUX]);
+    let dev = find_ps2_kbd().expect("listed");
+    let before = released().len();
+    assert!(controller_answers(dev));
+    assert_eq!(released_since(before), [KBD.device_id; 3], "found on the third look");
 }
 
 #[test]
