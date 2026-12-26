@@ -57,7 +57,7 @@ assert lib.assertMsg (lib.versions.major flang.version == "21" && lib.versions.m
 pkgs.stdenv.mkDerivation {
   name = "nonos-upstream-r-test";
   src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_r"
-    "userland/nonos_ruby/suite/unpack.h" "userland/nonos_perl/suite/place.h" "tools/nonos_r"
+    "userland/nonos_ruby/suite/unpack.h" "userland/nonos_perl/suite/place.h" "userland/test_region" "tools/nonos_r"
     "tools/nonos_ruby" "tools/nonos_rust_musl" "tools/nonos-native-check" "tools/nonos_native_check" ];
   nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pins.cmake pkgs.ninja
     pkgs.gnumake pins.python pkgs.perl pkgs.xz pkgs.which pkgs.file pkgs.unzip ];

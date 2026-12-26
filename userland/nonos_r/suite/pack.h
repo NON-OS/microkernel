@@ -13,6 +13,8 @@
  * match the root it baked, so a changed disk fails the read. Included by
  * runner.c after records.h and unpack.h.
  */
+#include "../../test_region/region_open.h"
+
 #ifndef R_TEST_PACK
 #define R_TEST_PACK "/toolchains/r-test/r-test.pack"
 #endif
@@ -22,12 +24,8 @@
 static void say_unserved(const char *path)
 {
 	int saved = errno;
-	if (!strncmp(path, "/toolchains/", 12) && (saved == ENOENT || saved == ENOTDIR))
-		record("r-test: %s is not served: this image lays no NONOS-TOOLS region with the "
-			"bundle r-test (make test-image lays it)\n", path);
-	else if (!strncmp(path, "/toolchains/", 12) && saved == EIO)
-		record("r-test: %s does not match the root the kernel baked: the region on this disk "
-			"was changed\n", path);
+	const char *why = region_why(saved);
+	if (!strncmp(path, "/toolchains/", 12) && why) record("r-test: %s %s\n", path, why);
 	errno = saved;
 }
 
@@ -35,7 +33,7 @@ static void say_unserved(const char *path)
 static unsigned char *read_pack(const char *path, unsigned long *len)
 {
 	struct stat st;
-	int fd = open(path, O_RDONLY | O_CLOEXEC);
+	int fd = region_open(path, O_RDONLY | O_CLOEXEC);
 	if (fd < 0) return NULL;
 	if (fstat(fd, &st) || st.st_size <= 0) {
 		close(fd);
