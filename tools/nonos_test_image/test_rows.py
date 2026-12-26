@@ -352,6 +352,47 @@ class AutoLockOff(unittest.TestCase):
         self.assertIn("logged:[SETTINGS] auto-lock never:30", AUTO_LOCK_OFF)
 
 
+def longest_idle(steps, every=300):
+    """The longest stretch, in seconds, a row's steps leave with no key: a
+    wait counts as it says, and an after: for a line said every `every`
+    seconds waits out what is left of that span since the last one came."""
+    longest = gap = since = 0.0
+    for s in steps:
+        kind, _, arg = s.partition(":")
+        if kind == "wait":
+            gap, since = gap + float(arg), since + float(arg)
+        elif kind == "after":
+            gap, since = gap + max(0.0, every - since), 0.0
+        elif kind in ("key", "type", "hold"):
+            gap = 0.0
+        longest = max(longest, gap)
+    return longest
+
+
+class CityHour(unittest.TestCase):
+    """city-hour lost its close to the idle lock: a round pressed Shift and
+    then waited out the five minutes to the next [CITY-HEAP] line, five
+    minutes with no key, the default auto-lock time."""
+
+    def setUp(self):
+        text = (ROOT / "userland/city_proofs/boot/city-hour.steps").read_text()
+        self.steps = [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith("#")]
+        policy = (ROOT / "userland/capsule_policy/src/store/defaults/store.rs").read_text()
+        self.lock_s = 60 * int(re.search(r"auto_lock_timeout: (\d+)", policy).group(1))
+
+    def test_no_stretch_without_a_key_reaches_the_auto_lock_time(self):
+        hour = self.steps[self.steps.index("type:city"):]
+        self.assertLessEqual(longest_idle(hour), self.lock_s - 60)
+
+    def test_the_desktop_is_looked_for_before_the_close(self):
+        at = self.steps.index("type:kill city")
+        self.assertEqual(self.steps[at - 3:at], ["desktop:", "key:ctrl+alt+t", "wait:10"])
+
+    def test_the_old_rounds_left_five_minutes_without_a_key(self):
+        old = ["after:[CITY-HEAP]:600", "key:shift", "wait:240", "shot:h"] * 3
+        self.assertGreaterEqual(longest_idle(old), self.lock_s)
+
+
 class Stamp(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
