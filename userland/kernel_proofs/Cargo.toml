@@ -92,6 +92,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 [lints.clippy]
 absurd_extreme_comparisons = "allow"
 duplicate_mod = "allow"
+implicit_saturating_sub = "allow"
 large_enum_variant = "allow"
 manual_is_multiple_of = "allow"
 manual_range_contains = "allow"
