@@ -32,7 +32,7 @@ from qmp import keys_for  # noqa: E402
 
 KEY = re.compile(r"^[a-z0-9_]+(\+[a-z0-9_]+)*$")
 SECS = re.compile(r"^\d+(\.\d+)?$")
-WAITS = ("until", "after", "then", "seen")
+WAITS = ("until", "after", "then")
 PLAIN = ("say", "shot", "regs", "unplug", "link", "plug", "goto", "seek", "move", "abs")
 MOUSE = ("click", "press", "release")
 
@@ -146,7 +146,7 @@ class StepsFiles(unittest.TestCase):
             for s in ss[setup[0] + 1:] if setup else []:
                 kind, _, arg = s.partition(":")
                 if kind in ("until", "then", "after") and arg.startswith(early):
-                    self.fail(f"{path.relative_to(ROOT)}: {s!r} after setup; use seen:")
+                    self.fail(f"{path.relative_to(ROOT)}: {s!r} after setup; use logged:")
 
     def test_the_shared_walk_waits_for_each_screen_in_order(self):
         """Where setup is walked by its lines, each screen is waited for in

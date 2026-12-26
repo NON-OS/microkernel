@@ -26,8 +26,8 @@
  {
   "name": "skipped-left-out",
   "file": "tools/nonos_drive/batch.py",
-  "old": "        if gone:\n            status, reason = \"skipped\"",
-  "new": "        if gone:\n            continue\n            status, reason = \"skipped\""
+  "old": "        elif gone:\n            status, reason = \"skipped\"",
+  "new": "        elif gone:\n            continue\n            status, reason = \"skipped\""
  },
  {
   "name": "twice-allowed",

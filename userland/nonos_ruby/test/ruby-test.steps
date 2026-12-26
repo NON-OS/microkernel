@@ -9,13 +9,13 @@
 # place in /tmp/ruby-test.at. A case runs at most 180 s past its batch, or
 # is ended 30 s later as a TIMEOUT (suite/watch.rb), before the next round.
 # The Ctrl-C before each round stops what still hangs, a CRASH on the next
-# resume, and is nothing at a prompt; each round types the passphrase first, which
-# unlocks a locked screen and is a harmless "not found" at the prompt
-# otherwise. The rounds step takes a round again until the SUMMARY line, at
-# most three times a measured run of 6550 s at 345 s a round, so the row
-# resumes the run to its end by itself. The results
-# are the RUN/PASS/FAIL/TIMEOUT/CRASH/SKIP/BATCH/SUMMARY lines, on the
-# Terminal and in serial.log.
+# resume, and is nothing at a prompt. No round types the passphrase: the drive
+# keeps the machine awake through its waits (tools/nonos_drive/step.py), so
+# the idle lock never comes up. The rounds step takes a round again until
+# the SUMMARY line, at most three times a measured run of 6550 s at 305 s a
+# round, so the row resumes the run to its end by itself. The results are
+# the RUN/PASS/FAIL/TIMEOUT/CRASH/SKIP/BATCH/SUMMARY lines, on the Terminal
+# and in serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -68,7 +68,7 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-rounds:SUMMARY total:57:key:ctrl+c;wait:5;type:ruby-test resume;key:ret;upto:BATCH|SUMMARY:300
+rounds:SUMMARY total:65:key:ctrl+c;wait:5;type:ruby-test resume;key:ret;upto:BATCH|SUMMARY:300
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
 ends:SUMMARY total|BATCH:900

@@ -58,7 +58,7 @@ then:[SHELL] lock screen: unlocked:300
 key:esc
 wait:5
 shot:desktop
-seen:[NET-CORE] no network card started:900
+logged:[NET-CORE] no network card started:900
 key:ctrl+alt+t
 wait:40
 key:esc
