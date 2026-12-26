@@ -19,6 +19,7 @@
 use crate::constants::MOUSE_ACK;
 
 const KBD_RESET: u8 = 0xFF;
+const KBD_GET_ID: u8 = 0xF2;
 const SELF_TEST_PASSED: u8 = 0xAA;
 
 pub struct Keyboard {
@@ -40,6 +41,9 @@ pub struct Keyboard {
     /// An EC-emulated controller that tags its own configuration byte as aux
     /// data once the aux clock runs, so a reply filter on AUXDATA misses it.
     pub ctr_aux_tag: bool,
+    /// The two bytes it answers F2 with after its ACK; None for one that
+    /// sends only the ACK.
+    pub id: Option<[u8; 2]>,
 }
 
 impl Keyboard {
@@ -50,7 +54,10 @@ impl Keyboard {
         held: None,
         typed: None,
         ctr_aux_tag: false,
+        id: None,
     };
+    /// An MF2 keyboard, which answers F2 with AB 83.
+    pub const MF2: Self = Self { id: Some([0xAB, 0x83]), ..Self::PROMPT };
     pub const SLOW: Self = Self { latency: Some(3), ..Self::PROMPT };
     pub const DEAD: Self = Self { latency: None, ..Self::PROMPT };
     /// Wedged until reset, then a self test as long as a real keyboard's.
@@ -67,6 +74,10 @@ impl Keyboard {
                 vec![(latency, MOUSE_ACK), (latency + self.bat, SELF_TEST_PASSED)]
             }
             _ if self.wedged => Vec::new(),
+            KBD_GET_ID => match self.id {
+                Some([a, b]) => vec![(latency, MOUSE_ACK), (latency, a), (latency, b)],
+                None => vec![(latency, MOUSE_ACK)],
+            },
             _ => vec![(latency, MOUSE_ACK)],
         }
     }

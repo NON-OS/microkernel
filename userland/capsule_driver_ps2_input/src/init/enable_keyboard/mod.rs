@@ -22,6 +22,7 @@ mod enable_port;
 mod pio_write;
 mod read_byte;
 mod reset;
+mod scan_set;
 mod wait_clear;
 
 pub use config::keyboard_config;

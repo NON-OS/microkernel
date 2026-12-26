@@ -17,6 +17,7 @@
 use super::config::configure;
 use super::enable_port::enable_port;
 use super::reset::reset;
+use super::scan_set::untranslated;
 use crate::init::enable_scanning;
 
 /// Configure the controller for the keyboard, enable its port and start
@@ -24,15 +25,17 @@ use crate::init::enable_scanning;
 /// EC-emulated keyboards misbehave when reset, so the reset is the recovery
 /// for a keyboard that does not acknowledge scanning, not the first step. A
 /// keyboard that answers neither is tolerated: the controller is up and a
-/// keyboard plugged in later works.
-pub fn enable_keyboard(grant_id: u64) -> Result<(), &'static str> {
+/// keyboard plugged in later works. Whether the keyboard's codes come
+/// untranslated, in set 2, is asked of its ID first (scan_set.rs).
+pub fn enable_keyboard(grant_id: u64) -> Result<bool, &'static str> {
     configure(grant_id)?;
     enable_port(grant_id)?;
+    let set2 = untranslated(grant_id)?;
     if enable_scanning(grant_id)? {
-        return Ok(());
+        return Ok(set2);
     }
     if reset(grant_id)? {
         let _ = enable_scanning(grant_id)?;
     }
-    Ok(())
+    Ok(set2)
 }

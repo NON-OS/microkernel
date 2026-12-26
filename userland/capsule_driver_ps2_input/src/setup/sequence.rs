@@ -41,12 +41,18 @@ pub fn run() -> Result<Driver, &'static str> {
     let aux = setup_aux();
     let aux_irq_grant_id = aux.map_or(0, |a| a.irq_grant_id);
     flush_output(pio_grant_id);
-    if let Err(e) = enable_keyboard(pio_grant_id) {
-        // Give back both claims, and with them the port grant and both
-        // lines, so the next attempt claims the controller afresh instead
-        // of being refused its own leftover claim.
-        release(dev.device_id, aux);
-        return Err(e);
+    let untranslated = match enable_keyboard(pio_grant_id) {
+        Ok(set2) => set2,
+        Err(e) => {
+            // Give back both claims, and with them the port grant and both
+            // lines, so the next attempt claims the controller afresh instead
+            // of being refused its own leftover claim.
+            release(dev.device_id, aux);
+            return Err(e);
+        }
+    };
+    if untranslated {
+        marker(b"[driver_ps2] keyboard codes come in set 2; the driver translates them\n");
     }
     let (mouse_enabled, mouse_wheel) = if aux.is_some() {
         let outcome = enable_mouse(pio_grant_id);
@@ -71,5 +77,12 @@ pub fn run() -> Result<Driver, &'static str> {
     open_line(irq_grant_id);
     open_line(aux_irq_grant_id);
     marker(b"[driver_ps2] endpoint driver.ps2_kbd0 ready\n");
-    Ok(Driver { pio_grant_id, irq_grant_id, aux_irq_grant_id, mouse_enabled, mouse_wheel })
+    Ok(Driver {
+        pio_grant_id,
+        irq_grant_id,
+        aux_irq_grant_id,
+        mouse_enabled,
+        mouse_wheel,
+        untranslated,
+    })
 }

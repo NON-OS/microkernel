@@ -43,6 +43,7 @@ pub fn serving(keyboard: Keyboard, mouse: MouseKind) -> (Handle, Attached, Conte
         aux_irq_grant_id: 0,
         mouse_enabled,
         mouse_wheel: false,
+        untranslated: false,
     };
     (ctl, port, Context::new(driver))
 }
