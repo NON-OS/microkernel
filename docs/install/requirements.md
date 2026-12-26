@@ -8,7 +8,7 @@ What a machine needs to boot NONOS 0.9.4 from a USB stick, and to install it on 
 | [Firmware](#processor-and-firmware) | UEFI; there is no legacy BIOS path |
 | [Random source](#processor-and-firmware) | RDRAND or a TPM, or virtio-rng in a virtual machine |
 | [Secure Boot and a TPM](#secure-boot-and-the-tpm) | neither, for Standard on a `standard` image; both, for Hardened |
-| [Memory](#memory) | no set minimum; the amount decides what runs |
+| [Memory](#memory) | the kernel file, its loaded segments and the least boot heap, measured from each image; above that, the amount decides what runs |
 | [USB stick](#usb-stick) | 2 GB or more |
 | [Install disk](#a-disk-to-install-to) | NVMe or SATA, 2177 MiB or more, with 512-byte blocks; the whole disk |
 | [Network](#network) | optional |
@@ -43,7 +43,9 @@ A Standard boot runs without a TPM, with these things missing:
 
 ## Memory
 
-This release sets no minimum amount of memory: the loader hardware check names only NX and the physical address width. What memory decides is what runs:
+The loader hardware check names only NX and the physical address width, and this release sets no fixed figure for memory. The least memory an image boots in is measured from the image itself, in one place ([kernel_fit.py](../../tools/nonos_dev_image/kernel_fit.py#L95 "least_memory")): the kernel file the loader reads, the segments it loads beside that file, and the least heap the kernel takes from free memory at boot ([constants.rs](../../src/memory/heap/constants.rs#L39 "SECOND_REGION_MIN")), rounded up to whole MiB. The figure of the test image is written in its stamp, `target/dev/test-image.json`, as `least_memory_mib` ([__init__.py](../../tools/nonos_test_image/__init__.py#L94 "least_memory_mib")), and the row `acpi-small` boots on exactly that much (`--mem least`). On less memory than the kernel file, the loader says `Kernel not read` ([kernel.rs](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L28 "Kernel not read")) and stops; the row `acpi-small-refused` boots on 256 MiB to see that.
+
+Above that figure, what memory decides is what runs:
 
 - On a boot from the stick, the session data volume is held in RAM, and only when at least 256 MiB is free ([`src/fs/blockfs_volume/session.rs:39`](../../src/fs/blockfs_volume/session.rs#L39 "LEAST")) beyond what the kernel keeps for the system ([ram_room.rs](../../src/fs/cryptoblock/ram_room.rs#L23 "reserve")), which is the larger of 1 GiB and a quarter of memory. Below that, that boot has no data volume: the serial console says `[DATA] live boot:` with the memory free and `no volume in memory`, and a Qwen install stops with `Too little free memory to hold models on this live session` ([volume.rs](../../userland/market_proto/src/reason/volume.rs#L54 "WHY_NO_MEMORY")).
 - The Qwen model step in setup offers only the tiers that fit this machine memory ([Local AI](../using/local-ai.md)).

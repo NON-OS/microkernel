@@ -88,6 +88,13 @@ class KernelFit(unittest.TestCase):
         self.assertEqual(kernel_fit.least_memory(kernel, 32 * MIB), 133)
         self.assertEqual(kernel_fit.least_memory(kernel + bytes(MIB), 32 * MIB), 134)
 
+    def test_the_requirements_page_reads_its_memory_figure_from_here(self):
+        page = (ROOT / "docs/install/requirements.md").read_text()
+        self.assertIn('(../../tools/nonos_dev_image/kernel_fit.py#L', page)
+        self.assertIn('"least_memory")', page)
+        self.assertIn('"SECOND_REGION_MIN")', page)
+        self.assertNotIn("no set minimum", page)
+
     def built(self, kernel):
         return (mock.patch.object(kernel_fit.paths, "sh", return_value="/nix/store/x"),
                 mock.patch.object(kernel_fit, "loader_limit", return_value=512 * MIB),
