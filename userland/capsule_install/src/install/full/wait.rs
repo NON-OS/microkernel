@@ -20,8 +20,13 @@ use nonos_brand::screen::commits::RETRY_MS;
 
 const GRAB_RETRY_MS: u64 = 100;
 const BUSY_WAIT_MS: u64 = 1;
-/* A receive with no deadline: nothing moves until a key does. */
-const BLOCK: u64 = 0;
+/*
+ * How often the installer asks again for the keyboard it holds. The router
+ * lets a grab go when its holder takes no event for a while or seems gone,
+ * and the installer learns nothing of it; asking again for a grab already
+ * held changes nothing. It is also the longest wait.
+ */
+pub const REGRAB_MS: u64 = 1_000;
 /* While the disk list waits for a disk, often enough to look on time. */
 const WATCH_WAIT_MS: u64 = 250;
 
@@ -44,6 +49,11 @@ pub fn wait_ms(due: Due) -> u64 {
         Due { keyboard: true, .. } => GRAB_RETRY_MS,
         Due { commit: true, .. } => RETRY_MS,
         Due { watch: true, .. } => WATCH_WAIT_MS,
-        _ => BLOCK,
+        _ => REGRAB_MS,
     }
+}
+
+/* Whether the installer asks the router for the keyboard on this pass. */
+pub fn ask_grab(held: bool, now_ms: i64, asked_ms: i64) -> bool {
+    !held || now_ms.wrapping_sub(asked_ms) >= REGRAB_MS as i64
 }

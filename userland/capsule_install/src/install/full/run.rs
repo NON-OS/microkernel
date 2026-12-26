@@ -34,7 +34,7 @@ use super::draw::{busy, draw, next};
 use super::grab::{grab_keyboard, subscribe_keys};
 use super::input::{parse, DELIVERY_LEN};
 use super::start::start;
-use super::wait::{wait_ms, Due};
+use super::wait::{ask_grab, wait_ms, Due};
 use crate::install::event::on_event;
 use crate::install::job::tick;
 use crate::install::state::State;
@@ -45,12 +45,14 @@ const BUSY_FRAME_MS: i64 = 50;
 pub fn run() -> ! {
     let mut s = start();
     let mut state = State::new();
-    let (mut rid, mut held, mut drawn) = (4u32, false, 0i64);
+    let (mut rid, mut held, mut drawn, mut asked) = (4u32, false, 0i64, 0i64);
     let _ = subscribe_keys(s.router, next(&mut rid));
     draw(&state, &mut s, &mut rid);
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
-        if !held {
+        let now = mk_time_millis();
+        if ask_grab(held, now, asked) {
+            asked = now;
             held = grab_keyboard(s.router, next(&mut rid));
         }
         let wait = wait_ms(Due {
