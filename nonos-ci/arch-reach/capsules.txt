@@ -56,6 +56,10 @@ userland/capsule_linux riscv64-nonos-user
     The Linux personality serves guests the kernel hosts, and the kernel hosts guests on x86_64
     and aarch64 only (src/arch/guest.rs). A port is guest hosting in the riscv64 kernel first,
     then the register map, signal frame, call numbers and archive keys of the personality.
+userland/capsule_linux_box riscv64-nonos-user
+    The Linux box is capsule_linux's own tree built with the box-only rule (its Cargo.toml
+    takes ../capsule_linux/build.rs), and so hosts a guest only where the kernel does: on
+    x86_64 and aarch64 (src/arch/guest.rs). It waits on the same riscv64 port.
 userland/capsule_lua_test riscv64-nonos-user
     The Lua test suite is linked against the NONOS C library (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64. It waits on the same riscv64 port of that

@@ -2163,6 +2163,8 @@
    "userland/arch_reach_proofs",
    "userland/capsule_install/src",
    "userland/capsule_nonos_install/src",
+   "userland/linux_guests/GuestPolicies.mk",
+   "userland/linux_userland/Policies.mk",
    "userland/riscv64-nonos-user.json",
    "userland/x86_64-nonos-user.json"
   ],

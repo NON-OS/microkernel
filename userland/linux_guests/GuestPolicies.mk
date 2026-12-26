@@ -18,5 +18,5 @@ $(LINUX_GUEST_POLICIES): $(LINUX_GUEST_POLICY_BINS) $(LINUX_GUESTS_DIR)/GuestPol
 	@: > $@
 	@$(foreach l,$(LINUX_GUEST_POLICY_LINES),printf '%s file=%s $(LINUX_GUEST_ALL)\n' \
 		'$(firstword $(subst =, ,$(l)))' '$(abspath $(lastword $(subst =, ,$(l))))' >> $@;)
-$(linux_BIN): $(LINUX_GUEST_POLICIES)
-$(linux_BIN): export NONOS_LINUX_GUEST_POLICIES := $(abspath $(LINUX_GUEST_POLICIES))
+$(linux_BIN) $(linux_box_BIN): $(LINUX_GUEST_POLICIES)
+$(linux_BIN) $(linux_box_BIN): export NONOS_LINUX_GUEST_POLICIES := $(abspath $(LINUX_GUEST_POLICIES))
