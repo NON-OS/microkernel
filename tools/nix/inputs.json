@@ -318,6 +318,7 @@
    "nonos-bootloader/src/setup/review.rs",
    "nonos-bootloader/src/setup/run.rs",
    "nonos-bootloader/src/setup/saved.rs",
+   "nonos-bootloader/src/setup/start.rs",
    "nonos-bootloader/src/setup/store.rs",
    "nonos-bootloader/src/setup/table.rs",
    "nonos-data/trust/keys/kernel_mldsa65.pub",

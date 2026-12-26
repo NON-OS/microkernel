@@ -306,7 +306,7 @@ fn the_loader_holds_an_unattended_boot_to_what_was_asked() {
     assert!(early.contains("mode == SecurityMode::Standard && loaded().hardened() && !asked()"));
     assert!(early.contains("RAISED.store(raised, Ordering::Relaxed);"));
     let choose = include_str!("../../../src/setup/choose.rs");
-    assert!(choose.contains("choices.set(POLICY, loaded.hardened() as u8);"));
+    assert!(choose.contains("super::start::opening(loaded, EMULATION_CONSENT)"));
     assert!(choose.contains("SecurityMode::Hardened if !loaded().hardened() => Entry::Hardened"));
     for why in [Refused::Shape, Refused::Changed, Refused::Older, Refused::NoTpm] {
         let words = why.words_hardened();

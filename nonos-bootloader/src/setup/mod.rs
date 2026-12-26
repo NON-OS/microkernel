@@ -34,6 +34,7 @@ mod review;
 mod run;
 pub mod saved;
 mod screen;
+mod start;
 mod store;
 pub mod table;
 
