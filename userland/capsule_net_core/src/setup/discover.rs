@@ -22,6 +22,7 @@ use nonos_libc::slice::service::service_lookup_into;
 
 use super::candidates::{candidate, count};
 use super::log::probe_seen;
+use super::sweep::{sweep, Look};
 use crate::device;
 
 /// How many NIC drivers one discovery pass may block on.
@@ -43,33 +44,30 @@ static PROBE_CURSOR: AtomicUsize = AtomicUsize::new(0);
 // not-up and skipped rather than taking net_core down.
 // Each probe is a driver round trip the serve loop is blocked on, so a pass
 // spends at most MAX_PROBES_PER_PASS of them and resumes at the next candidate
-// a second later. Every real configuration registers one or two NIC drivers and
+// a second later; a pass that binds starts the next at the top again, so the
+// WiFi link preferred to a wired one is seen once it comes up (sweep.rs). Every real configuration registers one or two NIC drivers and
 // so still sweeps the whole list in a single pass.
 pub(super) fn discover_nic() -> Option<(u32, &'static str)> {
-    let count = count();
-    let start = PROBE_CURSOR.load(Ordering::Relaxed);
-    let mut probes = 0usize;
-    for step in 0..count {
-        let idx = (start + step) % count;
-        let name = candidate(idx);
-        let mut port: u32 = 0;
-        let mut pid: u32 = 0;
-        if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 {
-            continue;
-        }
-        probes += 1;
-        match device::link_up(port) {
-            Some(true) => {
-                PROBE_CURSOR.store(idx, Ordering::Relaxed);
-                return Some((port, name));
+    let mut found = (0u32, "");
+    let (bound, next) =
+        sweep(count(), PROBE_CURSOR.load(Ordering::Relaxed), MAX_PROBES_PER_PASS, |idx| {
+            let name = candidate(idx);
+            let mut port: u32 = 0;
+            let mut pid: u32 = 0;
+            if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 {
+                return Look::Absent;
             }
-            verdict => probe_seen(idx, name, verdict),
-        }
-        if probes == MAX_PROBES_PER_PASS {
-            PROBE_CURSOR.store((idx + 1) % count, Ordering::Relaxed);
-            return None;
-        }
-    }
-    PROBE_CURSOR.store(0, Ordering::Relaxed);
-    None
+            match device::link_up(port) {
+                Some(true) => {
+                    found = (port, name);
+                    Look::Probed { up: true }
+                }
+                verdict => {
+                    probe_seen(idx, name, verdict);
+                    Look::Probed { up: false }
+                }
+            }
+        });
+    PROBE_CURSOR.store(next, Ordering::Relaxed);
+    bound.map(|_| found)
 }
