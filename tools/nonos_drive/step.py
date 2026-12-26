@@ -27,7 +27,7 @@ from .batch import desktop_state
 from .caption import say
 from .dump import dump
 from .glide import glide
-from .plug import link, plug, unplug
+from .plug import link, plug, power, unplug
 from .steer import goto
 
 
@@ -489,6 +489,8 @@ def take(q, s, out, serial, film=None):
         return plug(q, arg)
     elif kind == "link":
         return link(q, arg)
+    elif kind == "power":
+        return power(q, arg)
     else:
         sys.exit(f"nonos-drive: unknown step {s!r}")
     return True

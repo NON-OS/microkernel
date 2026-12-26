@@ -33,6 +33,20 @@ def unplug(q, ident):
     return ok
 
 
+def power(q, what):
+    """Press the machine's power button (QMP system_powerdown), the ACPI
+    button NONOS reads; say whether QEMU took it. `what` is "button", the
+    one thing this presses."""
+    if what != "button":
+        print(f"  power {what!r}: only the button is pressed", flush=True)
+        return False
+    reply = q.cmd("system_powerdown")
+    ok = "error" not in reply
+    print(f"  power button: {'pressed' if ok else reply['error'].get('desc', reply['error'])}",
+          flush=True)
+    return ok
+
+
 def plug(q, spec):
     """Add the device `spec` names, DRIVER,PROP=VALUE,...; say whether QEMU
     took it. False when QEMU refused, or a property has no =. Each value is

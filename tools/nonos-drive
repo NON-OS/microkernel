@@ -84,6 +84,9 @@ Each step is one of:
     link:NAME:up|down   take network device NAME's link up or down, a cable
                         put in or pulled out (net0, the card nonos-qemu
                         gives); the run fails if QEMU refuses
+    power:button        press the machine's power button, the ACPI button
+                        NONOS reads (QMP system_powerdown); the run fails if
+                        QEMU refuses
 
 It runs nix run .#qemu with --headless and --tpm, talks to QEMU's monitor
 socket, and stops the machine at the end. The serial log is DIR/serial.log.

@@ -219,6 +219,9 @@ def check_step(s):
             if sub.partition(":")[0] in ("rounds", "expect", "absent"):
                 raise RowsError(f"rounds: a round holds no {sub.partition(':')[0]} step")
             check_step(sub)
+    elif kind == "power":
+        if arg != "button":
+            raise RowsError(f"power: {arg!r} is not button")
     elif kind in ("say", "type"):
         pass
     else:
