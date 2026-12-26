@@ -46,7 +46,7 @@ import cap_audit_kill_gates  # noqa: E402
 
 SYSCALL = re.compile(r"^(\w+) \(([A-Z0-9]{4})\)$")
 NEVER_KILLED = {"MDBG"}
-PERSONALITY = {"linux"}
+FOREIGN_EXEC = 1 << 32  # Capability::ForeignExec, the envelope verdict.rs spares
 
 # call site (path up to the line) -> (capsules the reading covers, or "*"; why)
 # capsules that take only runner::follow_theme from app_skeleton (follow_theme_only)
@@ -133,7 +133,7 @@ def reviewed(capsule, at, sites=None):
 def findings(reports, sites=None):
     out = {}
     for r in reports:
-        if r["capsule"] in PERSONALITY:
+        if (int(r["required"], 16) | int(r["optional"], 16)) & FOREIGN_EXEC:
             continue
         own = Path(r["dir"]).name
         calls = {}
@@ -156,6 +156,7 @@ def self_test():
     """The swap guard bites on a Swap named outside setup/, and a site whose
     guard fails is a finding again."""
     report = [{"capsule": "wallpaper_catalog", "dir": "userland/capsule_wallpaper_catalog",
+               "required": "0x19", "optional": "0x0",
                "missing": [{"needs": "GraphicsSurfaceCreate", "evidence": [
                    {"what": "MkSurfaceFenceWait (MSFW)", "crate": "app_skeleton",
                     "at": "userland/app_skeleton/src/swap/fence.rs:20"}]}]}]
@@ -167,6 +168,9 @@ def self_test():
                           "clients/vfs.rs": "// a Swap in a comment is not a use\n"}.items():
             (src / rel).parent.mkdir(parents=True, exist_ok=True)
             (src / rel).write_text(text)
+        spared = [{**report[0], "required": hex(FOREIGN_EXEC)}]
+        if not findings(report, set()) or findings(spared, set()):
+            raise SystemExit("cap-audit-kill: self-test: ForeignExec alone is spared")
         if not swap_only_from_setup(root) or findings(report, held(root)):
             raise SystemExit("cap-audit-kill self-test: the reading was refused on a tree that holds it")
         (src / "runner").mkdir()
