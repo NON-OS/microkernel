@@ -88,8 +88,9 @@ class Cc(unittest.TestCase):
         self.assertFalse(any("resume" in l for l in lines))
         # Installed software allowed at Setup, or the kernel refuses what the run builds.
         review = lines.index("shot:review")
-        self.assertEqual(lines[review - 4:review],
-                         ["key:down", "wait:2", "key:ret", "then:[SETUP] screen 14 of 14: review:300"])
+        self.assertEqual(lines[review - 5:review], ["then:[SETUP] screen 13 of 14: local software:300",
+                                                  "key:down", "wait:2", "key:ret",
+                                                  "then:[SETUP] screen 14 of 14: review:300"])
         out = rounds.steps(cc, 5, 1)
         commands = [l for l in out if l.startswith("type:cc-test")]
         # The second run, run.links alone, follows the verdict of the first.
