@@ -42,8 +42,9 @@ def behind(device):
 
 
 def apply(cmd, kind):
-    """The command line with the IOMMU of `kind` in it; unchanged for None."""
-    if kind is None:
+    """The command line with the IOMMU of `kind` in it; unchanged for None
+    and for "none", the lane that keeps a drive from bringing one in."""
+    if kind in (None, "none"):
         return list(cmd)
     if kind not in UNITS:
         raise ValueError(f"no IOMMU {kind!r}: the kinds are {', '.join(UNITS)}")

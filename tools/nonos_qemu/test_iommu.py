@@ -63,6 +63,14 @@ class Iommu(unittest.TestCase):
         devices = values(cmd, "-device")
         self.assertTrue({"vmware-svga", "e1000,netdev=net0"} <= set(devices), devices)
 
+    def test_iommu_none_keeps_the_machine_without_one_though_a_drive_asks(self):
+        from nonos_qemu import pkg_drive
+        swaps = lanes.plan(["iommu=none"], "/d").swaps
+        unit = pkg_drive.iommu("pkg.img", None, swaps.get("iommu"))
+        self.assertEqual(unit, "none")
+        self.assertEqual(iommu.apply(base(), unit), base())
+        self.assertEqual(pkg_drive.iommu("pkg.img", None, None), "intel", "a drive alone brings VT-d")
+
     def test_one_iommu_a_known_one(self):
         self.assertRaises(lanes.LaneError, lanes.plan, ["iommu=intel", "iommu=amd"], "/d")
         self.assertRaises(ValueError, iommu.apply, base(), "arm")
