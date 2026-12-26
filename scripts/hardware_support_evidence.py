@@ -78,7 +78,14 @@ for mk in sorted(glob.glob("userland/capsule_driver_*/Capsule.mk")):
     for key in ("CAPSULE_SLUG", "CAPSULE_BIN_NAME", "CAPSULE_DIR", "CAPSULE_SERVICE_ENDPOINT", "CAPSULE_REPLY_ENDPOINT", "CAPSULE_REQUIRED_CAPS"):
         if not vars.get(key):
             missing.append(key)
-    for path in (cert, manifest, trailer):
+    # A driver of another architecture is in no release image, so it holds no
+    # release trust files, and must be marked a development capsule. Its own
+    # image makes them when it is built; all the rest is asked of it as of any.
+    arch = vars.get("CAPSULE_ARCH", "x86_64").strip()
+    elsewhere = arch != "x86_64"
+    if elsewhere and vars.get("CAPSULE_DEV_ONLY") != "1":
+        missing.append(f"CAPSULE_DEV_ONLY := 1, as a driver for {arch} alone is in no release")
+    for path in () if elsewhere else (cert, manifest, trailer):
         if not os.path.getsize(path) if os.path.exists(path) else True:
             missing.append(path)
     if not os.path.getsize(readme) if os.path.exists(readme) else True:
@@ -93,11 +100,11 @@ for mk in sorted(glob.glob("userland/capsule_driver_*/Capsule.mk")):
         missing.append("kernel embed zk trailer")
     if service not in hay or "spawn_verified" not in hay:
         missing.append("kernel spawn_verified service wiring")
-    status = "fail" if missing else "pass"
+    status = "fail" if missing else ("other-architecture" if elsewhere else "pass")
     if missing:
         failures.append({"capsule": slug or mk, "missing": missing})
     capsules.append({"slug": slug, "bin": name, "service": service, "caps": caps, "status": status})
-report = {"schema": "nonos.hardware.support.source.v1", "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "status": "fail" if failures else "pass", "capsule_count": len(capsules), "not_in_image": sorted(c["slug"] for c in capsules if c["status"] == "not-in-image"), "capsules": capsules, "failures": failures}
+report = {"schema": "nonos.hardware.support.source.v1", "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "status": "fail" if failures else "pass", "capsule_count": len(capsules), "not_in_image": sorted(c["slug"] for c in capsules if c["status"] == "not-in-image"), "other_architecture": sorted(c["slug"] for c in capsules if c["status"] == "other-architecture"), "capsules": capsules, "failures": failures}
 out_dir = os.path.dirname(out)
 if out_dir:
     os.makedirs(out_dir, exist_ok=True)
