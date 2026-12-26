@@ -52,6 +52,10 @@ impl PowerOff {
     }
 }
 
+/// Said on serial when the confirmation comes up, from the menu or the
+/// power key, so a boot check reads that a press of the button got here.
+pub const ASKED_LINE: &[u8] = b"[SHELL] power off asked: Power Off or Cancel\n";
+
 /// Said when the service refused, or never answered and the machine is
 /// still here.
 pub const POWER_OFF_FAILED: &[u8] = b"Power off failed; the system is still running";

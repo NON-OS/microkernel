@@ -6,7 +6,7 @@
 //! nothing.
 
 use crate::shell_system_keys::input_source_rule::Router;
-use crate::shell_system_keys::power_off::PowerOff;
+use crate::shell_system_keys::power_off::{PowerOff, ASKED_LINE};
 use crate::shell_system_keys::system_key::{system_key, SystemKey};
 use nonos_app_skeleton::KEY_POWER;
 
@@ -24,6 +24,9 @@ fn the_power_key_puts_up_the_confirmation_and_sends_nothing() {
     assert!(KEYS.contains("SystemKey::Power => super::power_off::ask(ctx),"));
     let ask = &ASK[ASK.find("pub fn ask").unwrap()..ASK.find("pub fn click").unwrap()];
     assert!(!ask.contains("send("), "asking never sends");
+    // Said once it is up, so a boot check reads that a press got here.
+    assert!(ask.contains("debug_line_if_held(ASKED_LINE);"));
+    assert_eq!(ASKED_LINE, b"[SHELL] power off asked: Power Off or Cancel\n");
     let mut p = PowerOff::default();
     assert!(!p.showing());
     p.ask();
