@@ -54,6 +54,34 @@ class RegistryError(ValueError):
     pass
 
 
+SCREENS = ("time zone", "name", "host", "lock", "mode", "network", "route", "privacy", "appearance",
+           "qwen", "apps", "local software", "review")
+DESKTOP = ("name=desktop_shell", "[SHELL] lock screen up", "shot:desktop")
+
+
+def blind_setup(steps):
+    """Why a row that walks setup through to the desktop walks it blind, or
+    None. Such a row must wait for each screen by its line ([SETUP] screen N
+    of 14, server/screen_said.rs) and type a passphrase twice on the lock
+    screen: Enter on an empty lock screen opens the mode first, and the mode
+    sends setup back to the lock screen (server/navigation.rs), so a walk of
+    fixed waits and Enters swings between screens 5 and 6 and the keys after
+    it land in the wrong screen."""
+    end = next((i for i, s in enumerate(steps) if any(d in s for d in DESKTOP)), None)
+    if end is None or not any(s.split(":", 1)[0] in ("key", "type") for s in steps[:end]):
+        return None
+    waited = [s for s in steps[:end] if s.split(":", 1)[0] in ("then", "until")]
+    for i, name in enumerate(SCREENS, 2):
+        line = f"[SETUP] screen {i} of 14: {name}"
+        if not any(line in s for s in waited):
+            return f"it presses keys in setup but never waits for {line!r}"
+    lock = next(i for i, s in enumerate(steps) if "[SETUP] screen 5 of 14: lock" in s)
+    mode = next(i for i, s in enumerate(steps) if "[SETUP] screen 6 of 14: mode" in s)
+    if sum(s.startswith("type:") for s in steps[lock:mode]) < 2:
+        return "it types no passphrase twice on the lock screen"
+    return None
+
+
 @dataclass
 class Row:
     id: str
@@ -143,6 +171,9 @@ def load(root, text):
         if not path.is_file():
             raise RegistryError(f"row {rid}: no {steps}")
         body_text = path.read_text()
+        blind = blind_setup(lines(body_text))
+        if blind:
+            raise RegistryError(f"row {rid}: {steps} walks setup blind: {blind}")
         prelude, body = split(lines(body_text))
         if not prelude:
             raise RegistryError(f"row {rid}: {steps} has no steps")

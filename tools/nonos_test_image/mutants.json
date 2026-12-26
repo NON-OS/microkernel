@@ -532,5 +532,29 @@
   "file": "tools/nonos_test_image/rows.py",
   "old": "        if chosen:",
   "new": "        if False:"
+ },
+ {
+  "name": "blind-walk-let-through",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if blind:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "one-passphrase-enough",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "steps[lock:mode]) < 2:",
+  "new": "steps[lock:mode]) < 1:"
+ },
+ {
+  "name": "screen-lines-not-read",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if not any(line in s for s in waited):",
+  "new": "        if False:"
+ },
+ {
+  "name": "every-row-held-to-setup",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    if end is None or not any(s.split(\":\", 1)[0] in (\"key\", \"type\") for s in steps[:end]):\n        return None",
+  "new": "    if end is None:\n        return None"
  }
 ]
