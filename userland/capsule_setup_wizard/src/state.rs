@@ -19,6 +19,8 @@ pub struct Context {
     pub router_port: u32,
     pub policy_port: u32,
     pub step: u8,
+    /// Where the screen shown can be pressed.
+    pub spots: nonos_brand::screen::spots::Spots,
     /// Review edit and lock-screen history for this setup run.
     pub navigation: crate::server::step::Navigation,
     /// Row on the keyboard screen: an index into the layouts the drivers have.
@@ -94,6 +96,7 @@ impl Context {
             router_port,
             policy_port,
             step: 0,
+            spots: Default::default(),
             navigation: crate::server::step::Navigation::default(),
             kbd_sel: 0,
             tz_off: 0,

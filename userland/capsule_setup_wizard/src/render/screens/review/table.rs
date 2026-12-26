@@ -7,6 +7,7 @@ use crate::render::canvas::Canvas;
 use crate::render::ink::{put, Style};
 use crate::render::theme::{ACCENT, FG, HINT, RULE};
 use crate::render::widgets::lines::flow;
+use nonos_brand::screen::spots::{key_named, Press};
 
 pub struct Answer {
     key: &'static str,
@@ -49,11 +50,17 @@ impl Table {
                 y += 2 * gap + l.hair;
             }
             for a in *group {
+                let from = y;
                 put(cv, l.col_x, y, a.key, Style::Strong, ACCENT);
                 put(cv, name_x, y, a.name, Style::Body, HINT);
                 y = flow(cv, (value_x, y), room, &a.value, Style::Body, FG);
                 if !a.means.is_empty() {
                     y = flow(cv, (value_x, y), room, &a.means, Style::Hint, HINT);
+                }
+                if let Some(key) = key_named(a.key) {
+                    let reach = l.reach;
+                    let at = (l.col_x.saturating_sub(reach), from, l.col_w + 2 * reach, y - from);
+                    cv.spot(at, Press::Key(key));
                 }
                 y += more;
             }

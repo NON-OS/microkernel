@@ -1,4 +1,5 @@
-use nonos_app_skeleton::{KEY_DOWN, KEY_END, KEY_HOME, KEY_UP};
+pub use nonos_app_skeleton::{KEY_DOWN, KEY_UP};
+use nonos_app_skeleton::{KEY_END, KEY_HOME};
 
 #[path = "navigation.rs"]
 mod navigation;
