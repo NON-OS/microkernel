@@ -20,6 +20,7 @@ mod purge_dead;
 mod release;
 mod request;
 pub mod stall;
+mod take_over;
 mod types;
 
 pub use types::{Grab, GrabTable};

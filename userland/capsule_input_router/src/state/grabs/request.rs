@@ -16,7 +16,7 @@
 
 use super::{Grab, GrabTable};
 
-const KEYBOARD_BITS: u32 = 0b0000_0011;
+pub(super) const KEYBOARD_BITS: u32 = 0b0000_0011;
 const POINTER_BITS: u32 = 0b1111_1100;
 
 impl GrabTable {

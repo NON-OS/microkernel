@@ -37,6 +37,13 @@ use crate::state::Context;
 pub const GRABBERS: [&[u8]; 5] =
     [b"app.boot_splash", b"app.setup_wizard", b"app.input_probe", b"desktop_shell", b"app.install"];
 
+/// The boot splash, the one holder a taker's ask for the keyboard displaces.
+pub const SPLASH: &[u8] = b"app.boot_splash";
+
+/// Setup, the installer and the desktop: each asks for the keyboard once its
+/// scene is placed, and so takes it from the splash (grabs/take_over.rs).
+pub const TAKERS: [&[u8]; 3] = [b"app.setup_wizard", b"app.install", b"desktop_shell"];
+
 /// The decision, from the window manager's answer: Some(pid) for the focused
 /// window's process, Some(0) for none, None for no answer. `last` is the
 /// pid the router last delivered a press or key-down to.
