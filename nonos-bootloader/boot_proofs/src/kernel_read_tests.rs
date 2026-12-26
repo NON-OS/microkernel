@@ -14,12 +14,38 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel is read into one buffer, not two (loader/file/read.rs).
+//! A kernel the loader finds but cannot read whole is said as that, not as
+//! one never found, and it is read into one buffer, not two
+//! (loader/file/load.rs, read.rs, boot/kernel/load.rs).
 
+use crate::loader::file_types::FileLoadError::{self, *};
+
+const LOAD: &str = include_str!("../../src/loader/file/load.rs");
 const READ: &str = include_str!("../../src/loader/file/read.rs");
+const KERNEL: &str = include_str!("../../src/boot/kernel/load.rs");
 
 fn flat(s: &str) -> String {
     s.chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+#[test]
+fn only_a_missing_file_sends_the_search_on() {
+    let on: [FileLoadError; 3] = [NoFilesystem, FileNotFound, NotRegularFile];
+    let found: [FileLoadError; 6] =
+        [OpenVolumeFailed, OpenFailed, InfoFailed, TooLarge, AllocationFailed, ReadFailed];
+    assert!(on.iter().all(FileLoadError::not_there));
+    assert!(found.iter().all(|e| !e.not_there()), "{found:?}");
+}
+
+#[test]
+fn a_kernel_found_but_not_read_stops_the_search_and_says_so() {
+    let load = flat(LOAD);
+    let body = &load[load.find("pubfnload_kernel_binary").expect("load_kernel_binary")..];
+    assert!(body.contains("Err(e)if!e.not_there()=>{"));
+    assert!(body.contains("returnErr(e);"));
+    let kernel = flat(KERNEL);
+    assert!(kernel.contains("Err(e)ife.not_there()=>{"));
+    assert!(kernel.contains("show_error_screen(b\"Kernelnotread\");"));
 }
 
 #[test]

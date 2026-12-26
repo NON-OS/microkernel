@@ -29,4 +29,13 @@ pub enum FileLoadError {
     NotRegularFile,
 }
 
+impl FileLoadError {
+    /// No such file here, or no file but a directory: the next path or
+    /// volume may hold it. Any other error is of a file that was found, and
+    /// looking further would hide why it could not be read.
+    pub fn not_there(&self) -> bool {
+        matches!(self, Self::NoFilesystem | Self::FileNotFound | Self::NotRegularFile)
+    }
+}
+
 pub type FileResult<T> = Result<T, FileLoadError>;

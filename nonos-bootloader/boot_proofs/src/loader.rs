@@ -20,8 +20,10 @@
 
 #[path = "../../src/loader/file/device_kind.rs"]
 pub mod device_kind;
+#[path = "../../src/loader/file/types.rs"]
+pub mod file_types;
+#[path = "../../src/loader/file/floor_shadow.rs"]
+pub mod floor_shadow;
 #[allow(clippy::manual_is_multiple_of)]
 #[path = "../../src/loader/file/gpt_entry.rs"]
 pub mod gpt_entry;
-#[path = "../../src/loader/file/floor_shadow.rs"]
-pub mod floor_shadow;
