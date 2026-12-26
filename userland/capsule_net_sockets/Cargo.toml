@@ -45,3 +45,6 @@ strip = true
 direct-route = ["nonos_route_choice/direct-route", "nonos_route_link/direct-route"]
 # The local test chain (nonos_route_link devnet.rs): development images alone.
 devnet = ["nonos_route_link/devnet"]
+# The stream of the recon probe to its lab server on the QEMU host
+# (handlers/lab_route.rs): development images alone.
+recon-lab-route = []

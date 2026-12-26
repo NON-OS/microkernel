@@ -20,8 +20,10 @@ import re
 # TLS root (tools/devnet/tls); dev-chain, the wallet network Local dev chain
 # on that chain; std-tls-chain, the TLS check in spawn_proof and the throwaway
 # root of the std proof (tools/std-tls); direct-route, the route that leaves
-# in the clear (nonos_route_choice). The same rules hold for each.
-WORD = re.compile(r"\b(devnet|dev-chain|std-tls-chain|direct-route)\b")
+# in the clear (nonos_route_choice); recon-lab-route, the stream of the recon
+# probe to its lab server (net.sockets lab_route.rs). The same rules hold for
+# each.
+WORD = re.compile(r"\b(devnet|dev-chain|std-tls-chain|direct-route|recon-lab-route)\b")
 # A development feature that may turn on another of them, in its own
 # dependencies: dev-chain is the local test chain, so it takes devnet. No
 # other feature may turn one on.
