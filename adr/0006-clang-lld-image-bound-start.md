@@ -45,7 +45,7 @@ The manifest field carries the asked root, as on the local form.
    `Authority::Developer`, the test of the local form
    ([`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs:58`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_proof.rs#L58 "authority_for")),
    else `NotLocalBuild`, EACCES
-   ([`src/syscall/microkernel/proc_spawn/errno.rs:48`](../src/syscall/microkernel/proc_spawn/errno.rs#L48 "NotLocalBuild")).
+   ([`src/syscall/microkernel/proc_spawn/errno.rs:51`](../src/syscall/microkernel/proc_spawn/errno.rs#L51 "NotLocalBuild")).
    The caps are those of
    [`local_admit`](../src/security/local_build/rules_admit.rs#L64 "local_admit")
    with the console grants. The measurement is the one the kernel took in
@@ -94,9 +94,9 @@ local root, once per machine
 There is no consent per build or per start. A tool started by the person
 through `MkToolRun` starts what it built under that consent. A tool the
 kernel starts, the boot self-test of `nonos-tool-selftest`
-([`run.rs:102`](../src/userspace/tool_capsules/run.rs#L102 "run_embedded_for_kernel")),
+([`src/userspace/tool_capsules/run.rs:108`](../src/userspace/tool_capsules/run.rs#L108 "run_embedded_for_kernel")),
 which skips the caller bound
-([`run.rs:68`](../src/userspace/tool_capsules/run.rs#L68 "check")), is
+([`src/userspace/tool_capsules/run.rs:74`](../src/userspace/tool_capsules/run.rs#L74 "check")), is
 refused the tool form: no local build starts unattended.
 
 ## The holders of LocalSign (C-5)
@@ -121,5 +121,5 @@ pid here and nothing else; cap_audit lists the holders.
 | C-1 | `capsule_spawn_proof/src/local_build/tool_sign.rs` | booted: its rooted child and the second thread of that child calling `MkLocalSign` get EPERM or the SIGSYS end (amendment A4) |
 | C-3, 6 | `nonos_dev_image_tests/test_cc_test_dev_caps.py`; the new `check_tool_start_caps.py` with its planted entry | the bits only under `nonos-dev-attest`; the check fails on the planted entry |
 | C-4, 5 | steps `run.line` and `run.root` of `userland/nonos_llvm/test/cc-test.steps` | the errno each step records, as the routes page states |
-| 8 | the step `selftest.mark` | the tool started by the self-test, holding neither bit after the mask: its first call of the tool form or `MkLocalSign` ends it with SIGSYS, status 159 ([`dispatch.rs:61`](../src/syscall/contract/dispatch.rs#L61 "end_if_undeclared")); EPERM is only the handler refusal of a holder of the bit |
+| 8 | the step `selftest.mark` | the tool started by the self-test, holding neither bit after the mask: its first call of the tool form or `MkLocalSign` ends it with SIGSYS, status 159 ([`src/syscall/contract/dispatch.rs:62`](../src/syscall/contract/dispatch.rs#L62 "end_if_undeclared")); EPERM is only the handler refusal of a holder of the bit |
 | C-5 | `cap_audit_local_sign.py`, beside `scripts/cap_audit.py` | the holders of LocalSign match the list; one more fails it |

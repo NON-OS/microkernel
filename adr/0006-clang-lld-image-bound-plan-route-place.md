@@ -34,7 +34,7 @@ the one before it.
   and every record of bytes the thread holds
   ([`forget.rs:35`](../src/process/exit/forget.rs#L35 "give_back"),
   [`give_back`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_limits.rs#L68 "give_back"),
-  [`hold.rs:53`](../src/syscall/microkernel/capsule_load/hold.rs#L53 "give_back")).
+  [`src/syscall/microkernel/capsule_load/hold.rs:56`](../src/syscall/microkernel/capsule_load/hold.rs#L56 "give_back")).
   It runs on the kill of a thread on any CPU, parked or not.
 - [`reserve`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/child_place.rs#L75 "reserve")
   asks whether the thread is alive under the lock of the count and the
@@ -57,7 +57,7 @@ the one before it.
   ([`placed`](../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L81 "placed")),
   and refuses first, EPERM, a caller whose process is gone.
 - The bytes keep the same records
-  ([`reserve`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L91 "reserve")),
+  ([`src/syscall/microkernel/capsule_load/held_bytes.rs:98`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L98 "reserve")),
   256 calls at once; a full ledger is ENOMEM, as the bound of
   [`hold`](../src/syscall/microkernel/capsule_load/hold.rs#L39 "hold") is.
 - Lock order, as `child_limits.rs` and `hold.rs` state it: the table,

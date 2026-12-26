@@ -59,7 +59,7 @@ nix build .#checks.x86_64-linux.proofs-capsule_load_proofs -L
 ([`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs"),
 [`tools/nix/checks.nix:120`](../../tools/nix/checks.nix#L120 "laneName")). Its Nix inputs are
 the crate and the one kernel file
-([`tools/nix/inputs.json:5064-5070`](../../tools/nix/inputs.json#L5064-L5070 "validity_clock.rs")).
+([`tools/nix/inputs.json:5453-5459`](../../tools/nix/inputs.json#L5453-L5459 "validity_clock.rs")).
 
 ## Not covered
 

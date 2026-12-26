@@ -43,11 +43,11 @@ no signature. The C library starts a program only for a caller holding
 ProcessSpawn
 ([`spawn.c:267`](../userland/nonos_musl/overlay/src/nonos/spawn.c#L267 "CAP_PROCESS_SPAWN"));
 no file is executable by path
-([`fd.c:1715`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1715 "do_access")).
+([`userland/nonos_musl/overlay/src/nonos/fd.c:1632`](../userland/nonos_musl/overlay/src/nonos/fd.c#L1632 "do_access")).
 A build of this machine starts only through the local form, with a tag of
 `MkLocalSign` ([`local.rs:31`](../src/syscall/microkernel/proc_spawn/local.rs#L31 "local")),
 as the Terminal starts one
-([`userland/capsule_terminal/src/command/builtin/dev/start.rs:88`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L88 "proc_spawn")).
+([`userland/capsule_terminal/src/command/builtin/dev/start.rs:92`](../userland/capsule_terminal/src/command/builtin/dev/start.rs#L92 "proc_spawn")).
 The test tools hold `SANDBOX_CAPS`
 ([`src/userspace/tool_capsules/spec.rs:88`](../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")):
 neither ProcessSpawn nor LocalSign.

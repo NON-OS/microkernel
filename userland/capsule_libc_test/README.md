@@ -61,7 +61,7 @@ create and remove their own temporary files. It holds no device, graphics or key
   those of the NONOS library. The runner for it is built with the host-cc of
   `userland/nonos_lua/test/host-musl.sh MUSL`: `LIBC_TEST_CC=MUSL/host-cc OBJCOPY=llvm-objcopy bash
   userland/nonos_musl/test/build-libc-test.sh LIBC_TEST OUT`. host-cc finds every `-l` in that musl
-  or a `-L` directory of the caller and fails the link on any other (`userland/nonos_lua/test/host-musl.sh:50`),
+  or a `-L` directory of the caller and fails the link on any other ([`userland/nonos_lua/test/host-musl.sh:50`](../nonos_lua/test/host-musl.sh#L50 "lib")),
   so `-lm` never reaches the libm of glibc; `userland/nonos_lua/test/check-host-cc.sh MUSL` holds it to that.
 - On NONOS, `tools/nonos-drive --steps userland/nonos_musl/test/libc-test.steps`: setup and 31
   rounds of about 8 minutes in one boot. Where a boot must be shorter, the run goes in boots of

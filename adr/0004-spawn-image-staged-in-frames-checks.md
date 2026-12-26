@@ -28,7 +28,7 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
    `MkCapsuleLoad`, the manifest decode, the endpoint slot, the names,
    the asked caps against the manifest and the bound against the parent,
    with the errnos of
-   [`errno.rs:32`](../src/syscall/microkernel/proc_spawn/errno.rs#L32 "Manifest"):
+   [`src/syscall/microkernel/proc_spawn/errno.rs:33`](../src/syscall/microkernel/proc_spawn/errno.rs#L33 "Manifest"):
    EINVAL, EBUSY, EPERM. On the local and release forms, ProcessSpawn
    held, the asked caps within `LOCAL_CEILING` and the caller, and the
    asked file root inside that of the caller: EPERM, EINVAL.
@@ -57,7 +57,7 @@ classes are on the [bounds](0004-spawn-image-staged-in-frames-bounds.md) page.
     first runnable it ends it, ENOEXEC, if the quarantine holds a frame
     of the run ([alloc](0004-spawn-image-staged-in-frames-alloc.md)).
     Every load error stays ENOEXEC
-    ([`src/syscall/microkernel/proc_spawn/errno.rs:27`](../src/syscall/microkernel/proc_spawn/errno.rs#L27 "ERRNO_NOEXEC")),
+    ([`src/syscall/microkernel/proc_spawn/errno.rs:28`](../src/syscall/microkernel/proc_spawn/errno.rs#L28 "ERRNO_NOEXEC")),
     EACCES for `MkCapsuleLoad` ([books](0004-spawn-image-staged-in-frames-books.md)).
 13. On return, spawned or refused, `finish` gives the entry back
     ([teardown](0004-spawn-image-staged-in-frames-teardown.md)).

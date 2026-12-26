@@ -66,7 +66,7 @@ it did not set, a `-L` other than a deps directory of this build, and a
 the holders are reached through spec names
 ([`roles.rs:36`](../src/userspace/capsule_linux/roles.rs#L36 "app.linux.install")),
 and copies install from recorded caps
-([`admit_copy`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L65 "admit_copy")).
+([`src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs:78`](../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs#L78 "admit_copy")).
 The role is a `const` and the spec a local built per call
 ([`role_spawn.rs:48`](../src/userspace/capsule_linux/role_spawn.rs#L48 "CapsuleSpecVerified")),
 so no address is an identity. Response: a `LocalSignHolder` token, made

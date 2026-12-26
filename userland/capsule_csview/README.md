@@ -24,12 +24,12 @@ That errno copy carries a NONOS arm [sys.rs](../../userland/upstream-src/errno-0
 The program source itself is the crates.io source.
 
 `--locked` holds every dependency to the committed `Cargo.lock`. `nix build` makes the same
-binary from the same lock with `--frozen` [`tools/nix/capsules.nix:363`](../../tools/nix/capsules.nix#L363 "frozen").
+binary from the same lock with `--frozen` [`tools/nix/capsules.nix:364`](../../tools/nix/capsules.nix#L364 "frozen").
 
 The kernel embeds the ELF, certificate, manifest and attestation trailer
 [embed_macro.rs](../../src/userspace/tool_capsules/embed_macro.rs#L18 "ELF") through the generated block
 [apps.rs](../../src/userspace/tool_capsules/apps.rs#L71 "tool") (feature `nonos-tool-capsules`
-[Cargo.toml](../../Cargo.toml#L236 "nonos")). `run_named`
+[`Cargo.toml:237`](../../Cargo.toml#L237 "nonos")). `run_named`
 [`src/userspace/tool_capsules/run.rs:42`](../../src/userspace/tool_capsules/run.rs#L42 "run_named") spawns it on request, parented to the
 caller, with the argument vector the caller passed
 [`src/userspace/tool_capsules/spec.rs:98`](../../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args").

@@ -22,7 +22,7 @@ there, or the recipe digest the build will record
 ## Limits
 
 Only the Rust template builds on a machine today
-([`build.rs:66`](../src/build.rs#L66 "Language::Rust")); `nonos dev new`
+([`userland/nonos_dev/src/build.rs:77`](../src/build.rs#L77 "Language::Rust")); `nonos dev new`
 says so for the others. The build itself, and the tags only the machine
 makes, happen on the machine alone.
 

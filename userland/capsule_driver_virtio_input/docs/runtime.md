@@ -34,7 +34,7 @@ Compile-time asserts hold each part inside the page ([`userland/capsule_driver_v
 ## Failure model
 
 A function that fails after its regions are mapped is reset, then its regions, page and claim given back, and the others run on ([`userland/capsule_driver_virtio_input/src/setup/input.rs:47-58`](../src/setup/input.rs#L47-L58 "abandon")). Each function gets its own bounded schedule, retried for at most 10000 ms ([`userland/capsule_driver_virtio_input/src/main.rs:59-64`](../src/main.rs#L59-L64 "bring_up"), [`userland/libc/src/bringup/deadline.rs:26`](../../libc/src/bringup/deadline.rs#L26 "BRINGUP_BUDGET_MS")).
-Exit 1 on a failed heap init, 2 (`EXIT_ABSENT`) with none present, 6 (`EXIT_GAVE_UP`) with none up ([`userland/capsule_driver_virtio_input/src/main.rs:40`](../src/main.rs#L40 "EXIT_HEAP_INIT"), [`userland/capsule_driver_virtio_input/src/main.rs:54-67`](../src/main.rs#L54-L67 "EXIT_GAVE_UP")).
+Exit 1 on a failed heap init, 2 (`EXIT_ABSENT`) with none present, 6 (`EXIT_GAVE_UP`) with none up ([`userland/capsule_driver_virtio_input/src/main.rs:44`](../src/main.rs#L44 "EXIT_HEAP_INIT"), [`userland/capsule_driver_virtio_input/src/main.rs:39-52`](../src/main.rs#L39-L52 "EXIT_GAVE_UP")).
 
 ## State ownership
 

@@ -12,7 +12,7 @@ host pointer --backdoor--> driver.vmmouse0 --POINTER_ABS, BUTTON_*, WHEEL--> ker
 ## Spawn and authority
 
 There is no PCI function to find and nothing is claimed. The kernel asks GETVERSION once at boot and spawns the driver only where the backdoor answers ([`src/userspace/init/spawn_plan/vm/input.rs:62-80`](../../src/userspace/init/spawn_plan/vm/input.rs#L62-L80 "hv_backdoor_present")), as `driver.vmmouse0` on service port 4300, reply port 4301 ([`src/hardware/vmmouse_capsule/spawn.rs:35-38`](../../src/hardware/vmmouse_capsule/spawn.rs#L35-L38 "SERVICE_PORT")).
-The endpoint is held to the kernel alone and nothing calls the driver: it serves no IPC ops ([`src/services/registry/held_table.rs:37`](../../src/services/registry/held_table.rs#L37 "driver.vmmouse0")).
+The endpoint is held to the kernel alone and nothing calls the driver: it serves no IPC ops ([`src/services/registry/held_table.rs:39`](../../src/services/registry/held_table.rs#L39 "driver.vmmouse0")).
 
 ## Backdoor commands
 
@@ -27,13 +27,13 @@ Each call returns EAX, EBX, ECX and EDX, or the refusal of the kernel ([`userlan
 
 ## Bring-up, in order
 
-1. GETVERSION; no answer logs the shared absent line and exits `EXIT_ABSENT` (2) ([`userland/capsule_driver_vmmouse/src/main.rs:47-50`](src/main.rs#L47-L50 "EXIT_ABSENT")).
+1. GETVERSION; no answer logs the shared absent line and exits `EXIT_ABSENT` (2) ([`userland/capsule_driver_vmmouse/src/main.rs:53-56`](src/main.rs#L53-L56 "EXIT_ABSENT")).
 2. DISABLE first: enabling appends the identity word to whatever is queued, so a pointer left on would answer with an old packet ([`userland/capsule_driver_vmmouse/src/setup.rs:35-39`](src/setup.rs#L35-L39 "disable")).
 3. ENABLE, then STATUS must show no error and at least one queued word ([`userland/capsule_driver_vmmouse/src/setup.rs:40-44`](src/setup.rs#L40-L44 "no absolute pointer")).
 4. Read one word; it must be the identity 0x3442554A, else DISABLE and fail ([`userland/capsule_driver_vmmouse/src/setup.rs:45-49`](src/setup.rs#L45-L49 "VERSION_ID")).
 5. Last, REQUEST_ABSOLUTE, since the host then stops moving the PS/2 pointer ([`userland/capsule_driver_vmmouse/src/setup.rs:17-19`](src/setup.rs#L17-L19 "PS/2 pointer"), [`userland/capsule_driver_vmmouse/src/setup.rs:50`](src/setup.rs#L50 "REQUEST_ABSOLUTE")).
 
-Steps 2 to 5 run on the shared bounded schedule, retried for at most 10000 ms; when every attempt fails the driver exits `EXIT_GAVE_UP` (6) ([`userland/capsule_driver_vmmouse/src/main.rs:51-53`](src/main.rs#L51-L53 "EXIT_GAVE_UP"), [`userland/libc/src/bringup/deadline.rs:26`](../libc/src/bringup/deadline.rs#L26 "BRINGUP_BUDGET_MS")).
+Steps 2 to 5 run on the shared bounded schedule, retried for at most 10000 ms; when every attempt fails the driver exits `EXIT_GAVE_UP` (6) ([`userland/capsule_driver_vmmouse/src/main.rs:56-58`](src/main.rs#L56-L58 "EXIT_GAVE_UP"), [`userland/libc/src/bringup/deadline.rs:26`](../libc/src/bringup/deadline.rs#L26 "BRINGUP_BUDGET_MS")).
 The boot line names the backdoor version ([`userland/capsule_driver_vmmouse/src/say.rs:24-27`](src/say.rs#L24-L27 "backdoor version")).
 
 ## Poll loop and bounds
@@ -64,7 +64,7 @@ The host learns that the guest enabled the absolute pointer and asked for absolu
 
 ## Images and testing
 
-Built in by `nonos-capsule-driver-vmmouse`, carried by `microkernel-driver-vmmouse` and `microkernel-full-gui` ([`Cargo.toml:1008-1012`](../../Cargo.toml#L1008-L1012 "microkernel-driver-vmmouse"), [`Cargo.toml:1274-1314`](../../Cargo.toml#L1274-L1314 "microkernel-full-gui")).
+Built in by `nonos-capsule-driver-vmmouse`, carried by `microkernel-driver-vmmouse` and `microkernel-full-gui` ([`Cargo.toml:1029-1033`](../../Cargo.toml#L1029-L1033 "microkernel-driver-vmmouse"), [`Cargo.toml:1274-1314`](../../Cargo.toml#L1274-L1314 "microkernel-full-gui")).
 `userland/vmmouse_proofs` includes every driver file by path and answers the backdoor with a model of QEMU vmmouse ([`userland/vmmouse_proofs/src/lib.rs:17-36`](../vmmouse_proofs/src/lib.rs#L17-L36 "shipping source")).
 
 ## Parts

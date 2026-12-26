@@ -47,14 +47,14 @@ a climb, and narrowing cannot work on a directory at all.
 ## The fix
 
 - vfs: an optional flags byte after the path, `LIST_CHILDREN`
-  ([`types.rs:88`](../userland/capsule_vfs/src/protocol/types.rs#L88 "LIST_CHILDREN")),
+  ([`userland/capsule_vfs/src/protocol/types.rs:98`](../userland/capsule_vfs/src/protocol/types.rs#L98 "LIST_CHILDREN")),
   and an optional name after it
-  ([`list.rs:95`](../userland/capsule_vfs/src/server/handlers/list.rs#L95 "fn asked")),
+  ([`userland/capsule_vfs/src/server/handlers/list.rs:108`](../userland/capsule_vfs/src/server/handlers/list.rs#L108 "fn asked")),
   answered by the children of the directory alone
   ([`children.rs:40`](../userland/capsule_vfs/src/store/fdtable/children.rs#L40 "children")):
   once each, in byte order, after that name, a name at or before it never
   kept, so a page costs nothing for the children before it
-  ([`children.rs:76`](../userland/capsule_vfs/src/store/fdtable/children.rs#L76 "name <= a")),
+  ([`userland/capsule_vfs/src/store/fdtable/children.rs:92`](../userland/capsule_vfs/src/store/fdtable/children.rs#L92 "name <= a")),
   stopping at the first that does not fit, never skipping it
   ([`children.rs:97`](../userland/capsule_vfs/src/store/fdtable/children.rs#L97 "break")).
   A directory of the package drive pages the same, from the paths of the
@@ -64,17 +64,17 @@ a climb, and narrowing cannot work on a directory at all.
   Without the flag the answer is as before, for every other client.
 - `abi/services.toml`: LIST and `vfs.list_flags`.
 - The C library reads a directory by its children
-  ([`fd.c:829`](../userland/nonos_musl/overlay/src/nonos/fd.c#L829 "list_dir")),
+  ([`userland/nonos_musl/overlay/src/nonos/fd.c:776`](../userland/nonos_musl/overlay/src/nonos/fd.c#L776 "list_dir")),
   again after the last child of a full page
-  ([`fd.c:857`](../userland/nonos_musl/overlay/src/nonos/fd.c#L857 "LIST_FULL")),
+  ([`userland/nonos_musl/overlay/src/nonos/fd.c:767`](../userland/nonos_musl/overlay/src/nonos/fd.c#L767 "LIST_FULL")),
   and stops on a page with no new child and room to spare. A full page
   with no new child left children out, from a store without pages or one
   that ignores the name, or after a name with a NUL in it cut the cursor
   short: EIO, never a short listing
-  ([`fd.c:856`](../userland/nonos_musl/overlay/src/nonos/fd.c#L856 "EIO")).
+  ([`userland/nonos_musl/overlay/src/nonos/fd.c:872`](../userland/nonos_musl/overlay/src/nonos/fd.c#L872 "EIO")).
   A directory of 255 bytes has no length byte for `<dir>/`, which went as
   0: ENAMETOOLONG before any LIST
-  ([`fd.c:835`](../userland/nonos_musl/overlay/src/nonos/fd.c#L835 "ENAMETOOLONG")).
+  ([`userland/nonos_musl/overlay/src/nonos/fd.c:745`](../userland/nonos_musl/overlay/src/nonos/fd.c#L745 "ENAMETOOLONG")).
   It never narrows a path, so it never asks for `<dir>/..`.
 
 ## Why the isolation holds
@@ -88,12 +88,12 @@ The run and every process it starts, each rooted inside the run, list
 what their roots hold; a process rooted elsewhere, an unrooted one and
 the client of the kernel acting for one are refused, ENOENT. The children
 come from the nodes a listing may show
-([`children.rs:54`](../userland/capsule_vfs/src/store/fdtable/children.rs#L54 "self.shown")),
+([`userland/capsule_vfs/src/store/fdtable/children.rs:65`](../userland/capsule_vfs/src/store/fdtable/children.rs#L65 "self.shown")),
 which leave the guarded and owned trees out unless the walk starts inside
 one
 ([`shown.rs:40`](../userland/capsule_vfs/src/store/fdtable/shown.rs#L40 "hidden")),
 and the private scratch of another process is left out too
-([`children.rs:58`](../userland/capsule_vfs/src/store/fdtable/children.rs#L58 "PRIVATE")).
+([`userland/capsule_vfs/src/store/fdtable/children.rs:69`](../userland/capsule_vfs/src/store/fdtable/children.rs#L69 "PRIVATE")).
 Every entry is a shown name or a directory above one, and those trees
 hold all that is below them, so no entry is in one. The handler pass that
 stripped them from the reply again never had one to drop, and is gone; a
@@ -111,7 +111,7 @@ The kernel answers that form EACCES in two places alone: no developer
 authority enrolled
 ([`tool_again.rs:87`](../src/security/local_build/tool_again.rs#L87 "ok_or(EACCES)")),
 which prints nothing, and a failed install
-([`errno.rs:50`](../src/syscall/microkernel/proc_spawn/errno.rs#L50 "Spawn(_)")).
+([`src/syscall/microkernel/proc_spawn/errno.rs:53`](../src/syscall/microkernel/proc_spawn/errno.rs#L53 "Spawn(_)")).
 The serial log of boot (d) tells the two apart; neither is in vfs.
 
 ## Tests and reverts

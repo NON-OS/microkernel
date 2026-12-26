@@ -17,7 +17,7 @@ Built in both libraries: C in
 Rust in [`form.rs:52`](../toolchain/nonos-std/sys/process/nonos/form.rs#L52 "unsigned").
 Built in the runners: C in
 [`child.c:47`](../userland/nonos_llvm/cc/child.c#L47 "cc_test_child"),
-Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
+Rust in [`userland/nonos_rustc/drive/run.rs:75`](../userland/nonos_rustc/drive/run.rs#L75 "in_child").
 
 - **How the library knows.** A rooted process is refused every form but the
   tool form ([`start_rule.rs:97`](../src/security/local_build/start_rule.rs#L97 "rooted")).
@@ -54,7 +54,7 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   caps by [`caps`](../toolchain/nonos-std/sys/pal/nonos/local_spawn.rs#L68 "caps"),
   no `MkLocalSign`; else LocalSign is the local form; else the copy form.
   The choice is pure, in a new `nonos/form.rs`;
-  [`send`](../toolchain/nonos-std/sys/process/nonos/request.rs#L59 "send")
+  [`toolchain/nonos-std/sys/process/nonos/request.rs:49`](../toolchain/nonos-std/sys/process/nonos/request.rs#L49 "send")
   adds `TOOL_FORM` to the word, after the lengths are measured as the C
   library reads them: E2BIG past 32 bits, ENOEXEC for an empty image.
 - **The Go port.** Its start of a child takes the same rooted test, the
@@ -71,7 +71,7 @@ Rust in [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child").
   rustc-test gives each test program `current_dir` at `<run>/child/<k>`,
   made the same way with the fixture copied in
   ([`steps.rs:55`](../userland/nonos_rustc/drive/steps.rs#L55 "run"),
-  [`run.rs:62`](../userland/nonos_rustc/drive/run.rs#L62 "in_child")).
+  [`userland/nonos_rustc/drive/run.rs:75`](../userland/nonos_rustc/drive/run.rs#L75 "in_child")).
   cargo, in the process of rustc-test
   ([cargo](0006-clang-lld-image-bound-cargo.md)), builds into `<run>/child/cargo/<name>`, made by one exclusive mkdir ([`make`](../userland/nonos_rustc/drive/cargo_target.rs#L38 "make")),
   and starts a build script at its unit directory `U`,
@@ -106,7 +106,7 @@ units 1 to 8, both steps files as rewritten: the Terminal runs `cc-test` twice a
 expected each run one `SUMMARY` line, crash count 0, the same counts in
 both runs of a tool, no `the run directory was not made` line. Then
 `cc-test`, stopped by Ctrl-C after its first `RUN` line (SIGINT,
-[`interrupt.rs:42`](../userland/capsule_terminal/src/event/interrupt.rs#L42 "SIGINT")), and `cc-test`
+[`userland/capsule_terminal/src/event/interrupt.rs:25`](../userland/capsule_terminal/src/event/interrupt.rs#L25 "SIGINT")), and `cc-test`
 again: one `[VFS] run reclaim /tmp/cc 1` line before the first `RUN`
 line of that run, and none after a run that ended by `SUMMARY`. Then
 `cc-test resume` and `rustc-test resume` each print the usage line.

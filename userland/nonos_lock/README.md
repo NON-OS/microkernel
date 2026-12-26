@@ -5,7 +5,7 @@
 ## How it works
 
 - The record is 62 bytes: `NLK1`, memory in KiB, passes, lanes, 16 byte salt, 32 byte tag, failures ([`record.rs:17`](src/record.rs#L17 "verifier")). Default [`PARAMS`](src/record.rs#L34 "PARAMS") are 64 MiB, 3 passes, 4 lanes.
-- The tag is compared in constant time and every derived copy is wiped ([`verify.rs:17`](src/verify.rs#L17 "verifier"), [`ct_eq`](src/wipe.rs#L31 "ct_eq")).
+- The tag is compared in constant time and every derived copy is wiped ([`verify.rs:17`](src/verify.rs#L17 "verifier"), [`userland/nonos_lock/src/wipe.rs:40`](src/wipe.rs#L40 "ct_eq")).
 - [`FREE_TRIES`](src/backoff.rs#L22 "FREE_TRIES") 3 wrong entries cost nothing; each one after doubles the wait from 2000 ms to at most 15 minutes, and the count lives in the record, so a restart does not clear it ([`backoff.rs:17`](src/backoff.rs#L17 "FREE_TRIES")).
 - A new passphrase is at least [`MIN_CHARS`](src/rules.rs#L20 "MIN_CHARS") 8 characters, at most 256 bytes, not all spaces, typed the same twice ([`chosen`](src/rules.rs#L48 "chosen")).
 - On disk the record is sealed under the machine key, or plain on a machine with no TPM ([`blob.rs:17`](src/blob.rs#L17 "Sealed")).

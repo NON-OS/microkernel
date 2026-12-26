@@ -16,7 +16,7 @@ which together make the installer admit at most one bucket of
 `LOAD_BUDGET` and `LOAD_BUDGET` more for each second they take, the rest
 refused with no read. That bound, not "no delay", is the claim. Getting into the queue is not changed here: the
 share of a caller is keyed by its thread pid
-([`push.rs:46`](../src/syscall/microkernel/ipc/pending_reply/push.rs#L46 "mine")),
+([`src/syscall/microkernel/ipc/pending_reply/push.rs:48`](../src/syscall/microkernel/ipc/pending_reply/push.rs#L48 "mine")),
 so one application holding IPC alone, with eight threads, can fill the
 64 places, and then a launcher gets EBUSY as from any service today.
 Places kept for launchers are open, for a later record.

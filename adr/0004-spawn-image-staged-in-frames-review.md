@@ -16,7 +16,7 @@ which parks a dead pid
 ([`perform.rs:63`](../src/process/scheduler/preemption/yield_body/perform.rs#L63 "park_dead"))
 for good ([`park.rs:34`](../src/process/exit/park.rs#L34 "park")). The
 heap copy and the reservation of today leak the same way
-([`held_bytes.rs:77`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L77 "Drop"),
+([`src/syscall/microkernel/capsule_load/held_bytes.rs:83`](../src/syscall/microkernel/capsule_load/held_bytes.rs#L83 "Drop"),
 [`copy.rs:86`](../src/syscall/microkernel/capsule_load/copy.rs#L86 "yield_now")).
 Response: the books own every resource of a call and finalize gives them
 back ([teardown](0004-spawn-image-staged-in-frames-teardown.md)). The
@@ -79,7 +79,7 @@ Response: steps 6 and 11 of the checks page.
 
 **F8, minor: zeroing and quarantine.** Holds
 ([`src/memory/phys/allocator/free_run.rs:91`](../src/memory/phys/allocator/free_run.rs#L91 "swallow"),
-[`quarantine.rs:57`](../src/memory/phys/quarantine.rs#L57 "swallow")).
+[`src/memory/phys/quarantine.rs:68`](../src/memory/phys/quarantine.rs#L68 "swallow")).
 Response: the whole run zeroed on every path and a reported free.
 
 **Dropped by the merge, F7 and F9.** Not reinstated as conditions. The

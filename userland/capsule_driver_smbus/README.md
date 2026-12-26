@@ -2,7 +2,7 @@
 
 Status: wired and signed. The kernel mirror `src/hardware/smbus_capsule` embeds and spawns it under `nonos-capsule-driver-smbus` when the inventory sees `SerialSmbus`, an Intel function of class 0Ch subclass 05h ([`src/userspace/init/spawn_plan/drivers_smbus.rs:23-36`](../../src/userspace/init/spawn_plan/drivers_smbus.rs#L23-L36 "SerialSmbus"), [`src/hardware/inventory/classify_serial_bus.rs:29`](../../src/hardware/inventory/classify_serial_bus.rs#L29 "SerialSmbus")).
 `driver.smbus0` is held to the kernel alone until a driver above it needs the bus ([`src/services/registry/held_table.rs:41`](../../src/services/registry/held_table.rs#L41 "KERNEL_ONLY")).
-Its trust set is in `nonos-data/trust/capsules`, and the profiles `microkernel-driver-smbus` and `microkernel-full-gui`, the Standard image, carry it ([`Cargo.toml:956-960`](../../Cargo.toml#L956-L960 "microkernel-driver-smbus"), [`Cargo.toml:1274-1290`](../../Cargo.toml#L1274-L1290 "microkernel-full-gui"), [`tools/hardware/coverage_facts.py:25`](../../tools/hardware/coverage_facts.py#L25 "STANDARD")).
+Its trust set is in `nonos-data/trust/capsules`, and the profiles `microkernel-driver-smbus` and `microkernel-full-gui`, the Standard image, carry it ([`Cargo.toml:977-981`](../../Cargo.toml#L977-L981 "microkernel-driver-smbus"), [`Cargo.toml:1295-1311`](../../Cargo.toml#L1295-L1311 "microkernel-full-gui"), [`tools/hardware/coverage_facts.py:25`](../../tools/hardware/coverage_facts.py#L25 "STANDARD")).
 
 ## Role
 

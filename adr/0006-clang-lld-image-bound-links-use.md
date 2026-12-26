@@ -73,7 +73,7 @@ the other.
 **No window.** vfs serves one request at a time: it receives, dispatches
 over the one store and replies before the next receive
 ([`runner.rs:46`](../userland/capsule_vfs/src/server/runner.rs#L46 "loop"),
-[`runner.rs:61`](../userland/capsule_vfs/src/server/runner.rs#L61 "dispatch")).
+[`userland/capsule_vfs/src/server/runner.rs:60`](../userland/capsule_vfs/src/server/runner.rs#L60 "dispatch")).
 The gates, the walk, the second gate and the handler run inside that one
 dispatch over a store no other client changes. The one text a client is
 handed, by readlink, is a text made under its own root, so what the client

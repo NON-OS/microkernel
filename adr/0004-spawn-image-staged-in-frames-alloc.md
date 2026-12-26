@@ -92,7 +92,7 @@ holds, a guest under 8 GiB, times less than a window: `uncalibrated`.
 ## The free result
 
 `free_contiguous` can keep the run in quarantine and answer `Ok`
-([`quarantine.rs:57`](../src/memory/phys/quarantine.rs#L57 "swallow")),
+([`src/memory/phys/quarantine.rs:68`](../src/memory/phys/quarantine.rs#L68 "swallow")),
 or refuse with `DoubleFree` ([`src/memory/phys/allocator/free_run.rs:67`](../src/memory/phys/allocator/free_run.rs#L67 "DoubleFree"))
 or `RangeBeyondManaged`
 ([`free_run.rs:59`](../src/memory/phys/allocator/free_run.rs#L59 "RangeBeyondManaged")).
@@ -109,7 +109,7 @@ A hold means a device may have written the image after its measure
 ([`quarantine.rs:17`](../src/memory/phys/quarantine.rs#L17 "device")).
 The claim refuses held frames, and `spawn_measured` asks again after the
 map and before the child first runs, by a new `reaches(start, len)` under
-the quarantine lock ([`quarantine.rs:37`](../src/memory/phys/quarantine.rs#L37 "HELD")):
+the quarantine lock ([`src/memory/phys/quarantine.rs:39`](../src/memory/phys/quarantine.rs#L39 "HELD")):
 a held frame ends the child before its first instruction, ENOEXEC, with
 `[STAGE-INTEGRITY] run held before start pages=N measurement=M`. A later
 `Kept` is a run reached while its child ran: an integrity line too.

@@ -9,7 +9,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 | Shipping source | Mounted at |
 |---|---|
 | `userland/capsule_driver_ps2_input` (2 files) | [`ps2.rs:20`](src/ps2.rs#L20 "set1"), [`ps2.rs:22`](src/ps2.rs#L22 "set1_e0") |
-| `userland/capsule_driver_virtio_input` (11 files) | [`lib.rs:21`](src/lib.rs#L21 "constants"), [`lib.rs:23`](src/lib.rs#L23 "dma"), [`lib.rs:25`](src/lib.rs#L25 "events") and 8 more |
+| `userland/capsule_driver_virtio_input` (11 files) | [`userland/virtio_input_proofs/src/lib.rs:25`](src/lib.rs#L25 "constants"), [`userland/virtio_input_proofs/src/lib.rs:27`](src/lib.rs#L27 "dma"), [`userland/virtio_input_proofs/src/lib.rs:33`](src/lib.rs#L33 "events") and 8 more |
 
 The crate adds its own model and tests:
 

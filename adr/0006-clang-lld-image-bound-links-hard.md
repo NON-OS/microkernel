@@ -31,7 +31,7 @@ asks the file system, in its order, through stats any process may send,
 and EPERM at the end
 ([`hard_link.c:116`](../userland/nonos_musl/overlay/src/nonos/hard_link.c#L116 "__nonos_linkat")).
 fd.c routes both calls there in place
-([`fd.c:2008`](../userland/nonos_musl/overlay/src/nonos/fd.c#L2008 "SYS_link")).
+([`userland/nonos_musl/overlay/src/nonos/fd.c:2011`](../userland/nonos_musl/overlay/src/nonos/fd.c#L2011 "SYS_link")).
 
 | Step | Answer |
 |---|---|

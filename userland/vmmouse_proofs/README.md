@@ -8,7 +8,7 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `userland/capsule_driver_vmmouse` (7 files) | [`lib.rs:22`](src/lib.rs#L22 "backdoor"), [`lib.rs:24`](src/lib.rs#L24 "constants"), [`lib.rs:27`](src/lib.rs#L27 "packet") and 4 more |
+| `userland/capsule_driver_vmmouse` (7 files) | [`lib.rs:22`](src/lib.rs#L22 "backdoor"), [`lib.rs:24`](src/lib.rs#L24 "constants"), [`userland/vmmouse_proofs/src/lib.rs:32`](src/lib.rs#L32 "packet") and 4 more |
 
 The crate adds its own model and tests:
 

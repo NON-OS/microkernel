@@ -35,7 +35,7 @@ a thread has the group leader as parent
 ([`thread_spawn.rs:73`](../src/process/core/table/thread_spawn.rs#L73 "build_pcb"),
 [`api.rs:83`](../src/process/core/api.rs#L83 "current_process_id")), so
 `is_parent` admits a sibling
-([`kill.rs:42`](../src/syscall/microkernel/kill.rs#L42 "is_parent")) with
+([`src/syscall/microkernel/kill.rs:44`](../src/syscall/microkernel/kill.rs#L44 "is_parent")) with
 IPC alone ([`mk_ipc.rs:46`](../src/syscall/contract/cap_table/mk_ipc.rs#L46 "MkKill")),
 and the drain is one unit per tick per CPU
 ([`reclaim.rs:53`](../src/process/exit/reclaim.rs#L53 "drain_pending_teardowns")).

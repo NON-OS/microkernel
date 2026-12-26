@@ -13,14 +13,14 @@ A thread killed at a yield parks; orphan drops its records and the drain
 frees its run, as for any staged load.
 
 One residue stays. A disk read is a block call that yields
-([`read.rs:46`](../src/hardware/block_device/read.rs#L46 "read_kept")), and
+([`src/hardware/block_device/read.rs:48`](../src/hardware/block_device/read.rs#L48 "read_kept")), and
 each block transport allocates before it does. A read with no heap would
 move those buffers into ones the caller owns, in every backend; that is a
 later record. The residue is bounded instead, per backend, from the code:
 
 | Backend | Held across the yields of one read | Most |
 |---|---|---|
-| every one | the name of the target ([`round_trip.rs:45`](../src/services/lifecycle/transport/round_trip.rs#L45 "format!")) and the encoded frame of a read request | under 128 bytes |
+| every one | the name of the target ([`src/services/lifecycle/transport/round_trip.rs:44`](../src/services/lifecycle/transport/round_trip.rs#L44 "format!")) and the encoded frame of a read request | under 128 bytes |
 | ahci | a body of 12 bytes ([`read_blocks.rs:38`](../src/hardware/ahci_capsule/client/read_blocks.rs#L38 "with_capacity(12)")) | the frame |
 | virtio | a body of 12 bytes ([`read_blocks.rs:43`](../src/hardware/virtio_blk_capsule/client/read_blocks.rs#L43 "RW_HEADER_LEN")) | the frame |
 | nvme | a body of 12 bytes ([`native.rs:40`](../src/hardware/nvme_capsule/client/native.rs#L40 "with_capacity(12)")) and one block of an end of the range ([`read_blocks.rs:57`](../src/hardware/nvme_capsule/client/read_blocks.rs#L57 "vec!")) | 4 KiB and the frame |
@@ -32,7 +32,7 @@ theirs; a write keeps its room for the data. Then `READ_HELD_MAX` is 8 KiB
 for every row, with the rounding of the allocator, and a host proof of S6
 holds each of the five rows to it. Beside that, the reply a killed caller
 never took stays in the reply inbox of its backend until the next call on
-that inbox drains it ([`round_trip.rs:44`](../src/services/lifecycle/transport/round_trip.rs#L44 "try_dequeue_existing")):
+that inbox drains it ([`src/services/lifecycle/transport/round_trip.rs:43`](../src/services/lifecycle/transport/round_trip.rs#L43 "try_dequeue_existing")):
 at most one a reply inbox, up to the 32 KiB of a step and its header,
 never one a kill. The waiter mark of the inbox is replaced by the next wait
 on it ([`waiter.rs:34`](../src/ipc/nonos_inbox/waiter.rs#L34 "insert")).
@@ -98,7 +98,7 @@ The run takes no child place: its parent is `AttestedParent(pid, None)`.
    only that the pid is in the table
    ([`tool_finish.rs:45`](../src/kernel_core/process_spawn/capsule_spawn/runner/install/tool_finish.rs#L45 "Killed")).
 5. Install writes the `RUNS` record of the stdin rule
-   ([`run.rs:80`](../src/userspace/tool_capsules/run.rs#L80 "runs::record"))
+   ([`src/userspace/tool_capsules/run.rs:82`](../src/userspace/tool_capsules/run.rs#L82 "runs::record"))
    after `add_under` returns and before the queue, with no table lock held,
    so a kill in `finish` cannot lose it.
 

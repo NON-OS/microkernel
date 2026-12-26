@@ -41,7 +41,7 @@ of step 3 collects a list, and a refusal line is formatted. The name is
 copied into an array of 24 bytes on the stack. The list of the region is
 read through `list::held`, a new accessor that answers the list only when
 `LISTED` already holds it and never reads, unlike `listed`
-([`list.rs:43`](../src/fs/toolchains/list.rs#L43 "listed")).
+([`src/fs/toolchains/list.rs:51`](../src/fs/toolchains/list.rs#L51 "listed")).
 
 | Step | What is checked | Refusal |
 |---|---|---|
@@ -89,7 +89,7 @@ buffer. `MeasuredImage::staged` is given the image pages alone
 ([`staging.rs:59`](../src/security/capsule_attest/image/staging.rs#L59 "pub fn staged")),
 never the scratch. Step 17 reads the hashes into the scratch with
 `fetch_into`, a form of `fetch`
-([`fetch.rs:42`](../src/fs/toolchains/fetch.rs#L42 "fetch")) that writes
+([`src/fs/toolchains/fetch.rs:49`](../src/fs/toolchains/fetch.rs#L49 "fetch")) that writes
 into buffers its caller owns. It checks them against the baked root there,
 then allocates their copy for the shelf and settles it with no yield
 between. For each chunk the image touches it then copies a cached chunk,

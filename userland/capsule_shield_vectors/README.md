@@ -25,7 +25,7 @@ shield_vectors -- nox_prover, vectors/ (transfer and withdraw, ETH and NOX)
 
 ## Source of the vectors
 
-The vectors are `spec/wallet-vectors-not-before` of the STARKs repository at the commit the flake pins, copied under `vectors/`; the production pool verifier accepts these four proofs [`userland/capsule_shield_vectors/src/vectors.rs:17-20`](src/vectors.rs#L17-L20 "//! The four pinned production wallet vectors"). The `shield-vectors-pin` flake check compares every file of the four with that spec byte for byte [`tools/nix/checks.nix:549-552`](../../tools/nix/checks.nix#L549-L552 "shield-vectors-pin = "). The seeds and entropy are public test inputs pinned in the STARKs spec, not keys of any wallet; an entropy file of the wrong length is refused [`userland/capsule_shield_vectors/src/vectors.rs:54-62`](src/vectors.rs#L54-L62 "pub fn entropy").
+The vectors are `spec/wallet-vectors-not-before` of the STARKs repository at the commit the flake pins, copied under `vectors/`; the production pool verifier accepts these four proofs [`userland/capsule_shield_vectors/src/vectors.rs:17-20`](src/vectors.rs#L17-L20 "//! The four pinned production wallet vectors"). The `shield-vectors-pin` flake check compares every file of the four with that spec byte for byte [`tools/nix/checks.nix:558-561`](../../tools/nix/checks.nix#L558-L561 "shield-vectors-pin = "). The seeds and entropy are public test inputs pinned in the STARKs spec, not keys of any wallet; an entropy file of the wrong length is refused [`userland/capsule_shield_vectors/src/vectors.rs:54-62`](src/vectors.rs#L54-L62 "pub fn entropy").
 
 ## What it checks, and what it prints
 
@@ -52,7 +52,7 @@ Required `0x19`, optional `0x100` [`userland/capsule_shield_vectors/Capsule.mk:2
 
 ## Who may run it
 
-Only a development image. `tools/nix/config.nix` refuses the feature beside any loader but `dev-qemu` [`tools/nix/config.nix:330`](../../tools/nix/config.nix#L330 "nonos-capsule-shield-vectors"), and the kernel mirror refuses to compile beside `nonos-release` [`src/userspace/capsule_shield_vectors/mod.rs:23`](../../src/userspace/capsule_shield_vectors/mod.rs#L23 "compile_error!"). The capsule is `CAPSULE_DEV_ONLY`: no make lane signs or enrolls it, and only the development seal enrolls it [`userland/capsule_shield_vectors/Capsule.mk:29-31`](Capsule.mk#L29-L31 "A development test").
+Only a development image. `tools/nix/config.nix` refuses the feature beside any loader but `dev-qemu` [`tools/nix/config.nix:332`](../../tools/nix/config.nix#L332 "nonos-capsule-shield-vectors"), and the kernel mirror refuses to compile beside `nonos-release` [`src/userspace/capsule_shield_vectors/mod.rs:23`](../../src/userspace/capsule_shield_vectors/mod.rs#L23 "compile_error!"). The capsule is `CAPSULE_DEV_ONLY`: no make lane signs or enrolls it, and only the development seal enrolls it [`userland/capsule_shield_vectors/Capsule.mk:29-31`](Capsule.mk#L29-L31 "A development test").
 
 ## Build and boot
 
@@ -64,4 +64,4 @@ Only a development image. `tools/nix/config.nix` refuses the feature beside any 
 
 ## On the host
 
-`userland/shield_vectors_proofs` mounts these modules by `#[path]` and runs the same proofs on the host; see [its README](../shield_vectors_proofs/README.md). Its binary proves the four vectors in the `shield-vectors-prove` flake check [`tools/nix/checks.nix:578-584`](../../tools/nix/checks.nix#L578-L584 "shield-vectors-prove = "), and its tests run in `proofs-shield_vectors_proofs` with the shipped cache [`tools/nix/checks.nix:75`](../../tools/nix/checks.nix#L75 "needsPeriodic = "). No flake check boots this capsule.
+`userland/shield_vectors_proofs` mounts these modules by `#[path]` and runs the same proofs on the host; see [its README](../shield_vectors_proofs/README.md). Its binary proves the four vectors in the `shield-vectors-prove` flake check [`tools/nix/checks.nix:585-591`](../../tools/nix/checks.nix#L585-L591 "shield-vectors-prove = "), and its tests run in `proofs-shield_vectors_proofs` with the shipped cache [`tools/nix/checks.nix:75`](../../tools/nix/checks.nix#L75 "needsPeriodic = "). No flake check boots this capsule.

@@ -61,7 +61,7 @@ each bundle it writes, and vfs on each bundle it mounts.
 
 `write` sorts the items, lays the payloads out, appends the chunk hashes
 and reads the result back through `Record::of`, so it cannot make a bundle
-a reader refuses ([`write.rs:40`](src/write.rs#L40 "write")).
+a reader refuses ([`userland/nonos_toolchain_bundle/src/write.rs:41`](src/write.rs#L41 "write")).
 
 ## Tests
 

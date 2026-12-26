@@ -21,10 +21,10 @@ refuses the feature outside a development image).
 `[store] go_std` in `nonos.toml` names the batches of
 `userland/nonos_go/std/batches.txt` an image carries: `go_std = 3` (or
 `"3"`) one, `go_std = "5-10"` a range, `go_std = [5, 6, 7]` a list
-(`tools/nonos_go_std/spec.py:41`; make takes one, `GO_STD_BATCH=K`,
+([`tools/nonos_go_std/spec.py:41`](../../tools/nonos_go_std/spec.py#L41 "parse"); make takes one, `GO_STD_BATCH=K`,
 default 1). The first batch is the tool `go-std`; each further batch K is
 the store capsule `go-std-K`, a variant of go-std with its certificate,
-capabilities and one endpoint pair (`tools/nonos_seal/go_std.py:54`),
+capabilities and one endpoint pair ([`tools/nonos_seal/go_std.py:54`](../../tools/nonos_seal/go_std.py#L54 "prepare")),
 started with `install go-std-K resume`. One go-std program runs at a
 time. More than one batch is for a development image with
 `nonos-capsule-go-std` alone; a batch outside `batches.txt`, a batch
@@ -88,7 +88,7 @@ graphics or key authority.
   steps `python3 -m nonos_go_std steps userland/nonos_go/test/go-std.steps
   userland/nonos_go/std/batches.txt 5-10` writes (run from `tools`), each
   batch in turn until its `(batch K)` summary
-  (`tools/nonos_go_std/steps.py:43`). `python3 -m nonos_libc_compare LINUX_LOG
+  ([`tools/nonos_go_std/steps.py:43`](../../tools/nonos_go_std/steps.py#L43 "steps")). `python3 -m nonos_libc_compare LINUX_LOG
   SERIAL_LOGS --suite go`, with the serial logs of every batch joined,
   holds the NONOS verdicts against the Linux ones by package.
 

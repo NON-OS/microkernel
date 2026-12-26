@@ -23,7 +23,7 @@ which `CAPSULE_PREBUILT_BIN` ([Capsule.mk](Capsule.mk#L31 "CAPSULE_PREBUILT_BIN"
 `nonos-mk/capsule.mk`
 ([`nonos-mk/capsule.mk:96`](../../nonos-mk/capsule.mk#L96 "_NONOS_CAPSULE_PREBUILT_BIN")).
 `nix build` fetches the same crate by the same sha256
-([`tools/nix/capsules.nix:289-293`](../../tools/nix/capsules.nix#L289-L293 "ripgrepCrate")), puts
+([`tools/nix/capsules.nix:294-298`](../../tools/nix/capsules.nix#L294-L298 "ripgrepCrate")), puts
 the same lock in place and builds with `--frozen`
 ([`tools/nix/capsules.nix:368-378`](../../tools/nix/capsules.nix#L368-L378 "lib")).
 

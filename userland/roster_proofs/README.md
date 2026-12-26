@@ -1,6 +1,6 @@
 # roster_proofs
 
-Host proofs for the dense CPU index on aarch64: the device tree CPU list laid out with the boot CPU first, a sweep of the kernel source for every per-CPU index, and the bring-up of the secondary CPUs on model cores numbered as those of an M5. The kernel file `roster_order.rs` is mounted by `#[path]` ([`lib.rs:15`](src/lib.rs#L15 "roster_order")). It shows that no two running CPUs share an index and that every index fits the per-CPU tables, over trees with gaps in MPIDR, duplicates, a missing boot CPU and more CPUs than the roster holds. No other crate depends on it; the flake runs it as `proofs-roster_proofs` ([`checks.nix:23`](../../tools/nix/checks.nix#L23 "_proofs")).
+Host proofs for the dense CPU index on aarch64: the device tree CPU list laid out with the boot CPU first, a sweep of the kernel source for every per-CPU index, and the bring-up of the secondary CPUs on model cores numbered as those of an M5. The kernel file `roster_order.rs` is mounted by `#[path]` ([`userland/roster_proofs/src/lib.rs:13`](src/lib.rs#L13 "roster_order")). It shows that no two running CPUs share an index and that every index fits the per-CPU tables, over trees with gaps in MPIDR, duplicates, a missing boot CPU and more CPUs than the roster holds. No other crate depends on it; the flake runs it as `proofs-roster_proofs` ([`checks.nix:23`](../../tools/nix/checks.nix#L23 "_proofs")).
 
 ## What it holds
 

@@ -1,6 +1,6 @@
 # processes_screen_proofs
 
-The process manager drawn on the host through its own paint code. The `pm` module of `capsule_process_manager` is mounted whole at the crate root, where its files name it ([`lib.rs:23`](src/lib.rs#L23 "pm")). Its kernel calls are answered by [a libc shim](libc_shim/src/lib.rs#L18 "demo shim") over the `demo_screen_proofs` one, whose process table a test can take a pid out of, as the kernel table reads once that process has ended ([`gone.rs:45`](libc_shim/src/gone.rs#L45 "drop_from")).
+The process manager drawn on the host through its own paint code. The `pm` module of `capsule_process_manager` is mounted whole at the crate root, where its files name it ([`lib.rs:23`](src/lib.rs#L23 "pm")). Its kernel calls are answered by [a libc shim](libc_shim/src/lib.rs#L18 "demo shim") over the `demo_screen_proofs` one, whose process table a test can take a pid out of, as the kernel table reads once that process has ended ([`userland/processes_screen_proofs/libc_shim/src/gone.rs:59`](libc_shim/src/gone.rs#L59 "drop_from")).
 
 ## What it holds
 
@@ -17,7 +17,7 @@ The process manager drawn on the host through its own paint code. The `pm` modul
 
 | Property | Test |
 |---|---|
-| Two frames of one table are the same, and a process that ends is gone from the next frame, with no tick between them | [`frames.rs:39`](tests/frames.rs#L39 "a_process_that_ends") |
+| Two frames of one table are the same, and a process that ends is gone from the next frame, with no tick between them | [`userland/processes_screen_proofs/tests/frames.rs:41`](tests/frames.rs#L41 "a_process_that_ends") |
 | The rows held for each frame are the pids the kernel table lists: at the first frame, after a process ends, after one starts, after one ends as another starts; a table the kernel will not give holds none | [`rows.rs:55`](tests/rows.rs#L55 "the_rows_are_the_table") |
 | Overview, Processes, CPU, Memory, Authority and Security, each reached with its number key, and the key help, match their goldens | [`window.rs:71`](tests/screens/window.rs#L71 "the_process_manager") |
 

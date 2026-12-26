@@ -1,6 +1,6 @@
 # capsule_driver_usb_hub
 
-Status: wired and signed. The kernel mirror (`src/hardware/usb_hub_capsule`) embeds it under `nonos-capsule-driver-usb-hub` ([`src/hardware/usb_hub_capsule/embed.rs:21`](../../src/hardware/usb_hub_capsule/embed.rs#L21 "nonos-capsule-driver-usb-hub")) and spawns it wherever the inventory sees a USB host, after the host drivers. Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:1296`](../../Cargo.toml#L1296 "nonos-capsule-driver-usb-hub")). The coverage table records it as never booted behind a real hub ([`docs/hardware/coverage-parts.tsv:40`](../../docs/hardware/coverage-parts.tsv#L40 "never booted behind a real hub")).
+Status: wired and signed. The kernel mirror (`src/hardware/usb_hub_capsule`) embeds it under `nonos-capsule-driver-usb-hub` ([`src/hardware/usb_hub_capsule/embed.rs:21`](../../src/hardware/usb_hub_capsule/embed.rs#L21 "nonos-capsule-driver-usb-hub")) and spawns it wherever the inventory sees a USB host, after the host drivers. Its trust set is in `nonos-data/trust/capsules`, and the Standard image carries it: `microkernel-full-gui` names the feature ([`Cargo.toml:338`](../../Cargo.toml#L338 "nonos-capsule-driver-usb-hub")). The coverage table records it as never booted behind a real hub ([`docs/hardware/coverage-parts.tsv:40`](../../docs/hardware/coverage-parts.tsv#L40 "never booted behind a real hub")).
 
 ## Role
 
@@ -19,7 +19,7 @@ The hub class, the walk, the root-port pass and the parking are the library `non
 |---|---|
 | A hub on a root port | its configuration selected, status endpoint set, kept for the walk ([`userland/nonos_usb_hub/src/parker.rs:42-51`](../nonos_usb_hub/src/parker.rs#L42-L51 "as_hub")) |
 | Anything else on a root port | its slot is given back at once and the port is left alone until it empties or changes ([`userland/nonos_usb_hub/src/roots.rs:58-64`](../nonos_usb_hub/src/roots.rs#L58-L64 "as_hub")) |
-| A root port with a nonzero owner byte | not touched ([`userland/nonos_usb_hub/src/roots.rs:54`](../nonos_usb_hub/src/roots.rs#L54 "owner")) |
+| A root port with a nonzero owner byte | not touched ([`userland/nonos_usb_hub/src/roots.rs:57`](../nonos_usb_hub/src/roots.rs#L57 "owner")) |
 | A hub below a hub | brought up the same way, at most 5 tiers ([`userland/nonos_usb_hub/src/route.rs:26`](../nonos_usb_hub/src/route.rs#L26 "MAX_HUB_DEPTH")) |
 | Any other device below a hub | its 8-byte device descriptor head read, its EP0 size checked against the speed, then parked ([`userland/nonos_usb_hub/src/parker.rs:59-62`](../nonos_usb_hub/src/parker.rs#L59-L62 "ep0_size")) |
 | A device whose EP0 size the speed does not allow | not parked ([`userland/nonos_usb_hub/src/parker.rs:61`](../nonos_usb_hub/src/parker.rs#L61 "ep0_size")) |

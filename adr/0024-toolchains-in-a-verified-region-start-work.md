@@ -8,7 +8,7 @@ that a root start can read none of the files of the person who typed it.
 
 A root start is rooted in a tree of its program, and a rooted caller
 reaches its root alone
-([`caller_root.rs:91`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L91 "CallerRoot::Rooted(root)")).
+([`userland/capsule_vfs/src/server/fs_gate/caller_root.rs:79`](../userland/capsule_vfs/src/server/fs_gate/caller_root.rs#L79 "CallerRoot::Rooted(root)")).
 The Terminal, which is held to no root, reaches no path in any tool tree
 ([`tool_tree.rs:39`](../userland/capsule_vfs/src/server/fs_gate/tool_tree.rs#L39 "pub fn tool_served")).
 So `cc hello.c -o hello` typed in a home directory can neither read
@@ -44,7 +44,7 @@ lay them.
    copies the inputs there before the call by reading each and writing
    it, so the run gets no more than the person handed it. No link stands
    in a tool tree
-   ([`links.rs:56`](../userland/capsule_vfs/src/store/fdtable/links.rs#L56 "pub fn link_place")).
+   ([`userland/capsule_vfs/src/store/fdtable/links.rs:65`](../userland/capsule_vfs/src/store/fdtable/links.rs#L65 "pub fn link_place")).
 3. **The kernel writes the directory.** The kernel writes
    `cwd=<root>/work` into the start header; a root start carries no
    directory. The header rule stays: no header word comes from `args` or

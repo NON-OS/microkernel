@@ -27,7 +27,7 @@ otherwise, so the ladder retries rather than hanging ([`wait_reply.rs:26`](../sr
 to port 68 ([`extract.rs:17-18`](../src/frame/extract.rs#L17-L18 "dhcp_payload")) and its framing passes the checks
 `net.ip` would make: the IPv4 header checksum, a total length, no fragment ([`ipv4.rs:17-18`](../src/frame/ipv4.rs#L17-L18 "IPv4")),
 and the UDP checksum when the sender computed one ([`udp.rs:17-18`](../src/frame/udp.rs#L17-L18 "UDP")). If the heap cannot initialise at
-start, `_start` calls `mk_exit(1)` ([`main.rs:41-43`](../src/main.rs#L41-L43 "heap_init")).
+start, `_start` calls `mk_exit(1)` ([`userland/capsule_net_dhcp/src/main.rs:35-37`](../src/main.rs#L35-L37 "heap_init")).
 
 ## Current implemented surface
 

@@ -1,6 +1,6 @@
 # capsule_prove_fetch
 
-`capsule_prove_fetch` is `nonos.prove.fetch` [`userland/capsule_prove_fetch/Capsule.mk:17`](Capsule.mk#L17 "CAPSULE_HANDLE"). It carries kind-1 proof containers between `app.store` or `market.index` and the proof relay, and a sealed hardware receipt the person approved on the console, over Nym or Tor and never directly. It never holds `DeviceSecret` and never sees a witness [`userland/capsule_prove_fetch/src/main.rs:17-20`](src/main.rs#L17-L20 "//! nonos.prove.fetch: carries kind-1"): what it moves is a finished container, checked by its anchor on the way out and on the way back. It is `no_std` [`userland/capsule_prove_fetch/src/main.rs:22`](src/main.rs#L22 "no_std"). The full GUI image carries it [`Cargo.toml:1274-1277`](../../Cargo.toml#L1274-L1277 "microkernel-full-gui = ").
+`capsule_prove_fetch` is `nonos.prove.fetch` [`userland/capsule_prove_fetch/Capsule.mk:17`](Capsule.mk#L17 "CAPSULE_HANDLE"). It carries kind-1 proof containers between `app.store` or `market.index` and the proof relay, and a sealed hardware receipt the person approved on the console, over Nym or Tor and never directly. It never holds `DeviceSecret` and never sees a witness [`userland/capsule_prove_fetch/src/main.rs:17-20`](src/main.rs#L17-L20 "//! nonos.prove.fetch: carries kind-1"): what it moves is a finished container, checked by its anchor on the way out and on the way back. It is `no_std` [`userland/capsule_prove_fetch/src/main.rs:22`](src/main.rs#L22 "no_std"). The full GUI image carries it [`Cargo.toml:1295-1298`](../../Cargo.toml#L1295-L1298 "microkernel-full-gui = ").
 
 ## Role
 
@@ -36,7 +36,7 @@ The relay is a content-addressed store keyed by anchor and trusted for nothing; 
 
 The route is the one the person chose: Nym or Tor; Direct, or no route, ends the op as `ROUTE` [`userland/capsule_prove_fetch/src/carry.rs:52-55`](src/carry.rs#L52-L55 "let read_ms = match route"). That holds in a development build too, where `direct-route` is compiled into `nonos_route_link` [`userland/capsule_prove_fetch/Capsule.mk:33`](Capsule.mk#L33 "CAPSULE_DEV_CARGO_FEATURES").
 
-No relay is pinned yet: `RELAY` is `None` [`userland/capsule_prove_fetch/src/desk/relay.rs:23`](src/desk/relay.rs#L23 "pub const RELAY: Option"), so every transfer ends Failed with `NO_RELAY` before any connection is opened [`userland/capsule_prove_fetch/src/carry.rs:50`](src/carry.rs#L50 "PINNED.ok_or(NO_RELAY)"), and nothing leaves the machine.
+No relay is pinned yet: `RELAY` is `None` [`userland/capsule_prove_fetch/src/desk/relay.rs:23`](src/desk/relay.rs#L23 "pub const RELAY: Option"), so every transfer ends Failed with `NO_RELAY` before any connection is opened [`userland/capsule_prove_fetch/src/carry.rs:52`](src/carry.rs#L52 "PINNED.ok_or(NO_RELAY)"), and nothing leaves the machine.
 
 | Budget | Value | Source |
 |---|---|---|

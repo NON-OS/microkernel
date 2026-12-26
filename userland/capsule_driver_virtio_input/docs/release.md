@@ -5,7 +5,7 @@ and its checklist.
 
 ## Current implemented surface
 
-Built in by `nonos-capsule-driver-virtio-input`, carried by `microkernel-driver-virtio-input` and `microkernel-full-gui` ([`Cargo.toml:793-797`](../../../Cargo.toml#L793-L797 "microkernel-driver-virtio-input"), [`Cargo.toml:1274-1304`](../../../Cargo.toml#L1274-L1304 "microkernel-full-gui")).
+Built in by `nonos-capsule-driver-virtio-input`, carried by `microkernel-driver-virtio-input` and `microkernel-full-gui` ([`Cargo.toml:799-803`](../../../Cargo.toml#L799-L803 "microkernel-driver-virtio-input"), [`Cargo.toml:1274-1304`](../../../Cargo.toml#L1274-L1304 "microkernel-full-gui")).
 
 ## Release target
 

@@ -46,7 +46,7 @@ with are inputs, none trusted.
    before step 1 (`tool.rs:50`, starts page).
 2. **The line.** A named start prints `image=<name>` before the root,
    which stays the last field
-   ([`tool_again.rs:108`](../src/security/local_build/tool_again.rs#L108 "image"),
+   ([`src/security/local_build/tool_again.rs:105`](../src/security/local_build/tool_again.rs#L105 "image"),
    [`tool_child.rs:96`](../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/tool_child.rs#L96 "image")).
 3. **The rooted start of the Go library** (patch 0024). `StartProcess` asks
    `MkFileRoot` of its own pid, with IPC alone

@@ -28,7 +28,7 @@ Discovery reads at most 128 device records and takes the first match ([`userland
 
 The kernel spawns the capsule only when the hardware inventory holds an `AudioAc97` function, and before the audio server, which looks its sink up once ([`src/userspace/init/spawn_plan/vm/audio.rs:17-19`](../../src/userspace/init/spawn_plan/vm/audio.rs#L17-L19 "audio server"), [`src/userspace/init/spawn_plan/vm/audio.rs:29`](../../src/userspace/init/spawn_plan/vm/audio.rs#L29 "AudioAc97")).
 It runs as `driver.ac97_0` on service port 4282, reply port 4283 ([`src/hardware/ac97_capsule/spawn.rs:35-38`](../../src/hardware/ac97_capsule/spawn.rs#L35-L38 "SERVICE_PORT")).
-The registry holds the endpoint to `audio.server` alone ([`src/services/registry/held_table.rs:50`](../../src/services/registry/held_table.rs#L50 "driver.ac97_0")), the broker scopes its claims to 8086:2415 ([`src/hardware/broker/scope_table.rs:60`](../../src/hardware/broker/scope_table.rs#L60 "driver.ac97_0")), and Safe Mode does not start it ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:26`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L26 "driver.ac97_0")).
+The registry holds the endpoint to `audio.server` alone ([`src/services/registry/held_table.rs:55`](../../src/services/registry/held_table.rs#L55 "driver.ac97_0")), the broker scopes its claims to 8086:2415 ([`src/hardware/broker/scope_table.rs:60`](../../src/hardware/broker/scope_table.rs#L60 "driver.ac97_0")), and Safe Mode does not start it ([`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:26`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L26 "driver.ac97_0")).
 
 Capabilities: `IPC`, `Memory`, `Driver`, `DeviceEnum`, `Dma`, `Pio` ([`src/hardware/ac97_capsule/spawn.rs:57-63`](../../src/hardware/ac97_capsule/spawn.rs#L57-L63 "requested_caps")), required mask `0x198018`, optional `0x100` for debug ([`tools/nix/capsules.json:3312-3313`](../../tools/nix/capsules.json#L3312-L3313 "required_caps")).
 No `Mmio` and no `Irq`: the windows are ports and the driver polls ([`src/hardware/ac97_capsule/spawn.rs:55-56`](../../src/hardware/ac97_capsule/spawn.rs#L55-L56 "no Irq")).
@@ -97,7 +97,7 @@ Console lines: the codec id at up, the first period played, the first underrun, 
 
 ## Images
 
-Built in by the Cargo feature `nonos-capsule-driver-ac97`, carried by the profiles `microkernel-driver-ac97` and `microkernel-full-gui` ([`Cargo.toml:994-998`](../../Cargo.toml#L994-L998 "microkernel-driver-ac97"), [`Cargo.toml:1274-1312`](../../Cargo.toml#L1274-L1312 "microkernel-full-gui")).
+Built in by the Cargo feature `nonos-capsule-driver-ac97`, carried by the profiles `microkernel-driver-ac97` and `microkernel-full-gui` ([`Cargo.toml:1015-1019`](../../Cargo.toml#L1015-L1019 "microkernel-driver-ac97"), [`Cargo.toml:1274-1312`](../../Cargo.toml#L1274-L1312 "microkernel-full-gui")).
 
 ## Testing
 

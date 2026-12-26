@@ -36,7 +36,7 @@ flowchart LR
 | Path | Holds |
 |---|---|
 | [`src/snp/`](src/snp/mod.rs#L17 "SEV") | report, chain, fields, policy, revocation, [`check`](src/snp/check.rs#L31 "check"), [`SnpRefusal`](src/snp/refusal.rs#L21 "SnpRefusal") |
-| [`src/tdx/`](src/tdx/mod.rs#L17 "TDX") | quote, PCK, PEM, TCB collateral, advisories, [`check`](src/tdx/check.rs#L53 "check"), [`TdxRefusal`](src/tdx/refusal.rs#L20 "TdxRefusal") |
+| [`src/tdx/`](src/tdx/mod.rs#L17 "TDX") | quote, PCK, PEM, TCB collateral, advisories, [`userland/nsh_cvm/src/tdx/check.rs:54`](src/tdx/check.rs#L54 "check"), [`TdxRefusal`](src/tdx/refusal.rs#L20 "TdxRefusal") |
 | [`src/x509/`](src/x509/mod.rs#L17 "X") | the X.509 subset the vendor chains use; any other shape refused |
 | [`src/der.rs`](src/der.rs#L17 "DER") | strict DER reader |
 | [`src/json/`](src/json/mod.rs#L16 "JSON") | strict JSON with the exact bytes of each value kept |

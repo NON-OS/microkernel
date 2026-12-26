@@ -43,7 +43,7 @@ The console hears that the transport came up, that it went down with the counts 
 
 ## Images
 
-The aarch64 desktop carries it, under `nonos-capsule-driver-apple-hid` ([`ARM_GUI`](../../mk/20-build.mk#L1680 "ARM_GUI")), and an x86_64 kernel does not compile with that feature. The kernel starts it where the device tree describes MTP ([`drivers_input.rs`](../../src/userspace/init/spawn_plan/drivers_input.rs#L45 "apple_hid_described")).
+The aarch64 desktop carries it, under `nonos-capsule-driver-apple-hid` ([`mk/20-build.mk:1681`](../../mk/20-build.mk#L1681 "ARM_GUI")), and an x86_64 kernel does not compile with that feature. The kernel starts it where the device tree describes MTP ([`drivers_input.rs`](../../src/userspace/init/spawn_plan/drivers_input.rs#L45 "apple_hid_described")).
 
 ## Parts
 

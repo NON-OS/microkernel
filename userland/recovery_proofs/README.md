@@ -14,7 +14,7 @@ Host proofs for the Recovery entry of the boot menu, from the key to what the ke
 | Each mode the loader hands over is read back as the profile of its name | [`flag.rs:45`](src/tests/flag.rs#L45 "every_mode_is_read_back_as_the_profile_of_its_name") |
 | A flag word with the Recovery bit is Recovery whatever else it holds; no handoff is Standard | [`flag.rs:57`](src/tests/flag.rs#L57 "a_word_with_the_recovery_bit_is_recovery_whatever_else_it_holds"), [`:71`](src/tests/flag.rs#L71 "no_handoff_is_standard") |
 | Recovery runs no network and skips setup, and is not minimal | [`flag.rs:77`](src/tests/flag.rs#L77 "recovery_runs_no_network_skips_setup_and_keeps_its_apps") |
-| Recovery keeps Files and the Editor of the optional apps and no other; Standard withholds none | [`apps.rs:30`](src/tests/apps.rs#L30 "recovery_keeps_files_and_the_editor_alone"), [`:40`](src/tests/apps.rs#L40 "standard_withholds_no_app") |
+| Recovery keeps Files and the Editor of the optional apps and no other; Standard withholds none | [`userland/recovery_proofs/src/tests/apps.rs:31`](src/tests/apps.rs#L31 "recovery_keeps_files_and_the_editor_alone"), [`userland/recovery_proofs/src/tests/apps.rs:41`](src/tests/apps.rs#L41 "standard_withholds_no_app") |
 | Recovery starts no network card driver, network service or fetching tool; Standard refuses none | [`spawn.rs:26`](src/tests/spawn.rs#L26 "recovery_starts_nothing_that_reaches_a_network") |
 | Recovery keeps the audio and apps that Safe Mode alone leaves off | [`spawn.rs:37`](src/tests/spawn.rs#L37 "recovery_keeps_what_safe_mode_alone_leaves_off") |
 

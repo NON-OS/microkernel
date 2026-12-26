@@ -24,7 +24,7 @@ Discovery reads at most 128 records and takes the first PCI function whose BAR k
 
 ## Spawn and authority
 
-The kernel spawns it only where the inventory holds a `DisplayVmwareSvga` function with its port BAR in I/O space ([`src/userspace/init/spawn_plan/vm/display.rs:24-37`](../../src/userspace/init/spawn_plan/vm/display.rs#L24-L37 "DisplayVmwareSvga"), [`src/hardware/inventory/classify_device.rs:44-46`](../../src/hardware/inventory/classify_device.rs#L44-L46 "svga_ports")), as `driver.vmware_svga0` on service port 4280, reply port 4281 ([`src/hardware/vmware_svga_capsule/spawn.rs:35-38`](../../src/hardware/vmware_svga_capsule/spawn.rs#L35-L38 "SERVICE_PORT")). It is second in the display list the compositor tries, and the kernel holds each display driver to the compositor ([`src/services/registry/displays.rs:17-31`](../../src/services/registry/displays.rs#L17-L31 "driver.vmware_svga0")). The broker scopes its claims to the two ids ([`src/hardware/broker/scope_rows.rs:65`](../../src/hardware/broker/scope_rows.rs#L65 "SVGA")).
+The kernel spawns it only where the inventory holds a `DisplayVmwareSvga` function with its port BAR in I/O space ([`src/userspace/init/spawn_plan/vm/display.rs:24-37`](../../src/userspace/init/spawn_plan/vm/display.rs#L24-L37 "DisplayVmwareSvga"), [`src/hardware/inventory/classify_device.rs:49-51`](../../src/hardware/inventory/classify_device.rs#L49-L51 "svga_ports")), as `driver.vmware_svga0` on service port 4280, reply port 4281 ([`src/hardware/vmware_svga_capsule/spawn.rs:35-38`](../../src/hardware/vmware_svga_capsule/spawn.rs#L35-L38 "SERVICE_PORT")). It is second in the display list the compositor tries, and the kernel holds each display driver to the compositor ([`src/services/registry/displays.rs:17-31`](../../src/services/registry/displays.rs#L17-L31 "driver.vmware_svga0")). The broker scopes its claims to the two ids ([`src/hardware/broker/scope_rows.rs:65`](../../src/hardware/broker/scope_rows.rs#L65 "SVGA")).
 
 `IPC`, `Memory`, `GraphicsSurfaceCreate`, `Driver`, `DeviceEnum`, `Mmio`, `Pio`; no `Dma`, as the adapter never reads guest memory on this path, and no `Irq` ([`src/hardware/vmware_svga_capsule/spawn.rs:55-64`](../../src/hardware/vmware_svga_capsule/spawn.rs#L55-L64 "requested_caps")). `CAPSULE_REQUIRED_CAPS = 0x139018`, `CAPSULE_OPTIONAL_CAPS = 0x100` ([`tools/nix/capsules.json:3207-3208`](../../tools/nix/capsules.json#L3207-L3208 "required_caps")).
 
@@ -77,7 +77,7 @@ A frame from sender 0 that is a DGON naming this device ends the driver; any oth
 
 ## Images and testing
 
-Built in by `nonos-capsule-driver-vmware-svga`, carried by `microkernel-driver-vmware-svga` and `microkernel-full-gui` ([`Cargo.toml:785-789`](../../Cargo.toml#L785-L789 "microkernel-driver-vmware-svga"), [`Cargo.toml:1274-1305`](../../Cargo.toml#L1274-L1305 "microkernel-full-gui")).
+Built in by `nonos-capsule-driver-vmware-svga`, carried by `microkernel-driver-vmware-svga` and `microkernel-full-gui` ([`Cargo.toml:806-810`](../../Cargo.toml#L806-L810 "microkernel-driver-vmware-svga"), [`Cargo.toml:1274-1305`](../../Cargo.toml#L1274-L1305 "microkernel-full-gui")).
 `userland/vmware_svga_proofs` includes the shipping source by path, replaces only the port pair under `regs` with a model of the adapter and the display pool, and drives the shared wire server as the compositor does ([`userland/vmware_svga_proofs/src/lib.rs:17-41`](../vmware_svga_proofs/src/lib.rs#L17-L41 "model of the adapter")).
 
 ## Parts

@@ -25,7 +25,7 @@ every object and stops the build on a `syscall` (x86_64) or `svc` (aarch64)
 instruction; 39 objects (35 in the Linux build) hold none. Where libuv makes
 a numbered call, it calls `syscall(2)` of the C library, which sends it to
 `__nonos_syscall`
-([`userland/nonos_musl/overlay/src/nonos/sys.c:756`](../../nonos_musl/overlay/src/nonos/sys.c#L756 "__nonos_syscall")),
+([`userland/nonos_musl/overlay/src/nonos/sys.c:755`](../../nonos_musl/overlay/src/nonos/sys.c#L755 "__nonos_syscall")),
 so no source of libuv is patched:
 
 | libuv source | Call | The NONOS C library answers |

@@ -1,8 +1,8 @@
 # capsule_driver_spi_hid
 
 Status: wired and signed. The kernel mirror `src/hardware/spi_hid_capsule` embeds and spawns it under `nonos-capsule-driver-spi-hid`, right after `driver.spi0` and only where an LPSS SPI host is present ([`src/userspace/init/spawn_plan/drivers_spi.rs:25-31`](../../src/userspace/init/spawn_plan/drivers_spi.rs#L25-L31 "spawn_spi_hid"), [`src/userspace/init/spawn_plan/drivers_spi.rs:39-44`](../../src/userspace/init/spawn_plan/drivers_spi.rs#L39-L44 "spawn_driver_spi_hid_capsule")).
-Its trust set is in `nonos-data/trust/capsules`. Only the profile `microkernel-driver-spi-hid` names it ([`Cargo.toml:942-945`](../../Cargo.toml#L942-L945 "microkernel-driver-spi-hid")); `microkernel-full-gui` does not, so no shipped image carries it.
-It cannot read the firmware record until the held table admits it to `acpi`, which today admits other callers only ([`src/services/registry/held_table.rs:60`](../../src/services/registry/held_table.rs#L60 "driver.i2c_hid0")); until then it says so and leaves.
+Its trust set is in `nonos-data/trust/capsules`. Only the profile `microkernel-driver-spi-hid` names it ([`Cargo.toml:963-966`](../../Cargo.toml#L963-L966 "microkernel-driver-spi-hid")); `microkernel-full-gui` does not, so no shipped image carries it.
+It cannot read the firmware record until the held table admits it to `acpi`, which today admits other callers only ([`src/services/registry/held_table.rs:53`](../../src/services/registry/held_table.rs#L53 "driver.i2c_hid0")); until then it says so and leaves.
 
 ## Role
 
@@ -24,7 +24,7 @@ driver.gpio0
 ## Authority and endpoints
 
 Capabilities `IPC`, `Memory`, `InputSource`, debug if built; service port 4534, reply port 4535 ([`src/hardware/spi_hid_capsule/spawn.rs:35-38`](../../src/hardware/spi_hid_capsule/spawn.rs#L35-L38 "SERVICE_PORT"), [`src/hardware/spi_hid_capsule/spawn.rs:55-58`](../../src/hardware/spi_hid_capsule/spawn.rs#L55-L58 "requested_caps")); required mask `0x200018` ([`tools/nix/capsules.json:4187-4188`](../../tools/nix/capsules.json#L4187-L4188 "required_caps")).
-Its own endpoint is held to the kernel alone; `driver.spi0` is held to it alone ([`src/services/registry/held_table.rs:45-46`](../../src/services/registry/held_table.rs#L45-L46 "driver.spi_hid0")). It serves no IPC ops.
+Its own endpoint is held to the kernel alone; `driver.spi0` is held to it alone ([`src/services/registry/held_table.rs:49-50`](../../src/services/registry/held_table.rs#L49-L50 "driver.spi_hid0")). It serves no IPC ops.
 
 ## Setup, in order
 

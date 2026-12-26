@@ -18,7 +18,7 @@ The installer drawn on the host through its own render code. The modules of `cap
 | An update that stopped at the toolchains is told from one that stopped after its first write to the system | [`advice.rs:95`](tests/screens/advice.rs#L95 "an_update_left_the_old_system_only_before_its_first_other_write") |
 | A removal is said to have cleared something only after a write was sent, and given up it leaves the screens of an install | [`removal.rs:67`](tests/screens/removal.rs#L67 "only_a_refused_write_was_sent"), [`removal.rs:43`](tests/screens/removal.rs#L43 "a_removal_given_up_leaves_the_rail_of_an_install") |
 | Escape is offered and taken only until the table or the boot sector goes down, with `Do not power off` throughout | [`esc.rs:61`](tests/screens/esc.rs#L61 "escape_stops_a_write_before_its_table_and_says_so"), [`esc.rs:77`](tests/screens/esc.rs#L77 "escape_is_neither_offered_nor_taken_once_the_table_goes_down") |
-| A disk that calls itself NONOS keeps its name and serial as they are | [`own_name.rs:44`](tests/screens/own_name.rs#L44 "a_disk_keeps_the_name_it_gives_itself") |
+| A disk that calls itself NONOS keeps its name and serial as they are | [`userland/install_screen_proofs/tests/screens/own_name.rs:47`](tests/screens/own_name.rs#L47 "a_disk_keeps_the_name_it_gives_itself") |
 | Every letter has a contrast of 4.5:1 or more against what is behind it, at the three sizes | [`contrast.rs:45`](tests/screens/contrast.rs#L45 "every_letter_stands_out_from_what_is_behind_it") |
 
 `verification/host_mutants/install-look.json` holds a mutant for each rule.

@@ -79,7 +79,7 @@ for, empty past the end ([`userland/capsule_ramfs/src/store/read.rs:24-40`](src/
 The feature `nonos-capsule-ramfs` is in `microkernel-capsules`,
 `microkernel-ramfs`, `microkernel-desktop-offline` and every desktop built on
 it, `microkernel-terminal-only`, `microkernel-terminal-smoketest` and the two
-input end-to-end images ([`Cargo.toml:534-539`](../../Cargo.toml#L534-L539 "microkernel-capsules"), [`Cargo.toml:1175`](../../Cargo.toml#L1175 "nonos-capsule-ramfs")).
+input end-to-end images ([`Cargo.toml:555-560`](../../Cargo.toml#L555-L560 "microkernel-capsules"), [`Cargo.toml:246`](../../Cargo.toml#L246 "nonos-capsule-ramfs")).
 
 ## Explicit non-goals today
 

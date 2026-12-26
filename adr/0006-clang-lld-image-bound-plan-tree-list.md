@@ -25,7 +25,7 @@ was right; the listing answered more than the directory it was asked for.
   ([`list.rs:65`](../userland/capsule_vfs/src/server/handlers/list.rs#L65 "normalize(prefix)")).
 - The store keeps a name only when it lies below the directory the prefix
   names, by whole component
-  ([`query.rs:65`](../userland/capsule_vfs/src/store/fdtable/query.rs#L65 "in_subtree")),
+  ([`userland/capsule_vfs/src/store/fdtable/query.rs:59`](../userland/capsule_vfs/src/store/fdtable/query.rs#L59 "in_subtree")),
   through the test dirstat already made
   ([`in_subtree`](../userland/capsule_vfs/src/store/fdtable/dirstat.rs#L23 "in_subtree")),
   which now reads a trailing slash as the same directory. `/pkg/` shows in
@@ -47,7 +47,7 @@ Every other caller of the list op sends a directory, with or without the
 trailing slash, and its answer is unchanged. Tab completion of the
 terminal sent the partial word; it now lists the directory that holds the
 word and keeps the names the word begins
-([`on_tab.rs:48`](../userland/capsule_terminal/src/event/on_tab.rs#L48 "let dir")),
+([`userland/capsule_terminal/src/event/on_tab.rs:53`](../userland/capsule_terminal/src/event/on_tab.rs#L53 "let dir")),
 the candidates it had before, within the cap of one listing. No test asserted the old answers.
 The C library still narrowed a full listing as a string prefix, which on a
 directory climbed to `<dir>/..`, refused a rooted run: the

@@ -8,8 +8,8 @@ The shipping source runs here unchanged, mounted with `#[path]`:
 
 | Shipping source | Mounted at |
 |---|---|
-| `toolchain/nonos-std/sys` (36 files: 18 from `src`, 18 from `tests`) | [`lib.rs:10`](src/lib.rs#L10 "name_map"), [`lib.rs:13`](src/lib.rs#L13 "thread_regs"), [`lib.rs:17`](src/lib.rs#L17 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
-| `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`lib.rs:44`](src/lib.rs#L44 "copy_verdict"), [`lib.rs:49`](src/lib.rs#L49 "datagram_refusal"), [`lib.rs:54`](src/lib.rs#L54 "overflow_verdict") |
+| `toolchain/nonos-std/sys` (36 files: 18 from `src`, 18 from `tests`) | [`userland/std_pal_proofs/src/lib.rs:13`](src/lib.rs#L13 "name_map"), [`userland/std_pal_proofs/src/lib.rs:16`](src/lib.rs#L16 "thread_regs"), [`userland/std_pal_proofs/src/lib.rs:19`](src/lib.rs#L19 "search"), [`vfs_links.rs:22`](tests/vfs_links.rs#L22 "links.rs"), [`vfs_canonicalize.rs:12`](tests/vfs_canonicalize.rs#L12 "canon_walk.rs") and 23 more |
+| `userland/capsule_spawn_proof` (4 files) | [`lib.rs:37`](src/lib.rs#L37 "store"), [`userland/std_pal_proofs/src/lib.rs:43`](src/lib.rs#L43 "copy_verdict"), [`userland/std_pal_proofs/src/lib.rs:48`](src/lib.rs#L48 "datagram_refusal"), [`userland/std_pal_proofs/src/lib.rs:53`](src/lib.rs#L53 "overflow_verdict") |
 | `userland/capsule_vfs` (25 files) | [`server.rs:4`](tests/vfs_stat/server.rs#L4 "encode"), [`server.rs:6`](tests/vfs_stat/server.rs#L6 "stat"), [`server.rs:7`](tests/vfs_links/server.rs#L7 "handlers/links.rs"), [`store.rs:10`](tests/vfs_links/store.rs#L10 "fdtable/links.rs"), [`store.rs:15`](tests/vfs_links/store.rs#L15 "tool_trees.rs") and 20 more |
 | `userland/libc` (1 file) | [`userland/std_pal_proofs/src/lib.rs:62`](src/lib.rs#L62 "entry") |
 
