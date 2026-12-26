@@ -85,7 +85,8 @@ class Ends(unittest.TestCase):
             for i, s in enumerate(ss):
                 if s.startswith("ends:"):
                     with self.subTest(file=str(path.relative_to(ROOT))):
-                        self.assertTrue(any(t.startswith("upto:") for t in ss[:i]), path)
+                        self.assertTrue(any(t.startswith("upto:") or t.startswith("rounds:") and ";upto:" in t
+                                            for t in ss[:i]), path)
 
 
 if __name__ == "__main__":

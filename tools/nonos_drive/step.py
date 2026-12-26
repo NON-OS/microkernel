@@ -246,6 +246,25 @@ def subtitle(text, film):
     print((f"  say {text!r}" if text else "  say: caption cleared") + at, flush=True)
 
 
+def rounds(q, arg, out, serial, film=None):
+    """A `rounds:DONE:MOST:STEP;STEP;...` step: the steps after the second
+    colon, one round, again and again until DONE has been printed since the
+    first round began, at most MOST rounds. A run that stops in batches and
+    goes on with a resume is so driven to its end, however many batches it
+    takes; a sub-step that did not happen ends the step, and the `ends:`
+    after it judges the last round."""
+    done, most, body = arg.split(":", 2)
+    began = size(serial)
+    for n in range(int(most)):
+        if then(serial, began, done, 0):
+            break
+        print(f"  round {n + 1}", flush=True)
+        if not all(run(q, s, out, serial, film) for s in body.split(";")):
+            return False
+    print(f"  rounds {done!r}: {'seen' if then(serial, began, done, 0) else 'not seen'}", flush=True)
+    return True
+
+
 def run(q, s, out, serial, film=None):
     """Take step `s`; False when it did not happen. `film` is the Film of a
     drive filmed (record.py), None for one that is not."""
@@ -259,6 +278,8 @@ def run(q, s, out, serial, film=None):
         if not ok:
             dump(q, out)
         return ok
+    if kind == "rounds":
+        return rounds(q, arg, out, serial, film)
     if kind == "upto":
         ROUND[serial] = before
         texts, _, secs = arg.rpartition(":")

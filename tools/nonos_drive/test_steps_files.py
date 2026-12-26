@@ -75,6 +75,15 @@ def problem(step):
         except (KeyError, ValueError):
             return "a character no key types"
         return None
+    if kind == "rounds":
+        done, _, rest = arg.partition(":")
+        most, _, body = rest.partition(":")
+        if not done or not most.isdigit() or int(most) < 1 or not body:
+            return "not DONE:MOST:STEP;STEP"
+        subs = body.split(";")
+        if any(s.startswith("rounds:") for s in subs):
+            return "a round holds no rounds"
+        return next((f"{s!r}: {why}" for s in subs if (why := problem(s))), None)
     if kind in MOUSE:
         return None if arg in ("", "right") else "not a mouse button"
     if kind in PLAIN:
@@ -136,7 +145,9 @@ class StepsFiles(unittest.TestCase):
         so a suite the Terminal never started fails the drive."""
         for path in steps_files():
             ss = steps(path)
-            resumes = [i for i, s in enumerate(ss) if s.startswith("type:") and s.endswith(" resume")]
+            resumes = [i for i, s in enumerate(ss)
+                       if s.startswith("type:") and s.endswith(" resume")
+                       or s.startswith("rounds:") and " resume;" in s + ";"]
             if not resumes:
                 continue
             with self.subTest(file=str(path.relative_to(ROOT))):
@@ -144,7 +155,9 @@ class StepsFiles(unittest.TestCase):
                 self.assertTrue(any(s.startswith(("until:SUMMARY", "ends:SUMMARY")) for s in rest), path)
 
     def test_a_step_out_of_shape_is_caught(self):
-        for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "then:", "click:middle", "type:\x01"):
+        for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "then:", "click:middle", "type:\x01",
+                    "rounds:SUMMARY:0:wait:1", "rounds::3:wait:1", "rounds:SUMMARY:3:",
+                    "rounds:SUMMARY:3:wait:1;jump:1", "rounds:S:3:rounds:S:3:wait:1"):
             self.assertIsNotNone(problem(bad), bad)
 
 

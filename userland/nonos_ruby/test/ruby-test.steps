@@ -11,8 +11,9 @@
 # The Ctrl-C before each round stops what still hangs, a CRASH on the next
 # resume, and is nothing at a prompt; each round types the passphrase first, which
 # unlocks a locked screen and is a harmless "not found" at the prompt
-# otherwise. 16 rounds; where the run needs more, the next boot starts where
-# this one stopped (python3 -m nonos_libc_compare.rounds next). The results
+# otherwise. The rounds step takes a round again until the SUMMARY line, at
+# most three times a measured run of 6550 s at 345 s a round, so the row
+# resumes the run to its end by itself. The results
 # are the RUN/PASS/FAIL/TIMEOUT/CRASH/SKIP/BATCH/SUMMARY lines, on the
 # Terminal and in serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
@@ -67,149 +68,7 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
+rounds:SUMMARY total:57:type:libctest1;key:ret;wait:40;key:ctrl+c;wait:5;type:ruby-test resume;key:ret;upto:BATCH|SUMMARY:300
 shot:run-01
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-02
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-03
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-04
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-05
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-06
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-07
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-08
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-09
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-10
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-11
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-12
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-13
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-14
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-15
-type:libctest1
-key:ret
-wait:40
-key:ctrl+c
-wait:5
-type:ruby-test resume
-key:ret
-upto:BATCH|SUMMARY:300
-shot:run-16
 # A run that never printed its verdict fails here, not in the comparison.
 ends:SUMMARY total|BATCH:900
