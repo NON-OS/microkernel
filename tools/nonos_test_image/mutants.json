@@ -182,14 +182,14 @@
  {
   "name": "dead-boot-fatal",
   "file": "tools/nonos_test_image/walk.py",
-  "old": "                why = f\"no machine came up: {type(e).__name__}: {e}\"\n                continue",
-  "new": "                why = f\"no machine came up: {type(e).__name__}: {e}\"\n                break"
+  "old": "                output = machine_output(folder)\n                continue",
+  "new": "                output = machine_output(folder)\n                break"
  },
  {
   "name": "left-rows-dropped",
   "file": "tools/nonos_test_image/walk.py",
-  "old": "        for r in pending:\n            record(final({\"row\": r.id, \"title\": \"\", \"status\": \"skipped\", \"reason\": why or \"not run\",",
-  "new": "        for r in []:\n            record(final({\"row\": r.id, \"title\": \"\", \"status\": \"skipped\", \"reason\": why or \"not run\","
+  "old": "        for r in pending:\n            if output is not None:",
+  "new": "        for r in []:\n            if output is not None:"
  },
  {
   "name": "never-closed",
@@ -490,5 +490,29 @@
   "file": "tools/nonos_test_image/rows.toml",
   "old": "        \"regex:(?m)^7\\\\r?\\\\n8\\\\r?$\", ",
   "new": "        "
+ },
+ {
+  "name": "no-machine-row-skipped",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "            if output is not None:",
+  "new": "            if False:"
+ },
+ {
+  "name": "no-machine-output-not-read",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                output = machine_output(folder)\n",
+  "new": "                output = {\"qemu.log\": [\"(empty)\"], \"serial.log\": [\"(empty)\"]}\n"
+ },
+ {
+  "name": "machine-up-keeps-old-output",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                continue\n            output = None\n",
+  "new": "                continue\n"
+ },
+ {
+  "name": "machine-output-unbounded-head",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "lines[-OUTPUT_LINES:] or [\"(empty)\"]",
+  "new": "lines[:OUTPUT_LINES] or [\"(empty)\"]"
  }
 ]

@@ -298,7 +298,7 @@ class Run(unittest.TestCase):
         failed = Machine(self.serial, fail={"key:x"})
         self.assertNotIn("pass", [r["status"] for r in self.run_rows("[c]\nkey:x\n[d]\nkey:x\n", failed)])
         dead = self.run_rows("[e]\nwait:1\n[f]\nwait:1\n", Machine(self.serial), dead="TimeoutError: no socket")
-        self.assertEqual([r["status"] for r in dead], ["skipped", "skipped"])
+        self.assertEqual([r["status"] for r in dead], ["error", "error"])
         gone = Machine(self.serial)
         gone.dead = "ConnectionResetError: monitor closed"
         self.assertEqual([r["status"] for r in self.run_rows("[g]\nwait:1\n[h]\nwait:1\n", gone)],
@@ -312,10 +312,11 @@ class Run(unittest.TestCase):
             self.run_rows("[a]\nkey:w\n[b]\nkey:x\n", m, out=self.dir)
         self.assertEqual(m.taken, [])
 
-    def test_no_machine_at_all_skips_every_row(self):
+    def test_no_machine_at_all_is_an_error_on_every_row(self):
         m = Machine(self.serial)
         recs = self.run_rows("[a]\nkey:w\n[b]\nkey:x\n", m, dead="TimeoutError: no socket")
-        self.assertEqual([r["status"] for r in recs], ["skipped", "skipped"])
+        self.assertEqual([r["status"] for r in recs], ["error", "error"])
+        self.assertIn("no machine came up (TimeoutError: no socket)", recs[0]["reason"])
         self.assertEqual(m.taken, [])
 
     def test_each_record_covers_its_own_bytes_of_the_serial_log(self):

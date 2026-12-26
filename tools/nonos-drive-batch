@@ -98,9 +98,11 @@ def main():
         with open(a.out / "evidence.jsonl", "w") as evidence:
             try:
                 q = Qmp(str(QMP), wait=600)
-            except Exception as e:  # the machine never came up: every row is skipped, none left out
+            except Exception as e:  # the machine never came up: every row is an error, none left out
+                said = (a.out / "qemu.log").read_text(errors="replace").strip().splitlines()
                 records = run_rows(None, rows, a.out, str(serial), None, evidence,
-                                   dead=f"{type(e).__name__}: {e}")
+                                   dead=f"{type(e).__name__}: {e}; QEMU last said: "
+                                        f"{said[-1] if said else '(empty)'}")
             else:
                 records = run_rows(q, rows, a.out, str(serial), run, evidence)
                 try:

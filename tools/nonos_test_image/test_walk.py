@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE.parent))
 
 from nonos_test_image.judge import verdict  # noqa: E402
 from nonos_test_image.rows import BETWEEN, Row, bodies, load, plan  # noqa: E402
-from nonos_test_image.walk import RETRIES, summary, walk  # noqa: E402
+from nonos_test_image.walk import RETRIES, machine_output, summary, walk  # noqa: E402
 
 PRE = ("until:Capsules spawned:600", "key:ctrl+grave_accent", "wait:5")
 
@@ -34,13 +34,18 @@ class Machine:
     boot numbers that never come up; `once` makes a `gone` step end the
     machine on its first take only."""
 
-    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False):
+    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False, said=None):
+        self.said = said or {}
         self.out, self.fail, self.boom, self.gone, self.dead, self.once = out, set(fail), set(boom), set(gone), set(dead), once
         self.taken, self.boots, self.closed = [], 0, 0
         self.serial = None
 
     def open_boot(self, boot, n, folder):
         self.boots += 1
+        if n in self.said:
+            qemu, serial = self.said[n]
+            Path(folder, "qemu.log").write_text(qemu)
+            Path(folder, "serial.log").write_text(serial)
         if n in self.dead:
             raise TimeoutError("no QMP socket")
         self.serial = os.path.join(folder, "serial.log")
@@ -127,9 +132,33 @@ class Walk(unittest.TestCase):
     def test_a_machine_that_never_comes_up_gets_one_more_boot(self):
         recs = self.run_walk(plan(rows("a")), Machine(self.out, dead={1}))
         self.assertEqual((recs["a"]["status"], recs["a"]["boot"]), ("pass", 2))
-        recs = self.run_walk(plan(rows("b")), Machine(self.out, dead={1, 2}))
-        self.assertEqual(recs["b"]["status"], "skipped")
-        self.assertIn("no machine came up: TimeoutError", recs["b"]["reason"])
+
+    def test_no_machine_at_all_is_an_error_with_the_machine_own_output(self):
+        m = Machine(self.out, dead={1, 2}, said={2: ("qemu-system-x86_64: -drive file=stick.img: "
+                                                     "Could not open 'stick.img'\n", "")})
+        recs = self.run_walk(plan(rows("b", "c")), m)
+        for rid in "bc":
+            self.assertEqual(recs[rid]["status"], "error")
+            self.assertIn("no machine came up: TimeoutError", recs[rid]["reason"])
+            self.assertIn("QEMU last said: qemu-system-x86_64: -drive file=stick.img: Could not open",
+                          recs[rid]["reason"])
+            self.assertEqual(recs[rid]["machine_output"]["serial.log"], ["(empty)"])
+            self.assertEqual(recs[rid]["machine_output"]["qemu.log"],
+                             ["qemu-system-x86_64: -drive file=stick.img: Could not open 'stick.img'"])
+
+    def test_a_machine_that_came_up_later_leaves_no_old_output_behind(self):
+        m = Machine(self.out, dead={1}, gone={PRE[0]})
+        recs = self.run_walk(plan(rows("b")), m)
+        self.assertEqual(recs["b"]["status"], "skipped", "the last boot came up: its rows were not run")
+        self.assertNotIn("machine_output", recs["b"])
+
+    def test_only_the_last_lines_of_a_long_output_are_kept(self):
+        Path(self.out, "qemu.log").write_text("".join(f"line {i}\n" for i in range(100)))
+        got = machine_output(self.out)["qemu.log"]
+        self.assertEqual((len(got), got[0], got[-1]), (40, "line 60", "line 99"))
+
+    def test_a_folder_with_no_logs_says_none(self):
+        self.assertEqual(machine_output(self.out), {"qemu.log": ["(none)"], "serial.log": ["(none)"]})
 
     def test_a_prelude_that_fails_skips_its_rows_without_another_boot(self):
         m = Machine(self.out, fail={PRE[0]})
@@ -313,7 +342,7 @@ class TheRegistry(unittest.TestCase):
             raise TimeoutError("no QMP socket")
         with tempfile.TemporaryDirectory() as d:
             recs = walk(plan(rows), never, None, io.StringIO(), d)
-        self.assertEqual({r["status"] for r in recs}, {"skipped"})
+        self.assertEqual({r["status"] for r in recs}, {"error"})
 
     def test_a_suite_that_passes_passes_its_row(self):
         recs = {r["row"]: r for r in self.walk("SUMMARY total 10 pass 9 fail 0 crash 0 timeout 0 skip 1")}
