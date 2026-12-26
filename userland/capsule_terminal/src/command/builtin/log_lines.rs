@@ -26,17 +26,29 @@ pub const SAID: &[u8] = b"[LOG] ";
 /// The newest lines shown when no word is given.
 pub const NEWEST: usize = 200;
 
-/// The lines of `text` to show: those naming any of `words`, case aside, or
-/// with no word the newest `NEWEST`; never an empty one or one `log` said.
-pub fn shown<'a>(text: &'a [u8], words: &[&[u8]]) -> Vec<&'a [u8]> {
-    let lines: Vec<&[u8]> = text
-        .split(|&b| b == b'\n')
-        .map(|l| l.strip_suffix(b"\r").unwrap_or(l))
-        .filter(|l| !l.is_empty() && !l.starts_with(SAID))
+/// The lines to show: those naming any of `words`, case aside, or with no
+/// word the newest `NEWEST`; never an empty one or one `log` said. They are
+/// the console the kernel kept, `text`, then each line of the census it keeps
+/// whole (`MkBootCensus`) that the console's rolling tail has let go: a long
+/// boot pushes the census out of the tail, and `log CENSUS` still reads it.
+pub fn shown_with<'a>(text: &'a [u8], census: &'a [u8], words: &[&[u8]]) -> Vec<&'a [u8]> {
+    let kept: Vec<&[u8]> = lines(text).collect();
+    let lost: Vec<&[u8]> = lines(census).filter(|c| !kept.contains(c)).collect();
+    let lines: Vec<&[u8]> = kept
+        .into_iter()
+        .chain(lost)
         .filter(|l| words.is_empty() || words.iter().any(|w| contains(l, w)))
         .collect();
     let from = if words.is_empty() { lines.len().saturating_sub(NEWEST) } else { 0 };
     lines[from..].to_vec()
+}
+
+/// The lines of `text`, without a carriage return, never an empty one or one
+/// `log` said.
+fn lines(text: &[u8]) -> impl Iterator<Item = &[u8]> {
+    text.split(|&b| b == b'\n')
+        .map(|l| l.strip_suffix(b"\r").unwrap_or(l))
+        .filter(|l| !l.is_empty() && !l.starts_with(SAID))
 }
 
 /// `[LOG] <line>` and a newline: what `log` says on serial for a line shown.
