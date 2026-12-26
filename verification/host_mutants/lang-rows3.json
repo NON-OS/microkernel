@@ -116,5 +116,31 @@
    "-c",
    "cd tools && python3 -m unittest -q nonos_libc_compare.test_runner_known"
   ]
+ },
+ {
+  "name": "elixir-why-silent",
+  "file": "userland/nonos_elixir/suite/formatter.ex",
+  "old": "    if kind == :failed, do: say(test, why, n + 1)\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_elixir_why.py"
+  ]
+ },
+ {
+  "name": "elixir-why-a-verdict",
+  "file": "userland/nonos_elixir/suite/formatter.ex",
+  "old": "ElixirTest.Records.record(\"WHY \" <>",
+  "new": "ElixirTest.Records.record(\"FAIL \" <>",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_elixir_why.py"
+  ]
  }
 ]
