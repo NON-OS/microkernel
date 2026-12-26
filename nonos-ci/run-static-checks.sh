@@ -5905,6 +5905,15 @@ else
     fail_with "gate_scope_test: the gate scope rule skips a unit it should run"
 fi
 unset gs_out
+# The every-arch capsule lane: each shard rechecks its share of the excused
+# capsules, every excuse once, each with its time (build_every_capsule_test).
+if bec_out="$(bash nonos-ci/build_every_capsule_test.sh 2>&1)"; then
+    note ok "the excused capsules are rechecked once across the four shards, each timed (build_every_capsule_test)"
+else
+    printf '%s\n' "${bec_out}" >&2
+    fail_with "build_every_capsule_test: an excuse is rechecked twice, not at all, or by one shard alone"
+fi
+unset bec_out
 # The steps of local-checks.sh run side by side (nonos-ci/gate_steps.sh) and
 # report in order; a step that fails or leaves no exit status fails the run.
 if gst_out="$(bash nonos-ci/gate_steps_test.sh 2>&1)"; then
