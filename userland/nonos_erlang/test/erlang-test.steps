@@ -69,7 +69,7 @@ wait:3
 key:ctrl+grave_accent
 wait:5
 shot:console
-rounds:SUMMARY total:50:type:libctest1;key:ret;wait:40;key:ctrl+c;wait:5;type:erlang-test resume;key:ret;upto:BATCH|SUMMARY:300
+rounds:SUMMARY total:50:key:ctrl+c;wait:5;type:erlang-test resume;key:ret;upto:BATCH|SUMMARY:300
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
 ends:SUMMARY total|BATCH:900

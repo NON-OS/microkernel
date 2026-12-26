@@ -79,6 +79,23 @@ class Row:
     steps: list = field(default_factory=list)
 
 
+# What the desktop shell says as its lock screen comes up and goes
+# (capsule_desktop_shell state/lock/words.rs, UP_LINE and UNLOCKED_LINE),
+# and the line init says as it starts the shell.
+LOCK_UP = "[SHELL] lock screen up"
+UNLOCKED = "[SHELL] lock screen: unlocked"
+SHELL_UP = "name=desktop_shell"
+
+
+def desktop_state(text):
+    """Where the desktop stands by the serial log `text`: "locked" when the
+    last lock line is the lock screen coming up, "no desktop" before the
+    shell starts, else "desktop"."""
+    if SHELL_UP not in text:
+        return "no desktop"
+    return "locked" if text.rfind(LOCK_UP) > text.rfind(UNLOCKED) else "desktop"
+
+
 def number(text, kind):
     try:
         v = float(text)
@@ -121,6 +138,9 @@ def check_step(s):
         text_and_secs(arg, kind, EXPECT_SECS)
     elif kind == "logged":
         text_and_secs(arg, kind, 0.0)
+    elif kind == "desktop":
+        if arg:
+            number(arg, kind)
     elif kind in ("upto", "ends"):
         texts, _, secs = arg.rpartition(":")
         if not texts or not all(texts.split("|")):
@@ -349,7 +369,7 @@ def machine_state(q):
 
 
 def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.sleep, monotonic=time.monotonic,
-             dead=None, alive=machine_state):
+             dead=None, alive=machine_state, before=None):
     """Take each row in turn on the machine behind `q`, with `step(q, s,
     dir, serial)` for nonos-drive's steps, `dir` the Path of the row's
     folder, writing one record per row to the open file `evidence` as it
@@ -373,7 +393,14 @@ def run_rows(q, rows, out, serial, step, evidence, clock=time.time, sleep=time.s
             status, reason = "skipped", f"not run: the machine was gone ({gone})"
         else:
             absent, tools = [], tools_of(row.steps)
-            for i, s in enumerate(row.steps):
+            try:
+                refused = before(q, row, serial) if before else None
+            except GONE as e:
+                gone = refused = f"{type(e).__name__}: {e}"
+                status = "error"
+            if refused:
+                status, reason = status if status == "error" else "fail", refused
+            for i, s in enumerate([] if refused else row.steps):
                 kind, _, arg = s.partition(":")
                 why = ""
                 try:

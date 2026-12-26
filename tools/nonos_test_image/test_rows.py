@@ -8,6 +8,7 @@ on the tree's own registry, on made-up ones, and on random ones."""
 import json
 import os
 import random
+import re
 import shutil
 import string
 import sys
@@ -22,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import nonos_test_image as ti  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
-from nonos_test_image.rows import (BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, load, plan, scoped,  # noqa: E402
+from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, load, plan, scoped,  # noqa: E402
                                    split, unlisted)
 
 PRELUDE = ["until:x:60", "key:ret", "key:ctrl+alt+t", "wait:3", CONSOLE, "wait:5"]
@@ -231,12 +232,13 @@ class TreeRegistry(unittest.TestCase):
         boots = plan(self.rows)
         self.assertIn(["main-stack"], [[r.id for r in b.rows] for b in boots])
 
-    def test_the_unlock_between_rows_is_what_libc_test_does_at_the_console(self):
+    def test_the_ctrl_c_between_rows_is_what_libc_test_does_at_the_console(self):
         libc = next(r for r in self.rows if r.id == "libc-test")
         first = next(s for s in libc.body[1:] if not s.startswith("shot:"))
-        # Its rounds step (nonos_drive/step.py) takes the unlock before each round.
+        # Its rounds step (nonos_drive/step.py) takes it before each round.
         self.assertTrue(first.startswith("rounds:SUMMARY total:"), first)
         self.assertEqual(first.split(":", 3)[3].split(";")[:len(BETWEEN)], list(BETWEEN))
+        self.assertNotIn("type:", " ".join(BETWEEN), "no passphrase typed blind between rows")
 
     def test_the_runtimes_share_one_boot(self):
         boots = plan(self.rows)
@@ -319,6 +321,35 @@ class Setup(unittest.TestCase):
         d, reg = tree(files, REG)
         with self.assertRaisesRegex(RegistryError, "row a: u/a.steps walks setup blind"):
             load(d, reg)
+
+
+class AutoLockOff(unittest.TestCase):
+    """The Settings walk that turns auto-lock off, held to the Settings and
+    policy sources it walks."""
+
+    def read(self, rel):
+        return (ROOT / rel).read_text()
+
+    def test_the_tabs_reach_security(self):
+        text = self.read("userland/capsule_settings/src/settings/section.rs")
+        order = re.findall(r"Section::(\w+),", text[text.index("pub const SECTIONS"):])
+        self.assertEqual(AUTO_LOCK_OFF.count("key:tab"), order.index("Security"))
+
+    def test_home_and_downs_reach_the_auto_lock_row(self):
+        text = self.read("userland/capsule_settings/src/settings/schema/blocks/security.rs")
+        rows = text[text.index("rows: &["):text.index("],")]
+        stops = re.findall(r"Row::(?:Field|Action|Access)\(([^)]*)", rows)
+        at = next(i for i, r in enumerate(stops) if "AutoLockTimeout" in r)
+        self.assertLess(AUTO_LOCK_OFF.index("key:home"), AUTO_LOCK_OFF.index("key:down"))
+        self.assertEqual(AUTO_LOCK_OFF.count("key:down"), at)
+
+    def test_the_lefts_take_the_default_to_never_and_the_line_says_so(self):
+        text = self.read("userland/capsule_policy/src/store/defaults/store.rs")
+        default = int(re.search(r"auto_lock_timeout: (\d+)", text).group(1))
+        self.assertGreaterEqual(AUTO_LOCK_OFF.count("key:left"), default)
+        said = self.read("userland/capsule_settings/src/settings/event/auto_lock_said.rs")
+        self.assertIn('b"auto-lock never"', said)
+        self.assertIn("logged:[SETTINGS] auto-lock never:30", AUTO_LOCK_OFF)
 
 
 class Stamp(unittest.TestCase):

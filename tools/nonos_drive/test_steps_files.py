@@ -84,6 +84,8 @@ def problem(step):
         if any(s.startswith("rounds:") for s in subs):
             return "a round holds no rounds"
         return next((f"{s!r}: {why}" for s in subs if (why := problem(s))), None)
+    if kind == "desktop":
+        return None if arg == "" or SECS.match(arg) else "not a number of seconds"
     if kind == "logged":
         text, _, secs = arg.rpartition(":")
         return None if arg and (not SECS.match(secs) or text) else "nothing to look for"
@@ -173,7 +175,7 @@ class StepsFiles(unittest.TestCase):
     def test_a_step_out_of_shape_is_caught(self):
         for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "then:", "click:middle", "type:\x01",
                     "rounds:SUMMARY:0:wait:1", "rounds::3:wait:1", "rounds:SUMMARY:3:",
-                    "rounds:SUMMARY:3:wait:1;jump:1", "rounds:S:3:rounds:S:3:wait:1", "logged:"):
+                    "rounds:SUMMARY:3:wait:1;jump:1", "rounds:S:3:rounds:S:3:wait:1", "desktop:soon", "logged:"):
             self.assertIsNotNone(problem(bad), bad)
 
 

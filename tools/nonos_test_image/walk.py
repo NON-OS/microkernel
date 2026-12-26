@@ -8,8 +8,11 @@ body on the same machine, through nonos_drive.batch.run_rows: a row that
 fails does not stop the next. When the machine is gone, the row that was
 running is recorded as an error, since it ended the machine, and the rows not
 yet run get a fresh boot, at most RETRIES more times; a row is never run
-twice. A row whose unlock (the steps typed before it) went wrong has not
-run, and takes the next boot. A row whose steps all happened passes
+twice. A row whose Ctrl-C (the steps typed before it) went wrong has not
+run, and takes the next boot. A shared prelude ends with auto-lock turned
+off in Settings; a row that finds the lock screen up all the same says so
+and takes no step, and the passphrase brings the desktop back for the rows
+after it (ready). A row whose steps all happened passes
 only when its own span of the serial log holds what its tests print when
 they pass (judge.py). A prelude that fails on a machine still up fails the same way again,
 so its rows are recorded as skipped, with the step it stopped at, and the
@@ -22,10 +25,10 @@ results.jsonl with the boot that ran it."""
 import json
 from pathlib import Path
 
-from nonos_drive.batch import GONE, Row as BatchRow, run_rows, since
+from nonos_drive.batch import GONE, Row as BatchRow, desktop_state, run_rows, since
 
 from .judge import verdict
-from .rows import bodies, lead
+from .rows import UNLOCK, bodies, lead, prelude_steps
 
 RETRIES = 1
 PRELUDE = "prelude"
@@ -72,6 +75,19 @@ def prelude(q, steps, folder, serial, step):
     return "pass", None, ""
 
 
+def ready(step, folder):
+    """The check before each row of a shared boot: None while the log says
+    the desktop is up; when the lock screen is up, why the row is not run,
+    after the passphrase has brought the desktop back for the rows after."""
+    def before(q, row, serial):
+        if desktop_state(since(serial, 0)) != "locked":
+            return None
+        back = all(step(q, s, Path(folder), serial) for s in UNLOCK)
+        return "it found the lock screen up before its own steps, so none was taken; " + \
+            ("the passphrase unlocked it for the rows after" if back else "the passphrase did not unlock it")
+    return before
+
+
 def final(record, boot):
     return dict(record, boot=boot)
 
@@ -114,8 +130,9 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
             output = None
             try:
                 with open(folder / "evidence.jsonl", "w") as ev:
+                    steps = prelude_steps(type(boot)(boot.prelude, boot.machine, pending))
                     if any(r.body for r in pending):
-                        status, at, reason = prelude(q, boot.prelude, folder, serial, step)
+                        status, at, reason = prelude(q, steps, folder, serial, step)
                         with open(folder / "prelude.json", "w") as f:
                             json.dump({"status": status, "step": at, "reason": reason}, f, sort_keys=True)
                         if status == "gone":
@@ -125,13 +142,15 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
                             for r in pending:
                                 record(final({"row": r.id, "title": "", "status": "skipped",
                                               "reason": f"the prelude stopped at step {at + 1} "
-                                                        f"({boot.prelude[at]}): {reason}",
+                                                        f"({steps[at]}): {reason}",
                                               "failed_step": None, "steps": len(r.body), "files": []}, n))
                             pending = []
                             break
                     shown = type(boot)(boot.prelude, boot.machine, pending)
                     batch = [BatchRow(rid, "", 0, steps) for rid, steps in bodies(shown)]
-                    recs = run_rows(q, batch, folder, serial, step, ev, **clocks)
+                    shared = any(r.body for r in pending)
+                    recs = run_rows(q, batch, folder, serial, step, ev,
+                                    before=ready(step, folder) if shared else None, **clocks)
             finally:
                 close()
             by_id = {r.id: r for r in pending}
@@ -143,11 +162,11 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
                     pending.append(row)
                     why = rec["reason"]
                 elif rec["status"] == "error" and at and at["n"] <= first[row.id]:
-                    # The unlock before the row went wrong, not the row: it
+                    # The Ctrl-C before the row went wrong, not the row: it
                     # has not run. It is first in the next boot, with no
-                    # unlock before it.
+                    # Ctrl-C before it.
                     pending.append(row)
-                    why = f"the unlock before it went wrong: {rec['reason']}"
+                    why = f"the Ctrl-C before it went wrong: {rec['reason']}"
                 elif rec["status"] == "pass":
                     record(final(judged(rec, row, serial), n))
                 else:

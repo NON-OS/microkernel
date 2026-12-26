@@ -35,11 +35,24 @@ from pathlib import Path
 from .judge import JudgeError, check
 
 CONSOLE = "key:ctrl+grave_accent"
-# What libc-test.steps does at the console before each round: the passphrase
-# and Enter (which unlocks a locked screen, and is a harmless "not found" at
-# the prompt), then Ctrl-C (which ends a run still going, and is nothing at
-# a prompt). Typed before every body but the first of a boot.
-BETWEEN = ("type:libctest1", "key:ret", "wait:40", "key:ctrl+c", "wait:5")
+# Before every body but the first of a boot: Ctrl-C, which ends a run still
+# going and is nothing at a prompt. The passphrase is never typed blind: the
+# walk reads from the log whether the lock screen is up before each row
+# (walk.ready), and a row that finds it up says so.
+BETWEEN = ("key:ctrl+c", "wait:5")
+# The passphrase of the shared walk (libc-test.steps), typed only once the
+# log says the lock screen is up, so the rows after a lock find the desktop.
+PASSPHRASE = "libctest1"
+UNLOCK = (f"type:{PASSPHRASE}", "key:ret", "then:[SHELL] lock screen: unlocked:120", "wait:5")
+# Auto-lock off through Settings, once at the end of a shared prelude, so no
+# idle lock screen comes up under a long row and takes the keys of the next:
+# Security is the fifth tab and auto-lock its second row (capsule_settings
+# section.rs, schema/blocks/security.rs); six Lefts take the default of 5
+# minutes to 0, which Settings says as auto-lock never. Esc closes Settings
+# and leaves the console, as the Settings rows end.
+AUTO_LOCK_OFF = ("type:run settings", "key:ret", "until:Settings: first frame at:60", "wait:5",
+                 *("key:tab", "wait:2") * 4, "key:home", "wait:2", "key:down", "wait:2",
+                 *("key:left", "wait:1") * 6, "logged:[SETTINGS] auto-lock never:30", "key:esc", "wait:10")
 FEATURE = re.compile(r"\bnonos-capsule-[a-z0-9-]+")
 ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
 GLOBS = ("userland/**/*.steps",)
@@ -215,8 +228,14 @@ def plan(rows):
     return boots
 
 
+def prelude_steps(boot):
+    """The steps a boot takes before its rows: a shared prelude ends with
+    auto-lock turned off; a row that is its own prelude is taken as it is."""
+    return tuple(boot.prelude) + (AUTO_LOCK_OFF if any(r.body for r in boot.rows) else ())
+
+
 def lead(boot, i):
-    """How many steps before row i's own: the unlock typed before every body
+    """How many steps before row i's own: the Ctrl-C typed before every body
     but the first of a boot."""
     return len(BETWEEN) if i and boot.rows[i].body else 0
 

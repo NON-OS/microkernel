@@ -22,7 +22,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from nonos_test_image.judge import verdict  # noqa: E402
-from nonos_test_image.rows import BETWEEN, Row, bodies, load, plan  # noqa: E402
+from nonos_test_image.rows import AUTO_LOCK_OFF, BETWEEN, UNLOCK, Row, bodies, load, plan, prelude_steps  # noqa: E402
 from nonos_test_image.walk import RETRIES, machine_output, summary, walk  # noqa: E402
 
 PRE = ("until:Capsules spawned:600", "key:ctrl+grave_accent", "wait:5")
@@ -34,8 +34,8 @@ class Machine:
     boot numbers that never come up; `once` makes a `gone` step end the
     machine on its first take only."""
 
-    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False, said=None):
-        self.said = said or {}
+    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False, said=None, locks=()):
+        self.said, self.locks = said or {}, set(locks)
         self.out, self.fail, self.boom, self.gone, self.dead, self.once = out, set(fail), set(boom), set(gone), set(dead), once
         self.taken, self.boots, self.closed = [], 0, 0
         self.serial = None
@@ -62,7 +62,14 @@ class Machine:
         assert isinstance(rowdir, Path), "a folder is a Path, as nonos-drive's steps take it"
         self.taken.append(s)
         with open(serial, "a") as f:
-            f.write(f"did {s}\n")
+            # A step that waits for a shell line is no such line itself.
+            f.write(f"did {s.replace('[SHELL]', '(SHELL)')}\n")
+            if s == PRE[0]:
+                f.write("[INIT] spawned name=desktop_shell pid 7\n")
+            if s in self.locks:
+                f.write("[SHELL] lock screen up\n")
+            if s == UNLOCK[1] and UNLOCK[2] not in self.fail:
+                f.write("[SHELL] lock screen: unlocked\n")
         if s in self.gone:
             if self.once:
                 self.gone.discard(s)
@@ -105,9 +112,33 @@ class Walk(unittest.TestCase):
                          {"a": ("pass", 1), "b": ("pass", 1), "c": ("pass", 1)})
         self.assertEqual(m.taken.count(PRE[0]), 1)
         self.assertEqual(m.boots, 1)
-        self.assertEqual(m.taken.count(BETWEEN[3]), 2, "the unlock comes before every row but the first")
+        self.assertEqual(m.taken.count(BETWEEN[0]), 2, "the Ctrl-C comes before every row but the first")
         self.assertTrue(os.path.isfile(os.path.join(self.out, "boot-1", "prelude.json")))
         self.assertTrue(os.path.isfile(os.path.join(self.out, "boot-1", "evidence.jsonl")))
+
+    def test_a_shared_prelude_ends_with_auto_lock_off_and_a_lone_row_has_none(self):
+        m = Machine(self.out)
+        self.run_walk(plan(rows("a", "b") + [lone("e", ["shot:e"])]), m)
+        self.assertEqual(m.taken.count(AUTO_LOCK_OFF[-3]), 1, "once, for the shared boot alone")
+        at = m.taken.index(PRE[-1])
+        self.assertEqual(m.taken[at + 1:at + 1 + len(AUTO_LOCK_OFF)], list(AUTO_LOCK_OFF))
+        boots = plan(rows("a") + [lone("e", ["shot:e"])])
+        self.assertEqual(prelude_steps(boots[1]), ("shot:e",))
+
+    def test_a_row_that_finds_the_lock_screen_says_so_and_the_rest_run(self):
+        m = Machine(self.out, locks={"type:a"})
+        recs = self.run_walk(plan(rows("a", "b", "c")), m)
+        self.assertEqual({k: v["status"] for k, v in recs.items()}, {"a": "pass", "b": "fail", "c": "pass"})
+        self.assertIn("found the lock screen up before its own steps", recs["b"]["reason"])
+        self.assertIn("unlocked it for the rows after", recs["b"]["reason"])
+        self.assertNotIn("type:b", m.taken, "nothing of the row is typed into the lock screen")
+        self.assertEqual(m.taken.count(UNLOCK[0]), 1)
+
+    def test_a_lock_the_passphrase_does_not_lift_is_said(self):
+        m = Machine(self.out, locks={"type:a"}, fail={UNLOCK[2]})
+        recs = self.run_walk(plan(rows("a", "b", "c")), m)
+        self.assertEqual({k: v["status"] for k, v in recs.items()}, {"a": "pass", "b": "fail", "c": "fail"})
+        self.assertIn("the passphrase did not unlock it", recs["c"]["reason"])
 
     def test_a_failing_row_leaves_the_rest_to_run(self):
         recs = self.run_walk(plan(rows("a", "b", "c")), Machine(self.out, fail={"type:b"}))
@@ -227,22 +258,22 @@ class Judged(Walk):
         self.assertEqual(summary([dict(recs["a"], judged=False)])[1], False, "a row not judged passes nothing")
         self.assertEqual(summary([])[1], False)
 
-    def test_a_row_whose_unlock_lost_the_machine_takes_the_next_boot(self):
-        m = Machine(self.out, gone={BETWEEN[1]}, once=True)
+    def test_a_row_whose_ctrl_c_lost_the_machine_takes_the_next_boot(self):
+        m = Machine(self.out, gone={BETWEEN[0]}, once=True)
         recs = self.run_walk(plan(rows("a", "b", "c")), m)
         self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()},
                          {"a": ("pass", 1), "b": ("pass", 2), "c": ("pass", 2)})
         self.assertEqual(m.taken.count("type:b"), 1)
 
-    def test_an_unlock_that_always_loses_the_machine_costs_a_boot_per_row(self):
-        m = Machine(self.out, gone={BETWEEN[1]})
+    def test_a_ctrl_c_that_always_loses_the_machine_costs_a_boot_per_row(self):
+        m = Machine(self.out, gone={BETWEEN[0]})
         recs = self.run_walk(plan(rows("a", "b", "c", "d")), m, retries=5)
         self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()},
                          {"a": ("pass", 1), "b": ("pass", 2), "c": ("pass", 3), "d": ("pass", 4)})
-        m = Machine(self.out, gone={BETWEEN[1]})
+        m = Machine(self.out, gone={BETWEEN[0]})
         recs = self.run_walk(plan(rows("e", "f", "g")), m, retries=1)
         self.assertEqual({k: v["status"] for k, v in recs.items()}, {"e": "pass", "f": "pass", "g": "skipped"})
-        self.assertIn("the unlock before it went wrong", recs["g"]["reason"])
+        self.assertIn("the Ctrl-C before it went wrong", recs["g"]["reason"])
 
 
 class Guest:
