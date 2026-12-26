@@ -40,7 +40,7 @@ target/nonos_musl/nonos-cc -O2 -o hello hello.c
 target/nonos_libcxx/nonos-c++ -std=c++23 -O2 -o app app.cc
 ```
 
-- **libc-test** links libc-test and the tests of NONOS into one runner that runs each test in its own thread, in batches resumed with `libc-test resume` ([`runner.c:52`](../../../userland/nonos_musl/test/runner.c#L52 "main"), [`Capsule.mk:8`](../../../userland/capsule_libc_test/Capsule.mk#L8 "libc-test resume")). Row O-R2 is open with a booted run of 343 tests, 305 passing; the rest are listed by name in the row. A later image, booted on 2026-12-16, passes 317 of 345 against 322 on Linux ([runtime suites booted](../../release/0.9.4/runtimes-booted.md#a-third-image-2026-12-16)).
+- **libc-test** links libc-test and the tests of NONOS into one runner that runs the tests in turn, a test that starts threads on a worker thread and the rest in the runner itself, in batches resumed with `libc-test resume` ([`runner.c:60`](../../../userland/nonos_musl/test/runner.c#L60 "main"), [`runner_worker.h:54`](../../../userland/nonos_musl/test/runner_worker.h#L54 "run"), [`Capsule.mk:8`](../../../userland/capsule_libc_test/Capsule.mk#L8 "libc-test resume")). Row O-R2 is open with a booted run of 343 tests, 305 passing; the rest are listed by name in the row. A later image, booted on 2026-12-16, passes 317 of 345 against 322 on Linux ([runtime suites booted](../../release/0.9.4/runtimes-booted.md#a-third-image-2026-12-16)).
 - **libcxx-test** links the std/containers tests of libc++ into one runner, the runner of libc-test ([`Capsule.mk:5`](../../../userland/capsule_libcxx_test/Capsule.mk#L5 "libcxx-test")). O-R3 is open: 1521 tests linked, not yet run booted.
 
 ### clang and ld.lld on NONOS

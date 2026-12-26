@@ -44,11 +44,13 @@ ports 0x60 to 0x64 and IRQ 1, and the aux record with device 0x0304 and IRQ 12
 for both by these ids (`PNP_DEVICE_PS2_KBD`,
 [`userland/capsule_driver_ps2_input/src/constants/pnp.rs:17-19`](../../../userland/capsule_driver_ps2_input/src/constants/pnp.rs#L17-L19 "PNP_DEVICE_PS2_KBD")). A record on
 every machine proves nothing. Before it starts, the driver claims the keyboard
-record, takes the port grant, empties the output buffer and gives the claim
-back, whatever it found (`controller_answers`,
-[`userland/capsule_driver_ps2_input/src/setup/probe.rs:31-42`](../../../userland/capsule_driver_ps2_input/src/setup/probe.rs#L31-L42 "controller_answers")). On a machine
-whose keyboard and pointer are USB or I2C the ports float, the buffer never
-empties, and the driver exits with status 2, `EXIT_ABSENT`, holding nothing
+record, takes the port grant, reads status and data while the output buffer
+stays full, up to 16 pairs, and gives the claim back, whatever it found. A
+buffer that empties, or one full of bytes other than 0xFF, is a controller;
+only every byte reading 0xFF is a floating bus, and the ports are looked at
+five times, 200 ms apart, before it is called absent (`controller_answers`,
+[`userland/capsule_driver_ps2_input/src/setup/probe.rs:60-70`](../../../userland/capsule_driver_ps2_input/src/setup/probe.rs#L60-L70 "controller_answers")). On a machine
+whose keyboard and pointer are USB or I2C the ports float, and the driver exits with status 2, `EXIT_ABSENT`, holding nothing
 (`_start`, [`userland/capsule_driver_ps2_input/src/main.rs:45-56`](../../../userland/capsule_driver_ps2_input/src/main.rs#L45-L56 "_start")).
 
 ## See also

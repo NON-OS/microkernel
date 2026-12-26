@@ -46,7 +46,7 @@ QEMU has no Apple machine, so each check plays iBoot: an ADT and boot arguments 
 | `make nonos-mk-apple-boot-object` | appends a checked kernel and the stage evidence to the stage, from public material only ([`mk/20-build.mk:1925`](../../mk/20-build.mk#L1925 "nonos-mk-apple-boot-object")) | none |
 | `apple-aic`, `high-ram`, `tera-ram` cells | the kernel finds an AIC3 by its generic name, and runs with RAM from 4 GiB and from 1 TiB ([aarch64](../architectures/aarch64-ci.md#what-ci-checks)) | `ci-boot-aarch64.yml` |
 
-Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI register, which QEMU lacks ([`check_apple_kernel.py:24`](../../scripts/check_apple_kernel.py#L24 "IPI")), so its check of the stage is not reached there and the record carried is a placeholder ([`mk/20-build.mk:2117`](../../mk/20-build.mk#L2117 "QEMU")).
+Under `nonos-mk-apple-kernel-check` the kernel stops at its first Apple IPI register, which QEMU lacks ([`check_apple_kernel.py:24`](../../scripts/check_apple_kernel.py#L24 "IPI")), so its check of the stage is not reached there and the record carried is a fixed line of text, not a signed record ([`mk/20-build.mk:2114`](../../mk/20-build.mk#L2114 "never reaches under QEMU")).
 
 ## Device runs
 

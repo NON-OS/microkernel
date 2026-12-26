@@ -8,7 +8,7 @@ Kernel setup is the screen between the checks of the loader and the start of the
 2. Setup opens by itself while no settings are saved, or when the saved ones are refused, and waits 10 seconds for a key ([`nonos-bootloader/src/setup/flow.rs:34`](../../nonos-bootloader/src/setup/flow.rs#L34 "OPEN_S")). Without one the boot goes on with the defaults, so a machine nobody is at always starts. A visit to the boot menu that only switched DMA protection does not count as saved settings.
 3. Later it opens when K is pressed in the boot menu or during the checks ([`nonos-bootloader/src/bootmenu/watch.rs:57`](../../nonos-bootloader/src/bootmenu/watch.rs#L57 "is_setup")). It then waits for the person.
 
-A boot that times out saves nothing, so setup opens again on the next one. A `dev-qemu` loader never opens it by itself and starts with the network on ([`nonos-bootloader/src/setup/choose.rs:89`](../../nonos-bootloader/src/setup/choose.rs#L89 "by_itself")).
+A boot that times out saves nothing, so setup opens again on the next one. A `dev-qemu` loader never opens it by itself ([`nonos-bootloader/src/setup/choose.rs:87`](../../nonos-bootloader/src/setup/choose.rs#L87 "by_itself")), and while no settings are saved it starts with the network on ([`nonos-bootloader/src/setup/start.rs:31-32`](../../nonos-bootloader/src/setup/start.rs#L31-L32 "NETWORK_ON")).
 
 ## Keys
 

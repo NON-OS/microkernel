@@ -28,7 +28,7 @@ The code behind [Boot modes](boot-modes.md) and [What each entry changes](boot-m
   - Recovery skips setup and opens a Terminal: `skips_setup`, [`src/userspace/init/spawn_plan/wizard_plan.rs:30-51`](../../src/userspace/init/spawn_plan/wizard_plan.rs#L30-L51 "skips_setup").
   - Install boots the Standard kernel: `BootIntent`, [`nonos-bootloader/src/menu/types/intent.rs:27-39`](../../nonos-bootloader/src/menu/types/intent.rs#L27-L39 "BootIntent"), and `resolve_action`, [`nonos-bootloader/src/entry/action.rs:22-45`](../../nonos-bootloader/src/entry/action.rs#L22-L45 "resolve_action").
   - Bit 11: `INSTALL_REQUESTED` and `handoff_flag`, [`nonos-bootloader/src/handoff/types/install.rs:72-76`](../../nonos-bootloader/src/handoff/types/install.rs#L72-L76 "handoff_flag").
-  - Setup starts on Install: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:103`](../../userland/capsule_setup_wizard/src/state.rs#L103 "mode_sel").
+  - On an install boot setup starts on Install: `install_boot` and `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:85-105`](../../userland/capsule_setup_wizard/src/state.rs#L85-L105 "mode_sel").
 - How the kernel learns the mode
   - The mode bits: `PROFILE_RECOVERY`, [`src/boot/handoff/types/constants.rs:58-61`](../../src/boot/handoff/types/constants.rs#L58-L61 "PROFILE_RECOVERY").
   - The reading order and the no-handoff default: `boot_profile`, [`src/boot/handoff/api/profile.rs:60-75`](../../src/boot/handoff/api/profile.rs#L60-L75 "boot_profile").

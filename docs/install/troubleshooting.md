@@ -34,7 +34,7 @@ log > boot-log.txt
 
 Not tested in this release.
 
-The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines of the kernel itself only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches` ([`userland/capsule_terminal/src/command/builtin/log.rs:50`](../../userland/capsule_terminal/src/command/builtin/log.rs#L50 "writeln")). If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
+The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines of the kernel itself only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps no copy of the console, so `log` shows at most the lines of the hardware census, which the kernel keeps whole apart from the console, and prints `log: no line matches` when there is nothing ([`userland/capsule_terminal/src/command/builtin/log.rs:48-53`](../../userland/capsule_terminal/src/command/builtin/log.rs#L48-L53 "no line matches")). If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
 
 To report a machine, follow [Reporting a machine](../hardware/report.md).
 

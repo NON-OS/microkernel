@@ -41,7 +41,7 @@ The loader tree cannot live in the loader, whose measurement would then depend o
 
 ## Who makes the trailers
 
-`nonos-stark-enroll` is the host tool that builds the trees and writes the trailers, the step called [enrollment](../overview/glossary-dma-pool.md#enrollment). It links `nonos-attest-path` with its `alloc` feature, `nonos-boot-measure`, and from the STARKs repository the prover `stark_proofs` with `fri8` and `parallel` and the verifier `nox_verify` ([`nonos-stark-enroll/Cargo.toml:22-25`](../../nonos-stark-enroll/Cargo.toml#L22-L25 "nox_verify")).
+`nonos-stark-enroll` is the host tool that builds the trees and writes the trailers, the step called [enrollment](../overview/glossary-dma-pool.md#enrollment). It links `nonos-attest-path` with its `alloc` feature, `nonos-boot-measure`, `nonos-proof-verify` to check every trailer again before it is written, from the STARKs repository at a pinned revision the verifier `nox_verify` and the format 8 AIR `air8` and engine `stark8` with `parallel`, and the format 7 aggregate engine from `stark-attest` with `parallel` ([`nonos-stark-enroll/Cargo.toml:20-30`](../../nonos-stark-enroll/Cargo.toml#L20-L30 "nox_verify")).
 
 | Verb | What it does |
 |---|---|
