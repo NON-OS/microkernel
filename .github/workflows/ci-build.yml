@@ -223,6 +223,10 @@ jobs:
               # differ (nonos-mk/capsule.mk, NONOS_CAPSULE_BINS).
               export NONOS_CAPSULE_BINS="$(nix build .#capsules --no-link --print-out-paths)"
               echo "NONOS_CAPSULE_BINS=${NONOS_CAPSULE_BINS}" >> "$GITHUB_ENV"
+              # Every capsule and Linux program that trust set no longer
+              # proves, all of them, where make would stop at the first.
+              python3 -m tools.nonos_seal.stale --enrolled --capsules "${NONOS_CAPSULE_BINS}" \
+                --sign "$(nix build .#host-tools --no-link --print-out-paths)/bin/capsule-sign"
               ;;
             *)
               echo "::error::unknown trust-mode '${NONOS_CI_TRUST_MODE}'"
