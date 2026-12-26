@@ -36,7 +36,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from nonos_preflight import store_groups  # noqa: E402
 
-ADDED = ["nonos-capsule-tide", "nonos-capsule-spawn-proof", "nonos-capsule-city", "nonos-capsule-records"]
+ADDED = ["nonos-capsule-tide", "nonos-capsule-spawn-proof", "nonos-capsule-city", "nonos-capsule-records",
+         "nonos-capsule-linux-box"]
 CAPSULE = re.compile(r"/nix/store/[a-z0-9]{32}-nonos-capsule-([^/\s]+)\.drv")
 DRV = re.compile(r'/nix/store/[a-z0-9]{32}-[^"\s/]+\.drv')
 
