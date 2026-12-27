@@ -180,6 +180,10 @@ fn submit(ctx: &mut Context) {
         release(ctx);
         return;
     }
+    if matches!(checked, Checked::Wrong { .. }) {
+        let line = crate::state::lock::words::REFUSED_LINE;
+        let _ = nonos_libc::slice::debug_held::debug_line_if_held(line);
+    }
     // Still locked: the note under the field says why, in the band.
     super::band::show(ctx);
 }

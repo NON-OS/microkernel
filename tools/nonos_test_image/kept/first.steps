@@ -1,11 +1,21 @@
 # The first start of the kept disk (kept = "first"): the installed disk
-# alone, on the TPM its volume key was sealed to. The install set no lock
-# passphrase, so the desktop comes up unlocked. The NONOS-TOOLS partition
-# the installer copied is told once at boot ([TOOLS] tools list), read from
-# the whole log. Settings turns auto-lock off (six Lefts take the default 5
-# minutes to never); then the Terminal keeps a file, which an amnesic boot
-# would refuse ([VFS] refused persist).
+# alone, on the TPM its volume key was sealed to. Install dropped the lock
+# passphrase of setup, so the installed system asks for one at its start
+# ([SHELL] lock passphrase: asked): a throwaway word, typed twice, which the
+# keyring keeps on this disk ([SHELL] lock passphrase: kept on disk) for the
+# second start to ask for. The NONOS-TOOLS partition the installer copied
+# is told once at boot ([TOOLS] tools list), read from the whole log.
+# Settings turns auto-lock off (six Lefts take the default 5 minutes to
+# never); then the Terminal keeps a file, which an amnesic boot would refuse
+# ([VFS] refused persist).
 until:name=desktop_shell:1800
+then:[SHELL] lock passphrase: asked:900
+type:keptlock1
+key:ret
+wait:2
+type:keptlock1
+key:ret
+then:[SHELL] lock passphrase: kept on disk:300
 wait:150
 desktop:120
 shot:desktop

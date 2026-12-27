@@ -64,7 +64,14 @@ pub const CHANGED: &[u8] = b"Lock screen passphrase saved";
 pub const KEPT_THIS_BOOT: &[u8] = b"Passphrase kept for this boot only, not on disk";
 
 /// On serial when the lock screen covers the outputs, and when the right
-/// passphrase lets it go, so a boot check sees the lock come and go. Neither
-/// says anything of what was typed.
+/// passphrase lets it go, so a boot check sees the lock come and go. None of
+/// these lines says anything of what was typed.
 pub const UP_LINE: &[u8] = b"[SHELL] lock screen up\n";
 pub const UNLOCKED_LINE: &[u8] = b"[SHELL] lock screen: unlocked\n";
+/// A wrong passphrase on the lock screen, said once the keyring answered.
+pub const REFUSED_LINE: &[u8] = b"[SHELL] lock screen: refused\n";
+/// The prompt that chooses a passphrase coming up, and the passphrase it
+/// chose kept on the disk or for this boot alone, as the toast says.
+pub const ASKED_LINE: &[u8] = b"[SHELL] lock passphrase: asked\n";
+pub const KEPT_LINE: &[u8] = b"[SHELL] lock passphrase: kept on disk\n";
+pub const BOOT_ONLY_LINE: &[u8] = b"[SHELL] lock passphrase: kept for this boot only\n";

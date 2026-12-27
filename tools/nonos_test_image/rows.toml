@@ -556,8 +556,11 @@ why = "its suite is too large to share a kernel: with it the loader refuses the 
 
 # The kept disk: made by the installer from the sealed stick, then started
 # twice, each a boot of its own in turn, on the machine the walk gives the
-# stage (nonos_test_image.KEPT_MACHINE). The second start proves the first
-# was kept: its file, its auto-lock setting and the toolchains.
+# stage (nonos_test_image.KEPT_MACHINE). The first start chooses the lock
+# passphrase the installed system asks for, kept on the disk. The second
+# starts locked: a wrong passphrase is refused, the right one lets it in, the
+# login of an installed disk; and it proves the first was kept: its file, its
+# auto-lock setting and the toolchains.
 [[row]]
 id = "kept-install"
 steps = "tools/nonos_test_image/kept/install.steps"
@@ -568,10 +571,14 @@ pass = ["line:[INSTALL] done: wrote ", "none:[INSTALL] failed", "none:[PANIC]"]
 id = "kept-first"
 steps = "tools/nonos_test_image/kept/first.steps"
 kept = "first"
-pass = ["line:[SETTINGS] auto-lock never", "none:[VFS] refused persist", "none:[PANIC]"]
+pass = ["line:[SHELL] lock passphrase: asked", "line:[SHELL] lock passphrase: kept on disk",
+        "none:[SHELL] lock passphrase: kept for this boot only", "line:[SETTINGS] auto-lock never",
+        "none:[VFS] refused persist", "none:[PANIC]"]
 
 [[row]]
 id = "second-start"
 steps = "tools/nonos_test_image/kept/second.steps"
 kept = "second"
-pass = ["line:[KEPT-FILE] keptmark1", "regex:\\[KEPT-TOOLS\\] [1-9][0-9]*", "line:[SETTINGS] auto-lock after 1 min", "none:[PANIC]"]
+pass = ["line:[SHELL] lock screen up", "line:[SHELL] lock screen: refused", "most:1:[SHELL] lock screen: refused",
+        "line:[SHELL] lock screen: unlocked", "none:[SHELL] lock passphrase: asked",
+        "line:[KEPT-FILE] keptmark1", "regex:\\[KEPT-TOOLS\\] [1-9][0-9]*", "line:[SETTINGS] auto-lock after 1 min", "none:[PANIC]"]

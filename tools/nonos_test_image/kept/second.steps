@@ -1,10 +1,21 @@
 # The second start of the kept disk (kept = "second"): the same disk and TPM
-# again. It proves the first start was kept: the file it wrote, read by
+# again. It starts locked, on the passphrase the first start kept: a wrong
+# one is refused ([SHELL] lock screen: refused) after its slow hash, about
+# 30 s, and the screen stays locked; the right one lets the desktop in.
+# Then it proves the first start was kept: the file it wrote, read by
 # CPython, whose print is on serial; the toolchains under /toolchains and the
 # [TOOLS] line of this boot; and the auto-lock setting, by one step Right in
 # Settings, which says auto-lock after 1 min only from never (6 from the
 # default 5), then Left again to never.
 until:name=desktop_shell:1800
+then:[SHELL] lock screen up:900
+type:keptwrong1
+key:ret
+then:[SHELL] lock screen: refused:300
+shot:refused
+type:keptlock1
+key:ret
+then:[SHELL] lock screen: unlocked:300
 wait:150
 desktop:120
 shot:desktop
