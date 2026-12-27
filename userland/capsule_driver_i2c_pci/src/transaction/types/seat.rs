@@ -75,6 +75,21 @@ impl Seats {
         self.at(pid).is_some()
     }
 
+    /// How many clients sit here.
+    pub fn clients(&self) -> usize {
+        self.list.iter().filter(|s| s.pid != 0).count()
+    }
+
+    /// What `pid` would reach here, seated as `sit` would seat it, without
+    /// seating it.
+    pub fn peek(&self, pid: u32, open: Reach) -> Reach {
+        let mut seats = *self;
+        match seats.sit(pid) {
+            Some(_) => seats.reach(pid, open),
+            None => Reach::default(),
+        }
+    }
+
     /// What `pid` may reach: the device it holds, or else the open reach
     /// without every device another client holds. Nothing without a seat.
     pub fn reach(&self, pid: u32, open: Reach) -> Reach {

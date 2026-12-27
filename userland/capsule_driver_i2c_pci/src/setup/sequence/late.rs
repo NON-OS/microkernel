@@ -14,23 +14,50 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A controller that came up before the firmware declared any touchpad
-//! (capsule_acpi had not published its records yet) is bound once a
-//! declaration naming it appears, as setup binds one: the address, the
-//! reach and the doorbell the declaration gives.
+//! A controller that came up before the firmware declared any device
+//! (capsule_acpi had not published its records yet). Once the declarations
+//! are no longer empty, it is bound as setup binds one if a declaration
+//! names it, and is otherwise given the reach setup's last resort gives;
+//! every other controller they name is brought up beside it, as setup
+//! brings them up, up to `MAX_BUSES`. The wait ends then, whatever came up.
+
+use alloc::vec::Vec;
 
 use super::bind::bind;
+use super::order::{also_named, declared};
+use super::others::bring_up_named;
 use crate::discover::{find_touchpad_addrs, AcpiTouchpad, Found, MAX_TARGETS};
 use crate::driver::Driver;
+use crate::server::route::MAX_BUSES;
 use crate::transaction::Presence;
 
-/// `driver`, bound now if a declaration names `dev`; and whether it was.
-pub fn bind_late(driver: Driver, dev: &Found) -> (Driver, bool) {
+/// `buses`, whose first still waits for a declaration, as the declarations
+/// now stand among `cands`; true once there were any and the wait ended.
+pub fn bind_late(buses: &mut Vec<Driver>, cands: &[Found]) -> bool {
     let mut buf = [AcpiTouchpad::default(); MAX_TARGETS];
     let t = find_touchpad_addrs(&mut buf);
     let targets: &[AcpiTouchpad] = &buf[..t];
-    let Some(tg) = targets.iter().find(|tg| tg.names(dev)) else { return (driver, false) };
-    let mut bound = bind(driver, dev, tg, Presence::Absent, targets);
-    bound.declared_none = false;
-    (bound, true)
+    if targets.is_empty() || buses.is_empty() {
+        return false;
+    }
+    let driver = buses.remove(0);
+    let dev = cands.iter().find(|d| d.device_id == driver.device_id).copied().unwrap_or_default();
+    let mut first = match targets.iter().find(|tg| tg.names(&dev)) {
+        Some(tg) => bind(driver, &dev, tg, Presence::Absent, targets),
+        None => {
+            let mut driver = driver;
+            driver.fallback = declared(&dev, targets);
+            driver.reach.set(driver.fallback);
+            driver
+        }
+    };
+    first.declared_none = false;
+    buses.insert(0, first);
+    for i in also_named(cands, targets, buses[0].device_id) {
+        if buses.len() == MAX_BUSES {
+            break;
+        }
+        buses.extend(bring_up_named(&cands[i], targets));
+    }
+    true
 }

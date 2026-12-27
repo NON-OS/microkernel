@@ -50,3 +50,14 @@ pub fn probe_order(cands: &[Found], targets: &[AcpiTouchpad]) -> ([usize; MAX_CO
 pub fn standard_mode(dev: &Found, targets: &[AcpiTouchpad]) -> bool {
     targets.iter().any(|tg| tg.may_be_on(dev) && tg.wants_standard_mode())
 }
+
+/// The controllers other than `taken` that a declared device with an address
+/// names, in discovery order.
+pub fn also_named<'a>(
+    cands: &'a [Found],
+    targets: &'a [AcpiTouchpad],
+    taken: u64,
+) -> impl Iterator<Item = usize> + 'a {
+    let named = move |d: &Found| targets.iter().any(|t| t.addressed() && t.names(d));
+    (0..cands.len()).filter(move |&i| cands[i].device_id != taken && named(&cands[i]))
+}

@@ -31,7 +31,12 @@ use crate::transaction::{BusState, Reach, Seats};
 /// to `bound_addr`, the one address a client may then reach; zero means
 /// setup bound no declared device and nothing is in reach.
 pub fn driver(clock_hz: u32, bound_addr: u8) -> Result<Driver, &'static str> {
-    let regs = Regs::new(0, 0x1000);
+    driver_at(0, clock_hz, bound_addr)
+}
+
+/// The same, run against the core attached at the window `base`.
+pub fn driver_at(base: u64, clock_hz: u32, bound_addr: u8) -> Result<Driver, &'static str> {
+    let regs = Regs::new(base, 0x1000);
     // Claimed, the controller's own record shows where its window is.
     let claimed = |_| Some(LPSS_PHYS);
     let (setup, init) = brought_up(&Found { clock_hz, ..controller() }, claimed, regs, false)?;

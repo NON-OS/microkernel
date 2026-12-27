@@ -18,6 +18,7 @@ mod bring_up_one;
 mod brought_up;
 mod late;
 mod order;
+mod others;
 mod probe_pass;
 mod run;
 mod say;

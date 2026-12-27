@@ -14,13 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use alloc::vec::Vec;
+
 use super::bind::bind;
 use super::bring_up_one::bring_up_one;
-use super::order::{declared, standard_mode};
+use super::order::{also_named, declared, standard_mode};
+use super::others::bring_up_named;
 use super::probe_pass::find_descriptor;
 use super::say::say_unreached;
 use crate::discover::{find_touchpad_addrs, AcpiTouchpad, Found, MAX_TARGETS};
 use crate::driver::Driver;
+use crate::server::route::MAX_BUSES;
 use crate::transaction::Presence;
 
 /// One bring-up attempt over the controllers discovery found. Every
@@ -29,13 +33,28 @@ use crate::transaction::Presence;
 /// attempt can claim them again. An address the firmware did not declare is
 /// only ever read, one byte, on a controller a declaration with no address
 /// names (sweep.rs), and is in a client's reach only if it answered there.
-pub fn run(cands: &[Found]) -> Result<Driver, &'static str> {
+pub fn run(cands: &[Found]) -> Result<Vec<Driver>, &'static str> {
     if cands.is_empty() {
         return Err("i2c-pci: controller not found");
     }
     let mut buf = [AcpiTouchpad::default(); MAX_TARGETS];
     let t = find_touchpad_addrs(&mut buf);
     let targets: &[AcpiTouchpad] = &buf[..t];
+    let mut buses = Vec::with_capacity(MAX_BUSES);
+    buses.push(first(cands, targets)?);
+    // Every other controller a declared device names is served too: a
+    // keyboard on its own controller beside the touchpad's.
+    for i in also_named(cands, targets, buses[0].device_id) {
+        if buses.len() == MAX_BUSES {
+            break;
+        }
+        buses.extend(bring_up_named(&cands[i], targets));
+    }
+    Ok(buses)
+}
+
+/// The first controller, bound as the one controller always was.
+fn first(cands: &[Found], targets: &[AcpiTouchpad]) -> Result<Driver, &'static str> {
     let weak = match find_descriptor(cands, targets) {
         Ok(driver) => return Ok(driver),
         Err(weak) => weak,

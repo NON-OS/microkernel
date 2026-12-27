@@ -18,27 +18,27 @@ interrupt, and a warning when the pad uses 10-bit addressing, which NONOS does
 not support (`report`, [`src/hardware/broker/acpi_i2c/report.rs:32-74`](../../../src/hardware/broker/acpi_i2c/report.rs#L32-L74 "report")).
 
 `driver.i2c_pci0` then picks the controller and the reach (`run`,
-[`userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:32-71`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs#L32-L71 "run")):
+[`userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:36-91`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs#L36-L91 "run")):
 
 1. Controllers that a declared touchpad names are tried first (`probe_order`,
    [`userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:33-49`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs#L33-L49 "probe_order")).
 2. On each, every declared 7-bit address is asked for its HID descriptor, at the
    declared register, then 0x0001 and 0x0020 (`probe_hid`,
    [`userland/capsule_driver_i2c_pci/src/transaction/engine/probe_hid.rs:43`](../../../userland/capsule_driver_i2c_pci/src/transaction/engine/probe_hid.rs#L43 "probe_hid")).
-   The first controller whose bus returns one is kept, with that address alone
-   in reach.
+   The first controller whose bus returns one is kept, with that address in
+   reach and each other declared there that returns its descriptor too.
 3. Failing that, a controller where a declared device only acknowledged, then
    the controller the firmware named, then the first that comes up. Until a
    device returns its descriptor, every pad declared on that controller, or on
    none, stays in reach, so the pad multi-SKU firmware declares second is
    reachable once it wakes; an address declared twice carries the register of
    the declaration bound, which `OP_ACPI_HID` answers (`settle`,
-   [`userland/capsule_driver_i2c_pci/src/setup/sequence/settle.rs:49-74`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/settle.rs#L49-L74 "settle")). On
+   [`userland/capsule_driver_i2c_pci/src/setup/sequence/settle.rs:55-92`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/settle.rs#L55-L92 "settle")). On
    the last resort, the first controller that comes up when none the firmware
    named does, nothing is bound and every declared address is in reach,
    whichever controller its declaration names (`declared`,
    [`userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:26-28`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs#L26-L28 "declared");
-   `userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:65-68`). The
+   [`userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:85-86`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs#L85-L86 "declared")). The
    first time a client then writes exactly the HID descriptor register declared
    for one of those addresses and reads a valid HID descriptor back
    (wHIDDescLength 30, bcdVersion 1.00) through `OP_TRANSFER`, that client
@@ -47,7 +47,7 @@ not support (`report`, [`src/hardware/broker/acpi_i2c/report.rs:32-74`](../../..
    [`userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:35-40`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs#L35-L40 "answered")).
    Each client has a seat of its own on the bus, so a touchpad driver and a
    keyboard driver never reach each other's device (`reach`,
-   [`userland/capsule_driver_i2c_pci/src/transaction/types/seat.rs:80`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/seat.rs#L80 "reach")).
+   [`userland/capsule_driver_i2c_pci/src/transaction/types/seat.rs:95`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/seat.rs#L95 "reach")).
    A device the HID driver will not drive, a sensor hub, it gives back with
    `OP_REFUSE_HID`: that address leaves the reach for the session, and the
    devices declared on the controller at the bind that are left come back in
@@ -60,6 +60,14 @@ not support (`report`, [`src/hardware/broker/acpi_i2c/report.rs:32-74`](../../..
    evaluates `_CRS` for the pad, the sweep goes: [a pad with no
    address](i2c-hid-sweep.md).
 5. With nothing declared, nothing on the bus is probed and nothing is in reach.
+6. Every other controller that a declared device with an address names is
+   brought up and bound the same way, up to four in all (`also_named`,
+   [`userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs:56`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/order.rs#L56 "also_named")).
+   A client's requests go to the bus it sits on while it reaches something
+   there, else to the bus where it would reach a device, the one with the
+   fewest clients first, so a touchpad and a keyboard on two controllers are
+   each driven on their own (`bus_for`,
+   [`userland/capsule_driver_i2c_pci/src/server/route.rs:31`](../../../userland/capsule_driver_i2c_pci/src/server/route.rs#L31 "bus_for")).
 
 The bus runs in fast mode unless a device on it declared a lower speed
 (`standard_mode`,

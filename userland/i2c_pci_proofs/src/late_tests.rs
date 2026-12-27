@@ -1,7 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! A controller that came up before the firmware declared any touchpad
-//! reads the declarations again, further apart each time, and binds the pad
-//! once one names it; a machine with none costs a read a minute at most.
+//! reads the declarations again, further apart each time; once there are
+//! any it is bound, or given the last resort's reach, the other controllers
+//! they name come up beside it, and the wait ends. A machine with none costs
+//! a read a minute at most.
 
 use crate::late_rule::{late_rest_ms, LATE_REST_MAX_MS};
 
@@ -35,12 +37,36 @@ fn only_a_controller_with_no_declaration_at_all_waits_for_one() {
 
 #[test]
 fn a_late_declaration_binds_as_setup_does_and_ends_the_wait() {
-    let named = LATE.find("targets.iter().find(|tg| tg.names(dev))").expect("names this one");
-    let bound = LATE.find("bind(driver, dev, tg, Presence::Absent, targets)").expect("bound");
-    assert!(named < bound && LATE[bound..].contains("bound.declared_none = false;"));
-    let asked = RUNNER.find("if driver.declared_none && due.expired() {").expect("asked");
-    let late = RUNNER.find("crate::setup::bind_late(driver, &dev);").expect("bound late");
+    let none = LATE
+        .find("if targets.is_empty() || buses.is_empty() {\n        return false;")
+        .expect("waits");
+    let named =
+        LATE.find("match targets.iter().find(|tg| tg.names(&dev)) {").expect("names this one");
+    let bound =
+        LATE.find("Some(tg) => bind(driver, &dev, tg, Presence::Absent, targets),").expect("bound");
+    let resort = LATE.find("driver.fallback = declared(&dev, targets);\n            driver.reach.set(driver.fallback);").expect("the last resort's reach");
+    let ended = LATE.find("first.declared_none = false;").expect("the wait ends");
+    assert!(none < named && named < bound && bound < resort && resort < ended);
+    let asked = RUNNER
+        .find("if buses.first().is_some_and(|d| d.declared_none) && due.expired() {")
+        .expect("asked");
+    let late = RUNNER
+        .find("let ended = crate::setup::bind_late(&mut buses, &cands);")
+        .expect("bound late");
     let rest = RUNNER.rfind("due = Deadline::after_ms(late_rest_ms(asks));").expect("rested");
     let served = RUNNER.find("ipc_recv_from(SERVICE_INBOX").unwrap();
     assert!(asked < late && late < rest && rest < served, "before each receive");
+}
+
+#[test]
+fn every_other_named_controller_comes_up_late_as_at_setup_up_to_the_bound() {
+    let ended = LATE.find("buses.insert(0, first);").expect("the first, bound or given its reach");
+    let others =
+        LATE.find("for i in also_named(cands, targets, buses[0].device_id) {").expect("the others");
+    let full = LATE.find("if buses.len() == MAX_BUSES {\n            break;").expect("bounded");
+    let up = LATE.find("buses.extend(bring_up_named(&cands[i], targets));").expect("as setup does");
+    assert!(ended < others && others < full && full < up);
+    // Setup brings the others up by the same call, to the same bound.
+    assert!(RUN.contains("buses.extend(bring_up_named(&cands[i], targets));"));
+    assert!(RUN.contains("if buses.len() == MAX_BUSES {"));
 }
