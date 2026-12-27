@@ -62,8 +62,8 @@ class DevProbe(unittest.TestCase):
 
     def test_the_call_moved_off_the_cc_test_line_is_refused(self):
         self.assertTrue(calls.call_problems(self.build(('"$MUSL" --dev', '"$MUSL"'))))
-        clang = '"$B/bin/clang" "$MUSL" >'
-        moved = self.build(('"$MUSL" --dev', '"$MUSL"'), (clang, '"$B/bin/clang" "$MUSL" --dev >'))
+        moved = self.build(('"$MUSL" --dev', '"$MUSL"'))
+        moved[rules.BUILD] += 'bash "$CHECK" program x86_64 "$B/bin/clang" "$MUSL" --dev > "$OUT/clang.native"\n'
         self.assertEqual(len(calls.dev_calls(moved)), 1)
         self.assertTrue(calls.call_problems(moved))
         twice = self.build(('"$MUSL" --dev >', '"$MUSL" --dev --dev >'))

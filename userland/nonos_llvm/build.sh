@@ -7,8 +7,8 @@
 # the x86_64 NONOS user target: static PIEs on the NONOS C library and
 # libc++ of userland/nonos_libcxx, with the X86 and AArch64 back ends, the
 # clang resource headers and the driver config, laid out as carry.sh makes
-# it; then cc-test, which carries that layout and runs clang and ld.lld of
-# this build in its own process (cc/, README.md).
+# it (toolchain.sh); then cc-test, which carries that layout and runs clang
+# and ld.lld of this build in its own process (cc/, README.md).
 #
 #   userland/nonos_llvm/build.sh [out-dir]     (default target/nonos_llvm)
 #
@@ -18,11 +18,14 @@
 # pinned files are fetched (default target/src-cache), JOBS bounds the
 # compiles. NONOS_RT names the compiler-rt builtins the toolchain carries,
 # found as nonos-cc finds them.
+# NONOS_LLVM_TOOLCHAIN names a toolchain toolchain.sh made, on the same C
+# library and libc++: cc-test is built against it, and nothing of it again.
+# Without it, the toolchain is OUT/toolchain, made first when it is not whole.
 # NONOS_LLVM_PROOF=1 builds only what proves the recipe: the configuration
 # to a build.ninja, LLVMSupport and the objects of the driver patch and of
 # cc-test, each held to nonos-native-check; nothing is linked or carried.
-# Output: $OUT/llvm (the carried toolchain), $OUT/bin/cc-test and
-# $OUT/sizes.txt, each stripped program against the image bound.
+# Output: $OUT/bin/cc-test and $OUT/sizes.txt, each stripped program
+# against the image bound; the carried toolchain is in the toolchain, llvm/.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -37,21 +40,15 @@ CACHE="${NONOS_SRC_CACHE:-$ROOT/target/src-cache}"
 CHECK="$ROOT/tools/nonos-native-check"
 py() { (cd "$ROOT/tools" && python3 -m "$@"); }
 
-# The pinned tarball held to its sha256 and unpacked without its tests,
-# then the driver patch, once per unpacked tree.
-SRC="$(py nonos_llvm llvm "$CACHE" "$OUT")"
-if [ ! -f "$SRC/.nonos-patched" ]; then
-	for p in "$HERE"/patches/*.patch; do patch -d "$SRC" -p1 -f -F 0 < "$p" > /dev/null; done
-	touch "$SRC/.nonos-patched"
-fi
-bash "$HERE/host.sh" "$SRC" "$OUT/host"
-B="$OUT/build"
+SRC="$(bash "$HERE/source.sh" "$CACHE" "$OUT")"
 PACK="$OUT/cc-test.pack"
-bash "$HERE/cross.sh" "$SRC" "$B" "$OUT/host" "$MUSL" "$CXX" "$PACK"
 nj() { ninja -C "$B" ${JOBS:+-j"$JOBS"} "$@" >> "$B/build.log" 2>&1 || { tail -40 "$B/build.log"; fail "ninja $*"; }; }
-: > "$B/build.log"
 
 if [ -n "${NONOS_LLVM_PROOF:-}" ]; then
+	bash "$HERE/host.sh" "$SRC" "$OUT/host"
+	B="$OUT/build"
+	bash "$HERE/cross.sh" "$SRC" "$B" "$OUT/host" "$MUSL" "$CXX" "$PACK"
+	: > "$B/build.log"
 	# Objects alone: ninja would build every library a target links before
 	# any of its objects, so each object is compiled by its own command
 	# once the generated headers are there.
@@ -68,13 +65,29 @@ if [ -n "${NONOS_LLVM_PROOF:-}" ]; then
 	exit 0
 fi
 
-nj clang lld clang-resource-headers
-# Every archive of the build and both programs: no object traps by itself,
-# and each program is a static PIE of the NONOS C library alone.
-bash "$CHECK" objects x86_64 "$B"/lib/*.a || fail "an archive traps by itself"
-bash "$CHECK" program x86_64 "$B/bin/clang" "$MUSL" > "$OUT/clang.native" || fail "clang is not native"
-bash "$CHECK" program x86_64 "$B/bin/lld" "$MUSL" > "$OUT/lld.native" || fail "lld is not native"
-bash "$HERE/carry.sh" "$B" "$MUSL" "$CXX" "$OUT/llvm"
+TC="${NONOS_LLVM_TOOLCHAIN:-}"
+if [ -z "$TC" ]; then
+	TC="$OUT/toolchain"
+	[ -f "$TC/whole" ] || NONOS_LLVM_TOOLCHAIN="$TC" bash "$HERE/toolchain.sh" "$OUT"
+fi
+[ -f "$TC/whole" ] || fail "no whole toolchain in $TC: run userland/nonos_llvm/toolchain.sh"
+[ "$(cat "$TC/whole")" = "$(printf '%s\n%s' "$MUSL" "$CXX")" ] \
+	|| fail "the toolchain in $TC is built on another C library or libc++ than $MUSL and $CXX"
+
+# The configuration of the cross build again, now with cc-test, and what
+# the toolchain built put in place: the generated headers at their paths
+# and every archive. ninja would first build every archive cc-test links,
+# so each object of cc-test is compiled by the command the configuration
+# gives it, and the program linked by its own.
+B="$OUT/cc-build"
+bash "$HERE/cross.sh" "$SRC" "$B" "$TC/host" "$MUSL" "$CXX" "$PACK"
+: > "$B/build.log"
+cp -R "$TC/gen/." "$B/"
+chmod -R u+w "$B"
+mkdir -p "$B/lib"
+for a in "$TC"/lib/*.a; do ln -sf "$a" "$B/lib/"; done
+step() { (cd "$B" && eval "$(ninja -t commands "$1" | tail -n 1)") >> "$B/build.log" 2>&1 \
+	|| { tail -40 "$B/build.log"; fail "$1 was not built"; }; }
 
 # cc-test: the pack of the carried layout, the amalgamation, the test files
 # and the libraries testfixture links (sqlite/build.sh, whose
@@ -83,15 +96,20 @@ bash "$HERE/carry.sh" "$B" "$MUSL" "$CXX" "$OUT/llvm"
 # probe it links (--dev, the one in the tree).
 py nonos_llvm sqlite "$CACHE" "$OUT/sqlite" > /dev/null
 NONOS_MUSL="$MUSL" NONOS_SRC_CACHE="$CACHE" bash "$HERE/sqlite/build.sh" "$OUT/sqlite-suite" nonos
-py nonos_llvm.pack "$PACK" --carried "$OUT/llvm" --sources "$OUT/sqlite" --test "$HERE/test" \
+py nonos_llvm.pack "$PACK" --carried "$TC/llvm" --sources "$OUT/sqlite" --test "$HERE/test" \
 	--sqlite "$OUT/sqlite-suite"
-nj cc-test
+OBJS=()
+while IFS= read -r o; do OBJS+=("$o"); done < <(ninja -C "$B" -t query bin/cc-test \
+	| awk '/^    [^| ]/ && $1 ~ /\/cc-test\.dir\/.*\.o$/ {print $1}')
+[ ${#OBJS[@]} -gt 0 ] || fail "no object of cc-test in $B/build.ninja"
+for o in "${OBJS[@]}"; do mkdir -p "$B/$(dirname "$o")" && step "$o"; done
+step bin/cc-test
 bash "$CHECK" program x86_64 "$B/bin/cc-test" "$MUSL" --dev > "$OUT/cc-test.native" || fail "cc-test is not native"
 mkdir -p "$OUT/bin"
 llvm-strip -o "$OUT/bin/cc-test" "$B/bin/cc-test"
 rc=0
-py nonos_llvm size "$ROOT" clang="$OUT/llvm/bin/clang" ld.lld="$OUT/llvm/bin/ld.lld" \
+py nonos_llvm size "$ROOT" clang="$TC/llvm/bin/clang" ld.lld="$TC/llvm/bin/ld.lld" \
 	cc-test="$OUT/bin/cc-test" > "$OUT/sizes.txt" || rc=$?
 [ "$rc" = 0 ] || [ "$rc" = 3 ] || fail "sizes not measured"
-cat "$OUT/sizes.txt" "$OUT/clang.native" "$OUT/lld.native" "$OUT/cc-test.native"
+cat "$OUT/sizes.txt" "$TC/clang.native" "$TC/lld.native" "$OUT/cc-test.native"
 [ "$rc" = 0 ] || echo "nonos_llvm: over the image bound: no call loads these (adr/0006)"
