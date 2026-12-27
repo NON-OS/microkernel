@@ -80,18 +80,18 @@ let
   # A shell repository of the tree, so the checks that ask git which files are
   # tracked get a real answer instead of an empty list.
   gitTree = ''
-    # git permits a macro attribute ([attr] ...) only in a top-level
-    # .gitattributes; one in a subdirectory is rejected -- a warning in older
-    # git, a hard error from git 2.55 on. The vendored pqclean tree ships such
-    # a macro (third_party/pqclean/.gitattributes), so neutralize any [attr]
-    # line in a third_party/ .gitattributes in this throwaway working copy,
-    # or the git add below fails. The committed files are untouched; the
-    # pqclean pin check reads the HEAD of this copy and undoes the same edit before
-    # it hashes .gitattributes (nonos-ci/check-pqclean-pin.sh). third_party is
-    # already out of scope for our whitespace gates.
+    # git takes a macro attribute ([attr] ...) only in a top-level
+    # .gitattributes, and from 2.55 on fails on one below it, as the vendored
+    # pqclean tree has (third_party/pqclean/.gitattributes): the line is taken
+    # out in this throwaway copy, and the committed file is untouched. The
+    # pqclean pin check reads the HEAD of this copy and undoes the same edit
+    # before it hashes .gitattributes (nonos-ci/check-pqclean-pin.sh). The add
+    # is forced, so the copy holds the committed files a .gitignore names too,
+    # as .cargo is; no file git does not hold is in the source of a check, so
+    # nothing else comes with them.
     find third_party -name .gitattributes -type f \
       -exec sed -i 's/^\[attr\]/# [attr]/' {} + 2>/dev/null || true
-    git init -q . && git add -A && git -c user.name=nix -c user.email=nix@localhost commit -q -m tree
+    git init -q . && git add -A -f && git -c user.name=nix -c user.email=nix@localhost commit -q -m tree
   '';
 
   # Every proof crate passes clippy with -D warnings over all its targets,
