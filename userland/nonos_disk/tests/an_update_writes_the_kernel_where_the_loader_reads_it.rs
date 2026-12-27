@@ -42,13 +42,15 @@ const LOADER: &str = include_str!("../../../nonos-bootloader/src/loader/file/loa
 fn tried() -> Vec<String> {
     let body = LOADER.split("fn load_kernel_binary").nth(1).expect("the loader's kernel search");
     let body = body.split("\n}\n").next().unwrap_or(body);
-    let mut paths = Vec::new();
-    for part in body.split("load_file_from_esp(").skip(1) {
-        let lit = part.split("cstr16!(\"").nth(1).and_then(|s| s.split("\")").next());
-        let lit = lit.expect("a path literal in each load");
-        paths.push(lit.replace("\\\\", "/"));
-    }
-    paths
+    assert_eq!(
+        body.matches("load_file_from_esp(").count(),
+        1,
+        "one load, of each path in the list"
+    );
+    let literals = body.split("cstr16!(\"").skip(1);
+    literals
+        .map(|part| part.split("\")").next().expect("a closed path literal").replace("\\\\", "/"))
+        .collect()
 }
 
 #[test]
