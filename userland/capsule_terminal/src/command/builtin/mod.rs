@@ -40,6 +40,7 @@ mod help_unknown;
 pub(crate) mod help_usage;
 pub mod history_cmd;
 pub mod jobs;
+pub mod language;
 pub mod log;
 pub mod log_lines;
 pub mod market;

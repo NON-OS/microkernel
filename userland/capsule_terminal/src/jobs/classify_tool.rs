@@ -17,8 +17,9 @@
 //! Running a tool as a job: one staged in the vfs store, or one baked in.
 
 use crate::command::builtin::nox::install;
-use crate::command::builtin::tool;
+use crate::command::builtin::{language, market, tool};
 use crate::command::dispatch::hears_end_of_input;
+use crate::command::output::Output;
 use crate::jobs::stdin_queue::StdinQueue;
 use crate::jobs::tty;
 use crate::jobs::work::JobWork;
@@ -63,6 +64,35 @@ pub(super) fn tool_job(state: &mut State, args: &[&[u8]]) -> Verdict {
             }
             None => Verdict::Handled,
         },
-        _ => Verdict::Instant,
+        name => match language::of(name) {
+            Some((listing, program)) => language_job(state, args, listing, program),
+            None => Verdict::Instant,
+        },
+    }
+}
+
+/*
+ * A word of a language (language.rs): its listing installed, the program runs
+ * in the Linux personality as `linux` would run it; not installed, the
+ * market's install of it starts, from the install medium first, and the
+ * word is typed again once it is in.
+ */
+fn language_job(state: &mut State, args: &[&[u8]], listing: &[u8], program: &[u8]) -> Verdict {
+    use nonos_market_proto::Stage;
+    if Stage::of(nonos_libc::mk_app_install_status(listing)) != Stage::Installed {
+        let mut out = Output::new(&mut state.scrollback);
+        out.writeln(&language::installing(args[0], listing));
+        market::run(&mut out, &[b"market", b"install", listing]);
+        state.last_status = 1;
+        return Verdict::Handled;
+    }
+    let argv = language::argv(program, &args[1..]);
+    match tool::prepare(state, &argv, tty::streams(false, false)) {
+        Some((pid, boxed)) => {
+            let stdin = StdinQueue::new(hears_end_of_input(b"linux"));
+            let boxed = boxed.map(alloc::boxed::Box::new);
+            Verdict::Job(JobWork::ExternalStage { pid, stdin, capture: None, boxed })
+        }
+        None => Verdict::Handled,
     }
 }
