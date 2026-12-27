@@ -31,12 +31,13 @@ const SERVICE_INBOX: u64 = 0;
 
 /// Wait on the inbox until the next pass is due (drive/pace.rs), make that
 /// pass, then serve what came. A driver with nothing left to drive leaves
-/// with EXIT_ABSENT, as one with no controller does (main.rs).
+/// with EXIT_ABSENT, as one with no controller does (lib.rs), unless it
+/// found a keyboard it cannot read: it stays to say so when asked.
 pub fn run(mut state: State) -> ! {
     let mut rx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     let mut tx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     loop {
-        if state.done {
+        if state.may_leave() {
             mk_exit(EXIT_ABSENT);
         }
         let wait = state.pace.inbox_wait_ms(now_ms());

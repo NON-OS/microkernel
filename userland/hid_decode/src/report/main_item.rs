@@ -45,6 +45,7 @@ impl Walk {
                 if self.depth == 0 {
                     self.app = self.l.usage(0);
                     self.apps = self.apps.saturating_add(1);
+                    self.layout.keyboard |= KEYBOARD_APPS.contains(&self.app);
                 }
                 self.depth += 1;
                 Ok(())

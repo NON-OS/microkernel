@@ -167,3 +167,34 @@ fn hostile_descriptors_and_reports_through_the_keys_path_stay_bounded() {
     }
     assert!(driven > 0, "no hostile descriptor reached the keys path");
 }
+
+/// A keyboard whose keys come as a bitmap, a bit for each of 104 keys:
+/// this system reads keys as slots, so it is found and cannot be driven.
+const BITMAP_KEYBOARD: &[u8] = &[
+    0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7, 0x15, 0x00, 0x25, 0x01,
+    0x75, 0x01, 0x95, 0x08, 0x81, 0x02, 0x19, 0x00, 0x29, 0x67, 0x95, 0x68, 0x81, 0x02, 0xC0,
+];
+
+#[test]
+fn a_keyboard_whose_keys_cannot_be_read_is_kept_to_be_told_of() {
+    choose_layout(None);
+    let device = HidOverI2c::new(PAD, BITMAP_KEYBOARD.to_vec(), 2 + 14, 0x04F3, 0x0002);
+    let _r = rig_with(device, Some((PAD, HID_DESC_REG)));
+    let state = setup::run().expect("setup");
+    assert!(!state.found() && state.keys.is_none(), "a bitmap keyboard was driven");
+    assert!(state.undriven_keyboard, "the keyboard was not noted");
+    assert_eq!(state.keyboard_bits(), 0b10);
+    assert!(!state.may_leave(), "the driver would leave with nobody told");
+}
+
+#[test]
+fn a_driven_keyboard_is_told_as_driven_and_a_sensor_hub_as_nothing() {
+    let (_r, state) = bound();
+    assert_eq!(state.keyboard_bits(), 0b01);
+    let hub = [0x06, 0x00, 0xFF, 0x09, 0x01, 0xA1, 0x01, 0x75, 0x08, 0x95, 0x02, 0x81, 0x02, 0xC0];
+    let _r2 =
+        rig_with(HidOverI2c::new(PAD, hub.to_vec(), 4, 0x04F3, 0x0003), Some((PAD, HID_DESC_REG)));
+    let s = setup::run().expect("setup");
+    assert_eq!(s.keyboard_bits(), 0, "a sensor hub was told as a keyboard");
+    assert!(!s.undriven_keyboard);
+}

@@ -753,7 +753,7 @@
   "service_endpoint": "service:4794:app.setup_wizard",
   "reply_endpoint": "reply:4795:endpoint.app.setup_wizard.reply",
   "instance_endpoints": "",
-  "ipc_peers": "app.* clipboard compositor desktop_shell driver.ax88179_0 driver.cdc_ecm0 driver.cdc_ncm0 driver.e1000_0 driver.e1000e_0 driver.igb_0 driver.igc_0 driver.iwlwifi0 driver.ixgbe_0 driver.mt7921e0 driver.netvsc0 driver.pcnet0 driver.ps2_kbd0 driver.rndis0 driver.rtl8139_0 driver.rtl8153_0 driver.rtl8169_0 driver.rtl8821ce0 driver.rtl8822ce0 driver.rtl8852be0 driver.tulip0 driver.usb_hid0 driver.virtio_net0 driver.virtio_net1 driver.vmxnet3_0 input_router keyring net.dns net.sockets policy power vfs_pool wm",
+  "ipc_peers": "app.* clipboard compositor desktop_shell driver.ax88179_0 driver.cdc_ecm0 driver.cdc_ncm0 driver.e1000_0 driver.e1000e_0 driver.i2c_hid0 driver.igb_0 driver.igc_0 driver.iwlwifi0 driver.ixgbe_0 driver.mt7921e0 driver.netvsc0 driver.pcnet0 driver.ps2_kbd0 driver.rndis0 driver.rtl8139_0 driver.rtl8153_0 driver.rtl8169_0 driver.rtl8821ce0 driver.rtl8822ce0 driver.rtl8852be0 driver.tulip0 driver.usb_hid0 driver.virtio_net0 driver.virtio_net1 driver.vmxnet3_0 input_router keyring net.dns net.sockets policy power vfs_pool wm",
   "required_caps": "0x18001879",
   "optional_caps": "0x100",
   "caps_ceiling": "0x18001979",
