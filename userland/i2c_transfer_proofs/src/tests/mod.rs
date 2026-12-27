@@ -55,6 +55,7 @@ mod refuse_wire_tests;
 mod remap_tests;
 mod reread_tests;
 mod retained_tests;
+mod seat_wire_tests;
 mod settle_tests;
 mod sweep_neighbour_tests;
 mod sweep_scope_tests;

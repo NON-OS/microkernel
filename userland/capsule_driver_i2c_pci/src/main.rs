@@ -5,6 +5,7 @@ extern crate alloc;
 
 use nonos_libc::{heap_init, mk_exit};
 
+mod clients;
 mod constants;
 mod discover;
 mod driver;

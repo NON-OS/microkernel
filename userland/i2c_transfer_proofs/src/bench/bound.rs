@@ -25,7 +25,7 @@ use crate::discover::Found;
 use crate::driver::Driver;
 use crate::regs::Regs;
 use crate::setup::brought_up::brought_up;
-use crate::transaction::{BusState, Reach};
+use crate::transaction::{BusState, Reach, Seats};
 
 /// Run the shipping bring-up against the attached core and bind the result
 /// to `bound_addr`, the one address a client may then reach; zero means
@@ -56,7 +56,7 @@ pub fn driver(clock_hz: u32, bound_addr: u8) -> Result<Driver, &'static str> {
         reach: Cell::new(Reach::declared([(bound_addr, 0x0001)])),
         fallback: Reach::declared([(bound_addr, 0x0001)]),
         refused: Cell::new(Reach::default()),
-        acpi_hid_asks: Cell::new(0),
+        seats: Cell::new(Seats::default()),
         bus: Cell::new(BusState::Ready),
         doorbell: None,
         declared_none: false,

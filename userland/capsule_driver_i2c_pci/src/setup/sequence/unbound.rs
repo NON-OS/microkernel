@@ -24,7 +24,7 @@ use crate::discover::Found;
 use crate::driver::Driver;
 use crate::init::{BusSetup, InitState};
 use crate::regs::Regs;
-use crate::transaction::{BusState, Reach};
+use crate::transaction::{BusState, Reach, Seats};
 
 /// The driver of `dev`, claimed at `claim_epoch`, its window mapped as
 /// grant `mmio_grant` and reached through `regs`, brought up by `setup` to
@@ -58,7 +58,7 @@ pub(super) fn unbound(
         reach: Cell::new(Reach::default()),
         fallback: Reach::default(),
         refused: Cell::new(Reach::default()),
-        acpi_hid_asks: Cell::new(0),
+        seats: Cell::new(Seats::default()),
         bus: Cell::new(BusState::Ready),
         doorbell: None,
         declared_none: false,

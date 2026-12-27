@@ -39,7 +39,7 @@ use crate::server::respond;
 static RANG: AtomicBool = AtomicBool::new(false);
 
 pub fn handle(driver: &Driver, sender_pid: u32, req: &Request, out: &mut [u8]) {
-    let ours = driver.reach.get().allows(driver.bound_addr);
+    let ours = driver.reach_for(sender_pid).allows(driver.bound_addr);
     let (present, fired) = match driver.doorbell.as_ref().filter(|_| ours).and_then(look) {
         Some(rang) => (1u32, u32::from(rang)),
         None => (0u32, 0u32),

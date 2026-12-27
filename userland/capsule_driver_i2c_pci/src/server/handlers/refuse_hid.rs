@@ -22,10 +22,11 @@ use crate::protocol::{Request, E_INVAL, E_OK};
 use crate::server::respond;
 
 /// Take the one address in `body` out of reach for the session, and fall
-/// back to the devices declared on the controller that are left. An address
-/// not in reach changes nothing and is refused.
+/// back to the devices declared on the controller that are left; the client
+/// lets go of it. An address not in the client's reach changes nothing and
+/// is refused.
 pub fn handle(driver: &Driver, sender_pid: u32, req: &Request, body: &[u8], out: &mut [u8]) {
-    let reach = driver.reach.get();
+    let reach = driver.reach_for(sender_pid);
     let Some((&addr, reg)) =
         body.first().filter(|_| body.len() == 1).and_then(|a| Some((a, reach.desc_reg(*a)?)))
     else {
@@ -35,5 +36,8 @@ pub fn handle(driver: &Driver, sender_pid: u32, req: &Request, body: &[u8], out:
     let refused = driver.refused.get().with(addr, reg);
     driver.refused.set(refused);
     driver.reach.set(driver.fallback.without(&refused));
+    let mut seats = driver.seats.get();
+    seats.let_go(sender_pid);
+    driver.seats.set(seats);
     let _ = respond::send(sender_pid, req, E_OK, &[], out);
 }

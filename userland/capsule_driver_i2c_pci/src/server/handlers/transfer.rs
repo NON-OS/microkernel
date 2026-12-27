@@ -4,8 +4,9 @@ use crate::server::respond;
 use crate::transaction::{transfer, TransferError, TransferRequest, TransferResult};
 
 pub fn handle(driver: &Driver, sender_pid: u32, req: &Request, body: &[u8], out: &mut [u8]) {
-    // Only the devices setup put in reach (transaction/types/reach.rs).
-    let reach = driver.reach.get();
+    // Only the devices setup put in reach and no other client holds
+    // (transaction/types/seat.rs).
+    let reach = driver.reach_for(sender_pid);
     let Some((addr, flags, write, read_len)) = parse(body).filter(|p| reach.allows(p.0)) else {
         let _ = respond::send(sender_pid, req, E_INVAL, &[], out);
         return;
@@ -16,7 +17,9 @@ pub fn handle(driver: &Driver, sender_pid: u32, req: &Request, body: &[u8], out:
     match transfer(driver, tr, &mut result) {
         Ok(()) => {
             let read = &result.read[..result.read_len];
-            driver.reach.set(reach.after_read(addr, write, read));
+            let mut seats = driver.seats.get();
+            seats.after_read(sender_pid, driver.reach.get(), addr, write, read);
+            driver.seats.set(seats);
             reply_ok(sender_pid, req, read, result.abort_source, out)
         }
         Err(e) => {

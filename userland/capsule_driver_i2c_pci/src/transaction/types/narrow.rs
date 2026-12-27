@@ -18,8 +18,8 @@
 //! made while the pad slept leaves every pad declared on the controller in
 //! reach (setup/sequence/settle.rs). The first time a client writes exactly
 //! the HID descriptor register declared for an address in reach and reads
-//! a valid HID descriptor back, that address alone stays in reach until the
-//! client refuses it (refuse.rs). Nothing else narrows it.
+//! a valid HID descriptor back, that address alone stays in that client's
+//! reach (seat.rs) until it refuses it (refuse.rs). Nothing else narrows it.
 
 use super::reach::Reach;
 
@@ -28,16 +28,14 @@ const DESC_LEN: u16 = 30;
 const BCD_1_00: u16 = 0x0100;
 
 impl Reach {
-    /// The reach once a client wrote `write` to `addr` and read `read`
-    /// back: `addr` alone when `write` was its declared HID descriptor
-    /// register and `read` begins as an HID descriptor; else unchanged.
-    pub fn after_read(self, addr: u8, write: &[u8], read: &[u8]) -> Reach {
-        let Some(reg) = self.desc_reg(addr) else { return self };
+    /// The device a client read the HID descriptor of, when it wrote
+    /// `write` to `addr` in reach and read `read` back: `write` was the
+    /// declared HID descriptor register of `addr` and `read` begins as an
+    /// HID descriptor.
+    pub fn answered(&self, addr: u8, write: &[u8], read: &[u8]) -> Option<(u8, u16)> {
+        let reg = self.desc_reg(addr)?;
         let half = |at: usize| read.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
-        if write == reg.to_le_bytes() && half(0) == Some(DESC_LEN) && half(2) == Some(BCD_1_00) {
-            Reach::declared([(addr, reg)])
-        } else {
-            self
-        }
+        let valid = half(0) == Some(DESC_LEN) && half(2) == Some(BCD_1_00);
+        (write == reg.to_le_bytes() && valid).then_some((addr, reg))
     }
 }

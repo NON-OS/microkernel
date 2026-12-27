@@ -32,6 +32,17 @@ pub const EXPANDER: u8 = 0x20;
 /// The errno the handler answers a transfer to `addr` that writes `write`,
 /// then reads `read_len` bytes after a repeated START.
 pub fn transfer_errno(driver: &Driver, addr: u8, write: &[u8], read_len: u16) -> i32 {
+    transfer_errno_from(driver, 42, addr, write, read_len)
+}
+
+/// `transfer_errno`, sent by the client process `pid`.
+pub fn transfer_errno_from(
+    driver: &Driver,
+    pid: u32,
+    addr: u8,
+    write: &[u8],
+    read_len: u16,
+) -> i32 {
     let mut body = vec![addr, 0];
     body.extend((write.len() as u16).to_le_bytes());
     body.extend(read_len.to_le_bytes());
@@ -39,7 +50,7 @@ pub fn transfer_errno(driver: &Driver, addr: u8, write: &[u8], read_len: u16) ->
     body.extend_from_slice(write);
     let req = Request { op: OP_TRANSFER, request_id: 7 };
     let mut out = [0u8; IPC_PAYLOAD_MAX];
-    transfer::handle(driver, 42, &req, &body, &mut out);
+    transfer::handle(driver, pid, &req, &body, &mut out);
     let (_, bytes) = take_reply().expect("the handler replied");
     let (_, payload) = parse(&bytes).expect("reply header parses");
     i32::from_le_bytes(payload[0..4].try_into().expect("errno"))

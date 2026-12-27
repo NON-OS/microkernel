@@ -29,6 +29,28 @@ type Handler = Box<dyn FnMut(&[u8], &mut [u8]) -> i64>;
 
 thread_local! {
     static SERVICE: RefCell<Option<Handler>> = const { RefCell::new(None) };
+    static OWNERS: RefCell<Vec<(&'static [u8], u32)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// The registry's owners of the endpoints named here, until dropped.
+pub struct Owned;
+
+impl Drop for Owned {
+    fn drop(&mut self) {
+        OWNERS.with(|o| o.borrow_mut().clear());
+    }
+}
+
+/// Have the registry name `pid` as the owner of the endpoint `name`, as a
+/// process that registered it does; a later call for the same name replaces
+/// it, as a restarted process does.
+pub fn own(name: &'static [u8], pid: u32) -> Owned {
+    OWNERS.with(|o| {
+        let mut o = o.borrow_mut();
+        o.retain(|(n, _)| *n != name);
+        o.push((name, pid));
+    });
+    Owned
 }
 
 /// Unregisters the service when dropped, so a later test on the same thread
@@ -49,8 +71,20 @@ pub fn serve(handler: impl FnMut(&[u8], &mut [u8]) -> i64 + 'static) -> Served {
 }
 
 pub fn mk_service_lookup(name: *const u8, name_len: usize, port: *mut u32, pid: *mut u32) -> i64 {
-    let registered = SERVICE.with(|s| s.borrow().is_some());
-    if raw::bytes(name, name_len) != SERVICE_NAME || !registered {
+    let asked = raw::bytes(name, name_len);
+    let owner = OWNERS.with(|o| o.borrow().iter().find(|(n, _)| *n == asked).map(|e| e.1));
+    if let Some(owner) = owner {
+        if !port.is_null() {
+            raw::store(port, 0);
+        }
+        if !pid.is_null() {
+            raw::store(pid, owner);
+        }
+        return 0;
+    }
+    // Asked from inside the service itself, it is registered.
+    let registered = SERVICE.with(|s| s.try_borrow().map_or(true, |s| s.is_some()));
+    if asked != SERVICE_NAME || !registered {
         return -1;
     }
     raw::store(port, SERVICE_PORT);

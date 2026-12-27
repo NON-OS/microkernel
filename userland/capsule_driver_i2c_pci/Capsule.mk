@@ -23,7 +23,9 @@ CAPSULE_REQUIRED_CAPS    := 0x38018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/i2c_pci_capsule
 
-CAPSULE_IPC_PEERS        := driver.gpio0 net.dns net.sockets power vfs_pool
+# The HID drivers are named only to ask the registry which pid owns each
+# (src/clients.rs); their endpoints are held to setup, so nothing is sent.
+CAPSULE_IPC_PEERS        := driver.gpio0 driver.i2c_hid0 driver.i2c_hid1 net.dns net.sockets power vfs_pool
 CAPSULE_LABEL            := Intel I2C bus
 CAPSULE_SUMMARY          := The Intel laptop bus that touchpads sit on.
 include nonos-mk/capsule.mk

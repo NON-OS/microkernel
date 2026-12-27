@@ -63,7 +63,8 @@ fn an_ask_after_the_reach_narrowed_names_the_pad_alone() {
     let asks = Cell::new(0);
     assert_eq!(wide.named(&asks), Some((0x15, DESC)));
     let descriptor = [30, 0, 0x00, 0x01];
-    let narrowed = wide.after_read(0x2C, &0x0020u16.to_le_bytes(), &descriptor);
+    let held = wide.answered(0x2C, &0x0020u16.to_le_bytes(), &descriptor).expect("answered");
+    let narrowed = Reach::declared([held]);
     assert_eq!(named(&narrowed, &asks, 5), [Some(0x2C); 5]);
     assert_eq!(narrowed.named(&asks), Some((0x2C, 0x0020)), "named with its own register");
 }

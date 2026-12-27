@@ -41,10 +41,13 @@ not support (`report`, [`src/hardware/broker/acpi_i2c/report.rs:32-74`](../../..
    `userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs:65-68`). The
    first time a client then writes exactly the HID descriptor register declared
    for one of those addresses and reads a valid HID descriptor back
-   (wHIDDescLength 30, bcdVersion 1.00) through `OP_TRANSFER`, the reach becomes
-   that address alone; a read never widens it
-   (`after_read`,
-   [`userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:34-43`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs#L34-L43 "after_read")).
+   (wHIDDescLength 30, bcdVersion 1.00) through `OP_TRANSFER`, that client
+   holds that address alone; a read never widens its reach
+   (`answered`,
+   [`userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:35-40`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs#L35-L40 "answered")).
+   Each client has a seat of its own on the bus, so a touchpad driver and a
+   keyboard driver never reach each other's device (`reach`,
+   [`userland/capsule_driver_i2c_pci/src/transaction/types/seat.rs:80`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/seat.rs#L80 "reach")).
    A device the HID driver will not drive, a sensor hub, it gives back with
    `OP_REFUSE_HID`: that address leaves the reach for the session, and the
    devices declared on the controller at the bind that are left come back in
