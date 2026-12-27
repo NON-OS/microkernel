@@ -1,0 +1,24 @@
+name: devcontainer-fresh
+
+# Once a week, the devcontainer build with no project cache: every derivation
+# the flake does not find on cache.nixos.org is built inside the container,
+# as on the machine of a contributor who has never built NONOS. On each push
+# ci-build.yml runs the same build reading the project cache.
+
+on:
+  schedule:
+    - cron: "37 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devcontainer-fresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fresh:
+    uses: ./.github/workflows/ci-devcontainer.yml
+    with:
+      cache: false
