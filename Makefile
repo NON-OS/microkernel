@@ -129,6 +129,7 @@ check:
 
 ## Build: enroll, sign and pack the build into a bootable image, with the release keys
 seal:
+	@$(NEED) seal
 	$(NIX) run .#seal -- $(if $(PROFILE),--profile $(PROFILE)) $(SEAL_ARGS)
 
 # Every boot attaches a software TPM, so the loader measures what it starts.
