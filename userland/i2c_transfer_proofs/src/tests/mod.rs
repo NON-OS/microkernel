@@ -51,6 +51,7 @@ mod read_tests;
 mod record_fields_tests;
 mod records;
 mod recover_tests;
+mod refuse_wire_tests;
 mod remap_tests;
 mod reread_tests;
 mod retained_tests;

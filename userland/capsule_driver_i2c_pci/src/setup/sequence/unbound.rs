@@ -56,6 +56,8 @@ pub(super) fn unbound(
         bound_pin: 0,
         bound_info: 0,
         reach: Cell::new(Reach::default()),
+        fallback: Reach::default(),
+        refused: Cell::new(Reach::default()),
         acpi_hid_asks: Cell::new(0),
         bus: Cell::new(BusState::Ready),
         doorbell: None,

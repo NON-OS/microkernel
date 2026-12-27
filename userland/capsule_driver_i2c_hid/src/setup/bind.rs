@@ -23,14 +23,16 @@ use super::say::{say, say_retrying};
 use crate::drive::configure;
 use crate::hid::{input_len, input_register, parse_mouse_layout, parse_report_descriptor};
 use crate::hid::{sleep, wake, Multitouch, Surface, HID_DESC_LEN};
+use crate::i2c_client::refuse_hid;
 use crate::keys::Interface;
 use crate::state::State;
 
 /// Bind the device whose HID descriptor was just read at `addr`: wake it,
 /// read its report descriptor, and drive it when that declares a touch pad,
 /// a touch screen, a relative mouse or keys. Anything else (a sensor hub)
-/// is put back to sleep and released: its reports are never read as input,
-/// and the driver leaves.
+/// is put back to sleep and given back to the controller: its reports are
+/// never read as input, and the driver goes on to the next device declared
+/// on the bus, or leaves when the controller will not take it back.
 pub(super) fn bind(state: &mut State, addr: u8) {
     state.addr = addr;
     state.input_register = input_register(&state.descriptor);
@@ -53,8 +55,12 @@ pub(super) fn bind(state: &mut State, addr: u8) {
     let pointer = touchpad || screen || state.mouse_layout.is_relative_mouse();
     if !pointer && state.keys.is_none() {
         let _ = sleep(state.i2c_port, addr, &state.descriptor);
+        // Given back, it leaves the controller's reach, and the next ask
+        // names another device declared on the bus, if there is one.
+        let given_back = refuse_hid(state.i2c_port, addr);
         say("driver.i2c_hid: the HID-over-I2C device found is no touchpad, touchscreen, mouse or keyboard (a sensor hub); left asleep, not driven\n");
-        state.done = true;
+        state.addr = 0;
+        state.done = !given_back;
         return;
     }
     state.descriptor_len = HID_DESC_LEN;

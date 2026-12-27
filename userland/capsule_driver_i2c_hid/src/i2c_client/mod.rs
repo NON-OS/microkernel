@@ -18,6 +18,7 @@ mod acpi_hid;
 pub mod budget;
 mod doorbell;
 pub mod gate;
+mod refuse;
 mod seq;
 mod service;
 pub mod transfer;
@@ -25,5 +26,6 @@ mod wire;
 
 pub use acpi_hid::query_acpi_hid;
 pub use doorbell::query_doorbell;
+pub use refuse::refuse_hid;
 pub use service::resolve;
 pub use transfer::write_read;

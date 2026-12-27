@@ -25,7 +25,8 @@
 //! names each of them in turn (named.rs in transaction/types); the first
 //! time a client reads a valid HID descriptor from one of them through
 //! OP_TRANSFER, at its declared register, the reach narrows to that address
-//! for the rest of the session (narrow.rs there). An address declared twice
+//! (narrow.rs there), until the client refuses it and the reach falls back
+//! to the devices declared here that are left (refuse.rs). An address declared twice
 //! carries the bound declaration's register, the one OP_ACPI_HID names.
 
 use core::iter::once;
@@ -41,6 +42,10 @@ pub struct Settled {
     /// The device answered setup's probe.
     pub by_probe: bool,
     pub reach: Reach,
+    /// The devices declared on this controller, the bound one first: what
+    /// the reach falls back to once the client refuses one (refuse.rs in
+    /// transaction/types).
+    pub fallback: Reach,
 }
 
 /// Settle a bind of `driver`, the controller `dev`, to the declared device
@@ -53,22 +58,25 @@ pub fn settle(
     found: Presence,
     targets: &[AcpiTouchpad],
 ) -> Settled {
+    let here = targets.iter().filter(|t| t.may_be_on(dev));
+    let declared = here.filter(|t| t.addressed()).map(|t| (t.addr, t.desc_reg));
     if let Presence::HidDescriptor(reg) = found {
         return Settled {
             addr: tg.addr,
             desc_reg: reg,
             by_probe: true,
             reach: Reach::declared([(tg.addr, reg)]),
+            fallback: Reach::declared(once((tg.addr, reg)).chain(declared)),
         };
     }
     let swept = sweep(driver, dev, targets);
     let addr = if tg.addressed() { tg.addr } else { swept.map_or(0, |(a, _)| a) };
-    let here = targets.iter().filter(|t| t.may_be_on(dev));
-    let declared = here.filter(|t| t.addressed()).map(|t| (t.addr, t.desc_reg));
+    let reach = Reach::declared(once((addr, tg.desc_reg)).chain(declared).chain(swept));
     Settled {
         addr,
         desc_reg: tg.desc_reg,
         by_probe: found == Presence::Acked || (!tg.addressed() && addr != 0),
-        reach: Reach::declared(once((addr, tg.desc_reg)).chain(declared).chain(swept)),
+        reach,
+        fallback: reach,
     }
 }

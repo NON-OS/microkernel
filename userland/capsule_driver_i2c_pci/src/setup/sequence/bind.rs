@@ -38,6 +38,7 @@ pub(super) fn bind(
     driver.bound_desc_reg = settled.desc_reg;
     (driver.bound_pin, driver.bound_info) = (tg.gpio_pin, tg.info);
     driver.reach.set(settled.reach);
+    driver.fallback = settled.fallback;
     driver.doorbell = doorbell(driver.device_id, tg);
     say_bound(&driver, Some(tg));
     driver

@@ -34,9 +34,13 @@ every declared address is in reach (`declared` in
 `src/setup/sequence/order.rs`). The first time the client then writes exactly
 the HID descriptor register declared for one of those addresses and reads a
 valid HID descriptor back (wHIDDescLength 30, bcdVersion 1.00) through
-`OP_TRANSFER`, the reach becomes that address alone for the rest of the session
-(`src/transaction/types/narrow.rs`). Nothing else narrows it, and nothing widens
-it again.
+`OP_TRANSFER`, the reach becomes that address alone
+(`src/transaction/types/narrow.rs`). Nothing else narrows it. When the client
+will not drive a device in reach it says so with `OP_REFUSE_HID`: that address
+leaves the reach for the rest of the session, and the reach falls back to the
+devices declared on the controller at the bind that are left, so another device
+on the same bus is still named; it never holds an address the bind did not keep
+(`src/transaction/types/refuse.rs`).
 
 ## Authority
 

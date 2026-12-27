@@ -3,6 +3,7 @@ pub mod controller;
 pub mod doorbell;
 pub mod health;
 pub mod probe;
+pub mod refuse_hid;
 pub mod snapshot;
 pub mod timing;
 pub mod transfer;

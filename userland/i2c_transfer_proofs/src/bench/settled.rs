@@ -51,6 +51,7 @@ pub fn settled_on(
     let s = settle(&d, dev, tg, found, targets);
     (d.bound_addr, d.bound_desc_reg, d.bound_by_probe) = (s.addr, s.desc_reg, s.by_probe);
     d.reach.set(s.reach);
+    d.fallback = s.fallback;
     Ok(d)
 }
 

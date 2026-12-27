@@ -18,8 +18,8 @@
 //! made while the pad slept leaves every pad declared on the controller in
 //! reach (setup/sequence/settle.rs). The first time a client writes exactly
 //! the HID descriptor register declared for an address in reach and reads
-//! a valid HID descriptor back, that address alone stays in reach for the
-//! rest of the session. Nothing else narrows it, and nothing widens it.
+//! a valid HID descriptor back, that address alone stays in reach until the
+//! client refuses it (refuse.rs). Nothing else narrows it.
 
 use super::reach::Reach;
 

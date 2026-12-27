@@ -42,9 +42,14 @@ not support (`report`, [`src/hardware/broker/acpi_i2c/report.rs:32-74`](../../..
    first time a client then writes exactly the HID descriptor register declared
    for one of those addresses and reads a valid HID descriptor back
    (wHIDDescLength 30, bcdVersion 1.00) through `OP_TRANSFER`, the reach becomes
-   that address alone for the rest of the session; it never widens again
+   that address alone; a read never widens it
    (`after_read`,
    [`userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs:34-43`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/narrow.rs#L34-L43 "after_read")).
+   A device the HID driver will not drive, a sensor hub, it gives back with
+   `OP_REFUSE_HID`: that address leaves the reach for the session, and the
+   devices declared on the controller at the bind that are left come back in
+   reach, so a touchpad beside it is still named (`without`,
+   [`userland/capsule_driver_i2c_pci/src/transaction/types/refuse.rs:28`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/refuse.rs#L28 "without")).
 4. A declaration with address 0, as the Intel reference firmware writes its
    TPD0, names its controller and nothing else. There, and only there, the
    sweep reads 0x15, 0x2C and 0x10, those three alone, one byte each, and binds
