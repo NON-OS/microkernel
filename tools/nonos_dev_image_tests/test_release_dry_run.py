@@ -162,6 +162,12 @@ class DryRun(unittest.TestCase):
         self.sh.out[("git", "status")] = "?? .keys/nonos_trust_anchor_ed25519.seed\n"
         self.assertIn(".keys/nonos_trust_anchor_ed25519.seed", self.why("no private key in the checkout"))
 
+    def test_the_published_key_manifest_is_no_private_key(self):
+        self.sh.out[("git", "status")] = " M nonos-data/trust/keys/key-manifest.json\n"
+        self.assertNotIn("no private key in the checkout", dict(self.run_()[1]))
+        self.sh.out[("git", "status")] = "?? nonos-data/trust/keys/key-manifest.seed\n"
+        self.assertIn("key-manifest.seed", self.why("no private key in the checkout"))
+
     def test_a_failing_preflight_is_missing_and_a_pending_grant_is_noted(self):
         self.sh.out[(Path(sys.executable).name, "tools")] = ""
         self.sh.fail[Path(sys.executable).name] = 1
