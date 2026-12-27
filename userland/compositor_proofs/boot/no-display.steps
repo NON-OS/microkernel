@@ -1,5 +1,6 @@
-# A machine with no display at all, on one CPU and 256 MiB: no display
-# device of any kind (the gpu=none lane), so the firmware has no Graphics
+# A machine with no display at all, on one CPU and the least memory the
+# image boots in (the test-image stamp's figure, rounded up to 64 MiB): no
+# display device of any kind (the gpu=none lane), so the firmware has no Graphics
 # Output Protocol and the loader hands over no framebuffer. Boot goes on
 # without it: the kernel says why there is no framebuffer, once
 # (src/kernel_core/init/framebuffer/no_fb.rs), the disk and the network
