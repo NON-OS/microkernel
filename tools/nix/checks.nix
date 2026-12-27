@@ -752,5 +752,10 @@ let
     };
 
   releaseChecks = import ./release-checks.nix { inherit pkgs lib pins src capsules config image artifacts; };
+  # The builds only an image reached before (image-checks.nix).
+  imageChecks = import ./image-checks.nix { inherit lib config capsules image; };
+  others = proofChecks // cargoChecks // profileChecks // staticChecks // driftChecks // reproChecks // releaseChecks;
 in
-proofChecks // cargoChecks // profileChecks // staticChecks // driftChecks // reproChecks // releaseChecks
+assert lib.assertMsg (builtins.intersectAttrs imageChecks others == { })
+  "image-checks.nix names a check another set of checks already has: ${toString (builtins.attrNames (builtins.intersectAttrs imageChecks others))}";
+others // imageChecks

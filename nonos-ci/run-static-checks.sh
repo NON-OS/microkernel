@@ -6406,6 +6406,16 @@ else
 fi
 unset stamp_out
 
+# The builds only an image reached are flake checks, each weighed by the
+# shard plan (tools/nix/image-checks.nix, nonos-ci/test_image_checks.py).
+if imgc_out="$(python3 -m unittest -q nonos-ci/test_image_checks.py 2>&1)"; then
+    note ok "the builds only an image reached are flake checks, each in the shard plan"
+else
+    printf '%s\n' "${imgc_out}" >&2
+    fail_with "image-checks: a build only an image reaches is no flake check, or the shard plan does not weigh it"
+fi
+unset imgc_out
+
 echo
 echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"
 # sed reads all of the output of the sort, so sort never dies of SIGPIPE under pipefail.

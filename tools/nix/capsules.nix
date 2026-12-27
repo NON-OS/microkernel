@@ -1077,7 +1077,7 @@ let
   withDev = builtins.filter (e: (devFeatures.${e.slug} or "") != "") catalogue;
 in
 {
-  inherit catalogue rustStd mkRustStd rt sysroot upstream bySlug goNonos goStdTests goStdSet;
+  inherit catalogue rustStd mkRustStd rt sysroot upstream bySlug goNonos goStdTests goStdSet withDev;
   # The sources these builds fetch by a pin of their own rather than
   # tools/nix/sources.txt, for the bill of materials (sbom.nix).
   pinnedSources = lib.mapAttrs' (v: p: lib.nameValuePair cpythonSources.${v} p) cpythonPins // {
