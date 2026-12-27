@@ -25,7 +25,7 @@ use nonos_app_skeleton::{EventOutcome, KEY_ENTER, KEY_ESC};
 use super::memory::Memory;
 use super::state::{Line, Mark, Stage, Step, Work};
 use super::window::Prove;
-use super::{paint, registry};
+use super::{floor, registry};
 
 impl Prove {
     pub fn new(memory: Memory) -> Self {
@@ -37,7 +37,7 @@ impl Prove {
     pub(super) fn start(&mut self) {
         self.log.clear();
         self.work = Work::default();
-        let (held, text) = paint::memory_line(self.memory);
+        let (held, text) = floor::memory_line(self.memory);
         self.log.push(Line { mark: if held { Mark::Ok } else { Mark::No }, text });
         self.stage = Stage::Refused;
         if !held {

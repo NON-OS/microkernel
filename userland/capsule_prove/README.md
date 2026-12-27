@@ -24,8 +24,9 @@ The steps, in order:
  (`src/app/memory.rs`). The machine must have `HEAP_MIB + SPARE_MIB` (3072 MiB) free, as
  `MkProcStat` header reports it. The prover peaks near 2.6 GB. Below that floor the window
  says so and asks the TPM for nothing.
-2. **The request.** The window reads `/prove.request` and shows the verifier and the window.
- Nothing more happens until the person presses Enter.
+2. **The request.** The window reads `/prove.request` and shows the verifier and the window,
+ and that a proof needs about 3 GB of free memory (`src/app/floor.rs`). Nothing more happens
+ until the person presses Enter.
 3. **The registry.** The window reads `/registry.transcript`, gets the EK public area
  (P-256 first, then RSA 2048) and runs `enrolled`. That function recomputes the registry, holds
  its root to the one in the request, and finds this device by `ek_id`. The transcript and the
@@ -39,6 +40,22 @@ The steps, in order:
  against the statement read back. What is saved is exactly what was checked.
 8. **Saving.** The output goes to `/proof-<16 hex>` on the data volume. The name is the first
  eight bytes of its SHA-256.
+
+## Trying it alone
+
+A person can check a proof of their own device with the tools in this tree, without a verifier
+company, once the window has two files:
+
+- `/prove.request`, the request (`src/assemble/request.rs`): a window, a nonce of four field words
+  they choose, the device root they accept and a verifier id they name. Nothing on the device
+  writes this file today: no app makes one, and the shell's `prove` builtin is not wired.
+- `/registry.transcript`, a registry with this device enrolled by its EK. Nothing on the device
+  builds one for a person alone today.
+
+With both, the window proves and saves `/proof-<16 hex>`. The check is local, on any computer with
+this tree: `nonos-proof-verify device --nonce HEX /proof-<16 hex>`, with `--boot-root` and
+`--kernel-root` to hold the roots to files. The prover needs about 3 GB of free memory, which the
+window states before Enter.
 
 ## Parts
 

@@ -17,13 +17,11 @@
 //! Each step as a line, marked done, refused or under way, and what a key
 //! does now. The floor is stated whether or not the machine meets it.
 
-use alloc::string::String;
-
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::theme::roles;
 
+use super::floor::READY;
 use super::manifest::{HEIGHT, WIDTH};
-use super::memory::{Memory, HEAP_MIB, SPARE_MIB};
 use super::state::{Line, Mark, Stage};
 
 pub fn paint(fb: &mut PaintBuffer, log: &[Line], stage: Stage) {
@@ -44,24 +42,10 @@ pub fn paint(fb: &mut PaintBuffer, log: &[Line], stage: Stage) {
         fb.text(56, y, line.text.as_bytes(), r.text.argb());
     }
     let hint: &[u8] = match stage {
-        Stage::Ready => b"Enter proves to this verifier. Esc closes.",
+        Stage::Ready => READY,
         Stage::Running(_) => b"Working. Each step shows here as it ends.",
         Stage::Done => b"Saved. Enter proves again; Esc closes.",
         Stage::Refused => b"Nothing was proven. Enter starts again; Esc closes.",
     };
     fb.text(24, HEIGHT - 32, hint, r.quiet.argb());
-}
-
-/// Whether the prover's heap is held, and the floor in words.
-pub fn memory_line(m: Memory) -> (bool, String) {
-    let floor = HEAP_MIB + SPARE_MIB;
-    match m {
-        Memory::Held => (true, alloc::format!("Memory: {HEAP_MIB} MiB held for the prover")),
-        Memory::Short(free) => (
-            false,
-            alloc::format!("Memory: {free} MiB free; a proof needs {floor} MiB, for a 2.6 GB peak"),
-        ),
-        Memory::Unmapped => (false, alloc::format!("Memory: {HEAP_MIB} MiB free but not mappable")),
-        Memory::Unknown => (false, "Memory: the kernel did not say how much is free".into()),
-    }
 }
