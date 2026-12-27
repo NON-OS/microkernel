@@ -29,6 +29,23 @@ ROOTS = ("src", "userland", "nonos-bootloader")
 # What the image runs; scripts of the host (.py, .sh) build or check it.
 SUFFIXES = (".rs", ".c", ".h", ".cc", ".cpp", ".go", ".zig", ".swift", ".lua", ".ml", ".hs", ".kt", ".java", ".pl",
             ".php", ".ex", ".exs", ".erl", ".rb", ".R", ".r", ".js")
+# What the Linux personality says in a run the Terminal starts, and what
+# its guests print, goes to the run's own inbox and never to serial
+# (is_private_run, src/syscall/microkernel/debug.rs, which names the
+# Terminal's and the store's run roles): a program a row types after
+# `linux` prints no line of the log, and no source of the personality does
+# for a row that starts it only so. A row that installs a Linux app starts
+# it in the install role, whose lines the log has. Only the Terminal writes
+# a boxed run's report there.
+PRIVATE = ("userland/capsule_linux/",)
+LINUX_RUN = re.compile(r"\s*type:linux\b")
+LINUX_INSTALL = re.compile(r"\s*type:market install linux\.")
+
+
+def private_run(r):
+    """Whether row `r` starts the Linux personality only from the Terminal."""
+    steps = r.prelude + r.body
+    return any(LINUX_RUN.match(s) for s in steps) and not any(LINUX_INSTALL.match(s) for s in steps)
 # Host tests and proofs: what they print is no line of a boot.
 NOT_IMAGE = re.compile(r"(^|/)([\w.-]*_proofs|tests|fake|evidence)(/|$)|_tests?\.rs$")
 WAITS = ("then", "until", "expect", "after", "logged", "none", "upto", "ends", "rounds")
@@ -63,13 +80,20 @@ PRT = "userland/capsule_acpi/src/boot/report_prt.rs"
 PRT_WORDS = "userland/capsule_acpi/src/boot/prt_words.rs"
 VOLUME = "userland/capsule_desktop_shell/src/state/volume/notice.rs"
 POWER = "userland/capsule_acpi/src/power/say.rs"
-LANE = "tools/nonos_boot_lanes/coherence.steps"
+BOX = "userland/capsule_linux/src/linux/boxed/line.rs"
+BOX_LOG = "userland/capsule_terminal/src/jobs/box_draw.rs"
+XATTR = "userland/capsule_linux/test/xattr.steps"
 
 # Lines no string holds: the line, and each (file, text) that gives it,
 # read for there each time. A value a run computes, a line a program built
 # from upstream sources prints (its in-tree check named), a line made of
 # more strings than FRAGMENTS.
 BUILT = {
+    **{f" exit={code} source=capsule_linux": [
+        (BOX_LOG, "if !hold.net_lines().into_iter().chain([l]).all(to_log) {"),
+        (BOX, 'let _ = writeln!(s, " started={started} exit={} source=capsule_linux", e.exit);'),
+        (XATTR, f"linux --box offline python3 -c"), (XATTR, f"sys.exit({code}")]
+       for code in (41, 42)},
     "Result:": [("userland/nonos_js/test262/check-exclude.sh", 'want="Result: 0/2 errors, 1 excluded"')],
     "No matching distribution": [("userland/nonos_cpython/test/pip_offline.sh", 'grep -q "No matching distribution"')],
     "[ACPI] prt \\_SB_.PRT9 slot=0 pin=0 gsi=16": [
@@ -122,13 +146,6 @@ BUILT = {
     "[KEPT-FILE] keptmark1": [
         ("tools/nonos_test_image/kept/first.steps", "type:echo keptmark1 > /docs/kept-check"),
         ("tools/nonos_test_image/kept/second.steps", "print('[KEPT-FILE]', open(p).read().strip()")],
-    "P next_run HELLO WORLD BEYOND size 9006": [
-        (LANE, 'print F "A"x8192'),
-        (LANE, '($h,$y)=("HELLO","BEYOND");syscall(18,$d,$h,5,100);syscall(18,$d,$y,6,9000)'),
-        (LANE, '"WORLD"'),
-        (LANE,
-         'print "P next_run ",substr($s,100,5)," ",substr($s,200,5)," ",substr($s,9000,6)," size ",length $s'),
-    ],
 }
 
 
@@ -476,12 +493,13 @@ def expected(rows):
 
 def typed(root, rows):
     """{steps file: the lines it types, each where the file has it} of the
-    programs the rows type."""
+    programs the rows type, but runs of the Linux personality (PRIVATE)."""
     out = {}
     for r in rows:
         p = Path(root) / r.steps
         body = p.read_text().split("\n") if p.is_file() else []
-        out[r.steps] = "\n".join(l if l.strip().startswith("type:") else "" for l in body)
+        out[r.steps] = "\n".join(l if l.strip().startswith("type:") and not LINUX_RUN.match(l) else ""
+                                 for l in body)
     return out
 
 
@@ -516,17 +534,23 @@ def where(root, rows=None):
     if rows is None:
         rows, _ = rows_.load(root, (Path(root) / "tools/nonos_test_image/rows.toml").read_text())
     skip = left_out(root, image_features(root, rows))
-    strings = Strings({**sources(root, skip), **typed(root, rows)})
+    texts = {**sources(root, skip), **typed(root, rows)}
+    strings = Strings(texts)
+    public = Strings({p: t for p, t in texts.items() if not p.startswith(PRIVATE)}) \
+        if any(private_run(r) for r in rows) else strings
     steps = {r.id: r.steps for r in rows}
+    private = {r.id for r in rows if private_run(r)}
     seen, out = {}, []
     for rid, kind, text in expected(rows):
-        if text not in seen:
-            seen[text] = built(text, root), printed_by(text, strings)
-            if seen[text] == (None, None) and kind.endswith("none") and text in GUARDS:
-                seen[text] = built(text, root, GUARDS), None
-        places, lines = seen[text]
+        use = public if rid in private else strings
+        if (text, use is public) not in seen:
+            got = built(text, root), printed_by(text, use)
+            if got == (None, None) and kind.endswith("none") and text in GUARDS:
+                got = built(text, root, GUARDS), None
+            seen[(text, use is public)] = got
+        places, lines = seen[(text, use is public)]
         if places is None and lines is not None:
-            places = [nearest(strings.where.get(l) or strings.whole["".join(l)], steps[rid]) for l in lines]
+            places = [nearest(use.where.get(l) or use.whole["".join(l)], steps[rid]) for l in lines]
         out.append((rid, kind, text, places))
     return out
 
