@@ -16,7 +16,8 @@ from .file import ConfigError, load, render, write
 STARTS = (("full", "Every component", "every capsule, driver and app but the tests"),
           ("qemu", "Desktop", "the desktop to try under QEMU, not to install"),
           ("minimal", "Minimal", "core system only, no desktop or drivers"),
-          ("microkernel-terminal-only", "Terminal", "core plus a single full-screen terminal"))
+          ("microkernel-terminal-only", "Terminal", "core plus a single full-screen terminal"),
+          ("everything", "Every app", "every app and service a person can use, as make full builds"))
 
 
 class Asker:
@@ -45,14 +46,17 @@ def start(q, cat, saved):
     q.title(1, "Starting point")
     if saved:
         q.say("  0) Saved choice       what is there now")
-    for n, (_, name, about) in enumerate(STARTS, 1):
+    # Everything is offered where its base profile is (catalogue.seeds).
+    named = {n for n, _ in cat.seeds()}
+    starts = [s for s in STARTS if s[0] in named or s[0] != "everything"]
+    for n, (_, name, about) in enumerate(starts, 1):
         q.say(f"  {n}) {name:<18} {about}")
     reply = q.ask("Start from", "0" if saved else "1")
     if reply == "0" and saved:
         return saved
-    if reply not in [str(n) for n in range(1, len(STARTS) + 1)]:
+    if reply not in [str(n) for n in range(1, len(starts) + 1)]:
         raise ConfigError(f"not a starting point: {reply}")
-    return of_seed(cat, STARTS[int(reply) - 1][0])
+    return of_seed(cat, starts[int(reply) - 1][0])
 
 
 def components(q, cat, c):
