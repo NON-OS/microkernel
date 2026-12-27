@@ -14,26 +14,26 @@ python3 -m tools.nonos_tcb delta [--base REV] [--block]
 
 ## How it works
 
-- [profiles.py](profiles.py#L28) names the profiles: x86_64 core, the
+- [`tools/nonos_tcb/profiles.py:28`](profiles.py#L28 "CORE_X86") names the profiles: x86_64 core, the
   x86_64 standard kernel, aarch64 core. The standard features are resolved
-  from `Cargo.toml` the way [config.nix](../nix/config.nix#L284) resolves
+  from `Cargo.toml` the way [`tools/nix/config.nix:284`](../nix/config.nix#L284 "listed") resolves
   them, dropped features taken out by their members.
-- [measure.py](measure.py#L45) builds one profile with
+- [`tools/nonos_tcb/measure.py:45`](measure.py#L45 "build") builds one profile with
   `-Csave-temps --print=link-args` added through `--config`, then runs the
   kernel link again against a copy of the linker script that keeps
   `.debug*`. The linker script in the tree and `build.rs` stay as they are, and
-  [same_text](measure.py#L104) refuses a measurement whose `.text` differs
+  [`tools/nonos_tcb/measure.py:104`](measure.py#L104 "same_text") refuses a measurement whose `.text` differs
   from the kernel cargo linked.
-- [dwarf.py](dwarf.py#L39) joins each line table to its compile unit by
+- [`tools/nonos_tcb/dwarf.py:39`](dwarf.py#L39 "FILE") joins each line table to its compile unit by
   offset, since DWARF 4 keeps the compile directory in the unit; a
   third-party `src/lib.rs` is never read as `src/lib.rs` of the kernel.
-- [symbols.py](symbols.py#L35) reads `nm -S -C` and places each function in
+- [`tools/nonos_tcb/symbols.py:35`](symbols.py#L35 "functions") reads `nm -S -C` and places each function in
   the file of the line-table row at its first byte.
-- [delta.py](delta.py#L60) is the budget of one change: per module, the
+- [`tools/nonos_tcb/delta.py:62`](delta.py#L62 "deltas") is the budget of one change: per module, the
   code lines of each `src/` file the change touches, at the merge base and
   at HEAD, read from git alone. `nonos-ci/local-checks.sh` prints it as a
   note; `--block` makes growth fail.
-- [functions.py](functions.py#L43) finds the span of each `fn` with a body;
+- [`tools/nonos_tcb/functions.py:43`](functions.py#L43 "spans") finds the span of each `fn` with a body;
   [report.py](report.py#L75) lists those, and whole files, with no live line
   in any profile.
 
