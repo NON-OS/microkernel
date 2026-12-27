@@ -27,7 +27,7 @@ not deployed; its privacy page does not describe this one.
 - A withdrawal pays a public account, so that account and the amount it
   receives are seen. Bundlers carry one only for a pool with a stake; at
   zero stake the account of the user sends it
-  ([`userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs:90`](../../../userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs#L90 "bundlers_serve")).
+  ([`userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs:99`](../../../userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs#L99 "bundlers_serve")).
 
 ## What the record is meant to hide
 

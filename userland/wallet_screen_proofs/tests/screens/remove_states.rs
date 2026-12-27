@@ -131,7 +131,7 @@ fn channel(s: &mut State) {
 }
 
 fn notes(s: &mut State) {
-    let one = Holding { asset: [0; 20], spendable: 1, pending: 0, notes: 1, unit: Some(1) };
+    let one = Holding { asset: [0; 20], spendable: 1, pending: 0, notes: 1, unit: Some(1), one: 1 };
     s.shield_ui.pool.as_mut().expect("a pool").held.push(one);
 }
 

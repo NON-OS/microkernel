@@ -39,8 +39,9 @@ pub(super) fn values(session: &Session, read: bool) -> Result<Values, String> {
         for h in session.held() {
             let unit =
                 super::pool_units::known(&h.asset).map(|u| u.to_string()).unwrap_or_default();
+            let one = session.one_payment(&h.asset);
             let line =
-                format!("{}|{}|{}|{}|{unit}", hex(&h.asset), h.spendable, h.pending, h.notes);
+                format!("{}|{}|{}|{}|{unit}|{one}", hex(&h.asset), h.spendable, h.pending, h.notes);
             v.put("held", &line);
         }
     }

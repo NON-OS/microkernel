@@ -46,7 +46,7 @@ pub fn routed(mut s: State) -> State {
 
 /// One holding of the pool, `units` of 10^12 wei each.
 pub fn holding(asset: [u8; 20], spendable: u64, pending: u64) -> Holding {
-    Holding { asset, spendable, pending, notes: 1, unit: Some(1_000_000_000_000) }
+    Holding { asset, spendable, pending, notes: 1, unit: Some(1_000_000_000_000), one: spendable }
 }
 
 /// The Private home with the pool read by the shield and the public

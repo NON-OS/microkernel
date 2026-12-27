@@ -15,14 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What the Shield says the pool account holds (OP_POOL_STATE and the
 //! result of OP_POOL_SYNC): per asset the spendable and pending units, the
-//! notes and the base units of one unit, and the stake of the pool at the
-//! EntryPoint. Pure, so the wallet proofs run it on the host.
+//! notes, the base units of one unit and the most one payment moves, and
+//! the stake of the pool at the EntryPoint. Pure, so the wallet proofs run
+//! it on the host.
 
 use alloc::vec::Vec;
 
 use shield_wire::{field, fields};
 
 pub const NO_VIEW: &str = "The shield gave no reading of the pool.";
+pub const TOO_MUCH: &str = "The pool holds less than that for this account to spend.";
+pub const ONE_PAYMENT: &str = "One payment spends one note of a token, or two of ETH, and \
+                               this is more than they hold. Send less, and the rest in \
+                               another payment.";
 
 /// One asset of the account. Sums are in units of the pool.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,6 +39,9 @@ pub struct Holding {
     pub notes: u32,
     /// Base units of the asset in one unit; None until the pool was asked.
     pub unit: Option<u128>,
+    /// The most units one payment or withdrawal can move: one note of a
+    /// token, two of ETH (Session::one_payment).
+    pub one: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,11 +68,12 @@ pub fn address(text: &str) -> Option<[u8; 20]> {
 fn holding(line: &str) -> Option<Holding> {
     let mut p = line.split('|');
     let (asset, spendable, pending) = (address(p.next()?)?, p.next()?, p.next()?);
-    let (notes, unit) = (p.next()?, p.next()?);
+    let (notes, unit, one) = (p.next()?, p.next()?, p.next()?);
     let unit = if unit.is_empty() { None } else { Some(unit.parse().ok().filter(|u| *u > 0)?) };
     p.next().is_none().then_some(())?;
     let (spendable, pending) = (spendable.parse().ok()?, pending.parse().ok()?);
-    Some(Holding { asset, spendable, pending, notes: notes.parse().ok()?, unit })
+    let (notes, one) = (notes.parse().ok()?, one.parse().ok()?);
+    Some(Holding { asset, spendable, pending, notes, unit, one })
 }
 
 /// The view of an open account. A closed account, a garbled line or a
@@ -89,4 +98,15 @@ pub fn view_from(body: &str) -> Result<PoolView, &'static str> {
 /// only a pool known to hold a stake. Unknown counts as not staked.
 pub fn bundlers_serve(view: &PoolView) -> bool {
     view.stake.is_some_and(|wei| wei > 0)
+}
+
+/// Why `units` of an asset cannot go in one payment: more than the account
+/// holds, or more than the notes one payment spends; None when they can
+/// or before the pool is read.
+pub fn too_much(have: Option<(u64, u64)>, units: u64) -> Option<&'static str> {
+    match have? {
+        (all, _) if all < units => Some(TOO_MUCH),
+        (_, one) if one < units => Some(ONE_PAYMENT),
+        _ => None,
+    }
 }
