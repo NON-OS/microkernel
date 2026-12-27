@@ -1,0 +1,42 @@
+name: ci-devcontainer
+
+# `nix build` inside the devcontainer, the path of anyone who builds NONOS
+# in a container. ci-build.yml runs it reading the project cache, as the
+# WSL2 make check does, so a push does not build every derivation the Linux
+# jobs already built; it writes nothing to the cache. devcontainer-fresh.yml
+# runs it with nothing but cache.nixos.org once a week, so the path a new
+# contributor takes, with no project cache, stays proven.
+
+on:
+  workflow_call:
+    inputs:
+      cache:
+        description: "read the project cache; false builds as a fresh contributor does"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  container:
+    name: nix build (devcontainer${{ !inputs.cache && ', no project cache' || '' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the devcontainer image
+        run: docker build -t nonos-dev .devcontainer
+      - name: nix build inside it
+        env:
+          NONOS_CACHIX: ${{ inputs.cache && vars.NONOS_CACHIX || '' }}
+        run: |
+          docker run --rm --privileged -e NONOS_CACHIX -v "$PWD:/workspaces/microkernel" -w /workspaces/microkernel nonos-dev \
+            bash -lc 'git config --global --add safe.directory "$PWD" && bash nonos-ci/nix-read-cache.sh && nix build .#default -L --keep-going --no-link'

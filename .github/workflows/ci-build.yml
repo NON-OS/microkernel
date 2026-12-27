@@ -4,8 +4,8 @@ name: ci-build
 #
 #   platforms  `nix build` of the reproducible artifacts on Linux x86_64, Linux
 #              aarch64 and macOS, and inside the devcontainer, the Windows
-#              path for anyone without WSL2. A platform that cannot build
-#              fails this workflow.
+#              path for anyone without WSL2 (ci-devcontainer.yml). A platform
+#              that cannot build fails this workflow.
 #   windows    `make build` and `make check` inside WSL2, a Windows runner each.
 #   verify     the `nonos-verify build` lane: clippy, the capsule kernel, its
 #              section sizes and the symbol scan, run in the flake's shell.
@@ -177,21 +177,13 @@ jobs:
           wsl df -h /
           exit 0
 
+  # The devcontainer build reads the project cache; once a week
+  # devcontainer-fresh.yml runs it without, as a new contributor builds.
   container:
-    name: nix build (devcontainer)
     if: inputs.platforms
-    runs-on: ubuntu-latest
-    timeout-minutes: 240
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Build the devcontainer image
-        run: docker build -t nonos-dev .devcontainer
-      - name: nix build inside it
-        run: |
-          docker run --rm --privileged -v "$PWD:/workspaces/microkernel" -w /workspaces/microkernel nonos-dev \
-            bash -lc 'git config --global --add safe.directory "$PWD" && nix build .#default -L --keep-going --no-link'
+    uses: ./.github/workflows/ci-devcontainer.yml
+    with:
+      cache: true
 
   verify:
     name: nonos-verify build
