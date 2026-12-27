@@ -17,13 +17,6 @@ id = "zig-test"
 steps = "userland/nonos_zig/test/zig-test.steps"
 pass = ["line:zig-test: 7/7"]
 
-# A capsule loaded from the store at run time is admitted under the check of
-# its manifest triple against the kernel's target (c438afa68).
-[[row]]
-id = "target-triple"
-steps = "userland/nonos_zig/test/target-triple.steps"
-pass = ["line:zig-test: 7/7", "none:ManifestRejected", "none:target triple in manifest does not match"]
-
 [[row]]
 id = "swift-embedded-test"
 steps = "userland/nonos_swift/test/swift-embedded-test.steps"
@@ -155,6 +148,10 @@ machine = ["--smp", "1", "--lane", "iommu=intel", "--lane", "usb-kbd", "--lane",
            "--lane", "xhci-stick-pull", "--lane", "hda=none", "--fresh"]
 # The pull changes the machine for any row that would follow it.
 alone = true
+
+[[skip]]
+steps = "userland/nonos_zig/test/target-triple.steps"
+why = "it runs zig-test, a tool the kernel carries and starts by MkToolRun (src/userspace/tool_capsules/run.rs), so it never reaches the check of a manifest's triple at a load from the store it is named for; that needs a capsule in the store whose signed manifest names another target, which takes a publisher's signing key"
 
 [[skip]]
 steps = "userland/nonos_go/test/go-test.steps"
