@@ -58,6 +58,13 @@ pub mod onion;
 pub mod path;
 #[path = "../../capsule_net_anon/src/protocol/mod.rs"]
 pub mod protocol;
+/// The route as the onion tests run it: one that carries net.anon, in place
+/// of the policy store the capsule asks (capsule_net_anon route_now.rs).
+pub mod route_now {
+    pub fn carried() -> bool {
+        true
+    }
+}
 #[path = "../../capsule_net_anon/src/stream/mod.rs"]
 pub mod stream;
 #[path = "../../capsule_net_anon/src/tcp_client/mod.rs"]

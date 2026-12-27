@@ -30,6 +30,9 @@ pub mod protocol;
 // How long the directory waits out a network that is not up yet.
 #[path = "../../capsule_net_anon/src/manager/cold_wait_rule.rs"]
 pub mod cold_wait_rule;
+// When the directory waits for a route that carries it.
+#[path = "../../capsule_net_anon/src/manager/route_wait_rule.rs"]
+pub mod route_wait_rule;
 // What a consensus refused for its time window is said as.
 #[path = "../../capsule_net_anon/src/manager/clock_rule.rs"]
 pub mod clock_rule;
@@ -103,6 +106,8 @@ mod no_path_tests;
 mod refusal_tests;
 #[cfg(test)]
 mod relay_header_tests;
+#[cfg(test)]
+mod route_wait_tests;
 #[cfg(test)]
 mod settled_idle_tests;
 #[cfg(test)]

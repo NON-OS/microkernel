@@ -28,6 +28,9 @@ CAPSULE_REQUIRED_CAPS    := 0x0003c
 # kernel mirror folds it in through serial_debug_cap().
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_anon
+# Direct, which a development build may choose, and on which the directory
+# may connect (src/manager/route_wait.rs); never set in a release build.
+CAPSULE_DEV_CARGO_FEATURES := direct-route
 
 CAPSULE_IPC_PEERS        := app.* attest crypto_pool net.dns net.nym net.sockets net.tcp policy power vfs_pool
 CAPSULE_LABEL            := Tor

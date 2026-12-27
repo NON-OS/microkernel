@@ -27,6 +27,10 @@ extern crate alloc;
 #[path = "../../capsule_net_core/src/protocol/mod.rs"]
 pub mod protocol;
 
+// When net.anon calls a route its own, held to the gate (tcp anon_route_wait_tests).
+#[path = "../../capsule_net_anon/src/manager/route_wait_rule.rs"]
+pub mod anon_route_wait_rule;
+
 // The receive-batch exchange with a NIC driver, and what the probe means.
 pub mod device;
 // The header decode, the refusal and the reply; not the handlers or loop.

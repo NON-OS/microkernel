@@ -37,6 +37,7 @@ mod ntor;
 mod onion;
 mod path;
 mod protocol;
+mod route_now;
 mod server;
 mod setup;
 mod stream;

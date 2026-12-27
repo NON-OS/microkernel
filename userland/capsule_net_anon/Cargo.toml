@@ -24,6 +24,11 @@ path = "src/main.rs"
 # the project.
 default = ["random-sni"]
 random-sni = []
+# Direct, the route that leaves in the clear (nonos_route_choice): development
+# and lab builds only, through CAPSULE_DEV_CARGO_FEATURES. The directory reads
+# the route to know when it may connect (src/manager/route_wait.rs), and on
+# Direct net.core lets it.
+direct-route = ["nonos_route_choice/direct-route"]
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
@@ -38,6 +43,8 @@ nonos_equix = { path = "../nonos_equix" }
 # old relays answer; the same crate and version nonos_tls already links.
 p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdh"] }
 nonos_route_proof = { path = "../route_proof" }
+# The chosen route, read while the directory waits for one that carries Tor.
+nonos_route_choice = { path = "../route_choice" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 
 [profile.release]

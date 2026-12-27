@@ -40,6 +40,9 @@ use super::state::{Bootstrap, Manager};
  * service do not get.
  */
 pub fn tick(state: &mut Manager, now: u64) {
+    if super::route_wait::holding(now) {
+        return;
+    }
     if now < state.retry_after {
         return;
     }
@@ -77,6 +80,10 @@ fn anchor(state: &mut Manager, now: u64) {
         if held > 0 {
             let needed = REQUIRED_SIGNATURES as u64;
             trace::say_two(b"authority certs held and needed", held as u64, needed);
+        }
+        if super::route_wait::after_sweep(held, now) {
+            state.retry_after = now;
+            return;
         }
         state.retry_after = super::cold_wait::after_sweep(held, now);
         return;

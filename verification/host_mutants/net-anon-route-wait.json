@@ -1,0 +1,78 @@
+[
+ {
+  "name": "anon-direct-not-carried",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    tor || direct",
+  "new": "    tor",
+  "test": "anon_route",
+  "crate": "userland/net_core_proofs",
+  "args": [
+   "--features",
+   "direct-route"
+  ]
+ },
+ {
+  "name": "anon-tor-not-carried",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    tor || direct",
+  "new": "    direct",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "anon-waits-though-accepted",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    held == 0 && refused && !accepted",
+  "new": "    held == 0 && refused",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "anon-waits-though-held",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    held == 0 && refused && !accepted",
+  "new": "    refused && !accepted",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "anon-reads-route-every-turn",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    if now < read_at.saturating_add(READ_EVERY_SECONDS) {",
+  "new": "    if false {",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "anon-never-wakes",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    if carried() {\n        Turn::Wake",
+  "new": "    if false {\n        Turn::Wake",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "anon-holds-when-not-waiting",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    if !waiting {\n        return Turn::Go;",
+  "new": "    if false {\n        return Turn::Go;",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "anon-other-refusal-taken",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "pub const ROUTE_REFUSED: u16 = 14;",
+  "new": "pub const ROUTE_REFUSED: u16 = 15;",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ },
+ {
+  "name": "anon-refusal-without-offset",
+  "file": "userland/capsule_net_anon/src/manager/route_wait_rule.rs",
+  "old": "    errno == offset + ROUTE_REFUSED",
+  "new": "    errno == ROUTE_REFUSED",
+  "test": "route_wait",
+  "crate": "userland/net_anon_proofs"
+ }
+]

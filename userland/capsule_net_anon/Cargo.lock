@@ -380,6 +380,7 @@ dependencies = [
  "nonos_ed25519",
  "nonos_equix",
  "nonos_inflate",
+ "nonos_route_choice",
  "nonos_route_proof",
  "nonos_tls",
  "nonos_userland_libc",
@@ -412,6 +413,26 @@ name = "nonos_linux_policy"
 version = "0.1.0"
 dependencies = [
  "blake3",
+]
+
+[[package]]
+name = "nonos_policy_client"
+version = "0.1.0"
+dependencies = [
+ "nonos_policy_proto",
+ "nonos_userland_libc",
+]
+
+[[package]]
+name = "nonos_policy_proto"
+version = "0.3.0"
+
+[[package]]
+name = "nonos_route_choice"
+version = "0.1.0"
+dependencies = [
+ "nonos_policy_client",
+ "nonos_policy_proto",
 ]
 
 [[package]]
