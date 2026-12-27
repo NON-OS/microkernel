@@ -42,8 +42,10 @@ local-checks: FAIL bad (exit 3)
 local-checks: ok   after
 local-checks: time" "$out"
 
-# The job's own shell is killed, so it never writes an exit status.
-out="$(run 'gone() { kill -9 "$(cut -d" " -f4 /proc/$BASHPID/stat)"; }; step gone gone')"
+# The job's own shell is killed, so it never writes an exit status. A
+# function run with a redirection runs in the shell that runs it, the job's,
+# so $BASHPID in it is that shell: no /proc, which a Mac has not.
+out="$(run 'gone() { kill -9 "$BASHPID"; }; step gone gone')"
 want died "local-checks: FAIL gone (left no exit status)" "$out"
 want died-fails "fail=1" "$out"
 
@@ -55,7 +57,7 @@ out="$(run 'step quick true; step slow sleep 2; step mid sleep 1')"
 want took "local-checks: time slow 2 s, mid 1 s, quick 0 s" "$out"
 out="$(run 'sleep 1.2; step late true')"
 want took-from-its-start "local-checks: time late 0 s" "$out"
-out="$(run 'gone() { kill -9 "$(cut -d" " -f4 /proc/$BASHPID/stat)"; }; step quick true; step gone gone')"
+out="$(run 'gone() { kill -9 "$BASHPID"; }; step quick true; step gone gone')"
 want took-unknown "local-checks: time quick 0 s, gone ? s" "$out"
 
 start="$(date +%s%N)"
