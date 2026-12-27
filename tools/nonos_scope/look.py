@@ -13,10 +13,15 @@ ROLES = {"text": (201, 206, 209), "dim": (115, 124, 129), "white": (255, 255, 25
 GROUND = (10, 11, 13)
 TONES = {"cursor": (32, 56, 59), "bar": (26, 30, 33)}
 FEW = {"accent": "36", "amber": "33", "white": "1"}
+# The roles and tones of the pages of the menu that was there, in the colours of this one.
+MENU = {"paper": "white", "soft": "text", "mute": "dim", "on": "accent", "weak": "amber", "line": "dim", "track": "dim"}
+MENU_TONES = {"band": "cursor", "panel": "bar"}
 
 
 def code(role, bold, tones, colours):
     """The escape sequence of a cell."""
+    role = MENU.get(role, role)
+    tones = [MENU_TONES.get(t, t) for t in tones]
     out = ["0"] + ["1"] * bold
     if colours >= 256:
         fg = ROLES.get(role, ROLES["text"])
