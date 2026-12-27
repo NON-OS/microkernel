@@ -81,5 +81,23 @@ class Run(unittest.TestCase):
         self.assertIn("4 scripts of static-a, 2 failed", said)
 
 
+class Killed(unittest.TestCase):
+    def test_a_script_ended_by_a_signal_is_judged_by_a_run_of_its_own(self):
+        kill = "import os, sys; os.path.exists('seen') and sys.exit(%d); open('seen', 'w'); os.kill(os.getpid(), 9)"
+        for code in (0, 1):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "tools/nix"))
+                with open(os.path.join(d, fs.CHECKS), "w") as f:
+                    f.write(NIX)
+                with open(os.path.join(d, "one.py"), "w") as f:
+                    f.write(kill % code)
+                root, fs.ROOT = fs.ROOT, d
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(fs.main(["static-d"]), code)
+                finally:
+                    fs.ROOT = root
+
+
 if __name__ == "__main__":
     unittest.main()
