@@ -12,7 +12,8 @@ every machine compiles: no lane ran clippy on that crate but the flake
 check, which runs on the Mac. So the gate runs the same lint, -D warnings
 over all targets, on the crates a unit changes, x86_64 and aarch64, with
 the flake's own exceptions: a crate in lintNone is not linted, one in
-lintLib only in its library. aarch64 is checked only, never linked, and
+lintLib only in its library, and one in needsReleaseKeys against stand-in
+public keys. aarch64 is checked only, never linked, and
 only where its standard library is installed; the step says when it is not.
 
 A crate reached only through its path dependencies is not linted here: a
@@ -23,9 +24,11 @@ every lane the unit reaches to a build without a warning instead
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,6 +106,15 @@ def commands(root, dirs, checks_text, arm):
     return runs
 
 
+def key_env(folder):
+    """Stand-ins for the public release keys, as checks.nix makes them, for a
+    crate that does not compile without: no key anyone holds signs for them."""
+    ed25519, mldsa65 = Path(folder) / "stand-in.ed25519", Path(folder) / "stand-in.mldsa"
+    ed25519.write_bytes(bytes(32))
+    mldsa65.write_bytes(b"NONOSPK1\x03\x07\xa0" + bytes(1952))
+    return {"NONOS_TRUST_ANCHOR_PUBKEY": str(ed25519), "NONOS_MLDSA65_PUBKEY": str(mldsa65)}
+
+
 def arm_installed():
     out = subprocess.run(["rustup", "target", "list", "--installed"], cwd=ROOT,
                          capture_output=True, text=True, check=False).stdout
@@ -122,13 +134,18 @@ def main(argv=None):
     if not arm:
         print(f"lint_changed: no {ARM} standard library here (rustup target add {ARM}): host only")
     lanes = json.loads((ROOT / LANES).read_text())
-    runs = commands(ROOT, crates(ROOT, changed, lanes), (ROOT / CHECKS).read_text(), arm)
+    checks_text = (ROOT / CHECKS).read_text()
+    runs = commands(ROOT, crates(ROOT, changed, lanes), checks_text, arm)
+    keyed = nix_list(checks_text, "needsReleaseKeys")
     failed = []
-    for d, args in runs:
-        rel = d.relative_to(ROOT)
-        print(f"lint_changed: {rel}: cargo {' '.join(args)}", flush=True)
-        if not a.dry_run and subprocess.run(["cargo", *args], cwd=d, check=False).returncode != 0:
-            failed.append(f"{rel} ({ARM if ARM in args else 'host'})")
+    with tempfile.TemporaryDirectory() as folder:
+        keys = key_env(folder)
+        for d, args in runs:
+            rel = d.relative_to(ROOT)
+            print(f"lint_changed: {rel}: cargo {' '.join(args)}", flush=True)
+            env = {**os.environ, **(keys if rel.as_posix() in keyed else {})}
+            if not a.dry_run and subprocess.run(["cargo", *args], cwd=d, env=env, check=False).returncode != 0:
+                failed.append(f"{rel} ({ARM if ARM in args else 'host'})")
     for f in failed:
         print(f"lint_changed: clippy refused {f}", file=sys.stderr)
     print(f"lint_changed: {len(runs) - len(failed)} of {len(runs)} lints clean")

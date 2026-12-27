@@ -77,6 +77,13 @@ class Lint(unittest.TestCase):
         self.assertEqual(lc.nix_list(CHECKS, "lintLib"), ["half_proofs", "other_proofs"])
         real = (Path(HERE).parent / "tools/nix/checks.nix").read_text()
         self.assertTrue(lc.nix_list(real, "lintNone") and lc.nix_list(real, "lintLib"))
+        self.assertIn("tools/nonos-install-mac", lc.nix_list(real, "needsReleaseKeys"))
+
+    def test_the_stand_in_keys_have_the_form_of_the_release_keys(self):
+        env = lc.key_env(self.root)
+        ed25519, mldsa65 = (Path(env[k]).read_bytes() for k in ("NONOS_TRUST_ANCHOR_PUBKEY", "NONOS_MLDSA65_PUBKEY"))
+        self.assertEqual(len(ed25519), 32)
+        self.assertEqual((mldsa65[:11], len(mldsa65)), (b"NONOSPK1\x03\x07\xa0", 11 + 1952))
 
 
 if __name__ == "__main__":
