@@ -38,9 +38,11 @@ pub const COMRESET_HOLD_MS: u64 = 2;
 pub const LINK_TIMEOUT_MS: u64 = 2_000;
 /// A port whose DET reads no device this long after COMRESET is empty.
 pub const LINK_EMPTY_MS: u64 = 200;
-/// The most a device may stay BSY after its link comes up: a spinning disk
-/// spins up before it clears BSY, and some take several seconds.
-pub const DEVICE_READY_MS: u64 = 10_000;
+/// The most a device may stay BSY after its link comes up at bring-up: a
+/// spinning disk spins up before it clears BSY, and ATA gives it the whole
+/// reset window to (RESET_WINDOW_MS). Only a port whose link came up waits
+/// this long; an empty one is known within LINK_EMPTY_MS.
+pub const DEVICE_READY_MS: u64 = RESET_WINDOW_MS;
 /// The same wait after a COMRESET that recovers a stuck port while a request
 /// is being served, kept short so the reply stays within the kernel's wait.
 /// A drive that takes longer is left to finish (RESET_WINDOW_MS).
