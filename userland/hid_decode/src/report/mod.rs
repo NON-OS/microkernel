@@ -22,6 +22,7 @@ mod input;
 mod item;
 mod keys;
 mod layout;
+mod leds;
 mod limits;
 mod locals;
 mod main_item;
@@ -33,6 +34,7 @@ mod walk;
 
 pub use keys::Keys;
 pub use layout::{Field, Layout, NONE};
+pub use leds::{Leds, LEDS_REPORT_MAX};
 pub use media::{Media, MEDIA_KEYS};
 pub use parse::parse;
 pub use pointer::Pointer;

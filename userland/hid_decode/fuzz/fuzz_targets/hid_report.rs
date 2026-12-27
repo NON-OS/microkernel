@@ -17,8 +17,9 @@
 //! Any bytes as what a HID device sends: its report descriptor, a boot
 //! keyboard report and a boot mouse report. None panics. A layout the
 //! descriptor walk keeps has every field and bit it names inside the longest
-//! input report it measured, and the same descriptor always walks to the same
-//! layout. A boot keyboard report is exactly eight bytes, and a mouse event keeps only
+//! input report it measured, a Caps Lock light lies inside its output report
+//! and its report lights that bit alone, and the same descriptor always walks
+//! to the same layout. A boot keyboard report is exactly eight bytes, and a mouse event keeps only
 //! the five button bits.
 
 #![no_main]
@@ -26,7 +27,7 @@
 use libfuzzer_sys::fuzz_target;
 use nonos_hid_decode::boot_report::BootReport;
 use nonos_hid_decode::mouse_report::{mouse_event, MOUSE_BUTTONS};
-use nonos_hid_decode::report::{parse, Field, Layout, NONE};
+use nonos_hid_decode::report::{parse, Field, Layout, LEDS_REPORT_MAX, NONE};
 use nonos_hid_decode::KEY_REPORT_LEN;
 
 /// A bit the layout names, from its first to one past its last, and the
@@ -61,6 +62,17 @@ fn layout(l: &Layout) {
     if let Some(p) = l.pointer {
         p.buttons.iter().for_each(|&b| bit(b, l));
         [p.x, p.y, p.wheel].into_iter().for_each(|f| field(f, l));
+    }
+    if let Some(leds) = l.leds {
+        assert!(u32::from(leds.caps) < u32::from(leds.len) * 8, "the light past its report");
+        for caps in [false, true] {
+            let Some((bytes, n)) = leds.report(l.ids, caps) else { continue };
+            assert!(n <= LEDS_REPORT_MAX, "a light report past what is sent");
+            let (head, body) = bytes[..n].split_at(usize::from(l.ids));
+            assert!(head.iter().all(|&id| id == leds.id), "the light under another report");
+            let lit: u32 = body.iter().map(|b| b.count_ones()).sum();
+            assert_eq!(lit, u32::from(caps), "the light report lights more than Caps Lock");
+        }
     }
 }
 

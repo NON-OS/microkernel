@@ -21,6 +21,8 @@
 
 use alloc::boxed::Box;
 
+use nonos_hid_decode::report::LEDS_REPORT_MAX;
+
 use super::{Keyboard, Mouse, Pad, ReportDevice};
 
 pub enum Device {
@@ -40,12 +42,30 @@ impl Device {
         }
     }
 
-    /// The lock lights a boot keyboard's output report asks for (HID 1.11,
-    /// appendix B.1: bit 1 Caps Lock); None for any other interface.
-    pub fn lights(&self) -> Option<u8> {
+    /// Whether Caps Lock is on, for an interface with a Caps Lock light: a
+    /// boot keyboard, or a keyboard whose report descriptor declares the
+    /// light; None for any other.
+    pub fn caps(&self) -> Option<bool> {
         match self {
-            Device::Keyboard(k) => Some(u8::from(k.caps_lock) << 1),
-            Device::Mouse(_) | Device::Report(_) | Device::Pad(_) => None,
+            Device::Keyboard(k) => Some(k.caps_lock),
+            Device::Report(r) => r.caps(),
+            Device::Mouse(_) | Device::Pad(_) => None,
+        }
+    }
+
+    /// The output report that shows `caps` on the light: its report ID, its
+    /// bytes and how many. A boot keyboard's is one byte, Caps Lock its bit
+    /// 1 (HID 1.11, appendix B.1); a report keyboard's is the one its
+    /// descriptor lays out.
+    pub fn light_report(&self, caps: bool) -> Option<(u8, [u8; LEDS_REPORT_MAX], usize)> {
+        match self {
+            Device::Keyboard(_) => {
+                let mut boot = [0u8; LEDS_REPORT_MAX];
+                boot[0] = u8::from(caps) << 1;
+                Some((0, boot, 1))
+            }
+            Device::Report(r) => r.light_report(caps),
+            Device::Mouse(_) | Device::Pad(_) => None,
         }
     }
 

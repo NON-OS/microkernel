@@ -17,7 +17,8 @@
 //! Two hundred thousand hostile report descriptors through the walk, and
 //! hostile reports through every layout it takes. Nothing may panic; every
 //! field of a bindable layout lies inside its longest report; nothing read
-//! through a layout leaves the defined key, button and position ranges.
+//! through a layout leaves the defined key, button and position ranges; and
+//! a Caps Lock light's report fits what is sent and lights that bit alone.
 
 use super::fuzz_reads::{check_reads, ends};
 use super::hostile_gen::hostile_descriptor;
@@ -36,5 +37,14 @@ fn hostile_report_descriptors_never_panic_and_bind_only_what_fits() {
             assert!(ends(&l).iter().all(|&e| e <= body_bits), "round {round}: {l:?}");
         }
         check_reads(&l, &mut rng, round);
+        if let Some(leds) = l.leds {
+            for caps in [false, true] {
+                let Some((bytes, n)) = leds.report(l.ids, caps) else { continue };
+                let (head, body) = bytes[..n].split_at(usize::from(l.ids));
+                assert!(head.iter().all(|&id| id == leds.id), "round {round}: {leds:?}");
+                let lit: u32 = body.iter().map(|b| b.count_ones()).sum();
+                assert_eq!(lit, u32::from(caps), "round {round}: {leds:?}");
+            }
+        }
     }
 }
