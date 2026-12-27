@@ -791,7 +791,8 @@ let
     name = "nonos-upstream-cc-test";
     src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_llvm"
       "userland/nonos_ruby/suite/unpack.h" "tools/nonos_llvm" "tools/nonos_ruby" "tools/nonos_rust_musl"
-      "tools/nonos-native-check" "tools/nonos_native_check" "src/syscall/microkernel/capsule_load/bounds.rs" ];
+      "tools/nonos_rustc" "tools/nonos-native-check" "tools/nonos_native_check"
+      "src/syscall/microkernel/capsule_load/bounds.rs" "userland/capsule_vfs/src/store/fdtable/types.rs" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake
       pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python pkgs.unzip ];
     dontConfigure = true;
