@@ -61,11 +61,14 @@ pub(super) fn exec_named(guest: &mut Guest, pid: u32, name: &[u8], argv: u64, en
         Ok(p) => p,
         Err(e) => return Answer::value(e),
     };
+    // The box it will run in, and the environment that box asks for.
+    let next = guest.app.exec(&crate::linux::boxed::exec_program(program.app));
+    let env = super::exec_jit::told(next.mask, env);
     super::exec_threads::reap(guest, pid);
     clear(guest);
     match load_over(guest, pid, &program, &env) {
         Some(()) => {
-            guest.app = guest.app.exec(&crate::linux::boxed::exec_program(program.app));
+            guest.app = next;
             released(guest, pid);
             Answer::Park
         }
