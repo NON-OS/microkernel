@@ -72,7 +72,7 @@ Init starts most mirrors, except four development proofs, through `boot::capsule
 
 A driver mirror is usually guarded by a presence test on the hardware inventory. The virtual machine plan uses `present`, which logs `no controller present` when the device family is absent ([`src/userspace/init/spawn_plan/vm/present.rs:28-34`](../../src/userspace/init/spawn_plan/vm/present.rs#L28-L34 "no controller present")).
 
-The four development proofs `std_proof`, `go_proof`, `go_tests` and `tokio_smoke` are those four: init calls their spawn functions directly from `run_init` ([`src/userspace/init/entry.rs:26-29`](../../src/userspace/init/entry.rs#L26-L29 "run_go_proof"), [`src/userspace/init/entry.rs:44`](../../src/userspace/init/entry.rs#L44 "run_tokio_smoke")) and only logs the result ([`src/userspace/init/dev_proofs.rs:49-55`](../../src/userspace/init/dev_proofs.rs#L49-L55 "run_go_proof")), and their mirrors have no `state.rs` ([`src/userspace/capsule_go_proof/spawn.rs:59-60`](../../src/userspace/capsule_go_proof/spawn.rs#L59-L60 "spawn_verified")).
+The four development proofs `std_proof`, `go_proof`, `go_tests` and `tokio_smoke` are those four: init calls their spawn functions directly from `run_init` ([`src/userspace/init/entry.rs:26-29`](../../src/userspace/init/entry.rs#L26-L29 "run_go_proof"), [`src/userspace/init/entry.rs:42`](../../src/userspace/init/entry.rs#L42 "run_tokio_smoke")) and only logs the result ([`src/userspace/init/dev_proofs.rs:49-55`](../../src/userspace/init/dev_proofs.rs#L49-L55 "run_go_proof")), and their mirrors have no `state.rs` ([`src/userspace/capsule_go_proof/spawn.rs:59-60`](../../src/userspace/capsule_go_proof/spawn.rs#L59-L60 "spawn_verified")).
 
 ## Who may reach a mirror service
 

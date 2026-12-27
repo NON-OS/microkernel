@@ -28,7 +28,7 @@ use super::Verdict;
 
 // The CLI tools staged in the vfs store. A bare invocation of one of these runs
 // it from the store instead of falling through to "unknown verb".
-const STORE_TOOLS: &[&[u8]] = &[b"sd", b"tokio-smoke", b"std_proof"];
+const STORE_TOOLS: &[&[u8]] = &[b"tokio-smoke", b"std_proof"];
 
 /// Whether a bare name runs from the store. Read from the same list the
 /// dispatcher uses, so what `type` reports is what would run.

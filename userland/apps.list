@@ -10,3 +10,5 @@ huniq huniq 4912 4913
 csview csview 4914 4915
 libc-test libc-test 5214 5215 0x15D
 cpython cpython 5212 5213 0x15D
+ripgrep rg 4820 4821
+sd sd 4822 4823

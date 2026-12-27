@@ -102,6 +102,24 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "cpython",
             0x15D
         ),
+        #[cfg(feature = "nonos-capsule-ripgrep")]
+        tool_capsule!(
+            "tool.ripgrep",
+            4820,
+            "endpoint.tool.ripgrep.reply",
+            4821,
+            "../../../target/upstream-rg/bin/rg",
+            "rg"
+        ),
+        #[cfg(feature = "nonos-capsule-sd")]
+        tool_capsule!(
+            "tool.sd",
+            4822,
+            "endpoint.tool.sd.reply",
+            4823,
+            "../../../target/upstream-sd/bin/sd",
+            "sd"
+        ),
         // nonos-app:end
         /*
          * First-party, hand-registered: the command-line installer. Not a

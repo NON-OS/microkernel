@@ -27,8 +27,6 @@ pub fn run_init() -> ! {
     run_spawn_proof();
     run_go_proof();
     run_go_tests();
-    run_ripgrep();
-    run_sd();
     spawn_plan::spawn_ramfs();
     spawn_plan::spawn_core_after_ramfs();
     spawn_plan::spawn_display_core();
@@ -116,28 +114,6 @@ fn run_recon_probe() {
 
 #[cfg(not(feature = "nonos-recon-probe-lab"))]
 fn run_recon_probe() {}
-
-#[cfg(feature = "nonos-capsule-ripgrep")]
-fn run_ripgrep() {
-    match crate::userspace::capsule_ripgrep::spawn_ripgrep_capsule() {
-        Ok(()) => boot_log::ok("RIPGREP", "capsule spawned"),
-        Err(_) => boot_log::error("RIPGREP capsule spawn failed"),
-    }
-}
-
-#[cfg(not(feature = "nonos-capsule-ripgrep"))]
-fn run_ripgrep() {}
-
-#[cfg(feature = "nonos-capsule-sd")]
-fn run_sd() {
-    match crate::userspace::capsule_sd::spawn_sd_capsule() {
-        Ok(()) => boot_log::ok("SD", "capsule spawned"),
-        Err(_) => boot_log::error("SD capsule spawn failed"),
-    }
-}
-
-#[cfg(not(feature = "nonos-capsule-sd"))]
-fn run_sd() {}
 
 // The boot self-test of the embedded tools (tool_selftest.rs).
 #[cfg(feature = "nonos-tool-selftest")]

@@ -26,7 +26,7 @@ Every row follows the pattern of [Capsule mirrors](capsule-mirrors.md): the requ
 
 ## Spawn order
 
-Init starts the network after the vfs and before the desktop ([`src/userspace/init/entry.rs:36-38`](../../src/userspace/init/entry.rs#L36-L38 "spawn_vfs")). The network plan runs in this order ([`src/userspace/init/spawn_plan/network/spawn.rs:21-42`](../../src/userspace/init/spawn_plan/network/spawn.rs#L21-L42 "spawn")):
+Init starts the network after the vfs and before the desktop ([`src/userspace/init/entry.rs:34-36`](../../src/userspace/init/entry.rs#L34-L36 "spawn_vfs")). The network plan runs in this order ([`src/userspace/init/spawn_plan/network/spawn.rs:21-42`](../../src/userspace/init/spawn_plan/network/spawn.rs#L21-L42 "spawn")):
 
 1. `net.core`, or the split stack in an image without it.
 2. `net.nym`, then `net.anon`: both register before the SOCKS front end, which resolves whichever one it is told to use ([`src/userspace/init/spawn_plan/network/spawn.rs:24-26`](../../src/userspace/init/spawn_plan/network/spawn.rs#L24-L26 "SOCKS")).

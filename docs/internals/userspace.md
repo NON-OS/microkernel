@@ -33,7 +33,7 @@ flowchart LR
 
 ## The init order
 
-`microkernel_main` creates the init process and calls `run_init` ([`src/kernel_core/init/entry/microkernel_main.rs:85`](../../src/kernel_core/init/entry/microkernel_main.rs#L85 "run_init")). `run_init` applies the profile, runs the proof and test capsules its features turn on, then the nine stages in order: ramfs, the core services, the display core, the drivers, the VFS, the network, the desktop, the market and the apps. Shield, the recon and tokio probes, the attack suite on its feature, the spawn report and the final payload follow, and `init_loop` takes over ([`src/userspace/init/entry.rs:21-56`](../../src/userspace/init/entry.rs#L21-L56 "init_loop")). A stage the build or profile left out is an empty function, for example `spawn_market` without its feature ([`src/userspace/init/spawn_plan/core.rs:46`](../../src/userspace/init/spawn_plan/core.rs#L46 "spawn_market")).
+`microkernel_main` creates the init process and calls `run_init` ([`src/kernel_core/init/entry/microkernel_main.rs:85`](../../src/kernel_core/init/entry/microkernel_main.rs#L85 "run_init")). `run_init` applies the profile, runs the proof and test capsules its features turn on, then the nine stages in order: ramfs, the core services, the display core, the drivers, the VFS, the network, the desktop, the market and the apps. Shield, the recon and tokio probes, the attack suite on its feature, the spawn report and the final payload follow, and `init_loop` takes over ([`src/userspace/init/entry.rs:21-54`](../../src/userspace/init/entry.rs#L21-L54 "init_loop")). A stage the build or profile left out is an empty function, for example `spawn_market` without its feature ([`src/userspace/init/spawn_plan/core.rs:46`](../../src/userspace/init/spawn_plan/core.rs#L46 "spawn_market")).
 
 `capsule_boot::boot` spawns one capsule. On success it registers the `CapsuleState` with the lifecycle and hands the capsule to the watch; on failure it notes the error, and a capsule the build or profile left out is logged as information, not as an error ([`src/userspace/init/capsule_boot/run.rs:25-51`](../../src/userspace/init/capsule_boot/run.rs#L25-L51 "boot")).
 
@@ -66,7 +66,7 @@ pub(crate) fn next(alive: bool, started: bool, due: bool, spent: bool, dead_for:
 
 | Item | Where | What it does |
 |---|---|---|
-| `run_init` | [`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init") | The fixed-order bring-up, then the loop; re-exported at [`src/userspace/mod.rs:87`](../../src/userspace/mod.rs#L87 "run_init"). |
+| `run_init` | [`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init") | The fixed-order bring-up, then the loop; re-exported at [`src/userspace/mod.rs:86`](../../src/userspace/mod.rs#L86 "run_init"). |
 | `spawn_ramfs` ... `spawn_market` | [`src/userspace/init/spawn_plan/orchestrator.rs:17`](../../src/userspace/init/spawn_plan/orchestrator.rs#L17 "spawn_ramfs") | The stages; `spawn_apps` is in `app_orchestrator.rs`. |
 | `watch` / `tick` | [`src/userspace/init/supervisor/watch.rs:42`](../../src/userspace/init/supervisor/watch.rs#L42 "watch") / [`:58`](../../src/userspace/init/supervisor/watch.rs#L58 "tick") | Watch a core service; restart or give up. |
 | `restart` | [`src/userspace/init/capsule_boot/run.rs:71`](../../src/userspace/init/capsule_boot/run.rs#L71 "restart") | Spawn a watched service again. |

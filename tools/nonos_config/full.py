@@ -66,18 +66,15 @@ TEST = "a test runner, probe, proof or records capsule"
 # builds it. outside() names any other that is in neither, and the suite fails
 # on one, so a new program is chosen or explained, never forgotten.
 OUTSIDE = {
-    "capsule_ripgrep": "make builds it, and no image embeds it: its kernel feature runs it once at boot, "
-                       "which no profile asks for",
-    "capsule_sd": "make builds it, and no image embeds it: its kernel feature runs it once at boot, "
-                  "which no profile asks for",
     "capsule_js": "JavaScript: declared only; make does not build it until its publisher signs it "
                   "(userland/nonos_js/README.md)",
-    "capsule_mdview": "make builds and signs it, and no image carries it: no kernel feature and no store "
-                      "group names it",
-    "capsule_qrgen": "make builds and signs it, and no image carries it: no kernel feature and no store "
-                     "group names it",
-    "capsule_game_2048": "it ships in the demo group of the package store (tools/nix/store.json), which the "
-                         "store settings of nonos.toml choose, not a component",
+    "capsule_mdview": "an example, not an app: it shows /readme.txt and no other file "
+                      "(userland/capsule_mdview/src/mdview/load.rs)",
+    "capsule_qrgen": "an example, not an app: it draws the code of one fixed address and takes no input "
+                     "(userland/capsule_qrgen/src/qrgen/code.rs)",
+    "capsule_game_2048": "every image carries it already, in the demo group of the package store "
+                         "(tools/nix/store.json), which the seal lays unless [store] of nonos.toml says "
+                         "demo = false; it is no kernel feature, so no component",
     "capsule_driver_apple_hid": "the keyboard of an Apple silicon Mac: the images chosen here are for x86_64",
     "capsule_driver_bootfb": "the kernel it needs, the boot framebuffer record and its hand-off to a "
                              "screen driver, is not on main",

@@ -25,7 +25,7 @@ testing on a real machine sit beside it, one per driver (procedure-*.md).
 - **design**: code or docs only.
 State: **none**, **partial** (what is missing), **done** (what proves it).
 "In the image" means both columns yes: listed in microkernel-full-gui
-([`Cargo.toml:1295`](../../Cargo.toml#L1295 "microkernel-full-gui")) and signed
+([`Cargo.toml:1293`](../../Cargo.toml#L1293 "microkernel-full-gui")) and signed
 (its manifest in nonos-data/trust/capsules).
 Commonality is an estimate for x86 desktops and laptops sold
 2015 to 2025: **very common** (most machines of a vendor or era), **common**,
@@ -46,12 +46,12 @@ seals this page waited for are done; each row is read from the tree:
 
 | Driver | State on main | Machines it opens |
 |---|---|---|
-| e1000e (I217/I218/I219) | sealed, in full-gui ([`Cargo.toml:316`](../../Cargo.toml#L316 "nonos-capsule-driver-e1000e")) | very common: most Intel laptops and desktops 2013-2025 |
-| usb_hub | sealed, in full-gui ([`Cargo.toml:338`](../../Cargo.toml#L338 "nonos-capsule-driver-usb-hub")) | very common: any keyboard behind a hub, dock or monitor |
-| capsule_acpi | sealed, in full-gui, built power-only ([`Cargo.toml:1299-1302`](../../Cargo.toml#L1299-L1302 "AML")) | very common: battery, lid, AML power button |
-| ehci (Haswell/Broadwell ports routed to EHCI) | sealed, in full-gui ([`Cargo.toml:360`](../../Cargo.toml#L360 "nonos-capsule-driver-ehci")) | common in 2014-2015 machines |
-| sdhci | sealed, in desktop-offline, which full-gui builds on ([`Cargo.toml:333`](../../Cargo.toml#L333 "nonos-capsule-driver-sdhci")) | common: eMMC laptops, SD slots |
-| gpio (touchpad interrupts instead of polling) | no trust files, in no image profile ([`Cargo.toml:319`](../../Cargo.toml#L319 "nonos-capsule-driver-gpio")) | common: every I2C-HID touchpad |
+| e1000e (I217/I218/I219) | sealed, in full-gui ([`Cargo.toml:314`](../../Cargo.toml#L314 "nonos-capsule-driver-e1000e")) | very common: most Intel laptops and desktops 2013-2025 |
+| usb_hub | sealed, in full-gui ([`Cargo.toml:336`](../../Cargo.toml#L336 "nonos-capsule-driver-usb-hub")) | very common: any keyboard behind a hub, dock or monitor |
+| capsule_acpi | sealed, in full-gui, built power-only ([`Cargo.toml:1297-1300`](../../Cargo.toml#L1297-L1300 "AML")) | very common: battery, lid, AML power button |
+| ehci (Haswell/Broadwell ports routed to EHCI) | sealed, in full-gui ([`Cargo.toml:358`](../../Cargo.toml#L358 "nonos-capsule-driver-ehci")) | common in 2014-2015 machines |
+| sdhci | sealed, in desktop-offline, which full-gui builds on ([`Cargo.toml:331`](../../Cargo.toml#L331 "nonos-capsule-driver-sdhci")) | common: eMMC laptops, SD slots |
+| gpio (touchpad interrupts instead of polling) | no trust files, in no image profile ([`Cargo.toml:317`](../../Cargo.toml#L317 "nonos-capsule-driver-gpio")) | common: every I2C-HID touchpad |
 | intel_display | sealed, held out of the image ([`display_profiles.txt:1`](../../scripts/baselines/display_profiles.txt#L1 "nonos-capsule-driver-intel-display")) | very common for native modes; GOP covers display meanwhile |
 
 The second is code, in this order (each line names

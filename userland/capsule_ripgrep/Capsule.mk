@@ -27,8 +27,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:4821:endpoint.tool.ripgrep.reply
 # serves only a holder of it.
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
-CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_ripgrep
-CAPSULE_PREBUILT_BIN       := target/upstream-ripgrep/rg
+CAPSULE_PREBUILT_BIN       := target/upstream-rg/bin/rg
 CAPSULE_METADATA           := crates.io ripgrep v14.1.1 publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool

@@ -27,8 +27,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:4823:endpoint.tool.sd.reply
 # serves only a holder of it.
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
-CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_sd
-CAPSULE_PREBUILT_BIN       := target/upstream-sd/sd
+CAPSULE_PREBUILT_BIN       := target/upstream-sd/bin/sd
 CAPSULE_METADATA           := crates.io sd v1.0.0 publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool

@@ -14,7 +14,7 @@ pub struct ToolApp {
 }
 
 /// Every installed tool, generated from `userland/apps.list`.
-pub const TOOL_APPS: [ToolApp; 9] = [
+pub const TOOL_APPS: [ToolApp; 11] = [
     ToolApp { label: b"grex", service: b"tool.grex" },
     ToolApp { label: b"dotenv-linter", service: b"tool.dotenv-linter" },
     ToolApp { label: b"pastel", service: b"tool.pastel" },
@@ -24,4 +24,6 @@ pub const TOOL_APPS: [ToolApp; 9] = [
     ToolApp { label: b"csview", service: b"tool.csview" },
     ToolApp { label: b"libc-test", service: b"tool.libc-test" },
     ToolApp { label: b"cpython", service: b"tool.cpython" },
+    ToolApp { label: b"ripgrep", service: b"tool.ripgrep" },
+    ToolApp { label: b"sd", service: b"tool.sd" },
 ];
