@@ -37,15 +37,15 @@ flowchart LR
 
 ### verify
 
-`verify.yml` runs `nix flake check -L --keep-going` on macOS ([`verify.yml:43-58`](../../.github/workflows/verify.yml#L43-L58 "macos-latest")). On Linux one job ran past 240 minutes, so there `flake-eval` evaluates the checks once and eight `flake-build` shards build them round robin ([`verify.yml:60-107`](../../.github/workflows/verify.yml#L60-L107 "SHARDS")). Every [proof crate](../overview/glossary-peer-list.md#proof-crate) and static check of [nix-flake.md](nix-flake.md) runs on both. Beside it run the checkers that pin their own toolchains:
+`verify.yml` evaluates the whole flake once per host (`nix flake check --no-build`) and builds the checks in shards: three on macOS, whose first shard also runs the evaluation ([`verify.yml:48-73`](../../.github/workflows/verify.yml#L48-L73 "macos-latest")), and ten on Linux beside the `flake-eval` job ([`verify.yml:82-122`](../../.github/workflows/verify.yml#L82-L122 "SHARDS")). `nonos-ci/flake-shard.sh` hands each check to exactly one shard, longest first by the minutes its build took in CI (`tools/nonos_ci_shards`, the weight files beside it), so the long builds run on different machines. The upstream suites a release capsule copies are each searched by a check of their own, `release-names-<slug>`, for the same reason (`tools/nix/release_names.nix`). Every [proof crate](../overview/glossary-peer-list.md#proof-crate) and static check of [nix-flake.md](nix-flake.md) runs on both. Beside it run the checkers that pin their own toolchains:
 
 | job | what it checks |
 |---|---|
-| `kani` | Kani 0.67.0 over `userland/fs_proofs` (`kani`, [`.github/workflows/verify.yml:109-119`](../../.github/workflows/verify.yml#L109-L119 "kani")) |
+| `kani` | Kani 0.67.0 over `userland/fs_proofs` (`kani`, [`.github/workflows/verify.yml:124-134`](../../.github/workflows/verify.yml#L124-L134 "kani")) |
 | `verus` | the capability theorems in `verification/verus` (`verus`, [`.github/workflows/verify.yml:121-139`](../../.github/workflows/verify.yml#L121-L139 "verus")) |
 | `proof-crates-kani` | Kani over twenty userland crates, the trailer parser and the loader [rollback floor](../overview/glossary-peer-list.md#rollback-floor), one job per crate (`crate`, [`.github/workflows/verify.yml:141-203`](../../.github/workflows/verify.yml#L141-L203 "crate")) |
 | `lean` | the Lean specification theorems (`lean`, [`.github/workflows/verify.yml:205-230`](../../.github/workflows/verify.yml#L205-L230 "lean")) |
-| `extraction` | the Charon and Aeneas extraction, checked for drift, and its refinement theorems (`extraction`, [`.github/workflows/verify.yml:232-292`](../../.github/workflows/verify.yml#L232-L292 "extraction")) |
+| `extraction` | the Charon and Aeneas extraction, checked for drift, and its refinement theorems; the Lean build of the last run is restored first, and lake rebuilds every module whose source, imports or toolchain changed (`extraction`, [`.github/workflows/verify.yml:247-320`](../../.github/workflows/verify.yml#L247-L320 "extraction")) |
 
 ### ci-boot-smoke
 

@@ -381,6 +381,8 @@ let
       # The full walk of the one image: every row and boot judged, per area.
       "-m unittest discover -s tools/nonos_full_walk -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_sbom -t tools -p 'test_*.py'"
+      # The shard plan of the flake checks in CI, and its weight files.
+      "-m unittest discover -s tools/nonos_ci_shards -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_tide_ladder -t tools -p 'test_*.py'"
       # Flat modules (test_serves imports test_features), so no -t.
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
