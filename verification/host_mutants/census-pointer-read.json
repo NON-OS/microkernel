@@ -1,0 +1,24 @@
+[
+ {
+  "name": "census-pointer-awaited-after-summary",
+  "file": "userland/hwreport_proofs/boot/census-no-iommu.steps",
+  "old": "logged:[CENSUS] pointer up:30\n",
+  "new": "until:[CENSUS] pointer up:30\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_drive.test_census_order"
+  ]
+ },
+ {
+  "name": "census-pointer-unread",
+  "file": "userland/hwreport_proofs/boot/census-no-iommu.steps",
+  "old": "logged:[CENSUS] pointer up:30\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_drive.test_census_order"
+  ]
+ }
+]
