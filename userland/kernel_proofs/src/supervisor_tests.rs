@@ -110,10 +110,57 @@ fn every_watched_name_is_one_the_spawn_plan_registers() {
         }
     }
     // The shield boots from init's entry, after the network it reads over.
-    let entry = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../src/userspace/init/entry.rs");
+    let entry =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src/userspace/init/entry.rs");
     text.push_str(&std::fs::read_to_string(entry).expect("readable"));
     for name in WATCHED {
-        assert!(text.contains(&format!("\"{name}\"")), "{name} is not a name init boots a capsule by");
+        assert!(
+            text.contains(&format!("\"{name}\"")),
+            "{name} is not a name init boots a capsule by"
+        );
     }
+}
+
+/// A service that ran well for a while before it ended is forgiven the
+/// restarts it spent before; one that keeps ending soon after it starts is
+/// still given up.
+#[test]
+fn a_long_run_forgives_the_restarts_spent_before_it() {
+    use crate::lifecycle_state::forgive_rule::RAN_WELL_MS;
+    let s = CapsuleState::new();
+    let mut now = 50_000u64;
+    while s.restart_count() < s.max_restarts() - 1 {
+        now += 2_000;
+        s.record_exit(now);
+    }
+    s.forgive_if_ran_well(now + RAN_WELL_MS - 1);
+    assert_eq!(s.restart_count(), s.max_restarts() - 1, "a short run forgives nothing");
+    s.forgive_if_ran_well(now + RAN_WELL_MS);
+    assert_eq!(s.restart_count(), 0, "a run that lasted starts the count over");
+    assert!(s.should_respawn(now + RAN_WELL_MS));
+}
+
+#[test]
+fn a_crash_loop_is_still_given_up() {
+    let s = CapsuleState::new();
+    let mut now = 50_000u64;
+    for _ in 0..100 {
+        if !s.should_respawn(now) {
+            break;
+        }
+        s.record_exit(now);
+        now += 2_000;
+        s.forgive_if_ran_well(now);
+    }
+    assert_eq!(s.restart_count(), s.max_restarts());
+    assert!(!s.should_respawn(now + 1_000_000), "given up");
+}
+
+#[test]
+fn init_forgives_when_it_first_sees_a_service_ended() {
+    let watch = include_str!("../../../src/userspace/init/supervisor/watch.rs");
+    let seen = watch.find("if !alive && w.dead_since == 0 {").expect("first seen ended");
+    let forgive = watch.find("state.forgive_if_ran_well(dead_since);").expect("forgiven");
+    let spent = watch.find("let spent = state.restart_count() >= state.max_restarts();").unwrap();
+    assert!(seen < forgive && forgive < spent, "before the restarts are counted");
 }

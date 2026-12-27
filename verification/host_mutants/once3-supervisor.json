@@ -1,0 +1,57 @@
+[
+ {
+  "name": "forgive-never",
+  "file": "src/services/lifecycle/state/forgive_rule.rs",
+  "old": "    ran_ms >= RAN_WELL_MS",
+  "new": "    let _ = ran_ms;\n    false",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- supervisor_tests"
+  ]
+ },
+ {
+  "name": "forgive-always",
+  "file": "src/services/lifecycle/state/forgive_rule.rs",
+  "old": "    ran_ms >= RAN_WELL_MS",
+  "new": "    let _ = ran_ms;\n    true",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- supervisor_tests"
+  ]
+ },
+ {
+  "name": "forgive-from-boot",
+  "file": "src/services/lifecycle/state/forgive.rs",
+  "old": "        if ran_well(ended_ms.saturating_sub(self.last_exit_ms())) {",
+  "new": "        if ran_well(ended_ms) {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- supervisor_tests"
+  ]
+ },
+ {
+  "name": "forgive-not-called",
+  "file": "src/userspace/init/supervisor/watch.rs",
+  "old": "            state.forgive_if_ran_well(dead_since);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- supervisor_tests"
+  ]
+ },
+ {
+  "name": "forgive-keeps-count",
+  "file": "src/services/lifecycle/state/forgive.rs",
+  "old": "            self.restart_count.store(0, Ordering::SeqCst);",
+  "new": "            self.restart_count.fetch_add(0, Ordering::SeqCst);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- supervisor_tests"
+  ]
+ }
+]
