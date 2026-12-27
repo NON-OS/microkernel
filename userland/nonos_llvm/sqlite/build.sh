@@ -50,12 +50,16 @@ nonos)
 	XCC="$MUSL/nonos-cc"
 	[ -x "$XCC" ] || fail "$XCC missing: build userland/nonos_musl first"
 	CHOST=x86_64-unknown-linux-musl
-	CROSS=(--host="$CHOST") ;;
+	CROSS=(--host="$CHOST")
+	# Tcl picks its system code by uname, not by --host: on a Mac that is
+	# Darwin's (mach/mach_time.h). The target is Linux to the C library.
+	TCL_SYSTEM=Linux-6.1 ;;
 host)
 	# Position independent: cc-test links them into a static PIE.
 	XCC="${HOST_CC:-cc} -fPIE"
 	CHOST=
-	CROSS=() ;;
+	CROSS=()
+	TCL_SYSTEM="$(uname -s)-$(uname -r)" ;;
 *) fail "$MODE: not nonos or host" ;;
 esac
 fetched() { (cd "$ROOT/tools" && python3 -m nonos_llvm fetch "$1" "$CACHE"); }
@@ -84,7 +88,7 @@ mkdir -p "$W/gen-tcl" && cp -R "$TCL/." "$W/gen-tcl/"
 # packages bundled with it build shared libraries, so only its core is built.
 (cd "$ZL" && CC="$XCC" CHOST="$CHOST" step "$W/zlib.log" ./configure --static --prefix="$OUT" &&
 	step "$W/zlib-make.log" make -j"$JOBS" libz.a && step "$W/zlib-install.log" make install)
-(cd "$TCL/unix" && tcl_cv_strtoul_unbroken=ok CC="$XCC" step "$W/tcl.log" \
+(cd "$TCL/unix" && tcl_cv_strtoul_unbroken=ok tcl_cv_sys_version="$TCL_SYSTEM" CC="$XCC" step "$W/tcl.log" \
 	./configure "${CROSS[@]}" --prefix="$OUT" --disable-shared &&
 	step "$W/tcl-make.log" make -j"$JOBS" binaries libraries &&
 	step "$W/tcl-install.log" make install-binaries install-libraries install-headers)
