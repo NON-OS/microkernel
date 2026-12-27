@@ -776,8 +776,8 @@
  {
   "name": "printed-typed-unread",
   "file": "tools/nonos_test_image/printed.py",
-  "old": "    strings = Strings({**sources(root, skip), **typed(root, rows)})",
-  "new": "    strings = Strings(sources(root, skip))"
+  "old": "    texts = {**sources(root, skip), **typed(root, rows)}",
+  "new": "    texts = sources(root, skip)"
  },
  {
   "name": "printed-number-refused",
@@ -844,5 +844,23 @@
   "file": "tools/nonos_test_image/rows.py",
   "old": "        opened = [] if alone or kept else left_open(body)",
   "new": "        opened = [] if kept else left_open(body)"
+ },
+ {
+  "name": "printed-linux-typed-read",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "l.strip().startswith(\"type:\") and not LINUX_RUN.match(l) else",
+  "new": "l.strip().startswith(\"type:\") else"
+ },
+ {
+  "name": "printed-private-read",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "{p: t for p, t in texts.items() if not p.startswith(PRIVATE)}",
+  "new": "dict(texts)"
+ },
+ {
+  "name": "printed-install-private",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": " and not any(LINUX_INSTALL.match(s) for s in steps)",
+  "new": ""
  }
 ]

@@ -121,6 +121,15 @@ class Units(unittest.TestCase):
         rows = [row('type:cpython -c "print(\'[KEPT] marker\')"', "until:[KEPT] marker:9")]
         self.assertEqual(printed.missing(d, rows), [])
 
+    def test_a_run_of_the_linux_personality_prints_nothing_to_the_log(self):
+        typed = 'type:linux perl -e \'print "[LANE] marker\\n"\''
+        d = tree({"userland/app/test/a.steps": typed + "\nuntil:[LANE] marker:9\n",
+                  "userland/capsule_linux/src/a.rs": 'say("[LINUX] personality marker");\n'})
+        rows = [row(typed, "until:[LANE] marker:9", "until:[LINUX] personality marker:9")]
+        self.assertEqual([t for _, _, t in printed.missing(d, rows)], ["[LANE] marker", "[LINUX] personality marker"])
+        installs = [row("type:market install linux.app", typed, "until:[LINUX] personality marker:9")]
+        self.assertEqual(printed.missing(d, installs), [])
+
     def test_every_kind_of_wait_and_judge_is_read(self):
         got = printed.expected([row("then:A one:9", "upto:B one|B two:9", "rounds:C done:3:9", "none:D gone:9",
                                     "logged:E said:9", "expect:F seen:9", "key:ret", "wait:4",
