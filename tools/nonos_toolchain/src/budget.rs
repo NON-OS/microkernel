@@ -20,11 +20,15 @@ pub const CEILING: u64 = nonos_toolchain_bundle::REGION_CEILING;
 /// The packs of java-test and r-test are measured too, 18 376 218 and
 /// 28 315 687 bytes in the shared test image: data read by their runners,
 /// never programs, shipped only by a development image
-/// (tools/nonos_seal/test_region.py).
-pub const BUDGETS: [(&str, u64); 12] = [
+/// (tools/nonos_seal/test_region.py). `linux` is not a toolchain of its own
+/// but the app images of the toolchain listings, laid as the mirror folder
+/// names them (tools/nonos_dev_image/medium.py): 469 MB at the pins of
+/// nonos-data/market/images, which a pin move may grow.
+pub const BUDGETS: [(&str, u64); 13] = [
     ("erlang", 512 * MIB),
     ("go", 512 * MIB),
     ("java-test", 24 * MIB),
+    ("linux", 640 * MIB),
     ("llvm", 1024 * MIB),
     ("lua", 16 * MIB),
     ("node", 256 * MIB),

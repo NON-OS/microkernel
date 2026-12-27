@@ -25,3 +25,22 @@ This file stays empty for them.
 
 The format and the trust it carries are
 [ADR 0024](../../adr/0024-toolchains-in-a-verified-region.md).
+
+## The app images of `make full`
+
+`make full` lays the app images of the toolchain listings (gcc, clang23, go,
+rust, nodejs, python3) in the tools partition as the bundle `linux`, with the
+names the mirror gives them, and the Linux personality installs each from
+there before it asks the network. A development build writes the records of
+that bundle into the records file of its copy (`tools/nonos_dev_image/toolchain_records.py`);
+this file stays empty. A release that ships them commits the records of the
+same bundle here, which is the owner's step:
+
+```sh
+tools/nonos-mirror-folder --out target/mirror --check --only clang23 --only gcc --only go --only nodejs --only python3 --only rust
+mkdir -p target/medium-linux && ln target/mirror/linux/<pin>.image target/mirror/linux/<pin>.chunks target/medium-linux/   # each listing's pair
+nonos_toolchain pack linux target/medium-linux target/linux.tc "$(nonos_toolchain budget linux)"
+nonos_toolchain records nonos-data/toolchains/records.bin target/linux.tc
+```
+
+and seals with `--toolchain linux=target/medium-linux`.

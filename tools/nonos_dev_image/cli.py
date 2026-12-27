@@ -52,7 +52,8 @@ def parser(description):
                          "until its release artifacts are signed")
     ap.add_argument("--toolchain", action="append", default=[], metavar="NAME=TREE[,PART...]",
                     help="pack TREE as the toolchain NAME into the NONOS-TOOLS region of the image "
-                         "(repeatable; adr/0024); nonos-data/toolchains/records.bin must hold its record")
+                         "(repeatable; adr/0024); the copy's nonos-data/toolchains/records.bin is written from the "
+                         "trees given, the checkout's never (toolchain_records.py)")
     ap.add_argument("--agentproof-job", metavar="DIR",
                     help="a Gauntlet image: the Terminal built headless, running the job in DIR")
     return ap

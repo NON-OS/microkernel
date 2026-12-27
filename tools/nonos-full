@@ -8,9 +8,14 @@ development twin of the standard profile, sealed with throwaway keys.
     tools/nonos-full            judge the list and the store, build it with
                                 tools/nonos-dev-image, and say what it left out
     tools/nonos-full --print    the tools/nonos-dev-image command, and build nothing
+    tools/nonos-full --without-languages
+                                the same image with no toolchain images on its stick
 
 What it holds and why: tools/nonos_config/full.py, the list the Everything
-goal of make menu chooses too; how it is built: tools/nonos_dev_image/full.py."""
+goal of make menu chooses too; how it is built: tools/nonos_dev_image/full.py.
+The app images of the languages its Terminal offers ride on the stick in
+NONOS-TOOLS (tools/nonos_dev_image/medium.py), taken from the folder
+tools/nonos-mirror-folder makes and held to their pins before any long step."""
 
 import argparse
 import subprocess
@@ -22,6 +27,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_config import catalogue, full  # noqa: E402
 from nonos_dev_image import full as build  # noqa: E402
+from nonos_dev_image import medium  # noqa: E402
 from nonos_test_image.rows import RegistryError, load  # noqa: E402
 
 
@@ -33,6 +39,9 @@ def say(lines, out=sys.stdout):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--print", action="store_true", help="print the build command and build nothing")
+    ap.add_argument("--without-languages", action="store_true",
+                    help="no toolchain images on the stick: the Terminal's languages are then installed "
+                         "from the network")
     a = ap.parse_args(argv)
     cat = catalogue.read(ROOT)
     wrong = full.unlisted(cat)
@@ -40,6 +49,8 @@ def main(argv=None):
         say(wrong + ["put each in APPS, or in LEFT_OUT with why, in tools/nonos_config/full.py"], sys.stderr)
         return 1
     args = build.build_args(cat)
+    if not a.without_languages:
+        args += ["--toolchain", medium.spec()]
     if a.print:
         print(" ".join(["tools/nonos-dev-image"] + args))
         return 0
@@ -54,6 +65,15 @@ def main(argv=None):
     say(said, sys.stderr if failed else sys.stdout)
     if failed:
         return 1
+    # The images of the languages before hours of building, as the Qwen file
+    # is: each named with the command that makes it.
+    if not a.without_languages:
+        lacking = medium.lines(ROOT)
+        if lacking:
+            say(lacking, sys.stderr)
+            return 1
+        medium.lay(ROOT)
+        say([f"the languages' images: {', '.join(medium.LISTINGS)}, on the stick at /toolchains/linux"])
     if subprocess.run([sys.executable, str(ROOT / "tools/nonos-dev-image")] + args, cwd=ROOT).returncode:
         say(["tools/nonos-dev-image failed"], sys.stderr)
         return 1

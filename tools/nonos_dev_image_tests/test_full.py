@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_config import catalogue, full  # noqa: E402
 from nonos_dev_image import full as build  # noqa: E402
+from nonos_dev_image import medium  # noqa: E402
 from nonos_preflight import checks  # noqa: E402
 from nonos_test_image import sizes  # noqa: E402
 from nonos_test_image.rows import load  # noqa: E402
@@ -46,6 +47,10 @@ class Build(unittest.TestCase):
     def test_the_command_prints_what_it_would_run(self):
         r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-full"), "--print"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.split(),
+                         ["tools/nonos-dev-image"] + build.build_args(CAT) + ["--toolchain", medium.spec()])
+        r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-full"), "--print", "--without-languages"],
+                           capture_output=True, text=True)
         self.assertEqual(r.stdout.split(), ["tools/nonos-dev-image"] + build.build_args(CAT))
 
     def test_it_writes_where_make_full_boots(self):

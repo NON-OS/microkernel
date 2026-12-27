@@ -72,4 +72,6 @@ here, one concern per module, and each reads `ROOT` and `TREE` from
 | `network.py` | the package mirror: the relay of the host, or offline |
 | `sources.py` | the content of the source recipes |
 | `drive.py` | the packages drive of `--rust-drive` |
+| `toolchain_records.py` | the records file of the copy, written from the trees of `--toolchain` |
+| `medium.py` | the app images of the toolchain listings on the stick of `make full`, at `/toolchains/linux` |
 | `cli.py` | the command line |
