@@ -113,6 +113,7 @@ let
   # the way, so a Mac cannot make them; every Linux check still searches them.
   linuxBuilt = {
     perl-test = "miniperl and its host tools link a musl of the build machine, built on x86_64 alone (userland/nonos_lua/test/host-musl.sh)";
+    erlang-test = "Erlang's host tools link the same musl of the build machine (userland/nonos_erlang/host.sh)";
     elixir-test = "Erlang's host tools link the same musl of the build machine (userland/nonos_lua/test/host-musl.sh)";
     haskell-test = "the boot GHC is a static x86_64 Linux program, and GHC merges objects with GNU ld (userland/nonos_haskell/prepare.sh)";
     java-test = "the boot JDK is a Linux build, run here with its loader set by autoPatchelf (tools/nix/java-test.nix)";
