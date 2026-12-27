@@ -35,6 +35,12 @@ CATALOGUE = "nonos-data/models/catalogue.bin"
 IMAGES = "nonos-data/market/images"
 
 
+def keeps():
+    """Whether a seal without the operator's seed keeps the index, the model
+    catalogue and the logos committed under the operator key, signing nothing."""
+    return not os.path.isfile(keys.OPERATOR_SEED) and market_logos.kept(INDEX, CATALOGUE, keys.OPERATOR_PUB)
+
+
 def seal(step, tools, linux_out, serial, mirror, package_mirror="", packages="", required=False, sources=""):
     # An image people will use needs both catalogues: without them the
     # Marketplace lists nothing and no Qwen tier can be fetched. Only a
@@ -45,7 +51,7 @@ def seal(step, tools, linux_out, serial, mirror, package_mirror="", packages="",
         # committed are the ones it would sign again for an unchanged tree. A seal without the
         # seed (a CI runner's) keeps those, and the logos they sign, under the operator key in the
         # tree: it signs nothing, so it can forge nothing, and the image checks both signatures.
-        if market_logos.kept(INDEX, CATALOGUE, keys.OPERATOR_PUB):
+        if keeps():
             say("  no market operator key: kept the index and the model catalogue the operator signed")
             place_userland(linux_out)
             return
