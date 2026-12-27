@@ -21,10 +21,12 @@ client reaches only the devices setup put in reach: `OP_TRANSFER` and `OP_PROBE`
 to any other address are refused with `E_INVAL` before the bus
 (`src/transaction/types/reach.rs`). With nothing declared, nothing is in reach.
 
-A device that returned its HID descriptor to the probe of the setup is alone in
-reach. A bind made before any did, while the pad may still be asleep, keeps in
-reach each touchpad declared on the bound controller or on none, and the one
-device the read-only sweep found for a declaration with no address; an address
+A device that returned its HID descriptor to the probe of the setup is in
+reach with each other device declared on the same controller that returns its
+HID descriptor too, a keyboard beside the touchpad, and nothing else. A bind
+made before any did, while the pad may still be asleep, keeps in reach each
+touchpad declared on the bound controller or on none, and the one device the
+read-only sweep found for a declaration with no address; an address
 declared twice carries the register of the declaration bound, the one
 `OP_ACPI_HID` names (`src/setup/sequence/settle.rs`). Each `OP_ACPI_HID` names
 the next address in reach, the bound one first, so the client meets each pad in

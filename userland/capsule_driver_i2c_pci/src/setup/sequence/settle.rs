@@ -17,7 +17,8 @@
 //! What a bind settles on: the address and descriptor register OP_ACPI_HID
 //! names first, and the addresses a client may reach (reach.rs in
 //! transaction/types says why that set is kept small). A device that
-//! returned its HID descriptor to setup's probe is alone in reach. A bind
+//! returned its HID descriptor to setup's probe is in reach with every other
+//! device declared here that returns one too, and nothing else. A bind
 //! made before any did (multi-SKU firmware declares every pad a chassis may
 //! carry, and the fitted one may still be asleep) keeps in reach each pad
 //! declared on this controller or on none, and the one device the sweep
@@ -34,7 +35,7 @@ use core::iter::once;
 use super::sweep::sweep;
 use crate::discover::{AcpiTouchpad, Found};
 use crate::driver::Driver;
-use crate::transaction::{Presence, Reach};
+use crate::transaction::{probe_hid, Presence, Reach};
 
 pub struct Settled {
     pub addr: u8,
@@ -61,11 +62,20 @@ pub fn settle(
     let here = targets.iter().filter(|t| t.may_be_on(dev));
     let declared = here.filter(|t| t.addressed()).map(|t| (t.addr, t.desc_reg));
     if let Presence::HidDescriptor(reg) = found {
+        // With it in reach, each other device declared here that returns its
+        // HID descriptor too: a keyboard beside the touchpad, found by a
+        // client of its own (seat.rs in transaction/types). A declaration
+        // nothing answers stays out.
+        let others = declared.clone().filter(|&(a, _)| a != tg.addr);
+        let answering = others.filter_map(|(a, r)| match probe_hid(driver, a, r) {
+            Ok(Presence::HidDescriptor(at)) => Some((a, at)),
+            _ => None,
+        });
         return Settled {
             addr: tg.addr,
             desc_reg: reg,
             by_probe: true,
-            reach: Reach::declared([(tg.addr, reg)]),
+            reach: Reach::declared(once((tg.addr, reg)).chain(answering)),
             fallback: Reach::declared(once((tg.addr, reg)).chain(declared)),
         };
     }
