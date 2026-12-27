@@ -10,7 +10,8 @@ from .facts import build, problem
 
 
 def run(app, target, anyway=False):
-    """Start a target, or say why not. One that reads the choice saves it first."""
+    """Start a target, or say why not. One that reads the choice, or the machine
+    it starts in, saves it first."""
     if target == "seal":
         app.say("A release is sealed by hand, with keys only the maintainers hold.")
         return
@@ -25,7 +26,7 @@ def run(app, target, anyway=False):
         if problem.found(app):
             app.stage, app.at["problem"] = "problem", 0
             return
-    if target in build.SAVES and app.unsaved and not app.save():
+    if (target in build.SAVES or target in build.BOOTS) and app.unsaved and not app.save():
         return
     if target == "usb":
         ask_image(app)
