@@ -40,8 +40,17 @@ jobs:
   # manifest, the attestation attacks and the dark-feature kernel checks:
   # `nix flake check`, as a contributor runs it, on Linux and on macOS. The
   # live TPM suites run against swtpm and fail if a live test was skipped.
+  # On macOS one job built for four hours, was cancelled at its limit and
+  # never gave a verdict: the checks there are near ten hours of build on
+  # one machine. As on Linux, shard 0 evaluates everything (`nix flake check
+  # --no-build`) and the checks build in shards, three because a run of ci
+  # holds two of the five macOS machines.
   flake-check:
-    name: nix flake check (macos-aarch64)
+    name: nix flake checks (macos-aarch64, shard ${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     runs-on: macos-latest
     timeout-minutes: 240
     steps:
@@ -54,12 +63,22 @@ jobs:
           # Written only by pushes to this repository, never by a pull request
           # code, so no PR can put a store path into the cache others read.
           cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
-      - name: nix flake check
-        run: nix flake check -L --keep-going
+      - name: nix flake check --no-build
+        if: matrix.shard == 0
+        run: nix flake check -L --no-build
+      - name: nix build
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 3
+        run: bash nonos-ci/flake-shard.sh aarch64-darwin
 
   # On Linux one job ran past 240 minutes and was cancelled, so main had no
-  # verdict at all. Evaluation runs once; the checks build in shards, round
-  # robin over the sorted names so the kernel profiles spread out.
+  # verdict at all. Evaluation runs once; the checks build in shards. Round
+  # robin over the sorted names put every upstream suite on one shard, past
+  # four hours while six others ended inside twenty-five minutes: the shards
+  # are now cut by the minutes each check took to build in CI
+  # (tools/nonos_ci_shards), and ten of them bring each near the longest
+  # single build, the clang of cc-test.
   flake-eval:
     name: nix flake check --no-build (linux-x86_64)
     runs-on: ubuntu-latest
@@ -80,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -99,12 +118,8 @@ jobs:
       - name: nix build
         env:
           SHARD: ${{ matrix.shard }}
-          SHARDS: 8
-        run: |
-          nix eval --json .#checks.x86_64-linux --apply builtins.attrNames > "$RUNNER_TEMP/checks.json"
-          mapfile -t names < <(jq -r --argjson i "$SHARD" --argjson n "$SHARDS" '.[range($i; length; $n)]' "$RUNNER_TEMP/checks.json")
-          printf '%s\n' "${names[@]}"
-          nix build -L --keep-going --no-link "${names[@]/#/.#checks.x86_64-linux.}"
+          SHARDS: 10
+        run: bash nonos-ci/flake-shard.sh x86_64-linux
 
   kani:
     runs-on: ubuntu-latest
@@ -277,6 +292,19 @@ jobs:
           # A `sorry` Aeneas wrote for a body it could not translate: the
           # listed ones may only go away, and a new one fails.
           python3 tools/ratchets/proof_holes.py
+      # What lake built last time, its traces with it. Lake rebuilds a module
+      # whose source, imports or toolchain hash differs from its trace, so a
+      # module is replayed only when it is the module already checked; the
+      # twenty refinement modules then rebuild when they or what they import
+      # change, not on every push. A pull request reads the caches of main
+      # and writes only its own.
+      - name: Restore the extraction build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: verification/extraction/lean/.lake/build
+          key: extraction-lake-${{ hashFiles('verification/extraction/lean/lean-toolchain', 'verification/extraction/lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            extraction-lake-${{ hashFiles('verification/extraction/lean/lean-toolchain', 'verification/extraction/lean/lake-manifest.json') }}-
       - name: Verify the refinement theorems
         run: |
           set -euo pipefail

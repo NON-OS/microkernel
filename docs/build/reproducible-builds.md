@@ -19,7 +19,7 @@ The sealed image still traces back to the source. The last check of the seal reb
 | C sources and the Zig, CMake and llama.cpp releases | name, URL and hash in [sources.txt](../../tools/nix/sources.txt), 59 entries: a sha256 for each tarball, a commit and Nix tree hash for llama.cpp |
 | Python, Zig, CMake, Go, clang and Swift from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:79-84`](../../tools/nix/pins.nix#L79-L84 "assert")) |
 | the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:605-607`](../../tools/nix/checks.nix#L605-L607 "rustSrcLock")) |
-| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:595-598`](../../tools/nix/checks.nix#L595-L598 "busybox")) |
+| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:600-603`](../../tools/nix/checks.nix#L600-L603 "busybox")) |
 | GitHub Actions | each action by commit hash, such as `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | the devcontainer | the Debian base image by digest, and Nix 2.34.6 by the sha256 of its installer (`NIX_INSTALLER_SHA256`, `.devcontainer/Dockerfile:6-27`) |
 
