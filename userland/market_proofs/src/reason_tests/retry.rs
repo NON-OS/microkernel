@@ -33,10 +33,20 @@ fn what_the_system_lacks_offers_no_retry() {
         WHY_MODEL_TOO_LARGE,
         WHY_NOT_RUN,
         WHY_REFUSED,
+        WHY_NOT_ON_MIRROR,
     ] {
         assert!(!reason(code).retry, "code {code}");
         assert_eq!(Progress::Failed(code).button(true), b"Details", "code {code}");
     }
+}
+
+#[test]
+fn a_file_the_mirror_lacks_is_no_fault_of_the_machine() {
+    let said = reason(WHY_NOT_ON_MIRROR);
+    assert!(!said.retry, "no Retry loop: asking again at once finds it missing again");
+    assert!(said.line.starts_with("The NØNOS mirror does not have this app yet"));
+    assert!(said.line.contains("Nothing is wrong with this machine"));
+    assert_ne!(said.line, reason(WHY_PACKAGE).line);
 }
 
 #[test]

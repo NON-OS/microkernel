@@ -24,6 +24,13 @@ pub mod admit;
 #[path = "../../../capsule_linux/src/linux/install/http_reply.rs"]
 pub mod http_reply;
 
+/* Which path a mirror said it does not have, beside the reply reading it uses. */
+#[path = "."]
+pub mod http {
+    #[path = "../../../capsule_linux/src/linux/install/http/gone.rs"]
+    pub mod gone;
+}
+
 /* How a mirror is named and asked, and how its reply is read off a stream
  * through the chosen network: the decisions, without the stream. */
 #[path = "../../../capsule_linux/src/linux/install/mirror.rs"]
@@ -37,11 +44,13 @@ pub mod proof_names;
 #[path = "../../../capsule_linux/src/linux/install/route_read/mod.rs"]
 pub mod route_read;
 
-#[path = "../../../capsule_linux/src/linux/install/tools.rs"]
-pub mod tools;
 #[path = "../../../capsule_linux/src/linux/install/pkg.rs"]
 pub mod pkg;
+#[path = "../../../capsule_linux/src/linux/install/tools.rs"]
+pub mod tools;
 
+#[path = "../../../capsule_linux/src/linux/install/hex.rs"]
+pub mod hex;
 #[path = "../../../capsule_linux/src/linux/install/index.rs"]
 pub mod index;
 #[path = "../../../capsule_linux/src/linux/install/index_age.rs"]
@@ -52,8 +61,6 @@ mod index_age_tests;
 pub mod index_find;
 #[path = "../../../capsule_linux/src/linux/install/install_if.rs"]
 pub mod install_if;
-#[path = "../../../capsule_linux/src/linux/install/hex.rs"]
-pub mod hex;
 
 pub mod deb;
 pub mod pacman;

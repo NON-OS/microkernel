@@ -71,6 +71,15 @@ pub fn body(mut raw: Vec<u8>) -> Option<Vec<u8>> {
     Some(raw)
 }
 
+/// Whether `reply` says the file is not there: its status is 404 or 410.
+/// A refusal, a server fault or a reply cut before its status line is not
+/// that, and stays a failed download.
+pub fn absent(reply: &[u8]) -> bool {
+    let Some((end, _)) = framing(reply) else { return false };
+    let status = reply[..end].split(|b| *b == b'\n').next().unwrap_or_default();
+    matches!(status.split(|b| *b == b' ' || *b == b'\r').nth(1), Some(b"404" | b"410"))
+}
+
 /// Whether the stream `reply` came on may carry the next GET: the reply
 /// ends at the byte its length names, nothing came past it, and the mirror
 /// did not say it closes. Anything else and the stream is dropped.

@@ -22,7 +22,7 @@ use nonos_market_proto::reason::*;
 use crate::linux_why::why::Why;
 
 /// Every reason the personality exits with, beside the code the clients read.
-const PAIRS: [(Why, u8); 37] = [
+const PAIRS: [(Why, u8); 38] = [
     (Why::INDEX, WHY_INDEX),
     (Why::NOT_PROVIDED, WHY_NOT_PROVIDED),
     (Why::TOO_LARGE, WHY_TOO_LARGE),
@@ -60,6 +60,7 @@ const PAIRS: [(Why, u8); 37] = [
     (Why::IN_USE, WHY_IN_USE),
     (Why::NOT_RUN, WHY_NOT_RUN),
     (Why::REFUSED, WHY_REFUSED),
+    (Why::NOT_ON_MIRROR, WHY_NOT_ON_MIRROR),
 ];
 
 /// The personality's files that declare its codes, as it keeps them.

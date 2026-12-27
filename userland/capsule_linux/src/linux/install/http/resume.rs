@@ -46,6 +46,9 @@ pub fn whole(at: &str, port: u16, host: &str, path: &str) -> Option<Vec<u8>> {
     for ask in 0..=RESUMES {
         let had = got.len();
         let reply = send(at, port, ranged(path, host, had).as_bytes());
+        if had == 0 {
+            super::gone::answered(path, reply.as_deref());
+        }
         let Some(p) = reply.and_then(|raw| part(raw, had)) else {
             continue;
         };

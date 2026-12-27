@@ -24,6 +24,7 @@ pub(super) mod tor;
 #[cfg(feature = "dev-mirror")]
 pub(super) mod direct;
 pub(super) mod get;
+pub(super) mod gone;
 mod keep;
 mod part;
 pub(super) mod reach;

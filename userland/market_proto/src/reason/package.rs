@@ -47,6 +47,10 @@ pub const WHY_NOT_RUN: u8 = 39;
 /// A package holds a file it may not write: one of this system's own, one
 /// another installed package holds, or a name no package may have.
 pub const WHY_REFUSED: u8 = 40;
+/// The mirror does not have the file the market lists: the listing is
+/// ahead of the mirror. Nothing is wrong with the machine, so it is said
+/// without alarm and with no Retry.
+pub const WHY_NOT_ON_MIRROR: u8 = 41;
 
 const POLICY_LINE: &str =
     "The market's policy for this program could not be checked or vouched for; nothing was installed.";
@@ -59,6 +63,9 @@ const IN_USE_LINE: &str =
 
 const NOT_RUN_LINE: &str =
     "This machine runs only NONOS software, as setup's Installed software step chose; nothing was installed";
+
+const NOT_ON_MIRROR_LINE: &str =
+    "The NØNOS mirror does not have this app yet. Nothing is wrong with this machine; try again later";
 
 const REFUSED_LINE: &str =
     "A package would write over a file of this system or of another app, so none of it was installed";
@@ -77,6 +84,7 @@ pub(super) fn package_reason(code: u8) -> Option<Reason> {
         WHY_IN_USE => said(IN_USE_LINE, true),
         WHY_NOT_RUN => said(NOT_RUN_LINE, false),
         WHY_REFUSED => said(REFUSED_LINE, false),
+        WHY_NOT_ON_MIRROR => said(NOT_ON_MIRROR_LINE, false),
         _ => return None,
     })
 }
