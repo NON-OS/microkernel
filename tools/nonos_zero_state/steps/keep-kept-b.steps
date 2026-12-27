@@ -1,15 +1,12 @@
-# The keep check, boot B after a boot that kept: the setup answers come back
-# from the stick, so the boot goes to the desktop and its lock screen; then
-# CPython reads /docs/keep-check and prints the marker on serial.
-until:name=desktop_shell:1800
-wait:150
-# The boot lock screen: the passphrase, then its slow hash, about 30 s.
+# The keep check on a boot that keeps, its third boot: the installed disk
+# again, which asks for the passphrase the second boot kept on its lock
+# screen; then CPython reads /docs/keep-check and prints the marker on
+# serial.
+until:[SHELL] lock screen up:2700
+# The passphrase, then its slow hash, about 30 s.
 type:zqkeeppass
 key:ret
 wait:40
-# The live-session offer (Install NONOS / Not now): Esc dismisses it.
-key:esc
-wait:5
 shot:desktop
 # The Terminal opens on its intro: Esc, then Ctrl+` for the console.
 key:ctrl+alt+t

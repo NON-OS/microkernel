@@ -32,11 +32,15 @@ QMP = ROOT / "target/qemu/qmp.sock"
 LANES = ("hold-at-off", "iommu=intel", "usb-kbd", "usb-tablet")
 
 
+# The disks of a boot: the image as a live stick, unless a boot names others.
+STICK = ("--stick",)
+
+
 class Boot:
-    def __init__(self, image, serial, log, mem):
+    def __init__(self, image, serial, log, mem, disks=STICK):
         serial.write_text("")
         QMP.unlink(missing_ok=True)
-        args = ["--image", str(image), "--stick", "--tpm", "--headless", "--mem", mem,
+        args = ["--image", str(image), *disks, "--tpm", "--headless", "--mem", mem,
                 "--serial", str(serial)]
         for lane in LANES:
             args += ["--lane", lane]

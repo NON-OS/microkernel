@@ -1,0 +1,62 @@
+# The keep check on a boot that keeps (keep.py), its first boot: the sealed
+# stick with an empty NVMe disk to install to (--install-target). Setup is
+# walked as the amnesic walk walks it, with Install, the last row of the
+# mode screen, which takes no lock passphrase: Enter on the empty lock
+# screen goes on to the mode. Only Install hands the screen to the
+# installer (src/userspace/init/supervisor/after_setup.rs). The installer
+# is walked as the full run walks it (tools/nonos_full_run/installer.steps):
+# the word that confirms is the last four letters of the serial of the
+# empty disk nonos-qemu attaches, and the line it says when the disk is
+# written and read back ends the boot.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:zqkeepname
+key:ret
+wait:20
+type:zqkeephost
+key:ret
+wait:20
+key:ret
+wait:20
+key:end
+wait:10
+shot:mode
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:20
+shot:review
+key:ret
+wait:60
+shot:welcome
+key:ret
+wait:20
+shot:proofs
+key:ret
+wait:30
+shot:disks
+key:ret
+wait:20
+key:ret
+wait:5
+type:rget
+shot:confirm
+key:ret
+until:[INSTALL] done::1800
+shot:installed

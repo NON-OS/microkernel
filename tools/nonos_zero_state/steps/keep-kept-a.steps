@@ -1,55 +1,17 @@
-# The keep check, boot A on a boot that keeps (keep.py): setup in Install
-# mode, the last of the mode screen, which keeps on the stick; every other
-# answer its default. Then the Terminal writes this run's marker to
-# /docs/keep-check and the store keeps it.
-until:[SETUP-WIZARD] capsule spawned:1800
-wait:360
-key:ret
-wait:20
-key:ret
-wait:20
-type:zqkeepname
-key:ret
-wait:20
-type:zqkeephost
-key:ret
-wait:20
+# The keep check on a boot that keeps (keep.py), its second boot: the
+# NVMe disk the first boot installed, alone (--installed). Install took no
+# lock passphrase, so the installed system asks for one at its first start
+# ([SHELL] lock passphrase: asked), typed twice, and keeps it on the disk
+# (tools/nonos_test_image/kept/first.steps). Then the Terminal writes this
+# run's marker to /docs/keep-check and the store keeps it.
+until:[SHELL] lock passphrase: asked:2700
 type:zqkeeppass
 key:ret
-wait:20
+wait:2
 type:zqkeeppass
 key:ret
-wait:20
-key:end
-wait:10
-shot:mode
-key:ret
-wait:20
-key:ret
-wait:15
-key:ret
-wait:15
-key:ret
-wait:15
-key:ret
-wait:15
-key:ret
-wait:15
-key:ret
-wait:15
-key:ret
-wait:20
-shot:review
-key:ret
-until:name=desktop_shell:1800
+until:[SHELL] lock passphrase: kept on disk:300
 wait:150
-# The boot lock screen: the passphrase, then its slow hash, about 30 s.
-type:zqkeeppass
-key:ret
-wait:40
-# The live-session offer (Install NONOS / Not now): Esc dismisses it.
-key:esc
-wait:5
 shot:desktop
 # The Terminal opens on its intro: Esc, then Ctrl+` for the console.
 key:ctrl+alt+t
