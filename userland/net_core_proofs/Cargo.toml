@@ -24,6 +24,9 @@ dev-mirror = []
 # capsule_net_core, so the lane_exempt.rs arm of the local test chain builds
 # here as it does in the capsule; without it, as a release gate.
 devnet = []
+# capsule_net_core, so the lane_exempt.rs arm of the recon probe lab server
+# builds here as it does in the capsule; without it, as a release gate.
+recon-lab-route = []
 
 [dependencies]
 nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
@@ -37,7 +40,7 @@ smoltcp = { version = "0.13", default-features = false, features = [
 
 # The proofs again with direct-route on, as a development build.
 [package.metadata.nonos]
-feature-lanes = ["devnet", "direct-route"]
+feature-lanes = ["devnet", "direct-route", "recon-lab-route"]
 
 [dev-dependencies]
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }

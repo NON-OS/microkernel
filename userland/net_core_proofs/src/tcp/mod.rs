@@ -20,6 +20,7 @@ mod direct_cut_tests;
 mod download_tests;
 #[path = "../../../capsule_net_core/src/handles/table.rs"]
 pub mod handles_table;
+mod lab_server_gate_tests;
 pub(crate) mod link;
 mod listen_arm_tests;
 mod listen_era_tests;
