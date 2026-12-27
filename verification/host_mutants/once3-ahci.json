@@ -1,0 +1,68 @@
+[
+ {
+  "name": "ahci-late-not-waited",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "        None if late > 0 => Decision::Wait,\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait_tests"
+  ]
+ },
+ {
+  "name": "ahci-late-waited-with-none",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "        None if late > 0 => Decision::Wait,",
+  "new": "        None => Decision::Wait,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait_tests"
+  ]
+ },
+ {
+  "name": "ahci-rest-flat",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "    let rest = (spent_ms - LATE_BUDGET_MS) / 4;",
+  "new": "    let rest = 1_000 + 0 * spent_ms;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait_tests"
+  ]
+ },
+ {
+  "name": "ahci-rest-unbounded",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "    } else if rest > LATE_REST_MAX_MS {",
+  "new": "    } else if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait_tests"
+  ]
+ },
+ {
+  "name": "ahci-rest-no-floor",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "    if rest < 1_000 {\n        1_000",
+  "new": "    if rest < 1 {\n        1",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait_tests"
+  ]
+ },
+ {
+  "name": "ahci-rest-not-slept",
+  "file": "userland/capsule_driver_ahci/src/setup/late.rs",
+  "old": "            let _ = nonos_libc::mk_idle_ms(rest);",
+  "new": "            let _ = rest;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait_tests"
+  ]
+ }
+]

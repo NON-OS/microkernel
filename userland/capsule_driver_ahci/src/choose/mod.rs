@@ -25,4 +25,4 @@ mod wait;
 pub use candidate::Candidate;
 pub use layout::{holds, starts_with_magic, PLAN_LBA, PLAN_MAGIC, STORE_LBA, STORE_MAGIC};
 pub use pick::choose;
-pub use wait::{decide, Decision};
+pub use wait::{decide, late_rest_ms, Decision};
