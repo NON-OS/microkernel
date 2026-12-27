@@ -114,7 +114,7 @@ fn the_account_does_not_count_what_a_once_only_address_sent() {
     let (l, me) = (&mut s.broadcast.sent, s.acct.address);
     assert_eq!(l.next_nonce(CHAIN, &me, 0), Some(0));
     assert_eq!(l.held(CHAIN, &me, 0), (0, 0));
-    assert!(l.open(CHAIN, &me).is_empty() && !l.unknown_waiting(CHAIN, &me, 0, i64::MAX));
+    assert!(l.open(CHAIN, &me).is_empty() && !l.unsure_waiting(CHAIN, &me));
     /* Asked about by itself, each such address in turn. */
     let other = [0x45; 20];
     let mut second = *l.get(&HASH).expect("a row");

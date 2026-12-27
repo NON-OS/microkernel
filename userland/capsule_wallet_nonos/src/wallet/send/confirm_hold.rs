@@ -20,15 +20,15 @@ use crate::wallet::act::Purpose;
 use crate::wallet::chain;
 use crate::wallet::state::State;
 
-/// How long a transaction that may have gone holds the next one back: the
-/// receipt is read every dozen seconds, and one not seen in this long most
-/// likely never reached the node.
+/// How long an approve not yet in a block holds the stake back: the
+/// receipt is read every dozen seconds.
 pub const HOLD_MS: i64 = 10 * 60 * 1000;
 
 /// Why no new transaction may be reviewed now, or None. A broadcast whose
-/// outcome is unknown may still land, and an approve not yet in a block
-/// gives the stake nothing to spend: either holds the next signature back
-/// until its receipt is read, or for `HOLD_MS` at most.
+/// outcome is unknown may still land: it holds the next signature back
+/// until a receipt or two readings settle it (Ledger::unsure_waiting). An
+/// approve not yet in a block gives the stake nothing to spend: it holds
+/// the stake back until its receipt is read, or for `HOLD_MS` at most.
 pub fn held_back(state: &State) -> Option<&'static str> {
     held_for(state, false)
 }
@@ -45,10 +45,10 @@ pub fn held_for(state: &State, publisher: bool) -> Option<&'static str> {
 pub fn held_by(state: &State, publisher: bool, me: &[u8; 20]) -> Option<&'static str> {
     let now = nonos_libc::mk_uptime_ms();
     let chain = chain::current().id;
-    if state.broadcast.sent.unknown_waiting(chain, me, now, HOLD_MS) {
+    if state.broadcast.sent.unsure_waiting(chain, me) {
         return Some(
-            "The last transaction may still land. A new one waits for its receipt, \
-             for ten minutes at most, so nothing is paid twice.",
+            "The last transaction may still land. A new one waits until it is in a \
+             block or the network shows it never went, so nothing is paid twice.",
         );
     }
     if state.broadcast.sent.waiting_of(chain, me, !publisher) {
