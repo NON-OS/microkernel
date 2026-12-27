@@ -36,7 +36,7 @@ stateDiagram-v2
   only when no volume named `NONOS` exists, Time Machine names a completed
   backup (or the person waives it), and at least 60 GB stays free. It
   records the added volume by the UUID that appeared, not by name.
-- **stage** ([`flow_stage.rs`](../../../tools/nonos-install-mac/src/flow_stage.rs#L35 "check")) checks `boot.bin` first ([`verify.rs`](../../../tools/nonos-install-mac/src/verify.rs#L80 "check")): its
+- **stage** ([`flow_stage.rs`](../../../tools/nonos-install-mac/src/flow_stage.rs#L70 "check")) checks `boot.bin` first ([`verify.rs`](../../../tools/nonos-install-mac/src/verify.rs#L80 "check")): its
   SHA-256 against the one given, then both signatures, Ed25519 and
   ML-DSA-65, over `NONOS:APPLE:BOOT-OBJECT:v1\0`, the length and the
   SHA-256 ([`boot_object.rs`](../../../tools/nonos-install-mac/src/boot_object.rs#L11 "DOMAIN")). Both must hold. It then takes `NONOS` and

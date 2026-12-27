@@ -93,6 +93,18 @@ pub fn read(path: &Path) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// As `read`, only a regular file of at most `most` bytes: no more than
+/// that is read, whatever the file grows to.
+pub fn read_at_most(path: &Path, most: usize) -> Option<Vec<u8>> {
+    let (dir, file) = split(path)?;
+    // A pipe put there is opened without waiting for its writer, then refused.
+    let f = open_in(&dir, &file, libc::O_RDONLY | libc::O_NONBLOCK, 0)?;
+    f.metadata().ok().filter(|m| m.is_file())?;
+    let mut out = Vec::new();
+    f.take(most as u64 + 1).read_to_end(&mut out).ok()?;
+    (out.len() <= most).then_some(out)
+}
+
 /// `path` opened to append, never through a symbolic link. A file this
 /// run creates (O_EXCL) is given to `owner`. One already there is used
 /// only if it is a regular file with one name, already `owner` (this

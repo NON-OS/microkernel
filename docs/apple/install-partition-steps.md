@@ -16,7 +16,7 @@ step 2, and `A1` naming the folder with the public keys:
         cargo build --release --features partition,dev-trust
 
 Without the `RUSTFLAGS` line the build stops at compile time: the flag is
-the sign-off that the partition code was reviewed ([`main.rs:57`](../../tools/nonos-install-mac/src/main.rs#L57 "release_partition_reviewed")). Drop
+the sign-off that the partition code was reviewed ([`main.rs:59`](../../tools/nonos-install-mac/src/main.rs#L59 "release_partition_reviewed")). Drop
 `dev-trust` when `boot.bin` is signed with the release keys
 ([release-signing.md](release-signing.md)).
 

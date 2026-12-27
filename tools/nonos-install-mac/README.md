@@ -6,7 +6,7 @@ release boot object on it.
 
 ```
 sudo nonos-install-mac prepare [--go-on-without-backup]
-sudo nonos-install-mac stage --from <release URL or directory> --sha256 <boot.bin SHA-256>
+sudo nonos-install-mac stage --from <release URL or directory> --sha256 <boot.bin SHA-256> [--trackpad-firmware]
 sudo nonos-install-mac verify --from <release URL or directory> --sha256 <boot.bin SHA-256>
 sudo nonos-install-mac partition        (the partition build only)
 sudo nonos-install-mac uninstall [--adopt-user-record]
@@ -14,7 +14,9 @@ sudo nonos-install-mac uninstall [--adopt-user-record]
 
 `prepare` adds the volume; macOS is then installed onto it. `stage` checks
 the release `boot.bin` against the given SHA-256 and the release keys, and
-writes it with the recoveryOS script. `verify` runs the same checks and
+writes it with the recoveryOS script. With `--trackpad-firmware` it also
+takes the trackpad firmware from the macOS running, which it only reads
+([firmware](../../docs/apple/firmware.md)). `verify` runs the same checks and
 writes nothing. `uninstall` deletes the NONOS volumes. A release is fetched
 over https only. Every step is logged to the terminal and to
 `Library/Logs/nonos-install-mac.log` in the home of the invoking user.

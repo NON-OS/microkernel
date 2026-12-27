@@ -15,8 +15,10 @@ manifest lists it with the size and SHA-256 the file has
 The Asahi installer way (AsahiLinux/asahi-installer at 0259acb983e7,
 its `stub.py`, `collect_firmware`, and `asahi_firmware/multitouch.py`):
 
-1. The macOS system boot caches (`bless2`) name its restore bundle
-   (`RestoreBundlePath`) on the Preboot volume.
+1. The restore bundle of macOS is on the Preboot volume, in the folder
+   `restore` of the volume group. The Asahi installer finds its place in the
+   boot caches (`bless2`, `RestoreBundlePath`); those of macOS 26.6 on the
+   M5 name none (read on 2026-12-28).
 2. The build manifest of the bundle has one identity for this machine; its
    entries marked `IsFUDFirmware`, loaded by neither iBoot stage and
    ending `.im4p`, are the device firmware images.
@@ -29,7 +31,13 @@ its `stub.py`, `collect_firmware`, and `asahi_firmware/multitouch.py`):
    `C1FD` is a trackpad. Its payload is a property list, serialised into a
    `HIDF` file as `multitouch.py` does (`plist_to_bin_trackpad`).
 
-Nothing else is read, and nothing on the macOS volumes is written.
+[`take`](../../tools/nonos-install-mac/src/flow_firmware.rs#L44 "take") does this when `stage` is given `--trackpad-firmware`, and never
+otherwise. It reads `SystemVersion.plist` on the System volume, and the
+build manifest and the image where Preboot is mounted. The image is taken as
+macOS 26.6 has it, not packed. A packed one, any other form, or a restore
+bundle of another build than the macOS running, is refused. Nothing else is
+read, nothing is mounted, and nothing on the macOS volumes is written. Without firmware the installer says
+why in one line and installs without a trackpad ([test](../../tools/nonos-install-mac/src/tests/trackpad_tests.rs#L170 "whatever_is_missing")).
 
 ## Which files
 
@@ -81,6 +89,13 @@ neither. macOS records the object, these blocks with it, in the boot policy
 when `kmutil configure-boot` installs it, so they are put there before that,
 and new firmware means installing the object again.
 
+What the release signs is `boot.bin`. The installer checks its signatures
+first and leaves the file as it is; the blocks go behind those bytes only
+in the Mach-O the M5 enters ([`put`](../../tools/nonos-install-mac/src/flow_stage.rs#L128 "carried"), [test](../../tools/nonos-install-mac/src/tests/trackpad_tests.rs#L116 "the_release_stays_at_the_front")). `recovery.sh` holds
+`kmutil` to the SHA-256 of that Mach-O. No release signature covers the
+firmware: it is what the macOS of this Mac held, and the manifest, made with
+it, shows a change but not who made the file.
+
 ## At boot
 
 The kernel looks for the manifest and the file among the modules of the
@@ -104,7 +119,7 @@ document, so what a machine ran its trackpad with can be shown.
 | The manifest form and the check of a file against it | `firmware_manifest.rs`, tested ([`firmware_tests.rs:31`](../../userland/apple_proofs/src/firmware_tests.rs#L31 "a_listed_file_of_its_size_and_hash_passes_and_nothing_else")) and fuzzed
 ([`firmware`](../../userland/apple_proofs/fuzz/fuzz_targets/firmware.rs#L20 "fuzz_target")) |
 | The `HIDF` header and payload | `firmware_hidf.rs`, tested ([`firmware_tests.rs:86`](../../userland/apple_proofs/src/firmware_tests.rs#L86 "a_hidf_file_gives_its_payload_only_when_its_header_holds")) and fuzzed likewise |
-| The installer step that reads the image and appends the two blocks | not yet; the image name and key are known (above) |
+| The installer step that reads the image and appends the two blocks | [`flow_firmware.rs`](../../tools/nonos-install-mac/src/flow_firmware.rs#L44 "take"), tested on files made for it, read back by the stage and kernel code ([test](../../userland/apple_stage1_proofs/src/tests/installer_blocks_tests.rs#L63 "the_blocks_of_the_installer")), and fuzzed ([`installer_trackpad`](../../userland/apple_stage1_proofs/fuzz/fuzz_targets/installer_trackpad.rs#L45 "fuzz_target")); not yet run on a Mac |
 | The file held to the manifest before it is loaded | `pad_firmware.rs`, tested ([`pad_firmware_tests.rs:51`](../../userland/apple_proofs/src/pad_firmware_tests.rs#L51 "whatever_is_missing_or_wrong_is_said")) |
 | The two blocks found and handed over at boot | `carry_firmware.rs`, tested ([`carry_firmware_tests.rs:40`](../../userland/apple_stage1_proofs/src/tests/carry_firmware_tests.rs#L40 "both_blocks_are_found_where_they_were_put")) and fuzzed ([`carry_firmware`](../../userland/apple_stage1_proofs/fuzz/fuzz_targets/carry_firmware.rs#L24 "fuzz_target")) |
 | Measuring the manifest | not yet |

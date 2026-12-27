@@ -24,10 +24,10 @@ the rest may be skipped. Then shut down and start the default macOS again
 expands `$A1` before `sudo` runs. In a new terminal, set `A1` again first.
 
 It checks `boot.bin` against that SHA-256 and both signatures before it
-writes anything ([`verify.rs:80`](../../tools/nonos-install-mac/src/verify.rs#L80 "check"), [`flow_stage.rs:35`](../../tools/nonos-install-mac/src/flow_stage.rs#L35 "check")). It finds the NONOS volume group,
+writes anything ([`verify.rs:80`](../../tools/nonos-install-mac/src/verify.rs#L80 "check"), [`flow_stage.rs:70`](../../tools/nonos-install-mac/src/flow_stage.rs#L70 "check")). It finds the NONOS volume group,
 refusing the macOS, and records it. If FileVault is on for NONOS, it asks for
 the password of the NONOS account to unlock the data volume
-([`flow_stage.rs:71`](../../tools/nonos-install-mac/src/flow_stage.rs#L71 "unlockVolume")). It writes
+([`flow_stage.rs:107`](../../tools/nonos-install-mac/src/flow_stage.rs#L107 "unlockVolume")). It writes
 `boot.bin`, `recovery.sh` and a copy of the record to `NONOS -
 Data/nonos-install/`, onto that volume only ([`write_on`](../../tools/nonos-install-mac/src/files.rs#L45 "write_on") checks the device
 of the folder). It prints the recoveryOS command and the
