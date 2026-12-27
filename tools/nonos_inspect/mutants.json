@@ -13,5 +13,6 @@
  {"name": "refusal-unseen", "file": "tools/nonos_inspect/rights.py", "old": "                out.refused.append((name, snake(word), bool(man.optional & bit)))", "new": "                pass", "by": "test_inspect"},
  {"name": "ungated-counted-unneeded", "file": "tools/nonos_inspect/rights.py", "old": "names_of(abi_, granted & gated & ~needed)", "new": "names_of(abi_, granted & ~needed)", "by": "test_inspect"},
  {"name": "exit-zero-on-refusal", "file": "tools/nonos_inspect/__main__.py", "old": "    return 1 if f[\"rights\"] and f[\"rights\"][\"fails\"] else 0", "new": "    return 0", "by": "test_inspect"},
- {"name": "missing-tool-silent", "file": "tools/nonos_inspect/disasm.py", "old": "    raise Missing(f\"llvm-objdump of {pinned} is not installed", "new": "    return \"llvm-objdump\"\n    raise Missing(f\"llvm-objdump of {pinned} is not installed", "by": "test_inspect"}
+ {"name": "missing-tool-silent", "file": "tools/nonos_inspect/disasm.py", "old": "    raise Missing(f\"llvm-objdump of {pinned} is not installed", "new": "    return \"llvm-objdump\"\n    raise Missing(f\"llvm-objdump of {pinned} is not installed", "by": "test_inspect"},
+ {"name": "byte-column-full", "file": "tools/nonos_inspect/disasm.py", "old": "((?:[0-9a-f]{2}[ \\t])+)", "new": "((?:[0-9a-f]{2} )+)", "by": "test_inspect"}
 ]
