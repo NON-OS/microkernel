@@ -14,7 +14,7 @@ Follow these steps to go from a clean machine to a NONOS image booting under QEM
 | [toolchain.md](toolchain.md) | the pinned Rust nightly, the target files, Nix and the host |
 | [nix-flake.md](nix-flake.md) | the flake inputs, packages, apps, dev shell and checks |
 | [make-targets.md](make-targets.md) | every `make` target, and the options a QEMU boot takes |
-| [profiles.md](profiles.md) | the thirteen build profiles, the keys of `nonos.toml`, and how profiles differ from boot modes |
+| [profiles.md](profiles.md) | the fourteen build profiles, the keys of `nonos.toml`, and how profiles differ from boot modes |
 | [seal.md](seal.md) | what the seal reads, signs and writes, and what to do without the release keys |
 | [reproducible-builds.md](reproducible-builds.md) | what is pinned, how to compare two builds, and what is not reproducible yet |
 | [reproduce-the-proofs.md](reproduce-the-proofs.md) | the Lean, extraction, Verus and Kani checks: tools, pins, commands, and what a pass means |
@@ -103,7 +103,7 @@ nix build .#hardened
 
 Not tested in this release.
 
-Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR`, [`Makefile:52`](../../Makefile#L52 "ATTR")). [profiles.md](profiles.md) lists the thirteen profiles and what each takes out.
+Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR`, [`Makefile:52`](../../Makefile#L52 "ATTR")). [profiles.md](profiles.md) lists the fourteen profiles and what each takes out.
 
 ## See also
 
