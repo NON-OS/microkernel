@@ -8,6 +8,8 @@ pub mod acpi;
 pub mod retry;
 #[path = "../../capsule_driver_spi_hid/src/shape.rs"]
 pub mod shape;
+#[path = "../../capsule_driver_spi_hid/src/trust.rs"]
+pub mod trust;
 
 #[cfg(test)]
 mod bound_tests;
@@ -23,3 +25,5 @@ mod record;
 mod serial_tests;
 #[cfg(test)]
 mod shape_tests;
+#[cfg(test)]
+mod trust_tests;

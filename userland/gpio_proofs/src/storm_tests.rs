@@ -19,6 +19,7 @@
 //! again only when its owner asks.
 
 use super::amd_model::bank;
+use nonos_gpio::amd::AmdBank;
 use nonos_gpio::amd_bits::INTERRUPT_DELIVER;
 use nonos_gpio::storm::{LIMIT, WINDOW_MS};
 use nonos_gpio::{Delivery, Owner, Polarity, Router, Trigger};
@@ -61,4 +62,43 @@ fn a_quiet_window_starts_afresh() {
         let now = u64::from(i) * (WINDOW_MS / u64::from(LIMIT) + 1);
         assert_eq!(r.interrupt(&mut b, now), [Delivery::Acpi { pin: 3 }], "event {i}");
     }
+}
+
+/// Pin 3 storming from `from`: the time it was masked.
+fn storm(r: &mut Router, b: &mut AmdBank<super::amd_model::Bank>, from: u64) -> u64 {
+    for i in 0..=u64::from(LIMIT) {
+        b.window.raise(3);
+        let _ = r.interrupt(b, from + i);
+    }
+    from + u64::from(LIMIT)
+}
+
+/// A pin masked for a storm is unmasked once it has rested, and a pin that
+/// keeps storming rests longer each time, to a bound.
+#[test]
+fn a_stormed_pin_delivers_again_after_its_rest() {
+    use nonos_gpio::storm::{rest_ms, FIRST_REST_MS, MAX_REST_MS};
+    let (mut b, mut r) = (bank(), Router::default());
+    r.bind(&mut b, 3, Owner::Device(7), EDGE).unwrap();
+    let masked_at = storm(&mut r, &mut b, 0);
+    assert_eq!(b.window.pin(3) & INTERRUPT_DELIVER, 0, "masked");
+    assert!(r.rearm_rested(&mut b, masked_at + FIRST_REST_MS - 1).is_empty(), "still resting");
+    assert_eq!(r.rearm_rested(&mut b, masked_at + FIRST_REST_MS), [3]);
+    assert_ne!(b.window.pin(3) & INTERRUPT_DELIVER, 0, "unmasked at the pin");
+    b.window.raise(3);
+    let t = masked_at + FIRST_REST_MS + WINDOW_MS;
+    assert_eq!(r.interrupt(&mut b, t), [Delivery::Holder { device: 7, pin: 3 }]);
+    let again = storm(&mut r, &mut b, t + WINDOW_MS);
+    assert!(r.rearm_rested(&mut b, again + FIRST_REST_MS).is_empty(), "the second rests longer");
+    assert_eq!(r.rearm_rested(&mut b, again + rest_ms(2)), [3]);
+    assert_eq!(rest_ms(2), 2 * FIRST_REST_MS);
+    assert_eq!(rest_ms(u32::MAX), MAX_REST_MS);
+    assert!((1..6).all(|n| rest_ms(n) < rest_ms(n + 1)));
+}
+
+#[test]
+fn the_capsule_unmasks_rested_pins_on_every_turn() {
+    let serve = include_str!("../../capsule_driver_gpio/src/serve.rs");
+    let rested = serve.find("let _ = b.router.rearm_rested(&mut b.ctl, now);").expect("called");
+    assert!(rested < serve.find("b.router.interrupt(&mut b.ctl, now)").unwrap());
 }

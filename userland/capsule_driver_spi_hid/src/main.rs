@@ -42,6 +42,7 @@ mod spi;
 // The state HID over I2C kept before its own moved to its reset recovery and
 // interrupt pacing.
 mod state;
+mod trust;
 
 use nonos_libc::{heap_init, mk_exit, say_absent, EXIT_ABSENT};
 

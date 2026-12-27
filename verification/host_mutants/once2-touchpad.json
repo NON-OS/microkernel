@@ -1,0 +1,167 @@
+[
+ {
+  "name": "i2chid-absent-forever",
+  "file": "userland/capsule_driver_i2c_hid/src/drive/doorbell.rs",
+  "old": "        if !recheck_due(since, now_ms) {",
+  "new": "        if true {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q doorbell"
+  ]
+ },
+ {
+  "name": "i2chid-absent-never",
+  "file": "userland/capsule_driver_i2c_hid/src/drive/doorbell.rs",
+  "old": "        if !recheck_due(since, now_ms) {",
+  "new": "        if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q doorbell"
+  ]
+ },
+ {
+  "name": "i2chid-recheck-late",
+  "file": "userland/capsule_driver_i2c_hid/src/drive/doorbell.rs",
+  "old": "    now_ms.saturating_sub(since_ms) >= RECHECK_MS",
+  "new": "    now_ms.saturating_sub(since_ms) >= 2 * RECHECK_MS",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q doorbell"
+  ]
+ },
+ {
+  "name": "i2chid-misses-kept",
+  "file": "userland/capsule_driver_i2c_hid/src/drive/doorbell.rs",
+  "old": "        (db.absent, db.absent_since, db.failures, db.misses) = (false, None, 0, 0);",
+  "new": "        (db.absent, db.absent_since, db.failures) = (false, None, 0);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q doorbell"
+  ]
+ },
+ {
+  "name": "i2chid-absent-unstamped",
+  "file": "userland/capsule_driver_i2c_hid/src/drive/doorbell.rs",
+  "old": "    db.absent = !present;\n    if db.absent {\n        db.absent_since = Some(now_ms);\n    }",
+  "new": "    db.absent = !present;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q doorbell"
+  ]
+ },
+ {
+  "name": "spihid-trust-never-lapses",
+  "file": "userland/capsule_driver_spi_hid/src/trust.rs",
+  "old": "now_ms.saturating_sub(at) <= TRUST_MS",
+  "new": "{ let _ = (at, now_ms); true }",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q trust"
+  ]
+ },
+ {
+  "name": "spihid-trust-never-given",
+  "file": "userland/capsule_driver_spi_hid/src/trust.rs",
+  "old": "            Some(false) if self.trusted(now_ms) => Pace::Wait,",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q trust"
+  ]
+ },
+ {
+  "name": "spihid-untrusted-kept",
+  "file": "userland/capsule_driver_spi_hid/src/trust.rs",
+  "old": "                self.rang_ms = None;\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q trust"
+  ]
+ },
+ {
+  "name": "spihid-loop-ignores",
+  "file": "userland/capsule_driver_spi_hid/src/run.rs",
+  "old": "        match state.line.pace(rang, uptime_ms()) {",
+  "new": "        match state.line.pace(rang, 0) {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q trust"
+  ]
+ },
+ {
+  "name": "gpio-never-rearmed",
+  "file": "userland/nonos_gpio/src/access.rs",
+  "old": "            if now_ms.saturating_sub(b.masked_ms) < crate::storm::rest_ms(b.storms) {",
+  "new": "            if true {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/gpio_proofs && cargo test -q storm"
+  ]
+ },
+ {
+  "name": "gpio-rest-flat",
+  "file": "userland/nonos_gpio/src/storm.rs",
+  "old": "    FIRST_REST_MS << if doublings > MAX_DOUBLINGS { MAX_DOUBLINGS } else { doublings }",
+  "new": "    let _ = doublings;\n    FIRST_REST_MS",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/gpio_proofs && cargo test -q storm"
+  ]
+ },
+ {
+  "name": "gpio-rest-unbounded",
+  "file": "userland/nonos_gpio/src/storm.rs",
+  "old": "    FIRST_REST_MS << if doublings > MAX_DOUBLINGS { MAX_DOUBLINGS } else { doublings }",
+  "new": "    FIRST_REST_MS << if doublings > 20 { 20 } else { doublings }",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/gpio_proofs && cargo test -q storm"
+  ]
+ },
+ {
+  "name": "gpio-storm-uncounted",
+  "file": "userland/nonos_gpio/src/demux.rs",
+  "old": "                (b.masked_ms, b.storms) = (now_ms, b.storms.saturating_add(1));",
+  "new": "                b.masked_ms = now_ms;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/gpio_proofs && cargo test -q storm"
+  ]
+ },
+ {
+  "name": "gpio-storm-unstamped",
+  "file": "userland/nonos_gpio/src/demux.rs",
+  "old": "                (b.masked_ms, b.storms) = (now_ms, b.storms.saturating_add(1));",
+  "new": "                b.storms = b.storms.saturating_add(1);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/gpio_proofs && cargo test -q storm"
+  ]
+ },
+ {
+  "name": "gpio-capsule-no-rearm",
+  "file": "userland/capsule_driver_gpio/src/serve.rs",
+  "old": "            let _ = b.router.rearm_rested(&mut b.ctl, now);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/gpio_proofs && cargo test -q storm"
+  ]
+ }
+]

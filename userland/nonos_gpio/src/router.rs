@@ -45,6 +45,9 @@ pub(crate) struct Binding {
     pub owner: Owner,
     pub masked: bool,
     pub storm: Storm,
+    /// When the pin was masked for its last storm, and how many it had.
+    pub masked_ms: u64,
+    pub storms: u32,
 }
 
 #[derive(Default)]
@@ -65,7 +68,8 @@ impl Router {
             return if b.owner == owner { Ok(()) } else { Err(BindError::Taken) };
         }
         ctl.arm(pin, t).map_err(BindError::Gpio)?;
-        self.bindings.push(Binding { pin, owner, masked: false, storm: Storm::default() });
+        let storm = Storm::default();
+        self.bindings.push(Binding { pin, owner, masked: false, storm, masked_ms: 0, storms: 0 });
         Ok(())
     }
 

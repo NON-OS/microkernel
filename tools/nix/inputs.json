@@ -10028,6 +10028,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_driver_gpio/src/serve.rs",
    "userland/gpio_proofs",
    "userland/nonos_gpio"
   ],
@@ -16740,6 +16741,7 @@
    "userland/capsule_driver_spi_hid/src/run.rs",
    "userland/capsule_driver_spi_hid/src/shape.rs",
    "userland/capsule_driver_spi_hid/src/spi/wire.rs",
+   "userland/capsule_driver_spi_hid/src/trust.rs",
    "userland/nonos_spi_hid",
    "userland/spi_hid_proofs"
   ],

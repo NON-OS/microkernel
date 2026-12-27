@@ -42,12 +42,12 @@ pub struct State {
     /// stream goes quiet for long enough (mode changed back, device reset),
     /// the relative fallback reopens rather than staying muted forever.
     pub polls_since_touch: u32,
-    /// The GPIO doorbell has fired at least once, proving the platform's
-    /// interrupt-status bit really tracks this pad. From then on the driver
-    /// reads the i2c input register only on a fired doorbell: exact
-    /// interrupt pacing, no stale re-reads. Until proven, timed polling
-    /// continues so a doorbell that never latches cannot silence input.
-    pub doorbell_proven: bool,
+    /// Whether the GPIO doorbell is trusted (trust.rs): once it fired, the
+    /// driver reads the input only on a fired doorbell, exact interrupt
+    /// pacing with no stale re-reads, until it has been quiet TRUST_MS.
+    /// Until then, and after, timed polling goes on, so a doorbell that
+    /// never latches or stops tracking the pad cannot silence input.
+    pub line: crate::trust::Trust,
     /// The last raw frame and how often it has repeated verbatim.
     pub repeat: FrameRepeat,
     // The absolute field map, and the gesture state below; empty for a mouse.

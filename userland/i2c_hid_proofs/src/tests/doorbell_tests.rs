@@ -70,3 +70,48 @@ fn a_line_that_rings_with_nothing_to_read_is_given_up_after_sixteen() {
         w.pad.lock().commands().iter().filter(|c| matches!(c, Command::SetReport { .. })).count();
     assert!(sets <= 3, "the pad was set up {sets} times for one stuck line");
 }
+
+#[test]
+fn a_line_the_controller_had_no_pin_for_yet_is_asked_about_again() {
+    use crate::drive::doorbell::RECHECK_MS;
+    let w = wired(pad());
+    w.present.set(false);
+    let mut s = setup::run().expect("setup");
+    pass(&mut s, 1_000);
+    assert!(s.doorbell.absent, "no line yet");
+    w.present.set(true);
+    pass(&mut s, 1_000 + RECHECK_MS / 2);
+    assert!(s.doorbell.absent, "not asked again before the recheck");
+    w.pad.lock().push_input(&touch_report(&Touch::finger(100, 100)));
+    pass(&mut s, 1_001 + RECHECK_MS);
+    assert!(!s.doorbell.absent && s.doorbell.proven, "the line rang once its pin was there");
+}
+
+#[test]
+fn a_line_given_up_for_ringing_is_tried_again_after_the_recheck() {
+    use crate::drive::doorbell::RECHECK_MS;
+    let (w, mut s) = proven();
+    w.held.set(true);
+    (0..40).for_each(|i| pass(&mut s, 2_000 + i * 20));
+    assert!(s.doorbell.absent);
+    w.held.set(false);
+    let gave_up = 2_000 + 40 * 20;
+    pass(&mut s, gave_up + RECHECK_MS);
+    w.pad.lock().push_input(&touch_report(&Touch::finger(120, 100)));
+    pass(&mut s, gave_up + 2 * RECHECK_MS + 1);
+    assert!(!s.doorbell.absent && s.doorbell.proven, "the fixed line is trusted again");
+}
+
+#[test]
+fn a_line_asked_about_again_counts_its_misses_afresh() {
+    use crate::drive::doorbell::RECHECK_MS;
+    let (w, mut s) = proven();
+    w.held.set(true);
+    (0..40).for_each(|i| pass(&mut s, 2_000 + i * 20));
+    assert!(s.doorbell.absent);
+    let gave_up = 2_000 + 40 * 20;
+    pass(&mut s, gave_up + RECHECK_MS);
+    pass(&mut s, gave_up + RECHECK_MS + 20);
+    w.held.set(false);
+    assert!(!s.doorbell.absent, "one ring with nothing to read is not sixteen");
+}

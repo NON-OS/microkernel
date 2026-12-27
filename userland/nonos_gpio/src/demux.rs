@@ -16,7 +16,7 @@
 
 //! The controller's one shared interrupt, taken apart: each pending pin
 //! cleared and delivered to its owner alone, a storming pin masked and
-//! reported once.
+//! reported once, and unmasked again once it has rested (storm.rs).
 
 use crate::controller::Controller;
 use crate::router::{Owner, Router};
@@ -47,6 +47,7 @@ impl Router {
             };
             if b.storm.event(now_ms) {
                 b.masked = ctl.mask(pin, true).is_ok();
+                (b.masked_ms, b.storms) = (now_ms, b.storms.saturating_add(1));
                 out.push(Delivery::Stormed { pin, owner: b.owner });
                 continue;
             }
