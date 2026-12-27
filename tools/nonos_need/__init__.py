@@ -43,8 +43,11 @@ ROOMY_MEM_GB = 8
 GUEST_MEM_GB = 8
 HOSTS = ("Linux-x86_64", "Linux-aarch64", "Darwin-arm64")
 
+# The seal builds the host tools, the userland and every capsule before it signs
+# them, as make build does; its keys it checks itself (tools/nonos_seal).
 BUILDS = {"build": BUILD_FREE_GB, "check": CHECK_FREE_GB, "image": BUILD_FREE_GB, "dev-image": BUILD_FREE_GB,
-          "full": BUILD_FREE_GB, "test-image": BUILD_FREE_GB, "twice": BUILD_FREE_GB, "selftest": BUILD_FREE_GB}
+          "full": BUILD_FREE_GB, "test-image": BUILD_FREE_GB, "twice": BUILD_FREE_GB, "selftest": BUILD_FREE_GB,
+          "seal": BUILD_FREE_GB}
 BOOTS = ("boot", "dev-boot", "boot-full", "boot-image", "test-rows")
 TARGETS = (*BUILDS, *BOOTS, "gate", "usb")
 

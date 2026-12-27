@@ -144,7 +144,7 @@ class Rules(unittest.TestCase):
 
     def test_an_unknown_target_is_refused(self):
         with self.assertRaises(ValueError):
-            needs("seal", GOOD)
+            needs("polish", GOOD)
 
 
 # The same rules once more, as a table: target -> the facts whose absence stops it.
@@ -157,6 +157,7 @@ STOPS = {
     "test-image": {"nix", "checkout", "disk"},
     "twice": {"nix", "checkout", "disk"},
     "selftest": {"nix", "checkout", "disk"},
+    "seal": {"nix", "checkout", "disk"},
     "boot": {"nix", "sealed_image"},
     "dev-boot": {"nix", "dev_image"},
     "boot-full": {"nix", "full_image"},
@@ -326,7 +327,7 @@ class Machine(unittest.TestCase):
             self.assertEqual(r.returncode, 0)
 
     def test_a_target_it_has_no_rules_for_is_a_usage_error(self):
-        self.assertEqual(self.run_need("seal", ROOT).returncode, 64)
+        self.assertEqual(self.run_need("polish", ROOT).returncode, 64)
 
 
 if __name__ == "__main__":
