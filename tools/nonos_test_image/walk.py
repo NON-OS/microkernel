@@ -9,14 +9,16 @@ fails does not stop the next. When the machine is gone, the row that was
 running is recorded as an error, since it ended the machine, and the rows not
 yet run get a fresh boot, at most RETRIES more times; a row is never run
 twice. A row whose Ctrl-C (the steps typed before it) went wrong has not
-run, and takes the next boot. A shared prelude ends with auto-lock turned
-off in Settings; a row that finds the lock screen up all the same says so
-and takes no step, and the passphrase brings the desktop back for the rows
-after it (ready). A row whose steps all happened passes
-only when its own span of the serial log holds what its tests print when
-they pass (judge.py). A prelude that fails on a machine still up fails the same way again,
-so its rows are recorded as skipped, with the step it stopped at, and the
-walk goes on to the next boot.
+run, and takes the next boot. A shared prelude is followed by auto-lock
+turned off in Settings (rows.AUTO_LOCK_OFF), which no row needs: when that
+does not get through, Settings is closed, the rows run all the same, and
+each of their records says auto-lock was left on and why. A row that finds
+the lock screen up says so and takes no step, and the passphrase brings the
+desktop back for the rows after it (ready). A row whose steps all happened
+passes only when its own span of the serial log holds what its tests print
+when they pass (judge.py). A prelude that fails takes its rows to another
+boot, at most RETRIES more times as a lost machine does; the rows still
+waiting then are recorded as skipped, with the step it stopped at.
 
 Each boot writes into its own folder (boot-N: serial.log, evidence.jsonl as
 run_rows writes it, a folder per row) and every row's final record goes to
@@ -31,7 +33,7 @@ from pathlib import Path
 from nonos_drive.batch import GONE, Row as BatchRow, desktop_state, run_rows, since
 
 from .judge import verdict
-from .rows import UNLOCK, Boot, bodies, kept_chain, lead, plan, prelude_steps
+from .rows import AUTO_LOCK_OFF, LEAVE_SETTINGS, UNLOCK, Boot, bodies, kept_chain, lead, plan
 
 RETRIES = 1
 # How many groups of boots run at once (walk_side_by_side).
@@ -78,6 +80,32 @@ def prelude(q, steps, folder, serial, step):
         if not ok:
             return "fail", i, "did not happen"
     return "pass", None, ""
+
+
+def shared_prelude(q, steps, folder, serial, step):
+    """The prelude of a shared boot, then auto-lock turned off: (status,
+    index, reason) of the prelude as prelude() gives them, or of the turning
+    off when it lost the machine, and the words that say auto-lock was left
+    on, "" when it was turned off. Both are written to prelude.json."""
+    status, at, reason = prelude(q, steps, folder, serial, step)
+    lock = ""
+    if status == "pass":
+        off, stop, why = prelude(q, AUTO_LOCK_OFF, folder, serial, step)
+        if off == "gone":
+            status, at, reason = off, None, f"turning auto-lock off: {why}"
+        elif off != "pass":
+            lock = (f"auto-lock was left on: turning it off in Settings stopped at its step {stop + 1} "
+                    f"({AUTO_LOCK_OFF[stop]}): {why}")
+            if prelude(q, LEAVE_SETTINGS, folder, serial, step)[0] == "gone":
+                status, at, reason = "gone", None, "closing Settings after auto-lock stayed on"
+    with open(Path(folder) / "prelude.json", "w") as f:
+        json.dump({"status": status, "step": at, "reason": reason, "auto_lock": lock or "off"}, f, sort_keys=True)
+    return status, at, reason, lock
+
+
+def locked(rec, lock):
+    """A record of a boot where auto-lock was left on, saying so."""
+    return dict(rec, auto_lock=lock) if lock else rec
 
 
 def ready(step, folder):
@@ -135,22 +163,15 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
             output = None
             try:
                 with open(folder / "evidence.jsonl", "w") as ev:
-                    steps = prelude_steps(type(boot)(boot.prelude, boot.machine, pending))
+                    lock = ""
                     if any(r.body for r in pending):
-                        status, at, reason = prelude(q, steps, folder, serial, step)
-                        with open(folder / "prelude.json", "w") as f:
-                            json.dump({"status": status, "step": at, "reason": reason}, f, sort_keys=True)
+                        status, at, reason, lock = shared_prelude(q, boot.prelude, folder, serial, step)
                         if status == "gone":
                             why = f"the machine was gone in the prelude ({reason})"
                             continue
                         if status != "pass":
-                            for r in pending:
-                                record(final({"row": r.id, "title": "", "status": "skipped",
-                                              "reason": f"the prelude stopped at step {at + 1} "
-                                                        f"({steps[at]}): {reason}",
-                                              "failed_step": None, "steps": len(r.body), "files": []}, n))
-                            pending = []
-                            break
+                            why = f"the prelude stopped at step {at + 1} ({boot.prelude[at]}): {reason}"
+                            continue
                     shown = type(boot)(boot.prelude, boot.machine, pending)
                     batch = [BatchRow(rid, "", 0, steps) for rid, steps in bodies(shown)]
                     shared = any(r.body for r in pending)
@@ -173,9 +194,9 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
                     pending.append(row)
                     why = f"the Ctrl-C before it went wrong: {rec['reason']}"
                 elif rec["status"] == "pass":
-                    record(final(judged(rec, row, serial), n))
+                    record(final(locked(judged(rec, row, serial), lock), n))
                 else:
-                    record(final(rec, n))
+                    record(final(locked(rec, lock), n))
         for r in pending:
             if output is not None:
                 # No machine came up for its last boot: an error of the run,

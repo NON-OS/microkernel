@@ -53,6 +53,10 @@ UNLOCK = (f"type:{PASSPHRASE}", "key:ret", "then:[SHELL] lock screen: unlocked:1
 AUTO_LOCK_OFF = ("type:run settings", "key:ret", "until:Settings: first frame at:60", "wait:5",
                  *("key:tab", "wait:2") * 4, "key:home", "wait:2", "key:down", "wait:2",
                  *("key:left", "wait:1") * 6, "logged:[SETTINGS] auto-lock never:30", "key:esc", "wait:10")
+# When turning auto-lock off did not get through, Esc closes Settings if it
+# came up, as the steps above end, and the rows go on with auto-lock on: one
+# that finds the lock screen up says so (walk.ready).
+LEAVE_SETTINGS = ("key:esc", "wait:10")
 FEATURE = re.compile(r"\bnonos-capsule-[a-z0-9-]+")
 ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
 GLOBS = ("userland/**/*.steps",)
@@ -254,12 +258,6 @@ def plan(rows):
             boots.append(shared[key])
         shared[key].rows.append(r)
     return boots
-
-
-def prelude_steps(boot):
-    """The steps a boot takes before its rows: a shared prelude ends with
-    auto-lock turned off; a row that is its own prelude is taken as it is."""
-    return tuple(boot.prelude) + (AUTO_LOCK_OFF if any(r.body for r in boot.rows) else ())
 
 
 def lead(boot, i):

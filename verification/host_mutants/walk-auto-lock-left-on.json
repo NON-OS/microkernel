@@ -1,0 +1,90 @@
+[
+ {
+  "name": "prelude-failure-takes-no-other-boot",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "                            why = f\"the prelude stopped at step {at + 1} ({boot.prelude[at]}): {reason}\"\n                            continue\n",
+  "new": "                            why = f\"the prelude stopped at step {at + 1} ({boot.prelude[at]}): {reason}\"\n                            break\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "auto-lock-stopping-fails-the-boot",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        elif off != \"pass\":\n            lock = (",
+  "new": "        elif off != \"pass\":\n            status, at, reason = off, stop, why\n            lock = (",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "settings-left-open",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "if prelude(q, LEAVE_SETTINGS, folder",
+  "new": "if prelude(q, (), folder",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "auto-lock-words-dropped",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "return dict(rec, auto_lock=lock) if lock else rec",
+  "new": "return rec",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "auto-lock-loss-not-a-lost-machine",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "        if off == \"gone\":\n",
+  "new": "        if off == \"lost\":\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "prelude-record-without-auto-lock",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": ", \"auto_lock\": lock or \"off\"}",
+  "new": "}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "auto-lock-step-misnamed",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "its step {stop + 1} ",
+  "new": "its step {stop} ",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "settings-close-takes-no-step",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "LEAVE_SETTINGS = (\"key:esc\", \"wait:10\")",
+  "new": "LEAVE_SETTINGS = ()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_walk"
+  ]
+ }
+]

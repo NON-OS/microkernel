@@ -156,12 +156,6 @@
   "new": "                        if status == \"gone\":\n                            status = \"fail\""
  },
  {
-  "name": "prelude-fail-retried",
-  "file": "tools/nonos_test_image/walk.py",
-  "old": "                            pending = []\n                            break",
-  "new": "                            continue"
- },
- {
   "name": "prelude-twice",
   "file": "tools/nonos_test_image/walk.py",
   "old": "                    if any(r.body for r in pending):",
@@ -248,8 +242,8 @@
  {
   "name": "unjudged",
   "file": "tools/nonos_test_image/walk.py",
-  "old": "                    record(final(judged(rec, row, serial), n))",
-  "new": "                    record(final(dict(rec, judged=True), n))"
+  "old": "                    record(final(locked(judged(rec, row, serial), lock), n))",
+  "new": "                    record(final(locked(dict(rec, judged=True), lock), n))"
  },
  {
   "name": "judged-whole-log",
@@ -565,9 +559,9 @@
  },
  {
   "name": "prelude-without-auto-lock-off",
-  "file": "tools/nonos_test_image/rows.py",
-  "old": "    return tuple(boot.prelude) + (AUTO_LOCK_OFF if any(r.body for r in boot.rows) else ())",
-  "new": "    return tuple(boot.prelude)"
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "off, stop, why = prelude(q, AUTO_LOCK_OFF, folder",
+  "new": "off, stop, why = prelude(q, (), folder"
  },
  {
   "name": "lock-not-looked-for",
