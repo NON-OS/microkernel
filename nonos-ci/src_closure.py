@@ -52,7 +52,8 @@ TOML_BUILD = re.compile(r'^\s*build\s*=\s*"([^"]+)"', re.M)
 ONE = "\u00a7"
 
 # Files a derivation's run names on a branch the flake never takes, each
-# with the reason. (derivation name prefix, file): why.
+# with the reason. (derivation name prefix, file): why. What only such a file
+# reaches is not reached either.
 EXCUSED = {
     ("nonos-upstream-", "userland/aarch64-nonos-user.json"):
         "userland/nonos_musl/build.sh reads it only to build the C library for aarch64, "
@@ -63,6 +64,23 @@ EXCUSED = {
     ("nonos-upstream-elixir-test", "tools/nonos_builtins/build.sh"):
         "userland/nonos_erlang/host_rt.sh builds the builtins only when NONOS_RT is unset, "
         "and tools/nix/beam-test.nix sets it",
+    ("nonos-upstream-cc-test", "userland/nonos_llvm/toolchain.sh"):
+        "userland/nonos_llvm/build.sh makes a toolchain only when NONOS_LLVM_TOOLCHAIN is unset, "
+        "and ccTest hands it the one ccToolchain built",
+    ("nonos-upstream-cc-test", "userland/nonos_llvm/host.sh"):
+        "userland/nonos_llvm/build.sh builds the table generators only for NONOS_LLVM_PROOF, "
+        "and ccTest takes those of ccToolchain",
+    ("nonos-upstream-cc-test", "userland/nonos_libcxx/build.sh"):
+        "userland/nonos_llvm/build.sh names it only in the message for a missing libc++, "
+        "and ccTest hands it the one ccToolchain built",
+    ("nonos-upstream-cc-test", "userland/nonos_musl/build.sh"):
+        "userland/nonos_llvm/build.sh names it only in the message for a missing C library, "
+        "and ccTest hands it the one ccToolchain built",
+    ("nonos-upstream-cc-toolchain", "userland/nonos_llvm/cc"):
+        "userland/nonos_llvm/cross.sh names it only when a pack is given, "
+        "and toolchain.sh gives none",
+    ("nonos-upstream-cc-toolchain", "userland/nonos_musl/rt/Cargo.toml"):
+        "userland/nonos_musl/build.sh builds it only for aarch64, and ccToolchain builds x86_64",
 }
 
 
@@ -721,6 +739,8 @@ def closure(tree, unit):
         if p in reached or p.endswith(".md"):
             continue
         reached[p] = why
+        if excused(unit, p):
+            continue
         if ONE in p:
             todo += [(q, why) for q in tree.match(p) if inside(q, unit.paths, tree) and q not in reached]
             continue

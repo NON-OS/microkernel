@@ -321,7 +321,7 @@ class ThisTree(unittest.TestCase):
         nix = "tools/nix/capsules.nix"
         with open(os.path.join(ROOT, nix)) as f:
             text = f.read()
-        old = text.replace('"tools/nonos_rustc" "tools/nonos-native-check"', '"tools/nonos-native-check"', 1)
+        old = re.sub(r'"tools/nonos_rustc/\w+\.py"', "", text)
         self.assertNotEqual(old, text)
         _, problems = src_closure.check(ROOT, {nix: old})
         self.assertTrue(problems)
