@@ -46,6 +46,7 @@ impl World {
             work: work::Work::default(),
             dmg: damage::Damage::default(),
             grade: super::look::grade(plain),
+            focused: true,
         }
     }
 

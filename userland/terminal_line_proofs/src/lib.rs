@@ -125,3 +125,9 @@ pub(crate) use suites::{find_boxes, palette_boxes, rail_boxes, strip_boxes};
 pub mod world_typed;
 #[cfg(test)]
 mod world_typed_tests;
+
+/// Whether the street is shaded while the Terminal is behind another window.
+#[path = "../../capsule_terminal/src/world/rest_rule.rs"]
+pub mod world_rest;
+#[cfg(test)]
+mod world_rest_tests;

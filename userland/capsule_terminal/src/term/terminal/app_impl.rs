@@ -52,6 +52,10 @@ impl App for Terminal {
         self.row_painted
     }
 
+    fn focus_changed(&mut self, focused: bool) {
+        self.world.focus(focused, nonos_libc::mk_uptime_ms());
+    }
+
     fn tick_interval_ms(&self) -> i64 {
         30
     }

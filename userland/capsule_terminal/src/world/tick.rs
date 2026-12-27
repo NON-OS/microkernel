@@ -21,9 +21,27 @@ use super::{counters, World};
 const SAMPLE_MS: i64 = 250;
 
 impl World {
+    /// The Terminal window came in front of the desktop (`focused`) or went
+    /// behind another: the street rests behind it, and says so (rest_rule.rs).
+    pub fn focus(&mut self, focused: bool, now_ms: i64) {
+        if focused == self.focused {
+            return;
+        }
+        self.focused = focused;
+        // Woken, it walks from now, not from when it went to rest.
+        self.shaded_ms = now_ms;
+        if self.on {
+            let _ =
+                nonos_libc::slice::bytes::debug_line(super::rest_rule::said(focused).as_bytes());
+        }
+    }
+
     /// Advance to `now_ms`. True when the frame shades to different cells
     /// than are on screen, so the window must repaint.
     pub fn tick(&mut self, now_ms: i64) -> bool {
+        if !super::rest_rule::shades(self.on, self.focused, self.door.is_some()) {
+            return false;
+        }
         if let Some(moving) = self.door_tick(now_ms) {
             return moving;
         }
