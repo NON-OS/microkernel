@@ -4,8 +4,8 @@
 # screen that takes no key stops the walk at the next line it waits for.
 # The name, the computer name and the lock passphrase are a throwaway word
 # that only this disposable image sees, the passphrase typed twice as setup
-# asks. End on the mode screen takes Install, the last of its choices, which
-# keeps the answers on the stick; every other screen keeps its default. The
+# asks. Every screen keeps its default, and the mode's is Amnesic, which keeps
+# nothing on the stick: Install would hand the screen to the installer. The
 # desktop comes up on its lock screen: the passphrase opens it and Esc
 # dismisses the install offer of the live session. The Terminal and the
 # power off are the steps of terminal.steps and off.steps, taken after these
@@ -28,8 +28,6 @@ wait:2
 type:bootwalk1
 key:ret
 then:[SETUP] screen 6 of 14: mode:300
-key:end
-wait:2
 shot:mode
 key:ret
 then:[SETUP] screen 7 of 14: network:300

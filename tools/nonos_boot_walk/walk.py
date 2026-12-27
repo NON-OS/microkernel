@@ -21,12 +21,12 @@ from nonos_drive.test_steps_files import steps  # noqa: E402
 from nonos_qemu.machine import accel  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-FIRST, LOGIN = HERE / "first.steps", HERE / "login.steps"
+FIRST, AGAIN = HERE / "first.steps", HERE / "again.steps"
 TERMINAL, OFF = HERE / "terminal.steps", HERE / "off.steps"
 # The steps files each boot takes in order, each with how many times it may
 # be taken before the walk stops there: the Terminal's again, as nothing on
 # serial says its window came forward (terminal.steps).
-STAGES = {FIRST: ((FIRST, 1), (TERMINAL, 4), (OFF, 1)), LOGIN: ((LOGIN, 1),)}
+STAGES = {FIRST: ((FIRST, 1), (TERMINAL, 4), (OFF, 1)), AGAIN: ((AGAIN, 1),)}
 # Without KVM the guest is emulated: the boot smoke gives its boots three
 # times the time there (ci-boot-smoke.yml, BOOT_TIMEOUT), and so does the walk
 # to every wait of its steps.
@@ -141,9 +141,9 @@ def both(image, out):
     try:
         off_secs = OFF_SECS * (SLOW if emulated() else 1)
         _, off, first = boot(image, state, out / "first", FIRST, lambda q: held(q, off_secs))
-        login = ""
+        again = ""
         if off:
-            _, _, login = boot(state / "stick.img", state, out / "login", LOGIN)
-        return first, off, login
+            _, _, again = boot(state / "stick.img", state, out / "again", AGAIN)
+        return first, off, again
     finally:
         shutil.rmtree(state, ignore_errors=True)

@@ -26,38 +26,38 @@ SCREENS = "".join(f"[SETUP] screen {i} of 14: {n}\n" for i, n in enumerate(verdi
 FIRST = (SCREENS + "[INIT] spawned name=desktop_shell\n[SHELL] lock screen up\n"
          "[SHELL] lock screen: unlocked\n[LOG] [NONOS] Handoff OK\n"
          "[SHELL] power off asked: Power Off or Cancel\n[POWER] leave: driver.virtio_blk0 done\n")
-LOGIN = "[INIT] spawned name=desktop_shell\n[SHELL] lock screen up\n[SHELL] lock screen: unlocked\n"
+AGAIN = "[SETUP] screen 1 of 14: keyboard\n[SETUP] screen 2 of 14: time zone\n"
 
 
-def failed(first, off, login):
-    return [what for what, held in verdict.verdicts(first, off, login) if not held]
+def failed(first, off, again):
+    return [what for what, held in verdict.verdicts(first, off, again) if not held]
 
 
 class Verdicts(unittest.TestCase):
     def test_a_walk_that_went_through_holds_every_verdict(self):
-        self.assertEqual(failed(FIRST, True, LOGIN), [])
+        self.assertEqual(failed(FIRST, True, AGAIN), [])
 
     def test_each_fault_planted_fails_its_verdict(self):
         cases = [
-            (FIRST.replace("[SETUP] screen 9 of 14: privacy\n", ""), True, LOGIN, "setup walked"),
+            (FIRST.replace("[SETUP] screen 9 of 14: privacy\n", ""), True, AGAIN, "setup walked"),
             (FIRST.replace("[SETUP] screen 14 of 14: review\n", "") + "[SETUP] screen 14 of 14: review\n",
-             True, LOGIN, "the desktop opened"),
-            (FIRST.replace("[SHELL] lock screen: unlocked\n", ""), True, LOGIN, "the desktop opened"),
-            (FIRST.replace("[LOG] [NONOS] Handoff OK\n", "log Handoff\n[NONOS] Handoff OK\n"), True, LOGIN,
+             True, AGAIN, "the desktop opened"),
+            (FIRST.replace("[SHELL] lock screen: unlocked\n", ""), True, AGAIN, "the desktop opened"),
+            (FIRST.replace("[LOG] [NONOS] Handoff OK\n", "log Handoff\n[NONOS] Handoff OK\n"), True, AGAIN,
              "the Terminal ran"),
             ("[LOG] [NONOS] Handoff OK\n" + FIRST.replace("[LOG] [NONOS] Handoff OK\n", ""), True,
-             LOGIN, "the Terminal ran"),
-            (FIRST.replace("[SHELL] power off asked: Power Off or Cancel\n", ""), True, LOGIN, "the Power key asked"),
-            (FIRST.replace("[POWER] leave: driver.virtio_blk0 done\n", ""), True, LOGIN, "power off went"),
-            (FIRST, False, LOGIN, "powered itself off"),
-            (FIRST, True, "[SETUP] screen 1 of 14: keyboard\n" + LOGIN, "went past setup"),
-            (FIRST, True, LOGIN.replace("[SHELL] lock screen up\n", ""), "came to the login"),
-            (FIRST, True, LOGIN.replace("[SHELL] lock screen: unlocked\n", ""), "the login opened"),
-            (FIRST, True, "[SHELL] lock screen: unlocked\n[SHELL] lock screen up\n", "the login opened"),
+             AGAIN, "the Terminal ran"),
+            (FIRST.replace("[SHELL] power off asked: Power Off or Cancel\n", ""), True, AGAIN, "the Power key asked"),
+            (FIRST.replace("[POWER] leave: driver.virtio_blk0 done\n", ""), True, AGAIN, "power off went"),
+            (FIRST, False, AGAIN, "powered itself off"),
+            (FIRST, True, "", "ran setup again"),
+            (FIRST, True, "[SETUP] screen 1 of 14: keyboard\n", "ran setup again"),
+            (FIRST, True, "[SETUP] screen 2 of 14: time zone\n", "ran setup again"),
+            (FIRST, True, AGAIN + "[SHELL] lock screen up\n", "opened no desktop"),
         ]
-        for first, off, login, want in cases:
+        for first, off, again, want in cases:
             with self.subTest(want=want):
-                got = failed(first, off, login)
+                got = failed(first, off, again)
                 self.assertTrue(got and all(want in g for g in got[:1]), got)
 
 
@@ -117,7 +117,7 @@ class Keys(unittest.TestCase):
 
     def test_both_boots_are_keys_alone(self):
         mouse = ("click", "press", "release", "move", "abs", "glide")
-        for path in (walk.FIRST, walk.TERMINAL, walk.OFF, walk.LOGIN):
+        for path in (walk.FIRST, walk.TERMINAL, walk.OFF, walk.AGAIN):
             with self.subTest(path=path.name):
                 self.assertEqual([s for s in steps(path) if s.partition(":")[0] in mouse], [])
 
@@ -213,7 +213,7 @@ class Both(unittest.TestCase):
     def test_the_second_boot_takes_the_stick_the_first_left(self):
         got, calls, left = self.run_both(True)
         self.assertEqual(got, ("log", True, "log"))
-        self.assertEqual([p for _, p in calls], [walk.FIRST, walk.LOGIN])
+        self.assertEqual([p for _, p in calls], [walk.FIRST, walk.AGAIN])
         self.assertEqual(calls[0][0], Path("/i/nonos.img"))
         self.assertEqual(calls[1][0].name, "stick.img")
         self.assertFalse(left)
