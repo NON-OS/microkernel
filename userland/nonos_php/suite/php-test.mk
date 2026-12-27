@@ -19,10 +19,10 @@ PHP_TEST_OBJS := $(PHP_TEST_DIR)/runner.o $(PHP_TEST_DIR)/sapi.o $(PHP_TEST_DIR)
 $(PHP_TEST_DIR)/runner.o: $(wildcard $(PHP_TEST_SUITE)*.[ch])
 	$(CC) -c -O2 -std=c99 -D_GNU_SOURCE -Wall -Wextra -Werror $(PHP_TEST_HEADERS) -o $@ $(PHP_TEST_SUITE)runner.c
 
-$(PHP_TEST_DIR)/sapi.o: $(PHP_TEST_SUITE)sapi.c $(PHP_TEST_SUITE)ini.h $(PHP_TEST_SUITE)sapi.h
+$(PHP_TEST_DIR)/sapi.o: $(PHP_TEST_SUITE)sapi.c $(PHP_TEST_SUITE)ini.h $(PHP_TEST_SUITE)engine.h
 	$(CC) -c $(CFLAGS_CLEAN) $(COMMON_FLAGS) -Werror -o $@ $(PHP_TEST_SUITE)sapi.c
 
-$(PHP_TEST_DIR)/match.o: $(PHP_TEST_SUITE)match.c $(PHP_TEST_SUITE)sapi.h
+$(PHP_TEST_DIR)/match.o: $(PHP_TEST_SUITE)match.c $(PHP_TEST_SUITE)engine.h
 	$(CC) -c $(CFLAGS_CLEAN) $(COMMON_FLAGS) -Werror -o $@ $(PHP_TEST_SUITE)match.c
 
 $(PHP_TEST_DIR)/pack.o: $(PHP_TEST_SUITE)pack.c $(PHP_TEST_DIR)/php-test.pack

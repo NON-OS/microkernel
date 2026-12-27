@@ -13,7 +13,7 @@
 #include "php_main.h"
 #include "php_variables.h"
 #include "SAPI.h"
-#include "sapi.h"
+#include "engine.h"
 #include "handles.h"
 
 /* The -d settings of run-tests.php (ini_overwrites, those of extensions
