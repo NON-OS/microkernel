@@ -36,5 +36,7 @@
  {"name": "unlinted-crate-held", "file": "tools/nonos_proofs_affected/pool.py", "old": "warned and as_lane(crate, root).dir.name not in loose:", "new": "warned:"},
  {"name": "messages-not-asked-as-json", "file": "tools/nonos_proofs_affected/pool.py", "old": "    cmd.append(\"--message-format=json\")\n", "new": ""},
  {"name": "a-message-not-shown", "file": "tools/nonos_proofs_affected/pool.py", "old": "        log.write(m.get(\"rendered\") or \"\")\n", "new": ""},
- {"name": "lint-lists-unread", "file": "tools/nonos_proofs_affected/pool.py", "old": "    for name in (\"lintNone\", \"lintLib\"):", "new": "    for name in ():"}
+ {"name": "lint-lists-unread", "file": "tools/nonos_proofs_affected/pool.py", "old": "    for name in (\"lintNone\", \"lintLib\"):", "new": "    for name in ():"},
+ {"name": "mounts-not-followed", "file": "tools/nonos_proofs_affected/inputs.py", "old": "        todo += _mounts(p)\n", "new": ""},
+ {"name": "path-dependencies-mounted", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    dirs, files, todo = set(), set(), list(_mounts(crate))", "new": "    dirs, files, todo = set(), set(), list(_mounts(crate)) + _path_deps(crate)"}
 ]

@@ -49,6 +49,9 @@ while GitHub Actions is off on this repository.
   of crates costs no second build; the crates `checks.nix` does not lint
   whole (`lintNone`, `lintLib`) are not held to them, and the warnings of
   a path dependency are shown and not counted, as clippy counts them.
+- `inputs.py` also names what a crate mounts as its own source, without
+  its path dependencies: `nonos-ci/lint_changed.py` runs clippy itself on
+  each crate that holds or mounts a changed file.
 - `budget.py` reads the jobs and memory from the machine: the cores this
   process may use and the memory free now, each under its control
   group's limit, less 1 GiB per job for the build beside the tests.

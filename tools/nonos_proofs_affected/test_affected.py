@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from . import affected, discover
+from . import affected, discover, inputs
 
 TREE = {
     "lib/Cargo.toml": '[package]\nname = "lib"\n',
@@ -157,6 +157,29 @@ class LaneRuns(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Mounted(unittest.TestCase):
+    """What a crate mounts as its own source, through the files it mounts,
+    and not what its path dependencies hold: the crates the strict lint of
+    a change reaches (nonos-ci/lint_changed.py)."""
+
+    def test_mounts_followed_and_path_dependencies_left_out(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            files = {
+                "src/net/frame.rs": '#[path = "bits.rs"]\nmod bits;\n', "src/net/bits.rs": "",
+                "dep/Cargo.toml": "[package]\n", "dep/src/lib.rs": '#[path = "../../src/far.rs"]\nmod far;\n',
+                "src/far.rs": "",
+                "p/Cargo.toml": '[package]\n[dependencies]\ndep = { path = "../dep" }\n',
+                "p/src/lib.rs": '#[path = "../../src/net/frame.rs"]\nmod frame;\n',
+            }
+            for rel, text in files.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text)
+            _, mounted = inputs.mounted(root / "p", root)
+            self.assertEqual(sorted(f.relative_to(root).as_posix() for f in mounted),
+                             ["src/net/bits.rs", "src/net/frame.rs"])
 
 
 class TpmShell(unittest.TestCase):
