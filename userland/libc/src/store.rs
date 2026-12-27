@@ -55,15 +55,17 @@ pub fn mk_keeping() -> bool {
 /// The same answer, or `None` when the call was refused, for a program that
 /// must not show silence as "nothing is kept".
 pub fn keeping() -> Option<bool> {
-    // SAFETY: the call takes no argument and touches no memory of the caller.
-    match unsafe { call_raw(N_MK_KEEPING, [0; 6]) } {
+    // SAFETY: the call takes no pointer and touches no memory of the caller.
+    match unsafe { call_raw(N_MK_KEEPING, [KEEPING, 0, 0, 0, 0, 0]) } {
         0 => Some(false),
         1 => Some(true),
         _ => None,
     }
 }
 
-/// What `mk_boot_disk` asks `MkKeeping`; the kernel names it the same.
+/// What `keeping` and `mk_boot_disk` ask `MkKeeping`; the kernel names them
+/// the same.
+const KEEPING: u64 = 0;
 const KEEPING_DISK: u64 = 1;
 
 /// Where the boot disk rule stands: version, state, why saving is off, zero.

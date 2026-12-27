@@ -34,7 +34,7 @@ Part of the [generated reference](README.md).
 | `MISR` | `0x5253494D` | `MkInstallSource` | `DeviceEnum` | `kind: u32` in, `offset: u64` in, `out: u8*` out, `out_len: usize` in | `i64` |
 | `MJOB` | `0x424F4A4D` | `MkJob` | `IPC` | `pid: u64` in, `op: u64` in | `i64` |
 | `MKAR` | `0x52414B4D` | `MkArgs` | `valid_token` | `buf: u64` out, `len: usize` in | `i64` |
-| `MKEP` | `0x50454B4D` | `MkKeeping` | `valid_token` | none | `bool` |
+| `MKEP` | `0x50454B4D` | `MkKeeping` | `valid_token` | `what: u64` in | `i64` |
 | `MKIL` | `0x4C494B4D` | `MkKill` | `IPC` | `pid: u64` in, `sig: u64` in | `i64` |
 | `MLCG` | `0x47434C4D` | `MkLocalConsent` | `EnrolDevRoot` | `op: u64` in, `token_ptr: u8*` out | `i64` |
 | `MLCR` | `0x52434C4D` | `MkLocalRestore` | `EnrolDevRoot` | `token_ptr: u8*` in | `i64` |
