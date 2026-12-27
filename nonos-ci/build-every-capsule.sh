@@ -5,14 +5,24 @@
 # saying why, and is left out; arch_reach_proofs holds that file's shape.
 #
 # Usage: build-every-capsule.sh <user target> [<shard>/<shards>] [--recheck]
-#   <shard>/<shards>  build only every <shards>th capsule from <shard> (1-based)
+#   <shard>/<shards>  build only this shard's share of the capsules (1-based)
 #   --recheck         build only the excused capsules, and fail on any that
 #                     builds: its row is stale and must go. The shards split
-#                     the excused capsules among them, every <shards>th from
-#                     <shard>, so the four shards of the lane recheck each
-#                     excuse once between them
+#                     the excused capsules among them, so the four shards of
+#                     the lane recheck each excuse once between them
 #
-# Each capsule built or rechecked says how many seconds it took.
+# The shares: the capsules of the build, and apart from them the excused
+# ones of the recheck, are dealt out longest first, each to the shard with
+# the least time so far, by the seconds nonos-ci/arch-reach/seconds.txt
+# lists (DEFAULT_SECONDS for one it does not), so no shard draws the heavy
+# ones together. Each capsule built or rechecked says how many seconds it
+# took, the figures that file holds.
+#
+# A recheck of a capsule whose program make builds by the same commands for
+# every target (a target/upstream-* prebuilt made for x86_64 alone) takes
+# the flake's build of that program when the binary cache holds it, instead
+# of building it again for up to an hour: the commands are the same, so the
+# program is, and the machine check gives the verdict it would.
 #
 # Each capsule's own target directory is removed once its ELF is checked,
 # so the lane fits a runner's disk.
@@ -42,28 +52,84 @@ k="${shard%/*}" n="${shard#*/}"
     || { echo "build-every-capsule: bad shard ${shard}" >&2; exit 2; }
 
 export NONOS_IN_FLAKE="${NONOS_IN_FLAKE:-1}"
+DEFAULT_SECONDS=20
+
+# This shard's share of the capsule directories on stdin, in list order, for
+# a step (build or recheck): longest first by seconds.txt, equal times in list
+# order, each to the shard with the least time so far, the lowest on a tie.
+share() {
+    awk -v t="${target}" -v step="$1" -v k="${k}" -v n="${n}" -v def="${DEFAULT_SECONDS}" -v f="${seconds}" '
+        BEGIN {
+            while ((getline line < f) > 0) {
+                c = split(line, a, " ")
+                if (line !~ /^#/ && c == 4 && a[2] == t && a[3] == step) secs[a[1]] = a[4]
+            }
+        }
+        NF { m++; dir[m] = $1; w[m] = ($1 in secs) ? secs[$1] : def; at[m] = m }
+        END {
+            for (i = 2; i <= m; i++)
+                for (j = i; j > 1 && w[at[j - 1]] < w[at[j]]; j--) { x = at[j]; at[j] = at[j - 1]; at[j - 1] = x }
+            for (s = 1; s <= n; s++) load[s] = 0
+            for (i = 1; i <= m; i++) {
+                best = 1
+                for (s = 2; s <= n; s++) if (load[s] < load[best]) best = s
+                load[best] += w[at[i]]
+                if (best == k) print dir[at[i]]
+            }
+        }'
+}
+seconds=nonos-ci/arch-reach/seconds.txt
+[ -f "${seconds}" ] || seconds=/dev/null
+
+# For the recheck of a capsule whose program make builds the same for every
+# target: its prebuilt laid from the flake's build, if the binary cache holds
+# it. Laid only when make would run the very same commands for this target
+# as for x86_64; for anything else make builds it as before.
+lay_from_flake() {
+    local dir="$1" slug="" prebuilt="" bin="" out for_target for_x86
+    read -r slug prebuilt bin <<< "$(python3 - "${dir}" <<'PY'
+import json, sys
+for f in ("tools/nix/capsules.json", "tools/nix/capsules-dev.json"):
+    for e in json.load(open(f)):
+        if e.get("dir") == sys.argv[1] and (e.get("prebuilt") or "").startswith("target/upstream-"):
+            print(e["slug"], e["prebuilt"], e["bin"])
+            sys.exit(0)
+PY
+)" || true
+    [ -n "${prebuilt}" ] && [ ! -e "${prebuilt}" ] || return 1
+    for_target="$(make -n --no-print-directory NONOS_USER_TARGET="${target}" "${prebuilt}" 2>&1)" || return 1
+    for_x86="$(make -n --no-print-directory NONOS_USER_TARGET=x86_64-nonos-user "${prebuilt}" 2>&1)" || return 1
+    [ "${for_target}" = "${for_x86}" ] || return 1
+    out="$(nix build ".#capsule-${slug}" --no-link --print-out-paths --max-jobs 0 2>/dev/null)" || return 1
+    [ -f "${out}/${bin}" ] || return 1
+    mkdir -p "$(dirname "${prebuilt}")"
+    cp "${out}/${bin}" "${prebuilt}"
+    chmod u+w,+x "${prebuilt}"
+    touch "${prebuilt}"
+}
 excused="$(awk -v t="${target}" '/^[^#[:space:]]/ && index("," $2 ",", "," t ",") { print $1 }' \
     nonos-ci/arch-reach/capsules.txt)"
 
 known="$(bash nonos-ci/list-capsules.sh "${target}")"
 [ -n "${known}" ] || { echo "build-every-capsule: make builds nothing for ${target}" >&2; exit 1; }
 
-built=0 rechecked=0 bad=() stale=() i=0 e=0
+# A recheck shares out the excused capsules alone; a build, all the others.
+dirs="$(awk '{print $2}' <<< "${known}")"
+all_excused="$(grep -xF "${excused:-/}" <<< "${dirs}" || true)"
+mine_recheck="$(share recheck <<< "${all_excused}")"
+mine_build="$( (grep -vxF "${excused:-/}" <<< "${dirs}" || true) | share build)"
+built=0 rechecked=0 bad=() stale=() e=0
 while read -r _ dir bin; do
-    i=$((i + 1))
-    if grep -qxF "${dir}" <<< "${excused}"; then
+    if grep -qxF "${dir}" <<< "${all_excused}"; then
         e=$((e + 1))
-        # A recheck shards the excused capsules alone; a build, all of them.
-        if [ "${recheck}" -eq 1 ]; then
-            [ $(( (e - 1) % n + 1 )) -eq "${k}" ] || continue
-        else
-            [ $(( (i - 1) % n + 1 )) -eq "${k}" ] || continue
+        grep -qxF "${dir}" <<< "${mine_recheck}" || continue
+        if [ "${recheck}" -eq 0 ]; then
             echo "excused: ${dir} (${target})"
             continue
         fi
     else
         [ "${recheck}" -eq 0 ] || continue
-        [ $(( (i - 1) % n + 1 )) -eq "${k}" ] || continue
+        grep -qxF "${dir}" <<< "${mine_build}" || continue
     fi
     # The ELF itself, make's own rule for it: signing and attesting it is
     # the image's business, and that chain is x86_64's alone today.
@@ -73,13 +139,15 @@ while read -r _ dir bin; do
         # Stale only when it builds an ELF for this machine: the Go capsules
         # build, but as amd64 binaries, which is not a port.
         rechecked=$((rechecked + 1))
+        how=""
+        if lay_from_flake "${dir}"; then how=" (the flake's build of its program, the same for every target)"; fi
         if make --no-print-directory NONOS_USER_TARGET="${target}" "${elf}" \
             < /dev/null > /dev/null 2>&1 \
             && python3 nonos-ci/elf-machine.py "${machine}" "${elf}" > /dev/null; then
             stale+=("${dir}")
-            said="builds"
+            said="builds${how}"
         else
-            said="still does not build"
+            said="still does not build${how}"
         fi
         echo "recheck: ${dir} (${target}) ${said} in $((SECONDS - began)) s"
     elif ! make --no-print-directory NONOS_USER_TARGET="${target}" "${elf}" < /dev/null; then

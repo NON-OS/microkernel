@@ -19,7 +19,10 @@
 # machine check stubbed, so no capsule is compiled. The four shards of the
 # recheck each recheck their share of the excused capsules, every excuse
 # once between them, each with its time; a stale excuse fails its shard; and
-# the four shards of the build build every other capsule once.
+# the four shards of the build build every other capsule once. With times,
+# the heavy capsules are dealt to different shards; and a recheck takes the
+# flake's build of a program only when make's commands for it are the same
+# for every target.
 
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -52,6 +55,15 @@ L
 cat > "${tmp}/bin/make" <<'L'
 #!/usr/bin/env bash
 elf="${*: -1}"
+# make -n of a prebuilt: e1's commands are the same for every target, e2's
+# name the target.
+if [ "$1" = -n ]; then
+    case "${elf}" in
+        target/upstream-e1/*) echo "build e1 for x86_64" ;;
+        target/upstream-e2/*) echo "build e2 for ${3#NONOS_USER_TARGET=}" ;;
+    esac
+    exit 0
+fi
 case "${elf}" in
     userland/capsule_e5/*|userland/capsule_c*) mkdir -p "$(dirname "${elf}")"; echo 243 > "${elf}" ;;
     *) exit 2 ;;
@@ -59,13 +71,31 @@ esac
 L
 chmod +x "${tmp}/bin/make"
 
+# The flake's builds of e1 and e2, which the binary cache holds.
+mkdir -p "${tmp}/tools/nix" "${tmp}/store/e1" "${tmp}/store/e2"
+echo 62 > "${tmp}/store/e1/e1"; echo 62 > "${tmp}/store/e2/e2"
+printf '[%s,%s]\n' '{"slug":"e1","dir":"userland/capsule_e1","bin":"e1","prebuilt":"target/upstream-e1/bin/e1"}' \
+    '{"slug":"e2","dir":"userland/capsule_e2","bin":"e2","prebuilt":"target/upstream-e2/bin/e2"}' \
+    > "${tmp}/tools/nix/capsules.json"
+echo '[]' > "${tmp}/tools/nix/capsules-dev.json"
+cat > "${tmp}/bin/nix" <<L
+#!/usr/bin/env bash
+case "\$2" in
+    .#capsule-e1) echo "${tmp}/store/e1" ;;
+    .#capsule-e2) echo "${tmp}/store/e2" ;;
+    *) exit 1 ;;
+esac
+L
+chmod +x "${tmp}/bin/nix"
+
 fail() { echo "build_every_capsule_test: $*" >&2; exit 1; }
 cd "${tmp}"
-rechecked="" built=""
+rechecked="" built="" recheck_out=""
 for k in 1 2 3 4; do
     out="$(PATH="${tmp}/bin:${PATH}" bash nonos-ci/build-every-capsule.sh riscv64-nonos-user "${k}/4" --recheck 2>&1)" \
         && status=0 || status=$?
     lines="$(grep '^recheck: ' <<< "${out}" || true)"
+    recheck_out+="${lines}"$'\n'
     [ "$(grep -c . <<< "${lines}")" -le 2 ] || fail "shard ${k}: more than its share of 7 excuses in 4: ${lines}"
     grep -q 'in [0-9]* s$' <<< "${lines:-x in 0 s}" || fail "shard ${k}: a recheck with no time: ${lines}"
     rechecked+="$(sed -n 's/^recheck: \(userland\/[a-z0-9_]*\) .*/\1/p' <<< "${lines}")"$'\n'
@@ -81,10 +111,45 @@ for k in 1 2 3 4; do
         || fail "shard ${k}: the build failed: ${out}"
     built+="$(sed -n 's/^built: \(userland\/[a-z0-9_]*\) (riscv64-nonos-user) in [0-9]* s$/\1/p' <<< "${out}")"$'\n'
 done
+# e1's program is the flake's, laid where make reads it; e2's, whose commands
+# name the target, make builds as before.
+[ "$(cat target/upstream-e1/bin/e1 2>/dev/null)" = 62 ] || fail "the flake's build of e1 was not laid"
+[ ! -e target/upstream-e2/bin/e2 ] || fail "e2 was laid, though its commands name the target"
+grep -q "^recheck: userland/capsule_e1 .*still does not build (the flake's build" <<< "${recheck_out}" \
+    || fail "the recheck of e1 does not say it took the flake's build: ${recheck_out}"
+! grep -q "^recheck: userland/capsule_e2 .*the flake's build" <<< "${recheck_out}" \
+    || fail "the recheck of e2 says it took the flake's build: ${recheck_out}"
+
+# With times, the heavy ones go to different shards, longest first: the
+# three heaviest builds and the two heaviest rechecks share no shard, the
+# heaviest of all, last in the list, has a shard to itself, and each capsule
+# is still built or rechecked exactly once.
+printf '%s\n' "# made up" "userland/capsule_c18 riscv64-nonos-user build 3000" \
+    "userland/capsule_c1 riscv64-nonos-user build 900" \
+    "userland/capsule_c5 riscv64-nonos-user build 800" "userland/capsule_c9 riscv64-nonos-user build 700" \
+    "userland/capsule_e1 riscv64-nonos-user recheck 900" "userland/capsule_e5 riscv64-nonos-user recheck 800" \
+    "userland/capsule_e2 aarch64-nonos-user recheck 5000" > nonos-ci/arch-reach/seconds.txt
+timed_b="" timed_r=""
+for k in 1 2 3 4; do
+    out="$(PATH="${tmp}/bin:${PATH}" bash nonos-ci/build-every-capsule.sh riscv64-nonos-user "${k}/4" 2>&1)" \
+        || fail "shard ${k}: the timed build failed: ${out}"
+    b="$(sed -n 's/^built: \(userland\/[a-z0-9_]*\) .*/\1/p' <<< "${out}")"
+    [ "$(grep -cE 'capsule_c(1|5|9)$' <<< "${b}")" -le 1 ] || fail "shard ${k}: two heavy builds: ${b}"
+    ! grep -qx 'userland/capsule_c18' <<< "${b}" || [ "$(grep -c . <<< "${b}")" -eq 1 ] \
+        || fail "shard ${k}: the heaviest build shares its shard: ${b}"
+    timed_b+="${b}"$'\n'
+    out="$(PATH="${tmp}/bin:${PATH}" bash nonos-ci/build-every-capsule.sh riscv64-nonos-user "${k}/4" --recheck 2>&1)" || true
+    r="$(sed -n 's/^recheck: \(userland\/[a-z0-9_]*\) .*/\1/p' <<< "${out}")"
+    [ "$(grep -cE 'capsule_e(1|5)$' <<< "${r}")" -le 1 ] || fail "shard ${k}: two heavy rechecks: ${r}"
+    timed_r+="${r}"$'\n'
+done
+rm nonos-ci/arch-reach/seconds.txt
 want_e="$(printf 'userland/capsule_e%s\n' 1 2 3 4 5 6 7)"
+[ "$(grep . <<< "${timed_r}" | sort)" = "${want_e}" ] || fail "timed recheck, not each excuse once: ${timed_r}"
 want_c="$(printf 'userland/capsule_c%s\n' $(seq 1 18) | sort)"
 [ "$(grep . <<< "${rechecked}" | sort)" = "${want_e}" ] || fail "rechecked, not each excuse once: ${rechecked}"
 [ "$(grep . <<< "${built}" | sort)" = "${want_c}" ] || fail "built, not each capsule once: ${built}"
+[ "$(grep . <<< "${timed_b}" | sort)" = "${want_c}" ] || fail "timed build, not each capsule once: ${timed_b}"
 # The lane runs the recheck in every shard, on that shard's share.
 wf="${here}/../.github/workflows/ci-every-arch-capsules.yml"
 grep -qF 'build-every-capsule.sh ${{ matrix.target }} ${{ matrix.shard }}/4 --recheck' "${wf}" \
