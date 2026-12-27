@@ -61,6 +61,7 @@ class StageStoreFit(unittest.TestCase):
         os.chdir(ROOT)
         try:
             with mock.patch.object(image_store, "zoneinfo_entries", return_value=[]), \
+                    mock.patch.object(image_store.subprocess, "run"), \
                     mock.patch.object(image_store.capsules, "DEVELOPMENT", False):
                 words = image_store.store_entries(store, "c", "l", [], set(), "o")
         finally:
