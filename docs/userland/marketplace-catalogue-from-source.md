@@ -51,7 +51,7 @@ cached one is dropped. [`nonos_linux_sources/cache.py:41`](../../tools/nonos_lin
 the package and how its content is built. Nothing is relaxed: a release
 still requires every source recipe.
 
-**No mirror, none listed.** Without `--package-mirror`, the source recipes are left out, and each is named on stderr. [`nonos_market_catalogue/source_run.py:77`](../../tools/nonos_market_catalogue/source_run.py#L77 "skip") They are not checked, and their lock is neither read nor written. The release `nonos.toml` names the mirror `mirror.nonos.software:80` and the content `target/linux-sources`, so the release image lists them [`nonos.toml:47`](../../nonos.toml#L47 "linux_packages") [`nonos.toml:54`](../../nonos.toml#L54 "linux_sources"); a tree whose `linux_packages` is empty lists none. With a mirror, every source recipe must be listed or the run stops and names it. That covers:
+**No mirror, none listed.** Without `--package-mirror`, the source recipes are left out, and each is named on stderr. [`nonos_market_catalogue/source_run.py:77`](../../tools/nonos_market_catalogue/source_run.py#L77 "skip") They are not checked, and their lock is neither read nor written. The release `nonos.toml` names the mirror `mirror.nonos.software:80` and the content `target/linux-sources`, so the release image lists them [`nonos.toml:50`](../../nonos.toml#L50 "linux_packages") [`nonos.toml:57`](../../nonos.toml#L57 "linux_sources"); a tree whose `linux_packages` is empty lists none. With a mirror, every source recipe must be listed or the run stops and names it. That covers:
 
 - no `--sources`;
 - missing or doubled content;
