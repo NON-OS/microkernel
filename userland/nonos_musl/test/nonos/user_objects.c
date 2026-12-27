@@ -81,7 +81,7 @@ int main(void)
 	CHECK(take(copy, &bits) < 0, "a copy without the right to wait took bits\n");
 
 	unsigned char out[11];
-	CHECK(k("KIDN", 0, (long)out, 0, 0) == -EINVAL && k("KIDN", SLOTS, (long)out, 0, 0) == -EINVAL,
+	CHECK(k("KIDN", 0, (long)out, 0, 0) == -EBADF && k("KIDN", SLOTS, (long)out, 0, 0) == -EBADF,
 		"a handle out of range was not refused\n");
 	CHECK(k("KNEW", K_ENDPOINT, n, 0, 0) == -EBUSY, "an occupied slot was made over\n");
 
