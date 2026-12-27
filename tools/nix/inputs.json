@@ -109,6 +109,20 @@
   "md": [],
   "signed": []
  },
+ "nonos-boot-check": {
+  "exclude": [
+   "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "nonos-attest-path",
+   "nonos-boot-check",
+   "nonos-boot-measure"
+  ],
+  "md": [],
+  "signed": []
+ },
  "nonos-boot-measure": {
   "exclude": [
    "nonos-attest-path/fuzz",
@@ -493,6 +507,7 @@
   "include": [
    ".cargo",
    "nonos-attest-path",
+   "nonos-boot-check",
    "nonos-boot-measure",
    "nonos-data/trust",
    "nonos-device-attest",
@@ -519,6 +534,7 @@
   "include": [
    ".cargo",
    "nonos-attest-path",
+   "nonos-boot-check",
    "nonos-boot-measure",
    "nonos-data/trust",
    "nonos-device-attest",
@@ -585,6 +601,7 @@
   "include": [
    ".cargo",
    "nonos-attest-path",
+   "nonos-boot-check",
    "nonos-boot-measure",
    "nonos-data/trust",
    "nonos-device-attest",
@@ -15245,6 +15262,7 @@
    ".cargo",
    "build_cross_tools.rs",
    "nonos-attest-path",
+   "nonos-boot-check",
    "nonos-boot-measure",
    "nonos-data/trust",
    "nonos-device-attest",

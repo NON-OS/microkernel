@@ -186,6 +186,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-boot-check"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-attest-path",
+ "nonos-boot-measure",
+ "nox_verify",
+]
+
+[[package]]
 name = "nonos-boot-measure"
 version = "0.1.0"
 dependencies = [
@@ -218,6 +228,7 @@ dependencies = [
  "blake3",
  "constant_time_eq",
  "nonos-attest-path",
+ "nonos-boot-check",
  "nonos-boot-measure",
  "nonos-device-attest",
  "nonos_proof_abi",
