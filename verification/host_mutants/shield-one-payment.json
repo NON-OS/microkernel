@@ -1,0 +1,42 @@
+[
+ {
+  "name": "shield-one-payment-one-eth-note",
+  "file": "userland/shield_pool_wallet/src/session.rs",
+  "old": "        let notes = if shielded_pool_core::note::is_token(asset) { 1 } else { 2 };\n",
+  "new": "        let notes = 1;\n",
+  "test": "one_payment",
+  "crate": "userland/shield_pool_wallet"
+ },
+ {
+  "name": "shield-one-payment-every-note",
+  "file": "userland/shield_pool_wallet/src/session.rs",
+  "old": "        values.iter().take(notes).map(|v| u128::from(*v)).sum()\n",
+  "new": "        values.iter().map(|v| u128::from(*v)).sum()\n",
+  "test": "one_payment",
+  "crate": "userland/shield_pool_wallet"
+ },
+ {
+  "name": "wallet-one-payment-unasked",
+  "file": "userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs",
+  "old": "        (_, one) if one < units => Some(ONE_PAYMENT),\n",
+  "new": "",
+  "test": "shield_pool_view",
+  "crate": "userland/wallet_proofs"
+ },
+ {
+  "name": "wallet-one-payment-unread",
+  "file": "userland/capsule_wallet_nonos/src/wallet/shield/pool_view.rs",
+  "old": "    let (notes, unit, one) = (p.next()?, p.next()?, p.next()?);\n",
+  "new": "    let (notes, unit, one) = (p.next()?, p.next()?, \"18446744073709551615\");\n",
+  "test": "shield_pool_view",
+  "crate": "userland/wallet_proofs"
+ },
+ {
+  "name": "wallet-one-payment-form-unasked",
+  "file": "userland/capsule_wallet_nonos/src/wallet/shield/pool_spend.rs",
+  "old": "        Ok(asked) => match too_much(spendable(state, &asset), asked.0 .0) {\n",
+  "new": "        Ok(asked) => match None::<&str> {\n",
+  "test": "shield_pool_view",
+  "crate": "userland/wallet_proofs"
+ }
+]

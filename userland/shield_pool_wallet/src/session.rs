@@ -63,6 +63,17 @@ impl Session {
         self.pool
     }
 
+    /// The most units of `asset` one payment or withdrawal can move now: a
+    /// transfer spends one note of a token, or one or two of ETH, already in
+    /// the tree (shielded_pool_core::transfer::plan), however many it holds.
+    pub fn one_payment(&self, asset: &shielded_pool_core::note::Asset) -> u128 {
+        let mut values: Vec<u64> =
+            self.view.unspent().filter(|o| o.note.asset == *asset).map(|o| o.note.value).collect();
+        values.sort_unstable_by(|a, b| b.cmp(a));
+        let notes = if shielded_pool_core::note::is_token(asset) { 1 } else { 2 };
+        values.iter().take(notes).map(|v| u128::from(*v)).sum()
+    }
+
     /// What the session holds, an asset a line, ETH first then by address.
     pub fn held(&self) -> Vec<crate::Held> {
         crate::held::of(&self.view)

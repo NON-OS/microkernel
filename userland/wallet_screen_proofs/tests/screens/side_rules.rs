@@ -96,7 +96,14 @@ fn the_home_figures_are_what_was_read() {
     assert_eq!(eth6(1_500_000_000_000_000_000), "1.500000");
     assert_eq!(pool(None, [0; 20], 0).map(|c| String::from(text(&c))), ["not read", "not read"]);
     let unit = Some(1_000_000_000_000);
-    let held = vec![Holding { asset: [0; 20], spendable: 3_000, pending: 2_500, notes: 2, unit }];
+    let held = vec![Holding {
+        asset: [0; 20],
+        spendable: 3_000,
+        pending: 2_500,
+        notes: 2,
+        unit,
+        one: 3_000,
+    }];
     let mut v = PoolView { read_to: Some(9), waiting: 0, stake: None, held };
     let got = pool(Some(&v), [0; 20], 0).map(|c| String::from(text(&c)));
     assert_eq!(got, ["0.003", "0.0025"]);

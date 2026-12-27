@@ -30,7 +30,7 @@ use super::pool_plan::calls_from;
 use super::pool_reply::pool_text_ok;
 use super::pool_spend_check::settle_only;
 use super::pool_units::units_of;
-use super::pool_view::address;
+use super::pool_view::{address, too_much};
 use crate::wallet::send::decimals;
 use crate::wallet::state::shield_ui::{Kind, PoolFlow};
 use crate::wallet::state::shield_ui::{SHIELD_HOME, SHIELD_REVIEW, SHIELD_WITHDRAW};
@@ -38,12 +38,13 @@ use crate::wallet::state::State;
 
 const NOT_A_POOL_ADDRESS: &str = "That is not a whole nox1 pool address. Paste it again.";
 const NOT_AN_ACCOUNT: &str = "That is not an Ethereum account: 0x and forty hex digits.";
-const TOO_MUCH: &str = "The pool holds less than that for this account to spend.";
 
-/* Units of `asset` this account can spend; None before the pool is read. */
-fn spendable(state: &State, asset: &[u8; 20]) -> Option<u64> {
+/* Units of `asset` this account can spend, in all and in one payment;
+ * None before the pool is read. */
+fn spendable(state: &State, asset: &[u8; 20]) -> Option<(u64, u64)> {
     let view = state.shield_ui.pool.as_ref()?;
-    Some(view.held.iter().find(|h| h.asset == *asset).map_or(0, |h| h.spendable))
+    let held = view.held.iter().find(|h| h.asset == *asset);
+    Some(held.map_or((0, 0), |h| (h.spendable, h.one)))
 }
 
 /* The receiver of the form: a pool address for a payment, an account for
@@ -64,10 +65,10 @@ pub fn spend(state: &mut State) {
     let amount = units_of(&state.shield_ui.amount, decimals(state.shield_ui.asset));
     let asked = amount.and_then(|a| receiver(state, withdraw).map(|r| (a, r)));
     let ((units, base), (receiver, to)) = match asked {
-        Ok(asked) if spendable(state, &asset).is_some_and(|have| have < asked.0 .0) => {
-            return state.shield_ui.failure = Some(String::from(TOO_MUCH));
-        }
-        Ok(asked) => asked,
+        Ok(asked) => match too_much(spendable(state, &asset), asked.0 .0) {
+            Some(why) => return state.shield_ui.failure = Some(String::from(why)),
+            None => asked,
+        },
         Err(why) => return state.shield_ui.failure = Some(String::from(why)),
     };
     let own = match crate::wallet::accounts::ensure_settle(state) {

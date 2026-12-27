@@ -17,7 +17,9 @@
 //! refused, ETH and a token side by side, and a pool counted as staked only
 //! when the stake was read and is above zero.
 
-use crate::shield::pool_view::{address, bundlers_serve, view_from, Holding, NO_VIEW};
+use crate::shield::pool_view::{
+    address, bundlers_serve, too_much, view_from, Holding, NO_VIEW, ONE_PAYMENT, TOO_MUCH,
+};
 
 const ETH: &str = "0x0000000000000000000000000000000000000000";
 const NOX: &str = "0x0a26c80be4e060e688d7c23addb92cbb5d2c9eca";
@@ -28,7 +30,7 @@ fn body(extra: &str) -> String {
 
 #[test]
 fn a_synced_account_names_each_asset_and_the_stake() {
-    let held = format!("held={ETH}|5000|1200|3|1000000000000\nheld={NOX}|70|0|1|\nstake=0");
+    let held = format!("held={ETH}|5000|1200|3|1000000000000|4000\nheld={NOX}|70|0|1||70\nstake=0");
     let v = view_from(&body(&held)).expect("a view");
     assert_eq!((v.read_to, v.waiting, v.stake), (Some(26_608_700), 2, Some(0)));
     let eth = Holding {
@@ -37,6 +39,7 @@ fn a_synced_account_names_each_asset_and_the_stake() {
         pending: 1200,
         notes: 3,
         unit: Some(1_000_000_000_000),
+        one: 4000,
     };
     assert_eq!(v.held[0], eth);
     assert_eq!((v.held[1].asset, v.held[1].unit), (address(NOX).expect("an address"), None));
@@ -62,13 +65,30 @@ fn a_closed_account_or_a_garbled_line_is_refused_whole() {
     let refused = |b: &str| assert_eq!(view_from(b), Err(NO_VIEW));
     refused("open=0");
     refused("");
-    refused(&body(&format!("held={ETH}|5000|1200|3")));
-    refused(&body(&format!("held={ETH}|5000|1200|3|1000|9")));
-    refused(&body(&format!("held={ETH}|-1|0|1|1000")));
-    refused(&body(&format!("held={ETH}|1|0|1|0")));
-    refused(&body(&format!("held={}|1|0|1|1000", &ETH[..41])));
-    refused(&body(&format!("held={ETH}|1|0|1|1000\nheld=junk")));
+    refused(&body(&format!("held={ETH}|5000|1200|3|1000")));
+    refused(&body(&format!("held={ETH}|5000|1200|3|1000|9|9")));
+    refused(&body(&format!("held={ETH}|-1|0|1|1000|0")));
+    refused(&body(&format!("held={ETH}|1|0|1|0|1")));
+    refused(&body(&format!("held={}|1|0|1|1000|1", &ETH[..41])));
+    refused(&body(&format!("held={ETH}|1|0|1|1000|1\nheld=junk")));
     refused(&body("stake=lots"));
     refused(&body("").replace("waiting=2", "waiting=two"));
     refused(&body("").replace("read_to=26608700", "read_to=99999999999999999999"));
+}
+
+#[test]
+fn more_than_one_payment_spends_is_named_before_the_proof() {
+    assert_eq!(too_much(None, 9), None, "unread: the shield decides");
+    assert_eq!(too_much(Some((10, 6)), 11), Some(TOO_MUCH));
+    assert_eq!(too_much(Some((10, 6)), 7), Some(ONE_PAYMENT));
+    assert_eq!(too_much(Some((10, 6)), 6), None);
+    let v = view_from(&body(&format!("held={ETH}|10|0|3|1000|6"))).expect("a view");
+    assert_eq!((v.held[0].spendable, v.held[0].one), (10, 6));
+    refused_one(&format!("held={ETH}|10|0|3|1000|x"));
+    let form = include_str!("../../capsule_wallet_nonos/src/wallet/shield/pool_spend.rs");
+    assert!(form.contains("match too_much(spendable(state, &asset), asked.0 .0) {"), "asked");
+}
+
+fn refused_one(line: &str) {
+    assert_eq!(view_from(&body(line)), Err(NO_VIEW));
 }
