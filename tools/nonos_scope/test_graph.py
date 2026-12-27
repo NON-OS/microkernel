@@ -224,10 +224,19 @@ class Walk(unittest.TestCase):
             os.write(fd, b" ")
             self.assertTrue(until("11 blocks"))
             os.write(fd, b"\x1b")
-            self.assertTrue(until("listing"))
+            self.assertTrue(until(" listing "))
+            time.sleep(0.3)                 # an Esc and a key close behind it read as one Alt key
             os.write(fd, b":q!\r")
-            _, status = os.waitpid(pid, 0)
-            self.assertEqual(os.waitstatus_to_exitcode(status), 0)
+            status, limit = None, time.time() + 20
+            while status is None and time.time() < limit:
+                done, raw = os.waitpid(pid, os.WNOHANG)
+                status = os.waitstatus_to_exitcode(raw) if done else None
+                if status is None and select.select([fd], [], [], 0.1)[0]:
+                    try:
+                        os.read(fd, 65536)      # keep reading, so the last screen it writes never blocks it
+                    except OSError:
+                        pass
+            self.assertEqual(status, 0)
         finally:
             try:
                 os.kill(pid, 9)
