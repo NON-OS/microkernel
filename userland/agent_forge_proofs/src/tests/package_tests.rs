@@ -29,6 +29,7 @@ fn h(hash: &[u8; 32]) -> String {
     String::from_utf8_lossy(&hex(hash)).into_owned()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_package_names_its_log() {
     let mut engine = script(&[GOOD]);

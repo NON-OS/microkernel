@@ -22,6 +22,7 @@ use agent_forge::forge::heat;
 
 use crate::project::{config, run, script, BAD, GOOD};
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coder_that_repeats_a_failed_change_is_asked_hotter() {
     // Red, the same red again (a repeat), then the fix.

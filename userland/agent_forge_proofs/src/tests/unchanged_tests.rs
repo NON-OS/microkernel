@@ -31,6 +31,7 @@ const TEST_ONLY: &str = "FILE: tests/sealed/test_add.sh\n```\ntrue\n```\n";
 const NOTHING: &str = "These EDIT blocks changed nothing";
 const FIXED: &str = "The sealed tests are fixed and were not changed: ";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_that_changes_nothing_is_told_as_that() {
     let mut engine = script(&[BAD, SAME, GOOD]);
@@ -43,6 +44,7 @@ fn an_edit_that_changes_nothing_is_told_as_that() {
     assert!(shown[2].contains("What the attempt before was told still stands"), "{}", shown[2]);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_that_changes_a_line_is_not_told_so() {
     let fix = SAME.replacen("=======\necho $(($1 - $2))", "=======\necho $(($1 + $2))", 1);
@@ -52,6 +54,7 @@ fn an_edit_that_changes_a_line_is_not_told_so() {
     assert!(engine.shown("coder").iter().all(|s| !s.contains(NOTHING)));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_write_of_a_sealed_test_is_told_as_that() {
     let mut engine = script(&[TEST_ONLY, GOOD]);
@@ -62,6 +65,7 @@ fn a_write_of_a_sealed_test_is_told_as_that() {
     assert!(!told.contains("outside the folders"), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_sealed_test_written_beside_a_wrong_file_is_told_with_the_failure() {
     let mut engine = script(&[CHEAT, GOOD]);

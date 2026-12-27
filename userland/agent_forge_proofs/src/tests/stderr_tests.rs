@@ -65,6 +65,7 @@ fn nothing_is_added_without_a_traceback() {
     assert_eq!(stderr("stderr=b'Traceback (most recent call last)'"), "", "bytes are not read");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coder_whose_tool_failed_in_its_test_is_shown_the_traceback() {
     let s = Scratch::new("stderr");

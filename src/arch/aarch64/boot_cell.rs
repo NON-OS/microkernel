@@ -26,9 +26,11 @@ use core::cell::UnsafeCell;
 use core::mem::MaybeUninit;
 use core::sync::atomic::{AtomicU32, AtomicU64, AtomicU8, AtomicUsize, Ordering};
 
-/// Whether stage 1 translation is on for this CPU: always on a host.
+/// Whether stage 1 translation is on for this CPU: always on a host, where
+/// the proofs run this file as a user program (on an aarch64 host too, which
+/// traps a read of SCTLR_EL1 at EL0).
 pub fn translated() -> bool {
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "none"))]
     {
         let sctlr: u64;
         // SAFETY: reading SCTLR_EL1 at EL1 has no effect.
@@ -37,7 +39,7 @@ pub fn translated() -> bool {
         };
         sctlr & 1 != 0
     }
-    #[cfg(not(target_arch = "aarch64"))]
+    #[cfg(not(all(target_arch = "aarch64", target_os = "none")))]
     true
 }
 

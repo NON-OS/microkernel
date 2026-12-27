@@ -76,6 +76,7 @@ impl Keyring for Watched {
     }
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn each_task_is_allowed_from_its_start_to_its_end() {
     let s = Scratch::new("allow-order");

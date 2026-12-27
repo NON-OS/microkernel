@@ -34,6 +34,7 @@ fn package(dir: &Path) -> String {
     text.get(at..at + 64).unwrap_or_default().to_string()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_shipped_run_keeps_its_whole_log_in_the_city() {
     let city = Scratch::new("city");

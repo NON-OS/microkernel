@@ -47,6 +47,7 @@ fn added(s: &Scratch) -> Vec<(u16, u16)> {
     log(s.path()).iter().filter_map(tested).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_tester_is_asked_once_and_its_file_is_run_on_the_next_change() {
     let mut e = engine(&[
@@ -66,6 +67,7 @@ fn a_tester_is_asked_once_and_its_file_is_run_on_the_next_change() {
     assert!(e.shown("coder")[1].contains(EVIDENCE), "the coder is told what failed");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_kept_test_that_fails_the_next_green_change_too_is_set_aside() {
     let mut e = engine(&[
@@ -87,6 +89,7 @@ fn a_kept_test_that_fails_the_next_green_change_too_is_set_aside() {
     assert!(!reviews[1].contains(EVIDENCE), "the second is set aside: {}", reviews[1]);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_failure_the_coder_was_never_told_of_is_evidence() {
     let mut e = engine(&[
@@ -104,6 +107,7 @@ fn a_failure_the_coder_was_never_told_of_is_evidence() {
     assert!(reviews[1].contains(EVIDENCE), "a first failure is shown, whenever it comes");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_file_that_judges_nothing_is_not_kept_and_the_tester_is_asked_again() {
     let cut_off = "FILE: test_extra.sh\n```\nif [ \"$(sh src/add.sh 1 1)\" = 2 ]; then\n```\n";

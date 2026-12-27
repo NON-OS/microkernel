@@ -38,6 +38,7 @@ fn rewinds(s: &crate::scratch::Scratch) -> Vec<Why> {
     log(s.path()).iter().filter_map(why).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_with_no_hunk_of_a_file_the_worktree_lacks_is_that_file() {
     let mut engine = script(&[BAD, BARE]);
@@ -46,6 +47,7 @@ fn an_edit_with_no_hunk_of_a_file_the_worktree_lacks_is_that_file() {
     assert_eq!(rewinds(&s), [Why::Red]);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_with_no_hunk_of_a_file_there_is_named_to_the_next_attempt() {
     // The sealed test is in the worktree; a FILE of the same answer is too.
@@ -60,6 +62,7 @@ fn an_edit_with_no_hunk_of_a_file_there_is_named_to_the_next_attempt() {
     assert!(!told.contains("fixed and were not changed"), "no write was tried: {told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_unified_diff_of_the_last_attempt_is_the_fix() {
     let mut engine = script(&[BAD, DIFF]);

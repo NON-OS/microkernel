@@ -36,6 +36,7 @@ fn answer(test: &str) -> String {
     format!("{SPEC}FILE: tests/sealed/test_double.py\n```\n{test}```\n")
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_suite_that_asks_for_nothing_goes_back_and_a_real_one_is_written() {
     let s = Scratch::new("spec");

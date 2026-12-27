@@ -47,7 +47,7 @@ test that skips fails the check instead of passing quietly (`needsTpm`,
    not ship.
 3. Regenerate `tools/nix/inputs.json` with `python3 tools/nix/inputs.py`. The
    `inputs` drift check runs it with `--check` and fails when a path dependency
-   or a `#[path]` was added without it ([`tools/nix/checks.nix:286-290`](../../tools/nix/checks.nix#L286-L290 "src")).
+   or a `#[path]` was added without it ([`tools/nix/checks.nix:292-296`](../../tools/nix/checks.nix#L292-L296 "src")).
 4. Make it pass clippy with `-D warnings` over all targets. `lintLib` and
    `lintNone` take no new members ([`tools/nix/checks.nix:101-111`](../../tools/nix/checks.nix#L101-L111 "lintNone")).
 5. A new [driver capsule](../overview/glossary-dma-pool.md#driver-capsule) ships

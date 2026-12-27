@@ -53,6 +53,7 @@ pub(super) fn tested(name: &str, text: &str) -> (Outcome, [u8; 32]) {
 
 const C_PASS: &str = "#include <math.h>\nint main(void) { return sqrt(16.0) == 4.0 ? 0 : 1; }\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_c_test_is_built_then_run() {
     let (o, source) = tested("test_sqrt.c", C_PASS);
@@ -64,6 +65,7 @@ fn a_c_test_is_built_then_run() {
     assert!(!o.output.contains("build-"), "the build's line is not the test's: {}", o.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_c_test_that_fails_fails() {
     let (o, _) = tested("test_bad.c", "int main(void) { return 3; }\n");
@@ -71,6 +73,7 @@ fn a_c_test_that_fails_fails() {
     assert!(o.build.is_some_and(|b| b.ok), "it built, then failed");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_test_that_does_not_build_fails_and_says_why() {
     let (o, source) = tested("test_broken.c", "int main(void) { return missing(); }\n");
@@ -81,6 +84,7 @@ fn a_test_that_does_not_build_fails_and_says_why() {
     assert!(o.output.contains("missing") && o.output.contains("did not build"), "{}", o.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_rust_test_is_built_with_the_named_toolchain() {
     let text = "#[test]\nfn adds() { assert_eq!(2 + 2, 4); }\n";
@@ -91,6 +95,7 @@ fn a_rust_test_is_built_with_the_named_toolchain() {
     assert!(!o.passed && o.output.contains("panicked at"), "{}", o.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_rust_file_with_no_test_in_it_never_passes() {
     let (o, _) = tested("test_none.rs", "fn main() {}\n");
@@ -98,6 +103,7 @@ fn a_rust_file_with_no_test_in_it_never_passes() {
     assert!(o.build.is_some_and(|b| b.ok), "it built, and tested nothing");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_python_test_is_compiled_before_pytest_runs_it() {
     let (o, source) = tested("test_two.py", "def test_two():\n    assert 1 + 1 == 2\n");
@@ -108,6 +114,7 @@ fn a_python_test_is_compiled_before_pytest_runs_it() {
     assert!(!o.passed && o.build.is_some_and(|b| !b.ok), "{}", o.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_test_that_prints_past_what_is_kept_still_reports_its_build() {
     let text = "#include <stdio.h>\nint main(void) {\n  for (int i = 0; i < 4000; i++) \

@@ -58,6 +58,7 @@ fn names(feed: &[Feed]) -> Vec<String> {
         .collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_run_feeds_the_city_what_it_did_in_order() {
     let mut engine = script(&[BAD, GOOD]);
@@ -117,6 +118,7 @@ fn a_run_feeds_the_city_what_it_did_in_order() {
     assert!(sessions.into_iter().all(|s| s == 0), "a script is no engine.tide session");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_long_answer_comes_in_batches_that_join_to_it() {
     let long = format!("{GOOD}{}", "# é and more\n".repeat(200));
@@ -139,6 +141,7 @@ fn a_long_answer_comes_in_batches_that_join_to_it() {
     assert_eq!(parts.into_iter().map(|p| p.2).collect::<String>(), long);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_write_to_a_sealed_test_is_fed_as_refused() {
     let mut engine = script(&[CHEAT, GOOD]);

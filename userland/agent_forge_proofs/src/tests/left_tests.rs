@@ -58,6 +58,7 @@ fn fixer() -> Script {
     Script::default().answer("coder", CODE).answer("reviewer", APPROVE)
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_build_the_machine_stopped_goes_on_in_the_same_run() {
     let s = Scratch::new("left");
@@ -73,6 +74,7 @@ fn a_build_the_machine_stopped_goes_on_in_the_same_run() {
     assert!(folder.join(".forge/run-1/ended").exists() && !folder.join(".forge/run-2").exists());
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_run_that_ended_is_not_taken_up() {
     let s = Scratch::new("left-ended");
@@ -86,6 +88,7 @@ fn a_run_that_ended_is_not_taken_up() {
     assert_eq!(again(&mut fixer(), &folder, &cfg), (folder.join(".forge/run-2"), true));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn code_changed_since_the_stop_starts_a_new_run() {
     let s = Scratch::new("left-code");
@@ -96,6 +99,7 @@ fn code_changed_since_the_stop_starts_a_new_run() {
     assert!(!folder.join(".forge/run-1/ended").exists(), "the old run is not tried at all");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_run_goes_on_only_with_the_model_files_it_was_made_with() {
     let s = Scratch::new("left-models");
@@ -111,6 +115,7 @@ fn a_run_goes_on_only_with_the_model_files_it_was_made_with() {
     assert_eq!(again(&mut fixer(), &other, &cfg), (other.join(".forge/run-1"), true));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_log_that_does_not_replay_is_closed_and_the_build_starts_afresh() {
     let s = Scratch::new("left-log");

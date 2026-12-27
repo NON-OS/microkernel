@@ -22,6 +22,7 @@ use agent_forge::nevl::Feed;
 use super::feed_loop_tests::feed;
 use crate::project::{config, run, script, GOOD};
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn only_a_coder_allowed_to_pay_has_a_spend_limit() {
     let limits = |pay: bool| {

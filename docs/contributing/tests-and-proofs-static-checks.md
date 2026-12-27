@@ -14,7 +14,7 @@ Four checks read the whole tree, each built by `static`:
   binaries, the assumption list, Linux and Wayland coverage and the mutation
   results, among others (`scripts`, [`tools/nix/checks.nix:295-308`](../../tools/nix/checks.nix#L295-L308 "scripts")).
 - `static-tree` runs `nonos-ci/run-static-checks.sh`, the grep gates over the
-  whole tree (`static`, [`tools/nix/checks.nix:283-286`](../../tools/nix/checks.nix#L283-L286 "static")). Its `fail_with` records
+  whole tree (`static`, [`tools/nix/checks.nix:289-292`](../../tools/nix/checks.nix#L289-L292 "static")). Its `fail_with` records
   a failure and lets the script carry on, so one run reports every gate that
   fails ([`nonos-ci/run-static-checks.sh:15-17`](../../nonos-ci/run-static-checks.sh#L15-L17 "fail")).
   In the flake it sets `NONOS_STATIC_IN_FLAKE`, which skips the blocks
@@ -24,7 +24,7 @@ Four checks read the whole tree, each built by `static`:
   those two checks do not run, or when a test file is left in no check.
 - `static-evidence` regenerates `verification/evidence/EVIDENCE.json`, fails on
   any difference, requires `sorry_count` to be zero and runs the
-  proven-functions ratchet ([`tools/nix/checks.nix:231-236`](../../tools/nix/checks.nix#L231-L236 "source")).
+  proven-functions ratchet ([`tools/nix/checks.nix:237-242`](../../tools/nix/checks.nix#L237-L242 "source")).
 
 Many gates compare against a
 [baseline](../overview/glossary-amnesic-boot.md#baseline). In `scripts/`, `run`

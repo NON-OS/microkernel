@@ -62,6 +62,7 @@ fcntl.ioctl(f, termios.TIOCSTI, b'#')\n    print('typed')\nexcept OSError as e:\
     println!("{}", ran.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_box_has_no_terminal_to_type_into() {
     let s = Scratch::new("box-tty");

@@ -58,6 +58,7 @@ pub fn made(engine: &mut Script, folder: &Path, yes: bool) -> (Option<Built>, St
     (built.unwrap_or_else(|e| panic!("{e}")), shown)
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_prompt_becomes_a_program_in_an_ordinary_folder() {
     let s = Scratch::new("new");

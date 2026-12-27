@@ -27,6 +27,7 @@ const HANG: &str = "import threading\n\ndef serve():\n    threading.Event().wait
     def test_hang():\n    t = threading.Thread(target=serve, daemon=True)\n    t.start()\n    \
     t.join(22)\n    assert not t.is_alive()\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_test_past_its_time_is_told_where_each_thread_waits() {
     let (o, _) = tested("test_hang.py", HANG);

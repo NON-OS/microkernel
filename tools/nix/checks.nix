@@ -39,6 +39,9 @@ let
     "userland/wallet_screen_proofs" "userland/lock_screen_proofs"
     "userland/files_screen_proofs" "userland/processes_screen_proofs"
     "userland/desktop_screen_proofs" "userland/city_screen_proofs"
+    # The Linux side of the latency comparison: raw x86_64 Linux system calls,
+    # the thing it times (benchmarks/kernel-latency/src/raw.rs).
+    "benchmarks/kernel-latency"
   ];
   # The proof crates whose lock reaches the OpenSSL of the host; their build script
   # needs pkg-config and the library. None now: deny.toml bans it in every
@@ -47,7 +50,7 @@ let
   # The proof crates whose tests listen on the loopback. A macOS build sandbox
   # refuses bind() unless the derivation asks for local networking; Linux
   # has its own loopback and the derivation is left as it was there.
-  needsLoopback = [ "userland/nsh_server_proofs" ];
+  needsLoopback = [ "userland/nsh_client_proofs" "userland/nsh_server_proofs" ];
   # The proof crates that run programs in the box of the forge: unshare and mount
   # build it, as the unprivileged build user, in namespaces of its own; pytest
   # and node run the suites a spec is judged by.

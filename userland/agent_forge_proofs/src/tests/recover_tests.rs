@@ -30,6 +30,7 @@ fn kinds(records: &[agent_graph::event::Record]) -> Vec<u8> {
     records.iter().map(|r| r.event.kind()).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_broken_task_recovers_on_its_own() {
     let mut engine = script(&[BAD, GOOD]);
@@ -67,6 +68,7 @@ fn the_loop_guard_ends_a_task_that_repeats_its_failure() {
     ));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_rejected_change_is_rewound_and_retried() {
     let mut engine = Script::default()
@@ -94,6 +96,7 @@ fn a_task_past_its_tokens_ends() {
     assert_eq!(last, Some(Event::Exhausted { spent: Spent::Unit(Unit::Tokens) }));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_retry_is_told_which_of_its_files_were_refused() {
     let outside = format!("{BAD}FILE: lib/helper.sh\n```\ntrue\n```\n");

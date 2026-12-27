@@ -36,6 +36,7 @@ fn coders(engine: &Script) -> Vec<String> {
     engine.asked.iter().map(|(m, _)| m.clone()).filter(|m| m.starts_with("coder")).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_second_empty_answer_asks_the_larger_coder_warmer() {
     let mut cfg = config(false);
@@ -64,6 +65,7 @@ fn the_loop_guard_ends_a_task_that_keeps_answering_nothing() {
     assert_eq!(coders(&engine).len(), 4, "the third empty answer in a row ends it");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coder_asked_for_the_whole_file_is_not_also_asked_for_an_edit() {
     let mut cfg = config(false);
@@ -78,6 +80,7 @@ fn a_coder_asked_for_the_whole_file_is_not_also_asked_for_an_edit() {
     assert!(!twice.contains(MEND), "two asks that disagree: {twice}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_that_changes_nothing_after_a_failure_asks_the_larger_coder() {
     let mut cfg = config(false);

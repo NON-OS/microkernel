@@ -23,6 +23,7 @@ use agent_forge::cli::examples;
 
 use crate::project::{config, run, script, GOOD};
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_merged_task_gives_one_example_and_a_changed_one_is_left_out() {
     let mut engine = script(&[GOOD]);

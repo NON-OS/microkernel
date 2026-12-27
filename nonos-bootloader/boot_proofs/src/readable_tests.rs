@@ -44,6 +44,18 @@ fn a_region_is_read_only_when_its_last_byte_is_mapped() {
     }
 }
 
+/// An aarch64 kernel maps the memory the firmware describes, so every region
+/// whose last byte does not wrap is one it reads.
+#[test]
+#[cfg(target_arch = "aarch64")]
+fn an_aarch64_kernel_reads_any_region_that_does_not_wrap() {
+    assert_eq!(LAST_READABLE, u64::MAX);
+    assert!(kernel_reads(DIRECTMAP_SIZE, 1));
+    assert!(kernel_reads(0, u64::MAX));
+    assert!(!kernel_reads(u64::MAX, 2));
+    assert!(!kernel_reads(8, u64::MAX));
+}
+
 #[test]
 fn an_empty_region_needs_no_reading() {
     assert!(kernel_reads(0, 0));

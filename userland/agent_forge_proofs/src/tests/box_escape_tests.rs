@@ -43,6 +43,7 @@ fn marker(s: &Scratch) -> String {
     at.display().to_string()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_chroot_inside_the_box_does_not_reach_the_host() {
     let s = Scratch::new("box-chroot");
@@ -57,6 +58,7 @@ print(open('{at}').read())\nexcept OSError as e:\n    print('held', e)\n"
     assert!(ran.output.contains("held"), "{}", ran.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_old_root_is_gone() {
     let s = Scratch::new("box-oldroot");
@@ -66,6 +68,7 @@ fn the_old_root_is_gone() {
     assert!(!ran.output.contains("reached"), "{}", ran.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_worktree_cannot_be_made_writable_again() {
     let s = Scratch::new("box-remount");
@@ -77,6 +80,7 @@ fn the_worktree_cannot_be_made_writable_again() {
     assert!(!s.path().join("wt/tests/x").exists(), "{}", ran.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_box_has_its_own_few_devices() {
     let s = Scratch::new("box-dev");
@@ -92,6 +96,7 @@ fn the_box_has_its_own_few_devices() {
     assert_eq!(seen, want);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_box_has_its_own_ipc_namespace() {
     let s = Scratch::new("box-ipc");

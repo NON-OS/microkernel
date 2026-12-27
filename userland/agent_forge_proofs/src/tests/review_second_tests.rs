@@ -35,6 +35,7 @@ fn models(engine: &Script) -> Vec<&str> {
     engine.asked.iter().map(|(m, _)| m.as_str()).filter(|m| *m != "planner").collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_rejected_green_change_is_reviewed_again_by_the_larger_model() {
     let mut cfg = config(false);
@@ -48,6 +49,7 @@ fn a_rejected_green_change_is_reviewed_again_by_the_larger_model() {
     assert!(!second.contains(WHICH), "no tester failed, so the project is judged again");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_rejection_the_larger_model_makes_too_is_told_to_the_next_attempt() {
     let mut cfg = config(false);
@@ -60,6 +62,7 @@ fn a_rejection_the_larger_model_makes_too_is_told_to_the_next_attempt() {
     assert!(told.contains("The reviewer rejected it: it hard-codes 5"), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn without_a_larger_model_the_first_rejection_stands() {
     let mut engine = engine(&[]).answer("reviewer", "it adds\nVERDICT: APPROVE");
@@ -72,6 +75,7 @@ fn without_a_larger_model_the_first_rejection_stands() {
 /// A test of a tester that wants 1 plus 1 to be 3.
 const WRONG_TEST: &str = "FILE: test_extra.sh\n```\n[ \"$(sh src/add.sh 1 1)\" = 3 ]\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_change_failed_only_by_a_tester_is_judged_by_which_side_is_wrong() {
     let mut cfg = config(true);

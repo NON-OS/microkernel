@@ -36,6 +36,7 @@ fn tested(s: &Scratch) -> Vec<(u16, u16)> {
         })
         .collect()
 }
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_testers_file_runs_whatever_the_model_named_it() {
     let mut engine = Script::default()
@@ -51,6 +52,7 @@ fn the_testers_file_runs_whatever_the_model_named_it() {
 
 const WRONG_TEST: &str = "FILE: test_extra.sh\n```\n[ \"$(sh src/add.sh 1 1)\" = 3 ]\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_testers_wrong_test_is_evidence_for_the_reviewer_not_a_veto() {
     let mut engine = Script::default()
@@ -64,6 +66,7 @@ fn a_testers_wrong_test_is_evidence_for_the_reviewer_not_a_veto() {
     assert!(engine.shown("reviewer")[0].contains("A tester's extra tests failed"));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_coder_hears_of_the_testers_failure_only_when_the_reviewer_rejects() {
     let mut engine = Script::default()
@@ -81,6 +84,7 @@ fn the_coder_hears_of_the_testers_failure_only_when_the_reviewer_rejects() {
     );
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn how_often_testers_fail_green_code_is_counted_from_the_logs() {
     let mut engine = Script::default()
@@ -101,6 +105,7 @@ fn how_often_testers_fail_green_code_is_counted_from_the_logs() {
     );
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_testers_file_that_does_not_parse_is_no_evidence() {
     let cut_off = "FILE: test_extra.sh\n```\nif [ \"$(sh src/add.sh 1 1)\" = 2 ]; then\n```\n";

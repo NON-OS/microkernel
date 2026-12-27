@@ -28,6 +28,7 @@ use crate::script::Script;
 const FILE_PLAN: &str =
     "task add the adding script\nwrites add src/add.sh\nproves add tests/sealed/test_add.sh\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_task_that_writes_one_file_merges_that_file() {
     let s = Scratch::new("file-writes");

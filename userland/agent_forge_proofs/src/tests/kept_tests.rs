@@ -50,6 +50,7 @@ fn talk(s: &Scratch, end: &str) -> std::path::PathBuf {
     paths.find(|p| p.to_string_lossy().ends_with(end)).unwrap_or_else(|| panic!("no {end}"))
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_answer_of_the_stopped_attempt_is_not_asked_for_again() {
     let s = stopped_at_the_review("kept");
@@ -79,6 +80,7 @@ fn the_answer_of_the_stopped_attempt_is_not_asked_for_again() {
     assert_eq!(kept.matches("=== model\n").count(), 1, "the model is not read as answer: {kept}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn another_question_is_asked_of_the_model() {
     let s = stopped_at_the_review("kept-other");
@@ -92,6 +94,7 @@ fn another_question_is_asked_of_the_model() {
     assert_eq!(second.shown("coder").len(), 1, "the question differs: the model is asked");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_attempt_that_failed_on_its_own_is_asked_again() {
     let s = Scratch::new("kept-red");

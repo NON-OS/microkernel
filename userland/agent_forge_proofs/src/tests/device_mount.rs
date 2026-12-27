@@ -21,6 +21,7 @@ use std::time::Duration;
 use super::box_tests::in_box;
 use crate::scratch::Scratch;
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_private_device_directory_is_read_only() {
     let scratch = Scratch::new("device-mount");

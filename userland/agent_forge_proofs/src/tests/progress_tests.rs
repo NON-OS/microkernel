@@ -34,6 +34,7 @@ pub(super) fn heard() -> Vec<String> {
     HEARD.with(|h| h.borrow().clone())
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn each_step_of_a_build_is_told_in_order() {
     let mut cfg = config(false);
@@ -70,6 +71,7 @@ fn a_task_that_runs_out_says_what_it_spent() {
     assert!(!lines.iter().any(|l| l.starts_with("shipped")), "{lines:?}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_build_no_one_watches_says_nothing() {
     let (outcome, _s) = run(&mut script(&[GOOD]), &config(false));

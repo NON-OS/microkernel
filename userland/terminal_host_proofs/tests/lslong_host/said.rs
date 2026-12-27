@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The words the file commands give a refusal: strerror's, never a number,
-//! the same words the host's own strerror gives each errno; and the lines
+//! the same words Linux's strerror gives each errno; and the lines
 //! cd, cat, rm and ls say them in.
 
 use crate::errmsg::{errmsg, read_refused};
@@ -25,19 +25,48 @@ fn text(b: &[u8]) -> &str {
     core::str::from_utf8(b).expect("utf-8")
 }
 
-/// The host's strerror of errno `n`, without the number Rust adds after it.
-fn host_strerror(n: i32) -> String {
-    let full = std::io::Error::from_raw_os_error(n).to_string();
-    match full.rfind(" (os error ") {
-        Some(at) => full[..at].to_string(),
-        None => full,
-    }
-}
+/// Linux's strerror, in glibc's words, of each errno the file commands may say. NONOS answers
+/// with Linux's errno numbers, so their words are Linux's on any host: on
+/// macOS errno 11 is EDEADLK and its words are another refusal's.
+const LINUX: &[(i32, &str)] = &[
+    (1, "Operation not permitted"),
+    (2, "No such file or directory"),
+    (5, "Input/output error"),
+    (9, "Bad file descriptor"),
+    (11, "Resource temporarily unavailable"),
+    (12, "Cannot allocate memory"),
+    (13, "Permission denied"),
+    (16, "Device or resource busy"),
+    (17, "File exists"),
+    (19, "No such device"),
+    (20, "Not a directory"),
+    (21, "Is a directory"),
+    (22, "Invalid argument"),
+    (24, "Too many open files"),
+    (27, "File too large"),
+    (28, "No space left on device"),
+    (30, "Read-only file system"),
+    (36, "File name too long"),
+    (39, "Directory not empty"),
+    (90, "Message too long"),
+];
 
 #[test]
 fn every_errno_is_said_as_strerror_says_it() {
-    for n in [1, 2, 5, 9, 11, 12, 13, 16, 17, 19, 20, 21, 22, 24, 27, 28, 30, 36, 39, 90] {
-        assert_eq!(text(strerror(-n)), host_strerror(n), "errno {n}");
+    for &(n, words) in LINUX {
+        assert_eq!(text(strerror(-n)), words, "errno {n}");
+    }
+}
+
+/// On a glibc Linux host the table is held to the host's own strerror, so it
+/// cannot drift from the words it stands for.
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+#[test]
+fn the_table_is_the_linux_hosts_strerror() {
+    for &(n, words) in LINUX {
+        let full = std::io::Error::from_raw_os_error(n).to_string();
+        let host = full.rfind(" (os error ").map_or(full.as_str(), |at| &full[..at]);
+        assert_eq!(words, host, "errno {n}");
     }
 }
 

@@ -68,6 +68,7 @@ fn the_statement_type_and_domain_are_the_ones_w5_pinned() {
     assert_eq!(keccak(BOND.name.as_bytes()), BOND.name_hash);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_shipped_run_carries_a_receipt_its_operator_signed() {
     let mut cfg = config(false);
@@ -106,6 +107,7 @@ fn a_shipped_run_carries_a_receipt_its_operator_signed() {
     assert_eq!(bytes::<20>(&r["signer"]), address(&operator));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn with_no_key_to_sign_the_run_does_not_claim_it_shipped() {
     let mut cfg = config(false);
