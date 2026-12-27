@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Walk a sealed stick as a person does, by the keyboard alone, and boot it again.
+
+    tools/nonos-boot-walk --image IMG --out DIR
+
+The first boot walks first-boot setup to the desktop, opens it from its lock
+screen, runs one command in the Terminal and powers off from the desktop's
+Power key (nonos_boot_walk/first.steps); the second boots the stick the first
+left, on the same TPM, to the login, and opens it with the passphrase setup
+kept (login.steps). Both boots are headless with a software TPM and no
+network, in a state folder of their own under DIR. It exits 0 only when every
+verdict of nonos_boot_walk/verdict.py holds, each printed. DIR holds each
+boot's serial log, QEMU output and pictures.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from nonos_boot_walk import verdict, walk  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--image", required=True, type=Path, help="the sealed image, booted as a stick")
+    ap.add_argument("--out", required=True, type=Path, help="where the logs and pictures go")
+    a = ap.parse_args()
+    if not a.image.is_file():
+        sys.exit(f"nonos-boot-walk: no image at {a.image}")
+    first, off, login = walk.both(a.image.resolve(), a.out.resolve())
+    ok = True
+    for what, held in verdict.verdicts(first, off, login):
+        print(f"nonos-boot-walk: {'ok  ' if held else 'FAIL'} {what}", flush=True)
+        ok = ok and held
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
