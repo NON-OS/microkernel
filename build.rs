@@ -24,6 +24,7 @@ mod build_branch_protection;
 mod build_c_target;
 mod build_capsule_blobs;
 mod build_cross_tools;
+mod build_features_digest;
 mod build_info;
 mod build_lab_nic;
 mod build_lab_nic_rule;
@@ -53,6 +54,7 @@ fn main() {
     build_trust_stage::stage_all(&trust);
     generate_manifest_and_signature();
     build_info::embed_kernel_build_info();
+    build_features_digest::embed_features_digest();
     build_branch_protection::declare_branch_protection();
     build_lab_nic::stage_lab_nic();
 }
