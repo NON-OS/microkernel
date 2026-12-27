@@ -1,0 +1,88 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""Making each file of the mirror folder: an app image by the command its
+page gives (docs/market/app-images-build.md, app-images-toolchains.md), a
+source content from the cache the seal reads, the seal's package folder, or
+upstream's release."""
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from .pins import ROOT
+
+# Each image's recipe, as its page gives the command; the entry's box holds
+# the same mask and program, and the build is held to the entry's measurement.
+IMAGES = {
+    "libreoffice": ["--with", "font-noto", "--with", "font-liberation",
+                    "--mask", "WAYLAND FILES_HOME FILES_USER EXEC",
+                    "--program", "/usr/lib/libreoffice/program/soffice.bin",
+                    "--files", str(ROOT / "userland/capsule_market/image-files/libreoffice")],
+    "gcc": ["--with", "g++", "--with", "musl-dev", "--with", "binutils", "--with", "make",
+            "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/gcc"],
+    "python3": ["--with", "py3-pip", "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/python3.12"],
+    "nodejs": ["--with", "npm", "--mask", "FILES_HOME EXEC TTY JIT", "--program", "/usr/bin/node"],
+    "go": ["--with", "musl-dev", "--with", "binutils", "--with", "gcc",
+           "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/go/bin/go"],
+    "rust": ["--with", "cargo", "--with", "musl-dev", "--with", "gcc",
+             "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/rustc"],
+    "clang17": ["--with", "lld", "--with", "musl-dev", "--with", "binutils",
+                "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/llvm17/bin/clang++"],
+    "telegram-desktop": ["--mask", "WAYLAND FILES_HOME NET_ANON", "--program", "/usr/bin/telegram-desktop"],
+}
+DARKFI = "tools/nonos-darkfi-contents (docs/using/darkfi.md), which keeps it in the source cache"
+
+
+def image_command(package: str, out: Path, cache: Path) -> list:
+    return [sys.executable, "-m", "nonos_linux_pack", "image", "--package", package, *IMAGES[package],
+            "--out", str(out), "--cache", str(cache)]
+
+
+def image(package: str, linux: Path, cache: Path, run=subprocess.run) -> None:
+    """Build `package`'s image and put its .image and .chunks in `linux`."""
+    with tempfile.TemporaryDirectory() as d:
+        if run(image_command(package, Path(d), cache), cwd=ROOT / "tools").returncode != 0:
+            return
+        for made in Path(d).iterdir():
+            if made.suffix in (".image", ".chunks"):
+                shutil.copyfile(made, linux / made.name)
+
+
+def content(f, linux: Path, places: list, recipe, run=subprocess.run) -> None:
+    """Put the content `f` names in `linux`: from the first of `places` that
+    holds <B>.tar, else, for a recipe of upstream's release, from upstream."""
+    for place in places:
+        if place and (Path(place) / f.name).is_file():
+            shutil.copyfile(Path(place) / f.name, linux / f.name)
+            return
+    if recipe is not None and "asset" in recipe:
+        with tempfile.TemporaryDirectory() as d:
+            run([sys.executable, str(ROOT / "tools/nonos-source-asset"), "--package", f.package,
+                 "--out", d, "--package-out", str(linux)], cwd=ROOT)
+
+
+def how(f) -> str:
+    """The command that makes `f`, for a line that names it missing."""
+    if f.kind != "content":
+        return "tools/nonos-mirror-folder --out DIR, which runs: python3 -m nonos_linux_pack image --package " \
+               f"{f.package} " + " ".join(f"'{a}'" if " " in a else a for a in IMAGES.get(f.package, []))
+    if f.package.startswith("darkfi-"):
+        return DARKFI
+    return (f"tools/nonos-source-asset --package {f.package} --package-out DIR/linux; when it gives another "
+            "content, the lock moves to it only by --write-lock, once the owner approves")

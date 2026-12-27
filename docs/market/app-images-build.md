@@ -101,3 +101,19 @@ inside; a larger one is installed and read, and is not vouched.
 
 Place `<measurement>.image` and `<measurement>.chunks` on the package mirror
 under `linux/`, then seal: the seal signs the new entry and lists it.
+
+## The whole mirror folder
+
+`tools/nonos-mirror-folder --out DIR` makes every file the NONOS mirror
+serves in `DIR/linux`, ready to copy: each app image by its command above,
+the same flags as a table ([make.py](../../tools/nonos_mirror_folder/make.py#L32 "IMAGES")), and each
+source content from the cache the seal reads, a folder given with
+`--sources`, or, for SimpleX, the release of upstream. It then holds every file
+to its pin: a content tar by the BLAKE3 the sources lock gives, a chunk list
+by the measurement its entry gives, and an image by the measurement of the
+chunk list its own bytes give ([main.py](../../tools/nonos_mirror_folder/main.py#L29 "checked")).
+Each file that is missing or off its pin is named with the command that
+makes it, and a file no pin names is named so it is left out of the copy.
+`--check` makes nothing. The DarkFi contents come from
+`tools/nonos-darkfi-contents` ([DarkFi](../using/darkfi.md)). Copying the
+folder to the mirror is a publish, which the owner does.

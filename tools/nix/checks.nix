@@ -335,6 +335,7 @@ let
       # The fetch check's own suite; the check itself asks the network and runs
       # only by hand and weekly (fetch-reach.yml).
       "-m unittest discover -s tools/nonos_fetch_reach -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_mirror_folder -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/zk_root_cache -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_office_roundtrip -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/doc_inventory -p 'test_*.py'"
