@@ -163,7 +163,8 @@ class StepsFiles(unittest.TestCase):
     def test_the_shared_walk_waits_for_each_screen_in_order(self):
         """Where setup is walked by its lines, each screen is waited for in
         the order Setup says them (capsule_setup_wizard/src/server/
-        screen_said.rs), none skipped or doubled."""
+        screen_said.rs), none skipped or doubled. A walk that only proves
+        setup is up again stops there: nothing but a picture follows."""
         names = ["keyboard", "time zone", "name", "host", "lock", "mode", "network", "route",
                  "privacy", "appearance", "qwen", "apps", "local software", "review"]
         walked = 0
@@ -175,7 +176,8 @@ class StepsFiles(unittest.TestCase):
             said = [s for s in ss if s.startswith("then:[SETUP] screen ")]
             with self.subTest(file=str(path.relative_to(ROOT))):
                 want = [f"then:[SETUP] screen {n} of 14: {names[n - 1]}:" for n in range(2, 15)]
-                self.assertEqual([s.rsplit(":", 1)[0] + ":" for s in said], want)
+                stops = said and all(s.startswith("shot:") for s in ss[ss.index(said[-1]) + 1:])
+                self.assertEqual([s.rsplit(":", 1)[0] + ":" for s in said], want[:len(said)] if stops else want)
                 for s in said:
                     self.assertGreaterEqual(int(s.rsplit(":", 1)[1]), 120, s)
         self.assertGreater(walked, 40)
