@@ -11,7 +11,7 @@ a function of class 0Ch, subclass 03h, interface 20h
 set is in `nonos-data/trust/capsules`
 ([driver_ehci.manifest.bin](../../nonos-data/trust/capsules/driver_ehci.manifest.bin)), and both
 the `microkernel-driver-ehci` build and the Standard image (`microkernel-full-gui`) carry it
-([`Cargo.toml:1000`](../../Cargo.toml#L1000 "microkernel-driver-ehci"), [`Cargo.toml:1316`](../../Cargo.toml#L1316 "nonos-capsule-driver-ehci")).
+([`Cargo.toml:998`](../../Cargo.toml#L998 "microkernel-driver-ehci"), [`Cargo.toml:1314`](../../Cargo.toml#L1314 "nonos-capsule-driver-ehci")).
 
 ## Role
 

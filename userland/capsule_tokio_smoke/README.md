@@ -32,9 +32,9 @@ service ends the bench early
 - Service `service:4504:tokio_smoke`, reply `reply:4505:endpoint.tokio_smoke.reply`
   ([Capsule.mk](Capsule.mk#L22-L23 "CAPSULE_SERVICE_ENDPOINT")).
 - Init spawns it at boot under the kernel feature `nonos-capsule-tokio-smoke`
-  ([`entry.rs:151-153`](../../src/userspace/init/entry.rs#L151-L153 "run_tokio_smoke")). Only
+  ([`entry.rs:127-129`](../../src/userspace/init/entry.rs#L127-L129 "run_tokio_smoke")). Only
   `microkernel-desktop-gui-async-gate`, the desktop plus this test, turns that feature on
-  ([`Cargo.toml:1562-1565`](../../Cargo.toml#L1562-L1565 "microkernel")); the desktop tool set
+  ([`Cargo.toml:1560-1563`](../../Cargo.toml#L1560-L1563 "microkernel")); the desktop tool set
   leaves it out ([`mk/20-build.mk:1590`](../../mk/20-build.mk#L1590 "tokio")).
 - The terminal treats `tokio-smoke` as a store tool name
   ([`classify_tool.rs:31`](../capsule_terminal/src/jobs/classify_tool.rs#L31 "STORE_TOOLS")), but

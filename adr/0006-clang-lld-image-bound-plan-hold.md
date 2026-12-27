@@ -90,7 +90,7 @@ today, so none can start one.
 [`tool_terminal_lines.py`](../scripts/tool_terminal_lines.py#L69 "handed"),
 part of the same check, keeps it so: a name is the service of a tree,
 bare or with `tool.`, or a word the Terminal types for it
-([`tool.rs:59`](../userland/capsule_terminal/src/command/builtin/tool.rs#L59 "cc-test"));
+([`tool.rs:62`](../userland/capsule_terminal/src/command/builtin/tool.rs#L62 "cc-test"));
 no tile, no entry of `RUNS_BARE` and no line of `apps.list` names one,
 `linux_command` writes only its fixed form, and the store start only its
 own. Each writer of a handed line, `place_handed`, `hand_command` and a

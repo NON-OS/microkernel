@@ -97,7 +97,7 @@ Console lines: the codec id at up, the first period played, the first underrun, 
 
 ## Images
 
-Built in by the Cargo feature `nonos-capsule-driver-ac97`, carried by the profiles `microkernel-driver-ac97` and `microkernel-full-gui` ([`Cargo.toml:1015-1019`](../../Cargo.toml#L1015-L1019 "microkernel-driver-ac97"), [`Cargo.toml:1274-1312`](../../Cargo.toml#L1274-L1312 "microkernel-full-gui")).
+Built in by the Cargo feature `nonos-capsule-driver-ac97`, carried by the profiles `microkernel-driver-ac97` and `microkernel-full-gui` ([`Cargo.toml:1013-1017`](../../Cargo.toml#L1013-L1017 "microkernel-driver-ac97"), [`Cargo.toml:1272-1310`](../../Cargo.toml#L1272-L1310 "microkernel-full-gui")).
 
 ## Testing
 

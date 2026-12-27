@@ -67,5 +67,5 @@ Embedded and spawned through the signed `spawn_verified`
 gated by `nonos-capsule-image-codec` in
 [`desktop_services.rs:53-54`](../../src/userspace/init/spawn_plan/desktop_services.rs#L53-L54 "nonos"),
 and in the `microkernel-desktop-offline` feature set that the desktop builds on
-([`Cargo.toml:1194`](../../Cargo.toml#L1194 "nonos")). Build with
+([`Cargo.toml:1192`](../../Cargo.toml#L1192 "nonos")). Build with
 `make nonos-mk-image-codec` ([`capsule.mk:254`](../../nonos-mk/capsule.mk#L254 "nonos")).

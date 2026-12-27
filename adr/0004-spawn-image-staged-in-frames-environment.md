@@ -55,7 +55,7 @@ The whole blob is checked where the words are joined. The errno of each is
   refuses a header that would not fit beside the arguments
   ([`tool_run.rs:92`](../src/syscall/microkernel/tool_run.rs#L92 "fits_beside")),
   and makes the header itself in front of the words of the caller
-  ([`run.rs:127`](../src/userspace/tool_capsules/run.rs#L127 "start_words"), [`start_header.rs:87`](../src/process/core/start_header.rs#L87 "start_words")).
+  ([`run.rs:134`](../src/userspace/tool_capsules/run.rs#L134 "start_words"), [`start_header.rs:87`](../src/process/core/start_header.rs#L87 "start_words")).
   A caller blob whose first word is in the form of a header is still
   refused ([`tool_argv.rs:39`](../src/userspace/tool_capsules/tool_argv.rs#L39 "START_MARK")):
   only the kernel writes the header of a tool. `tool.linux`, `tool.qwen` and

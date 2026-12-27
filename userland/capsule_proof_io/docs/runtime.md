@@ -5,7 +5,7 @@ This page covers the runtime lifecycle, the failure model, the surface implement
 ## Runtime lifecycle
 
 Spawned once at boot by the verified path, in a `capsule-serial-debug` kernel
-([`entry.rs:179-181`](../../../src/userspace/init/entry.rs#L179-L181 "feature")). It
+([`entry.rs:155-157`](../../../src/userspace/init/entry.rs#L155-L157 "feature")). It
 takes no input, runs the checks in `_start`, writes one `[SYSCALL-PROOF]` line and exits
 ([`main.rs:78-124`](../src/main.rs#L78-L124 "_start")). It is not restarted and leaves no open
 endpoint.
@@ -17,7 +17,7 @@ exits with the step number, 1 to 6 ([`main.rs:81-115`](../src/main.rs#L81-L115 "
 Because Debug is optional, on a kernel without it the debug call is refused before it reads its
 arguments: step 3 then gets `-EPERM`, not `-EFAULT`, the run ends at exit 3, and the FAIL line
 of that step is refused too. That is why init starts it only where Debug is granted
-([`entry.rs:59-62`](../../../src/userspace/init/entry.rs#L59-L62 "proof_io")).
+([`entry.rs:57-60`](../../../src/userspace/init/entry.rs#L57-L60 "proof_io")).
 
 ## Current implemented surface
 

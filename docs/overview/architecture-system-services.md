@@ -12,7 +12,7 @@ anonymity transports (`net.nym`, `net.anon`, `net.socks5`), audio, input
 routing, and the display (`compositor`, `wm`, `desktop_shell`). Init, which runs
 in the kernel, starts them in a fixed order: ramfs, the core services, the
 display core, the drivers, vfs, the network, the desktop, the market and the
-apps (`run_init` in [`src/userspace/init/entry.rs:21-49`](../../src/userspace/init/entry.rs#L21-L49 "run_init")). When a service on its
+apps (`run_init` in [`src/userspace/init/entry.rs:21-47`](../../src/userspace/init/entry.rs#L21-L47 "run_init")). When a service on its
 watch list of 30 names ends, init starts it again (`WATCHED` in
 [`src/userspace/init/supervisor/watch_rule.rs:28-70`](../../src/userspace/init/supervisor/watch_rule.rs#L28-L70 "WATCHED")), at most 8 times
 (`DEFAULT_MAX_RESTARTS` in [`src/services/lifecycle/state/constants.rs:20`](../../src/services/lifecycle/state/constants.rs#L20 "DEFAULT_MAX_RESTARTS")).

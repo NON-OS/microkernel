@@ -1,7 +1,7 @@
 # capsule_driver_spi_hid
 
 Status: wired and signed. The kernel mirror `src/hardware/spi_hid_capsule` embeds and spawns it under `nonos-capsule-driver-spi-hid`, right after `driver.spi0` and only where an LPSS SPI host is present ([`src/userspace/init/spawn_plan/drivers_spi.rs:25-31`](../../src/userspace/init/spawn_plan/drivers_spi.rs#L25-L31 "spawn_spi_hid"), [`src/userspace/init/spawn_plan/drivers_spi.rs:39-44`](../../src/userspace/init/spawn_plan/drivers_spi.rs#L39-L44 "spawn_driver_spi_hid_capsule")).
-Its trust set is in `nonos-data/trust/capsules`. Only the profile `microkernel-driver-spi-hid` names it ([`Cargo.toml:963-966`](../../Cargo.toml#L963-L966 "microkernel-driver-spi-hid")); `microkernel-full-gui` does not, so no shipped image carries it.
+Its trust set is in `nonos-data/trust/capsules`. Only the profile `microkernel-driver-spi-hid` names it ([`Cargo.toml:961-964`](../../Cargo.toml#L961-L964 "microkernel-driver-spi-hid")); `microkernel-full-gui` does not, so no shipped image carries it.
 
 ## Role
 

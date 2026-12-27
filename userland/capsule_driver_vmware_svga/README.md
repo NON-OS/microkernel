@@ -77,7 +77,7 @@ A frame from sender 0 that is a DGON naming this device ends the driver; any oth
 
 ## Images and testing
 
-Built in by `nonos-capsule-driver-vmware-svga`, carried by `microkernel-driver-vmware-svga` and `microkernel-full-gui` ([`Cargo.toml:806-810`](../../Cargo.toml#L806-L810 "microkernel-driver-vmware-svga"), [`Cargo.toml:1274-1305`](../../Cargo.toml#L1274-L1305 "microkernel-full-gui")).
+Built in by `nonos-capsule-driver-vmware-svga`, carried by `microkernel-driver-vmware-svga` and `microkernel-full-gui` ([`Cargo.toml:804-808`](../../Cargo.toml#L804-L808 "microkernel-driver-vmware-svga"), [`Cargo.toml:1272-1303`](../../Cargo.toml#L1272-L1303 "microkernel-full-gui")).
 `userland/vmware_svga_proofs` includes the shipping source by path, replaces only the port pair under `regs` with a model of the adapter and the display pool, and drives the shared wire server as the compositor does ([`userland/vmware_svga_proofs/src/lib.rs:17-41`](../vmware_svga_proofs/src/lib.rs#L17-L41 "model of the adapter")).
 
 ## Parts

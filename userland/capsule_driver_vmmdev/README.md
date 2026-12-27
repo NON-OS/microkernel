@@ -72,7 +72,7 @@ No HGCM connection is made, so the host can neither push nor pull clipboard, fil
 
 ## Images and testing
 
-Built in by `nonos-capsule-driver-vmmdev`, carried by `microkernel-driver-vmmdev` and `microkernel-full-gui` ([`Cargo.toml:1022-1026`](../../Cargo.toml#L1022-L1026 "microkernel-driver-vmmdev"), [`Cargo.toml:1274-1313`](../../Cargo.toml#L1274-L1313 "microkernel-full-gui")).
+Built in by `nonos-capsule-driver-vmmdev`, carried by `microkernel-driver-vmmdev` and `microkernel-full-gui` ([`Cargo.toml:1020-1024`](../../Cargo.toml#L1020-L1024 "microkernel-driver-vmmdev"), [`Cargo.toml:1272-1311`](../../Cargo.toml#L1272-L1311 "microkernel-full-gui")).
 `userland/vmmdev_proofs` includes the shipping source by path and answers the request port with a model of VMMDev ([`userland/vmmdev_proofs/src/lib.rs:17-37`](../vmmdev_proofs/src/lib.rs#L17-L37 "model of VMMDev")).
 
 ## Parts

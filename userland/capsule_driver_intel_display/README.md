@@ -1,7 +1,7 @@
 # capsule_driver_intel_display
 
 Status: wired and signed, in its own `microkernel-driver-intel-display` profile
-([`Cargo.toml:820-824`](../../Cargo.toml#L820-L824 "microkernel")); its certificate, manifest
+([`Cargo.toml:818-822`](../../Cargo.toml#L818-L822 "microkernel")); its certificate, manifest
 and trailer are in `nonos-data/trust/capsules`
 ([driver_intel_display.manifest.bin](../../nonos-data/trust/capsules/driver_intel_display.manifest.bin)).
 The kernel mirror (`src/hardware/intel_display_capsule`,

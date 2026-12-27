@@ -14,7 +14,7 @@ ramfs --(seq | status | data)--> kernel reply endpoint 0x1_0000_0001
 
 The kernel starts it first among the core services, as `RAMFS`, before
 keyring, entropy, crypto and policy
-([`src/userspace/init/entry.rs:32-33`](../../src/userspace/init/entry.rs#L32-L33 "spawn_ramfs"), [`src/userspace/init/spawn_plan/core.rs:20-23`](../../src/userspace/init/spawn_plan/core.rs#L20-L23 "spawn_ramfs")). The kernel side
+([`src/userspace/init/entry.rs:30-31`](../../src/userspace/init/entry.rs#L30-L31 "spawn_ramfs"), [`src/userspace/init/spawn_plan/core.rs:20-23`](../../src/userspace/init/spawn_plan/core.rs#L20-L23 "spawn_ramfs")). The kernel side
 holds only the spawner, embed and state; no kernel module sends it file
 requests and no `/ram` path route exists in the kernel
 ([`src/fs/ramfs_capsule/mod.rs:20-25`](../../src/fs/ramfs_capsule/mod.rs#L20-L25 "spawn_ramfs_capsule")).
@@ -79,7 +79,7 @@ for, empty past the end ([`userland/capsule_ramfs/src/store/read.rs:24-40`](src/
 The feature `nonos-capsule-ramfs` is in `microkernel-capsules`,
 `microkernel-ramfs`, `microkernel-desktop-offline` and every desktop built on
 it, `microkernel-terminal-only`, `microkernel-terminal-smoketest` and the two
-input end-to-end images ([`Cargo.toml:555-560`](../../Cargo.toml#L555-L560 "microkernel-capsules"), [`Cargo.toml:246`](../../Cargo.toml#L246 "nonos-capsule-ramfs")).
+input end-to-end images ([`Cargo.toml:553-558`](../../Cargo.toml#L553-L558 "microkernel-capsules"), [`Cargo.toml:244`](../../Cargo.toml#L244 "nonos-capsule-ramfs")).
 
 ## Explicit non-goals today
 

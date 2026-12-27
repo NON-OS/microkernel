@@ -82,7 +82,7 @@ Only the kernel, refusing both calls to a tool without the bits, holds it.
 
 **Two runs.** A tool the kernel starts holds neither bit (row A9): its first
 such call ends it, SIGSYS, status 159. Under `nonos-capsule-cc-test`,
-[`MARKS`](../src/userspace/init/tool_runs.rs#L43 "MARKS") adds
+[`MARKS`](../src/userspace/init/tool_runs.rs#L45 "MARKS") adds
 `cc-test mark form` and `cc-test mark sign`, each `StartedBy::Kernel`.
 Fixed yields
 ([`tool_wait.rs:18`](../src/userspace/init/tool_wait.rs#L18 "Fixed yields prove nothing"))

@@ -1,6 +1,6 @@
 # capsule_driver_cdc_acm
 
-Status: wired and signed. The kernel mirror (`src/hardware/cdc_acm_capsule`) embeds and spawns it under `nonos-capsule-driver-cdc-acm` wherever the inventory sees a USB host, after the hub walker ([`src/userspace/init/spawn_plan/drivers_usb.rs:27-31`](../../src/userspace/init/spawn_plan/drivers_usb.rs#L27-L31 "drivers_cdc_acm")). Its trust set is in `nonos-data/trust/capsules`. Only the `microkernel-driver-cdc-acm` build names the feature ([`Cargo.toml:909-917`](../../Cargo.toml#L909-L917 "microkernel-driver-cdc-acm")); `microkernel-full-gui` does not, so no shipped image carries it.
+Status: wired and signed. The kernel mirror (`src/hardware/cdc_acm_capsule`) embeds and spawns it under `nonos-capsule-driver-cdc-acm` wherever the inventory sees a USB host, after the hub walker ([`src/userspace/init/spawn_plan/drivers_usb.rs:27-31`](../../src/userspace/init/spawn_plan/drivers_usb.rs#L27-L31 "drivers_cdc_acm")). Its trust set is in `nonos-data/trust/capsules`. Only the `microkernel-driver-cdc-acm` build names the feature ([`Cargo.toml:907-915`](../../Cargo.toml#L907-L915 "microkernel-driver-cdc-acm")); `microkernel-full-gui` does not, so no shipped image carries it.
 
 ## Role
 

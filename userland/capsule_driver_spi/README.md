@@ -6,7 +6,7 @@ Status: wired and signed. The kernel mirror (`src/hardware/spi_capsule`,
 ([`drivers_spi.rs:19-30`](../../src/userspace/init/spawn_plan/drivers_spi.rs#L19-L30 "I2C")). Its
 trust set is in `nonos-data/trust/capsules`
 ([driver_spi.manifest.bin](../../nonos-data/trust/capsules/driver_spi.manifest.bin)); only the
-`microkernel-driver-spi` build names it ([`Cargo.toml:934-939`](../../Cargo.toml#L934-L939 "microkernel")),
+`microkernel-driver-spi` build names it ([`Cargo.toml:932-937`](../../Cargo.toml#L932-L937 "microkernel")),
 `microkernel-full-gui` does not, so no shipped image carries it. Its endpoint is held to
 `driver.spi_hid0`, the HID-over-SPI driver above it, alone
 ([`src/services/registry/held_table.rs:49`](../../src/services/registry/held_table.rs#L49 "spi0")).

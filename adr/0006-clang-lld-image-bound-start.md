@@ -94,7 +94,7 @@ local root, once per machine
 There is no consent per build or per start. A tool started by the person
 through `MkToolRun` starts what it built under that consent. A tool the
 kernel starts, the boot self-test of `nonos-tool-selftest`
-([`src/userspace/tool_capsules/run.rs:108`](../src/userspace/tool_capsules/run.rs#L108 "run_embedded_for_kernel")),
+([`src/userspace/tool_capsules/run.rs:115`](../src/userspace/tool_capsules/run.rs#L115 "run_embedded_for_kernel")),
 which skips the caller bound
 ([`src/userspace/tool_capsules/run.rs:74`](../src/userspace/tool_capsules/run.rs#L74 "check")), is
 refused the tool form: no local build starts unattended.

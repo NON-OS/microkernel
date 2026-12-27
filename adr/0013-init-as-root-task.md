@@ -6,7 +6,7 @@ How to read it. A sentence about the tree cites the file and line it rests on, o
 
 ## Context
 
-Init runs in ring 0. The kernel enters it at the end of boot ([`src/kernel_core/init/entry/microkernel_main.rs:85`](../src/kernel_core/init/entry/microkernel_main.rs#L85 "run_init")), and it spawns the services in a fixed order: ramfs first ([`src/userspace/init/entry.rs:32`](../src/userspace/init/entry.rs#L32 "spawn_ramfs")), then the drivers ([`:35`](../src/userspace/init/entry.rs#L35 "spawn_drivers")), up to the apps ([`:40`](../src/userspace/init/entry.rs#L40 "spawn_apps")). Its files hold 4,157 code lines, 2,314 of them in `spawn_plan` (`grep -cvE '^\s*(//|$)'` over `src/userspace/init`, d92fe4b52, 2026-12-20).
+Init runs in ring 0. The kernel enters it at the end of boot ([`src/kernel_core/init/entry/microkernel_main.rs:85`](../src/kernel_core/init/entry/microkernel_main.rs#L85 "run_init")), and it spawns the services in a fixed order: ramfs first ([`src/userspace/init/entry.rs:30`](../src/userspace/init/entry.rs#L30 "spawn_ramfs")), then the drivers ([`:33`](../src/userspace/init/entry.rs#L33 "spawn_drivers")), up to the apps ([`:38`](../src/userspace/init/entry.rs#L38 "spawn_apps")). Its files hold 4,157 code lines, 2,314 of them in `spawn_plan` (`grep -cvE '^\s*(//|$)'` over `src/userspace/init`, d92fe4b52, 2026-12-20).
 
 ## What the code does today
 

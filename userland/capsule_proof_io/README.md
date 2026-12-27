@@ -4,7 +4,7 @@
 
 `capsule_proof_io` is the boot proof capsule: the smallest signed userland
 process, spawned at boot through the verified path
-([`entry.rs:65`](../../src/userspace/init/entry.rs#L65 "spawn_proof_io_capsule"),
+([`entry.rs:63`](../../src/userspace/init/entry.rs#L63 "spawn_proof_io_capsule"),
 [`spawn.rs:80`](../../src/userspace/capsule_proof_io/spawn.rs#L80 "spawn_verified")), which
 checks a handful of syscall refusals from CPL 3 and exits
 ([`main.rs:78-124`](src/main.rs#L78-L124 "_start")). It asks no storage, graphics, network or
