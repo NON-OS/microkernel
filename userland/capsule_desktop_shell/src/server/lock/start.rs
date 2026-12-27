@@ -41,6 +41,17 @@ pub fn start(ctx: &mut Context) {
     }
 }
 
+/// Try again, while the record cannot be read: the keyring and the disk
+/// asked at once, the wait counted afresh, and the screen as it then is.
+pub(super) fn again(ctx: &mut Context) {
+    ctx.lock.unread.again(nonos_libc::mk_uptime_ms());
+    refresh(ctx);
+    disk(ctx);
+    super::tick::settled(ctx);
+    super::router::tell(ctx);
+    crate::server::repaint::repaint(ctx);
+}
+
 /// Ask the disk for the record while the lock is not settled. A record read
 /// goes to a keyring that holds none, and what the keyring answers settles
 /// it, not the read (state/lock/disk.rs).

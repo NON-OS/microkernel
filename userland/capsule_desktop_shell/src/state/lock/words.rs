@@ -27,6 +27,10 @@ pub const SECONDS: &str = "s";
 pub const NO_ANSWER: &str = "The keyring did not answer. The screen stays locked.";
 /// Under the field while it is not known whether a passphrase is set.
 pub const NOT_READY: &str = "The lock is not ready yet. The screen stays locked until it is.";
+/// Past the deadline for the record, over Try again and Power off.
+pub const UNREADABLE: &str = "The lock record cannot be read. The screen stays locked.";
+pub const TRY_AGAIN: &str = "Try again";
+pub const POWER_OFF: &str = "Power off";
 
 pub const CHOOSE_FIRST: &str = "Choose a lock screen passphrase";
 pub const CHOOSE_CHANGE: &str = "Change the lock screen passphrase";

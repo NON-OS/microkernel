@@ -26,6 +26,10 @@ use crate::state::Context;
 const STANDING_MS: i64 = 5000;
 
 pub fn tick(ctx: &mut Context, now_ms: i64) {
+    if ctx.lock.unread.tick(ctx.lock.verifier.waiting(), now_ms) && ctx.lock.screen.covers() {
+        router::tell(ctx);
+        crate::server::repaint::repaint(ctx);
+    }
     if let Some(blob) = ctx.lock.verifier.due_write().map(alloc::vec::Vec::from) {
         if keep::write(&blob) {
             ctx.lock.verifier.written();
@@ -35,9 +39,7 @@ pub fn tick(ctx: &mut Context, now_ms: i64) {
         ctx.lock.standing_ms = now_ms;
         let answered = start::refresh(ctx);
         start::disk(ctx);
-        if ctx.lock.held_for_disk && !ctx.lock.verifier.waiting() {
-            open_after_disk(ctx);
-        }
+        settled(ctx);
         let lost = ctx.lock.verifier.known() == crate::state::lock::Known::Absent;
         if answered && lost && !ctx.lock.verifier.blob().is_empty() {
             let blob = ctx.lock.verifier.blob().to_vec();
@@ -56,6 +58,13 @@ pub fn tick(ctx: &mut Context, now_ms: i64) {
     }
     if ctx.lock.verifier.ask_due() && ctx.lock.choose.is_none() {
         super::ask_first(ctx);
+    }
+}
+
+/// Once the disk has said, a screen held only for it opens.
+pub(super) fn settled(ctx: &mut Context) {
+    if ctx.lock.held_for_disk && !ctx.lock.verifier.waiting() {
+        open_after_disk(ctx);
     }
 }
 

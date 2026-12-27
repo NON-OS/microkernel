@@ -22,7 +22,7 @@ use alloc::string::String;
 
 use nonos_libc::mk_uptime_ms;
 
-use super::super::dialog_kit::{border, fill};
+use super::super::dialog_kit::{border, button, fill, ink};
 use super::super::dialog_text::line;
 use crate::render::layout::Rect;
 use crate::render::measure_aa::measure_aa;
@@ -31,6 +31,7 @@ use crate::render::ui_font::{line_h, TITLE_PX, UI_PX};
 use crate::state::indicators::battery_text::SPOKEN_MAX;
 use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
 use crate::state::lock::geometry::{card, places};
+use crate::state::lock::unread::{buttons, Act};
 use crate::state::lock::veil::ground;
 use crate::state::lock::{words, Note, Phase};
 use crate::state::Context;
@@ -84,7 +85,16 @@ fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note:
     // line under the field instead, while nothing else is said there.
     let inside = super::field::holds(p.field, words::FIELD_HINT);
     let hint = if inside { words::FIELD_HINT } else { "" };
-    super::field::paint(ctx, p.field, chars, hint, live);
+    if unread(ctx) {
+        // Where the field was: the record cannot be read, and the person
+        // can ask again or power off.
+        let [again, off] = buttons(p.field);
+        let ring = ctx.lock.unread.focused();
+        button(ctx, super::rect(again), ink().act, words::TRY_AGAIN, ring == Act::TryAgain);
+        button(ctx, super::rect(off), ink().quiet, words::POWER_OFF, ring == Act::PowerOff);
+    } else {
+        super::field::paint(ctx, p.field, chars, hint, live);
+    }
     let (text, colour) = match (note.0.as_str(), chars) {
         ("", 0) if !inside => (words::FIELD_HINT, k.muted.argb()),
         (text, _) => (text, note.1),
@@ -98,12 +108,20 @@ fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note:
     }
 }
 
+/// Whether the record has been waited for past the deadline.
+fn unread(ctx: &Context) -> bool {
+    ctx.lock.verifier.waiting() && ctx.lock.unread.past(mk_uptime_ms())
+}
+
 /// What to say under the field, and in what colour.
 fn note_text(ctx: &Context) -> (String, u32) {
     let (s, k) = (&ctx.lock.screen, roles());
     let (dim, warn) = (k.muted.argb(), k.warn.argb());
     if s.phase() == Phase::Checking {
         return (String::from(words::CHECKING), dim);
+    }
+    if unread(ctx) {
+        return (String::from(words::UNREADABLE), warn);
     }
     if ctx.lock.verifier.waiting() {
         return (String::from(words::NOT_READY), warn);

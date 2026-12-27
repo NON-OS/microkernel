@@ -27,6 +27,7 @@ pub mod keys;
 pub mod released;
 pub mod route;
 pub mod screen;
+pub mod unread;
 pub mod veil;
 pub mod verifier;
 pub mod words;
@@ -59,6 +60,9 @@ pub struct Lock {
     pub released_ns: Option<u64>,
     /// When the keyring's standing was last asked (uptime ms).
     pub standing_ms: i64,
+    /// How long the record has been waited for, and the buttons offered
+    /// once it is past the deadline.
+    pub unread: unread::Unread,
     /// The screen is locked only because the disk has not said whether a
     /// passphrase is set; it opens when the disk says none is.
     pub held_for_disk: bool,

@@ -17,7 +17,8 @@
 //! Whose an event is while the lock screen covers: the power-off question
 //! over the lock takes every key and press while it is up; otherwise the
 //! Power key asks it, the other system keys act, a chord is dropped, a key
-//! edits the field, and nothing else is anyone's.
+//! edits the field, or works the buttons that stand in for it while the
+//! record cannot be read (unread.rs), and nothing else is anyone's.
 
 /// An event as the lock sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,16 +42,20 @@ pub enum Locked {
     SystemKey,
     /// A key for the field.
     Field,
+    /// A key or press for Try again and Power off, while the record cannot
+    /// be read.
+    Buttons,
     /// Nobody's.
     Drop,
 }
 
-pub fn route(seen: Seen, prompt_up: bool) -> Locked {
+pub fn route(seen: Seen, prompt_up: bool, buttons_up: bool) -> Locked {
     match seen {
         Seen::Key { .. } | Seen::Press if prompt_up => Locked::Prompt,
         Seen::Key { power: true, .. } => Locked::AskPowerOff,
         Seen::Key { system: true, .. } => Locked::SystemKey,
         Seen::Key { chord: true, .. } => Locked::Drop,
+        Seen::Key { .. } | Seen::Press if buttons_up => Locked::Buttons,
         Seen::Key { .. } => Locked::Field,
         Seen::Press | Seen::Other => Locked::Drop,
     }

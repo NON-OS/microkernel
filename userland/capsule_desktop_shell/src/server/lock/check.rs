@@ -30,6 +30,7 @@ use crate::protocol::{read_i32, read_u16, read_u32};
 use crate::state::input_source_rule::Routed;
 use crate::state::lock::released::{is_locks, posted_ns, released_at};
 use crate::state::lock::route::{route, Locked, Seen};
+use crate::state::lock::unread::Act;
 use crate::state::lock::{Checked, Known};
 use crate::state::system_key::{system_key, SystemKey};
 use crate::state::Context;
@@ -67,7 +68,8 @@ fn locked(ctx: &mut Context, by: Routed, kind: u16, buf: &[u8]) {
         INPUT_KIND_BUTTON_DOWN | INPUT_KIND_TOUCH => Seen::Press,
         _ => Seen::Other,
     };
-    match route(seen, ctx.trusted.power_off.showing()) {
+    let buttons = ctx.lock.unread.past(mk_uptime_ms()) && ctx.lock.verifier.waiting();
+    match route(seen, ctx.trusted.power_off.showing(), buttons) {
         Locked::Prompt => prompt(ctx, by, kind, code, buf),
         Locked::AskPowerOff => {
             crate::server::handlers::power_off::ask(ctx);
@@ -77,7 +79,30 @@ fn locked(ctx: &mut Context, by: Routed, kind: u16, buf: &[u8]) {
             crate::server::handlers::system_keys::key(ctx, code);
         }
         Locked::Field => field(ctx, code),
+        Locked::Buttons => buttons_input(ctx, kind, code, buf),
         Locked::Drop => {}
+    }
+}
+
+/// Try again or Power off, by a key or a press on either output's pair.
+fn buttons_input(ctx: &mut Context, kind: u16, code: u32, buf: &[u8]) {
+    let act = if kind == INPUT_KIND_KEY_DOWN {
+        let act = ctx.lock.unread.key(code);
+        super::band::show(ctx);
+        act
+    } else {
+        let at = |o| read_i32(buf, o).and_then(|v| u32::try_from(v).ok());
+        let (Some(x), Some(y)) = (at(16), at(20)) else { return };
+        let fields = super::fields(ctx);
+        fields.into_iter().find_map(|f| ctx.lock.unread.press(f, x, y))
+    };
+    match act {
+        Some(Act::TryAgain) => super::start::again(ctx),
+        Some(Act::PowerOff) => {
+            crate::server::handlers::power_off::ask(ctx);
+            told(ctx);
+        }
+        None => {}
     }
 }
 
