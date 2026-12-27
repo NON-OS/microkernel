@@ -29,6 +29,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use nonos_capsule_sign::algs::ed25519::Ed25519;
 use nonos_capsule_sign::algs::mldsa65::MlDsa65;
 use nonos_capsule_sign::algs::{AlgId, KeyPair, Signer, Verifier};
+use nonos_capsule_sign::keys::pub_file;
 use nonos_capsule_sign::wire::trust_anchor_policy::{
     encode, TrustAnchorKeyInput, TrustAnchorPolicyInput,
 };
@@ -37,7 +38,7 @@ use sha2::{Digest, Sha256};
 use super::aggregate::record::{encode_root, Taken, REFUSED, ROOT_RELEASE_SIGNED};
 use super::aggregate::rule::{Refusal as Boot, Verdict};
 use super::aggregate::signed::{self, SignedRefusal, SLOT_LEN};
-use super::aggregate_root::{install, record, slot_at, Install, Refusal, POLICY};
+use super::aggregate_root::{install, published, record, slot_at, Install, Refusal, POLICY};
 use super::aggregate_tests::{built, manifests};
 
 const EPOCH: u64 = 3;
@@ -138,8 +139,8 @@ impl Case {
             |b: &[u8]| Sha256::digest(b).iter().map(|x| format!("{x:02x}")).collect::<String>();
         let text = format!(
             "{{\"keys\": [{{\"sha256\": \"{}\"}}, {{\"sha256\": \"{}\"}}]}}",
-            hex(&k.ed.pubkey),
-            hex(&k.ml.pubkey)
+            hex(&pub_file(AlgId::Ed25519, &k.ed.pubkey)),
+            hex(&pub_file(AlgId::MlDsa65, &k.ml.pubkey))
         );
         std::fs::write(self.at("key-manifest.json"), text).unwrap();
         self.at("key-manifest.json")
@@ -236,6 +237,14 @@ fn a_development_trust_anchor_in_a_release_is_refused() {
         "the throwaway anchor is not the tree's"
     );
     assert!(c.install(None).is_ok(), "the same signatures install in a development image");
+}
+
+/// The committed key manifest lists the anchor of the committed policy, so a
+/// seal with the keys of the release is taken.
+#[test]
+fn the_trust_anchor_of_the_tree_is_the_one_its_manifest_publishes() {
+    let trust = Path::new(env!("CARGO_MANIFEST_DIR")).join("../nonos-data/trust");
+    assert_eq!(published(&trust, &trust.join("keys/key-manifest.json")), Ok(()));
 }
 
 #[test]

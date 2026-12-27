@@ -21,4 +21,4 @@ mod write;
 
 pub use read::{read_pub, read_seed};
 pub use types::AlgKeyMaterial;
-pub use write::{write_keypair, write_pub, write_seed};
+pub use write::{pub_file, write_keypair, write_pub, write_seed};

@@ -33,9 +33,13 @@ pub fn write_seed(path: &Path, alg: AlgId, bytes: &[u8]) -> Result<(), SignError
 }
 
 pub fn write_pub(path: &Path, alg: AlgId, bytes: &[u8]) -> Result<(), SignError> {
-    let blob = encode(MAGIC_PUB, alg, bytes);
-    fs::write(path, &blob)?;
+    fs::write(path, pub_file(alg, bytes))?;
     Ok(())
+}
+
+/// The bytes of a public key file, which a key manifest lists by sha256.
+pub fn pub_file(alg: AlgId, bytes: &[u8]) -> Vec<u8> {
+    encode(MAGIC_PUB, alg, bytes)
 }
 
 pub fn write_keypair(

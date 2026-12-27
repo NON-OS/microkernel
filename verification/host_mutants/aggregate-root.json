@@ -118,5 +118,13 @@
   "new": "",
   "test": "boot_aggregate_wiring",
   "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "install-anchor-hashed-without-its-header",
+  "file": "nonos-stark-enroll/src/aggregate_root.rs",
+  "old": ".map(|k| pub_file(alg, k))",
+  "new": ".map(|k| { let _ = alg; k.clone() })",
+  "test": "aggregate_root",
+  "crate": "nonos-stark-enroll"
  }
 ]
