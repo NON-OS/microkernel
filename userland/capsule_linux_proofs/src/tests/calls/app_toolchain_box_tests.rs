@@ -53,7 +53,7 @@ fn beside(program: u8) -> AppIdentity {
 
 #[test]
 fn every_toolchain_box_is_the_unlisted_box_but_node_which_adds_jit() {
-    for name in ["gcc", "clang17", "go", "rust", "python3"] {
+    for name in ["gcc", "clang23", "go", "rust", "python3"] {
         assert_eq!(listed_mask(name), BOX, "{name}");
     }
     assert_eq!(listed_mask("nodejs"), BOX | JIT);

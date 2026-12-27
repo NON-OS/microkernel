@@ -16,7 +16,7 @@
 
 """The Alpine packages the app images are built from, kept beside them:
 both signed indexes and every .apk an image entry names, laid out as
-Alpine's tree is (v3.20/<branch>/x86_64/), so `--alpine-mirror
+Alpine's tree is (<release>/<branch>/x86_64/, one release per image), so `--alpine-mirror
 file://DIR/alpine` builds the same images after Alpine's CDN has dropped
 those versions. Each kept .apk is held to the size and checksum the kept
 signed index gives it, as the image build holds a fetched one."""
@@ -44,25 +44,25 @@ def tree(out: Path) -> Path:
     return out / "alpine"
 
 
-def fill(cache: Path, wanted: list, mirror: str, index, files) -> list:
+def fill(cache: Path, wanted: list, mirror: str, index, files, release: str = RELEASE) -> list:
     """Fetch into the image build's cache each wanted .apk it lacks, from
     `mirror`, held to the signed index as the build holds it; the
     name-versions the mirror's index no longer has."""
     lacking = [n for n in wanted if not any((cache / b / f"{n}.apk").is_file() for b in BRANCHES)]
     if not lacking:
         return []
-    ix = index(mirror, cache)
+    ix = index(mirror, cache, release)
     found = {f"{p.name}-{p.version}": p for p in ix.pkgs}
     for name in lacking:
         if name in found:
-            files(mirror, cache, found[name])
+            files(mirror, cache, found[name], release)
     return [n for n in lacking if n not in found]
 
 
-def kept(cache: Path, out: Path, wanted: list) -> list:
+def kept(cache: Path, out: Path, wanted: list, release: str = RELEASE) -> list:
     """Copy the indexes and each wanted .apk from the image build's cache
     into the kept tree; the name-versions the cache does not hold."""
-    top = tree(out) / RELEASE
+    top = tree(out) / release
     for branch in BRANCHES:
         index = cache / f"{branch}-APKINDEX.tar.gz"
         if index.is_file():
@@ -79,7 +79,7 @@ def kept(cache: Path, out: Path, wanted: list) -> list:
     return lacking
 
 
-def problems(out: Path, wanted: list, index, files) -> list:
+def problems(out: Path, wanted: list, index, files, release: str = RELEASE) -> list:
     """[(name, why)] for each wanted package the kept tree does not hold as
     its signed index pins it. `index(mirror, cache)` reads the kept signed
     indexes; `files(mirror, cache, pkg)` holds one .apk to them, raising
@@ -87,7 +87,7 @@ def problems(out: Path, wanted: list, index, files) -> list:
     mirror = tree(out).resolve().as_uri()
     scratch = tree(out) / ".check"
     try:
-        ix = index(mirror, scratch)
+        ix = index(mirror, scratch, release)
     except ValueError as why:
         return [("APKINDEX", f"the kept indexes do not verify: {why}")]
     found = {f"{p.name}-{p.version}": p for p in ix.pkgs}
@@ -98,7 +98,7 @@ def problems(out: Path, wanted: list, index, files) -> list:
             out_list.append((name, "not in the kept signed index"))
             continue
         try:
-            files(mirror, scratch / "apk", pkg)
+            files(mirror, scratch / "apk", pkg, release)
         except ValueError as why:
             out_list.append((name, str(why)))
     shutil.rmtree(scratch, ignore_errors=True)

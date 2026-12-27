@@ -58,7 +58,7 @@ def made(linux: Path, files: list, places: list, cache: Path, mirror: str = None
     for package in sorted({f.package for f, _ in lacking if f.kind != "content"}):
         if package in make.IMAGES:
             print(f"mirror-folder: building the image of {package}")
-            make.image(package, linux, cache / "alpine", mirror=mirror)
+            make.image(package, linux, cache / "alpine" / make.release_of(package), mirror=mirror)
     for f, _ in lacking:
         if f.kind == "content":
             make.content(f, linux, places, by_recipe.get(f.package))
@@ -97,18 +97,23 @@ def main(argv=None) -> int:
 
 def kept_alpine(a, images: list) -> list:
     """Keep (unless --check) and hold to their signed index the Alpine
-    packages of `images`; [(name, why)] for each that does not hold."""
+    packages of `images`, each release in its own tree; [(name, why)] for
+    each that does not hold."""
     sys.path.insert(0, str(pins.ROOT / "tools"))
     from nonos_linux_pack import image_build
     entries = [json.loads(p.read_text()) for p in sorted((pins.ROOT / pins.IMAGES).glob("*.json"))]
-    wanted = sorted({n for e in entries if e["name"] in images for n in e["packages"]})
-    if not a.check:
-        cache = (a.cache or a.out / ".cache") / "alpine"
-        mirror = a.alpine_mirror or "https://dl-cdn.alpinelinux.org/alpine"
-        for name in alpine.fill(cache, wanted, mirror, image_build.index, image_build.files):
-            print(f"mirror-folder: alpine {name}: no longer in the index of {mirror}")
-        alpine.kept(cache, a.out, wanted)
-    found = alpine.problems(a.out, wanted, image_build.index, image_build.files)
-    print(f"mirror-folder: {len(wanted) - len(found)} of {len(wanted)} Alpine packages kept as their signed "
+    found, count = [], 0
+    for release in sorted({make.release_of(n) for n in images if n in make.IMAGES}):
+        names = [n for n in images if n in make.IMAGES and make.release_of(n) == release]
+        wanted = sorted({p for e in entries if e["name"] in names for p in e["packages"]})
+        count += len(wanted)
+        if not a.check:
+            cache = (a.cache or a.out / ".cache") / "alpine" / release
+            mirror = a.alpine_mirror or "https://dl-cdn.alpinelinux.org/alpine"
+            for name in alpine.fill(cache, wanted, mirror, image_build.index, image_build.files, release):
+                print(f"mirror-folder: alpine {release} {name}: no longer in the index of {mirror}")
+            alpine.kept(cache, a.out, wanted, release)
+        found += alpine.problems(a.out, wanted, image_build.index, image_build.files, release)
+    print(f"mirror-folder: {count - len(found)} of {count} Alpine packages kept as their signed "
           f"index pins them in {alpine.tree(a.out)}")
     return found
