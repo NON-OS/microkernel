@@ -106,3 +106,4 @@ The wallet dials only the node you name, and the local dev chain dials nothing. 
 
 - The recipes: `userland/capsule_market/linux-catalogue.json`. Their pins: `linux-catalogue.sources.lock.json`.
 - The builds: `tools/nix/sources/darkfi-app-*.sh`; for DarkIRC `darkfi-build.sh` then `darkirc-box.sh`; for the wallet and the local chain `darkfi-build.sh` (drk, darkfid, minerd) then `darkfi-wallet-box.sh`.
+- All four at once: `tools/nonos-darkfi-contents` on the machine that builds them runs those builds in order, resumes where a run stopped, holds each content to its pin and keeps the ones that hold in `NONOS_LINUX_SOURCES_CACHE`, where the seal finds them. `--check` names what the machine lacks (Rust 1.97.0 with its musl and wasm std, root for the app's chroot, the disk) and builds nothing. [`nonos_linux_sources/darkfi.py:66`](../../tools/nonos_linux_sources/darkfi.py#L66 "lacking")

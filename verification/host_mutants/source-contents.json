@@ -1,0 +1,114 @@
+[
+ {
+  "name": "darkfi-root-unasked",
+  "file": "tools/nonos_linux_sources/darkfi.py",
+  "old": "    if euid() != 0:",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "darkfi-std-unasked",
+  "file": "tools/nonos_linux_sources/darkfi.py",
+  "old": "            out += [f\"rust std {t} for {RUST}: rustup target add --toolchain {RUST} {t}\" for t in TARGETS if t not in got]",
+  "new": "            pass",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "darkfi-stamps-ignored",
+  "file": "tools/nonos_linux_sources/darkfi.py",
+  "old": "        if (done / stamp).exists():",
+  "new": "        if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "darkfi-failure-goes-on",
+  "file": "tools/nonos_linux_sources/darkfi.py",
+  "old": "            sys.exit(f\"darkfi: {stamp} failed; run again to go on from it\")",
+  "new": "            pass",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "darkfi-toolchain-unset",
+  "file": "tools/nonos_linux_sources/darkfi.py",
+  "old": "RUSTUP_TOOLCHAIN=os.environ.get(\"RUSTUP_TOOLCHAIN\", RUST)",
+  "new": "RUSTUP_TOOLCHAIN=os.environ.get(\"RUSTUP_TOOLCHAIN\", \"\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "darkfi-off-pin-kept",
+  "file": "tools/nonos_linux_sources/darkfi.py",
+  "old": "            if gave and gave == (pin[0], pin[1]):",
+  "new": "            if gave:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "darkfi-builds-on-a-lack",
+  "file": "tools/nonos_linux_sources/darkfi.py",
+  "old": "    if a.check or missing:",
+  "new": "    if a.check:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ }
+]

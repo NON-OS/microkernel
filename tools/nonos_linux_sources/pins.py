@@ -45,6 +45,15 @@ def pins(lock: Path = LOCK) -> dict:
     return out
 
 
+def digest_of(where: Path, package: str):
+    """(BLAKE3, size) of what `where/<package>.tar` bundles to, or None."""
+    try:
+        body = source_content.bundled(where, package)
+    except ValueError:
+        return None
+    return blake3(body), len(body)
+
+
 def holds(tar: Path, package: str, pin: tuple) -> bool:
     """Whether `tar`, as <package>.tar, bundles to the pinned bytes."""
     if not tar.is_file() or tar.is_symlink():

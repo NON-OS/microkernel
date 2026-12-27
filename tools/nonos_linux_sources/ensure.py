@@ -25,8 +25,8 @@ from pathlib import Path
 from . import asset, cache, store
 from .pins import ROOT, holds, pins, recipes
 
-BUILT = ("docs/using/darkfi.md, \"The builds\": tools/nix/sources/darkfi-build.sh, then "
-         "darkfi-wallet-box.sh, darkirc-box.sh or darkfi-app-*.sh, on a machine that builds them")
+BUILT = ("tools/nonos-darkfi-contents on a machine that builds them, which runs the builds "
+         "docs/using/darkfi.md names and puts all four in this cache")
 
 
 class Absent(ValueError):

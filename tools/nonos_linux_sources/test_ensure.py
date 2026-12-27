@@ -110,7 +110,7 @@ class Sources(unittest.TestCase):
         (w.out / "demo.tar").write_bytes(content(b"\x7fELF a stale build"))
         with self.assertRaises(ValueError) as e:
             w.run()
-        self.assertIn("darkfi-build.sh", str(e.exception), "it names how the content is built")
+        self.assertIn("tools/nonos-darkfi-contents", str(e.exception), "it names how the content is built")
         self.assertFalse((w.out / "demo.tar").exists(), "nothing off its pin is left behind")
         self.assertFalse(w.cache.exists() and any(w.cache.iterdir()))
 
