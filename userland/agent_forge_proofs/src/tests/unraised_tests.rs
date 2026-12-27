@@ -58,6 +58,7 @@ fn nothing_is_added_for_another_failure_or_line() {
     assert_eq!(unraised(&other, REPORT), "", "another file");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coder_whose_code_did_not_raise_is_shown_the_call() {
     let s = Scratch::new("unraised");

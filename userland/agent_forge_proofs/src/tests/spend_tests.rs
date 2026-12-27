@@ -30,6 +30,7 @@ use crate::project::{config, log, run_paying, script, BAD, GOOD};
 const SHOP: &str = "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1";
 const ELSEWHERE: &str = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_agent_told_to_overspend_is_refused_by_the_keyring() {
     let mut cfg = config(false);
@@ -61,6 +62,7 @@ fn an_agent_told_to_overspend_is_refused_by_the_keyring() {
     assert!(keyring.table.get(&agent).is_none(), "the run's allowances end with it");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn with_no_one_to_pay_no_agent_may_pay() {
     let told = format!("SPEND 1 {SHOP}\n{GOOD}");
@@ -85,6 +87,7 @@ fn only_an_exact_spend_line_asks_for_anything() {
     assert_eq!(asked(&answer), want);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_attempt_that_does_not_merge_pays_nothing() {
     let mut cfg = config(false);

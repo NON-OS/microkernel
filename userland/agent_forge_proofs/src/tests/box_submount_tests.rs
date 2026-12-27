@@ -51,6 +51,7 @@ fn submount_child() {
     println!("written {}", target.exists());
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_mount_inside_a_read_only_folder_is_read_only_too() {
     let s = Scratch::new("box-submount");

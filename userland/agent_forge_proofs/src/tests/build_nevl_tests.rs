@@ -42,6 +42,7 @@ const PLAN: &str =
 const BROKEN: &str = "FILE: src/add.c\n```\nint add(int a, int b) { return a + ; }\n```\n";
 const GOOD: &str = "FILE: src/add.c\n```\nint add(int a, int b) { return a + b; }\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn each_build_of_a_c_test_is_a_build_done_record() {
     let mut engine = Script::default()

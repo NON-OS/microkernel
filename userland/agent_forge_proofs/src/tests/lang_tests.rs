@@ -50,6 +50,7 @@ fn the_request_names_the_language() {
     }
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_shell_request_gets_a_shell_suite_judged_like_any_other() {
     let s = Scratch::new("lang-sh");
@@ -88,6 +89,7 @@ fn a_javascript_request_gets_a_node_suite() {
     assert_eq!(seals, [(path.to_string(), test.to_string())]);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn forge_new_builds_a_shell_script_from_a_shell_request() {
     let s = Scratch::new("lang-new");

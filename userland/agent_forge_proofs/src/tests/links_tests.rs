@@ -33,6 +33,7 @@ fn h(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_shipped_projects_links_agree_with_its_run() {
     let (outcome, s) = run(&mut script(&[GOOD]), &config(false));

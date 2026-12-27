@@ -30,6 +30,7 @@ fn coders(engine: &crate::script::Script) -> Vec<String> {
     engine.asked.iter().map(|(m, _)| m.clone()).filter(|m| m.starts_with("coder")).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_repeat_escalates_to_the_larger_coder() {
     let mut cfg = config(false);
@@ -44,6 +45,7 @@ fn a_repeat_escalates_to_the_larger_coder() {
     assert!(!up.contains("echo $(($1 - $2))"), "the failing code is not shown: {up}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn without_coder_up_the_coder_stays() {
     let mut engine = script(&[BAD, BAD, GOOD]);
@@ -52,6 +54,7 @@ fn without_coder_up_the_coder_stays() {
     assert_eq!(coders(&engine), ["coder", "coder", "coder"]);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coder_told_the_same_error_again_asks_the_larger_coder() {
     let mut cfg = config(false);
@@ -68,6 +71,7 @@ fn a_coder_told_the_same_error_again_asks_the_larger_coder() {
     assert!(!engine.shown("coder")[1].contains(SAME), "a first failure is no repeat");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coder_told_a_note_again_asks_the_larger_coder() {
     let mut cfg = config(false);
@@ -86,6 +90,7 @@ fn a_coder_told_a_note_again_asks_the_larger_coder() {
     assert!(!engine.shown("coder")[1].contains(RETOLD), "a first note is no repeat");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_task_once_stuck_stays_with_the_larger_coder() {
     let mut cfg = config(false);

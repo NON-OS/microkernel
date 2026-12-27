@@ -60,6 +60,7 @@ fn build(engine: &mut Script, project: &Path, run: &Path) -> Result<Outcome, For
     run_shown(engine, &mut HostKeyring::default(), &config(false), (project, run), &order)
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_hall_shows_the_plan_and_tests_and_the_run_builds_that_plan() {
     let s = Scratch::new("hall");

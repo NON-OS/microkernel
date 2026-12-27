@@ -107,6 +107,7 @@ fn link_6_lists_each_test_once_and_never_shows_an_unrun_test_as_passed() {
     assert!(link(6, &vec![0; (1 << 20) + 1]).is_err());
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_shipped_projects_links_1_and_6_are_written_from_its_run() {
     let (outcome, s) = run(&mut script(&[GOOD]), &config(false));

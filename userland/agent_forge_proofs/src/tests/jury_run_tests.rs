@@ -55,6 +55,7 @@ fn runner(s: &Scratch) -> JuryRun<'_> {
     JuryRun { work: s.path(), tools: &[] }
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_solution_passes_only_every_test() {
     let s = Scratch::new("jury-run");
@@ -79,6 +80,7 @@ fn tests_no_runner_takes_are_owed_by_the_poster() {
     assert_eq!(r.run(&unrun, &solution("echo 5\n")), None, "a file that never ran decides nothing");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_juror_votes_from_the_run() {
     let s = Scratch::new("jury-vote");

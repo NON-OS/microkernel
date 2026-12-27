@@ -34,6 +34,7 @@ print('refused after', n, e.strerror)\n        break\n    \
 if p == 0:\n        os.execv('/bin/sleep', ['sleep', '60'])\n    n += 1\n\
 print('started', n)\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_fork_bomb_in_the_box_stops_at_the_cap() {
     let s = Scratch::new("box-tasks");

@@ -26,6 +26,7 @@ use super::build_tests::tested;
 const HELD: &str = "def test_held():\n    def inner():\n        return 1\n    \
     box = object()\n    assert inner() == 2, box\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_failed_test_holding_objects_is_told_the_same_on_every_run() {
     let (a, _) = tested("test_held.py", HELD);

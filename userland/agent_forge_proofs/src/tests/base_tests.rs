@@ -35,6 +35,7 @@ fn git(repo: &Path, args: &[&str]) {
     assert_eq!(ok.ok(), Some(true), "git {args:?}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_base_project_ships_its_change_back_to_the_repository() {
     let s = Scratch::new("base");

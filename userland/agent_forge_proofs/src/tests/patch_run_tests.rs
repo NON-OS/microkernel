@@ -23,6 +23,7 @@ use crate::project::{config, run, script, GOOD};
 
 const MISSES: &str = "EDIT: src/add.sh\n```\n<<<<<<< SEARCH\necho $(($1 - $2))\n=======\necho $(($1 + $2))\n>>>>>>> REPLACE\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_that_misses_is_said_and_the_next_answer_ships() {
     let mut engine = script(&[MISSES, GOOD]);

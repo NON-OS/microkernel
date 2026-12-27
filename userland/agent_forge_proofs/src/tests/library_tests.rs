@@ -26,6 +26,7 @@ use super::build_tests::tested;
 const JSON: &str = "import json\n\ndef load(text):\n    return json.loads(text)\n\n\
     def test_load():\n    doc = '{'\n    assert load(doc) == {}\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_body_of_a_library_frame_is_not_told_and_the_code_is() {
     let (o, _) = tested("test_js.py", JSON);

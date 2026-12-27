@@ -29,6 +29,7 @@ fn of_test() -> String {
     format!("EDIT: src/add.sh\n```\n<<<<<<< SEARCH\n{TEST}=======\ntrue\n>>>>>>> REPLACE\n```\n")
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_hunk_of_the_sealed_tests_lines_is_told_as_one() {
     let mut engine = script(&[BAD, &of_test(), GOOD]);

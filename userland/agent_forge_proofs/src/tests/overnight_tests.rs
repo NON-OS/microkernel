@@ -37,6 +37,7 @@ fn told(s: &Scratch) -> String {
     report(s.path()).unwrap_or_else(|e| panic!("{e}"))
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn every_claim_names_a_record_that_is_in_the_log() {
     let s = built(&[BAD, GOOD], true);
@@ -55,6 +56,7 @@ fn every_claim_names_a_record_that_is_in_the_log() {
     assert!(out.contains("\nruns 1: shipped and verified 1, not shipped 0, refused 0; "), "{out}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_run_that_did_not_ship_is_told_as_it_ended() {
     let (s, stuck) = (built(&[GOOD], true), built(&[BAD, BAD, BAD], false));
@@ -65,6 +67,7 @@ fn a_run_that_did_not_ship_is_told_as_it_ended() {
     assert!(out.contains("runs 2: shipped and verified 1, not shipped 1, refused 0;"), "{out}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_package_changed_after_the_ship_is_not_counted_shipped() {
     let s = built(&[GOOD], true);
@@ -76,6 +79,7 @@ fn a_package_changed_after_the_ship_is_not_counted_shipped() {
     assert!(out.contains("shipped and verified 0, not shipped 1"), "{out}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_log_that_does_not_read_back_is_refused_whole() {
     let s = built(&[GOOD], true);

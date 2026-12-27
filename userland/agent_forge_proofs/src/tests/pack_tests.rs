@@ -76,6 +76,7 @@ pub(super) fn read(p: &Path) -> String {
     fs::read_to_string(p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_pack_claims_what_its_runs_show_and_is_named_by_its_manifest() {
     let s = Scratch::new("pack");
@@ -100,6 +101,7 @@ fn the_pack_claims_what_its_runs_show_and_is_named_by_its_manifest() {
     assert_eq!(read(&s.path().join("pack/adapter.gguf")), "adapter");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_package_changed_after_it_shipped_does_not_count() {
     let s = Scratch::new("pack-changed");

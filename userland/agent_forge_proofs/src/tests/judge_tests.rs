@@ -24,6 +24,7 @@ use crate::script::Script;
 
 const NO_VERDICT: &str = "The script reads its two arguments and prints their sum, and the";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_review_cut_short_is_asked_for_its_verdict() {
     let mut engine = Script::default()
@@ -51,6 +52,7 @@ fn a_review_that_never_states_a_verdict_is_a_rejection() {
 }
 
 /// A tester test the right code fails.
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn with_the_sealed_tests_as_the_only_judge_no_model_reviews() {
     let mut cfg = config(false);

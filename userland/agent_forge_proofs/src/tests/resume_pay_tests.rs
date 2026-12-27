@@ -52,6 +52,7 @@ impl Keyring for DownAfterPaying {
     }
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_resumed_agent_may_pay_only_what_its_log_left_it() {
     let s = Scratch::new("resume-pay");

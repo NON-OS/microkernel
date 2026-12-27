@@ -44,6 +44,7 @@ fn tree(s: &crate::scratch::Scratch, path: &str) -> String {
     fs::read_to_string(s.path().join("run/package/tree").join(path)).unwrap_or_default()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_of_one_file_of_a_close_attempt_keeps_the_others() {
     let mut cfg = config(false);
@@ -67,6 +68,7 @@ fn a_coder_asked_for_its_files_whole_is_not_given_back_the_rest() {
     assert!(!outcome.unwrap_or_else(|e| panic!("{e}")).shipped, "src/add.sh was left out");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_file_the_mend_writes_itself_is_kept_as_written() {
     let mut cfg = config(false);
@@ -82,6 +84,7 @@ fn a_file_the_mend_writes_itself_is_kept_as_written() {
     assert!(add.contains("echo 'mended'") && !add.contains("FAIL - one"), "{add}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_files_carried_are_those_of_the_attempt_shown_not_the_latest() {
     let mut cfg = config(false);

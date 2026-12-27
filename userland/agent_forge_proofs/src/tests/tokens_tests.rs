@@ -28,6 +28,7 @@ use crate::project::{config, run, script, GOOD, PROMPT, SEALED, TEST};
 use crate::scratch::Scratch;
 use crate::script::COST;
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_runs_cost_comes_from_its_log_or_a_named_error() {
     let empty = Scratch::new("tokens-none");

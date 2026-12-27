@@ -44,6 +44,7 @@ fn kept(log: &[u8]) -> Vec<Read> {
     records.into_iter().filter(|r| read_feed(r.2, &r.3).is_none()).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_run_reads_back_as_what_it_did() {
     let mut engine = script(&[BAD, GOOD]);

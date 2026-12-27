@@ -75,6 +75,7 @@ fn a_report_that_names_no_check_of_a_shell_test_adds_nothing() {
 /// Fails the sealed test of the adder and names its first check as failed.
 const NAMED: &str = "FILE: src/add.sh\n```\necho 'FAIL - $(sh src/add.sh 2 3)' >&2\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_next_attempt_of_a_run_is_told_the_lines() {
     let mut engine = script(&[NAMED, GOOD]);

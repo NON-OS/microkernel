@@ -80,6 +80,7 @@ fn cut(path: &Path, tail: &[u8]) {
     f.write_all(tail).unwrap_or_else(|e| panic!("{e}"));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_interrupted_run_goes_on_from_its_log_and_ships() {
     let s = Scratch::new("resume");
@@ -113,6 +114,7 @@ fn an_interrupted_run_goes_on_from_its_log_and_ships() {
     assert_eq!(nevl.last().map(|r| r.2), Some(0x0001));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_shipped_run_resumed_stays_shipped_and_asks_nothing() {
     let s = Scratch::new("resume-shipped");

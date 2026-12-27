@@ -21,6 +21,7 @@ use agent_graph::event::{Event, What};
 
 use crate::project::{config, log, run, script, BAD, CHEAT, GOOD, TEST};
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coders_write_to_a_sealed_test_is_refused_and_recorded() {
     let mut engine = script(&[CHEAT, GOOD]);

@@ -25,6 +25,7 @@ use crate::project::{config, run, script, BAD, GOOD};
 const EMPTY: &str = "I am not sure what to change.";
 const STANDS: &str = "What the attempt before was told still stands:";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_failure_is_still_told_after_an_attempt_that_wrote_nothing() {
     let mut engine = script(&[BAD, EMPTY, GOOD]);
@@ -36,6 +37,7 @@ fn the_failure_is_still_told_after_an_attempt_that_wrote_nothing() {
     assert!(told.contains("echo $(($1 - $2))"), "the failed file is still shown: {told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn it_is_passed_on_once_through_two_empty_attempts() {
     let mut engine = script(&[BAD, EMPTY, EMPTY, GOOD]);
@@ -49,6 +51,7 @@ fn it_is_passed_on_once_through_two_empty_attempts() {
     assert_eq!(told.matches("You wrote no file.").count(), 1, "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_first_attempt_that_wrote_nothing_has_nothing_to_pass_on() {
     let mut engine = script(&[EMPTY, GOOD]);

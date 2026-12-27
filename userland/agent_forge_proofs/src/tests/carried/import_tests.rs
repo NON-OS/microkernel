@@ -49,6 +49,7 @@ const FIRST: &str = "FILE: src/pair/one.py\n```\ndef one():\n    return 1\n```\n
 /// The fourth module mended, and nothing else.
 const SECOND: &str = "FILE: src/pair/four.py\n```\ndef four():\n    return 4\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_file_a_sealed_test_imports_is_carried_into_a_whole_answer() {
     let mut engine = Script::default()

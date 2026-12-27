@@ -27,6 +27,7 @@ const RAN: &str = "import subprocess, sys\n\ndef test_sum():\n    \
     r = subprocess.run([sys.executable, '-c', 'import csv; csv.reader([], delimiter=\"ab\")'],\n        \
     capture_output=True, text=True)\n    out = r.stdout\n    assert out == '6.00\\n'\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_error_a_program_a_test_ran_wrote_is_reported() {
     let (o, _) = tested("test_sum.py", RAN);

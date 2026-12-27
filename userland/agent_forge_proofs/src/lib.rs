@@ -41,5 +41,9 @@ mod tiny_ds;
 #[path = "../../tide_engine_proofs/src/tiny_layer.rs"]
 mod tiny_layer;
 
+// The tests that run in the forge's box are Linux's alone: the box is built of
+// Linux namespaces (agent_forge::jail). Elsewhere they are left out, and the
+// fixtures only they use go unused there.
 #[cfg(test)]
+#[cfg_attr(not(target_os = "linux"), allow(dead_code, unused_imports))]
 mod tests;

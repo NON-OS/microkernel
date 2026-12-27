@@ -28,6 +28,7 @@ const TWICE: &str = "FILE: src/add.sh\n```\nif [ \"$1\" ]; then\n  r=$(($1 - $2)
 const EDIT: &str =
     "EDIT: src/add.sh\n```\n<<<<<<< SEARCH\nr=$(($1 - $2))\n=======\nr=$(($1 + $2))\n>>>>>>> REPLACE\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_hunk_found_twice_is_told_each_place_and_where_to_start() {
     let mut engine = script(&[TWICE, EDIT, GOOD]);
@@ -41,6 +42,7 @@ fn a_hunk_found_twice_is_told_each_place_and_where_to_start() {
     assert!(told.contains("\nline 5: start at line 4: if [ \"$2\" ]; then\n"), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_hunk_found_twice_in_the_file_it_just_wrote_is_told_each_place() {
     let both = format!("{TWICE}{EDIT}");
@@ -57,6 +59,7 @@ const NEAR: &str = "FILE: src/add.sh\n```\necho 'FAIL - one' >&2\nr=1\necho near
 /// Fails three checks, with no such line.
 const FAR: &str = "FILE: src/add.sh\n```\nfor c in a b c; do echo \"FAIL - $c\" >&2; done\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_places_are_of_the_file_the_coder_was_shown_not_the_latest() {
     let edit = "EDIT: src/add.sh\n```\n<<<<<<< SEARCH\nr=1\n=======\nr=2\n>>>>>>> REPLACE\n```\n";

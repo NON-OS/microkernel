@@ -27,6 +27,7 @@ use crate::project::{config, run, script, BAD, GOOD};
 const FIX: &str = "EDIT: src/add.sh\n```\n<<<<<<< SEARCH\necho $(($1 - $2))\n=======\n\
                    echo $(($1 + $2))\n>>>>>>> REPLACE\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_close_change_repeated_is_shown_again_for_an_edit() {
     let mut cfg = config(false);
@@ -40,6 +41,7 @@ fn a_close_change_repeated_is_shown_again_for_an_edit() {
     assert!(!told.contains("from the start") && !told.contains(WHOLE), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_far_change_repeated_is_left_out() {
     let mut cfg = config(false);

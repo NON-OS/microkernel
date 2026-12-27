@@ -58,6 +58,7 @@ fn close_is_some_checks_failed_and_most_passed() {
     assert!(!close(&ends("1 failed, 3 passed in the end")), "not the line a run ends with");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_python_attempt_that_came_close_is_asked_for_an_edit() {
     let s = crate::scratch::Scratch::new("close-py");
@@ -78,6 +79,7 @@ fn a_python_attempt_that_came_close_is_asked_for_an_edit() {
     assert!(told.contains("1 failed, 3 passed") && told.contains(MEND), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_close_attempt_is_followed_by_an_ask_for_an_edit_and_a_far_one_for_the_file() {
     let mut engine = script(&[NEAR, GOOD]);
@@ -90,6 +92,7 @@ fn a_close_attempt_is_followed_by_an_ask_for_an_edit_and_a_far_one_for_the_file(
     assert!(told.contains(WHOLE) && !told.contains(MEND), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_edit_lands_on_the_file_that_was_shown_not_on_the_latest() {
     let mut engine = script(&[NEAR, FAR, FIX]);

@@ -41,6 +41,7 @@ fn rewinds(s: &crate::scratch::Scratch) -> Vec<Why> {
     log(s.path()).iter().filter_map(why).collect()
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_of_the_file_the_last_attempt_wrote_is_applied_to_it() {
     let mut engine = script(&[BAD, FIX]);
@@ -52,6 +53,7 @@ fn an_edit_of_the_file_the_last_attempt_wrote_is_applied_to_it() {
     assert_eq!(shipped.unwrap_or_default(), "echo $(($1 + $2))\n");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_latest_attempt_the_edit_applies_to_is_the_one_edited() {
     let noted = "FILE: src/add.sh\n```\n# adds\necho $(($1 - $2))\n```\n";
@@ -64,6 +66,7 @@ fn the_latest_attempt_the_edit_applies_to_is_the_one_edited() {
     assert_eq!(shipped.unwrap_or_default(), "# adds\necho $(($1 + $2))\n");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_edit_reaches_past_an_attempt_that_wrote_nothing() {
     let mut engine = script(&[BAD, "I am not sure what to change.", FIX]);
@@ -72,6 +75,7 @@ fn the_edit_reaches_past_an_attempt_that_wrote_nothing() {
     assert_eq!(rewinds(&s), [Why::Red, Why::Stuck]);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_that_applies_to_no_attempt_is_still_no_edit() {
     let mut engine = script(&[BAD, LOST, GOOD]);
@@ -82,6 +86,7 @@ fn an_edit_that_applies_to_no_attempt_is_still_no_edit() {
     assert!(told.contains("These EDIT hunks did not apply"), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_edit_of_a_file_the_task_names_takes_the_place_of_its_folder() {
     // The worktree holds an empty folder at a file the task names as what

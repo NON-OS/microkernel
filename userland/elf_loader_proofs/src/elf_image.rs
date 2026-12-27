@@ -6,7 +6,8 @@
 //! writable segment and RELATIVE entries; NKA-2026-021's adds an executable
 //! segment, an entry address and PT_GNU_RELRO.
 
-use crate::elf::types::ElfHeader;
+use crate::elf::loader::core::relocate::R_NATIVE_RELATIVE;
+use crate::elf::types::{elf_machine, ElfHeader};
 
 /// The writable segment's first page, in link-time addresses.
 pub const DATA: u64 = 0x1000;
@@ -21,7 +22,6 @@ pub const PF_X: u32 = 1;
 pub const PF_W: u32 = 2;
 pub const PF_R: u32 = 4;
 
-const R_X86_64_RELATIVE: u64 = 8;
 const EHDR: usize = 64;
 const PHDR: usize = 56;
 const DYN_LEN: usize = 16 * 3;
@@ -67,7 +67,9 @@ pub fn program(entry: u64, relas: &[(u64, u64)], extra: &[Ph]) -> Vec<u8> {
     let mut out = vec![0u8; rela_off + rela_len];
     put(&mut out, 0, &[0x7f, b'E', b'L', b'F', 2, 1, 1, 0]);
     put(&mut out, 16, &3u16.to_le_bytes());
-    put(&mut out, 18, &62u16.to_le_bytes());
+    // The machine and relocation the kernel takes on the host it is built
+    // for: x86_64's on a PC, aarch64's on Apple silicon.
+    put(&mut out, 18, &elf_machine::EM_NATIVE.to_le_bytes());
     put(&mut out, 20, &1u32.to_le_bytes());
     put(&mut out, 24, &entry.to_le_bytes());
     put(&mut out, 32, &(EHDR as u64).to_le_bytes());
@@ -90,7 +92,7 @@ pub fn program(entry: u64, relas: &[(u64, u64)], extra: &[Ph]) -> Vec<u8> {
     for (i, (r_offset, r_addend)) in relas.iter().enumerate() {
         let at = rela_off + 24 * i;
         put(&mut out, at, &r_offset.to_le_bytes());
-        put(&mut out, at + 8, &R_X86_64_RELATIVE.to_le_bytes());
+        put(&mut out, at + 8, &R_NATIVE_RELATIVE.to_le_bytes());
         put(&mut out, at + 16, &r_addend.to_le_bytes());
     }
     out

@@ -42,6 +42,7 @@ pub(super) fn in_box(scratch: &Scratch, script: &str, limit: Duration) -> Ran {
     run(&b, &["sh", "-c", script], limit).unwrap_or_else(|e| panic!("unshare: {e}"))
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_task_writes_its_folders_and_nothing_else() {
     let s = Scratch::new("box-writes");
@@ -63,6 +64,7 @@ fn the_task_writes_its_folders_and_nothing_else() {
     );
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_box_holds_the_worktree_alone() {
     let s = Scratch::new("box-alone");
@@ -85,6 +87,7 @@ fn the_box_holds_the_worktree_alone() {
     assert!(ran.output.contains("Read-only file system"), "{}", ran.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_box_has_no_network_and_no_other_process() {
     let s = Scratch::new("box-net");
@@ -97,6 +100,7 @@ fn the_box_has_no_network_and_no_other_process() {
     assert!(procs <= 4, "{procs} processes: {}", ran.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_program_past_its_time_is_ended() {
     let s = Scratch::new("box-time");
@@ -104,6 +108,7 @@ fn a_program_past_its_time_is_ended() {
     assert!(ran.timed_out && ran.status.is_none());
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_toolchain_named_for_the_run_is_there_read_only() {
     let s = Scratch::new("box-tool");

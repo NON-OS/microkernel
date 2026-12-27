@@ -105,6 +105,7 @@ fn a_note_told_before_on_other_code_is_still_named() {
     assert!(!other.contains(RETOLD), "{other}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_note_told_two_attempts_back_asks_the_larger_coder() {
     let mut cfg = config(false);

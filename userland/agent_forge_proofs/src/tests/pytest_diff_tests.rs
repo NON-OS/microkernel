@@ -30,6 +30,7 @@ fn file(path: &str, text: &str) -> Change {
     Change { path: path.into(), before: None, after: Some(text.as_bytes().to_vec()) }
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_python_failure_shows_the_whole_diff() {
     let text = "def test_list():\n    assert list(range(30)) == list(range(29)) + [99]\n";
@@ -39,6 +40,7 @@ fn a_python_failure_shows_the_whole_diff() {
     assert!(o.output.contains("Full diff"), "{}", o.output);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_failed_test_that_hangs_in_teardown_shows_its_failure_and_where_it_hung() {
     let text = "import threading\nimport pytest\n\n@pytest.fixture\ndef port():\n    yield 1\n    \
@@ -51,6 +53,7 @@ fn a_failed_test_that_hangs_in_teardown_shows_its_failure_and_where_it_hung() {
     assert!(o.ms < 60_000, "it ends at the bound, not when the box runs out of time: {}", o.ms);
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_teardown_that_ends_in_time_bounds_nothing_after_it() {
     let text = "import time\nimport pytest\n\n@pytest.fixture\ndef port():\n    yield 1\n\n\

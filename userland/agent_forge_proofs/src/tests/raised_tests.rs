@@ -72,6 +72,7 @@ fn the_frames_of_the_runtime_are_taken_out_and_the_rest_is_kept() {
     assert_eq!(quiet("at ease\nnode:internal/ is a word\n"), "at ease\nnode:internal/ is a word\n");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_coder_whose_javascript_failed_is_shown_the_line_and_no_runtime_frame() {
     let s = Scratch::new("raised");

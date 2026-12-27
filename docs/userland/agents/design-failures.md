@@ -63,7 +63,7 @@ An attempt that changes nothing (no file, or an edit that applies to
 nothing) is told so, and what the attempt before it was told is passed on
 beneath, once: the failure it was to fix is still the one to fix. A second
 such attempt in a row is told to write the files of the failure whole.
-[`forge/guard.rs:109`](../../../userland/agent_forge/src/forge/guard.rs#L109 "standing") [`forge/guard.rs:75`](../../../userland/agent_forge/src/forge/guard.rs#L75 "AGAIN") [`tests/standing_tests.rs:29`](../../../userland/agent_forge_proofs/src/tests/standing_tests.rs#L29 "the_failure_is_still_told_after_an_attempt_that_wrote_nothing")
+[`forge/guard.rs:109`](../../../userland/agent_forge/src/forge/guard.rs#L109 "standing") [`forge/guard.rs:75`](../../../userland/agent_forge/src/forge/guard.rs#L75 "AGAIN") [`userland/agent_forge_proofs/src/tests/standing_tests.rs:30`](../../../userland/agent_forge_proofs/src/tests/standing_tests.rs#L30 "the_failure_is_still_told_after_an_attempt_that_wrote_nothing")
 
 An attempt that fails more tests than an earlier attempt of its task did
 is put aside: the next attempt is told of the earlier one, the nearest so
@@ -96,4 +96,4 @@ breaks written `\n`. When that string holds a Python traceback, the
 report ends with its last twelve lines unquoted, the frames nearest the
 error and the error, once. [`forge/stderr.rs:30`](../../../userland/agent_forge/src/forge/stderr.rs#L30 "MOST") [`forge/stderr.rs:34`](../../../userland/agent_forge/src/forge/stderr.rs#L34 "stderr") [`tests/stderr_tests.rs:40`](../../../userland/agent_forge_proofs/src/tests/stderr_tests.rs#L40 "the_traceback_a_test_process_wrote_is_told_as_its_lines_once")
 
-The proofs of the POSIX and parse notes are [`tests/posix_tests.rs:24`](../../../userland/agent_forge_proofs/src/tests/posix_tests.rs#L24 "sh"), [`tests/posix_clean_tests.rs:57`](../../../userland/agent_forge_proofs/src/tests/posix_clean_tests.rs#L57 "a_reference_that_passes_in_a_posix_sh_is_told_nothing") and [`tests/syntax_tests.rs:29`](../../../userland/agent_forge_proofs/src/tests/syntax_tests.rs#L29 "a_script_that_does_not_parse_is_said_before_the_tests").
+The proofs of the POSIX and parse notes are [`tests/posix_tests.rs:24`](../../../userland/agent_forge_proofs/src/tests/posix_tests.rs#L24 "sh"), [`tests/posix_clean_tests.rs:57`](../../../userland/agent_forge_proofs/src/tests/posix_clean_tests.rs#L57 "a_reference_that_passes_in_a_posix_sh_is_told_nothing") and [`userland/agent_forge_proofs/src/tests/syntax_tests.rs:30`](../../../userland/agent_forge_proofs/src/tests/syntax_tests.rs#L30 "a_script_that_does_not_parse_is_said_before_the_tests").

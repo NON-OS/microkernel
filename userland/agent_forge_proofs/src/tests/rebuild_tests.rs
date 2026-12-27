@@ -38,6 +38,7 @@ fn again(engine: &mut Script, folder: &std::path::Path) -> Built {
         .unwrap_or_else(|e| panic!("{e}"))
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_green_folder_asks_no_agent() {
     let s = Scratch::new("again-green");
@@ -50,6 +51,7 @@ fn a_green_folder_asks_no_agent() {
     assert!(!folder.join(".forge/run-2").exists());
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn code_its_user_broke_is_built_again_by_the_plan_that_was_shown() {
     let s = Scratch::new("again-broken");
@@ -69,6 +71,7 @@ fn code_its_user_broke_is_built_again_by_the_plan_that_was_shown() {
     assert_eq!(fs::read_to_string(folder.join("notes.txt")).unwrap_or_default(), "mine\n");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn tests_its_user_changed_are_planned_for_afresh() {
     let s = Scratch::new("again-tests");
@@ -86,6 +89,7 @@ fn tests_its_user_changed_are_planned_for_afresh() {
     assert!(code.contains("def triple(n)") && code.contains("def double(n)"), "{code}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_run_that_does_not_ship_leaves_the_folder_as_it_was() {
     let s = Scratch::new("again-red");

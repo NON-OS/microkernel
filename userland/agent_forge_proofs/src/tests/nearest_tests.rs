@@ -43,6 +43,7 @@ fn third(coder: &[&str]) -> String {
     told(coder, 2)
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_attempt_further_off_is_put_aside_for_the_nearest() {
     let told = third(&[NEAR, FAR, GOOD]);
@@ -51,6 +52,7 @@ fn an_attempt_further_off_is_put_aside_for_the_nearest() {
     assert_eq!(told.matches("The tests failed:").count(), 1, "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_attempt_nearer_than_any_before_is_the_one_told() {
     let told = third(&[FAR, NEAR, GOOD]);
@@ -62,6 +64,7 @@ fn fourth(coder: &[&str]) -> String {
     told(coder, 3)
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn the_nearest_stays_through_two_attempts_further_off() {
     let told = fourth(&[NEAR, FAR, FAR.replace("a b c", "a b").as_str(), GOOD]);
@@ -69,6 +72,7 @@ fn the_nearest_stays_through_two_attempts_further_off() {
     assert!(told.contains("echo near") && !told.contains("echo far"), "{told}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_nearer_attempt_takes_the_place_of_the_first() {
     let told = fourth(&[FAR, NEAR, FAR.replace("a b c", "a b").as_str(), GOOD]);
@@ -79,6 +83,7 @@ fn a_nearer_attempt_takes_the_place_of_the_first() {
 /// Does not parse: sh stops at the unclosed `if` before running a line.
 const BROKEN: &str = "FILE: src/add.sh\n```\nif true; then\necho broken\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_attempt_that_does_not_parse_is_never_the_nearest() {
     let told = fourth(&[FAR, BROKEN, FAR.replace("a b c", "a b").as_str(), GOOD]);
@@ -92,6 +97,7 @@ fn an_attempt_that_does_not_parse_is_never_the_nearest() {
 /// says the module would not import, and names no failed check.
 const UNREACHED: &str = "FILE: src/add.sh\n```\necho 'ImportError: no add' >&2\nexit 1\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_attempt_whose_tests_never_reached_its_code_is_never_the_nearest() {
     // A tier-4 run on the 16 GB class went back five times to an attempt
@@ -106,6 +112,7 @@ fn an_attempt_whose_tests_never_reached_its_code_is_never_the_nearest() {
 const ERRED: &str =
     "FILE: src/add.sh\n```\necho 'ERROR test_add - AttributeError: x' >&2\nexit 1\n```\n";
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_test_whose_setup_failed_counts_as_failed() {
     let told = third(&[ERRED, NEAR, GOOD]);
@@ -115,6 +122,7 @@ fn a_test_whose_setup_failed_counts_as_failed() {
 
 /// Fails the sealed test as a test that ran out of time, or one whose
 /// teardown hung: the tests after it never ran, and no check is named.
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_attempt_that_hung_is_never_the_nearest() {
     for said in ["[the test ran out of time]", "The teardown of t ran past 20 seconds:"] {

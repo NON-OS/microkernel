@@ -52,6 +52,7 @@ fn edit_receipt(s: &Scratch, key: &str, value: String) {
     fs::write(&at, r.to_string()).unwrap_or_else(|e| panic!("{e}"));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn an_honest_run_verifies_and_names_its_signer() {
     let s = shipped(true);
@@ -63,6 +64,7 @@ fn an_honest_run_verifies_and_names_its_signer() {
     assert!(plain.ends_with("receipt  none\n"), "{plain}");
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_tree_changed_after_the_ship_is_caught() {
     let s = shipped(false);
@@ -72,6 +74,7 @@ fn a_tree_changed_after_the_ship_is_caught() {
     assert_eq!(err.as_deref(), Some("the tree on disk does not match"));
 }
 
+#[cfg(target_os = "linux")] // runs in the forge's box: Linux namespaces (unshare, mount)
 #[test]
 fn a_receipt_for_another_package_or_from_another_key_is_caught() {
     let s = shipped(true);
