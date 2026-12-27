@@ -1,6 +1,8 @@
 pub use nonos_app_skeleton::{KEY_DOWN, KEY_UP};
 use nonos_app_skeleton::{KEY_END, KEY_HOME};
 
+#[path = "list_nav.rs"]
+mod list_nav;
 #[path = "navigation.rs"]
 mod navigation;
 pub use navigation::Navigation;
@@ -36,34 +38,8 @@ pub fn review_key(code: u32) -> Outcome {
     }
 }
 
-/// Moving through a list: the arrows, Home and End, j and k, or a digit.
+/// Moving through a list: the arrows, Home and End, j and k, or a digit
+/// (list_nav.rs).
 pub fn list_nav(sel: &mut u8, len: u8, code: u32) -> Option<Outcome> {
-    match code {
-        KEY_UP | 0x6B => {
-            *sel = sel.saturating_sub(1);
-            Some(Outcome::Stay)
-        }
-        KEY_DOWN | 0x6A => {
-            if *sel + 1 < len {
-                *sel += 1;
-            }
-            Some(Outcome::Stay)
-        }
-        KEY_HOME => {
-            *sel = 0;
-            Some(Outcome::Stay)
-        }
-        KEY_END => {
-            *sel = len.saturating_sub(1);
-            Some(Outcome::Stay)
-        }
-        0x31..=0x39 => {
-            let i = (code - 0x31) as u8;
-            if i < len {
-                *sel = i;
-            }
-            Some(Outcome::Stay)
-        }
-        _ => None,
-    }
+    list_nav::moved(sel, len, code).then_some(Outcome::Stay)
 }
