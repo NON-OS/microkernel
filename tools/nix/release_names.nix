@@ -119,6 +119,7 @@ let
     rustc-test = "the Rust bootstrap builds for an x86_64-unknown-linux-gnu build machine (userland/nonos_rustc/build.sh)";
     ocaml-test = "the cross build compiles its own tools for the build machine with the target's -function-sections, which Mach-O has not";
     r-test = "R and its libraries configure the build machine as Linux (userland/nonos_r/build.sh, libs.sh)";
+    swift-embedded-test = "the Swift standard library of a Mac carries Embedded Swift for Apple targets alone, with no x86_64-unknown-linux-gnu module or Unicode data tables (tools/nix/swift-embedded-test.nix)";
   };
   builtHere = e: pkgs.stdenv.hostPlatform.isLinux || !(linuxBuilt ? ${e.slug});
   apart = builtins.filter (e: fromUpstream e && builtHere e) capsules.catalogue;
