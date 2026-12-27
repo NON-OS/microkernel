@@ -77,7 +77,7 @@ class SealHarness(unittest.TestCase):
             seen.append(sorted(str(p) for p in Path("nonos-data/trust/capsules").glob("*")))
             raise Stop
 
-        stubs = [mock.patch.object(seal, n) for n in ("preflight", "Tools", "market", "market_inputs", "release_set")]
+        stubs = [mock.patch.object(seal, n) for n in ("preflight", "Tools", "market", "market_inputs", "needs", "release_set")]
         stubs += [mock.patch.object(seal, "nix_json", return_value=cfg), mock.patch.object(seal, "nix_build", return_value="/out"),
                   mock.patch.object(seal.go_tests, "prepare", return_value=[]), mock.patch.object(seal.go_std, "prepare", return_value=[]),
                   mock.patch.object(seal, "current_capsules", return_value=(str(farm), False)),

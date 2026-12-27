@@ -20,6 +20,7 @@ and a named profile its own twin, as before. Read from make -n, so no build
 runs."""
 
 import os
+import shlex
 import subprocess
 import unittest
 
@@ -32,7 +33,9 @@ def dev_image(*args):
     """The command make dev-image would run with `args`."""
     out = subprocess.run(["make", "-s", "-n", "-C", ROOT, "NIX=nix", "dev-image", *args],
                          capture_output=True, text=True, check=True).stdout
-    return " ".join(out.split())
+    # The build is one step of the target, a word in quotes (tools/nonos-make-words steps).
+    (build,) = (w for w in shlex.split(out) if "tools/nonos-dev-image" in w)
+    return " ".join(build.split())
 
 
 class MakeDesktop(unittest.TestCase):
