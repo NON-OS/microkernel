@@ -8,6 +8,7 @@ by no call, needed and not granted. A right no syscall gate names (IPC
 policy, names) is not visible here, and with one unknown site no right is
 called unused."""
 
+import fnmatch
 import re
 import tomllib
 from dataclasses import dataclass, field
@@ -58,14 +59,48 @@ class Manifest:
     required: int
     optional: int
     path: str = ""
+    peers: tuple = ()       # the services CAPSULE_IPC_PEERS lets it send to, globs kept
 
 
 def manifest(path):
-    """The rights a Capsule.mk grants: CAPSULE_REQUIRED_CAPS and CAPSULE_OPTIONAL_CAPS."""
+    """The rights a Capsule.mk grants (CAPSULE_REQUIRED_CAPS, CAPSULE_OPTIONAL_CAPS) and its peers."""
     text = Path(path).read_text(encoding="utf-8")
     field_ = lambda name: re.search(rf"^{name}\s*:?=\s*(\S+)", text, re.M)
     value = lambda m: int(m.group(1).replace("_", ""), 0) if m else 0
-    return Manifest(value(field_("CAPSULE_REQUIRED_CAPS")), value(field_("CAPSULE_OPTIONAL_CAPS")), str(path))
+    peers = re.search(r"^CAPSULE_IPC_PEERS\s*:?=((?:.*\\\n)*.*)$", text, re.M)
+    words = tuple(peers.group(1).replace("\\\n", " ").split()) if peers else ()
+    return Manifest(value(field_("CAPSULE_REQUIRED_CAPS")), value(field_("CAPSULE_OPTIONAL_CAPS")), str(path), words)
+
+
+# The lists of services whose endpoints ask a right of every sender, in the
+# kernel's IPC policy, and the right each asks.
+POLICY = "src/services/registry/policy.rs"
+ASKED = {"NETWORK_SERVICES": "NETWORK", "KEY_SERVICES": "KEYRING", "CRYPTO_SERVICES": "CRYPTO"}
+
+
+def ipc_rights(root):
+    """{right: [service]} of the services whose endpoints ask a right, read from the kernel's IPC policy."""
+    try:
+        text = (Path(root) / POLICY).read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    out = {}
+    for m in re.finditer(r"const (\w+_SERVICES)\s*:\s*\[&str;\s*\d+\]\s*=\s*\[([^\]]*)\]", text):
+        if m.group(1) in ASKED:
+            out[ASKED[m.group(1)]] = re.findall(r'"([^"]+)"', m.group(2))
+    return out
+
+
+def asked_by_peers(abi_, man, ipc):
+    """[(right, service)] of the rights a service the manifest may send to asks of it."""
+    out = []
+    for right, services in ipc.items():
+        if right not in abi_.bits:
+            continue
+        hit = next((s for s in services for p in man.peers if fnmatch.fnmatchcase(s, p)), None)
+        if hit:
+            out.append((right, hit))
+    return out
 
 
 @dataclass
@@ -76,6 +111,7 @@ class Verdict:
     unneeded: list = field(default_factory=list)    # rights granted that no call needs; None while a site is unknown
     unseen: list = field(default_factory=list)      # rights granted that no syscall gate names
     unknown_tags: list = field(default_factory=list)    # numbers no table names
+    by_ipc: list = field(default_factory=list)      # [(right, service)] a peer's endpoint asks for
     complete: bool = True
 
     @property
@@ -88,10 +124,14 @@ def names_of(abi_, mask):
     return [n for n, b in sorted(abi_.bits.items(), key=lambda kv: kv[1]) if mask & b]
 
 
-def verdict(abi_, man, calls):
-    """The Verdict of a manifest against the Calls of its binary."""
+def verdict(abi_, man, calls, ipc=None):
+    """The Verdict of a manifest against the Calls of its binary and, given the
+    IPC policy (ipc_rights), the rights the services it may send to ask."""
     out = Verdict(complete=not calls.unknown)
     needed = 0
+    out.by_ipc = asked_by_peers(abi_, man, ipc or {})
+    for right, _ in out.by_ipc:
+        needed |= abi_.bits[right]
     seen = []
     for site in calls.sites:
         if site.tag is None:
