@@ -29,6 +29,18 @@ class Tree(unittest.TestCase):
         cls.cat = read(ROOT)
         cls.sites = guards.sites(ROOT)
 
+
+    def test_the_profiles_page_names_what_each_profile_adds(self):
+        # Every profile has its row, and the row names each feature the
+        # profile adds to the sets it starts from.
+        with open(os.path.join(ROOT, "docs", "build", "profiles.md"), encoding="utf-8") as f:
+            rows = {m.group(1): m.group(0) for m in re.finditer(r"^\| `([a-z-]+)`, .*$", f.read(), re.M)}
+        base = ("microkernel-", "nonos-server", "nonos-dev-attest")
+        for name, _, _, kernel, _ in self.cat.profiles:
+            self.assertIn(name, rows, "a row of its own")
+            for feature in kernel:
+                if not feature.startswith(base):
+                    self.assertIn(f"`{feature}`", rows[name], name)
     def test_the_lists_of_the_tool_name_capsules_of_the_tree(self):
         self.assertEqual(self.cat.mandatory, frozenset(MANDATORY))
 
