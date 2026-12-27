@@ -2,7 +2,7 @@
 
 `src/crypto/` is the primitive library of the kernel: hashes, AEADs, classical signatures, post-quantum schemes, key derivation and the RNG ([`src/crypto/mod.rs:17`](../../src/crypto/mod.rs#L17 "crypto")). It guarantees that a boot is seeded only from a source a device vouches for (the CPU random instruction, the firmware seed the loader vouched for, or the TPM) and never from timer jitter alone, and that the four primitives the kernel signs and seals with are checked against published answers on the running machine before any capsule signature is verified.
 
-Classical primitives are in-tree Rust. ML-DSA-65 and ML-KEM are PQClean C, compiled by `build.rs` and called through FFI ([`build.rs:199`](../../build.rs#L199 "compile_pqclean_mldsa")). There is no STARK, FRI or Poseidon code under `src/crypto/`. Capsule admission on a release image folds a v5 Poseidon path in [security](security.md) (`src/security/capsule_attest/path.rs`); the STARK provers and verifiers live in the top-level crates `stark-attest/`, `nonos-stark-enroll/` and `nonos-shield-prove/`.
+Classical primitives are in-tree Rust. ML-DSA-65 and ML-KEM are PQClean C, compiled by `build.rs` and called through FFI ([`build.rs:201`](../../build.rs#L201 "compile_pqclean_mldsa")). There is no STARK, FRI or Poseidon code under `src/crypto/`. Capsule admission on a release image folds a v5 Poseidon path in [security](security.md) (`src/security/capsule_attest/path.rs`); the STARK provers and verifiers live in the top-level crates `stark-attest/`, `nonos-stark-enroll/` and `nonos-shield-prove/`.
 
 ## Seeding the RNG
 

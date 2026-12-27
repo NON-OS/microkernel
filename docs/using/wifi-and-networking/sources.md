@@ -25,7 +25,7 @@ The code behind each section, at the commit in the footer.
   - The label of the sealing key: `LABEL` in [`userland/nonos_wifi_client/src/saved/key.rs:18`](../../../userland/nonos_wifi_client/src/saved/key.rs#L18 "LABEL").
   - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in [`src/security/tpm/machine_key/pcrs.rs:24`](../../../src/security/tpm/machine_key/pcrs.rs#L24 "BOUND_PCRS").
   - The path of the sealed record: `PATH` in [`userland/nonos_wifi_client/src/saved/file.rs:20-23`](../../../userland/nonos_wifi_client/src/saved/file.rs#L20-L23 "DIR").
-  - Eight empty scans at boot: `EMPTY_PASSES_MAX` in [`userland/capsule_net_core/src/autojoin/machine.rs:41`](../../../userland/capsule_net_core/src/autojoin/machine.rs#L41 "due").
+  - Eight empty scans before the line that says so: `EMPTY_PASSES_MAX` in [`userland/capsule_net_core/src/autojoin/machine/consts.rs:34`](../../../userland/capsule_net_core/src/autojoin/machine/consts.rs#L34 "EMPTY_PASSES_MAX").
 - What the status shows
   - The `Status` lines: `link` in [`userland/capsule_settings/src/settings/ui/live_no_driver.rs:21-42`](../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L21-L42 "no_driver") and `no_driver` in [`userland/capsule_settings/src/settings/ui/live_no_driver.rs:21-36`](../../../userland/capsule_settings/src/settings/ui/live_no_driver.rs#L21-L36 "no_driver").
   - Driver stages: `DriverStage` in [`userland/nonos_wifi_client/src/driver/stage_kind.rs:17-32`](../../../userland/nonos_wifi_client/src/driver/stage_kind.rs#L17-L32 "DriverStage").
@@ -42,6 +42,6 @@ The code behind each section, at the commit in the footer.
   - The services `net.core` registers: `all` in [`userland/capsule_net_core/src/register.rs:44-49`](../../../userland/capsule_net_core/src/register.rs#L44-L49 "all").
   - What a lease sets: `handle_configured` in [`userland/capsule_net_core/src/iface/dhcp/handle_configured.rs:29-60`](../../../userland/capsule_net_core/src/iface/dhcp/handle_configured.rs#L29-L60 "handle_configured").
   - The three-second lookup: `TIMEOUT_MS` in [`userland/capsule_net_core/src/server/handlers/dns/lookups.rs:26`](../../../userland/capsule_net_core/src/server/handlers/dns/lookups.rs#L26 "TIMEOUT_MS").
-  - IPv4 only: the `smoltcp` features in [`userland/capsule_net_core/Cargo.toml:35-38`](../../../userland/capsule_net_core/Cargo.toml#L35-L38 "smoltcp").
+  - IPv4 only: the `smoltcp` features in [`userland/capsule_net_core/Cargo.toml:40-43`](../../../userland/capsule_net_core/Cargo.toml#L40-L43 "smoltcp").
   - Desktop images carry `net.core` and `net.sockets` through `microkernel-desktop-base` in `Cargo.toml:591-606`.
   - The no-address line: `offline_line` in [`userland/capsule_terminal/src/command/builtin/offline_gate.rs:43-57`](../../../userland/capsule_terminal/src/command/builtin/offline_gate.rs#L43-L57 "offline_line").

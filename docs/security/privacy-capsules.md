@@ -20,10 +20,10 @@ then its v3 manifests are refused at spawn. The boot menu `Air-Gapped`,
 
 | Capsule | Why it holds Network | In the desktop image | Network services it may send to |
 |---|---|---|---|
-| `capsule_net_core` | The network stack: DHCP, ARP, IP, TCP, UDP and lookups | yes | `net.anon`, `net.dhcp.client`, `net.dns`, `net.ip`, `net.nym`, `net.sockets`, `net.tcp`, `net.udp` ([peers](../../userland/capsule_net_core/Capsule.mk#L27 "CAPSULE_IPC_PEERS")) |
+| `capsule_net_core` | The network stack: DHCP, ARP, IP, TCP, UDP and lookups | yes | `net.anon`, `net.dhcp.client`, `net.dns`, `net.ip`, `net.nym`, `net.sockets`, `net.tcp`, `net.udp` ([peers](../../userland/capsule_net_core/Capsule.mk#L29 "CAPSULE_IPC_PEERS")) |
 | `capsule_net_sockets` | The socket service programs open connections through | yes | `net.dns`, `net.nym`, `net.tcp`, `net.udp` |
 | `capsule_net_nym` | The Nym mixnet client | yes | `net.anon`, `net.dhcp.client`, `net.dns`, `net.sockets`, `net.tcp` ([peers](../../userland/capsule_net_nym/Capsule.mk#L19 "CAPSULE_IPC_PEERS")) |
-| `capsule_net_anon` | The Tor onion client | yes | `net.dns`, `net.nym`, `net.sockets`, `net.tcp` ([peers](../../userland/capsule_net_anon/Capsule.mk#L32 "CAPSULE_IPC_PEERS")) |
+| `capsule_net_anon` | The Tor onion client | yes | `net.dns`, `net.nym`, `net.sockets`, `net.tcp` ([peers](../../userland/capsule_net_anon/Capsule.mk#L35 "CAPSULE_IPC_PEERS")) |
 | `capsule_socks5` | The SOCKS5 front of the mixnet; its streams go to `net.nym`, and the kernel holds it to the list here, which adds the two names its std runtime uses | yes | `net.dns`, `net.nym`, `net.sockets` ([peers](../../userland/capsule_socks5/Capsule.mk#L20 "CAPSULE_IPC_PEERS")) |
 | `capsule_browser` | Fetches the pages you open | yes | `net.anon`, `net.dns`, `net.sockets`, `net.socks5` ([peers](../../userland/capsule_browser/Capsule.mk#L24 "CAPSULE_IPC_PEERS")) |
 | `capsule_terminal` | `curl`, `git`, `ping` and the market commands you type | yes | `net.anon`, `net.dhcp.client`, `net.dns`, `net.ip`, `net.nym`, `net.sockets`, `net.socks5`, `net.tcp` ([peers](../../userland/capsule_terminal/Capsule.mk#L40 "CAPSULE_IPC_PEERS")) |

@@ -16,7 +16,7 @@ one of them:
 
 - [ ] Cold and warm: boot once from power-off (ten seconds unplugged) and
       once by rebooting straight from Windows or Linux with Wi-Fi in use.
-      Both reach `radio up; passive scanning` ([`start.rs:38`](../../userland/capsule_driver_iwlwifi/src/server/radio/start.rs#L38 "Line")). If only the warm boot
+      Both reach `radio up; passive scanning` ([`start.rs:43`](../../userland/capsule_driver_iwlwifi/src/server/radio/start.rs#L43 "Line")). If only the warm boot
       fails, note its step and detail: step 3 detail 1 (`the NIC never
       reported ready`: the previous system or the management engine still
       holds it), or step 7 detail 0x30 (`never raised ALIVE`) ([`outcome/text.rs:30-49`](../../userland/capsule_driver_iwlwifi/src/firmware/gen3/outcome/text.rs#L30-L49 "the NIC never reported ready")). Linux
@@ -62,7 +62,7 @@ status of the Settings Wi-Fi panel (stage, step, detail).
       `loaded firmware version` lines).
 - [ ] Identity: `[iwlwifi] pci 0x0000272b` (or `a840`, `7740`, `4d40`), then
       `[iwlwifi] firmware iwlwifi-gl-c0-fm-c0-92.ucode` (BE200) or
-      `iwlwifi-bz-b0-fm-c0-92.ucode` (BE201) ([`first.rs:49`](../../userland/capsule_driver_iwlwifi/src/server/radio/bring/first.rs#L49 "Line"), [`blob.rs:37-38`](../../userland/capsule_driver_iwlwifi/src/firmware/blob.rs#L37-L38 "GlFm")). A `radio not up: ... (step 4,
+      `iwlwifi-bz-b0-fm-c0-92.ucode` (BE201) ([`first.rs:69`](../../userland/capsule_driver_iwlwifi/src/server/radio/bring/first.rs#L69 "Line"), [`blob.rs:37-38`](../../userland/capsule_driver_iwlwifi/src/firmware/blob.rs#L37-L38 "GlFm")). A `radio not up: ... (step 4,
       detail 0x...)` line instead names the refusal: 0x5000s a MAC step,
       0x7000s a radio step, 0x2xxxx a MAC type, 0x3xxxx a radio type.
 - [ ] ALIVE: `[iwlwifi] firmware alive: status 0x0000cafe umac M.N sku 0x...`.

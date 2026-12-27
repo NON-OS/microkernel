@@ -24,7 +24,7 @@ Everything goes to `target/release/<name>/`, where the name is that of the profi
 | `esp/` | the ESP the image boots from |
 | `nonos.img` | the USB image |
 | `nonos.iso` | a UEFI ISO of the same ESP |
-| `build-receipt.json` | the roots, the loader, the kernel and the media by hash (`build_receipt`, [`tools/nonos_seal/__main__.py:133-135`](../../tools/nonos_seal/__main__.py#L133-L135 "build_receipt")) |
+| `build-receipt.json` | the roots, the loader, the kernel and the media by hash (`build_receipt`, [`tools/nonos_seal/__main__.py:137-139`](../../tools/nonos_seal/__main__.py#L137-L139 "build_receipt")) |
 | `nonos-release.json` | the configuration, the build manifest and every sealed file by sha256 (`record`, [`tools/nonos_seal/verify.py:99-111`](../../tools/nonos_seal/verify.py#L99-L111 "record")) |
 | `IMAGE-SHA256SUMS`, `IMAGE-BLAKE3SUMS` | the SHA-256 and BLAKE3 of `nonos.img` and `nonos.iso`, one line per file by its name, which `sha256sum -c` and `b3sum -c` check; the release notes tell users to run both (`write`, [`tools/nonos_seal/sums.py:38-55`](../../tools/nonos_seal/sums.py#L38-L55 "write")) |
 | `logs/` | one log per command the seal ran |

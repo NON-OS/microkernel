@@ -33,7 +33,7 @@ flowchart LR
 
 ## The init order
 
-`microkernel_main` creates the init process and calls `run_init` ([`src/kernel_core/init/entry/microkernel_main.rs:85`](../../src/kernel_core/init/entry/microkernel_main.rs#L85 "run_init")). `run_init` applies the profile, runs the proof and test capsules its features turn on, then the nine stages in order: ramfs, the core services, the display core, the drivers, the VFS, the network, the desktop, the market and the apps. Shield, the recon and tokio probes, the attack suite on its feature, the spawn report and the final payload follow, and `init_loop` takes over ([`src/userspace/init/entry.rs:21-54`](../../src/userspace/init/entry.rs#L21-L54 "init_loop")). A stage the build or profile left out is an empty function, for example `spawn_market` without its feature ([`src/userspace/init/spawn_plan/core.rs:46`](../../src/userspace/init/spawn_plan/core.rs#L46 "spawn_market")).
+`microkernel_main` creates the init process and calls `run_init` ([`src/kernel_core/init/entry/microkernel_main.rs:88`](../../src/kernel_core/init/entry/microkernel_main.rs#L88 "run_init")). `run_init` applies the profile, runs the proof and test capsules its features turn on, then the nine stages in order: ramfs, the core services, the display core, the drivers, the VFS, the network, the desktop, the market and the apps. Shield, the recon and tokio probes, the attack suite on its feature, the spawn report and the final payload follow, and `init_loop` takes over ([`src/userspace/init/entry.rs:21-54`](../../src/userspace/init/entry.rs#L21-L54 "init_loop")). A stage the build or profile left out is an empty function, for example `spawn_market` without its feature ([`src/userspace/init/spawn_plan/core.rs:46`](../../src/userspace/init/spawn_plan/core.rs#L46 "spawn_market")).
 
 `capsule_boot::boot` spawns one capsule. On success it registers the `CapsuleState` with the lifecycle and hands the capsule to the watch; on failure it notes the error, and a capsule the build or profile left out is logged as information, not as an error ([`src/userspace/init/capsule_boot/run.rs:25-51`](../../src/userspace/init/capsule_boot/run.rs#L25-L51 "boot")).
 
@@ -76,7 +76,7 @@ The tree holds 78 `capsule_<name>/` mirrors, most with `mod.rs`, `embed.rs`, `sp
 
 ## Limits
 
-- A watched service that has used its restarts stays down until reboot ([`src/userspace/init/supervisor/watch.rs:84-88`](../../src/userspace/init/supervisor/watch.rs#L84-L88 "until reboot")).
+- A watched service that has used its restarts stays down until reboot ([`src/userspace/init/supervisor/watch.rs:90-98`](../../src/userspace/init/supervisor/watch.rs#L90-L98 "until reboot")).
 - O-K1 and O-K2 (boot to the City in under 2 minutes, then under 15 seconds) are open ([OS rows](../release/0.9.4/os.md)).
 
 ## Check it yourself
