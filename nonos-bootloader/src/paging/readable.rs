@@ -25,7 +25,11 @@ use super::constants::DIRECTMAP_SIZE;
 pub const LAST_READABLE: u64 =
     if cfg!(target_arch = "aarch64") { u64::MAX } else { DIRECTMAP_SIZE - 1 };
 
-/// Whether the kernel can read the whole of `size` bytes at `base`.
+/// Whether the kernel can read the whole of `size` bytes at `base`: the region
+/// does not wrap, and its last byte is not past LAST_READABLE. The bound is a
+/// subtraction rather than a comparison, so on aarch64, where it is u64::MAX,
+/// it holds for every byte without a test that can never fail.
 pub fn kernel_reads(base: u64, size: u64) -> bool {
-    size == 0 || base.checked_add(size - 1).is_some_and(|last| last <= LAST_READABLE)
+    size == 0
+        || base.checked_add(size - 1).is_some_and(|last| LAST_READABLE.checked_sub(last).is_some())
 }
