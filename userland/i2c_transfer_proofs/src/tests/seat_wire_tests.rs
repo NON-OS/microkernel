@@ -35,6 +35,7 @@ use crate::transaction::Presence;
 
 const PAD: u8 = 0x15;
 const KEYS: u8 = 0x2C;
+const ABSENT: u8 = 0x10;
 const TOUCH: u32 = 42;
 const TYPE: u32 = 43;
 const THIRD: u32 = 44;
@@ -48,6 +49,16 @@ fn shared_bus() -> (Driver, Attached) {
     let a = regs::attach(Designware::new(Config::LPSS, bus));
     let declared = [here(PAD), here(KEYS)];
     (settled(GEMINI_LAKE_HZ, &declared[0], Presence::Absent, &declared).expect("bind"), a)
+}
+
+/// The same bus bound once the touchpad returned its descriptor to setup's
+/// probe, with a third declaration, a pad this chassis does not carry.
+fn probed_bus() -> (Driver, Attached) {
+    let bus = Bus::default().with(pad_at(PAD)).with(pad_at(KEYS));
+    let a = regs::attach(Designware::new(Config::LPSS, bus));
+    let declared = [here(PAD), here(KEYS), here(ABSENT)];
+    let found = Presence::HidDescriptor(0x0001);
+    (settled(GEMINI_LAKE_HZ, &declared[0], found, &declared).expect("bind"), a)
 }
 
 fn refuse(d: &Driver, pid: u32, addr: u8) -> i32 {
@@ -105,6 +116,22 @@ fn a_device_one_client_refuses_goes_to_neither_and_the_other_keeps_its_own() {
     assert_eq!(refuse(&d, TYPE, KEYS), E_OK);
     assert!(reached(&d.reach_for(TYPE)).is_empty() && reached(&d.reach_for(TOUCH)).is_empty());
 }
+
+#[test]
+fn a_bind_by_probe_keeps_each_device_that_answers_and_nothing_that_does_not() {
+    let (d, _a) = probed_bus();
+    assert_eq!(reached(&d.reach.get()), [PAD, KEYS], "the open reach after a bind by probe");
+    assert_eq!(named_once_by(&d, TOUCH).map(|n| n.0), Some(PAD), "the bound pad comes first");
+    assert_eq!(named_once_by(&d, TYPE).map(|n| n.0), Some(KEYS));
+    assert_eq!(xfer(&d, TYPE, KEYS, &DESC, 30), E_OK);
+    assert_eq!(xfer(&d, TOUCH, PAD, &DESC, 30), E_OK);
+    assert_eq!(xfer(&d, TOUCH, ABSENT, &DESC, 30), E_INVAL, "a pad nothing answers for");
+    assert_eq!(
+        (reached(&d.reach_for(TOUCH)), reached(&d.reach_for(TYPE))),
+        (vec![PAD], vec![KEYS])
+    );
+}
+
 /// The registry names the touchpad driver and the keyboard driver as the
 /// owners of the two HID endpoints.
 fn owners(touch: u32, typing: u32) -> [nonos_libc::Owned; 2] {
