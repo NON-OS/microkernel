@@ -104,5 +104,6 @@ pub fn state(screen: Screen) -> State {
         installed: false,
         handover: None,
         owned: None,
+        restart_refused: false,
     }
 }

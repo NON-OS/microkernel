@@ -38,6 +38,7 @@ mod plans;
 mod png;
 mod reasons;
 mod removal;
+mod restart;
 mod said;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;

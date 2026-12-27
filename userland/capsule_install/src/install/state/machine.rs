@@ -68,6 +68,10 @@ pub struct State {
     pub handover: Option<i64>,
     /// The answer to the TPM ownership question, once asked.
     pub owned: Option<crate::install::tpm_owner::Owned>,
+    /// A restart was asked from the Done screen and came back: the machine
+    /// is still running, so leaving to the desktop is offered even full
+    /// screen, and the desktop can power off.
+    pub restart_refused: bool,
 }
 
 /// Milliseconds of uptime.

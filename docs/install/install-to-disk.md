@@ -40,7 +40,7 @@ The screens run in a fixed order. Nothing touches the disk before you press Ente
 
 The Failed screen, titled `Stopped`, says what happened, which disk it happened to and what state that disk is in, and what to do. The state is in amber when a write was sent to the disk, and not when nothing was. An update that stopped at the toolchains says that the disk starts as it did before, perhaps without them. When another disk stands where the one you chose was, the screen gives the name and serial as those of the disk chosen. Enter there looks at the disks again and goes back to them.
 
-Escape steps back. On Welcome and on Stopped it closes the installer, and on Done it closes a windowed installer. While the disk is written, Escape only stops the write early; during the read-back no key does anything.
+Escape steps back. On Welcome and on Stopped it closes the installer, and on Done it closes a windowed installer, or a full-screen one once a restart was asked and refused, so the person reaches the desktop and can power off there. While the disk is written, Escape only stops the write early; during the read-back no key does anything.
 
 ## Which disks are offered
 

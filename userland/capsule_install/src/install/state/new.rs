@@ -53,6 +53,7 @@ impl State {
             installed: running_installed(),
             handover: None,
             owned: None,
+            restart_refused: false,
         }
     }
 
