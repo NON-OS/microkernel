@@ -15,21 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The ACPI service is held to the capsules its policy names ops for: the
-//! power service, the shell, the I2C and GPIO capsules, and Settings in
+//! power service, the shell, the I2C, GPIO and SPI touchpad capsules, and
+//! Settings in
 //! each of its windows. Settings is admitted for the read of the radio
 //! switch alone: the capsule answers it no other op, and the power-off
 //! endpoint, which shares no inbox with the ACPI service, still refuses it.
 
+use super::acpi_policy::{admits, allowed, Allowed};
 use super::common::{holding, owner, IPC};
 use super::held::{callers_of, endpoint_admits, inbox_admits};
 
-const CLIENTS: [&str; 9] = [
+const CLIENTS: [&str; 10] = [
     "power",
     "desktop_shell",
     "driver.i2c_pci0",
     "driver.i2c_hid0",
     "driver.i2c_hid1",
     "driver.gpio0",
+    "driver.spi_hid0",
     "app.settings",
     "app.settings.1",
     "app.settings.2",
@@ -61,4 +64,29 @@ fn no_other_capsule_reaches_the_acpi_service() {
     assert!(!endpoint_admits("acpi", None, &others));
     let served = [("acpi", IPC, None)];
     assert!(!inbox_admits(served, holding(u64::MAX), &others), "by pid");
+}
+
+/// The kernel's list and the service's policy name the same services, each
+/// way: a service the policy answers is let send by the kernel, and the
+/// kernel lets send no service the policy answers nothing.
+#[test]
+fn the_kernel_admits_to_acpi_exactly_whom_its_policy_answers() {
+    let mut named: Vec<&[u8]> = (0..=255u8)
+        .filter_map(|op| match allowed(op) {
+            Allowed::Services(names) => Some(names.to_vec()),
+            Allowed::AnyAdmitted | Allowed::Nobody => None,
+        })
+        .flatten()
+        .collect();
+    named.sort();
+    named.dedup();
+    let mut held: Vec<&[u8]> =
+        callers_of("acpi").expect("acpi is held").iter().map(|n| n.as_bytes()).collect();
+    held.sort();
+    assert_eq!(named, held, "the policy and the held list name different services");
+    let pid_of = |n: &[u8]| held.iter().position(|h| *h == n).map(|i| 100 + i as u32);
+    for (i, _) in held.iter().enumerate() {
+        let answered = (0..=255u8).any(|op| admits(op, 100 + i as u32, pid_of, |_| None));
+        assert!(answered, "a service the kernel admits is answered no op");
+    }
 }

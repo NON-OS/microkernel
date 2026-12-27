@@ -93,6 +93,7 @@ pub(super) const ACPI_CLIENTS: &[&str] = &[
     "driver.i2c_hid0",
     "driver.i2c_hid1",
     "driver.gpio0",
+    "driver.spi_hid0",
     "app.settings",
     "app.settings.1",
     "app.settings.2",

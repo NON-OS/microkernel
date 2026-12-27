@@ -20,6 +20,9 @@
 //! `a_send_by_pid_takes_the_network_gate` and `a_card_refuses_an_app` fail
 //! there.
 
+/// The ACPI service's own per-op policy, held to the kernel's list.
+#[path = "../../../capsule_acpi/src/server/policy.rs"]
+mod acpi_policy;
 #[path = "../../../../src/services/registry/display_hints.rs"]
 mod display_hints;
 #[path = "../../../../src/services/registry/held.rs"]
