@@ -67,7 +67,7 @@ The code behind [Install to disk](install-to-disk.md) and
   - The EIO line on the serial console: `errno`, [`src/syscall/microkernel/data/errno.rs:30-53`](../../src/syscall/microkernel/data/errno.rs#L30-L53 "errno").
 - Other installers in the tree
   - `install-cli` in `userland/tool_install/`: `nonos_install_cli`, [`userland/tool_install/Cargo.toml:11-21`](../../userland/tool_install/Cargo.toml#L11-L21 "nonos_install_cli"), built into the images by `installFeatures`, [`tools/nix/config.nix:46`](../../tools/nix/config.nix#L46 "installFeatures").
-  - The `install` of the Terminal: `jobs::classify`, [`userland/capsule_terminal/src/command/builtin/tool.rs:73-74`](../../userland/capsule_terminal/src/command/builtin/tool.rs#L73-L74 "classify").
+  - The `install` of the Terminal: `jobs::classify`, [`userland/capsule_terminal/src/command/builtin/tool.rs:77-78`](../../userland/capsule_terminal/src/command/builtin/tool.rs#L77-L78 "classify").
   - The console installer pending steps: `step_write_esp`, [`userland/capsule_nonos_install/src/arch/x86_64/asm/steps.S:39-40`](../../userland/capsule_nonos_install/src/arch/x86_64/asm/steps.S#L39-L40 "step_write_esp").
   - The package installer: `capsule_installer`, [`userland/capsule_installer/README.md:5-12`](../../userland/capsule_installer/README.md#L5-L12 "capsule_installer").
 

@@ -65,7 +65,6 @@ pub mod capsule_process_manager;
 pub mod capsule_proof_io;
 #[cfg(feature = "nonos-capsule-recon-probe")]
 pub mod capsule_recon_probe;
-pub mod capsule_sd;
 pub mod capsule_settings;
 #[cfg(feature = "nonos-capsule-setup-wizard")]
 pub mod capsule_setup_wizard;

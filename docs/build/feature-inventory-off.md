@@ -53,9 +53,8 @@ Every feature the default image leaves off, grouped by reason, with the features
 | `nonos-capsule-driver-netvsc`, `nonos-capsule-driver-storvsc` | Neither has been booted on Hyper-V (`docs/install/vm-hyper-v.md`); each builds only through its own profile (`docs/drivers/driver-capsules-network.md`, `driver-capsules-storage.md`) | A boot on Hyper-V that reads the disk through storvsc and joins the network through netvsc |
 | `nonos-capsule-clock` | Built and sealed, but nothing in the desktop opens it (`docs/using/apps.md`: no tile anywhere). It holds TimeSet. | A launcher tile, then add it to `microkernel-desktop-offline` |
 | `nonos-capsule-image-viewer` | The desktop open path has no `app.image_viewer` (`PendingApp::named`, `src/userspace/init/instance_spawn/named.rs`) | A `PendingApp` variant, then add it to `microkernel-desktop-offline` |
-| `nonos-capsule-ripgrep`, `nonos-capsule-sd` | With the feature on, init runs each once at boot (`src/userspace/init/entry.rs`). They are not in the terminal tool registry. | An entry in `userland/apps.list`, generated into `src/userspace/tool_capsules/apps.rs`, in place of the boot spawn |
 
-The igc, ixgbe, CDC-ECM, CDC-NCM, RNDIS, SMBus and BGA drivers left this list: `microkernel-full-gui` names them, so the default image carries them ([`Cargo.toml:317-324`](../../Cargo.toml#L317-L324 "nonos-capsule-driver-igc")). None of them has a boot on real hardware.
+The igc, ixgbe, CDC-ECM, CDC-NCM, RNDIS, SMBus and BGA drivers left this list: `microkernel-full-gui` names them, so the default image carries them ([`Cargo.toml:315-322`](../../Cargo.toml#L315-L322 "nonos-capsule-driver-igc")). None of them has a boot on real hardware.
 
 ### Removed
 

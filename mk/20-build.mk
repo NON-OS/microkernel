@@ -454,8 +454,8 @@ UPSTREAM_CARGO_ENV := CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
 UPSTREAM_RIPGREP_VERSION := 14.1.1
 UPSTREAM_RIPGREP_SHA256  := f77b8032dc584527975f34aa5a897d0ef5a785573fda778771a614ff9da501d9
 UPSTREAM_RIPGREP_LOCK    := tools/nix/locks/ripgrep-$(UPSTREAM_RIPGREP_VERSION).Cargo.lock
-UPSTREAM_RIPGREP_SRC     := $(TARGET_DIR)/upstream-ripgrep/src
-UPSTREAM_RIPGREP_BIN     := $(TARGET_DIR)/upstream-ripgrep/rg
+UPSTREAM_RIPGREP_SRC     := $(TARGET_DIR)/upstream-rg/src
+UPSTREAM_RIPGREP_BIN     := $(TARGET_DIR)/upstream-rg/bin/rg
 $(UPSTREAM_RIPGREP_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) $(UPSTREAM_RIPGREP_LOCK) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream ripgrep $(UPSTREAM_RIPGREP_VERSION) for NONOS (unmodified crates.io source)..."
@@ -471,8 +471,8 @@ $(UPSTREAM_RIPGREP_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) $(UPSTREAM_RIPGR
 		$(CARGO) install --path . \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
-		--root $(abspath $(TARGET_DIR)/upstream-ripgrep) --locked --no-track --force --bin rg
-	@cp $(TARGET_DIR)/upstream-ripgrep/bin/rg $@
+		--root $(abspath $(TARGET_DIR)/upstream-rg) --locked --no-track --force --bin rg
+# cargo install leaves it at bin/rg of that root, the file the tool registry embeds.
 
 .PHONY: nonos-mk-upstream-ripgrep
 nonos-mk-upstream-ripgrep: $(UPSTREAM_RIPGREP_BIN)
@@ -483,7 +483,7 @@ nonos-mk-upstream-ripgrep: $(UPSTREAM_RIPGREP_BIN)
 # built with --path. The program source itself is unmodified.
 UPSTREAM_SD_VERSION := 1.0.0
 UPSTREAM_SD_SRC     := userland/upstream-src/sd-$(UPSTREAM_SD_VERSION)
-UPSTREAM_SD_BIN     := $(TARGET_DIR)/upstream-sd/sd
+UPSTREAM_SD_BIN     := $(TARGET_DIR)/upstream-sd/bin/sd
 $(UPSTREAM_SD_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream sd $(UPSTREAM_SD_VERSION) for NONOS (unmodified crates.io source)..."
@@ -493,7 +493,7 @@ $(UPSTREAM_SD_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
 		--root $(abspath $(TARGET_DIR)/upstream-sd) --locked --no-track --force --bin sd
-	@cp $(TARGET_DIR)/upstream-sd/bin/sd $@
+# cargo install leaves it at bin/sd of that root, the file the tool registry embeds.
 
 .PHONY: nonos-mk-upstream-sd
 nonos-mk-upstream-sd: $(UPSTREAM_SD_BIN)

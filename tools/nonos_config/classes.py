@@ -39,7 +39,6 @@ BY_BUILD = {
     "std": "the kernel has no standard library",
     "nonos-capsule-driver-gpio": "its driver is not checked against the kernel yet, and no image takes it",
     "nonos-capsule-driver-apple-hid": "the keyboard of an Apple silicon Mac; an x86_64 kernel does not compile with it",
-    "nonos-capsule-ripgrep": "a program of its own test build", "nonos-capsule-sd": "a program of its own test build",
 }
 TESTS = ("nonos-bench-micro", "nonos-launch-trace", "nonos-bringup-trace", "nonos-syscall-token-mac-every-call",
          "nonos-apple-smc-probe", "nonos-shootdown-trace", "nonos-tool-selftest", "dbg-ring", "heap-track", "input-probe-inject",

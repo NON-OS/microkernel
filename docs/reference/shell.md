@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-114 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
+116 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from the `help_usage` tables of the Terminal. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -159,6 +159,8 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/tools.rs`.
 | `csview` | `csview [file]` | a CSV file drawn as a table |
 | `huniq` | `huniq` | the lines of stdin, each once, in the order first seen |
 | `dotenv-linter` | `dotenv-linter [path...]` | mistakes in .env files: duplicate, unordered or malformed keys |
+| `rg` | `rg <pattern> <path>...` | ripgrep: the lines of files that match a pattern |
+| `sd` | `sd [-F] [-p] <find> <replace> <file>...` | text found and replaced in files, in place; -p shows the change and writes nothing |
 | `libc-test` | `libc-test [resume]` | the conformance suite of the C library, one line per test; resume goes on after the last |
 | `cpython` | `cpython [script.py] [args...]` | CPython 3.14 on the NØNOS C library |
 | `wasm` | `wasm [--dir H[::G]]... module.wasm [args...]` | run a WebAssembly module |

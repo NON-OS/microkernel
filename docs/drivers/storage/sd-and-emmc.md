@@ -6,7 +6,7 @@ What NONOS does with soldered eMMC storage and with SD card readers in this rele
 
 | Hardware | Matched by | Driver | State |
 |---|---|---|---|
-| eMMC on an Intel SD host controller | PCI class 08h, subclass 05h, 13 Intel device ids | `driver.sdhci0` | Served on the block wire; not yet tested on hardware since the move, [as below](#emmc); in every desktop image ([`Cargo.toml:333`](../../../Cargo.toml#L333 "nonos-capsule-driver-sdhci")) |
+| eMMC on an Intel SD host controller | PCI class 08h, subclass 05h, 13 Intel device ids | `driver.sdhci0` | Served on the block wire; not yet tested on hardware since the move, [as below](#emmc); in every desktop image ([`Cargo.toml:331`](../../../Cargo.toml#L331 "nonos-capsule-driver-sdhci")) |
 | eMMC on another SD host controller | PCI class 08h, subclass 05h, slot type embedded | `driver.sdhci0` | Served only when the capsule was started for a listed Intel host as well |
 | SD card or SDIO slot on an Intel SD host controller | 14 Intel device ids | none | Not supported: no SD card driver, and the eMMC driver passes these over by id |
 | SD card slot on another SD host controller | slot type not embedded | none | Not supported: no SD card driver |
@@ -69,7 +69,7 @@ It is not in the image. The driver capsules the build includes are listed in [`m
 
 ## The sd capsule is a text tool
 
-`userland/capsule_sd` is not an SD card driver. It is `sd`, the find-and-replace tool from crates.io, signed as a capsule ([`userland/capsule_sd/Capsule.mk:32-34`](../../../userland/capsule_sd/Capsule.mk#L32-L34 "CAPSULE_METADATA"), `CAPSULE_METADATA`).
+`userland/capsule_sd` is not an SD card driver. It is `sd`, the find-and-replace tool from crates.io, signed as a capsule ([`userland/capsule_sd/Capsule.mk:31-33`](../../../userland/capsule_sd/Capsule.mk#L31-L33 "CAPSULE_METADATA"), `CAPSULE_METADATA`).
 
 ## See also
 

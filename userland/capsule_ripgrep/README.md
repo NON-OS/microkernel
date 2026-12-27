@@ -16,10 +16,10 @@ fixes ([`mk/20-build.mk:450-452`](../../mk/20-build.mk#L450-L452 "tools"),
 `cargo install --path . --locked` for the target JSON of the user target, with
 `-Zbuild-std=std,panic_abort` and the nonos-rt start object passed as a link argument
 ([`mk/20-build.mk:466-470`](../../mk/20-build.mk#L466-L470 "RUSTFLAGS")), so the `main` of the
-program runs on the NONOS std layer. The result is `target/upstream-ripgrep/rg`
+program runs on the NONOS std layer. The result is `target/upstream-rg/bin/rg`
 ([`mk/20-build.mk:458`](../../mk/20-build.mk#L458 "UPSTREAM_RIPGREP_BIN")), built by
 `make nonos-mk-upstream-ripgrep` ([`mk/20-build.mk:477`](../../mk/20-build.mk#L477 "nonos")),
-which `CAPSULE_PREBUILT_BIN` ([Capsule.mk](Capsule.mk#L31 "CAPSULE_PREBUILT_BIN")) hands to
+which `CAPSULE_PREBUILT_BIN` ([Capsule.mk](Capsule.mk#L30 "CAPSULE_PREBUILT_BIN")) hands to
 `nonos-mk/capsule.mk`
 ([`nonos-mk/capsule.mk:96`](../../nonos-mk/capsule.mk#L96 "_NONOS_CAPSULE_PREBUILT_BIN")).
 `nix build` fetches the same crate by the same sha256
@@ -33,8 +33,7 @@ the same lock in place and builds with `--frozen`
 ([Capsule.mk](Capsule.mk#L28-L29 "CAPSULE_REQUIRED_CAPS")): CoreExec (0x1), IPC (0x8), Memory
 (0x10) and FileSystem (0x40). That is the crates.io tool sandbox, `SANDBOX_CAPS`
 ([`src/userspace/tool_capsules/spec.rs:88`](../../src/userspace/tool_capsules/spec.rs#L88 "SANDBOX_CAPS")),
-and the kernel mirror asks for the same four bits
-([`src/userspace/capsule_ripgrep/spawn.rs:52`](../../src/userspace/capsule_ripgrep/spawn.rs#L52 "requested_caps")).
+and the registry spawns every tool with that word.
 FileSystem is for the files it searches, which the std layer opens through vfs, and vfs serves
 only a holder of it ([`fs_gate.rs:23`](../capsule_vfs/src/server/fs_gate.rs#L23 "FileSystem")).
 No Network, Debug, graphics or device bit is declared.
@@ -44,14 +43,13 @@ Service `service:4820:tool.ripgrep`, reply `reply:4821:endpoint.tool.ripgrep.rep
 
 ## How it runs
 
-The kernel mirror `src/userspace/capsule_ripgrep` embeds the ELF, certificate, manifest and
-trailer under the kernel feature `nonos-capsule-ripgrep`
-([`src/userspace/capsule_ripgrep/embed.rs:21-23`](../../src/userspace/capsule_ripgrep/embed.rs#L21-L23 "RIPGREP_ELF")).
-With that feature, init spawns it once at boot through the verified path
-([`src/userspace/init/entry.rs:120-122`](../../src/userspace/init/entry.rs#L120-L122 "run_ripgrep"),
-[`spawn.rs:58`](../../src/userspace/capsule_ripgrep/spawn.rs#L58 "spawn_verified")).
-The tool table of the terminal does not list `rg`
-([`tool.rs:33`](../capsule_terminal/src/command/builtin/tool.rs#L33 "TOOLS")).
+`rg` is a tool of the Terminal registry: `userland/apps.list` names it
+([`userland/apps.list:13`](../apps.list#L13 "ripgrep")), and `tools/nonos-app regen` writes its
+entry into the kernel registry under the feature `nonos-capsule-ripgrep`
+([`src/userspace/tool_capsules/apps.rs:105-112`](../../src/userspace/tool_capsules/apps.rs#L105-L112 "tool.ripgrep")),
+which `nonos-tool-capsules` turns on with the other tools. Typed at the Terminal, `rg` runs
+`tool.ripgrep` ([`tool.rs:42`](../capsule_terminal/src/command/builtin/tool.rs#L42 "rg")); nothing
+runs it at boot.
 
 Handbook: [libc and std](../../docs/userland/libc.md),
 [capsule catalogue](../../docs/using/apps.md).

@@ -33,6 +33,12 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
         b"dotenv-linter [path...]",
         b"mistakes in .env files: duplicate, unordered or malformed keys",
     ),
+    (b"rg", b"rg <pattern> <path>...", b"ripgrep: the lines of files that match a pattern"),
+    (
+        b"sd",
+        b"sd [-F] [-p] <find> <replace> <file>...",
+        b"text found and replaced in files, in place; -p shows the change and writes nothing",
+    ),
     (
         b"libc-test",
         b"libc-test [resume]",

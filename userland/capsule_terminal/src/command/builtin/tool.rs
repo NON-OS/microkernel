@@ -38,6 +38,9 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"tokei", b"tokei"),
     (b"huniq", b"huniq"),
     (b"csview", b"csview"),
+    /* ripgrep answers to the name its users type, rg. */
+    (b"rg", b"ripgrep"),
+    (b"sd", b"sd"),
     /* The C library's conformance suite (userland/nonos_musl/test). */
     (b"libc-test", b"libc-test"),
     /* CPython 3.14 on the NONOS C library (userland/nonos_cpython). */
@@ -70,11 +73,8 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"recon-probe", b"recon-probe"),
 ];
 
-// `install` is absent for the same reason as `sd`: the builtin that installs
-// from the market answers to the name first (jobs::classify).
-// `sd` is deliberately absent. It runs from the vfs store through `STORE_TOOLS`
-// in jobs::classify, which is checked before this table, so an entry here would
-// never be reached and would read as a second answer to the same question.
+// `install` is absent: the builtin that installs from the market answers to
+// the name first (jobs::classify), so an entry here would never be reached.
 
 /// The service a typed name runs, or `None` if no tool answers to it.
 pub fn service_for(name: &[u8]) -> Option<&'static [u8]> {
