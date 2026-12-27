@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Taking the controller from firmware.
+//! Taking the controller from firmware, and saying so when the firmware
+//! would not let it go.
 
 use nonos_devmodel::run;
+use nonos_libc::take_said;
 
 use super::devices::cooperative_firmware;
 use super::model::{controller, with_legacy_cap, BIOS_OWNED, LEGACY, MAPPED, OS_OWNED};
@@ -26,7 +28,9 @@ use crate::controller::legacy_handoff;
 fn ownership_passes_when_firmware_releases_and_smis_are_masked() {
     let bar = with_legacy_cap(true);
     let _fw = run(&bar, cooperative_firmware);
+    take_said();
     legacy_handoff(bar.base(), MAPPED);
+    assert!(take_said().iter().all(|l| !l.contains("taken")), "a hand-off said it was taken");
     let sup = bar.wrote32(LEGACY);
     assert_ne!(sup & OS_OWNED, 0);
     assert_eq!(sup & BIOS_OWNED, 0);
@@ -45,7 +49,11 @@ fn ownership_passes_when_firmware_releases_and_smis_are_masked() {
 #[test]
 fn firmware_that_never_releases_is_forced_off_after_the_timeout() {
     let bar = with_legacy_cap(true);
+    take_said();
     legacy_handoff(bar.base(), MAPPED);
+    let said = take_said();
+    let taken = "xhci: the firmware did not hand the controller over within 1 s; it was taken";
+    assert!(said.iter().any(|l| l.contains(taken)), "taken without a word: {said:?}");
     assert_eq!(bar.wrote32(LEGACY) & BIOS_OWNED, 0, "the BIOS bit is forced down");
     assert_ne!(bar.wrote32(LEGACY) & OS_OWNED, 0);
 }
