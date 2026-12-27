@@ -44,7 +44,9 @@ pub fn vault_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
     let expires_at = u64::from_le_bytes([p[12], p[13], p[14], p[15], p[16], p[17], p[18], p[19]]);
     let (mut secret, sealed) = match open_secret(&p[HDR..]) {
         Ok(v) => v,
-        Err(VaultError::NoKey) => return encode_response(req.seq, ENOENT, &[]),
+        Err(VaultError::NoKey | VaultError::NotNow) => {
+            return encode_response(req.seq, ENOENT, &[])
+        }
         Err(_) => return encode_response(req.seq, EINVAL, &[]),
     };
     let valid = eth_secret_valid(&secret);

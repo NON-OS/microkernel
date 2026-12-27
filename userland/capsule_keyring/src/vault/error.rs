@@ -16,22 +16,38 @@
 
 //! What can go wrong keeping a wallet, told apart by what the user should do.
 //!
-//! Three cases rather than one because the answers differ: a machine that
+//! Four cases rather than one because the answers differ: a machine that
 //! cannot derive a key needs its boot state looked at, a record that will not
-//! open needs the seed phrase, and no entropy needs a retry. Collapsing them
+//! open needs the seed phrase, and a TPM that did not answer or no entropy
+//! needs a retry. Collapsing them
 //! into one error would tell somebody with a recoverable problem that their
 //! wallet is gone.
+
+use nonos_libc::{MACHINE_KEY_NO_TPM, MACHINE_KEY_WRONG_STATE};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VaultError {
     /// This machine will not produce a key: no TPM, or a boot state that is
     /// not the one the record belongs to.
     NoKey,
+    /// The TPM did not give the key this time and may the next: nothing is
+    /// said of the bytes.
+    NotNow,
     /// A key was produced and did not open these bytes: another machine's
     /// record, or altered bytes.
     Tampered,
     /// No entropy for a nonce, so nothing was sealed.
     NoEntropy,
+}
+
+impl VaultError {
+    /// What a refused machine key means: `rc` is the errno of the kernel.
+    pub(crate) const fn of_key(rc: i64) -> Self {
+        match rc {
+            MACHINE_KEY_NO_TPM | MACHINE_KEY_WRONG_STATE => Self::NoKey,
+            _ => Self::NotNow,
+        }
+    }
 }
 
 impl From<nonos_vault::VaultError> for VaultError {

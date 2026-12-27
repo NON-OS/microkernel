@@ -1,0 +1,24 @@
+[
+ {
+  "name": "vault-timeout-as-no-key",
+  "file": "userland/capsule_keyring/src/vault/error.rs",
+  "old": "            _ => Self::NotNow,\n",
+  "new": "            _ => Self::NoKey,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/wallet_proofs && cargo test -q --lib keyring_vault"
+  ]
+ },
+ {
+  "name": "vault-legacy-hides-timeout",
+  "file": "userland/capsule_keyring/src/vault/either.rs",
+  "old": "    Err(if later { VaultError::NotNow } else { last })\n",
+  "new": "    Err(last)\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/wallet_proofs && cargo test -q --lib keyring_vault"
+  ]
+ }
+]

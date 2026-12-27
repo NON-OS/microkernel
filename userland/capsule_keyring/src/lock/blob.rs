@@ -37,6 +37,8 @@ pub enum ReadError {
     /// This machine gives no key for it now: a sealed blob after the boot
     /// state changed, or a plain blob on a machine that has a TPM.
     NoKey,
+    /// The TPM did not give the key this time and may the next.
+    NotNow,
     /// Not a record of this machine's.
     Malformed,
 }
@@ -96,7 +98,7 @@ pub fn read(bytes: &[u8]) -> Result<(Record, Sealed), ReadError> {
                 wipe(&mut root);
                 Err(ReadError::NoKey)
             }
-            Err(_) => Err(ReadError::NoKey),
+            Err(rc) => Err(without_key(VaultError::of_key(rc))),
         },
         Kind::Sealed => {
             let mut plain = [0u8; RECORD_LEN];
@@ -105,11 +107,19 @@ pub fn read(bytes: &[u8]) -> Result<(Record, Sealed), ReadError> {
                     Record::decode(&plain).map(|r| (r, sealed)).ok_or(ReadError::Malformed)
                 }
                 Ok(_) => Err(ReadError::Malformed),
-                Err(VaultError::NoKey) => Err(ReadError::NoKey),
-                Err(_) => Err(ReadError::Malformed),
+                Err(e) => Err(without_key(e)),
             };
             wipe(&mut plain);
             record
         }
+    }
+}
+
+/// What a record that did not open is, by why it did not.
+fn without_key(e: VaultError) -> ReadError {
+    match e {
+        VaultError::NoKey => ReadError::NoKey,
+        VaultError::NotNow => ReadError::NotNow,
+        _ => ReadError::Malformed,
     }
 }

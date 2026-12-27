@@ -58,7 +58,7 @@ pub fn vault_seal(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
          * to. ENOENT rather than EINVAL: the request was well formed and the
          * caller can tell the user why nothing was saved.
          */
-        Err(VaultError::NoKey) => encode_response(req.seq, ENOENT, &[]),
+        Err(VaultError::NoKey | VaultError::NotNow) => encode_response(req.seq, ENOENT, &[]),
         Err(_) => encode_response(req.seq, EINVAL, &[]),
     }
 }

@@ -295,6 +295,14 @@ name = "nonos_userland_libc"
 version = "0.3.0"
 
 [[package]]
+name = "nonos_vault"
+version = "0.1.0"
+dependencies = [
+ "nonos_hd",
+ "nonos_seal",
+]
+
+[[package]]
 name = "opaque-debug"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -414,6 +422,8 @@ dependencies = [
  "nonos_secp256k1",
  "nonos_settle_proto",
  "nonos_toolkit",
+ "nonos_userland_libc",
+ "nonos_vault",
  "sha3",
  "shield_wire",
  "spin",

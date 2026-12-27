@@ -98,7 +98,7 @@ pub fn shield_seal(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<
     wipe(&mut packed);
     match sealed {
         Ok(blob) => encode_response(req.seq, 0, &blob),
-        Err(VaultError::NoKey) => encode_response(req.seq, ENOENT, &[]),
+        Err(VaultError::NoKey | VaultError::NotNow) => encode_response(req.seq, ENOENT, &[]),
         Err(_) => encode_response(req.seq, EINVAL, &[]),
     }
 }
@@ -125,7 +125,7 @@ pub fn shield_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<
         Err(e) => {
             wipe(&mut key);
             return match e {
-                VaultError::NoKey => encode_response(req.seq, ENOENT, &[]),
+                VaultError::NoKey | VaultError::NotNow => encode_response(req.seq, ENOENT, &[]),
                 _ => encode_response(req.seq, EINVAL, &[]),
             };
         }
