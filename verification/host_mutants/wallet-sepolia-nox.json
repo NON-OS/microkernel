@@ -1,0 +1,26 @@
+[
+ {
+  "name": "send-nox-offered-everywhere",
+  "file": "userland/capsule_wallet_nonos/src/wallet/send/offered.rs",
+  "old": "    asset != ASSET_NOX || pinned_at(chain_id, nox).is_none_or(|pin| pin.read())\n",
+  "new": "    asset != ASSET_NOX || pinned_at(chain_id, nox).is_some()\n",
+  "test": "the_wallet_screens",
+  "crate": "userland/wallet_screen_proofs"
+ },
+ {
+  "name": "send-nox-picked-on-sepolia",
+  "file": "userland/capsule_wallet_nonos/src/wallet/screen/pay/click.rs",
+  "old": "        (Press::Asset(a), STAGE_FORM) if !send::offered::offered_here(a) => {\n",
+  "new": "        (Press::Asset(a), STAGE_FORM) if a > send::ASSET_USDC => {\n",
+  "test": "the_wallet_screens",
+  "crate": "userland/wallet_screen_proofs"
+ },
+ {
+  "name": "send-nox-reviewed-on-sepolia",
+  "file": "userland/capsule_wallet_nonos/src/wallet/screen/pay/click_step.rs",
+  "old": "    if !crate::wallet::send::offered::offered_here(state.send.token) {\n",
+  "new": "    if false {\n",
+  "test": "the_wallet_screens",
+  "crate": "userland/wallet_screen_proofs"
+ }
+]
