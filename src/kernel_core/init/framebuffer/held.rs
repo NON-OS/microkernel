@@ -60,9 +60,16 @@ pub(crate) fn leave_no_code() {
 }
 
 /// Latched under the claims' lock as the covering claim is made ready, so a
-/// claim of the boot framebuffer after it is refused there. Never cleared.
+/// claim of the boot framebuffer after it is refused there. Cleared only when
+/// the last claim covering it ends (`end_surrender`).
 pub(crate) fn set_gone() {
     GONE.store(true, SeqCst);
+}
+
+/// The last claim covering the boot framebuffer ended (claim/surrender_rule.rs):
+/// the console may draw on it again.
+pub(crate) fn end_surrender() {
+    GONE.store(false, SeqCst);
 }
 
 /// A takeover's claim settled. Made ready, `set_gone` has already latched

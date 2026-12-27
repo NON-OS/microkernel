@@ -56,7 +56,7 @@ pub(in crate::hardware::broker) fn say(held: bool) {
         b"[BROKER] boot framebuffer claimed: the kernel stops drawing on it"
     } else if taken() {
         b"[BROKER] boot framebuffer let go: a display driver takes its scanout, and the kernel \
-          does not draw on it again"
+          does not draw on it while that driver holds it"
     } else {
         b"[BROKER] boot framebuffer given back: the kernel draws on it again"
     };

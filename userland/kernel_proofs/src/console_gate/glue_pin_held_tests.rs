@@ -52,6 +52,7 @@ fn held_rs_is_the_models_three_flags_and_nothing_else() {
         "pub(crate)fnleave_no_code(){ifletSome(fb)=super::state::framebuffer_state()",
         "{crate::security::workbench::ask::screen_taken(fb);}}",
         "pub(crate)fnset_gone(){GONE.store(true,SeqCst);}",
+        "pub(crate)fnend_surrender(){GONE.store(false,SeqCst);}",
         "pub(crate)fnend_takeover(){TAKERS.fetch_sub(1,SeqCst);}",
         "pub(crate)fnsurrendered()->bool{GONE.load(SeqCst)}",
         &taken,

@@ -17,7 +17,8 @@
 //! A GPU driver's claim taking the boot framebuffer's scanout. Before
 //! the claim is made ready the kernel stops drawing, and bootfb's claim, if
 //! one stands, is retired, its pages pointed at the sink and released; the
-//! stop is latched for the boot in the hold that makes the claim ready, so a
+//! stop is latched in the hold that makes the claim ready, until the last
+//! covering claim ends (surrender_rule.rs), so a
 //! claim that fails before then lets the console draw again.
 
 use super::scanout_rule::{at_admit, next, Next};

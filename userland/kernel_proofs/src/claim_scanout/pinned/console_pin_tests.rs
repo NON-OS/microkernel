@@ -45,9 +45,13 @@ fn a_draw_is_counted_until_it_ends_and_the_wait_is_for_none_left() {
 fn the_hold_is_stored_seqcst_and_cleared_only_as_bootfbs_entry_goes() {
     assert_eq!(body(HELD, "set_held"), "{ HELD.store(held, SeqCst); }");
     let text = source(HELD);
-    for (what, n) in [("HELD.store(", 1), ("GONE.store(", 1), ("TAKERS.fetch_", 2)] {
+    // GONE is latched where a covering claim is made ready and cleared where
+    // the last one ends (surrender_tests.rs): two stores, true and false.
+    for (what, n) in [("HELD.store(", 1), ("GONE.store(", 2), ("TAKERS.fetch_", 2)] {
         assert_eq!(count(&text, what), n, "{what}");
     }
+    assert_eq!(count(&text, "GONE.store(true, SeqCst)"), 1, "latched once");
+    assert_eq!(count(&text, "GONE.store(false, SeqCst)"), 1, "given back once");
     assert_eq!(count(&text, "TAKERS.store("), 0, "the takeovers' count overwritten");
     let released = "{ let fb = is_boot_framebuffer(device_id); \
         if fb { set_held(false); } fb }";

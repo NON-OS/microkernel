@@ -1,0 +1,57 @@
+[
+ {
+  "name": "surrender-never",
+  "file": "src/hardware/broker/claim/surrender_rule.rs",
+  "old": "gone_covered && covering_left == 0",
+  "new": "false",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- claim_scanout console_gate"
+  ]
+ },
+ {
+  "name": "surrender-any-claim",
+  "file": "src/hardware/broker/claim/surrender_rule.rs",
+  "old": "gone_covered && covering_left == 0",
+  "new": "covering_left == 0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- claim_scanout console_gate"
+  ]
+ },
+ {
+  "name": "surrender-while-held",
+  "file": "src/hardware/broker/claim/surrender_rule.rs",
+  "old": "gone_covered && covering_left == 0",
+  "new": "gone_covered",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- claim_scanout console_gate"
+  ]
+ },
+ {
+  "name": "surrender-not-called",
+  "file": "src/hardware/broker/claim/gone.rs",
+  "old": "        crate::kernel_core::init::framebuffer::end_surrender();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- claim_scanout console_gate"
+  ]
+ },
+ {
+  "name": "surrender-keeps-latch",
+  "file": "src/kernel_core/init/framebuffer/held.rs",
+  "old": "pub(crate) fn end_surrender() {\n    GONE.store(false, SeqCst);",
+  "new": "pub(crate) fn end_surrender() {\n    GONE.store(true, SeqCst);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- claim_scanout console_gate"
+  ]
+ }
+]

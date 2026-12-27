@@ -53,8 +53,12 @@ fn the_hold_is_set_and_cleared_only_for_the_boot_framebuffer() {
 fn held_is_cleared_in_the_entrys_own_hold_by_its_one_caller() {
     let remove = [
         "letgone=claims.remove(at);super::wipe::owe(gone.device_id,gone.epoch);",
-        "letfb=crate::hardware::broker::bootfb::released(gone.device_id);drop(claims);",
-        "iffb{crate::hardware::broker::bootfb::say(false);}",
+        "letfb=crate::hardware::broker::bootfb::released(gone.device_id);",
+        "letcovers=crate::hardware::broker::bootfb::covers;",
+        "letleft=claims.iter().filter(|c|covers(c.device_id)).count();",
+        "letback=gives_back(covers(gone.device_id),left);",
+        "ifback{crate::kernel_core::init::framebuffer::end_surrender();}drop(claims);",
+        "iffb||back{crate::hardware::broker::bootfb::say(false);}",
     ];
     assert_eq!(flat_body(GONE, "fn remove("), remove.concat());
     let callers: Vec<String> = every_file()

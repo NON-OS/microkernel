@@ -52,6 +52,9 @@ mod sibling;
 mod start_sets;
 mod starts;
 mod steps;
+#[path = "../../../../src/hardware/broker/claim/surrender_rule.rs"]
+mod surrender_rule;
+mod surrender_tests;
 mod take_back;
 mod take_order;
 mod taker;
