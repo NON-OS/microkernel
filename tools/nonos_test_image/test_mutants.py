@@ -18,13 +18,17 @@
 rows.py, walk.py, the stamp, the pinned store sizes or the region of its packs,
 must fail the suite; the unmutated copy must pass, and a mutant
 that no longer applies exactly once fails too, so none rots into testing
-nothing."""
+nothing. The mutants run side by side, each worker in a copy of its own
+(NONOS_MUTANT_JOBS, else one per processor)."""
 
 import json
+import os
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -47,6 +51,7 @@ LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need"
           "tools/nonos_kernel_replay", "tools/nonos_image_twice", "src/memory/heap")
 # Folders some files of which are copied: the rest of each is linked.
 REST = ("tools/nonos_seal",)
+JOBS = max(1, int(os.environ.get("NONOS_MUTANT_JOBS", os.cpu_count() or 1)))
 
 
 def suite(tree: Path) -> int:
@@ -60,33 +65,55 @@ def suite(tree: Path) -> int:
         return 1
 
 
+def copy_tree(tree: Path) -> Path:
+    """A copy of what the suite reads, at `tree`."""
+    for rel in COPY:
+        (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, tree / rel)
+    for rel in LINKED:
+        (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tree / rel).symlink_to(ROOT / rel, target_is_directory=True)
+    for folder in REST:
+        for p in (ROOT / folder).iterdir():
+            if not (tree / folder / p.name).exists():
+                (tree / folder / p.name).symlink_to(p, target_is_directory=p.is_dir())
+    return tree
+
+
+def run_mutants(tree: Path, todo: "queue.Queue", stale: list, survivors: list) -> None:
+    """Take mutants from `todo` until none are left, each applied to `tree`,
+    the suite run, and the file put back."""
+    while True:
+        try:
+            m = todo.get_nowait()
+        except queue.Empty:
+            return
+        path = tree / m["file"]
+        text = path.read_text()
+        if text.count(m["old"]) != 1:
+            stale.append(m["name"])
+            continue
+        path.write_text(text.replace(m["old"], m["new"]))
+        if suite(tree) == 0:
+            survivors.append(m["name"])
+        path.write_text(text)
+
+
 class Mutants(unittest.TestCase):
     def test_each_mutant_applies_once_and_the_suite_kills_it(self):
         with tempfile.TemporaryDirectory() as d:
-            tree = Path(d)
-            for rel in COPY:
-                (tree / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ROOT / rel, tree / rel)
-            for rel in LINKED:
-                (tree / rel).parent.mkdir(parents=True, exist_ok=True)
-                (tree / rel).symlink_to(ROOT / rel, target_is_directory=True)
-            for folder in REST:
-                for p in (ROOT / folder).iterdir():
-                    if not (tree / folder / p.name).exists():
-                        (tree / folder / p.name).symlink_to(p, target_is_directory=p.is_dir())
-            self.assertEqual(suite(tree), 0, "the unmutated copy fails")
-            stale, survivors = [], []
+            trees = [copy_tree(Path(d) / str(i)) for i in range(min(JOBS, len(MUTANTS)))]
+            self.assertEqual(suite(trees[0]), 0, "the unmutated copy fails")
+            todo: queue.Queue = queue.Queue()
             for m in MUTANTS:
-                path = tree / m["file"]
-                text = path.read_text()
-                if text.count(m["old"]) != 1:
-                    stale.append(m["name"])
-                    continue
-                path.write_text(text.replace(m["old"], m["new"]))
-                survivors += [m["name"]] if suite(tree) == 0 else []
-                path.write_text(text)
-            self.assertEqual((stale, survivors), ([], []), "(no longer apply once, survive)")
-
+                todo.put(m)
+            stale, survivors = [], []
+            workers = [threading.Thread(target=run_mutants, args=(t, todo, stale, survivors)) for t in trees]
+            for w in workers:
+                w.start()
+            for w in workers:
+                w.join()
+            self.assertEqual((sorted(stale), sorted(survivors)), ([], []), "(no longer apply once, survive)")
 
 if __name__ == "__main__":
     unittest.main()
