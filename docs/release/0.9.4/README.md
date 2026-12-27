@@ -30,7 +30,8 @@ built, and written and reviewed. None of them is passed.
 The carrier board is outside 0.9.4.
 
 The steps from a green main to the publish, each with its command or who
-does it, are in [the release checklist](release-checklist.md).
+does it, are in [the release checklist](release-checklist.md), and what a
+rehearsal of the seal found is in [the rehearsal of the seal](release-rehearsal.md).
 Every row still waiting for a booted run is in
 [what still needs a booted run](booted-run-list.md).
 What the browser, the name service and Wi-Fi send and keep, each line with

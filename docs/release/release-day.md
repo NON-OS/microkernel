@@ -31,6 +31,23 @@ flowchart LR
     signer -->|"nix run .#seal -- --release"| seal["the seal"]
 ```
 
+## The rehearsal
+
+```
+tools/nonos-release-rehearsal [--version V] [--profile P] [--no-image] [--pcr4 FAMILY:BOOT:HEX ...] [--keep]
+```
+
+Where the dry run judges each step, the rehearsal does them: in a clone of `HEAD` made outside the
+checkout, with throwaway keys made there by the scripts CI makes its keys with, it commits the
+version, publishes a throwaway trust anchor, writes the ceiling, runs preflight and the dry run,
+then `nix run .#seal -- --release`, answering each stop as the release signer would, and checks
+what the seal made as a user and the production lane check it
+([`rehearsal.py`](../../tools/nonos_seal/rehearsal.py "HOST")). Each step prints its result, and the
+run ends by removing the clone and failing if the checkout's `git status` changed. Without `--pcr4`
+the floor approvals cover a stand-in PCR 4, and the run says so: that value comes only from booting
+the loader on each family. What it found for 0.9.4 is in
+[the rehearsal of the 0.9.4 seal](0.9.4/release-rehearsal.md).
+
 ## The steps
 
 Each step names the seal code that runs it; the dry run checks what that code needs.
@@ -39,7 +56,8 @@ Each step names the seal code that runs it; the dry run checks what that code ne
    `nonos-data/trust`, `nonos-data/market` and `nonos-data/models`
    ([`preflight.py`](../../tools/nonos_seal/preflight.py "preflight")). Commit or set aside the rest.
 2. **The version named.** `VERSION` names the release, and its notes are under `docs/release/`.
-   The release signer seals the commit that sets both.
+   The release signer seals the commit that sets both. Every capsule build reads `VERSION`, so
+   this commit comes before any enrollment, and every capsule is enrolled again after it.
 3. **A release profile.** The profile uses a release loader, never `dev-qemu`
    ([`__main__.py`](../../tools/nonos_seal/__main__.py "development loader")): standard, hardened,
    airgapped, qemu, core or server.
@@ -61,14 +79,18 @@ Each step names the seal code that runs it; the dry run checks what that code ne
    Ed25519 seed and ML-DSA-65 key pair, the Ed25519 and ML-DSA-65 seeds of the trust anchor, the
    enrollment key, the device policy P-256 key, the marketplace operator seed, the seed pair of each
    publisher, and for a production loader the Secure Boot db key and certificate. The seal reads a
-   private key only by handing its path to the tool that signs with it.
+   private key only by handing its path to the tool that signs with it. The kernel seed is read at
+   the path the environment variable `SIGNING_KEY` names, and without it at the default of
+   [`keys.py`](../../tools/nonos_seal/keys.py "SIGNING_KEY"), under the loader's `keys` directory.
 9. **The trust anchor signs with both keys.** `capsule-sign` signs the certificate of each capsule with
    the Ed25519 and ML-DSA-65 seeds of the trust anchor ([`capsules.py`](../../tools/nonos_seal/capsules.py "sign")).
    The dry run makes a policy of a throwaway anchor, signs a certificate with it and verifies the
    certificate against the policy.
 10. **A trust set for each capsule signed.** Each capsule the profile ships has the public keys of its
     publisher under `nonos-data/trust/keys`. The capsules in `scripts/baselines/unsealed.txt`
-    get their first trust set from this seal.
+    get their first trust set from this seal; a capsule with no publisher keys yet gets them from
+    `capsule-sign keygen --alg ed25519|mldsa65 --out .keys/<prefix>_publisher_<alg>`, its `.pub`
+    moved to `nonos-data/trust/keys`, as `nonos-ci/scratch-trust-bootstrap.sh` does.
 11. **The boot aggregate root signed for release.** Every release profile builds its kernel with
     `nonos-boot-aggregate`. The seal writes the bytes to sign under `aggregate-root/` beside its
     work directory and stops until the two signatures are there; the release signer makes them with
@@ -95,6 +117,16 @@ Each step names the seal code that runs it; the dry run checks what that code ne
     compares them byte for byte ([`verify.py`](../../tools/nonos_seal/verify.py "reproduced")), so
     nix runs on the signing machine.
 
+## What the seal reads besides the keys
+
+The market phase of a release seal takes the pinned content of every source recipe of the Linux
+catalogue ([`ensure.py`](../../tools/nonos_linux_sources/ensure.py "ensure")): from the cache
+`NONOS_LINUX_SOURCES_CACHE` (`~/.cache/nonos/linux-sources` by default), the content branch, or
+upstream's release. For 0.9.4 the content branch is not published, the darkfi contents are made
+only by the builds the [darkfi page](../using/darkfi.md#where-this-comes-from) lists, and a recipe
+that resolves a Debian closure remakes its pinned content only while Kali's index gives the same
+closure. The release signer brings those contents in the cache, from the machine that pinned them.
+
 ## What the dry run does not judge
 
 - It signs a stand-in file, not the kernel the flake builds; the kernel, the loader and the
@@ -109,4 +141,5 @@ with a shell that answers for the tools: a tree ready in every step passes, the 
 first missing step and with `--keep-going` lists them in order, each step says what is missing,
 and the throwaway keys go to the scratch directory, leaving the tree as it was. The mutants of
 `verification/host_mutants/release-dry-run.json` remove each rule in turn, and the test fails for
-each.
+each. `tools/nonos_dev_image_tests/test_release_rehearsal.py` runs the rehearsal with git real and
+every other tool answered, and `verification/host_mutants/release-rehearsal.json` holds its mutants.
