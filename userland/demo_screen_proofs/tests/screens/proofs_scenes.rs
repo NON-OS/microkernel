@@ -18,6 +18,9 @@
 //! and one for each way it can fall short.
 
 use attest_doc_proofs::tpm::{register_9, Machine};
+use nonos_boot_check::image::measure;
+use nonos_boot_check::Slot;
+use nonos_libc::boot_attest::AdmittedLoader;
 use nonos_libc::boot_attest::BootAttest;
 use nonos_libc::boot_facts::{FloorKeeper, KeyClass, RollbackRecord};
 use nonos_libc::scene::{admitted_loader, digest, set, Answer, Proc, Scene};
@@ -148,6 +151,42 @@ fn base() -> Scene {
 /// Every check of the boot passed and the TPM signed the list.
 pub fn verified() {
     set(base());
+}
+
+const KERNEL: &[u8] = include_bytes!("../../../../nonos-proof-verify/tests/fixture/kernel.image");
+const KERNEL_ROOT: &[u8; 32] =
+    include_bytes!("../../../../nonos-proof-verify/tests/fixture/kernel_root.bin");
+const KERNEL_TRAILER: &[u8] =
+    include_bytes!("../../../../nonos-proof-verify/tests/fixture/kernel.trailer");
+const LOADER: &[u8] = include_bytes!("../../../../nonos-boot-measure/src/tests/fixture/loader.efi");
+const LOADER_ROOT: &[u8; 32] =
+    include_bytes!("../../../../nonos-boot-measure/src/tests/fixture/root.bin");
+const LOADER_TRAILER: &[u8] =
+    include_bytes!("../../../../nonos-boot-measure/src/tests/fixture/trailer.bin");
+
+/// A boot whose kernel serves its real trailers: the enrolments of the
+/// verifier's and the gate's fixtures, each with its real STARK proof, so
+/// Check it yourself verifies real bytes.
+pub fn live() {
+    let mut s = base();
+    if let Some(status) = &mut s.status {
+        status.kernel_blake3 = measure(Slot::Kernel, KERNEL).expect("measured");
+    }
+    if let Some(kernel) = s.policy.as_mut().and_then(|p| p.kernel.as_mut()) {
+        kernel.root = *KERNEL_ROOT;
+    }
+    let measurement = measure(Slot::Loader, LOADER).expect("a PE");
+    s.loader =
+        Some(BootAttest::Measured(AdmittedLoader { measurement, root: *LOADER_ROOT, epoch: 1 }));
+    s.trailers = [Some(KERNEL_TRAILER), Some(LOADER_TRAILER)];
+    s.document = Ok(signed_live);
+    set(s);
+}
+
+/// The document of that boot: register 9 as its loader would leave it.
+fn signed_live(challenge: &[u8; 32]) -> Vec<u8> {
+    let kernel = measure(Slot::Kernel, KERNEL).expect("measured");
+    Machine::new(*challenge, attest_entries(), register_9(&kernel, KERNEL_ROOT)).document()
 }
 
 /// No TPM: the loader is known by its own word and nothing is signed.

@@ -91,10 +91,9 @@ pub fn clock() -> String {
 }
 
 thread_local! {
-    /// What the kernel serves Check it yourself: by default nothing, as to
-    /// a window without DeviceEnum.
+    /// What the kernel serves Check it yourself: by default no trailer.
     static SERVED: RefCell<Result<Vec<live::Inputs>, live::Missing>> =
-        const { RefCell::new(Err(live::Missing::Authority)) };
+        const { RefCell::new(Err(live::Missing::Served(nonos_boot_check::Slot::Kernel, -2))) };
 }
 
 /// What the kernel of this thread serves Check it yourself from now on.

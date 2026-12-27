@@ -37,6 +37,8 @@ mod machine_tests;
 #[cfg(test)]
 mod programs_tests;
 #[cfg(test)]
+mod proof_format_tests;
+#[cfg(test)]
 mod share_tests;
 #[cfg(test)]
 mod signed_tests;

@@ -27,7 +27,6 @@ pub mod boot_attest;
 pub mod boot_facts;
 mod calls;
 mod dev;
-mod install_source;
 mod jobs;
 mod machine;
 mod objects;
@@ -67,7 +66,6 @@ pub use dev::{
     mk_dev_grant_confirm, mk_dev_grant_request, mk_local_sign, mk_local_sign_len, DEV_TAG_LEN,
 };
 pub use handoff::{Handoff, Look};
-pub use install_source::*;
 pub use jobs::*;
 pub use machine::{mk_boot_census, show, CENSUS, OWN_PID};
 pub use objects::*;

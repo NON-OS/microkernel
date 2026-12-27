@@ -59,8 +59,27 @@ fn the_three_answers_draw_for_each_kind_of_boot() {
     }
 }
 
-/// Check it yourself on this kernel, which serves this window no proof
-/// bytes: what is missing, the smallest safe way, and the commands.
+/// Check it yourself on a boot that serves its real trailers: V verifies
+/// both, X refuses both changed copies.
+#[test]
+fn check_it_yourself_verifies_a_real_boot_and_refuses_a_changed_byte() {
+    let _alone = super::frame::alone();
+    for (w, h) in [(1280, 800), (2560, 1600)] {
+        scenes::live();
+        let mut app = opened(w, h);
+        let shot = shoot(&mut app, w, h);
+        save(&format!("proofs-live-board-{w}x{h}"), &shot.pixels, shot.at.width);
+        press(&mut app, &[u32::from(b'v')]);
+        let shot = shoot(&mut app, w, h);
+        save(&format!("proofs-live-verified-{w}x{h}"), &shot.pixels, shot.at.width);
+        press(&mut app, &[u32::from(b'x')]);
+        let shot = shoot(&mut app, w, h);
+        save(&format!("proofs-live-changed-{w}x{h}"), &shot.pixels, shot.at.width);
+    }
+}
+
+/// Check it yourself on a kernel that serves no trailer: what is missing,
+/// and the commands for another computer.
 #[test]
 fn check_it_yourself_draws_what_is_missing() {
     let _alone = super::frame::alone();

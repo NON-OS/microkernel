@@ -41,10 +41,11 @@ services:
   chosen route and the last report of its transport, and the clipboard for `C`;
   a lookup of `driver.virtio_gpu0` (no call) tells System which present path is
   live. `MkTimeMillis` and `MkTimeMonotonic` give the clock and uptime.
-- `V`, Check it yourself, would read `kernel.bin`, the loader and its trailer
-  through `MkInstallSource` and verify them with the gates' own check
-  (`nonos-boot-check`). The kernel serves those to a holder of DeviceEnum, which
-  this mask lacks, so the window says what is missing and makes no call
+- `MkBootFacts` with selectors 1 and 2 serves the kernel's and the loader's
+  proof trailers, under the AttestRead this window holds. `V`, Check it
+  yourself, verifies them with the gates' own check (`nonos-boot-check`)
+  over the statement built from the records above, and `X` does the same on a
+  copy with one byte changed
   ([`src/about/data/proofs/read/live.rs`](../src/about/data/proofs/read/live.rs)).
 
 ## Authority

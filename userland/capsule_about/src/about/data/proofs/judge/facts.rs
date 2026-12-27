@@ -181,6 +181,9 @@ pub struct Facts {
     pub live: Option<Vec<Live>>,
     /// Milliseconds since the kernel started, to tell how old a document is.
     pub now_ms: Option<u64>,
+    /// The format the kernel's proof names in its header, 8 or 7, read from
+    /// the trailer the kernel serves; `None` when it served none.
+    pub format: Option<u8>,
 }
 
 impl Facts {

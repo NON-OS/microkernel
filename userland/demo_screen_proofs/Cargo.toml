@@ -92,6 +92,8 @@ tools_2048 = { package = "tools-2048", path = "../upstream-src/tools-2048" }
 [dev-dependencies]
 # The TPM that signs the documents the Proofs screens are drawn with.
 attest_doc_proofs = { path = "../attest_doc_proofs" }
+# A real kernel enrolment (tests/fixture), for the boot Check it yourself runs.
+nonos-proof-verify = { path = "../../nonos-proof-verify" }
 
 [features]
 # The terminal self-test build; never on here.
