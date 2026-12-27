@@ -94,8 +94,16 @@ pub fn read_done(state: &mut State, body: &str) {
                     crate::wallet::history::arrived(state, &a.body);
                 }
             }
+            /* Read for a transfer proved again: the proof, not the payouts,
+             * which the next reading asks for. */
+            if let Some(form) = state.shield_ui.again_reading.take() {
+                return super::pool_spend::read_again(state, form);
+            }
             super::pool_claim::read(state);
         }
-        Err(why) => state.shield_ui.failure = Some(String::from(why)),
+        Err(why) => {
+            state.shield_ui.again_reading = None;
+            state.shield_ui.failure = Some(String::from(why));
+        }
     }
 }

@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The presses of Notes, the home of the depth 26 pool (side/notes.rs):
-//! insert what waits in the queue, or read the pool again.
+//! prove again a transfer that reverted, insert what waits in the queue, or
+//! read the pool again.
 
 use nonos_app_skeleton::EventOutcome;
 
@@ -31,6 +32,7 @@ pub fn footer(state: &mut State, n: u8) -> EventOutcome {
     state.shield_ui.failure = None;
     state.shield_ui.news = None;
     match n {
+        0 if state.shield_ui.again.is_some() => crate::wallet::shield::pool_spend::again(state),
         0 if pending(state) => crate::wallet::shield::pool_spend::insert(state),
         0 => return EventOutcome::Idle,
         _ => crate::wallet::shield::pool_open::ensure(state),

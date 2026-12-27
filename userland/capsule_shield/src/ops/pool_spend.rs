@@ -62,7 +62,7 @@ fn planned(session: &Session, f: &[&str]) -> Result<(Built, Option<Gas>), String
 /// planned and while its call is written: a lock during the proof ends the
 /// job with no call.
 pub fn pool_spend(f: &[&str]) -> Answer {
-    let (built, gas) = with(|session| {
+    let (built, gas, own) = with(|session| {
         if session.held().is_empty() {
             return refuse(NOTHING_HELD);
         }
@@ -70,7 +70,8 @@ pub fn pool_spend(f: &[&str]) -> Answer {
         let mut node = Node::of(pool.chain_id)?;
         super::pool_pin::guard(&mut node, &pool)?;
         super::pool_anchor::held_or_forget(&mut node, session)?;
-        planned(session, f)
+        let own = session.inserts_own();
+        planned(session, f).map(|(built, gas)| (built, gas, own))
     })?;
     let relay = gas.and_then(|g| g.relay()).unwrap_or(0);
     // The account that sends the call: the sender of a settle, the
@@ -94,6 +95,11 @@ pub fn pool_spend(f: &[&str]) -> Answer {
     v.put("kind", f.first().copied().unwrap_or(""))
         .put("proof_bytes", &proved.proof.len().to_string())
         .put("relay", &relay.to_string());
+    // What an insert does for this account: its payments it puts in the
+    // tree, and those it leaves waiting for the next.
+    if f.first() == Some(&"insert") {
+        v.put("mine", &own.0.to_string()).put("left", &own.1.to_string());
+    }
     keep(&mut v, vec![call])?;
     Ok(v)
 }

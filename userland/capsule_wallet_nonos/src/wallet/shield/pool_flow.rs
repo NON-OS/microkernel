@@ -41,7 +41,7 @@ pub fn deposit(state: &mut State) {
         Err(why) => return ui.failure = Some(String::from(why)),
     };
     let asset = super::pool_call::contract(ui.asset);
-    ui.flow = Default::default();
+    (ui.flow, ui.again) = (Default::default(), None);
     (ui.flow.asset, ui.flow.units, ui.flow.base) = (asset, units, base);
     super::job::start(state, OP_POOL_DEPOSIT, &[&hex(&asset), &format!("{units}")]);
 }
@@ -107,7 +107,10 @@ pub fn landed(state: &mut State, ok: bool) {
             state.shield_ui.news = state.shield_ui.failure.take();
             return super::pool_open::read(state);
         }
-        return fail(state, "The transaction reverted, so nothing moved.");
+        let kind = state.shield_ui.flow.kind;
+        fail(state, super::pool_again::reverted(kind));
+        state.shield_ui.again = super::pool_again::again_on(kind);
+        return;
     }
     if at + 1 < calls {
         state.shield_ui.flow.at = at + 1;
@@ -124,7 +127,7 @@ pub fn landed(state: &mut State, ok: bool) {
             super::pool_claim::READING
         }
         Kind::Claim => super::pool_claim::PAID,
-        Kind::Insert => "Inserted. What was pending can be spent now.",
+        Kind::Insert => super::pool_again::inserted_said(state.shield_ui.flow.inserted),
     };
     state.shield_ui.flow = Default::default();
     state.shield_ui.amount.clear();

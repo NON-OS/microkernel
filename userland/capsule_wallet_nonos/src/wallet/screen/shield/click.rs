@@ -36,7 +36,7 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
     match press {
         Press::Back => return back(state),
         Press::Dismiss if state.failure.is_some() => state.failure = None,
-        Press::Dismiss if ui.failure.is_some() => ui.failure = None,
+        Press::Dismiss if ui.failure.is_some() => (ui.failure, ui.again) = (None, None),
         Press::Dismiss => ui.absent_hidden = true,
         Press::Go(screen) => {
             ui.screen = screen;
@@ -47,6 +47,7 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
             ui.payee.to_meter = false;
             ui.payee.to_deposit = None;
             ui.failure = None;
+            ui.again = None;
             state.scroll = 0;
         }
         Press::Asset(a) if a != ui.asset => {

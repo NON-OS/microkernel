@@ -81,6 +81,10 @@ pub struct ShieldUi {
     pub pool_address: Option<Result<crate::wallet::shield::pool_reply::PoolAddress, &'static str>>,
     /* The deposit under way on that pool (`shield_ui_pool`). */
     pub flow: PoolFlow,
+    /* The form a transfer that reverted is proved again from, offered on
+     * Notes, and the same once its reading of the pool is under way. */
+    pub again: Option<u8>,
+    pub again_reading: Option<u8>,
     /* How the service has been answering (`shield_ui_parts`). */
     pub link: super::shield_ui_parts::ServiceLink,
 }

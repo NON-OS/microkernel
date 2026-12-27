@@ -73,8 +73,9 @@ impl Session {
         self.built(asset, Action::Send { to, units }, 0, sender)
     }
 
-    /// A transfer that moves no value and inserts pending notes into the
-    /// tree, the own ones first: after it they can be spent.
+    /// A transfer that moves no value and inserts the oldest pending notes
+    /// of every wallet into the tree (Session::inserts_own): after it those
+    /// of this wallet among them can be spent.
     pub fn insert(&self, asset: &Asset, sender: [u8; 20]) -> Result<Built, Stop> {
         self.built(asset, Action::Insert, 0, sender)
     }

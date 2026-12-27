@@ -63,6 +63,15 @@ impl Session {
         self.pool
     }
 
+    /// The payments of this account the next insert puts in the tree, and
+    /// those it leaves waiting: an insert takes the oldest waiting of every
+    /// wallet (shielded_pool_core::transfer::cover), not this wallet's first.
+    pub fn inserts_own(&self) -> (u32, u32) {
+        let cover = shielded_pool_core::transfer::cover(&self.view);
+        let own = self.view.queued().iter().map(|(i, _)| cover.contains(i));
+        own.fold((0, 0), |(i, l), inserted| if inserted { (i + 1, l) } else { (i, l + 1) })
+    }
+
     /// The most units of `asset` one payment or withdrawal can move now: a
     /// transfer spends one note of a token, or one or two of ETH, already in
     /// the tree (shielded_pool_core::transfer::plan), however many it holds.
