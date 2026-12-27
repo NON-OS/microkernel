@@ -62,8 +62,9 @@ pub fn run(cands: &[Found]) -> Result<Driver, &'static str> {
     // Last resort so a single-controller box still works, with the declared
     // addresses that may sit on it, and only those, in reach.
     for dev in cands {
-        if let Ok(driver) = bring_up_one(*dev, standard_mode(dev, targets)) {
-            driver.reach.set(declared(dev, targets));
+        if let Ok(mut driver) = bring_up_one(*dev, standard_mode(dev, targets)) {
+            driver.fallback = declared(dev, targets);
+            driver.reach.set(driver.fallback);
             return Ok(driver);
         }
     }

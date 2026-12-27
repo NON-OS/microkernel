@@ -18,6 +18,7 @@ mod flags;
 mod named;
 mod narrow;
 mod reach;
+mod refuse;
 mod result_empty;
 mod result_wipe;
 mod transfer_error;

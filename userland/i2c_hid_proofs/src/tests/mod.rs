@@ -40,6 +40,7 @@ mod gesture_held_tests;
 mod gesture_multi_tests;
 mod gesture_tests;
 mod gesture_two_tap_tests;
+mod given_back_tests;
 mod hostile_desc_tests;
 mod hostile_gen;
 mod hostile_tests;

@@ -14,6 +14,7 @@ status word, and every multi-byte integer is little-endian.
 | `OP_TRANSFER` | address in reach, write bytes, read length | status, abort source, read bytes |
 | `OP_PROBE` | 7-bit address in reach | present / absent |
 | `OP_ACPI_HID` | none | a touchpad in reach, the next on each ask, the one setup bound first: I2C address, HID descriptor register, GPIO pin and HID_INFO bits; empty when nothing is in reach |
+| `OP_REFUSE_HID` | 7-bit address in reach | none: the client will not drive that device; it leaves the reach for the session, and the reach falls back to the devices declared on the controller that are left |
 | `OP_GPIO_DOORBELL` | none | `present u32, rang u32`: whether driver.gpio0 answers for the interrupt line of the touchpad, and whether it rang since the last look; not present once the bound pad is out of reach |
 
 The doorbell does not claim or map the GPIO controller: `driver.gpio0` owns it,

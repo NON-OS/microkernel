@@ -20,7 +20,10 @@
 //! the USB-PD controller, the fuel gauge, an SPD EEPROM or an I2C TPM that
 //! share the bus. The reach is set at the bind, holds as many addresses as
 //! setup keeps firmware candidates, each with the HID descriptor register
-//! its declaration names, and after that only narrows (narrow.rs).
+//! its declaration names, and after that narrows (narrow.rs); a device the
+//! client refuses leaves it for good, and the reach falls back to the
+//! devices declared on the controller that are left (refuse.rs), never to
+//! any other.
 
 use crate::discover::MAX_TARGETS;
 
@@ -60,5 +63,10 @@ impl Reach {
 
     pub(super) fn addrs(&self) -> &[u8] {
         self.addrs.get(..self.len).unwrap_or(&[])
+    }
+
+    /// Each address with its register, in order.
+    pub(super) fn pairs(&self) -> impl Iterator<Item = (u8, u16)> + '_ {
+        self.addrs().iter().copied().zip(self.regs.iter().copied())
     }
 }

@@ -38,6 +38,12 @@ pub struct Driver {
     /// The addresses a client's transfer may reach (setup/sequence/settle.rs);
     /// it narrows once the pad has answered (transaction/types/narrow.rs).
     pub reach: Cell<Reach>,
+    /// What the reach falls back to once the client refuses the device it
+    /// narrowed to: the devices declared on this controller at the bind,
+    /// never more (setup/sequence/settle.rs).
+    pub fallback: Reach,
+    /// The devices the client refused: out of reach for the session.
+    pub refused: Cell<Reach>,
     /// How many times OP_ACPI_HID was asked: each ask names the next address
     /// in reach (transaction/types/named.rs).
     pub acpi_hid_asks: Cell<usize>,

@@ -35,6 +35,8 @@ mod mmio_tests;
 mod narrow_tests;
 #[path = "reach_tests.rs"]
 mod reach_tests;
+#[path = "refuse_tests.rs"]
+mod refuse_tests;
 #[path = "regs_tests.rs"]
 mod regs_tests;
 #[path = "request_refusal_tests.rs"]
