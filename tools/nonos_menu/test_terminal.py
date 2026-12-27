@@ -46,7 +46,11 @@ def menu():
         return 130
     return 0
 say = lambda *words: os.write(1, (" ".join(map(str, words)) + "\\n").encode())      # whole, beside the menu
-mode = lambda: termios.tcgetattr(0)
+PENDIN = 0x20000000 if sys.platform == "darwin" else 0      # set by the kernel on the way out of raw mode, not a setting
+def mode():
+    a = termios.tcgetattr(0)
+    a[3] &= ~PENDIN
+    return a
 before = mode()
 signal.signal(signal.SIGTSTP, signal.SIG_DFL)      # a shell without job control hands it down ignored
 signal.signal(signal.SIGTTOU, signal.SIG_IGN)
