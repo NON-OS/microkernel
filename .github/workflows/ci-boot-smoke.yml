@@ -5,8 +5,8 @@ name: ci-boot-smoke
 # throwaway keys made for this run, boot it headless with a software TPM,
 # and require the boot to reach the desktop services and the kernel to admit
 # the loader it was measured with; then walk first-boot setup by keys to the
-# desktop and the Terminal, power off, and boot again to the login. The release seal of the same profile runs
-# too, and must refuse to write media without the owner's floor.approval
+# desktop and the Terminal, power off, and boot again into setup, as Amnesic
+# keeps nothing. The release seal of the same profile runs too, and must refuse to write media without the owner's floor.approval
 # (tools/nonos_seal/floor_gate.py). The breadth lives in ci-boot-matrix.yml,
 # which is scheduled and does not gate.
 #
@@ -173,14 +173,14 @@ jobs:
       # has said its line, so a screen that takes no key stops the walk; the
       # desktop opened from its lock screen, one command in the Terminal and
       # Power Off from the desktop, held off by QEMU. Then the stick that boot
-      # left, booted again on the same TPM, comes past setup to the login and
-      # opens to the passphrase setup kept (tools/nonos-boot-walk). The stick
+      # left, booted again on the same TPM, runs setup again and shows no
+      # desktop, as Amnesic keeps nothing (tools/nonos-boot-walk). The stick
       # the USB boot left goes first, so the disk holds the image and one stick
       # as it did for the boots above. Without KVM every wait of the walk is
       # three times as long, as the boots above have three times the deadline,
       # and so is its limit; a walk that stops says in stuck.txt the step, the
       # screen, the last key and the last serial line.
-      - name: Walk setup by keys, power off, and boot again to the login
+      - name: Walk setup by keys, power off, and boot again into setup
         timeout-minutes: ${{ env.BOOT_TIMEOUT == '900' && 270 || 90 }}
         run: |
           set -euo pipefail

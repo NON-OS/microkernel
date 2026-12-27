@@ -35,7 +35,7 @@ def walked(first):
     return end
 
 
-def verdicts(first, off, login):
+def verdicts(first, off, again):
     """[(what, held)] for the first boot's log, whether QEMU held the machine
     powered off after it, and the second boot's log."""
     review = walked(first)
@@ -43,6 +43,7 @@ def verdicts(first, off, login):
     ran = at(first, COMMAND, open_)
     asked = at(first, ASKED, ran)
     left = at(first, LEFT, asked)
+    second = at(again, "[SETUP] screen 2 of 14", at(again, "[SETUP] screen 1 of 14"))
     return [
         ("setup walked by keys through every screen to its review", review >= 0),
         ("the desktop opened from its lock screen after setup", open_ >= 0),
@@ -50,9 +51,8 @@ def verdicts(first, off, login):
         ("the Power key asked to power off after it", asked >= 0),
         ("power off went through the leave phase after it", left >= 0),
         ("the machine powered itself off", bool(off)),
-        ("the second boot went past setup", "[SETUP] screen 1 of 14" not in login),
-        ("the second boot came to the login", LOCKED in login),
-        ("the login opened to the passphrase setup kept", at(login, UNLOCKED, login.find(LOCKED)) >= 0),
+        ("the second boot ran setup again, on its second screen by a key", second >= 0),
+        ("the second boot opened no desktop kept from the first", bool(again) and LOCKED not in again),
     ]
 
 

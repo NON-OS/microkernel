@@ -10,8 +10,8 @@ The first boot walks first-boot setup to the desktop, opens it from its lock
 screen (nonos_boot_walk/first.steps), runs one command in the Terminal, at most
 four times until its line comes (terminal.steps), and powers off from the
 desktop's Power key (off.steps); the second boots the stick the first left, on
-the same TPM, to the login, and opens it with the passphrase setup kept
-(login.steps). Without KVM every wait is three times as long. A walk that
+the same TPM, where setup must come up again, as the first boot was Amnesic
+and keeps nothing (again.steps). Without KVM every wait is three times as long. A walk that
 stops says in DIR/<boot>/stuck.txt the step, the screen, the last key and the
 last serial line. Both boots are headless with a software TPM and no
 network, in a state folder of their own under DIR. It exits 0 only when every
@@ -35,9 +35,9 @@ def main():
     a = ap.parse_args()
     if not a.image.is_file():
         sys.exit(f"nonos-boot-walk: no image at {a.image}")
-    first, off, login = walk.both(a.image.resolve(), a.out.resolve())
+    first, off, again = walk.both(a.image.resolve(), a.out.resolve())
     ok = True
-    for what, held in verdict.verdicts(first, off, login):
+    for what, held in verdict.verdicts(first, off, again):
         print(f"nonos-boot-walk: {'ok  ' if held else 'FAIL'} {what}", flush=True)
         ok = ok and held
     return 0 if ok else 1

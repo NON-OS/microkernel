@@ -1,0 +1,8 @@
+# The second boot of tools/nonos-boot-walk: the stick the first boot left, on
+# the same machine and TPM. The first boot was Amnesic, so nothing of it is
+# kept and setup comes up again on its first screen, held by the keyboard.
+until:[SETUP-WIZARD] capsule spawned:1800
+then:[SETUP] keyboard held:1800
+key:ret
+then:[SETUP] screen 2 of 14: time zone:300
+shot:again
