@@ -137,7 +137,7 @@ def boot_of(name, cores, all_items=None):
         blocks, absent = item_blocks(name, all_items)
         return Boot(live, (made_of("setup.steps", "console.steps"), *blocks), f"{name}/state", True, absent=absent)
     if name == "install":
-        return Boot(("--stick", "--install-target", *net), (made_of("menu.steps", "setup.steps", "installer.steps"),),
+        return Boot(("--stick", "--install-target", *net), (made_of("install-setup.steps", "installer.steps"),),
                     "disk", True)
     if name == "installed":
         return Boot(off, (made_of("console.steps", "write.steps"), made_of("off.steps")), "disk", False, True,

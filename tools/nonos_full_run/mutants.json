@@ -172,5 +172,17 @@
   "file": "tools/nonos_full_run/stages.py",
   "old": "    if not 1024 <= lo <= hi <= 65535:",
   "new": "    if False:"
+ },
+ {
+  "name": "install-setup-takes-default-mode",
+  "file": "tools/nonos_full_run/install-setup.steps",
+  "old": "key:end\n",
+  "new": ""
+ },
+ {
+  "name": "install-boot-walks-desktop-setup",
+  "file": "tools/nonos_full_run/stages.py",
+  "old": "made_of(\"install-setup.steps\", \"installer.steps\")",
+  "new": "made_of(\"setup.steps\", \"installer.steps\")"
  }
 ]
