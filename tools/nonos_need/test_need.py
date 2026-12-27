@@ -269,7 +269,12 @@ class Machine(unittest.TestCase):
             r = self.run_need("full", d, NIX=f"{sys.executable} -c pass", NONOS_MIN_FREE_GB="0", PATH=path)
             self.assertEqual(r.returncode, 0, r.stdout)
             r = self.run_need("full", d, NIX=f"{sys.executable} -c pass", NONOS_MIN_FREE_GB="999999999", PATH=path)
-            self.assertIn("make full fills up to 999999999 GB\nmake full: NONOS_MIN_FREE_GB=0", r.stdout)
+            # A note of this machine's memory may stand between the two.
+            lines = r.stdout.splitlines()
+            disk = [i for i, l in enumerate(lines) if l.endswith("make full fills up to 999999999 GB")]
+            self.assertEqual(len(disk), 1, r.stdout)
+            self.assertEqual(lines[-1], "make full: NONOS_MIN_FREE_GB=0 starts it all the same", r.stdout)
+            self.assertLess(disk[0], len(lines) - 1)
             self.assertEqual(r.returncode, 2)
 
     def test_a_checkout_is_what_git_answers_for(self):
