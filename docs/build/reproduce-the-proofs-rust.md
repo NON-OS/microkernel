@@ -16,7 +16,7 @@ cd verification/verus
 verus --crate-type=lib src/lib.rs
 ```
 
-The Verus crate mounts no kernel file. It restates the bit operations in its own specifications, so a kernel change does not reach it; `verification/README.md` says so ([verification/README.md](../../verification/README.md#L52 "kernel file")). The pins are those of the workflow ([`.github/workflows/verify.yml:146`](../../.github/workflows/verify.yml#L146 "VERUS_VERSION")).
+The Verus crate mounts no kernel file. It restates the bit operations in its own specifications, so a kernel change does not reach it; `verification/README.md` says so ([verification/README.md](../../verification/README.md#L52 "kernel file")). The pins are those of the workflow ([`.github/workflows/verify.yml:156`](../../.github/workflows/verify.yml#L156 "VERUS_VERSION")).
 
 ## 5. Kani
 
@@ -35,7 +35,7 @@ done
 ( cd nonos-bootloader/boot_proofs && cargo kani --output-format terse )
 ```
 
-The crate list is the matrix of the `proof-crates-kani` job ([`.github/workflows/verify.yml:156`](../../.github/workflows/verify.yml#L156 "proof-crates-kani")), and the Kani version its install step ([`.github/workflows/verify.yml:203`](../../.github/workflows/verify.yml#L203 "kani-verifier")).
+The crate list is the matrix of the `proof-crates-kani` job ([`.github/workflows/verify.yml:166`](../../.github/workflows/verify.yml#L166 "proof-crates-kani")), and the Kani version its install step ([`.github/workflows/verify.yml:213`](../../.github/workflows/verify.yml#L213 "kani-verifier")).
 
 ## 6. Host proof crates
 

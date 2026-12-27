@@ -43,14 +43,15 @@ jobs:
   # On macOS one job built for four hours, was cancelled at its limit and
   # never gave a verdict: the checks there are near ten hours of build on
   # one machine. As on Linux, shard 0 evaluates everything (`nix flake check
-  # --no-build`) and the checks build in shards, three because a run of ci
-  # holds two of the five macOS machines.
+  # --no-build`) and shows that each check is in exactly one shard, and the
+  # checks build in shards: the clang of cc-test, more than three hours on a
+  # macOS machine, on one alone, the rest near ninety minutes each.
   flake-check:
     name: nix flake checks (macos-aarch64, shard ${{ matrix.shard }})
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3, 4, 5, 6]
     runs-on: macos-latest
     timeout-minutes: 240
     steps:
@@ -66,10 +67,15 @@ jobs:
       - name: nix flake check --no-build
         if: matrix.shard == 0
         run: nix flake check -L --no-build
+      - name: every check in exactly one shard
+        if: matrix.shard == 0
+        env:
+          SHARDS: 7
+        run: bash nonos-ci/flake-shard.sh aarch64-darwin --cover
       - name: nix build
         env:
           SHARD: ${{ matrix.shard }}
-          SHARDS: 3
+          SHARDS: 7
         run: bash nonos-ci/flake-shard.sh aarch64-darwin
 
   # On Linux one job ran past 240 minutes and was cancelled, so main had no
@@ -93,6 +99,10 @@ jobs:
           cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
       - name: nix flake check --no-build
         run: nix flake check -L --no-build
+      - name: every check in exactly one shard
+        env:
+          SHARDS: 10
+        run: bash nonos-ci/flake-shard.sh x86_64-linux --cover
 
   flake-build:
     name: nix flake checks (linux-x86_64, shard ${{ matrix.shard }})
