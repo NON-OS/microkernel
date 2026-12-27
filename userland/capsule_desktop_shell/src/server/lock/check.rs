@@ -31,12 +31,14 @@ use crate::state::input_source_rule::Routed;
 use crate::state::lock::released::{is_locks, posted_ns, released_at};
 use crate::state::lock::route::{route, Locked, Seen};
 use crate::state::lock::unread::Act;
+use crate::state::lock::CAPS;
 use crate::state::lock::{Checked, Known};
 use crate::state::system_key::{system_key, SystemKey};
 use crate::state::Context;
 
 // The chord the lock drops is nonos_lock's, shared with the passphrase
 // prompt and setup; its bits are the skeleton's.
+const _: () = assert!(CAPS == nonos_app_skeleton::MOD_CAPS);
 const _: () = assert!(
     nonos_lock::rules::CHORD
         == nonos_app_skeleton::MOD_CTRL
@@ -64,6 +66,11 @@ pub fn filter(ctx: &mut Context, by: Routed, kind: u16, buf: &[u8]) -> Option<bo
 fn locked(ctx: &mut Context, by: Routed, kind: u16, buf: &[u8]) {
     let code = read_u32(buf, 12).unwrap_or(0);
     let flags = read_u16(buf, 10).unwrap_or(0);
+    if kind == INPUT_KIND_KEY_DOWN && ctx.lock.caps != (flags & CAPS != 0) {
+        // Said, or no longer, under the field at once.
+        ctx.lock.caps = flags & CAPS != 0;
+        super::band::show(ctx);
+    }
     let seen = match kind {
         INPUT_KIND_KEY_DOWN => Seen::Key {
             power: system_key(code) == Some(SystemKey::Power),

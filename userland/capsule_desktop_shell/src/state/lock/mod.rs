@@ -38,6 +38,15 @@ pub use screen::{Asked, Checked, LockScreen, Note, Phase};
 pub use veil::{Mark, Picture};
 pub use verifier::{Known, Verifier};
 
+/// The Caps Lock bit of an input event's modifiers (app_skeleton's MOD_CAPS).
+pub const CAPS: u16 = 1 << 4;
+
+/// What the screen says of Caps Lock, when nothing else is said under the
+/// field: a passphrase typed with it on is typed wrong.
+pub fn caps_note(caps: bool, said: &str) -> Option<&'static str> {
+    (caps && said.is_empty()).then_some(words::CAPS_ON)
+}
+
 /// Everything the shell holds for the lock.
 #[derive(Default)]
 pub struct Lock {
@@ -63,6 +72,8 @@ pub struct Lock {
     /// How long the record has been waited for, and the buttons offered
     /// once it is past the deadline.
     pub unread: unread::Unread,
+    /// Caps Lock was on at the last key while locked: said under the field.
+    pub caps: bool,
     /// The screen is locked only because the disk has not said whether a
     /// passphrase is set; it opens when the disk says none is.
     pub held_for_disk: bool,

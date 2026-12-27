@@ -33,7 +33,7 @@ use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
 use crate::state::lock::geometry::{card, places};
 use crate::state::lock::unread::{buttons, Act};
 use crate::state::lock::veil::ground;
-use crate::state::lock::{words, Note, Phase};
+use crate::state::lock::{caps_note, words, Note, Phase};
 use crate::state::Context;
 use nonos_toolkit::theme::roles;
 
@@ -138,5 +138,8 @@ fn note_text(ctx: &Context) -> (String, u32) {
         let w = format!("{} {secs} {}", words::WAIT_BEFORE, words::SECONDS);
         return (if wrong.is_empty() { w } else { format!("{wrong}. {w}") }, warn);
     }
-    (wrong, warn)
+    match caps_note(ctx.lock.caps, &wrong) {
+        Some(caps) => (String::from(caps), warn),
+        None => (wrong, warn),
+    }
 }

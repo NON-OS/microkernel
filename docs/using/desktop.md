@@ -115,6 +115,7 @@ With a passphrase set, the desktop locks once the auto-lock time chosen in
 Settings (5 minutes unless changed, 0 for never) passes with no input from
 you. The lock screen shows the time, the date and the passphrase field over
 your wallpaper, dimmed, and nothing of a window, a notification or a menu.
+While Caps Lock is on and nothing else is said under the field, it says so.
 
 - Only your own input counts: a key, the pointer, a touch. Each starts the
   count again. Nothing an app does, output, sound or a job running, starts
@@ -157,7 +158,7 @@ These keys go to the desktop shell whatever window has focus:
 
 One more chord never reaches a window: `Ctrl+Alt+Space` cycles the keyboard layout inside the keyboard driver. See [Keyboard layouts](keyboard-layouts.md).
 
-The power key asks before it powers anything off, and asks the same over the locked screen, where the question then takes every key and press until it is answered ([`check.rs:69`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L69 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
+The power key asks before it powers anything off, and asks the same over the locked screen, where the question then takes every key and press until it is answered ([`check.rs:76`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L76 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
 
 The power button and the volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

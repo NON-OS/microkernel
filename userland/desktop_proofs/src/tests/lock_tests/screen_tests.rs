@@ -141,3 +141,17 @@ fn locking_again_keeps_what_was_said() {
     s.lock();
     assert_eq!(s.note(), Note::Wrong { failures: 1 });
 }
+
+#[test]
+fn caps_lock_on_is_said_under_the_field_only_when_nothing_else_is() {
+    use crate::shell_lock::{caps_note, words, CAPS};
+    assert_eq!(caps_note(true, ""), Some(words::CAPS_ON));
+    assert_eq!(caps_note(false, ""), None);
+    assert_eq!(caps_note(true, words::WRONG_ONE), None, "a wrong entry is said first");
+    assert_eq!(CAPS, 1 << 4);
+    let check = include_str!("../../../../capsule_desktop_shell/src/server/lock/check.rs");
+    let screen = include_str!("../../../../capsule_desktop_shell/src/render/lock/screen.rs");
+    assert!(check.contains("ctx.lock.caps = flags & CAPS != 0;"));
+    assert!(check.contains("const _: () = assert!(CAPS == nonos_app_skeleton::MOD_CAPS);"));
+    assert!(screen.contains("match caps_note(ctx.lock.caps, &wrong) {"));
+}
