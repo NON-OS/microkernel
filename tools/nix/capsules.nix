@@ -533,6 +533,10 @@ let
   libcxxPart =
     if builtins.match "std/[A-Za-z0-9._]+" libcxxTestPart != null then libcxxTestPart
     else throw "nonos.toml: [store] libcxx_test = \"${libcxxTestPart}\" is not one std/ directory of the libc++ tests";
+  # The nm and objcopy of a Mac read Mach-O alone; there LLVM's read the ELF
+  # objects of the cases (prepare-case-object.sh). Inline, so the script of
+  # a Linux build is the same text.
+  darwinCaseTools = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "\n      export NM=llvm-nm OBJCOPY=llvm-objcopy";
   # binutils gives the nm and objcopy that prepare-case-object.sh isolates
   # each case with; stdenvNoCC has neither.
   libcxxTest = pkgs.stdenvNoCC.mkDerivation {
@@ -546,7 +550,7 @@ let
       MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
       export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
       mkdir -p $TMPDIR/dl && ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
-      LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64
+      LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64${darwinCaseTools}
       TEST_CXX=$TMPDIR/cxx/nonos-c++ TEST_CC=$TMPDIR/musl/nonos-cc ONLY=${libcxxPart} \
         bash userland/nonos_libcxx/test/build-libcxx-test.sh $TMPDIR/cxx/src/libcxx $TMPDIR/lt
     '';

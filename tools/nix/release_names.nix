@@ -109,7 +109,19 @@ let
   # release-names-<slug>, so the shards of CI build them side by side. The
   # searches are the same, and every catalogue capsule is in exactly one check.
   fromUpstream = e: builtins.match "target/upstream-[^/]+/.*" e.prebuilt != null;
-  apart = builtins.filter fromUpstream capsules.catalogue;
+  # The upstream builds that run programs of an x86_64 Linux build machine on
+  # the way, so a Mac cannot make them; every Linux check still searches them.
+  linuxBuilt = {
+    perl-test = "miniperl and its host tools link a musl of the build machine, built on x86_64 alone (userland/nonos_lua/test/host-musl.sh)";
+    elixir-test = "Erlang's host tools link the same musl of the build machine (userland/nonos_lua/test/host-musl.sh)";
+    haskell-test = "the boot GHC is a static x86_64 Linux program, and GHC merges objects with GNU ld (userland/nonos_haskell/prepare.sh)";
+    java-test = "the boot JDK is a Linux build, run here with its loader set by autoPatchelf (tools/nix/java-test.nix)";
+    rustc-test = "the Rust bootstrap builds for an x86_64-unknown-linux-gnu build machine (userland/nonos_rustc/build.sh)";
+    ocaml-test = "the cross build compiles its own tools for the build machine with the target's -function-sections, which Mach-O has not";
+    r-test = "R and its libraries configure the build machine as Linux (userland/nonos_r/build.sh, libs.sh)";
+  };
+  builtHere = e: pkgs.stdenv.hostPlatform.isLinux || !(linuxBuilt ? ${e.slug});
+  apart = builtins.filter (e: fromUpstream e && builtHere e) capsules.catalogue;
   together = builtins.filter (e: !fromUpstream e) capsules.catalogue;
 in
 {
