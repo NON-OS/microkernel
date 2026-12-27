@@ -24,8 +24,8 @@ import sys
 
 from nonos_build_budget.line import Steps
 
-from . import (capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, needs,
-               release_set, signed_root, store_fit, sums, test_region, toolchains, verify)
+from . import (capsules, chain, dev_scope, floor_gate, go_std, go_tests, linux_proved, market, market_inputs,
+               media, needs, release_set, signed_root, store_fit, sums, test_region, toolchains, verify)
 from .enrolled import current_capsules
 from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
@@ -119,6 +119,7 @@ def seal(steps):
     floor_gate.require(esp, cfg["release"])
     entries = media.store_entries(cfg["store"], capsules_out, linux_out, capsules.catalogue(),
                                   cfg["enabled"], out) + go_entries
+    linux_proved.require(step, tools, entries, capsules.catalogue(), capsules_out)
     # The packs of the test runners go to NONOS-TOOLS, held to the records
     # the kernel baked, and never into the store (test_region.py).
     entries, region = test_region.split(entries)
