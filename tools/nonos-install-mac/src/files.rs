@@ -15,8 +15,8 @@ use std::os::fd::AsRawFd;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
 
-use crate::files_at::{give, is_link, mounted_from, name, open_dir, open_in, split};
 pub use crate::files_at::Owner;
+use crate::files_at::{give, is_link, mounted_from, name, open_dir, open_in, split};
 
 /// Make the folder `dir`, and those above it, never through a link; those
 /// made are `owner`, mode 0700, when given.

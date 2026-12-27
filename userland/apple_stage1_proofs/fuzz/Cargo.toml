@@ -16,7 +16,8 @@
 #
 # Fuzz targets for the first stage reading of firmware data: the ADT,
 # the DARTs and mappers in it, and the kernel tree written from them; and
-# for the trackpad firmware carried behind the kernel. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+# for the trackpad firmware carried behind the kernel, and what the installer
+# makes it from. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "apple_stage1_proofs-fuzz"
@@ -41,6 +42,34 @@ bench = false
 [[bin]]
 name = "carry_firmware"
 path = "fuzz_targets/carry_firmware.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "installer_im4p"
+path = "fuzz_targets/installer_im4p.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "installer_plist"
+path = "fuzz_targets/installer_plist.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "installer_build_manifest"
+path = "fuzz_targets/installer_build_manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "installer_trackpad"
+path = "fuzz_targets/installer_trackpad.rs"
 test = false
 doc = false
 bench = false

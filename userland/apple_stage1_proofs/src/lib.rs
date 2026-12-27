@@ -43,6 +43,12 @@ pub mod fdt_write_prop;
 pub mod handoff {
     pub use crate::stage_handoff::{pixel_format, FramebufferInfo};
 }
+#[path = "../../../src/arch/aarch64/apple/firmware_hidf.rs"]
+pub mod firmware_hidf;
+#[path = "../../../src/arch/aarch64/apple/firmware_manifest.rs"]
+pub mod firmware_manifest;
+#[path = "../../../src/arch/aarch64/apple/firmware_manifest_types.rs"]
+pub mod firmware_manifest_types;
 #[path = "../../../src/arch/aarch64/apple/firmware_modules.rs"]
 pub mod firmware_modules;
 #[path = "../../../nonos-apple-stage1/src/handoff_fb.rs"]
@@ -53,6 +59,10 @@ pub mod heap;
 pub mod heap_alloc;
 #[path = "../../../nonos-apple-stage1/src/heap_place.rs"]
 pub mod heap_place;
+/// What the installer makes of the firmware of macOS, read back here by the
+/// stage and the kernel.
+#[path = "../../../tools/nonos-install-mac/src/firmware/mod.rs"]
+pub mod installer_firmware;
 #[path = "../../../nonos-apple-stage1/src/kernel_check.rs"]
 pub mod kernel_check;
 #[path = "../../../nonos-apple-stage1/src/kernel_load.rs"]
@@ -85,6 +95,8 @@ pub mod kernel_tree_write;
 pub mod machine;
 #[path = "../../../nonos-apple-stage1/src/mmu.rs"]
 pub mod mmu;
+#[path = "../../../src/arch/aarch64/apple/pad_firmware.rs"]
+pub mod pad_firmware;
 #[path = "../../../nonos-apple-stage1/src/ram_map.rs"]
 pub mod ram_map;
 #[path = "../../../nonos-apple-stage1/src/relocate.rs"]
@@ -119,6 +131,10 @@ mod kernel_ram;
 pub mod arch;
 pub mod memory;
 
+/// Files of macOS made for the tests of the installer.
+#[cfg(any(test, feature = "fixture"))]
+#[path = "../../../tools/nonos-install-mac/src/tests/firmware_made.rs"]
+pub mod firmware_made;
 #[cfg(any(test, feature = "fixture"))]
 pub mod fixture;
 #[cfg(test)]
