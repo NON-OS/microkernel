@@ -1,0 +1,35 @@
+[
+ {
+  "name": "market-latched-in-call",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/market_call.rs",
+  "old": "fn market_port() -> Option<u32> {",
+  "new": "static GONE: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);\nfn market_port() -> Option<u32> {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q market_afresh"
+  ]
+ },
+ {
+  "name": "market-call-not-asked",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/market_call.rs",
+  "old": "    let port = market_port()?;",
+  "new": "    let port = Some(0u32)?;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q market_afresh"
+  ]
+ },
+ {
+  "name": "market-looked-up-at-start",
+  "file": "userland/capsule_desktop_shell/src/setup/prime/peers.rs",
+  "old": "    Ok(Peers { compositor_port, input_router_port, wm_port, wallpaper_port })",
+  "new": "    let _ = discover::lookup_market();\n    Ok(Peers { compositor_port, input_router_port, wm_port, wallpaper_port })",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q market_afresh"
+  ]
+ }
+]
