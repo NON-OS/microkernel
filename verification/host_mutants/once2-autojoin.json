@@ -1,0 +1,90 @@
+[
+ {
+  "name": "autojoin-rest-ends",
+  "file": "userland/capsule_net_core/src/autojoin/machine/after.rs",
+  "old": "            Step::NoneInRange | Step::Unread => self.rest(),\n",
+  "new": "            Step::NoneInRange | Step::Unread => {\n                self.phase = Phase::Done;\n                return;\n            }\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ },
+ {
+  "name": "autojoin-rest-flat",
+  "file": "userland/capsule_net_core/src/autojoin/machine/after.rs",
+  "old": "RESCAN_MS.saturating_mul(1 << doubled).min(REST_MAX_MS)",
+  "new": "RESCAN_MS",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ },
+ {
+  "name": "autojoin-rest-unbounded",
+  "file": "userland/capsule_net_core/src/autojoin/machine/after.rs",
+  "old": "RESCAN_MS.saturating_mul(1 << doubled).min(REST_MAX_MS)",
+  "new": "RESCAN_MS.saturating_mul(1 << doubled)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ },
+ {
+  "name": "autojoin-rounds-bounded",
+  "file": "userland/capsule_net_core/src/autojoin/machine/after.rs",
+  "old": "            Step::Done if self.tried & !self.refused == 0 => {",
+  "new": "            Step::Done if self.tried & !self.refused == 0 || self.rounds >= 8 => {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ },
+ {
+  "name": "autojoin-watch-gives-up",
+  "file": "userland/capsule_net_core/src/autojoin/machine/watch.rs",
+  "old": "            self.phase = Phase::Waiting;\n            self.after_rejoin(now_ms, super::Step::NotYet);\n",
+  "new": "            self.give_up();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ },
+ {
+  "name": "autojoin-unread-ends-rejoin",
+  "file": "userland/capsule_net_core/src/autojoin/machine/again.rs",
+  "old": "            | Step::Unread\n            | Step::Answered { joined: false, .. } => self.back_off(now_ms),",
+  "new": "            | Step::Answered { joined: false, .. } => self.back_off(now_ms),\n            Step::Unread => self.give_up(),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ },
+ {
+  "name": "autojoin-line-each-pass",
+  "file": "userland/capsule_net_core/src/autojoin/machine/after.rs",
+  "old": "        self.empty_passes == super::EMPTY_PASSES_MAX",
+  "new": "        self.empty_passes >= super::EMPTY_PASSES_MAX",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ },
+ {
+  "name": "autojoin-rest-not-reset",
+  "file": "userland/capsule_net_core/src/autojoin/machine/after.rs",
+  "old": "                self.tried |= bit(index);\n                self.empty_passes = 0;\n                NOT_YET_MS",
+  "new": "                self.tried |= bit(index);\n                NOT_YET_MS",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/net_core_proofs && cargo test -q autojoin"
+  ]
+ }
+]

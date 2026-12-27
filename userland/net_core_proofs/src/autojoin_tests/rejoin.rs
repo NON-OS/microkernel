@@ -17,7 +17,7 @@
 //! every minute past the back-off for as long as it takes, and never after
 //! the passphrase was turned down.
 
-use crate::autojoin_machine::{Due, Machine, Step, JOIN_WATCH_MS, LINK_EVERY_MS, REJOIN_ATTEMPTS};
+use crate::autojoin_machine::{Due, Machine, Step, JOIN_WATCH_MS, LINK_EVERY_MS};
 use crate::autojoin_machine::{REJOIN_FIRST_MS, REJOIN_MAX_MS, WATCH_EVERY_MS};
 
 /// Joined at boot, seen up, then seen down at `t`: the rejoin is under way.
@@ -56,7 +56,7 @@ fn an_access_point_that_returns_is_joined_again_within_the_bound() {
     assert_eq!(m.after_watch(t + WATCH_EVERY_MS, Some(true)), Some((1, true)));
     assert!(m.done() && !m.rejoining());
     // The bound: every pass's wait, then one join watched to its end.
-    let waits: i64 = (0..REJOIN_ATTEMPTS).map(|n| (REJOIN_FIRST_MS << n).min(REJOIN_MAX_MS)).sum();
+    let waits: i64 = (0..4).map(|n| (REJOIN_FIRST_MS << n).min(REJOIN_MAX_MS)).sum();
     assert!(t + WATCH_EVERY_MS - 10_000 <= waits + JOIN_WATCH_MS);
     // Joined again, the link is watched again, and a second loss rejoins.
     assert!(m.after_link(t + 2 * LINK_EVERY_MS, Some(false), false));
@@ -75,7 +75,11 @@ fn an_access_point_that_never_returns_is_tried_every_minute() {
         m.after_attempt(next, Step::NoneInRange);
         t = next;
     }
-    const { assert!(REJOIN_ATTEMPTS < 40, "more passes than the boot's rounds") };
+    // The saved networks not read on a pass: one more pass that backs off.
+    let next = (t + 1..).find(|&n| m.due(n) == Due::Attempt).unwrap();
+    m.after_attempt(next, Step::Unread);
+    assert!(m.rejoining() && !m.done(), "an unread list never ends the rejoin");
+    let t = next;
     // The network forgotten (or Wi-Fi with nothing saved): the pass ends it.
     let next = (t..).find(|&n| m.due(n) == Due::Attempt).unwrap();
     m.after_attempt(next, Step::Done);
@@ -85,4 +89,23 @@ fn an_access_point_that_never_returns_is_tried_every_minute() {
     assert!(m.link_due(next) && !m.after_link(next, Some(false), false));
     assert!(!m.after_link(next + LINK_EVERY_MS, Some(true), false));
     assert!(m.after_link(next + 2 * LINK_EVERY_MS, Some(false), false));
+}
+
+#[test]
+fn a_rejoin_join_the_driver_never_answers_backs_off_and_goes_on() {
+    let mut m = lost_at(0);
+    let mut t = 0;
+    let mut last_wait = 0;
+    for _ in 0..12 {
+        t = (t..).step_by(500).find(|&n| m.due(n) == Due::Attempt).unwrap();
+        m.after_attempt(t, Step::Started(1));
+        let end = t + JOIN_WATCH_MS;
+        assert_eq!(m.after_watch(end, Some(false)), Some((1, false)));
+        assert!(m.rejoining() && !m.done(), "the watch running out never ends a rejoin");
+        let next = (end..).step_by(500).find(|&n| m.due(n) == Due::Attempt).unwrap();
+        assert!(next - end >= last_wait && next - end <= REJOIN_MAX_MS, "a growing, bounded wait");
+        last_wait = next - end;
+        t = end;
+    }
+    assert_eq!(last_wait, REJOIN_MAX_MS);
 }

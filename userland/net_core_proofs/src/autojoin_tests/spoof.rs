@@ -4,9 +4,7 @@
 //! rejoin and at boot, within a bound; one refused for good is not.
 
 use super::rejoin::lost_at;
-use crate::autojoin_machine::{
-    step_for, Due, Machine, Step, REJOIN_ATTEMPTS, REJOIN_FIRST_MS, REJOIN_MAX_MS,
-};
+use crate::autojoin_machine::{step_for, Due, Machine, Step, REJOIN_FIRST_MS, REJOIN_MAX_MS};
 
 const DEAUTH: i32 = -6;
 
@@ -28,26 +26,24 @@ fn a_rejoin_refused_twice_by_deauth_is_tried_again_and_joins() {
 
 #[test]
 fn at_boot_a_network_refused_by_deauth_comes_round_again_with_a_growing_wait() {
+    const ROUNDS: u32 = 30;
     let mut m = Machine::new();
     let mut t = 0;
     let mut waits = Vec::new();
-    for _ in 0..REJOIN_ATTEMPTS {
+    for _ in 0..ROUNDS {
         m.after_attempt(t, step_for(0, DEAUTH));
         assert_eq!(m.tried(), 1, "tried this round");
         t = (t..).find(|&t| m.due(t) == Due::Attempt).unwrap();
         m.after_attempt(t, Step::Done);
-        assert!(!m.done() && m.tried() == 0, "a new round");
+        assert!(!m.done() && m.tried() == 0, "a new round, for as long as it takes");
         let next = (t..).find(|&t| m.due(t) == Due::Attempt).unwrap();
         waits.push(next - t);
         t = next;
     }
-    let want: Vec<i64> =
-        (1..=REJOIN_ATTEMPTS as u32).map(|r| (REJOIN_FIRST_MS << r).min(REJOIN_MAX_MS)).collect();
-    assert_eq!(waits, want);
-    m.after_attempt(t, step_for(0, DEAUTH));
-    let t = (t..).find(|&t| m.due(t) == Due::Attempt).unwrap();
-    m.after_attempt(t, Step::Done);
-    assert!(m.done(), "the rounds are bounded");
+    let want: Vec<i64> = (1..=ROUNDS)
+        .map(|r| REJOIN_FIRST_MS.saturating_mul(1 << r.min(15)).min(REJOIN_MAX_MS))
+        .collect();
+    assert_eq!(waits, want, "never faster than the back-off");
 }
 
 #[test]

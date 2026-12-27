@@ -49,7 +49,7 @@ pub(super) fn saved() -> Result<MutexGuard<'static, Option<SavedList>>, Step> {
                     b"[NET-CORE] saved Wi-Fi networks not opened: ",
                     why,
                 ));
-                return Err(Step::Done);
+                return Err(Step::Unread);
             }
         }
     }
