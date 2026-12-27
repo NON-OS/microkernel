@@ -22,6 +22,7 @@
 
 mod app;
 mod attest;
+pub mod boot_aggregate;
 pub mod boot_attest;
 pub mod boot_facts;
 mod calls;

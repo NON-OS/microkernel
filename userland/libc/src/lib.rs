@@ -21,6 +21,7 @@ pub mod attest;
 pub mod attest_policy;
 pub mod battery;
 pub mod battery_low;
+pub mod boot_aggregate;
 pub mod boot_attest;
 pub mod boot_census;
 pub mod boot_facts;

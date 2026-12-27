@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod admission;
+pub mod aggregate_words;
 pub mod attest_challenge;
 pub mod battery;
 pub mod build;

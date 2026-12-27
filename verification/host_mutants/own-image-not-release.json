@@ -1,0 +1,107 @@
+[
+ {
+  "name": "libc-dev-root-read-as-release",
+  "file": "userland/libc/src/boot_aggregate/record.rs",
+  "old": "release_root: r[10] == 2",
+  "new": "release_root: r[10] != 0",
+  "test": "libc_reads",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "libc-not-built-in-read-as-not-yet",
+  "file": "userland/libc/src/boot_aggregate/record.rs",
+  "old": "        3 => Aggregate::NotBuiltIn,",
+  "new": "        3 => Aggregate::NotYet,",
+  "test": "libc_reads",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "libc-any-version-read",
+  "file": "userland/libc/src/boot_aggregate/record.rs",
+  "old": "    if r[0] != 1 {",
+  "new": "    if false {",
+  "test": "libc_reads",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "libc-unknown-state-read-as-refused",
+  "file": "userland/libc/src/boot_aggregate/record.rs",
+  "old": "        _ => return None,",
+  "new": "        _ => Aggregate::Refused(0),",
+  "test": "libc_reads",
+  "crate": "nonos-stark-enroll"
+ },
+ {
+  "name": "about-not-built-in-unmarked",
+  "file": "userland/capsule_about/src/about/data/aggregate_words.rs",
+  "old": "             each program is still checked when it starts\",\n            true,",
+  "new": "             each program is still checked when it starts\",\n            false,",
+  "test": "about_sheet",
+  "crate": "userland/apps_proofs"
+ },
+ {
+  "name": "about-not-built-in-said-proved",
+  "file": "userland/capsule_about/src/about/data/aggregate_words.rs",
+  "old": "        Some(Aggregate::NotBuiltIn) => (\n            \"Not checked: this kernel is not a release and was built without the check; \\\n",
+  "new": "        Some(Aggregate::NotBuiltIn) => (\n            \"Every program proved: this kernel is not a release and was built without the check; \\\n",
+  "test": "about_sheet",
+  "crate": "userland/apps_proofs"
+ },
+ {
+  "name": "about-roots-said-alike",
+  "file": "userland/capsule_about/src/about/data/aggregate_words.rs",
+  "old": "(\"Every program proved at boot, under the signed release root\", false)",
+  "new": "(\"Every program proved at boot, under a development root in the kernel\", false)",
+  "test": "about_sheet",
+  "crate": "userland/apps_proofs"
+ },
+ {
+  "name": "about-row-always-problem",
+  "file": "userland/capsule_about/src/about/sheet/system.rs",
+  "old": "if look { Problem } else { Text }",
+  "new": "Problem",
+  "test": "about_sheet",
+  "crate": "userland/apps_proofs"
+ },
+ {
+  "name": "about-row-left-out",
+  "file": "userland/capsule_about/src/about/sheet/system.rs",
+  "old": "        programs(),\n",
+  "new": "",
+  "test": "about_sheet",
+  "crate": "userland/apps_proofs"
+ },
+ {
+  "name": "table-not-line-dropped",
+  "file": "tools/nonos_make_words/table.py",
+  "old": "    if f.get(\"not\"):\n        head.append",
+  "new": "    if False:\n        head.append",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_make_words.test_words"
+  ]
+ },
+ {
+  "name": "table-not-left-out-of-facts",
+  "file": "tools/nonos_make_words/table.py",
+  "old": "\"not\": images.NOT_RELEASE[kind], ",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_make_words.test_words"
+  ]
+ },
+ {
+  "name": "own-image-said-to-carry-the-aggregate",
+  "file": "tools/nonos_make_words/images.py",
+  "old": "and without the boot aggregate, so no proof covers",
+  "new": "and with the boot aggregate, so a proof covers",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_make_words.test_words"
+  ]
+ }
+]

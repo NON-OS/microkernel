@@ -353,6 +353,47 @@ class Steps(unittest.TestCase):
             return False
 
 
+class NotRelease(unittest.TestCase):
+    """What each kind of image is not, against a release, as the table says it,
+    held to the features each is built with."""
+
+    def test_every_choice_of_make_image_is_built_without_what_a_release_has(self):
+        from nonos_config import catalogue, file, goals
+        cat = catalogue.read(ROOT)
+        for goal in goals.GOALS:
+            with self.subTest(goal=goal.name):
+                text = file.render(goals.choice_of(goal, cat), cat)
+                line = next(l for l in text.splitlines() if l.startswith("NONOS_CUSTOM_FEATURES"))
+                feats = set(line.split("=", 1)[1].strip().strip('"').split(","))
+                self.assertFalse(feats & {"nonos-release", "nonos-boot-aggregate", "nonos-dev-twin"}, feats)
+        with open(os.path.join(ROOT, "tools/nix/profiles.json"), encoding="utf-8") as fh:
+            profiles = json.load(fh)
+        for name in ("standard", "hardened", "airgapped", "server", "core"):
+            image, dev = profiles[name]["image"]["enabled"], profiles[name]["dev"]["enabled"]
+            self.assertTrue({"nonos-release", "nonos-boot-aggregate"} <= set(image), name)
+            self.assertTrue({"nonos-dev-attest", "nonos-boot-aggregate"} <= set(dev), name)
+            self.assertNotIn("nonos-release", dev, name)
+
+    def test_the_table_says_what_each_kind_is_not(self):
+        own = images.NOT_RELEASE["image"]
+        for words in ("without nonos-release", "STARK proof", "without the boot aggregate", "each is still checked when it starts",
+                      "Development image", "Programs proved at boot"):
+            self.assertIn(words, own)
+        for kind in ("full", "dev"):
+            self.assertIn("development twin", images.NOT_RELEASE[kind])
+            self.assertIn("development root", images.NOT_RELEASE[kind])
+        self.assertEqual(images.NOT_RELEASE["release"], "")
+        self.assertEqual(set(images.NOT_RELEASE), set(images.SIGNER))
+        base = {"path": "p", "size": "1 KB", "sha256": "0" * 64, "sha256_of": "of the file", "commit": "",
+                "local_changes": False, "signed": "s", "for": "", "in": {}, "out": [], "not_chosen": 0,
+                "next": "make run"}
+        said = table.text({**base, "image": "the image of your own", "not": own}, width=78)
+        self.assertIn("\n  not       a release: built without nonos-release", said)
+        self.assertTrue(all(len(l) <= 78 for l in said.splitlines()), said)
+        sealed = table.text({**base, "image": "the release image of standard", "not": ""}, width=78)
+        self.assertFalse(any(l.startswith("  not ") for l in sealed.splitlines()), sealed)
+
+
 class Table(unittest.TestCase):
     def test_the_table_of_a_full_image_says_what_is_in_and_what_stayed_out_and_why(self):
         from nonos_config import catalogue, full
@@ -370,6 +411,7 @@ class Table(unittest.TestCase):
             self.assertEqual(named[slug], why, slug)
         self.assertEqual(named["mdview"], full.OUTSIDE["capsule_mdview"])
         self.assertEqual(f["not_chosen"], 0)
+        self.assertEqual(f["not"], images.NOT_RELEASE["full"])
         said = table.text(f, width=78)
         self.assertTrue(all(len(l) <= 78 for l in said.splitlines()), said)
         self.assertTrue(said.startswith("The full image:\n  image     target/dev/tree/target/release/standard-dev/nonos.img, 1 KB\n"))
@@ -397,6 +439,8 @@ class Table(unittest.TestCase):
         with open(os.path.join(d, "target/esp.facts.json"), encoding="utf-8") as fh:
             self.assertEqual(json.load(fh)["sha256"], f["sha256"])
         self.assertIn("commit    not known", whole)
+        self.assertEqual(f["not"], images.NOT_RELEASE["image"])
+        self.assertIn("  not       a release: built without nonos-release", whole)
         self.assertIn(" more, not chosen: make menu adds them", whole)
         self.assertIn(f"facts     {path}, every reason whole", table.text(f))
         for name in f["in"]["apps"]:

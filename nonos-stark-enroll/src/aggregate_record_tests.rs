@@ -100,3 +100,30 @@ fn a_root_lane_outside_the_field_is_refused_not_reduced() {
     b[8..16].copy_from_slice(&(p - 1).to_le_bytes());
     assert_eq!(digest_bytes(digest_lanes(&b).expect("in the field")), b);
 }
+
+/// The reader About asks through (userland/libc boot_aggregate), unchanged.
+#[path = "../../userland/libc/src/boot_aggregate/record.rs"]
+mod libc_record;
+
+#[test]
+fn libc_reads_each_verdict_as_the_kernel_writes_it() {
+    use libc_record::{parse_boot_aggregate as read, Aggregate};
+    let t = Taken::default();
+    let dev = |v| encode(Some(v), t);
+    let release = |v| encode_root(Some(v), t, ROOT_RELEASE_SIGNED);
+    assert_eq!(read(&encode(None, t)), Some(Aggregate::NotYet));
+    assert_eq!(read(&dev(Verdict::Unproven)), Some(Aggregate::NotBuiltIn));
+    assert_eq!(read(&release(Verdict::Unproven)), Some(Aggregate::NotBuiltIn));
+    let passed = Verdict::Passed { count: 5 };
+    assert_eq!(read(&dev(passed)), Some(Aggregate::Proved { release_root: false }));
+    assert_eq!(read(&release(passed)), Some(Aggregate::Proved { release_root: true }));
+    let refused = dev(Verdict::Refused(Refusal::Count));
+    assert_eq!(read(&refused), Some(Aggregate::Refused(REFUSED_COUNT)));
+    assert_eq!(libc_record::BOOT_AGGREGATE_LEN, RECORD_LEN);
+    let mut other = dev(passed);
+    other[0] = RECORD_VERSION + 1;
+    assert_eq!(read(&other), None, "a record of another version");
+    other = dev(passed);
+    other[1] = 9;
+    assert_eq!(read(&other), None, "a state this reader does not know");
+}

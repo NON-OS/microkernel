@@ -76,7 +76,7 @@ def facts(root, kind, config="", cat_root=None):
               for name, groups in KINDS}
     return {"image": img.name, "path": img.path, "bytes": img.size, "size": images.size_words(img.size),
             "sha256": sha, "sha256_of": of, "commit": img.commit, "local_changes": img.dirty,
-            "signed": images.SIGNER[kind], "for": img.made_for, "in": inside,
+            "signed": images.SIGNER[kind], "not": images.NOT_RELEASE[kind], "for": img.made_for, "in": inside,
             "out": [{"names": n, "why": w} for n, w in out], "not_chosen": plain, "next": "make run"}
 
 
@@ -89,6 +89,8 @@ def text(f, width=78, whole=False):
     head = [("image", f"{f['path']}, {f['size']}"), ("sha256", f"{f['sha256']} ({f['sha256_of']})"),
             ("commit", f["commit"] + (", with local changes" if f["local_changes"] else "") if f["commit"] else "not known"),
             ("signed", f"with {f['signed']}")]
+    if f.get("not"):
+        head.append(("not", f["not"]))
     if f["for"]:
         head.append(("for", f["for"]))
     head.append(("in", ", ".join(f"{len(v)} {k}" for k, v in f["in"].items())))
