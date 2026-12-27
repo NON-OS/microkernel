@@ -275,6 +275,10 @@ let
       # A profile that names its lab (lab) starts from it; nonos.toml may name another.
       c = lib.recursiveUpdate (defaults // lib.optionalAttrs (p ? lab) { inherit (p) lab; }) raw;
       unknown = lib.subtractLists (builtins.attrNames defaults ++ [ "loader" ]) (builtins.attrNames raw);
+      # A [store] key no reader knows would leave its group as it was, unsaid;
+      # libcxx_test is read where the capsules are built (default.nix).
+      unknownStore = lib.subtractLists (builtins.attrNames defaults.store ++ [ "libcxx_test" ])
+        (builtins.attrNames (raw.store or { }));
       loader = if c.dev then "dev-qemu" else raw.loader or p.loader;
       # A development twin keeps the capsule serial output its profile kernel
       # has, whatever the profile takes out (docs/build/profiles.md): bring-up
@@ -303,6 +307,7 @@ let
         && lib.any (d: builtins.elem d (closure [ m ])) drop) markers;
     in
     assert lib.assertMsg (unknown == [ ]) "nonos.toml: unknown keys ${toString unknown}";
+    assert lib.assertMsg (unknownStore == [ ]) "nonos.toml: unknown [store] keys ${toString unknownStore}";
     assert lib.assertMsg (missing == [ ]) "nonos.toml: Cargo.toml has no feature ${toString missing}";
     assert lib.assertMsg (leaked == [ ]) "nonos.toml: profile ${c.profile} cannot carry ${toString leaked}";
     assert lib.assertMsg (c.dev || level loader >= level p.loader) "nonos.toml: profile ${c.profile} needs at least loader ${p.loader}, not ${loader}";
