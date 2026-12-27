@@ -58,7 +58,7 @@ The code behind [Install to disk](install-to-disk.md) and
   - The ESP files fitting the ESP there: `for_image`, [`userland/nonos_disk/src/keep/fit.rs:32-53`](../../userland/nonos_disk/src/keep/fit.rs#L32-L53 "for_image").
 - How long it takes
   - 2 MiB per step: `BUDGET`, [`userland/capsule_install/src/install/job/work.rs:74`](../../userland/capsule_install/src/install/job/work.rs#L74 "BUDGET").
-  - The write time on Done: `seconds`, [`userland/capsule_install/src/install/ui/screens/done.rs:86`](../../userland/capsule_install/src/install/ui/screens/done.rs#L86 "seconds").
+  - The write time on Done: `seconds`, [`userland/capsule_install/src/install/ui/screens/done.rs:91`](../../userland/capsule_install/src/install/ui/screens/done.rs#L91 "seconds").
 - After the install
   - The fallback path: `tree`, [`userland/nonos_disk/src/image/nonos.rs:55-56`](../../userland/nonos_disk/src/image/nonos.rs#L55-L56 "tree").
   - The disk the loader came from is kept, and no other in its place: `selected`, [`src/hardware/block_device/select.rs:33-45`](../../src/hardware/block_device/select.rs#L33-L45 "selected"), and `settle`, [`src/hardware/block_device/settle.rs:33-46`](../../src/hardware/block_device/settle.rs#L33-L46 "settle"), by the rule `other_disk`, [`src/hardware/block_device/other_disk.rs:46-54`](../../src/hardware/block_device/other_disk.rs#L46-L54 "other_disk").

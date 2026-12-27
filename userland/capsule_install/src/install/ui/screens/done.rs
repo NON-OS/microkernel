@@ -34,12 +34,12 @@ use crate::install::tpm_owner::Owned;
 use crate::install::ui::disk::name_and_size;
 
 /// What was done, what to do now, and what the next start does.
-type Said = [&'static str; 3];
+pub type Said = [&'static str; 3];
 const UNPLUG: &str = "Remove the USB stick, then press Enter to restart.";
 const REMOVED: Said = [
-    "NØNOS is removed. The rest of the disk is as it was.",
+    "NØNOS is removed, and so is the partition table of this disk.",
     "Press Enter to restart.",
-    "The firmware passes over the boot entry NØNOS added and starts the next one.",
+    "The disk is ready for another system to be installed on it.",
 ];
 const UPDATED: Said = [
     "NØNOS is updated, and your data volume is as it was.",
@@ -56,11 +56,7 @@ pub fn paint(state: &State, cv: &mut Canvas) {
     if let Some(d) = state.selected_disk() {
         y = flow(cv, (l.col_x, y), l.col_w, &name_and_size(d), Style::Lead, FG);
     }
-    let [done, now, next] = match (state.removing(), state.updating()) {
-        (true, _) => REMOVED,
-        (_, true) => UPDATED,
-        _ => INSTALLED,
-    };
+    let [done, now, next] = said(state.removing(), state.updating());
     y = flow(cv, (l.col_x, y), l.col_w, done, Style::Body, FG) + l.gap;
     y = if state.removing() {
         fact(cv, y, "cleared", &bytes(o.bytes_written), Style::Hint)
@@ -77,6 +73,15 @@ pub fn paint(state: &State, cv: &mut Canvas) {
     if let Some(owned) = state.owned {
         let (said, colour) = owned_text(owned);
         flow(cv, (l.col_x, y), l.col_w, &said, Style::Hint, colour);
+    }
+}
+
+/// The three lines of the screen, for a removal, an update or an install.
+pub fn said(removing: bool, updating: bool) -> Said {
+    match (removing, updating) {
+        (true, _) => REMOVED,
+        (_, true) => UPDATED,
+        _ => INSTALLED,
     }
 }
 
