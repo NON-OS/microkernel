@@ -1,0 +1,9 @@
+# Power Off from the desktop: the Power key asks, Tab moves to Power Off,
+# Enter takes it, and the machine says it leaves (capsule_desktop_shell,
+# the power service). The run then waits for QEMU to hold it off.
+key:power
+then:[SHELL] power off asked: Power Off or Cancel:300
+key:tab
+wait:3
+key:ret
+then:[POWER] leave::300

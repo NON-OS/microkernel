@@ -1,0 +1,6 @@
+# The boot menu of the stick: the second entry, Install NØNOS, by keys from
+# where the menu opens. The rest is setup (setup.steps), then installer.steps.
+wait:3
+key:spc
+key:down
+key:ret

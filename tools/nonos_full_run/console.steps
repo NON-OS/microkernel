@@ -1,0 +1,19 @@
+# From the lock screen of the desktop to the console of the Terminal, as the
+# rows of the test image go there: the passphrase and its slow hash, Esc for
+# the live-session offer, Ctrl+Alt+T for the Terminal, Esc for its intro and
+# Ctrl+` for the console (userland/nonos_cpython/test/cpython-smoke.steps).
+until:name=desktop_shell:1800
+then:[SHELL] lock screen up:900
+type:fullrun1
+key:ret
+then:[SHELL] lock screen: unlocked:300
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
