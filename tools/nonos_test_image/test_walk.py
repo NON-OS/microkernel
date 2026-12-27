@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from nonos_test_image.judge import verdict  # noqa: E402
-from nonos_test_image.rows import AUTO_LOCK_OFF, BETWEEN, UNLOCK, Row, bodies, load, plan, prelude_steps  # noqa: E402
+from nonos_test_image.rows import AUTO_LOCK_OFF, BETWEEN, LEAVE_SETTINGS, UNLOCK, Row, bodies, load, plan  # noqa: E402
 import nonos_test_image as ti  # noqa: E402
 from nonos_test_image.walk import (RETRIES, groups, machine_output, summary, table, walk, walk_all, walk_kept,  # noqa: E402
                                    walk_side_by_side)
@@ -37,8 +37,8 @@ class Machine:
     boot numbers that never come up; `once` makes a `gone` step end the
     machine on its first take only."""
 
-    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False, said=None, locks=()):
-        self.said, self.locks = said or {}, set(locks)
+    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False, said=None, locks=(), fail_once=()):
+        self.said, self.locks, self.fail_once = said or {}, set(locks), set(fail_once)
         self.out, self.fail, self.boom, self.gone, self.dead, self.once = out, set(fail), set(boom), set(gone), set(dead), once
         self.taken, self.boots, self.closed = [], 0, 0
         self.serial = None
@@ -79,6 +79,9 @@ class Machine:
             raise ConnectionResetError("monitor closed")
         if s in self.boom:
             raise RuntimeError("the step broke")
+        if s in self.fail_once:
+            self.fail_once.discard(s)
+            return False
         return s not in self.fail
 
 
@@ -125,8 +128,8 @@ class Walk(unittest.TestCase):
         self.assertEqual(m.taken.count(AUTO_LOCK_OFF[-3]), 1, "once, for the shared boot alone")
         at = m.taken.index(PRE[-1])
         self.assertEqual(m.taken[at + 1:at + 1 + len(AUTO_LOCK_OFF)], list(AUTO_LOCK_OFF))
-        boots = plan(rows("a") + [lone("e", ["shot:e"])])
-        self.assertEqual(prelude_steps(boots[1]), ("shot:e",))
+        self.assertNotIn(AUTO_LOCK_OFF[0], m.taken[m.taken.index("shot:e"):], "a lone row turns nothing off")
+        self.assertEqual(m.taken.count(LEAVE_SETTINGS[0]), AUTO_LOCK_OFF.count(LEAVE_SETTINGS[0]), "no second close when the steps went through")
 
     def test_a_row_that_finds_the_lock_screen_says_so_and_the_rest_run(self):
         m = Machine(self.out, locks={"type:a"})
@@ -194,13 +197,46 @@ class Walk(unittest.TestCase):
     def test_a_folder_with_no_logs_says_none(self):
         self.assertEqual(machine_output(self.out), {"qemu.log": ["(none)"], "serial.log": ["(none)"]})
 
-    def test_a_prelude_that_fails_skips_its_rows_without_another_boot(self):
+    def test_a_prelude_that_fails_takes_its_rows_to_another_boot_then_says_where_it_stopped(self):
         m = Machine(self.out, fail={PRE[0]})
         boots = plan(rows("a", "b") + [lone("e", ["shot:e"])])
         recs = self.run_walk(boots, m)
         self.assertEqual({k: v["status"] for k, v in recs.items()}, {"a": "skipped", "b": "skipped", "e": "pass"})
         self.assertIn("the prelude stopped at step 1 (until:Capsules spawned:600)", recs["a"]["reason"])
-        self.assertEqual(m.boots, 2)
+        self.assertEqual(m.boots, 2 + RETRIES, "the shared boot once more, then the lone row's")
+        self.assertEqual(m.taken.count(PRE[0]), 1 + RETRIES)
+
+    def test_a_prelude_that_fails_once_runs_its_rows_on_the_next_boot(self):
+        m = Machine(self.out, fail_once={PRE[0]})
+        recs = self.run_walk(plan(rows("a", "b")), m)
+        self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()}, {"a": ("pass", 2), "b": ("pass", 2)})
+
+    def test_auto_lock_left_on_closes_settings_runs_every_row_and_says_so(self):
+        wait = next(s for s in AUTO_LOCK_OFF if s.startswith("until:Settings: first frame at"))
+        m = Machine(self.out, fail={wait})
+        recs = self.run_walk(plan(rows("a", "b")), m)
+        self.assertEqual({k: (v["status"], v["boot"]) for k, v in recs.items()}, {"a": ("pass", 1), "b": ("pass", 1)})
+        self.assertEqual(m.boots, 1, "no boot is taken again for it")
+        said = recs["a"]["auto_lock"]
+        self.assertIn(f"stopped at its step {AUTO_LOCK_OFF.index(wait) + 1} ({wait}): did not happen", said)
+        self.assertEqual(recs["b"]["auto_lock"], said)
+        at = m.taken.index(wait)
+        self.assertEqual(m.taken[at + 1:at + 1 + len(LEAVE_SETTINGS)], list(LEAVE_SETTINGS), "Settings closed")
+        with open(os.path.join(self.out, "boot-1", "prelude.json")) as f:
+            self.assertEqual(json.load(f)["auto_lock"], said)
+
+    def test_auto_lock_turned_off_leaves_the_records_as_they_were(self):
+        m = Machine(self.out)
+        recs = self.run_walk(plan(rows("a")), m)
+        self.assertNotIn("auto_lock", recs["a"])
+        with open(os.path.join(self.out, "boot-1", "prelude.json")) as f:
+            self.assertEqual(json.load(f)["auto_lock"], "off")
+
+    def test_a_machine_lost_while_turning_auto_lock_off_is_booted_again(self):
+        m = Machine(self.out, gone={AUTO_LOCK_OFF[0]}, once=True)
+        recs = self.run_walk(plan(rows("a")), m)
+        self.assertEqual((recs["a"]["status"], recs["a"]["boot"]), ("pass", 2))
+        self.assertNotIn("auto_lock", recs["a"])
 
     def test_a_prelude_that_loses_the_machine_is_booted_again(self):
         m = Machine(self.out, gone={PRE[1]}, once=True)
