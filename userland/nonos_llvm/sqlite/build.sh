@@ -62,14 +62,17 @@ nonos)
 	CHOST=x86_64-unknown-linux-musl
 	CROSS=(--host="$CHOST")
 	# Tcl picks its system code by uname, not by --host: on a Mac that is
-	# Darwin's (mach/mach_time.h). The target is Linux to the C library.
-	TCL_SYSTEM=Linux-6.1 ;;
+	# Darwin's (mach/mach_time.h). The target is Linux to the C library. Its
+	# configure asks uname again past the cache, so it gets this one.
+	TCL_SYSTEM=Linux-6.1
+	TARGET_UNAME=1 ;;
 host)
 	# Position independent: cc-test links them into a static PIE.
 	XCC="${HOST_CC:-cc} -fPIE"
 	CHOST=
 	CROSS=()
-	TCL_SYSTEM="$(uname -s)-$(uname -r)" ;;
+	TCL_SYSTEM="$(uname -s)-$(uname -r)"
+	TARGET_UNAME= ;;
 *) fail "$MODE: not nonos or host" ;;
 esac
 fetched() { (cd "$ROOT/tools" && python3 -m nonos_llvm fetch "$1" "$CACHE"); }
@@ -98,7 +101,21 @@ mkdir -p "$W/gen-tcl" && cp -R "$TCL/." "$W/gen-tcl/"
 # packages bundled with it build shared libraries, so only its core is built.
 (cd "$ZL" && CC="$XCC" CHOST="$CHOST" step "$W/zlib.log" ./configure --static --prefix="$OUT" &&
 	step "$W/zlib-make.log" make -j"$JOBS" libz.a && step "$W/zlib-install.log" make install)
-(cd "$TCL/unix" && tcl_cv_strtoul_unbroken=ok tcl_cv_sys_version="$TCL_SYSTEM" CC="$XCC" step "$W/tcl.log" \
+TCL_PATH="$PATH"
+if [ -n "$TARGET_UNAME" ]; then
+	mkdir -p "$W/target-uname"
+	cat > "$W/target-uname/uname" <<-'END'
+		#!/bin/sh
+		case "${1:-}" in
+		-r) echo 6.1 ;;
+		-m | -p) echo x86_64 ;;
+		*) echo Linux ;;
+		esac
+	END
+	chmod +x "$W/target-uname/uname"
+	TCL_PATH="$W/target-uname:$PATH"
+fi
+(cd "$TCL/unix" && PATH="$TCL_PATH" tcl_cv_strtoul_unbroken=ok tcl_cv_sys_version="$TCL_SYSTEM" CC="$XCC" step "$W/tcl.log" \
 	./configure "${CROSS[@]}" --prefix="$OUT" --disable-shared &&
 	step "$W/tcl-make.log" make -j"$JOBS" binaries libraries &&
 	step "$W/tcl-install.log" make install-binaries install-libraries install-headers)
