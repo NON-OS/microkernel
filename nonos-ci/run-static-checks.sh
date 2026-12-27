@@ -6416,6 +6416,16 @@ else
 fi
 unset imgc_out
 
+# The gate runs each script static-abi lists in the flake and says every one
+# that fails (nonos-ci/flake_scripts.py, test_flake_scripts.py).
+if fscr_out="$(python3 -m unittest -q nonos-ci/test_flake_scripts.py 2>&1)"; then
+    note ok "the gate runs every script of the flake check static-abi, past the first that fails"
+else
+    printf '%s\n' "${fscr_out}" >&2
+    fail_with "flake_scripts: a script of static-abi is not run before a landing, or its failure is not said"
+fi
+unset fscr_out
+
 echo
 echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"
 # sed reads all of the output of the sort, so sort never dies of SIGPIPE under pipefail.
