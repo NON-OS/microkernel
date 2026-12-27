@@ -26,7 +26,7 @@ import nonos_test_image as ti  # noqa: E402
 from nonos_kernel_replay import fixture  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
 from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, kept_chain, load, plan, scoped,  # noqa: E402
-                                   split, unlisted)
+                                   left_open, split, unlisted)
 
 PRELUDE = ["until:x:60", "key:ret", "key:ctrl+alt+t", "wait:3", CONSOLE, "wait:5"]
 
@@ -339,6 +339,33 @@ class Setup(unittest.TestCase):
         d, reg = tree(files, REG)
         with self.assertRaisesRegex(RegistryError, "row a: u/a.steps walks setup blind"):
             load(d, reg)
+
+
+class LeftOpen(unittest.TestCase):
+    """A row sharing its boot closes every program it opens."""
+
+    OPEN = ["type:calculator", "key:ret", "expect:[TERM-OPEN] Calculator opened:60"]
+    CLOSE = ["key:ctrl+alt+t", "type:kill calculator", "key:ret", "expect:[WIN-CLOSE] Calculator closed:60"]
+
+    def test_a_program_opened_and_closed_is_not_left_open(self):
+        self.assertEqual(left_open(self.OPEN + self.CLOSE), [])
+
+    def test_a_program_opened_and_never_closed_is_left_open(self):
+        self.assertEqual(left_open(self.OPEN), ["Calculator"])
+        self.assertEqual(left_open(self.CLOSE + self.OPEN), ["Calculator"])
+        self.assertEqual(left_open(["expect:[WIN-OPEN] Calculator opened:60"]), ["Calculator"])
+
+    def test_a_typed_line_is_no_wait(self):
+        self.assertEqual(left_open(["type:echo [TERM-OPEN] Calculator opened"]), [])
+
+    def test_the_registry_refuses_a_shared_row_that_leaves_a_program_open(self):
+        files = dict(FILES, **{"u/a.steps": "\n".join(PRELUDE + self.OPEN) + "\n"})
+        d, reg = tree(files, REG)
+        with self.assertRaisesRegex(RegistryError, "row a: u/a.steps leaves Calculator open in a boot it shares"):
+            load(d, reg)
+        alone = REG.replace('steps = "u/a.steps"\n', 'steps = "u/a.steps"\nalone = true\n')
+        d, reg = tree(files, alone)
+        self.assertEqual([r.id for r in load(d, reg)[0]], ["a", "b"])
 
 
 class AutoLockOff(unittest.TestCase):
