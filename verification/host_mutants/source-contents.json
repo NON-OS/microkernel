@@ -1,5 +1,83 @@
 [
  {
+  "name": "needs-tools-unasked",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "    out = [f\"{t}: not on PATH; the market phase hashes and checks signatures with it\" for t in TOOLS if not which(t)]",
+  "new": "    out = []",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
+  "name": "needs-alpine-unasked",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "        if why:\n            out.append(f\"Alpine v3.20 {branch} index: {why}\")",
+  "new": "        if False:\n            out.append(f\"Alpine v3.20 {branch} index: {why}\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
+  "name": "needs-kali-always",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "    if any(n.startswith(\"kali.\") for n in (listed() if names is None else names)):",
+  "new": "    if True:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
+  "name": "needs-first-content-only",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "            out += [f\"source content {w}\" for w in getattr(why, \"lines\", [str(why)])]",
+  "new": "            out += [f\"source content {getattr(why, 'lines', [str(why)])[0]}\"]",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
+  "name": "needs-release-goes-on",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "    if release:\n        sys.exit(",
+  "new": "    if False:\n        sys.exit(",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
+  "name": "needs-asked-late",
+  "file": "tools/nonos_seal/__main__.py",
+  "old": "    needs.require(needs.missing(True, cfg.get(\"linux_sources\", \"\"), cfg.get(\"linux_packages\", \"\"),\n                                absent_ok=capsules.DEVELOPMENT), cfg[\"release\"] and not path_only)\n    bundles = toolchains.pack(step, tools, args.toolchain, work)",
+  "new": "    bundles = toolchains.pack(step, tools, args.toolchain, work)\n    needs.require(needs.missing(True, cfg.get(\"linux_sources\", \"\"), cfg.get(\"linux_packages\", \"\"),\n                                absent_ok=capsules.DEVELOPMENT), cfg[\"release\"] and not path_only)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
   "name": "darkfi-root-unasked",
   "file": "tools/nonos_linux_sources/darkfi.py",
   "old": "    if euid() != 0:",
@@ -100,6 +178,38 @@
   "file": "tools/nonos_linux_sources/darkfi.py",
   "old": "    if a.check or missing:",
   "new": "    if a.check:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "ensure-lines-lost",
+  "file": "tools/nonos_linux_sources/ensure.py",
+  "old": "        raise Failed(failed)",
+  "new": "        raise ValueError(\"; \".join(failed))",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_linux_sources",
+   "-t",
+   "tools"
+  ]
+ },
+ {
+  "name": "ensure-what-upstream-gave-unsaid",
+  "file": "tools/nonos_linux_sources/ensure.py",
+  "old": "            gave = digest_of(Path(d), package) if made else None",
+  "new": "            gave = None",
   "cmd": [
    "python3",
    "-m",
