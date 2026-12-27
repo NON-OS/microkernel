@@ -69,6 +69,7 @@ fn type_by_pointer(ctx: &mut Context, text: &[u8]) {
 fn offered(step: u8, (w, h): (u32, u32), px: &mut Vec<u32>) -> Context {
     px.resize((w * h) as usize, 0);
     let mut ctx = crate::state::context(px.as_mut_ptr() as u64, w, h, step);
+    ctx.keyless = Keyless::default();
     assert!(ctx.keyless.tick(QUIET_MS, || Found {
         built_in: false,
         usb: true,
@@ -338,4 +339,33 @@ fn setup_reads_both_i2c_drivers_and_one_not_up_is_no_answer() {
     assert_eq!(i2c_line(&[H0, H1], both_without), None, "a touchpad and no keyboard");
     assert_eq!(i2c_line(&["driver.ps2_kbd0"], hid0_driven_hid1_unread), None, "neither is up");
     assert_eq!(i2c_line(&[H0], hid1_driven), None, "the first up and silent");
+}
+
+#[test]
+fn install_is_not_offered_until_a_keyboard_has_sent_a_key() {
+    use setup_screen_proofs::render::screens::mode::{keeps, keyboard_works, on_key, INSTALL};
+    use setup_screen_proofs::server::order::MODE;
+    let mut px = Vec::new();
+    let mut ctx = offered(MODE, (1920, 1080), &mut px);
+    assert!(!keyboard_works(&ctx));
+    ctx.mode_sel = INSTALL;
+    let _ = on_key(&mut ctx, 0x0D);
+    assert_ne!(ctx.mode_confirmed, INSTALL, "Install is shut with no keyboard");
+    // Chosen at boot, an Install with no keyboard falls back to Amnesic.
+    ctx.mode_confirmed = INSTALL;
+    assert!(!keeps(&ctx), "no installer opens for the pointer alone");
+    ctx.keyless.key();
+    assert!(keyboard_works(&ctx) && keeps(&ctx), "a key came: Install is offered");
+    ctx.mode_confirmed = 0;
+    ctx.mode_sel = INSTALL;
+    let _ = on_key(&mut ctx, 0x0D);
+    assert_eq!(ctx.mode_confirmed, INSTALL);
+}
+
+#[test]
+fn the_mode_screen_says_why_install_is_shut_in_one_line() {
+    let mode = include_str!("../../../capsule_setup_wizard/src/render/screens/mode.rs");
+    let help = "The installer is worked with keys alone, and no keyboard here has sent a key.";
+    assert!(mode.contains(help) && !help.contains('\n'));
+    assert!(mode.contains("} else if !keyboard_works(ctx) {\n        MODES_NO_KEYS"));
 }

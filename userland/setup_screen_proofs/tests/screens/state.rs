@@ -17,6 +17,7 @@
 //! Setup state with a deterministic framebuffer and no live service calls.
 
 use setup_screen_proofs::host::HostState;
+use setup_screen_proofs::keyless::{Keyless, Quiet};
 use setup_screen_proofs::lock::LockStep;
 use setup_screen_proofs::name::NameState;
 use setup_screen_proofs::network::NetState;
@@ -74,6 +75,11 @@ pub fn context(base: u64, width: u32, height: u32, step: u8) -> Context {
         unsaved: 0,
         unsaved_told: false,
         lock: LockStep::new(),
-        keyless: Default::default(),
+        // A person at a keyboard that has sent a key; keyless.rs starts
+        // from none.
+        keyless: Keyless {
+            quiet: Quiet { key_seen: true, ..Quiet::default() },
+            ..Keyless::default()
+        },
     }
 }
