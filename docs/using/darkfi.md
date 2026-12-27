@@ -107,3 +107,20 @@ The wallet dials only the node you name, and the local dev chain dials nothing. 
 - The recipes: `userland/capsule_market/linux-catalogue.json`. Their pins: `linux-catalogue.sources.lock.json`.
 - The builds: `tools/nix/sources/darkfi-app-*.sh`; for DarkIRC `darkfi-build.sh` then `darkirc-box.sh`; for the wallet and the local chain `darkfi-build.sh` (drk, darkfid, minerd) then `darkfi-wallet-box.sh`.
 - All four at once: `tools/nonos-darkfi-contents` on the machine that builds them runs those builds in order, resumes where a run stopped, holds each content to its pin and keeps the ones that hold in `NONOS_LINUX_SOURCES_CACHE`, where the seal finds them. `--check` names what the machine lacks (Rust 1.97.0 with its musl and wasm std, root for the app's chroot, the disk) and builds nothing. [`nonos_linux_sources/darkfi.py:66`](../../tools/nonos_linux_sources/darkfi.py#L66 "lacking")
+
+**Building the four on the computer that seals.** The builds need root, for the chroot of the app, and the seal reads the cache of the user who runs it, so the paths are given whole rather than left to the home of root:
+
+```
+nix develop
+rustup toolchain install 1.97.0
+rustup target add --toolchain 1.97.0 x86_64-unknown-linux-musl wasm32-unknown-unknown
+sudo env "PATH=$PATH" "RUSTUP_HOME=$HOME/.rustup" "CARGO_HOME=$HOME/.cargo" \
+  python3 tools/nonos-darkfi-contents --work "$HOME/nonos-darkfi" \
+  --cache "$HOME/.cache/nonos/linux-sources" --check
+sudo env "PATH=$PATH" "RUSTUP_HOME=$HOME/.rustup" "CARGO_HOME=$HOME/.cargo" \
+  python3 tools/nonos-darkfi-contents --work "$HOME/nonos-darkfi" \
+  --cache "$HOME/.cache/nonos/linux-sources"
+sudo chown -R "$USER" "$HOME/nonos-darkfi" "$HOME/.cache/nonos/linux-sources"
+```
+
+The run refuses to start with less than 30 GiB free under the work directory. [`nonos_linux_sources/darkfi.py:61`](../../tools/nonos_linux_sources/darkfi.py#L61 "DISK_GB") drk alone, on a computer with 4 cores, took 685 s and held a 1.4 GiB target, 625 MiB of the cargo registry and a 167 MiB clone; the other steps have not been timed, and each prints its wall time and what the work directory holds. Each content is bundled as the seal bundles it, and its BLAKE3 and size are held to `B` and `S` in the sources lock; one that holds goes into the cache as `<B>.tar`, and one that does not is named with what it gives and what is pinned, and the run fails without writing a pin. [`nonos_linux_sources/darkfi.py:102`](../../tools/nonos_linux_sources/darkfi.py#L102 "held") The seal then takes each from that cache with no hand step, held to the same pin. [`nonos_linux_sources/cache.py:29`](../../tools/nonos_linux_sources/cache.py#L29 "where") Built on another computer, the four reach the seal only through the content branch, `content/linux-sources`, which is a push by the owner, or by copying the four `<B>.tar` files into that cache by hand.

@@ -24,7 +24,7 @@ That errno copy carries a NONOS arm [sys.rs](../../userland/upstream-src/errno-0
 The program source itself is the crates.io source.
 
 `--locked` holds every dependency to the committed `Cargo.lock`. `nix build` makes the same
-binary from the same lock with `--frozen` [`tools/nix/capsules.nix:364`](../../tools/nix/capsules.nix#L364 "frozen").
+binary from the same lock with `--frozen` [`tools/nix/capsules.nix:379`](../../tools/nix/capsules.nix#L379 "frozen").
 
 The kernel embeds the ELF, certificate, manifest and attestation trailer
 [embed_macro.rs](../../src/userspace/tool_capsules/embed_macro.rs#L18 "ELF") through the generated block
@@ -75,9 +75,9 @@ network, device, graphics or key material authority [spec.rs](../../src/userspac
 - Upstream binary: `make nonos-mk-upstream-tools`
   [`mk/20-build.mk:586`](../../mk/20-build.mk#L586 "nonos") (or the file target
   `target/upstream-csview/bin/csview`).
-- Capsule ELF: `make nonos-mk-csview` [capsule.mk](../../nonos-mk/capsule.mk#L254 "nonos"), with the include in
+- Capsule ELF: `make nonos-mk-csview` [`nonos-mk/capsule.mk:255`](../../nonos-mk/capsule.mk#L255 "nonos"), with the include in
   `mk/20-build.mk` [L715](../../mk/20-build.mk#L715 "include"); certificate, manifest and trailer:
-  `make nonos-mk-csview-sign` [capsule.mk](../../nonos-mk/capsule.mk#L363 "sign").
+  `make nonos-mk-csview-sign` [`nonos-mk/capsule.mk:370`](../../nonos-mk/capsule.mk#L370 "sign").
 - Boot self-test: the kernel feature `nonos-tool-selftest`
   [Cargo.toml](../../Cargo.toml#L239 "nonos") runs `csview --version` once at boot
   [tool_runs.rs](../../src/userspace/init/tool_runs.rs#L35 "tool") and frames its output with `TOOL-SELFTEST`

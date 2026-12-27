@@ -21,7 +21,7 @@ The vendored `Cargo.toml` carries no `[patch.crates-io]` block, so no dependency
 local copy.
 
 `--locked` holds every dependency to the committed `Cargo.lock`. `nix build` makes the same
-binary from the same lock with `--frozen` [`tools/nix/capsules.nix:364`](../../tools/nix/capsules.nix#L364 "frozen").
+binary from the same lock with `--frozen` [`tools/nix/capsules.nix:379`](../../tools/nix/capsules.nix#L379 "frozen").
 
 The kernel embeds the ELF, certificate, manifest and attestation trailer
 [embed_macro.rs](../../src/userspace/tool_capsules/embed_macro.rs#L18 "ELF") through the generated block
@@ -72,9 +72,9 @@ network, device, graphics or key material authority [spec.rs](../../src/userspac
 - Upstream binary: `make nonos-mk-upstream-tools`
   [`mk/20-build.mk:586`](../../mk/20-build.mk#L586 "nonos") (or the file target
   `target/upstream-grex/bin/grex`).
-- Capsule ELF: `make nonos-mk-grex` [capsule.mk](../../nonos-mk/capsule.mk#L254 "nonos"), with the include in
+- Capsule ELF: `make nonos-mk-grex` [`nonos-mk/capsule.mk:255`](../../nonos-mk/capsule.mk#L255 "nonos"), with the include in
   `mk/20-build.mk` [L721](../../mk/20-build.mk#L721 "include"); certificate, manifest and trailer:
-  `make nonos-mk-grex-sign` [capsule.mk](../../nonos-mk/capsule.mk#L363 "sign").
+  `make nonos-mk-grex-sign` [`nonos-mk/capsule.mk:370`](../../nonos-mk/capsule.mk#L370 "sign").
 - Boot self-test: the kernel feature `nonos-tool-selftest`
   [Cargo.toml](../../Cargo.toml#L239 "nonos") runs `grex --version` once at boot
   [tool_runs.rs](../../src/userspace/init/tool_runs.rs#L33 "tool") and frames its output with `TOOL-SELFTEST`

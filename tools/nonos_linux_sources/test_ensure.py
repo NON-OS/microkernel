@@ -110,7 +110,8 @@ class Sources(unittest.TestCase):
         (w.out / "demo.tar").write_bytes(content(b"\x7fELF a stale build"))
         with self.assertRaises(ValueError) as e:
             w.run()
-        self.assertIn("tools/nonos-darkfi-contents", str(e.exception), "it names how the content is built")
+        self.assertIn(f"build it: tools/nonos-darkfi-contents --cache {w.cache}, which", str(e.exception),
+                      "it names the command that builds the content into the cache this run reads")
         self.assertFalse((w.out / "demo.tar").exists(), "nothing off its pin is left behind")
         self.assertFalse(w.cache.exists() and any(w.cache.iterdir()))
 
@@ -144,7 +145,14 @@ class Sources(unittest.TestCase):
             w.run()
         gave = pin_of(content(b"\x7fELF wrong"), "demo")
         self.assertEqual(e.exception.lines, [f"demo: upstream's release did not give the pinned content: it gives "
-                                             f"{gave[0]} ({gave[1]} bytes), the lock pins {w.pin[0]} ({w.pin[1]} bytes)"])
+                                             f"{gave[0]} ({gave[1]} bytes), the lock pins {w.pin[0]} ({w.pin[1]} bytes). "
+                                             "Once it is approved, pin it: tools/nonos-source-asset --package demo "
+                                             "--write-lock"])
+        (w.out / "demo.tar").unlink(missing_ok=True)
+        with mock.patch.object(asset, "make", lambda recipe, out_dir: False), self.assertRaises(ValueError) as e:
+            w.run()
+        self.assertEqual(e.exception.lines, ["demo: upstream's release did not give the pinned content. "
+                                             "It says why: tools/nonos-source-asset --package demo"])
 
     def test_an_asset_recipe_with_a_tool_not_here_is_said_by_the_tool_and_never_made(self):
         w = World(self.d, branch_body=content(b"\x7fELF not it"), recipe={"kind": "source", "package": "demo",
@@ -152,8 +160,10 @@ class Sources(unittest.TestCase):
         made = mock.Mock(return_value=True)
         here = {"gpg": "/bin/gpg", "gpgv": "/bin/gpgv"}
         with mock.patch.object(asset, "make", made), mock.patch.object(asset.shutil, "which", here.get):
-            with self.assertRaisesRegex(ValueError, "demo: b3sum not found here"):
+            with self.assertRaisesRegex(ValueError, "demo: b3sum not found here") as e:
                 w.run()
+            self.assertTrue(str(e.exception).endswith("Run the seal again inside: nix shell nixpkgs#b3sum "
+                                                      "nixpkgs#gnupg"), str(e.exception))
             with mock.patch("sys.stderr", new_callable=io.StringIO) as said:
                 self.assertEqual(w.run(absent_ok=True), [])
         lines = [x for x in said.getvalue().splitlines() if "left out" in x]
@@ -182,6 +192,16 @@ class Sources(unittest.TestCase):
         self.assertIn("demo: no cache", lines[0])
         self.assertFalse((w.out / "demo.tar").exists() or (w.out / "demo").exists(),
                          "nothing is left for the catalogue to list")
+
+    def test_an_asset_recipe_with_no_pin_names_the_command_that_pins_it(self):
+        w = World(self.d, recipe={"kind": "source", "package": "demo", "asset": "https://example/demo"})
+        with mock.patch.object(ensure, "recipes", lambda: [w.recipe, {"kind": "source", "package": "built"}]), \
+                mock.patch.object(ensure, "pins", dict), self.assertRaises(ValueError) as e:
+            ensure.ensure(w.out, w.cache, w.repo)
+        self.assertEqual(e.exception.lines, [
+            "demo: the sources lock pins no content for it; once it is approved, pin it: "
+            "tools/nonos-source-asset --package demo --write-lock",
+            "built: the sources lock pins no content for it"])
 
     def test_a_recipe_with_no_pin_still_stops_a_development_build(self):
         w = World(self.d)
