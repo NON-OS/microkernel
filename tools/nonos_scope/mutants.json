@@ -26,5 +26,18 @@
  {"name": "esc-leaves-at-once", "file": "tools/nonos_scope/listing.py", "old": "            if self.history:\n                self.at = self.history.pop()", "new": "            if False:\n                self.at = self.history.pop()", "by": "test_listing"},
  {"name": "xrefs-of-the-function-only", "file": "tools/nonos_scope/listing.py", "old": "        if self.code.refs.get(here):\n            return here, self.code.refs[here]", "new": "        if False:\n            return here, self.code.refs[here]", "by": "test_listing"},
  {"name": "unknown-sites-unlisted", "file": "tools/nonos_scope/listing.py", "old": "    for s in unknown:\n        lines.append", "new": "    for s in []:\n        lines.append", "by": "test_listing"},
- {"name": "outside-path-crashes", "file": "tools/nonos_scope/caps.py", "old": "if path.is_relative_to(root) else str(path)", "new": "if True else str(path)", "by": "test_caps"}
+ {"name": "outside-path-crashes", "file": "tools/nonos_scope/caps.py", "old": "if path.is_relative_to(root) else str(path)", "new": "if True else str(path)", "by": "test_caps"},
+ {"name": "loops-not-turned", "file": "tools/nonos_scope/cfg.py", "old": "    down = [(e.dst, e.src) if e in turned else (e.src, e.dst) for e in edges if e.src != e.dst]", "new": "    down = [(e.src, e.dst) for e in edges if e.src != e.dst]", "by": "test_graph"},
+ {"name": "sweeps-kept-none", "file": "tools/nonos_scope/cfg.py", "old": "        if c < least:", "new": "        if False:", "by": "test_graph"},
+ {"name": "no-split-after-a-jump", "file": "tools/nonos_scope/cfg.py", "old": "        if (i.mnemonic in JUMPS or i.mnemonic.startswith(\"ret\") or i.mnemonic in STOPS) and k + 1 < len(body):", "new": "        if False:", "by": "test_graph"},
+ {"name": "fall-after-jmp", "file": "tools/nonos_scope/cfg.py", "old": "        falls = not (end.mnemonic == \"jmp\" or end.mnemonic.startswith(\"ret\") or end.mnemonic in STOPS)", "new": "        falls = not (end.mnemonic.startswith(\"ret\") or end.mnemonic in STOPS)", "by": "test_graph"},
+ {"name": "lanes-shared", "file": "tools/nonos_scope/cfg.py", "old": "            if end < lo - 1:", "new": "            if True:", "by": "test_graph"},
+ {"name": "layer-order-overlaps", "file": "tools/nonos_scope/cfg.py", "old": "                out.x[v] = w if x is None else max(w, x)", "new": "                out.x[v] = w", "by": "test_graph"},
+ {"name": "arrowhead-left-out", "file": "tools/nonos_scope/graph.py", "old": "            cells[(x2, y2)] = (\"\u25bc\", role)", "new": "            pass", "by": "test_graph"},
+ {"name": "taken-edge-grey", "file": "tools/nonos_scope/graph.py", "old": "        role = \"accent\" if e.taken else \"dim\"\n        k = lay.rank[a]", "new": "        role = \"dim\"\n        k = lay.rank[a]", "by": "test_graph"},
+ {"name": "loop-arrow-left-out", "file": "tools/nonos_scope/graph.py", "old": "            cells[(x1, y1)] = (\"\u25b2\", role)", "new": "            pass", "by": "test_graph"},
+ {"name": "own-start-jump-undrawn", "file": "tools/nonos_scope/graph.py", "old": "        if e.src == e.dst:                                  # a block that jumps to its own start", "new": "        if False:", "by": "test_graph"},
+ {"name": "kernel-call-named-gate", "file": "tools/nonos_scope/graph.py", "old": "                name = code.call_of(site.tag).call if site.tag is not None else \"mk_call ?\"", "new": "                name = \"mk_call\"", "by": "test_graph"},
+ {"name": "cursor-block-unlit", "file": "tools/nonos_scope/graph.py", "old": "                parts = [(name, \"accent\" if here else \"white\"),", "new": "                parts = [(name, \"white\"),", "by": "test_graph"},
+ {"name": "enter-not-a-step", "file": "tools/nonos_scope/graph.py", "old": "            self.listing.go(self.blocks[self.sel].first)", "new": "            self.listing.go(self.blocks[self.sel].first, remember=False)", "by": "test_graph"}
 ]

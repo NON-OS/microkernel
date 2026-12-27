@@ -70,9 +70,9 @@ def text():
     return bytes(out)
 
 
-def image():
+def image(code=None):
     """An ELF64 shared object: .text at TEXT in one loaded segment, .bss at BSS."""
-    code = text()
+    code = text() if code is None else code
     shstr = b"\0.text\0.shstrtab\0.bss\0"
     text_off = 0x1000
     str_off = text_off + len(code)
@@ -93,11 +93,11 @@ def image():
 class Made(model.Tree):
     """This tree, with input_router built as image() and granted `caps` by its Capsule.mk."""
 
-    def __init__(self, caps=0x18, built=True, env=None):
+    def __init__(self, caps=0x18, built=True, env=None, code=None):
         super().__init__(env=env)
         self.dir = Path(tempfile.mkdtemp())
         self.path = self.dir / "input_router"
-        self.path.write_bytes(image())
+        self.path.write_bytes(image(code))
         (self.dir / "Capsule.mk").write_text(f"CAPSULE_BIN_NAME := input_router\nCAPSULE_REQUIRED_CAPS := {caps:#x}\n",
                                              encoding="utf-8")
         self.made = built
