@@ -1,0 +1,35 @@
+[
+ {
+  "name": "perl-trailer-left-out-of-store",
+  "file": "tools/nix/store.json",
+  "old": "   \"path\": \"/linux/usr/bin/perl.zk_trailer.bin\",\n",
+  "new": "   \"path\": \"/linux/usr/bin/perl.zk_trailer.bad\",\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_linux_proofs"
+  ]
+ },
+ {
+  "name": "perl-cert-laid-from-another-file",
+  "file": "tools/nix/store.json",
+  "old": "\"file\": \"nonos-data/trust/capsules/userland_perl.nonos_id_cert.bin\"",
+  "new": "\"file\": \"nonos-data/trust/capsules/userland_lua.nonos_id_cert.bin\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_linux_proofs"
+  ]
+ },
+ {
+  "name": "linux-group-off",
+  "file": "nonos.toml",
+  "old": "linux = true   #",
+  "new": "linux = false   #",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_linux_proofs"
+  ]
+ }
+]
