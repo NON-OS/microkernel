@@ -94,6 +94,30 @@ def _edges(p):
     return tuple(out)
 
 
+@functools.cache
+def _mounts(p):
+    """What `p` names by `#[path]`, `include_str!` or `include_bytes!`, for
+    a directory from every source in it, without its path dependencies."""
+    sources = [s for s in p.rglob("*.rs") if "target" not in s.relative_to(p).parts] if p.is_dir() else \
+        [p] if p.suffix == ".rs" else []
+    return tuple(w for src in sources for named in _named(src) for w in _widen(named))
+
+
+def mounted(crate, root):
+    """(directories, files) outside `crate` that it compiles or reads as its
+    own sources: what its sources mount, and what those mount in turn, but
+    not its path dependencies, which are crates of their own."""
+    root, crate = root.resolve(), crate.resolve()
+    dirs, files, todo = set(), set(), list(_mounts(crate))
+    while todo:
+        p = todo.pop()
+        if p == root or p in dirs or p in files or not p.exists() or p.is_relative_to(crate):
+            continue
+        (dirs if p.is_dir() else files).add(p)
+        todo += _mounts(p)
+    return {d for d in dirs if d.is_relative_to(root)}, {f for f in files if f.is_relative_to(root)}
+
+
 def inputs(crate, root):
     """(dirs, files): what `crate` compiles or reads, inside `root`. Neither
     the root nor a whole top-level directory that is not a crate is one: a

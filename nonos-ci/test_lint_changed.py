@@ -1,6 +1,6 @@
 # NONOS Operating System (AGPL-3.0-or-later)
 """lint_changed.py lints the crates the flake checks that hold a changed
-Rust file, once each, strictly over all targets on the host and on aarch64,
+Rust file or mount it as their own source, once each, strictly over all targets on the host and on aarch64,
 with the flake's lintNone and lintLib exceptions, and no other crate."""
 
 import importlib.util
@@ -44,6 +44,18 @@ class Lint(unittest.TestCase):
                    "userland/nolock_proofs/src/n.rs", "userland/lane/rt/src/r.rs", "userland/a_proofs/README.md",
                    "userland/a_proofs/shim/src/s.rs", "tools/t.rs"]
         self.assertEqual(self.picked(changed), ["userland/a_proofs", "userland/lane/rt"])
+
+    def test_a_crate_that_mounts_a_change_is_linted_and_one_that_depends_on_it_is_not(self):
+        (self.root / "src/net").mkdir(parents=True)
+        (self.root / "src/net/frame.rs").write_text('#[path = "bits.rs"]\nmod bits;\n')
+        (self.root / "src/net/bits.rs").write_text("")
+        (self.root / "src/other.rs").write_text("")
+        (self.root / "userland/a_proofs/src/lib.rs").write_text('#[path = "../../../src/net/frame.rs"]\nmod frame;\n')
+        (self.root / "userland/half_proofs/Cargo.toml").write_text(
+            '[package]\n[dependencies]\na = { path = "../a_proofs" }\n')
+        self.assertEqual(self.picked(["src/net/frame.rs"]), ["userland/a_proofs"])
+        self.assertEqual(self.picked(["src/net/bits.rs"]), ["userland/a_proofs"], "through a mounted file")
+        self.assertEqual(self.picked(["src/other.rs"]), [])
 
     def test_the_flake_exceptions_and_both_machines(self):
         dirs = [self.root / "userland/a_proofs", self.root / "userland/half_proofs", self.root / "userland/dirty_proofs"]

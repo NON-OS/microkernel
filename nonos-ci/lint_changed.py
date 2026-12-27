@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # NONOS Operating System (AGPL-3.0-or-later)
-"""Strict clippy on each test-lane crate that holds a file the unit changes,
-for the host and for aarch64, as the flake check lints every proof crate on
+"""Strict clippy on each test-lane crate that holds a file the unit changes
+or mounts one as its own source (by `#[path]`, include_str! or
+include_bytes!, directly or through a file it mounts), for the host and for aarch64, as the flake check lints every proof crate on
 each machine it runs on (tools/nix/checks.nix).
 
     python3 nonos-ci/lint_changed.py --base REF [--dry-run]
@@ -13,6 +14,11 @@ over all targets, on the crates a unit changes, x86_64 and aarch64, with
 the flake's own exceptions: a crate in lintNone is not linted, one in
 lintLib only in its library. aarch64 is checked only, never linked, and
 only where its standard library is installed; the step says when it is not.
+
+A crate reached only through its path dependencies is not linted here: a
+change to the C library reaches hundreds of them. The proofs step holds
+every lane the unit reaches to a build without a warning instead
+(tools/nonos_proofs_affected/pool.py), from the build its tests need.
 """
 
 import argparse
@@ -23,6 +29,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+from nonos_proofs_affected.inputs import mounted  # noqa: E402
 CHECKS = "tools/nix/checks.nix"
 LANES = "tools/nix/test-lanes.json"
 ARM = "aarch64-unknown-linux-gnu"
@@ -54,15 +63,28 @@ def crate_of(root, path):
     return None
 
 
+def proof_crates(root, lanes):
+    """Every crate the flake checks (checks.nix proofDirs), in order."""
+    found = sorted(d for d in (root / "userland").glob("*_proofs") if proof_crate(root, d, lanes))
+    named = [root / k for k in sorted(lanes) if "+" not in k and (root / k / "Cargo.toml").is_file()]
+    return found + [d for d in named if d not in found]
+
+
 def crates(root, changed, lanes):
-    """The crates the flake checks that hold a changed .rs file, in order,
-    once each."""
+    """The crates the flake checks that hold a changed source or mount one,
+    in order, once each."""
     out = []
-    for path in changed:
-        if not path.endswith(".rs"):
-            continue
+    rust = [p for p in changed if p.endswith(".rs")]
+    for path in rust:
         d = crate_of(root, path)
         if d is not None and d not in out and proof_crate(root, d, lanes):
+            out.append(d)
+    named = [(root / p).resolve() for p in changed]
+    for d in proof_crates(root, lanes):
+        if d in out:
+            continue
+        dirs, files = mounted(d, root)
+        if any(p in files or any(p.is_relative_to(m) for m in dirs) for p in named):
             out.append(d)
     return out
 
