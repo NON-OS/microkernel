@@ -17,15 +17,15 @@ use super::spec::ToolCapsule;
 /// beside the generated list rather than in `userland/apps.list`.
 pub(super) const LINUX_TOOL: &[u8] = b"tool.linux";
 
-/// Every embedded tool capsule, generated from `userland/apps.list`. Off the
-/// `nonos-tool-capsules` feature (core builds that do not cross-compile the
-/// tool binaries) the list is empty, so nothing is `include_bytes`d.
-#[cfg(not(feature = "nonos-tool-capsules"))]
+/// Every embedded tool capsule, generated from `userland/apps.list`, each under
+/// its own feature. With none of them (core builds that do not cross-compile
+/// the tool binaries) the registry is off and nothing is `include_bytes`d.
+#[cfg(not(feature = "nonos-tool-registry"))]
 pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
     super::first_party::first_party_tools()
 }
 
-#[cfg(feature = "nonos-tool-capsules")]
+#[cfg(feature = "nonos-tool-registry")]
 pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
     let mut tools = super::dev_tools::configure_embedded(super::apps::listed_tools());
     tools.extend(super::first_party::first_party_tools());

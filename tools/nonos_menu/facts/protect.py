@@ -53,13 +53,6 @@ def development(app):
     return Page("For development", out)
 
 
-def tools(app):
-    """The option that is no matter of safety."""
-    o = next(o for o in OPTIONS if o.feature == "nonos-tool-capsules")
-    on = o.feature in app.choice.options
-    return Row(o.feature, "Command-line tools", "On" if on else "Off", "Counts code, writes patterns, shows colours",
-               "on" if on else "off", ("option", o.feature), o.about)
-
 
 def rights(app):
     from .parts import names

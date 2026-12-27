@@ -19,6 +19,7 @@ use super::spec::ToolCapsule;
 pub(super) fn listed_tools() -> Vec<ToolCapsule> {
     vec![
         // nonos-app:begin (generated; do not edit by hand)
+        #[cfg(feature = "nonos-capsule-grex")]
         tool_capsule!(
             "tool.grex",
             4900,
@@ -27,6 +28,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-grex/bin/grex",
             "grex"
         ),
+        #[cfg(feature = "nonos-capsule-dotenv-linter")]
         tool_capsule!(
             "tool.dotenv-linter",
             4902,
@@ -35,6 +37,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-dotenv-linter/bin/dotenv-linter",
             "dotenv-linter"
         ),
+        #[cfg(feature = "nonos-capsule-pastel")]
         tool_capsule!(
             "tool.pastel",
             4904,
@@ -43,6 +46,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-pastel/bin/pastel",
             "pastel"
         ),
+        #[cfg(feature = "nonos-capsule-jsonxf")]
         tool_capsule!(
             "tool.jsonxf",
             4906,
@@ -51,6 +55,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-jsonxf/bin/jsonxf",
             "jsonxf"
         ),
+        #[cfg(feature = "nonos-capsule-tokei")]
         tool_capsule!(
             "tool.tokei",
             4910,
@@ -59,6 +64,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-tokei/bin/tokei",
             "tokei"
         ),
+        #[cfg(feature = "nonos-capsule-huniq")]
         tool_capsule!(
             "tool.huniq",
             4912,
@@ -67,6 +73,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-huniq/bin/huniq",
             "huniq"
         ),
+        #[cfg(feature = "nonos-capsule-csview")]
         tool_capsule!(
             "tool.csview",
             4914,
@@ -75,6 +82,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-csview/bin/csview",
             "csview"
         ),
+        #[cfg(feature = "nonos-capsule-libc-test")]
         tool_capsule!(
             "tool.libc-test",
             5214,
@@ -84,6 +92,7 @@ pub(super) fn listed_tools() -> Vec<ToolCapsule> {
             "libc-test",
             0x15D
         ),
+        #[cfg(feature = "nonos-capsule-cpython")]
         tool_capsule!(
             "tool.cpython",
             5212,

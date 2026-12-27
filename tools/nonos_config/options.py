@@ -16,8 +16,6 @@ class Option:
 
 
 OPTIONS = (
-    Option("nonos-tool-capsules", "Command-line tools", "Small tools for the Terminal: tokei counts code, grex writes regular expressions, "
-           "pastel shows colours and more."),
     Option("nonos-log-tail", "Kernel log in the Terminal", "The kernel keeps its last lines in memory, and `log` in the Terminal shows them. "
            "They name no program and hold no data of one."),
     Option("nonos-dma-unconfined-posture", "Start without an IOMMU",
@@ -32,6 +30,10 @@ OPTIONS = (
 )
 NAMES = tuple(o.feature for o in OPTIONS)
 BY_FEATURE = {o.feature: o for o in OPTIONS}
+# Every tool of the registry at once: once an option, and now the programs of
+# the choice, each on or off (catalogue.programs). A file that still names it
+# takes every one of them (file.py).
+ALL_TOOLS = "nonos-tool-capsules"     # catalogue.ALL_PROGRAMS, which imports this module
 # On in every file from before the options could be chosen.
 DEFAULT = frozenset({"capsule-serial-debug"})
 LOADERS = ("standard-qemu", "standard", "production")

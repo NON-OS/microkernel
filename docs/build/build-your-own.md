@@ -25,6 +25,7 @@ The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../..
 | page | what it is for |
 |---|---|
 | Apps, System, Hardware, Network, AI | each component on or off, with what it may do, what it needs and what the kernel refuses it; Enter opens its details |
+| Programs | Python and each tool of the Terminal, each on or off, with what it does and how large make built it, and the other runtimes ([`tools/nonos_menu/facts/parts.py:100`](../../tools/nonos_menu/facts/parts.py#L100 "programs")) |
 | Personal | the name of the system, the first setup, and what that setup asks for |
 | Security | what protects the image and where it is weaker than a release, the loader, the oldest version that may start, your keys, and the options for development |
 | Try it | the machine a start in a window gets, below, and the starts |
@@ -105,7 +106,7 @@ make gate
 
 Each first asks `tools/nonos-need` what it lacks on this machine, Nix (the command `NIX` names, `nix` unless set), the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:156-158`](../../tools/nonos_need/__init__.py#L156-L158 "needs")).
 
-Every program of the tree is accounted for. Each directory under `userland` with a `Capsule.mk` is a component the menu offers, a proof or test program, which says so with `CAPSULE_KIND := test` and runs only in its test lane, or is named with the reason no person can choose it: the tools of the Terminal registry, which ship together, programs make builds and no image carries, and drivers not ready to ship ([`tools/nonos_config/full.py:70`](../../tools/nonos_config/full.py#L70 "OUTSIDE")). A directory in none of these fails the configuration suite (`outside`, [`tools/nonos_config/full.py:134`](../../tools/nonos_config/full.py#L134 "outside")).
+Every program of the tree is accounted for. Each directory under `userland` with a `Capsule.mk` is a component the menu offers, a proof or test program, which says so with `CAPSULE_KIND := test` and runs only in its test lane, or is named with the reason no person can choose it: programs make builds and no image carries, a program not yet signed, and drivers not ready to ship ([`tools/nonos_config/full.py:68`](../../tools/nonos_config/full.py#L68 "OUTSIDE")). A directory in none of these fails the configuration suite (`outside`, [`tools/nonos_config/full.py:124`](../../tools/nonos_config/full.py#L124 "outside")).
 
 ## 5. The development IOMMU opt-ins
 

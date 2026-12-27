@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MUTANTS = json.loads((HERE / "mutants.json").read_text(encoding="utf-8"))
 SUITES = ("nonos_config.test_choice", "nonos_config.test_cli", "nonos_config.test_protection",
-          "nonos_config.test_full")
+          "nonos_config.test_full", "nonos_config.test_programs")
 
 
 def suite(tree):
@@ -37,7 +37,7 @@ class Mutants(unittest.TestCase):
                 (tree / name).symlink_to(HERE.parents[1] / name)
             (tree / "tools").mkdir()
             (tree / "tools" / "nix").symlink_to(HERE.parent / "nix")
-            for package in ("nonos_config", "nonos_own_image"):
+            for package in ("nonos_config", "nonos_own_image", "nonos_preflight"):
                 shutil.copytree(HERE.parent / package, tree / "tools" / package,
                                 ignore=shutil.ignore_patterns("__pycache__"))
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")

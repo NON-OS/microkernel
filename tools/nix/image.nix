@@ -56,9 +56,9 @@ let
     export NONOS_SIGNING_KEY=$TMPDIR/build-placeholder.seed
   '';
 
-  # Every capsule the features of the kernel embed. The tools in the tool
-  # registry (src/userspace/tool_capsules/apps.rs) are embedded under
-  # nonos-tool-capsules, not their own features, from target/upstream-*/bin.
+  # Every capsule the features of the kernel embed. A tool of the registry
+  # (src/userspace/tool_capsules/apps.rs) is embedded under its own feature, which
+  # nonos-tool-capsules turns on with every other, from target/upstream-*/bin.
   # A development-only tool has the same prebuilt path and is not one of
   # them: the kernel embeds it under its own feature alone
   # (src/userspace/tool_capsules/dev_tools.rs), which config.nix refuses

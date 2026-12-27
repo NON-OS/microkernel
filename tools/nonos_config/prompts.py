@@ -64,13 +64,19 @@ def components(q, cat, c):
     q.say("Turn components on or off by number. A required one stays on. What a")
     q.say("component needs comes on with it.")
     # Four questions, as ever, so that a file of answers keeps its lines.
+    programs = cat.programs()
     for group, title in GROUPS[:4]:
-        slugs = cat.group(group) + (cat.group("runtime") + cat.group("test") if group == "system" else [])
+        # Programs come after the applications, so the numbers a file of
+        # answers holds for the questions before stay where they were.
+        slugs = cat.group(group) + ([s for s in cat.group("runtime") if s not in programs] + cat.group("test")
+                                    if group == "system" else programs if group == "app" else [])
+        title += ", then programs and languages" if group == "app" and programs else ""
         while True:
             q.say(f"\n{title}:")
             for n, s in enumerate(slugs, 1):
                 mark, lock = "x" if s in c.on else " ", " (required)" if s in cat.mandatory else ""
-                q.say(f"  {n:>2}) [{mark}] {s:<20} {cat.metas[s].handle}{lock}")
+                m = cat.metas[s]
+                q.say(f"  {n:>2}) [{mark}] {s:<20} {m.about if m.registry else m.handle}{lock}")
             reply = q.ask("Numbers to turn on or off, or Enter to go on")
             if not reply:
                 break

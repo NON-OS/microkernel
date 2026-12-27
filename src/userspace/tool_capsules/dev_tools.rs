@@ -101,7 +101,7 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
 /// and libc-test holds ThreadRedirect there for asynchronous cancellation
 /// (ADR 0002); cpython spawns for subprocess and the tests that start a child
 /// interpreter. A release image grants none of them.
-#[cfg(feature = "nonos-tool-capsules")]
+#[cfg(feature = "nonos-tool-registry")]
 pub(super) fn configure_embedded(tools: Vec<ToolCapsule>) -> Vec<ToolCapsule> {
     #[cfg(feature = "nonos-dev-attest")]
     {

@@ -6,7 +6,7 @@
 
 import json
 
-from . import boots
+from . import boots, capsules
 from .capabilities import held
 from .catalogue import GROUPS
 from .choice import features, notes
@@ -30,6 +30,7 @@ def component(cat, slug):
         "needs_one_of": next((cat.meets(n) for n in m.needs if len(cat.meets(n)) > 1), []),
         "needs_words": [cat.call(n) for n in m.needs], "works_with_less_without": [cat.call(n) for n in m.wants],
         "may": {"strong": strong, "other": rest},
+        "program": m.registry, "built_bytes": capsules.built_size(cat.root, m) if m.registry else None,
     }
 
 
@@ -42,7 +43,14 @@ def list_text(cat):
     out = []
     for group, title in GROUPS:
         out.append(f"{title}:")
-        out += [f"  {s:<20} {cat.metas[s].feature:<30} {cat.metas[s].handle}" for s in cat.group(group)]
+        for s in cat.group(group):
+            m = cat.metas[s]
+            if m.registry:
+                # A program: what it does and how large make built it, in place of a service.
+                size = capsules.size_words(capsules.built_size(cat.root, m))
+                out.append(f"  {s:<20} {m.feature:<30} {size:<14} {m.about}")
+            else:
+                out.append(f"  {s:<20} {m.feature:<30} {m.handle}")
         out.append("")
     return "\n".join(out)
 

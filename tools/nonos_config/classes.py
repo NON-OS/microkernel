@@ -5,7 +5,7 @@
 feature of Cargo.toml is in exactly one class; a new one has to be put in one
 (test_classes.py)."""
 
-from .catalogue import BASE_FEATURES
+from .catalogue import ALL_PROGRAMS, BASE_FEATURES, REGISTRY
 from .choice import DEV_OPTINS
 from .options import NAMES
 
@@ -43,7 +43,7 @@ BY_BUILD = {
 }
 TESTS = ("nonos-bench-micro", "nonos-launch-trace", "nonos-bringup-trace", "nonos-syscall-token-mac-every-call",
          "nonos-apple-smc-probe", "nonos-shootdown-trace", "nonos-tool-selftest", "dbg-ring", "heap-track", "input-probe-inject",
-         "nonos-capsule-tokio-smoke")
+         "nonos-capsule-tokio-smoke", "nonos-capsule-libc-test")
 TEST_ENDS = ("-smoketest", "-input-probe", "-input-e2e-ps2", "-input-e2e-xhci", "-async-gate")
 PROOF_STARTS = ("nonos-trap-proof-", "nonos-proof-")
 PROOF_ENDS = ("-proof",)
@@ -61,6 +61,9 @@ def feature_class(feature, cat):
     if any(feature in some for some in cat.markers.values()):
         slugs = sorted(s for s, some in cat.markers.items() if feature in some)
         return IMPLIED, f"goes with {' and '.join(slugs)}"
+    if feature in (REGISTRY, ALL_PROGRAMS):
+        return IMPLIED, ("turned on by each program of the Terminal" if feature == REGISTRY
+                         else "every program of the Terminal at once, as the profiles name them")
     if feature in BY_BUILD:
         return FIXED, BY_BUILD[feature]
     if feature in TESTS or feature.endswith(TEST_ENDS):

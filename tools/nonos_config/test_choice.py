@@ -144,7 +144,7 @@ class Jobs(unittest.TestCase):
         self.assertEqual(CAT.seed_with("qemu"), (frozenset({"capsule-serial-debug"}), "standard-qemu"))
         self.assertEqual(CAT.seed_with("minimal"), (frozenset({"capsule-serial-debug"}), "standard-qemu"))
         full, _ = CAT.seed_with("full")
-        self.assertEqual({"nonos-tool-capsules", "nonos-log-tail"} - full, set())
+        self.assertEqual({"nonos-log-tail"} - full, set())
         self.assertFalse([o for o in full if BY_FEATURE[o].weaker])
         c = of_seed(CAT, "server")
         self.assertEqual((c.on, c.options, c.loader), (CAT.seed("server"), *CAT.seed_with("server")))

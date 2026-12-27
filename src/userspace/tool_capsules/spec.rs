@@ -9,7 +9,7 @@
 extern crate alloc;
 
 #[cfg(any(
-    feature = "nonos-tool-capsules",
+    feature = "nonos-tool-registry",
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),
@@ -63,7 +63,7 @@ pub(super) struct ToolCapsule {
 /// vfs, and vfs serves only a holder of it. Every generated manifest names the same set, required
 /// and as its ceiling (tools/nonos-app), or the spawn gate refuses the grant.
 #[cfg(any(
-    feature = "nonos-tool-capsules",
+    feature = "nonos-tool-registry",
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),

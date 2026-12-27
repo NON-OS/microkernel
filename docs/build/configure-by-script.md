@@ -58,7 +58,7 @@ Without one of these, an action that only reads starts from the saved file, `--a
 | `--diff NAME`, a path, a seed or `-` | what changes from that to the choice |
 | `--export NAME`, a path or `-` | writes it under a name, to a file or to standard output |
 | `--names` | the named choices, kept in `.nonos-configs/` of the checkout, which git ignores ([`tools/nonos_config/store.py:14`](../../tools/nonos_config/store.py#L14 "FOLDER")) |
-| `--list` | every component of the tree |
+| `--list` | every component of the tree, by group; a program of the Terminal, in Programs and languages, with what it does and how large make built it, or `not built yet` |
 | `--print-features` | the kernel features on one line |
 
 ## Exit status
@@ -76,7 +76,7 @@ Without one of these, an action that only reads starts from the saved file, `--a
 
 | of | keys |
 |---|---|
-| `--list` | `components`, each with `slug`, `feature`, `service`, `group`, `about`, `needs`, `needs_one_of`, `needs_words`, `works_with_less_without`, `may`, `required` and more; `seeds` |
+| `--list` | `components`, each with `slug`, `feature`, `service`, `group`, `about`, `needs`, `needs_one_of`, `needs_words`, `works_with_less_without`, `may`, `required`, `program` and `built_bytes` (the size of the program make built, or null) and more; `seeds` |
 | `--show` | `source`, `config`, `notes` |
 | `--check` | `source`, `ok`, `refused`, `notes` |
 | `--diff` | `from`, `to`, `same`, `changes`, each with `change`, `kind`, `name`, `was` and `now`; `kind` is `unread` for a setting no build reads (the name, `NONOS_ATTEST`, `NONOS_STARK_KERNEL_ATTEST`), and the text says so beside it |

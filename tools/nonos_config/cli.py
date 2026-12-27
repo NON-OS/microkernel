@@ -41,9 +41,9 @@ CHANGE:
   --boot-package-drive PATH  a packages drive image, read as /pkg
   --boot-model-drive PATH  a models drive image, for Tide
   --options A,B            exactly these kernel options, or none:
-                           nonos-tool-capsules, nonos-log-tail,
-                           nonos-dma-unconfined-posture, nonos-agentproof,
-                           capsule-serial-debug, nonos-shared-group-posture
+                           nonos-log-tail, nonos-dma-unconfined-posture,
+                           nonos-agentproof, capsule-serial-debug,
+                           nonos-shared-group-posture
   --loader NAME            standard-qemu, standard or production; production
                            starts only with Secure Boot and a TPM
   --dev-optin A,B          development IOMMU opt-ins, for make dev-image
