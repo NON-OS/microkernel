@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the scripts a static check of the flake runs, before a unit lands.
 
-    python3 nonos-ci/flake_scripts.py static-abi static-release-trust
+    python3 nonos-ci/flake_scripts.py static-abi static-hygiene
 
 The list is read from tools/nix/checks.nix, so there is one. The flake stops
 at the first script that fails; here every one runs, side by side, and each
@@ -18,8 +18,9 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CHECKS = "tools/nix/checks.nix"
 # A scripts list may hold strings and comments; a call of Nix in it could not
-# be run here, so a list that holds one is refused.
-LIST = r'^    %s = static "[^"]+" \(scripts \[\n(.*?)^    \]\);'
+# be run here, so a list that holds one is refused. A line before the list
+# puts the tools of the sandbox on PATH; here they are the ones of the machine.
+LIST = r'^    %s = static "[^"]+" \((?:"export PATH=[^\n]*" \+ )?scripts \[\n(.*?)^    \]\);'
 COMMENT = re.compile(r"^\s*#.*$", re.M)
 STRING = re.compile(r'"([^"]*)"')
 
