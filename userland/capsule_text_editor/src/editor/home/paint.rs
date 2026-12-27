@@ -30,7 +30,7 @@ pub(crate) fn paint_home(ed: &mut Editor, fb: &mut PaintBuffer) {
     let (w, h) = (fb.width, fb.height);
     fb.fill_rect(0, 0, w, h, roles().bg.argb());
     let room = h != 0 && w > pane_x() + pane_pad() * 2;
-    if room && ed.owner_pid != 0 && !ed.tree.loaded {
+    if room && ed.settled && ed.owner_pid != 0 && !ed.tree.loaded {
         ed.tree.reload(ed.owner_pid);
     }
     let nav = HomeState::load().nav;

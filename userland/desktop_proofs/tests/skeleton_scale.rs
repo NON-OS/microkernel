@@ -18,6 +18,7 @@
 //! it opens the window or paints, to the scale it draws the frame at. A test
 //! binary of its own, so no other test moves the latch.
 
+use nonos_app_skeleton::runner::boot_steps::{bring_up, Steps};
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters, quarters_for, widget_quarters};
 use nonos_toolkit::design::scale::{scale, set_scale};
 
@@ -47,11 +48,42 @@ fn learning_the_display_sets_the_widget_scale_to_the_frames() {
     assert!(seen.iter().any(|&q| q > 4), "a large panel scales up: {seen:?}");
 }
 
+/// The steps of bringing a window up, in the order the skeleton takes them
+/// (runner/boot_steps.rs), each logged.
+#[derive(Default)]
+struct Order(Vec<&'static str>);
+
+impl Steps for Order {
+    fn fit(&mut self) {
+        self.0.push("fit");
+    }
+    fn open(&mut self) -> Result<(), &'static str> {
+        self.0.push("open");
+        Ok(())
+    }
+    fn theme(&mut self) {
+        self.0.push("theme");
+    }
+    fn first_frame(&mut self) -> bool {
+        self.0.push("paint");
+        true
+    }
+    fn shown(&mut self, _primed: bool) {}
+    fn raise(&mut self) {}
+    fn subscribe(&mut self) -> bool {
+        true
+    }
+    fn settle(&mut self) {}
+}
+
 #[test]
 fn the_scale_is_set_before_the_window_opens_or_paints() {
-    let fit = at(BOOT, "fit_to_display(");
-    assert!(fit < at(BOOT, "open_window("));
-    assert!(fit < at(BOOT, "prime_frame(&mut app"));
+    let mut order = Order::default();
+    bring_up(&mut order).unwrap();
+    let at_step = |s| order.0.iter().position(|x| *x == s).unwrap();
+    assert!(at_step("fit") < at_step("open"));
+    assert!(at_step("fit") < at_step("paint"));
+    assert!(at(BOOT, "fn fit(&mut self)") < at(BOOT, "fit_to_display("), "the fit step fits");
     assert!(at(FIT, "learn_display(") < at(FIT, "fit_manifest(manifest"));
 }
 

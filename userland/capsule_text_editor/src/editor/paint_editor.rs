@@ -39,7 +39,7 @@ impl Editor {
         if self.owner_pid == 0 {
             self.owner_pid = mk_getpid();
         }
-        if !self.tree.loaded {
+        if self.settled && !self.tree.loaded {
             self.tree.reload(self.owner_pid);
         }
 

@@ -25,6 +25,7 @@ mod manifest;
 mod page_tick;
 mod paint;
 mod qwen_tier;
+mod ready_rule;
 pub(crate) mod schema;
 mod screens;
 mod section;

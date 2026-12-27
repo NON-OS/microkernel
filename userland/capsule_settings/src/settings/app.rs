@@ -54,6 +54,7 @@ impl App for Settings {
         self.state.win_w = fb.width;
         self.state.win_h = fb.height;
         paint(&self.state, fb);
+        self.painted = true;
     }
 
     fn tick_interval_ms(&self) -> i64 {

@@ -38,7 +38,7 @@ The login screen and the input probe are in the literal check. [`scripts/check_u
 These steps follow [Display scale](../scaling.md). The toolkit keeps one scale in quarters,
 read through `scale().px` [`design/scale.rs:43`](../../../../userland/toolkit/src/design/scale.rs#L43 "px") and set by `set_scale` [`design/scale.rs:71`](../../../../userland/toolkit/src/design/scale.rs#L71 "set_scale"); the skeleton now
 passes the quarters it works out from the window [`runner/chrome.rs:83`](../../../../userland/app_skeleton/src/runner/chrome.rs#L83 "set_scale"), and fits the window to the display at
-start. [`runner/boot.rs:36`](../../../../userland/app_skeleton/src/runner/boot.rs#L36 "fit_to_display")
+start. [`runner/boot.rs:72-73`](../../../../userland/app_skeleton/src/runner/boot.rs#L72-L73 "fit_to_display")
 
 | Step | Change | Boot |
 |---|---|---|

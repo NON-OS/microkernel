@@ -32,6 +32,14 @@ pub trait App {
         1000
     }
 
+    /// Work the first frame is not drawn with (a store read, a library
+    /// scanned, a folder listed), done once it is shown, so a peer slow to
+    /// answer never keeps the window blank (runner/boot_steps.rs). True when
+    /// the window must be painted again with what came in.
+    fn after_first_frame(&mut self) -> bool {
+        false
+    }
+
     /// Whether the app has pending asynchronous work (a request in flight, a
     /// load) and must keep ticking promptly: the runner then yields between
     /// frames instead of sleeping to the next vblank, so the work advances where

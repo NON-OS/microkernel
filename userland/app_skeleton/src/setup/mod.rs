@@ -28,6 +28,7 @@ mod resize;
 mod submit_scene;
 mod subscribe_input;
 
+pub(crate) use announce::raise_window;
 pub use binding::{Buffer, WindowBinding, BUFFERS};
 pub(crate) use ensure_input_subscription::ensure_input_subscription;
 pub use open::open_window;

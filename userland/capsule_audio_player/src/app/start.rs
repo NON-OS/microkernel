@@ -37,23 +37,14 @@ impl PlayerApp {
         // track still loads and shows its waveform without it, and play says
         // there is no audio output rather than sitting in Playing forever.
         let sink: Box<dyn FeedSink> = Box::new(LateSink::new());
-        let mut transport = Transport::new(sink);
-        let mut meta =
-            TrackMeta { title: String::new(), artist: String::new(), format: String::new() };
-        let library = Library::scan();
-        let mut queue = Queue::new();
-        for i in 0..library.tracks.len() {
-            queue.enqueue(i);
-        }
-        // Begun here and carried on from the ticks, so the window is up and
-        // painting while the first track reads and decodes.
-        let (loading, trouble) = match queue.current().and_then(|i| library.get(i)) {
-            Some(t) => began(begin_track(&mut transport, &mut meta, t, false)),
-            // Nothing ships with the system: an empty library waits for
-            // the own music of the person, and the page says how to add it.
-            None => (None, None),
-        };
-        let library_error = library.error;
+        let transport = Transport::new(sink);
+        let meta = TrackMeta { title: String::new(), artist: String::new(), format: String::new() };
+        // The library is listed, and the volume asked, once the first frame
+        // is up (first_load): a store or audio service slow to answer never
+        // keeps the window blank.
+        let library = Library { tracks: alloc::vec::Vec::new(), error: None };
+        let queue = Queue::new();
+        let (loading, trouble) = (None, None);
         PlayerApp {
             transport,
             meta,
@@ -67,7 +58,7 @@ impl PlayerApp {
             ticks: 0,
             dims: (scale().px(WINDOW_W), scale().px(WINDOW_H)),
             retries: 24,
-            rescan_ms: next_rescan_ms(library_error, nonos_libc::mk_uptime_ms()),
+            rescan_ms: 0,
             trouble,
             loading,
             outside: None,
@@ -76,9 +67,28 @@ impl PlayerApp {
             fetch_line: String::new(),
             downloads: crate::fetch::list::Downloads::new(),
             fetching: None,
-            master: crate::audio_client::master(),
+            master: None,
             master_due_ms: 0,
         }
+    }
+
+    /// What `new` left for after the first frame: the library listed, its
+    /// first track begun and carried on from the ticks, so the window is up
+    /// and painting while it reads and decodes, and the volume asked.
+    pub(super) fn first_load(&mut self) {
+        self.library = Library::scan();
+        self.rescan_ms = next_rescan_ms(self.library.error, nonos_libc::mk_uptime_ms());
+        self.queue = Queue::new();
+        for i in 0..self.library.tracks.len() {
+            self.queue.enqueue(i);
+        }
+        let Self { library, queue, transport, meta, trouble, loading, .. } = self;
+        // Nothing ships with the system: an empty library waits for the own
+        // music of the person, and the page says how to add it.
+        if let Some(t) = queue.current().and_then(|i| library.get(i)) {
+            (*loading, *trouble) = began(begin_track(transport, meta, t, false));
+        }
+        self.master = crate::audio_client::master();
     }
 
     pub(super) fn rescan(&mut self) -> bool {

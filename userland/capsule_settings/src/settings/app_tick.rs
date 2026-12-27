@@ -19,6 +19,7 @@
 
 use super::app_ready::Settings;
 use super::page_tick::{page_tick, page_tick_ms};
+use super::ready_rule::hydrate_now;
 use super::state::wifi::step::step_wifi;
 use super::state::wifi::step_said::say_step;
 
@@ -54,7 +55,7 @@ impl Settings {
     pub(super) fn tick(&mut self) -> bool {
         // A pass the policy store did not answer runs again from here, so the
         // stored values replace the defaults without a key or a click.
-        if self.state.policy_ready && !self.hydrated && self.hydrate_due() {
+        if hydrate_now(self.painted, self.state.policy_ready, self.hydrated, self.hydrate_due()) {
             self.ensure_ready();
             return true;
         }

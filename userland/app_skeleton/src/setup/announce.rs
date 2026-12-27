@@ -21,11 +21,9 @@ use crate::clients::wm;
 use crate::clients::wm::WindowPlacement;
 use crate::discover::Peers;
 
-use super::input_mask::input_mask;
 use super::patience::WINDOW_OPEN;
 use super::request_id::bump;
 use super::submit_scene::submit_scene;
-use super::subscribe_input::subscribe_input;
 
 pub(super) fn announce(
     peers: &Peers,
@@ -38,14 +36,17 @@ pub(super) fn announce(
         let _ = wm::window_close(peers.wm, bump(request_id), manifest.window_id);
         return Err(e);
     }
-    // The window manager stacked the window on top as it opened, and told
-    // the compositor while it held no layer for it; a window raised before
-    // the first submit landed is then over it in the window manager, while
-    // the compositor puts the new layer on top of every other. Raised again
-    // now its layer is in, both stack it the same way, as a restore does.
-    let _ = wm::window_raise(peers.wm, bump(request_id), manifest.window_id);
-    let _ = subscribe_input(peers.input_router, request_id, input_mask(manifest));
     Ok(placement)
+}
+
+/// The window manager stacked the window on top as it opened, and told the
+/// compositor while it held no layer for it; a window raised before the
+/// first submit landed is then over it in the window manager, while the
+/// compositor puts the new layer on top of every other. Raised again once
+/// its layer is in, both stack it the same way, as a restore does. Asked
+/// after the first frame (runner/boot_steps.rs).
+pub(crate) fn raise_window(peers: &Peers, manifest: &AppManifest, request_id: &mut u32) {
+    let _ = wm::window_raise(peers.wm, bump(request_id), manifest.window_id);
 }
 
 fn open_with_retry(

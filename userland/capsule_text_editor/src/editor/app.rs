@@ -23,6 +23,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, PaintBuffer};
+use nonos_libc::mk_getpid;
 use nonos_toolkit::widgets::{Controls, Pointer};
 
 use super::home::HomePick;
@@ -41,6 +42,9 @@ use super::tree::FileTree;
 mod new;
 
 pub struct Editor {
+    /// Whether the first frame is up: the file tree is read only after it
+    /// (App::after_first_frame).
+    pub(super) settled: bool,
     pub(super) docs: Vec<State>,
     pub(super) active: usize,
     pub(super) tree: FileTree,
@@ -108,6 +112,15 @@ impl App for Editor {
 
     fn on_tick(&mut self) -> bool {
         self.poll_open_arg()
+    }
+
+    fn after_first_frame(&mut self) -> bool {
+        self.settled = true;
+        if self.owner_pid == 0 {
+            self.owner_pid = mk_getpid();
+        }
+        self.tree.reload(self.owner_pid);
+        true
     }
 
     fn close_requested(&mut self) -> bool {

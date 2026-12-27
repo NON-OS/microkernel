@@ -1,0 +1,90 @@
+[
+ {
+  "name": "subscribe-before-first-frame",
+  "file": "userland/app_skeleton/src/runner/boot_steps.rs",
+  "old": "    steps.fit();\n    steps.open()?;\n    steps.theme();\n    let primed = steps.first_frame();\n    steps.shown(primed);\n    steps.raise();\n    let input_ready = steps.subscribe();\n    steps.settle();\n",
+  "new": "    steps.fit();\n    steps.open()?;\n    let input_ready = steps.subscribe();\n    steps.theme();\n    let primed = steps.first_frame();\n    steps.shown(primed);\n    steps.raise();\n    steps.settle();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- first_frame_tests"
+  ]
+ },
+ {
+  "name": "raise-before-first-frame",
+  "file": "userland/app_skeleton/src/runner/boot_steps.rs",
+  "old": "    steps.fit();\n    steps.open()?;\n    steps.theme();\n    let primed = steps.first_frame();\n    steps.shown(primed);\n    steps.raise();\n    let input_ready = steps.subscribe();\n    steps.settle();\n",
+  "new": "    steps.fit();\n    steps.open()?;\n    steps.raise();\n    steps.theme();\n    let primed = steps.first_frame();\n    steps.shown(primed);\n    let input_ready = steps.subscribe();\n    steps.settle();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- first_frame_tests"
+  ]
+ },
+ {
+  "name": "own-reads-before-first-frame",
+  "file": "userland/app_skeleton/src/runner/boot_steps.rs",
+  "old": "    steps.fit();\n    steps.open()?;\n    steps.theme();\n    let primed = steps.first_frame();\n    steps.shown(primed);\n    steps.raise();\n    let input_ready = steps.subscribe();\n    steps.settle();\n",
+  "new": "    steps.fit();\n    steps.open()?;\n    steps.settle();\n    steps.theme();\n    let primed = steps.first_frame();\n    steps.shown(primed);\n    steps.raise();\n    let input_ready = steps.subscribe();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- first_frame_tests"
+  ]
+ },
+ {
+  "name": "subscribed-twice",
+  "file": "userland/app_skeleton/src/runner/boot_steps.rs",
+  "old": "    let input_ready = steps.subscribe();\n",
+  "new": "    let _ = steps.subscribe();\n    let input_ready = steps.subscribe();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- first_frame_tests"
+  ]
+ },
+ {
+  "name": "own-reads-skipped",
+  "file": "userland/app_skeleton/src/runner/boot_steps.rs",
+  "old": "    steps.settle();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- first_frame_tests"
+  ]
+ },
+ {
+  "name": "frame-said-late",
+  "file": "userland/app_skeleton/src/runner/boot_steps.rs",
+  "old": "    steps.shown(primed);\n    steps.raise();\n",
+  "new": "    steps.raise();\n    steps.shown(primed);\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- first_frame_tests"
+  ]
+ },
+ {
+  "name": "settings-reads-before-first-frame",
+  "file": "userland/capsule_settings/src/settings/ready_rule.rs",
+  "old": "    painted && policy_ready && !hydrated && due\n",
+  "new": "    policy_ready && !hydrated && due\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_settings_proofs && cargo test -q --offline -- ready_rule_tests"
+  ]
+ },
+ {
+  "name": "settings-reads-again",
+  "file": "userland/capsule_settings/src/settings/ready_rule.rs",
+  "old": "    painted && policy_ready && !hydrated && due\n",
+  "new": "    painted && policy_ready && due\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_settings_proofs && cargo test -q --offline -- ready_rule_tests"
+  ]
+ }
+]

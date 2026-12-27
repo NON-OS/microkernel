@@ -22,6 +22,7 @@ use nonos_libc::mk_uptime_ms;
 
 use super::ipc::hydrate_pass::HYDRATE_RETRY_MS;
 use super::ipc::{hydrate, lookup_policy_port};
+use super::ready_rule::hydrate_now;
 use super::state::{state_new, State};
 
 impl Settings {
@@ -32,7 +33,7 @@ impl Settings {
                 self.state.policy_ready = true;
             }
         }
-        if self.state.policy_ready && !self.hydrated && self.hydrate_due() {
+        if hydrate_now(self.painted, self.state.policy_ready, self.hydrated, self.hydrate_due()) {
             self.hydrated = hydrate(&mut self.state);
             self.hydrate_due_ms = mk_uptime_ms().saturating_add(HYDRATE_RETRY_MS);
         }
@@ -49,6 +50,9 @@ pub struct Settings {
     /// When a pass the policy store did not answer is run again, on the
     /// uptime clock.
     pub(super) hydrate_due_ms: i64,
+    /// Whether the first frame has been painted: the values are read in
+    /// only after it (ready_rule.rs).
+    pub(super) painted: bool,
 }
 
 impl Settings {
@@ -58,6 +62,6 @@ impl Settings {
             state.policy_port = port;
             state.policy_ready = true;
         }
-        Settings { state, hydrated: false, hydrate_due_ms: 0 }
+        Settings { state, hydrated: false, hydrate_due_ms: 0, painted: false }
     }
 }

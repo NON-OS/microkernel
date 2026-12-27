@@ -40,6 +40,11 @@ impl App for PlayerApp {
         }
     }
 
+    fn after_first_frame(&mut self) -> bool {
+        self.first_load();
+        true
+    }
+
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
         if let Some(out) = self.on_pointer(&event) {
             return out;
