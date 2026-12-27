@@ -117,3 +117,11 @@ makes it, and a file no pin names is named so it is left out of the copy.
 `--check` makes nothing. The DarkFi contents come from
 `tools/nonos-darkfi-contents` ([DarkFi](../using/darkfi.md)). Copying the
 folder to the mirror is a publish, which the owner does.
+
+`--keep-alpine` also keeps the Alpine packages the images are built from:
+both signed indexes and every `.apk` an image entry names, under
+`DIR/alpine/v3.20/<branch>/x86_64/`, as Alpine lays its tree out. Each kept
+package is held to the size and checksum the kept signed index gives it
+([alpine.py](../../tools/nonos_mirror_folder/alpine.py#L82 "problems")). Alpine drops a version from its CDN once a
+newer one replaces it; `--alpine-mirror file://DIR/alpine` then builds the
+same images from the kept tree alone.

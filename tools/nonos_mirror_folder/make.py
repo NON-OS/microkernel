@@ -49,15 +49,15 @@ IMAGES = {
 DARKFI = "tools/nonos-darkfi-contents (docs/using/darkfi.md), which keeps it in the source cache"
 
 
-def image_command(package: str, out: Path, cache: Path) -> list:
+def image_command(package: str, out: Path, cache: Path, mirror: str = None) -> list:
     return [sys.executable, "-m", "nonos_linux_pack", "image", "--package", package, *IMAGES[package],
-            "--out", str(out), "--cache", str(cache)]
+            "--out", str(out), "--cache", str(cache), *(["--mirror", mirror] if mirror else [])]
 
 
-def image(package: str, linux: Path, cache: Path, run=subprocess.run) -> None:
+def image(package: str, linux: Path, cache: Path, run=subprocess.run, mirror: str = None) -> None:
     """Build `package`'s image and put its .image and .chunks in `linux`."""
     with tempfile.TemporaryDirectory() as d:
-        if run(image_command(package, Path(d), cache), cwd=ROOT / "tools").returncode != 0:
+        if run(image_command(package, Path(d), cache, mirror), cwd=ROOT / "tools").returncode != 0:
             return
         for made in Path(d).iterdir():
             if made.suffix in (".image", ".chunks"):

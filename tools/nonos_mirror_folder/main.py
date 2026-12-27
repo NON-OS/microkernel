@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import make, pins
+from . import alpine, make, pins
 
 
 def checked(linux: Path, files: list) -> list:
@@ -51,14 +51,14 @@ def recipes() -> dict:
     return {a["package"]: a for a in apps if isinstance(a, dict) and a.get("kind") == "source"}
 
 
-def made(linux: Path, files: list, places: list, cache: Path) -> None:
+def made(linux: Path, files: list, places: list, cache: Path, mirror: str = None) -> None:
     """Make each file of `files` that does not hold its pin yet."""
     lacking = checked(linux, files)
     by_recipe = recipes()
     for package in sorted({f.package for f, _ in lacking if f.kind != "content"}):
         if package in make.IMAGES:
             print(f"mirror-folder: building the image of {package}")
-            make.image(package, linux, cache / "alpine")
+            make.image(package, linux, cache / "alpine", mirror=mirror)
     for f, _ in lacking:
         if f.kind == "content":
             make.content(f, linux, places, by_recipe.get(f.package))
@@ -71,6 +71,9 @@ def main(argv=None) -> int:
     ap.add_argument("--cache", type=Path, help="Alpine's packages, kept between runs (default OUT/.cache)")
     ap.add_argument("--check", action="store_true", help="make nothing; hold the folder to the pins")
     ap.add_argument("--only", action="append", default=[], help="this recipe or image alone; repeatable")
+    ap.add_argument("--keep-alpine", action="store_true",
+                    help="also keep every Alpine package the images are built from, under OUT/alpine")
+    ap.add_argument("--alpine-mirror", help="Alpine's tree to build the images from, such as file://OUT/alpine")
     a = ap.parse_args(argv)
     linux = a.out / "linux"
     linux.mkdir(parents=True, exist_ok=True)
@@ -79,11 +82,33 @@ def main(argv=None) -> int:
         sys.path.insert(0, str(pins.ROOT / "tools"))
         from nonos_linux_sources import cache
         source_cache = os.environ.get("NONOS_LINUX_SOURCES_CACHE") or str(cache.where())
-        made(linux, files, [a.sources, source_cache], a.cache or a.out / ".cache")
+        made(linux, files, [a.sources, source_cache], a.cache or a.out / ".cache", a.alpine_mirror)
     bad = checked(linux, files)
+    gone = kept_alpine(a, [f.package for f in files if f.kind != "content"]) if a.keep_alpine else []
     for f, why in bad:
         print(f"mirror-folder: linux/{f.name} ({f.package}, pinned in {f.where}): {why}; made by {make.how(f)}")
     for name in stray(linux, pins.wanted()):
         print(f"mirror-folder: linux/{name}: no listing names it; leave it out of the copy")
     print(f"mirror-folder: {len(files) - len(bad)} of {len(files)} files hold their pins in {linux}")
-    return 1 if bad else 0
+    for name, why in gone:
+        print(f"mirror-folder: alpine {name}: {why}")
+    return 1 if bad or gone else 0
+
+
+def kept_alpine(a, images: list) -> list:
+    """Keep (unless --check) and hold to their signed index the Alpine
+    packages of `images`; [(name, why)] for each that does not hold."""
+    sys.path.insert(0, str(pins.ROOT / "tools"))
+    from nonos_linux_pack import image_build
+    entries = [json.loads(p.read_text()) for p in sorted((pins.ROOT / pins.IMAGES).glob("*.json"))]
+    wanted = sorted({n for e in entries if e["name"] in images for n in e["packages"]})
+    if not a.check:
+        cache = (a.cache or a.out / ".cache") / "alpine"
+        mirror = a.alpine_mirror or "https://dl-cdn.alpinelinux.org/alpine"
+        for name in alpine.fill(cache, wanted, mirror, image_build.index, image_build.files):
+            print(f"mirror-folder: alpine {name}: no longer in the index of {mirror}")
+        alpine.kept(cache, a.out, wanted)
+    found = alpine.problems(a.out, wanted, image_build.index, image_build.files)
+    print(f"mirror-folder: {len(wanted) - len(found)} of {len(wanted)} Alpine packages kept as their signed "
+          f"index pins them in {alpine.tree(a.out)}")
+    return found
