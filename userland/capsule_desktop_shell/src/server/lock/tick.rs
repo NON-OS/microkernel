@@ -34,6 +34,10 @@ pub fn tick(ctx: &mut Context, now_ms: i64) {
     if now_ms.saturating_sub(ctx.lock.standing_ms) >= STANDING_MS {
         ctx.lock.standing_ms = now_ms;
         let answered = start::refresh(ctx);
+        start::disk(ctx);
+        if ctx.lock.held_for_disk && !ctx.lock.verifier.waiting() {
+            open_after_disk(ctx);
+        }
         let lost = ctx.lock.verifier.known() == crate::state::lock::Known::Absent;
         if answered && lost && !ctx.lock.verifier.blob().is_empty() {
             let blob = ctx.lock.verifier.blob().to_vec();
@@ -53,4 +57,16 @@ pub fn tick(ctx: &mut Context, now_ms: i64) {
     if ctx.lock.verifier.ask_due() && ctx.lock.choose.is_none() {
         super::ask_first(ctx);
     }
+}
+
+/// The screen locked only while the disk had not said: it opens once the
+/// disk says no passphrase is set, and stays as a passphrase lock when the
+/// record came back.
+fn open_after_disk(ctx: &mut Context) {
+    ctx.lock.held_for_disk = false;
+    if ctx.lock.offered() || !ctx.lock.screen.covers() {
+        return;
+    }
+    ctx.lock.screen.open();
+    super::check::released(ctx);
 }

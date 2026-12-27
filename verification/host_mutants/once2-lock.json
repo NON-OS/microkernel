@@ -1,0 +1,90 @@
+[
+ {
+  "name": "lock-absent-from-any-store",
+  "file": "userland/capsule_desktop_shell/src/state/lock/disk.rs",
+  "old": "        Read::Absent | Read::Record { usable: false } if store.is_some_and(loaded) => Disk::Absent,\n",
+  "new": "        Read::Absent => Disk::Absent,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ },
+ {
+  "name": "lock-error-as-absent",
+  "file": "userland/capsule_desktop_shell/src/state/lock/disk.rs",
+  "old": "            _ => Disk::NotYet,\n",
+  "new": "            _ => Disk::Absent,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ },
+ {
+  "name": "lock-live-stick-held",
+  "file": "userland/capsule_desktop_shell/src/state/lock/disk.rs",
+  "old": "            Some(s) if !keeping && s.settled && !loaded(s) => Disk::Absent,\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ },
+ {
+  "name": "lock-asks-before-disk",
+  "file": "userland/capsule_desktop_shell/src/state/lock/verifier.rs",
+  "old": "self.known == Known::Absent && self.disk == Disk::Absent && !self.asked",
+  "new": "self.known == Known::Absent && !self.asked",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ },
+ {
+  "name": "lock-writes-before-disk",
+  "file": "userland/capsule_desktop_shell/src/state/lock/verifier.rs",
+  "old": "let known = self.disk != Disk::NotYet;",
+  "new": "let known = true;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ },
+ {
+  "name": "lock-opens-while-waiting",
+  "file": "userland/capsule_desktop_shell/src/server/lock/start.rs",
+  "old": "if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {",
+  "new": "if was_locked || ctx.lock.offered() {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ },
+ {
+  "name": "lock-opens-before-keyring-took-it",
+  "file": "userland/capsule_desktop_shell/src/state/lock/verifier.rs",
+  "old": "self.known != Known::Set && self.disk != Disk::Absent",
+  "new": "self.known != Known::Set && self.disk == Disk::NotYet",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ },
+ {
+  "name": "lock-no-answer-as-absent",
+  "file": "userland/capsule_desktop_shell/src/state/lock/disk.rs",
+  "old": "        _ => Disk::NotYet,\n    }\n}\n",
+  "new": "        _ => Disk::Absent,\n    }\n}\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q lock_tests"
+  ]
+ }
+]

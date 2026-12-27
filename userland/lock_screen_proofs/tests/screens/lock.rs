@@ -48,7 +48,9 @@ fn typed(c: &mut Context, word: &str) {
     }
 }
 
+/// A machine whose keyring holds a passphrase, locked.
 fn locked(c: &mut Context) {
+    c.lock.verifier.standing(true, b"record");
     c.lock.screen.lock();
 }
 

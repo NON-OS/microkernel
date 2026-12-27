@@ -16,7 +16,7 @@
 
 //! What the shell knows of the verifier, and the blob it keeps on disk.
 
-use crate::shell_lock::{Known, Lock, Verifier};
+use crate::shell_lock::{Disk, Known, Lock, Verifier};
 
 #[test]
 fn nothing_is_offered_until_the_keyring_says_a_passphrase_is_set() {
@@ -24,6 +24,8 @@ fn nothing_is_offered_until_the_keyring_says_a_passphrase_is_set() {
     assert!(!l.offered());
     l.verifier.standing(false, &[]);
     assert!(!l.offered());
+    assert!(!l.verifier.ask_due(), "the disk has not said: nothing is asked");
+    l.verifier.set_disk(Disk::Absent);
     assert!(l.verifier.ask_due(), "none set: asked once this boot");
     l.verifier.asked();
     assert!(!l.verifier.ask_due());
@@ -36,6 +38,8 @@ fn nothing_is_offered_until_the_keyring_says_a_passphrase_is_set() {
 fn each_new_blob_is_written_once() {
     let mut v = Verifier::default();
     v.took(&[1, 2, 3]);
+    assert_eq!(v.due_write(), None, "nothing is written before the disk said");
+    v.set_disk(Disk::Record);
     assert_eq!(v.due_write(), Some(&[1u8, 2, 3][..]));
     v.written();
     assert_eq!(v.due_write(), None);
@@ -52,6 +56,7 @@ fn a_blob_read_from_disk_is_kept_already_and_an_empty_one_never_written() {
     assert_eq!(v.known(), Known::Set);
     assert_eq!(v.due_write(), None);
     let mut w = Verifier::default();
+    w.set_disk(Disk::Absent);
     w.took(&[]);
     assert_eq!(w.known(), Known::Set);
     assert_eq!(w.due_write(), None);

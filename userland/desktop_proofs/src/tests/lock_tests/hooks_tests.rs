@@ -156,7 +156,14 @@ fn a_boot_with_a_passphrase_set_starts_locked() {
     // The passphrase is the login: the shell covers at start when the
     // keyring holds one, after the blob on disk is handed back to it, as
     // well as when the router was already locked.
-    let load = START.find("load(ctx, &blob);").unwrap();
-    let cover = START.find("if was_locked || ctx.lock.offered() {\n        cover(ctx);").unwrap();
-    assert!(load < cover);
+    // The disk is asked first (start::disk hands its blob back), and the
+    // screen also stays covered while the disk has not said (disk_tests.rs).
+    assert!(START.contains("Some(blob) => load(ctx, &blob),"));
+    let disk = START.find("    disk(ctx);\n").unwrap();
+    let cover = START
+        .find(
+            "if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {\n        cover(ctx);",
+        )
+        .unwrap();
+    assert!(disk < cover);
 }

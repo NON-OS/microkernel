@@ -22,16 +22,32 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
+use nonos_app_skeleton::clients::vfs::ReadFailed;
 use nonos_libc::{mk_getpid, mk_keeping};
 use nonos_lock::blob::BLOB_MAX;
+
+use crate::state::lock::disk::{says, Disk, Read, Store};
 
 const DIRS: [&[u8]; 2] = [b"/nonos", b"/nonos/lock"];
 const PATH: &[u8] = b"/nonos/lock/record";
 
-/// The blob kept on disk, if one is.
-pub(super) fn read() -> Option<Vec<u8>> {
-    let bytes = vfs::read_file(mk_getpid(), PATH, BLOB_MAX as u32).ok()?;
-    (!bytes.is_empty() && bytes.len() <= BLOB_MAX).then_some(bytes)
+/// What the disk says of the record, and its blob when it was read
+/// (state/lock/disk.rs says when an absent record is believed).
+pub(super) fn read() -> (Disk, Option<Vec<u8>>) {
+    let (read, blob) = match vfs::read_file_why(mk_getpid(), PATH, BLOB_MAX as u32, 0) {
+        Ok(bytes) if !bytes.is_empty() && bytes.len() <= BLOB_MAX => {
+            (Read::Record { usable: true }, Some(bytes))
+        }
+        Ok(_) => (Read::Record { usable: false }, None),
+        Err(ReadFailed::Absent) => (Read::Absent, None),
+        Err(_) => (Read::Failed, None),
+    };
+    let store = crate::vfs_client::store_answer().map(|(code, settled, early)| Store {
+        code,
+        settled,
+        early,
+    });
+    (says(read, store, mk_keeping()), blob)
 }
 
 /// Write `blob` and persist it. False when this boot keeps nothing or the

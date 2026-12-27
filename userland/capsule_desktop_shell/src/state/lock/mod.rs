@@ -20,6 +20,7 @@
 //! (server/lock/), the renderer draws them (render/lock/).
 
 pub mod choose;
+pub mod disk;
 pub mod field;
 pub mod geometry;
 pub mod keys;
@@ -30,6 +31,7 @@ pub mod verifier;
 pub mod words;
 
 pub use choose::{Choose, ChooseStep, Chosen, Purpose};
+pub use disk::Disk;
 pub use screen::{Asked, Checked, LockScreen, Note, Phase};
 pub use veil::{Mark, Picture};
 pub use verifier::{Known, Verifier};
@@ -56,6 +58,9 @@ pub struct Lock {
     pub released_ns: Option<u64>,
     /// When the keyring's standing was last asked (uptime ms).
     pub standing_ms: i64,
+    /// The screen is locked only because the disk has not said whether a
+    /// passphrase is set; it opens when the disk says none is.
+    pub held_for_disk: bool,
 }
 
 impl Lock {

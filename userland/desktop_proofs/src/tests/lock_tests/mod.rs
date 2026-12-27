@@ -20,6 +20,7 @@
 //! nothing else of the shell sees input or draws while it is up.
 
 mod cover_tests;
+mod disk_tests;
 mod hooks_tests;
 mod inside_tests;
 mod prompt_tests;
