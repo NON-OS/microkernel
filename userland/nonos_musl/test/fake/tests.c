@@ -200,8 +200,9 @@ static int cross_thread(void)
 	return 0;
 }
 
-/* A refused or lost connect is ENOTCONN: net.sockets folds a refusal, a
- * reset, a lost link and the handshake deadline into one status (6). */
+/* A connect that ran out of time or was lost is ENOTCONN: net.sockets
+ * answers the handshake deadline and a lost connection with one status (6),
+ * and a route refusal (15) and a reset (19) with their own. */
 static int connect_status6(void)
 {
 	long s = sk(SYS_socket, AF_INET, SOCK_STREAM, 0, 0, 0, 0);

@@ -19,7 +19,6 @@
 use nonos_libc::mk_time_millis;
 
 use crate::clients::tcp;
-use crate::protocol::E_NO_TRANSPORT;
 use crate::server::parse_req::Request;
 use crate::server::request::current;
 use crate::server::respond::respond;
@@ -27,6 +26,7 @@ use crate::sockets::SocketKey;
 use crate::state;
 
 use super::table::{Pending, PENDING};
+use super::why::unstarted_status;
 
 /// How long a handshake may take before the caller is told it failed. It
 /// stays under the nine seconds the browser waits for the reply.
@@ -43,9 +43,12 @@ pub fn start(
     port: u16,
     tx: &mut [u8],
 ) {
-    let Ok(transport) = tcp::connect(state::tcp(), ip, port) else {
-        respond(pid, op, E_NO_TRANSPORT, req.request_id, 0, tx);
-        return;
+    let transport = match tcp::connect(state::tcp(), ip, port) {
+        Ok(transport) => transport,
+        Err(e) => {
+            respond(pid, op, unstarted_status(e), req.request_id, 0, tx);
+            return;
+        }
     };
     let deadline_ms = mk_time_millis().wrapping_add(DEADLINE_MS);
     let entry = Pending {

@@ -30,6 +30,10 @@ const CLOSED: u8 = 0xFF;
 pub enum Verdict {
     Waiting,
     Up,
+    /// The connection closed before it was up: the peer answered the SYN
+    /// with a reset, as a port nobody listens on does, or net.core cut it.
+    Refused,
+    /// The deadline passed, or net.tcp no longer knows the connection.
     Failed,
 }
 
@@ -39,7 +43,8 @@ pub enum Verdict {
 pub fn decide(state: Result<u8, u16>, now: i64, deadline: i64) -> Verdict {
     match state {
         Ok(ESTABLISHED) | Ok(CLOSE_WAIT) => Verdict::Up,
-        Ok(CLOSED) | Err(_) => Verdict::Failed,
+        Ok(CLOSED) => Verdict::Refused,
+        Err(_) => Verdict::Failed,
         Ok(_) if now.wrapping_sub(deadline) > 0 => Verdict::Failed,
         Ok(_) => Verdict::Waiting,
     }

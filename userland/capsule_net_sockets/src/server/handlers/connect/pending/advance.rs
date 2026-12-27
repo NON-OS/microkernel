@@ -27,6 +27,7 @@ use crate::state;
 use super::settle;
 use super::table::PENDING;
 use super::verdict::{decide, Verdict};
+use super::why::failed_status;
 
 /// Answer every connect whose handshake resolved or whose time ran out.
 pub fn advance(tx: &mut [u8]) {
@@ -40,7 +41,7 @@ pub fn advance(tx: &mut [u8]) {
         match decide(tcp::state(state::tcp(), p.transport), now, p.deadline_ms) {
             Verdict::Waiting => still.push(p),
             Verdict::Up => settle::established(p, tx),
-            Verdict::Failed => settle::failed(p, tx),
+            v => settle::failed(p, failed_status(&v), tx),
         }
     }
     PENDING.lock().extend(still);

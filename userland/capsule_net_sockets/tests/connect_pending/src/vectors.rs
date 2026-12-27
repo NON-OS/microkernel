@@ -20,9 +20,11 @@ fn a_peer_that_closed_at_once_still_connected() {
     assert_eq!(decide(Ok(CLOSE_WAIT), 100, 8000), Verdict::Up);
 }
 
+/// A connection that closed in the handshake was refused (the peer reset
+/// the SYN); one net.tcp no longer knows was lost. Both end the wait.
 #[test]
-fn a_refusal_or_a_lost_connection_is_answered_as_failed() {
-    assert_eq!(decide(Ok(CLOSED), 100, 8000), Verdict::Failed);
+fn a_refusal_is_told_from_a_lost_connection() {
+    assert_eq!(decide(Ok(CLOSED), 100, 8000), Verdict::Refused);
     assert_eq!(decide(Err(7), 100, 8000), Verdict::Failed);
 }
 

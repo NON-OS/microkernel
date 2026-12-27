@@ -18,7 +18,7 @@
 //! once without waiting for the handshake.
 
 use crate::clients::tcp;
-use crate::protocol::{E_NO_TRANSPORT, E_OK};
+use crate::protocol::E_OK;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 use crate::sockets::{Kind, SocketKey};
@@ -44,8 +44,8 @@ pub fn update_stream_nb(
 ) {
     let transport = match tcp::connect(state::tcp(), ip, port) {
         Ok(h) => h,
-        Err(_) => {
-            respond(pid, op, E_NO_TRANSPORT, req.request_id, 0, tx);
+        Err(e) => {
+            respond(pid, op, super::pending::unstarted_status(e), req.request_id, 0, tx);
             return;
         }
     };

@@ -29,8 +29,14 @@ pub mod start;
 pub mod table;
 #[path = "../../../capsule_net_sockets/src/server/handlers/connect/pending/verdict.rs"]
 pub mod verdict;
+#[path = "../../../capsule_net_sockets/src/server/handlers/connect/pending/why.rs"]
+pub mod why;
+
+pub use why::unstarted_status;
 
 #[cfg(test)]
 mod cancel_fixture;
 #[cfg(test)]
 mod cancel_tests;
+#[cfg(test)]
+mod failure_tests;

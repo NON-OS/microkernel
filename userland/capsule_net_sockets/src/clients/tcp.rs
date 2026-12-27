@@ -28,6 +28,11 @@ const RECV: u16 = 6;
 const CLOSE: u16 = 7;
 const SHUTDOWN: u16 = 8;
 
+/// net.tcp refusing a connect because the chosen network does not let this
+/// caller open it (net.core listeners/gate.rs). A call that went unanswered
+/// reads as 15 (envelope.rs), never as this.
+pub const E_REFUSED: u16 = 14;
+
 pub fn listen(port: u32, local: u16) -> Result<u32, u16> {
     call_handle(port, LISTEN, &local.to_le_bytes())
 }
