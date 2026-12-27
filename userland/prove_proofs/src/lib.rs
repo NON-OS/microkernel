@@ -39,14 +39,17 @@ pub mod job_receipt_slot;
 #[path = "../../capsule_prove/src/job/receipt_step.rs"]
 pub mod job_receipt_step;
 /* The Terminal's side of the same frames, held to the prover's bytes. */
-#[path = "../../capsule_terminal/src/term/terminal/agentproof/receipt_frame.rs"]
-pub mod terminal_receipt_frame;
+/// The memory floor of the window and its words, the file that ships.
+#[path = "../../capsule_prove/src/app/floor.rs"]
+pub mod floor;
 #[path = "../../capsule_prove/src/job/status.rs"]
 pub mod job_status;
 /// The kernel's `MkBootSlots` slot and record encoders, unchanged.
 pub mod kernel_slots;
 /// The market half of capsule_prove, the files that ship.
 pub mod market;
+#[path = "../../capsule_terminal/src/term/terminal/agentproof/receipt_frame.rs"]
+pub mod terminal_receipt_frame;
 
 #[cfg(test)]
 mod fixture;

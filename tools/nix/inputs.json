@@ -15307,6 +15307,7 @@
    "userland/capsule_linux/src/linux/boxed",
    "userland/capsule_linux/src/linux/install/chat_pick.rs",
    "userland/capsule_linux/src/linux/seal_slot.rs",
+   "userland/capsule_prove/src/app/floor.rs",
    "userland/capsule_prove/src/assemble/enrolled.rs",
    "userland/capsule_prove/src/assemble/error.rs",
    "userland/capsule_prove/src/assemble/error_text.rs",

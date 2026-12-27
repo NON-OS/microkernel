@@ -16,6 +16,7 @@
 
 mod device_tests;
 mod ek_tests;
+mod floor_tests;
 mod job_bound_tests;
 mod job_exit_tests;
 mod job_poll_tests;

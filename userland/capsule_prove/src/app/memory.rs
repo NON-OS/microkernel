@@ -25,23 +25,7 @@ use core::mem::size_of;
 
 use nonos_libc::{heap_init_sized, slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
-/// The heap held while the window is open: the prover peak, and the
-/// registry it rebuilds first, freed before the proof starts.
-pub const HEAP_MIB: u64 = 2816;
-/// What the rest of the machine keeps beside it.
-pub const SPARE_MIB: u64 = 256;
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Memory {
-    /// The heap of the prover is held.
-    Held,
-    /// The machine has this much free, below the floor.
-    Short(u64),
-    /// The machine has the floor free, but the heap did not map.
-    Unmapped,
-    /// The kernel did not say how much is free.
-    Unknown,
-}
+pub use super::floor::{Memory, HEAP_MIB, SPARE_MIB};
 
 pub fn claim() -> Memory {
     let Some(free_kb) = free_kb() else {

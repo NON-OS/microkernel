@@ -20,6 +20,7 @@
 mod device;
 mod errno;
 pub(crate) mod files;
+mod floor;
 mod flow;
 mod manifest;
 mod memory;

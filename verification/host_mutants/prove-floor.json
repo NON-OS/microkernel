@@ -1,0 +1,26 @@
+[
+  {
+    "name": "held-says-no-need",
+    "file": "userland/capsule_prove/src/app/floor.rs",
+    "old": "format!(\"Memory: {HEAP_MIB} MiB held; a proof needs {FLOOR_MIB} MiB free, about 3 GB\"),",
+    "new": "format!(\"Memory: {HEAP_MIB} MiB held for the prover\"),",
+    "crate": "userland/prove_proofs",
+    "test": "floor"
+  },
+  {
+    "name": "ready-says-no-need",
+    "file": "userland/capsule_prove/src/app/floor.rs",
+    "old": "b\"Enter proves to this verifier, using about 3 GB of memory. Esc closes.\"",
+    "new": "b\"Enter proves to this verifier. Esc closes.\"",
+    "crate": "userland/prove_proofs",
+    "test": "floor"
+  },
+  {
+    "name": "floor-is-the-heap-alone",
+    "file": "userland/capsule_prove/src/app/floor.rs",
+    "old": "pub const FLOOR_MIB: u64 = HEAP_MIB + SPARE_MIB;",
+    "new": "pub const FLOOR_MIB: u64 = HEAP_MIB;",
+    "crate": "userland/prove_proofs",
+    "test": "floor"
+  }
+]
