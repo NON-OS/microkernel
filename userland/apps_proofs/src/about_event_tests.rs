@@ -132,6 +132,8 @@ fn every_action_at_the_foot_answers_a_press_as_its_key_does() {
             Key::Next => assert!(s.section != Section::Proofs),
             Key::Back => assert!(out == Close),
             Key::Copy => assert!(!s.proofs.note.is_empty()),
+            Key::Verify => assert_eq!(s.proofs.view, View::Live),
+            Key::Change => assert_eq!(s.proofs.view, View::Board, "on the board X changes nothing"),
         }
     }
 }

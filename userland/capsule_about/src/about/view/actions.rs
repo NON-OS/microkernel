@@ -23,8 +23,12 @@ use super::{Proofs, View, LIST_HEAD};
 use crate::about::data::build::VERSION;
 use crate::about::data::proofs::judge::signed::{Signed, PAUSE_MS};
 use crate::about::data::proofs::judge::step::Item;
-use crate::about::data::proofs::{answer, board, clock, evidence, sample, send};
+use crate::about::data::proofs::live::{live, Missing};
+use crate::about::data::proofs::{
+    answer, board, clock, evidence, live_inputs, sample, send, uptime_ms,
+};
 use crate::about::format::trimmed;
+use nonos_boot_check::Slot;
 
 fn version() -> &'static str {
     core::str::from_utf8(trimmed(VERSION)).unwrap_or("")
@@ -124,6 +128,27 @@ impl Proofs {
         self.go(View::Code);
     }
 
+    /// Runs the proofs of this boot through the gates' own check here, on
+    /// the bytes the kernel serves, or on copies with one byte changed.
+    fn run_live(&mut self, changed: bool) {
+        let read = self.facts.as_ref().map_or(Err(Missing::NoRoot(Slot::Kernel)), live_inputs);
+        self.live = live(read, changed, &uptime_ms);
+        if self.view != View::Live {
+            self.go(View::Live);
+        }
+    }
+
+    pub fn check_yourself(&mut self) {
+        self.run_live(false);
+    }
+
+    /// On the page of Check it yourself, the same with one byte changed.
+    pub fn change_byte(&mut self) {
+        if self.view == View::Live {
+            self.run_live(true);
+        }
+    }
+
     /// Opens the chosen line.
     pub fn open(&mut self) {
         let next = match self.view {
@@ -147,7 +172,7 @@ impl Proofs {
         let out = match self.view {
             View::Board => return false,
             View::Program(_) | View::Step(Item::Programs) => View::Programs,
-            View::Programs | View::Step(_) | View::Code => View::Board,
+            View::Programs | View::Step(_) | View::Code | View::Live => View::Board,
         };
         self.go(out);
         true

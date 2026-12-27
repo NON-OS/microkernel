@@ -1956,6 +1956,8 @@
  },
  "userland/apps_proofs": {
   "exclude": [
+   "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "userland/audio_proto/fuzz",
    "userland/nonos_foreign_fs/fuzz",
    "userland/toolkit/image_tests"
@@ -1963,6 +1965,9 @@
   "include": [
    ".cargo",
    "LICENSE",
+   "nonos-attest-path",
+   "nonos-boot-check",
+   "nonos-boot-measure",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace",
    "userland/app_skeleton",
@@ -1984,6 +1989,7 @@
    "userland/capsule_about/src/about/data/proofs/evidence.rs",
    "userland/capsule_about/src/about/data/proofs/firmware.rs",
    "userland/capsule_about/src/about/data/proofs/judge",
+   "userland/capsule_about/src/about/data/proofs/live",
    "userland/capsule_about/src/about/data/proofs/words",
    "userland/capsule_about/src/about/data/third_party.rs",
    "userland/capsule_about/src/about/data/trust.rs",
@@ -3097,6 +3103,8 @@
  },
  "userland/capsule_about": {
   "exclude": [
+   "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -3104,6 +3112,9 @@
    "LICENSE",
    "VERSION",
    "build_cross_tools.rs",
+   "nonos-attest-path",
+   "nonos-boot-check",
+   "nonos-boot-measure",
    "nonos-mldsa65",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
@@ -7892,6 +7903,7 @@
  "userland/demo_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "userland/audio_proto/fuzz",
    "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
@@ -7926,6 +7938,8 @@
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
+   "nonos-boot-check",
+   "nonos-boot-measure",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.ddc",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.sfi",
    "nonos-bootloader/firmware/intel/ibt-0190-0291-iml.sfi",
@@ -8768,6 +8782,7 @@
  "userland/desktop_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "userland/audio_proto/fuzz",
    "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
@@ -8802,6 +8817,8 @@
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
+   "nonos-boot-check",
+   "nonos-boot-measure",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.ddc",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.sfi",
    "nonos-bootloader/firmware/intel/ibt-0190-0291-iml.sfi",
@@ -11977,6 +11994,7 @@
  "userland/lock_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "userland/audio_proto/fuzz",
    "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
@@ -12011,6 +12029,8 @@
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
+   "nonos-boot-check",
+   "nonos-boot-measure",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.ddc",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.sfi",
    "nonos-bootloader/firmware/intel/ibt-0190-0291-iml.sfi",
@@ -17486,6 +17506,7 @@
  "userland/terminal_screen_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "userland/audio_proto/fuzz",
    "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
@@ -17520,6 +17541,8 @@
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
+   "nonos-boot-check",
+   "nonos-boot-measure",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.ddc",
    "nonos-bootloader/firmware/intel/ibt-0041-0041.sfi",
    "nonos-bootloader/firmware/intel/ibt-0190-0291-iml.sfi",

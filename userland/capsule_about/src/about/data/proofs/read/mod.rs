@@ -19,6 +19,7 @@
 mod ask;
 mod boot;
 mod clock;
+mod live;
 mod programs;
 mod registry;
 mod route;
@@ -32,7 +33,8 @@ use super::judge::Board;
 use crate::about::data::own;
 
 pub use ask::{answer, send};
-pub use clock::clock;
+pub use clock::{clock, uptime as uptime_ms};
+pub use live::live_inputs;
 pub use registry::{admissions, admitted_caps};
 
 /// One sample. The boot values do not change while the machine runs; they

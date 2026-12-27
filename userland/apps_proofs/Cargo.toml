@@ -34,3 +34,5 @@ nonos_route_proof = { path = "../route_proof" }
 nonos_qr = { path = "../nonos_qr" }
 # About's Devices card reads the boot census through hwreport's parser.
 nonos_hwreport = { path = "../nonos_hwreport" }
+# Check it yourself on About's Proofs screen: the gates' own check.
+nonos-boot-check = { path = "../../nonos-boot-check" }

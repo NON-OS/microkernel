@@ -54,7 +54,7 @@ fn every_target_is_hit_where_it_is_drawn(w: u32, h: u32, what: &str) {
         }
     }
     let shown = keys(&s);
-    assert_eq!(shown.len(), 5, "{what}: every action of the board fits");
+    assert_eq!(shown.len(), 6, "{what}: every action of the board fits");
     for (key, r) in shown {
         for (x, y) in corners(r.x, r.y, r.w, r.h) {
             assert_eq!(at(&s, x, y), Some(Target::Key(key)), "{what}: {key:?}");

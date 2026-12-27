@@ -37,6 +37,8 @@ pub enum Key {
     Again,
     Copy,
     Code,
+    Verify,
+    Change,
     Back,
     Next,
 }
@@ -48,6 +50,8 @@ pub const fn words(key: Key, closes: bool) -> (&'static str, &'static str) {
         Key::Again => ("R", "Check again"),
         Key::Copy => ("C", "Copy"),
         Key::Code => ("Q", "Code"),
+        Key::Verify => ("V", "Verify"),
+        Key::Change => ("X", "Change one byte"),
         Key::Back if closes => ("Esc", "Close"),
         Key::Back => ("Esc", "Back"),
         Key::Next => ("Tab", "Next section"),
@@ -66,10 +70,11 @@ fn shown(state: &State) -> &'static [Key] {
     match state.proofs.view {
         // The foot asks whether to copy, and has room for that alone.
         _ if state.proofs.warned => &[Key::Copy, Key::Back],
-        View::Board => &[Key::Open, Key::Again, Key::Copy, Key::Code, Key::Back],
+        View::Board => &[Key::Open, Key::Again, Key::Copy, Key::Code, Key::Verify, Key::Back],
         View::Programs => &[Key::Open, Key::Again, Key::Copy, Key::Back],
         View::Step(_) | View::Program(_) => &[Key::Again, Key::Copy, Key::Back],
         View::Code => &[Key::Back],
+        View::Live => &[Key::Verify, Key::Change, Key::Back],
     }
 }
 

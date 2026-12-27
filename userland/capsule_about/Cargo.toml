@@ -35,6 +35,8 @@ nonos_route_proof = { path = "../route_proof" }
 # made here on the document of this machine.
 nonos_qr = { path = "../nonos_qr" }
 nsh_attest = { path = "../nsh_attest" }
+# Check it yourself: the proofs of this boot, by the gates' own check.
+nonos-boot-check = { path = "../../nonos-boot-check" }
 
 [profile.release]
 panic = "abort"

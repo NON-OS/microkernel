@@ -677,6 +677,8 @@ mod about_event_tests;
 #[cfg(test)]
 mod about_hover_tests;
 #[cfg(test)]
+mod about_live_tests;
+#[cfg(test)]
 mod about_nav_tests;
 #[cfg(test)]
 mod about_page_tests;

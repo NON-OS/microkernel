@@ -48,6 +48,8 @@ fn letter(state: &mut State, code: u32) -> EventOutcome {
         Ok(b'r') => Key::Again,
         Ok(b'c') => Key::Copy,
         Ok(b'q') => Key::Code,
+        Ok(b'v') => Key::Verify,
+        Ok(b'x') => Key::Change,
         _ => return EventOutcome::Idle,
     };
     act(state, key)
