@@ -22,7 +22,7 @@ use super::member::{carries_program, fits};
 use super::named::list_path;
 use super::route_pick::Route;
 use super::route_use::{chosen, reach};
-use super::{assemble, cache, evict, open, reuse};
+use super::{assemble, cache, evict, local, open, reuse};
 
 pub fn install(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
     timing::timed(|| install_all(pkg, pin))
@@ -36,20 +36,16 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
         evict::touch(pin, pkg);
         return Ok(());
     }
-    let Some((at, port, route)) = chosen() else {
-        say("this image was built without a NONOS package mirror");
-        return Err(Why::NO_MIRROR);
-    };
-    let m = Mirror { at, port, host: at, route };
-    if route == Route::Fast {
-        say("fetching off the mixnet: the fast route is on");
-    }
+    // A mirror is asked for only once something is missing: an image whose
+    // list and chunks this machine keeps installs with none (local.rs).
+    let mirror = chosen().map(|(at, port, route)| Mirror { at, port, host: at, route });
     let raw = match cache::list(pin) {
         Some(raw) => raw,
         None => {
-            reach(&m)?;
+            let m = needed(mirror.as_ref())?;
+            reach(m)?;
             let path = list_path(pin);
-            let raw = fetch::list(&m, &path).ok_or_else(|| match gone::was(&path) {
+            let raw = fetch::list(m, &path).ok_or_else(|| match gone::was(&path) {
                 true => not_on_mirror(),
                 false => refused("its chunk list did not download"),
             })?;
@@ -61,8 +57,16 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
         .map_err(|_| refused("its chunk list is not the one the market listed"))?;
     say("provenance Verified: the chunk list is the market's pin");
     timing::packages();
-    fetch_missing(&m, pin, &list)?;
-    let mut get = |i: usize| cache::chunk(pin, &list, i).or_else(|| fetched(&m, pin, &list, i));
+    let kept = (0..list.count()).filter(|i| cache::present(pin, &list, *i)).count();
+    match local::needs_mirror(true, kept, list.count()) {
+        true => fetch_missing(needed(mirror.as_ref())?, pin, &list)?,
+        false => say(&alloc::format!("all {kept} chunks already here: nothing fetched")),
+    }
+    let held = &list;
+    let mut get = |i: usize| {
+        let fetch = mirror.as_ref().map(|m| move || fetched(m, pin, held, i));
+        local::chunk(held, i, cache::chunk(pin, held, i), fetch)
+    };
     let mut get = assemble::Chunks::new(&mut get);
     let head =
         assemble::head(&list, &mut get).ok_or_else(|| refused("its head could not be read"))?;
@@ -107,6 +111,23 @@ fn not_on_mirror() -> Why {
     say("the mirror does not have the chunk list the market listed");
     super::super::refuse::tell("image", "", "not on the mirror yet");
     Why::NOT_ON_MIRROR
+}
+
+/// The mirror, when one is needed; an image built without one is refused
+/// as before, once a chunk or its list is really missing.
+fn needed<'a, 'm>(mirror: Option<&'a Mirror<'m>>) -> Result<&'a Mirror<'m>, Why> {
+    match local::mirror_if_needed(true, mirror) {
+        Ok(Some(m)) => {
+            if m.route == Route::Fast {
+                say("fetching off the mixnet: the fast route is on");
+            }
+            Ok(m)
+        }
+        _ => {
+            say("this image was built without a NONOS package mirror");
+            Err(Why::NO_MIRROR)
+        }
+    }
 }
 
 pub(super) fn refused(why: &str) -> Why {

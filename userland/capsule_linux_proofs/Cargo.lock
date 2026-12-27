@@ -299,12 +299,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_app_image"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "nonos_capsule_linux_proofs"
 version = "0.1.0"
 dependencies = [
  "blake3",
  "capsule_linux_proofs_libc_shim",
  "linux_net_grant",
+ "nonos_app_image",
  "nonos_hash",
  "nonos_inflate",
  "nonos_linux_pack",
