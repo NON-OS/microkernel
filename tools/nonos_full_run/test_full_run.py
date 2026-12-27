@@ -299,6 +299,15 @@ class Walks(unittest.TestCase):
         self.assertEqual(keys, ["key:end", "key:ret"], "End takes Install, the last mode")
         self.assertTrue(any(s.startswith("then:[INSTALL] done:") for s in steps))
 
+    def test_the_installer_reaches_confirm_before_the_word(self):
+        steps = self.walk("install")
+        done = steps.index("then:[SETUP] screen 14 of 14: review:300")
+        word = steps.index("type:rget")
+        shots = [s for s in steps[done:word] if s.startswith("shot:") and s != "shot:review"]
+        enters = steps[done + 1:word].count("key:ret")
+        self.assertEqual(shots, ["shot:welcome", "shot:proofs", "shot:disks"])
+        self.assertEqual(enters, len(shots) + 2, "setup's last Enter, one per screen, one onto Confirm")
+
     def test_the_second_start_opens_the_lock_with_the_kept_word(self):
         steps = self.walk("again")
         up = steps.index("then:[SHELL] lock screen up:900")
