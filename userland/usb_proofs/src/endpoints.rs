@@ -37,7 +37,18 @@ pub fn ep(root_port: u8, slot: u8, dci: u8, kind: HidKind) -> HidEndpoint {
         }
         HidKind::Gamepad => Device::Pad(Box::new(Pad::new(pad_layout(&PAD).expect("a pad")))),
     };
-    HidEndpoint { port: 7, root_port, slot, dci, kind, max_packet: 8, dev, pace: Pace::new(1) }
+    HidEndpoint {
+        port: 7,
+        root_port,
+        slot,
+        iface: 0,
+        dci,
+        kind,
+        max_packet: 8,
+        dev,
+        pace: Pace::new(1),
+        lit: 0,
+    }
 }
 
 /// Every event posted since the last take, as (kind, code).

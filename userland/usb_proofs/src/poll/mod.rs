@@ -30,6 +30,9 @@ mod drain_endpoint;
 #[cfg(test)]
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/poll/feed_report.rs"]
 mod feed_report;
+#[cfg(test)]
+#[path = "../../../capsule_driver_usb_hid/src/orchestrator/poll/lights.rs"]
+mod lights;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/poll/pace.rs"]
 pub mod pace;
 #[path = "../../../capsule_driver_usb_hid/src/orchestrator/poll/period.rs"]
@@ -52,6 +55,8 @@ mod drain_tests;
 mod feeding;
 #[cfg(test)]
 mod hotplug_tests;
+#[cfg(test)]
+mod lights_tests;
 #[cfg(test)]
 mod pace_tests;
 #[cfg(test)]

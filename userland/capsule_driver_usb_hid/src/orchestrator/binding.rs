@@ -60,10 +60,12 @@ pub fn configure_binding(
         port: xhci_port,
         root_port: place.root_port,
         slot,
+        iface: binding.interface_number,
         dci,
         kind: binding.kind,
         max_packet: binding.max_packet_size,
         dev,
         pace: Pace::new(period_ms(place.speed, binding.interval)),
+        lit: 0,
     });
 }

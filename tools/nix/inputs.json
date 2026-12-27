@@ -18653,6 +18653,7 @@
    "userland/capsule_driver_usb_hid/src/orchestrator/poll/constants.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/poll/drain_endpoint.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/poll/feed_report.rs",
+   "userland/capsule_driver_usb_hid/src/orchestrator/poll/lights.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/poll/pace.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/poll/period.rs",
    "userland/capsule_driver_usb_hid/src/orchestrator/poll/read_len.rs",
