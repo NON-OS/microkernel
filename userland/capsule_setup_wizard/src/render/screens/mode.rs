@@ -53,10 +53,32 @@ const MODES_NOTHING: &[Row] = &[
     },
 ];
 
+/// The rows where no keyboard has sent a key: the installer is worked with
+/// keys alone, so Install is shut and says why in one line.
+const MODES_NO_KEYS: &[Row] = &[
+    MODES[0],
+    MODES[1],
+    Row {
+        name: MODES[2].name,
+        value: b"Needs a keyboard",
+        help: b"The installer is worked with keys alone, and no keyboard here has sent a key.",
+        about: b"",
+        shut: true,
+    },
+];
+
+/// Whether a keyboard has sent a key in this setup: the pointer alone
+/// cannot work the installer.
+pub fn keyboard_works(ctx: &Context) -> bool {
+    ctx.keyless.quiet.key_seen
+}
+
 /// Whether this mode keeps state across boots: Install, on the disk the
-/// installer writes. Its answers stay out of the store of this boot (`keep::answers_for`).
+/// installer writes, and only with a keyboard to work the installer; an
+/// Install chosen at boot with none falls back to Amnesic, as the review
+/// says. Its answers stay out of the store of this boot (`keep::answers_for`).
 pub fn keeps(ctx: &Context) -> bool {
-    ctx.mode_confirmed == INSTALL
+    ctx.mode_confirmed == INSTALL && keyboard_works(ctx)
 }
 
 pub fn exit_code(ctx: &Context) -> i32 {
@@ -70,7 +92,13 @@ pub fn draw(ctx: &Context) {
     } else {
         b"Where does this computer keep what you do?"
     };
-    let modes = if ctx.keeps_nothing { MODES_NOTHING } else { MODES };
+    let modes = if ctx.keeps_nothing {
+        MODES_NOTHING
+    } else if !keyboard_works(ctx) {
+        MODES_NO_KEYS
+    } else {
+        MODES
+    };
     render::frame(ctx, b"Mode", sub, chrome::LIST);
     rows::choice(&mut render::canvas(ctx), modes, ctx.mode_sel as usize);
 }
@@ -80,7 +108,8 @@ pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
         return o;
     }
     if code == K_ENTER || code == K_ENTER_LF {
-        let Some(chosen) = crate::keep::confirm_mode(ctx.mode_sel, ctx.keeps_nothing) else {
+        let shut = ctx.keeps_nothing || !keyboard_works(ctx);
+        let Some(chosen) = crate::keep::confirm_mode(ctx.mode_sel, shut) else {
             return Outcome::Stay;
         };
         ctx.mode_confirmed = chosen;

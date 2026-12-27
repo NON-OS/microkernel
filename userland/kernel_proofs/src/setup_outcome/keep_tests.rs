@@ -54,7 +54,7 @@ fn the_rows_are_the_mode_steps_and_usb_live_cannot_be_chosen() {
         assert_eq!(confirm_mode(selection, false), open);
         assert_eq!(confirm_mode(selection, true), open.filter(|&m| m != INSTALL));
     }
-    let enter = "ifcode==K_ENTER||code==K_ENTER_LF{letSome(chosen)=crate::keep::confirm_mode(ctx.mode_sel,ctx.keeps_nothing)else{returnOutcome::Stay;};ctx.mode_confirmed=chosen;";
+    let enter = "ifcode==K_ENTER||code==K_ENTER_LF{letshut=ctx.keeps_nothing||!keyboard_works(ctx);letSome(chosen)=crate::keep::confirm_mode(ctx.mode_sel,shut)else{returnOutcome::Stay;};ctx.mode_confirmed=chosen;";
     assert!(m.contains(enter), "Enter confirms only a selectable mode");
 }
 
