@@ -72,6 +72,10 @@ pub struct State {
     /// is still running, so leaving to the desktop is offered even full
     /// screen, and the desktop can power off.
     pub restart_refused: bool,
+    /// Full screen, the Power key put the power-off question up.
+    pub asking_off: bool,
+    /// The Power key was pressed while the disk was written or read back.
+    pub off_refused: bool,
 }
 
 /// Milliseconds of uptime.

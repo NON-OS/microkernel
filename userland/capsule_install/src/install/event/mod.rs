@@ -20,6 +20,7 @@ mod after;
 mod cancel;
 mod confirm;
 mod owner;
+mod power;
 mod router;
 mod start;
 
