@@ -39,7 +39,7 @@ use std::path::Path;
 use nonos_capsule_sign::algs::ed25519::Ed25519;
 use nonos_capsule_sign::algs::mldsa65::MlDsa65;
 use nonos_capsule_sign::algs::{AlgId, Signer, Verifier};
-use nonos_capsule_sign::keys::read_seed;
+use nonos_capsule_sign::keys::{pub_file, read_seed};
 use nonos_capsule_sign::verify::decode::decode_trust_anchor_policy;
 
 use crate::aggregate::signed::{self, Record, RECORD_LEN, SLOT_LEN, UNSIGNED};
@@ -165,14 +165,17 @@ pub fn record(aggregate: &Path, trust: &Path, elf: &[u8]) -> Result<Record, Refu
 }
 
 /// Each anchor key of `trust` is one `published` lists, by the sha256 of its
-/// public key: published is the key-manifest.json the release publishes.
+/// public key file, header and key, as the manifest lists every key:
+/// published is the key-manifest.json the release publishes.
 pub fn published(trust: &Path, published: &Path) -> Result<(), Refusal> {
     use sha2::{Digest, Sha256};
     let listed = String::from_utf8(read(published)?)
         .map_err(|_| Refusal::Policy("the key manifest is not text".into()))?;
     let a = anchor(trust)?;
-    let mut keys = a.ed25519.iter().chain(&a.mldsa65).peekable();
-    if keys.peek().is_none() {
+    let files = |alg, keys: &[Vec<u8>]| keys.iter().map(|k| pub_file(alg, k)).collect::<Vec<_>>();
+    let mut keys = files(AlgId::Ed25519, &a.ed25519);
+    keys.extend(files(AlgId::MlDsa65, &a.mldsa65));
+    if keys.is_empty() {
         return Err(Refusal::DevKey);
     }
     for k in keys {
