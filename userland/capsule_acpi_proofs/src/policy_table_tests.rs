@@ -44,7 +44,8 @@ fn the_table_the_lead_set() {
     ];
     assert_eq!(names(9), serial, "SERIAL");
     assert_eq!(allowed(10), Allowed::AnyAdmitted, "DEVICE_POWER: the kernel's holder test");
-    assert_eq!(names(11), [&b"driver.ps2_kbd0"[..]], "LEGACY");
+    // The PS/2 driver never asks LEGACY, and the kernel admits it no ask.
+    assert_eq!(allowed(11), Allowed::Nobody, "LEGACY");
     assert_eq!(names(21), [&b"driver.gpio0"[..]], "HOLDER");
     assert_eq!(allowed(12), Allowed::AnyAdmitted, "PROPERTIES: the kernel's holder test");
     assert_eq!(allowed(13), Allowed::AnyAdmitted, "GPIO_EVENT: the kernel's holder test");
