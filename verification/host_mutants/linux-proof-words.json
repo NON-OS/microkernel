@@ -1,0 +1,68 @@
+[
+ {
+  "name": "manifest-words-as-trailer",
+  "file": "userland/capsule_linux/src/linux/attest.rs",
+  "old": ".ok_or(words::NO_MANIFEST)",
+  "new": ".ok_or(words::NO_TRAILER)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- attest_words_tests"
+  ]
+ },
+ {
+  "name": "local-words-kept-generic",
+  "file": "userland/capsule_linux/src/linux/attest.rs",
+  "old": "            if why == attest_local::NOT_ALLOWED {\n                words::NO_CERT\n",
+  "new": "            if why == attest_local::NOT_ALLOWED {\n                why\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- attest_words_tests"
+  ]
+ },
+ {
+  "name": "nomem-unnamed",
+  "file": "userland/capsule_linux/src/linux/attest_words.rs",
+  "old": "        -12 => \"the kernel had no memory free to check its proof\",\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- attest_words_tests"
+  ]
+ },
+ {
+  "name": "toobig-unnamed",
+  "file": "userland/capsule_linux/src/linux/attest_words.rs",
+  "old": "        -27 => \"it is too large for the kernel to check\",\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- attest_words_tests"
+  ]
+ },
+ {
+  "name": "trailer-file-unnamed",
+  "file": "userland/capsule_linux/src/linux/attest_words.rs",
+  "old": "\"no proof trailer (.zk_trailer.bin) beside it\"",
+  "new": "\"no proof beside it\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- attest_words_tests"
+  ]
+ },
+ {
+  "name": "domain-said-as-refusal",
+  "file": "userland/capsule_linux/src/linux/attest_words.rs",
+  "old": "\"it begins with a signing domain, as a policy does, never a program\"",
+  "new": "\"the kernel could not check its proof\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- attest_words_tests"
+  ]
+ }
+]

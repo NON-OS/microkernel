@@ -26,6 +26,7 @@ mod attest_local;
 mod attest_paths;
 mod attest_publisher;
 mod attest_seen;
+mod attest_words;
 mod boot_guest;
 mod box_only;
 mod boxed;

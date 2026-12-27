@@ -80,7 +80,7 @@ fn the_kernel_is_asked_unless_this_family_had_it_accept_these_bytes() {
     let at = |needle: &str| body.find(needle).unwrap_or_else(|| panic!("{needle} is gone"));
     let keyed = at("attest_seen::key(image, &trailer, held)");
     let known = at("if let Some(summary) = attest_seen::known(&seen) {");
-    let local = at("attest_local::verify(image, &trailer)?");
+    let local = at("attest_local::verify(image, &trailer)");
     let publisher = at("attest_publisher::verify(image, cert, manifest, &trailer)?");
     let accepted = at("attest_seen::accepted(seen, summary);");
     assert!(keyed < known && known < local.min(publisher) && local.max(publisher) < accepted);

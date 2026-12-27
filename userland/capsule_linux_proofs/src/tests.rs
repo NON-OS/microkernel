@@ -23,6 +23,7 @@ mod terminal_elsewhere_tests;
 mod trace_link_tests;
 
 mod attest_seen_tests;
+mod attest_words_tests;
 mod box_only_tests;
 mod boxed;
 mod calls;

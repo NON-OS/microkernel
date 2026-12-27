@@ -23,6 +23,10 @@ use nonos_linux_policy::vouch::in_a_domain;
 /// for nothing.
 const GUEST_CAPS: u64 = 0;
 
+/// The machine was never let run what it installs, or the files changed.
+pub const NOT_ALLOWED: &str = "this machine does not run software installed here unless setup \
+     allows it (\"Also software installed here\"), and nothing installed may change after";
+
 pub fn verify(image: &[u8], trailer: &[u8]) -> Result<CapsuleVerifySummary, &'static str> {
     /* What begins with a signing domain is a policy or its arguments, never
      * a program, so it is not proved as one. */
@@ -32,8 +36,7 @@ pub fn verify(image: &[u8], trailer: &[u8]) -> Result<CapsuleVerifySummary, &'st
     if !mk_local_verify(image, GUEST_CAPS, trailer) {
         // Either the machine was never let run what it installs (setup's
         // "Also software installed here"), or the files changed since.
-        return Err("this machine does not run software installed here unless setup allows it \
-             (\"Also software installed here\"), and nothing installed may change after");
+        return Err(NOT_ALLOWED);
     }
     Ok(CapsuleVerifySummary::zeroed())
 }

@@ -105,6 +105,10 @@ pub mod home_rule;
 #[path = "../../capsule_linux/src/linux/start_words.rs"]
 pub mod start_words;
 
+/// Why a program was not proved, a sentence for each refusal.
+#[path = "../../capsule_linux/src/linux/attest_words.rs"]
+pub mod attest_words;
+
 // The caches of GTK: the image precomputed member, or the /tmp of this run.
 #[path = "../../capsule_linux/src/linux/gtk_prep/needs.rs"]
 pub mod gtk_needs;
