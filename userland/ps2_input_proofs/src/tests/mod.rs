@@ -41,6 +41,7 @@ mod polled_aux_tests;
 mod presence_tests;
 mod reinit_tests;
 mod reset_tests;
+mod ryzen_i8042_tests;
 mod sequence_fallback_tests;
 mod sequence_tests;
 mod set2_tests;
