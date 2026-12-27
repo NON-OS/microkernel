@@ -26,7 +26,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nonos_dev_image import cli, devkit, drive, features, kernel_fit, network, paths, place, sources, tree, trust  # noqa: E402
+from nonos_dev_image import (  # noqa: E402
+    cli, devkit, drive, features, kernel_fit, network, paths, place, sources, toolchain_records, tree, trust)
 from nonos_dev_image.devkit import NSH_CLIENT, NSH_FEATURES, NSH_RECORDS, devkit_args, nsh  # noqa: E402,F401
 from nonos_dev_image.catalogue import panicking, scene_direct, selftest_panic  # noqa: E402,F401
 from nonos_dev_image.features import (  # noqa: E402,F401
@@ -112,6 +113,9 @@ def build(steps):
     steps("dev-image linux-sources")
     sources.linux_sources()
     out = features.STAGE_OUT if a.stage else kernel_fit.RELEASE
+    if a.toolchain:
+        steps("dev-image toolchain-records")
+        toolchain_records.write(host_tools, a.toolchain)
     steps("dev-image seal")
     kernel_fit.sealed(attr, str(copy / ".keys/signing_key_v1.bin"), a.toolchain, out)
     img = copy / out / attr / "nonos.img"
