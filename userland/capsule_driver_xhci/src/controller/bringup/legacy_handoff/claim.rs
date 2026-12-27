@@ -17,7 +17,7 @@
 //! The USBLEGSUP semaphore asked of the firmware, and its SMIs turned off
 //! (xHCI 1.2, 7.1.1).
 
-use nonos_libc::Deadline;
+use nonos_libc::{slice::bytes::debug_line, Deadline};
 
 use crate::regs::{mmio_read32, mmio_write32};
 
@@ -31,6 +31,11 @@ const CTLSTS_DISABLE_SMI: u32 = (0x7 << 1) | (0xff << 5) | (0x7 << 17);
 const CTLSTS_SMI_EVENTS: u32 = 0x7 << 29;
 
 const HANDOFF_TIMEOUT_MS: u64 = 1_000;
+
+/// Said when the firmware kept the controller past the wait and it was
+/// taken from it all the same.
+pub(crate) const TAKEN: &[u8] =
+    b"xhci: the firmware did not hand the controller over within 1 s; it was taken";
 
 pub(super) fn claim(usblegsup: u64) {
     // Request OS ownership, then wait for BIOS to drop its semaphore.
@@ -56,6 +61,7 @@ pub(super) fn claim(usblegsup: u64) {
     if !owned {
         // SAFETY: USBLEGSUP, the capability `ext_caps` found inside the window.
         unsafe { mmio_write32(usblegsup, mmio_read32(usblegsup) & !USBLEGSUP_BIOS_OWNED) };
+        let _ = debug_line(TAKEN);
     }
     // Disable every SMI source and acknowledge pending SMI status so SMM stops
     // trapping on this controller once we own it.
