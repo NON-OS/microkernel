@@ -18,9 +18,9 @@
 //! dock tile.
 
 use super::kinds::{LauncherApp, LauncherIcon};
-use super::make::{opened_with, tile};
+use super::make::{launchpad, opened_with, tile};
 
-pub const LAUNCHER_APPS: [LauncherApp; 17] = [
+pub const LAUNCHER_APPS: [LauncherApp; 18] = [
     tile(LauncherIcon::Terminal, b"Terminal", b"app.terminal"),
     tile(LauncherIcon::FileManager, b"Files", b"app.file_manager"),
     tile(LauncherIcon::TextEditor, b"Editor", b"app.text_editor"),
@@ -42,6 +42,9 @@ pub const LAUNCHER_APPS: [LauncherApp; 17] = [
     tile(LauncherIcon::City, b"City", b"app.city"),
     /* Opened with a picture (a desktop icon, Files, Open With); no tile. */
     opened_with(LauncherIcon::ImageViewer, b"Image Viewer", b"app.image_viewer"),
+    /* The clock window, in the images that carry it (make full); a tile in
+     * the Launchpad, so the dock keeps the apps of every image. */
+    launchpad(LauncherIcon::Clock, b"Clock", b"app.clock"),
 ];
 
 /// How many apps have a tile on the dock. The apps of the dock lead the table, so

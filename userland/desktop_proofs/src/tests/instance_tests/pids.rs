@@ -51,5 +51,17 @@ fn the_image_viewer_is_launchable_but_off_the_dock() {
     assert!(viewer >= DOCK_APPS);
     assert!(LAUNCHER_APPS[..DOCK_APPS].iter().all(|a| a.dock));
     assert!(LAUNCHER_APPS[DOCK_APPS..].iter().all(|a| !a.dock));
-    assert_eq!(DOCK_APPS, LAUNCHER_APPS.len() - 1);
+    assert_eq!(DOCK_APPS, LAUNCHER_APPS.len() - 2);
+}
+
+/* The clock has a tile in the Launchpad alone: it is in the table after the
+ * dock's apps, and opens by the name the kernel queues it under. */
+#[cfg(feature = "desktop-dock")]
+#[test]
+fn the_clock_has_a_launchpad_tile_and_no_dock_tile() {
+    use crate::shell_apps::{DOCK_APPS, LAUNCHER_APPS};
+    let clock = index_of(b"app.clock");
+    assert!(clock >= DOCK_APPS);
+    assert!(!LAUNCHER_APPS[clock].dock);
+    assert_eq!(LAUNCHER_APPS[clock].label, b"Clock");
 }

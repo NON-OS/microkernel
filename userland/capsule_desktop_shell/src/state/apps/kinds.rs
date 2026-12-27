@@ -36,6 +36,7 @@ pub enum LauncherIcon {
     Qwen,
     Simplex,
     City,
+    Clock,
 }
 
 pub struct LauncherApp {
