@@ -5536,6 +5536,21 @@ else
     fail_with "README's verification figures disagree with EVIDENCE.json"
 fi
 
+# README and the release notes state the count of release rows, and of
+# those passed, the gate pages keep (tools/nonos_gate_count).
+if gc_out="$(python3 tools/nonos-gate-count --check 2>&1)"; then
+    note ok "README and the release notes give the count of rows of the gate pages (nonos-gate-count)"
+else
+    printf '%s\n' "${gc_out}" >&2
+    fail_with "README or the release notes part from the gate pages on the count of rows"
+fi
+if gct_out="$(cd tools && python3 -m unittest -q nonos_gate_count.test_count 2>&1)"; then
+    note ok "the count of rows finds each figure that parts, and writes it back (nonos_gate_count)"
+else
+    printf '%s\n' "${gct_out}" >&2
+    fail_with "the tests of nonos_gate_count"
+fi
+
 # cut-release tags only a commit whose every check finished green, never
 # interpolates an input into a script, and moves an existing tag only when
 # asked (NKA-2026-019).

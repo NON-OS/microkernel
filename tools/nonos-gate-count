@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The count of the 0.9.4 release rows, and of those passed, as README and the
+release notes state it (tools/nonos_gate_count).
+
+    tools/nonos-gate-count            the count, from the gate pages
+    tools/nonos-gate-count --check    fails where README or the notes part from it
+    tools/nonos-gate-count --write    sets their figures to it"""
+
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+from nonos_gate_count import CountError, check, count, write  # noqa: E402
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        return f.read()
+
+
+def main(argv):
+    try:
+        total, ids = count(read)
+    except CountError as e:
+        print(f"nonos-gate-count: {e}", file=sys.stderr)
+        return 1
+    if "--write" in argv:
+        for path, text in write(read, total, ids).items():
+            with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f:
+                f.write(text)
+    if "--check" in argv or "--write" in argv:
+        wrong = check(read, total, ids)
+        for path, found, want in wrong:
+            print(f"nonos-gate-count: {path} says {found!r}, the gate pages {want!r}", file=sys.stderr)
+        if wrong:
+            print("nonos-gate-count: run tools/nonos-gate-count --write", file=sys.stderr)
+            return 1
+    print(f"nonos-gate-count: {total} rows, {len(ids)} passed ({', '.join(ids)})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

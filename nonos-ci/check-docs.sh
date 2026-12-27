@@ -23,6 +23,10 @@ if ! python3 tools/doc_ref/doc_ref.py --check; then
 fi
 # Every driver row of the hardware matrix matches the Standard image
 # (tools/matrix_check/README.md).
+if ! python3 tools/nonos-gate-count --check; then
+    echo "check-docs: FAIL, README or the release notes part from the gate pages on the count of rows"
+    exit 1
+fi
 if ! python3 tools/matrix_check/matrix_check.py; then
     echo "check-docs: FAIL, the hardware matrix and the Standard image disagree"
     exit 1
