@@ -7,7 +7,7 @@ How to put `nonos.img` on a USB stick, check that it arrived whole, and boot fro
 - A stick of 2 GB or more. The image is about 995 MiB ([Requirements](requirements.md#usb-stick)).
 - Everything on the stick is destroyed.
 - The image, built and sealed: `target/release/<profile>/nonos.img` ([Get an image](get-an-image.md)). Write `nonos.img`, not `nonos.iso`.
-- Without the signing keys, `make dev-image PROFILE=standard` gives a [development image](../overview/glossary-claim-epoch.md#development-image) at `target/dev/tree/target/release/standard-dev/nonos.img` ([The seal](../build/seal.md#without-the-release-keys)). `make usb` looks only under `target/release/`, so write that file by hand as below, with its path in place of `target/release/standard/nonos.img`. A plain `make dev-image` builds the `qemu` profile, which leaves out the Wi-Fi, Intel and Realtek Ethernet and I2C touchpad drivers.
+- Without the signing keys, `make dev-image PROFILE=standard` gives a [development image](../overview/glossary-claim-epoch.md#development-image) at `target/dev/tree/target/release/standard-dev/nonos.img` ([The seal](../build/seal.md#without-the-release-keys)). `make usb` looks under `target/release/`, so name it with `USB_IMG=`: `make usb USB_IMG=target/dev/tree/target/release/standard-dev/nonos.img DISK=/dev/sdX`. By hand, put its path in place of `target/release/standard/nonos.img` below. A plain `make dev-image` builds the `qemu` profile, which leaves out the Wi-Fi, Intel and Realtek Ethernet and I2C touchpad drivers.
 
 Find the stick device name first, and check its size, so that you do not write over a disk you need. On Linux:
 
@@ -34,18 +34,20 @@ make usb DISK=/dev/sdX
 
 Not tested in this release.
 
-- `make usb` alone prints `Image:` and the image it would write. With no sealed image it stops with `no sealed image: make seal`.
+- `make usb` alone prints `Image:` and the image it would write. With no sealed image it stops with `missing a sealed image: make seal takes the release keys; make dev-image takes none, and USB_IMG= names the image it prints`.
 - With `DISK=` it prints `About to OVERWRITE`, asks you to type the disk path again, and writes nothing if the two differ: it says `Mismatch; not writing.`
+- A `DISK=` that names no disk of this machine stops it with `is no disk of this machine (WSL2 and containers see no USB disk)`.
 - On Linux it runs `dd` with `bs=4M status=progress conv=fsync`.
 - On macOS it unmounts the disk with `diskutil unmountDisk`, writes the raw device (`/dev/rdisk4` for `/dev/disk4`) with `bs=4m`, runs `sync`, and ejects the disk.
 
-When more than one profile is sealed, `make usb` takes the first image it finds under `target/release/`. Name the one you mean: `make usb PROFILE=standard DISK=/dev/sdX`.
+When more than one profile is sealed, `make usb` takes the first image it finds under `target/release/`. Name the one you mean: `make usb PROFILE=standard DISK=/dev/sdX`. An image sealed with `install = false` is under `standard-live`, so `PROFILE=standard-live` names it.
 
 ## By hand on Linux
 
-Replace `sdX` with the stick name from `lsblk`: the whole disk, not a partition such as `sdX1`.
+Replace `sdX` with the stick name from `lsblk`: the whole disk, not a partition such as `sdX1`. Unmount any of its partitions the desktop mounted first.
 
 ```
+sudo umount /dev/sdX?*
 sudo dd if=target/release/standard/nonos.img of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
@@ -58,14 +60,13 @@ Replace `disk4` with the stick name from `diskutil list`.
 ```
 diskutil unmountDisk /dev/disk4
 sudo dd if=target/release/standard/nonos.img of=/dev/rdisk4 bs=4m && sync
-diskutil eject /dev/disk4
 ```
 
 Not tested in this release.
 
 ## Windows
 
-This repository documents no tool for writing the stick from Windows. Write it from a Linux or macOS machine.
+This release has no way to write the stick from Windows. `make usb` in WSL2 stops, because WSL2 sees no USB disk. Copy `nonos.img` out of WSL2 and write it from a Linux or macOS machine.
 
 ## Check the write
 
@@ -81,11 +82,14 @@ On macOS:
 
 ```
 sudo cmp -n "$(stat -f %z target/release/standard/nonos.img)" target/release/standard/nonos.img /dev/rdisk4 && echo same
+diskutil eject /dev/disk4
 ```
 
 Not tested in this release.
 
-`same` means the write arrived whole. Check before the first boot. The kernel keeps the disk the loader was read from, and a boot from the stick never keeps an internal disk, so a boot whose setup remembered a Wi-Fi network keeps it in the package [store](../overview/glossary-linux-personality.md#store) of the stick itself, and a used stick may no longer match the image.
+`make usb` ejects the stick when it is done. To check its write, plug the stick in again, run `diskutil unmountDisk` on the disk number `diskutil list` shows now, and compare with that number.
+
+`same` means the write arrived whole. Any other answer means it did not: write the stick again, or use another stick or another port. Check before the first boot. The kernel keeps the disk the loader was read from, and a boot from the stick never keeps an internal disk, so a boot whose setup remembered a Wi-Fi network keeps it in the package [store](../overview/glossary-linux-personality.md#store) of the stick itself, and a used stick may no longer match the image.
 
 ## Boot from the stick
 
