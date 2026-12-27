@@ -485,6 +485,17 @@ class Stamp(unittest.TestCase):
         kernel = fixture.kernel(body=loads(100 << 20))
         self.assertEqual(rec["least_memory_mib"], -(-(len(kernel) + (100 << 20) + (32 << 20)) >> 20))
         self.assertEqual(rec["least_memory_mib"], 133)
+        self.assertEqual(rec["kernel_mib"], len(kernel) >> 20)
+
+    def test_the_stamp_holds_the_kernel_file_size_rounded_down(self):
+        class Kernel:
+            def __len__(self):
+                return (300 << 20) + 5
+        from unittest import mock
+        with mock.patch.object(ti, "kernel_of", lambda root: Kernel()), \
+                mock.patch.object(ti, "least_memory_mib", lambda root: 433):
+            rec = ti.stamp(self.d, self.rows, "c")
+        self.assertEqual((rec["least_memory_mib"], rec["kernel_mib"]), (433, 300))
 
     def test_an_image_with_no_kernel_is_not_stamped(self):
         (self.d / ti.IMAGE).write_bytes(b"img")
@@ -521,17 +532,27 @@ class ShippedAcpi(unittest.TestCase):
 
 
 class SmallMemory(unittest.TestCase):
-    """On 256 MiB the loader refuses the kernel once; the ACPI service is
-    judged on the least memory the stamp measured for the image."""
+    """Below the kernel file the loader refuses the kernel once; the ACPI
+    service and the one-core rows are judged on the least memory the stamp
+    measured for the image: no row names a fixed memory the kernel can
+    outgrow."""
 
     def test_the_small_rows_split_at_the_least_memory(self):
         rows = {r["id"]: r for r in tomllib.loads((ROOT / ti.REGISTRY).read_text())["row"]}
         refused, least = rows["acpi-small-refused"], rows["acpi-small"]
-        self.assertEqual(refused["machine"][-2:], ["--mem", "256M"])
+        self.assertEqual(refused["machine"][-2:], ["--mem", "below-least"])
         self.assertIn("line:[FATAL] kernel not read", refused["pass"])
         self.assertIn("most:1:[BOOT] NONOS Bootloader", refused["pass"])
         self.assertEqual(least["machine"][-2:], ["--mem", "least"])
         self.assertIn("line:[ACPI] first publish pass done", least["pass"])
+
+    def test_no_row_names_a_fixed_memory(self):
+        for row in tomllib.loads((ROOT / ti.REGISTRY).read_text())["row"]:
+            machine = row.get("machine", [])
+            for i, arg in enumerate(machine[:-1]):
+                if arg == "--mem":
+                    with self.subTest(row=row["id"]):
+                        self.assertIn(machine[i + 1], ("least", "below-least"))
 
 
 if __name__ == "__main__":

@@ -592,7 +592,7 @@ class Command(unittest.TestCase):
         self.assertEqual(tool.ti.machine_args(()), ["--stick", "--fresh"])
         self.assertEqual(tool.ti.machine_args(("--lane", "iommu=intel", "--fresh")),
                          ["--stick", "--lane", "iommu=intel", "--fresh"])
-        self.assertIn("ti.machine_args(boot.machine, least)", Path(path).read_text())
+        self.assertIn("ti.machine_args(boot.machine, least, kernel)", Path(path).read_text())
 
     def test_least_memory_is_the_one_the_stamp_measured(self):
         import importlib.machinery
@@ -602,12 +602,31 @@ class Command(unittest.TestCase):
         tool = importlib.util.module_from_spec(importlib.util.spec_from_loader("drive_rows", loader))
         loader.exec_module(tool)
         self.assertEqual(tool.ti.machine_args(("--smp", "1", "--mem", "least"), 433),
-                         ["--stick", "--smp", "1", "--mem", "433M", "--fresh"])
+                         ["--stick", "--smp", "1", "--mem", "448M", "--fresh"])
+        self.assertEqual(tool.ti.machine_args(("--mem", "least"), 448), ["--stick", "--mem", "448M", "--fresh"])
         self.assertEqual(tool.ti.machine_args(("--mem", "256M"), 433), ["--stick", "--mem", "256M", "--fresh"])
         for stale in (None, 0, "433"):
             with self.assertRaisesRegex(tool.ti.StampError, "no least memory"):
                 tool.ti.machine_args(("--mem", "least"), stale)
-        self.assertIn("ti.machine_args(boot.machine, least)", Path(path).read_text())
+        self.assertIn("least, kernel = record.get(\"least_memory_mib\"), record.get(\"kernel_mib\")",
+                      Path(path).read_text())
+
+    def test_below_least_is_memory_the_kernel_file_does_not_fit(self):
+        import importlib.machinery
+        import importlib.util
+        path = str(HERE.parents[1] / "tools/nonos-drive-rows")
+        loader = importlib.machinery.SourceFileLoader("drive_rows", path)
+        tool = importlib.util.module_from_spec(importlib.util.spec_from_loader("drive_rows", loader))
+        loader.exec_module(tool)
+        self.assertEqual(tool.ti.machine_args(("--smp", "1", "--mem", "below-least"), 433, 300),
+                         ["--stick", "--smp", "1", "--mem", "256M", "--fresh"])
+        self.assertEqual(tool.ti.machine_args(("--mem", "below-least"), 700, 512),
+                         ["--stick", "--mem", "512M", "--fresh"])
+        with self.assertRaisesRegex(tool.ti.StampError, "too little for the firmware"):
+            tool.ti.machine_args(("--mem", "below-least"), 200, 100)
+        for stale in (None, 0, "300"):
+            with self.assertRaisesRegex(tool.ti.StampError, "no kernel size"):
+                tool.ti.machine_args(("--mem", "below-least"), 433, stale)
 
 if __name__ == "__main__":
     unittest.main()
