@@ -139,6 +139,9 @@ step "host signer stays on the host" python3 scripts/check_sign_host_only.py
 step "documentation" bash nonos-ci/check-docs.sh "$(git merge-base "$base" HEAD)"
 step "demo screens build" screens
 step "proof crates" proofs
+# The shrink-only counts of the static checks, a grep each
+# (nonos-ci/count-baselines.sh).
+step "shrink-only counts" bash nonos-ci/count-baselines.sh
 # The strict lint of the flake check, on the crates the unit changes, for
 # the host and aarch64.
 step "strict lint of changed crates" python3 nonos-ci/lint_changed.py --base "$base"

@@ -50,7 +50,7 @@ The build picks the rest by architecture:
 
 - `build.rs` chooses the linker script in `script_name` ([`build.rs:288-295`](../../build.rs#L288-L295 "script_name")).
 - `user_target` picks the capsule target that matches the kernel and panics when `NONOS_USER_TARGET` names another architecture, because the kernel would load binaries its CPU cannot run ([`build.rs:520-532`](../../build.rs#L520-L532 "user_target")).
-- The static checks count `cfg(target_arch` sites outside `src/arch` into `cfg_count` and fail when the count grows past its [baseline](../overview/glossary-amnesic-boot.md#baseline) ([`nonos-ci/run-static-checks.sh:65-66`](../../nonos-ci/run-static-checks.sh#L65-L66 "cfg_count")). At this commit it already has: 234 against 116, as [Code style](../contributing/code-style.md) says.
+- The static checks count `cfg(target_arch` sites outside `src/arch` into `cfg_count` and fail when the count grows past its [baseline](../overview/glossary-amnesic-boot.md#baseline) ([`nonos-ci/count-baselines.sh:38-39`](../../nonos-ci/count-baselines.sh#L38-L39 "cfg_count")). At this commit it already has: 234 against 116, as [Code style](../contributing/code-style.md) says.
 
 ## Starting work on a port
 

@@ -38,7 +38,7 @@ The house rule is a file of at most 75 lines that does one thing, and a `mod.rs`
 that only declares modules and re-exports them; `verification/ASSUMPTIONS.md`
 calls it the 75-line rule. `nonos-ci/run-static-checks.sh` enforces it for the
 bootloader: a bootloader `mod.rs` with anything but declarations fails
-(`boot_mod_bodies` at [`nonos-ci/run-static-checks.sh:2483-2503`](../../nonos-ci/run-static-checks.sh#L2483-L2503 "firmware_sig")), and so does
+(`boot_mod_bodies` at [`nonos-ci/run-static-checks.sh:2444-2464`](../../nonos-ci/run-static-checks.sh#L2444-L2464 "firmware_sig")), and so does
 one past 75 lines (`boot_mod_oversize` at
 [`nonos-ci/run-static-checks.sh:2506-2512`](../../nonos-ci/run-static-checks.sh#L2506-L2512 "f")).
 

@@ -33,7 +33,7 @@ before anything is built ([`mk/40-boot-verify.mk:14-15`](../../mk/40-boot-verify
 runs it, `check_unenforced` and the next two tools in one list after
 `check_prebuilt` ([`tools/nix/checks.nix:297-308`](../../tools/nix/checks.nix#L297-L308 "staticChecks")). `cap_audit.py --strict` is
 one gate of `run-static-checks.sh` (`cap_audit_out`,
-[`nonos-ci/run-static-checks.sh:5140-5147`](../../nonos-ci/run-static-checks.sh#L5140-L5147 "cap_audit_out")), which the flake check `static-tree`
+[`nonos-ci/run-static-checks.sh:5094-5101`](../../nonos-ci/run-static-checks.sh#L5094-L5101 "cap_audit_out")), which the flake check `static-tree`
 runs.
 
 

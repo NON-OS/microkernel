@@ -62,46 +62,10 @@ run_baseline() {
     fi
 }
 
-cfg_count="$( { grep -rn 'cfg(target_arch' src --include='*.rs' || true; } | { grep -v '^src/arch/' || true; } | wc -l | tr -d '[:space:]')"
-run_baseline 'cfg(target_arch) outside src/arch' "${baselines_dir}/cfg-target-arch-count.txt" "${cfg_count}"
-
-mem_count="$( { grep -rn 'crate::mem::' src --include='*.rs' || true; } | wc -l | tr -d '[:space:]')"
-run_baseline 'crate::mem::* use sites' "${baselines_dir}/crate-mem-uses.txt" "${mem_count}"
-
-sched_count="$( { grep -rn 'crate::sched::' src --include='*.rs' || true; } | wc -l | tr -d '[:space:]')"
-run_baseline 'crate::sched::* use sites' "${baselines_dir}/crate-sched-uses.txt" "${sched_count}"
-
-# Direct `crate::arch::x86_64::*` imports outside `src/arch/`. Generic
-# kernel code should reach the platform through the `Arch` trait
-# (`src/arch/abi.rs`); a direct path import is an arch-leak. Shrink
-# only.
-arch_leak_count="$( { grep -rn 'crate::arch::x86_64::' src --include='*.rs' || true; } | { grep -v '^src/arch/' || true; } | wc -l | tr -d '[:space:]')"
-run_baseline 'crate::arch::x86_64::* outside src/arch' "${baselines_dir}/arch-x86_64-uses.txt" "${arch_leak_count}"
-
-# `CURRENT_PID` is a global atomic written by the scheduler, the
-# initial bootstrap path, and the arch-local context-switch barrier
-# (multi-arch: each backend writes the pid at switch_to_user_pcb).
-# Once SMP goes live this state has to move to per-CPU storage (see
-# docs/hardware/cpu_smp_model.md finding #2). Every additional writer
-# outside the canonical owners is a new SMP hazard, so the baseline
-# is shrink-only.
-current_pid_writers="$( { grep -rn 'CURRENT_PID\.store' src --include='*.rs' || true; } | { grep -vE '^src/(process/(scheduler/|core/(api|init|suspend|table))|arch/(x86_64|aarch64|riscv64)/context/switch/)' || true; } | wc -l | tr -d '[:space:]')"
-run_baseline 'CURRENT_PID writers outside scheduler/core' "${baselines_dir}/current-pid-writers.txt" "${current_pid_writers}"
-
-# Deprecated VMM shim. Canonical owner is `memory::paging::manager`.
-# Migration baseline: count must only shrink. Bump down each time a
-# caller is moved off `memory::virt::*`.
-virt_count="$( { grep -rn 'memory::virt' src --include='*.rs' || true; } | { grep -v '^src/memory/virt/' || true; } | { grep -v '^src/memory/mod.rs' || true; } | wc -l | tr -d '[:space:]')"
-run_baseline 'memory::virt deprecated-shim use sites' "${baselines_dir}/memory-virt-uses.txt" "${virt_count}"
-
-# The design system: colours come from nonos_toolkit::design, not literals.
-# Each app the design system covers holds its count of eight-digit hex
-# literals (how an ARGB colour is written) at or under its baseline, which
-# only falls (design-colour-literals.notes.md).
-for app in capsule_setup_wizard capsule_desktop_shell capsule_terminal capsule_city; do
-    design_count="$( { grep -rnoE '0x[0-9A-Fa-f]{2}_?[0-9A-Fa-f]{2}_?[0-9A-Fa-f]{2}_?[0-9A-Fa-f]{2}\b' "userland/${app}/src" --include='*.rs' || true; } | wc -l | tr -d '[:space:]')"
-    run_baseline "${app} colour literals outside the design system" "${baselines_dir}/design-colour-literals-${app}.txt" "${design_count}"
-done
+# The shrink-only counts of the tree (nonos-ci/count-baselines.sh), which
+# the local gate runs too.
+# shellcheck source=nonos-ci/count-baselines.sh
+source nonos-ci/count-baselines.sh
 
 # Deleted Linux-shape syscall surfaces. Any reintroduction fails the
 # gate.
@@ -502,16 +466,6 @@ if [ -n "${bootstrap_callers}${claim_callers}" ]; then
 else
     note ok "register_or_get_bootstrap_inbox confined to spawn pipeline"
 fi
-
-# Local-only TLB invalidation must stay inside the paging manager
-# and its arch backends. Once the SMP shootdown wrapper lands
-# (`flush_tlb_one_smp` etc.), this baseline is the migration target:
-# every caller that issues a local-only `invlpg` becomes a candidate
-# for the cross-CPU variant. A new caller outside the listed paths
-# is a silent local flush that would skip cross-CPU invalidation
-# the moment APs go live, so the count is shrink-only.
-tlb_local_callers="$( { grep -rn 'tlb::invalidate_page\|tlb::invalidate_all' src --include='*.rs' || true; } | { grep -v '^src/memory/paging/' || true; } | { grep -v '^src/arch/' || true; } | wc -l | tr -d '[:space:]')"
-run_baseline 'tlb::invalidate_* callers outside paging/arch' "${baselines_dir}/tlb-local-callers.txt" "${tlb_local_callers}"
 
 # aarch64: a number becomes a pointer only in src/arch/aarch64/mmu/pointer.rs,
 # which says whether it is RAM (the direct map, which no user root can take
@@ -6431,6 +6385,16 @@ else
     fail_with "build_env: a capsule build lacks a variable its build script refuses to build without"
 fi
 unset benv_out
+
+# The shrink-only counts fail by name, alone and sourced
+# (nonos-ci/count-baselines.sh, nonos-ci/test_count_baselines.py).
+if counts_out="$(python3 -m unittest -q nonos-ci/test_count_baselines.py 2>&1)"; then
+    note ok "the shrink-only counts hold each to its baseline, alone and sourced"
+else
+    printf '%s\n' "${counts_out}" >&2
+    fail_with "count-baselines: a count over its baseline passes, or the static checks no longer take the counts"
+fi
+unset counts_out
 
 echo
 echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"

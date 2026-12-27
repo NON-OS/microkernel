@@ -15,11 +15,11 @@ The static checks enforce this in the bootloader only:
 
 - A `mod.rs` under `nonos-bootloader/src` may hold comments, blank lines,
   attributes, `mod` declarations and `pub use` re-exports, or `boot_mod_bodies`
-  fails the check ([`nonos-ci/run-static-checks.sh:2483-2503`](../../nonos-ci/run-static-checks.sh#L2483-L2503 "firmware_sig")). A plain `use` is
+  fails the check ([`nonos-ci/run-static-checks.sh:2444-2464`](../../nonos-ci/run-static-checks.sh#L2444-L2464 "firmware_sig")). A plain `use` is
   not allowed there.
 - The loader carries no commented-out code, and no `unwrap`, `expect` or
   `panic!` on the verified path (`check_boot_path_rules`,
-  [`nonos-ci/run-static-checks.sh:2536-2544`](../../nonos-ci/run-static-checks.sh#L2536-L2544 "check_boot_path_rules")). Length is a note there too.
+  [`nonos-ci/run-static-checks.sh:2494-2502`](../../nonos-ci/run-static-checks.sh#L2494-L2502 "check_boot_path_rules")). Length is a note there too.
 
 Everywhere else `tools/nonos-unit-check`, which `nonos-ci/local-checks.sh` runs
 before every push, prints a note for each Rust file a change takes past 125
