@@ -106,3 +106,32 @@ fn damage_reads_as_none_and_never_panics() {
         }
     }
 }
+
+/// A citation of a line of a page opens the section that line is in.
+#[test]
+fn a_line_of_a_page_resolves_to_its_section() {
+    let to = |anchor: &str| {
+        let src = format!(
+            "# From\n\nA [line](terminal.md#{anchor}) and [more](../overview/glossary.md#L3).\n"
+        );
+        let pages = [
+            PageIn { path: "using/from.md", section: 0, src: &src },
+            PageIn { path: "using/terminal.md", section: 0, src: TERMINAL },
+        ];
+        let (bytes, problems) =
+            build(&["Using"], &pages, &[("overview/glossary.md", GLOSSARY)], &|_| false);
+        let p = Pack::open(&bytes).unwrap();
+        let found = links(&p.blocks(0).unwrap());
+        assert_eq!(found[1], "web:overview/glossary.md#glossary");
+        (found[0].clone(), problems.iter().map(|p| p.why).collect::<Vec<_>>())
+    };
+    for (anchor, section) in
+        [("L1", "terminal"), ("L5", "keys"), ("L5-L9", "keys"), ("L9", "pipes")]
+    {
+        assert_eq!(to(anchor), (format!("doc:using/terminal.md#{section}"), vec![]), "{anchor}");
+    }
+    for anchor in ["L0", "L10", "L", "L5-", "L9-L5", "l5", "L5x"] {
+        let broken = format!("broken:terminal.md#{anchor}");
+        assert_eq!(to(anchor), (broken, vec![Broken::NoAnchor]), "{anchor}");
+    }
+}

@@ -19,7 +19,8 @@
 //! page under `docs/` the image leaves out, `src:<repository path>` for a
 //! file of the repository, or the URL itself for `http:`, `https:` and
 //! `mailto:`. Paths are relative to `docs/`; a path that climbs above it is
-//! a repository path.
+//! a repository path. An anchor `L<n>` or `L<n>-L<m>`, a line of a page as a
+//! citation names it, becomes the section that line is in.
 
 use alloc::format;
 use alloc::string::String;
@@ -30,7 +31,7 @@ use alloc::vec::Vec;
 pub enum Broken {
     /// No file or page at the path.
     NoTarget,
-    /// The page exists and has no heading with the anchor.
+    /// The page exists and has no heading with the anchor, or no such line.
     NoAnchor,
 }
 
@@ -42,6 +43,9 @@ pub trait Tree {
     fn unshipped(&self, page: &str) -> bool;
     /// Whether a page, shipped or not, has a heading with this anchor.
     fn has_anchor(&self, page: &str, anchor: &str) -> bool;
+    /// The anchor of the section line `line` of a page is in, empty above the
+    /// first heading; None when the page has no such line.
+    fn section_of(&self, page: &str, line: usize) -> Option<String>;
     /// Whether a repository-relative path is a file or directory.
     fn in_repo(&self, path: &str) -> bool;
 }
@@ -77,13 +81,27 @@ pub fn resolve(tree: &dyn Tree, from: &str, target: &str) -> Result<String, Brok
     };
     match anchor {
         Some(a) if !a.is_empty() => {
-            if !tree.has_anchor(&page, a) {
-                return Err(Broken::NoAnchor);
+            let section = if tree.has_anchor(&page, a) {
+                String::from(a)
+            } else {
+                let line = line_of(a).ok_or(Broken::NoAnchor)?;
+                tree.section_of(&page, line).ok_or(Broken::NoAnchor)?
+            };
+            if section.is_empty() {
+                return Ok(format!("{scheme}:{page}"));
             }
-            Ok(format!("{scheme}:{page}#{a}"))
+            Ok(format!("{scheme}:{page}#{section}"))
         }
         _ => Ok(format!("{scheme}:{page}")),
     }
+}
+
+/// The first line an anchor `L<n>` or `L<n>-L<m>` names.
+fn line_of(anchor: &str) -> Option<usize> {
+    let (first, last) = anchor.split_once('-').unwrap_or((anchor, anchor));
+    let line = |s: &str| s.strip_prefix('L')?.parse::<usize>().ok();
+    let (first, last) = (line(first)?, line(last)?);
+    (first <= last).then_some(first)
 }
 
 fn readme(dir: &str) -> String {

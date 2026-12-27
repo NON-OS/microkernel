@@ -64,8 +64,8 @@ pub fn build(
 ) -> (Vec<u8>, Vec<Problem>) {
     let mut trees: Vec<Vec<Block>> = pages.iter().map(|p| parse(p.src)).collect();
     let known = Known {
-        shipped: pages.iter().zip(&trees).map(|(p, b)| (p.path, anchors(b))).collect(),
-        others: others.iter().map(|(p, s)| (*p, anchors(&parse(s)))).collect(),
+        shipped: pages.iter().zip(&trees).map(|(p, b)| (p.path, anchors(b), p.src)).collect(),
+        others: others.iter().map(|(p, s)| (*p, anchors(&parse(s)), *s)).collect(),
         in_repo,
     };
     let mut problems = Vec::new();
