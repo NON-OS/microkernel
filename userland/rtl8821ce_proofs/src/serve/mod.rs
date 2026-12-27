@@ -5,6 +5,10 @@
 
 #[path = "../../../capsule_driver_rtl8821ce/src/serve/after.rs"]
 mod after;
+#[path = "../../../capsule_driver_rtl8821ce/src/serve/again.rs"]
+mod again;
+#[cfg(test)]
+mod again_tests;
 #[path = "../../../capsule_driver_rtl8821ce/src/serve/answer.rs"]
 mod answer;
 pub mod connect;

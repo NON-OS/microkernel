@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The proofs, by what they hold the driver to.
 
+mod again_tests;
 mod assoc_tests;
 mod bound_tests;
 mod chan_list_tests;

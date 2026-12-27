@@ -32,22 +32,27 @@ pub(in super::super) enum Radio {
 
 /// Bring the radio to `Up` when bring-up reached `Ready` with its rings mapped
 /// (`start_ready` maps them before the engines run), else leave it `Down`.
-/// Returns the possibly-downgraded stage, so a failure here is reported too.
-pub(in super::super) fn build_radio(mapped: Option<Mapped>, stage: Stage) -> (Radio, Stage) {
+/// Returns the possibly-downgraded stage, so a failure here is reported too,
+/// and the chip a radio that did not come up holds, to be given back
+/// (serve/again.rs).
+pub(in super::super) fn build_radio(
+    mapped: Option<Mapped>,
+    stage: Stage,
+) -> (Radio, Stage, Option<Mapped>) {
     if stage != Stage::Ready {
-        return (Radio::Down, stage);
+        return (Radio::Down, stage, mapped);
     }
     let Some(mut m) = mapped else {
-        return (Radio::Down, Stage::NotClaimed);
+        return (Radio::Down, Stage::NotClaimed, None);
     };
     let Some((tx_ring, tx_buffers, rx_ring, rx_buffers)) = m.rings.take() else {
         status::line(b"[rtl8821ce] ready without its rings\n");
         crate::setup::stopped(&m);
-        return (Radio::Down, Stage::NoDma);
+        return (Radio::Down, Stage::NoDma, Some(m));
     };
     if let Err(stage) = phy_setup(&m.regs, m.efuse) {
         crate::setup::stopped(&m);
-        return (Radio::Down, stage);
+        return (Radio::Down, stage, Some(m));
     }
     let our_mac = read_mac(&m.regs);
     let ps = Ps::new(crate::setup::host_aspm(&m));
@@ -55,7 +60,7 @@ pub(in super::super) fn build_radio(mapped: Option<Mapped>, stage: Stage) -> (Ra
     link.set_ps(ps, m.beacon.take());
     link.set_rfe(m.efuse.map_or(0, |e| e.rfe));
     let keys = RtlKeys::new(m.regs);
-    (Radio::Up(Box::new(RadioUp { link, keys, regs: m.regs })), Stage::Ready)
+    (Radio::Up(Box::new(RadioUp { link, keys, regs: m.regs })), Stage::Ready, None)
 }
 
 /// The station MAC from the MAC-ID registers, as `phy_setup` programmed it.

@@ -72,5 +72,5 @@ pub unsafe extern "C" fn _start() -> ! {
     }
     // Serve whatever stage bring-up reached, so the panel can read it.
     let (mapped, stage) = start::bring_up();
-    serve::run(mapped, stage);
+    serve::run(mapped, stage, start::bring_up);
 }
