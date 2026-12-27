@@ -3,10 +3,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """nonos-scope: the rights of every program, on the full screen or as text.
 
-usage: nonos-scope [caps | listing PROGRAM [ADDRESS]] [--json] [--dump WIDTHxHEIGHT]
+usage: nonos-scope [caps | listing PROGRAM [ADDRESS] | graph PROGRAM [ADDRESS]] [--json] [--dump WIDTHxHEIGHT]
 
 caps is the rights of every program; listing is the code of one built
-program, at its entry or at ADDRESS (an address or a function name). On a
+program, at its entry or at ADDRESS (an address or a function name); graph is
+the blocks of the function there. On a
 terminal it opens the screen; when the output is no terminal it prints the
 same facts as plain text, or as JSON with --json. --dump prints the screen as
 it is drawn at that size.
@@ -43,7 +44,7 @@ def text(tree):
     return out
 
 
-USAGE = "usage: nonos-scope [caps | listing PROGRAM [ADDRESS]] [--json] [--dump WIDTHxHEIGHT]"
+USAGE = "usage: nonos-scope [caps | listing PROGRAM [ADDRESS] | graph PROGRAM [ADDRESS]] [--json] [--dump WIDTHxHEIGHT]"
 
 
 def listing_facts(lst):
@@ -79,6 +80,26 @@ def listing_text(lst):
     return out
 
 
+def graph_facts(g):
+    """The graph of a function, as data."""
+    lay = g.layout
+    return {"function": g.func.name, "addr": g.func.addr, "insns": g.func.last - g.func.first,
+            "blocks": [{"addr": b.addr, "insns": b.count, "layer": lay.rank[n]} for n, b in enumerate(g.blocks)],
+            "edges": [{"from": g.blocks[e.src].addr, "to": g.blocks[e.dst].addr, "taken": e.taken, "loop": e in lay.turned}
+                      for e in g.edges],
+            "calls": g.calls(), "data": [{"addr": a, "section": s} for a, s in g.data()], "crossings": lay.crossings}
+
+
+def graph_text(g):
+    """The graph as lines of text: each block with its layer and where it leads."""
+    out = [f"{g.func.name}  {g.func.size} bytes  {g.func.last - g.func.first} insns  {len(g.blocks)} blocks  {len(g.edges)} edges"]
+    for n, b in enumerate(g.blocks):
+        to = [f"loc_{g.blocks[e.dst].addr:x}" + (" taken" if e.taken else "") + (" loop" if e in g.layout.turned else "")
+              for e in g.edges if e.src == n]
+        out.append(f"loc_{b.addr:x}  layer {g.layout.rank[n]}  {b.count} insns" + (f"  -> {', '.join(to)}" if to else ""))
+    return out
+
+
 def dump(app, size):
     m = re.match(r"(\d{2,3})x(\d{2,3})\Z", size or "")
     if not m:
@@ -108,9 +129,7 @@ def main(argv=None):
         k += 1
     if words[:1] == ["caps"]:
         words = words[1:]
-    elif words[:1] == ["listing"] and len(words) in (2, 3):
-        pass
-    if words and (words[0] != "listing" or len(words) not in (2, 3)) or "--dump" in argv and size is None:
+    if words and (words[0] not in ("listing", "graph") or len(words) not in (2, 3)) or "--dump" in argv and size is None:
         print(USAGE, file=sys.stderr)
         return 64
     tree = model.Tree()
@@ -126,6 +145,8 @@ def main(argv=None):
             if app.bad:
                 print(f"nonos-scope: {app.message}", file=sys.stderr)
                 return 64
+        if words[0] == "graph" and app.listing.code is not None:
+            app.open_graph()
     if size is not None:
         lines = dump(app, size)
         if lines is None:
@@ -134,10 +155,12 @@ def main(argv=None):
         print("\n".join(lines))
         return 0
     if "--json" in argv:
-        print(json.dumps(listing_facts(app.listing) if words else facts(tree), indent=1))
+        shown = graph_facts(app.graph) if app.screen == "graph" else listing_facts(app.listing) if words else facts(tree)
+        print(json.dumps(shown, indent=1))
         return 0
     if not (sys.stdin.isatty() and sys.stdout.isatty()) or os.environ.get("TERM", "dumb") in ("", "dumb"):
-        print("\n".join(listing_text(app.listing) if words else text(tree)))
+        shown = graph_text(app.graph) if app.screen == "graph" else listing_text(app.listing) if words else text(tree)
+        print("\n".join(shown))
         return 0
     return full_screen(tree, app)
 

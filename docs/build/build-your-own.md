@@ -24,6 +24,8 @@ The menu opens on caps: one row per program the catalogue knows, the rights its 
 
 Enter opens the listing of the program under the cursor, read from its built file by the `llvm-objdump` of the pinned toolchain ([`tools/nonos_scope/listing.py:226`](../../tools/nonos_scope/listing.py#L226 "draw")): its functions on the left, its code in the middle with the bytes of the cursor's instruction below, and on the right every kernel call it makes with the right that call needs. A function that only wraps one kernel call is named as libc names that call, the gate is `mk_call`, and every other function is `sub_` and its address. Enter follows a call or a jump, `x` lists what calls or jumps to the cursor, `g` goes to a name or an address and Esc goes back. A program not built says so and names the command that builds it. `python3 -m nonos_scope listing input_router` prints the listing as text.
 
+Space in the listing opens the graph of the function under the cursor ([`tools/nonos_scope/graph.py:197`](../../tools/nonos_scope/graph.py#L197 "draw")): its blocks in layers from the top, each with its `loc_` name and its count of instructions, the lines between them ending in an arrowhead at the block they lead to, a jump taken in the accent colour and the fall to the next block in grey. Above it are the size of the function, its counts, what it calls and the data it reads. The arrows move between blocks, Enter opens the listing at a block and Esc goes back.
+
 The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../../tools/nonos_menu/facts/index.py#L8 "RAIL")):
 
 | page | what it is for |

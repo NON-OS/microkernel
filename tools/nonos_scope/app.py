@@ -28,6 +28,7 @@ class Scope:
         self.written = False                # whether :w wrote the choice
         self.listing = None                 # the listing open, or last open
         self.listings = {}                  # slug: Listing, read once each
+        self.graph = None                   # the graph open, or last open
 
     # what is shown
 
@@ -70,11 +71,19 @@ class Scope:
             self.typing(key)
             return
         self.say("")
+        if self.screen == "graph":
+            if key == ":":
+                self.prompt = key
+            else:
+                self.graph.press(key, self)
+            return
         if self.screen == "listing":
             if key == ":":
                 self.prompt = key
             elif key == "g" and self.listing.code is not None:
                 self.prompt = "g "
+            elif key == " " and self.listing.code is not None:
+                self.open_graph()
             else:
                 self.listing.press(key, self)
             return
@@ -132,6 +141,15 @@ class Scope:
             self.listings[program.slug] = Listing(self.tree, program)
         self.listing = self.listings[program.slug]
         self.screen = "listing"
+
+    def open_graph(self):
+        """The graph of the function under the listing's cursor."""
+        from .graph import Graph
+        f = self.listing.func()
+        if f is None:
+            return
+        self.graph = Graph(self.listing, f)
+        self.screen = "graph"
 
     def find(self, text, start):
         """Move to the first program from `start` whose name, handle or slug holds `text`."""
