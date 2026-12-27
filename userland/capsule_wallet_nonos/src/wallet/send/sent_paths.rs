@@ -40,6 +40,13 @@ impl Ledger {
             .any(|s| self.publisher.contains(&s.hash) == publisher)
     }
 
+    /// Whether `nonce`, taken at a review, is still the one the next send
+    /// from `from` takes: not when another went from it since
+    /// (next_nonce).
+    pub fn still_next(&self, chain: u64, from: &[u8; 20], nonce: u64) -> bool {
+        self.next_nonce(chain, from, nonce) == Some(nonce)
+    }
+
     /// A send whose broadcast may not have gone, its nonce read unused on
     /// chain: freed as a dropped one's, so only the same nonce is offered
     /// again, and only through the Sign press.

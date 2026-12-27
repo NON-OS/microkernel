@@ -73,3 +73,17 @@ fn a_nonce_is_never_repeated_by_saturating_or_taken_at_u64_max() {
         "nor a pending count of u64::MAX"
     );
 }
+
+#[test]
+fn a_review_whose_nonce_another_send_took_is_not_signed() {
+    let mut l = Ledger::default();
+    assert!(l.still_next(MAINNET, &ME, 4), "nothing went since the review");
+    /* An approve or a deposit went from the account meanwhile, at 4. */
+    l.record(sent(MAINNET, 4, 1));
+    assert!(!l.still_next(MAINNET, &ME, 4));
+    assert!(l.still_next(MAINNET, &ME, 5) && l.still_next(MAINNET, &[8; 20], 4));
+    /* The signing path asks it before the keyring signs. */
+    let sign = include_str!("../../capsule_wallet_nonos/src/wallet/send/confirm_sign.rs");
+    let asked = sign.find("if !state.broadcast.sent.still_next(").expect("asked");
+    assert!(asked < sign.find("sign_tx(port").expect("signed"), "asked first");
+}
