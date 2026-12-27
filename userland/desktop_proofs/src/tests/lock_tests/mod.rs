@@ -27,4 +27,5 @@ mod prompt_tests;
 mod released_tests;
 mod screen_tests;
 mod tick_band_tests;
+mod unread_tests;
 mod verifier_tests;

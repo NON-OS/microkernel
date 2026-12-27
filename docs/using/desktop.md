@@ -127,6 +127,11 @@ your wallpaper, dimmed, and nothing of a window, a notification or a menu.
   auto-lock times after your last input, and never more than 30 minutes past
   the auto-lock time: 15 minutes for the 5-minute default. A long build left
   to run alone therefore ends behind the lock screen; it keeps running there.
+- If the lock record cannot be read from the disk within 30 seconds, the
+  screen says so and stays locked; where the field was it offers Try again
+  and Power off. The lock never opens for it, and an answer that comes late
+  is taken as it would have been in time
+  ([`unread.rs:30`](../../userland/capsule_desktop_shell/src/state/lock/unread.rs#L30 "DEADLINE_MS")).
 
 The rule is `AutoLock` in
 [`userland/capsule_input_router/src/state/idle/auto_lock.rs`](../../userland/capsule_input_router/src/state/idle/auto_lock.rs),
@@ -152,7 +157,7 @@ These keys go to the desktop shell whatever window has focus:
 
 One more chord never reaches a window: `Ctrl+Alt+Space` cycles the keyboard layout inside the keyboard driver. See [Keyboard layouts](keyboard-layouts.md).
 
-The power key asks before it powers anything off, and asks the same over the locked screen, where the question then takes every key and press until it is answered ([`check.rs:65`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L65 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
+The power key asks before it powers anything off, and asks the same over the locked screen, where the question then takes every key and press until it is answered ([`check.rs:64`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L64 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
 
 The power button and the volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

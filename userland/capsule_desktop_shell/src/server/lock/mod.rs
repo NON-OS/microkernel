@@ -33,7 +33,6 @@ pub use prompt::{ask_change, ask_first};
 pub use start::start;
 pub use tick::tick;
 
-use crate::state::lock::geometry::fields;
 use crate::state::lock::words;
 use crate::state::toast::TOAST_TEXT_MAX;
 use crate::state::{Context, NotifyLevel};
@@ -85,10 +84,16 @@ pub(crate) fn cover(ctx: &mut Context) {
     crate::server::grabs::sync(ctx);
 }
 
+/// Where each output's field is, and its buttons while the record cannot
+/// be read.
+pub(crate) fn fields(ctx: &Context) -> alloc::vec::Vec<(u32, u32, u32, u32)> {
+    crate::state::lock::geometry::fields(&ctx.lock.outputs, crate::render::lock::unit())
+}
+
 /// The fields the pointer is drawn over while locked, and the power-off
 /// question while it is up over them.
 pub(crate) fn shown(ctx: &Context) -> alloc::vec::Vec<(u32, u32, u32, u32)> {
-    let mut at = fields(&ctx.lock.outputs, crate::render::lock::unit());
+    let mut at = fields(ctx);
     if ctx.trusted.power_off.showing() {
         at.extend(crate::render::prompts::panel(ctx));
     }
