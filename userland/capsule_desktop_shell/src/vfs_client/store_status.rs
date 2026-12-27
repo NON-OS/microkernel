@@ -35,3 +35,16 @@ pub fn store_status() -> Option<(u32, bool)> {
     let settled = (rx[off + 4] | rx[off + 5] | rx[off + 6] | rx[off + 7]) != 0;
     Some((code, settled))
 }
+
+/// `store_status` with the third word: whether the records the boot asks
+/// first (setup, settings, the lock) were walked. None means no answer.
+pub fn store_answer() -> Option<(u32, bool, bool)> {
+    let mut rx = vec![0u8; HDR_LEN + 16];
+    let total = call(OP_STORE_STATUS, &[], &mut rx)?;
+    if total < HDR_LEN + 16 {
+        return None;
+    }
+    let word = |at: usize| u32::from_le_bytes([rx[at], rx[at + 1], rx[at + 2], rx[at + 3]]);
+    let off = HDR_LEN + 4;
+    Some((word(off), word(off + 4) != 0, word(off + 8) != 0))
+}

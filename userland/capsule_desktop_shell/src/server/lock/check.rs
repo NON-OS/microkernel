@@ -112,6 +112,12 @@ fn submit(ctx: &mut Context) {
     super::band::show(ctx);
 }
 
+/// Let go of a lock screen opened other than by the passphrase: one held
+/// only while the disk had not said whether one is set (tick.rs).
+pub(super) fn released(ctx: &mut Context) {
+    release(ctx);
+}
+
 /// The right passphrase: the router lets go, the windows show again. The
 /// curtain still shown leaves the trusted band first: an opaque twin of
 /// itself, the move composes only where layers between the bands are (the

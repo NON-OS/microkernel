@@ -47,5 +47,5 @@ pub use mkdir::mkdir;
 pub use remove::remove;
 pub use rename::rename;
 pub use size::size;
-pub use store_status::store_status;
+pub use store_status::{store_answer, store_status};
 pub use store_words::store_words;

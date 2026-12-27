@@ -105,6 +105,9 @@ fn note_text(ctx: &Context) -> (String, u32) {
     if s.phase() == Phase::Checking {
         return (String::from(words::CHECKING), dim);
     }
+    if ctx.lock.verifier.waiting() {
+        return (String::from(words::NOT_READY), warn);
+    }
     let wait = s.wait_left(mk_uptime_ms());
     let wrong = match s.note() {
         Note::Wrong { failures } if failures > 1 => format!("{failures} {}", words::WRONG_MANY),

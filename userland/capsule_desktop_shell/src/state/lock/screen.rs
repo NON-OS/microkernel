@@ -90,6 +90,13 @@ impl LockScreen {
         self.note
     }
 
+    /// Open with no passphrase given: the lock was held only for the disk.
+    pub fn open(&mut self) {
+        self.phase = Phase::Open;
+        self.field.clear();
+        self.note = Note::None;
+    }
+
     /// Lock: an empty field and nothing said.
     pub fn lock(&mut self) {
         if self.phase == Phase::Open {

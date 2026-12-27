@@ -25,6 +25,8 @@ pub const WRONG_MANY: &str = "wrong entries in a row";
 pub const WAIT_BEFORE: &str = "Next try in";
 pub const SECONDS: &str = "s";
 pub const NO_ANSWER: &str = "The keyring did not answer. The screen stays locked.";
+/// Under the field while it is not known whether a passphrase is set.
+pub const NOT_READY: &str = "The lock is not ready yet. The screen stays locked until it is.";
 
 pub const CHOOSE_FIRST: &str = "Choose a lock screen passphrase";
 pub const CHOOSE_CHANGE: &str = "Change the lock screen passphrase";

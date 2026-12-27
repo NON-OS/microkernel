@@ -23,21 +23,35 @@
 use nonos_lock::wire::{answer, parse_standing, Answer};
 
 use super::{cover, keep, router};
+use crate::state::lock::disk::handed;
 use crate::state::lock::Known;
 use crate::state::Context;
 
 pub fn start(ctx: &mut Context) {
     refresh(ctx);
-    if ctx.lock.verifier.known() != Known::Set {
-        if let Some(blob) = keep::read() {
-            load(ctx, &blob);
-        }
-    }
+    disk(ctx);
     // The screen was locked when this shell started: it stays locked
     // whatever the keyring holds, until the right passphrase.
     let was_locked = router::ask(ctx) == Some(true);
-    if was_locked || ctx.lock.offered() {
+    // While the disk has not said whether a passphrase is set, the screen
+    // stays locked and says so; it opens once the disk says none is.
+    ctx.lock.held_for_disk = !was_locked && !ctx.lock.offered() && ctx.lock.verifier.waiting();
+    if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {
         cover(ctx);
+    }
+}
+
+/// Ask the disk for the record while the lock is not settled. A record read
+/// goes to a keyring that holds none, and what the keyring answers settles
+/// it, not the read (state/lock/disk.rs).
+pub(super) fn disk(ctx: &mut Context) {
+    if !ctx.lock.verifier.ask_disk() {
+        return;
+    }
+    let (said, blob) = keep::read();
+    match blob.filter(|_| ctx.lock.verifier.known() != Known::Set) {
+        Some(blob) => load(ctx, &blob),
+        None => ctx.lock.verifier.set_disk(said),
     }
 }
 
@@ -62,18 +76,19 @@ pub(super) fn refresh(ctx: &mut Context) -> bool {
 /// Hand `blob` to a keyring that holds nothing. Taken: the copy of the shell is
 /// the one on disk. Refused by this machine (a sealed record after the boot
 /// state changed, or a clear one where there is a TPM): none is set, and
-/// the person is asked for a new one.
+/// the person is asked for a new one. No answer, or a refusal that may
+/// pass, leaves the lock waiting.
 pub(super) fn load(ctx: &mut Context, blob: &[u8]) {
     let rid = ctx.issue_request_id();
-    let Some((status, body)) = crate::keyring_client::load(rid, blob) else {
-        return;
-    };
-    match answer(status, &body) {
-        Answer::Done(_) => {
+    let reply = crate::keyring_client::load(rid, blob);
+    let answer = reply.as_ref().map(|(status, body)| answer(*status, body));
+    ctx.lock.verifier.set_disk(handed(answer.as_ref()));
+    match answer {
+        Some(Answer::Done(_)) => {
             ctx.lock.verifier.loaded(blob);
             refresh(ctx);
         }
-        Answer::Held => {
+        Some(Answer::Held) => {
             refresh(ctx);
         }
         _ => {}
