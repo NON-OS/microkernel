@@ -25,9 +25,9 @@ use crate::wallet::accounts;
 use crate::wallet::state::{State, VIEW_REMOVE};
 
 pub const LOCKED_AGAIN: &str =
-    "The keyring restarted, so the wallet locked. Open the wallet to unlock it again.";
+    "The keyring restarted, so the wallet locked. Open the wallet again to use it.";
 pub const NOT_REMOVED: &str = "The keyring restarted, so the wallet locked and was not removed. \
-    Open the wallet to unlock it again.";
+    Open the wallet again to use it.";
 pub const NOT_THIS_ACCOUNT: &str = "The keyring opened this machine's wallet again, but not the \
     account that was open, so the wallet stays locked.";
 pub const NOT_ITS_OWN: &str = "The wallet stored on this computer does not open any more, so the \
