@@ -8,6 +8,8 @@ usage: nonos-config [START] [CHANGE...] [ACTION] [--json]
 With no option it asks, component by component. With any it asks nothing.
 
 START, what the changes are made to:
+  --goal GOAL              a goal of make menu: Desktop, "Private laptop",
+                           Server, Air-gapped, "Small system", Everything
   --seed SEED              full, minimal, everything (what make full
                            builds), a profile of make profiles, or a
                            microkernel-* feature of Cargo.toml
@@ -80,13 +82,15 @@ from . import boots, show, store
 from .catalogue import read
 from .choice import Choice, faults, features, near, notes, of_seed
 from .diff import changes
+from .goals import GOALS
+from .goals import choice_of as goal_choice
 from .file import ConfigError, choice_of, read_text, render, values, write
 from .verdict import refused
 
 FIELDS = {"--attest": "attest", "--kernel-attest": "kernel_attest", "--rollback": "rollback", "--name": "name",
           "--dev-optin": "dev", "--options": "options", "--loader": "loader", **{f.flag: f.name for f in boots.FIELDS}}
 LISTS = ("--dev-optin", "--options")
-SETS = ("--seed", "--components", "--import", "--add", "--remove")
+SETS = ("--goal", "--seed", "--components", "--import", "--add", "--remove")
 READS = ("--show", "--check", "--diff", "--export", "--dry-run", "--print-features")
 ACTIONS = READS + ("--list", "--names")
 FLAGS = ("--keep", "--with-needs", "--json", "--show", "--dry-run", "--print-features", "--list", "--names")
@@ -171,6 +175,15 @@ class Run:
         except KeyError:
             raise ConfigError(f"no such seed: {name}{near(name, [n for n, _ in self.cat.seeds()])}") from None
 
+    def goal(self, name):
+        """The choice of the goal of that name, as make menu makes it."""
+        found = next((g for g in GOALS if g.name.lower() == name.strip().lower()), None)
+        c = found and goal_choice(found, self.cat)
+        if c is None:
+            there = [g.name for g in GOALS if goal_choice(g, self.cat) is not None]
+            raise ConfigError(f"no such goal: {name}; the goals of this tree are {', '.join(there)}")
+        return c
+
     def start(self):
         """The choice the changes begin from."""
         for name, value in self.opts:
@@ -182,7 +195,7 @@ class Run:
         changed = [n for n in self.names if n in SETS or n in FIELDS]
         if "--keep" in self.names or (reads and not changed):
             return self.saved()
-        if any(n in ("--seed", "--components", "--add") for n in self.names):
+        if any(n in ("--goal", "--seed", "--components", "--add") for n in self.names):
             return Choice(self.cat.mandatory)
         return of_seed(self.cat, "full")
 
@@ -192,7 +205,10 @@ class Run:
         for name, value in self.opts:
             if name in ("--components", "--add", "--remove"):
                 unknown += [w for w in words(value) if w not in self.cat.metas]
-            if name == "--seed":
+            if name == "--goal":
+                c = self.goal(value)
+                on = set(c.on)
+            elif name == "--seed":
                 on, seeded = set(self.seed(value)), of_seed(self.cat, value)
                 c = c.but(options=seeded.options, loader=seeded.loader)
             elif name == "--components":
@@ -202,7 +218,7 @@ class Run:
             elif name == "--remove":
                 held = sorted(set(words(value)) & self.cat.mandatory)
                 if held:
-                    raise ConfigError(f"required, so never off: {' '.join(held)}")
+                    raise ConfigError(f"required, so never off: {' '.join(held)}; every image has it, so leave it on")
                 on -= set(words(value))
             elif name in FIELDS:
                 c = c.but(**{FIELDS[name]: frozenset(words(value)) if name in LISTS else value.strip()})

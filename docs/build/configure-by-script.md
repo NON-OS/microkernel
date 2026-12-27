@@ -35,6 +35,7 @@ Reading is strict. A line that is no assignment, a name the file does not have, 
 
 | option | the choice the changes are made to |
 |---|---|
+| `--goal GOAL` | a goal of `make menu`, `Desktop`, `Private laptop`, `Server`, `Air-gapped`, `Small system` or `Everything`, in any case: its components, options and loader exactly as the menu makes them (`goal`, `tools/nonos_config/cli.py`, and `choice_of`, `tools/nonos_config/goals.py`) |
 | `--seed SEED` | `full` (every component but the tests), `minimal`, `everything` (what `make full` builds and the Everything goal of the menu chooses, [`tools/nonos_config/catalogue.py:156-160`](../../tools/nonos_config/catalogue.py#L156-L160 "everything")), a profile of `tools/nix/config.nix`, or a `microkernel-` feature of `Cargo.toml`; a profile gives its components, its options and its loader. A feature named after one program that carries a whole desktop, such as `microkernel-clock`, is refused with the command for that program alone |
 | `--components A,B` | exactly these components and the required ones |
 | `--keep` | the saved file |

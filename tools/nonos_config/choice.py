@@ -98,6 +98,11 @@ def notes(choice, cat):
         out.append(f"kernel features written in by hand: {', '.join(choice.extra)}")
     if choice.dev:
         out.append("the development opt-ins go into make dev-image alone, never into make image")
+    # An AgentProof kernel stops with no IOMMU whatever the boot menu says
+    # (src/memory/iommu/no_iommu_refusal.rs), so the posture does nothing there.
+    if {"nonos-agentproof", "nonos-dma-unconfined-posture"} <= choice.options:
+        out.append("Start without an IOMMU does nothing beside Never start without an IOMMU: "
+                   "turn one of them off to say which you mean")
     for value, what in ((choice.attest, "capsule attestation"), (choice.kernel_attest, "kernel self-attestation")):
         if not int(value):
             out.append(f"{what} is written as off, and stays on: every image is attested, no build reads this value")
