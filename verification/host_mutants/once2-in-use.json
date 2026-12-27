@@ -1,0 +1,46 @@
+[
+ {
+  "name": "in-use-instance-zero",
+  "file": "src/syscall/microkernel/install_source_records.rs",
+  "old": "serve(&in_use_record(code, instance), offset, out_ptr, out_len)",
+  "new": "serve(&in_use_record(code, 0), offset, out_ptr, out_len)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q in_use"
+  ]
+ },
+ {
+  "name": "in-use-virtio-as-zero",
+  "file": "src/syscall/microkernel/install_source_records.rs",
+  "old": "Kind::VirtioBlk => (VIRTIO_BLK, virtio_instance(backend.row_key())),",
+  "new": "Kind::VirtioBlk => (VIRTIO_BLK, Some(0)),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q in_use"
+  ]
+ },
+ {
+  "name": "in-use-key-unbounded",
+  "file": "src/syscall/microkernel/install_source_instance.rs",
+  "old": "    if key > u8::MAX as u32 {\n        return None;\n    }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q in_use"
+  ]
+ },
+ {
+  "name": "in-use-key-off-by-one",
+  "file": "src/syscall/microkernel/install_source_instance.rs",
+  "old": "    if key > u8::MAX as u32 {",
+  "new": "    if key >= u8::MAX as u32 {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q in_use"
+  ]
+ }
+]

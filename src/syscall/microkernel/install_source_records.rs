@@ -21,6 +21,7 @@
 
 use super::errnos::{ERRNO_FAULT, ERRNO_NOENT};
 use super::install_source_in_use::{in_use_record, AHCI, NVME, USB_MSC, VIRTIO_BLK};
+use super::install_source_instance::virtio_instance;
 use super::install_source_kinds::{KIND_IN_USE_DISK, KIND_KERNEL_APPROVAL};
 use crate::hardware::block_device::{in_use_disk, Kind};
 
@@ -36,20 +37,24 @@ pub(super) fn record(kind: u64, offset: u64, out_ptr: u64, out_len: u64) -> Opti
  * opened before any must still learn it runs from its disk, so asking walks
  * as a store write does, but keeps nothing (block_device boot_pass.rs).
  * While a driver is still starting it cannot say, which is no such record.
- * The block layer speaks to instance 0. */
+ * The record names the service the disk is served by, as the installer
+ * lists it (install_source_instance.rs). */
 fn in_use(offset: u64, out_ptr: u64, out_len: u64) -> i64 {
     let Some(backend) = in_use_disk() else {
         return ERRNO_NOENT;
     };
-    let code = match backend.kind() {
-        Kind::VirtioBlk => VIRTIO_BLK,
-        Kind::Ahci => AHCI,
-        Kind::Nvme => NVME,
-        Kind::UsbMsc => USB_MSC,
+    let (code, instance) = match backend.kind() {
+        Kind::VirtioBlk => (VIRTIO_BLK, virtio_instance(backend.row_key())),
+        Kind::Ahci => (AHCI, Some(0)),
+        Kind::Nvme => (NVME, Some(0)),
+        Kind::UsbMsc => (USB_MSC, Some(0)),
         // The record has no code for a disk on the block wire.
         Kind::Wire => return ERRNO_NOENT,
     };
-    serve(&in_use_record(code, 0), offset, out_ptr, out_len)
+    let Some(instance) = instance else {
+        return ERRNO_NOENT;
+    };
+    serve(&in_use_record(code, instance), offset, out_ptr, out_len)
 }
 
 /// `all` from `offset`, at most `out_len` bytes; zero past the end.

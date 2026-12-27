@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::installer::{in_use, parse_in_use};
-use super::kernel::{in_use_record, IN_USE_LEN};
+use super::instance::virtio_instance;
+use super::kernel::{in_use_record, IN_USE_LEN, VIRTIO_BLK};
 
 /// The disks a laptop's installer finds: (backend code, instance).
 const FOUND: [(u8, u8); 4] = [(3, 0), (3, 1), (2, 0), (1, 0)];
@@ -45,4 +46,17 @@ fn no_record_or_an_unknown_one_withholds_nothing() {
         assert_eq!(chosen, None, "{record:?}");
         assert!(FOUND.iter().all(|&(c, n)| !in_use(chosen, c, n)));
     }
+}
+
+#[test]
+fn a_virtio_disk_is_named_by_its_own_instance() {
+    let found = [(1, 0), (1, 1), (1, 2), (1, 3)];
+    for key in 0..4u32 {
+        let instance = virtio_instance(key).expect("a named instance");
+        let chosen = parse_in_use(&in_use_record(VIRTIO_BLK, instance));
+        let withheld: Vec<_> = found.iter().filter(|&&(c, n)| in_use(chosen, c, n)).collect();
+        assert_eq!(withheld, [&(1, key as u8)], "the disk in use is the one withheld");
+    }
+    assert_eq!(virtio_instance(255), Some(255));
+    assert_eq!(virtio_instance(256), None, "no service has that name");
 }

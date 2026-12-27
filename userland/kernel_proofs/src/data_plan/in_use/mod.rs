@@ -20,6 +20,8 @@
 
 #[path = "../../../../nonos_blk_client/src/disks/in_use.rs"]
 mod installer;
+#[path = "../../../../../src/syscall/microkernel/install_source_instance.rs"]
+mod instance;
 #[path = "../../../../../src/syscall/microkernel/install_source_in_use.rs"]
 mod kernel;
 

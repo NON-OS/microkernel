@@ -31,10 +31,24 @@ const TARGET: &str = include_str!("../../../../nonos_blk_client/src/disks/target
 
 #[test]
 fn the_kernel_names_the_kept_disk_failed_or_not() {
-    let in_use = between(RECORDS, "fn in_use(", "let code = match backend.kind() {");
+    let in_use = between(RECORDS, "fn in_use(", "let (code, instance) = match backend.kind() {");
     let want = "fn in_use(offset: u64, out_ptr: u64, out_len: u64) -> i64 { \
                 let Some(backend) = in_use_disk() else { return ERRNO_NOENT; };";
     assert_eq!(in_use, code(want), "a disk failed for the boot offered to the installer");
+}
+
+#[test]
+fn the_record_names_the_service_of_the_disk() {
+    let rest = between(RECORDS, "let Some(backend) = in_use_disk()", "pub(super) fn serve(");
+    for arm in [
+        "Kind::VirtioBlk => (VIRTIO_BLK, virtio_instance(backend.row_key())),",
+        "Kind::Ahci => (AHCI, Some(0)),",
+        "Kind::Nvme => (NVME, Some(0)),",
+        "Kind::UsbMsc => (USB_MSC, Some(0)),",
+        "serve(&in_use_record(code, instance), offset, out_ptr, out_len)",
+    ] {
+        assert!(rest.contains(&code(arm)), "the record names another disk: {arm}");
+    }
 }
 
 #[test]
