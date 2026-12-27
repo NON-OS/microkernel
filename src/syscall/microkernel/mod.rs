@@ -57,6 +57,7 @@ pub mod hv_vmbus;
 pub mod install_source;
 mod install_source_approval;
 mod install_source_in_use;
+mod install_source_instance;
 mod install_source_kinds;
 pub mod install_source_modules;
 mod install_source_records;

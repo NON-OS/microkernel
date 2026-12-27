@@ -34,6 +34,12 @@ impl Backend {
         Self { disk, key }
     }
 
+    /// Which disk of its row this is: the instance of a virtio-blk disk, the
+    /// endpoint and unit of a disk on the block wire, 0 for the others.
+    pub fn row_key(&self) -> u32 {
+        self.key
+    }
+
     /// What the probe log calls this disk.
     pub fn shown(&self) -> &'static str {
         (self.disk.shown)(self.key)
