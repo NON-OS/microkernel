@@ -18,7 +18,7 @@
 //! (src/hardware/block_device/head_verdict.rs): 129 sectors, read 64 at
 //! most at a time, and a failed read never agrees or differs.
 
-use super::head_verdict::{head_verdict as verdict_in, room_for, Head, HEAD_SECTORS};
+use super::head_verdict::{confirmed, head_verdict as verdict_in, room_for, Head, HEAD_SECTORS};
 
 const SECTOR: usize = 512;
 
@@ -111,4 +111,31 @@ fn too_little_room_is_no_verdict() {
     let read = |_: u64, _: &mut [u8]| -> Result<(), u8> { panic!("read with no room") };
     assert_eq!(verdict_in(&copy, &mut room, read), Head::NoRoom);
     assert_eq!(room_for(&copy[..SECTOR + 1]), 2 * SECTOR);
+}
+
+/// A head that differs is read again before the disk is failed on it: two
+/// reads that differ fail it, one that agrees or fails the second time keeps
+/// nothing, and an agreeing or failed first read is not read again.
+#[test]
+fn a_head_that_differs_is_read_again_before_the_disk_is_failed() {
+    let copy = store(3);
+    let mut wrong = copy.clone();
+    wrong[700] ^= 0xFF;
+    let look = |disk: &[u8]| head_verdict(&copy, reader_of(disk));
+    assert_eq!(confirmed(look(&wrong), || look(&wrong)), Head::Differs, "it differs both times");
+    assert_eq!(confirmed(look(&wrong), || look(&copy)), Head::Unsteady, "one read came back wrong");
+    let failed = || Head::<u8>::ReadFailed(5);
+    assert_eq!(confirmed(Head::Differs, failed), Head::ReadFailed(5), "nothing known");
+    let never = || -> Head<u8> { panic!("read again a head that did not differ") };
+    assert_eq!(confirmed(Head::Agrees, never), Head::Agrees);
+    assert_eq!(confirmed(Head::ReadFailed(5), never), Head::ReadFailed(5));
+}
+
+/// A read of `disk` from the first sector of the store that never fails.
+fn reader_of(disk: &[u8]) -> impl FnMut(u64, &mut [u8]) -> Result<(), u8> + '_ {
+    move |sector, out| {
+        let at = sector as usize * SECTOR;
+        out.copy_from_slice(&disk[at..at + out.len()]);
+        Ok(())
+    }
 }

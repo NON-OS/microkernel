@@ -32,6 +32,22 @@ pub(super) enum Head<E> {
     ReadFailed(E),
     /// No room was given to read the head into: nothing is known.
     NoRoom,
+    /// Two reads of the head answered otherwise: nothing is known.
+    Unsteady,
+}
+
+/// A head that `first` found to differ is read `again` before the disk is
+/// failed for the boot on it: a disk that differs both times differs, and
+/// one whose second read agrees, or fails, is asked again on the next pass,
+/// so one read that came back wrong does not refuse every write of the boot.
+pub(super) fn confirmed<E>(first: Head<E>, again: impl FnOnce() -> Head<E>) -> Head<E> {
+    match first {
+        Head::Differs => match again() {
+            Head::Agrees => Head::Unsteady,
+            other => other,
+        },
+        other => other,
+    }
 }
 
 /// The bytes of room `head_verdict` needs for `copy`: whole sectors.
