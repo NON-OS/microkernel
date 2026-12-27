@@ -6,8 +6,8 @@
  * headers of PHP: an engine and one request for each script, its output
  * on the descriptors 1 and 2, as the CLI program writes it.
  */
-#ifndef PHP_TEST_SAPI_H
-#define PHP_TEST_SAPI_H
+#ifndef PHP_TEST_ENGINE_H
+#define PHP_TEST_ENGINE_H
 #include <stddef.h>
 
 /* What every script shares: the program name and the signal state of

@@ -10,7 +10,7 @@
  */
 #include "php.h"
 #include "ext/pcre/php_pcre.h"
-#include "sapi.h"
+#include "engine.h"
 
 int php_test_match(const char *re, size_t re_len, const char *text, size_t len, char *why, size_t n)
 {
