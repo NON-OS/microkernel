@@ -6366,6 +6366,17 @@ else
     note skip "changed pages: no origin/main and no NONOS_STATIC_BASE to compare with"
 fi
 
+# What a derivation of a path list runs is inside its list
+# (nonos-ci/src_closure.py); the test also holds this tree and the cc-test
+# list of 24 December put back.
+if srcl_out="$(python3 -m unittest -q nonos-ci/test_src_closure.py 2>&1)"; then
+    note ok "each path list of the flake holds what its recipe reaches (src_closure)"
+else
+    printf '%s\n' "${srcl_out}" >&2
+    fail_with "src_closure: a recipe of the flake reaches a file outside its path list"
+fi
+unset srcl_out
+
 echo
 echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"
 # sed reads all of the output of the sort, so sort never dies of SIGPIPE under pipefail.

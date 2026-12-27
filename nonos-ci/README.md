@@ -62,6 +62,7 @@ over the 20 commits before it (`B=$(git rev-parse HEAD~20)`):
 | host signer stays on the host | `python3 scripts/check_sign_host_only.py` | 0.2 s |
 | STARKs pin | `python3 tools/nonos-starks-sync --check` | 0.5 s |
 | proof crates, which | `python3 -m tools.nonos_proofs_affected --base $B --list` | 9.8 s |
+| path lists hold what recipes reach | `python3 nonos-ci/src_closure.py` | 3.7 s |
 
 The proof crates step itself grows with what a unit touches: a unit that
 reaches one crate, `tpm_enroll_proofs` (84 tests against a software TPM),

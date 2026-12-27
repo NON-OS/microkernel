@@ -141,6 +141,9 @@ step "proof crates" proofs
 # The strict lint of the flake check, on the crates the unit changes, for
 # the host and aarch64.
 step "strict lint of changed crates" python3 nonos-ci/lint_changed.py --base "$base"
+# Each flake derivation of a path list sees what its recipe runs, with no
+# Nix build.
+step "path lists hold what recipes reach" python3 nonos-ci/src_closure.py
 # The proof crates test a capsule's pure files on the host, never its
 # binary: each capsule the unit reaches, through its tree, a path dependency
 # or a file it embeds, is checked by cargo for x86_64-nonos-user too, so one
