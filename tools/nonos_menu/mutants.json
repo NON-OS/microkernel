@@ -390,5 +390,12 @@
   "old": "True, install_nix(f), devices",
   "new": "True, ((), \"\"), devices",
   "by": "test_machine"
+ },
+ {
+  "name": "goal-lack-unsaid",
+  "file": "tools/nonos_menu/facts/start.py",
+  "old": "[g.about, *g.said, *has(c, app.cat)]",
+  "new": "[g.about, *has(c, app.cat)]",
+  "by": "test_facts"
  }
 ]

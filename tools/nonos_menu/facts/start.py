@@ -18,7 +18,7 @@ def answers(app):
         c = app.goal(g)
         if c is None:
             continue
-        lines = [g.about, *has(c, app.cat)]
+        lines = [g.about, *g.said, *has(c, app.cat)]
         if g.name == EVERYTHING:
             tests, parts = left_out(app.cat)
             lines = [f"{len(c.on)} parts. It leaves out {len(tests)} tests", f"and {len(parts)} parts that others replace." if parts else "and nothing else."]
