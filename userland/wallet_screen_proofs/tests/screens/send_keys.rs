@@ -78,3 +78,29 @@ pub fn private_presses() {
     assert!(presses(&stalled()).contains(&Press::Footer(0)), "a held call is reviewed again");
     assert!(presses(&refused()).contains(&Press::Dismiss), "the shield's refusal is put away");
 }
+
+/// On Sepolia NOX has no pinned token code, so it is refused when picked
+/// and before Review, never after the network is read; on mainnet it is
+/// picked as before.
+pub fn sepolia_nox() {
+    use wallet_screen_proofs::wallet::chain;
+    use wallet_screen_proofs::wallet::send::offered::{offered, NOT_OFFERED};
+    use wallet_screen_proofs::wallet::send::{ASSET_ETH, ASSET_NOX, STAGE_FORM};
+    chain::pick(true);
+    let mut s = crate::send_states::filled();
+    crate::side_keys::click(&mut s, Press::Asset(ASSET_NOX));
+    assert_eq!((s.send.token, s.failure), (ASSET_ETH, Some(NOT_OFFERED)), "refused when picked");
+    s.failure = None;
+    s.send.token = ASSET_NOX;
+    crate::side_keys::click(&mut s, Press::Footer(0));
+    assert_eq!(s.failure, Some(NOT_OFFERED), "and before Review");
+    assert!(s.send.draft.is_none() && s.send.stage == STAGE_FORM, "nothing was read or drafted");
+    let here = chain::current();
+    assert!(offered(here.id, &here.nox, 0) && !offered(here.id, &here.nox, ASSET_NOX));
+    chain::pick(false);
+    let mut s = crate::send_states::filled();
+    crate::side_keys::click(&mut s, Press::Asset(ASSET_NOX));
+    assert_eq!((s.send.token, s.failure), (ASSET_NOX, None), "mainnet holds its code");
+    let here = chain::current();
+    assert!(offered(here.id, &here.nox, ASSET_NOX));
+}

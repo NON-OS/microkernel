@@ -26,6 +26,7 @@ pub mod exact;
 pub mod fees;
 pub mod gas;
 pub mod hold;
+pub mod offered;
 pub mod outcome;
 pub mod sender;
 pub mod sent;

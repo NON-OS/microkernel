@@ -48,6 +48,10 @@ pub fn review(state: &mut State) -> EventOutcome {
     if crate::wallet::act::running(state) {
         return EventOutcome::Idle;
     }
+    if !crate::wallet::send::offered::offered_here(state.send.token) {
+        state.failure = Some(crate::wallet::send::offered::NOT_OFFERED);
+        return EventOutcome::Repaint;
+    }
     if let Err(why) = crate::wallet::act::review(state) {
         state.failure = Some(why);
     }

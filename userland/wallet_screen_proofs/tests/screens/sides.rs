@@ -167,6 +167,7 @@ fn rules() {
     crate::side_keys::home_presses();
     crate::side_keys::column_keys();
     crate::send_keys::send_presses();
+    crate::send_keys::sepolia_nox();
     crate::send_keys::private_presses();
     crate::receive_states::receive_presses();
     crate::settings_states::settings_presses();

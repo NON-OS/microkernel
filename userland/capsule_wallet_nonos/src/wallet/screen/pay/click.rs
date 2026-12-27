@@ -48,6 +48,9 @@ pub fn click(state: &mut State, press: Press) -> EventOutcome {
     match (press, state.send.stage) {
         (Press::Back, _) => return back(state),
         (Press::Dismiss, _) => state.failure = None,
+        (Press::Asset(a), STAGE_FORM) if !send::offered::offered_here(a) => {
+            state.failure = Some(send::offered::NOT_OFFERED)
+        }
         (Press::Asset(a), STAGE_FORM) if a <= send::ASSET_USDC => {
             if a != state.send.token {
                 state.send.token = a;
