@@ -1,0 +1,123 @@
+[
+ {
+  "name": "page-rows-not-held-to-the-list",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "        if n != int(said):",
+  "new": "        if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "gates-rows-not-held-to-the-parts",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "    if not m or int(m.group(1)) != total:",
+  "new": "    if not m:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "passed-count-not-held-to-the-names",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "    if int(m.group(1)) != len(ids):",
+  "new": "    if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "a-row-named-passed-unread",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "        if i not in status or not any(c.startswith(\"passed\") for c in status[i][1:]):",
+  "new": "        if i not in status:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "rows-of-any-table",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "        if c[0] == \"Row\":\n            inside = True",
+  "new": "        if True:\n            inside = True",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "readme-total-unchecked",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "(r\"all \\d+ \\[release gates\\]\", f\"all {total} [release gates]\"),\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "notes-bullet-count-unchecked",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "                elif not found[0].startswith(head):",
+  "new": "                elif False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "notes-names-unchecked",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "                    wrong += [(path, f\"no {i}\", f\"{i} named\") for i in ids",
+  "new": "                    wrong += [(path, f\"no {i}\", f\"{i} named\") for i in []",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "notes-others-from-total",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "f\"The other {total - n} rows have not passed\"",
+  "new": "f\"The other {total} rows have not passed\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "one-row-said-as-many",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "{'has' if n == 1 else 'have'}",
+  "new": "have",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ },
+ {
+  "name": "write-leaves-figures",
+  "file": "tools/nonos_gate_count/__init__.py",
+  "old": "                text = re.sub(pattern, lambda _m, w=want: w, text, count=1)",
+  "new": "                pass",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_gate_count.test_count"
+  ]
+ }
+]

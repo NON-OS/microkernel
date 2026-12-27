@@ -4,7 +4,7 @@
 engine, agents that build software against sealed tests, the City, the Memory and the Mesh, the
 NOX contracts behind the Agora, and native ports of twenty languages
 ([changelog](https://github.com/NON-OS/microkernel/blob/main/CHANGELOG-0.9.4.md)). It ships only when every row of
-[the release gates](https://github.com/NON-OS/microkernel/blob/main/docs/release/0.9.4-gates.md) has passed on one booted image, and today 2 of
+[the release gates](https://github.com/NON-OS/microkernel/blob/main/docs/release/0.9.4-gates.md) has passed on one booted image, and today 3 of
 323 rows have passed. Read [Known limitations](#known-limitations) before you install it on a
 machine you care about.
 
@@ -12,8 +12,9 @@ machine you care about.
 
 As [the gates page](https://github.com/NON-OS/microkernel/blob/main/docs/release/0.9.4-gates.md) gives it on this tree:
 
-- Passed: 2 rows, S1 (`make dev-image` builds with development keys) and S3 (the static checks,
-  0 errors). The other 321 rows have not passed; each is listed by part, with its status, in
+- Passed: 3 rows, S1 (`make dev-image` builds with development keys), S3 (the static checks,
+  0 errors) and A1 (the Rust standard library tests on a booted image, 502 of 504, 0 failed).
+  The other 320 rows have not passed; each is listed by part, with its status, in
   [`docs/release/0.9.4/`](https://github.com/NON-OS/microkernel/blob/main/docs/release/0.9.4/README.md).
 - Last gate run: main 39738e2553 on an x86-64 KVM host, 2026-12-05 10:54-15:21 UTC, 16,023 s,
   `tools/kvm-host/gate.sh`: static, image, city image and city passed; selftest failed
@@ -94,7 +95,7 @@ kernel and the loader keep their STARK proofs ([changelog](https://github.com/NO
 
 ## Known limitations
 
-- 321 of 323 release rows have not passed; S2 fails and BOOT is open (above).
+- 320 of 323 release rows have not passed; S2 fails and BOOT is open (above).
 - No Agora contract is deployed on any network, and the Vyper set has not been audited
   ([nox-and-the-agora.md](https://github.com/NON-OS/microkernel/blob/main/docs/release/0.9.4-what-is-new/nox-and-the-agora.md)).
 - The City is a development capsule that no release image carries
