@@ -40,7 +40,7 @@ def inspect(path, root=ROOT, mk=None, env=None):
     abi_ = rights.abi(root)
     mk = mk or capsule_mk(root, Path(path).name)
     man = rights.manifest(mk) if mk else None
-    v = rights.verdict(abi_, man, found) if man else None
+    v = rights.verdict(abi_, man, found, rights.ipc_rights(root)) if man else None
     count = {}
     for s in found.sites:
         name = abi_.names.get(s.tag, "?") if s.tag is not None else "?"
@@ -60,7 +60,8 @@ def inspect(path, root=ROOT, mk=None, env=None):
             "granted": rights.names_of(abi_, man.required), "optional": rights.names_of(abi_, man.optional),
             "used": [{"call": n, "needs": w} for n, w in v.used], "granted_used": v.granted_used,
             "refused": [{"call": n, "needs": w, "optional": o} for n, w, o in v.refused],
-            "unneeded": v.unneeded, "unseen": v.unseen, "unknown_tags": v.unknown_tags, "fails": v.fails},
+            "unneeded": v.unneeded, "unseen": v.unseen, "unknown_tags": v.unknown_tags, "fails": v.fails,
+            "by_ipc": [{"right": r, "service": s} for r, s in v.by_ipc]},
     }
 
 
@@ -97,6 +98,7 @@ def text(f):
         out.append(f"  refused      {x['call']} needs {x['needs']}" + ("  optional" if x["optional"] else ""))
     out.append("  unneeded     " + ("? (unknown sites)" if r["unneeded"] is None else " ".join(r["unneeded"]) or "-"))
     out.append("  not at a syscall  " + (" ".join(r["unseen"]) or "-"))
+    out.append("  asked by a peer   " + (" ".join(f"{b['right']} ({b['service']})" for b in r["by_ipc"]) or "-"))
     if r["unknown_tags"]:
         out.append("  tags no table names  " + " ".join(map(hexa, r["unknown_tags"])))
     return out

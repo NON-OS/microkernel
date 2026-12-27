@@ -14,5 +14,9 @@
  {"name": "ungated-counted-unneeded", "file": "tools/nonos_inspect/rights.py", "old": "names_of(abi_, granted & gated & ~needed)", "new": "names_of(abi_, granted & ~needed)", "by": "test_inspect"},
  {"name": "exit-zero-on-refusal", "file": "tools/nonos_inspect/__main__.py", "old": "    return 1 if f[\"rights\"] and f[\"rights\"][\"fails\"] else 0", "new": "    return 0", "by": "test_inspect"},
  {"name": "missing-tool-silent", "file": "tools/nonos_inspect/disasm.py", "old": "    raise Missing(f\"llvm-objdump of {pinned} is not installed", "new": "    return \"llvm-objdump\"\n    raise Missing(f\"llvm-objdump of {pinned} is not installed", "by": "test_inspect"},
- {"name": "byte-column-full", "file": "tools/nonos_inspect/disasm.py", "old": "((?:[0-9a-f]{2}[ \\t])+)", "new": "((?:[0-9a-f]{2} )+)", "by": "test_inspect"}
+ {"name": "byte-column-full", "file": "tools/nonos_inspect/disasm.py", "old": "((?:[0-9a-f]{2}[ \\t])+)", "new": "((?:[0-9a-f]{2} )+)", "by": "test_inspect"},
+ {"name": "peer-glob-ignored", "file": "tools/nonos_inspect/rights.py", "old": "hit = next((s for s in services for p in man.peers if fnmatch.fnmatchcase(s, p)), None)", "new": "hit = next((s for s in services for p in man.peers if s == p), None)", "by": "test_inspect"},
+ {"name": "asked-right-not-needed", "file": "tools/nonos_inspect/rights.py", "old": "    for right, _ in out.by_ipc:\n        needed |= abi_.bits[right]", "new": "    for right, _ in out.by_ipc:\n        pass", "by": "test_inspect"},
+ {"name": "policy-list-misread", "file": "tools/nonos_inspect/rights.py", "old": "ASKED = {\"NETWORK_SERVICES\": \"NETWORK\",", "new": "ASKED = {\"NETWORK_SERVICE\": \"NETWORK\",", "by": "test_inspect"},
+ {"name": "peers-cut-at-line", "file": "tools/nonos_inspect/rights.py", "old": "    peers = re.search(r\"^CAPSULE_IPC_PEERS\\s*:?=((?:.*\\\\\\n)*.*)$\", text, re.M)", "new": "    peers = re.search(r\"^CAPSULE_IPC_PEERS\\s*:?=(.*)$\", text, re.M)", "by": "test_inspect"}
 ]

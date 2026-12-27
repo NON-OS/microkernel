@@ -207,6 +207,33 @@ class Rights(unittest.TestCase):
         v = rights.verdict(abi(), rights.Manifest(0x10 | 8, 0x100), self.found(unknown=False))
         self.assertEqual((v.refused, v.fails), ([("MDBG", "DEBUG", True)], False))
 
+    def test_a_right_a_peer_asks_is_needed_and_without_the_peer_it_is_not(self):
+        abi_ = rights.Abi(names={MMAP: "MMAP", 0x5446464D: "MFFT"},
+                          gates={"MMAP": (["Memory"], [], []), "MFFT": (["Network"], [], [])},
+                          bits={"MEMORY": 0x10, "NETWORK": 4, "KEYRING": 1 << 28})
+        found = calls.find(disasm.parse(LISTING.replace("mov\tedi, esi", "mov\tedi, 0x50414d4d")))
+        ipc = {"NETWORK": ["net.dns", "net.sockets"], "KEYRING": ["keyring"]}
+        reached = rights.verdict(abi_, rights.Manifest(0x14, 0, peers=("app.*", "net.*")), found, ipc)
+        self.assertEqual((reached.unneeded, reached.by_ipc), ([], [("NETWORK", "net.dns")]))
+        alone = rights.verdict(abi_, rights.Manifest(0x14, 0, peers=("app.*",)), found, ipc)
+        self.assertEqual((alone.unneeded, alone.by_ipc), (["NETWORK"], []))
+        self.assertEqual(rights.verdict(abi_, rights.Manifest(0x14, 0, peers=("net.dns",)), found).unneeded, ["NETWORK"],
+                         "with no policy read, nothing is asked by a peer")
+
+    def test_the_kernel_policy_and_the_peers_are_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            policy = Path(d) / rights.POLICY
+            policy.parent.mkdir(parents=True)
+            policy.write_text('const NETWORK_SERVICES: [&str; 2] = [\n    "net.ip",\n    "net.tcp",\n];\n'
+                              'const KEY_SERVICES: [&str; 1] = ["keyring"];\nconst OTHER_SERVICES: [&str; 1] = ["x"];\n',
+                              encoding="utf-8")
+            self.assertEqual(rights.ipc_rights(d), {"NETWORK": ["net.ip", "net.tcp"], "KEYRING": ["keyring"]})
+            self.assertEqual(rights.ipc_rights(Path(d) / "none"), {})
+            mk_ = Path(d) / "Capsule.mk"
+            mk_.write_text("CAPSULE_IPC_PEERS := app.* net.dns \\\n    keyring\nCAPSULE_LABEL := x\n", encoding="utf-8")
+            self.assertEqual(rights.manifest(mk_).peers, ("app.*", "net.dns", "keyring"))
+        self.assertIn("net.sockets", rights.ipc_rights(ROOT)["NETWORK"])
+
     def test_a_manifest_is_read_with_underscores_and_either_assignment(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "Capsule.mk"
