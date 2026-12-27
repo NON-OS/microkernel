@@ -37,7 +37,8 @@ pub mod report_desc;
 pub mod setup;
 
 pub use interrupt::interrupt_in;
-pub use ops::{control_transfer, disable_slot, enable_slot, XhciClientError};
+pub use ops::{control_out, control_transfer, disable_slot, enable_slot, XhciClientError};
+pub use ops::{refuse_out, sent_out};
 #[cfg(test)]
 pub use plug::{address_device, port_status, PortSnapshot};
 pub use setup::Setup;

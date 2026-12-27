@@ -36,6 +36,8 @@ pub struct HidEndpoint {
     /// The port the device is on, so its endpoints go when it leaves.
     pub root_port: u8,
     pub slot: u8,
+    /// The interface's number, which a class request to it names.
+    pub iface: u8,
     pub dci: u8,
     pub kind: HidKind,
     pub max_packet: u16,
@@ -43,4 +45,7 @@ pub struct HidEndpoint {
     pub dev: Device,
     /// When the poll loop next asks for its report.
     pub pace: Pace,
+    /// The lock lights last sent to a keyboard: none lit at bind, as a
+    /// keyboard comes out of its port reset.
+    pub lit: u8,
 }

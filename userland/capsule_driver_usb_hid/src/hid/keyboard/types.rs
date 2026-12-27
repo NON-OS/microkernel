@@ -24,7 +24,7 @@
 pub struct Keyboard {
     pub(in crate::hid::keyboard) prev: [u8; 6],
     pub(in crate::hid::keyboard) modifiers: u8,
-    pub(in crate::hid::keyboard) caps_lock: bool,
+    pub(in crate::hid) caps_lock: bool,
     // The code each held key went down with, so its release carries it.
     pub(in crate::hid::keyboard) held: nonos_keymap::HeldKeys,
     // The held key the driver repeats, which a USB keyboard does not.

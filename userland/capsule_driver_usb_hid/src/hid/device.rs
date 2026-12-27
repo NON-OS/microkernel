@@ -40,6 +40,15 @@ impl Device {
         }
     }
 
+    /// The lock lights a boot keyboard's output report asks for (HID 1.11,
+    /// appendix B.1: bit 1 Caps Lock); None for any other interface.
+    pub fn lights(&self) -> Option<u8> {
+        match self {
+            Device::Keyboard(k) => Some(u8::from(k.caps_lock) << 1),
+            Device::Mouse(_) | Device::Report(_) | Device::Pad(_) => None,
+        }
+    }
+
     /// A held key repeats from here: a USB keyboard reports only changes.
     pub fn tick(&mut self, now_ms: u64) {
         match self {

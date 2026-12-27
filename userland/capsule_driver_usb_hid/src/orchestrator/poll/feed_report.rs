@@ -21,6 +21,7 @@ use crate::orchestrator::enumerate::HidEndpoint;
 use crate::state::State;
 
 use super::constants::PAD_REPORT_MAX;
+use super::lights::sync_lights;
 
 /// One report into the state of the interface it came from, and no other.
 pub(super) fn feed_report(
@@ -32,6 +33,7 @@ pub(super) fn feed_report(
     // The read is bounded by the buffer; a count past it is no report.
     let Some(report) = buf.get(..n) else { return };
     ep.dev.feed(report);
+    sync_lights(ep);
     match ep.kind {
         HidKind::Keyboard => state.key_reports = state.key_reports.wrapping_add(1),
         HidKind::Mouse => state.mouse_reports = state.mouse_reports.wrapping_add(1),

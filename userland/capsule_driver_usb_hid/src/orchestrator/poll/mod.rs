@@ -19,6 +19,7 @@ mod drain_endpoint;
 mod drain_endpoints;
 mod feed_report;
 mod held;
+mod lights;
 mod pace;
 mod period;
 mod read_len;

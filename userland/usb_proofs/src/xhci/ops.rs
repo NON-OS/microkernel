@@ -41,6 +41,36 @@ pub fn control_transfer(
     }
 }
 
+/// An OUT control transfer, kept as (slot, setup, stage) for `sent_out`;
+/// answered with `refuse_out`'s status when one is set.
+pub fn control_out(
+    _xhci_port: u32,
+    slot: u8,
+    setup: Setup,
+    data: &[u8],
+) -> Result<(), XhciClientError> {
+    OUT.with(|o| o.borrow_mut().push((slot, setup, data.to_vec())));
+    match REFUSE_OUT.with(std::cell::Cell::get) {
+        0 => Ok(()),
+        s => Err(XhciClientError::Status(s)),
+    }
+}
+
+thread_local! {
+    static OUT: std::cell::RefCell<Vec<(u8, Setup, Vec<u8>)>> = const { std::cell::RefCell::new(Vec::new()) };
+    static REFUSE_OUT: std::cell::Cell<i32> = const { std::cell::Cell::new(0) };
+}
+
+/// The OUT control transfers asked since the last take.
+pub fn sent_out() -> Vec<(u8, Setup, Vec<u8>)> {
+    OUT.with(|o| core::mem::take(&mut *o.borrow_mut()))
+}
+
+/// Every OUT control transfer from now on is answered with `status` (0: taken).
+pub fn refuse_out(status: i32) {
+    REFUSE_OUT.with(|r| r.set(status));
+}
+
 pub fn enable_slot(_xhci_port: u32) -> Result<u8, XhciClientError> {
     #[cfg(test)]
     if let Some(r) = super::plug::enable_slot() {
