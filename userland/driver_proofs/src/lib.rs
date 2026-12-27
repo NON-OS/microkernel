@@ -3,6 +3,7 @@
 
 /// The bounded bring-up every driver shares: its exit codes, its schedule,
 /// and its serve loop's turn.
+pub mod bringup_attempts;
 #[path = "../../libc/src/bringup/deadline.rs"]
 pub mod bringup_deadline;
 #[path = "../../libc/src/bringup/policy.rs"]
@@ -19,6 +20,8 @@ pub mod server;
 
 #[cfg(test)]
 mod ahci_tests;
+#[cfg(test)]
+mod bringup_attempts_tests;
 #[cfg(test)]
 mod bringup_decide_tests;
 #[cfg(test)]
