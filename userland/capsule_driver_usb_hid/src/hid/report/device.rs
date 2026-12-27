@@ -18,7 +18,7 @@
 //! layout keeps its own state: its keyboard keys, its consumer and system
 //! keys, and its pointer, so a media key report never releases a letter.
 
-use crate::descriptors::report::{Layout, NONE};
+use crate::descriptors::report::{Layout, LEDS_REPORT_MAX, NONE};
 
 use super::super::{Keyboard, Mouse, Tablet};
 use super::keys::{keys_report, media_report};
@@ -59,6 +59,19 @@ impl ReportDevice {
             Some(Motion::Absolute(report)) => self.tablet.apply(report),
             None => {}
         }
+    }
+
+    /// Whether Caps Lock is on, when the descriptor declares its light.
+    pub fn caps(&self) -> Option<bool> {
+        self.layout.leds.map(|_| self.keys.caps_lock)
+    }
+
+    /// The output report that shows `caps` on the light, in the layout the
+    /// descriptor gives it: its report ID, its bytes and how many.
+    pub fn light_report(&self, caps: bool) -> Option<(u8, [u8; LEDS_REPORT_MAX], usize)> {
+        let leds = self.layout.leds?;
+        let (bytes, n) = leds.report(self.layout.ids, caps)?;
+        Some((leds.id, bytes, n))
     }
 
     pub fn tick(&mut self, now_ms: u64) {

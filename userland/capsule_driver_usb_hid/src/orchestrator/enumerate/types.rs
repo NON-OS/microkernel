@@ -45,7 +45,7 @@ pub struct HidEndpoint {
     pub dev: Device,
     /// When the poll loop next asks for its report.
     pub pace: Pace,
-    /// The lock lights last sent to a keyboard: none lit at bind, as a
-    /// keyboard comes out of its port reset.
+    /// The Caps Lock light last sent to a keyboard, 1 lit: dark at bind,
+    /// as a keyboard comes out of its port reset.
     pub lit: u8,
 }

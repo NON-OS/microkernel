@@ -14,11 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lock lights of a boot keyboard, brought in line with its Caps Lock
-//! after each report: SET_REPORT(Output) to its interface, its one-byte
-//! output report in the data stage (HID 1.11, 7.2.2 and appendix B.1). Sent
-//! once per change, so a keyboard that refuses it is not asked again until
-//! the lock changes; a report that changes nothing sends nothing.
+//! The Caps Lock light of a keyboard, brought in line with its lock after
+//! each report: SET_REPORT(Output) to its interface, with the output report
+//! in the data stage (HID 1.11, 7.2.2): a boot keyboard's one byte, or the
+//! report its descriptor lays out, under its report ID. Sent once per
+//! change, so a keyboard that refuses it is not asked again until the lock
+//! changes; a report that changes nothing sends nothing.
 
 use crate::orchestrator::enumerate::HidEndpoint;
 use crate::xhci::{control_out, Setup};
@@ -28,11 +29,13 @@ const SET_REPORT: u8 = 0x09;
 const OUTPUT_REPORT: u16 = 2 << 8;
 
 pub(super) fn sync_lights(ep: &mut HidEndpoint) {
-    let Some(want) = ep.dev.lights() else { return };
-    if want == ep.lit {
+    let Some(caps) = ep.dev.caps() else { return };
+    if u8::from(caps) == ep.lit {
         return;
     }
-    ep.lit = want;
-    let setup = Setup::new(RT_CLASS_INTERFACE_OUT, SET_REPORT, OUTPUT_REPORT, ep.iface.into(), 1);
-    let _ = control_out(ep.port, ep.slot, setup, &[want]);
+    ep.lit = u8::from(caps);
+    let Some((id, report, n)) = ep.dev.light_report(caps) else { return };
+    let value = OUTPUT_REPORT | u16::from(id);
+    let setup = Setup::new(RT_CLASS_INTERFACE_OUT, SET_REPORT, value, ep.iface.into(), n as u16);
+    let _ = control_out(ep.port, ep.slot, setup, &report[..n]);
 }

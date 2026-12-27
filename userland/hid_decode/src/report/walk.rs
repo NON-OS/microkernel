@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The state of the walk between items: the globals, the usages of the next main
-//! item, the open collections, how far each input report has got, and the
-//! layout so far.
+//! item, the open collections, how far each input and output report has
+//! got, and the layout so far.
 
 use super::cursors::Cursors;
 use super::global_state::GlobalState;
@@ -35,6 +35,8 @@ pub struct Walk {
     pub app: u32,
     pub apps: u16,
     pub cursors: Cursors,
+    /// How far each output report has got: its own report IDs and bits.
+    pub out_cursors: Cursors,
     pub layout: Layout,
 }
 

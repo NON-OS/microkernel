@@ -8,7 +8,7 @@ sends: its report descriptor, a boot keyboard report and a boot mouse report
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`hid_report`](fuzz_targets/hid_report.rs#L67 "fuzz_target!(") | Every field and bit a kept layout names lies inside the longest report it measured; a descriptor always walks to the same layout. | nightly ([list](../../../fuzz/targets.json)) |
+| [`hid_report`](fuzz_targets/hid_report.rs#L79 "fuzz_target!(") | Every field and bit a kept layout names lies inside the longest report it measured; a Caps Lock light lies inside its output report and its report lights that bit alone; a descriptor always walks to the same layout. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -17,8 +17,10 @@ Every input is read three ways:
 - **[`report::parse`](../src/report/parse.rs#L31 "pub fn parse"):** the input is a report
   descriptor. A layout it keeps has the key slots, the modifier bits, the media bits and the
   pointer fields inside the longest input report it measured
-  ([`hid_report.rs:50`](fuzz_targets/hid_report.rs#L50 "fn layout")). The same bytes walk to
-  the same layout ([`hid_report.rs:70`](fuzz_targets/hid_report.rs#L70 "two layouts")).
+  ([`hid_report.rs:51`](fuzz_targets/hid_report.rs#L51 "fn layout")), and its Caps Lock light
+  inside its output report, the light's report lighting that bit alone
+  ([`hid_report.rs:67`](fuzz_targets/hid_report.rs#L67 "the light past its report")). The same
+  bytes walk to the same layout ([`hid_report.rs:82`](fuzz_targets/hid_report.rs#L82 "two layouts")).
 - **[`BootReport::parse`](../src/boot_report.rs#L34 "pub fn parse"):** the input is a boot
   keyboard report, taken only at exactly eight bytes.
 - **[`mouse_event`](../src/mouse_report.rs#L31 "pub fn mouse_event"):** the input is a boot

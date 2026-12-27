@@ -20,6 +20,7 @@
 //! report ID byte when the interface uses report IDs.
 
 use super::keys::Keys;
+use super::leds::Leds;
 use super::media::Media;
 use super::pointer::Pointer;
 
@@ -58,6 +59,8 @@ pub struct Layout {
     /// Consumer control keys, then system control keys.
     pub media: [Option<Media>; 2],
     pub pointer: Option<Pointer>,
+    /// The Caps Lock light of the keyboard, in its output report.
+    pub leds: Option<Leds>,
 }
 
 impl Layout {
