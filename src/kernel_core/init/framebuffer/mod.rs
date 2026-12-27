@@ -36,7 +36,8 @@ mod wipe_rule;
 
 pub(crate) use drawing::{drawable, wait_quiet};
 pub(crate) use held::{
-    end_takeover, leave_no_code, set_gone, set_held, stop_drawing, surrendered, taken,
+    end_surrender, end_takeover, leave_no_code, set_gone, set_held, stop_drawing, surrendered,
+    taken,
 };
 pub(crate) use init::init_framebuffer;
 pub(crate) use packing::Packing;

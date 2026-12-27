@@ -24,6 +24,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 use spin::MutexGuard;
 
+use super::surrender_rule::gives_back;
 use super::types::Claim;
 
 /// The function's wipe is owed in the same hold.
@@ -31,8 +32,14 @@ pub(super) fn remove(mut claims: MutexGuard<'static, Vec<Claim>>, at: usize) {
     let gone = claims.remove(at);
     super::wipe::owe(gone.device_id, gone.epoch);
     let fb = crate::hardware::broker::bootfb::released(gone.device_id);
+    let covers = crate::hardware::broker::bootfb::covers;
+    let left = claims.iter().filter(|c| covers(c.device_id)).count();
+    let back = gives_back(covers(gone.device_id), left);
+    if back {
+        crate::kernel_core::init::framebuffer::end_surrender();
+    }
     drop(claims);
-    if fb {
+    if fb || back {
         crate::hardware::broker::bootfb::say(false);
     }
 }

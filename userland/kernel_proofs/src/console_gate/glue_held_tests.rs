@@ -58,6 +58,9 @@ fn the_flags_are_written_only_by_those_steps_and_only_with_seqcst() {
         assert!(text.contains(flag), "`{flag}` gone");
     }
     assert_eq!(text.matches("TAKERS.fetch_").count(), 2, "TAKERS counted elsewhere");
-    assert_eq!(text.matches("GONE.store(").count(), 1, "GONE stored elsewhere");
+    // Latched as a covering claim is made ready, given back as the last ends.
+    assert_eq!(text.matches("GONE.store(true,SeqCst)").count(), 1, "GONE latched elsewhere");
+    assert_eq!(text.matches("GONE.store(false,SeqCst)").count(), 1, "GONE cleared elsewhere");
+    assert_eq!(text.matches("GONE.store(").count(), 2, "GONE stored elsewhere");
     assert_eq!(text.matches("HELD.store(").count(), 1, "HELD stored elsewhere");
 }

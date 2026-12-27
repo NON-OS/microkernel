@@ -60,6 +60,7 @@ mod scanout_rule;
 mod scope_check;
 mod stage_rule;
 mod state;
+mod surrender_rule;
 mod types;
 mod wipe;
 
