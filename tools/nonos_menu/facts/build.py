@@ -49,6 +49,8 @@ ELSEWHERE = {"menu": "this menu", "help": "the list this menu is checked against
              "qemu-installed": "an older name of boot-installed",
              "copyleft-sources": "files to keep beside a release, not an image to build or start"}
 SAVES = ("image", "boot-image")     # these read the saved choice
+# These read the machine of the saved choice (its NONOS_BOOT_* fields, Makefile).
+BOOTS = ("boot", "boot-install", "boot-installed", "dev-boot", "boot-full")
 TESTS = ("check", "selftest", "selftest-capsule", "selftest-attest", "selftest-linux", "test-image", "test-rows", "twice", "gate")
 OTHERS = ("dev-image", "full", "build", "seal")
 TOOLS = ("doctor", "profiles", "shell")

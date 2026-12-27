@@ -397,6 +397,18 @@ class Asked(Case):
         line = build.command(a).text[1][0]
         self.assertEqual(shlex.split(line), ["tools/nonos-config", *flags.words(a.choice, a.cat)])
 
+    def test_a_start_of_make_reads_the_machine_saved_first(self):
+        for target in build.BOOTS:
+            with self.subTest(target):
+                if os.path.exists(self.path):
+                    os.remove(self.path)
+                a = self.app()
+                a.change(a.choice.but(smp="4"))
+                runs.run(a, target)
+                self.assertEqual(a.action, ([["make", target]], target))
+                with open(self.path, encoding="utf-8") as f:
+                    self.assertIn("NONOS_BOOT_SMP := 4\n", f.read())
+
     def test_clean_and_a_release_ask_or_refuse(self):
         a = self.app()
         runs.run(a, "clean")

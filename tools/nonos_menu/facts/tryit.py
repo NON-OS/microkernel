@@ -66,7 +66,8 @@ def row(app, field):
 
 
 def help_of(field):
-    return "This changes only the start in a window on this computer. A real machine has what it has. In make: " + boots.BY_NAME[field].make + "="
+    return ("This changes the machine of every start in a window on this computer, from the menu or from make, "
+            "once saved. A real machine has what it has. In make: ") + boots.BY_NAME[field].make + "="
 
 
 def rows(app):
