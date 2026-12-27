@@ -12,6 +12,7 @@ import re
 import shutil
 import string
 import struct
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -366,6 +367,29 @@ class LeftOpen(unittest.TestCase):
         alone = REG.replace('steps = "u/a.steps"\n', 'steps = "u/a.steps"\nalone = true\n')
         d, reg = tree(files, alone)
         self.assertEqual([r.id for r in load(d, reg)[0]], ["a", "b"])
+
+
+class LaneCoherence(unittest.TestCase):
+    """The program lane-coherence types, run by the host's perl on a file of
+    its own: Linux grants the write map over the read map and the exec map
+    that NONOS refuses, so the host's status is exactly those two bits (4
+    and 64) and every other check holds; the next program reads the file."""
+
+    @unittest.skipUnless(shutil.which("perl"), "no perl on this host")
+    def test_the_typed_program_sets_one_bit_for_each_check_that_fails(self):
+        steps = (ROOT / "tools/nonos_boot_lanes/coherence.steps").read_text()
+        typed = next(l for l in steps.splitlines() if l.startswith("type:linux --box offline perl -e '"))
+        program = typed[len("type:linux --box offline perl -e '"):-1]
+        self.assertNotIn("'", program)
+        self.assertLessEqual(len(typed) - len("type:"), 1024, "the Terminal's input line holds it")
+        d = tempfile.mkdtemp()
+        MADE.append(d)
+        db = os.path.join(d, "m.db")
+        run = subprocess.run(["perl", "-e", program.replace("/root/m.db", db)], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 4 | 64, run.stdout + run.stderr)
+        body = Path(db).read_bytes()
+        self.assertEqual((body[100:105], body[200:205], body[9000:9006], len(body)), (b"HELLO", b"WORLD", b"BEYOND", 9006))
+        self.assertIn("P mask 68", run.stdout)
 
 
 class AutoLockOff(unittest.TestCase):

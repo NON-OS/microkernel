@@ -116,7 +116,7 @@ pass = ["regex:\\[LOOPBACK-RATE\\] [1-9][0-9]* MiB in [0-9]+\\.[0-9]+ s"]
 [[row]]
 id = "lane-coherence"
 steps = "tools/nonos_boot_lanes/coherence.steps"
-pass = ["line:P next_run HELLO WORLD BEYOND size 9006", "line:P over refused", "line:P exec refused"]
+pass = ["regex:\\[BOX\\] v=2 preset=offline policy=[0-9a-f]{64} refused=[0-9]+ .* started=yes exit=0 source=capsule_linux", "none:[BOX-MISSING]"]
 machine = ["--lane", "iommu=intel", "--fresh"]
 
 # The test image is the standard profile, which shares no isolation group

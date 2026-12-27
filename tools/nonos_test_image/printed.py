@@ -94,6 +94,10 @@ BUILT = {
         (BOX, 'let _ = writeln!(s, " started={started} exit={} source=capsule_linux", e.exit);'),
         (XATTR, f"linux --box offline python3 -c"), (XATTR, f"sys.exit({code}")]
        for code in (41, 42)},
+    "source=capsule_linux": [
+        (BOX_LOG, "if !hold.net_lines().into_iter().chain([l]).all(to_log) {"),
+        (BOX, 'let _ = writeln!(s, " started={started} exit={} source=capsule_linux", e.exit);'),
+        ("tools/nonos_boot_lanes/coherence.steps", "type:linux --box offline perl -e")],
     "Result:": [("userland/nonos_js/test262/check-exclude.sh", 'want="Result: 0/2 errors, 1 excluded"')],
     "No matching distribution": [("userland/nonos_cpython/test/pip_offline.sh", 'grep -q "No matching distribution"')],
     "[ACPI] prt \\_SB_.PRT9 slot=0 pin=0 gsi=16": [
