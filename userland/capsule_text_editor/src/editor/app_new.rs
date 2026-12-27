@@ -31,6 +31,7 @@ use super::Editor;
 impl Editor {
     pub fn new() -> Self {
         Editor {
+            settled: false,
             docs: vec![State::new()],
             active: 0,
             tree: FileTree::new(),

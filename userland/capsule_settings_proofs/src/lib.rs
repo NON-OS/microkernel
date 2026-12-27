@@ -41,6 +41,12 @@ pub mod absent;
 #[cfg(test)]
 mod absent_tests;
 
+/// When Settings reads its stored values in: only after the first frame.
+#[path = "../../capsule_settings/src/settings/ready_rule.rs"]
+pub mod ready_rule;
+#[cfg(test)]
+mod ready_rule_tests;
+
 /// The pure WiFi panel modules, grouped so their `super::` references resolve;
 /// adapter enumeration calls the broker and stays out.
 pub mod wifi;

@@ -40,6 +40,8 @@ pub mod page_tick;
 pub mod paint;
 #[path = "../../../capsule_settings/src/settings/qwen_tier/mod.rs"]
 pub mod qwen_tier;
+#[path = "../../../capsule_settings/src/settings/ready_rule.rs"]
+pub mod ready_rule;
 #[path = "../../../capsule_settings/src/settings/schema/mod.rs"]
 pub mod schema;
 #[path = "../../../capsule_settings/src/settings/screens/mod.rs"]

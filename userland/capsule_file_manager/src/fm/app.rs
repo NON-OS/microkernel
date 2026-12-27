@@ -41,11 +41,8 @@ pub struct FileManager {
 
 impl FileManager {
     pub fn new() -> Self {
-        let mut state = State::new();
-        // refresh reads the tags, favourites and preferences first, and stops
-        // at the first call the store does not answer.
-        refresh(&mut state);
-        FileManager { state, ticks: 0 }
+        // Nothing is read before the first frame (after_first_frame).
+        FileManager { state: State::new(), ticks: 0 }
     }
 }
 
@@ -87,15 +84,23 @@ impl App for FileManager {
     }
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
-        if self.state.owner_pid == 0 {
-            refresh(&mut self.state);
-        }
         self.state.win_w = fb.width;
         self.state.win_h = fb.height;
         super::layout_measure::measure(&mut self.state, fb.height);
-        super::info_cache::sync_info(&mut self.state);
-        super::home_count::sync_places(&mut self.state);
+        // The store is asked only once the folder has been read, after the
+        // first frame: a first paint draws the window as it is.
+        if self.state.owner_pid != 0 {
+            super::info_cache::sync_info(&mut self.state);
+            super::home_count::sync_places(&mut self.state);
+        }
         paint(&self.state, fb);
+    }
+
+    /// refresh reads the tags, favourites and preferences first, and stops at
+    /// the first call the store does not answer.
+    fn after_first_frame(&mut self) -> bool {
+        refresh(&mut self.state);
+        true
     }
 
     /// A copy running moves a slice each tick, at a frame's pace; the polls

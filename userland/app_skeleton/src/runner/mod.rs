@@ -17,6 +17,7 @@
 mod apply_drain;
 mod asks;
 mod boot;
+pub mod boot_steps;
 mod booted;
 mod bring_back;
 pub mod canvas_rule;

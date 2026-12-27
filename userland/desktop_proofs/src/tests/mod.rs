@@ -29,6 +29,7 @@ mod display_change_tests;
 mod dock_clock_tests;
 mod dock_tests;
 mod dropdown_parts_tests;
+mod first_frame_tests;
 mod focus_child_tests;
 mod go_menu_tests;
 mod grab_rule_tests;
