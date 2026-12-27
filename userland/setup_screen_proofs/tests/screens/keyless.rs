@@ -221,3 +221,19 @@ fn the_i2c_drivers_answer_is_read_for_its_keyboard_alone() {
     assert_eq!(keyboard_of(&reply(2, 0)[..26]), I2cKeyboard::None, "cut short");
     assert_eq!(keyboard_of(&[]), I2cKeyboard::None);
 }
+
+#[test]
+fn of_the_two_i2c_drivers_the_answer_that_names_a_keyboard_wins() {
+    use setup_screen_proofs::keyless::found::{strongest, I2cKeyboard as K};
+    for (a, b, want) in [
+        (K::None, K::None, K::None),
+        (K::None, K::Driven, K::Driven),
+        (K::Driven, K::None, K::Driven),
+        (K::Unread, K::Driven, K::Driven),
+        (K::Driven, K::Unread, K::Driven),
+        (K::None, K::Unread, K::Unread),
+        (K::Unread, K::None, K::Unread),
+    ] {
+        assert_eq!(strongest(a, b), want, "{a:?} and {b:?}");
+    }
+}

@@ -23,11 +23,12 @@
 use super::common::{holding, owner, IPC};
 use super::held::{callers_of, endpoint_admits, inbox_admits};
 
-const CLIENTS: [&str; 8] = [
+const CLIENTS: [&str; 9] = [
     "power",
     "desktop_shell",
     "driver.i2c_pci0",
     "driver.i2c_hid0",
+    "driver.i2c_hid1",
     "driver.gpio0",
     "app.settings",
     "app.settings.1",

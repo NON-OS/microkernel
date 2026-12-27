@@ -37,7 +37,7 @@ const XHCI_CLIENTS: &[&str] = &[
 fn each_device_takes_its_service_alone() {
     let cases: [(&str, &[&'static str]); 6] = [
         ("driver.xhci0", XHCI_CLIENTS),
-        ("driver.i2c_pci0", &["driver.i2c_hid0"]),
+        ("driver.i2c_pci0", &["driver.i2c_hid0", "driver.i2c_hid1"]),
         ("driver.virtio_gpu0", &["compositor"]),
         ("driver.bga0", &["compositor"]),
         ("driver.hda0", &["audio.server"]),

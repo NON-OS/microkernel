@@ -76,6 +76,7 @@ mod service;
 mod setup_tests;
 mod stick_tests;
 mod torn_tests;
+mod two_devices_tests;
 mod vendor_tests;
 mod wake_tests;
 mod walker_tests;

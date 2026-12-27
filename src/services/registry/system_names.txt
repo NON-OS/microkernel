@@ -84,6 +84,7 @@ driver.fido0
 driver.gpio0
 driver.hda0
 driver.i2c_hid0
+driver.i2c_hid1
 driver.i2c_pci0
 driver.igb_0
 driver.igc_0
@@ -284,6 +285,7 @@ endpoint.attest.reply
 endpoint.clipboard.reply
 endpoint.compositor.reply
 endpoint.desktop_shell.reply
+endpoint.driver.i2c_hid1.reply
 endpoint.driver.virtio_net1.reply
 endpoint.drives.reply
 endpoint.go_proof.1.reply

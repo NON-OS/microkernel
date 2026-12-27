@@ -27,6 +27,7 @@ const SERVICES: &[&[u8]] = &[
     b"desktop_shell",
     b"driver.i2c_pci0",
     b"driver.i2c_hid0",
+    b"driver.i2c_hid1",
     b"driver.ps2_kbd0",
     b"driver.gpio0",
     b"app.settings",

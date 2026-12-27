@@ -39,6 +39,7 @@ fn what_the_kernel_drives_no_capsule_reaches() {
         "driver.ps2_kbd0",
         "driver.usb_hid0",
         "driver.i2c_hid0",
+        "driver.i2c_hid1",
         "driver.usb_msc0",
         "driver.usb_hub0",
         "driver.virtio_rng",

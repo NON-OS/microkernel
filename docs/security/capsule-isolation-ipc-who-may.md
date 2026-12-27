@@ -31,7 +31,7 @@ named when the kernel registered that endpoint to it at spawn.
 | `driver.virtio_net0`, `driver.e1000_0`, `driver.rtl8169_0`, `driver.rtl8139_0` | `net.core`, `net.l2` |
 | `driver.iwlwifi0`, `driver.rtl8821ce0` | `net.core`, Settings in any of its three windows, the setup wizard |
 | `driver.xhci0` | `driver.usb_hid0`, `driver.usb_msc0` |
-| `driver.i2c_pci0` | `driver.i2c_hid0` |
+| `driver.i2c_pci0` | `driver.i2c_hid0`, `driver.i2c_hid1` |
 | `driver.virtio_gpu0` | `compositor` |
 | `driver.hda0` | `audio.server` |
 | `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the sends of the kernel reach them |

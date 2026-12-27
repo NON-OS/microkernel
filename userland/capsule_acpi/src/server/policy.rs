@@ -23,6 +23,8 @@ const POWER: &[u8] = b"power";
 const SHELL: &[u8] = b"desktop_shell";
 const I2C_PCI: &[u8] = b"driver.i2c_pci0";
 const I2C_HID: &[u8] = b"driver.i2c_hid0";
+/// The second I2C HID driver, for a keyboard beside the touchpad.
+const I2C_HID1: &[u8] = b"driver.i2c_hid1";
 const PS2: &[u8] = b"driver.ps2_kbd0";
 const GPIO: &[u8] = b"driver.gpio0";
 pub const SPI_HID: &[u8] = b"driver.spi_hid0";
@@ -47,7 +49,7 @@ pub fn allowed(op: u8) -> Allowed {
         3 | 6 | 7 | 14 | 17 | 19 => Allowed::Services(&[POWER, SHELL]),
         5 | 15 | 20 => Allowed::Services(&[POWER]),
         4 | 8 | 18 | 22 => Allowed::Services(&[SHELL]),
-        9 => Allowed::Services(&[I2C_PCI, I2C_HID, GPIO, SPI_HID]),
+        9 => Allowed::Services(&[I2C_PCI, I2C_HID, I2C_HID1, GPIO, SPI_HID]),
         10 | 12 | 13 | 16 => Allowed::AnyAdmitted,
         11 => Allowed::Services(&[PS2]),
         21 => Allowed::Services(&[GPIO]),

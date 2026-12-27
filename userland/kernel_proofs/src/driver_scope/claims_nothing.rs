@@ -21,11 +21,12 @@
 /// Drivers that reach their devices through another driver, or vmmouse0
 /// through the backdoor alone, and never call MkDeviceClaim: they have no
 /// row, and must not gain one unnoticed.
-pub(super) const CLAIMS_NOTHING: [&str; 19] = [
+pub(super) const CLAIMS_NOTHING: [&str; 20] = [
     "driver.usb_hid0",
     "driver.bt_usb0",
     "driver.usb_msc0",
     "driver.i2c_hid0",
+    "driver.i2c_hid1",
     "driver.vmmouse0",
     "driver.ccid0",
     "driver.cdc_acm0",

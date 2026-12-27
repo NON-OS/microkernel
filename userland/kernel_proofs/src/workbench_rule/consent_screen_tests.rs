@@ -31,12 +31,13 @@ fn only_the_keyboard_drivers_answer_and_the_kernel_injector_is_not_one() {
         "driver.ps2_kbd0",
         "driver.usb_hid0",
         "driver.i2c_hid0",
+        "driver.i2c_hid1",
         "driver.spi_hid0",
         "driver.virtio_input0",
     ] {
         assert!(list.contains(name), "{name} left the list");
     }
-    assert_eq!(list.matches("\"driver.").count(), 5, "a poster was added to the keyboards");
+    assert_eq!(list.matches("\"driver.").count(), 6, "a poster was added to the keyboards");
     // `driver.` names are a family only the root-signed spawn sites hold.
     let baked = include_str!(
         "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_names.rs"
