@@ -117,7 +117,7 @@ def prove(root, cfg, config_bytes, smp=True):
     want = with_smp(asked(cfg), smp)
     rec = root / RECORD
     if not rec.is_file():
-        return [f"no {RECORD}: no kernel build recorded what it built"], None
+        return [f"no {RECORD}: no kernel build recorded what it built; run make image again"], None
     lines = rec.read_text().splitlines()
     built = [f for f in (lines[1] if len(lines) > 1 else "").split(",") if f]
     problems = []
@@ -125,12 +125,12 @@ def prove(root, cfg, config_bytes, smp=True):
         extra, lost = sorted(set(built) - set(want) - {SMP}), sorted(set(want) - set(built) - {SMP})
         problems.append(f"the kernel was built as {lines[0] if lines else '?'}, not as asked"
                         + (f"; it has {', '.join(extra)}" if extra else "")
-                        + (f"; it lacks {', '.join(lost)}" if lost else ""))
+                        + (f"; it lacks {', '.join(lost)}" if lost else "") + "; run make image again")
     if smp and SMP not in built:
-        problems.append(f"the kernel was built without {SMP}, which the build adds unless NONOS_SMP=0")
+        problems.append(f"the kernel was built without {SMP}, which the build adds unless NONOS_SMP=0; run make image again")
     for f in (KERNEL, LOADER):
         if not (root / f).is_file():
-            problems.append(f"no {f}: the image was not packed")
+            problems.append(f"no {f}: the image was not packed; run make image again")
     if problems:
         return problems, None
     record = {"config_sha256": hashlib.sha256(config_bytes).hexdigest(), "asked": want, "built": built,

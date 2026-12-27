@@ -7,6 +7,7 @@
     tools/nonos-own-image check [--config FILE] [--features A,B]   refused before the build?
     tools/nonos-own-image prove [--config FILE]                    built and packed as asked?
     tools/nonos-own-image ceiling --features A,B --out FILE        the ceiling of those capsules
+    tools/nonos-own-image started [--config FILE] [--log FILE]     did this very choice start?
 
 check reads .nonos-config (or the features given) and names each feature
 Cargo.toml lacks and each compile_error! of the kernel it would set off, in
@@ -14,7 +15,10 @@ the kernel's own words; it exits 1 when there is one. prove holds the last
 kernel build to the config and writes target/own-image.json; it exits 1
 when the image is not what was asked. ceiling writes the capabilities the
 capsules of the features declare, which the kernel build bakes as the most any
-capsule of the image may hold (ceiling.py). NONOS_SMP=0 in the environment, as
+capsule of the image may hold (ceiling.py). started holds a serial log
+(target/qemu-serial.log by default) to the choice: the digest of the
+features the kernel prints at boot, and no capsule spawned that the choice
+leaves out (started.py). NONOS_SMP=0 in the environment, as
 make passes it, leaves nonos-smp out of both."""
 
 import argparse
@@ -25,16 +29,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import nonos_own_image as own  # noqa: E402
-from nonos_own_image import ceiling  # noqa: E402
+from nonos_own_image import ceiling, started  # noqa: E402
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("check", "prove", "ceiling"))
+    ap.add_argument("what", choices=("check", "prove", "ceiling", "started"))
     ap.add_argument("--config", default=os.environ.get("NONOS_CONFIG_FILE") or ".nonos-config")
     ap.add_argument("--features", help="check these features instead of the config's (comma-separated)")
     ap.add_argument("--out", help="where ceiling writes its 8 bytes")
+    ap.add_argument("--log", default="target/qemu-serial.log", help="the serial log started reads")
     a = ap.parse_args(argv)
     if (a.what == "ceiling") != (a.out is not None):
         ap.error("--out goes with ceiling, and ceiling needs it")
@@ -60,6 +65,18 @@ def main(argv=None):
             print("image ceiling: the sealed one" if made is None else
                   f"image ceiling: {made[0]:#x}, what its {made[1]} capsules declare")
             return 0
+        if a.what == "started":
+            try:
+                log = (ROOT / a.log).read_text(encoding="utf-8", errors="replace")
+            except FileNotFoundError:
+                print(f"{name}: no serial log at {a.log}: boot the image with make boot-image HEADLESS=1 first", file=sys.stderr)
+                return 1
+            lines = started.started(ROOT, own.with_smp(own.asked(cfg), smp), log)
+            for line in lines:
+                print(f"{name}: did not start as chosen: {line}")
+            if not lines:
+                print(f"{name}: started as chosen: {a.log} names the features of {a.config}")
+            return 1 if lines else 0
         lines, record = own.prove(ROOT, cfg, data, smp)
         for line in lines:
             print(f"{name}: not proved: {line}")

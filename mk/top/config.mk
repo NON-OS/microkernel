@@ -29,9 +29,11 @@ OWN ?= NONOS_SMP=$(NONOS_SMP) $(HOST_PY) tools/nonos-own-image
 image:
 	@mkdir -p target && exec 9>target/make-image.lock && $(NEED) image --lock 9 && $(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-own-image 9>&- && $(OWN) prove --config $(NONOS_CONFIG_FILE)
 
-## Boot: the image make image built, in a window, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=)
+# HEADLESS=1 boots with no window until the kernel names its features (or
+# TIMEOUT= seconds), then holds the serial log to the choice (started.py).
+## Boot: the image make image built, in a window or HEADLESS=1 with its serial log held to the choice, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=)
 boot-image:
-	@$(BOOT_HW_CHECK); $(NEED) boot-image && $(if $(wildcard $(NONOS_CONFIG_FILE)),$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && )$(MAKE) --no-print-directory nonos-mk-run-own-image WINDOW=1
+	@$(BOOT_HW_CHECK); $(NEED) boot-image && $(if $(wildcard $(NONOS_CONFIG_FILE)),$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && )$(MAKE) --no-print-directory nonos-mk-run-own-image $(if $(HEADLESS),QEMU_ARGS="--timeout $(or $(TIMEOUT),600) --expect '\[IMAGE\] features' $(QEMU_ARGS)" && $(OWN) started --config $(NONOS_CONFIG_FILE) --log $(QEMU_SERIAL_LOG),WINDOW=1)
 
 ## Test: the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh
 gate:

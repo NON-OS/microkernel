@@ -136,7 +136,7 @@ class Prove(unittest.TestCase):
         self.record("a,c,nonos-smp", "microkernel-core (default)")
         lines, rec = own.prove(self.d, self.cfg, b"x")
         self.assertIsNone(rec)
-        self.assertEqual(lines, ["the kernel was built as microkernel-core (default), not as asked; it has c; it lacks b"])
+        self.assertEqual(lines, ["the kernel was built as microkernel-core (default), not as asked; it has c; it lacks b; run make image again"])
 
     def test_nonos_smp_must_match_what_the_build_adds(self):
         self.record("a,b")
@@ -147,7 +147,7 @@ class Prove(unittest.TestCase):
         self.assertIn("no target/kernel.profile", own.prove(self.d, self.cfg, b"x")[0][0])
         self.record("a,b,nonos-smp")
         (self.d / own.LOADER).unlink()
-        self.assertEqual(own.prove(self.d, self.cfg, b"x")[0], [f"no {own.LOADER}: the image was not packed"])
+        self.assertEqual(own.prove(self.d, self.cfg, b"x")[0], [f"no {own.LOADER}: the image was not packed; run make image again"])
 
 
 class NothingProves(unittest.TestCase):
