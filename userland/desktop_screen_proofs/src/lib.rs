@@ -23,3 +23,8 @@ pub use demo_screen_proofs::render;
 pub use demo_screen_proofs::server;
 pub use demo_screen_proofs::state;
 pub use demo_screen_proofs::vfs_client;
+
+/// How many apps of the shell's table a scene opens windows for: the
+/// seventeen the goldens were drawn with. A row the table gains (the clock's
+/// Launchpad tile) leaves every scene, and so every golden, as it was.
+pub const SCENE_APPS: usize = 17;

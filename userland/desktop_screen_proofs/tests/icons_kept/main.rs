@@ -25,12 +25,13 @@
 use desktop_screen_proofs::desk::paint_seen;
 use desktop_screen_proofs::desk::toolkit::icons::kept_bytes;
 use desktop_screen_proofs::render::ui_font::set_scale;
-use desktop_screen_proofs::state::{track_window_opened, Context, LAUNCHER_APPS};
+use desktop_screen_proofs::state::{track_window_opened, Context};
+use desktop_screen_proofs::SCENE_APPS;
 
 fn strip(c: &mut Context) {
     set_scale(c.scale);
     for i in 0..10u32 {
-        let app = i as usize % LAUNCHER_APPS.len().min(c.taskbar.open.len());
+        let app = i as usize % SCENE_APPS.min(c.taskbar.open.len());
         track_window_opened(&mut c.taskbar, 1, 100 + i, app);
         c.switch.focused((100 + i, 1));
     }

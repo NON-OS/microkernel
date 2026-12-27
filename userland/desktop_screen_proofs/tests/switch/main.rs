@@ -34,7 +34,8 @@ mod shot;
 
 use desktop_screen_proofs::desk::{paint_seen, text_scale};
 use desktop_screen_proofs::render::ui_font::set_scale;
-use desktop_screen_proofs::state::{track_window_opened, Context, LAUNCHER_APPS};
+use desktop_screen_proofs::state::{track_window_opened, Context};
+use desktop_screen_proofs::SCENE_APPS;
 
 use golden::check;
 use shot::Shot;
@@ -47,7 +48,7 @@ fn fifty(c: &mut Context) {
     set_scale(c.scale);
     for i in 0..OPEN {
         let (pid, window_id) = (100 + i, 1);
-        let app = i as usize % LAUNCHER_APPS.len().min(c.taskbar.open.len());
+        let app = i as usize % SCENE_APPS.min(c.taskbar.open.len());
         track_window_opened(&mut c.taskbar, window_id, pid, app);
         c.switch.focused((pid, window_id));
     }

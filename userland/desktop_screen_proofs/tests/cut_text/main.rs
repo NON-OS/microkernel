@@ -47,9 +47,9 @@ use desktop_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
 use desktop_screen_proofs::render::ui_font::set_scale;
 use desktop_screen_proofs::state::indicators::battery_text::BarIcon;
 use desktop_screen_proofs::state::toast::UptimeMs;
-use desktop_screen_proofs::state::LAUNCHER_APPS;
 use desktop_screen_proofs::state::{track_window_opened, Context, NotifyLevel};
 use desktop_screen_proofs::vfs_client::Entry;
+use desktop_screen_proofs::SCENE_APPS;
 
 use golden::check;
 use shot::Shot;
@@ -109,7 +109,7 @@ fn net_tip(c: &mut Context) {
 fn fifty(c: &mut Context) {
     for i in 0..50u32 {
         let (pid, window_id) = (100 + i, 1);
-        let app = i as usize % LAUNCHER_APPS.len().min(c.taskbar.open.len());
+        let app = i as usize % SCENE_APPS.min(c.taskbar.open.len());
         track_window_opened(&mut c.taskbar, window_id, pid, app);
         c.switch.focused((pid, window_id));
     }

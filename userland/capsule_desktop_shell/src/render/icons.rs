@@ -45,6 +45,7 @@ pub(super) fn icon_id(icon: LauncherIcon) -> IconId {
         LauncherIcon::Qwen => IconId::Qwen,
         LauncherIcon::Simplex => IconId::Simplex,
         LauncherIcon::City => IconId::City,
+        LauncherIcon::Clock => IconId::Clock,
     }
 }
 

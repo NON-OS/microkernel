@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two kinds of entry the app table holds: an app with a dock tile, and
-//! one opened with a file handed to it. With no dock neither has a tile.
+//! The kinds of entry the app table holds: an app with a dock tile, one
+//! opened with a file handed to it, and one with a tile in the Launchpad
+//! alone. With no dock none has a dock tile.
 
 use super::kinds::{LauncherApp, LauncherIcon};
 
@@ -36,6 +37,21 @@ pub(super) const fn tile(
 
 /// An app opened with a file handed to it, listed in the Launchpad only.
 pub(super) const fn opened_with(
+    icon: LauncherIcon,
+    label: &'static [u8],
+    service: &'static [u8],
+) -> LauncherApp {
+    LauncherApp {
+        icon,
+        label,
+        service,
+        #[cfg(feature = "desktop-dock")]
+        dock: false,
+    }
+}
+
+/// An app with a tile in the Launchpad alone, opened from it.
+pub(super) const fn launchpad(
     icon: LauncherIcon,
     label: &'static [u8],
     service: &'static [u8],

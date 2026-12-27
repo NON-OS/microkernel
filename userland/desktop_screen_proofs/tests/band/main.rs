@@ -56,8 +56,9 @@ use desktop_screen_proofs::server::repaint::{
 };
 use desktop_screen_proofs::state::ctx::flip::Flip;
 use desktop_screen_proofs::state::toast::UptimeMs;
-use desktop_screen_proofs::state::{track_window_opened, Context, NotifyLevel, LAUNCHER_APPS};
+use desktop_screen_proofs::state::{track_window_opened, Context, NotifyLevel};
 use desktop_screen_proofs::vfs_client::Entry;
+use desktop_screen_proofs::SCENE_APPS;
 use nonos_libc::scene::{set, Scene};
 
 /// The arrow keys' codes, as app_skeleton names them (input/keys.rs).
@@ -361,7 +362,7 @@ fn walk(ctx: &mut Context, b: &mut Backings, w: u32, h: u32) -> usize {
     // shown as the handler shows it: the strip's band where it was and
     // where it is (server/repaint.rs repaint_strip).
     for i in 0..10u32 {
-        let app = i as usize % LAUNCHER_APPS.len().min(ctx.taskbar.open.len());
+        let app = i as usize % SCENE_APPS.min(ctx.taskbar.open.len());
         track_window_opened(&mut ctx.taskbar, 1, 200 + i, app);
         ctx.switch.focused((200 + i, 1));
     }
