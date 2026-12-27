@@ -156,6 +156,51 @@ machine = ["--smp", "1", "--lane", "iommu=intel", "--lane", "usb-kbd", "--lane",
 # The pull changes the machine for any row that would follow it.
 alone = true
 
+# Each of these is a machine no other row shares, so each takes a boot of
+# its own, walked after the shared boots (rows.py, plan). The network rows
+# run on a remapping unit (iommu=intel) with the card named in place of
+# virtio-net; the pull rows take the device out of the running machine.
+[[row]]
+id = "e1000-link-down"
+steps = "userland/e1000_proofs/boot/link-down.steps"
+pass = ["line:driver.e1000: link down: the cable is out, or nothing answers at its other end",
+        "line:[NET-CORE] link down, or its driver silent; no lease shown",
+        "line:[NET-CORE] link back; DHCP asks for the lease again", "none:panicked at"]
+machine = ["--lane", "iommu=intel", "--lane", "nic=e1000", "--fresh"]
+
+[[row]]
+id = "e1000-nic-pull"
+steps = "userland/e1000_proofs/boot/nic-pull.steps"
+pass = ["line:: ejected, 1 functions", "line:[NET-CORE] link down, or its driver silent; no lease shown",
+        "none:panicked at"]
+machine = ["--lane", "iommu=intel", "--lane", "nic=e1000", "--lane", "nic-pull", "--fresh"]
+
+[[row]]
+id = "rtl8139-link-down"
+steps = "userland/rtl8139_proofs/boot/link-down.steps"
+pass = ["line:rtl8139: link down: the cable is out, or nothing answers at its other end", "none:panicked at"]
+machine = ["--lane", "iommu=intel", "--lane", "nic=rtl8139", "--fresh"]
+
+[[row]]
+id = "usb-data-pull"
+steps = "userland/usb_msc_proofs/boot/usb-data-pull.steps"
+pass = ["line:[BLOCK] the disk the store is on stopped answering", "none:panicked at"]
+machine = ["--usb-data", "--lane", "usb-data-pull", "--fresh"]
+
+[[row]]
+id = "no-display"
+steps = "userland/compositor_proofs/boot/no-display.steps"
+pass = ["line:[GOP] no framebuffer handed over", "line:[DISPLAY] No display found; using serial",
+        "line:[NET-CORE] DHCP asking for a lease", "none:panicked at"]
+machine = ["--smp", "1", "--mem", "least", "--lane", "gpu=none", "--fresh"]
+
+[[row]]
+id = "volume-key-no-sound"
+steps = "userland/capsule_desktop_shell/test/volume-key-no-sound.steps"
+pass = ["line:[AUDIO] output driver.usb_audio0",
+        "line:[SHELL] volume key: No sound output: No sound device; said on screen", "none:panicked at"]
+machine = ["--lane", "hda=none", "--fresh"]
+
 [[skip]]
 steps = "userland/nonos_zig/test/target-triple.steps"
 why = "it runs zig-test, a tool the kernel carries and starts by MkToolRun (src/userspace/tool_capsules/run.rs), so it never reaches the check of a manifest's triple at a load from the store it is named for; that needs a capsule in the store whose signed manifest names another target, which takes a publisher's signing key"
@@ -169,32 +214,8 @@ steps = "userland/nonos_cpython/test/regrtest.steps"
 why = "needs [store] cpython_tests in nonos.toml, which tools/nonos-dev-image does not set, and the packages drive of --rust-drive"
 
 [[skip]]
-steps = "userland/e1000_proofs/boot/link-down.steps"
-why = "a boot of its own on --lane nic=e1000, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=e1000 beside iommu=intel"
-
-[[skip]]
-steps = "userland/usb_msc_proofs/boot/usb-data-pull.steps"
-why = "a boot of its own with the data disk on USB (--usb-data --lane usb-data-pull), and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--usb-data --qemu-arg=--lane --qemu-arg=usb-data-pull, and read the console for panicked at"
-
-[[skip]]
 steps = "userland/usb_msc_proofs/boot/usb-data-write-pull.steps"
-why = "a boot of its own in the kept mode with the data disk on USB (--usb-data --lane usb-data-pull), and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--usb-data --qemu-arg=--lane --qemu-arg=usb-data-pull --qemu-arg=--fresh, and read the console for panicked at"
-
-[[skip]]
-steps = "userland/compositor_proofs/boot/no-display.steps"
-why = "a boot of its own with no display device (--lane gpu=none) on one CPU and the least memory of the image, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--smp --qemu-arg=1 --qemu-arg=--mem --qemu-arg=<least_memory_mib of target/dev/test-image.json, rounded up to 64>M --qemu-arg=--lane --qemu-arg=gpu=none --qemu-arg=--fresh, and read the console for panicked at"
-
-[[skip]]
-steps = "userland/capsule_desktop_shell/test/volume-key-no-sound.steps"
-why = "a boot of its own with no sound device (--lane hda=none), and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=hda=none --qemu-arg=--fresh, and read the console for panicked at"
-
-[[skip]]
-steps = "userland/e1000_proofs/boot/nic-pull.steps"
-why = "a boot of its own on --lane nic=e1000 --lane nic-pull, and the walk keeps its boots under a third of its rows; run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=e1000 --qemu-arg=--lane --qemu-arg=nic-pull beside iommu=intel"
-
-[[skip]]
-steps = "userland/rtl8139_proofs/boot/link-down.steps"
-why = "a boot of its own on --lane nic=rtl8139, and the walk keeps its boots under a third of its rows (QEMU's rtl8139 clears and sets MSR LINKB on set_link, so the steps run as written); run by hand with nonos-drive and --qemu-arg=--lane --qemu-arg=nic=rtl8139 beside iommu=intel"
+why = "a file kept on the store, then the disk under it pulled: no live boot of this image keeps a file, as setup's USB live mode is shut, Install hands the screen to the installer, and Settings shows keeping read-only (userland/capsule_setup_wizard/src/render/screens/mode.rs), so nox keep is refused before any write; it needs an installed disk started from USB, which nonos-qemu does not make"
 
 [[skip]]
 steps = "userland/nonos_node/test/node-test.steps"

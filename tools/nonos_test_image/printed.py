@@ -147,6 +147,16 @@ BUILT = {
          "line.put(SAID_HEAD);\n    line.put(notice);\n    line.put(SAID_TAIL);"),
         (VOLUME, 'const SAID_HEAD: &[u8] = b"[SHELL] volume key: ";'),
         (VOLUME, 'const SAID_TAIL: &[u8] = b"; said on screen\\n";')],
+    "[SHELL] volume key: No sound output: No sound device; said on screen": [
+        (VOLUME, 'Heard::NoOutput(Some(code)) => {\n            line.put(NO_OUTPUT);\n            line.put(b": ");\n'
+                 '            line.put(output_short(code).as_bytes());'),
+        (VOLUME, 'const NO_OUTPUT: &[u8] = b"No sound output";'),
+        ("userland/audio_proto/src/output.rs", 'pub const OUTPUT_NO_DEVICE: u32 = 1;'),
+        ("userland/audio_proto/src/output.rs", '    "Working",\n    "No sound device",'),
+        (VOLUME,
+         "line.put(SAID_HEAD);\n    line.put(notice);\n    line.put(SAID_TAIL);"),
+        (VOLUME, 'const SAID_HEAD: &[u8] = b"[SHELL] volume key: ";'),
+        (VOLUME, 'const SAID_TAIL: &[u8] = b"; said on screen\\n";')],
     '{"1": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35': [
         ("userland/nonos_cpython/test/cpython-smoke.steps",
          "print(json.dumps({1: 2}), zlib.crc32(b'1'), hashlib.sha256(b'2').hexdigest())")],

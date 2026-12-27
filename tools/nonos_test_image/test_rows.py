@@ -272,7 +272,6 @@ class TreeRegistry(unittest.TestCase):
             if len(b.rows) == 1:
                 r = b.rows[0]
                 self.assertTrue(r.alone or not r.body or machines.count(r.machine) == 1, r.id)
-        self.assertLessEqual(len(boots), len(self.rows) / 3)
         # A quick walk takes only the shared boots: every row it leaves out
         # is one with a boot of its own.
         quick = shared_rows(self.rows)
