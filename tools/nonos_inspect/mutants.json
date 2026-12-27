@@ -1,0 +1,17 @@
+[
+ {"name": "cut-file-read", "file": "tools/nonos_inspect/elf.py", "old": "    if at < 0 or at + size > len(data):", "new": "    if at < 0:", "by": "test_inspect"},
+ {"name": "wx-ignored", "file": "tools/nonos_inspect/elf.py", "old": "if p.kind == PT_LOAD and p.flags & PF_W and p.flags & PF_X]", "new": "if False]", "by": "test_inspect"},
+ {"name": "relro-always-full", "file": "tools/nonos_inspect/elf.py", "old": "        return \"full\" if now else \"partial\"", "new": "        return \"full\"", "by": "test_inspect"},
+ {"name": "segment-past-end", "file": "tools/nonos_inspect/elf.py", "old": "        if k == PT_LOAD and off + filesz > len(data):", "new": "        if False:", "by": "test_inspect"},
+ {"name": "register-guessed", "file": "tools/nonos_inspect/calls.py", "old": "            if value is None:\n                return None, insn.addr, f\"{insn.mnemonic} {insn.operands}\"", "new": "            if value is None:\n                continue", "by": "test_inspect"},
+ {"name": "jump-target-crossed", "file": "tools/nonos_inspect/calls.py", "old": "    if at < len(insns) and insns[at].addr in starts:", "new": "    if False:", "by": "test_inspect"},
+ {"name": "call-crossed", "file": "tools/nonos_inspect/calls.py", "old": "        if insn.branch or insn.mnemonic in (\"syscall\", \"int3\", \"ud2\", \"hlt\"):", "new": "        if insn.mnemonic in (\"syscall\", \"int3\", \"ud2\", \"hlt\"):", "by": "test_inspect"},
+ {"name": "gate-callers-missed", "file": "tools/nonos_inspect/calls.py", "old": "        if insn.mnemonic in (\"call\", \"jmp\") and insn.target in out.gates:", "new": "        if insn.mnemonic == \"jmp\" and insn.target in out.gates:", "by": "test_inspect"},
+ {"name": "own-syscall-dropped", "file": "tools/nonos_inspect/calls.py", "old": "        out.sites.append(Site(insn.addr, tag, load, why))", "new": "        pass", "by": "test_inspect"},
+ {"name": "unneeded-despite-unknown", "file": "tools/nonos_inspect/rights.py", "old": "    out = Verdict(complete=not calls.unknown)", "new": "    out = Verdict(complete=True)", "by": "test_inspect"},
+ {"name": "optional-fails", "file": "tools/nonos_inspect/rights.py", "old": "        return any(not optional for _, _, optional in self.refused)", "new": "        return bool(self.refused)", "by": "test_inspect"},
+ {"name": "refusal-unseen", "file": "tools/nonos_inspect/rights.py", "old": "                out.refused.append((name, snake(word), bool(man.optional & bit)))", "new": "                pass", "by": "test_inspect"},
+ {"name": "ungated-counted-unneeded", "file": "tools/nonos_inspect/rights.py", "old": "names_of(abi_, granted & gated & ~needed)", "new": "names_of(abi_, granted & ~needed)", "by": "test_inspect"},
+ {"name": "exit-zero-on-refusal", "file": "tools/nonos_inspect/__main__.py", "old": "    return 1 if f[\"rights\"] and f[\"rights\"][\"fails\"] else 0", "new": "    return 0", "by": "test_inspect"},
+ {"name": "missing-tool-silent", "file": "tools/nonos_inspect/disasm.py", "old": "    raise Missing(f\"llvm-objdump of {pinned} is not installed", "new": "    return \"llvm-objdump\"\n    raise Missing(f\"llvm-objdump of {pinned} is not installed", "by": "test_inspect"}
+]
