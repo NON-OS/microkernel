@@ -10,7 +10,8 @@ import re
 import unittest
 from pathlib import Path
 
-from nonos_config import catalogue, full
+from nonos_config import catalogue, full, prompts
+from nonos_config.choice import of_seed
 from nonos_config.goals import GOALS, choice_of
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,6 +82,12 @@ class Same(unittest.TestCase):
 
     def test_a_held_back_driver_is_not_in_the_base(self):
         self.assertEqual({d for d, _ in full.held_back(CAT)} & CAT.seed(full.BASE), set())
+
+    def test_the_plain_prompts_offer_it_as_their_last_start(self):
+        said, replies = [], iter([str(len(prompts.STARTS))])
+        got = prompts.start(prompts.Asker(lambda _q: next(replies), said.append), CAT, None)
+        self.assertEqual(got, of_seed(CAT, "everything"))
+        self.assertIn("Every app", said[-1])
 
 
 if __name__ == "__main__":
