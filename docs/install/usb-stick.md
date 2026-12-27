@@ -34,7 +34,7 @@ make usb DISK=/dev/sdX
 
 Not tested in this release.
 
-- `make usb` alone prints which image it is, how old, from which commit and signed with which keys, then `Image:` and its path. With no image here it stops with `make usb: no image is here yet; make image builds the desktop`. `FOR=image`, `full`, `dev` or `release` picks the newest of that kind, and `USB_IMG=` names a file of your own. An image of your own is packed into `target/nonos.img` first, as the menu does (`usb_file`, [`tools/nonos_make_words/__main__.py:82`](../../tools/nonos_make_words/__main__.py#L82 "usb_file")).
+- `make usb` alone prints which image it is, how old, from which commit and signed with which keys, then `Image:` and its path. With no image here it stops with `make usb: no image is here yet; make image builds the desktop`. `FOR=image`, `full`, `dev` or `release` picks the newest of that kind, and `USB_IMG=` names a file of your own. An image of your own is packed into `target/nonos.img` first, as the menu does (`usb_file`, [`tools/nonos_make_words/__main__.py:88`](../../tools/nonos_make_words/__main__.py#L88 "usb_file")).
 - With `DISK=` it prints `About to OVERWRITE`, asks you to type the disk path again, and writes nothing if the two differ: it says `Mismatch; not writing.`
 - A `DISK=` that names no disk of this machine stops it with `is no disk of this machine (WSL2 and containers see no USB disk)`.
 - On Linux it runs `dd` with `bs=4M status=progress conv=fsync`.

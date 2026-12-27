@@ -20,6 +20,7 @@ import unittest
 from nonos_make_words import GOALS, OLD, WORDS, distance, images, nearest, short, typo
 from nonos_make_words import choose as choosing
 from nonos_make_words import steps as stepping
+from nonos_make_words import table
 from nonos_make_words.__main__ import HIDDEN, known, main, run_plan, status, usb_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -350,6 +351,101 @@ class Steps(unittest.TestCase):
             return True
         except OSError:
             return False
+
+
+class Table(unittest.TestCase):
+    def test_the_table_of_a_full_image_says_what_is_in_and_what_stayed_out_and_why(self):
+        from nonos_config import catalogue, full
+        d = tree(images.FULL)
+        self.addCleanup(shutil.rmtree, d)
+        images.record(d, "full", made_for="every app", git_root=GIT)
+        f = table.facts(d, "full", cat_root=ROOT)
+        cat = catalogue.read(ROOT)
+        self.assertEqual(f["sha256"], "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881")
+        self.assertEqual(f["commit"], images.head(GIT)[0])
+        self.assertEqual(sorted(sum(f["in"].values(), [])),
+                         sorted(s for s in full.components(cat) if cat.metas[s].group != "test"))
+        named = {n: o["why"] for o in f["out"] for n in o["names"]}
+        for slug, why in full.LEFT_OUT.items():
+            self.assertEqual(named[slug], why, slug)
+        self.assertEqual(named["mdview"], full.OUTSIDE["capsule_mdview"])
+        self.assertEqual(f["not_chosen"], 0)
+        said = table.text(f, width=78)
+        self.assertTrue(all(len(l) <= 78 for l in said.splitlines()), said)
+        self.assertTrue(said.startswith("The full image:\n  image     target/dev/tree/target/release/standard-dev/nonos.img, 1 KB\n"))
+        self.assertTrue(said.endswith("Next: make run\n"))
+        self.assertIn("  out       driver-ax88179, driver-rtl8153: its register programming", said)
+
+    def test_an_image_of_your_own_counts_what_was_not_chosen_and_keeps_its_facts_beside_it(self):
+        from nonos_config import catalogue, file, goals
+        d = tree(images.OWN_KERNEL)
+        self.addCleanup(shutil.rmtree, d)
+        cat = catalogue.read(ROOT)
+        choice = goals.choice_of(next(g for g in goals.GOALS if g.name == "Desktop"), cat)
+        with open(os.path.join(d, "desktop.config"), "w", encoding="utf-8") as fh:
+            fh.write(file.render(choice, cat))
+        f = table.facts(d, "image", os.path.join(d, "desktop.config"), cat_root=ROOT)
+        self.assertEqual(sorted(sum(f["in"].values(), [])),
+                         sorted(s for s in choice.on if cat.metas[s].group != "test"))
+        self.assertEqual(f["sha256_of"], "of every file in it, by path")
+        self.assertEqual(f["commit"], "", "no record, no commit named")
+        self.assertGreater(f["not_chosen"], 0)
+        path = table.write(d, f)
+        self.assertEqual(path, "target/esp.facts.txt")
+        with open(os.path.join(d, path), encoding="utf-8") as fh:
+            whole = fh.read()
+        with open(os.path.join(d, "target/esp.facts.json"), encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["sha256"], f["sha256"])
+        self.assertIn("commit    not known", whole)
+        self.assertIn(" more, not chosen: make menu adds them", whole)
+        self.assertIn(f"facts     {path}, every reason whole", table.text(f))
+        for name in f["in"]["apps"]:
+            self.assertIn(name, whole)
+
+    def test_make_full_ends_with_the_table_and_its_facts_beside_the_image(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        where = os.path.join(d, os.path.dirname(images.FULL))
+        stand_in = os.path.join(d, "nix")
+        with open(stand_in, "w", encoding="utf-8") as fh:
+            fh.write(f"#!/bin/sh\nmkdir -p {where} && echo built > {where}/nonos.img\n")
+        os.chmod(stand_in, 0o755)
+        r = make("full", "NEED=true", f"NIX={stand_in}", env={"NONOS_IMAGES": d})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(r.stdout.startswith("The full image:\n"), r.stdout)
+        self.assertTrue(r.stdout.endswith("Next: make run\n"), r.stdout)
+        self.assertTrue(os.path.isfile(os.path.join(d, images.FULL + ".facts.json")))
+        self.assertIn("make full: step 2 of 2, builds and seals every app and service", r.stderr)
+
+    def test_make_image_ends_with_the_table_of_the_choice_it_built(self):
+        from nonos_config import catalogue, file, goals
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        cat = catalogue.read(ROOT)
+        config = os.path.join(d, "desktop.config")
+        with open(config, "w", encoding="utf-8") as fh:
+            fh.write(file.render(goals.choice_of(next(g for g in goals.GOALS if g.name == "Desktop"), cat), cat))
+        kernel = os.path.join(d, images.OWN_KERNEL)
+        stand_in = os.path.join(d, "make")
+        with open(stand_in, "w", encoding="utf-8") as fh:
+            fh.write(f"#!/bin/sh\nmkdir -p {os.path.dirname(kernel)} && echo built > {kernel}\n")
+        os.chmod(stand_in, 0o755)
+        r = make("image", f"NONOS_CONFIG_FILE={config}", "NEED=true", "CONFIG_TOOL=true", "OWN=true",
+                 f"MAKE={stand_in}", env={"NONOS_IMAGES": d})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(r.stdout.startswith("The image of your own:\n  image     target/esp, "), r.stdout)
+        self.assertIn(f"  for       the choice in {config}", r.stdout)
+        self.assertTrue(r.stdout.endswith("Next: make run\n"), r.stdout)
+        self.assertTrue(os.path.isfile(os.path.join(d, "target/esp.facts.txt")))
+
+    def test_a_folder_sums_its_files_by_path_so_the_same_files_give_the_same_figure(self):
+        a, b = tree("x/1", "x/2"), tree("x/2", "x/1")
+        self.addCleanup(shutil.rmtree, a)
+        self.addCleanup(shutil.rmtree, b)
+        self.assertEqual(table.digest(a, "x"), table.digest(b, "x"))
+        with open(os.path.join(b, "x/2"), "w") as fh:
+            fh.write("y")
+        self.assertNotEqual(table.digest(a, "x"), table.digest(b, "x"))
 
 
 if __name__ == "__main__":

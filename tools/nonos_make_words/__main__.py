@@ -9,6 +9,7 @@
   typo GOAL GOALS...  the refusal of one, with the nearest word (exit 2)
   choose              what make image builds (FOR=), on standard output
   record KIND [PROF]  write the record of a build that just ended
+  table KIND          the table at the end of a build, and its facts beside the image
   run                 which image make run starts, as the make words of it
   usb                 the file make usb writes: USB_IMG, or the image make run starts
   status              what is built here, and the next step
@@ -17,6 +18,7 @@
 
 import os
 import shlex
+import shutil
 import sys
 import time
 
@@ -24,6 +26,7 @@ from . import OLD, said_by_old, short, typo
 from . import choose as choosing
 from . import images
 from . import steps as stepping
+from . import table
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Goals no ## note names: the start, and the word of make help all.
@@ -149,7 +152,17 @@ def main(argv=None, root=ROOT, env=None):
             print(path)
         elif what == "record" and len(argv) in (2, 3):
             config = env.get("NONOS_CONFIG_FILE", "") if argv[1] == "image" else ""
-            images.record(root, argv[1], argv[2] if len(argv) == 3 else "", images.made_for(argv[1], config), config)
+            images.record(where(root, env), argv[1], argv[2] if len(argv) == 3 else "", images.made_for(argv[1], config),
+                          config, git_root=root)
+        elif what == "table" and len(argv) == 2 and argv[1] in images.BOOTS:
+            config = env.get("NONOS_CONFIG_FILE", "") if argv[1] == "image" else ""
+            try:
+                f = table.facts(where(root, env), argv[1], config, cat_root=root)
+            except StopIteration:
+                print(f"make {env.get('NONOS_WORD') or argv[1]}: no {argv[1]} image is here to describe", file=sys.stderr)
+                return 0
+            table.write(where(root, env), f)
+            sys.stdout.write(table.text(f, width=shutil.get_terminal_size((80, 20)).columns - 2))
         elif what == "run":
             words, said = run_plan(root, env)
             print(said, file=sys.stderr)

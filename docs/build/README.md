@@ -56,7 +56,7 @@ make run
 Not tested in this release.
 
 - `make image` builds the image of the choice `make menu` saved in `.nonos-config`, and without one the Desktop goal of the menu; it says first which it took and why. `FOR=` names another: a goal (`desktop`, `laptop`, `server`, `airgap`, `small`, `everything`), a profile, or a choice saved under a name (`plan`, [`tools/nonos_make_words/choose.py:33`](../../tools/nonos_make_words/choose.py#L33 "plan")). `FOR=everything` is `make full`.
-- `make run` starts the newest image, whichever command built it, and says which image it is, how old, from which commit and signed with which keys (`run_plan`, [`tools/nonos_make_words/__main__.py:54`](../../tools/nonos_make_words/__main__.py#L54 "run_plan")). `make status` says the same of every image here, whether each is up to date with the source, and the next step.
+- `make run` starts the newest image, whichever command built it, and says which image it is, how old, from which commit and signed with which keys (`run_plan`, [`tools/nonos_make_words/__main__.py:60`](../../tools/nonos_make_words/__main__.py#L60 "run_plan")). `make status` says the same of every image here, whether each is up to date with the source, and the next step.
 - Plain `make` opens the menu in a terminal; with no terminal it prints the words and builds nothing.
 
 The unsigned build of the flake, and the development image, are the older way, and still there:

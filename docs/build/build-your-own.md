@@ -87,7 +87,7 @@ make boot-image HEADLESS=1
 
 Not tested in this release.
 
-A choice handed to another checkout gives the same features there, and the same `[IMAGE]` line, but not the same signed bytes: each checkout signs with its own development keys. `make nonos-mk-run-from-config` boots it with no screen and no check ([`mk/top/config.mk:57-58`](../../mk/top/config.mk#L57-L58 "boot-image"), [`mk/20-build.mk:1486-1510`](../../mk/20-build.mk#L1486-L1510 "nonos-mk-run-from-config")).
+A choice handed to another checkout gives the same features there, and the same `[IMAGE]` line, but not the same signed bytes: each checkout signs with its own development keys. `make nonos-mk-run-from-config` boots it with no screen and no check ([`mk/top/config.mk:61-62`](../../mk/top/config.mk#L61-L62 "boot-image"), [`mk/20-build.mk:1486-1510`](../../mk/20-build.mk#L1486-L1510 "nonos-mk-run-from-config")).
 
 The development image takes your machine and the opt-ins:
 

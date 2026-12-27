@@ -35,7 +35,7 @@ FULL_IMAGE = target/dev/tree/target/release/standard-dev/nonos.img
 ## Build: every app and service a person can use, on the development twin of the standard profile, sealed with throwaway keys
 full:
 	@$(SAY_WORD); $(STEPS) full $(call STEP,checks what this machine has,$(NEED) full,make doctor) \
-	$(call STEP,builds and seals every app and service,$(NIX) develop --command python3 tools/nonos-full,make doctor) && $(WORDS) record full
+	$(call STEP,builds and seals every app and service,$(NIX) develop --command python3 tools/nonos-full,make doctor) && $(WORDS) record full && $(WORDS) table full
 
 ## Boot: the image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=)
 boot-full:
