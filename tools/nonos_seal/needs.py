@@ -18,8 +18,9 @@
 first long step: the tools the market phase runs, the market operator key,
 Alpine's indexes the catalogue reads, Kali's when it lists Kali packages,
 and every source recipe's content (nonos_linux_sources.ensure, which tries
-them all). Every one missing is named in one list, so a release does not
-stop hours in at the first, then at the next."""
+them all), and the files of the Qwen tier the stick carries. Every one
+missing is named in one list, so a release does not stop hours in at the
+first, then at the next."""
 
 import os
 import shutil
@@ -52,12 +53,17 @@ def listed(path=PACKAGES) -> list:
 
 
 def missing(market: bool, sources: str = "", package_mirror: str = "", absent_ok: bool = False,
-            which=shutil.which, reach=head, ensure=None, names=None, keeps=None) -> list:
+            which=shutil.which, reach=head, ensure=None, names=None, keeps=None, stick=None) -> list:
     """Every input of the seal's market phase not to be had now, one line
     each, all of them. `market`: the phase signs a catalogue (an operator
     key is wanted, and for a release required). A seal that keeps the committed
     one (market.keeps) signs and fetches nothing of it."""
     out = [f"{t}: not on PATH; the market phase hashes and checks signatures with it" for t in TOOLS if not which(t)]
+    # The Qwen tier the stick carries, read from the checkout when the image is packed.
+    if stick is None:
+        from nonos_qwen_tier import stick as tier
+        stick = lambda: [tier.line(*w) for w in tier.wanting(".")]
+    out += stick()
     if not market:
         return out
     if not os.path.isfile(keys.OPERATOR_SEED):

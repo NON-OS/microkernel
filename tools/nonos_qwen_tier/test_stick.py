@@ -43,5 +43,14 @@ class Stick(unittest.TestCase):
         self.assertIn(need, pins())
 
 
+    def test_the_inputs_nonos_need_names_are_the_files_the_seal_lays(self):
+        from . import stick
+        self.assertEqual(stick.TIER, _read("tools/nonos_seal/media.py", r'^STICK_TIER = "([\w.-]+)"$'))
+        self.assertEqual(stick.FILES, _read("tools/nonos_seal/media.py", r'^MODELS = "([\w./-]+)"$'))
+        files = stick.files()
+        self.assertEqual(len(files), len(pins()[stick.TIER]))
+        for rel, size, digest in files:
+            self.assertTrue(rel.startswith(stick.FILES + "/") and size > 0 and len(digest) == 64, rel)
+
 if __name__ == "__main__":
     unittest.main()

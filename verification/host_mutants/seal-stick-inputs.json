@@ -1,0 +1,123 @@
+[
+ {
+  "name": "seal-does-not-name-the-stick",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target == \"seal\" and f.stick_wanting:",
+  "new": "    if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_need.test_need"
+  ]
+ },
+ {
+  "name": "every-target-names-the-stick",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target == \"seal\" and f.stick_wanting:",
+  "new": "    if f.stick_wanting:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_need.test_need"
+  ]
+ },
+ {
+  "name": "stick-never-gathered",
+  "file": "tools/nonos_need/facts.py",
+  "old": "        stick_wanting=stick_wanting(root, deep),",
+  "new": "        stick_wanting=(),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_need.test_need"
+  ]
+ },
+ {
+  "name": "stick-read-shallow-for-the-seal",
+  "file": "tools/nonos_need/__main__.py",
+  "old": "deep=argv[0] == \"seal\")",
+  "new": "deep=False)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_need.test_need"
+  ]
+ },
+ {
+  "name": "stick-sha256-unread",
+  "file": "tools/nonos_qwen_tier/stick.py",
+  "old": "        there = check(path, size, digest) if deep else",
+  "new": "        there = os.path.isfile(path) if deep else",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_need.test_need"
+  ]
+ },
+ {
+  "name": "stick-size-unread",
+  "file": "tools/nonos_qwen_tier/stick.py",
+  "old": "else os.path.isfile(path) and os.path.getsize(path) == size",
+  "new": "else os.path.isfile(path)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_need.test_need"
+  ]
+ },
+ {
+  "name": "line-without-sha256",
+  "file": "tools/nonos_qwen_tier/stick.py",
+  "old": "bytes, sha256 {digest}: the seal",
+  "new": "bytes: the seal",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_need.test_need"
+  ]
+ },
+ {
+  "name": "seal-inputs-skip-the-stick",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "    out += stick()\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_seal_needs"
+  ]
+ },
+ {
+  "name": "image-fetches-always",
+  "file": "tools/nonos_seal/media.py",
+  "old": "    if stick.wanting(root, STICK_TIER):\n        step.run",
+  "new": "    if True:\n        step.run",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_seal_needs"
+  ]
+ },
+ {
+  "name": "image-never-fetches",
+  "file": "tools/nonos_seal/media.py",
+  "old": "    if stick.wanting(root, STICK_TIER):\n        step.run",
+  "new": "    if False:\n        step.run",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_seal_needs"
+  ]
+ },
+ {
+  "name": "stick-files-elsewhere",
+  "file": "tools/nonos_qwen_tier/stick.py",
+  "old": "FILES = \"target/models/files\"",
+  "new": "FILES = \"target/models\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_qwen_tier.test_stick"
+  ]
+ }
+]
