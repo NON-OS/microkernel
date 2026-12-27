@@ -76,11 +76,36 @@ pub fn spend(state: &mut State) {
         Err(why) => return state.shield_ui.failure = Some(String::from(why)),
     };
     let (kind, word) = if withdraw { (Kind::Withdraw, "withdraw") } else { (Kind::Send, "send") };
+    state.shield_ui.again = None;
     let flow =
         PoolFlow { kind, asset, units, base, receiver, to: to.clone(), ..Default::default() };
     state.shield_ui.flow = flow;
     let (asset, units) = (hex(&asset), format!("{units}"));
     super::job::start(state, OP_POOL_SPEND, &[word, &asset, &units, &to, &own]);
+}
+
+/// Prove again what reverted (pool_again): read the pool, then the same
+/// form, in one press; the reading's end starts the proof (pool_open).
+pub fn again(state: &mut State) {
+    let Some(form) = state.shield_ui.again.take() else { return };
+    state.shield_ui.failure = None;
+    if super::job::start(state, shield_wire::OP_POOL_SYNC, &[]) {
+        state.shield_ui.again_reading = Some(form);
+    }
+}
+
+/// The pool read for a transfer proved again: prove its form.
+pub fn read_again(state: &mut State, form: u8) {
+    if form == SHIELD_REVIEW {
+        let waits =
+            state.shield_ui.pool.as_ref().is_some_and(|v| v.held.iter().any(|h| h.pending > 0));
+        if !waits {
+            state.shield_ui.news = Some(String::from(super::pool_again::NOTHING_WAITS));
+        }
+        return insert(state);
+    }
+    state.shield_ui.screen = form;
+    spend(state);
 }
 
 /// Ask the shield to insert what is pending, the first such asset first.
@@ -92,6 +117,7 @@ pub fn insert(state: &mut State) {
         Err(why) => return state.shield_ui.failure = Some(String::from(why)),
     };
     state.shield_ui.flow = PoolFlow { kind: Kind::Insert, asset, ..Default::default() };
+    state.shield_ui.again = None;
     (state.shield_ui.screen, state.shield_ui.from) = (SHIELD_REVIEW, SHIELD_HOME);
     super::job::start(state, OP_POOL_SPEND, &["insert", &hex(&asset), &own]);
 }
@@ -104,6 +130,7 @@ pub fn proved(state: &mut State, body: &str) {
     match (pool, calls) {
         (Some(_), Ok(calls)) => {
             (state.shield_ui.flow.calls, state.shield_ui.flow.at) = (calls, 0);
+            state.shield_ui.flow.inserted = super::pool_again::inserted_from(body);
             next(state);
         }
         (_, Err(why)) => fail(state, why),

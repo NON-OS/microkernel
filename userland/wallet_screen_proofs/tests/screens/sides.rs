@@ -176,6 +176,7 @@ fn rules() {
     crate::activity_states::activity_presses();
     crate::activity_states::recorded();
     crate::notes_states::queue_words();
+    crate::notes_states::landed_words();
     crate::claim_states::claim_rules();
     crate::private_states::review_rows();
     crate::finish_states::finish_presses();

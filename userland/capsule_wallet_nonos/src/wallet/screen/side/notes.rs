@@ -89,8 +89,11 @@ pub fn notes(state: &State, fb: &mut PaintBuffer) {
     let on = |ok: bool, s: Style| if ok { s } else { Style::Off };
     /* An insert proved and held, its review not on show, is reviewed again. */
     let again = state.shield_ui.screen == SHIELD_REVIEW && super::proving::stalled(state);
-    let (first, ok) =
-        if again { ("Review again", true) } else { ("Insert waiting", idle && pending(state)) };
+    let (first, ok) = match () {
+        _ if again => ("Review again", true),
+        _ if state.shield_ui.again.is_some() => ("Prove again", idle),
+        _ => ("Insert waiting", idle && pending(state)),
+    };
     let buttons = [
         (first, on(ok, Style::Primary), Press::Footer(0)),
         ("Deposit", on(idle, Style::Plain), Press::Go(SHIELD_DEPOSIT)),

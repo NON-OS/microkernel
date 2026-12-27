@@ -80,3 +80,15 @@ fn a_deposit_names_its_calls_and_a_spend_is_refused_without_notes_or_an_account(
     assert!(pool_call(&["0", "0"]).is_err());
     assert!(pool_spend(&["insert", ETH, SENDER]).is_err());
 }
+
+/// An insert says which of this account's payments it puts in the tree
+/// and which it leaves waiting (Session::inserts_own), for the wallet to
+/// say no more than that.
+#[test]
+fn an_insert_tells_what_it_does_for_this_account() {
+    let job = include_str!("pool_spend.rs");
+    let at = job.find("if f.first() == Some(&\"insert\") {").expect("asked for an insert");
+    let put = job.find(".put(\"mine\", &own.0.to_string()).put(\"left\", &own.1.to_string());");
+    assert!(put.is_some_and(|p| p > at), "said for an insert");
+    assert!(job.contains("let own = session.inserts_own();"), "from the session");
+}

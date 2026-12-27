@@ -50,4 +50,7 @@ pub struct PoolFlow {
     pub at: usize,
     /* The call under review: what Confirm signs, byte for byte. */
     pub draft: Option<Draft>,
+    /* An insert's payments of this account put in the tree and left
+     * waiting, as the shield said (pool_again). */
+    pub inserted: Option<(u32, u32)>,
 }
