@@ -52,14 +52,19 @@ def listed(path=PACKAGES) -> list:
 
 
 def missing(market: bool, sources: str = "", package_mirror: str = "", absent_ok: bool = False,
-            which=shutil.which, reach=head, ensure=None, names=None) -> list:
+            which=shutil.which, reach=head, ensure=None, names=None, keeps=None) -> list:
     """Every input of the seal's market phase not to be had now, one line
     each, all of them. `market`: the phase signs a catalogue (an operator
-    key is wanted, and for a release required)."""
+    key is wanted, and for a release required). A seal that keeps the committed
+    one (market.keeps) signs and fetches nothing of it."""
     out = [f"{t}: not on PATH; the market phase hashes and checks signatures with it" for t in TOOLS if not which(t)]
     if not market:
         return out
     if not os.path.isfile(keys.OPERATOR_SEED):
+        if keeps is None:
+            from .market import keeps
+        if keeps():
+            return out
         out.append(f"the market operator seed {keys.OPERATOR_SEED}: the index and model catalogue are signed with it")
     for branch in BRANCHES:
         why = reach(ALPINE.format(branch))

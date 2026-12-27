@@ -13,6 +13,32 @@
   ]
  },
  {
+  "name": "needs-kept-with-the-seed",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "    if not os.path.isfile(keys.OPERATOR_SEED):\n        if keeps is None:",
+  "new": "    if True:\n        if keeps is None:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
+  "name": "needs-kept-catalogues",
+  "file": "tools/nonos_seal/needs.py",
+  "old": "        if keeps():\n            return out\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_seal_needs.py"
+  ]
+ },
+ {
   "name": "needs-alpine-unasked",
   "file": "tools/nonos_seal/needs.py",
   "old": "        if why:\n            out.append(f\"Alpine v3.20 {branch} index: {why}\")",

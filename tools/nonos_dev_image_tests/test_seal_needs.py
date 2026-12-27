@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 from nonos_linux_sources.ensure import Failed  # noqa: E402
-from nonos_seal import keys, needs  # noqa: E402
+from nonos_seal import keys, market, needs  # noqa: E402
 
 
 def fails(*packages):
@@ -62,12 +62,32 @@ class Needs(unittest.TestCase):
         with mock.patch.object(keys, "OPERATOR_SEED", "/no/seed"):
             got = needs.missing(True, "/s", "mirror:80", which=lambda t: None if t == "b3sum" else t,
                                 reach=self.reach(("community", "kali")), names=["kali.nmap"],
-                                ensure=fails("darkfi-drk", "simplex-chat"))
+                                ensure=fails("darkfi-drk", "simplex-chat"), keeps=lambda: False)
         joined = "\n".join(got)
         for said in ("b3sum: not on PATH", "operator seed /no/seed", "Alpine v3.20 community index",
                      "Kali's index", "source content darkfi-drk:", "source content simplex-chat:"):
             self.assertIn(said, joined)
         self.assertEqual(len(got), 6, got)
+
+    def test_a_seal_that_keeps_the_signed_catalogues_needs_no_input_of_theirs(self):
+        with mock.patch.object(keys, "OPERATOR_SEED", "/no/seed"):
+            got = needs.missing(True, "/s", "mirror:80", which=lambda t: t, reach=self.reach(("",)),
+                                names=["kali.nmap"], ensure=fails("darkfi-drk"), keeps=lambda: True)
+        self.assertEqual((got, self.asked), ([], []))
+
+    def test_a_seal_with_the_seed_signs_anew_and_needs_them_all(self):
+        got = needs.missing(True, "/s", "mirror:80", which=lambda t: t, reach=self.reach(), names=[],
+                            ensure=fails("darkfi-drk"), keeps=lambda: True)
+        self.assertEqual(len(got), 1, got)
+
+    def test_the_seal_and_this_judge_keep_by_one_rule(self):
+        with mock.patch.object(market.market_logos, "kept", return_value=True) as kept:
+            self.assertFalse(market.keeps(), "a seal with the seed signs")
+            with mock.patch.object(keys, "OPERATOR_SEED", "/no/seed"):
+                self.assertTrue(market.keeps())
+                self.assertEqual(needs.missing(True, which=lambda t: t, reach=self.reach()), [])
+        kept.assert_called_with(market.INDEX, market.CATALOGUE, keys.OPERATOR_PUB)
+        self.assertIn("if keeps():", (ROOT / "tools/nonos_seal/market.py").read_text())
 
     def test_kali_is_asked_only_when_kali_is_listed(self):
         needs.missing(True, which=lambda t: t, reach=self.reach(), names=["nano"])
