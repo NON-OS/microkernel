@@ -2152,7 +2152,9 @@
   "exclude": [],
   "include": [
    ".cargo",
-   "nonos-ci/arch-reach",
+   "nonos-ci/arch-reach/arch-x86_64-uses.txt",
+   "nonos-ci/arch-reach/capsules.txt",
+   "nonos-ci/arch-reach/cfg-x86_64.txt",
    "nonos-data/trust/capsules",
    "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-data/trust/policy/zk_capsule_policy_root.bin",
