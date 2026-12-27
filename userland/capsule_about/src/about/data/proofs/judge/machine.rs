@@ -68,8 +68,7 @@ fn route_of(f: &Facts) -> Step {
         )
         .worded("Not private"),
         RouteVerdict::NotEstablished(n, s) => {
-            let text =
-                format!("Set to {}, and {}. Nothing leaves by another way.", named(n), why(s));
+            let text = format!("Set to {}, and {}.", named(n), why(s));
             reported(f, step(NotChecked, network(n), &text).worded("Not up"))
         }
         RouteVerdict::Unknown => step(Unread, "", "The chosen route could not be read."),

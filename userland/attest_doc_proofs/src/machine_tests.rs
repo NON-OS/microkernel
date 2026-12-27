@@ -41,6 +41,9 @@ fn a_route_is_proven_only_while_its_transport_says_so() {
     let down = route(RouteVerdict::NotEstablished(Network::Tor, Stale::Old));
     assert_eq!((down.state, down.word), (NotChecked, "Not up"));
     assert!(down.reason.contains(why(Stale::Old)));
+    // The route line covers the default route only, so it claims nothing
+    // about other ways out.
+    assert!(!down.reason.contains("another way"), "{}", down.reason);
 }
 
 #[test]

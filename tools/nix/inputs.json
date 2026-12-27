@@ -17463,6 +17463,7 @@
   "include": [
    ".cargo",
    "VERSION",
+   "nonos-data/market/images",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "userland/app_skeleton/src/clients/vfs/errmsg.rs",
