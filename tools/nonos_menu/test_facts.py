@@ -183,6 +183,8 @@ class Pages(unittest.TestCase):
         n = len(a.goal(GOALS[-1]).on)
         self.assertTrue(lines["Everything"][0].startswith(f"{n} parts. It leaves out {len(s.CAT.group('test'))} tests"), lines)
         self.assertNotIn("last", lines)
+        self.assertIn("Unlike hardened, it starts without Secure Boot or a TPM.", lines["Private laptop"])
+        self.assertTrue(any("no IOMMU" in line for line in lines["Desktop"]), lines["Desktop"])
         self.assertEqual(start.ready(s.app(machine=s.bare())), ("This computer cannot build it yet", True))
 
 

@@ -422,7 +422,7 @@
  {
   "name": "goal-keeps-an-unsigned-loader",
   "file": "tools/nonos_config/goals.py",
-  "old": "loader=\"standard\" if c.loader == \"production\" else c.loader",
+  "old": "loader=\"standard\" if c.loader in (\"production\", \"standard-qemu\") else c.loader",
   "new": "loader=c.loader"
  },
  {
@@ -454,5 +454,17 @@
   "file": "tools/nonos_config/capsules.py",
   "old": " \\\n                and fields.get(\"CAPSULE_ARCH\", \"x86_64\") == \"x86_64\"",
   "new": ""
+ },
+ {
+  "name": "goal-keeps-the-qemu-loader",
+  "file": "tools/nonos_config/goals.py",
+  "old": "c.loader in (\"production\", \"standard-qemu\")",
+  "new": "c.loader == \"production\""
+ },
+ {
+  "name": "unconfined-start-unsaid",
+  "file": "tools/nonos_config/goals.py",
+  "old": "\"nonos-dma-unconfined-posture\" in choice.options)",
+  "new": "False)"
  }
 ]

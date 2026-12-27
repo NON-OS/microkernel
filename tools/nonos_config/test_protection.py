@@ -96,6 +96,25 @@ class Goals(unittest.TestCase):
         self.assertIn("remote login", said["Server"].split(".")[0])
         self.assertIn("remote login", said["Desktop"].split("No ")[1])
 
+    def test_every_goal_starts_on_a_real_machine(self):
+        # standard-qemu is the standard policy by another name; kernel_proofs
+        # (confine_posture/consent_glue_tests.rs) holds the loader to that.
+        made = {g.name: choice_of(g, CAT) for g in GOALS}
+        self.assertEqual(CAT.seed_with("full")[1], "standard-qemu")
+        self.assertEqual({name: c.loader for name, c in made.items()}, {name: "standard" for name in made})
+
+    def test_a_goal_says_what_it_does_not_ask_for(self):
+        laptop = next(g for g in GOALS if g.name == "Private laptop")
+        self.assertEqual(CAT.seed_with(laptop.seeds[0])[1], "production")
+        self.assertEqual(choice_of(laptop, CAT).loader, "standard")
+        self.assertIn("without Secure Boot or a TPM", " ".join(laptop.said))
+        made = {g.name: choice_of(g, CAT) for g in GOALS}
+        said = {name: " ".join(has(c, CAT)) for name, c in made.items()}
+        for name, c in made.items():
+            self.assertEqual("nonos-dma-unconfined-posture" in c.options, "no IOMMU" in said[name], name)
+        self.assertIn("no IOMMU", said["Desktop"])
+        self.assertNotIn("no IOMMU", said["Private laptop"])
+
     def test_everything_names_what_it_leaves_out(self):
         tests, parts = left_out(CAT)
         self.assertTrue(all(CAT.metas[s].group == "test" for s in tests))
