@@ -38,46 +38,10 @@ concurrency:
 jobs:
   # Every proof crate, the static checks, the ABI contracts, the evidence
   # manifest, the attestation attacks and the dark-feature kernel checks:
-  # `nix flake check`, as a contributor runs it, on Linux and on macOS. The
-  # live TPM suites run against swtpm and fail if a live test was skipped.
-  # On macOS one job built for four hours, was cancelled at its limit and
-  # never gave a verdict: the checks there are near ten hours of build on
-  # one machine. As on Linux, shard 0 evaluates everything (`nix flake check
-  # --no-build`) and shows that each check is in exactly one shard, and the
-  # checks build in shards: the clang of cc-test, more than three hours on a
-  # macOS machine, on one alone, the rest near ninety minutes each.
-  flake-check:
-    name: nix flake checks (macos-aarch64, shard ${{ matrix.shard }})
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6]
-    runs-on: macos-latest
-    timeout-minutes: 240
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/nix-setup
-        with:
-          cache: ${{ vars.NONOS_CACHIX }}
-          # Written only by pushes to this repository, never by a pull request
-          # code, so no PR can put a store path into the cache others read.
-          cachix-token: ${{ github.event_name == 'push' && secrets.CACHIX_AUTH_TOKEN || '' }}
-      - name: nix flake check --no-build
-        if: matrix.shard == 0
-        run: nix flake check -L --no-build
-      - name: every check in exactly one shard
-        if: matrix.shard == 0
-        env:
-          SHARDS: 7
-        run: bash nonos-ci/flake-shard.sh aarch64-darwin --cover
-      - name: nix build
-        env:
-          SHARD: ${{ matrix.shard }}
-          SHARDS: 7
-        run: bash nonos-ci/flake-shard.sh aarch64-darwin
-
+  # `nix flake check`, as a contributor runs it. The live TPM suites run
+  # against swtpm and fail if a live test was skipped. The macOS shards,
+  # each near ninety minutes or more, run in long.yml, so a push to main that
+  # follows within the hour does not wait on them.
   # On Linux one job ran past 240 minutes and was cancelled, so main had no
   # verdict at all. Evaluation runs once; the checks build in shards. Round
   # robin over the sorted names put every upstream suite on one shard, past

@@ -21,15 +21,14 @@ flowchart LR
     benchmark --> attestation
 ```
 
-`ci.yml` composes reusable workflows, and its `attestation` job fuses their reports and fails when a blocking one failed (`attestation`, [`.github/workflows/ci.yml:148-153`](../../.github/workflows/ci.yml#L148-L153 "attestation")):
+`ci.yml` composes reusable workflows, and its `attestation` job fuses their reports and fails when a blocking one failed (`attestation`, [`.github/workflows/ci.yml:147-152`](../../.github/workflows/ci.yml#L147-L152 "attestation")):
 
 | job | what it does |
 |---|---|
-| `build` | `nix build .#default` on Linux x86_64, Linux aarch64 and macOS; `make build` inside WSL2 on Windows on a Nix no one configured, and `make check` there reading the project cache, since it builds the derivations the Linux shards of `verify` build; `nix build` inside the devcontainer, reading the project cache, and once a week without it, as a new contributor builds (`devcontainer-fresh.yml`, `.github/workflows/ci-devcontainer.yml`); and the `nonos-verify build` checks (`platforms`, [`.github/workflows/ci-build.yml:42-50`](../../.github/workflows/ci-build.yml#L42-L50 "platforms")) |
+| `build` | `nix build .#default` on Linux x86_64, Linux aarch64 and macOS; `make check` inside WSL2 on Windows, reading the project cache, since it builds the derivations the Linux shards of `verify` build; `nix build` inside the devcontainer, reading the project cache, and once a week without it, as a new contributor builds (`devcontainer-fresh.yml`, `.github/workflows/ci-devcontainer.yml`); and the `nonos-verify build` checks (`platforms`, [`.github/workflows/ci-build.yml:56-64`](../../.github/workflows/ci-build.yml#L56-L64 "platforms")) |
 | `build-aarch64`, `boot-aarch64` | the aarch64 kernel through `make nonos-mk-arm`, checked as a loadable ELF, then booted under QEMU with each serial log held to its expected lines (`.github/workflows/ci-build-aarch64.yml`) |
-| `trust-ledger` | `sha256sum -c MANIFEST.sha256` over the committed [trust set](../overview/glossary-stark-proof.md#trust-set) (`run`, [`.github/workflows/ci.yml:56-65`](../../.github/workflows/ci.yml#L56-L65 "sha256sum")) |
-| `reproducible` | the three-machine comparison of [reproducible-builds.md](reproducible-builds.md) (`reproducible`, [`.github/workflows/ci.yml:111-115`](../../.github/workflows/ci.yml#L111-L115 "reproducible")) |
-| `production-build` | the `nonos-verify build` lane a release tag runs, against the committed trust set; skipped for Dependabot. The platform, Windows and devcontainer builds do not read the trust mode, so they run once, under `build` (`platforms: false`, [`.github/workflows/ci.yml:123-129`](../../.github/workflows/ci.yml#L123-L129 "production")) |
+| `trust-ledger` | `sha256sum -c MANIFEST.sha256` over the committed [trust set](../overview/glossary-stark-proof.md#trust-set) (`run`, [`.github/workflows/ci.yml:68-77`](../../.github/workflows/ci.yml#L68-L77 "sha256sum")) |
+| `production-build` | the `nonos-verify build` lane a release tag runs, against the committed trust set; skipped for Dependabot. The platform, Windows and devcontainer builds do not read the trust mode, so they run once, under `build` (`platforms: false`, [`.github/workflows/ci.yml:122-128`](../../.github/workflows/ci.yml#L122-L128 "production")) |
 | `supply-chain` | the bill of materials and the policy checks of [sbom.md](sbom.md) |
 | `trust-chain` | `nonos-verify trust-chain`: the certificate and manifest of every embedded [capsule](../overview/glossary-boot-root-record.md#capsule) checked against the [trust anchor](../overview/glossary-stark-proof.md#trust-anchor) policy, through `nonos_capsule_sign`, as the kernel checks it at spawn (`nonos_capsule_sign`, `.github/workflows/ci-trust-chain.yml:3-6`) |
 | `adversarial` | `nonos-verify adversarial`: a valid signed capsule tampered with in many ways, each of which must be refused (`adversarial`, `.github/workflows/ci-adversarial.yml:3-7`) |
@@ -37,15 +36,27 @@ flowchart LR
 
 ### verify
 
-`verify.yml` evaluates the whole flake once per host (`nix flake check --no-build`) and builds the checks in shards: seven on macOS, whose first shard also runs the evaluation ([`verify.yml:48-73`](../../.github/workflows/verify.yml#L48-L73 "macos-latest")), and ten on Linux beside the `flake-eval` job ([`verify.yml:82-122`](../../.github/workflows/verify.yml#L82-L122 "SHARDS")). `nonos-ci/flake-shard.sh` hands each check to exactly one shard, and its `--cover` step, in the evaluation job of each host, prints every shard's checks and fails unless each check is in exactly one, longest first by the minutes its build took in CI (`tools/nonos_ci_shards`, the weight files beside it), so the long builds run on different machines. The upstream suites a release capsule copies are each searched by a check of their own, `release-names-<slug>`, for the same reason (`tools/nix/release_names.nix`). On macOS the upstream builds that run programs of an x86_64 Linux build machine on the way are left out, each with its reason beside it (`linuxBuilt`, `tools/nix/release_names.nix`); the Linux shards search them all. Every [proof crate](../overview/glossary-peer-list.md#proof-crate) and static check of [nix-flake.md](nix-flake.md) runs on both. Beside it run the checkers that pin their own toolchains:
+`verify.yml` evaluates the whole flake once per host (`nix flake check --no-build`) and builds the checks in shards: ten on Linux beside the `flake-eval` job ([`verify.yml:82-122`](../../.github/workflows/verify.yml#L82-L122 "SHARDS")). `nonos-ci/flake-shard.sh` hands each check to exactly one shard, and its `--cover` step, in the evaluation job of each host, prints every shard's checks and fails unless each check is in exactly one, longest first by the minutes its build took in CI (`tools/nonos_ci_shards`, the weight files beside it), so the long builds run on different machines. The upstream suites a release capsule copies are each searched by a check of their own, `release-names-<slug>`, for the same reason (`tools/nix/release_names.nix`). On macOS the upstream builds that run programs of an x86_64 Linux build machine on the way are left out, each with its reason beside it (`linuxBuilt`, `tools/nix/release_names.nix`); the Linux shards search them all. The seven macOS shards, whose first also runs the evaluation, run in `long.yml` (below). Every [proof crate](../overview/glossary-peer-list.md#proof-crate) and static check of [nix-flake.md](nix-flake.md) runs on both hosts. Beside it run the checkers that pin their own toolchains:
 
 | job | what it checks |
 |---|---|
 | `kani` | Kani 0.67.0 over `userland/fs_proofs` (`kani`, [`.github/workflows/verify.yml:124-134`](../../.github/workflows/verify.yml#L124-L134 "kani")) |
-| `verus` | the capability theorems in `verification/verus` (`verus`, [`.github/workflows/verify.yml:146-164`](../../.github/workflows/verify.yml#L146-L164 "verus")) |
+| `verus` | the capability theorems in `verification/verus` (`verus`, [`.github/workflows/verify.yml:128-146`](../../.github/workflows/verify.yml#L128-L146 "verus")) |
 | `proof-crates-kani` | Kani over twenty userland crates, the trailer parser and the loader [rollback floor](../overview/glossary-peer-list.md#rollback-floor), one job per crate (`crate`, [`.github/workflows/verify.yml:141-203`](../../.github/workflows/verify.yml#L141-L203 "crate")) |
 | `lean` | the Lean specification theorems (`lean`, [`.github/workflows/verify.yml:205-230`](../../.github/workflows/verify.yml#L205-L230 "lean")) |
-| `extraction` | the Charon and Aeneas extraction, checked for drift, and its refinement theorems; the Lean build of the last run is restored first, and lake rebuilds every module whose source, imports or toolchain changed (`extraction`, [`.github/workflows/verify.yml:247-320`](../../.github/workflows/verify.yml#L247-L320 "extraction")) |
+| `extraction` | the Charon and Aeneas extraction, checked for drift, and its refinement theorems; the Lean build of the last run is restored first, and lake rebuilds every module whose source, imports or toolchain changed (`extraction`, [`.github/workflows/verify.yml:236-294`](../../.github/workflows/verify.yml#L236-L294 "extraction")) |
+
+### long
+
+`long.yml` holds the jobs that run past an hour even when the project cache holds all it can, in a concurrency group of their own, so the runs of `ci.yml` and `verify.yml` on `main` end within the hour and a push that follows does not wait behind them. A run of it on `main` or `develop` is never cancelled; the newest push waiting runs next (`cancel-in-progress`, `.github/workflows/long.yml`).
+
+| job | what it does |
+|---|---|
+| `flake-check-macos` | `nix flake check` on macOS in seven shards, the first of which evaluates the flake and shows each check is in exactly one shard |
+| `reproducible` | the three-machine comparison of [reproducible-builds.md](reproducible-builds.md), its report fused by the job `attestation` of this workflow |
+| `windows-build` | `make build` inside WSL2 on Windows on a Nix no one configured (`.github/workflows/ci-windows.yml`) |
+
+A release and the nightly run still build on Windows and compare the three machines in their own runs.
 
 ### ci-boot-smoke
 

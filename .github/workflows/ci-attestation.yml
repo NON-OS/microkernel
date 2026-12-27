@@ -21,8 +21,11 @@ defaults:
   run:
     shell: bash
 
+# ci.yml and long.yml each fuse their reports in one run; the workflow's name
+# keeps the two from sharing a group, where one would wait on or replace the
+# other.
 concurrency:
-  group: ci-attestation-${{ github.ref }}
+  group: ci-attestation-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

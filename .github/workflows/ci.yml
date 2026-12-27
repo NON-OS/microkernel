@@ -27,6 +27,9 @@ jobs:
   build:
     uses: ./.github/workflows/ci-build.yml
     secrets: inherit
+    # make build inside WSL2 runs past an hour; long.yml runs it.
+    with:
+      windows-build: false
 
   build-aarch64:
     uses: ./.github/workflows/ci-build-aarch64.yml
@@ -105,15 +108,6 @@ jobs:
           fi
           python3 scripts/check_allows.py --since "$base"
 
-  # Same reasoning for the double-build lane: it only ever ran on tags,
-  # so its own defects surfaced as release failures. Scratch mode here;
-  # the release keeps running it in production mode.
-  reproducible:
-    uses: ./.github/workflows/ci-reproducible.yml
-    secrets: inherit
-    with:
-      trust-mode: scratch
-
   # The exact build a release tag runs: no seeds, the committed trust
   # set verified against every rebuilt capsule. Tag-only gates hid every
   # release failure so far; this one runs here first. Only its verify lane
@@ -149,9 +143,10 @@ jobs:
     # Inherit secrets so the job receives CACHIX_AUTH_TOKEN and SIGNING_KEY_BASE64.
     secrets: inherit
 
+  # The reproducibility proof runs in long.yml, which fuses its report there.
   attestation:
-    needs: [build, trust-ledger, docs, lint-switches, reproducible, supply-chain, trust-chain, adversarial, evidence, benchmark]
+    needs: [build, trust-ledger, docs, lint-switches, supply-chain, trust-chain, adversarial, evidence, benchmark]
     if: always()
     uses: ./.github/workflows/ci-attestation.yml
     with:
-      required-modules: build,supply-chain,trust-chain,adversarial,evidence,reproducible
+      required-modules: build,supply-chain,trust-chain,adversarial,evidence

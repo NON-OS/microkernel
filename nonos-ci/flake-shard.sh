@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# One shard of the flake checks of SYSTEM, for verify.yml:
+# One shard of the flake checks of SYSTEM, for verify.yml (Linux) and long.yml (macOS):
 #   SHARD=I SHARDS=N bash nonos-ci/flake-shard.sh SYSTEM
 #   SHARDS=N bash nonos-ci/flake-shard.sh SYSTEM --cover
 # --cover builds nothing: it prints every shard's checks and fails unless
