@@ -146,6 +146,11 @@ class Run:
     def tool(self, name):
         return os.path.join(self.tools, "bin", name)
 
+    def gcroot(self, name):
+        """The link that holds a build until the run ends: nix may collect a
+        path no root holds while a later step still reads it."""
+        return os.path.join(self.scratch, "gcroots", name)
+
 
 def checkout_state(run):
     """What `git status` of the checkout says before anything runs."""
@@ -191,7 +196,7 @@ def version_commit(run):
 
 def host_tools(run):
     """The host tools the seal runs, as the flake builds them (release-day.md, step 7)."""
-    done = run.run("nix", "build", ".#host-tools", "--no-link", "--print-out-paths")
+    done = run.run("nix", "build", ".#host-tools", "--out-link", run.gcroot("host-tools"), "--print-out-paths")
     if done.returncode:
         return failed(f"nix build .#host-tools: {tail(done.stdout)}")
     run.tools = done.stdout.strip().splitlines()[-1]
@@ -243,7 +248,9 @@ def new_anchor(run):
         f.write("\n")
     # The public halves are committed, as an owner who changes a key does
     # before sealing: the trust set and the operator key, which git tracks.
-    for cmd in (("add", "--", TRUST), ("add", "-u", "--", ".keys")):
+    # git refuses `add -u` on a path it tracks nothing under.
+    kept = run.git("ls-files", "--", ".keys").stdout.strip()
+    for cmd in [("add", "--", TRUST)] + ([("add", "-u", "--", ".keys")] if kept else []):
         done = run.git(*cmd)
         if done.returncode:
             return failed(f"git {' '.join(cmd)}: {tail(done.stdout)}")
@@ -389,7 +396,7 @@ def production_check(run):
     """What the production lane of ci-build.yml runs, on the trust set the
     seal wrote: every capsule and Linux program it enrolled proves the bytes
     the flake builds (stale.py --enrolled)."""
-    built = run.run("nix", "build", ".#capsules", "--no-link", "--print-out-paths")
+    built = run.run("nix", "build", ".#capsules", "--out-link", run.gcroot("capsules"), "--print-out-paths")
     if built.returncode:
         return failed(f"nix build .#capsules: {tail(built.stdout)}")
     done = run.run("python3", "-m", "tools.nonos_seal.stale", "--enrolled", "--capsules",
@@ -407,7 +414,7 @@ def floor_check(run):
 
 def sbom(run):
     """The bill of materials of the sealed image (release checklist, sbom)."""
-    built = run.run("nix", "build", f".#{run.profile}", "--no-link", "--print-out-paths")
+    built = run.run("nix", "build", f".#{run.profile}", "--out-link", run.gcroot(run.profile), "--print-out-paths")
     head = run.git("rev-parse", "HEAD")
     if built.returncode:
         return failed(f"nix build .#{run.profile}: {tail(built.stdout)}")
@@ -438,18 +445,18 @@ def bundle(run):
         return failed(f"nonos-verify release: {tail(done.stdout)}")
     for src, dst in (("SHA256SUMS", "BUNDLE-SHA256SUMS"), ("BLAKE3SUMS", "BUNDLE-BLAKE3SUMS")):
         os.replace(os.path.join(rel, src), os.path.join(rel, dst))
-    built = run.run("nix", "build", f".#{run.profile}", "--no-link", "--print-out-paths")
+    built = run.run("nix", "build", f".#{run.profile}", "--out-link", run.gcroot(run.profile), "--print-out-paths")
     tree = built.stdout.strip().splitlines()[-1] if built.returncode == 0 else ""
     for name in ("nonos.cdx.json", "nonos-build.json"):
         if not os.path.isfile(os.path.join(tree, name)):
             return failed(f"no {name} in the build of .#{run.profile}")
         shutil.copyfile(os.path.join(tree, name), os.path.join(rel, name))
     for attr, name in (("verifier-wasm", "verifier.wasm"),):
-        out = run.run("nix", "build", f".#{attr}", "--no-link", "--print-out-paths")
+        out = run.run("nix", "build", f".#{attr}", "--out-link", run.gcroot(attr), "--print-out-paths")
         if out.returncode:
             return failed(f"nix build .#{attr}: {tail(out.stdout)}")
         shutil.copyfile(os.path.join(out.stdout.strip().splitlines()[-1], name), os.path.join(rel, name))
-    web = run.run("nix", "build", ".#proof-verify-web", "--no-link", "--print-out-paths")
+    web = run.run("nix", "build", ".#proof-verify-web", "--out-link", run.gcroot("proof-verify-web"), "--print-out-paths")
     if web.returncode:
         return failed(f"nix build .#proof-verify-web: {tail(web.stdout)}")
     run.run("tar", "--sort=name", "--mtime=@0", "--owner=0", "--group=0", "--numeric-owner", "-C",
