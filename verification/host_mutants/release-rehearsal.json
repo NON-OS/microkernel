@@ -1,0 +1,275 @@
+[
+ {
+  "name": "rehearsal-checkout-change-unseen",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    if done.returncode or done.stdout != run.before:",
+  "new": "    if done.returncode:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-version-uncommitted",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    done = run.run(\"git\", *WHO, \"commit\", \"--quiet\", \"-m\", f\"Release {v}\", \"--\", \"VERSION\")",
+  "new": "    done = run.git(\"status\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-notes-unchecked",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    if not (os.path.isfile(run.at(f\"docs/release/{v}.md\"))",
+  "new": "    if False and not (os.path.isfile(run.at(f\"docs/release/{v}.md\"))",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-resign-not-passed",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "            run.env[\"NONOS_SEAL_RESIGN\"] = resign.group(1)\n",
+  "new": "            run.env[\"NONOS_SEAL_RESIGN\"] = \"\"\n",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-aggregate-unsigned",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "            signed = run.run(run.tool(\"nonos-stark-enroll\"), \"aggregate-root\", \"sign\", *aggregate.groups())",
+  "new": "            signed = run.git(\"status\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-stand-in-unsaid",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "            return (owner if stand_in else ok)(",
+  "new": "            return ok(",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-stop-answered-twice",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "        elif FLOOR_REFUSED in text and \"floor\" not in answered:",
+  "new": "        elif FLOOR_REFUSED in text:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-manifest-unpublished",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "            entry[\"sha256\"] = digest\n",
+  "new": "            pass\n",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-keys-uncommitted",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    done = run.run(\"git\", *WHO, \"commit\", \"--quiet\", \"-m\", \"Trust anchor of the release rehearsal\")",
+  "new": "    done = run.git(\"status\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-dry-run-misses-ignored",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    other = [l for l in missing if \"rollback floor approval\" not in l]",
+  "new": "    other = []",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-ceiling-unwritten",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    write = run.run(\"python3\", \"scripts/check_image_ceiling.py\", \"--write\")",
+  "new": "    write = check",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-goes-on-after-failure",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "        if result.kind == \"failed\" and step in [s for _, s in HOST] + [seal]:",
+  "new": "        if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-clone-left",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    if not keep:\n        shutil.rmtree(run.tree, ignore_errors=True)",
+  "new": "    if False:\n        shutil.rmtree(run.tree, ignore_errors=True)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-keys-not-throwaway",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "{\"NONOS_CI_TRUST_MODE\": \"throwaway\"}",
+  "new": "{}",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-works-in-the-checkout",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    if os.path.commonpath([os.path.abspath(scratch), root]) == root:",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-floor-one-path",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    return [[STAND_IN_FAMILY, boot, stand_in] for boot in BOOTS], True",
+  "new": "    return [[STAND_IN_FAMILY, \"stick\", stand_in]], True",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-pending-after-seal-unseen",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    if done.returncode or pending:\n        return failed(\"; \".join(pending) or tail(done.stdout))",
+  "new": "    if done.returncode:\n        return failed(\"; \".join(pending) or tail(done.stdout))",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "rehearsal-production-check-unread",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    if done.returncode:\n        return failed(tail(done.stdout, 2))",
+  "new": "    if False:\n        return failed(tail(done.stdout, 2))",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ },
+ {
+  "name": "ceiling-write-writes-nothing",
+  "file": "scripts/check_image_ceiling.py",
+  "old": "        Path(ceiling.FILE).write_bytes(want)\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "key-manifest-private",
+  "file": "tools/nonos_seal/keys.py",
+  "old": "    if path in PUBLIC:\n        return False\n",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_dry_run.py"
+  ]
+ },
+ {
+  "name": "rehearsal-removes-a-directory-in-use",
+  "file": "tools/nonos_seal/rehearsal.py",
+  "old": "    if a.scratch and os.path.isdir(scratch) and os.listdir(scratch):",
+  "new": "    if False:",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "tools/nonos_dev_image_tests/test_release_rehearsal.py"
+  ]
+ }
+]
