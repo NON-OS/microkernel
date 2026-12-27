@@ -39,8 +39,14 @@ pub fn outcome(ctx: &mut Context, ev: &InputEvent) -> Option<Outcome> {
             ctx.keyless.key();
             Press::Key(ev.code)
         }
-        INPUT_KIND_BUTTON_DOWN if ev.code == PRIMARY => ctx.spots.at(ev.x, ev.y)?,
-        INPUT_KIND_TOUCH => ctx.spots.at(ev.x, ev.y)?,
+        INPUT_KIND_BUTTON_DOWN if ev.code == PRIMARY => {
+            ctx.keyless.pointer();
+            ctx.spots.at(ev.x, ev.y)?
+        }
+        INPUT_KIND_TOUCH => {
+            ctx.keyless.pointer();
+            ctx.spots.at(ev.x, ev.y)?
+        }
         INPUT_KIND_WHEEL if listed(ctx) => Press::Row(-ev.delta_y.signum()),
         _ => return None,
     };
