@@ -84,6 +84,10 @@ pub mod shell_peer_follow;
 #[cfg(test)]
 mod peer_follow_tests;
 
+// The capsule market, asked afresh on each call to it.
+#[cfg(test)]
+mod market_afresh_tests;
+
 // The window switcher order and run, and where its strip sits.
 #[path = "../../capsule_desktop_shell/src/state/ctx/switch/mod.rs"]
 pub mod shell_switch;

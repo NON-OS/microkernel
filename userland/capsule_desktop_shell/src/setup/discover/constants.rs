@@ -14,11 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::AtomicBool;
-
 pub(super) const COMPOSITOR_SERVICE: &[u8] = b"compositor";
 pub(super) const INPUT_ROUTER_SERVICE: &[u8] = b"input_router";
-pub(super) const MARKET_SERVICE: &[u8] = b"market.index";
 pub(super) const WALLPAPER_SERVICE: &[u8] = b"wallpaper";
 pub(super) const WM_SERVICE: &[u8] = b"wm";
-pub(super) static MARKET_DISABLED: AtomicBool = AtomicBool::new(false);

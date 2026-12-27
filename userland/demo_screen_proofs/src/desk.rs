@@ -62,13 +62,7 @@ pub fn paint_seen<R>(
 ) -> (Desk, R) {
     let words = (w * h) as usize;
     let (mut desk, mut chrome) = (alloc::vec![0u32; words], alloc::vec![0u32; words]);
-    let peers = Peers {
-        compositor_port: 0,
-        input_router_port: 0,
-        wm_port: 0,
-        wallpaper_port: 0,
-        market_port: 0,
-    };
+    let peers = Peers { compositor_port: 0, input_router_port: 0, wm_port: 0, wallpaper_port: 0 };
     let (o, d) = (surface(w, h, &mut chrome), surface(w, h, &mut desk));
     let mut ctx = build_context(&peers, &o, &d, false);
     set(&mut ctx);

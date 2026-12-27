@@ -22,7 +22,6 @@ pub struct Peers {
     pub input_router_port: u32,
     pub wm_port: u32,
     pub wallpaper_port: u32,
-    pub market_port: u32,
 }
 
 pub fn resolve() -> Result<Peers, &'static str> {
@@ -31,6 +30,5 @@ pub fn resolve() -> Result<Peers, &'static str> {
     let input_router_port = discover::require_input_router()?;
     let wm_port = discover::require_wm()?;
     let wallpaper_port = discover::try_wallpaper();
-    let market_port = discover::try_market();
-    Ok(Peers { compositor_port, input_router_port, wm_port, wallpaper_port, market_port })
+    Ok(Peers { compositor_port, input_router_port, wm_port, wallpaper_port })
 }
