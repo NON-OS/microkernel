@@ -1,6 +1,9 @@
 # The one NONOS build. `nix build` builds what this file says; `nix build
-# .#<profile>` builds a profile with the rest of this file unchanged. Every key
-# is optional, and the values below are the defaults.
+# .#<profile>` builds a profile with the rest of this file unchanged. make
+# build, seal, dev-image, full, test-image and twice read it too. make image,
+# make boot-image and make menu read .nonos-config instead, and no key here
+# changes what they build (docs/build/profiles.md). Every key is optional, and
+# the values below are the defaults; a key no reader knows stops the build.
 
 # The kind of image. A profile sets floors: asking it for less fails.
 #   standard   the desktop for real hardware: the drivers of
@@ -66,4 +69,4 @@ media = true   # the sample films
 cpython_tests = false # CPython test suite and its runner, /usr/lib/python314-tests.zip
 std_tests = false # the upstream std suite, /capsules/std_tests.elf; development images only
 wasm_spec = false # the wasm spec tests, wasm and the suite; development images only
-go_std = 1 # the go-std batches of userland/nonos_go/std/batches.txt: 3, "5-10" or [5, 6, 7]; development images only
+go_std = 1 # the go-std batches of userland/nonos_go/std/batches.txt: 3, "5-10" or [5, 6, 7]; more than one needs the nonos-capsule-go-std feature; development images only
