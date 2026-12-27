@@ -23,7 +23,9 @@ mounts or embeds changed since BASE. The checks run side by side, each
 worker in a target directory of its own under target/capsule-check, so the
 core and alloc it builds serve every capsule it takes next. A capsule that
 needs an input only the image build makes is named as unchecked, with that
-input, and never counted as passed. Exit 1 when any capsule fails."""
+input, and never counted as passed; when only a build script wanted it, for
+a release build alone, the capsule is checked again in the debug profile
+and its line says so. Exit 1 when any capsule fails."""
 
 import argparse
 import os
@@ -39,6 +41,14 @@ from tools.nonos_capsule_check import check
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def attempt(root, e, target_dir, timeout, release):
+    """(exit code, output) of the cargo check of `e`."""
+    r = subprocess.run(check.command(root, e, release), cwd=Path(root) / e["dir"],
+                       env=check.environment(target_dir, release), capture_output=True, text=True,
+                       timeout=timeout, check=False)
+    return r.returncode, r.stdout + r.stderr
+
+
 def run(root, entries, jobs, timeout):
     """[(entry, state, detail, seconds)] in the order of `entries`."""
     dirs = queue.Queue()
@@ -51,9 +61,15 @@ def run(root, entries, jobs, timeout):
             return e, "unchecked", lacks, 0.0
         d, start = dirs.get(), time.monotonic()
         try:
-            r = subprocess.run(check.command(root, e), cwd=Path(root) / e["dir"], env=check.environment(d),
-                               capture_output=True, text=True, timeout=timeout, check=False)
-            state, detail = check.verdict(r.returncode, r.stdout + r.stderr)
+            rc, out = attempt(root, e, d, timeout, True)
+            state, detail = check.verdict(rc, out)
+            if check.release_only(rc, out):
+                rc, out = attempt(root, e, d, timeout, False)
+                state, detail = check.verdict(rc, out)
+                if state == "passed":
+                    detail = check.DEBUG
+                elif state == "failed":
+                    detail = f"in the debug profile:\n{detail}"
         except subprocess.TimeoutExpired:
             state, detail = "failed", f"no answer within {timeout} s"
         finally:
@@ -92,7 +108,7 @@ def main(argv=None):
     for e, state, detail, took in results:
         tally[state] += 1
         if state == "passed":
-            print(f"capsule-check: ok   {e['slug']} ({took:.0f} s)")
+            print(f"capsule-check: ok   {e['slug']} ({took:.0f} s{', ' + detail if detail else ''})")
         elif state == "unchecked":
             print(f"capsule-check: unchecked {e['slug']}: needs {detail}, which only the image build makes")
         else:
