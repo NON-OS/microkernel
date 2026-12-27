@@ -20,11 +20,14 @@ reads there, must fail test_targets.py or test_host.py; the unmutated copy must 
 applies exactly once fails too, so none rots into testing nothing."""
 
 import json
+import os
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -47,30 +50,43 @@ def suite(tree: Path) -> int:
         return 1
 
 
+def copy_of(tree: Path) -> Path:
+    for rel in FILES:
+        (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, tree / rel)
+    for rel in TREES:
+        shutil.copytree(ROOT / rel, tree / rel, ignore=shutil.ignore_patterns("__pycache__"))
+    for rel in LINKED:
+        (tree / rel).symlink_to(ROOT / rel, target_is_directory=True)
+    return tree
+
+
+def verdict(m: dict, trees: queue.Queue) -> str:
+    """"stale", "survives" or "killed", in a copy no other mutant uses meanwhile."""
+    tree = trees.get()
+    path = tree / m["file"]
+    text = path.read_text()
+    try:
+        if text.count(m["old"]) != 1:
+            return "stale"
+        path.write_text(text.replace(m["old"], m["new"]))
+        return "survives" if suite(tree) == 0 else "killed"
+    finally:
+        path.write_text(text)
+        trees.put(tree)
+
+
 @unittest.skipUnless(shutil.which("make"), "the targets are read by make")
 class Mutants(unittest.TestCase):
     def test_each_mutant_applies_once_and_the_targets_suite_kills_it(self):
         with tempfile.TemporaryDirectory() as d:
-            tree = Path(d)
-            for rel in FILES:
-                (tree / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ROOT / rel, tree / rel)
-            for rel in TREES:
-                shutil.copytree(ROOT / rel, tree / rel, ignore=shutil.ignore_patterns("__pycache__"))
-            for rel in LINKED:
-                (tree / rel).symlink_to(ROOT / rel, target_is_directory=True)
-            self.assertEqual(suite(tree), 0, "the unmutated copy fails")
-            stale, survivors = [], []
-            for m in MUTANTS:
-                path = tree / m["file"]
-                text = path.read_text()
-                if text.count(m["old"]) != 1:
-                    stale.append(m["name"])
-                    continue
-                path.write_text(text.replace(m["old"], m["new"]))
-                survivors += [m["name"]] if suite(tree) == 0 else []
-                path.write_text(text)
-            self.assertEqual((stale, survivors), ([], []), "(no longer apply once, survive)")
+            trees, wide = queue.Queue(), min(os.cpu_count() or 1, 8)
+            for n in range(wide):
+                trees.put(copy_of(Path(d, str(n))))
+            self.assertEqual(suite(Path(d, "0")), 0, "the unmutated copy fails")
+            with ThreadPoolExecutor(wide) as pool:
+                got = dict(zip((m["name"] for m in MUTANTS), pool.map(lambda m: verdict(m, trees), MUTANTS)))
+            self.assertEqual({n: v for n, v in got.items() if v != "killed"}, {})
 
 
 if __name__ == "__main__":
