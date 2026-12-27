@@ -1,0 +1,101 @@
+[
+ {
+  "name": "about-samples-to-open",
+  "file": "userland/capsule_about/src/about/state.rs",
+  "old": "            proofs: Proofs::new(),\n",
+  "new": "            proofs: { let mut p = Proofs::new(); p.refresh(); p },\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/apps_proofs && cargo test -q --offline about_nav"
+  ]
+ },
+ {
+  "name": "about-sample-reads-nothing",
+  "file": "userland/capsule_about/src/about/state.rs",
+  "old": "        self.proofs.refresh();\n        self.held = own::held_mask();\n",
+  "new": "        self.held = own::held_mask();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/apps_proofs && cargo test -q --offline about_nav"
+  ]
+ },
+ {
+  "name": "about-never-samples",
+  "file": "userland/capsule_about/src/about/app.rs",
+  "old": "        self.state.sample();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline first_frame"
+  ]
+ },
+ {
+  "name": "install-opens-as-read",
+  "file": "userland/capsule_install/src/install/state/new.rs",
+  "old": "            read: false,\n",
+  "new": "            read: true,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/install_screen_proofs && cargo test -q --offline --test screens opening"
+  ]
+ },
+ {
+  "name": "install-unread-said-refused",
+  "file": "userland/capsule_install/src/install/ui/subtitle.rs",
+  "old": "        Screen::Welcome if !state.read => \"Reading this boot.\",\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/install_screen_proofs && cargo test -q --offline --test screens opening"
+  ]
+ },
+ {
+  "name": "install-never-reads",
+  "file": "userland/capsule_install/src/install/app.rs",
+  "old": "        self.state.read_boot();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline first_frame"
+  ]
+ },
+ {
+  "name": "city-decodes-to-open",
+  "file": "userland/capsule_city/src/city/app.rs",
+  "old": "            scene: None,\n",
+  "new": "            scene: Some(Scene::new()),\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline first_frame"
+  ]
+ },
+ {
+  "name": "city-never-decodes-early",
+  "file": "userland/capsule_city/src/city/window.rs",
+  "old": "        let _ = self.scene();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline first_frame"
+  ]
+ },
+ {
+  "name": "mdview-reads-in-first-paint",
+  "file": "userland/capsule_mdview/src/mdview/app.rs",
+  "old": "        let reloaded = self.settled && self.doc.ensure();\n",
+  "new": "        let reloaded = self.doc.ensure();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline first_frame"
+  ]
+ }
+]

@@ -24,6 +24,7 @@ use super::app::{CityApp, LOOK_EVERY_MS};
 use super::mode::Mode;
 use city_scene::people::within_reach;
 use city_scene::street::SQUARE;
+use city_scene::Scene;
 
 impl App for CityApp {
     fn manifest(&self) -> AppManifest {
@@ -38,6 +39,11 @@ impl App for CityApp {
         16
     }
 
+    fn after_first_frame(&mut self) -> bool {
+        let _ = self.scene();
+        false
+    }
+
     fn on_tick(&mut self) -> bool {
         self.now = self.clock.now();
         let due = self.last_look.is_none_or(|t| self.now >= t + LOOK_EVERY_MS);
@@ -45,8 +51,9 @@ impl App for CityApp {
             self.look();
         }
         if self.hud.mode == Mode::Street {
-            self.feet.tick(&self.scene.street, self.now);
-            let near = within_reach(&self.scene.figures, &self.feet.owner);
+            let scene = self.scene.get_or_insert_with(Scene::new);
+            self.feet.tick(&scene.street, self.now);
+            let near = within_reach(&scene.figures, &self.feet.owner);
             self.hud.picked = near.unwrap_or(self.hud.picked);
             (self.hud.near, self.hud.at_hall) = (near.is_some(), self.feet.owner.at() < SQUARE);
         }

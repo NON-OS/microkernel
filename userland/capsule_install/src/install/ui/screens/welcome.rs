@@ -38,6 +38,9 @@ encrypted data volume. Nothing else is touched.";
 
 pub fn paint(state: &State, cv: &mut Canvas) {
     let l = cv.l;
+    if !state.read {
+        return;
+    }
     let Some(image) = &state.image else {
         let why = state.notice.as_deref().unwrap_or("the image is not available");
         let head = "Nothing can be installed from this boot";

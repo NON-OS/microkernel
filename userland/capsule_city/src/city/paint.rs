@@ -78,7 +78,8 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     };
     let mut marks = None;
     if app.hud.mode == Mode::Street {
-        let (scene, owner, size) = (&mut app.scene, &app.feet.owner, (w as usize, h as usize));
+        let scene = app.scene.get_or_insert_with(Scene::new);
+        let (owner, size) = (&app.feet.owner, (w as usize, h as usize));
         marks = Some(street(scene, owner, city, (at, deco), fb.pixels, stride, size));
     } else {
         app.looks.before(app.theme, super::deco::moving(app.still), super::budget::room());
@@ -108,7 +109,8 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     }
     hud::paint(fb, &app.hud, &Stats::of(city), city, &slider, agora, app.now);
     if app.hud.mode == Mode::Street {
-        hud::paint_map(fb, city, &app.scene, &app.feet.owner, app.hud.picked);
+        let scene = app.scene.get_or_insert_with(Scene::new);
+        hud::paint_map(fb, city, scene, &app.feet.owner, app.hud.picked);
     }
 }
 

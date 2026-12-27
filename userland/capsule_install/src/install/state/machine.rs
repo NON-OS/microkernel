@@ -30,6 +30,8 @@ use crate::install::source::{Boot, Image};
 use nonos_blk_client::Disk;
 
 pub struct State {
+    /// Whether this boot has been read (`read_boot`): not yet for the first frame.
+    pub read: bool,
     pub screen: Screen,
     pub disks: Vec<Disk>,
     pub selected: usize,

@@ -215,3 +215,35 @@ fn a_silent_service_after_the_frame_waits_only_after_it() {
     assert_eq!(m.waits, 1, "the subscription, once, and after the frame");
     assert!(m.shown_at.unwrap() < 20);
 }
+
+/// City and MdView, which no host crate can build whole: the art of the
+/// street is decoded, and the page read, only once the first frame is up;
+/// and About and Install hand their reads to the same step.
+#[test]
+fn apps_no_host_crate_builds_leave_their_slow_work_to_after_the_first_frame() {
+    let city = include_str!("../../../capsule_city/src/city/app.rs");
+    let new = &city[city.find("pub fn new() -> CityApp").expect("new")..];
+    let new = &new[..new.find("\n    }\n").expect("end of new")];
+    assert!(!new.contains("Scene::new()"), "the art is not decoded to open");
+    assert!(new.contains("scene: None,"));
+    let window = include_str!("../../../capsule_city/src/city/window.rs");
+    assert!(
+        window.contains("fn after_first_frame(&mut self) -> bool {\n        let _ = self.scene();")
+    );
+    let md = include_str!("../../../capsule_mdview/src/mdview/app.rs");
+    assert!(
+        md.contains("let reloaded = self.settled && self.doc.ensure();"),
+        "no read in the first paint"
+    );
+    assert!(md.contains("fn after_first_frame(&mut self) -> bool {\n        self.settled = true;"));
+    assert!(md.contains("            settled: false,"));
+    // About and Install, whose states a host crate drives: the app hands the
+    // reads to the skeleton's step after the first frame.
+    let about = include_str!("../../../capsule_about/src/about/app.rs");
+    assert!(
+        about.contains("fn after_first_frame(&mut self) -> bool {\n        self.state.sample();")
+    );
+    let install = include_str!("../../../capsule_install/src/install/app.rs");
+    assert!(install
+        .contains("fn after_first_frame(&mut self) -> bool {\n        self.state.read_boot();"));
+}

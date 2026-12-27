@@ -20,7 +20,7 @@
 //! proofs they have read, in the same words the boot log used.
 
 use nonos_libc::boot_attest::{boot_attest, BootAttest};
-use nonos_libc::{mk_attest_policy, attest_status_into, AttestPolicy, AttestStatus, ZK_PATH_ONLY};
+use nonos_libc::{attest_status_into, mk_attest_policy, AttestPolicy, AttestStatus, ZK_PATH_ONLY};
 
 use super::census::{census, Census};
 use super::tpm::Tpm;
@@ -44,6 +44,25 @@ pub struct Boot {
 }
 
 impl Boot {
+    /// Nothing read yet: what the installer holds for its first frame, before
+    /// it asks the kernel and the TPM (State::read_boot).
+    pub fn unread() -> Boot {
+        Boot {
+            available: false,
+            signature_ok: false,
+            secure_boot: false,
+            attested: false,
+            proof: false,
+            path_only: false,
+            kernel_blake3: [0; 32],
+            program_hash: [0; 32],
+            tpm: Tpm::Silent,
+            policy: None,
+            loader: None,
+            capsules: None,
+        }
+    }
+
     pub fn read() -> Boot {
         let mut s = AttestStatus::default();
         let rc = attest_status_into(&mut s);

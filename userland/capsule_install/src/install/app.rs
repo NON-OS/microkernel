@@ -45,6 +45,13 @@ impl App for Install {
         on_event(&mut self.state, event)
     }
 
+    /// The boot, its image and the disk it runs from, read once the first
+    /// frame is up (State::read_boot).
+    fn after_first_frame(&mut self) -> bool {
+        self.state.read_boot();
+        true
+    }
+
     fn paint(&mut self, fb: &mut PaintBuffer) {
         paint(&self.state, fb);
     }

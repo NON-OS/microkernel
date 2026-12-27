@@ -85,6 +85,7 @@ pub fn disks(contents: Contents) -> Vec<Disk> {
 /// The installer on `screen`, with those disks and nothing chosen.
 pub fn state(screen: Screen) -> State {
     State {
+        read: true,
         screen,
         disks: disks(Contents::OtherGpt),
         selected: 0,

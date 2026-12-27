@@ -21,7 +21,6 @@
 use crate::about::section::{Section, SECTIONS};
 use crate::about::sheet::Kind::{Pass, Problem, Text, Value};
 use crate::about::sheet::{open, window, Kind, Row, Sheet};
-use crate::about::state::State;
 use crate::about_data::admission::Admission;
 use crate::about_data::caps::{ADMIN, ALL_CAPS, DEBUG, MASK};
 
@@ -35,7 +34,7 @@ fn found<'a>(sheet: &'a Sheet, label: &str) -> (&'a str, Kind) {
 }
 
 fn section(s: Section) -> Sheet {
-    let mut state = State::new();
+    let mut state = crate::about_nav_tests::window();
     state.select(s);
     open(&state).expect("a section of lines")
 }
@@ -43,7 +42,7 @@ fn section(s: Section) -> Sheet {
 #[test]
 fn every_section_but_the_proofs_is_lines_with_no_empty_one() {
     for s in SECTIONS {
-        let mut state = State::new();
+        let mut state = crate::about_nav_tests::window();
         state.select(s);
         let Some(sheet) = open(&state) else {
             assert!(s == Section::Proofs);
@@ -66,7 +65,7 @@ fn only_an_admission_that_is_a_pass_is_drawn_as_one() {
 
 #[test]
 fn a_kernel_that_is_not_proven_takes_the_pass_away() {
-    let mut state = State::new();
+    let mut state = crate::about_nav_tests::window();
     state.select(Section::Window);
     state.proofs.board = None;
     assert_eq!(found(&open(&state).expect("lines"), "Admission"), ("Not proven", Text));
@@ -101,7 +100,7 @@ fn the_system_says_the_readings_in_words_and_marks_what_is_missing() {
 #[test]
 fn a_boot_whose_disk_is_gone_says_so_under_system() {
     use crate::about::data::dma_words::no_disk;
-    let mut state = State::new();
+    let mut state = crate::about_nav_tests::window();
     state.select(Section::System);
     assert!(rows(&open(&state).expect("lines")).all(|r| r.label != "Boot disk"));
     assert_eq!(no_disk(false), None);
@@ -112,7 +111,7 @@ fn a_boot_whose_disk_is_gone_says_so_under_system() {
 
 #[test]
 fn a_boot_without_dma_protection_says_so_under_system() {
-    let mut state = State::new();
+    let mut state = crate::about_nav_tests::window();
     state.select(Section::System);
     state.dma_warning = Some(b"No DMA protection");
     let sheet = open(&state).expect("lines");

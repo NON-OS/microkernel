@@ -22,6 +22,7 @@ use crate::install::state::{Screen, State};
 pub fn subtitle(state: &State) -> &'static str {
     let boot = &state.boot;
     match state.screen {
+        Screen::Welcome if !state.read => "Reading this boot.",
         Screen::Welcome if state.image.is_none() => "This boot cannot install NØNOS.",
         Screen::Welcome => "Puts the system you are running on a disk here.",
         Screen::Proofs => proofs_subtitle(boot.available, boot.proof, boot.path_only),
