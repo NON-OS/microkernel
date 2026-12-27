@@ -140,8 +140,11 @@ class Sources(unittest.TestCase):
         (w.out / "demo.tar").unlink()
         for f in w.cache.iterdir():
             f.unlink()
-        with mock.patch.object(asset, "make", wrong), self.assertRaises(ValueError):
+        with mock.patch.object(asset, "make", wrong), self.assertRaises(ValueError) as e:
             w.run()
+        gave = pin_of(content(b"\x7fELF wrong"), "demo")
+        self.assertEqual(e.exception.lines, [f"demo: upstream's release did not give the pinned content: it gives "
+                                             f"{gave[0]} ({gave[1]} bytes), the lock pins {w.pin[0]} ({w.pin[1]} bytes)"])
 
     def test_an_asset_recipe_with_a_tool_not_here_is_said_by_the_tool_and_never_made(self):
         w = World(self.d, branch_body=content(b"\x7fELF not it"), recipe={"kind": "source", "package": "demo",

@@ -24,8 +24,8 @@ import sys
 
 from nonos_build_budget.line import Steps
 
-from . import (capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, release_set,
-               signed_root, store_fit, sums, test_region, toolchains, verify)
+from . import (capsules, chain, dev_scope, floor_gate, go_std, go_tests, market, market_inputs, media, needs,
+               release_set, signed_root, store_fit, sums, test_region, toolchains, verify)
 from .enrolled import current_capsules
 from .preflight import Tools, preflight
 from .run import Step, nix_build, nix_json, say
@@ -78,6 +78,10 @@ def seal(steps):
     if path_only:
         os.environ["NONOS_ENROLL_PATHS"] = "1"
         say("  a development image: path-only attestation, no STARK proofs, never a release")
+    # Every input fetched from outside the tree, named at once before the
+    # first long step, so a release does not stop at one after hours.
+    needs.require(needs.missing(True, cfg.get("linux_sources", ""), cfg.get("linux_packages", ""),
+                                absent_ok=capsules.DEVELOPMENT), cfg["release"] and not path_only)
     bundles = toolchains.pack(step, tools, args.toolchain, work)
     phase("[1/6] inputs")
     linux_out = nix_build(step, "linux-userland")

@@ -1,0 +1,95 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""What the seal fetches, judged before its first long step
+(tools/nonos_seal/needs.py): every input missing is named in one list, a
+release stops on it and a development seal goes on; the source contents
+are judged by the run that makes them, every package it could not have
+named; Kali's index is asked for only when Kali packages are listed; and
+the seal asks before it packs a toolchain or builds anything."""
+
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+from nonos_linux_sources.ensure import Failed  # noqa: E402
+from nonos_seal import keys, needs  # noqa: E402
+
+
+def fails(*packages):
+    def ensure(out, absent_ok=False):
+        raise Failed([f"{p}: no cache, content branch or producer gives it; it is built elsewhere" for p in packages])
+    return ensure
+
+
+class Needs(unittest.TestCase):
+    def setUp(self):
+        seed = mock.patch.object(keys, "OPERATOR_SEED", __file__)
+        seed.start()
+        self.addCleanup(seed.stop)
+        self.asked = []
+
+    def reach(self, down=()):
+        def r(url):
+            self.asked.append(url)
+            return "HTTP Error 404: Not Found" if any(d in url for d in down) else None
+        return r
+
+    def test_all_there_is_an_empty_list(self):
+        got = needs.missing(True, "/s", "mirror:80", which=lambda t: "/bin/" + t, reach=self.reach(),
+                            ensure=lambda out, absent_ok=False: [], names=["kali.nmap"])
+        self.assertEqual(got, [])
+        self.assertTrue(any("kali" in u for u in self.asked))
+
+    def test_every_missing_input_is_named_at_once(self):
+        with mock.patch.object(keys, "OPERATOR_SEED", "/no/seed"):
+            got = needs.missing(True, "/s", "mirror:80", which=lambda t: None if t == "b3sum" else t,
+                                reach=self.reach(("community", "kali")), names=["kali.nmap"],
+                                ensure=fails("darkfi-drk", "simplex-chat"))
+        joined = "\n".join(got)
+        for said in ("b3sum: not on PATH", "operator seed /no/seed", "Alpine v3.20 community index",
+                     "Kali's index", "source content darkfi-drk:", "source content simplex-chat:"):
+            self.assertIn(said, joined)
+        self.assertEqual(len(got), 6, got)
+
+    def test_kali_is_asked_only_when_kali_is_listed(self):
+        needs.missing(True, which=lambda t: t, reach=self.reach(), names=["nano"])
+        self.assertFalse(any("kali" in u for u in self.asked))
+
+    def test_no_source_content_is_judged_without_a_mirror(self):
+        got = needs.missing(True, "", "", which=lambda t: t, reach=self.reach(), names=[], ensure=fails("x"))
+        self.assertEqual(got, [])
+
+    def test_a_release_stops_and_a_development_seal_goes_on(self):
+        with self.assertRaises(SystemExit) as stop:
+            needs.require(["a: gone", "b: gone"], release=True)
+        self.assertIn("2 inputs", str(stop.exception))
+        self.assertIn("    a: gone\n    b: gone", str(stop.exception))
+        needs.require(["a: gone"], release=False)
+        needs.require([], release=True)
+
+    def test_the_seal_asks_before_its_first_long_step(self):
+        text = (ROOT / "tools/nonos_seal/__main__.py").read_text()
+        self.assertLess(text.index("needs.require(needs.missing("), text.index("toolchains.pack("))
+        self.assertLess(text.index("needs.require(needs.missing("), text.index('nix_build(step, "linux-userland")'))
+
+
+if __name__ == "__main__":
+    unittest.main()

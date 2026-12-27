@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 from . import asset, cache, store
-from .pins import ROOT, holds, pins, recipes
+from .pins import ROOT, digest_of, holds, pins, recipes
 
 BUILT = ("tools/nonos-darkfi-contents on a machine that builds them, which runs the builds "
          "docs/using/darkfi.md names and puts all four in this cache")
@@ -31,6 +31,14 @@ BUILT = ("tools/nonos-darkfi-contents on a machine that builds them, which runs 
 
 class Absent(ValueError):
     """No cache, content branch or producer here gives a recipe's content."""
+
+
+class Failed(ValueError):
+    """Every package that could not be had, one line each in `lines`."""
+
+    def __init__(self, lines):
+        super().__init__("; ".join(lines))
+        self.lines = lines
 
 
 def say(line: str) -> None:
@@ -64,11 +72,15 @@ def one(recipe: dict, pin: tuple, out: Path, kept: Path, repo: Path, fetched: li
             raise Absent(f"{package}: {', '.join(lack)} not found here, so upstream's release "
                          "cannot be held to its pin; not made")
         with tempfile.TemporaryDirectory() as d:
-            if asset.make(recipe, Path(d)) and holds(Path(d) / f"{package}.tar", package, pin):
+            made = asset.make(recipe, Path(d))
+            if made and holds(Path(d) / f"{package}.tar", package, pin):
                 shutil.copyfile(Path(d) / f"{package}.tar", tar)
                 cache.keep(kept, tar, pin)
                 return "upstream's release"
-        raise Absent(f"{package}: upstream's release did not give the pinned content")
+            gave = digest_of(Path(d), package) if made else None
+        raise Absent(f"{package}: upstream's release did not give the pinned content"
+                     + (f": it gives {gave[0]} ({gave[1]} bytes), the lock pins {pin[0]} ({pin[1]} bytes)"
+                        if gave else ""))
     raise Absent(f"{package}: no cache, no {store.BRANCH} and no producer here gives the pinned "
                      f"content {pin[0]}; it is built by {BUILT}")
 
@@ -97,5 +109,5 @@ def ensure(out: Path, kept: Path = None, repo: Path = ROOT, absent_ok: bool = Fa
         except ValueError as why:
             failed.append(str(why))
     if failed:
-        raise ValueError("; ".join(failed))
+        raise Failed(failed)
     return done
