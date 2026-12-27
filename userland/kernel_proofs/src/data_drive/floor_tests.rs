@@ -18,6 +18,9 @@
 //! read from the pair the loader defines for it, a signed header below it is
 //! refused as a rollback, and a machine without the pair keeps the floor 0.
 
+use super::floor_rule::{kept, known, Read};
+use super::index_rule::names_no_index;
+
 const FLOOR: &str = include_str!("../../../../src/hardware/block_device/data_drive/floor.rs");
 const PASS: &str = include_str!("../../../../src/hardware/block_device/data_drive/pass.rs");
 const LOADER: &str = include_str!("../../../../nonos-bootloader/src/security/tpm_nv/pair.rs");
@@ -50,9 +53,10 @@ fn a_signed_header_below_its_roles_floor_is_refused() {
     let signed = PASS
         .find("Ok((role, serial)) if verify::signed_by_anchor(&block) => {")
         .expect("signed first");
-    let below = PASS.find("if serial < super::floor::floor(role) {").expect("the floor");
+    let known = PASS.find("let Some(floor) = super::floor::floor(role) else {").expect("the floor");
+    let below = PASS.find("if serial < floor {").expect("held to it");
     let refused = PASS.find("refused(b, Refused::Rollback);").expect("a rollback");
-    assert!(signed < below && below < refused);
+    assert!(signed < known && known < below && below < refused);
     assert!(
         PASS.contains("match shape(&block, 0) {"),
         "shape no longer leaves the floor to the role"
@@ -60,13 +64,58 @@ fn a_signed_header_below_its_roles_floor_is_refused() {
 }
 
 #[test]
-fn without_a_pair_the_floor_is_zero_and_it_is_read_once() {
-    assert!(FLOOR.contains("let Some((counter, base)) = pair_of(role) else { return 0 };"));
-    assert!(FLOOR.contains("Err(_) => {") && FLOOR.contains("kept at 0"));
-    assert!(FLOOR.contains("static FLOOR: [Once<u64>; 2]") && FLOOR.contains(".call_once("));
+fn a_floor_the_tpm_gave_is_held_and_kept() {
+    assert_eq!(known(Read::Floor(7)), Some(7));
+    assert!(kept(Read::Floor(7)));
+    assert_eq!(known(Read::Floor(0)), Some(0));
+}
+
+#[test]
+fn a_failed_read_is_no_floor_and_is_read_again() {
+    assert_eq!(known(Read::Failed), None, "a failed read must not stand for floor 0");
+    assert!(!kept(Read::Failed), "a failed read must be asked again on the next pass");
+}
+
+#[test]
+fn a_machine_with_no_tpm_or_no_pair_keeps_floor_zero() {
+    assert_eq!(known(Read::NoTpm), Some(0));
+    assert_eq!(known(Read::NoPair), Some(0));
+    assert!(kept(Read::NoPair));
+    assert!(!kept(Read::NoTpm), "a TPM found later is held to its floor");
+}
+
+#[test]
+fn only_a_handle_code_says_the_tpm_holds_no_index() {
+    for rc in [0x18B, 0x28B, 0x78B] {
+        assert!(names_no_index(rc), "{rc:#x}");
+    }
+    // A parameter, a session, a bare code, a policy failure, a lockout,
+    // and the never-written answer are other answers.
+    for rc in [0x08B, 0x1CB, 0x98B, 0x99D, 0x921, 0x14A, 0, 0x1_018B] {
+        assert!(!names_no_index(rc), "{rc:#x}");
+    }
+}
+
+#[test]
+fn the_drive_floor_reads_through_the_rule_and_waits_while_unknown() {
+    assert!(FLOOR.contains("let Some((counter, base)) = pair_of(role) else { return Some(0) };"));
+    assert!(!FLOOR.contains("call_once"), "a cached first answer would hold an error for the boot");
+    assert!(FLOOR.contains("static FLOOR: [Mutex<Option<u64>>; 2]"));
+    let read = &FLOOR[FLOOR.find("defined_pair_floor(counter, base) {").expect("the read")..];
+    for arm in [
+        "Ok(Some(f)) => Read::Floor(f),",
+        "Ok(None) => Read::NoPair,",
+        "Err(KeyError::Tpm(TpmError::NotPresent)) => Read::NoTpm,",
+        "Err(_) => Read::Failed,",
+    ] {
+        assert!(read.contains(arm), "{arm}");
+    }
+    assert!(read.contains("if kept(read) {\n        *slot.lock() = known(read);"));
+    let d = &READS[READS.find("pub fn defined_pair_floor(").expect("defined_pair_floor")..];
+    assert!(d.contains("Err(KeyError::Refused(rc)) if names_no_index(rc) => return Ok(None),"));
     // Read as the boot floor is: a counter never written is 0, a base
     // missing or above the counter is an error.
-    let f = &READS[READS.find("pub fn pair_floor(").expect("pair_floor")..];
+    let f = &READS[READS.find("fn above_base(").expect("above_base")..];
     assert!(f.contains("return Ok(0);") && f.contains("checked_sub(base)"));
 }
 

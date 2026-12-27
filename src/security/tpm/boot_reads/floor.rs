@@ -25,6 +25,7 @@
 //! TPM 2.0 Part 3, 31.13. A TPM starts a new counter above every counter it
 //! ever held, so the counter alone is no floor: the base makes it one.
 
+use super::index_rule::names_no_index;
 use crate::security::tpm::error::TpmError;
 use crate::security::tpm::machine_key::consts::TPM_ST_SESSIONS;
 use crate::security::tpm::machine_key::run::run;
@@ -72,7 +73,22 @@ pub fn rollback_floor() -> Result<u64, KeyError> {
 /// The data drives' pairs (H-55) are read through this too
 /// (block_device/data_drive/floor.rs).
 pub fn pair_floor(counter_index: u32, base_index: u32) -> Result<u64, KeyError> {
-    let Some(counter) = read(counter_index)? else {
+    above_base(read(counter_index)?, base_index)
+}
+
+/// As `pair_floor`, with `None` for a TPM that holds no index at
+/// `counter_index`: one where the loader could not define the pair.
+pub fn defined_pair_floor(counter_index: u32, base_index: u32) -> Result<Option<u64>, KeyError> {
+    let counter = match read(counter_index) {
+        Err(KeyError::Refused(rc)) if names_no_index(rc) => return Ok(None),
+        other => other?,
+    };
+    above_base(counter, base_index).map(Some)
+}
+
+/// The floor of a counter read as `counter`, against its base.
+fn above_base(counter: Option<u64>, base_index: u32) -> Result<u64, KeyError> {
+    let Some(counter) = counter else {
         return Ok(0);
     };
     let base = read(base_index)?.ok_or(TpmError::InvalidResponse)?;

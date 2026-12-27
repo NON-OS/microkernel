@@ -42,7 +42,10 @@ pub(super) fn pass() {
         // Signed first, then held to the floor of the role (floor.rs, H-55).
         let role = match shape(&block, 0) {
             Ok((role, serial)) if verify::signed_by_anchor(&block) => {
-                if serial < super::floor::floor(role) {
+                let Some(floor) = super::floor::floor(role) else {
+                    continue;
+                };
+                if serial < floor {
                     refused(b, Refused::Rollback);
                     continue;
                 }

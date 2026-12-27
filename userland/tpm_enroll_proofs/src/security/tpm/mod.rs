@@ -22,6 +22,7 @@ pub mod ak;
 #[path = "../../../../../src/security/tpm/boot_reads"]
 pub mod boot_reads {
     pub mod floor;
+    mod index_rule;
     pub mod pcrs;
     pub mod pcrs_round;
     pub use floor::rollback_floor;
@@ -52,8 +53,6 @@ pub(crate) mod live;
 #[cfg(test)]
 mod nonce_refusal_tests;
 #[cfg(test)]
-mod seal_plan_tests;
-#[cfg(test)]
 mod parse_cover_tests;
 #[cfg(test)]
 mod parse_hash_tests;
@@ -69,3 +68,5 @@ mod parse_sign_tests;
 mod parse_tests;
 #[cfg(test)]
 mod parse_util;
+#[cfg(test)]
+mod seal_plan_tests;

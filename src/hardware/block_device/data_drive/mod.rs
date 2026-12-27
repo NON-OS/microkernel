@@ -22,6 +22,7 @@
 //! write can reach one.
 
 mod floor;
+pub(crate) mod floor_rule;
 pub(crate) mod generation;
 pub(crate) mod header_rule;
 mod pass;
