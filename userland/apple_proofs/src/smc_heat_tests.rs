@@ -4,6 +4,7 @@
 //! known, the hottest counts, and no reading says a mark was passed. The
 //! numbers are made up: none has been read from an M5.
 
+use crate::apple::smc_first_read as first_read;
 use crate::apple::smc_heat::{tenths_c, SENSORS};
 use crate::apple::smc_keys::Key;
 use crate::apple::smc_link::Told;
@@ -119,4 +120,32 @@ fn the_kernel_keeps_the_hottest_and_no_mark() {
     m.smc.borrow_mut().dead = true;
     read(&m, &mut link, 180, 400);
     assert_eq!(thermal_watch::latest(400_000), None, "nothing old is kept up");
+}
+
+#[test]
+fn a_boot_says_which_keys_gave_nothing_and_how_warm_the_rest_are() {
+    let said = |m: &Machine| {
+        let mut link = m.wake();
+        run(&mut link, m, 0, 2 * S);
+        let line = |l: Option<first_read::Line>| l.map(|l| l.text().to_owned());
+        (line(first_read::silent(|k| link.got(k))), line(first_read::heat(|k| link.got(k))))
+    };
+    let m = Machine::laptop();
+    let none = "no value from AC-i BSFC CHSC B0TE B0TF B0AT TB0T TCHP TW0P TH0x";
+    assert_eq!(said(&m), (Some(none.into()), None));
+
+    let m = Machine::laptop();
+    warm(&mut m.smc.borrow_mut());
+    m.smc.borrow_mut().set(b"TH0x", &120f32.to_le_bytes());
+    m.smc.borrow_mut().set(b"TW0P", &1f32.to_le_bytes());
+    let (silent, heat) = said(&m);
+    assert_eq!(silent.unwrap(), "no value from AC-i BSFC CHSC B0TE B0TF");
+    assert_eq!(
+        heat.unwrap(),
+        "temperatures in C: B0AT 30.0 TB0T 31.5 TCHP 44.2 TW0P 1.0 TH0x 120.0"
+    );
+
+    assert!(first_read::silent(|_| Some(Value::U8(0))).is_none());
+    let all = first_read::silent(|_| None).unwrap();
+    assert!(all.text().ends_with(" TH0x"), "room for every key: {}", all.text());
 }
