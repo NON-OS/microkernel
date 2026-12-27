@@ -24,22 +24,24 @@ fn a_restart_reads_as_restarting_and_no_code_reads_as_another() {
     assert_eq!(DriverStage::ChipInit.text(), "The card did not finish setting up its radio");
 }
 
-/// A card whose firmware kept stopping is not said to have failed to load:
-/// it loaded, and NONOS gave up restarting it. The driver sends the code
-/// the client reads, once its restarts are spent.
+/// A card whose firmware keeps stopping is not said to have failed to load:
+/// it loaded, and NONOS restarts it after a growing rest without end, so the
+/// driver reports it restarting, never given up. The client still reads the
+/// given-up code a driver may send.
 #[test]
-fn spent_restarts_say_the_firmware_kept_stopping() {
+fn a_firmware_that_keeps_stopping_is_reported_restarting() {
     assert!(DriverStage::from_code(13) == DriverStage::GaveUp);
     assert_eq!(
         DriverStage::GaveUp.text(),
         "The card's firmware kept stopping; restart the computer"
     );
     let view = include_str!("../../../capsule_driver_iwlwifi/src/server/radio/view.rs");
-    assert!(view.contains("const STAGE_GAVE_UP: u8 = 13;"));
-    assert!(view.contains("State::Spent(f) => (STAGE_GAVE_UP,"));
+    assert!(view.contains("const STAGE_RESTARTING: u8 = 9;"));
+    assert!(view.contains("State::Restarting(r) => (STAGE_RESTARTING, r.restarts.tries(), 0),"));
+    assert!(!view.contains("STAGE_GAVE_UP"), "the driver no longer gives up");
     let wait = include_str!("../../../capsule_driver_iwlwifi/src/server/radio/restart_wait.rs");
-    assert!(wait.contains("self.state = State::Spent(why);"));
-    assert!(!wait.contains("State::Down("), "spent restarts are not a bring-up failure");
+    assert!(wait.contains("self.state = State::Restarting(r);"));
+    assert!(!wait.contains("State::Down("), "restarts are not a bring-up failure");
 }
 
 #[test]

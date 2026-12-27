@@ -26,6 +26,9 @@ const SERVICE_INBOX: u64 = 0;
 /// How long the loop waits for a request while a scan runs or a link is up
 /// before it services them again; otherwise it waits for the next request.
 const SCAN_TICK_MS: u64 = 50;
+/// While the firmware rests before a restart, the loop wakes this often to
+/// start it once the rest ends, with no request needed to drive it.
+const RESTART_TICK_MS: u64 = 500;
 
 pub fn run(mut driver: Driver) -> ! {
     // The gen3 radio comes up once, before the first request; on an adapter
@@ -38,7 +41,13 @@ pub fn run(mut driver: Driver) -> ! {
     let mut link = vec![0u8; MAX_RESPONSE];
     loop {
         let mut sender_pid = 0u32;
-        let wait = if radio.scanning() || radio.joined() { SCAN_TICK_MS } else { 0 };
+        let wait = if radio.scanning() || radio.joined() {
+            SCAN_TICK_MS
+        } else if radio.restarting() {
+            RESTART_TICK_MS
+        } else {
+            0
+        };
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender_pid, None);
         // A receive that failed at once sleeps in recv_ready, so the radio
         // tick keeps its pace even if the inbox is gone.

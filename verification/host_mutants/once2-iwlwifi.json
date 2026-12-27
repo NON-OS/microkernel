@@ -1,0 +1,57 @@
+[
+ {
+  "name": "iwl-rests-flat",
+  "file": "userland/capsule_driver_iwlwifi/src/server/radio/restarts.rs",
+  "old": "            RESTS_MS[last].saturating_mul(1 << doubled).min(REST_MAX_MS)",
+  "new": "            RESTS_MS[last]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/iwlwifi_proofs && cargo test -q restart"
+  ]
+ },
+ {
+  "name": "iwl-rests-unbounded",
+  "file": "userland/capsule_driver_iwlwifi/src/server/radio/restarts.rs",
+  "old": "            RESTS_MS[last].saturating_mul(1 << doubled).min(REST_MAX_MS)",
+  "new": "            RESTS_MS[last].saturating_mul(1 << doubled)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/iwlwifi_proofs && cargo test -q restart"
+  ]
+ },
+ {
+  "name": "iwl-not-forgiven",
+  "file": "userland/capsule_driver_iwlwifi/src/server/radio/restarts.rs",
+  "old": "        if self.last_ms.is_some_and(|t| now_ms.saturating_sub(t) >= FORGIVE_MS) {",
+  "new": "        if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/iwlwifi_proofs && cargo test -q restart"
+  ]
+ },
+ {
+  "name": "iwl-first-fail-down",
+  "file": "userland/capsule_driver_iwlwifi/src/server/radio/start.rs",
+  "old": "            radio.wait_to_restart(r, f, now_ms());",
+  "new": "            let _ = (r, f);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/iwlwifi_proofs && cargo test -q restart"
+  ]
+ },
+ {
+  "name": "iwl-loop-sleeps",
+  "file": "userland/capsule_driver_iwlwifi/src/server/runner.rs",
+  "old": "        } else if radio.restarting() {\n            RESTART_TICK_MS",
+  "new": "        } else if radio.restarting() {\n            0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/iwlwifi_proofs && cargo test -q restart"
+  ]
+ }
+]

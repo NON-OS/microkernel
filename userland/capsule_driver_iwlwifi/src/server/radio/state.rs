@@ -39,10 +39,9 @@ pub(super) enum State {
     /// The firmware failed (an error cause, or commands left unanswered); it
     /// boots again at `at_ms`.
     Restarting(Restart),
+    /// The bring-up failed before the card had its memory and firmware laid
+    /// out (no image for it, no DMA): nothing to restart from.
     Down(Failure),
-    /// The firmware kept failing after it came up, until its restarts were
-    /// spent (`Restarts`): down for good, with the last failure.
-    Spent(Failure),
 }
 
 pub struct Radio {
