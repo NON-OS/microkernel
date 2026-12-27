@@ -58,7 +58,7 @@ fn section(algs: &[u8]) -> Vec<u8> {
         s.push(alg);
         s.extend_from_slice(&[i as u8 + 1; 16]);
         s.extend_from_slice(&len.to_be_bytes());
-        s.extend(std::iter::repeat(0x5a).take(len as usize));
+        s.extend(std::iter::repeat_n(0x5a, len as usize));
     }
     s
 }

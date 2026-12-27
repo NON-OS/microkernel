@@ -47,9 +47,11 @@ fn the_receive_batch_probe_is_answered_as_not_served() {
 }
 
 #[test]
-fn a_lease_or_reach_query_under_net_core_s_other_magic_is_never_read_as_ours() {
+fn a_query_of_the_network_under_net_core_s_other_magic_is_never_read_as_ours() {
     assert_eq!(net_core::OP_LEASE_STATUS, OP_MAC_ADDRESS);
-    for op in [net_core::OP_LEASE_STATUS, net_core::OP_REACH] {
+    let asked =
+        [net_core::OP_LEASE_STATUS, net_core::OP_REACH, net_core::OP_WIFI, net_core::OP_SIGN_IN];
+    for op in asked {
         let mut req = vec![0u8; net_core::HDR_LEN];
         req[..4].copy_from_slice(&net_core::MAGIC_NDHC.to_le_bytes());
         req[4..6].copy_from_slice(&net_core::VERSION.to_le_bytes());
