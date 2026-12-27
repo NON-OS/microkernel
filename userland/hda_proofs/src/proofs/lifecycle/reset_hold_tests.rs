@@ -18,38 +18,36 @@
 //! low and keeps reading high. The wait on it is bounded and its timeout
 //! named, and the teardown goes on to the release regardless, last.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use nonos_libc::logged;
 
+use crate::clock::on_poll;
 use crate::constants::{GCTL, GCTL_CRST};
 use crate::controller::reset::RESET_MS;
 use crate::error::{reason, HdaError};
-use crate::model::live;
 use crate::proofs::lifecycle::teardown::running;
 use crate::proofs::lifecycle::teardown_log::{release, teardown};
 
 #[test]
 fn a_controller_held_out_of_reset_is_waited_on_its_bound_named_and_still_let_go() {
     let named = reason(HdaError::ControllerResetTimeout);
-    // The model is a thread; a run in which the driver read CRST low before
-    // the model set it again proves nothing, so it is run again.
-    for _ in 0..20 {
-        let bar = running();
-        let _held = live(&bar, |b| {
-            b.present8(GCTL as usize, b.wrote8(GCTL as usize) | GCTL_CRST as u8);
-            std::thread::yield_now();
-        });
-        let (seen, t) = (logged().len(), Instant::now());
-        let log = teardown(&bar);
-        let took = t.elapsed();
-        if !logged()[seen..].iter().any(|l| l.contains(named)) {
-            continue;
-        }
-        assert!(took >= Duration::from_millis(RESET_MS), "gave up on CRST {took:?} in");
-        assert!(took.as_secs() < 2, "waited on CRST without a bound: {took:?}");
-        release(&log);
-        return;
-    }
-    panic!("in 20 runs the driver never named the reset it could not enter");
+    let bar = running();
+    // CRST is set again at each clock read, the first of which falls between
+    // the driver's write and its first read of the bit.
+    let b = Arc::clone(&bar);
+    let _held = on_poll(move || {
+        b.present8(GCTL as usize, b.wrote8(GCTL as usize) | GCTL_CRST as u8);
+    });
+    let (seen, t) = (logged().len(), Instant::now());
+    let log = teardown(&bar);
+    let took = t.elapsed();
+    assert!(
+        logged()[seen..].iter().any(|l| l.contains(named)),
+        "the reset it could not enter was not named"
+    );
+    assert!(took >= Duration::from_millis(RESET_MS), "gave up on CRST {took:?} in");
+    assert!(took.as_secs() < 2, "waited on CRST without a bound: {took:?}");
+    release(&log);
 }
