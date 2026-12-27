@@ -23,10 +23,10 @@ use std::cell::Cell;
 
 use i2c_transfer_proofs::driver::Driver;
 use i2c_transfer_proofs::protocol::{
-    parse, response, E_BAD_OP, E_INVAL, IPC_PAYLOAD_MAX, OP_ACPI_HID, OP_PROBE, OP_REFUSE_HID,
-    OP_TRANSFER,
+    parse, response, E_BAD_OP, E_INVAL, IPC_PAYLOAD_MAX, OP_ACPI_HID, OP_GPIO_DOORBELL, OP_PROBE,
+    OP_REFUSE_HID, OP_TRANSFER,
 };
-use i2c_transfer_proofs::server::handlers::{acpi_hid, probe, refuse_hid, transfer};
+use i2c_transfer_proofs::server::handlers::{acpi_hid, doorbell, probe, refuse_hid, transfer};
 use i2c_transfer_proofs::server::route::bus_for;
 use nonos_libc::{serve, take_reply, Served};
 
@@ -51,6 +51,7 @@ fn service(buses: &[Driver], req: &[u8], resp: &mut [u8]) -> i64 {
         OP_PROBE => probe::handle(c, pid, &request, body, &mut out),
         OP_ACPI_HID => acpi_hid::handle(c, pid, &request, &mut out),
         OP_REFUSE_HID => refuse_hid::handle(c, pid, &request, body, &mut out),
+        OP_GPIO_DOORBELL => doorbell::handle(c, pid, &request, &mut out),
         _ => {
             let n = response(request.op, request.request_id, E_BAD_OP, &[], &mut out);
             resp[..n].copy_from_slice(&out[..n]);

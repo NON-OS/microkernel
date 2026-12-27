@@ -17,6 +17,7 @@
 //! The touchpad driver from service lookup to posted pointer events.
 
 mod acpi_tests;
+mod amd_gpio_tests;
 mod bind_tests;
 mod bounds_more_tests;
 mod bounds_size_tests;
@@ -42,6 +43,9 @@ mod gesture_multi_tests;
 mod gesture_tests;
 mod gesture_two_tap_tests;
 mod given_back_tests;
+/// The GPIO driver's queue of rings, each kept for the holder of its pin.
+#[path = "../../../capsule_driver_gpio/src/queue.rs"]
+mod gpio_queue;
 mod health_tests;
 mod hostile_desc_tests;
 mod hostile_gen;

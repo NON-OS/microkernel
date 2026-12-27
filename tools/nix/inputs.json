@@ -10379,6 +10379,7 @@
    "userland/app_skeleton/src/input/keys.rs",
    "userland/capsule_driver_apple_hid/src/hid/report.rs",
    "userland/capsule_driver_apple_hid/src/interface.rs",
+   "userland/capsule_driver_gpio/src/queue.rs",
    "userland/capsule_driver_i2c_hid/src/diag.rs",
    "userland/capsule_driver_i2c_hid/src/drive",
    "userland/capsule_driver_i2c_hid/src/hid",
@@ -10430,6 +10431,7 @@
    "userland/libc/src/broker/types/bar.rs",
    "userland/libc/src/broker/types/bus.rs",
    "userland/libc/src/broker/types/device.rs",
+   "userland/nonos_gpio",
    "userland/nonos_i2cmodel",
    "userland/nonos_keymap",
    "userland/policy_proto"

@@ -45,7 +45,7 @@ const UP: [u8; 9] = [1, 0, 0, 0, 0, 0, 0, 0, 0];
 
 /// The AMDI0010 controller as discovery lists it: a platform record, its
 /// clock as the kernel's broker gives an AMD id.
-fn amdi0010() -> Found {
+pub(super) fn amdi0010() -> Found {
     Found {
         device_id: 0x10,
         bar0_size: 0x1000,
