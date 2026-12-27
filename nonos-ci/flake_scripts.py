@@ -48,7 +48,10 @@ def main(names):
     if not lines:
         raise SystemExit("flake_scripts: name a static check")
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        red = [r for r in pool.map(run, lines) if r[1] != 0]
+        ran = list(pool.map(run, lines))
+    # A script a signal ended, as the kernel ends one when memory runs out,
+    # gave no verdict: it runs once more, alone, and that run counts.
+    red = [r for r in (run(r[0]) if r[1] < 0 else r for r in ran) if r[1] != 0]
     for line, code, said in red:
         print(f"::error::python3 {line} exits {code}")
         print("\n".join(said.splitlines()[-12:]))
