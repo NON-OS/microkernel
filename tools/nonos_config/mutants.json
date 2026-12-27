@@ -152,8 +152,8 @@
  {
   "name": "add-from-full",
   "file": "tools/nonos_config/cli.py",
-  "old": "n in (\"--seed\", \"--components\", \"--add\") for n",
-  "new": "n in (\"--seed\", \"--components\") for n"
+  "old": "n in (\"--goal\", \"--seed\", \"--components\", \"--add\") for n",
+  "new": "n in (\"--goal\", \"--seed\", \"--components\") for n"
  },
  {
   "name": "keep-ignored",
@@ -502,5 +502,29 @@
   "file": "tools/nonos_config/catalogue.py",
   "old": "            return full.components(self)\n",
   "new": "            return self.seed(full.BASE)\n"
+  },
+  {
+  "name": "goal-is-full",
+  "file": "tools/nonos_config/cli.py",
+  "old": "                c = self.goal(value)",
+  "new": "                c = of_seed(self.cat, \"full\")"
+ },
+ {
+  "name": "goal-by-case",
+  "file": "tools/nonos_config/cli.py",
+  "old": "g.name.lower() == name.strip().lower()",
+  "new": "g.name == name"
+ },
+ {
+  "name": "goal-unknown-taken",
+  "file": "tools/nonos_config/cli.py",
+  "old": "        if c is None:\n            there",
+  "new": "        if c is None and False:\n            there"
+ },
+ {
+  "name": "undoing-options-unsaid",
+  "file": "tools/nonos_config/choice.py",
+  "old": "    if {\"nonos-agentproof\", \"nonos-dma-unconfined-posture\"} <= choice.options:",
+  "new": "    if {\"nonos-agentproof\"} < choice.options and False:"
  }
 ]

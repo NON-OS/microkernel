@@ -75,7 +75,7 @@ def choice_of(cfg, cat):
         try:
             on |= cat.seed(profile)
         except KeyError:
-            bad.append(f"no such profile: {profile}")
+            bad.append(f"no such profile: {profile}; name one make profiles lists, or choose again with make menu")
     dev = cfg.get("NONOS_DEV_FEATURES", "").split()
     gone = sorted(on & cat.store_only)
     on -= cat.store_only

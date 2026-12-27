@@ -226,6 +226,14 @@ class Files(unittest.TestCase):
             got = goals.choice_of(goals.Goal("x", "", ("server",), alone=alone), CAT)
             self.assertEqual(got.loader, "standard", alone)
 
+    def test_two_options_that_undo_each_other_are_said(self):
+        both = BASE.but(options=frozenset({"nonos-agentproof", "nonos-dma-unconfined-posture"}))
+        said = "Start without an IOMMU does nothing beside Never start without an IOMMU: turn one of them off to say which you mean"
+        self.assertIn(said, notes(both, CAT))
+        self.assertEqual(faults(both, CAT), [], "the gauntlet profile carries both")
+        for one in ("nonos-agentproof", "nonos-dma-unconfined-posture"):
+            self.assertNotIn(said, notes(BASE.but(options=frozenset({one})), CAT), one)
+
     def test_a_feature_by_hand_is_a_name_or_refused(self):
         for bad in ("bad;name", "$(x)", "a b", "-x", "", "a=b", "a/b"):
             c = BASE.but(extra=(bad,))

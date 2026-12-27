@@ -58,6 +58,24 @@ class Starts(Case):
             self.assertEqual(self.run_(*argv)[0], 0, argv)
             self.assertEqual(self.choice().on, on, argv)
 
+    def test_a_goal_starts_as_make_menu_makes_it(self):
+        from nonos_config.goals import GOALS, choice_of
+        for g in GOALS:
+            want = choice_of(g, CAT)
+            if want is None:
+                status, _, err = self.run_("--goal", g.name)
+                self.assertEqual(status, 1, g.name)
+                self.assertIn("no such goal", err)
+                continue
+            self.assertEqual(self.run_("--goal", g.name.upper())[0], 0, g.name)
+            got = self.choice()
+            self.assertEqual((got.on, got.options, got.loader), (want.on, want.options, want.loader), g.name)
+        self.run_("--goal", "Desktop", "--add", "clock")
+        self.assertIn("clock", self.choice().on, "a change after the goal")
+        status, _, err = self.run_("--goal", "Laptop")
+        self.assertEqual(status, 1)
+        self.assertIn("the goals of this tree are Desktop", err)
+
     def test_keep_changes_the_saved_file_and_leaves_the_rest(self):
         self.run_("--seed", "minimal", "--boot-smp", "8", "--rollback", "4")
         self.assertEqual(self.run_("--keep", "--add", "clock")[0], 0)
@@ -105,6 +123,17 @@ class Names(Case):
         self.run_("--seed", "minimal")
         self.assertEqual(self.run_("--import", "-", stdin=text)[0], 0)
         self.assertEqual(self.choice(), want)
+
+    def test_a_choice_handed_to_another_tree_builds_the_same_features(self):
+        self.run_("--goal", "Server", "--remove", "browser", "--boot-smp", "4", "--name", "desk two")
+        text, here = self.run_("--export", "-")[1], self.run_("--print-features")[1]
+        other = tempfile.TemporaryDirectory()
+        self.addCleanup(other.cleanup)
+        mine, self.root = self.root, other.name
+        self.assertEqual(self.run_("--import", "-", stdin=text)[0], 0)
+        self.assertEqual(self.run_("--print-features")[1], here, "the features make image builds")
+        self.assertEqual(self.run_("--export", "-")[1], text, "the same file, byte for byte")
+        self.root = mine
 
     def test_a_bad_file_is_not_imported(self):
         self.run_("--seed", "minimal")
@@ -196,7 +225,7 @@ class Refusals(Case):
 
     def test_each_refusal_says_why_and_writes_nothing(self):
         for argv, said in ((("--add", "clok"), "no such component: clok, did you mean clock?"),
-                           (("--remove", "nope"), "no such component: nope"), (("--remove", "vfs"), "required, so never off: vfs"),
+                           (("--remove", "nope"), "no such component: nope"), (("--remove", "vfs"), "required, so never off: vfs; every image has it, so leave it on"),
                            (("--seed", "qemo"), "no such seed: qemo, did you mean qemu?"), (("--boot-smp", "257"), "from 1 to 256"),
                            (("--boot-gpu", "vga"), "virtio-gpu, gop or bga"), (("--attest", "yes"), "must be 0 or 1"),
                            (("--rollback", "x"), "must be a number"), (("--dev-optin", "x"), "no such development opt-in"),
