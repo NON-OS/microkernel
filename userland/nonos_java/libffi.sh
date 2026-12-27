@@ -17,6 +17,16 @@
 # itself (tools/nonos-native-check objects). Built once: a second run finds
 # lib/libffi.a and checks it again.
 set -euo pipefail
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
+}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 [ $# -ge 1 ] || { echo "usage: libffi.sh OUT [NONOS_MUSL [CACHE]]" >&2; exit 2; }
@@ -34,7 +44,7 @@ if [ ! -f "$OUT/lib/libffi.a" ]; then
 		--disable-shared --enable-static --disable-docs --disable-multi-os-directory \
 		--disable-exec-static-tramp > "$OUT/configure.log" 2>&1 &&
 		make -j2 > "$OUT/make.log" 2>&1 && make install > "$OUT/install.log" 2>&1 ) ||
-		{ tail -30 "$OUT"/*.log >&2; echo "libffi.sh: the build failed" >&2; exit 1; }
+		{ tail -30 "$OUT"/*.log >&2; config_log "$OUT/obj"; echo "libffi.sh: the build failed" >&2; exit 1; }
 fi
 [ -f "$OUT/include/ffi.h" ] || { echo "libffi.sh: no $OUT/include/ffi.h" >&2; exit 1; }
 bash "$ROOT/tools/nonos-native-check" objects x86_64 "$OUT/lib/libffi.a" > "$OUT/check.log" ||

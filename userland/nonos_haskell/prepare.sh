@@ -36,7 +36,17 @@ CACHE="${NONOS_SRC_CACHE:-$ROOT/target/src-cache}"
 pinned() { (cd "$ROOT/tools" && python3 -m nonos_haskell "$ROOT/target/haskell" --cache "$CACHE" "$@"); }
 step() { # LOG COMMAND...
 	local log="$1"; shift
-	"$@" > "$log" 2>&1 || { echo "nonos_haskell: failed: $*" >&2; tail -n 40 "$log" >&2; exit 1; }
+	"$@" > "$log" 2>&1 || { echo "nonos_haskell: failed: $*" >&2; tail -n 40 "$log" >&2; case " $* " in *configure*) config_log . ;; esac; exit 1; }
+}
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
 }
 tool() { command -v "$1" || { echo "nonos_haskell: $1 is not on PATH" >&2; exit 1; }; }
 # The C compiler of the build machine, which links its programs: NONOS_HOST_CC,

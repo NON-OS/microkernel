@@ -15,6 +15,16 @@
 # OUT/host-r-test, with its pack OUT/host-r-test.pack, for test/run.sh
 # to run.
 set -euo pipefail
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
+}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 R1="$(cd "$HERE/.." && pwd)"
 ROOT="$(cd "$R1/../.." && pwd)"
@@ -63,7 +73,7 @@ if [ ! -x "$HR/bin/exec/R" ]; then
 		FLIBS="-L$NONOS_FLANG_RT_HOST -lflang_rt.runtime -lm" \
 		CPPFLAGS="-I$LIBS/include" LDFLAGS="-L$LIBS/lib" \
 		CURL_CONFIG="$LIBS/bin/curl-config" PCRE2_CONFIG="$LIBS/bin/pcre2-config" PKG_CONFIG=false) \
-		> "$OUT/host-configure.log" 2>&1 || { tail -n 30 "$OUT/host-configure.log" >&2; fail "the configure of the host R failed"; }
+		> "$OUT/host-configure.log" 2>&1 || { tail -n 30 "$OUT/host-configure.log" >&2; config_log "$HR"; fail "the configure of the host R failed"; }
 	grep -qx '#define HAVE_PCRE2 1' "$HR/src/include/config.h" || fail "the configure of the host R found no pcre2"
 	(cd "$HR" && nice -n 10 make -j"$JOBS" PKG_BUILT_STAMP="$STAMP" R_GZIPCMD="$(command -v gzip) -n") > "$OUT/host-make.log" 2>&1 ||
 		{ tail -n 30 "$OUT/host-make.log" >&2; fail "the make of the host R failed"; }

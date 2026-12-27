@@ -13,7 +13,7 @@ userland/nonos_ocaml/build.sh target/nonos_ocaml
 
 ## Hello world
 
-OCaml is compiled, and the build makes a hello world itself: `hello.ml`, compiled by the cross `ocamlopt` into `OUT/hello` ([`userland/nonos_ocaml/build.sh:87-88`](../../../userland/nonos_ocaml/build.sh#L87-L88 "ocamlopt.opt")). It uses the standard library, a second domain and an effect handler ([`userland/nonos_ocaml/hello.ml:21-23`](../../../userland/nonos_ocaml/hello.ml#L21-L23 "Domain.spawn")). The smallest program takes the same command:
+OCaml is compiled, and the build makes a hello world itself: `hello.ml`, compiled by the cross `ocamlopt` into `OUT/hello` ([`userland/nonos_ocaml/build.sh:99-100`](../../../userland/nonos_ocaml/build.sh#L99-L100 "ocamlopt.opt")). It uses the standard library, a second domain and an effect handler ([`userland/nonos_ocaml/hello.ml:21-23`](../../../userland/nonos_ocaml/hello.ml#L21-L23 "Domain.spawn")). The smallest program takes the same command:
 
 ```ocaml
 let () = print_endline "hello from NONOS"

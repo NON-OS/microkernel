@@ -14,6 +14,16 @@
 # The build is long: two jobs, niced, and it stops under 12 GB of free disk.
 set -euo pipefail
 
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
+}
+
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 ARCH="${2:-x86_64}"
@@ -76,7 +86,7 @@ BUILD_CC="${NONOS_BUILD_CC:-$(command -v clang)}" BUILD_CXX="${NONOS_BUILD_CXX:-
 ( cd "$B" && bash "$SRC/configure" $(sed -e '/^#/d' -e "s|@BOOT@|$BOOT|g" -e "s|@SYSROOT@|$LIBCXX/sysroot|g" \
 	-e "s|@CC@|$MUSL/nonos-cc|g" -e "s|@CXX@|$LIBCXX/nonos-c++|g" -e "s|@BUILD_CC@|$BUILD_CC|g" \
 	-e "s|@BUILD_CXX@|$BUILD_CXX|g" -e "s|@LIBFFI@|$LIBFFI|g" "$HERE/configure.args") > "$OUT/configure.log" 2>&1 ) ||
-	{ tail -40 "$OUT/configure.log"; exit 1; }
+	{ tail -40 "$OUT/configure.log"; config_log "$B"; exit 1; }
 
 stage() { # NAME TARGET...: one make stage, its output in OUT/NAME.log.
 	local name="$1"

@@ -58,7 +58,8 @@ CC="${MUSL_CC:-clang}"
 CFLAGS="--target=$TRIPLE -fPIC -O2 -fstack-protector-strong -fstack-clash-protection $MARCH"
 ( cd "$SRC" && CC="$CC" AR=llvm-ar RANLIB=llvm-ranlib CFLAGS="$CFLAGS" LDFLAGS="-fuse-ld=lld" ./configure \
 	--prefix="$SYSROOT" --target="$TRIPLE" \
-	--disable-shared --enable-static >"$OUT/configure.log" 2>&1 )
+	--disable-shared --enable-static >"$OUT/configure.log" 2>&1 ) \
+	|| { tail -n 30 "$OUT/configure.log" >&2; exit 1; }
 make -C "$SRC" -j"$(nproc)" lib/libc.a lib/crt1.o lib/crti.o lib/crtn.o >"$OUT/make.log" 2>&1 \
 	|| { tail -40 "$OUT/make.log"; exit 1; }
 rm -rf "$SYSROOT"

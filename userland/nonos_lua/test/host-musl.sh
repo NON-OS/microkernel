@@ -28,7 +28,8 @@ if [ ! -f "$OUT/sysroot/.whole" ] && [ ! -x "$OUT/host-cc" ]; then
 	mkdir -p "$OUT/src"
 	tar -xzf "$TARBALL" -C "$OUT/src" --strip-components=1
 	( cd "$OUT/src" && CC="${MUSL_CC:-clang}" AR=llvm-ar RANLIB=llvm-ranlib CFLAGS="-O2" \
-		./configure --prefix="$OUT/sysroot" --disable-shared --enable-static > "$OUT/configure.log" 2>&1 )
+		./configure --prefix="$OUT/sysroot" --disable-shared --enable-static > "$OUT/configure.log" 2>&1 ) ||
+		{ tail -n 30 "$OUT/configure.log" >&2; exit 1; }
 	make -C "$OUT/src" -j"${JOBS:-2}" install-headers install-libs > "$OUT/make.log" 2>&1 ||
 		{ tail -20 "$OUT/make.log" >&2; exit 1; }
 	: > "$OUT/sysroot/.whole"
