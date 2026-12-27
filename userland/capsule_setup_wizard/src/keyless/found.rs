@@ -17,9 +17,9 @@
 /*
  * The keyboard drivers that run, by the services they serve: the PS/2
  * driver serves its name only once the controller answered its bring-up,
- * and the USB HID driver once the controllers are read. The I2C driver is
- * asked what it holds: a keyboard it drives, or one it found and cannot
- * read, which it stays up to tell.
+ * and the USB HID driver once the controllers are read. Each of the two I2C
+ * drivers is asked what it holds: a keyboard it drives, or one it found and
+ * cannot read, which it stays up to tell.
  */
 
 use alloc::vec::Vec;
@@ -59,11 +59,31 @@ pub fn look() -> Found {
     Found { built_in: up(b"driver.ps2_kbd0"), usb: up(b"driver.usb_hid0"), i2c: ask_i2c() }
 }
 
-/* The I2C driver's health answer, read for its keyboard bits. */
+/* What both I2C drivers hold: each drives one device, so a keyboard may be
+ * the second's, beside the first's touchpad. */
 fn ask_i2c() -> I2cKeyboard {
+    strongest(ask_i2c_one(b"driver.i2c_hid0"), ask_i2c_one(b"driver.i2c_hid1"))
+}
+
+/* The keyboard of the two answers that says most: one driven, else one
+ * found and unread, else none. */
+pub fn strongest(a: I2cKeyboard, b: I2cKeyboard) -> I2cKeyboard {
+    let rank = |k: I2cKeyboard| match k {
+        I2cKeyboard::None => 0,
+        I2cKeyboard::Unread => 1,
+        I2cKeyboard::Driven => 2,
+    };
+    if rank(b) > rank(a) {
+        b
+    } else {
+        a
+    }
+}
+
+/* One I2C driver's health answer, read for its keyboard bits. */
+fn ask_i2c_one(service: &[u8]) -> I2cKeyboard {
     let mut port = 0u32;
-    let named =
-        nonos_libc::slice::service::service_lookup_into(b"driver.i2c_hid0", Some(&mut port), None);
+    let named = nonos_libc::slice::service::service_lookup_into(service, Some(&mut port), None);
     if named < 0 || port == 0 {
         return I2cKeyboard::None;
     }

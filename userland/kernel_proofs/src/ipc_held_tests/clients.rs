@@ -24,7 +24,7 @@ use super::held::endpoint_admits;
 fn each_device_takes_its_service_alone() {
     let cases: [(&str, &[&'static str]); 5] = [
         ("driver.xhci0", &["driver.usb_hid0", "driver.usb_msc0"]),
-        ("driver.i2c_pci0", &["driver.i2c_hid0"]),
+        ("driver.i2c_pci0", &["driver.i2c_hid0", "driver.i2c_hid1"]),
         ("driver.virtio_gpu0", &["compositor"]),
         ("driver.bga0", &["compositor"]),
         ("driver.hda0", &["audio.server"]),

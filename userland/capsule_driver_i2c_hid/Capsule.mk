@@ -12,6 +12,9 @@ CAPSULE_FEATURE          := nonos-capsule-driver-i2c-hid
 CAPSULE_NAMESPACE        := systems.nonos.driver.i2c_hid0
 CAPSULE_SERVICE_ENDPOINT := service:4232:driver.i2c_hid0
 CAPSULE_REPLY_ENDPOINT   := reply:4233:endpoint.4294967319
+# The same image a second time, for a second device on I2C: a keyboard beside
+# the touchpad, each driven by a process that reaches its own device alone.
+CAPSULE_INSTANCE_ENDPOINTS := service:4308:driver.i2c_hid1 reply:4309:endpoint.driver.i2c_hid1.reply
 CAPSULE_REQUIRED_CAPS    := 0x200018
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap().

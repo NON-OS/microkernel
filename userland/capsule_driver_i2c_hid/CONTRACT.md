@@ -20,8 +20,11 @@ code calls those.
 
 The capsule resolves `driver.i2c_pci0` with `MkServiceLookup`, sends bounded IPC
 requests with `MkIpcSend`, receives replies with `MkIpcRecv`, and serves callers
-with `MkIpcRecvFrom` plus `MkIpcSendToPid`. No capsule may send to
-`driver.i2c_hid0`: the kernel holds the endpoint to an empty list
+with `MkIpcRecvFrom` plus `MkIpcSendToPid`. The kernel runs the image twice,
+as `driver.i2c_hid0` and `driver.i2c_hid1`, each instance driving one device so
+a touchpad and an I2C keyboard are each driven by a process that reaches its
+own device alone (`src/userspace/capsule_driver_i2c_hid/second/spawn.rs`). No
+capsule may send to either: the kernel holds each endpoint to an empty list
 (`src/services/registry/held.rs`). The serving loop answers only a non-zero
 sender (`src/server/runner/run.rs`), so at this commit the ops below are
 reachable by nobody; the work of the driver is the input it posts.

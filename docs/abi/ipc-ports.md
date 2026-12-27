@@ -34,7 +34,7 @@ These are the service endpoints declared in `userland/*/Capsule.mk`, each with t
 | [4226](../../userland/capsule_driver_virtio_gpu/Capsule.mk#L15 "service:4226") | `driver.virtio_gpu0` | [4227](../../userland/capsule_driver_virtio_gpu/Capsule.mk#L16 "reply:4227") | `capsule_driver_virtio_gpu` |
 | [4228](../../userland/capsule_driver_iwlwifi/Capsule.mk#L14 "service:4228") | `driver.iwlwifi0` | [4229](../../userland/capsule_driver_iwlwifi/Capsule.mk#L15 "reply:4229") | `capsule_driver_iwlwifi` |
 | [4230](../../userland/capsule_driver_i2c_pci/Capsule.mk#L14 "service:4230") | `driver.i2c_pci0` | [4231](../../userland/capsule_driver_i2c_pci/Capsule.mk#L15 "reply:4231") | `capsule_driver_i2c_pci` |
-| [4232](../../userland/capsule_driver_i2c_hid/Capsule.mk#L12 "service:4232") | `driver.i2c_hid0` | [4233](../../userland/capsule_driver_i2c_hid/Capsule.mk#L13 "reply:4233") | `capsule_driver_i2c_hid` |
+| [4232](../../userland/capsule_driver_i2c_hid/Capsule.mk#L13 "service:4232") | `driver.i2c_hid0` | [4233](../../userland/capsule_driver_i2c_hid/Capsule.mk#L14 "reply:4233") | `capsule_driver_i2c_hid` |
 | [4234](../../userland/capsule_driver_rtl8821ce/Capsule.mk#L15 "service:4234") | `driver.rtl8821ce0` | [4235](../../userland/capsule_driver_rtl8821ce/Capsule.mk#L16 "reply:4235") | `capsule_driver_rtl8821ce` |
 | [4236](../../userland/capsule_driver_gpio/Capsule.mk#L13 "service:4236") | `driver.gpio0` | [4237](../../userland/capsule_driver_gpio/Capsule.mk#L14 "reply:4237") | `capsule_driver_gpio` |
 | [4238](../../userland/capsule_driver_ufs/Capsule.mk#L15 "service:4238") | `driver.ufs0` | [4239](../../userland/capsule_driver_ufs/Capsule.mk#L16 "reply:4239") | `capsule_driver_ufs` |

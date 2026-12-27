@@ -11,7 +11,7 @@ they are checked. What they are is in [I2C-HID touchpads](i2c-hid.md).
   `driver.i2c_pci:` lines never reach the console.
 - `driver.i2c_hid0` holds IPC, Memory and InputSource, and Debug only in a build
   with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`,
-  [`userland/capsule_driver_i2c_hid/Capsule.mk:17-20`](../../../userland/capsule_driver_i2c_hid/Capsule.mk#L17-L20 "CAPSULE_OPTIONAL_CAPS")).
+  [`userland/capsule_driver_i2c_hid/Capsule.mk:21-24`](../../../userland/capsule_driver_i2c_hid/Capsule.mk#L21-L24 "CAPSULE_OPTIONAL_CAPS")).
 - A transfer writes at most 64 bytes and reads at most 1024
   (`TRANSFER_WRITE_MAX`,
   [`userland/capsule_driver_i2c_pci/src/protocol/limits.rs:8-9`](../../../userland/capsule_driver_i2c_pci/src/protocol/limits.rs#L8-L9 "TRANSFER_WRITE_MAX")).

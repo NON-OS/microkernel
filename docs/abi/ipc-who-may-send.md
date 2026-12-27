@@ -24,7 +24,7 @@ On top of the `IPC` capability every IPC call needs, a send passes three gates b
 | `driver.usb_msc0` | the kernel only |
 | `driver.virtio_rng` | the kernel only |
 | `driver.xhci0` | `driver.usb_hid0`, `driver.usb_msc0` |
-| `driver.i2c_pci0` | `driver.i2c_hid0` |
+| `driver.i2c_pci0` | `driver.i2c_hid0`, `driver.i2c_hid1` |
 | `driver.virtio_gpu0` | `compositor` |
 | `driver.hda0` | `audio.server` |
 

@@ -42,10 +42,11 @@ use crate::security::workbench::rule::answer::{self, Route, Step};
 /// group on every key. A driver restarted while a code is shown is a new
 /// process the ask does not know: its keys are dropped, and the ask can
 /// only lapse. It is never resolved again mid-ask.
-pub(super) const KEYBOARDS: [&str; 5] = [
+pub(super) const KEYBOARDS: [&str; 6] = [
     "driver.ps2_kbd0",
     "driver.usb_hid0",
     "driver.i2c_hid0",
+    "driver.i2c_hid1",
     "driver.spi_hid0",
     "driver.virtio_input0",
 ];

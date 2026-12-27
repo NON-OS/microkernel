@@ -15,9 +15,10 @@ grants, routes IPC, and revokes all grants on capsule exit.
 
 ## The client and its reach
 
-Only `driver.i2c_hid0` may send to `driver.i2c_pci0`: the kernel holds the
-endpoint to it (`src/services/registry/held.rs`), by name and by pid. Even that
-client reaches only the devices setup put in reach: `OP_TRANSFER` and `OP_PROBE`
+Only `driver.i2c_hid0` and `driver.i2c_hid1`, two instances of the HID driver,
+one per device, may send to `driver.i2c_pci0`: the kernel holds the endpoint to
+them (`src/services/registry/held.rs`), by name and by pid. Even those clients
+reach only the devices setup put in reach: `OP_TRANSFER` and `OP_PROBE`
 to any other address are refused with `E_INVAL` before the bus
 (`src/transaction/types/reach.rs`). With nothing declared, nothing is in reach.
 

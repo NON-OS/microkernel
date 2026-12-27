@@ -63,6 +63,13 @@ fn spawn_i2c_hid() {
         c::spawn_driver_i2c_hid_capsule,
         c::shared_state,
     );
+    // A second instance, for a second device: a keyboard beside the touchpad.
+    super::super::boot::capsule(
+        "DRIVER-I2C-HID1",
+        "driver_i2c_hid1",
+        c::spawn_driver_i2c_hid_second_capsule,
+        c::second_state,
+    );
 }
 
 #[cfg(all(

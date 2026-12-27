@@ -6,13 +6,19 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-//! The I2C HID input driver capsule, service `driver.i2c_hid0`: its baked
-//! artifacts, the spawn entry and its lifecycle state.
+//! The I2C HID input driver capsule, services `driver.i2c_hid0` and
+//! `driver.i2c_hid1`: its baked artifacts, the spawn entries and their
+//! lifecycle states.
 
 mod embed;
+/// The second instance, `driver.i2c_hid1`.
+mod second {
+    pub(super) mod spawn;
+}
 mod spawn;
 mod state;
 
 pub use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
+pub use second::spawn::{second_state, spawn_driver_i2c_hid_second_capsule};
 pub use spawn::spawn_driver_i2c_hid_capsule;
 pub use state::shared_state;
