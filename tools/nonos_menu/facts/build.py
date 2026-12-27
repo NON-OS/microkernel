@@ -52,6 +52,7 @@ ELSEWHERE = {"menu": "this menu", "help": "the list this menu is checked against
              "release": "the word for seal, which no menu starts",
              "run": "the word that starts the newest image; this menu starts each image by its own target",
              "status": "what is built here, which the Build page says itself",
+             "inspect": "the code of one named program, which this menu opens from the program itself",
              "all": "a word of make help all, which lists the targets"}
 SAVES = ("image", "boot-image")     # these read the saved choice
 # These read the machine of the saved choice (its NONOS_BOOT_* fields, Makefile).

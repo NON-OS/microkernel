@@ -58,6 +58,8 @@ class Facts:
     selinux: bool = False           # SELinux refuses, not only reports
     windows_files: bool = False     # the checkout is on a Windows drive, seen from WSL2
     space_in_path: bool = False
+    objdump: bool = True            # the llvm-objdump of the pinned toolchain runs
+    toolchain: str = ""             # the toolchain rust-toolchain.toml pins
 
 
 def found(command):
@@ -135,12 +137,24 @@ def clean_tree(root):
     return r.returncode == 0 and not r.stdout.strip()
 
 
+def objdump(root):
+    """(whether the llvm-objdump make inspect reads programs with is there, the
+    toolchain it comes with), as tools/nonos_inspect/disasm.py finds it."""
+    from nonos_inspect import disasm
+    try:
+        disasm.find(root)
+    except disasm.Missing:
+        return False, disasm.channel(root) or ""
+    return True, disasm.channel(root) or ""
+
+
 def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
     """The facts of this machine and the checkout at `root`; `nix` is the
     command make runs for nix (NIX)."""
     git = shutil.which("git") is not None
     checkout = git and in_checkout(root)
     wsl = in_wsl()
+    has_objdump, toolchain = objdump(root)
     there = lambda rel: os.path.exists(os.path.join(root, rel))
     return Facts(
         nix=found(nix),
@@ -168,4 +182,6 @@ def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
         selinux=enforcing(),
         windows_files=wsl and os.path.abspath(root).startswith("/mnt/"),
         space_in_path=any(c.isspace() for c in os.path.abspath(root)),
+        objdump=has_objdump,
+        toolchain=toolchain,
     )

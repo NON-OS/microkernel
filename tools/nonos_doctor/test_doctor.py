@@ -15,7 +15,7 @@ import unittest
 from dataclasses import replace
 
 from nonos_doctor import FLAKE, SHOWN, judge, machine_lines, port_free, status, text
-from nonos_need import TARGETS, Facts
+from nonos_need import NO_NIX, TARGETS, Facts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GOOD = Facts(nix=True, git=True, kvm=True, free_gb=500, clean=True, config=True, full_image=True, test_image=True)
@@ -84,7 +84,7 @@ class Targets(unittest.TestCase):
     def test_a_flake_nix_cannot_read_stops_all_but_the_stick(self):
         rep = self.rep(GOOD, flake=False)
         for t in TARGETS:
-            self.assertEqual(rep["targets"][t]["lacks"], [] if t == "usb" else [FLAKE], t)
+            self.assertEqual(rep["targets"][t]["lacks"], [] if t in NO_NIX else [FLAKE], t)
         self.assertNotIn(FLAKE, judge("build", replace(GOOD, nix=False), False)["lacks"], "no nix is said once")
 
     def test_the_text_has_a_line_a_target_and_what_to_do(self):

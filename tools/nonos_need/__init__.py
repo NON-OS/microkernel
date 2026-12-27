@@ -49,7 +49,10 @@ BUILDS = {"build": BUILD_FREE_GB, "check": CHECK_FREE_GB, "image": BUILD_FREE_GB
           "full": BUILD_FREE_GB, "test-image": BUILD_FREE_GB, "twice": BUILD_FREE_GB, "selftest": BUILD_FREE_GB,
           "seal": BUILD_FREE_GB}
 BOOTS = ("boot", "dev-boot", "boot-full", "boot-image", "test-rows")
-TARGETS = (*BUILDS, *BOOTS, "gate", "usb")
+TARGETS = (*BUILDS, *BOOTS, "gate", "usb", "inspect")
+# What runs without the flake: the copy of an image to a stick, and the read
+# of a program built already.
+NO_NIX = ("usb", "inspect")
 
 NIX = (f"nix: every build runs in the flake; install Nix ({ADDRESS}), "
        "open a new terminal and see docs/build/README.md")
@@ -128,7 +131,7 @@ def wants(target, f, config_name=".nonos-config", kvm_dev="/dev/kvm", min_free_g
     machine, first, notes = [], [], []
     if f.host not in HOSTS:
         machine.append(f"a host NONOS builds on: this is {f.host}, not one of {', '.join(HOSTS)}")
-    if not f.nix and target != "usb":
+    if not f.nix and target not in NO_NIX:
         machine.append(NIX)
     if target in BUILDS:
         machine += machine_lacks(target, f, least_gb)
@@ -141,6 +144,10 @@ def wants(target, f, config_name=".nonos-config", kvm_dev="/dev/kvm", min_free_g
         notes += boot_notes(target, f, kvm_dev)
     if target == "usb" and (f.wsl or f.container):
         machine.append("a USB disk: WSL2 and containers see none, so write the image from Linux or macOS itself")
+    if target == "inspect" and not f.objdump:
+        pin = f" --toolchain {f.toolchain}" if f.toolchain else ""
+        machine.append(f"llvm-objdump of the pinned toolchain: make inspect reads the program with it; "
+                       f"rustup component add llvm-tools-preview{pin} installs it")
     if target == "gate":
         if not virtualized(f):
             machine.append(f"{kvm_dev} (readable and writable) on an x86_64 machine: the gate boots under KVM; run it on a KVM host")

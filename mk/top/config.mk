@@ -9,6 +9,16 @@
 menu:
 	@$(HOST_PY) tools/nonos-menu $(if $(PLAIN),--plain)
 
+# The code of one built program, as the listing page of make menu shows it
+# (tools/nonos_scope), read with the llvm-objdump of the pinned toolchain.
+SCOPE ?= cd tools && NIX='$(NIX)' sh nonos-python -m nonos_scope
+
+## Tools: the code of one built program, its functions and each kernel call with the right it needs (PROGRAM=name)
+inspect:
+	@if [ -z '$(PROGRAM)' ]; then echo "make inspect: name the program, as PROGRAM=terminal; make menu shows them all" >&2; exit 2; fi
+	@$(NEED) inspect
+	@$(SCOPE) listing '$(PROGRAM)'
+
 # The device make gate needs and the gate it runs; tests point these, and
 # NONOS_CONFIG_FILE (the Makefile's), elsewhere to see each target refuse
 # or hand over without a build, a boot or a gate.
