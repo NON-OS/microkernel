@@ -1058,7 +1058,7 @@ if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0x200018' userland/capsule_driver_i2c_
    ! grep -qE '^pub fn probe_addr\($' userland/capsule_driver_i2c_hid/src/hid/probe/direct.rs ||
    ! grep -qE '^[^/]*query_acpi_hid\(port\)' userland/capsule_driver_i2c_hid/src/setup/run.rs ||
    ! grep -qE '^[^/]*probe_addr\(port, addr, reg, ' userland/capsule_driver_i2c_hid/src/setup/run.rs ||
-   ! grep -qE '^    if !state\.found\(\) && !state\.done && state\.probe_window\.expired\(\) \{$' userland/capsule_driver_i2c_hid/src/setup/run.rs ||
+   ! grep -qE '^        let rest = reprobe_rest_ms\(now_ms\.saturating_sub\(state\.probe_since_ms\)\);$' userland/capsule_driver_i2c_hid/src/drive/pass.rs ||
    grep -rqE '^[^/]*(CANDIDATE_ADDRS|fn probe_bus)' userland/capsule_driver_i2c_hid/src ||
    [ "$(ls userland/capsule_driver_i2c_hid/src/hid/probe | tr '\n' ' ')" != "direct.rs mod.rs read_at.rs " ] ||
    [ "$(grep -rlE '^[^/]*read_descriptor_at\(' userland/capsule_driver_i2c_hid/src | sort | tr '\n' ' ')" != "userland/capsule_driver_i2c_hid/src/hid/probe/direct.rs userland/capsule_driver_i2c_hid/src/hid/probe/read_at.rs " ] ||
