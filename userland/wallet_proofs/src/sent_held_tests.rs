@@ -45,15 +45,32 @@ fn settled_payments_are_trimmed_and_waiting_ones_never() {
 }
 
 #[test]
-fn a_broadcast_that_broke_off_holds_the_next_until_settled_or_late() {
+fn a_broadcast_that_broke_off_holds_the_next_until_settled() {
     let mut l = Ledger::default();
     let mut s = sent(MAINNET, 4, 1);
     s.word = Word::Unknown;
     l.record(s);
-    assert!(l.unknown_waiting(MAINNET, &ME, 2_000, 600_000));
+    assert!(l.unsure_waiting(MAINNET, &ME));
     /* Kept across a switch: back on mainnet it still holds. */
-    assert!(!l.unknown_waiting(SEPOLIA, &ME, 2_000, 600_000));
-    assert!(!l.unknown_waiting(MAINNET, &ME, 1_000 + 600_000, 600_000));
+    assert!(!l.unsure_waiting(SEPOLIA, &ME));
+    /* Late and unseen it may still be in a node: it holds until settled. */
+    assert_eq!(l.judge(&[1; 32], reading(None, 100, 4, 5), 1_000 + 600_000), None);
+    assert!(l.unsure_waiting(MAINNET, &ME), "no time alone releases it");
     l.judge(&[1; 32], reading(Some((100, true)), 100, 5, 5), 2_000);
-    assert!(!l.unknown_waiting(MAINNET, &ME, 2_000, 600_000), "in a block, it landed");
+    assert!(!l.unsure_waiting(MAINNET, &ME), "in a block, it landed");
+    /* Two hosts, late, see no block and no node with it: it never went. */
+    let mut gone = Ledger::default();
+    gone.record(Sent { word: Word::Unknown, ..sent(MAINNET, 4, 1) });
+    let late = 1_000 + DROP_MS;
+    gone.judge(&[1; 32], reading(None, 100, 4, 4), late);
+    gone.judge(&[1; 32], second(reading(None, 100, 4, 4)), late);
+    assert!(!gone.unsure_waiting(MAINNET, &ME), "dropped, its nonce is free");
+    assert_eq!(gone.next_nonce(MAINNET, &ME, 4), Some(4), "no gap behind it");
+    /* A sent one that the node took does not hold a payment here. */
+    let mut taken = Ledger::default();
+    taken.record(sent(MAINNET, 4, 1));
+    assert!(!taken.unsure_waiting(MAINNET, &ME));
+    /* Every new signature of the account is held by it (send/confirm_hold.rs). */
+    let hold = include_str!("../../capsule_wallet_nonos/src/wallet/send/confirm_hold.rs");
+    assert!(hold.contains("    if state.broadcast.sent.unsure_waiting(chain, me) {"));
 }

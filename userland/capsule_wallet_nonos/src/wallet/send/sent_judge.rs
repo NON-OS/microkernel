@@ -50,16 +50,13 @@ impl Ledger {
         })
     }
 
-    /// Whether a broadcast that broke off, on this network and account, may
-    /// still land: one sent under `hold_ms` ago that no reading has settled.
-    /// A new transaction waits for it, so none is built behind a nonce that
-    /// may never be used.
-    pub fn unknown_waiting(&self, chain: u64, from: &[u8; 20], now: i64, hold_ms: i64) -> bool {
-        self.of(chain, from).any(|s| {
-            s.word != Word::Taken
-                && s.fate == Fate::Waiting
-                && now.saturating_sub(s.at_ms) < hold_ms
-        })
+    /// Whether a broadcast that broke off, on this network and account, is
+    /// still waiting: no receipt yet, and no two readings said it never went
+    /// or that another took its nonce. However long that takes, a new
+    /// transaction waits for it: built on the next nonce it would be paid
+    /// as well if the first went, or wait behind a gap if it did not.
+    pub fn unsure_waiting(&self, chain: u64, from: &[u8; 20]) -> bool {
+        self.of(chain, from).any(|s| s.word != Word::Taken && s.fate == Fate::Waiting)
     }
 
     /// The host whose reading alone says a payment waiting on this network

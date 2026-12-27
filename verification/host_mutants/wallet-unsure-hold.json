@@ -1,0 +1,26 @@
+[
+ {
+  "name": "wallet-unsure-broke-off-not-held",
+  "file": "userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs",
+  "old": "        self.of(chain, from).any(|s| s.word != Word::Taken && s.fate == Fate::Waiting)\n",
+  "new": "        self.of(chain, from).any(|s| s.word == Word::Sending && s.fate == Fate::Waiting)\n",
+  "test": "sent_",
+  "crate": "userland/wallet_proofs"
+ },
+ {
+  "name": "wallet-unsure-holds-a-taken-one",
+  "file": "userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs",
+  "old": "        self.of(chain, from).any(|s| s.word != Word::Taken && s.fate == Fate::Waiting)\n",
+  "new": "        self.of(chain, from).any(|s| s.fate == Fate::Waiting)\n",
+  "test": "sent_",
+  "crate": "userland/wallet_proofs"
+ },
+ {
+  "name": "wallet-unsure-unasked",
+  "file": "userland/capsule_wallet_nonos/src/wallet/send/confirm_hold.rs",
+  "old": "    if state.broadcast.sent.unsure_waiting(chain, me) {\n",
+  "new": "    if false {\n",
+  "test": "sent_",
+  "crate": "userland/wallet_proofs"
+ }
+]

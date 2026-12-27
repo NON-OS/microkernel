@@ -67,7 +67,7 @@ flowchart LR
 
 ## Changed
 
-- The wallet moved to the depth 26 T2 pool on mainnet, and a payment counts as dropped only when two hosts agree. [`userland/nonos_nox_config/src/deploy/mainnet.rs:32`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL"), [`userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs:106`](../../../userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs#L106 "Dropped")
+- The wallet moved to the depth 26 T2 pool on mainnet, and a payment counts as dropped only when two hosts agree. [`userland/nonos_nox_config/src/deploy/mainnet.rs:32`](../../../userland/nonos_nox_config/src/deploy/mainnet.rs#L32 "MAINNET_SHIELD_POOL"), [`userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs:103`](../../../userland/capsule_wallet_nonos/src/wallet/send/sent_judge.rs#L103 "Dropped")
 - The keyring draws RDRAND and RDSEED only where CPUID reports them. [`userland/capsule_keyring/src/entropy/rdrand.rs:34`](../../../userland/capsule_keyring/src/entropy/rdrand.rs#L34 "has_rdseed")
 
 ## Status and limits

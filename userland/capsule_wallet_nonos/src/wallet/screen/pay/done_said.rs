@@ -47,11 +47,6 @@ pub(super) fn said(state: &State) -> String {
 fn said_before(state: &State) -> &'static str {
     let unknown =
         state.broadcast.ready && state.broadcast.unknown && !state.broadcast.receipt_ready;
-    if unknown && crate::wallet::send::held_back(state).is_none() {
-        return "The network broke off before saying whether it took this payment, and in \
-                ten minutes it has not been seen in a block, so it most likely never went. \
-                A new payment may be made; this still watches for this one.";
-    }
     if unknown {
         return "The network broke off before saying whether it took this payment. It is \
                 not sent again; this watches for it to land in a block.";
