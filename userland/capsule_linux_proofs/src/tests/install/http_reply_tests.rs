@@ -18,7 +18,9 @@
 //! a mirror still fetching upstream sends nothing for a while, and reading
 //! that as the end refused Kali's Release on a live boot.
 
-use crate::install::http_reply::{body, complete, framing};
+use alloc::string::String;
+
+use crate::install::http_reply::{absent, body, complete, framing};
 const OK: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 5\r\n\r\nhello";
 
 #[test]
@@ -72,4 +74,40 @@ fn without_a_length_the_whole_rest_is_the_body_and_never_complete() {
 fn a_status_line_without_a_reason_is_still_read() {
     let bare = b"HTTP/1.1 200\r\nContent-Length: 1\r\n\r\nx";
     assert_eq!(body(bare.to_vec()).as_deref(), Some(&b"x"[..]));
+}
+
+#[test]
+fn only_a_404_or_a_410_says_the_file_is_not_there() {
+    for gone in
+        [&b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"[..], b"HTTP/1.1 410 Gone\r\n\r\n"]
+    {
+        assert!(absent(gone), "{}", String::from_utf8_lossy(gone));
+    }
+    for not in [
+        &b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\n404"[..],
+        b"HTTP/1.1 403 Forbidden\r\n\r\n",
+        b"HTTP/1.1 500 x 404 y\r\n\r\n",
+        b"HTTP/1.1 503 Busy\r\n\r\n",
+        b"HTTP/1.1 404 Not Fou",
+        b"",
+    ] {
+        assert!(!absent(not), "{}", String::from_utf8_lossy(not));
+    }
+}
+
+#[test]
+fn a_path_the_mirror_lacks_is_kept_until_it_answers_again() {
+    use crate::install::http::gone::{answered, was};
+    let missing = b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n";
+    let there = b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\nx";
+    answered("/linux/a.tar", Some(missing));
+    assert!(was("/linux/a.tar"));
+    assert!(!was("/linux/b.tar"), "only the path it was said of");
+    answered("/linux/b.tar", Some(there));
+    assert!(was("/linux/a.tar"), "an answer for another path leaves it");
+    answered("/linux/a.tar", None);
+    assert!(!was("/linux/a.tar"), "a later answer of any kind for it clears it");
+    answered("/linux/a.tar", Some(missing));
+    answered("/linux/a.tar", Some(there));
+    assert!(!was("/linux/a.tar"));
 }

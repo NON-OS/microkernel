@@ -13,6 +13,7 @@ use nonos_app_image::{ChunkList, Head, Role};
 use nonos_libc::slice::bytes::debug_line;
 
 use super::super::auth::Verified;
+use super::super::http::gone;
 use super::super::place::all::unpack_member;
 use super::super::{timing, Why};
 use super::fetch::{self, Mirror};
@@ -47,8 +48,11 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
         Some(raw) => raw,
         None => {
             reach(&m)?;
-            let raw = fetch::list(&m, &list_path(pin))
-                .ok_or_else(|| refused("its chunk list did not download"))?;
+            let path = list_path(pin);
+            let raw = fetch::list(&m, &path).ok_or_else(|| match gone::was(&path) {
+                true => not_on_mirror(),
+                false => refused("its chunk list did not download"),
+            })?;
             cache::keep_list(pin, &raw);
             raw
         }
@@ -95,6 +99,14 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
     evict::touch(pin, pkg);
     evict::prune(pin);
     Ok(())
+}
+
+/// The mirror said it does not have this image's chunk list: the listing is
+/// ahead of the mirror, which is no fault of this machine.
+fn not_on_mirror() -> Why {
+    say("the mirror does not have the chunk list the market listed");
+    super::super::refuse::tell("image", "", "not on the mirror yet");
+    Why::NOT_ON_MIRROR
 }
 
 pub(super) fn refused(why: &str) -> Why {

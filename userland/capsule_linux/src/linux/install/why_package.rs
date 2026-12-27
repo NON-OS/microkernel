@@ -66,4 +66,8 @@ impl Why {
     /// installed package holds (place/check.rs). Asking again brings the
     /// same bytes; nothing of it is written.
     pub const REFUSED: Self = Self(40);
+    /// The mirror answered that the file the market pins is not there (404
+    /// or 410): the listing is ahead of what the mirror holds, and nothing
+    /// is wrong with this machine (http/gone.rs).
+    pub const NOT_ON_MIRROR: Self = Self(41);
 }

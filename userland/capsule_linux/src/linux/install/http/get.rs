@@ -56,6 +56,7 @@ pub fn get_as(at: &str, port: u16, host: &str, path: &str) -> Option<Vec<u8>> {
     let raw = exchange(at, port, req.as_bytes(), MAX_BODY, &complete);
     let ms = super::super::timing::now().saturating_sub(t0);
     super::super::timing::got(raw.as_ref().map_or(0, Vec::len), ms);
+    super::gone::answered(path, raw.as_deref());
     let got = raw.and_then(body);
     said(at, path, got.as_deref());
     got

@@ -26,8 +26,8 @@
 use nonos_libc::slice::bytes::debug_line;
 
 use super::auth::Verified;
-use super::http::resume::whole;
 use super::http::reach::reachable;
+use super::http::resume::whole;
 use super::mirror::parse;
 use super::place::all::unpack;
 use super::tools::{content_path, PREFIX};
@@ -40,7 +40,13 @@ pub fn install(tool: &str, pin: &[u8; 32]) -> Result<(), Why> {
     };
     let (name, port, _) = parse(at);
     reachable(name)?;
-    let Some(content) = whole(name, port, name, &content_path(pin)) else {
+    let path = content_path(pin);
+    let Some(content) = whole(name, port, name, &path) else {
+        if super::http::gone::was(&path) {
+            say(b"[LINUX] the mirror does not have the tool the market listed\n");
+            super::refuse::tell(tool, "", "not on the mirror yet");
+            return Err(Why::NOT_ON_MIRROR);
+        }
         say(b"[LINUX] the tool did not download\n");
         super::refuse::tell(tool, "", "it did not download");
         return Err(Why::PACKAGE);
