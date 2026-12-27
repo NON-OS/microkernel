@@ -65,17 +65,7 @@ TEST = "a test runner, probe, proof or records capsule"
 # is itself, with CAPSULE_KIND := test in its Capsule.mk, and only its test lane
 # builds it. outside() names any other that is in neither, and the suite fails
 # on one, so a new program is chosen or explained, never forgotten.
-REGISTRY = ("the Command-line tools option ships every tool of userland/apps.list "
-            "together, in the tool registry of the Terminal")
 OUTSIDE = {
-    "capsule_cpython": f"Python: {REGISTRY}",
-    "capsule_csview": f"csview: {REGISTRY}",
-    "capsule_dotenv-linter": f"dotenv-linter: {REGISTRY}",
-    "capsule_grex": f"grex: {REGISTRY}",
-    "capsule_huniq": f"huniq: {REGISTRY}",
-    "capsule_jsonxf": f"jsonxf: {REGISTRY}",
-    "capsule_pastel": f"pastel: {REGISTRY}",
-    "capsule_tokei": f"tokei: {REGISTRY}",
     "capsule_ripgrep": "make builds it, and no image embeds it: its kernel feature runs it once at boot, "
                        "which no profile asks for",
     "capsule_sd": "make builds it, and no image embeds it: its kernel feature runs it once at boot, "

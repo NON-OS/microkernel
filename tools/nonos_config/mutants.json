@@ -544,5 +544,29 @@
   "file": "tools/nonos_config/full.py",
   "old": "test = {d for d, f in there.items() if f.get(\"CAPSULE_KIND\") == \"test\"}",
   "new": "test = set(there)"
+ },
+ {
+  "name": "programs-not-components",
+  "file": "tools/nonos_config/capsules.py",
+  "old": "        registry = slug in tools\n",
+  "new": "        registry = False\n"
+ },
+ {
+  "name": "old-option-loses-programs",
+  "file": "tools/nonos_config/file.py",
+  "old": "    if ALL_TOOLS in asked:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "registry-reads-as-lab",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "f not in self.by_feature and f != REGISTRY for f",
+  "new": "f not in self.by_feature for f"
+ },
+ {
+  "name": "list-hides-program-size",
+  "file": "tools/nonos_config/show.py",
+  "old": "                out.append(f\"  {s:<20} {m.feature:<30} {size:<14} {m.about}\")",
+  "new": "                out.append(f\"  {s:<20} {m.feature:<30} {m.about}\")"
  }
 ]

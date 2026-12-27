@@ -5,14 +5,14 @@
 
 from . import Page, ai, build, parts, personal, protect, start, tryit
 
-RAIL = (("apps", "Apps"), ("system", "System"), ("hardware", "Hardware"), ("network", "Network"), ("ai", "AI"),
+RAIL = (("apps", "Apps"), ("programs", "Programs"), ("system", "System"), ("hardware", "Hardware"), ("network", "Network"), ("ai", "AI"),
         ("personal", "Personal"), ("security", "Security"), ("try", "Try it"), ("build", "Build"))
-GAP = 7             # the rail leaves a line before this one
+GAP = 8             # the rail leaves a line before this one
 
 PAGES = {
-    "apps": parts.apps, "system": parts.system, "hardware": parts.hardware, "network": parts.network, "ai": ai.rows,
+    "apps": parts.apps, "programs": parts.programs, "system": parts.system, "hardware": parts.hardware, "network": parts.network, "ai": ai.rows,
     "personal": personal.rows, "security": protect.rows, "try": tryit.rows, "build": build.rows,
-    "languages": parts.languages, "tests": parts.tests, "computer": parts.computer, "alone": parts.single, "models": ai.models,
+    "languages": parts.programs, "tests": parts.tests, "computer": parts.computer, "alone": parts.single, "models": ai.models,
     "development": protect.development, "rights": protect.rights, "key": protect.key, "starts": tryit.starts_page,
     "result": build.result, "less": build.works_less, "command": build.command, "saved": start.saved, "compare": start.compare,
     "checks": lambda app: build.listed(app, "Tests", build.TESTS), "others": lambda app: build.listed(app, "Other images", build.OTHERS),

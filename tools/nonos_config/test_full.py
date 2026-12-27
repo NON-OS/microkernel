@@ -72,7 +72,7 @@ class Listed(unittest.TestCase):
         self.assertIn("userland/capsule_sundial: no component, no test, and not in OUTSIDE of "
                       "tools/nonos_config/full.py", said)
         self.assertFalse([l for l in said if "sundial_proof" in l or "capsule_clock" in l], said)
-        self.assertIn("userland/capsule_grex: in OUTSIDE of tools/nonos_config/full.py, and no Capsule.mk is there", said)
+        self.assertIn("userland/capsule_js: in OUTSIDE of tools/nonos_config/full.py, and no Capsule.mk is there", said)
 
     def test_a_name_of_outside_that_is_chosen_or_a_test_is_named(self):
         keep = dict(full.OUTSIDE)

@@ -142,6 +142,21 @@ class Pages(unittest.TestCase):
         turned = [r.slug for _, r in index.everything(a) if r.slug]
         self.assertEqual(set(turned), set(s.CAT.metas))
 
+    def test_programs_are_a_page_of_the_rail_each_on_or_off_with_its_size(self):
+        a = s.app("Everything")
+        self.assertIn(("programs", "Programs"), index.RAIL)
+        page = index.page(a, "programs")
+        self.assertEqual(page.title, "Programs and languages")
+        rows = {r.slug: r for r in page.rows if r.slug}
+        self.assertEqual(set(s.CAT.programs()) - set(rows), set())
+        for slug in s.CAT.programs():
+            with self.subTest(slug):
+                self.assertEqual(rows[slug].act, ("turn", slug))
+                self.assertIn(parts.size_of(a, slug), rows[slug].more)
+                said = [t for t, _ in index.page(a, f"part:{slug}").text]
+                self.assertIn("Its size", said)
+        self.assertNotIn("tools", {r.key for r in index.page(a, "system").rows}, "no row of every tool at once")
+
     def test_every_component_has_a_name_and_a_sentence_that_fit(self):
         names = {}
         for slug, m in s.CAT.metas.items():

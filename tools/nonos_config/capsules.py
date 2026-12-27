@@ -55,13 +55,20 @@ class Meta:
         self.idle_beside = tuple(fields.get("CAPSULE_IDLE_BESIDE", "").split())
         self.peers = tuple(fields.get("CAPSULE_IPC_PEERS", "").split())
         self.source = f"{directory}/Capsule.mk"
+        # A tool of the registry of the Terminal (userland/apps.list).
+        self.registry = False
+        # The file make builds of a program it does not compile from the tree.
+        self.prebuilt = fields.get("CAPSULE_PREBUILT_BIN", "")
 
     @property
     def group(self):
-        """test, runtime, app or ai as declared; else app, driver, network or
-        system, by the handle and the slug."""
+        """test, runtime, app or ai as declared, and runtime for a tool: the
+        group of programs and languages; else app, driver, network or system,
+        by the handle and the slug."""
         if self.kind in ("test", "runtime", "app", "ai"):
             return self.kind
+        if self.kind == "tool":
+            return "runtime"
         if self.handle.startswith("app."):
             return "app"
         return "driver" if self.slug.startswith("driver-") else "network" if self.slug.startswith("net-") else "system"
@@ -97,16 +104,35 @@ def declared(root):
     return out
 
 
+def registry_tools(root):
+    """The slugs of userland/apps.list, the tools of the registry of the
+    Terminal (tools/nonos-app), in its order."""
+    try:
+        with open(os.path.join(root, "userland/apps.list"), encoding="utf-8") as f:
+            return [line.split()[0] for line in f if line.strip() and not line.lstrip().startswith("#")]
+    except OSError:
+        return []
+
+
 def read_capsules(root):
     """{slug: Meta} for every userland/*/Capsule.mk with a slug, but those that
     say no image takes them: make has no rule for their program. Nor those for
-    another processor (CAPSULE_ARCH): the images chosen here are for x86_64."""
+    another processor (CAPSULE_ARCH): the images chosen here are for x86_64.
+    A tool of the registry names no feature in its Capsule.mk: its feature is
+    the one nonos-mk/capsule.mk gives it, nonos-capsule-<slug>, which turns on
+    its entry of the registry (src/userspace/tool_capsules/apps.rs). A test
+    among them is offered nowhere, as every test."""
     out = {}
+    tools = set(registry_tools(root))
     for d, fields in declared(root).items():
         slug = fields.get("CAPSULE_SLUG")
+        if slug in tools and not fields.get("CAPSULE_FEATURE") and fields.get("CAPSULE_KIND") != "test":
+            fields = {**fields, "CAPSULE_FEATURE": f"nonos-capsule-{slug}"}
+        registry = slug in tools
         if slug and "$" not in slug and not fields.get("CAPSULE_NOT_IN_IMAGE") \
                 and fields.get("CAPSULE_ARCH", "x86_64") == "x86_64":
             out[slug] = Meta(slug, f"userland/{d}", fields)
+            out[slug].registry = registry
     return out
 
 
@@ -157,3 +183,22 @@ def nix_profiles(root):
         if about and loader and kernel and drop:
             out.append((m.group(1), about.group(1), loader.group(1), quoted(kernel.group(1)), named(drop.group(1))))
     return out
+
+
+def built_size(root, meta):
+    """The bytes of the program make built for `meta`, or None while it has
+    built none: its prebuilt file, the one the kernel embeds."""
+    path = meta.prebuilt
+    if not path or "$" in path:
+        path = f"target/upstream-{meta.slug}/bin/{meta.slug}" if meta.registry else ""
+    try:
+        return os.path.getsize(os.path.join(root, path)) if path else None
+    except OSError:
+        return None
+
+
+def size_words(n):
+    """Bytes as a person reads them: 1.4 MB, 320 KB, or not built yet."""
+    if n is None:
+        return "not built yet"
+    return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{max(1, round(n / 1e3))} KB"

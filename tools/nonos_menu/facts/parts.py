@@ -5,11 +5,13 @@
 what they are for, the network and the AI; and what the panel and the details
 say of one."""
 
+from dataclasses import replace
+
 from nonos_config import capsules
+from nonos_config.capsules import built_size, size_words
 from nonos_config.capabilities import brief, held
 
 from . import Page, Row, Side
-from .protect import tools
 
 KINDS = ("Screens", "Keyboards and mice", "Disks and cards", "Wi-Fi", "Wired network", "USB ports", "Sound", capsules.OTHER_DRIVERS)
 # The names of the kinds on the screen, and what having none means.
@@ -82,18 +84,29 @@ def system(app):
     cat = app.cat
     mine = [s for s in cat.group("system") if s not in REMOTE]
     page = listed(app, "System", mine)
-    more = [group(app, "languages", "Languages", cat.group("runtime"), "Runtimes the image carries itself")] if cat.group("runtime") else []
+    more = []
     if cat.group("test"):
         more.append(group(app, "tests", "Tests and probes", cat.group("test"), "For work on NØNOS. A person has no use for them"))
-    page.rows = page.rows[:1] + [tools(app)] + page.rows[1:] + more
+    page.rows += more
     return page
 
 
-def languages(app):
-    page = listed(app, "Languages", app.cat.group("runtime"))
-    page.rows += [Row(s, m.label, "App drive", said(m.about), "plain", (), "It is not in the image. It comes with an app drive beside it.")
-                  for s, m in app.cat.beside_image.items()]
-    return page
+def size_of(app, slug):
+    """How large make built a program, as a sentence: 4.1 MB, or Not built yet."""
+    words = size_words(built_size(app.cat.root, app.cat.metas[slug]))
+    return words[:1].upper() + words[1:]
+
+
+def programs(app):
+    """Python, each tool of the Terminal and the other runtimes, each on or
+    off; its details say how large make built it."""
+    cat = app.cat
+    mine = sorted(cat.group("runtime"), key=lambda s: label(app, s).lower())
+    rows = [replace(part(app, s), more=f"{said(cat.metas[s].about)}. {size_of(app, s)}, as make built it last.")
+            if cat.metas[s].registry else part(app, s) for s in mine]
+    rows += [Row(s, m.label, "App drive", said(m.about), "plain", (), "It is not in the image. It comes with an app drive beside it.")
+             for s, m in cat.beside_image.items()]
+    return Page("Programs and languages", rows, count(rows))
 
 
 def tests(app):
@@ -203,6 +216,8 @@ def details(app, slug):
     row = part(app, slug)
     text = [(said(m.about) + ".", "soft"), ("Now", "dim"), (row.value + (". Every image has it" if slug in cat.mandatory else ""), "soft"),
             ("It needs", "dim"), (", ".join(n for n, _ in needed(app, slug)) or "Nothing beyond the kernel", "soft")]
+    if m.registry:
+        text += [("Its size", "dim"), (f"{size_of(app, slug)}, the program make built last", "soft")]
     if m.without:
         text += [("Without it", "dim"), (m.without[:1].upper() + m.without[1:], "soft")]
     text += [("Needed by", "dim"), (names(app, users) if users else "Nothing else in this list", "soft"), ("It may", "dim")]

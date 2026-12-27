@@ -230,7 +230,7 @@ class Keys(Case):
         for size in ((120, 34), (80, 24)):
             a.size, a.at = size, {}
             g = Grid(*size)
-            keys(a, ("click", g.margin + 1, g.rail(1, False)))
+            keys(a, ("click", g.margin + 1, g.rail(2, False)))
             self.assertEqual(a.name, "system")
             keys(a, ("click", g.list + 3, g.first + 2 * g.step))
             self.assertEqual(a.at["system"], 2)

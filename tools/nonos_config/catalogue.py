@@ -13,10 +13,13 @@ from nonos_own_image import cargo
 from . import capabilities, capsules, options
 
 GROUPS = (("system", "System"), ("driver", "Drivers"), ("network", "Network"), ("app", "Applications"), ("ai", "AI"),
-          ("runtime", "Languages and runtimes"), ("test", "Tests and probes"))
+          ("runtime", "Programs and languages"), ("test", "Tests and probes"))
 # The component every desktop has, and nothing but a desktop.
 DESKTOP = "desktop-shell"
 BASE_FEATURES = ("microkernel-core", "nonos-production")
+# The tool registry of the Terminal, which each of its programs turns on, and
+# every one of them at once, as the profiles name them (Cargo.toml).
+REGISTRY, ALL_PROGRAMS = "nonos-tool-registry", "nonos-tool-capsules"
 MANDATORY = ("ramfs", "keyring", "entropy", "crypto", "vfs", "policy", "attest")
 # Proves on the serial line that a kernel for development starts programs; its
 # line needs capsule-serial-debug, so elsewhere it would lie unused. The sets of
@@ -43,6 +46,7 @@ class Catalogue:
         # The languages an image has only from a drive beside it.
         self.beside_image = {s: m for s, m in sorted(metas.items()) if m.kind == "runtime" and not m.feature}
         self.table = table
+        self.root = "."                        # the tree it was read from, where make builds
         self.caps = caps or {}                 # {capability: its bit}
         self.profiles = list(profiles)
         self.mandatory = frozenset(mandatory) & frozenset(self.metas)
@@ -68,6 +72,11 @@ class Catalogue:
 
     def group(self, name):
         return [s for s, m in self.metas.items() if m.group == name]
+
+    def programs(self):
+        """The tools of the registry of the Terminal a person can choose,
+        Python among them: no test."""
+        return [s for s, m in self.metas.items() if m.registry and m.kind != "test"]
 
     def idle(self, slug, on):
         """The component of `on` that does the work of `slug`, so that it never starts."""
@@ -209,18 +218,21 @@ class Catalogue:
     def _lab(self, slug):
         """Whether its kernel feature turns on one that is no component and no
         marker: only a lab image takes those."""
-        return any(f not in self.by_feature for f in self.table.get(self.metas[slug].feature, []))
+        return any(f not in self.by_feature and f != REGISTRY for f in self.table.get(self.metas[slug].feature, []))
 
     def beside(self, name):
         """The kernel features of a profile that a choice started from it does
         not carry: no component, no option and no marker of a component."""
         kernel = next((k for n, _, _, k, _ in self.profiles if n == name), ())
         mine = {m for some in self.markers.values() for m in some} | set(options.NAMES)
-        return [f for f in kernel if f not in self.by_feature and f not in mine and not f.startswith("microkernel-")]
+        return [f for f in kernel if f not in self.by_feature and f not in mine and not f.startswith("microkernel-")
+                and f not in (REGISTRY, ALL_PROGRAMS)]
 
 
 def read(root):
     """The catalogue of the tree at `root`."""
     text = (Path(root) / "Cargo.toml").read_text(encoding="utf-8")
-    return Catalogue(capsules.read_capsules(root), cargo.features(text), capsules.nix_profiles(root),
-                     markers=capsules.nix_markers(root), caps=capabilities.bits(root))
+    cat = Catalogue(capsules.read_capsules(root), cargo.features(text), capsules.nix_profiles(root),
+                    markers=capsules.nix_markers(root), caps=capabilities.bits(root))
+    cat.root = str(root)
+    return cat

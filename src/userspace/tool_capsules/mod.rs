@@ -9,7 +9,7 @@
 //! boot: a command-line tool has nothing to do until it is invoked.
 
 #[cfg(any(
-    feature = "nonos-tool-capsules",
+    feature = "nonos-tool-registry",
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),
@@ -33,7 +33,7 @@
 ))]
 #[macro_use]
 mod embed_macro;
-#[cfg(feature = "nonos-tool-capsules")]
+#[cfg(feature = "nonos-tool-registry")]
 mod apps;
 mod beam_tests;
 mod bound;

@@ -13,7 +13,7 @@ const DIR: &str = "../../src/userspace/tool_capsules";
 
 /// The registry files, each with the feature its `mod` line is gated on.
 const FILES: [(&str, Option<&str>); 5] = [
-    ("apps.rs", Some("nonos-tool-capsules")),
+    ("apps.rs", Some("nonos-tool-registry")),
     ("dev_tools.rs", None),
     ("lang_tests.rs", None),
     ("beam_tests.rs", None),

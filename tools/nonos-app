@@ -202,11 +202,14 @@ include userland/capsule_$slug/Capsule.mk
 # Everything outside the markers (the hand-registered first-party tools and
 # the frame around the list) is kept as it is. An app whose line names
 # capabilities (a fifth column, a hex mask) is spawned with those instead of
-# the sandbox set; its Capsule.mk must declare the same.
+# the sandbox set; its Capsule.mk must declare the same. Each entry is built
+# under the feature of its own tool, nonos-capsule-<slug> of Cargo.toml, so an
+# image carries the tools its choice names.
 regen_registry() {
   local body="" slug bin sp rp caps tmp
   while read -r slug bin sp rp caps; do
     [ -z "${slug:-}" ] && continue
+    body+="        #[cfg(feature = \"nonos-capsule-$slug\")]"$'\n'
     body+="        tool_capsule!("$'\n'
     body+="            \"tool.$slug\","$'\n'
     body+="            $sp,"$'\n'

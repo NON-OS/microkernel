@@ -237,9 +237,9 @@ nonos-capsule-recon-probe       = []
 nonos-recon-probe-lab           = ["nonos-capsule-recon-probe"]
 nonos-capsule-sd                = []
 nonos-capsule-tokio-smoke       = []
-# Bake the installed crates.io tools (grex, tokei, ...) into the image. Off for
-# core builds, which do not cross-compile the tool binaries; on for the desktop.
-nonos-tool-capsules             = []
+# Bake every installed tool into the image, each by its own feature at the end of
+# this table. Off for core builds, which do not cross-compile them; on for the desktop.
+nonos-tool-capsules             = ["nonos-capsule-grex", "nonos-capsule-dotenv-linter", "nonos-capsule-pastel", "nonos-capsule-jsonxf", "nonos-capsule-tokei", "nonos-capsule-huniq", "nonos-capsule-csview", "nonos-capsule-libc-test", "nonos-capsule-cpython"]
 # Boot self-test: run each installed tool once with --version/-h so its output
 # lands on the serial log, proving the whole run path end to end. Test builds only.
 nonos-tool-selftest             = ["nonos-tool-capsules"]
@@ -1611,6 +1611,20 @@ mldsa5    = []
 
 # Host-side build. Used by tests that compile against std on the host.
 std = []
+
+# The tool registry of the Terminal, with no tool in it: each tool of
+# userland/apps.list is a feature of its own, which brings the registry with it,
+# so an image carries the tools its choice names and no other.
+nonos-tool-registry             = []
+nonos-capsule-grex              = ["nonos-tool-registry"]
+nonos-capsule-dotenv-linter     = ["nonos-tool-registry"]
+nonos-capsule-pastel            = ["nonos-tool-registry"]
+nonos-capsule-jsonxf            = ["nonos-tool-registry"]
+nonos-capsule-tokei             = ["nonos-tool-registry"]
+nonos-capsule-huniq             = ["nonos-tool-registry"]
+nonos-capsule-csview            = ["nonos-tool-registry"]
+nonos-capsule-libc-test         = ["nonos-tool-registry"]
+nonos-capsule-cpython           = ["nonos-tool-registry"]
 
 [dependencies]
 nonos_bench_core = { path = "nonos-bench", version = "0.1.0" }

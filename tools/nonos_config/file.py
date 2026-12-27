@@ -13,7 +13,7 @@ import tempfile
 from . import boots
 from .catalogue import BASE_FEATURES
 from .choice import Choice, faults, features, near
-from .options import DEFAULT as USUAL, NAMES
+from .options import ALL_TOOLS, DEFAULT as USUAL, NAMES
 
 DEFAULT = ".nonos-config"
 KEYS = ("NONOS_PROFILE", "NONOS_CUSTOM_SLUGS", "NONOS_CUSTOM_FEATURES", "NONOS_ATTEST", "NONOS_STARK_KERNEL_ATTEST",
@@ -76,11 +76,15 @@ def choice_of(cfg, cat):
             on |= cat.seed(profile)
         except KeyError:
             bad.append(f"no such profile: {profile}; name one make profiles lists, or choose again with make menu")
+    if ALL_TOOLS in asked:
+        # Once the option of every tool at once: each of them, on as a program.
+        on |= {s for s, m in cat.metas.items() if m.registry}
     dev = cfg.get("NONOS_DEV_FEATURES", "").split()
     gone = sorted(on & cat.store_only)
     on -= cat.store_only
     bad += [f"no such development opt-in: {f}" for f in dev if not f.startswith(DEV)]
     known = {m.feature for m in cat.metas.values()} | {"nonos-capsule-" + s for s in gone} | set(BASE_FEATURES) | set(NAMES)
+    known.add(ALL_TOOLS)
     known |= {m for some in cat.markers.values() for m in some}
     options, loader = cat.seed_with(profile) if profile != "custom" and not bad else (USUAL, "")
     if profile == "custom" and "NONOS_CUSTOM_FEATURES" in cfg:
