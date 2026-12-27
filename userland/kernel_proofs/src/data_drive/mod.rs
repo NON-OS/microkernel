@@ -21,6 +21,9 @@
  */
 
 #[cfg(test)]
+#[path = "../../../../src/hardware/block_device/data_drive/floor_rule.rs"]
+mod floor_rule;
+#[cfg(test)]
 mod floor_tests;
 #[cfg(test)]
 mod generation_tests;
@@ -28,6 +31,9 @@ mod generation_tests;
 pub mod header_rule;
 #[cfg(test)]
 mod header_tests;
+#[cfg(test)]
+#[path = "../../../../src/security/tpm/boot_reads/index_rule.rs"]
+mod index_rule;
 #[cfg(test)]
 mod layout_tests;
 #[cfg(test)]

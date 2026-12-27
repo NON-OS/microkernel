@@ -20,14 +20,19 @@
 //! models 0x01000026/27) and writes only under the policy of the release. A drive
 //! whose signed serial is below the floor of its role is not kept.
 //!
-//! Read once a boot, on the first pass that asks: the floor rises only by a
-//! release-approved increment, never during the boot, until the kernel
-//! raises it. A machine without the pair, or whose TPM does not answer,
-//! keeps the floor at 0 (docs/security/holes.md, H-55).
+//! Read on the first pass that asks, and kept for the boot once the TPM has
+//! answered: the floor rises only by a release-approved increment, never
+//! during the boot, until the kernel raises it. What each answer leaves the
+//! drive check to go by is floor_rule.rs: a read that failed is no floor, and
+//! the drive check of the role waits for the next pass to read it again.
 
-use spin::Once;
+use spin::Mutex;
 
-static FLOOR: [Once<u64>; 2] = [Once::new(), Once::new()];
+use super::floor_rule::{kept, known, Read};
+use crate::security::tpm::error::TpmError;
+use crate::security::tpm::machine_key::KeyError;
+
+static FLOOR: [Mutex<Option<u64>>; 2] = [Mutex::new(None), Mutex::new(None)];
 
 /// The TPM indices of `role` pair.
 pub(crate) const fn pair_of(role: u8) -> Option<(u32, u32)> {
@@ -38,16 +43,24 @@ pub(crate) const fn pair_of(role: u8) -> Option<(u32, u32)> {
     }
 }
 
-/// The floor of `role`, 0 for a role without a pair or a pair not read.
-pub(super) fn floor(role: u8) -> u64 {
-    let Some((counter, base)) = pair_of(role) else { return 0 };
-    *FLOOR[usize::from(role) - 1].call_once(|| {
-        match crate::security::tpm::boot_reads::pair_floor(counter, base) {
-            Ok(f) => f,
-            Err(_) => {
-                crate::log::warn!("[DRIVE] role {} floor unread: kept at 0", role);
-                0
-            }
-        }
-    })
+/// The floor of `role`, 0 for a role without a pair, `None` while unknown.
+pub(super) fn floor(role: u8) -> Option<u64> {
+    let Some((counter, base)) = pair_of(role) else { return Some(0) };
+    let slot = &FLOOR[usize::from(role) - 1];
+    if let Some(f) = *slot.lock() {
+        return Some(f);
+    }
+    let read = match crate::security::tpm::boot_reads::defined_pair_floor(counter, base) {
+        Ok(Some(f)) => Read::Floor(f),
+        Ok(None) => Read::NoPair,
+        Err(KeyError::Tpm(TpmError::NotPresent)) => Read::NoTpm,
+        Err(_) => Read::Failed,
+    };
+    if kept(read) {
+        *slot.lock() = known(read);
+    }
+    if known(read).is_none() {
+        crate::log::warn!("[DRIVE] role {} floor unread: its drive waits for the next pass", role);
+    }
+    known(read)
 }

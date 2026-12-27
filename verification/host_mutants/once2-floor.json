@@ -1,0 +1,68 @@
+[
+ {
+  "name": "floor-failed-as-zero",
+  "file": "src/hardware/block_device/data_drive/floor_rule.rs",
+  "old": "        Read::Failed => None,\n",
+  "new": "        Read::Failed => Some(0),\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q data_drive"
+  ]
+ },
+ {
+  "name": "floor-failed-kept",
+  "file": "src/hardware/block_device/data_drive/floor_rule.rs",
+  "old": "    matches!(read, Read::Floor(_) | Read::NoPair)\n",
+  "new": "    matches!(read, Read::Floor(_) | Read::NoPair | Read::Failed)\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q data_drive"
+  ]
+ },
+ {
+  "name": "floor-error-as-no-tpm",
+  "file": "src/hardware/block_device/data_drive/floor.rs",
+  "old": "        Err(_) => Read::Failed,\n",
+  "new": "        Err(_) => Read::NoTpm,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q data_drive"
+  ]
+ },
+ {
+  "name": "floor-unknown-as-zero",
+  "file": "src/hardware/block_device/data_drive/pass.rs",
+  "old": "                let Some(floor) = super::floor::floor(role) else {\n                    continue;\n                };\n",
+  "new": "                let floor = super::floor::floor(role).unwrap_or(0);\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q data_drive"
+  ]
+ },
+ {
+  "name": "floor-index-any-handle",
+  "file": "src/security/tpm/boot_reads/index_rule.rs",
+  "old": " && rc & 0x700 != 0",
+  "new": " ",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q data_drive"
+  ]
+ },
+ {
+  "name": "floor-any-refusal-no-pair",
+  "file": "src/security/tpm/boot_reads/floor.rs",
+  "old": "        Err(KeyError::Refused(rc)) if names_no_index(rc) => return Ok(None),\n",
+  "new": "        Err(KeyError::Refused(_)) => return Ok(None),\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q data_drive"
+  ]
+ }
+]
