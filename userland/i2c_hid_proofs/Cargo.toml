@@ -20,6 +20,7 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_i2cmodel = { path = "../nonos_i2cmodel" }
+nonos_gpio = { path = "../nonos_gpio" }
 i2c_transfer_proofs = { path = "../i2c_transfer_proofs" }
 nonos_libc = { package = "i2c_proofs_libc_shim", path = "../i2c_proofs_libc_shim" }
 # The keys of an I2C keyboard, decoded and posted by the code every keyboard
