@@ -1,0 +1,42 @@
+[
+  {
+    "name": "short-buffer-served",
+    "file": "src/security/boot/slots/served.rs",
+    "old": "        n if n < bytes.len() as u64 => Err(Refused::Short),",
+    "new": "        n if n + 1 < bytes.len() as u64 => Err(Refused::Short),",
+    "crate": "userland/boot_slots_proofs",
+    "test": "served"
+  },
+  {
+    "name": "zero-length-copies",
+    "file": "src/security/boot/slots/served.rs",
+    "old": "        0 => Ok(Served::Size(bytes.len())),",
+    "new": "        0 => Ok(Served::Copy(bytes)),",
+    "crate": "userland/boot_slots_proofs",
+    "test": "served"
+  },
+  {
+    "name": "selectors-swapped",
+    "file": "src/security/boot/slots/served.rs",
+    "old": "        KERNEL_TRAILER => Trailer::Kernel,\n        LOADER_TRAILER => Trailer::Loader,",
+    "new": "        KERNEL_TRAILER => Trailer::Loader,\n        LOADER_TRAILER => Trailer::Kernel,",
+    "crate": "userland/boot_slots_proofs",
+    "test": "served"
+  },
+  {
+    "name": "empty-trailer-served",
+    "file": "src/security/boot/slots/served.rs",
+    "old": "trailer(which).filter(|b| !b.is_empty()).ok_or(Refused::Missing)?",
+    "new": "trailer(which).ok_or(Refused::Missing)?",
+    "crate": "userland/boot_slots_proofs",
+    "test": "served"
+  },
+  {
+    "name": "any-selector-is-the-loader",
+    "file": "src/security/boot/slots/served.rs",
+    "old": "        _ => return Err(Refused::Selector),",
+    "new": "        _ => Trailer::Loader,",
+    "crate": "userland/boot_slots_proofs",
+    "test": "served"
+  }
+]

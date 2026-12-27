@@ -2880,6 +2880,7 @@
    "nonos-bootloader/src/image_format",
    "src/security/boot/slots/footer.rs",
    "src/security/boot/slots/record.rs",
+   "src/security/boot/slots/served.rs",
    "src/security/boot/slots/slot.rs",
    "userland/boot_slots_proofs",
    "userland/libc/src/boot_slots/record.rs"
@@ -6893,6 +6894,7 @@
  "userland/capsule_terminal": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "userland/capsule_terminal/fuzz",
    "userland/inflate/fuzz",
    "userland/launch_proto/fuzz",
@@ -6921,6 +6923,8 @@
    "docs/using/build-an-app.md",
    "nonos-attest-path",
    "nonos-bench",
+   "nonos-boot-check",
+   "nonos-boot-measure",
    "nonos-mldsa65",
    "nox/vyper/src/NoxChunkEscrow.vy",
    "nox/vyper/src/NoxListingRegistry.vy",

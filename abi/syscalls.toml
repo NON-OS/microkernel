@@ -1405,11 +1405,15 @@ ret  = {type="i64"}
 # accepted rollback index and floor, the key class, and the status of the
 # rollback record: absent, refused or accepted
 # (security/boot/facts_record.rs). out_len must be exactly 32, else EINVAL;
-# EFAULT for a buffer not wholly writable. Answers 32.
+# EFAULT for a buffer not wholly writable. Answers 32. With selector 1 or 2,
+# the kernel's or the loader's proof trailer instead, whole and read only
+# (security/boot/slots/served.rs): public bytes, as on the boot medium.
+# out_len 0 answers the length; a shorter buffer is ERANGE, never a prefix;
+# ENOENT when this boot has no such trailer; any other selector is EINVAL.
 [desc.MBFC]
 nr   = 0x4346424D
 caps = ["AttestRead"]
-args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"}]
+args = [{name="out_ptr",type="u64",dir="out"},{name="out_len",type="u64",dir="in"},{name="selector",type="u64",dir="in"}]
 ret  = {type="i64"}
 
 [desc.MAEN]

@@ -20,10 +20,13 @@
 
 #[path = "../../../../src/security/boot/slots/record.rs"]
 mod record;
+#[path = "../../../../src/security/boot/slots/served.rs"]
+mod served;
 #[path = "../../../../src/security/boot/slots/slot.rs"]
 mod slot;
 
 mod footer_mutation_tests;
 mod footer_tests;
 mod record_tests;
+mod served_tests;
 mod slot_tests;
