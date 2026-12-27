@@ -25,7 +25,8 @@ def sealed_image(profile):
     if profile and profile != "default":
         names = [n for n in names if n == profile or n.startswith(profile + "-")]
     if len(names) != 1:
-        sys.exit(f"no single sealed image under {root} ({', '.join(names) or 'none'}): nix run .#seal, or pass --image")
+        sys.exit(f"no single sealed image under {root} ({', '.join(names) or 'none'}): make seal (the release keys), "
+                 "or make dev-image then make dev-boot, or pass --image")
     return os.path.join(root, names[0], "nonos.img")
 
 
@@ -71,7 +72,7 @@ def _run(a, target_dir, size, qmp, delayed=None):
     if a.install_target and (stop := install_target.attach(target, a.install_target)):
         sys.exit(stop)
     if a.installed and not os.path.exists(target):
-        sys.exit("no install target yet: boot with --install-target and install first")
+        sys.exit("no install target yet: make boot-install (--install-target), and install from it first")
     if a.data_throttle is not None and (a.data_throttle <= 0 or a.stick or a.installed):
         sys.exit("--data-throttle holds the data disk to a rate above 0: not with --stick or --installed, which have none")
     if a.usb_data and (a.stick or a.installed):
