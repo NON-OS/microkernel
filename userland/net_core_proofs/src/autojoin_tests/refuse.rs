@@ -13,8 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A rejoin never repeats a join that may have failed on the passphrase, and
-//! nothing but a link seen up and then down starts one.
+//! A rejoin never repeats a join the driver turned down on the passphrase,
+//! repeats one that gave no reason only after the back-off, and nothing but a
+//! link seen up and then down starts one.
 
 use super::rejoin::{lost_at, unheard};
 use crate::autojoin_machine::{Due, Machine, Step, JOIN_WATCH_MS, REJOIN_FIRST_MS};
@@ -29,17 +30,18 @@ fn a_wrong_passphrase_is_never_retried() {
     assert_eq!(m.due(i64::MAX), Due::Nothing);
 }
 
-// The driver gives no reason for a join it ran on that did not come up; it
-// may have been the passphrase, so that join is not handed over again.
+// The driver gives no reason for a join it ran on that did not come up: it
+// is handed over again, but never faster than the back-off.
 #[test]
-fn a_join_run_on_that_never_came_up_is_not_repeated() {
+fn a_join_run_on_that_never_came_up_is_tried_again_after_the_back_off() {
     let mut m = lost_at(0);
     m.after_attempt(REJOIN_FIRST_MS, Step::Started(1));
     let end = REJOIN_FIRST_MS + JOIN_WATCH_MS;
     assert_eq!(m.after_watch(end - 1, Some(false)), None);
     assert_eq!(m.after_watch(end, None), Some((1, false)));
-    assert!(m.done() && !m.rejoining());
-    assert_eq!(m.due(i64::MAX), Due::Nothing);
+    assert!(m.rejoining() && !m.done());
+    assert_eq!(m.due(end + REJOIN_FIRST_MS), Due::Nothing, "not at once");
+    assert_eq!(m.due(end + 2 * REJOIN_FIRST_MS), Due::Attempt);
 }
 
 #[test]

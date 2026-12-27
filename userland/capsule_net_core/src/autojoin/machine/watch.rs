@@ -29,8 +29,11 @@ impl Machine {
             self.joined();
             return Some((index, true));
         }
+        // A rejoin join the driver never answered is one more pass that did
+        // not join: the rejoin backs off and goes on.
         if now_ms >= until_ms && self.rejoining() {
-            self.give_up();
+            self.phase = Phase::Waiting;
+            self.after_rejoin(now_ms, super::Step::NotYet);
             return Some((index, false));
         }
         if now_ms >= until_ms {

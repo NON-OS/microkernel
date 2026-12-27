@@ -44,15 +44,17 @@ pub fn tick(now: i64) {
             if m.done() && !matches!(step, Step::Answered { joined: true, .. }) {
                 if rejoin {
                     say(b"[NET-CORE] Wi-Fi network not joined again; join it from Settings\n");
-                } else if step == Step::NoneInRange {
-                    say(b"[NET-CORE] no saved Wi-Fi network in range; join one from Settings\n");
                 }
+            }
+            if step == Step::NoneInRange && m.say_rest() {
+                say(b"[NET-CORE] no saved Wi-Fi network in range yet; still looking\n");
             }
         }
         Due::Watch => watch(&mut m, now),
     }
-    // The passphrases are kept only while autojoin may still use them.
-    if m.done() {
+    // The passphrases are kept only while autojoin may still use them, and
+    // read again after a rest rather than held through it.
+    if m.done() || m.resting() {
         forget_saved();
     }
 }

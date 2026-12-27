@@ -33,6 +33,8 @@ pub enum Step {
     /// Saved network `index` was turned down for a reason a retry cannot
     /// change: the passphrase, or the network's security.
     Refused(u8),
+    /// The saved networks could not be read: read again on a later pass.
+    Unread,
     /// Nothing left to do this boot.
     Done,
 }
