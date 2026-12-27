@@ -1,0 +1,8 @@
+# The second boot of tools/nonos-boot-walk --profile hardened: the same image
+# on a machine with no IOMMU. A build without the unconfined posture says so
+# on its posture line (built=0) and stops before any process with the line
+# that asks for the IOMMU in firmware (src/memory/iommu/no_iommu.rs,
+# no_iommu_stop.rs).
+until:[IOMMU] posture=refused:1800
+then:No IOMMU is confining device DMA. Enable it in firmware to boot this image.:300
+wait:10

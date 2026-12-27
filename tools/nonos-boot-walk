@@ -5,6 +5,13 @@
 """Walk a sealed stick as a person does, by the keyboard alone, and boot it again.
 
     tools/nonos-boot-walk --image IMG --out DIR
+    tools/nonos-boot-walk --profile P [--image IMG] --out DIR
+
+With --profile core, airgapped, hardened or server, the walk boots the
+development twin of that profile (tools/nonos-dev-image --profile P, whose
+image is the default) and proves what the profile promises on its serial
+log (nonos_boot_walk/profiles.py, profile_verdicts.py). Without it, the walk
+of the boot smoke below.
 
 The first boot walks first-boot setup to the desktop, opens it from its lock
 screen (nonos_boot_walk/first.steps), runs one command in the Terminal, at most
@@ -15,7 +22,9 @@ and keeps nothing (again.steps). Without KVM every wait is three times as long. 
 stops says in DIR/<boot>/stuck.txt the step, the screen, the last key and the
 last serial line. Both boots are headless with a software TPM and no
 network, in a state folder of their own under DIR. It exits 0 only when every
-verdict of nonos_boot_walk/verdict.py holds, each printed. DIR holds each
+verdict of nonos_boot_walk/verdict.py holds, each printed. A verdict that had
+nothing to check, because its boot never started or the walk stopped before
+it, is printed "not run", and fails the walk as a FAIL does. DIR holds each
 boot's serial log, QEMU output and pictures.
 """
 
@@ -25,22 +34,35 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from nonos_boot_walk import verdict, walk  # noqa: E402
+from nonos_boot_walk import profiles, verdict, walk  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def said(states):
+    """Each verdict on its line, and whether the walk passed."""
+    for what, state in states:
+        print(f"nonos-boot-walk: {state:<7} {what}", flush=True)
+    return verdict.passed(states)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--image", required=True, type=Path, help="the sealed image, booted as a stick")
+    ap.add_argument("--profile", choices=profiles.NAMES, help="walk the development twin of this profile")
+    ap.add_argument("--image", type=Path, help="the sealed image, booted as a stick")
     ap.add_argument("--out", required=True, type=Path, help="where the logs and pictures go")
     a = ap.parse_args()
-    if not a.image.is_file():
-        sys.exit(f"nonos-boot-walk: no image at {a.image}")
-    first, off, again = walk.both(a.image.resolve(), a.out.resolve())
-    ok = True
-    for what, held in verdict.verdicts(first, off, again):
-        print(f"nonos-boot-walk: {'ok  ' if held else 'FAIL'} {what}", flush=True)
-        ok = ok and held
-    return 0 if ok else 1
+    img = a.image or (profiles.image(ROOT, a.profile) if a.profile else None)
+    if img is None:
+        sys.exit("nonos-boot-walk: name the image with --image, or a profile with --profile")
+    if not img.is_file():
+        build = f"tools/nonos-dev-image --profile {a.profile} --offline" if a.profile else "the image"
+        sys.exit(f"nonos-boot-walk: no image at {img}; build it first ({build})")
+    out = a.out.resolve()
+    if a.profile:
+        return 0 if said(profiles.run(ROOT, a.profile, img.resolve(), out)) else 1
+    first, off, again = walk.both(img.resolve(), out)
+    return 0 if said(verdict.verdicts(first, off, again)) else 1
 
 
 if __name__ == "__main__":

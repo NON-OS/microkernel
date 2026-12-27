@@ -1,0 +1,242 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The profile walks: each profile's verdicts on a walk that went through,
+on each fault planted in one, and on a boot that never started or a walk
+that stopped early, which run nothing after; the [IMAGE] line held to the
+features of the profile's own twin; Direct chosen for the server walk; the
+machines the walks boot; and the host's ask of a port."""
+
+import socket
+import sys
+import threading
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from nonos_boot_walk import profile_verdicts as pv  # noqa: E402
+from nonos_boot_walk import profiles, verdict, walk  # noqa: E402
+from nonos_own_image import started  # noqa: E402
+
+FEATS = ["kernel", "microkernel-core", "nonos-capsule-ramfs"]
+OTHER = FEATS + ["nonos-capsule-driver-bt-usb"]
+
+
+def image_line(names):
+    return f"[IMAGE] features {len(names)} sha256 {pv.digest(names)}\n"
+
+
+KERNEL = "[NONOS] Handoff OK\n" + image_line(FEATS)
+SETUP = "".join(f"[SETUP] screen {i} of 14: {n}\n" for i, n in enumerate(verdict.SCREENS, 1))
+DESKTOP = (SETUP + "[SPAWN] name=desktop_shell pid=0x1 caps=0x0 entry=0x0\n[SHELL] lock screen up\n"
+           "[SHELL] lock screen: unlocked\n")
+OFF = "[SHELL] power off asked: Power Off or Cancel\n[POWER] leave: driver.virtio_blk0 done\n"
+CORE = (KERNEL + "[SPAWN] name=ramfs pid=0x2 caps=0x0 entry=0x0\n[SPAWN] name=keyring pid=0x3 caps=0x0 entry=0x0\n"
+        "[INIT] Capsules spawned\n[ACPI] power button pressed, no desktop to ask: powering off; _PTS(5) not run\n")
+CARD = "[PCI] 0:5.0 Ethernet (0x0000000000001AF4:0x0000000000001041)\n"
+AIR = KERNEL + CARD + DESKTOP + OFF
+ENFORCED = "[IOMMU] intel-vt-d present, enforcing=1, unconfined grants=0, identity devices=0\n"
+HARD = KERNEL + ENFORCED + DESKTOP + OFF
+BARE = (KERNEL + "[IOMMU] posture=refused reason=no-remapping-hardware-described profile=Standard built=0 "
+        "consent=0; every bus-master claim is refused\n"
+        "No IOMMU is confining device DMA. Enable it in firmware to boot this image.\n")
+SERVER = KERNEL + DESKTOP + "[NSH-FRONT] turned away: not enrolled, /nonos/nsh holds no enrol roles\n" + OFF
+
+
+def bad(states):
+    return [w for w, s in states if s != verdict.OK]
+
+
+def state(states, part):
+    return next(s for w, s in states if part in w)
+
+
+class Core(unittest.TestCase):
+    def test_a_core_walk_that_went_through_holds(self):
+        self.assertEqual(bad(pv.core(CORE, FEATS, True)), [])
+
+    def test_each_fault_fails_its_verdict(self):
+        cases = [
+            (CORE.replace(image_line(FEATS), image_line(OTHER)), True, "is core"),
+            (CORE.replace(image_line(FEATS), image_line(["kernel", "microkernel-core", "nonos-capsule-keyring"])),
+             True, "is core"),
+            (CORE.replace("[SPAWN] name=keyring pid=0x3 caps=0x0 entry=0x0\n", ""), True, "base capsules"),
+            (CORE.replace("[INIT] Capsules spawned", "[SPAWN] name=compositor pid=0x4 caps=0x0 entry=0x0\n"
+                                                      "[INIT] Capsules spawned"), True, "no desktop"),
+            (CORE.replace("[ACPI] power button pressed, no desktop to ask", "[ACPI] x"), True, "power button"),
+            (CORE, False, "powered itself off"),
+        ]
+        for log, off, want in cases:
+            with self.subTest(want=want):
+                self.assertIn(want, bad(pv.core(log, FEATS, off))[0])
+
+    def test_a_core_that_never_started_runs_nothing(self):
+        self.assertEqual({s for _, s in pv.core("", FEATS, True)}, {verdict.NOT_RUN})
+        no_image = CORE.replace(image_line(FEATS), "")
+        self.assertEqual({s for _, s in pv.core(no_image, FEATS, True)}, {verdict.NOT_RUN})
+
+
+class Airgapped(unittest.TestCase):
+    def test_an_airgapped_walk_that_went_through_holds(self):
+        self.assertEqual(bad(pv.airgapped(AIR, FEATS, True)), [])
+
+    def test_each_fault_fails_its_verdict(self):
+        spawn = "[SPAWN] name={} pid=0x9 caps=0x0 entry=0x0\n"
+        cases = [
+            (AIR.replace(CARD, ""), "network card"),
+            (AIR + "[HW] 1af4:1041 02/00 driven by driver_virtio_net\n", "nothing drove"),
+            (AIR + spawn.format("net.core"), "no network stack"),
+            (AIR + spawn.format("driver.virtio_net0"), "no network stack"),
+            (AIR + spawn.format("driver.bt_usb0"), "no network stack"),
+            (AIR.replace("[SHELL] lock screen: unlocked\n", ""), "desktop opened"),
+        ]
+        for log, want in cases:
+            with self.subTest(want=want):
+                self.assertIn(want, bad(pv.airgapped(log, FEATS, True))[0])
+
+    def test_a_walk_that_stopped_at_setup_does_not_claim_the_network_is_absent(self):
+        got = pv.airgapped(KERNEL + CARD + SETUP[:200], FEATS, False)
+        self.assertEqual(state(got, "setup walked"), verdict.FAIL)
+        self.assertEqual(state(got, "nothing drove"), verdict.NOT_RUN)
+        self.assertEqual(state(got, "no network stack"), verdict.NOT_RUN)
+
+
+class Hardened(unittest.TestCase):
+    def test_a_hardened_walk_that_went_through_holds(self):
+        self.assertEqual(bad(pv.hardened(HARD, FEATS, True, BARE)), [])
+
+    def test_each_fault_fails_its_verdict(self):
+        cases = [
+            (HARD.replace("unconfined grants=0", "unconfined grants=1"), BARE, "IOMMU enforced"),
+            (HARD + "[SPAWN] name=driver.bt_usb0 pid=0x9 caps=0x0 entry=0x0\n", BARE, "Bluetooth"),
+            (HARD, BARE.replace("built=0", "built=1"), "built=0"),
+            (HARD, BARE.replace("Enable it in firmware to boot this image.", "x"), "enable it in firmware"),
+            (HARD, BARE + "[INIT] Starting\n", "no process started"),
+            (HARD, BARE.replace(image_line(FEATS), image_line(OTHER)), "with no IOMMU the image"),
+        ]
+        for log, bare, want in cases:
+            with self.subTest(want=want):
+                self.assertIn(want, bad(pv.hardened(log, FEATS, True, bare))[0])
+
+    def test_a_bare_boot_that_never_started_is_not_run_not_proof(self):
+        got = pv.hardened(HARD, FEATS, True, "")
+        self.assertEqual([s for w, s in got if w.startswith("with no IOMMU")], [verdict.NOT_RUN] * 4)
+        self.assertFalse(verdict.passed(got))
+
+
+class Server(unittest.TestCase):
+    def test_a_server_walk_that_went_through_holds(self):
+        self.assertEqual(bad(pv.server(SERVER, FEATS, True, b"\x00\x01")), [])
+
+    def test_each_fault_fails_its_verdict(self):
+        cases = [
+            (SERVER, b"", "answered on TCP 2222"),
+            (SERVER.replace("[NSH-FRONT] turned away: not enrolled", "[NSH-FRONT] x"), b"x", "turned the client"),
+            (SERVER.replace("[SHELL] power off asked", "[SHELL] x"), b"x", "Power key"),
+        ]
+        for log, answer, want in cases:
+            with self.subTest(want=want):
+                self.assertIn(want, bad(pv.server(log, FEATS, True, answer))[0])
+
+    def test_a_port_never_asked_is_not_run(self):
+        got = pv.server(SERVER, FEATS, True, None)
+        self.assertEqual(state(got, "answered on TCP 2222"), verdict.NOT_RUN)
+        self.assertEqual(state(got, "machine powered itself off"), verdict.NOT_RUN)
+
+
+class Twin(unittest.TestCase):
+    def test_the_digest_is_the_one_the_kernel_and_make_image_compute(self):
+        for name in profiles.NAMES:
+            with self.subTest(name=name):
+                feats = profiles.features(ROOT, name)
+                self.assertEqual(pv.digest(feats), started.digest(started.enabled(ROOT, feats)))
+
+    def test_each_profile_names_its_own_features(self):
+        digests = {name: pv.digest(profiles.features(ROOT, name)) for name in profiles.NAMES}
+        self.assertEqual(len({digests[n] for n in ("core", "airgapped", "hardened")}), 3)
+        self.assertNotIn("nonos-capsule-driver-virtio-net", profiles.features(ROOT, "airgapped"))
+        self.assertNotIn("nonos-capsule-driver-bt-usb", profiles.features(ROOT, "hardened"))
+        self.assertIn("nonos-capsule-nsh-front", profiles.features(ROOT, "server"))
+
+    def test_the_image_is_where_the_dev_image_leaves_it(self):
+        self.assertEqual(profiles.image(ROOT, "core"), ROOT / "target/dev/tree/target/release/core-dev/nonos.img")
+
+
+class Plans(unittest.TestCase):
+    def test_direct_is_chosen_on_the_route_screen_and_nowhere_else(self):
+        first = walk.steps_of(walk.FIRST)
+        got = profiles.direct(first)
+        at = got.index("then:[SETUP] screen 8 of 14: route:300")
+        self.assertEqual(got[at + 1:at + 4], ["key:down", "key:down", "key:ret"])
+        self.assertEqual(len(got), len(first) + 2)
+        self.assertEqual([s for s in got if s != "key:down"], [s for s in first if s != "key:down"])
+
+    def boots(self, name):
+        calls = []
+
+        def boot(img, state, out, path, then=None, machine=walk.MACHINE):
+            calls.append((out.name, path, machine))
+            return True, True, ""
+        real = walk.boot
+        walk.boot = boot
+        try:
+            import tempfile
+            with tempfile.TemporaryDirectory() as d:
+                profiles.run(ROOT, name, Path("/i/nonos.img"), Path(d))
+        finally:
+            walk.boot = real
+        return calls
+
+    def test_each_walk_boots_the_machine_its_promise_needs(self):
+        core = self.boots("core")
+        self.assertEqual(len(core), 1)
+        self.assertIn("off", core[0][2])
+        air = self.boots("airgapped")[0][2]
+        self.assertEqual(air[air.index("--net") + 1], "nat", "airgapped is given a network card")
+        hard = self.boots("hardened")
+        self.assertEqual([c[0] for c in hard], ["first", "bare"])
+        self.assertIn("iommu=intel", hard[0][2])
+        self.assertIn("iommu=none", hard[1][2])
+        server = self.boots("server")[0]
+        self.assertIn(f"{profiles.FORWARD}:2222", server[2])
+        self.assertEqual(server[2][server[2].index("--net") + 1], "nat")
+        steps = [s for stage, _ in server[1] for s in walk.steps_of(stage)]
+        self.assertIn("key:down", steps)
+        for name in profiles.NAMES:
+            with self.subTest(name=name):
+                self.assertIn("hold-at-off", self.boots(name)[0][2])
+
+
+class Ask(unittest.TestCase):
+    def serve(self, answer):
+        srv = socket.socket()
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(1)
+
+        def one():
+            c, _ = srv.accept()
+            if answer:
+                c.sendall(answer)
+            c.close()
+            srv.close()
+        threading.Thread(target=one, daemon=True).start()
+        return srv.getsockname()[1]
+
+    def test_the_host_reads_what_the_port_answers(self):
+        self.assertEqual(profiles.ask(self.serve(b"ABORT"), secs=5), b"ABORT")
+
+    def test_a_port_that_closes_unanswered_reads_empty(self):
+        self.assertEqual(profiles.ask(self.serve(b""), secs=5), b"")
+
+    def test_a_port_nobody_opens_reads_none(self):
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()
+        self.assertIsNone(profiles.ask(port, secs=2))
+
+
+if __name__ == "__main__":
+    unittest.main()

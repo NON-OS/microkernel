@@ -1,0 +1,416 @@
+[
+ {
+  "name": "chain-goes-on-after-a-failure",
+  "file": "tools/nonos_boot_walk/verdict.py",
+  "old": "        going = bool(held)",
+  "new": "        going = True",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "chain-runs-a-boot-that-never-started",
+  "file": "tools/nonos_boot_walk/verdict.py",
+  "old": "    out, going = [], started(log)",
+  "new": "    out, going = [], True",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "kernel-line-anywhere",
+  "file": "tools/nonos_boot_walk/verdict.py",
+  "old": "STARTED = re.compile(r\"^\\[NONOS\\] Handoff OK\", re.M)",
+  "new": "STARTED = re.compile(r\"\\[NONOS\\] Handoff OK\", re.M)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "second-boot-read-from-the-first",
+  "file": "tools/nonos_boot_walk/verdict.py",
+  "old": "    ]) + chain(again, [",
+  "new": "    ]) + chain(first, [",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "not-run-passes",
+  "file": "tools/nonos_boot_walk/verdict.py",
+  "old": "all(state == OK for _, state in states)",
+  "new": "all(state != FAIL for _, state in states)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "image-count-only",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "return (int(count), seen) == (len(features), digest(features))",
+  "new": "return int(count) == len(features)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "core-base-capsules-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "done >= 0 and {\"ramfs\", \"keyring\"} <= names),",
+  "new": "done >= 0),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "core-desktop-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "done >= 0 and not names & set(DESKTOP)),",
+  "new": "done >= 0),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "core-button-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"the power button powered it off with no desktop to ask\", pressed >= 0),",
+  "new": "(\"the power button powered it off with no desktop to ask\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "airgapped-card-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"QEMU gave the machine a network card\", card),",
+  "new": "(\"QEMU gave the machine a network card\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "airgapped-driver-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"nothing drove the network card\", DRIVEN not in log),",
+  "new": "(\"nothing drove the network card\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "airgapped-stack-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "not any(NETWORK.match(n) for n in names)),",
+  "new": "True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "hardened-iommu-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"the IOMMU enforced, with no unconfined grant\", bool(ENFORCED.search(log))),",
+  "new": "(\"the IOMMU enforced, with no unconfined grant\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "hardened-bluetooth-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"no Bluetooth driver started\", BLUETOOTH not in spawned(log)),",
+  "new": "(\"no Bluetooth driver started\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "hardened-built-any",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "REFUSED = re.compile(r\"\\[IOMMU\\] posture=refused .*\\bbuilt=0\\b\")",
+  "new": "REFUSED = re.compile(r\"\\[IOMMU\\] posture=refused .*\\bbuilt=\\d\\b\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "hardened-stop-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"with no IOMMU it stopped and said to enable it in firmware\", STOPPED in bare),",
+  "new": "(\"with no IOMMU it stopped and said to enable it in firmware\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "hardened-userspace-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"with no IOMMU no process started\", USERSPACE not in bare),",
+  "new": "(\"with no IOMMU no process started\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "server-any-answer",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "None if answer is None else bool(answer)),",
+  "new": "None if answer is None else True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "server-unasked-port-ok",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "None if answer is None else bool(answer)),",
+  "new": "bool(answer)),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "server-turn-away-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "(\"nsh.front turned the client away: the machine is not enrolled\", away >= 0),",
+  "new": "(\"nsh.front turned the client away: the machine is not enrolled\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "server-route-not-direct",
+  "file": "tools/nonos_boot_walk/profiles.py",
+  "old": "    return [*steps[:at + 1], \"key:down\", \"key:down\", *steps[at + 1:]]",
+  "new": "    return list(steps)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "airgapped-no-card",
+  "file": "tools/nonos_boot_walk/profiles.py",
+  "old": "_, off, log = walk.boot(img, state, out / \"first\", desktop_stages(), held, (\"--stick\", *NAT, *IOMMU, *HELD))",
+  "new": "_, off, log = walk.boot(img, state, out / \"first\", desktop_stages(), held, (\"--stick\", *OFFLINE, *IOMMU, *HELD))",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "hardened-bare-with-iommu",
+  "file": "tools/nonos_boot_walk/profiles.py",
+  "old": "(\"--stick\", *OFFLINE, \"--lane\", \"iommu=none\", *HELD))",
+  "new": "(\"--stick\", *OFFLINE, *IOMMU, *HELD))",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ }
+]
