@@ -14,9 +14,11 @@ static QUEUE: Mutex<VecDeque<u32>> = Mutex::new(VecDeque::new());
 static RAN: Mutex<BTreeMap<u32, usize>> = Mutex::new(BTreeMap::new());
 static HOLD: AtomicBool = AtomicBool::new(false);
 static RESCHEDULE: [AtomicBool; CORES] = [const { AtomicBool::new(false) }; CORES];
+type AfterEmpty = (usize, fn());
+
 /// What another core does right after the core named has found the queue empty,
 /// run once.
-static AFTER_EMPTY: Mutex<Option<(usize, fn())>> = Mutex::new(None);
+static AFTER_EMPTY: Mutex<Option<AfterEmpty>> = Mutex::new(None);
 
 pub fn forget() {
     QUEUE.lock().unwrap().clear();

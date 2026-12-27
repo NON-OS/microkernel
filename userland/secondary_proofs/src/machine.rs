@@ -94,6 +94,11 @@ pub fn idle_cpu() {
     std::thread::sleep(Duration::from_millis(1));
 }
 
+/// Whether an IPI waits for `cpu`.
+pub fn pending(cpu: usize) -> bool {
+    PENDING.lock().unwrap()[cpu]
+}
+
 /// WFI, masked going in: it ends for what is pending already.
 pub fn wait_for_interrupt() {
     assert!(masked(), "an interrupt could be taken before the wait");
@@ -110,12 +115,15 @@ pub fn wait_for_interrupt() {
     crate::process::scheduler::preemption::set_reschedule();
 }
 
-pub fn send_ipi(target: u32, _: Ipi) -> Result<(), ()> {
+pub fn send_ipi(target: u32, _: Ipi) -> Result<(), &'static str> {
     PENDING.lock().unwrap()[target as usize] = true;
     ARRIVED.notify_all();
     Ok(())
 }
 
+/// What a halt unwinds with, so a test sees the core go no further.
+pub struct Stopped;
+
 pub fn halt_loop() -> ! {
-    panic!("no core of these tests halts")
+    std::panic::panic_any(Stopped)
 }

@@ -18,7 +18,19 @@ pub mod types;
 
 pub use ap::run_secondary;
 pub use cpu_stage::Stage;
-pub use ipi_handler::wake_idle_cpu;
+pub use ipi_handler::{handle_panic_ipi, handle_stop_ipi, send_reschedule_ipi, wake_idle_cpu};
+
+#[test]
+fn only_a_claimed_start_counts_as_entered() {
+    use boot_claim::{BootClaim, ABANDONED, ENTERED, PARKED, PARK_ASKED, WAITING};
+    use std::sync::atomic::AtomicU32;
+    let entered = |word| BootClaim(AtomicU32::new(word)).entered();
+    assert!([ENTERED, PARK_ASKED, PARKED].into_iter().all(entered));
+    assert!(![WAITING, ABANDONED].into_iter().any(entered));
+    let slot = BootClaim(AtomicU32::new(ABANDONED));
+    slot.arm();
+    assert_eq!(slot.0.into_inner(), WAITING);
+}
 
 pub mod state {
     use super::types::CpuDescriptor;
