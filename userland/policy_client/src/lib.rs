@@ -30,7 +30,7 @@ mod status;
 mod watch;
 
 pub use call::{call, call_within, Reply};
-pub use get::{get_bool, get_bool_within, get_i8, get_str, get_u64, get_u8};
+pub use get::{get_bool, get_bool_within, get_i8, get_str, get_u64, get_u8, get_u8_within};
 pub use lookup::lookup;
 pub use status::status;
 pub use watch::Watch;

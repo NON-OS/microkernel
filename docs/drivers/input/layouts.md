@@ -22,7 +22,9 @@ nothing, and the driver keeps the layout it has (`from_policy`,
 [`userland/nonos_keymap/src/policy.rs:32-42`](../../../userland/nonos_keymap/src/policy.rs#L32-L42 "from_policy")).
 
 The drivers read the layout from the [policy
-store](../../overview/glossary-peer-list.md#policy-store) at most once a second (`POLICY`,
+store](../../overview/glossary-peer-list.md#policy-store) at each key press, so a layout
+chosen in setup applies to the very next key; a store that does not answer within
+20 ms is not asked again for a second (`POLICY`,
 [`userland/capsule_driver_ps2_input/src/keymap/active.rs:31`](../../../userland/capsule_driver_ps2_input/src/keymap/active.rs#L31 "POLICY")). Ctrl+Alt+Space
 moves to the next layout in the order above, and the driver consumes that chord,
 so no application sees it (`layout_chord`,

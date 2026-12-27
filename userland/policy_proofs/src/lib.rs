@@ -60,6 +60,8 @@ mod chosen_tests;
 #[cfg(test)]
 mod deadline_tests;
 #[cfg(test)]
+mod layout_watch_tests;
+#[cfg(test)]
 mod not_ready_tests;
 #[cfg(test)]
 mod refused_push_tests;
@@ -71,6 +73,8 @@ mod route_store_tests;
 mod serve_tests;
 #[cfg(test)]
 mod stage_tests;
+#[cfg(test)]
+mod watch_store;
 #[cfg(test)]
 mod write_late;
 #[cfg(test)]

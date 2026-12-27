@@ -26,4 +26,4 @@ pub use bool_value::{get_bool, get_bool_within};
 pub use i8_value::get_i8;
 pub use str_value::get_str;
 pub use u64_value::get_u64;
-pub use u8_value::get_u8;
+pub use u8_value::{get_u8, get_u8_within};
