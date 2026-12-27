@@ -55,7 +55,13 @@ def require(paths, why):
         sys.exit(f"  {why} needs " + ", ".join(missing) + " (the release signer holds them)")
 
 
+# Public files under a keys directory: the digests of the published keys.
+PUBLIC = (f"{TRUST}/keys/key-manifest.json",)
+
+
 def private(path):
+    if path in PUBLIC:
+        return False
     if path.endswith(SECRET) or path.startswith((".keys/", "nonos-bootloader/keys/")):
         return True
     return "/keys/" in path and not path.endswith(".pub")
