@@ -526,5 +526,23 @@
   "file": "tools/nonos_config/choice.py",
   "old": "    if {\"nonos-agentproof\", \"nonos-dma-unconfined-posture\"} <= choice.options:",
   "new": "    if {\"nonos-agentproof\"} < choice.options and False:"
+ },
+ {
+  "name": "outside-forgets-a-capsule",
+  "file": "tools/nonos_config/full.py",
+  "old": "for d in sorted(set(there) - chosen - test - set(OUTSIDE))]",
+  "new": "for d in sorted(set(there) - chosen - test - set(OUTSIDE)) if False]"
+ },
+ {
+  "name": "outside-takes-any-name",
+  "file": "tools/nonos_config/full.py",
+  "old": "for d in sorted(OUTSIDE) if d in chosen or d in test or d not in there]",
+  "new": "for d in sorted(OUTSIDE) if False]"
+ },
+ {
+  "name": "outside-calls-anything-a-test",
+  "file": "tools/nonos_config/full.py",
+  "old": "test = {d for d, f in there.items() if f.get(\"CAPSULE_KIND\") == \"test\"}",
+  "new": "test = set(there)"
  }
 ]

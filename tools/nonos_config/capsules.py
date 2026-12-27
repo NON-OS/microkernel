@@ -78,10 +78,9 @@ class Meta:
         return dict(DRIVERS).get(gives, OTHER_DRIVERS)
 
 
-def read_capsules(root):
-    """{slug: Meta} for every userland/*/Capsule.mk with a slug, but those that
-    say no image takes them: make has no rule for their program. Nor those for
-    another processor (CAPSULE_ARCH): the images chosen here are for x86_64."""
+def declared(root):
+    """{directory under userland: its CAPSULE_* fields, the first value of each}
+    of every userland/*/Capsule.mk."""
     out = {}
     base = os.path.join(root, "userland")
     for d in sorted(os.listdir(base)):
@@ -94,6 +93,16 @@ def read_capsules(root):
                 m = FIELD.match(line)
                 if m and m.group(1) not in fields:
                     fields[m.group(1)] = m.group(2)
+        out[d] = fields
+    return out
+
+
+def read_capsules(root):
+    """{slug: Meta} for every userland/*/Capsule.mk with a slug, but those that
+    say no image takes them: make has no rule for their program. Nor those for
+    another processor (CAPSULE_ARCH): the images chosen here are for x86_64."""
+    out = {}
+    for d, fields in declared(root).items():
         slug = fields.get("CAPSULE_SLUG")
         if slug and "$" not in slug and not fields.get("CAPSULE_NOT_IN_IMAGE") \
                 and fields.get("CAPSULE_ARCH", "x86_64") == "x86_64":

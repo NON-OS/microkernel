@@ -60,6 +60,42 @@ LEFT_OUT = {
 
 TEST = "a test runner, probe, proof or records capsule"
 
+# A directory of userland with a Capsule.mk that is no component a person can
+# choose, and why. A proof or test program is not named here: it says what it
+# is itself, with CAPSULE_KIND := test in its Capsule.mk, and only its test lane
+# builds it. outside() names any other that is in neither, and the suite fails
+# on one, so a new program is chosen or explained, never forgotten.
+REGISTRY = ("the Command-line tools option ships every tool of userland/apps.list "
+            "together, in the tool registry of the Terminal")
+OUTSIDE = {
+    "capsule_cpython": f"Python: {REGISTRY}",
+    "capsule_csview": f"csview: {REGISTRY}",
+    "capsule_dotenv-linter": f"dotenv-linter: {REGISTRY}",
+    "capsule_grex": f"grex: {REGISTRY}",
+    "capsule_huniq": f"huniq: {REGISTRY}",
+    "capsule_jsonxf": f"jsonxf: {REGISTRY}",
+    "capsule_pastel": f"pastel: {REGISTRY}",
+    "capsule_tokei": f"tokei: {REGISTRY}",
+    "capsule_ripgrep": "make builds it, and no image embeds it: its kernel feature runs it once at boot, "
+                       "which no profile asks for",
+    "capsule_sd": "make builds it, and no image embeds it: its kernel feature runs it once at boot, "
+                  "which no profile asks for",
+    "capsule_js": "JavaScript: declared only; make does not build it until its publisher signs it "
+                  "(userland/nonos_js/README.md)",
+    "capsule_mdview": "make builds and signs it, and no image carries it: no kernel feature and no store "
+                      "group names it",
+    "capsule_qrgen": "make builds and signs it, and no image carries it: no kernel feature and no store "
+                     "group names it",
+    "capsule_game_2048": "it ships in the demo group of the package store (tools/nix/store.json), which the "
+                         "store settings of nonos.toml choose, not a component",
+    "capsule_driver_apple_hid": "the keyboard of an Apple silicon Mac: the images chosen here are for x86_64",
+    "capsule_driver_bootfb": "the kernel it needs, the boot framebuffer record and its hand-off to a "
+                             "screen driver, is not on main",
+    "capsule_driver_gpio": "its wire was never checked against its client, and it has no catalogue entry "
+                           "or seal",
+    "capsule_driver_rtsx": "half done: no owner certificate, no kernel embed and no spawn",
+}
+
 
 def components(cat):
     """The components of the full set: the base profile's, and APPS."""
@@ -92,4 +128,20 @@ def unlisted(cat):
     out += [f"{s}: both in APPS and in LEFT_OUT" for s in sorted(set(APPS) & set(LEFT_OUT))]
     out += [f"{s}: {TEST}, in APPS" for s in sorted(APPS) if s in cat.metas and is_test(cat, s)]
     out += [f"{s}: in the {BASE} profile, so LEFT_OUT cannot leave it out" for s in sorted(LEFT_OUT) if s in base]
+    return out
+
+
+def outside(root, cat):
+    """What is wrong with OUTSIDE for the tree at `root`, one line each: a
+    directory with a Capsule.mk that is no component, no test and not in
+    OUTSIDE; a name of OUTSIDE that is a component, a test, or no directory."""
+    from . import capsules
+    there = capsules.declared(root)
+    chosen = {m.dir.removeprefix("userland/") for m in cat.metas.values()}
+    test = {d for d, f in there.items() if f.get("CAPSULE_KIND") == "test"}
+    out = [f"userland/{d}: no component, no test, and not in OUTSIDE of tools/nonos_config/full.py"
+           for d in sorted(set(there) - chosen - test - set(OUTSIDE))]
+    out += [f"userland/{d}: in OUTSIDE of tools/nonos_config/full.py, and "
+            + ("a component a person chooses" if d in chosen else TEST if d in test else "no Capsule.mk is there")
+            for d in sorted(OUTSIDE) if d in chosen or d in test or d not in there]
     return out
