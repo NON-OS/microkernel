@@ -1,882 +1,934 @@
 {
-  "format": "nonos.app-image-entry.v1",
+  "format": "nonos.app-image-entry.v2",
   "listing_id": "linux.nonos-image-libreoffice",
   "name": "libreoffice",
-  "version": "7.6.7.2-r0",
-  "release_id": "nonos-image-libreoffice@7.6.7.2-r0",
-  "measurement": "21c535534937f0a371408241ff6a58d3a5c36bce3bd1f0901dc3473dd9b68538",
-  "package_hash": "21c535534937f0a371408241ff6a58d3a5c36bce3bd1f0901dc3473dd9b68538",
-  "package_url": "http://mirror.nonos.software:80/linux/21c535534937f0a371408241ff6a58d3a5c36bce3bd1f0901dc3473dd9b68538.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/21c535534937f0a371408241ff6a58d3a5c36bce3bd1f0901dc3473dd9b68538.image",
-  "image_size": 225048892,
-  "list_size": 1760,
+  "version": "25.8.7.3-r5",
+  "release_id": "nonos-image-libreoffice@25.8.7.3-r5",
+  "measurement": "4ed8c773591d0e60291a33217ece33c1e41fe0cf9ea82a12eb4999a99b09ce13",
+  "package_hash": "4ed8c773591d0e60291a33217ece33c1e41fe0cf9ea82a12eb4999a99b09ce13",
+  "package_url": "http://mirror.nonos.software:80/linux/4ed8c773591d0e60291a33217ece33c1e41fe0cf9ea82a12eb4999a99b09ce13.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/4ed8c773591d0e60291a33217ece33c1e41fe0cf9ea82a12eb4999a99b09ce13.image",
+  "image_size": 323791411,
+  "list_size": 2528,
   "chunk": 4194304,
   "publisher_signature": "",
   "packages": [
-    "libreoffice-7.6.7.2-r0",
-    "libreoffice-writer-7.6.7.2-r0",
-    "zlib-1.3.2-r0",
-    "musl-1.2.5-r4",
-    "libreoffice-common-7.6.7.2-r0",
-    "libzmf-0.0.2-r19",
-    "libstdc++-13.2.1_git20240309-r1",
-    "libgcc-13.2.1_git20240309-r1",
-    "librevenge-0.0.5-r2",
-    "libpng-1.6.57-r0",
-    "icu-libs-74.2-r1",
-    "libxslt-1.1.39-r2",
-    "libxml2-2.12.10-r0",
-    "xz-libs-5.8.3-r0",
-    "libgcrypt-1.10.3-r0",
-    "libgpg-error-1.49-r0",
-    "xmlsec-1.3.6-r0",
-    "libltdl-2.4.7-r3",
-    "libcrypto3-3.3.7-r0",
-    "xmlsec-nss-1.3.6-r0",
-    "nss-3.105-r0",
-    "sqlite-libs-3.45.3-r3",
-    "nspr-4.35-r4",
+    "libreoffice-25.8.7.3-r5",
+    "libreoffice-writer-25.8.7.3-r5",
+    "zlib-1.4-r0",
+    "musl-1.2.6-r7",
+    "libreoffice-common-25.8.7.3-r5",
+    "zstd-libs-1.6.0-r1",
+    "libzmf-0.0.2-r22",
+    "libstdc++-15.2.0-r9",
+    "libgcc-15.2.0-r9",
+    "librevenge-0.0.6-r0",
+    "libpng-1.6.59-r0",
+    "icu-libs-78.3-r0",
+    "libxslt-1.1.43-r4",
+    "libxml2-2.13.9-r5",
+    "xz-libs-5.8.5-r0",
+    "xmlsec-1.3.11-r0",
+    "libltdl-2.6.2-r1",
+    "libcrypto3-3.5.10-r0",
+    "xmlsec-nss-1.3.11-r0",
+    "nss-3.134-r0",
+    "sqlite-libs-3.54.1-r1",
+    "nspr-4.38.2-r0",
     "libwpg-0.3.4-r0",
     "libwpd-0.10.3-r1",
-    "libwebp-1.3.2-r0",
-    "libsharpyuv-1.3.2-r0",
-    "libvisio-0.1.7-r10",
-    "tiff-4.6.0t-r0",
-    "zstd-libs-1.5.6-r0",
-    "libjpeg-turbo-3.0.3-r0",
-    "libstaroffice-0.0.7-r8",
+    "libwebp-1.6.0-r0",
+    "libsharpyuv-1.6.0-r0",
+    "libvisio-0.1.11-r0",
+    "tiff-4.7.2-r0",
+    "libjpeg-turbo-3.1.3-r0",
+    "libstaroffice-0.0.8-r0",
     "redland-1.0.17-r3",
     "rasqal-0.9.33-r3",
     "raptor2-2.0.16-r1",
     "yajl-2.1.0-r9",
-    "libcurl-8.14.1-r2",
-    "libssl3-3.3.7-r0",
-    "libpsl-0.21.5-r1",
-    "libunistring-1.2-r0",
-    "libidn2-2.3.7-r0",
-    "nghttp2-libs-1.62.1-r0",
-    "c-ares-1.33.1-r0",
-    "brotli-libs-1.1.0-r2",
-    "ca-certificates-20261020-r0",
-    "libqxp-0.0.2-r10",
-    "python3-3.12.13-r0",
-    "readline-8.2.10-r0",
-    "libncursesw-6.4_p20240420-r2",
-    "ncurses-terminfo-base-6.4_p20240420-r2",
-    "libpanelw-6.4_p20240420-r2",
-    "mpdecimal-4.0.0-r0",
-    "gdbm-1.23-r1",
-    "libffi-3.4.6-r0",
-    "libexpat-2.8.1-r0",
+    "libcurl-8.24.0-r0",
+    "libssl3-3.5.10-r0",
+    "libpsl-0.21.5-r3",
+    "libunistring-1.4.2-r0",
+    "libidn2-2.3.8-r0",
+    "nghttp2-libs-1.71.0-r0",
+    "c-ares-1.34.9-r0",
+    "brotli-libs-1.2.1-r0",
+    "ca-certificates-bundle-20261020-r0",
+    "libqxp-0.0.3-r0",
+    "python3-3.14.11-r0",
+    "readline-8.3.3-r1",
+    "libncursesw-6.6_p20261114-r0",
+    "ncurses-terminfo-base-6.6_p20261114-r0",
+    "libpanelw-6.6_p20261114-r0",
+    "mpdecimal-4.0.1-r0",
+    "libffi-3.8.3-r0",
+    "libexpat-2.11.0-r0",
     "libbz2-1.0.8-r6",
     "libpagemaker-0.0.4-r9",
-    "liborcus-0.19.1-r1",
-    "libixion-0.19.0-r1",
-    "boost1.84-program_options-1.84.0-r1",
-    "boost1.84-iostreams-1.84.0-r1",
-    "openjpeg-2.5.2-r0",
-    "libodfgen-0.1.8-r8",
+    "liborcus-0.20.2-r0",
+    "libixion-0.20.0-r0",
+    "boost1.84-program_options-1.84.0-r6",
+    "boost1.84-iostreams-1.84.0-r6",
+    "openjpeg-2.5.4-r2",
+    "libodfgen-0.1.8-r9",
     "libnumbertext-1.0.11-r1",
-    "mythes-1.2.4-r3",
+    "mythes-1.2.4-r4",
     "libmwaw-0.3.22-r0",
-    "libmspub-0.1.4-r21",
-    "mariadb-connector-c-3.3.10-r0",
-    "libldap-2.6.8-r0",
-    "libsasl-2.1.28-r6",
-    "lcms2-2.19-r0",
+    "libmspub-0.1.5-r0",
+    "mariadb-connector-c-3.4.9-r0",
+    "libldap-2.6.15-r0",
+    "libsasl-2.1.28-r9",
+    "gdbm-1.26-r0",
+    "lcms2-2.19.1-r0",
     "liblangtag-0.6.7-r0",
-    "libintl-0.22.5-r0",
+    "libintl-1.0-r0",
     "hyphen-2.8.8-r3",
-    "libhunspell-1.7.2-r4",
-    "harfbuzz-8.5.0-r0",
-    "graphite2-1.3.14-r6",
-    "glib-2.80.5-r0",
-    "pcre2-10.43-r0",
-    "libmount-2.40.1-r1",
-    "libblkid-2.40.1-r1",
-    "libeconf-0.6.3-r0",
-    "freetype-2.13.2-r0",
-    "harfbuzz-icu-8.5.0-r0",
-    "gtk4.0-4.14.4-r0",
-    "libxkbcommon-1.7.0-r0",
-    "xkeyboard-config-2.41-r0",
-    "wayland-libs-egl-1.22.0-r4",
-    "wayland-libs-client-1.22.0-r4",
-    "vulkan-loader-1.3.261.1-r0",
-    "pango-1.52.2-r0",
-    "fribidi-1.0.15-r0",
-    "fontconfig-2.15.0-r1",
-    "cairo-1.18.4-r0",
-    "libxcb-1.16.1-r0",
+    "libhunspell-1.7.3-r0",
+    "harfbuzz-15.1.0-r0",
+    "graphite2-1.3.15-r0",
+    "glib-2.90.2-r0",
+    "pcre2-10.49-r0",
+    "libmount-2.42.4-r3",
+    "libblkid-2.42.4-r3",
+    "libeconf-0.8.8-r0",
+    "freetype-2.14.3-r0",
+    "harfbuzz-icu-15.1.0-r0",
+    "gtk4.0-4.24.2-r0",
+    "libxkbcommon-1.13.2-r0",
+    "xkeyboard-config-2.49-r0",
+    "wayland-libs-egl-1.26.0-r0",
+    "wayland-libs-client-1.26.0-r0",
+    "vulkan-loader-1.4.360-r0",
+    "pango-1.58.2-r0",
+    "fribidi-1.0.18-r1",
+    "fontconfig-2.18.4-r0",
+    "cairo-1.18.4-r1",
+    "libxcb-1.17.0-r2",
     "libxdmcp-1.1.5-r1",
     "libbsd-0.12.2-r0",
-    "libmd-1.1.0-r0",
-    "libxau-1.0.11-r4",
-    "pixman-0.43.2-r0",
-    "libxrender-0.9.11-r5",
-    "libx11-1.8.9-r1",
-    "libxext-1.3.6-r2",
-    "libxft-2.3.8-r3",
-    "gst-plugins-base-1.24.10-r0",
-    "wayland-libs-cursor-1.22.0-r4",
+    "libmd-1.3.0-r0",
+    "libxau-1.0.12-r0",
+    "pixman-0.46.4-r0",
+    "libxrender-0.9.13-r0",
+    "libx11-1.8.14-r0",
+    "libxext-1.3.7-r0",
+    "libxft-2.3.9-r0",
+    "harfbuzz-subset-15.1.0-r0",
+    "gst-plugins-base-1.28.9-r0",
+    "wayland-libs-cursor-1.26.0-r0",
     "libvorbis-1.3.7-r2",
-    "libogg-1.3.5-r5",
-    "libtheora-1.1.1-r18",
-    "orc-0.4.40-r0",
-    "opus-1.5.2-r0",
-    "gstreamer-1.24.10-r0",
-    "graphene-1.10.8-r4",
-    "libdrm-2.4.120-r0",
-    "libpciaccess-0.18.1-r0",
-    "hwdata-pci-0.382-r0",
+    "libogg-1.3.6-r0",
+    "libtheora-1.2.0-r1",
+    "orc-0.4.42-r1",
+    "opus-1.6.1-r0",
+    "gstreamer-1.28.9-r1",
+    "graphene-1.10.8-r6",
+    "libdrm-2.4.134-r0",
+    "libpciaccess-0.19-r0",
+    "hwdata-pci-0.413-r0",
     "cdparanoia-libs-10.2-r14",
-    "alsa-lib-1.2.11-r0",
-    "libxv-1.0.12-r5",
-    "libxi-1.8.1-r4",
-    "mesa-gl-24.0.9-r1",
-    "libxshmfence-1.3.2-r6",
-    "mesa-glapi-24.0.9-r1",
-    "libxxf86vm-1.1.5-r6",
-    "libxfixes-6.0.1-r4",
-    "mesa-24.0.9-r1",
-    "mesa-egl-24.0.9-r1",
-    "wayland-libs-server-1.22.0-r4",
-    "mesa-gbm-24.0.9-r1",
-    "gst-plugins-bad-1.24.10-r0",
-    "libzbar-0.23.93-r1",
-    "dbus-libs-1.14.10-r1",
-    "libwebpmux-1.3.2-r0",
+    "alsa-lib-1.2.16.1-r0",
+    "libxv-1.0.13-r0",
+    "mesa-gl-26.3.2-r0",
+    "mesa-26.3.2-r0",
+    "libxshmfence-1.3.3-r0",
+    "libelf-0.195-r0",
+    "spirv-tools-1.4.357.0-r0",
+    "llvm23-libs-23.1.6-r0",
+    "libxxf86vm-1.1.7-r0",
+    "mesa-egl-26.3.2-r0",
+    "mesa-gbm-26.3.2-r0",
+    "mesa-gles-26.3.2-r0",
+    "gst-plugins-bad-1.28.9-r0",
+    "libzbar-0.23.93-r2",
+    "dbus-libs-1.16.6-r0",
+    "libxkbcommon-x11-1.13.2-r0",
+    "x265-libs-4.2-r0",
+    "numactl-2.0.19-r0",
+    "libwebpmux-1.6.0-r0",
     "vo-amrwbenc-0.1.3-r3",
     "vo-aacenc-0.1.3-r3",
-    "libva-2.21.0-r0",
-    "libusb-1.0.27-r0",
-    "libsrtp-2.5.0-r1",
+    "libva-2.24.1-r0",
+    "libxfixes-6.0.2-r0",
+    "libusb-1.0.30-r0",
+    "libsrtp-2.8.0-r0",
+    "libsrt-1.5.5-r0",
     "spandsp-0.0.6-r5",
-    "libsndfile-1.2.2-r1",
-    "libflac-1.4.3-r1",
-    "sbc-2.0-r2",
-    "librtmp-2.4_git20190330-r4",
+    "libsndfile-1.2.2-r3",
+    "mpg123-libs-1.33.7-r0",
+    "lame-libs-3.100-r5",
+    "libflac-1.5.0-r0",
+    "sbc-2.1-r0",
+    "librtmp-2.4_git20190330-r5",
     "nettle-3.10.2-r0",
-    "gmp-6.3.0-r1",
-    "gnutls-3.8.13-r0",
-    "libtasn1-4.21.0-r0",
-    "p11-kit-0.25.3-r0",
-    "librsvg-2.58.5-r0",
-    "gdk-pixbuf-2.42.12-r0",
-    "shared-mime-info-2.4-r0",
-    "cairo-gobject-1.18.4-r0",
-    "openh264-2.4.1-r0",
-    "openal-soft-libs-1.23.1-r0",
-    "libnice-0.1.22-r0",
-    "neon-0.33.0-r0",
+    "gmp-6.3.0-r4",
+    "gnutls-3.8.14-r0",
+    "libtasn1-4.21.0-r1",
+    "p11-kit-0.26.2-r1",
+    "librsvg-2.63.4-r0",
+    "gdk-pixbuf-2.44.8-r0",
+    "libglycin-2.2.6-r0",
+    "libseccomp-2.6.2-r0",
+    "bubblewrap-0.13.1-r1",
+    "libcap2-2.78-r1",
+    "shared-mime-info-2.4-r7",
+    "libdav1d-1.5.5-r0",
+    "openh264-2.6.0-r0",
+    "openal-soft-libs-1.25.2-r2",
+    "sndio-libs-1.11.0-r0",
+    "neon-0.36.0-r0",
+    "ca-certificates-20261020-r0",
     "libmodplug-0.8.9.0-r3",
     "libldac-2.0.2.3-r1",
-    "libgudev-238-r0",
-    "eudev-libs-3.2.14-r2",
-    "gtk+3.0-3.24.43-r0",
+    "libgudev-238-r1",
+    "eudev-libs-3.2.15-r1",
+    "gtk+3.0-3.24.52-r0",
     "libepoxy-1.5.10-r1",
-    "cups-libs-2.4.18-r0",
-    "avahi-libs-0.8-r17",
-    "libatk-bridge-2.0-2.52.0-r0",
-    "at-spi2-core-2.52.0-r0",
-    "libxtst-1.2.4-r6",
-    "libatk-1.0-2.52.0-r0",
-    "libxrandr-1.5.4-r1",
-    "libxinerama-1.1.5-r4",
-    "libxdamage-1.1.6-r5",
-    "libxcursor-1.2.2-r1",
-    "libxcomposite-0.4.6-r5",
-    "gtk-update-icon-cache-3.24.43-r0",
-    "hicolor-icon-theme-0.17-r2",
-    "gsm-1.0.22-r3",
-    "libfreeaptx-0.1.1-r1",
-    "flite-2.2-r2",
+    "cups-libs-2.4.21-r0",
+    "avahi-libs-0.9_rc5-r1",
+    "cairo-gobject-1.18.4-r1",
+    "libatk-bridge-2.0-2.62.2-r0",
+    "at-spi2-core-libs-2.62.2-r0",
+    "libxi-1.8.4-r0",
+    "libatk-1.0-2.62.2-r0",
+    "libxrandr-1.5.5-r0",
+    "libxinerama-1.1.6-r0",
+    "libxdamage-1.1.7-r0",
+    "libxcursor-1.2.3-r0",
+    "libxcomposite-0.4.7-r0",
+    "gobject-introspection-1.86.0-r2",
+    "gsm-1.0.24-r0",
+    "libfreeaptx-0.2.2-r0",
+    "flite-2.2-r7",
     "fdk-aac-2.0.2-r4",
-    "faac-1.30-r5",
+    "faad2-libs-2.11.2-r0",
+    "faac-1.31.1-r0",
+    "libdvdread-6.1.3-r2",
+    "libdvdcss-1.4.3-r0",
+    "libdvdnav-6.1.1-r1",
     "directfb-1.7.7-r8",
-    "tslib-1.23-r0",
-    "libde265-1.0.15-r0",
+    "tslib-1.24-r0",
+    "libde265-1.1.3-r0",
     "libdc1394-2.2.7-r0",
     "libraw1394-2.1.2-r5",
-    "libass-0.17.2-r0",
+    "libass-0.17.5-r0",
     "libunibreak-6.1-r0",
-    "aom-libs-3.9.1-r0",
-    "soundtouch-2.3.3-r0",
-    "libgomp-13.2.1_git20240309-r1",
-    "openexr-libopenexr-3.1.13-r1",
-    "imath-3.1.12-r0",
-    "openexr-libilmthread-3.1.13-r1",
-    "openexr-libiex-3.1.13-r1",
-    "iso-codes-4.16.0-r0",
-    "tzdata-2026b-r0",
-    "gpgmepp-1.23.2-r1",
-    "gpgme-1.23.2-r1",
-    "libassuan-2.5.7-r0",
-    "gpgsm-2.4.9-r0",
-    "npth-1.6-r4",
-    "libksba-1.6.6-r0",
-    "gnupg-gpgconf-2.4.9-r0",
-    "pinentry-1.3.0-r0",
-    "gpg-agent-2.4.9-r0",
-    "gpg-2.4.9-r0",
-    "gnupg-keyboxd-2.4.9-r0",
-    "gnupg-dirmngr-2.4.9-r0",
-    "libfreehand-0.1.2-r11",
+    "aom-libs-3.15.3-r0",
+    "libSvtAv1Enc-4.3.1-r0",
+    "soundtouch-2.4.1-r0",
+    "libgomp-15.2.0-r9",
+    "openexr-libopenexr-3.4.19-r0",
+    "openexr-libopenexrcore-3.4.19-r0",
+    "libdeflate-1.26-r0",
+    "imath-3.2.2-r1",
+    "openexr-libilmthread-3.4.19-r0",
+    "openexr-libiex-3.4.19-r0",
+    "tzdata-2026f-r0",
+    "iso-codes-4.20.1-r0",
+    "gtk-update-icon-cache-3.24.52-r0",
+    "hicolor-icon-theme-0.18-r0",
+    "gpgmepp-2.0.0-r0",
+    "gpgme-2.3.1-r0",
+    "libgpg-error-1.61-r0",
+    "libassuan-3.0.2-r0",
+    "gpgsm-2.5.22-r0",
+    "npth-1.8-r0",
+    "libksba-1.7.0-r0",
+    "libgcrypt-1.12.4-r0",
+    "gnupg-gpgconf-2.5.22-r0",
+    "pinentry-1.3.2-r0",
+    "gpg-agent-2.5.22-r0",
+    "gpg-2.5.22-r0",
+    "gnupg-keyboxd-2.5.22-r0",
+    "gnupg-dirmngr-2.5.22-r0",
+    "libfreehand-0.1.3-r0",
     "libexttextcat-3.4.6-r0",
+    "libcmis-0.6.2-r0",
     "clucene-2.3.3.4-r22",
     "clucene-contribs-2.3.3.4-r22",
-    "libcdr-0.1.7-r13",
-    "box2d-2.4.1-r2",
-    "boost1.84-locale-1.84.0-r1",
-    "boost1.84-thread-1.84.0-r1",
-    "zxing-cpp-2.2.1-r0",
-    "libsm-1.2.4-r4",
-    "libuuid-2.40.1-r1",
-    "libice-1.1.1-r6",
-    "libreoffice-lang-en_us-7.6.7.2-r0",
+    "libcdr-0.1.9-r0",
+    "box2d-2.4.2-r0",
+    "boost1.84-locale-1.84.0-r6",
+    "boost1.84-thread-1.84.0-r6",
+    "argon2-libs-20190702-r5",
+    "abseil-cpp-throw-delegate-20260817.0-r0",
+    "zxing-cpp-2.3.0-r3",
+    "libsm-1.2.6-r0",
+    "libuuid-2.42.4-r3",
+    "libice-1.1.2-r0",
+    "qt6-qtbase-x11-6.12.1-r0",
+    "xcb-util-renderutil-0.3.10-r0",
+    "xcb-util-keysyms-0.4.1-r0",
+    "xcb-util-image-0.4.1-r0",
+    "xcb-util-0.4.1-r3",
+    "xcb-util-wm-0.4.2-r0",
+    "xcb-util-cursor-0.1.5-r0",
+    "libinput-libs-1.32.0-r0",
+    "mtdev-1.1.7-r0",
+    "libevdev-1.13.6-r0",
+    "qt6-qtbase-6.12.1-r0",
+    "libproxy-0.5.12-r0",
+    "duktape-libs-2.7.0-r3",
+    "libpcre2-16-10.49-r0",
+    "double-conversion-3.4.0-r0",
+    "libb2-0.98.1-r3",
+    "xdg-utils-1.2.1-r1",
+    "xset-1.2.5-r1",
+    "libxmu-1.3.1-r0",
+    "libxt-1.3.1-r0",
+    "xprop-1.2.8-r0",
+    "file-5.48-r0",
+    "libmagic-5.48-r0",
+    "qt6-qtmultimedia-6.12.1-r0",
+    "libpulse-17.0-r10",
+    "tdb-libs-1.4.15-r1",
+    "speexdsp-1.2.1-r2",
+    "soxr-0.1.3-r7",
+    "libasyncns-0.8-r5",
+    "qt6-qtdeclarative-6.12.1-r0",
+    "qt6-qtsvg-6.12.1-r0",
+    "libreoffice-lang-en_us-25.8.7.3-r5",
     "libwps-0.4.14-r0",
-    "libetonyek-0.1.10-r10",
+    "libetonyek-0.1.12-r2",
     "libepubgen-0.1.1-r2",
-    "libe-book-0.1.3-r24",
-    "libabw-0.1.3-r3",
-    "libreoffice-connector-postgres-7.6.7.2-r0",
-    "libpq-16.14-r0",
-    "libreoffice-base-7.6.7.2-r0",
-    "libreoffice-math-7.6.7.2-r0",
-    "libreoffice-impress-7.6.7.2-r0",
-    "libreoffice-draw-7.6.7.2-r0",
-    "poppler-24.02.0-r2",
-    "libreoffice-calc-7.6.7.2-r0",
-    "font-noto-23.7.1-r0",
-    "font-noto-symbols-23.7.1-r0",
-    "font-noto-common-23.7.1-r0",
-    "font-noto-math-23.7.1-r0",
+    "libe-book-0.1.3-r26",
+    "libabw-0.1.4-r0",
+    "libreoffice-connector-postgres-25.8.7.3-r5",
+    "libpq-19.0-r1",
+    "libreoffice-base-25.8.7.3-r5",
+    "libreoffice-math-25.8.7.3-r5",
+    "libreoffice-impress-25.8.7.3-r5",
+    "libreoffice-draw-25.8.7.3-r5",
+    "poppler-25.12.0-r1",
+    "libreoffice-calc-25.8.7.3-r5",
+    "font-noto-2026.12.01-r0",
+    "font-noto-symbols-2026.12.01-r0",
+    "font-noto-common-2026.12.01-r0",
+    "font-noto-math-2026.12.01-r0",
     "font-liberation-2.1.5-r2",
-    "pkgconf-2.2.0-r0",
-    "icu-data-en-74.2-r1",
-    "python3-pyc-3.12.13-r0",
-    "pyc-3.12.13-r0",
-    "python3-pycache-pyc0-3.12.13-r0",
-    "libreoffice-gtk-7.6.7.2-r0"
+    "pkgconf-3.0.11-r0",
+    "icu-data-en-78.3-r0",
+    "at-spi2-core-2.62.2-r0",
+    "libxtst-1.2.6-r0",
+    "gstreamer-ptp-helper-1.28.9-r1",
+    "python3-pyc-3.14.11-r0",
+    "pyc-3.14.11-r0",
+    "python3-pycache-pyc0-3.14.11-r0",
+    "glycin-image-rs-2.2.6-r0",
+    "glycin-svg-2.2.6-r0",
+    "libreoffice-gtk-25.8.7.3-r5",
+    "qt6-qtwayland-6.12.1-r0",
+    "wayland-libs-server-1.26.0-r0",
+    "qt6-qtbase-wayland-6.12.1-r0"
   ],
   "members": [
     {
       "name": "libreoffice",
       "codec": "xz",
-      "stored": 308,
+      "stored": 108,
       "raw": 10240
     },
     {
       "name": "libreoffice-writer",
       "codec": "xz",
-      "stored": 3421436,
-      "raw": 11898880
+      "stored": 3579728,
+      "raw": 12615680
     },
     {
       "name": "zlib",
       "codec": "xz",
-      "stored": 48108,
-      "raw": 112640
+      "stored": 49300,
+      "raw": 122880
     },
     {
       "name": "musl",
       "codec": "xz",
-      "stored": 354544,
-      "raw": 665600
+      "stored": 360348,
+      "raw": 686080
     },
     {
       "name": "libreoffice-common",
       "codec": "xz",
-      "stored": 18036592,
-      "raw": 63279104
+      "stored": 19032812,
+      "raw": 66366976
     },
     {
       "name": "libreoffice-common.p2",
       "codec": "xz",
-      "stored": 17511236,
-      "raw": 58136064
+      "stored": 17645468,
+      "raw": 56923648
     },
     {
       "name": "libreoffice-common.p3",
       "codec": "xz",
-      "stored": 18525888,
-      "raw": 66356736
+      "stored": 18513408,
+      "raw": 66760704
     },
     {
       "name": "libreoffice-common.p4",
       "codec": "xz",
-      "stored": 45490648,
-      "raw": 65243648
+      "stored": 44395716,
+      "raw": 64452096
     },
     {
       "name": "libreoffice-common.p5",
       "codec": "xz",
-      "stored": 19706280,
-      "raw": 68128768
+      "stored": 19382228,
+      "raw": 68288000
     },
     {
       "name": "libreoffice-common.p6",
       "codec": "xz",
-      "stored": 8111488,
-      "raw": 19436032
+      "stored": 6138716,
+      "raw": 17463808
+    },
+    {
+      "name": "zstd-libs",
+      "codec": "xz",
+      "stored": 286688,
+      "raw": 675840
     },
     {
       "name": "libzmf",
       "codec": "xz",
-      "stored": 51376,
-      "raw": 184320
+      "stored": 50072,
+      "raw": 174080
     },
     {
       "name": "libstdc++",
       "codec": "xz",
-      "stored": 698576,
-      "raw": 2713600
+      "stored": 736412,
+      "raw": 2816000
     },
     {
       "name": "libgcc",
       "codec": "xz",
-      "stored": 53608,
-      "raw": 153600
+      "stored": 67276,
+      "raw": 184320
     },
     {
       "name": "librevenge",
       "codec": "xz",
-      "stored": 149340,
-      "raw": 604160
+      "stored": 147396,
+      "raw": 593920
     },
     {
       "name": "libpng",
       "codec": "xz",
-      "stored": 81496,
+      "stored": 81072,
       "raw": 194560
     },
     {
       "name": "icu-libs",
       "codec": "xz",
-      "stored": 1455072,
-      "raw": 4515840
+      "stored": 1554356,
+      "raw": 4874240
     },
     {
       "name": "libxslt",
       "codec": "xz",
-      "stored": 113224,
-      "raw": 358400
+      "stored": 106176,
+      "raw": 327680
     },
     {
       "name": "libxml2",
       "codec": "xz",
-      "stored": 419068,
-      "raw": 1116160
+      "stored": 407704,
+      "raw": 1085440
     },
     {
       "name": "xz-libs",
       "codec": "xz",
-      "stored": 102696,
-      "raw": 235520
-    },
-    {
-      "name": "libgcrypt",
-      "codec": "xz",
-      "stored": 397320,
-      "raw": 1198080
-    },
-    {
-      "name": "libgpg-error",
-      "codec": "xz",
-      "stored": 57500,
-      "raw": 174080
+      "stored": 104912,
+      "raw": 245760
     },
     {
       "name": "xmlsec",
       "codec": "xz",
-      "stored": 261000,
-      "raw": 1126400
+      "stored": 278396,
+      "raw": 1198080
     },
     {
       "name": "libltdl",
       "codec": "xz",
-      "stored": 13220,
+      "stored": 13068,
       "raw": 51200
     },
     {
       "name": "libcrypto3",
       "codec": "xz",
-      "stored": 1440240,
-      "raw": 4741120
+      "stored": 1558132,
+      "raw": 5263360
     },
     {
       "name": "xmlsec-nss",
       "codec": "xz",
-      "stored": 71916,
-      "raw": 317440
+      "stored": 79880,
+      "raw": 348160
     },
     {
       "name": "nss",
       "codec": "xz",
-      "stored": 1300836,
-      "raw": 3942400
+      "stored": 1399484,
+      "raw": 4352000
     },
     {
       "name": "sqlite-libs",
       "codec": "xz",
-      "stored": 658192,
-      "raw": 1464320
+      "stored": 755820,
+      "raw": 1679360
     },
     {
       "name": "nspr",
       "codec": "xz",
-      "stored": 102888,
+      "stored": 105520,
       "raw": 296960
     },
     {
       "name": "libwpg",
       "codec": "xz",
-      "stored": 35084,
+      "stored": 35568,
       "raw": 112640
     },
     {
       "name": "libwpd",
       "codec": "xz",
-      "stored": 145496,
+      "stored": 145640,
       "raw": 532480
     },
     {
       "name": "libwebp",
       "codec": "xz",
-      "stored": 201092,
-      "raw": 481280
+      "stored": 229608,
+      "raw": 573440
     },
     {
       "name": "libsharpyuv",
       "codec": "xz",
-      "stored": 8200,
-      "raw": 30720
+      "stored": 9636,
+      "raw": 40960
     },
     {
       "name": "libvisio",
       "codec": "xz",
-      "stored": 164088,
-      "raw": 522240
+      "stored": 170160,
+      "raw": 542720
     },
     {
       "name": "tiff",
       "codec": "xz",
-      "stored": 134316,
-      "raw": 471040
-    },
-    {
-      "name": "zstd-libs",
-      "codec": "xz",
-      "stored": 307440,
-      "raw": 727040
+      "stored": 140348,
+      "raw": 481280
     },
     {
       "name": "libjpeg-turbo",
       "codec": "xz",
-      "stored": 155332,
-      "raw": 645120
+      "stored": 163228,
+      "raw": 665600
     },
     {
       "name": "libstaroffice",
       "codec": "xz",
-      "stored": 552480,
-      "raw": 1996800
+      "stored": 551768,
+      "raw": 1986560
     },
     {
       "name": "redland",
       "codec": "xz",
-      "stored": 94524,
+      "stored": 93744,
       "raw": 337920
     },
     {
       "name": "rasqal",
       "codec": "xz",
-      "stored": 155644,
-      "raw": 491520
+      "stored": 153160,
+      "raw": 471040
     },
     {
       "name": "raptor2",
       "codec": "xz",
-      "stored": 133756,
+      "stored": 133044,
       "raw": 389120
     },
     {
       "name": "yajl",
       "codec": "xz",
-      "stored": 11680,
+      "stored": 11456,
       "raw": 51200
     },
     {
       "name": "libcurl",
       "codec": "xz",
-      "stored": 276684,
-      "raw": 696320
+      "stored": 313220,
+      "raw": 778240
     },
     {
       "name": "libssl3",
       "codec": "xz",
-      "stored": 294472,
-      "raw": 819200
+      "stored": 314484,
+      "raw": 860160
     },
     {
       "name": "libpsl",
       "codec": "xz",
-      "stored": 49024,
+      "stored": 48992,
       "raw": 92160
     },
     {
       "name": "libunistring",
       "codec": "xz",
-      "stored": 392536,
-      "raw": 1730560
+      "stored": 410376,
+      "raw": 1935360
     },
     {
       "name": "libidn2",
       "codec": "xz",
-      "stored": 65828,
+      "stored": 65908,
       "raw": 215040
     },
     {
       "name": "nghttp2-libs",
       "codec": "xz",
-      "stored": 51212,
+      "stored": 48888,
       "raw": 153600
     },
     {
       "name": "c-ares",
       "codec": "xz",
-      "stored": 65552,
-      "raw": 174080
+      "stored": 95144,
+      "raw": 256000
     },
     {
       "name": "brotli-libs",
       "codec": "xz",
-      "stored": 315864,
-      "raw": 952320
+      "stored": 329200,
+      "raw": 1003520
     },
     {
-      "name": "ca-certificates",
+      "name": "ca-certificates-bundle",
       "codec": "xz",
-      "stored": 121308,
-      "raw": 460800
+      "stored": 102244,
+      "raw": 190976
     },
     {
       "name": "libqxp",
       "codec": "xz",
-      "stored": 78420,
+      "stored": 77112,
       "raw": 286720
     },
     {
       "name": "python3",
       "codec": "xz",
-      "stored": 6374392,
-      "raw": 24966144
+      "stored": 6829796,
+      "raw": 25409536
     },
     {
       "name": "readline",
       "codec": "xz",
-      "stored": 101624,
-      "raw": 307200
+      "stored": 106388,
+      "raw": 317440
     },
     {
       "name": "libncursesw",
       "codec": "xz",
-      "stored": 129128,
-      "raw": 348160
+      "stored": 131152,
+      "raw": 358400
     },
     {
       "name": "ncurses-terminfo-base",
       "codec": "xz",
-      "stored": 15256,
-      "raw": 194560
+      "stored": 15056,
+      "raw": 204800
     },
     {
       "name": "libpanelw",
       "codec": "xz",
-      "stored": 3852,
+      "stored": 3708,
       "raw": 30720
     },
     {
       "name": "mpdecimal",
       "codec": "xz",
-      "stored": 61084,
-      "raw": 204800
-    },
-    {
-      "name": "gdbm",
-      "codec": "xz",
-      "stored": 24944,
-      "raw": 81920
+      "stored": 63760,
+      "raw": 215040
     },
     {
       "name": "libffi",
       "codec": "xz",
-      "stored": 14740,
+      "stored": 18768,
       "raw": 51200
     },
     {
       "name": "libexpat",
       "codec": "xz",
-      "stored": 50780,
-      "raw": 153600
+      "stored": 53904,
+      "raw": 163840
     },
     {
       "name": "libbz2",
       "codec": "xz",
-      "stored": 28100,
-      "raw": 81920
+      "stored": 30012,
+      "raw": 92160
     },
     {
       "name": "libpagemaker",
       "codec": "xz",
-      "stored": 42972,
-      "raw": 143360
+      "stored": 42356,
+      "raw": 133120
     },
     {
       "name": "liborcus",
       "codec": "xz",
-      "stored": 738204,
-      "raw": 3266560
+      "stored": 832444,
+      "raw": 3502080
     },
     {
       "name": "libixion",
       "codec": "xz",
-      "stored": 292184,
-      "raw": 972800
+      "stored": 305628,
+      "raw": 1003520
     },
     {
       "name": "boost1.84-program_options",
       "codec": "xz",
-      "stored": 117892,
-      "raw": 430080
+      "stored": 122928,
+      "raw": 450560
     },
     {
       "name": "boost1.84-iostreams",
       "codec": "xz",
-      "stored": 24936,
+      "stored": 25632,
       "raw": 102400
     },
     {
       "name": "openjpeg",
       "codec": "xz",
-      "stored": 114784,
-      "raw": 317440
+      "stored": 115368,
+      "raw": 327680
     },
     {
       "name": "libodfgen",
       "codec": "xz",
-      "stored": 196176,
-      "raw": 675840
+      "stored": 194092,
+      "raw": 665600
     },
     {
       "name": "libnumbertext",
       "codec": "xz",
-      "stored": 156516,
-      "raw": 849920
+      "stored": 150844,
+      "raw": 829440
     },
     {
       "name": "mythes",
       "codec": "xz",
-      "stored": 4868,
+      "stored": 4804,
       "raw": 30720
     },
     {
       "name": "libmwaw",
       "codec": "xz",
-      "stored": 1533088,
+      "stored": 1546028,
       "raw": 4239360
     },
     {
       "name": "libmspub",
       "codec": "xz",
-      "stored": 108280,
-      "raw": 358400
+      "stored": 106352,
+      "raw": 348160
     },
     {
       "name": "mariadb-connector-c",
       "codec": "xz",
-      "stored": 139248,
-      "raw": 409600
+      "stored": 140780,
+      "raw": 430080
     },
     {
       "name": "libldap",
       "codec": "xz",
-      "stored": 134316,
+      "stored": 134644,
       "raw": 399360
     },
     {
       "name": "libsasl",
       "codec": "xz",
-      "stored": 51256,
-      "raw": 204800
+      "stored": 50984,
+      "raw": 194560
+    },
+    {
+      "name": "gdbm",
+      "codec": "xz",
+      "stored": 26036,
+      "raw": 92160
     },
     {
       "name": "lcms2",
       "codec": "xz",
-      "stored": 126260,
+      "stored": 125596,
       "raw": 348160
     },
     {
       "name": "liblangtag",
       "codec": "xz",
-      "stored": 233376,
-      "raw": 2426880
+      "stored": 231992,
+      "raw": 2416640
     },
     {
       "name": "libintl",
       "codec": "xz",
-      "stored": 25980,
-      "raw": 81920
+      "stored": 32880,
+      "raw": 153600
     },
     {
       "name": "hyphen",
       "codec": "xz",
-      "stored": 7912,
+      "stored": 7932,
       "raw": 30720
     },
     {
       "name": "libhunspell",
       "codec": "xz",
-      "stored": 150012,
+      "stored": 145132,
       "raw": 696320
     },
     {
       "name": "harfbuzz",
       "codec": "xz",
-      "stored": 457880,
-      "raw": 1269760
+      "stored": 708476,
+      "raw": 2088960
     },
     {
       "name": "graphite2",
       "codec": "xz",
-      "stored": 54916,
+      "stored": 55468,
       "raw": 133120
     },
     {
       "name": "glib",
       "codec": "xz",
-      "stored": 1491620,
-      "raw": 5335040
+      "stored": 1543856,
+      "raw": 5468160
     },
     {
       "name": "pcre2",
       "codec": "xz",
-      "stored": 237828,
-      "raw": 727040
+      "stored": 272172,
+      "raw": 808960
     },
     {
       "name": "libmount",
       "codec": "xz",
-      "stored": 102544,
-      "raw": 276480
+      "stored": 113300,
+      "raw": 307200
     },
     {
       "name": "libblkid",
       "codec": "xz",
-      "stored": 80564,
-      "raw": 204800
+      "stored": 83856,
+      "raw": 215040
     },
     {
       "name": "libeconf",
       "codec": "xz",
-      "stored": 19172,
-      "raw": 92160
+      "stored": 21032,
+      "raw": 81920
     },
     {
       "name": "freetype",
       "codec": "xz",
-      "stored": 295928,
-      "raw": 675840
+      "stored": 297996,
+      "raw": 686080
     },
     {
       "name": "harfbuzz-icu",
       "codec": "xz",
-      "stored": 2980,
+      "stored": 2836,
       "raw": 30720
     },
     {
       "name": "gtk4.0",
       "codec": "xz",
-      "stored": 3289084,
-      "raw": 13434880
+      "stored": 4787388,
+      "raw": 28037120
     },
     {
       "name": "libxkbcommon",
       "codec": "xz",
-      "stored": 101992,
-      "raw": 296960
+      "stored": 130356,
+      "raw": 378880
     },
     {
       "name": "xkeyboard-config",
       "codec": "xz",
-      "stored": 365960,
-      "raw": 3932160
+      "stored": 362524,
+      "raw": 3952640
     },
     {
       "name": "wayland-libs-egl",
       "codec": "xz",
-      "stored": 1808,
+      "stored": 1792,
       "raw": 30720
     },
     {
       "name": "wayland-libs-client",
       "codec": "xz",
-      "stored": 16496,
+      "stored": 18744,
       "raw": 61440
     },
     {
       "name": "vulkan-loader",
       "codec": "xz",
-      "stored": 120900,
-      "raw": 512000
+      "stored": 160944,
+      "raw": 645120
     },
     {
       "name": "pango",
       "codec": "xz",
-      "stored": 198380,
-      "raw": 645120
+      "stored": 208536,
+      "raw": 686080
     },
     {
       "name": "fribidi",
       "codec": "xz",
-      "stored": 22668,
-      "raw": 153600
+      "stored": 26620,
+      "raw": 163840
     },
     {
       "name": "fontconfig",
       "codec": "xz",
-      "stored": 132372,
-      "raw": 686080
+      "stored": 150228,
+      "raw": 870400
     },
     {
       "name": "cairo",
       "codec": "xz",
-      "stored": 426220,
-      "raw": 1095680
+      "stored": 426776,
+      "raw": 1105920
     },
     {
       "name": "libxcb",
       "codec": "xz",
-      "stored": 156988,
+      "stored": 157480,
       "raw": 1054720
     },
     {
       "name": "libxdmcp",
       "codec": "xz",
-      "stored": 6672,
+      "stored": 6532,
       "raw": 40960
     },
     {
       "name": "libbsd",
       "codec": "xz",
-      "stored": 25092,
+      "stored": 24976,
       "raw": 71680
     },
     {
       "name": "libmd",
       "codec": "xz",
-      "stored": 18540,
-      "raw": 61440
+      "stored": 22288,
+      "raw": 71680
     },
     {
       "name": "libxau",
@@ -887,824 +939,1190 @@
     {
       "name": "pixman",
       "codec": "xz",
-      "stored": 197620,
-      "raw": 593920
+      "stored": 192360,
+      "raw": 583680
     },
     {
       "name": "libxrender",
       "codec": "xz",
-      "stored": 12668,
+      "stored": 12772,
       "raw": 51200
     },
     {
       "name": "libx11",
       "codec": "xz",
-      "stored": 616496,
+      "stored": 614680,
       "raw": 2775040
     },
     {
       "name": "libxext",
       "codec": "xz",
-      "stored": 20064,
+      "stored": 20060,
       "raw": 81920
     },
     {
       "name": "libxft",
       "codec": "xz",
-      "stored": 31832,
+      "stored": 31456,
       "raw": 92160
+    },
+    {
+      "name": "harfbuzz-subset",
+      "codec": "xz",
+      "stored": 649140,
+      "raw": 1751040
     },
     {
       "name": "gst-plugins-base",
       "codec": "xz",
-      "stored": 1923112,
-      "raw": 6830080
+      "stored": 2017368,
+      "raw": 7086080
     },
     {
       "name": "wayland-libs-cursor",
       "codec": "xz",
-      "stored": 6580,
+      "stored": 6840,
       "raw": 40960
     },
     {
       "name": "libvorbis",
       "codec": "xz",
-      "stored": 139016,
+      "stored": 139216,
       "raw": 819200
     },
     {
       "name": "libogg",
       "codec": "xz",
-      "stored": 17440,
+      "stored": 17780,
       "raw": 51200
     },
     {
       "name": "libtheora",
       "codec": "xz",
-      "stored": 133768,
-      "raw": 634880
+      "stored": 154260,
+      "raw": 747520
     },
     {
       "name": "orc",
       "codec": "xz",
-      "stored": 152444,
-      "raw": 614400
+      "stored": 215480,
+      "raw": 911360
     },
     {
       "name": "opus",
       "codec": "xz",
-      "stored": 211216,
-      "raw": 430080
+      "stored": 233304,
+      "raw": 481280
     },
     {
       "name": "gstreamer",
       "codec": "xz",
-      "stored": 947912,
-      "raw": 3072000
+      "stored": 1013796,
+      "raw": 3266560
     },
     {
       "name": "graphene",
       "codec": "xz",
-      "stored": 38872,
+      "stored": 38708,
       "raw": 153600
     },
     {
       "name": "libdrm",
       "codec": "xz",
-      "stored": 153672,
-      "raw": 542720
+      "stored": 159460,
+      "raw": 563200
     },
     {
       "name": "libpciaccess",
       "codec": "xz",
-      "stored": 11480,
+      "stored": 11548,
       "raw": 51200
     },
     {
       "name": "hwdata-pci",
       "codec": "xz",
-      "stored": 252840,
-      "raw": 1464320
+      "stored": 283692,
+      "raw": 1689600
     },
     {
       "name": "cdparanoia-libs",
       "codec": "xz",
-      "stored": 33140,
+      "stored": 33028,
       "raw": 112640
     },
     {
       "name": "alsa-lib",
       "codec": "xz",
-      "stored": 369248,
-      "raw": 1382400
+      "stored": 392084,
+      "raw": 1433600
     },
     {
       "name": "libxv",
       "codec": "xz",
-      "stored": 5968,
+      "stored": 5936,
       "raw": 30720
-    },
-    {
-      "name": "libxi",
-      "codec": "xz",
-      "stored": 22240,
-      "raw": 71680
     },
     {
       "name": "mesa-gl",
       "codec": "xz",
-      "stored": 156364,
-      "raw": 645120
-    },
-    {
-      "name": "libxshmfence",
-      "codec": "xz",
-      "stored": 2264,
-      "raw": 30720
-    },
-    {
-      "name": "mesa-glapi",
-      "codec": "xz",
-      "stored": 25608,
-      "raw": 245760
-    },
-    {
-      "name": "libxxf86vm",
-      "codec": "xz",
-      "stored": 5440,
-      "raw": 30720
-    },
-    {
-      "name": "libxfixes",
-      "codec": "xz",
-      "stored": 6276,
-      "raw": 40960
+      "stored": 156152,
+      "raw": 634880
     },
     {
       "name": "mesa",
       "codec": "xz",
-      "stored": 11616,
+      "stored": 10202168,
+      "raw": 45219840
+    },
+    {
+      "name": "libxshmfence",
+      "codec": "xz",
+      "stored": 2308,
+      "raw": 30720
+    },
+    {
+      "name": "libelf",
+      "codec": "xz",
+      "stored": 35428,
       "raw": 102400
+    },
+    {
+      "name": "spirv-tools",
+      "codec": "xz",
+      "stored": 1209780,
+      "raw": 5365760
+    },
+    {
+      "name": "llvm23-libs",
+      "codec": "xz",
+      "stored": 21516260,
+      "raw": 66853888
+    },
+    {
+      "name": "llvm23-libs.p2",
+      "codec": "xz",
+      "stored": 16419556,
+      "raw": 66849280
+    },
+    {
+      "name": "llvm23-libs.p3",
+      "codec": "xz",
+      "stored": 7294844,
+      "raw": 55464448
+    },
+    {
+      "name": "libxxf86vm",
+      "codec": "xz",
+      "stored": 5460,
+      "raw": 30720
     },
     {
       "name": "mesa-egl",
       "codec": "xz",
-      "stored": 100668,
-      "raw": 296960
-    },
-    {
-      "name": "wayland-libs-server",
-      "codec": "xz",
-      "stored": 23504,
-      "raw": 81920
+      "stored": 116336,
+      "raw": 409600
     },
     {
       "name": "mesa-gbm",
       "codec": "xz",
-      "stored": 21636,
-      "raw": 71680
+      "stored": 4908,
+      "raw": 30720
+    },
+    {
+      "name": "mesa-gles",
+      "codec": "xz",
+      "stored": 13504,
+      "raw": 92160
     },
     {
       "name": "gst-plugins-bad",
       "codec": "xz",
-      "stored": 3243100,
-      "raw": 11929600
+      "stored": 3821824,
+      "raw": 14008320
     },
     {
       "name": "libzbar",
       "codec": "xz",
-      "stored": 86720,
+      "stored": 86348,
       "raw": 204800
     },
     {
       "name": "dbus-libs",
       "codec": "xz",
-      "stored": 103468,
-      "raw": 296960
+      "stored": 107796,
+      "raw": 307200
+    },
+    {
+      "name": "libxkbcommon-x11",
+      "codec": "xz",
+      "stored": 14172,
+      "raw": 51200
+    },
+    {
+      "name": "x265-libs",
+      "codec": "xz",
+      "stored": 1757872,
+      "raw": 21534720
+    },
+    {
+      "name": "numactl",
+      "codec": "xz",
+      "stored": 16016,
+      "raw": 61440
     },
     {
       "name": "libwebpmux",
       "codec": "xz",
-      "stored": 17260,
+      "stored": 17716,
       "raw": 61440
     },
     {
       "name": "vo-amrwbenc",
       "codec": "xz",
-      "stored": 48292,
+      "stored": 48448,
       "raw": 102400
     },
     {
       "name": "vo-aacenc",
       "codec": "xz",
-      "stored": 48796,
+      "stored": 49204,
       "raw": 112640
     },
     {
       "name": "libva",
       "codec": "xz",
-      "stored": 58520,
-      "raw": 235520
+      "stored": 67452,
+      "raw": 276480
+    },
+    {
+      "name": "libxfixes",
+      "codec": "xz",
+      "stored": 6192,
+      "raw": 40960
     },
     {
       "name": "libusb",
       "codec": "xz",
-      "stored": 39928,
-      "raw": 112640
+      "stored": 41020,
+      "raw": 122880
     },
     {
       "name": "libsrtp",
       "codec": "xz",
-      "stored": 25756,
+      "stored": 26656,
       "raw": 81920
+    },
+    {
+      "name": "libsrt",
+      "codec": "xz",
+      "stored": 347760,
+      "raw": 1034240
     },
     {
       "name": "spandsp",
       "codec": "xz",
-      "stored": 229932,
-      "raw": 686080
+      "stored": 229972,
+      "raw": 675840
     },
     {
       "name": "libsndfile",
       "codec": "xz",
-      "stored": 173144,
-      "raw": 696320
+      "stored": 174944,
+      "raw": 645120
+    },
+    {
+      "name": "mpg123-libs",
+      "codec": "xz",
+      "stored": 132888,
+      "raw": 389120
+    },
+    {
+      "name": "lame-libs",
+      "codec": "xz",
+      "stored": 106012,
+      "raw": 256000
     },
     {
       "name": "libflac",
       "codec": "xz",
-      "stored": 165604,
-      "raw": 409600
+      "stored": 181140,
+      "raw": 460800
     },
     {
       "name": "sbc",
       "codec": "xz",
-      "stored": 15980,
+      "stored": 16512,
       "raw": 51200
     },
     {
       "name": "librtmp",
       "codec": "xz",
-      "stored": 51508,
-      "raw": 133120
+      "stored": 54056,
+      "raw": 143360
     },
     {
       "name": "nettle",
       "codec": "xz",
-      "stored": 305704,
+      "stored": 305564,
       "raw": 614400
     },
     {
       "name": "gmp",
       "codec": "xz",
-      "stored": 190568,
+      "stored": 189816,
       "raw": 440320
     },
     {
       "name": "gnutls",
       "codec": "xz",
-      "stored": 761052,
-      "raw": 2068480
+      "stored": 758396,
+      "raw": 2078720
     },
     {
       "name": "libtasn1",
       "codec": "xz",
-      "stored": 28000,
+      "stored": 27796,
       "raw": 81920
     },
     {
       "name": "p11-kit",
       "codec": "xz",
-      "stored": 240224,
-      "raw": 1413120
+      "stored": 255952,
+      "raw": 1617920
     },
     {
       "name": "librsvg",
       "codec": "xz",
-      "stored": 1450560,
-      "raw": 4761600
+      "stored": 1275492,
+      "raw": 3778560
     },
     {
       "name": "gdk-pixbuf",
       "codec": "xz",
-      "stored": 114688,
-      "raw": 501760
+      "stored": 74172,
+      "raw": 286720
+    },
+    {
+      "name": "libglycin",
+      "codec": "xz",
+      "stored": 1065024,
+      "raw": 3082240
+    },
+    {
+      "name": "libseccomp",
+      "codec": "xz",
+      "stored": 38712,
+      "raw": 194560
+    },
+    {
+      "name": "bubblewrap",
+      "codec": "xz",
+      "stored": 23432,
+      "raw": 81920
+    },
+    {
+      "name": "libcap2",
+      "codec": "xz",
+      "stored": 16912,
+      "raw": 61440
     },
     {
       "name": "shared-mime-info",
       "codec": "xz",
-      "stored": 257184,
-      "raw": 2570240
+      "stored": 257080,
+      "raw": 2580480
     },
     {
-      "name": "cairo-gobject",
+      "name": "libdav1d",
       "codec": "xz",
-      "stored": 6376,
-      "raw": 40960
+      "stored": 587980,
+      "raw": 1832960
     },
     {
       "name": "openh264",
       "codec": "xz",
-      "stored": 504220,
-      "raw": 1628160
+      "stored": 505324,
+      "raw": 1617920
     },
     {
       "name": "openal-soft-libs",
       "codec": "xz",
-      "stored": 387616,
-      "raw": 860160
+      "stored": 576052,
+      "raw": 1495040
     },
     {
-      "name": "libnice",
+      "name": "sndio-libs",
       "codec": "xz",
-      "stored": 132260,
-      "raw": 389120
+      "stored": 18760,
+      "raw": 71680
     },
     {
       "name": "neon",
       "codec": "xz",
-      "stored": 56656,
-      "raw": 163840
+      "stored": 59172,
+      "raw": 174080
+    },
+    {
+      "name": "ca-certificates",
+      "codec": "xz",
+      "stored": 118020,
+      "raw": 460800
     },
     {
       "name": "libmodplug",
       "codec": "xz",
-      "stored": 119848,
+      "stored": 118820,
       "raw": 286720
     },
     {
       "name": "libldac",
       "codec": "xz",
-      "stored": 20000,
+      "stored": 20092,
       "raw": 71680
     },
     {
       "name": "libgudev",
       "codec": "xz",
-      "stored": 11340,
+      "stored": 11304,
       "raw": 71680
     },
     {
       "name": "eudev-libs",
       "codec": "xz",
-      "stored": 21632,
-      "raw": 61440
+      "stored": 23388,
+      "raw": 81920
     },
     {
       "name": "gtk+3.0",
       "codec": "xz",
-      "stored": 2886628,
-      "raw": 10762240
+      "stored": 3069100,
+      "raw": 10024960
     },
     {
       "name": "libepoxy",
       "codec": "xz",
-      "stored": 172188,
-      "raw": 1034240
+      "stored": 169452,
+      "raw": 1044480
     },
     {
       "name": "cups-libs",
       "codec": "xz",
-      "stored": 193896,
-      "raw": 583680
+      "stored": 195708,
+      "raw": 593920
     },
     {
       "name": "avahi-libs",
       "codec": "xz",
-      "stored": 32836,
+      "stored": 32616,
       "raw": 122880
+    },
+    {
+      "name": "cairo-gobject",
+      "codec": "xz",
+      "stored": 6204,
+      "raw": 40960
     },
     {
       "name": "libatk-bridge-2.0",
       "codec": "xz",
-      "stored": 52496,
-      "raw": 256000
+      "stored": 54048,
+      "raw": 266240
     },
     {
-      "name": "at-spi2-core",
+      "name": "at-spi2-core-libs",
       "codec": "xz",
-      "stored": 101448,
-      "raw": 409600
+      "stored": 66436,
+      "raw": 235520
     },
     {
-      "name": "libxtst",
+      "name": "libxi",
       "codec": "xz",
-      "stored": 7460,
-      "raw": 40960
+      "stored": 23144,
+      "raw": 71680
     },
     {
       "name": "libatk-1.0",
       "codec": "xz",
-      "stored": 51828,
+      "stored": 51880,
       "raw": 225280
     },
     {
       "name": "libxrandr",
       "codec": "xz",
-      "stored": 12460,
+      "stored": 12468,
       "raw": 51200
     },
     {
       "name": "libxinerama",
       "codec": "xz",
-      "stored": 2868,
+      "stored": 2844,
       "raw": 30720
     },
     {
       "name": "libxdamage",
       "codec": "xz",
-      "stored": 3212,
+      "stored": 3168,
       "raw": 30720
     },
     {
       "name": "libxcursor",
       "codec": "xz",
-      "stored": 14396,
+      "stored": 15048,
       "raw": 51200
     },
     {
       "name": "libxcomposite",
       "codec": "xz",
-      "stored": 3104,
+      "stored": 3088,
       "raw": 30720
     },
     {
-      "name": "gtk-update-icon-cache",
+      "name": "gobject-introspection",
       "codec": "xz",
-      "stored": 11324,
-      "raw": 51200
-    },
-    {
-      "name": "hicolor-icon-theme",
-      "codec": "xz",
-      "stored": 8256,
-      "raw": 634880
+      "stored": 72824,
+      "raw": 348160
     },
     {
       "name": "gsm",
       "codec": "xz",
-      "stored": 15104,
+      "stored": 15020,
       "raw": 61440
     },
     {
       "name": "libfreeaptx",
       "codec": "xz",
-      "stored": 8856,
+      "stored": 8828,
       "raw": 40960
     },
     {
       "name": "flite",
       "codec": "xz",
-      "stored": 12388540,
+      "stored": 12381480,
       "raw": 22323200
     },
     {
       "name": "fdk-aac",
       "codec": "xz",
-      "stored": 279252,
+      "stored": 280472,
       "raw": 614400
+    },
+    {
+      "name": "faad2-libs",
+      "codec": "xz",
+      "stored": 139096,
+      "raw": 542720
     },
     {
       "name": "faac",
       "codec": "xz",
-      "stored": 33728,
-      "raw": 112640
+      "stored": 43892,
+      "raw": 174080
+    },
+    {
+      "name": "libdvdread",
+      "codec": "xz",
+      "stored": 38348,
+      "raw": 122880
+    },
+    {
+      "name": "libdvdcss",
+      "codec": "xz",
+      "stored": 14116,
+      "raw": 51200
+    },
+    {
+      "name": "libdvdnav",
+      "codec": "xz",
+      "stored": 28776,
+      "raw": 92160
     },
     {
       "name": "directfb",
       "codec": "xz",
-      "stored": 836620,
-      "raw": 3717120
+      "stored": 833704,
+      "raw": 3706880
     },
     {
       "name": "tslib",
       "codec": "xz",
-      "stored": 56376,
+      "stored": 55764,
       "raw": 512000
     },
     {
       "name": "libde265",
       "codec": "xz",
-      "stored": 182144,
-      "raw": 460800
+      "stored": 317332,
+      "raw": 921600
     },
     {
       "name": "libdc1394",
       "codec": "xz",
-      "stored": 69016,
+      "stored": 69148,
       "raw": 225280
     },
     {
       "name": "libraw1394",
       "codec": "xz",
-      "stored": 19516,
+      "stored": 19428,
       "raw": 71680
     },
     {
       "name": "libass",
       "codec": "xz",
-      "stored": 77280,
-      "raw": 204800
+      "stored": 78168,
+      "raw": 215040
     },
     {
       "name": "libunibreak",
       "codec": "xz",
-      "stored": 16864,
+      "stored": 16860,
       "raw": 143360
     },
     {
       "name": "aom-libs",
       "codec": "xz",
-      "stored": 2352184,
-      "raw": 7577600
+      "stored": 2623684,
+      "raw": 8704000
+    },
+    {
+      "name": "libSvtAv1Enc",
+      "codec": "xz",
+      "stored": 2611788,
+      "raw": 7843840
     },
     {
       "name": "soundtouch",
       "codec": "xz",
-      "stored": 49140,
+      "stored": 47116,
       "raw": 163840
     },
     {
       "name": "libgomp",
       "codec": "xz",
-      "stored": 119928,
-      "raw": 327680
+      "stored": 129272,
+      "raw": 348160
     },
     {
       "name": "openexr-libopenexr",
       "codec": "xz",
-      "stored": 637664,
-      "raw": 3225600
+      "stored": 346044,
+      "raw": 1228800
+    },
+    {
+      "name": "openexr-libopenexrcore",
+      "codec": "xz",
+      "stored": 266620,
+      "raw": 819200
+    },
+    {
+      "name": "libdeflate",
+      "codec": "xz",
+      "stored": 54588,
+      "raw": 122880
     },
     {
       "name": "imath",
       "codec": "xz",
-      "stored": 27340,
-      "raw": 327680
+      "stored": 32680,
+      "raw": 337920
     },
     {
       "name": "openexr-libilmthread",
       "codec": "xz",
-      "stored": 10992,
+      "stored": 11256,
       "raw": 51200
     },
     {
       "name": "openexr-libiex",
       "codec": "xz",
-      "stored": 76204,
+      "stored": 76360,
       "raw": 522240
-    },
-    {
-      "name": "iso-codes",
-      "codec": "xz",
-      "stored": 258796,
-      "raw": 3072000
     },
     {
       "name": "tzdata",
       "codec": "xz",
-      "stored": 107580,
+      "stored": 99268,
       "raw": 1515520
+    },
+    {
+      "name": "iso-codes",
+      "codec": "xz",
+      "stored": 259088,
+      "raw": 3082240
+    },
+    {
+      "name": "gtk-update-icon-cache",
+      "codec": "xz",
+      "stored": 11252,
+      "raw": 51200
+    },
+    {
+      "name": "hicolor-icon-theme",
+      "codec": "xz",
+      "stored": 11220,
+      "raw": 1157120
     },
     {
       "name": "gpgmepp",
       "codec": "xz",
-      "stored": 95020,
-      "raw": 378880
+      "stored": 124804,
+      "raw": 481280
     },
     {
       "name": "gpgme",
       "codec": "xz",
-      "stored": 142720,
-      "raw": 419840
+      "stored": 146600,
+      "raw": 450560
+    },
+    {
+      "name": "libgpg-error",
+      "codec": "xz",
+      "stored": 63404,
+      "raw": 204800
     },
     {
       "name": "libassuan",
       "codec": "xz",
-      "stored": 27128,
-      "raw": 81920
+      "stored": 28304,
+      "raw": 92160
     },
     {
       "name": "gpgsm",
       "codec": "xz",
-      "stored": 199188,
-      "raw": 501760
+      "stored": 203064,
+      "raw": 512000
     },
     {
       "name": "npth",
       "codec": "xz",
-      "stored": 4136,
+      "stored": 4344,
       "raw": 30720
     },
     {
       "name": "libksba",
       "codec": "xz",
-      "stored": 78460,
-      "raw": 215040
+      "stored": 79616,
+      "raw": 225280
+    },
+    {
+      "name": "libgcrypt",
+      "codec": "xz",
+      "stored": 494884,
+      "raw": 1566720
     },
     {
       "name": "gnupg-gpgconf",
       "codec": "xz",
-      "stored": 78728,
-      "raw": 266240
+      "stored": 77792,
+      "raw": 256000
     },
     {
       "name": "pinentry",
       "codec": "xz",
-      "stored": 25564,
+      "stored": 25504,
       "raw": 81920
     },
     {
       "name": "gpg-agent",
       "codec": "xz",
-      "stored": 194400,
-      "raw": 675840
+      "stored": 196536,
+      "raw": 686080
     },
     {
       "name": "gpg",
       "codec": "xz",
-      "stored": 405896,
-      "raw": 962560
+      "stored": 417984,
+      "raw": 993280
     },
     {
       "name": "gnupg-keyboxd",
       "codec": "xz",
-      "stored": 94268,
-      "raw": 235520
+      "stored": 94160,
+      "raw": 245760
     },
     {
       "name": "gnupg-dirmngr",
       "codec": "xz",
-      "stored": 224064,
-      "raw": 665600
+      "stored": 219020,
+      "raw": 645120
     },
     {
       "name": "libfreehand",
       "codec": "xz",
-      "stored": 222192,
-      "raw": 399360
+      "stored": 221780,
+      "raw": 389120
     },
     {
       "name": "libexttextcat",
       "codec": "xz",
-      "stored": 187324,
+      "stored": 181924,
       "raw": 808960
+    },
+    {
+      "name": "libcmis",
+      "codec": "xz",
+      "stored": 278052,
+      "raw": 972800
     },
     {
       "name": "clucene",
       "codec": "xz",
-      "stored": 437304,
-      "raw": 1914880
+      "stored": 378196,
+      "raw": 1454080
     },
     {
       "name": "clucene-contribs",
       "codec": "xz",
-      "stored": 63084,
+      "stored": 63076,
       "raw": 327680
     },
     {
       "name": "libcdr",
       "codec": "xz",
-      "stored": 309692,
-      "raw": 583680
+      "stored": 312760,
+      "raw": 614400
     },
     {
       "name": "box2d",
       "codec": "xz",
-      "stored": 77072,
-      "raw": 235520
+      "stored": 76092,
+      "raw": 215040
     },
     {
       "name": "boost1.84-locale",
       "codec": "xz",
-      "stored": 240908,
-      "raw": 921600
+      "stored": 249324,
+      "raw": 931840
     },
     {
       "name": "boost1.84-thread",
       "codec": "xz",
-      "stored": 35680,
-      "raw": 133120
+      "stored": 36260,
+      "raw": 122880
+    },
+    {
+      "name": "argon2-libs",
+      "codec": "xz",
+      "stored": 16200,
+      "raw": 51200
+    },
+    {
+      "name": "abseil-cpp-throw-delegate",
+      "codec": "xz",
+      "stored": 3180,
+      "raw": 30720
     },
     {
       "name": "zxing-cpp",
       "codec": "xz",
-      "stored": 459092,
-      "raw": 1157120
+      "stored": 455400,
+      "raw": 1034240
     },
     {
       "name": "libsm",
       "codec": "xz",
-      "stored": 11336,
+      "stored": 11280,
       "raw": 51200
     },
     {
       "name": "libuuid",
       "codec": "xz",
-      "stored": 11004,
+      "stored": 11384,
       "raw": 40960
     },
     {
       "name": "libice",
       "codec": "xz",
-      "stored": 32388,
+      "stored": 32496,
       "raw": 102400
+    },
+    {
+      "name": "qt6-qtbase-x11",
+      "codec": "xz",
+      "stored": 6629992,
+      "raw": 22886400
+    },
+    {
+      "name": "xcb-util-renderutil",
+      "codec": "xz",
+      "stored": 4252,
+      "raw": 30720
+    },
+    {
+      "name": "xcb-util-keysyms",
+      "codec": "xz",
+      "stored": 3228,
+      "raw": 30720
+    },
+    {
+      "name": "xcb-util-image",
+      "codec": "xz",
+      "stored": 6100,
+      "raw": 30720
+    },
+    {
+      "name": "xcb-util",
+      "codec": "xz",
+      "stored": 5104,
+      "raw": 30720
+    },
+    {
+      "name": "xcb-util-wm",
+      "codec": "xz",
+      "stored": 14904,
+      "raw": 81920
+    },
+    {
+      "name": "xcb-util-cursor",
+      "codec": "xz",
+      "stored": 5920,
+      "raw": 30720
+    },
+    {
+      "name": "libinput-libs",
+      "codec": "xz",
+      "stored": 123052,
+      "raw": 481280
+    },
+    {
+      "name": "mtdev",
+      "codec": "xz",
+      "stored": 7264,
+      "raw": 30720
+    },
+    {
+      "name": "libevdev",
+      "codec": "xz",
+      "stored": 20568,
+      "raw": 81920
+    },
+    {
+      "name": "qt6-qtbase",
+      "codec": "xz",
+      "stored": 4202052,
+      "raw": 17561600
+    },
+    {
+      "name": "libproxy",
+      "codec": "xz",
+      "stored": 15972,
+      "raw": 81920
+    },
+    {
+      "name": "duktape-libs",
+      "codec": "xz",
+      "stored": 129728,
+      "raw": 307200
+    },
+    {
+      "name": "libpcre2-16",
+      "codec": "xz",
+      "stored": 252800,
+      "raw": 737280
+    },
+    {
+      "name": "double-conversion",
+      "codec": "xz",
+      "stored": 33212,
+      "raw": 92160
+    },
+    {
+      "name": "libb2",
+      "codec": "xz",
+      "stored": 39508,
+      "raw": 153600
+    },
+    {
+      "name": "xdg-utils",
+      "codec": "xz",
+      "stored": 36460,
+      "raw": 317440
+    },
+    {
+      "name": "xset",
+      "codec": "xz",
+      "stored": 9424,
+      "raw": 40960
+    },
+    {
+      "name": "libxmu",
+      "codec": "xz",
+      "stored": 37112,
+      "raw": 122880
+    },
+    {
+      "name": "libxt",
+      "codec": "xz",
+      "stored": 128544,
+      "raw": 368640
+    },
+    {
+      "name": "xprop",
+      "codec": "xz",
+      "stored": 13936,
+      "raw": 51200
+    },
+    {
+      "name": "file",
+      "codec": "xz",
+      "stored": 7388,
+      "raw": 40960
+    },
+    {
+      "name": "libmagic",
+      "codec": "xz",
+      "stored": 382100,
+      "raw": 10936320
+    },
+    {
+      "name": "qt6-qtmultimedia",
+      "codec": "xz",
+      "stored": 818460,
+      "raw": 3112960
+    },
+    {
+      "name": "libpulse",
+      "codec": "xz",
+      "stored": 427236,
+      "raw": 1495040
+    },
+    {
+      "name": "tdb-libs",
+      "codec": "xz",
+      "stored": 34992,
+      "raw": 102400
+    },
+    {
+      "name": "speexdsp",
+      "codec": "xz",
+      "stored": 29788,
+      "raw": 71680
+    },
+    {
+      "name": "soxr",
+      "codec": "xz",
+      "stored": 59396,
+      "raw": 194560
+    },
+    {
+      "name": "libasyncns",
+      "codec": "xz",
+      "stored": 7464,
+      "raw": 30720
+    },
+    {
+      "name": "qt6-qtdeclarative",
+      "codec": "xz",
+      "stored": 12834580,
+      "raw": 66640896
+    },
+    {
+      "name": "qt6-qtdeclarative.p2",
+      "codec": "xz",
+      "stored": 570532,
+      "raw": 7864832
+    },
+    {
+      "name": "qt6-qtsvg",
+      "codec": "xz",
+      "stored": 247404,
+      "raw": 870400
     },
     {
       "name": "libreoffice-lang-en_us",
       "codec": "xz",
-      "stored": 83964,
+      "stored": 83904,
       "raw": 194560
     },
     {
       "name": "libwps",
       "codec": "xz",
-      "stored": 608900,
-      "raw": 1710080
+      "stored": 604592,
+      "raw": 1679360
     },
     {
       "name": "libetonyek",
       "codec": "xz",
-      "stored": 472800,
-      "raw": 2037760
+      "stored": 472152,
+      "raw": 2027520
     },
     {
       "name": "libepubgen",
       "codec": "xz",
-      "stored": 88868,
+      "stored": 87792,
       "raw": 317440
     },
     {
       "name": "libe-book",
       "codec": "xz",
-      "stored": 117476,
-      "raw": 440320
+      "stored": 115676,
+      "raw": 430080
     },
     {
       "name": "libabw",
       "codec": "xz",
-      "stored": 68780,
-      "raw": 225280
+      "stored": 68784,
+      "raw": 215040
     },
     {
       "name": "libreoffice-connector-postgres",
       "codec": "xz",
-      "stored": 219256,
-      "raw": 839680
+      "stored": 224444,
+      "raw": 880640
     },
     {
       "name": "libpq",
       "codec": "xz",
-      "stored": 106716,
-      "raw": 337920
+      "stored": 123960,
+      "raw": 378880
     },
     {
       "name": "libreoffice-base",
       "codec": "xz",
-      "stored": 4105812,
-      "raw": 10076160
+      "stored": 4079028,
+      "raw": 9932800
     },
     {
       "name": "libreoffice-math",
       "codec": "xz",
-      "stored": 513088,
-      "raw": 1935360
+      "stored": 489712,
+      "raw": 1832960
     },
     {
       "name": "libreoffice-impress",
       "codec": "xz",
-      "stored": 297200,
-      "raw": 1372160
+      "stored": 300876,
+      "raw": 1382400
     },
     {
       "name": "libreoffice-draw",
       "codec": "xz",
-      "stored": 206596,
-      "raw": 665600
+      "stored": 202280,
+      "raw": 686080
     },
     {
       "name": "poppler",
       "codec": "xz",
-      "stored": 774772,
-      "raw": 2775040
+      "stored": 822124,
+      "raw": 2938880
     },
     {
       "name": "libreoffice-calc",
       "codec": "xz",
-      "stored": 7424308,
-      "raw": 25077760
+      "stored": 7868356,
+      "raw": 26818560
     },
     {
       "name": "font-noto",
       "codec": "xz",
-      "stored": 2421072,
-      "raw": 9472000
+      "stored": 2505596,
+      "raw": 9502720
     },
     {
       "name": "font-noto-symbols",
       "codec": "xz",
-      "stored": 778756,
-      "raw": 2775040
+      "stored": 780704,
+      "raw": 2785280
     },
     {
       "name": "font-noto-common",
@@ -1715,50 +2133,98 @@
     {
       "name": "font-noto-math",
       "codec": "xz",
-      "stored": 380464,
-      "raw": 993280
+      "stored": 373956,
+      "raw": 1013760
     },
     {
       "name": "font-liberation",
       "codec": "xz",
-      "stored": 1470968,
+      "stored": 1470516,
       "raw": 4423680
     },
     {
       "name": "pkgconf",
       "codec": "xz",
-      "stored": 38876,
-      "raw": 153600
+      "stored": 70320,
+      "raw": 286720
     },
     {
       "name": "icu-data-en",
       "codec": "xz",
-      "stored": 632608,
-      "raw": 2816000
+      "stored": 647388,
+      "raw": 3041280
+    },
+    {
+      "name": "at-spi2-core",
+      "codec": "xz",
+      "stored": 47644,
+      "raw": 215040
+    },
+    {
+      "name": "libxtst",
+      "codec": "xz",
+      "stored": 7492,
+      "raw": 40960
+    },
+    {
+      "name": "gstreamer-ptp-helper",
+      "codec": "xz",
+      "stored": 248804,
+      "raw": 819200
     },
     {
       "name": "python3-pyc",
       "codec": "xz",
-      "stored": 308,
+      "stored": 108,
       "raw": 10240
     },
     {
       "name": "pyc",
       "codec": "xz",
-      "stored": 308,
+      "stored": 108,
       "raw": 10240
     },
     {
       "name": "python3-pycache-pyc0",
       "codec": "xz",
-      "stored": 2943244,
-      "raw": 12001280
+      "stored": 3242096,
+      "raw": 13342720
+    },
+    {
+      "name": "glycin-image-rs",
+      "codec": "xz",
+      "stored": 1486684,
+      "raw": 4741120
+    },
+    {
+      "name": "glycin-svg",
+      "codec": "xz",
+      "stored": 541908,
+      "raw": 1546240
     },
     {
       "name": "libreoffice-gtk",
       "codec": "xz",
-      "stored": 732388,
-      "raw": 3706880
+      "stored": 766016,
+      "raw": 3850240
+    },
+    {
+      "name": "qt6-qtwayland",
+      "codec": "xz",
+      "stored": 606836,
+      "raw": 3747840
+    },
+    {
+      "name": "wayland-libs-server",
+      "codec": "xz",
+      "stored": 25568,
+      "raw": 92160
+    },
+    {
+      "name": "qt6-qtbase-wayland",
+      "codec": "xz",
+      "stored": 489988,
+      "raw": 2723840
     },
     {
       "name": "nonos-files-20be4d6acbd6e3c2",
@@ -1767,12 +2233,13 @@
       "raw": 10240
     },
     {
-      "name": "nonos-gtk-68756eaf8abd667f",
+      "name": "nonos-gtk-adf6530751c67d22",
       "codec": "xz",
-      "stored": 62304,
+      "stored": 62076,
       "raw": 368640
     }
   ],
+  "image_version": 2,
   "box": {
     "mask": [
       "WAYLAND",
@@ -1782,6 +2249,6 @@
     ],
     "mask_bits": "0x59",
     "program": "/usr/lib/libreoffice/program/soffice.bin",
-    "program_blake3": "c11ef06a0893edff12c45b29b5916931b24eb08283ecc9450066de88198396bb"
+    "program_blake3": "402fce11ce05b50c66c1797aa0a09e080524675431a63ad17463c74e7a765a14"
   }
 }

@@ -33,7 +33,7 @@ hours on an image this size.
 
 ```
 cd tools
-python3 -m nonos_linux_pack image --package libreoffice \
+python3 -m nonos_linux_pack image --package libreoffice --release v3.25 \
   --with font-noto --with font-liberation \
   --mask 'WAYLAND FILES_HOME FILES_USER EXEC' \
   --program /usr/lib/libreoffice/program/soffice.bin \
@@ -41,7 +41,7 @@ python3 -m nonos_linux_pack image --package libreoffice \
   --out OUT --cache CACHE
 ```
 
-The flags are those of [image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L36 "add_argument").
+The flags are those of [image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L38 "add_argument").
 Nothing in the closure of LibreOffice depends on a font, so the two `--with`
 lines are part of the recipe: without them the image has no fonts and
 draws no text. The shipped files are the LibreOffice Work path,
@@ -60,9 +60,9 @@ nonos_market_catalogue.test_image_listing` in `tools`.
 ## The size
 
 The device takes an image up to 1 GiB ([nonos_app_image](../../userland/nonos_app_image/src/format.rs#L38 "MAX_IMAGE")) and
-fetches it in 4 MiB chunks ([image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L31 "CHUNK")). An image is kept no larger than the one the
-mirror already serves for it, so a re-pin never asks more of the content
-host.
+fetches it in 4 MiB chunks ([image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L33 "CHUNK")). A re-pin within one Alpine release keeps
+an image the size it was; a move to a newer release changes the size, and
+the page of the image says by how much.
 
 ## Files larger than a pack
 
@@ -106,7 +106,7 @@ under `linux/`, then seal: the seal signs the new entry and lists it.
 
 `tools/nonos-mirror-folder --out DIR` makes every file the NONOS mirror
 serves in `DIR/linux`, ready to copy: each app image by its command above,
-the same flags as a table ([make.py](../../tools/nonos_mirror_folder/make.py#L32 "IMAGES")), and each
+the same flags as a table ([make.py](../../tools/nonos_mirror_folder/make.py#L34 "IMAGES")), and each
 source content from the cache the seal reads, a folder given with
 `--sources`, or, for SimpleX, the release of upstream. It then holds every file
 to its pin: a content tar by the BLAKE3 the sources lock gives, a chunk list
@@ -120,7 +120,8 @@ folder to the mirror is a publish, which the owner does.
 
 `--keep-alpine` also keeps the Alpine packages the images are built from:
 both signed indexes and every `.apk` an image entry names, under
-`DIR/alpine/v3.20/<branch>/x86_64/`, as Alpine lays its tree out. Each kept
+`DIR/alpine/<release>/<branch>/x86_64/`, as Alpine lays its tree out, one
+tree for each release an image is built from. Each kept
 package is held to the size and checksum the kept signed index gives it
 ([alpine.py](../../tools/nonos_mirror_folder/alpine.py#L82 "problems")). Alpine drops a version from its CDN once a
 newer one replaces it; `--alpine-mirror file://DIR/alpine` then builds the
