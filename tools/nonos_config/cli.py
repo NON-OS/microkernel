@@ -8,7 +8,8 @@ usage: nonos-config [START] [CHANGE...] [ACTION] [--json]
 With no option it asks, component by component. With any it asks nothing.
 
 START, what the changes are made to:
-  --seed SEED              full, minimal, a profile of make profiles, or a
+  --seed SEED              full, minimal, everything (what make full
+                           builds), a profile of make profiles, or a
                            microkernel-* feature of Cargo.toml
   --components A,B         exactly these components and the required ones
   --keep                   the saved file

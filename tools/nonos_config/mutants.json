@@ -466,5 +466,35 @@
   "file": "tools/nonos_config/goals.py",
   "old": "\"nonos-dma-unconfined-posture\" in choice.options)",
   "new": "False)"
+ },
+ {
+  "name": "full-forgets-an-unlisted-app",
+  "file": "tools/nonos_config/full.py",
+  "old": "if s not in base and s not in APPS and s not in LEFT_OUT and not is_test(cat, s)]",
+  "new": "if s not in base and s not in APPS and s not in LEFT_OUT and False]"
+ },
+ {
+  "name": "full-takes-a-test-in-apps",
+  "file": "tools/nonos_config/full.py",
+  "old": "    out += [f\"{s}: {TEST}, in APPS\" for s in sorted(APPS) if s in cat.metas and is_test(cat, s)]\n",
+  "new": ""
+ },
+ {
+  "name": "full-keeps-a-name-of-no-component",
+  "file": "tools/nonos_config/full.py",
+  "old": "for s in sorted(set(APPS) | set(LEFT_OUT)) if s not in cat.metas]",
+  "new": "for s in sorted(set(APPS) | set(LEFT_OUT)) if False]"
+ },
+ {
+  "name": "full-holds-back-what-is-no-driver",
+  "file": "tools/nonos_config/full.py",
+  "old": "if s in cat.metas and cat.metas[s].group == \"driver\"]",
+  "new": "if s in cat.metas]"
+ },
+ {
+  "name": "everything-without-the-list",
+  "file": "tools/nonos_config/catalogue.py",
+  "old": "            return full.components(self)\n",
+  "new": "            return self.seed(full.BASE)\n"
  }
 ]

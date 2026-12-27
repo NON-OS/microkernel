@@ -23,26 +23,29 @@ dev-image:
 dev-boot:
 	@$(BOOT_HW_CHECK); $(NEED) dev-boot && $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
-# The full system: every capsule and driver of the standard profile, in its
-# development twin (tools/nix/config.nix), sealed with throwaway keys like
-# dev-image. The opt-ins of .nonos-config stay out: the standard kernel
-# carries nonos-production, which refuses them.
+# The full system: the development twin of the standard profile with every
+# app and service a person can use added (Tide, the City, the Linux box, the
+# image viewer, the clock, drives, WebAssembly), the list the Everything goal
+# of make menu chooses (tools/nonos_config/full.py), sealed with throwaway
+# keys like dev-image. No test runner, and no driver held back: the build
+# names each one it left out, and why. The opt-ins of .nonos-config stay out:
+# the standard kernel carries nonos-production, which refuses them.
 FULL_IMAGE = target/dev/tree/target/release/standard-dev/nonos.img
-## Build: the full system, the development twin of the standard profile with every driver, sealed with throwaway keys
+## Build: every app and service a person can use, on the development twin of the standard profile, sealed with throwaway keys
 full:
-	@$(NEED) full && $(NIX) develop --command python3 tools/nonos-dev-image --profile standard
+	@$(NEED) full && $(NIX) develop --command python3 tools/nonos-full
 
-## Boot: the full image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=)
+## Boot: the image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=)
 boot-full:
 	@$(BOOT_HW_CHECK); $(NEED) boot-full && $(NIX) run .#qemu -- --image $(FULL_IMAGE) $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
-# The shared test image: the full system's twin with Tide, the image viewer,
-# every runtime runner a row names and the packages drive, stamped by sha256
-# (tools/nonos_test_image). It is written where make full writes, and the
-# rows run only on the image the stamp names.
+# The shared test image: the standard profile's twin with Tide, the image
+# viewer, every runtime runner a row names and the packages drive, stamped by
+# sha256 (tools/nonos_test_image). It is written where make full writes, and
+# the rows run only on the image the stamp names.
 ROWS_OUT ?= target/rows
 ROWS ?= $(NIX) develop --command python3 tools/nonos-drive-rows
-## Build: the shared test image every row waiting for a boot runs on: the full system with Tide, the runtimes and a packages drive
+## Build: the shared test image every row waiting for a boot runs on: the standard twin with Tide, the runtimes and a packages drive
 test-image:
 	@$(NEED) test-image && $(NIX) develop --command python3 tools/nonos-test-image
 

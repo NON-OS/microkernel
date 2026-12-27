@@ -7,7 +7,7 @@ choice that works, on the components of this tree."""
 import unittest
 from pathlib import Path
 
-from nonos_config import catalogue
+from nonos_config import catalogue, full
 from nonos_config.capabilities import brief
 from nonos_config.choice import of_seed
 from nonos_config.goals import GOALS, choice_of, has, left_out
@@ -118,7 +118,8 @@ class Goals(unittest.TestCase):
     def test_everything_names_what_it_leaves_out(self):
         tests, parts = left_out(CAT)
         self.assertTrue(all(CAT.metas[s].group == "test" for s in tests))
-        self.assertEqual(set(tests) | set(parts) | CAT.seed("full"), set(CAT.metas))
+        self.assertEqual(set(tests) | {s for s, _ in parts} | full.components(CAT), set(CAT.metas))
+        self.assertEqual([s for s, why in parts if not why], [], "each part left out says why")
 
     def test_a_tree_without_the_profile_of_a_goal_has_no_such_goal(self):
         cat = catalogue.read(ROOT)

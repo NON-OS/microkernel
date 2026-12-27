@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 
+from nonos_config import full
 from nonos_config.catalogue import CLASSES, MANDATORY, PROOF, read
 from nonos_config.choice import Choice, features
 from nonos_config.goals import GOALS, choice_of
@@ -105,11 +106,13 @@ class Tree(unittest.TestCase):
             self.assertEqual(carried(base.but(options=frozenset({o.feature}))), set(), o.feature)
         for name in ["minimal", *(n for n in self.cat.table if n.startswith("microkernel-"))]:
             self.assertEqual(self.cat.seed(name) & dev, set(), name)
-        # Everything has the programs no release signs yet, each by its name.
+        # The full seed has the programs no release signs yet, each by its
+        # name; the Everything goal those of them make full builds.
         whole = {s for s in dev if self.cat.metas[s].kind != "test"} - {"net-raw"}
         self.assertEqual(self.cat.seed("full") & dev, whole)
         for goal in GOALS:
-            self.assertEqual(carried(choice_of(goal, self.cat)), whole if goal.seeds == ("full",) else set(), goal.name)
+            want = whole & set(full.APPS) if goal.name == "Everything" else set()
+            self.assertEqual(carried(choice_of(goal, self.cat)), want, goal.name)
 
     def test_full_has_every_component_a_release_starts(self):
         out = set(self.cat.metas) - self.cat.seed("full")

@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Build the full system: every app and service a person can use, on the
+development twin of the standard profile, sealed with throwaway keys.
+
+    tools/nonos-full            judge the list and the store, build it with
+                                tools/nonos-dev-image, and say what it left out
+    tools/nonos-full --print    the tools/nonos-dev-image command, and build nothing
+
+What it holds and why: tools/nonos_config/full.py, the list the Everything
+goal of make menu chooses too; how it is built: tools/nonos_dev_image/full.py."""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import nonos_test_image as ti  # noqa: E402
+from nonos_config import catalogue, full  # noqa: E402
+from nonos_dev_image import full as build  # noqa: E402
+from nonos_test_image.rows import RegistryError, load  # noqa: E402
+
+
+def say(lines, out=sys.stdout):
+    for line in lines:
+        print(f"nonos-full: {line}", file=out, flush=True)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--print", action="store_true", help="print the build command and build nothing")
+    a = ap.parse_args(argv)
+    cat = catalogue.read(ROOT)
+    wrong = full.unlisted(cat)
+    if wrong:
+        say(wrong + ["put each in APPS, or in LEFT_OUT with why, in tools/nonos_config/full.py"], sys.stderr)
+        return 1
+    args = build.build_args(cat)
+    if a.print:
+        print(" ".join(["tools/nonos-dev-image"] + args))
+        return 0
+    # The store's loaded bound before hours of building, from the sizes the
+    # build machine measured for the test image, whose groups bound these.
+    try:
+        rows, _ = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+        said, failed = build.room(ROOT, cat, ti.features(rows))
+    except (OSError, RegistryError, ValueError, KeyError) as e:
+        say([f"the store could not be judged: {e}"], sys.stderr)
+        return 1
+    say(said, sys.stderr if failed else sys.stdout)
+    if failed:
+        return 1
+    if subprocess.run([sys.executable, str(ROOT / "tools/nonos-dev-image")] + args, cwd=ROOT).returncode:
+        say(["tools/nonos-dev-image failed"], sys.stderr)
+        return 1
+    try:
+        say([f"{build.IMAGE}: its kernel boots in no less than {ti.least_memory_mib(ROOT)} MiB"])
+    except ti.StampError as e:
+        say([f"the least memory was not measured: {e}"], sys.stderr)
+    say([f"{len(full.components(cat))} components: the {full.BASE} profile and " + ", ".join(sorted(full.APPS))])
+    say(build.held_back_lines(cat))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
