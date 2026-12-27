@@ -21,25 +21,44 @@ use alloc::vec::Vec;
 
 use super::bring_up::stopped;
 use super::start::start;
-use crate::discover::choice::{choose, settled, Choice, Outcome};
+use core::sync::atomic::{AtomicU64, Ordering};
+
+use super::carries::carries_nonos;
+use crate::discover::choice::{choose, settled, Choice, Outcome, Try};
 use crate::discover::Candidates;
 use crate::error::{NvmeError, NvmeResult};
 use crate::setup::{hmb, say, Driver};
 
+/// How long after the first attempt began a disk that failed may still hold
+/// back a blank one (`choice::choose`): inside the shared bring-up budget,
+/// with room for the attempt after.
+const NONOS_WAIT_MS: u64 = 6_000;
+const _: () = assert!(NONOS_WAIT_MS < nonos_libc::bringup::BRINGUP_BUDGET_MS);
+
+/// When the first attempt began; 0 before it.
+static FIRST_MS: AtomicU64 = AtomicU64::new(0);
+
 /// One bring-up attempt over the controllers discovery found, in the order
-/// it ranked them. Each is brought up in turn until a disk with an I/O queue
+/// it ranked them. Each is brought up in turn until a disk that carries NONOS
 /// is up; the one `choice::choose` picks is served and every other is
 /// dropped, which disables it and releases what it held. An attempt that
 /// serves nothing fails, and the shared schedule tries again.
 pub fn run(found: &Candidates) -> NvmeResult<Driver> {
     let mut up: Vec<Option<Driver>> = Vec::new();
-    let mut tries: Vec<(bool, Outcome)> = Vec::new();
+    let mut tries: Vec<Try> = Vec::new();
+    let now = crate::clock::uptime_ms().unwrap_or(0).max(1);
+    let first = match FIRST_MS.compare_exchange(0, now, Ordering::Relaxed, Ordering::Relaxed) {
+        Ok(_) => now,
+        Err(first) => first,
+    };
     let mut last_err = NvmeError::UnsupportedController;
     for dev in found.iter() {
         let asked = hmb::extras();
+        let mut nonos = false;
         let outcome = match stopped(*dev).and_then(|(device, epoch)| start(*dev, device, epoch)) {
-            Ok(driver) => {
+            Ok(mut driver) => {
                 let outcome = if driver.io.is_some() { Outcome::Io } else { Outcome::NoIo };
+                nonos = carries_nonos(&mut driver);
                 up.push(Some(driver));
                 outcome
             }
@@ -53,12 +72,14 @@ pub fn run(found: &Candidates) -> NvmeResult<Driver> {
                 Outcome::Failed
             }
         };
-        tries.push((dev.cache, outcome));
-        if settled(dev.cache, outcome) {
+        let t = Try { cache: dev.cache, outcome, nonos };
+        tries.push(t);
+        if settled(t) {
             break;
         }
     }
-    match choose(&tries) {
+    let spent = crate::clock::uptime_ms().unwrap_or(u64::MAX).saturating_sub(first);
+    match choose(&tries, spent < NONOS_WAIT_MS) {
         Choice::Serve(i) => match up.get_mut(i).and_then(Option::take) {
             Some(driver) => {
                 say::serving(&driver);

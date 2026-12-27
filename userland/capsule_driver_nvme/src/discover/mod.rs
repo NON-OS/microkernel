@@ -18,6 +18,7 @@
 //! this instance serves.
 
 pub mod choice;
+pub mod marks;
 pub mod rank;
 
 mod find;

@@ -101,6 +101,8 @@ mod bringup_tests;
 pub use host::{clock::budget, log::line, regs::lo_hi};
 #[path = "../../capsule_driver_nvme/src/discover/choice.rs"]
 pub mod choice;
+#[path = "../../capsule_driver_nvme/src/discover/marks.rs"]
+pub mod marks;
 #[path = "../../capsule_driver_nvme/src/discover/rank.rs"]
 pub mod rank;
 

@@ -7,6 +7,10 @@ pub mod candidate;
 pub mod layout;
 #[path = "../../../capsule_driver_ahci/src/choose/pick.rs"]
 pub mod pick;
+#[path = "../../../capsule_driver_ahci/src/choose/wait.rs"]
+pub mod wait;
+#[cfg(test)]
+mod wait_tests;
 
 pub use candidate::Candidate;
 pub use pick::choose;

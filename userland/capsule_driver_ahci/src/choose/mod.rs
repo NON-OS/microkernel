@@ -20,7 +20,9 @@
 mod candidate;
 mod layout;
 mod pick;
+mod wait;
 
 pub use candidate::Candidate;
 pub use layout::{holds, starts_with_magic, PLAN_LBA, PLAN_MAGIC, STORE_LBA, STORE_MAGIC};
 pub use pick::choose;
+pub use wait::{decide, Decision};
