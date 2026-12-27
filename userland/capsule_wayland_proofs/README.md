@@ -4,7 +4,7 @@ The Wayland server of the Linux personality, `userland/capsule_linux/src/linux/w
 
 ## Host doubles
 
-What the server reaches outside itself is a host double, bound under the crate names the capsule uses [`userland/capsule_wayland_proofs/Cargo.toml:25-26`](Cargo.toml#L25-L26 "nonos_libc = "):
+What the server reaches outside itself is a host double, bound under the crate names the capsule uses [`userland/capsule_wayland_proofs/Cargo.toml:30-31`](Cargo.toml#L30-L31 "nonos_libc = "):
 
 | Double | Stands in for | What it does |
 |---|---|---|
@@ -51,4 +51,4 @@ cd userland/capsule_wayland_proofs && cargo test --release
 nix build .#checks.x86_64-linux.proofs-capsule_wayland_proofs -L
 ```
 
-The toolchain is the nightly the root `rust-toolchain.toml` pins [`rust-toolchain.toml:2`](../../rust-toolchain.toml#L2 "channel"). `nix flake check` runs it as `proofs-capsule_wayland_proofs`: every `userland/*_proofs` crate with a `Cargo.lock` is a proof lane [`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs ="), running `cargo test --release` with overflow checks on [`tools/nix/checks.nix:151`](../../tools/nix/checks.nix#L151 "cargo test --frozen --release --config") and clippy with `-D warnings` over all targets [`tools/nix/checks.nix:112`](../../tools/nix/checks.nix#L112 "cargo clippy --frozen --release --all-targets"). The crate runs Linux system calls on the host, so the lane exists only on x86_64 Linux [`tools/nix/checks.nix:38`](../../tools/nix/checks.nix#L38 "userland/capsule_wayland_proofs"), [`tools/nix/checks.nix:178`](../../tools/nix/checks.nix#L178 "needsX86Linux))) proofDirs").
+The toolchain is the nightly the root `rust-toolchain.toml` pins [`rust-toolchain.toml:2`](../../rust-toolchain.toml#L2 "channel"). `nix flake check` runs it as `proofs-capsule_wayland_proofs`: every `userland/*_proofs` crate with a `Cargo.lock` is a proof lane [`tools/nix/checks.nix:22-24`](../../tools/nix/checks.nix#L22-L24 "proofDirs ="), running `cargo test --release` with overflow checks on [`tools/nix/checks.nix:154`](../../tools/nix/checks.nix#L154 "cargo test --frozen --release --config") and clippy with `-D warnings` over all targets [`tools/nix/checks.nix:115`](../../tools/nix/checks.nix#L115 "cargo clippy --frozen --release --all-targets"). The crate runs Linux system calls on the host, so the lane exists only on x86_64 Linux [`tools/nix/checks.nix:38`](../../tools/nix/checks.nix#L38 "userland/capsule_wayland_proofs"), [`tools/nix/checks.nix:181`](../../tools/nix/checks.nix#L181 "needsX86Linux))) proofDirs").

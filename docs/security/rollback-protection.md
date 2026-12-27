@@ -22,7 +22,7 @@ The [rollback floor](../overview/glossary-peer-list.md#rollback-floor) is kept i
 
 The pair is written only under a policy the release approved for the loader PCR 4, and the loader uses an index only when its public area is the definition of the loader itself. How that works, the migration from the old pair at `0x01000020` and `0x01000021`, and the release steps it needs are on [Rollback floor authorisation](rollback-floor-authorisation.md) (NKA-2026-006).
 
-The kernel only reads the pair, each index with `TPM2_NV_Read` under an empty password, eight bytes from offset 0, in `read` ([`src/security/tpm/boot_reads/floor.rs:66`](../../src/security/tpm/boot_reads/floor.rs#L66 "rollback_floor")). `rollback_floor` returns 0 for a counter never incremented, and an error for a counter without its base or a base above its counter ([`src/security/tpm/boot_reads/floor.rs:66`](../../src/security/tpm/boot_reads/floor.rs#L66 "rollback_floor")).
+The kernel only reads the pair, each index with `TPM2_NV_Read` under an empty password, eight bytes from offset 0, in `read` ([`src/security/tpm/boot_reads/floor.rs:67`](../../src/security/tpm/boot_reads/floor.rs#L67 "rollback_floor")). `rollback_floor` returns 0 for a counter never incremented, and an error for a counter without its base or a base above its counter ([`src/security/tpm/boot_reads/floor.rs:67`](../../src/security/tpm/boot_reads/floor.rs#L67 "rollback_floor")).
 
 Beside the TPM floor the data volume keeps a floor shadow, the highest index this installation accepted, in plain text in its key header. The kernel raises it after each boot, and the loader reads it back. A TPM clear deletes the pair and starts its floor again at 0; the shadow keeps an older kernel out after one.
 
