@@ -24,6 +24,21 @@ SIGNER = {"image": "the development keys of this checkout (.nonos-keys)",
           "full": "throwaway keys, as a development image",
           "dev": "throwaway keys, as a development image",
           "release": "the release keys"}
+# What each kind is not, against a release image, in words; About says the same
+# on the machine (Development image, and Programs proved at boot).
+NOT_RELEASE = {
+    "image": "a release: built without nonos-release, so the kernel does not refuse to start when its loader "
+             "checked no STARK proof of it, and without the boot aggregate, so no proof covers "
+             "every program at once (each is still checked when it starts); About says "
+             "Development image, and Not checked beside Programs proved at boot",
+    "full": "a release: a development twin, whose programs may start on their signed path with "
+            "no STARK proof, under a boot aggregate with a development root; About says "
+            "Development image",
+    "dev": "a release: a development twin, whose programs may start on their signed path with "
+           "no STARK proof, under a boot aggregate with a development root; About says "
+           "Development image",
+    "release": "",
+}
 # The make target that boots each kind, and the command that builds it.
 BOOTS = {"image": "boot-image", "full": "boot-full", "dev": "dev-boot", "release": "boot"}
 BUILDS = {"image": "make image", "full": "make image FOR=everything", "dev": "make dev-image",

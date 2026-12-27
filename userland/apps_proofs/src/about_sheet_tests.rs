@@ -120,3 +120,23 @@ fn a_boot_without_dma_protection_says_so_under_system() {
     state.dma_warning = None;
     assert!(rows(&open(&state).expect("lines")).all(|r| r.label != "Device memory"));
 }
+
+#[test]
+fn the_system_says_whether_every_program_was_proved_at_boot() {
+    use crate::about::data::aggregate_words::aggregate;
+    use crate::about::data::machine::Aggregate::{NotBuiltIn, NotYet, Proved, Refused};
+    let system = section(Section::System);
+    let (said, kind) = found(&system, "Programs proved at boot");
+    assert_eq!((said, kind), (aggregate(Some(Proved { release_root: false })).0, Text));
+    assert!(said.contains("development root"));
+    let release = aggregate(Some(Proved { release_root: true }));
+    assert!(release.0.contains("signed release root") && !release.1);
+    // The image of make image: no check built in, said, and marked to look at.
+    let own = aggregate(Some(NotBuiltIn));
+    assert!(own.0.starts_with("Not checked: this kernel is not a release") && own.1, "{own:?}");
+    assert!(own.0.contains("each program is still checked when it starts"));
+    for other in [Some(NotYet), Some(Refused(2)), None] {
+        let (words, look) = aggregate(other);
+        assert!(look && !words.contains("proved"), "{other:?}: {words}");
+    }
+}

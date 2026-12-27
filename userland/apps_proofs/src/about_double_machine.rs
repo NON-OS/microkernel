@@ -41,3 +41,15 @@ pub fn boot_census(out: &mut [u8]) -> i64 {
 pub fn battery_state() -> i64 {
     57 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12
 }
+
+#[path = "../../libc/src/boot_aggregate/record.rs"]
+mod aggregate_record;
+pub use aggregate_record::Aggregate;
+use aggregate_record::{parse_boot_aggregate, BOOT_AGGREGATE_LEN};
+
+/// A development twin: every manifest proved under the root it carries.
+pub fn boot_aggregate() -> Option<Aggregate> {
+    let mut record = [0u8; BOOT_AGGREGATE_LEN];
+    (record[0], record[1], record[10]) = (1, 1, 1);
+    parse_boot_aggregate(&record)
+}

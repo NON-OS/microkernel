@@ -27,3 +27,10 @@ pub fn boot_census(out: &mut [u8]) -> i64 {
 pub fn battery_state() -> i64 {
     nonos_libc::mk_battery_state()
 }
+
+pub use nonos_libc::boot_aggregate::Aggregate;
+
+/// What the kernel did with the boot aggregate, or `None` when it did not say.
+pub fn boot_aggregate() -> Option<Aggregate> {
+    nonos_libc::boot_aggregate::boot_aggregate()
+}

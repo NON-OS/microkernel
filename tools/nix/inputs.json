@@ -636,6 +636,7 @@
    "tools/nonos-apple-boot-object/src/elf_symbol.rs",
    "tools/nonos-apple-boot-object/src/stage_measure.rs",
    "userland/admission_proofs",
+   "userland/libc/src/boot_aggregate/record.rs",
    "userland/nonos_proof_abi"
   ],
   "md": [
@@ -1976,6 +1977,7 @@
    "userland/attest_doc_proofs/src/boots.rs",
    "userland/audio_proto",
    "userland/capsule_about/src/about/data/admission.rs",
+   "userland/capsule_about/src/about/data/aggregate_words.rs",
    "userland/capsule_about/src/about/data/battery.rs",
    "userland/capsule_about/src/about/data/caps.rs",
    "userland/capsule_about/src/about/data/census.rs",

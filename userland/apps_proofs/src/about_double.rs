@@ -20,6 +20,8 @@
 
 #[path = "../../capsule_about/src/about/data/admission.rs"]
 pub mod admission;
+#[path = "../../capsule_about/src/about/data/aggregate_words.rs"]
+pub mod aggregate_words;
 #[path = "../../capsule_about/src/about/data/battery.rs"]
 pub mod battery;
 /// The boot the proofs of the judge start from.

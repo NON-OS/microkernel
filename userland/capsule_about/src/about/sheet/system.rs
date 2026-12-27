@@ -23,9 +23,10 @@ use alloc::vec::Vec;
 use super::system_text::{count, display, load, memory, power, uptime};
 use super::Kind::{Problem, Text, Value};
 use super::{row, words, Group, Row, Sheet};
+use crate::about::data::aggregate_words::aggregate;
 use crate::about::data::census::{self, VALUE};
 use crate::about::data::display::{announced_display, primary_dimensions};
-use crate::about::data::machine::{battery_state, boot_census};
+use crate::about::data::machine::{battery_state, boot_aggregate, boot_census};
 use crate::about::data::{build, layout, present, product, runtime, uptime as clock};
 use crate::about::format::trimmed;
 
@@ -49,8 +50,15 @@ fn image() -> Vec<Row> {
         row("Commit", words(build::GIT_SHA), Value),
         row("Built with", words(build::TOOLCHAIN), Value),
         row("Processor", words(build::ARCH), Value),
+        programs(),
         row("Home", words(product::HOMEPAGE), Text),
     ]
+}
+
+/// Whether every program manifest was proved at once before init.
+fn programs() -> Row {
+    let (said, look) = aggregate(boot_aggregate());
+    row("Programs proved at boot", said, if look { Problem } else { Text })
 }
 
 fn machine(dma: Option<&'static [u8]>, disk: Option<&'static [u8]>) -> Vec<Row> {
