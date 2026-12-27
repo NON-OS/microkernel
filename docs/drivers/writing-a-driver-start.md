@@ -5,7 +5,7 @@ of the driver.
 
 ## 1. The crate
 
-The crate is a `no_std`, `no_main` binary named `driver_virtio_rng` with `_start` as its entry ([`userland/capsule_driver_virtio_rng/src/main.rs:42-61`](../../userland/capsule_driver_virtio_rng/src/main.rs#L42-L61 "_start")). It depends on `nonos_libc` for every system call and on `nonos_virtio` for the virtio 1.0 transport ([`userland/capsule_driver_virtio_rng/Cargo.toml:23-29`](../../userland/capsule_driver_virtio_rng/Cargo.toml#L23-L29 "nonos_virtio")). It reaches hardware only through the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker); the static checks refuse a `crate::drivers` import in this crate, through `capsule_kernel_drivers` ([`nonos-ci/run-static-checks.sh:566-573`](../../nonos-ci/run-static-checks.sh#L566-L573 "capsule_kernel_drivers")).
+The crate is a `no_std`, `no_main` binary named `driver_virtio_rng` with `_start` as its entry ([`userland/capsule_driver_virtio_rng/src/main.rs:42-61`](../../userland/capsule_driver_virtio_rng/src/main.rs#L42-L61 "_start")). It depends on `nonos_libc` for every system call and on `nonos_virtio` for the virtio 1.0 transport ([`userland/capsule_driver_virtio_rng/Cargo.toml:23-29`](../../userland/capsule_driver_virtio_rng/Cargo.toml#L23-L29 "nonos_virtio")). It reaches hardware only through the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker); the static checks refuse a `crate::drivers` import in this crate, through `capsule_kernel_drivers` ([`nonos-ci/run-static-checks.sh:515-522`](../../nonos-ci/run-static-checks.sh#L515-L522 "capsule_kernel_drivers")).
 
 ## 2. The manifest
 

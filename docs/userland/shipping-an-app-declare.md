@@ -45,7 +45,7 @@ Start from the five bits of hello and add one only for a call your app makes. 0x
 - The kernel installs the required bits plus the optional bits the spawn site grants ([`src/security/capsule_manifest/verify/caps_bits.rs:45-47`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45-L47 "install_caps"), `install_caps`), and refuses an offer wider than the [manifest](../overview/glossary-linux-personality.md#manifest) with `GrantOutsideManifest` ([`src/security/capsule_manifest/verify/caps.rs:40-43`](../../src/security/capsule_manifest/verify/caps.rs#L40-L43 "GrantOutsideManifest"), `check_grant`).
 - Signing refuses DeviceSecret in any capsule but `prove`, in make (`nonos-mk/capsule.mk:255-256`, `check_device_secret_cap`) and in the seal ([`tools/nonos_seal/capsules.py:117`](../../tools/nonos_seal/capsules.py#L117 "check_device_secret_cap"), `check_device_secret_cap`).
 
-The capability audit holds each bit to a call the code makes ([`scripts/cap_audit.py:20-26`](../../scripts/cap_audit.py#L20-L26 "CAPSULE_REQUIRED_CAPS"), `CAPSULE_REQUIRED_CAPS`), and the static checks run it with `--strict` ([`nonos-ci/run-static-checks.sh:4801-4806`](../../nonos-ci/run-static-checks.sh#L4801-L4806 "forbidden_import_hits"), `cap_audit_out`). Run it on your capsule alone:
+The capability audit holds each bit to a call the code makes ([`scripts/cap_audit.py:20-26`](../../scripts/cap_audit.py#L20-L26 "CAPSULE_REQUIRED_CAPS"), `CAPSULE_REQUIRED_CAPS`), and the static checks run it with `--strict` ([`nonos-ci/run-static-checks.sh:4755-4760`](../../nonos-ci/run-static-checks.sh#L4755-L4760 "forbidden_import_hits"), `cap_audit_out`). Run it on your capsule alone:
 
 ```sh
 python3 scripts/cap_audit.py --capsule hello --markdown

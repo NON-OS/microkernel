@@ -48,10 +48,10 @@ counts are meant only to shrink:
 
 - `cfg(target_arch` sites outside `src/arch`, counted into `cfg_count` against
   217 in `nonos-ci/baselines/cfg-target-arch-count.txt`
-  ([`nonos-ci/run-static-checks.sh:65-66`](../../nonos-ci/run-static-checks.sh#L65-L66 "cfg_count")).
+  ([`nonos-ci/count-baselines.sh:38-39`](../../nonos-ci/count-baselines.sh#L38-L39 "cfg_count")).
 - `crate::arch::x86_64::` paths outside `src/arch`, counted into
   `arch_leak_count` against 91 in `nonos-ci/baselines/arch-x86_64-uses.txt`
-  ([`nonos-ci/run-static-checks.sh:73-78`](../../nonos-ci/run-static-checks.sh#L73-L78 "arch_leak_count")).
+  ([`nonos-ci/count-baselines.sh:51-52`](../../nonos-ci/count-baselines.sh#L51-L52 "arch_leak_count")).
 
 The same `grep` the script runs counts 217 and 91 on 2026-12-20, each at its
 baseline, so one more site fails `static-tree`. Do not add to either.
