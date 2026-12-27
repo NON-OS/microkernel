@@ -12,6 +12,10 @@ const TARGET_FILES: [&str; 3] = [
     "../../userland/riscv64-nonos-user.json",
 ];
 
+/// The manifest of each capsule, as the inputs of this crate name them
+/// (tools/nix/inputs.py, GLOBS).
+const MANIFESTS: &str = "userland/capsule_*/Cargo.toml";
+
 /// Every capsule directory the catalogue names (tools/nix/capsules.json).
 fn catalogue() -> Vec<String> {
     let text = std::fs::read_to_string("../../tools/nix/capsules.json").unwrap();
@@ -72,7 +76,9 @@ fn an_unknown_or_repeated_target_is_refused() {
 /// The capsule whose tree `dir` is built from, by its Cargo.toml taking
 /// another capsule's build script (`build = "../capsule_x/build.rs"`), or None.
 fn built_from(dir: &str) -> Option<String> {
-    let toml = std::fs::read_to_string(format!("../../{dir}/Cargo.toml")).ok()?;
+    let name = dir.strip_prefix("userland/capsule_")?;
+    // A capsule of a program that is not Rust has no manifest.
+    let toml = std::fs::read_to_string(format!("../../{}", MANIFESTS.replace('*', name))).ok()?;
     let line = toml.lines().find_map(|l| l.trim().strip_prefix("build = \"../"))?;
     let (other, rest) = line.split_once('/')?;
     (rest == "build.rs\"").then(|| format!("userland/{other}"))
