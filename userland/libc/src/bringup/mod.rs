@@ -17,6 +17,7 @@
 //! Driver bring-up: attempts with backoff for a bounded time, then a clean
 //! give-up, so no driver can spin a core on a device that will not come up.
 
+pub mod attempts;
 pub mod deadline;
 pub mod policy;
 pub mod recv_turn;

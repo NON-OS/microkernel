@@ -18,14 +18,14 @@
 //! were a bound on tries, not on time: an attempt that waits on its device
 //! for seconds made them minutes, and one that fails at once spent only the
 //! sleeps between them. A driver now tries until BRINGUP_BUDGET_MS have
-//! passed since its first attempt began, sleeping the schedule's doubling
-//! delay between tries, never past the budget. Pure, so it is proven on the
-//! host.
+//! passed since its first attempt ended (attempts.rs), sleeping the
+//! schedule's doubling delay between tries, never past the budget. Pure, so
+//! it is proven on the host.
 
 /// How long a driver keeps trying a present device that will not come up.
 pub const BRINGUP_BUDGET_MS: u64 = 10_000;
 
-/// After a failed attempt `elapsed_ms` past the first one's start, with the
+/// After a failed attempt `elapsed_ms` past the first one's end, with the
 /// schedule's next sleep `delay_ms`: the sleep before trying again, or None
 /// to give up.
 pub const fn retry_after(elapsed_ms: u64, delay_ms: u64) -> Option<u64> {

@@ -1,0 +1,57 @@
+[
+ {
+  "name": "ahci-ready-ten-seconds",
+  "file": "userland/capsule_driver_ahci/src/constants/timing.rs",
+  "old": "pub const DEVICE_READY_MS: u64 = RESET_WINDOW_MS;",
+  "new": "pub const DEVICE_READY_MS: u64 = 10_000;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q bring_up_tests"
+  ]
+ },
+ {
+  "name": "bringup-budget-from-first-start",
+  "file": "userland/libc/src/bringup/attempts.rs",
+  "old": "    let mut first_ended: Option<u64> = None;",
+  "new": "    let mut first_ended: Option<u64> = Some(now());",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/driver_proofs && cargo test -q bringup_attempts"
+  ]
+ },
+ {
+  "name": "bringup-budget-from-each-end",
+  "file": "userland/libc/src/bringup/attempts.rs",
+  "old": "        let from = *first_ended.get_or_insert(at);",
+  "new": "        let from = at;\n        let _ = &mut first_ended;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/driver_proofs && cargo test -q bringup_attempts"
+  ]
+ },
+ {
+  "name": "bringup-no-sleep",
+  "file": "userland/libc/src/bringup/attempts.rs",
+  "old": "            Some(ms) => sleep(ms),",
+  "new": "            Some(_) => {}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/driver_proofs && cargo test -q bringup_attempts"
+  ]
+ },
+ {
+  "name": "bringup-loop-bypassed",
+  "file": "userland/libc/src/bringup/run.rs",
+  "old": "    attempts(attempt, uptime, sleep).inspect_err(|err| say_gave_up(driver, err))",
+  "new": "    let _ = (uptime, sleep);\n    let mut attempt = attempt;\n    attempt().inspect_err(|err| say_gave_up(driver, err))",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/driver_proofs && cargo test -q bringup_attempts"
+  ]
+ }
+]
