@@ -26,8 +26,8 @@ make -n build
 | `make copyleft-sources` | the pinned sources and build scripts of the copyleft programs, in SOURCES_OUT |
 | `make image` | the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with development keys of this checkout and proved |
 | `make dev-image` | the development twin of a profile, sealed with throwaway keys in target/dev |
-| `make full` | the full system, the development twin of the standard profile with every driver, sealed with throwaway keys |
-| `make test-image` | the shared test image every row waiting for a boot runs on: the full system with Tide, the runtimes and a packages drive |
+| `make full` | every app and service a person can use, on the development twin of the standard profile, sealed with throwaway keys |
+| `make test-image` | the shared test image every row waiting for a boot runs on: the standard twin with Tide, the runtimes and a packages drive |
 
 **Boot**
 
@@ -42,7 +42,7 @@ make -n build
 | `make qemu-installed` | the older name of boot-installed |
 | `make boot-image` | the image make image built, in a window, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=) |
 | `make dev-boot` | the development image under QEMU |
-| `make boot-full` | the full image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=) |
+| `make boot-full` | the image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=) |
 
 **Test**
 

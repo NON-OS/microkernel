@@ -21,7 +21,7 @@ def answers(app):
         lines = [g.about, *g.said, *has(c, app.cat)]
         if g.name == EVERYTHING:
             tests, parts = left_out(app.cat)
-            lines = [f"{len(c.on)} parts. It leaves out {len(tests)} tests", f"and {len(parts)} parts that others replace." if parts else "and nothing else."]
+            lines = [f"{len(c.on)} parts. It leaves out {len(tests)} tests", f"and {len(parts)} held back or replaced." if parts else "and nothing else."]
         out.append((g.name, g.name, lines))
     if app.saved is not None or app.problems:
         n = len(app.choice.on)

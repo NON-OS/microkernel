@@ -16,7 +16,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MUTANTS = json.loads((HERE / "mutants.json").read_text(encoding="utf-8"))
-SUITES = ("nonos_config.test_choice", "nonos_config.test_cli", "nonos_config.test_protection")
+SUITES = ("nonos_config.test_choice", "nonos_config.test_cli", "nonos_config.test_protection",
+          "nonos_config.test_full")
 
 
 def suite(tree):
@@ -32,7 +33,7 @@ class Mutants(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d)
             # The profiles, the capsules and Cargo.toml of the checkout, for the suite that reads them.
-            for name in ("Cargo.toml", "VERSION", "abi", "userland", "src", "mk", "nonos-mk"):
+            for name in ("Cargo.toml", "VERSION", "abi", "userland", "src", "mk", "nonos-mk", "docs"):
                 (tree / name).symlink_to(HERE.parents[1] / name)
             (tree / "tools").mkdir()
             (tree / "tools" / "nix").symlink_to(HERE.parent / "nix")

@@ -271,10 +271,10 @@ class Targets(unittest.TestCase):
         self.assertEqual(r.stdout, "tools/nonos-doctor --json build usb\n")
         self.assertEqual(make("doctor", "HOST_PY=echo").stdout, "tools/nonos-doctor\n")
 
-    def test_full_builds_the_twin_of_the_standard_profile(self):
+    def test_full_hands_over_to_the_build_of_every_app(self):
         r = make("full", path=self.path)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn(f"{HANDED} nix develop --command python3 tools/nonos-dev-image --profile standard", r.stdout)
+        self.assertIn(f"{HANDED} nix develop --command python3 tools/nonos-full", r.stdout)
         self.assertNotIn("--with-feature", r.stdout, "the opt-ins never reach a kernel with nonos-production")
 
     def test_boot_full_without_the_image_says_to_build_it(self):

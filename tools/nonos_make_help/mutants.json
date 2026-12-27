@@ -38,14 +38,14 @@
  {
   "name": "full-wrong-profile",
   "file": "mk/top/dev.mk",
-  "old": "tools/nonos-dev-image --profile standard\n",
-  "new": "tools/nonos-dev-image --profile qemu\n"
+  "old": "python3 tools/nonos-full\n",
+  "new": "python3 tools/nonos-dev-image --profile standard\n"
  },
  {
   "name": "full-takes-opt-ins",
   "file": "mk/top/dev.mk",
-  "old": "tools/nonos-dev-image --profile standard\n",
-  "new": "tools/nonos-dev-image --profile standard --with-feature x\n"
+  "old": "python3 tools/nonos-full\n",
+  "new": "python3 tools/nonos-full --with-feature x\n"
  },
  {
   "name": "boot-full-falls-through",

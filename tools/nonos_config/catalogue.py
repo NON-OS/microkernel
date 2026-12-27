@@ -22,7 +22,8 @@ MANDATORY = ("ramfs", "keyring", "entropy", "crypto", "vfs", "policy", "attest")
 # line needs capsule-serial-debug, so elsewhere it would lie unused. The sets of
 # Cargo.toml bring it with nearly every driver, and no seed does.
 PROOF = "proof-io"
-SEEDS = (("full", "every component but the tests"), ("minimal", "the required components alone"))
+SEEDS = (("full", "every component but the tests"), ("minimal", "the required components alone"),
+         ("everything", "every app and service a person can use, on standard: what make full builds"))
 # What a driver may give, as CAPSULE_PROVIDES names it, in words.
 CLASSES = {"display": "a screen driver", "keyboard": "a keyboard driver", "pointer": "a mouse or touchpad driver",
            "disk": "a disk driver", "nic": "a network card driver", "wifi": "a Wi-Fi driver",
@@ -142,16 +143,23 @@ class Catalogue:
 
     def seeds(self):
         """[(name, about)] of every set a choice may start from by name."""
-        return list(SEEDS) + [(name, about) for name, about, *_ in self.profiles]
+        named = {name for name, *_ in self.profiles}
+        return [(n, a) for n, a in SEEDS if n != "everything" or self._everything_base() in named] \
+            + [(name, about) for name, about, *_ in self.profiles]
 
     def seed(self, name):
-        """The components of a seed: full, minimal, a profile of the flake, or
+        """The components of a seed: full, minimal, everything, a profile of the flake, or
         a microkernel-* feature of Cargo.toml. KeyError when it is none."""
         if name == "full":
             every = frozenset(s for s, m in self.metas.items() if m.kind != "test")
             return frozenset(s for s in every if not self.idle(s, every) and not self._lab(s))
         if name == "minimal":
             return self.mandatory
+        if name == "everything":
+            if self._everything_base() not in {n for n, *_ in self.profiles}:
+                raise KeyError(name)
+            from . import full
+            return full.components(self)
         kernel, drop = next(((k, d) for n, _, _, k, d in self.profiles if n == name), (None, ()))
         if kernel is None and re.match(r"microkernel-[a-z0-9-]+\Z", name) and name in self.table:
             kernel = [name]
@@ -172,6 +180,9 @@ class Catalogue:
         its own; full has every option that weakens nothing."""
         if name == "full":
             return frozenset(o.feature for o in options.OPTIONS if not o.weaker) - {"nonos-agentproof"}, "standard-qemu"
+        if name == "everything":
+            from . import full
+            name = full.BASE
         profile = next((p for p in self.profiles if p[0] == name), None)
         if profile is None:
             return options.DEFAULT, "standard-qemu"
@@ -188,6 +199,12 @@ class Catalogue:
                 seen.add(n)
                 todo += self.table.get(n, [])
         return seen
+
+    @staticmethod
+    def _everything_base():
+        """The profile the everything seed starts from (full.py)."""
+        from . import full
+        return full.BASE
 
     def _lab(self, slug):
         """Whether its kernel feature turns on one that is no component and no

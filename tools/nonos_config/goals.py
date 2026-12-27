@@ -7,6 +7,7 @@ with all that its parts need."""
 
 from dataclasses import dataclass
 
+from . import full
 from .choice import of_seed
 from .jobs import mended
 
@@ -30,7 +31,9 @@ GOALS = (
     Goal("Air-gapped", "Keys and papers. It has no network.", ("airgapped",), alone=True),
     Goal("Small system", "A screen, a keyboard and a Terminal.", ("microkernel-terminal-only", "minimal"), (),
          ("driver-usb-hid", "power", "acpi")),
-    Goal("Everything", "Every app and every driver.", ("full",)),
+    # The list make full builds (full.py): every app and service a person can
+    # use, on the standard profile; no test, and no driver held back.
+    Goal("Everything", "Every app and service, on the standard system.", ("everything",)),
 )
 
 
@@ -70,7 +73,8 @@ def has(choice, cat):
 
 
 def left_out(cat):
-    """What Everything leaves out: (tests, parts another component replaces or only a lab image takes)."""
-    rest = set(cat.metas) - cat.seed("full")
-    tests = {s for s in rest if cat.metas[s].group == "test"}
-    return sorted(tests), sorted(rest - tests)
+    """What Everything leaves out: (tests, [(component, why)] of the rest), as
+    full.py says."""
+    rest = set(cat.metas) - full.components(cat)
+    tests = {s for s in rest if full.is_test(cat, s)}
+    return sorted(tests), [(s, full.LEFT_OUT.get(s, "")) for s in sorted(rest - tests)]
