@@ -43,6 +43,8 @@ pub struct Found {
     /* The USB input driver runs. */
     pub usb: bool,
     pub i2c: I2cKeyboard,
+    /* DMA protection is off: no USB controller may be claimed. */
+    pub dma_off: bool,
 }
 
 /* The I2C driver's wire: its magic, version and health op, and where the
@@ -56,7 +58,12 @@ const ASK_MS: u64 = 50;
 
 pub fn look() -> Found {
     let up = |name: &[u8]| nonos_libc::slice::service::service_lookup_into(name, None, None) >= 0;
-    Found { built_in: up(b"driver.ps2_kbd0"), usb: up(b"driver.usb_hid0"), i2c: ask_i2c() }
+    Found {
+        built_in: up(b"driver.ps2_kbd0"),
+        usb: up(b"driver.usb_hid0"),
+        i2c: ask_i2c(),
+        dma_off: crate::setup::machine::dma_off_boot(),
+    }
 }
 
 /* What both I2C drivers hold: each drives one device, so a keyboard may be
@@ -117,10 +124,10 @@ impl Found {
         } else {
             b"Built-in keyboard: none answered."
         };
-        let usb: &[u8] = if self.usb {
-            b"USB keyboard: the ports are read; no USB keyboard sent a key."
-        } else {
-            b"USB keyboard: the USB ports are not read."
+        let usb: &[u8] = match (self.usb, self.dma_off) {
+            (true, _) => b"USB keyboard: the ports are read; no USB keyboard sent a key.",
+            (false, true) => b"USB keyboard: the USB ports are not read: DMA protection is off, so no USB controller may be claimed. Turn VT-d or AMD-Vi on in the firmware and restart.",
+            (false, false) => b"USB keyboard: the USB ports are not read.",
         };
         let mut out = alloc::vec![built_in, usb];
         match self.i2c {
