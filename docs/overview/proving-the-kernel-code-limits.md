@@ -67,7 +67,7 @@ lake build NonosExtraction.CapTableRefinement NonosExtraction.AllowlistRefinemen
 
 The `formal` job in `.github/workflows/lean.yml` ([lean.yml:141](../../.github/workflows/lean.yml#L141 "formal")) runs the first three on every
 pull request and publishes the axiom profile. The `extraction` job in
-`.github/workflows/verify.yml` ([`.github/workflows/verify.yml:257`](../../.github/workflows/verify.yml#L257 "extraction")) runs the rest.
+`.github/workflows/verify.yml` ([`.github/workflows/verify.yml:259`](../../.github/workflows/verify.yml#L259 "extraction")) runs the rest.
 
 ## The work in numbers
 

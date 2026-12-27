@@ -44,7 +44,7 @@ per finding and `check-deploy-set: N files, M findings`.
 
 `local-checks.sh [base]` runs the engineering checks a change passes before
 review. `ci-local.sh` runs it, then every Linux job of `ci.yml`,
-`verify.yml`, `lean.yml` and `nox-vyper.yml`, read from the workflow files by
+`verify.yml`, `long.yml`, `lean.yml` and `nox-vyper.yml`, read from the workflow files by
 `ci-local.py`, so the local run and the hosted one cannot drift apart. A
 step that needs the CI machine root never runs locally, and one that installs
 a toolchain runs only with `--with-installs`; each is named as it is

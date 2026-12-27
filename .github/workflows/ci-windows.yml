@@ -1,0 +1,105 @@
+name: ci-windows
+
+# Windows builds in WSL2, the way a Windows contributor does: the same make
+# command inside a Linux distribution, from a checkout whose line endings
+# .gitattributes leaves alone, the build on a Nix no one configured. The
+# check builds the checks of x86_64-linux, the derivations the Linux shards
+# of verify build: from nothing, on two jobs, it ran past six hours and never
+# gave a verdict, so it reads the project cache as every Linux job does, and
+# writes nothing to it. The build and the check each get a machine: the disk
+# of the distribution is a file on C: that only grows, and the two together
+# filled what C: has, on which Linux makes that disk read-only in the middle
+# of a build. ci-build.yml runs the check; the build, which reads no project
+# cache and runs past an hour, runs in long.yml, so a push to main that
+# follows within the hour does not wait on it.
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: "the make target: build or check"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: make ${{ inputs.target }} (windows, WSL2)
+    runs-on: windows-latest
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: wsl-bash {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Reclaim runner disk space
+        # The preinstalled SDKs nothing here uses. make doctor then judges what
+        # is left before the build starts.
+        shell: pwsh
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          'C:\Android', 'C:\Program Files (x86)\Android', 'C:\Program Files\dotnet', 'C:\ghcup', 'C:\Strawberry',
+          'C:\Miniconda', 'C:\hostedtoolcache\windows', 'C:\msys64', 'C:\vcpkg', 'C:\SeleniumWebDrivers', 'C:\Julia',
+          'C:\Program Files\Microsoft Visual Studio', 'C:\Program Files (x86)\Microsoft Visual Studio',
+          'C:\Program Files (x86)\Windows Kits', 'C:\Program Files (x86)\Microsoft SDKs',
+          'C:\Program Files\Microsoft SQL Server', 'C:\Program Files\PostgreSQL', 'C:\Program Files\MongoDB',
+          'C:\Program Files\LLVM', 'C:\Program Files\R', 'C:\Program Files\Azure Cosmos DB Emulator' |
+            Where-Object { Test-Path $_ } |
+            ForEach-Object -ThrottleLimit 8 -Parallel { cmd /c rmdir /s /q "$_" 2>$null }
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          exit 0
+      - uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: Ubuntu-24.04
+          additional-packages: curl xz-utils git make ca-certificates
+      - name: Install Nix in WSL2
+        run: |
+          set -euo pipefail
+          # The WSL shell runs as root, and Nix run as root builds as the
+          # nixbld users: the single-user installer stops when the group is
+          # missing, so make it and its build users first.
+          if ! getent group nixbld >/dev/null; then
+            groupadd --system nixbld
+            for i in $(seq 1 8); do
+              useradd --system --no-create-home --home-dir /var/empty \
+                --shell /usr/sbin/nologin --gid nixbld --groups nixbld "nixbld$i"
+            done
+          fi
+          curl -fsSL https://nixos.org/nix/install | sh -s -- --no-daemon --yes
+      - name: Read the project cache (make check)
+        if: inputs.target == 'check' && vars.NONOS_CACHIX != ''
+        env:
+          NONOS_CACHIX: ${{ vars.NONOS_CACHIX }}
+          WSLENV: NONOS_CACHIX
+        run: |
+          set -euo pipefail
+          keys="$(curl -fsSL --retry 5 "https://app.cachix.org/api/v1/cache/${NONOS_CACHIX}" \
+            | python3 -c 'import json, sys; print(" ".join(json.load(sys.stdin)["publicSigningKeys"]))')"
+          [ -n "$keys" ]
+          mkdir -p ~/.config/nix
+          printf 'extra-substituters = https://%s.cachix.org\nextra-trusted-public-keys = %s\n' "$NONOS_CACHIX" "$keys" \
+            >> ~/.config/nix/nix.conf
+      - name: Copy the checkout into the Linux filesystem
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory '*'
+          git clone -q --no-hardlinks . ~/nonos
+      # JOBS is how much of the build runs at once in the memory of the WSL2
+      # machine, which is half that of Windows: one for the build, two for the
+      # check.
+      - name: make doctor, make ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          . ~/.nix-profile/etc/profile.d/nix.sh
+          cd ~/nonos && make doctor FOR=${{ inputs.target }} && make ${{ inputs.target }} JOBS=${{ inputs.target == 'build' && 1 || 2 }}
+      - name: The disk it left
+        if: always()
+        shell: pwsh
+        run: |
+          Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
+          wsl df -h /
+          exit 0

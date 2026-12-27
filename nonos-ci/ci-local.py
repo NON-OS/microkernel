@@ -6,7 +6,7 @@
 
   nonos-ci/ci-local.py [--list] [--with-installs] [workflow[:job]] ...
 
-With no selection, every job of ci.yml, verify.yml, lean.yml and
+With no selection, every job of ci.yml, verify.yml, long.yml, lean.yml and
 nox-vyper.yml runs. A job a workflow takes from another file
 (`uses: ./.github/workflows/x.yml`) runs from that file with its `with:`
 inputs. Each Linux matrix entry runs; macOS and Windows ones are named and
@@ -39,7 +39,7 @@ from ci_local_read import (  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WF = ROOT / ".github/workflows"
-DEFAULT = ["ci", "verify", "lean", "nox-vyper"]
+DEFAULT = ["ci", "verify", "long", "lean", "nox-vyper"]
 
 
 def load(name):
