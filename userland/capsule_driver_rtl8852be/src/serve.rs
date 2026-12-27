@@ -7,6 +7,7 @@
 //! carries the stage) goes to the shared station. A bring-up that stopped
 //! still serves, so the panel can read how far it got.
 
+use crate::again::{next_rest, retries};
 use crate::radio::Station;
 use crate::stage::Stage;
 use crate::start::Up;
@@ -31,8 +32,13 @@ fn net_core_pid() -> Option<u32> {
 }
 
 pub fn run(up: Option<Up>, stage: Stage) -> ! {
+    let mut down = up.is_none() && retries(stage);
     let radio = up.map(Station::new);
     let mut sta = SoftStation::new(radio, CapsuleEnv, stage as u8);
+    // A radio that did not come up is brought up again after a growing rest
+    // (again.rs); the chip was given back whole each time.
+    let mut rest = next_rest(None);
+    let mut due = crate::clock::now_ms().saturating_add(rest);
     status::line(b"[rtl8852be] serving\n");
     let mut rx = [0u8; wire::HDR_LEN + wire::MAX_FRAME];
     let mut tx = [0u8; MAX_RESPONSE];
@@ -49,5 +55,15 @@ pub fn run(up: Option<Up>, stage: Stage) -> ! {
             let _ = ipc_reply(sender, &tx[..len]);
         }
         sta.tick();
+        if down && crate::clock::now_ms() >= due {
+            let (up, stage) = crate::start::bring_up();
+            down = up.is_none() && retries(stage);
+            if up.is_some() {
+                status::line(b"[rtl8852be] radio up after a rest\n");
+            }
+            sta = SoftStation::new(up.map(Station::new), CapsuleEnv, stage as u8);
+            rest = next_rest(Some(rest));
+            due = crate::clock::now_ms().saturating_add(rest);
+        }
     }
 }

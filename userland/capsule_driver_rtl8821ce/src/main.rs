@@ -61,5 +61,5 @@ pub unsafe extern "C" fn _start() -> ! {
     // that was. Serving keeps the service registered so the panel can read the
     // stage; exiting or hanging here would drop the service and show as nothing.
     let (mapped, stage) = bring_up();
-    serve::run(mapped, stage);
+    serve::run(mapped, stage, bring_up);
 }

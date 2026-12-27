@@ -1,0 +1,79 @@
+[
+ {
+  "name": "rtl-rest-flat",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/again.rs",
+  "old": "a.rest_ms.saturating_mul(2).min(AGAIN_MAX_MS)",
+  "new": "a.rest_ms",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/rtl8821ce_proofs && cargo test -q again"
+  ]
+ },
+ {
+  "name": "rtl-rest-unbounded",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/again.rs",
+  "old": "a.rest_ms.saturating_mul(2).min(AGAIN_MAX_MS)",
+  "new": "a.rest_ms.saturating_mul(2)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/rtl8821ce_proofs && cargo test -q again"
+  ]
+ },
+ {
+  "name": "rtl-firmware-not-retried",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/again.rs",
+  "old": "            | Stage::FirmwareFailed\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/rtl8821ce_proofs && cargo test -q again"
+  ]
+ },
+ {
+  "name": "rtl-dead-retried",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/again.rs",
+  "old": "            | Stage::NoStationAddress\n",
+  "new": "            | Stage::NoStationAddress\n            | Stage::DeadMmio\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/rtl8821ce_proofs && cargo test -q again"
+  ]
+ },
+ {
+  "name": "rtl-schedule-never",
+  "file": "userland/capsule_driver_rtl8821ce/src/serve/run.rs",
+  "old": "    (matches!(radio, Radio::Down) && retries(stage))\n        .then(",
+  "new": "    (false && retries(stage))\n        .then(",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/rtl8821ce_proofs && cargo test -q again"
+  ]
+ },
+ {
+  "name": "rtl52-rest-flat",
+  "file": "userland/capsule_driver_rtl8852be/src/again.rs",
+  "old": "r.saturating_mul(2).min(AGAIN_MAX_MS)",
+  "new": "r",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/rtl8852_proofs && cargo test -q again"
+  ]
+ },
+ {
+  "name": "rtl52-airpath-retried",
+  "file": "userland/capsule_driver_rtl8852be/src/again.rs",
+  "old": "    !matches!(stage, Stage::Ready | Stage::NoAirPath)",
+  "new": "    !matches!(stage, Stage::Ready)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/rtl8852_proofs && cargo test -q again"
+  ]
+ }
+]

@@ -3,6 +3,8 @@
 //! the proofs' own (`fake_clock.rs`). Only `main.rs`, the entry point, is
 //! left out.
 
+#[path = "../../capsule_driver_rtl8852be/src/again.rs"]
+pub mod again;
 #[path = "../../capsule_driver_rtl8852be/src/bring/mod.rs"]
 pub mod bring;
 #[path = "../../capsule_driver_rtl8852be/src/chan.rs"]
