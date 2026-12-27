@@ -65,7 +65,7 @@ flowchart LR
 ### Reproducible builds and receipts
 
 - **Two builds compared.** `tools/nonos-image-twice` builds a development image twice and names each GPT region or partition that differs. [`tools/nonos-image-twice:77`](../../../tools/nonos-image-twice#L77 "differing")
-- **Receipts with no host data.** `nonos-receipt` format 2 records the full commit, `dirty=false` and a source date from the commit time; a changed tracked file or a host path in a value stops the writer, and `--show-only` prints without writing. Receipts verify only under the release signers, in the `nonos-receipt` namespace. [`tools/nonos_receipt_kit/pin.py:54`](../../../tools/nonos_receipt_kit/pin.py#L54 "source"), [`tools/nonos_receipt_kit/verify.py:43`](../../../tools/nonos_receipt_kit/verify.py#L43 "NAMESPACE")
+- **Receipts with no host data.** `nonos-receipt` format 2 records the full commit, `dirty=false` and a source date from the commit time; a changed tracked file or a host path in a value stops the writer, and `--show-only` prints without writing. Receipts verify only under the release signers, in the `nonos-receipt` namespace. [`tools/nonos_receipt_kit/pin.py:54`](../../../tools/nonos_receipt_kit/pin.py#L54 "source"), [`tools/nonos_receipt_kit/verify.py:44`](../../../tools/nonos_receipt_kit/verify.py#L44 "NAMESPACE")
 - **`nonos-verify <file>`.** Given a receipt or proof bundle, it checks each step offline and exits 0, 1, or 3 on an error. [`nonos-verify/src/main.rs:17`](../../../nonos-verify/src/main.rs#L17 "receipt")
 
 ### Nix build

@@ -32,20 +32,20 @@
  {
   "name": "full-falls-through",
   "file": "mk/top/dev.mk",
-  "old": "\t@$(NEED) full && $(NIX)",
-  "new": "\t@$(NEED) full; $(NIX)"
+  "old": "$(NEED) full && $(NIX)",
+  "new": "$(NEED) full; $(NIX)"
  },
  {
   "name": "full-wrong-profile",
   "file": "mk/top/dev.mk",
-  "old": "python3 tools/nonos-full\n",
-  "new": "python3 tools/nonos-dev-image --profile standard\n"
+  "old": "python3 tools/nonos-full && $(WORDS)",
+  "new": "python3 tools/nonos-dev-image --profile standard && $(WORDS)"
  },
  {
   "name": "full-takes-opt-ins",
   "file": "mk/top/dev.mk",
-  "old": "python3 tools/nonos-full\n",
-  "new": "python3 tools/nonos-full --with-feature x\n"
+  "old": "python3 tools/nonos-full && $(WORDS)",
+  "new": "python3 tools/nonos-full --with-feature x && $(WORDS)"
  },
  {
   "name": "boot-full-falls-through",
@@ -62,8 +62,8 @@
  {
   "name": "boot-full-unchecked-machine",
   "file": "mk/top/dev.mk",
-  "old": "\t@$(BOOT_HW_CHECK); $(NEED) boot-full",
-  "new": "\t@$(NEED) boot-full"
+  "old": "$(BOOT_HW_CHECK); $(NEED) boot-full",
+  "new": "$(NEED) boot-full"
  },
  {
   "name": "boot-full-no-machine",
@@ -122,14 +122,14 @@
  {
   "name": "image-unproved",
   "file": "mk/top/config.mk",
-  "old": " && $(OWN) prove --config $(NONOS_CONFIG_FILE)\n",
-  "new": "\n"
+  "old": " && $(OWN) prove --config $(NONOS_CONFIG_FILE) && $(WORDS) record image",
+  "new": " && $(WORDS) record image"
  },
  {
   "name": "image-proves-other-file",
   "file": "mk/top/config.mk",
-  "old": "$(OWN) prove --config $(NONOS_CONFIG_FILE)\n",
-  "new": "$(OWN) prove\n"
+  "old": "$(OWN) prove --config $(NONOS_CONFIG_FILE) &&",
+  "new": "$(OWN) prove &&"
  },
  {
   "name": "twice-falls-through",
@@ -218,8 +218,8 @@
  {
   "name": "usb-any-path",
   "file": "mk/top/boot.mk",
-  "old": "\t@test -b \"$(DISK)\" || test -c \"$(DISK)\" ||",
-  "new": "\t@true ||"
+  "old": "test -b \"$(DISK)\" || test -c \"$(DISK)\" ||",
+  "new": "true ||"
  },
  {
   "name": "usb-no-disk-goes-on",
@@ -278,8 +278,8 @@
  {
   "name": "own-image-unchecked-machine",
   "file": "mk/top/config.mk",
-  "old": "@$(BOOT_HW_CHECK); $(NEED) boot-image",
-  "new": "@$(NEED) boot-image"
+  "old": "$(BOOT_HW_CHECK); $(NEED) boot-image",
+  "new": "$(NEED) boot-image"
  },
  {
   "name": "tpm-always",
@@ -388,5 +388,11 @@
   "file": "mk/top/config.mk",
   "old": " 9>&- ",
   "new": " "
+ },
+ {
+  "name": "image-hands-over-unasked",
+  "file": "mk/top/config.mk",
+  "old": "NONOS_CONFIG_FILE=\"$$plan\" $(NEED) image && \\",
+  "new": "true && \\"
  }
 ]

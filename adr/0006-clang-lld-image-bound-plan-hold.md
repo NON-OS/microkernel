@@ -58,7 +58,7 @@ catalogue whose terminal entry names one, and an image whose terminal
 entry in `capsules.json` names one, as
 [`image.py:67`](../tools/agentproof_gauntlet/image.py#L67 "agentproof-headless")
 writes in a copy; for that copy the assert at
-[`tools/nix/config.nix:365`](../tools/nix/config.nix#L365 "assertMsg")
+[`tools/nix/config.nix:362`](../tools/nix/config.nix#L362 "assertMsg")
 refuses the pair, and the check holds the assert in place. Its self-test
 plants each pair. The check reads one make rule at a time: a scripted
 Terminal artifact left in the tree by an earlier rule, as

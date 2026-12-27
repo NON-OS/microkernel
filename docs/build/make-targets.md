@@ -4,14 +4,29 @@ Look up any `make` target here: what each top-level target runs, the options a Q
 
 ## How the Makefile works
 
-The top-level [Makefile](../../Makefile) is the short way to type the commands of the flake: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them ([`Makefile:3-4`](../../Makefile#L3-L4 "nix")). With no target, `make` runs `build` (`.DEFAULT_GOAL`, [`Makefile:49`](../../Makefile#L49 "DEFAULT_GOAL")). Try the read-only ones first:
+The top-level [Makefile](../../Makefile) is the short way to type the commands of the flake: each build, check, seal and boot target runs `nix`, and Nix is the one tool you install for them ([`Makefile:3-4`](../../Makefile#L3-L4 "nix")). A person needs a few words of it, each one job (`WORDS`, [`tools/nonos_make_words/__init__.py:12`](../../tools/nonos_make_words/__init__.py#L12 "WORDS")):
+
+| word | its job |
+|---|---|
+| `make` | opens the menu in a terminal; with none, prints these words and builds nothing |
+| `make image` | the image: `FOR=` a goal of the menu (`desktop`, `laptop`, `server`, `airgap`, `small`, `everything`), a profile or a saved choice; without `FOR` the saved choice, and without one the desktop, and it says which it took and why |
+| `make run` | starts the newest image, whichever command built it (`FOR=image`, `full`, `dev` or `release`, `HEADLESS=1`, `INSTALL=1`, `INSTALLED=1`), and says which image, its age, its commit and its keys |
+| `make usb` | writes that same image to a stick, asking twice |
+| `make test` | what a change needs before it is sent |
+| `make status` | what is built here, from which commit, for what, how big, signed by which keys, whether it is up to date, and the next step |
+| `make doctor` | what this machine can do, and the exact command to install what is missing |
+| `make release` | the signed release, with the release keys |
+| `make help` | these words; `make help all` shows every target, in groups |
+
+Every older name still works with the same rule, and first says its word on standard error, such as `make seal: now make release, the same recipe`; `make help all` lists them (`OLD`, [`tools/nonos_make_words/__init__.py:68`](../../tools/nonos_make_words/__init__.py#L68 "nearest")). A goal no rule makes gets the nearest word, `make imgae: no such command; did you mean make image?`, a swap of two letters counted as one edit (`nearest`, [`tools/nonos_make_words/__init__.py:68`](../../tools/nonos_make_words/__init__.py#L68 "nearest")). GNU make then adds a line of its own, `make: *** [...] Error 2`, under any target that fails, and no makefile can take that line away; the exit status stays 2.
 
 ```
 make help
+make help all
 make -n build
 ```
 
-`make help` prints every top-level target by group, read from the `##` line above each target by [`tools/nonos-make-help`](../../tools/nonos_make_help/__init__.py); the list below is the same, written by `tools/nonos-make-help --write`. `make -n TARGET` prints the commands a target would run without running them; `make -n build` prints `nix build .#default`, `nix run .#receipt` and the closing `echo`.
+`make help all` prints every top-level target by group, read from the `##` line above each target by [`tools/nonos-make-help`](../../tools/nonos_make_help/__init__.py); the list below is the same, written by `tools/nonos-make-help --write`. `make -n TARGET` prints the commands a target would run without running them; `make -n build` prints `nix build .#default`, `nix run .#receipt` and the closing `echo`.
 
 ## Every target
 
@@ -22,9 +37,10 @@ make -n build
 | target | what it does |
 |---|---|
 | `make build` | the kernel, every capsule, the userland and the loader, unsigned, then the receipt |
+| `make release` | enroll, sign and pack the build into a bootable image, with the release keys |
 | `make seal` | enroll, sign and pack the build into a bootable image, with the release keys |
 | `make copyleft-sources` | the pinned sources and build scripts of the copyleft programs, in SOURCES_OUT |
-| `make image` | the image .nonos-config describes (make menu writes it), refused first if the kernel cannot build it, signed with development keys of this checkout and proved |
+| `make image` | THE image: FOR= desktop, laptop, server, airgap, small or everything, a profile or a saved choice; without FOR the saved choice make menu wrote, and without one the desktop; refused first if the kernel cannot build it, signed with development keys of this checkout and proved |
 | `make dev-image` | the development twin of a profile, sealed with throwaway keys in target/dev |
 | `make full` | every app and service a person can use, on the development twin of the standard profile, sealed with throwaway keys |
 | `make test-image` | the shared test image every row waiting for a boot runs on: the standard twin with Tide, the runtimes and a packages drive |
@@ -40,6 +56,7 @@ make -n build
 | `make qemu-tpm` | the older name of boot |
 | `make qemu-install` | the older name of boot-install |
 | `make qemu-installed` | the older name of boot-installed |
+| `make run` | the newest image, whichever command built it (FOR= image, full, dev or release, HEADLESS=1, INSTALL=1 beside an empty disk, INSTALLED=1 the disk it wrote); it says which image, its age, its commit and its keys |
 | `make boot-image` | the image make image built, in a window or HEADLESS=1 with its serial log held to the choice, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=) |
 | `make dev-boot` | the development image under QEMU |
 | `make boot-full` | the image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=) |
@@ -48,6 +65,7 @@ make -n build
 
 | target | what it does |
 |---|---|
+| `make test` | every proof crate and static check, with the record in receipts/ |
 | `make check` | every proof crate and static check, with the record in receipts/ |
 | `make gate` | the release gate of one commit (COMMIT=..., default HEAD) on a KVM host, by tools/kvm-host/gate.sh |
 | `make test-rows` | every row waiting for a boot, walked on the test image in the fewest boots, one result per row (ROWS_OUT=) |
@@ -70,9 +88,11 @@ make -n build
 |---|---|
 | `make shell` | the pinned toolchain of the flake, for work by hand |
 | `make clean` | remove result links and target/ |
-| `make help` | this list, generated from the targets |
-| `make usb` | write the sealed image to DISK=..., asking twice |
+| `make help` | the words of make; make help all lists every target, in groups |
+| `make all` | with make help, every target in its group |
+| `make usb` | write the image make run starts to DISK=..., asking twice (FOR= as make run, USB_IMG= a file of your own) |
 | `make doctor` | which targets this machine can run, and what is missing for the others (FOR=usb for one of them, JSON=1) |
+| `make status` | what is built here, from which commit, for what, how big, signed by which keys, whether it is up to date, and the next step |
 
 <!-- end of make help -->
 
@@ -84,7 +104,7 @@ make -n build
 | `check` | `nix run .#check-report`, with `JOBS=N` as its `--jobs`: builds every flake check for this host and prints what each proved (`check`, [`Makefile:127-128`](../../Makefile#L127-L128 "check")) |
 | `profiles` | prints each [build profile](../overview/glossary-boot-root-record.md#build-profile), what it is for, its privacy posture and its [loader policy](../overview/glossary-linux-personality.md#loader-policy) (`profiles`, [`Makefile:140-141`](../../Makefile#L140-L141 "profiles")) |
 | `shell` | `nix develop`, the pinned toolchain for work by hand (`shell`, [`Makefile:144-145`](../../Makefile#L144-L145 "shell")) |
-| `doctor` | says for each target whether this machine can run it, and what to do where it cannot; `FOR=` names the targets to judge and `JSON=1` prints the report for a script (`doctor`, [`mk/top/boot.mk:53-54`](../../mk/top/boot.mk#L53-L54 "doctor"), [`tools/nonos_doctor/__init__.py:82`](../../tools/nonos_doctor/__init__.py#L82 "report")) |
+| `doctor` | says for each target whether this machine can run it, and what to do where it cannot; `FOR=` names the targets to judge and `JSON=1` prints the report for a script (`doctor`, [`mk/top/boot.mk:55-56`](../../mk/top/boot.mk#L55-L56 "doctor"), [`tools/nonos_doctor/__init__.py:82`](../../tools/nonos_doctor/__init__.py#L82 "report")) |
 | `clean` | removes `result`, every `result-*` link and the whole `target` directory (`clean`, [`Makefile:148-149`](../../Makefile#L148-L149 "clean")) |
 | `help` | prints every top-level target by group, generated from the targets (`tools/nonos-make-help`) |
 

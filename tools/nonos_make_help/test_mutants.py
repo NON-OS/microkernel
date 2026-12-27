@@ -33,10 +33,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
-FILES = ("Makefile", "tools/nonos-make-help", "tools/nonos-python", "tools/nonos-need",
+FILES = ("Makefile", "tools/nonos-make-help", "tools/nonos-make-words", "tools/nonos-python", "tools/nonos-need",
          "tools/nonos-own-image", "tools/nonos-config", "tools/nix/config.nix", "Cargo.toml")
 SUITES = ("nonos_make_help.test_targets", "nonos_make_help.test_host")
-TREES = ("mk", "tools/nonos_need", "tools/nonos_config", "tools/nonos_make_help", "tools/nonos_own_image")
+TREES = ("mk", "tools/nonos_need", "tools/nonos_config", "tools/nonos_make_help", "tools/nonos_make_words",
+         "tools/nonos_own_image")
 # Read by the checks of make image, never mutated.
 LINKED = ("src", "userland", "nonos-mk")
 

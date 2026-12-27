@@ -66,7 +66,7 @@ python3 tools/nix/inputs.py
 
 Not tested in this release.
 
-- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:508-516`](../../tools/nix/checks.nix#L508-L516 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
+- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:509-517`](../../tools/nix/checks.nix#L509-L517 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
 - `inputs.py` rewrites `tools/nix/inputs.json`, which changes with every new crate root, path dependency, `#[path]` or `include_bytes!`; the new crate and the four `include_bytes!` of the kernel mirror below are such changes ([`tools/nix/checks.nix:303-306`](../../tools/nix/checks.nix#L303-L306 "inputs"), `inputs`).
 
 ## 3. The Cargo feature and the profile

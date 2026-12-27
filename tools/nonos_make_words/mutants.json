@@ -1,0 +1,50 @@
+[
+ {
+  "name": "typo-never-near",
+  "file": "tools/nonos_make_words/__init__.py",
+  "old": "    if not scored or scored[0][0] > max(2, len(word) // 3):",
+  "new": "    if True:"
+ },
+ {
+  "name": "swap-is-two-edits",
+  "file": "tools/nonos_make_words/__init__.py",
+  "old": "                d[i, j] = min(d[i, j], d[i - 2, j - 2] + 1)",
+  "new": "                pass"
+ },
+ {
+  "name": "run-starts-the-oldest",
+  "file": "tools/nonos_make_words/images.py",
+  "old": "    return sorted(out, key=lambda i: i.built, reverse=True)",
+  "new": "    return sorted(out, key=lambda i: i.built)"
+ },
+ {
+  "name": "old-name-says-nothing",
+  "file": "tools/nonos_make_words/__main__.py",
+  "old": "            if not env.get(\"NONOS_WORD\"):\n                print(said_by_old(argv[1]), file=sys.stderr)",
+  "new": "            if False:\n                print(said_by_old(argv[1]), file=sys.stderr)"
+ },
+ {
+  "name": "no-desktop-without-a-choice",
+  "file": "tools/nonos_make_words/choose.py",
+  "old": "        word, why = \"desktop\",",
+  "new": "        word, why = \"nowhere\","
+ },
+ {
+  "name": "usb-writes-the-folder",
+  "file": "tools/nonos_make_words/__main__.py",
+  "old": "    path = \"target/nonos.img\" if img.kind == \"image\" else img.path",
+  "new": "    path = img.path"
+ },
+ {
+  "name": "run-forgets-headless",
+  "file": "tools/nonos_make_words/__main__.py",
+  "old": "    qemu += [\"--headless\"] * bool(env.get(\"HEADLESS\"))",
+  "new": "    qemu += []"
+ },
+ {
+  "name": "release-without-its-receipt",
+  "file": "tools/nonos_make_words/images.py",
+  "old": "                img.commit, img.dirty = str(source.get(\"commit\") or \"\")[:10], bool(source.get(\"dirty\"))",
+  "new": "                pass"
+ }
+]

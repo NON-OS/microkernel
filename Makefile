@@ -1,52 +1,27 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # NONOS is built by its flake (flake.nix, tools/nix/). This file is the short
-# way to type it: every target is one nix command, and you need nothing but Nix.
+# way to type it: a few words, each one job, and you need nothing but Nix.
 #
-#   1. build   make                  the kernel, every capsule, the Linux
-#                                    userland and the loader, unsigned and
-#                                    reproducible: anyone gets the same bytes
-#              make check            every proof crate and every static check
+#   make            opens the menu in a terminal; with none, prints the words
+#   make image      THE image: FOR=desktop|laptop|server|airgap|small|everything,
+#                   a profile or a saved choice; without FOR the saved choice,
+#                   and without one the desktop
+#   make run        starts the newest image, whichever command built it
+#                   (FOR=, HEADLESS=1, INSTALL=1, INSTALLED=1)
+#   make usb        writes that same image to a stick, asking twice
+#   make test       what a change needs before it is sent
+#   make status     what is built here, and the next step
+#   make doctor     what this machine can do, and how to install what it lacks
+#   make release    the signed release, with the release keys
+#   make help       the words; make help all shows every target, in groups
 #
-#   2. seal    make seal             enroll, sign and pack those bytes into a
-#                                    bootable image, with the release keys. The build
-#                                    never holds a key and the seal never
-#                                    compiles; this is the one seam between them
-#
-#   3. boot    make boot             the sealed image under QEMU
-#              make boot-install     beside a blank disk, to try the installer
-#              make boot-installed   the disk the installer wrote, alone
-#              make usb DISK=...     write the sealed image to a stick
-#
-#   4. test    make dev-image        the development twin of a profile, sealed with
-#                                    throwaway keys in target/dev and path-only
-#                                    attestation: minutes, no prover, no real key
-#              make dev-boot         boot it under QEMU
-#              make menu             choose what an image of your own carries,
-#              make image            build it, and
-#              make boot-image       boot it
-#              make selftest         three boots that each try what an attacker
-#                                    would, and the verdict on every attempt
-#                                    (docs/security/self-test.md)
-#              make selftest-linux   one of them alone (capsule, attest, linux)
-#
-#   A boot keeps its data disk, and the encrypted volume on it, from one boot
-#   to the next. FRESH=1 starts it again; MODEL=auto lays the Qwen tier setup
-#   picks for the memory on that new disk (or MODEL=small, MODEL=qwen3-4b ...):
-#              make dev-boot FRESH=1 MODEL=auto
-#
-#   make profiles       what each profile is for, and its privacy posture
-#   PROFILE=airgapped make build seal boot    the same for another profile
-#   make shell          the pinned toolchain, for work by hand
-#   make doctor         which targets this machine can run, and what is missing
-#                       for the others (FOR=usb for one of them, JSON=1)
-#   JOBS=1              builds one thing at a time, on a machine short of memory
-#
-# tools/nix/README.md says all of it at length. The nonos-mk-* lanes in mk/
-# (smoke tests, the attack suite, the boot matrix) run in the shell of the flake;
-# `make nonos-mk-<lane>` enters it.
+# Every older name still works, with the same recipe, and says its word first
+# (tools/nonos_make_words). tools/nix/README.md says all of it at length. The
+# nonos-mk-* lanes in mk/ (smoke tests, the attack suite, the boot matrix) run in
+# the shell of the flake; `make nonos-mk-<lane>` enters it.
 
-.DEFAULT_GOAL := build
+.DEFAULT_GOAL := .nonos-start
 
 PROFILE ?=
 ATTR := $(if $(PROFILE),$(PROFILE),default)
@@ -61,6 +36,17 @@ $(if $(JOBS),max-jobs = $(JOBS))
 endef
 export NIX_CONFIG := $(NIX_FLAKES)
 include mk/top/host.mk
+# The few words of make: the short help, the line an older name says, and the
+# images make run and make status find (tools/nonos_make_words).
+WORDS = $(HOST_PY) tools/nonos-make-words
+# The line an older name says first, its word now; not when a word ran it.
+SAY_WORD = $(WORDS) old $@
+# A goal no rule makes gets the nearest word, after every makefile is read;
+# in the shell of the flake, where the lanes build files, make says it itself.
+ifeq ($(NONOS_IN_FLAKE),)
+.DEFAULT:
+	@$(WORDS) typo $@ $(MAKECMDGOALS)
+endif
 # The data disk and the model a boot starts with (tools/nonos_qemu/disk.py).
 BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 # What make menu chose (tools/nonos-config writes it): its NONOS_BOOT_* fields
@@ -107,7 +93,7 @@ BOOT_HW_CHECK = $(foreach v,IOMMU GPU SMP MEM TPM NET CAPTURE \
 	case "$$SCREEN" in "") ;; [1-9]*[0-9]x[1-9]*[0-9]) case "$$SCREEN" in *[!0-9x]*|*x*x*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac;; \
 	*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac
 
-.PHONY: build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice boot-image copyleft-sources
+.PHONY: .nonos-start all test release run status build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice boot-image copyleft-sources
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the
@@ -119,23 +105,23 @@ build:
 	@$(NEED) build
 	$(NIX) build .#$(ATTR)
 	@$(NIX) run .#receipt -- $(RECEIPT_DIRTY)
-	@echo "Next: make seal (with your keys), then make boot."
+	@echo "Next: make release (with your keys), then make run."
 
 # Every check, then what each proved: passed or failed, tests run, the bill of
 # materials. The record goes to receipts/check-<system>.json.
-## Test: every proof crate and static check, with the record in receipts/
-check:
-	@$(NEED) check && $(NIX) run .#check-report$(if $(JOBS), -- --jobs $(JOBS))
+## Test [test check]: every proof crate and static check, with the record in receipts/
+test check:
+	@$(if $(filter check,$@),$(SAY_WORD); )$(NEED) check && $(NIX) run .#check-report$(if $(JOBS), -- --jobs $(JOBS))
 
-## Build: enroll, sign and pack the build into a bootable image, with the release keys
-seal:
-	@$(NEED) seal
+## Build [release seal]: enroll, sign and pack the build into a bootable image, with the release keys
+release seal:
+	@$(if $(filter seal,$@),$(SAY_WORD); )$(NEED) seal
 	$(NIX) run .#seal -- $(if $(PROFILE),--profile $(PROFILE)) $(SEAL_ARGS)
 
 # Every boot attaches a software TPM, so the loader measures what it starts.
 ## Boot: the sealed image under QEMU with a software TPM (SMP=, IOMMU=intel|amd, GPU=gop|bga)
 boot:
-	@$(BOOT_HW_CHECK); $(if $(findstring --image,$(QEMU_ARGS)),,$(NEED) boot && )$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+	@$(SAY_WORD); $(BOOT_HW_CHECK); $(if $(findstring --image,$(QEMU_ARGS)),,$(NEED) boot && )$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 ## Configure: what each profile is for, and its privacy posture
 profiles:
@@ -159,9 +145,17 @@ shell:
 clean:
 	rm -rf result result-* target
 
-## Tools: this list, generated from the targets
+# Plain make: the menu where a person can answer it, else the words alone.
+.nonos-start:
+	@if [ -t 0 ] && [ -t 1 ]; then $(MAKE) --no-print-directory menu; else $(WORDS) help; fi
+
+## Tools: the words of make; make help all lists every target, in groups
 help:
-	@$(HOST_PY) tools/nonos-make-help
+	@$(WORDS) help $(filter all,$(MAKECMDGOALS))
+
+## Tools: with make help, every target in its group
+all:
+	@$(if $(filter help,$(MAKECMDGOALS)),:,$(WORDS) typo all)
 
 include mk/top/dev.mk mk/top/boot.mk mk/top/config.mk
 

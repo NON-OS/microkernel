@@ -47,7 +47,12 @@ TARGETS = {
 ELSEWHERE = {"menu": "this menu", "help": "the list this menu is checked against", "qemu": "an older name of boot, without a TPM",
              "qemu-tpm": "an older name of boot", "qemu-install": "an older name of boot-install",
              "qemu-installed": "an older name of boot-installed",
-             "copyleft-sources": "files to keep beside a release, not an image to build or start"}
+             "copyleft-sources": "files to keep beside a release, not an image to build or start",
+             "test": "the word for check, which this menu starts by that name",
+             "release": "the word for seal, which no menu starts",
+             "run": "the word that starts the newest image; this menu starts each image by its own target",
+             "status": "what is built here, which the Build page says itself",
+             "all": "a word of make help all, which lists the targets"}
 SAVES = ("image", "boot-image")     # these read the saved choice
 # These read the machine of the saved choice (its NONOS_BOOT_* fields, Makefile).
 BOOTS = ("boot", "boot-install", "boot-installed", "dev-boot", "boot-full")
