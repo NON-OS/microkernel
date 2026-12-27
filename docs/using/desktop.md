@@ -157,7 +157,7 @@ These keys go to the desktop shell whatever window has focus:
 
 One more chord never reaches a window: `Ctrl+Alt+Space` cycles the keyboard layout inside the keyboard driver. See [Keyboard layouts](keyboard-layouts.md).
 
-The power key asks before it powers anything off, and asks the same over the locked screen, where the question then takes every key and press until it is answered ([`check.rs:64`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L64 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
+The power key asks before it powers anything off, and asks the same over the locked screen, where the question then takes every key and press until it is answered ([`check.rs:69`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L69 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
 
 The power button and the volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

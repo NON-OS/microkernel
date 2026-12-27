@@ -27,6 +27,7 @@ use crate::keyless::SHIFT;
 use crate::render::screens;
 use crate::state::Context;
 
+use super::order::LOCK;
 use super::step::{Outcome, KEY_DOWN, KEY_UP};
 
 /// The first button, the left one unless a person swapped them.
@@ -37,6 +38,11 @@ pub fn outcome(ctx: &mut Context, ev: &InputEvent) -> Option<Outcome> {
     let press = match ev.kind {
         INPUT_KIND_KEY_DOWN => {
             ctx.keyless.key();
+            // The passphrase takes no chord, as the lock that asks it back
+            // takes none: one rule for both (nonos_lock::rules::chord).
+            if ctx.step == LOCK && nonos_lock::rules::chord(ev.flags) {
+                return None;
+            }
             Press::Key(ev.code)
         }
         INPUT_KIND_BUTTON_DOWN if ev.code == PRIMARY => {

@@ -35,9 +35,14 @@ use crate::state::lock::{Checked, Known};
 use crate::state::system_key::{system_key, SystemKey};
 use crate::state::Context;
 
-const MOD_CTRL: u16 = nonos_app_skeleton::MOD_CTRL;
-const MOD_ALT: u16 = 1 << 2;
-const MOD_META: u16 = 1 << 3;
+// The chord the lock drops is nonos_lock's, shared with the passphrase
+// prompt and setup; its bits are the skeleton's.
+const _: () = assert!(
+    nonos_lock::rules::CHORD
+        == nonos_app_skeleton::MOD_CTRL
+            | nonos_app_skeleton::MOD_ALT
+            | nonos_app_skeleton::MOD_META
+);
 
 /// Some(true) when the lock took the frame: it is up and every input is
 /// its own. None when neither the lock screen nor a prompt is up.
@@ -63,7 +68,7 @@ fn locked(ctx: &mut Context, by: Routed, kind: u16, buf: &[u8]) {
         INPUT_KIND_KEY_DOWN => Seen::Key {
             power: system_key(code) == Some(SystemKey::Power),
             system: system_key(code).is_some(),
-            chord: flags & (MOD_CTRL | MOD_ALT | MOD_META) != 0,
+            chord: nonos_lock::rules::chord(flags),
         },
         INPUT_KIND_BUTTON_DOWN | INPUT_KIND_TOUCH => Seen::Press,
         _ => Seen::Other,

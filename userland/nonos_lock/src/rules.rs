@@ -53,6 +53,19 @@ pub fn chosen(passphrase: &[u8], again: &[u8]) -> Result<(), Refusal> {
     Ok(())
 }
 
+/// The modifier bits of an input event that make a key a chord, never a
+/// character of a passphrase: Ctrl, Alt and Super (the bits of
+/// app_skeleton's MOD_CTRL, MOD_ALT and MOD_META). Shift and AltGr type
+/// characters and are not among them.
+pub const CHORD: u16 = 1 << 1 | 1 << 2 | 1 << 3;
+
+/// Whether a key held with `flags` is a chord, which the lock, the prompt
+/// that sets its passphrase and setup's passphrase field all drop alike, so
+/// no passphrase can be chosen that the lock cannot take back.
+pub fn chord(flags: u16) -> bool {
+    flags & CHORD != 0
+}
+
 /// Whether `passphrase` may be offered for checking: anything a person can
 /// type that fits the wire.
 pub fn checkable(passphrase: &[u8]) -> bool {

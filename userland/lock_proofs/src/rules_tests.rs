@@ -70,3 +70,16 @@ fn a_typed_field_takes_characters_whole_and_wipes_on_clear() {
     }
     assert!(!f.push('x'));
 }
+
+#[test]
+fn ctrl_alt_and_super_make_a_chord_and_shift_or_altgr_do_not() {
+    use nonos_lock::rules::{chord, CHORD};
+    let (shift, ctrl, alt, meta, caps, altgr) = (1, 1 << 1, 1 << 2, 1 << 3, 1 << 4, 1 << 6);
+    for held in [ctrl, alt, meta, ctrl | alt, alt | shift, meta | altgr] {
+        assert!(chord(held), "{held:#x} is a chord");
+    }
+    for held in [0, shift, caps, altgr, shift | altgr, shift | caps] {
+        assert!(!chord(held), "{held:#x} types a character");
+    }
+    assert_eq!(CHORD, ctrl | alt | meta);
+}

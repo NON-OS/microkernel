@@ -369,3 +369,31 @@ fn the_mode_screen_says_why_install_is_shut_in_one_line() {
     assert!(mode.contains(help) && !help.contains('\n'));
     assert!(mode.contains("} else if !keyboard_works(ctx) {\n        MODES_NO_KEYS"));
 }
+
+#[test]
+fn the_passphrase_field_drops_the_chords_the_lock_drops() {
+    use setup_screen_proofs::server::order::LOCK as STEP;
+    let mut px = vec![0u32; 1920 * 1080];
+    let mut ctx = crate::state::context(px.as_mut_ptr() as u64, 1920, 1080, STEP);
+    let key = |code: u8, flags: u16| InputEvent {
+        kind: INPUT_KIND_KEY_DOWN,
+        flags,
+        code: u32::from(code),
+        x: 0,
+        y: 0,
+        delta_x: 0,
+        delta_y: 0,
+        timestamp_ns: 0,
+    };
+    let (shift, ctrl, alt, meta, altgr) = (1, 1 << 1, 1 << 2, 1 << 3, 1 << 6);
+    for flags in [ctrl, alt, meta, alt | shift] {
+        let _ = outcome(&mut ctx, &key(b'q', flags));
+        assert!(ctx.lock.new.is_empty(), "{flags:#x}: a chord is no character");
+    }
+    for (code, flags) in [(b'Q', shift), (b'@', altgr), (b'q', 0)] {
+        let _ = outcome(&mut ctx, &key(code, flags));
+    }
+    assert_eq!(ctx.lock.new.bytes(), b"Q@q", "Shift and AltGr type");
+    let press = include_str!("../../../capsule_setup_wizard/src/server/press.rs");
+    assert!(press.contains("if ctx.step == LOCK && nonos_lock::rules::chord(ev.flags) {"));
+}
