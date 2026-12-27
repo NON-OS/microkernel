@@ -46,7 +46,8 @@ TARGETS = {
 # What make help lists and the menu does not start, and why.
 ELSEWHERE = {"menu": "this menu", "help": "the list this menu is checked against", "qemu": "an older name of boot, without a TPM",
              "qemu-tpm": "an older name of boot", "qemu-install": "an older name of boot-install",
-             "qemu-installed": "an older name of boot-installed"}
+             "qemu-installed": "an older name of boot-installed",
+             "copyleft-sources": "files to keep beside a release, not an image to build or start"}
 SAVES = ("image", "boot-image")     # these read the saved choice
 TESTS = ("check", "selftest", "selftest-capsule", "selftest-attest", "selftest-linux", "test-image", "test-rows", "twice", "gate")
 OTHERS = ("dev-image", "full", "build", "seal")
