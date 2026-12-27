@@ -95,6 +95,11 @@ for Apple silicon, mounted by `#[path]`:
   system bit with the first two of the next cluster, as m1n1 writes it on the M4
   and M5; the test says so rather than hide it.
 
+- the firmware modules of `tools/nonos-install-mac` (`src/firmware`): lists and
+  images made here are read whole or refused, and the blocks written from them
+  are read back by `carry.rs`, `carry_evidence.rs` and `carry_firmware.rs`, then
+  by the manifest, header and `pad_firmware.rs` of the kernel.
+
 `a_real_tree_when_one_is_given`, `a_real_machine_when_one_is_given`,
 `a_real_machine_tree_when_one_is_given` and
 `every_core_of_a_real_machine_has_a_plan` run against a real tree when

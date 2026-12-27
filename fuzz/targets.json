@@ -1449,6 +1449,22 @@
       "target": "carry_firmware"
     },
     {
+      "crate": "userland/apple_stage1_proofs",
+      "target": "installer_im4p"
+    },
+    {
+      "crate": "userland/apple_stage1_proofs",
+      "target": "installer_plist"
+    },
+    {
+      "crate": "userland/apple_stage1_proofs",
+      "target": "installer_build_manifest"
+    },
+    {
+      "crate": "userland/apple_stage1_proofs",
+      "target": "installer_trackpad"
+    },
+    {
       "crate": "userland/tide_engine",
       "target": "gguf_header"
     },
