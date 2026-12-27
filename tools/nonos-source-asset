@@ -26,11 +26,12 @@ RECIPE.json is one recipe object. In order, and stopping at the first fault:
      signature must be a good one by the pinned release key (asset_sums.py);
   2. the sha256 that file gives the asset must be the recipe's;
   3. the asset is fetched, and its sha256 must be the recipe's too;
-  4. with `family: debian`, Kali's index is fetched and verified under the
-     pinned Kali key, as the catalogue does, the recipe's needs resolved to
-     their closure as the device resolves them, each .deb fetched and held
-     to the index, and every DT_NEEDED name and the interpreter of the
-     binary must be a library one of those packages places;
+  4. with `family: debian`, each .deb of the closure the recipe holds
+     (`debs`) is fetched from its dated `pool` by its path and held to its
+     pinned sha256, with no index read (asset_debs.py), so the content is
+     the same on any later day; one missing or changed stops the run by
+     name. Every DT_NEEDED name and the interpreter of the binary must be a
+     library one of those packages places;
   5. OUT/<package>.tar is written: usr/bin/<program> and, for a family,
      usr/share/nonos-debs/<package>, the closure's pins. The seal takes OUT
      as --sources. With --package-out, the bundled content is also written
@@ -42,6 +43,7 @@ recipe (steps 2 and 3 then hold the bytes to it) and also writes
 OUT/<package>.recipe.json, the recipe with that sha256 filled in."""
 
 import argparse
+import gzip
 import hashlib
 import importlib.machinery
 import io
@@ -57,7 +59,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from nonos_market_catalogue import asset_needs, asset_sums, deb_closure, deb_files, elf_needed  # noqa: E402
+from nonos_market_catalogue import asset_debs, asset_needs, asset_sums, deb_closure, deb_files, elf_needed  # noqa: E402
 from nonos_market_catalogue.digest import blake3  # noqa: E402
 from nonos_market_catalogue.source_content import bundled  # noqa: E402
 from nonos_market_catalogue.source_recipe import checked  # noqa: E402
@@ -98,11 +100,18 @@ def main() -> int:
     ap.add_argument("--package-out", type=Path)
     ap.add_argument("--cache", type=Path, default=Path("target/source-asset-cache"))
     ap.add_argument("--learn", action="store_true", help="take the sha256 from the signed checksum file")
+    ap.add_argument("--pin-debs", metavar="SNAPSHOT",
+                    help="resolve the needs' closure from this dated Kali snapshot (old.kali.org) and write it as the "
+                         "recipe's debs and pool")
     args = ap.parse_args()
     os.chdir(ROOT)
     raw = given = json.loads(args.recipe.read_text())
     if args.learn:
         raw = dict(raw, sha256="0" * 64)
+    if args.pin_debs:
+        if "needs" not in raw:
+            sys.exit("--pin-debs: the recipe names no needs")
+        given = raw = dict(raw, pool=asset_debs.POOL, debs=snapshot_pins(raw, args.pin_debs, args.cache))
     try:
         recipe = checked(raw, ROOT)
     except ValueError as why:
@@ -129,7 +138,7 @@ def main() -> int:
     if "family" in recipe:
         try:
             files[asset_needs.DIR + recipe["package"]] = debian_pins(recipe, body, args.cache).encode()
-        except ValueError as why:
+        except (ValueError, OSError) as why:
             sys.exit(f"{recipe['package']}: {why}")
     args.out.mkdir(parents=True, exist_ok=True)
     tar = args.out / f"{recipe['package']}.tar"
@@ -145,32 +154,68 @@ def main() -> int:
     row = {"asset": recipe["asset"], "sha256": got, "A": blake3(body), "sums": recipe["sums"],
            "B": blake3(content), "S": str(len(content))}
     print(f"content {tar}\nlock    {json.dumps(row)}")
-    if args.learn:
+    if args.learn or args.pin_debs:
         done = args.out / f"{recipe['package']}.recipe.json"
         done.write_text(json.dumps(dict(given, sha256=got), indent=1, ensure_ascii=False) + "\n")
         print(f"recipe  {done}: the recipe with the sha256 upstream signed, for linux-catalogue.json")
     return 0
 
 
+def get(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=600) as r:
+        return r.read()
+
+
 def debian_pins(recipe: dict, body: bytes, cache: Path) -> str:
-    """The closure's pins, once every library the binary asks for is in it."""
-    loader = importlib.machinery.SourceFileLoader("catalogue", str(ROOT / "tools/nonos-market-catalogue"))
-    table = loader.load_module().kali_index(cache, "amd64")
-    stanzas = deb_closure.closure(table, asset_needs.names(recipe["needs"]))
+    """The closure's pins, the recipe's own, once every .deb holds its pin
+    and every library the binary asks for is in one."""
+    pins = asset_needs.parse(recipe["debs"])
+    debs = asset_debs.fetched(pins, recipe["pool"], cache / "debs", get)
     interp, needed = elf_needed.needed(body)
     given = {}
-    for r in stanzas:
-        deb = fetch(f"https://kali.download/kali/{r['Filename']}", cache / "kali" / Path(r["Filename"]).name)
-        if hashlib.sha256(deb).hexdigest() != r["SHA256"]:
-            sys.exit(f"{r['Package']}: the .deb does not match the signed index")
-        for lib in deb_files.libraries(deb_files.placed(deb)):
-            given.setdefault(lib, r["Package"])
+    for name, _, _, _ in pins:
+        for lib in deb_files.libraries(deb_files.placed(debs[name])):
+            given.setdefault(lib, name)
     for lib in needed + [interp.rsplit("/", 1)[-1]] * bool(interp):
         if lib not in given:
-            sys.exit(f"{lib}: the binary needs it and no package in the closure places it; add one to needs")
+            raise ValueError(f"{lib}: the binary needs it and no package in the closure places it; pin one in debs")
         print(f"needs   {lib:28} {given[lib]}")
-    print(f"closure {len(stanzas)} packages: {' '.join(r['Package'] for r in stanzas)}")
-    return asset_needs.lines(deb_closure.pins(stanzas))
+    print(f"closure {len(pins)} packages from {recipe['pool']}: {' '.join(p[0] for p in pins)}")
+    return asset_needs.lines(pins)
+
+
+def snapshot_pins(recipe: dict, snapshot: str, cache: Path) -> str:
+    """The needs' closure as `snapshot`, a dated Kali snapshot under
+    old.kali.org, lists it, each file present in that pool. Its index is
+    held to its Release; that Release is signed only while the snapshot is
+    Kali's kali-last-snapshot, and the run says which."""
+    loader = importlib.machinery.SourceFileLoader("catalogue", str(ROOT / "tools/nonos-market-catalogue"))
+    cat = loader.load_module()
+    at = cache / "snapshot" / snapshot
+    dists = f"{asset_debs.POOL}/dists/{snapshot}"
+    release = fetch(f"{dists}/Release", at / "Release").decode()
+    sums = {p[2]: p[0] for p in (l.split() for l in next(cat.stanzas(release)).get("SHA256", "").split("\n"))
+            if len(p) == 3}
+    path = "main/binary-amd64/Packages.gz"
+    if path not in sums:
+        sys.exit(f"{dists}: its Release lists no {path}")
+    raw = fetch(f"{dists}/{path}", at / "Packages.gz")
+    if hashlib.sha256(raw).hexdigest() != sums[path]:
+        sys.exit(f"{dists}/{path} does not match its Release")
+    last = at / "last"
+    fetch(f"{cat.KALI}/dists/kali-last-snapshot/Release", last / "Release")
+    fetch(f"{cat.KALI}/dists/kali-last-snapshot/Release.gpg", last / "Release.gpg")
+    signed = cat.gpgv(cat.KALI_KEY, last / "Release", last / "Release.gpg") and \
+        sums[path] in (last / "Release").read_text()
+    print(f"index   {dists}: " + ("signed, as Kali's kali-last-snapshot" if signed else
+                                   "not signed now (no longer kali-last-snapshot); review the pins it gives"))
+    table = {r["Package"]: r for r in cat.stanzas(gzip.decompress(raw).decode(errors="replace")) if "Package" in r}
+    try:
+        pins = deb_closure.pins(deb_closure.closure(table, asset_needs.names(recipe["needs"])))
+        asset_debs.fetched(pins, asset_debs.POOL, cache / "debs", get)
+    except ValueError as why:
+        sys.exit(f"--pin-debs {snapshot}: {why}")
+    return asset_needs.lines(pins)
 
 
 if __name__ == "__main__":

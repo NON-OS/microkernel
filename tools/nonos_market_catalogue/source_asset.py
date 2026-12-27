@@ -18,7 +18,8 @@ both variants (asset_recipe.py). A built one is named by its commit. An
 asset's release is named by the release directory its URL is in, and its
 lock row pins the asset by URL, sha256 and BLAKE3 and the checksum file
 that gave the sha256. Its program must be those very bytes, and its
-content's Debian pins must hold every package the recipe needs."""
+content's Debian pins must be the closure its recipe holds (asset_debs.py),
+which holds every package the recipe needs."""
 
 import hashlib
 
@@ -47,6 +48,8 @@ def row(recipe: dict, body: bytes, program: bytes) -> dict:
         raise ValueError(f"its program has sha256 {got}, not the published asset's {recipe['sha256']}")
     pins = asset_needs.carried(tarwalk.files(body), recipe["package"])
     want = set(asset_needs.names(recipe["needs"])) if "needs" in recipe else set()
-    if (pins is None) != (not want) or not want <= {p[0] for p in pins or ()}:
+    if (pins is None) != (not want):
         raise ValueError(f"its content's Debian pins do not hold its needs {sorted(want)}")
+    if "debs" in recipe and pins != asset_needs.parse(recipe["debs"]):
+        raise ValueError("its content's Debian pins are not the closure its recipe holds (debs)")
     return dict(pinned, asset=recipe["asset"], sha256=got, A=blake3(program), sums=recipe["sums"])

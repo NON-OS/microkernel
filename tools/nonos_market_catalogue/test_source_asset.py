@@ -64,7 +64,7 @@ class SourceAsset(unittest.TestCase):
             run_in(Path(d), dict(GOOD, **{"usr/bin/simplex-chat": PROGRAM + b"!"}), update=True)
 
     def test_pins_must_hold_every_need_and_only_a_family_has_them(self):
-        no_family = {k: v for k, v in ASSET.items() if k not in ("family", "needs")}
+        no_family = {k: v for k, v in ASSET.items() if k not in ("family", "needs", "debs", "pool")}
         for files, recipe in (({"usr/bin/simplex-chat": PROGRAM}, ASSET),
                               (dict(GOOD, **{DIR + "simplex-chat": PINS.split(b"\n")[0]}), ASSET),
                               (GOOD, no_family), (dict(GOOD, **{DIR + "simplex-chat": b"x y\n"}), ASSET)):
