@@ -22,6 +22,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,15 +56,54 @@ class Keys:
             self.lock.release()
 
 
+class Virtual:
+    """step.CLOCK for a test: its time moves only when the step sleeps, and
+    a sleep walks it to each tap that falls due and holds it there until the
+    tap is taken. So the taps of a wait are counted by the time the code is
+    given, the same on a slow machine as on a fast one."""
+
+    # How long a sleep waits for the tap thread to come back to its next
+    # wait: a thread that stalled, never a measure of the taps.
+    STALL_S = 30
+
+    def __init__(self):
+        self.now, self.due, self.cv = 0.0, [], threading.Condition()
+
+    def time(self):
+        return self.now
+
+    def wait(self, event, secs):
+        with self.cv:
+            at = self.now + secs
+            self.due.append(at)
+            self.cv.notify_all()
+            while not (event.is_set() or self.now >= at):
+                self.cv.wait(0.05)      # a set event does not notify
+            self.due.remove(at)
+            self.cv.notify_all()
+            return event.is_set()
+
+    def sleep(self, secs):
+        with self.cv:
+            end = self.now + secs
+            while True:
+                self.cv.wait_for(lambda: self.due and min(self.due) > self.now, self.STALL_S)
+                self.now = min(min(self.due, default=end), end)
+                self.cv.notify_all()
+                if self.now >= end:
+                    return
+
+
 class Awake(unittest.TestCase):
     def setUp(self):
         self.every, step.KEEP_AWAKE_S = step.KEEP_AWAKE_S, 0.02
+        self.clock, step.CLOCK = step.CLOCK, Virtual()
         self.dir = Path(tempfile.mkdtemp())
         self.serial = str(self.dir / "serial.log")
         Path(self.serial).write_text("")
 
     def tearDown(self):
-        step.KEEP_AWAKE_S = self.every
+        step.KEEP_AWAKE_S, step.CLOCK = self.every, self.clock
 
     def test_a_long_wait_taps_shift_and_nothing_else(self):
         q = Keys()
@@ -72,9 +112,13 @@ class Awake(unittest.TestCase):
         self.assertEqual(set(q.keys), {("shift",)})
 
     def test_an_upto_and_a_then_keep_it_awake_too(self):
+        # until keeps the wall time of the install steps; standing in, it
+        # waits the same seconds on the clock the step is given.
+        waits = lambda _serial, _text, secs: step.CLOCK.sleep(secs) or False
         for s in ("upto:SUMMARY:1", "then:never:1", "until:never:1"):
             q = Keys()
-            step.run(q, s, self.dir, self.serial)
+            with mock.patch.object(step, "until", waits):
+                step.run(q, s, self.dir, self.serial)
             with self.subTest(s):
                 self.assertGreaterEqual(len(q.keys), 2)
                 self.assertFalse(q.overlap)
@@ -85,6 +129,7 @@ class Awake(unittest.TestCase):
         self.assertEqual(q.keys, [("ret",)])
 
     def test_the_taps_stop_with_the_step(self):
+        step.CLOCK = self.clock
         q = Keys()
         step.run(q, "wait:0.1", self.dir, self.serial)
         after = len(q.keys)
