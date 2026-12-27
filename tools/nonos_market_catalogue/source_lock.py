@@ -67,6 +67,22 @@ def held(pins: dict, built: dict, marks: dict) -> None:
 
 
 def write(path: Path, built: dict, marks: dict) -> None:
-    pins = {n: {**built[n], "G": marks[n][0], "R": marks[n][1]} for n in sorted(built)}
-    rows = ",\n".join(f"  {json.dumps(n)}: {json.dumps(p)}" for n, p in pins.items())
+    _written(path, {n: {**built[n], "G": marks[n][0], "R": marks[n][1]} for n in built})
+
+
+def moved(path: Path, package: str, built: dict) -> str:
+    """Pin `package` to `built`, one content's pin as a build gives it
+    (source_asset.row), its logo's G and R kept and every other pin as it
+    was: the one row a maintainer approves. The B it replaces, or "" for a
+    package the lock did not pin."""
+    pins = read(path)
+    was = pins.get(package, {})
+    pins[package] = {**built, "G": was.get("G", ""), "R": was.get("R", "")}
+    source_pins.checked(package, pins[package])
+    _written(path, pins)
+    return was.get("B", "")
+
+
+def _written(path: Path, pins: dict) -> None:
+    rows = ",\n".join(f"  {json.dumps(n)}: {json.dumps(pins[n])}" for n in sorted(pins))
     path.write_text('{"format": ' + json.dumps(FORMAT) + ', "sources": {\n' + rows + "\n}}\n")

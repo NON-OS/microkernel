@@ -48,6 +48,26 @@ class SourceLock(unittest.TestCase):
                 with self.assertRaises(ValueError, msg=bad[:80]):
                     source_lock.read(at)
 
+    def test_one_row_moves_and_every_other_stays(self):
+        with tempfile.TemporaryDirectory() as d:
+            at = Path(d) / "l.json"
+            source_lock.write(at, {"x": BUILT, "y": BUILT}, {"x": ("ab" * 32, "ef" * 32), "y": ("", "")})
+            before = source_lock.read(at)
+            new = dict(BUILT, B="12" * 32, S="20480")
+            self.assertEqual(source_lock.moved(at, "x", new), "cd" * 32)
+            after = source_lock.read(at)
+            self.assertEqual(after["x"], dict(new, G="ab" * 32, R="ef" * 32), "its logo stays")
+            self.assertEqual(after["y"], before["y"])
+            self.assertEqual(source_lock.moved(at, "z", BUILT), "", "a package not locked before")
+            self.assertEqual(source_lock.read(at)["z"], PIN)
+            text, pins = at.read_text(), source_lock.read(at)
+            built = {n: {k: v for k, v in p.items() if k not in ("G", "R")} for n, p in pins.items()}
+            source_lock.write(at, built, {n: (p["G"], p["R"]) for n, p in pins.items()})
+            self.assertEqual(at.read_text(), text, "written as --update-lock writes it")
+            with self.assertRaises(ValueError):
+                source_lock.moved(at, "x", dict(new, B="nope"))
+            self.assertEqual(at.read_text(), text, "a pin that does not check is not written")
+
     def test_each_recipe_must_build_to_its_pin(self):
         source_lock.held({"x": PIN}, {"x": BUILT}, MARKS)
         for pins, built, said in (({"x": PIN}, {"x": dict(BUILT, commit="ef" * 20)}, "x: commit is"),
