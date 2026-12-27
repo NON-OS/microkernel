@@ -91,7 +91,7 @@ class Alpine(unittest.TestCase):
     def test_each_image_names_the_release_it_is_built_from(self):
         self.assertEqual(make.release_of("gcc"), "v3.25")
         self.assertEqual(make.release_of("clang23"), "v3.25")
-        self.assertEqual(make.release_of("libreoffice"), make.RELEASE)
+        self.assertEqual(make.release_of("telegram-desktop"), make.RELEASE)
         cmd = make.image_command("rust", Path("o"), Path("c"))
         self.assertEqual(cmd[cmd.index("--release") + 1], "v3.25")
 
@@ -116,16 +116,16 @@ class Alpine(unittest.TestCase):
                 mock.patch.object(alpine, "kept", lambda c, o, w, r: seen.append(("kept", c, r, w))), \
                 mock.patch.object(alpine, "problems", lambda o, w, i, f, r: [(r, len(w))]), \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as said:
-            found = main.kept_alpine(a, ["gcc", "libreoffice"])
+            found = main.kept_alpine(a, ["gcc", "telegram-desktop"])
         releases = sorted({s[2] for s in seen})
         self.assertEqual(releases, [make.RELEASE, "v3.25"])
         for _, cache, release, wanted in seen:
             self.assertEqual(cache, Path("C/alpine") / release)
         gcc = json.loads((pins.ROOT / pins.IMAGES / "linux.nonos-image-gcc.json").read_text())["packages"]
         self.assertIn(("fill", Path("C/alpine/v3.25"), "v3.25", sorted(set(gcc))), seen)
-        office = json.loads((pins.ROOT / pins.IMAGES / "linux.nonos-image-libreoffice.json").read_text())["packages"]
-        self.assertEqual(dict(found), {"v3.25": len(set(gcc)), make.RELEASE: len(set(office))})
-        total = len(set(gcc)) + len(set(office))
+        other = json.loads((pins.ROOT / pins.IMAGES / "linux.nonos-image-telegram-desktop.json").read_text())["packages"]
+        self.assertEqual(dict(found), {"v3.25": len(set(gcc)), make.RELEASE: len(set(other))})
+        total = len(set(gcc)) + len(set(other))
         self.assertIn(f"{total - 2} of {total} Alpine packages", said.getvalue())
 
     def test_an_image_is_built_with_the_cache_of_its_release(self):

@@ -32,7 +32,7 @@ RELEASE = "v3.20"
 # Each image's recipe, as its page gives the command; the entry's box holds
 # the same mask and program, and the build is held to the entry's measurement.
 IMAGES = {
-    "libreoffice": ["--with", "font-noto", "--with", "font-liberation",
+    "libreoffice": ["--release", "v3.25", "--with", "font-noto", "--with", "font-liberation",
                     "--mask", "WAYLAND FILES_HOME FILES_USER EXEC",
                     "--program", "/usr/lib/libreoffice/program/soffice.bin",
                     "--files", str(ROOT / "userland/capsule_market/image-files/libreoffice")],

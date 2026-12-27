@@ -78,6 +78,6 @@ class ImageListing(unittest.TestCase):
         rel = listing(recipe_for("libreoffice", RECIPES), img, KEY, 1)["releases"][0]
         self.assertIn("image version 2", json.dumps(rel["validation"]))
         for bad in [dict(img, image_version=1), {k: v for k, v in img.items() if k != "image_version"},
-                    dict(image("libreoffice"), image_version=2)]:
+                    dict(img, format="nonos.app-image-entry.v1")]:
             with self.assertRaises(ValueError):
                 listing(recipe_for("libreoffice", RECIPES), bad, KEY, 1)

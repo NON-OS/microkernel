@@ -1,7 +1,29 @@
 # App images: the LibreOffice re-pins
 
-This page records the two re-pins of LibreOffice 7.6.7.2-r0 on 2026-11-05
-and what changed each time.
+This page records the move of LibreOffice to Alpine v3.25 and the two
+re-pins of LibreOffice 7.6.7.2-r0 on 2026-11-05, and what changed each time.
+
+## LibreOffice 25.8.7.3-r5, from Alpine v3.25
+
+LibreOffice is built from Alpine v3.25, the newest stable release, as the
+toolchains are ([toolchains](app-images-toolchains.md)), rather than from
+the 7.6 series v3.20 still carries. Upstream ended 7.6 in 2024. The recipe
+is the one on [the build page](app-images-build.md), with `--release v3.25`. The image again leaves out
+`/usr/bin/python3`, which the NONOS image carries, and keeps
+`libpython3.14.so.1.0`, which LibreOffice loads.
+
+| | 7.6.7.2-r0 | 25.8.7.3-r5 |
+|---|---|---|
+| measurement | `21c53553…b68538` | `4ed8c773…09ce13` ([entry](../../nonos-data/market/images/linux.nonos-image-libreoffice.json#L7 "measurement")) |
+| image | 225048892 bytes | 323791411 bytes |
+| packages | 245 | 309 |
+| image version | 1 | 2 (files larger than a pack, `libLLVM.so.23.1` among them, in pieces) |
+
+Laid out on a Linux host with `python3 -m nonos_linux_pack unpack` and run
+in a chroot, `soffice.bin --headless` names itself 25.8.7.3, writes a text
+file out as a PDF and a CSV file as an xlsx workbook. A listing of it is
+signed by the operator when the image is sealed, like every release of
+the catalogue.
 
 ## LibreOffice 7.6.7.2-r0, re-pinned 2026-11-05
 

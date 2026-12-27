@@ -150,7 +150,7 @@ class Collect(unittest.TestCase):
 
     def test_a_url_pinned_twice_keeps_the_size_one_pin_records(self):
         sized = {w.url: w.size for w in collect.wanted()}
-        image = json.loads((collect.ROOT / "nonos-data/market/images/linux.nonos-image-libreoffice.json").read_text())
+        image = json.loads((collect.ROOT / "nonos-data/market/images/linux.nonos-image-telegram-desktop.json").read_text())
         index = json.loads((collect.ROOT / "nonos-data/market/index.json").read_text())
         listed = {r["package_url"] for e in index["entries"] for r in e["releases"]}
         self.assertIn(image["package_url"], listed, "the index pins it first, with no size")
