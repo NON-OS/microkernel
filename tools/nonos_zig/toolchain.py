@@ -13,8 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Fetch the pinned Zig tarball into a cache, refused unless its sha256 is
-the pinned one, and unpack it under OUT, once."""
+"""Fetch the Zig tarball pinned for the build machine into a cache,
+refused unless its sha256 is the pinned one, and unpack it under OUT, once."""
 
 import os
 import shutil
@@ -25,7 +25,7 @@ from nonos_rust_musl.tree import fetch
 from . import pins
 
 
-def unpack(tarball, out, name=pins.NAME, made="zig"):
+def unpack(tarball, out, name, made="zig"):
     """OUT/NAME from `tarball`, every member inside OUT/NAME; returns the
     path of `made` in it, whose presence says it is unpacked already."""
     root = os.path.join(out, name)
@@ -57,10 +57,11 @@ def unpack(tarball, out, name=pins.NAME, made="zig"):
 
 
 def toolchain(out, cache):
-    """The zig program of the pinned release, fetched and unpacked as needed."""
+    """The zig program of the release pinned for this build machine,
+    fetched and unpacked as needed."""
+    name, tarball, url, sha = pins.release()
     os.makedirs(cache, exist_ok=True)
-    tarball = fetch(cache, pins.TARBALL, pins.URL, pins.SHA256)
-    return unpack(tarball, out)
+    return unpack(fetch(cache, tarball, url, sha), out, name)
 
 
 def source(out, cache):

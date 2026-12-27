@@ -30,9 +30,8 @@ for f in "$SYSROOT/lib/libc.a" "$SYSROOT/include/stdio.h" "$MUSL/nonos-cc"; do
 	[ -e "$f" ] || { echo "nonos_zig: $f missing: build userland/nonos_musl first" >&2; exit 1; }
 done
 
-# The pinned Zig runs on an x86_64 build machine, whichever machine it builds for.
-[ "$(uname -m)" = x86_64 ] || { echo "nonos_zig: the pinned Zig is the x86_64-linux build" >&2; exit 2; }
-
+# The Zig pinned for this build machine (tools/nonos_zig/pins.py), whichever
+# machine it builds for; a build machine with no pin is refused by name.
 ZIG="$(cd "$ROOT/tools" && python3 -m nonos_zig "$ROOT/target/zig" \
 	--cache "${NONOS_SRC_CACHE:-$ROOT/target/src-cache}")"
 "$ZIG" version >/dev/null

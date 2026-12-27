@@ -9,7 +9,7 @@ userland/nonos_musl/build.sh target/nonos_musl
 userland/nonos_zig/build.sh target/nonos_zig
 ```
 
-`build.sh` fetches the pinned compiler, refuses it unless its sha256 is the one `tools/nonos_zig/pins.py` holds, copies its library and applies the system-call patch to it, and writes `nonos-zig` ([`userland/nonos_zig/build.sh:7`](../../../userland/nonos_zig/build.sh#L7 "out-dir")). For aarch64: `NONOS_MUSL=target/nonos_musl-aarch64 userland/nonos_zig/build.sh target/nonos_zig-aarch64 aarch64`. The compiler runs on an x86_64 build machine.
+`build.sh` fetches the pinned compiler, refuses it unless its sha256 is the one `tools/nonos_zig/pins.py` holds, copies its library and applies the system-call patch to it, and writes `nonos-zig` ([`userland/nonos_zig/build.sh:7`](../../../userland/nonos_zig/build.sh#L7 "out-dir")). For aarch64: `NONOS_MUSL=target/nonos_musl-aarch64 userland/nonos_zig/build.sh target/nonos_zig-aarch64 aarch64`. The compiler is the one `pins.py` pins for the build machine, x86_64 Linux or an arm64 Mac; any other build machine is refused by name.
 
 ## Hello world
 

@@ -33,7 +33,7 @@ class SourcePin(unittest.TestCase):
         self.assertTrue(pins.SRC_URL.endswith(pins.SRC_TARBALL))
         self.assertTrue(pins.SRC_URL.startswith("https://ziglang.org/download/"))
         self.assertRegex(pins.SRC_SHA256, r"^[0-9a-f]{64}$")
-        self.assertNotEqual(pins.SRC_SHA256, pins.SHA256)
+        self.assertNotEqual(pins.SRC_SHA256, pins.release("Linux", "x86_64")[3])
 
 
 class Source(unittest.TestCase):
@@ -59,7 +59,8 @@ class Source(unittest.TestCase):
 
     def test_refuses_the_binary_root(self):
         path = os.path.join(self.cache, pins.SRC_TARBALL)
-        tarball(path, [(f"{pins.NAME}/lib/std/std.zig", b"//", tarfile.REGTYPE)])
+        binary = pins.release("Linux", "x86_64")[0]
+        tarball(path, [(f"{binary}/lib/std/std.zig", b"//", tarfile.REGTYPE)])
         with mock.patch.object(toolchain, "fetch", return_value=path), self.assertRaises(SystemExit):
             toolchain.source(os.path.join(self.root, "out"), self.cache)
 
