@@ -28,7 +28,7 @@ from nonos_menu.screens import screen
 from nonos_scope import look, pages
 from nonos_scope.app import Scope
 from nonos_scope.test_caps import TREE
-from nonos_scope.test_listing import ROOT, built_dir, objdump
+from nonos_scope.test_listing import ROOT, built_dir
 
 SIZES = ((80, 24), (100, 30), (150, 46), (200, 60))
 # The rail, and the pages the instrument was asked to keep: the loader, the keys, the tries, the personal settings.
@@ -136,7 +136,6 @@ class Commands(unittest.TestCase):
             self.assertEqual(len(calls), 3, "it waits while the rules of the kernel are read")
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Walk(unittest.TestCase):
     def test_caps_enter_x_space_esc_a_change_a_save_and_make_image(self):
         try:
