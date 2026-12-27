@@ -67,9 +67,9 @@ Every signed kernel carries a [rollback index](../overview/glossary-rollback-ind
 So on a machine with a TPM:
 
 - Booting a newer release stick once is enough to raise the floor, if that release raised its index. From then on the older system on the disk is refused, so update it or install the newer one.
-- There is no way back to an older release on that machine once the floor has passed its index, short of clearing the TPM, which also loses every key the TPM derives.
+- There is no way back to an older release on that machine once the floor has passed its index. Clearing the TPM is no way back either: the loader also reads the floor from the key header of its own disk and refuses the older kernel by that record alone. Only a clear and an install that writes the disk anew let an older release start, and the clear loses every key the TPM derives.
 
-Without a TPM the loader keeps no floor. Hardened and Air-Gapped then refuse to boot; every other entry is held to the record on the disk, or notes `Rollback protection is off` when there is none, and an older signed kernel then boots. With a TPM, the floor rises on the boot after the first one in which the new kernel opened the data volume, so an update that never comes up leaves the kernel before it bootable; Hardened and Air-Gapped raise it at once.
+Without a TPM the loader keeps no floor. Hardened and Air-Gapped then refuse to boot; every other entry is held to the record on the disk, or notes `Rollback protection is off` when there is none, and an older signed kernel then boots. With a TPM, the floor rises on the boot after the first one in which the new kernel opened the data volume, so an update that never comes up leaves the floor where it was. The disk holds one boot partition, so the kernel before the update is no longer on it; the stick of the older release still starts, and from it the installer can update the disk or install over it ([Start over](recovery.md#start-over)); Hardened and Air-Gapped raise it at once.
 
 ## Firmware changes and the data volume
 

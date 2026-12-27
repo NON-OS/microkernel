@@ -4,7 +4,7 @@ What the Recovery boot mode gives you, how to read what a disk holds, and how to
 
 ## Start Recovery
 
-Choose Recovery in the boot menu: press `5`, then Enter ([Boot modes](boot-modes.md)). The entry is on the stick and on an installed disk alike, because the installer writes the same loader that booted the stick.
+Choose Recovery in the boot menu: press `5`, then Enter ([Boot modes](boot-modes.md)). An installed disk starts without the menu: press any key while the Ø fills, and the menu opens once the checks are done. The entry is on the stick and on an installed disk alike, because the installer writes the same loader that booted the stick.
 
 Boot Recovery from the disk whose files you want, with no NONOS stick plugged in. The kernel keeps the disk the loader was read from, and never another NONOS disk in its place, so Recovery from the stick opens the store of the stick and a volume in memory, not that of the installed system.
 
@@ -54,7 +54,7 @@ If the installed system does not boot, or you want a clean one:
 2. Choose `Install NØNOS` and answer setup. If the stick kept its answers under an earlier release, setup does not run and the installer opens at once.
 3. Choose the old disk, type its word, and let the installer write and read it back ([Install to disk](install-to-disk.md)).
 
-This erases the old store and data volume. If the stick itself is refused, the screen says why: see [Troubleshooting](troubleshooting.md).
+This erases the old store and data volume. To give the disk to another system instead, remove NØNOS from it ([Remove NØNOS from a disk](install-to-disk.md#remove-nonos)). If the stick itself is refused, the screen says why: see [Troubleshooting](troubleshooting.md).
 
 ## Where this comes from
 
