@@ -1,0 +1,16 @@
+[
+ {"name": "header-cut-wrong", "file": "tools/nonos_scope/caps.py", "old": "        word = name.lower()[:header]", "new": "        word = name.lower()[1:header + 1]", "by": "test_caps"},
+ {"name": "hex-of-optional", "file": "tools/nonos_scope/caps.py", "old": "        cv.put(hx, y, f\"{p.required:013x}\"[-HEX:]", "new": "        cv.put(hx, y, f\"{p.optional:013x}\"[-HEX:]", "by": "test_caps"},
+ {"name": "optional-shown-required", "file": "tools/nonos_scope/model.py", "old": "        return \"x\" if self.required & bit else \"o\" if self.optional & bit else \"\"", "new": "        return \"x\" if (self.required | self.optional) & bit else \"\"", "by": "test_caps"},
+ {"name": "cursor-off-screen", "file": "tools/nonos_scope/caps.py", "old": "    first = max(first, at - shown + 1)", "new": "    first = first", "by": "test_caps"},
+ {"name": "cursor-unlit", "file": "tools/nonos_scope/caps.py", "old": "            cv.tone(\"cursor\", 0, y, (pane or cv.w), 1)", "new": "            pass", "by": "test_caps"},
+ {"name": "sort-ignored", "file": "tools/nonos_scope/app.py", "old": "            progs.sort(key=lambda p: (order[p.holds(bit)], p.name))", "new": "            pass", "by": "test_caps"},
+ {"name": "needs-left-out", "file": "tools/nonos_scope/app.py", "old": "            self.choice = self.choice.but(on=on | {p.slug, *also})", "new": "            self.choice = self.choice.but(on=on | {p.slug})", "by": "test_caps"},
+ {"name": "mandatory-taken-out", "file": "tools/nonos_scope/app.py", "old": "        if p.slug in cat.mandatory:", "new": "        if False:", "by": "test_caps"},
+ {"name": "quit-loses-change", "file": "tools/nonos_scope/app.py", "old": "            if self.unsaved and word == \"q\":", "new": "            if False:", "by": "test_caps"},
+ {"name": "diff-sides-swapped", "file": "tools/nonos_scope/app.py", "old": "            return \"+\" if here and not there else \"-\" if there and not here", "new": "            return \"-\" if here and not there else \"+\" if there and not here", "by": "test_caps"},
+ {"name": "count-of-required-only", "file": "tools/nonos_scope/model.py", "old": "        return sum(1 for p in self.programs if (p.required | p.optional) & bit)", "new": "        return sum(1 for p in self.programs if p.required & bit)", "by": "test_caps"},
+ {"name": "no-colour-coloured", "file": "tools/nonos_scope/look.py", "old": "        if colours and role in FEW and FEW[role] != \"1\":", "new": "        if role in FEW and FEW[role] != \"1\":", "by": "test_caps"},
+ {"name": "cursor-row-not-reversed", "file": "tools/nonos_scope/look.py", "old": "        if \"cursor\" in tones or \"bar\" in tones:\n            out.append(\"7\")", "new": "        if \"bar\" in tones:\n            out.append(\"7\")", "by": "test_caps"},
+ {"name": "find-misses-handle", "file": "tools/nonos_scope/app.py", "old": "            if want in p.name.lower() or want in p.handle.lower() or want in p.slug.lower():", "new": "            if want == p.name.lower():", "by": "test_caps"}
+]
