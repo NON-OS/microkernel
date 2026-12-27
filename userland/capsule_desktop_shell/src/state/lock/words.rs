@@ -30,6 +30,8 @@ pub const NOT_READY: &str = "The lock is not ready yet. The screen stays locked 
 /// Past the deadline for the record, over Try again and Power off.
 pub const UNREADABLE: &str = "The lock record cannot be read. The screen stays locked.";
 pub const TRY_AGAIN: &str = "Try again";
+/// Under the field while Caps Lock is on and nothing else is said there.
+pub const CAPS_ON: &str = "Caps Lock is on";
 pub const POWER_OFF: &str = "Power off";
 
 pub const CHOOSE_FIRST: &str = "Choose a lock screen passphrase";
