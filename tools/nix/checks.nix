@@ -481,9 +481,11 @@ let
     # links, which reach files the proofs-docs_pack source leaves out.
     # check-fetch drives the musl fetch script, which takes its tarball with
     # curl, over file:// URLs alone; the development keys are made by openssl.
+    # NONOS_STATIC_IN_FLAKE skips the blocks static-hygiene and
+    # market-catalogue-mutants run on the same system (check_tool_suites).
     static-tree = static "tree" ''
       export HOME=$TMPDIR CARGO_NET_OFFLINE=true PATH=${lib.getBin pkgs.curl}/bin:${lib.getBin pkgs.openssl}/bin:$PATH
-      bash nonos-ci/run-static-checks.sh
+      NONOS_STATIC_IN_FLAKE=1 bash nonos-ci/run-static-checks.sh
       cargo test --release --frozen --manifest-path tools/docs_pack/Cargo.toml --test links
     '';
     # verify.yml, evidence-manifest

@@ -17,6 +17,11 @@ Four checks read the whole tree, each built by `static`:
   whole tree (`static`, [`tools/nix/checks.nix:283-286`](../../tools/nix/checks.nix#L283-L286 "static")). Its `fail_with` records
   a failure and lets the script carry on, so one run reports every gate that
   fails ([`nonos-ci/run-static-checks.sh:15-17`](../../nonos-ci/run-static-checks.sh#L15-L17 "fail")).
+  In the flake it sets `NONOS_STATIC_IN_FLAKE`, which skips the blocks
+  `static-hygiene` and `market-catalogue-mutants` run on the same system, the
+  tool suites among them; a plain run of the script runs every block.
+  `scripts/check_tool_suites.py` fails when a skipped block holds anything
+  those two checks do not run, or when a test file is left in no check.
 - `static-evidence` regenerates `verification/evidence/EVIDENCE.json`, fails on
   any difference, requires `sorry_count` to be zero and runs the
   proven-functions ratchet ([`tools/nix/checks.nix:231-236`](../../tools/nix/checks.nix#L231-L236 "source")).

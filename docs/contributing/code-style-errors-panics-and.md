@@ -48,7 +48,7 @@ counts are meant only to shrink:
 
 - `cfg(target_arch` sites outside `src/arch`, counted into `cfg_count` against
   217 in `nonos-ci/baselines/cfg-target-arch-count.txt`
-  ([`nonos-ci/run-static-checks.sh:60-61`](../../nonos-ci/run-static-checks.sh#L60-L61 "cfg_count")).
+  ([`nonos-ci/run-static-checks.sh:65-66`](../../nonos-ci/run-static-checks.sh#L65-L66 "cfg_count")).
 - `crate::arch::x86_64::` paths outside `src/arch`, counted into
   `arch_leak_count` against 91 in `nonos-ci/baselines/arch-x86_64-uses.txt`
   ([`nonos-ci/run-static-checks.sh:73-78`](../../nonos-ci/run-static-checks.sh#L73-L78 "arch_leak_count")).
