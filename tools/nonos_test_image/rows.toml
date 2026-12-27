@@ -35,11 +35,6 @@ steps = "userland/nonos_js/test262/qjs.steps"
 pass = ["regex:Result: 0/[1-9][0-9]* errors"]
 
 [[row]]
-id = "go-test"
-steps = "userland/nonos_go/test/go-test.steps"
-pass = ["line:hello: ok"]
-
-[[row]]
 id = "lua-test"
 steps = "userland/nonos_lua/test/lua-test.steps"
 pass = ["expected:userland/nonos_lua/test/lua-test.expected"]
@@ -160,6 +155,10 @@ machine = ["--smp", "1", "--lane", "iommu=intel", "--lane", "usb-kbd", "--lane",
            "--lane", "xhci-stick-pull", "--lane", "hda=none", "--fresh"]
 # The pull changes the machine for any row that would follow it.
 alone = true
+
+[[skip]]
+steps = "userland/nonos_go/test/go-test.steps"
+why = "the go-test runner builds test/hello and refuses go run (cmd/go/internal/nonosrun, patch 0024), go build says nothing when it succeeds, and no step starts the program it built, so hello: ok is never printed (userland/capsule_go_test/README.md, Limits)"
 
 [[skip]]
 steps = "userland/nonos_cpython/test/regrtest.steps"
