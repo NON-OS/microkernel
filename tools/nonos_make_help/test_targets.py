@@ -345,6 +345,26 @@ class Targets(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
         self.assertEqual(r.stdout.splitlines()[:2], ["asked gate", f"{HANDED} gate abc123"])
 
+    def test_inspect_without_a_name_says_so_in_one_line_and_asks_nothing(self):
+        for args in ((), ("PROGRAM=",)):
+            r = make("inspect", *args, "NEED=echo asked", f"SCOPE=echo {HANDED} scope")
+            self.assertEqual(r.returncode, 2, args)
+            self.assertEqual(r.stderr.splitlines()[0],
+                             "make inspect: name the program, as PROGRAM=terminal; make menu shows them all")
+            self.assertEqual(r.stdout, "", "neither llvm-objdump is asked for nor the listing opened")
+
+    def test_inspect_asks_for_llvm_objdump_then_opens_the_listing_of_the_program(self):
+        r = make("inspect", "PROGRAM=terminal", "NEED=echo asked", f"SCOPE=echo {HANDED} scope")
+        self.assertEqual((r.returncode, r.stdout), (0, f"asked inspect\n{HANDED} scope listing terminal\n"), r.stderr)
+        r = make("inspect", "PROGRAM=terminal", "NEED=false", f"SCOPE=echo {HANDED} scope")
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn(HANDED, r.stdout)
+
+    def test_inspect_of_a_program_the_tree_has_not_names_it_and_fails(self):
+        r = make("inspect", "PROGRAM=nosuch", "NEED=true")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stderr.splitlines()[0], "nonos-scope: no program nosuch")
+
     def test_a_refusal_never_falls_through_to_the_work(self):
         for target in ASKING:
             r = make(target, "NEED=false", path=self.path)

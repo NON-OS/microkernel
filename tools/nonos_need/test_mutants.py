@@ -46,6 +46,9 @@ class Mutants(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d)
             shutil.copytree(HERE, tree / "tools/nonos_need", ignore=shutil.ignore_patterns("__pycache__"))
+            # gather() asks the disassembler of make inspect whether llvm-objdump is there.
+            shutil.copytree(ROOT / "tools/nonos_inspect", tree / "tools/nonos_inspect",
+                            ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copyfile(ROOT / "tools/nonos-need", tree / "tools/nonos-need")
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")
             stale, survivors = [], []

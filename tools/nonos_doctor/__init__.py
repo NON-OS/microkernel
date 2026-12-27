@@ -14,7 +14,7 @@ import os
 import socket
 import subprocess
 
-from nonos_need import BUILDS, GATE_FREE_GB, HOSTS, TARGETS, gather, least_free, virtualized, wants
+from nonos_need import BUILDS, GATE_FREE_GB, HOSTS, NO_NIX, TARGETS, gather, least_free, virtualized, wants
 
 # QEMU_HOST_SSH_PORT and QEMU_HOST_HTTP_PORT of mk/10-qemu.mk (hostfwd).
 PORTS = (2222, 8080)
@@ -74,7 +74,7 @@ def judge(target, f, flake=True, **kw):
     """{state, lacks, first, notes} of one make target."""
     said = wants(target, f, **kw)
     of = lambda kind: [line for k, line in said if k == kind]
-    lacks = of("machine") + ([FLAKE] if f.nix and not flake and target != "usb" else [])
+    lacks = of("machine") + ([FLAKE] if f.nix and not flake and target not in NO_NIX else [])
     state = "no" if lacks else "first" if of("first") else "yes"
     return {"state": state, "lacks": lacks, "first": of("first"), "notes": of("note")}
 

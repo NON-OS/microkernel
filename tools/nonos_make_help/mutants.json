@@ -394,5 +394,11 @@
   "file": "mk/top/config.mk",
   "old": "NONOS_CONFIG_FILE=\"$$plan\" $(NEED) image && \\",
   "new": "true && \\"
+ },
+ {
+  "name": "inspect-takes-no-name",
+  "file": "mk/top/config.mk",
+  "old": "make menu shows them all\" >&2; exit 2; fi",
+  "new": "make menu shows them all\" >&2; fi"
  }
 ]

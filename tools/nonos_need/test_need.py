@@ -28,7 +28,7 @@ from dataclasses import replace
 from unittest import mock
 
 from nonos_need import (AGAIN_FREE_GB, BOOTS, BUILDS, CHECK_AGAIN_FREE_GB, FULL_IMAGE, GATE_FREE_GB, HOSTS,
-                        LEAST_MEM_GB, TARGETS, TEST_STAMP, Facts, found, gather, needs)
+                        LEAST_MEM_GB, NO_NIX, TARGETS, TEST_STAMP, Facts, found, gather, needs)
 from nonos_need import facts as machine
 from nonos_need.__main__ import busy
 
@@ -45,11 +45,19 @@ class Rules(unittest.TestCase):
         for t in TARGETS:
             self.assertEqual(needs(t, GOOD), [], t)
 
-    def test_every_target_needs_nix_but_the_copy_to_a_stick(self):
-        self.assertEqual(missing("usb", replace(GOOD, nix=False)), [])
-        for t in set(TARGETS) - {"usb"}:
+    def test_every_target_needs_nix_but_the_copy_to_a_stick_and_the_read_of_a_program(self):
+        for t in NO_NIX:
+            self.assertEqual(missing(t, replace(GOOD, nix=False)), [], t)
+        for t in set(TARGETS) - set(NO_NIX):
             self.assertEqual(len(missing(t, replace(GOOD, nix=False))), 1, t)
             self.assertIn("missing nix", missing(t, replace(GOOD, nix=False))[0])
+
+    def test_inspect_needs_llvm_objdump_and_says_how_to_install_it(self):
+        self.assertEqual(missing("inspect", replace(GOOD, objdump=False, toolchain="nightly-2026-01-02")),
+                         ["missing llvm-objdump of the pinned toolchain: make inspect reads the program with it; "
+                          "rustup component add llvm-tools-preview --toolchain nightly-2026-01-02 installs it"])
+        for t in set(TARGETS) - {"inspect"}:
+            self.assertEqual(missing(t, replace(GOOD, objdump=False)), [], t)
 
     def test_image_needs_the_saved_choice_and_names_it(self):
         lines = missing("image", replace(GOOD, config=False), config_name="cfg/x")
@@ -165,6 +173,7 @@ STOPS = {
     "test-rows": {"nix", "test_image"},
     "gate": {"nix", "kvm", "git", "clean", "disk"},
     "usb": {"sealed_image"},
+    "inspect": {"objdump"},
 }
 
 
@@ -172,7 +181,7 @@ class EveryFact(unittest.TestCase):
     def test_every_combination_stops_exactly_when_the_table_says(self):
         self.assertEqual(set(STOPS), set(TARGETS))
         bools = ("nix", "git", "kvm", "clean", "config", "full_image", "test_image", "own_image", "dev_image",
-                 "sealed_image", "checkout")
+                 "sealed_image", "checkout", "objdump")
         for values in itertools.product((True, False), repeat=len(bools)):
             for free in (0, 10_000):
                 f = Facts(free_gb=free, **dict(zip(bools, values)))

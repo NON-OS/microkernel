@@ -2,7 +2,7 @@
  {
   "name": "no-nix",
   "file": "tools/nonos_need/__init__.py",
-  "old": "    if not f.nix and target != \"usb\":",
+  "old": "    if not f.nix and target not in NO_NIX:",
   "new": "    if False:"
  },
  {
@@ -256,5 +256,11 @@
   "file": "tools/nonos_need/facts.py",
   "old": "systemd=os.path.isdir(SYSTEMD)",
   "new": "systemd=True"
+ },
+ {
+  "name": "inspect-without-objdump",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    if target == \"inspect\" and not f.objdump:",
+  "new": "    if False:"
  }
 ]

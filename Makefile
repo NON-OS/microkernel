@@ -100,7 +100,7 @@ BOOT_HW_CHECK = $(foreach v,IOMMU GPU SMP MEM TPM NET CAPTURE \
 	case "$$SCREEN" in "") ;; [1-9]*[0-9]x[1-9]*[0-9]) case "$$SCREEN" in *[!0-9x]*|*x*x*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac;; \
 	*) echo "SCREEN=$$SCREEN: a size such as 1280x800"; exit 2;; esac
 
-.PHONY: .nonos-start all test release run status build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu image gate full boot-full test-image test-rows twice boot-image copyleft-sources
+.PHONY: .nonos-start all test release run status build check seal boot dev-image dev-boot selftest boot-install boot-installed qemu qemu-tpm qemu-install qemu-installed profiles shell usb doctor clean help menu inspect image gate full boot-full test-image test-rows twice boot-image copyleft-sources
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the

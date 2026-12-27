@@ -96,6 +96,7 @@ make -n build
 | `make all` | with make help, every target in its group |
 | `make usb` | write the image make run starts to DISK=..., asking twice (FOR= as make run, USB_IMG= a file of your own) |
 | `make doctor` | which targets this machine can run, and what is missing for the others (FOR=usb for one of them, JSON=1) |
+| `make inspect` | the code of one built program, its functions and each kernel call with the right it needs (PROGRAM=name) |
 | `make status` | what is built here, from which commit, for what, how big, signed by which keys, whether it is up to date, and the next step |
 
 <!-- end of make help -->
