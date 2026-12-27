@@ -105,11 +105,13 @@ and net.ntp, where it ships, binds no port until it may ask
   [`devnet.rs:50`](../userland/nonos_route_link/src/devnet.rs#L50 "is_devnet_rpc_at")),
   the address the boot lane forwards to the node on the host, and net.core
   answers it and keeps the connection open off Direct as it does the relay
-  ([`lane_exempt.rs:29`](../userland/capsule_net_core/src/listeners/lane_exempt.rs#L29 "lane_exempt")).
+  ([`lane_exempt.rs:31`](../userland/capsule_net_core/src/listeners/lane_exempt.rs#L31 "lane_exempt")).
   The lab server of the recon probe is the other: net.sockets lets a stream
   to exactly the QEMU host, `LAB_AT`, at port 18082 leave directly
   ([`lab_route.rs:34`](../userland/capsule_net_sockets/src/server/handlers/lab_route.rs#L34 "lab_way")),
-  and no other port or private address.
+  and no other port or private address, and net.core answers that stream
+  and keeps it open off Direct in the same build
+  ([`lane_exempt.rs:58`](../userland/capsule_net_core/src/listeners/lane_exempt.rs#L58 "lab_server")).
   A release build of either has no such exception.
 - More: [anonymity transports](security/anonymity-transports.md),
   [privacy guarantees](security/privacy-guarantees.md).

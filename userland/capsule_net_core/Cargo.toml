@@ -22,6 +22,11 @@ dev-mirror = []
 # lane forwards, answered off the Direct route like the dev-mirror relay.
 # Development images alone.
 devnet = []
+# The lab server of the recon probe (capsule_net_sockets lab_route.rs), whose
+# stream net.sockets lets leave directly in a build with the same feature:
+# answered off the Direct route like the dev-mirror relay. Development
+# images alone.
+recon-lab-route = []
 
 [dependencies]
 # The sent ledger every frame handed to the NIC is counted in.

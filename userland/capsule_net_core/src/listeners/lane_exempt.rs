@@ -18,16 +18,18 @@
 //! chosen: the dev-mirror relay of the host (capsule_linux install/mirror.rs,
 //! docs/build/dev-mirror.md) and the RPC of the local test chain, which the
 //! boot lane forwards to the node on the host (nonos_route_link devnet.rs,
-//! `DEVNET_RPC_AT`). Both are the loopback of the host behind the user
-//! network of QEMU, never the clearnet, so answering them off Direct leaks
-//! nothing the route is meant to hide. A release build carries neither
-//! address, so it reaches neither.
+//! `DEVNET_RPC_AT`), and the lab server of the recon probe, the one stream
+//! net.sockets lets leave directly in a recon-lab-route build
+//! (capsule_net_sockets lab_route.rs). Each is the loopback of the host
+//! behind the user network of QEMU, never the clearnet, so answering them
+//! off Direct leaks nothing the route is meant to hide. A release build
+//! carries none of these addresses, so it reaches none.
 
 use smoltcp::wire::IpAddress;
 
 /// Whether `remote` and `port` are one of those destinations.
 pub fn lane_exempt(remote: IpAddress, port: u16) -> bool {
-    dev_mirror(remote, port) || dev_chain(remote, port)
+    dev_mirror(remote, port) || dev_chain(remote, port) || lab_server(remote, port)
 }
 
 #[cfg(feature = "dev-mirror")]
@@ -47,5 +49,17 @@ fn dev_chain(remote: IpAddress, port: u16) -> bool {
 
 #[cfg(not(feature = "devnet"))]
 fn dev_chain(_remote: IpAddress, _port: u16) -> bool {
+    false
+}
+
+/// net.sockets lets this stream leave directly (lab_route.rs LAB_AT and
+/// LAB_PORT); refused here, the probe heard only that it was not connected.
+#[cfg(feature = "recon-lab-route")]
+fn lab_server(remote: IpAddress, port: u16) -> bool {
+    remote == IpAddress::Ipv4(smoltcp::wire::Ipv4Address::new(10, 0, 2, 2)) && port == 18082
+}
+
+#[cfg(not(feature = "recon-lab-route"))]
+fn lab_server(_remote: IpAddress, _port: u16) -> bool {
     false
 }

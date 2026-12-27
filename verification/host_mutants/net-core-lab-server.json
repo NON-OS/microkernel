@@ -1,0 +1,45 @@
+[
+ {
+  "name": "lab-server-other-port",
+  "file": "userland/capsule_net_core/src/listeners/lane_exempt.rs",
+  "old": "Ipv4Address::new(10, 0, 2, 2)) && port == 18082",
+  "new": "Ipv4Address::new(10, 0, 2, 2)) && port == 18083",
+  "args": ["--features", "recon-lab-route"],
+  "test": "lab_server",
+  "crate": "userland/net_core_proofs"
+ },
+ {
+  "name": "lab-server-not-asked",
+  "file": "userland/capsule_net_core/src/listeners/lane_exempt.rs",
+  "old": "dev_chain(remote, port) || lab_server(remote, port)",
+  "new": "dev_chain(remote, port)",
+  "args": ["--features", "recon-lab-route"],
+  "test": "lab_server",
+  "crate": "userland/net_core_proofs"
+ },
+ {
+  "name": "lab-server-any-port",
+  "file": "userland/capsule_net_core/src/listeners/lane_exempt.rs",
+  "old": "Ipv4Address::new(10, 0, 2, 2)) && port == 18082",
+  "new": "Ipv4Address::new(10, 0, 2, 2))",
+  "args": ["--features", "recon-lab-route"],
+  "test": "lab_server",
+  "crate": "userland/net_core_proofs"
+ },
+ {
+  "name": "lab-server-in-release",
+  "file": "userland/capsule_net_core/src/listeners/lane_exempt.rs",
+  "old": "fn lab_server(_remote: IpAddress, _port: u16) -> bool {\n    false",
+  "new": "fn lab_server(_remote: IpAddress, _port: u16) -> bool {\n    true",
+  "test": "lab_server",
+  "crate": "userland/net_core_proofs"
+ },
+ {
+  "name": "lab-server-net-core-not-built",
+  "file": "userland/capsule_net_core/Capsule.mk",
+  "old": "dev-mirror,devnet,direct-route,recon-lab-route",
+  "new": "dev-mirror,devnet,direct-route",
+  "test": "lab_server",
+  "crate": "userland/net_core_proofs"
+ }
+]

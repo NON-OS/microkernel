@@ -61,6 +61,7 @@
  "userland/model_fetch_proofs+direct-route": "--features direct-route",
  "userland/net_core_proofs+devnet": "--features devnet",
  "userland/net_core_proofs+direct-route": "--features direct-route",
+ "userland/net_core_proofs+recon-lab-route": "--features recon-lab-route",
  "userland/nonos_aes": "",
  "userland/nonos_amdgpu": "",
  "userland/nonos_app_image": "",
