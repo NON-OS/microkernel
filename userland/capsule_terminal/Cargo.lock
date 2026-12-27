@@ -33,6 +33,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "air8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?rev=d3997a706a49f8dddbea4369460d07e9b16ab4f5#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
+dependencies = [
+ "stark8",
+]
+
+[[package]]
 name = "arrayvec"
 version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -550,10 +558,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-boot-check"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-attest-path",
+ "nonos-boot-measure",
+ "nox_verify",
+]
+
+[[package]]
+name = "nonos-boot-measure"
+version = "0.1.0"
+dependencies = [
+ "nonos-attest-path",
+ "nox_verify",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "nonos-mldsa65"
 version = "0.1.0"
 dependencies = [
  "cc",
+]
+
+[[package]]
+name = "nonos-stark"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?rev=d3997a706a49f8dddbea4369460d07e9b16ab4f5#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
+dependencies = [
+ "blake3",
 ]
 
 [[package]]
@@ -740,6 +775,7 @@ dependencies = [
 name = "nonos_terminal"
 version = "0.3.0"
 dependencies = [
+ "nonos-boot-check",
  "nonos_app_skeleton",
  "nonos_base64",
  "nonos_bench_core",
@@ -813,6 +849,16 @@ dependencies = [
 [[package]]
 name = "nonos_vt"
 version = "0.1.0"
+
+[[package]]
+name = "nox_verify"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?rev=d3997a706a49f8dddbea4369460d07e9b16ab4f5#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
+dependencies = [
+ "air8",
+ "nonos-stark",
+ "stark8",
+]
 
 [[package]]
 name = "nsh_attest"
@@ -1189,6 +1235,11 @@ name = "sponge-cursor"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
+
+[[package]]
+name = "stark8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?rev=d3997a706a49f8dddbea4369460d07e9b16ab4f5#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
 
 [[package]]
 name = "subtle"

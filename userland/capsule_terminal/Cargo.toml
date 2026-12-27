@@ -47,6 +47,8 @@ nonos_user_agent = { path = "../nonos_user_agent" }
 # tables, pipe filters, the ShellOut sink), shared with a headless nsh session
 # so both run the same shell. The capsule keeps the GUI pieces and the builtins.
 nonos_shell = { path = "../nonos_shell" }
+# attest export: the boot file nonos-proof-verify boot checks elsewhere.
+nonos-boot-check = { path = "../../nonos-boot-check" }
 nonos_dev = { path = "../nonos_dev" }
 # nonos dev publish: the listing, and the keyring framing that seals it.
 nonos_dev_listing = { path = "../nonos_dev_listing" }

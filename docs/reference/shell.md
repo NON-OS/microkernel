@@ -125,7 +125,7 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/crypto.rs`.
 | `b64` | `b64 [-d] <text...>` | base64 of the text, or -d to decode base64 |
 | `hash` | `hash [-a sha256\|sha512] <text...>` | the digest of the arguments, sha256 by default |
 | `rand` | `rand [n]` | n random bytes from the kernel, as hex; sixteen by default |
-| `attest` | `attest` | what the loader checked, the hash of the kernel and the one its proof was for |
+| `attest` | `attest [export FILE]` | what the loader checked; export writes the kernel's proof to FILE |
 | `pcr` | `pcr` | the measured-boot hashes alone, one per line |
 
 ## Apps

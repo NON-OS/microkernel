@@ -36,7 +36,9 @@ the mixnet, frame timing), which is how a recorded run is checked.
   Network is what the network services and `MkToolRun` check for the network
   commands and the model fetcher; FileSystem is what vfs serves; Crypto backs
   the TLS handshake; AttestRead lets `receipt` read the attestation registry
-  with `MkAttestEntries`, and `capsules` read the capabilities of every capsule.
+  with `MkAttestEntries`, `capsules` read the capabilities of every capsule,
+  and `attest export FILE` read the kernel's proof trailer (`MkBootFacts`
+  selector 1) to write it, with its statement, for `nonos-proof-verify boot`.
   `whoami`, `version` and the fresh-tab splash read the entry of the terminal
   there to say who signed it, and say "unknown" with the reason when the
   kernel does not hand the registry over.

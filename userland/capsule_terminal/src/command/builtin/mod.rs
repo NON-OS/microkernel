@@ -18,6 +18,7 @@ pub mod about;
 // Shared with nsh: these live in nonos_shell and run there as here.
 pub use nonos_shell::builtin::{b64, echo, hash, hex, printf, rand, seq};
 pub mod attest;
+pub mod attest_export;
 pub mod audit;
 pub mod bench;
 pub mod cap_names;
