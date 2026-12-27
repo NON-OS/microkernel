@@ -46,10 +46,14 @@ class Mutants(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tree = Path(d)
             shutil.copytree(HERE, tree / "tools/nonos_need", ignore=shutil.ignore_patterns("__pycache__"))
-            # gather() asks the disassembler of make inspect whether llvm-objdump is there.
-            shutil.copytree(ROOT / "tools/nonos_inspect", tree / "tools/nonos_inspect",
-                            ignore=shutil.ignore_patterns("__pycache__"))
+            # gather() asks the disassembler of make inspect whether llvm-objdump
+            # is there, and the Qwen tier which files the stick still wants.
+            for name in ("nonos_inspect", "nonos_qwen_tier"):
+                shutil.copytree(ROOT / "tools" / name, tree / "tools" / name,
+                                ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copyfile(ROOT / "tools/nonos-need", tree / "tools/nonos-need")
+            # Where the pins of the Qwen tier are read, never mutated.
+            (tree / "userland").symlink_to(ROOT / "userland", target_is_directory=True)
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")
             stale, survivors = [], []
             for m in MUTANTS:

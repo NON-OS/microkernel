@@ -80,14 +80,24 @@ def usb(step, out, esp_root, entries, tools=None, bundles=(), records=None):
     return img
 
 
+def tier_files(step, root="."):
+    """The files of the stick tier, from the checkout. They are named before
+    any long step (needs.py, nonos-need seal), so a release has them by now
+    and fetches nothing; only a development seal, which goes on without its
+    inputs, still fetches them here."""
+    import sys
+    sys.path.insert(0, "tools")
+    from nonos_qwen_tier import stick
+    if stick.wanting(root, STICK_TIER):
+        step.run("python3", "tools/nonos-qwen-tier.py", "fetch", STICK_TIER, "--dir", MODELS)
+    return [rel for rel, _, _ in stick.files(STICK_TIER)]
+
+
 def stick_tier(step, img, tools_extent=None):
     """Lay the pinned tier files past the ESP and NONOS-TOOLS, and move the backup GPT."""
     import sys
     sys.path.insert(0, "tools")
-    from nonos_qwen_tier.pins import pins
-    from nonos_qwen_tier.upstream import upstream
-    step.run("python3", "tools/nonos-qwen-tier.py", "fetch", STICK_TIER, "--dir", MODELS)
-    files = [os.path.join(MODELS, upstream(name)) for name, _, _ in pins()[STICK_TIER]]
+    files = tier_files(step)
     step.run("python3", "tools/nonos-data-plan.py", img, "--live-at", str(os.path.getsize(img) // 512),
              *[x for f in files for x in ("--import", f)])
     toolchains.refuse_meeting(img, tools_extent)

@@ -150,6 +150,20 @@ class Rules(unittest.TestCase):
         kinds = [l.split()[0] for l in lines]
         self.assertEqual(kinds, sorted(kinds, key=lambda k: k != "missing"))
 
+    def test_the_seal_names_each_file_of_the_stick_tier_it_lacks_with_its_size_and_sha256(self):
+        from nonos_qwen_tier import stick
+        rel, size, digest = stick.files()[0]
+        f = replace(GOOD, stick_wanting=((rel, size, digest),))
+        self.assertEqual(needs("seal", f), [f"missing {stick.line(rel, size, digest)}"])
+        said = needs("seal", f)[0]
+        for words in (rel, f"{size} bytes", f"sha256 {digest}", "fetches nothing once it starts",
+                      "python3 tools/nonos-qwen-tier.py fetch qwen3-0.6b --dir target/models/files"):
+            self.assertIn(words, said)
+        self.assertEqual(needs("seal", GOOD), [])
+        for t in TARGETS:
+            if t != "seal":
+                self.assertEqual(needs(t, f), needs(t, GOOD), t)
+
     def test_an_unknown_target_is_refused(self):
         with self.assertRaises(ValueError):
             needs("polish", GOOD)
@@ -220,6 +234,40 @@ class Machine(unittest.TestCase):
             f = gather(d, cfg, kvm_dev=os.path.join(d, "kvm"))
             self.assertEqual((f.config, f.kvm, f.full_image, f.test_image), (True, True, True, True))
             self.assertGreaterEqual(f.free_gb, 0)
+
+    def test_the_stick_tier_is_read_whole_for_the_seal_and_by_size_else(self):
+        import hashlib
+        from nonos_qwen_tier import stick
+        with tempfile.TemporaryDirectory() as d:
+            cfg = os.path.join(d, "cfg")
+            body = b"qwen"
+            spec = [("target/models/files/q.gguf", len(body), hashlib.sha256(body).hexdigest())]
+            path = os.path.join(d, spec[0][0])
+            with mock.patch.object(stick, "files", lambda tier=stick.TIER: spec):
+                self.assertEqual(gather(d, cfg).stick_wanting, tuple(spec), "absent")
+                os.makedirs(os.path.dirname(path))
+                with open(path, "wb") as fh:
+                    fh.write(b"xx")
+                self.assertEqual(gather(d, cfg).stick_wanting, tuple(spec), "a part of it")
+                with open(path, "wb") as fh:
+                    fh.write(b"xxxx")
+                self.assertEqual(gather(d, cfg).stick_wanting, (), "the size alone, outside the seal")
+                self.assertEqual(gather(d, cfg, deep=True).stick_wanting, tuple(spec), "another sha256")
+                with open(path, "wb") as fh:
+                    fh.write(body)
+                self.assertEqual(gather(d, cfg, deep=True).stick_wanting, ())
+
+    def test_only_the_seal_reads_the_stick_tier_whole(self):
+        from nonos_need import __main__ as cli
+        asked = []
+
+        def gather_(*a, **kw):
+            asked.append(kw.get("deep"))
+            return GOOD
+        with mock.patch.object(cli, "gather", gather_), mock.patch("sys.stdout"):
+            cli.main(["seal"])
+            cli.main(["image"])
+        self.assertEqual(asked, [True, False])
 
     def test_an_earlier_build_and_each_image_are_found_where_make_leaves_them(self):
         for rel, facts in (("result", {"built"}), ("target/dev/tree/target/release/qemu-dev/nonos.img", {"built", "dev_image"}),

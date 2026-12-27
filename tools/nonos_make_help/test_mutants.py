@@ -37,7 +37,8 @@ FILES = ("Makefile", "tools/nonos-make-help", "tools/nonos-make-words", "tools/n
          "tools/nonos-own-image", "tools/nonos-config", "tools/nix/config.nix", "Cargo.toml")
 SUITES = ("nonos_make_help.test_targets", "nonos_make_help.test_host")
 TREES = ("mk", "tools/nonos_need", "tools/nonos_config", "tools/nonos_make_help", "tools/nonos_make_words",
-         "tools/nonos_own_image", "tools/nonos_inspect", "tools/nonos_scope", "tools/nonos_menu")
+         "tools/nonos_own_image", "tools/nonos_inspect", "tools/nonos_scope", "tools/nonos_menu",
+         "tools/nonos_qwen_tier")
 # Read by the checks of make image, never mutated.
 LINKED = ("src", "userland", "nonos-mk")
 

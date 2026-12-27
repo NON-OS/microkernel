@@ -142,6 +142,9 @@ def wants(target, f, config_name=".nonos-config", kvm_dev="/dev/kvm", min_free_g
         first.append(FIRST[target][1])
     if target in BOOTS:
         notes += boot_notes(target, f, kvm_dev)
+    if target == "seal" and f.stick_wanting:
+        from nonos_qwen_tier.stick import line
+        first += [line(*w) for w in f.stick_wanting]
     if target == "usb" and (f.wsl or f.container):
         machine.append("a USB disk: WSL2 and containers see none, so write the image from Linux or macOS itself")
     if target == "inspect" and not f.objdump:

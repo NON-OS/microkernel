@@ -60,6 +60,9 @@ class Facts:
     space_in_path: bool = False
     objdump: bool = True            # the llvm-objdump of the pinned toolchain runs
     toolchain: str = ""             # the toolchain rust-toolchain.toml pins
+    # The files of the Qwen tier the seal lays on the stick and does not
+    # fetch once started, each (path, bytes, sha256), those not there yet.
+    stick_wanting: tuple = ()
 
 
 def found(command):
@@ -148,9 +151,17 @@ def objdump(root):
     return True, disasm.channel(root) or ""
 
 
-def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
+def stick_wanting(root, deep):
+    """The files of the stick tier not where the seal reads them
+    (nonos_qwen_tier/stick.py); `deep` reads each whole for its sha256."""
+    from nonos_qwen_tier import stick
+    return tuple(stick.wanting(root, deep=deep))
+
+
+def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix", deep=False):
     """The facts of this machine and the checkout at `root`; `nix` is the
-    command make runs for nix (NIX)."""
+    command make runs for nix (NIX). `deep` reads the files of the stick tier
+    whole, for their sha256, as only make seal asks; else their sizes."""
     git = shutil.which("git") is not None
     checkout = git and in_checkout(root)
     wsl = in_wsl()
@@ -184,4 +195,5 @@ def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix"):
         space_in_path=any(c.isspace() for c in os.path.abspath(root)),
         objdump=has_objdump,
         toolchain=toolchain,
+        stick_wanting=stick_wanting(root, deep),
     )

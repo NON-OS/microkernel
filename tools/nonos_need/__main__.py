@@ -59,7 +59,8 @@ def main(argv=None):
     kvm = os.environ.get("KVM_DEV") or "/dev/kvm"
     number = lambda name, default: int(os.environ[name]) if os.environ.get(name, "").isdigit() else default
     nix = os.environ.get("NIX") or "nix"
-    lines = needs(argv[0], gather(root, os.path.join(root, config), kvm, nix), config_name=config, kvm_dev=kvm,
+    facts = gather(root, os.path.join(root, config), kvm, nix, deep=argv[0] == "seal")
+    lines = needs(argv[0], facts, config_name=config, kvm_dev=kvm,
                   min_free_gb=number("NONOS_GATE_MIN_FREE_GB", GATE_FREE_GB), least_gb=number("NONOS_MIN_FREE_GB", None))
     for line in lines:
         print(f"make {argv[0]}: {line}")

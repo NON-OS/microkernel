@@ -54,7 +54,7 @@ class Needs(unittest.TestCase):
 
     def test_all_there_is_an_empty_list(self):
         got = needs.missing(True, "/s", "mirror:80", which=lambda t: "/bin/" + t, reach=self.reach(),
-                            ensure=lambda out, absent_ok=False: [], names=["kali.nmap"])
+                            ensure=lambda out, absent_ok=False: [], names=["kali.nmap"], stick=lambda: [])
         self.assertEqual(got, [])
         self.assertTrue(any("kali" in u for u in self.asked))
 
@@ -62,7 +62,7 @@ class Needs(unittest.TestCase):
         with mock.patch.object(keys, "OPERATOR_SEED", "/no/seed"):
             got = needs.missing(True, "/s", "mirror:80", which=lambda t: None if t == "b3sum" else t,
                                 reach=self.reach(("community", "kali")), names=["kali.nmap"],
-                                ensure=fails("darkfi-drk", "simplex-chat"), keeps=lambda: False)
+                                ensure=fails("darkfi-drk", "simplex-chat"), keeps=lambda: False, stick=lambda: [])
         joined = "\n".join(got)
         for said in ("b3sum: not on PATH", "operator seed /no/seed", "Alpine v3.20 community index",
                      "Kali's index", "source content darkfi-drk:", "source content simplex-chat:"):
@@ -72,12 +72,12 @@ class Needs(unittest.TestCase):
     def test_a_seal_that_keeps_the_signed_catalogues_needs_no_input_of_theirs(self):
         with mock.patch.object(keys, "OPERATOR_SEED", "/no/seed"):
             got = needs.missing(True, "/s", "mirror:80", which=lambda t: t, reach=self.reach(("",)),
-                                names=["kali.nmap"], ensure=fails("darkfi-drk"), keeps=lambda: True)
+                                names=["kali.nmap"], ensure=fails("darkfi-drk"), keeps=lambda: True, stick=lambda: [])
         self.assertEqual((got, self.asked), ([], []))
 
     def test_a_seal_with_the_seed_signs_anew_and_needs_them_all(self):
         got = needs.missing(True, "/s", "mirror:80", which=lambda t: t, reach=self.reach(), names=[],
-                            ensure=fails("darkfi-drk"), keeps=lambda: True)
+                            ensure=fails("darkfi-drk"), keeps=lambda: True, stick=lambda: [])
         self.assertEqual(len(got), 1, got)
 
     def test_the_seal_and_this_judge_keep_by_one_rule(self):
@@ -85,16 +85,16 @@ class Needs(unittest.TestCase):
             self.assertFalse(market.keeps(), "a seal with the seed signs")
             with mock.patch.object(keys, "OPERATOR_SEED", "/no/seed"):
                 self.assertTrue(market.keeps())
-                self.assertEqual(needs.missing(True, which=lambda t: t, reach=self.reach()), [])
+                self.assertEqual(needs.missing(True, which=lambda t: t, reach=self.reach(), stick=lambda: []), [])
         kept.assert_called_with(market.INDEX, market.CATALOGUE, keys.OPERATOR_PUB)
         self.assertIn("if keeps():", (ROOT / "tools/nonos_seal/market.py").read_text())
 
     def test_kali_is_asked_only_when_kali_is_listed(self):
-        needs.missing(True, which=lambda t: t, reach=self.reach(), names=["nano"])
+        needs.missing(True, which=lambda t: t, reach=self.reach(), names=["nano"], stick=lambda: [])
         self.assertFalse(any("kali" in u for u in self.asked))
 
     def test_no_source_content_is_judged_without_a_mirror(self):
-        got = needs.missing(True, "", "", which=lambda t: t, reach=self.reach(), names=[], ensure=fails("x"))
+        got = needs.missing(True, "", "", which=lambda t: t, reach=self.reach(), names=[], ensure=fails("x"), stick=lambda: [])
         self.assertEqual(got, [])
 
     def test_a_release_stops_and_a_development_seal_goes_on(self):
@@ -110,6 +110,40 @@ class Needs(unittest.TestCase):
         self.assertLess(text.index("needs.require(needs.missing("), text.index("toolchains.pack("))
         self.assertLess(text.index("needs.require(needs.missing("), text.index('nix_build(step, "linux-userland")'))
 
+
+
+class Stick(unittest.TestCase):
+    """The files of the Qwen tier the stick carries: named with the inputs
+    before any long step, and read from the checkout when the image is
+    packed, fetched there only when one is not."""
+
+    SPEC = [("target/models/files/q.gguf", 4, "0" * 64)]
+
+    def test_each_file_wanting_is_named_with_the_inputs(self):
+        from nonos_qwen_tier import stick
+        with mock.patch.object(stick, "wanting", lambda root, tier=stick.TIER, deep=True: self.SPEC):
+            got = needs.missing(False, which=lambda t: t)
+        self.assertEqual(got, [stick.line(*self.SPEC[0])])
+        with mock.patch.object(stick, "wanting", lambda root, tier=stick.TIER, deep=True: []):
+            self.assertEqual(needs.missing(False, which=lambda t: t), [])
+
+    def test_the_image_takes_the_files_and_fetches_only_one_not_there(self):
+        from nonos_qwen_tier import stick
+        from nonos_seal import media
+
+        class Step:
+            ran = []
+
+            def run(self, *argv, **kw):
+                self.ran.append(argv)
+        for wanting, fetched in ((self.SPEC, True), ([], False)):
+            Step.ran = []
+            with mock.patch.object(stick, "wanting", lambda root, tier=stick.TIER, deep=True, w=wanting: w):
+                files = media.tier_files(Step())
+            self.assertEqual(files, [rel for rel, _, _ in stick.files(media.STICK_TIER)])
+            self.assertEqual(bool(Step.ran), fetched, Step.ran)
+            if fetched:
+                self.assertEqual(Step.ran[0][:3], ("python3", "tools/nonos-qwen-tier.py", "fetch"))
 
 if __name__ == "__main__":
     unittest.main()
