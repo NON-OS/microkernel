@@ -115,6 +115,21 @@ pub fn shown(title: &[u8], (w, h): (u32, u32)) -> Line {
     line.num(i64::from(w)).text(b"x").num(i64::from(h))
 }
 
+/// `[APP] <title>: asked to open`: the desktop shell's focus frame reached
+/// the app, before it opens its window. With the window line and the first
+/// frame line it splits the time an open takes into the launch, the window
+/// and the paint, each as the serial log stamps it.
+pub fn asked(title: &[u8]) -> Line {
+    Line::new(b"APP").text(title).text(b": asked to open")
+}
+
+/// `[APP] <title>: window open at <w>x<h>`: the window manager placed it and
+/// its scene is in, before the first paint.
+pub fn window_open(title: &[u8], (w, h): (u32, u32)) -> Line {
+    let line = Line::new(b"APP").text(title).text(b": window open at ");
+    line.num(i64::from(w)).text(b"x").num(i64::from(h))
+}
+
 /// Write `line` to the log of the kernel; false when the kernel refused it (the
 /// caller holds no Debug), the one case it is not there for `log` to find.
 pub fn say(line: &Line) -> bool {

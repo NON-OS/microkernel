@@ -73,7 +73,10 @@ impl<A: App> Steps for Live<'_, A> {
             super::fit_display::fit_to_display(self.manifest, self.peers, self.request_id);
     }
     fn open(&mut self) -> Result<(), &'static str> {
-        self.binding = Some(open_window(self.peers, &self.manifest, self.request_id)?);
+        let binding = open_window(self.peers, &self.manifest, self.request_id)?;
+        let size = (binding.width, binding.height);
+        let _ = crate::log_line::say(&crate::log_line::window_open(self.manifest.title, size));
+        self.binding = Some(binding);
         Ok(())
     }
     fn theme(&mut self) {

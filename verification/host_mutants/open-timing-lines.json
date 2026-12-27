@@ -1,0 +1,24 @@
+[
+ {
+  "name": "asked-line-unnamed",
+  "file": "userland/app_skeleton/src/log_line.rs",
+  "old": "Line::new(b\"APP\").text(title).text(b\": asked to open\")",
+  "new": "Line::new(b\"APP\").text(b\": asked to open\")",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- log_line_tests"
+  ]
+ },
+ {
+  "name": "window-line-without-size",
+  "file": "userland/app_skeleton/src/log_line.rs",
+  "old": "    let line = Line::new(b\"APP\").text(title).text(b\": window open at \");\n    line.num(i64::from(w)).text(b\"x\").num(i64::from(h))\n",
+  "new": "    let _ = (w, h);\n    Line::new(b\"APP\").text(title).text(b\": window open\")\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q --offline -- log_line_tests"
+  ]
+ }
+]

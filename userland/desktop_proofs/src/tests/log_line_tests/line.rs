@@ -84,3 +84,13 @@ fn a_shown_window_names_the_app_and_its_size() {
     let line = shown(b"File Manager", (1916, 994));
     assert_eq!(line.bytes(), b"[APP] File Manager: first frame at 1916x994\n");
 }
+
+#[test]
+fn an_open_says_when_it_was_asked_and_when_its_window_came() {
+    use nonos_app_skeleton::log_line::{asked, window_open};
+    assert_eq!(asked(b"Settings").bytes(), b"[APP] Settings: asked to open\n");
+    assert_eq!(
+        window_open(b"Settings", (1280, 800)).bytes(),
+        b"[APP] Settings: window open at 1280x800\n"
+    );
+}

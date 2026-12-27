@@ -53,6 +53,7 @@ pub fn run<A: App, F: Fn() -> A>(build: F) -> ! {
         };
         let app = build();
         let title = app.manifest().title;
+        let _ = say(&crate::log_line::asked(title));
         let mut booted = match boot(app, peers, &mut request_id) {
             Ok(b) => b,
             /* An instance with no window would hold its slot for nothing
