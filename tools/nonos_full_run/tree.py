@@ -41,21 +41,27 @@ WORD = re.compile(r"[A-Za-z0-9_]+")
 @lru_cache(maxsize=None)
 def corpus(root=ROOT):
     """(the text of every source of the image, the words in it, its string
-    literals that hold a placeholder, split at each)."""
-    texts, holes = [], []
+    literals that hold a placeholder, split at each). The text is one byte a
+    character (narrow), a quarter of what one wide character would make it."""
+    texts, words, holes = [], set(), set()
     for top in ("src", "userland"):
         for p in sorted(Path(root, top).rglob("*")):
             rel = "/" + str(p.relative_to(root))
             if p.suffix not in SOURCES or any(n in rel for n in NOT_PRINTING) or not p.is_file():
                 continue
-            text = p.read_text(errors="replace")
+            text = p.read_bytes().decode("latin-1")
             texts.append(text)
+            words.update(w.group() for w in WORD.finditer(text))
             for m in LITERAL.finditer(text):
                 lit = m.group(1).replace("\\n", "").replace('\\"', '"').replace("\\\\", "\\")
                 if HOLE.search(lit):
-                    holes.append(tuple(HOLE.split(lit)))
-    body = "\n".join(texts)
-    return body, frozenset(WORD.findall(body)), tuple(holes)
+                    holes.add(tuple(HOLE.split(lit)))
+    return "\n".join(texts), frozenset(words), tuple(sorted(holes))
+
+
+def narrow(text):
+    """`text` as the corpus holds it: each byte of its UTF-8 a character."""
+    return text.encode().decode("latin-1")
 
 
 def fits(text, pieces):
@@ -82,6 +88,7 @@ def printed(text, root=ROOT):
     sources, or numbers; or by a tag the sources name and words
     each of which they hold, as a line put together from parts is."""
     body, words, holes = corpus(root)
+    text = narrow(text)
     if text in body:
         return "whole"
     for p in holes:
