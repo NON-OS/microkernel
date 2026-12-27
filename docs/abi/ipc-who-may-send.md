@@ -20,7 +20,7 @@ On top of the `IPC` capability every IPC call needs, a send passes three gates b
 | `driver.rtl8821ce0` | `net.core`, `app.settings`, `app.settings.1`, `app.settings.2`, `app.setup_wizard` |
 | `driver.ps2_kbd0` | the kernel only |
 | `driver.usb_hid0` | the kernel only |
-| `driver.i2c_hid0` | the kernel only |
+| `driver.i2c_hid0`, `driver.i2c_hid1` | `app.setup_wizard` |
 | `driver.usb_msc0` | the kernel only |
 | `driver.virtio_rng` | the kernel only |
 | `driver.xhci0` | `driver.usb_hid0`, `driver.usb_msc0` |
