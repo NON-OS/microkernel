@@ -1156,7 +1156,7 @@ diff --git a/src/cmd/link/internal/ld/nonos_hosted_test.go b/src/cmd/link/intern
 new file mode 100644
 --- /dev/null
 +++ b/src/cmd/link/internal/ld/nonos_hosted_test.go
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,104 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -1165,6 +1165,7 @@ new file mode 100644
 +
 +import (
 +	"cmd/internal/sys"
++	"internal/buildcfg"
 +	"io"
 +	"os"
 +	"runtime"
@@ -1195,6 +1196,19 @@ new file mode 100644
 +	return false
 +}
 +
++// buildArch is the architecture this linker was built for: linknew takes
++// no other, so the tests run as amd64 on a PC and as arm64 on Apple silicon.
++func buildArch(t *testing.T) *sys.Arch {
++	t.Helper()
++	for _, a := range sys.Archs {
++		if a.Name == buildcfg.GOARCH {
++			return a
++		}
++	}
++	t.Fatalf("no architecture %s", buildcfg.GOARCH)
++	return nil
++}
++
 +func TestTheLinkerOnNonosNeverLinksExternally(t *testing.T) {
 +	if no := hostedLinkMode("nonos", LinkExternal, ""); !strings.Contains(no, "refused on nonos") {
 +		t.Errorf("an external link asked for on nonos: %q", no)
@@ -1220,7 +1234,7 @@ new file mode 100644
 +
 +func TestEachHostStartOnNonosIsRefused(t *testing.T) {
 +	external := func() *Link {
-+		ctxt := linknew(sys.ArchAMD64)
++		ctxt := linknew(buildArch(t))
 +		ctxt.LinkMode = LinkExternal
 +		return ctxt
 +	}
@@ -1241,7 +1255,7 @@ new file mode 100644
 +	if !onNonos(t, func() { archive.archive() }) {
 +		t.Error("an archiver started on nonos")
 +	}
-+	internal := linknew(sys.ArchAMD64)
++	internal := linknew(buildArch(t))
 +	internal.LinkMode = LinkInternal
 +	if onNonos(t, func() { determineLinkMode(internal) }) {
 +		t.Error("an internal link refused on nonos")
