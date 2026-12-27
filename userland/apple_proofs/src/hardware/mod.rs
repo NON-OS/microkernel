@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The aarch64 interrupt broker of the kernel, unmodified but for its message path,
-//! and what the kernel keeps of the battery and lid.
+//! and what the kernel keeps of the battery, the lid and the heat.
 
 #[path = "../../../../src/hardware/broker"]
 pub mod broker {
@@ -8,8 +8,11 @@ pub mod broker {
     pub use crate::irq_bench::{claim, device, table};
 
     pub mod acpi {
+        pub mod critical_watch;
         pub mod lid_state;
+        pub mod platform_event;
         pub mod power_report;
+        pub mod thermal_watch;
     }
 
     #[cfg(test)]

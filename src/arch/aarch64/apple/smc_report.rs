@@ -16,20 +16,29 @@
 
 //! What was read of the SMC keys, told where every machine tells it: the
 //! battery and external power as the word MkBatteryStatus answers from, the
+//! hottest temperature as the thermal word of the kernel, the
 //! lid and a press of the power button as their keys to the shell. What is
 //! not known is not told.
 
 use super::smc_battery::report_word;
+use super::smc_heat::thermal_word;
 use super::smc_keys::Key;
 use super::smc_lid_button::{lid_closed, power_down};
 use super::smc_value::Value;
-use crate::hardware::broker::acpi::{lid_state, power_report};
+use crate::hardware::broker::acpi::{lid_state, power_report, thermal_watch};
 
 /// Nothing is kept while no battery is known of; the last report then goes
 /// stale by itself.
 pub fn battery(got: impl Fn(Key) -> Option<Value>, now_ms: u64) {
     if let Some(word) = report_word(got) {
         power_report::record(word, now_ms);
+    }
+}
+
+/// The word has no mark in it, so there is nothing the watch asks to be done.
+pub fn heat(got: impl Fn(Key) -> Option<Value>, now_ms: u64) {
+    if let Some(word) = thermal_word(got) {
+        let _ = thermal_watch::thermal(word, now_ms);
     }
 }
 

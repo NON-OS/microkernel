@@ -39,16 +39,15 @@ stage hands the SMC ASC window to the kernel as `apple,smc`
 the node on the M5 (0x88000, 0x4000, 0x100, [`adt.tsv:128`](../hardware/apple-m5-j813-adt.tsv#L128 "smc")): a first boot
 built with `nonos-apple-smc-probe` wakes the SMC ([`smc_probe.rs:45`](../../src/arch/aarch64/apple/smc_probe.rs#L45 "probe")) and
 prints the address of the shared buffer and
-the RTKit buffers the SMC named, which places it. The keys of the battery, charger, lid and power button
-are a closed list that is only read ([`smc_keys.rs:31`](../../src/arch/aarch64/apple/smc_keys.rs#L31 "Key")). Each comes in
-the answer itself, so the place of the shared buffer is not needed
-([`smc.rs:50`](../../src/arch/aarch64/apple/smc.rs#L50 "without_buffer")). The one session the kernel holds polls them
-([`smc_service.rs:47`](../../src/arch/aarch64/apple/smc_service.rs#L47 "step")), stepped from the loop of init and never waited
-for; an SMC that asks for RAM is refused, since no DART is before it
-([`smc_own_memory.rs:44`](../../src/arch/aarch64/apple/smc_own_memory.rs#L44 "Buffers")). The charge, the charger, whether the battery is charged and the minutes left
-([`smc_battery.rs:44`](../../src/arch/aarch64/apple/smc_battery.rs#L44 "report_word")) answer `MkBatteryStatus`, and the lid and power button post their keys to the
-shell ([`smc_report.rs:45`](../../src/arch/aarch64/apple/smc_report.rs#L45 "lid_button")). Missing: that boot answer, power off wired
-to it, the shutdown flag of the PMU, temperatures and their limits, power
+the RTKit buffers the SMC named, which places it. The keys of the battery, charger, lid, power
+button and temperatures are a closed list that is only read ([`smc_keys.rs:34`](../../src/arch/aarch64/apple/smc_keys.rs#L34 "Key")). Each comes in the
+answer itself, so the place of the shared buffer is not needed ([`smc.rs:50`](../../src/arch/aarch64/apple/smc.rs#L50 "without_buffer")). The one session the
+kernel holds polls them ([`smc_service.rs:47`](../../src/arch/aarch64/apple/smc_service.rs#L47 "step")), stepped from the loop of init and never waited for;
+an SMC that asks for RAM is refused, since no DART is before it ([`smc_own_memory.rs:44`](../../src/arch/aarch64/apple/smc_own_memory.rs#L44 "Buffers")). The
+charge, the charger, whether the battery is charged and the minutes left ([`smc_battery.rs:44`](../../src/arch/aarch64/apple/smc_battery.rs#L44 "report_word"))
+answer `MkBatteryStatus`, and the lid and power button post their keys to the shell
+([`smc_report.rs:54`](../../src/arch/aarch64/apple/smc_report.rs#L54 "lid_button")). The hottest temperature is kept with no mark on it ([`smc_heat.rs:75`](../../src/arch/aarch64/apple/smc_heat.rs#L75 "thermal_word")). Missing: that boot
+answer, power off wired to it, the shutdown flag of the PMU, a temperature at which to act, power
 domains, and sleep.
 
 **A-USB.** Two USB-C ports, `port-usb-c-1` and `port-usb-c-2`

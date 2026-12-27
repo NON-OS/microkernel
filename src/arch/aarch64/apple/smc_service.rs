@@ -69,7 +69,11 @@ fn turns(link: &mut Link<AscWindow>, button: &mut Button, now: u64) -> Result<()
         match link.step(now)? {
             Told::Nothing => break,
             Told::Up => boot_log::ok("SMC", "up; its keys are read, none is written"),
-            Told::Battery => report::battery(|k| link.got(k), crate::sys::clock::since_boot_ms()),
+            Told::Battery => {
+                let now_ms = crate::sys::clock::since_boot_ms();
+                report::battery(|k| link.got(k), now_ms);
+                report::heat(|k| link.got(k), now_ms);
+            }
             Told::LidButton => {
                 report::lid_button(button, |k| link.got(k), power_key::lid, power_key::press)
             }
