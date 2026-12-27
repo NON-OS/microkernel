@@ -63,6 +63,7 @@ pub fn run() -> ! {
     super::call::mark_start();
     let mut guest = Guest::new(pid as u32);
     guest.links = alloc::rc::Rc::new(super::guest::Links::load());
+    let path = launch.path.clone();
     let code = match start(&mut guest, launch) {
         Ok(()) => {
             routine(b"[LINUX] guest running\n");
@@ -71,6 +72,10 @@ pub fn run() -> ! {
         }
         Err(step) => {
             super::file::clear_private();
+            // The person who typed it reads why, not only the log's marker.
+            if let Some(line) = super::start_words::refused(&path, step) {
+                say(line.as_bytes());
+            }
             say(step);
             super::start_stop::stop(super::start_stop::why(step), 2)
         }

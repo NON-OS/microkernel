@@ -1,0 +1,101 @@
+[
+ {
+  "name": "home-made-unchecked",
+  "file": "userland/capsule_linux/src/linux/file/private/home_rule.rs",
+  "old": "        let _ = store.mkdir(dir);\n        store.there(dir) == There::Folder\n",
+  "new": "        store.mkdir(dir)\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "home-made-again",
+  "file": "userland/capsule_linux/src/linux/file/private/home_rule.rs",
+  "old": "        if store.there(dir) == There::Folder {\n            return true;\n        }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "home-file-taken-for-folder",
+  "file": "userland/capsule_linux/src/linux/file/private/home_rule.rs",
+  "old": "        store.there(dir) == There::Folder\n",
+  "new": "        store.there(dir) != There::Missing\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "home-gone-on-no-answer",
+  "file": "userland/capsule_linux/src/linux/file/private/home_rule.rs",
+  "old": "    store.there(at) == There::Missing\n",
+  "new": "    store.there(at) != There::Folder\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "home-root-left-out",
+  "file": "userland/capsule_linux/src/linux/file/private/home_rule.rs",
+  "old": ", [at, b\"/root\"].concat()]",
+  "new": ", [at, b\"/home\"].concat()]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "refusal-said-twice",
+  "file": "userland/capsule_linux/src/linux/start_words.rs",
+  "old": "    if SAID.contains(&step) {\n        return None;\n    }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "refusal-keeps-the-marker",
+  "file": "userland/capsule_linux/src/linux/start_words.rs",
+  "old": "            format!(\"it was refused ({})\", marker.strip_prefix(\"[LINUX] \").unwrap_or(marker))",
+  "new": "            format!(\"it was refused ({})\", marker)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "refusal-home-words-lost",
+  "file": "userland/capsule_linux/src/linux/start_words.rs",
+  "old": "\"its home folder could not be made\"",
+  "new": "\"refused\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ },
+ {
+  "name": "refusal-without-the-program",
+  "file": "userland/capsule_linux/src/linux/start_words.rs",
+  "old": "Some(format!(\"linux: {name} does not start: {why}\\n\"))",
+  "new": "Some(format!(\"linux: does not start: {why}\\n\"))",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- home_make_tests start_words_tests"
+  ]
+ }
+]

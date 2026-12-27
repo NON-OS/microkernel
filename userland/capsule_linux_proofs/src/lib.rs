@@ -97,6 +97,14 @@ mod tests;
 #[path = "../../capsule_linux/src/linux/file/private/seed_rule.rs"]
 pub mod seed_rule;
 
+/// The home of a family, made and taken away: the rule over any store.
+#[path = "../../capsule_linux/src/linux/file/private/home_rule.rs"]
+pub mod home_rule;
+
+/// What a person reads when a program does not start.
+#[path = "../../capsule_linux/src/linux/start_words.rs"]
+pub mod start_words;
+
 // The caches of GTK: the image precomputed member, or the /tmp of this run.
 #[path = "../../capsule_linux/src/linux/gtk_prep/needs.rs"]
 pub mod gtk_needs;
