@@ -371,7 +371,7 @@ class Difference(unittest.TestCase):
         now = BASE.but(on=(BASE.on | {"clock"}) - {"policy"}, attest=0, smp="4", dev=frozenset({"unconfined-dma"}), extra=("nonos-x",))
         self.assertEqual([c.text() for c in changes(BASE, now)],
                          ["+ clock", "- policy", "+ unconfined-dma", "+ nonos-x", "~ CPUs of a boot: default -> 4",
-                          "~ NONOS_ATTEST: 1 -> 0"])
+                          "~ NONOS_ATTEST: 1 -> 0 (no build reads it)"])
         self.assertEqual(changes(now, now), [])
         self.assertEqual(changes(BASE.but(attest="1"), BASE), [])
 

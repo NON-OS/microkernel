@@ -78,7 +78,7 @@ Without one of these, an action that only reads starts from the saved file, `--a
 | `--list` | `components`, each with `slug`, `feature`, `service`, `group`, `about`, `needs`, `needs_one_of`, `needs_words`, `works_with_less_without`, `may`, `required` and more; `seeds` |
 | `--show` | `source`, `config`, `notes` |
 | `--check` | `source`, `ok`, `refused`, `notes` |
-| `--diff` | `from`, `to`, `same`, `changes`, each with `change`, `kind`, `name`, `was` and `now` |
+| `--diff` | `from`, `to`, `same`, `changes`, each with `change`, `kind`, `name`, `was` and `now`; `kind` is `unread` for a setting no build reads (the name, `NONOS_ATTEST`, `NONOS_STARK_KERNEL_ATTEST`), and the text says so beside it |
 | `--names` | `names` |
 | a file written | `file`, `written`, `config`, `notes` |
 | a refusal | `error`, a list of lines, and `status` |
