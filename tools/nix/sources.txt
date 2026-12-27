@@ -8,7 +8,7 @@
 # lists for each host, cmake by the ones Kitware lists, llama.cpp by commit
 # and tree hash.
 lua           https://www.lua.org/ftp/lua-5.4.9.tar.gz                                                  2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6  MIT:doc/readme.html
-zstd          https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz               eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3  BSD-3-Clause OR GPL-2.0-only
+zstd          https://github.com/meta/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz               eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3  BSD-3-Clause OR GPL-2.0-only
 john          https://www.openwall.com/john/k/john-1.9.0.tar.xz                                         0b266adcfef8c11eed690187e71494baea539efbd632fe221181063ba09508df  GPL-2.0-or-later:doc/LICENSE
 python        https://www.python.org/ftp/python/3.12.15/Python-3.12.15.tar.xz                          c2c4321961fab0fb999d66e0cecf521c2ab3994c7992873ea99e306c1094fd5a  PSF-2.0 AND 0BSD
 zlib          https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz                                                        bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16  Zlib
@@ -28,7 +28,7 @@ readline83-005 https://ftp.gnu.org/gnu/readline/readline-8.3-patches/readline83-
 readline83-006 https://ftp.gnu.org/gnu/readline/readline-8.3-patches/readline83-006                    4ebd261a608287796e171af0ea9af5a1e3122e46672accda2484b6698c47c1a4  NOASSERTION
 quickjs       https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz                                    b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a  MIT
 jq            https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-1.8.2.tar.gz                  71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af  MIT
-tcl           https://prdownloads.sourceforge.net/tcl/tcl8.6.18-src.tar.gz                              14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e  TCL:license.terms
+tcl           https://downloads.sourceforge.net/project/tcl/Tcl/8.6.18/tcl8.6.18-src.tar.gz             14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e  TCL:license.terms
 mruby         git+https://github.com/mruby/mruby@a309524d0bc90eef077a24634db2495a6f68e318             sha256-PfiOcp65nnlLRFObdi43dII5MC4rYLO8oVw+3uEbIMg=  MIT
 ripgrep       https://static.crates.io/crates/ripgrep/ripgrep-15.2.0.crate                              a30750b6d0743bfdd2656ebbaf4555aa278c43144b84bc389bcbfa399485ec71  Unlicense OR MIT
 fd-find       https://static.crates.io/crates/fd-find/fd-find-10.5.0.crate                              f35becce49c551724fd26d9824ec01d6578868cecbcc4e3d060658f9f8ad1e4d  MIT OR Apache-2.0

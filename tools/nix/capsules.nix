@@ -482,7 +482,7 @@ let
   // cpythonTarball "LIBFFI_TARBALL" "https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz" "f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc"
   // cpythonTarball "XZ_TARBALL" "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.gz" "507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543"
   // cpythonTarball "BZIP2_TARBALL" "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz" "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
-  // cpythonTarball "ZSTD_TARBALL" "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz" "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
+  // cpythonTarball "ZSTD_TARBALL" "https://github.com/meta/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz" "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3"
   // cpythonTarball "SETUPTOOLS_WHEEL" "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl" "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2");
 
   # The WebAssembly core spec suite at the commit userland/nonos_wasm/spec/run.sh
