@@ -237,3 +237,61 @@ fn of_the_two_i2c_drivers_the_answer_that_names_a_keyboard_wins() {
         assert_eq!(strongest(a, b), want, "{a:?} and {b:?}");
     }
 }
+
+/// The health answer an I2C driver gives setup: the magic, an OK status,
+/// then the found flag and the keyboard byte, every other byte zero.
+fn told_setup(found: u8, keyboard: u8) -> Vec<u8> {
+    let mut r = vec![0u8; 24 + 56];
+    r[0..4].copy_from_slice(b"DIHN");
+    r[24] = found;
+    r[26] = keyboard;
+    r
+}
+
+fn hid0_driven_hid1_unread(name: &str, _: &[u8]) -> Option<Vec<u8>> {
+    match name {
+        "driver.i2c_hid0" => Some(told_setup(1, 1)),
+        "driver.i2c_hid1" => Some(told_setup(0, 2)),
+        _ => None,
+    }
+}
+
+fn hid1_driven(name: &str, _: &[u8]) -> Option<Vec<u8>> {
+    (name == "driver.i2c_hid1").then(|| told_setup(1, 1))
+}
+
+fn hid1_unread(name: &str, _: &[u8]) -> Option<Vec<u8>> {
+    (name == "driver.i2c_hid1").then(|| told_setup(0, 2))
+}
+
+fn both_without(name: &str, _: &[u8]) -> Option<Vec<u8>> {
+    name.starts_with("driver.i2c_hid").then(|| told_setup(1, 0))
+}
+
+/// What setup's screen 1 says of I2C keyboards with the drivers `up` running
+/// and answering as `answer` does.
+fn i2c_line(up: &[&'static str], answer: nonos_libc::scene::Answer) -> Option<Vec<u8>> {
+    use nonos_libc::scene::{set, Scene};
+    let procs = up.iter().enumerate().map(|(i, n)| (40 + i as u32, *n, 0, None)).collect();
+    set(Scene { procs, answer, ..Scene::default() });
+    let found = setup_screen_proofs::keyless::found::look();
+    set(Scene::default());
+    found.lines().get(2).map(|l| l.to_vec())
+}
+
+#[test]
+fn setup_reads_both_i2c_drivers_and_one_not_up_is_no_answer() {
+    const DRIVEN: &[u8] = b"I2C keyboard: it is driven, but no key came from it.";
+    const H0: &str = "driver.i2c_hid0";
+    const H1: &str = "driver.i2c_hid1";
+    let unread =
+        |l: Option<Vec<u8>>| l.is_some_and(|l| l.starts_with(b"I2C keyboard: one was found"));
+    assert_eq!(i2c_line(&[H0, H1], hid0_driven_hid1_unread).as_deref(), Some(DRIVEN));
+    assert_eq!(i2c_line(&[H1], hid1_driven).as_deref(), Some(DRIVEN), "the second alone");
+    assert_eq!(i2c_line(&[H0, H1], hid1_driven).as_deref(), Some(DRIVEN), "the first silent");
+    assert!(unread(i2c_line(&[H1], hid1_unread)), "the second's unread keyboard");
+    assert!(unread(i2c_line(&[H0, H1], hid1_unread)), "beside a silent first");
+    assert_eq!(i2c_line(&[H0, H1], both_without), None, "a touchpad and no keyboard");
+    assert_eq!(i2c_line(&["driver.ps2_kbd0"], hid0_driven_hid1_unread), None, "neither is up");
+    assert_eq!(i2c_line(&[H0], hid1_driven), None, "the first up and silent");
+}
