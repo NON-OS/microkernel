@@ -87,7 +87,8 @@ MARKERS = {
 
 # A glob a source names as a string literal: every tracked path it matches,
 # at the depth of the glob, is an input of the crate.
-GLOBS = ("userland/*/Capsule.mk", "userland/capsule_*/src", "linker*.ld")
+GLOBS = ("userland/*/Capsule.mk", "userland/capsule_*/Cargo.toml", "userland/capsule_*/src",
+         "linker*.ld")
 
 # The trust set the seal rewrites as it signs and enrolls. A capsule that read
 # it would be rebuilt between its signing and the kernel build, which would
