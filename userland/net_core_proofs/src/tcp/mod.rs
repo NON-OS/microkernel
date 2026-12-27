@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod anon_route_wait_tests;
 mod connect_gate_tests;
 mod dev_chain_gate_tests;
 mod direct_cut_tests;

@@ -119,7 +119,7 @@ and net.ntp, where it ships, binds no port until it may ask
 ## 9.5 Check it yourself
 
 ```
-grep -c "direct-route" tools/nix/capsules-dev.json   # 18 development capsules
+grep -c "direct-route" tools/nix/capsules-dev.json   # 20 development capsules
 grep -n "pub fn pick" -A10 userland/nonos_route_link/src/pick.rs
 grep -n "DIRECT" -A1 userland/route_choice/src/choice.rs
 ```

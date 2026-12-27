@@ -25,6 +25,7 @@ use crate::tcp_client::connect;
 use crate::tcp_client::errno::{E_ERRNO, NOT_UP, NO_ROUTE};
 use crate::trace;
 
+use super::super::route_wait_rule::route_refused;
 use super::job::{Job, Stage, ESTABLISH_MS};
 
 /// Ask net.tcp for a connection to an authority. `None`, traced, when it
@@ -32,15 +33,18 @@ use super::job::{Job, Stage, ESTABLISH_MS};
 /// that follow.
 pub(super) fn start(tcp_port: u32, address: [u8; 4], dir_port: u16, path: &[u8]) -> Option<Job> {
     match connect(tcp_port, address, dir_port) {
-        Ok(handle) => Some(Job {
-            handle,
-            request: get(path),
-            sent: 0,
-            stage: Stage::Opening,
-            deadline: mk_uptime_ms().saturating_add(ESTABLISH_MS),
-            opening: false,
-            raw: alloc::vec::Vec::new(),
-        }),
+        Ok(handle) => {
+            super::super::route_wait::accepted();
+            Some(Job {
+                handle,
+                request: get(path),
+                sent: 0,
+                stage: Stage::Opening,
+                deadline: mk_uptime_ms().saturating_add(ESTABLISH_MS),
+                opening: false,
+                raw: alloc::vec::Vec::new(),
+            })
+        }
         /*
          * Not "refused": nothing at the far end ever saw these. A network
          * that is not up yet is said once per sweep by the sweep, not here
@@ -49,6 +53,9 @@ pub(super) fn start(tcp_port: u32, address: [u8; 4], dir_port: u16, path: &[u8])
         Err(errno) => {
             if errno == E_ERRNO + NOT_UP || errno == E_ERRNO + NO_ROUTE {
                 super::super::cold_wait::not_up();
+            } else if route_refused(errno, E_ERRNO) {
+                // Said once, as the directory begins to wait (route_wait.rs).
+                super::super::route_wait::refused();
             } else {
                 trace::say(b"dir connect failed");
                 trace::say_num(b"dir connect errno", errno as u64);
