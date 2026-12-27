@@ -34,6 +34,7 @@ sys.path.insert(0, str(HERE.parent))
 import nonos_test_image as ti  # noqa: E402
 from nonos_qemu import lanes, machine  # noqa: E402
 from nonos_test_image.rows import load  # noqa: E402
+from nonos_drive.test_steps_files import steps, steps_files  # noqa: E402
 
 DRIVER = "nonos-capsule-driver-usb-audio"
 NONE = "[AUDIO] no output device"
@@ -95,6 +96,14 @@ class RowSound(unittest.TestCase):
         steps = [s for s in row.prelude + row.body if s.startswith("logged:") and USB in s]
         self.assertTrue(steps, "the steps read the USB output from the log, wherever it came")
         self.assertIn(f"line:{USB}", row.judge)
+
+    def test_no_steps_file_waits_for_no_output_device(self):
+        """A row or a steps file left out of the walk alike: every machine
+        nonos-qemu builds has the xHCI, the hda=none lane included."""
+        self.assertIn("qemu-xhci,id=xhci", machine.devices("nat", None, None, {"sound": "none"}))
+        found = [str(p.relative_to(ROOT)) for p in steps_files()
+                 if any(s.split(":", 1)[0] in ("until", "then", "logged", "after") and NONE in s for s in steps(p))]
+        self.assertEqual(found, [])
 
     def test_a_row_waiting_for_none_beside_an_xhci_is_named(self):
         row = next(r for r in self.rows if r.id == "usb-kbd-unplug")

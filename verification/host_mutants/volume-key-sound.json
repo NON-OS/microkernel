@@ -1,0 +1,9 @@
+[
+ {
+  "name": "volume-key-waits-for-no-output",
+  "file": "userland/capsule_desktop_shell/test/volume-key-no-sound.steps",
+  "old": "logged:[AUDIO] output driver.usb_audio0:60\n",
+  "new": "until:[AUDIO] no output device, playback refused:60\n",
+  "cmd": ["sh", "-c", "cd tools && python3 -m unittest -q nonos_test_image.test_row_sound"]
+ }
+]
