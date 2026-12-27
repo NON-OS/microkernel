@@ -32,8 +32,10 @@ flowchart TD
    cannot be bound, the claim is kept and the mouse goes on without the line,
    as the keyboard does without IRQ1.
 3. Empty the output buffer, then bring the keyboard up: hold its port off, read
-   the configuration byte, set the IRQ1 and translation bits, enable the port
-   and send Enable Scanning (0xF4). Only a keyboard that does not acknowledge
+   the configuration byte, waited for up to 2.5 s as an embedded controller
+   busy after a reset answers it late (`CONFIG_TIMEOUT_MS`,
+   `userland/capsule_driver_ps2_input/src/init/wait.rs`), set the IRQ1 and
+   translation bits, enable the port and send Enable Scanning (0xF4). Only a keyboard that does not acknowledge
    that is reset with 0xFF, then asked again. A keyboard that answers neither is
    tolerated, so one plugged in later still works (`enable_keyboard`,
    [`userland/capsule_driver_ps2_input/src/init/enable_keyboard/enable.rs:28-38`](../../../userland/capsule_driver_ps2_input/src/init/enable_keyboard/enable.rs#L28-L38 "enable_keyboard")).
