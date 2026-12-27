@@ -161,6 +161,14 @@ class Calls(unittest.TestCase):
             text = LISTING.replace("mov\tedi, esi", load)
             self.assertEqual(calls.find(disasm.parse(text)).sites[2].tag, tag, load)
 
+    def test_an_instruction_that_fills_the_byte_column_keeps_its_mnemonic(self):
+        # Ten bytes leave no space before the tab, as llvm-objdump prints a movabs.
+        text = LISTING.replace("    102b: b8 4d 53 56 4c               \tmov\teax, 0x4c56534d",
+                               "    102b: 48 b8 4d 53 56 4c 00 00 00 00\tmovabs\trax, 0x4c56534d")
+        insn = next(i for i in disasm.parse(text) if i.addr == 0x102b)
+        self.assertEqual((insn.mnemonic, insn.operands, insn.size), ("movabs", "rax, 0x4c56534d", 10))
+        self.assertEqual(calls.find(disasm.parse(text)).sites[-1].tag, MSVL)
+
 
 def abi():
     return rights.Abi(names={MMAP: "MMAP", MDBG: "MDBG", MSVL: "MSVL"},
