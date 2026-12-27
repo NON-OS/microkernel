@@ -36,6 +36,8 @@ pub fn build_context(
             wallpaper_policy_sent,
             input_kind_mask: super::input_mask::SHELL_INPUT_MASK,
             input_ready: false,
+            input_subscribed_pid: 0,
+            compositor_pid: crate::setup::discover::compositor_pid().unwrap_or(0),
             wm_notify_ready: false,
             wm_subscribed_pid: 0,
             grab_held: Default::default(),

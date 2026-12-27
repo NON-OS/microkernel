@@ -17,6 +17,7 @@
 use crate::state::Context;
 
 pub fn subscribe_input(ctx: &mut Context, input_router_port: u32) {
+    let pid = crate::server::peer_follow::input_router_pid();
     if super::subscribe_input_router::subscribe_input_router(
         input_router_port,
         &mut ctx.next_request_id,
@@ -25,5 +26,6 @@ pub fn subscribe_input(ctx: &mut Context, input_router_port: u32) {
     .is_ok()
     {
         ctx.links.input_ready = true;
+        ctx.links.input_subscribed_pid = pid;
     }
 }

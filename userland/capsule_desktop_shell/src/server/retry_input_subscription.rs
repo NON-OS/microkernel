@@ -21,10 +21,12 @@ pub fn retry_input_subscription(ctx: &mut Context) {
     if ctx.links.input_ready || ctx.ports.input_router_port == 0 {
         return;
     }
+    let pid = crate::server::peer_follow::input_router_pid();
     let rid = ctx.issue_request_id();
     if input_router_client::subscribe(ctx.ports.input_router_port, rid, ctx.links.input_kind_mask)
         .is_ok()
     {
         ctx.links.input_ready = true;
+        ctx.links.input_subscribed_pid = pid;
     }
 }

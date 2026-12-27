@@ -22,20 +22,28 @@ use nonos_libc::slice::service::service_lookup_into;
 use super::wm_follow_rule::lost;
 use crate::state::Context;
 
-/// The pid the registry names for the window manager, or 0.
-pub fn registered() -> u32 {
+/// The port and pid the registry names for the window manager, or zeros.
+fn named() -> (u32, u32) {
     let (mut port, mut pid) = (0u32, 0u32);
     if service_lookup_into(b"wm", Some(&mut port), Some(&mut pid)) == 0 {
-        pid
+        (port, pid)
     } else {
-        0
+        (0, 0)
     }
 }
 
-/// Mark the subscription to be asked again when the window manager it was
-/// made with is no longer the one the registry names.
+/// The pid the registry names for the window manager, or 0.
+pub fn registered() -> u32 {
+    named().1
+}
+
+/// Mark the subscription to be asked again, at the port the registry names
+/// now, when the window manager it was made with is no longer the one the
+/// registry names.
 pub fn follow(ctx: &mut Context) {
-    if ctx.links.wm_notify_ready && lost(ctx.links.wm_subscribed_pid, registered()) {
+    let (port, pid) = named();
+    if ctx.links.wm_notify_ready && lost(ctx.links.wm_subscribed_pid, pid) {
         ctx.links.wm_notify_ready = false;
+        ctx.ports.wm_port = port;
     }
 }

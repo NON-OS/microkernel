@@ -26,6 +26,8 @@ use crate::state::Context;
 
 pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
     refresh_clock(ctx);
+    // A compositor started again holds no overlay of the shell (peer_follow.rs).
+    crate::server::peer_follow::follow_compositor(ctx);
     // A display plugged in or pulled out: the desktop moved onto the new
     // canvas before anything else draws this tick.
     crate::server::canvas::follow(ctx);
@@ -34,6 +36,8 @@ pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
     crate::server::trusted_band::sync(ctx);
     crate::server::lock::tick(ctx, tick_ms);
     crate::server::roots::tick(ctx, tick_ms);
+    // A router started again holds no subscription and no grab (peer_follow.rs).
+    crate::server::peer_follow::follow_input(ctx);
     if !ctx.links.input_ready {
         let port = ctx.ports.input_router_port;
         crate::setup::subscribe_input(ctx, port);
