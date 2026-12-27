@@ -66,8 +66,10 @@ TEST = "a test runner, probe, proof or records capsule"
 # builds it. outside() names any other that is in neither, and the suite fails
 # on one, so a new program is chosen or explained, never forgotten.
 OUTSIDE = {
-    "capsule_js": "JavaScript: declared only; make does not build it until its publisher signs it "
-                  "(userland/nonos_js/README.md)",
+    "capsule_js": "JavaScript waits on its first release seal: a tool of userland/apps.list rides "
+                  "nonos-tool-capsules into the release profiles, which ship only a capsule with a sealed "
+                  "trust set, and scripts/baselines/unsealed.txt may only shrink; the release signer makes "
+                  "its publisher keys and its trust set first (userland/nonos_js/README.md)",
     "capsule_mdview": "an example, not an app: it shows /readme.txt and no other file "
                       "(userland/capsule_mdview/src/mdview/load.rs)",
     "capsule_qrgen": "an example, not an app: it draws the code of one fixed address and takes no input "
