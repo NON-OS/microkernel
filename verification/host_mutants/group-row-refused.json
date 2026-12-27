@@ -1,0 +1,46 @@
+[
+ {
+  "name": "group-row-expects-shared",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "pass = [\"line:[VT-D] refused:\", \"none:[VT-D] shared:\", \"line:e1000e: link up \"]",
+  "new": "pass = [\"line:[VT-D] shared:\", \"none:[VT-D] refused:\", \"line:[HDA] ready: \", \"line:e1000e: link up \"]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_group nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "group-row-lets-shared-pass",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "\"line:[VT-D] refused:\", \"none:[VT-D] shared:\", ",
+  "new": "\"line:[VT-D] refused:\", ",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_group nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "group-row-holder-unheard",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "\"none:[VT-D] shared:\", \"line:e1000e: link up \"]",
+  "new": "\"none:[VT-D] shared:\"]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_group nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "group-steps-wait-for-both",
+  "file": "tools/nonos_boot_lanes/group.steps",
+  "old": "logged:[VT-D] :600\n",
+  "new": "until:[HDA] ready: :600\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_group nonos_test_image.test_walk"
+  ]
+ }
+]
