@@ -83,6 +83,14 @@ class Check(unittest.TestCase):
         self.assertTrue(lines and all(l.startswith("refused: ") for l in lines))
         self.assertTrue(any("nsh.attest" in l and "(src/lib.rs:" in l for l in lines))
 
+    def test_a_feature_no_kernel_for_nonos_builds_with_is_refused(self):
+        self.assertEqual(self.check(BASE + ",std"),
+                         ["refused: std builds the kernel for the tests of the host, not for NONOS (Cargo.toml)"])
+        self.assertEqual(self.check(BASE + ",nonos-capsule-driver-gpio"),
+                         ["refused: nonos-capsule-driver-gpio names a capsule no image carries "
+                          "(userland/capsule_driver_gpio/Capsule.mk)"])
+        self.assertEqual(self.check(BASE + ",nonos-capsule-driver-i2c-pci"), [], "a capsule an image carries")
+
     def test_the_build_adds_nonos_smp_unless_told_not_to(self):
         self.assertEqual(own.with_smp(["a"], True), ["a", "nonos-smp"])
         self.assertEqual(own.with_smp(["a", "nonos-smp"], True), ["a", "nonos-smp"])
