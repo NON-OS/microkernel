@@ -75,7 +75,7 @@ The bus runs in fast mode unless a device on it declared a lower speed
 
 `driver.i2c_hid0` asks for the address setup bound (`OP_ACPI_HID`, `handle`,
 [`userland/capsule_driver_i2c_pci/src/server/handlers/acpi_hid.rs:35-48`](../../../userland/capsule_driver_i2c_pci/src/server/handlers/acpi_hid.rs#L35-L48 "handle")) and
-probes it (`reprobe`, [`userland/capsule_driver_i2c_hid/src/setup/run.rs:45-53`](../../../userland/capsule_driver_i2c_hid/src/setup/run.rs#L45-L53 "reprobe")).
+probes it (`reprobe`, [`userland/capsule_driver_i2c_hid/src/setup/run.rs:72-80`](../../../userland/capsule_driver_i2c_hid/src/setup/run.rs#L72-L80 "reprobe")).
 When there is none, or no descriptor answers there, it scans the addresses in
 reach ([a pad with no address](i2c-hid-sweep.md#the-scan-of-the-hid-driver)).
 

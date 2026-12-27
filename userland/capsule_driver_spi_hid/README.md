@@ -68,7 +68,7 @@ Each answer is awaited for up to 50 reads 10 ms apart, about half a second ([`us
 
 ## Loop, retry and exit codes
 
-With a GpioInt line, spi0 is asked for the doorbell each round. Once the line has rung once, a quiet line is looked at again after 2 ms; until then, or with no line, reads go by a 4 ms timer ([`userland/capsule_driver_spi_hid/src/run.rs:32-36`](src/run.rs#L32-L36 "TIMER_MS"), [`userland/capsule_driver_spi_hid/src/run.rs:55-66`](src/run.rs#L55-L66 "doorbell_proven")).
+With a GpioInt line, spi0 is asked for the doorbell each round. Once the line has rung once, a quiet line is looked at again after 2 ms; until then, or with no line, reads go by a 4 ms timer ([`userland/capsule_driver_spi_hid/src/run.rs:37-41`](src/run.rs#L37-L41 "TIMER_MS"), [`userland/capsule_driver_spi_hid/src/run.rs:55-66`](src/run.rs#L55-L66 "doorbell_proven")).
 A device not ready is brought up again every 500 ms, at most 20 times in a row, then the driver exits `EXIT_GAVE_UP` (6); a device that came up and later went away starts afresh ([`userland/capsule_driver_spi_hid/src/retry.rs:17-22`](src/retry.rs#L17-L22 "BRING_UP_TRIES"), [`userland/capsule_driver_spi_hid/src/run.rs:42-52`](src/run.rs#L42-L52 "EXIT_GAVE_UP")).
 A failed heap init exits 1 ([`userland/capsule_driver_spi_hid/src/main.rs:54-56`](src/main.rs#L54-L56 "mk_exit")).
 
