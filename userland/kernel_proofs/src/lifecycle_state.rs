@@ -18,6 +18,10 @@
 
 #[path = "../../../src/services/lifecycle/state/constants.rs"]
 mod constants;
+#[path = "../../../src/services/lifecycle/state/forgive.rs"]
+mod forgive;
+#[path = "../../../src/services/lifecycle/state/forgive_rule.rs"]
+pub mod forgive_rule;
 #[path = "../../../src/services/lifecycle/state/respawn.rs"]
 mod respawn;
 // pid and generation are read by liveness.rs, which needs the process table

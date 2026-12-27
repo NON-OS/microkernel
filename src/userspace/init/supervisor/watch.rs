@@ -65,6 +65,11 @@ pub(crate) fn tick(now_ms: u64) {
             (false, 0) => now_ms.max(1),
             (false, since) => since,
         };
+        // First seen ended: a long run since its last start forgives the
+        // restarts spent before it.
+        if !alive && w.dead_since == 0 {
+            state.forgive_if_ran_well(dead_since);
+        }
         if dead_since != w.dead_since {
             if let Some(entry) = WATCHED.lock().get_mut(i) {
                 entry.dead_since = dead_since;

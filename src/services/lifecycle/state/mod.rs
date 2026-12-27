@@ -18,6 +18,8 @@
 //! into constants, liveness, respawn policy and the type itself.
 
 mod constants;
+mod forgive;
+mod forgive_rule;
 mod liveness;
 mod respawn;
 mod types;
