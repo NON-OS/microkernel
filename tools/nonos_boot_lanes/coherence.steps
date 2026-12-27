@@ -1,5 +1,19 @@
 # Shared file maps: a Linux program maps a stored file shared, as LMDB
-# does, and the next run reads what the first left there.
+# does, and the next run reads what the first left there. A run the
+# Terminal starts is private, so nothing it prints reaches serial.log
+# (src/syscall/microkernel/debug.rs); the program runs in an offline box
+# instead, whose report the Terminal writes there as one [BOX] line with
+# the exit status (userland/capsule_terminal/src/jobs/box_draw.rs). Its
+# first part maps the file shared and sets a bit for each check that fails:
+# 1 a read map, 2 two pwrites seen through it, 4 a write map over it not
+# refused, 8 a write map, 16 a write through it seen by pread, 32 msync or
+# munmap failing, 64 an exec map of the file not refused (the file is no
+# proven program, userland/capsule_linux/src/linux/call/mem/map_file.rs);
+# then it starts perl again, a new program that opens the file afresh, and
+# 128 is set unless it reads HELLO, WORLD and BEYOND where they were written
+# and 9006 bytes. The exit status is those bits: 0 when every one held. The
+# box keeps /root for the run and both programs, and refuses no call a run
+# outside a box may make; the Terminal's input line holds the whole program.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -46,11 +60,11 @@ wait:5
 shot:desktop
 key:ctrl+alt+t
 wait:40
-type:linux perl -e 'open F,"+>/root/m.db";print F "A"x8192;close F;open F,"+</root/m.db";$d=fileno F;$r=syscall(9,0,16384,1,1,$d,0);print "P ro ",$r>0?"ok":"fail $!","\n";($h,$y)=("HELLO","BEYOND");syscall(18,$d,$h,5,100);syscall(18,$d,$y,6,9000);print "P seen ",unpack("P5",pack("J",$r+100))," ",unpack("P6",pack("J",$r+9000)),"\n";print "P over ",syscall(9,0,4096,3,1,$d,0)>0?"allowed":"refused $!","\n";syscall(11,$r,16384);$w=syscall(9,0,4096,3,1,$d,0);print "P rw ",$w>0?"ok":"fail $!","\n";pipe R,W;syswrite W,"WORLD";close W;syscall(0,fileno R,$w+200,5);$b="\0"x5;syscall(17,$d,$b,5,200);print "P read $b\n";print "P msync ",syscall(26,$w,4096,4)," unmap ",syscall(11,$w,4096),"\n";print "P exec ",syscall(9,0,4096,5,1,$d,0)>0?"allowed":"refused $!","\n"'
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+type:linux --box offline perl -e 'open F,"+>/root/m.db";print F "A"x8192;close F;open F,"+</root/m.db";$d=fileno F;$f=0;$r=syscall(9,0,16384,1,1,$d,0);$f|=1 if $r<=0;($h,$y)=("HELLO","BEYOND");syscall(18,$d,$h,5,100);syscall(18,$d,$y,6,9000);$f|=2 if unpack("P5",pack("J",$r+100)).unpack("P6",pack("J",$r+9000)) ne "HELLOBEYOND";$f|=4 if syscall(9,0,4096,3,1,$d,0)>0;syscall(11,$r,16384);$w=syscall(9,0,4096,3,1,$d,0);$f|=8 if $w<=0;pipe R,W;syswrite W,"WORLD";close W;syscall(0,fileno R,$w+200,5);$b="\0"x5;syscall(17,$d,$b,5,200);$f|=16 if $b ne "WORLD";$f|=32 if syscall(26,$w,4096,4)||syscall(11,$w,4096);$f|=64 if syscall(9,0,4096,5,1,$d,0)>0;close F;print "P first $f\n";$ENV{P1}=$f;exec "perl","-e",q{open F,"/root/m.db" or exit 255;$s=do{local $/;<F>};$n=$ENV{P1}|(substr($s,100,5).substr($s,200,5).substr($s,9000,6).length($s) eq "HELLOWORLDBEYOND9006"?0:128);print "P mask $n\n";exit $n}'
 key:ret
-wait:180
+until:source=capsule_linux:400
 shot:coherence
-type:linux perl -e 'open F,"/root/m.db" or die;my $s=do{local $/;<F>};print "P next_run ",substr($s,100,5)," ",substr($s,200,5)," ",substr($s,9000,6)," size ",length $s,"\n"'
-key:ret
-wait:150
-shot:next-run
