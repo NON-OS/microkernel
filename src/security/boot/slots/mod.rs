@@ -21,7 +21,8 @@
 mod footer;
 mod read;
 pub mod record;
+pub mod served;
 pub mod slot;
 
-pub use read::boot_slots_record;
+pub use read::{boot_slots_record, trailer};
 pub use record::RECORD_LEN;

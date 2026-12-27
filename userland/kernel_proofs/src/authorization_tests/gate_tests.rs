@@ -83,3 +83,17 @@ fn a_quote_is_withdrawn_from_a_token_that_reaches_the_network() {
         }
     }
 }
+
+#[test]
+fn the_boot_trailers_reach_only_a_holder_of_attest_read() {
+    // MkBootFacts serves the facts record and, past it, the kernel's and the
+    // loader's proof trailers (security/boot/slots/served.rs). One number,
+    // one gate: AttestRead, which About holds; DeviceEnum alone, which reads
+    // the installer's images, is not it.
+    let about = token(vec![Capability::AttestRead]);
+    assert!(is_allowed(&about, SyscallNumber::MkBootFacts));
+    for other in [Capability::DeviceEnum, Capability::Hardware, Capability::Admin] {
+        assert!(!is_allowed(&token(vec![other]), SyscallNumber::MkBootFacts), "{other:?}");
+    }
+    assert!(!is_allowed(&about, SyscallNumber::MkInstallSource));
+}

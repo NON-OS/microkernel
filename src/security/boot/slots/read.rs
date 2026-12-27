@@ -24,6 +24,7 @@ use spin::Once;
 
 use super::footer::regions;
 use super::record::{encode, RECORD_LEN};
+use super::served::Trailer;
 use super::slot::{slot, Slot};
 use crate::boot::handoff::api::get_handoff;
 use crate::boot::handoff::types::MODULE_KIND_BOOT_TRAILER;
@@ -70,4 +71,13 @@ fn kernel_slot() -> Option<Slot> {
         return checked.then_some(s);
     }
     Some(s)
+}
+
+/// The bytes of this boot's trailer of `which`, as the loader left them: the
+/// kernel's cut from its signed file, the loader's its own module.
+pub fn trailer(which: Trailer) -> Option<&'static [u8]> {
+    match which {
+        Trailer::Kernel => Some(regions(module_bytes(KIND_KERNEL_IMAGE, MAX_KERNEL_FILE)?)?.proof),
+        Trailer::Loader => module_bytes(MODULE_KIND_BOOT_TRAILER, MAX_TRAILER),
+    }
 }
