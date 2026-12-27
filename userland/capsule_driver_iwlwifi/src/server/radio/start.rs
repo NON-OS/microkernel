@@ -24,21 +24,29 @@ use nonos_wifi_core::scan_list::ScanResults;
 use crate::driver::Driver;
 use crate::firmware::gen3::sweep::Sweep;
 
-use super::bring::{bring_up, Seen};
+use super::bring::{bring_up, Fell, Seen};
+use super::clock::now_ms;
 use super::join::Join;
+use super::restart::Restart;
+use super::restarts::Restarts;
 use super::say::Line;
 use super::state::{Radio, State};
 
 impl Radio {
-    /// Bring the radio up on the claimed card, or record why not.
+    /// Bring the radio up on the claimed card. A bring-up that failed once
+    /// the card was laid out rests and is tried again, as a restart is; one
+    /// that failed before is recorded, for the status reply.
     pub fn start(d: &mut Driver) -> Radio {
         let mut seen = Seen::default();
-        let state = match bring_up(d, &mut seen) {
+        let (state, retry) = match bring_up(d, &mut seen) {
             Ok(up) => {
                 Line::new().text(b"radio up; passive scanning").send();
-                State::Up(alloc::boxed::Box::new(up))
+                (State::Up(alloc::boxed::Box::new(up)), None)
             }
-            Err(f) => {
+            Err(fell) => {
+                let f = match fell {
+                    Fell::Before(f) | Fell::After { why: f, .. } => f,
+                };
                 // A card the bring-up touched is stopped; one it never touched
                 // is left as setup left it, for the driver's own protocol.
                 if seen.touched {
@@ -58,10 +66,16 @@ impl Radio {
                     give_back(d);
                     mk_exit(EXIT_ABSENT);
                 }
-                State::Down(f)
+                let retry = match fell {
+                    Fell::After { rig, addr, .. } => {
+                        Some(Restart { rig, addr, at_ms: 0, restarts: Restarts::NEW })
+                    }
+                    Fell::Before(_) => None,
+                };
+                (State::Down(f), retry)
             }
         };
-        Radio {
+        let mut radio = Radio {
             state,
             sweep: Sweep::new(),
             results: ScanResults::new(),
@@ -69,6 +83,11 @@ impl Radio {
             next_ms: 0,
             join: Join::new(),
             pci: (d.device_id, d.claim_epoch),
+        };
+        if let (Some(r), State::Down(f)) = (retry, &radio.state) {
+            let f = *f;
+            radio.wait_to_restart(r, f, now_ms());
         }
+        radio
     }
 }

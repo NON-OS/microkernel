@@ -48,7 +48,7 @@ impl Radio {
             }
             Err(f) => {
                 self.master_off();
-                self.wait_or_stay_down(r, f, now);
+                self.wait_to_restart(r, f, now);
             }
         }
     }

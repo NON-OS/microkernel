@@ -24,20 +24,13 @@ use super::say::Line;
 use super::state::{Radio, State};
 
 impl Radio {
-    /// Wait for the next restart, or stay down with `why`.
-    pub(super) fn wait_or_stay_down(&mut self, mut r: Restart, why: Failure, now: u64) {
+    /// Wait for the next restart after `why`: the rests grow, and never end
+    /// while the capsule runs (`Restarts`).
+    pub(super) fn wait_to_restart(&mut self, mut r: Restart, why: Failure, now: u64) {
         Line::new().text(b"radio down: ").text(why.text().as_bytes()).send();
-        match r.restarts.after_failure(now) {
-            Some(at_ms) => {
-                let n = u32::from(r.restarts.tries());
-                Line::new().text(b"firmware restart ").num(n).text(b" after a rest").send();
-                r.at_ms = at_ms;
-                self.state = State::Restarting(r);
-            }
-            None => {
-                Line::new().text(b"firmware restarts spent; the radio stays down").send();
-                self.state = State::Spent(why);
-            }
-        }
+        r.at_ms = r.restarts.after_failure(now);
+        let n = u32::from(r.restarts.tries());
+        Line::new().text(b"firmware restart ").num(n).text(b" after a rest").send();
+        self.state = State::Restarting(r);
     }
 }

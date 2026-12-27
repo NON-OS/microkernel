@@ -43,7 +43,27 @@ use super::report::station_addr;
 use super::rig::{boot_rig, Rig};
 use super::seen::{Seen, Up};
 
-pub fn bring_up(d: &Driver, ids: &mut Seen) -> Result<Up, Failure> {
+/// How a bring-up that did not come up ended: before the card had its memory
+/// and firmware laid out, or after, with the laid-out card and the station
+/// address to restart from.
+#[derive(Clone, Copy)]
+pub enum Fell {
+    Before(Failure),
+    After { rig: &'static Rig, addr: Option<[u8; 6]>, why: Failure },
+}
+
+pub fn bring_up(d: &Driver, ids: &mut Seen) -> Result<Up, Fell> {
+    let rig = lay_out(d, ids).map_err(Fell::Before)?;
+    let addr = station_addr();
+    let bus_master = |master| command(d.device_id, d.claim_epoch, master);
+    master_on(rig.regs, &mut Uptime, rig.transport.csr, bus_master)
+        .and_then(|()| boot_rig(rig))
+        .and_then(|dev| finish(dev, rig, addr, Restarts::NEW))
+        .map_err(|why| Fell::After { rig, addr, why })
+}
+
+/// The card identified, its image chosen and its memory granted and laid out.
+fn lay_out(d: &Driver, ids: &mut Seen) -> Result<&'static Rig, Failure> {
     let (image, transport) = identify(d, ids)?;
     let blob = gen3_blob(image).ok_or(Failure::Refused(Refusal::ImageNotBundled(image)))?;
     Line::new().text(b"firmware ").text(blob.name.as_bytes()).send();
@@ -67,9 +87,5 @@ pub fn bring_up(d: &Driver, ids: &mut Seen) -> Result<Up, Failure> {
     let mem = Memory { ctrl, rbs, fw: fw_refs };
     let (hw_rev, rf_id, discrete) = (ids.hw_rev, ids.rf_id, !transport.integrated);
     let board = Board { hw_rev, imr_enabled: transport.imr_enabled, rf_id, pnvm, discrete };
-    let rig: &'static Rig = Box::leak(Box::new(Rig { regs, mem, fw, ucode, board, transport }));
-    let bus_master = |master| command(d.device_id, d.claim_epoch, master);
-    master_on(rig.regs, &mut Uptime, rig.transport.csr, bus_master)?;
-    let dev = boot_rig(rig)?;
-    finish(dev, rig, station_addr(), Restarts::NEW)
+    Ok(Box::leak(Box::new(Rig { regs, mem, fw, ucode, board, transport })))
 }
