@@ -1,15 +1,20 @@
 # The installer after setup: welcome, proofs, disks, then the word that
 # confirms, the last four letters of the serial of the empty NVMe disk
 # nonos-qemu --install-target gives (NONOS-TARGET), and the line the
-# installer says when the disk is written and read back.
-wait:20
+# installer says when the disk is written and read back. One Enter more than
+# the screens need lands on Confirm, where Enter does nothing until the word
+# matches, so a screen that comes up late never has the word typed into it
+# (tools/nonos_records/drive.py, INSTALL).
+wait:60
 shot:welcome
 key:ret
-wait:5
+wait:20
 shot:proofs
 key:ret
-wait:10
+wait:30
 shot:disks
+key:ret
+wait:20
 key:ret
 wait:5
 type:rget

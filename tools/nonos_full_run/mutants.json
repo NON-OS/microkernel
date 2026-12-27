@@ -184,5 +184,11 @@
   "file": "tools/nonos_full_run/stages.py",
   "old": "made_of(\"install-setup.steps\", \"installer.steps\")",
   "new": "made_of(\"setup.steps\", \"installer.steps\")"
+ },
+ {
+  "name": "installer-types-word-on-disks",
+  "file": "tools/nonos_full_run/installer.steps",
+  "old": "key:ret\nwait:20\nkey:ret\n",
+  "new": "key:ret\n"
  }
 ]
