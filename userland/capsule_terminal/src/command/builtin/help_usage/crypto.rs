@@ -26,8 +26,8 @@ pub(crate) const CRYPTO: &[(&[u8], &[u8], &[u8])] = &[
     (b"rand", b"rand [n]", b"n random bytes from the kernel, as hex; sixteen by default"),
     (
         b"attest",
-        b"attest",
-        b"what the loader checked, the hash of the kernel and the one its proof was for",
+        b"attest [export FILE]",
+        b"what the loader checked; export writes the kernel's proof to FILE",
     ),
     (b"pcr", b"pcr", b"the measured-boot hashes alone, one per line"),
 ];
