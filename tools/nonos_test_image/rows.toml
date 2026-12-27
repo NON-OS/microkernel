@@ -99,6 +99,13 @@ pass = ["line:{\"1\": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c5
         "regex:\\(<AddressFamily\\.AF_INET6?: \\d+>, <SocketKind\\.SOCK_\\w+: \\d+>, \\d+, '', \\('(127\\.0\\.0\\.1|::1)', 80",
         "regex:(?m)^7\\r?\\n8\\r?$", "line:No matching distribution", "none:Traceback"]
 
+# pip builds a pure-Python sdist with the setuptools of the packages drive's
+# wheelhouse, with no index, and the module it installed is imported.
+[[row]]
+id = "pip-sdist"
+steps = "userland/nonos_cpython/test/pip-sdist.steps"
+pass = ["line:SDIST 7", "none:Traceback"]
+
 [[row]]
 id = "loopback-rate"
 steps = "userland/nonos_cpython/test/loopback-rate.steps"
@@ -334,10 +341,6 @@ pass = ["line:[BROWSER-MEM] page refused: needs ", "line:[BROWSER-MEM] image ref
 id = "sleep-key"
 steps = "userland/capsule_desktop_shell/test/sleep-key.steps"
 pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
-
-[[skip]]
-steps = "userland/nonos_cpython/test/pip-sdist.steps"
-why = "waits for its row, from the lane that wrote it"
 
 [[row]]
 # The Bluetooth page of Settings on a machine with no controller says so
