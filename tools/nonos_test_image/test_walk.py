@@ -392,6 +392,19 @@ class SideBySide(unittest.TestCase):
                                                                                      + rows("a", "b")))]
         self.assertEqual(got, [("main", ["a", "b"]), ("m1-smp-1", ["c"])])
 
+    def test_the_shared_boots_walk_before_every_boot_of_one_row(self):
+        # One row on a machine of its own (c) comes before a machine whose
+        # rows share a boot (e, f) in the registry, and the default machine's
+        # row alone (z) comes before its shared ones.
+        rs = ([Row("z", "z.steps", (), tuple(PRE), ("type:z",), judge=("line:did type:z",), alone=True)]
+              + rows("a", "b") + rows("c", machine=("--smp", "1")) + rows("e", "f", machine=("--net", "off")))
+        got = [(name, [[r.id for r in b.rows] for b in bs]) for name, bs in groups(plan(rs))]
+        self.assertEqual(got, [("main", [["a", "b"], ["z"]]), ("m1-net-off", [["e", "f"]]), ("m2-smp-1", [["c"]])])
+
+    def test_the_default_machine_walks_first_even_with_rows_alone(self):
+        got = [name for name, _ in groups(plan(rows("e", "f", machine=("--net", "off")) + rows("c")))]
+        self.assertEqual(got, ["main", "m1-net-off"])
+
     def test_two_machines_are_up_at_once_and_every_row_is_recorded_with_its_group(self):
         m = Machine(self.out)
         both = threading.Barrier(2, timeout=10)

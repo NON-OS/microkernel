@@ -280,6 +280,14 @@ def plan(rows):
     return boots
 
 
+def shared_rows(rows):
+    """The rows of the boots several rows share, in registry order: what a
+    quick walk takes, leaving out every row with a boot of its own and the
+    rows of the kept disk."""
+    keep = {r.id for b in plan(rows) if len(b.rows) > 1 for r in b.rows}
+    return [r for r in rows if r.id in keep]
+
+
 def lead(boot, i):
     """How many steps before row i's own: the Ctrl-C typed before every body
     but the first of a boot."""
