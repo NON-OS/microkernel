@@ -8,7 +8,10 @@ each is built.
 The language toolchains an agent builds with ship as app images, each in a
 box with the home folder, the right to start its own programs and a
 terminal, and no network: a build fetches nothing, so pip and npm install
-only what is already on the machine. The Node box adds JIT, which V8 needs.
+only what is already on the machine. The Node box adds JIT, which V8 uses: node
+typed in the Terminal runs with it, and node started by a script with no policy of its
+own, such as npm's, runs in that script's box without it and is told to run
+`--jitless` (`userland/capsule_linux/src/linux/call/spawn/exec_jit.rs`).
 Each is built as on [the build page](app-images-build.md), from `tools`, with b3sum on the PATH,
 from Alpine v3.25, the newest stable release, rather than the v3.20 the
 catalogue reads (`--release`, [image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L44 "--release")):

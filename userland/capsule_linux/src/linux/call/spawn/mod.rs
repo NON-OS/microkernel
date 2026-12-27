@@ -23,6 +23,7 @@ mod exec_args;
 mod exec_at;
 mod exec_built_in;
 mod exec_clear;
+pub(crate) mod exec_jit;
 mod exec_load;
 mod exec_resolve;
 mod exec_rewrite;

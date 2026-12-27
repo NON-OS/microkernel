@@ -33,6 +33,10 @@ mod console_tests;
 mod dir_children_tests;
 mod dirent_old_tests;
 mod dirent_tests;
+// What a program running without JIT is told.
+#[path = "../../../../capsule_linux/src/linux/call/spawn/exec_jit.rs"]
+mod exec_jit;
+mod exec_jit_tests;
 mod sockets_wait_tests;
 // The vector is an x86_64 image and the reader takes only the host machine.
 #[cfg(target_arch = "x86_64")]
