@@ -18,6 +18,11 @@ on:
         required: false
         type: string
         default: "scratch"
+      platforms:
+        description: "false runs the verify lane alone; the platform, Windows and devcontainer builds do not read the trust mode"
+        required: false
+        type: boolean
+        default: true
     secrets:
       SIGNING_KEY_BASE64:
         required: false
@@ -43,6 +48,7 @@ concurrency:
 jobs:
   platforms:
     name: nix build (${{ matrix.name }})
+    if: inputs.platforms
     strategy:
       fail-fast: false
       matrix:
@@ -79,12 +85,16 @@ jobs:
 
   # Windows builds in WSL2, the way a Windows contributor does: the same make
   # command inside a Linux distribution, from a checkout whose line endings
-  # .gitattributes leaves alone, on a Nix no one configured. The build and the
-  # check each get a machine: the disk of the distribution is a file on C: that
+  # .gitattributes leaves alone, the build on a Nix no one configured. The
+  # check builds the checks of x86_64-linux, the derivations the Linux shards
+  # of verify build: from nothing, on two jobs, it ran past six hours and never
+  # gave a verdict, so it reads the project cache as every Linux job does, and
+  # writes nothing to it. The build and the check each get a machine: the disk of the distribution is a file on C: that
   # only grows, and the two together filled what C: has, on which Linux makes
   # that disk read-only in the middle of a build.
   windows:
     name: make ${{ matrix.target }} (windows, WSL2)
+    if: inputs.platforms
     strategy:
       fail-fast: false
       matrix:
@@ -136,6 +146,19 @@ jobs:
             done
           fi
           curl -fsSL https://nixos.org/nix/install | sh -s -- --no-daemon --yes
+      - name: Read the project cache (make check)
+        if: matrix.target == 'check' && vars.NONOS_CACHIX != ''
+        env:
+          NONOS_CACHIX: ${{ vars.NONOS_CACHIX }}
+          WSLENV: NONOS_CACHIX
+        run: |
+          set -euo pipefail
+          keys="$(curl -fsSL --retry 5 "https://app.cachix.org/api/v1/cache/${NONOS_CACHIX}" \
+            | python3 -c 'import json, sys; print(" ".join(json.load(sys.stdin)["publicSigningKeys"]))')"
+          [ -n "$keys" ]
+          mkdir -p ~/.config/nix
+          printf 'extra-substituters = https://%s.cachix.org\nextra-trusted-public-keys = %s\n' "$NONOS_CACHIX" "$keys" \
+            >> ~/.config/nix/nix.conf
       - name: Copy the checkout into the Linux filesystem
         run: |
           set -euo pipefail
@@ -156,6 +179,7 @@ jobs:
 
   container:
     name: nix build (devcontainer)
+    if: inputs.platforms
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:

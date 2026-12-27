@@ -116,13 +116,17 @@ jobs:
 
   # The exact build a release tag runs: no seeds, the committed trust
   # set verified against every rebuilt capsule. Tag-only gates hid every
-  # release failure so far; this one runs here first.
+  # release failure so far; this one runs here first. Only its verify lane
+  # reads the trust mode: the platform, Windows and devcontainer builds are
+  # the same derivations and commands as those of build above, which ran
+  # each of them twice a push, the longest past six hours both times.
   production-build:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]'
     uses: ./.github/workflows/ci-build.yml
     secrets: inherit
     with:
       trust-mode: production
+      platforms: false
 
   supply-chain:
     uses: ./.github/workflows/ci-supply-chain.yml
