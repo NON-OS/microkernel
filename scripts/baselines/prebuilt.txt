@@ -33,6 +33,8 @@ fixture userland/relocate_proofs/fixtures/*
 fixture userland/market_proofs/fixtures/*
 generated nonos-data/market/index.bin
 generated nonos-data/models/catalogue.bin
+# The records of the toolchain bundles, from nonos_toolchain records.
+generated nonos-data/toolchains/records.bin
 # The local test chain's throwaway TLS root and leaves, from tools/devnet/tls/generate.py;
 # only a devnet development build embeds the root, and no release compiles it.
 generated tools/devnet/tls/*
