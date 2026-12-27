@@ -12,7 +12,9 @@
 #   userland/nonos_llvm/cross.sh SRC BUILD HOST MUSL LIBCXX PACK
 # SRC the patched LLVM tree, BUILD the build directory, HOST the out of
 # host.sh, MUSL and LIBCXX the out directories of the C library and of
-# libc++ (each holding its driver), PACK the pack cc-test will carry.
+# libc++ (each holding its driver), PACK the pack cc-test will carry. An
+# empty PACK configures clang and lld alone, without cc-test: the build of
+# the toolchain (toolchain.sh), which no file of cc/ reaches.
 #
 # What is left out, and why: LLVM_ENABLE_PLUGINS and CLANG_PLUGIN_SUPPORT,
 # as NONOS has no dynamic loader and no dlopen; every JIT and ORC user
@@ -28,6 +30,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # x86_64 is the user target of the driver config; the AArch64 back end is
 # built in, so the same clang also compiles for aarch64.
 ARCH=x86_64
+CC_TEST=()
+[ -z "$PACK" ] || CC_TEST=(-DLLVM_EXTERNAL_PROJECTS=nonos_cc -DLLVM_EXTERNAL_NONOS_CC_SOURCE_DIR="$HERE/cc"
+	-DCC_TEST_PACK="$PACK")
 mkdir -p "$BUILD"
 cmake -G Ninja -S "$SRC/llvm" -B "$BUILD" \
 	-DCMAKE_BUILD_TYPE=MinSizeRel \
@@ -41,8 +46,7 @@ cmake -G Ninja -S "$SRC/llvm" -B "$BUILD" \
 	-DLLVM_DEFAULT_TARGET_TRIPLE=$ARCH-nonos-user \
 	-DLLVM_TARGETS_TO_BUILD="X86;AArch64" \
 	-DLLVM_ENABLE_PROJECTS="clang;lld" \
-	-DLLVM_EXTERNAL_PROJECTS=nonos_cc -DLLVM_EXTERNAL_NONOS_CC_SOURCE_DIR="$HERE/cc" \
-	-DCC_TEST_PACK="$PACK" \
+	${CC_TEST[@]+"${CC_TEST[@]}"} \
 	-DLLVM_NATIVE_TOOL_DIR="$HOST/bin" \
 	-DLLVM_TABLEGEN="$HOST/bin/llvm-tblgen" -DCLANG_TABLEGEN="$HOST/bin/clang-tblgen" \
 	-DLLVM_ENABLE_PIC=OFF -DLLVM_ENABLE_PLUGINS=OFF -DCLANG_PLUGIN_SUPPORT=OFF \

@@ -38,7 +38,7 @@ NEEDS = (
 
 
 def lay(src, out):
-    """The carried layout of `src` (OUT/llvm of userland/nonos_llvm/build.sh)
+    """The carried layout of `src` (llvm/ of the toolchain userland/nonos_llvm/toolchain.sh makes)
     under `out`, once it holds what a compile and a link read."""
     rules.check(NAME, src, NEEDS)
     rules.copy(src, out)

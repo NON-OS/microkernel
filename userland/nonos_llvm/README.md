@@ -13,7 +13,9 @@ cc-test is a job of the build runner.
 
 | File | What it does |
 |---|---|
-| `build.sh` | the whole build, or with `NONOS_LLVM_PROOF=1` the proof of the recipe |
+| `build.sh` | cc-test against a toolchain, made first when there is none, or with `NONOS_LLVM_PROOF=1` the proof of the recipe |
+| `toolchain.sh` | clang and ld.lld with what cc-test links against, which no file of `cc/` or `test/` reaches |
+| `source.sh` | the pinned tree both builds read, held to its sha256 and patched |
 | `host.sh` | llvm-min-tblgen, llvm-tblgen and clang-tblgen for the build machine |
 | `cross.sh` | the CMake configuration of the cross build, and what it leaves out |
 | `carry.sh` | the layout carried on NONOS |
@@ -22,6 +24,13 @@ cc-test is a job of the build runner.
 | `sqlite/build.sh` | Tcl, zlib and the SQLite test suite for cc-test, and its drive |
 | `cc/` | cc-test: runner, steps, ELF check, in-process driver, CMake project |
 | `test/` | the Linux reference, the inputs and expected outputs, the steps file |
+
+The toolchain is a build of its own, kept by the Nix build as
+`nonos-upstream-cc-toolchain`: its archives, the headers the cross build
+generated and the carried layout. `build.sh` configures the cross build
+again with cc-test, puts those in place and compiles only the files of
+`cc/`, then links cc-test against the archives: an edit to cc-test or
+its tests builds none of clang again.
 
 The tarball is held to its sha256 in `tools/nonos_llvm/pins.py`, the same
 bytes `userland/nonos_libcxx/build.sh` checks; the SQLite amalgamation

@@ -794,11 +794,48 @@ let
     sha256 = "91cb8fa61771c63c262efb553059b7c7ad6757afa5857af6265e4b0bdc2a14a5";
   };
 
-  # clang and ld.lld on NONOS and cc-test (userland/capsule_cc_test): the C
-  # library, libc++ on it, then userland/nonos_llvm/build.sh, which builds
-  # the table generators for the build machine (with the cc of stdenv),
-  # cross builds clang, lld and cc-test, and holds every archive and program
-  # to nonos-native-check.
+  # clang and ld.lld on NONOS (userland/nonos_llvm/toolchain.sh): the C
+  # library and libc++ on it, built into the output so their drivers name
+  # it, then the table generators for the build machine (with the cc of
+  # stdenv) and the cross build of clang and lld, every archive and program
+  # held to nonos-native-check. The output keeps what cc-test links against.
+  # Only the C library, libc++, the LLVM recipe and the tools that build
+  # them reach it, so cc-test and its tests rebuild without it.
+  ccToolchain = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-cc-toolchain";
+    src = src.paths [ "userland/nonos_musl/build.sh" "userland/nonos_musl/dev_probe.sh"
+      "userland/nonos_musl/fetch.sh" "userland/nonos_musl/nonos-cc.in" "userland/nonos_musl/remove.list"
+      "userland/nonos_musl/overlay" "userland/nonos_musl/strptime.patch" "userland/nonos_musl/thread-name.patch"
+      "userland/nonos_musl/arc4random.patch" "userland/nonos_libcxx/build.sh" "userland/nonos_libcxx/nonos-c++.in"
+      "userland/nonos_llvm/toolchain.sh" "userland/nonos_llvm/source.sh" "userland/nonos_llvm/host.sh"
+      "userland/nonos_llvm/cross.sh" "userland/nonos_llvm/carry.sh" "userland/nonos_llvm/x86_64-nonos-user.cfg"
+      "userland/nonos_llvm/patches" "tools/nonos_llvm/__init__.py" "tools/nonos_llvm/__main__.py"
+      "tools/nonos_llvm/pins.py" "tools/nonos_llvm/source.py" "tools/nonos_llvm/size.py" "tools/nonos_llvm/span.py"
+      "tools/nonos_llvm/sqlite_args.py" "tools/nonos_rust_musl/__init__.py" "tools/nonos_rust_musl/elf_interp.py"
+      "tools/nonos_rust_musl/tree.py" "tools/nonos-native-check" "tools/nonos_native_check" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake
+      pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $out/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
+      mkdir -p $TMPDIR/dl
+      ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
+      LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$out/musl/sysroot bash userland/nonos_libcxx/build.sh $out/cxx x86_64
+      HOST_CC=cc HOST_CXX=c++ NONOS_MUSL=$out/musl NONOS_LIBCXX=$out/cxx NONOS_SRC_CACHE=$TMPDIR/dl \
+        NONOS_LLVM_TOOLCHAIN=$out JOBS=$NIX_BUILD_CORES bash userland/nonos_llvm/toolchain.sh $TMPDIR/llvm
+    '';
+    # The sources and objects of the C library and libc++ are not read past
+    # their build: the drivers, the sysroots and the probe object stay.
+    installPhase = "rm -rf $out/musl/src $out/cxx/src $out/cxx/build";
+  };
+
+  # cc-test (userland/capsule_cc_test), built against the toolchain above
+  # by userland/nonos_llvm/build.sh: the configuration of the cross build
+  # with cc-test, the SQLite suite and the pack, then the objects of cc/
+  # and the link, the program held to nonos-native-check.
   ccTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-cc-test";
     src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_llvm"
@@ -811,7 +848,6 @@ let
     dontFixup = true;
     buildPhase = ''
       export HOME=$TMPDIR
-      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
       export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
       mkdir -p $TMPDIR/dl
       ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
@@ -819,9 +855,9 @@ let
       ln -s ${sqliteSrcZip} $TMPDIR/dl/sqlite-src-3500400.zip
       ln -s ${tclTarball} $TMPDIR/dl/tcl8.6.16-src.tar.gz
       ln -s ${phpZlibTarball} $TMPDIR/dl/zlib-1.3.1.tar.gz
-      LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64
-      HOST_CC=cc HOST_CXX=c++ NONOS_MUSL=$TMPDIR/musl NONOS_LIBCXX=$TMPDIR/cxx NONOS_SRC_CACHE=$TMPDIR/dl \
-        JOBS=$NIX_BUILD_CORES bash userland/nonos_llvm/build.sh $TMPDIR/llvm
+      HOST_CC=cc HOST_CXX=c++ NONOS_MUSL=${ccToolchain}/musl NONOS_LIBCXX=${ccToolchain}/cxx \
+        NONOS_LLVM_TOOLCHAIN=${ccToolchain} NONOS_SRC_CACHE=$TMPDIR/dl JOBS=$NIX_BUILD_CORES \
+        bash userland/nonos_llvm/build.sh $TMPDIR/llvm
     '';
     installPhase = "install -D -m 0755 $TMPDIR/llvm/bin/cc-test $out/bin/cc-test";
   };
