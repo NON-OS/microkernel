@@ -284,5 +284,8 @@
  {"name": "debs-pool-unchecked", "file": "asset_debs.py", "old": "    if not URL.fullmatch(pool) or \"/.\" in pool:", "new": "    if False:"},
  {"name": "debs-needs-uncovered", "file": "asset_debs.py", "old": "    if missing:\n        raise ValueError(f\"{name}: its debs pin none of its needs", "new": "    if False:\n        raise ValueError(f\"{name}: its debs pin none of its needs"},
  {"name": "family-without-debs", "file": "asset_recipe.py", "old": "FAMILY = (\"family\", \"needs\", \"debs\", \"pool\")", "new": "FAMILY = (\"family\", \"needs\")"},
- {"name": "content-pins-not-the-recipes", "file": "source_asset.py", "old": "    if \"debs\" in recipe and pins != asset_needs.parse(recipe[\"debs\"]):", "new": "    if False:"}
+ {"name": "content-pins-not-the-recipes", "file": "source_asset.py", "old": "    if \"debs\" in recipe and pins != asset_needs.parse(recipe[\"debs\"]):", "new": "    if False:"},
+ {"name": "lock-move-drops-logo", "file": "source_lock.py", "old": "\"G\": was.get(\"G\", \"\")", "new": "\"G\": \"\""},
+ {"name": "lock-move-unchecked", "file": "source_lock.py", "old": "    source_pins.checked(package, pins[package])\n", "new": ""},
+ {"name": "lock-move-said-b", "file": "source_lock.py", "old": "return was.get(\"B\", \"\")", "new": "return \"\""}
 ]

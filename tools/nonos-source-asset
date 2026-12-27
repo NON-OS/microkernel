@@ -19,8 +19,11 @@
 reach the upstream release. Run from the tree's root:
 
   tools/nonos-source-asset RECIPE.json [--out target/linux-sources] [--package-out target/linux-packages]
+  tools/nonos-source-asset --package NAME [--write-lock] [--out ...]
 
-RECIPE.json is one recipe object. In order, and stopping at the first fault:
+RECIPE.json is one recipe object; --package NAME takes the recipe of that
+package from userland/capsule_market/linux-catalogue.json instead. In
+order, and stopping at the first fault:
 
   1. upstream's checksum file (`sums`) and its `.asc` are fetched, and the
      signature must be a good one by the pinned release key (asset_sums.py);
@@ -37,7 +40,11 @@ RECIPE.json is one recipe object. In order, and stopping at the first fault:
      as --sources. With --package-out, the bundled content is also written
      there as <blake3>.tar, which `nonos-mirror-relay --content` serves.
 
-It prints the lock row the catalogue will pin. Nothing it fetches is run.
+It prints the lock row the catalogue will pin, and says whether the
+sources lock pins that content. --write-lock writes that one row into
+linux-catalogue.sources.lock.json, every other pin as it was: a
+maintainer's deliberate step, whose diff is reviewed before it is
+committed. Nothing it fetches is run.
 `--learn` takes the sha256 from the signed checksum file instead of the
 recipe (steps 2 and 3 then hold the bytes to it) and also writes
 OUT/<package>.recipe.json, the recipe with that sha256 filled in."""
@@ -57,9 +64,12 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+CATALOGUE = ROOT / "userland/capsule_market/linux-catalogue.json"
+LOCK = ROOT / "userland/capsule_market/linux-catalogue.sources.lock.json"
 sys.path.insert(0, str(ROOT / "tools"))
 
 from nonos_market_catalogue import asset_debs, asset_needs, asset_sums, deb_closure, deb_files, elf_needed  # noqa: E402
+from nonos_market_catalogue import source_asset, source_lock  # noqa: E402
 from nonos_market_catalogue.digest import blake3  # noqa: E402
 from nonos_market_catalogue.source_content import bundled  # noqa: E402
 from nonos_market_catalogue.source_recipe import checked  # noqa: E402
@@ -95,7 +105,10 @@ def signed_by_release_key(text: Path, sig: Path) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("recipe", type=Path)
+    ap.add_argument("recipe", type=Path, nargs="?")
+    ap.add_argument("--package", help="take this package's recipe from " + str(CATALOGUE.relative_to(ROOT)))
+    ap.add_argument("--write-lock", action="store_true",
+                    help="pin this content in the sources lock, every other pin as it was")
     ap.add_argument("--out", type=Path, default=Path("target/linux-sources"))
     ap.add_argument("--package-out", type=Path)
     ap.add_argument("--cache", type=Path, default=Path("target/source-asset-cache"))
@@ -105,7 +118,12 @@ def main() -> int:
                          "recipe's debs and pool")
     args = ap.parse_args()
     os.chdir(ROOT)
-    raw = given = json.loads(args.recipe.read_text())
+    if (args.recipe is None) == (args.package is None):
+        sys.exit("name one recipe: RECIPE.json or --package NAME")
+    try:
+        raw = given = json.loads(args.recipe.read_text()) if args.recipe else recipe_of(args.package)
+    except ValueError as why:
+        sys.exit(f"--package: {why}")
     if args.learn:
         raw = dict(raw, sha256="0" * 64)
     if args.pin_debs:
@@ -154,11 +172,39 @@ def main() -> int:
     row = {"asset": recipe["asset"], "sha256": got, "A": blake3(body), "sums": recipe["sums"],
            "B": blake3(content), "S": str(len(content))}
     print(f"content {tar}\nlock    {json.dumps(row)}")
+    print(locked(recipe["package"], row, source_lock.read(LOCK)))
+    if args.write_lock:
+        try:
+            was = source_lock.moved(LOCK, recipe["package"], source_asset.row(dict(recipe, sha256=got), content, body))
+        except ValueError as why:
+            sys.exit(f"--write-lock: {why}; the lock is as it was")
+        print(f"wrote   {LOCK.relative_to(ROOT)}: {recipe['package']} B {was or 'none'} -> {row['B']}; "
+              "review its diff before it is committed")
     if args.learn or args.pin_debs:
         done = args.out / f"{recipe['package']}.recipe.json"
         done.write_text(json.dumps(dict(given, sha256=got), indent=1, ensure_ascii=False) + "\n")
         print(f"recipe  {done}: the recipe with the sha256 upstream signed, for linux-catalogue.json")
     return 0
+
+
+def recipe_of(package: str, catalogue: Path = None) -> dict:
+    """The catalogue's source recipe of `package`, or ValueError."""
+    apps = json.loads((catalogue or CATALOGUE).read_text())["apps"]
+    found = [a for a in apps if isinstance(a, dict) and a.get("kind") == "source" and a.get("package") == package]
+    if not found:
+        raise ValueError(f"the catalogue has no source recipe {package!r}")
+    return found[0]
+
+
+def locked(package: str, row: dict, pins: dict) -> str:
+    """Whether the sources lock pins the content this run gave."""
+    pin = pins.get(package)
+    if pin is None:
+        return f"pinned  no: the sources lock pins nothing for {package}"
+    if (pin.get("B"), pin.get("S")) == (row["B"], row["S"]):
+        return f"pinned  yes: the sources lock pins {row['B']}"
+    return (f"pinned  no: the sources lock pins {pin.get('B')} ({pin.get('S')} bytes), this run gives "
+            f"{row['B']} ({row['S']} bytes); --write-lock pins it once it is approved")
 
 
 def get(url: str) -> bytes:

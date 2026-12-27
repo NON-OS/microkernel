@@ -40,7 +40,8 @@ COPY = ("tools/nonos_market_catalogue", "tools/nonos_linux_pack", "tools/nix/sto
         "userland/capsule_market/src/logos/table.rs", "userland/capsule_linux/src/linux/program_max.rs",
         "userland/capsule_market/linux-catalogue.lock.json", MARKET + "linux-catalogue.sources.lock.json",
         "docs/market/logos-licences.md", "nonos-data/market/index.json", "tools/devnet/market/index.json", VFS,
-        "userland/capsule_linux/src/linux/net/routed/endpoint.rs", "userland/capsule_simplex_ui/src/proto/cmd.rs")
+        "userland/capsule_linux/src/linux/net/routed/endpoint.rs", "userland/capsule_simplex_ui/src/proto/cmd.rs",
+        "tools/nonos-source-asset")
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 # Mutants run this many at a time, each worker in a tree of its own.
 JOBS = max(1, int(os.environ.get("NONOS_MUTANT_JOBS", os.cpu_count() or 1)))
