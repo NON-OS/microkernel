@@ -25,7 +25,6 @@ const I2C_PCI: &[u8] = b"driver.i2c_pci0";
 const I2C_HID: &[u8] = b"driver.i2c_hid0";
 /// The second I2C HID driver, for a keyboard beside the touchpad.
 const I2C_HID1: &[u8] = b"driver.i2c_hid1";
-const PS2: &[u8] = b"driver.ps2_kbd0";
 const GPIO: &[u8] = b"driver.gpio0";
 pub const SPI_HID: &[u8] = b"driver.spi_hid0";
 /// The Settings app, in each window the registry names it by. The endpoint
@@ -51,7 +50,6 @@ pub fn allowed(op: u8) -> Allowed {
         4 | 8 | 18 | 22 => Allowed::Services(&[SHELL]),
         9 => Allowed::Services(&[I2C_PCI, I2C_HID, I2C_HID1, GPIO, SPI_HID]),
         10 | 12 | 13 | 16 => Allowed::AnyAdmitted,
-        11 => Allowed::Services(&[PS2]),
         21 => Allowed::Services(&[GPIO]),
         25 => Allowed::Services(&SETTINGS),
         _ => Allowed::Nobody,
