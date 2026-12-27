@@ -30,5 +30,11 @@
  {"name": "reach-proof-crates-only", "file": "tools/nonos_proofs_affected/affected.py", "old": "    for lane in discover.lanes(root):", "new": "    for lane in (discover.as_lane(d, root) for d in discover.crates(root)):"},
  {"name": "lane-arguments-dropped", "file": "tools/nonos_proofs_affected/pool.py", "old": "test = [\"cargo\", \"test\", \"--quiet\", \"--locked\", *lane.args]", "new": "test = [\"cargo\", \"test\", \"--quiet\", \"--locked\"]"},
  {"name": "tpm-lane-not-known", "file": "tools/nonos_proofs_affected/pool.py", "old": "    if lane.dir in tpm and not all(", "new": "    if crate in tpm and not all("},
- {"name": "feature-lane-shares-the-pass", "file": "tools/nonos_proofs_affected/passed.py", "old": "self.host + [name, lane.name, \" \".join(lane.args)] + [", "new": "self.host + [name] + ["}
+ {"name": "feature-lane-shares-the-pass", "file": "tools/nonos_proofs_affected/passed.py", "old": "self.host + [name, lane.name, \" \".join(lane.args)] + [", "new": "self.host + [name] + ["},
+ {"name": "a-warning-passes", "file": "tools/nonos_proofs_affected/pool.py", "old": "                    if rc == 0 and warned and as_lane(crate, root).dir.name not in loose:", "new": "                    if False:"},
+ {"name": "the-summary-is-a-warning", "file": "tools/nonos_proofs_affected/pool.py", "old": "        if m.get(\"level\") == \"warning\" and m.get(\"spans\"):", "new": "        if m.get(\"level\") == \"warning\":"},
+ {"name": "unlinted-crate-held", "file": "tools/nonos_proofs_affected/pool.py", "old": "warned and as_lane(crate, root).dir.name not in loose:", "new": "warned:"},
+ {"name": "messages-not-asked-as-json", "file": "tools/nonos_proofs_affected/pool.py", "old": "    cmd.append(\"--message-format=json\")\n", "new": ""},
+ {"name": "a-message-not-shown", "file": "tools/nonos_proofs_affected/pool.py", "old": "        log.write(m.get(\"rendered\") or \"\")\n", "new": ""},
+ {"name": "lint-lists-unread", "file": "tools/nonos_proofs_affected/pool.py", "old": "    for name in (\"lintNone\", \"lintLib\"):", "new": "    for name in ():"}
 ]

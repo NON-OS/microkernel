@@ -40,7 +40,15 @@ while GitHub Actions is off on this repository.
   other, stopping at the first that fails, while cargo builds the next
   crate. A crate that starts a software TPM, or whose tests took 30 s of
   processor time on the last run here, runs alone with every job; any
-  other takes one job and the memory its tests last held.
+  other takes one job and the memory its tests last held. A crate also
+  fails when its build warns in its own package, mounted sources
+  included: the flake's clippy holds every proof crate to `-D warnings`,
+  so a kernel or capsule source a crate mounts by `#[path]` can break its
+  flake check from outside it. The warnings are read from the build the
+  tests need, in cargo's JSON messages, so a change that reaches hundreds
+  of crates costs no second build; the crates `checks.nix` does not lint
+  whole (`lintNone`, `lintLib`) are not held to them, and the warnings of
+  a path dependency are shown and not counted, as clippy counts them.
 - `budget.py` reads the jobs and memory from the machine: the cores this
   process may use and the memory free now, each under its control
   group's limit, less 1 GiB per job for the build beside the tests.

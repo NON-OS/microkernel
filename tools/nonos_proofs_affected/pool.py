@@ -18,7 +18,12 @@ A crate runs alone, with every job, when it starts a software TPM or when
 its tests took HEAVY seconds of processor time on the last run here; any
 other takes one job (RUST_TEST_THREADS=1, unless already set) and the
 memory its tests last held, or DEFAULT_BYTES. A crate passes when cargo and
-every binary exit 0; the whole output of one that fails is printed."""
+every binary exit 0 and its build warns of nothing in its own code: the
+flake's clippy runs with -D warnings, so a warning of a source a crate
+mounts fails the flake check of that crate. The warnings are read from the
+build the tests need, in cargo's JSON messages, not from a second build. A
+crate the flake does not lint whole (lintNone, lintLib of checks.nix) is
+not held to them. The whole output of one that fails is printed."""
 
 import collections
 import json
@@ -51,6 +56,53 @@ def needs_tpm(root):
     return {root / p for p in re.findall(r'"([^"]+)"', line)}
 
 
+def unlinted(root):
+    """The crates the flake's clippy does not hold to -D warnings over all
+    their targets (checks.nix lintNone and lintLib), by directory name."""
+    checks = root / "tools/nix/checks.nix"
+    text = checks.read_text() if checks.is_file() else ""
+    out = set()
+    for name in ("lintNone", "lintLib"):
+        m = re.search(rf"\b{name}\s*=\s*\[(.*?)\];", text, re.S)
+        out |= set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
+    return out
+
+
+def package_dir(package_id):
+    """The directory of a path package from cargo's package id, either
+    path+file:///dir#name@1.0 or name 1.0 (path+file:///dir); None for a
+    package of a registry."""
+    m = re.search(r"path\+file://([^#)\s]+)", package_id or "")
+    return Path(m.group(1)).resolve() if m else None
+
+
+def messages(lines, log, own=None):
+    """Cargo's output in --message-format=json: each compiler message
+    rendered into `log` as cargo would print it, any other line (a doctest
+    run now) as it came. Returns the warnings that point at code of the
+    package in directory `own`, every source it mounts included: clippy's
+    -D warnings holds that package, not its path dependencies."""
+    own = own.resolve() if own else None
+    warned = []
+    for line in lines:
+        try:
+            msg = json.loads(line) if line.startswith("{") else None
+        except ValueError:
+            msg = None
+        if not isinstance(msg, dict):
+            log.write(line)
+            continue
+        if msg.get("reason") != "compiler-message":
+            continue
+        m = msg.get("message", {})
+        log.write(m.get("rendered") or "")
+        if own and package_dir(msg.get("package_id")) != own:
+            continue
+        if m.get("level") == "warning" and m.get("spans"):
+            warned.append(m.get("rendered") or m.get("message", ""))
+    return warned
+
+
 def command(root, crate, tpm):
     """cargo test with what the lane adds to it, inside the dev shell for a
     TPM crate on a host without swtpm or tpm2-tools, which the shell carries
@@ -72,16 +124,21 @@ def runner():
 
 
 def build(root, crate, env, tpm, jobs, listed, log):
-    """(exit code of cargo, the binaries it gave record.py)."""
+    """(exit code of cargo, the binaries it gave record.py, the warnings of
+    the build)."""
     cmd = command(root, crate, tpm) + ["-j", str(jobs), "--config", runner()]
+    cmd.append("--message-format=json")
     try:
-        rc = subprocess.run(cmd, check=False, cwd=as_lane(crate, root).dir, env=dict(env, NONOS_PROOFS_RECORD=str(listed)),
-                            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT).returncode
+        p = subprocess.Popen(cmd, cwd=as_lane(crate, root).dir, env=dict(env, NONOS_PROOFS_RECORD=str(listed)),
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=log, text=True,
+                             errors="replace")
     except OSError as e:
         log.write(f"cannot start {cmd[0]}: {e}\n")
-        return 127, []
+        return 127, [], []
+    warned = messages(p.stdout, log, as_lane(crate, root).dir)
+    rc = p.wait()
     text = listed.read_text() if listed.exists() else ""
-    return rc, [json.loads(line) for line in text.splitlines()]
+    return rc, [json.loads(line) for line in text.splitlines()], warned
 
 
 def test(runs, log, threads, live):
@@ -160,6 +217,7 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
     open_work = threading.Condition()
     count = [0]
     tmp = Path(tempfile.mkdtemp(prefix="nonos-proofs-"))
+    loose = unlinted(root)
 
     def finish(r, log):
         with said:
@@ -184,7 +242,11 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
                 log = tmp / f"{i}.log"
                 t = time.monotonic()
                 with log.open("w") as f:
-                    rc, runs = build(root, crate, env, tpm, jobs, tmp / f"{i}.json", f)
+                    rc, runs, warned = build(root, crate, env, tpm, jobs, tmp / f"{i}.json", f)
+                    if rc == 0 and warned and as_lane(crate, root).dir.name not in loose:
+                        f.write(f"proofs: {len(warned)} warning{'s' if len(warned) > 1 else ''} in the build, "
+                                "which the flake's clippy -D warnings refuses\n")
+                        rc = 1
                 built.put((crate, rc, runs, time.monotonic() - t, log))
         finally:
             built.put(None)
