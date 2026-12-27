@@ -13,7 +13,7 @@ from .choice import DEV_OPTINS, Choice, faults, notes, of_seed
 from .diff import NAMES, shown
 from .file import ConfigError, load, render, write
 
-STARTS = (("full", "Full system", "every capsule, driver and app"),
+STARTS = (("full", "Every component", "every capsule, driver and app but the tests"),
           ("qemu", "Desktop", "the desktop to try under QEMU, not to install"),
           ("minimal", "Minimal", "core system only, no desktop or drivers"),
           ("microkernel-terminal-only", "Terminal", "core plus a single full-screen terminal"))

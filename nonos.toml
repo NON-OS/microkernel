@@ -3,9 +3,9 @@
 # is optional, and the values below are the defaults.
 
 # The kind of image. A profile sets floors: asking it for less fails.
-#   standard   the full system for real hardware: every driver, the desktop,
-#              first-boot setup and the installer; no serial console for
-#              capsules (a development image keeps one)
+#   standard   the desktop for real hardware: the drivers of
+#              microkernel-full-gui, first-boot setup and the installer; no
+#              serial console for capsules (a development image keeps one)
 #   hardened   standard, with Secure Boot and a TPM required at boot
 #   airgapped  hardened, with no network driver, stack or online program
 #              compiled in; it installs only from offline media

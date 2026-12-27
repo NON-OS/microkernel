@@ -44,7 +44,7 @@ unchanged.
 
 | profile | the image | loader policy |
 |---|---|---|
-| `standard` | the full system for real hardware: every driver, the desktop, first-boot setup, the installer; no serial console for capsules | standard |
+| `standard` | the desktop for real hardware: the drivers of `microkernel-full-gui`, first-boot setup, the installer; no serial console for capsules; `make full` adds every app and service a person can use | standard |
 | `hardened` | standard, with Secure Boot and a TPM required at boot | production: Secure Boot and a TPM required |
 | `airgapped` | hardened, with no network driver, network stack or online program compiled in; installs from offline media only | production |
 | `qemu` | the desktop for virtual machines, without the drivers only real hardware has | standard-qemu |
