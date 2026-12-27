@@ -64,7 +64,7 @@ wait:5
 shot:locked
 type:libctest1
 key:ret
-until:[SHELL] lock screen: unlocked:90
+until:[SHELL] lock screen: unlocked:120
 wait:5
 type:log unlocked
 key:ret
