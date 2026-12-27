@@ -118,8 +118,36 @@ fn a_good_release_boot_answers_yes_yes_and_not_proven() {
     let b = judged(&good(), &signed());
     let said: Vec<_> = answers(&b).iter().map(|a| (a.state, a.word)).collect();
     let stated = b.step(Item::Kept).unwrap().state;
-    assert_eq!(said, [(State::Proven, "Yes"), (State::Proven, "Yes"), (stated, "Not proven")]);
+    assert_eq!(said, [(State::Proven, "Yes"), (State::Proven, "Yes"), (stated, "In part")]);
     assert!(answers(&b)[0].said.contains("newest release is not shown"));
+    assert!(answers(&b)[0].said.contains("another machine that has enrolled it"));
+    let a = &answers(&b)[2];
+    assert!(a.said.contains("document of the TPM binds it"), "{}", a.said);
+    assert!(a
+        .said
+        .ends_with(&format!("word of the kernel alone: {}", b.step(Item::Kept).unwrap().reason)));
+}
+
+#[test]
+fn memory_the_kernel_alone_states_is_not_called_proven() {
+    // No current document of the TPM: the kernel's word for memory and disk.
+    for keeps in [Some(true), Some(false)] {
+        let f = Facts { keeps, ..good() };
+        let b = judged(&f, &Signed::NotAsked);
+        assert_ne!(b.step(Item::Memory).unwrap().state, State::Proven);
+        let a = outside(&b);
+        assert_eq!(a.word, "Not proven", "{}", a.said);
+        assert!(!a.said.contains("binds it"), "{}", a.said);
+    }
+}
+
+#[test]
+fn a_disk_the_kernel_did_not_answer_for_is_not_hidden_behind_memory() {
+    let f = Facts { keeps: None, ..good() };
+    let b = judged(&f, &signed());
+    let a = outside(&b);
+    assert_eq!(a.word, "Not proven");
+    assert!(a.said.contains("did not answer"), "{}", a.said);
 }
 
 #[test]

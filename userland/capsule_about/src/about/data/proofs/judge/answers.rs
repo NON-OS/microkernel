@@ -46,6 +46,11 @@ pub const OUTSIDE_LINES: [Item; 2] = [Item::Memory, Item::Kept];
 const DEVELOPMENT: &str = "This is a development image: a development key signed the kernel, \
                            so it is not a release, whatever else holds.";
 const NEWEST: &str = " Whether it is the newest release is not shown.";
+const ITSELF: &str = " This machine judges itself here; another machine that has enrolled it \
+                      settles it, see TPM document.";
+/// Devices held to their memory under a current document of the TPM.
+const CONFINED: &str = "Devices keep to the memory they were given, and the document of the TPM \
+                        binds it.";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Answer {
@@ -103,7 +108,7 @@ pub fn released(b: &Board) -> Answer {
         (State::Proven, Keys::Release) => {
             let said = format!(
                 "The loader, the kernel signature, the rollback check, the STARK proof, the \
-                 kernel and the TPM document all hold, under the release keys.{NEWEST}"
+                 kernel and the TPM document all hold, under the release keys.{NEWEST}{ITSELF}"
             );
             (State::Proven, "Yes", said)
         }
@@ -138,10 +143,16 @@ pub fn outside(b: &Board) -> Answer {
     let steps = rested(b, &OUTSIDE_LINES);
     let (state, on) = settle(&steps, OUTSIDE_LINES.len());
     // "No" is the good answer here; the disk is only ever stated by the
-    // kernel, so this answer is never proven by what this window reads.
-    let (word, said) = match state {
-        State::Failed => ("Yes, memory is open", because(on)),
-        State::Proven => ("No", String::from("Device memory is confined and the disk is sealed.")),
+    // kernel, so this answer is never proven by what this window reads. The
+    // lines settle in order, so the disk is the line it turns on only once
+    // memory is proven; then it says both.
+    let (word, said) = match (state, on) {
+        (State::Failed, _) => ("Yes, memory is open", because(on)),
+        (State::Proven, _) => ("No", format!("{CONFINED} What is kept on the disk is encrypted.")),
+        (_, Some(kept)) if kept.item == Item::Kept && kept.state == State::Stated => (
+            "In part",
+            format!("{CONFINED} What is kept is the word of the kernel alone: {}", kept.reason),
+        ),
         _ => ("Not proven", because(on)),
     };
     Answer { question: OUTSIDE, state, word, said, lines: &OUTSIDE_LINES }
