@@ -83,8 +83,7 @@ Zero warnings, static gates, signed artifacts, a probe on supported hardware
 ([RELEASE.md](RELEASE.md#release-checklist)).
 
 ## Explicit non-goals today
-The Caps Lock light of an I2C keyboard (its keys are driven), multitouch
-gestures on a touchscreen (only its first finger is posted: nothing above the
+Multitouch gestures on a touchscreen (only its first finger is posted: nothing above the
 input ring reads more), pens, touch filtering beyond the gesture decoder, focus routing,
 suspend and resume.
 

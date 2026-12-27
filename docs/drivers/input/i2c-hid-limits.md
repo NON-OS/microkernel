@@ -25,8 +25,11 @@ they are checked. What they are is in [I2C-HID touchpads](i2c-hid.md).
   touchpad with a 10-bit I2C address, which gets the boot console warning above.
 - An I2C keyboard is driven through the key code the USB and Apple keyboard
   drivers share: its keys follow the layout the policy store holds and the
-  Caps Lock it toggled, and a held key repeats. Its Caps Lock light is not
-  set.
+  Caps Lock it toggled, and a held key repeats. Its Caps Lock light follows
+  the lock, written once per change to the output register its HID descriptor
+  names, in the output report its report descriptor lays out
+  ([`userland/capsule_driver_i2c_hid/src/input/lights.rs:26`](../../../userland/capsule_driver_i2c_hid/src/input/lights.rs#L26 "sync_light")); a
+  keyboard whose descriptor names no output register is sent nothing.
 - Not supported: other HID-over-I2C devices that are neither pointers nor
   keyboards (a sensor hub), interrupt-driven transfers and DMA.
 - No touch, report or gesture is stored. Each report is decoded, posted and

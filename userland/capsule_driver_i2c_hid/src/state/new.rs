@@ -50,6 +50,7 @@ impl State {
             mouse_layout: MouseLayout::default(),
             keys: None,
             undriven_keyboard: false,
+            lit: false,
             gesture: TouchGesture::default(),
             pad_quiet: PadQuiet::default(),
             doorbell: Doorbell::default(),
