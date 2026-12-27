@@ -120,7 +120,11 @@ fn the_power_key_asks_over_the_lock_and_chords_are_dropped() {
     }
     assert_eq!(route(Seen::Other, true, true), Locked::Drop);
     assert!(CHECK.contains("power: system_key(code) == Some(SystemKey::Power),"));
-    assert!(CHECK.contains("chord: flags & (MOD_CTRL | MOD_ALT | MOD_META) != 0,"));
+    assert!(CHECK.contains("chord: nonos_lock::rules::chord(flags),"));
+    // The prompt that sets the passphrase drops the same chords, by the same rule.
+    let prompt = include_str!("../../../../capsule_desktop_shell/src/server/lock/prompt.rs");
+    assert!(prompt.contains("if nonos_lock::rules::chord(read_u16(buf, 10).unwrap_or(0)) {"));
+    assert!(!prompt.contains("MOD_CTRL") && !CHECK.contains("const MOD_ALT"));
     assert!(CHECK.contains("match route(seen, ctx.trusted.power_off.showing(), buttons) {"));
     assert!(CHECK.contains("crate::server::handlers::power_off::ask(ctx);"));
     assert!(CHECK.contains("crate::server::handlers::power_off::click(ctx, by, x, y);"));

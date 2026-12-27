@@ -34,8 +34,6 @@ use crate::state::lock::released::released_at;
 use crate::state::lock::{words, Choose, Chosen, Purpose};
 use crate::state::{Context, NotifyLevel};
 
-const MOD_CTRL: u16 = nonos_app_skeleton::MOD_CTRL;
-
 /// Ask for a first passphrase: once a boot, where none is set.
 pub fn ask_first(ctx: &mut Context) {
     ctx.lock.verifier.asked();
@@ -71,7 +69,7 @@ fn close(ctx: &mut Context) {
 pub(super) fn input(ctx: &mut Context, kind: u16, buf: &[u8]) {
     let asked = match kind {
         INPUT_KIND_KEY_DOWN => {
-            if read_u16(buf, 10).unwrap_or(0) & MOD_CTRL != 0 {
+            if nonos_lock::rules::chord(read_u16(buf, 10).unwrap_or(0)) {
                 return;
             }
             let code = read_u32(buf, 12).unwrap_or(0);
