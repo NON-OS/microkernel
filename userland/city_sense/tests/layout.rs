@@ -110,6 +110,8 @@ fn the_boot_words_flags_are_single_bits_that_never_overlap() {
         header::BOOT_DMA_ALLOWLIST,
         header::BOOT_KEEPS_NOTHING,
         header::BOOT_DISK_MISSING,
+        header::BOOT_NETWORK_OFF,
+        header::BOOT_WIFI_OFF,
     ];
     assert!(flags.iter().all(|f| f.count_ones() == 1));
     assert_eq!(flags.iter().fold(0, |a, f| a | f).count_ones() as usize, flags.len());
@@ -119,9 +121,20 @@ fn the_boot_words_flags_are_single_bits_that_never_overlap() {
     assert_eq!(header::BOOT_DMA_ALLOWLIST, libc_header::BOOT_DMA_ALLOWLIST);
     assert_eq!(header::BOOT_DISK_MISSING, libc_header::BOOT_DISK_MISSING);
     assert_eq!(header::BOOT_KEEPS_NOTHING, libc_header::BOOT_KEEPS_NOTHING);
+    assert_eq!(header::BOOT_NETWORK_OFF, libc_header::BOOT_NETWORK_OFF);
+    assert_eq!(header::BOOT_WIFI_OFF, libc_header::BOOT_WIFI_OFF);
     assert_eq!(size_of::<libc_header::ProcStatHeader>(), HEADER_LEN);
     assert_eq!(
         offset_of!(ProcStatHeader, boot_flags),
         offset_of!(libc_header::ProcStatHeader, boot_flags)
     );
+}
+
+#[test]
+fn kernel_setup_network_sets_one_bit_for_off_and_one_for_wired_only() {
+    use header::setup_network_bits as bits;
+    assert_eq!(bits(false, false), header::BOOT_NETWORK_OFF, "Off");
+    assert_eq!(bits(false, true), header::BOOT_NETWORK_OFF, "Off, whatever Wi-Fi reads");
+    assert_eq!(bits(true, false), header::BOOT_WIFI_OFF, "Wired only");
+    assert_eq!(bits(true, true), 0, "Wired and Wi-Fi");
 }

@@ -23,8 +23,8 @@
 use core::mem::size_of;
 
 use nonos_libc::procstat_header::{
-    BOOT_INSTALL_REQUESTED, BOOT_KEEPS_NOTHING, BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_RECOVERY,
-    BOOT_PROFILE_SAFE,
+    BOOT_DMA_UNCONFINED, BOOT_INSTALL_REQUESTED, BOOT_KEEPS_NOTHING, BOOT_NETWORK_OFF,
+    BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_RECOVERY, BOOT_PROFILE_SAFE, BOOT_WIFI_OFF,
 };
 use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
@@ -60,4 +60,46 @@ pub fn network_off_boot() -> bool {
 /* Safe Mode: no optional app starts, whatever the Apps step says. */
 pub fn safe_boot() -> bool {
     header().is_some_and(|h| h.boot_flags & BOOT_PROFILE_SAFE != 0)
+}
+
+/* Devices are claimed with DMA protection off: only one disk and one display
+ * controller may be claimed, so no USB, network, Wi-Fi or sound driver runs
+ * (src/hardware/broker/confine/unconfined_rule.rs). */
+pub fn dma_off_boot() -> bool {
+    header().is_some_and(|h| h.boot_flags & BOOT_DMA_UNCONFINED != 0)
+}
+
+/* Why no Wi-Fi driver may be running before any driver is asked. */
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoWifi {
+    /* Air-Gapped, Safe Mode or Recovery. */
+    Profile,
+    /* Kernel setup has Network set to Off. */
+    SetupOff,
+    /* DMA protection is off: no network card may be claimed. */
+    DmaOff,
+    /* Kernel setup has Network set to Wired only. */
+    WiredOnly,
+    /* Nothing this boot chose: no driver for the chip, or it did not start. */
+    Driver,
+}
+
+/* The cause the boot flags give, the one that stops most first. */
+pub const fn no_wifi_of(flags: u32) -> NoWifi {
+    let profile = BOOT_PROFILE_AIR_GAPPED | BOOT_PROFILE_SAFE | BOOT_PROFILE_RECOVERY;
+    if flags & profile != 0 {
+        NoWifi::Profile
+    } else if flags & BOOT_NETWORK_OFF != 0 {
+        NoWifi::SetupOff
+    } else if flags & BOOT_DMA_UNCONFINED != 0 {
+        NoWifi::DmaOff
+    } else if flags & BOOT_WIFI_OFF != 0 {
+        NoWifi::WiredOnly
+    } else {
+        NoWifi::Driver
+    }
+}
+
+pub fn no_wifi() -> NoWifi {
+    no_wifi_of(header().map_or(0, |h| h.boot_flags))
 }

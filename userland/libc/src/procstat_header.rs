@@ -73,3 +73,8 @@ pub const BOOT_KEEPS_NOTHING: u32 = 1 << 8;
 /// The disk the loader started from is not where it was read, so with no IOMMU
 /// no storage controller may be claimed. An older kernel leaves it clear.
 pub const BOOT_DISK_MISSING: u32 = 1 << 9;
+/// Kernel setup has Network set to Off: no network driver starts, wired or
+/// Wi-Fi. An older kernel leaves it clear.
+pub const BOOT_NETWORK_OFF: u32 = 1 << 10;
+/// Kernel setup has Network set to Wired only: no Wi-Fi driver starts.
+pub const BOOT_WIFI_OFF: u32 = 1 << 11;

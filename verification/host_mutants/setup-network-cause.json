@@ -1,0 +1,122 @@
+[
+ {
+  "name": "setup-wired-only-unset",
+  "file": "src/syscall/microkernel/procstat_header.rs",
+  "old": "    } else if !wifi {\n        BOOT_WIFI_OFF",
+  "new": "    } else if false {\n        BOOT_WIFI_OFF",
+  "test": "kernel_setup_network",
+  "crate": "userland/city_sense",
+  "args": [
+   "--test",
+   "layout"
+  ]
+ },
+ {
+  "name": "setup-off-read-as-wired-only",
+  "file": "src/syscall/microkernel/procstat_header.rs",
+  "old": "    if !network {\n        BOOT_NETWORK_OFF",
+  "new": "    if !network {\n        BOOT_WIFI_OFF",
+  "test": "kernel_setup_network",
+  "crate": "userland/city_sense",
+  "args": [
+   "--test",
+   "layout"
+  ]
+ },
+ {
+  "name": "profile-not-first",
+  "file": "userland/capsule_setup_wizard/src/setup/machine.rs",
+  "old": "    if flags & profile != 0 {\n        NoWifi::Profile",
+  "new": "    if false {\n        NoWifi::Profile",
+  "test": "no_wifi",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "setup-off-unread",
+  "file": "userland/capsule_setup_wizard/src/setup/machine.rs",
+  "old": "    } else if flags & BOOT_NETWORK_OFF != 0 {",
+  "new": "    } else if false {",
+  "test": "no_wifi",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "dma-off-unread",
+  "file": "userland/capsule_setup_wizard/src/setup/machine.rs",
+  "old": "    } else if flags & BOOT_DMA_UNCONFINED != 0 {\n        NoWifi::DmaOff",
+  "new": "    } else if false {\n        NoWifi::DmaOff",
+  "test": "no_wifi",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "wired-only-unread",
+  "file": "userland/capsule_setup_wizard/src/setup/machine.rs",
+  "old": "    } else if flags & BOOT_WIFI_OFF != 0 {",
+  "new": "    } else if false {",
+  "test": "no_wifi",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "dma-said-after-wired-only",
+  "file": "userland/capsule_setup_wizard/src/setup/machine.rs",
+  "old": "    } else if flags & BOOT_DMA_UNCONFINED != 0 {\n        NoWifi::DmaOff\n    } else if flags & BOOT_WIFI_OFF != 0 {\n        NoWifi::WiredOnly",
+  "new": "    } else if flags & BOOT_WIFI_OFF != 0 {\n        NoWifi::WiredOnly\n    } else if flags & BOOT_DMA_UNCONFINED != 0 {\n        NoWifi::DmaOff",
+  "test": "no_wifi",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "setup-off-blames-the-driver",
+  "file": "userland/capsule_setup_wizard/src/render/screens/network_lines.rs",
+  "old": "            b\"Kernel setup has Network off, so no network driver started.\",",
+  "new": "            b\"No Wi-Fi driver is running: none for this chip yet, or it did not start.\",",
+  "test": "no_wifi",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "dma-off-sends-to-ethernet",
+  "file": "userland/capsule_setup_wizard/src/render/screens/network_lines.rs",
+  "old": "            Some(b\"Turn VT-d or AMD-Vi on in the firmware and restart.\"),",
+  "new": "            Some(b\"Use Ethernet or USB tethering; Settings names the chip.\"),",
+  "test": "no_wifi",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "keyless-dma-cause-unsaid",
+  "file": "userland/capsule_setup_wizard/src/keyless/found.rs",
+  "old": "            (false, true) => b\"USB keyboard: the USB ports are not read: DMA",
+  "new": "            (false, true) => b\"USB keyboard: the USB ports are not read.\",\n            (false, false) if false => b\"USB keyboard: the USB ports are not read: DMA",
+  "test": "keyless",
+  "crate": "userland/setup_screen_proofs",
+  "args": [
+   "--test",
+   "screens"
+  ]
+ }
+]

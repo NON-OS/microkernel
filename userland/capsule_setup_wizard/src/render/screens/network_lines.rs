@@ -8,6 +8,7 @@ use crate::render::ink::Style;
 use crate::render::screens::mode;
 use crate::render::theme::{FG, HINT, REFUSED};
 use crate::render::widgets::text::cat;
+use crate::setup::machine::{no_wifi, NoWifi};
 use crate::state::Context;
 
 pub fn describe(ctx: &Context, say: &mut impl FnMut(&[u8], Style, u32)) {
@@ -18,8 +19,8 @@ pub fn describe(ctx: &Context, say: &mut impl FnMut(&[u8], Style, u32)) {
     }
     say(driver_line(n, &mut line), Style::Hint, HINT);
     // No driver answering is not a wait: say what to do instead.
-    if n.driver.is_none() && !crate::setup::machine::network_off_boot() {
-        say(b"Use Ethernet or USB tethering; Settings names the chip.", Style::Hint, HINT);
+    if let Some(next) = n.driver.is_none().then(no_wifi).and_then(|c| no_driver(c).1) {
+        say(next, Style::Hint, HINT);
     }
     if n.joining {
         say(b"Joining. This takes up to 30 seconds.", Style::Body, FG);
@@ -50,13 +51,7 @@ pub fn describe(ctx: &Context, say: &mut impl FnMut(&[u8], Style, u32)) {
 
 fn driver_line<'a>(n: &NetState, line: &'a mut [u8; 96]) -> &'a [u8] {
     let Some(d) = n.driver else {
-        if crate::setup::machine::network_off_boot() {
-            return b"This boot runs no network: the boot menu chose it.";
-        }
-        // Setup holds no device list (DeviceEnum), so it cannot name the chip
-        // as Settings does: either NONOS has no driver for it, or the driver
-        // did not start.
-        return b"No Wi-Fi driver is running: none for this chip yet, or it did not start.";
+        return no_driver(no_wifi()).0;
     };
     let mut why = [0u8; 64];
     if let Some(why) = n.stop.and_then(|s| s.text(&mut why)) {
@@ -69,6 +64,32 @@ fn driver_line<'a>(n: &NetState, line: &'a mut [u8; 96]) -> &'a [u8] {
         None => b": not answering",
     };
     cat(line, &[b"Wi-Fi card: ", d.label().as_bytes(), tail])
+}
+
+/// With no Wi-Fi driver answering: why, from what this boot chose, and what to
+/// do next. Setup holds no device list (DeviceEnum), so where the boot chose
+/// nothing it cannot name the chip as Settings does: either NONOS has no
+/// driver for it, or the driver did not start.
+pub fn no_driver(why: NoWifi) -> (&'static [u8], Option<&'static [u8]>) {
+    match why {
+        NoWifi::Profile => (b"This boot runs no network: the boot menu chose it.", None),
+        NoWifi::SetupOff => (
+            b"Kernel setup has Network off, so no network driver started.",
+            Some(b"Restart, press K in the boot menu and set Network to Wired and Wi-Fi."),
+        ),
+        NoWifi::DmaOff => (
+            b"DMA protection is off, so no network card may be claimed.",
+            Some(b"Turn VT-d or AMD-Vi on in the firmware and restart."),
+        ),
+        NoWifi::WiredOnly => (
+            b"Kernel setup has Network on Wired only, so no Wi-Fi driver started.",
+            Some(b"Use Ethernet, or press K in the boot menu and set Network to Wired and Wi-Fi."),
+        ),
+        NoWifi::Driver => (
+            b"No Wi-Fi driver is running: none for this chip yet, or it did not start.",
+            Some(b"Use Ethernet or USB tethering; Settings names the chip."),
+        ),
+    }
 }
 
 fn remember_line<'a>(n: &NetState, line: &'a mut [u8; 96]) -> &'a [u8] {

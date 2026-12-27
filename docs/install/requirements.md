@@ -84,7 +84,7 @@ Which controllers and chips have drivers, and what has been seen working, is in 
 
 ## Network
 
-A network is optional, and off until you turn it on. On a real machine [kernel setup](../boot/kernel-setup.md) starts with Network `Off`, so no network driver starts, wired or Wi-Fi, and the Network step of first-boot setup finds no card. To use one, highlight an entry in the boot menu, press `k`, and set Network to `Wired only` or `Wired and Wi-Fi`.
+A network is optional, and off until you turn it on. On a real machine [kernel setup](../boot/kernel-setup.md) starts with Network `Off`, so no network driver starts, wired or Wi-Fi, and the Network step of first-boot setup says `Kernel setup has Network off, so no network driver started.` To use one, highlight an entry in the boot menu, press `k`, and set Network to `Wired only` or `Wired and Wi-Fi`.
 
 - Wi-Fi goes through the drivers [Wi-Fi drivers](../drivers/wifi/README.md) lists, each with its status: Intel iwlwifi, Realtek RTL8821CE, RTL8822CE and RTL8852BE, and MediaTek MT7921. On an Intel card the driver takes but cannot join on, the Wi-Fi row reads `This card is not supported; use Ethernet or USB tethering` ([iwlwifi](../drivers/wifi/iwlwifi.md)). NONOS 0.9.4 has no USB Wi-Fi driver.
 - With the network on in kernel setup, a wired card with a driver in the image is used as soon as a cable is plugged in. On QEMU the e1000, e1000e, igb, RTL8139 and virtio-net drivers each get a DHCP lease; no wired card has a report from real hardware yet ([Ethernet drivers](../drivers/ethernet/README.md)).

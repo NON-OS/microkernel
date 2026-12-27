@@ -102,6 +102,13 @@ fn screen_one_says_no_key_came_and_what_was_found() {
     let k = Found { built_in: true, usb: false, ..Found::default() }.lines();
     assert!(k[0].starts_with(b"Built-in keyboard: its controller answered"));
     assert_eq!(k[1], b"USB keyboard: the USB ports are not read.");
+    // With DMA protection off no USB controller may be claimed: said, with the way on.
+    let k = Found { built_in: true, usb: false, dma_off: true, ..Found::default() }.lines();
+    let usb = core::str::from_utf8(k[1]).unwrap();
+    assert!(usb.contains("DMA protection is off, so no USB controller may be claimed"), "{usb}");
+    assert!(usb.contains("Turn VT-d or AMD-Vi on in the firmware"));
+    let read = Found { usb: true, dma_off: true, ..Found::default() }.lines();
+    assert_eq!(read[1], &b"USB keyboard: the ports are read; no USB keyboard sent a key."[..]);
     for size in SIZES {
         let mut px = Vec::new();
         let ctx = offered(KEYBOARD, size, &mut px);
