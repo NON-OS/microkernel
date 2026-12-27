@@ -84,6 +84,23 @@ pub fn follow(ctx: &mut Context) {
     }
 }
 
+/// The overlays registered again, at the canvas it shows now, with a
+/// compositor that holds none of them (peer_follow.rs).
+pub fn again(ctx: &mut Context) -> Result<(), &'static str> {
+    let rid = ctx.issue_request_id();
+    let d = query_display_info(ctx.ports.compositor_port, rid)?;
+    let canvas = (d.width, d.height, d.stride);
+    let main = read_main(ctx, (canvas.0, canvas.1));
+    let was = core::mem::replace(&mut ctx.main, main);
+    if let Err(e) = follow_to(ctx, canvas) {
+        ctx.main = was;
+        return Err(e);
+    }
+    ctx.readings.canvas.followed();
+    after(ctx);
+    Ok(())
+}
+
 /// Output 0's size on a `canvas` while the displays are extended
 /// (state/main_display.rs); None mirrored, alone, or not answered.
 pub fn read_main(ctx: &mut Context, canvas: (u32, u32)) -> Option<(u32, u32)> {

@@ -26,6 +26,10 @@ pub struct Links {
     pub wm_notify_ready: bool,
     /// The window manager the notices were subscribed with (server/wm_follow.rs).
     pub wm_subscribed_pid: u32,
+    /// The input router the subscription was made with (server/peer_follow.rs).
+    pub input_subscribed_pid: u32,
+    /// The compositor the overlays were registered with (server/peer_follow.rs).
+    pub compositor_pid: u32,
     /// The router grab the shell holds (state/grab_rule.rs).
     pub grab_held: crate::state::grab_rule::Held,
 }

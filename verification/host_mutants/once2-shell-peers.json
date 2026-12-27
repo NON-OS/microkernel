@@ -1,0 +1,112 @@
+[
+ {
+  "name": "peer-input-never-lost",
+  "file": "userland/capsule_desktop_shell/src/server/peer_follow_rule.rs",
+  "old": "    ready && lost(subscribed, registered)",
+  "new": "    false",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-input-lost-unheld",
+  "file": "userland/capsule_desktop_shell/src/server/peer_follow_rule.rs",
+  "old": "    ready && lost(subscribed, registered)",
+  "new": "    lost(subscribed, registered)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-compositor-never-remade",
+  "file": "userland/capsule_desktop_shell/src/server/peer_follow_rule.rs",
+  "old": "    } else if lost(held, registered) {\n        Compositor::Remake",
+  "new": "    } else if false {\n        Compositor::Remake",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-compositor-never-adopted",
+  "file": "userland/capsule_desktop_shell/src/server/peer_follow_rule.rs",
+  "old": "    if held == 0 {\n        Compositor::Adopt",
+  "new": "    if false {\n        Compositor::Adopt",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-held-before-made",
+  "file": "userland/capsule_desktop_shell/src/server/peer_follow_rule.rs",
+  "old": "    if made {\n        registered",
+  "new": "    if true {\n        registered",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-tick-no-input",
+  "file": "userland/capsule_desktop_shell/src/server/runner/on_tick.rs",
+  "old": "    crate::server::peer_follow::follow_input(ctx);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-tick-no-compositor",
+  "file": "userland/capsule_desktop_shell/src/server/runner/on_tick.rs",
+  "old": "    crate::server::peer_follow::follow_compositor(ctx);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-grab-kept",
+  "file": "userland/capsule_desktop_shell/src/server/peer_follow.rs",
+  "old": "        ctx.links.grab_held = Default::default();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-subscribe-unrecorded",
+  "file": "userland/capsule_desktop_shell/src/setup/prime/run/subscribe_input.rs",
+  "old": "        ctx.links.input_subscribed_pid = pid;\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ },
+ {
+  "name": "peer-wm-port-kept",
+  "file": "userland/capsule_desktop_shell/src/server/wm_follow.rs",
+  "old": "        ctx.ports.wm_port = port;\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test -q peer_follow"
+  ]
+ }
+]

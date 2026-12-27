@@ -77,6 +77,13 @@ pub mod shell_wm_follow_rule;
 #[cfg(test)]
 mod wm_follow_rule_tests;
 
+// When the shell makes its input subscription and overlays again: with an
+// input router or compositor that init started again.
+pub mod shell_peer_follow;
+
+#[cfg(test)]
+mod peer_follow_tests;
+
 // The window switcher order and run, and where its strip sits.
 #[path = "../../capsule_desktop_shell/src/state/ctx/switch/mod.rs"]
 pub mod shell_switch;
