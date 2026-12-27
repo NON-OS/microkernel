@@ -37,4 +37,7 @@ pub enum Command {
     InputRead,
     /// A register this device does not have.
     UnknownRegister(u16),
+    /// A write of the output register: the report as sent, after its
+    /// two-byte length, id first when the device uses report ids.
+    OutputReport(Vec<u8>),
 }

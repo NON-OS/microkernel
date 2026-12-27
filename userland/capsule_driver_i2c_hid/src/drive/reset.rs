@@ -23,7 +23,7 @@
 //! the mouse collection too (input/poll/pointer.rs).
 
 use crate::hid::{configure_reporting, Configured, I2cFeatures};
-use crate::input::release_held;
+use crate::input::{release_held, sync_light};
 use crate::state::State;
 
 /// Input mode, surface and button switches set as the touch layout wants
@@ -58,6 +58,11 @@ pub(super) fn set_up_owed(state: &mut State) {
     if state.recover.owed && state.recover.may() {
         let c = configure(state);
         state.recover.ran(!c.refused, true);
+        if !c.refused {
+            // The device came out of its reset with its lights dark.
+            state.lit = false;
+            sync_light(state);
+        }
     }
 }
 

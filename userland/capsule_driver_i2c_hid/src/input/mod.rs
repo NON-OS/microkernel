@@ -17,6 +17,7 @@
 pub mod drop_run;
 mod dropped;
 pub mod gesture;
+mod lights;
 mod poll;
 mod post;
 mod publish;
@@ -30,5 +31,6 @@ const SAYS: &str = "[i2chid]";
 
 pub use drop_run::DropRun;
 pub use gesture::TouchGesture;
+pub(crate) use lights::sync_light;
 pub use poll::poll;
 pub use release::{key_tick, pad_tick, release_held, release_touch_click, screen_tick};

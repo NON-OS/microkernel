@@ -31,6 +31,8 @@ mod key_post;
 pub mod keyboard;
 #[path = "../../../capsule_driver_usb_hid/src/hid/keymap/mod.rs"]
 mod keymap;
+mod lights;
+mod output;
 #[path = "../../../capsule_driver_usb_hid/src/hid/post_failures.rs"]
 pub mod post_failures;
 #[path = "../../../capsule_driver_usb_hid/src/hid/post_key.rs"]
@@ -48,6 +50,7 @@ pub use input_len::input_len;
 pub use input_mode::{configure_reporting, Configured, I2cFeatures};
 pub use input_register::input_register;
 pub use nonos_hid_decode::usage_keycode;
+pub use output::write_output;
 pub use power::{sleep, wake};
 pub use probe::probe_addr;
 pub use report_desc::{

@@ -66,6 +66,8 @@ pub struct State {
     /// A device declared a keyboard whose keys this driver cannot read: the
     /// driver stays up to say so to whoever asks (setup's notice).
     pub undriven_keyboard: bool,
+    /// The Caps Lock light as last sent to the keyboard: dark at bind.
+    pub lit: bool,
     /// When the gesture's click is let go for touch reports gone silent.
     pub pad_quiet: PadQuiet,
     /// The pad's interrupt line, where the controller senses one.

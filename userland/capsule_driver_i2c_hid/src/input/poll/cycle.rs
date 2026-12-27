@@ -23,6 +23,7 @@ use super::pointer::{act, note, pointer};
 use super::read_frame::read_frame;
 use super::repeat::skip_repeat;
 use super::report::{report_of, Report};
+use crate::input::sync_light;
 use crate::keys::Fed;
 use crate::state::{LastRead, State};
 
@@ -57,7 +58,11 @@ fn deliver(state: &mut State, frame: &[u8], n: usize) -> bool {
     // state posts its keys, under the layout and lock of every keyboard.
     if let Some(keys) = state.keys.as_mut() {
         match keys.feed(report) {
-            Fed::Taken | Fed::Refused => return ended(state, true),
+            Fed::Taken => {
+                sync_light(state);
+                return ended(state, true);
+            }
+            Fed::Refused => return ended(state, true),
             Fed::NotOurs => {}
         }
     }

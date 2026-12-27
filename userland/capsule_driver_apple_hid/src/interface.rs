@@ -35,8 +35,8 @@ pub enum Fed {
 }
 
 pub struct Interface {
-    layout: Layout,
-    keys: Keyboard,
+    pub(crate) layout: Layout,
+    pub(crate) keys: Keyboard,
     media: [Keyboard; 2],
 }
 

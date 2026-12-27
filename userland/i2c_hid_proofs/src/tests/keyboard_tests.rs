@@ -24,7 +24,7 @@ use nonos_i2cmodel::{Command, HidOverI2c};
 use nonos_libc::{take_events, InputEvent, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP};
 use nonos_policy_client::choose_layout;
 
-use super::descs::{CTRL_A, KEYBOARD};
+use super::descs::{CTRL_A, KEYBOARD, KEYBOARD_LEDS};
 use super::fixture::{of_kind, rig_with, HID_DESC_REG, PAD};
 use super::wired::wired;
 use crate::drive::pass;
@@ -157,6 +157,8 @@ fn hostile_descriptors_and_reports_through_the_keys_path_stay_bounded() {
         let desc = hostile_descriptor(&mut rng);
         let Some(mut keys) = Interface::new(&desc) else { continue };
         driven += 1;
+        let light = keys.light_report().map(|(_, n)| n);
+        assert!(light.is_none_or(|n| (1..=8).contains(&n)), "a light report of {light:?} bytes");
         for _ in 0..8 {
             let len = rng.below(80);
             let _ = keys.feed(&rng.bytes(len));
@@ -197,4 +199,82 @@ fn a_driven_keyboard_is_told_as_driven_and_a_sensor_hub_as_nothing() {
     let s = setup::run().expect("setup");
     assert_eq!(s.keyboard_bits(), 0, "a sensor hub was told as a keyboard");
     assert!(!s.undriven_keyboard);
+}
+
+fn lit_keyboard() -> (super::fixture::Rig, State) {
+    choose_layout(None);
+    let device = HidOverI2c::new(PAD, KEYBOARD_LEDS.to_vec(), 2 + 9, 0x04F3, 0x0004);
+    let r = rig_with(device, Some((PAD, HID_DESC_REG)));
+    let state = setup::run().expect("setup");
+    take_events();
+    let _ = r.pad.lock().take_commands();
+    (r, state)
+}
+
+fn outputs(r: &super::fixture::Rig) -> Vec<Vec<u8>> {
+    let cmds = r.pad.lock().take_commands();
+    cmds.into_iter()
+        .filter_map(|c| if let Command::OutputReport(d) = c { Some(d) } else { None })
+        .collect()
+}
+
+#[test]
+fn caps_lock_lights_the_i2c_keyboards_light_through_its_output_report() {
+    let (r, mut state) = lit_keyboard();
+    for report in [key(0x39), UP] {
+        r.pad.lock().push_input(&report);
+        poll(&mut state);
+    }
+    assert_eq!(outputs(&r), [vec![1, 0x02]], "Caps Lock under report id 1, bit 1");
+    for report in [key(0x04), UP] {
+        r.pad.lock().push_input(&report);
+        poll(&mut state);
+    }
+    assert!(outputs(&r).is_empty(), "a key that changes no lock sent the light again");
+    for report in [key(0x39), UP] {
+        r.pad.lock().push_input(&report);
+        poll(&mut state);
+    }
+    assert_eq!(outputs(&r), [vec![1, 0x00]], "the light went dark again");
+}
+
+#[test]
+fn a_keyboard_without_a_light_or_an_output_register_is_sent_nothing() {
+    let (r, mut state) = bound();
+    for report in [key(0x39), UP] {
+        r.pad.lock().push_input(&report);
+        poll(&mut state);
+    }
+    assert!(outputs(&r).is_empty(), "a keyboard with no light was sent an output report");
+    let (r, state) = lit_keyboard();
+    let mut desc = state.descriptor;
+    desc[12..14].fill(0);
+    assert!(!crate::hid::write_output(state.i2c_port, state.addr, &desc, &[1, 2]));
+    assert!(!crate::hid::write_output(state.i2c_port, state.addr, &state.descriptor, &[0; 9]));
+    assert!(outputs(&r).is_empty(), "written with no output register or past the bound");
+}
+
+#[test]
+fn a_keyboard_reset_with_caps_lock_on_has_its_light_sent_again() {
+    choose_layout(None);
+    let w = wired(HidOverI2c::new(PAD, KEYBOARD_LEDS.to_vec(), 2 + 9, 0x04F3, 0x0007));
+    let mut state = setup::run().expect("setup");
+    take_events();
+    for (t, report) in [(1_000, key(0x39)), (1_010, UP)] {
+        w.pad.lock().push_input(&report);
+        pass(&mut state, t);
+    }
+    let lights = |w: &super::wired::Wired| -> Vec<Vec<u8>> {
+        let cmds = w.pad.lock().take_commands();
+        cmds.into_iter()
+            .filter_map(|c| if let Command::OutputReport(d) = c { Some(d) } else { None })
+            .collect()
+    };
+    assert_eq!(lights(&w), [vec![1, 0x02]], "Caps Lock did not light");
+    // The line rings with nothing queued: the keyboard reset itself, its
+    // light dark, and it is set up again.
+    w.held.set(true);
+    pass(&mut state, 1_100);
+    w.held.set(false);
+    assert_eq!(lights(&w), [vec![1, 0x02]], "the light stayed dark after the reset");
 }

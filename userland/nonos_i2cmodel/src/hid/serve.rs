@@ -20,12 +20,20 @@ use super::device::HidOverI2c;
 use super::record::Command;
 
 impl HidOverI2c {
-    /// Act on a completed write phase. Only the command register does
-    /// anything on a write; a bare register address is served when read.
+    /// Act on a completed write phase. The command register runs a
+    /// command, and the output register takes a report whose length covers
+    /// it; a bare register address is served when read.
     pub(super) fn interpret(&mut self) {
         let written = std::mem::take(&mut self.written);
         if self.pointer == Some(self.regs.command) && written.len() >= 4 {
             self.command(&written);
+        }
+        // The register, then the length that counts itself, then the report.
+        if self.pointer == Some(self.regs.output) && written.len() > 4 {
+            let len = usize::from(u16::from_le_bytes([written[2], written[3]]));
+            if len + 2 == written.len() {
+                self.commands.push(Command::OutputReport(written[4..].to_vec()));
+            }
         }
     }
 
