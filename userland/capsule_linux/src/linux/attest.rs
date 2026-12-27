@@ -28,6 +28,7 @@ use super::attest_local;
 use super::attest_paths::beside;
 use super::attest_publisher;
 use super::attest_seen;
+use super::attest_words as words;
 
 /// A certificate, manifest and trailer are small; a refusal to read one
 /// of this size is a malformed artifact rather than a large one.
@@ -39,10 +40,10 @@ pub fn verify(path: &[u8], image: &[u8]) -> Result<CapsuleVerifySummary, &'stati
     if crate::linux::file::is_pkg(path) {
         return attest_drive::verify(path, image);
     }
-    let trailer = fetch(path, b".zk_trailer.bin")?;
+    let trailer = fetch(path, b".zk_trailer.bin").ok_or(words::NO_TRAILER)?;
     let publisher = match fetch(path, b".nonos_id_cert.bin") {
-        Ok(cert) => Some((cert, fetch(path, b".manifest.bin")?)),
-        Err(_) => None,
+        Some(cert) => Some((cert, fetch(path, b".manifest.bin").ok_or(words::NO_MANIFEST)?)),
+        None => None,
     };
     let held = publisher.as_ref().map(|(c, m)| (&c[..], &m[..]));
     let seen = attest_seen::key(image, &trailer, held);
@@ -51,7 +52,13 @@ pub fn verify(path: &[u8], image: &[u8]) -> Result<CapsuleVerifySummary, &'stati
     }
     let summary = match held {
         Some((cert, manifest)) => attest_publisher::verify(image, cert, manifest, &trailer)?,
-        None => attest_local::verify(image, &trailer)?,
+        None => attest_local::verify(image, &trailer).map_err(|why| {
+            if why == attest_local::NOT_ALLOWED {
+                words::NO_CERT
+            } else {
+                why
+            }
+        })?,
     };
     attest_seen::accepted(seen, summary);
     Ok(summary)
@@ -59,7 +66,7 @@ pub fn verify(path: &[u8], image: &[u8]) -> Result<CapsuleVerifySummary, &'stati
 
 /// The proof sits beside the program, inside the same root, so the suffix is
 /// appended to the guest-visible path and the whole thing is confined once.
-fn fetch(path: &[u8], suffix: &[u8]) -> Result<Vec<u8>, &'static str> {
+fn fetch(path: &[u8], suffix: &[u8]) -> Option<Vec<u8>> {
     let at = beside(path, suffix);
-    store_read(&key(&at), MAX_ARTIFACT).map_err(|_| "no proof beside the program")
+    store_read(&key(&at), MAX_ARTIFACT).ok()
 }

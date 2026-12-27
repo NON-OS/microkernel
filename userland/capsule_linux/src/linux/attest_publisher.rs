@@ -28,7 +28,7 @@ pub fn verify(
     /* A program never begins with a signing domain: one that does is not
      * measured into the family, whoever signed it. */
     if in_a_domain(image) {
-        return Err("rejected by verification");
+        return Err(super::attest_words::A_DOMAIN);
     }
     let req = CapsuleVerifyRequest {
         elf_ptr: image.as_ptr() as u64,
@@ -43,8 +43,6 @@ pub fn verify(
     let mut out = CapsuleVerifySummary::zeroed();
     match mk_capsule_verify(&req, &mut out) {
         0 => Ok(out),
-        -13 => Err("rejected by verification"),
-        -22 => Err("malformed artifact or manifest"),
-        _ => Err("verification could not run"),
+        errno => Err(super::attest_words::kernel_refused(errno)),
     }
 }
