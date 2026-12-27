@@ -137,14 +137,13 @@ fn the_log_is_written_in_these_places_only() {
         ("browser/event/forget_site.rs", 1),
         /* "script stopped: Time" or "Memory" */
         ("browser/event/script_stop.rs", 1),
-        /* the size of a refused page or image, and what was free */
-        ("browser/fetch/finish.rs", 1),
         /* every load line, given as `log_copy` (load_log::note) */
         ("browser/fetch/net_wire.rs", 1),
         /* the late styles line, given as `log_copy` */
         ("browser/fetch/tick.rs", 1),
+        /* the size of a refused image or page, and what was free */
         ("browser/image/decode.rs", 1),
-        ("browser/mem_room.rs", 1),
+        ("browser/mem_room.rs", 2),
         /* "history cleared", fixed words, and what Clear all took, by
          * counts alone (kept_now.rs `cleared_words`) */
         ("browser/settings/privacy.rs", 2),
@@ -160,6 +159,9 @@ fn the_log_is_written_in_these_places_only() {
     let privacy = read("browser/settings/privacy.rs");
     assert!(privacy.contains("text(CLEARED.as_bytes())"));
     assert!(privacy.contains("let said = cleared_words(before);\n    let _ = say(&Line::new(b\"BROWSER\").text(said.as_bytes()));"));
-    let finish = read("browser/fetch/finish.rs");
-    assert!(finish.contains("let line = refused_line(\"page\", page_need(resp.body.len()), room);"));
+    let sizes = read("browser/mem_room.rs");
+    assert!(
+        sizes.contains("debug_line(refused_line(\"page\", page_need(bytes), room).as_bytes());")
+    );
+    assert!(sizes.contains("debug_line(refused_line(\"page\", need, room).as_bytes());"));
 }

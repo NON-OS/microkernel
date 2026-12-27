@@ -17,7 +17,7 @@
 use crate::browser::fetch::{redirect, render_error};
 use crate::browser::http;
 use crate::browser::http::response::ContentKind;
-use crate::browser::mem_room::{page_need, page_refused, refused_line};
+use crate::browser::mem_room::text_refused;
 use crate::browser::omnibox::{should_commit, Change};
 use crate::browser::shell::downloads::{received, unasked};
 use crate::browser::state::{State, View};
@@ -41,11 +41,8 @@ pub(super) fn finish(state: &mut State, raw: &[u8], suppress: bool) {
             /* A page that would not fit in the memory left is refused in
              * words before any of it is built. */
             let text = matches!(resp.content_kind, ContentKind::Html | ContentKind::Text);
-            let room = crate::browser::mem_room::room_now();
-            if let Some(why) = page_refused(resp.body.len(), room).filter(|_| text) {
+            if let Some(why) = text.then(|| text_refused(resp.body.len())).flatten() {
                 state.status = why.clone();
-                let line = refused_line("page", page_need(resp.body.len()), room);
-                nonos_libc::slice::bytes::debug_line(line.as_bytes());
                 return refuse(state, &why);
             }
             /* The page takes its history entry before its scripts run, so
