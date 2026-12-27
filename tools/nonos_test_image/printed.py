@@ -207,9 +207,18 @@ def image_features(root, rows):
     """The kernel features of the test image: those its profile's twin
     enables, EXTRA and every row's, with all they turn on in Cargo.toml."""
     from . import EXTRA, PROFILE
+    return closure(root, profile_features(root, PROFILE) + list(EXTRA) + [f for r in rows for f in r.features])
+
+
+def profile_features(root, profile):
+    """The kernel features the development twin of `profile` enables."""
+    return list(json.loads((Path(root) / "tools/nix/profiles.json").read_text())[profile]["dev"]["enabled"])
+
+
+def closure(root, names):
+    """The kernel features `names`, with all they turn on in Cargo.toml."""
     cargo = tomllib.loads((Path(root) / "Cargo.toml").read_text()).get("features", {})
-    profiles = json.loads((Path(root) / "tools/nix/profiles.json").read_text())
-    todo = list(profiles[PROFILE]["dev"]["enabled"]) + list(EXTRA) + [f for r in rows for f in r.features]
+    todo = list(names)
     out = set()
     while todo:
         name = todo.pop()
@@ -544,14 +553,16 @@ def nearest(places, near):
     return max(places, key=lambda p: (shared(p[0]), -places.index(p)))
 
 
-def where(root, rows=None):
+def where(root, rows=None, features=None, typed_texts=None):
     """[(row, kind, text, [(file, line)] or None)] of each line the rows
     wait for or forbid, and what prints it, each string at the place of it
-    nearest the row's steps."""
+    nearest the row's steps. The image is the test image unless `features`
+    names the kernel features of another, and what the rows type is read
+    from their steps files unless `typed_texts` gives it ({place: text})."""
     if rows is None:
         rows, _ = rows_.load(root, (Path(root) / "tools/nonos_test_image/rows.toml").read_text())
-    skip = left_out(root, image_features(root, rows))
-    texts = {**sources(root, skip), **typed(root, rows)}
+    skip = left_out(root, image_features(root, rows) if features is None else features)
+    texts = {**sources(root, skip), **(typed(root, rows) if typed_texts is None else typed_texts)}
     strings = Strings(texts)
     public = Strings({p: t for p, t in texts.items() if not p.startswith(PRIVATE)}) \
         if any(private_run(r) for r in rows) else strings
@@ -572,6 +583,6 @@ def where(root, rows=None):
     return out
 
 
-def missing(root, rows=None):
-    """[(row, kind, text)] of the lines nothing in the test image prints."""
-    return [(r, k, t) for r, k, t, places in where(root, rows) if not places]
+def missing(root, rows=None, features=None, typed_texts=None):
+    """[(row, kind, text)] of the lines nothing in the image prints (where)."""
+    return [(r, k, t) for r, k, t, places in where(root, rows, features, typed_texts) if not places]

@@ -728,7 +728,7 @@
  {
   "name": "printed-left-out-read",
   "file": "tools/nonos_test_image/printed.py",
-  "old": "    skip = left_out(root, image_features(root, rows))",
+  "old": "    skip = left_out(root, image_features(root, rows) if features is None else features)",
   "new": "    skip = set()"
  },
  {
@@ -776,8 +776,8 @@
  {
   "name": "printed-typed-unread",
   "file": "tools/nonos_test_image/printed.py",
-  "old": "    texts = {**sources(root, skip), **typed(root, rows)}",
-  "new": "    texts = sources(root, skip)"
+  "old": "    texts = {**sources(root, skip), **(typed(root, rows) if typed_texts is None else typed_texts)}",
+  "new": "    texts = {**sources(root, skip), **({} if typed_texts is None else typed_texts)}"
  },
  {
   "name": "printed-number-refused",
