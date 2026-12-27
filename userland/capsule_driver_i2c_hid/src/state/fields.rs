@@ -74,11 +74,16 @@ pub struct State {
     pub pace: Pace,
     /// Whether touchpad mode was set, and setting it again after a reset.
     pub recover: Recover,
-    /// Nothing is left to drive: no pad came up in the window given, or the
-    /// device is no touchpad or mouse. The server loop leaves.
+    /// Nothing is left to drive: the device is no touchpad or mouse. The
+    /// server loop leaves.
     pub done: bool,
-    /// When the search for a pad ends (setup/run.rs).
+    /// When the first window for a pad to come up ends (setup/run.rs).
     pub probe_window: Deadline,
+    /// When the search for a pad began, for the rest between asks after the
+    /// window (setup/run.rs `reprobe_rest_ms`).
+    pub probe_since_ms: u64,
+    /// The line that the window passed with no pad was already printed.
+    pub window_said: bool,
     /// The line that setup is retrying was already printed.
     pub said_retrying: bool,
 }

@@ -1,7 +1,8 @@
 use alloc::vec;
 
-use nonos_libc::ipc_recv_from;
+use nonos_libc::{ipc_recv_from, Deadline};
 
+use crate::discover::Found;
 use crate::driver::Driver;
 use crate::protocol::{
     parse, refused, wipe, E_BAD_OP, E_INVAL, HDR_LEN, IPC_PAYLOAD_MAX, OP_ACPI_HID,
@@ -9,13 +10,25 @@ use crate::protocol::{
     OP_REGISTER_SNAPSHOT, OP_TIMING_INFO, OP_TRANSFER,
 };
 use crate::server::{handlers, respond};
+use crate::setup::late_rule::late_rest_ms;
 
 const SERVICE_INBOX: u64 = 0;
 
-pub fn run(driver: Driver) -> ! {
+/// Serve `driver`, the controller `dev`; one brought up before any touchpad
+/// was declared reads the declarations again, further apart each time,
+/// until one names it (setup/late_rule.rs).
+pub fn run(mut driver: Driver, dev: Found) -> ! {
+    let mut asks = 0u32;
+    let mut due = Deadline::after_ms(late_rest_ms(asks));
     let mut rx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     let mut tx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     loop {
+        if driver.declared_none && due.expired() {
+            let bound;
+            (driver, bound) = crate::setup::bind_late(driver, &dev);
+            asks = if bound { 0 } else { asks.saturating_add(1) };
+            due = Deadline::after_ms(late_rest_ms(asks));
+        }
         let mut sender_pid = 0u32;
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], 0, &mut sender_pid, None);
         if !nonos_libc::recv_ready(n) {

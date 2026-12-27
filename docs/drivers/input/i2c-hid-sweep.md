@@ -44,7 +44,8 @@ declared descriptor register and then at 0x0001 and 0x0020
 the controller refuses every address it has not put in reach. When
 `PROBE_WINDOW_MS` (30 s) has passed from the first probe with no pad to drive,
 the driver puts a device that answered back to sleep, writes one console line
-saying that no touchpad came up on the I2C bus, and leaves (`reprobe`,
+saying that no touchpad came up on the I2C bus yet, and goes on asking, less
+often each time and once a minute at the least (`reprobe`,
 [`userland/capsule_driver_i2c_hid/src/setup/run.rs:45-63`](../../../userland/capsule_driver_i2c_hid/src/setup/run.rs#L45-L63 "reprobe")).
 
 ## See also

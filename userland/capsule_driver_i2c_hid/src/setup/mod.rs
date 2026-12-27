@@ -22,4 +22,4 @@ mod report_desc;
 mod run;
 mod say;
 
-pub use run::{reprobe, run};
+pub use run::{reprobe, reprobe_rest_ms, run, PROBE_WINDOW_MS};

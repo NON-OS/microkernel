@@ -50,9 +50,9 @@ const DRIVER: &[u8] = b"driver.i2c_hid";
 /// driver's service. Setup fails only when it is not there within a short,
 /// parked window (no controller on this machine, or one that never came up):
 /// the driver says so and leaves with `EXIT_ABSENT`. A controller with no pad
-/// on its bus yet is asked again for a bounded while (setup/run.rs), and the
-/// driver leaves the same way when none comes up or the device it names is
-/// no touchpad or mouse.
+/// on its bus yet is asked again, less often once a window has passed
+/// (setup/run.rs), and the driver leaves the same way when the device it
+/// names is none it drives.
 pub fn run() -> ! {
     match setup::run() {
         Ok(state) => server::run(state),

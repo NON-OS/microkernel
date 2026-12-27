@@ -59,6 +59,7 @@ pub fn driver(clock_hz: u32, bound_addr: u8) -> Result<Driver, &'static str> {
         acpi_hid_asks: Cell::new(0),
         bus: Cell::new(BusState::Ready),
         doorbell: None,
+        declared_none: false,
         regs,
     })
 }

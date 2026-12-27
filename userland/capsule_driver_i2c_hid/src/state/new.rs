@@ -57,6 +57,8 @@ impl State {
             recover: Recover::default(),
             done: false,
             probe_window: Deadline::at(0),
+            probe_since_ms: 0,
+            window_said: false,
             said_retrying: false,
         }
     }

@@ -35,8 +35,8 @@ Look the controller up, bind the pad, wake and reset it, then serve and read
 reports ([LIFECYCLE.md](LIFECYCLE.md#runtime-lifecycle)).
 
 ## Failure model
-No controller service, no pad in 30 s, or a device that is no touchpad or
-mouse: `EXIT_ABSENT` (2) ([LIFECYCLE.md](LIFECYCLE.md#failure-model)).
+No controller service, or a device it does not drive: `EXIT_ABSENT` (2); no
+pad in 30 s: asked on, less often ([LIFECYCLE.md](LIFECYCLE.md#failure-model)).
 
 ## Current implemented surface
 Lookup, the address from `OP_ACPI_HID` alone, wake, the report descriptor

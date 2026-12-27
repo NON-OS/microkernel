@@ -65,6 +65,7 @@ pub fn run(cands: &[Found]) -> Result<Driver, &'static str> {
         if let Ok(mut driver) = bring_up_one(*dev, standard_mode(dev, targets)) {
             driver.fallback = declared(dev, targets);
             driver.reach.set(driver.fallback);
+            driver.declared_none = targets.is_empty();
             return Ok(driver);
         }
     }

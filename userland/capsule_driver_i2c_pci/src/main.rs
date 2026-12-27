@@ -37,7 +37,11 @@ pub extern "C" fn _start() -> ! {
         |cands| server::bring_up(DRIVER, || setup::run(cands)),
     );
     match started {
-        Ok(driver) => server::run(driver),
+        Ok(driver) => {
+            let at = |d: &&discover::Found| d.device_id == driver.device_id;
+            let dev = cands[..n].iter().find(at).copied().unwrap_or_default();
+            server::run(driver, dev)
+        }
         Err(code) => mk_exit(code),
     }
 }

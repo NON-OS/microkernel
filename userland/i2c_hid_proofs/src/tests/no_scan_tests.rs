@@ -47,7 +47,7 @@ fn a_bus_with_no_pad_is_never_asked_for_an_address_in_the_whole_window() {
     (0..200).for_each(|_| setup::reprobe(&mut state));
     nonos_libc::mk_idle_ms(30_000);
     (0..20).for_each(|_| setup::reprobe(&mut state));
-    assert!(state.done, "the driver did not give up on a bus with no pad");
+    assert!(state.window_said && !state.done, "the window passed without a word, or gave up");
     let asked = r.calls.borrow().iter().filter(|c| c.0 == OP_TRANSFER).count();
     assert_eq!(asked, 0, "a transfer was asked for on a bus with no pad");
 }

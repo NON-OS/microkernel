@@ -16,6 +16,7 @@
 mod bind;
 mod bring_up_one;
 mod brought_up;
+mod late;
 mod order;
 mod probe_pass;
 mod run;
@@ -26,5 +27,6 @@ mod sweep;
 mod unbound;
 mod unlisted_gate;
 
+pub use late::bind_late;
 pub use run::run;
 pub use say_none::say_no_controller;
