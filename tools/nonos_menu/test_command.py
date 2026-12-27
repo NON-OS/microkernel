@@ -89,7 +89,7 @@ class Doors(Case):
         return out.decode("utf-8", "replace"), os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
 
     def test_it_opens_on_this_tree_and_leaves_without_writing(self):
-        out, status = self.drive("xterm-256color", b"What are you building?", b"q")
+        out, status = self.drive("xterm-256color", b" caps", b":q\r")
         self.assertEqual(status, 0, out[-500:])
         self.assertTrue(out.rstrip().endswith("was not changed."), out[-200:])
         self.assertFalse(os.path.exists(self.path))

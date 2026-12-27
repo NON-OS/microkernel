@@ -77,4 +77,4 @@ comparison catches it. Exit [0](../../scripts/amnesic_boot_check.sh#L152 "exit")
 Five mutants are each caught: the volume type unchecked, `BootNext` allowed,
 the record of any NIC allowed, an empty after-store judged, and the store health
 unchecked. The flake [`tools/nix/checks.nix:289`](../../tools/nix/checks.nix#L289 "static") check runs
-[`tools/nix/checks.nix:445`](../../tools/nix/checks.nix#L445 "self").
+[`tools/nix/checks.nix:446`](../../tools/nix/checks.nix#L446 "self").

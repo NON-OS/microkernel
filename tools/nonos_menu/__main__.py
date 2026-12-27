@@ -99,7 +99,9 @@ def main(argv=None):
         import termios  # noqa: F401
     except ImportError:          # no Unix terminal here
         return plain()
-    return full_screen()
+    from nonos_scope.__main__ import full_screen as scope
+    from nonos_scope.model import Tree
+    return scope(Tree())
 
 
 if __name__ == "__main__":

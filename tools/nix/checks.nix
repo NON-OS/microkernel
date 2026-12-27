@@ -326,6 +326,7 @@ let
       "-m unittest discover -s tools/nonos_make_help -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_make_words -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_inspect -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_scope -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_config -t tools -p 'test_*.py'" "-m unittest discover -s tools/nonos_menu -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_doctor -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_data_plan -t tools -p 'test_*.py'"

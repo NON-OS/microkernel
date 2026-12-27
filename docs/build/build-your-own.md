@@ -20,6 +20,8 @@ make menu
 
 The menu asks what you are building: a desktop, a private laptop, a server, an air-gapped machine, a small system, or everything ([`tools/nonos_config/goals.py:26`](../../tools/nonos_config/goals.py#L26 "GOALS")). Each is a whole choice, and Enter takes it. Your last choice and the ones you gave a name open from the same page. The choice is saved to `.nonos-config` ([`mk/top/config.mk:9-10`](../../mk/top/config.mk#L9-L10 "menu")). Seven components stay on whatever you choose, because a system without them has no trust root, storage or policy ([`tools/nonos_config/catalogue.py:23`](../../tools/nonos_config/catalogue.py#L23 "MANDATORY")).
 
+The menu opens on caps: one row per program the catalogue knows, the rights its `Capsule.mk` requires as 13 hex digits, then one column per right some program holds, `x` required, `o` optional, `·` not held, and on the right what the program under the cursor holds and how many programs hold each of those rights ([`tools/nonos_scope/caps.py:34`](../../tools/nonos_scope/caps.py#L34 "draw")). Space puts a program in the choice with what it needs, or takes it out; `c` sorts by the chosen column, `d` sets the choice beside each goal, `/` finds a program, `:w` writes the choice, `:q` leaves, and `:menu` opens the pages below. `python3 -m nonos_scope --json` prints the same facts.
+
 The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../../tools/nonos_menu/facts/index.py#L8 "RAIL")):
 
 | page | what it is for |
