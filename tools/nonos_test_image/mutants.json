@@ -682,5 +682,107 @@
   "file": "tools/nonos_test_image/walk.py",
   "old": ".replace(\"|\", \"/\")",
   "new": ""
+ },
+ {
+  "name": "printed-own-half",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "    return own * 2 >= len(text)",
+  "new": "    return own >= 1"
+ },
+ {
+  "name": "printed-word-in-placeholder",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "                if not words[j]:",
+  "new": "                if True:"
+ },
+ {
+  "name": "printed-fill-stays",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "                    nxt[p + 1] = max(nxt.get(p + 1, -1), n)\n",
+  "new": "                    nxt[p] = max(nxt.get(p, -1), n + size)\n"
+ },
+ {
+  "name": "printed-tag-own",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "reach(end, best[(i, k)][0] if i else 0, k, True",
+  "new": "reach(end, (best[(i, k)][0] if i else 0) + end - i, k, True"
+ },
+ {
+  "name": "printed-three-strings",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "FRAGMENTS = 2\n",
+  "new": "FRAGMENTS = 3\n"
+ },
+ {
+  "name": "printed-proofs-read",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "([\\w.-]*_proofs|tests|fake|evidence)",
+  "new": "(tests|fake|evidence)"
+ },
+ {
+  "name": "printed-host-scripts-read",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "\".R\", \".r\", \".js\")",
+  "new": "\".R\", \".r\", \".js\", \".py\")"
+ },
+ {
+  "name": "printed-left-out-read",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "    skip = left_out(root, image_features(root, rows))",
+  "new": "    skip = set()"
+ },
+ {
+  "name": "printed-row-features-unread",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": " + [f for r in rows for f in r.features]",
+  "new": ""
+ },
+ {
+  "name": "printed-piece-unread",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "        if piece not in body:\n            return None",
+  "new": "        if False:\n            return None"
+ },
+ {
+  "name": "printed-guard-for-waits",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "kind.endswith(\"none\") and text in GUARDS",
+  "new": "text in GUARDS"
+ },
+ {
+  "name": "printed-most-unstripped",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "            if kind == \"most\":\n                arg = arg.partition(\":\")[2]\n",
+  "new": ""
+ },
+ {
+  "name": "printed-chains-unread",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "literals(body) + chains(body)",
+  "new": "literals(body)"
+ },
+ {
+  "name": "printed-byte-as-char",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "            out.append(int(m.group(1)[1:], 16))",
+  "new": "            out += chr(int(m.group(1)[1:], 16)).encode()"
+ },
+ {
+  "name": "printed-continued-unjoined",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "    s = re.sub(r\"\\\\\\n[ \\t]*\", \"\", s)\n",
+  "new": ""
+ },
+ {
+  "name": "printed-typed-unread",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "    strings = Strings({**sources(root, skip), **typed(root, rows)})",
+  "new": "    strings = Strings(sources(root, skip))"
+ },
+ {
+  "name": "printed-number-refused",
+  "file": "tools/nonos_test_image/printed.py",
+  "old": "        digits = re.match(r\"\\d+\", text[j:]) if whole else None",
+  "new": "        digits = None"
  }
 ]

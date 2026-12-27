@@ -6131,12 +6131,14 @@ unset need_out
 # The rows waiting for a boot: every steps file of userland is a row or left
 # out with why, rows of one prelude and machine share a boot, a lost machine
 # costs a boot and never a row, the mutant of each rule fails the suite
-# (tools/nonos_test_image/mutants.json), and the rows with a replayed span
-# pass on it and on nothing less.
+# (tools/nonos_test_image/mutants.json), the rows with a replayed span
+# pass on it and on nothing less, and each line a row waits for or forbids
+# is one a source of the test image prints.
 if rows_out="$( (cd tools && python3 -m unittest -q nonos_test_image.test_rows \
     nonos_test_image.test_walk nonos_test_image.test_judge nonos_test_image.test_known_judge nonos_test_image.test_mutants \
-    nonos_test_image.test_replayed nonos_test_image.test_region \
-    nonos_test_image.test_sizes nonos_seal.test_region) 2>&1)"; then
+    nonos_test_image.test_replayed nonos_test_image.test_region nonos_test_image.test_printed \
+    nonos_test_image.test_sizes nonos_test_image.test_row_group nonos_test_image.test_row_sound \
+    nonos_seal.test_region) 2>&1)"; then
     note ok "every row waiting for a boot has its place in the fewest boots, and a judged result (nonos_test_image)"
 else
     tail -n 8 <<< "${rows_out}" >&2
@@ -6236,7 +6238,7 @@ if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_disk_rate nonos_drive.test_key_latency nonos_drive.test_tool_runs \
     nonos_drive.test_ends nonos_drive.test_then nonos_drive.test_upto \
     nonos_drive.test_rounds nonos_drive.test_awake \
-    nonos_drive.test_desktop nonos_drive.test_logged) 2>&1)"; then
+    nonos_drive.test_desktop nonos_drive.test_logged nonos_drive.test_census_order) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2

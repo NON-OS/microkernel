@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """Each rule of the test image and its row walk (mutants.json), broken in a copy of
-rows.py, walk.py, the stamp, the pinned store sizes or the region of its packs,
+rows.py, walk.py, printed.py, the stamp, the pinned store sizes or the region of its packs,
 must fail the suite; the unmutated copy must pass, and a mutant
 that no longer applies exactly once fails too, so none rots into testing
 nothing. The mutants run side by side, each worker in a copy of its own
@@ -37,7 +37,8 @@ ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_test_image/__init__.py", "tools/nonos_test_image/rows.py", "tools/nonos_test_image/walk.py",
-        "tools/nonos_test_image/judge.py", "tools/nonos_libc_compare/__init__.py", "tools/nonos_libc_compare/parse.py",
+        "tools/nonos_test_image/judge.py", "tools/nonos_test_image/printed.py", "tools/nonos_test_image/test_printed.py",
+        "tools/nonos_libc_compare/__init__.py", "tools/nonos_libc_compare/parse.py",
         "tools/nonos_test_image/rows.toml", "tools/nonos_test_image/test_rows.py",
         "tools/nonos_test_image/test_walk.py", "tools/nonos_test_image/test_judge.py", "tools/nonos-drive-rows", "tools/nonos-test-image",
         "tools/nonos_test_image/sizes.py", "tools/nonos_test_image/store-sizes.txt", "tools/nonos_test_image/test_sizes.py",
@@ -58,7 +59,8 @@ def suite(tree: Path) -> int:
     try:
         return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_test_image.test_rows",
                                "nonos_test_image.test_walk", "nonos_test_image.test_judge",
-                               "nonos_test_image.test_sizes", "nonos_test_image.test_region"],
+                               "nonos_test_image.test_sizes", "nonos_test_image.test_region",
+                               "nonos_test_image.test_printed.Units"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:
