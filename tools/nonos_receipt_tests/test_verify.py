@@ -95,6 +95,14 @@ class Signed(unittest.TestCase):
                     {"about": "/home/alice/nonos"}, {"tool": "/nix/store/x-rust"}):
             self.assertEqual(self.check(self.receipt(dict(GOOD, **bad))), 1, bad)
 
+    def test_no_signers_file_or_an_unfit_one_holds_no_receipt(self):
+        path = self.receipt(GOOD)
+        with open(self.signers, "a") as f:
+            f.write("other@nonos ssh-ed25519 AAAA\n")
+        self.assertEqual(self.check(path), 1)
+        os.remove(self.signers)
+        self.assertEqual(self.check(path), 1)
+
     def test_no_signature_is_refused(self):
         path = self.receipt(GOOD)
         os.remove(path + ".sig")
@@ -102,15 +110,17 @@ class Signed(unittest.TestCase):
 
 
 class Signers(unittest.TestCase):
-    def test_the_release_file_names_ed25519_keys_of_the_release_identity(self):
-        root = os.path.dirname(os.path.dirname(HERE))
-        with open(os.path.join(root, verify.SIGNERS)) as f:
-            rows = verify.keys(f.read())
-        with open(os.path.join(root, "nonos-ci/release-identity")) as f:
-            email = f.readline().split("<")[1].split(">")[0]
-        self.assertTrue(rows)
-        for principal, kind, _ in rows:
-            self.assertEqual((principal, kind), (email, "ssh-ed25519"))
+    def test_a_signers_file_names_ed25519_keys_of_one_identity(self):
+        a, b = ("release@nonos", "ssh-ed25519", "AAAA"), ("release@nonos", "ssh-ed25519", "BBBB")
+        self.assertEqual(verify.unfit([a, b]), [])
+        for rows in ([], [a, ("release@nonos", "ssh-rsa", "CCCC")], [a, ("other@nonos", "ssh-ed25519", "DDDD")]):
+            self.assertEqual(len(verify.unfit(rows)), 1, rows)
+
+    def test_the_file_of_the_tree_is_fit_once_the_key_holder_commits_it(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(HERE)), verify.SIGNERS)
+        if os.path.isfile(path):
+            with open(path) as f:
+                self.assertEqual(verify.unfit(verify.keys(f.read())), [])
 
 
 if __name__ == "__main__":

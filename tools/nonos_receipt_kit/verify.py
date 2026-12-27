@@ -23,7 +23,8 @@ dirty=false, carries SOURCE_DATE_EPOCH equal to the commit time where the
 commit is in this clone, and names no host path. Its .sig is an SSH signature
 over its bytes by a key of nonos-ci/release-allowed-signers, which names them
 for git commits; here they count in the nonos-receipt namespace alone. The
-key holder signs at release, from the release commit:
+release key holder commits that file; without it no receipt holds. The key
+holder signs at release, from the release commit:
 
     ssh-keygen -Y sign -f <release key> -n nonos-receipt receipts/<profile>.json
 """
@@ -55,6 +56,15 @@ def keys(text):
         if len(rest) >= 2:
             out.append((parts[0], rest[0], rest[1]))
     return out
+
+
+def unfit(rows):
+    """What is wrong with the keys of a signers file, as a list of lines: they
+    are ed25519 keys of one release identity."""
+    out = [] if rows else ["names no key"]
+    out += [f"{p} has a key of type {t}, not ssh-ed25519" for p, t, _ in rows if t != "ssh-ed25519"]
+    who = sorted({p for p, _, _ in rows})
+    return out + ([f"names {len(who)} identities, {', '.join(who)}, not one"] if len(who) > 1 else [])
 
 
 def content(body, commit=None, root="."):
@@ -91,8 +101,12 @@ def signature(path, sig, signers):
         return [f"no signature at {sig}"]
     if not shutil.which("ssh-keygen"):
         return ["ssh-keygen is not on PATH, so the signature cannot be checked"]
+    if not os.path.isfile(signers):
+        return [f"no {signers}: the release key holder has named no key, so no signature counts"]
     with open(signers) as f:
         rows = keys(f.read())
+    if unfit(rows):
+        return [f"{signers}: {w}" for w in unfit(rows)]
     with tempfile.TemporaryDirectory() as d:
         allowed = os.path.join(d, "allowed_signers")
         with open(allowed, "w") as f:
