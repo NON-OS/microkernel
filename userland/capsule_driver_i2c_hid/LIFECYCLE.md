@@ -23,7 +23,9 @@ The loop waits on its inbox until its next pass is due. While no pad is bound
 it asks again every 500 ms. A bound pad is read every 2 ms while reports come
 and every 16 ms once it has been quiet a second (`src/drive/pace.rs`); where
 the controller senses the interrupt line of the pad (op 8) the pad is read only
-when the line is asserted. Touch reports go through the gesture decoder, mouse
+when the line is asserted, and then read on until it has no report left, as an
+edge-triggered line rings once for every report queued behind it
+(`src/drive/pass.rs`). Touch reports go through the gesture decoder, mouse
 reports post pointer, wheel and button events, and the read buffer is cleared
 after each. There is no suspend, resume or probe op until something exists to
 send one.

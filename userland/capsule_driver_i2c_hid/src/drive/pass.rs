@@ -22,7 +22,12 @@ use super::rang::after_ring;
 use super::reset::set_up_owed;
 use crate::input::{key_tick, pad_tick, poll, screen_tick};
 use crate::setup::{reprobe, reprobe_rest_ms};
-use crate::state::State;
+use crate::state::{LastRead, State};
+
+/// The most reports read after one ring beyond the first: an edge-triggered
+/// line rings once for all a device has queued, so they are read on until
+/// the device has none.
+pub const DRAIN_MAX: u32 = 16;
 
 pub fn pass(state: &mut State, now_ms: u64) {
     if state.done || !state.pace.due(now_ms) {
@@ -41,16 +46,23 @@ pub fn pass(state: &mut State, now_ms: u64) {
     pad_tick(state, now_ms);
     key_tick(state, now_ms);
     let rang = match look(state, now_ms) {
-        Look::Quiet => {
+        // A quiet line is trusted only once a read found nothing left.
+        Look::Quiet if state.last_read != LastRead::Report => {
             state.pace.read(now_ms, false);
             return;
         }
+        Look::Quiet => false,
         Look::Rang => true,
         Look::Timed => false,
     };
-    let fresh = poll(state);
+    let mut fresh = poll(state);
     if rang {
         after_ring(state);
+        let mut more = 0;
+        while state.last_read == LastRead::Report && more < DRAIN_MAX {
+            fresh |= poll(state);
+            more += 1;
+        }
     }
     state.pace.read(now_ms, fresh);
 }

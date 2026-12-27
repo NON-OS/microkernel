@@ -258,6 +258,20 @@ fn a_level_line_on_an_amd_pin_rings_the_key_in_and_a_quiet_one_reads_nothing() {
 }
 
 #[test]
+fn an_edge_line_on_an_amd_pin_rings_the_key_in() {
+    let l = laptop(true);
+    let mut state = set_up(&l);
+    run(&l, &mut state, 1_000, 1_020);
+    let came = tap(&l, &mut state, 1_020).expect("the key never came");
+    assert!(came <= 20, "the key took {came} ms");
+    assert!(state.doorbell.proven, "the AMD pin never rang the driver");
+    run(&l, &mut state, 1_100, 1_500);
+    assert_eq!(l.keys.lock().pending_inputs(), 0, "a report waits behind the edge it rang");
+    let again = tap(&l, &mut state, 1_500).expect("the second key never came");
+    assert!(again <= 20, "the second key took {again} ms");
+}
+
+#[test]
 fn a_line_that_never_fires_still_brings_the_key_by_the_timer() {
     let l = laptop(false);
     l.wired.set(false);
@@ -277,4 +291,21 @@ fn a_storming_line_is_masked_and_the_key_still_comes() {
     assert_eq!(l.gpio.borrow().stormed, 1, "the storming pin was not masked once");
     let came = tap(&l, &mut state, 2_600).expect("the key never came");
     assert!(came <= 20, "the key took {came} ms behind a masked line");
+}
+
+#[test]
+fn a_burst_longer_than_one_drain_behind_an_edge_all_arrives() {
+    let l = laptop(true);
+    let mut state = set_up(&l);
+    run(&l, &mut state, 1_000, 1_020);
+    let _ = tap(&l, &mut state, 1_020).expect("the key never came");
+    run(&l, &mut state, 1_100, 1_500);
+    for _ in 0..12 {
+        l.keys.lock().push_input(&DOWN);
+        l.keys.lock().push_input(&UP);
+    }
+    run(&l, &mut state, 1_500, 1_600);
+    let downs = take_events().iter().filter(|e| e.kind == INPUT_KIND_KEY_DOWN).count();
+    assert_eq!(downs, 12, "keys of the burst were left behind its one edge");
+    assert_eq!(l.keys.lock().pending_inputs(), 0);
 }
