@@ -33,6 +33,7 @@ MUTANTS = json.loads((HERE / "mutants.json").read_text())
 COPY = ("tools/nonos_own_image/__init__.py", "tools/nonos_own_image/guards.py",
         "tools/nonos_own_image/cargo.py", "tools/nonos_own_image/test_cargo.py",
         "tools/nonos_own_image/ceiling.py", "tools/nonos_own_image/test_ceiling.py",
+        "tools/nonos_own_image/started.py", "tools/nonos_own_image/test_started.py",
         "tools/nonos_own_image/test_guards.py", "tools/nonos_own_image/test_own.py",
         "tools/nonos-own-image", "tools/nix/profiles.json", "tools/nix/capsules.json",
         "mk/20-build.mk", "build_trust_stage.rs", "Cargo.toml")
@@ -44,7 +45,7 @@ def suite(tree: Path) -> int:
     try:
         return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_own_image.test_guards",
                                "nonos_own_image.test_own", "nonos_own_image.test_cargo",
-                               "nonos_own_image.test_ceiling"],
+                               "nonos_own_image.test_ceiling", "nonos_own_image.test_started"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:

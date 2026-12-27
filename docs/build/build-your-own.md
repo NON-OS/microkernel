@@ -76,7 +76,17 @@ make image
 
 The keys are the development keys of this checkout. The first `make image` makes them in `.nonos-keys`, which git ignores: the folder is open to you alone, each file is made once and never replaced, and `.keys/` is not read ([`tools/nonos_own_keys/__init__.py:127`](../../tools/nonos_own_keys/__init__.py#L127 "make")). Their public halves and the certificates go to `target/own-trust` ([`tools/nonos_own_keys/__init__.py:165`](../../tools/nonos_own_keys/__init__.py#L165 "trust")). The most any capsule may do is written for the capsules you chose, not taken from the release, and the build stops without that file ([`mk/20-build.mk:1178`](../../mk/20-build.mk#L1178 "NONOS_IMAGE_CEILING")). Keep a copy of the folder if a machine trusts your images. The seal of a release refuses these keys and any copy of them ([`tools/nonos_seal/keys.py:81`](../../tools/nonos_seal/keys.py#L81 "refuse_own")), and `make doctor` says whether they are there.
 
-`make boot-image` boots it in a window on the machine chosen above, with a TPM and firmware variables of its own in `target/own-machine`, so its rollback index refuses no other image. `make nonos-mk-run-from-config` boots it with no screen and the serial log in `target/qemu-serial.log` ([`mk/top/config.mk:33-34`](../../mk/top/config.mk#L33-L34 "boot-image"), [`mk/20-build.mk:1486-1510`](../../mk/20-build.mk#L1486-L1510 "nonos-mk-run-from-config")).
+`make boot-image` boots it in a window on the machine chosen above, with a TPM and firmware variables of its own in `target/own-machine`, so its rollback index refuses no other image. `make boot-image HEADLESS=1` boots it with no screen and the serial log in `target/qemu-serial.log`, until the kernel prints its features or `TIMEOUT=` seconds pass (600 by default), and then holds the log to the choice. The kernel prints `[IMAGE] features`, the number of features it was built with and the sha256 of their names (`build_features_digest.rs`); `tools/nonos-own-image started` computes the same from `.nonos-config` and refuses a log of any other build, and a log in which a capsule of the catalogue the choice leaves out was spawned, each refusal with what to do next (`started`, `tools/nonos_own_image/started.py`). From an empty clone, a goal goes from choice to a started image in three commands:
+
+```
+tools/nonos-config --goal "Private laptop"
+make image
+make boot-image HEADLESS=1
+```
+
+Not tested in this release.
+
+A choice handed to another checkout gives the same features there, and the same `[IMAGE]` line, but not the same signed bytes: each checkout signs with its own development keys. `make nonos-mk-run-from-config` boots it with no screen and no check ([`mk/top/config.mk:34-35`](../../mk/top/config.mk#L34-L35 "boot-image"), [`mk/20-build.mk:1486-1510`](../../mk/20-build.mk#L1486-L1510 "nonos-mk-run-from-config")).
 
 The development image takes your machine and the opt-ins:
 

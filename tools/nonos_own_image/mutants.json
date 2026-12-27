@@ -274,5 +274,41 @@
   "file": "tools/nonos_own_image/__init__.py",
   "old": "        if name and NOT_IN_IMAGE.search(text):",
   "new": "        if name:"
+ },
+ {
+  "name": "digest-runs-together",
+  "file": "tools/nonos_own_image/started.py",
+  "old": "\"\".join(n + \"\\n\" for n in sorted(names))",
+  "new": "\"\".join(sorted(names))"
+ },
+ {
+  "name": "digest-takes-dependencies",
+  "file": "tools/nonos_own_image/started.py",
+  "old": "    return sorted(n for n in guards.closure(root, features) if n in table)",
+  "new": "    return sorted(guards.closure(root, features))"
+ },
+ {
+  "name": "count-unheld",
+  "file": "tools/nonos_own_image/started.py",
+  "old": "    if (int(count), seen) != (len(names), digest(names)):",
+  "new": "    if seen != digest(names):"
+ },
+ {
+  "name": "first-image-line",
+  "file": "tools/nonos_own_image/started.py",
+  "old": "    count, seen = found[-1]",
+  "new": "    count, seen = found[0]"
+ },
+ {
+  "name": "strays-unseen",
+  "file": "tools/nonos_own_image/started.py",
+  "old": "in catalogue - chosen})",
+  "new": "in set()})"
+ },
+ {
+  "name": "unknown-spawn-stray",
+  "file": "tools/nonos_own_image/started.py",
+  "old": "in catalogue - chosen})",
+  "new": "not in chosen})"
  }
 ]
