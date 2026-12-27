@@ -10,7 +10,7 @@ Use the flake directly: what it takes in, the packages and apps it gives out, an
 |---|---|---|
 | `nixpkgs` | `github:NixOS/nixpkgs/nixos-unstable` | `c59305bab2065cfecc4944690d9eedbb56f3a9fa` at `flake.lock:9` |
 | `rust-overlay` | `github:oxalica/rust-overlay`, with its own nixpkgs replaced by that of this flake | `dcee1adabb61484343af863501d2e3d91ef51f72` at `flake.lock:37` |
-| `starks` | `github:NON-OS/STARKs/main`, read as source and not as a flake | `a41bb8bb0dacfea614acc6fb500d0b96abd78d2b` at `flake.lock:53` |
+| `starks` | `github:NON-OS/STARKs/main`, read as source and not as a flake | `d3997a706a49f8dddbea4369460d07e9b16ab4f5` at `flake.lock:53` |
 
 `starks` is the STARK prover and verifier the kernel, the loader and the enroll tool are built with, and the flake is the only place it is pinned (`starks`, `flake.nix:24-32`). Every `Cargo.lock` that uses it must name the same commit, and the `starks-pin` check fails when one does not (`starks-pin`, [`tools/nix/checks.nix:307-309`](../../tools/nix/checks.nix#L307-L309 "static-hygiene")). The `starks-bump` workflow moves the input when STARKs main moves and opens a pull request; it never merges (`cron`, `.github/workflows/starks-bump.yml:3-14`).
 

@@ -6,8 +6,8 @@ Provable means under the Johnson bound, the commit phase counted; where a row su
 
 | Proof | Checked by | Provable bits | Conjectured bits | Zero knowledge | Of record |
 |---|---|---|---|---|---|
-| kernel and loader attestation, format 7 points | the kernel and loader gates, `nox_verify` of NON-OS/STARKs | 78.0 to 78.3, the rounds summed | 126 at most under the Fp2 folds | no | [`security.md:31`](../release/0.9.4/security.md#supply-chain "SC-9") |
-| the same gates, format 8, not pinned | `nox_verify` | 100.39 at its caps, the rounds summed | | yes, salted leaves | [`security.md:31`](../release/0.9.4/security.md#supply-chain "SC-9") |
+| kernel and loader attestation, format 7 points, still accepted by the gates | the kernel and loader gates, `nox_verify` of NON-OS/STARKs | 78.0 to 78.3, the rounds summed | 126 at most under the Fp2 folds | no | [`security.md:31`](../release/0.9.4/security.md#supply-chain "SC-9") |
+| the same gates, format 8, pinned at d3997a7 and the only format enrolment makes | `nox_verify` | 100.39 at its caps, the rounds summed; at least 100 and under 101 in Lean (`format8_sum_100`) | | yes, salted leaves | [`security.md:31`](../release/0.9.4/security.md#supply-chain "SC-9") |
 | boot aggregate of the development twin | the kernel before init, `nox_stark` in this tree | 104.9, 88.9 without grinding, 47.3 under unique decoding | 208 | no: the table, paths and proof are in the clear | [Boot aggregate](boot-aggregate.md) |
 | anonymous device attestation | `nonos-device-attest`, verifier of NON-OS/STARKs | about 77.8 on the query phase, not derived again in this tree | | yes, by its page | [`params.rs:39-54`](../../nonos-device-attest/src/params.rs#L39-L54 "N_QUERIES"), [`stark-attestation-checks.md:51`](stark-attestation-checks.md#L51 "nonos-device-attest") |
 | v3 attestation trailers, tests and demo only | `userland/stark_proofs` tests and the `stark-attest/web` demo | 56.9, 29.2 under unique decoding | | no | [`security.md:30`](../release/0.9.4/security.md#supply-chain "SC-8") |

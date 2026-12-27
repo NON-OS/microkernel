@@ -94,7 +94,7 @@ flowchart LR
 - S2: every attack row proven except the Linux personality escape, which hit its time bound; the attest lane exited 2, fixed in dcba856969, rerun pending. BOOT: main 12ace95192 booted to a black screen.
 - SEC-5: `tools/nonos-selftest --only attest` passed on KVM; kernel-replay (needs a TPM counter) and chainload are not proven booted.
 - SC-4: two builds of cb91f77aab differ in 136 bytes (GPT GUIDs from `nonos-mk-usb-img`, FAT timestamps).
-- SC-9: the kernel and loader gates verify at 80 provable bits, below the 100 set; format 8 is not pinned.
+- SC-9: the kernel and loader slots are enrolled in format 8, 100.39 provable bits with the rounds summed (at least 100 in Lean), at pin d3997a7; the gates also accept format 7, 78.0 to 78.3 summed, so a gate stands at that figure, below the 100 set.
 - The release receipts and the signed release image do not exist yet (REL-5, REL-6).
 
 ## Check it yourself
