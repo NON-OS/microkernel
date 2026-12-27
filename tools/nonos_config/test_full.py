@@ -7,6 +7,7 @@ and the build take the same components."""
 
 import copy
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -55,11 +56,39 @@ class Listed(unittest.TestCase):
         self.assertIn("tide: both in APPS and in LEFT_OUT", said)
         self.assertIn(f"records: {full.TEST}, in APPS", said)
 
+    def test_every_capsule_of_the_tree_is_a_component_a_test_or_said_why_not(self):
+        """A proof or test program is one whose Capsule.mk says CAPSULE_KIND :=
+        test: it runs in its test lane alone, and is offered nowhere."""
+        self.assertEqual(full.outside(ROOT, CAT), [])
+
+    def test_a_capsule_in_none_of_them_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, body in (("capsule_sundial", "CAPSULE_SLUG := sundial\n"),
+                               ("capsule_sundial_proof", "CAPSULE_SLUG := sundial-proof\nCAPSULE_KIND := test\n"),
+                               ("capsule_clock", "CAPSULE_SLUG := clock\n")):
+                Path(d, "userland", name).mkdir(parents=True)
+                Path(d, "userland", name, "Capsule.mk").write_text(body)
+            said = full.outside(d, CAT)
+        self.assertIn("userland/capsule_sundial: no component, no test, and not in OUTSIDE of "
+                      "tools/nonos_config/full.py", said)
+        self.assertFalse([l for l in said if "sundial_proof" in l or "capsule_clock" in l], said)
+        self.assertIn("userland/capsule_grex: in OUTSIDE of tools/nonos_config/full.py, and no Capsule.mk is there", said)
+
+    def test_a_name_of_outside_that_is_chosen_or_a_test_is_named(self):
+        keep = dict(full.OUTSIDE)
+        try:
+            full.OUTSIDE.update({"capsule_clock": "x", "capsule_echo": "x"})
+            said = full.outside(ROOT, CAT)
+        finally:
+            full.OUTSIDE.clear(), full.OUTSIDE.update(keep)
+        self.assertEqual(said, ["userland/capsule_clock: in OUTSIDE of tools/nonos_config/full.py, and a component a person chooses",
+                                f"userland/capsule_echo: in OUTSIDE of tools/nonos_config/full.py, and {full.TEST}"])
+
     def test_no_test_is_in_the_full_set(self):
         self.assertEqual({s for s in full.components(CAT) if CAT.metas[s].kind == "test"}, set())
 
     def test_each_says_why_in_words_a_line_can_carry(self):
-        for slug, why in {**full.APPS, **full.LEFT_OUT}.items():
+        for slug, why in {**full.APPS, **full.LEFT_OUT, **full.OUTSIDE}.items():
             with self.subTest(slug):
                 self.assertTrue(why.strip() and not why.endswith(".") and "\n" not in why, why)
 
