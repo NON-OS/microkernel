@@ -27,7 +27,7 @@ import nonos_test_image as ti  # noqa: E402
 from nonos_kernel_replay import fixture  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
 from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, kept_chain, load, plan, scoped,  # noqa: E402
-                                   left_open, split, unlisted)
+                                   left_open, shared_rows, split, unlisted)
 
 PRELUDE = ["until:x:60", "key:ret", "key:ctrl+alt+t", "wait:3", CONSOLE, "wait:5"]
 
@@ -273,6 +273,12 @@ class TreeRegistry(unittest.TestCase):
                 r = b.rows[0]
                 self.assertTrue(r.alone or not r.body or machines.count(r.machine) == 1, r.id)
         self.assertLessEqual(len(boots), len(self.rows) / 3)
+        # A quick walk takes only the shared boots: every row it leaves out
+        # is one with a boot of its own.
+        quick = shared_rows(self.rows)
+        self.assertEqual(len(plan(quick)), len([b for b in boots if len(b.rows) > 1]))
+        self.assertEqual({r.id for r in self.rows} - {r.id for r in quick},
+                         {b.rows[0].id for b in boots if len(b.rows) == 1} | {r.id for r in kept_chain(self.rows)})
 
     def test_the_test_image_carries_every_row_it_serves(self):
         args = ti.build_args(self.rows)

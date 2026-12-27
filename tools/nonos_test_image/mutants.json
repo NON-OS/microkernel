@@ -668,8 +668,8 @@
  {
   "name": "default-machine-not-first",
   "file": "tools/nonos_test_image/walk.py",
-  "old": "    keys = sorted(by, key=lambda k: (k != (), list(by).index(k)))",
-  "new": "    keys = list(by)"
+  "old": "    keys = sorted(by, key=lambda k: (k != (), all(alone(b) for b in by[k]), list(by).index(k)))",
+  "new": "    keys = sorted(by, key=lambda k: (all(alone(b) for b in by[k]), list(by).index(k)))"
  },
  {
   "name": "kept-disk-left-out",
@@ -862,5 +862,23 @@
   "file": "tools/nonos_test_image/printed.py",
   "old": " and not any(LINUX_INSTALL.match(s) for s in steps)",
   "new": ""
+ },
+ {
+  "name": "groups-one-row-machines-not-last",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "(k != (), all(alone(b) for b in by[k]), list(by).index(k))",
+  "new": "(k != (), list(by).index(k))"
+ },
+ {
+  "name": "groups-alone-boot-not-last",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "sorted(by[k], key=alone)",
+  "new": "by[k]"
+ },
+ {
+  "name": "quick-walk-keeps-alone",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "for b in plan(rows) if len(b.rows) > 1 for r in b.rows}",
+  "new": "for b in plan(rows) for r in b.rows}"
  }
 ]

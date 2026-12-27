@@ -267,14 +267,22 @@ def group_name(i, machine):
     return f"m{i}-{slug[:48].rstrip('-')}"
 
 
+def alone(boot):
+    """Whether `boot` holds one row: a row with a boot of its own."""
+    return len(boot.rows) == 1
+
+
 def groups(boots):
-    """[(folder, [boots])]: the boots of each machine together, in the order
-    of their first boot, the default machine first."""
+    """[(folder, [boots])]: the boots of each machine together, the default
+    machine first, then each machine with a boot several rows share, then
+    the machines of one row each, in the order of their first boot. Within a
+    machine the shared boots come first, so the rows with a boot of their
+    own start after every shared one has."""
     by = {}
     for b in boots:
         by.setdefault(tuple(b.machine), []).append(b)
-    keys = sorted(by, key=lambda k: (k != (), list(by).index(k)))
-    return [(group_name(i, k), by[k]) for i, k in enumerate(keys)]
+    keys = sorted(by, key=lambda k: (k != (), all(alone(b) for b in by[k]), list(by).index(k)))
+    return [(group_name(i, k), sorted(by[k], key=alone)) for i, k in enumerate(keys)]
 
 
 class Shared:
