@@ -34,7 +34,8 @@ named when the kernel registered that endpoint to it at spawn.
 | `driver.i2c_pci0` | `driver.i2c_hid0`, `driver.i2c_hid1` |
 | `driver.virtio_gpu0` | `compositor` |
 | `driver.hda0` | `audio.server` |
-| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.i2c_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the sends of the kernel reach them |
+| `driver.ps2_kbd0`, `driver.usb_hid0`, `driver.usb_msc0`, `driver.virtio_rng` | no capsule; only the sends of the kernel reach them |
+| `driver.i2c_hid0`, `driver.i2c_hid1` | the setup wizard, told whether a keyboard is there and nothing more |
 
 A [peer list](../overview/glossary-peer-list.md#peer-list) goes further. A capsule named
 in `PEERS` may send only to the endpoints listed for it, whatever its bits; the

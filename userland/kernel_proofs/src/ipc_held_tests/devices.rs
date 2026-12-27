@@ -38,8 +38,6 @@ fn what_the_kernel_drives_no_capsule_reaches() {
     for ep in [
         "driver.ps2_kbd0",
         "driver.usb_hid0",
-        "driver.i2c_hid0",
-        "driver.i2c_hid1",
         "driver.usb_msc0",
         "driver.usb_hub0",
         "driver.virtio_rng",
@@ -49,6 +47,35 @@ fn what_the_kernel_drives_no_capsule_reaches() {
         assert!(
             !inbox_admits([(ep, IPC, None)], holding(u64::MAX), owner(everyone)),
             "{ep} by pid, every bit held"
+        );
+    }
+}
+
+/// The I2C keyboard drivers answer setup alone, which asks each whether a
+/// keyboard is there: every other name the system knows is refused, by name
+/// and by pid.
+#[test]
+fn the_i2c_keyboard_drivers_answer_setup_and_no_other_capsule() {
+    let names = include_str!("../../../../src/services/registry/system_names.txt");
+    let others: Vec<&'static str> = names
+        .lines()
+        .map(str::trim)
+        .filter(|n| !n.is_empty() && !n.starts_with('#') && *n != "app.setup_wizard")
+        .collect();
+    assert!(others.len() > 100, "the names were not read");
+    for ep in ["driver.i2c_hid0", "driver.i2c_hid1"] {
+        assert_eq!(callers_of(ep), Some(&["app.setup_wizard"][..]), "{ep}");
+        assert!(endpoint_admits(ep, None, owner(&["app.setup_wizard"])), "{ep} refused setup");
+        for other in &others {
+            let is_other = |n: &str| n == *other;
+            assert!(!endpoint_admits(ep, None, is_other), "{ep} took {other}");
+        }
+        let setup = owner(&["app.setup_wizard"]);
+        assert!(inbox_admits([(ep, IPC, None)], holding(IPC), setup), "{ep} by pid");
+        let any_other = |n: &str| others.contains(&n);
+        assert!(
+            !inbox_admits([(ep, IPC, None)], holding(u64::MAX), any_other),
+            "{ep} by pid took another, every bit held"
         );
     }
 }
