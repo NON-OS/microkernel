@@ -45,14 +45,14 @@ The description of the profile says the `production` loader refuses to start wit
 
 | key | default | what it does |
 |---|---|---|
-| `profile` | `standard` | the kind of image (`profile`, [`nonos.toml:20`](../../nonos.toml#L20 "profile")) |
+| `profile` | `standard` | the kind of image (`profile`, [`nonos.toml:23`](../../nonos.toml#L23 "profile")) |
 | `dev` | `false` | builds the profile development twin, with path-only attestation and the `dev-qemu` loader, under the name `<profile>-dev`; `nonos.toml` does not list this key (`dev`, [`tools/nix/config.nix:247-251`](../../tools/nix/config.nix#L247-L251 "false")) |
-| `smp` | `true` | brings up every CPU the firmware enables, through the `nonos-smp` feature; no profile turns it off, and with `false` the kernel runs on the boot CPU alone (`smp`, [`nonos.toml:22-23`](../../nonos.toml#L22-L23 "smp")) |
+| `smp` | `true` | brings up every CPU the firmware enables, through the `nonos-smp` feature; no profile turns it off, and with `false` the kernel runs on the boot CPU alone (`smp`, [`nonos.toml:26-27`](../../nonos.toml#L26-L27 "smp")) |
 | `install` | `true` | keeps first-boot setup and the installer; `false` takes both out (`install`, `nonos.toml:22-25`) |
-| `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, [`nonos.toml:30-32`](../../nonos.toml#L30-L32 "rollback_index")) |
-| `features` | none | extra kernel features, checked against `Cargo.toml` (`features`, [`nonos.toml:34-35`](../../nonos.toml#L34-L35 "features")) |
-| `loader` | that of the profile | a stricter loader policy than that of the profile itself (`loader`, [`nonos.toml:37-39`](../../nonos.toml#L37-L39 "loader")) |
-| `linux_packages` | `mirror.nonos.software:80` | the package mirror, as `name:port`, that the in-tree Linux tools the image does not carry install from; empty, the image lists none and has no such mirror (`linux_packages`, [`nonos.toml:43-47`](../../nonos.toml#L43-L47 "linux_packages")) |
+| `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, [`nonos.toml:35-37`](../../nonos.toml#L35-L37 "rollback_index")) |
+| `features` | none | extra kernel features, checked against `Cargo.toml` (`features`, [`nonos.toml:38-39`](../../nonos.toml#L38-L39 "features")) |
+| `loader` | that of the profile | a stricter loader policy than that of the profile itself (`loader`, [`nonos.toml:40-42`](../../nonos.toml#L40-L42 "loader")) |
+| `linux_packages` | `mirror.nonos.software:80` | the package mirror, as `name:port`, that the in-tree Linux tools the image does not carry install from; empty, the image lists none and has no such mirror (`linux_packages`, [`nonos.toml:50-54`](../../nonos.toml#L50-L54 "linux_packages")) |
 | `store.linux`, `store.media` | `true`, `true` | whether the [package store](../overview/glossary-linux-personality.md#package-store) carries the Linux tools and the Qwen runner, and the sample media, a test pattern and two tones (`store`, [`nonos.toml:62-65`](../../nonos.toml#L62-L65 "store")) |
 
 The defaults live in the flake as well, and a key the flake does not know fails the evaluation (`defaults`, [`tools/nix/config.nix:232-246`](../../tools/nix/config.nix#L232-L246 "defaults")).
@@ -88,7 +88,7 @@ profile = "hardened"
 loader = "standard"
 ```
 
-When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:396-400`](../../tools/nix/config.nix#L396-L400 "blocked"), `refuse`, [`tools/nix/image.nix:123-133`](../../tools/nix/image.nix#L123-L133 "refuse")).
+When a feature the kernel tests by name pulls back something the profile takes out, the flake still evaluates, but the kernel refuses to build and says which features are tangled and that the profile builds only with `install = false` (`blocked`, [`tools/nix/config.nix:403-407`](../../tools/nix/config.nix#L403-L407 "blocked"), `refuse`, [`tools/nix/image.nix:123-133`](../../tools/nix/image.nix#L123-L133 "refuse")).
 
 The `kernel-profile-<profile>` checks type-check the kernel with exactly each profile features (`profileChecks`, [`tools/nix/checks.nix:260-284`](../../tools/nix/checks.nix#L260-L284 "profileChecks")), and the build receipt reads the kernel bytes to confirm that no capsule a profile takes out is inside it (`enforcement`, `tools/nonos-receipt:103-126`).
 

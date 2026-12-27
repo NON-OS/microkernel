@@ -23,7 +23,7 @@ stays in ring 0. Counts on this page are at commit `06824676c`.
 The kernel starts every CPU the firmware enables, up to 256
 ([`src/smp/constants.rs:20`](../src/smp/constants.rs#L20 "MAX_CPUS")), on
 every image built from the shipped `nonos.toml`, which sets `smp = true`
-([`nonos.toml:23`](../nonos.toml#L23 "smp")).
+([`nonos.toml:26`](../nonos.toml#L26 "smp")).
 
 ## 1.2 Ring 3
 

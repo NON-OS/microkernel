@@ -10,7 +10,7 @@ value below 1 ([`tools/nix/config.nix:250`](../../tools/nix/config.nix#L250 "rol
 machine with a TPM where the new one boots. Explained in [Rollback
 protection](../security/rollback-protection.md#the-kernel-rollback-index).
 Code: [`nonos-bootloader/tools/sign-kernel/src/message.rs:17`](../../nonos-bootloader/tools/sign-kernel/src/message.rs#L17 "signed_message"),
-[`nonos.toml:32`](../../nonos.toml#L32 "rollback_index").
+[`nonos.toml:35`](../../nonos.toml#L35 "rollback_index").
 
 ## Seal
 
@@ -52,7 +52,7 @@ It starts every CPU the firmware enables in the ACPI MADT, up to 256 ([constants
 one of them takes processes from one run queue shared by the whole machine. On
 an Intel hybrid part an idle performance core is offered new work before an
 efficiency core ([ipi_handler.rs:45](../../src/smp/ipi_handler.rs#L45 "hybrid")). Every build profile turns it on through the `nonos-smp` feature
-unless `nonos.toml` sets `smp = false` ([`tools/nix/config.nix:298`](../../tools/nix/config.nix#L298 "nonos-smp")), and a kernel built without that feature
+unless `nonos.toml` sets `smp = false` ([`tools/nix/config.nix:302`](../../tools/nix/config.nix#L302 "nonos-smp")), and a kernel built without that feature
 runs on the boot CPU alone. A Linux program is still told it has one CPU ([mod.rs:22](../../userland/capsule_linux/src/linux/file/made/proc/system/mod.rs#L22 "one CPU")).
 Explained in [Scheduler and SMP](../kernel/scheduler-and-smp.md). Code:
 [`src/smp/init/ap_start.rs:29`](../../src/smp/init/ap_start.rs#L29 "start_aps"), [`src/process/scheduler/dispatch/run_queue.rs:39`](../../src/process/scheduler/dispatch/run_queue.rs#L39 "PID_RUN_QUEUE"),

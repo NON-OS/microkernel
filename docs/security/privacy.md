@@ -48,7 +48,7 @@ sent ([`caps`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_
 `Safe Mode` and `Recovery` do the same
 ([`network`](../../src/boot/handoff/api/profile.rs#L45 "network")). The `airgapped`
 build profile compiles no network driver or stack at all
-([`nonos.toml`](../../nonos.toml#L10 "airgapped"),
+([`nonos.toml:13`](../../nonos.toml#L13 "airgapped"),
 [`networkFeatures`](../../tools/nix/config.nix#L140 "networkFeatures")).
 
 ## How this list is checked
