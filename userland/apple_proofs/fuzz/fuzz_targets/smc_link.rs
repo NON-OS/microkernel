@@ -2,7 +2,8 @@
 //! The kernel's SMC session under any mailbox contents, after a handshake
 //! or without one, and any clock: no panic; a step takes at most
 //! MESSAGES_MAX messages; after INITIALIZE only reads of four bytes or less
-//! are sent; RAM is never agreed to; and the battery word stays in its bits.
+//! are sent; RAM is never agreed to; the battery word stays in its bits; and
+//! a temperature is the one the FP unit reads, or none, and no mark.
 
 #![no_main]
 
@@ -10,8 +11,11 @@ use apple_proofs::apple::asc_mailbox::{
     AscReg, AscRegs, A2I_SEND0, A2I_SEND1, CONTROL_EMPTY, I2A_CONTROL, I2A_RECV0,
 };
 use apple_proofs::apple::smc_battery::report_word;
+use apple_proofs::apple::smc_heat::{tenths_c, thermal_word};
+use apple_proofs::apple::smc_keys::Key;
 use apple_proofs::apple::smc_link::{Link, MESSAGES_MAX};
 use apple_proofs::apple::smc_own_memory::OwnMemory;
+use apple_proofs::apple::smc_value::Value;
 use libfuzzer_sys::fuzz_target;
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -68,6 +72,15 @@ impl AscRegs for &Regs {
 
 fuzz_target!(|data: &[u8]| {
     let Some((how, data)) = data.split_first() else { return };
+    if let Some(b) = data.first_chunk::<4>() {
+        let bits = u32::from_le_bytes(*b);
+        // Any bits, and as many again within a few binades of a temperature.
+        for bits in [bits, 0x3f00_0000 + bits % 0x0600_0000] {
+            let c = f64::from(f32::from_bits(bits));
+            let want = (1.0..=150.0).contains(&c).then_some((c * 10.0) as u32);
+            assert_eq!(tenths_c(Key::FlashHeat, Some(Value::U32(bits))), want, "{bits:#x}");
+        }
+    }
     let regs = Regs::default();
     if how & 1 == 0 {
         let mgmt = |kind: u64, low: u64| ((kind << 52) | low, 0);
@@ -93,6 +106,9 @@ fuzz_target!(|data: &[u8]| {
         if r.is_err() {
             // Its caller drops it here (smc_service.rs).
             return;
+        }
+        if let Some(word) = thermal_word(|k| link.got(k)) {
+            assert!((2742..=4232).contains(&word), "{word}");
         }
         if let Some(word) = report_word(|k| link.got(k)) {
             let (percent, minutes) = (word & 0xff, word >> 16);

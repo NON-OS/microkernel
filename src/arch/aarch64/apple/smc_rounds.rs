@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Which SMC keys are read when: the lid and the power button every
-//! `LID_BUTTON_NS`, and between those rounds the battery and charger one key
-//! at a time, all of them every `BATTERY_NS`. A battery key waits for no
+//! `LID_BUTTON_NS`, and between those rounds the battery, the charger and the
+//! temperatures, all "battery keys" below, one key at a time, all of them every `BATTERY_NS`. A battery key waits for no
 //! more than one round of the lid and button, and they for one battery key.
 //! Pure.
 
@@ -29,8 +29,8 @@ pub const LID_BUTTON_NS: u64 = 100_000_000;
 /// A report is stale after three minutes (hardware/broker/acpi/power_report.rs).
 pub const BATTERY_NS: u64 = 30_000_000_000;
 
-/// The lid and button, then what smc_battery.rs tells.
-pub const KEYS: [Key; 13] = [
+/// The lid and button, then what smc_battery.rs and smc_heat.rs tell.
+pub const KEYS: [Key; 18] = [
     Key::Lid,
     Key::PowerButton,
     Key::Voltage,
@@ -44,6 +44,11 @@ pub const KEYS: [Key; 13] = [
     Key::Charging,
     Key::TimeToEmpty,
     Key::TimeToFull,
+    Key::BatteryHeat,
+    Key::BatteryHotspot,
+    Key::ChargerHeat,
+    Key::WirelessHeat,
+    Key::FlashHeat,
 ];
 const BATTERY_AT: usize = 2;
 

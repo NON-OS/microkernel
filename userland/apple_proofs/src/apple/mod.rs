@@ -111,6 +111,8 @@ pub mod smc;
 pub mod smc_battery;
 #[path = "../../../../src/arch/aarch64/apple/smc_events.rs"]
 pub mod smc_events;
+#[path = "../../../../src/arch/aarch64/apple/smc_heat.rs"]
+pub mod smc_heat;
 #[path = "../../../../src/arch/aarch64/apple/smc_keys.rs"]
 pub mod smc_keys;
 #[path = "../../../../src/arch/aarch64/apple/smc_lid_button.rs"]

@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The SMC keys the kernel reads, as a closed list: battery, charger, lid and
-//! power button. Only a `Key` can be polled, so no key that sets a charge
+//! The SMC keys the kernel reads, as a closed list: battery, charger, lid,
+//! power button and temperatures. Only a `Key` can be polled, so no key that sets a charge
 //! limit, stops the charge or forces a discharge has a name here, and none
 //! can be given as a number. Names and types are those of AsahiLinux/linux at
 //! 8488d50bbc52: drivers/power/supply/macsmc-power.c for the battery and
-//! charger, drivers/input/misc/macsmc-input.c for the lid and button. Each
+//! charger, drivers/input/misc/macsmc-input.c for the lid and button, and
+//! arch/arm64/boot/dts/apple/hwmon-common.dtsi and hwmon-laptop.dtsi for the
+//! temperatures, "expected on all systems" and "on all laptops"; the tree of
+//! the M5 there (t8142-j813.dts) has no SMC. Each
 //! fits the answer itself. Which of them the SMC of the M5 (t8142) holds is
 //! not known: one it refuses, or answers in another size, is not known
 //! either, and never zero. Pure.
@@ -51,6 +54,16 @@ pub enum Key {
     /// B0TE and B0TF, the minutes until empty and until full, 0xffff for none.
     TimeToEmpty,
     TimeToFull,
+    /// B0AT, the battery, in tenths of a kelvin.
+    BatteryHeat,
+    /// TB0T, the hottest spot of the battery.
+    BatteryHotspot,
+    /// TCHP, the charge regulator.
+    ChargerHeat,
+    /// TW0P, the Wi-Fi and Bluetooth module.
+    WirelessHeat,
+    /// TH0x, the NAND flash.
+    FlashHeat,
     /// MSLD, not 0 when the lid is closed.
     Lid,
     /// bHLD, bit 0 set while the power button is down.
@@ -72,18 +85,30 @@ impl Key {
             Key::Charging => b"CHSC",
             Key::TimeToEmpty => b"B0TE",
             Key::TimeToFull => b"B0TF",
+            Key::BatteryHeat => b"B0AT",
+            Key::BatteryHotspot => b"TB0T",
+            Key::ChargerHeat => b"TCHP",
+            Key::WirelessHeat => b"TW0P",
+            Key::FlashHeat => b"TH0x",
             Key::Lid => b"MSLD",
             Key::PowerButton => b"bHLD",
         })
     }
 
-    /// The type Linux reads the key as.
+    /// The type Linux reads the key as, a float as its four bytes (smc_heat.rs).
     pub const fn kind(self) -> Kind {
         match self {
             Key::Percent | Key::Lid => Kind::U8,
             Key::ChargerPresent | Key::ChargerCapable | Key::Full | Key::Charging => Kind::Flag,
             Key::NoPower | Key::External | Key::PowerButton => Kind::U32,
-            Key::Voltage | Key::InputLimit | Key::TimeToEmpty | Key::TimeToFull => Kind::U16,
+            Key::BatteryHotspot | Key::ChargerHeat | Key::WirelessHeat | Key::FlashHeat => {
+                Kind::U32
+            }
+            Key::Voltage
+            | Key::InputLimit
+            | Key::TimeToEmpty
+            | Key::TimeToFull
+            | Key::BatteryHeat => Kind::U16,
         }
     }
 }

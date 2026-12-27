@@ -94,6 +94,7 @@ mod sart_slot;
 pub mod smc;
 pub mod smc_battery;
 pub mod smc_events;
+pub mod smc_heat;
 pub mod smc_keys;
 pub mod smc_lid_button;
 pub mod smc_link;
