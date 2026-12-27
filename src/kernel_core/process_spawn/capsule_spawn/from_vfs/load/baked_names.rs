@@ -71,6 +71,7 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("std_proof", "systems.nonos.std_proof"),
     ("std_tests", "systems.nonos.std_tests"),
     ("test.attack", "systems.nonos.test.attack"),
+    ("test.stage_reaper", "systems.nonos.test.stage_reaper"),
     ("tokio_smoke", "systems.nonos.tokio_smoke"),
     ("toolkit", "systems.nonos.toolkit"),
     ("user_files", "systems.nonos.user_files"),
