@@ -145,6 +145,8 @@ pass = ["line:[CENSUS] keyboard up expected=1 up=1", "line:[CENSUS] pointer up e
 # each plugged back in, and a USB stick pulled, on one CPU, then the network
 # cable pulled and put back, on a machine with no HDA (usb_proofs/boot): no
 # key is left down to repeat, and the keyboard put back is heard at once.
+# With no HDA the audio service plays through the USB audio driver, which
+# every machine with a USB host has (capsule_audio sink/client.rs).
 [[row]]
 id = "usb-kbd-unplug"
 steps = "userland/usb_proofs/boot/usb-kbd-unplug.steps"
@@ -152,7 +154,7 @@ pass = ["line:[USB-HID-ENUM] HID device bound", "regex:\\[usb-hid\\] port [0-9]+
         "line:virtio-net: link down: the host reports no link on this network device",
         "line:[NET-CORE] link down, or its driver silent; no lease shown",
         "line:[NET-CORE] link back; DHCP asks for the lease again",
-        "line:[AUDIO] no output device, playback refused", "line:[SETUP] screen 3 of 14: name",
+        "line:[AUDIO] output driver.usb_audio0", "none:[AUDIO] no output device", "line:[SETUP] screen 3 of 14: name",
         "none:panicked at"]
 machine = ["--smp", "1", "--lane", "iommu=intel", "--lane", "usb-kbd", "--lane", "usb-tablet",
            "--lane", "xhci-stick-pull", "--lane", "hda=none", "--fresh"]

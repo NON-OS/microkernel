@@ -105,8 +105,10 @@ SWAPS = {
     "target=virtio-blk": ("target", "virtio-blk-pci,serial=NONOS-TARGET"),
     # Neither: siblings.py pairs the HDA and the NIC as one device on bus 0.
     "hda-beside-nic": ("audio", "beside-nic"),
-    # No HDA controller at all, so the audio service finds no output device
-    # and says so (capsule_audio server/announce.rs).
+    # No HDA controller at all: the audio service plays through the USB
+    # audio driver, which the xHCI of every machine brings, and finds no
+    # output device only on an image built without that driver
+    # (capsule_audio sink/client.rs, server/announce.rs).
     "hda=none": ("sound", "none"),
     # Neither: nic_port.py moves the NIC behind a root port of its own, with
     # the id lane-nic, so a row can pull it out (nonos-drive unplug:lane-nic).
