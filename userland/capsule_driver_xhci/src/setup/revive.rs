@@ -22,16 +22,14 @@
 
 use super::bring_up::bring_up;
 use super::driver::Driver;
+use super::revive_budget::{counted, may_revive, REVIVE_REST_MS};
 use super::teardown::{quiesce, Quiesced};
 use crate::controller::{alloc_dcbaa, park::IrqWait, wait_cnr_clear};
 use crate::error::{XhciError, XhciResult};
 use crate::regs::op::{controller_failed, usbsts_read};
 use crate::rings::{command::CommandRing, event::EventRing};
 use crate::slots::SlotTable;
-
-/// Revivals one run of the capsule tries in all: a controller that keeps
-/// failing is given up, not reset forever.
-const MAX_REVIVALS: u8 = 3;
+use nonos_libc::Deadline;
 
 impl Driver {
     /// Whether the controller failed: USBSTS says so, or an abort found it
@@ -46,10 +44,13 @@ impl Driver {
     /// gone from the bus, or that would not halt, reset and get ready,
     /// stays dead.
     pub fn revive(&mut self) -> XhciResult<()> {
-        if self.revivals >= MAX_REVIVALS {
+        let rested = self.revive_rest.as_ref().is_some_and(|d| d.expired());
+        self.revivals = counted(self.revivals, rested);
+        if !may_revive(self.revivals) {
             return Err(XhciError::ControllerDead);
         }
         self.revivals += 1;
+        self.revive_rest = Some(Deadline::after_ms(REVIVE_REST_MS));
         let op = self.layout.op_base;
         if usbsts_read(op) == u32::MAX || quiesce(op) != Quiesced::Reset {
             return Err(XhciError::ControllerDead);

@@ -1,0 +1,145 @@
+[
+ {
+  "name": "xhci-rest-flat",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "    let rest = FIRST_REST_MS << doubled;",
+  "new": "    let rest = FIRST_REST_MS;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-rest-unbounded",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "    if rest > LONGEST_REST_MS {",
+  "new": "    if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-wait-gives-up",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "                w.tries = w.tries.saturating_add(1);\n",
+  "new": "                w.tries = w.tries.saturating_add(1);\n                waiting.remove(i);\n                continue;\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-wait-ignores-rest",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "        if !w.due.expired() {",
+  "new": "        if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-wait-no-new-rest",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "                w.due = Deadline::after_ms(rest_after(w.tries, took));\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-wait-forgets-a-hang",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "rest_after(w.tries, took)",
+  "new": "rest_after(w.tries, took / 1_000_000)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-join-ports-kept",
+  "file": "userland/capsule_driver_xhci/src/server/mux.rs",
+  "old": "        self.ports = port_ranges(&counts);\n    }\n}",
+  "new": "        let _ = counts;\n    }\n}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-single-by-count",
+  "file": "userland/capsule_driver_xhci/src/server/mux.rs",
+  "old": "            single: found == 1,",
+  "new": "            single: counts.len() == 1,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-start-drops-failed",
+  "file": "userland/capsule_driver_xhci/src/main.rs",
+  "old": "            Err(_) => waiting.push(setup::waiting::Waiting::after_start(*dev)),",
+  "new": "            Err(_) => {}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-sweep-no-retry",
+  "file": "userland/capsule_driver_xhci/src/server/runner.rs",
+  "old": "            for d in try_due(&mut waiting, uptime_ms, |dev| crate::setup::run(*dev)) {\n                mux.join(Context::new(d));\n            }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-revive-never-renews",
+  "file": "userland/capsule_driver_xhci/src/setup/revive_budget.rs",
+  "old": "    if rested {\n        0",
+  "new": "    if false {\n        0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-revive-renews-always",
+  "file": "userland/capsule_driver_xhci/src/setup/revive_budget.rs",
+  "old": "    if rested {\n        0",
+  "new": "    if true {\n        0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ },
+ {
+  "name": "xhci-revive-no-rest-set",
+  "file": "userland/capsule_driver_xhci/src/setup/revive.rs",
+  "old": "        self.revive_rest = Some(Deadline::after_ms(REVIVE_REST_MS));\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/xhci_proofs && cargo test -q waiting_tests"
+  ]
+ }
+]

@@ -58,6 +58,7 @@ pub(super) fn assemble(
         dead: false,
         generation: 0,
         revivals: 0,
+        revive_rest: None,
         ports: None,
     })
 }

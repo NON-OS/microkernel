@@ -69,4 +69,5 @@ mod stale_slot_tests;
 mod stall_answer_tests;
 mod status_tests;
 mod stop_race_tests;
+mod waiting_tests;
 mod wire;

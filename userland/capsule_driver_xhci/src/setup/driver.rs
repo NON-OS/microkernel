@@ -38,8 +38,10 @@ pub struct Driver {
     /// How many times `revive` brought the controller back; slot ids handed
     /// out before the last are stale.
     pub generation: u32,
-    /// Revivals tried so far, bounded by `MAX_REVIVALS`.
+    /// Revivals tried in a row, bounded by `MAX_REVIVALS` (revive_budget.rs).
     pub revivals: u8,
+    /// When the revivals tried so far stop counting: a rest after the last.
+    pub revive_rest: Option<nonos_libc::Deadline>,
     /// The Intel PCH ports this controller took from EHCI, handed back on drop.
     pub ports: Option<super::intel_ports::Switched>,
 }
