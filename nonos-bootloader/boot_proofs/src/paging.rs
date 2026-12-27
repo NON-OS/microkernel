@@ -29,9 +29,6 @@ pub mod leaving;
 pub mod walk;
 
 /// What the kernel can read of what the loader leaves.
-// On aarch64 the loader's bound is u64::MAX, so its comparison with it holds
-// for every address by design; the lint of an always-true comparison is that.
-#[cfg_attr(target_arch = "aarch64", allow(clippy::absurd_extreme_comparisons))]
 #[path = "../../src/paging/readable.rs"]
 pub mod readable;
 
