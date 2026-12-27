@@ -62,5 +62,5 @@ wait:5
 shot:console
 type:calculator
 key:ret
-wait:20
+until:[TERM-OPEN] Calculator opened:60
 shot:calculator
