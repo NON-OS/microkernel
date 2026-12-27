@@ -20,6 +20,8 @@ from . import profile_verdicts, walk
 HERE = Path(__file__).resolve().parent
 CORE, BARE = HERE / "core.steps", HERE / "bare.steps"
 NAMES = ("core", "airgapped", "hardened", "server")
+# The image make full seals (tools/nonos_dev_image/full.py), walked as these are.
+FULL = "full"
 # Where the host reaches nsh.front: QEMU forwards this port of the host's
 # loopback to the guest's 2222 (nonos-qemu --forward), the nsh/1 port.
 FORWARD = 22222
@@ -33,15 +35,31 @@ NAT = ("--net", "nat")
 
 
 def image(root, name):
-    """Where tools/nonos-dev-image leaves the twin of profile `name`."""
+    """Where tools/nonos-dev-image leaves the twin of profile `name`, and
+    make full its image, the twin of standard with the apps added."""
+    if name == FULL:
+        from nonos_dev_image import full as built
+        return Path(root) / built.IMAGE
     return Path(root) / "target/dev/tree/target/release" / f"{name}-dev" / "nonos.img"
 
 
 def features(root, name):
     """The enabled features of the twin of `name`, as the kernel names them
-    on its [IMAGE] line (tools/nix/profiles.json)."""
+    on its [IMAGE] line (tools/nix/profiles.json); for make full, those of
+    the twin of standard with the features of its apps, as the build turns
+    them on (nonos_dev_image.full.build_args)."""
     data = json.loads((Path(root) / "tools/nix/profiles.json").read_text(encoding="utf-8"))
+    if name == FULL:
+        from nonos_config import catalogue, full
+        from nonos_own_image import started
+        twin = data[full.BASE]["dev"]["enabled"]
+        return started.enabled(root, sorted(set(twin) | set(full.features(catalogue.read(root)))))
     return data[name]["dev"]["enabled"]
+
+
+def build_hint(name):
+    """The command that makes the image the walk of `name` boots."""
+    return "make full" if name == FULL else f"tools/nonos-dev-image --profile {name} --offline"
 
 
 def direct(steps):
@@ -111,6 +129,13 @@ def run(root, name, img, out):
             _, _, bare = walk.boot(img, state, out / "bare", ((BARE, 1),), None,
                                    ("--stick", *OFFLINE, "--lane", "iommu=none", *HELD))
             return profile_verdicts.hardened(log, feats, off, bare)
+        if name == FULL:
+            from nonos_config import catalogue, full
+            from nonos_own_image import started
+            _, off, log = walk.boot(img, state, out / "first", walk.STAGES[walk.FIRST], held,
+                                    ("--stick", *NAT, *IOMMU, *HELD))
+            carried = started.handles(root, feats)
+            return profile_verdicts.full(log, feats, off, carried, started.handles(root), full.APPS)
         if name == "server":
             heard = {}
             stages = desktop_stages(route_direct=True)

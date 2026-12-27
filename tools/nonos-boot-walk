@@ -10,8 +10,12 @@
 With --profile core, airgapped, hardened or server, the walk boots the
 development twin of that profile (tools/nonos-dev-image --profile P, whose
 image is the default) and proves what the profile promises on its serial
-log (nonos_boot_walk/profiles.py, profile_verdicts.py). Without it, the walk
-of the boot smoke below.
+log (nonos_boot_walk/profiles.py, profile_verdicts.py). With --profile full
+it boots the image make full sealed, the twin of standard with every app
+and service a person can use, and proves on one boot each app init starts,
+no capsule it does not carry, the Terminal and the Power key; the tools,
+which start on demand, read not run, so it passes only once a step starts
+them. Without --profile, the walk of the boot smoke below.
 
 The first boot walks first-boot setup to the desktop, opens it from its lock
 screen (nonos_boot_walk/first.steps), runs one command in the Terminal, at most
@@ -48,7 +52,8 @@ def said(states):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--profile", choices=profiles.NAMES, help="walk the development twin of this profile")
+    ap.add_argument("--profile", choices=(*profiles.NAMES, profiles.FULL),
+                    help="walk the development twin of this profile, or the image of make full")
     ap.add_argument("--image", type=Path, help="the sealed image, booted as a stick")
     ap.add_argument("--out", required=True, type=Path, help="where the logs and pictures go")
     a = ap.parse_args()
@@ -56,7 +61,7 @@ def main():
     if img is None:
         sys.exit("nonos-boot-walk: name the image with --image, or a profile with --profile")
     if not img.is_file():
-        build = f"tools/nonos-dev-image --profile {a.profile} --offline" if a.profile else "the image"
+        build = profiles.build_hint(a.profile) if a.profile else "the image"
         sys.exit(f"nonos-boot-walk: no image at {img}; build it first ({build})")
     out = a.out.resolve()
     if a.profile:
