@@ -1,0 +1,45 @@
+name: fetch-reach
+
+# Once a week, and by hand: every URL a device or a build fetches is asked
+# for, without downloading it, and each that is gone, moved or not its
+# pinned size is named (tools/nonos-fetch-reach). It never runs on a pull
+# request, so a mirror that is down for a day does not stop a change.
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fetch-reach-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch-reach:
+    name: fetch-reach
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Every pinned URL
+        run: |
+          set -euo pipefail
+          mkdir -p ci-reports/fetch-reach
+          status=0
+          python3 tools/nonos-fetch-reach --json ci-reports/fetch-reach/answers.json \
+            | tee ci-reports/fetch-reach/report.txt || status=$?
+          tail -n 1 ci-reports/fetch-reach/report.txt >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Upload fetch-reach answers
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ci-reports-fetch-reach
+          path: ci-reports/
+          retention-days: 14
+          if-no-files-found: error
