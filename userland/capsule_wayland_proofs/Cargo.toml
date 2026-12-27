@@ -21,6 +21,11 @@ path = "src/lib.rs"
 name = "nonos-wayland-host"
 path = "src/bin/host.rs"
 
+# The sources of capsule_linux name its box-only feature: a box draws no
+# window, so this crate, which proves the window, builds without it.
+[features]
+box-only = []
+
 [dependencies]
 nonos_libc = { package = "capsule_wayland_proofs_libc_shim", path = "libc_shim" }
 nonos_app_skeleton = { package = "capsule_wayland_proofs_skeleton_shim", path = "skeleton_shim" }
