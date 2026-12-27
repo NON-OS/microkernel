@@ -46,6 +46,8 @@ class ScopedStore(unittest.TestCase):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(ROOT)
         self.enterContext(mock.patch.object(image_store, "zoneinfo_entries", return_value=[]))
+        # The store named here is never packed: the sample media are not made.
+        self.enterContext(mock.patch.object(image_store.subprocess, "run"))
 
     def entries(self, development, scope, enabled=(), store=NONE, catalogue=ATTACK):
         with mock.patch.multiple(capsules, DEVELOPMENT=development, SCOPE=scope):
