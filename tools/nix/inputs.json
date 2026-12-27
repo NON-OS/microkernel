@@ -58,7 +58,10 @@
    "userland/nonos_toolchain_bundle"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "benchmarks/kernel-latency": {
   "exclude": [],
@@ -148,16 +151,17 @@
    "nonos-attest-path",
    "nonos-boot-measure",
    "nonos-bootloader",
-   "nonos-data/trust/keys/kernel_mldsa65.pub",
-   "nonos-data/trust/keys/kernel_signing_ed25519.pub",
-   "nonos-data/trust/policy/device_policy_p256.pub",
    "src/boot/handoff/types/dma_rule.rs",
    "src/boot/handoff/types/dma_verdict.rs",
    "third_party/pqclean/common",
    "third_party/pqclean/crypto_sign/ml-dsa-65/clean"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/keys/kernel_mldsa65.pub",
+   "nonos-data/trust/keys/kernel_signing_ed25519.pub",
+   "nonos-data/trust/policy/device_policy_p256.pub"
+  ]
  },
  "nonos-bootloader/boot_proofs": {
   "exclude": [
@@ -321,9 +325,6 @@
    "nonos-bootloader/src/setup/start.rs",
    "nonos-bootloader/src/setup/store.rs",
    "nonos-bootloader/src/setup/table.rs",
-   "nonos-data/trust/keys/kernel_mldsa65.pub",
-   "nonos-data/trust/keys/kernel_signing_ed25519.pub",
-   "nonos-data/trust/policy/device_policy_p256.pub",
    "src/boot/handoff/types/dma_rule.rs",
    "src/boot/handoff/types/dma_verdict.rs",
    "src/boot/handoff/types/rollback.rs",
@@ -333,7 +334,11 @@
    "src/hardware/inventory/vmd.rs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/keys/kernel_mldsa65.pub",
+   "nonos-data/trust/keys/kernel_signing_ed25519.pub",
+   "nonos-data/trust/policy/device_policy_p256.pub"
+  ]
  },
  "nonos-bootloader/tools/embed-trailer": {
   "exclude": [
@@ -357,7 +362,6 @@
    "nonos-bootloader/.cargo",
    "nonos-bootloader/tools/sign-kernel",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-sign",
    "src/crypto/application",
    "src/crypto/asymmetric/alg_id/lengths.rs",
@@ -377,7 +381,9 @@
    "userland/admission_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin"
+  ]
  },
  "nonos-brand-spec": {
   "exclude": [],
@@ -400,9 +406,6 @@
    "nonos-bootloader/tools/embed-trailer",
    "nonos-bootloader/tools/sign-kernel",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/keys/kernel_mldsa65.pub",
-   "nonos-data/trust/keys/kernel_signing_ed25519.pub",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-harden",
    "nonos-sign",
    "src/crypto/application",
@@ -424,7 +427,11 @@
    "userland/admission_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/keys/kernel_mldsa65.pub",
+   "nonos-data/trust/keys/kernel_signing_ed25519.pub",
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin"
+  ]
  },
  "nonos-mk": {
   "exclude": [
@@ -495,7 +502,11 @@
   "md": [
    "nonos-proof-verify/tests/fixture"
   ],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/bootloader_attest_root.bin",
+   "nonos-data/trust/policy/kernel_attest_root.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "nonos-proof-verify/wasm": {
   "exclude": [
@@ -517,7 +528,11 @@
   "md": [
    "nonos-proof-verify/tests/fixture"
   ],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/bootloader_attest_root.bin",
+   "nonos-data/trust/policy/kernel_attest_root.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "nonos-shield-prove": {
   "exclude": [],
@@ -535,7 +550,6 @@
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-sign",
    "src/crypto/application",
    "src/crypto/asymmetric/alg_id/lengths.rs",
@@ -554,7 +568,9 @@
    "userland/admission_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin"
+  ]
  },
  "nonos-stark-enroll": {
   "exclude": [
@@ -607,7 +623,14 @@
   "md": [
    "nonos-proof-verify/tests/fixture"
   ],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/keys/key-manifest.json",
+   "nonos-data/trust/policy/bootloader_attest_root.bin",
+   "nonos-data/trust/policy/kernel_attest_root.bin",
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin.transcript"
+  ]
  },
  "nonos-verify": {
   "exclude": [
@@ -619,7 +642,6 @@
    "abi/receipt_chain.toml",
    "build_cross_tools.rs",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-mldsa65",
    "nonos-sign",
    "nonos-verify",
@@ -658,7 +680,9 @@
    "userland/nsh_wire"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin"
+  ]
  },
  "security/nonos-secops": {
   "exclude": [
@@ -732,7 +756,6 @@
    "nonos-bootloader/tools/embed-trailer",
    "nonos-bootloader/tools/sign-kernel",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-mldsa65",
    "nonos-sign",
    "src/crypto/application",
@@ -754,7 +777,9 @@
    "userland/admission_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin"
+  ]
  },
  "tools/nonos-dev-check": {
   "exclude": [
@@ -918,7 +943,10 @@
    "userland/nonos_surface"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "tools/nonos-pack": {
   "exclude": [
@@ -927,7 +955,6 @@
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-sign",
    "src/crypto/application",
    "src/crypto/asymmetric/alg_id/lengths.rs",
@@ -947,7 +974,9 @@
    "userland/admission_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin"
+  ]
  },
  "tools/nonos_toolchain": {
   "exclude": [
@@ -2156,8 +2185,6 @@
    "nonos-ci/arch-reach/capsules.txt",
    "nonos-ci/arch-reach/cfg-x86_64.txt",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src",
    "toolchain/nonos-std",
    "tools/nix/capsules.json",
@@ -2342,7 +2369,10 @@
    "userland/x86_64-nonos-user.json"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/arm_tables_proofs": {
   "exclude": [
@@ -2551,7 +2581,6 @@
    "build_toolchain_starts_rule.rs",
    "build_trust_stage.rs",
    "nonos-data/toolchains/records.bin",
-   "nonos-data/trust/capsules/acpi.manifest.bin",
    "nonos-data/trust/policy",
    "src/capabilities/types/defs.rs",
    "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_apps.rs",
@@ -2565,7 +2594,10 @@
    "userland/nonos_toolchain_bundle/src/start_row.rs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/capsules/acpi.manifest.bin",
+   "nonos-data/trust/policy/image_capability_ceiling.bin"
+  ]
  },
  "userland/bench_core_proofs": {
   "exclude": [],
@@ -7900,9 +7932,6 @@
    "nonos-bootloader/src/kernel_verify/proof.rs",
    "nonos-data/market/catalogue",
    "nonos-data/market/logos",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "nonos-data/wallpapers/field-focus-1.jpg",
    "nonos-data/wallpapers/nonos-chip.jpg",
    "nonos-mldsa65",
@@ -8309,7 +8338,10 @@
   "signed": [
    "nonos-data/market/index.bin",
    "nonos-data/models/catalogue.bin",
-   "nonos-data/trust/COMMIT"
+   "nonos-data/trust/COMMIT",
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
   ]
  },
  "userland/desktop_proofs": {
@@ -8364,9 +8396,6 @@
    "nonos-bootloader/firmware/realtek/rtw8852b_fw-1.bin",
    "nonos-data/market/catalogue",
    "nonos-data/market/logos",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "nonos-data/wallpapers/nonos-chip.jpg",
    "src/arch/aarch64/apple/hid_record.rs",
    "src/arch/x86_64/interrupt/apic/preemption/install.rs",
@@ -8698,7 +8727,10 @@
   ],
   "signed": [
    "nonos-data/market/index.bin",
-   "nonos-data/models/catalogue.bin"
+   "nonos-data/models/catalogue.bin",
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
   ]
  },
  "userland/desktop_screen_proofs": {
@@ -8776,9 +8808,6 @@
    "nonos-bootloader/src/kernel_verify/proof.rs",
    "nonos-data/market/catalogue",
    "nonos-data/market/logos",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "nonos-data/wallpapers/field-focus-1.jpg",
    "nonos-data/wallpapers/nonos-chip.jpg",
    "nonos-mldsa65",
@@ -9187,7 +9216,10 @@
   "signed": [
    "nonos-data/market/index.bin",
    "nonos-data/models/catalogue.bin",
-   "nonos-data/trust/COMMIT"
+   "nonos-data/trust/COMMIT",
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
   ]
  },
  "userland/devkey_proofs": {
@@ -9633,7 +9665,10 @@
    "userland/el0_switch_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/elf_loader_proofs": {
   "exclude": [
@@ -9918,9 +9953,6 @@
    "nonos-bootloader/src/loader/file/load.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "nonos-data/wallpapers",
    "nonos-mldsa65",
    "src/crypto/asymmetric/ed25519",
@@ -10101,7 +10133,11 @@
    "userland/policy_proto"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
+  ]
  },
  "userland/gfx_pool_proofs": {
   "exclude": [],
@@ -11738,7 +11774,12 @@
   ],
   "signed": [
    "nonos-data/market/index.bin",
-   "nonos-data/models/catalogue.bin"
+   "nonos-data/models/catalogue.bin",
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin",
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
   ]
  },
  "userland/l2_proofs": {
@@ -11959,9 +12000,6 @@
    "nonos-bootloader/src/kernel_verify/proof.rs",
    "nonos-data/market/catalogue",
    "nonos-data/market/logos",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "nonos-data/wallpapers/field-focus-1.jpg",
    "nonos-data/wallpapers/nonos-chip.jpg",
    "nonos-mldsa65",
@@ -12369,7 +12407,10 @@
   "signed": [
    "nonos-data/market/index.bin",
    "nonos-data/models/catalogue.bin",
-   "nonos-data/trust/COMMIT"
+   "nonos-data/trust/COMMIT",
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
   ]
  },
  "userland/login_proofs": {
@@ -15245,7 +15286,11 @@
   "md": [
    "nonos-proof-verify/tests/fixture"
   ],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/bootloader_attest_root.bin",
+   "nonos-data/trust/policy/kernel_attest_root.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/ps2_input_proofs": {
   "exclude": [
@@ -15364,26 +15409,28 @@
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src",
    "userland/reserved_dma_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/riscv_kernel_proofs": {
   "exclude": [],
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src",
    "userland/riscv_kernel_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/rndis_proofs": {
   "exclude": [
@@ -15435,8 +15482,6 @@
   "exclude": [],
   "include": [
    ".cargo",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src/arch/x86_64/asm/scrub",
    "src/crypto",
    "src/fs",
@@ -15445,7 +15490,10 @@
    "userland/rng_callers_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/rng_fail_closed_proofs": {
   "exclude": [],
@@ -15464,13 +15512,14 @@
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src",
    "userland/roster_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/route_link_proofs": {
   "exclude": [],
@@ -16749,13 +16798,14 @@
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src",
    "userland/smmu_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/smp_stress_proofs": {
   "exclude": [],
@@ -16990,9 +17040,6 @@
    ".cargo",
    "abi/services.toml",
    "abi/syscalls.toml",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "src/capabilities/types/defs.rs",
    "src/process/core/start_env.rs",
    "src/syscall/microkernel/capsule_load/copy.rs",
@@ -17031,7 +17078,11 @@
    "userland/vendor/socket2-shim/src"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
+  ]
  },
  "userland/store_screen_proofs": {
   "exclude": [
@@ -17185,13 +17236,14 @@
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src",
    "userland/stream_confine_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/surface_ring_proofs": {
   "exclude": [],
@@ -17454,9 +17506,6 @@
    "nonos-bootloader/src/kernel_verify/proof.rs",
    "nonos-data/market/catalogue",
    "nonos-data/market/logos",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "nonos-data/wallpapers/field-focus-1.jpg",
    "nonos-data/wallpapers/nonos-chip.jpg",
    "nonos-mldsa65",
@@ -17865,7 +17914,10 @@
   "signed": [
    "nonos-data/market/index.bin",
    "nonos-data/models/catalogue.bin",
-   "nonos-data/trust/COMMIT"
+   "nonos-data/trust/COMMIT",
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
   ]
  },
  "userland/theme_proofs": {
@@ -17890,13 +17942,14 @@
   "include": [
    ".cargo",
    "nonos-data/trust/capsules",
-   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
-   "nonos-data/trust/policy/zk_capsule_policy_root.bin",
    "src",
    "userland/tick_origin_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/tide_abi_proofs": {
   "exclude": [],
@@ -18371,7 +18424,10 @@
    "userland/nsh_ek_proofs/vectors",
    "userland/tpm_enroll_proofs/README.md"
   ],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-data/trust/policy/zk_capsule_policy_root.bin"
+  ]
  },
  "userland/tpm_key_proofs": {
   "exclude": [],
@@ -19646,9 +19702,6 @@
   "exclude": [],
   "include": [
    ".cargo",
-   "nonos-data/trust/capsules/hello.manifest.bin",
-   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/hello.zk_trailer.bin",
    "src/fs/blockfs_volume/keep_switch.rs",
    "src/fs/blockfs_volume/key_header_io.rs",
    "src/fs/blockfs_volume/open_into.rs",
@@ -19666,7 +19719,11 @@
    "userland/zerostate_proofs"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/capsules/hello.manifest.bin",
+   "nonos-data/trust/capsules/hello.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/hello.zk_trailer.bin"
+  ]
  },
  "userland/zstd": {
   "exclude": [],

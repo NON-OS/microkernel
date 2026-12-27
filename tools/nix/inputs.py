@@ -405,7 +405,12 @@ class Inputs:
         """Take a path a file of the crate names, unless it holds the crate."""
         if under(crate, p):
             return
-        if p in FILES or p in DIRS:
+        if p in FILES and under(p, TRUST) and not self.capsule:
+            # A trust file the seal rewrites, and the anchor's policy an owner
+            # removes before sealing under another anchor (capsules.py):
+            # taken when there, so the flake still evaluates without it.
+            self.signed.add(p)
+        elif p in FILES or p in DIRS:
             self.add(p)
             if p in DIRS:
                 self.named_dirs.add(p)
