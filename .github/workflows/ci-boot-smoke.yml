@@ -103,6 +103,11 @@ jobs:
           bash nonos-ci/setup-signing-key.sh
           NONOS_HOST_TOOLS="$(nix build .#host-tools --no-link --print-out-paths)" NONOS_SCRATCH_KEYS_ONLY=1 \
             NONOS_SCRATCH_OPERATOR=0 nix develop --command bash nonos-ci/scratch-trust-bootstrap.sh
+      # The stick carries a Qwen tier, and a seal fetches nothing once it
+      # starts: its files are here first, each held to the sha256 pinned in
+      # userland/capsule_linux/src/linux/file/models.
+      - name: The Qwen file the stick carries
+        run: python3 tools/nonos-qwen-tier.py fetch qwen3-0.6b --dir target/models/files
       # Release media carry a floor.approval the owner signs for each platform
       # family in floor_paths.toml; this runner has neither, so the release
       # seal has to stop at that gate, after every step before it passed. The
