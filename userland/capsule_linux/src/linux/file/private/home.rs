@@ -26,6 +26,8 @@ use core::cell::RefCell;
 use nonos_app_skeleton::clients::vfs;
 use nonos_libc::mk_getpid;
 
+use super::home_rule::{make, take_away, Store, There};
+
 pub const HOMES: &[u8] = b"/linux-home";
 
 struct Key(RefCell<Option<[u8; 32]>>);
@@ -48,17 +50,32 @@ pub fn root() -> Option<Vec<u8>> {
     KEY.0.borrow().as_ref().map(root_of)
 }
 
-/// The home `key` names, made if it is not there, with /home and /root in
-/// it. False when it cannot be, and the guest must not start.
-pub fn open(key: [u8; 32]) -> bool {
-    let (pid, at) = (mk_getpid(), root_of(&key));
-    let (home, root) = ([&at[..], b"/home"].concat(), [&at[..], b"/root"].concat());
-    for dir in [HOMES.to_vec(), at, home, root] {
-        // Made by an earlier run, or now: either way it must be there after.
-        let _ = vfs::mkdir(pid, &dir);
-        if vfs::dirstat(pid, &dir).is_err() {
-            return false;
+/// The store of the homes, as the rule over it asks (home_rule.rs).
+struct Vfs(u32);
+
+impl Store for Vfs {
+    fn mkdir(&mut self, dir: &[u8]) -> bool {
+        vfs::mkdir(self.0, dir).is_ok()
+    }
+    fn there(&mut self, path: &[u8]) -> There {
+        match vfs::lookup(self.0, path) {
+            Ok(Some((_, true))) => There::Folder,
+            Ok(Some((_, false))) => There::File,
+            Ok(None) => There::Missing,
+            Err(_) => There::Unknown,
         }
+    }
+    fn remove(&mut self, dir: &[u8]) {
+        let _ = vfs::rmdir(self.0, dir, true);
+    }
+}
+
+/// The home `key` names, made if it is not there, with /home and /root in
+/// it. False when any of them is not a folder afterwards, and the guest
+/// must not start.
+pub fn open(key: [u8; 32]) -> bool {
+    if !make(&mut Vfs(mk_getpid()), HOMES, &root_of(&key)) {
+        return false;
     }
     *KEY.0.borrow_mut() = Some(key);
     true
@@ -66,7 +83,5 @@ pub fn open(key: [u8; 32]) -> bool {
 
 /// The home `key` names, and everything in it, gone; true when none is left.
 pub fn erase(key: &[u8; 32]) -> bool {
-    let (pid, at) = (mk_getpid(), root_of(key));
-    let _ = vfs::rmdir(pid, &at, true);
-    vfs::dirstat(pid, &at).is_err()
+    take_away(&mut Vfs(mk_getpid()), &root_of(key))
 }

@@ -65,6 +65,7 @@ mod start_install;
 mod start_say;
 mod start_stop;
 mod start_time;
+mod start_words;
 mod store_why;
 mod terminal;
 mod terminal_box;
