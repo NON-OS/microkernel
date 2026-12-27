@@ -47,4 +47,6 @@ pub struct World {
     /// The theme the street is graded in (design::city_theme), or None for
     /// the colours of the street.
     pub grade: Option<&'static CityTheme>,
+    /// The Terminal window is in front of the desktop (rest_rule.rs).
+    pub(super) focused: bool,
 }

@@ -1,0 +1,57 @@
+[
+ {
+  "name": "street-shaded-behind",
+  "file": "userland/capsule_terminal/src/world/rest_rule.rs",
+  "old": "    on && (focused || door_moving)\n",
+  "new": "    on\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/terminal_line_proofs && cargo test -q --offline world_rest"
+  ]
+ },
+ {
+  "name": "door-stops-behind",
+  "file": "userland/capsule_terminal/src/world/rest_rule.rs",
+  "old": "    on && (focused || door_moving)\n",
+  "new": "    on && focused\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/terminal_line_proofs && cargo test -q --offline world_rest"
+  ]
+ },
+ {
+  "name": "tick-skips-the-rule",
+  "file": "userland/capsule_terminal/src/world/tick.rs",
+  "old": "        if !super::rest_rule::shades(self.on, self.focused, self.door.is_some()) {\n            return false;\n        }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/terminal_line_proofs && cargo test -q --offline world_rest"
+  ]
+ },
+ {
+  "name": "focus-not-heard",
+  "file": "userland/capsule_terminal/src/term/terminal/app_impl.rs",
+  "old": "        self.world.focus(focused, nonos_libc::mk_uptime_ms());\n",
+  "new": "        let _ = focused;\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/terminal_line_proofs && cargo test -q --offline world_rest"
+  ]
+ },
+ {
+  "name": "rest-said-as-wake",
+  "file": "userland/capsule_terminal/src/world/rest_rule.rs",
+  "old": "        \"[WORLD] resting: another window is in front, so it draws first\\n\"",
+  "new": "        \"[WORLD] awake: the Terminal is in front again\\n\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/terminal_line_proofs && cargo test -q --offline world_rest"
+  ]
+ }
+]

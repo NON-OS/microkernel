@@ -39,6 +39,7 @@ mod paint;
 pub(crate) mod palette;
 pub(in crate::world) mod panel;
 mod reading;
+pub mod rest_rule;
 pub(crate) mod rooms;
 mod shop;
 mod taps;
