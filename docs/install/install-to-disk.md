@@ -22,6 +22,8 @@ stateDiagram-v2
   Disks --> Confirm
   Confirm --> Writing
   Writing --> Verifying
+  Verifying --> Owner
+  Owner --> Done
   Verifying --> Done
   Writing --> Failed
   Verifying --> Failed
@@ -36,7 +38,8 @@ The screens run in a fixed order. Nothing touches the disk before you press Ente
 4. Confirm, titled `Erase this disk`. The first block names the disk by model, size, bus and serial, or by where it is attached when it gives no serial, and says what is on it and what becomes of that. It is solid amber when something on the disk will be lost, which is every erase, even of a disk whose first sectors are empty. Read it and what is written, type the disk word, and press Enter. On a NØNOS disk whose data an update can keep, Confirm offers `Update NØNOS (keep my data)` and `Erase everything and install` instead, and on the update row it is titled `Update this disk` ([Update](update.md#update-and-keep-your-data)). When X on the Disks screen asked to remove NØNOS, it is titled `Remove NØNOS`.
 5. Writing, titled `Writing`. Watch the bar. When toolchains go down with the system, they are copied from the stick before the table, and the screen says so and gives their own rate. Escape stops the write only until the new partition table starts, and leaves a disk with no partition table. An update writes no table: over a disk installed with toolchains it settles those first, and Escape stops it until its last write and leaves the data as it was. The key line says `Do not power off` for as long as the disk is written or read back, and names Escape only while it stops the write.
 6. Verifying, titled `Reading back`. Every sector written is read back and compared. This cannot be stopped.
-7. Done, titled `Installed`, or `Updated` after an update. Remove the USB stick, then press Enter to restart.
+7. TPM ownership, after an install on a machine whose TPM holds the rollback record of NØNOS and has no owner yet. It asks `Shall NØNOS take ownership of this computer's TPM?`: Y takes it, N leaves the TPM as it is. The owner keeps the record that stops an older NØNOS from starting here. With NØNOS as owner, another operating system needs a TPM clear in the firmware settings before it can use the TPM, and the clear does not lower the rollback protection of NØNOS, because the disk keeps the record too ([The owner of the TPM](../security/rollback-floor-authorisation-owner.md)).
+8. Done, titled `Installed`, or `Updated` after an update. Remove the USB stick, then press Enter to restart.
 
 The Failed screen, titled `Stopped`, says what happened, which disk it happened to and what state that disk is in, and what to do. The state is in amber when a write was sent to the disk, and not when nothing was. An update that stopped at the toolchains says that the disk starts as it did before, perhaps without them. When another disk stands where the one you chose was, the screen gives the name and serial as those of the disk chosen. Enter there looks at the disks again and goes back to them.
 
@@ -57,7 +60,7 @@ USB disks never appear: the list asks the drivers named above, and the USB stora
 
 ## The confirmation word
 
-The Confirm screen shows the word to type above the field, with what it does: `Type "817k" to erase this disk and install NØNOS.` The word is the last four characters of the disk serial, in lower case, when they are printable. Otherwise it is the bus name, `nvme`, `sata` or `virtio`, with the instance number after it past the first, as in `sata1`. Once the word is right the line reads `Enter will erase this disk and install NØNOS.`, in amber when data on the disk will be lost, and only then does the key line at the foot of the screen name Enter.
+The Confirm screen shows the word to type above the field, with what it does: `Type "817k" to erase this disk and install NØNOS.` The word is the last four characters of the disk serial, in lower case, when they are printable. Otherwise it is the bus name, `nvme`, `sata`, `virtio`, `emmc`, `ufs`, `sd`, `ide` or `scsi`, with the instance number after it past the first, as in `sata1`. Once the word is right the line reads `Enter will erase this disk and install NØNOS.`, in amber when data on the disk will be lost, and only then does the key line at the foot of the screen name Enter.
 
 What you type is turned to lower case. Enter does nothing until the word matches and the plan for the disk is made, so no single key can start an erase.
 
@@ -69,7 +72,7 @@ The installer makes the whole plan when you choose the disk, and says on the Con
 |---|---|
 | `the disk holds ...; NØNOS needs a disk of at least ... (2177 MiB)` | the disk is smaller than 2177 MiB, the floor for every image whose boot files fit in 1 GiB |
 | `this disk uses 4096-byte blocks, and NONOS lays its partition table out in 512-byte ones, which firmware would not find here` | the disk logical blocks are not 512 bytes |
-| `this boot store is still loading; choose the disk again` | the running store is not loaded yet, so what it carries is not all there |
+| `this boot's store is still loading; choose the disk again` | the running store is not loaded yet, so what it carries is not all there |
 | `the kernel gave no entropy for the identifiers` and an errno | no randomness for the disk and partition GUIDs |
 | `that disk has no working driver` | the row is not a disk the installer can write |
 
@@ -92,6 +95,12 @@ The installer writes no firmware boot entry: the firmware finds the loader at th
 On its first boot, the first time a program asks for the data volume, the kernel finds the cleared key header, derives the volume key from the TPM and formats the volume, and the log says `[DATA] formatted a volume of` with its size in sectors. Without a TPM the volume stays closed: the program gets EIO, and the serial console says `[DATA] refused with EIO: MachineKey(...)`. The `[DATA] no machine key` line of the kernel itself goes to its structured log, which nothing installs in this release, so it does not print. Setup does not run there when the answers of setup came with the store.
 
 Installing to an internal NVMe disk and booting from it was reported on real hardware. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
+
+<a id="remove-nonos"></a>
+
+## Remove NØNOS from a disk
+
+To give a disk back to another system, start the installer from the stick, highlight the NØNOS disk on the Disks screen and press X, `Remove NØNOS`. Confirm is then titled `Remove NØNOS`: type the disk word and press Enter. The removal clears the first sectors of the boot partition, the header of the store, the plan and the key header, the header ring of the data volume, the list of the toolchains, and both partition tables, and the Done screen is titled `Removed`. The disk is left with no partition table, ready for another system to be installed on it. The bytes past those headers stay on the disk until they are written over, so a removal is not a secure wipe. A disk whose partition table is not the one the installer writes is refused.
 
 ## Other installers in the tree
 
