@@ -8,6 +8,8 @@
 # the front first; there `calculator` is typed, and the shell asks the
 # desktop to open Calculator. Each attempt leaves one `[TERM-OPEN]` line in
 # serial.log (userland/capsule_terminal/src/command/builtin/nox/open_name.rs).
+# The Terminal is brought back and Calculator closed, as desktop-open-close
+# closes it, so the rows after it in the boot meet no window of its.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -64,3 +66,8 @@ type:calculator
 key:ret
 until:[TERM-OPEN] Calculator opened:60
 shot:calculator
+key:ctrl+alt+t
+wait:10
+type:kill calculator
+key:ret
+until:[WIN-CLOSE] Calculator closed:60

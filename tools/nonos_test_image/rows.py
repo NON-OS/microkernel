@@ -104,6 +104,23 @@ def blind_setup(steps):
     return None
 
 
+OPENED = re.compile(r"\[(?:TERM|WIN)-OPEN\] (.+?) opened")
+WAITED = ("then", "until", "expect", "logged")
+
+
+def left_open(body):
+    """The programs a row's `body` waits to see opened and never waits to
+    see closed ([WIN-CLOSE] <name> closed, server/close_line.rs): in a boot
+    shared with the rows after it, a program left open holds the screen and
+    the keys they meet."""
+    out = []
+    for i, step in enumerate(body):
+        m = OPENED.search(step) if step.split(":", 1)[0] in WAITED else None
+        if m and not any(f"[WIN-CLOSE] {m.group(1)} closed" in s for s in body[i + 1:]):
+            out.append(m.group(1))
+    return out
+
+
 @dataclass
 class Row:
     id: str
@@ -209,6 +226,9 @@ def load(root, text):
         prelude, body = (tuple(lines(body_text)), ()) if kept else split(lines(body_text))
         if not prelude:
             raise RegistryError(f"row {rid}: {steps} has no steps")
+        opened = [] if alone or kept else left_open(body)
+        if opened:
+            raise RegistryError(f"row {rid}: {steps} leaves {', '.join(opened)} open in a boot it shares")
         head = header(body_text)
         rows.append(Row(rid, steps, tuple(machine), prelude, body,
                         tuple(sorted(set(FEATURE.findall(head)))), "--rust-drive" in head, tuple(judge), alone, kept))

@@ -820,5 +820,29 @@
   "file": "tools/nonos_test_image/rows.toml",
   "old": "id = \"sleep-key-one-core-no-gpu\"\nsteps = \"userland/capsule_desktop_shell/test/sleep-key.steps\"\nmachine = [\"--smp\", \"1\", \"--mem\", \"least\"",
   "new": "id = \"sleep-key-one-core-no-gpu\"\nsteps = \"userland/capsule_desktop_shell/test/sleep-key.steps\"\nmachine = [\"--smp\", \"1\", \"--mem\", \"256M\""
+ },
+ {
+  "name": "open-left-allowed",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if opened:\n            raise RegistryError",
+  "new": "        if False:\n            raise RegistryError"
+ },
+ {
+  "name": "open-close-anywhere",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": " closed\" in s for s in body[i + 1:]",
+  "new": " closed\" in s for s in body"
+ },
+ {
+  "name": "open-typed-counted",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        m = OPENED.search(step) if step.split(\":\", 1)[0] in WAITED else None",
+  "new": "        m = OPENED.search(step)"
+ },
+ {
+  "name": "open-alone-held",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        opened = [] if alone or kept else left_open(body)",
+  "new": "        opened = [] if kept else left_open(body)"
  }
 ]
