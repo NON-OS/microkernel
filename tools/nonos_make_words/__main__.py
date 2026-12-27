@@ -11,7 +11,9 @@
   record KIND [PROF]  write the record of a build that just ended
   run                 which image make run starts, as the make words of it
   usb                 the file make usb writes: USB_IMG, or the image make run starts
-  status              what is built here, and the next step"""
+  status              what is built here, and the next step
+  steps WORD [--key K] LABEL COMMAND TRY...
+                      a long build, step by step, with one live line (steps.py)"""
 
 import os
 import shlex
@@ -21,6 +23,7 @@ import time
 from . import OLD, said_by_old, short, typo
 from . import choose as choosing
 from . import images
+from . import steps as stepping
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Goals no ## note names: the start, and the word of make help all.
@@ -155,6 +158,14 @@ def main(argv=None, root=ROOT, env=None):
             path, said = usb_file(root, env)
             print(said, file=sys.stderr)
             print(path)
+        elif what == "steps" and len(argv) >= 2:
+            word, rest, key = argv[1], argv[2:], ""
+            if rest[:1] == ["--key"] and len(rest) >= 2:
+                key, rest = rest[1], rest[2:]
+            if not rest or len(rest) % 3:
+                print(__doc__, file=sys.stderr)
+                return 64
+            return stepping.run(root, word, key, [tuple(rest[i:i + 3]) for i in range(0, len(rest), 3)])
         elif what == "status":
             sys.stdout.write(status(root, env))
         else:

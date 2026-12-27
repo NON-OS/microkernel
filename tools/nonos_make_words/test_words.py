@@ -7,6 +7,7 @@ and why, and the images make run, make usb and make status find. make runs
 with stand-ins where it would build or boot, and images are files of a few
 bytes in a folder of their own."""
 
+import io
 import json
 import os
 import re
@@ -18,6 +19,7 @@ import unittest
 
 from nonos_make_words import GOALS, OLD, WORDS, distance, images, nearest, short, typo
 from nonos_make_words import choose as choosing
+from nonos_make_words import steps as stepping
 from nonos_make_words.__main__ import HIDDEN, known, main, run_plan, status, usb_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -244,6 +246,110 @@ class Images(unittest.TestCase):
         self.assertEqual([images.age(s) for s in (5, 120, 7200, 172800)],
                          ["just now", "2 minutes ago", "2 hours ago", "2 days ago"])
         self.assertLess(abs(time.time() - time.time()), 1)
+
+
+class Stream(io.TextIOWrapper):
+    """A stream of a terminal, or of none, whose text a test reads back."""
+
+    def __init__(self, tty=False):
+        super().__init__(io.BytesIO(), encoding="utf-8", write_through=True)
+        self.tty = tty
+
+    def isatty(self):
+        return self.tty
+
+    def text(self):
+        self.flush()
+        return self.buffer.getvalue().decode()
+
+
+class Steps(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+
+    def run_steps(self, steps, tty=False, key=""):
+        out, err = Stream(), Stream(tty)
+        code = stepping.run(self.root, "image", key, steps, err=err, out=out)
+        return code, out.text(), err.text()
+
+    def log(self):
+        (name,) = os.listdir(os.path.join(self.root, stepping.LOGS))
+        with open(os.path.join(self.root, stepping.LOGS, name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_with_no_terminal_each_step_is_a_plain_line_and_the_output_passes_through(self):
+        code, out, err = self.run_steps([("checks", "echo one; echo warn >&2", "make doctor"),
+                                         ("builds", "echo two", "make doctor")])
+        self.assertEqual((code, out), (0, "one\ntwo\n"))
+        self.assertIn("make image: step 1 of 2, checks\n", err)
+        self.assertIn("make image: step 2 of 2, builds\n", err)
+        self.assertIn("warn\n", err)
+        self.assertNotIn("\033", err)
+        self.assertRegex(err.splitlines()[0], r"^make image: the whole output goes to target/logs/image-\d{8}-\d{6}\.log$")
+        self.assertTrue(all(w in self.log() for w in ("one", "two", "warn", "== step 2 of 2: builds")))
+
+    def test_at_a_terminal_one_line_is_rewritten_and_the_output_goes_to_the_log_alone(self):
+        code, out, err = self.run_steps([("builds", "echo '   Compiling nonos-kernel v0.9.4'; sleep 1.5", "make doctor")], tty=True)
+        self.assertEqual((code, out), (0, ""))
+        self.assertIn("\r\033[Kmake image: step 1 of 1, builds", err)
+        self.assertIn("builds, 1s: Compiling nonos-kernel v0.9.4", err)
+        self.assertNotIn("left", err, "no past run measured it")
+        self.assertIn("Compiling nonos-kernel", self.log())
+
+    def test_a_failed_step_stops_the_rest_with_its_last_lines_and_what_to_try(self):
+        marker = os.path.join(self.root, "ran")
+        code, out, err = self.run_steps([("checks", "true", "make doctor"),
+                                         ("builds", "for i in $(seq 1 30); do echo line$i; done; exit 3", "make menu"),
+                                         ("proves", f"touch {marker}", "make image")], tty=True)
+        self.assertEqual(code, 3)
+        self.assertFalse(os.path.exists(marker))
+        self.assertRegex(err, r"make image: step 2 of 3, builds, stopped after \ds; its last lines, from target/logs/")
+        self.assertIn("  line30\n", err)
+        self.assertNotIn("  line18\n", err)
+        self.assertTrue(err.rstrip().endswith("Try: make menu"))
+        self.assertFalse(os.path.exists(stepping.record_path(self.root, "image", "")), "a failed run is not a measure")
+
+    def test_time_left_only_from_a_past_run_of_the_same_steps_here(self):
+        labels = ["checks", "builds"]
+        self.assertIsNone(stepping.past(self.root, "image", "a", labels))
+        stepping.keep(self.root, "image", "a", labels, [10, 300])
+        before = stepping.past(self.root, "image", "a", labels)
+        self.assertEqual(stepping.left(before, 0, 4), 306)
+        self.assertEqual(stepping.left(before, 1, 100), 200)
+        self.assertIsNone(stepping.left(before, 1, 301), "past the measure, no figure")
+        self.assertIsNone(stepping.left(None, 0, 0))
+        self.assertIsNone(stepping.past(self.root, "image", "a", ["checks", "builds", "proves"]))
+        self.assertIsNone(stepping.past(self.root, "image", "b", labels))
+        self.assertEqual(stepping.line("image", 1, 2, "builds", "", 100, 200, 200),
+                         "make image: step 2 of 2, builds, 1m40s, about 3m20s left")
+        self.assertEqual(stepping.line("image", 1, 2, "builds", "Compiling a-crate-of-a-long-name v1", 100, None, 48),
+                         "make image: step 2 of 2, builds, 1m40s: Compil…")
+
+    def test_a_run_that_goes_through_is_the_measure_of_the_next(self):
+        self.run_steps([("checks", "true", "x"), ("builds", "true", "x")], key=".nonos-config")
+        self.assertEqual(len(stepping.past(self.root, "image", ".nonos-config", ["checks", "builds"])), 2)
+
+    def test_the_lock_of_the_recipe_reaches_the_step(self):
+        path = os.path.join(self.root, "lock")
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT)
+        saved = os.dup(9) if self._open(9) else None
+        os.dup2(fd, 9)
+        try:
+            self.assertEqual(self.run_steps([("checks", "echo held >&9", "x")])[0], 0)
+        finally:
+            os.close(9) if saved is None else os.dup2(saved, 9)
+            os.close(fd)
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "held\n")
+
+    @staticmethod
+    def _open(fd):
+        try:
+            os.fstat(fd)
+            return True
+        except OSError:
+            return False
 
 
 if __name__ == "__main__":

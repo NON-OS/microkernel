@@ -46,5 +46,53 @@
   "file": "tools/nonos_make_words/images.py",
   "old": "                img.commit, img.dirty = str(source.get(\"commit\") or \"\")[:10], bool(source.get(\"dirty\"))",
   "new": "                pass"
+ },
+ {
+  "name": "steps-go-on-after-a-failure",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "                return code if code > 0 else 2",
+  "new": "                continue"
+ },
+ {
+  "name": "time-left-past-the-measure",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "    if before is None or elapsed > before[k]:",
+  "new": "    if before is None:"
+ },
+ {
+  "name": "plain-hides-the-output",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "args=(p.stdout, [log, out.buffer], seen)",
+  "new": "args=(p.stdout, [log], seen)"
+ },
+ {
+  "name": "failure-without-its-lines",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "                for text in tail:",
+  "new": "                for text in ():"
+ },
+ {
+  "name": "lock-not-passed",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "    wanted = {9}",
+  "new": "    wanted = set()"
+ },
+ {
+  "name": "terminal-shows-the-output",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "args=(p.stdout, [log], seen))]",
+  "new": "args=(p.stdout, [log, out.buffer], seen))]"
+ },
+ {
+  "name": "good-run-not-measured",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "    keep(root, word, key, labels, took)\n",
+  "new": "    pass\n"
+ },
+ {
+  "name": "failed-run-measured",
+  "file": "tools/nonos_make_words/steps.py",
+  "old": "                print(f\"Try: {hint}\", file=err, flush=True)\n",
+  "new": "                print(f\"Try: {hint}\", file=err, flush=True)\n                keep(root, word, key, labels, took + [0] * (len(labels) - len(took)))\n"
  }
 ]

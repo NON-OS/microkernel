@@ -24,8 +24,6 @@ CONFIG_TOOL ?= $(HOST_PY) tools/nonos-config
 # the proof after it that the packed kernel is the one asked for (tools/nonos_own_image).
 OWN ?= NONOS_SMP=$(NONOS_SMP) $(HOST_PY) tools/nonos-own-image
 
-# A value of the command line, quoted for the shell of a recipe.
-QUOTED = '$(subst ','\'',$(1))'
 
 # What make image builds is said first, with why (tools/nonos_make_words/choose.py):
 # FOR=everything is make full, any other choice is built from its file below.
@@ -37,7 +35,13 @@ image:
 	[ "$$plan" != full ] || exec $(MAKE) --no-print-directory full NONOS_WORD=image; \
 	[ "$$plan" = $(call QUOTED,$(NONOS_CONFIG_FILE)) ] || { NONOS_CONFIG_FILE="$$plan" $(NEED) image && \
 	exec $(MAKE) --no-print-directory image NONOS_CONFIG_FILE="$$plan" FOR= NONOS_CHOSEN=1; exit 2; }; \
-	mkdir -p target && exec 9>target/make-image.lock && $(NEED) image --lock 9 && $(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && $(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE) --no-print-directory nonos-mk-own-image 9>&- && $(OWN) prove --config $(NONOS_CONFIG_FILE) && $(WORDS) record image
+	mkdir -p target && exec 9>target/make-image.lock && $(STEPS) image --key $(call QUOTED,$(NONOS_CONFIG_FILE)) \
+	$(call STEP,checks what this machine has,$(NEED) image --lock 9,make doctor) \
+	$(call STEP,reads the choice,$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE),make menu) \
+	$(call STEP,asks the kernel whether it can build that,$(OWN) check --config $(NONOS_CONFIG_FILE),make menu) \
+	$(call STEP,builds and signs the capsules and the kernel,$(MAKE) --no-print-directory nonos-mk-own-image 9>&-,make doctor) \
+	$(call STEP,proves the packed kernel is the one asked for,$(OWN) prove --config $(NONOS_CONFIG_FILE),make image) \
+	&& $(WORDS) record image
 
 # The newest image, whichever command built it, started by the target that
 # boots its kind, with the line that says which image it is.

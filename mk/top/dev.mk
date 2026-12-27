@@ -16,9 +16,9 @@ DEV_DESKTOP = $(if $(PROFILE)$(BARE),,--tide --with-feature nonos-capsule-city)
 DEV_OPTINS = $(foreach f,$(filter nonos-dev-unconfined-dma nonos-dev-unremapped-interrupts,$(NONOS_DEV_FEATURES)),--with-feature $(f))
 ## Build: the development twin of a profile, sealed with throwaway keys in target/dev
 dev-image:
-	@$(NEED) dev-image
-	$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE)) $(DEV_DESKTOP) $(DEV_OPTINS)
-	@$(WORDS) record $(if $(filter standard-dev,$(DEV_ATTR)),full,dev $(patsubst %-dev,%,$(DEV_ATTR)))
+	@$(STEPS) dev-image --key $(call QUOTED,$(PROFILE)) $(call STEP,checks what this machine has,$(NEED) dev-image,make doctor) \
+	$(call STEP,builds and seals the development image,$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE)) $(DEV_DESKTOP) $(DEV_OPTINS),make doctor) \
+	&& $(WORDS) record $(if $(filter standard-dev,$(DEV_ATTR)),full,dev $(patsubst %-dev,%,$(DEV_ATTR)))
 
 ## Boot: the development image under QEMU
 dev-boot:
@@ -34,7 +34,8 @@ dev-boot:
 FULL_IMAGE = target/dev/tree/target/release/standard-dev/nonos.img
 ## Build: every app and service a person can use, on the development twin of the standard profile, sealed with throwaway keys
 full:
-	@$(SAY_WORD); $(NEED) full && $(NIX) develop --command python3 tools/nonos-full && $(WORDS) record full
+	@$(SAY_WORD); $(STEPS) full $(call STEP,checks what this machine has,$(NEED) full,make doctor) \
+	$(call STEP,builds and seals every app and service,$(NIX) develop --command python3 tools/nonos-full,make doctor) && $(WORDS) record full
 
 ## Boot: the image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=)
 boot-full:
