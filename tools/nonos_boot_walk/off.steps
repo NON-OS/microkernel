@@ -1,0 +1,11 @@
+# The power off of the first boot, after terminal.steps: the Power key asks,
+# and the shell says so (capsule_desktop_shell state/power_off.rs); Tab moves
+# to Power Off and Enter sends it, and the kernel's leave phase says
+# [POWER] leave: on the way to S5.
+key:power
+then:[SHELL] power off asked: Power Off or Cancel:300
+shot:power
+key:tab
+wait:3
+key:ret
+then:[POWER] leave::300

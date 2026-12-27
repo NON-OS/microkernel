@@ -49,7 +49,7 @@ jobs:
     # enrolled commit the seal keeps it and the job is short; a source that did
     # change (a comment pin, a lint) has the seal prove all 168 capsules again,
     # about three and a half hours on a runner, so the limit holds that and
-    # the boot walk after the two boots, at most an hour and a half.
+    # the boot walk after the two boots, at most an hour and a half with KVM.
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
@@ -176,9 +176,12 @@ jobs:
       # left, booted again on the same TPM, comes past setup to the login and
       # opens to the passphrase setup kept (tools/nonos-boot-walk). The stick
       # the USB boot left goes first, so the disk holds the image and one stick
-      # as it did for the boots above.
+      # as it did for the boots above. Without KVM every wait of the walk is
+      # three times as long, as the boots above have three times the deadline,
+      # and so is its limit; a walk that stops says in stuck.txt the step, the
+      # screen, the last key and the last serial line.
       - name: Walk setup by keys, power off, and boot again to the login
-        timeout-minutes: 90
+        timeout-minutes: ${{ env.BOOT_TIMEOUT == '900' && 270 || 90 }}
         run: |
           set -euo pipefail
           rm -f target/qemu/stick.img

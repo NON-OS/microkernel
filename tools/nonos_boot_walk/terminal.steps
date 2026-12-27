@@ -1,0 +1,18 @@
+# The Terminal of the first boot, after the desktop of first.steps: Ctrl+Alt+T
+# brings it forward (capsule_input_router route/chord.rs), Esc closes the
+# card or skips the walkthrough, and any other key is typed at its prompt
+# (capsule_terminal world/guide_card.rs). `log Handoff` shows the lines of the
+# kernel's console that name the handoff and says each again on serial as
+# `[LOG] <line>` (command/builtin/log.rs, log_lines.rs): the kernel's line is
+# `[NONOS] Handoff OK` (src/nonos_main.rs), and a qemu image holds the Debug
+# that carries it to serial (capsule-serial-debug). Nothing on serial says the
+# window came forward, so walk.py takes these steps again when the line does
+# not come; a second `log` says it once more, and changes nothing else.
+key:ctrl+alt+t
+wait:10
+key:esc
+wait:2
+type:log Handoff
+key:ret
+then:[LOG] [NONOS] Handoff OK:120
+shot:terminal

@@ -7,11 +7,9 @@
 # asks. End on the mode screen takes Install, the last of its choices, which
 # keeps the answers on the stick; every other screen keeps its default. The
 # desktop comes up on its lock screen: the passphrase opens it and Esc
-# dismisses the install offer of the live session. The Terminal opens on its
-# intro, so Esc and Ctrl+` bring its console up, where `log Handoff` shows
-# the kernel's handoff line and says it again on serial as [LOG]. The Power
-# key asks, Tab moves to Power Off and Enter sends it; the kernel's leave
-# phase says [POWER] leave: on the way to S5.
+# dismisses the install offer of the live session. The Terminal and the
+# power off are the steps of terminal.steps and off.steps, taken after these
+# (walk.py).
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -60,20 +58,3 @@ then:[SHELL] lock screen: unlocked:300
 key:esc
 wait:5
 shot:desktop
-key:ctrl+alt+t
-wait:40
-key:esc
-wait:3
-key:ctrl+grave_accent
-wait:5
-type:log Handoff
-key:ret
-then:[LOG] :120
-shot:terminal
-key:power
-wait:20
-shot:power
-key:tab
-wait:3
-key:ret
-then:[POWER] leave::300

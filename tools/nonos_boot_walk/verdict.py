@@ -4,15 +4,21 @@
 """What the two serial logs of a boot walk must show, in the order they must
 show it. Pure: the host tests hand it recorded and planted logs."""
 
-import re
-
 SCREENS = ("keyboard", "time zone", "name", "host", "lock", "mode", "network", "route", "privacy",
            "appearance", "qwen", "apps", "local software", "review")
 UNLOCKED = "[SHELL] lock screen: unlocked"
 LOCKED = "[SHELL] lock screen up"
-# What `log Handoff` says on serial for the kernel's handoff line
-# (capsule_terminal command/builtin/log_lines.rs); the word typed is not it.
-COMMAND = re.compile(r"\[LOG\] [^\n]*Handoff OK")
+# What `log Handoff` says on serial for the kernel's handoff line, which is
+# `[NONOS] Handoff OK` (src/nonos_main.rs): `[LOG] ` and the line
+# (capsule_terminal command/builtin/log_lines.rs). The word typed is not it.
+COMMAND = "[LOG] [NONOS] Handoff OK"
+# The shell's line when the Power key puts its confirmation up
+# (capsule_desktop_shell state/power_off.rs).
+ASKED = "[SHELL] power off asked:"
+# The marks of the lines that say which screen is up, setup's, the shell's,
+# the Terminal's command and the leave phase's: the last one names where a
+# walk that stopped was.
+MARKS = ("[SETUP-WIZARD]", "[SETUP]", "[SHELL]", "[LOG]", "[POWER]")
 LEFT = "[POWER] leave:"
 
 
@@ -34,16 +40,23 @@ def verdicts(first, off, login):
     powered off after it, and the second boot's log."""
     review = walked(first)
     open_ = at(first, UNLOCKED, review)
-    m = COMMAND.search(first, open_) if open_ >= 0 else None
-    ran = m.start() if m else -1
-    left = at(first, LEFT, ran)
+    ran = at(first, COMMAND, open_)
+    asked = at(first, ASKED, ran)
+    left = at(first, LEFT, asked)
     return [
         ("setup walked by keys through every screen to its review", review >= 0),
         ("the desktop opened from its lock screen after setup", open_ >= 0),
         ("the Terminal ran the command on the desktop", ran >= 0),
+        ("the Power key asked to power off after it", asked >= 0),
         ("power off went through the leave phase after it", left >= 0),
         ("the machine powered itself off", bool(off)),
         ("the second boot went past setup", "[SETUP] screen 1 of 14" not in login),
         ("the second boot came to the login", LOCKED in login),
         ("the login opened to the passphrase setup kept", at(login, UNLOCKED, login.find(LOCKED)) >= 0),
     ]
+
+
+def screen(text):
+    """The last line of `text` with one of MARKS: the screen a walk last saw."""
+    lines = [l.strip() for l in text.splitlines()]
+    return next((l for l in reversed(lines) if l.startswith(MARKS)), None)

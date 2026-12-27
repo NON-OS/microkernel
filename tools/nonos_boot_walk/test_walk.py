@@ -24,8 +24,8 @@ from nonos_test_image.rows import blind_setup  # noqa: E402
 
 SCREENS = "".join(f"[SETUP] screen {i} of 14: {n}\n" for i, n in enumerate(verdict.SCREENS, 1))
 FIRST = (SCREENS + "[INIT] spawned name=desktop_shell\n[SHELL] lock screen up\n"
-         "[SHELL] lock screen: unlocked\n[LOG] [    1.204] Handoff OK\n"
-         "[POWER] leave: driver.virtio_blk0 done\n")
+         "[SHELL] lock screen: unlocked\n[LOG] [NONOS] Handoff OK\n"
+         "[SHELL] power off asked: Power Off or Cancel\n[POWER] leave: driver.virtio_blk0 done\n")
 LOGIN = "[INIT] spawned name=desktop_shell\n[SHELL] lock screen up\n[SHELL] lock screen: unlocked\n"
 
 
@@ -43,10 +43,11 @@ class Verdicts(unittest.TestCase):
             (FIRST.replace("[SETUP] screen 14 of 14: review\n", "") + "[SETUP] screen 14 of 14: review\n",
              True, LOGIN, "the desktop opened"),
             (FIRST.replace("[SHELL] lock screen: unlocked\n", ""), True, LOGIN, "the desktop opened"),
-            (FIRST.replace("[LOG] [    1.204] Handoff OK\n", "log Handoff\nHandoff OK\n"), True, LOGIN,
+            (FIRST.replace("[LOG] [NONOS] Handoff OK\n", "log Handoff\n[NONOS] Handoff OK\n"), True, LOGIN,
              "the Terminal ran"),
-            ("[LOG] [    1.204] Handoff OK\n" + FIRST.replace("[LOG] [    1.204] Handoff OK\n", ""), True,
+            ("[LOG] [NONOS] Handoff OK\n" + FIRST.replace("[LOG] [NONOS] Handoff OK\n", ""), True,
              LOGIN, "the Terminal ran"),
+            (FIRST.replace("[SHELL] power off asked: Power Off or Cancel\n", ""), True, LOGIN, "the Power key asked"),
             (FIRST.replace("[POWER] leave: driver.virtio_blk0 done\n", ""), True, LOGIN, "power off went"),
             (FIRST, False, LOGIN, "powered itself off"),
             (FIRST, True, "[SETUP] screen 1 of 14: keyboard\n" + LOGIN, "went past setup"),
@@ -116,12 +117,80 @@ class Keys(unittest.TestCase):
 
     def test_both_boots_are_keys_alone(self):
         mouse = ("click", "press", "release", "move", "abs", "glide")
-        for path in (walk.FIRST, walk.LOGIN):
+        for path in (walk.FIRST, walk.TERMINAL, walk.OFF, walk.LOGIN):
             with self.subTest(path=path.name):
                 self.assertEqual([s for s in steps(path) if s.partition(":")[0] in mouse], [])
 
     def test_setup_is_walked_by_its_screens_not_blind(self):
         self.assertIsNone(blind_setup(steps(walk.FIRST)))
+
+
+class Stages(unittest.TestCase):
+    """The stages of the first boot taken in order, the Terminal's again when
+    its line does not come, and stuck.txt saying where a walk stopped."""
+
+    def setUp(self):
+        self.out = Path(tempfile.mkdtemp())
+        self.serial = self.out / "serial.log"
+        self.serial.write_text("[SHELL] lock screen: unlocked\n[INIT] something else\n")
+        self.real = walk.run
+
+    def tearDown(self):
+        walk.run = self.real
+
+    def drive(self, fails):
+        """walk() over the first boot's stages, with each step taken as
+        happening but those `fails` says did not: (the walk passed, the steps
+        taken in order)."""
+        taken = []
+
+        def run(q, s, out, serial, film=None):
+            taken.append(s)
+            if fails(s, taken):
+                (out / walk.STUCK).write_text("registers\n")
+                return False
+            return True
+        walk.run = run
+        return walk.walk(None, walk.FIRST, self.out, str(self.serial)), taken
+
+    def test_the_terminal_is_taken_again_when_its_line_does_not_come(self):
+        line = "then:[LOG] [NONOS] Handoff OK:120"
+        ok, taken = self.drive(lambda s, t: s == line and t.count(line) == 1)
+        self.assertTrue(ok)
+        self.assertEqual(taken.count("key:ctrl+alt+t"), 2)
+        self.assertEqual(taken[-1], "then:[POWER] leave::300")
+        self.assertFalse((self.out / walk.STUCK).exists(), "the try that failed is not where it stopped")
+
+    def test_a_walk_that_stops_names_the_step_the_screen_the_key_and_the_line(self):
+        line = "then:[LOG] [NONOS] Handoff OK:120"
+        ok, taken = self.drive(lambda s, t: s == line)
+        self.assertFalse(ok)
+        self.assertEqual(taken.count(line), 4)
+        self.assertNotIn("key:power", taken)
+        said = (self.out / walk.STUCK).read_text().splitlines()
+        self.assertEqual(said[:5], [f"stopped at: {line}", "screen: [SHELL] lock screen: unlocked",
+                                    "last key: key:ret", "last serial line: [INIT] something else",
+                                    "registers"])
+
+    def test_a_step_that_is_not_a_wait_stops_the_walk_where_it_is(self):
+        ok, taken = self.drive(lambda s, t: s == "key:power")
+        self.assertFalse(ok)
+        self.assertEqual(taken[-1], "key:power")
+        self.assertIn("last key: key:power", (self.out / walk.STUCK).read_text())
+
+    def test_the_waits_of_an_emulated_machine_are_three_times_as_long(self):
+        self.assertEqual(walk.slowed("wait:10", 3), "wait:30")
+        self.assertEqual(walk.slowed("wait:0.5", 3), "wait:1.5")
+        self.assertEqual(walk.slowed("then:[POWER] leave::300", 3), "then:[POWER] leave::900")
+        self.assertEqual(walk.slowed("then:[SHELL] power off asked: Power Off or Cancel:300", 3),
+                         "then:[SHELL] power off asked: Power Off or Cancel:900")
+        self.assertEqual(walk.slowed("until:name=desktop_shell:1800", 3), "until:name=desktop_shell:5400")
+        for same in ("key:ctrl+alt+t", "type:log Handoff", "shot:desktop", "then:[LOG] untimed"):
+            self.assertEqual(walk.slowed(same, 3), same)
+
+    def test_the_screen_is_the_last_line_that_names_one(self):
+        self.assertEqual(verdict.screen(SCREENS + "[INIT] x\n"), "[SETUP] screen 14 of 14: review")
+        self.assertIsNone(verdict.screen("[INIT] x\n"))
 
 
 class Both(unittest.TestCase):
