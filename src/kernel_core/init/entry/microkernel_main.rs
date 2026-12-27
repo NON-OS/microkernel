@@ -52,6 +52,9 @@ pub fn microkernel_main() -> ! {
         }
     }
     crate::security::boot_aggregate::before_init();
+    // The features this kernel is built with, as one digest a boot log can be
+    // held to (tools/nonos_own_image/started.py).
+    crate::sys::serial::println(features_line().as_bytes());
     boot_log::ok("UKERNEL", "Creating init");
     let init_pid = match create_process("init", ProcessState::Running, Priority::High) {
         Ok(pid) => pid,
@@ -83,4 +86,14 @@ pub fn microkernel_main() -> ! {
 
 extern "C" fn enter_init(_: *const ()) -> ! {
     crate::userspace::run_init()
+}
+
+/// `[IMAGE] features <count> sha256 <digest>`, from build_features_digest.rs.
+const fn features_line() -> &'static str {
+    concat!(
+        "[IMAGE] features ",
+        env!("NONOS_KERNEL_FEATURES_COUNT"),
+        " sha256 ",
+        env!("NONOS_KERNEL_FEATURES_DIGEST")
+    )
 }
