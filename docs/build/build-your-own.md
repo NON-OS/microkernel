@@ -112,7 +112,7 @@ make boot-full SMP=8
 make gate
 ```
 
-Each first asks `tools/nonos-need` what it lacks on this machine, Nix (the command `NIX` names, `nix` unless set), the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:163-165`](../../tools/nonos_need/__init__.py#L163-L165 "needs")).
+Each first asks `tools/nonos-need` what it lacks on this machine, Nix (the command `NIX` names, `nix` unless set), the saved choice, the image, a KVM device, a clean checkout or the 70 GB the gate keeps free, and stops on a line naming it ([`tools/nonos_need/__init__.py:166-168`](../../tools/nonos_need/__init__.py#L166-L168 "needs")).
 
 Every program of the tree is accounted for. Each directory under `userland` with a `Capsule.mk` is a component the menu offers, a proof or test program, which says so with `CAPSULE_KIND := test` and runs only in its test lane, or is named with the reason no person can choose it: programs make builds and no image carries, a program not yet signed, and drivers not ready to ship ([`tools/nonos_config/full.py:68`](../../tools/nonos_config/full.py#L68 "OUTSIDE")). A directory in none of these fails the configuration suite (`outside`, [`tools/nonos_config/full.py:123`](../../tools/nonos_config/full.py#L123 "outside")).
 
