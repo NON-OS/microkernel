@@ -50,7 +50,8 @@ if [ "$(cat "$P/.built" 2>/dev/null)" != "$KEY" ]; then
 	cp "$HERE/probe_shim.c" "$P/src/src/nonos/sys.c"
 	cp "$HERE"/probe_*.h "$P/src/src/nonos/"
 	( cd "$P/src" && CC="${MUSL_CC:-clang}" AR=llvm-ar RANLIB=llvm-ranlib CFLAGS="--target=$TRIPLE -fPIC -O2" \
-		LDFLAGS="-fuse-ld=lld" ./configure --target="$TRIPLE" --disable-shared --enable-static > "$P/configure.log" 2>&1 )
+		LDFLAGS="-fuse-ld=lld" ./configure --target="$TRIPLE" --disable-shared --enable-static > "$P/configure.log" 2>&1 ) ||
+		{ tail -n 30 "$P/configure.log" >&2; exit 1; }
 	make -C "$P/src" -j"${JOBS:-2}" > "$P/make.log" 2>&1 || { tail -n 30 "$P/make.log" >&2; exit 1; }
 	echo "$KEY" > "$P/.built"
 fi

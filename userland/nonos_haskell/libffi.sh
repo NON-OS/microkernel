@@ -14,6 +14,16 @@
 # (--with-system-libffi). The archive is refused if it traps into the
 # kernel by itself. Prints OUT, which holds include/ and lib/libffi.a.
 set -euo pipefail
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
+}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 TREE="$1" MUSL="$3" ARCH="${4:-x86_64}"
@@ -30,7 +40,7 @@ tar -xzf "${TARBALLS[0]}" -C "$OUT/src" --strip-components=1
 	NM="$(command -v llvm-nm)" --prefix="$OUT" --disable-shared --enable-static --with-pic \
 	--disable-exec-static-tramp --disable-docs --disable-multi-os-directory &&
 	make -j"${JOBS:-2}" && make install) > "$OUT/build.log" 2>&1 ||
-	{ tail -n 30 "$OUT/build.log" >&2; echo "nonos_haskell: libffi did not build" >&2; exit 1; }
+	{ tail -n 30 "$OUT/build.log" >&2; config_log "$OUT/src"; echo "nonos_haskell: libffi did not build" >&2; exit 1; }
 rm -rf "$OUT/src"
 bash "$ROOT/tools/nonos-native-check" objects "$ARCH" "$OUT/lib/libffi.a" > "$OUT/native"
 echo "$OUT"

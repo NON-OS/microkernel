@@ -22,6 +22,16 @@
 # ARCH (default target/nonos_musl and target/nonos_libcxx, -aarch64 past x86_64).
 # Output: OUT/bin/R, OUT/bin/r-test, OUT/share/r-test.pack, OUT/native.
 set -euo pipefail
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
+}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 fail() { echo "nonos_r: $*" >&2; exit 1; }
@@ -62,7 +72,7 @@ if [ ! -f "$RB/.nonos-made" ] && [ ! -f "$RB/Makeconf" ]; then
 		SHLIB_LD="$OUT/shlib/nonos-shlib" DYLIB_LD="$OUT/shlib/nonos-shlib" \
 		CPPFLAGS="-I$OUT/libs/include" LDFLAGS="-L$OUT/libs/lib" \
 		CURL_CONFIG="$OUT/libs/bin/curl-config" PCRE2_CONFIG="$OUT/libs/bin/pcre2-config" PKG_CONFIG=false) \
-		> "$OUT/configure.log" 2>&1 || { tail -n 30 "$OUT/configure.log" >&2; fail "the cross configure of R failed"; }
+		> "$OUT/configure.log" 2>&1 || { tail -n 30 "$OUT/configure.log" >&2; config_log "$RB"; fail "the cross configure of R failed"; }
 	# Without pcre2 R falls back to the PCRE1 it does not build with.
 	grep -qx '#define HAVE_PCRE2 1' "$RB/src/include/config.h" || fail "the cross configure of R found no pcre2"
 fi

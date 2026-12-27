@@ -11,6 +11,16 @@
 # release or another host.sh is built again from the start.
 # Prints HOST/prefix.
 set -euo pipefail
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
+}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 mkdir -p "$1"
@@ -28,7 +38,7 @@ if [ "$(cat "$P/.nonos-built" 2>/dev/null)" != "$STAMP" ]; then
 	# the cross compiler to link a library NONOS does not carry.
 	(cd "$B" && ./configure --prefix="$P" --without-zstd --disable-ocamldoc \
 		--disable-ocamldebug --disable-ocamltest) > "$HOST/configure.log" 2>&1 ||
-		{ tail -n 30 "$HOST/configure.log" >&2; exit 1; }
+		{ tail -n 30 "$HOST/configure.log" >&2; config_log "$B"; exit 1; }
 	make -C "$B" -j"$JOBS" > "$HOST/make.log" 2>&1 || { tail -n 30 "$HOST/make.log" >&2; exit 1; }
 	make -C "$B" install > "$HOST/install.log" 2>&1 || { tail -n 30 "$HOST/install.log" >&2; exit 1; }
 	rm -rf "$B"

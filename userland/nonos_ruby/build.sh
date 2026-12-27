@@ -42,8 +42,19 @@ step() { # LOG COMMAND...
 	if ! "$@" > "$log" 2>&1; then
 		echo "nonos_ruby: failed: $*" >&2
 		tail -n 40 "$log" >&2
+		case " $* " in *configure*) config_log . ;; esac
 		exit 1
 	fi
+}
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
 }
 
 # The pinned release, its sha256 checked (tools/nonos_ruby), unpacked once.

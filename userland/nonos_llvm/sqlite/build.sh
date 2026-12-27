@@ -42,7 +42,17 @@ unset CC CXX CPP AR AS LD NM RANLIB STRIP OBJCOPY OBJDUMP READELF SIZE STRINGS \
 	CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
 step() { # LOG COMMAND...: the command, its output in LOG, shown when it fails
 	local log="$1"; shift
-	"$@" > "$log" 2>&1 || { tail -n 30 "$log" >&2; fail "failed: $*"; }
+	"$@" > "$log" 2>&1 || { tail -n 30 "$log" >&2; case " $* " in *configure*) config_log . ;; esac; fail "failed: $*"; }
+}
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
 }
 case "$MODE" in
 nonos)

@@ -10,6 +10,16 @@
 # is asked in its place, under the call probe, and suite/host.sh links the
 # php-test runner in it for the Linux reference. Prints HOST/build.
 set -euo pipefail
+
+# What autoconf tried last before it stopped: the newest config.log under DIR,
+# up to the dump of its variables, which closes it and says nothing of why.
+config_log() { # DIR
+	local f
+	f="$(find "$1" -maxdepth 3 -name config.log -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -n 1 | cut -d' ' -f2-)"
+	[ -n "$f" ] || return 0
+	echo "--- $f" >&2
+	sed -n '/^## Cache variables/q;p' "$f" | tail -n 40 >&2
+}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 mkdir -p "$1"
@@ -33,7 +43,7 @@ if [ "$(cat "$B/.nonos-built" 2>/dev/null)" != "$STAMP" ]; then
 	# library of the build machine is linked.
 	(cd "$B" && ./configure CC="$HCC" AR=llvm-ar RANLIB=llvm-ranlib PKG_CONFIG=false \
 		ZLIB_CFLAGS="-I$HOST/deps/include" ZLIB_LIBS="-L$HOST/deps/lib -lz" "${args[@]}") \
-		> "$HOST/configure.log" 2>&1 || { tail -n 30 "$HOST/configure.log" >&2; exit 1; }
+		> "$HOST/configure.log" 2>&1 || { tail -n 30 "$HOST/configure.log" >&2; config_log "$B"; exit 1; }
 	make -C "$B" -j"$JOBS" > "$HOST/make.log" 2>&1 || { tail -n 30 "$HOST/make.log" >&2; exit 1; }
 	echo "$STAMP" > "$B/.nonos-built"
 fi

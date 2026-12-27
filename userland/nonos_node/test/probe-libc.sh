@@ -58,7 +58,8 @@ mkdir -p "$SRC/src/nonos"
 cp "$HERE/probe_sys.c" "$HERE/probe_rules.h" "$SRC/src/nonos/"
 
 ( cd "$SRC" && CC=clang AR=llvm-ar RANLIB=llvm-ranlib CFLAGS="-O2 -fPIC" LDFLAGS="-fuse-ld=lld" \
-	./configure --prefix="$OUT/sysroot" --disable-shared --enable-static > "$OUT/configure.log" 2>&1 )
+	./configure --prefix="$OUT/sysroot" --disable-shared --enable-static > "$OUT/configure.log" 2>&1 ) ||
+	{ tail -n 30 "$OUT/configure.log" >&2; exit 1; }
 nice -n 10 make -C "$SRC" -j"${JOBS:-2}" lib/libc.a lib/crt1.o lib/crti.o lib/crtn.o > "$OUT/make.log" 2>&1 ||
 	{ tail -40 "$OUT/make.log" >&2; exit 1; }
 make -C "$SRC" install-headers install-libs > "$OUT/install.log" 2>&1 || { tail -20 "$OUT/install.log" >&2; exit 1; }

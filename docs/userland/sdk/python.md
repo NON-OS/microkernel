@@ -9,7 +9,7 @@ userland/nonos_musl/build.sh target/nonos_musl
 userland/nonos_cpython/build.sh target/nonos_cpython
 ```
 
-`build.sh` builds a CPython of the same version for the build machine, then zlib, OpenSSL, sqlite, libffi, xz, bzip2 and zstd for NONOS, then CPython itself ([`userland/nonos_cpython/build.sh:1-9`](../../../userland/nonos_cpython/build.sh#L1-L9 "out-dir")). It writes `bin/cpython`, the standard library as `lib/python314.zip`, and the pip wheel with the configuration that keeps pip offline. CPython is configured with `--disable-shared` ([`userland/nonos_cpython/build.sh:226`](../../../userland/nonos_cpython/build.sh#L226 "--disable-shared")). For aarch64 the second argument is the machine, after the C library is built for it.
+`build.sh` builds a CPython of the same version for the build machine, then zlib, OpenSSL, sqlite, libffi, xz, bzip2 and zstd for NONOS, then CPython itself ([`userland/nonos_cpython/build.sh:1-9`](../../../userland/nonos_cpython/build.sh#L1-L9 "out-dir")). It writes `bin/cpython`, the standard library as `lib/python314.zip`, and the pip wheel with the configuration that keeps pip offline. CPython is configured with `--disable-shared` ([`userland/nonos_cpython/build.sh:237`](../../../userland/nonos_cpython/build.sh#L237 "--disable-shared")). For aarch64 the second argument is the machine, after the C library is built for it.
 
 ## Hello world
 
