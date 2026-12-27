@@ -41,6 +41,13 @@ include mk/top/host.mk
 WORDS = $(HOST_PY) tools/nonos-make-words
 # The line an older name says first, its word now; not when a word ran it.
 SAY_WORD = $(WORDS) old $@
+# A value of the command line, quoted for the shell of a recipe.
+QUOTED = '$(subst ','\'',$(1))'
+# A step of a long build: what it does, its command, and the command to try
+# when it fails. The steps of a target run in order under one live line, with
+# the whole output in target/logs (tools/nonos_make_words/steps.py).
+STEP = $(call QUOTED,$(1)) $(call QUOTED,$(2)) $(call QUOTED,$(3))
+STEPS = $(WORDS) steps
 # A goal no rule makes gets the nearest word, after every makefile is read;
 # in the shell of the flake, where the lanes build files, make says it itself.
 ifeq ($(NONOS_IN_FLAKE),)

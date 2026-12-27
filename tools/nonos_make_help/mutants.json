@@ -2,8 +2,8 @@
  {
   "name": "image-falls-through",
   "file": "mk/top/config.mk",
-  "old": "$(NEED) image --lock 9 && $(CONFIG_TOOL)",
-  "new": "\t@$(NEED) image; $(CONFIG_TOOL)"
+  "old": "$(NEED) image --lock 9,make doctor)",
+  "new": "$(NEED) image --lock 9 || true,make doctor)"
  },
  {
   "name": "need-without-nix",
@@ -14,8 +14,8 @@
  {
   "name": "image-asks-nothing",
   "file": "mk/top/config.mk",
-  "old": "$(NEED) image --lock 9 && ",
-  "new": "\t@"
+  "old": "$(call STEP,checks what this machine has,$(NEED) image --lock 9,make doctor) \\\n\t",
+  "new": ""
  },
  {
   "name": "gate-falls-through",
@@ -32,20 +32,20 @@
  {
   "name": "full-falls-through",
   "file": "mk/top/dev.mk",
-  "old": "$(NEED) full && $(NIX)",
-  "new": "$(NEED) full; $(NIX)"
+  "old": "$(NEED) full,make doctor)",
+  "new": "$(NEED) full || true,make doctor)"
  },
  {
   "name": "full-wrong-profile",
   "file": "mk/top/dev.mk",
-  "old": "python3 tools/nonos-full && $(WORDS)",
-  "new": "python3 tools/nonos-dev-image --profile standard && $(WORDS)"
+  "old": "python3 tools/nonos-full,make doctor)",
+  "new": "python3 tools/nonos-dev-image --profile standard,make doctor)"
  },
  {
   "name": "full-takes-opt-ins",
   "file": "mk/top/dev.mk",
-  "old": "python3 tools/nonos-full && $(WORDS)",
-  "new": "python3 tools/nonos-full --with-feature x && $(WORDS)"
+  "old": "python3 tools/nonos-full,make doctor)",
+  "new": "python3 tools/nonos-full --with-feature x,make doctor)"
  },
  {
   "name": "boot-full-falls-through",
@@ -104,32 +104,32 @@
  {
   "name": "image-config-unread",
   "file": "mk/top/config.mk",
-  "old": "$(NEED) image --lock 9 && $(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE) && ",
-  "new": "$(NEED) image --lock 9 && "
+  "old": "$(call STEP,reads the choice,$(CONFIG_TOOL) --check $(NONOS_CONFIG_FILE),make menu) \\\n\t",
+  "new": ""
  },
  {
   "name": "image-unchecked",
   "file": "mk/top/config.mk",
-  "old": "$(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE)",
-  "new": "$(MAKE)"
+  "old": "$(call STEP,asks the kernel whether it can build that,$(OWN) check --config $(NONOS_CONFIG_FILE),make menu) \\\n\t",
+  "new": ""
  },
  {
   "name": "image-check-falls-through",
   "file": "mk/top/config.mk",
-  "old": "$(OWN) check --config $(NONOS_CONFIG_FILE) && $(MAKE)",
-  "new": "$(OWN) check --config $(NONOS_CONFIG_FILE); $(MAKE)"
+  "old": "$(OWN) check --config $(NONOS_CONFIG_FILE),make menu)",
+  "new": "$(OWN) check --config $(NONOS_CONFIG_FILE) || true,make menu)"
  },
  {
   "name": "image-unproved",
   "file": "mk/top/config.mk",
-  "old": " && $(OWN) prove --config $(NONOS_CONFIG_FILE) && $(WORDS) record image",
-  "new": " && $(WORDS) record image"
+  "old": "$(call STEP,proves the packed kernel is the one asked for,$(OWN) prove --config $(NONOS_CONFIG_FILE),make image) \\\n\t",
+  "new": ""
  },
  {
   "name": "image-proves-other-file",
   "file": "mk/top/config.mk",
-  "old": "$(OWN) prove --config $(NONOS_CONFIG_FILE) &&",
-  "new": "$(OWN) prove &&"
+  "old": "$(OWN) prove --config $(NONOS_CONFIG_FILE),make image)",
+  "new": "$(OWN) prove,make image)"
  },
  {
   "name": "twice-falls-through",
@@ -380,14 +380,14 @@
  {
   "name": "image-takes-no-lock",
   "file": "mk/top/config.mk",
-  "old": " --lock 9 &&",
-  "new": " &&"
+  "old": " --lock 9,make doctor)",
+  "new": ",make doctor)"
  },
  {
   "name": "lock-left-to-the-children",
   "file": "mk/top/config.mk",
-  "old": " 9>&- ",
-  "new": " "
+  "old": " 9>&-,make doctor)",
+  "new": ",make doctor)"
  },
  {
   "name": "image-hands-over-unasked",
