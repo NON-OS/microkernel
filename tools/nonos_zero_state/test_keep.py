@@ -19,9 +19,12 @@ the steps of both modes are steps the runner knows, set the marker only in
 the file, walk setup as the zero-state walk does, and differ in the mode
 alone; the second boot prints the words the check reads."""
 
+import argparse
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -66,7 +69,7 @@ class Verdicts(unittest.TestCase):
 class Steps(unittest.TestCase):
     def test_every_step_is_one_the_runner_knows(self):
         for a, b, _ in keep.MODES.values():
-            for name in (a, b, "off.steps"):
+            for name in (a, b, "off.steps", keep.INSTALL):
                 for s in steps(name):
                     self.assertIn(s.partition(":")[0], KNOWN, f"{name}: {s}")
 
@@ -77,18 +80,91 @@ class Steps(unittest.TestCase):
             self.assertFalse([s for s in steps(b) if "{secret}" in s], b)
             self.assertIn("type:nox keep /docs/keep-check", steps(a))
 
-    def test_the_modes_differ_in_the_mode_alone(self):
-        amnesic, kept = steps("keep-amnesic-a.steps"), steps("keep-kept-a.steps")
-        self.assertEqual([s for s in kept if s not in ("key:end", "wait:10")], amnesic)
-        self.assertLess(kept.index("key:end"), kept.index("shot:mode"))
+    def test_the_install_boot_walks_setup_in_install_mode_to_the_installer(self):
+        amnesic, install = steps("keep-amnesic-a.steps"), steps(keep.INSTALL)
+        # Setup, to the Enter on its review; the installer's first wait follows.
+        setup = install[:install.index("shot:welcome") - 1]
+        # The amnesic walk but for the lock passphrase, which Install takes
+        # none of, and End on the mode screen, the last row: Install.
+        lock = amnesic.index("type:zqkeeppass")
+        without = amnesic[:lock] + ["key:ret"] + amnesic[lock + 5:]
+        self.assertEqual([s for s in setup if s not in ("key:end", "wait:10")],
+                         without[:without.index("until:name=desktop_shell:1800")])
+        self.assertLess(setup.index("key:end"), setup.index("shot:mode"))
+        self.assertNotIn("type:zqkeeppass", install)
+        self.assertEqual(install[-2], "until:[INSTALL] done::1800")
+        self.assertEqual(install.count("type:rget"), 1)
+
+    def test_the_installed_first_start_sets_the_passphrase_then_keeps(self):
+        first, amnesic = steps("keep-kept-a.steps"), steps("keep-amnesic-a.steps")
+        self.assertEqual(first[0], "until:[SHELL] lock passphrase: asked:2700")
+        kept = first.index("until:[SHELL] lock passphrase: kept on disk:300")
+        self.assertEqual(first[1:kept].count("type:zqkeeppass"), 2)
+        self.assertEqual(first[first.index("key:ctrl+alt+t"):], amnesic[amnesic.index("key:ctrl+alt+t"):])
+        self.assertEqual(steps("keep-kept-b.steps")[0], "until:[SHELL] lock screen up:2700")
 
     def test_setup_is_walked_with_the_enters_of_the_zero_state_walk(self):
         zs = [s for s in steps("setup.steps") if s == "key:ret"]
-        for name in ("keep-amnesic-a.steps", "keep-kept-a.steps", "keep-amnesic-b.steps"):
+        for name in ("keep-amnesic-a.steps", "keep-amnesic-b.steps"):
             walk = steps(name)
             before_desktop = walk[:walk.index("until:name=desktop_shell:1800")]
             self.assertEqual(len([s for s in before_desktop if s == "key:ret"]), len(zs) - 1, name)
 
+
+class Boots(unittest.TestCase):
+    """The machines each mode boots: the kept mode installs onto a blank disk
+    from the stick first, then starts that disk alone twice."""
+
+    def boots(self, mode):
+        made, order, images = [], [], []
+
+        class FakeBoot:
+            def __init__(self, image, serial, log, mem, disks=keep.STICK):
+                made.append(tuple(disks))
+                images.append(Path(image).name)
+                self.q = None
+
+            def held(self, secs):
+                return True
+
+            def stop(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(keep, "Boot", FakeBoot), \
+                mock.patch.object(keep, "drive", lambda q, path, *a: order.append(Path(path).name) or True), \
+                mock.patch.object(keep.leftovers, "said", lambda *a: True), \
+                mock.patch.object(keep.leftovers, "disk_holds", lambda *a: 1), \
+                mock.patch.object(keep.shutil, "copyfile", lambda a, b: order.append(f"copy {Path(a).name}")), \
+                mock.patch.object(Path, "unlink", lambda self, missing_ok=False: order.append(f"rm {self.name}")):
+            out = Path(d)
+            for n in (1, 2):
+                (out / f"serial{n}.log").write_text("")
+            a = argparse.Namespace(image=out / "nonos.img", out=out, mode=mode, mem="3G", off_secs=1)
+            keep.run(a, "zqabc")
+        self.images = images
+        return made, order
+
+    def test_the_kept_mode_installs_then_starts_the_installed_disk_twice(self):
+        made, order = self.boots("kept")
+        self.assertEqual(made, [keep.INSTALLING, keep.INSTALLED, keep.INSTALLED])
+        self.assertIn("--install-target", keep.INSTALLING)
+        self.assertIn("--fresh", keep.INSTALLING)
+        self.assertEqual(order[:2], [f"rm {keep.TARGET}", keep.INSTALL])
+        self.assertIn(f"copy {keep.TARGET}", order)
+        # nonos-qemu reads no image with --installed; each boot names the sealed one.
+        self.assertEqual(self.images, ["nonos.img"] * 3)
+
+    def test_the_amnesic_mode_boots_the_stick_twice(self):
+        made, order = self.boots("amnesic")
+        self.assertEqual(made, [keep.STICK, keep.STICK])
+        self.assertNotIn(keep.INSTALL, order)
+        self.assertIn("copy stick.img", order)
+        # The next boot starts from the stick the first one left.
+        self.assertEqual(self.images, ["nonos.img", "boot1.img"])
+
+
+class Next(unittest.TestCase):
     def test_the_next_boot_prints_the_words_the_check_reads(self):
         for _, b, _ in keep.MODES.values():
             read = [s for s in steps(b) if s.startswith("type:cpython")]
