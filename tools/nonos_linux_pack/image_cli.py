@@ -23,6 +23,8 @@ import argparse
 import json
 from pathlib import Path
 
+from nonos_market_catalogue.sources import RELEASE
+
 from . import image_box, image_build, image_entry
 
 MIRROR = "https://dl-cdn.alpinelinux.org/alpine"
@@ -39,6 +41,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True, type=Path, help="where the image and its list go")
     p.add_argument("--cache", type=Path, help="the fetched packages, kept between runs")
     p.add_argument("--mirror", default=MIRROR, help="Alpine's tree, up to its release directories")
+    p.add_argument("--release", default=RELEASE, help="the Alpine release the image is built from, such as v3.25")
     p.add_argument("--package-mirror", default="mirror.nonos.software:80",
                    help="name:port of the NONOS package mirror the device fetches from")
     p.add_argument("--chunk", type=int, default=CHUNK, help="chunk size, a power of two")
@@ -54,9 +57,9 @@ def main(argv) -> int:
     a = parser().parse_args(argv)
     cache = a.cache or a.out / "cache"
     try:
-        ix = image_build.index(a.mirror, cache)
+        ix = image_build.index(a.mirror, cache, a.release)
         built = image_build.build(ix, a.mirror, cache, a.package, tuple(a.extras), a.chunk, not a.no_gtk_caches,
-                                  a.files, a.program)
+                                  a.files, a.program, a.release)
     except ValueError as why:
         print(f"nonos-linux-pack image: {a.package}: {why}")
         return 1

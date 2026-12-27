@@ -38,19 +38,19 @@ from .image_index import Index
 INFLATE = image_format.MAX_IMAGE
 
 
-def index(mirror: str, cache: Path) -> Index:
+def index(mirror: str, cache: Path, release: str = RELEASE) -> Index:
     ix = Index()
     for at, branch in enumerate(BRANCHES):
-        url = f"{mirror}/{RELEASE}/{branch}/{ARCH}/APKINDEX.tar.gz"
+        url = f"{mirror}/{release}/{branch}/{ARCH}/APKINDEX.tar.gz"
         raw = fetch(url, cache / f"{branch}-APKINDEX.tar.gz", INDEX_CAP, fresh=True)
         ix.add(text(signed_index(raw)), at)
     return ix
 
 
-def files(mirror: str, cache: Path, pkg) -> bytes:
+def files(mirror: str, cache: Path, pkg, release: str = RELEASE) -> bytes:
     """The package files, or ValueError naming it."""
     branch = BRANCHES[pkg.branch]
-    url = f"{mirror}/{RELEASE}/{branch}/{ARCH}/{pkg.name}-{pkg.version}.apk"
+    url = f"{mirror}/{release}/{branch}/{ARCH}/{pkg.name}-{pkg.version}.apk"
     apk = fetch(url, cache / branch / f"{pkg.name}-{pkg.version}.apk", pkg.size)
     if len(apk) != pkg.size:
         raise ValueError(f"{pkg.name}: {len(apk)} bytes where the signed index says {pkg.size}")
@@ -70,7 +70,7 @@ def carried_out(name: str, tar: bytes, image: list) -> bytes:
 
 
 def build(ix: Index, mirror: str, cache: Path, name: str, extras: tuple, chunk: int, gtk: bool = True,
-          shipped: Path = None, program: str = None) -> dict:
+          shipped: Path = None, program: str = None, release: str = RELEASE) -> dict:
     """The image, its chunk list, the measurement and what went in: the
     the members of the closure, each without the files the NONOS image carries
     (image_carried.py), then the files `shipped` holds (image_files.py), then
@@ -79,7 +79,7 @@ def build(ix: Index, mirror: str, cache: Path, name: str, extras: tuple, chunk: 
     the program of the package, whose member goes first when that package is cut."""
     pkgs = image_closure.closure(ix, name, extras)
     image = image_carried.carried()
-    packages = [(p.name, carried_out(p.name, files(mirror, cache, p), image)) for p in pkgs]
+    packages = [(p.name, carried_out(p.name, files(mirror, cache, p, release), image)) for p in pkgs]
     parts = image_members.members(packages, program)
     if shipped is not None:
         parts = parts + [image_files.member(shipped)]
