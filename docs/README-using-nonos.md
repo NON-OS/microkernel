@@ -14,7 +14,7 @@ Part of [NONOS documentation](README.md).
   command and git over HTTPS.
 - [The exposure map](using/audit.md): `audit`, which capsule can reach the
   network, storage or devices, and on whose signature.
-- [Command-line tools](using/command-line-tools.md): the seven crates.io
+- [Command-line tools](using/command-line-tools.md): the nine crates.io
   programs that ship as their own capsules, how to start them and give them a
   file.
 - [Files](using/files.md): where files live, the Files app, and exactly what is

@@ -106,6 +106,30 @@ Not tested in this release beyond the `csview --version` run of the boot self-te
 
 `-H` says there is no header row, `-t` reads tab-separated files ([`cli.rs:38`](../../userland/upstream-src/csview/src/cli.rs#L38 "short")), `-d ';'` sets another separator, and `-n` numbers the rows ([`cli.rs:34`](../../userland/upstream-src/csview/src/cli.rs#L34 "alias")). `-s` picks the border: `none`, `ascii`, `ascii2`, `sharp` (the default, [`cli.rs:46`](../../userland/upstream-src/csview/src/cli.rs#L46 "Sharp")), `rounded`, `reinforced`, `markdown` or `grid` ([`cli.rs:76-84`](../../userland/upstream-src/csview/src/cli.rs#L76-L84 "TableStyle")). The last line above writes a Markdown table, which Files opens in Editor ([`open_with_table.rs:47`](../../userland/capsule_file_manager/src/fm/open_with_table.rs#L47 "md")). There is no pager in this build ([`Cargo.toml:81`](../../userland/upstream-src/csview/Cargo.toml#L81 "default")), so a long table scrolls in the Terminal.
 
+### rg
+
+`rg` prints each line of the files it searches that matches a pattern, with the name of the file and the line number. Give it the pattern and then a file or a folder; a folder is searched through.
+
+```sh
+rg TODO /home/nonos/workspace
+```
+
+Not run in a boot yet: the boot self-test starts `rg --version` ([`tool_runs.rs:40`](../../src/userspace/init/tool_runs.rs#L40 "rg")), and no boot of that image has been read since `rg` became a tool.
+
+`-i` ignores case, `-w` matches whole words, `-l` prints only the names of the files that match, and `-c` counts the matching lines of each file. Always give a path, as for `tokei`.
+
+### sd
+
+`sd` replaces every match of the first text with the second in the files it is given, and writes each file back. `-F` takes the first text as it is written instead of as a regular expression ([`cli.rs:24-26`](../../userland/upstream-src/sd-1.0.0/src/cli.rs#L24-L26 "fixed-strings")), and `-p` shows the changes and writes nothing ([`cli.rs:18`](../../userland/upstream-src/sd-1.0.0/src/cli.rs#L18 "short")).
+
+```sh
+sd -p 'localhost' 'example.org' /home/nonos/workspace/.env
+```
+
+Not run in a boot yet: the boot self-test starts `sd --version` ([`tool_runs.rs:41`](../../src/userspace/init/tool_runs.rs#L41 "sd")), and no boot of that image has been read since `sd` became a tool.
+
+Always give the files: with none, `sd` reads the keyboard, as `huniq` does.
+
 ## See also
 
 - [Terminal](terminal.md)

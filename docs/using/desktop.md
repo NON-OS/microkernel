@@ -107,7 +107,7 @@ These are the apps the shell opens, in the order of its table ([`userland/capsul
 
 First-boot setup can turn off eight optional groups: Browser, Wallet, the app store (Marketplace), Files, the text editor, Calculator, the media apps (Music, Video, Image Viewer), and Linux with Qwen. Setup shows the desktop, Terminal, Settings and Processes as always on, and About and Install have no switch either. Settings has no switch to turn an optional app back on in this release: the `Apps turned off at setup` field is not among the fields it lists.
 
-The seven command-line tools are typed at the Terminal prompt: `grex`, `dotenv-linter`, `pastel`, `jsonxf`, `tokei`, `huniq` and `csview`. They run in the Terminal; see [Command-line tools](command-line-tools.md).
+The nine command-line tools are typed at the Terminal prompt: `grex`, `dotenv-linter`, `pastel`, `jsonxf`, `tokei`, `huniq`, `csview`, `rg` and `sd`. They run in the Terminal; see [Command-line tools](command-line-tools.md).
 
 The kernel tells the shell at its start which tools the image carries. A tool the image leaves out is not offered: launch by name does not list or open it, and the Launchpad of a development image built with `desktop-dock` shows no tile for it ([`tools_here.rs:27-41`](../../userland/capsule_desktop_shell/src/state/tools_here.rs#L27-L41 "from_args")).
 

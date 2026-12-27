@@ -17,7 +17,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Everyday apps](apps.md) | use Editor, Calculator and Processes, and learn what each keeps |
 | [Terminal](terminal.md) | use the shell: tabs, pipes, jobs, every built-in command, and git |
 | [The exposure map](audit.md) | see which capsule can reach the network, storage or devices, and on whose signature |
-| [Command-line tools](command-line-tools.md) | run `grex`, `jsonxf`, `tokei` and the other four tools that ship, and give them files |
+| [Command-line tools](command-line-tools.md) | run `grex`, `jsonxf`, `tokei`, `rg` and the other five tools that ship, and give them files |
 | [Files](files.md) | find your files, and learn exactly what survives a reboot |
 | [Settings](settings.md) | see every Settings panel and what each row changes |
 | [Keyboard layouts](keyboard-layouts.md) | choose a layout at first boot and switch it while you type |

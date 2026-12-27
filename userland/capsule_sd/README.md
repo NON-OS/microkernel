@@ -30,7 +30,8 @@ Service `service:4822:tool.sd`, reply `reply:4823:endpoint.tool.sd.reply`.
 `tools/nonos-app regen` writes its entry into `src/userspace/tool_capsules/apps.rs` under the
 feature `nonos-capsule-sd`, which `nonos-tool-capsules` turns on with the other tools. Typed at
 the Terminal, `sd` runs `tool.sd` from the tool table
-(`userland/capsule_terminal/src/command/builtin/tool.rs`); nothing runs it at boot.
+(`userland/capsule_terminal/src/command/builtin/tool.rs`). At boot only the self-test of a test
+build starts it, as `sd --version` (`src/userspace/init/tool_runs.rs`).
 
 Handbook: [libc and std](../../docs/userland/libc.md),
 [capsule catalogue](../../docs/using/apps.md).

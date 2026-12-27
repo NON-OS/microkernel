@@ -25,8 +25,8 @@ flowchart LR
 ```
 
 - A line that starts with `qwen` is a question for the local model. It is sent to the model as typed, and history keeps only `qwen` and the tier, never the question. See [Local model](local-ai.md).
-- An installed tool is a separate signed program, started as `tool.<name>`: `grex`, `dotenv-linter`, `pastel`, `jsonxf`, `tokei`, `huniq`, `csview`, and `linux`. [Command-line tools](command-line-tools.md) covers the first seven, and [Linux programs](linux-programs.md) the last.
-- A store tool is one of `sd`, `tokio-smoke` and `std_proof`, loaded from the package store when the store holds it.
+- An installed tool is a separate signed program, started as `tool.<name>`: `grex`, `dotenv-linter`, `pastel`, `jsonxf`, `tokei`, `huniq`, `csview`, `rg`, `sd`, and `linux`. [Command-line tools](command-line-tools.md) covers the first nine, and [Linux programs](linux-programs.md) the last.
+- A store tool is one of `tokio-smoke` and `std_proof`, loaded from the package store when the store holds it.
 - Everything else is a built-in command, listed in [Built-in commands](terminal-built-in-commands.md).
 
 ## The prompt

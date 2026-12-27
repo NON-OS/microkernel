@@ -26,11 +26,12 @@ fn labels(cc_test: bool) -> Vec<&'static str> {
 
 #[test]
 fn the_two_mark_runs_are_in_an_image_with_cc_test_only() {
-    let tools = ["grex", "tokei", "csview", "pastel", "jsonxf", "huniq", "dotenv-linter"];
+    let tools =
+        ["grex", "tokei", "csview", "pastel", "jsonxf", "huniq", "dotenv-linter", "rg", "sd"];
     assert_eq!(labels(false), tools);
-    assert_eq!(labels(true)[..7], tools);
-    assert_eq!(labels(true)[7..], ["cc-test mark form", "cc-test mark sign"]);
-    let marks: Vec<_> = runs(true).skip(7).map(|run| (run.0, run.1)).collect();
+    assert_eq!(labels(true)[..9], tools);
+    assert_eq!(labels(true)[9..], ["cc-test mark form", "cc-test mark sign"]);
+    let marks: Vec<_> = runs(true).skip(9).map(|run| (run.0, run.1)).collect();
     let form: (&[u8], &[u8]) = (b"tool.cc-test", b"cc-test\0mark\0form");
     let sign: (&[u8], &[u8]) = (b"tool.cc-test", b"cc-test\0mark\0sign");
     assert_eq!(marks, [form, sign]);
@@ -84,8 +85,8 @@ fn a_run_that_never_ends_is_told_and_the_next_still_runs() {
     let log = host.log.borrow();
     assert_eq!(
         log.iter().filter(|line| *line == "error: TOOL-SELFTEST run did not end").count(),
-        7
+        9
     );
-    assert_eq!(log.iter().filter(|line| line.starts_with("TOOL-SELFTEST done")).count(), 7);
-    assert_eq!(log.iter().filter(|line| *line == "yield").count(), 7 * 64_000);
+    assert_eq!(log.iter().filter(|line| line.starts_with("TOOL-SELFTEST done")).count(), 9);
+    assert_eq!(log.iter().filter(|line| *line == "yield").count(), 9 * 64_000);
 }
