@@ -21,6 +21,7 @@
 use install_screen_proofs::install::job::removal::stopped;
 use install_screen_proofs::install::state::{Choice, Screen, State};
 use install_screen_proofs::install::survey::listed;
+use install_screen_proofs::install::ui::screens::done::said;
 use install_screen_proofs::install::ui::steps::steps;
 use install_screen_proofs::install::ui::subtitle::subtitle;
 use nonos_app_skeleton::KEY_ESC;
@@ -82,4 +83,14 @@ fn the_stopped_screen_says_what_stopped() {
     assert_eq!(line("11_stopped_swapped_before"), "The install stopped.");
     assert_eq!(line("11_stopped_early"), "The install stopped.");
     assert_eq!(line("01_welcome_no_image"), "This boot cannot install NØNOS.");
+}
+
+/// A removal clears both partition tables, and its last screen says so.
+#[test]
+fn the_removed_screen_says_the_disk_has_no_table_left() {
+    let [done, _, next] = said(true, false);
+    assert!(done.contains("partition table") && !done.contains("as it was"), "{done}");
+    assert!(next.contains("another system"), "{next}");
+    assert_eq!(said(true, true), said(true, false), "a removal, whatever else");
+    assert_ne!(said(false, false), said(true, false));
 }

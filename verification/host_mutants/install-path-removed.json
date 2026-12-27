@@ -1,0 +1,24 @@
+[
+ {
+  "name": "removed-says-as-it-was",
+  "file": "userland/capsule_install/src/install/ui/screens/done.rs",
+  "old": "\"NØNOS is removed, and so is the partition table of this disk.\",",
+  "new": "\"NØNOS is removed. The rest of the disk is as it was.\",",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/install_screen_proofs && cargo test -q --test screens removal"
+  ]
+ },
+ {
+  "name": "removed-says-installed",
+  "file": "userland/capsule_install/src/install/ui/screens/done.rs",
+  "old": "        (true, _) => REMOVED,",
+  "new": "        (true, _) => INSTALLED,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/install_screen_proofs && cargo test -q --test screens removal"
+  ]
+ }
+]
