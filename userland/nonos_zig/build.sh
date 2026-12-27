@@ -14,11 +14,12 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 ARCH="${2:-x86_64}"
-# The trap each machine makes, which nonos-zig refuses in an object, and a
-# disassembler that reads that machine (binutils on x86_64 reads only x86).
+# The trap each machine makes, which nonos-zig refuses in an object. LLVM's
+# disassembler reads either machine's ELF on any build machine; binutils on
+# x86_64 reads only x86, and the objdump of a Mac reads only its own format.
 case "$ARCH" in
-	x86_64) SUFFIX="" TRAP=syscall DIS=objdump ;;
-	aarch64) SUFFIX="-aarch64" TRAP=svc DIS=llvm-objdump ;;
+	x86_64) SUFFIX="" TRAP=syscall ;;
+	aarch64) SUFFIX="-aarch64" TRAP=svc ;;
 	*) echo "nonos_zig: no port for $ARCH (x86_64, aarch64)" >&2; exit 2 ;;
 esac
 OUT="${1:-$ROOT/target/nonos_zig$SUFFIX}"
@@ -58,7 +59,7 @@ EOF
 
 sed -e "s|@BASH@|$(command -v bash)|g" -e "s|@ZIG@|$ZIG|g" -e "s|@LIB@|$OUT/lib|g" \
 	-e "s|@LIBC@|$OUT/libc.txt|g" -e "s|@CC@|$MUSL/nonos-cc|g" -e "s|@CACHE@|$OUT/cache|g" \
-	-e "s|@TARGET@|$ARCH-linux-musl|g" -e "s|@TRAP@|$TRAP|g" -e "s|@OBJDUMP@|$DIS|g" \
+	-e "s|@TARGET@|$ARCH-linux-musl|g" -e "s|@TRAP@|$TRAP|g" -e "s|@OBJDUMP@|llvm-objdump|g" \
 	"$HERE/nonos-zig.in" > "$OUT/nonos-zig"
 chmod +x "$OUT/nonos-zig"
 echo "nonos_zig: $OUT/nonos-zig for $ARCH, zig $("$ZIG" version), C library $SYSROOT"
