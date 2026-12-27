@@ -59,6 +59,7 @@ pub fn driver(bar: &FakeBar, pool: DmaPool, intr: u64, event_ring: EventRing) ->
         dead: false,
         generation: 0,
         revivals: 0,
+        revive_rest: None,
         ports: None,
     }
 }

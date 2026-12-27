@@ -52,7 +52,7 @@ pub use broker::{
     mk_device_claim, mk_device_release, mk_pci_config_read, mk_pci_config_write,
     MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_INTX_DISABLE, MK_PCI_CMD_MEMORY_SPACE,
 };
-pub use clock::{mk_idle_ms, mk_yield, slept_ms, yields, Deadline};
+pub use clock::{mk_idle_ms, mk_uptime_ms, mk_yield, slept_ms, yields, Deadline};
 pub use device_dma::{device_read64, DmaFault};
 pub use devices::BUS_KIND_PCI;
 pub use devices::{mk_device_list, offer_devices, Bar, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_FDT};

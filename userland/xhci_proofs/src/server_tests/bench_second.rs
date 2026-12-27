@@ -41,4 +41,21 @@ impl Bench {
         self.mux = Mux::new(vec![first, other]);
         (second, intr)
     }
+
+    /// Two controllers found, only the bench's up: the second joins later
+    /// (`join_second`).
+    pub fn found_two(&mut self) {
+        let first = self.mux.ctxs.pop().expect("the bench's controller");
+        self.mux = Mux::with_found(vec![first], 2);
+    }
+
+    /// The second controller comes up and joins the multiplexer; its window
+    /// and interrupter registers, which must outlive it.
+    pub fn join_second(&mut self) -> (Arc<FakeBar>, FakeBar) {
+        let (second, intr) = (controller(0), FakeBar::new(0x40));
+        let pool = DmaPool::new(9, 1);
+        let ring = EventRing::new(&pool).expect("event ring");
+        self.mux.join(Context::new(driver(&second, pool, intr.base(), ring)));
+        (second, intr)
+    }
 }

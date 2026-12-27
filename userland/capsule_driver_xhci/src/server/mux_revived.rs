@@ -26,7 +26,7 @@ use nonos_usb_virt::Virt;
 
 impl Mux {
     pub(super) fn forget_revived(&mut self) {
-        let single = self.ctxs.len() == 1;
+        let single = self.single;
         for (i, ctx) in self.ctxs.iter().enumerate() {
             if self.generations[i] == ctx.driver.generation {
                 continue;

@@ -22,7 +22,7 @@ use super::mux::{Mux, VSlot};
 impl Mux {
     /// The controller and its own slot behind slot id `s`.
     pub(super) fn at(&self, s: u8) -> Option<(usize, u8)> {
-        if self.ctxs.len() == 1 {
+        if self.single {
             return Some((0, s));
         }
         match self.vslots[s as usize] {
@@ -39,7 +39,7 @@ impl Mux {
 
     /// Whether slot id `s` is enabled and not yet addressed.
     pub(super) fn fresh(&self, s: u8) -> bool {
-        if self.ctxs.len() > 1 {
+        if !self.single {
             return matches!(self.vslots[s as usize], VSlot::Pending { .. });
         }
         let d = &self.ctxs[0].driver;

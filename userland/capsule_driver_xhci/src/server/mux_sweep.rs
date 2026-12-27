@@ -28,7 +28,7 @@ use nonos_usb_virt::Virt;
 
 impl Mux {
     pub fn sweep(&mut self) {
-        let single = self.ctxs.len() == 1;
+        let single = self.single;
         for (i, ctx) in self.ctxs.iter_mut().enumerate() {
             let (vslots, share, virt): (_, _, &Virt) = (&self.vslots, &self.share, &self.virt);
             // The multiplexer's id for this controller's `slot`.

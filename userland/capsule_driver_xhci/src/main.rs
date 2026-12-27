@@ -57,13 +57,15 @@ pub unsafe extern "C" fn _start() -> ! {
         Ok(d) => alloc::vec![d],
         Err(code) => mk_exit(code),
     };
-    // The other controllers are best effort: one that fails (a Thunderbolt
-    // controller powered down with nothing attached, say) leaves the
-    // primary's ports served.
+    // A controller past the primary that fails (a Thunderbolt controller
+    // powered down with nothing attached, say) leaves the primary's ports
+    // served, and is tried again while they are (setup/waiting.rs).
+    let mut waiting = alloc::vec::Vec::new();
     for dev in all.iter().skip(1) {
-        if let Ok(d) = setup::run(*dev) {
-            drivers.push(d);
+        match setup::run(*dev) {
+            Ok(d) => drivers.push(d),
+            Err(_) => waiting.push(setup::waiting::Waiting::after_start(*dev)),
         }
     }
-    server::run(drivers);
+    server::run(drivers, waiting);
 }

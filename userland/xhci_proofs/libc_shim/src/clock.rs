@@ -42,6 +42,12 @@ pub fn mk_idle_ms(ms: u64) -> i64 {
     0
 }
 
+/// Milliseconds since the first read of this clock.
+pub fn mk_uptime_ms() -> i64 {
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_millis() as i64
+}
+
 pub struct Deadline {
     end: Instant,
 }
@@ -52,6 +58,10 @@ impl Deadline {
     }
     pub fn expired(&self) -> bool {
         Instant::now() >= self.end
+    }
+    /// How long until it is reached, for a test to read the rest it was given.
+    pub fn left_ms(&self) -> u128 {
+        self.end.saturating_duration_since(Instant::now()).as_millis()
     }
 }
 

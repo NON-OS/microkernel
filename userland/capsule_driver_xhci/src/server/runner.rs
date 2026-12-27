@@ -16,6 +16,7 @@
 
 //! The loop of the driver: interrupts serviced, then each request served.
 
+use crate::discover::Found;
 use crate::protocol::{
     decode_request, request_body, BULK_HEADER_LEN, BULK_MAX, E_INVAL, HDR_LEN, MAX_PORTS_REPORTED,
     MAX_REQUEST_PAYLOAD_LEN, PORT_ENTRY_BYTES, PORT_STATUS_HEADER_BYTES, RESP_HDR_LEN, STATUS_LEN,
@@ -24,6 +25,7 @@ use crate::server::context::Context;
 use crate::server::error::{reply_decode_failed, reply_with_status};
 use crate::server::mux::Mux;
 use crate::server::service_interrupts::service_interrupts;
+use crate::setup::waiting::{try_due, Waiting};
 use crate::setup::Driver;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -36,15 +38,20 @@ pub(crate) const TX_LEN: usize = if PORTS_REPLY > BULK_REPLY { PORTS_REPLY } els
 /// How often the slots of clients that exited are looked for. A receive
 /// waits at most this long, so the sweep runs while no request comes too.
 const SWEEP_MS: u64 = 1_000;
-/// Serve `drivers`, the primary controller first.
-pub fn run(drivers: Vec<Driver>) -> ! {
+/// Serve `drivers`, the primary controller first, and bring up those still
+/// `waiting` as their rests end (setup/waiting.rs).
+pub fn run(drivers: Vec<Driver>, mut waiting: Vec<Waiting<Found>>) -> ! {
     let mut rx = vec![0u8; HDR_LEN + MAX_REQUEST_PAYLOAD_LEN];
     let mut tx = vec![0u8; TX_LEN];
-    let mut mux = Mux::new(drivers.into_iter().map(Context::new).collect());
+    let found = drivers.len() + waiting.len();
+    let mut mux = Mux::with_found(drivers.into_iter().map(Context::new).collect(), found);
     let mut sweep_due = Deadline::after_ms(SWEEP_MS);
     loop {
         if sweep_due.expired() {
             mux.sweep();
+            for d in try_due(&mut waiting, uptime_ms, |dev| crate::setup::run(*dev)) {
+                mux.join(Context::new(d));
+            }
             sweep_due = Deadline::after_ms(SWEEP_MS);
         }
         for ctx in mux.ctxs.iter_mut() {
@@ -69,4 +76,9 @@ pub fn run(drivers: Vec<Driver>) -> ! {
         };
         mux.dispatch(&req, body, &mut tx);
     }
+}
+
+/// Milliseconds since boot; a clock that will not say reads as 0.
+fn uptime_ms() -> u64 {
+    u64::try_from(nonos_libc::mk_uptime_ms()).unwrap_or(0)
 }
