@@ -55,6 +55,8 @@ pub mod keys;
 pub mod protocol;
 #[path = "../../capsule_driver_i2c_hid/src/setup/mod.rs"]
 pub mod setup;
+/// Setup's layout list, which a posted key moves.
+pub mod setup_list;
 #[path = "../../capsule_driver_i2c_hid/src/state/mod.rs"]
 pub mod state;
 

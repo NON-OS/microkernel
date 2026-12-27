@@ -10376,6 +10376,7 @@
   "include": [
    ".cargo",
    "src/userspace/init/app_choice/bits.rs",
+   "userland/app_skeleton/src/input/keys.rs",
    "userland/capsule_driver_apple_hid/src/hid/report.rs",
    "userland/capsule_driver_apple_hid/src/interface.rs",
    "userland/capsule_driver_i2c_hid/src/diag.rs",
@@ -10417,6 +10418,7 @@
    "userland/capsule_driver_usb_hid/src/hid/post_wire.rs",
    "userland/capsule_driver_usb_hid/src/hid/report/keys.rs",
    "userland/capsule_driver_usb_hid/src/hid/report/read.rs",
+   "userland/capsule_setup_wizard/src/server/list_nav.rs",
    "userland/hid_decode",
    "userland/i2c_hid_proofs",
    "userland/i2c_proofs_libc_shim",
@@ -18904,6 +18906,7 @@
   ],
   "include": [
    ".cargo",
+   "userland/app_skeleton/src/input/keys.rs",
    "userland/capsule_driver_i2c_hid/src/input/drop_run.rs",
    "userland/capsule_driver_usb_hid/src/descriptors/application.rs",
    "userland/capsule_driver_usb_hid/src/descriptors/binding.rs",
@@ -18970,6 +18973,7 @@
    "userland/capsule_input_router/src/state/cursor_apply.rs",
    "userland/capsule_input_router/src/state/cursor_edges.rs",
    "userland/capsule_input_router/src/state/cursor_resize.rs",
+   "userland/capsule_setup_wizard/src/server/list_nav.rs",
    "userland/hid_decode",
    "userland/libc/src/surface_registry/abs.rs",
    "userland/nonos_keymap",

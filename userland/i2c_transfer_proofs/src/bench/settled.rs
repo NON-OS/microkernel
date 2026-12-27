@@ -19,7 +19,7 @@
 //! whose address firmware fills in at run time, to the first device that
 //! answered the sweep (setup/sequence/sweep.rs).
 
-use super::bound::driver_at;
+use super::bound::{driver_at, driver_of};
 use super::controller::controller;
 use crate::discover::{AcpiTouchpad, Found};
 use crate::driver::Driver;
@@ -60,6 +60,23 @@ pub fn settled_at(
 ) -> Result<Driver, &'static str> {
     let mut d = driver_at(base, clock_hz, 0)?;
     (d.device_id, d.pci_device) = (dev.device_id, dev.pci_device);
+    let s = settle(&d, dev, tg, found, targets);
+    (d.bound_addr, d.bound_desc_reg, d.bound_by_probe) = (s.addr, s.desc_reg, s.by_probe);
+    d.reach.set(s.reach);
+    d.fallback = s.fallback;
+    Ok(d)
+}
+
+/// Bound as `settled_at` binds, the controller brought up as discovery
+/// listed `dev`, a platform (ACPI) controller as such.
+pub fn settled_platform(
+    base: u64,
+    dev: &Found,
+    tg: &AcpiTouchpad,
+    found: Presence,
+    targets: &[AcpiTouchpad],
+) -> Result<Driver, &'static str> {
+    let mut d = driver_of(base, dev, 0)?;
     let s = settle(&d, dev, tg, found, targets);
     (d.bound_addr, d.bound_desc_reg, d.bound_by_probe) = (s.addr, s.desc_reg, s.by_probe);
     d.reach.set(s.reach);

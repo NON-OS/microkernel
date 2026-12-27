@@ -14,6 +14,8 @@ pub mod hid;
 pub mod orchestrator;
 pub mod poll;
 pub mod protocol;
+/// Setup's layout list, which a posted key moves.
+pub mod setup_list;
 #[path = "../../capsule_driver_usb_hid/src/state.rs"]
 pub mod state;
 /// The driver's whole request wire: the header decode every frame passes
@@ -87,6 +89,8 @@ mod request;
 mod retention_tests;
 #[cfg(test)]
 mod rng;
+#[cfg(test)]
+mod ryzen_hub_tests;
 #[cfg(test)]
 mod usb_tests;
 #[cfg(test)]

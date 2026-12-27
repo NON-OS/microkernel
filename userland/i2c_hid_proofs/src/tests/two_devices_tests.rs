@@ -20,27 +20,18 @@
 //! device each. Each process binds its own device, its reports post its
 //! own events, and neither reaches the other's device.
 
-use std::cell::Cell;
-
 use i2c_transfer_proofs::bench::{controller, settled_at, GEMINI_LAKE_HZ};
 use i2c_transfer_proofs::discover::{AcpiTouchpad, Found};
-use i2c_transfer_proofs::driver::Driver;
-use i2c_transfer_proofs::protocol::{
-    parse, response, E_BAD_OP, E_INVAL, IPC_PAYLOAD_MAX, OP_ACPI_HID, OP_PROBE, OP_REFUSE_HID,
-    OP_TRANSFER,
-};
 use i2c_transfer_proofs::regs::{self, Attached};
-use i2c_transfer_proofs::server::handlers::{acpi_hid, probe, refuse_hid, transfer};
-use i2c_transfer_proofs::server::route::bus_for;
 use i2c_transfer_proofs::transaction::Presence;
 use nonos_i2cmodel::touchpad::{self, touch_report, Touch};
 use nonos_i2cmodel::{Bus, Config, Designware, HidOverI2c, Shared};
 use nonos_libc::{
-    serve, take_events, take_reply, Served, INPUT_KIND_KEY_DOWN, INPUT_KIND_POINTER_ABS,
-    INPUT_KIND_POINTER_REL,
+    take_events, Served, INPUT_KIND_KEY_DOWN, INPUT_KIND_POINTER_ABS, INPUT_KIND_POINTER_REL,
 };
 use nonos_policy_client::choose_layout;
 
+use super::bus_service::{as_client, served};
 use super::descs::KEYBOARD;
 use super::fixture::{HID_DESC_REG, MAX_INPUT, PAD};
 use crate::setup;
@@ -52,39 +43,6 @@ const TYPE: u32 = 43;
 /// The second controller's register window on the bench.
 const SECOND: u64 = 0x1000;
 const A_DOWN: [u8; 9] = [1, 0, 0, 0x04, 0, 0, 0, 0, 0];
-
-thread_local! {
-    /// The HID driver process the next call to the controller comes from.
-    static CLIENT: Cell<u32> = const { Cell::new(0) };
-}
-
-/// Run `f` as the HID driver process `pid`.
-fn as_client<R>(pid: u32, f: impl FnOnce() -> R) -> R {
-    CLIENT.with(|c| c.set(pid));
-    f()
-}
-
-fn service(buses: &[Driver], req: &[u8], resp: &mut [u8]) -> i64 {
-    let Some((request, body)) = parse(req) else { return E_INVAL as i64 };
-    let pid = CLIENT.with(Cell::get);
-    let Some(c) = bus_for(buses, pid) else { return E_INVAL as i64 };
-    let mut out = [0u8; IPC_PAYLOAD_MAX];
-    match request.op {
-        OP_TRANSFER => transfer::handle(c, pid, &request, body, &mut out),
-        OP_PROBE => probe::handle(c, pid, &request, body, &mut out),
-        OP_ACPI_HID => acpi_hid::handle(c, pid, &request, &mut out),
-        OP_REFUSE_HID => refuse_hid::handle(c, pid, &request, body, &mut out),
-        _ => {
-            let n = response(request.op, request.request_id, E_BAD_OP, &[], &mut out);
-            resp[..n].copy_from_slice(&out[..n]);
-            return n as i64;
-        }
-    }
-    let reply = take_reply().expect("the handler replied");
-    assert_eq!(reply.0, pid, "a reply went to another process");
-    resp[..reply.1.len()].copy_from_slice(&reply.1);
-    reply.1.len() as i64
-}
 
 fn pad() -> Shared<HidOverI2c> {
     Shared::new(HidOverI2c::new(PAD, touchpad::report_descriptor(), MAX_INPUT, 0x04F3, 0x3028))
@@ -114,8 +72,7 @@ fn one_controller() -> Laptop {
     let targets = [on(dev.device_id, PAD), on(dev.device_id, KEYS)];
     let found = Presence::HidDescriptor(HID_DESC_REG);
     let d = settled_at(0, &dev, GEMINI_LAKE_HZ, &targets[0], found, &targets).expect("bind");
-    let buses = vec![d];
-    let served = serve(move |req, resp| service(&buses, req, resp));
+    let served = served(vec![d]);
     Laptop { pad, keys, _served: served, _attached: attached }
 }
 
@@ -133,8 +90,7 @@ fn two_controllers() -> Laptop {
     let first = settled_at(0, &a, GEMINI_LAKE_HZ, &targets[0], found, &targets).expect("bind");
     let second =
         settled_at(SECOND, &b, GEMINI_LAKE_HZ, &targets[1], found, &targets).expect("bind");
-    let buses = vec![first, second];
-    let served = serve(move |req, resp| service(&buses, req, resp));
+    let served = served(vec![first, second]);
     Laptop { pad, keys, _served: served, _attached: attached }
 }
 

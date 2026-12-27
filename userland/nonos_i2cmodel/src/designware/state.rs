@@ -21,6 +21,7 @@ use std::collections::HashMap;
 use super::config::Config;
 use super::fifo::Fifo;
 use super::record::{RegEvent, Violation};
+use super::regs::LPSS_RESETS_RELEASED;
 use super::stall::Stall;
 use crate::bus::{Bus, Dir};
 
@@ -68,5 +69,12 @@ impl Designware {
             violations: Vec::new(),
             events: Vec::new(),
         }
+    }
+
+    /// A core with no LPSS wrapper around it, as an ACPI platform controller
+    /// such as AMD's AMDI0010 has: nothing holds it in reset, and its LPSS
+    /// private block is not there to write.
+    pub fn platform(config: Config, bus: Bus) -> Self {
+        Self { resets: LPSS_RESETS_RELEASED, ..Self::new(config, bus) }
     }
 }

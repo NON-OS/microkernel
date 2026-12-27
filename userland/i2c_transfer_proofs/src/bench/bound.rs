@@ -36,17 +36,23 @@ pub fn driver(clock_hz: u32, bound_addr: u8) -> Result<Driver, &'static str> {
 
 /// The same, run against the core attached at the window `base`.
 pub fn driver_at(base: u64, clock_hz: u32, bound_addr: u8) -> Result<Driver, &'static str> {
+    driver_of(base, &Found { clock_hz, ..controller() }, bound_addr)
+}
+
+/// The same for the controller `dev` as discovery listed it, a platform
+/// (ACPI) one among them, run against the core attached at `base`.
+pub fn driver_of(base: u64, dev: &Found, bound_addr: u8) -> Result<Driver, &'static str> {
     let regs = Regs::new(base, 0x1000);
     // Claimed, the controller's own record shows where its window is.
     let claimed = |_| Some(LPSS_PHYS);
-    let (setup, init) = brought_up(&Found { clock_hz, ..controller() }, claimed, regs, false)?;
+    let (setup, init) = brought_up(dev, claimed, regs, false)?;
     Ok(Driver {
-        device_id: controller().device_id,
-        pci_device: controller().pci_device,
+        device_id: dev.device_id,
+        pci_device: dev.pci_device,
         claim_epoch: 1,
         mmio_grant: 2,
         setup,
-        family: "Gemini Lake",
+        family: dev.family,
         comp_type: init.comp_type,
         comp_param: init.comp_param,
         tx_depth: init.tx_depth,
