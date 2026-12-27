@@ -114,7 +114,7 @@ fetch "https://www.sqlite.org/2025/sqlite-autoconf-$SQLITE.tar.gz" "$SQLITE_TAR"
 fetch "https://github.com/libffi/libffi/releases/download/v$LIBFFI/libffi-$LIBFFI.tar.gz" "$LIBFFI_TAR" "$LIBFFI_SHA"
 fetch "https://github.com/tukaani-project/xz/releases/download/v$XZ/xz-$XZ.tar.gz" "$XZ_TAR" "$XZ_SHA"
 fetch "https://sourceware.org/pub/bzip2/bzip2-$BZIP2.tar.gz" "$BZIP2_TAR" "$BZIP2_SHA"
-fetch "https://github.com/facebook/zstd/releases/download/v$ZSTD/zstd-$ZSTD.tar.gz" "$ZSTD_TAR" "$ZSTD_SHA"
+fetch "https://github.com/meta/zstd/releases/download/v$ZSTD/zstd-$ZSTD.tar.gz" "$ZSTD_TAR" "$ZSTD_SHA"
 
 SRC="$OUT/src/Python-$PY"
 # The source is unpacked and patched beside its place, then moved there whole
