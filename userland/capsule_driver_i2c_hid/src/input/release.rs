@@ -60,6 +60,14 @@ pub fn release_touch_click(state: &mut State) {
     state.gesture = TouchGesture::default();
 }
 
+/// A held key of a keyboard repeats from here: its reports come only on a
+/// change.
+pub fn key_tick(state: &mut State, now_ms: u64) {
+    if let Some(keys) = state.keys.as_mut() {
+        keys.tick(now_ms);
+    }
+}
+
 /// One serving pass: a touchpad click held with no touch report for
 /// SILENT_MS (state::quiet) is let go, and said once in plain words.
 pub fn pad_tick(state: &mut State, now_ms: u64) {

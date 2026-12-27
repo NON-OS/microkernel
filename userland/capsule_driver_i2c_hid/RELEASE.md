@@ -42,9 +42,9 @@ descriptor delivered to the input runtime without kernel-resident input policy.
 
 ## Explicit non-goals today
 
-This slice does not drive an I2C keyboard (it is released), post more than a
-the first finger of touchscreen, keyboard layout mapping, touch filtering beyond the gesture decoder, or focus
-routing. Suspend and resume (SET_POWER) are not here: they need a
+This slice does not set the Caps Lock light of an I2C keyboard (its keys are
+driven), post more than the first finger of a touchscreen, filter touch beyond
+the gesture decoder, or route focus. Suspend and resume (SET_POWER) are not here: they need a
 system-sleep path, in the kernel or a power capsule, to call this driver.
 
 ## Verification

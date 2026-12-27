@@ -14,18 +14,40 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+// The key code of the USB HID driver, compiled here, not copied, as the
+// Apple keyboard driver compiles it: an I2C keyboard's keys reach the input
+// ring as a USB one's do, with the same layouts, lock, codes and repeat.
+#[path = "../../../capsule_driver_usb_hid/src/hid/active.rs"]
+mod active;
 mod descriptor;
 mod input_len;
 pub(crate) mod input_mode;
 mod input_register;
+#[path = "../../../capsule_driver_usb_hid/src/hid/key_event.rs"]
+mod key_event;
+#[path = "../../../capsule_driver_usb_hid/src/hid/key_post.rs"]
+mod key_post;
+#[path = "../../../capsule_driver_usb_hid/src/hid/keyboard/mod.rs"]
+pub mod keyboard;
+#[path = "../../../capsule_driver_usb_hid/src/hid/keymap/mod.rs"]
+mod keymap;
+#[path = "../../../capsule_driver_usb_hid/src/hid/post_failures.rs"]
+pub mod post_failures;
+#[path = "../../../capsule_driver_usb_hid/src/hid/post_key.rs"]
+mod post_key;
+#[path = "../../../capsule_driver_usb_hid/src/hid/post_wire.rs"]
+mod post_wire;
 mod power;
 mod probe;
+#[path = "../../../capsule_driver_apple_hid/src/hid/report.rs"]
+pub mod report;
 mod report_desc;
 
 pub use descriptor::{valid_descriptor, HID_DESC_LEN};
 pub use input_len::input_len;
 pub use input_mode::{configure_reporting, Configured, I2cFeatures};
 pub use input_register::input_register;
+pub use nonos_hid_decode::usage_keycode;
 pub use power::{sleep, wake};
 pub use probe::probe_addr;
 pub use report_desc::{

@@ -40,12 +40,15 @@ pub fn configure(state: &mut State) -> Configured {
     c
 }
 
-/// The zero-length report the line rang for. What the pad held is let go
-/// at once, as a button-up too many is harmless and a click stuck down is
-/// not; the set-up is owed, within the bounds, until one takes or a touch
-/// report says the mode holds.
+/// The zero-length report the line rang for. What the device held is let
+/// go at once, its click and its keys, as a release too many is harmless
+/// and a click or key stuck down is not; the set-up is owed, within the
+/// bounds, until one takes or a touch report says the mode holds.
 pub fn reset_seen(state: &mut State) {
     release_held(state);
+    if let Some(keys) = state.keys.as_mut() {
+        keys.release_all();
+    }
     state.recover.owed = true;
     set_up_owed(state);
 }

@@ -15,14 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One poll of the pad: a frame read, a verbatim repeat skipped, then the
-//! report decoded as touch, as the mouse the descriptor names, or as a boot
-//! mouse, and posted.
+//! report decoded as keys, as touch, as the mouse the descriptor names, or
+//! as a boot mouse, and posted.
 
 use super::multitouch::multitouch;
 use super::pointer::{act, note, pointer};
 use super::read_frame::read_frame;
 use super::repeat::skip_repeat;
 use super::report::{report_of, Report};
+use crate::keys::Fed;
 use crate::state::{LastRead, State};
 
 /// Read the pad once and post what its report says. True when a fresh
@@ -52,8 +53,16 @@ fn deliver(state: &mut State, frame: &[u8], n: usize) -> bool {
         (LastRead::Report, Report::Torn) => return ended(state, true),
         _ => return ended(state, false),
     };
-    // Any report but the driven collections' (a keyboard's keys, a
-    // vendor's data) is dropped unread: nothing of it is kept.
+    // A report of the keys goes to them, and no further: the keyboard
+    // state posts its keys, under the layout and lock of every keyboard.
+    if let Some(keys) = state.keys.as_mut() {
+        match keys.feed(report) {
+            Fed::Taken | Fed::Refused => return ended(state, true),
+            Fed::NotOurs => {}
+        }
+    }
+    // Any report but the driven collections' (a vendor's data) is dropped
+    // unread: nothing of it is kept.
     let seen = match state.mt.serves() {
         true => multitouch(state, report),
         false => pointer(state, report),

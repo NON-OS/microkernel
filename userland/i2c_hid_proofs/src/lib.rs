@@ -30,6 +30,10 @@
 
 extern crate alloc;
 
+/// The report descriptor walk the shared key files name.
+mod descriptors {
+    pub use nonos_hid_decode::report;
+}
 #[path = "../../capsule_driver_i2c_hid/src/diag.rs"]
 pub mod diag;
 /// What the serving loop does between two waits on its inbox: the pace of
@@ -42,6 +46,9 @@ pub mod hid;
 pub mod i2c_client;
 #[path = "../../capsule_driver_i2c_hid/src/input/mod.rs"]
 pub mod input;
+/// The keys a descriptor declares, read by the Apple keyboard driver's code.
+#[path = "../../capsule_driver_apple_hid/src/interface.rs"]
+pub mod keys;
 /// The request wire the server loop reads with: the header decode every frame
 /// passes before dispatch, and the reply encoder a refusal is answered with.
 #[path = "../../capsule_driver_i2c_hid/src/protocol/mod.rs"]

@@ -25,6 +25,7 @@ use super::{FrameRepeat, LastRead, PadQuiet};
 use crate::drive::{Doorbell, Pace, Recover};
 use crate::hid::{MouseLayout, Multitouch, TouchLayout};
 use crate::input::{DropRun, TouchGesture};
+use crate::keys::Interface;
 
 pub struct State {
     pub i2c_port: u32,
@@ -59,6 +60,9 @@ pub struct State {
     /// has no precision touchpad collection).
     pub mouse_layout: MouseLayout,
     pub gesture: TouchGesture,
+    /// The keys the descriptor declares, with their held keys, lock and
+    /// repeat: an I2C keyboard, or the keys of a combined device.
+    pub keys: Option<Interface>,
     /// When the gesture's click is let go for touch reports gone silent.
     pub pad_quiet: PadQuiet,
     /// The pad's interrupt line, where the controller senses one.

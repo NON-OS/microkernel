@@ -2678,7 +2678,7 @@
   "service_endpoint": "service:4232:driver.i2c_hid0",
   "reply_endpoint": "reply:4233:endpoint.4294967319",
   "instance_endpoints": "",
-  "ipc_peers": "driver.i2c_pci0 net.dns net.sockets power vfs_pool",
+  "ipc_peers": "driver.i2c_pci0 net.dns net.sockets policy power vfs_pool",
   "required_caps": "0x200018",
   "optional_caps": "0x100",
   "caps_ceiling": "0x200118",

@@ -48,6 +48,7 @@ impl State {
             touch_layout: TouchLayout::default(),
             mt: Multitouch::default(),
             mouse_layout: MouseLayout::default(),
+            keys: None,
             gesture: TouchGesture::default(),
             pad_quiet: PadQuiet::default(),
             doorbell: Doorbell::default(),

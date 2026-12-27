@@ -14,42 +14,156 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A HID-over-I2C device that is neither touchpad nor mouse where the pad
-//! was looked for: an I2C keyboard. Its descriptor says what it is, so it is
-//! left asleep, and no report of it is ever read as pointer input.
+//! An I2C keyboard where a pad was looked for: its descriptor says what it
+//! is, and it is driven through the code every keyboard here shares. Its
+//! keys are posted under the layout the store holds and the Caps Lock it
+//! toggled, a held key repeats, a reset lets go of what it held, and no
+//! report of it is ever read as pointer input.
 
 use nonos_i2cmodel::{Command, HidOverI2c};
-use nonos_libc::take_events;
+use nonos_libc::{take_events, InputEvent, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP};
+use nonos_policy_client::choose_layout;
 
 use super::descs::{CTRL_A, KEYBOARD};
-use super::fixture::{rig_with, HID_DESC_REG, PAD};
+use super::fixture::{of_kind, rig_with, HID_DESC_REG, PAD};
+use super::wired::wired;
+use crate::drive::pass;
 use crate::input::poll;
 use crate::setup;
+use crate::state::State;
+
+const UP: [u8; 9] = [1, 0, 0, 0, 0, 0, 0, 0, 0];
+
+fn key(usage: u8) -> [u8; 9] {
+    [1, 0, 0, usage, 0, 0, 0, 0, 0]
+}
 
 fn keyboard() -> HidOverI2c {
     HidOverI2c::new(PAD, KEYBOARD.to_vec(), 2 + CTRL_A.len() as u16, 0x04F3, 0x0001)
 }
 
-#[test]
-fn a_keyboards_ctrl_and_keys_never_click_or_move_the_pointer() {
+fn bound() -> (super::fixture::Rig, State) {
+    choose_layout(None);
     let r = rig_with(keyboard(), Some((PAD, HID_DESC_REG)));
-    let mut state = setup::run().expect("setup");
+    let state = setup::run().expect("setup");
     take_events();
+    (r, state)
+}
+
+fn downs(events: &[InputEvent]) -> Vec<u32> {
+    of_kind(events, INPUT_KIND_KEY_DOWN).iter().map(|e| e.code).collect()
+}
+
+fn not_keys(events: &[InputEvent]) -> Vec<InputEvent> {
+    let keys = [INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP];
+    events.iter().copied().filter(|e| !keys.contains(&e.kind)).collect()
+}
+
+#[test]
+fn a_keyboard_is_bound_awake_and_its_keys_are_posted() {
+    let (r, mut state) = bound();
+    assert!(state.found() && state.keys.is_some(), "the keyboard was not driven");
+    let cmds = r.pad.lock().take_commands();
+    assert!(!cmds.contains(&Command::SetPower { sleep: true }), "put to sleep: {cmds:?}");
+    for report in [key(0x04), UP] {
+        r.pad.lock().push_input(&report);
+        poll(&mut state);
+    }
+    let events = take_events();
+    assert_eq!(downs(&events), [u32::from(b'a')]);
+    assert_eq!(of_kind(&events, INPUT_KIND_KEY_UP).len(), 1, "the A never came up");
+}
+
+#[test]
+fn a_keyboards_keys_never_click_or_move_the_pointer() {
+    let (r, mut state) = bound();
     for _ in 0..4 {
         r.pad.lock().push_input(&CTRL_A);
         poll(&mut state);
     }
+    r.pad.lock().push_input(&UP);
+    poll(&mut state);
     let events = take_events();
-    assert!(events.is_empty(), "a keyboard report was posted as {events:?}");
+    assert!(!downs(&events).is_empty(), "Ctrl+A posted no key");
+    assert!(not_keys(&events).is_empty(), "a key report was posted as {events:?}");
 }
 
 #[test]
-fn a_keyboard_is_released_asleep_and_left_unbound() {
-    let r = rig_with(keyboard(), Some((PAD, HID_DESC_REG)));
-    let state = setup::run().expect("setup");
-    assert!(!state.found(), "a keyboard was bound as the touchpad");
-    let cmds = r.pad.lock().take_commands();
-    let reset = cmds.iter().position(|c| *c == Command::Reset).expect("woken to be read");
-    let sleep = cmds.iter().rposition(|c| *c == Command::SetPower { sleep: true });
-    assert!(sleep.is_some_and(|s| s > reset), "the keyboard was left awake: {cmds:?}");
+fn the_keys_follow_the_layout_the_store_holds() {
+    let (r, mut state) = bound();
+    choose_layout(Some(3));
+    for report in [key(0x1C), UP] {
+        r.pad.lock().push_input(&report);
+        poll(&mut state);
+    }
+    assert_eq!(downs(&take_events()), [u32::from(b'z')], "German puts Z where Y is");
+    choose_layout(None);
+}
+
+#[test]
+fn caps_lock_on_the_i2c_keyboard_turns_letters_up() {
+    let (r, mut state) = bound();
+    for report in [key(0x39), UP, key(0x04), UP] {
+        r.pad.lock().push_input(&report);
+        poll(&mut state);
+    }
+    assert_eq!(downs(&take_events()).last(), Some(&u32::from(b'A')));
+}
+
+#[test]
+fn a_held_key_repeats_though_the_keyboard_says_it_once() {
+    let (r, mut state) = bound();
+    r.pad.lock().push_input(&key(0x04));
+    pass(&mut state, 1_000);
+    (1..200).for_each(|t| pass(&mut state, 1_000 + t * 10));
+    assert!(downs(&take_events()).len() > 2, "the held A did not repeat");
+}
+
+#[test]
+fn a_reset_of_the_keyboard_lets_go_of_the_key_it_held() {
+    choose_layout(None);
+    let w = wired(keyboard());
+    let mut s = setup::run().expect("setup");
+    w.pad.lock().push_input(&key(0x04));
+    pass(&mut s, 1_000);
+    take_events();
+    w.held.set(true);
+    pass(&mut s, 1_020);
+    w.held.set(false);
+    assert_eq!(of_kind(&take_events(), INPUT_KIND_KEY_UP).len(), 1, "the A stayed down");
+}
+
+#[test]
+fn a_short_or_foreign_key_report_posts_nothing() {
+    let (r, mut state) = bound();
+    for report in [&[1u8, 0, 0][..], &[9, 0, 0, 4, 0, 0, 0, 0, 0], &[]] {
+        r.pad.lock().push_input(report);
+        poll(&mut state);
+    }
+    assert!(take_events().is_empty(), "a report too short or of another id was posted");
+}
+
+/// Hostile descriptors and reports through the keys path: whatever the
+/// device sends, nothing panics, and a report posts at most what one
+/// report of six keys and eight modifiers can say.
+#[test]
+fn hostile_descriptors_and_reports_through_the_keys_path_stay_bounded() {
+    use super::hostile_gen::hostile_descriptor;
+    use super::rng::Rng;
+    use crate::keys::Interface;
+    let mut rng = Rng::seeded(0x6b65_7973);
+    let mut driven = 0;
+    for _ in 0..3_000 {
+        let desc = hostile_descriptor(&mut rng);
+        let Some(mut keys) = Interface::new(&desc) else { continue };
+        driven += 1;
+        for _ in 0..8 {
+            let len = rng.below(80);
+            let _ = keys.feed(&rng.bytes(len));
+            assert!(take_events().len() <= 2 * (6 + 8), "one report posted past its fields");
+        }
+        keys.release_all();
+        take_events();
+    }
+    assert!(driven > 0, "no hostile descriptor reached the keys path");
 }

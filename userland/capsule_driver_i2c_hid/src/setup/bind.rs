@@ -15,21 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The device found bound: woken, its report descriptor read, and driven when
-//! it is a touch pad, a touch screen or a relative mouse; put back to sleep
-//! and released otherwise.
+//! it is a touch pad, a touch screen, a relative mouse or a keyboard; put
+//! back to sleep and released otherwise.
 
 use super::report_desc::read_report_descriptor;
 use super::say::{say, say_retrying};
 use crate::drive::configure;
 use crate::hid::{input_len, input_register, parse_mouse_layout, parse_report_descriptor};
 use crate::hid::{sleep, wake, Multitouch, Surface, HID_DESC_LEN};
+use crate::keys::Interface;
 use crate::state::State;
 
 /// Bind the device whose HID descriptor was just read at `addr`: wake it,
 /// read its report descriptor, and drive it when that declares a touch pad,
-/// a touch screen or a relative mouse. Anything else (an I2C keyboard, a
-/// sensor hub) is put back to sleep and released: its reports are never
-/// read as pointer input, and the driver leaves.
+/// a touch screen, a relative mouse or keys. Anything else (a sensor hub)
+/// is put back to sleep and released: its reports are never read as input,
+/// and the driver leaves.
 pub(super) fn bind(state: &mut State, addr: u8) {
     state.addr = addr;
     state.input_register = input_register(&state.descriptor);
@@ -46,15 +47,25 @@ pub(super) fn bind(state: &mut State, addr: u8) {
     state.touch_layout = parse_report_descriptor(&report_desc);
     state.mouse_layout = parse_mouse_layout(&report_desc);
     state.mt = Multitouch::new(&report_desc);
+    state.keys = Interface::new(&report_desc);
     let touchpad = state.touch_layout.is_absolute_touch();
     let screen = state.mt.surface == Surface::Screen && state.mt.serves();
-    if !touchpad && !screen && !state.mouse_layout.is_relative_mouse() {
+    let pointer = touchpad || screen || state.mouse_layout.is_relative_mouse();
+    if !pointer && state.keys.is_none() {
         let _ = sleep(state.i2c_port, addr, &state.descriptor);
-        say("driver.i2c_hid: the HID-over-I2C device found is no touchpad, touchscreen or mouse (a keyboard or a sensor hub); left asleep, not driven\n");
+        say("driver.i2c_hid: the HID-over-I2C device found is no touchpad, touchscreen, mouse or keyboard (a sensor hub); left asleep, not driven\n");
         state.done = true;
         return;
     }
     state.descriptor_len = HID_DESC_LEN;
+    if !pointer {
+        // A keyboard has no input mode to set: its reports come as they are.
+        let reset = if state.woke { "reset acknowledged" } else { "no reset report" };
+        crate::diag::line(alloc::format!(
+            "driver.i2c_hid: bound at {addr:#04x}, read as a keyboard; {reset}\n"
+        ));
+        return;
+    }
     // Input mode = touchpad (the only collection PTP-class pads generate
     // reports on), surface and button switches on, read-modify-write per
     // feature report, so a pad left muted or mode-switched by a previous
