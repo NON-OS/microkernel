@@ -49,7 +49,8 @@ from nonos_mirror_relay import content as local, image as images, pins as pinnin
 
 LOCK = pathlib.Path(__file__).resolve().parent.parent / "userland/capsule_market/linux-catalogue.lock.json"
 
-HOSTS = {"dl-cdn.alpinelinux.org", "geo.mirror.pkgbuild.com", "www.blackarch.org", "deb.debian.org", "kali.download"}
+HOSTS = {"dl-cdn.alpinelinux.org", "geo.mirror.pkgbuild.com", "www.blackarch.org", "deb.debian.org", "kali.download",
+         "old.kali.org"}
 
 
 def fetcher(ca):

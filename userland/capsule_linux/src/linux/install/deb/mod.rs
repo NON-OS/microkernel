@@ -27,6 +27,7 @@ pub(in crate::linux::install) mod merged_usr;
 mod needs;
 mod packages;
 mod pinned;
+mod pools;
 mod release;
 mod release_date;
 mod run;

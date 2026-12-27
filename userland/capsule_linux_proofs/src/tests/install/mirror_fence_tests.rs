@@ -43,7 +43,8 @@ fn alpine_s_mirror_is_set_by_no_build() {
 
 #[test]
 fn another_mirror_on_the_local_network_needs_dev_mirror() {
-    for var in ["NONOS_DEB_MIRROR", "NONOS_PACMAN_MIRROR", "NONOS_PACKAGE_MIRROR"] {
+    for var in ["NONOS_DEB_MIRROR", "NONOS_DEB_KEPT", "NONOS_PACMAN_MIRROR", "NONOS_PACKAGE_MIRROR"]
+    {
         for at in ["10.0.2.2:8080", "192.168.1.5", "172.16.0.1:80", "169.254.1.1:80"] {
             assert!(refused(only(var, at), false).is_some(), "{var}={at}");
             assert_eq!(refused(only(var, at), true), None, "{var}={at}");

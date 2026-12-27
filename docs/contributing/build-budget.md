@@ -74,7 +74,7 @@ clean phase starts empty. An old store files are read-only:
 
 Every capsule is a nix derivation of its own (`tools/nix/capsules.nix`), and
 each one compiles `core` and `alloc` (and `std`, for some) with `-Zbuild-std`
-([capsules.nix](../../tools/nix/capsules.nix#L270 "build-std")), sharing nothing with the others.
+([capsules.nix](../../tools/nix/capsules.nix#L274 "build-std")), sharing nothing with the others.
 
 ## One standard library per profile
 

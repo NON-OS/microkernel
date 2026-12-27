@@ -21,8 +21,10 @@
 //! the kernel's own mapping, the personality's split and its reading of the
 //! name, and the path a mirror serves the content at. A source recipe's
 //! glibc program is listed as `linux.kali.nonos-<tool>`: Debian's family,
-//! and the Debian packages its content pins (debs.rs).
+//! and the Debian packages its content pins (debs.rs), from the archive
+//! that keeps them (pools.rs).
 
 mod debs;
 mod name;
+mod pools;
 mod seal;

@@ -30,7 +30,7 @@ mod mirror_fence;
 #[path = "src/linux/net/route.rs"]
 mod route;
 
-const SETTINGS: [&str; 11] = [
+const SETTINGS: [&str; 12] = [
     // Refused in every build: Alpine's mirror is compiled in (install/mirror.rs).
     "NONOS_ALPINE_MIRROR",
     "NONOS_PACMAN_MIRROR",
@@ -42,6 +42,7 @@ const SETTINGS: [&str; 11] = [
     "NONOS_DEB_ROOT",
     "NONOS_DEB_SUITE",
     "NONOS_DEB_COMPONENTS",
+    "NONOS_DEB_KEPT",
     // The NONOS package mirror in-tree tools install from (install/tools.rs).
     "NONOS_PACKAGE_MIRROR",
 ];

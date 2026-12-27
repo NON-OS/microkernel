@@ -24,8 +24,13 @@
 use super::route::is_local;
 
 /// The mirror settings whose host part could name a local address.
-pub const MIRRORS: [&str; 4] =
-    ["NONOS_ALPINE_MIRROR", "NONOS_DEB_MIRROR", "NONOS_PACMAN_MIRROR", "NONOS_PACKAGE_MIRROR"];
+pub const MIRRORS: [&str; 5] = [
+    "NONOS_ALPINE_MIRROR",
+    "NONOS_DEB_MIRROR",
+    "NONOS_DEB_KEPT",
+    "NONOS_PACMAN_MIRROR",
+    "NONOS_PACKAGE_MIRROR",
+];
 
 /// Why a build with these settings is refused, or None. `get` reads a
 /// setting; `dev` is whether the build has the dev-mirror feature.

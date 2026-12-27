@@ -15,15 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A NONOS-mirror program's Debian runtime: the packages its content pins
-//! (pinned.rs), each fetched from the Debian mirror by its pool file, held
-//! to its pinned SHA-256 and placed as a package of its own, before the
-//! program itself is placed. No index is read: the pins are already the
-//! market's. Content with no pins installs as before. Pins in a family
-//! other than Debian are refused, since a glibc program has no loader there.
+//! (pinned.rs), each fetched by its pool file from the dated archive that
+//! keeps it, else from the Debian mirror (pools.rs), held to its pinned
+//! SHA-256 and placed as a package of its own, before the program itself
+//! is placed. No index is read: the pins are already the market's. Content
+//! with no pins installs as before. Pins in a family other than Debian are
+//! refused, since a glibc program has no loader there.
+
+use alloc::vec::Vec;
 
 use super::fetch::fetch;
 use super::pinned::{needs_path, pinned};
-use super::source::source;
+use super::source::{kept, source};
 use crate::linux::file::family::{chosen, Family};
 use crate::linux::install::auth::Verified;
 use crate::linux::install::place::all::unpack;
@@ -56,8 +59,10 @@ pub fn install_needs(content: &Verified, tool: &str) -> Result<(), Why> {
     };
     super::super::http::reachable(src.at())?;
     super::merged_usr::lay_out()?;
+    let kept = kept();
+    let pools: Vec<_> = kept.iter().chain([&src]).collect();
     for rec in &needs {
-        let Some(files) = fetch(&src, rec, None) else {
+        let Some(files) = fetch(&pools, rec, None) else {
             return Err(Why::PACKAGE);
         };
         unpack(&files, &rec.name, false, true)?;
