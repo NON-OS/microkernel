@@ -1,6 +1,7 @@
-# Every route on the wire, for the one test image (make test-image; no
-# nonos-capsule-* feature is needed): the boot captured from power-on, every
-# frame the guest sends judged afterwards. Its row in
+# Every route on the wire, for the one test image (make test-image, with
+# the clock client, nonos-capsule-net-ntp, whose skip line the row reads):
+# the boot captured from power-on, every frame the guest sends judged
+# afterwards. Its row in
 # tools/nonos_test_image/rows.toml gives the machine the capture and an
 # IOMMU, without which virtio_net is never brought up; by hand,
 #   tools/nonos-drive --image IMG --out OUT \
