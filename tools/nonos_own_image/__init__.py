@@ -68,6 +68,26 @@ def with_smp(features, smp):
     return list(features) + ([SMP] if smp and SMP not in features else [])
 
 
+# Features of Cargo.toml no kernel for NONOS builds with, and why.
+HOST_ONLY = {"std": "builds the kernel for the tests of the host, not for NONOS (Cargo.toml)"}
+NOT_IN_IMAGE = re.compile(r"^CAPSULE_NOT_IN_IMAGE\s*:=\s*1\s*$", re.M)
+FEATURE = re.compile(r"^CAPSULE_FEATURE\s*:=\s*(\S+)\s*$", re.M)
+
+
+def outside(root, features):
+    """The features a kernel for NONOS cannot be built with though no guard
+    says so: one for the host alone, and one whose capsule its Capsule.mk
+    keeps out of every image, so nothing builds what the kernel would embed."""
+    kept_out = {}
+    for mk in sorted(Path(root, "userland").glob("*/Capsule.mk")):
+        text = mk.read_text(encoding="utf-8", errors="replace")
+        name = FEATURE.search(text)
+        if name and NOT_IN_IMAGE.search(text):
+            kept_out[name.group(1)] = mk.relative_to(root).as_posix()
+    return ([f"refused: {f} {HOST_ONLY[f]}" for f in features if f in HOST_ONLY]
+            + [f"refused: {f} names a capsule no image carries ({kept_out[f]})" for f in features if f in kept_out])
+
+
 def check(root, cfg, smp=True, found=None):
     """The lines that refuse a build of `cfg`; [] when it can be built."""
     features = with_smp(asked(cfg), smp)
@@ -77,7 +97,7 @@ def check(root, cfg, smp=True, found=None):
         return lines
     found = guards.sites(root) if found is None else found
     on = guards.closure(root, features)
-    return [f"refused: {s.message} ({s.file}:{s.line})" for s in guards.refusals(found, on)]
+    return outside(root, features) + [f"refused: {s.message} ({s.file}:{s.line})" for s in guards.refusals(found, on)]
 
 
 def sha256(path):

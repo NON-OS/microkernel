@@ -256,5 +256,23 @@
   "file": "mk/20-build.mk",
   "old": "nonos_with_ceiling = env NONOS_IMAGE_CEILING=$(abspath $(IMAGE_CEILING))",
   "new": "nonos_with_ceiling = env"
+ },
+ {
+  "name": "host-feature-built",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "HOST_ONLY = {\"std\": ",
+  "new": "HOST_ONLY = {\"std-off\": "
+ },
+ {
+  "name": "kept-out-capsule-built",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "        if name and NOT_IN_IMAGE.search(text):",
+  "new": "        if False:"
+ },
+ {
+  "name": "any-capsule-kept-out",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "        if name and NOT_IN_IMAGE.search(text):",
+  "new": "        if name:"
  }
 ]
