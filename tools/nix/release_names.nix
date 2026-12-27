@@ -94,19 +94,37 @@ let
       ${f.test} || { echo "development ${slug} lacks ${f.what}: the search finds nothing" >&2; exit 1; }
     '') (map (name: { test = holds name "${capsules.bySlugDev.${slug}}/*"; what = name; }) stdNames
       ++ [ { test = holdsStdKey "${capsules.bySlugDev.${slug}}/*"; what = "the std root's key"; } ]);
+  # Every search a release capsule is held to, over the capsules given.
+  releaseScan = entries: ''
+    ${lib.concatMapStrings (n: absent (holds n) n entries) names}
+    ${absent holdsPin "the throwaway root's pin" entries}
+    ${lib.concatMapStrings (n: absent (holds n) n entries) walletNames}
+    ${lib.concatMapStrings (n: absent (holds n) n entries) (olderPool ++ landers)}
+    ${lib.concatMapStrings (n: absent (holds n) n entries) stdNames}
+    ${absent holdsStdKey "the std throwaway root's key" entries}
+  '';
+  # A capsule copied out of an upstream suite (target/upstream-*) is each a
+  # long build of its own, the clang of cc-test alone near two hours. Searched
+  # in one check, they all landed on one runner; each gets a check of its own,
+  # release-names-<slug>, so the shards of CI build them side by side. The
+  # searches are the same, and every catalogue capsule is in exactly one check.
+  fromUpstream = e: builtins.match "target/upstream-[^/]+/.*" e.prebuilt != null;
+  apart = builtins.filter fromUpstream capsules.catalogue;
+  together = builtins.filter (e: !fromUpstream e) capsules.catalogue;
 in
-pkgs.runCommand "release-names" { } ''
-  ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) names}
-  ${absent holdsPin "the throwaway root's pin" capsules.catalogue}
-  ${lib.concatMapStrings (n: absent (holds n) n twins) twinNames}
-  ${lib.concatMapStrings present carriers}
-  ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) walletNames}
-  ${lib.concatMapStrings (presentNames walletNames) walletCarriers}
-  ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) (olderPool ++ landers)}
-  ${lib.concatMapStrings (presentNames olderPool) olderPoolCarriers}
-  ${lib.concatMapStrings (presentNames landers) landerCarriers}
-  ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) stdNames}
-  ${absent holdsStdKey "the std throwaway root's key" capsules.catalogue}
-  ${lib.concatMapStrings presentStd stdTwins}
+{
+  release-names = pkgs.runCommand "release-names" { } ''
+    ${releaseScan together}
+    ${lib.concatMapStrings (n: absent (holds n) n twins) twinNames}
+    ${lib.concatMapStrings present carriers}
+    ${lib.concatMapStrings (presentNames walletNames) walletCarriers}
+    ${lib.concatMapStrings (presentNames olderPool) olderPoolCarriers}
+    ${lib.concatMapStrings (presentNames landers) landerCarriers}
+    ${lib.concatMapStrings presentStd stdTwins}
+    touch $out
+  '';
+}
+// lib.listToAttrs (map (e: lib.nameValuePair "release-names-${e.slug}" (pkgs.runCommand "release-names-${e.slug}" { } ''
+  ${releaseScan [ e ]}
   touch $out
-''
+'')) apart)
