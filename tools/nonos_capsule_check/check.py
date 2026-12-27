@@ -16,7 +16,9 @@
 
 """Which capsules a unit reaches, the cargo check of one, and what its
 output says: passed, failed, or unchecked for an input only the image
-build makes (a file it embeds, a variable the build sets), named."""
+build makes (a file it embeds, a variable the build sets), named. A capsule
+whose build script wants a variable only for a release build is checked
+again in the debug profile, and said so."""
 
 import json
 import os
@@ -45,6 +47,8 @@ NOT_SET = re.compile(r"\b([A-Z][A-Z0-9_]{2,}) is not set\b")
 # lays into a toolchain's source (the dev shell's has it); a capsule that
 # builds std needs it.
 PAL = Path("lib/rustlib/src/rust/library/std/src/sys/pal/nonos")
+# What a capsule passed in the debug profile is said to be.
+DEBUG = "checked in the debug profile"
 
 
 def capsules(root):
@@ -74,9 +78,10 @@ def reached(root, entries, paths):
     return out
 
 
-def command(root, e):
-    """The cargo check of entry `e`, with the flags the flake builds it with."""
-    cmd = ["cargo", "check", "--release", "--quiet", "--message-format=short",
+def command(root, e, release=True):
+    """The cargo check of entry `e`, with the flags the flake builds it with;
+    in the debug profile when not `release`."""
+    cmd = ["cargo", "check", *(["--release"] if release else []), "--quiet", "--message-format=short",
            "--target", str(Path(root) / "userland" / f"{TARGET}.json"), f"-Zbuild-std={e['build_std']}"]
     if e["build_std_features"]:
         cmd.append(f"-Zbuild-std-features={e['build_std_features']}")
@@ -85,8 +90,12 @@ def command(root, e):
     return cmd
 
 
-def environment(target_dir):
+def environment(target_dir, release=True):
     env = dict(os.environ)
+    if not release:
+        # A flake lane counts as shipping in any profile (nonos_linux_policy's
+        # guard.rs), so the debug check is a plain dev build.
+        env.pop("NONOS_IN_FLAKE", None)
     env["CARGO_TARGET_DIR"] = str(target_dir)
     env["CARGO_INCREMENTAL"] = "0"
     # The backend the flake pins (tools/nix/capsules.nix), so a check reads
@@ -125,3 +134,12 @@ def verdict(rc, output):
     if missing:
         return "unchecked", ", ".join(sorted(set(missing)))
     return "failed", output.strip()[-600:] or f"cargo exited {rc}"
+
+
+def release_only(rc, output):
+    """Whether the check stopped only at build scripts that want a variable
+    of the image build, as nonos_linux_policy does for a release build alone,
+    so the debug profile may still compile the capsule."""
+    errors = [line for line in output.splitlines()
+              if (line.startswith("error") or ": error" in line) and not SUMMARY.match(line)]
+    return verdict(rc, output)[0] == "unchecked" and all(BUILD_SCRIPT.match(line) for line in errors)
