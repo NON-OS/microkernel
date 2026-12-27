@@ -1,0 +1,74 @@
+[
+  {
+    "name": "a-failed-line-is-not-seen",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "if let Some(s) = steps.iter().find(|s| s.state == State::Failed) {",
+    "new": "if let Some(s) = steps.iter().find(|s| s.state == State::NotChecked) {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "a-missing-line-passes",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "if steps.len() < wanted {",
+    "new": "if steps.len() + 1 < wanted {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "unsettled-lines-pass",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "match steps.iter().find(|s| !s.proven()) {",
+    "new": "match steps.iter().find(|s| s.state == State::Failed) {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "development-answers-from-the-lines",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "(_, Keys::Development) => {",
+    "new": "(State::NotCovered, Keys::Development) => {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "any-keys-answer-released",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "(State::Proven, Keys::Release) => {",
+    "new": "(State::Proven, _) => {",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "open-memory-is-only-unproven",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "State::Failed => (\"Yes, memory is open\", because(on)),",
+    "new": "State::Failed => (\"Not proven\", because(on)),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "admitted-forgets-the-programs",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "pub const ADMITTED_LINES: [Item; 2] = [Item::Programs, Item::Authority];",
+    "new": "pub const ADMITTED_LINES: [Item; 2] = [Item::Authority, Item::Authority];",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "outside-forgets-the-memory",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "pub const OUTSIDE_LINES: [Item; 2] = [Item::Memory, Item::Kept];",
+    "new": "pub const OUTSIDE_LINES: [Item; 2] = [Item::Kept, Item::Kept];",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  },
+  {
+    "name": "a-failed-answer-hides-its-line",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
+    "old": "Some(s) => format!(\"{}: {}\", capital(spoken(s)), s.reason),",
+    "new": "Some(s) => format!(\"{}.\", capital(spoken(s))),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "answers_tests"
+  }
+]

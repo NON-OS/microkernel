@@ -15,6 +15,8 @@ pub mod tpm;
 mod proofs;
 
 #[cfg(test)]
+mod answers_tests;
+#[cfg(test)]
 mod boots;
 #[cfg(test)]
 mod census_tests;

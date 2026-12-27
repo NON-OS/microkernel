@@ -39,6 +39,26 @@ fn the_board_draws_in_a_window_and_enlarged_on_every_size() {
     }
 }
 
+/// The three answers over the board, for a released boot, a development
+/// image and a boot that failed, at the window the app opens at.
+#[test]
+fn the_three_answers_draw_for_each_kind_of_boot() {
+    let _alone = super::frame::alone();
+    let boots: [(&str, fn()); 3] = [
+        ("released", scenes::verified),
+        ("development", scenes::development),
+        ("failed", scenes::refused),
+    ];
+    for (name, scene) in boots {
+        for (w, h) in [(1280, 800), (2560, 1600)] {
+            scene();
+            let mut app = opened(w, h);
+            let shot = shoot(&mut app, w, h);
+            save(&format!("proofs-answers-{name}-{w}x{h}"), &shot.pixels, shot.at.width);
+        }
+    }
+}
+
 #[test]
 fn every_kind_of_boot_and_every_page_draws() {
     let _alone = super::frame::alone();

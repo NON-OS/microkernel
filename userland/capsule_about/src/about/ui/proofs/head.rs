@@ -20,13 +20,17 @@
 use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::theme::{roles, Opaque};
+use nonos_toolkit::widgets::text::left;
 use nonos_toolkit::widgets::Rect;
 
 use super::filled;
 use super::ink;
-use super::sizes::Sizes;
+use super::row::mark;
+use super::sizes::{wide, Sizes};
 use super::type_::{fitting, prose, prose_height, title, title_height};
+use crate::about::data::proofs::judge::answers::{answers, Answer};
 use crate::about::data::proofs::judge::state::State;
 use crate::about::data::proofs::judge::step::Item;
 use crate::about::data::proofs::judge::verdict::Tone;
@@ -97,10 +101,53 @@ fn words_height(h: &Head, w: u32, pane: &Rect, s: &Sizes) -> u32 {
         + prose_height(&h.second, w, set)
 }
 
+/// The three answers, on the board alone: one line each under the words.
+fn asked(p: &Proofs) -> Option<[Answer; 3]> {
+    p.board.as_ref().filter(|_| p.view == View::Board).map(answers)
+}
+
+/// Where a question starts and how wide it may run: after the widest word,
+/// to the right edge of the page, wrapped rather than cut.
+fn question_at(all: &[Answer; 3], pane: &Rect, s: &Sizes) -> (u32, u32) {
+    let word_w = all.iter().map(|a| wide(a.word, s.label)).max().unwrap_or(0) + s.gap;
+    let at = s.mark + s.gap + word_w;
+    (at, pane.w.saturating_sub(s.pad * 2 + at).max(1))
+}
+
+/// The height of one answer: its question's lines and half a line under.
+fn answer_h(a: &Answer, w: u32, s: &Sizes) -> u32 {
+    let step = line_height(s.label).max(1) as u32;
+    prose_height(a.question, w, (s.label, step)).max(step) + step / 2
+}
+
+fn answers_height(p: &Proofs, pane: &Rect, s: &Sizes) -> u32 {
+    asked(p).map_or(0, |all| {
+        let (_, w) = question_at(&all, pane, s);
+        s.gap + all.iter().map(|a| answer_h(a, w, s)).sum::<u32>()
+    })
+}
+
+/// Each answer: its mark, its word in the ink of its state, its question.
+fn paint_answers(fb: &mut PaintBuffer, p: &Proofs, pane: &Rect, y: i32, s: &Sizes) {
+    let Some(all) = asked(p) else { return };
+    let r = roles();
+    let (at, w) = question_at(&all, pane, s);
+    let step = line_height(s.label).max(1) as u32;
+    let x = pane.x + s.pad;
+    let mut y = y + s.gap as i32;
+    for a in all.iter() {
+        let square = y + step.saturating_sub(s.mark) as i32 / 2;
+        mark(fb, (x, square), a.state, (ink::of(a.state), r.bg), s);
+        left(fb, x + s.mark + s.gap, y, a.word, ink::of(a.state), s.label);
+        prose(fb, (x + at, y, w), a.question, r.text, (s.label, step));
+        y += answer_h(a, w, s) as i32;
+    }
+}
+
 pub fn height(p: &Proofs, pane: &Rect, s: &Sizes) -> u32 {
     let words = words_height(&head(p, pane, s), column(p, pane, s).1, pane, s);
     let sign = if signed(p, pane, s) { s.sign_h } else { 0 };
-    s.top + words.max(sign) + s.gap
+    s.top + words.max(sign) + answers_height(p, pane, s) + s.gap
 }
 
 pub fn paint(fb: &mut PaintBuffer, p: &Proofs, pane: &Rect, s: &Sizes) {
@@ -117,4 +164,8 @@ pub fn paint(fb: &mut PaintBuffer, p: &Proofs, pane: &Rect, s: &Sizes) {
     y += (s.gap / 2) as i32;
     y += prose(fb, (x, y, w), &h.first, r.text_2, set) as i32;
     prose(fb, (x, y, w), &h.second, r.text_2, set);
+    let words = words_height(&h, w, pane, s);
+    let sign = if signed(p, pane, s) { s.sign_h } else { 0 };
+    let under = (pane.y + s.top + words.max(sign)) as i32;
+    paint_answers(fb, p, pane, under, s);
 }
