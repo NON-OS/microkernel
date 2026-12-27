@@ -3,7 +3,7 @@
 What a person reads on a NØNOS screen follows the Voice rules in
 the UI identity rules, and `nonos-ci/check-ui-copy.py` holds every window
 strings to the parts of them a machine can check. It runs in the `static-abi`
-flake check, with its self-test ([`tools/nix/checks.nix:470`](../../tools/nix/checks.nix#L470 "check-ui-copy")).
+flake check, with its self-test ([`tools/nix/checks.nix:472`](../../tools/nix/checks.nix#L472 "check-ui-copy")).
 
 ## What it reads
 

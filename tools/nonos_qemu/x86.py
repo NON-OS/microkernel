@@ -29,6 +29,15 @@ def sealed_image(profile):
     return os.path.join(root, names[0], "nonos.img")
 
 
+def lay_stick(source, stick):
+    """The stick a --stick boot starts: a copy of the sealed image, or, given
+    the stick an earlier boot of this state folder left, that stick as it
+    stands, with what that boot kept on it (tools/nonos-boot-walk)."""
+    if os.path.exists(stick) and os.path.samefile(source, stick):
+        return
+    shutil.copyfile(source, stick)
+
+
 def run(a, target_dir, size):
     """Prepare and run an x86_64 guest, or return its boot-gate verdict."""
     if a.capture_seconds is None:
@@ -49,7 +58,7 @@ def _run(a, target_dir, size, qmp, delayed=None):
     elif not a.installed:
         source = a.image or sealed_image(a.profile)
         if a.stick:
-            shutil.copyfile(source, stick)
+            lay_stick(source, stick)
         else:
             if a.install_target and install_target.carries_tools(source):
                 sys.exit(f"{source} ships toolchains in NONOS-TOOLS, which only --stick boots: add --stick")
