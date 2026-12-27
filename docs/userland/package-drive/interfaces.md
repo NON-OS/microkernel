@@ -90,7 +90,7 @@ under the right of the role (`DrivePackages`, `DriveModels`,
 only once its header verifies
 ([`data_drive/verify.rs:28`](../../../src/hardware/block_device/data_drive/verify.rs#L28 "signed_by_anchor")), and
 answers reads of the sectors of the header from that verified copy
-([`data_drive/mod.rs:87`](../../../src/hardware/block_device/data_drive/mod.rs#L87 "overlay")). Nothing else: the
+([`data_drive/mod.rs:88`](../../../src/hardware/block_device/data_drive/mod.rs#L88 "overlay")). Nothing else: the
 crate holds no device, no allocator beyond `alloc`, and no clock
 ([`reader/sectors.rs:24`](../../../userland/nonos_pkg_drive/src/reader/sectors.rs#L24 "Sectors")).
 

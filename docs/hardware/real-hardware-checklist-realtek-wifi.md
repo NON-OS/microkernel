@@ -29,7 +29,7 @@ DPK yet, so a weaker signal than under Linux is expected, not a fault.
       `[rtl8822ce] phy tables loaded, two rf paths`,
       `[rtl8822ce] antenna granted to wi-fi`,
       `[rtl8822ce] phy configured` ([`phy.rs:32-51`](../../userland/capsule_driver_rtl8822ce/src/serve/radio/phy.rs#L32-L51 "phy")),
-      `[rtl8822ce] serving net_core` ([`serve/run.rs:38`](../../userland/capsule_driver_rtl8821ce/src/serve/run.rs#L38 "line")).
+      `[rtl8822ce] serving net_core` ([`serve/run.rs:41`](../../userland/capsule_driver_rtl8821ce/src/serve/run.rs#L41 "line")).
 - [ ] A refusal names its stage; keep the line: `power-on sequence failed;
       chip given back`, `no response after power-on; chip given back` ([`start_say.rs:23-25`](../../userland/capsule_driver_rtl8822ce/src/start_say.rs#L23-L25 "PowerFailed")),
       `pcie clock delay: dbi write timed out`, `efuse unreadable on a
@@ -77,7 +77,7 @@ not a fault.
 - [ ] Bring-up, in the Terminal `log rtl8852be`. Expected, in order:
       `[rtl8852be] firmware up, efuse and phy capabilities read`,
       `[rtl8852be] station interface ready; tx power open loop, no TSSI or DPK`,
-      `[rtl8852be] serving` ([`bring/up.rs:32-56`](../../userland/capsule_driver_rtl8852be/src/bring/up.rs#L32-L56 "line"), [`serve.rs:36`](../../userland/capsule_driver_rtl8852be/src/serve.rs#L36 "line")). The stage of the panel reads Ready.
+      `[rtl8852be] serving` ([`bring/up.rs:32-56`](../../userland/capsule_driver_rtl8852be/src/bring/up.rs#L32-L56 "line"), [`serve.rs:42`](../../userland/capsule_driver_rtl8852be/src/serve.rs#L42 "line")). The stage of the panel reads Ready.
 - [ ] A refusal names its step; keep the line and the stage of the panel:
       `claim or map refused, step N errno M`, `bus master refused`,
       `ring mapping failed` (stage 5, [`start.rs:30-41`](../../userland/capsule_driver_rtl8852be/src/start.rs#L30-L41 "Line")), `probe stopped` (stage 2 power, 4

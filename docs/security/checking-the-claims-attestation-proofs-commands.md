@@ -6,8 +6,8 @@ This page covers the commands of `nonos-proof-verify`, what a pass and a failure
 
 | Command | The gate it repeats | Measurement |
 |---|---|---|
-| `capsule --root R --image ELF --caps HEX TRAILER...` | the capsule spawn gate | BLAKE3 of the ELF, the capability word granted, policy epoch 1 ([measure](../../nonos-proof-verify/src/run/image.rs#L30 "Capsule"), [epoch](../../nonos-proof-verify/src/measure.rs#L22 "POLICY_EPOCH")) |
-| `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel | BLAKE3 of the image, boot epoch 1 ([measure](../../nonos-proof-verify/src/run/image.rs#L31 "Kernel"), [epoch](../../nonos-proof-verify/src/measure.rs#L24 "BOOT_EPOCH")) |
+| `capsule --root R --image ELF --caps HEX TRAILER...` | the capsule spawn gate | BLAKE3 of the ELF, the capability word granted, policy epoch 1 ([measure](../../nonos-proof-verify/src/run/image.rs#L41 "Capsule"), [epoch](../../nonos-proof-verify/src/measure.rs#L22 "POLICY_EPOCH")) |
+| `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel | BLAKE3 of the image, boot epoch 1 ([measure](../../nonos-proof-verify/src/run/image.rs#L42 "Kernel"), [epoch](../../nonos-proof-verify/src/measure.rs#L24 "BOOT_EPOCH")) |
 | `bootloader --root R --image EFI TRAILER...` | the kernel check of its loader | the PE Authenticode SHA-256 the firmware logs, boot epoch 1 ([`authenticode_of`](../../nonos-proof-verify/src/measure.rs#L73 "authenticode_of")) |
 | `transcript FILE [--root R] TRAILER...` | the same checks, slot by slot | taken from the transcript; no image needed ([`in_slot`](../../nonos-proof-verify/src/run/slots.rs#L71 "in_slot")) |
 

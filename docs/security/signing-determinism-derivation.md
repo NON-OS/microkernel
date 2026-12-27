@@ -54,7 +54,7 @@ missing key, a key of another length, an all-zero key
 permission bit ([`refuse_shared`](../../nonos-stark-enroll/src/derive.rs#L100-L106 "refuse_shared")) stops
 enrollment; it never falls back to the system draws. `.keys/` is git-ignored
 ([`.gitignore`](../../.gitignore#L47 "keys")), and the seal refuses to stage
-anything under it ([`tools/nonos_seal/keys.py:58-60`](../../tools/nonos_seal/keys.py#L58-L60 "private")).
+anything under it ([`tools/nonos_seal/keys.py:62-67`](../../tools/nonos_seal/keys.py#L62-L67 "private")).
 
 ## P-256 approvals, RFC 6979
 
@@ -83,7 +83,7 @@ ever comes from a repeated digest, which gives the same signature again.
 `tools/nonos_seal` hands the enroll key to every `nonos-stark-enroll` it
 runs, by absolute path in `NONOS_ENROLL_KEY`, so a step run from another
 directory reads the same key
-([`enrollment`](../../tools/nonos_seal/keys.py#L61-L69 "enrollment")).
+([`enrollment`](../../tools/nonos_seal/keys.py#L70-L78 "enrollment")).
 Without the key a development seal stops and names
 `nonos-ci/setup-signing-key.sh`; a release seal stops as for any other
 release key. The scratch trust bootstrap makes a 32-byte key once and keeps
