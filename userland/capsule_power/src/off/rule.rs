@@ -17,8 +17,10 @@
 //! Who may power the machine off through this capsule, pure. The desktop
 //! shell: `power.off` is its request for the wiped power-off, and the
 //! `power` port's reboot and shutdown are the same act by another frame.
-//! The two installers may reboot, their last step (S-14). Anyone may ask
-//! for a health check.
+//! The two installers may reboot, their last step (S-14). The installer
+//! window, which runs full screen with no desktop to ask, may power off by
+//! the `power` port's shutdown and by nothing more. Anyone may ask for a
+//! health check.
 
 /// The kernel's EPERM and EINVAL, as a refusal carries them.
 pub const EPERM: i32 = -1;
@@ -63,4 +65,14 @@ pub fn op_allowed(op: u16, from: Caller) -> bool {
         3 => from == Caller::Shell,
         _ => true,
     }
+}
+
+/// The services a person may power off from when no desktop runs to ask:
+/// the installer window, full screen after setup.
+pub const OFF_ASKERS: [&[u8]; 1] = [b"app.install"];
+
+/// `op_allowed`, and the shutdown (3) for a caller that runs one of
+/// `OFF_ASKERS`: nothing else is widened for them.
+pub fn off_allowed(op: u16, from: Caller, asker: bool) -> bool {
+    op_allowed(op, from) || (op == 3 && asker)
 }

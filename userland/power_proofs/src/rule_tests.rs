@@ -19,7 +19,9 @@
 //! the refusal the capsule writes is one the shell reads as a refusal.
 
 use crate::frame;
-use crate::rule::{op_allowed, verdict, Caller, Verdict, EINVAL, EPERM, INSTALLERS};
+use crate::rule::{
+    off_allowed, op_allowed, verdict, Caller, Verdict, EINVAL, EPERM, INSTALLERS, OFF_ASKERS,
+};
 use crate::wire;
 
 #[test]
@@ -71,4 +73,18 @@ fn the_power_protocol_is_never_taken_for_a_power_off() {
     // capsule_power's own frames start with its magic, "RWOP".
     let power = 0x504F_5752u32.to_le_bytes();
     assert!(!wire::is_poff(&power));
+}
+
+#[test]
+fn the_installer_window_may_power_off_and_nothing_else_is_widened() {
+    assert_eq!(OFF_ASKERS, [&b"app.install"[..]], "the window alone, not the command line");
+    for op in 0..=u16::MAX {
+        for from in [Caller::Shell, Caller::Installer, Caller::Other] {
+            let asked = off_allowed(op, from, true);
+            assert_eq!(asked, op_allowed(op, from) || op == 3, "op {op} from {from:?}");
+            assert_eq!(off_allowed(op, from, false), op_allowed(op, from), "op {op} unnamed");
+        }
+    }
+    assert!(!off_allowed(2, Caller::Other, true), "no restart for the asking alone");
+    assert!(!off_allowed(3, Caller::Other, false), "no power-off for anyone else");
 }

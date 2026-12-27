@@ -15145,6 +15145,7 @@
    "userland/capsule_power/src/protocol",
    "userland/capsule_power/src/server/handlers/router.rs",
    "userland/capsule_power/src/server/runner.rs",
+   "userland/libc/src/admin/power_off.rs",
    "userland/libc/src/admin/restart.rs",
    "userland/power_proofs",
    "userland/tool_install/Capsule.mk",

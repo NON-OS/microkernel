@@ -21,6 +21,7 @@
 const OPS: &str = include_str!("../../capsule_power/src/protocol/ops.rs");
 const HEADER: &str = include_str!("../../capsule_power/src/protocol/header.rs");
 const RESTART: &str = include_str!("../../libc/src/admin/restart.rs");
+const POWER_OFF: &str = include_str!("../../libc/src/admin/power_off.rs");
 const WINDOW: &str = include_str!("../../capsule_install/src/install/event/after.rs");
 const CLI: &str = include_str!("../../tool_install/src/cli/receipt.rs");
 const SPAWN: &str = include_str!("../../../src/userspace/capsule_install/spawn.rs");
@@ -59,4 +60,13 @@ fn neither_installer_holds_admin() {
     assert!(WINDOW_MK.contains("CAPSULE_REQUIRED_CAPS    := 0x84009879\n"));
     assert!(CLI_MK.contains("CAPSULE_REQUIRED_CAPS      := 0x04008059\n"));
     assert_eq!(0x84009A79u64 & !0x200, 0x84009879);
+}
+
+#[test]
+fn the_window_asks_the_power_ports_shutdown_by_the_same_call() {
+    let off = flat(POWER_OFF);
+    assert!(off.contains("constREQUEST:[u8;20]=[b'R',b'W',b'O',b'P',1,0,3,0,"));
+    assert!(off.contains("super::restart::power_op(&REQUEST)"));
+    assert!(flat(RESTART).contains("pubfnpower_restart()->i64{power_op(&REQUEST)}"));
+    assert!(flat(OPS).contains("pubconstOP_SHUTDOWN:u16=0x0003;"));
 }

@@ -28,6 +28,12 @@ const STATUS_AT: usize = 20;
 /// back as its status (EPERM for a caller it does not admit), a failed call
 /// as its errno, and ENODEV when no power service is running.
 pub fn power_restart() -> i64 {
+    power_op(&REQUEST)
+}
+
+/// One request of capsule_power's `power` service, and its status as
+/// `power_restart` gives it.
+pub(super) fn power_op(request: &[u8; 20]) -> i64 {
     let (name, mut port, mut pid) = (b"power", 0u32, 0u32);
     if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) < 0 || port == 0 {
         return -19;
@@ -35,8 +41,8 @@ pub fn power_restart() -> i64 {
     let mut reply = [0u8; STATUS_AT + 4];
     let rc = mk_ipc_call_timeout(
         u64::from(port),
-        REQUEST.as_ptr(),
-        REQUEST.len(),
+        request.as_ptr(),
+        request.len(),
         reply.as_mut_ptr(),
         reply.len(),
         10_000,
