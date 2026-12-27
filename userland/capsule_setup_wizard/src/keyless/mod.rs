@@ -20,7 +20,9 @@
  * a passphrase are typed. When no key has come for QUIET_MS, screen 1 says
  * so in plain words with the keyboard drivers that run, and the screens
  * that take typing show a keyboard on screen whose keys send what typed
- * keys send. Nothing typed is shown on it.
+ * keys send. Nothing typed is shown on it. After a key, a keyboard that
+ * then goes quiet for QUIET_MS while the pointer is used has the keyboard
+ * on screen offered again, so one that went away strands no one.
  */
 
 pub mod found;
@@ -58,9 +60,18 @@ impl Keyless {
         changed
     }
 
-    /* A key came from a keyboard: it works, and nothing more is offered. */
+    /* A key came from a keyboard: it works, and nothing more is offered
+     * while it keeps working. */
     pub fn key(&mut self) {
         self.quiet.key_seen = true;
+        self.quiet.fresh = true;
+        self.quiet.pointed = false;
         self.offered = false;
+    }
+
+    /* The pointer was pressed: counted toward offering the keyboard on
+     * screen again once keys have stopped coming. */
+    pub fn pointer(&mut self) {
+        self.quiet.pointed = true;
     }
 }

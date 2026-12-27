@@ -133,6 +133,50 @@ fn a_key_from_a_keyboard_takes_the_keyboard_on_screen_away() {
 }
 
 #[test]
+fn a_keyboard_gone_quiet_and_the_pointer_used_bring_the_keyboard_on_screen_back() {
+    let found = || Found { built_in: true, ..Found::default() };
+    let mut k = Keyless::default();
+    assert!(k.tick(QUIET_MS, found));
+    k.key();
+    assert!(!k.tick(QUIET_MS + 10, found), "the key is the start of a new quiet");
+    k.pointer();
+    assert!(!k.tick(QUIET_MS * 2, found), "the keyboard has not been quiet long enough");
+    assert!(k.tick(QUIET_MS * 2 + 10, found) && k.offered, "quiet, and the pointer used");
+    let mut idle = Keyless::default();
+    assert!(idle.tick(QUIET_MS, found));
+    idle.key();
+    assert!(!idle.tick(QUIET_MS * 10, found), "a working keyboard left alone: nothing offered");
+}
+
+#[test]
+fn a_click_after_the_keyboard_went_quiet_offers_typing_by_pointer_again() {
+    let mut px = Vec::new();
+    let mut ctx = offered(NAME, (1920, 1080), &mut px);
+    let ev = InputEvent {
+        kind: INPUT_KIND_KEY_DOWN,
+        flags: 0,
+        code: u32::from(b'a'),
+        x: 0,
+        y: 0,
+        delta_x: 0,
+        delta_y: 0,
+        timestamp_ns: 0,
+    };
+    let _ = outcome(&mut ctx, &ev);
+    let found = || Found { usb: true, ..Found::default() };
+    assert!(!ctx.keyless.tick(QUIET_MS + 1, found));
+    ctx.spots.clear();
+    draw(&ctx);
+    assert!(key_spot(&ctx, u32::from(b'q')).is_none(), "the keyboard works");
+    let _ = click(&mut ctx, &Spot { x: 0, y: 0, w: 2, h: 2, press: Press::Row(0) });
+    assert!(ctx.keyless.tick(QUIET_MS * 2 + 2, found), "quiet since the key, and a click");
+    ctx.spots.clear();
+    draw(&ctx);
+    type_by_pointer(&mut ctx, b"b");
+    assert_eq!(ctx.name.typed(), b"ab");
+}
+
+#[test]
 fn a_name_and_a_host_name_are_typed_by_the_pointer() {
     for size in SIZES {
         let mut px = Vec::new();
