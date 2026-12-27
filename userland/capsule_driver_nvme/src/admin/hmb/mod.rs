@@ -32,7 +32,7 @@ mod plan;
 mod short;
 
 pub use ask::HmbAsk;
-pub use budget::{ends_attempt, extras_allowed, ENABLE_TIMEOUT_MS, QUEUES_TIMEOUT_MS};
+pub use budget::{ends_attempt, extras_allowed, mark_after, ENABLE_TIMEOUT_MS, QUEUES_TIMEOUT_MS};
 pub use layout::{descriptor, enable_dwords, DESCRIPTOR_BYTES, ONE_QUEUE_PAIR};
 pub use plan::{plan, HmbPlan, MAX_DESCRIPTORS, PAGE};
 pub use short::{enough, BELOW_MINIMUM, NO_LIST};

@@ -64,9 +64,7 @@ pub fn run(found: &Candidates) -> NvmeResult<Driver> {
             }
             Err(e) => {
                 say::attempt_failed(dev, e);
-                if asked {
-                    hmb::extras_failed();
-                }
+                hmb::attempt_failed(asked);
                 last_err = e;
                 up.push(None);
                 Outcome::Failed

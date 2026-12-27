@@ -29,10 +29,23 @@ pub const QUEUES_TIMEOUT_MS: u64 = 5_000;
 
 /// Whether an attempt may ask for the extras (Number of Queues, the host
 /// memory buffer). Every attempt may until one that asked for them fails;
-/// from then on attempts run as they did before the extras existed, so a
-/// controller that mishandles them costs one attempt, never the disk.
+/// then attempts run as they did before the extras existed, so a controller
+/// that mishandles them costs one attempt, never the disk.
 pub const fn extras_allowed(an_attempt_with_extras_failed: bool) -> bool {
     !an_attempt_with_extras_failed
+}
+
+/// The mark that an attempt with the extras failed, after an attempt that
+/// `asked` for them or not ended, `failed` or not. One without them that
+/// failed too shows the extras were not the cause (a controller not ready
+/// yet, say): the mark is cleared and the next attempt asks again, so a
+/// passing failure does not cost the extras for the whole boot.
+pub const fn mark_after(marked: bool, asked: bool, failed: bool) -> bool {
+    match (asked, failed) {
+        (true, true) => true,
+        (false, true) => false,
+        _ => marked,
+    }
 }
 
 /// Whether an extra's SET FEATURES failure ends the attempt. An error

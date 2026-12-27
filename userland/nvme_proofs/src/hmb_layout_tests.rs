@@ -18,7 +18,9 @@
 //! out as the spec lays them out, and the rules that keep the extras from
 //! costing the disk.
 
-use crate::admin::hmb::{descriptor, enable_dwords, ends_attempt, extras_allowed, plan};
+use crate::admin::hmb::{
+    descriptor, enable_dwords, ends_attempt, extras_allowed, mark_after, plan,
+};
 use crate::admin::hmb::{ENABLE_TIMEOUT_MS, MAX_DESCRIPTORS, QUEUES_TIMEOUT_MS};
 use crate::error::NvmeError;
 use crate::hmb_plan_tests::ask;
@@ -53,9 +55,19 @@ fn the_descriptor_and_dwords_are_as_the_spec_lays_them_out() {
 }
 
 #[test]
-fn a_failed_attempt_turns_the_extras_off_for_good() {
+fn a_failed_attempt_turns_the_extras_off_until_one_without_them_fails() {
     assert!(extras_allowed(false));
     assert!(!extras_allowed(true));
+    assert!(mark_after(false, true, true), "an attempt with them failed");
+    assert!(mark_after(true, false, false), "one without them came up: they stay off");
+    assert!(!mark_after(true, false, true), "one without them failed too: not their fault");
+    assert!(!mark_after(false, true, false) && mark_after(true, true, false), "a success keeps it");
+    let mut marked = false;
+    for (asked, failed) in [(true, true), (false, true)] {
+        assert_eq!(asked, extras_allowed(marked));
+        marked = mark_after(marked, asked, failed);
+    }
+    assert!(extras_allowed(marked), "a controller not ready yet keeps its extras");
     // The buffer's enable gets far longer than an identify, and the queue
     // count no longer than one.
     const { assert!(ENABLE_TIMEOUT_MS >= 30_000) };
@@ -68,4 +80,12 @@ fn only_a_refusal_is_carried_on_from() {
     assert!(ends_attempt(NvmeError::ControllerTimeout));
     assert!(ends_attempt(NvmeError::ClockFailed));
     assert!(ends_attempt(NvmeError::ControllerFatal));
+}
+
+#[test]
+fn every_failed_attempt_is_told_whether_it_asked_for_the_extras() {
+    let run = include_str!("../../capsule_driver_nvme/src/setup/sequence/run.rs");
+    let asked = run.find("let asked = hmb::extras();").expect("asked first");
+    let failed = run.find("hmb::attempt_failed(asked);").expect("told on failure");
+    assert!(asked < failed && !run.contains("if asked {"), "only attempts that asked were told");
 }
