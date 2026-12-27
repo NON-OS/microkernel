@@ -835,13 +835,21 @@ let
   # cc-test (userland/capsule_cc_test), built against the toolchain above
   # by userland/nonos_llvm/build.sh: the configuration of the cross build
   # with cc-test, the SQLite suite and the pack, then the objects of cc/
-  # and the link, the program held to nonos-native-check.
+  # and the link, the program held to nonos-native-check. It reads only
+  # the files of that build and the tool modules it imports.
   ccTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-cc-test";
-    src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_llvm"
-      "userland/nonos_ruby/suite/unpack.h" "tools/nonos_llvm" "tools/nonos_ruby" "tools/nonos_rust_musl"
-      "tools/nonos_rustc" "tools/nonos-native-check" "tools/nonos_native_check"
-      "src/syscall/microkernel/capsule_load/bounds.rs" "userland/capsule_vfs/src/store/fdtable/types.rs" ];
+    src = src.paths [ "userland/nonos_llvm/build.sh" "userland/nonos_llvm/source.sh"
+      "userland/nonos_llvm/cross.sh" "userland/nonos_llvm/patches" "userland/nonos_llvm/cc"
+      "userland/nonos_llvm/test" "userland/nonos_llvm/sqlite" "userland/nonos_ruby/suite/unpack.h"
+      "tools/nonos_llvm/__init__.py" "tools/nonos_llvm/__main__.py" "tools/nonos_llvm/pack.py"
+      "tools/nonos_llvm/pins.py" "tools/nonos_llvm/source.py" "tools/nonos_llvm/size.py" "tools/nonos_llvm/span.py"
+      "tools/nonos_llvm/sqlite_args.py" "tools/nonos_ruby/__init__.py" "tools/nonos_ruby/carry.py"
+      "tools/nonos_ruby/pack.py" "tools/nonos_rust_musl/__init__.py" "tools/nonos_rust_musl/elf_interp.py"
+      "tools/nonos_rust_musl/tree.py" "tools/nonos_rustc/__init__.py" "tools/nonos_rustc/pins.py"
+      "tools/nonos_rustc/procmacro.py" "tools/nonos_rustc/prune.py" "tools/nonos-native-check"
+      "tools/nonos_native_check" "src/syscall/microkernel/capsule_load/bounds.rs"
+      "userland/capsule_vfs/src/store/fdtable/types.rs" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake
       pkgs.ninja pkgs.gnumake pkgs.gnupatch pins.python pkgs.unzip ];
     dontConfigure = true;
