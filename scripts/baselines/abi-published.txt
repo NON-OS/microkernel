@@ -138,6 +138,7 @@ syscalls.numbers MATL 1280590157
 syscalls.numbers MAUN 1314210125
 syscalls.numbers MAUP 1347764557
 syscalls.numbers MAXP 1347961165
+syscalls.numbers MBAG 1195459149
 syscalls.numbers MBAT 1413562957
 syscalls.numbers MBFB 1111900749
 syscalls.numbers MBFC 1128677965
