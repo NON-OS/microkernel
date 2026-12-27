@@ -32,6 +32,8 @@ target.mkdir(parents=True, exist_ok=True)
 name = Path.cwd().name
 with open(target / "calls", "a") as f:
     f.write(f"{name} -j {args[args.index('-j') + 1]}\n")
+with open(target / "args", "a") as f:
+    f.write(" ".join(args) + "\n")
 try:
     os.mkdir(target / "lock")
 except FileExistsError:
@@ -153,6 +155,52 @@ class Verdict(Tree):
         self.assertEqual(self.verdict(self.run_all([a])), {"a_proofs": False})
         self.assertIn("error[E0425]: cannot find value", "\n".join(self.lines))
         self.assertEqual(self.spans(), [])
+
+    def warning(self, text, spans=True, package=None):
+        package = package or self.root / "u" / "a_proofs"
+        return json.dumps({"reason": "compiler-message", "package_id": f"path+file://{package}#a@0.1.0", "message": {
+            "level": "warning", "rendered": text + "\n", "message": text,
+            "spans": [{"file_name": "src/x.rs"}] if spans else []}})
+
+    def test_a_warning_of_its_build_fails_the_crate_and_is_shown(self):
+        a = self.crate("a_proofs", build_out=self.warning("warning: unused variable: `held`"),
+                       bins=[SLEEP.format(s=0)])
+        b = self.crate("b_proofs", build_out=self.warning("warning: 1 warning emitted", spans=False,
+                                                          package=self.root / "u" / "b_proofs"), bins=[OK])
+        self.assertEqual(self.verdict(self.run_all([a, b])), {"a_proofs": False, "b_proofs": True})
+        said = "\n".join(self.lines)
+        self.assertIn("warning: unused variable: `held`", said)
+        self.assertIn("1 warning in the build", said)
+        self.assertNotIn("{", said, "cargo's JSON is rendered, not printed")
+        self.assertEqual(self.spans(), [], "a crate that warns runs no tests")
+
+    def test_a_warning_of_a_path_dependency_is_shown_and_does_not_fail(self):
+        dep = self.root / "u" / "shim"
+        old = json.dumps({"reason": "compiler-message", "package_id": f"shim 0.1.0 (path+file://{dep})",
+                          "message": {"level": "warning", "rendered": "warning: in the shim\n",
+                                      "spans": [{"file_name": "src/s.rs"}]}})
+        a = self.crate("a_proofs", build_out=self.warning("warning: in the shim", package=dep) + "\n" + old,
+                       bins=[OK])
+        self.assertEqual(self.verdict(self.run_all([a])), {"a_proofs": True})
+        self.assertEqual(pool.package_dir(f"shim 0.1.0 (path+file://{dep})"), dep)
+        self.assertIsNone(pool.package_dir("registry+https://github.com/rust-lang/crates.io-index#serde@1.0.0"))
+
+    def test_a_crate_the_flake_does_not_lint_whole_may_warn(self):
+        nix = self.root / "tools/nix/checks.nix"
+        nix.parent.mkdir(parents=True)
+        nix.write_text('  lintLib = [\n    "a_proofs"\n  ];\n  lintNone = [ "b_proofs" ];\n')
+        u = self.root / "u"
+        a = self.crate("a_proofs", build_out=self.warning("warning: unused", package=u / "a_proofs"), bins=[OK])
+        b = self.crate("b_proofs", build_out=self.warning("warning: unused", package=u / "b_proofs"), bins=[OK])
+        c = self.crate("c_proofs", build_out=self.warning("warning: unused", package=u / "c_proofs"), bins=[OK])
+        self.assertEqual(self.verdict(self.run_all([a, b, c])),
+                         {"a_proofs": True, "b_proofs": True, "c_proofs": False})
+
+    def test_cargo_is_asked_for_its_messages_as_json(self):
+        a = self.crate("a_proofs", bins=[OK])
+        self.run_all([a])
+        args = Path(self.target / "args").read_text() if (self.target / "args").exists() else ""
+        self.assertIn("--message-format=json", args)
 
     def test_a_killed_binary_fails_its_crate(self):
         a = self.crate("a_proofs", bins=["os.kill(os.getpid(), 9)\n"])
