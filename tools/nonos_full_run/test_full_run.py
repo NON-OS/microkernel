@@ -384,10 +384,22 @@ class Planted(unittest.TestCase):
         self.assertEqual(len(bad), 3, bad)
 
     def test_the_lines_of_the_tree_hold_and_a_misspelt_one_does_not(self):
-        self.assertIsNotNone(tree.printed("[SETUP] screen 14 of 14: review"))
-        self.assertIsNotNone(tree.printed("[TERM-OPEN] Settings opened"))
-        for bad in ("[TERM-OPEN] Settngs opened", "[NONOS] Handoff KO", "[FOO] bar"):
-            self.assertIsNone(tree.printed(bad), bad)
+        good = ["until:[SETUP] screen 14 of 14: review:60", "then:[TERM-OPEN] Settings opened:60"]
+        bad = ["then:[TERM-OPEN] Settngs opened:60", "until:[NONOS] Handoff KO:60", "none:[FOO] bar:60"]
+        boot = st.Boot((), (st.Block(tuple(good + bad), "lines"),), "s", True)
+        self.assertEqual([t for _, t in tree.unprinted({"x": boot})],
+                         ["[TERM-OPEN] Settngs opened", "[NONOS] Handoff KO", "[FOO] bar"])
+
+    def test_a_line_is_printed_by_the_full_image_and_never_by_a_private_run(self):
+        # The image's own rule: the full set's capsules are in it, a line
+        # the steps' own command prints is no source's, and a line a run of
+        # the Linux personality prints never reaches serial.
+        own = st.Block(("type:wasm3 /apps/hello.wasm", "until:WASM OWNMARK:60"), "own", own=("WASM OWNMARK",))
+        linux = st.Block(("type:linux --box offline sh -c 'echo PRIVMARK1'", "until:PRIVMARK1:60"), "linux")
+        typed = st.Block(('type:echo "TYPEDMARK1"', "until:TYPEDMARK1:60"), "typed")
+        boot = st.Boot((), (own, linux, typed), "s", True)
+        self.assertEqual(tree.unprinted({"x": boot}), [("x: linux", "PRIVMARK1")])
+        self.assertTrue({"nonos-capsule-tide", "nonos-capsule-city"} <= tree.image_features())
 
 
 if __name__ == "__main__":

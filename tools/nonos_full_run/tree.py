@@ -29,79 +29,41 @@ from . import stages as st
 
 ROOT = st.ROOT
 WAITS = ("then", "until", "after", "logged", "none", "upto", "ends")
-SOURCES = (".rs", ".c", ".h", ".S")
-# Sources that state what a line should be rather than print it.
-NOT_PRINTING = ("_proofs", "/tests/", "/test/", "/target/")
-LITERAL = re.compile(r'b?"((?:[^"\\\n]|\\.)*)"')
-HOLE = re.compile(r"\{[^{}]*\}|%[-0-9.]*[sduxlz]+")
-TAG = re.compile(r"^\[([A-Z][A-Z0-9-]*)\] ?(.*)$", re.S)
-WORD = re.compile(r"[A-Za-z0-9_]+")
+# The development twin of this profile, with the full set on top, is the
+# image make full builds (nonos_config/full.py).
+BASE = "standard"
 
 
 @lru_cache(maxsize=None)
-def corpus(root=ROOT):
-    """(the text of every source of the image, the words in it, its string
-    literals that hold a placeholder, split at each). The text is one byte a
-    character (narrow), a quarter of what one wide character would make it."""
-    texts, words, holes = [], set(), set()
-    for top in ("src", "userland"):
-        for p in sorted(Path(root, top).rglob("*")):
-            rel = "/" + str(p.relative_to(root))
-            if p.suffix not in SOURCES or any(n in rel for n in NOT_PRINTING) or not p.is_file():
-                continue
-            text = p.read_bytes().decode("latin-1")
-            texts.append(text)
-            words.update(w.group() for w in WORD.finditer(text))
-            for m in LITERAL.finditer(text):
-                lit = m.group(1).replace("\\n", "").replace('\\"', '"').replace("\\\\", "\\")
-                if HOLE.search(lit):
-                    holes.add(tuple(HOLE.split(lit)))
-    return "\n".join(texts), frozenset(words), tuple(sorted(holes))
+def image_features(root=ROOT):
+    """The kernel features of the full image, with all they turn on."""
+    sys.path.insert(0, str(Path(root) / "tools"))
+    from nonos_config import catalogue, full
+    from nonos_test_image import printed
+    return frozenset(printed.closure(root, printed.profile_features(root, BASE) + full.features(catalogue.read(root))))
 
 
-def narrow(text):
-    """`text` as the corpus holds it: each byte of its UTF-8 a character."""
-    return text.encode().decode("latin-1")
-
-
-def fits(text, pieces):
-    """(the length of the fixed text of `pieces`, [what fills each place])
-    when a line made of them, with anything at all in each place, begins
-    with `text`; None when it cannot."""
-    head, rest = pieces[0], pieces[1:]
-    if len(text) <= len(head):
-        return (len(text), []) if head.startswith(text) else None
-    if not text.startswith(head) or not rest:
-        return None
-    tail = text[len(head):]
-    for k in range(len(tail) + 1):
-        got = fits(tail[k:], rest)
-        if got is not None:
-            return len(head) + got[0], [tail[:k], *got[1]]
-    return None
-
-
-@lru_cache(maxsize=None)
-def printed(text, root=ROOT):
-    """How the sources print `text`, or None: whole; by a format whose fixed
-    text is at least half the line and whose places hold words of the
-    sources, or numbers; or by a tag the sources name and words
-    each of which they hold, as a line put together from parts is."""
-    body, words, holes = corpus(root)
-    text = narrow(text)
-    if text in body:
-        return "whole"
-    for p in holes:
-        if p[0] and (text.startswith(p[0]) or p[0].startswith(text[:len(p[0])])):
-            got = fits(text, p)
-            if got is not None and 2 * got[0] >= len(text) \
-                    and all(w in words for hole in got[1] for w in WORD.findall(hole) if not w.isdigit()):
-                return "format"
-    m = TAG.match(text)
-    if m and re.search(r'b?"\[?' + re.escape(m.group(1)) + r'\]?[" ]', body):
-        if all(w in words for w in WORD.findall(m.group(2))):
-            return "tag and words"
-    return None
+def unprinted(boots, root=ROOT):
+    """[(where, text)] of the lines the steps of `boots` ({name: Boot}) wait
+    for or forbid that no source of the full image prints, by the one rule
+    of the test image (nonos_test_image/printed.py): the capsules the image
+    carries, and no line counted as printed by a source of a run whose
+    lines never reach serial. A block's own lines and the services a
+    name= wait names are held elsewhere."""
+    sys.path.insert(0, str(Path(root) / "tools"))
+    from nonos_test_image import printed
+    from nonos_test_image.rows import Row
+    rows, own, typed = [], {}, {}
+    for name, boot in boots.items():
+        for block in boot.blocks:
+            rid = f"{name}: {block.label or '+'.join(block.files)}"
+            near = f"tools/nonos_full_run/{block.files[0] if block.files else 'items.toml'}"
+            rows.append(Row(rid, near, body=tuple(block.steps)))
+            own[rid] = set(block.own)
+            typed[f"{near}#{rid}"] = "\n".join(s for s in block.steps
+                                                if s.startswith("type:") and not printed.LINUX_RUN.match(s))
+    return [(rid, text) for rid, _, text in printed.missing(root, rows, image_features(root), typed)
+            if text not in own[rid] and not text.startswith("name=")]
 
 
 def wait_text(step):
@@ -133,16 +95,13 @@ def problems(root=ROOT, cores=8, port_range=(4400, 4409), all_items=None):
                 if (why := problem(s)):
                     out.append(f"{name}: {where}: {s!r}: {why}")
                 for text in wait_text(s) or ():
-                    if text in block.own:
-                        continue
-                    if text.startswith("name="):
-                        if not spawned(text[5:], root):
-                            out.append(f"{name}: {where}: no service of the registry is named {text[5:]}")
-                    elif printed(text, root) is None:
-                        out.append(f"{name}: {where}: no source of the image prints {text!r}")
+                    if text.startswith("name=") and text not in block.own and not spawned(text[5:], root):
+                        out.append(f"{name}: {where}: no service of the registry is named {text[5:]}")
                 if s.startswith("type:kill ") and not killable(s[len("type:kill "):], root):
                     out.append(f"{name}: {where}: {s!r}: kill finds no service by that name")
         out += [f"{name}: {why}" for why in machine_problems(boot.machine, root, port_range)]
+    boots = {name: st.boot_of(name, cores, every) for name in st.NAMES if name not in st.SHELL}
+    out += [f"{where}: no source of the image prints {text!r}" for where, text in unprinted(boots, root)]
     for i in every:
         if not i.absent and i.program and not program(i.program, root):
             out.append(f"{i.stage}: {i.name}: the Terminal runs no program and opens no app named {i.program}")

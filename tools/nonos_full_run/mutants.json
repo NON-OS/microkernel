@@ -98,26 +98,8 @@
  {
   "name": "line-check-off",
   "file": "tools/nonos_full_run/tree.py",
-  "old": "                    elif printed(text, root) is None:",
-  "new": "                    elif False:"
- },
- {
-  "name": "format-takes-any-share",
-  "file": "tools/nonos_full_run/tree.py",
-  "old": "            if got is not None and 2 * got[0] >= len(text) \\",
-  "new": "            if got is not None \\"
- },
- {
-  "name": "places-take-any-word",
-  "file": "tools/nonos_full_run/tree.py",
-  "old": "                    and all(w in words for hole in got[1] for w in WORD.findall(hole) if not w.isdigit()):",
-  "new": "                    and True:"
- },
- {
-  "name": "tag-takes-any-word",
-  "file": "tools/nonos_full_run/tree.py",
-  "old": "        if all(w in words for w in WORD.findall(m.group(2))):",
-  "new": "        if True:"
+  "old": "    out += [f\"{where}: no source of the image prints {text!r}\" for where, text in unprinted(boots, root)]",
+  "new": "    out += []"
  },
  {
   "name": "kill-check-off",
@@ -202,5 +184,23 @@
   "file": "tools/nonos_full_run/stages.py",
   "old": "made_of(\"first-start.steps\", \"write.steps\")",
   "new": "made_of(\"console.steps\", \"write.steps\")"
+ },
+ {
+  "name": "own-lines-counted-missing",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "            if text not in own[rid] and not text.startswith(\"name=\")]",
+  "new": "            if not text.startswith(\"name=\")]"
+ },
+ {
+  "name": "linux-run-typed-prints",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "if s.startswith(\"type:\") and not printed.LINUX_RUN.match(s))",
+  "new": "if s.startswith(\"type:\"))"
+ },
+ {
+  "name": "image-without-the-full-set",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "printed.profile_features(root, BASE) + full.features(catalogue.read(root))",
+  "new": "printed.profile_features(root, BASE)"
  }
 ]
