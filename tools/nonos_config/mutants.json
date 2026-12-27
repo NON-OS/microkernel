@@ -114,6 +114,12 @@
   "new": ""
  },
  {
+  "name": "diff-calls-every-setting-read",
+  "file": "tools/nonos_config/diff.py",
+  "old": "\"unread\" if field in READ_BY_NO_BUILD else \"setting\"",
+  "new": "\"setting\""
+ },
+ {
   "name": "check-exit",
   "file": "tools/nonos_config/cli.py",
   "old": "        return 1 if lines else 0",

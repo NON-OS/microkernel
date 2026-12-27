@@ -151,6 +151,14 @@ class Answers(Case):
             {"change": "remove", "kind": "component", "name": "clock", "was": None, "now": None},
             {"change": "set", "kind": "setting", "name": "CPUs of a boot", "was": "default", "now": "2"}])
 
+    def test_a_diff_says_which_settings_no_build_reads(self):
+        self.run_("--seed", "minimal")
+        code, out = self.run_("--keep", "--name", "Mine", "--boot-smp", "2", "--diff", self.path)[:2]
+        self.assertIn("~ name: default -> Mine (no build reads it)", out)
+        self.assertIn("~ CPUs of a boot: default -> 2\n", out)
+        got = json.loads(self.run_("--keep", "--name", "Mine", "--diff", self.path, "--json")[1])
+        self.assertEqual(got["changes"], [{"change": "set", "kind": "unread", "name": "name", "was": "default", "now": "Mine"}])
+
     def test_show_and_list(self):
         self.run_("--seed", "minimal", "--add", "browser")
         self.assertIn("note: browser does not work: it needs compositor and net-core", self.run_("--show")[1])
