@@ -10,6 +10,7 @@ missing."""
 import io
 import json
 import struct
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -225,6 +226,17 @@ class Command(unittest.TestCase):
             status, _, err = self.run_main(str(path), "--manifest", str(mk(d, 0x18)), env={"RUSTUP_HOME": d})
             self.assertEqual(status, 2)
             self.assertIn("llvm-objdump", err)
+
+    def test_the_status_says_whether_the_kernel_would_refuse_a_call(self):
+        """With a disassembler that prints LISTING, so it runs where none is installed."""
+        with tempfile.TemporaryDirectory() as d:
+            tool, path = Path(d) / "objdump", Path(d) / "made"
+            tool.write_text(f"#!{sys.executable}\nprint({LISTING!r})\n", encoding="utf-8")
+            tool.chmod(0o755)
+            path.write_bytes(image())
+            env = {"NONOS_OBJDUMP": str(tool)}
+            self.assertEqual(self.run_main(str(path), "--manifest", str(mk(d, 0x18)), env=env)[0], 1)
+            self.assertEqual(self.run_main(str(path), "--manifest", str(mk(d, 0x18, 0x100)), env=env)[0], 0)
 
     def test_the_pinned_disassembler_reads_a_made_file(self):
         try:
