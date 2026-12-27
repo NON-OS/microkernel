@@ -1,0 +1,68 @@
+[
+ {
+  "name": "trailer-never-refused",
+  "file": "tools/nonos_seal/linux_proved.py",
+  "old": "                    may_fail=True) is None:\n            why.append(f\"{path}: its proof trailer",
+  "new": "                    may_fail=True) is False:\n            why.append(f\"{path}: its proof trailer",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_linux_proved"
+  ]
+ },
+ {
+  "name": "manifest-never-refused",
+  "file": "tools/nonos_seal/linux_proved.py",
+  "old": "                      \"--policy\", capsules.POLICY, \"--elf\", program, may_fail=True) is None:",
+  "new": "                      \"--policy\", capsules.POLICY, \"--elf\", program, may_fail=True) is False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_linux_proved"
+  ]
+ },
+ {
+  "name": "any-bytes-taken-as-built",
+  "file": "tools/nonos_seal/linux_proved.py",
+  "old": "        word = caps(program, catalogue, capsules_out)\n",
+  "new": "        word = \"0x0\"\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_linux_proved"
+  ]
+ },
+ {
+  "name": "trailer-read-from-another-file",
+  "file": "tools/nonos_seal/linux_proved.py",
+  "old": "    return sorted((p, f, files[p + TRAILER], files.get(p + CERT), files.get(p + MANIFEST))\n",
+  "new": "    return sorted((p, f, files.get(p + CERT), files.get(p + CERT), files.get(p + MANIFEST))\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_linux_proved"
+  ]
+ },
+ {
+  "name": "image-written-anyway",
+  "file": "tools/nonos_seal/linux_proved.py",
+  "old": "    if why:\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_linux_proved"
+  ]
+ },
+ {
+  "name": "seal-skips-the-check",
+  "file": "tools/nonos_seal/__main__.py",
+  "old": "    linux_proved.require(step, tools, entries, capsules.catalogue(), capsules_out)\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_dev_image_tests.test_linux_proved"
+  ]
+ }
+]
