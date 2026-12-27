@@ -1,0 +1,22 @@
+# The first start of the installed disk: Install took no lock passphrase,
+# so the installed system asks for one at its start ([SHELL] lock
+# passphrase: asked), the word the later boots log in with, typed twice, and
+# keeps it on the disk (tools/nonos_test_image/kept/first.steps). Then the
+# Terminal and its console, as console.steps goes there.
+until:name=desktop_shell:1800
+then:[SHELL] lock passphrase: asked:900
+type:fullrun1
+key:ret
+wait:2
+type:fullrun1
+key:ret
+then:[SHELL] lock passphrase: kept on disk:300
+wait:150
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
