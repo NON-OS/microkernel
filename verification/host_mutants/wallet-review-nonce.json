@@ -1,0 +1,18 @@
+[
+ {
+  "name": "wallet-review-nonce-not-held",
+  "file": "userland/capsule_wallet_nonos/src/wallet/send/sent_paths.rs",
+  "old": "        self.next_nonce(chain, from, nonce) == Some(nonce)\n",
+  "new": "        self.next_nonce(chain, from, nonce).is_some()\n",
+  "test": "sent_",
+  "crate": "userland/wallet_proofs"
+ },
+ {
+  "name": "wallet-review-nonce-not-asked",
+  "file": "userland/capsule_wallet_nonos/src/wallet/send/confirm_sign.rs",
+  "old": "    if !state.broadcast.sent.still_next(draft.chain_id, &signer.address, draft.nonce) {\n",
+  "new": "    if false {\n",
+  "test": "sent_",
+  "crate": "userland/wallet_proofs"
+ }
+]

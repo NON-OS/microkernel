@@ -22,8 +22,9 @@ use crate::wallet::send::{Draft, Sender};
 use crate::wallet::state::{record_tx, State};
 
 /// Sign a reviewed draft and record it (`record_tx`), with its own hash,
-/// for the broadcast. The network is checked once more, so a draft
-/// made on one chain is never signed after a switch. Nothing goes out here.
+/// for the broadcast. The network and the nonce are checked once more, so
+/// a draft made on one chain is never signed after a switch, nor one whose
+/// nonce another send took since. Nothing goes out here.
 pub fn sign_draft(
     state: &mut State,
     draft: &Draft,
@@ -42,6 +43,13 @@ pub fn sign_draft(
         max_fee: draft.max_fee,
     };
     let signer = crate::wallet::accounts::signer(state, draft.from)?;
+    /* A review left open while another transaction went from the account
+     * holds a nonce that one took: signed, it would replace it or be
+     * refused. */
+    if !state.broadcast.sent.still_next(draft.chain_id, &signer.address, draft.nonce) {
+        return Err("Another transaction went from this account since this review. \
+                    Review the payment again.");
+    }
     /* The open account's public key becomes public with its signature; the
      * settle account is not in the list and marks nothing there. */
     if draft.from == Sender::Open {
