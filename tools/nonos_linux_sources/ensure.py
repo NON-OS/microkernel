@@ -23,10 +23,18 @@ import tempfile
 from pathlib import Path
 
 from . import asset, cache, store
+from .darkfi import DISK_GB
 from .pins import ROOT, digest_of, holds, pins, recipes
 
-BUILT = ("tools/nonos-darkfi-contents on a machine that builds them, which runs the builds "
-         "docs/using/darkfi.md names and puts all four in this cache")
+# The command that gives each kind of content, as the run names it.
+ASSET = "tools/nonos-source-asset --package {}"
+TOOLS = "nix shell nixpkgs#b3sum nixpkgs#gnupg"
+BUILT = ("tools/nonos-darkfi-contents --cache {}, which builds all four DarkFi contents into the cache "
+         "this seal reads (root and {} GiB free under ~/nonos-darkfi; --check first names what is lacking)")
+
+
+def built(kept: Path) -> str:
+    return BUILT.format(kept, DISK_GB)
 
 
 class Absent(ValueError):
@@ -70,7 +78,7 @@ def one(recipe: dict, pin: tuple, out: Path, kept: Path, repo: Path, fetched: li
         lack = asset.missing()
         if lack:
             raise Absent(f"{package}: {', '.join(lack)} not found here, so upstream's release "
-                         "cannot be held to its pin; not made")
+                         f"cannot be held to its pin; not made. Run the seal again inside: {TOOLS}")
         with tempfile.TemporaryDirectory() as d:
             made = asset.make(recipe, Path(d))
             if made and holds(Path(d) / f"{package}.tar", package, pin):
@@ -78,11 +86,12 @@ def one(recipe: dict, pin: tuple, out: Path, kept: Path, repo: Path, fetched: li
                 cache.keep(kept, tar, pin)
                 return "upstream's release"
             gave = digest_of(Path(d), package) if made else None
+        cmd = ASSET.format(package)
         raise Absent(f"{package}: upstream's release did not give the pinned content"
-                     + (f": it gives {gave[0]} ({gave[1]} bytes), the lock pins {pin[0]} ({pin[1]} bytes)"
-                        if gave else ""))
+                     + (f": it gives {gave[0]} ({gave[1]} bytes), the lock pins {pin[0]} ({pin[1]} bytes). "
+                        f"Once it is approved, pin it: {cmd} --write-lock" if gave else f". It says why: {cmd}"))
     raise Absent(f"{package}: no cache, no {store.BRANCH} and no producer here gives the pinned "
-                     f"content {pin[0]}; it is built by {BUILT}")
+                 f"content {pin[0]}; build it: {built(kept)}")
 
 
 def ensure(out: Path, kept: Path = None, repo: Path = ROOT, absent_ok: bool = False) -> list:
@@ -97,7 +106,8 @@ def ensure(out: Path, kept: Path = None, repo: Path = ROOT, absent_ok: bool = Fa
     for r in recipes():
         package = r["package"]
         if package not in pinned:
-            failed.append(f"{package}: the sources lock pins no content for it")
+            how = f"; once it is approved, pin it: {ASSET.format(package)} --write-lock" if asset.is_asset(r) else ""
+            failed.append(f"{package}: the sources lock pins no content for it{how}")
             continue
         try:
             done.append((package, one(r, pinned[package], out, kept, repo, fetched)))

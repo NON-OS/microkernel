@@ -21,7 +21,7 @@ shield_vectors -- nox_prover, vectors/ (transfer and withdraw, ETH and NOX)
 | Thread pool | one rayon worker per online core with an 8 MiB stack, since a NONOS thread stack is a heap allocation with no guard page; one worker when that many cannot be had | [`userland/capsule_shield_vectors/src/pool.rs:17-25`](src/pool.rs#L17-L25 "//! The threads the prover proves on"), [`userland/capsule_shield_vectors/src/pool.rs:31`](src/pool.rs#L31 "const STACK") |
 | Heap count | every allocation passes through a counting global allocator, so the peak is known | [`userland/capsule_shield_vectors/src/heap.rs:17-18`](src/heap.rs#L17-L18 "//! The heap the prover uses") |
 | Machine | cores online and free memory from the `MkProcStat` header, the least free memory watched from a thread during each proof | [`userland/capsule_shield_vectors/src/machine.rs:17-19`](src/machine.rs#L17-L19 "//! What the kernel says about the machine") |
-| Periodic cache | `build.rs` embeds the file `NONOS_PERIODIC_CACHE` names, or nothing [`userland/capsule_shield_vectors/build.rs:17-20`](build.rs#L17-L20 "//! The periodic cache nonos.shield ships"); the flake sets it for this capsule [`tools/nix/capsules.nix:258`](../../tools/nix/capsules.nix#L258 "NONOS_PERIODIC_CACHE=") | |
+| Periodic cache | `build.rs` embeds the file `NONOS_PERIODIC_CACHE` names, or nothing [`userland/capsule_shield_vectors/build.rs:17-20`](build.rs#L17-L20 "//! The periodic cache nonos.shield ships"); the flake sets it for this capsule [`tools/nix/capsules.nix:262`](../../tools/nix/capsules.nix#L262 "NONOS_PERIODIC_CACHE=") | |
 
 ## Source of the vectors
 
