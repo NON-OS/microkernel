@@ -3,6 +3,7 @@
  "benchmarks/terminal-throughput": "",
  "benchmarks/terminal-vttest": "",
  "nonos-attest-path": "",
+ "nonos-boot-check": "",
  "nonos-boot-measure": "",
  "nonos-boot-scene": "",
  "nonos-bootloader/boot_proofs": "",

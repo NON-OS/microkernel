@@ -55,6 +55,9 @@ pub fn cli(args: &[String], read: Reader) -> Output {
     if args.first().is_some_and(|verb| verb == "device") {
         return crate::device::command(&args[1..], read, json);
     }
+    if args.first().is_some_and(|verb| verb == "boot") {
+        return crate::boot::command(&args[1..], read, json);
+    }
     let (report, stderr) = match parse(args) {
         Ok(req) => (run_with(&req, read), String::new()),
         Err(e) => {

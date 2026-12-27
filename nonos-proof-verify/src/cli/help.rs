@@ -25,16 +25,24 @@ usage:
   nonos-proof-verify bootloader --root ROOT --image EFI TRAILER...
   nonos-proof-verify transcript TRANSCRIPT [--root ROOT] TRAILER...
   nonos-proof-verify device [--boot-root ROOT] [--kernel-root ROOT] [--nonce HEX] ENTRY...
+  nonos-proof-verify boot FILE [--image IMAGE] [--root ROOT]
 
   capsule      the spawn gate checks the ELF BLAKE3, the capability word
                granted (hex), the policy epoch
-  kernel       the loader checks the kernel image BLAKE3 and boot epoch
+  kernel       the loader checks the kernel image BLAKE3 and boot epoch; a whole
+               kernel.bin, as IMAGE or as TRAILER, is cut by its footer as the
+               loader cuts it
   bootloader   the kernel checks the loader PE Authenticode SHA-256 and boot epoch
   transcript   rebuild the root from a policy transcript (the .transcript the
                enroll tool writes beside every root), then check each trailer
                against the slot its path opens, with no image needed
 
   device       verify an NZKDPRF1 device proof and any supplied roots or context
+  boot         check the NBEX1 file a machine exported of its own kernel or
+               loader slot: the statement words against its root and
+               measurement, then the trailer as that slot's gate checks it;
+               --image measures the kernel.bin or loader here, --root holds
+               the root to a file; the facts in it are stated, not proven
 
 options:
   --root ROOT  the 32-byte policy root file to check against; in transcript

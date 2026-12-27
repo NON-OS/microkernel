@@ -25,10 +25,21 @@ use crate::report::{Outcome, Subject};
 use crate::slot::opens;
 
 /// The slot an image fills, measured the way its gate measures it.
+/// A whole `kernel.bin`, as it sits on the boot medium, cut by its footer as
+/// the loader cuts it: the kernel bytes are measured and the trailer is
+/// checked. A file without a footer is taken as it is.
+fn kernel_bytes(b: &[u8]) -> &[u8] {
+    nonos_boot_check::image::cut(b).map_or(b, |c| c.kernel)
+}
+
+fn kernel_trailer(b: &[u8]) -> &[u8] {
+    nonos_boot_check::image::cut(b).map_or(b, |c| c.trailer)
+}
+
 pub(super) fn measure(read: Reader, mode: &Mode) -> Result<Slot, String> {
     match mode {
         Mode::Capsule { image, caps } => Ok(Slot::Capsule(blake3_of(&read(image)?), *caps)),
-        Mode::Kernel { image } => Ok(Slot::Kernel(blake3_of(&read(image)?))),
+        Mode::Kernel { image } => Ok(Slot::Kernel(blake3_of(kernel_bytes(&read(image)?)))),
         Mode::Bootloader { image } => {
             let bytes = read(image)?;
             Ok(Slot::Bootloader(authenticode_of(&bytes).map_err(|e| format!("{image}: {e}"))?))
@@ -73,7 +84,13 @@ pub(super) fn direct(
             s.outcome = Outcome::CouldNotCheck(e);
             s
         }
-        Ok(bytes) => Subject { image: s.image, ..against(root, slot, t, &bytes, allow_dev) },
+        Ok(bytes) => {
+            let bytes = match mode {
+                Mode::Kernel { .. } => kernel_trailer(&bytes),
+                _ => &bytes[..],
+            };
+            Subject { image: s.image, ..against(root, slot, t, bytes, allow_dev) }
+        }
     }
 }
 

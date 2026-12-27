@@ -1,0 +1,144 @@
+[
+  {
+    "name": "export-skips-the-words",
+    "file": "nonos-boot-check/src/export.rs",
+    "old": "if Statement::new(s.slot, s.root, s.measurement).as_ref() != Some(s) {",
+    "new": "if Statement::new(s.slot, s.root, s.measurement).map(|n| n.words) != Some(s.words) {",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "export-takes-a-trailing-byte",
+    "file": "nonos-boot-check/src/export.rs",
+    "old": "    if !r.0.is_empty() {\n        return Err(Refused::Shape);\n    }",
+    "new": "    if r.0.len() > 1 {\n        return Err(Refused::Shape);\n    }",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "export-takes-any-magic",
+    "file": "nonos-boot-check/src/export.rs",
+    "old": "if r.take(MAGIC.len()).ok_or(Refused::Shape)? != MAGIC {",
+    "new": "if r.take(MAGIC.len()).ok_or(Refused::Shape)?[..4] != MAGIC[..4] {",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "a-loader-checked-as-a-kernel",
+    "file": "nonos-boot-check/src/statement.rs",
+    "old": "Slot::Loader => membership(&s.root, &s.measurement, trailer),",
+    "new": "Slot::Loader => kernel_membership(&s.root, &s.measurement, trailer),",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "changed-byte-in-the-path",
+    "file": "nonos-boot-check/src/changed.rs",
+    "old": "let at = start + proof.len() / 2;",
+    "new": "let at = start / 2;",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "image-ignores-the-total",
+    "file": "nonos-boot-check/src/image.rs",
+    "old": "total != data.len() as u64 ||",
+    "new": "total == 0 ||",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "image-ignores-the-proof-flag",
+    "file": "nonos-boot-check/src/image.rs",
+    "old": "|| flags & HAS_PROOF == 0",
+    "new": "|| flags & HAS_PROOF == 2",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "image-proof-past-the-footer",
+    "file": "nonos-boot-check/src/image.rs",
+    "old": "(stop <= end).then(|| &data[offset..stop])",
+    "new": "(stop <= data.len()).then(|| &data[offset..stop])",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "statement-another-epoch",
+    "file": "nonos-boot-check/src/statement.rs",
+    "old": "Some(Statement { slot, root, measurement, epoch: BOOT_EPOCH, words })",
+    "new": "Some(Statement { slot, root, measurement, epoch: 0, words })",
+    "crate": "nonos-boot-check",
+    "test": "tests"
+  },
+  {
+    "name": "cli-ignores-the-image",
+    "file": "nonos-proof-verify/src/boot.rs",
+    "old": "(m == s.measurement)",
+    "new": "(m == m)",
+    "crate": "nonos-proof-verify",
+    "test": "",
+    "args": [
+      "--features",
+      "release-roots",
+      "--test",
+      "boot"
+    ]
+  },
+  {
+    "name": "cli-ignores-the-root",
+    "file": "nonos-proof-verify/src/boot.rs",
+    "old": "(r[..] == s.root[..])",
+    "new": "(r[..] == r[..])",
+    "crate": "nonos-proof-verify",
+    "test": "",
+    "args": [
+      "--features",
+      "release-roots",
+      "--test",
+      "boot"
+    ]
+  },
+  {
+    "name": "cli-facts-said-as-proven",
+    "file": "nonos-proof-verify/src/boot.rs",
+    "old": "facts stated by the machine, not proven:",
+    "new": "facts:",
+    "crate": "nonos-proof-verify",
+    "test": "",
+    "args": [
+      "--features",
+      "release-roots",
+      "--test",
+      "boot"
+    ]
+  },
+  {
+    "name": "kernel-bin-measured-whole",
+    "file": "nonos-proof-verify/src/run/image.rs",
+    "old": "nonos_boot_check::image::cut(b).map_or(b, |c| c.kernel)",
+    "new": "nonos_boot_check::image::cut(b).map_or(b, |_| b)",
+    "crate": "nonos-proof-verify",
+    "test": "kernel_bin",
+    "args": [
+      "--features",
+      "release-roots",
+      "--test",
+      "boot"
+    ]
+  },
+  {
+    "name": "kernel-bin-trailer-not-cut",
+    "file": "nonos-proof-verify/src/run/image.rs",
+    "old": "nonos_boot_check::image::cut(b).map_or(b, |c| c.trailer)",
+    "new": "nonos_boot_check::image::cut(b).map_or(b, |_| b)",
+    "crate": "nonos-proof-verify",
+    "test": "kernel_bin",
+    "args": [
+      "--features",
+      "release-roots",
+      "--test",
+      "boot"
+    ]
+  }
+]

@@ -21,6 +21,8 @@
 //! context it builds itself from the image, so anyone can repeat the boot
 //! and the decision of the spawn off the machine.
 
+#[cfg(feature = "release-roots")]
+mod boot;
 mod check;
 #[cfg(feature = "release-roots")]
 mod cli;

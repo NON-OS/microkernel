@@ -17,10 +17,11 @@ target/release/nonos-proof-verify transcript \
 | Command | Checks |
 |---|---|
 | `capsule --root R --image ELF --caps HEX TRAILER...` | the check of the spawn gate |
-| `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel |
+| `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel; a whole `kernel.bin` off the boot medium, as image or trailer, is cut by its footer |
 | `bootloader --root R --image EFI TRAILER...` | the kernel check of its loader (Authenticode) |
 | `device [--boot-root R] [--kernel-root R] [--nonce HEX] ENTRY...` | an NZKDPRF1 device STARK proof and any supplied roots or context |
 | `transcript FILE [--root R] TRAILER...` | the root rebuilt from its transcript, each trailer in the slot it opens |
+| `boot FILE [--image IMAGE] [--root R]` | the NBEX1 file a machine exports of its kernel or loader slot ([nonos-boot-check](../nonos-boot-check/README.md)): its words against its root and measurement, then its trailer as that gate checks it; `--image` measures the `kernel.bin` or loader here, `--root` holds the root to a file |
 
 Options: `--json` (the v1 report), `--allow-dev` (accept path-only
 development trailers, never as a release), `--help`, `--version`.
@@ -35,6 +36,10 @@ The nonce is 64 hex digits and must match the encoded context byte for byte.
 A successful raw check proves admission under the roots in the entry.
 The raw result carries no release verdict because the registry root comes
 from the entry.
+
+A `boot` report prints the facts the file carries under `facts stated by the
+machine, not proven`; without `--image` the measurement is the one the machine
+stated.
 
 The full page, with the codes and the JSON schema, is
 [docs/security/checking-the-claims-attestation-proofs.md](../docs/security/checking-the-claims-attestation-proofs.md).
