@@ -18,7 +18,9 @@
 //! over a blank one that answered first.
 
 use super::candidate::Candidate;
-use super::wait::{decide, Decision, LATE_BUDGET_MS};
+use super::wait::{
+    decide, late_rest_ms, Decision, LATE_BUDGET_MS, LATE_PAUSE_MS, LATE_REST_MAX_MS,
+};
 
 const BLANK: Candidate = Candidate { controller: 0, port: 0, store: false, plan: false };
 const NONOS: Candidate = Candidate { controller: 1, port: 2, store: true, plan: false };
@@ -56,5 +58,36 @@ fn past_the_budget_or_with_none_late_the_first_disk_is_served() {
         }
     }
     assert_eq!(decide(&[], 0, 0), Decision::Nothing);
-    assert_eq!(decide(&[], 1, LATE_BUDGET_MS), Decision::Nothing);
+}
+
+/// With no disk up at all, a late port is waited on past the budget, the
+/// rests growing with the wait up to a minute, so a drive that comes up
+/// late is served and one that never does is asked at most once a minute.
+#[test]
+fn with_no_disk_up_a_late_port_is_waited_on_past_the_budget() {
+    assert_eq!(decide(&[], 1, LATE_BUDGET_MS), Decision::Wait);
+    assert_eq!(decide(&[], 2, u64::MAX), Decision::Wait);
+    assert_eq!(decide(&[], 0, u64::MAX), Decision::Nothing, "none late: nothing to wait for");
+    assert_eq!(late_rest_ms(0), LATE_PAUSE_MS);
+    assert_eq!(late_rest_ms(LATE_BUDGET_MS - 1), LATE_PAUSE_MS);
+    assert_eq!(late_rest_ms(LATE_BUDGET_MS), 1_000);
+    assert_eq!(late_rest_ms(LATE_BUDGET_MS + 40_000), 10_000);
+    assert_eq!(late_rest_ms(u64::MAX), LATE_REST_MAX_MS);
+    let mut spent = LATE_BUDGET_MS;
+    let mut asks = 0;
+    while spent < LATE_BUDGET_MS + 3_600_000 {
+        spent += late_rest_ms(spent);
+        asks += 1;
+    }
+    assert!(asks < 90, "an hour past the budget costs {asks} asks");
+}
+
+#[test]
+fn the_late_ports_rest_by_the_rule() {
+    let late = include_str!("../../../capsule_driver_ahci/src/setup/late.rs");
+    let took =
+        "let (spent, took) = (asked.saturating_sub(start), uptime_ms().saturating_sub(asked));";
+    assert!(late.contains(took), "the wait and the ask timed");
+    assert!(late.contains("let rest = late_rest_ms(spent).saturating_sub(took);"));
+    assert!(late.contains("let _ = nonos_libc::mk_idle_ms(rest);"));
 }

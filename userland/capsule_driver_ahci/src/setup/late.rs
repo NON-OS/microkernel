@@ -22,7 +22,7 @@ use alloc::vec::Vec;
 
 use super::walk::port_up;
 use super::walked::Walk;
-use crate::choose::{decide, Candidate, Decision};
+use crate::choose::{decide, late_rest_ms, Candidate, Decision};
 
 /// A port that held something but had not come up when walked: its
 /// controller's device, the controller's place in the walk, and the port.
@@ -33,12 +33,10 @@ pub(super) struct Late {
     pub port: u8,
 }
 
-/// The rest between asks of the late ports when an ask ended at once.
-const LATE_PAUSE_MS: u64 = 500;
-
 /// Ask the late ports again until a disk that carries NONOS is up, none is
-/// late, or the budget is spent. Each ask brings a port up under its own
-/// timeouts, so the asks pace themselves.
+/// late, or the budget is spent with a disk to serve (choose/wait.rs). Each
+/// ask brings a port up under its own timeouts, and the rest after it is
+/// what is left of `late_rest_ms` once the ask is done.
 pub(super) fn wait_for_late(w: &mut Walk, mut late: Vec<Late>) {
     let start = uptime_ms();
     loop {
@@ -52,8 +50,10 @@ pub(super) fn wait_for_late(w: &mut Walk, mut late: Vec<Late>) {
                 late.push(at);
             }
         }
-        if uptime_ms().saturating_sub(asked) < LATE_PAUSE_MS {
-            let _ = nonos_libc::mk_idle_ms(LATE_PAUSE_MS);
+        let (spent, took) = (asked.saturating_sub(start), uptime_ms().saturating_sub(asked));
+        let rest = late_rest_ms(spent).saturating_sub(took);
+        if rest > 0 {
+            let _ = nonos_libc::mk_idle_ms(rest);
         }
     }
 }
