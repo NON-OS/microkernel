@@ -59,6 +59,24 @@ fn the_three_answers_draw_for_each_kind_of_boot() {
     }
 }
 
+/// Check it yourself on this kernel, which serves this window no proof
+/// bytes: what is missing, the smallest safe way, and the commands.
+#[test]
+fn check_it_yourself_draws_what_is_missing() {
+    let _alone = super::frame::alone();
+    for (name, scene) in
+        [("released", scenes::verified as fn()), ("development", scenes::development)]
+    {
+        for (w, h) in [(1280, 800), (2560, 1600)] {
+            scene();
+            let mut app = opened(w, h);
+            press(&mut app, &[u32::from(b'v')]);
+            let shot = shoot(&mut app, w, h);
+            save(&format!("proofs-live-{name}-{w}x{h}"), &shot.pixels, shot.at.width);
+        }
+    }
+}
+
 #[test]
 fn every_kind_of_boot_and_every_page_draws() {
     let _alone = super::frame::alone();

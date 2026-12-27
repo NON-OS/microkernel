@@ -27,7 +27,10 @@ pub mod check;
 pub mod evidence;
 pub mod firmware;
 pub mod judge;
+pub mod live;
 mod read;
 pub mod words;
 
-pub use read::{admissions, admitted_caps, answer, board, clock, sample, send};
+pub use read::{
+    admissions, admitted_caps, answer, board, clock, live_inputs, sample, send, uptime_ms,
+};

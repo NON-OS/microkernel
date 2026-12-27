@@ -43,7 +43,7 @@ pub fn paint(fb: &mut PaintBuffer, p: &Proofs, pane: &Rect, s: &Sizes) {
             head::paint(fb, p, pane, s);
             lines::paint(fb, p, pane, s);
         }
-        View::Step(_) | View::Program(_) => page::paint(fb, p, pane, s),
+        View::Step(_) | View::Program(_) | View::Live => page::paint(fb, p, pane, s),
         View::Code => code::paint(fb, p, pane, s),
     }
 }
@@ -52,7 +52,7 @@ pub fn paint(fb: &mut PaintBuffer, p: &Proofs, pane: &Rect, s: &Sizes) {
 pub fn extent(p: &Proofs, pane: &Rect, s: &Sizes) -> (u32, u32) {
     match p.view {
         View::Board | View::Programs => (lines::height(p, s), lines::area(p, pane, s).h),
-        View::Step(_) | View::Program(_) => (page::height(p, pane, s), pane.h),
+        View::Step(_) | View::Program(_) | View::Live => (page::height(p, pane, s), pane.h),
         View::Code => (0, pane.h),
     }
 }

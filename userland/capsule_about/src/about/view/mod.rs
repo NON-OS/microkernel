@@ -18,6 +18,7 @@
 //! board itself is judged in `data::proofs`; this holds the last one.
 
 mod actions;
+mod live;
 mod moves;
 mod page;
 mod pages;
@@ -30,7 +31,9 @@ use super::data::proofs::judge::programs::Row;
 use super::data::proofs::judge::signed::Signed;
 use super::data::proofs::judge::step::Item;
 use super::data::proofs::judge::Board;
+use super::data::proofs::live::Live;
 
+pub use live::live_page;
 pub use page::{Block, Page};
 pub use pages::{program_page, step_page};
 
@@ -42,6 +45,8 @@ pub enum View {
     /// One program, by its pid: the list may move while its page is open.
     Program(u32),
     Code,
+    /// Check it yourself: the proofs of this boot verified in this window.
+    Live,
 }
 
 pub struct Proofs {
@@ -65,6 +70,8 @@ pub struct Proofs {
     pub(crate) answered: (u64, bool),
     /// The person was told what a copy holds; the next press copies.
     pub warned: bool,
+    /// What Check it yourself came to, last time it ran.
+    pub live: Live,
 }
 
 /// The lines of the program list: the way in to how they are checked, then
@@ -92,6 +99,7 @@ impl Proofs {
             asking: false,
             answered: (0, true),
             warned: false,
+            live: Live::Idle,
         }
     }
 
@@ -108,6 +116,7 @@ impl Proofs {
                 let row = self.rows().iter().find(|r| r.pid == pid);
                 row.map(|r| program_page(r, board.keys))
             }
+            View::Live => Some(live_page(&self.live, self.facts.as_ref(), board.keys)),
             _ => None,
         }
     }

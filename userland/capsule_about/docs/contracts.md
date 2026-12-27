@@ -41,6 +41,11 @@ services:
   chosen route and the last report of its transport, and the clipboard for `C`;
   a lookup of `driver.virtio_gpu0` (no call) tells System which present path is
   live. `MkTimeMillis` and `MkTimeMonotonic` give the clock and uptime.
+- `V`, Check it yourself, would read `kernel.bin`, the loader and its trailer
+  through `MkInstallSource` and verify them with the gates' own check
+  (`nonos-boot-check`). The kernel serves those to a holder of DeviceEnum, which
+  this mask lacks, so the window says what is missing and makes no call
+  ([`src/about/data/proofs/read/live.rs`](../src/about/data/proofs/read/live.rs)).
 
 ## Authority
 

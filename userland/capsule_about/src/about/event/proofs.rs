@@ -33,6 +33,8 @@ pub fn act(state: &mut State, key: Key) -> EventOutcome {
         Key::Again => state.proofs.check_again(),
         Key::Copy => state.proofs.copy(),
         Key::Code => state.proofs.show_code(),
+        Key::Verify => state.proofs.check_yourself(),
+        Key::Change => state.proofs.change_byte(),
     }
     EventOutcome::Repaint
 }

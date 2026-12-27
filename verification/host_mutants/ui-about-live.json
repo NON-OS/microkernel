@@ -1,0 +1,79 @@
+[
+  {
+    "name": "nothing-run-passes",
+    "file": "userland/capsule_about/src/about/data/proofs/live/mod.rs",
+    "old": "    !runs.is_empty()\n        && runs",
+    "new": "    runs.is_empty()\n        || runs",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "any-refusal-of-a-changed-copy-passes",
+    "file": "userland/capsule_about/src/about/data/proofs/live/mod.rs",
+    "old": "true => matches!(r.held, Err(BootError::Proof(_))),",
+    "new": "true => r.held.is_err(),",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "a-changed-run-checks-the-true-trailer",
+    "file": "userland/capsule_about/src/about/data/proofs/live/mod.rs",
+    "old": "true => one_byte(i.slot, &i.trailer).map(|(t, at)| (t, Some(at)))?,",
+    "new": "true => one_byte(i.slot, &i.trailer).map(|(_, at)| (i.trailer.clone(), Some(at)))?,",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "accepted-copy-shown-good",
+    "file": "userland/capsule_about/src/about/view/live.rs",
+    "old": "(true, false) => (State::Failed, \"Accepted",
+    "new": "(true, false) => (State::Proven, \"Accepted",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "missing-shown-as-checked",
+    "file": "userland/capsule_about/src/about/view/live.rs",
+    "old": "page(State::NotChecked, \"Not checked here\", why, blocks)",
+    "new": "page(State::Proven, \"Not checked here\", why, blocks)",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "nothing-run-shown-by-its-verdict",
+    "file": "userland/capsule_about/src/about/view/live.rs",
+    "old": "let state = if runs.is_empty() { State::Unread } else { state };",
+    "new": "let state = if runs.is_empty() { state } else { state };",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "x-changes-nothing",
+    "file": "userland/capsule_about/src/about/view/actions.rs",
+    "old": "            self.run_live(true);",
+    "new": "            self.run_live(false);",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  }
+]

@@ -25,10 +25,13 @@ pub mod evidence;
 pub mod firmware;
 #[path = "../../capsule_about/src/about/data/proofs/judge/mod.rs"]
 pub mod judge;
+#[path = "../../capsule_about/src/about/data/proofs/live/mod.rs"]
+pub mod live;
 #[path = "../../capsule_about/src/about/data/proofs/words/mod.rs"]
 pub mod words;
 
 use alloc::string::String;
+use alloc::vec::Vec;
 use std::cell::{Cell, RefCell};
 
 use super::boots;
@@ -85,4 +88,25 @@ pub fn answer() -> Option<Signed> {
 
 pub fn clock() -> String {
     String::from("10:00:00")
+}
+
+thread_local! {
+    /// What the kernel serves Check it yourself: by default nothing, as to
+    /// a window without DeviceEnum.
+    static SERVED: RefCell<Result<Vec<live::Inputs>, live::Missing>> =
+        const { RefCell::new(Err(live::Missing::Authority)) };
+}
+
+/// What the kernel of this thread serves Check it yourself from now on.
+pub fn will_serve(r: Result<Vec<live::Inputs>, live::Missing>) {
+    SERVED.with(|s| *s.borrow_mut() = r);
+}
+
+pub fn live_inputs(_f: &Facts) -> Result<Vec<live::Inputs>, live::Missing> {
+    SERVED.with(|s| s.borrow().clone())
+}
+
+/// The uptime clock: the boot's own, so a check reads a steady time.
+pub fn uptime_ms() -> Option<u64> {
+    Some(NOW.with(Cell::get))
 }
