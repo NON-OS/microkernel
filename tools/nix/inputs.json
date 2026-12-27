@@ -10385,6 +10385,8 @@
    "userland/capsule_driver_i2c_hid/src/i2c_client",
    "userland/capsule_driver_i2c_hid/src/input",
    "userland/capsule_driver_i2c_hid/src/protocol",
+   "userland/capsule_driver_i2c_hid/src/server/handlers/health.rs",
+   "userland/capsule_driver_i2c_hid/src/server/respond.rs",
    "userland/capsule_driver_i2c_hid/src/setup",
    "userland/capsule_driver_i2c_hid/src/state",
    "userland/capsule_driver_i2c_pci/src/clients.rs",

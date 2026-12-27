@@ -53,6 +53,18 @@ pub mod keys;
 /// passes before dispatch, and the reply encoder a refusal is answered with.
 #[path = "../../capsule_driver_i2c_hid/src/protocol/mod.rs"]
 pub mod protocol;
+/// The health answer and the reply path it goes out by, at the paths the
+/// driver names them by; the serving loop around them is not mounted.
+pub mod server {
+    pub use super::reply_path as respond;
+    pub mod handlers {
+        pub use super::super::health_answer as health;
+    }
+}
+#[path = "../../capsule_driver_i2c_hid/src/server/handlers/health.rs"]
+pub mod health_answer;
+#[path = "../../capsule_driver_i2c_hid/src/server/respond.rs"]
+pub mod reply_path;
 #[path = "../../capsule_driver_i2c_hid/src/setup/mod.rs"]
 pub mod setup;
 /// Setup's layout list, which a posted key moves.
