@@ -6,6 +6,7 @@
 
 use crate::apfs::{info, Info};
 use crate::flow::{group_of, groups, list, plist, running, Stop, DIR};
+use crate::flow_firmware;
 use crate::guard::{nonos_group, Refusal};
 use crate::mac::Mac;
 use crate::record::render;
@@ -20,6 +21,15 @@ fn info_of<M: Mac>(mac: &mut M, dev: &str) -> Result<Info, Stop> {
     info(&raw).map_err(|e| Stop::Unreadable(e.0))
 }
 
+/// A release as fetched: `object`, its published `sha256`, its signature
+/// `bundle`, and the keys it is held to.
+struct Release<'a> {
+    object: &'a [u8],
+    sha256: &'a str,
+    bundle: &'a [u8],
+    keys: &'a Keys<'a>,
+}
+
 /// Verify `object` (with the published `sha256` and its signature `bundle`)
 /// before anything is written, then put it and the recoveryOS script on the
 /// NONOS data volume, under DIR.
@@ -32,10 +42,36 @@ pub fn stage<M: Mac>(
     made_by: &str,
     record_at: &str,
 ) -> Result<String, Stop> {
+    put(mac, &Release { object, sha256, bundle, keys }, false, made_by, record_at)
+}
+
+/// As `stage`, with the trackpad firmware of the macOS running behind the
+/// verified object in the Mach-O (flow_firmware.rs), when macOS gives it.
+pub fn stage_with_trackpad<M: Mac>(
+    mac: &mut M,
+    object: &[u8],
+    sha256: &str,
+    bundle: &[u8],
+    keys: &Keys,
+    made_by: &str,
+    record_at: &str,
+) -> Result<String, Stop> {
+    put(mac, &Release { object, sha256, bundle, keys }, true, made_by, record_at)
+}
+
+fn put<M: Mac>(
+    mac: &mut M,
+    release: &Release,
+    trackpad: bool,
+    made_by: &str,
+    record_at: &str,
+) -> Result<String, Stop> {
+    let &Release { object, sha256, bundle, keys } = release;
     check(object, sha256, bundle, keys).map_err(Stop::Verify)?;
     let digest = sha256_hex(object);
     mac.log(&format!("boot.bin {digest}: SHA-256 and both release signatures hold"));
-    let default = running(mac)?.group.ok_or(Stop::Unreadable("the running system's group"))?;
+    let macos = running(mac)?;
+    let default = macos.group.clone().ok_or(Stop::Unreadable("the running system's group"))?;
     let cs = list(mac, "now")?;
     let find = |name: &str, role: &str| {
         cs.iter()
@@ -86,7 +122,18 @@ pub fn stage<M: Mac>(
     // M4-class and later SoCs enter only the Mach-O; it is made from the
     // verified boot.bin, which stays beside it.
     let chip = mac.run("sysctl", &["-n", "machdep.cpu.brand_string"]);
-    let wrapped = macho::needed(&String::from_utf8_lossy(&chip.out)).then(|| macho::wrap(object));
+    let enters_macho = macho::needed(&String::from_utf8_lossy(&chip.out));
+    // boot.bin stays the bytes of the release. The firmware is in the Mach-O
+    // alone, whose own SHA-256 the script holds kmutil to.
+    let carried = if trackpad && enters_macho {
+        flow_firmware::carry(mac, object, &macos, &cs, macho::WINDOW)
+    } else {
+        if trackpad {
+            mac.log("no trackpad firmware: this Mac takes boot.bin as it is, with nothing added");
+        }
+        None
+    };
+    let wrapped = enters_macho.then(|| macho::wrap(carried.as_deref().unwrap_or(object)));
     let wrapped = wrapped.map(|w| w.ok_or(Stop::Script)).transpose()?;
     let sha = wrapped.as_deref().map_or(digest.clone(), sha256_hex);
     let (macho, sha256) = (wrapped.is_some(), sha.as_str());

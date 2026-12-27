@@ -22,6 +22,10 @@ pub trait Mac {
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool;
     /// The bytes at `path`, if it can be read.
     fn read(&mut self, path: &str) -> Option<Vec<u8>>;
+    /// As `read`, only a file of at most `most` bytes.
+    fn read_at_most(&mut self, path: &str, most: usize) -> Option<Vec<u8>> {
+        self.read(path).filter(|b| b.len() <= most)
+    }
     /// Make the folder `path` and those above it, never through a link.
     fn make_dir(&mut self, path: &str) -> bool;
     /// As `write`, only onto the volume `device` (files.rs `write_on`).
@@ -93,6 +97,10 @@ impl Mac for System {
 
     fn read(&mut self, path: &str) -> Option<Vec<u8>> {
         crate::files::read(std::path::Path::new(path))
+    }
+
+    fn read_at_most(&mut self, path: &str, most: usize) -> Option<Vec<u8>> {
+        crate::files::read_at_most(std::path::Path::new(path), most)
     }
 
     fn write_on(&mut self, device: &str, path: &str, bytes: &[u8], exec: bool) -> bool {

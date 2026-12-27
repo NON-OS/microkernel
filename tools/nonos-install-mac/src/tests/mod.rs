@@ -5,6 +5,7 @@ mod adopt_m5_tests;
 mod adopt_tests;
 mod area_tests;
 mod files_tests;
+mod firmware_made;
 mod fixture;
 mod flow_tests;
 mod hints_tests;
@@ -23,6 +24,7 @@ mod preflight_tests;
 mod records_tests;
 mod recovery_tests;
 mod root_tests;
+mod trackpad_tests;
 mod uninstall_tests;
 #[cfg(feature = "partition")]
 mod unpartition_tests;

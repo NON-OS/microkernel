@@ -4,7 +4,7 @@
 //! folders; a write replaces the file whole through a new one renamed over
 //! it; a relative path or one with .. is refused.
 
-use crate::files::{append, make_dir, read, write, write_private};
+use crate::files::{append, make_dir, read, read_at_most, write, write_private};
 use std::io::Write;
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::PathBuf;
@@ -188,5 +188,19 @@ fn a_write_over_a_hard_link_replaces_the_name_and_leaves_roots_file() {
     let (v, r) = (std::fs::metadata(&victim).unwrap(), std::fs::metadata(&record).unwrap());
     assert_eq!((v.nlink(), r.nlink()), (1, 1));
     assert_ne!(v.ino(), r.ino());
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
+#[test]
+fn a_bounded_read_takes_a_whole_regular_file_or_nothing() {
+    let d = scratch("bounded");
+    std::fs::write(d.join("f"), b"12345").unwrap();
+    symlink(d.join("f"), d.join("link")).unwrap();
+    assert_eq!(read_at_most(&d.join("f"), 5).unwrap(), b"12345");
+    assert!(read_at_most(&d.join("f"), 4).is_none());
+    assert!(read_at_most(&d.join("link"), 5).is_none());
+    let pipe = d.join("pipe");
+    assert!(std::process::Command::new("mkfifo").arg(&pipe).status().unwrap().success());
+    assert!(read_at_most(&pipe, 5).is_none());
     std::fs::remove_dir_all(&d).unwrap();
 }

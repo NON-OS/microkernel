@@ -51,7 +51,11 @@ release stage is signed by the release signer
    group of its own (development build, step 4).
 4. **Verify and place the stage.** The installer checks the SHA-256 and
    both signatures before it writes anything (development build, step 5;
-   [`flow_stage.rs:35`](../../tools/nonos-install-mac/src/flow_stage.rs#L35 "check")).
+   [`flow_stage.rs:70`](../../tools/nonos-install-mac/src/flow_stage.rs#L70 "check")).
+   With `--trackpad-firmware` it also reads the trackpad firmware of the macOS
+   running and puts it behind the verified stage ([firmware.md](firmware.md)).
+   If macOS does not give it, one line says why and the install goes on
+   without a trackpad. This has not run on an M5.
 5. **The recoveryOS step.** In the recoveryOS of the `NONOS` install, the
    recorded script lowers the policy of that install and configures the stage
    to boot (development build, step 6). The macOS policy is not named.

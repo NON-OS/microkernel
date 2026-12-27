@@ -32,7 +32,9 @@ mod dev_trust;
 mod disks;
 mod files;
 mod files_at;
+mod firmware;
 mod flow;
+mod flow_firmware;
 mod flow_prepare;
 // Shrinking macOS container, and erasing partitions and growing it back,
 // exist only in the partition build; a build without the feature carries
@@ -81,7 +83,7 @@ use std::path::Path;
 
 #[cfg(not(test))]
 const USAGE: &str = "usage: sudo nonos-install-mac prepare [--go-on-without-backup]
-       sudo nonos-install-mac stage --from <release URL or directory> --sha256 <hex>
+       sudo nonos-install-mac stage --from <release URL or directory> --sha256 <hex> [--trackpad-firmware]
        sudo nonos-install-mac verify --from <release URL or directory> --sha256 <hex>
        sudo nonos-install-mac partition   (builds with the partition feature)
        sudo nonos-install-mac uninstall [--adopt-user-record]";
@@ -132,8 +134,13 @@ fn main() {
                     r.map(|()| mac.log("boot.bin: SHA-256 and both signatures hold"))
                 }
                 (Some(o), Some(b), _) => {
-                    flow_stage::stage(&mut mac, &o, sha, &b, &trust.keys(), &made_by, &record_at)
-                        .map(|_| ())
+                    // Firmware is taken from macOS only when asked for.
+                    let stage = if args.iter().any(|a| a == "--trackpad-firmware") {
+                        flow_stage::stage_with_trackpad
+                    } else {
+                        flow_stage::stage
+                    };
+                    stage(&mut mac, &o, sha, &b, &trust.keys(), &made_by, &record_at).map(|_| ())
                 }
                 _ => Err(flow::Stop::Command("fetching boot.bin and boot.bin.sig")),
             }
