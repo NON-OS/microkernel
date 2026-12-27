@@ -13,6 +13,7 @@ mod fast;
 mod fetch;
 mod fetch_all;
 pub(super) mod local;
+mod medium;
 mod member;
 pub(super) mod named;
 mod open;
