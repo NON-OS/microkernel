@@ -18,6 +18,7 @@
 //! Pure: every rule, and that none of them can turn green on its own, is
 //! proven on the host (attest_doc_proofs).
 
+pub mod answers;
 pub mod board;
 pub mod chain;
 pub mod document;

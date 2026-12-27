@@ -67,5 +67,6 @@ nothing on the machine.
   document check), `userland/apps_proofs` (`about_*`: pages, keys, pointer,
   sizes) and `userland/demo_screen_proofs` (`proofs_*`: the drawn screens
   against their goldens).
-- Mutants: `tools/nonos-host-mutants verification/host_mutants/ui-about-proofs.json`.
+- Mutants: `tools/nonos-host-mutants verification/host_mutants/ui-about-proofs.json`
+  and `verification/host_mutants/ui-about-answers.json` (the three answers).
 - Static gate: `bash nonos-ci/run-static-checks.sh`.
