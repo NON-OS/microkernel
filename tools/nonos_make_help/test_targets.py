@@ -21,6 +21,7 @@ or do not exist, and the work itself is an echo in every case (MAKE, GATE,
 NIX), so nothing here builds, boots or runs the gate, even when a target is
 wrong."""
 
+import atexit
 import fcntl
 import os
 import shutil
@@ -59,10 +60,16 @@ def configure(path, *args):
                    env=dict(os.environ, NONOS_CONFIG_FILE=path), stdout=subprocess.DEVNULL)
 
 
+# Where the records and facts of the images the stand-ins "build" go.
+IMAGES = tempfile.mkdtemp(prefix="nonos-images-")
+atexit.register(shutil.rmtree, IMAGES, True)
+
+
 def make(*args, path=None):
     env = dict(os.environ)
     env.pop("NONOS_IN_FLAKE", None)
     env["NONOS_MIN_FREE_GB"] = "0"      # the disk of the machine the tests run on is its own
+    env["NONOS_IMAGES"] = IMAGES        # the records of what a test "built" stay out of target/
     if path is not None:
         env["PATH"] = path
     cmd = ["make", "--no-print-directory", f"MAKE=echo {HANDED} make", f"GATE=echo {HANDED} gate",

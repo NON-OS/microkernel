@@ -41,7 +41,7 @@ image:
 	$(call STEP,asks the kernel whether it can build that,$(OWN) check --config $(NONOS_CONFIG_FILE),make menu) \
 	$(call STEP,builds and signs the capsules and the kernel,$(MAKE) --no-print-directory nonos-mk-own-image 9>&-,make doctor) \
 	$(call STEP,proves the packed kernel is the one asked for,$(OWN) prove --config $(NONOS_CONFIG_FILE),make image) \
-	&& $(WORDS) record image
+	&& $(WORDS) record image && $(WORDS) table image
 
 # The newest image, whichever command built it, started by the target that
 # boots its kind, with the line that says which image it is.

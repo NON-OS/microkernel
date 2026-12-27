@@ -94,5 +94,47 @@
   "file": "tools/nonos_make_words/steps.py",
   "old": "                print(f\"Try: {hint}\", file=err, flush=True)\n",
   "new": "                print(f\"Try: {hint}\", file=err, flush=True)\n                keep(root, word, key, labels, took + [0] * (len(labels) - len(took)))\n"
+ },
+ {
+  "name": "table-without-the-reason",
+  "file": "tools/nonos_make_words/table.py",
+  "old": "            why.setdefault(full.LEFT_OUT[slug], []).append(slug)",
+  "new": "            why.setdefault(\"left out\", []).append(slug)"
+ },
+ {
+  "name": "table-forgets-the-programs-outside",
+  "file": "tools/nonos_make_words/table.py",
+  "old": "    for directory, reason in sorted(full.OUTSIDE.items()):",
+  "new": "    for directory, reason in ():"
+ },
+ {
+  "name": "table-wider-than-the-terminal",
+  "file": "tools/nonos_make_words/table.py",
+  "old": "            rows.append(first if len(first) <= width else first[:width - 1] + \"\u2026\")",
+  "new": "            rows.append(first)"
+ },
+ {
+  "name": "table-counts-tests-in",
+  "file": "tools/nonos_make_words/table.py",
+  "old": "        if slug in on or meta.group == \"test\":",
+  "new": "        if slug in on:"
+ },
+ {
+  "name": "facts-not-beside-the-image",
+  "file": "tools/nonos_make_words/table.py",
+  "old": "    f[\"facts\"] = beside(f[\"path\"]) + \".txt\"",
+  "new": "    f[\"facts\"] = \"facts.txt\""
+ },
+ {
+  "name": "full-ends-without-its-table",
+  "file": "mk/top/dev.mk",
+  "old": "$(WORDS) record full && $(WORDS) table full",
+  "new": "$(WORDS) record full"
+ },
+ {
+  "name": "image-ends-without-its-table",
+  "file": "mk/top/config.mk",
+  "old": "$(WORDS) record image && $(WORDS) table image",
+  "new": "$(WORDS) record image"
  }
 ]
