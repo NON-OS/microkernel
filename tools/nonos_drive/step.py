@@ -31,6 +31,25 @@ from .plug import link, plug, power, unplug
 from .steer import goto
 
 
+class Wall:
+    """The clock the waits of a step keep, and the taps of Awake with them:
+    the time of the machine that drives. A test hands the module another
+    (CLOCK), so a slow machine counts the same taps a fast one does."""
+
+    def time(self):
+        return time.time()
+
+    def sleep(self, secs):
+        time.sleep(secs)
+
+    def wait(self, event, secs):
+        """Whether `event` was set within `secs`."""
+        return event.wait(secs)
+
+
+CLOCK = Wall()
+
+
 def rel(q, dx, dy):
     q.cmd("input-send-event", events=[
         {"type": "rel", "data": {"axis": "x", "value": dx}},
@@ -96,7 +115,7 @@ def size(serial):
 def then(serial, start, text, secs):
     """TEXT printed since `start`, within SECS: after a key, the line that
     key brings about, though it came while the key step still ran."""
-    end = time.time() + secs
+    end = CLOCK.time() + secs
     while True:
         try:
             with open(serial, "rb") as f:
@@ -105,16 +124,16 @@ def then(serial, start, text, secs):
                     return True
         except FileNotFoundError:
             pass
-        if time.time() >= end:
+        if CLOCK.time() >= end:
             return False
-        time.sleep(0.25)
+        CLOCK.sleep(0.25)
 
 
 def upto(serial, start, texts, secs):
     """The first of TEXTS printed since `start`, or None once SECS passed: a
     wait that ends as soon as a round says it is over, and is never a fault
     when it says nothing, as the fixed wait it stands for was not."""
-    end = time.time() + secs
+    end = CLOCK.time() + secs
     while True:
         try:
             with open(serial, "rb") as f:
@@ -125,9 +144,9 @@ def upto(serial, start, texts, secs):
                     return hit
         except FileNotFoundError:
             pass
-        if time.time() >= end:
+        if CLOCK.time() >= end:
             return None
-        time.sleep(0.25)
+        CLOCK.sleep(0.25)
 
 
 # Where the serial log stood when the last `upto` step began, by log: the
@@ -150,7 +169,7 @@ def ends(serial, start, texts, secs):
     SECS passed. Only the first text is a pass; a round that stopped with
     another one is over, and waiting on for the first would wait for a
     line no one is left to say."""
-    end, seen = time.time() + secs, ""
+    end, seen = CLOCK.time() + secs, ""
     while True:
         try:
             with open(serial, "rb") as f:
@@ -161,17 +180,17 @@ def ends(serial, start, texts, secs):
         hit, line = first_line(seen, texts)
         if hit is not None:
             return hit, line
-        if time.time() >= end:
+        if CLOCK.time() >= end:
             lines = seen.strip().splitlines()
             return None, lines[-1].strip() if lines else "nothing"
-        time.sleep(0.25)
+        CLOCK.sleep(0.25)
 
 
 def logged(serial, text, secs):
     """TEXT anywhere in the serial log of this boot, from its first byte,
     within SECS: a line printed before the step began counts, where until:
     counts only what is printed after it begins."""
-    end = time.time() + secs
+    end = CLOCK.time() + secs
     while True:
         try:
             with open(serial, "rb") as f:
@@ -179,33 +198,33 @@ def logged(serial, text, secs):
                     return True
         except FileNotFoundError:
             pass
-        if time.time() >= end:
+        if CLOCK.time() >= end:
             return False
-        time.sleep(0.25)
+        CLOCK.sleep(0.25)
 
 
 def desktop(serial, secs):
     """The desktop up and not behind its lock screen, by the whole log,
     within SECS; else what it is instead."""
-    end = time.time() + secs
+    end = CLOCK.time() + secs
     while True:
         try:
             with open(serial, "rb") as f:
                 state = desktop_state(f.read().decode(errors="replace"))
         except FileNotFoundError:
             state = "no desktop"
-        if state == "desktop" or time.time() >= end:
+        if state == "desktop" or CLOCK.time() >= end:
             return state
-        time.sleep(0.25)
+        CLOCK.sleep(0.25)
 
 
 def after(serial, text, secs):
     """TEXT once more than when the step began: a line every install says."""
-    seen, end = count(serial, text), time.time() + secs
-    while time.time() < end:
+    seen, end = count(serial, text), CLOCK.time() + secs
+    while CLOCK.time() < end:
         if count(serial, text) > seen:
             return True
-        time.sleep(1)
+        CLOCK.sleep(1)
     return False
 
 
@@ -315,7 +334,7 @@ class Awake:
         self.thread = threading.Thread(target=self.tap, daemon=True)
 
     def tap(self):
-        while not self.stop.wait(self.every):
+        while not CLOCK.wait(self.stop, self.every):
             try:
                 self.q.key("shift")
                 self.taps += 1
@@ -434,7 +453,7 @@ def take(q, s, out, serial, film=None):
             dump(q, out)
         return ok
     if kind in ("wait", "pause"):
-        time.sleep(float(arg))
+        CLOCK.sleep(float(arg))
     elif kind == "say":
         subtitle(arg, film)
     elif kind == "shot":
