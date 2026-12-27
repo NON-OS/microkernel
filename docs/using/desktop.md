@@ -146,13 +146,13 @@ These keys go to the desktop shell whatever window has focus:
 | `Ctrl+Alt+Delete` | Opens `Secure attention`, which only the system can show, from which the screen can be hidden; pressed again on the hidden screen, it shows the desktop again. No window sees it ([`attention.rs:37`](../../userland/capsule_desktop_shell/src/state/attention.rs#L37 "chord")). |
 | Volume Up, Volume Down | Steps the master volume by 5 out of 100 and shows a notice such as `Volume 45%`. See [Sound and media](audio.md). |
 | Mute | Mutes or unmutes, and shows `Muted` or the level. |
-| Power | Asks `Power off and wipe memory?`; Power Off wipes memory and turns the machine off. On the lock screen it does nothing. |
+| Power | Asks `Power off and wipe memory?`; Power Off wipes memory and turns the machine off. On the lock screen it asks the same, over the lock. |
 | Sleep | Shows `NØNOS does not sleep; it stays on` ([`system_key.rs:66`](../../userland/capsule_desktop_shell/src/state/system_key.rs#L66 "SLEEP_NOT_SUPPORTED")). |
 | Lid closed, lid opened | Closing the lid turns the screen off and shows `Lid closed: screen off, computer still running`. NØNOS has no sleep, so the computer keeps running. Opening the lid brings the screen back with every window where it was, and shows the same notice again. With `Lock when the lid closes` on in Settings and a passphrase set, the screen is locked first. |
 
 One more chord never reaches a window: `Ctrl+Alt+Space` cycles the keyboard layout inside the keyboard driver. See [Keyboard layouts](keyboard-layouts.md).
 
-The power key asks before it powers anything off, and is let go unasked while the screen is locked ([`check.rs:61`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L61 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
+The power key asks before it powers anything off, and asks the same over the locked screen, where the question then takes every key and press until it is answered ([`check.rs:65`](../../userland/capsule_desktop_shell/src/server/lock/check.rs#L65 "Power")), whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
 
 The power button and the volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

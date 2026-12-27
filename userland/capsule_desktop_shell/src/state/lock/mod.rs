@@ -25,6 +25,7 @@ pub mod field;
 pub mod geometry;
 pub mod keys;
 pub mod released;
+pub mod route;
 pub mod screen;
 pub mod veil;
 pub mod verifier;

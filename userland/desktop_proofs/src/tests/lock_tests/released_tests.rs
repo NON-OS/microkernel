@@ -88,7 +88,7 @@ fn the_filter_drops_it_ahead_of_the_shell_and_dates_the_release_after_the_router
         + release;
     assert!(told < dated, "the shell dates its release once the router has dated its unlock");
     let frame = include_str!("../../../../capsule_desktop_shell/src/server/input/frame.rs");
-    let lock = frame.find("crate::server::lock::filter(ctx, kind, buf)").expect("lock filter");
+    let lock = frame.find("crate::server::lock::filter(ctx, by, kind, buf)").expect("lock filter");
     let attention = frame.find("handlers::attention::filter(").expect("attention");
     let key = frame.find("super::key::key(").expect("keys");
     let pointer = frame.find("super::pointer::pointer(").expect("pointer");

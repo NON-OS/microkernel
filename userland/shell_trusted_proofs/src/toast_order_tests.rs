@@ -31,7 +31,10 @@ fn at(text: &str, s: &str) -> usize {
 
 #[test]
 fn toasts_are_painted_under_every_prompt_and_hidden_in_the_band() {
-    let toasts = at(CHROME, "super::toasts::paint_in_chrome(ctx, !crate::server::trusted_band::wants_band(ctx));");
+    let toasts = at(
+        CHROME,
+        "super::toasts::paint_in_chrome(ctx, !crate::server::trusted_band::wants_band(ctx));",
+    );
     for prompt in [
         "super::prompts::paint(ctx, Prompt::is_app);",
         "super::prompts::paint(ctx, |p| p == Prompt::PowerOff);",
@@ -39,12 +42,20 @@ fn toasts_are_painted_under_every_prompt_and_hidden_in_the_band() {
         "super::attention::paint(ctx);",
         "super::lock::paint_prompt(ctx);",
     ] {
-        assert!(toasts < at(CHROME, prompt), "{prompt}");
+        let last = CHROME.rfind(prompt).unwrap_or_else(|| panic!("missing: {prompt}"));
+        assert!(toasts < last, "{prompt}");
     }
+    // Over the lock screen only the power-off question is drawn, no toast.
+    let lock = at(CHROME, "if super::lock::paint_screen(ctx) {");
+    let back = lock + at(&CHROME[lock..], "return;");
+    assert!(!CHROME[lock..back].contains("toasts"));
     assert_eq!(CHROME.matches("paint_in_chrome(").count(), 1);
     assert!(LAYER.contains("if shown && !ctx.toasts.is_empty() {"));
     assert!(BAND.contains("pub fn wants_band(ctx: &Context) -> bool {"));
-    assert!(BAND.contains("let want = wants_band(ctx);"), "the band and the toasts ask the same question");
+    assert!(
+        BAND.contains("let want = wants_band(ctx);"),
+        "the band and the toasts ask the same question"
+    );
 }
 
 #[test]
@@ -55,7 +66,8 @@ fn hidden_toasts_claim_no_presses() {
 
 #[test]
 fn a_notice_is_shown_under_its_sender_name() {
-    let name = at(NOTIFY, "let text = super::notify_from::attributed(sender_pid, &body[8..text_end]);");
+    let name =
+        at(NOTIFY, "let text = super::notify_from::attributed(sender_pid, &body[8..text_end]);");
     assert!(name < at(NOTIFY, "ctx.toasts.push(&text, level, crate::server::toast_clock::now());"));
     assert!(!NOTIFY.contains("ctx.toasts.push(&body["));
     assert!(FROM.contains("find(|e| e.pid == sender)"));
