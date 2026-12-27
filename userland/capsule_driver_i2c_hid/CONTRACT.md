@@ -33,7 +33,7 @@ reachable by nobody; the work of the driver is the input it posts.
 
 | Operation | Input | Output |
 |---|---|---|
-| `OP_HEALTHCHECK` | none | found flag, address, probe count |
+| `OP_HEALTHCHECK` | none | found flag, address, keyboard byte, counts; to a capsule, the found flag and keyboard byte alone |
 | `OP_DESCRIPTOR` | none | cached HID descriptor bytes |
 
 Unknown operations reply `E_BAD_OP`; op 2, a re-probe nothing sent, is gone and
