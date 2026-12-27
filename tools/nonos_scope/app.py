@@ -26,6 +26,8 @@ class Scope:
         self.name, self.choice, self.path = tree.choice()
         self.saved = self.choice
         self.written = False                # whether :w wrote the choice
+        self.listing = None                 # the listing open, or last open
+        self.listings = {}                  # slug: Listing, read once each
 
     # what is shown
 
@@ -68,8 +70,18 @@ class Scope:
             self.typing(key)
             return
         self.say("")
+        if self.screen == "listing":
+            if key == ":":
+                self.prompt = key
+            elif key == "g" and self.listing.code is not None:
+                self.prompt = "g "
+            else:
+                self.listing.press(key, self)
+            return
         rows, cols = self.rows(), self.columns
-        if key in MOVES:
+        if key == "enter" and rows:
+            self.open(self.current())
+        elif key in MOVES:
             self.row = max(0, min(len(rows) - 1, self.row + MOVES[key]))
         elif key in ("left", "h", "right", "l"):
             self.col = max(0, min(len(cols) - 1, self.col + (1 if key in ("right", "l") else -1)))
@@ -106,10 +118,20 @@ class Scope:
             if kind == "/":
                 self.found = text
                 self.find(text, 0)
+            elif kind == "g":
+                self.listing.jump(text, self)
             else:
                 self.command(text.strip())
         elif len(key) == 1:
             self.prompt += key
+
+    def open(self, program):
+        """The listing of a program, read the first time it is opened."""
+        from .listing import Listing
+        if program.slug not in self.listings:
+            self.listings[program.slug] = Listing(self.tree, program)
+        self.listing = self.listings[program.slug]
+        self.screen = "listing"
 
     def find(self, text, start):
         """Move to the first program from `start` whose name, handle or slug holds `text`."""

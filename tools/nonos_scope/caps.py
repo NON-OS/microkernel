@@ -76,6 +76,11 @@ def scrollbar(cv, x, y, h, top, count):
         cv.put(x, y + i, "█" if at <= i < at + size else "│", "dim")
 
 
+def shown(path, root):
+    """A path under the tree from its root, any other whole."""
+    return str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
+
+
 def side(cv, app, x, p):
     """The program under the cursor: what its Capsule.mk says, then every right with how many hold it."""
     if p is None:
@@ -85,7 +90,7 @@ def side(cv, app, x, p):
     built = tree.built(p)
     for key, value in (("dir", p.dir), ("handle", p.handle), ("caps", f"{p.required:013x}"),
                        ("optional", f"{p.optional:013x}" if p.optional else "-"), ("needs", " ".join(p.needs) or "-"),
-                       ("built", str(built.relative_to(tree.root)) if built else "not built  " + tree.build_command(p))):
+                       ("built", shown(built, tree.root) if built else "not built  " + tree.build_command(p))):
         lines.append((f"{key:<9}{value}", "text"))
     lines += [("", ""), ("caps      held by", "dim")]
     for name, bit in tree.bits.items():

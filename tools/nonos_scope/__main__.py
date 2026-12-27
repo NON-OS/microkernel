@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """nonos-scope: the rights of every program, on the full screen or as text.
 
-usage: nonos-scope [caps] [--json] [--dump WIDTHxHEIGHT]
+usage: nonos-scope [caps | listing PROGRAM [ADDRESS]] [--json] [--dump WIDTHxHEIGHT]
 
-On a terminal it opens the screen; when the output is no terminal it prints
-the same facts as plain text, or as JSON with --json. --dump prints the
-screen as it is drawn at that size.
+caps is the rights of every program; listing is the code of one built
+program, at its entry or at ADDRESS (an address or a function name). On a
+terminal it opens the screen; when the output is no terminal it prints the
+same facts as plain text, or as JSON with --json. --dump prints the screen as
+it is drawn at that size.
 
 exit status: 0; 64 a wrong option"""
 
@@ -41,13 +43,54 @@ def text(tree):
     return out
 
 
-def dump(tree, size):
+USAGE = "usage: nonos-scope [caps | listing PROGRAM [ADDRESS]] [--json] [--dump WIDTHxHEIGHT]"
+
+
+def listing_facts(lst):
+    """The listing of a program, as data."""
+    out = {"program": lst.program.name, "why": list(lst.why) if lst.why else None}
+    c = lst.code
+    if c is None:
+        return out
+    out.update({"file": str(c.path), "insns": len(c.insns), "gates": c.found.gates, "complete": not c.found.unknown,
+                "functions": [{"name": f.name, "addr": f.addr, "size": f.size, "insns": f.last - f.first,
+                               "xrefs": [c.where(a) for a in sorted(c.refs.get(f.addr, []))]} for f in c.funcs],
+                "calls": [{"tag": k.name, "call": k.call, "needs": k.right or None, "refused": c.refused(k),
+                           "sites": k.sites} for k in c.calls],
+                "unknown": [{"addr": s.addr, "why": s.why} for s in c.found.unknown]})
+    return out
+
+
+def listing_text(lst):
+    """The listing as lines of text: a head for each function, then its instructions."""
+    if lst.code is None:
+        return [f"{lst.program.name}  {lst.why[0]}  {lst.why[1]}"]
+    from .listing import insn_parts, xrefs_parts
+    c, out = lst.code, []
+    for kind, v in lst.lines:
+        if kind == "gap":
+            out.append("")
+        elif kind == "head":
+            out.append("".join(t for t, _ in [(v.name, ""), (f"  {v.size} bytes  ", "")] + xrefs_parts(c, c.refs.get(v.addr, []))))
+        elif kind == "label":
+            out.append(f"loc_{v:x}:")
+        else:
+            out.append(f"{c.insns[v].addr:08x}  " + "".join(t for t, _ in insn_parts(c, v, 8)).rstrip())
+    return out
+
+
+def dump(app, size):
     m = re.match(r"(\d{2,3})x(\d{2,3})\Z", size or "")
     if not m:
         return None
     cv = Canvas(int(m.group(1)), int(m.group(2)))
-    screens.draw(cv, Scope(tree))
+    app.size = (cv.w, cv.h)
+    screens.draw(cv, app)
     return cv.flat().lines()
+
+
+def program(tree, word):
+    return next((p for p in tree.programs if word in (p.name, p.handle, p.slug)), None)
 
 
 def main(argv=None):
@@ -55,33 +98,56 @@ def main(argv=None):
     if argv in (["-h"], ["--help"]):
         print(__doc__)
         return 0
-    args = [a for a in argv if a not in ("caps", "--json")]
-    if args and args[0] != "--dump" or len(args) not in (0, 2):
-        print("usage: nonos-scope [caps] [--json] [--dump WIDTHxHEIGHT]", file=sys.stderr)
+    words, size, k = [], None, 0
+    while k < len(argv):
+        if argv[k] == "--dump" and k + 1 < len(argv):
+            size, k = argv[k + 1], k + 2
+            continue
+        if argv[k] != "--json":
+            words.append(argv[k])
+        k += 1
+    if words[:1] == ["caps"]:
+        words = words[1:]
+    elif words[:1] == ["listing"] and len(words) in (2, 3):
+        pass
+    if words and (words[0] != "listing" or len(words) not in (2, 3)) or "--dump" in argv and size is None:
+        print(USAGE, file=sys.stderr)
         return 64
     tree = model.Tree()
-    if args:
-        lines = dump(tree, args[1])
+    app = Scope(tree)
+    if words:
+        p = program(tree, words[1])
+        if p is None:
+            print(f"nonos-scope: no program {words[1]}", file=sys.stderr)
+            return 64
+        app.open(p)
+        if len(words) == 3 and app.listing.code is not None:
+            app.listing.jump(words[2], app)
+            if app.bad:
+                print(f"nonos-scope: {app.message}", file=sys.stderr)
+                return 64
+    if size is not None:
+        lines = dump(app, size)
         if lines is None:
             print("nonos-scope: --dump WIDTHxHEIGHT, such as 150x46", file=sys.stderr)
             return 64
         print("\n".join(lines))
         return 0
     if "--json" in argv:
-        print(json.dumps(facts(tree), indent=1))
+        print(json.dumps(listing_facts(app.listing) if words else facts(tree), indent=1))
         return 0
     if not (sys.stdin.isatty() and sys.stdout.isatty()) or os.environ.get("TERM", "dumb") in ("", "dumb"):
-        print("\n".join(text(tree)))
+        print("\n".join(listing_text(app.listing) if words else text(tree)))
         return 0
-    return full_screen(tree)
+    return full_screen(tree, app)
 
 
-def full_screen(tree):
+def full_screen(tree, app=None):
     """The screen until it is left; :menu opens the menu of make after it."""
     from nonos_menu.theme import ascii_only
     from .loop import Screen, run
     from nonos_config import store
-    app = Scope(tree)
+    app = app or Scope(tree)
     with Screen() as terminal:
         opened = run(app, terminal, ascii_only(os.environ))
     if opened and opened[0] == "menu":

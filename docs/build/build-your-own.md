@@ -22,6 +22,8 @@ The menu asks what you are building: a desktop, a private laptop, a server, an a
 
 The menu opens on caps: one row per program the catalogue knows, the rights its `Capsule.mk` requires as 13 hex digits, then one column per right some program holds, `x` required, `o` optional, `·` not held, and on the right what the program under the cursor holds and how many programs hold each of those rights ([`tools/nonos_scope/caps.py:34`](../../tools/nonos_scope/caps.py#L34 "draw")). Space puts a program in the choice with what it needs, or takes it out; `c` sorts by the chosen column, `d` sets the choice beside each goal, `/` finds a program, `:w` writes the choice, `:q` leaves, and `:menu` opens the pages below. `python3 -m nonos_scope --json` prints the same facts.
 
+Enter opens the listing of the program under the cursor, read from its built file by the `llvm-objdump` of the pinned toolchain ([`tools/nonos_scope/listing.py:226`](../../tools/nonos_scope/listing.py#L226 "draw")): its functions on the left, its code in the middle with the bytes of the cursor's instruction below, and on the right every kernel call it makes with the right that call needs. A function that only wraps one kernel call is named as libc names that call, the gate is `mk_call`, and every other function is `sub_` and its address. Enter follows a call or a jump, `x` lists what calls or jumps to the cursor, `g` goes to a name or an address and Esc goes back. A program not built says so and names the command that builds it. `python3 -m nonos_scope listing input_router` prints the listing as text.
+
 The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../../tools/nonos_menu/facts/index.py#L8 "RAIL")):
 
 | page | what it is for |
