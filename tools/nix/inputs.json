@@ -10386,6 +10386,7 @@
    "userland/capsule_driver_i2c_hid/src/protocol",
    "userland/capsule_driver_i2c_hid/src/setup",
    "userland/capsule_driver_i2c_hid/src/state",
+   "userland/capsule_driver_i2c_pci/src/clients.rs",
    "userland/capsule_driver_i2c_pci/src/constants",
    "userland/capsule_driver_i2c_pci/src/discover",
    "userland/capsule_driver_i2c_pci/src/driver.rs",
@@ -10441,6 +10442,7 @@
    "src/hardware/inventory/i2c_host.rs",
    "src/hardware/inventory/i2c_present.rs",
    "src/userspace/init/spawn_plan/drivers_bus/i2c.rs",
+   "userland/capsule_driver_i2c_pci/src/clients.rs",
    "userland/capsule_driver_i2c_pci/src/constants",
    "userland/capsule_driver_i2c_pci/src/discover/acpi_touchpad.rs",
    "userland/capsule_driver_i2c_pci/src/discover/classify.rs",
@@ -10476,6 +10478,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_driver_i2c_pci/src/clients.rs",
    "userland/capsule_driver_i2c_pci/src/constants",
    "userland/capsule_driver_i2c_pci/src/discover",
    "userland/capsule_driver_i2c_pci/src/driver.rs",

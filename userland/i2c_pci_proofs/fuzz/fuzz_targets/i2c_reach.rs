@@ -56,7 +56,7 @@ fuzz_target!(|data: &[u8]| {
         }
         let (addr, w, r) = (s[0], s.get(1..3).unwrap_or(&[]), s.get(3..).unwrap_or(&[]));
         let before = reach;
-        reach = reach.after_read(addr, w, r);
+        reach = reach.answered(addr, w, r).map_or(reach, |d| Reach::declared([d]));
         let now = allowed(&reach);
         assert!(now.iter().all(|a| was.contains(a)), "the reach never widens");
         if now != was {

@@ -34,7 +34,9 @@ mod reply;
 mod sched;
 mod time;
 
-pub use call::{mk_ipc_call_timeout, mk_service_lookup, serve, Served, SERVICE_PID, SERVICE_PORT};
+pub use call::{
+    mk_ipc_call_timeout, mk_service_lookup, own, serve, Owned, Served, SERVICE_PID, SERVICE_PORT,
+};
 pub use device_list::{list_devices, mk_device_list};
 pub use input::{
     mk_input_event_post, refuse_posts, take_events, InputEvent, INPUT_KIND_BUTTON_DOWN,

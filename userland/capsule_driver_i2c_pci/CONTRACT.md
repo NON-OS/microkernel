@@ -34,8 +34,19 @@ every declared address is in reach (`declared` in
 `src/setup/sequence/order.rs`). The first time the client then writes exactly
 the HID descriptor register declared for one of those addresses and reads a
 valid HID descriptor back (wHIDDescLength 30, bcdVersion 1.00) through
-`OP_TRANSFER`, the reach becomes that address alone
-(`src/transaction/types/narrow.rs`). Nothing else narrows it. When the client
+`OP_TRANSFER`, that client holds that address alone
+(`src/transaction/types/narrow.rs`). Nothing else narrows it.
+
+Each client has a seat of its own on the bus, two at most, so a touchpad driver
+and a keyboard driver on one controller each drive one device
+(`src/transaction/types/seat.rs`). A client reaches the device it holds, or
+before it holds one the reach above without every device another client holds;
+a client past the seats reaches nothing. A seat whose client is gone, its pid no
+longer owning `driver.i2c_hid0` or `driver.i2c_hid1` in the registry, is freed
+before a new client is seated, so a HID driver started again gets its device
+back; a live client's seat is never freed (`src/clients.rs`). Each client's asks of `OP_ACPI_HID`
+start at its seat, so two clients asking at once are named different devices
+first. When the client
 will not drive a device in reach it says so with `OP_REFUSE_HID`: that address
 leaves the reach for the rest of the session, and the reach falls back to the
 devices declared on the controller at the bind that are left, so another device

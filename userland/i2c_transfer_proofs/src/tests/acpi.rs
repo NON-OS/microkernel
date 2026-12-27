@@ -33,18 +33,28 @@ pub type Named = (u8, u16, u16, u8);
 /// The reply's payload, status first, once it is seen to go to the caller
 /// under the request's op and id and to leave the reply buffer wiped.
 pub fn ask(d: &Driver) -> Vec<u8> {
+    ask_from(d, 42)
+}
+
+/// `ask`, sent by the client process `pid`.
+pub fn ask_from(d: &Driver, pid: u32) -> Vec<u8> {
     let mut out = reply_buffer();
-    acpi_hid::handle(d, 42, &Request { op: OP_ACPI_HID, request_id: 9 }, &mut out);
+    acpi_hid::handle(d, pid, &Request { op: OP_ACPI_HID, request_id: 9 }, &mut out);
     let (to, bytes) = take_reply().expect("the handler replied");
     assert!(wiped(&out), "the reply buffer kept the answer");
     let (echo, payload) = parse(&bytes).expect("the reply parses");
-    assert_eq!((to, echo.op, echo.request_id), (42, OP_ACPI_HID, 9));
+    assert_eq!((to, echo.op, echo.request_id), (pid, OP_ACPI_HID, 9));
     payload.to_vec()
 }
 
 /// What one ask names, or None for an empty OK; any other reply fails.
 pub fn named_once(d: &Driver) -> Option<Named> {
-    let p = ask(d);
+    named_once_by(d, 42)
+}
+
+/// `named_once`, asked by the client process `pid`.
+pub fn named_once_by(d: &Driver, pid: u32) -> Option<Named> {
+    let p = ask_from(d, pid);
     assert_eq!(p[..4], E_OK.to_le_bytes(), "OP_ACPI_HID failed");
     let body = &p[4..];
     if body.is_empty() {

@@ -34,6 +34,9 @@
 // capsule's no_std build does.
 extern crate alloc;
 
+/// Whether a client is gone, asked of the registry through the shim.
+#[path = "../../capsule_driver_i2c_pci/src/clients.rs"]
+pub mod clients;
 #[path = "../../capsule_driver_i2c_pci/src/constants/mod.rs"]
 pub mod constants;
 #[path = "../../capsule_driver_i2c_pci/src/discover/mod.rs"]

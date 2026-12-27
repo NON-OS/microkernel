@@ -18,7 +18,8 @@ use crate::driver::Driver;
 use crate::protocol::{Request, E_OK};
 use crate::server::respond;
 
-/// Answer with a touchpad a client may reach: its I2C slave address, HID
+/// Answer with a touchpad the client may reach, its own reach
+/// (transaction/types/seat.rs): its I2C slave address, HID
 /// descriptor register, GPIO pin and interrupt facts (the kernel's HID_INFO
 /// bits), packed little-endian. Multi-SKU firmware declares several pads
 /// and only one is fitted, so until a client has read a pad's descriptor
@@ -33,7 +34,11 @@ use crate::server::respond;
 /// pad. An empty body means nothing is in reach, and the HID driver finds
 /// no pad.
 pub fn handle(driver: &Driver, sender_pid: u32, req: &Request, out: &mut [u8]) {
-    let Some((addr, reg)) = driver.reach.get().named(&driver.acpi_hid_asks) else {
+    let _ = driver.reach_for(sender_pid);
+    let mut seats = driver.seats.get();
+    let named = seats.named(sender_pid, driver.reach.get());
+    driver.seats.set(seats);
+    let Some((addr, reg)) = named else {
         let _ = respond::send(sender_pid, req, E_OK, &[], out);
         return;
     };

@@ -26,6 +26,12 @@ fn declared() -> Reach {
     Reach::declared([(0x2C, 0x0001), (0x15, 0x0020), (0x10, 0x0001)])
 }
 
+/// The reach once a client wrote `write` to `addr` and read `read` back:
+/// the device alone when it answered as one, else unchanged.
+fn narrowed(r: Reach, addr: u8, write: &[u8], read: &[u8]) -> Reach {
+    r.answered(addr, write, read).map_or(r, |d| Reach::declared([d]))
+}
+
 fn reached(r: &Reach) -> Vec<u8> {
     (0..=u8::MAX).filter(|&a| r.allows(a)).collect()
 }
@@ -33,7 +39,7 @@ fn reached(r: &Reach) -> Vec<u8> {
 #[test]
 fn refusing_the_narrowed_device_falls_back_to_the_others_declared() {
     let fallback = declared();
-    let narrowed = fallback.after_read(0x2C, &[0x01, 0x00], &DESC);
+    let narrowed = narrowed(fallback, 0x2C, &[0x01, 0x00], &DESC);
     assert_eq!(reached(&narrowed), [0x2C]);
     let refused = Reach::default().with(0x2C, 0x0001);
     let widened = fallback.without(&refused);
@@ -50,7 +56,7 @@ fn a_refused_device_never_comes_back_and_nothing_outside_the_bind_enters() {
         let r = fallback.without(&refused);
         assert!(!r.allows(a), "{a:#04x} came back");
         assert!(reached(&r).iter().all(|x| fallback.allows(*x)), "an undeclared address entered");
-        let read = r.after_read(a, &[0x01, 0x00], &DESC);
+        let read = narrowed(r, a, &[0x01, 0x00], &DESC);
         assert!(!read.allows(a), "a read narrowed to a refused device");
     }
     assert!(reached(&fallback.without(&refused)).is_empty(), "all refused, none in reach");
