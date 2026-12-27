@@ -108,7 +108,8 @@ jobs:
       # aggregate root, which exists only once the kernel is built: the first
       # seal stops for it and the runner signs it with its scratch anchor. The
       # second seal refuses that anchor, which no release publishes; the runner
-      # lists it in the key manifest of this checkout, and the third seal goes on
+      # lists it in the key manifest and commits that in this checkout alone, as
+      # a seal takes no uncommitted change beside a key. The third seal goes on
       # to the floor gate (nonos-ci/release_seal_refusal.py).
       - name: The release seal refuses media without floor.approval
         run: |
@@ -132,6 +133,8 @@ jobs:
             python3 nonos-ci/release_seal_refusal.py anchor "$RUNNER_TEMP/release-seal-2.log"
             python3 nonos-ci/release_seal_refusal.py publish nonos-data/trust/keys/key-manifest.json \
               nonos-data/trust/keys/nonos_trust_anchor_ed25519.pub nonos-data/trust/keys/nonos_trust_anchor_mldsa65.pub
+            git -c user.name=runner -c user.email=runner@localhost -c commit.gpgsign=false \
+              commit -q -m "scratch anchor" -- nonos-data/trust/keys/key-manifest.json
             seal "$RUNNER_TEMP/release-seal.log"
           fi
           python3 nonos-ci/release_seal_refusal.py floor "$RUNNER_TEMP/release-seal.log"
