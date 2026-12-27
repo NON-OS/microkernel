@@ -180,6 +180,9 @@ step "stub admissions" python3 scripts/check_stubs.py
 step "test lanes" python3 scripts/check_test_lanes.py
 step "unreachable kernel functions" python3 scripts/check_unreachable.py
 step "README figures" python3 nonos-ci/readme_figures_check.py
+# The scripts of the flake check static-abi, each run and not only up to the
+# first that fails.
+step "ABI and contract checks" python3 nonos-ci/flake_scripts.py static-abi
 steps_finish
 
 # Where documentation, module size and page wording (tools/doc_style) fall short, tree-wide; reported.
