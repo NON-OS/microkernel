@@ -69,7 +69,11 @@ fn type_by_pointer(ctx: &mut Context, text: &[u8]) {
 fn offered(step: u8, (w, h): (u32, u32), px: &mut Vec<u32>) -> Context {
     px.resize((w * h) as usize, 0);
     let mut ctx = crate::state::context(px.as_mut_ptr() as u64, w, h, step);
-    assert!(ctx.keyless.tick(QUIET_MS, || Found { built_in: false, usb: true }));
+    assert!(ctx.keyless.tick(QUIET_MS, || Found {
+        built_in: false,
+        usb: true,
+        ..Found::default()
+    }));
     draw(&ctx);
     ctx
 }
@@ -77,21 +81,24 @@ fn offered(step: u8, (w, h): (u32, u32), px: &mut Vec<u32>) -> Context {
 #[test]
 fn the_quiet_offers_the_keyboard_on_screen_and_a_key_takes_it_back() {
     let mut k = Keyless::default();
-    let found = || Found { built_in: true, usb: false };
+    let found = || Found { built_in: true, usb: false, ..Found::default() };
     assert!(!k.tick(QUIET_MS - 1, found), "too soon");
     assert!(k.tick(QUIET_MS, found) && k.offered);
     assert!(!k.tick(QUIET_MS + 1_000, found), "nothing new to show");
-    assert!(k.tick(QUIET_MS + 2_000, || Found { built_in: true, usb: true }), "a driver came up");
+    assert!(
+        k.tick(QUIET_MS + 2_000, || Found { built_in: true, usb: true, ..Found::default() }),
+        "a driver came up"
+    );
     k.key();
     assert!(!k.offered && !k.tick(QUIET_MS * 4, found), "a key came: no more offered");
 }
 
 #[test]
 fn screen_one_says_no_key_came_and_what_was_found() {
-    let k = Found { built_in: false, usb: true }.lines();
+    let k = Found { built_in: false, usb: true, ..Found::default() }.lines();
     assert_eq!(k[0], b"Built-in keyboard: none answered.");
     assert_eq!(k[1], &b"USB keyboard: the ports are read; no USB keyboard sent a key."[..]);
-    let k = Found { built_in: true, usb: false }.lines();
+    let k = Found { built_in: true, usb: false, ..Found::default() }.lines();
     assert!(k[0].starts_with(b"Built-in keyboard: its controller answered"));
     assert_eq!(k[1], b"USB keyboard: the USB ports are not read.");
     for size in SIZES {
@@ -181,4 +188,36 @@ fn every_key_on_screen_lies_in_its_box_and_none_overlaps_another() {
         (0x21..0x7f).all(|c| all.contains(&c)),
         "every printable ASCII key, once shifted or not"
     );
+}
+
+#[test]
+fn screen_one_names_an_i2c_keyboard_driven_or_found_and_unread() {
+    use setup_screen_proofs::keyless::found::I2cKeyboard;
+    let none = Found { built_in: true, usb: true, ..Found::default() }.lines();
+    assert_eq!(none.len(), 2, "no I2C line when the I2C driver holds no keyboard");
+    let driven = Found { i2c: I2cKeyboard::Driven, ..Found::default() }.lines();
+    assert_eq!(driven[2], &b"I2C keyboard: it is driven, but no key came from it."[..]);
+    let unread = Found { i2c: I2cKeyboard::Unread, ..Found::default() }.lines();
+    assert!(unread[2].starts_with(b"I2C keyboard: one was found, but its keys"));
+}
+
+#[test]
+fn the_i2c_drivers_answer_is_read_for_its_keyboard_alone() {
+    use setup_screen_proofs::keyless::found::{keyboard_of, I2cKeyboard};
+    let reply = |bits: u8, status: i32| {
+        let mut r = vec![0u8; 24 + 56];
+        r[0..4].copy_from_slice(&0x4E48_4944u32.to_le_bytes());
+        r[20..24].copy_from_slice(&status.to_le_bytes());
+        r[26] = bits;
+        r
+    };
+    assert_eq!(keyboard_of(&reply(1, 0)), I2cKeyboard::Driven);
+    assert_eq!(keyboard_of(&reply(2, 0)), I2cKeyboard::Unread);
+    assert_eq!(keyboard_of(&reply(0, 0)), I2cKeyboard::None);
+    assert_eq!(keyboard_of(&reply(2, -22)), I2cKeyboard::None, "a refusal names nothing");
+    let mut wrong = reply(2, 0);
+    wrong[0] ^= 1;
+    assert_eq!(keyboard_of(&wrong), I2cKeyboard::None, "another wire names nothing");
+    assert_eq!(keyboard_of(&reply(2, 0)[..26]), I2cKeyboard::None, "cut short");
+    assert_eq!(keyboard_of(&[]), I2cKeyboard::None);
 }

@@ -17,8 +17,24 @@
 /*
  * The keyboard drivers that run, by the services they serve: the PS/2
  * driver serves its name only once the controller answered its bring-up,
- * and the USB HID driver once the controllers are read.
+ * and the USB HID driver once the controllers are read. The I2C driver is
+ * asked what it holds: a keyboard it drives, or one it found and cannot
+ * read, which it stays up to tell.
  */
+
+use alloc::vec::Vec;
+
+use nonos_libc::ipc_call;
+
+/* What the I2C input driver holds of a keyboard. */
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum I2cKeyboard {
+    #[default]
+    None,
+    Driven,
+    /* Found, its keys of a kind this system cannot read. */
+    Unread,
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Found {
@@ -26,16 +42,56 @@ pub struct Found {
     pub built_in: bool,
     /* The USB input driver runs. */
     pub usb: bool,
+    pub i2c: I2cKeyboard,
 }
+
+/* The I2C driver's wire: its magic, version and health op, and where the
+ * keyboard bits sit in the reply (after the header and the status). */
+const I2C_MAGIC: [u8; 4] = *b"DIHN";
+const I2C_VERSION: u16 = 1;
+const I2C_HEALTH: u16 = 1;
+const I2C_HDR: usize = 20;
+const I2C_KEYBOARD_AT: usize = I2C_HDR + 4 + 2;
+const ASK_MS: u64 = 50;
 
 pub fn look() -> Found {
     let up = |name: &[u8]| nonos_libc::slice::service::service_lookup_into(name, None, None) >= 0;
-    Found { built_in: up(b"driver.ps2_kbd0"), usb: up(b"driver.usb_hid0") }
+    Found { built_in: up(b"driver.ps2_kbd0"), usb: up(b"driver.usb_hid0"), i2c: ask_i2c() }
+}
+
+/* The I2C driver's health answer, read for its keyboard bits. */
+fn ask_i2c() -> I2cKeyboard {
+    let mut port = 0u32;
+    let named =
+        nonos_libc::slice::service::service_lookup_into(b"driver.i2c_hid0", Some(&mut port), None);
+    if named < 0 || port == 0 {
+        return I2cKeyboard::None;
+    }
+    let mut tx = [0u8; I2C_HDR];
+    tx[0..4].copy_from_slice(&I2C_MAGIC);
+    tx[4..6].copy_from_slice(&I2C_VERSION.to_le_bytes());
+    tx[6..8].copy_from_slice(&I2C_HEALTH.to_le_bytes());
+    tx[8..16].copy_from_slice(&7u64.to_le_bytes());
+    let mut rx = [0u8; 96];
+    let n = ipc_call(u64::from(port), &tx, &mut rx, ASK_MS);
+    keyboard_of(&rx[..usize::try_from(n).unwrap_or(0).min(rx.len())])
+}
+
+/* The keyboard an I2C health reply names: its magic, an OK status, then
+ * bit 0 of the keyboard byte for one driven, bit 1 for one unread. */
+pub fn keyboard_of(reply: &[u8]) -> I2cKeyboard {
+    let ok = reply.get(0..4) == Some(&I2C_MAGIC[..])
+        && reply.get(I2C_HDR..I2C_HDR + 4) == Some(&[0, 0, 0, 0][..]);
+    match reply.get(I2C_KEYBOARD_AT).filter(|_| ok) {
+        Some(b) if b & 1 != 0 => I2cKeyboard::Driven,
+        Some(b) if b & 2 != 0 => I2cKeyboard::Unread,
+        _ => I2cKeyboard::None,
+    }
 }
 
 impl Found {
     /* What was found, in plain words, a line each. */
-    pub fn lines(&self) -> [&'static [u8]; 2] {
+    pub fn lines(&self) -> Vec<&'static [u8]> {
         let built_in: &[u8] = if self.built_in {
             b"Built-in keyboard: its controller answered, but no key came from it."
         } else {
@@ -46,6 +102,16 @@ impl Found {
         } else {
             b"USB keyboard: the USB ports are not read."
         };
-        [built_in, usb]
+        let mut out = alloc::vec![built_in, usb];
+        match self.i2c {
+            I2cKeyboard::None => {}
+            I2cKeyboard::Driven => {
+                out.push(b"I2C keyboard: it is driven, but no key came from it.")
+            }
+            I2cKeyboard::Unread => out.push(
+                b"I2C keyboard: one was found, but its keys are of a kind this system cannot read.",
+            ),
+        }
+        out
     }
 }

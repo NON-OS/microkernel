@@ -61,6 +61,9 @@ pub struct Layout {
     pub pointer: Option<Pointer>,
     /// The Caps Lock light of the keyboard, in its output report.
     pub leds: Option<Leds>,
+    /// A Keyboard or Keypad application collection is declared, its keys
+    /// read or not: a driver can say it found a keyboard it cannot drive.
+    pub keyboard: bool,
 }
 
 impl Layout {

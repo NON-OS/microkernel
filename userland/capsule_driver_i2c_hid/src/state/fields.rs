@@ -63,6 +63,9 @@ pub struct State {
     /// The keys the descriptor declares, with their held keys, lock and
     /// repeat: an I2C keyboard, or the keys of a combined device.
     pub keys: Option<Interface>,
+    /// A device declared a keyboard whose keys this driver cannot read: the
+    /// driver stays up to say so to whoever asks (setup's notice).
+    pub undriven_keyboard: bool,
     /// When the gesture's click is let go for touch reports gone silent.
     pub pad_quiet: PadQuiet,
     /// The pad's interrupt line, where the controller senses one.

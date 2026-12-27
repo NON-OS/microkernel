@@ -49,6 +49,7 @@ impl State {
             mt: Multitouch::default(),
             mouse_layout: MouseLayout::default(),
             keys: None,
+            undriven_keyboard: false,
             gesture: TouchGesture::default(),
             pad_quiet: PadQuiet::default(),
             doorbell: Doorbell::default(),
@@ -62,5 +63,17 @@ impl State {
 
     pub fn found(&self) -> bool {
         self.descriptor_len != 0
+    }
+
+    /// The keyboard bits of the health answer: bit 0, a keyboard driven;
+    /// bit 1, a keyboard found whose keys cannot be read.
+    pub fn keyboard_bits(&self) -> u8 {
+        let driven = self.found() && self.keys.is_some();
+        u8::from(driven) | u8::from(self.undriven_keyboard) << 1
+    }
+
+    /// Nothing to drive and nothing to tell: the driver may leave.
+    pub fn may_leave(&self) -> bool {
+        self.done && !self.undriven_keyboard
     }
 }
