@@ -69,6 +69,7 @@ pub mod taskbar;
 pub mod toast;
 pub mod toasts;
 pub mod tool_apps;
+pub mod tools_here;
 pub mod tray;
 pub mod trust_ask;
 pub mod trust_words;

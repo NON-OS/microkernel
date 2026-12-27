@@ -54,6 +54,8 @@ pub struct Context {
     pub taskbar: TaskbarState,
     #[cfg(feature = "desktop-dock")]
     pub launchpad_ui: crate::state::ctx::launchpad_ui::LaunchpadUi,
+    /// The tools of this image, read from argv at start (state::tools_here).
+    pub tools_here: crate::state::tools_here::ToolsHere,
     pub toasts: ToastQueue,
     /// How far the toasts are on screen (`ctx/toast_view.rs`).
     pub toast_view: crate::state::ctx::toast_view::ToastView,

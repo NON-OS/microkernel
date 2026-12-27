@@ -30,7 +30,7 @@ pub(super) fn write_entries(ctx: &Context, out: &mut [u8]) -> Result<usize, Wire
         let open = ctx.taskbar.open.get(i).copied().unwrap_or(false);
         w.push(Entry { kind: Kind::App, open, label: app.label })?;
     }
-    for tool in TOOL_APPS.iter() {
+    for tool in TOOL_APPS.iter().filter(|t| ctx.tools_here.has(t.service)) {
         w.push(Entry { kind: Kind::Tool, open: false, label: tool.label })?;
     }
     for name in ctx.store_apps.installed_apps.iter() {

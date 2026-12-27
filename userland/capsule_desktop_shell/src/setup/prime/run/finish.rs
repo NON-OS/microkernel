@@ -35,6 +35,7 @@ pub(super) fn finish(
     held: &mut [Option<u64>; 4],
 ) -> Result<Context, &'static str> {
     let mut ctx = build_context(peers, &chrome[0], &desk[0], wallpaper_policy_sent);
+    ctx.tools_here = crate::state::tools_here::ToolsHere::from_args(&own_args());
     let canvas = (ctx.width, ctx.height);
     let main = crate::server::canvas::read_main(&mut ctx, canvas);
     ctx.set_main(main);
@@ -71,4 +72,17 @@ pub(super) fn finish(
     // painted and listening, which is what finished booting looks like.
     crate::sound::chime();
     Ok(ctx)
+}
+
+/// The bytes of this shell's argv: the kernel's `tools=` word, or nothing.
+fn own_args() -> alloc::vec::Vec<u8> {
+    use nonos_libc::slice::bytes::args_into;
+    let needed = args_into(&mut []);
+    if needed <= 0 {
+        return alloc::vec::Vec::new();
+    }
+    let mut buf = alloc::vec![0u8; needed as usize];
+    let got = usize::try_from(args_into(&mut buf[..])).unwrap_or(0).min(buf.len());
+    buf.truncate(got);
+    buf
 }

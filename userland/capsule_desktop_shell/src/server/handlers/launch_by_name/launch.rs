@@ -52,7 +52,8 @@ fn launch(ctx: &mut Context, label: &[u8]) -> (Status, Vec<u8>) {
     if let Some(i) = LAUNCHER_APPS.iter().position(|a| a.label == label) {
         return app(ctx, i);
     }
-    if let Some(t) = TOOL_APPS.iter().find(|t| t.label == label) {
+    let here = &ctx.tools_here;
+    if let Some(t) = TOOL_APPS.iter().find(|t| t.label == label && here.has(t.service)) {
         return tool(ctx, t.label);
     }
     if let Some(name) = ctx.store_apps.installed_apps.iter().find(|n| n.as_slice() == label) {
