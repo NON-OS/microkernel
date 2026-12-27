@@ -42,6 +42,6 @@ segmentation offload, no VLAN, no SR-IOV data path switch, no interrupts ([Capsu
 
 ## Verification
 
-- Build: `make -B nonos-mk-driver-netvsc` ([capsule.mk](../../../nonos-mk/capsule.mk#L254 "nonos"))
+- Build: `make -B nonos-mk-driver-netvsc` ([`nonos-mk/capsule.mk:255`](../../../nonos-mk/capsule.mk#L255 "nonos"))
 - Proofs: `cd userland/netvsc_proofs && cargo test --release` ([Cargo.toml](../../netvsc_proofs/Cargo.toml#L12 "netvsc_proofs"))
 - Static gate: `bash nonos-ci/run-static-checks.sh` ([`run-static-checks.sh:2`](../../../nonos-ci/run-static-checks.sh#L2 "Static"))

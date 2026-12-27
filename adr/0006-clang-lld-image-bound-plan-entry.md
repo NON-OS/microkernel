@@ -53,7 +53,7 @@ is not booted: every answer below is a host test or a prediction.
   variant, the const `LOCAL_SIGN` or a shift by 33. Both run with their self-tests, the plants of
   `tool_start_caps_plants.py` and `cap_audit_local_sign_plants.py`, in
   `nonos-ci/run-static-checks.sh`
-  ([`nonos-ci/run-static-checks.sh:5274`](../nonos-ci/run-static-checks.sh#L5274 "check_tool_start_caps"))
+  ([`nonos-ci/run-static-checks.sh:5233`](../nonos-ci/run-static-checks.sh#L5233 "check_tool_start_caps"))
   and in the flake check `static-abi`
   ([`tools/nix/checks.nix:452`](../tools/nix/checks.nix#L452 "check_tool_start_caps")).
 - `test_cc_test_unregistered.py`, booted, a guest job: on a development

@@ -64,7 +64,7 @@ It masks only the ML-DSA-65 signature of a release signature blob
 followed by the enrolment trailer or the image footer (and, in a `.sig`,
 its Ed25519 signature too), and fails on any other differing byte, a
 length that differs, or a blob in one build and not the other. Its
-self-test runs in [`nonos-ci/run-static-checks.sh:5175`](../../nonos-ci/run-static-checks.sh#L5175 "check_boot_object_repro"). The enrolment is an
+self-test runs in [`nonos-ci/run-static-checks.sh:5176`](../../nonos-ci/run-static-checks.sh#L5176 "check_boot_object_repro"). The enrolment is an
 input, not an output: its pad seed is drawn fresh on every enrolment, so a
 reproduction reuses the root and trailer the first build was enrolled
 with.

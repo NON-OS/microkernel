@@ -23,7 +23,7 @@ build root of the run ([patch 0024](../nonos_go/patches/0024-syscall-cmd-go-tool
 | | |
 |---|---|
 | Program | `target/upstream-go-test/bin/go-test` ([Capsule.mk](Capsule.mk#L39 "CAPSULE_PREBUILT_BIN")) |
-| Named images | `target/upstream-go-test/pack/{compile,asm,link}.elf`, nonos/amd64 ([Capsule.mk](Capsule.mk#L53-L54 "compile")) |
+| Named images | `target/upstream-go-test/pack/{compile,asm,link}.elf`, nonos/amd64 ([Capsule.mk](Capsule.mk#L55-L57 "compile")) |
 | Ports | 5270 service, 5271 reply ([Capsule.mk](Capsule.mk#L22-L23 "CAPSULE_SERVICE_ENDPOINT")) |
 | Capabilities | CoreExec, IPC, Memory, FileSystem; Debug for the serial console; no network ([Capsule.mk](Capsule.mk#L27-L30 "CAPSULE_REQUIRED_CAPS")) |
 | Development seal | LocalSign and ProcessSpawn (`CAPSULE_DEV_OPTIONAL_CAPS`, [Capsule.mk](Capsule.mk#L35 "CAPSULE_DEV_OPTIONAL_CAPS")), asked at the registry entry ([`start_caps.rs:17`](../../src/userspace/tool_capsules/start_caps.rs#L17 "tool_start_caps")) |
