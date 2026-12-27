@@ -64,5 +64,5 @@ mod tool_argv;
 
 #[cfg(feature = "nonos-tool-selftest")]
 pub use run::run_embedded_for_kernel;
-pub use run::{embedded_elf, run_named};
+pub use run::{embedded_elf, embedded_names, run_named};
 pub use runs::{end_tool_runs_of, stdin_ended, stdin_fed, tool_run_gone};

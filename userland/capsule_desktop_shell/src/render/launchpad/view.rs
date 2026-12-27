@@ -28,6 +28,11 @@ pub(crate) fn rebuild(ctx: &mut Context) {
     let mut next = alloc::vec::Vec::with_capacity(total);
     for i in 0..total {
         let t = target(i, installed, packages);
+        if let Target::Tool(k) = t {
+            if !ctx.tools_here.has(TOOL_APPS[k].service) {
+                continue;
+            }
+        }
         if found(label_of(ctx, t), &ctx.launchpad_ui.launchpad_query) {
             next.push(t);
         }

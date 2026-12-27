@@ -68,6 +68,9 @@ pub mod open_arg;
 #[path = "../../../capsule_desktop_shell/src/state/tool_apps.rs"]
 pub mod tool_apps;
 
+#[path = "../../../capsule_desktop_shell/src/state/tools_here.rs"]
+pub mod tools_here;
+
 // The menubar's date and time line, 24 and 12 hour.
 #[path = "../../../capsule_desktop_shell/src/state/indicators/clock/mod.rs"]
 pub mod clock_line;

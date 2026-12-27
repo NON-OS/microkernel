@@ -63,7 +63,26 @@ pub fn spawn_desktop_shell_capsule() -> Result<(), SpawnError> {
             | Capability::Keyring.bit(),
         debug_tag: b"",
     };
-    let pid = capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
+    let pid = capsule_spawn::spawn_verified_with_argv(&spec, &trust_anchor, None, tools_word())?;
     state::set_alive(pid);
     Ok(())
+}
+
+/// The argv of the shell: one word, `tools=` and the service names of the
+/// embedded tools joined by commas, so its Launchpad leaves out a tile whose
+/// tool this image does not carry.
+fn tools_word() -> alloc::vec::Vec<alloc::string::String> {
+    alloc::vec![tools_arg(&crate::userspace::tool_capsules::embedded_names())]
+}
+
+/// `tools=` and `names` joined by commas.
+pub(super) fn tools_arg(names: &[&str]) -> alloc::string::String {
+    let mut word = alloc::string::String::from("tools=");
+    for (i, name) in names.iter().enumerate() {
+        if i > 0 {
+            word.push(',');
+        }
+        word.push_str(name);
+    }
+    word
 }

@@ -99,6 +99,13 @@ pub fn embedded_elf(name: &[u8]) -> Option<&'static [u8]> {
     })
 }
 
+/// The service names of the tools this image embeds, in registry order: the
+/// desktop shell is told them at its spawn, so the Launchpad shows a tile
+/// only for a tool that is here.
+pub fn embedded_names() -> alloc::vec::Vec<&'static str> {
+    embedded_tools().into_iter().map(|t| t.name).collect()
+}
+
 /// The kernel run of an embedded tool, for init boot self-test: the
 /// kernel is the spawner, as for every boot spawn, so no caller mask
 /// bounds it and no parent is asked to hold anything; a tool of a tool tree

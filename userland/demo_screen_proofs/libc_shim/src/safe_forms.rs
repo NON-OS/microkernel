@@ -56,6 +56,10 @@ pub mod slice {
         }
     }
     pub mod bytes {
+        /// No kernel started this process, so it has no argv.
+        pub fn args_into(_: &mut [u8]) -> i64 {
+            0
+        }
         pub fn debug_line(l: &[u8]) -> i64 {
             if l.is_empty() {
                 -22
