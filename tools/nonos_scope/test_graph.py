@@ -4,7 +4,7 @@
 """The graph of the clock reader of input_router, made as bytes by
 test_listing: its blocks, edges and layers, the lines and arrowheads drawn
 for them, and a function with a loop and a block that jumps to its own
-start. Read by the pinned llvm-objdump."""
+start."""
 
 import codecs
 import fcntl
@@ -21,7 +21,7 @@ import time
 import unittest
 
 from nonos_scope import cfg, graph
-from nonos_scope.test_listing import ROOT, Made, built_dir, drawn, objdump, opened, text
+from nonos_scope.test_listing import ROOT, Made, built_dir, drawn, opened, text
 
 # At 0x9ea0, in place of what the clock reader calls: a count down with a jump
 # back, then a pause that jumps to itself, then a ret nothing reaches.
@@ -48,7 +48,6 @@ def links(lay):
     return out
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Blocks(unittest.TestCase):
     def test_the_clock_reader_has_eleven_blocks_and_sixteen_edges(self):
         g = graph_of("sub_9dd0").graph
@@ -108,7 +107,6 @@ class Blocks(unittest.TestCase):
                         self.assertTrue(a1 < b0 - 1 or b1 < a0 - 1, (runs, lane))
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Picture(unittest.TestCase):
     def test_every_edge_ends_in_an_arrowhead_at_its_block_and_no_line_crosses_a_box(self):
         for where, code in (("sub_9dd0", None), ("sub_9ea0", looped())):
@@ -149,7 +147,6 @@ class Picture(unittest.TestCase):
             self.assertEqual(sum(l.count(f"│ loc_{b} ") for l in full), 1, b)
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Keys(unittest.TestCase):
     def test_space_opens_on_the_cursor_block_arrows_move_and_enter_and_esc_go_back(self):
         app = opened(Made(), "sub_9dd0+0x58")
@@ -173,7 +170,6 @@ class Keys(unittest.TestCase):
         self.assertEqual(app.screen, "listing")
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Output(unittest.TestCase):
     def test_json_text_and_dump(self):
         from nonos_scope.test_listing import Output as Listing
@@ -189,7 +185,6 @@ class Output(unittest.TestCase):
         self.assertEqual(run(self, "graph")[0], 64)
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Walk(unittest.TestCase):
     def test_caps_enter_space_esc_on_a_pseudo_terminal(self):
         try:

@@ -4,8 +4,8 @@
 """The listing of a program made as bytes here: the gate and the clock
 reader of input_router at their own addresses, a wrapper libc names, one it
 does not, a call the manifest refuses and a site with no immediate tag. It is
-read by the pinned llvm-objdump; where that is not installed the screen must
-say so and caps must still draw."""
+read by the pinned llvm-objdump, or by its recording (replay.py) where that is
+not installed; a person without it is told so and caps still draws."""
 
 import codecs
 import fcntl
@@ -29,7 +29,7 @@ from nonos_menu.canvas import Canvas
 from nonos_inspect import disasm
 
 from nonos_scope import __main__ as cli
-from nonos_scope import listing, look, model, screens
+from nonos_scope import listing, look, model, replay, screens
 from nonos_scope.app import Scope
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -109,12 +109,16 @@ class Made(model.Tree):
         return self.dir / "Capsule.mk" if program.name == "input_router" else super().manifest(program)
 
 
-def objdump():
+def installed():
     try:
-        disasm.find(ROOT)
-        return True
+        return disasm.find(ROOT)
     except disasm.Missing:
-        return False
+        return None
+
+
+PINNED = installed()
+if not PINNED:
+    os.environ["NONOS_OBJDUMP"] = replay.tool()
 
 
 def opened(tree=None, where=None):
@@ -133,7 +137,27 @@ def drawn(app, w, h):
     return cv.flat()
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
+class Recording(unittest.TestCase):
+    def made(self, code):
+        path = Path(tempfile.mkdtemp()) / "input_router"
+        path.write_bytes(image(code))
+        return path
+
+    @unittest.skipUnless(PINNED, "the pinned llvm-objdump is not installed")
+    def test_the_recording_is_what_the_pinned_tool_prints(self):
+        from nonos_scope.test_graph import looped
+        for code in (text(), looped()):
+            path = self.made(code)
+            self.assertEqual(disasm.run(path, ROOT, {"NONOS_OBJDUMP": replay.tool()}),
+                             disasm.run(path, ROOT, {"NONOS_OBJDUMP": PINNED}))
+
+    def test_bytes_with_no_recording_are_refused(self):
+        code = bytearray(text())
+        code[0x9ea0 - TEXT] = 0x90
+        with self.assertRaisesRegex(RuntimeError, "no recording of the bytes at 0x9ea0"):
+            disasm.run(self.made(bytes(code)), ROOT, {"NONOS_OBJDUMP": replay.tool()})
+
+
 class Code(unittest.TestCase):
     def test_functions_are_named_from_libc_and_never_by_guess(self):
         c = opened().listing.code
@@ -181,7 +205,6 @@ class Code(unittest.TestCase):
         self.assertIn("a032  mov edi, esi", pane)
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Screen(unittest.TestCase):
     def test_every_size_draws_the_cursor_its_bytes_and_the_bars(self):
         for w, h in ((80, 24), (100, 30), (150, 46), (200, 60)):
@@ -213,7 +236,6 @@ class Screen(unittest.TestCase):
         self.assertRegex(lines[y][:listing.LEFT], r"mk_debug\s+a020\s+11")
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Keys(unittest.TestCase):
     def test_enter_follows_x_lists_callers_and_esc_goes_back(self):
         app = opened()
@@ -285,7 +307,6 @@ class Without(unittest.TestCase):
         self.assertTrue(drawn(app, 100, 30).lines()[0].startswith(" caps"))
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Colours(unittest.TestCase):
     def test_with_no_colour_the_cursor_is_reversed_and_a_refusal_underlined(self):
         cv = drawn(opened(where="mk_debug+0x5"), 150, 46)
@@ -306,7 +327,6 @@ def built_dir():
     return d
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Output(unittest.TestCase):
     def run_main(self, *argv):
         out = io.StringIO()
@@ -334,7 +354,6 @@ class Output(unittest.TestCase):
         self.assertEqual(self.run_main("listing")[0], 64)
 
 
-@unittest.skipUnless(objdump(), "the pinned llvm-objdump is not installed")
 class Walk(unittest.TestCase):
     def test_caps_enter_x_esc_and_out_on_a_pseudo_terminal(self):
         try:

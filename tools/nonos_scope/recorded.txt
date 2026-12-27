@@ -1,0 +1,88 @@
+    9010: 48 89 f8                     	mov	rax, rdi
+    9013: 48 89 f7                     	mov	rdi, rsi
+    9016: 48 89 d6                     	mov	rsi, rdx
+    9019: 48 89 ca                     	mov	rdx, rcx
+    901c: 4d 89 c2                     	mov	r10, r8
+    901f: 4d 89 c8                     	mov	r8, r9
+    9022: 4c 8b 4c 24 08               	mov	r9, qword ptr [rsp + 0x8]
+    9027: 0f 05                        	syscall
+    9029: c3                           	ret
+    9100: e8 cb 0c 00 00               	call	0x9dd0 <.text+0xdc0>
+    9105: e8 d6 0e 00 00               	call	0x9fe0 <.text+0xfd0>
+    910a: e8 f1 0e 00 00               	call	0xa000 <.text+0xff0>
+    910f: e8 0c 0f 00 00               	call	0xa020 <.text+0x1010>
+    9114: e8 17 0f 00 00               	call	0xa030 <.text+0x1020>
+    9119: c3                           	ret
+    9dd0: 55                           	push	rbp
+    9dd1: 48 89 e5                     	mov	rbp, rsp
+    9dd4: 48 83 ec 10                  	sub	rsp, 0x10
+    9dd8: 48 8b 3d 81 58 00 00         	mov	rdi, qword ptr [rip + 0x5881] # 0xf660
+    9ddf: 48 85 ff                     	test	rdi, rdi
+    9de2: 74 3c                        	je	0x9e20 <.text+0xe10>
+    9de4: 48 83 ff 01                  	cmp	rdi, 0x1
+    9de8: 0f 84 80 00 00 00            	je	0x9e6e <.text+0xe5e>
+    9dee: be 07 00 00 00               	mov	esi, 0x7
+    9df3: e8 a8 00 00 00               	call	0x9ea0 <.text+0xe90>
+    9df8: 48 83 f8 01                  	cmp	rax, 0x1
+    9dfc: 74 0f                        	je	0x9e0d <.text+0xdfd>
+    9dfe: 48 c7 05 57 58 00 00 01 00 00 00     	mov	qword ptr [rip + 0x5857], 0x1 # 0xf660
+    9e09: a8 01                        	test	al, 0x1
+    9e0b: 74 61                        	je	0x9e6e <.text+0xe5e>
+    9e0d: 48 b8 ff ff ff ff ff ff ff 7f	movabs	rax, 0x7fffffffffffffff
+    9e17: 48 39 c2                     	cmp	rdx, rax
+    9e1a: 48 0f 42 c2                  	cmovb	rax, rdx
+    9e1e: eb 6c                        	jmp	0x9e8c <.text+0xe7c>
+    9e20: 48 c7 04 24 00 00 00 00      	mov	qword ptr [rsp], 0x0
+    9e28: bf 4d 43 50 47               	mov	edi, 0x4750434d
+    9e2d: 31 f6                        	xor	esi, esi
+    9e2f: 31 d2                        	xor	edx, edx
+    9e31: 31 c9                        	xor	ecx, ecx
+    9e33: 45 31 c0                     	xor	r8d, r8d
+    9e36: 45 31 c9                     	xor	r9d, r9d
+    9e39: e8 d2 f1 ff ff               	call	0x9010 <.text>
+    9e3e: 48 89 c7                     	mov	rdi, rax
+    9e41: 48 85 c0                     	test	rax, rax
+    9e44: 0f 9f c0                     	setg	al
+    9e47: f7 c7 ff 0f 00 00            	test	edi, 0xfff
+    9e4d: 0f 94 c1                     	sete	cl
+    9e50: 84 c8                        	test	al, cl
+    9e52: 74 0f                        	je	0x9e63 <.text+0xe53>
+    9e54: 48 89 3d 05 58 00 00         	mov	qword ptr [rip + 0x5805], rdi # 0xf660
+    9e5b: 48 83 ff 01                  	cmp	rdi, 0x1
+    9e5f: 75 8d                        	jne	0x9dee <.text+0xdde>
+    9e61: eb 0b                        	jmp	0x9e6e <.text+0xe5e>
+    9e63: 48 c7 05 f2 57 00 00 01 00 00 00     	mov	qword ptr [rip + 0x57f2], 0x1 # 0xf660
+    9e6e: 48 c7 04 24 00 00 00 00      	mov	qword ptr [rsp], 0x0
+    9e76: bf 4d 4d 4f 4e               	mov	edi, 0x4e4f4d4d
+    9e7b: 31 f6                        	xor	esi, esi
+    9e7d: 31 d2                        	xor	edx, edx
+    9e7f: 31 c9                        	xor	ecx, ecx
+    9e81: 45 31 c0                     	xor	r8d, r8d
+    9e84: 45 31 c9                     	xor	r9d, r9d
+    9e87: e8 84 f1 ff ff               	call	0x9010 <.text>
+    9e8c: 48 83 c4 10                  	add	rsp, 0x10
+    9e90: 5d                           	pop	rbp
+    9e91: c3                           	ret
+    9ea0: 31 c0                        	xor	eax, eax
+    9ea0: b9 0a 00 00 00               	mov	ecx, 0xa
+    9ea2: c3                           	ret
+    9ea5: ff c9                        	dec	ecx
+    9ea7: 85 c9                        	test	ecx, ecx
+    9ea9: 74 02                        	je	0x9ead <.text+0xe9d>
+    9eab: eb f8                        	jmp	0x9ea5 <.text+0xe95>
+    9ead: f3 90                        	pause
+    9eaf: eb fc                        	jmp	0x9ead <.text+0xe9d>
+    9eb1: c3                           	ret
+    9fe0: bf 4d 49 53 50               	mov	edi, 0x5053494d
+    9fe5: e8 26 f0 ff ff               	call	0x9010 <.text>
+    9fea: c3                           	ret
+    a000: e8 9b fe ff ff               	call	0x9ea0 <.text+0xe90>
+    a005: bf 4d 4d 41 50               	mov	edi, 0x50414d4d
+    a00a: e8 01 f0 ff ff               	call	0x9010 <.text>
+    a00f: c3                           	ret
+    a020: bf 4d 44 42 47               	mov	edi, 0x4742444d
+    a025: e8 e6 ef ff ff               	call	0x9010 <.text>
+    a02a: c3                           	ret
+    a030: 89 f7                        	mov	edi, esi
+    a032: e8 d9 ef ff ff               	call	0x9010 <.text>
+    a037: c3                           	ret
