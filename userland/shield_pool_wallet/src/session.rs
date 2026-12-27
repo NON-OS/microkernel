@@ -112,7 +112,7 @@ fn record_index(record: &[u8]) -> Result<u64, Stop> {
 
 impl Session {
     /// Forgets everything read: the next sync starts at the deployment.
-    pub(crate) fn forget(&mut self) {
+    pub fn forget(&mut self) {
         (self.view, self.next, self.paid) = (View::default(), self.deployed, 0);
         (self.got, self.paid_out) = (Kept::default(), Payouts::default());
     }

@@ -49,11 +49,11 @@ of its notes, so 0.9.4 makes no claim on the size of that set.
   (`userland/shield_pool_wallet/README.md`, `Session::sync`).
 - To check what it read, it asks the pool for the oldest 64 waiting
   payments, the same set for every wallet, so the question does not point
-  at its own ([`userland/capsule_shield/src/ops/pool_anchor.rs:39`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L39 "QUEUED")).
+  at its own ([`userland/capsule_shield/src/ops/pool_anchor.rs:40`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L40 "QUEUED")).
 - A node is trusted to answer and for nothing else. The tree built from
   the logs is held to the root and count the pool keeps, on two hosts,
   and a log that does not read is refused before the core sees it
-  ([`userland/capsule_shield/src/ops/pool_anchor.rs:71`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L71 "held"),
+  ([`userland/capsule_shield/src/ops/pool_anchor.rs:72`](../../../userland/capsule_shield/src/ops/pool_anchor.rs#L72 "held"),
   `userland/shield_pool_chain/src/`).
 
 ## In short

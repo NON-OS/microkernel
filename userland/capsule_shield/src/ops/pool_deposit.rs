@@ -43,7 +43,7 @@ pub fn pool_deposit(f: &[&str]) -> Answer {
         let pool = session.pool();
         let mut node = Node::of(pool.chain_id)?;
         super::pool_pin::guard(&mut node, &pool)?;
-        super::pool_anchor::held(&mut node, session)?;
+        super::pool_anchor::held_or_forget(&mut node, session)?;
         let unit = super::pool_units::of(&mut node, &pool.address, &asset)?;
         made(session, &asset, amount, unit)
     })

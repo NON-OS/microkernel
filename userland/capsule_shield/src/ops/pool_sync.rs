@@ -32,7 +32,7 @@ pub fn pool_sync() -> Answer {
             .sync(&mut node, &|block, head| crate::steps::serial(&format!("pool: {block}/{head}")))
             .map_err(super::sync::scan_failed)?;
         // A read the pool does not hold is not kept, shown or planned on.
-        super::pool_anchor::held(&mut node, session)?;
+        super::pool_anchor::held_or_forget(&mut node, session)?;
         let held = session.held().into_iter().map(|h| h.asset);
         for asset in held.chain(session.received().0.iter().map(|r| r.asset)) {
             // A unit that cannot be asked now leaves its amount in units.
