@@ -58,7 +58,8 @@ class Mutants(unittest.TestCase):
     def test_each_mutant_applies_once_and_its_suite_kills_it(self):
         with tempfile.TemporaryDirectory() as d:
             copy(Path(d))
-            self.assertEqual(suite(Path(d), "test_caps"), 0, "the unmutated copy fails")
+            for name in sorted({m["by"] for m in MUTANTS}):
+                self.assertEqual(suite(Path(d), name), 0, f"the unmutated copy fails {name}")
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
             got = dict(zip((m["name"] for m in MUTANTS), pool.map(one, MUTANTS)))
         self.assertEqual({k: v for k, v in got.items() if v}, {}, "(no longer apply once, survive)")

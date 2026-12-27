@@ -83,11 +83,19 @@ class Tree:
     def built(self, program):
         """The path of a program's built file, or None."""
         target = self.env.get("NONOS_USER_TARGET", TARGET)
-        for base in (self.root / program.dir / "target", self.root / "target" / "capsules"):
+        bases = [self.root / program.dir / "target", self.root / "target" / "capsules"]
+        if self.env.get("CARGO_TARGET_DIR"):
+            bases.append(Path(self.env["CARGO_TARGET_DIR"]))
+        for base in bases:
             path = base / target / "release" / program.name
             if path.is_file():
                 return path
         return None
+
+    def manifest(self, program):
+        """The Capsule.mk of a program, or None."""
+        path = self.root / program.dir / "Capsule.mk"
+        return path if path.is_file() else None
 
     def build_command(self, program):
         """What builds a program: make image builds every program of the choice."""

@@ -109,6 +109,8 @@ class Grid(unittest.TestCase):
         self.assertIn(f"peers {len(p.peers)}", text)
         self.assertIn(f"held by none {len(TREE.none())}", text)
         self.assertIn("built    " + (str(TREE.built(p).relative_to(TREE.root)) if TREE.built(p) else "not built  make image"), text)
+        self.assertEqual(caps.shown(Path("/elsewhere/input_router"), TREE.root), "/elsewhere/input_router")
+        self.assertEqual(caps.shown(TREE.root / "target" / "x", TREE.root), "target/x")
 
     def test_the_bars_name_what_is_open_and_where(self):
         a = scope()

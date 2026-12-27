@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The screen in front, by name; a terminal too small gets its size and the least."""
 
-from . import caps
+from . import caps, listing
 
 LEAST = (80, 24)
 
@@ -13,4 +13,4 @@ def draw(cv, app):
         text = f"{cv.w}x{cv.h} < {LEAST[0]}x{LEAST[1]}"
         cv.put(0, 0, text[:cv.w], "text")
         return
-    {"caps": caps.draw}[app.screen](cv, app)
+    {"caps": caps.draw, "listing": listing.draw}[app.screen](cv, app)
