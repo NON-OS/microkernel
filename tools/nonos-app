@@ -10,7 +10,8 @@
 # by hand. After `add`, run `make nonos-mk-desktop-gui-prod` to enroll + build.
 #
 #   nonos-app add <crate> [bin]   install a crate (bin defaults to the crate name)
-#   nonos-app regen               rewrite the registry block from apps.list
+#   nonos-app regen               rewrite the Cargo features, the registry block
+#                                 and the Launchpad table from apps.list
 #   nonos-app list                show installed tool apps
 #   nonos-app pack <dir> [--out F] build+sign a capsule dir into a signed .nonos
 set -euo pipefail
@@ -22,7 +23,6 @@ BUILDMK="$ROOT/mk/20-build.mk"
 TARGET="$ROOT/userland/x86_64-nonos-user.json"
 RTOBJ="$ROOT/target/nonos_rt.o"
 TC="nightly-2026-01-16"
-NB="$(dirname "$(RUSTUP_TOOLCHAIN=$TC rustup which rustc)")"
 CS="$ROOT/nonos-sign/target/release/capsule-sign"
 PACK="$ROOT/tools/nonos-pack/target/release/nonos-pack"
 
@@ -90,7 +90,9 @@ write_patches() {
 # One build attempt (remote crate or vendored --path), log captured for blocker
 # detection. Args: <install-target> <log> <bin> [extra cargo args, e.g. --features].
 build_once() {
-  local tgt="$1" log="$2" bin="$3"; shift 3
+  local tgt="$1" log="$2" bin="$3" NB; shift 3
+  # The pinned toolchain, asked here alone: regen needs no Rust at all.
+  NB="$(dirname "$(RUSTUP_TOOLCHAIN=$TC rustup which rustc)")"
   PATH="$NB:$PATH" RUSTUP_TOOLCHAIN="$TC" \
     RUSTFLAGS="-Clink-arg=$RTOBJ --cfg getrandom_backend=\"rdrand\"" \
     CARGO_TARGET_DIR="$ROOT/target/nonos-app-target" \
@@ -234,6 +236,35 @@ regen_registry() {
   echo "  registry regenerated from apps.list"
 }
 
+# Write the Cargo features of the tools from apps.list: each its own
+# nonos-capsule-<slug>, which brings nonos-tool-registry with it, in the block
+# after nonos-tool-registry; and nonos-tool-capsules, every tool of the list.
+# A feature of a tool no longer listed goes; nothing else of Cargo.toml moves.
+regen_features() {
+  local slugs
+  slugs="$(grep -vE '^\s*#|^\s*$' "$APPS" | awk '{print $1}')"
+  SLUGS="$slugs" python3 - "$ROOT/Cargo.toml" <<'PY' || return 1
+import os, re, sys
+path = sys.argv[1]
+slugs = os.environ["SLUGS"].split()
+lines = open(path, encoding="utf-8").read().split("\n")
+pad = lambda name: f"{name:<31} = "
+try:
+    reg = next(i for i, l in enumerate(lines) if re.match(r"nonos-tool-registry\s*=\s*\[\]\s*$", l))
+    caps = next(i for i, l in enumerate(lines) if re.match(r"nonos-tool-capsules\s*=", l))
+except StopIteration:
+    sys.exit("nonos-app: Cargo.toml has lost nonos-tool-registry or nonos-tool-capsules")
+end = reg + 1
+while end < len(lines) and re.match(r"nonos-capsule-[a-z0-9-]+\s*=\s*\[\"nonos-tool-registry\"\]\s*$", lines[end]):
+    end += 1
+block = [pad(f"nonos-capsule-{s}") + '["nonos-tool-registry"]' for s in slugs]
+lines[reg + 1:end] = block
+lines[caps] = pad("nonos-tool-capsules") + "[" + ", ".join(f'"nonos-capsule-{s}"' for s in slugs) + "]"
+open(path, "w", encoding="utf-8").write("\n".join(lines))
+PY
+  echo "  Cargo features written for $(echo "$slugs" | wc -w) tools"
+}
+
 # Regenerate the desktop shell's tool app table so the Launchpad shows one tile
 # per installed tool. The shell is a separate capsule and cannot include the
 # kernel registry, so it gets its own generated table from the same apps.list.
@@ -277,6 +308,7 @@ cmd_add() {
   gen_capsule_mk "$slug" "$bin" "$sp" "$rp" "$crate"
   wire_build "$slug"
   printf '%s %s %s %s\n' "$slug" "$bin" "$sp" "$rp" >> "$APPS"
+  regen_features
   regen_registry
   regen_tool_apps
   echo "installed $slug (ports $sp/$rp). Run: make nonos-mk-desktop-gui-prod"
@@ -321,7 +353,7 @@ cmd_pack() {
 
 case "${1:-}" in
   add)   shift; [ $# -ge 1 ] || die "usage: nonos-app add <crate> [bin]"; cmd_add "$@" ;;
-  regen) regen_registry; regen_tool_apps ;;
+  regen) regen_features; regen_registry; regen_tool_apps ;;
   list)  cmd_list ;;
   pack)  shift; [ $# -ge 1 ] || die "usage: nonos-app pack <dir> [--out F]"; cmd_pack "$@" ;;
   *)     die "usage: nonos-app {add <crate> [bin] | regen | list | pack <dir> [--out F]}" ;;

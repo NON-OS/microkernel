@@ -37,6 +37,8 @@ class Mutants(unittest.TestCase):
                 (tree / name).symlink_to(HERE.parents[1] / name)
             (tree / "tools").mkdir()
             (tree / "tools" / "nix").symlink_to(HERE.parent / "nix")
+            # The tool whose regen test_programs runs on a copy of its own.
+            (tree / "tools" / "nonos-app").symlink_to(HERE.parent / "nonos-app")
             for package in ("nonos_config", "nonos_own_image", "nonos_preflight"):
                 shutil.copytree(HERE.parent / package, tree / "tools" / package,
                                 ignore=shutil.ignore_patterns("__pycache__"))
