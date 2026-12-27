@@ -38,6 +38,9 @@ pub struct Wired {
     pub held: Rc<Cell<bool>>,
     /// How many SET_REPORT transfers are still to be NACKed.
     pub nacks: Rc<Cell<u32>>,
+    /// Whether the controller has the line: false as before its pin is
+    /// registered.
+    pub present: Rc<Cell<bool>>,
     _served: Served,
     _attached: Attached,
 }
@@ -47,11 +50,14 @@ pub fn wired(device: HidOverI2c) -> Wired {
     let attached = regs::attach(Designware::new(Config::LPSS, Bus::default().with(pad.clone())));
     let controller = driver(GEMINI_LAKE_HZ, PAD).expect("controller bring-up");
     let (held, nacks) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(0)));
+    let present = Rc::new(Cell::new(true));
     let (line, queue, refusals) = (held.clone(), pad.clone(), nacks.clone());
+    let has_line = present.clone();
     let served = serve(move |req, resp| match parse(req) {
         Some((request, _)) if request.op == OP_GPIO_DOORBELL => {
             let fired = line.get() || queue.lock().pending_inputs() > 0;
-            let body = [1u32.to_le_bytes(), u32::from(fired).to_le_bytes()].concat();
+            let there = u32::from(has_line.get());
+            let body = [there.to_le_bytes(), u32::from(fired).to_le_bytes()].concat();
             response(request.op, request.request_id, E_OK, &body, resp) as i64
         }
         // A SET_REPORT's opcode is the fourth byte it writes (faulty.rs).
@@ -63,5 +69,5 @@ pub fn wired(device: HidOverI2c) -> Wired {
         }
         _ => service(&controller, req, resp),
     });
-    Wired { pad, held, nacks, _served: served, _attached: attached }
+    Wired { pad, held, nacks, present, _served: served, _attached: attached }
 }

@@ -21,6 +21,20 @@
 
 pub const WINDOW_MS: u64 = 1000;
 pub const LIMIT: u32 = 500;
+/// The rest of a pin masked for its first storm before it is unmasked
+/// again; each storm after doubles it, up to MAX_REST_MS.
+pub const FIRST_REST_MS: u64 = 10_000;
+const MAX_DOUBLINGS: u32 = 5;
+pub const MAX_REST_MS: u64 = FIRST_REST_MS << MAX_DOUBLINGS;
+
+/// How long a pin masked for its `storms`th storm rests before it is
+/// unmasked: a line that stops storming (a device reset, a floating input
+/// that settled) delivers again, and one that keeps on costs a window of
+/// events per rest.
+pub const fn rest_ms(storms: u32) -> u64 {
+    let doublings = storms.saturating_sub(1);
+    FIRST_REST_MS << if doublings > MAX_DOUBLINGS { MAX_DOUBLINGS } else { doublings }
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Storm {

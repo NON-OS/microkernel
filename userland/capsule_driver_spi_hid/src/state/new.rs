@@ -34,7 +34,7 @@ impl State {
             drops: DropRun::new(),
             touch_decoded: false,
             polls_since_touch: 0,
-            doorbell_proven: false,
+            line: Default::default(),
             repeat: FrameRepeat::default(),
             touch_layout: TouchLayout::default(),
             mt: Multitouch::default(),

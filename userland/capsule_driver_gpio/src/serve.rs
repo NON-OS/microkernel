@@ -52,6 +52,10 @@ pub fn run(mut banks: Vec<Bank>) -> ! {
         }
         wait(&banks, &mut last);
         let now = mk_uptime_ms().max(0) as u64;
+        // A pin masked for a storm delivers again once it has rested.
+        for b in banks.iter_mut() {
+            let _ = b.router.rearm_rested(&mut b.ctl, now);
+        }
         for b in banks.iter_mut().filter_map(|b| fired(b).then_some(b)) {
             for d in b.router.interrupt(&mut b.ctl, now) {
                 deliver(b, &mut queue, d);

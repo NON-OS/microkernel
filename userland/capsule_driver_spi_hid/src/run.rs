@@ -17,8 +17,9 @@
 //! The driver's loop. A device not yet ready is brought up again every half
 //! second, BRING_UP_TRIES times in a row at most, then given up on
 //! (EXIT_GAVE_UP); one that is, is read when its interrupt line rang. Until the
-//! line has rung once it is not trusted, and reads go by timer as they do
-//! where the firmware named no line or gpio0 cannot say.
+//! line has rung once, and after it has been quiet a while (trust.rs), it is
+//! not trusted, and reads go by timer as they do where the firmware named no
+//! line or gpio0 cannot say.
 
 use nonos_libc::{mk_exit, mk_idle_ms, EXIT_GAVE_UP};
 
@@ -28,6 +29,7 @@ use crate::link::Link;
 use crate::retry::Tries;
 use crate::spi::doorbell;
 use crate::state::State;
+use crate::trust::Pace;
 
 const RETRY_MS: u64 = 500;
 /// A quiet, trusted line is looked at again this soon.
@@ -53,13 +55,12 @@ pub fn run(l: Link, mut state: State) -> ! {
             crate::diag::line(alloc::string::String::from("driver.spi_hid: device ready\n"));
         }
         let rang = l.choice.line.and_then(|(uid, pin)| doorbell(l.port, uid, pin));
-        state.doorbell_proven |= rang == Some(true);
-        match rang {
-            Some(true) => poll(&mut state),
-            Some(false) if state.doorbell_proven => {
+        match state.line.pace(rang, uptime_ms()) {
+            Pace::Read => poll(&mut state),
+            Pace::Wait => {
                 let _ = mk_idle_ms(LINE_MS);
             }
-            _ => {
+            Pace::Timed => {
                 poll(&mut state);
                 let _ = mk_idle_ms(TIMER_MS);
             }
@@ -72,4 +73,9 @@ fn say_once(state: &mut State, why: &str) {
         state.said = true;
         crate::diag::line(alloc::format!("{why}\n"));
     }
+}
+
+/// Milliseconds since boot; a clock that will not say reads as 0.
+fn uptime_ms() -> u64 {
+    u64::try_from(nonos_libc::mk_uptime_ms()).unwrap_or(0)
 }

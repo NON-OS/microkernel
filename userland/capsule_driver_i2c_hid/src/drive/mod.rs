@@ -18,7 +18,7 @@
 //! it and read it, its interrupt line, and a reset it did on its own. The
 //! loop around these is server/runner/run.rs.
 
-mod doorbell;
+pub(crate) mod doorbell;
 mod mouse_run;
 mod pace;
 mod pass;

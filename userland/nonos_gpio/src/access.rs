@@ -20,6 +20,7 @@
 
 use crate::controller::{Controller, GpioError};
 use crate::router::{BindError, Router};
+use alloc::vec::Vec;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutputError {
@@ -54,6 +55,25 @@ impl Router {
             Some(d) if holds(d) => ctl.drive(pin, high).map_err(OutputError::Gpio),
             _ => Err(OutputError::NotYours),
         }
+    }
+
+    /// Unmask each pin that stormed and has rested since (storm.rs
+    /// `rest_ms`); the pins unmasked. One the controller will not unmask
+    /// rests again.
+    pub fn rearm_rested(&mut self, ctl: &mut impl Controller, now_ms: u64) -> Vec<u16> {
+        let mut unmasked = Vec::new();
+        for b in self.bindings.iter_mut().filter(|b| b.masked) {
+            if now_ms.saturating_sub(b.masked_ms) < crate::storm::rest_ms(b.storms) {
+                continue;
+            }
+            if ctl.mask(b.pin, false).is_ok() {
+                (b.masked, b.storm) = (false, Default::default());
+                unmasked.push(b.pin);
+            } else {
+                b.masked_ms = now_ms;
+            }
+        }
+        unmasked
     }
 
     /// Unmask a pin that stormed, at its owner's request.
