@@ -25,7 +25,7 @@
 use alloc::vec::Vec;
 
 /* Past every Unicode scalar value, so no key a driver posts is taken for it. */
-pub const SHIFT: u32 = 0x0011_0000;
+pub const SHIFT: u32 = char::MAX as u32 + 1;
 
 const WIDE: u32 = 13;
 const ROWS: u32 = 5;
