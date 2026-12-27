@@ -17,7 +17,7 @@ The kernel does not host drivers. `src/drivers/` may hold only `pci`, `security`
 and `virtio_rng`, and the static checks fail on anything else
 (`unexpected_drivers`, [`nonos-ci/run-static-checks.sh:207-218`](../../nonos-ci/run-static-checks.sh#L207-L218 "unexpected_drivers")). `src/services/`
 may hold only `caps`, `lifecycle` and `registry` (`unexpected_services`,
-[`nonos-ci/run-static-checks.sh:392-400`](../../nonos-ci/run-static-checks.sh#L392-L400 "unexpected_services")). Every other service runs as a
+[`nonos-ci/run-static-checks.sh:403-411`](../../nonos-ci/run-static-checks.sh#L403-L411 "unexpected_services")). Every other service runs as a
 [capsule](../overview/glossary-boot-root-record.md#capsule) in ring 3.
 
 Every `userland/capsule_*` directory needs a non-empty `README.md` that states

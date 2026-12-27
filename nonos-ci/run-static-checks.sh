@@ -29,6 +29,11 @@ static_mark() {
 }
 note() { static_mark "$1" "$2"; printf '[%s] %s\n' "$1" "$2"; }
 fail_with() { static_mark fail "$1"; printf '::error::%s\n' "$1" >&2; fail=1; }
+# NONOS_STATIC_IN_FLAKE is set by static-tree, the flake check that runs this
+# file (tools/nix/checks.nix). There each block it guards is skipped: static-hygiene
+# or market-catalogue-mutants runs the same suites and commands on the same
+# system. A plain run, make nonos-mk-static, runs them all, and check_tool_suites
+# fails a guarded block that holds anything those two checks do not run.
 
 # Cargo.toml shape
 if grep -Fxq 'default = ["microkernel-core"]' "${cargo_toml}"; then
@@ -5459,15 +5464,19 @@ else
 fi
 unset fetch_out
 
-# The STARK policy root is proved once per input set and verified before any
-# copy of it is used (tools/zk_root_cache).
-if zkc_out="$(python3 -m unittest discover -s tools/zk_root_cache -t tools -p 'test_*.py' 2>&1)"; then
-    note ok "the policy root is proved once per input set and verified before use (zk_root_cache)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # The STARK policy root is proved once per input set and verified before any
+    # copy of it is used (tools/zk_root_cache).
+    if zkc_out="$(python3 -m unittest discover -s tools/zk_root_cache -t tools -p 'test_*.py' 2>&1)"; then
+        note ok "the policy root is proved once per input set and verified before use (zk_root_cache)"
+    else
+        printf '%s\n' "${zkc_out}" >&2
+        fail_with "zk_root_cache: a cached enrollment is used unverified, or proved again for the same inputs"
+    fi
+    unset zkc_out
 else
-    printf '%s\n' "${zkc_out}" >&2
-    fail_with "zk_root_cache: a cached enrollment is used unverified, or proved again for the same inputs"
-fi
-unset zkc_out
+    note skip "zk_root_cache: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 
 # The ring 0 report reads only the kernel's own lines, of code the linker
 # kept, and refuses a profile that drifts from Cargo.toml (tools/nonos_tcb).
@@ -5509,26 +5518,34 @@ else
     fail_with "the attest lane's extra-cap fixture is refused at signing, carries no peer list or adds no cap"
 fi
 
-# The configuration of every image (tools/nonos-preflight): the store, the sealed
-# manifests, the grants and ceilings, the lanes' capsules. inputs.json is
-# held by its own check here.
-if preflight_out="$(python3 tools/nonos-preflight --skip-inputs 2>&1)"; then
-    note ok "every image's configuration passes the preflight (nonos-preflight)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # The configuration of every image (tools/nonos-preflight): the store, the sealed
+    # manifests, the grants and ceilings, the lanes' capsules. inputs.json is
+    # held by its own check here.
+    if preflight_out="$(python3 tools/nonos-preflight --skip-inputs 2>&1)"; then
+        note ok "every image's configuration passes the preflight (nonos-preflight)"
+    else
+        printf '%s\n' "${preflight_out}" >&2
+        fail_with "nonos-preflight: an image's configuration would fail its build or boot"
+    fi
+    unset preflight_out
 else
-    printf '%s\n' "${preflight_out}" >&2
-    fail_with "nonos-preflight: an image's configuration would fail its build or boot"
-fi
-unset preflight_out
+    note skip "nonos-preflight: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 
-# Its probes ask for what reaches the attestation gate: inside proof_io
-# grant, the caps of the fixture, and the committed image ceiling.
-if aprobe_out="$(python3 scripts/check_attest_probe_caps.py --self-test 2>&1 && python3 scripts/check_attest_probe_caps.py 2>&1)"; then
-    note ok "the attest probes reach the gate: inside the grant and the image ceiling (check_attest_probe_caps)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # Its probes ask for what reaches the attestation gate: inside proof_io
+    # grant, the caps of the fixture, and the committed image ceiling.
+    if aprobe_out="$(python3 scripts/check_attest_probe_caps.py --self-test 2>&1 && python3 scripts/check_attest_probe_caps.py 2>&1)"; then
+        note ok "the attest probes reach the gate: inside the grant and the image ceiling (check_attest_probe_caps)"
+    else
+        printf '%s\n' "${aprobe_out}" >&2
+        fail_with "an attest probe is refused before the attestation gate"
+    fi
+    unset aprobe_out
 else
-    printf '%s\n' "${aprobe_out}" >&2
-    fail_with "an attest probe is refused before the attestation gate"
-fi
-unset aprobe_out
+    note skip "check_attest_probe_caps: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 
 if lapic_out="$(python3 -m unittest -q nonos-ci/test_lapic_timer_writers.py 2>&1 && python3 nonos-ci/lapic_timer_writers.py 2>&1)"; then
     note ok "only wake_timer arms a running CPU's one-shot timer (lapic_timer_writers)"
@@ -5595,15 +5612,19 @@ else
     fail_with "check-lock-retake: a lock is taken again on a path that holds it"
 fi
 unset retake_out retake_check
-# The tests of every crate run in a lane or are listed with an owner, and
-# tools/nix/test-lanes.json is what the manifests' markers say.
-if lanes_out="$(python3 scripts/check_test_lanes.py 2>&1)"; then
-    note ok "every crate's tests run in a lane or are listed (check_test_lanes)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # The tests of every crate run in a lane or are listed with an owner, and
+    # tools/nix/test-lanes.json is what the manifests' markers say.
+    if lanes_out="$(python3 scripts/check_test_lanes.py 2>&1)"; then
+        note ok "every crate's tests run in a lane or are listed (check_test_lanes)"
+    else
+        tail -n 5 <<< "${lanes_out}" >&2
+        fail_with "check_test_lanes: a test runs in no lane and is not listed"
+    fi
+    unset lanes_out
 else
-    tail -n 5 <<< "${lanes_out}" >&2
-    fail_with "check_test_lanes: a test runs in no lane and is not listed"
-fi
-unset lanes_out
+    note skip "check_test_lanes: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 # Every committed Cargo.lock holds the path dependencies of its crate, so a
 # Cargo.toml that gains one fails here and not in make dev-image --locked.
 if locks_out="$(python3 scripts/check_path_locks.py 2>&1)"; then
@@ -5933,17 +5954,21 @@ else
     fail_with "check_shootdown_proof_log: the judge accepts a bad log"
 fi
 unset spl_out
-# A kernel feature that gates code and that no lane turns on is dark; the dark
-# set may only shrink (scripts/baselines/dark-features.txt). The SMP boot
-# proofs and pqc-unvetted are lit by the compile-only check-dark-features.
-if dark_out="$(python3 scripts/check_dark_features.py --self-test 2>&1 \
-    && python3 scripts/check_dark_features.py 2>&1)"; then
-    note ok "no kernel feature joined the dark set (check_dark_features)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # A kernel feature that gates code and that no lane turns on is dark; the dark
+    # set may only shrink (scripts/baselines/dark-features.txt). The SMP boot
+    # proofs and pqc-unvetted are lit by the compile-only check-dark-features.
+    if dark_out="$(python3 scripts/check_dark_features.py --self-test 2>&1 \
+        && python3 scripts/check_dark_features.py 2>&1)"; then
+        note ok "no kernel feature joined the dark set (check_dark_features)"
+    else
+        tail -n 8 <<< "${dark_out}" >&2
+        fail_with "check_dark_features: a feature gates code that no lane builds"
+    fi
+    unset dark_out
 else
-    tail -n 8 <<< "${dark_out}" >&2
-    fail_with "check_dark_features: a feature gates code that no lane builds"
-fi
-unset dark_out
+    note skip "check_dark_features: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 # The ipc.call diag lines name the endpoint and timing, never a pid: kernel
 # lines leave the machine in photos and bug reports (K10, K19, B-04).
 if ipcpid_out="$(python3 scripts/check_ipc_diag_no_pid.py --self-test 2>&1 \
@@ -6044,71 +6069,83 @@ else
 fi
 unset relay_out
 
-# The Gauntlet verdict and its receipt check, with no image: a run passes
-# only when its report came whole and its receipt verified, and a receipt
-# with one byte flipped was refused (tools/agentproof_gauntlet).
-if gauntlet_out="$( (cd tools && python3 -m unittest -q agentproof_gauntlet.test_verdict \
-    agentproof_gauntlet.test_verdict_edges agentproof_gauntlet.test_receipt \
-    agentproof_gauntlet.test_receipt_rule) 2>&1)"; then
-    note ok "the Gauntlet judges a run by its report and a receipt that verifies (agentproof_gauntlet)"
-else
-    tail -n 8 <<< "${gauntlet_out}" >&2
-    fail_with "agentproof_gauntlet: the verdict or the receipt check is wrong"
-fi
-unset gauntlet_out
-# Its digests are BLAKE3 from b3sum, which the dev shell and the static
-# lanes carry (tools/nix/shell.nix, checks.nix). Under nix a missing b3sum
-# fails; in a plain shell the two blocks are skipped, said so.
-if ! command -v b3sum >/dev/null 2>&1 && [ -z "${IN_NIX_SHELL:-}${NIX_BUILD_TOP:-}" ]; then
-    note skip "nonos_market_catalogue and its mutants not run: no b3sum outside nix (nix develop carries it; or cargo install b3sum)"
-else
-    # The market catalogue tool (tools/nonos_market_catalogue): the listings it
-    # writes, the lock it seals against and its hostile-input refusals. It ran in
-    # no lane once, and two failures sat unseen; now a failure stops the checks.
-    if catalogue_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
-        -p 'test_[!m]*.py' 2>&1)"; then
-        note ok "the market catalogue tool's suite passes (nonos_market_catalogue)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # The Gauntlet verdict and its receipt check, with no image: a run passes
+    # only when its report came whole and its receipt verified, and a receipt
+    # with one byte flipped was refused (tools/agentproof_gauntlet).
+    if gauntlet_out="$( (cd tools && python3 -m unittest -q agentproof_gauntlet.test_verdict \
+        agentproof_gauntlet.test_verdict_edges agentproof_gauntlet.test_receipt \
+        agentproof_gauntlet.test_receipt_rule) 2>&1)"; then
+        note ok "the Gauntlet judges a run by its report and a receipt that verifies (agentproof_gauntlet)"
     else
-        tail -n 8 <<< "${catalogue_out}" >&2
-        fail_with "nonos_market_catalogue: its suite fails"
+        tail -n 8 <<< "${gauntlet_out}" >&2
+        fail_with "agentproof_gauntlet: the verdict or the receipt check is wrong"
     fi
-    unset catalogue_out
-
-    # Its mutants, each a refusal removed that the suite must then catch: the
-    # suite once a mutant, so its own block, as market-catalogue-mutants is its
-    # own lane in checks.nix.
-    if mutants_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
-        -p 'test_mutants.py' 2>&1)"; then
-        note ok "every catalogue mutant is caught by its suite (nonos_market_catalogue mutants)"
-    else
-        tail -n 8 <<< "${mutants_out}" >&2
-        fail_with "nonos_market_catalogue: a mutant survives its suite"
-    fi
-    unset mutants_out
-fi
-
-# The other tools' suites, as static-hygiene runs them, and the guard that no
-# tools/ test file runs in no lane (check_tool_suites, its self-test first).
-for suite in nonos_city_gate nonos_config nonos_data_plan nonos_doctor nonos_make_help nonos_menu nonos_go_compare nonos_go_probe nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_cut_boot nonos_apple_bench nonos_libc_compare nonos_libcxx_tests nonos_lua nonos_qwen_tier nonos_ruby nonos_java nonos_rust_musl nonos_test262 nonos_zig nonos_node nonos_wasm_spec nonos_zero_state nonos_perl nonos_php nonos_ocaml nonos_kotlin nonos_erlang nonos_elixir nonos_go_std nonos_haskell nonos_r nonos_swift nonos_dart nonos_dotnet nonos_builtins nonos_llvm nonos_rustc; do
-    if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
-        note ok "tools/${suite}: its suite passes"
-    else
-        grep -E '^(FAIL|ERROR): |^[A-Za-z_.]*(Error|Exception)\b' <<< "${suite_out}" >&2 || true
-        tail -n 8 <<< "${suite_out}" >&2
-        fail_with "tools/${suite}: its suite fails"
-    fi
-done
-unset suite suite_out
-
-# The runners of the wallet's cases: they name each case, reach nothing but
-# the local fork, and stop what they started (tools/wallet_e2e).
-if walk_out="$(python3 -m unittest discover -s tools/wallet_e2e -p 'test_*.py' 2>&1)"; then
-    note ok "the wallet's end to end runners stay on the local fork (wallet_e2e)"
+    unset gauntlet_out
 else
-    tail -n 8 <<< "${walk_out}" >&2
-    fail_with "wallet_e2e: its suite fails"
-fi
-unset walk_out
+    note skip "agentproof_gauntlet: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # Its digests are BLAKE3 from b3sum, which the dev shell and the static
+    # lanes carry (tools/nix/shell.nix, checks.nix). Under nix a missing b3sum
+    # fails; in a plain shell the two blocks are skipped, said so.
+    if ! command -v b3sum >/dev/null 2>&1 && [ -z "${IN_NIX_SHELL:-}${NIX_BUILD_TOP:-}" ]; then
+        note skip "nonos_market_catalogue and its mutants not run: no b3sum outside nix (nix develop carries it; or cargo install b3sum)"
+    else
+        # The market catalogue tool (tools/nonos_market_catalogue): the listings it
+        # writes, the lock it seals against and its hostile-input refusals. It ran in
+        # no lane once, and two failures sat unseen; now a failure stops the checks.
+        if catalogue_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
+            -p 'test_[!m]*.py' 2>&1)"; then
+            note ok "the market catalogue tool's suite passes (nonos_market_catalogue)"
+        else
+            tail -n 8 <<< "${catalogue_out}" >&2
+            fail_with "nonos_market_catalogue: its suite fails"
+        fi
+        unset catalogue_out
+
+        # Its mutants, each a refusal removed that the suite must then catch: the
+        # suite once a mutant, so its own block, as market-catalogue-mutants is its
+        # own lane in checks.nix.
+        if mutants_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
+            -p 'test_mutants.py' 2>&1)"; then
+            note ok "every catalogue mutant is caught by its suite (nonos_market_catalogue mutants)"
+        else
+            tail -n 8 <<< "${mutants_out}" >&2
+            fail_with "nonos_market_catalogue: a mutant survives its suite"
+        fi
+        unset mutants_out
+    fi
+else
+    note skip "nonos_market_catalogue and its mutants: static-hygiene and market-catalogue-mutants run it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
+
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # The other tools' suites, as static-hygiene runs them, and the guard that no
+    # tools/ test file runs in no lane (check_tool_suites, its self-test first).
+    for suite in nonos_city_gate nonos_config nonos_data_plan nonos_doctor nonos_make_help nonos_menu nonos_go_compare nonos_go_probe nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_cut_boot nonos_apple_bench nonos_libc_compare nonos_libcxx_tests nonos_lua nonos_qwen_tier nonos_ruby nonos_java nonos_rust_musl nonos_test262 nonos_zig nonos_node nonos_wasm_spec nonos_zero_state nonos_perl nonos_php nonos_ocaml nonos_kotlin nonos_erlang nonos_elixir nonos_go_std nonos_haskell nonos_r nonos_swift nonos_dart nonos_dotnet nonos_builtins nonos_llvm nonos_rustc; do
+        if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
+            note ok "tools/${suite}: its suite passes"
+        else
+            grep -E '^(FAIL|ERROR): |^[A-Za-z_.]*(Error|Exception)\b' <<< "${suite_out}" >&2 || true
+            tail -n 8 <<< "${suite_out}" >&2
+            fail_with "tools/${suite}: its suite fails"
+        fi
+    done
+    unset suite suite_out
+
+    # The runners of the wallet's cases: they name each case, reach nothing but
+    # the local fork, and stop what they started (tools/wallet_e2e).
+    if walk_out="$(python3 -m unittest discover -s tools/wallet_e2e -p 'test_*.py' 2>&1)"; then
+        note ok "the wallet's end to end runners stay on the local fork (wallet_e2e)"
+    else
+        tail -n 8 <<< "${walk_out}" >&2
+        fail_with "wallet_e2e: its suite fails"
+    fi
+    unset walk_out
+else
+    note skip "the tools' suites and wallet_e2e: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 
 # What a make target lacks: each rule of tools/nonos-need, every mix of the
 # facts it reads, and the mutant of each rule fails its suite
@@ -6188,25 +6225,33 @@ else
 fi
 unset own_out
 
-if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
-    && python3 scripts/check_tool_suites.py 2>&1)"; then
-    note ok "every tools/ test file runs in a lane (check_tool_suites)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
+        && python3 scripts/check_tool_suites.py 2>&1)"; then
+        note ok "every tools/ test file runs in a lane (check_tool_suites)"
+    else
+        tail -n 8 <<< "${suites_out}" >&2
+        fail_with "check_tool_suites: a tools/ test file runs in no lane"
+    fi
+    unset suites_out
 else
-    tail -n 8 <<< "${suites_out}" >&2
-    fail_with "check_tool_suites: a tools/ test file runs in no lane"
-fi
-unset suites_out
+    note skip "check_tool_suites: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 
-# What make runs before it enters the flake runs on the tools macOS ships too:
-# GNU make 3.81, bash 3.2, the BSD tools and Python 3.9 (its self-test first).
-if host_out="$(python3 scripts/check_host_portable.py --self-test 2>&1 \
-    && python3 scripts/check_host_portable.py 2>&1)"; then
-    note ok "what make runs outside the flake runs on every host of the docs (check_host_portable)"
+if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # What make runs before it enters the flake runs on the tools macOS ships too:
+    # GNU make 3.81, bash 3.2, the BSD tools and Python 3.9 (its self-test first).
+    if host_out="$(python3 scripts/check_host_portable.py --self-test 2>&1 \
+        && python3 scripts/check_host_portable.py 2>&1)"; then
+        note ok "what make runs outside the flake runs on every host of the docs (check_host_portable)"
+    else
+        tail -n 8 <<< "${host_out}" >&2
+        fail_with "check_host_portable: a line make runs on the host needs a tool macOS or dash has not"
+    fi
+    unset host_out
 else
-    tail -n 8 <<< "${host_out}" >&2
-    fail_with "check_host_portable: a line make runs on the host needs a tool macOS or dash has not"
-fi
-unset host_out
+    note skip "check_host_portable: static-hygiene runs it in the flake, on this system"
+fi # NONOS_STATIC_IN_FLAKE
 
 # A drive whose `until` step times out leaves every CPU registers and the
 # code at the PC of each one behind, read from that CPU; an unplug step pulls a
