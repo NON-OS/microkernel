@@ -26,6 +26,7 @@ use spin::Mutex;
 
 use super::asc_window::AscWindow;
 use super::rtkit_session::SessionError;
+use super::smc_first_read as first_read;
 use super::smc_link::{Link, LinkError, Told};
 use super::smc_report::{self as report, Button};
 use super::smc_window;
@@ -38,8 +39,15 @@ const TURNS_MAX: usize = 4;
 
 enum Service {
     New,
-    Held(Link<AscWindow>, Button),
+    Held(Held),
     Off,
+}
+
+struct Held {
+    link: Link<AscWindow>,
+    button: Button,
+    /// The first reading was said.
+    said: bool,
 }
 
 static SERVICE: Mutex<Service> = Mutex::new(Service::New);
@@ -53,18 +61,23 @@ pub fn step() {
     let mut service = SERVICE.lock();
     if matches!(*service, Service::New) {
         *service = match smc_window::mailbox() {
-            Some((regs, memory)) => Service::Held(Link::wake(regs, memory, now), Button::default()),
+            Some((regs, memory)) => Service::Held(Held {
+                link: Link::wake(regs, memory, now),
+                button: Button::default(),
+                said: false,
+            }),
             None => Service::Off,
         };
     }
-    let Service::Held(link, button) = &mut *service else { return };
-    if let Err(e) = turns(link, button, now) {
+    let Service::Held(held) = &mut *service else { return };
+    if let Err(e) = turns(held, now) {
         *service = Service::Off;
         boot_log::ok("SMC", why(e));
     }
 }
 
-fn turns(link: &mut Link<AscWindow>, button: &mut Button, now: u64) -> Result<(), LinkError> {
+fn turns(held: &mut Held, now: u64) -> Result<(), LinkError> {
+    let Held { link, button, said } = held;
     for _ in 0..TURNS_MAX {
         match link.step(now)? {
             Told::Nothing => break,
@@ -73,6 +86,9 @@ fn turns(link: &mut Link<AscWindow>, button: &mut Button, now: u64) -> Result<()
                 let now_ms = crate::sys::clock::since_boot_ms();
                 report::battery(|k| link.got(k), now_ms);
                 report::heat(|k| link.got(k), now_ms);
+                if !core::mem::replace(said, true) {
+                    say(link);
+                }
             }
             Told::LidButton => {
                 report::lid_button(button, |k| link.got(k), power_key::lid, power_key::press)
@@ -80,6 +96,11 @@ fn turns(link: &mut Link<AscWindow>, button: &mut Button, now: u64) -> Result<()
         }
     }
     Ok(())
+}
+
+fn say(link: &Link<AscWindow>) {
+    let lines = [first_read::silent(|k| link.got(k)), first_read::heat(|k| link.got(k))];
+    lines.iter().flatten().for_each(|line| boot_log::ok("SMC", line.text()));
 }
 
 fn why(e: LinkError) -> &'static str {
