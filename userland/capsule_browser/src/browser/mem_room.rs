@@ -149,6 +149,16 @@ pub fn room_now() -> u64 {
     room(Stand { heap_free, heap_unmapped, machine_free })
 }
 
+/// Why a page of `bytes` of text is not built with the room the browser has
+/// now, said in the log by its sizes, or None when it fits.
+#[cfg(not(feature = "harness"))]
+pub fn text_refused(bytes: usize) -> Option<String> {
+    let room = room_now();
+    let why = page_refused(bytes, room)?;
+    nonos_libc::slice::bytes::debug_line(refused_line("page", page_need(bytes), room).as_bytes());
+    Some(why)
+}
+
 /// Why the parsed page `dom` of `bytes` is not laid out with the room the
 /// browser has now, said in the log by its sizes, or None when it fits.
 #[cfg(not(feature = "harness"))]
