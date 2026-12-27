@@ -43,7 +43,7 @@ pub fn seal_secret(secret: &[u8; SECRET_LEN]) -> Result<[u8; BLOB_LEN], VaultErr
     nonce.copy_from_slice(&draw[..12]);
     wipe32(&mut draw);
 
-    let mut root = machine_root().map_err(|_| VaultError::NoKey)?;
+    let mut root = machine_root().map_err(VaultError::of_key)?;
     let mut out = [0u8; BLOB_LEN];
     let sealed = vault_seal(&root, RECORD, secret, &nonce, &mut out);
     wipe32(&mut root);

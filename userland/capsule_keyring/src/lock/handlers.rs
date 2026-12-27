@@ -24,8 +24,8 @@ use alloc::vec::Vec;
 
 use nonos_libc::mk_uptime_ms;
 use nonos_lock::wire::{
-    parse_check, parse_load, parse_set, parse_state, standing, E_ACCES, E_EXIST, E_INVAL, E_NOENT,
-    E_NOMEM, E_WAIT, E_WRONG, OK, OP_LOCK_CHECK, OP_LOCK_LOAD, OP_LOCK_SET, OP_LOCK_STATE,
+    parse_check, parse_load, parse_set, parse_state, standing, E_ACCES, E_BUSY, E_EXIST, E_INVAL,
+    E_NOENT, E_NOMEM, E_WAIT, E_WRONG, OK, OP_LOCK_CHECK, OP_LOCK_LOAD, OP_LOCK_SET, OP_LOCK_STATE,
 };
 use nonos_lock::SALT_LEN;
 
@@ -126,6 +126,7 @@ fn load(lock: &mut Lock, payload: &[u8], sender: u32, now: i64) -> (i32, Vec<u8>
             (OK, Vec::new())
         }
         Err(ReadError::NoKey) => (E_NOENT, Vec::new()),
+        Err(ReadError::NotNow) => (E_BUSY, Vec::new()),
         Err(ReadError::Malformed) => (E_INVAL, Vec::new()),
     }
 }

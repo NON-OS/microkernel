@@ -36,32 +36,35 @@ pub enum Sealed {
 
 /// Open `bytes` as `record` into `out`, trying the bound root first.
 /// NoKey only when neither root can be had (no TPM, or a boot state the
-/// machine key is not given in); otherwise the last opening's error. `out`
-/// is scrubbed after every failed opening, which may have written into it
-/// before the tag was checked.
-pub fn open_either(record: &[u8], bytes: &[u8], out: &mut [u8]) -> Result<(usize, Sealed), VaultError> {
+/// machine key is not given in), NotNow when a root the TPM may still give
+/// was not tried; otherwise the last opening's error. `out` is scrubbed
+/// after every failed opening, which may have written into it before the tag
+/// was checked.
+pub fn open_either(
+    record: &[u8],
+    bytes: &[u8],
+    out: &mut [u8],
+) -> Result<(usize, Sealed), VaultError> {
     let mut last = VaultError::NoKey;
-    if let Ok(mut root) = machine_root() {
+    let mut later = false;
+    let bound: fn() -> Result<[u8; 32], i64> = machine_root;
+    for (root, sealed) in [(bound, Sealed::Bound), (legacy_root, Sealed::Legacy)] {
+        let mut root = match root() {
+            Ok(root) => root,
+            Err(rc) => {
+                later |= VaultError::of_key(rc) == VaultError::NotNow;
+                continue;
+            }
+        };
         let opened = vault_open(&root, record, bytes, out);
         wipe32(&mut root);
         match opened {
-            Ok(n) => return Ok((n, Sealed::Bound)),
+            Ok(n) => return Ok((n, sealed)),
             Err(e) => {
                 wipe_slice(out);
                 last = VaultError::from(e);
             }
         }
     }
-    if let Ok(mut root) = legacy_root() {
-        let opened = vault_open(&root, record, bytes, out);
-        wipe32(&mut root);
-        match opened {
-            Ok(n) => return Ok((n, Sealed::Legacy)),
-            Err(e) => {
-                wipe_slice(out);
-                last = VaultError::from(e);
-            }
-        }
-    }
-    Err(last)
+    Err(if later { VaultError::NotNow } else { last })
 }

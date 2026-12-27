@@ -40,7 +40,7 @@ pub fn seal_seed(seed: &[u8; SEED_LEN]) -> Result<[u8; SEED_BLOB_LEN], VaultErro
     let mut nonce = [0u8; 12];
     nonce.copy_from_slice(&draw[..12]);
     wipe32(&mut draw);
-    let mut root = machine_root().map_err(|_| VaultError::NoKey)?;
+    let mut root = machine_root().map_err(VaultError::of_key)?;
     let mut out = [0u8; SEED_BLOB_LEN];
     let sealed = vault_seal(&root, RECORD, seed, &nonce, &mut out);
     wipe32(&mut root);

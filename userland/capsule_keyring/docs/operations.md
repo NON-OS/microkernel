@@ -17,7 +17,7 @@ derived (`E_WAIT`).
 |---|---|---|---|
 | `OP_LOCK_SET` | `desktop_shell`, `app.setup_wizard` | `pid u32, cur_len u16, new_len u16, cur, new` | the blob to keep; the current one must be right when one is held |
 | `OP_LOCK_CHECK` | `desktop_shell` | `pid u32, len u16, passphrase` | 0 and the blob, or `E_WRONG` with the count and the blob, or `E_WAIT` with the count |
-| `OP_LOCK_LOAD` | `desktop_shell` | `pid u32, blob` | taken only when none is held (`E_EXIST`); `E_NOENT` when this machine cannot open it |
+| `OP_LOCK_LOAD` | `desktop_shell` | `pid u32, blob` | taken only when none is held (`E_EXIST`); `E_NOENT` when this machine cannot open it; `E_BUSY` when the TPM did not give the key this time, and the shell stays locked and hands it over again |
 | `OP_LOCK_STATE` | `desktop_shell` | `pid u32` | held or not, the count, the blob |
 
 The blob is the record sealed with `nonos_vault` under the machine key

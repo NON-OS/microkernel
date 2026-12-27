@@ -22,7 +22,7 @@
 //! |---|---|---|
 //! | `OP_LOCK_SET` 32 | `pid u32 | cur_len u16 | new_len u16 | cur | new` | 0 + blob; `E_WRONG` + count + blob; `E_WAIT` + count |
 //! | `OP_LOCK_CHECK` 33 | `pid u32 | len u16 | passphrase` | 0 + blob; `E_WRONG` + count + blob; `E_WAIT` + count; `E_NOENT` |
-//! | `OP_LOCK_LOAD` 34 | `pid u32 | blob` | 0; `E_EXIST` one is held; `E_NOENT` this machine cannot open it; `E_INVAL` |
+//! | `OP_LOCK_LOAD` 34 | `pid u32 | blob` | 0; `E_EXIST` one is held; `E_NOENT` this machine cannot open it; `E_BUSY` not now; `E_INVAL` |
 //! | `OP_LOCK_STATE` 35 | `pid u32` | 0 + `set u8` + count + blob (empty when none) |
 //!
 //! A count is `failures u32 | wait_ms u32`. Each blob is what to keep on
@@ -51,6 +51,8 @@ pub const E_NOENT: i32 = -2;
 pub const E_WAIT: i32 = -11;
 pub const E_NOMEM: i32 = -12;
 pub const E_ACCES: i32 = -13;
+/// The TPM did not give the key of the record this time: ask it later (load).
+pub const E_BUSY: i32 = -16;
 /// A record is held already.
 pub const E_EXIST: i32 = -17;
 pub const E_INVAL: i32 = -22;

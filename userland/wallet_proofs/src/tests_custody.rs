@@ -61,6 +61,8 @@ mod keyring_roots_pin_tests;
 mod keyring_roots_tests;
 #[path = "keyring_tx_fields_tests.rs"]
 mod keyring_tx_fields_tests;
+#[path = "keyring_vault/mod.rs"]
+mod keyring_vault;
 #[path = "keyring_words24_tests.rs"]
 mod keyring_words24_tests;
 #[path = "keyring_words_tag_tests.rs"]
