@@ -210,7 +210,7 @@ The USB rows take real devices, one at a time, on the same port.
 | [ ] | P4 | every seal opens a receipt P3 accepts | built (panel; checker pending) |  |  |
 | [ ] | P5 | AI work checked by deterministic re-execution | built (Tide replay) |  |  |
 | [ ] | F-M8 | binary-level assurance, or the compiler assumption stated | built (the assumption stated for every theorem, in formal/, verification/lean and the extraction; no binary-level assurance; F-12) |  |  |
-| [ ] | F-M9 | timing channels and WCET, status published | built (status: not proved, [timing.md](../security/timing.md); F-13) |  |  |
+| [ ] | F-M9 | timing channels and WCET, status published | built (status: not proved, [timing.md](../../security/timing.md); F-13) |  |  |
 | [ ] | X1 | every security finding fixed or reported, rechecked on a booted image | built |  |  |
 | [ ] | CMP-ENG | Tide against llama.cpp (every class) and MLX (M5): prefill, decode, joules per token | built (coder-1.5b, 4 threads: decode 18.3-19.0 vs 18.6, prefill 107-120 vs 207, at d6e3b3470e; host run) |  |  |
 
