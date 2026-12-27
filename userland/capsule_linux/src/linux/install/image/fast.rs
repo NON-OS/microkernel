@@ -34,6 +34,7 @@ pub fn list(m: &Mirror, path: &str) -> Option<Vec<u8>> {
         .and_then(|()| recv_until(h, LIST_REPLY, &complete, IDLE_MS));
     close(h);
     timing::got(raw.as_ref().map_or(0, Vec::len), timing::now().saturating_sub(t0));
+    super::super::http::gone::answered(path, raw.as_deref());
     raw.and_then(body)
 }
 
