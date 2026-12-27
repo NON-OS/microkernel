@@ -1,0 +1,182 @@
+[
+ {
+  "name": "full-image-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "        (\"the image that started is the full image\", this_profile(log, features)),",
+  "new": "        (\"the image that started is the full image\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-app-spawn-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "    checks += [(f\"{label(apps, slug)} started at boot, as {name}\", name in names)",
+  "new": "    checks += [(f\"{label(apps, slug)} started at boot, as {name}\", True)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-strays-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "        (\"no capsule started that the full image does not carry\", not names & (catalogue - carried)),",
+  "new": "        (\"no capsule started that the full image does not carry\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-terminal-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "        (\"the Terminal ran the command on the desktop\", ran >= 0),",
+  "new": "        (\"the Terminal ran the command on the desktop\", True),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-tools-said-ok",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "    checks += [(f\"{label(apps, slug)} started on demand, as {name}\", None)",
+  "new": "    checks += [(f\"{label(apps, slug)} started on demand, as {name}\", True)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-off-unasked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "        (\"the machine powered itself off\", bool(off)),\n    ]\n    checks += [(f\"{label",
+  "new": "        (\"the machine powered itself off\", True),\n    ]\n    checks += [(f\"{label",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-an-app-not-walked",
+  "file": "tools/nonos_boot_walk/profile_verdicts.py",
+  "old": "\"image-viewer\": \"app.image_viewer\", \"payment\": \"payment\", \"tide\": \"engine.tide\"}",
+  "new": "\"image-viewer\": \"app.image_viewer\", \"payment\": \"payment\"}",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-features-of-standard-alone",
+  "file": "tools/nonos_boot_walk/profiles.py",
+  "old": "        return started.enabled(root, sorted(set(twin) | set(full.features(catalogue.read(root)))))",
+  "new": "        return started.enabled(root, sorted(set(twin)))",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-booted-offline",
+  "file": "tools/nonos_boot_walk/profiles.py",
+  "old": "            _, off, log = walk.boot(img, state, out / \"first\", walk.STAGES[walk.FIRST], held,\n                                    (\"--stick\", *NAT,",
+  "new": "            _, off, log = walk.boot(img, state, out / \"first\", walk.STAGES[walk.FIRST], held,\n                                    (\"--stick\", *OFFLINE,",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ },
+ {
+  "name": "full-image-of-a-twin",
+  "file": "tools/nonos_boot_walk/profiles.py",
+  "old": "    if name == FULL:\n        from nonos_dev_image import full as built\n        return Path(root) / built.IMAGE\n",
+  "new": "    if name == \"x\":\n        pass\n",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_boot_walk",
+   "-t",
+   "tools",
+   "-p",
+   "test_*.py"
+  ]
+ }
+]

@@ -64,7 +64,7 @@ The boot test of every pull request; its header calls it the blocking boot check
 
 Each verdict of a walk prints `ok`, `FAIL` or `not run`. A verdict is not run when there was nothing to check: the boot it reads never printed the kernel's first line, `[NONOS] Handoff OK`, or the walk stopped at an earlier step of the same boot. Not run fails the walk as a FAIL does, so a boot that never started never reads as a pass (`tools/nonos_boot_walk/verdict.py`).
 
-The other profiles 0.9.4 ships have walks of their own, run by hand and not by this workflow: `tools/nonos-boot-walk --profile P --out DIR` boots the development twin of profile `P`, which `tools/nonos-dev-image --profile P --offline` builds, and holds its log to what the profile promises (`tools/nonos_boot_walk/profiles.py`, `profile_verdicts.py`). Every walk first checks that the `[IMAGE]` line names exactly the features of that profile, as `tools/nix/profiles.json` resolves its twin, then:
+The other profiles 0.9.4 ships have walks of their own, run by hand and not by this workflow: `tools/nonos-boot-walk --profile P --out DIR` boots the development twin of profile `P`, which `tools/nonos-dev-image --profile P --offline` builds (with `P` full, the image `make full` builds), and holds its log to what the profile promises (`tools/nonos_boot_walk/profiles.py`, `profile_verdicts.py`). Every walk first checks that the `[IMAGE]` line names exactly the features of that profile, as `tools/nix/profiles.json` resolves its twin, then:
 
 | Profile | What the walk proves | Powered off by |
 |---|---|---|
@@ -72,6 +72,7 @@ The other profiles 0.9.4 ships have walks of their own, run by hand and not by t
 | `airgapped` | QEMU gives the machine a network card, nothing drives it, and no network stack, network driver or Bluetooth capsule starts, through setup to the desktop | the desktop's Power key |
 | `hardened` | the IOMMU enforces with no unconfined grant and no Bluetooth driver starts, through setup to the desktop; a second boot on a machine with no IOMMU says `built=0` on its posture line and stops before any process with `No IOMMU is confining device DMA. Enable it in firmware to boot this image.` | the desktop's Power key |
 | `server` | setup chooses the Direct route, the host reaches nsh.front on TCP 2222 and it answers, and on a stick with no enrolment it turns the client away as not enrolled | the desktop's Power key |
+| `full` | the image `make full` seals: its features are those of the twin of standard with the features of every app of `tools/nonos_config/full.py`; through setup to the desktop, each app init starts at boot (the City, the clock, the drives service, the image viewer, the meter of the Marketplace and Tide) spawns under its name, no capsule starts that the image does not carry, and the Terminal runs its command. The Linux box and the WebAssembly runtime start on demand and no step starts them, so their lines read not run and the walk does not pass until one does | the desktop's Power key |
 
 The twin keeps the kernel features of its profile but boots with the development policy of the loader, so a walk does not show what the loader of a release image refuses, such as a hardened image without Secure Boot.
 

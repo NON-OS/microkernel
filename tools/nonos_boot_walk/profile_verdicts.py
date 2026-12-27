@@ -151,3 +151,49 @@ def server(log, features, off, answer):
         ("power off went through the leave phase after it", verdict.at(log, verdict.LEFT, asked) >= 0),
         ("the machine powered itself off", bool(off)),
     ])
+
+
+# The apps of make full (tools/nonos_config/full.py APPS) by the name each
+# spawns as: those init starts at boot (src/userspace/init/spawn_plan apps.rs,
+# desktop_services.rs, engine.rs), and the tools, which start on demand
+# (src/userspace/tool_capsules) and which no step of this walk starts.
+FULL_AT_BOOT = {"city": "app.city", "clock": "app.clock", "drives": "drives",
+                "image-viewer": "app.image_viewer", "payment": "payment", "tide": "engine.tide"}
+FULL_ON_DEMAND = {"linux_box": "app.linux.box", "wasm": "tool.wasm"}
+RAN = "[LOG] [NONOS] Handoff OK"
+
+
+def full(log, features, off, carried, catalogue, apps):
+    """make full: the development twin of standard with every app and service
+    a person can use. To the desktop, each app init starts at boot started,
+    no capsule the image does not carry, the Terminal, and off by the Power
+    key. `carried` and `catalogue` are the spawn names of the capsules of the
+    image and of the tree (nonos_own_image.started.handles), `apps` the words
+    of each app (full.APPS). A tool started on demand is not run here."""
+    review, open_, _, _ = desktop(log)
+    ran = verdict.at(log, RAN, open_)
+    asked = verdict.at(log, verdict.ASKED, ran)
+    names = spawned(log)
+    checks = [
+        ("the image that started is the full image", this_profile(log, features)),
+        ("setup walked by keys through every screen to its review", review >= 0),
+        ("the desktop opened from its lock screen after setup", open_ >= 0),
+    ]
+    checks += [(f"{label(apps, slug)} started at boot, as {name}", name in names)
+               for slug, name in sorted(FULL_AT_BOOT.items())]
+    checks += [
+        ("no capsule started that the full image does not carry", not names & (catalogue - carried)),
+        ("the Terminal ran the command on the desktop", ran >= 0),
+        ("the Power key asked to power off on the desktop", asked >= 0),
+        ("power off went through the leave phase after it", verdict.at(log, verdict.LEFT, asked) >= 0),
+        ("the machine powered itself off", bool(off)),
+    ]
+    checks += [(f"{label(apps, slug)} started on demand, as {name}", None)
+               for slug, name in sorted(FULL_ON_DEMAND.items())]
+    return verdict.chain(log, checks)
+
+
+def label(apps, slug):
+    """The words of an app, up to its first comma: what it is, not the rest."""
+    words = apps.get(slug, slug).split(",")[0]
+    return words[:1].upper() + words[1:]

@@ -164,6 +164,75 @@ class Twin(unittest.TestCase):
         self.assertEqual(profiles.image(ROOT, "core"), ROOT / "target/dev/tree/target/release/core-dev/nonos.img")
 
 
+class Full(unittest.TestCase):
+    """The walk of the image of make full: the apps init starts, nothing it
+    does not carry, the Terminal and the Power key; the tools not run."""
+
+    @classmethod
+    def setUpClass(cls):
+        from nonos_config import full
+        from nonos_own_image import started as own
+        cls.apps = full.APPS
+        cls.feats = profiles.features(ROOT, profiles.FULL)
+        cls.carried, cls.catalogue = own.handles(ROOT, cls.feats), own.handles(ROOT)
+        spawn = "".join(f"[SPAWN] name={n} pid=0x9 caps=0x0 entry=0x0\n" for n in pv.FULL_AT_BOOT.values())
+        cls.log = ("[NONOS] Handoff OK\n" + image_line(cls.feats) + SETUP + spawn
+                   + DESKTOP[len(SETUP):] + "[LOG] [NONOS] Handoff OK\n" + OFF)
+
+    def judge(self, log, off=True):
+        return pv.full(log, self.feats, off, self.carried, self.catalogue, self.apps)
+
+    def test_a_full_walk_that_went_through_holds_all_but_the_tools_it_starts_none_of(self):
+        got = self.judge(self.log)
+        self.assertEqual([w for w, s in got if s == verdict.FAIL], [])
+        nrun = [w for w, s in got if s == verdict.NOT_RUN]
+        self.assertEqual(nrun, ["The Linux box started on demand, as app.linux.box",
+                                "The WebAssembly runtime started on demand, as tool.wasm"])
+        self.assertEqual(len([s for _, s in got if s == verdict.OK]), len(got) - 2)
+        self.assertFalse(verdict.passed(got), "a line not run proves nothing, so the walk does not pass")
+
+    def test_each_fault_fails_its_verdict(self):
+        stray = sorted(self.catalogue - self.carried)[0]
+        cases = [
+            (self.log.replace(image_line(self.feats), image_line(FEATS)), True, "is the full image"),
+            (self.log.replace("[SHELL] lock screen: unlocked\n", ""), True, "desktop opened"),
+            (self.log.replace("[LOG] [NONOS] Handoff OK\n", ""), True, "Terminal ran"),
+            (self.log.replace("[SHELL] power off asked", "[SHELL] x"), True, "Power key"),
+            (self.log.replace("[POWER] leave:", "[POWER] x"), True, "leave phase"),
+            (self.log, False, "powered itself off"),
+            (self.log.replace("[LOG]", f"[SPAWN] name={stray} pid=0x9\n[LOG]", 1), True, "does not carry"),
+        ]
+        for slug, name in pv.FULL_AT_BOOT.items():
+            cases.append((self.log.replace(f"name={name} pid", "name=x pid"), True, f"as {name}"))
+        for log, off, want in cases:
+            with self.subTest(want=want):
+                failed = [w for w, s in self.judge(log, off) if s == verdict.FAIL]
+                self.assertEqual(len(failed), 1, failed)
+                self.assertIn(want, failed[0])
+
+    def test_a_full_walk_that_never_started_runs_nothing(self):
+        self.assertEqual({s for _, s in self.judge("", False)}, {verdict.NOT_RUN})
+
+    def test_every_app_of_make_full_is_walked_by_the_name_it_spawns_as(self):
+        self.assertEqual(set(pv.FULL_AT_BOOT) | set(pv.FULL_ON_DEMAND), set(self.apps))
+        self.assertFalse(set(pv.FULL_AT_BOOT) & set(pv.FULL_ON_DEMAND))
+        from nonos_config import catalogue
+        cat = catalogue.read(ROOT)
+        for slug, name in [*pv.FULL_AT_BOOT.items(), *pv.FULL_ON_DEMAND.items()]:
+            self.assertIn(name, cat.metas[slug].serves, f"{slug} serves {name}")
+            self.assertIn(cat.metas[slug].feature, self.feats, f"{slug} is built into the full image")
+
+    def test_the_features_are_the_twin_of_standard_and_the_apps(self):
+        from nonos_config import catalogue, full
+        twin = set(profiles.features(ROOT, full.BASE))
+        adds = set(full.features(catalogue.read(ROOT)))
+        self.assertTrue(twin < set(self.feats) and adds <= set(self.feats))
+        self.assertEqual(pv.digest(self.feats), started.digest(started.enabled(ROOT, sorted(twin | adds))))
+        self.assertEqual(profiles.image(ROOT, profiles.FULL), ROOT / "target/dev/tree/target/release/standard-dev/nonos.img")
+        self.assertEqual(profiles.build_hint(profiles.FULL), "make full")
+        self.assertEqual(profiles.build_hint("core"), "tools/nonos-dev-image --profile core --offline")
+
+
 class Plans(unittest.TestCase):
     def test_direct_is_chosen_on_the_route_screen_and_nowhere_else(self):
         first = walk.steps_of(walk.FIRST)
@@ -204,7 +273,12 @@ class Plans(unittest.TestCase):
         self.assertEqual(server[2][server[2].index("--net") + 1], "nat")
         steps = [s for stage, _ in server[1] for s in walk.steps_of(stage)]
         self.assertIn("key:down", steps)
-        for name in profiles.NAMES:
+        full = self.boots(profiles.FULL)
+        self.assertEqual(len(full), 1)
+        self.assertEqual(full[0][2][full[0][2].index("--net") + 1], "nat")
+        self.assertIn("iommu=intel", full[0][2])
+        self.assertEqual(full[0][1], walk.STAGES[walk.FIRST], "to the desktop, the Terminal, the Power key")
+        for name in (*profiles.NAMES, profiles.FULL):
             with self.subTest(name=name):
                 self.assertIn("hold-at-off", self.boots(name)[0][2])
 
