@@ -27,7 +27,7 @@ mod map;
 mod offer;
 mod queues;
 
-pub use extras::{extras, extras_failed};
+pub use extras::{attempt_failed, extras};
 pub use held::Hmb;
 pub use offer::host_memory;
 pub use queues::number_of_queues;

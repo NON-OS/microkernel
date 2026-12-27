@@ -1,0 +1,57 @@
+[
+ {
+  "name": "extras-mark-never-cleared",
+  "file": "userland/capsule_driver_nvme/src/admin/hmb/budget.rs",
+  "old": "        (false, true) => false,",
+  "new": "        (false, true) => marked,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q hmb_layout"
+  ]
+ },
+ {
+  "name": "extras-mark-never-set",
+  "file": "userland/capsule_driver_nvme/src/admin/hmb/budget.rs",
+  "old": "        (true, true) => true,",
+  "new": "        (true, true) => marked,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q hmb_layout"
+  ]
+ },
+ {
+  "name": "extras-success-clears",
+  "file": "userland/capsule_driver_nvme/src/admin/hmb/budget.rs",
+  "old": "        _ => marked,",
+  "new": "        _ => false,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q hmb_layout"
+  ]
+ },
+ {
+  "name": "extras-told-only-when-asked",
+  "file": "userland/capsule_driver_nvme/src/setup/sequence/run.rs",
+  "old": "                hmb::attempt_failed(asked);",
+  "new": "                if asked {\n                    hmb::attempt_failed(asked);\n                }",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q hmb_layout"
+  ]
+ },
+ {
+  "name": "extras-failure-untold",
+  "file": "userland/capsule_driver_nvme/src/setup/sequence/run.rs",
+  "old": "                hmb::attempt_failed(asked);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q hmb_layout"
+  ]
+ }
+]

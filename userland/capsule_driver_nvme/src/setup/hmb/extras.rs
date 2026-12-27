@@ -14,16 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether the optional extras of a bring-up have failed once, for every
-//! attempt in this process.
+//! Whether the optional extras of a bring-up are to blame for an attempt
+//! that failed, for the attempts in this process (admin/hmb/budget.rs).
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use crate::admin::hmb::extras_allowed;
+use crate::admin::hmb::{extras_allowed, mark_after};
 use crate::log::{emit, Line};
 
-/// Set once an attempt that asked for the extras failed; the bring-up
-/// schedule runs every attempt in this one process, so it holds for all.
+/// Set when an attempt that asked for the extras failed, cleared when one
+/// without them failed too; the bring-up schedule runs every attempt in
+/// this one process, so it holds across them.
 static EXTRAS_FAILED: AtomicBool = AtomicBool::new(false);
 
 /// Whether this attempt asks for the extras.
@@ -31,12 +32,19 @@ pub fn extras() -> bool {
     extras_allowed(EXTRAS_FAILED.load(Ordering::Relaxed))
 }
 
-/// An attempt that asked for the extras failed: no later attempt asks.
-pub fn extras_failed() {
-    if !EXTRAS_FAILED.swap(true, Ordering::Relaxed) {
-        let mut line = Line::new();
-        line.text(b"attempt failed with host memory buffer and queue count asked; ");
-        line.text(b"later attempts ask for neither");
-        emit(&mut line);
-    }
+/// An attempt failed, having `asked` for the extras or not.
+pub fn attempt_failed(asked: bool) {
+    let was = EXTRAS_FAILED.load(Ordering::Relaxed);
+    let now = mark_after(was, asked, true);
+    EXTRAS_FAILED.store(now, Ordering::Relaxed);
+    let mut line = Line::new();
+    match (was, now) {
+        (false, true) => {
+            line.text(b"attempt failed with host memory buffer and queue count asked; ")
+        }
+        (true, false) => line.text(b"attempt failed without host memory buffer and queue count; "),
+        _ => return,
+    };
+    line.text(if now { b"the next asks for neither" } else { b"the next asks for both again" });
+    emit(&mut line);
 }
