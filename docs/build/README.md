@@ -36,15 +36,13 @@ git clone https://github.com/NON-OS/microkernel
 cd microkernel
 ```
 
-Not tested in this release.
-
 Check that the machine can build:
 
 ```
 make doctor
 ```
 
-The `doctor` target says for each target whether this machine can run it and what to do where it cannot, then ends with `This machine can build NONOS: make` when the build can start (`doctor`, [`mk/top/boot.mk:55-56`](../../mk/top/boot.mk#L55-L56 "doctor")). [toolchain.md](toolchain.md#nix) lists what each target needs.
+These two steps were run on 27 December 2026 on Linux x86_64 with Nix 2.34.6, the clone taken from a copy of the repository rather than from GitHub. The `doctor` target says for each target whether this machine can run it and what to do where it cannot, then ends with `This machine can build NONOS: make` when the build can start. When the machine lacks something, such as the free disk of a first build, it names what for each target, and make ends the report with `Error 1`: the report ran, and that line only says a target cannot start yet (`doctor`, [`mk/top/boot.mk:55-56`](../../mk/top/boot.mk#L55-L56 "doctor")). [toolchain.md](toolchain.md#nix) lists what each target needs.
 
 Make an image you can boot, and boot it:
 
