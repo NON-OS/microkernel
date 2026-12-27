@@ -77,7 +77,7 @@ VMware and on chipsets with EHCI and companion hosts ([Capsule.mk](../Capsule.mk
 
 ## Release checklist
 
-- In the features of an image: `microkernel-driver-ehci` ([`Cargo.toml:1562-1566`](../../../Cargo.toml#L1562-L1566 "microkernel")).
+- In the features of an image: `microkernel-driver-ehci` ([`Cargo.toml:1560-1564`](../../../Cargo.toml#L1560-L1564 "microkernel")).
 - A QEMU `-device usb-ehci -device usb-storage` boot reading the stick.
 - VirtualBox with USB 2.0 (EHCI + OHCI): a stick on EHCI, the tablet on
   OHCI.

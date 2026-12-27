@@ -64,7 +64,7 @@ The host learns that the guest enabled the absolute pointer and asked for absolu
 
 ## Images and testing
 
-Built in by `nonos-capsule-driver-vmmouse`, carried by `microkernel-driver-vmmouse` and `microkernel-full-gui` ([`Cargo.toml:1029-1033`](../../Cargo.toml#L1029-L1033 "microkernel-driver-vmmouse"), [`Cargo.toml:1274-1314`](../../Cargo.toml#L1274-L1314 "microkernel-full-gui")).
+Built in by `nonos-capsule-driver-vmmouse`, carried by `microkernel-driver-vmmouse` and `microkernel-full-gui` ([`Cargo.toml:1027-1031`](../../Cargo.toml#L1027-L1031 "microkernel-driver-vmmouse"), [`Cargo.toml:1272-1312`](../../Cargo.toml#L1272-L1312 "microkernel-full-gui")).
 `userland/vmmouse_proofs` includes every driver file by path and answers the backdoor with a model of QEMU vmmouse ([`userland/vmmouse_proofs/src/lib.rs:17-36`](../vmmouse_proofs/src/lib.rs#L17-L36 "shipping source")).
 
 ## Parts

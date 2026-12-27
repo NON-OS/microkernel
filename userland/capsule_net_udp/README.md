@@ -27,9 +27,9 @@ The desktop image does not carry it: there `net.core` registers the `net.udp` na
 ([`register.rs:23`](../capsule_net_core/src/register.rs#L23 "NET_UDP")). It is built into the
 `microkernel-net-udp`, `microkernel-net-dhcp` and `microkernel-net-ntp` profiles and the
 `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci` test images
-([`Cargo.toml:1113`](../../Cargo.toml#L1113 "nonos"), [`Cargo.toml:1123`](../../Cargo.toml#L1123 "nonos"),
-[`Cargo.toml:1134`](../../Cargo.toml#L1134 "nonos"), [`Cargo.toml:1463`](../../Cargo.toml#L1463 "nonos"),
-[`Cargo.toml:1493`](../../Cargo.toml#L1493 "nonos")). The capsule catalog is
+([`Cargo.toml:1111`](../../Cargo.toml#L1111 "nonos"), [`Cargo.toml:1121`](../../Cargo.toml#L1121 "nonos"),
+[`Cargo.toml:1132`](../../Cargo.toml#L1132 "nonos"), [`Cargo.toml:1461`](../../Cargo.toml#L1461 "nonos"),
+[`Cargo.toml:1491`](../../Cargo.toml#L1491 "nonos")). The capsule catalog is
 [docs/using/apps.md](../../docs/using/apps.md).
 
 ## Parts

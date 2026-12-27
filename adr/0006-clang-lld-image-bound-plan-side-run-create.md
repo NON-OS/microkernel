@@ -9,7 +9,7 @@ refuses a start header, and how the runner makes the run.
 
 **The library learns the root. Not trust path. Built.** A tool start gives an
 argument vector and a header with no `cwd=` word
-([`src/userspace/tool_capsules/run.rs:123`](../src/userspace/tool_capsules/run.rs#L123 "tool_words")),
+([`src/userspace/tool_capsules/run.rs:130`](../src/userspace/tool_capsules/run.rs#L130 "tool_words")),
 so the runner has no working directory to learn its root from. The C
 library ([`crt1.c:83`](../userland/nonos_musl/overlay/crt/crt1.c#L83 "cwd="))
 and the Rust std PAL
@@ -36,7 +36,7 @@ so a caller could set the `cwd=` and `env=` of a tool. Both tool start
 paths take their words from
 [`tool_words`](../src/userspace/tool_capsules/tool_argv.rs#L40 "tool_words"):
 `spawn_with_args`, Caller and Kernel
-([`src/userspace/tool_capsules/run.rs:123`](../src/userspace/tool_capsules/run.rs#L123 "tool_words")),
+([`src/userspace/tool_capsules/run.rs:130`](../src/userspace/tool_capsules/run.rs#L130 "tool_words")),
 and the model fetcher
 ([`model_fetch/spawn.rs:70`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L70 "tool_words")),
 which drops empty words as before and refuses the blob when the first word

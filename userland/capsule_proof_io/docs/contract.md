@@ -15,11 +15,11 @@ This page covers the system calls the capsule makes, the interface it serves, th
   ([Capsule.mk](../Capsule.mk#L14-L15 "CAPSULE_SERVICE_ENDPOINT")), declared for the manifest;
   the capsule serves no IPC.
 - The feature `nonos-capsule-proof-io` is in `microkernel-desktop-offline`
-  ([`Cargo.toml:1174`](../../../Cargo.toml#L1174 "nonos")) and in most single-capsule and smoke
+  ([`Cargo.toml:1172`](../../../Cargo.toml#L1172 "nonos")) and in most single-capsule and smoke
   profiles (90 feature lists in `Cargo.toml` name it). Init spawns it only in a kernel built with
   `capsule-serial-debug`, since its third step needs Debug
-  ([`entry.rs:59-65`](../../../src/userspace/init/entry.rs#L59-L65 "proof_io"),
-  [`entry.rs:179-181`](../../../src/userspace/init/entry.rs#L179-L181 "feature")).
+  ([`entry.rs:57-63`](../../../src/userspace/init/entry.rs#L57-L63 "proof_io"),
+  [`entry.rs:155-157`](../../../src/userspace/init/entry.rs#L155-L157 "feature")).
 - `mk/25-attest-refusal.mk` builds broken variants of it from its honest enrollment for the
   attestation-refusal test profile, which boots the spawn gate against them
   ([`25-attest-refusal.mk:1-4`](../../../mk/25-attest-refusal.mk#L1-L4 "spawn"),

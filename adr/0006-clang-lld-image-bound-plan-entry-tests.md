@@ -38,7 +38,7 @@ not booted: every answer below is a host test or a prediction.
   the install words keeps them only on a start by a caller
   ([`src/userspace/tool_capsules/run.rs:75`](../src/userspace/tool_capsules/run.rs#L75 "StartedBy::Caller"));
   the kernel run of a tool loses both
-  ([`src/userspace/tool_capsules/run.rs:109`](../src/userspace/tool_capsules/run.rs#L109 "StartedBy::Kernel"),
+  ([`src/userspace/tool_capsules/run.rs:116`](../src/userspace/tool_capsules/run.rs#L116 "StartedBy::Kernel"),
   [`sign_mask.rs:46`](../src/security/local_build/sign_mask.rs#L46 "cleared")).
   A release kernel asks neither. Fails on main.
 - `strip_tests.rs` of `dev_serial`, five tests: the strip is the pair; a

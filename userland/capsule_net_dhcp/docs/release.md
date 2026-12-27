@@ -35,8 +35,8 @@ A DHCPv4 lease installed into `net.ip` at boot ([Capsule.mk](../Capsule.mk#L1-L4
 frame gets ([`lib.rs:17-20`](../../dhcp_proofs/src/lib.rs#L17-L20 "net")). `userland/net_proofs` runs the DHCP frame checks
 ([`dhcp_frame_tests.rs:17-18`](../../net_proofs/src/dhcp_frame_tests.rs#L17-L18 "DHCP")) and `may_change_lease` ([`lease_admin_tests.rs:17-18`](../../net_proofs/src/lease_admin_tests.rs#L17-L18 "Settings")). The
 `microkernel-net-dhcp`, `microkernel-net-ntp`, `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci` feature sets carry the
-capsule ([`Cargo.toml:1116-1124`](../../../Cargo.toml#L1116-L1124 "microkernel"), [`Cargo.toml:1127-1135`](../../../Cargo.toml#L1127-L1135 "microkernel"),
-[`Cargo.toml:1437-1458`](../../../Cargo.toml#L1437-L1458 "microkernel"), [`Cargo.toml:1475-1497`](../../../Cargo.toml#L1475-L1497 "microkernel")).
+capsule ([`Cargo.toml:1114-1122`](../../../Cargo.toml#L1114-L1122 "microkernel"), [`Cargo.toml:1125-1133`](../../../Cargo.toml#L1125-L1133 "microkernel"),
+[`Cargo.toml:1435-1456`](../../../Cargo.toml#L1435-L1456 "microkernel"), [`Cargo.toml:1473-1495`](../../../Cargo.toml#L1473-L1495 "microkernel")).
 
 ## Release checklist
 

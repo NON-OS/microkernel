@@ -27,7 +27,7 @@ chapter of the PCH datasheets, unverified ([`lpss.rs:16-17`](../src/facts/lpss.r
 
 - driver.gpio0 admitting this driver to its EVENTS, for the doorbell ([`doorbell.rs:17-20`](../src/doorbell.rs#L17-L20 "OPEN")).
 - Signed as a separate step. It is already in the `microkernel-driver-spi` feature set
-  ([`Cargo.toml:934-939`](../../../Cargo.toml#L934-L939 "microkernel")).
+  ([`Cargo.toml:932-937`](../../../Cargo.toml#L932-L937 "microkernel")).
 - The register rows verified against a published Intel datasheet ([`ssp.rs:16-20`](../src/facts/ssp.rs#L16-L20 "SSP")).
 
 ## Explicit non-goals today

@@ -17,7 +17,7 @@ is not booted: every answer below is a host test or a prediction.
   compiled only under `nonos-tool-selftest`
   ([`mod.rs:30`](../src/userspace/init/mod.rs#L30 "nonos-tool-selftest")).
   `entry.rs` keeps the one call in boot order
-  ([`entry.rs:52`](../src/userspace/init/entry.rs#L52 "run_tool_selftest();")).
+  ([`entry.rs:50`](../src/userspace/init/entry.rs#L50 "run_tool_selftest();")).
   The list and the order of the runs are as before: no booted answer
   changes.
 

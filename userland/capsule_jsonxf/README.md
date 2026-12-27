@@ -26,7 +26,7 @@ binary from the same lock with `--frozen` [`tools/nix/capsules.nix:379`](../../t
 The kernel embeds the ELF, certificate, manifest and attestation trailer
 [embed_macro.rs](../../src/userspace/tool_capsules/embed_macro.rs#L18 "ELF") through the generated block
 [apps.rs](../../src/userspace/tool_capsules/apps.rs#L47 "tool") (feature `nonos-tool-capsules`
-[`Cargo.toml:237`](../../Cargo.toml#L237 "nonos")). `run_named`
+[`Cargo.toml:236`](../../Cargo.toml#L236 "nonos")). `run_named`
 [`src/userspace/tool_capsules/run.rs:42`](../../src/userspace/tool_capsules/run.rs#L42 "run_named") spawns it on request, parented to the
 caller, with the argument vector the caller passed
 [`src/userspace/tool_capsules/spec.rs:98`](../../src/userspace/tool_capsules/spec.rs#L98 "spawn_with_args").
@@ -76,9 +76,9 @@ network, device, graphics or key material authority [spec.rs](../../src/userspac
   `mk/20-build.mk` [L718](../../mk/20-build.mk#L718 "include"); certificate, manifest and trailer:
   `make nonos-mk-jsonxf-sign` [`nonos-mk/capsule.mk:370`](../../nonos-mk/capsule.mk#L370 "sign").
 - Boot self-test: the kernel feature `nonos-tool-selftest`
-  [Cargo.toml](../../Cargo.toml#L239 "nonos") runs `jsonxf -h` once at boot
+  [Cargo.toml](../../Cargo.toml#L237 "nonos") runs `jsonxf -h` once at boot
   [tool_runs.rs](../../src/userspace/init/tool_runs.rs#L37 "tool") and frames its output with `TOOL-SELFTEST`
-  markers [L67](../../src/userspace/init/tool_runs.rs#L67 "ok").
+  markers [L69](../../src/userspace/init/tool_runs.rs#L69 "ok").
 
 No proof crate covers this capsule.
 
@@ -86,7 +86,7 @@ No proof crate covers this capsule.
 
 - No test in the repository runs `jsonxf` beyond the single `-h` call of the boot self-test.
 - The kernel registry and the desktop `TOOL_APPS` table are generated from `userland/apps.list`
-  [nonos-app](../../tools/nonos-app#L318 "regen_registry"), but the terminal `TOOLS` table
+  [nonos-app](../../tools/nonos-app#L350 "regen_registry"), but the terminal `TOOLS` table
   [tool.rs](../../userland/capsule_terminal/src/command/builtin/tool.rs#L33 "TOOLS") and the self-test list
   [tool_runs.rs](../../src/userspace/init/tool_runs.rs#L32 "TOOLS") name `jsonxf` by hand.
 

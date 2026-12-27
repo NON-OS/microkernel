@@ -27,7 +27,7 @@ page, host tested; no booted run, no build of LLVM.
   ([`names.sh:27`](../tools/nonos_native_check/names.sh#L27 "plain_names")). The last
   function of the library was read as one of the program
   ([`traps.awk:73`](../tools/nonos_native_check/traps.awk#L73 "owner = side")).
-- The runs: [`tool_runs.rs:70`](../src/userspace/init/tool_runs.rs#L70 "ended("),
+- The runs: [`tool_runs.rs:72`](../src/userspace/init/tool_runs.rs#L72 "ended("),
   run by the kernel, when cc-test is embedded, through [`tool_selftest.rs:55`](../src/userspace/init/tool_selftest.rs#L55 "run_all").
 - Tests: `refuses` (`refuses_dev.sh`), `test_dev_probe.py`,
   `test_dev_probe_calls.py`, `test_dev_probe_build.py`,

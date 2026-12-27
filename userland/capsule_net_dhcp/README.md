@@ -23,8 +23,8 @@ it: there `net.core` runs DHCP inside smoltcp
 `net.dhcp.client` name itself ([`register.rs:24`](../capsule_net_core/src/register.rs#L24 "NET_DHCP")).
 It is built into the `microkernel-net-dhcp` and `microkernel-net-ntp` profiles and the
 `microkernel-input-e2e-ps2` and `microkernel-input-e2e-xhci` test images
-([`Cargo.toml:1124`](../../Cargo.toml#L1124 "nonos"), [`Cargo.toml:1134`](../../Cargo.toml#L1134 "nonos"),
-[`Cargo.toml:1463`](../../Cargo.toml#L1463 "nonos"), [`Cargo.toml:1497`](../../Cargo.toml#L1497 "nonos")).
+([`Cargo.toml:1122`](../../Cargo.toml#L1122 "nonos"), [`Cargo.toml:1132`](../../Cargo.toml#L1132 "nonos"),
+[`Cargo.toml:1461`](../../Cargo.toml#L1461 "nonos"), [`Cargo.toml:1495`](../../Cargo.toml#L1495 "nonos")).
 
 ## Parts
 

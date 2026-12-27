@@ -62,7 +62,7 @@ in the build. Tests: as S4.
 `kernel_proofs/src/stage_books/reuse_tests.rs`.
 
 **S7, minor: a tool starts without `MkToolRun` too.** Holds
-([`src/userspace/tool_capsules/run.rs:108`](../src/userspace/tool_capsules/run.rs#L108 "run_embedded_for_kernel")).
+([`src/userspace/tool_capsules/run.rs:115`](../src/userspace/tool_capsules/run.rs#L115 "run_embedded_for_kernel")).
 Response: the mark and the root are written by install from the spec
 `spawn_with_args` builds, which both paths take, and the two bits are
 masked out of a tool program started any other way (routes page). Test:

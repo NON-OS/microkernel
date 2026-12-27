@@ -73,8 +73,8 @@ names it (condition 6 of the
 [conditions](0006-clang-lld-image-bound-plan-conditions.md)).
 
 **The self-test rule.** `StartedBy::Kernel` is named in one function:
-[`src/userspace/tool_capsules/run.rs:108`](../src/userspace/tool_capsules/run.rs#L108 "run_embedded_for_kernel"),
-compiled only under `nonos-tool-selftest` ([`run.rs:107`](../src/userspace/tool_capsules/run.rs#L107 "nonos-tool-selftest"))
+[`src/userspace/tool_capsules/run.rs:115`](../src/userspace/tool_capsules/run.rs#L115 "run_embedded_for_kernel"),
+compiled only under `nonos-tool-selftest` ([`run.rs:114`](../src/userspace/tool_capsules/run.rs#L114 "nonos-tool-selftest"))
 and called only by the boot self-test of init ([`tool_selftest.rs:31`](../src/userspace/init/tool_selftest.rs#L31 "run_embedded_for_kernel")).
 It has no caller, so it runs no `holds`; `admits` refuses every start to
 a tool the kernel started, and the mask of unit 4b keeps LocalSign and

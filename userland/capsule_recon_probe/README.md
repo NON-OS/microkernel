@@ -12,7 +12,7 @@ signature and audit formats and the exit codes are those of the Python tools in
 that Python code is not in this repository.
 
 On NONOS the terminal runs it as `recon-probe`
-([`tool.rs:70`](../capsule_terminal/src/command/builtin/tool.rs#L70 "recon")) through the kernel
+([`tool.rs:73`](../capsule_terminal/src/command/builtin/tool.rs#L73 "recon")) through the kernel
 tool registry ([`first_party.rs:26-39`](../../src/userspace/tool_capsules/first_party.rs#L26-L39 "nonos")),
 with the arguments of the caller; its output goes to that terminal.
 

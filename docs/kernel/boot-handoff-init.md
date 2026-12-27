@@ -72,7 +72,7 @@ Not every stage stops the boot. `init_core_services`, `init_vm_and_protection` a
 
 It then waits 2500 ms by `uptime_ms` so the boot log can be read ([`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init")), creates the `init` process at `High` priority, gives it an address space and a kernel stack, and calls `run_init`.
 
-`run_init` applies the boot profile and spawns the capsules in a fixed order: the RAM file system, the core services that need it, the display core, the drivers, the virtual file system, the network, the desktop, the marketplace and the apps ([`src/userspace/init/entry.rs:21-49`](../../src/userspace/init/entry.rs#L21-L49 "run_init")). Afterwards `init` lowers itself to `Low` priority and stays as the supervisor. Spawning is described on [processes and spawn](processes-and-spawn.md).
+`run_init` applies the boot profile and spawns the capsules in a fixed order: the RAM file system, the core services that need it, the display core, the drivers, the virtual file system, the network, the desktop, the marketplace and the apps ([`src/userspace/init/entry.rs:21-47`](../../src/userspace/init/entry.rs#L21-L47 "run_init")). Afterwards `init` lowers itself to `Low` priority and stays as the supervisor. Spawning is described on [processes and spawn](processes-and-spawn.md).
 
 The boot profile changes what starts. `network` is true only for Standard and Hardened, `minimal` only for Safe Mode, which then starts no audio driver and no optional app, and `skips_setup` only for Recovery ([`src/boot/handoff/api/profile.rs:55-68`](../../src/boot/handoff/api/profile.rs#L55-L68 "skips_setup")). The profiles themselves are on [boot modes](../install/boot-modes.md).
 
