@@ -20,9 +20,10 @@
 //! (hardware/broker/acpi/power_report.rs). Linux takes a missing voltage key
 //! as "no battery"; here it is "not known", as the M5 may name the key
 //! otherwise, and there is no word, because one without the present bit says
-//! "no battery". Whether a battery on a charger is charged is not told: the
-//! key that says why it is not, CHNC, is eight bytes and does not fit an
-//! answer. Pure.
+//! "no battery". The key that says why a battery is not charged, CHNC, is
+//! eight bytes and does not fit an answer; so it is said to be charged only
+//! by the flag Linux falls back to, CHSC, and never by the lack of a reason
+//! why not. Pure.
 
 use super::smc_keys::Key;
 use super::smc_value::Value;
@@ -33,6 +34,11 @@ use crate::hardware::broker::acpi::power_report as word;
 const NO_POWER: u32 = 0xffff & !(1 << 8);
 /// An input limit under this many milliamperes charges nothing.
 const INPUT_MIN_MA: u16 = 100;
+/// In the word: bits 16 to 31 hold the minutes left (`KNOWN_BITS`).
+const MINUTES_KNOWN: u64 = 1 << 13;
+const MINUTES_SHIFT: u32 = 16;
+/// What B0TE and B0TF give when there is no such time.
+const NO_TIME: u16 = 0xffff;
 
 /// The battery word, None while no battery is known of.
 pub fn report_word(got: impl Fn(Key) -> Option<Value>) -> Option<u64> {
@@ -46,8 +52,31 @@ pub fn report_word(got: impl Fn(Key) -> Option<Value>) -> Option<u64> {
         Some(Value::U32(_)) => word::AC_KNOWN | word::AC_ONLINE,
         _ => 0,
     };
-    let used = if discharging(&got) { word::DISCHARGING } else { 0 };
-    Some(word::BATTERY_PRESENT | percent | external | used)
+    let moving = if discharging(&got) {
+        word::DISCHARGING | minutes(got(Key::TimeToEmpty))
+    } else if charging(&got) {
+        word::CHARGING | minutes(got(Key::TimeToFull))
+    } else {
+        0
+    };
+    Some(word::BATTERY_PRESENT | percent | external | moving)
+}
+
+fn minutes(got: Option<Value>) -> u64 {
+    match got {
+        Some(Value::U16(m)) if m != NO_TIME => MINUTES_KNOWN | u64::from(m) << MINUTES_SHIFT,
+        _ => 0,
+    }
+}
+
+/// Whether the battery is charged: a charger that can, a battery known not
+/// to be full, and the flag that says so.
+fn charging(got: &impl Fn(Key) -> Option<Value>) -> bool {
+    let is = |key, flag| got(key) == Some(Value::Flag(flag));
+    is(Key::ChargerPresent, true)
+        && is(Key::ChargerCapable, true)
+        && is(Key::Full, false)
+        && is(Key::Charging, true)
 }
 
 /// Whether a key says the machine runs on its battery; each is enough
