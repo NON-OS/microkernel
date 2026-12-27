@@ -1,6 +1,6 @@
 # nonos_proofs_affected
 
-Finds every proof crate in the tree, works out which ones a change reaches,
+Finds every test lane of the tree, works out which ones a change reaches,
 and builds and tests them. `nonos-ci/local-checks.sh` runs it on each change, and the nightly run
 (`.github/workflows/ci-proofs-all.yml`) runs it on every crate.
 
@@ -15,7 +15,9 @@ while GitHub Actions is off on this repository.
 - `discover.py` finds every directory named `*_proofs` that holds a
   `Cargo.toml`, wherever it is (`nonos-bootloader/boot_proofs` too). It
   skips `fuzz/`, `target/` and `third_party/`, so a new crate cannot be
-  left off a list.
+  left off a list. Each key of `tools/nix/test-lanes.json` is a lane too,
+  as `tools/nix/checks.nix` runs it: the crate with the arguments the file
+  gives it, and a `<dir>+<feature>` key that crate again with the feature.
 - `inputs.py` works out what one crate compiles or reads: its own
   directory, its path dependencies (through their own manifests), and
   every file a source names by `#[path]`, `include_str!`,

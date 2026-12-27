@@ -18,6 +18,9 @@ mounted by #[path] with its children, an include_str! file, a read after
 CARGO_MANIFEST_DIR, a crate nested past userland/, and a whole top-level
 directory read at run time, which counts as nothing."""
 
+import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,7 +62,7 @@ class Reach(unittest.TestCase):
 
     def names(self, *paths):
         hit = affected.reached(self.root, [self.root / p for p in paths])
-        return sorted(c.name for c in hit)
+        return sorted(c.dir.name for c in hit)
 
     def test_every_proofs_crate_is_found_but_fuzz(self):
         self.assertEqual([c.name for c in discover.crates(self.root)],
@@ -80,6 +83,76 @@ class Reach(unittest.TestCase):
         self.assertEqual(self.names("lib"), ["a_proofs"])
         self.assertEqual(self.names("library/src/lib.rs"), [])
         self.assertEqual(self.names("docs/x.md", "kern/table.txt"), ["b_proofs"])
+
+
+LANES = '{"lib": "", "u/a_proofs+feat": "--features feat", "u/b_proofs": "--lib"}'
+
+
+class Lanes(unittest.TestCase):
+    """The lanes of the flake: the proof crates and every crate
+    tools/nix/test-lanes.json names, a <dir>+<feature> key the crate again
+    with the arguments the file gives it."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name).resolve()
+        for path, text in {**TREE, "tools/nix/test-lanes.json": LANES}.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_lane_of_the_file_is_one_whatever_its_name(self):
+        lanes = {l.name: l for l in discover.lanes(self.root)}
+        self.assertEqual(sorted(lanes), ["deep/x/c_proofs", "lib", "u/a_proofs", "u/a_proofs+feat", "u/b_proofs"])
+        self.assertEqual(lanes["lib"], discover.Lane("lib", self.root / "lib", ()))
+        self.assertEqual(lanes["u/a_proofs+feat"].dir, self.root / "u/a_proofs")
+        self.assertEqual(lanes["u/a_proofs+feat"].args, ("--features", "feat"))
+        self.assertEqual(lanes["u/b_proofs"].args, ("--lib",), "a proof crate takes its arguments too")
+
+    def test_a_change_reaches_every_lane_whose_crate_reads_it(self):
+        hit = affected.reached(self.root, [self.root / "lib/src/lib.rs"])
+        self.assertEqual(sorted(l.name for l in hit), ["lib", "u/a_proofs", "u/a_proofs+feat"])
+        hit = affected.reached(self.root, [self.root / "kern/table.txt"])
+        self.assertEqual(sorted(l.name for l in hit), ["u/b_proofs"])
+
+    def test_a_lane_runs_cargo_test_with_its_arguments_in_its_crate(self):
+        from . import pool
+        lane = discover.Lane("u/t_proofs+f", self.root / "u/t_proofs", ("--features", "f"))
+        with mock.patch.object(pool.shutil, "which", lambda t: t):
+            cmd = pool.command(self.root, lane, {self.root / "u/t_proofs"})
+        self.assertEqual(cmd, ["cargo", "test", "--quiet", "--locked", "--features", "f"])
+        with mock.patch.object(pool.shutil, "which", lambda t: None):
+            self.assertEqual(pool.command(self.root, lane, {self.root / "u/t_proofs"})[0], "nix",
+                             "a TPM crate is known by its directory")
+
+
+@unittest.skipUnless(shutil.which("cargo"), "the lane is tested by cargo")
+class LaneRuns(unittest.TestCase):
+    """A crate the file names, no proof crate, whose test fails: a change it
+    reads makes the gate run it, and the gate fails."""
+
+    def test_a_failing_lane_of_the_file_fails_the_run(self):
+        from . import __main__ as runner
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            files = {
+                "tools/nix/test-lanes.json": '{"tools/plain": ""}',
+                "tools/nix/checks.nix": "  needsTpm = [ ];\n",
+                "tools/plain/Cargo.toml": '[package]\nname = "plain"\nversion = "0.1.0"\nedition = "2021"\n',
+                "tools/plain/src/lib.rs": "#[test]\nfn holds() { assert_eq!(1 + 1, 3); }\n",
+            }
+            for path, text in files.items():
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(text)
+            subprocess.run(["cargo", "generate-lockfile", "--offline"], cwd=root / "tools/plain",
+                           check=True, capture_output=True)
+            lanes = affected.reached(root, [root / "tools/plain/src/lib.rs"])
+            self.assertEqual([l.name for l in lanes], ["tools/plain"])
+            env = {"NONOS_PROOFS_TARGET": str(root / "target"), "NONOS_PROOFS_STATE": str(root / "state")}
+            with mock.patch.dict(os.environ, env), mock.patch("builtins.print"):
+                self.assertEqual(runner.run(root, lanes, fresh=True), 1)
 
 
 if __name__ == "__main__":

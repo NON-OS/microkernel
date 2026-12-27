@@ -13,8 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The proof crates a unit reaches: those whose inputs (inputs.py) hold a
-file the unit changed, or lie under a directory it changed a file in."""
+"""The test lanes a unit reaches: those whose crate's inputs (inputs.py)
+hold a file the unit changed, or lie under a directory it changed a file in."""
 
 import subprocess
 from pathlib import Path
@@ -30,14 +30,14 @@ def changed(root, base):
 
 
 def reached(root, paths):
-    """Each proof crate whose inputs hold one of `paths`. A directory holds a
-    path when it is that path or one above it, so one set of those answers
-    for every crate."""
+    """Each test lane (discover.lanes) whose crate's inputs hold one of
+    `paths`. A directory holds a path when it is that path or one above it,
+    so one set of those answers for every crate."""
     paths = set(paths)
     above = paths.union(*(p.parents for p in paths))
     out = []
-    for crate in discover.crates(root):
-        dirs, files = inputs.inputs(crate, root)
+    for lane in discover.lanes(root):
+        dirs, files = inputs.inputs(lane.dir, root)
         if not paths.isdisjoint(files) or not above.isdisjoint(dirs):
-            out.append(crate)
+            out.append(lane)
     return out

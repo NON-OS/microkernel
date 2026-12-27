@@ -13,7 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Test the proof crates a unit reaches, or every one.
+"""Test the lanes a unit reaches, or every one: each proof crate and each
+crate tools/nix/test-lanes.json names, with its arguments (discover.py).
 
     python3 -m tools.nonos_proofs_affected [--base origin/main] [--list] [--fresh]
     python3 -m tools.nonos_proofs_affected --all        (the nightly run)
@@ -64,13 +65,14 @@ def run(root, crates, fresh=True):
     passes = None if fresh else Passes(root, store, os.environ, never=tpm)
     keys, pending = {}, []
     for crate in crates:
+        name = discover.as_lane(crate, root).name
         key = passes.key(crate) if passes else None
         at = passes.held(key) if key else None
         if at:
-            print(f"proofs: same {crate.relative_to(root)} "
+            print(f"proofs: same {name} "
                   f"(passed at {time.strftime('%H:%M', time.localtime(at))} on the same inputs)")
             continue
-        keys[str(crate.relative_to(root))] = key
+        keys[name] = key
         pending.append(crate)
     d = state.directory(root)
     history = state.load(d, "times.json")
@@ -93,16 +95,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--list", action="store_true", help="name the crates, run none")
-    ap.add_argument("--all", action="store_true", help="every proof crate in the tree")
+    ap.add_argument("--all", action="store_true", help="every test lane in the tree")
     ap.add_argument("--fresh", action="store_true", help="run a crate that passed already")
     a = ap.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
     if a.all:
-        crates = discover.crates(root)
+        crates = discover.lanes(root)
     else:
         crates = affected.reached(root, affected.changed(root, a.base))
     if a.list:
-        print("\n".join(str(c.relative_to(root)) for c in crates))
+        print("\n".join(discover.as_lane(c, root).name for c in crates))
         return 0
     return run(root, crates, fresh=a.all or a.fresh)
 

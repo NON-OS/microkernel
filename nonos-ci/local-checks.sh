@@ -68,7 +68,8 @@ safety() {
     ! grep -F -f <(sed 's/^/::error::/; s/$/:/' <<< "$touched") <<< "$out"
 }
 
-# Every proof crate the unit reaches, found by name and by what each mounts
+# Every test lane the unit reaches, each proof crate and each crate of
+# tools/nix/test-lanes.json with its arguments, found by what each mounts
 # (tools/nonos_proofs_affected), built and tested; the nightly run takes
 # every one (.github/workflows/ci-proofs-all.yml).
 proofs() {
