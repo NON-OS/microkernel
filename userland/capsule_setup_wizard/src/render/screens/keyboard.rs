@@ -54,11 +54,14 @@ pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
     }
     let o = default_key(code);
     let advancing = matches!(o, Outcome::Advance);
-    let _ = super::keyboard_live::write_on_advance(
+    let written = super::keyboard_live::write_on_advance(
         advancing,
         ctx.policy_port,
         layout(ctx.kbd_sel),
         |port, value| policy::set_u8(port, Field::KeyboardLayout as u32, value),
     );
+    if let Some(line) = super::keyboard_live::unsaved_line(advancing, written) {
+        crate::server::say::say(line.as_bytes());
+    }
     o
 }

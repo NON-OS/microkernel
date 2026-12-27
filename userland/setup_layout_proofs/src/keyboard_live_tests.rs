@@ -19,7 +19,7 @@
 
 use std::cell::RefCell;
 
-use crate::keyboard_live::write_on_advance;
+use crate::keyboard_live::{unsaved_line, write_on_advance};
 
 const PORT: u32 = 7;
 const IT: u8 = 5;
@@ -55,4 +55,21 @@ fn with_no_store_nothing_is_written() {
 #[test]
 fn a_refusal_is_handed_back_not_hidden() {
     assert_eq!(write_on_advance(true, PORT, IT, |_, _| Err(-13)), Some(Err(-13)));
+}
+
+#[test]
+fn a_layout_not_saved_is_said_with_why() {
+    let refused = unsaved_line(true, write_on_advance(true, PORT, IT, |_, _| Err(-13)));
+    assert_eq!(
+        refused.as_deref(),
+        Some("[SETUP] keyboard layout not saved: the settings store refused it (-13); keys follow the layout the keyboard drivers had\n")
+    );
+    let none = unsaved_line(true, write_on_advance(true, 0, IT, |_, _| Ok(())));
+    assert!(none.is_some_and(|l| l.contains("no settings store was found")));
+}
+
+#[test]
+fn a_layout_saved_or_not_yet_confirmed_says_nothing() {
+    assert_eq!(unsaved_line(true, write_on_advance(true, PORT, IT, |_, _| Ok(()))), None);
+    assert_eq!(unsaved_line(false, write_on_advance(false, PORT, IT, |_, _| Err(-13))), None);
 }
