@@ -164,8 +164,8 @@
  {
   "name": "power-off-not-waited",
   "file": "tools/nonos_full_run/stages.py",
-  "old": "    if name == \"installed\":\n        return Boot(off, (made_of(\"console.steps\", \"write.steps\"), made_of(\"off.steps\")), \"disk\", False, True,",
-  "new": "    if name == \"installed\":\n        return Boot(off, (made_of(\"console.steps\", \"write.steps\"), made_of(\"off.steps\")), \"disk\", False, False,"
+  "old": "    if name == \"installed\":\n        return Boot(off, (made_of(\"first-start.steps\", \"write.steps\"), made_of(\"off.steps\")), \"disk\", False, True,",
+  "new": "    if name == \"installed\":\n        return Boot(off, (made_of(\"first-start.steps\", \"write.steps\"), made_of(\"off.steps\")), \"disk\", False, False,"
  },
  {
   "name": "ports-any-range",
@@ -190,5 +190,17 @@
   "file": "tools/nonos_full_run/installer.steps",
   "old": "key:ret\nwait:20\nkey:ret\n",
   "new": "key:ret\n"
+ },
+ {
+  "name": "first-start-types-word-once",
+  "file": "tools/nonos_full_run/first-start.steps",
+  "old": "wait:2\ntype:fullrun1\nkey:ret\n",
+  "new": ""
+ },
+ {
+  "name": "installed-boot-opens-a-lock",
+  "file": "tools/nonos_full_run/stages.py",
+  "old": "made_of(\"first-start.steps\", \"write.steps\")",
+  "new": "made_of(\"console.steps\", \"write.steps\")"
  }
 ]

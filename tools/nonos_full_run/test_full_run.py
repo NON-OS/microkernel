@@ -308,6 +308,13 @@ class Walks(unittest.TestCase):
         self.assertEqual(shots, ["shot:welcome", "shot:proofs", "shot:disks"])
         self.assertEqual(enters, len(shots) + 2, "setup's last Enter, one per screen, one onto Confirm")
 
+    def test_the_first_installed_start_sets_the_passphrase_twice(self):
+        steps = self.walk("installed")
+        asked = steps.index("then:[SHELL] lock passphrase: asked:900")
+        kept = steps.index("then:[SHELL] lock passphrase: kept on disk:300")
+        self.assertEqual(steps[asked:kept].count(f"type:{st.WORD}"), 2)
+        self.assertFalse([s for s in steps if "lock screen up" in s], "the first start has no lock to open")
+
     def test_the_second_start_opens_the_lock_with_the_kept_word(self):
         steps = self.walk("again")
         up = steps.index("then:[SHELL] lock screen up:900")

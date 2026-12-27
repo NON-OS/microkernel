@@ -140,7 +140,7 @@ def boot_of(name, cores, all_items=None):
         return Boot(("--stick", "--install-target", *net), (made_of("install-setup.steps", "installer.steps"),),
                     "disk", True)
     if name == "installed":
-        return Boot(off, (made_of("console.steps", "write.steps"), made_of("off.steps")), "disk", False, True,
+        return Boot(off, (made_of("first-start.steps", "write.steps"), made_of("off.steps")), "disk", False, True,
                     never=("[SETUP] screen 1 of 14",))
     if name == "again":
         return Boot(off, (made_of("console.steps", "read.steps"), made_of("off.steps")), "disk", False, True,
