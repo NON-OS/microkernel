@@ -17,6 +17,7 @@
 //! The walk of every AHCI controller and every SATA port on each, and the one
 //! disk chosen to serve.
 
+use super::late::wait_for_late;
 use super::serve::serve;
 use super::walk::walk;
 use crate::discover::Found;
@@ -32,5 +33,7 @@ pub fn run(found: &[Found]) -> AhciResult<Driver> {
     if found.is_empty() {
         return Err(AhciError::DeviceNotFound);
     }
-    serve(walk(found))
+    let (mut w, late) = walk(found);
+    wait_for_late(&mut w, late);
+    serve(w)
 }

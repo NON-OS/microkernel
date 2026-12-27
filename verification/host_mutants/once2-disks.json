@@ -1,0 +1,79 @@
+[
+ {
+  "name": "ahci-no-wait",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "        _ if late > 0 && spent_ms < LATE_BUDGET_MS => Decision::Wait,\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait"
+  ]
+ },
+ {
+  "name": "ahci-wait-forever",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "        _ if late > 0 && spent_ms < LATE_BUDGET_MS => Decision::Wait,",
+  "new": "        _ if late > 0 => Decision::Wait,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait"
+  ]
+ },
+ {
+  "name": "ahci-blank-waits-too",
+  "file": "userland/capsule_driver_ahci/src/choose/wait.rs",
+  "old": "        Some(c) if !c.fallback => Decision::Serve(c),\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/ahci_link_proofs && cargo test -q wait"
+  ]
+ },
+ {
+  "name": "nvme-no-nonos-first",
+  "file": "userland/capsule_driver_nvme/src/discover/choice.rs",
+  "old": "    if let Some(i) = first(&|t| io(t) && t.nonos && !t.cache).or(first(&|t| io(t) && t.nonos)) {\n        return Choice::Serve(i);\n    }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q choose"
+  ]
+ },
+ {
+  "name": "nvme-no-wait",
+  "file": "userland/capsule_driver_nvme/src/discover/choice.rs",
+  "old": "    if may_wait && failed_disk {",
+  "new": "    if false && failed_disk {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q choose"
+  ]
+ },
+ {
+  "name": "nvme-settled-blank",
+  "file": "userland/capsule_driver_nvme/src/discover/choice.rs",
+  "old": "    !t.cache && matches!(t.outcome, Outcome::Io) && t.nonos",
+  "new": "    !t.cache && matches!(t.outcome, Outcome::Io)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q choose"
+  ]
+ },
+ {
+  "name": "nvme-plan-unread",
+  "file": "userland/capsule_driver_nvme/src/discover/marks.rs",
+  "old": "    (lba < capacity).then(|| (lba, (at % size) as usize))",
+  "new": "    (lba < capacity).then(|| (lba, 0))",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/nvme_proofs && cargo test -q choose"
+  ]
+ }
+]

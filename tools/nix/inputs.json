@@ -14483,6 +14483,7 @@
    "userland/capsule_driver_nvme/src/controller/info/timeout_units.rs",
    "userland/capsule_driver_nvme/src/discover/choice.rs",
    "userland/capsule_driver_nvme/src/discover/found.rs",
+   "userland/capsule_driver_nvme/src/discover/marks.rs",
    "userland/capsule_driver_nvme/src/discover/rank.rs",
    "userland/capsule_driver_nvme/src/dma",
    "userland/capsule_driver_nvme/src/error",

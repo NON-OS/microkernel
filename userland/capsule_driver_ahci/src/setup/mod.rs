@@ -17,6 +17,7 @@
 mod claim;
 mod driver;
 mod irq;
+mod late;
 mod master;
 mod mmio;
 mod open;

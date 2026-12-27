@@ -39,34 +39,46 @@ pub enum Choice {
     Retry,
 }
 
-/// Whether the tries can stop after this one: a disk (not a cache module)
-/// with an I/O queue is the best there is.
-pub const fn settled(cache: bool, outcome: Outcome) -> bool {
-    !cache && matches!(outcome, Outcome::Io)
+/// How one controller's try went, and whether its namespace carries NONOS
+/// (the store or the disk plan magic where they start).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Try {
+    pub cache: bool,
+    pub outcome: Outcome,
+    pub nonos: bool,
 }
 
-/// The choice from `tries`, each (is a cache module, outcome) in the order
-/// tried. A disk with an I/O queue is served first. A disk that failed to
-/// come up is retried before anything lesser is served: it may be the
-/// internal SSD, slow after an unclean shutdown, and serving the cache
-/// module or an empty namespace instead would hold the boot to the wrong
-/// disk for good. With every disk up and none holding I/O, a cache module
-/// with I/O is served, and then the first controller that came up at all,
-/// which the driver gives back with EXIT_EMPTY (main.rs).
-pub fn choose(tries: &[(bool, Outcome)]) -> Choice {
-    let first = |want: &dyn Fn(bool, Outcome) -> bool| {
-        tries.iter().position(|&(cache, outcome)| want(cache, outcome))
-    };
-    if let Some(i) = first(&|cache, o| !cache && o == Outcome::Io) {
+/// No later controller can change the choice: a disk that carries NONOS is
+/// up with I/O.
+pub const fn settled(t: Try) -> bool {
+    !t.cache && matches!(t.outcome, Outcome::Io) && t.nonos
+}
+
+/// The controller to serve. A disk that carries NONOS comes first; while
+/// `may_wait` (the bring-up schedule has room for another attempt), a disk
+/// that failed may be the NONOS one answering late, so the attempt is tried
+/// again rather than a blank disk served; past that, a disk with I/O before
+/// a cache module, as before.
+pub fn choose(tries: &[Try], may_wait: bool) -> Choice {
+    let first = |want: &dyn Fn(&Try) -> bool| tries.iter().position(want);
+    let io = |t: &Try| t.outcome == Outcome::Io;
+    if let Some(i) = first(&|t| io(t) && t.nonos && !t.cache).or(first(&|t| io(t) && t.nonos)) {
         return Choice::Serve(i);
     }
-    if first(&|cache, o| !cache && o == Outcome::Failed).is_some() {
+    let failed_disk = first(&|t| !t.cache && t.outcome == Outcome::Failed).is_some();
+    if may_wait && failed_disk {
         return Choice::Retry;
     }
-    if let Some(i) = first(&|_, o| o == Outcome::Io) {
+    if let Some(i) = first(&|t| !t.cache && io(t)) {
         return Choice::Serve(i);
     }
-    match first(&|_, o| o == Outcome::NoIo) {
+    if failed_disk {
+        return Choice::Retry;
+    }
+    if let Some(i) = first(&|t| io(t)) {
+        return Choice::Serve(i);
+    }
+    match first(&|t| t.outcome == Outcome::NoIo) {
         Some(i) => Choice::Serve(i),
         None => Choice::Retry,
     }

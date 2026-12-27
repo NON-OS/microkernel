@@ -18,7 +18,8 @@
 
 use alloc::vec::Vec;
 
-use super::open::open;
+use super::late::Late;
+use super::open::{open, Opened};
 use super::probe::probe;
 use super::say_port::say_port;
 use super::say_skipped::say_skipped;
@@ -34,10 +35,13 @@ use crate::log::Line;
 /// decides whether a disk is there: after the staggered spin-up a port's
 /// link state read before it is no guide. init_port keeps only an ATA disk.
 /// The probe sectors of each disk are read. `Candidate::controller` is the
-/// controller's index in `opened`.
-pub(super) fn walk(found: &[Found]) -> Walk {
+/// controller's index in `opened`. The ports that held something but had not
+/// come up are handed back, to be asked again before a disk without NONOS is
+/// chosen (late.rs).
+pub(super) fn walk(found: &[Found]) -> (Walk, Vec<Late>) {
     let mut w =
         Walk { opened: Vec::new(), probed: Vec::new(), first_error: None, first_port_error: None };
+    let mut late = Vec::new();
     for dev in found {
         let ctl = match open(*dev) {
             Ok(ctl) => ctl,
@@ -53,21 +57,30 @@ pub(super) fn walk(found: &[Found]) -> Walk {
                 say_skipped(p.index, p.sig);
                 continue;
             }
-            let up = init_port(dev.device_id, ctl.epoch, ctl.regs, ctl.info.cap, p.index);
-            say_port(ctl.regs, p.index, &up);
-            let mut port = match up {
-                Ok(port) => port,
-                Err(AhciError::NoDisk) => continue,
-                Err(e) => {
-                    w.first_port_error.get_or_insert(e);
-                    continue;
-                }
-            };
-            let (store, plan) = probe(&mut port, ctl.regs);
-            let cand = Candidate { controller, port: p.index, store, plan };
-            w.probed.push(Probed { port, cand });
+            let at = Late { device_id: dev.device_id, controller, port: p.index };
+            if let Some(e) = port_up(&mut w.probed, &ctl, at) {
+                w.first_port_error.get_or_insert(e);
+                late.push(at);
+            }
         }
         w.opened.push(ctl);
     }
-    w
+    (w, late)
+}
+
+/// Bring port `at` of `ctl` up and probe it into `probed`. The error of a
+/// port that held something but did not come up; an empty port is none.
+pub(super) fn port_up(probed: &mut Vec<Probed>, ctl: &Opened, at: Late) -> Option<AhciError> {
+    let (controller, index) = (at.controller, at.port);
+    let up = init_port(at.device_id, ctl.epoch, ctl.regs, ctl.info.cap, index);
+    say_port(ctl.regs, index, &up);
+    let mut port = match up {
+        Ok(port) => port,
+        Err(AhciError::NoDisk) => return None,
+        Err(e) => return Some(e),
+    };
+    let (store, plan) = probe(&mut port, ctl.regs);
+    let cand = Candidate { controller, port: index, store, plan };
+    probed.push(Probed { port, cand });
+    None
 }
