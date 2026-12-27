@@ -43,17 +43,21 @@ pub mod protocol;
 #[path = "../../capsule_driver_i2c_pci/src/transaction/mod.rs"]
 pub mod transaction;
 
-#[path = "../../capsule_driver_i2c_pci/src/init/mod.rs"]
-pub mod init;
 #[path = "../../capsule_driver_i2c_pci/src/driver.rs"]
 pub mod driver;
 #[path = "../../capsule_driver_i2c_pci/src/gpio0/wire.rs"]
 pub mod gpio0_wire;
+#[path = "../../capsule_driver_i2c_pci/src/init/mod.rs"]
+pub mod init;
 use gpio0_wire as gpio0;
 
+#[path = "../../capsule_driver_i2c_pci/src/setup/late_rule.rs"]
+pub mod late_rule;
 #[path = "../../capsule_driver_i2c_pci/src/setup/pci.rs"]
 pub mod pci;
 
+#[cfg(test)]
+mod late_tests;
 #[cfg(test)]
 mod model;
 #[cfg(test)]

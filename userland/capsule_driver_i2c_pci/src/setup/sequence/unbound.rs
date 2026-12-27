@@ -61,6 +61,7 @@ pub(super) fn unbound(
         acpi_hid_asks: Cell::new(0),
         bus: Cell::new(BusState::Ready),
         doorbell: None,
+        declared_none: false,
         regs,
     }
 }

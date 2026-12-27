@@ -21,13 +21,8 @@ use super::doorbell::{look, Look};
 use super::rang::after_ring;
 use super::reset::set_up_owed;
 use crate::input::{key_tick, pad_tick, poll, screen_tick};
-use crate::setup::reprobe;
+use crate::setup::{reprobe, reprobe_rest_ms};
 use crate::state::State;
-
-/// While no pad is bound the controller is asked for one this often, and
-/// a pad that answers late (the controller still bringing its bus up, the
-/// pad still powering on) is found on a later ask.
-pub const REPROBE_MS: u64 = 500;
 
 pub fn pass(state: &mut State, now_ms: u64) {
     if state.done || !state.pace.due(now_ms) {
@@ -35,7 +30,8 @@ pub fn pass(state: &mut State, now_ms: u64) {
     }
     if !state.found() {
         reprobe(state);
-        state.pace.after(now_ms, if state.found() { 0 } else { REPROBE_MS });
+        let rest = reprobe_rest_ms(now_ms.saturating_sub(state.probe_since_ms));
+        state.pace.after(now_ms, if state.found() { 0 } else { rest });
         return;
     }
     // A set-up a reset is owed waits for the holdoff, not for a report.

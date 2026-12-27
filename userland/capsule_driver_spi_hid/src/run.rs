@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver's loop. A device not yet ready is brought up again every half
-//! second, BRING_UP_TRIES times in a row at most, then given up on
-//! (EXIT_GAVE_UP); one that is, is read when its interrupt line rang. Until the
+//! The driver's loop. A device not yet ready is brought up again, half a
+//! second apart at first and further apart after (retry.rs); one that is,
+//! is read when its interrupt line rang. Until the
 //! line has rung once, and after it has been quiet a while (trust.rs), it is
 //! not trusted, and reads go by timer as they do where the firmware named no
 //! line or gpio0 cannot say.
 
-use nonos_libc::{mk_exit, mk_idle_ms, EXIT_GAVE_UP};
+use nonos_libc::mk_idle_ms;
 
 use crate::bring_up::bring_up;
 use crate::input::poll;
@@ -31,12 +31,11 @@ use crate::spi::doorbell;
 use crate::state::State;
 use crate::trust::Pace;
 
-const RETRY_MS: u64 = 500;
 /// A quiet, trusted line is looked at again this soon.
 const LINE_MS: u64 = 2;
 /// Reads by timer: a pad reports about every 8 ms.
 const TIMER_MS: u64 = 4;
-const GAVE_UP: &str = "driver.spi_hid: device never ready, given up\n";
+const SLOWED: &str = "driver.spi_hid: device not ready yet; asked again less often\n";
 
 pub fn run(l: Link, mut state: State) -> ! {
     let mut tries = Tries::default();
@@ -44,11 +43,11 @@ pub fn run(l: Link, mut state: State) -> ! {
         if !state.found() {
             if let Err(why) = bring_up(&l, &mut state) {
                 say_once(&mut state, why);
-                if tries.failed() {
-                    crate::diag::line(alloc::string::String::from(GAVE_UP));
-                    mk_exit(EXIT_GAVE_UP);
+                let rest = tries.failed();
+                if tries.slowed() {
+                    crate::diag::line(alloc::string::String::from(SLOWED));
                 }
-                let _ = mk_idle_ms(RETRY_MS);
+                let _ = mk_idle_ms(rest);
                 continue;
             }
             tries = Tries::default();

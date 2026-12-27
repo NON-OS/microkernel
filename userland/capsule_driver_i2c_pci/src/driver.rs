@@ -52,5 +52,9 @@ pub struct Driver {
     /// The touchpad's interrupt line, asked of driver.gpio0 for
     /// interrupt-paced reads, when the firmware declared one.
     pub doorbell: Option<Doorbell>,
+    /// Brought up before the firmware declared any touchpad: the
+    /// declarations are read again until one names this controller
+    /// (setup/sequence/late.rs).
+    pub declared_none: bool,
     pub regs: Regs,
 }

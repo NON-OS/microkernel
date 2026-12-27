@@ -8,7 +8,7 @@ What the capsule does today and what release still needs. The summary is in
 - Runtime service lookup for `driver.i2c_pci0`.
 - Bounded HID descriptor reads through `OP_TRANSFER`.
 - The address from `driver.i2c_pci0` (`OP_ACPI_HID`) and no other: no scan;
-  given up after 30 s with nothing to drive.
+  asked less often after 30 s with nothing to drive.
 - IPC health and descriptor export (unreachable at this commit).
 - Power-on, reset and the zero-length reset report, each wait a sleep.
 - The report descriptor walked by the walker of usb_hid (shared as source), with

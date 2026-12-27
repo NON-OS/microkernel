@@ -58,8 +58,10 @@ If the controller service is missing, startup fails closed: the lookup is
 retried 100 times 20 ms apart, asleep between (about two seconds), then the
 capsule logs one line and exits `EXIT_ABSENT` (2). The waits after power-on
 (60 ms) and for the reset report (polled 5 ms apart for up to 1 s) are sleeps
-too. If no pad comes up within 30 s of the first probe, past the bring-up of the controller, or the device is no touchpad or mouse, the capsule puts a device
-that answered to sleep, says why, and exits `EXIT_ABSENT`.
+too. If no pad comes up within 30 s of the first probe, past the bring-up of
+the controller, the capsule says so once and asks on, less often each time and
+once a minute at the least. If the device is none it drives, the capsule puts
+it to sleep, says why, and exits `EXIT_ABSENT`.
 
 ## Real hardware bring-up checklist
 

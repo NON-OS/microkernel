@@ -1,0 +1,167 @@
+[
+ {
+  "name": "i2chid-gives-up",
+  "file": "userland/capsule_driver_i2c_hid/src/setup/run.rs",
+  "old": "        state.window_said = true;",
+  "new": "        state.window_said = true;\n        state.done = true;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q tests::"
+  ]
+ },
+ {
+  "name": "i2chid-rest-flat",
+  "file": "userland/capsule_driver_i2c_hid/src/setup/run.rs",
+  "old": "    let rest = (since_ms - PROBE_WINDOW_MS) / 4;",
+  "new": "    let rest = 500 + 0 * since_ms;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q tests::"
+  ]
+ },
+ {
+  "name": "i2chid-rest-unbounded",
+  "file": "userland/capsule_driver_i2c_hid/src/setup/run.rs",
+  "old": "    } else if rest > REPROBE_MAX_MS {",
+  "new": "    } else if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q tests::"
+  ]
+ },
+ {
+  "name": "i2chid-pass-ignores-rest",
+  "file": "userland/capsule_driver_i2c_hid/src/drive/pass.rs",
+  "old": "        state.pace.after(now_ms, if state.found() { 0 } else { rest });",
+  "new": "        let _ = rest;\n        state.pace.after(now_ms, if state.found() { 0 } else { 500 });",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q tests::"
+  ]
+ },
+ {
+  "name": "i2chid-window-said-always",
+  "file": "userland/capsule_driver_i2c_hid/src/setup/run.rs",
+  "old": "    if !state.found() && !state.done && !state.window_said && state.probe_window.expired() {",
+  "new": "    if !state.found() && !state.done && state.probe_window.expired() {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_hid_proofs && cargo test -q tests::"
+  ]
+ },
+ {
+  "name": "spihid-rest-flat",
+  "file": "userland/capsule_driver_spi_hid/src/retry.rs",
+  "old": "    let rest = 1_000u64 << if doublings > 6 { 6 } else { doublings };",
+  "new": "    let rest = 1_000u64 + 0 * doublings as u64;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q bound_tests"
+  ]
+ },
+ {
+  "name": "spihid-rest-unbounded",
+  "file": "userland/capsule_driver_spi_hid/src/retry.rs",
+  "old": "    if rest > RETRY_MAX_MS {",
+  "new": "    if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q bound_tests"
+  ]
+ },
+ {
+  "name": "spihid-slow-from-start",
+  "file": "userland/capsule_driver_spi_hid/src/retry.rs",
+  "old": "    if failed < BRING_UP_TRIES {\n        return RETRY_MS;\n    }",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q bound_tests"
+  ]
+ },
+ {
+  "name": "spihid-slowed-never",
+  "file": "userland/capsule_driver_spi_hid/src/retry.rs",
+  "old": "        self.failed == BRING_UP_TRIES",
+  "new": "        false",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q bound_tests"
+  ]
+ },
+ {
+  "name": "spihid-loop-flat-rest",
+  "file": "userland/capsule_driver_spi_hid/src/run.rs",
+  "old": "                let _ = mk_idle_ms(rest);",
+  "new": "                let _ = mk_idle_ms(500 + 0 * rest);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/spi_hid_proofs && cargo test -q bound_tests"
+  ]
+ },
+ {
+  "name": "i2cpci-rest-flat",
+  "file": "userland/capsule_driver_i2c_pci/src/setup/late_rule.rs",
+  "old": "    let rest = 1_000u64 << if asks > 6 { 6 } else { asks };",
+  "new": "    let rest = 1_000u64 + 0 * asks as u64;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_pci_proofs && cargo test -q late_tests"
+  ]
+ },
+ {
+  "name": "i2cpci-rest-unbounded",
+  "file": "userland/capsule_driver_i2c_pci/src/setup/late_rule.rs",
+  "old": "    if rest > LATE_REST_MAX_MS {",
+  "new": "    if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_pci_proofs && cargo test -q late_tests"
+  ]
+ },
+ {
+  "name": "i2cpci-never-waits",
+  "file": "userland/capsule_driver_i2c_pci/src/setup/sequence/run.rs",
+  "old": "            driver.declared_none = targets.is_empty();\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_pci_proofs && cargo test -q late_tests"
+  ]
+ },
+ {
+  "name": "i2cpci-wait-never-ends",
+  "file": "userland/capsule_driver_i2c_pci/src/setup/sequence/late.rs",
+  "old": "    bound.declared_none = false;\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_pci_proofs && cargo test -q late_tests"
+  ]
+ },
+ {
+  "name": "i2cpci-runner-never-asks",
+  "file": "userland/capsule_driver_i2c_pci/src/server/runner.rs",
+  "old": "            (driver, bound) = crate::setup::bind_late(driver, &dev);",
+  "new": "            bound = false;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/i2c_pci_proofs && cargo test -q late_tests"
+  ]
+ }
+]
