@@ -4,6 +4,9 @@
 # expected answers into policy refusals. The list names each guest program
 # by its store path and its ELF (file=); nonos_linux_policy's build binds it
 # by BLAKE3 into the vendor table, beside policies.txt (build/table.rs).
+# Only make sets the list: the guests exist only in the test images make
+# builds, and the flake, whose capsules can ship, binds no test guest
+# (tools/nix/capsules.nix says so where it builds them).
 
 #
 # Every service but FILES_USER: nothing serves the person's files yet, and
