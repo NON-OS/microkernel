@@ -20,6 +20,8 @@
 //! NONOS_DEB_MIRROR is a.b.c.d:port, NONOS_DEB_HOST the Host line,
 //! NONOS_DEB_ROOT the archive's path (`/kali`), NONOS_DEB_SUITE the suite
 //! (`kali-rolling`), NONOS_DEB_COMPONENTS the components, comma-separated.
+//! NONOS_DEB_KEPT, name:port, is the dated archive under the same root that
+//! keeps the files a listing pins (pools.rs).
 //! A development build dials the host's relay for the archive, asked by the
 //! archive's name (mirror.rs, dialled).
 
@@ -44,6 +46,16 @@ pub fn source() -> Option<Source> {
     // Asked by the archive's own name wherever it is dialled.
     let (at, port) = super::super::mirror::dialled(at, port.parse().ok()?);
     Some(Source { at, port, host, root, suite })
+}
+
+/// The dated archive, asked by its own name, or None for an image built
+/// without one: then a pinned file comes from the mirror alone.
+pub fn kept() -> Option<Source> {
+    let at = option_env!("NONOS_DEB_KEPT")?;
+    let (name, port) = at.rsplit_once(':').unwrap_or((at, "80"));
+    let root = option_env!("NONOS_DEB_ROOT")?;
+    let (at, port) = super::super::mirror::dialled(name, port.parse().ok()?);
+    Some(Source { at, port, host: name, root, suite: "" })
 }
 
 pub fn components() -> impl Iterator<Item = &'static str> {

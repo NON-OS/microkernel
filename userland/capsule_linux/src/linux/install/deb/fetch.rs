@@ -20,12 +20,16 @@
 
 use super::ar::members;
 use super::packages::Record;
+use super::pools::first;
 use super::source::Source;
 use crate::linux::install::auth::Verified;
 use crate::linux::install::unpacked::unpacked;
 
-pub fn fetch(src: &Source, r: &Record, pin: Option<&[u8; 32]>) -> Option<Verified> {
-    let Some(deb) = src.get(&r.filename) else { return told(r, "it did not download") };
+/// `pools` are asked in their order (pools.rs).
+pub fn fetch(pools: &[&Source], r: &Record, pin: Option<&[u8; 32]>) -> Option<Verified> {
+    let Some(deb) = first(pools, |s| s.get(&r.filename)) else {
+        return told(r, "it did not download");
+    };
     if pin.is_some_and(|want| blake3::hash(&deb).as_bytes() != want) {
         refuse(b"[LINUX] package is not the one the market listed\n");
         return told(r, "it is not the one the market listed");

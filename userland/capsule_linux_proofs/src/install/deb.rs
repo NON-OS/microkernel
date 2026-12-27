@@ -36,3 +36,6 @@ pub mod find;
 
 #[path = "../../../capsule_linux/src/linux/install/deb/pinned.rs"]
 pub mod pinned;
+
+#[path = "../../../capsule_linux/src/linux/install/deb/pools.rs"]
+pub mod pools;

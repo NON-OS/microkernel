@@ -16,7 +16,7 @@ address, compiles only with its `dev-mirror` cargo feature:
   wait for Tor (`install/http/reach.rs`, [reach.rs](../../userland/capsule_linux/src/linux/install/http/reach.rs#L43 "local")).
 
 A build stops when a setting would name a mirror it should not
-(`userland/capsule_linux/build/mirror_fence.rs`, [refused](../../userland/capsule_linux/build/mirror_fence.rs#L32 "refused")):
+(`userland/capsule_linux/build/mirror_fence.rs`, [refused](../../userland/capsule_linux/build/mirror_fence.rs#L37 "refused")):
 
 - `NONOS_ALPINE_MIRROR` set to anything, in any build. The Alpine mirror is
   compiled in (`install/mirror.rs`, `AT`): the Alpine CDN by name ([AT](../../userland/capsule_linux/src/linux/install/mirror.rs#L28 "AT")), or, with
@@ -73,9 +73,14 @@ shows the guest refusing bytes its pin does not name.
 The Debian archive (`linux_debian`, for Kali) is dialled at the same relay in
 a development build, and asked with the name of the archive itself, `kali.download`,
 as the Host line (`dialled`, [install/mirror.rs](../../userland/capsule_linux/src/linux/install/mirror.rs#L60 "dialled"); `source`,
-[install/deb/source.rs](../../userland/capsule_linux/src/linux/install/deb/source.rs#L39 "source")), so a Debian-family listing such as SimpleX installs
+[install/deb/source.rs](../../userland/capsule_linux/src/linux/install/deb/source.rs#L41 "source")), so a Debian-family listing such as SimpleX installs
 from it too. The guest still checks the signed index of the archive against the
 pinned Kali key and each package against its SHA-256.
+The Debian packages that the content of a listing pins are asked first of the
+dated archive of Kali, `old.kali.org`, under the same root, and of `kali.download`
+only when it lacks one, since `kali.download` keeps only the files its index names now
+(`kept`, [install/deb/source.rs](../../userland/capsule_linux/src/linux/install/deb/source.rs#L53 "kept"); `first`,
+[install/deb/pools.rs](../../userland/capsule_linux/src/linux/install/deb/pools.rs#L26 "first")). The relay relays both.
 
 `--content DIR` also serves the NONOS package mirror that a development
 image built with `linux_packages = "10.0.2.2:8080"` fetches its

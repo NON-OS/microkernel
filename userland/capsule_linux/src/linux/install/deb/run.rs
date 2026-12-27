@@ -63,7 +63,7 @@ pub fn install(name: &str, pin: &[u8; 32]) -> Result<(), Why> {
             );
         }
         let chosen = rec.name == name;
-        let Some(files) = fetch(&src, rec, chosen.then_some(pin)) else {
+        let Some(files) = fetch(&[&src], rec, chosen.then_some(pin)) else {
             return Err(Why::PACKAGE);
         };
         unpack(&files, &rec.name, chosen, true)?;

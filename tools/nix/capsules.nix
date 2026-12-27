@@ -246,7 +246,11 @@ let
           export NONOS_DEB_HOST=${lib.head (lib.splitString ":" debMirror)}
           export NONOS_DEB_ROOT=/kali
           export NONOS_DEB_SUITE=kali-rolling
-          export NONOS_DEB_COMPONENTS=main''}
+          export NONOS_DEB_COMPONENTS=main
+          # Kali's dated archive, which keeps every file of its quarterly
+          # snapshots: a listing's pinned .debs are asked of it first
+          # (install/deb/pools.rs), since the mirror drops them within weeks.
+          export NONOS_DEB_KEPT=old.kali.org:80''}
         ''}
         ${lib.optionalString (e.slug == "linux_box") ''
           # The box is the personality's own tree and binds the same vendor
