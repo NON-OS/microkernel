@@ -2,7 +2,7 @@
 
 Host proofs for the aarch64 secondaries that take processes: which registers of a CPU are compared with those of the boot CPU, and the idle loop both architectures run, over ten model cores numbered as those of an M5. The kernel files are mounted by `#[path]` ([`smp/mod.rs`](src/smp/mod.rs#L6 "aarch64.rs"), [`arch/mod.rs`](src/arch/mod.rs#L26 "user_cpu")). No other crate depends on it; the flake runs it as `proofs-secondary_proofs` ([`checks.nix:23`](../../tools/nix/checks.nix#L23 "_proofs")).
 
-The model has no tick. A wait ends for an interrupt that is pending and for nothing else, so a wake that is lost is a process that never runs, and the test fails instead of passing late ([`machine.rs`](src/machine.rs#L98 "wait_for_interrupt")).
+The model has no tick. A wait ends for an interrupt that is pending and for nothing else, so a wake that is lost is a process that never runs, and the test fails instead of passing late ([`userland/secondary_proofs/src/machine.rs:103`](src/machine.rs#L103 "wait_for_interrupt")).
 
 ## What it proves
 
