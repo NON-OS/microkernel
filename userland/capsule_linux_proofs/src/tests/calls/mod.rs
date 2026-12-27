@@ -25,6 +25,7 @@ mod app_reach_exec_tests;
 mod app_reach_tests;
 mod app_reach_write;
 mod app_rules_tests;
+mod app_toolchain_box_tests;
 mod applets_tests;
 mod bind_any_tests;
 mod clone_flag_tests;
