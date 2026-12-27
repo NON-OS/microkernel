@@ -1818,6 +1818,7 @@
    "src/syscall/microkernel/errnos.rs",
    "userland/apple_hid_proofs",
    "userland/apple_proofs",
+   "userland/capsule_desktop_shell/src/state/indicators/battery_text/reading.rs",
    "userland/capsule_driver_apple_hid/src/count.rs",
    "userland/capsule_driver_apple_hid/src/hid/report.rs",
    "userland/capsule_driver_apple_hid/src/input.rs",
@@ -1867,7 +1868,8 @@
    "src/kernel_core/init/framebuffer/packing.rs",
    "src/syscall/microkernel/apple_hid_read.rs",
    "src/syscall/microkernel/errnos.rs",
-   "userland/apple_proofs"
+   "userland/apple_proofs",
+   "userland/capsule_desktop_shell/src/state/indicators/battery_text/reading.rs"
   ],
   "md": [],
   "signed": []

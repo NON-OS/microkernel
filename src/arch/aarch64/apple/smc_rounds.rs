@@ -30,7 +30,7 @@ pub const LID_BUTTON_NS: u64 = 100_000_000;
 pub const BATTERY_NS: u64 = 30_000_000_000;
 
 /// The lid and button, then what smc_battery.rs tells.
-pub const KEYS: [Key; 9] = [
+pub const KEYS: [Key; 13] = [
     Key::Lid,
     Key::PowerButton,
     Key::Voltage,
@@ -40,6 +40,10 @@ pub const KEYS: [Key; 9] = [
     Key::ChargerCapable,
     Key::InputLimit,
     Key::External,
+    Key::Full,
+    Key::Charging,
+    Key::TimeToEmpty,
+    Key::TimeToFull,
 ];
 const BATTERY_AT: usize = 2;
 
@@ -62,7 +66,7 @@ enum Part {
 }
 
 pub struct Rounds {
-    pub(super) poll: Poll<9>,
+    pub(super) poll: Poll<{ KEYS.len() }>,
     /// The part under way, and the one before it.
     now: Option<Part>,
     last: Part,

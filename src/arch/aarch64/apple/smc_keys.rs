@@ -44,6 +44,13 @@ pub enum Key {
     InputLimit,
     /// CHIS, external power is there when not 0.
     External,
+    /// BSFC, the battery is full.
+    Full,
+    /// CHSC, the battery is being charged.
+    Charging,
+    /// B0TE and B0TF, the minutes until empty and until full, 0xffff for none.
+    TimeToEmpty,
+    TimeToFull,
     /// MSLD, not 0 when the lid is closed.
     Lid,
     /// bHLD, bit 0 set while the power button is down.
@@ -61,6 +68,10 @@ impl Key {
             Key::ChargerCapable => b"CHCC",
             Key::InputLimit => b"AC-i",
             Key::External => b"CHIS",
+            Key::Full => b"BSFC",
+            Key::Charging => b"CHSC",
+            Key::TimeToEmpty => b"B0TE",
+            Key::TimeToFull => b"B0TF",
             Key::Lid => b"MSLD",
             Key::PowerButton => b"bHLD",
         })
@@ -70,9 +81,9 @@ impl Key {
     pub const fn kind(self) -> Kind {
         match self {
             Key::Percent | Key::Lid => Kind::U8,
-            Key::ChargerPresent | Key::ChargerCapable => Kind::Flag,
+            Key::ChargerPresent | Key::ChargerCapable | Key::Full | Key::Charging => Kind::Flag,
             Key::NoPower | Key::External | Key::PowerButton => Kind::U32,
-            Key::Voltage | Key::InputLimit => Kind::U16,
+            Key::Voltage | Key::InputLimit | Key::TimeToEmpty | Key::TimeToFull => Kind::U16,
         }
     }
 }

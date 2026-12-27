@@ -95,8 +95,14 @@ fuzz_target!(|data: &[u8]| {
             return;
         }
         if let Some(word) = report_word(|k| link.got(k)) {
-            let percent = word & 0xff;
-            assert!(word >> 13 == 0 && word & (1 << 8) != 0 && (percent <= 100 || percent == 0xff));
+            let (percent, minutes) = (word & 0xff, word >> 16);
+            assert!(word & (1 << 8) != 0 && (percent <= 100 || percent == 0xff));
+            let (charged, used) = (word & (1 << 9) != 0, word & (1 << 10) != 0);
+            assert!(!(charged && used), "{word:#x}");
+            let timed = word & (1 << 13) != 0;
+            assert!(!timed || (charged || used) && minutes < 0xffff, "{word:#x}");
+            assert!(timed || minutes == 0, "{word:#x}");
+            assert!(word & (0b11 << 14) == 0 && word >> 32 == 0, "{word:#x}");
         }
     }
 });

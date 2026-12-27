@@ -45,11 +45,11 @@ the answer itself, so the place of the shared buffer is not needed
 ([`smc.rs:50`](../../src/arch/aarch64/apple/smc.rs#L50 "without_buffer")). The one session the kernel holds polls them
 ([`smc_service.rs:47`](../../src/arch/aarch64/apple/smc_service.rs#L47 "step")), stepped from the loop of init and never waited
 for; an SMC that asks for RAM is refused, since no DART is before it
-([`smc_own_memory.rs:44`](../../src/arch/aarch64/apple/smc_own_memory.rs#L44 "Buffers")). The charge and charger answer
-`MkBatteryStatus`, and the lid and power button post their keys to the
+([`smc_own_memory.rs:44`](../../src/arch/aarch64/apple/smc_own_memory.rs#L44 "Buffers")). The charge, the charger, whether the battery is charged and the minutes left
+([`smc_battery.rs:44`](../../src/arch/aarch64/apple/smc_battery.rs#L44 "report_word")) answer `MkBatteryStatus`, and the lid and power button post their keys to the
 shell ([`smc_report.rs:45`](../../src/arch/aarch64/apple/smc_report.rs#L45 "lid_button")). Missing: that boot answer, power off wired
-to it, the shutdown flag of the PMU, whether the battery is being
-charged, temperatures and their limits, power domains, and sleep.
+to it, the shutdown flag of the PMU, temperatures and their limits, power
+domains, and sleep.
 
 **A-USB.** Two USB-C ports, `port-usb-c-1` and `port-usb-c-2`
 (`dock,usb-c`, [`adt.tsv:283`](../hardware/apple-m5-j813-adt.tsv#L283 "port")), each a chain of the nodes below; port 0 are listed, port

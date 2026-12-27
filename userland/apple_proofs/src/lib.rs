@@ -74,6 +74,10 @@ mod ans_start_tests;
 mod ans_stop_tests;
 #[cfg(test)]
 mod asc_mailbox_tests;
+/// How the desktop bar reads the battery word.
+#[cfg(test)]
+#[path = "../../capsule_desktop_shell/src/state/indicators/battery_text/reading.rs"]
+pub mod battery_reading;
 #[cfg(test)]
 mod coproc_memory_tests;
 #[cfg(test)]
