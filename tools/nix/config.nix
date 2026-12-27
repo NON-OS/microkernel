@@ -108,7 +108,7 @@ let
 
   profiles = {
     standard = {
-      about = "the full system for real hardware: every driver, the desktop, first-boot setup, the installer and the nsh/1 host";
+      about = "the desktop for real hardware: the drivers of microkernel-full-gui, first-boot setup, the installer and the nsh/1 host";
       for = "a person's own machine, every day";
       privacy = "amnesic until the person chooses to install; only a program granted the network capability can open a socket, and the Nym mixnet client is there for those that use it; no capsule can write to the serial console (a development image can); the kernel keeps its own console lines in memory for the Terminal's log; nsh.front listens on TCP 2222 only while the route is Direct, never through Nym or Tor, and serves no one on a machine with no TPM or no enrolment";
       kernel = [ "microkernel-full-gui" "nonos-server" ];
@@ -124,7 +124,7 @@ let
       drop = debugFeatures ++ sharedGroupFeatures;
     };
     hardened = {
-      about = "the full system with Secure Boot and a TPM required at boot and no serial console for capsules";
+      about = "the standard system with Secure Boot and a TPM required at boot and no serial console for capsules";
       for = "a machine that may be seized or tampered with";
       privacy = "standard, and the loader refuses to start without Secure Boot and a TPM to measure into; no capsule can write to a console anyone could read, and the kernel keeps none of its console lines in memory; no Bluetooth";
       kernel = [ "microkernel-full-gui" ];
