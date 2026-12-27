@@ -37,6 +37,8 @@ const TOOLS: &[Run] = &[
     (b"tool.jsonxf", b"jsonxf\0-h", "jsonxf"),
     (b"tool.huniq", b"huniq\0--version", "huniq"),
     (b"tool.dotenv-linter", b"dotenv-linter\0--version", "dotenv-linter"),
+    (b"tool.ripgrep", b"rg\0--version", "rg"),
+    (b"tool.sd", b"sd\0--version", "sd"),
 ];
 
 /// The two mark runs, in an image with cc-test built in only.

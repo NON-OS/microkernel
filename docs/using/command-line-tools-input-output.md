@@ -21,7 +21,7 @@ A tool that reads its input reads the keyboard. The Terminal edits the line and 
 - `2>` and `2>&1` are refused with `redirect: a numbered stream (2>, 2>&1) is not taken; only <, > and >> are`.
 - A tool whose output goes to a file is told its output is not a terminal, so a tool that checks before it colours its text writes plain text there.
 
-`<` is refused for these seven tools, before the tool starts:
+`<` is refused for these nine tools, before the tool starts:
 
 ```text
 jsonxf: < is not taken: this program has no end of input to be given after a file

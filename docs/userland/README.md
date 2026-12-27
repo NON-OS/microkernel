@@ -108,8 +108,12 @@ The system services a capsule talks to are on [IPC services](ipc-services.md). T
 | `tokei` | 4910 | 4911 |
 | `huniq` | 4912 | 4913 |
 | `csview` | 4914 | 4915 |
+| `libc-test` | 5214 | 5215 |
+| `cpython` | 5212 | 5213 |
+| `ripgrep` | 4820 | 4821 |
+| `sd` | 4822 | 4823 |
 
-All seven are built from unmodified crates.io source by one rule ([`mk/20-build.mk:561`](../../mk/20-build.mk#L561 "NONOS_TOOL_BINS"), `NONOS_TOOL_BINS`). Each is spawned with CoreExec, IPC, Memory and FileSystem and nothing else ([`src/userspace/tool_capsules/spec.rs:86-89`](../../src/userspace/tool_capsules/spec.rs#L86-L89 "SANDBOX_CAPS"), `SANDBOX_CAPS`). Two more tool capsules, `tool.ripgrep` on 4820 and `tool.sd` on 4822, are also unmodified crates.io programs but are not in the list. The maintainer script `tools/nonos-app` adds a tool: it makes the publisher keys of the tool with `capsule-sign keygen` (`tools/nonos-app:145`, `keygen`), appends a line to the list (`tools/nonos-app:284`, `APPS`) and rewrites the kernel tool registry (`tools/nonos-app:206`, `REGISTRY`). [Writing an app](writing-an-app.md#choose-the-right-path-first) says when a program belongs here and when it needs a window of its own.
+The first seven are built from unmodified crates.io source by one rule ([`mk/20-build.mk:566`](../../mk/20-build.mk#L566 "NONOS_TOOL_BINS"), `NONOS_TOOL_BINS`). `ripgrep` and `sd` are unmodified crates.io programs too, each with a rule of its own in `mk/20-build.mk`; `libc-test` is the conformance suite of the C library and `cpython` is CPython on it. Each is spawned with CoreExec, IPC, Memory and FileSystem and nothing else, but for `libc-test` and `cpython`, whose line of the list gives a capability word of its own, `0x15D` ([`src/userspace/tool_capsules/spec.rs:86-89`](../../src/userspace/tool_capsules/spec.rs#L86-L89 "SANDBOX_CAPS"), `SANDBOX_CAPS`; [`userland/apps.list:12`](../../userland/apps.list#L12 "cpython")). The maintainer script `tools/nonos-app` adds a tool: it makes the publisher keys of the tool with `capsule-sign keygen` (`tools/nonos-app:147`, `keygen`), appends a line to the list (`tools/nonos-app:310`, `APPS`) and rewrites the kernel tool registry (`tools/nonos-app:210`, `regen_registry`). [Writing an app](writing-an-app.md#choose-the-right-path-first) says when a program belongs here and when it needs a window of its own.
 
 ## Runtimes
 

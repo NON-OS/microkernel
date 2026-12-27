@@ -22,7 +22,7 @@ ENOSYS, and the log names the call. A program started from the
 programs](../using/linux-programs.md) and [Linux
 personality](../userland/linux-personality.md).
 
-The Terminal also runs seven programs from crates.io, `tokei` and `csview` among
+The Terminal also runs nine programs from crates.io, `tokei` and `csview` among
 them, each built as its own signed NONOS capsule that needs no Linux
 personality. See [Command-line tools](../using/command-line-tools.md).
 

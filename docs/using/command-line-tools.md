@@ -1,6 +1,6 @@
 # Command-line tools
 
-Run the seven command-line programs that ship with the NONOS desktop: what each one does, how to start it, how to give it a file, and where each one stops.
+Run the nine command-line programs that ship with the NONOS desktop: what each one does, how to start it, how to give it a file, and where each one stops.
 
 ## Parts
 
@@ -8,7 +8,7 @@ Run the seven command-line programs that ship with the NONOS desktop: what each 
 - [Each tool, with an example](command-line-tools-examples.md)
 - [What is tested, and where this comes from](command-line-tools-sources.md)
 
-## The seven tools
+## The nine tools
 
 Each tool is a program from crates.io, built for NONOS from source kept in the NONOS source tree and shipped as its own signed [capsule](../overview/glossary-boot-root-record.md#capsule). One line per tool in the list of apps registers it.
 
@@ -21,6 +21,8 @@ Each tool is a program from crates.io, built for NONOS from source kept in the N
 | `tokei` | 14.0.0 | Counts lines of code, comments and blank lines per language. | A file or a folder |
 | `huniq` | 2.7.0 | Prints each line once and drops the repeats. | None: it reads only the keyboard |
 | `csview` | 1.3.4 | Draws a CSV file as an aligned table. | The file name |
+| `rg` | 14.1.1 | ripgrep: prints the lines of files that match a pattern. | The pattern, then a file or a folder |
+| `sd` | 1.0.0 | Finds and replaces text in files, in place. | The text to find, its replacement, then the files |
 
 Each tool is baked into the kernel image by a feature of its own, `nonos-capsule-<name>`, which builds its entry of the tool registry and no other ([`src/userspace/tool_capsules/apps.rs:22`](../../src/userspace/tool_capsules/apps.rs#L22 "nonos-capsule-grex")). `nonos-tool-capsules` turns on every one of them; `microkernel-desktop-gui` turns that on, and every [build profile](../overview/glossary-boot-root-record.md#build-profile) except `core` builds on that. In an image of your own each tool is on or off on the Programs page of `make menu`, or with `tools/nonos-config --remove tokei` and `--add tokei`. In a build without a tool the Terminal answers `grex: not installed in this build`.
 
@@ -28,7 +30,7 @@ Each tool is baked into the kernel image by a feature of its own, `nonos-capsule
 
 ### From the Terminal
 
-Type the name of the tool and its arguments, as in any shell. The Terminal looks the name up in its table of tools and asks the kernel to start the capsule `tool.<name>`.
+Type the name of the tool and its arguments, as in any shell. The Terminal looks the name up in its table of tools and asks the kernel to start the capsule `tool.<name>`; `rg` keeps the name its users type and starts `tool.ripgrep`.
 
 - `help` names every installed tool under its `tools` heading.
 - `help jsonxf` prints `an installed tool; run it with --help for its own options`.

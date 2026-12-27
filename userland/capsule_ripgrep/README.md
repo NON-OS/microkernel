@@ -48,8 +48,9 @@ Service `service:4820:tool.ripgrep`, reply `reply:4821:endpoint.tool.ripgrep.rep
 entry into the kernel registry under the feature `nonos-capsule-ripgrep`
 ([`src/userspace/tool_capsules/apps.rs:105-112`](../../src/userspace/tool_capsules/apps.rs#L105-L112 "tool.ripgrep")),
 which `nonos-tool-capsules` turns on with the other tools. Typed at the Terminal, `rg` runs
-`tool.ripgrep` ([`tool.rs:42`](../capsule_terminal/src/command/builtin/tool.rs#L42 "rg")); nothing
-runs it at boot.
+`tool.ripgrep` ([`tool.rs:42`](../capsule_terminal/src/command/builtin/tool.rs#L42 "rg")). At boot
+only the self-test of a test build starts it, as `rg --version`
+([`src/userspace/init/tool_runs.rs:40`](../../src/userspace/init/tool_runs.rs#L40 "rg")).
 
 Handbook: [libc and std](../../docs/userland/libc.md),
 [capsule catalogue](../../docs/using/apps.md).
