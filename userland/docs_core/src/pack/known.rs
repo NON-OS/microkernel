@@ -22,24 +22,36 @@ use alloc::vec::Vec;
 
 use super::links::Tree;
 use crate::block::Block;
-use crate::outline;
+use crate::{outline, parse};
+
+/// A page: its path, its anchors and its source.
+pub(super) type Page<'a> = (&'a str, Vec<String>, &'a str);
 
 pub(super) struct Known<'a> {
-    pub shipped: Vec<(&'a str, Vec<String>)>,
-    pub others: Vec<(&'a str, Vec<String>)>,
+    pub shipped: Vec<Page<'a>>,
+    pub others: Vec<Page<'a>>,
     pub in_repo: &'a dyn Fn(&str) -> bool,
 }
 
 impl Tree for Known<'_> {
     fn shipped(&self, page: &str) -> Option<usize> {
-        self.shipped.iter().position(|(p, _)| *p == page)
+        self.shipped.iter().position(|(p, ..)| *p == page)
     }
     fn unshipped(&self, page: &str) -> bool {
-        self.others.iter().any(|(p, _)| *p == page)
+        self.others.iter().any(|(p, ..)| *p == page)
     }
     fn has_anchor(&self, page: &str, anchor: &str) -> bool {
         let all = self.shipped.iter().chain(self.others.iter());
-        all.filter(|(p, _)| *p == page).any(|(_, a)| a.iter().any(|x| x == anchor))
+        all.filter(|(p, ..)| *p == page).any(|(_, a, _)| a.iter().any(|x| x == anchor))
+    }
+    fn section_of(&self, page: &str, line: usize) -> Option<String> {
+        let mut all = self.shipped.iter().chain(self.others.iter());
+        let (_, _, src) = all.find(|(p, ..)| *p == page)?;
+        let end = src.split_inclusive('\n').take(line).map(str::len).sum::<usize>();
+        if line == 0 || src.lines().count() < line {
+            return None;
+        }
+        Some(outline(&parse(&src[..end])).pop().map(|h| h.anchor).unwrap_or_default())
     }
     fn in_repo(&self, path: &str) -> bool {
         (self.in_repo)(path)
