@@ -144,6 +144,9 @@ step "strict lint of changed crates" python3 nonos-ci/lint_changed.py --base "$b
 # Each flake derivation of a path list sees what its recipe runs, with no
 # Nix build.
 step "path lists hold what recipes reach" python3 nonos-ci/src_closure.py
+# Each capsule build, in make and the flake, is given the variables its
+# build scripts refuse to build without.
+step "capsule builds given what build scripts need" python3 nonos-ci/build_env.py
 # The proof crates test a capsule's pure files on the host, never its
 # binary: each capsule the unit reaches, through its tree, a path dependency
 # or a file it embeds, is checked by cargo for x86_64-nonos-user too, so one

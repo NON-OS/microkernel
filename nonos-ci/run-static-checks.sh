@@ -6376,6 +6376,16 @@ else
     fail_with "src_closure: a recipe of the flake reaches a file outside its path list"
 fi
 unset srcl_out
+# What a capsule's build script refuses to build without is set for it in
+# make and the flake alike (nonos-ci/build_env.py); the test also holds
+# this tree and the linux_box recipe of 24 December put back.
+if benv_out="$(python3 -m unittest -q nonos-ci/test_build_env.py 2>&1)"; then
+    note ok "each capsule build, in make and the flake, is given what its build scripts need (build_env)"
+else
+    printf '%s\n' "${benv_out}" >&2
+    fail_with "build_env: a capsule build lacks a variable its build script refuses to build without"
+fi
+unset benv_out
 
 echo
 echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"
