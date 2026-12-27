@@ -55,6 +55,7 @@ and its recorded run do not exist yet (REL-5, REL-6 open in
 | File | How to check it |
 |---|---|
 | the eight assets | `sha256sum -c SHA256SUMS` and `b3sum -c BLAKE3SUMS` |
+| `nonos.img`, when a release carries it | `sha256sum --ignore-missing -c IMAGE-SHA256SUMS`, with the sums file the seal wrote beside it; the image comes from the seal, not this workflow, so neither `SHA256SUMS` nor the attestation covers it |
 | every asset | `gh attestation verify <file> --repo NON-OS/microkernel`: the publish job signs build provenance over every file it uploads ([`release.yml:130`](https://github.com/NON-OS/microkernel/blob/main/.github/workflows/release.yml#L130 "subject-path")) |
 | the bundle contents | `tar -xzf nonos-release-bundle.tar.gz && (cd bundle && sha256sum -c ../BUNDLE-SHA256SUMS && b3sum -c ../BUNDLE-BLAKE3SUMS)` |
 | `bundle/build/`, `nonos.cdx.json`, `nonos-build.json` | at the tag, `nix build .#standard`, then `diff -r result bundle/build`; any difference is a finding |

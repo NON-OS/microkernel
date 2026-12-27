@@ -4,7 +4,7 @@ Where a NONOS image comes from, and how to build, seal and check one.
 
 ## Released images
 
-This repository holds no image, names no download location and publishes no checksum file for images. NONOS 0.9.4 is installed from an image built from this source tree, as below.
+This repository holds no image and names no download location. NONOS 0.9.4 is installed from an image built from this source tree, as below.
 
 If someone hands you an image, ask for the `nonos-release.json` the [seal](../overview/glossary-rollback-index.md#seal) wrote beside it, which records the sha256 of every file it sealed, and compare (see [Check the image](#check-the-image)). That shows the copy matches its record, not who made it. The boot checks do not show that either: the loader checks the kernel against keys compiled into that same loader, so an image someone sealed with their own keys passes them. Only firmware [Secure Boot](../overview/glossary-rollback-index.md#secure-boot), with the NONOS db certificate enrolled, checks who signed the loader, and that is not tested in this release ([Boot chain and signatures](../security/boot-chain-and-signatures-capsules.md#secure-boot)).
 
@@ -42,6 +42,7 @@ The seal writes into `target/release/<name>/`, where the name is that of the pro
 | `esp/` | the files of the EFI system partition |
 | `nonos-release.json` | the release record: the configuration, the build manifest, and the sha256 of each sealed file |
 | `build-receipt.json` | the receipt of what the build and the seal produced |
+| `IMAGE-SHA256SUMS`, `IMAGE-BLAKE3SUMS` | the sha256 and BLAKE3 sums of `nonos.img` and `nonos.iso` |
 
 Write `nonos.img` to a stick with `make usb` or `dd` ([Write a USB stick](usb-stick.md)). The ISO holds the boot files and nothing else, with no package store and no model. The notes of the build itself say firmware reads a plain El Torito ISO less dependably than a GPT disk.
 
@@ -90,7 +91,15 @@ python3 -c 'import json; print(json.load(open("target/release/standard/nonos-rel
 
 Not tested in this release.
 
-The two values must be the same. Whether a build gives the same bytes as another is on [Reproducible builds](../build/reproducible-builds.md).
+The two values must be the same. The sums the seal writes beside the image check it in one line, from the folder of the image; `--ignore-missing` passes over `nonos.iso` when you hold only the stick image:
+
+```
+cd target/release/standard && sha256sum --ignore-missing -c IMAGE-SHA256SUMS
+```
+
+Not tested in this release.
+
+A development image is checked the same way in `target/dev/tree/target/release/standard-dev/`, the folder `make dev-image` prints. Whether a build gives the same bytes as another is on [Reproducible builds](../build/reproducible-builds.md).
 
 ## Where this comes from
 
