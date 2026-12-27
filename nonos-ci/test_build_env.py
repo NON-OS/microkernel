@@ -170,6 +170,21 @@ class Features(Case):
         self.assertTrue(all("MUST" in p for p in problems))
 
 
+class GuestPolicies(unittest.TestCase):
+    """make binds the test guests of userland/linux_guests into the vendor table
+    of linux and linux_box (GuestPolicies.mk); the flake, whose capsules can
+    ship, binds none (tools/nix/capsules.nix says why)."""
+
+    def test_make_alone_binds_the_test_guests(self):
+        tree = build_env.src_closure.Tree(ROOT)
+        every, per = build_env.make_sets(tree)
+        self.assertNotIn("NONOS_LINUX_GUEST_POLICIES", every)
+        self.assertEqual(sorted(s for s, v in per.items() if "NONOS_LINUX_GUEST_POLICIES" in v), ["linux", "linux_box"])
+        every, per = build_env.flake_sets(tree)
+        self.assertNotIn("NONOS_LINUX_GUEST_POLICIES", every)
+        self.assertEqual([s for s, v in per.items() if "NONOS_LINUX_GUEST_POLICIES" in v], [])
+
+
 class ThisTree(unittest.TestCase):
     def test_this_tree_is_clean(self):
         count, problems = build_env.check(ROOT)

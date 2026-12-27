@@ -214,6 +214,12 @@ let
       src = source e.dir;
       lockFiles = [ (src.root + "/${e.dir}/Cargo.lock") ];
       rust = if e.needs_rt then rustStd else pins.rust;
+      # make also gives linux and linux_box NONOS_LINUX_GUEST_POLICIES, the
+      # test guests of userland/linux_guests bound by BLAKE3 with a box of
+      # every service (GuestPolicies.mk). This build leaves it unset on
+      # purpose: the flake builds no test guest and no image that carries
+      # one, and a capsule it builds can ship, so its vendor table binds the
+      # programs of policies.txt alone.
       script = ''
         # The capsule C (QuickJS, minimp3) asks for "clang" by name. On macOS
         # the first clang is the stdenv wrapper, which adds host flags, so the
