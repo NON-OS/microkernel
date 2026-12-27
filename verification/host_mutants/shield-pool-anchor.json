@@ -1,0 +1,10 @@
+[
+ {
+  "name": "shield-anchor-keeps-a-moved-tree",
+  "file": "userland/capsule_shield/src/ops/pool_anchor.rs",
+  "old": "        s.forget();\n",
+  "new": "        let _ = &s;\n",
+  "test": "pool_anchor",
+  "crate": "userland/capsule_shield"
+ }
+]

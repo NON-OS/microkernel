@@ -21,7 +21,8 @@ use shield_pool_wallet::{Pool, Session};
 use stark8::keccak::keccak256;
 
 use super::super::pool_fake_test::{fake, word_text};
-use super::{asked, held, HIDDEN, MOVED, QUEUED};
+use super::super::pool_world_test::{open, World, ALICE, BOB};
+use super::{asked, held, held_or_forget, HIDDEN, MOVED, QUEUED};
 
 const WORDS: &str = "legal winner thank year wave sausage worth useful legal winner thank yellow";
 
@@ -74,6 +75,29 @@ fn another_root_or_another_count_is_refused() {
     assert_eq!(held(&mut moved, &s), Err(String::from(MOVED)));
     let mut cut = fake(|_, _| String::from("\"0x12\""));
     assert_eq!(held(&mut cut, &s), Err(String::from(HIDDEN)));
+}
+
+#[test]
+fn a_tree_the_chain_moved_from_is_forgotten_and_read_again() {
+    let (mut alice, bob) = (open(ALICE), open(BOB));
+    let mut before = World::default();
+    before.pays(6, &alice, 5);
+    before.pays(6, &bob, 9);
+    before.settled();
+    alice.sync(&mut before, &|_, _| {}).expect("reads");
+    assert_eq!(held_or_forget(&mut before, &mut alice), Ok(()));
+    // The same two payments in the other order, and a block more.
+    let mut after = World::default();
+    after.pays(6, &bob, 9);
+    after.pays(6, &alice, 5);
+    after.pays(7, &bob, 1);
+    after.settled();
+    alice.sync(&mut after, &|_, _| {}).expect("reads on");
+    assert_eq!(held(&mut after, &alice), Err(String::from(HIDDEN)), "reading on cannot mend it");
+    assert_eq!(held_or_forget(&mut after, &mut alice), Err(String::from(HIDDEN)));
+    assert_eq!(alice.read_to(), 5, "the next read starts at the deployment");
+    alice.sync(&mut after, &|_, _| {}).expect("reads again");
+    assert_eq!(held_or_forget(&mut after, &mut alice), Ok(()));
 }
 
 #[test]

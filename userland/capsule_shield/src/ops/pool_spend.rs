@@ -69,7 +69,7 @@ pub fn pool_spend(f: &[&str]) -> Answer {
         let pool = session.pool();
         let mut node = Node::of(pool.chain_id)?;
         super::pool_pin::guard(&mut node, &pool)?;
-        super::pool_anchor::held(&mut node, session)?;
+        super::pool_anchor::held_or_forget(&mut node, session)?;
         planned(session, f)
     })?;
     let relay = gas.and_then(|g| g.relay()).unwrap_or(0);

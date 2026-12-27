@@ -29,8 +29,9 @@ use shield_pool_wallet::{Chain, Session};
 use stark8::keccak::keccak256;
 
 pub(super) const HIDDEN: &str = "The events the nodes gave do not build the tree the pool \
-                                 holds: a node hid or made up events. Nothing was shown or \
-                                 made; read the pool again.";
+                                 holds: a node hid or made up events, or the chain moved \
+                                 under them. Nothing was shown or made; the next read \
+                                 starts again from the pool's first block.";
 pub(super) const MOVED: &str = "The pool counts another number of transfers than were read: a \
                                 node held back the newest, or one landed while reading. \
                                 Nothing was shown or made; read the pool again.";
@@ -84,6 +85,17 @@ pub(super) fn held(chain: &mut dyn Chain, s: &Session) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// held, and a tree the pool does not hold is forgotten: the logs it was
+/// built from are behind the cursor and are never read again, so only a
+/// read from the deployment can build the tree the pool holds.
+pub(super) fn held_or_forget(chain: &mut dyn Chain, s: &mut Session) -> Result<(), String> {
+    let r = held(chain, s);
+    if r.as_ref().is_err_and(|e| e == HIDDEN) {
+        s.forget();
+    }
+    r
 }
 
 #[cfg(test)]
