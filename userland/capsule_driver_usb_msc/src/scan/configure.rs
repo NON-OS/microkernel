@@ -22,7 +22,7 @@ use super::probe::Probe;
 use super::report::Stage;
 use super::uas_bind::uas;
 use crate::state::State;
-use crate::xhci::{address_device, config_descriptor, E_BUSY};
+use crate::xhci::{address_device, config_descriptor, CONFIG_READ_MAX, E_BUSY};
 
 pub(super) fn configure(xhci: u32, slot: u8, port: u8, state: &mut State) -> Probe {
     match address_device(xhci, slot, port) {
@@ -30,7 +30,7 @@ pub(super) fn configure(xhci: u32, slot: u8, port: u8, state: &mut State) -> Pro
         Err(E_BUSY) => return Probe::Busy,
         Err(e) => return Probe::Failed(Stage::Address, e),
     }
-    let mut desc = [0u8; 255];
+    let mut desc = [0u8; CONFIG_READ_MAX];
     let n = match config_descriptor(xhci, slot, &mut desc) {
         Ok(n) => n,
         Err(e) => return Probe::Failed(Stage::Config, e),

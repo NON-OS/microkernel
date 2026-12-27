@@ -72,6 +72,8 @@ mod span_command_tests;
 mod span_disk_tests;
 #[path = "span_tests.rs"]
 mod span_tests;
+#[path = "start_again_tests.rs"]
+mod start_again_tests;
 #[path = "step_window_tests.rs"]
 mod step_window_tests;
 #[path = "transport_tests.rs"]

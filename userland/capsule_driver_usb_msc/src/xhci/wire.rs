@@ -24,6 +24,9 @@ pub const HDR_LEN: usize = 20;
 pub const DATA_AT: usize = HDR_LEN + 4;
 /// The most one bulk transfer moves: the controller driver's DMA page.
 pub const BULK_MAX: usize = 4096;
+/// The most of a configuration descriptor read at once: what one reply
+/// carries.
+pub const CONFIG_READ_MAX: usize = 512;
 
 pub const OP_PORT_STATUS: u16 = 0x0003;
 pub const OP_ENABLE_SLOT: u16 = 0x0004;

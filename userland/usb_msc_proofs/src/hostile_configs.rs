@@ -23,8 +23,8 @@
 //! there; the stick, HID, hub, network, camera and xHCI proofs read the
 //! same set.
 
-/// The most a class driver reads of a configuration at once here: the
-/// stick driver's buffer (capsule_driver_usb_msc scan/configure.rs).
+/// The length the long cases fill to and the walks here read at most: one
+/// byte of length, under what any class driver reads of a configuration.
 pub const READ_CAP: usize = 255;
 
 /// A configuration header naming `total` bytes and `interfaces`.
