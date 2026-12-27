@@ -25,6 +25,15 @@ use crate::scsi::{start_unit, test_unit_ready};
 use crate::state::State;
 
 const NOT_READY: u8 = 0x02;
+/// LOGICAL UNIT NOT READY, INITIALIZING COMMAND REQUIRED (SPC, as
+/// recalled): the unit waits for a START UNIT, however many it was sent.
+const INITIALIZING_COMMAND_REQUIRED: (u8, u8) = (0x04, 0x02);
+
+/// Whether a unit that said NOT READY with `asc` and `ascq` is sent a START
+/// UNIT: the first time, and each time it says it waits for one.
+pub(crate) fn wants_start(started: bool, asc: u8, ascq: u8) -> bool {
+    !started || (asc, ascq) == INITIALIZING_COMMAND_REQUIRED
+}
 
 /// What one TEST UNIT READY found.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,8 +53,9 @@ pub enum Unit {
 }
 
 /// One TEST UNIT READY, and the sense of a failed one. A unit that waits to
-/// be told to spin up is sent one START UNIT (SBC START STOP UNIT, as
-/// recalled), the first time it says NOT READY; `started` remembers. A transport that
+/// be told to spin up is sent a START UNIT (SBC START STOP UNIT, as
+/// recalled) the first time it says NOT READY, and again each time it says
+/// it still waits for one (`wants_start`); `started` remembers. A transport that
 /// fails under the TEST UNIT READY or its sense is an error. A START UNIT
 /// that fails has its sense taken too, as any command's: a 28h the unit
 /// failed it for is said only then, and unread it was lost, so a held
@@ -58,7 +68,7 @@ pub fn test_ready(disk: &Disk, state: &mut State, started: &mut bool) -> Result<
     Ok(match (said.sense_key, said.asc) {
         (NOT_READY | UNIT_ATTENTION, MEDIUM_NOT_PRESENT) => Unit::NoMedium,
         (UNIT_ATTENTION, _) => Unit::Attention,
-        (NOT_READY, _) if !*started => {
+        (NOT_READY, _) if wants_start(*started, said.asc, said.ascq) => {
             *started = true;
             let started_unit = command(disk, state, start_unit(), Data::None);
             if started_unit.is_ok_and(|(status, _)| status != 0) {

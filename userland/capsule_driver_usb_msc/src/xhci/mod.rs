@@ -45,4 +45,4 @@ pub use port::{connected_ports, port_speed};
 pub use port_list::Port;
 pub use slot::{address_device, disable_slot, enable_slot};
 pub use window::Window;
-pub use wire::{BULK_MAX, E_BUSY, E_PIPE, PORT_CLAIMED, PORT_FREE};
+pub use wire::{BULK_MAX, CONFIG_READ_MAX, E_BUSY, E_PIPE, PORT_CLAIMED, PORT_FREE};

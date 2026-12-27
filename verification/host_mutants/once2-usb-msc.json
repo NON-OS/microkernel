@@ -1,0 +1,35 @@
+[
+ {
+  "name": "msc-config-one-byte",
+  "file": "userland/capsule_driver_usb_msc/src/xhci/wire.rs",
+  "old": "pub const CONFIG_READ_MAX: usize = 512;",
+  "new": "pub const CONFIG_READ_MAX: usize = 255;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/usb_msc_proofs && cargo test -q start_again"
+  ]
+ },
+ {
+  "name": "msc-start-once",
+  "file": "userland/capsule_driver_usb_msc/src/disk/ready.rs",
+  "old": "    !started || (asc, ascq) == INITIALIZING_COMMAND_REQUIRED",
+  "new": "    !started",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/usb_msc_proofs && cargo test -q start_again"
+  ]
+ },
+ {
+  "name": "msc-start-on-any-not-ready",
+  "file": "userland/capsule_driver_usb_msc/src/disk/ready.rs",
+  "old": "    !started || (asc, ascq) == INITIALIZING_COMMAND_REQUIRED",
+  "new": "    let _ = (asc, ascq, started);\n    true",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/usb_msc_proofs && cargo test -q bound_tests"
+  ]
+ }
+]

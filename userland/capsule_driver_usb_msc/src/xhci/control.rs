@@ -19,12 +19,12 @@
 
 use super::call::call;
 use super::reply::data_in;
-use super::wire::{DATA_AT, OP_CONTROL_TRANSFER, OP_GET_CONFIG_DESCRIPTOR};
+use super::wire::{CONFIG_READ_MAX, DATA_AT, OP_CONTROL_TRANSFER, OP_GET_CONFIG_DESCRIPTOR};
 
 /// The configuration descriptor, up to `out.len()` (at most 512) bytes.
 pub fn config_descriptor(xhci: u32, slot: u8, out: &mut [u8]) -> Result<usize, i32> {
-    let want = (out.len().min(512) as u16).to_le_bytes();
-    let mut resp = [0u8; DATA_AT + 4 + 512];
+    let want = (out.len().min(CONFIG_READ_MAX) as u16).to_le_bytes();
+    let mut resp = [0u8; DATA_AT + 4 + CONFIG_READ_MAX];
     let len = call(xhci, OP_GET_CONFIG_DESCRIPTOR, &[slot, 0, want[0], want[1]], &mut resp)?;
     data_in(&resp, len, 4, out)
 }
