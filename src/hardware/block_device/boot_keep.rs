@@ -17,8 +17,9 @@
 //! Keeping the disk the walk ended at (boot_loop.rs), with its verdict:
 //! whether it carries the store the loader read. A boot disk whose store
 //! starts otherwise is kept and failed for the boot, so nothing is written
-//! to it and nothing else is kept. A head that could not be read keeps
-//! nothing: the disk is asked again on the next pass.
+//! to it and nothing else is kept. A head that could not be read, or that
+//! two reads answered otherwise, keeps nothing: the disk is asked again on
+//! the next pass.
 
 use alloc::vec::Vec;
 
@@ -26,7 +27,7 @@ use super::backend::Backend;
 use super::boot_loop::Layout;
 use super::booted::store_from_boot_disk;
 use super::gpt::store_at;
-use super::head_verdict::{head_verdict, room_for, Head, HEAD_SECTORS};
+use super::head_verdict::{confirmed, head_verdict, room_for, Head, HEAD_SECTORS};
 use super::kept::keep;
 use super::read::read_on;
 use super::store_copy::{head_copy, present, BASE_LBA};
@@ -53,7 +54,9 @@ pub(super) fn decide(l: Layout) -> Result<Backend, BlockDeviceError> {
             return Head::NoRoom;
         }
         room.resize(room_for(&copy), 0);
-        head_verdict(&copy, &mut room, read)
+        let mut look = || head_verdict(&copy, &mut room, read);
+        let first = look();
+        confirmed(first, look)
     })?;
     match keep(b, places, tools, verdict) {
         (_, Verdict::Failed) => Err(BlockDeviceError::DeviceFailure),

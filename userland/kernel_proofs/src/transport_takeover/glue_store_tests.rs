@@ -29,7 +29,7 @@ const CHECK: &str = include_str!("../../../../src/hardware/block_device/store_co
 fn only_a_head_read_whole_fails_the_disk() {
     let arms = between(VERDICT, "match head() {", "pub(super) fn usable_of");
     let want = "match head() { Head::Agrees => Ok(Verdict::Agrees), Head::Differs => Ok(Verdict::Failed), \
-                Head::ReadFailed(e) => Err(e), Head::NoRoom => Err(E::DeviceFailure), } }";
+                Head::ReadFailed(e) => Err(e), Head::NoRoom | Head::Unsteady => Err(E::DeviceFailure), } }";
     assert_eq!(arms, code(want), "a failed read fails the disk");
     assert_eq!(code(VERDICT).matches("Ok(Verdict::Failed)").count(), 2, "another way to fail it");
     assert!(!code(KEEP).contains("Verdict::Failed=>Ok") && !KEEP.contains("unwrap_or_default"));

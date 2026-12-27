@@ -53,7 +53,7 @@ pub(super) fn verdict_of(
         Head::Agrees => Ok(Verdict::Agrees),
         Head::Differs => Ok(Verdict::Failed),
         Head::ReadFailed(e) => Err(e),
-        Head::NoRoom => Err(E::DeviceFailure),
+        Head::NoRoom | Head::Unsteady => Err(E::DeviceFailure),
     }
 }
 

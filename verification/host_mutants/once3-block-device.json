@@ -1,0 +1,46 @@
+[
+ {
+  "name": "head-no-second-look",
+  "file": "src/hardware/block_device/head_verdict.rs",
+  "old": "        Head::Differs => match again() {\n            Head::Agrees => Head::Unsteady,\n            other => other,\n        },",
+  "new": "        Head::Differs => Head::Differs,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- block_device transport_takeover"
+  ]
+ },
+ {
+  "name": "head-second-look-trusted",
+  "file": "src/hardware/block_device/head_verdict.rs",
+  "old": "            Head::Agrees => Head::Unsteady,",
+  "new": "            Head::Agrees => Head::Agrees,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- block_device transport_takeover"
+  ]
+ },
+ {
+  "name": "head-unsteady-fails-disk",
+  "file": "src/hardware/block_device/verdict.rs",
+  "old": "        Head::NoRoom | Head::Unsteady => Err(E::DeviceFailure),",
+  "new": "        Head::NoRoom => Err(E::DeviceFailure),\n        Head::Unsteady => Ok(Verdict::Failed),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- block_device transport_takeover"
+  ]
+ },
+ {
+  "name": "head-keep-single-look",
+  "file": "src/hardware/block_device/boot_keep.rs",
+  "old": "        let first = look();\n        confirmed(first, look)",
+  "new": "        look()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q -- block_device transport_takeover"
+  ]
+ }
+]

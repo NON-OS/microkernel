@@ -38,7 +38,9 @@ fn the_verdict_is_decided_before_the_keep_and_a_failed_disk_is_not_handed_out() 
     assert!(at("let fits = store_at(&places, BASE_LBA, held).is_some();") < at("verdict_of("));
     assert!(at("let verdict = verdict_of(own, present(), fits, || {") < at("match keep("));
     let room = "if room.try_reserve_exact(room_for(&copy)).is_err() { return Head::NoRoom; } \
-                room.resize(room_for(&copy), 0); head_verdict(&copy, &mut room, read) })?;";
+                room.resize(room_for(&copy), 0); \
+                let mut look = || head_verdict(&copy, &mut room, read); \
+                let first = look(); confirmed(first, look) })?;";
     assert!(keep.contains(&code(room)), "the head compared without its room");
     assert!(keep.contains(&code("(_, Verdict::Failed) => Err(BlockDeviceError::DeviceFailure),")));
 }

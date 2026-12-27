@@ -37,6 +37,11 @@ fn only_a_head_read_whole_that_differs_fails_the_disk() {
         assert_eq!(verdict_of(true, true, true, || Head::ReadFailed(e)), Err(e), "{e:?}");
     }
     assert_eq!(verdict_of(true, true, true, || Head::NoRoom), Err(E::DeviceFailure));
+    assert_eq!(
+        verdict_of(true, true, true, || Head::Unsteady),
+        Err(E::DeviceFailure),
+        "kept nothing"
+    );
 }
 
 #[test]
