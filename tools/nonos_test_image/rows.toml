@@ -287,8 +287,9 @@ pass = ["line:[APP] City: first frame at", "regex:\\[CITY-HEAP\\] minute 60 used
 # An hour of the City's saved state is left in /home/.city.
 alone = true
 
-# The slowest machine the desktop meets: one core, 256 MiB, and the
-# firmware's framebuffer alone, no GPU (ramfb in virtio-vga's place), with
+# The slowest machine the desktop meets: one core, the least memory the
+# image boots in (--mem least, the figure of the test-image stamp rounded
+# up to 64 MiB, as acpi-small has it), and the firmware's framebuffer alone, no GPU (ramfb in virtio-vga's place), with
 # the wired link an IOMMU brings up and the machine's own fetch host for
 # the Browser's row. Its five rows share one boot: the Sleep key, the
 # volume keys, and a program opened and closed as on the usual machine,
@@ -300,26 +301,26 @@ alone = true
 [[row]]
 id = "sleep-key-one-core-no-gpu"
 steps = "userland/capsule_desktop_shell/test/sleep-key.steps"
-machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
+machine = ["--smp", "1", "--mem", "least", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
 pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
 
 [[row]]
 id = "volume-key-one-core-no-gpu"
 steps = "userland/capsule_desktop_shell/test/volume-key.steps"
-machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
+machine = ["--smp", "1", "--mem", "least", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
 pass = ["regex:\\[SHELL\\] volume key: Volume [0-9]+%; said on screen",
         "line:[SHELL] volume key: Muted; said on screen", "none:No sound output", "none:panicked at"]
 
 [[row]]
 id = "desktop-open-close-one-core-no-gpu"
 steps = "userland/desktop_proofs/boot/open-close.steps"
-machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
+machine = ["--smp", "1", "--mem", "least", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
 pass = ["line:[TERM-OPEN] Calculator opened", "line:[WIN-CLOSE] Calculator closed: pid ", "none:[APP-FAIL]", "none:panicked at"]
 
 [[row]]
 id = "city-run-one-core-no-gpu"
 steps = "userland/city_proofs/boot/city-run-one-core-no-gpu.steps"
-machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
+machine = ["--smp", "1", "--mem", "least", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
 pass = ["line:[LOG] [DISPLAY] on GOP framebuffer ", "line:[APP] City: first frame at", "line:[CITY-HEAP] minute 5 used_kb=", "line:[CITY-MOTION] off", "line:[WIN-CLOSE] City closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
 
 # The Browser on the same machine: a page and a picture too large for what
@@ -328,7 +329,7 @@ pass = ["line:[LOG] [DISPLAY] on GOP framebuffer ", "line:[APP] City: first fram
 [[row]]
 id = "browser-low-memory-one-core-no-gpu"
 steps = "userland/capsule_browser_proofs/boot/low-memory-one-core-no-gpu.steps"
-machine = ["--smp", "1", "--mem", "256M", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
+machine = ["--smp", "1", "--mem", "least", "--lane", "gpu=gop-only", "--lane", "iommu=intel", "--fetch-host", "--fresh"]
 pass = ["line:[BROWSER-MEM] page refused: needs ", "line:[BROWSER-MEM] image refused: needs ", "line:[BROWSER-MEM] page refused: needs 144.8 MB, ", "line:[WIN-CLOSE] Browser closed: pid ", "none:[APP-FAIL]", "none:[PANIC]", "none:panicked at"]
 
 [[row]]
@@ -391,13 +392,15 @@ alone = true
 pass = ["line:[ACPI] Lid: the firmware does not say whether it is open, so closing it may not lock or blank the screen", "line:[ACPI] prt \\_SB_.PRT9 slot=0 pin=0 gsi=16", "line:[ACPI] The PCI interrupt route at entry 1 of \\_SB_.PRT9's routing table (_PRT) was refused: its pin is past the fourth (INTD); the bridge's other routes are kept", "line:[ACPI] Battery: the firmware did not give the battery's charge (_BST)", "line:[ACPI] power battery=yes charge=unknown", "line: cut short at ", "line:ran without end while loading and was stopped; the others are loaded", "regex:_INI ran \\d+, failed [2-9]", "line:[CENSUS] taken", "line:[SETUP-WIZARD] capsule spawned", "none:no AML is served"]
 
 [[row]]
-# On one core and 256 MiB the kernel file alone is larger than the machine:
-# the loader says "Kernel not read" and stops once. The launcher's
+# On one core and less memory than the kernel file (--mem below-least: the
+# kernel file of the image, from the test-image stamp, rounded down to
+# 64 MiB, so it holds whatever size the kernel grows or shrinks to), the
+# file does not fit: the loader says "Kernel not read" and stops once. The launcher's
 # -no-reboot turns its restart into the end of the machine, so the loader's
 # first line is said once and no boot starts over.
 id = "acpi-small-refused"
 steps = "userland/capsule_acpi/test/acpi-small-refused.steps"
-machine = ["--smp", "1", "--mem", "256M"]
+machine = ["--smp", "1", "--mem", "below-least"]
 alone = true
 pass = ["line:[FATAL] kernel not read", "line:[BOOT] NONOS Bootloader", "most:1:[BOOT] NONOS Bootloader", "none:kernel not found", "none:[PANIC]"]
 

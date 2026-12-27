@@ -344,7 +344,7 @@
  {
   "name": "least-memory-not-the-stamp-one",
   "file": "tools/nonos_test_image/__init__.py",
-  "old": "            args[i + 1] = f\"{least}M\"",
+  "old": "            args[i + 1] = f\"{-(-least // MEM_STEP) * MEM_STEP}M\"",
   "new": "            args[i + 1] = \"256M\""
  },
  {
@@ -784,5 +784,41 @@
   "file": "tools/nonos_test_image/printed.py",
   "old": "        digits = re.match(r\"\\d+\", text[j:]) if whole else None",
   "new": "        digits = None"
+ },
+ {
+  "name": "least-not-rounded",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "            args[i + 1] = f\"{-(-least // MEM_STEP) * MEM_STEP}M\"",
+  "new": "            args[i + 1] = f\"{least}M\""
+ },
+ {
+  "name": "below-least-rounded-up",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "            below = kernel // MEM_STEP * MEM_STEP",
+  "new": "            below = -(-kernel // MEM_STEP) * MEM_STEP"
+ },
+ {
+  "name": "below-least-no-firmware-floor",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "            if below < FIRMWARE_MIB:",
+  "new": "            if False:"
+ },
+ {
+  "name": "stamp-no-kernel-size",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "\"kernel_mib\": kernel_mib(root)}",
+  "new": "\"kernel_mib\": 0}"
+ },
+ {
+  "name": "refused-row-fixed-memory",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "machine = [\"--smp\", \"1\", \"--mem\", \"below-least\"]",
+  "new": "machine = [\"--smp\", \"1\", \"--mem\", \"256M\"]"
+ },
+ {
+  "name": "one-core-row-fixed-memory",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "id = \"sleep-key-one-core-no-gpu\"\nsteps = \"userland/capsule_desktop_shell/test/sleep-key.steps\"\nmachine = [\"--smp\", \"1\", \"--mem\", \"least\"",
+  "new": "id = \"sleep-key-one-core-no-gpu\"\nsteps = \"userland/capsule_desktop_shell/test/sleep-key.steps\"\nmachine = [\"--smp\", \"1\", \"--mem\", \"256M\""
  }
 ]

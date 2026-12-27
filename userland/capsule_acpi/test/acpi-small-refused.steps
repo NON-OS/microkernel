@@ -1,7 +1,7 @@
 # acpi-small-refused: the one test image (make test-image) on a machine of
-# one core and 256 MiB (the row's machine), driven with tools/nonos-drive.
-# The kernel file alone is larger than the machine, so the loader cannot
-# read it: it says "Kernel not read" and stops, and the launcher's
+# one core and less memory than the kernel file (the row's machine, --mem
+# below-least), driven with tools/nonos-drive-rows. The kernel file alone is
+# larger than the machine, so the loader cannot read it: it says "Kernel not read" and stops, and the launcher's
 # -no-reboot ends the machine there, so the loader runs once and never
 # starts over. The ACPI service on the least memory the image boots in is
 # the row acpi-small. No steps type: the line comes before any screen.

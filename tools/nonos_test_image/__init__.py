@@ -71,18 +71,27 @@ def sha256(path):
     return h.hexdigest()
 
 
+def kernel_of(root):
+    """The kernel file of the image at `root`, as the loader reads it."""
+    from nonos_kernel_replay import esp
+    try:
+        return esp.kernel_of(Path(root) / IMAGE)
+    except esp.EspError as e:
+        raise StampError(f"{IMAGE}: no kernel to measure: {e}") from None
+
+
 def least_memory_mib(root):
     """The least memory, in MiB, the kernel of the image at `root` boots in:
     its kernel.bin, the segments the loader lays out of it, and the least
     heap the kernel carves at boot."""
     from nonos_dev_image import kernel_fit
-    from nonos_kernel_replay import esp
-    root = Path(root)
-    try:
-        kernel = esp.kernel_of(root / IMAGE)
-    except esp.EspError as e:
-        raise StampError(f"{IMAGE}: no kernel to measure: {e}") from None
-    return kernel_fit.least_memory(kernel, kernel_fit.boot_heap(root))
+    return kernel_fit.least_memory(kernel_of(root), kernel_fit.boot_heap(root))
+
+
+def kernel_mib(root):
+    """The kernel file of the image at `root`, in whole MiB, rounded down:
+    memory no larger than it cannot hold the file the loader reads."""
+    return len(kernel_of(root)) >> 20
 
 
 def stamp(root, rows, commit):
@@ -91,7 +100,7 @@ def stamp(root, rows, commit):
     return {"image": IMAGE, "sha256": sha256(root / IMAGE), "commit": commit,
             "args": build_args(rows), "features": features(rows),
             "drive": DRIVE if drive_needed(rows) else None,
-            "least_memory_mib": least_memory_mib(root)}
+            "least_memory_mib": least_memory_mib(root), "kernel_mib": kernel_mib(root)}
 
 
 def check(root, record):
@@ -117,17 +126,35 @@ def check(root, record):
     return img, None
 
 
-def machine_args(machine, least=None):
+# The step memory is given in, as QEMU's firmware lays it out in whole steps.
+MEM_STEP = 64
+# The least memory the firmware boots the loader in, below which no row can
+# reach the loader's own refusal.
+FIRMWARE_MIB = 128
+
+
+def machine_args(machine, least=None, kernel=None):
     """The nonos-qemu options of a boot of a row's `machine`: the sealed
     stick (BOOT) and a new TPM, so no row reads what an earlier boot left.
     A --mem of "least" is the least memory the stamp measured for the
-    image's kernel, `least` MiB."""
+    image's kernel, `least` MiB, rounded up to MEM_STEP; "below-least" is
+    the image's kernel file, `kernel` MiB, rounded down to MEM_STEP, so the
+    file the loader reads does not fit beside the firmware, whatever size
+    the kernel grows or shrinks to."""
     args = list(machine)
     for i in range(len(args) - 1):
         if args[i] == "--mem" and args[i + 1] == "least":
             if not isinstance(least, int) or least <= 0:
                 raise StampError(f"{STAMP} holds no least memory for --mem least; run make test-image")
-            args[i + 1] = f"{least}M"
+            args[i + 1] = f"{-(-least // MEM_STEP) * MEM_STEP}M"
+        elif args[i] == "--mem" and args[i + 1] == "below-least":
+            if not isinstance(kernel, int) or kernel <= 0:
+                raise StampError(f"{STAMP} holds no kernel size for --mem below-least; run make test-image")
+            below = kernel // MEM_STEP * MEM_STEP
+            if below < FIRMWARE_MIB:
+                raise StampError(f"the kernel file of {IMAGE} is {kernel} MiB: memory below it is too little "
+                                 f"for the firmware ({FIRMWARE_MIB} MiB) to reach the loader")
+            args[i + 1] = f"{below}M"
     return [*BOOT, *args] + ([] if "--fresh" in args else ["--fresh"])
 
 
