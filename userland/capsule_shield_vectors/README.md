@@ -25,7 +25,7 @@ shield_vectors -- nox_prover, vectors/ (transfer and withdraw, ETH and NOX)
 
 ## Source of the vectors
 
-The vectors are `spec/wallet-vectors-not-before` of the STARKs repository at the commit the flake pins, copied under `vectors/`; the production pool verifier accepts these four proofs [`userland/capsule_shield_vectors/src/vectors.rs:17-20`](src/vectors.rs#L17-L20 "//! The four pinned production wallet vectors"). The `shield-vectors-pin` flake check compares every file of the four with that spec byte for byte [`tools/nix/checks.nix:569-572`](../../tools/nix/checks.nix#L569-L572 "shield-vectors-pin = "). The seeds and entropy are public test inputs pinned in the STARKs spec, not keys of any wallet; an entropy file of the wrong length is refused [`userland/capsule_shield_vectors/src/vectors.rs:54-62`](src/vectors.rs#L54-L62 "pub fn entropy").
+The vectors are `spec/wallet-vectors-not-before` of the STARKs repository at the commit the flake pins, copied under `vectors/`; the production pool verifier accepts these four proofs [`userland/capsule_shield_vectors/src/vectors.rs:17-20`](src/vectors.rs#L17-L20 "//! The four pinned production wallet vectors"). The `shield-vectors-pin` flake check compares every file of the four with that spec byte for byte [`tools/nix/checks.nix:575-578`](../../tools/nix/checks.nix#L575-L578 "shield-vectors-pin = "). The seeds and entropy are public test inputs pinned in the STARKs spec, not keys of any wallet; an entropy file of the wrong length is refused [`userland/capsule_shield_vectors/src/vectors.rs:54-62`](src/vectors.rs#L54-L62 "pub fn entropy").
 
 ## What it checks, and what it prints
 
