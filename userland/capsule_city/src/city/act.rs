@@ -48,10 +48,11 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         }
         Action::Page(by) => app.hud.page = app.hud.page.wrapping_add(by),
         Action::NextAgent => {
-            let n = app.scene.figures.len();
+            let n = app.scene().figures.len();
             if n > 0 {
                 app.hud.picked = (app.hud.picked + 1) % n;
-                let f = app.scene.figures[app.hud.picked];
+                let picked = app.hud.picked;
+                let f = app.scene().figures[picked];
                 app.feet.beside(&f);
             }
         }

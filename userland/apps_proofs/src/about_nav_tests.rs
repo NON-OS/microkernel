@@ -29,9 +29,12 @@ use crate::about::ui::hover::on_pointer;
 use crate::about::ui::metrics::{frame, WIN_H, WIN_W};
 use crate::about::ui::nav_geom::rect;
 
-/// The window at the size it opens with, before anything was painted.
+/// The window at the size it opens with, before anything was painted, as
+/// the skeleton leaves it: built, then this boot read once the first frame
+/// is up (App::after_first_frame).
 pub(crate) fn window() -> State {
     let mut s = State::new();
+    s.sample();
     (s.fb_w, s.fb_h) = (WIN_W, WIN_H);
     s
 }
@@ -70,4 +73,18 @@ fn a_move_inside_an_entry_repaints_nothing_and_one_onto_the_next_repaints() {
         assert!(feed(&mut s, PointerAbs, points(i + 1)[0]) == Some(Repaint));
         assert_eq!(s.hover, Some(Target::Nav(SECTIONS[i + 1])));
     }
+}
+
+/// The window opens before this boot is read: the constructor asks no
+/// kernel, registry or attestation service, and the board says it is
+/// reading this boot; the first frame up, one sample fills it.
+#[test]
+fn the_window_opens_before_this_boot_is_read() {
+    use crate::about_data::admission::Admission;
+    let mut s = State::new();
+    assert!(s.proofs.board.is_none() && s.proofs.facts.is_none(), "nothing sampled to open");
+    assert_eq!((s.held, s.admission), (None, Admission::Unread));
+    s.sample();
+    assert!(s.proofs.board.is_some() && s.proofs.facts.is_some(), "sampled after the first frame");
+    assert_ne!(s.admission, Admission::Unread);
 }

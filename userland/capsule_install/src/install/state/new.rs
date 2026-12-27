@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The state an installer opens with: this boot's verdict and image, read
-//! once, whether it runs from an installed NØNOS, and no disk chosen yet.
+//! The state an installer opens with: nothing read, so its first frame never
+//! waits, then this boot's verdict and image, read once, and whether it runs
+//! from an installed NØNOS (`read_boot`), and no disk chosen yet.
 
 use alloc::vec::Vec;
 
@@ -28,35 +29,45 @@ use crate::install::source::{Boot, Image};
 
 impl State {
     pub fn new() -> Self {
-        let boot = Boot::read();
-        let (image, notice) = match Image::load() {
-            Ok(image) => (Some(image), None),
-            Err(why) => (None, Some(why)),
-        };
         State {
+            read: false,
             screen: Screen::Welcome,
             disks: Vec::new(),
             selected: 0,
             typed: Vec::new(),
-            image,
-            boot,
+            image: None,
+            boot: Boot::unread(),
             prepared: None,
             job: None,
             outcome: None,
-            notice,
+            notice: None,
             raid: false,
             incomplete: false,
             looked: None,
             keep: None,
             choice: Choice::Erase,
             removal: None,
-            installed: running_installed(),
+            installed: false,
             handover: None,
             owned: None,
             restart_refused: false,
             asking_off: false,
             off_refused: false,
         }
+    }
+
+    /// What the first frame is not drawn with, read once it is up: the
+    /// verdict of this boot and the TPM, the image copied whole into memory,
+    /// and whether this machine runs from an installed NØNOS, which asks the
+    /// block driver and can wait on it for a long time.
+    pub fn read_boot(&mut self) {
+        self.boot = Boot::read();
+        (self.image, self.notice) = match Image::load() {
+            Ok(image) => (Some(image), None),
+            Err(why) => (None, Some(why)),
+        };
+        self.installed = running_installed();
+        self.read = true;
     }
 
     pub fn selected_disk(&self) -> Option<&Disk> {

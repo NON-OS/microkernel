@@ -33,10 +33,12 @@ pub struct State {
     pub fb_h: u32,
     pub view_h: u32,
     pub content_h: u32,
-    /// What this boot proved. Sampled when the window opens and once a second
-    /// while it is on show, so painting it never waits on IPC or the TPM.
+    /// What this boot proved. Sampled once the first frame is up (`sample`)
+    /// and once a second while it is on show, so painting it never waits on
+    /// IPC or the TPM.
     pub proofs: Proofs,
-    // Process grants, admission and boot posture are sampled at open.
+    // Process grants and admission are sampled after the first frame, and the
+    // boot posture, one small read each, at open.
     pub held: Option<u64>,
     pub admission: Admission,
     pub dma_warning: Option<&'static [u8]>,
@@ -48,8 +50,6 @@ pub struct State {
 
 impl State {
     pub fn new() -> Self {
-        let mut proofs = Proofs::new();
-        proofs.refresh();
         State {
             section: Section::Proofs,
             scroll: 0,
@@ -57,15 +57,25 @@ impl State {
             fb_h: 0,
             view_h: 0,
             content_h: 0,
-            proofs,
-            held: own::held_mask(),
-            admission: own::admission(),
+            proofs: Proofs::new(),
+            held: None,
+            admission: Admission::Unread,
             dma_warning: own::dma_warning(),
             disk_warning: own::disk_warning(),
             pointer: Pointer::new(),
             hover: None,
         }
     }
+    /// What the first frame is not drawn with, read once it is up: what this
+    /// boot proved, which reads the process table and the registry, asks the
+    /// attestation service and hashes, and the grants and admission of this
+    /// window. Until then the board says it is reading this boot.
+    pub fn sample(&mut self) {
+        self.proofs.refresh();
+        self.held = own::held_mask();
+        self.admission = own::admission();
+    }
+
     pub fn record_extent(&mut self, view_h: u32, content_h: u32) {
         self.view_h = view_h;
         self.content_h = content_h;

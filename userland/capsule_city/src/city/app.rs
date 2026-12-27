@@ -59,7 +59,9 @@ pub struct CityApp {
     /// The user on foot in Street, and the street they walk, drawn in the
     /// the art of the terminal.
     pub(super) feet: Feet,
-    pub(super) scene: Scene,
+    /// The street drawn in its art, made after the first frame (`scene`):
+    /// decoding the art takes long, and the HUD opens on Work, not Street.
+    pub(super) scene: Option<Scene>,
     pub(super) clock: Clock,
     pub(super) last_look: Option<u64>,
     pub(super) now: u64,
@@ -98,7 +100,7 @@ impl CityApp {
             theme_said: None,
             looks: super::looks::Looks::default(),
             feet: Feet::new(),
-            scene: Scene::new(),
+            scene: None,
             clock,
             last_look: None,
             now: 0,
@@ -118,6 +120,14 @@ impl CityApp {
             None => {}
         }
         app
+    }
+}
+
+impl CityApp {
+    /// The street, its art decoded the first time it is asked for: once the
+    /// first frame is up (App::after_first_frame), or sooner if asked.
+    pub(super) fn scene(&mut self) -> &mut Scene {
+        self.scene.get_or_insert_with(Scene::new)
     }
 }
 

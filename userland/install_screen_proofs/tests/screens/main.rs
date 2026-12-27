@@ -32,6 +32,7 @@ mod golden;
 mod halve;
 mod machine;
 mod named;
+mod opening;
 mod own_name;
 mod plans;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]

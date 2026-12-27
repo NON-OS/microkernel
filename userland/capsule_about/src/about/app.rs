@@ -44,6 +44,10 @@ impl App for About {
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
         on_event(&mut self.state, event)
     }
+    fn after_first_frame(&mut self) -> bool {
+        self.state.sample();
+        true
+    }
     fn paint(&mut self, fb: &mut PaintBuffer) {
         frame(&mut self.state, fb);
     }

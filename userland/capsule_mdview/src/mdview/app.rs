@@ -37,6 +37,9 @@ pub struct MdView {
     /// was last drawn in, which is what the wheel measures its end against.
     scroll: u32,
     view_h: u32,
+    /// Whether the first frame is up: the page is read from the store only
+    /// after it (App::after_first_frame), so opening never waits on the vfs.
+    settled: bool,
 }
 
 impl MdView {
@@ -47,11 +50,12 @@ impl MdView {
             wrapped_width: 0,
             scroll: 0,
             view_h: 0,
+            settled: false,
         }
     }
 
     fn relayout(&mut self, width: u32) {
-        let reloaded = self.doc.ensure();
+        let reloaded = self.settled && self.doc.ensure();
         if self.doc.blocks.is_empty() || !(reloaded || self.wrapped_width != width) {
             return;
         }
@@ -80,6 +84,11 @@ impl App for MdView {
             return EventOutcome::Repaint;
         }
         on_event(event)
+    }
+
+    fn after_first_frame(&mut self) -> bool {
+        self.settled = true;
+        true
     }
 
     fn paint(&mut self, fb: &mut PaintBuffer) {

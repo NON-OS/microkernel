@@ -66,7 +66,7 @@ The wire rules for seals and forks are in sections 2 and 5 of [abi/event_log.md]
 ## Modes, looks and art directions
 
 - Modes: Work (the default: goal, five steps, agent cards, code, tests, reviewer), Watch, Command, Spectate and Street. [`userland/capsule_city/src/city/mode.rs:30`](../../../userland/capsule_city/src/city/mode.rs#L30 "Mode") [`userland/capsule_city/src/city/hud/state.rs:72`](../../../userland/capsule_city/src/city/hud/state.rs#L72 "Work")
-- Looks, stepped with D: ASCII (the first shown), neon megacity, model city, Blueprint. [`looks.rs:38`](../../../userland/capsule_city/src/city/looks.rs#L38 "next") [`userland/capsule_city/src/city/app.rs:95`](../../../userland/capsule_city/src/city/app.rs#L95 "Ascii")
+- Looks, stepped with D: ASCII (the first shown), neon megacity, model city, Blueprint. [`looks.rs:38`](../../../userland/capsule_city/src/city/looks.rs#L38 "next") [`userland/capsule_city/src/city/app.rs:97`](../../../userland/capsule_city/src/city/app.rs#L97 "Ascii")
 - Art directions, stepped with T: glacier (the default), neon-noir, phosphor, toolkit themes applied by the grade after the look and before the HUD. [`toolkit/src/design/city_theme.rs:109`](../../../userland/toolkit/src/design/city_theme.rs#L109 "CITY_THEMES") [`userland/capsule_city/src/city/grade.rs:82`](../../../userland/capsule_city/src/city/grade.rs#L82 "apply")
 - Z holds the decoration still in every mode, and a still city leaves no trail. [`city_proofs/tests/deco/still.rs:29`](../../../userland/city_proofs/tests/deco/still.rs#L29 "z_stills_the_decoration_in_every_mode")
 
@@ -74,7 +74,7 @@ Pictures of each direction in each look: [directions/](directions/README.md).
 
 ## Frame budget
 
-- The paint tick is 16 ms; the gate is 60 frames shown per second (D2). [`window.rs:37`](../../../userland/capsule_city/src/city/window.rs#L37 "tick_interval_ms")
+- The paint tick is 16 ms; the gate is 60 frames shown per second (D2). [`window.rs:38`](../../../userland/capsule_city/src/city/window.rs#L38 "tick_interval_ms")
 - The heap is capped at 128 MiB and maps 8 MiB first; caches are taken only while a quarter of the heap stays free, and a cache that does not fit is drawn the uncached way. [`main.rs:37`](../../../userland/capsule_city/src/main.rs#L37 "CITY_HEAP") [`budget.rs:26`](../../../userland/capsule_city/src/city/budget.rs#L26 "RESERVE_SHARE")
 - Frames are timed by the uptime clock around each paint, split into look, grade and the rest ([operations.md](operations.md)). [`frametime.rs:58`](../../../userland/capsule_city/src/city/frametime.rs#L58 "end")
 
