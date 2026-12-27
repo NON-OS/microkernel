@@ -46,9 +46,9 @@ Each step names the seal code that runs it; the dry run checks what that code ne
 4. **The image capability ceiling.** The ceiling in the trust set is the one the capsule catalogue
    regenerates byte for byte ([`ceiling.py`](../../tools/nonos_seal/ceiling.py "require")). The
    release signer writes the regenerated eight bytes into
-   `nonos-data/trust/policy/image_capability_ceiling.bin`;
-   `python3 scripts/check_image_ceiling.py --regen` names them and every capability that differs,
-   and writes nothing.
+   `nonos-data/trust/policy/image_capability_ceiling.bin` with
+   `python3 scripts/check_image_ceiling.py --write`; `--regen` names them and every capability
+   that differs, and writes nothing.
 5. **No private key in the checkout.** Git tracks no seed, PEM or key file and would pick up none
    ([`keys.py`](../../tools/nonos_seal/keys.py "guard")).
 6. **The configuration of every image.** `tools/nonos-preflight --profile P` passes. A capsule
