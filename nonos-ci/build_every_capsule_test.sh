@@ -52,8 +52,11 @@ cat > "${tmp}/nonos-ci/elf-machine.py" <<'L'
 import sys
 sys.exit(0 if open(sys.argv[2]).read().strip() == sys.argv[1] else 1)
 L
-cat > "${tmp}/bin/make" <<'L'
-#!/usr/bin/env bash
+# The stubs name this bash by its path: the sandbox of the flake check has no
+# /usr/bin/env, and a stub that cannot start reads as a capsule that does not
+# build.
+printf '#!%s\n' "${BASH}" | tee "${tmp}/bin/make" > "${tmp}/bin/nix"
+cat >> "${tmp}/bin/make" <<'L'
 elf="${*: -1}"
 # make -n of a prebuilt: e1's commands are the same for every target, e2's
 # name the target.
@@ -78,8 +81,7 @@ printf '[%s,%s]\n' '{"slug":"e1","dir":"userland/capsule_e1","bin":"e1","prebuil
     '{"slug":"e2","dir":"userland/capsule_e2","bin":"e2","prebuilt":"target/upstream-e2/bin/e2"}' \
     > "${tmp}/tools/nix/capsules.json"
 echo '[]' > "${tmp}/tools/nix/capsules-dev.json"
-cat > "${tmp}/bin/nix" <<L
-#!/usr/bin/env bash
+cat >> "${tmp}/bin/nix" <<L
 case "\$2" in
     .#capsule-e1) echo "${tmp}/store/e1" ;;
     .#capsule-e2) echo "${tmp}/store/e2" ;;
