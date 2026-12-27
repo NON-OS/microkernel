@@ -21,3 +21,21 @@ pub fn write_on_advance(
     }
     Some(set(port, layout))
 }
+
+/// The line Setup says when the keyboard step was confirmed and the chosen
+/// layout is not in the store, so the keys typed next still follow the
+/// layout the keyboard drivers had; None when it was written or nothing was
+/// confirmed.
+pub fn unsaved_line(
+    advancing: bool,
+    written: Option<Result<(), i32>>,
+) -> Option<alloc::string::String> {
+    let why = match (advancing, written) {
+        (false, _) | (true, Some(Ok(()))) => return None,
+        (true, None) => alloc::string::String::from("no settings store was found"),
+        (true, Some(Err(e))) => alloc::format!("the settings store refused it ({e})"),
+    };
+    Some(alloc::format!(
+        "[SETUP] keyboard layout not saved: {why}; keys follow the layout the keyboard drivers had\n"
+    ))
+}
