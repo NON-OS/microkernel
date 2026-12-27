@@ -1,0 +1,91 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The kept Alpine tree: what it must hold, how a package gets there, and
+how each is held to the kept signed index. No test here reaches the
+network. Run: python3 -m unittest discover -s tools/nonos_mirror_folder -t tools"""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from . import alpine, make, pins
+
+
+class Index:
+    def __init__(self, *names):
+        self.pkgs = [SimpleNamespace(name=n.rsplit("-", 2)[0], version="-".join(n.rsplit("-", 2)[1:])) for n in names]
+
+
+class Alpine(unittest.TestCase):
+    def test_every_package_an_image_names_is_wanted_once(self):
+        named = set()
+        for p in (pins.ROOT / pins.IMAGES).glob("*.json"):
+            named.update(json.loads(p.read_text())["packages"])
+        self.assertEqual(alpine.packages(), sorted(named))
+
+    def test_the_indexes_and_each_apk_are_kept_in_alpine_layout(self):
+        with tempfile.TemporaryDirectory() as d:
+            cache, out = Path(d) / "cache", Path(d) / "out"
+            (cache / "community").mkdir(parents=True)
+            (cache / "main").mkdir()
+            (cache / "main-APKINDEX.tar.gz").write_bytes(b"i")
+            (cache / "community" / "npm-1-r0.apk").write_bytes(b"a")
+            self.assertEqual(alpine.kept(cache, out, ["npm-1-r0", "zlib-2-r0"]), ["zlib-2-r0"])
+            top = out / "alpine" / "v3.20"
+            self.assertEqual((top / "community" / "x86_64" / "npm-1-r0.apk").read_bytes(), b"a")
+            self.assertEqual((top / "main" / "x86_64" / "APKINDEX.tar.gz").read_bytes(), b"i")
+
+    def test_only_what_the_cache_lacks_is_fetched_and_held_to_the_index(self):
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d)
+            (cache / "main").mkdir()
+            (cache / "main" / "musl-1-r0.apk").write_bytes(b"m")
+            got = []
+            gone = alpine.fill(cache, ["musl-1-r0", "npm-1-r0", "old-1-r0"], "https://m",
+                               lambda mirror, c: Index("musl-1-r0", "npm-1-r0"),
+                               lambda mirror, c, p: got.append(f"{p.name}-{p.version}"))
+            self.assertEqual(got, ["npm-1-r0"])
+            self.assertEqual(gone, ["old-1-r0"], "a version the index no longer has is named")
+            self.assertEqual(alpine.fill(cache, ["musl-1-r0"], "https://m", None, None), [], "nothing to fetch")
+
+    def test_each_kept_package_is_held_to_the_kept_signed_index(self):
+        def files(mirror, cache, p):
+            Path(cache).mkdir(parents=True, exist_ok=True)
+            (Path(cache) / f"{p.name}.apk").write_bytes(b"x")
+            if p.name == "bad":
+                raise ValueError("bad: 3 bytes where the signed index says 4")
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            ix = lambda mirror, cache: Index("ok-1-r0", "bad-1-r0")  # noqa: E731
+            said = alpine.problems(out, ["ok-1-r0", "bad-1-r0", "gone-1-r0"], ix, files)
+            self.assertEqual(said, [("bad-1-r0", "bad: 3 bytes where the signed index says 4"),
+                                    ("gone-1-r0", "not in the kept signed index")])
+
+            def unsigned(mirror, cache):
+                raise ValueError("not signed by a pinned key")
+            self.assertEqual(alpine.problems(out, ["ok-1-r0"], unsigned, files)[0][0], "APKINDEX")
+            self.assertFalse((out / "alpine" / ".check").exists(), "the check leaves nothing behind")
+
+    def test_an_image_is_built_from_the_kept_tree_when_asked(self):
+        cmd = make.image_command("nodejs", Path("o"), Path("c"), "file:///kept/alpine")
+        self.assertEqual(cmd[cmd.index("--mirror") + 1], "file:///kept/alpine")
+        self.assertNotIn("--mirror", make.image_command("nodejs", Path("o"), Path("c")))
+
+
+if __name__ == "__main__":
+    unittest.main()
