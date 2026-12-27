@@ -6395,6 +6395,16 @@ else
     fail_with "count-baselines: a count over its baseline passes, or the static checks no longer take the counts"
 fi
 unset counts_out
+# A change in a shared userland library rebuilds every capsule through one
+# stamp, read once by make rather than once per capsule
+# (nonos-ci/test_capsule_shared_stamp.py).
+if stamp_out="$(python3 -m unittest -q nonos-ci/test_capsule_shared_stamp.py 2>&1)"; then
+    note ok "every capsule rebuilds on a shared library change, through one stamp make reads once"
+else
+    printf '%s\n' "${stamp_out}" >&2
+    fail_with "nonos-mk/capsule.mk: a capsule is not rebuilt by a shared library change, or names its sources again"
+fi
+unset stamp_out
 
 echo
 echo "static-checks: the slowest checks (ms, verdict, check); all in ${static_times}"
