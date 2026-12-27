@@ -39,5 +39,14 @@
  {"name": "own-start-jump-undrawn", "file": "tools/nonos_scope/graph.py", "old": "        if e.src == e.dst:                                  # a block that jumps to its own start", "new": "        if False:", "by": "test_graph"},
  {"name": "kernel-call-named-gate", "file": "tools/nonos_scope/graph.py", "old": "                name = code.call_of(site.tag).call if site.tag is not None else \"mk_call ?\"", "new": "                name = \"mk_call\"", "by": "test_graph"},
  {"name": "cursor-block-unlit", "file": "tools/nonos_scope/graph.py", "old": "                parts = [(name, \"accent\" if here else \"white\"),", "new": "                parts = [(name, \"white\"),", "by": "test_graph"},
- {"name": "enter-not-a-step", "file": "tools/nonos_scope/graph.py", "old": "            self.listing.go(self.blocks[self.sel].first)", "new": "            self.listing.go(self.blocks[self.sel].first, remember=False)", "by": "test_graph"}
+ {"name": "enter-not-a-step", "file": "tools/nonos_scope/graph.py", "old": "            self.listing.go(self.blocks[self.sel].first)", "new": "            self.listing.go(self.blocks[self.sel].first, remember=False)", "by": "test_graph"},
+ {"name": "menu-names-not-white", "file": "tools/nonos_scope/look.py", "old": "MENU = {\"paper\": \"white\",", "new": "MENU = {\"paper\": \"text\",", "by": "test_pages"},
+ {"name": "menu-band-not-cursor", "file": "tools/nonos_scope/look.py", "old": "MENU_TONES = {\"band\": \"cursor\",", "new": "MENU_TONES = {\"band\": \"bar\",", "by": "test_pages"},
+ {"name": "old-head-kept", "file": "tools/nonos_scope/pages.py", "old": "    cv.blank(0, 0 if g.small else 2, cv.w, 1)", "new": "    pass", "by": "test_pages"},
+ {"name": "old-keys-kept", "file": "tools/nonos_scope/pages.py", "old": "    if not menu.asking:\n        cv.blank(0, g.keys, cv.w, 1)", "new": "    if False:\n        cv.blank(0, g.keys, cv.w, 1)", "by": "test_pages"},
+ {"name": "page-position-off", "file": "tools/nonos_scope/pages.py", "old": "f\"{menu.row(menu.listing, rows) + 1}/{rows}\"", "new": "f\"{menu.row(menu.listing, rows)}/{rows}\"", "by": "test_pages"},
+ {"name": "menu-loses-change", "file": "tools/nonos_scope/app.py", "old": "            elif self.unsaved:\n                self.say(\"unsaved  :w  :q!\", True)", "new": "            elif False:\n                self.say(\"unsaved  :w  :q!\", True)", "by": "test_pages"},
+ {"name": "make-any-target", "file": "tools/nonos_scope/app.py", "old": "            if word == \"make\" and rest not in TARGETS:", "new": "            if False:", "by": "test_pages"},
+ {"name": "build-before-rules", "file": "tools/nonos_scope/pages.py", "old": "    while menu.refusals() is None and time.time() < limit:", "new": "    while False:", "by": "test_pages"},
+ {"name": "build-acts-unasked", "file": "tools/nonos_scope/pages.py", "old": "    if menu.action:\n        act(menu, terminal)", "new": "    if True:\n        act(menu, terminal)", "by": "test_pages"}
 ]

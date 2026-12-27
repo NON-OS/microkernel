@@ -198,7 +198,13 @@ class Scope:
                 self.say(f"no goal {rest}", True)
             else:
                 self.name, self.choice = rest, c
-        elif word == "menu":
-            self.opened = ("menu", "")
+        elif word in ("menu", "make"):
+            from .pages import TARGETS
+            if word == "make" and rest not in TARGETS:
+                self.say(f"make {' '.join(TARGETS)}", True)
+            elif self.unsaved:
+                self.say("unsaved  :w  :q!", True)
+            else:
+                self.opened = ("menu", rest if word == "make" else "")
         elif word:
             self.say(f"no :{word}", True)

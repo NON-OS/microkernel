@@ -166,16 +166,19 @@ def main(argv=None):
 
 
 def full_screen(tree, app=None):
-    """The screen until it is left; :menu opens the menu of make after it."""
+    """The screen until it is left; :menu opens the pages of the menu, and leaving them comes back."""
     from nonos_menu.theme import ascii_only
     from .loop import Screen, run
     from nonos_config import store
+    from . import pages
     app = app or Scope(tree)
     with Screen() as terminal:
-        opened = run(app, terminal, ascii_only(os.environ))
-    if opened and opened[0] == "menu":
-        from nonos_menu.__main__ import full_screen as menu
-        return menu()
+        while True:
+            opened = run(app, terminal, ascii_only(os.environ))
+            if not opened or opened[0] != "menu":
+                break
+            app.opened = None
+            pages.run(app, terminal, ascii_only(os.environ), opened[1])
     shown = store.shown(str(tree.root), app.path or store.saved(str(tree.root)))
     print(f"{shown} was written." if app.written else f"{shown} was not changed.")
     return 0

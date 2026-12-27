@@ -13,7 +13,11 @@ from . import look, screens
 class Screen(Terminal):
     """The menu's terminal; its rows are painted by look, and no picture is sent."""
 
+    overlay = None                      # what the pages of the menu draw over theirs
+
     def draw(self, canvas):
+        if self.overlay is not None:
+            self.overlay(canvas)
         colours = {24: 2 ** 24}.get(self.theme.colours, self.theme.colours)
         lines = look.rows(canvas, colours)
         out = []
