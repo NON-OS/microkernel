@@ -547,11 +547,23 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/lt/libcxx-test $out/bin/libcxx-test";
   };
 
-  # Zig 0.17.1 for x86_64-linux, the release tools/nonos_zig/pins.py pins and checks.
-  zigTarball = pkgs.fetchurl {
-    url = "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz";
-    sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a";
+  # Zig 0.17.1, the release tools/nonos_zig/pins.py pins for each build
+  # machine and checks. The one this machine runs is taken; both emit the
+  # same machine code for NONOS. A machine with neither takes the x86_64-linux
+  # one, and the build refuses it by name.
+  zigReleases = {
+    x86_64-linux = pkgs.fetchurl {
+      url = "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz";
+      sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a";
+    };
+    aarch64-macos = pkgs.fetchurl {
+      url = "https://ziglang.org/download/0.17.1/zig-aarch64-macos-0.17.1.tar.xz";
+      sha256 = "75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d";
+    };
   };
+  zigHost =
+    if pkgs.stdenv.hostPlatform.isDarwin && pkgs.stdenv.hostPlatform.isAarch64 then "aarch64-macos" else "x86_64-linux";
+  zigTarball = zigReleases.${zigHost};
 
   # Zig std checks over the NONOS C library (userland/capsule_zig_test): the C
   # library, the Zig toolchain on it, then the program through nonos-zig.
@@ -565,7 +577,7 @@ let
     buildPhase = ''
       export HOME=$TMPDIR
       MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
-      mkdir -p $TMPDIR/dl && ln -s ${zigTarball} $TMPDIR/dl/zig-x86_64-linux-0.17.1.tar.xz
+      mkdir -p $TMPDIR/dl && ln -s ${zigTarball} $TMPDIR/dl/zig-${zigHost}-0.17.1.tar.xz
       NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl bash userland/nonos_zig/build.sh $TMPDIR/zig
       $TMPDIR/zig/nonos-zig userland/capsule_zig_test/src/zig_test.zig -o $TMPDIR/zig-test
     '';
@@ -591,7 +603,7 @@ let
       export HOME=$TMPDIR
       MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
       mkdir -p $TMPDIR/dl
-      ln -s ${zigTarball} $TMPDIR/dl/zig-x86_64-linux-0.17.1.tar.xz
+      ln -s ${zigTarball} $TMPDIR/dl/zig-${zigHost}-0.17.1.tar.xz
       ln -s ${zigSrcTarball} $TMPDIR/dl/zig-0.17.1.tar.xz
       NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl bash userland/nonos_zig/std/build.sh $TMPDIR/std nonos
     '';
