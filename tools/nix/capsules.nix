@@ -242,6 +242,11 @@ let
           export NONOS_DEB_SUITE=kali-rolling
           export NONOS_DEB_COMPONENTS=main''}
         ''}
+        ${lib.optionalString (e.slug == "linux_box") ''
+          # The box is the personality's own tree and binds the same vendor
+          # programs (userland/linux_userland/Policies.mk).
+          export NONOS_LINUX_USERLAND=${linuxUserland}
+        ''}
         ${lib.optionalString (e.slug == "shield" || e.slug == "shield-vectors") ''
           # The periodic cache the prover proves from, embedded in the capsule.
           export NONOS_PERIODIC_CACHE=${periodic}/periodic.top
