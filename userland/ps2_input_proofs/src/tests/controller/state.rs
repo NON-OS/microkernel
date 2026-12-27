@@ -42,6 +42,9 @@ pub struct Controller {
     /// A controller that leaves its translation off whatever bit 6 says,
     /// handing on the keyboard's set 2 bytes as they come.
     pub never_translates: bool,
+    /// Status reads before the controller answers a read of its
+    /// configuration byte: an embedded controller still busy after reset.
+    pub config_late: u32,
     pub keyboard: Keyboard,
     pub mouse: Mouse,
     pub(super) pending: Pending,
@@ -59,6 +62,7 @@ impl Controller {
             writes: Vec::new(),
             input_stuck: false,
             never_translates: false,
+            config_late: 0,
             keyboard,
             mouse,
             pending: Pending::Nothing,

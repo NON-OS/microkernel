@@ -35,7 +35,8 @@ pub fn keyboard_config(cfg: u8) -> u8 {
 /// Read, fix and write back the configuration byte. The keyboard port is
 /// disabled first so a keystroke cannot land in the output buffer between
 /// the read command and its reply and be taken for the configuration.
-/// A controller that does not answer the read is left as it is.
+/// A controller that does not answer the read, waited for as long as a busy
+/// one takes (`CONFIG_TIMEOUT_MS`), is left as it is.
 pub(super) fn configure(grant_id: u64) -> Result<(), &'static str> {
     cmd(grant_id, CTL_DISABLE_KBD)?;
     flush_output(grant_id);

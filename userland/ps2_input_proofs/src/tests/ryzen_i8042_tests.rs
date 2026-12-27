@@ -34,6 +34,7 @@ use nonos_libc::{present, take_events, InputEvent, INPUT_KIND_KEY_DOWN};
 use super::controller::{Keyboard, MouseKind, CONFIG_KBD_DISABLE};
 use super::serving::A_MAKE;
 use super::shared::{machine, Handle, AUX, KBD};
+use crate::constants::{CONFIG_IRQ1, CONFIG_XLATE};
 use crate::server::context::Context;
 use crate::server::pump::pump;
 use crate::setup::run;
@@ -41,6 +42,9 @@ use crate::setup::run;
 /// The controller's own tests: its self test and the keyboard port test.
 const CTL_SELF_TEST: u8 = 0xAA;
 const CTL_KBD_TEST: u8 = 0xAB;
+/// Status reads before a busy controller answers a read of its
+/// configuration, past the half second a reply is otherwise waited for.
+const LATE: u32 = 700;
 
 /// Bring the machine up as the driver does, run the serve loop a while for
 /// anything left behind, then press A; what each step posted.
@@ -66,6 +70,18 @@ fn a_keyboard_firmware_names_by_a_vendor_id_is_found_by_its_ports() {
     let (_ctx, stray, typed) = brought_up_and_typed(&ctl);
     assert!(stray.is_empty(), "{stray:?}");
     assert!(just_a(&typed), "{typed:?}");
+}
+
+#[test]
+fn a_controller_that_answers_late_after_reset_leaves_no_byte_behind() {
+    let (ctl, _port) = machine(Keyboard::MF2, MouseKind::Present { wheel: false });
+    ctl.borrow_mut().config_late = LATE;
+    let (ctx, stray, typed) = brought_up_and_typed(&ctl);
+    let config = ctl.borrow().config;
+    assert_eq!(config & (CONFIG_IRQ1 | CONFIG_XLATE), CONFIG_IRQ1 | CONFIG_XLATE, "{config:#x}");
+    assert!(ctx.driver.mouse_enabled, "the late byte cost the pointer");
+    assert!(stray.is_empty(), "a late byte was posted as a key: {stray:?}");
+    assert!(just_a(&typed), "A typed as another key: {typed:?}");
 }
 
 #[test]

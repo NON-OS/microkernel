@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use crate::init::read_port::{read_port, read_routed};
-use crate::init::wait::{WaitError, REPLY_TIMEOUT_MS};
+use crate::init::wait::{WaitError, CONFIG_TIMEOUT_MS, REPLY_TIMEOUT_MS};
 
 /// The mouse's reply, from the aux port only (`read_port` says why); a
 /// keyboard byte that lands first goes to `keys`.
@@ -25,7 +25,7 @@ pub(super) fn read_data(grant_id: u64, keys: &mut dyn FnMut(u8)) -> Result<u8, &
 /// The controller's reply to a command (the configuration byte), which
 /// arrives as keyboard-side data.
 pub(super) fn read_config(grant_id: u64) -> Result<u8, &'static str> {
-    reply(read_port(grant_id, false, REPLY_TIMEOUT_MS))
+    reply(read_port(grant_id, false, CONFIG_TIMEOUT_MS))
 }
 
 fn reply(read: Result<Option<u8>, WaitError>) -> Result<u8, &'static str> {

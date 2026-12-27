@@ -27,7 +27,11 @@ impl Controller {
         self.pending = Pending::Nothing;
         match cmd {
             CTL_READ_CONFIG => {
-                self.output.push_back((self.config, self.keyboard.ctr_aux_tag && self.aux_clock))
+                let aux = self.keyboard.ctr_aux_tag && self.aux_clock;
+                match self.config_late {
+                    0 => self.output.push_back((self.config, aux)),
+                    late => self.delayed.push((late, self.config, aux)),
+                }
             }
             CTL_WRITE_CONFIG => self.pending = Pending::ConfigWrite,
             CTL_ENABLE_AUX => {

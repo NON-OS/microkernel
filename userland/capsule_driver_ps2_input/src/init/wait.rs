@@ -36,6 +36,11 @@ pub const REPLY_TIMEOUT_MS: u64 = 500;
 /// A keyboard finishes its self test after a reset. Real keyboards take
 /// 300 to 500 ms; Linux allows a slow one far longer.
 pub const BAT_TIMEOUT_MS: u64 = 2_000;
+/// How long the controller's own answer, its configuration byte, is waited
+/// for. An i8042 always answers the read; an embedded controller still busy
+/// after a reset answers it late, and a late byte left behind would be taken
+/// for the next reply or for a key.
+pub const CONFIG_TIMEOUT_MS: u64 = 2_500;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum WaitError {
