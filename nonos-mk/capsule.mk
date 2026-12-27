@@ -193,9 +193,16 @@ nonos-mk-features-force:
 # every capsule by cargo, so a change in any must rebuild it; the src glob
 # above cannot say so, so the union of their sources is a prerequisite of
 # every capsule ELF below. Over-declaring only forces a harmless rebuild;
-# missing one ships a stale binary, the trap this prevents.
+# missing one ships a stale binary, the trap this prevents. The union is
+# tens of thousands of files, so it is the prerequisite of one stamp and the
+# stamp that of each capsule: named on every capsule, it was millions of
+# prerequisites for make to read each time it parsed the lanes.
 ifndef NONOS_CAPSULE_SHARED_SRCS
 NONOS_CAPSULE_SHARED_SRCS := $(shell find $(patsubst %/lib.rs,%,$(wildcard userland/*/src/lib.rs)) -type f -name '*.rs' 2>/dev/null | sort)
+NONOS_CAPSULE_SHARED_STAMP := $(or $(TARGET_DIR),target)/.nonos-capsule-shared-srcs.stamp
+$(NONOS_CAPSULE_SHARED_STAMP): $(NONOS_CAPSULE_SHARED_SRCS)
+	@mkdir -p $(@D)
+	@touch $@
 endif
 
 # Track every capsule that included this macro, for the root Makefile to
@@ -230,7 +237,7 @@ $$($(1)_BIN): $$($(1)_PREBUILT_BIN) $$($(1)_CAPSULE_MK)
 else
 $$($(1)_BIN): $$(USERLAND_LIBC) $$($(1)_CAPSULE_MK) \
                $$($(1)_CARGO_TOML) $$($(1)_CARGO_LOCK) $$($(1)_SOURCES) \
-               $$(NONOS_CAPSULE_SHARED_SRCS) $$($(1)_EXTRA_DEPS) \
+               $$(NONOS_CAPSULE_SHARED_STAMP) $$($(1)_EXTRA_DEPS) \
                $$(if $$($(1)_NEEDS_RT),$$(NONOS_RT_OBJ) $$(NONOS_STD_PAL_STAMP),) \
                $$($(1)_FEATURES_STAMP) | $$($(1)_EXTRA_ORDER_DEPS)
 	@echo "Building $$($(1)_BIN_NAME) capsule..."
