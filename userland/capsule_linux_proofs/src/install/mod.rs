@@ -79,6 +79,13 @@ mod place_links_more_tests;
 #[cfg(test)]
 mod place_links_tests;
 
+/* Where an image install takes its chunks from: kept ones first, a mirror
+ * only for what is missing. */
+#[path = "../../../capsule_linux/src/linux/install/image/local.rs"]
+pub mod image_local;
+#[cfg(test)]
+mod image_local_tests;
+
 mod escrow_files;
 #[cfg(test)]
 pub mod image_list;

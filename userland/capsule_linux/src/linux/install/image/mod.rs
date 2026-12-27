@@ -12,6 +12,7 @@ mod evict;
 mod fast;
 mod fetch;
 mod fetch_all;
+pub(super) mod local;
 mod member;
 pub(super) mod named;
 mod open;
