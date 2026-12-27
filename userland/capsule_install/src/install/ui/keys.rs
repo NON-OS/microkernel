@@ -76,7 +76,7 @@ pub fn keys(state: &State) -> (Vec<Key<'static>>, &'static str) {
         Screen::Owner => keys.extend([("Y", "Take ownership"), ("N", "Leave the TPM as it is")]),
         Screen::Done => {
             keys.push(("Enter", "Restart now"));
-            keys.extend((!active()).then_some(leave));
+            keys.extend((!active() || state.restart_refused).then_some(leave));
         }
         Screen::Failed => keys.extend([("Enter", "Choose a disk"), leave]),
     }

@@ -31,14 +31,17 @@ use crate::install::survey::look;
 pub fn on_after_key(state: &mut State, code: u32) -> EventOutcome {
     match state.screen {
         Screen::Done => match code {
-            /* Full screen, nothing runs after this but the new disk. */
-            KEY_ESC if active() => EventOutcome::Idle,
+            /* Full screen, nothing runs after this but the new disk, until a
+             * restart was refused: then leaving is the way on. */
+            KEY_ESC if active() && !state.restart_refused => EventOutcome::Idle,
             KEY_ESC => EventOutcome::Close,
             KEY_ENTER => {
                 // A restart that runs never returns: anything back is a refusal.
                 let rc = power_restart();
-                state.notice =
-                    Some(alloc::format!("restart refused ({rc}); restart from the power button"));
+                state.notice = Some(alloc::format!(
+                    "restart refused ({rc}); Esc leaves, and the desktop can power off"
+                ));
+                state.restart_refused = true;
                 EventOutcome::Repaint
             }
             _ => EventOutcome::Idle,
