@@ -448,7 +448,7 @@ pass = ["line:[LOG] [ACPI] power battery=no"]
 [[row]]
 id = "linux-xattr"
 steps = "userland/capsule_linux/test/xattr.steps"
-pass = ["regex:\\[LINUX\\] process [0-9]+ exited, status 41\\n", "regex:\\[LINUX\\] process [0-9]+ exited, status 42\\n"]
+pass = ["regex:\\[BOX\\] v=2 preset=offline policy=[0-9a-f]{64} refused=0 .* exit=41 source=capsule_linux", "regex:\\[BOX\\] v=2 preset=offline policy=[0-9a-f]{64} refused=0 .* exit=42 source=capsule_linux", "none:[BOX-MISSING]"]
 
 [[row]]
 # Lock the screen and wake it: the Terminal keeps focus and takes keys after

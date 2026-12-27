@@ -5,9 +5,14 @@
 # are the steps of userland/nonos_musl/test/libc-test.steps, with the same
 # throwaway passphrase that only this disposable image ever sees. Two runs
 # of python3 in the personality follow, each saying how it went by its exit
-# status, which the personality writes to serial.log as
-# `[LINUX] process N exited, status C`
-# (userland/capsule_linux/src/linux/serve/family_reap_end.rs):
+# status. A run the Terminal starts is private, so nothing it or the
+# personality says reaches serial.log (src/syscall/microkernel/debug.rs);
+# each runs in an offline box (linux --box offline), whose report the
+# Terminal writes there as one [BOX] line with the box's refusals and the
+# exit status, `refused=0 ... exit=C source=capsule_linux`
+# (userland/capsule_terminal/src/jobs/box_draw.rs). The offline box lets a
+# run write its own /tmp, which is all the two need, and refuses no call a
+# run outside a box may make (userland/capsule_linux/src/linux/app/calls.rs):
 #   - setxattr with XATTR_CREATE and XATTR_REPLACE together exits 41 when
 #     it is refused with EINVAL (22), 2 on another errno, 1 when it is taken;
 #   - a file's attribute set, then the directory above it renamed, exits 42
@@ -67,11 +72,11 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 wait:5
-type:linux python3 -c "import os, sys; f = '/tmp/b02x'; open(f, 'w').close(); n = 'user.a'; exec('try:\n os.setxattr(f, n, bytes(1), 3)\nexcept OSError as e:\n sys.exit(41 if e.errno == 22 else 2)\nsys.exit(1)')"
+type:linux --box offline python3 -c "import os, sys; f = '/tmp/b02x'; open(f, 'w').close(); n = 'user.a'; exec('try:\n os.setxattr(f, n, bytes(1), 3)\nexcept OSError as e:\n sys.exit(41 if e.errno == 22 else 2)\nsys.exit(1)')"
 key:ret
-wait:30
+until: exit=41 source=capsule_linux:120
 shot:xattr-both-flags
-type:linux python3 -c "import os, sys; os.makedirs('/tmp/b02d/sub', exist_ok=True); open('/tmp/b02d/sub/f', 'w').close(); os.setxattr('/tmp/b02d/sub/f', 'user.k', b'kept'); os.rename('/tmp/b02d', '/tmp/b02e'); sys.exit(42 if os.getxattr('/tmp/b02e/sub/f', 'user.k') == b'kept' else 3)"
+type:linux --box offline python3 -c "import os, sys; os.makedirs('/tmp/b02d/sub', exist_ok=True); open('/tmp/b02d/sub/f', 'w').close(); os.setxattr('/tmp/b02d/sub/f', 'user.k', b'kept'); os.rename('/tmp/b02d', '/tmp/b02e'); sys.exit(42 if os.getxattr('/tmp/b02e/sub/f', 'user.k') == b'kept' else 3)"
 key:ret
-wait:30
+until: exit=42 source=capsule_linux:120
 shot:xattr-rename
