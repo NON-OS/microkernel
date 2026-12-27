@@ -24,6 +24,12 @@ NIX = '''  staticChecks = {
     static-b = static "b" (scripts [
       "one.py ${toString slugs}"
     ]);
+    static-d = static "d" ("export PATH=${lib.getBin pkgs.openssl}/bin:$PATH\\n" + scripts [
+      "one.py"
+    ]);
+    static-e = static "e" ("cd elsewhere\\n" + scripts [
+      "one.py"
+    ]);
   };
 '''
 
@@ -33,14 +39,19 @@ class Listed(unittest.TestCase):
         self.assertEqual(fs.listed(NIX, "static-a"),
                          ["one.py --self-test", "one.py", "two.py 'a b'", "three.py"])
 
+    def test_a_list_behind_its_path_is_read(self):
+        self.assertEqual(fs.listed(NIX, "static-d"), ["one.py"])
+
     def test_a_list_it_cannot_run_or_find_is_refused(self):
-        for name in ("static-b", "static-c"):
+        for name in ("static-b", "static-c", "static-e"):
             with self.assertRaises(SystemExit):
                 fs.listed(NIX, name)
 
     def test_the_tree_has_the_list_the_gate_runs(self):
         with open(os.path.join(fs.ROOT, fs.CHECKS)) as f:
-            self.assertGreater(len(fs.listed(f.read(), "static-abi")), 50)
+            text = f.read()
+        for name in ("static-abi", "static-hygiene"):
+            self.assertGreater(len(fs.listed(text, name)), 50)
         with open(os.path.join(HERE, "local-checks.sh")) as f:
             self.assertIn("python3 nonos-ci/flake_scripts.py static-abi\n", f.read())
 
