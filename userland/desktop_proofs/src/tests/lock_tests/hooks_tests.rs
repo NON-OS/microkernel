@@ -40,7 +40,7 @@ const START: &str = include_str!("../../../../capsule_desktop_shell/src/server/l
 
 #[test]
 fn the_lock_takes_input_before_anything_else() {
-    let lock = FRAME.find("crate::server::lock::filter(ctx, kind, buf)").unwrap();
+    let lock = FRAME.find("crate::server::lock::filter(ctx, by, kind, buf)").unwrap();
     let attention = FRAME.find("handlers::attention::filter").unwrap();
     let keys = FRAME.find("super::key::key(").unwrap();
     assert!(lock < attention && lock < keys);
@@ -105,9 +105,30 @@ fn super_l_locks_and_nothing_locks_without_a_passphrase() {
 }
 
 #[test]
-fn only_the_power_key_and_chords_are_dropped_while_locked() {
-    assert!(CHECK.contains("Some(SystemKey::Power) => return,"));
-    assert!(CHECK.contains("flags & (MOD_CTRL | MOD_ALT | MOD_META) != 0"));
+fn the_power_key_asks_over_the_lock_and_chords_are_dropped() {
+    use crate::shell_lock::route::{route, Locked, Seen};
+    let key = |power, system, chord| Seen::Key { power, system, chord };
+    assert_eq!(route(key(true, true, false), false), Locked::AskPowerOff);
+    assert_eq!(route(key(false, true, false), false), Locked::SystemKey);
+    assert_eq!(route(key(false, false, true), false), Locked::Drop);
+    assert_eq!(route(key(false, false, false), false), Locked::Field);
+    assert_eq!(route(Seen::Press, false), Locked::Drop, "a press reaches nothing behind");
+    assert_eq!(route(Seen::Other, false), Locked::Drop);
+    // While the question is up, its keys and presses are its own, the field none.
+    for seen in [key(false, false, false), key(true, true, false), Seen::Press] {
+        assert_eq!(route(seen, true), Locked::Prompt, "{seen:?}");
+    }
+    assert_eq!(route(Seen::Other, true), Locked::Drop);
+    assert!(CHECK.contains("power: system_key(code) == Some(SystemKey::Power),"));
+    assert!(CHECK.contains("chord: flags & (MOD_CTRL | MOD_ALT | MOD_META) != 0,"));
+    assert!(CHECK.contains("match route(seen, ctx.trusted.power_off.showing()) {"));
+    assert!(CHECK.contains("crate::server::handlers::power_off::ask(ctx);"));
+    assert!(CHECK.contains("crate::server::handlers::power_off::click(ctx, by, x, y);"));
+    // Drawn over the lock, and the pointer drawn over it.
+    assert!(CHROME.contains(
+        "if super::lock::paint_screen(ctx) {\n        // The power-off question, asked by the Power key, over the lock.\n        super::prompts::paint(ctx, |p| p == Prompt::PowerOff);\n        return;"
+    ));
+    assert!(LOCK.contains("if ctx.trusted.power_off.showing() {\n        at.extend(crate::render::prompts::panel(ctx));"));
 }
 
 #[test]
@@ -134,7 +155,7 @@ fn auto_lock_locks_only_with_a_passphrase_and_says_nothing_without() {
     assert!(body.contains("if ctx.lock.offered() && !ctx.lock.screen.covers() {"));
     assert!(!body.contains("toasts"), "nothing said to an empty room");
     let notice = FRAME.find("router_notice::is_idle_lock(buf)").unwrap();
-    let lock = FRAME.find("crate::server::lock::filter(ctx, kind, buf)").unwrap();
+    let lock = FRAME.find("crate::server::lock::filter(ctx, by, kind, buf)").unwrap();
     assert!(notice < lock, "an auto-lock notice is no key for the field");
 }
 

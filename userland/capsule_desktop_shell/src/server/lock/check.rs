@@ -16,16 +16,20 @@
 
 //! Input while the lock screen or a passphrase prompt is up: all of it is
 //! the lock's. On the lock screen a key edits the field and Enter sends it
-//! to the keyring; the volume, brightness and lid keys still work, and
-//! nothing else (no chord, no power prompt, no menu) does. What the router
+//! to the keyring; the volume, brightness and lid keys still work, the
+//! Power key puts the power-off question up over the lock, and while it is
+//! up every key and press is its own (state/lock/route.rs). Nothing else
+//! (no chord, no menu) does. What the router
 //! sent while locked and is read after the unlock is the lock's too, and is
 //! dropped (state/lock/released.rs).
 
-use nonos_libc::{mk_uptime_ms, INPUT_KIND_KEY_DOWN};
+use nonos_libc::{mk_uptime_ms, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_KEY_DOWN, INPUT_KIND_TOUCH};
 use nonos_lock::wire::{answer, Answer};
 
-use crate::protocol::{read_u16, read_u32};
+use crate::protocol::{read_i32, read_u16, read_u32};
+use crate::state::input_source_rule::Routed;
 use crate::state::lock::released::{is_locks, posted_ns, released_at};
+use crate::state::lock::route::{route, Locked, Seen};
 use crate::state::lock::{Checked, Known};
 use crate::state::system_key::{system_key, SystemKey};
 use crate::state::Context;
@@ -36,9 +40,9 @@ const MOD_META: u16 = 1 << 3;
 
 /// Some(true) when the lock took the frame: it is up and every input is
 /// its own. None when neither the lock screen nor a prompt is up.
-pub fn filter(ctx: &mut Context, kind: u16, buf: &[u8]) -> Option<bool> {
+pub fn filter(ctx: &mut Context, by: Routed, kind: u16, buf: &[u8]) -> Option<bool> {
     if ctx.lock.screen.covers() {
-        locked(ctx, kind, buf);
+        locked(ctx, by, kind, buf);
         return Some(true);
     }
     if ctx.lock.choose.is_some() {
@@ -51,23 +55,54 @@ pub fn filter(ctx: &mut Context, kind: u16, buf: &[u8]) -> Option<bool> {
     None
 }
 
-fn locked(ctx: &mut Context, kind: u16, buf: &[u8]) {
-    if kind != INPUT_KIND_KEY_DOWN {
-        return;
-    }
+fn locked(ctx: &mut Context, by: Routed, kind: u16, buf: &[u8]) {
     let code = read_u32(buf, 12).unwrap_or(0);
     let flags = read_u16(buf, 10).unwrap_or(0);
-    match system_key(code) {
-        Some(SystemKey::Power) => return,
-        Some(_) => {
-            crate::server::handlers::system_keys::key(ctx, code);
-            return;
+    let seen = match kind {
+        INPUT_KIND_KEY_DOWN => Seen::Key {
+            power: system_key(code) == Some(SystemKey::Power),
+            system: system_key(code).is_some(),
+            chord: flags & (MOD_CTRL | MOD_ALT | MOD_META) != 0,
+        },
+        INPUT_KIND_BUTTON_DOWN | INPUT_KIND_TOUCH => Seen::Press,
+        _ => Seen::Other,
+    };
+    match route(seen, ctx.trusted.power_off.showing()) {
+        Locked::Prompt => prompt(ctx, by, kind, code, buf),
+        Locked::AskPowerOff => {
+            crate::server::handlers::power_off::ask(ctx);
+            told(ctx);
         }
-        None => {}
+        Locked::SystemKey => {
+            crate::server::handlers::system_keys::key(ctx, code);
+        }
+        Locked::Field => field(ctx, code),
+        Locked::Drop => {}
     }
-    if flags & (MOD_CTRL | MOD_ALT | MOD_META) != 0 {
-        return;
+}
+
+/// A key or press for the power-off question over the lock: its buttons
+/// answer as they do over the desktop. Cancel leaves the lock as it was.
+fn prompt(ctx: &mut Context, by: Routed, kind: u16, code: u32, buf: &[u8]) {
+    if kind == INPUT_KIND_KEY_DOWN {
+        crate::server::handlers::dialog_key::key(ctx, by, code);
+    } else {
+        let at = |o| read_i32(buf, o).and_then(|v| u32::try_from(v).ok());
+        if let (Some(x), Some(y)) = (at(16), at(20)) {
+            crate::server::handlers::power_off::click(ctx, by, x, y);
+        }
     }
+    told(ctx);
+}
+
+/// The router told where the pointer is drawn, and the screen drawn, as
+/// the question came or went.
+fn told(ctx: &mut Context) {
+    super::router::tell(ctx);
+    crate::server::repaint::repaint(ctx);
+}
+
+fn field(ctx: &mut Context, code: u32) {
     let now = mk_uptime_ms();
     match ctx.lock.screen.key(code, now) {
         crate::state::lock::Asked::Redraw => super::band::show(ctx),

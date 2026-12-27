@@ -46,7 +46,7 @@ pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
     };
     // The lock screen and the passphrase prompt take every input while up,
     // ahead of everything else the shell does.
-    if let Some(done) = crate::server::lock::filter(ctx, kind, buf) {
+    if let Some(done) = crate::server::lock::filter(ctx, by, kind, buf) {
         return done;
     }
     // Ctrl+Alt+Delete and the hidden screen come before anything else the shell does.

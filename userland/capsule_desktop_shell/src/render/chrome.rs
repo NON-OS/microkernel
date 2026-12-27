@@ -33,6 +33,8 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
     // The lock screen is over everything and alone: nothing else of
     // the chrome, toasts included, is drawn while it is up.
     if super::lock::paint_screen(ctx) {
+        // The power-off question, asked by the Power key, over the lock.
+        super::prompts::paint(ctx, |p| p == Prompt::PowerOff);
         return;
     }
     clear_overlay::clear_overlay(ctx);

@@ -85,7 +85,12 @@ pub(crate) fn cover(ctx: &mut Context) {
     crate::server::grabs::sync(ctx);
 }
 
-/// The fields the pointer is drawn over while locked.
+/// The fields the pointer is drawn over while locked, and the power-off
+/// question while it is up over them.
 pub(crate) fn shown(ctx: &Context) -> alloc::vec::Vec<(u32, u32, u32, u32)> {
-    fields(&ctx.lock.outputs, crate::render::lock::unit())
+    let mut at = fields(&ctx.lock.outputs, crate::render::lock::unit());
+    if ctx.trusted.power_off.showing() {
+        at.extend(crate::render::prompts::panel(ctx));
+    }
+    at
 }

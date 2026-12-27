@@ -98,6 +98,13 @@ fn said_cut(ctx: &Context) {
     }
 }
 
+/// Where the prompt that is up is drawn, as x, y, width and height.
+pub fn panel(ctx: &Context) -> Option<(u32, u32, u32, u32)> {
+    let (_, words, at) = shown(ctx)?;
+    let p = words.seen(at).panel(at);
+    Some((p.x, p.y, p.w, p.h))
+}
+
 /// The prompt that is up, and the index of its button under the point.
 pub fn hit(ctx: &Context, x: i32, y: i32) -> Option<(Prompt, Option<usize>)> {
     let (which, words, at) = shown(ctx)?;
