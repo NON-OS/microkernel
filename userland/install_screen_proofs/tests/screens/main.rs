@@ -36,6 +36,7 @@ mod own_name;
 mod plans;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
+mod power;
 mod reasons;
 mod removal;
 mod restart;

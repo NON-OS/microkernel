@@ -23,6 +23,7 @@ use super::after::on_after_key;
 use super::cancel::{cancel, stoppable};
 use super::confirm::on_confirm_key;
 use super::owner::on_owner_key;
+use super::power::on_power_key;
 use super::start::on_start_key;
 use crate::install::job::{prepare, prepare_removal};
 use crate::install::state::{Screen, State};
@@ -41,6 +42,9 @@ const KEY_REMOVE_CAPS: u32 = b'X' as u32;
 pub fn on_event(state: &mut State, e: InputEvent) -> EventOutcome {
     if e.kind != InputKind::KeyDown {
         return EventOutcome::Idle;
+    }
+    if let Some(done) = on_power_key(state, e.code) {
+        return done;
     }
     match state.screen {
         Screen::Welcome | Screen::Proofs => on_start_key(state, e.code),

@@ -54,6 +54,8 @@ impl State {
             handover: None,
             owned: None,
             restart_refused: false,
+            asking_off: false,
+            off_refused: false,
         }
     }
 

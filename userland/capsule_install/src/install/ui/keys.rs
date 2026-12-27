@@ -37,6 +37,10 @@ pub fn keys(state: &State) -> (Vec<Key<'static>>, &'static str) {
     let leave = if active() { ("Esc", "Leave to the desktop") } else { ("Esc", "Close") };
     let mut keys = Vec::new();
     let mut warning = "";
+    if state.asking_off {
+        keys.extend([("Enter", "Power off and wipe memory"), ("Esc", "Cancel")]);
+        return (keys, "Power off?");
+    }
     match state.screen {
         Screen::Welcome => {
             keys.push(("Enter", "See the proofs"));
@@ -70,9 +74,9 @@ pub fn keys(state: &State) -> (Vec<Key<'static>>, &'static str) {
                 false => "Stop, the disk is left with no table",
             };
             keys.extend(stoppable(state).then_some(("Esc", left)));
-            warning = "Do not power off";
+            warning = held(state);
         }
-        Screen::Verifying => warning = "Do not power off",
+        Screen::Verifying => warning = held(state),
         Screen::Owner => keys.extend([("Y", "Take ownership"), ("N", "Leave the TPM as it is")]),
         Screen::Done => {
             keys.push(("Enter", "Restart now"));
@@ -81,6 +85,15 @@ pub fn keys(state: &State) -> (Vec<Key<'static>>, &'static str) {
         Screen::Failed => keys.extend([("Enter", "Choose a disk"), leave]),
     }
     (keys, warning)
+}
+
+/// While the disk is written: the Power key asks nothing, and says why.
+fn held(state: &State) -> &'static str {
+    if state.off_refused {
+        "Power off waits until the disk is written"
+    } else {
+        "Do not power off"
+    }
 }
 
 fn starts(state: &State) -> &'static str {
