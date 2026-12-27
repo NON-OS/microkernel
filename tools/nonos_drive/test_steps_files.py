@@ -119,6 +119,23 @@ class StepsFiles(unittest.TestCase):
                         # the step fails if a lock screen is up all the same.
                         self.assertEqual(after[0].partition(":")[0], "wait", after)
                         continue
+                    if after[0].startswith("then:[SHELL] lock passphrase: asked:"):
+                        # An installed disk with none set asks for one: the
+                        # same word twice, then kept on that disk.
+                        kinds = [x.partition(":")[0] for x in after[:7]]
+                        self.assertEqual(kinds, ["then", "type", "key", "wait", "type", "key", "then"], after)
+                        self.assertEqual((after[1], after[2], after[5]), (after[4], "key:ret", "key:ret"))
+                        self.assertTrue(after[6].startswith("then:[SHELL] lock passphrase: kept on disk:"), after)
+                        continue
+                    if after[3].startswith("then:[SHELL] lock screen: refused:"):
+                        # A wrong passphrase first, refused with the screen up,
+                        # then the right one lets the desktop in.
+                        kinds = [x.partition(":")[0] for x in after[:7]]
+                        self.assertEqual(kinds, ["then", "type", "key", "then", "type", "key", "then"], after)
+                        self.assertTrue(after[0].startswith("then:[SHELL] lock screen up:"), after)
+                        self.assertNotEqual(after[1], after[4], "the wrong one differs from the right one")
+                        self.assertTrue(after[6].startswith("then:[SHELL] lock screen: unlocked:"), after)
+                        continue
                     kinds = [x.partition(":")[0] for x in after[:5]]
                     self.assertIn(kinds, (["wait", "type", "key", "wait", "key"],
                                           ["then", "type", "key", "then", "key"]), after)

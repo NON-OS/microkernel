@@ -138,6 +138,14 @@ The rule is `AutoLock` in
 [`userland/capsule_input_router/src/state/idle/auto_lock.rs`](../../userland/capsule_input_router/src/state/idle/auto_lock.rs),
 held by `userland/input_proofs/src/router_auto_lock_hold_tests.rs`.
 
+The lock says on the serial console when it comes up and when it lets go,
+`[SHELL] lock screen up` and `[SHELL] lock screen: unlocked`; a wrong
+passphrase, once the keyring has answered, is `[SHELL] lock screen: refused`.
+The prompt that chooses a passphrase says `[SHELL] lock passphrase: asked`,
+and once saved `[SHELL] lock passphrase: kept on disk`, or `kept for this boot
+only` on a boot that keeps nothing. None of these lines says anything of what
+was typed ([`words.rs:63-71`](../../userland/capsule_desktop_shell/src/state/lock/words.rs#L63-L71 "lock screen")).
+
 ## Keys the desktop answers
 
 These keys go to the desktop shell whatever window has focus:

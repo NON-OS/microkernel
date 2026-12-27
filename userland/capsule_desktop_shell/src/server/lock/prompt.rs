@@ -57,6 +57,7 @@ fn open(ctx: &mut Context, purpose: Purpose) {
             .unwrap_or_else(|| alloc::vec![(0, 0, ctx.width, ctx.height)]);
     ctx.lock.choose = Some(Choose::new(purpose));
     repaint(ctx);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(words::ASKED_LINE);
 }
 
 fn close(ctx: &mut Context) {
@@ -114,8 +115,11 @@ fn save(ctx: &mut Context) {
     let note = match reply.as_ref().map(|(s, b)| answer(*s, b)) {
         Some(Answer::Done(blob)) => {
             ctx.lock.verifier.took(blob);
-            let said = if mk_keeping() { words::CHANGED } else { words::KEPT_THIS_BOOT };
+            let keeping = mk_keeping();
+            let said = if keeping { words::CHANGED } else { words::KEPT_THIS_BOOT };
             ctx.toasts.push(said, NotifyLevel::Info, crate::server::toast_clock::now());
+            let line = if keeping { words::KEPT_LINE } else { words::BOOT_ONLY_LINE };
+            let _ = nonos_libc::slice::debug_held::debug_line_if_held(line);
             close(ctx);
             crate::render::sync_toast_layer(ctx);
             return;

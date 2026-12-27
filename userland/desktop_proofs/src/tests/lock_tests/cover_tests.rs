@@ -110,6 +110,36 @@ fn the_lock_coming_and_going_is_said_on_serial() {
     assert!(check[at..].contains("words::UNLOCKED_LINE"));
 }
 
+/// A wrong passphrase, the prompt that chooses one, and where the chosen one
+/// is kept are said on serial too, so a boot of an installed disk can show
+/// its login refused and then let in; no line says what was typed.
+#[test]
+fn a_refused_passphrase_and_a_chosen_one_are_said_on_serial() {
+    let words = include_str!("../../../../capsule_desktop_shell/src/state/lock/words.rs");
+    assert!(words.contains(r#"REFUSED_LINE: &[u8] = b"[SHELL] lock screen: refused\n";"#));
+    assert!(words.contains(r#"ASKED_LINE: &[u8] = b"[SHELL] lock passphrase: asked\n";"#));
+    assert!(words.contains(r#"KEPT_LINE: &[u8] = b"[SHELL] lock passphrase: kept on disk\n";"#));
+    assert!(words.contains(
+        r#"BOOT_ONLY_LINE: &[u8] = b"[SHELL] lock passphrase: kept for this boot only\n";"#
+    ));
+    let check = include_str!("../../../../capsule_desktop_shell/src/server/lock/check.rs");
+    let at = check.find("fn submit(").expect("submit");
+    let body = &check[at..check[at..].find("\n}\n").map(|e| at + e).expect("its end")];
+    let answered = body.find("ctx.lock.screen.answered(").expect("answered");
+    let released = body.find("release(ctx);").expect("a right one lets go first");
+    let wrong = body.find("matches!(checked, Checked::Wrong { .. })").expect("a wrong one");
+    let said = body.find("words::REFUSED_LINE").expect("says it");
+    assert!(answered < released && released < wrong && wrong < said);
+    let prompt = include_str!("../../../../capsule_desktop_shell/src/server/lock/prompt.rs");
+    let at = prompt.find("fn open(").expect("open");
+    assert!(
+        prompt[at..].find("debug_line_if_held(words::ASKED_LINE)") < prompt[at..].find("fn close(")
+    );
+    let at = prompt.find("fn save(").expect("save");
+    assert!(prompt[at..].contains("if keeping { words::CHANGED } else { words::KEPT_THIS_BOOT }"));
+    assert!(prompt[at..].contains("if keeping { words::KEPT_LINE } else { words::BOOT_ONLY_LINE }"));
+}
+
 #[test]
 fn the_card_holds_the_lines_of_its_output_and_stays_on_it() {
     for u in [1, 2, 3] {
