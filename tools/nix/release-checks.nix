@@ -2,9 +2,7 @@
 # local test chain (P5), and a development image builds only the capsules it
 # carries (ADR 0007).
 { pkgs, lib, pins, src, capsules, config, image, artifacts }:
-{
-  release-names = import ./release_names.nix { inherit pkgs lib capsules; };
-}
+import ./release_names.nix { inherit pkgs lib capsules; }
 # It reads the image derivations, and on macOS their whole closure goes into
 # the sandbox profile, past the size the sandbox accepts. The image is a
 # Linux build.

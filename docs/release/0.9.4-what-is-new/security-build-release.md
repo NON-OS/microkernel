@@ -71,7 +71,7 @@ flowchart LR
 ### Nix build
 
 - **Proof toolchain shell.** `nix develop .#proofs` pins Charon, Aeneas, the nightly Charon builds against and both Lean releases by hash, on x86_64 Linux. [`tools/nix/proof-tools.nix:17`](../../../tools/nix/proof-tools.nix#L17 "charonRust")
-- **Release and dev-scope checks.** Release checks moved to `release-checks.nix`; `dev-scope.nix` holds every non-release output to the capsules its store groups name and every release output to none. [`tools/nix/release-checks.nix:6`](../../../tools/nix/release-checks.nix#L6 "release-names"), [`tools/nix/dev-scope.nix:3`](../../../tools/nix/dev-scope.nix#L3 "check_dev_scope")
+- **Release and dev-scope checks.** Release checks moved to `release-checks.nix`; `dev-scope.nix` holds every non-release output to the capsules its store groups name and every release output to none. [`tools/nix/release-checks.nix:5`](../../../tools/nix/release-checks.nix#L5 "release_names"), [`tools/nix/dev-scope.nix:3`](../../../tools/nix/dev-scope.nix#L3 "check_dev_scope")
 
 ### The release seal (owner only, described here, not run)
 
