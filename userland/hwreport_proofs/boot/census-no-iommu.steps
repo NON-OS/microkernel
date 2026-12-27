@@ -3,6 +3,8 @@
 # -ps2-input, -usb-hid and the storage drivers in it). No step types; the
 # census writes its rows once its wait is over (boot_census/when.rs), the
 # keyboard and the PS/2 pointer up, and the USB host held for the DMA the
-# no-IOMMU posture keeps from it (boot_census/dma_hold.rs).
+# no-IOMMU posture keeps from it (boot_census/dma_hold.rs). The rows come
+# before the summary in one telling (boot_census/run.rs say), so once the
+# summary is seen the pointer row is read from the log as it stands.
 until:[CENSUS] summary:1200
-until:[CENSUS] pointer up:30
+logged:[CENSUS] pointer up:30

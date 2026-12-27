@@ -139,7 +139,7 @@ id = "census-no-iommu"
 steps = "userland/hwreport_proofs/boot/census-no-iommu.steps"
 # The test image attaches its package drive, which brings VT-d in unless a lane says.
 machine = ["--lane", "iommu=none"]
-pass = ["line:[CENSUS] keyboard up expected=1 up=1", "line:[CENSUS] pointer up expected=1 up=1", "regex:\\[CENSUS\\] usb held expected=0 up=0 why=no IOMMU, (only one storage and one display controller|no controller) may use DMA"]
+pass = ["line:[CENSUS] keyboard up expected=1 up=1", "line:[CENSUS] pointer up expected=1 up=1", "none:[CENSUS] usb up", "regex:\\[CENSUS\\] usb held expected=0 up=0 why=no IOMMU, (only one storage and one display controller|no controller) may use DMA"]
 
 # A USB keyboard pulled out with Enter held and a tablet with a button held,
 # each plugged back in, and a USB stick pulled, on one CPU, then the network
