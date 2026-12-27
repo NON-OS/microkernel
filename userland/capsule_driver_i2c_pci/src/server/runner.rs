@@ -1,4 +1,5 @@
 use alloc::vec;
+use alloc::vec::Vec;
 
 use nonos_libc::{ipc_recv_from, Deadline};
 
@@ -9,24 +10,24 @@ use crate::protocol::{
     OP_CONTROLLER_INFO, OP_GPIO_DOORBELL, OP_HEALTHCHECK, OP_PROBE, OP_REFUSE_HID,
     OP_REGISTER_SNAPSHOT, OP_TIMING_INFO, OP_TRANSFER,
 };
+use crate::server::route::bus_for;
 use crate::server::{handlers, respond};
 use crate::setup::late_rule::late_rest_ms;
 
 const SERVICE_INBOX: u64 = 0;
 
-/// Serve `driver`, the controller `dev`; one brought up before any touchpad
-/// was declared reads the declarations again, further apart each time,
-/// until one names it (setup/late_rule.rs).
-pub fn run(mut driver: Driver, dev: Found) -> ! {
+/// Serve `buses`, the controllers among `cands` that came up; a first one
+/// brought up before any device was declared reads the declarations again,
+/// further apart each time, until there are any (setup/late_rule.rs).
+pub fn run(mut buses: Vec<Driver>, cands: Vec<Found>) -> ! {
     let mut asks = 0u32;
     let mut due = Deadline::after_ms(late_rest_ms(asks));
     let mut rx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     let mut tx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     loop {
-        if driver.declared_none && due.expired() {
-            let bound;
-            (driver, bound) = crate::setup::bind_late(driver, &dev);
-            asks = if bound { 0 } else { asks.saturating_add(1) };
+        if buses.first().is_some_and(|d| d.declared_none) && due.expired() {
+            let ended = crate::setup::bind_late(&mut buses, &cands);
+            asks = if ended { 0 } else { asks.saturating_add(1) };
             due = Deadline::after_ms(late_rest_ms(asks));
         }
         let mut sender_pid = 0u32;
@@ -38,7 +39,7 @@ pub fn run(mut driver: Driver, dev: Found) -> ! {
         let got = (n as usize).min(rx.len());
         let msg = &mut rx[..got];
         if sender_pid != 0 {
-            answer(&driver, sender_pid, msg, &mut tx);
+            answer(&buses, sender_pid, msg, &mut tx);
         }
         // The request goes once it is handled, a transfer write bytes
         // with it; respond::send wipes each reply.
@@ -46,8 +47,9 @@ pub fn run(mut driver: Driver, dev: Found) -> ! {
     }
 }
 
-fn answer(driver: &Driver, sender_pid: u32, msg: &[u8], tx: &mut [u8]) {
-    let Some((req, body)) = parse(msg) else {
+fn answer(buses: &[Driver], sender_pid: u32, msg: &[u8], tx: &mut [u8]) {
+    let parsed = parse(msg);
+    let Some(((req, body), driver)) = parsed.zip(bus_for(buses, sender_pid)) else {
         let _ = respond::send(sender_pid, &refused(msg), E_INVAL, &[], tx);
         return;
     };

@@ -18,7 +18,10 @@ whose bus returns an HID descriptor from one of the touchpad addresses ACPI
 declared, else one where a declared device only acknowledged, else one a
 candidate `_CRS` names, else the first that comes up, releases the others,
 and serves IPC (`src/setup/sequence/run.rs`); the last resort reaches only
-the declarations that name it or name none. A declaration names its
+the declarations that name it or name none. Every other controller a declared
+device with an address names is then brought up and bound the same way, up to
+four in all, and each client's requests go to the bus of its own device
+(`src/server/route.rs`). A declaration names its
 controller by the device_id of the record of the controller, as the kernel
 resolved its ResourceSource, never by address. One the kernel could not
 resolve (it resolves platform hosts by their window, and a PCI LPSS function

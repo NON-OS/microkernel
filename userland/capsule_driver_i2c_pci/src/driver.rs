@@ -71,6 +71,11 @@ impl Driver {
         seats.reach(pid, self.reach.get())
     }
 
+    /// What client `pid` would reach on this bus, without seating it.
+    pub fn peek_for(&self, pid: u32) -> Reach {
+        self.live_seats(pid).peek(pid, self.reach.get())
+    }
+
     /// The seats, with those of clients that are gone freed first when `pid`
     /// has none yet: a client started again finds its device free.
     fn live_seats(&self, pid: u32) -> Seats {

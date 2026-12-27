@@ -51,6 +51,10 @@ impl Reach {
         r
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
     pub fn allows(&self, addr: u8) -> bool {
         addr != 0 && self.addrs().contains(&addr)
     }
