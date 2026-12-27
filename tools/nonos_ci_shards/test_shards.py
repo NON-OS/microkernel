@@ -46,6 +46,12 @@ class Spans(unittest.TestCase):
         self.assertAlmostEqual(s["shared"], 10.0, places=1)
         self.assertNotIn("not", s)
 
+    def test_a_cut_build_counts_to_the_end_of_the_log(self):
+        s = cs.spans(LOG, cut=["small", "absent"])
+        self.assertAlmostEqual(s["small"], 41.0, places=1)
+        self.assertAlmostEqual(s["big"], 30.0, places=1)
+        self.assertNotIn("absent", s)
+
     def test_merge_keeps_the_longest(self):
         self.assertEqual(cs.merge([{"a": 3.0, "b": 5.0}, {"a": 1.0}]), {"a": 3.0, "b": 5.0})
 
@@ -100,6 +106,25 @@ class Plan(unittest.TestCase):
             cs.plan(["a", "a"], {}, 2)
 
 
+class Cover(unittest.TestCase):
+    def test_a_plan_covers_every_check_once(self):
+        for n in range(1, 9):
+            self.assertEqual(cs.cover(Plan.NAMES, cs.plan(Plan.NAMES, Plan.W, n)), [])
+
+    def test_a_check_missing_twice_or_unknown_is_named(self):
+        bad = cs.cover(["a", "b", "c"], [["a", "b"], ["b", "x"]])
+        self.assertIn("b: in shards 0 and 1", bad)
+        self.assertIn("c: in no shard", bad)
+        self.assertIn("x: not a check", bad)
+        self.assertEqual(len(bad), 3)
+
+    def test_the_committed_weights_cover_their_checks(self):
+        for system, shards in (("x86_64-linux", 10), ("aarch64-darwin", 7)):
+            w = cs.load(os.path.join(HERE, "weights-%s.json" % system))
+            names = sorted(w)
+            self.assertEqual(cs.cover(names, cs.plan(names, w, shards)), [], system)
+
+
 class Files(unittest.TestCase):
     def test_the_committed_weight_files_are_sound(self):
         for system in ("x86_64-linux", "aarch64-darwin"):
@@ -146,6 +171,19 @@ class Cli(unittest.TestCase):
         rc, _, err = self.run_main(["plan", "--weights", weights, "--shards", "3", "--shard", "0", names])
         self.assertEqual(rc, 1)
         self.assertIn("not sorted", err)
+
+    def test_cover_prints_every_shard_and_fails_on_a_gap(self):
+        d = tempfile.mkdtemp()
+        names, weights = os.path.join(d, "n.json"), os.path.join(d, "w.json")
+        with open(names, "w") as f:
+            json.dump(Plan.NAMES, f)
+        with open(weights, "w") as f:
+            json.dump(dict(sorted(Plan.W.items())), f)
+        rc, out, _ = self.run_main(["cover", "--weights", weights, "--shards", "3", names])
+        self.assertEqual(rc, 0)
+        self.assertIn("shard 2:", out)
+        self.assertIn("exactly one of 3 shards", out)
+        self.assertEqual(sorted(l.strip() for l in out.splitlines() if l.startswith("  ")), sorted(Plan.NAMES))
 
     def test_check_names_a_bad_file(self):
         d = tempfile.mkdtemp()

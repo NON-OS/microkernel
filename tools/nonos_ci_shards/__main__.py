@@ -19,7 +19,7 @@ import argparse
 import json
 import sys
 
-from . import ShardError, closures, load, loads, merge, plan, problems, spans, weights
+from . import ShardError, closures, cover, load, loads, merge, plan, problems, spans, weights
 
 
 def main(argv=None):
@@ -31,8 +31,14 @@ def main(argv=None):
     p.add_argument("--shard", type=int, required=True)
     p.add_argument("--loads", action="store_true", help="print the weight of every shard to stderr")
     p.add_argument("names", help="a JSON list of check names")
+    v = sub.add_parser("cover", help="every shard's checks, and that each check is in exactly one")
+    v.add_argument("--weights", required=True)
+    v.add_argument("--shards", type=int, required=True)
+    v.add_argument("names", help="a JSON list of check names")
     w = sub.add_parser("weights", help="measure weights from CI logs")
     w.add_argument("--drvs", required=True, help="JSON object of check name to drv path")
+    w.add_argument("--cut", action="append", default=[],
+                   help="a build its job's limit cut off, counted to the end of the log (repeatable)")
     w.add_argument("logs", nargs="+")
     c = sub.add_parser("check", help="hold weight files to their form")
     c.add_argument("files", nargs="+")
@@ -50,10 +56,25 @@ def main(argv=None):
             for n in parts[a.shard]:
                 print(n)
             return 0
+        if a.cmd == "cover":
+            with open(a.names, encoding="utf-8") as f:
+                names = json.load(f)
+            weight = load(a.weights)
+            parts = plan(names, weight, a.shards)
+            for i, part in enumerate(parts):
+                print("shard %d: %d checks, %s minutes" % (i, len(part), loads([part], weight)[0]))
+                for n in part:
+                    print("  %s" % n)
+            bad = cover(names, parts)
+            for line in bad:
+                print("nonos_ci_shards: %s" % line, file=sys.stderr)
+            if not bad:
+                print("every one of the %d checks is in exactly one of %d shards" % (len(names), a.shards))
+            return 1 if bad else 0
         if a.cmd == "weights":
             with open(a.drvs, encoding="utf-8") as f:
                 drvs = json.load(f)
-            took = merge(spans(open(p, encoding="utf-8", errors="replace").read()) for p in a.logs)
+            took = merge(spans(open(p, encoding="utf-8", errors="replace").read(), a.cut) for p in a.logs)
             out = weights(closures(drvs), took)
             print(json.dumps(dict(sorted(out.items())), indent=1))
             return 0

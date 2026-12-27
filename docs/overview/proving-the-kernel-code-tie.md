@@ -86,7 +86,7 @@ module ([cap_table_rows.py:36](../../tools/extraction/cap_table_rows.py#L36 "CHU
 entry, which Lean checks against the table by `rfl`. A shared tactic then
 unfolds the extracted table and the token checks down to membership in the
 list of the token, and compares the two sides. CI reruns the script with
-`--check` ([`.github/workflows/verify.yml:289`](../../.github/workflows/verify.yml#L289 "cap_table_rows")), so a syscall or capability added to the kernel fails the build
+`--check` ([`.github/workflows/verify.yml:299`](../../.github/workflows/verify.yml#L299 "cap_table_rows")), so a syscall or capability added to the kernel fails the build
 until its row is written and proved.
 
 The kernel clock is the one item left opaque. It is declared without a body

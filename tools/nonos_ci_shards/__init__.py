@@ -49,21 +49,27 @@ class ShardError(ValueError):
     pass
 
 
-def spans(text):
+def spans(text, cut=()):
     """{derivation name: minutes from its first to its last line} of one log
-    of `nix build -L`, whose lines a build prefixes with `NAME> `."""
+    of `nix build -L`, whose lines a build prefixes with `NAME> `. A build
+    named in `cut` was still running when its job hit its limit: it counts to
+    the last line of the whole log, a floor on what it takes."""
     first, last = {}, {}
+    end = None
     for raw in text.splitlines():
         m = TS.match(raw)
         if not m:
             continue
+        t = datetime.fromisoformat(m.group(1))
+        end = t
         p = PREFIX.match(m.group(2))
         if not p:
             continue
-        t = datetime.fromisoformat(m.group(1))
         name = p.group(1)
         first.setdefault(name, t)
         last[name] = t
+    for name in cut:
+        last[name] = end
     return {n: (last[n] - first[n]).total_seconds() / 60 for n in first}
 
 
@@ -113,6 +119,26 @@ def plan(names, weight, shards, default=DEFAULT):
         out[i].append(name)
         load[i] += weight.get(name, default)
     return [sorted(s) for s in out]
+
+
+def cover(names, parts):
+    """What keeps the shards from holding every check exactly once: a check
+    in no shard, a check in two, a name that is no check."""
+    out = []
+    seen = {}
+    for i, part in enumerate(parts):
+        for n in part:
+            if n in seen:
+                out.append("%s: in shards %d and %d" % (n, seen[n], i))
+            seen[n] = i
+    for n in names:
+        if n not in seen:
+            out.append("%s: in no shard" % n)
+    wanted = set(names)
+    for n in seen:
+        if n not in wanted:
+            out.append("%s: not a check" % n)
+    return out
 
 
 def loads(parts, weight, default=DEFAULT):
