@@ -1,10 +1,13 @@
-# volume-key-no-sound: the volume keys on a machine with no sound device at
-# all (the hda=none lane), driven with tools/nonos-drive. It opens on the
-# walk every row shares (userland/nonos_musl/test/libc-test.steps, up to its
-# first Ctrl+`). The audio service finds no output device and says so once,
-# and nothing waits on one: the walk reaches the console as on any machine.
-# Volume Up then shows "No sound output: No sound device" on screen, and the
-# shell says the same on serial
+# volume-key-no-sound: the volume keys on a machine with no HDA (the
+# hda=none lane) and nothing plugged into its USB host, driven with
+# tools/nonos-drive. It opens on the walk every row shares
+# (userland/nonos_musl/test/libc-test.steps, up to its first Ctrl+`). The
+# audio service starts on the USB audio driver, there wherever a USB host
+# is, and says so once (capsule_audio sink/client.rs output_line); the
+# driver, with no headset bound, answers that there is no sound device
+# (capsule_driver_usb_audio serve/reply.rs), and nothing waits on one: the
+# walk reaches the console as on any machine. Volume Up then shows "No sound
+# output: No sound device" on screen, and the shell says the same on serial
 # (userland/capsule_desktop_shell/src/server/handlers/system_keys.rs).
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
@@ -57,7 +60,7 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 wait:5
-until:[AUDIO] no output device, playback refused:60
+logged:[AUDIO] output driver.usb_audio0:60
 key:volumeup
 until:[SHELL] volume key: No sound output: No sound device; said on screen:30
 shot:no-sound
