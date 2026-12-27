@@ -31,6 +31,7 @@ import platform
 import subprocess
 import time
 
+from .discover import as_lane
 from .inputs import inputs
 
 LASTS = 24 * 3600
@@ -92,7 +93,11 @@ class Passes:
                               capture_output=True, text=True).stdout
 
     def key(self, crate):
-        """What a pass of the crate rests on, or None when it always runs."""
+        """What a pass of the lane rests on, or None when it always runs: its
+        crate's inputs, and its name and arguments, so a lane of the same
+        crate with a feature passes apart."""
+        lane = as_lane(crate, self.root)
+        crate = lane.dir
         name = crate.relative_to(self.root).as_posix()
         entry = self.table.get(name)
         if entry is None or crate in self.never or not self.clean:
@@ -100,7 +105,7 @@ class Passes:
         up = above(name)
         dirs, files = inputs(crate, self.root)
         found = {p.relative_to(self.root).as_posix() for p in dirs | files}
-        lines = self.host + [name] + [
+        lines = self.host + [name, lane.name, " ".join(lane.args)] + [
             f"{meta} {path}" for path, meta in self.blobs.items()
             if path.startswith(TOOL) or path in up or reads(entry, path)
             or not found.isdisjoint(over(path))]

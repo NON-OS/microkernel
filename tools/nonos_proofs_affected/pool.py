@@ -33,6 +33,8 @@ import threading
 import time
 from pathlib import Path
 
+from .discover import as_lane
+
 RECORD = Path(__file__).with_name("record.py")
 HEAVY = 30.0
 DEFAULT_BYTES = 512 << 20
@@ -50,10 +52,12 @@ def needs_tpm(root):
 
 
 def command(root, crate, tpm):
-    """cargo test, inside the dev shell for a TPM crate on a host without
-    swtpm or tpm2-tools, which the shell carries on Linux."""
-    test = ["cargo", "test", "--quiet", "--locked"]
-    if crate in tpm and not all(shutil.which(t) for t in TPM_TOOLS):
+    """cargo test with what the lane adds to it, inside the dev shell for a
+    TPM crate on a host without swtpm or tpm2-tools, which the shell carries
+    on Linux."""
+    lane = as_lane(crate, root)
+    test = ["cargo", "test", "--quiet", "--locked", *lane.args]
+    if lane.dir in tpm and not all(shutil.which(t) for t in TPM_TOOLS):
         return ["nix", "develop", str(root), "--command", *test]
     return test
 
@@ -71,7 +75,7 @@ def build(root, crate, env, tpm, jobs, listed, log):
     """(exit code of cargo, the binaries it gave record.py)."""
     cmd = command(root, crate, tpm) + ["-j", str(jobs), "--config", runner()]
     try:
-        rc = subprocess.run(cmd, check=False, cwd=crate, env=dict(env, NONOS_PROOFS_RECORD=str(listed)),
+        rc = subprocess.run(cmd, check=False, cwd=as_lane(crate, root).dir, env=dict(env, NONOS_PROOFS_RECORD=str(listed)),
                             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT).returncode
     except OSError as e:
         log.write(f"cannot start {cmd[0]}: {e}\n")
@@ -140,8 +144,8 @@ class Slots:
 def order(crates, root, history):
     """Crates never measured here first, then the longest first."""
     def key(c):
-        h = history.get(str(c.relative_to(root)))
-        return (h is not None, -(h or {}).get("cpu", 0.0), str(c))
+        h = history.get(as_lane(c, root).name)
+        return (h is not None, -(h or {}).get("cpu", 0.0), as_lane(c, root).name)
     return sorted(crates, key=key)
 
 
@@ -186,7 +190,7 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
             built.put(None)
 
     def tester(crate, runs, took, log, need, alone):
-        name = str(crate.relative_to(root))
+        name = as_lane(crate, root).name
         t, rc, cpu, peak = time.monotonic(), 1, 0.0, 0
         try:
             with log.open("a") as f:
@@ -204,12 +208,12 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
     try:
         while (item := built.get()) is not None:
             crate, rc, runs, took, log = item
-            name = str(crate.relative_to(root))
+            name = as_lane(crate, root).name
             if rc != 0:
                 finish(Result(name, False, took, 0.0, 0.0, 0), log)
                 continue
             h = history.get(name, {})
-            alone = crate in tpm or h.get("cpu", 0.0) >= HEAVY
+            alone = as_lane(crate, root).dir in tpm or h.get("cpu", 0.0) >= HEAVY
             need = h.get("bytes") or DEFAULT_BYTES
             slots.take(need, alone)
             w = threading.Thread(target=tester, args=(crate, runs, took, log, need, alone), daemon=True)

@@ -74,6 +74,18 @@ class Key(unittest.TestCase):
     def key(self, name="u/a_proofs", env=None, never=()):
         return Passes(self.root, self.store, env or {}, never).key(self.root / name)
 
+    def test_a_lane_of_the_crate_with_a_feature_passes_apart(self):
+        from .discover import Lane
+        plain = self.key()
+        lane = Lane("u/a_proofs+f", self.root / "u/a_proofs", ("--features", "f"))
+        featured = Passes(self.root, self.store, {}).key(lane)
+        self.assertIsNotNone(featured)
+        self.assertNotEqual(featured, plain)
+        other = Lane("u/a_proofs+g", self.root / "u/a_proofs", ("--features", "g"))
+        self.assertNotEqual(Passes(self.root, self.store, {}).key(other), featured)
+        self.assertEqual(Passes(self.root, self.store, {}).key(Lane("u/a_proofs", self.root / "u/a_proofs", ())),
+                         plain, "the lane of the crate alone is the crate")
+
     def test_each_input_changes_the_key(self):
         for path in ("u/a_proofs/lib.rs", "lib/one.rs", "doc/a.md", "Cargo.toml",
                      "tools/nonos_proofs_affected/run.py"):
