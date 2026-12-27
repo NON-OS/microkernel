@@ -9,41 +9,51 @@ The language toolchains an agent builds with ship as app images, each in a
 box with the home folder, the right to start its own programs and a
 terminal, and no network: a build fetches nothing, so pip and npm install
 only what is already on the machine. The Node box adds JIT, which V8 needs.
-Each is built as on [the build page](app-images-build.md), from `tools`, with b3sum on the PATH:
+Each is built as on [the build page](app-images-build.md), from `tools`, with b3sum on the PATH,
+from Alpine v3.25, the newest stable release, rather than the v3.20 the
+catalogue reads (`--release`, [image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L44 "--release")):
 
 ```
-python3 -m nonos_linux_pack image --package gcc --with g++ --with musl-dev \
+python3 -m nonos_linux_pack image --package gcc --release v3.25 --with g++ --with musl-dev \
   --with binutils --with make --mask 'FILES_HOME EXEC TTY' --program /usr/bin/gcc \
   --out OUT --cache CACHE
-python3 -m nonos_linux_pack image --package python3 --with py3-pip \
-  --mask 'FILES_HOME EXEC TTY' --program /usr/bin/python3.12 --out OUT --cache CACHE
-python3 -m nonos_linux_pack image --package nodejs --with npm \
+python3 -m nonos_linux_pack image --package python3 --release v3.25 --with py3-pip \
+  --mask 'FILES_HOME EXEC TTY' --program /usr/bin/python3.14 --out OUT --cache CACHE
+python3 -m nonos_linux_pack image --package nodejs --release v3.25 --with npm \
   --mask 'FILES_HOME EXEC TTY JIT' --program /usr/bin/node --out OUT --cache CACHE
-python3 -m nonos_linux_pack image --package go --with musl-dev --with binutils \
+python3 -m nonos_linux_pack image --package go --release v3.25 --with musl-dev --with binutils \
   --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/go/bin/go --out OUT --cache CACHE
-python3 -m nonos_linux_pack image --package rust --with cargo --with musl-dev \
+python3 -m nonos_linux_pack image --package rust --release v3.25 --with cargo --with musl-dev \
   --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/bin/rustc --out OUT --cache CACHE
-python3 -m nonos_linux_pack image --package clang17 --with lld --with musl-dev \
-  --with binutils --mask 'FILES_HOME EXEC TTY' --program /usr/lib/llvm17/bin/clang++ \
+python3 -m nonos_linux_pack image --package clang23 --release v3.25 --with lld23 --with musl-dev \
+  --with binutils --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/llvm23/bin/clang++ \
   --out OUT --cache CACHE
 ```
+
+The sizes are the `image_size` of each entry under `nonos-data/market/images/` ([gcc](../../nonos-data/market/images/linux.nonos-image-gcc.json#L11 "image_size")).
 
 | Listing | Release | Image | Packages |
 |---|---|---|---|
-The sizes are the `image_size` of each entry under `nonos-data/market/images/` ([gcc](../../nonos-data/market/images/linux.nonos-image-gcc.json#L11 "image_size")).
+| `linux.nonos-image-gcc` | 15.2.0-r9 | 63596588 bytes | 19 |
+| `linux.nonos-image-python3` | 3.14.11-r0 | 17146847 bytes | 22 |
+| `linux.nonos-image-nodejs` | 26.15.1-r0 | 24487813 bytes | 22 |
+| `linux.nonos-image-go` | 1.27.5-r0 | 81273461 bytes | 17 |
+| `linux.nonos-image-rust` | 1.100.1-r0 | 156354978 bytes | 35 |
+| `linux.nonos-image-clang23` | 23.1.6-r0 | 126105346 bytes | 29 |
 
-| `linux.nonos-image-gcc` | 13.2.1_git20240309-r1 | 38904643 bytes | 18 |
-| `linux.nonos-image-python3` | 3.12.13-r0 | 18175691 bytes | 29 |
-| `linux.nonos-image-nodejs` | 20.15.1-r0 | 18112733 bytes | 16 |
-| `linux.nonos-image-go` | 1.22.10-r0 | 69533175 bytes | 16 |
-| `linux.nonos-image-rust` | 1.78.0-r1 | 209924236 bytes | 32 |
-| `linux.nonos-image-clang17` | 17.0.6-r1 | 101711877 bytes | 28 |
+`gcc` and `go` are larger than one pack, so the image cuts each into
+members, the one carrying the program first. The Rust and Clang images
+carry the LLVM library (`libLLVM.so.23.1`, 189149184 bytes, three pieces);
+the Rust one also `librustc_driver` (74860464 bytes) and the `libcore`
+metadata (68616750 bytes), the Clang one `libclang-cpp.so.23.1` (99958952
+bytes), each in two pieces (see "Files larger than a pack"), so they are
+version 2 and only a device that places pieces installs them. Each library
+is inside the 256 MiB a run maps executable ([`userland/capsule_linux/src/linux/program_max.rs:27`](../../userland/capsule_linux/src/linux/program_max.rs#L27 "PROGRAM_MAX")). Clang links
+with gcc's runtime (`libgcc_s`) as Alpine's own clang does,
+so the image takes gcc. The Clang box names `clang++`: `clang-23` is the
+same bytes, and the device binds the first path carrying them.
 
-`go` is larger than one pack, so the image cuts it into three members, the
-one carrying `go` first. The Rust and Clang images carry the LLVM library
-(`libLLVM-17.so`, 150047768 bytes, three pieces), and the Clang one also
-`libclang-cpp.so.17` (82443488 bytes, two pieces), in pieces (see "Files
-larger than a pack"), so they are version 2 and only a device that places
-pieces installs them; both are inside the 256 MiB a run maps executable ([`userland/capsule_linux/src/linux/program_max.rs:27`](../../userland/capsule_linux/src/linux/program_max.rs#L27 "PROGRAM_MAX")). The Clang
-box names `clang++`: `clang-17` is the same bytes, and the device binds the
-first path carrying them.
+To try an image on a Linux host before it is listed, `python3 -m
+nonos_linux_pack unpack IMAGE DIR` lays it out as a tree, each member held
+to its digest and each file in pieces put back whole ([image_unpack.py](../../tools/nonos_linux_pack/image_unpack.py#L59 "def unpack")), for a
+`chroot DIR` with `/proc` and `/dev` mounted in it.

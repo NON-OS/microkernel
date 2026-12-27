@@ -15,8 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """What the tree is made of: name, URL and sha256. The Rust ones match the
 .sha256 files static.rust-lang.org publishes beside them; the Alpine ones
-are the versions the rust Linux image already takes
-(nonos-data/market/images/linux.nonos-image-rust.json), hashed as fetched."""
+are Alpine v3.20's musl and libgcc, hashed as fetched."""
 
 NIGHTLY = "2026-01-16"
 RUST = f"https://static.rust-lang.org/dist/{NIGHTLY}"

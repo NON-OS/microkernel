@@ -36,7 +36,7 @@ class ImageIndex(unittest.TestCase):
         listed = entries(IMAGES, KEY, 1000, ROOT)
         ids = sorted(e["listing_id"] for e in listed)
         self.assertEqual(ids, [
-            "linux.nonos-image-clang17",
+            "linux.nonos-image-clang23",
             "linux.nonos-image-gcc",
             "linux.nonos-image-go",
             "linux.nonos-image-libreoffice",

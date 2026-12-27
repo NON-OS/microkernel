@@ -60,7 +60,7 @@ std and the crates under it with their bitcode kept, the std startup object
 object ([sysroot.py](../../tools/nonos_rust_sysroot/sysroot.py#L44 "post-link-objects")), under `lib/rustlib/x86_64-nonos-user/` of the toolchain tree. rustc
 reads a target spec from its sysroot only with `-Zunstable-options`, so the
 build passes it ([RUSTFLAGS](../../tools/nonos_rust_sysroot/sysroot.py#L35 "RUSTFLAGS")). A sysroot is usable only by the rustc
-that built it, which rules out the Rust image of the market (Alpine 1.78, [linux.nonos-image-rust.json](../../nonos-data/market/images/linux.nonos-image-rust.json#L5 "version")):
+that built it, which rules out the Rust image of the market (Alpine 1.100.1, [linux.nonos-image-rust.json](../../nonos-data/market/images/linux.nonos-image-rust.json#L5 "version")):
 its std would be that of another version, with no NØNOS layer. What the build
 writes is a native NØNOS program; the terminal tags it with MkLocalSign and
 starts it as `nonos dev grant` already does. Clang and lld for C and C++

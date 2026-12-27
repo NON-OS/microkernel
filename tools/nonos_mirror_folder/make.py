@@ -27,6 +27,8 @@ from pathlib import Path
 
 from .pins import ROOT
 
+RELEASE = "v3.20"
+
 # Each image's recipe, as its page gives the command; the entry's box holds
 # the same mask and program, and the build is held to the entry's measurement.
 IMAGES = {
@@ -34,18 +36,26 @@ IMAGES = {
                     "--mask", "WAYLAND FILES_HOME FILES_USER EXEC",
                     "--program", "/usr/lib/libreoffice/program/soffice.bin",
                     "--files", str(ROOT / "userland/capsule_market/image-files/libreoffice")],
-    "gcc": ["--with", "g++", "--with", "musl-dev", "--with", "binutils", "--with", "make",
+    "gcc": ["--release", "v3.25", "--with", "g++", "--with", "musl-dev", "--with", "binutils", "--with", "make",
             "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/gcc"],
-    "python3": ["--with", "py3-pip", "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/python3.12"],
-    "nodejs": ["--with", "npm", "--mask", "FILES_HOME EXEC TTY JIT", "--program", "/usr/bin/node"],
-    "go": ["--with", "musl-dev", "--with", "binutils", "--with", "gcc",
+    "python3": ["--release", "v3.25", "--with", "py3-pip",
+                "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/python3.14"],
+    "nodejs": ["--release", "v3.25", "--with", "npm",
+               "--mask", "FILES_HOME EXEC TTY JIT", "--program", "/usr/bin/node"],
+    "go": ["--release", "v3.25", "--with", "musl-dev", "--with", "binutils", "--with", "gcc",
            "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/go/bin/go"],
-    "rust": ["--with", "cargo", "--with", "musl-dev", "--with", "gcc",
+    "rust": ["--release", "v3.25", "--with", "cargo", "--with", "musl-dev", "--with", "gcc",
              "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/rustc"],
-    "clang17": ["--with", "lld", "--with", "musl-dev", "--with", "binutils",
-                "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/llvm17/bin/clang++"],
+    "clang23": ["--release", "v3.25", "--with", "lld23", "--with", "musl-dev", "--with", "binutils",
+                "--with", "gcc", "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/llvm23/bin/clang++"],
     "telegram-desktop": ["--mask", "WAYLAND FILES_HOME NET_ANON", "--program", "/usr/bin/telegram-desktop"],
 }
+def release_of(package: str) -> str:
+    """The Alpine release `package`'s image is built from."""
+    args = IMAGES[package]
+    return args[args.index("--release") + 1] if "--release" in args else RELEASE
+
+
 DARKFI = "tools/nonos-darkfi-contents (docs/using/darkfi.md), which keeps it in the source cache"
 
 

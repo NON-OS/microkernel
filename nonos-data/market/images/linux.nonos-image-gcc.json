@@ -2,143 +2,162 @@
   "format": "nonos.app-image-entry.v1",
   "listing_id": "linux.nonos-image-gcc",
   "name": "gcc",
-  "version": "13.2.1_git20240309-r1",
-  "release_id": "nonos-image-gcc@13.2.1_git20240309-r1",
-  "measurement": "72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b",
-  "package_hash": "72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b",
-  "package_url": "http://mirror.nonos.software:80/linux/72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/72f4a5e03ed9f114f86d16bc82f4d350dffe1588d33d5886220efaa89e1b896b.image",
-  "image_size": 38904643,
-  "list_size": 352,
+  "version": "15.2.0-r9",
+  "release_id": "nonos-image-gcc@15.2.0-r9",
+  "measurement": "e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39",
+  "package_hash": "e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39",
+  "package_url": "http://mirror.nonos.software:80/linux/e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39.image",
+  "image_size": 63596588,
+  "list_size": 544,
   "chunk": 4194304,
   "publisher_signature": "",
   "packages": [
-    "gcc-13.2.1_git20240309-r1",
-    "zlib-1.3.2-r0",
-    "musl-1.2.5-r4",
-    "libstdc++-13.2.1_git20240309-r1",
-    "libgcc-13.2.1_git20240309-r1",
-    "mpfr4-4.2.1-r0",
-    "gmp-6.3.0-r1",
+    "gcc-15.2.0-r9",
+    "zlib-1.4-r0",
+    "musl-1.2.6-r7",
+    "libstdc++-15.2.0-r9",
+    "libgcc-15.2.0-r9",
+    "mpfr4-4.2.2-r0",
+    "gmp-6.3.0-r4",
     "mpc1-1.3.1-r1",
     "isl25-0.25-r2",
-    "libgomp-13.2.1_git20240309-r1",
-    "libatomic-13.2.1_git20240309-r1",
-    "binutils-2.42-r1",
-    "zstd-libs-1.5.6-r0",
-    "jansson-2.14-r4",
-    "g++-13.2.1_git20240309-r1",
-    "libstdc++-dev-13.2.1_git20240309-r1",
-    "musl-dev-1.2.5-r4",
-    "make-4.4.1-r2"
+    "libgomp-15.2.0-r9",
+    "libatomic-15.2.0-r9",
+    "libgcc-static-15.2.0-r9",
+    "binutils-2.45.1-r1",
+    "zstd-libs-1.6.0-r1",
+    "jansson-2.15.1-r0",
+    "g++-15.2.0-r9",
+    "musl-dev-1.2.6-r7",
+    "libstdc++-dev-15.2.0-r9",
+    "make-4.4.1-r4"
   ],
   "members": [
     {
       "name": "gcc",
       "codec": "xz",
-      "stored": 18500888,
-      "raw": 128645120
+      "stored": 13803784,
+      "raw": 65738752
+    },
+    {
+      "name": "gcc.p2",
+      "codec": "xz",
+      "stored": 13687852,
+      "raw": 62227456
+    },
+    {
+      "name": "gcc.p3",
+      "codec": "xz",
+      "stored": 11536224,
+      "raw": 41214464
     },
     {
       "name": "zlib",
       "codec": "xz",
-      "stored": 48108,
-      "raw": 112640
+      "stored": 49300,
+      "raw": 122880
     },
     {
       "name": "musl",
       "codec": "xz",
-      "stored": 354544,
-      "raw": 665600
+      "stored": 360348,
+      "raw": 686080
     },
     {
       "name": "libstdc++",
       "codec": "xz",
-      "stored": 698576,
-      "raw": 2713600
+      "stored": 736412,
+      "raw": 2816000
     },
     {
       "name": "libgcc",
       "codec": "xz",
-      "stored": 53608,
-      "raw": 153600
+      "stored": 67276,
+      "raw": 184320
     },
     {
       "name": "mpfr4",
       "codec": "xz",
-      "stored": 255800,
-      "raw": 675840
+      "stored": 259848,
+      "raw": 686080
     },
     {
       "name": "gmp",
       "codec": "xz",
-      "stored": 190568,
+      "stored": 189816,
       "raw": 440320
     },
     {
       "name": "mpc1",
       "codec": "xz",
-      "stored": 40764,
+      "stored": 40668,
       "raw": 133120
     },
     {
       "name": "isl25",
       "codec": "xz",
-      "stored": 653864,
-      "raw": 2129920
+      "stored": 684280,
+      "raw": 2191360
     },
     {
       "name": "libgomp",
       "codec": "xz",
-      "stored": 119928,
-      "raw": 327680
+      "stored": 129272,
+      "raw": 348160
     },
     {
       "name": "libatomic",
       "codec": "xz",
-      "stored": 7356,
+      "stored": 7412,
       "raw": 40960
+    },
+    {
+      "name": "libgcc-static",
+      "codec": "xz",
+      "stored": 1338260,
+      "raw": 3307520
     },
     {
       "name": "binutils",
       "codec": "xz",
-      "stored": 2054244,
-      "raw": 9728000
+      "stored": 2170708,
+      "raw": 10915840
     },
     {
       "name": "zstd-libs",
       "codec": "xz",
-      "stored": 307440,
-      "raw": 727040
+      "stored": 286688,
+      "raw": 675840
     },
     {
       "name": "jansson",
       "codec": "xz",
-      "stored": 20420,
-      "raw": 61440
+      "stored": 41868,
+      "raw": 102400
     },
     {
       "name": "g++",
       "codec": "xz",
-      "stored": 10719816,
-      "raw": 38246400
-    },
-    {
-      "name": "libstdc++-dev",
-      "codec": "xz",
-      "stored": 2235356,
-      "raw": 22128640
+      "stored": 13124504,
+      "raw": 47267840
     },
     {
       "name": "musl-dev",
       "codec": "xz",
-      "stored": 2640212,
-      "raw": 10383360
+      "stored": 2631036,
+      "raw": 10342400
+    },
+    {
+      "name": "libstdc++-dev",
+      "codec": "xz",
+      "stored": 2447692,
+      "raw": 24565760
     },
     {
       "name": "make",
       "codec": "xz",
-      "stored": 1824,
+      "stored": 1796,
       "raw": 11776
     }
   ],
@@ -150,6 +169,6 @@
     ],
     "mask_bits": "0x148",
     "program": "/usr/bin/gcc",
-    "program_blake3": "a1d0c896c94f4f1b7b251a7b1a243ea50d33db69d56613eef777772fe0b544c5"
+    "program_blake3": "fafc3a285894d72a615326568fb1007977913cd7a1711e2cc14c8b06d9ebe49b"
   }
 }
