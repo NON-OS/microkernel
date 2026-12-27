@@ -14862,6 +14862,7 @@
    "userland/app_skeleton/src/clients/vfs/deadline.rs",
    "userland/capsule_policy/Capsule.mk",
    "userland/capsule_policy/src",
+   "userland/policy_client/src/watch.rs",
    "userland/policy_proofs",
    "userland/policy_proto"
   ],
