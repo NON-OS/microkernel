@@ -1,0 +1,351 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The run on a made-up machine: the order of the stages, what is skipped and
+what goes on after a failure, the disk that stops it, --from, the image built
+once for a commit, the limit of a stage, the table; the walk of a boot's
+blocks and its verdict; and the dry run held to this tree, then to a tree
+with a fault planted, each of which it names. No build and no boot."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from nonos_full_run import boot, run, stages as st, tree
+
+ROOT = st.ROOT
+
+
+class FakeHost(run.Host):
+    """A machine whose stages end as `codes` says (0 when it says nothing),
+    with `free` GB of disk at each look, and an image make full leaves."""
+
+    def __init__(self, root, codes=None, free=(500,), late=(), commit="c0ffee" * 6, dirty=False):
+        super().__init__(root)
+        self.codes, self.free, self.late = codes or {}, list(free), set(late)
+        self.started, self._commit, self._dirty, self.t = [], commit, dirty, 0.0
+
+    def free_gb(self):
+        return self.free.pop(0) if len(self.free) > 1 else self.free[0]
+
+    def commit(self):
+        return self._commit
+
+    def dirty(self):
+        return self._dirty
+
+    def clock(self):
+        self.t += 61
+        return self.t
+
+    def launch(self, cmd, env, log, limit):
+        name = cmd[cmd.index("--child") + 1] if "--child" in cmd else ("doctor" if "doctor" in cmd else "build")
+        self.started.append((name, env))
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text("")
+        if name == "build":
+            image = self.root / st.FULL_IMAGE
+            image.parent.mkdir(parents=True, exist_ok=True)
+            image.write_bytes(b"image of " + self._commit.encode())
+        if name not in st.SHELL:
+            (log.parent / "verdict.json").write_text(json.dumps({"items": [["python", "pass"]], "why": "why it failed"}))
+        return self.codes.get(name, 0), name in self.late
+
+
+def results(host, start="doctor", limits=None):
+    out = host.root / "out"
+    return {r.stage: r for r in run.run(host, out, limits or st.Limits(), start, say=lambda *_: None)}
+
+
+class Order(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+
+    def test_every_stage_runs_in_order_and_the_run_passes(self):
+        host = FakeHost(self.root)
+        got = results(host)
+        self.assertEqual([n for n, _ in host.started], list(st.NAMES))
+        self.assertTrue(run.passed(got.values()))
+        self.assertEqual(got["terminal"].items, [("python", "pass")])
+
+    def test_a_failed_doctor_stops_everything_after_it(self):
+        got = results(FakeHost(self.root, {"doctor": 2}))
+        self.assertEqual(got["doctor"].result, "fail")
+        self.assertEqual({got[n].result for n in st.NAMES[1:]}, {"skipped"})
+
+    def test_a_failed_terminal_lets_the_rest_go_on(self):
+        host = FakeHost(self.root, {"terminal": 1})
+        got = results(host)
+        self.assertEqual(got["terminal"].result, "fail")
+        self.assertEqual(got["terminal"].note, "why it failed")
+        self.assertEqual([got[n].result for n in ("apps", "install", "installed", "again")], ["pass"] * 4)
+        self.assertFalse(run.passed(got.values()))
+
+    def test_a_failed_install_skips_the_boots_of_its_disk(self):
+        got = results(FakeHost(self.root, {"install": 1}))
+        self.assertEqual((got["installed"].result, got["installed"].note), ("skipped", "needs install"))
+        self.assertEqual(got["again"].result, "skipped")
+        self.assertEqual(got["apps"].result, "pass")
+
+    def test_a_stage_past_its_limit_fails_and_says_so(self):
+        got = results(FakeHost(self.root, late={"boot"}))
+        self.assertEqual(got["boot"].result, "fail")
+        self.assertIn("limit of 30 min", got["boot"].note)
+        self.assertEqual(got["terminal"].result, "skipped")
+
+    def test_the_build_needs_its_disk_before_it_starts(self):
+        got = results(FakeHost(self.root, free=(149,)))
+        self.assertEqual(got["build"].result, "stopped")
+        self.assertIn("149 GB free, below 150 GB", got["build"].note)
+        self.assertEqual({got[n].result for n in st.NAMES[2:]}, {"not run"})
+        self.assertEqual(got["doctor"].result, "pass", "the doctor only looks, whatever the disk")
+
+    def test_the_run_stops_itself_when_the_disk_runs_low_between_stages(self):
+        host = FakeHost(self.root, free=(500, 500, 99))
+        got = results(host)
+        self.assertEqual(got["boot"].result, "pass")
+        self.assertEqual(got["terminal"].result, "stopped")
+        self.assertEqual({got[n].result for n in st.NAMES[4:]}, {"not run"})
+        self.assertNotIn("apps", [n for n, _ in host.started])
+
+    def test_from_takes_the_stages_before_as_done(self):
+        host = FakeHost(self.root)
+        got = results(host, "installed")
+        self.assertEqual([got[n].result for n in st.NAMES[:6]], ["kept"] * 6)
+        self.assertEqual([n for n, _ in host.started], ["installed", "again"])
+
+    def test_the_image_of_a_commit_is_built_once(self):
+        first = FakeHost(self.root)
+        results(first)
+        again = FakeHost(self.root)
+        got = results(again)
+        self.assertNotIn("build", [n for n, _ in again.started])
+        self.assertIn("not built again", got["build"].note)
+        self.assertEqual(got["build"].result, "pass")
+        other = FakeHost(self.root, commit="beef" * 10)
+        results(other)
+        self.assertIn("build", [n for n, _ in other.started], "another commit is built")
+
+    def test_a_changed_tree_is_built_and_its_image_not_kept_for_the_commit(self):
+        results(FakeHost(self.root))
+        host = FakeHost(self.root, dirty=True)
+        got = results(host)
+        self.assertIn("build", [n for n, _ in host.started])
+        self.assertIn("not kept", got["build"].note)
+
+    def test_an_image_changed_since_its_stamp_is_built_again(self):
+        results(FakeHost(self.root))
+        (self.root / st.FULL_IMAGE).write_bytes(b"another image")
+        host = FakeHost(self.root)
+        results(host)
+        self.assertIn("build", [n for n, _ in host.started])
+
+    def test_a_build_that_leaves_no_image_fails(self):
+        class NoImage(FakeHost):
+            def launch(self, cmd, env, log, limit):
+                got = super().launch(cmd, env, log, limit)
+                (self.root / st.FULL_IMAGE).unlink(missing_ok=True)
+                return got
+        got = results(NoImage(self.root))
+        self.assertEqual(got["build"].result, "fail")
+        self.assertIn("no target/dev", got["build"].note)
+
+    def test_the_build_takes_at_most_the_cores_asked(self):
+        host = FakeHost(self.root)
+        results(host, limits=st.Limits(cores=8))
+        env = dict(host.started)["build"]
+        self.assertEqual(env["NONOS_JOBS"], "8")
+        self.assertLessEqual(int(env["NONOS_BUILD_JOBS"]) * int(env["NONOS_BUILD_CORES"]), 8)
+
+    def test_the_table_has_a_row_for_each_stage_and_its_items(self):
+        got = run.run(FakeHost(self.root, {"apps": 1}), self.root / "out", st.Limits(), say=lambda *_: None)
+        lines = run.table(got)
+        self.assertEqual(lines[0].split(), ["stage", "result", "time", "log"])
+        rows = [l for l in lines[1:] if not l.startswith("  ")]
+        self.assertEqual([r.split()[0] for r in rows], list(st.NAMES))
+        self.assertTrue(any(l.startswith("apps") and " fail " in l and "apps/run.log" in l for l in rows))
+        self.assertIn("  python: pass", lines)
+        self.assertRegex(rows[0], r" \d:\d\d:\d\d ")
+
+
+class Launch(unittest.TestCase):
+    def test_a_stage_past_its_limit_is_ended_with_all_it_started(self):
+        with tempfile.TemporaryDirectory() as d:
+            host = run.Host(d)
+            began = time.monotonic()
+            code, late = host.launch(["sh", "-c", "sleep 60 & sleep 60"], {}, Path(d, "x/run.log"), 1)
+            self.assertTrue(late)
+            self.assertLess(time.monotonic() - began, 30)
+
+    def test_what_a_stage_prints_is_in_its_log(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, late = run.Host(d).launch(["sh", "-c", "echo said; exit 3"], {}, Path(d, "x/run.log"), 30)
+            self.assertEqual((code, late), (3, False))
+            self.assertEqual(Path(d, "x/run.log").read_text(), "said\n")
+
+
+def steps_ran(failing=()):
+    seen = []
+
+    def take(q, s, out, serial):
+        seen.append(s)
+        return s not in failing
+    return take, seen
+
+
+class Walk(unittest.TestCase):
+    blocks = (st.Block(("a", "b")), st.Block(("c1", "c2"), "first"), st.Block(("d",), "second"))
+
+    def test_an_item_that_fails_is_said_and_the_next_is_taken(self):
+        take, seen = steps_ran({"c1"})
+        ok, got = boot.walked(None, self.blocks, None, None, take, say=lambda *_: None)
+        self.assertTrue(ok)
+        self.assertEqual(got, [("first", "fail at c1"), ("second", "pass")])
+        self.assertEqual(seen, ["a", "b", "c1", "d"])
+
+    def test_a_way_there_that_fails_ends_the_walk(self):
+        take, seen = steps_ran({"a"})
+        ok, got = boot.walked(None, self.blocks, None, None, take, say=lambda *_: None)
+        self.assertEqual((ok, got, seen), (False, [], ["a"]))
+
+    def test_each_wait_is_slowed_on_an_emulated_machine(self):
+        take, seen = steps_ran()
+        boot.walked(None, self.blocks, None, None, take, 3, lambda s, k: f"{s}*{k}", say=lambda *_: None)
+        self.assertEqual(seen[0], "a*3")
+
+
+class Judged(unittest.TestCase):
+    boot_ = st.Boot((), (), "disk", False, True, never=("[SETUP] screen 1 of 14",))
+
+    def judge(self, ok=True, got=(), held=True, text="", crashes=lambda t: []):
+        return boot.judged(self.boot_, ok, list(got), held, text, crashes)
+
+    def test_a_boot_that_held_to_everything_passes(self):
+        self.assertEqual(self.judge(), (True, ""))
+
+    def test_each_fault_fails_the_boot(self):
+        self.assertFalse(self.judge(ok=False)[0])
+        self.assertIn("python", self.judge(got=[("python", "fail at x")])[1])
+        self.assertIn("power itself off", self.judge(held=False)[1])
+        self.assertIn("screen 1 of 14", self.judge(text="[SETUP] screen 1 of 14: welcome")[1])
+        self.assertIn("crash", self.judge(crashes=lambda t: ["[PANIC] x"])[1])
+
+
+class Limits(unittest.TestCase):
+    def test_ports_are_a_range_of_unprivileged_ports(self):
+        self.assertEqual(st.ports("4400-4409"), (4400, 4409))
+        for bad in ("4400", "80-90", "4409-4400", "a-b", "4400-70000"):
+            with self.assertRaises(ValueError, msg=bad):
+                st.ports(bad)
+
+    def test_the_ports_a_machine_opens_are_read_from_its_flags(self):
+        self.assertEqual(st.opened(("--stick", "--net", "off")), [])
+        self.assertEqual(st.opened(("--forward", "2222:2222", "--forward=4401:80", "--vnc", "1")), [2222, 4401, 5901])
+
+    def test_no_boot_of_the_run_opens_a_port(self):
+        for name in st.NAMES[2:]:
+            self.assertEqual(st.opened(st.boot_of(name, 8).machine), [], name)
+
+    def test_every_boot_takes_the_cores_asked(self):
+        for name in st.NAMES[2:]:
+            m = st.boot_of(name, 4).machine
+            self.assertEqual(m[m.index("--smp") + 1], "4", name)
+
+    def test_the_image_boots_as_a_stick_and_its_disk_alone(self):
+        for name in ("boot", "terminal", "apps", "install"):
+            self.assertIn("--stick", st.boot_of(name, 8).machine, name)
+        for name in ("installed", "again"):
+            self.assertIn("--installed", st.boot_of(name, 8).machine, name)
+            self.assertTrue(st.boot_of(name, 8).held, name)
+
+
+class DryRun(unittest.TestCase):
+    def test_the_plan_holds_to_this_tree(self):
+        self.assertEqual(tree.problems(ROOT), [])
+
+    def test_the_dry_run_prints_every_stage_and_exits_zero(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-full-run"), "--dry-run"], cwd=ROOT,
+                           capture_output=True, text=True, timeout=300)
+        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr)
+        for name in st.NAMES:
+            self.assertRegex(r.stdout, rf"(?m)^{name}: .*at most \d+ min; log ")
+        self.assertIn("qemu: nix run .#qemu -- --image", r.stdout)
+        self.assertIn("item cc: absent", r.stdout)
+        self.assertIn("the plan holds to the tree", r.stdout)
+
+    def test_from_a_later_stage_needs_the_image_of_the_commit(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-full-run"), "--from", "terminal",
+                            "--out", tempfile.mkdtemp()], cwd=ROOT, capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, HOME=tempfile.mkdtemp()))
+        if (ROOT / run.STAMP).exists():
+            self.skipTest("this checkout has a stamped image")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("run --from build", r.stderr)
+
+
+def item(**kw):
+    base = dict(stage="terminal", name="x", program="cpython", steps=("type:cpython", "key:ret"))
+    base.update(kw)
+    return st.Item(**{k: tuple(v) if isinstance(v, list) else v for k, v in base.items()})
+
+
+class Planted(unittest.TestCase):
+    """The dry run names each fault planted in the items it is given."""
+
+    def problems(self, *extra):
+        return tree.problems(ROOT, all_items=[*st.items(), *extra])
+
+    def test_a_step_nonos_drive_does_not_take(self):
+        self.assertTrue(any("not a key name" in p for p in self.problems(item(steps=("key:Not A Key",)))))
+
+    def test_a_line_no_source_prints(self):
+        bad = self.problems(item(steps=("until:[SETUP] screen 2 of 14: time zoon:60",)))
+        self.assertTrue(any("time zoon" in p for p in bad), bad)
+
+    def test_a_line_the_item_says_it_prints_itself_is_taken(self):
+        self.assertEqual(self.problems(item(steps=("until:zz own line:60",), own=("zz own line",))), [])
+
+    def test_a_name_kill_does_not_find(self):
+        bad = self.problems(item(steps=("type:kill wallet_nonos",)))
+        self.assertTrue(any("kill finds no service" in p for p in bad), bad)
+
+    def test_a_program_the_terminal_does_not_run(self):
+        bad = self.problems(item(program="nosuchtool"))
+        self.assertTrue(any("nosuchtool" in p for p in bad), bad)
+
+    def test_an_item_with_neither_steps_nor_why(self):
+        bad = self.problems(item(steps=()))
+        self.assertTrue(any("neither steps nor why" in p for p in bad), bad)
+
+    def test_a_flag_the_machine_does_not_take_and_a_port_outside_the_range(self):
+        bad = tree.machine_problems(("--nosuch", "--lane", "nolane", "--forward", "2222:22"), ROOT, (4400, 4409))
+        self.assertEqual(len(bad), 3, bad)
+
+    def test_the_lines_of_the_tree_hold_and_a_misspelt_one_does_not(self):
+        self.assertIsNotNone(tree.printed("[SETUP] screen 14 of 14: review"))
+        self.assertIsNotNone(tree.printed("[TERM-OPEN] Settings opened"))
+        for bad in ("[TERM-OPEN] Settngs opened", "[NONOS] Handoff KO", "[FOO] bar"):
+            self.assertIsNone(tree.printed(bad), bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

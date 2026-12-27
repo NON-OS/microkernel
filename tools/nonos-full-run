@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The full image of this commit, from the build to a Power Off of the disk it
+installed, in one command.
+
+    tools/nonos-full-run [--out DIR] [--from STAGE] [--cores N] [--ports LO-HI]
+                         [--start-gb N] [--stop-gb N]
+    tools/nonos-full-run --dry-run
+
+The stages, in order (nonos_full_run/stages.py), each with its time limit:
+doctor (make doctor FOR=full), build (make full, once for a commit), boot
+(the handoff, every capsule, the measured loader, Tide), terminal (the
+programs of the Terminal, each with its line and a picture), apps (each app
+opened from the Terminal, a picture, closed), install (setup and the
+installer to an empty NVMe disk), installed (that disk alone: log in, write a
+file, Power Off) and again (log in, the file is there, Power Off ends the
+machine). Each stage writes DIR/STAGE/run.log, and a boot its serial log,
+pictures and verdict.json. A stage whose needs did not pass is skipped, the
+rest go on; the free disk is asked before the build (--start-gb, 150) and
+before each later stage (--stop-gb, 100), and below it the run stops itself
+and says so. It ends with a table of stage, result, time and log, and exits
+0 when every stage passed.
+
+--from STAGE takes the stages before it as done: the image of this commit,
+which the build stamps (target/full-run/built.json), and for installed and
+again the disk install wrote in DIR. The image of a commit is never built
+twice. --cores caps the build and the CPUs of each guest (8). QEMU opens no
+TCP port: each boot is driven over a unix socket in its state folder, and the
+plan holds every port a boot would open to --ports (4400-4409).
+
+--dry-run prints every stage with its limit, log and command, and each boot
+with its machine and steps, then holds the plan to the tree (tree.py): each
+step, each line waited for, each program and name killed, each flag of the
+machine, the image and the ports. It exits 1 when one does not hold, and
+needs no KVM.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from nonos_full_run import run, stages as st, tree  # noqa: E402
+
+
+def plan(a, limits, out):
+    """The lines of the dry run's plan."""
+    lines = []
+    for s in st.STAGES:
+        argv, env = run.command(s.name, out, limits)
+        lines.append(f"{s.name}: {s.what}; at most {s.limit // 60} min; log {out / s.name / 'run.log'}"
+                     + (f"; needs {', '.join(s.needs)}" if s.needs else ""))
+        lines.append("  $ " + " ".join(f"{k}={v}" for k, v in env.items()) + (" " if env else "") + " ".join(argv))
+        if s.name in st.SHELL:
+            continue
+        sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+        from nonos_drive import machine as drive
+        boot = st.boot_of(s.name, limits.cores)
+        state = out / boot.state
+        qemu = drive.command(str(ROOT / st.FULL_IMAGE), out / s.name / "serial.log",
+                             [*boot.machine, "--state", str(state)])
+        lines.append("  qemu: " + " ".join(qemu))
+        for block in boot.blocks:
+            what = f"item {block.label}" if block.label else "steps " + " + ".join(block.files)
+            lines.append(f"  {what}: {len(block.steps)} steps")
+        lines += [f"  item {n}: absent, {why}" for n, why in boot.absent]
+        if boot.held:
+            lines.append("  then: the guest powers itself off and QEMU holds it there")
+        lines += [f"  never on serial: {line}" for line in boot.never]
+    lines.append(f"QEMU opens no TCP port; ports allowed {limits.ports[0]}-{limits.ports[1]}; "
+                 f"disk {limits.start_gb} GB before the build, {limits.stop_gb} GB before each later stage")
+    return lines
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--out", type=Path, help="where each stage writes (default target/full-run/COMMIT)")
+    ap.add_argument("--from", dest="start", choices=st.NAMES, default=st.NAMES[0], help="the first stage to run")
+    ap.add_argument("--cores", type=int, default=8, help="the CPUs the build and each guest take (8)")
+    ap.add_argument("--ports", default="4400-4409", help="the host ports a boot may open (4400-4409)")
+    ap.add_argument("--start-gb", type=int, default=150, help="free disk the build needs to start (150)")
+    ap.add_argument("--stop-gb", type=int, default=100, help="free disk below which the run stops itself (100)")
+    ap.add_argument("--dry-run", action="store_true", help="print the plan, hold it to the tree, start nothing")
+    ap.add_argument("--child", choices=st.NAMES, help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    if a.cores < 1:
+        ap.error("--cores: at least 1")
+    try:
+        ports = st.ports(a.ports)
+    except ValueError as e:
+        ap.error(f"--ports {e}")
+    if a.child:
+        from nonos_full_run import boot
+        return boot.run_stage(a.child, a.out, a.cores)
+    limits = st.Limits(a.cores, ports, a.start_gb, a.stop_gb)
+    host = run.Host(ROOT)
+    out = (a.out or ROOT / "target/full-run" / (host.commit()[:12] or "tree")).resolve()
+    if a.dry_run:
+        print("\n".join(plan(a, limits, out)))
+        bad = tree.problems(ROOT, a.cores, ports)
+        for line in bad:
+            print(f"nonos-full-run: {line}")
+        print(f"nonos-full-run: the plan holds to the tree" if not bad else
+              f"nonos-full-run: {len(bad)} problem(s)")
+        return 1 if bad else 0
+    if a.start != st.NAMES[0] and st.NAMES.index(a.start) > st.NAMES.index("build") \
+            and not run.stamp_holds(host, host.commit()):
+        print(f"nonos-full-run: --from {a.start} needs the image of {host.commit()[:12]}, and none is stamped; "
+              "run --from build", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    results = run.run(host, out, limits, a.start)
+    lines = run.table(results)
+    print("\n".join(lines))
+    (out / "table.txt").write_text("\n".join(lines) + "\n")
+    (out / "table.json").write_text(json.dumps([r.__dict__ for r in results], indent=1) + "\n")
+    return 0 if run.passed(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

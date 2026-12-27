@@ -1,0 +1,8 @@
+# On the installed disk, before the reboot: cpython writes a file in /home and
+# reads it back. cpython holds Debug, so what it prints is on serial as well
+# as on the Terminal (userland/capsule_cpython/Capsule.mk).
+# own: full-run wrote kept across the reboot
+type:cpython -c "open('/home/full-run-kept.txt','w').write('kept across the reboot'); print('full-run wrote', open('/home/full-run-kept.txt').read())"
+key:ret
+until:full-run wrote kept across the reboot:180
+shot:written

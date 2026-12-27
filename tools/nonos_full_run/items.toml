@@ -1,0 +1,123 @@
+# What the run does in the Terminal and the apps it opens, in the order it
+# takes them (nonos_full_run/stages.py). An item with steps is taken at the
+# console of the Terminal (console.steps), and passes when each of its steps
+# happens; one that fails is said, and the next is taken. An item with
+# `absent` names why the full image cannot take it, and the run says so.
+# `own` are the lines the item's own command prints, which no file of the
+# tree holds; `upstream` those a program built from pinned sources prints.
+# rg and sd hold no Debug (their Capsule.mk), so their output is written to a
+# file and read back by cpython, which holds it.
+
+[[item]]
+stage = "terminal"
+name = "python"
+program = "cpython"
+steps = ["type:cpython -c \"open('/home/full-run.txt','w').write('full-run needle 42'); print('full-run python', 40+2)\"",
+         "key:ret", "until:full-run python 42:180", "shot:python"]
+own = ["full-run python 42"]
+
+[[item]]
+stage = "terminal"
+name = "cc"
+absent = "cc-test, the C compiler run, is a runner of the test image (make test-image), not of the full set"
+
+[[item]]
+stage = "terminal"
+name = "cargo build of ripgrep"
+absent = "no image carries cargo; rustc-test, the Rust compiler run, is a runner of the test image"
+
+[[item]]
+stage = "terminal"
+name = "go"
+absent = "go-test and go-std are runners of the test image (make test-image), not of the full set"
+
+[[item]]
+stage = "terminal"
+name = "node"
+absent = "no image carries node; qjs, the JavaScript of NONOS, is on the test image and out of 0.9.4"
+
+[[item]]
+stage = "terminal"
+name = "wasm"
+program = "wasm"
+steps = ["type:wasm --version", "key:ret", "until:Wasm3 v:180", "shot:wasm"]
+upstream = ["Wasm3 v"]
+
+[[item]]
+stage = "terminal"
+name = "rg"
+program = "rg"
+steps = ["type:rg needle /home/full-run.txt > /home/full-run-rg.txt", "key:ret", "wait:20",
+         "type:cpython -c \"print('full-run rg', open('/home/full-run-rg.txt').read().strip())\"",
+         "key:ret", "until:full-run rg full-run needle 42:180", "shot:rg"]
+own = ["full-run rg full-run needle 42"]
+
+[[item]]
+stage = "terminal"
+name = "sd"
+program = "sd"
+steps = ["type:sd needle thread /home/full-run.txt", "key:ret", "wait:20",
+         "type:cpython -c \"print('full-run sd', open('/home/full-run.txt').read())\"",
+         "key:ret", "until:full-run sd full-run thread 42:180", "shot:sd"]
+own = ["full-run sd full-run thread 42"]
+
+[[item]]
+stage = "apps"
+name = "Settings"
+program = "settings"
+steps = ["type:settings", "key:ret", "until:[TERM-OPEN] Settings opened:60", "wait:10", "shot:settings",
+         "key:ctrl+alt+t", "wait:6", "type:kill settings", "key:ret", "until:[WIN-CLOSE] Settings closed:60", "wait:3"]
+
+[[item]]
+stage = "apps"
+name = "Marketplace"
+program = "marketplace"
+steps = ["type:marketplace", "key:ret", "until:[TERM-OPEN] Marketplace opened:60", "wait:10", "shot:marketplace",
+         "key:ctrl+alt+t", "wait:6", "type:kill store", "key:ret", "until:[WIN-CLOSE] Marketplace closed:60", "wait:3"]
+
+[[item]]
+stage = "apps"
+name = "Tide"
+absent = "engine.tide has no window: the boot stage waits for its line, [TIDE] capsule spawned"
+
+[[item]]
+stage = "apps"
+name = "City"
+program = "city"
+steps = ["type:city", "key:ret", "until:[TERM-OPEN] City opened:60", "until:[APP] City: first frame at:180",
+         "wait:10", "shot:city"]
+
+# The Agora is the A key of the City, left open by the item above; with no
+# network it says why it is not on the mixnet (capsule_city agora_lines.rs).
+[[item]]
+stage = "apps"
+name = "Agora"
+program = "city"
+steps = ["key:a", "until:[CITY-AGORA] :120", "wait:5", "shot:agora",
+         "key:ctrl+alt+t", "wait:6", "type:kill city", "key:ret", "until:[WIN-CLOSE] City closed:60", "wait:3"]
+
+[[item]]
+stage = "apps"
+name = "Wallet"
+program = "wallet"
+steps = ["type:wallet", "key:ret", "until:[TERM-OPEN] Wallet opened:60", "wait:10", "shot:wallet",
+         "key:ctrl+alt+t", "wait:6", "type:kill nonos_wallet", "key:ret", "until:[WIN-CLOSE] Wallet closed:60", "wait:3"]
+
+[[item]]
+stage = "apps"
+name = "Lone Wolf"
+absent = "the lone-wolf vault of the Wallet is made through its custody screens, and no steps file walks them yet"
+
+[[item]]
+stage = "apps"
+name = "Files"
+program = "files"
+steps = ["type:files", "key:ret", "until:[TERM-OPEN] Files opened:60", "wait:10", "shot:files",
+         "key:ctrl+alt+t", "wait:6", "type:kill file_manager", "key:ret", "until:[WIN-CLOSE] Files closed:60", "wait:3"]
+
+[[item]]
+stage = "apps"
+name = "About"
+program = "about"
+steps = ["type:about", "key:ret", "until:[TERM-OPEN] Proofs opened:60", "wait:10", "shot:proofs",
+         "key:ctrl+alt+t", "wait:6", "type:kill about", "key:ret", "until:[WIN-CLOSE] Proofs closed:60", "wait:3"]

@@ -1,0 +1,176 @@
+[
+ {
+  "name": "needs-ignored",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "        missing = [n for n in s.needs if n not in passed]",
+  "new": "        missing = []"
+ },
+ {
+  "name": "disk-floor-ignored",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "        if free < floor:",
+  "new": "        if False:"
+ },
+ {
+  "name": "build-floor-is-the-stop-floor",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "        floor = limits.start_gb if s.name == \"build\" else limits.stop_gb",
+  "new": "        floor = limits.stop_gb"
+ },
+ {
+  "name": "stamp-ignored",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "        if s.name == \"build\" and not dirty and (why := stamp_holds(host, commit)):",
+  "new": "        if False:"
+ },
+ {
+  "name": "stamp-of-a-changed-tree-taken",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "        if s.name == \"build\" and not dirty and (why := stamp_holds(host, commit)):",
+  "new": "        if s.name == \"build\" and (why := stamp_holds(host, commit)):"
+ },
+ {
+  "name": "stamp-digest-ignored",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "    if rec.get(\"sha256\") != host.digest(image):",
+  "new": "    if False:"
+ },
+ {
+  "name": "stamp-of-another-commit-taken",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "    if rec.get(\"commit\") != commit or not commit or not image.is_file():",
+  "new": "    if not image.is_file():"
+ },
+ {
+  "name": "late-is-pass",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "        if late:",
+  "new": "        if False:"
+ },
+ {
+  "name": "build-without-image-passes",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "                res.result, res.note = \"fail\", f\"make full ended with no {st.FULL_IMAGE}\"",
+  "new": "                pass"
+ },
+ {
+  "name": "from-runs-the-stages-before",
+  "file": "tools/nonos_full_run/run.py",
+  "old": "        if k < first:",
+  "new": "        if False:"
+ },
+ {
+  "name": "item-ends-the-walk",
+  "file": "tools/nonos_full_run/boot.py",
+  "old": "        if not block.label:",
+  "new": "        if True:"
+ },
+ {
+  "name": "way-there-goes-on",
+  "file": "tools/nonos_full_run/boot.py",
+  "old": "            if failed:\n                say(",
+  "new": "            if False:\n                say("
+ },
+ {
+  "name": "held-ignored",
+  "file": "tools/nonos_full_run/boot.py",
+  "old": "    if boot.held and not held_ok:",
+  "new": "    if False:"
+ },
+ {
+  "name": "never-ignored",
+  "file": "tools/nonos_full_run/boot.py",
+  "old": "    said = [line for line in boot.never if line in serial_text]",
+  "new": "    said = []"
+ },
+ {
+  "name": "crash-ignored",
+  "file": "tools/nonos_full_run/boot.py",
+  "old": "    crashed = crashes(serial_text)",
+  "new": "    crashed = []"
+ },
+ {
+  "name": "failed-item-passes",
+  "file": "tools/nonos_full_run/boot.py",
+  "old": "        got.append((block.label, \"pass\" if failed is None else f\"fail at {failed}\"))",
+  "new": "        got.append((block.label, \"pass\"))"
+ },
+ {
+  "name": "line-check-off",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "                    elif printed(text, root) is None:",
+  "new": "                    elif False:"
+ },
+ {
+  "name": "format-takes-any-share",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "            if got is not None and 2 * got[0] >= len(text) \\",
+  "new": "            if got is not None \\"
+ },
+ {
+  "name": "places-take-any-word",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "                    and all(w in words for hole in got[1] for w in WORD.findall(hole) if not w.isdigit()):",
+  "new": "                    and True:"
+ },
+ {
+  "name": "tag-takes-any-word",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "        if all(w in words for w in WORD.findall(m.group(2))):",
+  "new": "        if True:"
+ },
+ {
+  "name": "kill-check-off",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "                if s.startswith(\"type:kill \") and not killable(s[len(\"type:kill \"):], root):",
+  "new": "                if False:"
+ },
+ {
+  "name": "port-range-off",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "    out += [f\"port {p} is opened, outside {lo}-{hi}\" for p in st.opened(machine) if not lo <= p <= hi]",
+  "new": "    out += []"
+ },
+ {
+  "name": "program-check-off",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "        if not i.absent and i.program and not program(i.program, root):",
+  "new": "        if False:"
+ },
+ {
+  "name": "syntax-check-off",
+  "file": "tools/nonos_full_run/tree.py",
+  "old": "                if (why := problem(s)):",
+  "new": "                if False:"
+ },
+ {
+  "name": "no-stick",
+  "file": "tools/nonos_full_run/stages.py",
+  "old": "    live = (\"--stick\", *net)",
+  "new": "    live = net"
+ },
+ {
+  "name": "cores-ignored",
+  "file": "tools/nonos_full_run/stages.py",
+  "old": "    net = (\"--net\", \"off\", \"--smp\", str(cores))",
+  "new": "    net = (\"--net\", \"off\", \"--smp\", \"8\")"
+ },
+ {
+  "name": "build-takes-every-core",
+  "file": "tools/nonos_full_run/stages.py",
+  "old": "\"NONOS_BUILD_CORES\": str(max(1, cores // jobs))",
+  "new": "\"NONOS_BUILD_CORES\": str(cores)"
+ },
+ {
+  "name": "power-off-not-waited",
+  "file": "tools/nonos_full_run/stages.py",
+  "old": "    if name == \"installed\":\n        return Boot(off, (made_of(\"console.steps\", \"write.steps\"), made_of(\"off.steps\")), \"disk\", False, True,",
+  "new": "    if name == \"installed\":\n        return Boot(off, (made_of(\"console.steps\", \"write.steps\"), made_of(\"off.steps\")), \"disk\", False, False,"
+ },
+ {
+  "name": "ports-any-range",
+  "file": "tools/nonos_full_run/stages.py",
+  "old": "    if not 1024 <= lo <= hi <= 65535:",
+  "new": "    if False:"
+ }
+]

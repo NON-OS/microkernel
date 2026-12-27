@@ -347,6 +347,8 @@ let
       "-m unittest discover -s tools/nonos_cut_boot -t tools -p 'test_*.py'" "-m unittest discover -s tools/nonos_apple_bench -t tools -p 'test_*.py'"
       # The whole walk of the test image, judged row by row and boot by boot.
       "-m unittest discover -s tools/nonos_full_walk -t tools -p 'test_*.py'"
+      # The full run of the full image as one command: its stages, limits and dry run.
+      "-m unittest discover -s tools/nonos_full_run -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_privacy -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/doc_audit -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_proofs_affected -t tools -p 'test_*.py'" "-m unittest discover -s tools/nonos_capsule_check -t . -p 'test_*.py'"
@@ -391,6 +393,8 @@ let
       "-m unittest discover -s tools/nonos_crate_twice -t tools -p 'test_*.py'"
       # The full walk of the one image: every row and boot judged, per area.
       "-m unittest discover -s tools/nonos_full_walk -t tools -p 'test_*.py'"
+      # The full run of the full image as one command: its stages, limits and dry run.
+      "-m unittest discover -s tools/nonos_full_run -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_sbom -t tools -p 'test_*.py'"
       # The shard plan of the flake checks in CI, and its weight files.
       "-m unittest discover -s tools/nonos_ci_shards -t tools -p 'test_*.py'"

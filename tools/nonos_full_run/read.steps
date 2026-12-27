@@ -1,0 +1,6 @@
+# On the installed disk, after the reboot: the file write.steps left is read.
+# own: full-run read kept across the reboot
+type:cpython -c "print('full-run read', open('/home/full-run-kept.txt').read())"
+key:ret
+until:full-run read kept across the reboot:180
+shot:read

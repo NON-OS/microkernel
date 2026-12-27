@@ -1,0 +1,7 @@
+# The first boot of the full image: the lines that say it came up, each from
+# the tree (src/nonos_main.rs, the capsule spawner of init, the measured boot
+# of the loader), and Tide, the engine of the full set, which has no window.
+until:[NONOS] Handoff OK:900
+until:Capsules spawned:900
+until:[BOOT-ATTEST] bootloader measured and enrolled:900
+until:[TIDE] capsule spawned:900
