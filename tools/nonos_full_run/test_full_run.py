@@ -278,6 +278,33 @@ class Limits(unittest.TestCase):
             self.assertTrue(st.boot_of(name, 8).held, name)
 
 
+class Walks(unittest.TestCase):
+    """The keys of the install boot and of the installed disk are those the
+    image answers: setup hands the screen to the installer only when its
+    mode is Install (src/userspace/init/supervisor/after_setup.rs), and the
+    installed system asks for a new lock passphrase at its first start."""
+
+    @staticmethod
+    def walk(name, block=0):
+        return list(st.boot_of(name, 8).blocks[block].steps)
+
+    def test_the_install_boot_takes_install_in_setup(self):
+        steps = self.walk("install")
+        self.assertTrue(steps[0].startswith("until:[SETUP-WIZARD] capsule spawned"), "no boot menu keys first")
+        lock = steps.index("then:[SETUP] screen 5 of 14: lock:300")
+        mode = steps.index("then:[SETUP] screen 6 of 14: mode:300")
+        nxt = steps.index("then:[SETUP] screen 7 of 14: network:300")
+        self.assertFalse([s for s in steps[lock:mode] if s.startswith("type:")], "Install takes no passphrase")
+        keys = [s for s in steps[mode:nxt] if s.startswith("key:")]
+        self.assertEqual(keys, ["key:end", "key:ret"], "End takes Install, the last mode")
+        self.assertTrue(any(s.startswith("then:[INSTALL] done:") for s in steps))
+
+    def test_the_second_start_opens_the_lock_with_the_kept_word(self):
+        steps = self.walk("again")
+        up = steps.index("then:[SHELL] lock screen up:900")
+        self.assertEqual(steps[up + 1], f"type:{st.WORD}")
+
+
 class DryRun(unittest.TestCase):
     def test_the_plan_holds_to_this_tree(self):
         self.assertEqual(tree.problems(ROOT), [])
