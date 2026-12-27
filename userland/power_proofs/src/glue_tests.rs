@@ -33,7 +33,7 @@ fn a_poff_frame_goes_to_power_off_with_the_senders_standing() {
     assert!(RUNNER.contains("let from_shell = from == Caller::Shell;"));
     let poff = at(RUNNER, "if crate::off::wire::is_poff(req) {");
     assert!(poff < at(RUNNER, "crate::off::requested(req, from_shell, &mut out_buf)"));
-    assert!(poff < at(RUNNER, "route(&mut state, req, from, &mut out_buf)"));
+    assert!(poff < at(RUNNER, "route(&mut state, req, (from, asker), &mut out_buf)"));
 }
 
 #[test]
@@ -47,7 +47,7 @@ fn only_the_rules_off_reaches_admin_shutdown() {
 
 #[test]
 fn the_power_port_checks_the_sender_before_any_op() {
-    let check = at(ROUTER, "if !op_allowed(req.op, from) {");
+    let check = at(ROUTER, "if !off_allowed(req.op, from, asker) {");
     assert!(check < at(ROUTER, "OP_REBOOT => reboot::run"));
     assert!(check < at(ROUTER, "OP_SHUTDOWN => shutdown::run"));
 }

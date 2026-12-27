@@ -67,3 +67,12 @@ fn the_kernels_list_names_the_shell_and_both_installers_only() {
     want.extend(INSTALLERS.iter().map(|s| core::str::from_utf8(s).unwrap()));
     assert_eq!(names, want);
 }
+
+#[test]
+fn the_runner_asks_the_kernel_stamped_sender_whether_it_runs_an_asker() {
+    let r = flat(RUNNER);
+    let asker = r
+        .find("letasker=OFF_ASKERS.iter().any(|s|super::caller::runs(sender_pid,s));")
+        .expect("asker");
+    assert!(r.find("RECV_TIMEOUT_MS,&mutsender_pid,None);").unwrap() < asker);
+}

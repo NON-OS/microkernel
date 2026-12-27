@@ -15,11 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod policy_push;
+mod power_off;
 mod reboot;
 mod restart;
 mod shutdown;
 
 pub use policy_push::mk_admin_policy_push;
+pub use power_off::power_off;
 pub use reboot::mk_admin_reboot;
 pub use restart::power_restart;
 pub use shutdown::mk_admin_shutdown;

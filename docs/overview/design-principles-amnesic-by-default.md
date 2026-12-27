@@ -57,7 +57,9 @@ the Power key ask "Power off and wipe memory?", and a confirmed answer goes to
 installers restart through the same capsule with `power_restart`
 (`on_after_key` in `userland/capsule_install/src/install/event/after.rs`), and
 it lets the shell and the two installers alone reboot (`op_allowed` in
-`userland/capsule_power/src/off/rule.rs`). A booted check of Power Off found a
+`userland/capsule_power/src/off/rule.rs`). The installer window, full screen
+with no desktop to ask, may also power off by the same wiped shutdown, and
+nothing more (`off_allowed` in the same file). A booted check of Power Off found a
 secret in RAM 8 times before and 0 times after
 (`docs/security/privacy-evidence/2026-10-25/zs/`).
 

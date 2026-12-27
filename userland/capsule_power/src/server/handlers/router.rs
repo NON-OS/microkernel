@@ -18,19 +18,25 @@
 //! operation's handler; a sender not allowed the operation gets EPERM.
 
 use super::{health, reboot, shutdown};
-use crate::off::rule::{op_allowed, Caller, EPERM};
+use crate::off::rule::{off_allowed, Caller, EPERM};
 use crate::protocol::{parse, E_BAD_OP, OP_HEALTHCHECK, OP_REBOOT, OP_SHUTDOWN};
 use crate::server::respond;
 use crate::state::PowerState;
 
 /// One `power` request. Reboot runs for the shell and the installers,
-/// shutdown for the shell alone (`op_allowed`).
-pub fn route(state: &mut PowerState, input: &[u8], from: Caller, out: &mut [u8]) -> usize {
+/// shutdown for the shell and the installer window (`off_allowed`); `asker`
+/// says the sender runs the installer window.
+pub fn route(
+    state: &mut PowerState,
+    input: &[u8],
+    (from, asker): (Caller, bool),
+    out: &mut [u8],
+) -> usize {
     let (req, _payload) = match parse(input) {
         Ok(parsed) => parsed,
         Err((req, status)) => return respond::status(out, &req, status),
     };
-    if !op_allowed(req.op, from) {
+    if !off_allowed(req.op, from, asker) {
         return respond::status(out, &req, EPERM);
     }
     match req.op {
