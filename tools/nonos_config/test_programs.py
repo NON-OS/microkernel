@@ -8,6 +8,8 @@ then embeds, as tools/nix/image.nix and the preflight choose them."""
 
 import json
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -49,6 +51,34 @@ class Programs(unittest.TestCase):
         pairs = re.findall(r'#\[cfg\(feature = "([^"]+)"\)\]\s*tool_capsule!\(\s*"tool\.([^"]+)"', block)
         self.assertEqual(pairs, [(f"nonos-capsule-{s}", s) for s in LISTED])
         self.assertEqual(block.count("tool_capsule!("), len(LISTED), "no entry without its feature")
+
+    def test_nonos_app_regen_writes_the_feature_of_a_tool_it_lists(self):
+        files = ("tools/nonos-app", "userland/apps.list", "Cargo.toml", "src/userspace/tool_capsules/apps.rs",
+                 "userland/capsule_desktop_shell/src/state/tool_apps.rs")
+        with tempfile.TemporaryDirectory() as d:
+            for rel in files:
+                (Path(d) / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / rel, Path(d) / rel)
+            with open(Path(d) / "userland/apps.list", "a", encoding="utf-8") as f:
+                f.write("newtool newtool 4990 4991\n")
+            r = subprocess.run(["bash", str(Path(d) / "tools/nonos-app"), "regen"], capture_output=True, text=True,
+                               timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            cargo = (Path(d) / "Cargo.toml").read_text()
+            self.assertRegex(cargo, r'\nnonos-capsule-newtool +\= \["nonos-tool-registry"\]\n')
+            group = re.search(r"\nnonos-tool-capsules +\= \[(.*)\]\n", cargo).group(1)
+            self.assertEqual(group.split(", ")[-1], '"nonos-capsule-newtool"')
+            self.assertEqual(len(group.split(", ")), len(LISTED) + 1)
+            self.assertIn('#[cfg(feature = "nonos-capsule-newtool")]', (Path(d) / files[3]).read_text())
+            self.assertIn('service: b"tool.newtool"', (Path(d) / files[4]).read_text())
+            back = "\n".join(l for l in cargo.split("\n") if not l.startswith("nonos-capsule-newtool "))
+            self.assertEqual(back.replace(', "nonos-capsule-newtool"', ""), (ROOT / "Cargo.toml").read_text(),
+                             "no other line moved")
+            # Taken out of the list again, its feature goes with it.
+            listed = (Path(d) / "userland/apps.list").read_text().replace("newtool newtool 4990 4991\n", "")
+            (Path(d) / "userland/apps.list").write_text(listed)
+            subprocess.run(["bash", str(Path(d) / "tools/nonos-app"), "regen"], check=True, capture_output=True, timeout=60)
+            self.assertEqual((Path(d) / "Cargo.toml").read_text(), (ROOT / "Cargo.toml").read_text())
 
     def test_an_image_carries_the_programs_its_choice_names_and_no_other(self):
         bare = Choice(CAT.mandatory)
