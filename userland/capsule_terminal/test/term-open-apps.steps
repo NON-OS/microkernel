@@ -79,7 +79,7 @@ wait:10
 shot:app_store
 key:ctrl+alt+t
 wait:6
-type:kill app_store
+type:kill store
 key:ret
 until:[WIN-CLOSE] Marketplace closed:60
 wait:3
@@ -90,7 +90,7 @@ wait:10
 shot:wallet_nonos
 key:ctrl+alt+t
 wait:6
-type:kill wallet_nonos
+type:kill nonos_wallet
 key:ret
 until:[WIN-CLOSE] Wallet closed:60
 wait:3
