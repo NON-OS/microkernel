@@ -8,6 +8,7 @@ What a machine needs to boot NONOS 0.9.4 from a USB stick, and to install it on 
 | [Firmware](#processor-and-firmware) | UEFI; there is no legacy BIOS path |
 | [Random source](#processor-and-firmware) | RDRAND or a TPM, or virtio-rng in a virtual machine |
 | [Secure Boot and a TPM](#secure-boot-and-the-tpm) | neither, for Standard on a `standard` image; both, for Hardened |
+| [IOMMU](#the-iommu) | VT-d or AMD-Vi, turned on in the firmware |
 | [Memory](#memory) | the kernel file, its loaded segments and the least boot heap, measured from each image; above that, the amount decides what runs |
 | [USB stick](#usb-stick) | 2 GB or more |
 | [Install disk](#a-disk-to-install-to) | NVMe or SATA, 2177 MiB or more, with 512-byte blocks; the whole disk |
@@ -16,7 +17,7 @@ What a machine needs to boot NONOS 0.9.4 from a USB stick, and to install it on 
 ## Processor and firmware
 
 - An x86_64 processor, with one core or many. NONOS starts every core the firmware enables, up to 256 ([constants.rs](../../src/arch/x86_64/gdt/constants.rs#L17 "MAX_CPUS")), and uses them all. The image carries one loader, `EFI/BOOT/BOOTX64.EFI`, and an x86_64 kernel ([esp.py](../../tools/nonos_seal/esp.py#L40 "place")).
-- UEFI firmware. The stick is a GPT disk whose only boot path is its EFI system partition, the [ESP](../overview/glossary-dma-pool.md#esp). There is no legacy BIOS path.
+- UEFI firmware. The stick is a GPT disk whose only boot path is its EFI system partition, the [ESP](../overview/glossary-dma-pool.md#esp). There is no legacy BIOS path: turn CSM, also called Legacy or compatibility support, off in the firmware settings.
 - The NX bit, and at least 36 bits of physical address. The loader stops on a processor without them, and its reason reads `This CPU has no NX bit` or `This CPU addresses under 36 bits of physical memory` ([hardware.rs](../../nonos-bootloader/src/boot/security/hardware.rs#L27 "verify_hardware_requirements")).
 - A hardware random source. Every boot entry needs one for the keys of the boot, and the menu lists `HARDWARE RNG` as missing when none answers ([`nonos-bootloader/src/bootmenu/ready.rs:58`](../../nonos-bootloader/src/bootmenu/ready.rs#L58 "hardware_rng_available")). The advice of the loader itself is to turn on RDRAND or the TPM in the firmware, or to give a virtual machine a virtio-rng device ([`nonos-bootloader/src/display/boot/refusal/platform.rs:37`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L37 "remedy")).
 
@@ -30,7 +31,9 @@ What the firmware must have on depends on the boot entry you pick and on how the
 | Air-Gapped | not needed | needed, for the [rollback floor](../overview/glossary-peer-list.md#rollback-floor) |
 | Hardened | on, with a platform key (PK) and a signature database (db) | needed |
 
-These are the floors of an image built with the `standard`, `qemu` or `core` [build profile](../overview/glossary-boot-root-record.md#build-profile). An image built `hardened` or `airgapped` uses the loader production policy: every entry then needs [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm), because the menu can raise the floor of the build and never lower it. The menu shows that floor as `BUILD FLOOR` ([`nonos-bootloader/src/security/enforce/modes/mod.rs:19`](../../nonos-bootloader/src/security/enforce/modes/mod.rs#L19 "standard")), beside the Secure Boot and TPM state, before you choose.
+Hardened and Air-Gapped also need an IOMMU in service, and stop without one whatever DMA protection says ([The IOMMU](#the-iommu)).
+
+These are the floors of an image built with the `standard`, `qemu` or `core` [build profile](../overview/glossary-boot-root-record.md#build-profile). An image built `hardened` or `airgapped` uses the loader production policy: every entry then needs [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) and a [TPM](../overview/glossary-stark-proof.md#tpm), because the menu can raise the floor of the build and never lower it. The text menu lists that floor as `build floor` ([`nonos-bootloader/src/security/enforce/modes/mod.rs:19`](../../nonos-bootloader/src/security/enforce/modes/mod.rs#L19 "standard")), beside the Secure Boot and TPM state, before you choose.
 
 Unless the NONOS db certificate is enrolled in your firmware, turn Secure Boot off and boot Standard. Firmware with Secure Boot on starts a loader only when its own db trusts the signature, and the [seal](../overview/glossary-rollback-index.md#seal) signs `BOOTX64.EFI` with the NONOS db key and no other ([`tools/nonos_seal/chain.py:100`](../../tools/nonos_seal/chain.py#L100 "secure_boot")). Without that key the loader is not signed for Secure Boot at all, and a `--release` seal of a `hardened` or `airgapped` image stops. With Secure Boot off the firmware starts any loader; [Boot chain and signatures](../security/boot-chain-and-signatures-capsules.md#secure-boot) says what still holds. A `hardened` or `airgapped` image cannot boot that way, because every entry on it needs Secure Boot. This release documents no procedure for the enrollment, and booting with Secure Boot on is not tested in this release.
 
@@ -40,6 +43,12 @@ A Standard boot runs without a TPM, with these things missing:
 - No measured check of the loader. The kernel checks the loader file the loader handed over, on the word of the loader itself, and its log says `self-reported, not measured`.
 - No key for an installed disk [data volume](../overview/glossary-claim-epoch.md#data-volume). The kernel derives that key from the TPM ([kernel_label.rs](../../src/security/tpm/machine_key/kernel_label.rs#L37 "derive_for_kernel")), and without one it leaves the volume closed.
 - No remembered Wi-Fi networks. A remembered passphrase is sealed with ChaCha20-Poly1305 under a key the TPM derives ([file.rs](../../userland/nonos_wifi_client/src/saved/file.rs#L29 "seal_file")), and is never written in the clear. Without a TPM, remembering a network fails with `No TPM to seal the passphrase with` ([error.rs](../../userland/nonos_wifi_client/src/saved/error.rs#L44 "NoTpm")).
+
+## The IOMMU
+
+The IOMMU, which firmware calls VT-d on Intel and AMD-Vi or IOMMU on AMD, keeps each device to the memory its driver gave it. Turn it on in the firmware settings.
+
+With no IOMMU in service every entry stops before any driver starts, on a screen titled `NONOS BOOT STOPPED` with the step `IOMMU`, and no key goes on from there: hold the power button to turn the machine off, then turn the IOMMU on in the firmware. On a machine that has none, the boot menu entry DMA protection switches the protection off; Standard, Safe Mode, Recovery and Install then start, while Hardened and Air-Gapped still stop. With the protection off, only one disk controller and one display controller are driven. Every other device that reads memory itself is refused: USB keyboards and mice, network and Wi-Fi cards, and sound. Without a PS/2 keyboard, setup then cannot be answered, so turning the IOMMU on is the way to use such a machine ([Platform coverage](../hardware/coverage-platform.md)).
 
 ## Memory
 
@@ -75,10 +84,10 @@ Which controllers and chips have drivers, and what has been seen working, is in 
 
 ## Network
 
-A network is optional: the default of setup is no network at all.
+A network is optional, and off until you turn it on. On a real machine [kernel setup](../boot/kernel-setup.md) starts with Network `Off`, so no network driver starts, wired or Wi-Fi, and the Network step of first-boot setup finds no card. To use one, highlight an entry in the boot menu, press `k`, and set Network to `Wired only` or `Wired and Wi-Fi`.
 
 - Wi-Fi goes through the drivers [Wi-Fi drivers](../drivers/wifi/README.md) lists, each with its status: Intel iwlwifi, Realtek RTL8821CE, RTL8822CE and RTL8852BE, and MediaTek MT7921. On an Intel card the driver takes but cannot join on, the Wi-Fi row reads `This card is not supported; use Ethernet or USB tethering` ([iwlwifi](../drivers/wifi/iwlwifi.md)). NONOS 0.9.4 has no USB Wi-Fi driver.
-- A wired card with a driver in the image is used as soon as a cable is plugged in. On QEMU the e1000, e1000e, igb, RTL8139 and virtio-net drivers each get a DHCP lease; no wired card has a report from real hardware yet ([Ethernet drivers](../drivers/ethernet/README.md)).
+- With the network on in kernel setup, a wired card with a driver in the image is used as soon as a cable is plugged in. On QEMU the e1000, e1000e, igb, RTL8139 and virtio-net drivers each get a DHCP lease; no wired card has a report from real hardware yet ([Ethernet drivers](../drivers/ethernet/README.md)).
 
 ## Reported on real hardware
 

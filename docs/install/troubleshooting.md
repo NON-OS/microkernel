@@ -72,12 +72,12 @@ A loader refusal shows a title, what happened, what to do, and the reason of the
 | The kernel STARK attestation failed | the proof did not verify against the root this loader enrolled | use the loader and kernel of one release together |
 | The kernel has no STARK attestation | the kernel carries a trailer without a STARK proof, as a development build makes it, or of another kind | the same |
 | The kernel could not be read | its program headers did not load | the media may be damaged; write it again |
-| This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: tpm floor` and the two numbers | boot a release at least as new as the last one used here ([Update](update.md)) |
+| This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: floor` and the floor, then `above image index` and the index of the image | boot a release at least as new as the last one used here ([Update](update.md)) |
 | This machine lacks what the entry requires | the policy check of the entry failed; the reason reads `Security policy enforcement failed`, and the `Refused here` line of the menu names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
 | Not enough randomness | the hardware gave too little randomness for the keys of the boot | turn on RDRAND or the TPM |
 | Boot stopped | any other reason; the reason itself says what stopped | keep the reason and report it |
 
-Three reasons, as the screen gives them:
+The reasons, as the screen gives them:
 
 - `This CPU has no NX bit` or `This CPU addresses under 36 bits of physical memory`, under `Boot stopped`. The processor lacks a feature NONOS needs. If the firmware can turn NX off, check that it is on.
 - `No TPM 2.0`, on Hardened and Air-Gapped. Turn the TPM on, or pick another entry.
@@ -95,6 +95,7 @@ The kernel draws a notice band when it cannot go on, and halts:
 
 | On screen | Meaning | What to do |
 |---|---|---|
+| `NONOS BOOT STOPPED`, step `IOMMU` | no IOMMU is confining device DMA, or Hardened or Air-Gapped was chosen on a machine without one | hold the power button to turn the machine off, turn VT-d or AMD-Vi on in the firmware, or switch DMA protection off in the boot menu ([The IOMMU](requirements.md#the-iommu)) |
 | `NONOS BOOT STOPPED`, with a step and a detail ([stop.rs](../../src/boot/stop.rs#L25 "TITLE")) | an early kernel step failed | keep the step and detail and report them |
 | `The bootloader failed the kernel check` | the measurement of the loader, [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or [STARK proof](../overview/glossary-stark-proof.md#stark-proof) did not verify | boot an image whose loader is enrolled, written from one release |
 | `The bootloader could not be checked` ([loader_refusal.rs](../../src/kernel_core/init/entry/loader_refusal.rs#L45 "b")) | the boot carried no boot-root record or no loader trailer | boot a sealed image |

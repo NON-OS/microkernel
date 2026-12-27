@@ -19,7 +19,7 @@ How a boot starts depends on the disk the loader is read from:
 - A loader built with the `quiet-boot` feature, for release media, starts quietly from every disk, the stick included, and keeps the menu one key away.
 - After a refused boot, the next boot opens the menu first wherever it starts from, so another entry can be chosen before the same refusal comes round again.
 
-Without a graphics display of at least 800x600 the menu is lines of text, on the serial port and on the text console of the firmware, with the same keys and countdown ([The boot interface](../boot/interface.md)). With neither, the loader boots the default entry.
+Without a graphics display of at least 800x600 the menu is lines of text, on the serial port and on the text console of the firmware, with the same keys and countdown ([The boot interface](../boot/interface.md)). With neither, the loader boots Standard.
 
 The entries, in order ([`ENTRIES`](../../nonos-bootloader/src/bootmenu/entries.rs#L41-L70 "ENTRIES")):
 
@@ -31,7 +31,7 @@ The entries, in order ([`ENTRIES`](../../nonos-bootloader/src/bootmenu/entries.r
 | 4 | Air-Gapped | No network driver or service starts. |
 | 5 | Recovery | A terminal and files. No network, no setup. |
 | 6 | `Install NØNOS` | Writes to the disk you choose, after you confirm. |
-| 7 | DMA protection | Off: with no IOMMU, devices may read and write all memory. Enter switches it. |
+| 7 | DMA protection | Off: with no IOMMU, devices may read and write all memory. Enter switches it. The sentence says what off means; the value beside the entry, `on` until switched, says which it is. |
 | 8 | Shut down | Power off. |
 
 The default entry is Standard, or the one chosen in kernel setup, and always Hardened on an image whose build floor is Hardened. The countdown runs on it, and the foot of the menu shows it, for example `Standard starts in 10 s`. Any key stops the countdown, and the line goes away.
@@ -57,7 +57,8 @@ a machine with no IOMMU in service: see
 | Enter | start the selected entry, or switch DMA protection |
 | Tab | open or close the detail of the entry, in the text menu |
 | `t`, `c` | larger text, high contrast; kept for the next boot |
-| `k` | open [kernel setup](../boot/kernel-setup.md) once the kernel is checked |
+| `k` | start the selected entry, with [kernel setup](../boot/kernel-setup.md) opening first once the kernel is checked; on Shut down or DMA protection, the default entry |
+| `m` | the still look of the menu, without motion |
 | Escape, or any other key | hold the countdown |
 
 ### What the menu tells you before you choose
