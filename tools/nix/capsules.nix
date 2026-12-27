@@ -492,7 +492,11 @@ let
     src = src.paths [ "tools/nonos_wasm_spec" ];
     nativeBuildInputs = [ pins.python ];
   } ''
-    cd $src/tools && PYTHONDONTWRITEBYTECODE=1 python3 -m nonos_wasm_spec bundle ${wasmSpecSuite}/core $out
+    # The tool writes a .part file beside its output and renames it. Beside
+    # $out is the store itself, which a macOS build may not write; the build
+    # directory is the build's own.
+    cd $src/tools && PYTHONDONTWRITEBYTECODE=1 python3 -m nonos_wasm_spec bundle ${wasmSpecSuite}/core $TMPDIR/bundle
+    mv $TMPDIR/bundle $out
   '';
 
   # QuickJS-ng v0.15.1, the files userland/nonos_js/test262/build.sh pins,
