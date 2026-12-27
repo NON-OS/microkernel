@@ -55,7 +55,7 @@ is not booted: every answer below is a host test or a prediction.
   `nonos-ci/run-static-checks.sh`
   ([`nonos-ci/run-static-checks.sh:5233`](../nonos-ci/run-static-checks.sh#L5233 "check_tool_start_caps"))
   and in the flake check `static-abi`
-  ([`tools/nix/checks.nix:457`](../tools/nix/checks.nix#L457 "check_tool_start_caps")).
+  ([`tools/nix/checks.nix:459`](../tools/nix/checks.nix#L459 "check_tool_start_caps")).
 - `test_cc_test_unregistered.py`, booted, a guest job: on a development
   image built without `nonos-capsule-cc-test`, the Terminal starts a
   dev-sealed cc-test by the signed form; it holds neither bit 33 nor bit
@@ -92,7 +92,7 @@ every route ([release mask](0006-clang-lld-image-bound-plan-release-mask.md)).
   [`src/userspace/tool_capsules/model_fetch/spawn.rs:40`](../src/userspace/tool_capsules/model_fetch/spawn.rs#L40 "REQUEST")).
   The Linux personality is no tool spec; its install role is a holder kind.
 - No release tool needs either bit. No release entry asks one: libc-test
-  asks `0x15D` ([`apps.rs:85`](../src/userspace/tool_capsules/apps.rs#L85 "0x15D")).
+  asks `0x15D` ([`src/userspace/tool_capsules/apps.rs:93`](../src/userspace/tool_capsules/apps.rs#L93 "0x15D")).
   Its release manifest and catalogue row still offer ProcessSpawn, for the
   echo spawn test
   ([`Capsule.mk:24`](../userland/capsule_libc_test/Capsule.mk#L24 "ProcessSpawn")),

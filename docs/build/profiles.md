@@ -8,7 +8,7 @@ Pick the kind of image to build here: the fourteen build profiles, the keys of `
 
 ```
 make profiles
-make PROFILE=airgapped
+make build PROFILE=airgapped
 nix build .#core
 ```
 

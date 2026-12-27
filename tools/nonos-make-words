@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The few words of make (tools/nonos_make_words)."""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from nonos_make_words.__main__ import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

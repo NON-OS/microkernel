@@ -29,8 +29,8 @@ Not tested in this release.
 
 `make check` ([Makefile](../../Makefile#L66 "check")) builds every flake check for your machine and prints what each one
 proved; [Tests and proofs](tests-and-proofs.md) lists the checks and says which
-failed on 6 October 2026. `make help` ([Makefile](../../Makefile#L85 "help")) prints the short forms of the other build
-commands, and [the build guide](../build/README.md) covers them one by one.
+failed on 6 October 2026. `make help` ([Makefile](../../Makefile#L85 "help")) prints the few words of make, and `make help all` every other build
+command, and [the build guide](../build/README.md) covers them one by one.
 
 ## Before you start
 

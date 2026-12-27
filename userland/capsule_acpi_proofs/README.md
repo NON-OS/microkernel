@@ -29,8 +29,8 @@ Some tests also read shipping source as text with `include_str!` and hold where 
 
 | Property | Test |
 |---|---|
-| Every op answers only the services named for it; any other admitted service, a sender owning nothing and pid 0 are refused; an op nobody is named for refuses everyone | [`userland/capsule_acpi_proofs/src/policy_tests.rs:51`](src/policy_tests.rs#L51 "fn each_op_answers_its_services_and_no_other") |
-| A named service that no one runs admits no one | [`userland/capsule_acpi_proofs/src/policy_tests.rs:68`](src/policy_tests.rs#L68 "fn a_service_no_one_runs_admits_no_one") |
+| Every op answers only the services named for it; any other admitted service, a sender owning nothing and pid 0 are refused; an op nobody is named for refuses everyone | [`userland/capsule_acpi_proofs/src/policy_tests.rs:52`](src/policy_tests.rs#L52 "fn each_op_answers_its_services_and_no_other") |
+| A named service that no one runs admits no one | [`userland/capsule_acpi_proofs/src/policy_tests.rs:69`](src/policy_tests.rs#L69 "fn a_service_no_one_runs_admits_no_one") |
 | The per-op table, op by op; DEVICE_POWER, PROPERTIES, GPIO_EVENT and QUIRKS are left to the kernel holder test | [`userland/capsule_acpi_proofs/src/policy_table_tests.rs:22`](src/policy_table_tests.rs#L22 "fn the_table_the_lead_set") |
 | Thread group 0 is no group; pid 0 is never a sender nor an owner | [`userland/capsule_acpi_proofs/src/policy_group_tests.rs:33-46`](src/policy_group_tests.rs#L33-L46 "fn a_group_of_zero_is_no_group") |
 | A worker thread of a named service is admitted for the ops of its process, and only those | [`userland/capsule_acpi_proofs/src/thread_tests.rs:44-52`](src/thread_tests.rs#L44-L52 "fn a_worker_thread_of_a_named_service_is_admitted") |

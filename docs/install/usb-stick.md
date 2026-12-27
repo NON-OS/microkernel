@@ -7,7 +7,7 @@ How to put `nonos.img` on a USB stick, check that it arrived whole, and boot fro
 - A stick of 2 GB or more. The image is about 995 MiB ([Requirements](requirements.md#usb-stick)).
 - Everything on the stick is destroyed.
 - The image, built and sealed: `target/release/<profile>/nonos.img` ([Get an image](get-an-image.md)). Write `nonos.img`, not `nonos.iso`.
-- Without the signing keys, `make dev-image PROFILE=standard` gives a [development image](../overview/glossary-claim-epoch.md#development-image) at `target/dev/tree/target/release/standard-dev/nonos.img` ([The seal](../build/seal.md#without-the-release-keys)). `make usb` looks under `target/release/`, so name it with `USB_IMG=`: `make usb USB_IMG=target/dev/tree/target/release/standard-dev/nonos.img DISK=/dev/sdX`. By hand, put its path in place of `target/release/standard/nonos.img` below. A plain `make dev-image` builds the `qemu` profile, which leaves out the Wi-Fi, Intel and Realtek Ethernet and I2C touchpad drivers.
+- Without the signing keys, `make dev-image PROFILE=standard` gives a [development image](../overview/glossary-claim-epoch.md#development-image) at `target/dev/tree/target/release/standard-dev/nonos.img` ([The seal](../build/seal.md#without-the-release-keys)). `make usb` writes it when it is the newest image here, or with `FOR=dev`. By hand, put its path in place of `target/release/standard/nonos.img` below. A plain `make dev-image` builds the `qemu` profile, which leaves out the Wi-Fi, Intel and Realtek Ethernet and I2C touchpad drivers.
 
 Find the stick device name first, and check its size, so that you do not write over a disk you need. On Linux:
 
@@ -25,7 +25,7 @@ Not tested in this release.
 
 ## With make, on Linux or macOS
 
-The `usb` target writes the sealed image and asks for the disk twice:
+The `usb` target writes the image `make run` starts, the newest one here whichever command built it, and asks for the disk twice:
 
 ```
 make usb
@@ -34,13 +34,13 @@ make usb DISK=/dev/sdX
 
 Not tested in this release.
 
-- `make usb` alone prints `Image:` and the image it would write. With no sealed image it stops with `missing a sealed image: make seal takes the release keys; make dev-image takes none, and USB_IMG= names the image it prints`.
+- `make usb` alone prints which image it is, how old, from which commit and signed with which keys, then `Image:` and its path. With no image here it stops with `make usb: no image is here yet; make image builds the desktop`. `FOR=image`, `full`, `dev` or `release` picks the newest of that kind, and `USB_IMG=` names a file of your own. An image of your own is packed into `target/nonos.img` first, as the menu does (`usb_file`, [`tools/nonos_make_words/__main__.py:82`](../../tools/nonos_make_words/__main__.py#L82 "usb_file")).
 - With `DISK=` it prints `About to OVERWRITE`, asks you to type the disk path again, and writes nothing if the two differ: it says `Mismatch; not writing.`
 - A `DISK=` that names no disk of this machine stops it with `is no disk of this machine (WSL2 and containers see no USB disk)`.
 - On Linux it runs `dd` with `bs=4M status=progress conv=fsync`.
 - On macOS it unmounts the disk with `diskutil unmountDisk`, writes the raw device (`/dev/rdisk4` for `/dev/disk4`) with `bs=4m`, runs `sync`, and ejects the disk.
 
-When more than one profile is sealed, `make usb` takes the first image it finds under `target/release/`. Name the one you mean: `make usb PROFILE=standard DISK=/dev/sdX`. An image sealed with `install = false` is under `standard-live`, so `PROFILE=standard-live` names it.
+When more than one profile is sealed, name the one you mean: `make usb PROFILE=standard DISK=/dev/sdX` writes the release image of `standard`. An image sealed with `install = false` is under `standard-live`, so `PROFILE=standard-live` names it.
 
 ## By hand on Linux
 

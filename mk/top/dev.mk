@@ -18,10 +18,11 @@ DEV_OPTINS = $(foreach f,$(filter nonos-dev-unconfined-dma nonos-dev-unremapped-
 dev-image:
 	@$(NEED) dev-image
 	$(NIX) develop --command python3 tools/nonos-dev-image $(if $(PROFILE),--profile $(PROFILE)) $(DEV_DESKTOP) $(DEV_OPTINS)
+	@$(WORDS) record $(if $(filter standard-dev,$(DEV_ATTR)),full,dev $(patsubst %-dev,%,$(DEV_ATTR)))
 
 ## Boot: the development image under QEMU
 dev-boot:
-	@$(BOOT_HW_CHECK); $(NEED) dev-boot && $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+	@$(SAY_WORD); $(BOOT_HW_CHECK); $(NEED) dev-boot && $(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 # The full system: the development twin of the standard profile with every
 # app and service a person can use added (Tide, the City, the Linux box, the
@@ -33,11 +34,11 @@ dev-boot:
 FULL_IMAGE = target/dev/tree/target/release/standard-dev/nonos.img
 ## Build: every app and service a person can use, on the development twin of the standard profile, sealed with throwaway keys
 full:
-	@$(NEED) full && $(NIX) develop --command python3 tools/nonos-full
+	@$(SAY_WORD); $(NEED) full && $(NIX) develop --command python3 tools/nonos-full && $(WORDS) record full
 
 ## Boot: the image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=)
 boot-full:
-	@$(BOOT_HW_CHECK); $(NEED) boot-full && $(NIX) run .#qemu -- --image $(FULL_IMAGE) $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
+	@$(SAY_WORD); $(BOOT_HW_CHECK); $(NEED) boot-full && $(NIX) run .#qemu -- --image $(FULL_IMAGE) $(BOOT_TPM) $(BOOT_DISK) $(strip $(BOOT_HW)) $(QEMU_ARGS)
 
 # The shared test image: the standard profile's twin with Tide, the image
 # viewer, every runtime runner a row names and the packages drive, stamped by

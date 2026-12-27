@@ -89,12 +89,20 @@ class Targets(unittest.TestCase):
             os.symlink(shutil.which(tool), os.path.join(bare, tool))
         self.no_nix = bare
 
-    def test_image_without_a_config_says_to_run_the_menu(self):
+    def test_image_without_a_saved_choice_builds_the_desktop_and_says_why(self):
         r = make("image", f"NONOS_CONFIG_FILE={self.missing}", path=self.path)
-        self.assertNotEqual(r.returncode, 0)
-        self.assertIn(f"make image: missing {self.missing}: make image builds what it describes; "
-                      "run make menu first", r.stdout)
-        self.assertNotIn(HANDED, r.stdout)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"make image: the Desktop goal of make menu, since FOR= names none and {self.missing} "
+                      "is not there; make menu saves one", r.stderr)
+        self.assertEqual([l for l in r.stdout.splitlines() if l.startswith(HANDED)],
+                         [f"{HANDED} make --no-print-directory image NONOS_CONFIG_FILE=target/choices/desktop.config "
+                          "FOR= NONOS_CHOSEN=1"])
+        r = make("image", "FOR=nowhere", f"NONOS_CONFIG_FILE={self.missing}", path=self.path)
+        self.assertEqual((r.returncode, HANDED in r.stdout), (2, False))
+        self.assertIn("make image: FOR=nowhere is no goal, profile or saved choice; make image FOR=desktop", r.stderr)
+        r = make("image", "FOR=everything", path=self.path)
+        self.assertEqual([l for l in r.stdout.splitlines() if l.startswith(HANDED)],
+                         [f"{HANDED} make --no-print-directory full NONOS_WORD=image"])
 
     def test_image_with_a_config_checks_builds_and_proves_it_in_that_order(self):
         r = make("image", f"NONOS_CONFIG_FILE={self.there}", path=self.path)
@@ -547,8 +555,9 @@ class Usb(unittest.TestCase):
             self.assertNotIn(HANDED, r.stdout)
 
     def test_without_an_image_it_says_what_makes_one_and_without_a_disk_nothing_is_written(self):
-        r = self.usb("USB_IMG=", "DISK=/dev/null", typed="/dev/null\n")
-        self.assertEqual((r.returncode, r.stdout.splitlines()[0]), (2, "needs usb"))
+        r = self.usb("USB_IMG=", "FOR=release", "DISK=/dev/null", typed="/dev/null\n")
+        self.assertEqual((r.returncode, r.stdout), (2, ""))
+        self.assertIn("make usb: no release image is here; make release builds it", r.stderr)
         r = self.usb("USB_IMG=x.img", typed="/dev/null\n")
         self.assertEqual((r.returncode, r.stdout), (2, "Image: x.img. Write it with: make usb DISK=/dev/...\n"))
 

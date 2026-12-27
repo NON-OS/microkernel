@@ -7,11 +7,11 @@
 # alone, which proves the machine boots from what the installer wrote.
 ## Boot: the sealed stick beside a blank NVMe disk, to try the installer
 boot-install:
-	$(MAKE) --no-print-directory boot QEMU_ARGS="--install-target $(QEMU_ARGS)"
+	@$(SAY_WORD); $(MAKE) --no-print-directory boot NONOS_WORD=$@ QEMU_ARGS="--install-target $(QEMU_ARGS)"
 
 ## Boot: the disk the installer wrote, alone
 boot-installed:
-	$(MAKE) --no-print-directory boot QEMU_ARGS="--installed $(QEMU_ARGS)"
+	@$(SAY_WORD); $(MAKE) --no-print-directory boot NONOS_WORD=$@ QEMU_ARGS="--installed $(QEMU_ARGS)"
 
 # The names these had before boot existed.
 ## Boot: the sealed image under QEMU with no TPM, by its older name
@@ -32,21 +32,23 @@ qemu-installed:
 
 # Writing a disk is the one step that touches the machine, so it asks for the
 # disk twice. macOS names the raw device rdiskN and unmounts the disk first.
-USB_IMG = $(firstword $(wildcard target/release/$(if $(PROFILE),$(PROFILE),*)/nonos.img))
-## Tools: write the sealed image to DISK=..., asking twice
+# The image make run starts, unless USB_IMG names a file: an image of your own is
+# packed into one file first (nonos-mk-own-usb-img), as the menu does.
+## Tools: write the image make run starts to DISK=..., asking twice (FOR= as make run, USB_IMG= a file of your own)
 usb:
-	@test -n "$(USB_IMG)" || { $(NEED) usb; exit 1; }
-	@test -n "$(DISK)" || { echo "Image: $(USB_IMG). Write it with: make usb DISK=/dev/..."; exit 1; }
-	@test -b "$(DISK)" || test -c "$(DISK)" || { echo "$(DISK) is no disk of this machine (WSL2 and containers see no USB disk)"; exit 1; }
-	@echo "About to OVERWRITE $(DISK) with $(USB_IMG). Everything on it is destroyed."
-	@printf "Type the disk path again to confirm: "; read -r confirm; \
+	@img=$$(FOR=$(call QUOTED,$(FOR)) PROFILE=$(call QUOTED,$(PROFILE)) USB_IMG=$(call QUOTED,$(USB_IMG)) $(WORDS) usb) || exit 2; \
+	test -n "$(DISK)" || { echo "Image: $$img. Write it with: make usb DISK=/dev/..."; exit 1; }; \
+	test -b "$(DISK)" || test -c "$(DISK)" || { echo "$(DISK) is no disk of this machine (WSL2 and containers see no USB disk)"; exit 1; }; \
+	if [ -z "$(USB_IMG)" ] && [ "$$img" = target/nonos.img ]; then $(MAKE) --no-print-directory nonos-mk-own-usb-img || exit 2; fi; \
+	echo "About to OVERWRITE $(DISK) with $$img. Everything on it is destroyed."; \
+	printf "Type the disk path again to confirm: "; read -r confirm; \
 	if [ "$$confirm" != "$(DISK)" ]; then echo "Mismatch; not writing."; exit 1; fi; \
 	if [ "$$(uname -s)" = Darwin ]; then \
 		diskutil unmountDisk "$(DISK)" && \
-		sudo dd if="$(USB_IMG)" of="$$(echo $(DISK) | sed 's#/dev/disk#/dev/rdisk#')" bs=4m && sync && \
+		sudo dd if="$$img" of="$$(echo $(DISK) | sed 's#/dev/disk#/dev/rdisk#')" bs=4m && sync && \
 		diskutil eject "$(DISK)"; \
 	else \
-		sudo dd if="$(USB_IMG)" of="$(DISK)" bs=4M status=progress conv=fsync; \
+		sudo dd if="$$img" of="$(DISK)" bs=4M status=progress conv=fsync; \
 	fi
 
 ## Tools: which targets this machine can run, and what is missing for the others (FOR=usb for one of them, JSON=1)

@@ -52,7 +52,7 @@ Required `0x19`, optional `0x100` [`userland/capsule_shield_vectors/Capsule.mk:2
 
 ## Who may run it
 
-Only a development image. `tools/nix/config.nix` refuses the feature beside any loader but `dev-qemu` [`tools/nix/config.nix:332`](../../tools/nix/config.nix#L332 "nonos-capsule-shield-vectors"), and the kernel mirror refuses to compile beside `nonos-release` [`src/userspace/capsule_shield_vectors/mod.rs:23`](../../src/userspace/capsule_shield_vectors/mod.rs#L23 "compile_error!"). The capsule is `CAPSULE_DEV_ONLY`: no make lane signs or enrolls it, and only the development seal enrolls it [`userland/capsule_shield_vectors/Capsule.mk:29-31`](Capsule.mk#L29-L31 "A development test").
+Only a development image. `tools/nix/config.nix` refuses the feature beside any loader but `dev-qemu` [`tools/nix/config.nix:337`](../../tools/nix/config.nix#L337 "nonos-capsule-shield-vectors"), and the kernel mirror refuses to compile beside `nonos-release` [`src/userspace/capsule_shield_vectors/mod.rs:23`](../../src/userspace/capsule_shield_vectors/mod.rs#L23 "compile_error!"). The capsule is `CAPSULE_DEV_ONLY`: no make lane signs or enrolls it, and only the development seal enrolls it [`userland/capsule_shield_vectors/Capsule.mk:29-31`](Capsule.mk#L29-L31 "A development test").
 
 ## Build and boot
 

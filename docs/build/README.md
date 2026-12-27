@@ -44,19 +44,30 @@ Check that the machine can build:
 make doctor
 ```
 
-The `doctor` target says for each target whether this machine can run it and what to do where it cannot, then ends with `This machine can build NONOS: make` when the build can start (`doctor`, [`mk/top/boot.mk:53-54`](../../mk/top/boot.mk#L53-L54 "doctor")). [toolchain.md](toolchain.md#nix) lists what each target needs.
+The `doctor` target says for each target whether this machine can run it and what to do where it cannot, then ends with `This machine can build NONOS: make` when the build can start (`doctor`, [`mk/top/boot.mk:55-56`](../../mk/top/boot.mk#L55-L56 "doctor")). [toolchain.md](toolchain.md#nix) lists what each target needs.
 
-Build, make an image you can boot, and boot it:
+Make an image you can boot, and boot it:
 
 ```
-make
-make dev-image
-make dev-boot
+make image
+make run
 ```
 
 Not tested in this release.
 
-- `make` runs the `build` target: `nix build` for the profile `nonos.toml` names, then the build receipt (`build`, [`Makefile:118-122`](../../Makefile#L118-L122 "build")). The receipt ends with a verdict, `REPRODUCED` when every artifact has the bytes of the receipt committed for that profile and `CHANGED` when other sources built it (`compare`, `tools/nonos-receipt:167-183`). It is written to `receipts/<profile>.json`, a committed file, so `git status` can show that file changed after a build.
+- `make image` builds the image of the choice `make menu` saved in `.nonos-config`, and without one the Desktop goal of the menu; it says first which it took and why. `FOR=` names another: a goal (`desktop`, `laptop`, `server`, `airgap`, `small`, `everything`), a profile, or a choice saved under a name (`plan`, [`tools/nonos_make_words/choose.py:33`](../../tools/nonos_make_words/choose.py#L33 "plan")). `FOR=everything` is `make full`.
+- `make run` starts the newest image, whichever command built it, and says which image it is, how old, from which commit and signed with which keys (`run_plan`, [`tools/nonos_make_words/__main__.py:54`](../../tools/nonos_make_words/__main__.py#L54 "run_plan")). `make status` says the same of every image here, whether each is up to date with the source, and the next step.
+- Plain `make` opens the menu in a terminal; with no terminal it prints the words and builds nothing.
+
+The unsigned build of the flake, and the development image, are the older way, and still there:
+
+```
+make build
+make dev-image
+make dev-boot
+```
+
+- `make build` runs `nix build` for the profile `nonos.toml` names, then the build receipt (`build`, [`Makefile:118-122`](../../Makefile#L118-L122 "build")). The receipt ends with a verdict, `REPRODUCED` when every artifact has the bytes of the receipt committed for that profile and `CHANGED` when other sources built it (`compare`, `tools/nonos-receipt:167-183`). It is written to `receipts/<profile>.json`, a committed file, so `git status` can show that file changed after a build.
 - `make dev-image` builds the qemu profile development twin and seals it with throwaway keys, in a copy of the checkout under `target/dev/tree` (`TREE`, `tools/nonos-dev-image:43`). It runs its own build there through the seal and never reads `result/`, so it does not need the `make` before it (`main`, `tools/nonos-dev-image:146-160`). It prints the image path and `boot it: make dev-boot` when it is done.
 - `make dev-boot` boots that image under QEMU with a software [TPM](../overview/glossary-stark-proof.md#tpm); `BOOT_DISK` and `QEMU_ARGS` pass more options ([`Makefile:65`](../../Makefile#L65 "BOOT_DISK")). It opens a QEMU window, GTK on Linux and Cocoa on macOS (`display`, [`tools/nonos_qemu/machine.py:56-60`](../../tools/nonos_qemu/machine.py#L56-L60 "display")), and prints the serial console in the terminal you ran it from (`serial`, [`tools/nonos_qemu/__main__.py:54`](../../tools/nonos_qemu/__main__.py#L54 "serial")). The window shows the NONOS boot menu, which starts `Standard` after a 10 second countdown ([Boot modes](../install/boot-modes.md)); a first boot then runs setup ([First boot](../install/first-boot.md)).
 
@@ -86,7 +97,7 @@ The seal adds what only signing keys can add. It [enrolls](../overview/glossary-
 
 | | the build | the seal |
 |---|---|---|
-| command | `make`, or `nix build` | `make seal`, or `nix run .#seal` |
+| command | `make build`, or `nix build` | `make release` (once `make seal`), or `nix run .#seal` |
 | who runs it | anyone | the maintainers for a release; anyone, with throwaway keys, through `make dev-image` |
 | needs a key | no | yes |
 | output | `result/` | one folder per profile under `target/release/` |
@@ -97,7 +108,7 @@ The seal adds what only signing keys can add. It [enrolls](../overview/glossary-
 `nonos.toml` picks the [build profile](../overview/glossary-boot-root-record.md#build-profile), and `standard` is the default (`profile`, [`nonos.toml:23`](../../nonos.toml#L23 "profile")). Name another one for a single build without editing the file:
 
 ```
-make PROFILE=hardened
+make build PROFILE=hardened
 nix build .#hardened
 ```
 

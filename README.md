@@ -120,8 +120,8 @@ Apple row in [m5.md](docs/release/0.9.4/m5.md).
 
 ## Build, read, contribute
 
-`make` builds the kernel, every capsule and the loader; `make check` runs every proof crate and
-static check; `make dev-boot` boots a development image under QEMU. Nix with flakes is the only
+`make image` builds the desktop, or the image `make menu` chose; `make run` starts it under QEMU;
+`make test` runs every proof crate and static check; `make help` lists the other words. Nix with flakes is the only
 requirement, the build is offline from pinned inputs, and no build holds a key ([Build
 NØNOS](docs/build/README.md)). Changes start at [CONTRIBUTING.md](CONTRIBUTING.md); flaws go through
 [SECURITY.md](SECURITY.md). NØNOS is AGPL-3.0-or-later.
