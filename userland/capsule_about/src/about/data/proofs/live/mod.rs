@@ -40,13 +40,9 @@ pub struct Inputs {
 /// Why the proof bytes of this boot are not here to check.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Missing {
-    /// The kernel serves its images only to a holder of DeviceEnum, and this
-    /// window does not hold it.
-    Authority,
-    /// The kernel refused to serve `slot`'s image, with this code.
+    /// The kernel did not serve `slot`'s trailer: this code, or 0 for a
+    /// length it would not give.
     Served(Slot, i64),
-    /// The kernel served the image, and no trailer could be cut from it.
-    NoTrailer(Slot),
     /// No root of `slot` is known to check against.
     NoRoot(Slot),
 }

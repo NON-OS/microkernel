@@ -281,6 +281,7 @@ dependencies = [
  "demo_screen_proofs_policy_shim",
  "demo_screen_proofs_route_shim",
  "nonos-boot-check",
+ "nonos-proof-verify",
  "nonos_app_skeleton",
  "nonos_audio_proto",
  "nonos_base64",
@@ -574,10 +575,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-device-attest"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-attest-path",
+ "nonos-stark",
+ "stark_proofs",
+]
+
+[[package]]
 name = "nonos-mldsa65"
 version = "0.1.0"
 dependencies = [
  "cc",
+]
+
+[[package]]
+name = "nonos-proof-bundle"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+]
+
+[[package]]
+name = "nonos-proof-verify"
+version = "1.0.0"
+dependencies = [
+ "blake3",
+ "constant_time_eq",
+ "nonos-attest-path",
+ "nonos-boot-check",
+ "nonos-boot-measure",
+ "nonos-device-attest",
+ "nonos_proof_abi",
+ "nox_verify",
 ]
 
 [[package]]
@@ -721,6 +753,17 @@ dependencies = [
 [[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_proof_abi"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-device-attest",
+ "nonos-proof-bundle",
+ "nonos-stark",
+ "nox_verify",
+]
 
 [[package]]
 name = "nonos_qr"
@@ -1056,6 +1099,14 @@ checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
 name = "stark8"
 version = "0.1.0"
 source = "git+https://github.com/NON-OS/STARKs.git?rev=d3997a706a49f8dddbea4369460d07e9b16ab4f5#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
+
+[[package]]
+name = "stark_proofs"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?rev=d3997a706a49f8dddbea4369460d07e9b16ab4f5#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
+dependencies = [
+ "nonos-stark",
+]
 
 [[package]]
 name = "subtle"

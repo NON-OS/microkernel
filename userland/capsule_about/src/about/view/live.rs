@@ -33,17 +33,15 @@ use crate::about::data::proofs::live::{as_it_must, Live, Missing, Ran};
 
 pub const TITLE: &str = "Check it yourself";
 
-const AUTHORITY: &str = "The kernel serves kernel.bin and the loader trailer through \
-    MkInstallSource only to a program holding DeviceEnum. This window holds 0x80001819, \
-    without it, so nothing was verified here.";
-const SMALLEST: &str = "Let the kernel serve the kernel trailer and the loader trailer, read \
-    only, to a program holding AttestRead, which this window holds. That changes what the \
-    kernel serves, so it waits for that decision; until then the window says this.";
+const SHOWS: &str = "That the proofs this boot carries hold for the kernel and the loader the \
+    kernel reports: the same check the loader and the kernel ran, run again here. It cannot show \
+    that the kernel reports truly. A kernel that lies about what it runs is caught only from \
+    another computer, with the commands below.";
 const ELSEWHERE: &str = "Mount the boot medium on another computer and run, from the NØNOS \
     source tree, the same check the loader and the kernel ran:";
-const EXPORT: &str = "One file with the statement, the proof and the facts (NBEX1, checked by \
-    nonos-proof-verify boot FILE) is about 113 KB with a format 8 proof. This window may write \
-    no file and the clipboard takes 64 KiB, so it does not leave the window yet.";
+const EXPORT: &str = "In the Terminal, attest export FILE writes one file with the kernel's \
+    statement, its proof and the facts (NBEX1); on another computer, nonos-proof-verify boot \
+    FILE --image kernel.bin checks it.";
 
 fn slot_word(s: Slot) -> &'static str {
     match s {
@@ -144,35 +142,19 @@ pub fn live_page(live: &Live, f: Option<&Facts>, keys: Keys) -> Page {
             page(State::Unread, "Not run", "Nothing was checked yet.".into(), elsewhere(f, keys))
         }
         Live::Missing(m) => {
-            let (why, mut blocks) = match m {
-                Missing::Authority => (
-                    String::from("This window cannot read the proof bytes of this boot."),
-                    vec![
-                        Block::Text("What is missing", AUTHORITY.into()),
-                        Block::Text("The smallest safe way", SMALLEST.into()),
-                    ],
+            let why = match m {
+                Missing::Served(s, code) => format!(
+                    "The kernel did not serve the {} trailer (code {code}), so nothing was \
+                     verified here.",
+                    slot_word(*s).to_lowercase()
                 ),
-                Missing::Served(s, code) => (
-                    format!(
-                        "The kernel did not serve the {} image (code {code}).",
-                        slot_word(*s).to_lowercase()
-                    ),
-                    Vec::new(),
-                ),
-                Missing::NoTrailer(s) => (
-                    format!(
-                        "No trailer could be cut from the {} image.",
-                        slot_word(*s).to_lowercase()
-                    ),
-                    Vec::new(),
-                ),
-                Missing::NoRoot(s) => (
-                    format!("No {} root is known to check against.", slot_word(*s).to_lowercase()),
-                    Vec::new(),
+                Missing::NoRoot(s) => format!(
+                    "No {} root or measurement is known to check against, so nothing was \
+                     verified here.",
+                    slot_word(*s).to_lowercase()
                 ),
             };
-            blocks.extend(elsewhere(f, keys));
-            page(State::NotChecked, "Not checked here", why, blocks)
+            page(State::NotChecked, "Not checked here", why, elsewhere(f, keys))
         }
         Live::Ran(runs, changed) => {
             let good = as_it_must(runs, *changed);
@@ -185,6 +167,7 @@ pub fn live_page(live: &Live, f: Option<&Facts>, keys: Keys) -> Page {
             let why = if runs.is_empty() { "Nothing could be run." } else { why };
             let state = if runs.is_empty() { State::Unread } else { state };
             let mut blocks: Vec<Block> = runs.iter().flat_map(ran_blocks).collect();
+            blocks.push(Block::Text("What this shows", SHOWS.into()));
             blocks.extend(elsewhere(f, keys));
             page(state, if runs.is_empty() { "Not run" } else { word }, why.into(), blocks)
         }

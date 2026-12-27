@@ -46,8 +46,8 @@
   {
     "name": "missing-shown-as-checked",
     "file": "userland/capsule_about/src/about/view/live.rs",
-    "old": "page(State::NotChecked, \"Not checked here\", why, blocks)",
-    "new": "page(State::Proven, \"Not checked here\", why, blocks)",
+    "old": "page(State::NotChecked, \"Not checked here\", why, elsewhere(f, keys))",
+    "new": "page(State::Proven, \"Not checked here\", why, elsewhere(f, keys))",
     "crate": "userland/apps_proofs",
     "test": "about_live",
     "args": [
@@ -72,6 +72,50 @@
     "new": "            self.run_live(false);",
     "crate": "userland/apps_proofs",
     "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "no-word-on-what-a-pass-cannot-show",
+    "file": "userland/capsule_about/src/about/view/live.rs",
+    "old": "            blocks.push(Block::Text(\"What this shows\", SHOWS.into()));\n",
+    "new": "",
+    "crate": "userland/apps_proofs",
+    "test": "about_live",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "format-7-not-named",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "        Some(7) => (\n            format!(\"format 7, {}\", short(&t.root)),",
+    "new": "        Some(7) => (\n            short(&t.root),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "proof_format",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "format-8-not-named",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "        Some(8) => (format!(\"format 8, {}\", short(&t.root)), said),",
+    "new": "        Some(8) => (short(&t.root), said),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "proof_format",
+    "args": [
+      "--release"
+    ]
+  },
+  {
+    "name": "any-format-is-8",
+    "file": "userland/capsule_about/src/about/data/proofs/judge/chain.rs",
+    "old": "        Some(8) => (format!(\"format 8, {}\", short(&t.root)), said),",
+    "new": "        Some(_) => (format!(\"format 8, {}\", short(&t.root)), said),",
+    "crate": "userland/attest_doc_proofs",
+    "test": "proof_format",
     "args": [
       "--release"
     ]

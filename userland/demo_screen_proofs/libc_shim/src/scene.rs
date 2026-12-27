@@ -49,6 +49,8 @@ pub struct Scene {
     /// Whether a worker can be started; it runs whole when it is.
     pub workers: bool,
     pub answer: Answer,
+    /// The kernel's and the loader's proof trailers this kernel serves.
+    pub trailers: [Option<&'static [u8]>; 2],
 }
 
 /// Thirty-two bytes that look like a hash and are the same on every run.
@@ -94,6 +96,7 @@ impl Default for Scene {
             answers: true,
             workers: false,
             answer: |_, _| None,
+            trailers: [None, None],
         }
     }
 }

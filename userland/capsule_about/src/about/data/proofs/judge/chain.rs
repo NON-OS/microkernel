@@ -18,7 +18,7 @@
 //! for this boot and never assumes a check that no record names.
 
 use alloc::format;
-use alloc::string::ToString;
+use alloc::string::{String, ToString};
 
 use super::facts::{Facts, Keeper, Keys, Loader, Record, Rollback, Tree};
 use super::signed::Signed;
@@ -170,14 +170,10 @@ pub fn proof(f: &Facts) -> Step {
     let step = |state, result: &str, why: &str| Step::new(Item::Proof, state, result, why);
     let (Some(r), Some(trees)) = (&f.record, &f.trees) else { return step(Unread, "", SILENT) };
     let said = match (r.proof, r.attested, kernel_tree(f)) {
-        (STARK, 1, Some(t)) => rooted(
-            step(
-                Proven,
-                &short(&t.root),
-                "The loader verified a STARK proof that this kernel is in the signed tree.",
-            ),
-            &t,
-        ),
+        (STARK, 1, Some(t)) => {
+            let (result, why) = stark_said(f.format, &t);
+            rooted(step(Proven, &result, why), &t)
+        }
         (PATH_ONLY, 1, Some(t)) => {
             let why = "This is a development kernel. The loader checked its place in the tree \
                        and no STARK proof came with it.";
@@ -193,6 +189,21 @@ pub fn proof(f: &Facts) -> Step {
         ),
     };
     heard(f, said)
+}
+
+/// The result column and the reason of a verified STARK: the format its
+/// header names, so a format 7 proof, still accepted by the gates, is seen.
+fn stark_said(format: Option<u8>, t: &Tree) -> (String, &'static str) {
+    let said = "The loader verified a STARK proof that this kernel is in the signed tree.";
+    match format {
+        Some(8) => (format!("format 8, {}", short(&t.root)), said),
+        Some(7) => (
+            format!("format 7, {}", short(&t.root)),
+            "The loader verified a STARK proof that this kernel is in the signed tree, in \
+             format 7: about 78 provable bits, below the 100 of format 8.",
+        ),
+        _ => (short(&t.root), said),
+    }
 }
 
 fn rooted(step: Step, t: &Tree) -> Step {

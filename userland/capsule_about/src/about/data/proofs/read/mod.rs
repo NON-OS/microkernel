@@ -54,6 +54,7 @@ pub fn sample() -> Facts {
         keeps: nonos_libc::keeping(),
         live: rules::live(),
         now_ms: clock::uptime(),
+        format: live::kernel_format(),
     }
 }
 

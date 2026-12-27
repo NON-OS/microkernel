@@ -66,9 +66,11 @@ fn value<'a>(p: &'a Page, label: &str) -> &'a str {
         .unwrap_or_else(|| panic!("no {label} in\n{}", text(p)))
 }
 
+const NONE: Missing = Missing::Served(Slot::Kernel, -2);
+
 #[test]
 fn without_the_bytes_it_says_what_is_missing_and_shows_no_pass() {
-    will_serve(Err(Missing::Authority));
+    will_serve(Err(NONE));
     let mut s = opened();
     s.proofs.check_yourself();
     assert_eq!(s.proofs.view, View::Live);
@@ -76,14 +78,12 @@ fn without_the_bytes_it_says_what_is_missing_and_shows_no_pass() {
     assert_eq!((p.state, p.word), (Line::NotChecked, "Not checked here"));
     let all = text(&p);
     for said in [
-        "DeviceEnum",
-        "0x80001819",
-        "The smallest safe way",
-        "AttestRead",
+        "did not serve the kernel trailer (code -2)",
+        "nothing was verified here",
         "--image EFI/nonos/kernel.bin EFI/nonos/kernel.bin",
         "nonos-data/trust/policy/kernel_attest_root.bin",
         "EFI/nonos/bootloader.trailer",
-        "64 KiB",
+        "attest export FILE",
     ] {
         assert!(all.contains(said), "{said} not in\n{all}");
     }
@@ -93,17 +93,13 @@ fn without_the_bytes_it_says_what_is_missing_and_shows_no_pass() {
 
 #[test]
 fn every_other_missing_piece_is_named_and_never_a_pass() {
-    for m in [
-        Missing::Served(Slot::Kernel, -1),
-        Missing::NoTrailer(Slot::Loader),
-        Missing::NoRoot(Slot::Kernel),
-    ] {
+    for m in [Missing::Served(Slot::Loader, -34), Missing::NoRoot(Slot::Kernel)] {
         will_serve(Err(m));
         let mut s = opened();
         s.proofs.check_yourself();
         let p = page(&s);
         assert_eq!(p.state, Line::NotChecked, "{m:?}");
-        assert!(!text(&p).contains("DeviceEnum"), "{m:?}");
+        assert!(text(&p).contains("nothing was verified here"), "{m:?}");
     }
 }
 
@@ -122,6 +118,7 @@ fn a_real_enrolment_verifies_and_one_changed_byte_is_refused() {
     );
     assert_eq!(value(&p, "Loader words").split(' ').count(), 9);
     assert!(value(&p, "Loader statement").contains(" at epoch 1"));
+    assert!(text(&p).contains("caught only from another computer"), "{}", text(&p));
 
     s.proofs.change_byte();
     let p = page(&s);
@@ -167,7 +164,7 @@ fn a_changed_copy_that_holds_is_never_shown_as_good() {
 
 #[test]
 fn back_from_the_check_is_the_board() {
-    will_serve(Err(Missing::Authority));
+    will_serve(Err(NONE));
     let mut s = opened();
     s.proofs.check_yourself();
     assert!(s.proofs.back());

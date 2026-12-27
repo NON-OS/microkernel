@@ -117,6 +117,7 @@ pub fn good() -> Facts {
         keeps: Some(false),
         live: Some(vec![live("one"), live("two"), live("three"), live("four")]),
         now_ms: Some(NOW),
+        format: Some(8),
     }
 }
 
