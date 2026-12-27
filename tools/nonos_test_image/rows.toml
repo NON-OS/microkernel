@@ -124,10 +124,13 @@ steps = "tools/nonos_boot_lanes/coherence.steps"
 pass = ["line:P next_run HELLO WORLD BEYOND size 9006", "line:P over refused", "line:P exec refused"]
 machine = ["--lane", "iommu=intel", "--fresh"]
 
+# The test image is the standard profile, which shares no isolation group
+# (tools/nix/config.nix sharedGroupFeatures): the second claim of the group
+# is refused, and the driver that holds it comes up.
 [[row]]
 id = "lane-group"
 steps = "tools/nonos_boot_lanes/group.steps"
-pass = ["line:[VT-D] shared:", "none:[VT-D] refused:", "line:[HDA] ready: ", "line:e1000e: link up "]
+pass = ["line:[VT-D] refused:", "none:[VT-D] shared:", "line:e1000e: link up "]
 machine = ["--lane", "iommu=intel", "--lane", "hda-beside-nic", "--lane", "nic=e1000e", "--fresh"]
 
 # The boot census on a machine with no remapping unit (hwreport_proofs/boot).

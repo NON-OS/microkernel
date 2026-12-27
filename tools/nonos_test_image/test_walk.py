@@ -498,9 +498,13 @@ class TheRegistry(unittest.TestCase):
         for lost in lines:
             self.assertFalse(verdict(conds, "\n".join(l for l in lines if l != lost))[0], lost)
 
-    def test_a_shared_group_needs_both_drivers_up(self):
-        self.held("lane-group", ["[VT-D] shared: 00:02 each in its own domain", "e1000e: link up 1000 full",
-                                 "[HDA] ready: outputs muted, no stream until a player opens one"])
+    def test_a_group_on_the_standard_image_is_refused_and_its_holder_up(self):
+        refused = "[VT-D] refused: 00:1b.0 reaches it through 00:1b.1 without ACS; driver.e1000e0 holds it"
+        self.held("lane-group", [refused, "e1000e: link up 1000 full"])
+        rows, _ = load(HERE.parents[1], (HERE / "rows.toml").read_text())
+        conds = next(r.judge for r in rows if r.id == "lane-group")
+        shared = "[VT-D] shared: 00:1b.0 reaches it through 00:1b.1 without ACS; driver.e1000e0 holds it, each in its own domain"
+        self.assertFalse(verdict(conds, "\n".join([refused, shared, "e1000e: link up 1000 full"]))[0])
 
     def test_the_cpython_row_needs_its_last_step(self):
         digest = "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
