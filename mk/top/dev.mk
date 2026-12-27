@@ -26,7 +26,7 @@ dev-boot:
 
 # The full system: the development twin of the standard profile with every
 # app and service a person can use added (Tide, the City, the Linux box, the
-# image viewer, the clock, drives, WebAssembly), the list the Everything goal
+# image viewer, the clock, drives, WebAssembly, the meter), the list the Everything goal
 # of make menu chooses (tools/nonos_config/full.py), sealed with throwaway
 # keys like dev-image. No test runner, and no driver held back: the build
 # names each one it left out, and why. The opt-ins of .nonos-config stay out:
