@@ -17,7 +17,7 @@
 //! Answering a connect whose handshake resolved.
 
 use crate::clients::tcp;
-use crate::protocol::{E_NO_TRANSPORT, E_OK};
+use crate::protocol::E_OK;
 use crate::server::respond::respond_to;
 use crate::sockets::Kind;
 use crate::state;
@@ -42,8 +42,9 @@ pub(super) fn established(p: Pending, tx: &mut [u8]) {
     let _ = tcp::close(state::tcp(), p.transport);
 }
 
-/// The peer refused, the connection died, or the deadline passed.
-pub(super) fn failed(p: Pending, tx: &mut [u8]) {
+/// The peer refused, the connection died, or the deadline passed: the
+/// caller is answered `status` (why.rs failed_status).
+pub(super) fn failed(p: Pending, status: u16, tx: &mut [u8]) {
     let _ = tcp::close(state::tcp(), p.transport);
-    let _ = respond_to(p.ipc, p.op, E_NO_TRANSPORT, p.request_id, tx);
+    let _ = respond_to(p.ipc, p.op, status, p.request_id, tx);
 }

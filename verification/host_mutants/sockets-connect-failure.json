@@ -1,0 +1,58 @@
+[
+ {
+  "name": "route-refusal-unsaid",
+  "file": "userland/capsule_net_sockets/src/server/handlers/connect/pending/why.rs",
+  "old": "    if net_tcp == tcp::E_REFUSED {",
+  "new": "    if false {",
+  "test": "failure_tests",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "unanswered-taken-for-refusal",
+  "file": "userland/capsule_net_sockets/src/clients/tcp.rs",
+  "old": "pub const E_REFUSED: u16 = 14;",
+  "new": "pub const E_REFUSED: u16 = 15;",
+  "test": "failure_tests",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "reset-syn-not-refused",
+  "file": "userland/capsule_net_sockets/src/server/handlers/connect/pending/verdict.rs",
+  "old": "        Ok(CLOSED) => Verdict::Refused,",
+  "new": "        Ok(CLOSED) => Verdict::Failed,",
+  "test": "failure_tests",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "refused-said-not-connected",
+  "file": "userland/capsule_net_sockets/src/server/handlers/connect/pending/why.rs",
+  "old": "        Verdict::Refused => E_CONN_REFUSED,",
+  "new": "        Verdict::Refused => E_NO_TRANSPORT,",
+  "test": "failure_tests",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "lost-connection-said-refused",
+  "file": "userland/capsule_net_sockets/src/server/handlers/connect/pending/verdict.rs",
+  "old": "        Err(_) => Verdict::Failed,",
+  "new": "        Err(_) => Verdict::Refused,",
+  "test": "failure_tests",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "deadline-said-refused",
+  "file": "userland/capsule_net_sockets/src/server/handlers/connect/pending/advance.rs",
+  "old": "            v => settle::failed(p, failed_status(&v), tx),",
+  "new": "            _ => settle::failed(p, crate::protocol::E_CONN_REFUSED, tx),",
+  "test": "failure_tests",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "nonblocking-refusal-unsaid",
+  "file": "userland/capsule_net_sockets/src/server/handlers/connect/update_stream_nb.rs",
+  "old": "            respond(pid, op, super::pending::unstarted_status(e), req.request_id, 0, tx);",
+  "new": "            let _ = e;\n            respond(pid, op, crate::protocol::E_NO_TRANSPORT, req.request_id, 0, tx);",
+  "test": "failure_tests",
+  "crate": "userland/sockets_proofs"
+ }
+]

@@ -290,11 +290,11 @@ NOT_BOUND = { code = 10, errno = "EINVAL" }
 NOT_CONNECTED = { code = 12, errno = "ENOTCONN" }
 ALREADY_BOUND = { code = 13, errno = "EINVAL" }
 BAD_ADDR = { code = 14, errno = "EADDRNOTAVAIL" }
-NAME_REFUSED = { code = 15, errno = "EACCES" }   # also a datagram BIND off Direct (below)
+NAME_REFUSED = { code = 15, errno = "EACCES" }   # also a datagram BIND off Direct, and a connect the route refuses (below)
 NO_DNS = { code = 16, errno = "EHOSTUNREACH" }   # no DNS server reachable (a connect by name)
 BAD_WAITER = { code = 17, errno = "EINVAL" }     # WATCH named a thread outside the caller process
 RX_EMPTY = { code = 18, errno = "EAGAIN" }       # a stream RECV with nothing queued yet
-CONN_REFUSED = { code = 19, errno = "ECONNREFUSED" }   # a loopback connect no listener takes
+CONN_REFUSED = { code = 19, errno = "ECONNREFUSED" }   # a connect no listener takes: loopback, or a peer that reset the SYN
 # 11 is unassigned. An unknown code is EPROTO, never retried.
 #
 # A datagram BIND that net.udp refuses because the chosen network is not
@@ -303,10 +303,12 @@ CONN_REFUSED = { code = 19, errno = "ECONNREFUSED" }   # a loopback connect no l
 # server/handlers/bind.rs, E_ROUTE_REFUSED). It is never NO_TRANSPORT,
 # which a BIND reports as EADDRINUSE.
 #
-# NO_TRANSPORT on CONNECT is ENOTCONN, not ECONNREFUSED: the connect path
-# (capsule_net_sockets connect/pending/settle.rs) reports a refusal, a reset,
-# a lost link and the 8 s handshake deadline all as 6, so it cannot claim
-# refusal.
+# A stream CONNECT tells three failures apart (capsule_net_sockets
+# connect/pending/why.rs): net.tcp refusing it for the route is NAME_REFUSED,
+# EACCES; a connection that closed in the handshake, the peer resetting the
+# SYN, is CONN_REFUSED, ECONNREFUSED; the 8 s handshake deadline, and a
+# connection net.tcp no longer knows, stay NO_TRANSPORT, ENOTCONN, as no
+# status of their own exists that an older runtime would read.
 #
 # A stream RECV tells its three cases apart: RX_EMPTY is nothing queued on a
 # connection still open (a blocking read waits and asks again, a non-blocking

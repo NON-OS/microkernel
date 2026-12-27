@@ -31,6 +31,8 @@ pub mod install_transport;
 // and a close's answer to one still waiting.
 #[path = "pending/mod.rs"]
 pub mod pending;
+#[path = "../../capsule_net_sockets/src/server/handlers/connect/update_stream_nb.rs"]
+pub mod update_stream_nb;
 // The mixnet frame and the remainders a short read leaves.
 #[path = "server_handlers.rs"]
 pub mod handlers;
