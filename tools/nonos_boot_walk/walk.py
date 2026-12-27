@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
 from nonos_boot_walk import verdict  # noqa: E402
-from nonos_drive import machine  # noqa: E402
+from nonos_drive import machine as drive  # noqa: E402
 from nonos_drive.dump import FILE as STUCK  # noqa: E402
 from nonos_drive.step import run  # noqa: E402
 from nonos_drive.test_steps_files import steps  # noqa: E402
@@ -74,15 +74,27 @@ def stuck(out, serial, step, key):
     path.write_text("\n".join(head) + "\n" + below)
 
 
+def steps_of(stage):
+    """The steps of a stage: a steps file, or the steps themselves."""
+    return steps(stage) if isinstance(stage, Path) else list(stage)
+
+
+def name_of(stage):
+    """What a stage is called where the walk says it goes again."""
+    return stage.name if isinstance(stage, Path) else "steps"
+
+
 def walk(q, path, out, serial, k=1):
-    """Every stage of `path` in order (STAGES), each step's waits `k` times as
-    long; False at the first step that did not happen, once its stage has
-    been taken as often as it may, with stuck.txt saying where."""
+    """Every stage of `path` in order, each step's waits `k` times as long:
+    STAGES for a steps file, or `path` itself, ((stage, tries), ...). False
+    at the first step that did not happen, once its stage has been taken as
+    often as it may, with stuck.txt saying where."""
     key = None
-    for stage, tries in STAGES.get(path, ((path, 1),)):
+    stages = path if isinstance(path, tuple) else STAGES.get(path, ((path, 1),))
+    for stage, tries in stages:
         for n in range(tries):
             failed = None
-            for s in steps(stage):
+            for s in steps_of(stage):
                 if s.partition(":")[0] in ("key", "type", "hold"):
                     key = s
                 if not run(q, slowed(s, k), out, serial):
@@ -93,7 +105,7 @@ def walk(q, path, out, serial, k=1):
                 (out / STUCK).unlink(missing_ok=True)
                 break
             if n + 1 < tries:
-                print(f"  {stage.name}: again, {n + 2} of {tries}", flush=True)
+                print(f"  {name_of(stage)}: again, {n + 2} of {tries}", flush=True)
         if failed is not None:
             stuck(out, serial, failed, key)
             return False
@@ -110,16 +122,16 @@ def held(q, secs):
     return False
 
 
-def boot(image, state, out, path, then=None):
-    """One boot of `image` in `state`, driven by the steps of `path`, its log
-    and pictures in `out`: (the steps all happened, what `then` found after
-    them, the serial log)."""
+def boot(image, state, out, path, then=None, machine=MACHINE):
+    """One boot of `image` in `state` on `machine`, driven by the steps of
+    `path`, its log and pictures in `out`: (the steps all happened, what
+    `then` found after them, the serial log)."""
     from qmp import Qmp
     out.mkdir(parents=True, exist_ok=True)
     serial = out / "serial.log"
     serial.write_text("")
     (state / "qmp.sock").unlink(missing_ok=True)
-    qemu = machine.start(ROOT, str(image), out, serial, [*MACHINE, "--state", str(state)])
+    qemu = drive.start(ROOT, str(image), out, serial, [*machine, "--state", str(state)])
     ok, found = False, False
     try:
         q = Qmp(str(state / "qmp.sock"), wait=600)
@@ -127,7 +139,7 @@ def boot(image, state, out, path, then=None):
         found = bool(ok and then and then(q))
         q.quit()
     finally:
-        machine.stop(qemu)
+        drive.stop(qemu)
     return ok, found, serial.read_text(errors="replace")
 
 

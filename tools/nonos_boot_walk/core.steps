@@ -1,0 +1,9 @@
+# The boot of the core profile in tools/nonos-boot-walk --profile core: the
+# microkernel and its base capsules, with no desktop and no setup. It starts
+# to the end of init's spawns ([INIT] Capsules spawned, src/userspace/init),
+# then the machine's power button is pressed: with no desktop to ask, the
+# kernel powers off (src/hardware/broker/acpi/leave.rs).
+until:[INIT] Capsules spawned:1800
+wait:5
+power:button
+then:[ACPI] power button pressed, no desktop to ask: powering off:300

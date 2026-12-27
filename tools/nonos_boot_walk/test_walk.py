@@ -23,14 +23,18 @@ from nonos_drive.test_then import Machine  # noqa: E402
 from nonos_test_image.rows import blind_setup  # noqa: E402
 
 SCREENS = "".join(f"[SETUP] screen {i} of 14: {n}\n" for i, n in enumerate(verdict.SCREENS, 1))
-FIRST = (SCREENS + "[INIT] spawned name=desktop_shell\n[SHELL] lock screen up\n"
+FIRST = ("[NONOS] Handoff OK\n" + SCREENS + "[INIT] spawned name=desktop_shell\n[SHELL] lock screen up\n"
          "[SHELL] lock screen: unlocked\n[LOG] [NONOS] Handoff OK\n"
          "[SHELL] power off asked: Power Off or Cancel\n[POWER] leave: driver.virtio_blk0 done\n")
-AGAIN = "[SETUP] screen 1 of 14: keyboard\n[SETUP] screen 2 of 14: time zone\n"
+AGAIN = "[NONOS] Handoff OK\n[SETUP] screen 1 of 14: keyboard\n[SETUP] screen 2 of 14: time zone\n"
 
 
 def failed(first, off, again):
-    return [what for what, held in verdict.verdicts(first, off, again) if not held]
+    return [what for what, state in verdict.verdicts(first, off, again) if state != verdict.OK]
+
+
+def states(first, off, again):
+    return dict(verdict.verdicts(first, off, again))
 
 
 class Verdicts(unittest.TestCase):
@@ -51,14 +55,52 @@ class Verdicts(unittest.TestCase):
             (FIRST.replace("[POWER] leave: driver.virtio_blk0 done\n", ""), True, AGAIN, "power off went"),
             (FIRST, False, AGAIN, "powered itself off"),
             (FIRST, True, "", "ran setup again"),
-            (FIRST, True, "[SETUP] screen 1 of 14: keyboard\n", "ran setup again"),
-            (FIRST, True, "[SETUP] screen 2 of 14: time zone\n", "ran setup again"),
+            (FIRST, True, "[NONOS] Handoff OK\n[SETUP] screen 1 of 14: keyboard\n", "ran setup again"),
+            (FIRST, True, "[NONOS] Handoff OK\n[SETUP] screen 2 of 14: time zone\n", "ran setup again"),
             (FIRST, True, AGAIN + "[SHELL] lock screen up\n", "opened no desktop"),
         ]
         for first, off, again, want in cases:
             with self.subTest(want=want):
                 got = failed(first, off, again)
                 self.assertTrue(got and all(want in g for g in got[:1]), got)
+
+
+class NotRun(unittest.TestCase):
+    """A verdict with nothing to check says not run: never ok, never a FAIL
+    that blames what the walk never reached."""
+
+    def test_a_boot_that_never_started_runs_none_of_its_verdicts(self):
+        got = verdict.verdicts("", False, "")
+        self.assertEqual({s for _, s in got}, {verdict.NOT_RUN})
+        loader_only = "BdsDxe: loading Boot0001\nStarting\n" + SCREENS
+        self.assertEqual({s for _, s in verdict.verdicts(loader_only, False, "")}, {verdict.NOT_RUN})
+
+    def test_what_follows_the_first_failure_is_not_run(self):
+        got = states(FIRST.replace("[SHELL] lock screen: unlocked\n", ""), True, AGAIN)
+        self.assertEqual(got["setup walked by keys through every screen to its review"], verdict.OK)
+        self.assertEqual(got["the desktop opened from its lock screen after setup"], verdict.FAIL)
+        for what in ("the Terminal ran the command on the desktop", "the machine powered itself off"):
+            self.assertEqual(got[what], verdict.NOT_RUN, what)
+
+    def test_a_second_boot_that_reached_nothing_shows_no_kept_desktop(self):
+        stuck = "[NONOS] Handoff OK\n[INIT] Starting\n"
+        got = states(FIRST, True, stuck)
+        self.assertEqual(got["the second boot opened no desktop kept from the first"], verdict.NOT_RUN)
+        self.assertEqual(states(FIRST, True, AGAIN)["the second boot opened no desktop kept from the first"],
+                         verdict.OK)
+        never = states(FIRST, False, "")
+        self.assertEqual(never["the second boot ran setup again, on its second screen by a key"], verdict.NOT_RUN)
+        self.assertEqual(never["the second boot opened no desktop kept from the first"], verdict.NOT_RUN)
+
+    def test_a_walk_passes_only_with_every_verdict_ok(self):
+        self.assertTrue(verdict.passed(verdict.verdicts(FIRST, True, AGAIN)))
+        self.assertFalse(verdict.passed(verdict.verdicts(FIRST, True, "[NONOS] Handoff OK\n")))
+        self.assertFalse(verdict.passed([]))
+        self.assertFalse(verdict.passed([("x", verdict.NOT_RUN)]))
+
+    def test_the_kernel_line_counts_only_at_the_start_of_a_line(self):
+        self.assertFalse(verdict.started("[LOG] [NONOS] Handoff OK\n"))
+        self.assertTrue(verdict.started("x\n[NONOS] Handoff OK\n"))
 
 
 class Deaf(Machine):
