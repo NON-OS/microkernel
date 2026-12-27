@@ -1,0 +1,57 @@
+[
+ {
+  "name": "unplug-row-waits-for-no-output",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "\"line:[AUDIO] output driver.usb_audio0\", \"none:[AUDIO] no output device\",",
+  "new": "\"line:[AUDIO] no output device, playback refused\",",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_sound"
+  ]
+ },
+ {
+  "name": "unplug-steps-wait-for-no-output",
+  "file": "userland/usb_proofs/boot/usb-kbd-unplug.steps",
+  "old": "logged:[AUDIO] output driver.usb_audio0:600\n",
+  "new": "until:[AUDIO] no output device, playback refused:600\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_sound"
+  ]
+ },
+ {
+  "name": "unplug-steps-hear-no-audio",
+  "file": "userland/usb_proofs/boot/usb-kbd-unplug.steps",
+  "old": "logged:[AUDIO] output driver.usb_audio0:600\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_sound"
+  ]
+ },
+ {
+  "name": "hda-lane-keeps-the-hda",
+  "file": "tools/nonos_qemu/lane_devices.py",
+  "old": "\"hda=none\": (\"sound\", \"none\"),",
+  "new": "\"hda=none\": (\"sound\", \"kept\"),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_sound"
+  ]
+ },
+ {
+  "name": "unplug-steps-wait-after-the-bind",
+  "file": "userland/usb_proofs/boot/usb-kbd-unplug.steps",
+  "old": "logged:[AUDIO] output driver.usb_audio0:600\n",
+  "new": "until:[AUDIO] output driver.usb_audio0:600\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_test_image.test_row_sound"
+  ]
+ }
+]

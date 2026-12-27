@@ -23,12 +23,14 @@
 # share one boot, as each leaves the machine changed for a row after.
 # Between the two, a USB stick beside the boot disk (the xhci-stick-pull
 # lane) is pulled the same way, with nothing written to it. The machine has
-# no HDA (the hda=none lane), so the audio service finds no output device
-# and says so once (capsule_audio server/announce.rs). Each step waits on a
-# line the machine says; only the stick's pull has none, so a short wait
-# follows it before the cable is pulled.
+# no HDA (the hda=none lane), so the audio service starts on the USB audio
+# driver, there wherever a USB host is, and says so once (capsule_audio
+# sink/client.rs output_line), read from the log since it may come before
+# the keyboard is bound. Each step waits on a line the machine says; only
+# the stick's pull has none, so a short wait follows it before the cable is
+# pulled.
 until:[USB-HID-ENUM] HID device bound:1200
-until:[AUDIO] no output device, playback refused:600
+logged:[AUDIO] output driver.usb_audio0:600
 until:[SETUP] keyboard held:1800
 keydown:ret
 unplug:lane-usb-kbd
