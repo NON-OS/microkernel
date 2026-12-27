@@ -23,8 +23,12 @@ they are checked. What they are is in [I2C-HID touchpads](i2c-hid.md).
   [`userland/capsule_driver_i2c_hid/src/i2c_client/gate/rule.rs:21-23`](../../../userland/capsule_driver_i2c_hid/src/i2c_client/gate/rule.rs#L21-L23 "UNANSWERED_LIMIT")).
 - Refused: touchscreens, which the kernel leaves out of the device table, and a
   touchpad with a 10-bit I2C address, which gets the boot console warning above.
-- Not supported: I2C keyboards and other HID-over-I2C devices that are not
-  pointers, interrupt-driven transfers and DMA.
+- An I2C keyboard is driven through the key code the USB and Apple keyboard
+  drivers share: its keys follow the layout the policy store holds and the
+  Caps Lock it toggled, and a held key repeats. Its Caps Lock light is not
+  set.
+- Not supported: other HID-over-I2C devices that are neither pointers nor
+  keyboards (a sensor hub), interrupt-driven transfers and DMA.
 - No touch, report or gesture is stored. Each report is decoded, posted and
   dropped. The console lines of the driver say what it bound, gave up or left,
   and never print a report, frame or device identifier

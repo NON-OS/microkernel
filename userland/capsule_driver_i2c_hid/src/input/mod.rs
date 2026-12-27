@@ -31,4 +31,4 @@ const SAYS: &str = "[i2chid]";
 pub use drop_run::DropRun;
 pub use gesture::TouchGesture;
 pub use poll::poll;
-pub use release::{pad_tick, release_held, release_touch_click, screen_tick};
+pub use release::{key_tick, pad_tick, release_held, release_touch_click, screen_tick};

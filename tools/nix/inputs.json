@@ -3914,16 +3914,31 @@
   "signed": []
  },
  "userland/capsule_driver_i2c_hid": {
-  "exclude": [],
+  "exclude": [
+   "userland/hid_decode/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_driver_apple_hid/src/hid/report.rs",
+   "userland/capsule_driver_apple_hid/src/interface.rs",
    "userland/capsule_driver_i2c_hid",
-   "userland/hid_decode/src/report/cursors.rs",
-   "userland/hid_decode/src/report/global_state.rs",
-   "userland/hid_decode/src/report/globals.rs",
-   "userland/hid_decode/src/report/item.rs",
-   "userland/libc"
+   "userland/capsule_driver_usb_hid/src/hid/active.rs",
+   "userland/capsule_driver_usb_hid/src/hid/key_event.rs",
+   "userland/capsule_driver_usb_hid/src/hid/key_post.rs",
+   "userland/capsule_driver_usb_hid/src/hid/keyboard",
+   "userland/capsule_driver_usb_hid/src/hid/keymap",
+   "userland/capsule_driver_usb_hid/src/hid/post_failures.rs",
+   "userland/capsule_driver_usb_hid/src/hid/post_key.rs",
+   "userland/capsule_driver_usb_hid/src/hid/post_wire.rs",
+   "userland/capsule_driver_usb_hid/src/hid/report/keys.rs",
+   "userland/capsule_driver_usb_hid/src/hid/report/read.rs",
+   "userland/hid_decode",
+   "userland/libc",
+   "userland/nonos_keymap",
+   "userland/policy_client",
+   "userland/policy_proto"
   ],
   "md": [],
   "signed": []
@@ -10134,10 +10149,14 @@
  },
  "userland/i2c_hid_proofs": {
   "exclude": [
+   "userland/hid_decode/fuzz",
    "userland/i2c_hid_proofs/fuzz"
   ],
   "include": [
    ".cargo",
+   "src/userspace/init/app_choice/bits.rs",
+   "userland/capsule_driver_apple_hid/src/hid/report.rs",
+   "userland/capsule_driver_apple_hid/src/interface.rs",
    "userland/capsule_driver_i2c_hid/src/diag.rs",
    "userland/capsule_driver_i2c_hid/src/drive",
    "userland/capsule_driver_i2c_hid/src/hid",
@@ -10164,10 +10183,17 @@
    "userland/capsule_driver_i2c_pci/src/setup/sequence/sweep.rs",
    "userland/capsule_driver_i2c_pci/src/setup/sequence/unlisted_gate.rs",
    "userland/capsule_driver_i2c_pci/src/transaction",
-   "userland/hid_decode/src/report/cursors.rs",
-   "userland/hid_decode/src/report/global_state.rs",
-   "userland/hid_decode/src/report/globals.rs",
-   "userland/hid_decode/src/report/item.rs",
+   "userland/capsule_driver_usb_hid/src/hid/active.rs",
+   "userland/capsule_driver_usb_hid/src/hid/key_event.rs",
+   "userland/capsule_driver_usb_hid/src/hid/key_post.rs",
+   "userland/capsule_driver_usb_hid/src/hid/keyboard",
+   "userland/capsule_driver_usb_hid/src/hid/keymap",
+   "userland/capsule_driver_usb_hid/src/hid/post_failures.rs",
+   "userland/capsule_driver_usb_hid/src/hid/post_key.rs",
+   "userland/capsule_driver_usb_hid/src/hid/post_wire.rs",
+   "userland/capsule_driver_usb_hid/src/hid/report/keys.rs",
+   "userland/capsule_driver_usb_hid/src/hid/report/read.rs",
+   "userland/hid_decode",
    "userland/i2c_hid_proofs",
    "userland/i2c_proofs_libc_shim",
    "userland/i2c_transfer_proofs",
@@ -10176,7 +10202,9 @@
    "userland/libc/src/broker/types/bar.rs",
    "userland/libc/src/broker/types/bus.rs",
    "userland/libc/src/broker/types/device.rs",
-   "userland/nonos_i2cmodel"
+   "userland/nonos_i2cmodel",
+   "userland/nonos_keymap",
+   "userland/policy_proto"
   ],
   "md": [],
   "signed": []

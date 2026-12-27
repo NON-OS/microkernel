@@ -22,6 +22,8 @@ use std::cell::{Cell, RefCell};
 
 use crate::raw;
 
+pub const INPUT_KIND_KEY_DOWN: u16 = 0;
+pub const INPUT_KIND_KEY_UP: u16 = 1;
 pub const INPUT_KIND_POINTER_REL: u16 = 2;
 pub const INPUT_KIND_POINTER_ABS: u16 = 3;
 pub const INPUT_KIND_WHEEL: u16 = 4;

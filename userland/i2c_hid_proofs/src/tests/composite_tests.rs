@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A device that is a keyboard and a mouse is driven by its mouse
-//! collection alone. Its key reports are dropped unread: nothing derived
-//! from one stays in the driver, and none is posted.
+//! A device that is a keyboard and a mouse is driven by both collections.
+//! Its key reports post keys and touch nothing of the pointer: nothing of
+//! one stays in the frame or the pointer's state, and the mouse goes on.
 
 use nonos_i2cmodel::HidOverI2c;
-use nonos_libc::{take_events, INPUT_KIND_POINTER_REL};
+use nonos_libc::{take_events, INPUT_KIND_KEY_DOWN, INPUT_KIND_POINTER_REL};
 
 use super::descs::{CTRL_A, KEYBOARD, MOUSE};
 use super::fixture::{of_kind, rig_with, Rig, HID_DESC_REG, PAD};
@@ -38,11 +38,13 @@ fn keyboard_and_mouse() -> (Rig, State) {
 }
 
 #[test]
-fn a_key_report_from_a_keyboard_and_mouse_leaves_nothing_behind() {
+fn a_key_report_from_a_keyboard_and_mouse_posts_keys_and_leaves_the_pointer_alone() {
     let (r, mut s) = keyboard_and_mouse();
     r.pad.lock().push_input(&CTRL_A);
     poll(&mut s);
-    assert!(take_events().is_empty(), "a key report was posted");
+    let events = take_events();
+    assert!(events.iter().all(|e| e.kind == INPUT_KIND_KEY_DOWN), "{events:?}");
+    assert!(!events.is_empty(), "the key report posted no key");
     assert!(s.frame.iter().all(|&b| b == 0), "the key report is still in the buffer");
     let kept = (s.repeat.last.is_some(), s.repeat.frame_repeats);
     assert_eq!(kept, (false, 0), "something derived from the key report was kept");
@@ -66,6 +68,6 @@ fn a_key_report_between_two_like_mouse_reports_ends_their_run() {
     let step = [3, 0, 7, 0];
     assert_eq!(moved(&step), 1, "the mouse did not move");
     assert_eq!(moved(&step), 0, "a verbatim repeat was posted");
-    assert_eq!(moved(&CTRL_A), 0, "a key report was posted");
+    assert_eq!(moved(&CTRL_A), 0, "a key report moved the pointer");
     assert_eq!(moved(&step), 1, "the key report did not end the run");
 }

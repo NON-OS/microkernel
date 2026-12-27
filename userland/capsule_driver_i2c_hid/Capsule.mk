@@ -1,4 +1,5 @@
-# i2c_hid: HID-over-I2C class driver. Consumes bounded I2C
+# i2c_hid: HID-over-I2C class driver. Asks the policy store for the
+# keyboard layout of a keyboard it drives. Consumes bounded I2C
 # transfers from driver.i2c_pci0 and owns HID descriptor discovery
 # only. The PCI controller capsule owns hardware access.
 
@@ -17,9 +18,9 @@ CAPSULE_REQUIRED_CAPS    := 0x200018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_driver_i2c_hid
 
-CAPSULE_IPC_PEERS        := driver.i2c_pci0 net.dns net.sockets power vfs_pool
-CAPSULE_LABEL            := Touchpads on I2C
-CAPSULE_SUMMARY          := Laptop touchpads and touchscreens on the I2C bus.
+CAPSULE_IPC_PEERS        := driver.i2c_pci0 net.dns net.sockets policy power vfs_pool
+CAPSULE_LABEL            := Touchpads and keyboards on I2C
+CAPSULE_SUMMARY          := Laptop touchpads, touchscreens and keyboards.
 CAPSULE_NEEDS            := driver.i2c_pci0
-CAPSULE_PROVIDES         := pointer
+CAPSULE_PROVIDES         := keyboard pointer
 include nonos-mk/capsule.mk

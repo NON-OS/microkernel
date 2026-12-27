@@ -22,3 +22,9 @@ path = "src/lib.rs"
 nonos_i2cmodel = { path = "../nonos_i2cmodel" }
 i2c_transfer_proofs = { path = "../i2c_transfer_proofs" }
 nonos_libc = { package = "i2c_proofs_libc_shim", path = "../i2c_proofs_libc_shim" }
+# The keys of an I2C keyboard, decoded and posted by the code every keyboard
+# driver here shares; the layout is asked of the shim beside this crate.
+nonos_hid_decode = { path = "../hid_decode" }
+nonos_keymap = { path = "../nonos_keymap" }
+nonos_policy_client = { package = "i2c_hid_proofs_policy_shim", path = "policy_shim" }
+nonos_policy_proto = { path = "../policy_proto" }
