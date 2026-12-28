@@ -51,7 +51,8 @@ impl Image {
                 "the bootloader handed over no trailer or boot-root record, and a disk without them would not boot",
             ));
         };
-        let kernel_approval = read_all(INSTALL_SOURCE_KERNEL_APPROVAL).ok().filter(|a| !a.is_empty());
+        let kernel_approval =
+            read_all(INSTALL_SOURCE_KERNEL_APPROVAL).ok().filter(|a| !a.is_empty());
         let floor_approval = read_all(INSTALL_SOURCE_FLOOR_APPROVAL).ok().filter(|a| !a.is_empty());
         Ok(Image { loader, kernel, boot_trailer, boot_root, kernel_approval, floor_approval })
     }
@@ -65,6 +66,7 @@ impl Image {
             boot_root: &self.boot_root,
             kernel_approval: self.kernel_approval.as_deref(),
             floor_approval: self.floor_approval.as_deref(),
+            firmware: &[],
         }
     }
 }

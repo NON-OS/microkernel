@@ -64,6 +64,7 @@ fn image() -> NonosImage<'static> {
         boot_root: b,
         kernel_approval,
         floor_approval,
+        firmware: &[],
     }
 }
 

@@ -53,5 +53,6 @@ pub fn image(f: &Files) -> NonosImage<'_> {
         boot_root: &f.boot_root,
         kernel_approval: Some(&f.kernel_approval),
         floor_approval: Some(&f.floor_approval),
+        firmware: &[],
     }
 }

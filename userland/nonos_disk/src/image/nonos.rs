@@ -23,6 +23,7 @@
 
 use alloc::vec::Vec;
 
+use super::firmware::FirmwareFile;
 use crate::fat32::Node;
 
 /// Borrowed from wherever the installer got them: the loader's copies of
@@ -46,6 +47,10 @@ pub struct NonosImage<'a> {
     /// start nor raise the floor, and a profile that needs a TPM floor will
     /// not boot.
     pub floor_approval: Option<&'a [u8]>,
+    /// The firmware package the running medium carried, under
+    /// `EFI/nonos/firmware/mediatek`; empty when it carried none, and the
+    /// first thing left out of a boot partition it would not fit.
+    pub firmware: &'a [FirmwareFile<'a>],
 }
 
 /// What a UEFI shell runs when dropped on the volume.
@@ -66,6 +71,10 @@ impl<'a> NonosImage<'a> {
         if let Some(approvals) = self.floor_approval {
             files.push(Node::file("floor.approval", approvals));
         }
+        if !self.firmware.is_empty() {
+            let package = self.firmware.iter().map(|f| Node::file(f.name, f.data)).collect();
+            files.push(Node::dir("firmware", alloc::vec![Node::dir("mediatek", package)]));
+        }
         let nonos = Node::dir("nonos", files);
         alloc::vec![
             Node::dir("EFI", alloc::vec![boot, nonos]),
@@ -73,14 +82,20 @@ impl<'a> NonosImage<'a> {
         ]
     }
 
+    /// The same image with no firmware package.
+    pub fn without_firmware(&self) -> NonosImage<'a> {
+        NonosImage { firmware: &[], ..*self }
+    }
+
     pub fn total_bytes(&self) -> u64 {
-        let approval = self.kernel_approval.map_or(0, <[u8]>::len)
-            + self.floor_approval.map_or(0, <[u8]>::len);
+        let optional = self.kernel_approval.map_or(0, <[u8]>::len)
+            + self.floor_approval.map_or(0, <[u8]>::len)
+            + self.firmware.iter().map(|f| f.data.len()).sum::<usize>();
         (self.boot_efi.len()
             + self.kernel_bin.len()
             + self.boot_trailer.len()
             + self.boot_root.len()
-            + approval
+            + optional
             + self.boot_cfg.len()
             + STARTUP_NSH.len()) as u64
     }

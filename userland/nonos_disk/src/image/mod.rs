@@ -16,6 +16,8 @@
 
 //! What an installed NONOS is.
 
+mod firmware;
 mod nonos;
 
+pub use firmware::{FirmwareFile, FIRMWARE_NAMES};
 pub use nonos::{NonosImage, STARTUP_NSH};

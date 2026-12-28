@@ -49,6 +49,7 @@ fn seed() -> &'static (Sparse, Vec<u64>) {
             boot_root: &root,
             kernel_approval: None,
             floor_approval: None,
+            firmware: &[],
         };
         let mut d = Sparse::new(MIN_DISK_SECTORS);
         install(&mut d, &image, StoreImage::empty(), [7; ENTROPY_BYTES], &mut |_| {}).unwrap();
