@@ -30,6 +30,10 @@ pub mod nslookup_words;
 #[cfg(test)]
 #[path = "../../capsule_terminal/src/command/builtin/nox/http/log_line.rs"]
 pub mod http_log_line;
+// The line a lookup leaves on the debug log as it ends.
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/command/builtin/nox/nslookup_log.rs"]
+pub mod nslookup_log;
 // What ping says when it cannot ping.
 #[cfg(test)]
 #[path = "../../capsule_terminal/src/command/builtin/ping/words.rs"]
@@ -41,6 +45,8 @@ mod direct_gate_tests;
 mod http_log_line_tests;
 #[cfg(test)]
 mod network_job_tests;
+#[cfg(test)]
+mod nslookup_log_tests;
 #[cfg(test)]
 mod nslookup_words_tests;
 #[cfg(test)]

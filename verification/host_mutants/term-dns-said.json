@@ -1,0 +1,66 @@
+[
+ {
+  "name": "term-dns-end-not-said",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup.rs",
+  "old": "    let _ = nonos_libc::slice::bytes::debug_line(nslookup_log::line(ended).as_ref());\n",
+  "new": "",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ },
+ {
+  "name": "term-dns-silence-said-as-refusal",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup.rs",
+  "old": "return Ended::NotAnswered;",
+  "new": "return Ended::Refused(0);",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ },
+ {
+  "name": "term-dns-no-service-unsaid",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup.rs",
+  "old": "return Ended::NoService;",
+  "new": "return Ended::Answered;",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ },
+ {
+  "name": "term-dns-refusal-said-as-offline",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup_gate.rs",
+  "old": "return Some(Ended::NotDirect);",
+  "new": "return Some(Ended::Offline);",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ },
+ {
+  "name": "term-dns-offline-lets-it-go",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup_gate.rs",
+  "old": "return Some(Ended::Offline);",
+  "new": "return None;",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ },
+ {
+  "name": "term-dns-code-dropped",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup_log.rs",
+  "old": "        line.extend_from_slice(&digits[k..]);\n",
+  "new": "",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ },
+ {
+  "name": "term-dns-answer-words",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup_log.rs",
+  "old": "Ended::Answered => b\"answered\".as_slice(),",
+  "new": "Ended::Answered => b\"done\".as_slice(),",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ },
+ {
+  "name": "term-dns-names-the-route",
+  "file": "userland/capsule_terminal/src/command/builtin/nox/nslookup_log.rs",
+  "old": "b\"not sent: the chosen network is not Direct\"",
+  "new": "b\"not sent\"",
+  "crate": "userland/terminal_line_proofs",
+  "test": "nslookup_log"
+ }
+]

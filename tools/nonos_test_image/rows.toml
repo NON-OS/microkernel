@@ -254,7 +254,8 @@ machine = ["--net", "off"]
 [[row]]
 id = "net-wired"
 steps = "userland/capsule_net_core/test/net-wired.steps"
-pass = ["line:[NET-CORE] lease ", "line:[NET-CORE] dns: answered by lease server ",
+pass = ["line:[NET-CORE] lease ", "line:[TERM-DNS] lookup answered",
+        "line:[NET-CORE] dns: answered by lease server ",
         "line:[TERM-HTTP] fetch answered with status 200", "none:[TERM-HTTP] fetch not answered",
         "none:[NET-CORE] no network card started"]
 machine = ["--lane", "iommu=intel", "--fetch-host", "--fresh"]

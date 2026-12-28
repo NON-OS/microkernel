@@ -14,9 +14,13 @@
 # in Settings (Network is its second section, the default route its first
 # row, Direct two steps right of Nym) before the Terminal asks.
 #
+# The lookup waits for any end the Terminal says ([TERM-DNS] lookup), so
+# nslookup.png shows a refusal or a silence as well as an answer.
+#
 # Pass: the drive ends "done", and its serial log holds [NET-CORE] lease,
-# [NET-CORE] dns: answered by lease server and [TERM-HTTP] fetch answered
-# with status 200, and no [TERM-HTTP] fetch not answered; and fetch.png
+# [TERM-DNS] lookup answered, [NET-CORE] dns: answered by lease server and
+# [TERM-HTTP] fetch answered with status 200, and no [TERM-HTTP] fetch not
+# answered; and fetch.png
 # shows the page "NONOS fetch host: this page came from the test machine."
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
@@ -83,8 +87,8 @@ key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
 type:nslookup example.com
 key:ret
-until:[NET-CORE] dns: answered by lease server :60
-wait:5
+until:[TERM-DNS] lookup :60
+wait:3
 shot:nslookup
 type:http http://10.0.2.101/
 key:ret
