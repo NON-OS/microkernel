@@ -20,6 +20,8 @@ Fails when:
     serve the licence's slot;
   - the installed disk's names (userland/nonos_disk/src/image/firmware.rs)
     are not the pinned files and the licence, in slot order;
+  - the installer's slots (userland/libc/src/install_source.rs) are not the
+    loader's;
   - the loader reads a file without first asking whether it is there (a
     medium without the package must boot without a "File not found" line);
   - the seal's ESP (tools/nonos_seal/media.py, run here on empty stand-ins)
@@ -53,6 +55,7 @@ from mediatek_firmware import (BT_FILES_RS, BT_PINS_RS, ESP_DIR, KINDS_RS, LICEN
 NIX_JSON = "tools/nix/firmware.json"
 SERVED_RS = "src/syscall/microkernel/install_source.rs"
 DISK_RS = "userland/nonos_disk/src/image/firmware.rs"
+LIBC_RS = "userland/libc/src/install_source.rs"
 SEAL_MEDIA, SEAL_ESP = "tools/nonos_seal/media.py", "tools/nonos_seal/esp.py"
 # media.py imports from its package, directly or through other seal modules:
 # the self-test copies every module of it, so its copy loads that copy alone.
@@ -96,6 +99,10 @@ def agreement(root: Path):
     disk = re.search(r"FIRMWARE_NAMES: \[&str; \d+\] = \[([^\]]*)\]", (root / DISK_RS).read_text())
     if not disk or re.findall(r'"([^"]+)"', disk.group(1)) != [n for n, _, _ in pinned] + [licence]:
         out.append(f"{DISK_RS}: does not name the pinned files and the licence in slot order")
+    libc = (root / LIBC_RS).read_text()
+    if number(libc, "INSTALL_SOURCE_FIRMWARE_FIRST") != 0x20 or \
+            number(libc, "INSTALL_SOURCE_FIRMWARE_LICENCE") != 0x20 + len(pinned):
+        out.append(f"{LIBC_RS}: the installer does not ask for the slots the loader fills")
     kinds = (root / KINDS_RS).read_text()
     if number(kinds, "KIND_FIRMWARE_FIRST") != 0x20 or number(kinds, "FIRMWARE_FILES") != len(pinned):
         out.append(f"{KINDS_RS}: does not serve kinds 0x20..0x{0x1f + len(pinned):02x}")
@@ -204,7 +211,8 @@ def self_test() -> int:
     seal = [f"{SEAL_PKG}/{p.name}" for p in (root / SEAL_PKG).glob("*.py")]
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as b:
         t, blobs = Path(d), Path(b)
-        for rel in ("userland/capsule_driver_mt7921/src/fw/pins.rs", PACKAGE_RS, LOADER_RS, KINDS_RS, SERVED_RS, DISK_RS,
+        for rel in ("userland/capsule_driver_mt7921/src/fw/pins.rs", PACKAGE_RS, LOADER_RS, KINDS_RS,
+                    SERVED_RS, DISK_RS, LIBC_RS,
                     NIX_JSON, SEAL_MAIN, "scripts/mediatek_firmware.py", BT_PINS_RS, BT_FILES_RS, *seal):
             (t / rel).parent.mkdir(parents=True, exist_ok=True)
             (t / rel).write_text((root / rel).read_text())
@@ -253,6 +261,10 @@ def self_test() -> int:
         (t / DISK_RS).write_text((root / DISK_RS).read_text().replace("MT7961_1a.bin", "MT7961_1b.bin"))
         cases.append(("the installed disk naming another file", agreement(t)))
         (t / DISK_RS).write_text((root / DISK_RS).read_text())
+        (t / LIBC_RS).write_text((root / LIBC_RS).read_text().replace(
+            "FIRMWARE_LICENCE: u64 = 0x28", "FIRMWARE_LICENCE: u64 = 0x27"))
+        cases.append(("the installer asking a driver's slot for the licence", agreement(t)))
+        (t / LIBC_RS).write_text((root / LIBC_RS).read_text())
         (t / SERVED_RS).write_text((root / SERVED_RS).read_text().replace("    KIND_FIRMWARE_LICENCE,\n", ""))
         cases.append(("the kernel not serving the licence", agreement(t)))
         (t / SERVED_RS).write_text((root / SERVED_RS).read_text())

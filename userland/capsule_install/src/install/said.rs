@@ -132,3 +132,8 @@ pub fn say<S: AsRef<str>>(lines: &[S]) {
         let _ = debug_line(line.as_ref().as_bytes());
     }
 }
+
+/// One line that carries no line ending of its own.
+pub fn say_line(line: &str) {
+    say(&[format!("{line}\n")]);
+}

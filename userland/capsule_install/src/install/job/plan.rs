@@ -24,12 +24,14 @@ use alloc::string::String;
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_blk_client::{KernelTools, TargetDisk};
-use nonos_disk::{gather, plan_install, plan_update, ENTROPY_BYTES};
+use nonos_disk::FIRMWARE_LEFT_OUT;
+use nonos_disk::{gather, plan_install, plan_update, NonosImage, Plan, ENTROPY_BYTES};
 use nonos_libc::random_fill;
 
 use super::plan_keep::keep_plan;
 use super::start::describe;
 use crate::install::carry::VfsSource;
+use crate::install::said::say_line;
 use crate::install::state::{Prepared, State};
 
 pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
@@ -56,11 +58,21 @@ pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
     if state.updating() {
         let (carried, plan) = keep_plan(target.device(), &image, entropy)?;
         let planned = plan_update(plan, &mut target, &mut KernelTools);
+        say_left_out(&image, &planned.plan);
         return Ok(Prepared { target, planned, carried });
     }
     let carried = gather(&mut VfsSource::new());
     let store = carried.store.clone();
     let planned = plan_install(&image, store, entropy, &mut target, &mut KernelTools)
         .map_err(|e| describe(e, None))?;
+    say_left_out(&image, &planned.plan);
     Ok(Prepared { target, planned, carried })
+}
+
+/// A package read from the medium that the boot partition would not hold
+/// is said on serial; the install goes on without it.
+fn say_left_out(image: &NonosImage<'_>, plan: &Plan<'_>) {
+    if !image.firmware.is_empty() && !plan.carries_firmware() {
+        say_line(FIRMWARE_LEFT_OUT);
+    }
 }

@@ -19,5 +19,7 @@
 mod firmware;
 mod nonos;
 
-pub use firmware::{FirmwareFile, FIRMWARE_NAMES};
+pub use firmware::{
+    firmware_to_carry, FirmwareFile, FirmwareSlot, FIRMWARE_LEFT_OUT, FIRMWARE_NAMES,
+};
 pub use nonos::{NonosImage, STARTUP_NSH};

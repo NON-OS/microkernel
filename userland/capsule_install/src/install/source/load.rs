@@ -25,12 +25,15 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_disk::NonosImage;
+use nonos_disk::{firmware_to_carry, FirmwareFile, FirmwareSlot, NonosImage};
 use nonos_libc::{
     mk_install_source, mk_install_source_size, INSTALL_SOURCE_BOOT_ROOT_RECORD,
-    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_FLOOR_APPROVAL, INSTALL_SOURCE_KERNEL_APPROVAL,
-    INSTALL_SOURCE_KERNEL_IMAGE, INSTALL_SOURCE_LOADER_IMAGE,
+    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_FIRMWARE_FIRST, INSTALL_SOURCE_FIRMWARE_LICENCE,
+    INSTALL_SOURCE_FLOOR_APPROVAL, INSTALL_SOURCE_KERNEL_APPROVAL, INSTALL_SOURCE_KERNEL_IMAGE,
+    INSTALL_SOURCE_LOADER_IMAGE,
 };
+
+use crate::install::said::say_line;
 
 /// The loader's configuration as `nonos-mk-esp` writes it. Two lines, and
 /// the same two lines on every image the build has ever produced; the
@@ -46,6 +49,8 @@ pub struct Image {
     pub boot_root: &'static [u8],
     pub kernel_approval: Option<&'static [u8]>,
     pub floor_approval: Option<&'static [u8]>,
+    /// The firmware package the medium carried, empty when none goes.
+    pub firmware: &'static [FirmwareFile<'static>],
 }
 
 impl Image {
@@ -66,7 +71,8 @@ impl Image {
         };
         /* The running image may carry none; the installed one then has none
          * either, and its device secret stays sealed the same way. */
-        let kernel_approval = read_all(INSTALL_SOURCE_KERNEL_APPROVAL).ok().filter(|a| !a.is_empty());
+        let kernel_approval =
+            read_all(INSTALL_SOURCE_KERNEL_APPROVAL).ok().filter(|a| !a.is_empty());
         /* The same for the floor's approvals: an installed disk carries what
          * the running image carried. */
         let floor_approval = read_all(INSTALL_SOURCE_FLOOR_APPROVAL).ok().filter(|a| !a.is_empty());
@@ -77,6 +83,7 @@ impl Image {
             boot_root: Vec::leak(boot_root),
             kernel_approval: kernel_approval.map(Vec::leak).map(|a| &*a),
             floor_approval: floor_approval.map(Vec::leak).map(|a| &*a),
+            firmware: firmware_package(),
         })
     }
 
@@ -89,21 +96,48 @@ impl Image {
             boot_root: self.boot_root,
             kernel_approval: self.kernel_approval,
             floor_approval: self.floor_approval,
-            firmware: &[],
+            firmware: self.firmware,
         }
     }
 }
 
+/// The package's files and licence as the medium had them, saying on serial
+/// each the installed disk goes without; none stops the install.
+fn firmware_package() -> &'static [FirmwareFile<'static>] {
+    let slots: [FirmwareSlot<'static>; 9] = core::array::from_fn(|i| {
+        let kind = match i {
+            8 => INSTALL_SOURCE_FIRMWARE_LICENCE,
+            _ => INSTALL_SOURCE_FIRMWARE_FIRST + i as u64,
+        };
+        if mk_install_source_size(kind).is_none() {
+            return FirmwareSlot::Absent;
+        }
+        match read_raw(kind) {
+            Ok(data) => FirmwareSlot::Read(Vec::leak(data)),
+            Err(errno) => FirmwareSlot::Unread(errno),
+        }
+    });
+    let (files, lines) = firmware_to_carry(&slots);
+    for line in lines {
+        say_line(&line);
+    }
+    Vec::leak(files)
+}
+
+fn read_all(kind: u64) -> Result<Vec<u8>, String> {
+    read_raw(kind).map_err(|n| alloc::format!("the kernel refused the image (errno {n})"))
+}
+
 /// Sized once from the kernel's answer: a vector that doubles as it grows
 /// would hold the image twice over at the last step.
-fn read_all(kind: u64) -> Result<Vec<u8>, String> {
+fn read_raw(kind: u64) -> Result<Vec<u8>, i64> {
     let size = mk_install_source_size(kind).unwrap_or(0) as usize;
     let mut out: Vec<u8> = Vec::with_capacity(size);
     let mut buf = alloc::vec![0u8; CHUNK];
     loop {
         let n = mk_install_source(kind, out.len() as u64, &mut buf);
         if n < 0 {
-            return Err(alloc::format!("the kernel refused the image (errno {n})"));
+            return Err(n);
         }
         if n == 0 {
             return Ok(out);

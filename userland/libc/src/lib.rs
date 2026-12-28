@@ -140,8 +140,9 @@ pub use graphics::{nonos_display_dimensions, nonos_display_physical_mm, nonos_di
 pub use heap::exports::*;
 pub use install_source::{
     mk_install_source, mk_install_source_size, INSTALL_SOURCE_BOOT_ROOT_RECORD,
-    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_FLOOR_APPROVAL, INSTALL_SOURCE_KERNEL_APPROVAL,
-    INSTALL_SOURCE_KERNEL_IMAGE, INSTALL_SOURCE_LOADER_IMAGE,
+    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_FIRMWARE_FIRST, INSTALL_SOURCE_FIRMWARE_LICENCE,
+    INSTALL_SOURCE_FLOOR_APPROVAL, INSTALL_SOURCE_KERNEL_APPROVAL, INSTALL_SOURCE_KERNEL_IMAGE,
+    INSTALL_SOURCE_LOADER_IMAGE,
 };
 pub use ipc::{
     ipc_call, ipc_recv, ipc_recv_from, ipc_recv_req, ipc_reply, ipc_reply_to, ipc_send,

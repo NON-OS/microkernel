@@ -34,6 +34,7 @@ pub fn image() -> Image {
         boot_root: &[4; 186],
         kernel_approval: None,
         floor_approval: None,
+        firmware: &[],
     }
 }
 
