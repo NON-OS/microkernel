@@ -40,8 +40,12 @@ pub mod layout;
 pub mod links;
 #[path = "../../../../capsule_linux/src/linux/guest/links_add.rs"]
 pub mod links_add;
+#[path = "../../../../capsule_linux/src/linux/guest/links_box.rs"]
+pub mod links_box;
 #[path = "../../../../capsule_linux/src/linux/guest/links_load.rs"]
 pub mod links_load;
+/* The box paths of the running packages, as a test holds them (links_own.rs). */
+pub mod links_own;
 #[path = "../../../../capsule_linux/src/linux/guest/links_room.rs"]
 pub mod links_room;
 #[path = "../../../../capsule_linux/src/linux/guest/mem.rs"]
@@ -79,5 +83,7 @@ pub use mem::{
 };
 pub use watch::{EPOLLET, EPOLLONESHOT};
 
+#[cfg(test)]
+mod links_box_tests;
 #[cfg(test)]
 mod links_follow_tests;

@@ -39,6 +39,11 @@ pub fn run_closure(closure: Option<Vec<String>>) {
     super::table::forget();
 }
 
+/// The closure this run loads by, None when it loads every pack.
+pub fn running() -> Option<Vec<String>> {
+    RUNNING.0.borrow().clone()
+}
+
 /// Whether the store name `path` is a pack of `family` this run loads.
 pub(super) fn loads(family: Family, path: &[u8]) -> bool {
     let closure = RUNNING.0.borrow();

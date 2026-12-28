@@ -44,6 +44,8 @@ impl Links {
         /* A path the table names twice links where its first line says. */
         let mut all = alloc::collections::BTreeMap::new();
         pairs.for_each(|(from, to)| _ = all.entry(from).or_insert(to));
+        /* In a run of an image, its kept programs stand in for the tree's. */
+        all.extend(super::links_own::own());
         Ok(Links(core::cell::RefCell::new(all)))
     }
 }

@@ -43,7 +43,7 @@ pub use closure::{decode as decode_closure, encode as encode_closure, MAX_BYTES 
 pub use list::list;
 pub use paths::{pack_path, trailer_of};
 pub use put::{put, remove};
-pub use running::run_closure;
+pub use running::{run_closure, running};
 pub use serve::{paged, read, read_pages, stat};
 pub use shelf::Held;
 pub use table::LOADS;

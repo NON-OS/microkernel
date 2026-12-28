@@ -24,6 +24,7 @@ mod apps_qwen35;
 mod apps_run;
 mod apps_vl;
 mod auth;
+mod box_held;
 mod chat_build;
 mod chat_pick;
 mod deb;

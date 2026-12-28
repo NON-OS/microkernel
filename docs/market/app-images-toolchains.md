@@ -12,6 +12,11 @@ only what is already on the machine. The Node box adds JIT, which V8 uses: node
 typed in the Terminal runs with it, and node started by a script with no policy of its
 own, such as npm's, runs in that script's box without it and is told to run
 `--jitless` (`userland/capsule_linux/src/linux/call/spawn/exec_jit.rs`).
+A program an image carries at a path the NONOS image already holds, such as
+the Python image's `/usr/bin/python3` or the gcc image's `/usr/bin/make`, is
+kept under `/usr/lib/nonos-box` at the same path, and only a run of that image
+links the path to it, so python, pip and make in the image's box are its own
+(`userland/capsule_linux/src/linux/guest/links_box.rs`).
 Each is built as on [the build page](app-images-build.md), from `tools`, with b3sum on the PATH,
 from Alpine v3.25, the newest stable release, rather than the v3.20 the
 catalogue reads (`--release`, [image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L44 "--release")):

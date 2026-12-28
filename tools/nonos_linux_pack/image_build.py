@@ -63,9 +63,12 @@ def files(mirror: str, cache: Path, pkg, release: str = RELEASE) -> bytes:
 
 def carried_out(name: str, tar: bytes, image: list) -> bytes:
     """`tar` without the files the NONOS image carries (`image`), each said."""
-    tar, gone = image_carried.without(name, tar, image)
+    tar, gone, boxed = image_carried.without(name, tar, image)
     for at in gone:
         print(f"nonos-linux-pack image: {name}: {at} left out: the NONOS image carries it", file=sys.stderr)
+    for at in boxed:
+        print(f"nonos-linux-pack image: {name}: {at} kept at {image_carried.BOX}{at}: "
+              "the NONOS image carries it, the image's own run uses this one", file=sys.stderr)
     return tar
 
 
