@@ -25,7 +25,8 @@ Each step is one of:
 
     until:TEXT[:SECS]   wait for TEXT printed on the serial console after
                         this step begins (default 600 s); a line printed
-                        before it does not count
+                        before it does not count, but one a key or click
+                        right before it brought about does
     desktop:[SECS]      the desktop up and not behind its lock screen, by
                         the last lock line of the whole log, waiting up to
                         SECS (default 0); fails saying the lock screen is up

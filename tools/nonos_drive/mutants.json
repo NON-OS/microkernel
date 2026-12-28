@@ -228,6 +228,18 @@
   "new": "        if False:"
  },
  {
+  "name": "until-deaf-to-the-key-before",
+  "file": "tools/nonos_drive/step.py",
+  "old": "    sent_input, LAST[serial] = LAST.get(serial) in INPUT, kind",
+  "new": "    sent_input, LAST[serial] = False, kind"
+ },
+ {
+  "name": "until-reads-back-after-any-step",
+  "file": "tools/nonos_drive/step.py",
+  "old": "    sent_input, LAST[serial] = LAST.get(serial) in INPUT, kind",
+  "new": "    sent_input, LAST[serial] = True, kind"
+ },
+ {
   "name": "failed-row-leaves-nothing",
   "file": "tools/nonos_drive/batch.py",
   "old": "        if status == \"fail\" and not gone and keep:",

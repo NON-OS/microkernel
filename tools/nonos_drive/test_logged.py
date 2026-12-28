@@ -64,6 +64,24 @@ class Logged(unittest.TestCase):
         with self.assertRaises(batch.RowsError):
             batch.parse("[r] r\nlogged:\n")
 
+    def test_until_meets_what_the_key_before_it_brought_about(self):
+        """A window drawn faster than the key step ends is not missed; a
+        line said before that key, or during a step that sends nothing, is."""
+        class Quick:
+            def key(quick, *keys, hold_ms=None):
+                with open(self.serial, "a") as f:
+                    f.write("[APP] Settings: first frame at 956x665\n")
+                return {}
+
+            def cmd(quick, name, **args):
+                return {"return": ""}
+        self.assertTrue(step.run(Quick(), "key:ret", Path(self.dir.name), str(self.serial)))
+        self.assertTrue(step.run(None, "until:first frame at:0", Path(self.dir.name), str(self.serial)))
+        self.assertFalse(step.take(Quick(), "until:first frame at:0", Path(self.dir.name), str(self.serial)))
+        Path(self.serial).write_text("[SHELL] lock screen up\n")
+        step.run(Quick(), "key:ret", Path(self.dir.name), str(self.serial))
+        self.assertFalse(step.take(Quick(), "until:lock screen up:0", Path(self.dir.name), str(self.serial)))
+
 
 if __name__ == "__main__":
     unittest.main()
