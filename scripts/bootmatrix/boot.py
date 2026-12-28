@@ -67,8 +67,11 @@ def wait_for(proc, log, markers, deadline):
         time.sleep(POLL)
 
 
-def boot(argv, log, timeout, kill_at_serving=False, also=()):
-    """Run QEMU to readiness and every line in `also`. Returns (log, reached, how it ended)."""
+def boot(argv, log, timeout, kill_at_serving=False, also=(), then=(), then_secs=0):
+    """Run QEMU to readiness and every line in `also`, then up to `then_secs`
+    more for every line in `then`. Returns (log, reached, how it ended); a
+    boot that was ready and did not say `then` in time is reached, and its
+    ending says so for the verdict to name what is missing."""
     log.unlink(missing_ok=True)
     proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     deadline = time.monotonic() + timeout
@@ -82,7 +85,13 @@ def boot(argv, log, timeout, kill_at_serving=False, also=()):
                 return read_log(log), True, "killed while serving"
             return text, False, why or "store never served"
         text, reached, why = wait_for(proc, log, READY + list(also), deadline)
-        return text, reached, "ready" if reached else why or "timed out"
+        if not reached:
+            return text, False, why or "timed out"
+        if not then:
+            return text, True, "ready"
+        until = min(deadline, time.monotonic() + then_secs)
+        text, said, why = wait_for(proc, log, list(then), until)
+        return text, True, "ready" if said else f"ready; {why or f'not said in {then_secs} s'}: {', '.join(then)}"
     finally:
         if proc.poll() is None:
             proc.terminate()
