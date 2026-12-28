@@ -22,6 +22,7 @@ use nonos_app_skeleton::PaintBuffer;
 use super::paint_chat::chat;
 use super::paint_list::list;
 use super::paint_name::name;
+use super::paint_panel::panel;
 use super::view::{Span, View};
 use crate::model::focus::Focus;
 
@@ -31,8 +32,9 @@ pub fn paint(fb: &mut PaintBuffer, v: &View) {
     list(fb, v, list_w, h);
     fb.fill_rect(list_w, 0, 1, h, v.c.rule);
     let right = Span { x: list_w + 1, w: w.saturating_sub(list_w + 1) };
-    match v.model.focus {
-        Focus::Name | Focus::Named => name(fb, v, right, h),
+    match (&v.model.panel, v.model.focus) {
+        (_, Focus::Name | Focus::Named) => name(fb, v, right, h),
+        (Some(p), _) => panel(fb, v, p, right, h),
         _ => chat(fb, v, right, h),
     }
 }

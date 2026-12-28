@@ -15,3 +15,6 @@ path = "src/lib.rs"
 [dependencies]
 # The window's colours are the toolkit's theme roles.
 nonos_toolkit = { path = "../toolkit", default-features = false }
+
+[dev-dependencies]
+nonos_qr = { path = "../nonos_qr" }

@@ -38,6 +38,10 @@ pub struct Model {
     pub conn: Conn,
     /// Our address, once the core said it.
     pub address: Option<String>,
+    /// The link shown whole, as a QR code and its text (panel.rs).
+    pub panel: Option<super::panel::Panel>,
+    /// The person asked for the address and the core has not said it yet.
+    pub address_asked: bool,
     /// Contact requests not yet accepted, by id and name.
     pub requests: Vec<(i64, String)>,
     /// One line for the last thing the core said that is not a chat item.
@@ -58,6 +62,8 @@ impl Model {
             name: String::new(),
             conn: Conn::Offline,
             address: None,
+            panel: None,
+            address_asked: false,
             requests: Vec::new(),
             notice: String::new(),
             outbox: vec![Cmd::Network, Cmd::Chats, Cmd::ShowAddress],

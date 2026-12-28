@@ -29,6 +29,10 @@ impl Model {
             (Key::Backspace, Focus::Name) => _ = self.name.pop(),
             (Key::Char(ch), Focus::Name) => self.insert(ch.encode_utf8(&mut [0u8; 4])),
             (_, Focus::Name | Focus::Named) => return false,
+            /* A link shown whole is closed before anything else Esc does. */
+            (Key::Esc, _) if self.panel.is_some() => self.panel = None,
+            (Key::Invite, _) => self.invite(),
+            (Key::Address, _) => self.show_address(),
             (Key::Search, _) => {
                 self.focus = Focus::Search;
                 self.search.clear();

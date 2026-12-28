@@ -6794,6 +6794,7 @@
    "userland/capsule_install/brand/src/scale_rule.rs",
    "userland/capsule_simplex_ui",
    "userland/libc",
+   "userland/nonos_qr",
    "userland/nonos_serve_wire",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
@@ -6803,7 +6804,9 @@
    "userland/nonos_surface/src/swapchain_turns.rs",
    "userland/policy_client",
    "userland/policy_proto",
-   "userland/toolkit"
+   "userland/toolkit",
+   "userland/wallet_proofs/fixtures/nox1-phone.txt",
+   "userland/wallet_proofs/fixtures/nox1-pinned.txt"
   ],
   "md": [],
   "signed": []
@@ -16917,8 +16920,11 @@
    "userland/capsule_simplex_ui/src/proto",
    "userland/capsule_simplex_ui/src/ui/theme.rs",
    "userland/libc",
+   "userland/nonos_qr",
    "userland/simplex_ui_proofs",
-   "userland/toolkit"
+   "userland/toolkit",
+   "userland/wallet_proofs/fixtures/nox1-phone.txt",
+   "userland/wallet_proofs/fixtures/nox1-pinned.txt"
   ],
   "md": [],
   "signed": []

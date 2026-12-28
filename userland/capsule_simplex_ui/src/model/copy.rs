@@ -14,16 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What Ctrl+C copies: a link the core just made, else our address, else the
-//! open chat's newest message. A person shares a link by pasting it.
+//! What Ctrl+C copies: the link shown whole (panel.rs), else our address,
+//! else the open chat's newest message. A person shares a link by pasting it.
 
-use super::says::LINK_NOTICE;
 use super::state::Model;
 
 impl Model {
     pub fn copy_text(&self) -> Option<&str> {
-        if let Some(link) = self.notice.strip_prefix(LINK_NOTICE) {
-            return Some(link);
+        if let Some(panel) = &self.panel {
+            return Some(&panel.link);
         }
         if let Some(address) = &self.address {
             return Some(address);

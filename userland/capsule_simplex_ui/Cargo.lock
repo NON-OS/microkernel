@@ -78,6 +78,10 @@ name = "nonos_policy_proto"
 version = "0.3.0"
 
 [[package]]
+name = "nonos_qr"
+version = "0.3.0"
+
+[[package]]
 name = "nonos_serve_wire"
 version = "0.1.0"
 
@@ -86,6 +90,7 @@ name = "nonos_simplex_ui"
 version = "0.1.0"
 dependencies = [
  "nonos_app_skeleton",
+ "nonos_qr",
  "nonos_serve_wire",
  "nonos_toolkit",
  "nonos_userland_libc",

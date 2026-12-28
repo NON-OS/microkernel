@@ -22,7 +22,8 @@ use alloc::string::String;
 use super::chat::Chat;
 use super::focus::Conn;
 use super::lost::LOST;
-use super::says::{CONNECTING, LINK_NOTICE, NO_ADDRESS};
+use super::panel::{Panel, PanelKind};
+use super::says::{CONNECTING, INVITATION, NO_ADDRESS};
 use super::state::Model;
 use crate::proto::envelope::Incoming;
 use crate::proto::resp::Resp;
@@ -63,8 +64,11 @@ impl Model {
                     self.chats.insert(0, Chat::new(chat, name));
                 }
             }
-            Resp::Address(link) => self.address = Some(link),
-            Resp::Invitation(link) => self.notice = format!("{LINK_NOTICE}{link}"),
+            Resp::Address(link) => self.take_address(link),
+            Resp::Invitation(link) => {
+                self.notice = String::from(INVITATION);
+                self.panel = Some(Panel { kind: PanelKind::Invitation, link });
+            }
             Resp::Connecting => self.notice = String::from(CONNECTING),
             Resp::Error(e) if e.ends_with("userContactLinkNotFound") => {
                 self.notice = String::from(NO_ADDRESS);

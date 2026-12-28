@@ -51,5 +51,9 @@ pub enum Key {
     Backspace,
     /// Ctrl+K.
     Search,
+    /// Ctrl+N: a one-time invitation.
+    Invite,
+    /// Ctrl+D: the person's address.
+    Address,
     Char(char),
 }
