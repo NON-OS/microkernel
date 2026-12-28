@@ -33,9 +33,19 @@ jobs:
       # of its own, which Ubuntu 24.04 refuses an unconfined process.
       - name: Allow user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # The suites the forge judges Python by run in that box, on the python3 of
+      # the host, which the hosted image ships without pytest.
+      - name: pytest for the box
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends python3-pytest
       - name: Toolchain
         run: |
           channel="$(sed -nE 's/^channel *= *"([^"]+)".*/\1/p' rust-toolchain.toml)"
           rustup toolchain install "${channel}" --profile minimal
       - name: The finder's tests, then every proof crate
+        env:
+          # The box holds nothing under /home, where the hosted runner keeps
+          # its scratch folder.
+          TMPDIR: /tmp
         run: tools/nonos-proofs-all
