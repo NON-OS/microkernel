@@ -475,7 +475,7 @@ let
         $TMPDIR/py/lib/nonos-regrtest.pth $out/lib/
     '';
   }
-  // cpythonTarball "CPYTHON_TARBALL" "https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tar.xz" "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"
+  // cpythonTarball "CPYTHON_TARBALL" "https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tar.xz" "700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335"
   // cpythonTarball "ZLIB_TARBALL" "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz" "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
   // cpythonTarball "OPENSSL_TARBALL" "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz" "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
   // cpythonTarball "SQLITE_TARBALL" "https://www.sqlite.org/2025/sqlite-autoconf-3500400.tar.gz" "a3db587a1b92ee5ddac2f66b3edb41b26f9c867275782d46c3a088977d6a5b18"

@@ -9,7 +9,7 @@ Standard images carry these programs: BusyBox inside the personality, the rest i
 | Command | Program | Version |
 |---|---|---|
 | `sh` and the other BusyBox programs | BusyBox | 1.36.1 ([`tools/nix/userland.nix:187`](../../tools/nix/userland.nix#L187 "busybox")) |
-| `python3`, also `python` and `python3.12` | CPython | 3.12.15, standard library in `/usr/lib/python312.zip` ([`sources.txt:13`](../../tools/nix/sources.txt#L13 "python")) |
+| `python3`, also `python` and `python3.12` | CPython | 3.12.16, standard library in `/usr/lib/python312.zip` ([`sources.txt:13`](../../tools/nix/sources.txt#L13 "python")) |
 | `sqlite3` | SQLite shell, with readline | 3.53.4 ([`sources.txt:19`](../../tools/nix/sources.txt#L19 "sqlite")) |
 | `lua` | Lua | 5.4.9 ([`sources.txt:10`](../../tools/nix/sources.txt#L10 "lua")) |
 | `zstd` | Zstandard | 1.5.7 ([`sources.txt:11`](../../tools/nix/sources.txt#L11 "zstd")) |

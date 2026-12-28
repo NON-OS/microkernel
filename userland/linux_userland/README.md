@@ -7,7 +7,7 @@ enrolls them; `mk/20-build.mk` includes it in every image. The page is
 
 | Program | Source | In the Linux tree |
 | --- | --- | --- |
-| CPython 3.12.15 | python.org, sha256 c2c43219… | `/usr/bin/python3`, standard library at `/usr/lib/python312.zip` |
+| CPython 3.12.16 | python.org, sha256 b5796915… | `/usr/bin/python3`, standard library at `/usr/lib/python312.zip` |
 | Lua 5.4.9 | lua.org, sha256 2335b6c5… | `/usr/bin/lua` |
 | Zstandard 1.5.7 | GitHub release, sha256 eb33e51f… | `/usr/bin/zstd` |
 | qwenchat, the Qwen conversation | llama.cpp at commit 00af6356…, built with cmake 4.4.3 (`tools/nonos-cmake`) | `/bin/qwenchat` (x86-64-v3), `/bin/qwenchat-x86_64_v2`, `/bin/qwenchat-x86_64` |

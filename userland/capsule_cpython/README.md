@@ -43,7 +43,7 @@ A development image built with nonos.toml `[store] cpython_tests` carries
 of the suite at `/pkg/python/python314-tests.zip`, some 8 MB the store has no room for. The runner
 unpacks the zip under `/tmp` and runs it a module at a time
 (`userland/nonos_cpython/test/regrtest.steps`), one `RESULT <module> <word>` line each. The
-same file on Linux, on the same CPython 3.14.10, is the baseline: `NONOS_REGRTEST_ZIP` names
+same file on Linux, on the same CPython 3.14.11, is the baseline: `NONOS_REGRTEST_ZIP` names
 the suite zip and `NONOS_REGRTEST_DIR` a directory of its own for what NONOS keeps under
 `/tmp`; it runs `resume` until its `SUMMARY`, as the boot lane does. `cd tools && python3 -m
 nonos_libc_compare --suite regrtest LINUX_LOG NONOS_LOG` holds the two module by module: its

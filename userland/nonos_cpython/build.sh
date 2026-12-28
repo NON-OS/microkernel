@@ -42,13 +42,13 @@ OUT="$(cd "$OUT" && pwd)"
 case "$CC_NONOS" in /*) ;; *) CC_NONOS="$PWD/$CC_NONOS" ;; esac
 JOBS="${JOBS:-2}"
 
-# CPython 3.14.10. Python releases are signed with Sigstore, not GPG: the
+# CPython 3.14.11. Python releases are signed with Sigstore, not GPG: the
 # the bundle of tarball (Python-$PY.tar.xz.sigstore) verifies against the 3.14
 # release manager, identity hugo@python.org, issuer
 # https://github.com/login/oauth. The sha256 below is the tarball that
 # verified.
-PY=3.14.10
-PY_SHA=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032
+PY=3.14.11
+PY_SHA=700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335
 # zlib 1.3.1, the published sha256 of the release tarball.
 ZLIB=1.3.1
 ZLIB_SHA=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
