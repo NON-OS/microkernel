@@ -341,6 +341,8 @@ let
       "-m unittest discover -s tools/doc_inventory -p 'test_*.py'"
       "-m unittest discover -s tools/doc_style -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_qemu -t tools -p 'test_*.py'"
+      # The SimpleX rig's SMP server: its pin, its setup and the pair check's frames.
+      "-m unittest discover -s tools/nonos_smp_rig -t tools -p 'test_*.py'"
       # The Go patch series applies in order on the files it creates.
       "-m unittest discover -s tools/nonos_go_patches -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_nsh_lane -t tools -p 'test_*.py'"

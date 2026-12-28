@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Two machines of one image walked as one (nonos_drive/pair.py), on the
+SimpleX rig: the rig's SMP server runs on this machine and both machines
+reach it at the address the steps read as {SMP} (tools/nonos-smp-rig,
+nonos_qemu/smp_host.py). Each machine boots in a state folder of its own,
+so the two share nothing but the rig.
+
+  tools/nonos-drive-pair --image IMG --out DIR --steps FILE [--qemu-arg ARG ...]
+
+DIR/a and DIR/b hold each machine's serial.log, qemu.log and shots."""
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+
+import nonos_smp_rig as rig  # noqa: E402
+from nonos_drive import machine, pair  # noqa: E402
+from nonos_drive.step import CLOCK, run  # noqa: E402
+from nonos_qemu import smp_host  # noqa: E402
+from nonos_test_image.rows import lines  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--image", required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--steps", type=Path, required=True)
+    ap.add_argument("--qemu-arg", action="append", default=[])
+    ap.add_argument("--port", type=smp_host.port, default=smp_host.DEFAULT_PORT,
+                    help=f"where the rig's server listens on this machine (default {smp_host.DEFAULT_PORT})")
+    a = ap.parse_args(argv)
+    try:
+        steps = lines(a.steps.read_text())
+        pair.parse(steps)
+        program = rig.fetched()
+    except (OSError, ValueError) as why:
+        print(f"nonos-drive-pair: {why}", file=sys.stderr)
+        return 1
+    from qmp import Qmp
+    rig_dir = Path(tempfile.mkdtemp(prefix="smp-rig-"))
+    states = {s: Path(tempfile.mkdtemp(prefix=f"pair-{s}-")) for s in "ab"}
+    server, boots = None, {}
+    try:
+        address = rig.set_up(program, rig_dir, a.port, smp_host.GUEST, smp_host.GUEST_PORT)
+        server = rig.start(program, rig_dir, open(rig_dir / "server.out", "w"))
+        time.sleep(2)
+        if server.poll() is not None:
+            print(f"nonos-drive-pair: the rig's server ended: {(rig_dir / 'server.out').read_text()[-300:]}",
+                  file=sys.stderr)
+            return 1
+        machines, out = {}, {}
+        for s in "ab":
+            folder = a.out / s
+            folder.mkdir(parents=True, exist_ok=True)
+            serial = folder / "serial.log"
+            serial.write_text("")
+            args = [*a.qemu_arg, "--state", str(states[s]), "--smp-host", str(a.port)]
+            qemu = machine.start(ROOT, a.image, folder, serial, args)
+            boots[s] = (qemu, None)
+            boots[s] = (qemu, Qmp(str(states[s] / "qmp.sock"), wait=600))
+            machines[s], out[s] = (boots[s][1], str(serial)), folder
+        ok, why = pair.walk(machines, steps, out, run, CLOCK, given={"SMP": address})
+        print(f"nonos-drive-pair: {'every step happened' if ok else why}")
+        return 0 if ok else 1
+    finally:
+        for qemu, q in boots.values():
+            try:
+                q and q.quit()
+            except Exception:
+                pass
+            machine.stop(qemu)
+        if server is not None:
+            server.terminate()
+            try:
+                server.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                server.kill()
+        for d in (rig_dir, *states.values()):
+            shutil.rmtree(d, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

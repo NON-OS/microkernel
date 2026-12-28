@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""The SimpleX rig's SMP server (tools/nonos_smp_rig): serve runs one until
+it is stopped and prints the address the guests are given; pair runs two
+cores on this machine against a new one and has them connect and talk.
+
+  tools/nonos-smp-rig serve [--port PORT] [--dir DIR]
+  tools/nonos-smp-rig pair --core SIMPLEX_CHAT
+
+A machine reaches it with tools/nonos-qemu --smp-host PORT."""
+
+import argparse
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import nonos_smp_rig as rig  # noqa: E402
+from nonos_qemu import smp_host  # noqa: E402
+from nonos_smp_rig.pair import pair  # noqa: E402
+
+# What the server says when this machine has no IPv6, which it listens on.
+NO_V6 = "Address family not supported"
+
+
+def stopped(proc, log):
+    """Why the server ended, from its log."""
+    text = Path(log).read_text(errors="replace")
+    if NO_V6 in text:
+        return "the server listens on IPv6 and this machine has none"
+    return f"the server ended with {proc.returncode}; its log is {log}"
+
+
+def up(port, secs=30):
+    import socket
+    end = time.time() + secs
+    while time.time() < end:
+        try:
+            socket.create_connection(("127.0.0.1", port), 1).close()
+            return True
+        except OSError:
+            time.sleep(0.5)
+    return False
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    sub = ap.add_subparsers(dest="what", required=True)
+    s = sub.add_parser("serve", help="run the server until stopped; print the guests' address")
+    s.add_argument("--port", type=smp_host.port, default=smp_host.DEFAULT_PORT)
+    s.add_argument("--dir", type=Path, help="the server's folder (default: a new one, gone after)")
+    p = sub.add_parser("pair", help="two cores on this machine connect through a new server and talk")
+    p.add_argument("--core", type=Path, required=True, help="the simplex-chat program the catalogue pins")
+    p.add_argument("--port", type=smp_host.port, default=smp_host.DEFAULT_PORT)
+    a = ap.parse_args(argv)
+    try:
+        program = rig.fetched()
+    except (OSError, ValueError) as why:
+        print(f"nonos-smp-rig: {why}", file=sys.stderr)
+        return 1
+    with tempfile.TemporaryDirectory(prefix="smp-rig-") as tmp:
+        folder = Path(getattr(a, "dir", None) or tmp)
+        host, at = (smp_host.GUEST, smp_host.GUEST_PORT) if a.what == "serve" else ("127.0.0.1", a.port)
+        given = rig.set_up(program, folder, a.port, host, at)
+        log = folder / "log/server.out"
+        proc = rig.start(program, folder, open(log, "w"))
+        try:
+            if not up(a.port):
+                proc.poll()
+                print(f"nonos-smp-rig: {stopped(proc, log)}", file=sys.stderr)
+                return 1
+            if a.what == "pair":
+                pair(a.core, given, tmp)
+                print("nonos-smp-rig: pair: invitation, then text each way, through the rig's server")
+                return 0
+            print(f"nonos-smp-rig: serving on 127.0.0.1:{a.port}; guests started with --smp-host {a.port} "
+                  f"reach it as {given} (stop with Ctrl-C)", flush=True)
+            proc.wait()
+            print(f"nonos-smp-rig: {stopped(proc, log)}", file=sys.stderr)
+            return 1
+        except (OSError, EOFError, TimeoutError) as why:
+            print(f"nonos-smp-rig: {why}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 0
+        finally:
+            proc.terminate()
+            proc.wait(timeout=30)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

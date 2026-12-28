@@ -6,7 +6,7 @@
 
 import argparse
 
-from . import dev_chain, fetch_host, lanes, link_change, machine
+from . import dev_chain, fetch_host, lanes, link_change, machine, smp_host
 
 # The smallest disk the installer takes is 2177 MiB (MIN_DISK_SECTORS in
 # userland/nonos_disk/src/layout/sizes.rs), so a smaller target only tests
@@ -80,6 +80,10 @@ def parse(description, target_dir):
     ap.add_argument("--fetch-host", action="store_true",
                     help=f"one fixed plain page at http://{fetch_host.GUEST}/ on the user network, "
                          "for a booted fetch that needs no internet (fetch_host.py)")
+    ap.add_argument("--smp-host", nargs="?", const=smp_host.DEFAULT_PORT, type=smp_host.port, metavar="PORT",
+                    help=f"the SimpleX rig: the SMP server at {smp_host.GUEST}:{smp_host.GUEST_PORT} on the user "
+                         "network is the one tools/nonos-smp-rig runs on 127.0.0.1:PORT "
+                         f"(default {smp_host.DEFAULT_PORT}; smp_host.py)")
     ap.add_argument("--capture", metavar="PCAP",
                     help="write every frame the guest sends to this capture, and what it is sent to "
                          "PCAP-in.pcap beside it (tools/nonos-pcap-egress reads both)")
