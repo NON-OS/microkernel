@@ -11805,6 +11805,7 @@
    "userland/libc/src/surface_registry/types.rs",
    "userland/libc/src/thread/handoff.rs",
    "userland/linux_net_grant/src/by_policy.rs",
+   "userland/linux_userland/Userland.mk",
    "userland/linux_userland/keymap-us.xkb",
    "userland/nonos_blk_client/src/disks/in_use.rs",
    "userland/nonos_blk_client/src/disks/scan.rs",

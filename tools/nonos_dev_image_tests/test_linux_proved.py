@@ -61,14 +61,16 @@ class Step:
     """The commands of the seal, each answered as it would be: those that
     name a file in `refused` fail."""
 
-    def __init__(self, refused=()):
-        self.refused, self.ran = set(refused), []
+    def __init__(self, refused=(), target="x86_64-unknown-linux-musl"):
+        self.refused, self.ran, self.target = set(refused), [], target
 
-    def run(self, *cmd, may_fail=False):
+    def run(self, *cmd, may_fail=False, capture=False):
         self.ran.append(cmd)
         refused = any(r in str(c) for c in cmd for r in self.refused)
         if refused and not may_fail:
             raise AssertionError(f"a failing command not allowed to fail: {cmd}")
+        if capture and cmd[1] == "verify-manifest":
+            return f"manifest m verifies\n  namespace              n\n  target_triple          {self.target}"
         return None if refused else "ok"
 
 
@@ -129,6 +131,23 @@ class LinuxProved(unittest.TestCase):
         del cut[at - 1:at + 1]
         why = linux_proved.refusals(Step(), Tools, cut, catalogue(), OUT)
         self.assertEqual(why, ["/linux/usr/bin/perl: its certificate and manifest are not both laid beside it"])
+
+    def test_a_program_signed_for_a_target_the_kernel_refuses_stops_the_seal(self):
+        why = linux_proved.refusals(Step(target="x86_64-unknown-linux-gnu"), Tools, self.entries,
+                                    catalogue(), OUT)
+        self.assertEqual(len(why), len(self.programs))
+        perl = next(w for w in why if w.startswith("/linux/usr/bin/perl:"))
+        self.assertIn("signed for x86_64-unknown-linux-gnu", perl)
+
+    def test_the_targets_are_those_the_kernel_admits(self):
+        self.assertTrue(linux_proved.admitted("x86_64-unknown-linux-musl", "x86_64-nonos-user"))
+        self.assertTrue(linux_proved.admitted("x86_64-nonos-user", "x86_64-nonos-user"))
+        self.assertFalse(linux_proved.admitted("aarch64-unknown-linux-musl", "x86_64-nonos-user"))
+        self.assertFalse(linux_proved.admitted(None, "x86_64-nonos-user"))
+        rule = (ROOT / "src/syscall/microkernel/capsule_verify/target.rs").read_text()
+        for arch, linux in linux_proved.LINUX_OF.items():
+            self.assertIn(f'"{arch}" => Some("{linux}"),', rule)
+        self.assertEqual(rule.count('=> Some("'), len(linux_proved.LINUX_OF))
 
     def test_the_seal_proves_them_before_it_writes_the_image(self):
         text = (ROOT / "tools/nonos_seal/__main__.py").read_text()

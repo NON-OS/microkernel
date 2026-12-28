@@ -78,7 +78,9 @@ fn each_caller_of_the_table_is_changed_as_listed() {
     }
     let verify = read("syscall/microkernel/capsule_verify/verify.rs");
     assert_eq!(verify.matches("MeasuredImage::of(").count(), 1, "MkCapsuleVerify hashes once");
-    assert!(verify.contains("        &image,\n        // Checked against the target the kernel was built for, as a spawn is.\n        env!(\"NONOS_USER_TARGET\"),"));
+    assert!(verify
+        .contains("super::target::admitted(named, env!(\"NONOS_USER_TARGET\"), hosts_guests);"));
+    assert!(verify.contains("        &image,\n        // Checked against the target the kernel was built for, as a spawn is,\n        // or for the Linux personality its Linux target (target.rs).\n        target,"));
 }
 
 /// A manifest's target triple is checked against the target the kernel was

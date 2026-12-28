@@ -65,6 +65,10 @@ pub(super) fn run(
         DeclaredEndpoint { kind: EndpointKind::Reply, port: reply.1, name: reply.0 },
     ];
     let granted = manifest.required_caps | manifest.optional_caps;
+    // The Linux personality hosts guests; no other caller does (target.rs).
+    let hosts_guests = crate::syscall::caps::current_caps_or_default().can_foreign_exec();
+    let named = manifest.target_triple_str();
+    let target = super::target::admitted(named, env!("NONOS_USER_TARGET"), hosts_guests);
     // One hash for both checks, of the copy this call holds.
     let image = MeasuredImage::of(elf);
     let verification = verify_with_publisher_measured(
@@ -75,8 +79,9 @@ pub(super) fn run(
         &trust,
         &NONOS_PRODUCTION_POLICY,
         &image,
-        // Checked against the target the kernel was built for, as a spawn is.
-        env!("NONOS_USER_TARGET"),
+        // Checked against the target the kernel was built for, as a spawn is,
+        // or for the Linux personality its Linux target (target.rs).
+        target,
         granted,
         &declared,
     )
