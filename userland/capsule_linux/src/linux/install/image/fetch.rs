@@ -1,9 +1,11 @@
 //! An image's list and chunks from the NONOS package mirror, over the route
-//! route_pick.rs chose. On the mixnet each GET goes through route_link as
+//! route_pick.rs chose. Each chunk is a file of its own, named by its
+//! digest (named.rs), and asked for whole. On the mixnet each GET goes through route_link as
 //! every install's does (http/route.rs), one at a time on its kept stream;
 //! on the fast route, several at once to the mirror's address (fast.rs).
 //! Whatever comes is held to its digest by the caller before it is used.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 use core::ops::Range;
 
@@ -13,6 +15,7 @@ use super::super::http_reply::complete;
 use super::super::timing;
 use super::route_pick::Route;
 use super::span;
+pub use super::span::place;
 
 /// Where the mirror is and how it is reached.
 pub struct Mirror<'a> {
@@ -33,8 +36,8 @@ pub fn list(m: &Mirror, path: &str) -> Option<Vec<u8>> {
     }
 }
 
-/// Bytes `r` of the image at `path`, of `total` bytes.
-pub fn chunk(m: &Mirror, path: &str, r: &Range<u64>, total: u64) -> Option<Vec<u8>> {
+/// Bytes `r` of the file at `path`, which `r` covers whole.
+pub fn chunk(m: &Mirror, path: &str, r: &Range<u64>) -> Option<Vec<u8>> {
     match m.route {
         Route::Mixnet => {
             let max = usize::try_from(r.end - r.start).ok()?.saturating_add(HEAD);
@@ -48,21 +51,21 @@ pub fn chunk(m: &Mirror, path: &str, r: &Range<u64>, total: u64) -> Option<Vec<u
             #[cfg(not(feature = "dev-mirror"))]
             let raw = exchange(m.at, m.port, req.as_bytes(), max, &complete);
             timing::got(raw.as_ref().map_or(0, Vec::len), timing::now().saturating_sub(t0));
-            span::chunk(raw?, r, total)
+            span::chunk(raw?, r, r.end)
         }
-        Route::Fast => many(m, path, core::slice::from_ref(r), total).pop().flatten(),
+        Route::Fast => many(m, &[(String::from(path), r.clone())]).pop().flatten(),
     }
 }
 
 /// Several chunks at once where the route allows it, each Some only when
 /// it came whole; in the order asked.
-pub fn many(m: &Mirror, path: &str, ranges: &[Range<u64>], total: u64) -> Vec<Option<Vec<u8>>> {
+pub fn many(m: &Mirror, asks: &[(String, Range<u64>)]) -> Vec<Option<Vec<u8>>> {
     match m.route {
-        Route::Mixnet => ranges.iter().map(|r| chunk(m, path, r, total)).collect(),
+        Route::Mixnet => asks.iter().map(|(path, r)| chunk(m, path, r)).collect(),
         #[cfg(feature = "install-fast-route")]
-        Route::Fast => super::fast::many(m, path, ranges, total),
+        Route::Fast => super::fast::many(m, asks),
         #[cfg(not(feature = "install-fast-route"))]
-        Route::Fast => ranges.iter().map(|_| None).collect(),
+        Route::Fast => asks.iter().map(|_| None).collect(),
     }
 }
 

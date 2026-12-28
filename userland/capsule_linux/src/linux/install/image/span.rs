@@ -1,14 +1,25 @@
 //! One chunk asked for by its byte range, and the reply read as exactly
 //! that chunk: a 206 whose Content-Range is the range asked, or a 200 when
-//! the range is the whole object. Anything else is nothing. Pure, so the
-//! host proofs hold it.
+//! the range is the whole object. Anything else is nothing. A chunk is a
+//! file of its own (named.rs), so the range asked is the whole of that
+//! file. Pure, so the host proofs hold it.
 
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::ops::Range;
 
+use nonos_app_image::ChunkList;
+
 use super::super::http_reply::framing;
+use super::named::chunk_path;
 use nonos_user_agent::TOOL;
+
+/// Where chunk `i` of `list` is served, and its bytes as a range of that
+/// file: the whole of it.
+pub fn place(list: &ChunkList, i: usize) -> Option<(String, Range<u64>)> {
+    let r = list.range(i)?;
+    Some((chunk_path(list.digest(i)?), 0..r.end - r.start))
+}
 
 /// The GET for bytes `r` of `path`.
 pub fn request(path: &str, host: &str, r: &Range<u64>) -> String {

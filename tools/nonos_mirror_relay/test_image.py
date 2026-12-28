@@ -69,8 +69,37 @@ class Images(unittest.TestCase):
         self.assertEqual(self.ask("image")[0], 404)
         self.assertEqual(answer(self.at, DEV, f"/linux/{'cd' * 32}.chunks", b3)[0], 404)
 
+    def chunked(self, size=4096):
+        rows = [self.image[at:at + size] for at in range(0, len(self.image), size)]
+        listed = b"NONOSAC1" + struct.pack("<IIQ", 1, size, len(self.image)) + bytes(8)
+        listed += b"".join(bytes.fromhex(b3(r)) for r in rows)
+        pin = b3(listed)
+        (self.at / f"{pin}.chunks").write_bytes(listed)
+        (self.at / f"{pin}.image").write_bytes(self.image)
+        return rows
+
+    def test_each_chunk_is_served_by_its_blake3_in_the_site_of_its_first_digit(self):
+        rows = self.chunked()
+        self.assertGreater(len(rows), 2)
+        for r in rows:
+            h = b3(r)
+            self.assertEqual(answer(self.at, DEV, f"/files-{h[0]}/{h}", b3)[:2], (200, r))
+            other = "0" if h[0] != "0" else "1"
+            self.assertIsNone(answer(self.at, DEV, f"/files-{other}/{h}", b3))
+
+    def test_a_chunk_no_list_names_or_off_its_digest_is_not_served(self):
+        rows = self.chunked()
+        h = b3(b"none")
+        self.assertEqual(answer(self.at, DEV, f"/files-{h[0]}/{h}", b3)[0], 404)
+        for p in self.at.glob("*.image"):
+            p.write_bytes(self.image[:-1] + b"x")
+        h = b3(rows[-1])
+        self.assertEqual(answer(self.at, DEV, f"/files-{h[0]}/{h}", b3)[0], 404)
+
     def test_another_host_path_or_no_content_is_not_an_image_request(self):
         for host, p in (("10.0.2.3", f"/linux/{self.pin}.image"), (DEV, f"/linux/{self.pin}.img"),
                         (DEV, f"/linux/{self.pin}.tar"), (DEV, f"/linux/{self.pin[:63]}.chunks")):
             self.assertIsNone(answer(self.at, host, p, b3), (host, p))
         self.assertIsNone(answer(None, DEV, f"/linux/{self.pin}.chunks", b3))
+        self.assertIsNone(answer(None, DEV, f"/files-{self.pin[0]}/{self.pin}", b3))
+        self.assertIsNone(answer(self.at, "mirror.example", f"/files-{self.pin[0]}/{self.pin}", b3))

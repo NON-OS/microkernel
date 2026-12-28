@@ -15,9 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """OUT/sources holds each file of a source cache by its sha256, a file
-whose bytes are not its name is named and left out, and the folder made is
-the one tools/nonos_source_fetch asks: a build gets its source from it
-when every upstream host is down."""
+whose bytes are not its name is named and left out, and the pages laid
+from it are what tools/nonos_source_fetch asks: a build gets its source
+from them when every upstream host is down."""
 
 import hashlib
 import tempfile
@@ -25,7 +25,7 @@ import unittest
 from pathlib import Path
 
 import nonos_source_fetch as sf
-from nonos_mirror_folder import sources
+from nonos_mirror_folder import pages, sources
 
 GOOD = b"a pinned source"
 WANT = hashlib.sha256(GOOD).hexdigest()
@@ -59,8 +59,10 @@ class Sources(unittest.TestCase):
         sf.fetch(self.dir / "first/f.tar", WANT, [f"file://{self.dir}/up/f.tar"], mirror="",
                  cache=self.cache, tries=1, delay=0, tell=lambda _: None)
         sources.copied(self.cache, self.dir / "out")
+        items, _ = pages.plan(self.dir / "out/linux", [], self.dir / "out/sources")
+        pages.lay(self.dir / "out/pages", items)
         later = self.dir / "later"
-        sf.fetch(later / "f.tar", WANT, [f"file://{self.dir}/gone/f.tar"], mirror=f"file://{self.dir}/out",
+        sf.fetch(later / "f.tar", WANT, [f"file://{self.dir}/gone/f.tar"], mirror=f"file://{self.dir}/out/pages",
                  cache=self.dir / "empty", tries=1, delay=0, tell=lambda _: None)
         self.assertEqual((later / "f.tar").read_bytes(), GOOD)
 

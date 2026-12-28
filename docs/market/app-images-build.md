@@ -99,13 +99,16 @@ inside; a larger one is installed and read, and is not vouched.
 
 ## Publishing a new image
 
-Place `<measurement>.image` and `<measurement>.chunks` on the package mirror
-under `linux/`, then seal: the seal signs the new entry and lists it.
+Run `tools/nonos-mirror-folder` and push its `pages/`: the chunk list goes
+under `linux/`, and each chunk of the image is a file of its own, named by
+its BLAKE3 ([the mirror on GitHub Pages](mirror-pages.md)). Then seal: the
+seal signs the new entry and lists it.
 
 ## The whole mirror folder
 
 `tools/nonos-mirror-folder --out DIR` makes every file the NONOS mirror
-serves in `DIR/linux`, ready to copy: each app image by its command above,
+serves in `DIR/linux`, and lays from them the sites to push in `DIR/pages`
+([the mirror on GitHub Pages](mirror-pages.md)): each app image by its command above,
 the same flags as a table ([make.py](../../tools/nonos_mirror_folder/make.py#L35 "IMAGES")), and each
 source content from the cache the seal reads, a folder given with
 `--sources`, or, for SimpleX, the release of upstream. It then holds every file
@@ -120,8 +123,8 @@ replaced it, is wanted too, held to its pin and the size its signed release
 states, and never made again: it is named to be kept from the copy the
 mirror serves, until the seal signs the release that replaced it ([`tools/nonos_mirror_folder/pins.py:71`](../../tools/nonos_mirror_folder/pins.py#L71 "signed")).
 `--check` makes nothing. The DarkFi contents come from
-`tools/nonos-darkfi-contents` ([DarkFi](../using/darkfi.md)). Copying the
-folder to the mirror is a publish, which the owner does.
+`tools/nonos-darkfi-contents` ([DarkFi](../using/darkfi.md)). Pushing
+`DIR/pages` is a publish, which the owner does.
 
 `--keep-alpine` also keeps the Alpine packages the images are built from:
 both signed indexes and every `.apk` an image entry names, under
@@ -133,9 +136,9 @@ newer one replaces it; `--alpine-mirror file://DIR/alpine` then builds the
 same images from the kept tree alone.
 
 `--source-cache target/src-cache` also places each pinned source file the
-capsule builds fetched under `DIR/sources/`, named by its sha256, as the
-builds ask the mirror for it ([sources.py](../../tools/nonos_mirror_folder/sources.py#L40 "copied")).
+capsule builds fetched under `DIR/sources/`, named by its sha256, which
+`DIR/pages` serves as the builds ask the mirror for it ([sources.py](../../tools/nonos_mirror_folder/sources.py#L40 "copied")).
 A build fetches each such file with `tools/nonos-source-fetch`: from the
 mirror first, then each upstream URL, then the source cache its earlier
 fetches filled, and it takes no file whose sha256 is not the pinned one
-([nonos_source_fetch](../../tools/nonos_source_fetch/__init__.py#L126 "fetch")).
+([nonos_source_fetch](../../tools/nonos_source_fetch/__init__.py#L127 "fetch")).

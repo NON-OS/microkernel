@@ -20,7 +20,8 @@ mirror, then each upstream URL in turn, then the source cache.
     python3 -m nonos_source_fetch OUT SHA256 URL [URL...]
 
 The mirror serves every pinned file by its sha256 at
-NONOS_SOURCE_MIRROR/sources/<sha256> (default http://mirror.nonos.software:80;
+NONOS_SOURCE_MIRROR/files-<h>/<sha256>, <h> its first hex digit, a site of
+its own (docs/market/mirror-pages.md; default http://mirror.nonos.software:80;
 empty leaves the mirror out). The cache is NONOS_SRC_CACHE/by-sha256/<sha256>
 (default target/src-cache of this tree), which every file fetched from the
 network is also written to, so a later build finds it when every host is
@@ -113,7 +114,7 @@ def keep(path, want, cache):
 
 def places(want, urls, mirror, cache):
     """(name, how) for each place in the order they are tried."""
-    out = [("mirror", f"{mirror}/sources/{want}")] if mirror else []
+    out = [("mirror", f"{mirror}/files-{want[:1]}/{want}")] if mirror else []
     out += [("upstream", u) for u in urls]
     out.append(("cache", cache / "by-sha256" / want))
     return out

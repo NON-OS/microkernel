@@ -75,6 +75,11 @@ impl<'a> ChunkList<'a> {
         (i < self.count()).then(|| from..(from + u64::from(self.chunk)).min(self.total))
     }
 
+    /// The BLAKE3 chunk `i` must have, which a mirror names its file by.
+    pub fn digest(&self, i: usize) -> Option<&'a [u8; 32]> {
+        self.digests.get(i * DIGEST_LEN..(i + 1) * DIGEST_LEN)?.try_into().ok()
+    }
+
     /// Whether `bytes` are chunk `i`, whole.
     pub fn holds(&self, i: usize, bytes: &[u8]) -> bool {
         let Some(r) = self.range(i) else { return false };

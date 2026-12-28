@@ -24,8 +24,11 @@ asks them."""
 import glob
 import json
 import re
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+
+from . import probe
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = re.compile(r"https?://(10\.|127\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|localhost|[^./:]+[:/])")
@@ -77,12 +80,45 @@ def catalogue(root: Path = None) -> list:
                 if name in lock:
                     out.append(Want(f"{beside[r['package']]}/{name}-{lock[name]['V']}.apk", "listing", rel,
                                     int(lock[name]["S"])))
+    # An image's chunks are asked each by its own name (chunks below); no
+    # device asks for the image whole, so its image_url is not asked.
     for path in sorted(glob.glob(str(root / "nonos-data/market/images/*.json"))):
         rel, doc = str(Path(path).relative_to(root)), json.loads(Path(path).read_text())
         if doc.get("package_url"):
             out.append(Want(doc["package_url"], "image", rel, doc.get("list_size")))
-        if doc.get("image_url"):
-            out.append(Want(doc["image_url"], "image", rel, doc.get("image_size")))
+    return out
+
+
+def fetched(url: str):
+    """The bytes at `url`, or None when it does not answer whole."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": probe.AGENT})
+        with urllib.request.urlopen(req, timeout=probe.SECONDS) as r:
+            return r.read()
+    except (OSError, ValueError):
+        return None
+
+
+def chunks(root: Path = None, get=None) -> list:
+    """Each chunk of every image a listing or the signed index names, where
+    the mirror serves it by its BLAKE3 (docs/market/mirror-pages.md), with
+    its size: read from the chunk list the mirror serves, once that list is
+    its pin. A list that does not come, or is not its pin, gives none; its
+    own row says so."""
+    from nonos_linux_pack.image_hash import digest
+    from nonos_mirror_folder import pages
+    out, get = [], get or fetched
+    for w in catalogue(root):
+        name = w.url.rsplit("/", 1)[-1]
+        if not name.endswith(".chunks") or "/linux/" not in w.url:
+            continue
+        listing = get(w.url)
+        if listing is None or len(listing) < pages.LIST_HEAD or digest(listing).hex() != name[:-len(".chunks")]:
+            continue
+        base = w.url[:w.url.index("/linux/")]
+        size, total, rows = pages.chunks(listing)
+        out += [Want(base + pages.path_of(h), "chunk", w.where, min(size, total - i * size))
+                for i, h in enumerate(rows)]
     return out
 
 
@@ -183,7 +219,8 @@ def update_tools(root: Path = None) -> list:
     return [Want(needs.ALPINE.format(b), "index", rel) for b in needs.BRANCHES] + [Want(needs.KALI, "index", rel)]
 
 
-COLLECTORS = {"catalogue": catalogue, "sources": sources_lock, "recipes": recipes, "nix": nix, "index": update_tools}
+COLLECTORS = {"catalogue": catalogue, "chunks": chunks, "sources": sources_lock, "recipes": recipes, "nix": nix,
+              "index": update_tools}
 
 
 def wanted(only: str = None) -> list:

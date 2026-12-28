@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import alpine, make, pins, sources
+from . import alpine, make, pages, pins, sources
 
 
 def checked(linux: Path, files: list) -> list:
@@ -68,7 +68,8 @@ def made(linux: Path, files: list, places: list, cache: Path, mirror: str = None
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="nonos-mirror-folder", description=__doc__.splitlines()[0])
-    ap.add_argument("--out", required=True, type=Path, help="the folder; its linux/ is what the mirror serves")
+    ap.add_argument("--out", required=True, type=Path,
+                    help="the folder: linux/ holds the files, pages/ the sites to push (docs/market/mirror-pages.md)")
     ap.add_argument("--sources", type=Path, help="a folder of <B>.tar contents, as the seal's packages folder")
     ap.add_argument("--cache", type=Path, help="Alpine's packages, kept between runs (default OUT/.cache)")
     ap.add_argument("--check", action="store_true", help="make nothing; hold the folder to the pins")
@@ -105,7 +106,36 @@ def main(argv=None) -> int:
         for why in rotten:
             print(f"mirror-folder: {why}")
         print(f"mirror-folder: {held} pinned source files in {a.out / 'sources'}")
-    return 1 if bad or gone or rotten else 0
+    refused = paged(a, linux, files, bad)
+    return 1 if bad or gone or rotten or refused else 0
+
+
+def paged(a, linux: Path, files: list, bad: list) -> list:
+    """Lay OUT/pages from the files that hold their pins (unless --check),
+    then hold it to them and to the limits of a repository and a site; a
+    line for each that does not hold. A run of `--only` packages leaves it,
+    which every pin makes."""
+    if a.only:
+        print("mirror-folder: pages/ left as it is: a run with --only makes part of the mirror")
+        return []
+    sys.path.insert(0, str(pins.ROOT / "tools"))
+    from nonos_market_catalogue.digest import blake3
+    held = [f for f in files if f not in {g for g, _ in bad}]
+    items, left = pages.plan(linux, held, a.out / "sources")
+    for why in left:
+        print(f"mirror-folder: {why}")
+    refused = pages.over(items)
+    if not refused and not a.check:
+        pages.lay(a.out / "pages", items)
+    if not refused:
+        refused = pages.problems(a.out / "pages", items, lambda b: blake3(b))
+    for why in refused:
+        print(f"mirror-folder: {why}")
+    sites = len(pages.SITES) + 1
+    print(f"mirror-folder: {len(items)} files in the {sites} sites of {a.out / 'pages'}"
+          + ("" if refused else ", each within a repository's file and a site's size; push them as "
+             "docs/market/mirror-pages.md says"))
+    return refused
 
 
 def kept_alpine(a, images: list) -> list:

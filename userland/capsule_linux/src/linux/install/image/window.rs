@@ -17,8 +17,8 @@
 //! An image's missing chunks over Tor, up to four at once: each stream a
 //! named conversation of the install's own on a circuit none of the others
 //! is on (nonos_route_link connect_install_on, capsule_net_anon
-//! spread_rule.rs), each with one ranged GET in flight, read without
-//! blocking so one loop serves all. Each chunk is held to its digest and
+//! spread_rule.rs), each with one GET of a chunk's file in flight, read
+//! without blocking so one loop serves all. Each chunk is held to its digest and
 //! kept the moment it is whole; a stream that breaks or goes quiet is
 //! dropped and its chunk asked again on another (sched.rs).
 
@@ -52,11 +52,11 @@ impl Lane {
 }
 
 /// Fetch what `sched` says is missing; true when every chunk is held.
-pub fn fetch(m: &Mirror, pin: &[u8; 32], list: &ChunkList, path: &str, sched: &mut Sched) -> bool {
+pub fn fetch(m: &Mirror, pin: &[u8; 32], list: &ChunkList, sched: &mut Sched) -> bool {
     let mut lanes: Vec<Lane> = (0..sched.width()).map(|_| Lane::idle()).collect();
     while !sched.over() {
         for (slot, chunk) in sched.assign() {
-            if !ask(m, path, list, &mut lanes[slot], slot, chunk) {
+            if !ask(m, list, &mut lanes[slot], slot, chunk) {
                 sched.done(slot, false);
             }
         }
@@ -73,16 +73,9 @@ pub fn fetch(m: &Mirror, pin: &[u8; 32], list: &ChunkList, path: &str, sched: &m
 
 /// Send the GET for `chunk` on the lane's stream, opening it when it has
 /// none or the kept one will not take the send.
-fn ask(
-    m: &Mirror,
-    path: &str,
-    list: &ChunkList,
-    lane: &mut Lane,
-    slot: usize,
-    chunk: usize,
-) -> bool {
-    let Some(at) = list.range(chunk) else { return false };
-    let req = span::request(path, m.host, &at);
+fn ask(m: &Mirror, list: &ChunkList, lane: &mut Lane, slot: usize, chunk: usize) -> bool {
+    let Some((path, at)) = super::fetch::place(list, chunk) else { return false };
+    let req = span::request(&path, m.host, &at);
     let sent = lane.conn.as_mut().is_some_and(|c| c.send(req.as_bytes()).is_ok());
     if !sent {
         lane.conn = None;
