@@ -28,6 +28,11 @@ impl Progress {
             Progress::Idle => return None,
             Progress::Queued => (b"Waiting for the installer to start", MUTED),
             Progress::Installing => (b"Downloading and checking every file", ACCENT),
+            /* The installer found the image on this machine's install
+             * medium (nonos_market_proto Stage::Copying): nothing is fetched. */
+            Progress::Copying => {
+                (b"Copying from this machine's install medium and checking every file", ACCENT)
+            }
             Progress::Installed => (b"Installed. Press Enter to open it", OK),
             Progress::Refused => {
                 (b"The system would not start the installer; press Enter to ask again", DANGER)

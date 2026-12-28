@@ -21,12 +21,33 @@
 
 use crate::syscall::caps::current_caps_or_default;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
-use crate::userspace::init::{install_detail, install_tell, INSTALL_DETAIL_MAX as MAX};
+use crate::userspace::init::{
+    install_copying_now, install_detail, install_tell, INSTALL_DETAIL_MAX as MAX,
+};
 
 /// The failed job's line into the caller's buffer: its length, 0 for none.
 pub(super) const READ: u64 = 1;
 /// The installer leaves its line; it names no listing, its pid is bound.
 pub(super) const TELL: u64 = 2;
+/// The installer says it copies from this machine's install medium; it
+/// names no listing and leaves no line, only that.
+pub(super) const COPYING: u64 = 3;
+
+/// The installer of the job its pid is bound to says it copies from the
+/// install medium: 0, or EPERM for any other caller.
+pub(super) fn copying(listing_len: u64) -> i64 {
+    if !current_caps_or_default().can_local_sign() {
+        return ERRNO_PERM;
+    }
+    if listing_len != 0 {
+        return ERRNO_INVAL;
+    }
+    let Some(pid) = crate::process::current_pid() else { return ERRNO_PERM };
+    match install_copying_now(pid) {
+        true => 0,
+        false => ERRNO_PERM,
+    }
+}
 
 pub(super) fn read(listing: &str, buf_ptr: u64, buf_len: u64) -> i64 {
     let mut line = [0u8; MAX];

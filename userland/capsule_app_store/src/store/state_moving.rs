@@ -28,7 +28,11 @@ impl State {
     pub fn ahead_of(&self, l: &Listing) -> Option<&Listing> {
         use super::super::progress::Progress;
         self.listings.iter().find(|o| {
-            o.id != l.id && matches!(o.progress, Progress::Installing | Progress::Removing)
+            o.id != l.id
+                && matches!(
+                    o.progress,
+                    Progress::Installing | Progress::Copying | Progress::Removing
+                )
         })
     }
 
@@ -39,6 +43,11 @@ impl State {
         // the tier installing.
         let mine = s.stage == crate::status_wire::STARTING
             || super::super::tier_fit::weight(tier, MODEL_WEIGHTS) == Some(s.total);
-        (l.progress == super::super::progress::Progress::Installing && mine).then_some(s)
+        (matches!(
+            l.progress,
+            super::super::progress::Progress::Installing
+                | super::super::progress::Progress::Copying
+        ) && mine)
+            .then_some(s)
     }
 }

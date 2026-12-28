@@ -34,6 +34,9 @@ const CAP: usize = 32;
 struct Held {
     pid: u32,
     line: Option<([u8; MAX], usize)>,
+    /// The installer said it copies the image from this machine's install
+    /// medium, not the network: the store words its progress so.
+    copying: bool,
 }
 
 static HELD: Mutex<BTreeMap<String, Held>> = Mutex::new(BTreeMap::new());
@@ -48,7 +51,7 @@ pub(super) fn bind(listing: &str, pid: u32) {
             held.remove(&k);
         }
     }
-    held.insert(String::from(listing), Held { pid, line: None });
+    held.insert(String::from(listing), Held { pid, line: None, copying: false });
 }
 
 /// `pid` leaves `line`, printable ASCII of at most MAX bytes. False unless
@@ -62,6 +65,23 @@ pub(crate) fn tell(pid: u32, line: &[u8]) -> bool {
     kept[..n].copy_from_slice(&line[..n]);
     let mut held = HELD.lock();
     held.get_mut(&listing).filter(|h| h.pid == pid).map(|h| h.line = Some((kept, n))).is_some()
+}
+
+/// `pid` says the job it runs copies from the install medium. False unless
+/// `pid` is running the job of the listing it was bound to.
+pub(crate) fn copying_now(pid: u32) -> bool {
+    let listing = HELD.lock().iter().find(|(_, h)| h.pid == pid).map(|(k, _)| k.clone());
+    let Some(listing) = listing.filter(|l| get(l).and_then(Stage::pid) == Some(pid)) else {
+        return false;
+    };
+    let mut held = HELD.lock();
+    held.get_mut(&listing).filter(|h| h.pid == pid).map(|h| h.copying = true).is_some()
+}
+
+/// Whether `listing`'s running job said it copies from the install medium.
+pub(crate) fn copying(listing: &str) -> bool {
+    matches!(get(listing), Some(Stage::Running(_)))
+        && HELD.lock().get(listing).is_some_and(|h| h.copying)
 }
 
 /// The line for `listing` into `out`, and its length: 0 unless its job failed.

@@ -35,7 +35,9 @@ pub(super) fn action(
     let (kind, disabled) = match l.progress {
         p if p.uninstalled() && l.ready => (Kind::Primary, false),
         Progress::Installed => (Kind::Primary, false),
-        Progress::Queued | Progress::Installing | Progress::Removing => (Kind::Plain, false),
+        Progress::Queued | Progress::Installing | Progress::Copying | Progress::Removing => {
+            (Kind::Plain, false)
+        }
         p if p.needs_installed_system() => (Kind::Secondary, true),
         p if p.retryable() => (Kind::Danger, false),
         Progress::Refused | Progress::Failed(_) | Progress::Idle | Progress::Removed => {

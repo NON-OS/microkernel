@@ -34,6 +34,8 @@ pub enum Progress {
     Idle,
     Queued,
     Installing,
+    /// Installing, its image copied from this machine's install medium.
+    Copying,
     Installed,
     /// The system would not start the installer.
     Refused,
@@ -54,6 +56,7 @@ impl Progress {
             Stage::Idle => Progress::Idle,
             Stage::Queued => Progress::Queued,
             Stage::Installing => Progress::Installing,
+            Stage::Copying => Progress::Copying,
             Stage::Installed => Progress::Installed,
             Stage::Refused => Progress::Refused,
             Stage::Failed(why) => Progress::Failed(why),

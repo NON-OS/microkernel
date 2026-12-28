@@ -43,7 +43,10 @@ impl Progress {
 
     /// Still moving, so worth asking again.
     pub fn pending(self) -> bool {
-        matches!(self, Progress::Queued | Progress::Installing | Progress::Removing)
+        matches!(
+            self,
+            Progress::Queued | Progress::Installing | Progress::Copying | Progress::Removing
+        )
     }
 
     /// As good as never installed: nothing asked, taken away, or an
