@@ -565,7 +565,7 @@ def expected(rows):
             kind, _, arg = c.partition(":")
             if kind == "most":
                 arg = arg.partition(":")[2]
-            if kind in ("line", "none", "most") and arg:
+            if kind in ("line", "boot", "none", "most") and arg:
                 out.append((r.id, "pass-" + kind, arg))
     return out
 

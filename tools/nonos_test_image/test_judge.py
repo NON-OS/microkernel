@@ -64,6 +64,14 @@ class Verdict(unittest.TestCase):
                 self.assertFalse(ok, conds)
                 self.assertIn(said, why)
 
+    def test_a_boot_line_is_read_from_the_boot_and_a_missing_one_fails(self):
+        span, boot = "PASS a\n", "[AUDIO] up\n[AUDIO] output driver.usb_audio0\nPASS a\n"
+        self.assertEqual(verdict(["line:PASS a", "boot:[AUDIO] output driver.usb_audio0"], span, boot), (True, ""))
+        ok, why = verdict(["boot:[AUDIO] output driver.usb_audio0"], span, "[AUDIO] up\n[AUDIO] output driver.hda0\n")
+        self.assertEqual((ok, why), (False, "'[AUDIO] output driver.usb_audio0' was not printed by the boot"))
+        self.assertFalse(verdict(["boot:PASS a"], span)[0], "no boot log read holds no boot line")
+        self.assertFalse(verdict(["line:[AUDIO] up"], span, boot)[0], "line: reads the row span alone")
+
     def test_empty_failed_and_dead_output_pass_nothing(self):
         for conds in (["summary"], ["line:hello: ok"], ["regex:Result: 0/[1-9][0-9]* errors"], ["none:FAIL", "line:x"]):
             self.assertFalse(verdict(conds, "")[0], conds)
@@ -71,11 +79,11 @@ class Verdict(unittest.TestCase):
         self.assertFalse(verdict([], GOOD)[0], "a row with nothing to judge passes nothing")
 
     def test_conditions_that_cannot_be_judged_are_refused(self):
-        for bad in ("ok", "line:", "line", "none:", "regex:", "regex:(", "summary:x", "liner:x", "",
+        for bad in ("ok", "line:", "line", "none:", "regex:", "regex:(", "summary:x", "liner:x", "", "boot:", "boot",
                     "most:", "most:1", "most:1:", "most:0:x", "most:x:y", "most:-1:x", "most::x", "most:1.5:x"):
             with self.assertRaises(JudgeError, msg=bad):
                 check(bad)
-        for good in ("summary", "line:x", "none:FAIL", "regex:a+", "most:1:x", "most:12:a:b"):
+        for good in ("summary", "line:x", "boot:x", "none:FAIL", "regex:a+", "most:1:x", "most:12:a:b"):
             check(good)
 
     def test_most_holds_a_line_to_how_often_it_was_said(self):

@@ -4,6 +4,7 @@
 # earlier runs earlier in its boot, so the short ones come first. `pass` says
 # what a row prints when its tests pass, read on its own span of the serial
 # log (judge.py): "summary" holds the suite's SUMMARY line to no failure.
+# A "boot:" line, said as the machine starts, is read from the whole boot.
 
 [[row]]
 id = "main-stack"
@@ -149,7 +150,7 @@ pass = ["line:[USB-HID-ENUM] HID device bound", "regex:\\[usb-hid\\] port [0-9]+
         "line:virtio-net: link down: the host reports no link on this network device",
         "line:[NET-CORE] link down, or its driver silent; no lease shown",
         "line:[NET-CORE] link back; DHCP asks for the lease again",
-        "line:[AUDIO] output driver.usb_audio0", "none:[AUDIO] no output device", "line:[SETUP] screen 3 of 14: name",
+        "boot:[AUDIO] output driver.usb_audio0", "none:[AUDIO] no output device", "line:[SETUP] screen 3 of 14: name",
         "none:panicked at"]
 machine = ["--smp", "1", "--lane", "iommu=intel", "--lane", "usb-kbd", "--lane", "usb-tablet",
            "--lane", "xhci-stick-pull", "--lane", "hda=none", "--fresh"]
@@ -197,7 +198,7 @@ machine = ["--smp", "1", "--mem", "least", "--lane", "gpu=none", "--fresh"]
 [[row]]
 id = "volume-key-no-sound"
 steps = "userland/capsule_desktop_shell/test/volume-key-no-sound.steps"
-pass = ["line:[AUDIO] output driver.usb_audio0",
+pass = ["boot:[AUDIO] output driver.usb_audio0",
         "line:[SHELL] volume key: No sound output: No sound device; said on screen", "none:panicked at"]
 machine = ["--lane", "hda=none", "--fresh"]
 
