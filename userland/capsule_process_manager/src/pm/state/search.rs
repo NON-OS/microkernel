@@ -81,6 +81,17 @@ impl State {
         self.query.focused = on;
     }
 
+    /// Enter in the field: the keys go back to the table with the query kept,
+    /// and a selection the query hides moves to the first row it shows, so
+    /// End Process aims at what the search found.
+    pub fn leave_search(&mut self) {
+        self.query.focused = false;
+        if self.selected_index().is_none() {
+            self.disarm();
+            self.selected_pid = self.filtered().first().map_or(0, |r| r.pid);
+        }
+    }
+
     pub fn query(&self) -> &[u8] {
         &self.query.buf[..self.query.len]
     }

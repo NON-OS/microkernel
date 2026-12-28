@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_ESC};
+use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_ENTER, KEY_ESC};
 
 use super::super::state::State;
 use super::event_apply::apply;
@@ -56,7 +56,8 @@ pub fn key(state: &mut State, code: u32) -> EventOutcome {
 }
 
 // While the field owns the keyboard, printable ASCII edits the query instead of
-// firing a letter shortcut, and Escape empties the field rather than the window.
+// firing a letter shortcut, Escape empties the field rather than the window, and
+// Enter hands the keys back to the table with the query kept.
 // Every navigation code is >= 0x1201 and so falls through untouched, which is
 // what lets the arrows keep driving the selection while the user types.
 fn typing(state: &mut State, code: u32) -> Option<EventOutcome> {
@@ -66,6 +67,7 @@ fn typing(state: &mut State, code: u32) -> Option<EventOutcome> {
             state.focus_search(false);
         }
         KEY_BACKSPACE => state.pop_char(),
+        KEY_ENTER => state.leave_search(),
         0x20..=0x7E => state.push_char(code as u8),
         _ => return None,
     }
