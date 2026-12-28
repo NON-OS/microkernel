@@ -52,6 +52,14 @@ jobs:
             ForEach-Object -ThrottleLimit 8 -Parallel { cmd /c rmdir /s /q "$_" 2>$null }
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
           exit 0
+      - name: Memory of the WSL2 machine
+        # WSL2 takes half the memory of Windows unless told otherwise, and
+        # linking the compiler tests needs more than those eight GB.
+        shell: pwsh
+        run: |
+          "[wsl2]`nmemory=13GB`nswap=16GB" | Set-Content -Encoding ascii "$env:USERPROFILE\.wslconfig"
+          wsl --shutdown
+          exit 0
       - uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
         with:
           distribution: Ubuntu-24.04
@@ -89,8 +97,8 @@ jobs:
           git config --global --add safe.directory '*'
           git clone -q --no-hardlinks . ~/nonos
       # JOBS is how much of the build runs at once in the memory of the WSL2
-      # machine, which is half that of Windows: one for the build, two for the
-      # check.
+      # machine (Memory of the WSL2 machine, above): one for the build, two for
+      # the check.
       - name: make doctor, make ${{ inputs.target }}
         run: |
           set -euo pipefail
