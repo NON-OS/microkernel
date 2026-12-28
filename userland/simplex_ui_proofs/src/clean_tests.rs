@@ -17,7 +17,8 @@
 //! What comes off the network is held before the window keeps it: a name
 //! loses control characters and line breaks and is cut at NAME_MAX, a
 //! message keeps its lines and is cut at TEXT_MAX, the marks that reorder a
-//! line go from both, and a link with anything but visible ASCII, or longer
+//! line go from both, the joiners Persian and joined emoji are written with
+//! stay in a message and go from a name, and a link with anything but visible ASCII, or longer
 //! than LINK_MAX, is no link.
 
 use crate::proto::clean::{self, LINK_MAX, NAME_MAX, TEXT_MAX, WORDS_MAX};
@@ -66,4 +67,16 @@ fn names_texts_and_links_from_the_core_arrive_clean() {
     let Resp::NewItems(items) = incoming(&item).unwrap().resp else { panic!() };
     assert_eq!(items[0].name, "n");
     assert_eq!(items[0].item.text.len(), TEXT_MAX);
+}
+
+#[test]
+fn a_message_keeps_its_joiners_and_a_name_does_not() {
+    let persian = "می\u{200C}خواهم";
+    let family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}";
+    assert_eq!(clean::text(persian), persian, "the non-joiner Persian writes with");
+    assert_eq!(clean::text(family), family, "the joiner of a joined emoji");
+    assert_eq!(clean::name(persian), "میخواهم");
+    assert_eq!(clean::name("ali\u{200D}ce"), "alice");
+    assert_eq!(clean::words("a\u{200C}b"), "ab");
+    assert_eq!(clean::text("a\u{200B}b\u{200E}c\u{202E}d"), "abcd", "the other marks still go");
 }

@@ -32,18 +32,28 @@ pub const LINK_MAX: usize = 4096;
 pub const WORDS_MAX: usize = 256;
 
 /// The marks that reorder text drawn after them (U+202A to U+202E, U+2066
-/// to U+2069) and the zero-width ones that hide a character's neighbours.
+/// to U+2069), the zero-width space and the left-to-right and right-to-left
+/// marks (U+200B, U+200E, U+200F).
 fn reorders(c: char) -> bool {
-    matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200B}'..='\u{200F}')
+    matches!(c, '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{200B}' | '\u{200E}' | '\u{200F}')
+}
+
+/// The zero-width non-joiner and joiner (U+200C, U+200D). Persian writes
+/// with the first and a joined emoji is made with the second, so a message
+/// keeps both; a name, which must read as what it is, keeps neither.
+fn joins(c: char) -> bool {
+    matches!(c, '\u{200C}' | '\u{200D}')
 }
 
 /// `s` without the characters it may not carry, at most `max` bytes, cut at
-/// a character's boundary; a newline is kept when `lines` says so.
-fn keep(s: &str, max: usize, lines: bool) -> String {
+/// a character's boundary. A message's text (`text`) keeps its newlines and
+/// joiners; a name or an error's words keep neither.
+fn keep(s: &str, max: usize, text: bool) -> String {
     let mut out = String::new();
     for c in s.chars() {
         let c = if c == '\t' { ' ' } else { c };
-        if (c.is_control() && !(lines && c == '\n')) || reorders(c) {
+        let dropped = c.is_control() || reorders(c) || joins(c);
+        if dropped && !(text && (c == '\n' || joins(c))) {
             continue;
         }
         if out.len() + c.len_utf8() > max {
