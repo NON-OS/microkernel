@@ -23,6 +23,8 @@ pub enum Focus {
     List,
     Compose,
     Search,
+    /// The field a link to connect through is pasted into (connect.rs).
+    Link,
     /// The person's name for the core's first start (start.rs), and that
     /// name given, waiting for the core.
     Name,
@@ -55,5 +57,7 @@ pub enum Key {
     Invite,
     /// Ctrl+D: the person's address.
     Address,
+    /// Ctrl+L: connect through a link.
+    Connect,
     Char(char),
 }

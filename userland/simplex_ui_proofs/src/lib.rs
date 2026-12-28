@@ -37,6 +37,8 @@ mod channel_tests;
 #[cfg(test)]
 mod clean_tests;
 #[cfg(test)]
+mod connect_tests;
+#[cfg(test)]
 mod contrast_tests;
 #[cfg(test)]
 mod fixture;

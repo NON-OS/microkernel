@@ -22,6 +22,7 @@ pub mod apply;
 pub mod chat;
 pub mod command;
 pub mod compose;
+pub mod connect;
 pub mod copy;
 pub mod focus;
 pub mod items;
