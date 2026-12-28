@@ -31,6 +31,7 @@ runs:
           experimental-features = nix-command flakes
           sandbox = true
           max-jobs = auto
+          fallback = true
 
     - name: Binary cache
       if: inputs.use-cache == 'true' && inputs.cache != ''
