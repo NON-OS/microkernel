@@ -31,6 +31,7 @@ mod read_retry;
 mod shadow_read;
 mod store_copy;
 mod types;
+mod volumes;
 
 pub use boot_controller::boot_controller;
 pub use boot_device::boot_device;
