@@ -19,11 +19,12 @@ python3 nonos-ci/release_procedure.py --image <sealed nonos.img> --live --from f
 
 The steps and the rows each serves are one table,
 [`plan.py:32`](plan.py#L32 "STEPS"): the tree at origin/main, the
-version (owner), S3, S4, S1, S2 (bench), the release table, the holes
+version and the seal (owner), whose trust set lands before anything
+is judged, S3, S4, S1, S2 (bench), the release table, the holes
 ledger (SEC-6), the fuzz triage (SEC-4), the advisories (REL-2), the
 seal drift (REL-9), the notes and the plain-English changelog of the
 version in `VERSION` (REL-3), the full gate and the soak (bench), the
-cut and the seal (owner), the floor approval and the sums of the image
+cut (owner), the floor approval and the sums of the image
 (REL-5), the bill of materials of the image (SC-3, from the artifact
 tree given with `--artifacts`), the same tree rebuilt by a second
 machine (SC-4, its `nonos-build.json` given with `--rebuilt` and the

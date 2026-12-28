@@ -90,9 +90,13 @@ class Plan(unittest.TestCase):
         listed = [l.split()[2] for l in report.hands(plan.STEPS).splitlines() if l.startswith("[ ]")]
         self.assertEqual(listed, [s.id for s in plan.STEPS if s.kind != CHECK])
 
-    def test_the_seal_comes_after_the_cut_and_before_the_image_checks(self):
+    def test_the_seal_comes_after_the_version_and_before_the_cut(self):
+        # The tag's production build and preflight read the sealed trust set,
+        # so it is committed before anything is judged or tagged.
         order = plan.ids()
-        self.assertLess(order.index("cut"), order.index("seal"))
+        self.assertEqual(order.index("seal"), order.index("version") + 1)
+        self.assertLess(order.index("seal"), order.index("preflight"))
+        self.assertLess(order.index("seal"), order.index("cut"))
         self.assertLess(order.index("seal"), order.index("floor"))
         self.assertEqual(order[-1], "publish")
 

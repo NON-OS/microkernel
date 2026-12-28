@@ -25,32 +25,12 @@ python3 nonos-ci/release_procedure.py --image <sealed nonos.img> --live --from <
 A live run stops at the first step that is not passed and goes on with
 `--from`. Each command writes its log to `target/release-procedure/<commit>/`.
 
-## Before the cut
+## The version and the seal
 
 | Done | Step | Rows | Who | Command, or what to do |
 |---|---|---|---|---|
 | [ ] | tree | cut | check | `git status --porcelain --untracked-files=no` is empty and `HEAD` is `origin/main` |
 | [ ] | version | REL-3 | **owner** | set `VERSION` to `0.9.4` in a commit of its own, landed through the lane |
-| [ ] | static | S3 | check | `nix build --no-link -L .#checks.x86_64-linux.<name>` for every `static-*` check of `tools/nix/checks.nix` |
-| [ ] | holes | S4 | check | `python3 tools/ratchets/proof_holes.py` |
-| [ ] | image | S1 | check | the image of this commit named with `--image`; its sha256 goes into the run record |
-| [ ] | selftest | S2, SEC-5 | image host | `make selftest` on the booted image of this commit, then `python3 nonos-ci/attack_suite_check.py --log <each lane log>` |
-| [ ] | table | REL-4 | check | every row of [the release gates](../0.9.4-gates.md) reads passed on every page that names it |
-| [ ] | ledger | SEC-6 | check | no finding of [holes.md](../../security/holes.md) open at high or critical |
-| [ ] | triage | SEC-4 | check | `python3 nonos-ci/fuzz_triage.py --root .` |
-| [ ] | advisories | REL-2 | check | `python3 nonos-ci/advisory_check.py --root .` |
-| [ ] | preflight | REL-9 | check | `python3 tools/nonos-preflight`: no capsule awaiting the release seal |
-| [ ] | dev only | REL-9 | check, by hand | the drive service is in the dev image only: `grep -c nonos-capsule-drives tools/nix/profiles.json` counts the two lines of the `dev` profile alone, so a release image has no drive service and Files draws no USB drive card; the procedure does not run this one |
-| [ ] | notes | REL-3 | check | `python3 tools/release_notes/notes.py <last release tag> HEAD --check` reports 0 commits in other |
-| [ ] | changelog | REL-3 | check | `CHANGELOG-0.9.4.md` is there for the version in `VERSION` |
-| [ ] | gate | REL-8 | image host | `tools/kvm-host/gate.sh <commit>`; hand its `summary.txt` back with `--gate-summary` |
-| [ ] | soak | REL-7 | image host | 24 hours under load on the image of this commit with no crash |
-
-## The cut and the seal
-
-| Done | Step | Rows | Who | Command, or what to do |
-|---|---|---|---|---|
-| [ ] | cut | REL-3 | **owner** | run the cut-release workflow with the version and this commit (`.github/workflows/cut-release.yml`); it tags only a green commit |
 | [ ] | seal | REL-5, REL-9 | **owner** | `nix run .#seal -- --release`, after `tools/nonos-release-dry-run --keep-going` names no missing step; the signing steps are below |
 
 What the seal needs of the owner, in the order of
@@ -68,7 +48,38 @@ What the seal needs of the owner, in the order of
 | [ ] | the rollback floor approvals: boot each platform family, record its PCR 4, sign with `nonos-policy-approve floor` | **owner** |
 | [ ] | the second build of the kernel and the loader on the signing machine, compared byte for byte | the seal |
 
-## After the seal
+The seal leaves its output in the checkout under `nonos-data/trust`,
+`nonos-data/market` and `nonos-data/models`. Land it in a commit through the
+lane: the tag carries that trust set, and the production build of the tag
+checks it. Every step below runs at that commit, from
+`--image <sealed nonos.img> --from static`.
+
+## Before the cut
+
+| Done | Step | Rows | Who | Command, or what to do |
+|---|---|---|---|---|
+| [ ] | static | S3 | check | `nix build --no-link -L .#checks.x86_64-linux.<name>` for every `static-*` check of `tools/nix/checks.nix` |
+| [ ] | holes | S4 | check | `python3 tools/ratchets/proof_holes.py` |
+| [ ] | image | S1 | check | the image of this commit named with `--image`; its sha256 goes into the run record |
+| [ ] | selftest | S2, SEC-5 | image host | `make selftest` on the booted image of this commit, then `python3 nonos-ci/attack_suite_check.py --log <each lane log>` |
+| [ ] | table | REL-4 | check | every row of [the release gates](../0.9.4-gates.md) reads passed on every page that names it |
+| [ ] | ledger | SEC-6 | check | no finding of [holes.md](../../security/holes.md) open at high or critical |
+| [ ] | triage | SEC-4 | check | `python3 nonos-ci/fuzz_triage.py --root .` |
+| [ ] | advisories | REL-2 | check | `python3 nonos-ci/advisory_check.py --root .` |
+| [ ] | preflight | REL-9 | check | `python3 tools/nonos-preflight`: no capsule awaiting the release seal |
+| [ ] | dev only | REL-9 | check, by hand | the drive service is in the dev image only: `grep -c nonos-capsule-drives tools/nix/profiles.json` counts the two lines of the `dev` profile alone, so a release image has no drive service and Files draws no USB drive card; the procedure does not run this one |
+| [ ] | notes | REL-3 | check | `python3 tools/release_notes/notes.py <last release tag> HEAD --check` reports 0 commits in other |
+| [ ] | changelog | REL-3 | check | `CHANGELOG-0.9.4.md` is there for the version in `VERSION` |
+| [ ] | gate | REL-8 | image host | `tools/kvm-host/gate.sh <commit>`; hand its `summary.txt` back with `--gate-summary` |
+| [ ] | soak | REL-7 | image host | 24 hours under load on the image of this commit with no crash |
+
+## The cut
+
+| Done | Step | Rows | Who | Command, or what to do |
+|---|---|---|---|---|
+| [ ] | cut | REL-3 | **owner** | run the cut-release workflow with the version and the commit that carries the sealed trust set (`.github/workflows/cut-release.yml`); it tags only a green commit |
+
+## After the cut
 
 | Done | Step | Rows | Who | Command, or what to do |
 |---|---|---|---|---|
