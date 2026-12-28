@@ -32,7 +32,7 @@ const RAN: &str = "import subprocess, sys\n\ndef test_sum():\n    \
 fn the_error_a_program_a_test_ran_wrote_is_reported() {
     let (o, _) = tested("test_sum.py", RAN);
     assert!(!o.passed, "{}", o.output);
-    assert!(o.output.contains("must be a 1-character string"), "{}", o.output);
+    assert!(o.output.contains("TypeError: \"delimiter\" must be a "), "{}", o.output);
     assert!(o.output.contains("r          = CompletedProcess("), "{}", o.output);
 }
 
