@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_test_image import sizes  # noqa: E402
 from nonos_test_image.rows import RegistryError, load, unlisted  # noqa: E402
-from nonos_dev_image import medium  # noqa: E402
+from nonos_dev_image import medium, medium_debs  # noqa: E402
 
 # What a person reads after the app images the folder lacks.
 MEDIUM_WHAT = "rows install these app images from the stick"
@@ -81,6 +81,12 @@ def main(argv=None):
         if lacking:
             return 1
         medium.lay(ROOT, tree=ti.MEDIUM_TREE, listings=wanted)
+        # A catalogue content brings the Debian packages it pins, beside it.
+        unhad = medium_debs.lay(ROOT, wanted, ROOT / ti.MEDIUM_TREE)
+        for line in unhad:
+            print(f"nonos-test-image: {line}", file=sys.stderr)
+        if unhad:
+            return 1
         print(f"nonos-test-image: on the stick at /toolchains/linux: {', '.join(wanted)}", flush=True)
     if subprocess.run(cmd, cwd=ROOT).returncode:
         print("nonos-test-image: tools/nonos-dev-image failed; no stamp written", file=sys.stderr)

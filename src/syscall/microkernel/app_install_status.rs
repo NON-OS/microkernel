@@ -16,13 +16,17 @@
 
 //! `MkAppInstallStatus`: where an install this caller may ask for stands,
 //! and the one line its installer left on why it failed. A store shows
-//! them; asking changes nothing.
+//! them; asking changes nothing. A capsule SERVES pairs with a listing
+//! reads that listing's alone, as MkAppLaunch admits it (app_install_read.rs),
+//! so a window can say what its core's install is doing.
 
+use crate::services::registry::{caller_owns, serves::LISTINGS};
 use crate::syscall::caps::current_caps_or_default;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_PERM};
 use crate::userspace::init::{install_stage, Stage};
 
 use super::app_install::id;
+use super::app_launch::read::may_read;
 
 #[path = "app_install_detail.rs"]
 mod detail;
@@ -45,14 +49,15 @@ pub fn sys_app_install_status(
     if op == detail::COPYING {
         return detail::copying(listing_len);
     }
-    if !current_caps_or_default().can_app_install() {
-        return ERRNO_PERM;
-    }
+    let free = current_caps_or_default().can_app_install();
     let listing = match id(listing_ptr, listing_len) {
         Ok(Some(s)) => s,
         Ok(None) => return ERRNO_INVAL,
         Err(e) => return e,
     };
+    if !may_read(free, caller_owns, &listing, LISTINGS) {
+        return ERRNO_PERM;
+    }
     match op {
         0 => stage(&listing),
         detail::READ => detail::read(&listing, buf_ptr, buf_len),

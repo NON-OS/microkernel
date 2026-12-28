@@ -63,6 +63,8 @@ mod refuse;
 mod remove;
 mod route_read;
 mod run;
+mod stick;
+mod stick_read;
 mod tar;
 mod tar_field;
 mod tar_kind;

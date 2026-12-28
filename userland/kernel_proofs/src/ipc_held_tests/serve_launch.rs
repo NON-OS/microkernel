@@ -16,8 +16,10 @@
 
 //! K.5: MkAppLaunch admits a capsule SERVES lists for its own listing alone,
 //! so the window starts its core and nothing else; AppInstall and the shell
-//! launch any listing, as before.
+//! launch any listing, as before. MkAppInstallStatus reads by the same
+//! rule, so the window reads where its own core's install stands alone.
 
+use super::app_install_read::may_read;
 use super::app_launch_rule::{admit_launch, Launch::*};
 use super::common::owner;
 use super::serve_rule::serves::{LISTINGS, SERVES};
@@ -67,4 +69,20 @@ fn the_scan_stops_at_the_first_owned_listing() {
     assert_eq!(asked.get(), 3);
     assert_eq!(admit_launch(false, |c: &str| c == "b", "y", &list), Refused);
     assert_eq!(admit_launch(false, |_: &str| true, "x", &[]), Refused);
+}
+
+/// The window reads its core's install and no other; AppInstall reads any;
+/// a caller that owns nothing SERVES lists reads none.
+#[test]
+fn a_served_capsule_reads_its_own_install_alone() {
+    let window = owner(&["app.simplex", "endpoint.app.simplex.reply"]);
+    assert!(may_read(false, &window, CORE, LISTINGS));
+    for other in ["linux.jq", "linux.kali.nonos-simplex-chat", "linux.kali.nonos-simplex-core2", ""]
+    {
+        assert!(!may_read(false, &window, other, LISTINGS), "{other}");
+        assert!(may_read(true, owner(&[]), other, LISTINGS), "{other}");
+    }
+    for mine in [&[][..], &["app.simplex.1"], &["app.terminal"], &["simplex.core"]] {
+        assert!(!may_read(false, owner(mine), CORE, LISTINGS), "{mine:?}");
+    }
 }

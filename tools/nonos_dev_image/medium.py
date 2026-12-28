@@ -4,7 +4,7 @@
 """The install medium of a full image: the app images of the toolchain
 listings, laid in NONOS-TOOLS as the bundle `linux`, so vfs serves them at
 /toolchains/linux with the names the mirror gives them (<pin>.image,
-<pin>.chunks) and the Linux personality installs each from the stick
+<pin>.chunks, and <pin>.tar for a catalogue content) and the Linux personality installs each from the stick
 before it asks the network (userland/capsule_linux/src/linux/install/image/
 medium.rs). The files come from the folder tools/nonos-mirror-folder makes,
 each held to its pin under nonos-data/market/images before any long step;
@@ -27,10 +27,12 @@ BUNDLE = "linux"
 
 
 def wanted(root, listings=LISTINGS):
-    """The image and chunk list File of each of `listings`, from the pins of the tree."""
+    """The image and chunk list File of each of `listings`, and the content
+    tar of each that is a recipe of the sources lock, from the pins of the
+    tree. The Debian packages a content pins are laid by medium_debs.py."""
     sys.path.insert(0, str(Path(root) / "tools"))
     from nonos_mirror_folder import pins
-    return [f for f in pins.pinned(Path(root)) if f.package in listings and f.kind in ("image", "chunks")]
+    return [f for f in pins.pinned(Path(root)) if f.package in listings]
 
 
 def problems(root, folder=FOLDER, listings=LISTINGS):

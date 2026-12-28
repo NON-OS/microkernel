@@ -41,6 +41,10 @@ mod serve_rule;
 // The rule of MkAppLaunch for a capsule SERVES lists.
 #[path = "../../../../src/syscall/microkernel/app_launch_rule.rs"]
 mod app_launch_rule;
+// Named as app_launch.rs mounts it, so the file beside it reads it as there.
+use app_launch_rule as rule;
+#[path = "../../../../src/syscall/microkernel/app_install_read.rs"]
+mod app_install_read;
 // And the one word such a launch may give its run.
 #[path = "../../../../src/syscall/microkernel/app_launch_word.rs"]
 mod app_launch_word;
