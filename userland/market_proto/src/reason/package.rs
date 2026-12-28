@@ -51,6 +51,10 @@ pub const WHY_REFUSED: u8 = 40;
 /// ahead of the mirror. Nothing is wrong with the machine, so it is said
 /// without alarm and with no Retry.
 pub const WHY_NOT_ON_MIRROR: u8 = 41;
+/// The program is not on this machine yet: neither this disk nor the
+/// install medium holds its image, and the network did not bring it. It
+/// comes over the network once, so a Retry once connected can work.
+pub const WHY_NOT_HERE_YET: u8 = 42;
 
 const POLICY_LINE: &str =
     "The market's policy for this program could not be checked or vouched for; nothing was installed.";
@@ -66,6 +70,9 @@ const NOT_RUN_LINE: &str =
 
 const NOT_ON_MIRROR_LINE: &str =
     "The NØNOS mirror does not have this app yet. Nothing is wrong with this machine; try again later";
+
+const NOT_HERE_YET_LINE: &str =
+    "It is not on this machine yet, and it comes over the network once; connect, then try again";
 
 const REFUSED_LINE: &str =
     "A package would write over a file of this system or of another app, so none of it was installed";
@@ -85,6 +92,7 @@ pub(super) fn package_reason(code: u8) -> Option<Reason> {
         WHY_NOT_RUN => said(NOT_RUN_LINE, false),
         WHY_REFUSED => said(REFUSED_LINE, false),
         WHY_NOT_ON_MIRROR => said(NOT_ON_MIRROR_LINE, false),
+        WHY_NOT_HERE_YET => said(NOT_HERE_YET_LINE, true),
         _ => return None,
     })
 }

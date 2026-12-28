@@ -1,0 +1,58 @@
+[
+ {
+  "name": "not-here-yet-gone-unasked",
+  "file": "userland/capsule_linux/src/linux/install/image/local.rs",
+  "old": "    match reached && gone {",
+  "new": "    match gone {",
+  "test": "not_here_yet",
+  "crate": "userland/capsule_linux_proofs"
+ },
+ {
+  "name": "not-here-yet-never",
+  "file": "userland/capsule_linux/src/linux/install/image/local.rs",
+  "old": "        false => Absent::NotHereYet,\n    }",
+  "new": "        false => Absent::NotOnMirror,\n    }",
+  "test": "not_here_yet",
+  "crate": "userland/capsule_linux_proofs"
+ },
+ {
+  "name": "not-here-yet-route-down-short-circuits",
+  "file": "userland/capsule_linux/src/linux/install/image/run.rs",
+  "old": "            let reached = reach(m).is_ok();",
+  "new": "            reach(m)?;\n            let reached = true;",
+  "test": "not_here_yet",
+  "crate": "userland/capsule_linux_proofs"
+ },
+ {
+  "name": "not-here-yet-said-as-broken",
+  "file": "userland/capsule_linux/src/linux/install/image/run.rs",
+  "old": "                Absent::NotHereYet => not_here_yet(),",
+  "new": "                Absent::NotHereYet => refused(\"its chunk list did not download\"),",
+  "test": "not_here_yet",
+  "crate": "userland/capsule_linux_proofs"
+ },
+ {
+  "name": "not-here-yet-no-retry",
+  "file": "userland/market_proto/src/reason/package.rs",
+  "old": "        WHY_NOT_HERE_YET => said(NOT_HERE_YET_LINE, true),",
+  "new": "        WHY_NOT_HERE_YET => said(NOT_HERE_YET_LINE, false),",
+  "test": "not_here_yet",
+  "crate": "userland/market_proofs"
+ },
+ {
+  "name": "not-here-yet-said-as-package",
+  "file": "userland/market_proto/src/reason/package.rs",
+  "old": "        WHY_NOT_HERE_YET => said(NOT_HERE_YET_LINE, true),",
+  "new": "        WHY_NOT_HERE_YET => said(\"A package did not download, or did not verify\", true),",
+  "test": "not_here_yet",
+  "crate": "userland/market_proofs"
+ },
+ {
+  "name": "not-here-yet-code-apart",
+  "file": "userland/capsule_linux/src/linux/install/why_package.rs",
+  "old": "    pub const NOT_HERE_YET: Self = Self(42);",
+  "new": "    pub const NOT_HERE_YET: Self = Self(5);",
+  "test": "codes",
+  "crate": "userland/market_proofs"
+ }
+]

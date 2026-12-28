@@ -8,7 +8,7 @@ use std::cell::RefCell;
 
 use nonos_app_image::{chunk_list, ChunkList};
 
-use super::image_local::{chunk, needs_mirror, Source, ORDER};
+use super::image_local::{absent, chunk, needs_mirror, Absent, Source, ORDER};
 
 const CHUNK: u32 = 65536;
 
@@ -123,4 +123,29 @@ fn a_chunk_is_never_one_of_another_place_or_length() {
     long.push(0);
     assert_eq!(take(&list, last, |_| Some(long.clone())).0, None);
     assert_eq!(take(&list, list.count(), |_| Some(Vec::new())).0, None);
+}
+
+/// python3 with no network, on a machine whose stick did not carry it: the
+/// list was neither kept nor on the medium, and the install said a download
+/// broke (reason 5). Only the mirror answering that it lacks the list is
+/// the mirror's lack; a route down or no answer is not here yet.
+#[test]
+fn a_list_neither_kept_nor_on_the_medium_is_not_here_yet_unless_the_mirror_lacks_it() {
+    assert_eq!(absent(false, false), Absent::NotHereYet, "no route up");
+    assert_eq!(absent(false, true), Absent::NotHereYet, "a gone path unasked is not the answer");
+    assert_eq!(absent(true, false), Absent::NotHereYet, "the route up and no answer");
+    assert_eq!(absent(true, true), Absent::NotOnMirror);
+}
+
+/// The install takes those words, for the route down as for no answer.
+#[test]
+fn the_image_install_says_not_here_yet_for_a_list_that_did_not_come() {
+    let run = include_str!("../../../capsule_linux/src/linux/install/image/run.rs");
+    assert!(run.contains("Absent::NotHereYet => not_here_yet()"));
+    assert!(
+        run.contains("let reached = reach(m).is_ok();"),
+        "a route down falls through to the words"
+    );
+    assert!(!run.contains("its chunk list did not download"));
+    assert!(run.contains("Why::NOT_HERE_YET"));
 }

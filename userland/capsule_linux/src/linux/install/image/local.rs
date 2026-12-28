@@ -10,6 +10,26 @@ use alloc::vec::Vec;
 
 use nonos_app_image::ChunkList;
 
+/// Why an image whose list neither this machine keeps nor its medium
+/// carries did not install.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Absent {
+    /// The mirror answered that it does not have the list.
+    NotOnMirror,
+    /// The network did not bring it: no route up, or no answer.
+    NotHereYet,
+}
+
+/// `reached`: the route to the mirror is up; `gone`: the mirror answered
+/// that it lacks the list. Only that answer is the mirror's lack; any other
+/// way the list did not come leaves the program not here yet.
+pub fn absent(reached: bool, gone: bool) -> Absent {
+    match reached && gone {
+        true => Absent::NotOnMirror,
+        false => Absent::NotHereYet,
+    }
+}
+
 /// Whether the install needs the mirror: when the list is not kept, or not
 /// every one of `count` chunks is.
 pub fn needs_mirror(list_kept: bool, kept: usize, count: usize) -> bool {
