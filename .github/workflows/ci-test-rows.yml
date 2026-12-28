@@ -192,6 +192,7 @@ jobs:
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/serial.log
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/qemu.log
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/evidence.jsonl
+            target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/prelude.json
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/failed/
           retention-days: 14
           if-no-files-found: warn
