@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           url=https://github.com/foundry-rs/foundry/releases/download/v1.8.6/foundry_v1.8.6_linux_amd64.tar.gz
-          curl -fsSL -o "$RUNNER_TEMP/foundry.tgz" "$url"
+          curl --retry 5 --retry-all-errors -fsSL -o "$RUNNER_TEMP/foundry.tgz" "$url"
           echo "58850106984038f3a7200f38a4182c8cb423d3a4f4c7848eacbc2453e6bc35fc  $RUNNER_TEMP/foundry.tgz" \
             | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/foundry"
