@@ -1,7 +1,7 @@
 # capsule_go_proof
 
 The Go port bring-up proof: a native Go program built for `GOOS=nonos` by
-the toolchain of the port (`userland/nonos_go`, the go1.27.4 patch series) from
+the toolchain of the port (`userland/nonos_go`, the go1.27.5 patch series) from
 `src/`. It prints one `GO-PROOF PASS` or `GO-PROOF FAIL` line per check on
 its standard output: the layer of the runtime (threads, futexes, memory,
 clocks, nil checks) and the syscall layer over NONOS services: standard

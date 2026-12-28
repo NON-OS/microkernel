@@ -34,7 +34,7 @@ userland/nonos_go/build.sh [out-dir [arch...]]   # default target/nonos_go, x86_
 ```
 
 It needs a Go of 1.24.6 or later on the build machine (`GOROOT_BOOTSTRAP`,
-or `go` on the PATH), fetches `go1.27.4.src.tar.gz` from go.dev and checks
+or `go` on the PATH), fetches `go1.27.5.src.tar.gz` from go.dev and checks
 its sha256 (or takes `GO_SRC_TARBALL`), applies the patches to a fresh tree,
 runs `make.bash`, and then builds every standard library package with code
 for both `nonos/amd64` and `nonos/arm64`; a package that does not compile

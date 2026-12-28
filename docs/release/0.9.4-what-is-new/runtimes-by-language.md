@@ -44,7 +44,7 @@ flowchart LR
 
 ### Go
 
-Go 1.27.4 with a native port, `GOOS=nonos` on amd64 and arm64 ([`build.sh:3`](../../../userland/nonos_go/build.sh#L3 "go1.27.4")); the go tool, compiler, assembler and linker also build as NONOS programs ([`build-tools.sh:2`](../../../userland/nonos_go/build-tools.sh#L2 "cmd")). `go-proof` checks threads, futexes, files, sockets, names and `os/exec` ([`main.go:125`](../../../userland/capsule_go_proof/src/main.go#L125 "main")); `go-tests` runs each package test binary as its own child, as `go test` does ([`main.go:74`](../../../userland/capsule_go_tests/src/main.go#L74 "main")).
+Go 1.27.5 with a native port, `GOOS=nonos` on amd64 and arm64 ([`build.sh:3`](../../../userland/nonos_go/build.sh#L3 "go1.27.5")); the go tool, compiler, assembler and linker also build as NONOS programs ([`build-tools.sh:2`](../../../userland/nonos_go/build-tools.sh#L2 "cmd")). `go-proof` checks threads, futexes, files, sockets, names and `os/exec` ([`main.go:125`](../../../userland/capsule_go_proof/src/main.go#L125 "main")); `go-tests` runs each package test binary as its own child, as `go test` does ([`main.go:74`](../../../userland/capsule_go_tests/src/main.go#L74 "main")).
 
 ### Python
 
