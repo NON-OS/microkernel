@@ -55,6 +55,7 @@ impl Model {
         let (field, max) = match self.focus {
             Focus::Search => (&mut self.search, MAX_COMPOSE),
             Focus::Name => (&mut self.name, super::start_name::NAME_MAX),
+            Focus::Link => (&mut self.link, crate::proto::clean::LINK_MAX),
             _ => (&mut self.compose, MAX_COMPOSE),
         };
         for ch in text.chars().filter(|c| !c.is_control()) {

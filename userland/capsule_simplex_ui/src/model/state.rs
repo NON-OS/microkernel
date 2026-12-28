@@ -33,6 +33,8 @@ pub struct Model {
     pub focus: Focus,
     pub compose: String,
     pub search: String,
+    /// A link pasted to connect through (connect.rs).
+    pub link: String,
     /// The name asked for when the core has no profile yet (start.rs).
     pub name: String,
     pub conn: Conn,
@@ -60,6 +62,7 @@ impl Model {
             compose: String::new(),
             search: String::new(),
             name: String::new(),
+            link: String::new(),
             conn: Conn::Offline,
             address: None,
             panel: None,

@@ -31,6 +31,11 @@ impl Model {
             (_, Focus::Name | Focus::Named) => return false,
             /* A link shown whole is closed before anything else Esc does. */
             (Key::Esc, _) if self.panel.is_some() => self.panel = None,
+            (Key::Enter, Focus::Link) => self.connect_link(),
+            (Key::Backspace, Focus::Link) => _ = self.link.pop(),
+            (Key::Esc, Focus::Link) => self.focus = Focus::List,
+            (Key::Char(ch), Focus::Link) => self.insert(ch.encode_utf8(&mut [0u8; 4])),
+            (Key::Connect, _) => self.open_connect(),
             (Key::Invite, _) => self.invite(),
             (Key::Address, _) => self.show_address(),
             (Key::Search, _) => {

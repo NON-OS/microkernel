@@ -20,4 +20,6 @@
 pub const INVITATION: &str = "a one-time link for one person: show the code or copy the link";
 
 pub const NO_ADDRESS: &str = "no address yet; type /address to make one";
+pub const NOT_A_LINK: &str = "that is not a SimpleX link: it starts with https:// or simplex:/";
+
 pub const CONNECTING: &str = "connecting; the chat appears when they accept";

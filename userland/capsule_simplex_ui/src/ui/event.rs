@@ -36,6 +36,7 @@ fn key_of(event: &InputEvent) -> Option<Key> {
         0x6B | 0x4B if ctrl => Key::Search,
         0x6E | 0x4E if ctrl => Key::Invite,
         0x64 | 0x44 if ctrl => Key::Address,
+        0x6C | 0x4C if ctrl => Key::Connect,
         KEY_UP => Key::Up,
         KEY_DOWN => Key::Down,
         KEY_TAB => Key::Tab,

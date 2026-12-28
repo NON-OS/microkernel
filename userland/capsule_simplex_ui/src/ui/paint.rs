@@ -20,6 +20,7 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::paint_chat::chat;
+use super::paint_connect::connect;
 use super::paint_list::list;
 use super::paint_name::name;
 use super::paint_panel::panel;
@@ -34,6 +35,7 @@ pub fn paint(fb: &mut PaintBuffer, v: &View) {
     let right = Span { x: list_w + 1, w: w.saturating_sub(list_w + 1) };
     match (&v.model.panel, v.model.focus) {
         (_, Focus::Name | Focus::Named) => name(fb, v, right, h),
+        (_, Focus::Link) => connect(fb, v, right, h),
         (Some(p), _) => panel(fb, v, p, right, h),
         _ => chat(fb, v, right, h),
     }
