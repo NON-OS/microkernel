@@ -70,4 +70,7 @@ impl Why {
     /// or 410): the listing is ahead of what the mirror holds, and nothing
     /// is wrong with this machine (http/gone.rs).
     pub const NOT_ON_MIRROR: Self = Self(41);
+    /// Neither this disk nor the install medium holds the image, and the
+    /// network did not bring it.
+    pub const NOT_HERE_YET: Self = Self(42);
 }

@@ -49,6 +49,18 @@ fn a_file_the_mirror_lacks_is_no_fault_of_the_machine() {
     assert_ne!(said.line, reason(WHY_PACKAGE).line);
 }
 
+/// python3, cc, cargo and go on a machine whose stick did not carry them
+/// and with no network: once said as a download that broke.
+#[test]
+fn a_program_not_here_yet_says_it_needs_the_network_once() {
+    let said = reason(WHY_NOT_HERE_YET);
+    assert!(said.retry, "once connected, asking again can work");
+    assert!(said.line.starts_with("It is not on this machine yet"));
+    assert!(said.line.contains("comes over the network once"));
+    assert_ne!(said.line, reason(WHY_PACKAGE).line);
+    assert_eq!(Progress::Failed(WHY_NOT_HERE_YET).button(true), b"Retry");
+}
+
 #[test]
 fn a_package_that_did_not_land_whole_is_a_failure_with_a_retry() {
     let p = Progress::Failed(WHY_PARTIAL);

@@ -18,7 +18,7 @@ use super::super::place::all::unpack_member;
 use super::super::{timing, Why};
 use super::fetch::{self, Mirror};
 use super::fetch_all::{fetch_missing, fetched};
-use super::local::Source;
+use super::local::{Absent, Source};
 use super::member::{carries_program, fits};
 use super::named::list_path;
 use super::route_pick::Route;
@@ -44,11 +44,12 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
         Some(raw) => raw,
         None => {
             let m = needed(mirror.as_ref())?;
-            reach(m)?;
+            let reached = reach(m).is_ok();
             let path = list_path(pin);
-            let raw = fetch::list(m, &path).ok_or_else(|| match gone::was(&path) {
-                true => not_on_mirror(),
-                false => refused("its chunk list did not download"),
+            let got = reached.then(|| fetch::list(m, &path)).flatten();
+            let raw = got.ok_or_else(|| match local::absent(reached, gone::was(&path)) {
+                Absent::NotOnMirror => not_on_mirror(),
+                Absent::NotHereYet => not_here_yet(),
             })?;
             cache::keep_list(pin, &raw);
             raw
@@ -122,6 +123,14 @@ fn not_on_mirror() -> Why {
     say("the mirror does not have the chunk list the market listed");
     super::super::refuse::tell("image", "", "not on the mirror yet");
     Why::NOT_ON_MIRROR
+}
+
+/// Neither this disk nor its install medium holds the image, and the
+/// network did not bring it: said as not here yet, not as a broken download.
+fn not_here_yet() -> Why {
+    say("not on this machine: neither its disk nor its install medium holds this image");
+    super::super::refuse::tell("image", "", "neither this disk nor its install medium holds it");
+    Why::NOT_HERE_YET
 }
 
 /// The mirror, when one is needed; an image built without one is refused
