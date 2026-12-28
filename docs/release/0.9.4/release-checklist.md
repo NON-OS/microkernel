@@ -88,7 +88,8 @@ checks it. Every step below runs at that commit, from
 | [ ] | sbom | SC-3 | check | `python3 -m nonos_sbom.image --artifacts <nix build .#standard> --image <sealed nonos.img>`, through the procedure with `--artifacts` |
 | [ ] | rebuilt | SC-4 | image host | a second machine runs `nix build .#<profile>` at this commit; its `nonos-build.json` goes back with `--rebuilt` and the machine with `--rebuilder` |
 | [ ] | run | REL-6 | image host | the recorded run of the sealed image, booted, with its log and the image sha256 |
-| [ ] | assets | REL-5 | image host | download the assets the workflow published; `python3 nonos-ci/release_verify.py <their directory>`, through `--assets` |
+| [ ] | image upload | REL-5 | **owner** | from `target/release/<profile>`, `gh release upload v0.9.4 nonos.img nonos.iso IMAGE-SHA256SUMS IMAGE-BLAKE3SUMS` once the release workflow has published the release; the procedure does not run this one |
+| [ ] | assets | REL-5 | image host | download every asset of the release, the image and its sums with them; `python3 nonos-ci/release_verify.py <their directory>`, through `--assets` |
 | [ ] | bundle | REL-4 | check | the table, the notes and the sums of this run, written to its `bundle/` |
 | [ ] | publish | REL-4, REL-5 | **owner** | make public the signed images, the sums, the notes and the bundle |
 
