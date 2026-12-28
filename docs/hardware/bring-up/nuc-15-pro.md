@@ -27,7 +27,7 @@ Arrow Lake-H (Core Ultra 200H), Intel I226-V or I226-LM 2.5 GbE, Intel Wi-Fi 7 B
 - No `[EXIT] driver.igc_0` line anywhere; no line holds a MAC address.
 - `vmd.txt`, with VMD on: `[VMD] 7d0b ...: RST/VMD is on; bringing up the drives behind it` ([`src/drivers/pci/vmd/report.rs:33`](../../../src/drivers/pci/vmd/report.rs#L33 "str")) and a function of class 010802; with it off, `[VMD] no Intel VMD on segment 0` ([`src/drivers/pci/vmd/ensure.rs:37`](../../../src/drivers/pci/vmd/ensure.rs#L37 "Line")). Either way the installer lists the NVMe disk, or says to switch the storage mode.
 - `wifi.txt`: a scan list, a join and a lease, or a line naming 8086:7740 and why it is not run.
-- `audio.txt`: `[DRIVER-HDA] capsule spawned` ([`src/userspace/init/spawn_plan/drivers_storage.rs:58`](../../../src/userspace/init/spawn_plan/drivers_storage.rs#L58 "DRIVER-HDA")) and the codec found; a sound heard.
+- `audio.txt`: `[DRIVER-HDA] capsule spawned` ([`src/userspace/init/spawn_plan/drivers_storage.rs:66`](../../../src/userspace/init/spawn_plan/drivers_storage.rs#L66 "DRIVER-HDA")) and the codec found; a sound heard.
 - `usb.txt`: the xHCI driver bound both the PCH and the TCSS controllers; the stick lists in Files.
 
 [nuc15]: https://www.asus.com/displays-desktops/nucs/nuc-mini-pcs/asus-nuc-15-pro/techspec/

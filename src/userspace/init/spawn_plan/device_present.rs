@@ -26,6 +26,7 @@
 // Each driver whose spawn asks it first; one missing breaks its lone profile.
 #![cfg(any(
     feature = "nonos-capsule-driver-ahci",
+    feature = "nonos-capsule-driver-hda",
     feature = "nonos-capsule-driver-nvme",
     feature = "nonos-capsule-driver-sdhci",
     feature = "nonos-capsule-driver-ufs",
