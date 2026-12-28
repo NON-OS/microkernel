@@ -1,0 +1,57 @@
+[
+ {
+  "name": "memory-short-no-shot",
+  "file": "userland/capsule_acpi/test/memory-short-refused.steps",
+  "old": "shot:memory-short\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_memory_short"
+  ]
+ },
+ {
+  "name": "memory-short-shot-after-fatal",
+  "file": "userland/capsule_acpi/test/memory-short-refused.steps",
+  "old": "shot:memory-short\nlogged:[FATAL] too little memory:60\n",
+  "new": "logged:[FATAL] too little memory:60\nshot:memory-short\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_memory_short"
+  ]
+ },
+ {
+  "name": "memory-short-no-reason-wait",
+  "file": "userland/capsule_acpi/test/memory-short-refused.steps",
+  "old": "logged:Too little memory: :300\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_memory_short"
+  ]
+ },
+ {
+  "name": "memory-short-reset-before-screen",
+  "file": "nonos-bootloader/src/entry/room.rs",
+  "old": "    show_error_screen(reason.as_bytes());\n    fatal_reset(st, \"too little memory\");",
+  "new": "    fatal_reset(st, \"too little memory\");\n    show_error_screen(reason.as_bytes());",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_memory_short"
+  ]
+ },
+ {
+  "name": "memory-short-at-need-not-least",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "id = \"desktop-open-close-one-core-no-gpu\"\nsteps = \"userland/desktop_proofs/boot/open-close.steps\"\nmachine = [\"--smp\", \"1\", \"--mem\", \"least\",",
+  "new": "id = \"desktop-open-close-one-core-no-gpu\"\nsteps = \"userland/desktop_proofs/boot/open-close.steps\"\nmachine = [\"--smp\", \"1\", \"--mem\", \"4096M\",",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_memory_short"
+  ]
+ }
+]
