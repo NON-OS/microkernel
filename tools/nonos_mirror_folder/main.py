@@ -80,6 +80,10 @@ def main(argv=None) -> int:
     ap.add_argument("--source-cache", type=Path,
                     help="a source cache builds filled (NONOS_SRC_CACHE): its files go to OUT/sources")
     a = ap.parse_args(argv)
+    # Absolute before any use: an image is built with tools/ as its working
+    # directory (make.py), where a relative cache named a folder in the tree.
+    a.out = a.out.resolve()
+    a.cache = a.cache.resolve() if a.cache else None
     linux = a.out / "linux"
     linux.mkdir(parents=True, exist_ok=True)
     # A replaced file is not made here, so a build of `--only` packages asks for today's alone.

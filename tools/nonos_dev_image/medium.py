@@ -26,17 +26,17 @@ TREE = "target/dev/medium-linux"
 BUNDLE = "linux"
 
 
-def wanted(root):
-    """The image and chunk list File of each listing, from the pins of the tree."""
+def wanted(root, listings=LISTINGS):
+    """The image and chunk list File of each of `listings`, from the pins of the tree."""
     sys.path.insert(0, str(Path(root) / "tools"))
     from nonos_mirror_folder import pins
-    return [f for f in pins.pinned(Path(root)) if f.package in LISTINGS and f.kind in ("image", "chunks")]
+    return [f for f in pins.pinned(Path(root)) if f.package in listings and f.kind in ("image", "chunks")]
 
 
-def problems(root, folder=FOLDER):
-    """[(File, why)] for each file of the listings that is not its pin in `folder`."""
+def problems(root, folder=FOLDER, listings=LISTINGS):
+    """[(File, why)] for each file of `listings` that is not its pin in `folder`."""
     from nonos_mirror_folder.main import checked
-    return checked(Path(root) / folder / "linux", wanted(root))
+    return checked(Path(root) / folder / "linux", wanted(root, listings))
 
 
 def command(folder=FOLDER, packages=LISTINGS):
@@ -44,27 +44,32 @@ def command(folder=FOLDER, packages=LISTINGS):
     return "tools/nonos-mirror-folder --out " + folder + "".join(f" --only {p}" for p in sorted(packages))
 
 
-def lines(root, folder=FOLDER):
+# What a person reads after the files a full image lacks.
+WHAT = "the languages of the Terminal ship on the stick"
+WITHOUT = "or build without them: tools/nonos-full --without-languages"
+
+
+def lines(root, folder=FOLDER, listings=LISTINGS, what=WHAT, without=WITHOUT):
     """What a person reads when the folder lacks a file: each file and why,
-    then the command that makes them; [] when every file holds its pin."""
-    bad = problems(root, folder)
+    then the command that makes them and `without`; [] when every file holds
+    its pin."""
+    bad = problems(root, folder, listings)
     if not bad:
         return []
     out = [f"{f.package}: {folder}/linux/{f.name}: {why}" for f, why in bad]
-    out.append("the languages of the Terminal ship on the stick; make them with: "
-               + command(folder, {f.package for f, _ in bad}))
-    out.append("or build without them: tools/nonos-full --without-languages")
+    out.append(f"{what}; make them with: " + command(folder, {f.package for f, _ in bad}))
+    out.append(without)
     return out
 
 
-def lay(root, folder=FOLDER, tree=TREE):
-    """The tree of the bundle: a link to each file of the listings, made new.
+def lay(root, folder=FOLDER, tree=TREE, listings=LISTINGS):
+    """The tree of the bundle: a link to each file of `listings`, made new.
     The caller has held the folder to its pins (problems)."""
     root = Path(root)
     at = root / tree
     shutil.rmtree(at, ignore_errors=True)
     at.mkdir(parents=True)
-    for f in wanted(root):
+    for f in wanted(root, listings):
         src = root / folder / "linux" / f.name
         try:
             os.link(src, at / f.name)

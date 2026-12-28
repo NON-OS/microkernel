@@ -8,6 +8,9 @@
                                       tools/nonos-dev-image, then stamp it
     tools/nonos-test-image --print    the tools/nonos-dev-image command, and build nothing
     tools/nonos-test-image --set S    build it for the rows of one half only: desktop or runners
+    tools/nonos-test-image --medium-command
+                                      the tools/nonos-mirror-folder command that makes the app
+                                      images the rows install from the stick, or nothing
 
 What it holds and why: tools/nonos_test_image/__init__.py. The stamp,
 target/dev/test-image.json, names the image by sha256; tools/nonos-drive-rows
@@ -24,6 +27,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_test_image import sizes  # noqa: E402
 from nonos_test_image.rows import RegistryError, load, unlisted  # noqa: E402
+from nonos_dev_image import medium  # noqa: E402
+
+# What a person reads after the app images the folder lacks.
+MEDIUM_WHAT = "rows install these app images from the stick"
+MEDIUM_WITHOUT = "they are made once and kept: the folder is target/mirror, as tools/nonos-full reads it"
 
 
 def main(argv=None):
@@ -31,6 +39,8 @@ def main(argv=None):
     ap.add_argument("--print", action="store_true", help="print the build command and build nothing")
     ap.add_argument("--set", choices=ti.SETS, default="all",
                     help="the rows the image is for: all, desktop, or runners (those of an upstream toolchain)")
+    ap.add_argument("--medium-command", action="store_true",
+                    help="print the command that makes the app images the rows install from the stick")
     a = ap.parse_args(argv)
     try:
         rows, skipped = load(ROOT, (ROOT / ti.REGISTRY).read_text())
@@ -42,6 +52,11 @@ def main(argv=None):
         print(f"nonos-test-image: {missing[0]} is neither a row nor left out in {ti.REGISTRY}", file=sys.stderr)
         return 1
     rows = ti.pick(ROOT, rows, a.set)
+    wanted = ti.images(rows)
+    if a.medium_command:
+        if wanted:
+            print(medium.command(medium.FOLDER, wanted))
+        return 0
     cmd = [sys.executable, str(ROOT / "tools/nonos-dev-image")] + ti.build_args(rows)
     if a.print:
         print(" ".join(["tools/nonos-dev-image"] + ti.build_args(rows)))
@@ -57,6 +72,16 @@ def main(argv=None):
         print(f"nonos-test-image: {line}", file=sys.stderr if failed else sys.stdout, flush=True)
     if failed:
         return 1
+    # The app images a row installs from the stick, each held to its pin
+    # before hours of building, laid as the bundle the stick carries.
+    if wanted:
+        lacking = medium.lines(ROOT, listings=wanted, what=MEDIUM_WHAT, without=MEDIUM_WITHOUT)
+        for line in lacking:
+            print(f"nonos-test-image: {line}", file=sys.stderr)
+        if lacking:
+            return 1
+        medium.lay(ROOT, tree=ti.MEDIUM_TREE, listings=wanted)
+        print(f"nonos-test-image: on the stick at /toolchains/linux: {', '.join(wanted)}", flush=True)
     if subprocess.run(cmd, cwd=ROOT).returncode:
         print("nonos-test-image: tools/nonos-dev-image failed; no stamp written", file=sys.stderr)
         return 1

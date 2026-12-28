@@ -471,6 +471,17 @@ id = "battery-none"
 steps = "userland/capsule_acpi/test/battery-none.steps"
 pass = ["line:[LOG] [ACPI] power battery=no"]
 
+[[row]]
+# Telegram Desktop installed from the app image the stick carries, by the
+# market's install, then opened from the Marketplace in its own window,
+# which it names, a line without the name (userland/capsule_linux/test/telegram-start.steps).
+id = "telegram-start"
+steps = "userland/capsule_linux/test/telegram-start.steps"
+pass = ["line:[LINUX] image: all 40 chunks already here: nothing fetched", "line:[LINUX] installed",
+        "line:[LINUX] the program named its window",
+        "none:[LINUX] install failed", "none:did not read:", "none:panicked at"]
+alone = true
+
 # Extended attributes in the Linux personality: setxattr refuses both
 # flags at once, and a renamed directory keeps the attributes under it.
 # Its exit codes are on serial; what python3 prints is on xattr-both-flags.png

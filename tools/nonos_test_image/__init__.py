@@ -14,6 +14,12 @@ image's sha256, what it was built with, and the least memory its kernel
 boots in (nonos_dev_image/kernel_fit.py). tools/nonos-drive-rows runs only
 on an image whose sha256 the stamp names.
 
+A row that installs an app image from the stick names it on a `# Medium:`
+line of its steps file; the image then carries each such image and its
+chunk list at /toolchains/linux, as a full image carries the languages
+(nonos_dev_image/medium.py), from the folder tools/nonos-mirror-folder
+makes, each held to its pin before the build.
+
 Before any build, tools/nonos-test-image judges the store's loaded bound
 from the sizes the build machine measured (sizes.py, store-sizes.txt) and
 says how much room is left. The packs of java-test and r-test are not in
@@ -83,6 +89,17 @@ def drive_needed(rows):
     return any(r.drive for r in rows)
 
 
+# Where the app images the rows install from the stick are laid, as the
+# bundle `linux` of NONOS-TOOLS (tools/nonos_dev_image/medium.py), from the
+# folder tools/nonos-mirror-folder makes.
+MEDIUM_TREE = "target/dev/test-medium-linux"
+
+
+def images(rows):
+    """The app images the rows install from the stick, sorted, each once."""
+    return sorted(set().union(*(r.images for r in rows)))
+
+
 def build_args(rows):
     """The arguments of tools/nonos-dev-image that build the test image."""
     args = ["--profile", PROFILE, "--tide"]
@@ -90,6 +107,8 @@ def build_args(rows):
         args.append("--rust-drive")
     for f in features(rows):
         args += ["--with-feature", f]
+    if images(rows):
+        args += ["--toolchain", f"linux={MEDIUM_TREE}"]
     return args
 
 

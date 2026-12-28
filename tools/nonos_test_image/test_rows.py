@@ -123,6 +123,18 @@ class Load(unittest.TestCase):
         rows, _ = load(d, reg)
         self.assertEqual(rows[0].features, ("nonos-capsule-lua-test",))
 
+    def test_a_medium_line_names_the_images_a_row_installs_from_the_stick(self):
+        head = "# Medium: telegram-desktop\n#  Medium:  gcc telegram-desktop\n"
+        files = dict(FILES, **{"u/a.steps": head + "\n".join(PRELUDE + ["type:a"])})
+        d, reg = tree(files, REG)
+        rows, _ = load(d, reg)
+        self.assertEqual((rows[0].images, rows[1].images), (("gcc", "telegram-desktop"), ()))
+        self.assertEqual(ti.images(rows), ["gcc", "telegram-desktop"])
+
+    def test_a_medium_line_naming_no_package_is_refused(self):
+        files = dict(FILES, **{"u/a.steps": "# Medium: Telegram/../x\n" + "\n".join(PRELUDE + ["type:a"])})
+        self.bad(REG, "on its Medium line, which is no package name", files)
+
     def bad(self, reg, said, files=FILES):
         d, _ = tree(files, reg)
         with self.assertRaisesRegex(RegistryError, said):
@@ -575,6 +587,12 @@ class Stamp(unittest.TestCase):
         (self.d / ti.IMAGE).write_bytes(b"img")
         with self.assertRaisesRegex(ti.StampError, "no kernel to measure"):
             ti.stamp(self.d, self.rows, "c")
+
+    def test_an_image_for_a_row_of_the_medium_lays_the_bundle(self):
+        rows = [Row("a", "a.steps", (), ("x",), ("y",), (), False, images=("telegram-desktop",))]
+        args = ti.build_args(rows)
+        self.assertEqual(args[args.index("--toolchain") + 1], f"linux={ti.MEDIUM_TREE}")
+        self.assertNotIn("--toolchain", ti.build_args([Row("a", "a.steps", (), ("x",), ("y",), (), False)]))
 
     def test_an_image_with_no_drive_needs_none(self):
         rows = [Row("a", "a.steps", (), ("x",), ("y",), (), False)]

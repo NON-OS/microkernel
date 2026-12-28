@@ -30,6 +30,10 @@ pub mod start_say {
         /// The first window's time on the boot clock; the host keeps none.
         pub(crate) fn window() {}
     }
+
+    /// A line narrating a run (the first name a window is given), which
+    /// the host has no log for.
+    pub(crate) fn routine(_line: &[u8]) {}
 }
 
 /// net/'s side the server calls. The host serves no listener, so the input

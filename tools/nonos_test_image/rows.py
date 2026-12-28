@@ -62,6 +62,11 @@ AUTO_LOCK_OFF = ("type:run settings", "key:ret", "until:Settings: first frame at
 # that finds the lock screen up says so (walk.ready).
 LEAVE_SETTINGS = ("key:esc", "wait:10")
 FEATURE = re.compile(r"\bnonos-capsule-[a-z0-9-]+")
+# The app images a row installs from the stick, named in its steps file's
+# header: `# Medium: telegram-desktop`, each a listing of
+# nonos-data/market/images that the image lays at /toolchains/linux.
+MEDIUM_LINE = re.compile(r"^#\s*Medium:(.*)$", re.M)
+PACKAGE = re.compile(r"[a-z0-9][a-z0-9._+-]{0,63}\Z")
 ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
 GLOBS = ("userland/**/*.steps",)
 # What the walk itself chooses for every boot (nonos_test_image.BOOT): the
@@ -141,6 +146,7 @@ class Row:
     judge: tuple = ()
     alone: bool = False
     kept: str = ""
+    images: tuple = ()
 
 
 @dataclass
@@ -160,6 +166,11 @@ def lines(text):
 
 def header(text):
     return "\n".join(l for l in text.splitlines() if l.strip().startswith("#"))
+
+
+def medium_images(head):
+    """The packages the Medium lines of a header name, sorted, each once."""
+    return tuple(sorted({w for m in MEDIUM_LINE.findall(head) for w in m.split()}))
 
 
 def scoped(step):
@@ -242,8 +253,13 @@ def load(root, text):
         if opened:
             raise RegistryError(f"row {rid}: {steps} leaves {', '.join(opened)} open in a boot it shares")
         head = header(body_text)
+        images = medium_images(head)
+        bad = [p for p in images if not PACKAGE.match(p)]
+        if bad:
+            raise RegistryError(f"row {rid}: {steps} names {bad[0]!r} on its Medium line, which is no package name")
         rows.append(Row(rid, steps, tuple(machine), prelude, body,
-                        tuple(sorted(set(FEATURE.findall(head)))), "--rust-drive" in head, tuple(judge), alone, kept))
+                        tuple(sorted(set(FEATURE.findall(head)))), "--rust-drive" in head, tuple(judge), alone, kept,
+                        images))
     for n, entry in enumerate(reg.get("skip", []), 1):
         if not isinstance(entry, dict) or not isinstance(entry.get("steps"), str) \
                 or not isinstance(entry.get("why"), str) or not entry["why"].strip():
