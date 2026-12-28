@@ -29,7 +29,7 @@ EXTRA = "-device virtio-vga -device qemu-xhci,id=xhci -device virtio-rng-pci"
 
 
 def argv(cell):
-    paths = SimpleNamespace(qemu="qemu", esp={"up": "esp", "smp": "esp", "eth": "esp"}, ovmf="ovmf",
+    paths = SimpleNamespace(qemu="qemu", esp={"up": "esp", "smp": "esp", "eth": "esp", "usb": "esp"}, ovmf="ovmf",
                             extra=EXTRA)
     return command(cell, paths, "kvm", "serial.log", "blk.img", "vars.fd")
 

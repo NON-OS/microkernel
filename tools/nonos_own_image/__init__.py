@@ -69,14 +69,16 @@ def with_smp(features, smp):
 
 
 # Features of Cargo.toml no kernel for NONOS builds with, and why.
-HOST_ONLY = {"std": "builds the kernel for the tests of the host, not for NONOS (Cargo.toml)"}
+HOST_ONLY = {"std": "builds the kernel for the tests of the host, not for NONOS (Cargo.toml)",
+             "nonos-matrix-usb-probe": "is a boot-matrix probe; only the matrix USB kernel builds it "
+                                       "(mk/40-boot-verify.mk)"}
 NOT_IN_IMAGE = re.compile(r"^CAPSULE_NOT_IN_IMAGE\s*:=\s*1\s*$", re.M)
 FEATURE = re.compile(r"^CAPSULE_FEATURE\s*:=\s*(\S+)\s*$", re.M)
 
 
 def outside(root, features):
     """The features a kernel for NONOS cannot be built with though no guard
-    says so: one for the host alone, and one whose capsule its Capsule.mk
+    says so: one for the host or the boot matrix alone, and one whose capsule its Capsule.mk
     keeps out of every image, so nothing builds what the kernel would embed."""
     kept_out = {}
     for mk in sorted(Path(root, "userland").glob("*/Capsule.mk")):

@@ -27,7 +27,7 @@ for the boot census of the kernel and must find it green (census.py).
 
 import re
 
-from . import census, devices, iommu, power, virtio
+from . import census, devices, iommu, power, usb, virtio
 
 STORE_SERVING = "[VFS] serving, store status "
 DESKTOP = ("[COMPOSITOR] capsule spawned", "[WM] capsule spawned", "[desktop_shell]", "[compositor]")
@@ -38,8 +38,6 @@ SMP_PROOF = re.compile(r"\[SMP-PROOF\] cpu_count=(\d+) (PASS|UP)")
 STORE_STATUS = re.compile(r"\[VFS\] serving, store status ([0-9a-f]{2})")
 CPU_PROT = re.compile(r"\[CPU-PROT\] smep=(\d) smap=(\d) umip=(\d) nx=(\d) wp=(\d)")
 PROTECTED = {"smep": 0, "smap": 1, "nx": 3, "wp": 4}
-USB_STORE = "[BLOCK] NONOS disk on USB mass storage (driver.usb_msc0)"
-USB_BOUND = re.compile(r"\[USB-MSC\] port \d+: bound, \d+ blocks of (\d+) bytes")
 # Every guard under a kernel stack armed, or a stack overflows into the next.
 GUARDS = re.compile(r"\[STACK-GUARD\] bsp armed (\d+)/(\d+)")
 
@@ -79,12 +77,5 @@ def judge(cell, text, reached, ending):
     bad += virtio.verdict(cell, text) + devices.verdict(cell, text)
     bad += power.verdict(cell, text) if reached else []
     bad += census.verdict(text) if reached else []
-    if cell.usb_block:
-        bound = USB_BOUND.search(text)
-        if not bound:
-            bad.append("driver.usb_msc0 never bound the stick")
-        elif int(bound.group(1)) != cell.usb_block:
-            bad.append(f"stick bound with {bound.group(1)}-byte blocks, {cell.usb_block} given")
-        if USB_STORE not in text:
-            bad.append("the block layer did not settle on the USB stick")
+    bad += usb.verdict(cell, text)
     return bad

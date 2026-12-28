@@ -112,6 +112,11 @@ mod wait_since_tests;
 // Who the block clients serve: a driver, the store's holder, or the data
 // volume's own I/O.
 #[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/probe_rule.rs"]
+mod probe_rule;
+#[cfg(test)]
+mod probe_tests;
+#[cfg(test)]
 mod verdict_tests;
 #[cfg(test)]
 mod volume_gate_glue;

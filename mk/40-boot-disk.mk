@@ -1,7 +1,7 @@
 # Booting under QEMU, the disk and its lanes: the kernel and ESP built in
 # order for a boot, the opt-in device lanes, and the store of the QEMU disk.
 
-.PHONY: nonos-mk-boot-matrix nonos-mk-boot-matrix-esp-eth nonos-mk-boot-matrix-esp-smp nonos-mk-boot-matrix-esp-up nonos-mk-check-caps nonos-mk-debug nonos-mk-plan-a-runtime nonos-mk-run nonos-mk-run-input-probe-inject-serial-log nonos-mk-run-iommu-serial-log nonos-mk-run-nat nonos-mk-run-net nonos-mk-run-serial nonos-mk-run-serial-log nonos-mk-run-serial-log-boot nonos-mk-run-serial-log-image nonos-mk-run-serial-nat nonos-mk-run-serial-net nonos-mk-run-smp-serial-log nonos-mk-scan nonos-mk-static nonos-mk-swtpm-start nonos-mk-swtpm-stop nonos-mk-verify nonos-mk-verify-fast
+.PHONY: nonos-mk-boot-matrix nonos-mk-boot-matrix-esp-eth nonos-mk-boot-matrix-esp-smp nonos-mk-boot-matrix-esp-up nonos-mk-boot-matrix-esp-usb nonos-mk-boot-matrix-kernel-usb nonos-mk-check-caps nonos-mk-debug nonos-mk-plan-a-runtime nonos-mk-run nonos-mk-run-input-probe-inject-serial-log nonos-mk-run-iommu-serial-log nonos-mk-run-nat nonos-mk-run-net nonos-mk-run-serial nonos-mk-run-serial-log nonos-mk-run-serial-log-boot nonos-mk-run-serial-log-image nonos-mk-run-serial-nat nonos-mk-run-serial-net nonos-mk-run-smp-serial-log nonos-mk-scan nonos-mk-static nonos-mk-swtpm-start nonos-mk-swtpm-stop nonos-mk-verify nonos-mk-verify-fast
 
 # Build a kernel profile, then pack the ESP from it.
 #

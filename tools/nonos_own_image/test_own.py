@@ -90,6 +90,9 @@ class Check(unittest.TestCase):
                          ["refused: nonos-capsule-driver-gpio names a capsule no image carries "
                           "(userland/capsule_driver_gpio/Capsule.mk)"])
         self.assertEqual(self.check(BASE + ",nonos-capsule-driver-i2c-pci"), [], "a capsule an image carries")
+        self.assertEqual(self.check(BASE + ",nonos-matrix-usb-probe"),
+                         ["refused: nonos-matrix-usb-probe is a boot-matrix probe; only the matrix USB kernel "
+                          "builds it (mk/40-boot-verify.mk)"])
 
     def test_the_build_adds_nonos_smp_unless_told_not_to(self):
         self.assertEqual(own.with_smp(["a"], True), ["a", "nonos-smp"])

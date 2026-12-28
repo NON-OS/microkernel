@@ -27,7 +27,7 @@ any cell boots from it."""
 import hashlib
 from pathlib import Path
 
-POLICY = {"up": "standard-qemu", "smp": "standard-qemu", "eth": "dev-qemu"}
+POLICY = {"up": "standard-qemu", "smp": "standard-qemu", "eth": "dev-qemu", "usb": "standard-qemu"}
 LOADER = "EFI/Boot/BOOTX64.EFI"
 
 
