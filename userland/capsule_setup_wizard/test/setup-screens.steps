@@ -50,6 +50,6 @@ key:ret
 then:[SHELL] lock screen: unlocked:300
 key:esc
 wait:5
-until:[SHELL] live session: offering the installer:60
-until:[WALLPAPER] wallpaper 0 shown:120
+logged:[SHELL] live session: offering the installer:60
+logged:[WALLPAPER] wallpaper 0 shown:120
 shot:desktop

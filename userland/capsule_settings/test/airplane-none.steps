@@ -83,7 +83,7 @@ key:tab
 wait:2
 key:tab
 wait:2
-until:[SETTINGS] Power: airplane mode:30
+logged:[SETTINGS] Power: airplane mode:30
 shot:settings-airplane
 key:esc
 wait:10

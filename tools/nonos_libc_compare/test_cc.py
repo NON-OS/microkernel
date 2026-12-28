@@ -33,7 +33,7 @@ from nonos_libc_compare.suites import ROOT, SUITES
 LINUX = (ROOT / "userland/nonos_llvm/test/cc-test.expected").read_text()
 CASES = parse.report(LINUX)[1].total
 UNTIL = [l for l in (ROOT / "userland/nonos_llvm/test/cc-test.steps").read_text().splitlines()
-         if l.startswith("until:")][-1]
+         if l.startswith(("until:", "then:"))][-1]
 
 NONOS = """[serial] [cc-test] RUN 0 hello.compile
 [serial] [cc-test] PASS hello.compile

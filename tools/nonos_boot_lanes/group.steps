@@ -6,7 +6,7 @@
 # image whose profile shares a group (dev, qemu) says shared, and both come
 # up. The claim is said before the desktop, so it is read from the log.
 until:Capsules spawned:1800
-until:[SPLASH] stepped aside:900
+then:[SPLASH] stepped aside:900
 logged:[VT-D] :600
-until:e1000e: link up :600
+logged:e1000e: link up :600
 shot:setup

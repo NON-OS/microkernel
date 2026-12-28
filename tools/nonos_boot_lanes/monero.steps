@@ -2,7 +2,7 @@
 # monero over the dev relay, make a wallet, set a ring and read it back in a
 # second run of the wallet.
 until:Capsules spawned:1800
-until:[SPLASH] stepped aside:900
+then:[SPLASH] stepped aside:900
 wait:6
 key:ret
 wait:6

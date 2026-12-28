@@ -6255,7 +6255,7 @@ if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_glide nonos_drive.test_screen nonos_drive.test_burst \
     nonos_drive.test_disk_rate nonos_drive.test_key_latency nonos_drive.test_tool_runs \
     nonos_drive.test_ends nonos_drive.test_then nonos_drive.test_upto nonos_drive.test_within \
-    nonos_drive.test_rounds nonos_drive.test_awake nonos_drive.test_login_terminal \
+    nonos_drive.test_rounds nonos_drive.test_awake nonos_drive.test_login_terminal nonos_drive.test_wait_gap \
     nonos_drive.test_desktop nonos_drive.test_logged nonos_drive.test_census_order) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else

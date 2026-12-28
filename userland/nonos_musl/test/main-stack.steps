@@ -78,5 +78,5 @@ wait:5
 type:libc-test 0
 key:ret
 until:PASS nonos/main_stack:600
-until:PASS nonos/thread_stack:300
+then:PASS nonos/thread_stack:300
 shot:main-stack

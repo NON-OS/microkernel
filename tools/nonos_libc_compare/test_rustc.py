@@ -96,7 +96,7 @@ class Rustc(unittest.TestCase):
         commands = [l for l in out if l.startswith("type:rustc-test")]
         # The second run, run.links alone, follows the verdict of the first.
         self.assertEqual(commands, ["type:rustc-test 5", "type:rustc-test 9"])
-        tail = ["until:SUMMARY total:1800", "type:rustc-test 9", "key:ret", "after:SUMMARY total:1800"]
+        tail = ["then:SUMMARY total:1800", "type:rustc-test 9", "key:ret", "after:SUMMARY total:1800"]
         self.assertEqual(out[-4:], tail)
         with self.assertRaises(ValueError):
             rounds.steps(rustc, 5, 2)

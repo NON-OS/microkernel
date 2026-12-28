@@ -7,10 +7,10 @@
 # pulled once net_core polls the card (its first DHCP line), and the link
 # coming back is a second link-up line, not the one of the boot.
 until:driver.e1000: link up:1200
-until:[NET-CORE] DHCP asking for a lease:600
+then:[NET-CORE] DHCP asking for a lease:600
 link:net0:down
-until:driver.e1000: link down: the cable is out, or nothing answers at its other end:30
-until:[NET-CORE] link down, or its driver silent; no lease shown:30
+then:driver.e1000: link down: the cable is out, or nothing answers at its other end:30
+then:[NET-CORE] link down, or its driver silent; no lease shown:30
 link:net0:up
 after:driver.e1000: link up:30
-until:[NET-CORE] link back; DHCP asks for the lease again:30
+then:[NET-CORE] link back; DHCP asks for the lease again:30

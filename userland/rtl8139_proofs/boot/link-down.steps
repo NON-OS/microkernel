@@ -6,8 +6,8 @@
 # (its first DHCP line), and the link coming back is a second link-up line,
 # not the one of the boot.
 until:rtl8139: link up:1200
-until:[NET-CORE] DHCP asking for a lease:600
+then:[NET-CORE] DHCP asking for a lease:600
 link:net0:down
-until:rtl8139: link down: the cable is out, or nothing answers at its other end:30
+then:rtl8139: link down: the cable is out, or nothing answers at its other end:30
 link:net0:up
 after:rtl8139: link up:30

@@ -1,7 +1,7 @@
 # Hostile Linux guests, each of which must be refused (README.md). Setup
 # to the desktop on a fresh development image, then the Terminal.
 until:Capsules spawned:1800
-until:[SPLASH] stepped aside:900
+then:[SPLASH] stepped aside:900
 wait:6
 key:ret
 wait:6

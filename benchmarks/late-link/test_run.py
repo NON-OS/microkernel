@@ -64,7 +64,7 @@ class Machine(unittest.TestCase):
         up = lines.index("link:net0:up")
         self.assertLess(lines.index("until:name=desktop_shell:1800"), up)
         self.assertLess(lines.index("shot:waiting"), up)
-        self.assertEqual(lines[up + 1], "until:[NET-CORE] lease :300")
+        self.assertEqual(lines[up + 1], "then:[NET-CORE] lease :300")
 
 
 if __name__ == "__main__":

@@ -77,7 +77,7 @@ key:ret
 wait:900
 shot:run-01
 # A run that never printed its verdict fails here, not in the comparison.
-until:SUMMARY total:21600
+then:SUMMARY total:21600
 # Then `cc-test 13`, run.links alone in a second fresh run: the first run
 # removed its tree whole, the links in it too, so this start finds no run
 # to reclaim and serial.log holds no `[VFS] run reclaim` line (ADR 0006,

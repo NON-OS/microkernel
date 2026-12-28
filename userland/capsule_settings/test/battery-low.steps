@@ -83,7 +83,7 @@ key:tab
 wait:2
 key:tab
 wait:2
-until:[SETTINGS] Power: battery:30
+logged:[SETTINGS] Power: battery:30
 shot:settings-power-battery-low
 key:esc
 wait:10

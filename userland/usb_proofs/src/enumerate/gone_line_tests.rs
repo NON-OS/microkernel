@@ -46,7 +46,7 @@ fn the_boot_row_still_finds_its_words_and_each_line_fits() {
     let steps = include_str!("../../boot/usb-kbd-unplug.steps");
     let waited = steps
         .lines()
-        .filter_map(|l| l.strip_prefix("until:"))
+        .filter_map(|l| l.strip_prefix("then:"))
         .find(|l| l.contains("unplugged"))
         .and_then(|l| l.rsplit_once(':'))
         .map(|(text, _)| text)
