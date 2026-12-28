@@ -80,7 +80,7 @@ wait:5
 type:nox keep /docs/second
 key:ret
 then:[VFS] the drive holding the store was removed; the file was not saved:120
-until:[BLOCK] the disk the store is on stopped answering:60
+then:[BLOCK] the disk the store is on stopped answering:60
 type:nox keep /docs/second
 key:ret
 after:[VFS] the drive holding the store was removed; the file was not saved:120

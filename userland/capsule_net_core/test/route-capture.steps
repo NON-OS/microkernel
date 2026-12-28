@@ -73,9 +73,9 @@ key:esc
 wait:5
 shot:desktop
 logged:[NET-CORE] lease :600
-until:[NET-NYM] gateway bound:900
-until:[ANON] state Up:900
-until:[NTP] time sync skipped:900
+logged:[NET-NYM] gateway bound:900
+logged:[ANON] state Up:900
+logged:[NTP] time sync skipped:900
 key:ctrl+alt+t
 logged:[APP] Terminal: window open at:120
 key:esc

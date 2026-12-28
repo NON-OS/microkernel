@@ -10,4 +10,4 @@ key:4
 wait:2
 key:ret
 until:[PROFILE] Air-Gapped: not started: net.core:1800
-until:[SETUP-WIZARD] capsule spawned:1800
+then:[SETUP-WIZARD] capsule spawned:1800

@@ -14,7 +14,7 @@
 # cable or a Wi-Fi network" on the Settings Network page, and connected.png
 # shows "Connected".
 link:net0:down
-until:[SETUP-WIZARD] capsule spawned:1800
+then:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
 then:[SETUP] screen 2 of 14: time zone:300
@@ -68,8 +68,8 @@ shot:waiting
 key:esc
 wait:10
 link:net0:up
-until:[NET-CORE] lease :300
-until:[NET-NYM] gateway bound:900
+then:[NET-CORE] lease :300
+then:[NET-NYM] gateway bound:900
 type:run settings
 key:ret
 wait:20

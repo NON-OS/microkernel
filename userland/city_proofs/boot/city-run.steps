@@ -67,7 +67,7 @@ key:ret
 until:[APP] City: first frame at:180
 wait:60
 shot:city-open
-until:[CITY-HEAP] minute 5:420
+then:[CITY-HEAP] minute 5:420
 shot:city-5min
 key:z
 until:[CITY-MOTION] off:30

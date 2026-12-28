@@ -2,6 +2,6 @@
 # the tree (src/nonos_main.rs, the capsule spawner of init, the measured boot
 # of the loader), and Tide, the engine of the full set, which has no window.
 until:[NONOS] Handoff OK:900
-until:Capsules spawned:900
-until:[BOOT-ATTEST] bootloader measured and enrolled:900
-until:[TIDE] capsule spawned:900
+then:Capsules spawned:900
+then:[BOOT-ATTEST] bootloader measured and enrolled:900
+then:[TIDE] capsule spawned:900

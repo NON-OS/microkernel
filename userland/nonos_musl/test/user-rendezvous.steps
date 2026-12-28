@@ -85,5 +85,5 @@ type:USER_TIMEOUTS_LATE_MS=30 libc-test 3
 key:ret
 until:PASS nonos/user_rendezvous:600
 shot:user-rendezvous
-until:PASS nonos/user_timeouts:600
+then:PASS nonos/user_timeouts:600
 shot:user-timeouts

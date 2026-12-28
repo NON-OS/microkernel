@@ -11,7 +11,7 @@
 # one CPU stays with the services. The last wait is the window the console
 # is read for a panic in.
 until:[GOP] no framebuffer handed over:600
-until:[BLOCK] NONOS disk on :600
-until:[DISPLAY] No display found; using serial:300
-until:[NET-CORE] DHCP asking for a lease:600
+then:[BLOCK] NONOS disk on :600
+then:[DISPLAY] No display found; using serial:300
+then:[NET-CORE] DHCP asking for a lease:600
 wait:30

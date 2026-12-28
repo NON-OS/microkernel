@@ -8,7 +8,7 @@
 # constants/status.rs), never as a link up. The card is pulled once
 # net_core polls it (its first DHCP line).
 until:driver.e1000: link up:1200
-until:[NET-CORE] DHCP asking for a lease:600
+then:[NET-CORE] DHCP asking for a lease:600
 unplug:lane-nic
-until:: ejected, 1 functions:60
-until:[NET-CORE] link down, or its driver silent; no lease shown:30
+then:: ejected, 1 functions:60
+then:[NET-CORE] link down, or its driver silent; no lease shown:30
