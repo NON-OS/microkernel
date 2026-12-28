@@ -69,7 +69,7 @@ mod signal_wait;
 mod signalfd;
 mod sigreturn;
 mod sleep;
-mod spawn;
+pub(crate) mod spawn;
 mod thread;
 mod timeops;
 mod timer;

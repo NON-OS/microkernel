@@ -30,11 +30,15 @@ pub struct Launch {
     /// argv[0] when it is not `path`: the name of a link, which a multi-call
     /// program such as busybox reads to tell which of its programs to be.
     pub argv0: Option<Vec<u8>>,
+    /// The path and bytes of the program of the image the program runs
+    /// inside (`linux --in`, terminal_launch/within.rs): it starts as that
+    /// program would exec it, in its box and its home.
+    pub under: Option<(Vec<u8>, Vec<u8>)>,
 }
 
 impl Launch {
     /// A program read from the store, under its own path.
     pub fn store(path: Vec<u8>, bytes: Vec<u8>, args: Vec<Vec<u8>>) -> Self {
-        Self { path, bytes, origin: Origin::Store, args, argv0: None }
+        Self { path, bytes, origin: Origin::Store, args, argv0: None, under: None }
     }
 }

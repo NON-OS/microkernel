@@ -32,6 +32,10 @@ pub(in super::super) fn launch(program: &[u8], args: Vec<Vec<u8>>, max: u32) -> 
     if !super::super::settle::wait_settled() {
         return None;
     }
+    /* `--in IMAGE`: the program runs inside that image (within.rs). */
+    if let Some(word) = super::within::named() {
+        return super::within::launch(&word, program, args, max);
+    }
     /* A bare word an installed app image is named by runs the program the
      * image was installed as, as the store's Open does: the PATH's file of
      * that name may be a script the image gives no proof (LibreOffice's

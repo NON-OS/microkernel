@@ -19,7 +19,7 @@
 use super::say::say;
 
 const USAGE: &[u8] = b"usage: linux [--box strict|offline|learn|allow:<folder|net:host:port>,...] \
-    <program> [arguments]\n";
+    [--in <image>] <program> [arguments]\n";
 
 /// The program the words name, after a box if one is named first; None when
 /// there is none to run, with why said where the person who typed it reads it.
@@ -45,6 +45,14 @@ pub(super) fn program<'a>(parts: &mut impl Iterator<Item = &'a [u8]>) -> Option<
         }
         first = parts.next().filter(|p| !p.is_empty());
         super::selftest_panic::maybe(first);
+    }
+    // The app image the program runs inside (terminal_launch/within.rs).
+    if first == Some(b"--in".as_slice()) {
+        match parts.next().filter(|w| !w.is_empty()) {
+            Some(word) => super::terminal_launch::within::name(word),
+            None => first = None,
+        }
+        first = first.and_then(|_| parts.next().filter(|p| !p.is_empty()));
     }
     if first.is_none() {
         say(USAGE);

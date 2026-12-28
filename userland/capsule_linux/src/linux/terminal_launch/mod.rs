@@ -23,5 +23,6 @@ mod find;
 mod installed;
 mod launch;
 mod unread;
+pub(super) mod within;
 
 pub(super) use launch::launch;

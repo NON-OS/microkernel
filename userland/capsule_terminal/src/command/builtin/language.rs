@@ -6,7 +6,7 @@
 //! program of a toolchain listing run by the Linux personality: `cc`, `gcc`
 //! and `make` of the gcc image, `clang` of clang23, `cargo` and `rustc` of
 //! rust, `go`, `node`, `npm` and `npx` of nodejs, `python` and `python3` of
-//! python3. A word whose listing is installed runs as `linux PROGRAM ARGS`;
+//! python3. A word whose listing is installed runs as `linux --in IMAGE PROGRAM ARGS`;
 //! one whose listing is not starts the market's install of it, which takes
 //! the image from this machine's install medium first, says so in a line,
 //! and runs the typed line by itself once the install says installed, if
@@ -35,12 +35,24 @@ pub fn of(word: &[u8]) -> Option<(&'static [u8], &'static [u8])> {
     WORDS.iter().find(|(w, _, _)| *w == word).map(|(_, l, p)| (*l, *p))
 }
 
-/// The words the personality is given: `linux`, the program, then what the
-/// person typed after the word.
-pub fn argv<'a>(program: &'a [u8], rest: &[&'a [u8]]) -> alloc::vec::Vec<&'a [u8]> {
-    let mut out = alloc::vec::Vec::with_capacity(rest.len() + 2);
-    out.push(&b"linux"[..]);
-    out.push(program);
+/// The image word of a listing: `gcc` of `linux.nonos-image-gcc`, as
+/// `linux --in` names an image.
+pub fn image(listing: &[u8]) -> &[u8] {
+    listing.strip_prefix(b"linux.nonos-image-").unwrap_or(listing)
+}
+
+/// The words the personality is given: `linux --in IMAGE`, the program,
+/// then what the person typed after the word. The program runs inside its
+/// image, in the listing's box and home, with the programs the image keeps
+/// (capsule_linux terminal_launch/within.rs); named on its own, `make` and
+/// `npm` were looked for alone and ran in no image.
+pub fn argv<'a>(
+    listing: &'a [u8],
+    program: &'a [u8],
+    rest: &[&'a [u8]],
+) -> alloc::vec::Vec<&'a [u8]> {
+    let mut out = alloc::vec::Vec::with_capacity(rest.len() + 4);
+    out.extend_from_slice(&[&b"linux"[..], b"--in", image(listing), program]);
     out.extend_from_slice(rest);
     out
 }
