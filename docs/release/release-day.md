@@ -127,6 +127,15 @@ only by the builds the [darkfi page](../using/darkfi.md#where-this-comes-from) l
 that resolves a Debian closure remakes its pinned content only while Kali's index gives the same
 closure. The release signer brings those contents in the cache, from the machine that pinned them.
 
+The toolchain bundles of the tools partition are the ones `nonos-data/toolchains/records.bin`
+names, and the seal packs each from the tree given with `--toolchain NAME=TREE` and stops when
+the records name a bundle not given or the packed bundles make other records
+([`toolchains.py`](../../tools/nonos_seal/toolchains.py "give each with --toolchain")). While the
+file is empty the image ships no bundle and the seal takes no `--toolchain`. A release that ships
+the app images of `make full` commits their records first and seals with
+`--toolchain linux=target/medium-linux`, as
+[the toolchain records](../../nonos-data/toolchains/README.md#the-app-images-of-make-full) show.
+
 ## What the dry run does not judge
 
 - It signs a stand-in file, not the kernel the flake builds; the kernel, the loader and the
