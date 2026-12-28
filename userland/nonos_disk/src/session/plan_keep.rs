@@ -40,10 +40,20 @@ impl<'a> Plan<'a> {
     ) -> Result<Plan<'a>, WriteError> {
         let layout = installed.layout;
         let too_small = WriteError::Volume(PlanError::TooSmall.into());
-        let (geometry, placed) = volume_for(&layout.esp, image).ok_or(too_small)?;
+        // The boot partition keeps its extent: a package it would not hold
+        // is left out, as on a fresh disk.
+        let fitted = match volume_for(&layout.esp, image) {
+            Some(v) => Some((*image, v)),
+            None if !image.firmware.is_empty() => {
+                let bare = image.without_firmware();
+                volume_for(&layout.esp, &bare).map(|v| (bare, v))
+            }
+            None => None,
+        };
+        let (image, (geometry, placed)) = fitted.ok_or(too_small)?;
         let fresh = Ids::from_entropy(&entropy);
         let ids = Ids { disk: installed.disk, partitions: installed.partitions, ..fresh };
-        Ok(Plan { layout, geometry, placed, image: *image, store, ids, keep: true })
+        Ok(Plan { layout, geometry, placed, image, store, ids, keep: true })
     }
 
     /// Confirm the prepared disk and its data readiness before any update write.

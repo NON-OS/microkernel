@@ -20,7 +20,8 @@
 //! succeeds is the whole install.
 
 use super::ids::{Ids, ENTROPY_BYTES};
-use crate::fat32::{check_volume, place_with, plan as plan_geometry, Geometry, Placed};
+use crate::fat32::WriteVolumeError;
+use crate::fat32::{check_volume, place_with, plan as plan_geometry, Geometry, Placed, PlanError};
 use crate::image::NonosImage;
 use crate::layout::{Layout, TOOLS_SECTORS};
 use crate::sink::SECTOR_SIZE;
@@ -66,6 +67,9 @@ impl<'a> Plan<'a> {
         Self::laid(total_sectors, image, store, entropy, TOOLS_SECTORS)
     }
 
+    /// The firmware package is the first thing left out of a disk or a
+    /// boot partition the image would not fit; the plan holds the image it
+    /// writes.
     fn laid(
         total_sectors: u64,
         image: &NonosImage<'a>,
@@ -73,20 +77,46 @@ impl<'a> Plan<'a> {
         entropy: [u8; ENTROPY_BYTES],
         tools: u64,
     ) -> Result<Plan<'a>, WriteError> {
-        let needed = image.total_bytes().div_ceil(SECTOR_SIZE as u64) + TABLE_SLACK_SECTORS;
-        let too_small = WriteError::DiskTooSmall {
-            total_sectors,
-            needed_sectors: Layout::needed(needed, tools),
+        let (image, (layout, geometry, placed)) = match lay(total_sectors, image, tools) {
+            Err(e) if too_small(&e) && !image.firmware.is_empty() => {
+                let bare = image.without_firmware();
+                (bare, lay(total_sectors, &bare, tools)?)
+            }
+            laid => (*image, laid?),
         };
-        let layout = Layout::plan(total_sectors, needed, tools).ok_or(too_small)?;
-        let geometry =
-            plan_geometry(layout.esp.sectors).map_err(|e| WriteError::Volume(e.into()))?;
-        let placed = place_with(&image.tree(), geometry.cluster_bytes());
-        if placed.data_clusters_needed > geometry.data_clusters {
-            return Err(WriteError::Volume(crate::fat32::PlanError::TooSmall.into()));
-        }
-        check_volume(&placed)?;
         let ids = Ids::from_entropy(&entropy).for_layout(&layout);
-        Ok(Plan { layout, geometry, placed, image: *image, store, ids, keep: false })
+        Ok(Plan { layout, geometry, placed, image, store, ids, keep: false })
     }
+
+    /// Whether the boot partition this plan writes holds a firmware package.
+    pub fn carries_firmware(&self) -> bool {
+        !self.image.firmware.is_empty()
+    }
+}
+
+fn lay<'a>(
+    total_sectors: u64,
+    image: &NonosImage<'a>,
+    tools: u64,
+) -> Result<(Layout, Geometry, Placed<'a>), WriteError> {
+    let needed = image.total_bytes().div_ceil(SECTOR_SIZE as u64) + TABLE_SLACK_SECTORS;
+    let too_small =
+        WriteError::DiskTooSmall { total_sectors, needed_sectors: Layout::needed(needed, tools) };
+    let layout = Layout::plan(total_sectors, needed, tools).ok_or(too_small)?;
+    let geometry = plan_geometry(layout.esp.sectors).map_err(|e| WriteError::Volume(e.into()))?;
+    let placed = place_with(&image.tree(), geometry.cluster_bytes());
+    if placed.data_clusters_needed > geometry.data_clusters {
+        return Err(WriteError::Volume(PlanError::TooSmall.into()));
+    }
+    check_volume(&placed)?;
+    Ok((layout, geometry, placed))
+}
+
+/// A disk or a boot partition too small for the image.
+fn too_small(e: &WriteError) -> bool {
+    matches!(
+        e,
+        WriteError::DiskTooSmall { .. }
+            | WriteError::Volume(WriteVolumeError::Plan(PlanError::TooSmall))
+    )
 }
