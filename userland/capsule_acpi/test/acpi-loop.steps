@@ -5,6 +5,8 @@
 # evaluation budget, said in plain words (boot/load.rs); the second loads,
 # and its two devices' _INI end at the step and the time budgets
 # (boot/bringup.rs). The census is taken and setup comes up after: the boot
-# went on. No step types: the lines come at boot.
+# went on. The census is said at the latest WAIT_MS, 30 s, after init's
+# spawns (src/hardware/boot_census/when.rs), so the walk waits for it, read
+# from the start of the boot. No step types: the lines come at boot.
 until:[SETUP-WIZARD] capsule spawned:1800
-wait:10
+logged:[CENSUS] taken:120
