@@ -1,0 +1,46 @@
+[
+ {
+  "name": "route-capture-tor-up-on-nym",
+  "file": "userland/capsule_net_core/test/route-capture.steps",
+  "old": "logged:[ANON] the chosen route is not Tor: the directory waits until it is:900\n",
+  "new": "logged:[ANON] state Up:900\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_route_capture"
+  ]
+ },
+ {
+  "name": "route-capture-no-wake-wait",
+  "file": "userland/capsule_net_core/test/route-capture.steps",
+  "old": "logged:[ANON] the chosen route carries net.anon again: asking the directory:60\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_route_capture"
+  ]
+ },
+ {
+  "name": "route-capture-row-without-wait",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "        \"line:[ANON] the chosen route is not Tor: the directory waits until it is\",\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_route_capture"
+  ]
+ },
+ {
+  "name": "route-capture-tor-words-changed",
+  "file": "userland/capsule_net_anon/src/manager/route_wait.rs",
+  "old": "trace::say(b\"the chosen route is not Tor: the directory waits until it is\");",
+  "new": "trace::say(b\"the chosen route is not Tor; waiting\");",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_route_capture"
+  ]
+ }
+]

@@ -6199,7 +6199,7 @@ unset need_out
 if rows_out="$( (cd tools && python3 -m unittest -q nonos_test_image.test_rows \
     nonos_test_image.test_walk nonos_test_image.test_judge nonos_test_image.test_known_judge nonos_test_image.test_mutants \
     nonos_test_image.test_replayed nonos_test_image.test_region nonos_test_image.test_printed \
-    nonos_test_image.test_sizes nonos_test_image.test_row_group nonos_test_image.test_row_sound nonos_test_image.test_linux_proofs \
+    nonos_test_image.test_sizes nonos_test_image.test_row_group nonos_test_image.test_row_sound nonos_test_image.test_route_capture nonos_test_image.test_linux_proofs \
     nonos_test_image.test_share nonos_test_image.test_kept_install nonos_test_image.test_kept_target nonos_test_image.test_setup_wallpaper \
     nonos_test_image.test_census_wait nonos_seal.test_region) 2>&1)"; then
     note ok "every row waiting for a boot has its place in the fewest boots, and a judged result (nonos_test_image)"
