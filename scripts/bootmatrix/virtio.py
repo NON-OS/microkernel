@@ -41,6 +41,22 @@ def confine(argv):
     return out
 
 
+def legacy_only(argv):
+    """`argv` with every virtio-rng it carries dropped and the transitional
+    one added in their place. The rng driver claims one device, so beside a
+    confined rng it took that one and never asked for the transitional: the
+    transitional rng has to be the only one for its claim to be made, and
+    refused."""
+    out, i = [], 0
+    while i < len(argv):
+        if argv[i] == "-device" and i + 1 < len(argv) and argv[i + 1].split(",", 1)[0] == "virtio-rng-pci":
+            i += 2
+            continue
+        out.append(argv[i])
+        i += 1
+    return out + LEGACY_RNG
+
+
 REFUSED = "refused: virtio without ACCESS_PLATFORM under an IOMMU"
 
 

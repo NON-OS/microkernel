@@ -25,10 +25,12 @@ import shlex
 
 from . import devices, usb, virtio
 
-# The -device argument for each kind of IOMMU a cell can ask for.
+# The -device argument for each kind of IOMMU a cell can ask for: the units
+# the QEMU lanes give (tools/nonos_qemu/iommu.py UNITS), interrupt remapping
+# on in both, as the kernel turns it on and refuses an interrupt not remapped.
 IOMMU_DEVICES = {
     "intel-iommu": "intel-iommu,intremap=on,caching-mode=on",
-    "amd-iommu": "amd-iommu",
+    "amd-iommu": "amd-iommu,intremap=on,dma-remap=on",
 }
 
 
@@ -68,7 +70,9 @@ def command(cell, paths, accel, serial_log, blk_copy, vars_copy, disks=()):
                  "-device", "virtio-blk-pci,drive=vd0"]
     argv += shlex.split(paths.extra)
     if cell.iommu:
-        argv = virtio.confine(argv) + (virtio.LEGACY_RNG if cell.legacy_virtio else [])
+        argv = virtio.confine(argv)
+    if cell.legacy_virtio:
+        argv = virtio.legacy_only(argv)
     if cell.usb_block:
         argv += usb.usb_stick(argv, blk_copy, cell.usb_block)
     argv += devices.arguments(cell, disks)

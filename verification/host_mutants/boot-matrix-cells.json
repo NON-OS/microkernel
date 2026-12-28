@@ -1,0 +1,90 @@
+[
+ {
+  "name": "amd-vi-taken-as-unconfined",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "\"amd-iommu\": (\"amd-vi\", \"1\")}",
+  "new": "\"amd-iommu\": (\"amd-vi\", \"0\")}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ },
+ {
+  "name": "amd-vi-remap-unread",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "\"amd-iommu\": \"[AMD-VI] every other requester id blocked\"}",
+  "new": "\"amd-iommu\": \"[VT-D] enumerated devices blocked until claimed\"}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ },
+ {
+  "name": "amd-vi-unit-unread",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    if cell.iommu == \"amd-iommu\" and AMD_VI_UP not in text:\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ },
+ {
+  "name": "amd-cell-stops-again",
+  "file": "scripts/bootmatrix/cells.py",
+  "old": "    Cell(\"q35-amdvi-up\", \"up\", \"q35\", 1, iommu=\"amd-iommu\"),\n",
+  "new": "    Cell(\"q35-amdvi-up\", \"up\", \"q35\", 1, iommu=\"amd-iommu\", stops=True),\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ },
+ {
+  "name": "no-q35-stop-witness",
+  "file": "scripts/bootmatrix/cells.py",
+  "old": "    Cell(\"q35-noiommu-up\", \"up\", \"q35\", 1, stops=True),\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ },
+ {
+  "name": "amd-unit-without-remapping",
+  "file": "scripts/bootmatrix/qemu.py",
+  "old": "\"amd-iommu\": \"amd-iommu,intremap=on,dma-remap=on\",",
+  "new": "\"amd-iommu\": \"amd-iommu\",",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ },
+ {
+  "name": "confined-rng-kept",
+  "file": "scripts/bootmatrix/virtio.py",
+  "old": "            i += 2\n            continue\n",
+  "new": "            pass\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ },
+ {
+  "name": "legacy-cell-not-made-alone",
+  "file": "scripts/bootmatrix/qemu.py",
+  "old": "    if cell.legacy_virtio:\n        argv = virtio.legacy_only(argv)\n",
+  "new": "    if cell.legacy_virtio:\n        argv = argv + virtio.LEGACY_RNG\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_stop bootmatrix.test_virtio"
+  ]
+ }
+]
