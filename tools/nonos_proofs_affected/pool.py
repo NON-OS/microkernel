@@ -56,6 +56,26 @@ def needs_tpm(root):
     return {root / p for p in re.findall(r'"([^"]+)"', line)}
 
 
+def needs_box(root):
+    """The crates tools/nix/checks.nix runs in the box of the forge, which
+    maps the build user into namespaces of its own."""
+    checks = root / "tools/nix/checks.nix"
+    text = checks.read_text() if checks.is_file() else ""
+    line = next((l for l in text.splitlines() if l.strip().startswith("needsBox =")), "")
+    return {root / p for p in re.findall(r'"([^"]+)"', line)}
+
+
+def box_refused(run=subprocess.run):
+    """None when this machine lets an unprivileged process map itself into
+    namespaces of its own, as the forge box does, else why not."""
+    try:
+        r = run(["unshare", "--map-root-user", "--mount", "--pid", "--fork", "true"],
+                capture_output=True, text=True, timeout=30, check=False)
+    except (OSError, subprocess.SubprocessError) as e:
+        return str(e)
+    return None if r.returncode == 0 else (r.stderr.strip() or f"unshare exited {r.returncode}")
+
+
 def unlinted(root):
     """The crates the flake's clippy does not hold to -D warnings over all
     their targets (checks.nix lintNone and lintLib), by directory name."""
@@ -134,6 +154,9 @@ def build(root, crate, env, tpm, jobs, listed, log):
                              errors="replace")
     except OSError as e:
         log.write(f"cannot start {cmd[0]}: {e}\n")
+        if cmd[0] == "nix":
+            log.write(f"proofs: {as_lane(crate, root).name} runs against a software TPM, and this host has "
+                      f"neither {' nor '.join(TPM_TOOLS)} nor nix, whose dev shell carries them\n")
         return 127, [], []
     warned = messages(p.stdout, log, as_lane(crate, root).dir)
     rc = p.wait()
@@ -206,11 +229,14 @@ def order(crates, root, history):
     return sorted(crates, key=key)
 
 
-def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None):
+def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None, box=frozenset(),
+            refused=box_refused):
     """Build and test `crates`; a Result each, in the order they finished.
     `history` ({crate: {"cpu", "bytes"}}) is read and brought up to date.
     `empty(target)` may empty the target directory, and is called only
-    when no recorded binary is left to run."""
+    when no recorded binary is left to run. A crate of `box` fails with one
+    line naming what is refused when `refused()` says this machine will not
+    build the forge box, instead of a failure in each test of it."""
     target = Path(env["CARGO_TARGET_DIR"])
     slots, live, results = Slots(jobs, memory), set(), []
     built, said = queue.Queue(), threading.Lock()
@@ -218,6 +244,7 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
     count = [0]
     tmp = Path(tempfile.mkdtemp(prefix="nonos-proofs-"))
     loose = unlinted(root)
+    boxed = {}
 
     def finish(r, log):
         with said:
@@ -247,6 +274,15 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
                         f.write(f"proofs: {len(warned)} warning{'s' if len(warned) > 1 else ''} in the build, "
                                 "which the flake's clippy -D warnings refuses\n")
                         rc = 1
+                    if rc == 0 and as_lane(crate, root).dir in box:
+                        if "why" not in boxed:
+                            boxed["why"] = refused()
+                        if boxed["why"]:
+                            f.write(f"proofs: {as_lane(crate, root).name} runs programs in the forge box, which "
+                                    "maps the build user into namespaces of its own, and this machine refuses "
+                                    f"that ({boxed['why']}); on Ubuntu 24.04: sudo sysctl -w "
+                                    "kernel.apparmor_restrict_unprivileged_userns=0\n")
+                            rc = 1
                 built.put((crate, rc, runs, time.monotonic() - t, log))
         finally:
             built.put(None)

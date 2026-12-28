@@ -74,7 +74,12 @@ the repository root or to a whole top-level directory (`tools/`) at run
 time, or a path a macro assembles. The scan leaves the root and every
 top-level directory that is not a crate out of the inputs of every crate. A crate
 `tools/nix/checks.nix` runs against a software TPM (`needsTpm`) runs inside
-`nix develop` when `swtpm` is not on PATH.
+`nix develop` when `swtpm` is not on PATH. On a host with neither the TPM tools nor `nix`, such a crate fails with one
+line saying so. A crate checks.nix runs in the forge box (`needsBox`) needs
+an unprivileged process to map itself into namespaces of its own; where the
+machine refuses that (`unshare --map-root-user`), the crate fails after its
+build with one line naming the refusal and the sysctl that allows it, and
+none of its tests runs.
 `test_affected.py` plants each kind of input in a small tree; `test_pool.py`
 runs the side-by-side run over crates a stand-in cargo builds; and
 `test_mutants.py` breaks each rule of `mutants.json` in a copy and needs
