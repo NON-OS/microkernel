@@ -37,7 +37,8 @@ NAMES = ["keyboard", "time zone", "name", "host", "lock", "mode", "network", "ro
 class Machine:
     """Setup and the desktop shell as their code answers keys: each screen
     says its line as it comes up (screen_said.rs); the first Enter of the
-    lock screen asks for the passphrase again and stays (lock/mod.rs);
+    lock screen asks for the passphrase again, says so, and stays
+    (lock/mod.rs, AGAIN_LINE);
     Down moves a choice on the same screen; the last Enter ends setup and
     the shell starts locked (lock/start.rs); Enter on it unlocks."""
 
@@ -67,6 +68,7 @@ class Machine:
             self.state = "desktop"
         elif self.screen == 4 and not self.again:
             self.again = True
+            self.say("[SETUP] lock: type the passphrase again")
         elif self.screen == 13:
             self.later = ["[INIT] spawned name=desktop_shell", "[SHELL] lock screen up"]
             self.state = "locked"

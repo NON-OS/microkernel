@@ -27,6 +27,7 @@ mod filled;
 mod golden;
 mod halve;
 mod keyless;
+mod lock_line;
 mod no_wifi;
 mod picture;
 mod png;
