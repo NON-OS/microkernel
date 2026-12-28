@@ -1,0 +1,134 @@
+[
+ {
+  "name": "probe-match-said-differs",
+  "file": "src/hardware/block_device/probe_rule.rs",
+  "old": "        (true, true) => Some(MATCHES),\n",
+  "new": "        (true, true) => Some(DIFFERS),\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- block_device::probe"
+  ]
+ },
+ {
+  "name": "probe-gives-up-fast",
+  "file": "src/hardware/block_device/probe_rule.rs",
+  "old": "pub(super) const GIVE_UP_MS: u64 = 60_000;",
+  "new": "pub(super) const GIVE_UP_MS: u64 = 1_000;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- block_device::probe"
+  ]
+ },
+ {
+  "name": "probe-never-gives-up",
+  "file": "src/hardware/block_device/probe_rule.rs",
+  "old": "        (false, _) if waited_ms >= GIVE_UP_MS => Some(SILENT),\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- block_device::probe"
+  ]
+ },
+ {
+  "name": "probe-never-asked",
+  "file": "src/userspace/init/supervisor/loop_impl.rs",
+  "old": "            crate::hardware::block_device::probe::tick(crate::sys::clock::since_boot_ms());\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- block_device::probe"
+  ]
+ },
+ {
+  "name": "probe-allowed-in-release",
+  "file": "src/hardware/block_device/probe.rs",
+  "old": "#[cfg(feature = \"nonos-release\")]\ncompile_error!",
+  "new": "#[cfg(feature = \"nonos-never\")]\ncompile_error!",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- block_device::probe"
+  ]
+ },
+ {
+  "name": "make-image-takes-probe",
+  "file": "tools/nonos_own_image/__init__.py",
+  "old": "             \"nonos-matrix-usb-probe\": \"is a boot-matrix probe; only the matrix USB kernel builds it \"\n                                       \"(mk/40-boot-verify.mk)\"}",
+  "new": "}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_own_image.test_own"
+  ]
+ },
+ {
+  "name": "probe-named-anywhere",
+  "file": "scripts/check_proof_features.py",
+  "old": "        if probes and Path(path).as_posix() == MATRIX_LANE:\n",
+  "new": "        if probes:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -B scripts/check_proof_features.py --self-test && python3 -B scripts/check_proof_features.py"
+  ]
+ },
+ {
+  "name": "probe-rule-unchecked",
+  "file": "scripts/check_proof_features.py",
+  "old": "        if any(p in line for p in MATRIX_PROBES) and not (rule and line.startswith(\"\\t\")):\n",
+  "new": "        if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -B scripts/check_proof_features.py --self-test && python3 -B scripts/check_proof_features.py"
+  ]
+ },
+ {
+  "name": "probe-line-unread",
+  "file": "scripts/bootmatrix/usb.py",
+  "old": "    if MATCHES not in text:\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_usb bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "passed-over-unread",
+  "file": "scripts/bootmatrix/usb.py",
+  "old": "        if passed_over(cell.usb_block) not in text:\n",
+  "new": "        if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_usb bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "stick-on-smp-kernel",
+  "file": "scripts/bootmatrix/cells.py",
+  "old": "Cell(\"q35-usb-stick\", \"usb\", \"q35\", 4,",
+  "new": "Cell(\"q35-usb-stick\", \"smp\", \"q35\", 4,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_usb bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "kernel-without-probe",
+  "file": "mk/40-boot-verify.mk",
+  "old": "microkernel-desktop-gui$(_boot_comma)nonos-smp$(_boot_comma)nonos-matrix-usb-probe)",
+  "new": "microkernel-desktop-gui$(_boot_comma)nonos-smp)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_usb bootmatrix.test_loader"
+  ]
+ }
+]

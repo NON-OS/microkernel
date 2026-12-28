@@ -36,6 +36,8 @@ pub(crate) fn init_loop() -> ! {
             super::watch::tick(now);
             super::super::spawn_plan::spawn_late();
             crate::hardware::boot_census::tick(crate::sys::clock::since_boot_ms());
+            #[cfg(feature = "nonos-matrix-usb-probe")]
+            crate::hardware::block_device::probe::tick(crate::sys::clock::since_boot_ms());
             last_tick = now;
         }
         #[cfg(feature = "microkernel-setup-wizard")]

@@ -124,7 +124,7 @@ nonos-smp-park-proof = []
 nonos-smp-stuck-proof = []
 nonos-smp-pge-proof = []
 nonos-smp-shootdown-proof = []
-
+nonos-matrix-usb-probe = []
 # Bootstrap. `kernel` switches malloc/free to Rust `alloc`; `standalone`
 # brings in the panic handler and global allocator.
 kernel     = []

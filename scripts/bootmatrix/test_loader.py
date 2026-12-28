@@ -39,7 +39,7 @@ def esp(base, name, loader=b"loader"):
 
 class Loader(unittest.TestCase):
     def test_only_the_nic_profile_turns_the_network_on(self):
-        self.assertEqual(POLICY, {"up": "standard-qemu", "smp": "standard-qemu", "eth": "dev-qemu"})
+        self.assertEqual(POLICY, {"up": "standard-qemu", "smp": "standard-qemu", "eth": "dev-qemu", "usb": "standard-qemu"})
         vars_rs = (ROOT / "nonos-bootloader/src/boot_entry/vars.rs").read_text()
         self.assertIn('pub const EMULATION_CONSENT: bool = cfg!(feature = "dev-qemu");', vars_rs)
 

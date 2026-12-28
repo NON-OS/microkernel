@@ -193,6 +193,12 @@ class ThisTree(unittest.TestCase):
             got = [s.message for s in g.refusals(self.sites, g.closure(ROOT, base + [feature]))]
             self.assertTrue(any(words in m for m in got), (feature, got))
         self.assertEqual(g.refusals(self.sites, g.closure(ROOT, base)), [])
+        release = ["microkernel-core", "nonos-release", "nonos-matrix-usb-probe"]
+        got = [s.message for s in g.refusals(self.sites, g.closure(ROOT, release))]
+        self.assertTrue(any("is a boot-matrix probe" in m for m in got), got)
+        matrix = ["microkernel-desktop-gui", "nonos-smp", "nonos-matrix-usb-probe"]
+        got = [s.message for s in g.refusals(self.sites, g.closure(ROOT, matrix))]
+        self.assertFalse([m for m in got if "boot-matrix probe" in m], "the matrix kernel builds")
         got = g.refusals(self.sites, g.closure(ROOT, base + ["nonos-capsule-attack", "nonos-release"]))
         self.assertTrue(any("attack suite" in s.message for s in got))
         self.assertFalse(g.refusals(self.sites, g.closure(ROOT, base + ["nonos-capsule-attack"])))

@@ -54,6 +54,13 @@ PROOFS = (
     "nonos-panic-proof",
     "nonos-fault-proof",
 )
+# Boot-matrix probes: refused beside nonos-release by the kernel and by name by
+# make image (tools/nonos_own_image), defined alone, and named in one place
+# only, the kernel build of the matrix USB cells (MATRIX_RULE in MATRIX_LANE),
+# never in a profile or image.
+MATRIX_PROBES = ("nonos-matrix-usb-probe",)
+MATRIX_LANE = "mk/40-boot-verify.mk"
+MATRIX_RULE = "nonos-mk-boot-matrix-kernel-usb:"
 SEARCHED = ("nonos.toml", "tools/nix", "mk", "nonos-ci", ".github")
 SUFFIXES = {".toml", ".nix", ".mk", ".sh", ".yml", ".yaml", ".json", ".py"}
 
@@ -73,7 +80,7 @@ def cargo_features(text):
 def check_cargo(text):
     feats = cargo_features(text)
     failed = []
-    for p in PROOFS:
+    for p in PROOFS + MATRIX_PROBES:
         if p not in feats:
             failed.append(f"Cargo.toml does not define {p}")
         elif feats[p].strip():
@@ -120,9 +127,25 @@ def check_dark_lane(text):
     return failed
 
 
+def matrix_lines(text):
+    """The lines of the matrix lane naming a probe outside its one rule."""
+    out, rule = [], False
+    for line in text.split("\n"):
+        if line and not line.startswith("\t"):
+            rule = line.startswith(MATRIX_RULE)
+        if any(p in line for p in MATRIX_PROBES) and not (rule and line.startswith("\t")):
+            out.append(line.strip())
+    return out
+
+
 def check_tree(files):
     failed = []
     for path, text in files:
+        probes = [p for p in MATRIX_PROBES if p in text]
+        if probes and Path(path).as_posix() == MATRIX_LANE:
+            failed += [f"{path}: a matrix probe outside {MATRIX_RULE} {l}" for l in matrix_lines(text)]
+        elif probes:
+            failed += [f"{path} names {p}" for p in probes]
         named = [p for p in PROOFS if p in text]
         if named and Path(path).as_posix() == DARK_LANE:
             failed += [f"{path}: {why}" for why in check_dark_lane(text)]
@@ -149,7 +172,7 @@ LANE = (
 
 
 def self_test():
-    good = '[features]\nnonos-shootdown-trace = []\nnonos-smp-park-proof = []\nnonos-smp-stuck-proof = []\nnonos-smp-pge-proof = []\nnonos-smp-shootdown-proof = []\nnonos-panic-proof = []\nnonos-fault-proof = []\nnonos-smp = []\n# "nonos-smp-park-proof" in a comment is fine\nmicrokernel-x = ["nonos-smp"]\n\n[dependencies]\n'
+    good = '[features]\nnonos-shootdown-trace = []\nnonos-smp-park-proof = []\nnonos-smp-stuck-proof = []\nnonos-smp-pge-proof = []\nnonos-smp-shootdown-proof = []\nnonos-panic-proof = []\nnonos-fault-proof = []\nnonos-matrix-usb-probe = []\nnonos-smp = []\n# "nonos-smp-park-proof" in a comment is fine\nmicrokernel-x = ["nonos-smp"]\n\n[dependencies]\n'
     cases = [
         (check_cargo(good), True),
         (check_cargo(good.replace('microkernel-x = ["nonos-smp"]', 'microkernel-x = ["nonos-smp", "nonos-smp-park-proof"]')), False),
@@ -160,6 +183,14 @@ def self_test():
         (check_tree([("tools/nix/config.nix", 'features = [ "nonos-smp" "nonos-smp-stuck-proof" ];')]), False),
         (check_tree([("mk/20-build.mk", "$(_boot_comma)nonos-shootdown-trace")]), False),
         (check_tree([(DARK_LANE, LANE)]), True),
+        (check_cargo(good.replace("nonos-matrix-usb-probe = []\n", "")), False),
+        (check_cargo(good.replace('microkernel-x = ["nonos-smp"]', 'microkernel-x = ["nonos-matrix-usb-probe"]')), False),
+        (check_tree([(MATRIX_LANE, MATRIX_RULE + " x\n\t$(call k,a$(c)nonos-matrix-usb-probe)\n")]), True),
+        (check_tree([(MATRIX_LANE, "other: x\n\t$(call k,a$(c)nonos-matrix-usb-probe)\n")]), False),
+        (check_tree([(MATRIX_LANE, "PROBE := nonos-matrix-usb-probe\n" + MATRIX_RULE + "\n\t$(PROBE)\n")]), False),
+        (check_tree([("tools/nix/profiles.json", '"enabled": ["nonos-matrix-usb-probe"]')]), False),
+        (check_tree([("mk/20-build.mk", "$(_boot_comma)nonos-matrix-usb-probe")]), False),
+        (check_tree([("mk/20-build.mk", MATRIX_RULE + " x\n\t$(call k,a$(c)nonos-matrix-usb-probe)\n")]), False),
         (check_tree([(DARK_LANE, LANE.replace("check --locked", "build --locked"))]), False),
         (check_tree([(DARK_LANE, LANE.replace(" --locked", " --release --locked"))]), False),
         (check_tree([(DARK_LANE, LANE.replace("env -u NONOS_SIGNING_KEY ", ""))]), False),
@@ -191,7 +222,7 @@ def main():
     if failed:
         return 1
     print("proof-features: the boot proofs are defined, alone, and in no profile, image or lane "
-          "but the compile-only check-dark-features")
+          "but the compile-only check-dark-features; the matrix probes in the matrix USB kernel alone")
     return 0
 
 

@@ -13,7 +13,50 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""A USB mass-storage stick on the xHCI controller, for a cell's store."""
+"""A USB mass-storage stick on the xHCI controller, for a cell's store, and
+what its boot must say of it.
+
+A boot served from the loader's copy of the store never asks the disk, so
+the USB cells boot a kernel with the disk probe (src/hardware/block_device/
+probe.rs, the usb profile), whose one read makes the block layer pick the
+stick: a stick of 512-byte blocks is settled on and the sector read matches
+the loader's copy; one of other blocks is passed over by name
+(src/hardware/block_device/rows/usb_msc_fit.rs)."""
+
+import re
+
+STORE = "[BLOCK] NONOS disk on USB mass storage (driver.usb_msc0)"
+BOUND = re.compile(r"\[USB-MSC\] port \d+: bound, \d+ blocks of (\d+) bytes")
+PROBE = re.compile(r"\[DISK-PROBE\] [^\n]*")
+MATCHES = "[DISK-PROBE] a store sector read from the disk matches the loader's copy"
+
+
+def passed_over(block):
+    return f"[BLOCK] USB mass-storage device uses {block}-byte blocks; only 512 is addressed, not used"
+
+
+def verdict(cell, text):
+    """Why the stick of a USB cell was not served as its blocks call for."""
+    if not cell.usb_block:
+        return []
+    bad = []
+    bound = BOUND.search(text)
+    if not bound:
+        bad.append("driver.usb_msc0 never bound the stick")
+    elif int(bound.group(1)) != cell.usb_block:
+        bad.append(f"stick bound with {bound.group(1)}-byte blocks, {cell.usb_block} given")
+    if cell.usb_block != 512:
+        if passed_over(cell.usb_block) not in text:
+            bad.append(f"the {cell.usb_block}-byte stick was never passed over by name")
+        if STORE in text:
+            bad.append("the block layer settled on a stick it cannot address")
+        return bad
+    if STORE not in text:
+        bad.append("the block layer did not settle on the USB stick")
+    if MATCHES not in text:
+        said = PROBE.search(text)
+        bad.append(f"the disk probe said: {said.group(0)}" if said else "the disk probe never read the stick")
+    return bad
 
 
 def usb_stick(argv, path, block):

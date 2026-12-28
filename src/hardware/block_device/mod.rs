@@ -60,6 +60,10 @@ mod mirror;
 mod order;
 mod other_disk;
 mod placed;
+#[cfg(feature = "nonos-matrix-usb-probe")]
+pub mod probe;
+#[cfg(feature = "nonos-matrix-usb-probe")]
+mod probe_rule;
 mod read;
 mod refusal;
 mod rows;
