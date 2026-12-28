@@ -27,7 +27,7 @@ pub(crate) mod exec_jit;
 mod exec_load;
 mod exec_resolve;
 mod exec_rewrite;
-mod exec_shebang;
+pub(crate) mod exec_shebang;
 mod exec_threads;
 mod fork;
 mod fork_child;

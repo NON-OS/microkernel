@@ -96,7 +96,7 @@ fn language_job(state: &mut State, args: &[&[u8]], listing: &[u8], program: &[u8
         }
         return Verdict::Handled;
     }
-    let argv = language::argv(program, &args[1..]);
+    let argv = language::argv(listing, program, &args[1..]);
     match tool::prepare(state, &argv, tty::streams(false, false)) {
         Some((pid, boxed)) => {
             let stdin = StdinQueue::new(hears_end_of_input(b"linux"));

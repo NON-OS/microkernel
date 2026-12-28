@@ -26,7 +26,7 @@ extern crate alloc;
 #[path = "../../capsule_terminal/src/command/builtin/language.rs"]
 mod language;
 
-use language::{argv, dropped, installing, next, of, said, Next, Waiting, WORDS};
+use language::{argv, dropped, image, installing, next, of, said, Next, Waiting, WORDS};
 
 const IMAGES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-data/market/images");
 
@@ -68,10 +68,21 @@ fn the_words_a_person_types_reach_their_programs() {
 }
 
 #[test]
-fn the_personality_is_given_linux_the_program_and_the_rest() {
+fn the_personality_is_given_the_image_the_program_and_the_rest() {
     let rest: [&[u8]; 3] = [b"build", b"-o", b"hello"];
-    assert_eq!(argv(b"go", &rest), vec![&b"linux"[..], b"go", b"build", b"-o", b"hello"]);
-    assert_eq!(argv(b"python3", &[]), vec![&b"linux"[..], b"python3"]);
+    assert_eq!(
+        argv(b"linux.nonos-image-go", b"go", &rest),
+        vec![&b"linux"[..], b"--in", b"go", b"go", b"build", b"-o", b"hello"]
+    );
+    assert_eq!(
+        argv(b"linux.nonos-image-gcc", b"make", &[]),
+        vec![&b"linux"[..], b"--in", b"gcc", b"make"]
+    );
+    for (_, listing, program) in WORDS {
+        let words = argv(listing, program, &[]);
+        assert_eq!(words[2], image(listing), "{:?}", String::from_utf8_lossy(program));
+        assert!(!words[2].starts_with(b"linux."), "an image word, not a listing");
+    }
 }
 
 #[test]
