@@ -17,9 +17,10 @@
 """cut-release green gate and its tag (NKA-2026-019): no input is
 interpolated into a script, every page of check runs is read, a check not
 finished is not green, the jobs of this run are left out, and an existing
-tag moves only when asked, and the tag names the VERSION of the ref. The jq
-filter of the gate is run against fixture check runs, and the version step
-runs under bash on fixture VERSION files."""
+tag moves only when asked; the tag names the VERSION of the ref, and a commit
+no check ran on is not green. The jq filter of the gate is run against
+fixture check runs, and the version step and the gate run under bash with
+`gh` and `git` answered by fixtures."""
 
 import json
 import os
@@ -113,6 +114,15 @@ def main():
         if rc != want:
             fails.append('the version step gives %d for the tag %s on VERSION %r, not %d: %s'
                          % (rc, tag, version.strip(), want, out.strip()))
+    own = run('tag v0.9.4', 'in_progress', None, 'https://x' + OWN + 'job/9')
+    for runs, want in (([], 1), ([own], 1), ([own, run('build', 'completed', 'success')], 0),
+                       ([run('build', 'completed', 'failure')], 1)):
+        rc, out = ran(gate, {}, runs=runs)
+        if rc != want:
+            fails.append('the gate gives %d on %s, not %d: %s' % (rc, [r['name'] for r in runs], want, out.strip()))
+    rc, out = ran(gate, {}, runs=[own])
+    if 'no check ran' not in out:
+        fails.append('the gate does not say that no check ran: %s' % out.strip())
     for f in fails:
         print('FAIL', f)
     print('cut-release: %d failure(s)' % len(fails))
