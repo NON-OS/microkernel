@@ -4,11 +4,11 @@
   "name": "gcc",
   "version": "15.2.0-r9",
   "release_id": "nonos-image-gcc@15.2.0-r9",
-  "measurement": "e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39",
-  "package_hash": "e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39",
-  "package_url": "http://mirror.nonos.software:80/linux/e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/e2bcab634b6b45243449a520c698c4dbce2ec6e6f2dfa180ef22f4ed699fcc39.image",
-  "image_size": 63596588,
+  "measurement": "6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465",
+  "package_hash": "6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465",
+  "package_url": "http://mirror.nonos.software:80/linux/6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465.image",
+  "image_size": 63694552,
   "list_size": 544,
   "chunk": 4194304,
   "publisher_signature": "",
@@ -157,8 +157,8 @@
     {
       "name": "make",
       "codec": "xz",
-      "stored": 1796,
-      "raw": 11776
+      "stored": 99760,
+      "raw": 238592
     }
   ],
   "box": {

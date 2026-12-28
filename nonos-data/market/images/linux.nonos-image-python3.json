@@ -4,11 +4,11 @@
   "name": "python3",
   "version": "3.14.11-r0",
   "release_id": "nonos-image-python3@3.14.11-r0",
-  "measurement": "af9a34ab9b2d1f72eaebdcefd7b31e037db358e191c14ad5ae878cdb0b0db8b3",
-  "package_hash": "af9a34ab9b2d1f72eaebdcefd7b31e037db358e191c14ad5ae878cdb0b0db8b3",
-  "package_url": "http://mirror.nonos.software:80/linux/af9a34ab9b2d1f72eaebdcefd7b31e037db358e191c14ad5ae878cdb0b0db8b3.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/af9a34ab9b2d1f72eaebdcefd7b31e037db358e191c14ad5ae878cdb0b0db8b3.image",
-  "image_size": 17146847,
+  "measurement": "6665aa4acb6c9b645eed58836d88638777dedee5dc1c7f88f7a4f93c6540da2e",
+  "package_hash": "6665aa4acb6c9b645eed58836d88638777dedee5dc1c7f88f7a4f93c6540da2e",
+  "package_url": "http://mirror.nonos.software:80/linux/6665aa4acb6c9b645eed58836d88638777dedee5dc1c7f88f7a4f93c6540da2e.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/6665aa4acb6c9b645eed58836d88638777dedee5dc1c7f88f7a4f93c6540da2e.image",
+  "image_size": 17146955,
   "list_size": 192,
   "chunk": 4194304,
   "publisher_signature": "",
@@ -40,8 +40,8 @@
     {
       "name": "python3",
       "codec": "xz",
-      "stored": 6829796,
-      "raw": 25409536
+      "stored": 6829904,
+      "raw": 25411072
     },
     {
       "name": "zlib",
