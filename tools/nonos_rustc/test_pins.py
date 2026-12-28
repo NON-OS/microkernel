@@ -90,7 +90,7 @@ class Pins(unittest.TestCase):
                         found.add(m)
                         todo.append(m)
         text = (ROOT / "tools/nix/capsules.nix").read_text()
-        paths = re.search(r"rustcTest = .*?src = src.paths \[(.*?)\];", text, re.S).group(1)
+        paths = re.search(r"rustcTest = .*?src = src\.(?:paths|recipe) \[(.*?)\];", text, re.S).group(1)
         self.assertEqual(found, {"nonos_llvm", "nonos_ruby", "nonos_rust_musl", "nonos_rustc", "nonos_source_fetch"})
         for m in found:
             self.assertIn(f'"tools/{m}"', paths, m)
