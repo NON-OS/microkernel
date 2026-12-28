@@ -74,7 +74,7 @@ fn a_volume_is_opened_only_when_not_opened_before() {
 #[test]
 fn every_file_search_goes_through_the_kept_roots() {
     let load = code(&read("loader/file/load.rs"));
-    for name in ["load_file_from_esp", "file_exists"] {
+    for name in ["find_and_read", "file_exists"] {
         let b = body(&load, name);
         assert!(b.contains("first_root(bs,"), "{name} opens its own volumes:\n{b}");
         assert!(!b.contains("open_volume"), "{name} opens a volume:\n{b}");
