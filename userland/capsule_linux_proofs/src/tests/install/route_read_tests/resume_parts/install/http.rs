@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Mounts the capsule install/http/part.rs for the resume tests.
+//! Mounts the capsule install/http/part.rs and resume_loop.rs for the
+//! resume tests.
 
 #[path = "../../../../../../../capsule_linux/src/linux/install/http/part.rs"]
 pub mod part;
+#[path = "../../../../../../../capsule_linux/src/linux/install/http/resume_loop.rs"]
+pub mod resume_loop;

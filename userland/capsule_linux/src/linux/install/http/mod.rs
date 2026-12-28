@@ -30,6 +30,7 @@ mod part;
 pub(super) mod reach;
 mod reopen;
 pub(super) mod resume;
+pub(super) mod resume_loop;
 pub(super) mod route;
 pub(super) mod stream;
 #[path = "../../../../../capsule_model_fetch/src/get/tor_wait.rs"]
