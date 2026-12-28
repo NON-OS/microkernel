@@ -14,9 +14,19 @@ fails when a `[[bin]]` in any tracked `*/fuzz/Cargo.toml` is missing from the
 file or a listed one no longer exists, so the list cannot drift from the tree.
 `nonos-ci/fuzz_targets.py --check` runs that check alone.
 
-The nightly run gives each target 30 minutes; a manual dispatch picks the
-length, at most 320 minutes. The corpus of each target is kept in the Actions
-cache between runs.
+A matrix starts at most 256 jobs, so the plan packs the targets into jobs of
+at most 290 minutes, in crate order, counting the setup of the runner, a
+cold build of each crate's first target, a warm build of each further one,
+and the run minutes; a plan past 256 jobs, or a target no job holds, fails
+in the plan by name. Each job runs its targets one after another with
+`nonos-ci/fuzz-group.sh`: every target runs, its log, summary and crash
+inputs are kept under its own name, and the job fails at the end naming each
+target that failed.
+
+The nightly run gives each target 8 minutes; a manual dispatch picks the
+length, at most 265 minutes, and fewer targets fit a job. The corpus of each
+target is kept in the Actions cache between runs, in the cache of the job
+that holds the same targets.
 
 ## What a run leaves
 
