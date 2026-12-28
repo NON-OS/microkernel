@@ -117,4 +117,9 @@ SWAPS = {
     # lane-usb-data, so a row can pull the disk the store is written to out
     # of the running machine (nonos-drive unplug:lane-usb-data).
     "usb-data-pull": ("usbdata", "pull"),
+    # Neither: with --usb, the stick the machine boots from, on the xHCI,
+    # gets the id lane-usb-stick, so a row can pull the disk a stick boot
+    # keeps its store on out of the running machine (nonos-drive
+    # unplug:lane-usb-stick).
+    "usb-stick-pull": ("usbstick", "pull"),
 }

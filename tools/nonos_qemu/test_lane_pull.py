@@ -84,5 +84,19 @@ class UsbDataPull(unittest.TestCase):
         self.assertEqual(machine.usb_data_disk(), ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on"])
 
 
+class UsbStickPull(unittest.TestCase):
+    def test_the_lane_gives_the_usb_stick_an_id(self):
+        p = lanes.plan(["usb-stick-pull"], "/d")
+        self.assertEqual(p.swaps, {"usbstick": "pull"})
+        self.assertEqual(p.args, [])
+        self.assertEqual(machine.usb_stick("s.img", pull=p.swaps.get("usbstick") == "pull")[3],
+                         "usb-storage,bus=xhci.0,drive=usbstick,removable=on,bootindex=0,id=lane-usb-stick")
+
+    def test_without_it_the_usb_stick_is_as_it_was(self):
+        self.assertEqual(machine.usb_stick("s.img"),
+                         ["-drive", "file=s.img,if=none,id=usbstick,format=raw",
+                          "-device", "usb-storage,bus=xhci.0,drive=usbstick,removable=on,bootindex=0"])
+
+
 if __name__ == "__main__":
     unittest.main()
