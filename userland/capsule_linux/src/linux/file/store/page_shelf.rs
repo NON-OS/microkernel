@@ -19,17 +19,20 @@
 //! or the next one, is not read and checked again. A file is named by its
 //! digest, so a page kept under it is that file's page and no other's. Only
 //! installed software is packed, never a person's own files. The least
-//! recently used files go first once BUDGET is passed.
+//! recently used files go first once BUDGET is passed, and a file past
+//! BUDGET alone keeps only its last pages (page_shelf_trim.rs): libLLVM,
+//! which mesa maps for a window drawn on the CPU, is 145 MB in a run heap
+//! of 288 MiB that already holds the program.
 
-use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 use core::cell::RefCell;
 
+use super::page_shelf_trim::Pages;
+use super::page_shelf_trim::{trim, Kept};
+
 const BUDGET: usize = 96 << 20;
 
-pub type Pages = BTreeMap<usize, Vec<u8>>;
-
-struct Shelf(RefCell<Vec<([u8; 16], Pages, usize)>>);
+struct Shelf(RefCell<Vec<Kept>>);
 // SAFETY: the serve loop is the only thread that reads a guest's files.
 unsafe impl Sync for Shelf {}
 
@@ -47,9 +50,6 @@ pub fn with<R>(digest: &[u8; 16], f: impl FnOnce(&mut Pages) -> R) -> R {
     /* Counted in whole pages: cheap at every read, and the budget is rough. */
     entry.2 = entry.1.len() * nonos_linux_pack::PAGE;
     shelf.push(entry);
-    let mut total: usize = shelf.iter().map(|e| e.2).sum();
-    while total > BUDGET && shelf.len() > 1 {
-        total -= shelf.remove(0).2;
-    }
+    trim(&mut shelf, BUDGET, nonos_linux_pack::PAGE);
     out
 }
