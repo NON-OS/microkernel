@@ -32,16 +32,22 @@ use super::{install_source_modules, install_source_records, install_source_windo
 
 pub use super::install_source_kinds::*;
 
+/* The firmware package's licence, in the slot after its files
+ * (`nonos-bootloader/src/entry/firmware_package.rs`): an installer copies it
+ * with them; no driver asks for it. */
+const KIND_FIRMWARE_LICENCE: u32 = 0x28;
+
 /* The modules an installer is given, beside the files of the firmware package.
  * The TCG log is not among them: it records the firmware of this machine, which
  * an installed disk measures afresh. */
-const SERVED: [u32; 6] = [
+const SERVED: [u32; 7] = [
     KIND_LOADER_IMAGE,
     KIND_KERNEL_IMAGE,
     KIND_BOOT_MEDIA,
     KIND_BOOT_TRAILER,
     KIND_BOOT_ROOT_RECORD,
     KIND_FLOOR_APPROVAL,
+    KIND_FIRMWARE_LICENCE,
 ];
 
 /// `kind`, `offset` into that image, destination and its length. Returns the

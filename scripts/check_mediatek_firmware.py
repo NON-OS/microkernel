@@ -16,7 +16,8 @@ Fails when:
     not hand over the licence in the slot after them;
   - the kernel's served kinds (install_source_kinds.rs) are not 0x20 and
     eight, the Wi-Fi driver's first slot not 0x20 or the Bluetooth
-    capsule's first kind not 0x26;
+    capsule's first kind not 0x26, or the kernel (install_source.rs) does not
+    serve the licence's slot;
   - the loader reads a file without first asking whether it is there (a
     medium without the package must boot without a "File not found" line);
   - the seal's ESP (tools/nonos_seal/media.py, run here on empty stand-ins)
@@ -48,6 +49,7 @@ from mediatek_firmware import (BT_FILES_RS, BT_PINS_RS, ESP_DIR, KINDS_RS, LICEN
                                LOADER_RS, PACKAGE_RS, commit, pins)
 
 NIX_JSON = "tools/nix/firmware.json"
+SERVED_RS = "src/syscall/microkernel/install_source.rs"
 SEAL_MEDIA, SEAL_ESP = "tools/nonos_seal/media.py", "tools/nonos_seal/esp.py"
 # media.py imports from its package, directly or through other seal modules:
 # the self-test copies every module of it, so its copy loads that copy alone.
@@ -83,6 +85,11 @@ def agreement(root: Path):
         out.append(f"{LOADER_RS}: does not hand over {licence} in the slot after the files")
     if number(loader, "KIND_FIRMWARE_FIRST") != 0x20:
         out.append(f"{LOADER_RS}: KIND_FIRMWARE_FIRST is not 0x20")
+    served = (root / SERVED_RS).read_text()
+    listed = re.search(r"const SERVED: \[u32; \d+\] = \[([^\]]*)\]", served)
+    if number(served, "KIND_FIRMWARE_LICENCE") != 0x20 + len(pinned) or \
+            not listed or "KIND_FIRMWARE_LICENCE" not in listed.group(1):
+        out.append(f"{SERVED_RS}: does not serve the licence in the slot after the files")
     kinds = (root / KINDS_RS).read_text()
     if number(kinds, "KIND_FIRMWARE_FIRST") != 0x20 or number(kinds, "FIRMWARE_FILES") != len(pinned):
         out.append(f"{KINDS_RS}: does not serve kinds 0x20..0x{0x1f + len(pinned):02x}")
@@ -191,7 +198,7 @@ def self_test() -> int:
     seal = [f"{SEAL_PKG}/{p.name}" for p in (root / SEAL_PKG).glob("*.py")]
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as b:
         t, blobs = Path(d), Path(b)
-        for rel in ("userland/capsule_driver_mt7921/src/fw/pins.rs", PACKAGE_RS, LOADER_RS, KINDS_RS,
+        for rel in ("userland/capsule_driver_mt7921/src/fw/pins.rs", PACKAGE_RS, LOADER_RS, KINDS_RS, SERVED_RS,
                     NIX_JSON, SEAL_MAIN, "scripts/mediatek_firmware.py", BT_PINS_RS, BT_FILES_RS, *seal):
             (t / rel).parent.mkdir(parents=True, exist_ok=True)
             (t / rel).write_text((root / rel).read_text())
@@ -235,6 +242,9 @@ def self_test() -> int:
             "mediatek\\\\LICENCE.mediatek", "mediatek\\\\LICENSE"))
         cases.append(("the loader reading another licence", agreement(t)))
         (t / LOADER_RS).write_text((root / LOADER_RS).read_text())
+        (t / SERVED_RS).write_text((root / SERVED_RS).read_text().replace("    KIND_FIRMWARE_LICENCE,\n", ""))
+        cases.append(("the kernel not serving the licence", agreement(t)))
+        (t / SERVED_RS).write_text((root / SERVED_RS).read_text())
         (t / KINDS_RS).write_text((root / KINDS_RS).read_text().replace("FIRMWARE_FILES: u32 = 8", "FIRMWARE_FILES: u32 = 6"))
         cases.append(("the kernel serving the Wi-Fi six alone", agreement(t)))
         (t / KINDS_RS).write_text((root / KINDS_RS).read_text())
