@@ -46,7 +46,7 @@ in
   # suites carried inside, on the NONOS C library.
   erlang-test = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-erlang-test";
-    src = src.paths paths;
+    src = src.recipe paths;
     inherit nativeBuildInputs;
     dontConfigure = true;
     dontFixup = true;
@@ -63,7 +63,7 @@ in
   # lib/elixir/test/elixir carried inside.
   elixir-test = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-elixir-test";
-    src = src.paths (paths ++ [ "userland/nonos_elixir" "tools/nonos_elixir" ]);
+    src = src.recipe (paths ++ [ "userland/nonos_elixir" "tools/nonos_elixir" ]);
     inherit nativeBuildInputs;
     dontConfigure = true;
     dontFixup = true;

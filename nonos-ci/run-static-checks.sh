@@ -5279,6 +5279,16 @@ fi
 rm -rf "${cat_dir}"
 unset cat_dir cat_out
 
+# A recipe source leaves out the walks of booted rows, so an edit to a walk
+# rebuilds no runtime; it may leave out only a walk nothing it holds reads.
+if recipe_out="$(python3 -B -m unittest discover -s tools/nix -p 'test_*.py' 2>&1)"; then
+    note ok "recipe sources leave out only walks nothing in them reads (test_recipe_sources.py)"
+else
+    tail -n 12 <<< "${recipe_out}" >&2
+    fail_with "recipe sources: a recipe leaves out a walk it reads; keep that recipe on src.paths"
+fi
+unset recipe_out
+
 # SPHINCS+, NTRU and Classic McEliece do not ship: nothing turns on the
 # feature that builds them.
 if bash nonos-ci/check-pqc-unvetted.sh >/dev/null 2>&1; then

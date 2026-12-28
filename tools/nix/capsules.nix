@@ -394,7 +394,7 @@ let
   libcTestSrc = pkgs.fetchgit libcTestPin;
   libcTest = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-libc-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" ];
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake ];
     dontConfigure = true;
     buildPhase = ''
@@ -446,7 +446,7 @@ let
     name = "nonos-upstream-cpython";
     # A NONOS executable: no strip or ELF rewriting beyond what build.sh does.
     dontFixup = true;
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_cpython" "tools/nonos-python-stdlib-zip" "tools/nonos-native-check" "tools/nonos_native_check" ];
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_cpython" "tools/nonos-python-stdlib-zip" "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake
       pkgs.perl pkgs.xz pkgs.gzip pkgs.gnupatch pkgs.python314 pkgs.tcl ];
     dontConfigure = true;
@@ -549,7 +549,7 @@ let
   # each case with; stdenvNoCC has neither.
   libcxxTest = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-libcxx-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_libcxx" "tools/nonos_libcxx_tests" "tools/nonos-native-check" "tools/nonos_native_check" ];
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_libcxx" "tools/nonos_libcxx_tests" "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake pkgs.ninja pkgs.gnumake pins.python ];
     dontConfigure = true;
     dontFixup = true;
@@ -587,7 +587,7 @@ let
   # library, the Zig toolchain on it, then the program through nonos-zig.
   zigTest = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-zig-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_zig" "userland/capsule_zig_test"
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_zig" "userland/capsule_zig_test"
                       "tools/nonos_zig" "tools/nonos_rust_musl" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pkgs.gnumake pins.python ];
     dontConfigure = true;
@@ -613,7 +613,7 @@ let
   # library, then the suite, kept only once check-built.sh holds it.
   zigStd = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-zig-std";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_zig" "tools/nonos_zig" "tools/nonos_rust_musl" ];
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_zig" "tools/nonos_zig" "tools/nonos_rust_musl" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pkgs.file pkgs.gnumake pins.python ];
     dontConfigure = true;
     dontFixup = true;
@@ -644,7 +644,7 @@ let
   # only once check-built.sh holds the program.
   luaTest = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-upstream-lua-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_lua" "tools/nonos_lua" "tools/nonos_zig" "tools/nonos_rust_musl" ];
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_lua" "tools/nonos_lua" "tools/nonos_zig" "tools/nonos_rust_musl" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pkgs.file pkgs.gnumake pins.python ];
     dontConfigure = true;
     dontFixup = true;
@@ -673,7 +673,7 @@ let
   # each object with and the readelf suite/build.sh checks the program with.
   rubyTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-ruby-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_ruby" "tools/nonos_ruby" "tools/nonos_rust_musl" ];
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_ruby" "tools/nonos_ruby" "tools/nonos_rust_musl" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pkgs.gnumake
       pkgs.gnupatch pins.python ];
     dontConfigure = true;
@@ -704,7 +704,7 @@ let
   # nonos-native-check holds it.
   perlTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-perl-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_perl" "userland/nonos_lua/test/host-musl.sh"
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_perl" "userland/nonos_lua/test/host-musl.sh"
       "userland/nonos_ruby/suite/unpack.h" "tools/nonos_perl" "tools/nonos_ruby" "tools/nonos_rust_musl"
       "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pins.python ];
@@ -740,7 +740,7 @@ let
   # from that build.
   phpTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-php-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_php" "userland/nonos_perl/suite"
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_php" "userland/nonos_perl/suite"
       "userland/nonos_ruby/suite/unpack.h" "tools/nonos_php" "tools/nonos_java" "tools/nonos_ruby"
       "tools/nonos_rust_musl" "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pins.python ];
@@ -774,7 +774,7 @@ let
   # then ocaml-test made with it.
   ocamlTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-ocaml-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_ocaml" "userland/nonos_ruby/suite/unpack.h"
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_ocaml" "userland/nonos_ruby/suite/unpack.h"
       "userland/nonos_perl/suite/place.h" "tools/nonos_ocaml" "tools/nonos_ruby" "tools/nonos_rust_musl"
       "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pins.python ];
@@ -857,7 +857,7 @@ let
   # the files of that build and the tool modules it imports.
   ccTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-cc-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_llvm/build.sh" "userland/nonos_llvm/source.sh"
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_llvm/build.sh" "userland/nonos_llvm/source.sh"
       "userland/nonos_llvm/cross.sh" "userland/nonos_llvm/patches" "userland/nonos_llvm/cc"
       "userland/nonos_llvm/test" "userland/nonos_llvm/sqlite" "userland/nonos_ruby/suite/unpack.h"
       "tools/nonos_llvm/__init__.py" "tools/nonos_llvm/__main__.py" "tools/nonos_llvm/pack.py"
@@ -930,7 +930,7 @@ let
   # nonos-native-check. perl runs the configure of the OpenSSL cargo vendors.
   rustcTest = pkgs.stdenv.mkDerivation {
     name = "nonos-upstream-rustc-test";
-    src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_rustc"
+    src = src.recipe [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_rustc"
       "userland/x86_64-nonos-user.json" "toolchain/nonos-std" "toolchain/nonos-rt" "rust-toolchain.toml"
       "tools/nonos_rustc" "tools/nonos_llvm" "tools/nonos_ruby" "tools/nonos_rust_musl" "tools/nonos-native-check"
       "tools/nonos_native_check" "tools/nix/locks/ripgrep-15.2.0.Cargo.lock"
