@@ -81,10 +81,27 @@ pub fn enter() void {
     _ = c.chdir(home);
 }
 
-/// Record that the run is complete in this boot.
-pub fn finish() void {
-    const fd = c.open(done_file, .{ .ACCMODE = .WRONLY, .CREAT = true }, @as(c_uint, 0o644));
-    if (fd >= 0) _ = c.close(fd);
+/// Record that the run is complete in this boot, keeping its SUMMARY line
+/// for a resume after it to say again.
+pub fn finish(summary: []const u8) void {
+    const fd = c.open(done_file, .{ .ACCMODE = .WRONLY, .CREAT = true, .TRUNC = true }, @as(c_uint, 0o644));
+    if (fd < 0) return;
+    defer _ = c.close(fd);
+    _ = c.write(fd, summary.ptr, summary.len);
+}
+
+/// The SUMMARY line the done mark keeps, or, for a mark that keeps none,
+/// that the run is complete.
+pub fn keptSummary(buf: []u8) []const u8 {
+    const none = "SUMMARY already complete in this boot";
+    const fd = c.open(done_file, .{ .ACCMODE = .RDONLY }, @as(c_uint, 0));
+    if (fd < 0) return none;
+    defer _ = c.close(fd);
+    const n = c.read(fd, buf.ptr, buf.len);
+    if (n <= 0) return none;
+    const text = buf[0..@intCast(n)];
+    const line = text[0 .. std.mem.indexOfScalar(u8, text, '\n') orelse text.len];
+    return if (std.mem.startsWith(u8, line, "SUMMARY total ")) line else none;
 }
 
 /// Where this run starts, from its argument and the file.

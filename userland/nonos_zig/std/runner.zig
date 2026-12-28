@@ -66,7 +66,10 @@ pub fn main(init: std.process.Init.Minimal) void {
     const args = init.args.toSlice(fba.allocator()) catch &.{};
     const arg: ?[]const u8 = if (args.len > 1) args[1] else null;
     if (arg != null and std.mem.eql(u8, arg.?, "resume") and place.done()) {
-        out.record("SUMMARY already complete in this boot", .{});
+        // The summary the mark keeps, said again: the run that said it may
+        // have ended past its share of the serial console.
+        var kept: [128]u8 = undefined;
+        out.record("{s}", .{place.keptSummary(&kept)});
         return;
     }
     var p = place.begin(arg, tests);
@@ -119,9 +122,11 @@ pub fn main(init: std.process.Init.Minimal) void {
         }
     }
     const k = p.counts;
-    out.record("SUMMARY total {d} pass {d} fail {d} crash {d} timeout 0 skip {d}", .{ n, k.pass, k.fail, k.crash, k.skip });
+    var sum: [128]u8 = undefined;
+    const line = std.fmt.bufPrint(&sum, "SUMMARY total {d} pass {d} fail {d} crash {d} timeout 0 skip {d}", .{ n, k.pass, k.fail, k.crash, k.skip }) catch unreachable;
+    out.record("{s}", .{line});
     p.state = 'd';
     place.mark(p);
-    place.finish();
+    place.finish(line);
     if (k.fail + k.crash != 0) std.process.exit(1);
 }

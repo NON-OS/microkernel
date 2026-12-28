@@ -7,10 +7,11 @@
 %% running, n next, d done) and the counts so far, as the place of
 %% ruby-test keeps it (userland/nonos_ruby/suite/place.rb). Every mark has
 %% the same width, so one write at the start of the file replaces the last.
-%% A run that reached its summary leaves ROOT/erlang-test.done.
+%% A run that reached its summary leaves ROOT/erlang-test.done, which
+%% keeps that SUMMARY line for a resume after it to say again.
 -module(erlang_test_place).
 -export([new/1, is_done/1, clear_done/1, open/1, mark/3, resume/2, count/2, counted/2,
-         write_done/2]).
+         write_done/3, kept_summary/1]).
 
 -define(KINDS, [pass, fail, crash, timeout, skip]).
 
@@ -86,9 +87,21 @@ whole(Text) ->
         _ -> bad
     end.
 
-write_done(#{done := Done} = Place, Total) ->
+write_done(#{done := Done} = Place, Total, Summary) ->
     mark(Place, Total, d),
-    case file:write_file(Done, <<>>) of
+    case file:write_file(Done, [Summary, "\n"]) of
         ok -> ok;
         {error, Why} -> erlang_test_records:record("DONE mark not written: ~p", [Why])
+    end.
+
+%% The SUMMARY line the done mark keeps, or, for a mark that keeps none,
+%% that the run is complete.
+kept_summary(#{done := Done}) ->
+    Kept = case file:read_file(Done) of
+               {ok, Bin} -> hd(string:split(binary_to_list(Bin), "\n") ++ [""]);
+               {error, _} -> ""
+           end,
+    case lists:prefix("SUMMARY total ", Kept) of
+        true -> Kept;
+        false -> "SUMMARY already complete in this boot"
     end.

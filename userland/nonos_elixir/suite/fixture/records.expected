@@ -21,7 +21,7 @@ status 1
 SUMMARY total 8 pass 2 fail 3 crash 1 timeout 1 skip 1
 status 1
 == again
-SUMMARY already complete in this boot
+SUMMARY total 8 pass 2 fail 3 crash 1 timeout 1 skip 1
 status 0
 == from
 RUN 4 broken_test.exs

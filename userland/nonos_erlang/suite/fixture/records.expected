@@ -29,7 +29,7 @@ PASS fixture_SUITE/home
 SUMMARY total 13 pass 8 fail 2 crash 1 timeout 0 skip 2
 status 1
 == again
-SUMMARY already complete in this boot
+SUMMARY total 13 pass 8 fail 2 crash 1 timeout 0 skip 2
 == from
 RUN 9 fixture_SUITE/exits
 FAIL fixture_SUITE/exits (exit:gone at {fixture_SUITE,exits,1,61})
