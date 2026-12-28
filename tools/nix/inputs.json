@@ -214,6 +214,7 @@
    "nonos-bootloader/src/boot_entry/look.rs",
    "nonos-bootloader/src/boot_entry/menu_next.rs",
    "nonos-bootloader/src/boot_entry/own_rule.rs",
+   "nonos-bootloader/src/boot_entry/place.rs",
    "nonos-bootloader/src/boot_entry/record.rs",
    "nonos-bootloader/src/boot_entry/vars.rs",
    "nonos-bootloader/src/bootmenu/run.rs",

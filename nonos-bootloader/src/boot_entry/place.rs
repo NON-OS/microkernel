@@ -18,10 +18,13 @@
 //! boot option it tries into PCR 4, so a disk reached only after a failed
 //! option would start each boot with a PCR 4 no approval covers. The first
 //! time this loader boots from a fixed disk with no option of its own, it
-//! creates one, puts it first in BootOrder and records that for its own
-//! device path; after the record it never writes an option or the order
-//! again for that path, and it never touches another option. The writes go in that order, so a reset between
-//! them leaves an option that the next boot finds and records.
+//! creates one, reads it back, puts it first in BootOrder, reads that back,
+//! and only then records that for its own device path; after the record it
+//! never writes an option or the order again for that path, and it never
+//! touches or removes another option. Nothing is removed at any step, so a
+//! reset between two writes leaves what was there and what was added: an
+//! option left out of the order is put in it on the next boot, and the
+//! firmware's own entry for the disk, its default path, is never touched.
 
 use alloc::format;
 use alloc::vec::Vec;
@@ -30,7 +33,7 @@ use uefi::prelude::*;
 use super::boot_order::{bytes, free_number, parse, prepend};
 use super::load_option::{encode, file_path_list, DESCRIPTION};
 use super::own_path::{fixed_disk, own_path};
-use super::own_rule::{boots_own, plan, Plan};
+use super::own_rule::{boots_own, plan, Found, Plan};
 use super::record::{record, records_path};
 use super::vars;
 use crate::log::logger::{log_info_st, log_warn_st};
@@ -45,14 +48,20 @@ pub fn place_own_entry(st: &mut SystemTable<Boot>) {
     let rt = st.runtime_services();
     let recorded = vars::record(rt).is_some_and(|stored| records_path(&stored, &own));
     let used = if recorded { Vec::new() } else { vars::boot_numbers(rt) };
-    let found = used.iter().copied().find(|&n| {
-        vars::boot_option(rt, n).is_some_and(|option| file_path_list(&option).is_some_and(|list| boots_own(list, &own)))
+    let order = parse(&vars::boot_order(rt));
+    let mine = encode(&DESCRIPTION, &own);
+    let found = used.iter().copied().find_map(|n| {
+        let option = vars::boot_option(rt, n)?;
+        let boots = file_path_list(&option).is_some_and(|list| boots_own(list, &own));
+        let ours = mine.as_deref() == Some(&option[..]);
+        boots.then_some(Found { number: n, ours, ordered: order.contains(&n) })
     });
     match plan(recorded, found) {
         Plan::Nothing => {}
         Plan::Mark(n) => {
             vars::write_record(rt, &record(n, &own));
         }
+        Plan::Place(n) => place(st, &own, n),
         Plan::CreateAndPlace => create_and_place(st, &own, &used),
     }
 }
@@ -62,12 +71,31 @@ fn create_and_place(st: &mut SystemTable<Boot>, own: &[u8], used: &[u16]) {
     let (Some(number), Some(option)) = (free_number(used), encode(&DESCRIPTION, own)) else {
         return;
     };
+    // Read back: firmware may report a write it dropped.
+    let made = vars::write_boot_option(rt, number, &option)
+        && vars::boot_option(rt, number).as_deref() == Some(&option[..]);
+    if !made {
+        return log_warn_st(st, "boot", "boot entry: firmware did not keep the new option");
+    }
+    place(st, own, number);
+}
+
+/// Option `number`, which boots this loader, first in BootOrder, read back,
+/// then the record.
+fn place(st: &mut SystemTable<Boot>, own: &[u8], number: u16) {
+    let rt = st.runtime_services();
     let order = prepend(&parse(&vars::boot_order(rt)), number);
-    let placed = vars::write_boot_option(rt, number, &option)
-        && vars::write_boot_order(rt, &bytes(&order))
-        && vars::write_record(rt, &record(number, own));
-    if placed {
-        log_info_st(st, "boot", &format!("boot entry Boot{:04X} NØNOS created and placed first", number));
+    let ordered = vars::write_boot_order(rt, &bytes(&order))
+        && parse(&vars::boot_order(rt)).first() == Some(&number);
+    if !ordered {
+        return log_warn_st(st, "boot", "boot entry: firmware did not keep the boot order");
+    }
+    if vars::write_record(rt, &record(number, own)) {
+        log_info_st(
+            st,
+            "boot",
+            &format!("boot entry Boot{:04X} NØNOS created and placed first", number),
+        );
     } else {
         log_warn_st(st, "boot", "boot entry: firmware refused a variable write");
     }
