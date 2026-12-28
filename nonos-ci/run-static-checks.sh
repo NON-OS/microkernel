@@ -6121,7 +6121,7 @@ fi # NONOS_STATIC_IN_FLAKE
 if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
     # The other tools' suites, as static-hygiene runs them, and the guard that no
     # tools/ test file runs in no lane (check_tool_suites, its self-test first).
-    for suite in nonos_city_gate nonos_config nonos_data_plan nonos_doctor nonos_inspect nonos_make_help nonos_make_words nonos_menu nonos_scope nonos_go_compare nonos_go_probe nonos_linux_pack nonos_linux_sources nonos_fetch_reach nonos_mirror_folder nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_cut_boot nonos_apple_bench nonos_libc_compare nonos_libcxx_tests nonos_lua nonos_qwen_tier nonos_ruby nonos_java nonos_rust_musl nonos_test262 nonos_zig nonos_node nonos_wasm_spec nonos_zero_state nonos_boot_walk nonos_perl nonos_php nonos_ocaml nonos_kotlin nonos_erlang nonos_elixir nonos_go_std nonos_haskell nonos_r nonos_swift nonos_dart nonos_dotnet nonos_builtins nonos_llvm nonos_rustc; do
+    for suite in nonos_city_gate nonos_config nonos_data_plan nonos_doctor nonos_inspect nonos_make_help nonos_make_words nonos_menu nonos_scope nonos_go_compare nonos_go_probe nonos_linux_pack nonos_linux_sources nonos_fetch_reach nonos_mirror_folder nonos_office_roundtrip nonos_preflight nonos_qemu nonos_smp_rig nonos_records nonos_cut_boot nonos_apple_bench nonos_libc_compare nonos_libcxx_tests nonos_lua nonos_qwen_tier nonos_ruby nonos_java nonos_rust_musl nonos_test262 nonos_zig nonos_node nonos_wasm_spec nonos_zero_state nonos_boot_walk nonos_perl nonos_php nonos_ocaml nonos_kotlin nonos_erlang nonos_elixir nonos_go_std nonos_haskell nonos_r nonos_swift nonos_dart nonos_dotnet nonos_builtins nonos_llvm nonos_rustc; do
         if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
             note ok "tools/${suite}: its suite passes"
         else
@@ -6301,7 +6301,8 @@ if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_disk_rate nonos_drive.test_key_latency nonos_drive.test_tool_runs \
     nonos_drive.test_ends nonos_drive.test_then nonos_drive.test_upto nonos_drive.test_within \
     nonos_drive.test_rounds nonos_drive.test_awake nonos_drive.test_login_terminal nonos_drive.test_wait_gap \
-    nonos_drive.test_desktop nonos_drive.test_logged nonos_drive.test_census_order) 2>&1)"; then
+    nonos_drive.test_desktop nonos_drive.test_logged nonos_drive.test_census_order \
+    nonos_drive.test_pair) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2

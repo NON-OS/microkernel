@@ -1,0 +1,183 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""A pair walk: the prelude walked on both machines, the body in order on
+the machine each step names, a value grabbed from one machine's log since
+its step before and typed on the other, and the first step that does not
+happen named with its machine."""
+
+import re
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+
+from nonos_drive import pair  # noqa: E402
+
+LINK = "simplex:/invitation#/?v=2-7&smp=smp%3A%2F%2Fabc"
+
+
+class Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def time(self):
+        return self.now
+
+    def sleep(self, secs):
+        self.now += secs
+
+
+class Machines:
+    """Two machines whose serial logs are files; `take` logs each step it
+    is given and, for a key step, what the machine says in answer."""
+
+    def __init__(self, answers=None, fail=None):
+        d = Path(tempfile.mkdtemp())
+        self.serial = {s: d / f"{s}.log" for s in "ab"}
+        for p in self.serial.values():
+            p.write_text("")
+        self.answers, self.fail, self.taken = answers or {}, fail, []
+
+    def machines(self):
+        return {s: (s, str(p)) for s, p in self.serial.items()}
+
+    def take(self, q, step, out, serial):
+        self.taken.append((q, step))
+        if (q, step) == self.fail:
+            return False
+        if (q, step) in self.answers:
+            with open(serial, "a") as f:
+                f.write(self.answers[(q, step)] + "\n")
+        return True
+
+
+STEPS = ["until:desktop:60", "key:ret",
+         "a:key:ctrl+n",
+         "a:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):30",
+         "b:type:{LINK}", "b:key:ret",
+         "b:then:connected:60"]
+
+
+class Parse(unittest.TestCase):
+    def test_the_prelude_is_every_line_before_a_machine_is_named(self):
+        prelude, body = pair.parse(STEPS)
+        self.assertEqual(prelude, ("until:desktop:60", "key:ret"))
+        self.assertEqual(body[0], ("a", "key:ctrl+n"))
+        self.assertEqual(body[-1], ("b", "then:connected:60"))
+
+    def test_a_walk_that_names_no_machine_or_goes_back_to_both_is_refused(self):
+        with self.assertRaisesRegex(pair.PairError, "names a machine"):
+            pair.parse(["key:ret"])
+        with self.assertRaisesRegex(pair.PairError, "step 2"):
+            pair.parse(["a:key:ret", "key:ret"])
+
+    def test_a_grab_needs_a_name_in_capitals_and_a_group(self):
+        for bad in ("a:grab:link:(x)", "a:grab:LINK:x", "a:grab:LINK:", "a:grab:LINK:(:9"):
+            with self.assertRaises(pair.PairError, msg=bad):
+                pair.parse([bad])
+        name, pattern, secs = pair.grab_parts("grab:LINK:at (\\S+):45")
+        self.assertEqual((name, pattern.pattern, secs), ("LINK", "at (\\S+)", 45.0))
+        self.assertEqual(pair.grab_parts("grab:X:(a:b)")[1:], (re.compile("(a:b)"), pair.GRAB_WAIT_S))
+
+    def test_a_name_nothing_grabbed_is_refused(self):
+        self.assertEqual(pair.filled("type:{LINK}!", {"LINK": "x"}), "type:x!")
+        with self.assertRaisesRegex(pair.PairError, "nothing grabbed LINK"):
+            pair.filled("type:{LINK}", {})
+
+
+class Walk(unittest.TestCase):
+    def test_the_link_one_machine_shows_is_typed_on_the_other(self):
+        m = Machines({("a", "key:ctrl+n"): f"[SIMPLEX] invitation: {LINK}",
+                      ("b", "key:ret"): "connected"})
+        ok, why = pair.walk(m.machines(), STEPS, {"a": "A", "b": "B"}, m.take, Clock())
+        self.assertEqual((ok, why), (True, None))
+        self.assertIn(("b", f"type:{LINK}"), m.taken)
+        self.assertEqual(sorted(t for t in m.taken[:4]), [("a", "key:ret"), ("a", "until:desktop:60"),
+                                                         ("b", "key:ret"), ("b", "until:desktop:60")])
+        self.assertEqual([t for t in m.taken[4:]], [("a", "key:ctrl+n"), ("b", f"type:{LINK}"),
+                                                    ("b", "key:ret"), ("b", "then:connected:60")])
+
+    def test_a_grab_reads_only_its_own_machine(self):
+        m = Machines({("b", "key:ret"): f"[SIMPLEX] invitation: {LINK}"})
+        steps = ["b:key:ret", "a:grab:LINK:invitation: (\\S+):5", "b:type:{LINK}"]
+        ok, why = pair.walk(m.machines(), ["wait:0"] + steps, {"a": "A", "b": "B"}, m.take, Clock())
+        self.assertFalse(ok)
+        self.assertEqual(why, "a: step 2: grab LINK: no line matched in 5 s")
+        self.assertNotIn(("b", f"type:{LINK}"), m.taken)
+
+    def test_a_grab_reads_from_its_machines_step_before(self):
+        m = Machines({("a", "key:x"): "said: old", ("a", "key:y"): "said: new"})
+        steps = ["wait:0", "a:key:x", "a:key:y", "a:grab:V:said: (\\S+):5", "b:type:{V}"]
+        self.assertEqual(pair.walk(m.machines(), steps, {"a": "A", "b": "B"}, m.take, Clock()), (True, None))
+        self.assertIn(("b", "type:new"), m.taken)
+        self.assertNotIn(("b", "type:old"), m.taken)
+
+    def test_a_line_from_the_prelude_is_not_grabbed(self):
+        m = Machines({("a", "key:ret"): "said: early"})
+        ok, _ = pair.walk(m.machines(), ["key:ret", "a:grab:V:said: (\\S+):3", "b:type:{V}"],
+                          {"a": "A", "b": "B"}, m.take, Clock())
+        self.assertFalse(ok)
+
+    def test_the_first_step_that_does_not_happen_is_named_and_ends_the_walk(self):
+        m = Machines({("a", "key:ctrl+n"): f"[SIMPLEX] invitation: {LINK}"}, fail=("b", "key:ret"))
+        ok, why = pair.walk(m.machines(), STEPS, {"a": "A", "b": "B"}, m.take, Clock())
+        self.assertEqual((ok, why), (False, "b: prelude step 2 'key:ret' did not happen"))
+        self.assertFalse(any(s == "key:ctrl+n" for _, s in m.taken))
+
+    def test_a_body_step_that_does_not_happen_names_its_machine(self):
+        m = Machines({("a", "key:ctrl+n"): f"[SIMPLEX] invitation: {LINK}"}, fail=("b", "then:connected:60"))
+        ok, why = pair.walk(m.machines(), STEPS, {"a": "A", "b": "B"}, m.take, Clock())
+        self.assertEqual((ok, why), (False, "b: step 5 'then:connected:60' did not happen"))
+
+    def test_the_value_is_not_printed(self):
+        import io
+        from contextlib import redirect_stdout
+        m = Machines({("a", "key:ctrl+n"): f"[SIMPLEX] invitation: {LINK}", ("b", "key:ret"): "connected"})
+        said = io.StringIO()
+        with redirect_stdout(said):
+            pair.walk(m.machines(), STEPS, {"a": "A", "b": "B"}, m.take, Clock())
+        self.assertNotIn(LINK, said.getvalue())
+        self.assertIn(f"grab LINK: {len(LINK)} characters", said.getvalue())
+
+    def test_what_is_given_is_known_from_the_prelude_on(self):
+        m = Machines()
+        ok, _ = pair.walk(m.machines(), ["type:{SMP}", "a:type:{SMP}"], {"a": "A", "b": "B"}, m.take, Clock(),
+                          given={"SMP": "smp://k@10.0.2.102:5223"})
+        self.assertTrue(ok)
+        self.assertEqual(m.taken.count(("a", "type:smp://k@10.0.2.102:5223")), 2)
+        self.assertEqual(m.taken.count(("b", "type:smp://k@10.0.2.102:5223")), 1)
+
+    def test_the_prelude_walks_both_machines_at_once(self):
+        started = []
+
+        def take(q, step, out, serial):
+            started.append(q)
+            if step == "slow":
+                time.sleep(0.3)
+                return started.count("a") > 0 and started.count("b") > 0
+            return True
+        m = Machines()
+        ok, _ = pair.walk(m.machines(), ["slow", "a:wait:0"], {"a": "A", "b": "B"}, take, Clock())
+        self.assertTrue(ok)
+
+
+if __name__ == "__main__":
+    unittest.main()

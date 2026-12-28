@@ -1,0 +1,212 @@
+[
+ {
+  "name": "rig-pin-unchecked",
+  "file": "tools/nonos_smp_rig/__init__.py",
+  "old": "    if got != SHA256 or len(body) != SIZE:",
+  "new": "    if False:",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_smp_rig.test_rig"
+  ]
+ },
+ {
+  "name": "rig-kept-unchecked",
+  "file": "tools/nonos_smp_rig/__init__.py",
+  "old": "    if at.is_file() and hashlib.sha256(at.read_bytes()).hexdigest() == SHA256:",
+  "new": "    if at.is_file():",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_smp_rig.test_rig"
+  ]
+ },
+ {
+  "name": "rig-keeps-443",
+  "file": "tools/nonos_smp_rig/__init__.py",
+  "old": "    return PORT_LINE.sub(f\"port = {int(port)}\", ini)",
+  "new": "    return PORT_LINE.sub(f\"port = {int(port)},443\", ini)",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_smp_rig.test_rig"
+  ]
+ },
+ {
+  "name": "rig-any-fingerprint",
+  "file": "tools/nonos_smp_rig/__init__.py",
+  "old": "    if not FINGERPRINT.fullmatch(fp):",
+  "new": "    if not fp:",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_smp_rig.test_rig"
+  ]
+ },
+ {
+  "name": "rig-asks-a-password",
+  "file": "tools/nonos_smp_rig/__init__.py",
+  "old": "\"--no-password\", ",
+  "new": "",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_smp_rig.test_rig"
+  ]
+ },
+ {
+  "name": "frame-unmasked",
+  "file": "tools/nonos_smp_rig/pair.py",
+  "old": "bytes(b ^ mask[i % 4] for i, b in enumerate(data))",
+  "new": "data",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_smp_rig.test_rig"
+  ]
+ },
+ {
+  "name": "relay-one-way",
+  "file": "tools/nonos_qemu/smp_host.py",
+  "old": "                    view = memoryview(data)\n",
+  "new": "                    view = memoryview(b\"\")\n",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_qemu.test_smp_host"
+  ]
+ },
+ {
+  "name": "relay-short-write",
+  "file": "tools/nonos_qemu/smp_host.py",
+  "old": "                    server.sendall(data)",
+  "new": "                    server.send(data[:100])",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_qemu.test_smp_host"
+  ]
+ },
+ {
+  "name": "lane-other-port",
+  "file": "tools/nonos_qemu/smp_host.py",
+  "old": "GUEST_PORT = 5223",
+  "new": "GUEST_PORT = 443",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_qemu.test_smp_host"
+  ]
+ },
+ {
+  "name": "pair-grab-whole-log",
+  "file": "tools/nonos_drive/pair.py",
+  "old": "            f.seek(since)",
+  "new": "            f.seek(0)",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_pair"
+  ]
+ },
+ {
+  "name": "pair-grab-other-machine",
+  "file": "tools/nonos_drive/pair.py",
+  "old": "            got = grab(serial, since, pattern, secs, clock)",
+  "new": "            got = grab(machines[\"b\"][1], since, pattern, secs, clock)",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_pair"
+  ]
+ },
+ {
+  "name": "pair-unknown-name-typed",
+  "file": "tools/nonos_drive/pair.py",
+  "old": "    if missing:\n",
+  "new": "    if False:\n",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_pair"
+  ]
+ },
+ {
+  "name": "pair-value-printed",
+  "file": "tools/nonos_drive/pair.py",
+  "old": "f'{len(got)} characters'",
+  "new": "got",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_pair"
+  ]
+ },
+ {
+  "name": "pair-prelude-after-body",
+  "file": "tools/nonos_drive/pair.py",
+  "old": "            if body:\n",
+  "new": "            if False:\n",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_pair"
+  ]
+ },
+ {
+  "name": "pair-step-failure-ignored",
+  "file": "tools/nonos_drive/pair.py",
+  "old": "        if not take(q, step, out[side], serial):",
+  "new": "        if not take(q, step, out[side], serial) and False:",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_pair"
+  ]
+ }
+]
