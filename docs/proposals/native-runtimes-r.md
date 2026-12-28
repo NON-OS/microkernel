@@ -25,7 +25,7 @@ values of the two `dsc` files; the files fetched have them. Any regex R
 code runs reaches pcre2, so the security fixes of the diff (it changes
 `pcre2_compile.c`, `pcre2_match.c` and others) are applied, and the 31
 patches of the `series` of the curl tarball likewise. pcre2 is built with
-`--disable-jit`. zlib 1.3.1, xz 5.8.1, bzip2 1.0.8 and OpenSSL 3.5.4 are the
+`--disable-jit`. zlib 1.3.1, xz 5.8.1, bzip2 1.0.8 and OpenSSL 3.5.10 are the
 pins of `userland/nonos_cpython/build.sh`
 ([`userland/nonos_cpython/build.sh:60-61`](../../userland/nonos_cpython/build.sh#L60-L61 "OPENSSL")):
 nine pinned files in all.

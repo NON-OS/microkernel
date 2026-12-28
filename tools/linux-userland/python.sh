@@ -126,7 +126,7 @@ ncurses_build "$libcflags" "$deps"
 readline_build "$libcflags" "$deps"
 # OpenSSL compiles the command that built it and the day into itself
 # (OpenSSL_version), so zig is named from PATH, the same on every
-# machine, the day is the release day (1790726400 is 30 September 2026),
+# machine, the day is the release day (1796083200 is 1 December 2026),
 # and the in-tree build has no path to map. Its directory is /etc/ssl, so
 # the trust store ssl.create_default_context() loads is
 # /etc/ssl/cert.pem. For size, left out is what Python's ssl and hashlib
@@ -134,8 +134,8 @@ readline_build "$libcflags" "$deps"
 # compression) and the algorithms no TLS suite Python offers uses: SM2,
 # SM3, SM4, ARIA, Camellia, SEED, IDEA, RC2, RC4, RC5, Blowfish, CAST,
 # MD2, MDC2, Whirlpool, binary-field curves and SLH-DSA.
-(cd "$work/openssl-3.5.9" &&
-	PATH="$(dirname "$zig"):$PATH" SOURCE_DATE_EPOCH=1790726400 &&
+(cd "$work/openssl-3.5.10" &&
+	PATH="$(dirname "$zig"):$PATH" SOURCE_DATE_EPOCH=1796083200 &&
 	export PATH SOURCE_DATE_EPOCH &&
 	CC="zig cc -target x86_64-linux-musl" AR="zig ar" RANLIB="zig ranlib" CFLAGS="$libopt" \
 		perl ./Configure linux-x86_64 --prefix=/usr --openssldir=/etc/ssl --libdir=lib \

@@ -55,9 +55,9 @@ ARCHIVES = {
     "bzip2": Archive("bzip2-1.0.8.tar.gz", "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
                      "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269", "bzip2-1.0.8"),
     "openssl": Archive(
-        "openssl-3.5.4.tar.gz",
-        "https://github.com/openssl/openssl/releases/download/openssl-3.5.4/openssl-3.5.4.tar.gz",
-        "967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99", "openssl-3.5.4"),
+        "openssl-3.5.10.tar.gz",
+        "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+        "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03", "openssl-3.5.10"),
 }
 
 # The trees unpacked, in this order, each under its top directory; the two
