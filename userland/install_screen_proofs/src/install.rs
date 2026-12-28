@@ -30,6 +30,8 @@ pub mod job;
 pub mod proofs;
 #[path = "../../capsule_install/src/install/rescan.rs"]
 pub mod rescan;
+#[path = "../../capsule_install/src/install/said.rs"]
+pub mod said;
 #[path = "../../capsule_install/src/install/source/mod.rs"]
 pub mod source;
 #[path = "../../capsule_install/src/install/state/mod.rs"]
@@ -41,14 +43,14 @@ pub mod tpm_owner;
 #[path = "../../capsule_install/src/install/ui/mod.rs"]
 pub mod ui;
 
+#[path = "../../capsule_install/src/install/full/open.rs"]
+pub mod full_open;
 /// Whether the installer has the whole screen, and whether setup left its
 /// answers: read off the running system in the capsule
 /// (`capsule_install/src/install/full/active.rs`), set by a test here.
 /// How long the full-screen loop waits for a key.
 #[path = "../../capsule_install/src/install/full/wait.rs"]
 pub mod full_wait;
-#[path = "../../capsule_install/src/install/full/open.rs"]
-pub mod full_open;
 
 pub mod full {
     use std::cell::Cell;

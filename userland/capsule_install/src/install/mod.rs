@@ -32,6 +32,7 @@ mod job;
 mod manifest;
 mod proofs;
 mod rescan;
+mod said;
 mod source;
 mod state;
 mod survey;

@@ -43,6 +43,7 @@ mod reasons;
 mod removal;
 mod restart;
 mod said;
+mod serial_lines;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
 mod shots;
