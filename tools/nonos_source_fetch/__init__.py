@@ -22,15 +22,17 @@ mirror, then each upstream URL in turn, then the source cache.
 The mirror serves every pinned file by its sha256 at
 NONOS_SOURCE_MIRROR/sources/<sha256> (default http://mirror.nonos.software:80;
 empty leaves the mirror out). The cache is NONOS_SRC_CACHE/by-sha256/<sha256>
-(default target/src-cache of this tree), which every file fetched from the network is
-also written to, so a later build finds it when every host is down.
+(default target/src-cache of this tree), which every file fetched from the
+network is also written to, so a later build finds it when every host is
+down.
 
 A place that cannot be reached, or answers with an error, is passed over
-after its tries. Each place asked is named on one line of its own, with
-the address it was asked at and what it answered. A place that gives bytes other than the pinned ones is
-refused and nothing after it is tried: a wrong file is a reason to stop,
-not to look elsewhere. When no place has the file, every place is named
-with what it answered."""
+after its tries: the mirror after one, of MIRROR_TIMEOUT seconds at most
+between blocks, an upstream host after three. Each place asked is named on
+one line of its own, with the address it was asked at and what it answered.
+A place that gives bytes other than the pinned ones is refused and nothing
+after it is tried: a wrong file is a reason to stop, not to look elsewhere.
+When no place has the file, every place is named with what it answered."""
 
 import hashlib
 import os
@@ -43,6 +45,12 @@ from pathlib import Path
 
 MIRROR = "http://mirror.nonos.software:80"
 TRIES = 3
+# The mirror is asked once, and given this long to connect and to send each
+# block: a mirror that is down, or that accepts and then says nothing, costs
+# a build seconds before upstream is asked, not minutes.
+MIRROR_TIMEOUT = 10
+# An upstream host that stops sending for this long is given up on that try.
+UPSTREAM_TIMEOUT = 60
 
 
 class Refused(Exception):
@@ -66,7 +74,7 @@ def cache_dir():
     return Path(os.environ.get("NONOS_SRC_CACHE") or root / "target" / "src-cache")
 
 
-def download(url, part, tries=TRIES, delay=None, opener=urllib.request.urlopen):
+def download(url, part, tries=TRIES, delay=None, opener=urllib.request.urlopen, timeout=UPSTREAM_TIMEOUT):
     """`url` into `part`; None when done, else what the last try answered."""
     delay = float(os.environ.get("NONOS_FETCH_DELAY", "10")) if delay is None else delay
     why = "not tried"
@@ -74,12 +82,12 @@ def download(url, part, tries=TRIES, delay=None, opener=urllib.request.urlopen):
         if n:
             time.sleep(delay)
         try:
-            with opener(url, timeout=600) as r, open(part, "wb") as f:
+            with opener(url, timeout=timeout) as r, open(part, "wb") as f:
                 shutil.copyfileobj(r, f)
             return None
         except urllib.error.HTTPError as e:
             why = f"HTTP {e.code}"
-        except (urllib.error.URLError, OSError, ValueError) as e:
+        except (urllib.error.URLError, OSError, ValueError) as e:  # a timeout is an OSError
             why = str(getattr(e, "reason", e))
     part.unlink(missing_ok=True)
     return why
@@ -138,7 +146,10 @@ def fetch(out, want, urls, mirror=None, cache=None, tries=TRIES, delay=None,
             tell(f"{out.name} from the cache, as no host gave it")
             shutil.copyfile(how, part)
         else:
-            why = download(how, part, tries, delay, opener)
+            if name == "mirror":
+                why = download(how, part, 1, delay, opener, MIRROR_TIMEOUT)
+            else:
+                why = download(how, part, tries, delay, opener, UPSTREAM_TIMEOUT)
             if why:
                 said.append(f"{name} {how}: {why}")
                 tell(f"{name} {how}: {why}; trying the next place")

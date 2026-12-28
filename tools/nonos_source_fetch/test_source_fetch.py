@@ -24,7 +24,10 @@ import hashlib
 import io
 import os
 import re
+import socket
 import tempfile
+import threading
+import time
 import unittest
 import urllib.error
 from pathlib import Path
@@ -93,7 +96,7 @@ class Fetch(unittest.TestCase):
     def test_a_host_that_fails_is_passed_over_after_its_tries(self):
         net = Net({f"http://m/sources/{WANT}": 503, "http://up1/f.tar": 503, "http://up2/f.tar": GOOD})
         self.run_fetch(net)
-        self.assertEqual(net.asked, [f"http://m/sources/{WANT}"] * 2 + ["http://up1/f.tar"] * 2 + ["http://up2/f.tar"])
+        self.assertEqual(net.asked, [f"http://m/sources/{WANT}"] + ["http://up1/f.tar"] * 2 + ["http://up2/f.tar"])
         self.assertEqual(self.out.read_bytes(), GOOD)
         self.assertEqual(self.told, [f"mirror http://m/sources/{WANT}: HTTP 503; trying the next place",
                                      "upstream http://up1/f.tar: HTTP 503; trying the next place",
@@ -109,7 +112,7 @@ class Fetch(unittest.TestCase):
         net = Net({})
         self.run_fetch(net)
         self.assertEqual(self.out.read_bytes(), GOOD)
-        self.assertEqual(len(net.asked), 6)
+        self.assertEqual(len(net.asked), 5)
         self.assertTrue(any("from the cache" in t for t in self.told))
 
     def test_other_bytes_stop_the_fetch_and_leave_nothing(self):
@@ -167,6 +170,35 @@ class Fetch(unittest.TestCase):
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
+
+    def test_a_mirror_that_answers_an_error_costs_no_wait(self):
+        net = Net({f"http://m/sources/{WANT}": 522, "http://up1/f.tar": GOOD})
+        start = time.monotonic()
+        sf.fetch(self.out, WANT, ["http://up1/f.tar"], mirror="http://m", cache=self.cache,
+                 tries=3, delay=30, opener=net, tell=self.told.append)
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(net.asked, [f"http://m/sources/{WANT}", "http://up1/f.tar"])
+
+    def test_a_mirror_that_accepts_and_says_nothing_for_twenty_seconds_is_left_within_seconds(self):
+        held = socket.socket()
+        held.bind(("localhost", 0))
+        held.listen(8)
+        self.addCleanup(held.close)
+        port = held.getsockname()[1]
+        timer = threading.Timer(20, held.close)
+        timer.daemon = True
+        timer.start()
+        self.addCleanup(timer.cancel)
+        up = self.dir / "up.tar"
+        up.write_bytes(GOOD)
+        start = time.monotonic()
+        sf.fetch(self.out, WANT, [up.as_uri()], mirror=f"http://localhost:{port}", cache=self.cache,
+                 delay=0, tell=self.told.append)
+        took = time.monotonic() - start
+        self.assertEqual(self.out.read_bytes(), GOOD)
+        self.assertLess(took, sf.MIRROR_TIMEOUT + 5, self.told)
+        self.assertLessEqual(sf.MIRROR_TIMEOUT, 10)
+        self.assertTrue(self.told[0].startswith(f"mirror http://localhost:{port}/sources/{WANT}: "), self.told)
 
 
 # A download of a file: curl or wget with an output file or a pipe.

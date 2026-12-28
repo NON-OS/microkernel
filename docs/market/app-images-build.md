@@ -138,4 +138,4 @@ builds ask the mirror for it ([sources.py](../../tools/nonos_mirror_folder/sourc
 A build fetches each such file with `tools/nonos-source-fetch`: from the
 mirror first, then each upstream URL, then the source cache its earlier
 fetches filled, and it takes no file whose sha256 is not the pinned one
-([nonos_source_fetch](../../tools/nonos_source_fetch/__init__.py#L118 "fetch")).
+([nonos_source_fetch](../../tools/nonos_source_fetch/__init__.py#L126 "fetch")).
