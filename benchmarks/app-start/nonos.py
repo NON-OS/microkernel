@@ -92,6 +92,6 @@ def row_body(apps=APPS):
         if service == "image_viewer":
             continue
         out += [f"type:{name}", "key:ret", f"until:[APP] {title}: first frame at:{OPEN_S}",
-                "wait:3", "key:ctrl+alt+t", "wait:6", f"type:kill {service}", "key:ret",
-                f"until:[WIN-CLOSE] {shown} closed:{CLOSE_S}", "wait:3"]
+                "wait:3", "key:ctrl+alt+t", "then:[APP] Terminal: window raised:60",
+                f"type:kill {service}", "key:ret", f"until:[WIN-CLOSE] {shown} closed:{CLOSE_S}", "wait:3"]
     return out
