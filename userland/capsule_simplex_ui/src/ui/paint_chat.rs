@@ -21,11 +21,13 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::layout;
 use super::bubble_draw::draw;
-use super::metrics::{BODY_PX, COMPOSE_H, GAP, HEADER_H, PAD};
+use super::metrics::{BODY_PX, COMPOSE_H, GAP, HEADER_H, PAD, SMALL_LINE, SMALL_PX};
 use super::paint_field::{field, Field};
 use super::paint_header::header;
 use super::view::{Span, View};
+use crate::model::chat::Chat;
 use crate::model::focus::Focus;
+use crate::model::says::{CHAT_START, FETCHING_OLDER, NEWER_BELOW};
 
 const HINT: &str = "message";
 
@@ -36,15 +38,37 @@ fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
         fb.text_ttf(at.0, at.1, "choose a chat", v.c.muted, BODY_PX);
         return;
     };
-    let mut y = bottom;
-    for item in chat.items.iter().rev() {
+    let line = m.px(SMALL_LINE);
+    let mut y = if chat.below > 0 { bottom.saturating_sub(line + m.px(GAP)) } else { bottom };
+    let shown = chat.items.len().saturating_sub(chat.below);
+    let mut reached_oldest = true;
+    for item in chat.items[..shown].iter().rev() {
         let b = layout(item, s.w * 7 / 10, m);
         if y < top + b.h {
+            reached_oldest = false;
             break;
         }
         y -= b.h;
         draw(fb, &b, s.x, s.w, y, m, &v.c);
         y = y.saturating_sub(m.px(GAP));
+    }
+    let x = (s.x + m.px(PAD)) as i32;
+    if let Some(edge) = edge(chat).filter(|_| reached_oldest && y >= top + line) {
+        fb.text_ttf(x, (y - line) as i32, edge, v.c.muted, SMALL_PX);
+    }
+    if chat.below > 0 {
+        let bar = bottom.saturating_sub(line + m.px(GAP) / 2);
+        fb.fill_rect(s.x, bar, s.w, bottom - bar, v.c.pane);
+        fb.text_ttf(x, bottom.saturating_sub(line) as i32, NEWER_BELOW, v.c.muted, SMALL_PX);
+    }
+}
+
+/// What is said above the oldest item kept, once the view reaches it.
+fn edge(chat: &Chat) -> Option<&'static str> {
+    match (chat.asked, chat.older) {
+        (Some(_), _) => Some(FETCHING_OLDER),
+        (None, false) => Some(CHAT_START),
+        (None, true) => None,
     }
 }
 

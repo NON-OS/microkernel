@@ -24,7 +24,7 @@ use super::json::push_quoted;
 
 /// The core's first user; the window shows one profile.
 pub const USER_ID: u32 = 1;
-/// How many recent items opening a chat asks for.
+/// How many items opening a chat, or reaching back for older ones, asks for.
 pub const PAGE: u32 = 50;
 
 /*
@@ -47,6 +47,8 @@ pub enum Cmd {
     Chats,
     /// `/_get chat @<id> count=50`.
     Chat(ChatRef),
+    /// `/_get chat @<id> before=<item> count=50`: the page older than an item.
+    Older(ChatRef, i64),
     /// `/_send @<id> json [...]`: one text message.
     Send(ChatRef, String),
     /// `/_read chat @<id>`: mark the chat read.
@@ -69,6 +71,7 @@ impl Cmd {
             Cmd::Network => String::from(NETWORK),
             Cmd::Chats => format!("/_get chats {USER_ID} pcc=on"),
             Cmd::Chat(c) => format!("/_get chat {} count={PAGE}", c.text()),
+            Cmd::Older(c, item) => format!("/_get chat {} before={item} count={PAGE}", c.text()),
             Cmd::Send(c, text) => {
                 let mut body = String::new();
                 push_quoted(&mut body, text);

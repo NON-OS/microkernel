@@ -47,6 +47,7 @@ impl Model {
         } else {
             let Some(chat) = self.selected else { return false };
             self.outbox.push(Cmd::Send(chat, line));
+            self.show_newest();
         }
         self.compose.clear();
         true

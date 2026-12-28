@@ -19,12 +19,14 @@
 //! line, Ctrl+K searches, Enter sends, Ctrl+V pastes and Ctrl+C copies.
 
 use nonos_app_skeleton::input::text::{is_paste, typed_char};
+use nonos_app_skeleton::scroll::{MAX_NOTCHES, WHEEL_LINES};
 use nonos_app_skeleton::{
-    clipboard_copy, clipboard_paste_line, EventOutcome, InputEvent, KEY_BACKSPACE, KEY_DOWN,
-    KEY_ENTER, KEY_ESC, KEY_TAB, KEY_UP, MOD_CTRL,
+    clipboard_copy, clipboard_paste_line, EventOutcome, InputEvent, InputKind, KEY_BACKSPACE,
+    KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_TAB, KEY_UP, MOD_CTRL,
 };
 
 use super::app::SimplexUi;
+use crate::model::history::PAGE_STEP;
 use crate::model::Key;
 
 /// The paste buffer: a compose line's worth.
@@ -38,6 +40,8 @@ fn key_of(event: &InputEvent) -> Option<Key> {
         0x64 | 0x44 if ctrl => Key::Address,
         0x6C | 0x4C if ctrl => Key::Connect,
         0x61 | 0x41 if ctrl => Key::Accept,
+        KEY_PAGE_UP => Key::Scroll(PAGE_STEP as i32),
+        KEY_PAGE_DOWN => Key::Scroll(-(PAGE_STEP as i32)),
         KEY_UP => Key::Up,
         KEY_DOWN => Key::Down,
         KEY_TAB => Key::Tab,
@@ -55,7 +59,18 @@ fn paste(app: &mut SimplexUi) -> bool {
     true
 }
 
+/// A wheel notch away from the person moves the view toward older items,
+/// as the skeleton's wheel rule has every view move (scroll.rs).
+fn wheel(event: &InputEvent) -> Key {
+    let notches = event.delta_y.clamp(-(MAX_NOTCHES as i32), MAX_NOTCHES as i32);
+    Key::Scroll(notches * WHEEL_LINES as i32)
+}
+
 pub fn on_event(app: &mut SimplexUi, event: InputEvent) -> EventOutcome {
+    if event.kind == InputKind::Wheel {
+        let moved = app.model.on_key(wheel(&event));
+        return if app.pump() || moved { EventOutcome::Repaint } else { EventOutcome::Idle };
+    }
     if !event.is_key_down() {
         return EventOutcome::Idle;
     }

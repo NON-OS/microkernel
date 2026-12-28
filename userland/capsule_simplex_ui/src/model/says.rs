@@ -22,6 +22,13 @@ pub const INVITATION: &str = "a one-time link for one person: show the code or c
 pub const NO_ADDRESS: &str = "no address yet; type /address to make one";
 pub const NOT_A_LINK: &str = "that is not a SimpleX link: it starts with https:// or simplex:/";
 
+/// Above the oldest item kept, while the page before it is on its way.
+pub const FETCHING_OLDER: &str = "fetching older messages";
+/// Above the first item of a chat.
+pub const CHAT_START: &str = "the start of this chat";
+/// Under the view while newer items are below it.
+pub const NEWER_BELOW: &str = "newer messages below: Page Down";
+
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
 /// The keys of the window, under the chat list.

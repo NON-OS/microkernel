@@ -61,5 +61,8 @@ pub enum Key {
     Connect,
     /// Ctrl+A: accept the oldest contact request.
     Accept,
+    /// The open chat's view moved this many items toward the oldest
+    /// (negative: the newest), by Page Up, Page Down or the wheel.
+    Scroll(i32),
     Char(char),
 }

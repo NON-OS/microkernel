@@ -23,8 +23,13 @@ use crate::proto::chat_ref::ChatRef;
 use crate::proto::item::Item;
 use crate::proto::status::Status;
 
-/// The most items a chat keeps; older ones are dropped as new ones come.
-pub const KEEP: usize = 200;
+/// The most items a chat keeps. Past it, the window lets go of the end away
+/// from what is on screen, and asks the core for that end again when the
+/// person scrolls back to it.
+pub const KEEP: usize = 1000;
+/// More items than one pane ever shows at once: the items above the bottom
+/// of the view that are never let go of.
+pub const VIEW: usize = 64;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Chat {
@@ -35,11 +40,21 @@ pub struct Chat {
     pub unread: u32,
     /// Its recent items were fetched, not only the last one.
     pub loaded: bool,
+    /// How many items are newer than the one at the bottom of the view: 0
+    /// while the newest is shown.
+    pub below: usize,
+    /// The core may hold items older than the first one kept.
+    pub older: bool,
+    /// Items newer than the last one kept were let go of.
+    pub newer: bool,
+    /// The item an older page was asked for before, until it comes.
+    pub asked: Option<i64>,
 }
 
 impl Chat {
     pub fn new(chat: ChatRef, name: String) -> Self {
-        Chat { chat, name, items: Vec::new(), unread: 0, loaded: false }
+        let (below, older, newer, asked) = (0, true, false, None);
+        Chat { chat, name, items: Vec::new(), unread: 0, loaded: false, below, older, newer, asked }
     }
 
     pub fn last(&self) -> Option<&Item> {
@@ -47,17 +62,35 @@ impl Chat {
     }
 
     /// Takes an item, replacing the one with its id; true when it is new.
+    /// The view stays on the items it shows.
     pub fn put(&mut self, item: Item) -> bool {
         if let Some(have) = self.items.iter_mut().find(|i| i.id == item.id) {
             *have = item;
             return false;
         }
         let at = self.items.iter().rposition(|i| i.id < item.id).map_or(0, |p| p + 1);
+        if self.below > 0 && at >= self.items.len() - self.below {
+            self.below += 1;
+        }
         self.items.insert(at, item);
         if self.items.len() > KEEP {
-            self.items.remove(0);
+            self.let_go();
         }
         true
+    }
+
+    /// One item over KEEP: the oldest goes while it is out of the view's
+    /// reach, else the newest, which the core is asked for again later.
+    fn let_go(&mut self) {
+        let bottom = self.items.len() - 1 - self.below;
+        if bottom > VIEW {
+            self.items.remove(0);
+            self.older = true;
+        } else {
+            self.items.pop();
+            self.newer = true;
+            self.below = self.below.saturating_sub(1);
+        }
     }
 
     pub fn set_status(&mut self, id: i64, status: Status) {
