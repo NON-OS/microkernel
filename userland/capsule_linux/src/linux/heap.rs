@@ -17,6 +17,8 @@
 //! How much memory this process takes, decided from its arguments before
 //! anything is allocated.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
+
 use nonos_libc::{heap_init, heap_init_sized, slice::bytes::args_into};
 
 use super::program_max::PROGRAM_MAX;
@@ -37,6 +39,25 @@ const RUN_HEAP: usize = 64 << 20;
 const LARGE_HEAP: usize = PROGRAM_MAX as usize + (32 << 20);
 const SPARE_KB: u64 = 2 << 20;
 
+/// The size of the heap a run took, once it took one; an install keeps 0.
+static TAKEN: AtomicUsize = AtomicUsize::new(0);
+
+/// The heap this process took and whether it is the large one, so a
+/// program that did not read can say whether memory was why (run_room.rs).
+pub fn taken() -> (usize, bool) {
+    let size = TAKEN.load(Ordering::Relaxed);
+    (size, size >= LARGE_HEAP)
+}
+
+/// Take a heap of `size`, remembered on success.
+fn take(size: usize) -> bool {
+    let ok = heap_init_sized(size).is_ok();
+    if ok {
+        TAKEN.store(size, Ordering::Relaxed);
+    }
+    ok
+}
+
 pub fn init() {
     let mut buf = [0u8; nonos_libc::ARGV_BYTES_MAX];
     let n = args_into(&mut buf[..]);
@@ -55,15 +76,17 @@ pub fn init() {
         // it is read, with that reason, instead of here without one.
         let line = b"[LINUX] no room for a large index, installing in the default heap\n";
         let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
-    } else if spare() && heap_init_sized(LARGE_HEAP).is_ok() {
+    } else if spare() && take(LARGE_HEAP) {
         return;
     }
-    if heap_init_sized(RUN_HEAP).is_ok() {
+    if take(RUN_HEAP) {
         return;
     }
     let line = b"[LINUX] no room for the 64 MiB run heap, running in the default 16 MiB\n";
     let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
-    let _ = heap_init();
+    if heap_init().is_ok() {
+        TAKEN.store(nonos_libc::HEAP_SIZE, Ordering::Relaxed);
+    }
 }
 
 /// Whether the machine has SPARE_KB free for the large heap.

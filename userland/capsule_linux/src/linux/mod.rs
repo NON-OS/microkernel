@@ -51,6 +51,8 @@ mod recent_say;
 mod request;
 mod request_install;
 mod run_mode;
+mod run_room;
+mod run_room_say;
 mod say;
 mod seal_note;
 mod selftest_panic;
