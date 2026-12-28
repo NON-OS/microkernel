@@ -1,0 +1,134 @@
+[
+ {
+  "name": "stopped-with-system-management",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_open.rs",
+  "old": " && q1 & (SYS_MGT | IO_CTL) == 0",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "stopped-with-a-table",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_open.rs",
+  "old": " && q2 & (0b11 << 60) == 0",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "stopped-with-passes",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_open.rs",
+  "old": "    !passes_any(q2) && q2 & (0b11 << 60) == 0",
+  "new": "    q2 & (0b11 << 60) == 0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "alias-passing-goes-ahead",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_open.rs",
+  "old": "        Some(_) => Some((id, true)),\n",
+  "new": "        Some(_) => None,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "unread-goes-ahead",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_open.rs",
+  "old": "        None => Some((id, false)),\n",
+  "new": "        None => None,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "no-id-goes-ahead",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_open.rs",
+  "old": "    if ids.is_empty() {\n        return Some((0, false));\n    }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "only-the-function-asked",
+  "file": "src/hardware/broker/confine/gates.rs",
+  "old": "own.into_iter().chain(members).chain(aliases.iter().copied()).collect()",
+  "new": "own.into_iter().collect()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "asked-before-collecting",
+  "file": "src/hardware/broker/confine/gates.rs",
+  "old": "    super::interrupts::admit(&requesters(device_id, &group, &aliases))?;\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "stopped-while-remapping",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_stopped.rs",
+  "old": "if !super::units::is_enforcing() || super::intr::is_remapping() {",
+  "new": "if !super::units::is_enforcing() {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "any-segment",
+  "file": "src/hardware/broker/confine/interrupts.rs",
+  "old": "            (Some(0), Some(rid)) => ids.push(rid),",
+  "new": "            (_, Some(rid)) => ids.push(rid),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi"
+  ]
+ },
+ {
+  "name": "verdict-without-stopped",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    if want == \"0\" and STOPPED not in text:",
+  "new": "    if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd"
+  ]
+ },
+ {
+  "name": "verdict-without-refusal",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    if CLAIM_REFUSED in text:",
+  "new": "    if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd"
+  ]
+ }
+]

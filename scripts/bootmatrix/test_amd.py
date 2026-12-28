@@ -37,7 +37,8 @@ OFF = "[AMD-VI] interrupt remapping off: IVRS names no I/O APIC, so message inte
 ANSWERED = ("[AMD-VI] confined to its capsule's domain\n"
             "[driver_xhci] running\n[driver_xhci] noop ok\n")
 ON_BOOT = UNIT + CAPS.format(1) + ANSWERED
-OFF_BOOT = UNIT + OFF + CAPS.format(0) + ANSWERED
+STOPPED = "[AMD-VI] interrupts stopped at the unit: none remapped, the driver polls or takes its line\n"
+OFF_BOOT = UNIT + OFF + CAPS.format(0) + STOPPED + ANSWERED
 
 
 class Amd(unittest.TestCase):
@@ -74,6 +75,16 @@ class Amd(unittest.TestCase):
         self.assertIn("amd-iommu,intremap=off,dma-remap=on", argv)
         self.assertIn("q35,kernel-irqchip=split", argv)
         self.assertFalse(NOIR.stops)
+
+    def test_with_nothing_remapped_a_claim_goes_ahead_with_its_interrupts_stopped(self):
+        # The first such run: every claim refused, no screen, disk or USB.
+        refused = OFF_BOOT.replace(STOPPED, "[AMD-VI] refused: interrupts not remapped\n")
+        bad = judge(NOIR, refused, True)
+        self.assertIn("no claim went ahead with its interrupts stopped at the AMD-Vi unit", bad)
+        self.assertIn("a claim was refused for its interrupts", bad)
+        alias = OFF_BOOT + "[AMD-VI] refused: interrupts of 02:00.0 pass the unit\n"
+        self.assertEqual(judge(NOIR, alias, True), ["a claim was refused for its interrupts"])
+        self.assertEqual(judge(AMD, ON_BOOT, True), [], "with remapping on no such line is asked")
 
 
 if __name__ == "__main__":
