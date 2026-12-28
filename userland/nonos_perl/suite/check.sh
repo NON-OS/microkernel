@@ -70,7 +70,11 @@ has "SUMMARY total 13 pass 4 fail 6 crash 1 timeout 0 skip 2" two
 ! grep -q "^SKIP op/left.t" "$WORK/two" || fail "a resume named the skips of the list again"
 [ -e "$WORK/place/perl-test.done" ] || fail "no done mark"
 run three resume || fail "a finished run resumed with an error"
-has "SUMMARY already complete in this boot" three
+has "SUMMARY total 13 pass 4 fail 6 crash 1 timeout 0 skip 2" three
+# A done mark that keeps no summary, as one an older runner left, says the run is complete.
+: > "$WORK/place/perl-test.done"
+run threeb resume || fail "a finished run with an empty mark resumed with an error"
+has "SUMMARY already complete in this boot" threeb
 # A start from a given case runs from there; one past the last case runs
 # none and gives the summary; one past that, or a word, is refused.
 PERL_TEST_BATCH=0 run four 10 || fail "case 10 failed"

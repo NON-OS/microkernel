@@ -58,7 +58,13 @@ func runAll() int {
 	pl := &place{at: root + "/go-std-" + batch + ".at", done: root + "/go-std-" + batch + ".done"}
 	resume := len(os.Args) == 2 && os.Args[1] == "resume"
 	if _, err := os.Stat(pl.done); resume && err == nil {
-		record("SUMMARY already complete in this boot (batch %s)", batch)
+		// The summary the mark keeps, said again: the run that said it may
+		// have ended past its share of the serial console.
+		if line := keptSummary(pl.done); line != "" {
+			record("%s", line)
+		} else {
+			record("SUMMARY already complete in this boot (batch %s)", batch)
+		}
 		return 0
 	}
 	from, first := 0, true
@@ -113,13 +119,28 @@ func runAll() int {
 		}
 	}
 	pl.mark(len(packages), 'd')
-	record("SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d (batch %s)", len(packages)+len(skips),
-		pl.counts[cPass], pl.counts[cFail], pl.counts[cCrash], len(skips), batch)
-	if err := os.WriteFile(pl.done, nil, 0o644); err != nil {
+	summary := fmt.Sprintf("SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d (batch %s)",
+		len(packages)+len(skips), pl.counts[cPass], pl.counts[cFail], pl.counts[cCrash], len(skips), batch)
+	record("%s", summary)
+	if err := os.WriteFile(pl.done, []byte(summary+"\n"), 0o644); err != nil {
 		record("DONE mark not written: %v", err)
 	}
 	if pl.counts[cFail]+pl.counts[cCrash] != 0 {
 		return 1
 	}
 	return 0
+}
+
+// keptSummary is the SUMMARY line the done mark at path keeps, or "" for a
+// mark that keeps none.
+func keptSummary(path string) string {
+	text, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	line, _, _ := strings.Cut(string(text), "\n")
+	if !strings.HasPrefix(line, "SUMMARY total ") {
+		return ""
+	}
+	return line
 }

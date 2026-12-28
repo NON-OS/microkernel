@@ -44,11 +44,12 @@ extern const unsigned char php_test_pack[], php_test_pack_end[];
 
 static int say_summary(void)
 {
-	record("SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d\n", n_cases + n_skips,
+	char line[200];
+	snprintf(line, sizeof line, "SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d\n", n_cases + n_skips,
 		counts[C_PASS], counts[C_FAIL], counts[C_CRASH], counts[C_SKIP] + n_skips);
+	record("%s", line);
 	mark(n_cases, 'd');
-	int fd = open(done_path, O_WRONLY | O_CREAT, 0644);
-	if (fd < 0 || close(fd)) record("DONE mark not written: %s\n", strerror(errno));
+	if (keep_summary(done_path, line)) record("DONE mark not written: %s\n", strerror(errno));
 	return counts[C_FAIL] + counts[C_CRASH] != 0;
 }
 
@@ -76,7 +77,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 	if (argc > 1 && !strcmp(argv[1], "resume") && !access(done_path, F_OK)) {
-		record("SUMMARY already complete in this boot\n");
+		said_again(done_path);
 		return 0;
 	}
 	int from = start(argc, argv, &first);

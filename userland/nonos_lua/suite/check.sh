@@ -53,7 +53,7 @@ has "SUMMARY total 9 pass 3 fail 4 crash 1 timeout 0 skip 1" two
 ! grep -q "^SKIP" "$WORK/two" || fail "a resume named the skips again"
 [ -e "$WORK/place/lua-test.done" ] || fail "no done mark"
 "$WORK/cases" resume > "$WORK/three" 2>/dev/null || fail "a finished run resumed with an error"
-has "SUMMARY already complete in this boot" three
+has "SUMMARY total 9 pass 3 fail 4 crash 1 timeout 0 skip 1" three
 # A start from a given case runs from there; one past the last case runs
 # none and gives the summary; one past that is refused.
 "$WORK/cases" 6 > "$WORK/four" 2>/dev/null || fail "cases 6 and 7 failed"

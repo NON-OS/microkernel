@@ -167,6 +167,17 @@ def run_one(name, use):
     return 0
 
 
+def kept_summary():
+    """The SUMMARY line the done mark keeps, or, for a mark that keeps none,
+    that the run is complete."""
+    try:
+        with open(DONE) as f:
+            line = f.readline().rstrip("\n")
+    except OSError:
+        line = ""
+    return line if line.startswith("SUMMARY modules ") else "SUMMARY already complete in this boot"
+
+
 def main():
     args = sys.argv[1:]
     unpack()
@@ -179,7 +190,9 @@ def main():
     start = 0
     if args and args[0] == "resume":
         if os.path.exists(DONE):
-            print("SUMMARY already complete in this boot")
+            # The summary the mark keeps, said again: the run that said it
+            # may have ended past its share of the serial console.
+            print(kept_summary(), flush=True)
             return 0
         at, counts, state = read_state(n)
         if state is not True:
@@ -213,8 +226,10 @@ def main():
         counts[key] += 1
         print(f"RESULT {name} {word} (code {code})", flush=True)
     os.remove(AT)
-    open(DONE, "w").close()
-    print(f"SUMMARY modules {n} " + " ".join(f"{k} {counts[k]}" for k in COUNTED), flush=True)
+    summary = f"SUMMARY modules {n} " + " ".join(f"{k} {counts[k]}" for k in COUNTED)
+    with open(DONE, "w") as f:
+        f.write(summary + "\n")
+    print(summary, flush=True)
     return 0 if counts["fail"] == counts["crash"] == 0 else 1
 
 

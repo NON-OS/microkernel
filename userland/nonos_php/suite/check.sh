@@ -68,7 +68,7 @@ has "SUMMARY total 17 pass 11 fail 3 crash 1 timeout 0 skip 2"
 hasnt "SKIP $T/n_exec"
 [ -e "$WORK/a/php-test.done" ] || fail "no done mark after the summary"
 run "$WORK/a" 0 resume
-has "SUMMARY already complete in this boot"
+has "SUMMARY total 17 pass 11 fail 3 crash 1 timeout 0 skip 2"
 run "$WORK/a" 0 15
 has "RUN 15 $T/z_after"
 hasnt "RUN 14"

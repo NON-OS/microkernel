@@ -65,9 +65,20 @@ pub fn done() -> bool {
     root().join("tokio-test.done").exists()
 }
 
-/// Record that the run is complete in this boot.
-pub fn finish() {
-    let _ = std::fs::write(root().join("tokio-test.done"), b"");
+/// Record that the run is complete in this boot, keeping its SUMMARY line.
+pub fn finish(summary: &str) {
+    let _ = std::fs::write(root().join("tokio-test.done"), format!("{summary}\n"));
+}
+
+/// The SUMMARY line the done mark keeps, or, for a mark that keeps none,
+/// that the run is complete. Said again by a resume after the end: the run
+/// that said it may have ended past its share of the serial console.
+pub fn kept() -> String {
+    let text = std::fs::read_to_string(root().join("tokio-test.done")).unwrap_or_default();
+    match text.lines().next() {
+        Some(line) if line.starts_with("SUMMARY total ") => line.to_string(),
+        _ => "SUMMARY already complete in this boot".to_string(),
+    }
 }
 
 /// Where this run starts: test N for an argument N, the kept place for

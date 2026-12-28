@@ -5437,6 +5437,17 @@ fi
 unset fetch_out
 
 if [ -z "${NONOS_STATIC_IN_FLAKE:-}" ]; then
+    # The libc-test runner on the host: its records across a case's output, a
+    # crash and a resume, and the summary a resume after the end says again
+    # (userland/nonos_musl/test/runner_done.h). It compiles the runner with
+    # the host's C compiler, which the flake's static check has none of.
+    if records_out="$(bash userland/nonos_musl/test/check-runner-records.sh 2>&1)"; then
+        note ok "the libc-test runner keeps its records whole and says its summary again (check-runner-records)"
+    else
+        tail -n 5 <<< "${records_out}" >&2
+        fail_with "check-runner-records: the libc-test runner lost a record or its summary"
+    fi
+    unset records_out
     # The STARK policy root is proved once per input set and verified before any
     # copy of it is used (tools/zk_root_cache).
     if zkc_out="$(python3 -m unittest discover -s tools/zk_root_cache -t tools -p 'test_*.py' 2>&1)"; then

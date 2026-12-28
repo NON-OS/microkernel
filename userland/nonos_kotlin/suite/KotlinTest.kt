@@ -65,7 +65,9 @@ fun run(args: Array<String>): Int {
     val done = File(root, "kotlin-test.done")
     val resuming = args.size == 1 && args[0] == "resume"
     if (resuming && done.exists()) {
-        record("SUMMARY already complete in this boot")
+        /* The summary the mark keeps, said again: the run that said it may
+         * have ended past its share of the serial console. */
+        record(kept(done))
         return 0
     }
     val from = if (resuming) place.resume(names).first else start(args, cases.size, done)
@@ -88,10 +90,11 @@ fun run(args: Array<String>): Int {
         record(if (why == null) "PASS ${names[i]}" else "FAIL ${names[i]} ($why)")
     }
     val c = place.counts
-    record("SUMMARY total ${cases.size} pass ${c[Place.PASS]} fail ${c[Place.FAIL]} " +
-        "crash ${c[Place.CRASH]} timeout 0 skip 0")
+    val summary = "SUMMARY total ${cases.size} pass ${c[Place.PASS]} fail ${c[Place.FAIL]} " +
+        "crash ${c[Place.CRASH]} timeout 0 skip 0"
+    record(summary)
     place.mark(cases.size, 'd')
-    if (!runCatching { done.createNewFile() || done.exists() }.getOrDefault(false)) {
+    if (!runCatching { done.writeText(summary + "\n"); true }.getOrDefault(false)) {
         record("DONE mark not written: $done")
     }
     return if (c[Place.FAIL] + c[Place.CRASH] != 0) 1 else 0
@@ -105,4 +108,11 @@ fun verdict(case: Case): String? = try {
     f.message?.replace('\n', ' ') ?: "failed"
 } catch (t: Throwable) {
     "${t::class.java.name}: ${t.message}".replace('\n', ' ')
+}
+
+/* The SUMMARY line the done mark keeps, or, for a mark that keeps none, that
+ * the run is complete. */
+fun kept(done: File): String {
+    val line = runCatching { done.readText().lineSequence().first() }.getOrDefault("")
+    return if (line.startsWith("SUMMARY total ")) line else "SUMMARY already complete in this boot"
 }

@@ -50,7 +50,7 @@ TIMEOUT test/ruby/test_d.rb (not finished in 2 seconds)
 RUN 26 test/ruby/test_e.rb
 TIMEOUT test/ruby/test_e.rb (still running 3 seconds after it began)
 SUMMARY total 27 pass 17 fail 2 crash 1 timeout 3 skip 4
-SUMMARY already complete in this boot
+SUMMARY total 27 pass 17 fail 2 crash 1 timeout 3 skip 4
 RUN 24 test/ruby/test_c.rb
 PASS test/ruby/test_c.rb (2 passed, 1 skipped)
 BATCH stops before 25 test/ruby/test_d.rb: run ruby-test resume
