@@ -47,7 +47,7 @@ Not tested in this release.
 
 - `make boot-install` boots the sealed image as every `make boot` does: its [ESP](../overview/glossary-dma-pool.md#esp) as a FAT drive and a virtio data disk made from the image, with a software [TPM](../overview/glossary-stark-proof.md#tpm). It adds the blank disk as NVMe.
 - `make boot-installed` boots the disk the installer wrote, alone, which shows the machine starts from what was written.
-- Without the signing keys, `make dev-boot QEMU_ARGS=--install-target` does the same with the [development image](../overview/glossary-claim-epoch.md#development-image) from `make dev-image`. `make boot-installed` then boots what it wrote, since a boot of the installed disk reads no image.
+- Without the signing keys, `make dev-boot QEMU_ARGS=--install-target` does the same with the [development image](../overview/glossary-claim-epoch.md#development-image) from `make dev-image`. `make dev-boot QEMU_ARGS=--installed` then boots what it wrote, since a boot of the installed disk reads no image.
 
 VirtualBox, VMware, Hyper-V and UTM each have a page in [Virtual machines](virtual-machines.md): the settings a guest needs, the image converted to the disk format of each, and what NONOS drives there.
 

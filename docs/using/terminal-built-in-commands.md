@@ -35,6 +35,10 @@ The commands built into the shell, part of [Terminal](terminal.md).
 | `rev` | Reverse the characters in each line ([`text.rs:57`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L57 "rev")). |
 | `hex <text...>`, `hex -d <hex...>` | Join text arguments with single spaces and print their bytes as lowercase hex. With `-d`, decode hex to bytes, ignoring ASCII whitespace. An odd digit count or a non-hex byte fails ([`crypto.rs:19`](../../userland/capsule_terminal/src/command/builtin/help_usage/crypto.rs#L19 "hex")). |
 | `b64 <text...>`, `b64 -d <base64>` | Join text arguments with single spaces and encode their bytes as Base64. With `-d`, decode Base64 to bytes. Invalid input fails ([`crypto.rs:20`](../../userland/capsule_terminal/src/command/builtin/help_usage/crypto.rs#L20 "b64")). |
+| `printf <format> [arg...]` | Write the arguments through a format: `%s %d %x %c %%` and the escapes `\n` and `\t`; the format is reused for the rest ([`text.rs:42`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L42 "printf")). |
+| `seq [first [step]] last` | A column of integers, one a line, up or down ([`text.rs:45`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L45 "seq")). |
+| `true`, `false` | Do nothing and succeed, or fail; for `&&` and `\|\|` ([`text.rs:46-47`](../../userland/capsule_terminal/src/command/builtin/help_usage/text.rs#L46-L47 "true")). |
+| `hash [-a sha256\|sha512] <text...>` | The digest of the arguments, SHA-256 by default ([`crypto.rs:23`](../../userland/capsule_terminal/src/command/builtin/help_usage/crypto.rs#L23 "hash")). |
 
 | System and identity | What it does |
 |---|---|
@@ -43,7 +47,10 @@ The commands built into the shell, part of [Terminal](terminal.md).
 | `ps` | Every process by its name, what it is doing (running, waiting, stopped or ended) and the memory it holds in MB, with its pid; a table where the Terminal is wide enough, else each process on two lines ([`system.rs:26`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L26 "ps"), [`ps_rows.rs:43`](../../userland/capsule_terminal/src/command/builtin/ps_rows.rs#L43 "state_said")). |
 | `kill <pid or name> [signal]` | Signal a process, as in `kill browser`. Signal 9 by default ([`system.rs:28`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L28 "kill")). |
 | `sys` | Version and build identity together ([`system.rs:32`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L32 "sys")). |
-| `battery` | The charge, when the kernel gives one. In this release it prints `No battery` or `Battery status unavailable`, never a charge ([`system.rs:38`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L38 "battery")). |
+| `nonos dev new NAME LANGUAGE`, `nonos dev grant NAME PHRASE`, `nonos dev confirm CODE` | Start an app of your own from a template, and grant it a capability at the console; see [Build an app](build-an-app.md) ([`system.rs:35`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L35 "nonos dev")). |
+| `attest` | What the loader checked, the hash of the kernel and the one its proof was for ([`crypto.rs:29`](../../userland/capsule_terminal/src/command/builtin/help_usage/crypto.rs#L29 "attest")). |
+| `pcr` | The measured-boot hashes alone, one a line ([`crypto.rs:32`](../../userland/capsule_terminal/src/command/builtin/help_usage/crypto.rs#L32 "pcr")). |
+| `battery` | The charge as `battery 57%` when the kernel gives one, else `No battery` or `Battery status unavailable` ([`system.rs:38`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L38 "battery")). |
 | `about` | What this terminal is and how it reaches the rest of the system ([`system.rs:39`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L39 "about")). |
 | `version` | The release this terminal was built in, and who signed it ([`system.rs:40`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L40 "version")). |
 | `receipt [--hex]` | Every capsule as the kernel recorded it: measurement, signer, capabilities ([`system.rs:42`](../../userland/capsule_terminal/src/command/builtin/help_usage/system.rs#L42 "receipt")). |
@@ -72,7 +79,7 @@ The commands built into the shell, part of [Terminal](terminal.md).
 | `git` | A git client over HTTPS. See [Git](terminal-git-and-linux.md#git) ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:32`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L32 "git")). |
 | `nox [command]` | The nox command index, or a command by its nox name ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:36`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L36 "nox")). |
 | `qwen [tier] [question]` | Chat with a Qwen model on this machine, offline ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:49`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L49 "qwen")). |
-| `run <app>`, `open <app>` | Bring an app window forward: `files`, `editor`, `settings`, `calc`, `about`, `procs`, `term` ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:38`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L38 "run")). |
+| `run <app>`, `open <app>` | Bring an app window forward: `files`, `editor`, `settings`, `calc`, `proofs`, `procs`, `term` ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:38`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L38 "run")). |
 | `exec <name> [argv...]` | Load a store capsule as this terminal child and run it in the foreground ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:44`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L44 "exec")). |
 
 | Shell | What it does |
@@ -87,7 +94,6 @@ The commands built into the shell, part of [Terminal](terminal.md).
 | `theme [name]` | Switch the terminal colours, or list them ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:25`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L25 "theme")). |
 | `clear` | Empty the scrollback ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:26`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L26 "clear")). |
 | `help [command]` | The grouped list, or one command in detail ([`userland/capsule_terminal/src/command/builtin/help_usage/settings.rs:27`](../../userland/capsule_terminal/src/command/builtin/help_usage/settings.rs#L27 "help")). |
-| `man <command>` | Print the same built-in command page as `help <command>`, with usage and any examples. A missing or unknown name fails. |
 | `exit` | Close this terminal. `quit` is the same ([`userland/capsule_terminal/src/command/builtin/help_usage/apps.rs:48`](../../userland/capsule_terminal/src/command/builtin/help_usage/apps.rs#L48 "exit")). |
 
 The shell also answers to names `help` does not list: `dir` (`ls`), `del` (`rm`), `caps` (`capsules`), `svc` (`service`), `host` (`nslookup`), `ip` (`ifconfig`), `bat` (`battery`), `profile` (`theme`), `commands` (`help`), and the nox names `where`, `in`, `read`, `copy`, `mk` and `move` ([`files.rs:44`](../../userland/nonos_shell/src/route/files.rs#L44 "dir")). It also has `write <file> <text>`, `keep <path>` (see [Files](files.md)), `basename`, `dirname`, `apps`, `display`, `motd`, `neofetch`, and `pull` and `push`, which copy a file from or to a host over plain TCP.

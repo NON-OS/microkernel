@@ -29,7 +29,7 @@ installer take the i8042 PS/2 keyboard VMware gives every guest ([ports.rs](../.
 
 A virtual TPM needs the machine to be encrypted in VMware. Without one, the
 guest needs RDRAND from the host processor; if the menu lists
-`HARDWARE RNG` as missing, it did not get it.
+`hardware RNG` as missing, it did not get it.
 
 ## See also
 

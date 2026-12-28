@@ -1,6 +1,6 @@
 # Privacy apps
 
-The Linux apps in the App Store whose job is privacy: what each one protects, what it leaves exposed, and where its box stops. Every app here is an Alpine v3.20 package that the store installs in the box its release is sold with ([The marketplace catalogue](../userland/marketplace-catalogue.md)).
+The Linux apps in the Marketplace whose job is privacy: what each one protects, what it leaves exposed, and where its box stops. Every app here is an Alpine v3.20 package that the store installs in the box its release is sold with ([The marketplace catalogue](../userland/marketplace-catalogue.md)).
 
 Each claim is marked with how far it has been checked:
 
@@ -46,7 +46,7 @@ Listing `linux.profanity`, package `profanity 0.14.0-r1` ([`linux-catalogue.lock
 
 ### Using it
 
-1. Install `linux.profanity` from the Linux tab of the App Store, then run `linux profanity` in the Terminal (`linux` starts a Linux program; see [Linux programs](linux-programs.md)). Its policy grants NET_ANON. It starts once, in a role without Network, and at its first connection the anonymity front grants its run the network on that policy, over Tor or Nym only ([`network-grant.md:1`](../../userland/capsule_linux/design/network-grant.md#L1 "network")). *host-tested* ([`lib.rs:17`](../../userland/linux_net_grant/src/lib.rs#L17 "granted")) `linux profanity --version` runs. *booted* (docs/market/evidence/catalogue/integ-boot-2026-10-26) A connection over Tor or Nym is not yet seen on a boot. *design*
+1. Install `linux.profanity` from the Linux tab of the Marketplace, then run `linux profanity` in the Terminal (`linux` starts a Linux program; see [Linux programs](linux-programs.md)). Its policy grants NET_ANON. It starts once, in a role without Network, and at its first connection the anonymity front grants its run the network on that policy, over Tor or Nym only ([`network-grant.md:1`](../../userland/capsule_linux/design/network-grant.md#L1 "network")). *host-tested* ([`lib.rs:17`](../../userland/linux_net_grant/src/lib.rs#L17 "granted")) `linux profanity --version` runs. *booted* (docs/market/evidence/catalogue/integ-boot-2026-10-26) A connection over Tor or Nym is not yet seen on a boot. *design*
 2. `/connect you@example.org`. Give the password at the prompt.
 3. `/omemo gen`, then `/omemo policy always`. Until homes are kept across a reboot, do this once per boot.
 4. Before you trust a contact: compare fingerprints over another channel, then `/omemo trust <contact> <fingerprint>`.

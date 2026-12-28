@@ -14,19 +14,19 @@ The build runs in Nix with flakes turned on, and needs nothing else on the host.
 
 ```
 make doctor
-make
+make build
 make seal
 ```
 
 Not tested in this release.
 
-- `make` builds the kernel, every [capsule](../overview/glossary-boot-root-record.md#capsule), the Linux userland and the loader, unsigned and built to be reproducible. The build ends with a receipt that names every artifact by sha256.
+- `make build` builds the kernel, every [capsule](../overview/glossary-boot-root-record.md#capsule), the Linux userland and the loader, unsigned and built to be reproducible. The build ends with a receipt that names every artifact by sha256.
 - `make seal` enrolls, signs and packs those bytes into a bootable image. It needs signing keys, which a build never holds. Without them the seal stops and names each missing key file. `make dev-image` below makes a bootable test image without them. [Seal](../build/seal.md) explains each step.
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart LR
-  build[make] --> seal[make seal]
+  build[make build] --> seal[make seal]
   seal --> img[nonos.img]
   seal --> iso[nonos.iso]
   seal --> rec[nonos-release.json]
@@ -115,7 +115,7 @@ A development image is checked the same way in `target/dev/tree/target/release/s
 - A development image, without the signing keys
   - The twin, of the `qemu` profile unless one is named, sealed under `target/dev` with throwaway keys: `DEV_ATTR` and `DEV_DESKTOP` in [`mk/top/dev.mk:6-17`](../../mk/top/dev.mk#L6-L17 "DEV_ATTR").
   - Path-only attestation and the development loader: `defaults` in [`tools/nix/config.nix:241-247`](../../tools/nix/config.nix#L241-L247 "defaults"), and `loaders` in [`tools/nix/config.nix:106-108`](../../tools/nix/config.nix#L106-L108 "loaders").
-  - The path of the `standard` twin: `main` in `tools/nonos-dev-image:146-160`.
+  - The path of the `standard` twin: `main` in `tools/nonos-dev-image:122-124`.
 - Check the image
   - The sha256 of each sealed file in `nonos-release.json`: `record` and `sealed` in [`tools/nonos_seal/verify.py:90-105`](../../tools/nonos_seal/verify.py#L90-L105 "sealed").
   - The stick image recorded as `usb`: `record` in [`tools/nonos_seal/verify.py:99`](../../tools/nonos_seal/verify.py#L99 "record").

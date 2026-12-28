@@ -27,11 +27,12 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Privacy networks](privacy-network.md) | choose between Nym, Tor and Direct |
 | [The Browser](browser.md) | open pages and search, switch a window network, and see what a site learns |
 | [Linux programs](linux-programs.md) | run `sh`, `python3`, `sqlite3` and the other Linux tools |
+| [Programming languages](languages.md) | install C, C++, Python, JavaScript, Go or Rust from the Marketplace and run it in the Terminal |
 | [Run a program in a box](linux-box.md) | run a program you do not trust in a sealed box, and read what it tried |
 | [Build an app on this machine](build-an-app.md) | start a Rust app with `nonos dev new`, build it here, run it with only what it needs, grant it more, and publish it to the Agora |
 | [Local model](local-ai.md) | chat with the Qwen model on this machine, offline, and pick its tier |
 | [Build software with local agents](agents.md) | give a prompt and its tests, approve the tests once, and let local models build, test, review and ship it |
-| [Privacy apps](privacy-apps.md) | install the privacy apps from the App Store, and learn what each protects and what it does not |
+| [Privacy apps](privacy-apps.md) | install the privacy apps from the Marketplace, and learn what each protects and what it does not |
 | [Monero wallet](monero.md) | make or restore a Monero wallet, choose its node, and keep its seed |
 | [SimpleX Chat](simplex.md) | message with no user identifiers: a profile, a contact, where messages are kept, over Tor (first draft) |
 | [DarkFi](darkfi.md) | install the software-rendered chat app of DarkFi, DarkIRC, its wallet and a local dev chain, and how they reach their peers over Tor |

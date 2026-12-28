@@ -26,6 +26,8 @@ Standard images carry these programs: BusyBox inside the personality, the rest i
 | `make` | GNU make | 4.4.1 ([`sources.txt:48`](../../tools/nix/sources.txt#L48 "make")) |
 | `openssl` | OpenSSL command line | 3.5.9 ([`sources.txt:15`](../../tools/nix/sources.txt#L15 "openssl")) |
 
+Once the Python app image is installed from the Marketplace, `linux python3` starts its Python 3.14; the 3.12.15 above stays as `linux python3.12` and `linux python` ([Programming languages](languages.md)).
+
 The other names (`python`, `python3.12`, `tclsh8.6`) are links in `/etc/nonos-links` ([`nonos-links:1`](../../userland/linux_userland/nonos-links#L1 "python")). The `/bin/qwenchat` programs are there too; they run the local model, see [Local AI](local-ai.md) ([`tools/nix/userland.nix:120`](../../tools/nix/userland.nix#L120 "qwenchat")).
 
 BusyBox is built into the personality itself, so a machine with nothing in its store still runs a real Linux program. A name the Linux tree does not hold runs as a BusyBox program when BusyBox has one by that name ([`applets.rs:17`](../../userland/capsule_linux/src/linux/applets.rs#L17 "BusyBox")). Its table in the shipped binary lists 305 names, `[` and `[[` among them: `ash`, `awk`, `sed`, `grep`, `vi`, `tar`, `less`, `xxd` and the rest ([`applets_tests.rs:28`](../../userland/capsule_linux_proofs/src/tests/calls/applets_tests.rs#L28 "305")). To see what is in the tree:

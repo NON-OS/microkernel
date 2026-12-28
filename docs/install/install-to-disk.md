@@ -8,7 +8,7 @@ The installer is `capsule_install`. It writes the system this machine is running
 
 - Boot the stick and choose `Install NØNOS` in the boot menu. Setup opens with Install chosen on its Mode step. When you finish the Review step, the installer takes the whole screen, with no desktop behind it. If the stick kept its answers under an earlier release, setup does not run and the installer opens at once.
 - Choose `Install to this computer` on the Mode step of setup, on any boot that runs setup.
-- From the desktop, type `open install` in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/run.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/run.rs#L33 "launch_named"); `install` alone is the package command), or in a live session choose `Install NONOS` in the offer the desktop shows ([`userland/capsule_desktop_shell/src/server/handlers/live_prompt/click.rs:20-21`](../../userland/capsule_desktop_shell/src/server/handlers/live_prompt/click.rs#L20-L21 "INSTALLER")). The installer then runs in a window. No image has the Install tile of the dock ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")).
+- From the desktop, type `open install` in a Terminal ([`userland/capsule_terminal/src/command/builtin/nox/run.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/run.rs#L33 "launch_named"); `install` alone is the package command), or in a live session choose `Install NØNOS` in the offer the desktop shows ([`userland/capsule_desktop_shell/src/server/handlers/live_prompt/click.rs:20-21`](../../userland/capsule_desktop_shell/src/server/handlers/live_prompt/click.rs#L20-L21 "INSTALLER")). The installer then runs in a window. No image has the Install tile of the dock ([`userland/capsule_desktop_shell/Capsule.mk:33-40`](../../userland/capsule_desktop_shell/Capsule.mk#L33-L40 "desktop-dock")).
 
 If you leave the full-screen installer without installing, the desktop starts, and the kernel log says `[INIT] installer ended without a restart; starting the desktop`. A kernel built without the installer stops an install boot with `Install NONOS: this image has no installer`, before anything starts.
 
@@ -71,7 +71,7 @@ The installer makes the whole plan when you choose the disk, and says on the Con
 | Message | Why |
 |---|---|
 | `the disk holds ...; NØNOS needs a disk of at least ... (2177 MiB)` | the disk is smaller than 2177 MiB, the floor for every image whose boot files fit in 1 GiB |
-| `this disk uses 4096-byte blocks, and NONOS lays its partition table out in 512-byte ones, which firmware would not find here` | the disk logical blocks are not 512 bytes |
+| `This disk uses 4096-byte blocks, and NØNOS lays its partition table out in 512-byte ones, which firmware would not find here` | the disk logical blocks are not 512 bytes |
 | `this boot's store is still loading; choose the disk again` | the running store is not loaded yet, so what it carries is not all there |
 | `the kernel gave no entropy for the identifiers` and an errno | no randomness for the disk and partition GUIDs |
 | `that disk has no working driver` | the row is not a disk the installer can write |

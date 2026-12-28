@@ -10,10 +10,10 @@ What the Marketplace and the Terminal command `market` can install on NONOS, how
 
 ## What you can install
 
-| Tab | What it lists | In 0.9.3 |
+| Tab | What it lists | In this release |
 |---|---|---|
 | `Models` | The Qwen tiers | 20 tiers. Installing one puts its model files on the [data volume](../overview/glossary-claim-epoch.md#data-volume); the chat program is part of the image. See [Local AI](local-ai.md). |
-| `Linux` | Linux apps the signed catalogue lists | The apps of the catalogue from Alpine (editors, git, age, minisign, Monero, KeePassXC, Telegram, zathura and more; `docs/userland/marketplace-catalogue.md`). 25 come from Alpine and six are built from source or pinned: the SimpleX Chat terminal client and its core, and the DarkFi `drk`, `darkirc`, `darkfid` and chat app. The six list only on an image built with a NONOS package mirror. |
+| `Linux` | Linux apps the signed catalogue lists | The apps of the catalogue from Alpine (editors, git, age, minisign, Monero, KeePassXC, Telegram, zathura and more; `docs/userland/marketplace-catalogue.md`). 25 come from Alpine and six are built from source or pinned: the SimpleX Chat terminal client and its core, and the DarkFi `drk`, `darkirc`, `darkfid` and chat app. The six list only on an image built with a NONOS package mirror. Two more are app images, an app with its whole closure: LibreOffice and Telegram Desktop ([App images](../market/app-images.md)). |
 | `NØNOS` | NØNOS apps | None. NONOS apps ship in the image, so the catalogue lists none and the tab says `this catalogue lists no NØNOS apps`. A NONOS app from elsewhere comes as a package file; see [Install a package file](marketplace-install-a-package-file.md). |
 | `Community` | Apps from other publishers | None yet: `this catalogue lists no community apps yet`. |
 | `All` | Everything above | |
@@ -24,11 +24,11 @@ The head says how many listings the tab and the search match, as `N listed`. A Q
 
 The catalogue is signed with the marketplace operator key. The flake build behind `make` embeds the signed index and model catalogue committed under `nonos-data/market/` and `nonos-data/models/`, and both are in the tree at this release; the index lists the Qwen tiers. A seal without the operator key leaves those files as they are. Only a build with no such file embeds an empty catalogue, which the market reads as no catalogue at all, and then every tab is empty.
 
-Nothing costs money. A payment [capsule](../overview/glossary-boot-root-record.md#capsule) is in the tree and has build rules, but no kernel profile embeds it, so no 0.9.3 image carries it.
+Nothing costs money. A payment [capsule](../overview/glossary-boot-root-record.md#capsule) is in the tree and has build rules, but no kernel profile embeds it, so no image carries it.
 
 ## Programs with a window
 
-Seven of the 31 programs have a box that grants `WAYLAND`: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and the DarkFi chat app. Each opens in its own window inside the NØNOS frame, with a title bar, and gets no other right from that. The rest run in the Terminal. [Linux programs](linux-programs.md#programs-with-a-window) says how a window is drawn and what it can reach.
+Nine of the 33 Linux listings have a box that grants `WAYLAND`: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura, the DarkFi chat app, and the app images of LibreOffice and Telegram Desktop. Each opens in its own window inside the NØNOS frame, with a title bar, and gets no other right from that. The rest run in the Terminal. [Linux programs](linux-programs.md#programs-with-a-window) says how a window is drawn and what it can reach.
 
 ## Use the Marketplace window
 
@@ -39,7 +39,7 @@ Open `Marketplace` by typing `marketplace` in a Terminal ([`userland/capsule_ter
 | Up, Down, Page Up, Page Down, Home, End | Move through the list. |
 | Left and Right | Change tab. |
 | `/` | Search, descriptions included. |
-| Enter | The next sensible step: install, wait, or open; an app built on this machine starts in the Terminal. |
+| Enter | The next sensible step: install, wait, or open. A program with a window opens in it; a terminal program, and an app built on this machine, starts in the Terminal, and the card names the command it types there, `linux <name>`. |
 | `o` | Open an installed listing. |
 | `u` | Uninstall. |
 | `d` | Install a Qwen tier with its model downloaded directly. |
@@ -60,7 +60,7 @@ market uninstall linux.qwen-small
 
 Not tested in this release.
 
-`market list` prints as pacman prints a search: a `:: 12 listings` heading, then a row a listing, `linux/htop  htop  [installed]`, the names lined up and the standing in brackets, green when installed, cyan when ready to install, yellow while installing or uninstalling, red when the last try failed and dim when it cannot install here; sent to a file it is the same words with no colour (`row` in `userland/capsule_terminal/src/command/builtin/market/list_row.rs`). `market` asks the same market service as the window, `market.index`, and takes these four forms. `market install` refuses any id that does not start with `linux.`: `NØNOS capsules come with the image`. When the market says a listing cannot install, it prints each gate that fails. After `install`, `market info <id>` shows how the install goes.
+`market list` prints as pacman prints a search: a `:: 12 listings` heading, then a row a listing, `linux/git  Git  [installed]`, the names lined up and the standing in brackets, green when installed, cyan when ready to install, yellow while installing or uninstalling, red when the last try failed and dim when it cannot install here; sent to a file it is the same words with no colour (`row` in `userland/capsule_terminal/src/command/builtin/market/list_row.rs`). `market` asks the same market service as the window, `market.index`, and takes these four forms. `market install` refuses any id that does not start with `linux.`: `NØNOS capsules come with the image`. When the market says a listing cannot install, it prints each gate that fails. After `install`, `market info <id>` shows how the install goes.
 
 ## What needs a network
 

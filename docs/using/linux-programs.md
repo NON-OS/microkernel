@@ -27,6 +27,7 @@ All but `linux sqlite3` come from the tour the image carries at `/usr/share/nono
 - A bare name is looked for along the guest PATH; a name with a slash is a path in the Linux tree. `linux` alone prints `usage: linux [--box strict|offline|learn|allow:<folder|net:host:port>,...] <program> [arguments]`. To run a program in a sealed box and get a report of what it tried, see [Run a program in a box](linux-box.md).
 - The output of the program appears in the Terminal and the keyboard is its input. `Ctrl+C` sends it SIGINT, which a program may catch or ignore, as on Linux. Pressed three times within 2 seconds, it ends the program with SIGKILL, which no program can catch; after the second press the Terminal says `linux: press Ctrl+C once more within 2 seconds to end the program`. A program ended this way exits with status 137.
 - One Linux program runs at a time. A second one is refused with `linux: a Linux program is already running in a terminal; one runs at a time, so end it (Ctrl-C) first`.
+- A name that is an installed Marketplace package, such as `linux monero` or `linux gcc` for the GCC app image, runs the program that package was installed as, with the options its listing gives and those you type ([`launch.rs:39`](../../userland/capsule_linux/src/linux/terminal_launch/launch.rs#L39 "image_word")). An app image's word is checked before the PATH; see [Programming languages](languages.md).
 - A name nothing holds is answered with `command not found`, and the line says where it looked.
 
 The program runs under the [Linux personality](../overview/glossary-linux-personality.md#linux-personality), the [capsule](../overview/glossary-boot-root-record.md#capsule) `capsule_linux`, which answers every Linux system call the program makes. The kernel itself knows nothing of Linux.
@@ -51,7 +52,7 @@ The Terminal asks the kernel to start `capsule_linux` in the terminal role. Befo
 
 A program whose box grants `WAYLAND` opens its own window on the NØNOS desktop. The personality carries a Wayland bridge: the program speaks the Wayland protocol to it, and the bridge hands the drawing to the compositor and the window manager, so the window has a title bar, moves, resizes and closes like any other. The box decides what else the program reaches. KeePassXC, for example, has a window and a home folder and no network.
 
-Seven programs in the catalogue are listed with a window: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and the DarkFi chat app. For Telegram the evidence shows its welcome screen and no more. [What is new in 0.9.3](../release/0.9.3-what-is-new.md) lists the boots that show each one.
+Seven programs in the catalogue are listed with a window: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and the DarkFi chat app, and so are the app images of LibreOffice and Telegram Desktop. For Telegram the evidence shows its welcome screen and no more. [What is new in 0.9.3](../release/0.9.3-what-is-new.md) lists the boots that show each one.
 
 ## What does not work
 
@@ -59,7 +60,7 @@ Seven programs in the catalogue are listed with a window: swayimg, Telegram Desk
 - A program is told the machine has one CPU, whatever it has. That is only what the Linux personality reports to its guests: the kernel itself schedules on every core, and the threads of a program can run on several cores at once.
 - No internet unless a box names where it may go, as above.
 - Nothing a program writes outlives it, except what a `>` redirect keeps.
-- More packages come only from the Linux tab of the Marketplace, and the standard build lists none; see [Marketplace](marketplace.md).
+- More packages come from the Linux tab of the Marketplace, or `market list` in the Terminal; see [Marketplace](marketplace.md).
 
 ## When `linux` does not start
 

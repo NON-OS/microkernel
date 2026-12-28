@@ -7,7 +7,7 @@ How to put `nonos.img` on a USB stick, check that it arrived whole, and boot fro
 - A stick of 2 GB or more. The image is about 995 MiB ([Requirements](requirements.md#usb-stick)).
 - Everything on the stick is destroyed.
 - The image, built and sealed: `target/release/<profile>/nonos.img` ([Get an image](get-an-image.md)). Write `nonos.img`, not `nonos.iso`.
-- Without the signing keys, `make dev-image PROFILE=standard` gives a [development image](../overview/glossary-claim-epoch.md#development-image) at `target/dev/tree/target/release/standard-dev/nonos.img` ([The seal](../build/seal.md#without-the-release-keys)). `make usb` writes it when it is the newest image here, or with `FOR=dev`. By hand, put its path in place of `target/release/standard/nonos.img` below. A plain `make dev-image` builds the `qemu` profile, which leaves out the Wi-Fi, Intel and Realtek Ethernet and I2C touchpad drivers.
+- Without the signing keys, `make dev-image PROFILE=standard` gives a [development image](../overview/glossary-claim-epoch.md#development-image) at `target/dev/tree/target/release/standard-dev/nonos.img` ([The seal](../build/seal.md#without-the-release-keys)). `make usb` writes it when it is the newest image here, or with `FOR=full`. By hand, put its path in place of `target/release/standard/nonos.img` below. A plain `make dev-image` builds the `qemu` profile, which leaves out the Wi-Fi, Intel and Realtek Ethernet and I2C touchpad drivers.
 
 Find the stick device name first, and check its size, so that you do not write over a disk you need. On Linux:
 

@@ -76,7 +76,7 @@ Its report ends with the tightest `nonos-box 1` file that would let a run do wha
 - `base strict` and `network none` for a run that wrote nothing and connected nowhere.
 - Comments for what no file can name or allow: a path with a byte no folder may have, and what it was refused that no line allows (such as `exec 1`). If the destinations are too many for one box word, the file says so.
 
-Read the file before you use it: it is what one run did, not what the program may need on another. Save it, check it with `agentproof policy check`, and run with the word it gives.
+Read the file before you use it: it is what one run did, not what the program may need on another. Save it, check it with `agentproof policy check FILE` on a build machine (it is not a command on NONOS), and run with the word it gives.
 
 ## Where this comes from
 
