@@ -32,7 +32,7 @@ Every runtime below but Node.js has the status **built**: its build script, its 
 | [Python](python.md) | `userland/nonos_cpython`, CPython 3.14 | built | none (O-R5) | `userland/nonos_cpython/build.sh [out-dir [arch]]` | `cpython` |
 | [Go](go.md) | `userland/nonos_go`, Go 1.27.5 | built | O-R4: a partial run of `go test std`, row open | `userland/nonos_go/build.sh [out-dir [arch...]]` | `go-std`, `go-tests`, `go-proof`, development only |
 | [JavaScript](javascript-and-wasm.md) | `userland/nonos_js`, QuickJS-ng 0.15.1 | built | none (O-R6) | `userland/nonos_js/build.sh [out-dir [arch]]` | `test262`, development only; `js` declared, not included |
-| [Node.js](javascript-and-wasm.md) | `userland/nonos_node`, Node.js 26.15.0 | libuv built; no `node` built yet | none (O-R6) | `userland/nonos_node/build-libuv.sh [out-dir [arch]]` | none |
+| [Node.js](javascript-and-wasm.md) | `userland/nonos_node`, Node.js 26.15.1 | libuv built; no `node` built yet | none (O-R6) | `userland/nonos_node/build-libuv.sh [out-dir [arch]]` | none |
 | [WebAssembly](javascript-and-wasm.md) | `userland/nonos_wasm`, wasm3 0.5.0 | built | none (O-R7) | `userland/nonos_wasm/build.sh [out-dir [arch]]` | `wasm`, `wasm-spec`, development only |
 | [Java](jvm.md) | `userland/nonos_java`, OpenJDK 25 Zero | built, x86_64 only | none (O-R8) | `userland/nonos_java/build.sh [out-dir [arch]]` | `java-test`, development only |
 | [Kotlin](jvm.md) | `userland/nonos_kotlin`, Kotlin 2.5.0 on that JDK | built | none | `userland/nonos_kotlin/build.sh [OUT]` | inside `java-test` |

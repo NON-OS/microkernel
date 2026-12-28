@@ -1,6 +1,6 @@
 # JavaScript and WebAssembly
 
-This page is for a developer who runs JavaScript or a WebAssembly module on NONOS. Three runtimes are in the tree, each a program of the NONOS C library: `js`, QuickJS-ng 0.15.1 with its `std` and `os` modules (`userland/nonos_js`); `wasm`, the wasm3 0.5.0 interpreter with a WASI preview 1 layer of its own (`userland/nonos_wasm`); and a port of Node.js 26.15.0 (`userland/nonos_node`), of which only libuv is built. Status: `js` and `wasm` built; for Node.js, libuv built and no `node` built yet. No booted run is recorded ([rows O-R6 and O-R7](../../release/0.9.4/os-apps.md#runtimes-and-compilers)).
+This page is for a developer who runs JavaScript or a WebAssembly module on NONOS. Three runtimes are in the tree, each a program of the NONOS C library: `js`, QuickJS-ng 0.15.1 with its `std` and `os` modules (`userland/nonos_js`); `wasm`, the wasm3 0.5.0 interpreter with a WASI preview 1 layer of its own (`userland/nonos_wasm`); and a port of Node.js 26.15.1 (`userland/nonos_node`), of which only libuv is built. Status: `js` and `wasm` built; for Node.js, libuv built and no `node` built yet. No booted run is recorded ([rows O-R6 and O-R7](../../release/0.9.4/os-apps.md#runtimes-and-compilers)).
 
 ## js
 

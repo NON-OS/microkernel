@@ -52,7 +52,7 @@ CPython 3.14.11 as one static program with every extension module linked in ([`b
 
 ### JavaScript and WebAssembly
 
-- `js`: QuickJS-ng `qjs` with `qjs:std` and `qjs:os` ([`build.sh:38`](../../../userland/nonos_js/build.sh#L38 "V")); `test262` is its `run-test262`. Node.js 26.15.0: libuv and its test runner are built, node itself is not ([`build-node.sh:8`](../../../userland/nonos_node/build-node.sh#L8 "jitless")).
+- `js`: QuickJS-ng `qjs` with `qjs:std` and `qjs:os` ([`build.sh:38`](../../../userland/nonos_js/build.sh#L38 "V")); `test262` is its `run-test262`. Node.js 26.15.1: libuv and its test runner are built, node itself is not ([`build-node.sh:8`](../../../userland/nonos_node/build-node.sh#L8 "jitless")).
 - `wasm`: wasm3 0.5.0 with a confined WASI preview 1 of this tree ([`build.sh:2`](../../../userland/nonos_wasm/build.sh#L2 "wasm3"), [`wasi.c:49`](../../../userland/nonos_wasm/wasi/wasi.c#L49 "wasi_snapshot_preview1")); `wasm-spec` is the spec test driver of wasm3 rewritten in Rust, so its log compares line for line with Linux ([`main.rs:33`](../../../userland/capsule_wasm_spec/src/main.rs#L33 "main")).
 
 ### Zig, the Java runtime and Ruby

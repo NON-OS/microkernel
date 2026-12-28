@@ -1,6 +1,6 @@
 # Nodes and wallets
 
-This page covers the Node.js port, the wallet and the keyring. 0.9.4 adds `nonos_node`, a build of Node.js 26.15.0 on the NONOS C library with V8 jitless, and the wallet of the depth 26 shielded pool, which reads the pool through two hosts and holds what it reads to the pool itself. The keyring gains a developer key, agent allowances, git credentials and the kept release roots. The [NOX and the Agora](nox-and-the-agora.md) page covers the contracts the wallet pays into, and [network and privacy](network-and-privacy.md) covers the routes it reads them over.
+This page covers the Node.js port, the wallet and the keyring. 0.9.4 adds `nonos_node`, a build of Node.js 26.15.1 on the NONOS C library with V8 jitless, and the wallet of the depth 26 shielded pool, which reads the pool through two hosts and holds what it reads to the pool itself. The keyring gains a developer key, agent allowances, git credentials and the kept release roots. The [NOX and the Agora](nox-and-the-agora.md) page covers the contracts the wallet pays into, and [network and privacy](network-and-privacy.md) covers the routes it reads them over.
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%

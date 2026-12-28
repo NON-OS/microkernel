@@ -7,7 +7,7 @@
 # console are the steps of userland/nonos_musl/test/libc-test.steps, with
 # the same throwaway passphrase that only this disposable image ever sees.
 # The console then runs, each output on the Terminal and in serial.log:
-#   node --version                          v26.15.0
+#   node --version                          v26.15.1
 #   node -p process.versions.v8             V8 14.6, build 202, patch 34,
 #                                           embedder string -node.58
 #   node --no-jitless -p "[process.config.variables.v8_jitless, typeof WebAssembly]"
