@@ -28,6 +28,13 @@ from pathlib import Path
 PATH_ATTR = re.compile(r'#\[path\s*=\s*"([^"]+)"\]')
 INCLUDE = re.compile(r'include_(?:str|bytes)!\(\s*"([^"]+)"\s*\)')
 MANIFEST = re.compile(r'CARGO_MANIFEST_DIR"\s*\)\s*,\s*"([^"]+)"')
+# The other form of a path after the manifest: Path::new(env!(..)).join("../..").
+MANIFEST_JOIN = re.compile(r'CARGO_MANIFEST_DIR"\s*\)\s*\)\s*\.join\(\s*"([^"]+)"')
+STRING = re.compile(r'"([\w./-]{2,200})"')
+# A crate that walks a whole top-level directory at run time but whose tests
+# are too slow to run on each change below it: `<crate> <directory> <why>`,
+# one a line. Shrink-only: a line whose crate walks that directory no more fails.
+WALKERS = "tools/nonos_proofs_affected/walkers.txt"
 
 
 def _path_deps(crate):
@@ -120,10 +127,9 @@ def mounted(crate, root):
 
 def inputs(crate, root):
     """(dirs, files): what `crate` compiles or reads, inside `root`. Neither
-    the root nor a whole top-level directory that is not a crate is one: a
-    test that joins names to them at run time (the ROOT of service_owner,
-    tpm_enroll_proofs' tools/) reads what no scan can name, and the nightly
-    run of every crate covers it."""
+    the root nor a whole top-level directory that is not a crate is one here:
+    what a test reads at run time, a whole top-level directory included, is
+    added by `tested`, for the runs of tests; a build reads none of it."""
     root = root.resolve()
     dirs, files, todo = set(), set(), [crate.resolve()]
     while todo:
@@ -135,3 +141,79 @@ def inputs(crate, root):
         (dirs if p.is_dir() else files).add(p)
         todo += _edges(p)
     return {d for d in dirs if d.is_relative_to(root)}, {f for f in files if f.is_relative_to(root)}
+
+
+@functools.cache
+def _read_at_run(crate, root):
+    """(folders above it it names, paths) a test of `crate` reads at run
+    time by a string: a relative path from the crate, where cargo test runs
+    it, that climbs out of it, or one after CARGO_MANIFEST_DIR. A string that
+    names a folder above the crate (the root, userland/) is where it joins
+    other names: each string of the crate that names a path below that
+    folder is read too. A folder above the crate is never read whole."""
+    texts = [s.read_text(errors="replace") for s in crate.rglob("*.rs") if "target" not in s.relative_to(crate).parts]
+    strings = [lit for t in texts for lit in STRING.findall(t)]
+    after = [crate.as_posix() + lit for t in texts for lit in MANIFEST.findall(t)]
+    after += [(crate / lit).as_posix() for t in texts for lit in MANIFEST_JOIN.findall(t)]
+    after += [(crate / lit).as_posix() for lit in strings if lit.startswith("../")]
+    anchors, found = set(), set()
+    for p in (Path(x).resolve() for x in after):
+        if not p.is_relative_to(root):
+            continue
+        if crate.is_relative_to(p):
+            anchors.add(p)
+        elif p.exists():
+            found.add(p)
+    for anchor in anchors:
+        for lit in strings:
+            lit = lit.strip("/")
+            if lit and not lit.startswith(".") and (anchor / lit).exists():
+                found.add((anchor / lit).resolve())
+    return frozenset(anchors), frozenset(p for p in found if not crate.is_relative_to(p))
+
+
+def walkers(root):
+    """{(crate, directory): why} of WALKERS, as paths of the tree."""
+    out, at = {}, Path(root) / WALKERS
+    text = at.read_text() if at.is_file() else ""
+    for line in text.splitlines():
+        if line.strip() and not line.startswith("#"):
+            crate, top, why = (line.split(None, 2) + ["", ""])[:3]
+            out[(crate, top)] = why
+    return out
+
+
+def walked(crate, root):
+    """The top-level directories, not crates, that `crate` reads whole at run time."""
+    root, crate = root.resolve(), crate.resolve()
+    return {p for p in _read_at_run(crate, root)[1]
+            if p.parent == root and p.is_dir() and not (p / "Cargo.toml").exists()}
+
+
+def tested(crate, root):
+    """(dirs, files) a test run of `crate` rests on: its inputs, and what
+    its tests read at run time (_read_at_run), a whole top-level directory
+    too, but those WALKERS keeps out with a reason."""
+    root, crate = root.resolve(), crate.resolve()
+    dirs, files = inputs(crate, root)
+    rel = crate.relative_to(root).as_posix()
+    kept = {top for c, top in walkers(root) if c == rel}
+    for p in _read_at_run(crate, root)[1]:
+        if p in walked(crate, root) and p.name in kept:
+            continue
+        (dirs if p.is_dir() else files).add(p)
+    return dirs, files
+
+
+def stale_walkers(root):
+    """Each line of WALKERS that keeps nothing out: its crate walks that
+    directory no more, or the line gives no reason."""
+    root = root.resolve()
+    out = []
+    for (crate, top), why in sorted(walkers(root).items()):
+        walks = (root / crate).is_dir() and (root / top) in walked(root / crate, root)
+        if not walks:
+            out.append(f"{WALKERS}: {crate} walks {top}/ no more, so its line goes")
+        elif not why.strip():
+            out.append(f"{WALKERS}: {crate} {top} gives no reason")
+    return out

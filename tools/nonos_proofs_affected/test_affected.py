@@ -15,8 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The reach of a change over a planted tree: a path dependency, a module
 mounted by #[path] with its children, an include_str! file, a read after
-CARGO_MANIFEST_DIR, a crate nested past userland/, and a whole top-level
-directory read at run time, which counts as nothing."""
+CARGO_MANIFEST_DIR, a crate nested past userland/; and what a test reads at
+run time: a whole top-level directory it walks, the paths it joins to the
+root, and a walk walkers.txt keeps out."""
 
 import os
 import shutil
@@ -38,7 +39,7 @@ TREE = {
     "u/a_proofs/Cargo.toml": '[package]\nname = "a"\n[dependencies]\nlib = { path = "../../lib" }\n',
     "u/a_proofs/src/lib.rs": (
         '#[path = "../../../kern/src/gate/mod.rs"]\nmod gate;\n'
-        'const TREE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kern");\n'),
+        'const TREE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../lib");\n'),
     "u/b_proofs/Cargo.toml": '[package]\nname = "b"\n',
     "u/b_proofs/src/lib.rs": (
         '#[path = "../../../kern/src/one.rs"]\nmod one;\n'
@@ -126,6 +127,68 @@ class Lanes(unittest.TestCase):
         with mock.patch.object(pool.shutil, "which", lambda t: None):
             self.assertEqual(pool.command(self.root, lane, {self.root / "u/t_proofs"})[0], "nix",
                              "a TPM crate is known by its directory")
+
+
+WALKS = {
+    "u/w_proofs/Cargo.toml": '[package]\nname = "w"\n',
+    "u/w_proofs/src/lib.rs": 'const SRC: &str = "../../kern";\n',
+    "u/r_proofs/Cargo.toml": '[package]\nname = "r"\n',
+    "u/r_proofs/src/lib.rs": ('fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }\n'
+                              'const TABLE: &str = "kern/table.txt";\nconst NONE: &str = "kern/gone.txt";\n'),
+    "u/s_proofs/Cargo.toml": '[package]\nname = "s"\n',
+    "u/s_proofs/src/lib.rs": 'const ROOT: &str = "../..";\nconst DOCS: &str = "docs";\n',
+    "docs/x.md": "",
+}
+
+
+class Walks(unittest.TestCase):
+    """What a test reads at run time: a crate that walks a top-level
+    directory runs on any change below it, a crate that joins names to the
+    root runs on those paths alone, and walkers.txt keeps a slow walk out
+    with a reason, its stale lines refused."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name).resolve()
+        for path, text in {**TREE, **WALKS}.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def names(self, *paths):
+        return sorted(c.dir.name for c in affected.reached(self.root, [self.root / p for p in paths]))
+
+    def keep(self, text):
+        at = self.root / inputs.WALKERS
+        at.parent.mkdir(parents=True, exist_ok=True)
+        at.write_text(text)
+
+    def test_a_walked_directory_reaches_its_crate_from_any_file_below(self):
+        self.assertEqual(self.names("kern/README.md"), ["w_proofs"])
+        self.assertEqual(self.names("kern/src/one.rs"), ["b_proofs", "w_proofs"])
+        self.assertEqual(self.names("docs/new/y.md"), ["s_proofs"])
+
+    def test_a_name_joined_to_the_root_reaches_by_that_path_alone(self):
+        self.assertEqual(self.names("kern/table.txt"), ["b_proofs", "r_proofs", "w_proofs"])
+        self.assertNotIn("r_proofs", self.names("kern/src/gate/part.rs"))
+        self.assertEqual(inputs.walked(self.root / "u/r_proofs", self.root), set())
+
+    def test_a_named_walk_is_kept_out_and_a_stale_line_refused(self):
+        self.keep("u/w_proofs kern slow once built\n")
+        self.assertEqual(self.names("kern/README.md"), [])
+        self.assertEqual(inputs.stale_walkers(self.root), [])
+        self.keep("u/w_proofs kern slow once built\nu/r_proofs kern slow\nu/s_proofs docs\n")
+        self.assertEqual(inputs.stale_walkers(self.root), [
+            f"{inputs.WALKERS}: u/r_proofs walks kern/ no more, so its line goes",
+            f"{inputs.WALKERS}: u/s_proofs docs gives no reason"])
+
+
+@unittest.skipUnless((Path(__file__).resolve().parents[2] / "userland").is_dir(), "a copy of the tool alone")
+class Tree(unittest.TestCase):
+    def test_every_line_of_walkers_keeps_out_a_walk_of_this_tree(self):
+        self.assertEqual(inputs.stale_walkers(Path(__file__).resolve().parents[2]), [])
 
 
 @unittest.skipUnless(shutil.which("cargo"), "the lane is tested by cargo")

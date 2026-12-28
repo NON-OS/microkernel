@@ -13,8 +13,9 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The test lanes a unit reaches: those whose crate's inputs (inputs.py)
-hold a file the unit changed, or lie under a directory it changed a file in."""
+"""The test lanes a unit reaches: those whose crate rests on a file the unit
+changed (inputs.tested: what it compiles, and what its tests read at run
+time), or on a directory the unit changed a file in."""
 
 import subprocess
 from pathlib import Path
@@ -37,7 +38,7 @@ def reached(root, paths):
     above = paths.union(*(p.parents for p in paths))
     out = []
     for lane in discover.lanes(root):
-        dirs, files = inputs.inputs(lane.dir, root)
+        dirs, files = inputs.tested(lane.dir, root)
         if not paths.isdisjoint(files) or not above.isdisjoint(dirs):
             out.append(lane)
     return out
