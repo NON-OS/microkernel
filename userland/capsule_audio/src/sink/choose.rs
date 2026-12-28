@@ -17,11 +17,10 @@
 //! Which output driver the server plays through. The kernel registers each
 //! fixed sink's name when it spawns the driver, before this capsule, and
 //! drops it when the driver finds no controller: HD Audio on most machines,
-//! AC'97 in the virtual machines that still present one. One registered
-//! sink is taken as it is. With both, the first that says it plays is
-//! taken, so an HD Audio controller that cannot play (HDMI only, no codec)
-//! does not hide a working AC'97; with neither ready the first keeps its
-//! say on why not. A USB device someone plugged in is played through over
+//! AC'97 in the virtual machines that still present one. The first that
+//! says it plays is taken, so an HD Audio controller that cannot play (HDMI
+//! only, no codec) does not hide a working AC'97; with neither ready the
+//! first that answered keeps its say on why not. A USB device someone plugged in is played through over
 //! that sink while it says it is ready (`with_usb`). Pure, for the proofs.
 
 /// The fixed PCM sink drivers, in the order they are preferred.
@@ -39,14 +38,28 @@ pub const BACK_LINES: [&str; 2] = [
 pub const USB_LINE: &str =
     "[AUDIO] a USB audio device is ready; sound plays through driver.usb_audio0\n";
 
-/// `found[i]`: `SINKS[i]` is registered. `ready(i)` asks it whether this
-/// machine plays through it, and is asked only when more than one is found.
-pub fn choose(found: [bool; 2], mut ready: impl FnMut(usize) -> bool) -> Option<usize> {
+/// `found[i]`: `SINKS[i]` is registered. `said(i)` asks it whether this
+/// machine plays through it: `Some(true)` it plays, `Some(false)` it said
+/// why not, `None` it did not answer. One that plays is taken, else the
+/// first that answered, keeping its say on why not. A registered driver
+/// that does not answer may be one that found no controller and is about
+/// to exit, its name not yet dropped: none is taken then, so the lookup
+/// asks again, unless this is its `last` try, when the first is kept.
+pub fn choose(
+    found: [bool; 2],
+    mut said: impl FnMut(usize) -> Option<bool>,
+    last: bool,
+) -> Option<usize> {
     let first = found.iter().position(|&f| f)?;
-    if found.iter().filter(|&&f| f).count() == 1 {
-        return Some(first);
+    let mut answered = None;
+    for i in (0..found.len()).filter(|&i| found[i]) {
+        match said(i) {
+            Some(true) => return Some(i),
+            Some(false) => answered = answered.or(Some(i)),
+            None => {}
+        }
     }
-    (0..found.len()).find(|&i| found[i] && ready(i)).or(Some(first))
+    answered.or(last.then_some(first))
 }
 
 /// The port to play through, given whether driver.usb_audio0 reports a
