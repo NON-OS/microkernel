@@ -27,7 +27,7 @@ use super::paint_header::header;
 use super::view::{Span, View};
 use crate::model::focus::Focus;
 
-const HINT: &str = "message, or /invite, /address, /connect <link>";
+const HINT: &str = "message";
 
 fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
     let m = v.m;

@@ -81,11 +81,23 @@ never shows a recorded session ([`userland/capsule_simplex_ui/src/link/mod.rs:29
 
 Up and Down move through the chats, Tab moves between the list and the
 compose line, Ctrl+K searches the chats by name, Enter sends, Esc goes back
-to the list, Ctrl+V pastes, Ctrl+C copies a new link, else the address of the
-user, else the newest message ([`userland/capsule_simplex_ui/src/model/key.rs:24-72`](src/model/key.rs#L24-L72 "on_key"), [`userland/capsule_simplex_ui/src/model/copy.rs:24`](src/model/copy.rs#L24 "copy_text")). Typing in the list starts
-a message. The compose line also takes `/invite`, `/address`,
-`/connect <link>` and `/accept`, which takes the oldest contact request
-([`userland/capsule_simplex_ui/src/model/command.rs:24-32`](src/model/command.rs#L24-L32 "command"), [`userland/capsule_simplex_ui/src/model/compose.rs:39-44`](src/model/compose.rs#L39-L44 "Accept")).
+to the list, Ctrl+V pastes, Ctrl+C copies the link shown, else the address
+of the user, else the newest message (`src/model/key.rs`, `src/model/copy.rs`).
+Typing in the list starts a message. Ctrl+N asks for a one-time invitation
+and Ctrl+D shows the address, made first when there is none; either opens
+as a QR code above its whole link (`src/model/panel.rs`,
+`src/ui/paint_panel.rs`), closed with Esc. Ctrl+L opens a field for a link
+someone sent, handed to the core once it reads as a SimpleX link
+(`src/model/connect.rs`). Ctrl+A accepts the oldest contact request. Ctrl+R
+starts a stopped core again. The keys are named under the chat list. The
+compose line still takes `/invite`, `/address`, `/connect <link>` and
+`/accept` (`src/model/command.rs`).
+
+Before the core answers, the right pane says whether it is installing,
+starting or stopped and why (`src/model/screen.rs`); a relay the core cannot
+reach is said as no route, above the chats (`src/model/route.rs`). Every
+name, message, link and error from the core is held to a length and loses
+control characters and the marks that reorder text (`src/proto/clean.rs`).
 
 ## State and privacy
 
@@ -114,5 +126,5 @@ manifest and trailer and their key manifest entries are in `nonos-data/trust/`
 ## Not done yet
 
 - Run against SERVE_ONE and the core on a boot: not yet.
-- Groups are read and shown; making and managing them, files, the QR code
-  of a link and notifications are not here yet.
+- Groups are read and shown; making and managing them, files and
+  notifications are not here yet.

@@ -18,10 +18,12 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::fit::wrap;
 use super::metrics::{BODY_PX, COMPOSE_H, HEADER_H, PAD, SMALL_PX, TITLE_PX};
 use super::paint_field::{field, Field};
 use super::view::{Span, View};
 use crate::model::focus::Focus;
+use crate::model::says::HOME_LIVE;
 
 const WIDE: u32 = 440;
 
@@ -40,5 +42,10 @@ pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     y += m.px(COMPOSE_H) + m.px(14);
     if !model.notice.is_empty() {
         fb.text_ttf(x as i32, y as i32, &model.notice, c.muted, SMALL_PX);
+    }
+    y += m.px(24);
+    for line in wrap(HOME_LIVE, SMALL_PX, s.w.saturating_sub(4 * m.px(PAD))) {
+        fb.text_ttf(x as i32, y as i32, &line, c.muted, SMALL_PX);
+        y += m.px(16);
     }
 }

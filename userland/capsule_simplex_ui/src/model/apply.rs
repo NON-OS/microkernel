@@ -62,7 +62,7 @@ impl Model {
                 self.statuses(items)
             }
             Resp::Request { id, name } => {
-                self.notice = format!("{name} asks to connect; type /accept to take it");
+                self.notice = format!("{name} asks to connect; Ctrl+A accepts");
                 self.requests.push((id, name));
             }
             Resp::Connected { chat, name } => {

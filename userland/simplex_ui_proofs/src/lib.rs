@@ -49,6 +49,8 @@ mod json_tests;
 #[cfg(test)]
 mod key_tests;
 #[cfg(test)]
+mod keys_more_tests;
+#[cfg(test)]
 mod lost_tests;
 #[cfg(test)]
 mod model_tests;
