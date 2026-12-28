@@ -32,7 +32,7 @@ import subprocess
 import time
 
 from .discover import as_lane
-from .inputs import inputs
+from .inputs import tested
 
 LASTS = 24 * 3600
 TOOL = "tools/nonos_proofs_affected/"
@@ -103,7 +103,7 @@ class Passes:
         if entry is None or crate in self.never or not self.clean:
             return None
         up = above(name)
-        dirs, files = inputs(crate, self.root)
+        dirs, files = tested(crate, self.root)
         found = {p.relative_to(self.root).as_posix() for p in dirs | files}
         lines = self.host + [name, lane.name, " ".join(lane.args)] + [
             f"{meta} {path}" for path, meta in self.blobs.items()

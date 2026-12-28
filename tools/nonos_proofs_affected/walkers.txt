@@ -1,0 +1,13 @@
+# Proof crates whose tests read a whole top-level directory at run time but
+# take too long to run on each change below it (inputs.tested). One a line:
+#   <crate> <directory> <why>
+# A crate here still runs when a file it compiles, or a path below the
+# directory that it names, changes, and the nightly run of every crate runs
+# it whole. Shrink-only: a line whose crate walks that directory no more
+# fails (test_affected), and a crate that becomes quick loses its line.
+userland/fs_proofs docs its tests take 266 s once built, on 4 cores; the root it names is test data of the path rules
+userland/fs_proofs src its tests take 266 s once built, on 4 cores; the root it names is test data of the path rules
+userland/kernel_proofs fuzz its tests take 130 to 370 s once built, on the flake runner
+userland/kernel_proofs mk its tests take 130 to 370 s once built, on the flake runner
+userland/kernel_proofs security its tests take 130 to 370 s once built, on the flake runner
+userland/kernel_proofs src its tests take 130 to 370 s once built, on the flake runner; the files they mount and the paths below src they name run them

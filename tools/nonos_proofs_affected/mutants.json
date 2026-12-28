@@ -38,5 +38,9 @@
  {"name": "a-message-not-shown", "file": "tools/nonos_proofs_affected/pool.py", "old": "        log.write(m.get(\"rendered\") or \"\")\n", "new": ""},
  {"name": "lint-lists-unread", "file": "tools/nonos_proofs_affected/pool.py", "old": "    for name in (\"lintNone\", \"lintLib\"):", "new": "    for name in ():"},
  {"name": "mounts-not-followed", "file": "tools/nonos_proofs_affected/inputs.py", "old": "        todo += _mounts(p)\n", "new": ""},
- {"name": "path-dependencies-mounted", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    dirs, files, todo = set(), set(), list(_mounts(crate))", "new": "    dirs, files, todo = set(), set(), list(_mounts(crate)) + _path_deps(crate)"}
+ {"name": "path-dependencies-mounted", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    dirs, files, todo = set(), set(), list(_mounts(crate))", "new": "    dirs, files, todo = set(), set(), list(_mounts(crate)) + _path_deps(crate)"},
+ {"name": "run-time-reads-unread", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    for p in _read_at_run(crate, root)[1]:\n        if p in walked(crate, root) and p.name in kept:", "new": "    for p in ():\n        if p in walked(crate, root) and p.name in kept:"},
+ {"name": "walkers-unread", "file": "tools/nonos_proofs_affected/inputs.py", "old": "        if p in walked(crate, root) and p.name in kept:\n            continue\n", "new": ""},
+ {"name": "joined-names-unread", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    for anchor in anchors:\n", "new": "    for anchor in ():\n"},
+ {"name": "a-stale-walker-kept", "file": "tools/nonos_proofs_affected/inputs.py", "old": "        if not walks:\n", "new": "        if False:\n"}
 ]

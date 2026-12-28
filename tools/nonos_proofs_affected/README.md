@@ -69,10 +69,17 @@ while GitHub Actions is off on this repository.
   needs a TPM and one the table does not list always run, and so does every
   crate under `--fresh` and `--all`.
 
-What a scan cannot name the nightly run covers: a test that joins names to
-the repository root or to a whole top-level directory (`tools/`) at run
-time, or a path a macro assembles. The scan leaves the root and every
-top-level directory that is not a crate out of the inputs of every crate. A crate
+What a test reads at run time counts as well (`inputs.tested`): a relative
+path that climbs out of the crate, where cargo test runs it, or one after
+`CARGO_MANIFEST_DIR`. A string that names a folder above the crate (the root,
+`userland/`) is where the test joins other names, so each string of the crate
+that names a path below that folder counts too. A crate that reads a whole
+top-level directory this way (`arch_reach_proofs` walks `src/`) runs on any
+change below it, unless its tests are too slow for that:
+`walkers.txt` keeps such a walk out with a line and its reason, and a line
+whose crate walks that directory no more fails, so the list only shrinks.
+What no string names, such as a path a macro assembles, the nightly run
+covers. A crate
 `tools/nix/checks.nix` runs against a software TPM (`needsTpm`) runs inside
 `nix develop` when `swtpm` is not on PATH. On a host with neither the TPM tools nor `nix`, such a crate fails with one
 line saying so. A crate checks.nix runs in the forge box (`needsBox`) needs
