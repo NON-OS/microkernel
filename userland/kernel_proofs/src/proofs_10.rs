@@ -44,6 +44,10 @@ mod tpm_window_tests;
 #[path = "wake_plan/mod.rs"]
 pub mod wake_plan;
 
+/// The time the host held each CPU, and the words a late timed wait is said in.
+#[path = "steal_wait/mod.rs"]
+pub mod steal_wait;
+
 /// Install and remove stop at a block before reading its frame as a table.
 #[path = "page_descend/mod.rs"]
 pub mod page_descend;

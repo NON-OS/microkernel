@@ -48,6 +48,7 @@ pub(super) fn go_live(cpu_id: u32, user: super::user_setup::Prepared) -> ! {
      */
     crate::sys::apic::report_local_timer(cpu_id);
     super::tsc_adjust_report::report(cpu_id);
+    crate::arch::steal::register_this_cpu();
     let apic_id = crate::arch::interrupt_controller::local_id();
     crate::smp::topology::record_core_kind(cpu_id as usize, apic_id);
     CPU_DESCRIPTORS[cpu_id as usize].set_stage(crate::smp::Stage::Reported);
