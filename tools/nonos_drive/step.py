@@ -101,6 +101,12 @@ def count(serial, text):
 # Where each serial log ended when the step before the current one began,
 # by log: what a `then:` step reads from.
 BEGAN = {}
+# When each step began, by log, as CLOCK keeps it: where a `within:` step
+# counts from when its first line was already there.
+BEGAN_AT = {}
+# How long a `within:` step waits for its first line, and polls between
+# reads: a fifth of a tenth of a second against a bound of seconds.
+WITHIN_WAIT, WITHIN_POLL = 120.0, 0.02
 
 
 def size(serial):
@@ -127,6 +133,33 @@ def then(serial, start, text, secs):
         if CLOCK.time() >= end:
             return False
         CLOCK.sleep(0.25)
+
+
+def within(serial, start, since, first, second, secs=WITHIN_WAIT):
+    """The seconds from FIRST to SECOND, both printed since `start`: None
+    when FIRST did not come within SECS, inf when SECOND did not come after
+    it within them. FIRST is timed from the read that first finds it; one
+    already there at the first read is timed from `since`, when the step
+    before began, so a gap is never counted shorter than it was."""
+    end, seen_at, first_read = CLOCK.time() + secs, None, True
+    while True:
+        now = CLOCK.time()
+        try:
+            with open(serial, "rb") as f:
+                f.seek(start if start <= os.path.getsize(serial) else 0)
+                text = f.read().decode(errors="replace")
+        except FileNotFoundError:
+            text = ""
+        at = text.find(first)
+        if at >= 0:
+            if seen_at is None:
+                seen_at = since if first_read else now
+            if second in text[at + len(first):]:
+                return now - seen_at
+        first_read = False
+        if now >= end:
+            return None if seen_at is None else float("inf")
+        CLOCK.sleep(WITHIN_POLL)
 
 
 def upto(serial, start, texts, secs):
@@ -305,7 +338,7 @@ def subtitle(text, film):
 # lock screen. A lone Shift every KEEP_AWAKE_S types nothing and counts as
 # input, so a long wait leaves the screen as it found it.
 KEEP_AWAKE_S = 120
-WAITING = ("then", "logged", "upto", "ends", "after", "until", "none", "wait", "pause")
+WAITING = ("then", "logged", "upto", "ends", "after", "until", "none", "wait", "pause", "within")
 
 
 class Locked:
@@ -386,6 +419,18 @@ def take(q, s, out, serial, film=None):
     """Take step `s` (run)."""
     kind, _, arg = s.partition(":")
     before, BEGAN[serial] = BEGAN.get(serial, 0), size(serial)
+    before_at, BEGAN_AT[serial] = BEGAN_AT.get(serial, CLOCK.time()), CLOCK.time()
+    if kind == "within":
+        texts, _, bound = arg.rpartition(":")
+        first, second = texts.split("|", 1)
+        gap = within(serial, before, before_at, first, second)
+        ok = gap is not None and gap <= float(bound)
+        said = "the first never came" if gap is None else "the second never came" if gap == float("inf") \
+            else f"{gap:.2f} s"
+        print(f"  within {bound} s, {first!r} to {second!r}: {said}{'' if ok else ', TOO SLOW'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
     if kind == "then":
         timed = arg.rsplit(":", 1)[-1].isdigit()
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")

@@ -48,7 +48,7 @@ def private_run(r):
     return any(LINUX_RUN.match(s) for s in steps) and not any(LINUX_INSTALL.match(s) for s in steps)
 # Host tests and proofs: what they print is no line of a boot.
 NOT_IMAGE = re.compile(r"(^|/)([\w.-]*_proofs|tests|fake|evidence)(/|$)|_tests?\.rs$")
-WAITS = ("then", "until", "expect", "after", "logged", "none", "upto", "ends", "rounds")
+WAITS = ("then", "until", "expect", "after", "logged", "none", "upto", "ends", "rounds", "within")
 STRING = re.compile(r'"((?:[^"\\\n]|\\\n|\\.)*)"' r"|'((?:[^'\\\n]|\\.){2,})'")
 PLACE = re.compile(r"\{\{|\}\}|\{[^{}]*\}|#\{[^}]*\}|%%"
                    r"|%[-+ #0]*(?:\d+|\*)?(?:\.\d+)?(?:hh|h|ll|l|z|j|t|L)?[diouxXeEfgGcspvqT]"
@@ -499,7 +499,7 @@ def expected(rows):
             kind, _, arg = s.partition(":")
             if kind not in WAITS:
                 continue
-            if kind in ("upto", "ends"):
+            if kind in ("upto", "ends", "within"):
                 texts = arg.rpartition(":")[0].split("|")
             elif kind == "rounds":
                 texts = [arg.split(":", 1)[0]]

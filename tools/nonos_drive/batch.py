@@ -146,6 +146,11 @@ def check_step(s):
         if not texts or not all(texts.split("|")):
             raise RowsError(f"{kind}: {arg!r} is not TEXT|TEXT:SECS")
         number(secs, kind)
+    elif kind == "within":
+        texts, _, secs = arg.rpartition(":")
+        if len(texts.split("|")) != 2 or not all(texts.split("|")):
+            raise RowsError(f"within: {arg!r} is not FIRST|SECOND:SECS")
+        number(secs, kind)
     elif kind == "absent":
         if not arg:
             raise RowsError("absent: no text")

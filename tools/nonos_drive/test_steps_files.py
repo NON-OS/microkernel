@@ -56,6 +56,10 @@ def problem(step):
         texts, _, secs = arg.rpartition(":")
         ok = all(texts.split("|")) and SECS.match(secs)
         return None if ok else "not TEXT|TEXT:SECS"
+    if kind == "within":
+        texts, _, secs = arg.rpartition(":")
+        ok = len(texts.split("|")) == 2 and all(texts.split("|")) and SECS.match(secs)
+        return None if ok else "not FIRST|SECOND:SECS"
     if kind in WAITS:
         return None if arg else "nothing to wait for"
     if kind == "key":

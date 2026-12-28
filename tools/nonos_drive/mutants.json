@@ -196,5 +196,35 @@
   "file": "tools/nonos_drive/batch.py",
   "old": "    elif kind == \"desktop\":\n        if arg:\n            number(arg, kind)\n",
   "new": ""
+ },
+ {
+  "name": "within-first-already-there-counted-now",
+  "file": "tools/nonos_drive/step.py",
+  "old": "                seen_at = since if first_read else now",
+  "new": "                seen_at = now"
+ },
+ {
+  "name": "within-second-anywhere",
+  "file": "tools/nonos_drive/step.py",
+  "old": "            if second in text[at + len(first):]:",
+  "new": "            if second in text:"
+ },
+ {
+  "name": "within-bound-not-held",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        ok = gap is not None and gap <= float(bound)",
+  "new": "        ok = gap is not None"
+ },
+ {
+  "name": "within-from-this-step",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        gap = within(serial, before, before_at, first, second)",
+  "new": "        gap = within(serial, BEGAN[serial], before_at, first, second)"
+ },
+ {
+  "name": "within-refused-unchecked",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        if len(texts.split(\"|\")) != 2 or not all(texts.split(\"|\")):",
+  "new": "        if False:"
  }
 ]
