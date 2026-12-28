@@ -25,7 +25,7 @@ SHA-256, the steps followed, and the log of the boot.
   them.
 - **A random source.** RDRAND passed through from the host CPU, a virtual
   TPM, or a virtio-rng device. With none, the boot menu lists
-  `HARDWARE RNG` as missing.
+  `hardware RNG` as missing.
 - **An x86_64 processor with NX.** Under UTM on Apple silicon that means an
   emulated x86_64 guest, which is slow.
 - **Memory.** The emulated matrix boots the selftest image in 2 GiB

@@ -31,7 +31,7 @@ The desktop still names Image Viewer, so you can meet it:
 - `image-viewer` typed in a Terminal, and a click on a picture on the desk (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`) asks for it. The kernel has no window it can open for `app.image_viewer` and answers ENOENT, so the notice reads `Image Viewer is not running; it has one window`. If setup turned the Media apps off, it reads `Image Viewer turned off at setup` instead.
 - Files hands a picture to the desktop for Image Viewer, and when that fails it opens the picture in its own preview pane and says `that app could not be started; showing a preview`. The pane shows the bytes of a picture as a hexdump, as it does for any file with a zero byte, or more than 30% unprintable bytes, in its first 1024 bytes.
 
-Clock has no tile anywhere, so nothing leads to it. The date and time on the menu bar are drawn by the desktop shell itself.
+Clock has no tile; its name, `clock`, is one the Terminal knows and asks the desktop to open ([`table.rs:47`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L47 "Clock")). The date and time on the menu bar are drawn by the desktop shell itself.
 
 ## Where this comes from
 

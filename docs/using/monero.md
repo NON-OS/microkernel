@@ -1,12 +1,12 @@
 # Monero wallet
 
-How to use the Monero command-line wallet from the App Store: make or restore a wallet, choose the node it talks to, what that node and the network can learn, how to keep the seed, and what is kept between runs. The listing is `linux.monero`, the program `/usr/bin/monero-wallet-cli` from the Alpine package `monero 0.18.3.3-r1` ([`linux-catalogue.lock.json:17`](../../userland/capsule_market/linux-catalogue.lock.json#L17 "monero")), and its box is TTY FILES_HOME NET_ANON ([`linux-catalogue.json:51`](../../userland/capsule_market/linux-catalogue.json#L51 "monero")) ([Privacy apps](privacy-apps.md#monero-wallet-monero-wallet-cli)).
+How to use the Monero command-line wallet from the Marketplace: make or restore a wallet, choose the node it talks to, what that node and the network can learn, how to keep the seed, and what is kept between runs. The listing is `linux.monero`, the program `/usr/bin/monero-wallet-cli` from the Alpine package `monero 0.18.3.3-r1` ([`linux-catalogue.lock.json:17`](../../userland/capsule_market/linux-catalogue.lock.json#L17 "monero")), and its box is TTY FILES_HOME NET_ANON ([`linux-catalogue.json:51`](../../userland/capsule_market/linux-catalogue.json#L51 "monero")) ([Privacy apps](privacy-apps.md#monero-wallet-monero-wallet-cli)).
 
 Each claim is marked as [Privacy apps](privacy-apps.md) marks them: *booted*, *host-tested* or *design*. On development images booted under KVM, the wallet reached the listed node and refreshed from it over Tor and over Nym ([kvm-guest-gate](../release-evidence/0.9.3/kvm-guest-gate/README.md)); nothing else on this page has been seen on a boot yet.
 
 ## How it starts
 
-Install `Monero wallet (CLI)` from the Linux tab of the App Store, then run it in the Terminal with `linux monero-wallet-cli` and your own options after it ([`args_listed.rs:17-18`](../../userland/capsule_linux/src/linux/app/args_listed.rs#L17-L18 "listed")).
+Install `Monero wallet (CLI)` from the Linux tab of the Marketplace (type `marketplace` in the Terminal), then run it in the Terminal with `linux monero-wallet-cli` and your own options after it ([`args_listed.rs:17-18`](../../userland/capsule_linux/src/linux/app/args_listed.rs#L17-L18 "listed")).
 
 The listing starts the wallet with five options before yours ([`linux-catalogue.json:52`](../../userland/capsule_market/linux-catalogue.json#L52 "args")):
 

@@ -32,7 +32,7 @@ The code behind each section, at the commit in the footer.
   - Labels, services and table order: `LAUNCHER_APPS` in [`userland/capsule_desktop_shell/src/state/apps/table.rs:23-56`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L23-L56 "LAUNCHER_APPS").
   - The eight setup switches, and what setup shows as always on: `OPTIONAL` and `REQUIRED` in [`userland/policy_proto/src/apps/table.rs:43-57`](../../userland/policy_proto/src/apps/table.rs#L43-L57 "REQUIRED").
   - No Settings field for apps turned off: `ALL_FIELDS` in [`userland/capsule_settings/src/settings/schema/all_fields.rs:24-41`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24-L41 "ALL_FIELDS").
-  - The seven tools, `grex` first: [`userland/capsule_settings/src/settings/schema/all_fields.rs:24-30`](../../userland/capsule_settings/src/settings/schema/all_fields.rs#L24-L30 "ALL_FIELDS").
+  - The tools the shell launches by name, `grex` first, the nine of the Terminal among them: `TOOL_APPS` in [`userland/capsule_desktop_shell/src/state/tool_apps.rs:17-29`](../../userland/capsule_desktop_shell/src/state/tool_apps.rs#L17-L29 "TOOL_APPS").
 - Keys the desktop answers
   - `Ctrl+Alt+T` to the shell over focus: `is_terminal_chord` in `userland/capsule_input_router/src/route/chord.rs`; never over a prompt: `opens_terminal` in `userland/capsule_desktop_shell/src/state/trusted_rule.rs`.
   - `Ctrl+Alt+Esc` held back from every window: `is_reserved_chord` in [`userland/capsule_input_router/src/route/chord.rs:50-52`](../../userland/capsule_input_router/src/route/chord.rs#L50-L52 "is_reserved_chord").

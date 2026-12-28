@@ -22,7 +22,7 @@ section by section.
   - The title from the start of the reason, or `Boot stopped`: `advice` in [`nonos-bootloader/src/display/boot/refusal/advice.rs:29-42`](../../nonos-bootloader/src/display/boot/refusal/advice.rs#L29-L42 "advice").
   - The kernel titles: `KERNEL` in [`nonos-bootloader/src/display/boot/refusal/kernel.rs:22-49`](../../nonos-bootloader/src/display/boot/refusal/kernel.rs#L22-L49 "KERNEL").
   - The rollback, policy and randomness titles: `PLATFORM` in [`nonos-bootloader/src/display/boot/refusal/platform.rs:21-77`](../../nonos-bootloader/src/display/boot/refusal/platform.rs#L21-L77 "PLATFORM").
-  - The `Rollback: tpm floor` reason: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-53`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L53 "enforce_floor").
+  - The `Rollback: floor` reason: `enforce_floor` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:30-53`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L30-L53 "enforce_floor").
   - The NX and 36-bit reasons: `verify_hardware_requirements` in [`nonos-bootloader/src/boot/security/hardware.rs:27-35`](../../nonos-bootloader/src/boot/security/hardware.rs#L27-L35 "verify_hardware_requirements").
   - A TPM needed for Hardened and Air-Gapped: `Floor::Refuse` in [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:62-72`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L62-L72 "Refuse").
   - The floor not raised: `raise_failed` in [`nonos-bootloader/src/boot/crypto/rollback/raise.rs:35-47`](../../nonos-bootloader/src/boot/crypto/rollback/raise.rs#L35-L47 "raise_failed").
@@ -35,7 +35,7 @@ section by section.
   - What each mode refuses: `refused` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:35-46`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs#L35-L46 "refused").
   - The `[PROFILE]` line: `check` in [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:32-51`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L32-L51 "check").
 - Setup and Wi-Fi
-  - `card not supported yet`: `NoAirPath` in `userland/nonos_wifi_client/src/driver/stage.rs:60`.
+  - `This card is not supported; use Ethernet or USB tethering`: `NoAirPath` in `userland/nonos_wifi_client/src/driver/stage.rs:60`.
   - The join lines: `join_text` in [`userland/nonos_wifi_client/src/driver/join_text.rs:18-37`](../../userland/nonos_wifi_client/src/driver/join_text.rs#L18-L37 "join_text").
   - Why a network was not remembered: `text` in [`userland/nonos_wifi_client/src/saved/error.rs:40-45`](../../userland/nonos_wifi_client/src/saved/error.rs#L40-L45 "text").
 - The installer
