@@ -15,10 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Gathering: setup's answers first, since they are what spares the new
-//! system its setup, then the wallpapers they kept, then the Linux guests,
-//! then the capsules, each program whole or not at all, while the store has
-//! room; then the files the Linux programs read, which a program carried
-//! without them could not use.
+//! system its setup, then the wallpapers they kept, then the files the
+//! Linux programs read, then the Linux guests, then the capsules, each
+//! program whole or not at all, while the store has room. The files come
+//! before the programs: carried after them, they would be what a full
+//! store leaves out, and a program carried without them, the interpreter
+//! without its standard library, could not start. A program the store has no room
+//! for is left out whole and counted on the screen.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -26,8 +29,8 @@ use alloc::vec::Vec;
 use super::carried::Carried;
 use super::sets::{signed_sets, CERT, MANIFEST, TRAILER};
 use super::setup::carry_answers;
-use super::wallpapers::carry_wallpapers;
 use super::source::CarrySource;
+use super::wallpapers::carry_wallpapers;
 use crate::store::{StoreBuilder, StoreError};
 
 const TREES: [&str; 2] = ["/linux/", "/capsules/"];
@@ -36,17 +39,22 @@ pub fn gather(src: &mut dyn CarrySource) -> Carried {
     let mut store = StoreBuilder::new();
     let (answers, set) = carry_answers(src, &mut store);
     let wallpapers = carry_wallpapers(src, &mut store, set);
-    let (mut programs, mut left_out, mut left_out_bytes, mut skipped) = (0, 0, 0, 0);
-    let mut linux = Vec::new();
-    for tree in TREES {
-        let listing: Vec<String> = src
-            .list(tree)
-            .into_iter()
-            .filter(|p| p.starts_with(tree) && !p.ends_with('/'))
-            .collect();
-        if tree == "/linux/" {
-            linux = listing.clone();
+    let listed = |src: &mut dyn CarrySource, tree: &str| -> Vec<String> {
+        let all = src.list(tree).into_iter();
+        all.filter(|p| p.starts_with(tree) && !p.ends_with('/')).collect()
+    };
+    let (mut data, mut data_left_out) = (0, 0);
+    for path in linux_data(&listed(src, "/linux/")) {
+        let Some(file) = src.read(&path) else { continue };
+        match store.add_all(&[(path.as_str(), file.as_slice())]) {
+            Ok(()) => data += 1,
+            Err(StoreError::Full) => data_left_out += 1,
+            Err(_) => {}
         }
+    }
+    let (mut programs, mut left_out, mut left_out_bytes, mut skipped) = (0, 0, 0, 0);
+    for tree in TREES {
+        let listing = listed(src, tree);
         for set in signed_sets(&listing) {
             let files: Option<Vec<Vec<u8>>> = set.iter().map(|p| src.read(p)).collect();
             let Some(files) = files else {
@@ -63,15 +71,6 @@ pub fn gather(src: &mut dyn CarrySource) -> Carried {
                 }
                 Err(StoreError::BadName | StoreError::Duplicate) => skipped += 1,
             }
-        }
-    }
-    let (mut data, mut data_left_out) = (0, 0);
-    for path in linux_data(&linux) {
-        let Some(file) = src.read(&path) else { continue };
-        match store.add_all(&[(path.as_str(), file.as_slice())]) {
-            Ok(()) => data += 1,
-            Err(StoreError::Full) => data_left_out += 1,
-            Err(_) => {}
         }
     }
     let store = store.finish();
