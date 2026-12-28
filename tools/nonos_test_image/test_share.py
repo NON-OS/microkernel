@@ -201,7 +201,7 @@ class Table(unittest.TestCase):
         rows = [row("ok"), row("bad", body=("type:x", "expect:DONE:30", "key:ret")),
                 row("cut", body=("type:y",), pre=("until:boot:600", "key:ret", "then:[SHELL] up:60", "key:esc")),
                 row("gone"), row("missing"), row("early", body=("key:f1", "expect:x:5")),
-                row("odd", body=("expect:a:5", "key:x"))]
+                row("odd", body=("expect:a:5", "key:x")), row("first", body=("key:f2", "expect:y:5"))]
         with tempfile.TemporaryDirectory() as d:
             walk = Path(d) / "rows-all-share-1"
             boot = walk / "main" / "boot-2"
@@ -218,9 +218,11 @@ class Table(unittest.TestCase):
                     {"row": "gone", "status": "error", "group": "main", "boot": 1, "reason": "no machine came up",
                      "failed_step": {"n": 1, "step": "then:[APP] x:5"}},
                     {"row": "early", "status": "error", "group": "main", "boot": 1, "reason": "raised",
-                     "failed_step": {"n": 3, "step": "key:f1"}},
+                     "failed_step": {"n": len(BETWEEN) + 1, "step": "key:f1"}},
                     {"row": "odd", "status": "fail", "group": "main", "boot": 1, "reason": "raised",
-                     "failed_step": {"n": 2, "step": "key:other"}}]
+                     "failed_step": {"n": 2, "step": "key:other"}},
+                    {"row": "first", "status": "error", "group": "main", "boot": 1, "reason": "raised",
+                     "failed_step": {"n": 1, "step": "key:f2"}}]
             (walk / "results.jsonl").write_text("\n".join(json.dumps(r) for r in recs))
             records, _ = mod.merged(rows, {}, [walk])
             text = mod.night(records, rows)
@@ -238,8 +240,11 @@ class Table(unittest.TestCase):
         gone = text.split("## gone: error")[1].split("## ")[0]
         self.assertIn("Last waited on: `then:[APP] x:5`", gone)
         early = text.split("## early: error")[1].split("## ")[0]
-        self.assertIn("Last waited on: `until:boot:600`", early,
-                      "no wait of its own before it: the prelude's last")
+        self.assertIn("Last waited on: `then:[APP] Terminal: window raised:60`", early,
+                      "no wait of its own before it: the Terminal raised before the row")
+        first = text.split("## first: error")[1].split("## ")[0]
+        self.assertIn("Last waited on: `until:boot:600`", first,
+                      "the first row of a boot, no wait of its own before it: the prelude's last")
         odd = text.split("## odd: fail")[1].split("## ")[0]
         self.assertIn("Last waited on: `expect:a:5`", odd, "a step its number does not name: counted in its body")
         missing = text.split("## missing: not run")[1].split("## ")[0]
