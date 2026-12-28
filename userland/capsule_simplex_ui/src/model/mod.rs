@@ -26,6 +26,7 @@ pub mod connect;
 pub mod copy;
 pub mod focus;
 pub mod history;
+pub mod home;
 pub mod items;
 pub mod key;
 pub mod lost;

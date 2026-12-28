@@ -37,8 +37,14 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
         Conn::Ready => v.label,
     };
     let cw = width(carrier, SMALL_PX);
-    let right = (s.x + s.w).saturating_sub(pad + cw);
+    let mut right = (s.x + s.w).saturating_sub(pad + cw);
     fb.text_ttf(right as i32, m.px(20) as i32, carrier, c.muted, SMALL_PX);
+    if let Some(word) = crate::model::home::word(&model.home) {
+        let (ww, gap) = (width(word, SMALL_PX) + 2 * m.px(6), m.px(10));
+        right = right.saturating_sub(ww + gap);
+        fb.fill_rect(right, m.px(16), ww, m.px(20), c.selected);
+        fb.text_ttf((right + m.px(6)) as i32, m.px(20) as i32, word, c.text, SMALL_PX);
+    }
     let name = model.current().map_or("SimpleX", |chat| chat.name.as_str());
     let name = ellipsize(name, TITLE_PX, right.saturating_sub(s.x + 2 * pad));
     fb.text_ttf((s.x + pad) as i32, m.px(15) as i32, &name, c.text, TITLE_PX);
