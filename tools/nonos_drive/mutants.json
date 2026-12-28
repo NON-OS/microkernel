@@ -226,5 +226,11 @@
   "file": "tools/nonos_drive/batch.py",
   "old": "        if len(texts.split(\"|\")) != 2 or not all(texts.split(\"|\")):",
   "new": "        if False:"
+ },
+ {
+  "name": "failed-row-leaves-nothing",
+  "file": "tools/nonos_drive/batch.py",
+  "old": "        if status == \"fail\" and not gone and keep:",
+  "new": "        if False:"
  }
 ]

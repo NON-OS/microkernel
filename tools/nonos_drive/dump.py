@@ -48,3 +48,15 @@ def dump(q, out, name=FILE):
     path.write_text("\n".join(parts) + "\n")
     print(f"  {len(cpus)} CPUs' registers and code in {name}", flush=True)
     return path
+
+
+def keep(q, out):
+    """What a row that failed leaves in `out`: the screen as it was then,
+    and the CPUs unless its step wrote them already."""
+    try:
+        q.shot(str(out / "failed.png"))
+    except (OSError, ConnectionError, EOFError, KeyError, ValueError) as e:
+        print(f"  failed.png: the monitor did not answer ({e})", flush=True)
+        return
+    if not (out / FILE).exists():
+        dump(q, out)
