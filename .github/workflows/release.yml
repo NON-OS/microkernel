@@ -6,7 +6,8 @@ name: release
 # reproducible bundle with signed build provenance. The sealed image is built separately with the release keys:
 # `nix run .#seal -- --release` on the machine with the keys, then, from
 # target/release/<profile>, once this run has published the release:
-# `gh release upload <tag> nonos.img nonos.iso IMAGE-SHA256SUMS IMAGE-BLAKE3SUMS`.
+# `gh release upload <tag> nonos.img nonos.iso IMAGE-SHA256SUMS IMAGE-SHA256SUMS.sig IMAGE-BLAKE3SUMS`,
+# the .sig being the release key holder's `ssh-keygen -Y sign -n nonos-image` over the sums.
 
 on:
   workflow_dispatch:
