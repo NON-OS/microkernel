@@ -20,6 +20,8 @@
 
 use std::path::Path;
 
+use boot_screen_proofs::loader::file::volume_rule::{stale, ERROR_BIT};
+
 const SRC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-bootloader/src");
 
 fn read(rel: &str) -> String {
@@ -79,4 +81,40 @@ fn every_file_search_goes_through_the_kept_roots() {
         assert!(b.contains("first_root(bs,"), "{name} opens its own volumes:\n{b}");
         assert!(!b.contains("open_volume"), "{name} opens a volume:\n{b}");
     }
+}
+
+#[test]
+fn only_an_answer_about_the_media_makes_a_root_stale() {
+    for code in [7, 10, 12, 13] {
+        assert!(stale(ERROR_BIT | code), "{code} keeps a stale root");
+        assert!(!stale(code), "{code} without the error bit is a warning");
+    }
+    // NOT_FOUND, ACCESS_DENIED, INVALID_PARAMETER, WRITE_PROTECTED, SUCCESS.
+    for status in [ERROR_BIT | 14, ERROR_BIT | 15, ERROR_BIT | 2, ERROR_BIT | 8, 0] {
+        assert!(!stale(status), "{status:#x} drops a root that still answers");
+    }
+}
+
+#[test]
+fn a_stale_root_is_dropped_and_its_volume_asked_once_more() {
+    let volumes = code(&read("loader/file/volumes.rs"));
+    let first = body(&volumes, "first_root");
+    assert!(
+        first.contains("for fresh in [false, true] {"),
+        "a stale root is not asked again:\n{first}"
+    );
+    let stale_arm = first.find("Err(e) if stale(e.status().0) => {").expect("a stale answer read");
+    let dropped = first.find("roots.0.swap_remove(at);").expect("a stale root dropped");
+    let last = first.find("if fresh {").expect("the volume asked once more");
+    assert!(stale_arm < dropped && dropped < last, "{first}");
+    assert!(
+        first.contains("match ask(&mut roots.0[at].1, fresh) {"),
+        "ask is not told its last answer"
+    );
+    let load = code(&read("loader/file/load.rs"));
+    let search = body(&load, "find_and_read");
+    assert!(
+        search.contains("Err(FileLoadError::ReadFailed) if !last => Err(Status::DEVICE_ERROR.into()),"),
+        "a read failing through a kept root does not open it again, or the last one is lost:\n{search}"
+    );
 }

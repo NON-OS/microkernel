@@ -24,6 +24,10 @@
 //! read here needs a volume to itself. The handles are asked again on each
 //! search, as a volume can come up between searches; only a volume not
 //! opened yet is opened. The loader volume is asked first (own_volume.rs).
+//! A root kept for the boot goes stale when a stick is changed in the menu
+//! or the firmware reports its media changed: an answer that says so drops
+//! the root, the volume is opened once more and asked again
+//! (volume_rule.rs), so a stick put back is read before the next start.
 
 extern crate alloc;
 
@@ -37,6 +41,7 @@ use uefi::Handle;
 
 use super::own_volume::own_first;
 use super::types::{FileLoadError, FileResult};
+use super::volume_rule::stale;
 
 struct Roots(Vec<(Handle, Directory)>);
 
@@ -47,12 +52,14 @@ unsafe impl Send for Roots {}
 
 static ROOTS: Mutex<Roots> = Mutex::new(Roots(Vec::new()));
 
-/// The first `Some` that `ask` gives of a volume root, the loader volume
-/// first; `Ok(None)` when no volume gives one, `NoFilesystem` when the
-/// firmware gives no file system at all.
+/// The first answer `ask` gives of a volume root, the loader volume first;
+/// `Ok(None)` when no volume gives one, `NoFilesystem` when the firmware
+/// gives no file system at all. A root whose answer says it went stale is
+/// dropped and its volume opened and asked once more; `ask` is told which
+/// answer is the last its volume gives.
 pub fn first_root<R>(
     bs: &BootServices,
-    mut ask: impl FnMut(&mut Directory) -> Option<R>,
+    mut ask: impl FnMut(&mut Directory, bool) -> uefi::Result<R>,
 ) -> FileResult<Option<R>> {
     let handles = bs.find_handles::<SimpleFileSystem>().map_err(|_| FileLoadError::NoFilesystem)?;
     if handles.is_empty() {
@@ -60,13 +67,22 @@ pub fn first_root<R>(
     }
     let mut roots = ROOTS.lock();
     for handle in own_first(bs, &handles) {
-        if !roots.0.iter().any(|(h, _)| *h == handle) {
-            let Some(root) = open_root(bs, handle) else { continue };
-            roots.0.push((handle, root));
-        }
-        let Some((_, root)) = roots.0.iter_mut().find(|(h, _)| *h == handle) else { continue };
-        if let Some(found) = ask(root) {
-            return Ok(Some(found));
+        for fresh in [false, true] {
+            if !roots.0.iter().any(|(h, _)| *h == handle) {
+                let Some(root) = open_root(bs, handle) else { break };
+                roots.0.push((handle, root));
+            }
+            let Some(at) = roots.0.iter().position(|(h, _)| *h == handle) else { break };
+            match ask(&mut roots.0[at].1, fresh) {
+                Ok(found) => return Ok(Some(found)),
+                Err(e) if stale(e.status().0) => {
+                    roots.0.swap_remove(at);
+                    if fresh {
+                        break;
+                    }
+                }
+                Err(_) => break,
+            }
         }
     }
     Ok(None)

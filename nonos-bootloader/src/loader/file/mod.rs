@@ -33,6 +33,7 @@ mod reading_line;
 mod shadow_read;
 mod store_copy;
 mod types;
+mod volume_rule;
 mod volumes;
 
 pub use boot_controller::boot_controller;

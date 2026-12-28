@@ -21,3 +21,6 @@ pub use device_kind::BootDevice;
 
 #[path = "../../../nonos-bootloader/src/loader/file/reading_line.rs"]
 pub mod reading_line;
+
+#[path = "../../../nonos-bootloader/src/loader/file/volume_rule.rs"]
+pub mod volume_rule;
