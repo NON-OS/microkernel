@@ -295,7 +295,8 @@ class Machine(unittest.TestCase):
                 f = gather(d, os.path.join(d, "cfg"))
                 self.assertEqual((f.wsl, f.windows_gb), (True, machine.free_gb(d)))
                 self.assertTrue(gather("/mnt/c/x", "cfg").windows_files)
-            f = gather(d, os.path.join(d, "cfg"))
+            with mock.patch.object(machine, "in_wsl", return_value=False):
+                f = gather(d, os.path.join(d, "cfg"))
             self.assertEqual((f.wsl, f.windows_gb, f.windows_files), (False, 1 << 20, False))
         with mock.patch("builtins.open", mock.mock_open(read_data="5.15.167.4-microsoft-standard-WSL2")):
             self.assertTrue(machine.in_wsl())
