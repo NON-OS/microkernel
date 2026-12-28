@@ -19,6 +19,7 @@ pieces that give it, which are read for each time."""
 
 import bisect
 import json
+import os
 import re
 import tomllib
 from pathlib import Path
@@ -234,19 +235,35 @@ def left_out(root, features):
     return {c["dir"] + "/" for c in capsules if c.get("feature") and c["feature"] not in features}
 
 
+# The texts of each file read, by path, size and time of change: a file is
+# read again only once it changes, so the many calls of a suite read the
+# tree once.
+READ = {}
+
+
 def sources(root, skip=()):
     """{path: text} of the sources of the test image, but those under a
     folder of `skip`."""
     out = {}
     for top in ROOTS:
-        for path in (Path(root) / top).rglob("*"):
-            rel = path.relative_to(root).as_posix()
-            if path.suffix in SUFFIXES and not NOT_IMAGE.search(rel) and path.is_file() \
-                    and not any(rel.startswith(d) for d in skip):
+        start = Path(root) / top
+        cut = len(str(start)) - len(top)
+        for path in start.rglob("*"):
+            rel = str(path)[cut:].replace(os.sep, "/")
+            if path.suffix in SUFFIXES and not NOT_IMAGE.search(rel) and not any(rel.startswith(d) for d in skip):
                 try:
-                    out[rel] = path.read_text(encoding="utf-8", errors="replace")
+                    st = path.stat()
                 except OSError:
                     continue
+                if not path.is_file():
+                    continue
+                key = (str(path), st.st_size, st.st_mtime_ns)
+                if key not in READ:
+                    try:
+                        READ[key] = path.read_text(encoding="utf-8", errors="replace")
+                    except OSError:
+                        continue
+                out[rel] = READ[key]
     return out
 
 
@@ -379,6 +396,36 @@ def literals(body):
     return out
 
 
+# The lines of each text, with the line of the text each is on: most of the
+# time of making a Strings, and the same for a text whatever texts are beside it.
+FOUND = {}
+
+
+def lines_in(body):
+    """[(line, line number)] of every line of every string of `body`."""
+    if body not in FOUND:
+        FOUND[body] = [(tuple(line), body.count("\n", 0, at) + 1)
+                       for at, literal in literals(body) + chains(body)
+                       for line in pattern(literal) if any(t is not WILD for t in line)]
+    return FOUND[body]
+
+
+# Each Strings made, by the texts it was made of: a suite asks for the same
+# texts over and over, and making it is most of the time of a call.
+MADE = {}
+
+
+def strings_of(texts):
+    """The Strings of `texts`, made once for the same paths and texts."""
+    key = tuple(sorted((p, hash(t), len(t)) for p, t in texts.items()))
+    hit = MADE.get(key)
+    if hit is None or hit[0] != texts:
+        if len(MADE) >= 8:
+            MADE.clear()
+        hit = MADE[key] = (dict(texts), Strings(texts))
+    return hit[1]
+
+
 class Strings:
     """Every line of every string of some texts, found by its first
     characters, with the file and line it is first on."""
@@ -386,11 +433,8 @@ class Strings:
     def __init__(self, texts):
         self.where = {}
         for path in sorted(texts):
-            body = texts[path]
-            for at, literal in literals(body) + chains(body):
-                for line in pattern(literal):
-                    if any(t is not WILD for t in line):
-                        self.where.setdefault(tuple(line), []).append((path, body.count("\n", 0, at) + 1))
+            for line, number in lines_in(texts[path]):
+                self.where.setdefault(line, []).append((path, number))
         self.lines = sorted(self.where, key=lambda l: [("" if t is WILD else t) for t in l])
         self.whole = {}
         for l in self.lines:
@@ -432,6 +476,15 @@ class Strings:
 
 
 def printed_by(text, strings):
+    """printed_by_once, kept on `strings` for each text: a suite asks the same
+    Strings of the same text over and over."""
+    said = strings.__dict__.setdefault("said", {})
+    if text not in said:
+        said[text] = printed_by_once(text, strings)
+    return said[text]
+
+
+def printed_by_once(text, strings):
     """[string] of the strings that print `text`, as Strings has them, or
     None: at most FRAGMENTS strings one after the other, the first entered
     anywhere, each other from its start, each but the last read to its end
@@ -563,8 +616,8 @@ def where(root, rows=None, features=None, typed_texts=None):
         rows, _ = rows_.load(root, (Path(root) / "tools/nonos_test_image/rows.toml").read_text())
     skip = left_out(root, image_features(root, rows) if features is None else features)
     texts = {**sources(root, skip), **(typed(root, rows) if typed_texts is None else typed_texts)}
-    strings = Strings(texts)
-    public = Strings({p: t for p, t in texts.items() if not p.startswith(PRIVATE)}) \
+    strings = strings_of(texts)
+    public = strings_of({p: t for p, t in texts.items() if not p.startswith(PRIVATE)}) \
         if any(private_run(r) for r in rows) else strings
     steps = {r.id: r.steps for r in rows}
     private = {r.id for r in rows if private_run(r)}

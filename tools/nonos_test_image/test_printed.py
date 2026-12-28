@@ -158,6 +158,16 @@ class Units(unittest.TestCase):
             printed.GUARDS.update(guards)
 
 
+    def test_a_source_changed_between_calls_is_read_again(self):
+        d = tree({"userland/app/src/a.rs": 'say("[APP] window up");\n'})
+        steps = [row("until:[APP] window up:60")]
+        self.assertEqual(printed.missing(d, steps), [])
+        (d / "userland/app/src/a.rs").write_text('say("[APP] window gone away");\n')
+        self.assertEqual([t for _, _, t in printed.missing(d, steps)], ["[APP] window up"])
+        (d / "userland/app/src/b.rs").write_text('say("[APP] window up");\n')
+        self.assertEqual(printed.missing(d, steps), [])
+
+
 class Rows(unittest.TestCase):
     def test_every_row_waits_for_and_forbids_lines_the_image_prints(self):
         self.assertEqual(printed.missing(ROOT), [], "(row, step, line) no source of the test image prints")
