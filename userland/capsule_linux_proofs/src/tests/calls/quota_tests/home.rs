@@ -84,3 +84,16 @@ fn a_larger_home_holds_telegrams_first_start() {
     // Beside the larger cache, its own home keeps more than 12 MiB.
     assert!(HOME_MOST - large.bytes > 12 << 20);
 }
+
+/// The same first start of the app image's 6.3.4-r0, counted on the host in
+/// a chroot of the image: 31 names and 14848864 bytes at scale 1, 56284438
+/// bytes at scale 2. Its home holds either, with more than 10 MiB beside
+/// the larger cache; an ordinary home refuses it.
+#[test]
+fn a_larger_home_holds_the_telegram_images_first_start() {
+    let (small, large) = (k(14_848_864, 31), k(56_284_438, 31));
+    assert_eq!(home_allows(k(0, 0), large, (0, large.bytes), HOME), Err(ENOSPC), "16 MiB");
+    assert_eq!(home_allows(k(0, 0), large, (0, large.bytes), HOME_MOST), Ok(()), "64 MiB");
+    assert_eq!(home_allows(k(0, 0), small, (0, small.bytes), HOME), Ok(()));
+    assert!(HOME_MOST - large.bytes > 10 << 20);
+}

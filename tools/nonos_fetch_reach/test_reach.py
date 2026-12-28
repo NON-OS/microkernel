@@ -149,12 +149,11 @@ class Collect(unittest.TestCase):
         self.assertFalse(collect.LOCAL.match("http://mirror.nonos.software:80/linux/x.tar"))
 
     def test_a_url_pinned_twice_keeps_the_size_one_pin_records(self):
-        sized = {w.url: w.size for w in collect.wanted()}
-        image = json.loads((collect.ROOT / "nonos-data/market/images/linux.nonos-image-telegram-desktop.json").read_text())
-        index = json.loads((collect.ROOT / "nonos-data/market/index.json").read_text())
-        listed = {r["package_url"] for e in index["entries"] for r in e["releases"]}
-        self.assertIn(image["package_url"], listed, "the index pins it first, with no size")
-        self.assertEqual(sized[image["package_url"]], image["list_size"])
+        url = "https://m.example/linux/ab.chunks"
+        bare, sized = collect.Want(url, "listing", "index"), collect.Want(url, "image", "entry", 96)
+        for order in ([bare, sized], [sized, bare]):
+            with unittest.mock.patch.dict(collect.COLLECTORS, {"catalogue": lambda rows=order: rows}):
+                self.assertEqual(collect.wanted("catalogue"), [sized])
 
     def test_no_pull_request_runs_it(self):
         flow = (collect.ROOT / ".github/workflows/fetch-reach.yml").read_text()

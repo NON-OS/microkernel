@@ -34,7 +34,7 @@ def image(name):
 
 
 class ImageListing(unittest.TestCase):
-    def test_telegrams_image_listing_names_the_program_its_alpine_listing_does(self):
+    def test_telegrams_image_listing_names_its_own_program_in_the_alpine_listings_shape(self):
         img = image("telegram-desktop")
         e = listing(recipe_for("telegram-desktop", RECIPES), img, KEY, 1)
         rel = e["releases"][0]
@@ -45,8 +45,10 @@ class ImageListing(unittest.TestCase):
         theirs = alpine["entries"][0]["releases"][0]["ext"]["guest_policy"]
         ours = rel["ext"]["guest_policy"]
         program = img["box"]["program_blake3"]
-        self.assertIn(program, theirs)
-        self.assertIn(program, ours)
+        # The image is a newer release than the Alpine listing's, so each
+        # policy names the program it runs, at the same place.
+        self.assertEqual(ours[32:96], program)
+        self.assertNotIn(program, theirs)
         self.assertEqual(len(bytes.fromhex(ours)), len(bytes.fromhex(theirs)))
 
     def test_libreoffices_listing_binds_soffice_bin(self):
