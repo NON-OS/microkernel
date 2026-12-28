@@ -2330,6 +2330,14 @@ else
     python3 -I nonos-ci/check-skip-keys.py --selftest >&2 || true
     fail_with "the operator-key block reads .keys/ when skipped, or checks too little"
 fi
+# A GitHub release download answers 403 now and then: every workflow curl
+# that fetches one retries a bounded number of times on any error.
+if python3 -I nonos-ci/check-release-fetch.py 2>/dev/null; then
+    note ok "every workflow release download retries a bounded number of times"
+else
+    python3 -I nonos-ci/check-release-fetch.py || true
+    fail_with "a workflow release download gives up on its first error"
+fi
 
 boot_build='nonos-bootloader/build.rs'
 # The files go to grep itself, not through a pipe: under pipefail, grep -q
