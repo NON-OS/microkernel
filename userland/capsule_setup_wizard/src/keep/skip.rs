@@ -17,16 +17,13 @@
 //! Skipping setup on a boot after one that kept its answers.
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_getpid, mk_idle_ms, mk_yield, Deadline};
+use nonos_libc::{mk_getpid, mk_idle_ms, mk_uptime_ms, mk_yield, Deadline};
 use nonos_policy_proto::setup_record::{is_done, Record, ANSWERS_LEN, ANSWERS_PATH};
-use nonos_policy_proto::setup_record::{DONE, DONE_PATH};
+use nonos_policy_proto::setup_record::{Next, Store, StoreWait, DONE, DONE_PATH};
 use nonos_policy_proto::Field;
 
 use crate::server::say::say;
 
-/// How long to wait for vfs to load the store. A boot with no NONOS disk
-/// settles at once; this bounds only a vfs that never answers.
-const STORE_WAIT_MS: u64 = 30_000;
 /// Between two asks whether the store has loaded.
 const STORE_POLL_MS: u64 = 20;
 /// How long to wait for the policy service to take the answers back.
@@ -37,15 +34,8 @@ const POLICY_WAIT_MS: u64 = 5_000;
  * marker; every app on for a record kept before setup asked.
  */
 pub fn already_done() -> Option<u8> {
-    let until = Deadline::after_ms(STORE_WAIT_MS);
-    while vfs::store_settled() != Ok(true) {
-        if until.expired() {
-            say(b"[SETUP] the store did not load in time; asking again\n");
-            return None;
-        }
-        /* Asked back to back, vfs never has the quiet moment it stages the
-         * store in, and gets one slice a second: the wait slowed the load. */
-        let _ = mk_idle_ms(STORE_POLL_MS);
+    if !store_loaded() {
+        return None;
     }
     let pid = mk_getpid();
     // One byte past each, so a longer file fails the exact-length checks
@@ -53,6 +43,35 @@ pub fn already_done() -> Option<u8> {
     let done = vfs::read_file(pid, DONE_PATH, DONE.len() as u32 + 1).is_ok_and(|raw| is_done(&raw));
     let raw = vfs::read_file(pid, ANSWERS_PATH, ANSWERS_LEN as u32 + 1);
     raw.ok().and_then(|raw| Record::decode(&raw)).filter(|_| done).map(|r| r.apps_off)
+}
+
+/// Wait for vfs to load the store, however long that takes, saying so on
+/// serial; false only when vfs stops answering.
+fn store_loaded() -> bool {
+    let mut wait = StoreWait::default();
+    let mut said = false;
+    loop {
+        let store = Store::of(vfs::store_settled());
+        match wait.step(store, u64::try_from(mk_uptime_ms()).ok()) {
+            Next::Read => break,
+            Next::GiveUp => {
+                say(b"[SETUP] the store does not answer; asking again\n");
+                return false;
+            }
+            Next::Wait => {}
+        }
+        if store == Store::Loading && !said {
+            say(b"[SETUP] the store is still loading; waiting for it before asking\n");
+            said = true;
+        }
+        /* Asked back to back, vfs never has the quiet moment it stages the
+         * store in, and gets one slice a second: the wait slowed the load. */
+        let _ = mk_idle_ms(STORE_POLL_MS);
+    }
+    if said {
+        say(b"[SETUP] the store has loaded\n");
+    }
+    true
 }
 
 /// Wait until the policy service has restored the kept answers, so the

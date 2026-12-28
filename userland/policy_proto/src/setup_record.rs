@@ -32,6 +32,7 @@ mod older;
 mod record;
 mod refused;
 mod rules;
+mod store_wait;
 
 pub use answers::Answers;
 pub use check::{check, check_record};
@@ -43,3 +44,4 @@ pub use layout::{DONE, DONE_PATH, SETUP_DIR};
 pub use record::Record;
 pub use refused::Refused;
 pub use rules::{host_ok, name_ok, tier_ok, HOST_MAX, NAME_MAX, TIER_MAX};
+pub use store_wait::{Next, Store, StoreWait, SILENT_MS};
