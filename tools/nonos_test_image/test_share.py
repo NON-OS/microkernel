@@ -1,0 +1,129 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The rows dealt over machines that walk at once (share.py), and the one
+share they walk (tools/nonos-drive-rows --share): each row in exactly one
+share, the kept disk whole, a heavy row alone, and rows of one boot kept
+together while the shares stay even."""
+
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+import nonos_test_image as ti  # noqa: E402
+from nonos_test_image import share  # noqa: E402
+from nonos_test_image.rows import BETWEEN, Row, load, plan  # noqa: E402
+
+ROOT = HERE.parents[1]
+PRE = ("until:boot:600", "key:ret", "wait:30")
+
+
+def row(rid, body=("expect:x:60",), machine=(), pre=PRE, alone=False, kept=""):
+    return Row(rid, f"{rid}.steps", tuple(machine), tuple(pre), tuple(body), judge=("line:x",), alone=alone,
+               kept=kept)
+
+
+class Bound(unittest.TestCase):
+    def test_each_wait_counts_its_seconds_or_the_drive_default(self):
+        self.assertEqual(share.bound(["until:a:30", "then:b", "expect:c", "logged:d", "wait:5", "key:ret"]),
+                         30 + 600 + 60 + 0 + 5)
+        self.assertEqual(share.bound(["then:12:00 noon"]), 600)
+        self.assertEqual(share.bound(["upto:a|b:40", "ends:a:20", "none:x:15", "desktop:90", "pause:2.5"]),
+                         40 + 20 + 15 + 90 + 2.5)
+        self.assertEqual(share.bound(["seek:w,a:there:45", "goto:1,2:here:35", "hold:a:1500"]), 45 + 35 + 1.5)
+        self.assertEqual(share.bound(["within:a|b:2"]), share.WITHIN_FIRST + 2)
+
+    def test_rounds_count_their_body_as_often_as_they_may_run(self):
+        self.assertEqual(share.bound(["rounds:DONE:4:key:ctrl+c;wait:5;upto:A|B:30"]), 4 * 35)
+
+
+class Deal(unittest.TestCase):
+    def test_every_row_is_in_exactly_one_share_in_registry_order(self):
+        rows = [row(f"r{i}", body=(f"expect:x:{60 * (i % 5 + 1)}",), machine=(("--smp", "1") if i % 3 else ()))
+                for i in range(23)]
+        for n in (1, 2, 5, 7, 30):
+            ids, load_ = share.shares(rows, n)
+            flat = [i for s in ids for i in s]
+            self.assertEqual(sorted(flat), sorted(r.id for r in rows), n)
+            self.assertEqual(len(ids), n)
+            order = [r.id for r in rows]
+            for s in ids:
+                self.assertEqual(s, sorted(s, key=order.index))
+            self.assertLessEqual(max(load_), sum(load_))
+
+    def test_the_kept_disk_goes_whole_to_one_share(self):
+        rows = [row("a"), row("k1", (), kept="install"), row("b"), row("k2", (), kept="first"),
+                row("k3", (), kept="second"), row("c")]
+        for n in (2, 3, 6):
+            ids, _ = share.shares(rows, n)
+            holding = [s for s in ids if {"k1", "k2", "k3"} & set(s)]
+            self.assertEqual(len(holding), 1, ids)
+            self.assertLessEqual({"k1", "k2", "k3"}, set(holding[0]))
+
+    def test_rows_of_one_boot_stay_together_until_the_shares_would_be_uneven(self):
+        light = [row("own", body=(), pre=("until:z:5000",))] + [row(f"s{i}", body=("expect:x:10",)) for i in range(6)]
+        ids, _ = share.shares(light, 2)
+        self.assertIn([f"s{i}" for i in range(6)], ids, "one prelude beside a long row, not two")
+        heavy = [row(f"h{i}", body=("expect:x:3000",)) for i in range(6)]
+        ids, load_ = share.shares(heavy, 3)
+        self.assertEqual(sorted(len(s) for s in ids), [2, 2, 2])
+        self.assertEqual(len(set(load_)), 1)
+
+    def test_a_share_pays_each_prelude_once(self):
+        rows = [row("a", body=("expect:x:100",)), row("b", body=("expect:x:100",)),
+                row("own", body=(), pre=("until:z:500",))]
+        ids, load_ = share.shares(rows, 1)
+        self.assertEqual(load_[0], share.bound(PRE) + 2 * (share.bound(BETWEEN) + 100) + 500)
+
+    def test_the_heaviest_row_is_dealt_first_and_goes_alone(self):
+        rows = [row(f"r{i}", body=("expect:x:100",)) for i in range(4)] + [row("big", body=("expect:x:9000",))]
+        ids, _ = share.shares(rows, 2)
+        self.assertIn(["big"], ids)
+
+    def test_on_a_tie_the_first_share_takes_it(self):
+        self.assertEqual(share.shares([row("a")], 3)[0], [["a"], [], []])
+
+    def test_a_share_is_k_of_n(self):
+        self.assertEqual(share.parse("3/7"), (3, 7))
+        for bad in ("0/7", "8/7", "3", "a/b", "/7", "3/", "-1/2"):
+            with self.assertRaises(share.ShareError, msg=bad):
+                share.parse(bad)
+        with self.assertRaises(share.ShareError):
+            share.shares([row("a")], 0)
+
+    def test_the_shares_of_the_registry_hold_every_row_once(self):
+        rows, _ = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+        seen = []
+        for k in range(1, 8):
+            mine, most = share.share_of(rows, k, 7)
+            seen += [r.id for r in mine]
+            self.assertEqual(most, share.shares(rows, 7)[1][k - 1])
+            for b in plan(mine):
+                self.assertTrue(all(r.machine == b.machine for r in b.rows))
+        self.assertEqual(sorted(seen), sorted(r.id for r in rows))
+
+
+class Command(unittest.TestCase):
+    def test_the_command_plans_one_share_and_refuses_a_bad_one(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--plan", "--share", "2/7"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("share 2/7:", r.stdout)
+        rows, _ = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+        mine, _ = share.share_of(rows, 2, 7)
+        self.assertIn(f"{len(mine)} rows in", r.stdout)
+        r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--plan", "--share", "9/7"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not a share", r.stderr)
+        r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--plan", "--share", "1/2",
+                            "--only", "libc-test"], capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(r.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
