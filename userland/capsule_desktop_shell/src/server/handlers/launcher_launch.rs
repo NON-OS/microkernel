@@ -24,6 +24,7 @@ use crate::state::apps::LauncherApp;
 #[cfg(feature = "desktop-dock")]
 use crate::state::taskbar::mark_taskbar_launch;
 use crate::state::{Context, NotifyLevel};
+use nonos_app_skeleton::log_line::{raised, say as log};
 
 pub(super) fn launch_at(ctx: &mut Context, index: usize, app: &LauncherApp) {
     // Uptime: the dock's pulse and the window wait never read the
@@ -37,6 +38,7 @@ pub(super) fn launch_at(ctx: &mut Context, index: usize, app: &LauncherApp) {
     // forgotten. With none left the app is opened afresh, never
     // handed to an instance with no window to show.
     if launcher_request::focus_app(ctx, index) == LaunchOutcome::Focused {
+        let _ = log(&raised(app.label));
         #[cfg(feature = "desktop-dock")]
         mark_taskbar_launch(&mut ctx.taskbar, index, now);
         refresh_after(ctx, named);

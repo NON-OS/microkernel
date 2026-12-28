@@ -123,6 +123,13 @@ pub fn asked(title: &[u8]) -> Line {
     Line::new(b"APP").text(title).text(b": asked to open")
 }
 
+/// `[APP] <title>: window raised`: the desktop shell raised the window the app
+/// already has open, as the Terminal's chord or a dock icon does, in place of
+/// opening another; no open line follows.
+pub fn raised(title: &[u8]) -> Line {
+    Line::new(b"APP").text(title).text(b": window raised")
+}
+
 /// `[APP] <title>: window open at <w>x<h>`: the window manager placed it and
 /// its scene is in, before the first paint.
 pub fn window_open(title: &[u8], (w, h): (u32, u32)) -> Line {
