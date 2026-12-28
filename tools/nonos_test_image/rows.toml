@@ -188,8 +188,19 @@ machine = ["--lane", "iommu=intel", "--lane", "nic=rtl8139", "--fresh"]
 [[row]]
 id = "usb-data-pull"
 steps = "userland/usb_msc_proofs/boot/usb-data-pull.steps"
-pass = ["line:[BLOCK] the disk the store is on stopped answering", "none:panicked at"]
+pass = ["regex:\\[USB-MSC\\] port [0-9]+: bound, [0-9]+ blocks of 512 bytes", "line:[TOOLS] tools list at LBA",
+        "line:[BLOCK] the disk the store is on stopped answering", "line:Settings: first frame at", "none:panicked at"]
 machine = ["--usb", "--lane", "usb-stick-pull", "--fresh"]
+
+# A second stick plugged into a running desktop: what a person sees of it,
+# in the shots of the row (usb_msc_proofs/boot).
+[[row]]
+id = "usb-second-stick"
+steps = "userland/usb_msc_proofs/boot/usb-second-stick.steps"
+pass = ["line:Settings: first frame at", "none:panicked at"]
+machine = ["--usb", "--lane", "xhci-stick-pull", "--fresh"]
+# The pull and the plug change the machine for any row that would follow.
+alone = true
 
 [[row]]
 id = "no-display"
