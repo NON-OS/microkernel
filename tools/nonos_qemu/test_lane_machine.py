@@ -89,6 +89,12 @@ class LaneMachine(unittest.TestCase):
         self.assertIn("nix run .#qemu -- --lane iommu=intel", mmu.stderr)
 
 
+    def test_the_folder_of_a_capture_is_made(self):
+        with tempfile.TemporaryDirectory() as d:
+            machine.capture_folder(os.path.join(d, "a/b/net.pcap"))
+            machine.capture_folder(os.path.join(d, "a/b/net.pcap"))
+            self.assertTrue(os.path.isdir(os.path.join(d, "a/b")))
+
     def test_the_capture_is_the_guests_egress_and_its_ingress_apart(self):
         args = machine.capture("/t/a,b.pcap")
         self.assertEqual(args, ["-object", "filter-dump,id=egress0,netdev=net0,queue=rx,file=/t/a,,b.pcap",

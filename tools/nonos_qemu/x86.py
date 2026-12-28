@@ -102,6 +102,8 @@ def _run(a, target_dir, size, qmp, delayed=None):
     net_extra += fetch_host.netdev_option() if a.fetch_host else ""
     if a.capture and a.net == "off":
         sys.exit("--capture records the network, and --net off has none")
+    if a.capture:
+        machine.capture_folder(a.capture)
     capture = machine.capture(a.capture) if a.capture and delayed is None else []
     if ("nic" in lane.swaps and a.net == "off") or ("tpm" in lane.swaps and not a.tpm):
         sys.exit("a nic= lane needs the network on, and tpm-tis needs --tpm: each swaps a device in")

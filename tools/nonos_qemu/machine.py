@@ -133,6 +133,12 @@ def usb_stick(path, block_size=512):
     return ["-drive", f"file={path},if=none,id=usbstick,format=raw", "-device", stick]
 
 
+def capture_folder(path):
+    """The folder of the capture at `path`: QEMU opens the file and makes no
+    folder for it, and a machine whose capture has none never starts."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+
+
 def ingress_path(path):
     """Where `capture` writes what the network sent the guest, beside `path`."""
     root, ext = os.path.splitext(path)
