@@ -21,7 +21,7 @@ use nonos_app_skeleton::PaintBuffer;
 use super::fit::wrap;
 use super::metrics::{BODY_PX, HEADER_H, LINE, PAD, SMALL_PX, TITLE_PX};
 use super::view::{Span, View};
-use crate::model::says::TRY_AGAIN;
+use crate::model::says::{SETTING_UP, TRY_AGAIN};
 use crate::model::screen::Screen;
 use crate::model::start_again::again_words as again_in;
 
@@ -32,7 +32,7 @@ const BUTTON_H: u32 = 34;
 fn words(screen: Screen) -> (&'static str, &'static str, &'static str) {
     match screen {
         Screen::Installing => (
-            "Installing the SimpleX core",
+            SETTING_UP,
             "It comes from the Marketplace over the anonymity network. This can take minutes.",
             "",
         ),

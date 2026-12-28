@@ -103,7 +103,7 @@ impl Start {
                 self.starts = self.starts.saturating_add(1);
                 Phase::Look { since: now, named }
             }
-            _ => Phase::Stopped("the core could not be started"),
+            _ => Phase::Stopped(super::says::NOT_SET_UP),
         };
     }
 

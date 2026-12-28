@@ -31,6 +31,10 @@ pub const NEWER_BELOW: &str = "newer messages below: Page Down";
 
 /// The button on a stopped core's pane.
 pub const TRY_AGAIN: &str = "Try again  (Ctrl+R)";
+/// The core's pane while every launch answers busy: init is installing it.
+pub const SETTING_UP: &str = "SimpleX is being set up";
+/// Why the core stopped when the launch itself was refused.
+pub const NOT_SET_UP: &str = "SimpleX could not be set up; try again";
 
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
