@@ -32,7 +32,7 @@ Every runtime here first needs `userland/nonos_musl/build.sh target/nonos_musl`;
 
 ## Python
 
-CPython 3.14.10 as one static `cpython` with every extension module linked in ([`build.sh:50`](../../../userland/nonos_cpython/build.sh#L50 "PY")): `userland/nonos_cpython/build.sh target/nonos_cpython`. It is the one interpreter a release profile carries as a tool app ([`apps.list:12`](../../../userland/apps.list#L12 "cpython")). `pip` installs offline from the wheelhouse of the packages drive ([`pip.conf:3`](../../../userland/nonos_cpython/pip.conf#L3 "wheelhouse")). `test/cpython-smoke.steps` runs one-liners on a development image; `test/regrtest.steps` runs `cpython /usr/lib/nonos_regrtest.py resume` round after round on an image whose store carries the tests ([`regrtest.steps:4`](../../../userland/nonos_cpython/test/regrtest.steps#L4 "nonos_regrtest.py")). O-R5 is open.
+CPython 3.14.11 as one static `cpython` with every extension module linked in ([`build.sh:50`](../../../userland/nonos_cpython/build.sh#L50 "PY")): `userland/nonos_cpython/build.sh target/nonos_cpython`. It is the one interpreter a release profile carries as a tool app ([`apps.list:12`](../../../userland/apps.list#L12 "cpython")). `pip` installs offline from the wheelhouse of the packages drive ([`pip.conf:3`](../../../userland/nonos_cpython/pip.conf#L3 "wheelhouse")). `test/cpython-smoke.steps` runs one-liners on a development image; `test/regrtest.steps` runs `cpython /usr/lib/nonos_regrtest.py resume` round after round on an image whose store carries the tests ([`regrtest.steps:4`](../../../userland/nonos_cpython/test/regrtest.steps#L4 "nonos_regrtest.py")). O-R5 is open.
 
 ## JavaScript
 

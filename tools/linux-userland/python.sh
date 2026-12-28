@@ -1,4 +1,4 @@
-# CPython 3.12.15, every stdlib C module it can build linked in (with
+# CPython 3.12.16, every stdlib C module it can build linked in (with
 # OpenSSL, SQLite, readline, ncurses, libffi, bzip2, XZ, zlib and libuuid),
 # the stdlib as a zip of sources and bytecode, and the CA bundle its ssl
 # module trusts.
@@ -46,7 +46,7 @@ fi
 [ "${jobs:-0}" -ge 1 ] 2>/dev/null || jobs=1
 
 # A cross build runs a Python of the same version on the build machine.
-host="$root/target/toolchains/python-3.12.15-host"
+host="$root/target/toolchains/python-3.12.16-host"
 if [ ! -x "$host/bin/python3.12" ]; then
 	mkdir -p "$work/host"
 	tar -xJf "$py" -C "$work/host"
@@ -57,7 +57,7 @@ if [ ! -x "$host/bin/python3.12" ]; then
 	# the cross build and zips the standard library, which needs zlib alone,
 	# so the modules that need other system libraries are left out rather
 	# than taken from whatever the build machine has.
-	(cd "$work/host/Python-3.12.15" && unset CC CXX AR RANLIB CFLAGS LDFLAGS &&
+	(cd "$work/host/Python-3.12.16" && unset CC CXX AR RANLIB CFLAGS LDFLAGS &&
 		for m in _bz2 _lzma readline _curses _curses_panel _dbm _gdbm _sqlite3 _ssl _hashlib _tkinter _uuid _ctypes; do
 			export "py_cv_module_$m=n/a"
 		done &&
@@ -145,7 +145,7 @@ readline_build "$libcflags" "$deps"
 		no-bf no-cast no-ec2m no-slh-dsa >/dev/null &&
 	make -j"$jobs" build_libs >/dev/null && make install_dev DESTDIR="$deps" >/dev/null)
 tar -xJf "$py" -C "$work"
-src="$work/Python-3.12.15"
+src="$work/Python-3.12.16"
 # What a cross configure cannot run a program to find out, and the panel
 # library, whose check links it without the curses library a static one
 # needs after it (the module's own link names both).
@@ -180,9 +180,9 @@ done
 # be the Python/ directory, and python elsewhere: configure says which.
 exe=python$(sed -n 's/^BUILDEXE=[[:space:]]*//p' "$src/Makefile")
 # zig refuses __DATE__ and __TIME__; the build info names the release day,
-# 30 September 2026.
+# 25 October 2026.
 make -s -C "$src" -j"$jobs" "$exe" pybuilddir.txt \
-	CPPFLAGS="-DDATE='\"Sep 30 2026\"' -DTIME='\"00:00:00\"'" >/dev/null
+	CPPFLAGS="-DDATE='\"Oct 25 2026\"' -DTIME='\"00:00:00\"'" >/dev/null
 cp "$src/$exe" "$out/python3"
 # The sysconfig module records how this interpreter was configured, and with
 # it two things of the build machine's: its triplet, and the store path of
