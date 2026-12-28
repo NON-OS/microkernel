@@ -54,10 +54,17 @@ An interface may ask the host to pulse a GPIO, the AFE reset of the
 trackpad. On the M2 and M3 laptops that line is GPIO 8 of the SMC
 (`t8112-j413.dts`, `t8122-j613.dts`, `apple,afe-reset-gpios`). For the M5
 the same tree has none: `t8142-j813.dts` names no trackpad and no reset
-line. The kernel drives no line it does not know, so
-[`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L43 "gpio_pulse") stays unset, and a trackpad that asks for one stays off
-before its firmware is sent, as in Linux. Which line it is on the M5 has to
-be read from the machine.
+line. The ADT of the MacBook Air M5 does (macOS 26.6, read on 2026-12-28):
+`function-afe-reset` of its `multi-touch` node names the `smc-pmu`, the key
+`gP1c` and the word 0x00010000. `gP` and two hex digits is a GPIO of the SMC
+(`gpio-macsmc.c`), so the line is GPIO 28. The `stm` node has GPIO 29 with
+the same word. That it is active low, as on the M2 and M3, is not shown yet.
+
+A GPIO of the SMC is driven by writing its key, and a write passes through
+the shared buffer, whose place on the M5 is not known
+([`smc.rs:50`](../../src/arch/aarch64/apple/smc.rs#L50 "without_buffer")). So
+[`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L43 "gpio_pulse") stays unset, and a trackpad that asks for a pulse stays
+off before its firmware is sent, as in Linux.
 
 ## What is shown
 
