@@ -19,7 +19,7 @@
 //! the give-up line in a walk (boot_loop.rs), and the end of a walk
 //! (settle.rs) waits on nothing.
 
-use super::refusal::of_caller;
+use super::refusal::{of_caller, of_the_disk};
 use super::BlockDeviceError as E;
 use crate::proofs_8::transport_takeover::text::{between, code};
 
@@ -27,6 +27,7 @@ const PASS: &str = include_str!("../../../../../src/hardware/block_device/boot_l
 const RULE: &str = include_str!("../../../../../src/hardware/block_device/boot_walk_rule.rs");
 const END: &str = include_str!("../../../../../src/hardware/block_device/settle.rs");
 const WAIT: &str = include_str!("../../../../../src/hardware/block_device/wait.rs");
+const ROW: &str = include_str!("../../../../../src/hardware/block_device/boot_row.rs");
 
 #[test]
 fn only_the_two_refusals_of_the_caller_are_of_the_caller() {
@@ -66,4 +67,27 @@ fn a_refusal_of_the_caller_starts_no_wait_in_a_pass_or_at_its_end() {
     assert!(end.contains(&code("let end = other_disk(named, own_copy, usb, false, false);")));
     assert!(!end.contains("refused") && !end.contains("waited"), "{end}");
     assert_eq!(code(WAIT).matches("wait_over()").count(), 1, "the clock decides something");
+}
+
+#[test]
+fn a_refusal_of_the_caller_is_no_line_about_the_disk() {
+    for e in [E::AccessDenied, E::NoCallerPid] {
+        assert!(!of_the_disk(Some(e)), "{e:?} said as the disk");
+    }
+    for e in [E::Dead, E::NotReady, E::OutOfRange, E::DeviceFailure, E::Stale] {
+        assert!(of_the_disk(Some(e)), "{e:?} not said");
+    }
+    assert!(of_the_disk(None), "a disk that answered is said");
+    let row = code(ROW);
+    let gate = "if of_the_disk(refused(&seen)) { say(b, &line(b, &seen)); }";
+    assert!(row.contains(&code(gate)), "the disk line is said whatever refused");
+    assert_eq!(row.matches("say(").count(), 1, "a disk line said on another path");
+    let refused =
+        between(ROW, "fn refused(seen: &Seen) -> Option<super::BlockDeviceError> {", "fn asked(");
+    for arm in [
+        "Seen::NoSize(e) | Seen::NoTable(_, e) => Some(e),",
+        "Seen::At { got: Err(e), .. } => Some(e),",
+    ] {
+        assert!(refused.contains(&code(arm)), "{arm} not read as a refusal: {refused}");
+    }
 }

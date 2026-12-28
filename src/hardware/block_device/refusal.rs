@@ -25,3 +25,11 @@ use super::BlockDeviceError;
 pub(super) fn of_caller(e: BlockDeviceError) -> bool {
     matches!(e, BlockDeviceError::AccessDenied | BlockDeviceError::NoCallerPid)
 }
+
+/// Whether a disk asked is said on the log, given the refusal it answered
+/// with, if any: a refusal of the caller says nothing of the disk, so it is
+/// no line about the disk (boot_row.rs), and the walk ends as the caller
+/// refused (boot_walk_rule.rs).
+pub(super) fn of_the_disk(refused: Option<BlockDeviceError>) -> bool {
+    !refused.is_some_and(of_caller)
+}
