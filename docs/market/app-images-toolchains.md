@@ -42,8 +42,8 @@ The sizes are the `image_size` of each entry under `nonos-data/market/images/` (
 
 | Listing | Release | Image | Packages |
 |---|---|---|---|
-| `linux.nonos-image-gcc` | 15.2.0-r9 | 63596588 bytes | 19 |
-| `linux.nonos-image-python3` | 3.14.11-r0 | 17146847 bytes | 22 |
+| `linux.nonos-image-gcc` | 15.2.0-r9 | 63694552 bytes | 19 |
+| `linux.nonos-image-python3` | 3.14.11-r0 | 17146955 bytes | 22 |
 | `linux.nonos-image-nodejs` | 26.15.1-r0 | 24487813 bytes | 22 |
 | `linux.nonos-image-go` | 1.27.5-r0 | 81273461 bytes | 17 |
 | `linux.nonos-image-rust` | 1.100.1-r0 | 156354978 bytes | 35 |
