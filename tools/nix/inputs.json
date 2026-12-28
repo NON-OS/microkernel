@@ -19778,6 +19778,7 @@
    "userland/capsule_wm/src/protocol",
    "userland/capsule_wm/src/server/focus_notify.rs",
    "userland/capsule_wm/src/server/handlers/bottom_band.rs",
+   "userland/capsule_wm/src/server/handlers/focus_grant.rs",
    "userland/capsule_wm/src/server/handlers/u32_at.rs",
    "userland/capsule_wm/src/server/handlers/window_open/cascade.rs",
    "userland/capsule_wm/src/server/handlers/window_open/constants.rs",
