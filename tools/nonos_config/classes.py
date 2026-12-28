@@ -42,7 +42,8 @@ BY_BUILD = {
 }
 TESTS = ("nonos-bench-micro", "nonos-launch-trace", "nonos-bringup-trace", "nonos-syscall-token-mac-every-call",
          "nonos-apple-smc-probe", "nonos-shootdown-trace", "nonos-tool-selftest", "dbg-ring", "heap-track", "input-probe-inject",
-         "nonos-capsule-tokio-smoke", "nonos-capsule-libc-test")
+         "nonos-capsule-tokio-smoke", "nonos-capsule-libc-test",
+         "nonos-matrix-usb-probe")
 TEST_ENDS = ("-smoketest", "-input-probe", "-input-e2e-ps2", "-input-e2e-xhci", "-async-gate")
 PROOF_STARTS = ("nonos-trap-proof-", "nonos-proof-")
 PROOF_ENDS = ("-proof",)
