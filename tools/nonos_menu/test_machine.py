@@ -5,6 +5,7 @@
 the lines of the build, a build that is stopped, the record of what ran, the
 devices of a computer, the images and the sticks."""
 
+import dataclasses
 import json
 import os
 import signal
@@ -13,6 +14,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 from nonos_doctor import FLAKE
 from nonos_menu import builder, devices, disks, machine, processes, record, runs, sample
@@ -242,8 +244,12 @@ class Computer(Case):
         for rel, last in ((disks.DEV_IMAGES + "/qemu-dev/nonos.img", "qemu-dev"), (disks.OWN_STICK, "target"),
                           (disks.SEALED_IMAGES + "/standard/nonos.img", "standard")):
             self.write(rel)
-        r = self.reader(nix)
-        r.thread.join(60)
+        # On this machine: WSL2 and a container see no USB disk, and say so.
+        real = machine.need.gather
+        plain = lambda *a, **k: dataclasses.replace(real(*a, **k), wsl=False, container=False)  # noqa: E731
+        with mock.patch.object(machine.need, "gather", plain):
+            r = self.reader(nix)
+            r.thread.join(60)
         self.assertEqual(r.now.state("usb"), "yes")
         self.assertEqual([p.split("/")[-2] for p in disks.written(self.dir)], ["standard", "target", "qemu-dev"])
 
