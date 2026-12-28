@@ -46,6 +46,18 @@ pub struct LockStep {
     pub failed: bool,
 }
 
+/// What Setup says on the console when the step asks for the passphrase a
+/// second time: the field a person types into has changed, so a walk types
+/// the second copy once it is there rather than after a fixed wait. It says
+/// nothing of what was typed.
+pub const AGAIN_LINE: &[u8] = b"[SETUP] lock: type the passphrase again\n";
+
+/// The line for a key that moved the step from `before` to `after`: only the
+/// first copy taken, and the field for the second shown.
+pub fn stage_line(before: Stage, after: Stage) -> Option<&'static [u8]> {
+    (before == Stage::New && after == Stage::Again).then_some(AGAIN_LINE)
+}
+
 const BACKSPACE: u32 = 0x08;
 const ENTER: u32 = 0x0D;
 const ENTER_LF: u32 = 0x0A;

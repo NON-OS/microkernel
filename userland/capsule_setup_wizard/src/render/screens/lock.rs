@@ -82,7 +82,12 @@ pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
     {
         return Outcome::DeferLock;
     }
-    match ctx.lock.key(code) {
+    let before = ctx.lock.stage;
+    let keyed = ctx.lock.key(code);
+    if let Some(line) = crate::lock::stage_line(before, ctx.lock.stage) {
+        crate::server::say::say(line);
+    }
+    match keyed {
         Keyed::Advance => Outcome::Advance,
         Keyed::Back => Outcome::Back,
         Keyed::Stay => Outcome::Stay,
