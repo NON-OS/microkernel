@@ -113,6 +113,7 @@ impl CityApp {
         app.hud.look = app.look.name();
         match super::frametime::recorded() {
             Some(Ok((replay, timeline))) => {
+                app.hud.mode = super::hud::opens_on(&replay.tape.head().work);
                 app.hud.replaying = Some(replay.name.clone());
                 app.replay = Some((replay, timeline));
             }

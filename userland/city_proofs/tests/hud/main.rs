@@ -33,6 +33,7 @@ mod framebuffer;
 mod give_way;
 mod keys;
 mod layout;
+mod opens_on;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod proof_shots;
