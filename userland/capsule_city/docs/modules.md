@@ -18,7 +18,9 @@ at the machine to the heads-up display.
     what it is doing and what its answers cost, the code it wrote, every
     test case with its result, the words of the reviewer, the story of the
     run, and one sentence of what is happening now (`src/city/hud/work`).
-  - **Watch**, on Q: the city as it happens.
+  - **Watch**, on Q: the city as it happens. A recording that holds no
+    goal and no crew, as the one a frame-time build opens, opens here
+    (`src/city/hud/state.rs`, `opens_on`).
   - **Command**: the user picks an agent with Up and Down, and H halts it
     or sets it back to its task. Each act is a `command` record in the log.
   - **Spectate**: cities visited over Nym, read-only.

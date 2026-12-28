@@ -46,5 +46,5 @@ pub use display::paint;
 #[cfg(test)]
 pub use map::foot;
 pub use map::{foot_at, paint as paint_map};
-pub use state::{Hud, Slider};
+pub use state::{opens_on, Hud, Slider};
 pub use tags::paint as paint_tags;

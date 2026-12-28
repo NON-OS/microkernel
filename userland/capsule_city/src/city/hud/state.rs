@@ -21,6 +21,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_city::recorder::{Bounds, Playhead};
+use nonos_city::world::work::Work;
 use nonos_city::world::Checked;
 
 use crate::city::fault::Faults;
@@ -64,6 +65,17 @@ pub struct Slider<'a> {
     pub playhead: Playhead,
     pub bounds: Bounds,
     pub label: &'a str,
+}
+
+/// The mode a recording opens on: Work when it holds work to show, a goal or
+/// a crew; else Watch, the city itself, so a recording of builds alone opens on
+/// its streets and not on a Work page with nothing on it.
+pub fn opens_on(work: &Work) -> Mode {
+    if work.goal.is_some() || !work.crew.is_empty() {
+        Mode::Work
+    } else {
+        Mode::Watch
+    }
 }
 
 impl Hud {
