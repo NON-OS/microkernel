@@ -123,7 +123,7 @@ def write_stamp(host, commit):
 def command(name, out, limits):
     """(argv, environment) of a stage."""
     if name == "doctor":
-        return ["make", "--no-print-directory", "doctor", "FOR=full"], {}
+        return [sys.executable, str(st.ROOT / "tools/nonos-full-run"), "--child", "doctor"], {}
     if name == "build":
         return ["make", "--no-print-directory", "full"], st.build_env(limits.cores)
     return [sys.executable, str(st.ROOT / "tools/nonos-full-run"), "--child", name, "--out", str(out),
@@ -157,8 +157,9 @@ def run(host, out, limits, start="doctor", say=print):
         if missing:
             results.append(Result(s.name, "skipped", note=f"needs {', '.join(missing)}"))
             continue
-        # The doctor only looks, and says the disk itself; the floor holds
-        # from the build on.
+        # The doctor says the disk itself, and the language images it may
+        # make take a few GB, far below the floor the build is held to
+        # right after it; the floor holds from the build on.
         floor = limits.start_gb if s.name == "build" else limits.stop_gb
         free = host.free_gb() if s.name != "doctor" else floor
         if free < floor:

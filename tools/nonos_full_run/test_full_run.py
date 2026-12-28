@@ -29,7 +29,7 @@ import time
 import unittest
 from pathlib import Path
 
-from nonos_full_run import boot, run, stages as st, tree
+from nonos_full_run import boot, doctor, run, stages as st, tree
 
 ROOT = st.ROOT
 
@@ -401,6 +401,52 @@ class Planted(unittest.TestCase):
         self.assertEqual(tree.unprinted({"x": boot}), [("x: linux", "PRIVMARK1")])
         self.assertTrue({"nonos-capsule-tide", "nonos-capsule-city"} <= tree.image_features())
 
+
+
+class Doctor(unittest.TestCase):
+    """The doctor stage makes the language images the stick lacks itself."""
+
+    def stage(self, make=0, before=(), after=()):
+        calls, said, looks = [], [], [list(before), list(after)]
+
+        def call(argv, cwd=None):
+            calls.append(argv)
+            return make if argv[0] == "make" else 0
+
+        code = doctor.run(ROOT, call, said.append, lambda _root: looks.pop(0) if looks else [])
+        return code, calls, said
+
+    def test_a_failed_make_doctor_ends_the_stage_and_makes_nothing(self):
+        code, calls, _ = self.stage(make=2, before=["gcc"])
+        self.assertEqual(code, 2)
+        self.assertEqual(len(calls), 1)
+
+    def test_a_stick_with_every_image_makes_nothing(self):
+        code, calls, said = self.stage()
+        self.assertEqual((code, len(calls)), (0, 1))
+        self.assertIn("holds its pin", said[-1])
+
+    def test_a_missing_image_is_made_by_the_mirror_folder_and_its_cost_said(self):
+        code, calls, said = self.stage(before=["gcc", "rust"], after=[])
+        self.assertEqual(code, 0)
+        made = calls[1]
+        self.assertTrue(made[1].endswith("tools/nonos-mirror-folder"), made)
+        self.assertEqual(made[made.index("--out") + 1], str(ROOT / "target/mirror"))
+        self.assertEqual([made[i + 1] for i, a in enumerate(made) if a == "--only"], ["gcc", "rust"])
+        self.assertTrue(said[0].startswith("doctor: making the image of gcc: about "), said)
+        self.assertIn("MB on disk", said[0])
+        self.assertIn("2 image(s) to make", said[2])
+        self.assertIn("made gcc, rust", said[-1])
+
+    def test_an_image_still_not_its_pin_fails_the_stage_and_says_which(self):
+        code, _, said = self.stage(before=["go"], after=["go"])
+        self.assertEqual(code, 1)
+        self.assertIn("still not their pins: go", said[-1])
+
+    def test_the_stage_runs_the_doctor_of_this_tree_as_its_child(self):
+        argv, env = run.command("doctor", Path("/x"), st.Limits())
+        self.assertEqual((argv[-2:], env), (["--child", "doctor"], {}))
+        self.assertEqual(set(doctor.COST), {"gcc", "clang23", "go", "rust", "nodejs", "python3"})
 
 
 if __name__ == "__main__":

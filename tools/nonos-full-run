@@ -22,7 +22,9 @@ installed, in one command.
     tools/nonos-full-run --dry-run
 
 The stages, in order (nonos_full_run/stages.py), each with its time limit:
-doctor (make doctor FOR=full), build (make full, once for a commit), boot
+doctor (make doctor FOR=full, then each language image the stick carries made
+in target/mirror by tools/nonos-mirror-folder where it is missing or not its
+pin, nonos_full_run/doctor.py), build (make full, once for a commit), boot
 (the handoff, every capsule, the measured loader, Tide), terminal (the
 programs of the Terminal, each with its line and a picture), apps (each app
 opened from the Terminal, a picture, closed), install (setup and the
@@ -106,6 +108,9 @@ def main(argv=None):
         ports = st.ports(a.ports)
     except ValueError as e:
         ap.error(f"--ports {e}")
+    if a.child == "doctor":
+        from nonos_full_run import doctor
+        return doctor.run(ROOT)
     if a.child:
         from nonos_full_run import boot
         return boot.run_stage(a.child, a.out, a.cores)
