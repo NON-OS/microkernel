@@ -11,6 +11,8 @@ from nonos_config import capsules
 from nonos_config.capsules import built_size, size_words
 from nonos_config.capabilities import brief, held
 
+from nonos_dev_image import medium
+
 from . import Page, Row, Side
 
 KINDS = ("Screens", "Keyboards and mice", "Disks and cards", "Wi-Fi", "Wired network", "USB ports", "Sound", capsules.OTHER_DRIVERS)
@@ -106,6 +108,11 @@ def programs(app):
             if cat.metas[s].registry else part(app, s) for s in mine]
     rows += [Row(s, m.label, "App drive", said(m.about), "plain", (), "It is not in the image. It comes with an app drive beside it.")
              for s, m in cat.beside_image.items()]
+    rows += [Row(f"language:{p}", what, f"{size / 1e6:.0f} MB",
+                 f"Typed in the Terminal as {words}; version {version}", "plain", (),
+                 f"Its image, {size / 1e6:.1f} MB, is on the stick of make full and installs from it the first time "
+                 "a word of it is typed. On a live start what it unpacks stays in memory until power off.")
+             for p, what, words, version, size in medium.languages(cat.root)]
     return Page("Programs and languages", rows, count(rows))
 
 
