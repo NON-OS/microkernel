@@ -38,6 +38,9 @@ pub const RAH_AV: u32 = 1 << 31;
 /// Link up and the speed field, which the X550's non-standard bit turns
 /// into the NBASE-T rates.
 pub const LINKS_UP: u32 = 1 << 30;
+/// What every register of a card no longer on the bus reads: a read the
+/// PCIe link has nowhere to send completes as all ones.
+pub const LINKS_GONE: u32 = u32::MAX;
 pub const LINKS_SPEED_SHIFT: u32 = 28;
 pub const LINKS_SPEED_MASK: u32 = 0x3;
 pub const LINKS_SPEED_NON_STD: u32 = 1 << 27;

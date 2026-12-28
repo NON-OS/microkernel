@@ -39,6 +39,8 @@ fn links_vectors() {
     assert_eq!(decode(0x5800_0000, Part::X550), st(true, 5_000));
     assert_eq!(decode(0x7800_0000, Part::I82599), st(true, 10_000));
     assert_eq!(decode(0x6800_0000, Part::X550), st(true, 1_000));
+    // A card pulled out reads all ones, LINKS_UP among them: down.
+    assert!(!decode(LINKS_GONE, Part::I82599).up && !decode(LINKS_GONE, Part::X550).up);
 }
 
 #[test]
