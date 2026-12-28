@@ -1,0 +1,207 @@
+name: ci-test-rows
+
+# Every row of tools/nonos_test_image/rows.toml booted on hosted runners
+# with KVM, by hand or each night, and not a merge check. One job builds the
+# test image (tools/nonos-test-image) as ci-boot-smoke builds its image:
+# the same binary cache, read and never written, and throwaway keys made in
+# the job and never kept. It hands the image, its stamp and its packages
+# drive on as one compressed file. Seven jobs then each walk a share of the
+# rows (tools/nonos-drive-rows --share K/7), dealt so that the longest each
+# can wait comes out even (tools/nonos_test_image/share.py); each walks the
+# boots several rows share first, one machine at a time, as a row's machine
+# takes eight of the runner's sixteen GB unless it names less, and all four
+# of its CPUs (tools/nonos_qemu/options.py, machine.py). Each keeps its table, every
+# serial log and the shots of each row that did not pass. A last job writes
+# one table of every row: passed, failed, not run, or left out with why.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * *"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+# One walk at a time: a second would take seven more runners from the
+# checks of main.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    # The seal of the test image builds every runner capsule its rows name,
+    # beside the standard profile's twin; the development twin of the qemu
+    # profile takes half an hour in ci-boot-smoke.
+    timeout-minutes: 360
+    steps:
+      # The seal of the qemu twin alone writes some thirteen GB to the disk,
+      # and the test image carries more: what the runner image ships for
+      # other languages goes first.
+      - name: Room on the disk
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+            /usr/local/share/boost /usr/share/swift /usr/local/share/powershell \
+            /usr/local/lib/node_modules "${AGENT_TOOLSDIRECTORY:-}" || true
+          sudo docker image prune --all --force || true
+          df -h / | tail -1 | awk '{print "disk before the build: " $3 " used, " $4 " free"}' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+          # The seal keeps the committed enrollment only when git shows no
+          # capsule source changed since the commit it was proved at.
+          fetch-depth: 0
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: ${{ vars.NONOS_CACHIX }}
+      - name: Scratch keys, for this runner only
+        run: |
+          set -euo pipefail
+          bash nonos-ci/setup-signing-key.sh
+          NONOS_HOST_TOOLS="$(nix build .#host-tools --no-link --print-out-paths)" NONOS_SCRATCH_KEYS_ONLY=1 \
+            NONOS_SCRATCH_OPERATOR=0 nix develop --command bash nonos-ci/scratch-trust-bootstrap.sh
+      # A seal fetches nothing once it starts: the Qwen file the stick
+      # carries is here first, held to its pinned sha256.
+      - name: The Qwen file the stick carries
+        run: python3 tools/nonos-qwen-tier.py fetch qwen3-0.6b --dir target/models/files
+      - name: Build the test image
+        run: |
+          set -euo pipefail
+          began=$SECONDS
+          nix develop --command python3 tools/nonos-test-image
+          echo "test image built in $(( (SECONDS - began) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
+      # The image is mostly unwritten blocks: tar keeps them as holes and
+      # zstd packs the rest, so the jobs below download a fraction of it.
+      - name: Pack the image, its stamp and its packages drive
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(python3 -c 'import json; s = json.load(open("target/dev/test-image.json"))
+          print("target/dev/test-image.json"); print(s["image"])
+          print(s["drive"]) if s.get("drive") else None')
+          tar --sparse -hcf - "${files[@]}" | zstd -T0 -6 -q -o "$RUNNER_TEMP/test-image.tar.zst"
+          {
+            for f in "${files[@]}"; do echo "$f: $(du -h --apparent-size "$f" | cut -f1) ($(du -h "$f" | cut -f1) written)"; done
+            echo "packed: $(du -h "$RUNNER_TEMP/test-image.tar.zst" | cut -f1)"
+            df -h / | tail -1 | awk '{print "disk after the build: " $3 " used, " $4 " free"}'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-image
+          path: ${{ runner.temp }}/test-image.tar.zst
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+      - name: Upload the seal's record
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-image-seal
+          path: |
+            target/dev/tree/target/release/*/nonos-release.json
+            target/dev/tree/target/release/*/logs/
+          retention-days: 14
+          if-no-files-found: warn
+
+  rows:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      # Seven at once, so the checks of main keep runners of their own.
+      max-parallel: 7
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: ${{ vars.NONOS_CACHIX }}
+      # The bounds of the rows are for a machine with KVM: a runner without
+      # it fails here rather than walk every row three times as slowly.
+      - name: Hardware virtualisation for the runner user
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -w /dev/kvm || { echo "::error::this runner offers no KVM; the rows need it"; exit 1; }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-image
+          path: ${{ runner.temp }}
+      - name: Unpack the test image
+        run: |
+          set -euo pipefail
+          zstd -d -q -c "$RUNNER_TEMP/test-image.tar.zst" | tar --sparse -xf -
+          rm -f "$RUNNER_TEMP/test-image.tar.zst"
+      # The step stops before the job does, so what it walked is uploaded.
+      - name: Walk share ${{ matrix.share }} of 7
+        timeout-minutes: 285
+        env:
+          SHARE: ${{ matrix.share }}
+        run: |
+          nix develop --command python3 tools/nonos-drive-rows --share "$SHARE/7" --jobs 1 \
+            --out "target/rows/share-$SHARE"
+      - name: The table of this share
+        if: always()
+        env:
+          SHARE: ${{ matrix.share }}
+        run: cat "target/rows/share-$SHARE/results.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rows-share-${{ matrix.share }}
+          path: |
+            target/rows/share-${{ matrix.share }}/results.jsonl
+            target/rows/share-${{ matrix.share }}/results.md
+            target/rows/share-${{ matrix.share }}/walk.json
+            target/rows/share-${{ matrix.share }}/**/serial.log
+            target/rows/share-${{ matrix.share }}/**/qemu.log
+            target/rows/share-${{ matrix.share }}/**/evidence.jsonl
+            target/rows/share-${{ matrix.share }}/failed/
+          retention-days: 14
+          if-no-files-found: warn
+
+  table:
+    needs: [image, rows]
+    if: always() && needs.image.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: rows-share-*
+          path: target/rows-all
+      # Every row of the registry once: a share that stopped leaves its rows
+      # said as not run, not missing.
+      - name: One table of every row
+        run: |
+          set -euo pipefail
+          mkdir -p target/rows-all
+          status=0
+          python3 tools/nonos-drive-rows --out target/rows-table \
+            --table target/rows-all/rows-share-1 target/rows-all/rows-share-2 target/rows-all/rows-share-3 \
+            target/rows-all/rows-share-4 target/rows-all/rows-share-5 target/rows-all/rows-share-6 \
+            target/rows-all/rows-share-7 || status=$?
+          cat target/rows-table/results.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rows-table
+          path: target/rows-table/results.md
+          retention-days: 30
+          if-no-files-found: warn
