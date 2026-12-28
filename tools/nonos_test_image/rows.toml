@@ -292,6 +292,16 @@ pass = ["line:[APP] File Manager: first frame at",
         "line:[WIN-CLOSE] Browser closed"]
 # Kills each app it opens, so its console is as it found it.
 
+# How long each app takes to open, held to a bound: the asked line to the
+# window line within two seconds on a machine with KVM (app-open-time.steps).
+[[row]]
+id = "app-open-time"
+steps = "userland/desktop_proofs/boot/app-open-time.steps"
+pass = ["line:[APP] File Manager: asked to open", "line:[APP] File Manager: window open at",
+        "line:[APP] Text Editor: asked to open", "line:[APP] Text Editor: window open at",
+        "line:[APP] Calculator: asked to open", "line:[APP] Calculator: window open at",
+        "none:[APP-FAIL]", "none:panicked at"]
+
 # The desktop and the City (userland/desktop_proofs/boot, userland/city_proofs/boot).
 [[row]]
 id = "desktop-open-close"
