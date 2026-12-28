@@ -247,3 +247,14 @@ fn apps_no_host_crate_builds_leave_their_slow_work_to_after_the_first_frame() {
     assert!(install
         .contains("fn after_first_frame(&mut self) -> bool {\n        self.state.read_boot();"));
 }
+
+/// An app kept after its window closed says the first frame of the next one
+/// it opens too, each window once, and none before a frame is up.
+#[test]
+fn each_window_of_one_process_says_its_first_frame_once() {
+    let said = nonos_app_skeleton::runner::first_shown::Said::new();
+    for _ in 0..2 {
+        said.opened();
+        assert_eq!([false, true, true].map(|primed| said.due(primed)), [false, true, false]);
+    }
+}
