@@ -20,17 +20,18 @@
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
-use crate::constants::cmd::LINK_UP;
+use crate::constants::cmd::link_up;
 
 use super::line::Line;
 
 /// Last link state logged: 0 down, 1 up, 2 not yet logged.
 static LINK_SEEN: AtomicU8 = AtomicU8::new(2);
 
-pub fn link(answer: u32) {
-    let up = answer & LINK_UP != 0;
-    if LINK_SEEN.swap(up as u8, Ordering::Relaxed) == up as u8 {
-        return;
+/// Whether the link is up, logging the change when there is one.
+pub fn link(answer: u32) -> bool {
+    let up = link_up(answer);
+    if LINK_SEEN.swap(up as u8, Ordering::Relaxed) != up as u8 {
+        Line::new(if up { b"driver.vmxnet3: link up" } else { b"driver.vmxnet3: link down" }).say();
     }
-    Line::new(if up { b"driver.vmxnet3: link up" } else { b"driver.vmxnet3: link down" }).say();
+    up
 }

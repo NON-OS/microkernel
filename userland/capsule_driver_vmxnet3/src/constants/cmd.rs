@@ -27,6 +27,15 @@ pub const GET_LINK: u32 = 0xF00D_0002;
 
 /// GET_LINK: bit 0 is the link, the upper half the speed.
 pub const LINK_UP: u32 = 1;
+/// What every register of a device no longer on the bus reads: a read the
+/// PCIe link has nowhere to send completes as all ones.
+pub const LINK_GONE: u32 = u32::MAX;
+
+/// The link as GET_LINK answers it: up only from a device still there, so
+/// one pulled out, whose all ones has bit 0 set, reads down.
+pub const fn link_up(answer: u32) -> bool {
+    answer != LINK_GONE && answer & LINK_UP != 0
+}
 /// Unicast to the station address and broadcast; no multicast is joined.
 pub const RXM_UCAST: u32 = 0x01;
 pub const RXM_BCAST: u32 = 0x04;
