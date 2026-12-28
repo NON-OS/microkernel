@@ -332,7 +332,7 @@ class DryRun(unittest.TestCase):
         for name in st.NAMES:
             self.assertRegex(r.stdout, rf"(?m)^{name}: .*at most \d+ min; log ")
         self.assertIn("qemu: nix run .#qemu -- --image", r.stdout)
-        self.assertIn("item cc: absent", r.stdout)
+        self.assertIn("item cargo build of ripgrep 15, offline: 13 steps", r.stdout)
         self.assertIn("the plan holds to the tree", r.stdout)
 
     def test_from_a_later_stage_needs_the_image_of_the_commit(self):
@@ -400,6 +400,7 @@ class Planted(unittest.TestCase):
         boot = st.Boot((), (own, linux, typed), "s", True)
         self.assertEqual(tree.unprinted({"x": boot}), [("x: linux", "PRIVMARK1")])
         self.assertTrue({"nonos-capsule-tide", "nonos-capsule-city"} <= tree.image_features())
+
 
 
 if __name__ == "__main__":

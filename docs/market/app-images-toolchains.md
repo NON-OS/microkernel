@@ -17,9 +17,12 @@ the Python image's `/usr/bin/python3` or the gcc image's `/usr/bin/make`, is
 kept under `/usr/lib/nonos-box` at the same path, and only a run of that image
 links the path to it, so python, pip and make in the image's box are its own
 (`userland/capsule_linux/src/linux/guest/links_box.rs`).
+The Rust image also ships the source of ripgrep 15.2.0 with every crate its lock names, at
+`/usr/src/ripgrep-15.2.0` (`--vendor`, `tools/nonos_linux_pack/image_vendor.py`), each crate held to
+its checksum, so `cargo build --offline` builds a real program in the box with no network.
 Each is built as on [the build page](app-images-build.md), from `tools`, with b3sum on the PATH,
 from Alpine v3.25, the newest stable release, rather than the v3.20 the
-catalogue reads (`--release`, [image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L44 "--release")):
+catalogue reads (`--release`, [`tools/nonos_linux_pack/image_cli.py:46`](../../tools/nonos_linux_pack/image_cli.py#L46 "--release")):
 
 ```
 python3 -m nonos_linux_pack image --package gcc --release v3.25 --with g++ --with musl-dev \
@@ -32,7 +35,8 @@ python3 -m nonos_linux_pack image --package nodejs --release v3.25 --with npm \
 python3 -m nonos_linux_pack image --package go --release v3.25 --with musl-dev --with binutils \
   --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/go/bin/go --out OUT --cache CACHE
 python3 -m nonos_linux_pack image --package rust --release v3.25 --with cargo --with musl-dev \
-  --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/bin/rustc --out OUT --cache CACHE
+  --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/bin/rustc \
+  --vendor ripgrep@15.2.0=nix/locks/ripgrep-15.2.0.Cargo.lock --out OUT --cache CACHE
 python3 -m nonos_linux_pack image --package clang23 --release v3.25 --with lld23 --with musl-dev \
   --with binutils --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/llvm23/bin/clang++ \
   --out OUT --cache CACHE
@@ -46,7 +50,7 @@ The sizes are the `image_size` of each entry under `nonos-data/market/images/` (
 | `linux.nonos-image-python3` | 3.14.11-r0 | 17146955 bytes | 22 |
 | `linux.nonos-image-nodejs` | 26.15.1-r0 | 24487813 bytes | 22 |
 | `linux.nonos-image-go` | 1.27.5-r0 | 81273461 bytes | 17 |
-| `linux.nonos-image-rust` | 1.100.1-r0 | 156354978 bytes | 35 |
+| `linux.nonos-image-rust` | 1.100.1-r0 | 162721050 bytes | 35 |
 | `linux.nonos-image-clang23` | 23.1.6-r0 | 126105346 bytes | 29 |
 
 `gcc` and `go` are larger than one pack, so the image cuts each into

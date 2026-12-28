@@ -4,12 +4,12 @@
   "name": "rust",
   "version": "1.100.1-r0",
   "release_id": "nonos-image-rust@1.100.1-r0",
-  "measurement": "58820132689ea32c47678dab57dd44e8bed6913f11e10cbcf940d542dd59cfa3",
-  "package_hash": "58820132689ea32c47678dab57dd44e8bed6913f11e10cbcf940d542dd59cfa3",
-  "package_url": "http://mirror.nonos.software:80/linux/58820132689ea32c47678dab57dd44e8bed6913f11e10cbcf940d542dd59cfa3.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/58820132689ea32c47678dab57dd44e8bed6913f11e10cbcf940d542dd59cfa3.image",
-  "image_size": 156354978,
-  "list_size": 1248,
+  "measurement": "e7c808ad9352d777d15ccc26b8fe10995036890dbafcc5e32c2856d540b9ac8f",
+  "package_hash": "e7c808ad9352d777d15ccc26b8fe10995036890dbafcc5e32c2856d540b9ac8f",
+  "package_url": "http://mirror.nonos.software:80/linux/e7c808ad9352d777d15ccc26b8fe10995036890dbafcc5e32c2856d540b9ac8f.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/e7c808ad9352d777d15ccc26b8fe10995036890dbafcc5e32c2856d540b9ac8f.image",
+  "image_size": 162721050,
+  "list_size": 1280,
   "chunk": 4194304,
   "publisher_signature": "",
   "packages": [
@@ -307,6 +307,12 @@
       "codec": "xz",
       "stored": 102244,
       "raw": 190976
+    },
+    {
+      "name": "nonos-files-000b74e8c13448b8",
+      "codec": "xz",
+      "stored": 6365980,
+      "raw": 58142720
     }
   ],
   "image_version": 2,

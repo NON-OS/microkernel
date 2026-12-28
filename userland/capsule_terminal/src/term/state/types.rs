@@ -81,6 +81,9 @@ pub struct State {
     pub paste: crate::event::paste_lines::PasteLines,
     /// A line a language word typed waits on the install of its listing.
     pub waiting: Option<crate::command::builtin::language::Waiting>,
+    /// The listing and program of the language job in front, said in the
+    /// kernel log when it ends (language.rs `ended`).
+    pub lang_job: Option<(&'static [u8], &'static [u8])>,
     /// How long keys took to reach the screen, for `latency`.
     pub key_lat: crate::term::latency::Latency,
 }

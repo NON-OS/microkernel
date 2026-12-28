@@ -16,11 +16,12 @@
 
 """nonos-linux-pack [--sysroot ...] packs a program; `syscalls` measures one;
 `policy` writes a market release's guest_policy; `image` builds an app's
-prebuilt image; `unpack` lays one out as a tree, to try on a Linux host."""
+prebuilt image; `unpack` lays one out as a tree, to try on a Linux host;
+`vendor` lays a Rust program's source with its crates for an image to ship."""
 
 import sys
 
-from . import image_cli, image_unpack, pack, policy_cli, syscalls
+from . import image_cli, image_unpack, image_vendor, pack, policy_cli, syscalls
 
 
 def main() -> int:
@@ -29,6 +30,8 @@ def main() -> int:
         return syscalls.main(argv[1:])
     if argv[:1] == ["image"]:
         return image_cli.main(argv[1:])
+    if argv[:1] == ["vendor"]:
+        return image_vendor.main(argv[1:])
     if argv[:1] == ["unpack"]:
         return image_unpack.main(argv[1:])
     if argv[:1] == ["policy"]:
