@@ -1,0 +1,50 @@
+[
+ {
+  "name": "entry-cut-short-only-marked",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "        (false, Some(f)) if f.ours && !f.ordered => Plan::Place(f.number),\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-theirs-placed",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "if f.ours && !f.ordered =>",
+  "new": "if !f.ordered =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-ours-any-option",
+  "file": "nonos-bootloader/src/boot_entry/place.rs",
+  "old": "let ours = mine.as_deref() == Some(&option[..]);",
+  "new": "let ours = mine.is_some();",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-option-not-read-back",
+  "file": "nonos-bootloader/src/boot_entry/place.rs",
+  "old": "    let made = vars::write_boot_option(rt, number, &option)\n        && vars::boot_option(rt, number).as_deref() == Some(&option[..]);",
+  "new": "    let made = vars::write_boot_option(rt, number, &option);",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-order-not-read-back",
+  "file": "nonos-bootloader/src/boot_entry/place.rs",
+  "old": "    let ordered = vars::write_boot_order(rt, &bytes(&order))\n        && parse(&vars::boot_order(rt)).first() == Some(&number);",
+  "new": "    let ordered = vars::write_boot_order(rt, &bytes(&order));",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-recorded-when-recorded-rewrites",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "        (true, _) => Plan::Nothing,\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ }
+]

@@ -22,7 +22,7 @@
 
 use crate::boot_entry::boot_order::{boot_name, boot_number, bytes, free_number, parse, prepend};
 use crate::boot_entry::load_option::{encode, file_path_list, DESCRIPTION, LOAD_OPTION_ACTIVE};
-use crate::boot_entry::own_rule::{boots_own, plan, Plan};
+use crate::boot_entry::own_rule::{boots_own, plan, Found, Plan};
 use crate::boot_entry::record::{record, records_path, RECORD_LEN};
 
 fn node(ty: u8, sub: u8, data: &[u8]) -> Vec<u8> {
@@ -46,7 +46,8 @@ fn own() -> Vec<u8> {
 
 fn hard_drive_on() -> Vec<u8> {
     let mut hd = node(0x04, 0x01, &[0x11; 38]);
-    let file: Vec<u8> = "\\EFI\\BOOT\\BOOTX64.EFI\0".encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let file: Vec<u8> =
+        "\\EFI\\BOOT\\BOOTX64.EFI\0".encode_utf16().flat_map(u16::to_le_bytes).collect();
     hd.extend(node(0x04, 0x04, &file));
     hd
 }
@@ -57,7 +58,8 @@ fn the_load_option_is_active_named_nonos_and_boots_the_path_given() {
     let option = encode(&DESCRIPTION, &path).expect("fits");
     assert_eq!(u32::from_le_bytes(option[..4].try_into().unwrap()), LOAD_OPTION_ACTIVE);
     assert_eq!(u16::from_le_bytes([option[4], option[5]]) as usize, path.len());
-    let name: Vec<u16> = option[6..18].chunks(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect();
+    let name: Vec<u16> =
+        option[6..18].chunks(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect();
     assert_eq!(String::from_utf16(&name[..5]).unwrap(), "NØNOS");
     assert_eq!(name[5], 0, "terminated");
     assert_eq!(file_path_list(&option), Some(&path[..]));
@@ -120,7 +122,8 @@ fn an_option_boots_this_loader_by_its_full_path_or_its_hard_drive_short_form() {
 fn another_systems_option_or_a_bare_disk_is_not_this_loaders() {
     let own = own();
     let mut other_file = node(0x04, 0x01, &[0x11; 38]);
-    let file: Vec<u8> = "\\EFI\\other\\grubx64.efi\0".encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let file: Vec<u8> =
+        "\\EFI\\other\\grubx64.efi\0".encode_utf16().flat_map(u16::to_le_bytes).collect();
     other_file.extend(node(0x04, 0x04, &file));
     other_file.extend_from_slice(&END);
     assert!(!boots_own(&other_file, &own), "another loader on the same partition");
@@ -134,10 +137,56 @@ fn another_systems_option_or_a_bare_disk_is_not_this_loaders() {
 
 #[test]
 fn the_entry_is_created_and_placed_once_and_after_the_record_nothing_is_written() {
+    let theirs = |ordered| Some(Found { number: 4, ours: false, ordered });
     assert_eq!(plan(false, None), Plan::CreateAndPlace, "the first boot from the disk");
-    assert_eq!(plan(false, Some(4)), Plan::Mark(4), "an option already boots it: the order is left alone");
+    assert_eq!(
+        plan(false, theirs(true)),
+        Plan::Mark(4),
+        "an option already boots it: the order is left alone"
+    );
+    assert_eq!(
+        plan(false, theirs(false)),
+        Plan::Mark(4),
+        "another's option left out of the order stays out"
+    );
     assert_eq!(plan(true, None), Plan::Nothing, "the person removed it: it stays removed");
-    assert_eq!(plan(true, Some(4)), Plan::Nothing, "the person moved another first: no reorder");
+    assert_eq!(
+        plan(true, theirs(true)),
+        Plan::Nothing,
+        "the person moved another first: no reorder"
+    );
+}
+
+/// A reset between the option and the order left the loader's own option
+/// out of BootOrder; the next boot found it and recorded it as placed, so
+/// the firmware never tried it again.
+#[test]
+fn an_own_option_a_reset_left_out_of_the_order_is_put_first_before_the_record() {
+    let ours = |ordered| Some(Found { number: 7, ours: true, ordered });
+    assert_eq!(plan(false, ours(false)), Plan::Place(7));
+    assert_eq!(plan(false, ours(true)), Plan::Mark(7), "in the order: only recorded");
+    assert_eq!(plan(true, ours(false)), Plan::Nothing, "once recorded, never rewritten");
+}
+
+const PLACE: &str = include_str!("../../src/boot_entry/place.rs");
+
+/// Each write is read back before the next, the record comes last, and no
+/// option or variable of the firmware is removed.
+#[test]
+fn the_entry_is_written_then_read_back_and_recorded_last_and_nothing_is_removed() {
+    let create =
+        &PLACE[PLACE.find("fn create_and_place").unwrap()..PLACE.find("fn place(").unwrap()];
+    let write = create.find("vars::write_boot_option(rt, number, &option)").unwrap();
+    let back =
+        create.find("vars::boot_option(rt, number).as_deref() == Some(&option[..])").unwrap();
+    assert!(write < back && back < create.find("place(st, own, number);").unwrap());
+    let place = &PLACE[PLACE.find("fn place(").unwrap()..];
+    let order = place.find("vars::write_boot_order(rt, &bytes(&order))").unwrap();
+    let read = place.find("parse(&vars::boot_order(rt)).first() == Some(&number)").unwrap();
+    let record = place.find("vars::write_record(rt, &record(number, own))").unwrap();
+    assert!(order < read && read < record);
+    assert!(!PLACE.contains("delete"), "nothing is removed");
+    assert!(PLACE.contains("let ours = mine.as_deref() == Some(&option[..]);"));
 }
 
 #[test]
@@ -149,7 +198,13 @@ fn the_record_answers_for_the_path_it_was_made_for_alone() {
     assert!(records_path(&stored, &own));
     let mut other_disk = own.clone();
     other_disk[20] ^= 1;
-    assert!(!records_path(&stored, &other_disk), "the same loader installed to another disk places its own entry");
-    assert!(!records_path(&stored[..RECORD_LEN - 1], &own), "a record of another length is not this one");
+    assert!(
+        !records_path(&stored, &other_disk),
+        "the same loader installed to another disk places its own entry"
+    );
+    assert!(
+        !records_path(&stored[..RECORD_LEN - 1], &own),
+        "a record of another length is not this one"
+    );
     assert!(!records_path(&9u16.to_le_bytes(), &own), "a bare option number records no path");
 }

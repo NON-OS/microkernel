@@ -35,17 +35,33 @@ pub enum Plan {
     /// An option for this loader exists already: record that and touch no
     /// option and no order.
     Mark(u16),
+    /// The option this loader writes exists but BootOrder does not name it:
+    /// a create cut short before its order. Put it first, then record.
+    Place(u16),
     /// No option boots this loader: create one, put it first in BootOrder
     /// once, and record that.
     CreateAndPlace,
 }
 
+/// An option that boots this loader.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Found {
+    pub number: u16,
+    /// Byte for byte the option this loader writes for its path.
+    pub ours: bool,
+    /// BootOrder names it.
+    pub ordered: bool,
+}
+
 /// The plan from whether the loader's record exists for this path and which
-/// option, if any, already boots it.
-pub fn plan(recorded: bool, found: Option<u16>) -> Plan {
+/// option, if any, already boots it. An option of another's making is left
+/// where it is; only the loader's own, left out of the order by a reset
+/// between its two writes, is put in it.
+pub fn plan(recorded: bool, found: Option<Found>) -> Plan {
     match (recorded, found) {
         (true, _) => Plan::Nothing,
-        (false, Some(n)) => Plan::Mark(n),
+        (false, Some(f)) if f.ours && !f.ordered => Plan::Place(f.number),
+        (false, Some(f)) => Plan::Mark(f.number),
         (false, None) => Plan::CreateAndPlace,
     }
 }
