@@ -21,6 +21,7 @@
 
 use crate::app::App;
 use crate::discover::Peers;
+use crate::log_line::{raised, say};
 
 use super::boot::BootedApp;
 use super::hide_steps::paints;
@@ -71,6 +72,9 @@ pub(super) fn apply<A: App>(
     }
     if result.restore && booted.minimized {
         restore(booted, peers, request_id);
+    }
+    if result.raised {
+        let _ = say(&raised(booted.manifest.title));
     }
     if result.maximize {
         booted.asks.full.person_chose();
