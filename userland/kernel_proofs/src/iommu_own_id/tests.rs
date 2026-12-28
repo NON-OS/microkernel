@@ -50,7 +50,8 @@ fn the_root_bus_and_pcie_behind_pcie_ports_are_their_own() {
 fn a_bridge_that_may_stand_in_makes_the_device_not_its_own() {
     // Behind the PCIe-to-PCI bridge, conventional or not, and further down.
     assert!(!own(4, false) && !own(4, true) && !own(5, false) && !own(5, true));
-    // A function with no PCIe capability below PCIe ports alone.
+    // A function with no PCIe capability below PCIe ports alone: a
+    // conventional card such as the 8254x behind a root port stays refused.
     assert!(!own(1, false));
 }
 
