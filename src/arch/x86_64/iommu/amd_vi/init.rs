@@ -46,7 +46,11 @@ pub fn init() {
             line.dec(super::units::units().len() as u64);
             line.str(b" reserved=").dec(assigned as u64).end();
             serial::println(b"[AMD-VI] every other requester id blocked, its interrupts refused");
-            super::unnamed::say_unnamed_ioapics();
+            if super::intr::is_remapping() {
+                super::unnamed::say_unnamed_ioapics();
+            } else {
+                serial::println(REMAP_OFF);
+            }
         }
         Err(e) => {
             let mut line = Line::new();
@@ -57,6 +61,11 @@ pub fn init() {
     #[cfg(not(feature = "nonos-iommu-amdvi"))]
     serial::println(b"[AMD-VI] IOMMU driver not built in; DMA is unrestricted");
 }
+
+/// Said once when the IVRS names no I/O APIC (intr_usable.rs).
+#[cfg(feature = "nonos-iommu-amdvi")]
+pub(super) const REMAP_OFF: &[u8] =
+    b"[AMD-VI] interrupt remapping off: IVRS names no I/O APIC, so message interrupts are refused";
 
 #[cfg(feature = "nonos-iommu-amdvi")]
 fn reason(e: super::error::AmdViError) -> &'static [u8] {

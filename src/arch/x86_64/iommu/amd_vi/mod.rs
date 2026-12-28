@@ -42,6 +42,7 @@ mod init;
 pub mod intr;
 pub mod intr_format;
 pub mod intr_rule;
+pub mod intr_usable;
 #[cfg(feature = "nonos-iommu-amdvi")]
 mod log_line;
 #[cfg(feature = "nonos-iommu-amdvi")]

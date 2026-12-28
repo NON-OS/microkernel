@@ -69,7 +69,9 @@ class Stop(unittest.TestCase):
 
     def test_the_matrix_gives_the_units_the_qemu_lanes_give(self):
         lanes = (Path(__file__).resolve().parents[2] / "tools/nonos_qemu/iommu.py").read_text()
-        for unit in IOMMU_DEVICES.values():
+        for kind, unit in IOMMU_DEVICES.items():
+            if kind == "amd-iommu-noir":
+                unit = unit.replace("intremap=off", "intremap=on")
             self.assertIn(f'"{unit}"', lanes, unit)
             self.assertIn("intremap=on", unit)
 
@@ -78,7 +80,7 @@ class Stop(unittest.TestCase):
         self.assertEqual(stopping, {"i440fx-up", "i440fx-smp4", "q35-noiommu-up"})
         for c in CELLS:
             if not c.stops:
-                self.assertIn(c.iommu, ("intel-iommu", "amd-iommu"), c.name)
+                self.assertIn(c.iommu, ("intel-iommu", "amd-iommu", "amd-iommu-noir"), c.name)
 
 
 if __name__ == "__main__":

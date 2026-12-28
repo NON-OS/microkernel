@@ -37,6 +37,9 @@ pub mod intr_rule;
 mod intr_rule_tests;
 mod intr_slot_tests;
 mod intr_tests;
+#[path = "../../../../src/arch/x86_64/iommu/amd_vi/intr_usable.rs"]
+pub mod intr_usable;
+mod intr_usable_tests;
 #[path = "../../../../src/arch/x86_64/iommu/amd_vi/pte.rs"]
 pub mod pte;
 #[path = "../../../../src/arch/x86_64/iommu/amd_vi/pte_child.rs"]

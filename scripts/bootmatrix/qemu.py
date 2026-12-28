@@ -31,6 +31,9 @@ from . import devices, usb, virtio
 IOMMU_DEVICES = {
     "intel-iommu": "intel-iommu,intremap=on,caching-mode=on",
     "amd-iommu": "amd-iommu,intremap=on,dma-remap=on",
+    # The same unit with interrupt remapping off; dma-remap stays on, without
+    # which QEMU passes every device's DMA and messages through untranslated.
+    "amd-iommu-noir": "amd-iommu,intremap=off,dma-remap=on",
 }
 
 

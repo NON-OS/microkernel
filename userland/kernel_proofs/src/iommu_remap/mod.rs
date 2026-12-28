@@ -20,21 +20,24 @@
  * path and checked against VT-d 3.4 chapter 5 and section 9.10.
  */
 
+#[path = "../../../../src/hardware/broker/irq/bind/amd_route.rs"]
+pub mod amd_route;
+mod amd_route_tests;
 #[path = "../../../../src/arch/x86_64/iommu/remap/ioapic_rte.rs"]
 pub mod ioapic_rte;
 mod ioapic_rte_tests;
 #[path = "../../../../src/arch/x86_64/iommu/remap/irte.rs"]
 pub mod irte;
+mod message_tests;
 #[path = "../../../../src/arch/x86_64/iommu/remap/msi.rs"]
 pub mod msi;
 #[path = "../../../../src/arch/x86_64/iommu/regs/offsets/remap.rs"]
 pub mod regs;
 #[path = "../../../../src/hardware/broker/irq/bind/remap_rule.rs"]
 pub mod remap_rule;
-#[path = "../../../../src/arch/x86_64/iommu/remap/slots.rs"]
-pub mod slots;
-mod message_tests;
 mod rte_tests;
 mod slot_tests;
+#[path = "../../../../src/arch/x86_64/iommu/remap/slots.rs"]
+pub mod slots;
 mod strict_tests;
 mod tests;

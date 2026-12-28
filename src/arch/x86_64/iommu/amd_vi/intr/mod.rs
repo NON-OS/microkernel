@@ -25,6 +25,7 @@ mod route;
 pub mod slots;
 mod table;
 
+pub(super) use by_vector::set_usable;
 pub use by_vector::{is_remapping, release, route};
 pub use handles::is_amd;
 pub use route::{release_msi, route_msi};
