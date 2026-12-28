@@ -26,6 +26,7 @@ mod active;
 mod draw;
 mod grab;
 mod input;
+mod open;
 mod peers;
 mod run;
 mod start;

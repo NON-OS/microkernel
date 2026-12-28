@@ -47,10 +47,13 @@ pub mod ui;
 /// How long the full-screen loop waits for a key.
 #[path = "../../capsule_install/src/install/full/wait.rs"]
 pub mod full_wait;
+#[path = "../../capsule_install/src/install/full/open.rs"]
+pub mod full_open;
 
 pub mod full {
     use std::cell::Cell;
 
+    pub use super::full_open as open;
     pub use super::full_wait as wait;
 
     thread_local! {
