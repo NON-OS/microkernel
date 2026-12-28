@@ -22,6 +22,7 @@
 
 use crate::fixture::ready;
 use crate::model::route::{no_route, NO_ROUTE};
+use crate::model::says::NOT_SET_UP;
 use crate::model::screen::{screen, Screen};
 use crate::model::start::{Phase, Start, EBUSY, EVERY_MS};
 use crate::proto::envelope::Incoming;
@@ -47,6 +48,7 @@ fn a_stopped_core_says_why_and_starts_again_on_the_word() {
     let mut s = Start::new();
     let (_, at) = launch_at(&mut s, 0, -1);
     let Phase::Stopped(why) = s.phase else { panic!("{:?}", s.phase) };
+    assert_eq!(why, NOT_SET_UP, "a refused launch says so, never a blank pane");
     assert_eq!(screen(Some(&s)), Screen::Stopped(why));
     assert!(s.restart());
     assert_eq!(s.phase, Phase::Launch(None));
