@@ -107,7 +107,7 @@ class KeyLatency(unittest.TestCase):
 
     def test_a_walk_that_stops_exits_non_zero(self):
         walk = ["then:[SETUP] screen 6 of 14: mode:300", "until:never said:0"]
-        with mock.patch("nonos_drive.step.then", lambda *a: True):
+        with mock.patch("nonos_drive.step.then", lambda serial, start, text, secs: text != "never said"):
             code, said = run("nonos-key-latency", walk, [])
         self.assertIn("the walk to the console stopped", said)
         self.assertEqual(code, 1)

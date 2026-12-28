@@ -104,6 +104,11 @@ BEGAN = {}
 # When each step began, by log, as CLOCK keeps it: where a `within:` step
 # counts from when its first line was already there.
 BEGAN_AT = {}
+# The step last taken, by log, and the steps that send the machine input.
+# A key brings its line about while the key step still runs, so an `until:`
+# straight after one of them reads from where that step began.
+LAST = {}
+INPUT = ("key", "hold", "type", "click", "press", "release", "keydown", "keyup")
 # How long a `within:` step waits for its first line, and polls between
 # reads: a fifth of a tenth of a second against a bound of seconds.
 WITHIN_WAIT, WITHIN_POLL = 120.0, 0.02
@@ -418,6 +423,7 @@ def run(q, s, out, serial, film=None):
 def take(q, s, out, serial, film=None):
     """Take step `s` (run)."""
     kind, _, arg = s.partition(":")
+    sent_input, LAST[serial] = LAST.get(serial) in INPUT, kind
     before, BEGAN[serial] = BEGAN.get(serial, 0), size(serial)
     before_at, BEGAN_AT[serial] = BEGAN_AT.get(serial, CLOCK.time()), CLOCK.time()
     if kind == "within":
@@ -469,7 +475,8 @@ def take(q, s, out, serial, film=None):
     if kind == "until":
         timed = arg.rsplit(":", 1)[-1].isdigit()
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
-        ok = until(serial, text, float(secs or 600))
+        ok = sent_input and then(serial, before, text, 0) or until(serial, text, float(secs or 600)) \
+            or sent_input and then(serial, before, text, 0)
         print(f"  until {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
         if not ok:
             dump(q, out)
