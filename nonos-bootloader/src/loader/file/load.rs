@@ -28,6 +28,10 @@ use super::own_volume::own_first;
 use super::read::read_regular_file;
 use super::types::{FileLoadError, FileResult};
 
+/// The file at `path`, from the loader volume first, then any other. A file
+/// on no volume is `FileNotFound` and said by no line here: most files asked
+/// for are optional (the trailer, the approvals, the firmware package), and
+/// the one that is not, the kernel, says its own miss (load_kernel_binary).
 pub fn load_file_from_esp(system_table: &SystemTable<Boot>, path: &CStr16) -> FileResult<Vec<u8>> {
     let bs = system_table.boot_services();
 
@@ -65,7 +69,6 @@ pub fn load_file_from_esp(system_table: &SystemTable<Boot>, path: &CStr16) -> Fi
         }
     }
 
-    log_error("file", "File not found on any volume");
     Err(FileLoadError::FileNotFound)
 }
 
