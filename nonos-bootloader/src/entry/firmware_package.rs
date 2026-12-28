@@ -33,25 +33,34 @@ pub const FILES: [&CStr16; 8] = [
     uefi::cstr16!("\\EFI\\nonos\\firmware\\mediatek\\BT_RAM_CODE_MT7922_1_1_hdr.bin"),
 ];
 
+/// The package's licence, beside its files on the medium. Handed over in the
+/// slot after them, so an installer copies it with them; no driver asks for it.
+pub const LICENCE: &CStr16 = uefi::cstr16!("\\EFI\\nonos\\firmware\\mediatek\\LICENCE.mediatek");
+pub const KIND_LICENCE: u32 = 0x28;
+
 const MAX_FILE: usize = 4 << 20;
 
 pub fn firmware_package(st: &SystemTable<Boot>) -> [Module; 8] {
     let mut out = [Module::default(); 8];
     for (i, path) in FILES.iter().enumerate() {
-        if !file_exists(st, path) {
-            continue;
-        }
-        let Ok(bytes) = load_file_from_esp(st, path) else { continue };
-        if bytes.is_empty() || bytes.len() > MAX_FILE {
-            continue;
-        }
-        let bytes: &'static [u8] = Vec::leak(bytes);
-        out[i] = Module {
-            base: bytes.as_ptr() as u64,
-            size: bytes.len() as u64,
-            kind: KIND_FIRMWARE_FIRST + i as u32,
-            reserved: 0,
-        };
+        out[i] = module(st, path, KIND_FIRMWARE_FIRST + i as u32);
     }
     out
+}
+
+/// The licence as a module, or none when the medium carries no package.
+pub fn firmware_licence(st: &SystemTable<Boot>) -> Module {
+    module(st, LICENCE, KIND_LICENCE)
+}
+
+fn module(st: &SystemTable<Boot>, path: &CStr16, kind: u32) -> Module {
+    if !file_exists(st, path) {
+        return Module::default();
+    }
+    let Ok(bytes) = load_file_from_esp(st, path) else { return Module::default() };
+    if bytes.is_empty() || bytes.len() > MAX_FILE {
+        return Module::default();
+    }
+    let bytes: &'static [u8] = Vec::leak(bytes);
+    Module { base: bytes.as_ptr() as u64, size: bytes.len() as u64, kind, reserved: 0 }
 }

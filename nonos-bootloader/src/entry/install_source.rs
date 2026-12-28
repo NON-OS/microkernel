@@ -41,6 +41,7 @@ pub fn install_source(
         store,
         mirror,
         firmware: super::firmware_package::firmware_package(st),
+        firmware_licence: super::firmware_package::firmware_licence(st),
         rollback: Module::default(),
         floor_approval: Module::default(),
         setup: Module::default(),
