@@ -20,6 +20,7 @@
 
 pub mod chat;
 pub mod chat_ref;
+pub mod clean;
 pub mod cmd;
 pub mod envelope;
 pub mod error;

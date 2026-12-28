@@ -38,7 +38,7 @@ pub struct Item {
 fn text_of(item: &Value) -> String {
     let content = item.at(&["content", "msgContent", "text"]).str();
     let meta = item.at(&["meta", "itemText"]).str();
-    String::from(content.or(meta).unwrap_or(""))
+    super::clean::text(content.or(meta).unwrap_or(""))
 }
 
 pub fn item(item: &Value) -> Option<Item> {
@@ -49,9 +49,9 @@ pub fn item(item: &Value) -> Option<Item> {
     Some(Item {
         id: meta.get("itemId").int()?,
         sent,
-        author: String::from(author),
+        author: super::clean::name(author),
         text: text_of(item),
-        ts: String::from(meta.get("itemTs").str().unwrap_or("")),
+        ts: super::clean::words(meta.get("itemTs").str().unwrap_or("")),
         status: Status::from_json(meta.get("itemStatus")),
     })
 }

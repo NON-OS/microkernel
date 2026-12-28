@@ -16,11 +16,11 @@
 
 //! Reading a `resp` object into a `Resp`.
 
-use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::chat::{chat, chat_item, ChatItem};
 use super::chat_ref::ChatRef;
+use super::clean;
 use super::error::error;
 use super::json::Value;
 use super::link::{address, link_in};
@@ -35,13 +35,13 @@ fn connected(v: &Value) -> Option<Resp> {
     let c = v.get("contact");
     let chat = ChatRef::direct(c.get("contactId").int()?);
     let name = c.at(&["profile", "displayName"]).str().or(c.get("localDisplayName").str());
-    Some(Resp::Connected { chat, name: String::from(name.unwrap_or("")) })
+    Some(Resp::Connected { chat, name: clean::name(name.unwrap_or("")) })
 }
 
 fn request(v: &Value) -> Option<Resp> {
     let r = v.get("contactRequest");
     let name = r.at(&["profile", "displayName"]).str().or(r.get("localDisplayName").str());
-    Some(Resp::Request { id: r.get("contactRequestId").int()?, name: String::from(name?) })
+    Some(Resp::Request { id: r.get("contactRequestId").int()?, name: clean::name(name?) })
 }
 
 pub fn resp(v: &Value) -> Option<Resp> {
@@ -60,7 +60,7 @@ pub fn resp(v: &Value) -> Option<Resp> {
         "invitation" => Resp::Invitation(link_in(v, "connLinkInvitation", "connReqInvitation")?),
         "sentConfirmation" | "sentInvitation" => Resp::Connecting,
         "cmdOk" | "chatCleared" | "acceptingContactRequest" => Resp::Ok,
-        "chatCmdError" | "chatError" => Resp::Error(error(v)),
-        other => Resp::Other(String::from(other)),
+        "chatCmdError" | "chatError" => Resp::Error(clean::words(&error(v))),
+        other => Resp::Other(clean::words(other)),
     })
 }

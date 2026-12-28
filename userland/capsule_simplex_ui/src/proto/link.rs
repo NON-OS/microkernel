@@ -28,7 +28,7 @@ fn created(link: &Value) -> Option<&str> {
 
 /// The link under `new_key` (a `CreatedConnLink`) or `old_key` (a string).
 pub fn link_in(v: &Value, new_key: &str, old_key: &str) -> Option<String> {
-    created(v.get(new_key)).or(v.get(old_key).str()).map(String::from)
+    created(v.get(new_key)).or(v.get(old_key).str()).and_then(super::clean::link)
 }
 
 /// The address in a `userContactLink` answer.
