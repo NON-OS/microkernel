@@ -12,7 +12,8 @@ Fails when:
   - the nix artifact's list (tools/nix/firmware.json) names another commit,
     file, length or hash, or another licence;
   - the loader's paths (nonos-bootloader/src/entry/firmware_package.rs) name
-    other files, in another order, or another first module kind;
+    other files, in another order, or another first module kind, or it does
+    not hand over the licence in the slot after them;
   - the kernel's served kinds (install_source_kinds.rs) are not 0x20 and
     eight, the Wi-Fi driver's first slot not 0x20 or the Bluetooth
     capsule's first kind not 0x26;
@@ -75,8 +76,11 @@ def agreement(root: Path):
         out.append(f"{NIX_JSON}: not the driver's pins at {rev[:12]}")
     loader = (root / LOADER_RS).read_text()
     paths = re.findall(r'cstr16!\("\\\\EFI\\\\nonos\\\\firmware\\\\mediatek\\\\([^"]+)"\)', loader)
-    if paths != [n for n, _, _ in pinned]:
+    licence = Path(LICENCE[0]).name
+    if [p for p in paths if p != licence] != [n for n, _, _ in pinned]:
         out.append(f"{LOADER_RS}: reads {paths}, not the pinned files in slot order")
+    if paths.count(licence) != 1 or number(loader, "KIND_LICENCE") != 0x20 + len(pinned):
+        out.append(f"{LOADER_RS}: does not hand over {licence} in the slot after the files")
     if number(loader, "KIND_FIRMWARE_FIRST") != 0x20:
         out.append(f"{LOADER_RS}: KIND_FIRMWARE_FIRST is not 0x20")
     kinds = (root / KINDS_RS).read_text()
@@ -224,6 +228,12 @@ def self_test() -> int:
         pins_rs.write_text(text)
         (t / LOADER_RS).write_text((root / LOADER_RS).read_text().replace("MT7922_1.bin", "MT7922_2.bin"))
         cases.append(("the loader reading another file", agreement(t)))
+        (t / LOADER_RS).write_text((root / LOADER_RS).read_text().replace(
+            "KIND_LICENCE: u32 = 0x28", "KIND_LICENCE: u32 = 0x27"))
+        cases.append(("the licence in a driver's slot", agreement(t)))
+        (t / LOADER_RS).write_text((root / LOADER_RS).read_text().replace(
+            "mediatek\\\\LICENCE.mediatek", "mediatek\\\\LICENSE"))
+        cases.append(("the loader reading another licence", agreement(t)))
         (t / LOADER_RS).write_text((root / LOADER_RS).read_text())
         (t / KINDS_RS).write_text((root / KINDS_RS).read_text().replace("FIRMWARE_FILES: u32 = 8", "FIRMWARE_FILES: u32 = 6"))
         cases.append(("the kernel serving the Wi-Fi six alone", agreement(t)))

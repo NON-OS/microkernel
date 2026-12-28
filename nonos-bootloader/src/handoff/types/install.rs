@@ -40,6 +40,8 @@ pub struct InstallHandoff {
     pub store: Module,
     pub mirror: Module,
     pub firmware: [Module; 8],
+    /* The package's licence, for an installed disk (firmware_package.rs). */
+    pub firmware_licence: Module,
     /* The rollback index this boot accepted (rollback.rs). */
     pub rollback: Module,
     /* The release's approvals of the floor's writes, for an installed disk
@@ -66,6 +68,7 @@ impl InstallHandoff {
                 &mut self.floor_approval,
             ])
             .chain(self.firmware.iter_mut())
+            .chain([&mut self.firmware_licence])
     }
 
     /* The handoff flag bits the menu's choice sets, or none. */

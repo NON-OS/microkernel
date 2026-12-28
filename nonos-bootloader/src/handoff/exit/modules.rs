@@ -47,7 +47,8 @@ pub unsafe fn init_modules(bh_ptr: *mut BootHandoffV1, p: &HandoffInitParams) {
             &install.floor_approval,
             &install.setup,
         ])
-        .chain(install.firmware.iter());
+        .chain(install.firmware.iter())
+        .chain([&install.firmware_licence]);
     for m in all.filter(|m| m.size > 0) {
         core::ptr::write(slots.add(count as usize), *m);
         count += 1;
