@@ -16,13 +16,13 @@
 """The downloads, each held to its pin, and the tree made from them."""
 
 import hashlib
-import os
 import shutil
 import subprocess
 import tarfile
 import tempfile
-import urllib.request
 from pathlib import Path
+
+import nonos_source_fetch as source_fetch
 
 from . import elf_interp
 
@@ -39,18 +39,12 @@ def sha256(path):
 
 
 def fetch(cache, name, url, want):
-    """`name` in `cache`, downloaded when absent; refused unless its sha256 is `want`."""
-    path = Path(cache) / name
-    if not path.is_file():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_suffix(path.suffix + ".part")
-        with urllib.request.urlopen(url, timeout=600) as r, open(part, "wb") as f:
-            shutil.copyfileobj(r, f)
-        os.replace(part, path)
-    got = sha256(path)
-    if got != want:
-        raise SystemExit(f"{path}: sha256 {got}, not the pinned {want}")
-    return path
+    """`name` in `cache`, from the mirror, `url` or the source cache when
+    absent (nonos_source_fetch); refused unless its sha256 is `want`."""
+    try:
+        return source_fetch.fetch(Path(cache) / name, want, [url])
+    except source_fetch.Refused as e:
+        raise SystemExit(str(e)) from None
 
 
 def rust_components(archive, out):

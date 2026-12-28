@@ -460,10 +460,9 @@ $(UPSTREAM_RIPGREP_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) $(UPSTREAM_RIPGR
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream ripgrep $(UPSTREAM_RIPGREP_VERSION) for NONOS (unmodified crates.io source)..."
 	@rm -rf $(UPSTREAM_RIPGREP_SRC) && mkdir -p $(UPSTREAM_RIPGREP_SRC)
-	@curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 \
-		-o $(UPSTREAM_RIPGREP_SRC).crate \
+	@rm -f $(UPSTREAM_RIPGREP_SRC).crate
+	@bash tools/nonos-source-fetch $(UPSTREAM_RIPGREP_SRC).crate $(UPSTREAM_RIPGREP_SHA256) \
 		https://static.crates.io/crates/ripgrep/ripgrep-$(UPSTREAM_RIPGREP_VERSION).crate
-	@echo "$(UPSTREAM_RIPGREP_SHA256)  $(UPSTREAM_RIPGREP_SRC).crate" | $(SHA256) -c --quiet
 	@tar -xzf $(UPSTREAM_RIPGREP_SRC).crate -C $(UPSTREAM_RIPGREP_SRC) --strip-components=1
 	@cp $(UPSTREAM_RIPGREP_LOCK) $(UPSTREAM_RIPGREP_SRC)/Cargo.lock
 	@cd $(UPSTREAM_RIPGREP_SRC) && RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) \

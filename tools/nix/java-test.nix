@@ -30,7 +30,7 @@ let
 in
 pkgs.stdenv.mkDerivation {
   name = "nonos-upstream-java-test";
-  src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_java" "userland/nonos_kotlin"
+  src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_java" "userland/nonos_kotlin"
     "userland/nonos_ruby/suite/unpack.h" "userland/test_region" "tools/nonos_java" "tools/nonos_kotlin" "tools/nonos_ruby"
     "tools/nonos_rust_musl" "tools/nonos-native-check" "tools/nonos_native_check" ];
   nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pins.cmake pkgs.ninja

@@ -126,3 +126,11 @@ package is held to the size and checksum the kept signed index gives it
 ([alpine.py](../../tools/nonos_mirror_folder/alpine.py#L82 "problems")). Alpine drops a version from its CDN once a
 newer one replaces it; `--alpine-mirror file://DIR/alpine` then builds the
 same images from the kept tree alone.
+
+`--source-cache target/src-cache` also places each pinned source file the
+capsule builds fetched under `DIR/sources/`, named by its sha256, as the
+builds ask the mirror for it ([sources.py](../../tools/nonos_mirror_folder/sources.py#L40 "copied")).
+A build fetches each such file with `tools/nonos-source-fetch`: from the
+mirror first, then each upstream URL, then the source cache its earlier
+fetches filled, and it takes no file whose sha256 is not the pinned one
+([nonos_source_fetch](../../tools/nonos_source_fetch/__init__.py#L118 "fetch")).

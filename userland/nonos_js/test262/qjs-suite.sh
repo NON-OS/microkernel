@@ -26,8 +26,7 @@ grep -v '^#' "$HERE/qjs-tests.txt" | while read -r sum path; do
 		*) echo "qjs-suite.sh: $path is outside the suite" >&2; exit 1 ;;
 	esac
 	mkdir -p "$(dirname "$DL/$path")"
-	[ -f "$DL/$path" ] || { curl -fsSL --retry 5 --retry-delay 10 -o "$DL/$path.part" "$TAG/$path"; mv "$DL/$path.part" "$DL/$path"; }
-	echo "$sum  $DL/$path" | sha256sum -c --quiet -
+	bash "$HERE/../../../tools/nonos-source-fetch" "$DL/$path" "$sum" "$TAG/$path"
 	case "$path" in
 		tests.conf) sed -e 's#^testdir=tests$#testdir=test#' -e 's#^tests/#test/#' "$DL/$path" > "$SUITE/tests.conf" ;;
 		*) mkdir -p "$(dirname "$SUITE/test/${path#tests/}")"; cp "$DL/$path" "$SUITE/test/${path#tests/}" ;;
