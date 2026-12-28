@@ -65,12 +65,12 @@ key:esc
 wait:5
 shot:desktop
 key:ctrl+alt+t
-wait:40
+then:[APP] Terminal: window open at:120
 shot:terminal
 key:esc
 wait:3
 key:ctrl+grave_accent
-wait:5
+then:[WORLD] stepped: the shell in front:60
 shot:console
 type:libctest1
 key:ret

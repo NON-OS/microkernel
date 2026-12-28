@@ -35,6 +35,10 @@ from pathlib import Path
 from .judge import JudgeError, check
 
 CONSOLE = "key:ctrl+grave_accent"
+# What the Terminal says once the step through its door has put the shell in
+# front (capsule_terminal world/work/note.rs): the end of a prelude, waited
+# for in place of a fixed time.
+IN_FRONT = "then:[WORLD] stepped: the shell in front:"
 # Before every body but the first of a boot: Ctrl-C, which ends a run still
 # going and is nothing at a prompt. The passphrase is never typed blind: the
 # walk reads from the log whether the lock screen is up before each row
@@ -166,7 +170,7 @@ def split(steps):
     if CONSOLE not in steps:
         return tuple(steps), ()
     at = steps.index(CONSOLE) + 1
-    if at < len(steps) and steps[at].startswith("wait:"):
+    if at < len(steps) and steps[at].startswith(("wait:", IN_FRONT)):
         at += 1
     return tuple(steps[:at]), tuple(scoped(s) for s in steps[at:])
 

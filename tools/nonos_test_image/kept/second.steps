@@ -20,11 +20,11 @@ wait:150
 desktop:120
 shot:desktop
 key:ctrl+alt+t
-wait:40
+then:[APP] Terminal: window open at:120
 key:esc
 wait:3
 key:ctrl+grave_accent
-wait:5
+then:[WORLD] stepped: the shell in front:60
 logged:[TOOLS] tools list at LBA:60
 type:cpython -c "import os; p = '/docs/kept-check'; print('[KEPT-FILE]', open(p).read().strip() if os.path.exists(p) else 'absent'); t = '/toolchains'; print('[KEPT-TOOLS]', len(os.listdir(t)) if os.path.isdir(t) else 'absent')"
 key:ret

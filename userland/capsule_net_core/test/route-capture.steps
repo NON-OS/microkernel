@@ -77,7 +77,7 @@ until:[NET-NYM] gateway bound:900
 until:[ANON] state Up:900
 until:[NTP] time sync skipped:900
 key:ctrl+alt+t
-wait:40
+then:[APP] Terminal: window open at:120
 key:esc
 wait:5
 shot:terminal

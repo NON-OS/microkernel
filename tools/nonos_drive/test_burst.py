@@ -81,7 +81,7 @@ class Prelude(unittest.TestCase):
         self.assertTrue(steps[0].startswith("until:[SETUP-WIZARD]"), steps[0])
         self.assertIn("until:name=desktop_shell:1800", steps, "setup is answered on the way")
         self.assertEqual(steps[-2], "key:ctrl+grave_accent", "it ends at the console")
-        self.assertTrue(steps[-1].startswith("wait:"), steps[-1])
+        self.assertTrue(steps[-1].startswith("then:[WORLD] stepped: the shell in front:"), steps[-1])
         self.assertFalse([s for s in steps if "libc-test" in s], "no step of the row's own body")
 
     def test_it_is_the_prelude_the_walk_cuts(self):
