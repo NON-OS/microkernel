@@ -122,12 +122,13 @@ def usb_data_disk(pull=False):
     return ["-device", "usb-storage,bus=xhci.0,drive=vd0,removable=on" + (",id=lane-usb-data" if pull else "")]
 
 
-def usb_stick(path, block_size=512):
+def usb_stick(path, block_size=512, pull=False):
     """A USB mass-storage stick on the xHCI controller `devices` adds, first
     to boot: driver.xhci0 and driver.usb_msc0 serve it, not a disk driver of
     the kernel. A `block_size` past 512 gives it logical blocks of that
-    many bytes, as a 4Kn drive in a USB case has."""
-    stick = "usb-storage,bus=xhci.0,drive=usbstick,removable=on,bootindex=0"
+    many bytes, as a 4Kn drive in a USB case has. `pull`, from the
+    usb-stick-pull lane, gives it an id a row can pull it by."""
+    stick = "usb-storage,bus=xhci.0,drive=usbstick,removable=on,bootindex=0" + (",id=lane-usb-stick" if pull else "")
     if block_size != 512:
         stick += f",logical_block_size={block_size},physical_block_size={block_size}"
     return ["-drive", f"file={path},if=none,id=usbstick,format=raw", "-device", stick]
