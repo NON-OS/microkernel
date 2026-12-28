@@ -32,9 +32,11 @@ ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "procedure_mutants.json").read_text())
 PROCEDURE = ROOT / "nonos-ci" / "release_procedure"
 COPY = tuple(f"nonos-ci/release_procedure/{p.name}" for p in sorted(PROCEDURE.glob("*.py"))) + (
+    "nonos-ci/release_verify.py",
     "tools/nonos_sbom/__init__.py", "tools/nonos_sbom/image.py", "tools/nonos_sbom/test_image.py",
     "tools/nonos_release_tests/__init__.py", "tools/nonos_release_tests/test_procedure_sbom.py",
     "tools/nonos_release_tests/test_procedure_rebuilt.py", "tools/nonos_release_tests/test_procedure_changelog.py",
+    "tools/nonos_release_tests/test_procedure_sums.py",
     "CHANGELOG-0.9.3.md", "CHANGELOG-0.9.4.md")
 
 

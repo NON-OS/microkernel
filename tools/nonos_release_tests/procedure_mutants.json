@@ -355,5 +355,19 @@
   "old": "FENCE = re.compile(r\"^ {0,3}(```|~~~)\")",
   "new": "FENCE = re.compile(r\"^(```|~~~)\")",
   "suite": "nonos_release_tests.test_procedure_changelog"
+ },
+ {
+  "name": "unsigned-release-passes",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "    if wrong:\n        return Result(FAILED, wrong)",
+  "new": "    if False:\n        return Result(FAILED, wrong)",
+  "suite": "nonos_release_tests.test_procedure_sums"
+ },
+ {
+  "name": "release-taken-for-development",
+  "file": "nonos-ci/release_procedure/checks_image.py",
+  "old": "    if getattr(ctx.opts, \"dev_image\", False):",
+  "new": "    if True:",
+  "suite": "nonos_release_tests.test_procedure_sums"
  }
 ]
