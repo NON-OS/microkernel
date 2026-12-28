@@ -49,6 +49,8 @@ mod flow_tests;
 #[cfg(test)]
 mod history_tests;
 #[cfg(test)]
+mod home_tests;
+#[cfg(test)]
 mod json_tests;
 #[cfg(test)]
 mod key_tests;

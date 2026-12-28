@@ -44,6 +44,8 @@ pub struct Model {
     pub panel: Option<super::panel::Panel>,
     /// The core could not reach a relay, and nothing has crossed one since.
     pub route_down: bool,
+    /// The box's word for where the chats are held, once it says (home.rs).
+    pub home: String,
     /// The person asked for the address and the core has not said it yet.
     pub address_asked: bool,
     /// Contact requests not yet accepted, by id and name.
@@ -70,6 +72,7 @@ impl Model {
             panel: None,
             address_asked: false,
             route_down: false,
+            home: String::new(),
             requests: Vec::new(),
             notice: String::new(),
             outbox: vec![Cmd::Network, Cmd::Chats, Cmd::ShowAddress],
