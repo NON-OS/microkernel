@@ -39,7 +39,10 @@ each suite of tools/ or nonos-ci/ with a changed input. Its inputs are its
 folder, every path of the tree a string of its Python names (a file, a folder
 below the top, a pattern where {name} and * stand for a part), each package of
 tools/ it imports and, in a folder that is no package, the module beside it
-that it imports.
+that it imports. It runs too, as the static run starts it, each check script
+(check*.sh) the static run starts with fixed arguments whose inputs changed:
+the paths among its arguments, the script, the paths it names, the scripts
+and launchers it runs in turn and the packages of tools/ they run.
 
 In the flake, static-tree runs run-static-checks.sh with NONOS_STATIC_IN_FLAKE
 set, which skips each block between FLAKE_BEGIN and FLAKE_END. There every
@@ -376,6 +379,64 @@ def changed_suites(root, files):
     return sorted(picked, key=lambda u: (u[0], u[1] or ""))
 
 
+# A check script the static run starts with fixed arguments (`bash x/check-y.sh A B`).
+STATIC_CHECK = re.compile(r"\bbash\s+([\w./-]*/check[\w.-]*\.sh)([^\n)|;&>]*)")
+# What a shell script names: a path after a variable ($HERE/x, "$ROOT/x"), a
+# path of the tree from the root, and a package of tools/ run with python3 -m.
+# A script or launcher it runs (bash, sh, exec, source or .) is read in turn.
+SH_RUNS = re.compile(r"""(?:\bbash|\bsh|\bexec|\bsource|^\s*\.|;\s*\.)\s+"?((?:\$\{?\w+\}?/)?[\w./-]+)""", re.M)
+SH_AFTER_VAR = re.compile(r"""\$\{?\w+\}?"?/((?:\.\./)*[\w.-]+(?:/[\w.-]+)*)""")
+SH_PATH = re.compile(r"""(?<![\w$./-])((?:[\w.-]+/)+[\w.-]+)""")
+SH_MODULE = re.compile(r"-m\s+(?:tools\.)?(\w+)")
+
+
+def static_checks(root):
+    """{script: argv} of each check script run-static-checks.sh starts, with
+    fixed arguments only: one an argument of which is a variable is left to
+    the step that runs it (check-docs.sh is the documentation step)."""
+    at = root / LANES[1]
+    text = unrolled(at.read_text().replace("\\\n", " ")) if at.is_file() else ""
+    out = {}
+    for m in STATIC_CHECK.finditer(text):
+        args = re.sub(r"\s\d?$", "", m.group(2).rstrip()).split()
+        if (root / m.group(1)).is_file() and "$" not in m.group(2):
+            out.setdefault(m.group(1), [a.strip("'\"") for a in args])
+    return out
+
+
+def script_inputs(root, script, args=()):
+    """(prefixes, ()) of what `script` run with `args` reads: the paths among
+    its arguments, itself, each path it names by a
+    variable (against its folder and each folder above it) or from the root,
+    the scripts and launchers among them in turn, and the packages of tools/
+    they run with python3 -m."""
+    root = Path(root).resolve()
+    prefixes = {a.strip("/") + ("/" if (root / a).is_dir() else "") for a in args if (root / a).exists()}
+    todo, seen = [(root / script).resolve()], set()
+    while todo:
+        f = todo.pop()
+        if f in seen or not f.is_file() or not f.is_relative_to(root):
+            continue
+        seen.add(f)
+        prefixes.add(f.relative_to(root).as_posix())
+        text = f.read_text(errors="replace")
+        named = [(root / p) for p in SH_PATH.findall(text)]
+        for rel in SH_AFTER_VAR.findall(text):
+            named += [d / rel for d in [f.parent, *f.parent.parents] if d.is_relative_to(root)]
+        for p in (q.resolve() for q in named):
+            if p == root or not p.is_relative_to(root) or not p.exists():
+                continue
+            prefixes.add(p.relative_to(root).as_posix() + ("/" if p.is_dir() else ""))
+        for run in SH_RUNS.findall(text):
+            rel = re.sub(r"^\$\{?\w+\}?/", "", run)
+            here = [f.parent, *f.parent.parents] if run.startswith("$") else [root]
+            todo += [(d / rel).resolve() for d in here if d.is_relative_to(root) and (d / rel).is_file()]
+        for name in SH_MODULE.findall(text):
+            if (root / "tools" / name / "__init__.py").is_file():
+                prefixes.add(f"tools/{name}/")
+    return prefixes, set()
+
+
 def lane_runs(root):
     """{test file: (how, cwd, top, name)}: how the first lane that reaches the
     file starts it. A discover is "top", its module named from TOP (-t, else
@@ -428,8 +489,12 @@ def run_changed(root, files, base):
             # files of a slow folder run side by side.
             key = (kind, cwd, top if kind == "top" else name if kind == "program" else "", f)
             groups.setdefault(key, []).append(name)
+    for script, args in static_checks(root).items():
+        if touches(script_inputs(root, script, args), files):
+            groups[("check", "", " ".join([script, *args]), script)] = []
     print(f"tool-suites: {len(files)} file(s) changed since {base}; "
-          f"{sum(map(len, groups.values()))} suite file(s) read a walk or an input among them")
+          f"{sum(map(len, groups.values()))} suite file(s) and "
+          f"{sum(k[0] == 'check' for k in groups)} check script(s) of the static run read a walk or an input among them")
     def run(key):
         kind, cwd, extra, _ = key
         names = groups[key]
@@ -438,11 +503,13 @@ def run_changed(root, files, base):
                     "unittest.main(module=None, argv=['unittest', *sys.argv[1:]])", str((root / extra).resolve()), *names]
         elif kind == "module":
             argv = [sys.executable, "-m", "unittest", *names]
+        elif kind == "check":
+            argv = ["bash", *extra.split()]
         else:
             argv = ["bash" if extra.endswith(".sh") else sys.executable, extra]
         return key, subprocess.run(argv, cwd=root / cwd, capture_output=True, text=True, check=False)
     def said(key):
-        return key[2] if key[0] == "program" else key[3]
+        return key[2] if key[0] in ("program", "check") else key[3]
     again = []
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
         for key, r in pool.map(run, sorted(groups)):
@@ -536,6 +603,27 @@ def input_self_test():
     return all(changed_suites(root, files) == want for files, want in cases)
 
 
+def static_check_self_test():
+    """A check script the static run starts runs when it, a script it runs, a
+    package that one runs or a path among its arguments changes; one started
+    with a variable argument is left out."""
+    root = Path(tempfile.mkdtemp())
+    for f, text in (("nonos-ci/run-static-checks.sh",
+                     'if out="$(bash u/t/test/check-x.sh 2>&1)"; then :; fi\n'
+                     "bash nonos-ci/check-y.sh src/a\nbash nonos-ci/check-z.sh \"${base}\"\n"),
+                    ("u/t/test/check-x.sh", 'HERE="$(cd "$(dirname "$0")/.." && pwd)"\nbash "$HERE/run.sh" x\n'),
+                    ("u/t/run.sh", "exec python3 -m tools.pk \"$@\"\n"), ("u/t/other.sh", ""),
+                    ("tools/pk/__init__.py", ""), ("tools/pk/a.py", ""), ("nonos-ci/check-y.sh", "ls \"$1\"\n"),
+                    ("nonos-ci/check-z.sh", ""), ("src/a/x.rs", ""), ("src/b.rs", "")):
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        (root / f).write_text(text)
+    checks = static_checks(root)
+    picked = lambda f: sorted(c for c, a in checks.items() if touches(script_inputs(root, c, a), [f]))
+    return (sorted(checks) == ["nonos-ci/check-y.sh", "u/t/test/check-x.sh"] and checks["nonos-ci/check-y.sh"] == ["src/a"]
+            and picked("tools/pk/a.py") == ["u/t/test/check-x.sh"] and picked("u/t/run.sh") == ["u/t/test/check-x.sh"]
+            and picked("src/a/x.rs") == ["nonos-ci/check-y.sh"] and picked("u/t/other.sh") == [] and picked("src/b.rs") == [])
+
+
 def self_test(find=unreached, say=True):
     """Each rule bites: an unlisted suite fails, a pattern that leaves a file
     out fails it, a package below a discover is reached, a module run reaches
@@ -579,6 +667,8 @@ def self_test(find=unreached, say=True):
         bad.append("a suite is not started as its lane starts it")
     if not walk_self_test():
         bad.append("--changed selects the wrong suites")
+    if not static_check_self_test():
+        bad.append("--changed selects the wrong check scripts of the static run")
     for lanes in bad if say else ():
         print(f"tool-suites: self-test failed on lanes:\n{lanes}")
     return 1 if bad else 0

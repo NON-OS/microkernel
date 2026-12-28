@@ -31,7 +31,8 @@ Four checks read the whole tree, each built by `static`:
   suite whose folder names a walk (`*.steps`) the change edits or globs for
   walks, and each suite of `tools` and `nonos-ci` with a changed input: a file
   of its folder, a path a string of its Python names, or a package of `tools`
-  it imports.
+  it imports. It runs as well each `check*.sh` the static run starts whose
+  script, arguments, or the scripts and `tools` packages it runs, changed.
 - `static-evidence` regenerates `verification/evidence/EVIDENCE.json`, fails on
   any difference, requires `sorry_count` to be zero and runs the
   proven-functions ratchet ([`tools/nix/checks.nix:237-242`](../../tools/nix/checks.nix#L237-L242 "source")).
