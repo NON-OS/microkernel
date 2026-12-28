@@ -25,7 +25,11 @@ member and hashed as it streams, never unpacked, and a member that is not a
 plain file or directory under bundle/ is refused. Every file in it is in both
 bundle sums, and every line of them is a file in it. When DIR holds the image or
 the image sums the seal writes beside it, both image sums are there, name the
-same files, and every file they name is in DIR with the digests they give. provenance.json names
+same files, every file they name is in DIR with the digests they give, and
+IMAGE-SHA256SUMS.sig is a signature over IMAGE-SHA256SUMS in the nonos-image
+namespace by a key of the release signers file (nonos-ci/release-allowed-signers
+of this checkout, or --signers), checked by the ssh-keygen command the install
+page gives. provenance.json names
 the same digests and, with --tag, the commit of the tag. --attest also runs
 gh attestation verify on each asset. Exit 0 when the release holds, 1 with
 every reason, 2 when a tool or file is missing."""
@@ -45,6 +49,13 @@ ASSETS = ("nonos-release-bundle.tar.gz", "BUNDLE-SHA256SUMS", "BUNDLE-BLAKE3SUMS
 # the workflow's assets by the owner.
 IMAGES = ("nonos.img", "nonos.iso")
 IMAGE_SUMS = ("IMAGE-SHA256SUMS", "IMAGE-BLAKE3SUMS")
+# The release key holder signs IMAGE-SHA256SUMS, which names both media by
+# sha256, with `ssh-keygen -Y sign -f <release key> -n nonos-image`; the
+# signers file is the one the receipts are signed against.
+IMAGE_SIG = IMAGE_SUMS[0] + ".sig"
+NAMESPACE = "nonos-image"
+SIGNERS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "nonos-ci", "release-allowed-signers")
 SCHEMA = "nonos.release.provenance.v2"
 REPO = "NON-OS/microkernel"
 
@@ -84,9 +95,10 @@ def top(d):
     return bad
 
 
-def image(d):
-    """The image the seal made and its sums, when the release carries either."""
-    names = (IMAGE_SUMS[0], IMAGE_SUMS[1]) + IMAGES
+def image(d, signers=SIGNERS):
+    """The image the seal made, its sums and their signature, when the release
+    carries any of them."""
+    names = IMAGE_SUMS + (IMAGE_SIG,) + IMAGES
     if not any(os.path.isfile(os.path.join(d, n)) for n in names):
         return []
     lost = [n for n in IMAGE_SUMS if not os.path.isfile(os.path.join(d, n))]
@@ -106,7 +118,26 @@ def image(d):
         got = subprocess.run(["b3sum", "--no-names", "--", name], cwd=d, capture_output=True, text=True)
         if got.returncode or b3.get(name) != got.stdout.strip():
             bad.append(f"{name}: blake3 differs from {IMAGE_SUMS[1]}")
-    return bad
+    return bad + signed(d, signers)
+
+
+def signed(d, signers):
+    """Whether IMAGE-SHA256SUMS carries a nonos-image signature by a key the
+    signers file names for that namespace, as a list of what is wrong."""
+    sig = os.path.join(d, IMAGE_SIG)
+    if not os.path.isfile(sig):
+        return [f"{IMAGE_SIG}: missing beside the image sums"]
+    if not os.path.isfile(signers):
+        return [f"{signers}: missing, so no key is named to sign the image"]
+    found = subprocess.run(["ssh-keygen", "-Y", "find-principals", "-f", signers, "-s", sig],
+                           capture_output=True, text=True)
+    for principal in found.stdout.split() if found.returncode == 0 else []:
+        with open(os.path.join(d, IMAGE_SUMS[0]), "rb") as body:
+            done = subprocess.run(["ssh-keygen", "-Y", "verify", "-f", signers, "-I", principal,
+                                   "-n", NAMESPACE, "-s", sig], stdin=body, capture_output=True)
+        if done.returncode == 0:
+            return []
+    return [f"{IMAGE_SIG}: not a {NAMESPACE} signature over {IMAGE_SUMS[0]} by a key of {signers}"]
 
 
 def members(path):
@@ -169,9 +200,9 @@ def attest(d):
                               capture_output=True).returncode]
 
 
-def verify(d, tag=None, gh=False):
+def verify(d, tag=None, gh=False, signers=SIGNERS):
     bad, want = bundle(d)
-    return top(d) + bad + provenance(d, want, tag) + image(d) + (attest(d) if gh else [])
+    return top(d) + bad + provenance(d, want, tag) + image(d, signers) + (attest(d) if gh else [])
 
 
 def main(argv=None):
@@ -179,13 +210,16 @@ def main(argv=None):
     ap.add_argument("dir")
     ap.add_argument("--tag", help="the tag of the release, read from the git checkout this runs in")
     ap.add_argument("--attest", action="store_true", help="also run gh attestation verify on each asset")
+    ap.add_argument("--signers", default=SIGNERS, help="the release signers file the image sums are signed against")
     a = ap.parse_args(argv)
     need = [n for n in ASSETS + ("SHA256SUMS", "BLAKE3SUMS") if not os.path.isfile(os.path.join(a.dir, n))]
-    need += [t for t in ["b3sum"] + ["gh"] * a.attest + ["git"] * bool(a.tag) if not shutil.which(t)]
+    imaged = any(os.path.isfile(os.path.join(a.dir, n)) for n in IMAGE_SUMS + (IMAGE_SIG,) + IMAGES)
+    need += [t for t in ["b3sum"] + ["gh"] * a.attest + ["git"] * bool(a.tag) + ["ssh-keygen"] * imaged
+             if not shutil.which(t)]
     if need:
         print(f"release verify: missing {', '.join(need)}", file=sys.stderr)
         return 2
-    bad = verify(a.dir, a.tag, a.attest)
+    bad = verify(a.dir, a.tag, a.attest, a.signers)
     for b in bad:
         print(f"release verify: {b}")
     print(f"release verify: {a.dir}: {'fail' if bad else 'every check holds'}")

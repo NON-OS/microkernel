@@ -129,46 +129,117 @@ class ReleaseVerify(unittest.TestCase):
         lay(self.d, commit="d" * 40)
         self.assertEqual(len(rv.verify(self.d, tag="no-such-tag")), 1)
 
+    @classmethod
+    def setUpClass(cls):
+        # Throwaway keys, as the release key holder's would be made.
+        cls.keys = tempfile.TemporaryDirectory()
+        for name in ("release", "other"):
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", name,
+                            "-f", os.path.join(cls.keys.name, name)], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.keys.cleanup()
+
+    def key(self, name):
+        return os.path.join(self.keys.name, name)
+
+    def signers(self, namespaces="git,nonos-receipt,nonos-image"):
+        """The signers file the key holder commits, naming the release key."""
+        with open(self.key("release") + ".pub") as f:
+            kind, pub = f.read().split()[:2]
+        path = os.path.join(self.keys.name, "allowed")
+        with open(path, "w") as f:
+            f.write(f'# the release key\nrelease@nonos namespaces="{namespaces}" {kind} {pub}\n')
+        return path
+
+    def sign(self, key="release", namespace=rv.NAMESPACE):
+        sig = os.path.join(self.d, rv.IMAGE_SIG)
+        if os.path.exists(sig):
+            os.remove(sig)
+        subprocess.run(["ssh-keygen", "-Y", "sign", "-q", "-f", self.key(key), "-n", namespace,
+                        os.path.join(self.d, rv.IMAGE_SUMS[0])], check=True, capture_output=True)
+
     def seal(self, *names):
-        """The image files and their sums, as the seal writes them."""
+        """The image files and their sums, as the seal writes them, signed as
+        the release key holder signs them."""
         for n in names:
             with open(os.path.join(self.d, n), "wb") as f:
                 f.write(n.encode() * 3)
         subprocess.run(f"sha256sum {' '.join(names)} > {rv.IMAGE_SUMS[0]} && b3sum {' '.join(names)} > {rv.IMAGE_SUMS[1]}",
                        shell=True, cwd=self.d, check=True)
+        self.sign()
 
-    def test_the_sealed_image_and_its_sums_hold(self):
+    def check(self, signers=None):
+        return rv.verify(self.d, signers=signers or self.signers())
+
+    def test_the_sealed_image_and_its_signed_sums_hold(self):
         lay(self.d)
         self.seal("nonos.img", "nonos.iso")
-        self.assertEqual(rv.verify(self.d), [])
+        self.assertEqual(self.check(), [])
 
     def test_a_changed_image_fails_both_image_sums(self):
         lay(self.d)
         self.seal("nonos.img")
         with open(os.path.join(self.d, "nonos.img"), "ab") as f:
             f.write(b"x")
-        self.assertEqual(rv.verify(self.d), ["nonos.img: sha256 differs from IMAGE-SHA256SUMS",
-                                             "nonos.img: blake3 differs from IMAGE-BLAKE3SUMS"])
+        self.assertEqual(self.check(), ["nonos.img: sha256 differs from IMAGE-SHA256SUMS",
+                                        "nonos.img: blake3 differs from IMAGE-BLAKE3SUMS"])
 
     def test_an_image_without_its_sums_or_a_named_image_missing_fails(self):
         lay(self.d)
         self.seal("nonos.img")
         os.remove(os.path.join(self.d, rv.IMAGE_SUMS[1]))
-        self.assertEqual(rv.verify(self.d), ["IMAGE-BLAKE3SUMS: missing beside the image"])
+        self.assertEqual(self.check(), ["IMAGE-BLAKE3SUMS: missing beside the image"])
         self.seal("nonos.img", "nonos.iso")
         os.remove(os.path.join(self.d, "nonos.iso"))
-        self.assertEqual(rv.verify(self.d), ["nonos.iso: named by the image sums, not a file in DIR"])
+        self.assertEqual(self.check(), ["nonos.iso: named by the image sums, not a file in DIR"])
 
     def test_an_image_the_sums_leave_out_or_sums_that_disagree_fail(self):
         lay(self.d)
         self.seal("nonos.img")
         with open(os.path.join(self.d, "nonos.iso"), "wb") as f:
             f.write(b"iso")
-        self.assertEqual(rv.verify(self.d), ["nonos.iso: in DIR, not in IMAGE-SHA256SUMS"])
+        self.assertEqual(self.check(), ["nonos.iso: in DIR, not in IMAGE-SHA256SUMS"])
         os.remove(os.path.join(self.d, "nonos.iso"))
         with open(os.path.join(self.d, rv.IMAGE_SUMS[1]), "a") as f:
             f.write("0" * 64 + "  nonos.iso\n")
-        self.assertIn("IMAGE-SHA256SUMS and IMAGE-BLAKE3SUMS name other files", rv.verify(self.d))
+        self.assertIn("IMAGE-SHA256SUMS and IMAGE-BLAKE3SUMS name other files", self.check())
+
+    def test_unsigned_sums_or_no_signers_file_fail(self):
+        lay(self.d)
+        self.seal("nonos.img", "nonos.iso")
+        os.remove(os.path.join(self.d, rv.IMAGE_SIG))
+        self.assertEqual(self.check(), ["IMAGE-SHA256SUMS.sig: missing beside the image sums"])
+        self.sign()
+        gone = os.path.join(self.d, "no-signers")
+        self.assertEqual(self.check(gone), [f"{gone}: missing, so no key is named to sign the image"])
+
+    def test_a_signature_left_without_its_sums_fails(self):
+        lay(self.d)
+        with open(os.path.join(self.d, rv.IMAGE_SIG), "w") as f:
+            f.write("not a signature")
+        self.assertEqual(self.check(), ["IMAGE-SHA256SUMS: missing beside the image",
+                                        "IMAGE-BLAKE3SUMS: missing beside the image"])
+
+    def test_another_key_namespace_or_changed_sums_are_refused(self):
+        lay(self.d)
+        self.seal("nonos.img", "nonos.iso")
+        refused = [f"IMAGE-SHA256SUMS.sig: not a nonos-image signature over IMAGE-SHA256SUMS by a key of "
+                   f"{self.key('allowed')}"]
+        self.sign(key="other")
+        self.assertEqual(self.check(), refused)
+        self.sign(namespace="nonos-receipt")
+        self.assertEqual(self.check(), refused)
+        self.sign()
+        self.assertEqual(self.check(self.signers(namespaces="git,nonos-receipt")), refused)
+        # The same sums in another order: still true, not the bytes signed.
+        sums = os.path.join(self.d, rv.IMAGE_SUMS[0])
+        with open(sums) as f:
+            lines = f.readlines()
+        with open(sums, "w") as f:
+            f.writelines(reversed(lines))
+        self.assertEqual(self.check(), refused)
 
 
 if __name__ == "__main__":
