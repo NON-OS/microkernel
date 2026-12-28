@@ -23,6 +23,7 @@ use super::manifest::manifest;
 use super::paint::paint;
 use super::view::View;
 use crate::link::Transport;
+use crate::model::screen::screen;
 use crate::model::state::Model;
 use crate::serve::open;
 
@@ -52,7 +53,8 @@ impl App for SimplexUi {
     }
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
-        paint(fb, &View::new(&self.model, self.link.label()));
+        let screen = screen(self.link.start().map(|s| &*s));
+        paint(fb, &View::new(&self.model, self.link.label(), screen));
     }
 
     fn on_tick(&mut self) -> bool {

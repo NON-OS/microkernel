@@ -47,6 +47,9 @@ pub struct Start {
     pub(super) starts: u8,
     /// When the last launch answered 0.
     pub(super) started: i64,
+    /// Every launch so far answered busy before any run: init installs the
+    /// core's listing first (screen.rs).
+    pub installing: bool,
 }
 
 impl Start {
@@ -60,6 +63,7 @@ impl Start {
             probe: false,
             starts: 0,
             started: 0,
+            installing: false,
         }
     }
 
@@ -81,6 +85,7 @@ impl Start {
         let Phase::Launch(w) = &self.phase else { return };
         let (named, word) = (w.is_some() || self.again, w.clone());
         // A busy answer leaves the probe asking; any other ends it.
+        self.note_install(rc);
         let probe = rc != EBUSY && core::mem::take(&mut self.probe);
         self.phase = match rc {
             EBUSY => return,
@@ -96,6 +101,7 @@ impl Start {
 
     /// The endpoint answered.
     pub fn found(&mut self) {
+        self.installing = false;
         self.phase = Phase::Up;
     }
 }
