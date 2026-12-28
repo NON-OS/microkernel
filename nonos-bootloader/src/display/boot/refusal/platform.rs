@@ -25,7 +25,12 @@ const REPAIR: &[u8] = b"Power off fully and try again. If it stays, clear the TP
 
 const DELETED: &[u8] = b"Part of the record of the oldest allowed release was deleted from the TPM. It is not started again by itself.";
 
-pub const PLATFORM: [(&[u8], Advice); 15] = [
+pub const PLATFORM: [(&[u8], Advice); 16] = [
+    (b"Too little memory", Advice {
+        title: b"This machine has too little memory",
+        what: b"The kernel and the copies handed to it are in place, and what memory is left cannot hold the services N\xD8NOS starts. The line below says how much memory this machine has and the least N\xD8NOS starts in.",
+        remedy: b"Give the machine at least that much memory, or start N\xD8NOS on one that has it.",
+    }),
     (b"Rollback", Advice {
         title: b"This kernel is older than allowed",
         what: b"Its rollback index is below the floor this machine keeps, so a newer release already booted here. Older releases stay refused so known flaws cannot come back.",

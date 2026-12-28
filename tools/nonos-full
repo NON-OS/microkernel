@@ -78,7 +78,7 @@ def main(argv=None):
         say(["tools/nonos-dev-image failed"], sys.stderr)
         return 1
     try:
-        say([f"{build.IMAGE}: its kernel boots in no less than {ti.least_memory_mib(ROOT)} MiB"])
+        say([f"{build.IMAGE}: its system starts in no less than {ti.least_memory_mib(ROOT)} MiB"])
     except ti.StampError as e:
         say([f"the least memory was not measured: {e}"], sys.stderr)
     say([f"{len(full.components(cat))} components: the {full.BASE} profile and " + ", ".join(sorted(full.APPS))])

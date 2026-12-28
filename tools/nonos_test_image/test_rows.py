@@ -24,10 +24,15 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import nonos_test_image as ti  # noqa: E402
+from nonos_dev_image import kernel_fit  # noqa: E402
 from nonos_kernel_replay import fixture  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
 from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, kept_chain, load, plan, scoped,  # noqa: E402
                                    left_open, shared_rows, split, unlisted)
+
+# The loader on the stand-in stick: as large as a MiB, so a stamp that
+# leaves out the copy the loader hands over is told apart.
+LOADER = b"L" * (1 << 20)
 
 PRELUDE = ["until:x:60", "key:ret", "key:ctrl+alt+t", "wait:3", CONSOLE, "wait:5"]
 
@@ -510,8 +515,8 @@ class Stamp(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.d, True)
         (self.d / ti.IMAGE).parent.mkdir(parents=True)
         self.lay()
-        (self.d / "src/memory/heap").mkdir(parents=True)
-        shutil.copy(ROOT / "src/memory/heap/constants.rs", self.d / "src/memory/heap/constants.rs")
+        (self.d / "nonos-bootloader/src/loader/room").mkdir(parents=True)
+        shutil.copy(ROOT / kernel_fit.NEED_SOURCE, self.d / kernel_fit.NEED_SOURCE)
         (self.d / ti.DRIVE).parent.mkdir(parents=True, exist_ok=True)
         (self.d / ti.DRIVE).write_bytes(b"drive")
         self.rows = [Row("a", "a.steps", (), ("x",), ("y",), ("nonos-capsule-lua-test",), True)]
@@ -519,7 +524,7 @@ class Stamp(unittest.TestCase):
     def lay(self, tools=True):
         """The stick at its path: a kernel in its system partition, and its
         partition table naming NONOS-TOOLS when `tools`."""
-        fixture.image(self.d / ti.IMAGE, fixture.kernel(body=loads(100 << 20)))
+        fixture.image(self.d / ti.IMAGE, fixture.kernel(body=loads(100 << 20)), loader=LOADER)
         with open(self.d / ti.IMAGE, "r+b") as f:
             f.write(stick(tools))
 
@@ -569,9 +574,22 @@ class Stamp(unittest.TestCase):
     def test_the_stamp_holds_the_least_memory_of_the_image_kernel(self):
         rec = ti.stamp(self.d, self.rows, "c")
         kernel = fixture.kernel(body=loads(100 << 20))
-        self.assertEqual(rec["least_memory_mib"], -(-(len(kernel) + (100 << 20) + (32 << 20)) >> 20))
-        self.assertEqual(rec["least_memory_mib"], 133)
+        held = (kernel_fit.FIRMWARE_MIB << 20) + len(kernel) + (100 << 20) + len(LOADER)
+        self.assertEqual(rec["least_memory_mib"], kernel_fit.least_memory(held, *kernel_fit.need(ROOT)))
+        self.assertEqual(rec["least_memory_mib"], 1084, "no store on the stand-in: nothing copied")
         self.assertEqual(rec["kernel_mib"], len(kernel) >> 20)
+
+    def test_an_image_with_no_loader_is_not_stamped(self):
+        fixture.image(self.d / ti.IMAGE, fixture.kernel(body=loads(100 << 20)))
+        with open(self.d / ti.IMAGE, "r+b") as f:
+            f.seek(fixture.ESP_MB << 20)
+            esp = bytearray(f.read(1 << 20))
+            at = esp.find(b"BOOTX64 EFI")
+            esp[at:at + 1] = b"\xe5"
+            f.seek(fixture.ESP_MB << 20)
+            f.write(esp)
+        with self.assertRaisesRegex(ti.StampError, "no loader to measure: no EFI/BOOT/BOOTX64.EFI"):
+            ti.stamp(self.d, self.rows, "c")
 
     def test_the_stamp_holds_the_kernel_file_size_rounded_down(self):
         class Kernel:
@@ -644,7 +662,16 @@ class SmallMemory(unittest.TestCase):
             for i, arg in enumerate(machine[:-1]):
                 if arg == "--mem":
                     with self.subTest(row=row["id"]):
-                        self.assertIn(machine[i + 1], ("least", "below-least"))
+                        self.assertIn(machine[i + 1], ("least", "below-least", "short"))
+
+    def test_too_little_memory_for_the_system_is_said_by_the_loader(self):
+        rows = {r["id"]: r for r in tomllib.loads((ROOT / ti.REGISTRY).read_text())["row"]}
+        short = rows["memory-short-refused"]
+        self.assertEqual(short["machine"][-2:], ["--mem", "short"])
+        self.assertTrue(short["alone"])
+        self.assertIn("line:[FATAL] too little memory", short["pass"])
+        self.assertIn("regex:Too little memory: [0-9]+ MiB here, [0-9]+ MiB needed", short["pass"])
+        self.assertIn("none:Handoff OK", short["pass"])
 
 
 if __name__ == "__main__":

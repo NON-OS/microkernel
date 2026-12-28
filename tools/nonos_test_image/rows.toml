@@ -435,10 +435,23 @@ alone = true
 pass = ["line:[FATAL] kernel not read", "line:[BOOT] NONOS Bootloader", "most:1:[BOOT] NONOS Bootloader", "none:kernel not found", "none:[PANIC]"]
 
 [[row]]
+# On one core and memory the kernel fits in but the system does not
+# (--mem short: halfway between the kernel file and the least memory of the
+# test-image stamp, rounded down to 64 MiB), the loader reads the kernel and
+# lays out its copies, then says on the screen how much memory the machine
+# has and the least the system starts in, and stops once, before the kernel
+# runs (nonos-bootloader/src/entry/room.rs).
+id = "memory-short-refused"
+steps = "userland/capsule_acpi/test/memory-short-refused.steps"
+machine = ["--smp", "1", "--mem", "short"]
+alone = true
+pass = ["line:[FATAL] too little memory", "regex:Too little memory: [0-9]+ MiB here, [0-9]+ MiB needed", "line:[BOOT] NONOS Bootloader", "most:1:[BOOT] NONOS Bootloader", "none:Handoff OK", "none:[PANIC]"]
+
+[[row]]
 # The ACPI service on one core and the least memory the image boots in
-# (--mem least: the kernel file, its loaded segments and the least boot
-# heap, measured from the image and kept in the test-image stamp,
-# nonos_dev_image/kernel_fit.py): it starts, ends its first publish
+# (--mem least: what the loader holds by the handoff and what the services
+# and the kernel heap take after it, counted from the image and kept in the
+# test-image stamp, nonos_dev_image/kernel_fit.py): it starts, ends its first publish
 # pass, and init's wait for it ends with the pass; its heap refuses nothing,
 # and nothing panics. A refusal would be said in the service's own words
 # (capsule_acpi/src/sys/heap_words.rs) and the service started again.

@@ -31,6 +31,9 @@ pub mod loader;
 pub mod menu;
 pub mod paging;
 pub mod reloc_bounds;
+/// What the system takes once the kernel runs (src/loader/room/need.rs).
+#[path = "../../src/loader/room/need.rs"]
+pub mod room_need;
 pub mod security;
 pub mod setup;
 
@@ -117,6 +120,8 @@ mod reason_tests;
 mod recheck_tests;
 #[cfg(test)]
 pub mod rollback_record_tests;
+#[cfg(test)]
+mod room_tests;
 #[cfg(test)]
 mod scripted_nv;
 #[cfg(test)]

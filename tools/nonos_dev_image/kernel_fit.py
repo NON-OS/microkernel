@@ -92,11 +92,76 @@ def boot_heap(root):
     return heap
 
 
-def least_memory(kernel, heap):
-    """The least memory, in whole MiB, a machine needs to boot the kernel
-    file `kernel`: the file the loader reads, the segments it loads beside
-    the file, and the heap the kernel carves at boot."""
-    return -(-(len(kernel) + span(kernel) + heap) // MIB)
+# What the loader checks before the handoff: what the system takes once the
+# kernel runs, beside the heap the kernel carves (room/need.rs).
+NEED_SOURCE = "nonos-bootloader/src/loader/room/need.rs"
+
+# What the firmware and the loader itself hold, beside the kernel, its
+# segments and the two copies the loader hands over. On the boot of the row
+# acpi-small on 832 MiB, test image at b58f0897c9, the kernel took the
+# allocator with 17 MiB free, its file of 333790807 bytes and its segments
+# of 444458032 bytes in place, and neither copy made: 832 - 17 - 742.2, to
+# the whole MiB above, since the free figure is rounded down.
+FIRMWARE_MIB = 73
+
+# The store as the loader copies it (nonos-bootloader/src/loader/file/store_copy.rs).
+STORE_AT = 256 * 512
+PLAN_AT = 245_760 * 512
+STORE_MAGIC = b"NONOSTR1"
+STORE_HEAD = 32 + 128 * 512
+PAGE = 4096
+
+
+def need(root):
+    """SYSTEM_MIB, HEAP_MIN_MIB and HEAP_MAX_MIB of the loader in the tree at
+    `root`: what the system takes once the kernel runs, and the bounds of
+    the heap it carves, an eighth of memory."""
+    text = (Path(root) / NEED_SOURCE).read_text()
+    found = []
+    for name in ("SYSTEM_MIB", "HEAP_MIN_MIB", "HEAP_MAX_MIB"):
+        m = re.search(rf"pub const {name}: u64 = ([0-9_]+);", text)
+        if not m:
+            sys.exit(f"nonos-dev-image: no {name} in {NEED_SOURCE}")
+        found.append(int(m.group(1).replace("_", "")))
+    return tuple(found)
+
+
+def store_copy(head):
+    """The bytes of the pages the loader copies the store into, from the
+    store's header and table of contents `head` (STORE_HEAD bytes from
+    STORE_AT): to the end of the last entry named, whole pages; 0 when
+    `head` is no store, or names a byte the loader refuses."""
+    if len(head) < STORE_HEAD or head[:8] != STORE_MAGIC:
+        return 0
+    count = struct.unpack_from("<I", head, 12)[0]
+    if count > 512:
+        return 0
+    end = STORE_HEAD
+    for i in range(count):
+        offset, length = struct.unpack_from("<QQ", head, 32 + i * 128 + 96)
+        if offset < STORE_AT or offset + length > PLAN_AT:
+            return 0
+        end = max(end, offset + length - STORE_AT)
+    return -(-end // PAGE) * PAGE
+
+
+def held(kernel, loader, head):
+    """The bytes in place once the loader is done: the firmware and the
+    loader, the kernel file `kernel` and the segments it loads, the copy
+    of the loader `loader` and that of the store whose head is `head`."""
+    return FIRMWARE_MIB * MIB + len(kernel) + span(kernel) + len(loader) + store_copy(head)
+
+
+def least_memory(held_bytes, system, heap_min, heap_max):
+    """The least memory, in whole MiB, a machine starts the system in, as
+    the loader counts it before the handoff (room/need.rs): `held_bytes`
+    in place, then the `system` MiB the services take and the heap the
+    kernel carves, an eighth of memory between `heap_min` and `heap_max`."""
+    held_mib = -(-held_bytes // MIB)
+    least = held_mib + system + heap_min
+    while least - held_mib < system + min(max(least // 8, heap_min), heap_max):
+        least += 1
+    return least
 
 
 # Where the seal writes <attr>/nonos.img in the copy, by default.

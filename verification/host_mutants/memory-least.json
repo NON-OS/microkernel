@@ -1,0 +1,189 @@
+[
+ {
+  "name": "system-need-lowered",
+  "file": "nonos-bootloader/src/loader/room/need.rs",
+  "old": "pub const SYSTEM_MIB: u64 = 774;",
+  "new": "pub const SYSTEM_MIB: u64 = 700;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "system-need-lowered-tools",
+  "file": "nonos-bootloader/src/loader/room/need.rs",
+  "old": "pub const SYSTEM_MIB: u64 = 774;",
+  "new": "pub const SYSTEM_MIB: u64 = 700;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "heap-without-cap",
+  "file": "nonos-bootloader/src/loader/room/need.rs",
+  "old": "    } else if eighth > HEAP_MAX_MIB {\n        HEAP_MAX_MIB\n",
+  "new": "    } else if eighth > u64::MAX {\n        HEAP_MAX_MIB\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "check-without-heap",
+  "file": "nonos-bootloader/src/loader/room/need.rs",
+  "old": "    if free_mib >= need_mib(ram_mib) {",
+  "new": "    if free_mib >= SYSTEM_MIB {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "least-without-larger-heap",
+  "file": "nonos-bootloader/src/loader/room/need.rs",
+  "old": "    while least - held < need_mib(least) {",
+  "new": "    while least - held < need_mib(ram_mib) {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "no-check-before-handoff",
+  "file": "nonos-bootloader/src/entry/pipeline.rs",
+  "old": "    super::room::hold_or_stop(&mut st);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "free-counts-firmware-memory",
+  "file": "nonos-bootloader/src/loader/room/map.rs",
+  "old": "        if d.ty == MemoryType::CONVENTIONAL {",
+  "new": "        if d.ty == MemoryType::CONVENTIONAL || d.ty == MemoryType::BOOT_SERVICES_DATA {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "refusal-unnamed",
+  "file": "nonos-bootloader/src/display/boot/refusal/platform.rs",
+  "old": "    (b\"Too little memory\", Advice {",
+  "new": "    (b\"Too little mem0ry\", Advice {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "refusal-without-figures",
+  "file": "nonos-bootloader/src/entry/room.rs",
+  "old": "format!(\"Too little memory: {ram} MiB here, {least} MiB needed\")",
+  "new": "format!(\"Too little memory\")",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd nonos-bootloader/boot_proofs && cargo test -q --offline -- room too_little"
+  ]
+ },
+ {
+  "name": "held-without-store",
+  "file": "tools/nonos_dev_image/kernel_fit.py",
+  "old": "    return FIRMWARE_MIB * MIB + len(kernel) + span(kernel) + len(loader) + store_copy(head)",
+  "new": "    return FIRMWARE_MIB * MIB + len(kernel) + span(kernel) + len(loader)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "held-without-loader",
+  "file": "tools/nonos_dev_image/kernel_fit.py",
+  "old": "    return FIRMWARE_MIB * MIB + len(kernel) + span(kernel) + len(loader) + store_copy(head)",
+  "new": "    return FIRMWARE_MIB * MIB + len(kernel) + span(kernel) + store_copy(head)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "store-not-in-pages",
+  "file": "tools/nonos_dev_image/kernel_fit.py",
+  "old": "    return -(-end // PAGE) * PAGE",
+  "new": "    return end",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "least-at-the-least-heap",
+  "file": "tools/nonos_dev_image/kernel_fit.py",
+  "old": "    while least - held_mib < system + min(max(least // 8, heap_min), heap_max):",
+  "new": "    while least - held_mib < system + heap_min:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "firmware-under-measured",
+  "file": "tools/nonos_dev_image/kernel_fit.py",
+  "old": "FIRMWARE_MIB = 73",
+  "new": "FIRMWARE_MIB = 60",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "short-is-least",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "            args[i + 1] = f\"{(kernel + least) // 2 // MEM_STEP * MEM_STEP}M\"",
+  "new": "            args[i + 1] = f\"{least // MEM_STEP * MEM_STEP}M\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "stamp-without-loader",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    held = kernel_fit.held(kernel, loader, head)",
+  "new": "    held = kernel_fit.held(kernel, b\"\", head)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ },
+ {
+  "name": "short-row-on-least",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "machine = [\"--smp\", \"1\", \"--mem\", \"short\"]",
+  "new": "machine = [\"--smp\", \"1\", \"--mem\", \"least\"]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_dev_image_tests.test_kernel_fit nonos_test_image.test_rows nonos_test_image.test_walk"
+  ]
+ }
+]

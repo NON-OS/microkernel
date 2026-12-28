@@ -641,5 +641,20 @@ class Command(unittest.TestCase):
             with self.assertRaisesRegex(tool.ti.StampError, "no kernel size"):
                 tool.ti.machine_args(("--mem", "below-least"), 433, stale)
 
+    def test_short_memory_is_halfway_between_the_kernel_and_the_least(self):
+        import importlib.machinery
+        import importlib.util
+        path = str(HERE.parents[1] / "tools/nonos-drive-rows")
+        loader = importlib.machinery.SourceFileLoader("drive_rows", path)
+        tool = importlib.util.module_from_spec(importlib.util.spec_from_loader("drive_rows", loader))
+        loader.exec_module(tool)
+        self.assertEqual(tool.ti.machine_args(("--smp", "1", "--mem", "short"), 1961, 318),
+                         ["--stick", "--smp", "1", "--mem", "1088M", "--fresh"])
+        self.assertEqual(tool.ti.machine_args(("--mem", "short"), 1024, 512), ["--stick", "--mem", "768M", "--fresh"])
+        for least, kernel in ((None, 318), (1961, None), (300, 318), ("1961", 318)):
+            with self.assertRaisesRegex(tool.ti.StampError, "for --mem short"):
+                tool.ti.machine_args(("--mem", "short"), least, kernel)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -120,3 +120,19 @@ fn a_kernel_with_no_trailer_still_says_it_is_not_signed() {
         assert_eq!(fault.is_none(), !lacks && signed && valid && proven, "{bits:04b}");
     }
 }
+
+/// Too little memory for the system is said as that, with the line the
+/// loader gives (src/entry/room.rs), and not as a boot that stopped for a
+/// reason it did not know.
+#[test]
+fn too_little_memory_is_named_with_what_to_give_the_machine() {
+    let a = advice::advice(b"Too little memory: 1088 MiB here, 1961 MiB needed", false);
+    assert_eq!(a.title, b"This machine has too little memory");
+    let what = String::from_utf8_lossy(a.what).into_owned();
+    assert!(what.contains("how much memory this machine has and the least"), "{what}");
+    assert_eq!(
+        a.remedy,
+        b"Give the machine at least that much memory, or start N\xD8NOS on one that has it."
+    );
+    assert_eq!(advice::advice(b"Kernel not read", false).title, b"The kernel could not be read");
+}

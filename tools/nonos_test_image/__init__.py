@@ -130,11 +130,23 @@ def kernel_of(root):
 
 
 def least_memory_mib(root):
-    """The least memory, in MiB, the kernel of the image at `root` boots in:
-    its kernel.bin, the segments the loader lays out of it, and the least
-    heap the kernel carves at boot."""
+    """The least memory, in MiB, the system of the image at `root` starts
+    in, as its loader counts it before the handoff: what is in place by
+    then (the kernel file and its segments, the copies of the loader and
+    the store, the firmware), and what the services and the kernel heap
+    take after it."""
     from nonos_dev_image import kernel_fit
-    return kernel_fit.least_memory(kernel_of(root), kernel_fit.boot_heap(root))
+    from nonos_kernel_replay import esp
+    image, kernel = Path(root) / IMAGE, kernel_of(root)
+    try:
+        loader = esp.file_of(image, esp.LOADER)
+    except esp.EspError as e:
+        raise StampError(f"{IMAGE}: no loader to measure: {e}") from None
+    with open(image, "rb") as f:
+        f.seek(kernel_fit.STORE_AT)
+        head = f.read(kernel_fit.STORE_HEAD)
+    held = kernel_fit.held(kernel, loader, head)
+    return kernel_fit.least_memory(held, *kernel_fit.need(root))
 
 
 def kernel_mib(root):
@@ -190,7 +202,9 @@ def machine_args(machine, least=None, kernel=None):
     image's kernel, `least` MiB, rounded up to MEM_STEP; "below-least" is
     the image's kernel file, `kernel` MiB, rounded down to MEM_STEP, so the
     file the loader reads does not fit beside the firmware, whatever size
-    the kernel grows or shrinks to."""
+    the kernel grows or shrinks to; "short" is halfway between the two,
+    rounded down to MEM_STEP, so the loader reads the kernel and lays out
+    its copies and then finds too little left for the system."""
     args = list(machine)
     for i in range(len(args) - 1):
         if args[i] == "--mem" and args[i + 1] == "least":
@@ -205,6 +219,11 @@ def machine_args(machine, least=None, kernel=None):
                 raise StampError(f"the kernel file of {IMAGE} is {kernel} MiB: memory below it is too little "
                                  f"for the firmware ({FIRMWARE_MIB} MiB) to reach the loader")
             args[i + 1] = f"{below}M"
+        elif args[i] == "--mem" and args[i + 1] == "short":
+            if not (isinstance(least, int) and isinstance(kernel, int) and 0 < kernel < least):
+                raise StampError(f"{STAMP} holds no least memory and kernel size for --mem short; "
+                                 "run make test-image")
+            args[i + 1] = f"{(kernel + least) // 2 // MEM_STEP * MEM_STEP}M"
     return [*BOOT, *args] + ([] if "--fresh" in args else ["--fresh"])
 
 
