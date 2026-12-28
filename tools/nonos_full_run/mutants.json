@@ -170,8 +170,8 @@
  {
   "name": "installer-types-word-on-disks",
   "file": "tools/nonos_full_run/installer.steps",
-  "old": "key:ret\nwait:20\nkey:ret\n",
-  "new": "key:ret\n"
+  "old": "key:ret\nthen:[INSTALL] screen 4: confirm:120\n",
+  "new": "then:[INSTALL] screen 4: confirm:120\n"
  },
  {
   "name": "first-start-types-word-once",

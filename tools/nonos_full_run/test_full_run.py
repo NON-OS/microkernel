@@ -304,9 +304,16 @@ class Walks(unittest.TestCase):
         done = steps.index("then:[SETUP] screen 14 of 14: review:300")
         word = steps.index("type:rget")
         shots = [s for s in steps[done:word] if s.startswith("shot:") and s != "shot:review"]
-        enters = steps[done + 1:word].count("key:ret")
-        self.assertEqual(shots, ["shot:welcome", "shot:proofs", "shot:disks"])
-        self.assertEqual(enters, len(shots) + 2, "setup's last Enter, one per screen, one onto Confirm")
+        self.assertEqual(shots, ["shot:welcome", "shot:proofs", "shot:disks", "shot:confirm"])
+        # Setup's last Enter, then one Enter per screen, each once the screen is said.
+        walk = [s for s in steps[done + 1:word] if s == "key:ret" or s.startswith("then:[INSTALL] screen")]
+        self.assertEqual(walk, ["key:ret", "then:[INSTALL] screen 1: welcome:600",
+                                "key:ret", "then:[INSTALL] screen 2: proofs:60",
+                                "key:ret", "then:[INSTALL] screen 3: disks:120",
+                                "key:ret", "then:[INSTALL] screen 4: confirm:120"])
+        self.assertFalse([s for s in steps[done:word] if s.startswith("wait:")], "no key waits on a clock")
+        held = steps.index("then:[INSTALL] keyboard: held:60")
+        self.assertLess(held, steps.index("key:ret", held), "no key before the keyboard is held")
 
     def test_the_first_installed_start_sets_the_passphrase_twice(self):
         steps = self.walk("installed")
