@@ -5,7 +5,7 @@
 """Walk every row waiting for a boot on the test image: one image, one command, one table.
 
     tools/nonos-drive-rows --plan                  the boots and the rows of each, booting nothing
-    tools/nonos-drive-rows --out DIR [--only ID] [--skip-alone] [--share K/N] [--jobs N]
+    tools/nonos-drive-rows --out DIR [--set S] [--only ID] [--skip-alone] [--share K/N] [--jobs N]
                                                    boot the test image and walk the rows
     tools/nonos-drive-rows --out DIR --table WALK [WALK ...]
                                                    one table of the walks of every share
@@ -25,7 +25,9 @@ m3-smp-1-.../boot-1, kept/kept-first ...), results.jsonl with one line per
 row, results.md with the same as one table, walk.json: the image and
 registry by sha256, the commit, the plan and the counts, and failed/ with
 the shots of each row that did not pass. With --share K/N it walks only
-share K of the rows dealt over N machines (nonos_test_image/share.py); with
+share K of the rows dealt over N machines (nonos_test_image/share.py), and
+with --set desktop or runners only the rows of the half the image was built
+for (tools/nonos-test-image --set); with
 --table it boots nothing and writes into DIR one table of every row of the
 registry from the walks of the shares, a row no walk wrote said as not run.
 The exit status is 0 only when every row passed."""
@@ -105,6 +107,8 @@ def main(argv=None):
     ap.add_argument("--only", action="append", default=[], metavar="ID", help="walk this row alone (repeatable)")
     ap.add_argument("--skip-alone", action="store_true",
                     help="a quick walk: only the boots several rows share, no row with a boot of its own nor the kept disk")
+    ap.add_argument("--set", choices=ti.SETS, default="all",
+                    help="the rows of the half the test image was built for (tools/nonos-test-image --set)")
     ap.add_argument("--share", metavar="K/N",
                     help="walk only share K of the rows dealt over N machines, balanced by how long each can wait")
     ap.add_argument("--table", nargs="+", type=Path, metavar="WALK",
@@ -139,6 +143,7 @@ def main(argv=None):
         ap.error("--only and --share each choose the rows: give one")
     if a.only:
         rows = [r for r in rows if r.id in a.only]
+    rows = ti.pick(ROOT, rows, a.set)
     if a.skip_alone:
         rows = shared_rows(rows)
     if a.share:
@@ -162,6 +167,7 @@ def main(argv=None):
     try:
         record = ti.read(ROOT)
         img, drive = ti.check(ROOT, record)
+        ti.check_set(record, a.set)
         least, kernel = record.get("least_memory_mib"), record.get("kernel_mib")
         for b in boots:
             if not b.kept:

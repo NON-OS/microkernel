@@ -120,6 +120,56 @@ class Deal(unittest.TestCase):
         self.assertEqual(sorted(seen), sorted(r.id for r in rows))
 
 
+class Sets(unittest.TestCase):
+    def test_the_halves_hold_every_row_once_the_runners_by_their_toolchain(self):
+        rows, _ = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+        runners = ti.runner_features(ROOT)
+        self.assertIn("nonos-capsule-java-test", runners)
+        self.assertNotIn("nonos-capsule-terminal", runners)
+        desk, run = ti.pick(ROOT, rows, "desktop"), ti.pick(ROOT, rows, "runners")
+        self.assertEqual(ti.pick(ROOT, rows, "all"), rows)
+        self.assertEqual(sorted(r.id for r in desk + run), sorted(r.id for r in rows))
+        self.assertTrue(run and desk)
+        self.assertTrue(all(set(r.features) & runners for r in run))
+        self.assertFalse(any(set(r.features) & runners for r in desk))
+        self.assertTrue(all(not r.kept for r in run), "the kept disk walks with the desktop rows")
+        with self.assertRaises(ti.StampError):
+            ti.pick(ROOT, rows, "both")
+
+    def test_a_walk_refuses_an_image_built_for_the_other_half(self):
+        ti.check_set({"set": "runners"}, "runners")
+        ti.check_set({}, "all")
+        for record, which in (({"set": "desktop"}, "runners"), ({}, "desktop"), ({"set": "runners"}, "all")):
+            with self.assertRaisesRegex(ti.StampError, "--set " + which):
+                ti.check_set(record, which)
+
+    def test_the_stamp_names_its_set_and_the_walk_reads_it(self):
+        saved = ti.sha256, ti.least_memory_mib, ti.kernel_mib
+        try:
+            ti.sha256, ti.least_memory_mib, ti.kernel_mib = (lambda p: "0" * 64), (lambda r: 433), (lambda r: 300)
+            self.assertEqual(ti.stamp(ROOT, [row("a")], "c", "runners")["set"], "runners")
+            self.assertEqual(ti.stamp(ROOT, [row("a")], "c")["set"], "all")
+        finally:
+            ti.sha256, ti.least_memory_mib, ti.kernel_mib = saved
+        self.assertIn("ti.check_set(record, a.set)", (ROOT / "tools/nonos-drive-rows").read_text())
+
+    def test_the_image_of_a_half_carries_only_its_rows_features(self):
+        out = {}
+        for which in ti.SETS:
+            r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-test-image"), "--print", "--set", which],
+                               capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            out[which] = {a for a in r.stdout.split() if a.startswith("nonos-capsule-")}
+        runners = ti.runner_features(ROOT)
+        self.assertTrue(out["runners"] & runners)
+        self.assertFalse(out["desktop"] & runners)
+        self.assertEqual(out["desktop"] | out["runners"], out["all"])
+        r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--plan", "--set", "runners"],
+                           capture_output=True, text=True, timeout=60)
+        rows, _ = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+        self.assertIn(f"{len(ti.pick(ROOT, rows, 'runners'))} rows in", r.stdout)
+
+
 class Table(unittest.TestCase):
     def test_every_row_once_with_a_row_no_share_wrote_not_run(self):
         mod = tool()

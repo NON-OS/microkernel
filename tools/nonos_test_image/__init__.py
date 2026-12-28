@@ -38,10 +38,40 @@ REGISTRY = "tools/nonos_test_image/rows.toml"
 # other boot of nonos-qemu lays the ESP out as a FAT folder beside a data disk
 # and drops the partition table, toolchains and all.
 BOOT = ("--stick",)
+# The halves the test image can also be built in, so that one still gives
+# rows when the other does not build: "runners", the rows that run a
+# language runner made from an upstream toolchain (an entry of the capsule
+# catalogue with `prebuilt`), the longest part of the build; "desktop", every
+# other row; "all", every row on one image.
+SETS = ("all", "desktop", "runners")
+CATALOGUE = "tools/nix/capsules.json"
 
 
 class StampError(ValueError):
     pass
+
+
+def runner_features(root):
+    """The kernel features of the capsules made from an upstream toolchain."""
+    return frozenset(e["feature"] for e in json.loads((Path(root) / CATALOGUE).read_text()) if e.get("prebuilt"))
+
+
+def pick(root, rows, which):
+    """The rows of set `which` (SETS), in registry order."""
+    if which not in SETS:
+        raise StampError(f"{which!r} is not one of {', '.join(SETS)}")
+    if which == "all":
+        return list(rows)
+    runners = runner_features(root)
+    return [r for r in rows if bool(set(r.features) & runners) == (which == "runners")]
+
+
+def check_set(record, which):
+    """Refuse a stamp written for another set than the rows to walk."""
+    built = record.get("set", "all")
+    if built != which:
+        raise StampError(f"{STAMP} is a test image for the {built} rows, not the {which} rows; "
+                         f"run tools/nonos-test-image --set {which}")
 
 
 def features(rows):
@@ -94,10 +124,11 @@ def kernel_mib(root):
     return len(kernel_of(root)) >> 20
 
 
-def stamp(root, rows, commit):
-    """The record of a test image just built, as written beside it."""
+def stamp(root, rows, commit, which="all"):
+    """The record of a test image just built for the rows of set `which`, as
+    written beside it."""
     root = Path(root)
-    return {"image": IMAGE, "sha256": sha256(root / IMAGE), "commit": commit,
+    return {"image": IMAGE, "sha256": sha256(root / IMAGE), "commit": commit, "set": which,
             "args": build_args(rows), "features": features(rows),
             "drive": DRIVE if drive_needed(rows) else None,
             "least_memory_mib": least_memory_mib(root), "kernel_mib": kernel_mib(root)}
