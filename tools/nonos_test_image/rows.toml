@@ -185,7 +185,7 @@ machine = ["--lane", "iommu=intel", "--lane", "nic=rtl8139", "--fresh"]
 id = "usb-data-pull"
 steps = "userland/usb_msc_proofs/boot/usb-data-pull.steps"
 pass = ["line:[BLOCK] the disk the store is on stopped answering", "none:panicked at"]
-machine = ["--usb-data", "--lane", "usb-data-pull", "--fresh"]
+machine = ["--usb", "--lane", "usb-stick-pull", "--fresh"]
 
 [[row]]
 id = "no-display"

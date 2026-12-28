@@ -69,6 +69,10 @@ GLOBS = ("userland/**/*.steps",)
 # would boot something other than the sealed stick.
 MEDIUM = ("--esp", "--data-disk", "--image", "--stick", "--installed", "--install-target",
           "--keep-machine", "--state", "--profile", "--arch")
+# What moves the data disk or holds it to a rate. The sealed stick keeps its
+# store on itself and has no data disk, so nonos-qemu refuses these beside
+# --stick (nonos_qemu/x86.py) and the boot never comes up.
+NO_DATA_DISK = ("--usb-data", "--data-throttle")
 
 
 class RegistryError(ValueError):
@@ -203,6 +207,10 @@ def load(root, text):
         if chosen:
             raise RegistryError(f"row {rid}: machine names {chosen[0]}, which the walk chooses: every boot "
                                 "is the sealed stick")
+        moved = [a for a in machine if a.split("=", 1)[0] in NO_DATA_DISK]
+        if moved:
+            raise RegistryError(f"row {rid}: machine names {moved[0]}, which moves the data disk: the sealed "
+                                "stick every boot is has none")
         judge = entry.get("pass")
         if not isinstance(judge, list) or not judge or not all(isinstance(c, str) for c in judge):
             raise RegistryError(f"row {rid}: no pass list, so nothing says its tests passed")

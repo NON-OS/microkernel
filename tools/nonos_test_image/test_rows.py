@@ -149,6 +149,9 @@ class Load(unittest.TestCase):
         for medium in ("--esp", "--data-disk=d.img", "--image", "--installed", "--stick", "--state"):
             self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = ["%s"]\n' % medium,
                      f"names {medium}, which the walk chooses")
+        for moved in ("--usb-data", "--data-throttle=1000000"):
+            self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\nmachine = ["%s"]\n' % moved,
+                     f"names {moved}, which moves the data disk")
         self.bad('[[skip]]\nsteps = "u/c.steps"\nwhy = " "\n', "needs steps and why")
         self.bad('[[skip]]\nwhy = "x"\n', "needs steps and why")
         self.bad('[[row]]\nid = "a"\nsteps = "u/a.steps"\npass = [\"summary\"]\n[[skip]]\nsteps = "u/a.steps"\nwhy = "x"\n', "also left out")
