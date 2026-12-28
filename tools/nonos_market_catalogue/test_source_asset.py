@@ -25,6 +25,7 @@ from pathlib import Path
 
 from .asset_needs import DIR
 from .digest import blake3
+from .source_asset import debs_digest
 from .source_recipe import checked
 from .source_run import source_entries
 from .test_asset_recipe import ASSET, PROGRAM, ROOT
@@ -54,6 +55,7 @@ class SourceAsset(unittest.TestCase):
             pin = json.loads((Path(d) / "s.lock.json").read_text())["sources"]["simplex-chat"]
             self.assertEqual((pin["asset"], pin["sha256"], pin["sums"]), (ASSET["asset"], ASSET["sha256"], ASSET["sums"]))
             self.assertEqual((pin["A"], pin["B"]), (blake3(PROGRAM), e["capsule_id"]))
+            self.assertEqual(pin["D"], debs_digest(ASSET), "the closure its content was locked with")
             self.assertNotIn("commit", pin)
             self.assertEqual(run_in(Path(d), {}), [e], "held to the lock it wrote")
             with self.assertRaisesRegex(ValueError, "simplex-chat: sums is"):

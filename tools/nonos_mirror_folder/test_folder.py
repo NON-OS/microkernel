@@ -45,7 +45,14 @@ class Pins(unittest.TestCase):
     def test_every_content_and_image_the_tree_pins_is_wanted(self):
         lock = json.loads((ROOT / pins.LOCK).read_text())["sources"]
         files = pins.wanted()
-        self.assertEqual({f.name for f in files if f.kind == "content"}, {f"{p['B']}.tar" for p in lock.values()})
+        tars = {f"{p['B']}.tar" for p in lock.values()}
+        self.assertEqual({f.name for f in files if f.kind == "content" and f.where == pins.LOCK}, tars)
+        # A content the signed index still names and the lock no longer pins
+        # stays wanted until the seal signs the index again.
+        index = json.loads((ROOT / pins.INDEX).read_text())["entries"]
+        listed = {r.get("package_url", "").rsplit("/", 1)[-1] for e in index for r in e.get("releases", [])}
+        self.assertEqual({f.name for f in files if f.kind == "content" and f.where == pins.INDEX},
+                         {n for n in listed if n.endswith(".tar")} - tars)
         entries = [json.loads(p.read_text()) for p in sorted((ROOT / pins.IMAGES).glob("*.json"))]
         for e in entries:
             m = e["measurement"]
