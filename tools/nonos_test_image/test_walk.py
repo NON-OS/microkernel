@@ -23,12 +23,18 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from nonos_test_image.judge import verdict  # noqa: E402
-from nonos_test_image.rows import AUTO_LOCK_OFF, BETWEEN, LEAVE_SETTINGS, UNLOCK, Row, bodies, load, plan  # noqa: E402
+from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, LEAVE_SETTINGS, LINUX_START, LINUX_STEPS, UNLOCK,  # noqa: E402
+                                   RegistryError, Row, bodies, load, plan)
 import nonos_test_image as ti  # noqa: E402
 from nonos_test_image.walk import (RETRIES, groups, machine_output, summary, table, walk, walk_all, walk_kept,  # noqa: E402
                                    walk_side_by_side)
 
 PRE = ("until:Capsules spawned:600", "key:ctrl+grave_accent", "wait:5")
+# The [BOX] line of the Linux program each boot of the default machine
+# starts, as the Terminal writes it when the program ran, and when the
+# kernel refused it.
+STARTED = "[BOX] v=2 preset=offline refused=0 started=yes exit=43 source=capsule_linux"
+REFUSED = "[BOX] v=2 preset=offline refused=0 started=no exit=2 source=capsule_linux"
 
 
 class Machine:
@@ -37,8 +43,9 @@ class Machine:
     boot numbers that never come up; `once` makes a `gone` step end the
     machine on its first take only."""
 
-    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False, said=None, locks=(), fail_once=()):
-        self.said, self.locks, self.fail_once = said or {}, set(locks), set(fail_once)
+    def __init__(self, out, fail=(), boom=(), gone=(), dead=(), once=False, said=None, locks=(), fail_once=(),
+                 box=STARTED):
+        self.said, self.locks, self.fail_once, self.box = said or {}, set(locks), set(fail_once), box
         self.out, self.fail, self.boom, self.gone, self.dead, self.once = out, set(fail), set(boom), set(gone), set(dead), once
         self.taken, self.boots, self.closed = [], 0, 0
         self.serial = None
@@ -71,6 +78,8 @@ class Machine:
                 f.write("[INIT] spawned name=desktop_shell pid 7\n")
             if s in self.locks:
                 f.write("[SHELL] lock screen up\n")
+            if s == LINUX_STEPS[0] and self.box:
+                f.write(self.box + "\n")
             if s == UNLOCK[1] and UNLOCK[2] not in self.fail:
                 f.write("[SHELL] lock screen: unlocked\n")
         if s in self.gone:
@@ -433,7 +442,10 @@ class SideBySide(unittest.TestCase):
                                  alive=m.alive)
         by = {r["row"]: r for r in recs}
         self.assertEqual({k: v["status"] for k, v in by.items()},
-                         {k: "pass" for k in ("a", "b", "c", "d", "kept-install", "kept-first", "second-start")})
+                         {k: "pass" for k in ("a", "b", "c", "d", "kept-install", "kept-first", "second-start",
+                                              LINUX_START)})
+        self.assertEqual(by[LINUX_START]["group"], "main")
+        self.assertEqual([r["row"] for r in recs].count(LINUX_START), 1, "the default machine's boot alone")
         self.assertEqual((by["a"]["group"], by["c"]["group"], by["d"]["group"], by["second-start"]["group"]),
                          ("main", "m1-smp-1", "m2-net-off", "kept"))
         lines = [json.loads(l) for l in res.getvalue().splitlines()]
@@ -449,6 +461,60 @@ class SideBySide(unittest.TestCase):
         walk_side_by_side(self.rows(), ti.KEPT_MACHINE, m.open_boot, m.step, io.StringIO(), self.out, jobs=1,
                           alive=m.alive)
         self.assertEqual(order[:3], [(), ("--smp", "1"), ("--net", "off")])
+
+    def linux_walk(self, m, rs=None):
+        res, tick = io.StringIO(), [0.0]
+        clock = lambda: tick[0]
+        sleep = lambda s: tick.__setitem__(0, tick[0] + s)
+        recs = walk(plan(rs or rows("a", "b")), m.open_boot, m.step, res, self.out, linux=True,
+                    clock=clock, sleep=sleep, monotonic=clock, alive=m.alive)
+        return recs
+
+    def test_a_boot_of_the_default_machine_starts_a_linux_program_after_its_prelude(self):
+        m = Machine(self.out)
+        recs = self.linux_walk(m)
+        self.assertEqual([(r["row"], r["status"]) for r in recs], [(LINUX_START, "pass"), ("a", "pass"), ("b", "pass")])
+        self.assertTrue(recs[0]["judged"])
+        at = m.taken.index(LINUX_STEPS[0])
+        self.assertEqual(m.taken[at:at + len(LINUX_STEPS)], list(LINUX_STEPS))
+        self.assertLess(m.taken.index(AUTO_LOCK_OFF[-1]), at, "after the prelude and auto-lock")
+        self.assertLess(at, m.taken.index("type:a"), "before the rows")
+        self.assertFalse(summary(recs)[0].get("fail"))
+
+    def test_a_linux_program_the_kernel_refuses_fails_the_run_by_name(self):
+        recs = self.linux_walk(Machine(self.out, box=REFUSED))
+        by = {r["row"]: r for r in recs}
+        self.assertEqual(by[LINUX_START]["status"], "fail")
+        self.assertIn("started=no exit=2", by[LINUX_START]["reason"])
+        self.assertEqual((by["a"]["status"], by["b"]["status"]), ("pass", "pass"), "the rows still run")
+        self.assertFalse(summary(recs)[1])
+        self.assertIn(f"| {LINUX_START} | fail |", table(recs))
+
+    def test_a_linux_program_that_says_nothing_fails(self):
+        recs = self.linux_walk(Machine(self.out, box=None, fail={LINUX_STEPS[-1]}))
+        rec = next(r for r in recs if r["row"] == LINUX_START)
+        self.assertEqual(rec["status"], "fail")
+        self.assertIn("said nothing", rec["reason"])
+        self.assertEqual(rec["failed_step"], {"n": len(LINUX_STEPS), "step": LINUX_STEPS[-1]})
+
+    def test_only_the_default_machine_starts_one(self):
+        recs = self.linux_walk(Machine(self.out), rows("c", machine=("--smp", "1")))
+        self.assertEqual([r["row"] for r in recs], ["c"])
+
+    def test_a_machine_gone_starting_it_takes_the_rows_to_the_next_boot(self):
+        m = Machine(self.out, gone={LINUX_STEPS[-1]}, once=True)
+        recs = self.linux_walk(m)
+        self.assertEqual([(r["row"], r["status"], r["boot"]) for r in recs],
+                         [(LINUX_START, "error", 1), (LINUX_START, "pass", 2), ("a", "pass", 2), ("b", "pass", 2)])
+
+    def test_it_waits_for_the_line_a_boxed_program_prints(self):
+        line = (HERE.parents[1] / "userland/capsule_linux/src/linux/boxed/line.rs").read_text()
+        self.assertIn('" started={started} exit={} source=capsule_linux"', line)
+        self.assertTrue(STARTED.endswith(LINUX_STEPS[-1].split(":")[1]))
+
+    def test_no_row_takes_its_name(self):
+        with self.assertRaisesRegex(RegistryError, "the Linux program each boot starts"):
+            load(Path(self.out), f'[[row]]\nid = "{LINUX_START}"\nsteps = "x.steps"\npass = ["line:x"]\n')
 
     def test_the_table_has_a_line_a_row(self):
         text = table([{"row": "a", "status": "fail", "group": "main", "boot": 1, "seconds": 2.5,
@@ -501,7 +567,8 @@ class TheRegistry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             recs = walk_all(rows, ti.KEPT_MACHINE, g.open_boot, g.step, io.StringIO(), d,
                             clock=clock, sleep=sleep, monotonic=clock, alive=g.alive)
-        self.assertEqual(sorted(r["row"] for r in recs), sorted(r.id for r in rows))
+        self.assertEqual(sorted(r["row"] for r in recs if r["row"] != LINUX_START), sorted(r.id for r in rows))
+        self.assertTrue(any(r["row"] == LINUX_START for r in recs), "the default machine starts a Linux program")
         return recs
 
     def test_suites_that_fail_every_test_pass_no_row(self):

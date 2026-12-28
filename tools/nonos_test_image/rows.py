@@ -65,6 +65,16 @@ AUTO_LOCK_OFF = ("type:run settings", "key:ret", "until:Settings: first frame at
 # came up, as the steps above end, and the rows go on with auto-lock on: one
 # that finds the lock screen up says so (walk.ready).
 LEAVE_SETTINGS = ("key:esc", "wait:10")
+# A Linux program started on every boot of the default machine once its
+# prelude is done: the python3 of the defaults (userland/linux_userland) in
+# an offline box, whose report reaches the serial log as one [BOX] line
+# ending ` started=yes exit=C source=capsule_linux`
+# (userland/capsule_linux/src/linux/boxed/line.rs). A program the kernel refuses says
+# started=no, and the walk records LINUX_START failed (walk.linux_start).
+LINUX_START = "linux-start"
+LINUX_EXIT = 43
+LINUX_STEPS = (f'type:linux --box offline python3 -c "raise SystemExit({LINUX_EXIT})"', "key:ret",
+               "until: source=capsule_linux:180")
 FEATURE = re.compile(r"\bnonos-capsule-[a-z0-9-]+")
 # The app images a row installs from the stick, named in its steps file's
 # header: `# Medium: telegram-desktop`, each a listing of
@@ -209,6 +219,8 @@ def load(root, text):
             raise RegistryError(f"row {n}: {rid!r} is not a row id")
         if rid == "prelude":
             raise RegistryError(f"row {n}: prelude is the name of each boot's shared walk")
+        if rid == LINUX_START:
+            raise RegistryError(f"row {n}: {LINUX_START} is the name of the Linux program each boot starts")
         if rid in seen:
             raise RegistryError(f"row {rid}: named twice")
         seen.add(rid)

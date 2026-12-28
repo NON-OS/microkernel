@@ -14,7 +14,10 @@ turned off in Settings (rows.AUTO_LOCK_OFF), which no row needs: when that
 does not get through, Settings is closed, the rows run all the same, and
 each of their records says auto-lock was left on and why. A row that finds
 the lock screen up says so and takes no step, and the passphrase brings the
-desktop back for the rows after it (ready). A row whose steps all happened
+desktop back for the rows after it (ready). On the default machine the prelude
+is followed by one Linux program started (linux_start), recorded as the row
+linux-start, which fails by that name when the program does not start, so
+a run in which no Linux program can start says so on every boot. A row whose steps all happened
 passes only when its own span of the serial log holds what its tests print
 when they pass (judge.py). A prelude that fails takes its rows to another
 boot, at most RETRIES more times as a lost machine does; the rows still
@@ -30,10 +33,11 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from nonos_drive.batch import GONE, Row as BatchRow, desktop_state, run_rows, since
+from nonos_drive.batch import GONE, Row as BatchRow, desktop_state, run_rows, since, size
 
 from .judge import verdict
-from .rows import AUTO_LOCK_OFF, LEAVE_SETTINGS, UNLOCK, Boot, bodies, kept_chain, lead, plan
+from .rows import (AUTO_LOCK_OFF, LEAVE_SETTINGS, LINUX_EXIT, LINUX_START, LINUX_STEPS, UNLOCK, Boot, bodies,
+                   kept_chain, lead, plan)
 
 RETRIES = 1
 # How many groups of boots run at once (walk_side_by_side).
@@ -103,6 +107,33 @@ def shared_prelude(q, steps, folder, serial, step):
     return status, at, reason, lock
 
 
+# The report of a boxed Linux program on the serial log
+# (userland/capsule_linux/src/linux/boxed/line.rs).
+BOX = re.compile(r"^\[BOX\] .* source=capsule_linux\s*$", re.M)
+
+
+def linux_start(q, folder, serial, step):
+    """A Linux program started from the console (rows.LINUX_STEPS): the
+    record of the row linux-start, passed when the first [BOX] line printed
+    since says it started and exited LINUX_EXIT, failed with that line when
+    it says otherwise or with the step when none came; and whether the
+    machine was gone."""
+    mark = size(serial)
+    status, at, why = prelude(q, LINUX_STEPS, folder, serial, step)
+    rec = {"row": LINUX_START, "title": "", "status": "fail", "failed_step": None, "steps": len(LINUX_STEPS),
+           "files": []}
+    if status == "gone":
+        return dict(rec, status="error", reason=f"the machine was gone starting a Linux program: {why}"), True
+    line = next((m.group(0).strip() for m in BOX.finditer(since(serial, mark))), None)
+    if line is not None and line.endswith(f" started=yes exit={LINUX_EXIT} source=capsule_linux"):
+        return dict(rec, status="pass", reason="", judged=True), False
+    if line is not None:
+        return dict(rec, reason=f"a Linux program did not run as started: {line}"), False
+    return dict(rec, reason=f"a Linux program said nothing: step {at + 1} ({LINUX_STEPS[at]}): {why}"
+                if at is not None else "a Linux program said nothing", failed_step=None if at is None else
+                {"n": at + 1, "step": LINUX_STEPS[at]}), False
+
+
 def locked(rec, lock):
     """A record of a boot where auto-lock was left on, saying so."""
     return dict(rec, auto_lock=lock) if lock else rec
@@ -137,10 +168,12 @@ def judged(rec, row, serial):
                 failed_step={"n": rec["steps"], "step": "pass: " + ", ".join(row.judge)})
 
 
-def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
+def walk(boots, open_boot, step, results, out, retries=RETRIES, linux=False, **clocks):
     """Run the plan. open_boot(boot, n, folder) gives (q, serial, close) for
     a machine booted for `boot`, or raises when none comes up; `results` is
-    an open file that gets one JSON line per row. Returns the records."""
+    an open file that gets one JSON line per row. With `linux`, each shared
+    boot of the default machine starts a Linux program after its prelude
+    (linux_start). Returns the records."""
     done, n = [], 0
 
     def record(rec):
@@ -174,6 +207,12 @@ def walk(boots, open_boot, step, results, out, retries=RETRIES, **clocks):
                         if status != "pass":
                             why = f"the prelude stopped at step {at + 1} ({boot.prelude[at]}): {reason}"
                             continue
+                        if linux and not boot.machine:
+                            rec, gone = linux_start(q, folder, serial, step)
+                            record(final(locked(rec, lock), n))
+                            if gone:
+                                why = rec["reason"]
+                                continue
                     shown = type(boot)(boot.prelude, boot.machine, pending)
                     batch = [BatchRow(rid, "", 0, steps) for rid, steps in bodies(shown)]
                     shared = any(r.body for r in pending)
@@ -256,7 +295,7 @@ def walk_kept(chain, machines, open_boot, step, results, out, **clocks):
 
 def walk_all(rows, machines, open_boot, step, results, out, **clocks):
     """Every row: the boots of plan(rows), then the kept disk."""
-    return walk(plan(rows), open_boot, step, results, out, **clocks) + \
+    return walk(plan(rows), open_boot, step, results, out, linux=True, **clocks) + \
         walk_kept(kept_chain(rows), machines, open_boot, step, results, out, **clocks)
 
 
@@ -324,7 +363,7 @@ def walk_side_by_side(rows, machines, open_boot, step, results, out, jobs=JOBS, 
     def take(name, boots):
         w, folder = shared.writer(name), Path(out) / name
         recs = walk_kept(chain, machines, open_boot, step, w, folder, **clocks) if boots is None \
-            else walk(boots, open_boot, step, w, folder, **clocks)
+            else walk(boots, open_boot, step, w, folder, linux=True, **clocks)
         return [dict(r, group=name) for r in recs]
 
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
