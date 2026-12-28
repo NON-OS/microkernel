@@ -219,6 +219,79 @@ class Verdict(Tree):
         self.assertIn("did not run: RuntimeError('lost')", "\n".join(self.lines))
 
 
+class Needs(Tree):
+    """What a crate needs of the machine, said once by name when it is not
+    there, and the crate failed, never skipped."""
+
+    def boxed(self, crates, box, why):
+        asked = []
+
+        def refused():
+            asked.append(1)
+            return why
+        self.history = {}
+        results = pool.run_all(self.root, crates, self.env, set(), 4, 64 << 30, self.history,
+                               say=self.lines.append, box=set(box), refused=refused)
+        return results, asked
+
+    def test_a_box_crate_where_namespaces_are_refused_fails_with_one_line_and_runs_nothing(self):
+        a, b, c = (self.crate(f"{n}_proofs", bins=[SLEEP.format(s=0)]) for n in "abc")
+        results, asked = self.boxed([a, b, c], [a, b], "unshare: write failed /proc/self/uid_map")
+        self.assertEqual(self.verdict(results), {"a_proofs": False, "b_proofs": False, "c_proofs": True})
+        said = "\n".join(self.lines)
+        self.assertEqual(said.count("this machine refuses that (unshare: write failed /proc/self/uid_map)"), 2)
+        self.assertIn("kernel.apparmor_restrict_unprivileged_userns=0", said)
+        self.assertEqual([x[0] for x in self.spans()], ["c_proofs"], "no test of a box crate runs")
+        self.assertEqual(asked, [1], "the machine is asked once")
+
+    def test_a_box_crate_runs_its_tests_where_namespaces_are_allowed(self):
+        a = self.crate("a_proofs", bins=[SLEEP.format(s=0)])
+        results, asked = self.boxed([a], [a], None)
+        self.assertEqual(self.verdict(results), {"a_proofs": True})
+        self.assertEqual([x[0] for x in self.spans()], ["a_proofs"])
+        self.assertEqual(asked, [1])
+
+    def test_a_box_crate_that_does_not_build_fails_on_its_build_without_asking(self):
+        a = self.crate("a_proofs", build=101, build_out="error[E0425]")
+        results, asked = self.boxed([a], [a], "refused")
+        self.assertEqual(self.verdict(results), {"a_proofs": False})
+        self.assertEqual(asked, [])
+
+    def test_the_machine_is_asked_by_unshare_as_the_box_maps_itself(self):
+        calls = []
+
+        def run(argv, **kw):
+            calls.append(argv)
+            return mock.Mock(returncode=1, stderr="unshare: write failed /proc/self/uid_map: Operation not permitted\n")
+        self.assertEqual(pool.box_refused(run), "unshare: write failed /proc/self/uid_map: Operation not permitted")
+        self.assertEqual(calls[0][:2], ["unshare", "--map-root-user"])
+        self.assertIsNone(pool.box_refused(lambda argv, **kw: mock.Mock(returncode=0, stderr="")))
+        self.assertEqual(pool.box_refused(lambda argv, **kw: mock.Mock(returncode=2, stderr="")), "unshare exited 2")
+
+        def missing(argv, **kw):
+            raise FileNotFoundError(2, "No such file or directory", "unshare")
+        self.assertIn("No such file or directory", pool.box_refused(missing))
+
+    def test_the_box_crates_are_the_flakes(self):
+        nix = self.root / "tools/nix"
+        nix.mkdir(parents=True)
+        (nix / "checks.nix").write_text('  needsTpm = [ "u/t_proofs" ];\n'
+                                       '  needsBox = [ "u/a_proofs" "u/b_proofs" ];\n')
+        self.assertEqual(pool.needs_box(self.root), {self.root / "u/a_proofs", self.root / "u/b_proofs"})
+        self.assertEqual(pool.needs_tpm(self.root), {self.root / "u/t_proofs"})
+        self.assertEqual(pool.needs_box(self.root / "elsewhere"), set(), "no checks.nix, no box crate")
+
+    def test_a_tpm_crate_without_its_tools_or_nix_says_what_it_needs(self):
+        a = self.crate("a_proofs", bins=[OK])
+        self.env["PATH"] = str(self.root / "bin")
+        with mock.patch.object(pool.shutil, "which", lambda name, *a, **k: None):
+            results = self.run_all([a], tpm=[a])
+        self.assertEqual(self.verdict(results), {"a_proofs": False})
+        said = "\n".join(self.lines)
+        self.assertIn("cannot start nix", said)
+        self.assertIn("runs against a software TPM, and this host has neither swtpm nor tpm2_pcrextend nor nix", said)
+
+
 class Order(Tree):
     def test_one_cargo_call_per_crate_and_never_two_at_once(self):
         crates = [self.crate(f"{n}_proofs", build_s=0.2, bins=[SLEEP.format(s=0.3)]) for n in "abcd"]

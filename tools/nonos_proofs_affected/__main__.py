@@ -35,7 +35,7 @@ from pathlib import Path
 
 from . import affected, budget, discover, pool, state
 from .passed import Passes
-from .pool import command, needs_tpm  # noqa: F401  (named by the tests)
+from .pool import command, needs_box, needs_tpm  # noqa: F401  (named by the tests)
 
 
 def roomy(target):
@@ -78,7 +78,7 @@ def run(root, crates, fresh=True):
     history = state.load(d, "times.json")
     jobs, memory = budget.budget()
     print(f"proofs: {len(pending)} crates to run, {jobs} jobs, {memory >> 20} MiB for tests")
-    results = pool.run_all(root, pending, env, tpm, jobs, memory, history, empty=roomy)
+    results = pool.run_all(root, pending, env, tpm, jobs, memory, history, empty=roomy, box=needs_box(root))
     state.save(d, "times.json", history)
     for r in results:
         if r.ok and keys.get(r.name):
