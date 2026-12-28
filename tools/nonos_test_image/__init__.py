@@ -189,12 +189,19 @@ def machine_args(machine, least=None, kernel=None):
     return [*BOOT, *args] + ([] if "--fresh" in args else ["--fresh"])
 
 
+# The blank target of the kept disk, in GiB: room for the toolchains the
+# later boots read ([TOOLS] tools list), which an install lays out only on a
+# disk past the data floor, the smallest data volume, the ESP, the tools
+# region ceiling and a MiB (nonos_disk layout/plan.rs, Layout::needed), 8321
+# MiB with today's ceiling of 6 GiB. Below it the installer leaves them out.
+KEPT_TARGET_GB = "10"
+
 # The machine of each boot of the kept disk (rows.KEPT): the sealed stick
 # beside a blank NVMe target with a new TPM, for the installer; then the disk
 # it wrote, alone, on virtio-blk (the target=virtio-blk lane), with the TPM
 # its volume key was sealed to, so never --fresh (tools/nonos_records/boot.py).
 KEPT_MACHINE = {
-    "install": (*BOOT, "--tpm", "--install-target", "--fresh"),
+    "install": (*BOOT, "--tpm", "--install-target", KEPT_TARGET_GB, "--fresh"),
     "first": ("--installed", "--lane", "target=virtio-blk", "--tpm"),
     "second": ("--installed", "--lane", "target=virtio-blk", "--tpm"),
 }
