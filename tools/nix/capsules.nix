@@ -477,7 +477,7 @@ let
   }
   // cpythonTarball "CPYTHON_TARBALL" "https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tar.xz" "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"
   // cpythonTarball "ZLIB_TARBALL" "https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz" "9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23"
-  // cpythonTarball "OPENSSL_TARBALL" "https://github.com/openssl/openssl/releases/download/openssl-3.5.4/openssl-3.5.4.tar.gz" "967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99"
+  // cpythonTarball "OPENSSL_TARBALL" "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz" "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
   // cpythonTarball "SQLITE_TARBALL" "https://www.sqlite.org/2025/sqlite-autoconf-3500400.tar.gz" "a3db587a1b92ee5ddac2f66b3edb41b26f9c867275782d46c3a088977d6a5b18"
   // cpythonTarball "LIBFFI_TARBALL" "https://github.com/libffi/libffi/releases/download/v3.5.2/libffi-3.5.2.tar.gz" "f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc"
   // cpythonTarball "XZ_TARBALL" "https://github.com/tukaani-project/xz/releases/download/v5.8.1/xz-5.8.1.tar.gz" "507825b599356c10dca1cd720c9d0d0c9d5400b9de300af00e4d1ea150795543"

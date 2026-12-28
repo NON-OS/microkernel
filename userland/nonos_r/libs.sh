@@ -84,7 +84,7 @@ autolib xz-5.8.1 liblzma.a --disable-xz --disable-xzdec --disable-lzmadec \
 autolib pcre2-10.46 libpcre2-8.a --disable-jit --enable-pcre2-8 --disable-pcre2-16 \
 	--disable-pcre2-32 --disable-pcre2grep-libz --disable-pcre2grep-libbz2
 if [ ! -f "$OUT/lib/libssl.a" ]; then
-	fresh openssl-3.5.4
+	fresh openssl-3.5.10
 	step configure.log perl ./Configure "$OSSL" \
 		no-shared no-dso no-async no-engine no-afalgeng no-tests no-docs no-apps \
 		no-secure-memory --prefix="$OUT" --openssldir=/etc/ssl --libdir=lib -fPIC

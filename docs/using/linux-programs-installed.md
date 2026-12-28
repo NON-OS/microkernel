@@ -24,7 +24,7 @@ Standard images carry these programs: BusyBox inside the personality, the rest i
 | `fd` | fd | 10.5.0 ([`sources.txt:34`](../../tools/nix/sources.txt#L34 "fd")) |
 | `nano` | GNU nano | 9.2 ([`sources.txt:47`](../../tools/nix/sources.txt#L47 "nano")) |
 | `make` | GNU make | 4.4.1 ([`sources.txt:48`](../../tools/nix/sources.txt#L48 "make")) |
-| `openssl` | OpenSSL command line | 3.5.9 ([`sources.txt:15`](../../tools/nix/sources.txt#L15 "openssl")) |
+| `openssl` | OpenSSL command line | 3.5.10 ([`sources.txt:15`](../../tools/nix/sources.txt#L15 "openssl")) |
 
 Once the Python app image is installed from the Marketplace, `linux python3` starts its Python 3.14; the 3.12.15 above stays as `linux python3.12` and `linux python` ([Programming languages](languages.md)).
 

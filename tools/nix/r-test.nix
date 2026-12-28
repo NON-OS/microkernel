@@ -46,8 +46,8 @@ let
     sha256 = "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269";
   };
   opensslTarball = pkgs.fetchurl {
-    url = "https://github.com/openssl/openssl/releases/download/openssl-3.5.4/openssl-3.5.4.tar.gz";
-    sha256 = "967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99";
+    url = "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz";
+    sha256 = "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03";
   };
   flang = pins.llvm.flang-unwrapped;
   flangRt = pins.llvm.flang-rt;
@@ -77,7 +77,7 @@ pkgs.stdenv.mkDerivation {
     ln -s ${zlibTarball} $TMPDIR/dl/zlib-1.3.1.tar.gz
     ln -s ${xzTarball} $TMPDIR/dl/xz-5.8.1.tar.gz
     ln -s ${bzip2Tarball} $TMPDIR/dl/bzip2-1.0.8.tar.gz
-    ln -s ${opensslTarball} $TMPDIR/dl/openssl-3.5.4.tar.gz
+    ln -s ${opensslTarball} $TMPDIR/dl/openssl-3.5.10.tar.gz
     export NONOS_FLANG=${flang}/bin/flang NONOS_FLANG_RT_SRC=${flangRt.src}
     export NONOS_FLANG_RT_HOST=${flangRt}/lib/clang/${lib.versions.major flangRt.version}/lib/x86_64-unknown-linux-gnu
     HOST_CC=${pkgs.stdenv.cc}/bin/cc HOST_CXX=${pkgs.stdenv.cc}/bin/c++ NONOS_MUSL=$TMPDIR/musl \

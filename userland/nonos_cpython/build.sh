@@ -57,8 +57,8 @@ ZLIB_SHA=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
 # tarball; bzip2 is the one sourceware.org lists. sqlite, libffi and xz
 # publish no sum file: theirs are the tarballs as their release pages served
 # them over HTTPS, pinned from then on.
-OPENSSL=3.5.4
-OPENSSL_SHA=967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99
+OPENSSL=3.5.10
+OPENSSL_SHA=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 SQLITE=3500400
 SQLITE_SHA=a3db587a1b92ee5ddac2f66b3edb41b26f9c867275782d46c3a088977d6a5b18
 LIBFFI=3.5.2
