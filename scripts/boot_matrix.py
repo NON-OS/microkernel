@@ -25,12 +25,14 @@ fatal in the log, all its CPUs online, and the IOMMU posture its QEMU device
 calls for: VT-d enforcing under an intel-iommu, AMD-Vi named and refused under
 an amd-iommu, none without either. The exit status is the number of failing
 boots. `make nonos-mk-boot-matrix` builds the images the selected cells need
-and runs this; `--profiles` is how it asks which those are, and `--list`
-names every cell.
+and runs this; `--profiles` is how it asks which those are, `--policy` the
+loader each is packed with and `--stamp` how it marks one packed (loader.py),
+and `--list` names every cell.
 """
 
 import sys
 
+from bootmatrix import loader
 from bootmatrix.cells import CELLS, select
 from bootmatrix.cli import arguments, images_for
 from bootmatrix.report import failed, table, write_json
@@ -44,6 +46,12 @@ def main():
         return 0
     if a.profiles:
         print(" ".join(sorted({c.profile for c in select(a.cells)})))
+        return 0
+    if a.policy:
+        print(loader.POLICY[a.policy])
+        return 0
+    if a.stamp:
+        loader.write_stamp(*a.stamp)
         return 0
     cells = select(a.cells)
     paths = Paths(a.qemu, images_for(a, cells), a.ovmf, a.ovmf_vars, a.blk_img, a.extra)

@@ -18,6 +18,8 @@
 import argparse
 from pathlib import Path
 
+from . import loader
+
 
 def esp_pair(text):
     name, _, path = text.partition("=")
@@ -40,6 +42,8 @@ def parser(doc):
     ap.add_argument("--out", type=Path, default=Path("target/boot-matrix"))
     ap.add_argument("--list", action="store_true", help="name the cells and stop")
     ap.add_argument("--profiles", action="store_true", help="name the profiles the cells need and stop")
+    ap.add_argument("--policy", help="name the loader policy of a profile's ESP and stop")
+    ap.add_argument("--stamp", type=esp_pair, help="profile=dir: stamp a packed ESP and stop")
     ap.add_argument("cells", nargs="*")
     return ap
 
@@ -52,7 +56,7 @@ def arguments(doc):
     """
     ap = parser(doc)
     a = ap.parse_args()
-    if a.list or a.profiles:
+    if a.list or a.profiles or a.policy or a.stamp:
         return a
     for name in ("ovmf", "ovmf_vars", "blk_img"):
         if getattr(a, name) is None:
@@ -71,4 +75,8 @@ def images_for(args, cells):
     unbuilt = sorted({c.profile for c in cells} - esp.keys())
     if unbuilt:
         raise SystemExit(f"boot-matrix: no --esp given for profile {', '.join(unbuilt)}")
+    for profile in sorted({c.profile for c in cells}):
+        why = loader.refusal(profile, esp[profile])
+        if why:
+            raise SystemExit(f"boot-matrix: {why}")
     return esp

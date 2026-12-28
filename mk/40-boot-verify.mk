@@ -188,19 +188,32 @@ BOOT_MATRIX_DIR ?= $(TARGET_DIR)/boot-matrix
 BOOT_MATRIX_REPEAT ?= 5
 BOOT_MATRIX_TIMEOUT ?= 300
 BOOT_MATRIX_CELLS ?=
+# Each matrix ESP is packed with the loader policy its profile names
+# (scripts/bootmatrix/loader.py), stamped with that policy and the digest of
+# its loader, and the loader build output is deleted after it, so no other
+# ESP packs a loader built for another policy; boot_matrix.py refuses an ESP
+# whose stamp does not match. $(1) is the profile, $(2) the kernel build.
+matrix_policy = $(shell $(NONOS_PYTHON) scripts/boot_matrix.py --policy $(1))
+define nonos_matrix_esp
+	@$(MAKE) --no-print-directory $(2)
+	@$(MAKE) --no-print-directory BOOTLOADER_POLICY=$(call matrix_policy,$(1)) nonos-mk-esp
+	@rm -rf $(BOOT_MATRIX_DIR)/esp-$(1) && mkdir -p $(BOOT_MATRIX_DIR) && cp -R $(ESP_DIR) $(BOOT_MATRIX_DIR)/esp-$(1)
+	@$(NONOS_PYTHON) scripts/boot_matrix.py --stamp $(1)=$(BOOT_MATRIX_DIR)/esp-$(1)
+	@rm -f $(NONOS_BOOT_EFI)
+endef
+
 nonos-mk-boot-matrix-esp-up:
-	$(call nonos_kernel_and_esp,nonos-mk-desktop-gui-prod)
-	@rm -rf $(BOOT_MATRIX_DIR)/esp-up && mkdir -p $(BOOT_MATRIX_DIR) && cp -R $(ESP_DIR) $(BOOT_MATRIX_DIR)/esp-up
+	$(call nonos_matrix_esp,up,nonos-mk-desktop-gui-prod)
 
 nonos-mk-boot-matrix-esp-smp:
-	$(call nonos_kernel_and_esp,nonos-mk-smp-prod)
-	@rm -rf $(BOOT_MATRIX_DIR)/esp-smp && mkdir -p $(BOOT_MATRIX_DIR) && cp -R $(ESP_DIR) $(BOOT_MATRIX_DIR)/esp-smp
+	$(call nonos_matrix_esp,smp,nonos-mk-smp-prod)
 
 # The device cells with a NIC (scripts/bootmatrix/devices.py): the desktop with
 # the wired drivers QEMU models, so each card must take a lease through itself.
+# Its loader is dev-qemu, which turns the network on for an emulator before
+# setup has been through; the up and smp loaders keep it off.
 nonos-mk-boot-matrix-esp-eth:
-	$(call nonos_kernel_and_esp,nonos-mk-ethernet-prod)
-	@rm -rf $(BOOT_MATRIX_DIR)/esp-eth && mkdir -p $(BOOT_MATRIX_DIR) && cp -R $(ESP_DIR) $(BOOT_MATRIX_DIR)/esp-eth
+	$(call nonos_matrix_esp,eth,nonos-mk-ethernet-prod)
 
 nonos-mk-boot-matrix: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_OVMF_VARS_RW)
 	@profiles="$$($(NONOS_PYTHON) scripts/boot_matrix.py --profiles $(BOOT_MATRIX_CELLS))"; \

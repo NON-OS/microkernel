@@ -1,0 +1,79 @@
+[
+ {
+  "name": "eth-standard-loader",
+  "file": "scripts/bootmatrix/loader.py",
+  "old": "POLICY = {\"up\": \"standard-qemu\", \"smp\": \"standard-qemu\", \"eth\": \"dev-qemu\"}",
+  "new": "POLICY = {\"up\": \"standard-qemu\", \"smp\": \"standard-qemu\", \"eth\": \"standard-qemu\"}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "policy-unread",
+  "file": "scripts/bootmatrix/loader.py",
+  "old": "    if policy != POLICY[profile]:\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "digest-unread",
+  "file": "scripts/bootmatrix/loader.py",
+  "old": "    if not (Path(esp) / LOADER).is_file() or sha != digest(esp):\n",
+  "new": "    if not (Path(esp) / LOADER).is_file():\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "run-never-refuses",
+  "file": "scripts/bootmatrix/cli.py",
+  "old": "        if why:\n            raise SystemExit(f\"boot-matrix: {why}\")\n",
+  "new": "        pass\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "make-default-policy",
+  "file": "mk/40-boot-verify.mk",
+  "old": "\t@$(MAKE) --no-print-directory BOOTLOADER_POLICY=$(call matrix_policy,$(1)) nonos-mk-esp\n",
+  "new": "\t@$(MAKE) --no-print-directory nonos-mk-esp\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "make-keeps-build",
+  "file": "mk/40-boot-verify.mk",
+  "old": "\t@rm -f $(NONOS_BOOT_EFI)\nendef\n",
+  "new": "endef\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_loader"
+  ]
+ },
+ {
+  "name": "make-no-stamp",
+  "file": "mk/40-boot-verify.mk",
+  "old": "\t@$(NONOS_PYTHON) scripts/boot_matrix.py --stamp $(1)=$(BOOT_MATRIX_DIR)/esp-$(1)\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_loader"
+  ]
+ }
+]
