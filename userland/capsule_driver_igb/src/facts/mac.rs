@@ -33,6 +33,9 @@ pub const STATUS_FUNC_SHIFT: u32 = 2;
 pub const STATUS_SPEED_100: u32 = 1 << 6;
 pub const STATUS_SPEED_1000: u32 = 1 << 7;
 pub const STATUS_GIO_MASTER_ENABLE: u32 = 1 << 19;
+/// What every register of a card no longer on the bus reads: a read the
+/// PCIe link has nowhere to send completes as all ones.
+pub const STATUS_GONE: u32 = u32::MAX;
 
 /// An NVM is fitted; the NVM has been read after reset.
 pub const EECD_PRES: u32 = 1 << 8;
