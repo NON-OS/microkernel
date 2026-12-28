@@ -23,6 +23,10 @@
 mod dma;
 #[path = "../../../src/hardware/boot_census/dma_hold.rs"]
 mod dma_hold;
+#[path = "census_net_tests.rs"]
+mod net;
+#[path = "../../../src/hardware/boot_census/net_hold.rs"]
+mod net_hold;
 #[path = "../../../src/hardware/boot_census/plain.rs"]
 mod plain;
 #[path = "census_plain_tests.rs"]
