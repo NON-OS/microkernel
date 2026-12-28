@@ -202,5 +202,17 @@
   "file": "tools/nonos_full_run/tree.py",
   "old": "printed.profile_features(root, BASE) + full.features(catalogue.read(root))",
   "new": "printed.profile_features(root, BASE)"
+ },
+ {
+  "name": "doctor-makes-nothing",
+  "file": "tools/nonos_full_run/doctor.py",
+  "old": "    call(argv, cwd=root)\n",
+  "new": "    pass\n"
+ },
+ {
+  "name": "doctor-passes-a-missing-image",
+  "file": "tools/nonos_full_run/doctor.py",
+  "old": "    return 1 if still else 0",
+  "new": "    return 0"
  }
 ]

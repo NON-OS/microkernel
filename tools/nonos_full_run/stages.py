@@ -40,7 +40,8 @@ class Stage:
 
 
 STAGES = (
-    Stage("doctor", 10 * MINUTE, "make doctor FOR=full: this machine can build and boot the full image"),
+    Stage("doctor", 60 * MINUTE, "make doctor FOR=full, and the language images of the stick made where "
+          "missing: this machine can build and boot the full image"),
     Stage("build", 6 * 60 * MINUTE, "make full: the full image of this commit, built once", ("doctor",)),
     Stage("boot", 30 * MINUTE, "the first boot: the handoff, every capsule, the measured loader and Tide", ("build",)),
     # The languages install their images from the stick, and cargo builds
