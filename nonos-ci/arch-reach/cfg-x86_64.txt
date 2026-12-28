@@ -65,9 +65,9 @@ src/hardware/broker/confine/gates.rs 3
     GAP: ACS isolation group + DMA aliases, also read-only for the boot pass claim check.
     Elsewhere: empty group, no aliases; needs ACS walk over ECAM
 
-src/hardware/broker/confine/interrupts.rs 1
-    refuse device lacking interrupt remap. Elsewhere: check skipped: x86 remap hole only; others
-    pass
+src/hardware/broker/confine/interrupts.rs 3
+    refuse device lacking interrupt remap; ask AMD-Vi whether the unit stops its interrupts, or
+    refuse without that unit. Elsewhere: check skipped: x86 remap hole only; others pass
 
 src/hardware/broker/confine/mod.rs 1
     GAP: ACS walk modules (acs_*). Elsewhere: absent; see gates.rs (no isolation-group check)
