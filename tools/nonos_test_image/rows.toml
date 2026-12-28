@@ -573,7 +573,7 @@ pass = ["line:[SETUP] screen 1 of 14: keyboard",
         "line:[SETUP] screen 12 of 14: apps",
         "line:[SETUP] screen 13 of 14: local software",
         "line:[SETUP] screen 14 of 14: review",
-        "line:[SHELL] live session: offering the installer", "line:[WALLPAPER] wallpaper 0 shown",
+        "line:[SHELL] live session: offering the installer", "line:[WALLPAPER] wallpaper 4 shown",
         "none:[APP-FAIL]", "none:panicked at"]
 
 [[skip]]
