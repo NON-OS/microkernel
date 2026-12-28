@@ -5,5 +5,10 @@
 # it hands over, then finds too little memory left for the services: it says
 # how much the machine has and the least it needs, on the screen and the
 # serial console, and stops; the launcher's -no-reboot ends the machine
-# there. No steps type: the line comes before any screen.
-logged:[FATAL] too little memory:300
+# there. Nothing is typed. The refusal screen is held while it counts down
+# (nonos-bootloader/src/display/boot/refusal/hold.rs), and the [FATAL] line
+# comes once the hold is over, so the screen is shot between the two.
+logged:Too little memory: :300
+wait:3
+shot:memory-short
+logged:[FATAL] too little memory:60
