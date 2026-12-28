@@ -85,6 +85,7 @@ def main():
     sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
     from qmp import Qmp
     from nonos_drive import machine
+    from nonos_drive.dump import keep
     from nonos_drive.step import run
     a.out.mkdir(parents=True, exist_ok=True)
     serial = a.out / "serial.log"
@@ -104,7 +105,7 @@ def main():
                                    dead=f"{type(e).__name__}: {e}; QEMU last said: "
                                         f"{said[-1] if said else '(empty)'}")
             else:
-                records = run_rows(q, rows, a.out, str(serial), run, evidence)
+                records = run_rows(q, rows, a.out, str(serial), run, evidence, keep=keep)
                 try:
                     q.quit()
                 except Exception:

@@ -444,6 +444,15 @@ class RealSteps(unittest.TestCase):
         self.assertEqual(recs[1]["files"], ["stuck.txt"], "a timed-out until leaves the machine state behind")
         self.assertIn("query-status", q.calls)
 
+    def test_a_failed_row_leaves_the_screen_and_the_cpus(self):
+        from nonos_drive.dump import keep
+        Path(self.serial).write_text("")
+        out = tempfile.mkdtemp(dir=self.dir)
+        with open(Path(out) / "ev", "w") as ev:
+            recs = run_rows(FakeQmp(), parse("[a]\nexpect:never:0\n[b]\nwait:0\n"), out, self.serial,
+                            self.step.run, ev, keep=keep)
+        self.assertEqual([r["files"] for r in recs], [["failed.png", "stuck.txt"], []])
+
     def test_an_until_waits_for_its_line_printed_after_it_began(self):
         with open(self.serial, "a") as f:
             f.write("[lua-test] SUMMARY total 30 pass 27 fail 1\n")

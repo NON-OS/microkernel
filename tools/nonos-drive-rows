@@ -258,6 +258,7 @@ def main(argv=None):
     sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
     from qmp import Qmp
     from nonos_drive import machine
+    from nonos_drive.dump import keep
     from nonos_drive.step import run
 
     def open_boot(boot, n, folder):
@@ -303,7 +304,8 @@ def main(argv=None):
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
             "plan": describe(boots, chain), "left_out": skipped, "started": stamp(time.time())}
     with open(a.out / "results.jsonl", "w") as results:
-        records = walk_side_by_side(rows, ti.KEPT_MACHINE, open_boot, run, results, a.out, jobs=a.jobs)
+        records = walk_side_by_side(rows, ti.KEPT_MACHINE, open_boot, run, results, a.out, jobs=a.jobs,
+                                    keep=keep)
     counts, ok = summary(records)
     head.update(finished=stamp(time.time()), counts=counts, ok=ok,
                 boots=len({(r.get("group"), r["boot"]) for r in records}))
