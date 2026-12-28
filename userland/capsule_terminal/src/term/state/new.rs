@@ -55,6 +55,7 @@ impl State {
             uptime_row: core::cell::Cell::new(None),
             theme_pick: None,
             paste: Default::default(),
+            waiting: None,
             key_lat: crate::term::latency::Latency::new(),
         }
     }

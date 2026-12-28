@@ -18,14 +18,15 @@
 //! the market carries (nonos-data/market/images), given to the Linux
 //! personality as `linux PROGRAM ARGS`, and a word whose listing is not in
 //! yet says it installs from the install medium and what that costs on a
-//! live start.
+//! live start, then runs the line by itself once it is in, if the prompt is
+//! still empty, and else says it is ready.
 
 extern crate alloc;
 
 #[path = "../../capsule_terminal/src/command/builtin/language.rs"]
 mod language;
 
-use language::{argv, installing, of, WORDS};
+use language::{argv, dropped, installing, next, of, said, Next, Waiting, WORDS};
 
 const IMAGES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-data/market/images");
 
@@ -83,5 +84,50 @@ fn a_word_not_installed_says_where_it_comes_from_and_its_cost() {
         "{line}"
     );
     assert!(line.contains("live start") && line.contains("memory until power off"), "{line}");
-    assert!(line.ends_with("Type it again once it says installed"), "{line}");
+    assert!(line.ends_with("The line runs once it is installed; Ctrl+C stops the wait"), "{line}");
+}
+
+fn cargo_waiting() -> Waiting {
+    Waiting {
+        word: b"cargo".to_vec(),
+        listing: b"linux.nonos-image-rust".to_vec(),
+        line: b"cargo build --offline".to_vec(),
+        due: 0,
+    }
+}
+
+#[test]
+fn the_line_runs_by_itself_once_installed_if_the_prompt_is_empty() {
+    // (installed, pending, busy, typing)
+    assert_eq!(next(false, true, false, false), Next::Wait, "still installing");
+    assert_eq!(next(true, false, false, false), Next::Run);
+    assert_eq!(next(true, false, true, false), Next::Wait, "a program has the prompt");
+    assert_eq!(next(true, false, false, true), Next::Ready, "something is typed there");
+    assert_eq!(next(false, false, false, false), Next::Gone, "the install ended without it");
+    assert_eq!(next(false, false, true, true), Next::Gone);
+}
+
+#[test]
+fn what_is_said_when_the_line_does_not_run() {
+    let w = cargo_waiting();
+    assert_eq!(
+        (w.line.as_slice(), w.due),
+        (&b"cargo build --offline"[..], 0),
+        "what runs, and when"
+    );
+    let line = |n| said(&w, n).map(|b| String::from_utf8(b).unwrap());
+    assert_eq!(
+        line(Next::Ready).unwrap(),
+        "cargo: linux.nonos-image-rust is installed; the line waits in history: Up and Enter run it"
+    );
+    assert_eq!(
+        line(Next::Gone).unwrap(),
+        "cargo: linux.nonos-image-rust did not install, so the line did not run"
+    );
+    assert_eq!(line(Next::Run), None);
+    assert_eq!(line(Next::Wait), None);
+    assert_eq!(
+        String::from_utf8(dropped(&w)).unwrap(),
+        "cargo: the line will not run; the install of linux.nonos-image-rust goes on"
+    );
 }

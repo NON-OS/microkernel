@@ -79,6 +79,8 @@ pub struct State {
     pub theme_pick: Option<crate::term::theme_pick::Pick>,
     /// A paste of many lines, asked about or running one after another.
     pub paste: crate::event::paste_lines::PasteLines,
+    /// A line a language word typed waits on the install of its listing.
+    pub waiting: Option<crate::command::builtin::language::Waiting>,
     /// How long keys took to reach the screen, for `latency`.
     pub key_lat: crate::term::latency::Latency,
 }
