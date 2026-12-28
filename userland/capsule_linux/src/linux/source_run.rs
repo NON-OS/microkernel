@@ -17,10 +17,11 @@
 //! A run asked for by name: a shipped tier's program, or an installed
 //! package's, read from the store; or why neither starts.
 
-use crate::linux::file::{family::choose, key, store_read};
+use crate::linux::file::{family::choose, key, store_read, store_stat};
 use crate::linux::run_mode::Mode;
 
 use super::launch::Launch;
+use super::run_room_say;
 use super::source::MAX_IMAGE;
 
 /// The program the run of `name` in `mode` starts, or None, said.
@@ -49,6 +50,14 @@ pub(super) fn run(name: &str, mode: Mode) -> Option<Launch> {
     };
     match store_read(&key(&path), MAX_IMAGE) {
         Ok(bytes) => Some(store(path, bytes, super::request::run_word().into_iter().collect())),
+        // Short of memory is said with what it needs and what is free, in
+        // the window's notice too (run_room_say.rs); any other reason here.
+        Err(_)
+            if store_stat(&key(&path))
+                .is_ok_and(|(size, _)| run_room_say::said(name, size, mode)) =>
+        {
+            None
+        }
         Err(why) => refused(b"linux: the installed program could not be read: ", why),
     }
 }
