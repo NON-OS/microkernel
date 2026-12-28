@@ -7,6 +7,8 @@
     tools/nonos-drive-rows --plan                  the boots and the rows of each, booting nothing
     tools/nonos-drive-rows --out DIR [--only ID] [--skip-alone] [--share K/N] [--jobs N]
                                                    boot the test image and walk the rows
+    tools/nonos-drive-rows --out DIR --table WALK [WALK ...]
+                                                   one table of the walks of every share
 
 Everything on one image, written to one results table:
 
@@ -20,11 +22,13 @@ The boots of each machine are a group, and the groups, the kept disk one of
 them, run side by side, at most N at once, each boot in a state folder of
 its own. DIR gets a folder per group with one per boot (main/boot-1,
 m3-smp-1-.../boot-1, kept/kept-first ...), results.jsonl with one line per
-row, results.md with the same as one table, and walk.json: the image and
-registry by sha256, the commit, the plan and the counts. With --share K/N
-it walks only share K of the rows dealt over N machines
-(nonos_test_image/share.py). The exit status is 0 only when every row
-passed."""
+row, results.md with the same as one table, walk.json: the image and
+registry by sha256, the commit, the plan and the counts, and failed/ with
+the shots of each row that did not pass. With --share K/N it walks only
+share K of the rows dealt over N machines (nonos_test_image/share.py); with
+--table it boots nothing and writes into DIR one table of every row of the
+registry from the walks of the shares, a row no walk wrote said as not run.
+The exit status is 0 only when every row passed."""
 
 import argparse
 import hashlib
@@ -56,6 +60,43 @@ def describe(boots, chain=()):
          for r in chain]
 
 
+def merged(rows, skipped, walks):
+    """Every row of the registry once, from the results.jsonl of `walks` in
+    registry order: the record a walk wrote, marked with the walk it came
+    from; a row no walk wrote, not run; a steps file left out, skipped with
+    the registry's why. Whether every row passed and was judged."""
+    found = {}
+    for w in walks:
+        path = Path(w) / "results.jsonl"
+        if not path.is_file():
+            continue
+        for line in path.read_text().splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                found[rec["row"]] = dict(rec, group=f"{Path(w).name}/{rec.get('group', '')}")
+    records = [found.get(r.id) or {"row": r.id, "status": "not run",
+                                   "reason": "no walk wrote it: its share stopped before it, or never started"}
+               for r in rows]
+    ok = all(r["status"] == "pass" and r.get("judged") for r in records)
+    return records + [{"row": steps, "status": "skipped", "reason": why} for steps, why in sorted(skipped.items())], ok
+
+
+def failed_shots(records, out):
+    """The shots of each row that did not pass, copied into out/failed/ROW:
+    those of its own folder, and those of its boot's folder, where a prelude
+    that stopped leaves them."""
+    for r in records:
+        if r["status"] == "pass":
+            continue
+        boot = r.get("boot")
+        folder = Path(out) / r.get("group", "") / (f"boot-{boot}" if isinstance(boot, int) else str(boot or ""))
+        shots = sorted(folder.glob("*.png")) + sorted((folder / r["row"]).glob("**/*.png"))
+        for shot in shots:
+            dest = Path(out) / "failed" / r["row"] / shot.relative_to(folder)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(shot, dest)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -66,6 +107,8 @@ def main(argv=None):
                     help="a quick walk: only the boots several rows share, no row with a boot of its own nor the kept disk")
     ap.add_argument("--share", metavar="K/N",
                     help="walk only share K of the rows dealt over N machines, balanced by how long each can wait")
+    ap.add_argument("--table", nargs="+", type=Path, metavar="WALK",
+                    help="boot nothing: write into --out one table of every row from the folders of these walks")
     ap.add_argument("--jobs", type=int, default=JOBS, metavar="N",
                     help=f"machines run at once: each machine's boots, and the kept disk, side by side (default {JOBS})")
     a = ap.parse_args(argv)
@@ -82,6 +125,16 @@ def main(argv=None):
     if unknown:
         print(f"nonos-drive-rows: no row {unknown[0]} in {ti.REGISTRY}", file=sys.stderr)
         return 1
+    if a.table:
+        if not a.out:
+            ap.error("--table writes its table into --out")
+        records, ok = merged(rows, skipped, a.table)
+        a.out.mkdir(parents=True, exist_ok=True)
+        counts, _ = summary(records)
+        said = ", ".join(f"{n} {k}" for k, n in sorted(counts.items()))
+        (a.out / "results.md").write_text(f"# The rows of every share\n\n{said}.\n\n" + table(records))
+        print(f"nonos-drive-rows: {said}; {a.out / 'results.md'}")
+        return 0 if ok else 1
     if a.only and a.share:
         ap.error("--only and --share each choose the rows: give one")
     if a.only:
@@ -168,6 +221,7 @@ def main(argv=None):
     counts, ok = summary(records)
     head.update(finished=stamp(time.time()), counts=counts, ok=ok,
                 boots=len({(r.get("group"), r["boot"]) for r in records}))
+    failed_shots(records, a.out)
     (a.out / "walk.json").write_text(json.dumps(head, indent=1, sort_keys=True) + "\n")
     (a.out / "results.md").write_text(
         f"# One-image test run\n\nImage {ti.IMAGE}, sha256 {head['image_sha256']}, commit {head['commit']}, "

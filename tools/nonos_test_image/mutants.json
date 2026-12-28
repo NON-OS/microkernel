@@ -934,5 +934,29 @@
   "file": "tools/nonos-drive-rows",
   "old": "    if a.only and a.share:",
   "new": "    if False:"
+ },
+ {
+  "name": "table-not-run-dropped",
+  "file": "tools/nonos-drive-rows",
+  "old": "    records = [found.get(r.id) or {",
+  "new": "    records = [r for r in found.values()] or [{"
+ },
+ {
+  "name": "table-unjudged-pass",
+  "file": "tools/nonos-drive-rows",
+  "old": "    ok = all(r[\"status\"] == \"pass\" and r.get(\"judged\") for r in records)",
+  "new": "    ok = all(r[\"status\"] == \"pass\" for r in records)"
+ },
+ {
+  "name": "shots-of-passed-rows",
+  "file": "tools/nonos-drive-rows",
+  "old": "        if r[\"status\"] == \"pass\":\n            continue\n        boot = r.get(\"boot\")",
+  "new": "        boot = r.get(\"boot\")"
+ },
+ {
+  "name": "shots-boot-folder-missed",
+  "file": "tools/nonos-drive-rows",
+  "old": "shots = sorted(folder.glob(\"*.png\")) + sorted(",
+  "new": "shots = sorted("
  }
 ]
