@@ -16,7 +16,8 @@
 
 //! One .deb: held to the pin of the market when it is the one chosen and to the
 //! SHA-256 the signed index gives it, then its data member unpacked.
-//! Maintainer scripts in the control member are never run.
+//! Maintainer scripts in the control member are never run. The install
+//! medium is asked before the pools (stick.rs).
 
 use super::ar::members;
 use super::packages::Record;
@@ -24,10 +25,15 @@ use super::pools::first;
 use super::source::Source;
 use crate::linux::install::auth::Verified;
 use crate::linux::install::unpacked::unpacked;
+use crate::linux::install::{stick, stick_read};
 
 /// `pools` are asked in their order (pools.rs).
 pub fn fetch(pools: &[&Source], r: &Record, pin: Option<&[u8; 32]>) -> Option<Verified> {
-    let Some(deb) = first(pools, |s| s.get(&r.filename)) else {
+    // The install medium first, only bytes with the SHA-256 the pin names
+    // (stick.rs); then the pools.
+    let medium = || stick::medium_name(&r.filename).and_then(stick_read::package);
+    let held = r.sha256.and_then(|want| stick::package(&want, medium(), nonos_hash::sha256));
+    let Some(deb) = held.or_else(|| first(pools, |s| s.get(&r.filename))) else {
         return told(r, "it did not download");
     };
     if pin.is_some_and(|want| blake3::hash(&deb).as_bytes() != want) {

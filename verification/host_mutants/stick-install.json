@@ -1,0 +1,114 @@
+[
+ {
+  "name": "stick-network-first",
+  "file": "userland/capsule_linux/src/linux/install/stick.rs",
+  "old": "pub const ORDER: [From; 2] = [From::Medium, From::Network];",
+  "new": "pub const ORDER: [From; 2] = [From::Network, From::Medium];",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "stick_tests"
+ },
+ {
+  "name": "stick-content-any-bytes",
+  "file": "userland/capsule_linux/src/linux/install/stick.rs",
+  "old": ".filter(|b| blake3::hash(b).as_bytes() == pin)",
+  "new": ".filter(|_| true)",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "stick_tests"
+ },
+ {
+  "name": "stick-package-any-bytes",
+  "file": "userland/capsule_linux/src/linux/install/stick.rs",
+  "old": "got.filter(|b| &sha256(b) == want)",
+  "new": "got",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "stick_tests"
+ },
+ {
+  "name": "stick-mirror-never",
+  "file": "userland/capsule_linux/src/linux/install/stick.rs",
+  "old": "    !held.all(|h| h)",
+  "new": "    false",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "stick_tests"
+ },
+ {
+  "name": "stick-name-dotdot",
+  "file": "userland/capsule_linux/src/linux/install/stick.rs",
+  "old": " && name != \"..\"",
+  "new": "",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "stick_tests"
+ },
+ {
+  "name": "install-read-any",
+  "file": "src/syscall/microkernel/app_install_read.rs",
+  "old": "    admit_launch(free, owns, listing, listings) != Launch::Refused",
+  "new": "    true",
+  "crate": "userland/kernel_proofs",
+  "test": "ipc_held_tests::serve_launch::a_served_capsule_reads_its_own_install_alone"
+ },
+ {
+  "name": "install-read-free-only",
+  "file": "src/syscall/microkernel/app_install_read.rs",
+  "old": "    admit_launch(free, owns, listing, listings) != Launch::Refused",
+  "new": "    free",
+  "crate": "userland/kernel_proofs",
+  "test": "ipc_held_tests::serve_launch::a_served_capsule_reads_its_own_install_alone"
+ },
+ {
+  "name": "medium-debs-unchecked",
+  "file": "tools/nonos_dev_image/medium_debs.py",
+  "old": "            asset_debs.fetched([p], pool, kept, fetch)",
+  "new": "            kept.mkdir(parents=True, exist_ok=True)\n            (kept / f\"{p[3]}.deb\").write_bytes(fetch(asset_debs.url(pool, p[2])))",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_dev_image_tests.test_medium_debs"
+  ]
+ },
+ {
+  "name": "medium-debs-one-name",
+  "file": "tools/nonos_dev_image/medium_debs.py",
+  "old": "            if named.setdefault(name, p[3]) != p[3]:",
+  "new": "            if False:",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_dev_image_tests.test_medium_debs"
+  ]
+ },
+ {
+  "name": "medium-debs-every-recipe",
+  "file": "tools/nonos_dev_image/medium_debs.py",
+  "old": "r.get(\"package\") not in packages or ",
+  "new": "",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_dev_image_tests.test_medium_debs"
+  ]
+ },
+ {
+  "name": "medium-no-content",
+  "file": "tools/nonos_dev_image/medium.py",
+  "old": "if f.package in listings]",
+  "new": "if f.package in listings and f.kind != \"content\"]",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_dev_image_tests.test_medium_debs"
+  ]
+ }
+]

@@ -22,6 +22,8 @@ use crate::userspace::capsule_linux::note_launch;
 
 use super::app_install::id;
 
+#[path = "app_install_read.rs"]
+pub(super) mod read;
 #[path = "app_launch_rule.rs"]
 mod rule;
 use rule::{admit_launch, Launch};

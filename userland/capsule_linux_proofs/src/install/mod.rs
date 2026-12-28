@@ -86,6 +86,14 @@ pub mod image_local;
 #[cfg(test)]
 mod image_local_tests;
 
+/* Where a catalogue content and the Debian packages it pins come from: the
+ * install medium first, held to the same pins, a mirror only for what it
+ * does not hold. */
+#[path = "../../../capsule_linux/src/linux/install/stick.rs"]
+pub mod stick;
+#[cfg(test)]
+mod stick_tests;
+
 mod escrow_files;
 #[cfg(test)]
 pub mod image_list;

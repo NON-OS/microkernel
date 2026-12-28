@@ -499,6 +499,18 @@ pass = ["line:[LINUX] image: all 40 chunks already here: nothing fetched", "line
         "none:[LINUX] install failed", "none:did not read:", "none:panicked at"]
 alone = true
 
+[[row]]
+# The SimpleX window opened, its core installed by itself from the content
+# and Debian packages the stick carries, nothing fetched
+# (userland/capsule_linux/test/simplex-stick.steps).
+id = "simplex-stick"
+steps = "userland/capsule_linux/test/simplex-stick.steps"
+pass = ["line:[LINUX] the tool is on the install medium: nothing fetched",
+        "line:[LINUX] every Debian package it pins is on the install medium: nothing fetched",
+        "line:[LINUX] installed", "none:[LINUX] install failed", "none:built without a Debian mirror",
+        "none:did not download", "none:panicked at"]
+alone = true
+
 # Extended attributes in the Linux personality: setxattr refuses both
 # flags at once, and a renamed directory keeps the attributes under it.
 # Its exit codes are on serial; what python3 prints is on xattr-both-flags.png

@@ -20,13 +20,17 @@
 //! SHA-256 and placed as a package of its own, before the program itself
 //! is placed. No index is read: the pins are already the market's. Content
 //! with no pins installs as before. Pins in a family other than Debian are
-//! refused, since a glibc program has no loader there.
+//! refused, since a glibc program has no loader there. A package the
+//! install medium holds, by its pool file's name and held to the same
+//! SHA-256, is taken from there, and a closure the medium holds whole is
+//! installed with no mirror (stick.rs).
 
 use alloc::vec::Vec;
 
 use super::fetch::fetch;
+use super::packages::Record;
 use super::pinned::{needs_path, pinned};
-use super::source::{kept, source};
+use super::source::{kept, source, Source};
 use crate::linux::file::family::{chosen, Family};
 use crate::linux::install::auth::Verified;
 use crate::linux::install::place::all::unpack;
@@ -34,6 +38,8 @@ use crate::linux::install::refuse::refuse as say;
 use crate::linux::install::tar::walk;
 use crate::linux::install::tar_kind::Kind;
 use crate::linux::install::Why;
+use crate::linux::install::{stick, stick_read};
+use nonos_libc::slice::bytes::debug_line;
 
 pub fn install_needs(content: &Verified, tool: &str) -> Result<(), Why> {
     let at = needs_path(tool);
@@ -54,13 +60,23 @@ pub fn install_needs(content: &Verified, tool: &str) -> Result<(), Why> {
         return say(b"[LINUX] refused: its Debian pins do not parse\n", Why::PACKAGE);
     };
     drop(walked);
-    let Some(src) = source() else {
-        return say(b"[LINUX] this image was built without a Debian mirror\n", Why::NO_MIRROR);
+    // Every package on the install medium (stick.rs): no mirror is asked for,
+    // and none is needed.
+    let held = |rec: &Record| stick::medium_name(&rec.filename).is_some_and(stick_read::holds);
+    let sources: Vec<Source> = if stick::needs_mirror(needs.iter().map(held)) {
+        let Some(src) = source() else {
+            return say(b"[LINUX] this image was built without a Debian mirror\n", Why::NO_MIRROR);
+        };
+        super::super::http::reachable(src.at())?;
+        kept().into_iter().chain([src]).collect()
+    } else {
+        let _ = debug_line(
+            b"[LINUX] every Debian package it pins is on the install medium: nothing fetched\n",
+        );
+        Vec::new()
     };
-    super::super::http::reachable(src.at())?;
     super::merged_usr::lay_out()?;
-    let kept = kept();
-    let pools: Vec<_> = kept.iter().chain([&src]).collect();
+    let pools: Vec<&Source> = sources.iter().collect();
     for rec in &needs {
         let Some(files) = fetch(&pools, rec, None) else {
             return Err(Why::PACKAGE);
