@@ -26,11 +26,9 @@ pub fn launch_shell(bs: &BootServices, path: &uefi::CStr16) -> Status {
         Err(_) => return Status::NOT_FOUND,
     };
     for handle in handles.iter() {
-        if let Ok(mut fs) = bs.open_protocol_exclusive::<SimpleFileSystem>(*handle) {
-            if let Ok(mut root) = fs.open_volume() {
-                if root.open(path, FileMode::Read, FileAttribute::empty()).is_ok() {
-                    return load_and_start_image(bs, *handle);
-                }
+        if let Some(mut root) = crate::loader::file::open_root(bs, *handle) {
+            if root.open(path, FileMode::Read, FileAttribute::empty()).is_ok() {
+                return load_and_start_image(bs, *handle);
             }
         }
     }

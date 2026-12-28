@@ -22,6 +22,7 @@ mod alone;
 mod checks;
 mod deflate;
 mod dma;
+mod exclusive;
 mod file_miss;
 mod file_reading;
 mod file_volumes;

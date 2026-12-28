@@ -15,22 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use uefi::prelude::*;
-use uefi::proto::console::text::{Input, Key, ScanCode};
+use uefi::proto::console::text::{Key, ScanCode};
 
 pub fn check_dev_key_held(bs: &BootServices) -> bool {
-    let handle = match bs.get_handle_for_protocol::<Input>() {
-        Ok(h) => h,
-        Err(_) => return false,
-    };
-
-    let mut input = match bs.open_protocol_exclusive::<Input>(handle) {
-        Ok(i) => i,
-        Err(_) => return false,
-    };
-
     for _ in 0..3 {
         bs.stall(50_000);
-        if let Ok(Some(key)) = input.read_key() {
+        if let Some(key) = crate::console_in::read_key() {
             if matches!(key, Key::Special(ScanCode::FUNCTION_12)) {
                 return true;
             }

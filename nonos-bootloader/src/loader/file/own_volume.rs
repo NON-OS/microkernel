@@ -24,10 +24,20 @@
 
 use uefi::prelude::*;
 use uefi::proto::loaded_image::LoadedImage;
+use uefi::table::boot::{OpenProtocolAttributes, OpenProtocolParams};
 use uefi::Handle;
 
 pub fn own_volume(bs: &BootServices) -> Option<Handle> {
-    let image = bs.open_protocol_exclusive::<LoadedImage>(bs.image_handle()).ok()?;
+    let params = OpenProtocolParams {
+        handle: bs.image_handle(),
+        agent: bs.image_handle(),
+        controller: None,
+    };
+    // SAFETY: a GET_PROTOCOL borrow of the loaded image of this loader for the
+    // life of `image` alone; nothing uninstalls it while the loader runs.
+    let image =
+        unsafe { bs.open_protocol::<LoadedImage>(params, OpenProtocolAttributes::GetProtocol) }
+            .ok()?;
     Some(image.device())
 }
 

@@ -21,7 +21,7 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use uefi::prelude::*;
-use uefi::proto::console::text::{Input, Key};
+use uefi::proto::console::text::Key;
 
 use super::start_rule::{start_for, Start, QUIET_EVERYWHERE};
 use crate::boot_entry::{menu_next, write_menu_next};
@@ -82,13 +82,9 @@ pub fn watch() {
     if ptr.is_null() {
         return;
     }
-    // SAFETY: the logger keeps the firmware boot services table, non-null
-    // (checked above) and valid until ExitBootServices, which runs after the
-    // last stage that calls this.
-    let bs: &BootServices = unsafe { &*ptr };
-    let Ok(handle) = bs.get_handle_for_protocol::<Input>() else { return };
-    let Ok(mut input) = bs.open_protocol_exclusive::<Input>(handle) else { return };
-    let Ok(Some(key)) = input.read_key() else { return };
+    // Boot services are still up (checked above): ExitBootServices runs
+    // after the last stage that calls this.
+    let Some(key) = crate::console_in::read_key() else { return };
     if is_setup(key) {
         crate::setup::ask();
     } else if menu {

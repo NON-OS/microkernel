@@ -19,18 +19,15 @@
 //! line that does not carry them.
 
 use uefi::prelude::*;
-use uefi::proto::console::text::{Input, Key as Firmware, ScanCode};
+use uefi::proto::console::text::{Key as Firmware, ScanCode};
 
 use super::flow::Key;
 use crate::display::tui::setup::Key as Move;
 
-pub(super) fn poll(bs: &BootServices) -> Option<Key> {
-    let handle = bs.get_handle_for_protocol::<Input>().ok()?;
-    let mut input = bs.open_protocol_exclusive::<Input>(handle).ok()?;
-    match input.read_key() {
-        Ok(Some(Firmware::Special(code))) => Some(special(code)),
-        Ok(Some(Firmware::Printable(ch))) => char::from_u32(u16::from(ch) as u32).map(printable),
-        _ => None,
+pub(super) fn poll(_bs: &BootServices) -> Option<Key> {
+    match crate::console_in::read_key()? {
+        Firmware::Special(code) => Some(special(code)),
+        Firmware::Printable(ch) => char::from_u32(u16::from(ch) as u32).map(printable),
     }
 }
 
