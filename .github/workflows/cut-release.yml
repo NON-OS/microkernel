@@ -53,6 +53,13 @@ jobs:
             echo "::error::version must be vMAJOR.MINOR.PATCH, not ${VERSION}"
             exit 1
           fi
+          # Every capsule and the release notes are built from VERSION at the
+          # ref, so the tag names the version that commit builds.
+          named="v$(tr -d '[:space:]' < VERSION)"
+          if [ "${VERSION}" != "${named}" ]; then
+            echo "::error::VERSION at the ref names ${named}, not ${VERSION}; tag the commit that sets it"
+            exit 1
+          fi
 
       # Every page of the check runs, and a run not yet finished is not
       # green: one page held at most 30, and a queued or running check

@@ -17,13 +17,16 @@
 """cut-release green gate and its tag (NKA-2026-019): no input is
 interpolated into a script, every page of check runs is read, a check not
 finished is not green, the jobs of this run are left out, and an existing
-tag moves only when asked. The jq filter of the gate is run against fixture
-check runs."""
+tag moves only when asked, and the tag names the VERSION of the ref. The jq
+filter of the gate is run against fixture check runs, and the version step
+runs under bash on fixture VERSION files."""
 
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 WORKFLOW = Path(__file__).resolve().parent.parent / '.github/workflows/cut-release.yml'
@@ -38,6 +41,25 @@ def flagged(filt, runs):
     out = subprocess.run(['jq', '-r', '--arg', 'own', OWN, filt], input=json.dumps({'check_runs': runs}),
                          capture_output=True, text=True, check=True).stdout
     return [l.split(':')[0].strip() for l in out.replace('\\n', '\n').splitlines() if l.strip()]
+
+
+def ran(body, env, version='0.9.4\n', runs=None):
+    """The exit status and output of a step script run by bash in a folder
+    holding VERSION, with `git` answering a sha and `gh` the check runs `runs`
+    (this run's own job among them when given)."""
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, 'VERSION').write_text(version)
+        bin_ = Path(d, 'bin')
+        bin_.mkdir()
+        Path(d, 'runs.json').write_text(json.dumps({'check_runs': runs or []}))
+        Path(bin_, 'git').write_text('#!/bin/sh\necho 0123abcd\n')
+        Path(bin_, 'gh').write_text('#!/bin/sh\ncat "%s"\n' % Path(d, 'runs.json'))
+        for f in ('git', 'gh'):
+            os.chmod(bin_ / f, 0o755)
+        full = dict(os.environ, PATH='%s:%s' % (bin_, os.environ.get('PATH', '')),
+                    GITHUB_RUN_ID='7', GITHUB_REPOSITORY='o/r', **env)
+        r = subprocess.run(['bash', '-c', body], cwd=d, env=full, capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
 
 
 def steps(text):
@@ -84,6 +106,13 @@ def main():
         got = flagged(m.group(1), runs)
         if got != ['boot', 'kani', 'lean']:
             fails.append('the gate flags %s, not boot, kani and lean' % got)
+    check = scripts.get('Check the version', '')
+    for tag, version, want in (('v0.9.4', '0.9.4\n', 0), ('v0.9.4', ' 0.9.4 \n', 0), ('v0.9.4', '0.9.3.5\n', 1),
+                               ('v1.0.0', '0.9.4\n', 1), ('v0.9.4.1', '0.9.4.1\n', 1)):
+        rc, out = ran(check, {'VERSION': tag}, version=version)
+        if rc != want:
+            fails.append('the version step gives %d for the tag %s on VERSION %r, not %d: %s'
+                         % (rc, tag, version.strip(), want, out.strip()))
     for f in fails:
         print('FAIL', f)
     print('cut-release: %d failure(s)' % len(fails))
