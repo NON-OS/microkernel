@@ -22,6 +22,7 @@ use super::boot_row_rule::{row_of, Asked, RowClass};
 use super::found::Found;
 use super::gpt::{Booted, Extent, Places};
 use super::identify::identify;
+use super::refusal::of_the_disk;
 use super::said::say;
 use super::seen::Seen;
 use super::seen_line::line;
@@ -33,10 +34,21 @@ pub(super) type At = (Places, Option<Extent>);
 /// still the instance that was asked; it is read only for a refused size.
 pub(super) fn row(b: Backend, boot: Option<&Booted>, serving: impl Fn() -> bool) -> RowClass<At> {
     let (found, seen) = identify(b, boot);
-    say(b, &line(b, &seen));
+    if of_the_disk(refused(&seen)) {
+        say(b, &line(b, &seen));
+    }
     let a = asked(found, seen);
     let serving = matches!(a, Asked::NoSize(_)) && serving();
     row_of(a, boot.is_some(), serving)
+}
+
+/// The refusal a disk answered with, where it gave one.
+fn refused(seen: &Seen) -> Option<super::BlockDeviceError> {
+    match *seen {
+        Seen::NoSize(e) | Seen::NoTable(_, e) => Some(e),
+        Seen::At { got: Err(e), .. } => Some(e),
+        _ => None,
+    }
 }
 
 fn asked(found: Found, seen: Seen) -> Asked<At> {
