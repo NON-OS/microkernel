@@ -53,19 +53,20 @@ pub fn of(packs: &[Loaded], n: &[u8]) -> Result<Vec<Part>, &'static str> {
 }
 
 /// Up to `max` bytes from the start of the whole, each piece read whole and
-/// checked; a whole read to its end is checked against its own digest too.
+/// checked; a whole read to its end is checked against its own digest too
+/// (piece_join.rs). Why it did not read is said on the log, with its size.
 pub fn read(packs: &mut [Loaded], parts: &[Part], max: u32) -> Result<Vec<u8>, &'static str> {
     let first = parts.first().ok_or("a file in pieces with none")?.piece;
-    let (whole, want) = (first.whole, first.whole.min(u64::from(max)));
-    let mut out = Vec::new();
-    for part in parts.iter().take_while(|p| p.piece.at < want) {
-        out.extend_from_slice(&page_read::whole(&mut packs[part.pack], &part.entry)?);
+    let ats: Vec<u64> = parts.iter().map(|p| p.piece.at).collect();
+    let read = |i: usize| page_read::whole(&mut packs[parts[i].pack], &parts[i].entry);
+    let joined = super::piece_join::join(&ats, first.whole, u64::from(max), &first.id, read);
+    if let Err(why) = joined {
+        let name = alloc::string::String::from_utf8_lossy(parts[0].entry.name);
+        let line =
+            alloc::format!("[LINUX] {name}: {} bytes in pieces did not read: {why}\n", first.whole);
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
-    if out.len() as u64 == whole && blake3::hash(&out).as_bytes()[..16] != first.id {
-        return Err("a file in pieces is not its digest");
-    }
-    out.truncate(want as usize);
-    Ok(out)
+    joined
 }
 
 /// Pages `pages` of the whole, each read from the piece that holds it.
