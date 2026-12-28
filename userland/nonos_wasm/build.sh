@@ -35,8 +35,7 @@ TAG="https://raw.githubusercontent.com/wasm3/wasm3/v0.5.0"
 DL="${WASM3_DIR:-$OUT/dl}"
 while read -r sum name; do
 	mkdir -p "$DL/$(dirname "$name")"
-	[ -f "$DL/$name" ] || { curl -fsSL --retry 5 --retry-delay 10 -o "$DL/$name.part" "$TAG/$name"; mv "$DL/$name.part" "$DL/$name"; }
-	echo "$sum  $DL/$name" | sha256sum -c --quiet -
+	bash "$ROOT/tools/nonos-source-fetch" "$DL/$name" "$sum" "$TAG/$name"
 done < "$HERE/sources.sha256"
 
 SRC="$OUT/src"

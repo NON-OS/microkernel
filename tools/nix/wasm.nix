@@ -14,7 +14,7 @@ in
 pkgs.stdenv.mkDerivation {
   name = "nonos-upstream-wasm";
   dontFixup = true;
-  src = src.paths [ "userland/nonos_musl" "userland/nonos_wasm" "tools/nonos-native-check" "tools/nonos_native_check" ];
+  src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_wasm" "tools/nonos-native-check" "tools/nonos_native_check" ];
   nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pkgs.perl pkgs.gnupatch ];
   dontConfigure = true;
   buildPhase = ''

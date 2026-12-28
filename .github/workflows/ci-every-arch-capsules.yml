@@ -38,6 +38,17 @@ jobs:
         # From the binary cache: make would otherwise build every program
         # from source in each shard that builds or rechecks either capsule.
         run: bash nonos-ci/lay-linux-userland.sh
+      - name: The pinned sources fetched before
+        # The last place tools/nonos_source_fetch asks, after the NONOS
+        # mirror and upstream: a host that is down then stops no build whose
+        # sources an earlier run fetched.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: target/src-cache
+          key: capsule-sources-${{ matrix.target }}-${{ matrix.shard }}-${{ github.run_id }}
+          restore-keys: |
+            capsule-sources-${{ matrix.target }}-${{ matrix.shard }}-
+            capsule-sources-
       - name: Build this shard's capsules
         run: bash nonos-ci/build-every-capsule.sh ${{ matrix.target }} ${{ matrix.shard }}/4
       - name: The excused capsules still do not build
@@ -46,3 +57,9 @@ jobs:
         # so every excuse is rechecked once and no shard carries them all.
         if: ${{ !cancelled() }}
         run: bash nonos-ci/build-every-capsule.sh ${{ matrix.target }} ${{ matrix.shard }}/4 --recheck
+      - name: Keep the pinned sources for the next run
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: target/src-cache
+          key: capsule-sources-${{ matrix.target }}-${{ matrix.shard }}-${{ github.run_id }}

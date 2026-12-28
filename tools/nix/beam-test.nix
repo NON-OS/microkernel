@@ -35,7 +35,7 @@ let
     export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a MUSL_TARBALL=${pkgs.musl.src}
     mkdir -p $TMPDIR/dl && ln -s ${erlangTarball} $TMPDIR/dl/${erlangName}.tar.gz
   '';
-  paths = [ "userland/nonos_musl" "userland/nonos_erlang" "userland/nonos_lua/test/host-musl.sh"
+  paths = [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_erlang" "userland/nonos_lua/test/host-musl.sh"
     "userland/nonos_ruby/suite/unpack.h" "tools/nonos_erlang" "tools/nonos_ruby" "tools/nonos_rust_musl"
     "tools/nonos-native-check" "tools/nonos_native_check" ];
   nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pkgs.perl

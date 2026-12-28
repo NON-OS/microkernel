@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# A pinned source file from the NONOS mirror, upstream or the source cache
+# (tools/nonos_source_fetch):
+#
+#   bash tools/nonos-source-fetch OUT SHA256 URL [URL...]
+#
+# A file already at OUT with the pinned sha256 is taken as it is, without
+# Python, as in a build that was handed its sources.
+set -euo pipefail
+[ "$#" -ge 3 ] || { echo "usage: nonos-source-fetch OUT SHA256 URL [URL...]" >&2; exit 2; }
+if [ -f "$1" ] && command -v sha256sum > /dev/null &&
+	echo "$2  $1" | sha256sum -c --quiet - > /dev/null 2>&1; then
+	exit 0
+fi
+TOOLS="$(cd "$(dirname "$0")" && pwd)"
+PYTHONPATH="$TOOLS${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m nonos_source_fetch "$@"

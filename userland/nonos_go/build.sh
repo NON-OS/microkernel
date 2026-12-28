@@ -42,9 +42,9 @@ step() { # LOG COMMAND...
 	fi
 }
 
+# From the mirror, the URL or the source cache (tools/nonos_source_fetch).
 fetch() { # URL FILE SHA256
-	[ -f "$2" ] || { curl -fsSL --retry 5 --retry-delay 10 -o "$2.part" "$1"; mv "$2.part" "$2"; }
-	echo "$3  $2" | sha256sum -c --quiet -
+	bash "$ROOT/tools/nonos-source-fetch" "$2" "$3" "$1"
 }
 
 if [ -z "${GOROOT_BOOTSTRAP:-}" ]; then

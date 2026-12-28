@@ -22,7 +22,7 @@ in
 assert lib.assertMsg (dart.release.version == "3.14.3") "dart-runtime: the pin is ${dart.release.version}, the build knows 3.14.3";
 pkgs.stdenv.mkDerivation {
   name = "nonos-upstream-dart-hello";
-  src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_dart" "tools/nonos_dart"
+  src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_libcxx" "userland/nonos_dart" "tools/nonos_dart"
     "tools/nix/dart-sources.json" "tools/nonos-native-check" "tools/nonos_native_check" ];
   nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pins.cmake pkgs.ninja pkgs.gn
     pkgs.gnumake pins.python pkgs.git pkgs.autoPatchelfHook ];

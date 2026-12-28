@@ -42,11 +42,8 @@ TAR_SUM=4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142
 DL="${LLVM_DL:-$OUT/dl}"
 TAR="$DL/llvm-project-$V.src.tar.xz"
 mkdir -p "$DL"
-[ -f "$TAR" ] || {
-	curl -fsSL --retry 5 --retry-delay 10 -o "$TAR.part" "https://github.com/llvm/llvm-project/releases/download/llvmorg-$V/llvm-project-$V.src.tar.xz"
-	mv "$TAR.part" "$TAR"
-}
-echo "$TAR_SUM  $TAR" | sha256sum -c --quiet -
+bash "$ROOT/tools/nonos-source-fetch" "$TAR" "$TAR_SUM" \
+	"https://github.com/llvm/llvm-project/releases/download/llvmorg-$V/llvm-project-$V.src.tar.xz"
 SRC="$OUT/src"
 rm -rf "$SRC"
 mkdir -p "$SRC"

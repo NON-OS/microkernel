@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import alpine, make, pins
+from . import alpine, make, pins, sources
 
 
 def checked(linux: Path, files: list) -> list:
@@ -74,6 +74,8 @@ def main(argv=None) -> int:
     ap.add_argument("--keep-alpine", action="store_true",
                     help="also keep every Alpine package the images are built from, under OUT/alpine")
     ap.add_argument("--alpine-mirror", help="Alpine's tree to build the images from, such as file://OUT/alpine")
+    ap.add_argument("--source-cache", type=Path,
+                    help="a source cache builds filled (NONOS_SRC_CACHE): its files go to OUT/sources")
     a = ap.parse_args(argv)
     linux = a.out / "linux"
     linux.mkdir(parents=True, exist_ok=True)
@@ -92,7 +94,13 @@ def main(argv=None) -> int:
     print(f"mirror-folder: {len(files) - len(bad)} of {len(files)} files hold their pins in {linux}")
     for name, why in gone:
         print(f"mirror-folder: alpine {name}: {why}")
-    return 1 if bad or gone else 0
+    rotten = []
+    if a.source_cache and not a.check:
+        held, rotten = sources.copied(a.source_cache, a.out)
+        for why in rotten:
+            print(f"mirror-folder: {why}")
+        print(f"mirror-folder: {held} pinned source files in {a.out / 'sources'}")
+    return 1 if bad or gone or rotten else 0
 
 
 def kept_alpine(a, images: list) -> list:

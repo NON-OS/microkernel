@@ -358,6 +358,8 @@ let
       "-m unittest discover -s tools/acpi_corpus -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_qwen_tier -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rust_musl -t tools -p 'test_*.py'"
+      # A pinned source from the mirror, upstream or the cache, and no build script fetching on its own.
+      "-m unittest discover -s tools/nonos_source_fetch -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_zig -t tools -p 'test_*.py'" "-m unittest discover -s tools/nonos_node -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_lua -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_perl -t tools -p 'test_*.py'"

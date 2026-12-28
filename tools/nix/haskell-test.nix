@@ -32,7 +32,7 @@ let
 in
 pkgs.stdenv.mkDerivation {
   name = "nonos-upstream-haskell-test";
-  src = src.paths [ "userland/nonos_musl" "userland/nonos_haskell" "userland/nonos_ruby/suite/unpack.h"
+  src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_musl" "userland/nonos_haskell" "userland/nonos_ruby/suite/unpack.h"
     "userland/nonos_perl/suite/place.h" "tools/nonos_haskell" "tools/nonos_ruby" "tools/nonos_rust_musl"
     "tools/nonos-native-check" "tools/nonos_native_check" ];
   nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake pins.python pkgs.xz ];
