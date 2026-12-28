@@ -1,6 +1,6 @@
 # nonos_node: Node.js for NONOS
 
-Node.js 26.15.0, the current LTS release, ported natively to NONOS: on the
+Node.js 26.15.1, the current LTS release, ported natively to NONOS: on the
 NONOS C library (`userland/nonos_musl`) and C++ runtime
 (`userland/nonos_libcxx`), never under the Linux personality. This page is
 for someone building or changing the port. It states what is built, what
@@ -17,8 +17,8 @@ yet. No part of the port has run on a booted NONOS.
 
 `tools/nonos_node/pins.py` pins two tarballs by sha256:
 
-- `node-v26.15.0.tar.xz` from nodejs.org, with the sha256 that
-  `nodejs.org/dist/v26.15.0/SHASUMS256.txt` gives. It carries `deps/uv`
+- `node-v26.15.1.tar.xz` from nodejs.org, with the sha256 that
+  `nodejs.org/dist/v26.15.1/SHASUMS256.txt` gives. It carries `deps/uv`
   (libuv 1.52.1), `deps/v8` (V8 14.6, build 202, patch 34) and every other dependency.
 - `libuv-v1.52.1.tar.gz` from dist.libuv.org, for the `test` directory,
   which the Node.js tarball leaves out. Its `include` directory is byte for

@@ -25,12 +25,12 @@ import collections
 
 Source = collections.namedtuple("Source", "name tarball url sha256")
 
-VERSION = "26.15.0"
+VERSION = "26.15.1"
 NODE = Source(
     f"node-v{VERSION}",
     f"node-v{VERSION}.tar.xz",
     f"https://nodejs.org/dist/v{VERSION}/node-v{VERSION}.tar.xz",
-    "b41e7fba2d7ecb25d3a6155bb6a4308023ac1df783e05ae078d3e24340235f4b",
+    "d8c56403ffefb6540335541eb03261a3bb107ada6f4f5798b39890f35556e1f7",
 )
 
 UV_VERSION = "1.52.1"

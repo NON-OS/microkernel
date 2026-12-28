@@ -46,7 +46,7 @@ Two QuickJS-ng releases are in the tree. `build.sh` pins 0.15.1 and its comment 
 
 ## Node.js
 
-Node.js 26.15.0: libuv and its test runner are built for NONOS, and `build-node.sh` holds the jitless V8 build, but no `node` has been built from it ([`README.md:13`](../../../userland/nonos_node/README.md#L13 "no node")). Commands: `userland/nonos_node/build-libuv.sh target/nonos_node`, then `build-node.sh target/nonos_node-build` after the C++ runtime. Part of O-R6, open.
+Node.js 26.15.1: libuv and its test runner are built for NONOS, and `build-node.sh` holds the jitless V8 build, but no `node` has been built from it ([`README.md:13`](../../../userland/nonos_node/README.md#L13 "no node")). Commands: `userland/nonos_node/build-libuv.sh target/nonos_node`, then `build-node.sh target/nonos_node-build` after the C++ runtime. Part of O-R6, open.
 
 ## Java and Kotlin
 
