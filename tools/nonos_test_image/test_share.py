@@ -2,12 +2,17 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The rows dealt over machines that walk at once (share.py), and the one
-share they walk (tools/nonos-drive-rows --share): each row in exactly one
-share, the kept disk whole, a heavy row alone, and rows of one boot kept
-together while the shares stay even."""
+table of their walks (tools/nonos-drive-rows --table): each row in exactly
+one share, the kept disk whole, a heavy row alone, rows of one boot kept
+together while the shares stay even, every row of the registry in the
+table and a row no share wrote said as not run."""
 
+import importlib.machinery
+import importlib.util
+import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,6 +30,14 @@ PRE = ("until:boot:600", "key:ret", "wait:30")
 def row(rid, body=("expect:x:60",), machine=(), pre=PRE, alone=False, kept=""):
     return Row(rid, f"{rid}.steps", tuple(machine), tuple(pre), tuple(body), judge=("line:x",), alone=alone,
                kept=kept)
+
+
+def tool():
+    path = str(ROOT / "tools/nonos-drive-rows")
+    loader = importlib.machinery.SourceFileLoader("drive_rows", path)
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader("drive_rows", loader))
+    loader.exec_module(mod)
+    return mod
 
 
 class Bound(unittest.TestCase):
@@ -107,7 +120,51 @@ class Deal(unittest.TestCase):
         self.assertEqual(sorted(seen), sorted(r.id for r in rows))
 
 
-class Command(unittest.TestCase):
+class Table(unittest.TestCase):
+    def test_every_row_once_with_a_row_no_share_wrote_not_run(self):
+        mod = tool()
+        rows = [row("a"), row("b"), row("c")]
+        with tempfile.TemporaryDirectory() as d:
+            one, two = Path(d) / "share-1", Path(d) / "share-2"
+            one.mkdir()
+            two.mkdir()
+            (one / "results.jsonl").write_text(json.dumps({"row": "a", "status": "pass", "judged": True,
+                                                           "group": "main", "boot": 1}) + "\n")
+            (two / "results.jsonl").write_text(json.dumps({"row": "b", "status": "fail", "judged": True,
+                                                           "reason": "its tests did not pass"}) + "\n")
+            records, ok = mod.merged(rows, {"x.steps": "never on a machine"}, [one, two, Path(d) / "share-3"])
+        self.assertFalse(ok)
+        self.assertEqual([(r["row"], r["status"]) for r in records],
+                         [("a", "pass"), ("b", "fail"), ("c", "not run"), ("x.steps", "skipped")])
+        self.assertEqual(records[0]["group"], "share-1/main")
+        self.assertIn("never on a machine", records[3]["reason"])
+        passed = {"row": "c", "status": "pass", "judged": True}
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "results.jsonl").write_text("\n".join(json.dumps(dict(passed, row=i)) for i in "abc"))
+            self.assertTrue(mod.merged(rows, {"x.steps": "why"}, [Path(d)])[1], "left-out files do not fail")
+            (Path(d) / "results.jsonl").write_text("\n".join(json.dumps(dict(passed, row=i, judged=False))
+                                                             for i in "abc"))
+            self.assertFalse(mod.merged(rows, {}, [Path(d)])[1], "a pass nothing judged is not a pass")
+
+    def test_the_shots_of_a_row_that_did_not_pass_are_kept_apart(self):
+        mod = tool()
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            boot = out / "main" / "boot-1"
+            (boot / "bad").mkdir(parents=True)
+            (boot / "good").mkdir()
+            (boot / "prelude.png").write_bytes(b"p")
+            (boot / "bad" / "end.png").write_bytes(b"b")
+            (boot / "good" / "end.png").write_bytes(b"g")
+            kept = out / "kept" / "kept-first"
+            kept.mkdir(parents=True)
+            (kept / "lock.png").write_bytes(b"k")
+            mod.failed_shots([{"row": "bad", "status": "fail", "group": "main", "boot": 1},
+                              {"row": "good", "status": "pass", "group": "main", "boot": 1},
+                              {"row": "first", "status": "error", "group": "kept", "boot": "kept-first"}], out)
+            got = sorted(str(p.relative_to(out / "failed")) for p in (out / "failed").rglob("*.png"))
+        self.assertEqual(got, ["bad/bad/end.png", "bad/prelude.png", "first/lock.png"])
+
     def test_the_command_plans_one_share_and_refuses_a_bad_one(self):
         r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--plan", "--share", "2/7"],
                            capture_output=True, text=True, timeout=60)
