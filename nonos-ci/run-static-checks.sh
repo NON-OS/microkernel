@@ -6134,6 +6134,38 @@ else
     note skip "the tools' suites and wallet_e2e: static-hygiene runs it in the flake, on this system"
 fi # NONOS_STATIC_IN_FLAKE
 
+# The suites outside tools/: those of each benchmark, the attack suite, the
+# boot matrix, the path locks and the landing test. They ran in no check,
+# so red ones went unseen; they run side by side, and so add about the time of
+# the longest (check_tool_suites holds that every test file runs in a lane).
+outside_dir="$(mktemp -d)"
+outside_pids=()
+outside_run() {
+    local name="$1"; shift
+    ( "$@" > "${outside_dir}/${name}.log" 2>&1; echo "$?" > "${outside_dir}/${name}.rc" ) &
+    outside_pids+=("$!")
+}
+for bench in agent-stacks anon-network app-start browser cap-cost city decoders desktop kernel-latency late-link no-card os-boot os-latency sel4 soak terminal-latency terminal-throughput terminal-vttest; do
+    outside_run "benchmarks-${bench}" python3 -m unittest discover -s "benchmarks/${bench}" -t "benchmarks/${bench}" -p 'test_*.py'
+done
+outside_run nonos-ci-attack_suite sh -c 'cd nonos-ci && python3 -m unittest discover -s attack_suite -t . -p "test_*.py"'
+outside_run scripts-bootmatrix sh -c 'cd scripts && python3 -m unittest discover -s bootmatrix -t . -p "test_*.py"'
+outside_run scripts-path_locks sh -c 'cd scripts && python3 -m unittest test_check_path_locks'
+outside_run nonos-ci-land_test bash nonos-ci/land_test.sh
+wait "${outside_pids[@]}"
+for rc in "${outside_dir}"/*.rc; do
+    name="$(basename "${rc}" .rc)"
+    if [ "$(cat "${rc}")" = 0 ]; then
+        note ok "${name}: its suite passes"
+    else
+        grep -E '^(FAIL|ERROR): |^[A-Za-z_.]*(Error|Exception)\b' "${outside_dir}/${name}.log" >&2 || true
+        tail -n 8 "${outside_dir}/${name}.log" >&2
+        fail_with "${name}: its suite fails"
+    fi
+done
+rm -rf "${outside_dir}"
+unset outside_dir outside_pids bench rc name
+
 # What a make target lacks: each rule of tools/nonos-need, every mix of the
 # facts it reads, and the mutant of each rule fails its suite
 # (tools/nonos_need/mutants.json).

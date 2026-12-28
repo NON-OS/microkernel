@@ -14,15 +14,32 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Every Python test under tools/ runs in a lane.
+"""Every test file of the tools of the repository runs in a lane.
 
-A lane here is a unittest command one of LANES runs: a discover
+A test file is a test_*.py, *_test.py, test_*.sh or *_test.sh under ROOTS
+(benchmarks, tools, scripts, nonos-ci, verification); the tests a benchmark
+task seals to grade the answer of an agent (tests/sealed, tests/visible) fail
+on the task as it starts, by design, so they are not its suites.
+A lane is a command one of LANES runs: a discover
 (`-m unittest discover -s DIR [-t TOP] [-p PATTERN]`) reaches each file under
 DIR, through packages only, whose name PATTERN matches (test*.py when none is
-given); a module run (`(cd tools && python3 -m unittest pkg.module)`) reaches
-that one file. A tools/**/test_*.py that no lane reaches fails, named: a suite
-that runs nowhere rots unseen, as the market catalogue's once did. It reads
-the lanes as text; it never runs a test.
+given); a module run (`(cd DIR && python3 -m unittest pkg.module)`) reaches
+that one file, as does a file a unittest, python3 or bash run names; a
+`cd DIR &&` before the command, or the working-directory of a workflow step,
+is where its names are read from. A test file that no lane reaches fails, named,
+unless NAMED lists it with why: a suite that runs nowhere rots unseen, as the
+suites of the market catalogue and the benchmarks did. A line of NAMED fails once its
+file is reached or gone, so the list only shrinks. It reads the lanes as text;
+it never runs a test.
+
+--changed BASE runs the suites a change since BASE can break, so the landing
+checks (nonos-ci/local-checks.sh) see one before main does: each suite whose
+folder names a changed walk of booted rows (*.steps) or globs for walks, and
+each suite of tools/ or nonos-ci/ with a changed input. Its inputs are its
+folder, every path of the tree a string of its Python names (a file, a folder
+below the top, a pattern where {name} and * stand for a part), each package of
+tools/ it imports and, in a folder that is no package, the module beside it
+that it imports.
 
 In the flake, static-tree runs run-static-checks.sh with NONOS_STATIC_IN_FLAKE
 set, which skips each block between FLAKE_BEGIN and FLAKE_END. There every
@@ -33,16 +50,33 @@ same system, so a suite taken out of both fails here, named.
 
 import argparse
 import fnmatch
+from concurrent.futures import ThreadPoolExecutor
+import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 LANES = ("tools/nix/checks.nix", "nonos-ci/run-static-checks.sh")
-DISCOVER = re.compile(r"-m unittest discover\s+-s\s+(\S+)((?:\s+-[tp]\s+\S+)*)")
+# Where else a check starts suites: the landing gate and the workflows.
+MORE_LANES = ("nonos-ci/local-checks.sh", ".github/workflows")
+ROOTS = ("benchmarks", "tools", "scripts", "nonos-ci", "verification")
+TEST_NAME = re.compile(r"^(test_[^/]*|[^/]*_test)\.(py|sh)$")
+# The tests a benchmark task holds for the answer an agent writes, not suites of the tree.
+GRADERS = re.compile(r"^benchmarks/.+/tests/(sealed|visible)/")
+SKIP_DIRS = {"__pycache__", "target", ".git", "node_modules", ".venv"}
+NAMED = "scripts/baselines/unstarted-tests.txt"
+PY = r"(?:(?:cd\s+([\w./-]+)\s*&&\s*)?python3?\s+(?:-[IBq]\s+)*)?"
+DISCOVER = re.compile(PY + r"-m unittest(?:\s+-[qv])?\s+discover\s+-s\s+(\S+)((?:\s+-[tp]\s+\S+)*)")
 OPTION = re.compile(r"-([tp])\s+(\S+)")
-# One run may name several modules; each is reached.
-MODULE = re.compile(r"cd tools && python3 -m unittest(?:\s+-q)?((?:\s+[\w.]+)+)")
+# One run may name several modules or files; each is reached.
+MODULE = re.compile(PY + r"-m unittest((?:\s+-[qv])?(?:\s+(?!discover\b)[\w./-]+)+)")
+# A test file a run names and starts as a program.
+PROGRAM_RUN = re.compile(r"(?:cd\s+([\w./-]+)\s*&&\s*)?(?:python3?|bash|sh)\s+(?:-[IBeux]+\s+)*([\w./-]+\.(?:py|sh))\b")
+# The working-directory of a workflow step, which the names of its run are read from.
+STEP = re.compile(r"\n\s*- (?=name:|uses:|run:|id:|if:)")
+WORKDIR = re.compile(r"^\s*working-directory:\s*(\S+)\s*$", re.M)
 # A shell loop over suites: its body once for each word, the variable put in.
 LOOP = re.compile(r"for (\w+) in ([^;\n]*); do\n(.*?)\n\s*done\b", re.S)
 # The blocks static-tree skips in the flake, and the checks that run them there.
@@ -59,23 +93,62 @@ def unrolled(text):
                                         for w in m.group(2).split()), text)
 
 
+def joined(cwd, path):
+    """`path` as the root names it, from the folder `cwd` a run starts in."""
+    parts = []
+    for p in (cwd.strip("'\"").rstrip("/") + "/" + path.strip("'\"")).split("/") if cwd else path.strip("'\"").split("/"):
+        if p in ("", "."):
+            continue
+        if p == ".." and parts:
+            parts.pop()
+        else:
+            parts.append(p)
+    return "/".join(parts)
+
+
+def workdirs(text):
+    """The text of a workflow with the working-directory of each step put before its
+    unittest and program runs, as a cd."""
+    out = []
+    for step in STEP.split(text):
+        at = WORKDIR.search(step)
+        if at and not re.search(r"\bcd\s", step):
+            step = re.sub(r"\bpython3 ", f"cd {at.group(1)} && python3 ", step)
+        out.append(step)
+    return "\n- ".join(out)
+
+
 def commands(text):
-    """(dir, pattern) for each discover and each module run, in tools/ terms."""
+    """(dir, pattern) for each discover, module and file run, named from the root."""
     text = unrolled(text.replace("\\\n", " "))
     out = []
     for m in DISCOVER.finditer(text):
-        opts = dict(OPTION.findall(m.group(2)))
-        out.append((m.group(1).strip("'\""), opts.get("p", "test*.py").strip("'\"")))
+        opts = dict(OPTION.findall(m.group(3)))
+        out.append((joined(m.group(1), m.group(2)), opts.get("p", "test*.py").strip("'\"")))
     for m in MODULE.finditer(text):
-        for name in m.group(1).split():
-            *pkg, mod = name.split(".")
-            out.append(("tools/" + "/".join(pkg), mod + ".py"))
+        cwd = m.group(1) or ""
+        for name in m.group(2).split():
+            if name.startswith("-"):
+                continue
+            if name.endswith(".py") or "/" in name:
+                path = joined(m.group(1), name)
+            else:
+                *pkg, mod = name.split(".")
+                path = joined(cwd, "/".join(pkg + [mod]) + ".py")
+            out.append(tuple(path.rsplit("/", 1)) if "/" in path else ("", path))
+    for m in PROGRAM_RUN.finditer(text):
+        path = joined(m.group(1), m.group(2))
+        if TEST_NAME.match(path.rsplit("/", 1)[-1]):
+            out.append(tuple(path.rsplit("/", 1)) if "/" in path else ("", path))
     return out
 
 
 def reached(root, start, pattern):
-    """The files a discover from `start` with `pattern` runs."""
+    """The files a discover from `start` with `pattern` runs, or the one file
+    a run names."""
     base = root / start
+    if not any(c in pattern for c in "*?[") and (base / pattern).is_file():
+        return {(base / pattern).relative_to(root).as_posix()}
     if not base.is_dir():
         return set()
     found, todo = set(), [base]
@@ -89,14 +162,42 @@ def reached(root, start, pattern):
     return found
 
 
-def unreached(root):
-    tests_ = tests(root)
-    ran = set()
-    for lane in LANES:
+def lane_text(root):
+    """The text of every lane: LANES, the gate and each workflow, its steps'
+    working-directories put in."""
+    out = []
+    for lane in LANES + MORE_LANES:
         at = root / lane
-        for start, pattern in commands(at.read_text() if at.is_file() else ""):
-            ran |= reached(root, start, pattern)
-    return sorted(tests_ - ran)
+        for f in sorted(at.glob("*.yml")) if at.is_dir() else [at] if at.is_file() else []:
+            text = f.read_text()
+            out.append(workdirs(text) if f.suffix == ".yml" else text)
+    return "\n".join(out)
+
+
+def named(root):
+    """{path: why} of NAMED, and the lines that do not parse."""
+    at, out, bad = root / NAMED, {}, []
+    for n, line in enumerate(at.read_text().splitlines() if at.is_file() else [], 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        path, _, why = line.partition(" ")
+        if not why.strip():
+            bad.append(f"{NAMED}:{n}: {path} names no reason")
+        out[path] = why.strip()
+    return out, bad
+
+
+def unreached(root):
+    """Each test file no lane reaches and NAMED does not hold, and each line
+    of NAMED that no longer needs to be there."""
+    ran = files(root, lane_text(root))
+    left = all_tests(root) - ran
+    held, out = named(root)
+    out += [f"{f} runs in no lane" for f in sorted(left - set(held))]
+    out += [f"{NAMED}: {f} is reached now, so its line goes" for f in sorted(set(held) & ran)]
+    out += [f"{NAMED}: {f} is no test file of the tree" for f in sorted(set(held) - all_tests(root) - ran)]
+    return out
 
 
 def files(root, lanes):
@@ -138,8 +239,233 @@ def owned(nix):
 
 
 def tests(root):
+    """The Python tests under tools/, which the flake view holds."""
     return {p.relative_to(root).as_posix() for p in (root / "tools").rglob("test_*.py")
             if "__pycache__" not in p.parts}
+
+
+def all_tests(root):
+    """Every test file under ROOTS, the graders of benchmark tasks left out."""
+    out = set()
+    for top in ROOTS:
+        for d, dirs, names in os.walk(root / top):
+            dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+            for n in names:
+                rel = (Path(d) / n).relative_to(root).as_posix()
+                if TEST_NAME.match(n) and not GRADERS.match(rel):
+                    out.add(rel)
+    return out
+
+
+# A Python file that reads walks: a walk named in a string, or a glob of them.
+WALK_NAME = re.compile(r"""["'][^"'\n]*?([\w.{}-]+\.steps)["']""")
+WALK_GLOB = re.compile(r"""\*\.steps\b""")
+
+
+def walk_readers(root):
+    """{folder: (walk names, globs walks)} of each folder holding test files
+    whose Python names a walk or globs for walks."""
+    out = {}
+    for f in sorted(all_tests(root)):
+        d = f.rsplit("/", 1)[0]
+        if d in out or not f.endswith(".py"):
+            continue
+        names, glob = set(), False
+        for py in (root / d).glob("*.py"):
+            text = py.read_text(errors="replace")
+            names |= set(WALK_NAME.findall(text))
+            glob = glob or bool(WALK_GLOB.search(text))
+        if names or glob:
+            out[d] = (names, glob)
+    return out
+
+
+def reads(entry, walk):
+    """Whether the (names, glob) of a folder reads `walk`: by its name, or by a
+    name made of a pattern ({scene}.steps), or by a glob."""
+    names, glob = entry
+    base = walk.rsplit("/", 1)[-1]
+    return glob or base in names or any("{" in n for n in names)
+
+
+def changed(root, base, *spec):
+    out = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD", "--", *spec], cwd=root,
+                         capture_output=True, text=True, check=True).stdout.split()
+    return sorted(out)
+
+
+def walk_suites(root, walks):
+    """The folders whose suites read any of `walks`."""
+    readers = walk_readers(root)
+    return sorted(d for d, e in readers.items() if any(reads(e, w) for w in walks))
+
+
+# What a suite of tools/ or nonos-ci/ reads, besides its folder: a path of the
+# tree a string of its Python names (a file, or a folder below the top), a
+# pattern of them ({name} and * stand for any part), and a package of tools/
+# it imports; in a folder that is no package, a module beside it that it imports.
+LITERAL = re.compile(r"""["']([\w.{}*/-]+)["']""")
+IMPORT = re.compile(r"^\s*(?:from|import)\s+(?:tools\.)?(\w+)", re.M)
+INPUT_ROOTS = ("tools", "nonos-ci")
+
+
+def inputs(root, folder, pys):
+    """(prefixes, patterns) of what the Python files `pys` of `folder` read."""
+    prefixes, patterns = {folder + "/"}, set()
+    seen, todo = set(), list(pys)
+    while todo:
+        py = todo.pop()
+        if py in seen:
+            continue
+        seen.add(py)
+        text = (root / py).read_text(errors="replace")
+        for lit in LITERAL.findall(text):
+            lit = lit.strip("/")
+            if "{" in lit or "*" in lit:
+                pat = re.sub(r"\{[^}]*\}", "*", lit)
+                head = pat.split("/", 1)[0]
+                if "/" in pat and "*" not in head and (root / head).is_dir():
+                    patterns.add(pat)
+            elif lit not in ("", ".", "..") and ".." not in lit.split("/"):
+                if (root / lit).is_file():
+                    prefixes.add(lit)
+                elif "/" in lit and (root / lit).is_dir():
+                    prefixes.add(lit + "/")
+        for name in IMPORT.findall(text):
+            if (root / "tools" / name / "__init__.py").is_file():
+                prefixes.add(f"tools/{name}/")
+            elif (root / folder / f"{name}.py").is_file():
+                todo.append(f"{folder}/{name}.py")
+    return prefixes, patterns
+
+
+def touches(entry, files):
+    prefixes, patterns = entry
+    return any(any(f == p or (p.endswith("/") and f.startswith(p)) for p in prefixes)
+               or any(fnmatch.fnmatch(f, x) for x in patterns) for f in files)
+
+
+def units(root):
+    """{(folder, file name or None): inputs} of the suites of INPUT_ROOTS: a
+    package folder as a whole, a test file of a plain folder, or of shell, alone."""
+    out, names = {}, named(root)[0]
+    for f in sorted(all_tests(root)):
+        if f.split("/", 1)[0] not in INPUT_ROOTS:
+            continue
+        d, name = f.rsplit("/", 1)
+        if name[:-3].endswith("mutants") or f in names:
+            continue
+        if name.endswith(".py") and (root / d / "__init__.py").is_file():
+            if (d, None) not in out:
+                pys = [p.relative_to(root).as_posix() for p in sorted((root / d).glob("*.py"))
+                       if not p.stem.endswith("mutants")]
+                out[(d, None)] = inputs(root, d, pys)
+        else:
+            out[(d, name)] = inputs(root, d, [f])
+    return out
+
+
+def changed_suites(root, files):
+    """The runs whose suites read a walk among `files`, or any of `files` as
+    an input: (folder, None) stands for the suites of the folder, (folder, name) for one file."""
+    walks = [f for f in files if f.endswith(".steps")]
+    picked = {(d, None) for d in walk_suites(root, walks)}
+    for unit, entry in units(root).items():
+        if unit not in picked and (unit[0], None) not in picked and touches(entry, files):
+            picked.add(unit)
+    return sorted(picked, key=lambda u: (u[0], u[1] or ""))
+
+
+def lane_runs(root):
+    """{test file: (how, cwd, top, name)}: how the first lane that reaches the
+    file starts it. A discover is "top", its module named from TOP (-t, else
+    -s) as discover imports it; a module run is "module", its name as given;
+    a program run is "program", the file run as the lane runs it."""
+    text = unrolled(lane_text(root).replace("\\\n", " "))
+    out = {}
+    for m in DISCOVER.finditer(text):
+        cwd, start_at = m.group(1) or "", m.group(2).strip("'\"")
+        opts = dict(OPTION.findall(m.group(3)))
+        top = joined(cwd, opts.get("t", start_at).strip("'\""))
+        for f in reached(root, joined(cwd, start_at), opts.get("p", "test*.py").strip("'\"")):
+            rel = Path(f).relative_to(top) if top else Path(f)
+            out.setdefault(f, ("top", cwd, top, ".".join(rel.with_suffix("").parts)))
+    for m in MODULE.finditer(text):
+        cwd = m.group(1) or ""
+        for name in m.group(2).split():
+            if name.startswith("-"):
+                continue
+            path = joined(cwd, name) if name.endswith(".py") or "/" in name else joined(cwd, name.replace(".", "/") + ".py")
+            out.setdefault(path, ("module", cwd, "", name))
+    for m in PROGRAM_RUN.finditer(text):
+        path = joined(m.group(1), m.group(2))
+        if TEST_NAME.match(path.rsplit("/", 1)[-1]):
+            out.setdefault(path, ("program", m.group(1) or "", "", m.group(2)))
+    return out
+
+
+def picked_files(root, picked):
+    """The test files of the picked suites, their mutants and NAMED left out."""
+    left, out = named(root)[0], []
+    for d, name in picked:
+        if name:
+            out.append(f"{d}/{name}")
+            continue
+        out += [p.relative_to(root).as_posix() for p in sorted((root / d).glob("test_*.py"))
+                if not p.stem.endswith("mutants") and p.relative_to(root).as_posix() not in left]
+    return out
+
+
+def run_changed(root, files, base):
+    """Run, as their lanes start them, the suites that read a walk or an
+    input among `files`; 1 when any fails alone too."""
+    how = lane_runs(root)
+    groups = {}
+    for f in picked_files(root, changed_suites(root, files)):
+        if f in how:
+            kind, cwd, top, name = how[f]
+            # One process for each file, so a failure names its file and the
+            # files of a slow folder run side by side.
+            key = (kind, cwd, top if kind == "top" else name if kind == "program" else "", f)
+            groups.setdefault(key, []).append(name)
+    print(f"tool-suites: {len(files)} file(s) changed since {base}; "
+          f"{sum(map(len, groups.values()))} suite file(s) read a walk or an input among them")
+    def run(key):
+        kind, cwd, extra, _ = key
+        names = groups[key]
+        if kind == "top":
+            argv = [sys.executable, "-c", "import sys, unittest; sys.path.insert(0, sys.argv.pop(1)); "
+                    "unittest.main(module=None, argv=['unittest', *sys.argv[1:]])", str((root / extra).resolve()), *names]
+        elif kind == "module":
+            argv = [sys.executable, "-m", "unittest", *names]
+        else:
+            argv = ["bash" if extra.endswith(".sh") else sys.executable, extra]
+        return key, subprocess.run(argv, cwd=root / cwd, capture_output=True, text=True, check=False)
+    def said(key):
+        return key[2] if key[0] == "program" else key[3]
+    again = []
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        for key, r in pool.map(run, sorted(groups)):
+            # A file its lane starts that holds no test case (unittest ends 5
+            # on it alone) is no failure: in its lane it runs beside others.
+            if r.returncode == 5 and "NO TESTS RAN" in r.stderr:
+                print(f"tool-suites: {said(key)}: holds no test case", flush=True)
+            elif r.returncode == 0:
+                print(f"tool-suites: {said(key)}: passes", flush=True)
+            else:
+                again.append(key)
+    # A suite with a timing bound can miss it while the others load the
+    # machine: one that fails side by side runs again alone, and fails
+    # only if it fails there too.
+    failed = []
+    for key in again:
+        _, r = run(key)
+        print(f"tool-suites: {said(key)}: {'passes alone' if r.returncode == 0 else 'fails'}", flush=True)
+        if r.returncode:
+            text = r.stdout + r.stderr
+            print("\n".join(re.findall(r"^(?:FAIL|ERROR): .*$", text, re.M)[:12] or text.splitlines()[-12:]))
+            failed.append(key)
+    return 1 if failed else 0
 
 
 def flake_problems(root, nix=None, sh=None):
@@ -178,6 +504,38 @@ def fixture(lanes, sh=""):
     return root
 
 
+def walk_self_test():
+    """A walk changed selects the folder that names it and the one that globs
+    for walks, and not the folder that reads none."""
+    root = Path(tempfile.mkdtemp())
+    for f, text in (("tools/a/test_a.py", "open('row.steps')"), ("tools/b/test_b.py", "glob('*.steps')"),
+                    ("tools/c/test_c.py", "pass"), ("benchmarks/d/test_d.py", "STEPS = 'other.steps'"),
+                    ("tools/e/test_e.py", "f'{name}.steps'")):
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        (root / f).write_text(text)
+    got = walk_suites(root, ["userland/x/row.steps"])
+    return got == ["tools/a", "tools/b", "tools/e"] and walk_suites(root, []) == [] and input_self_test()
+
+
+def input_self_test():
+    """A changed file selects the suite that names it, globs for it, imports
+    the package holding it or holds it, and not a suite that reads none."""
+    root = Path(tempfile.mkdtemp())
+    for f, text in (("Cargo.toml", ""), ("tools/pk/__init__.py", ""), ("tools/pk/core.py", ""),
+                    ("userland/app/x.rs", ""), ("tools/a/__init__.py", ""),
+                    ("tools/a/test_a.py", "ROOT / 'Cargo.toml'"), ("tools/b/__init__.py", ""),
+                    ("tools/b/test_b.py", "f'userland/{d}/x.rs'"), ("tools/c/__init__.py", ""),
+                    ("tools/c/test_c.py", "from tools.pk import core"), ("nonos-ci/plain.py", "'userland/app'"),
+                    ("nonos-ci/test_plain.py", "import plain"), ("nonos-ci/test_other.py", "pass"),
+                    ("tools/d/__init__.py", ""), ("tools/d/test_d.py", "pass")):
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        (root / f).write_text(text)
+    cases = [(["Cargo.toml"], [("tools/a", None)]), (["userland/app/x.rs"], [("nonos-ci", "test_plain.py"), ("tools/b", None)]),
+             (["tools/pk/core.py"], [("tools/c", None)]), (["tools/d/test_d.py"], [("tools/d", None)]),
+             (["docs/x.md"], [])]
+    return all(changed_suites(root, files) == want for files, want in cases)
+
+
 def self_test(find=unreached, say=True):
     """Each rule bites: an unlisted suite fails, a pattern that leaves a file
     out fails it, a package below a discover is reached, a module run reaches
@@ -192,7 +550,35 @@ def self_test(find=unreached, say=True):
         (every.replace("-s tools/c", "-s tools/nowhere"), ["tools/c/deep/test_z.py"]),
         (every.replace("d.test_w", "d.test_v"), ["tools/d/test_w.py"]),
     ]
-    bad = [lanes for lanes, want in cases if find(fixture(lanes)) != want]
+    cases += [
+        # A run from a cd, the working-directory of a workflow step and a file a
+        # program run names are reached; NAMED holds what no lane runs.
+        (every.replace("discover -s tools/c\n", "discover -s tools/c\n")
+         .replace("(cd tools && python3 -m unittest -q d.test_w)", "(cd tools/d && python3 -m unittest test_w)"), []),
+        (every.replace("(cd tools && python3 -m unittest -q d.test_w)", "python3 tools/d/test_w.py"), []),
+        (every.replace("(cd tools && python3 -m unittest -q d.test_w)", "python3 tools/d/other.py"), ["tools/d/test_w.py"]),
+    ]
+    bad = [lanes for lanes, want in cases if [m.split(" ")[0] for m in find(fixture(lanes))] != want]
+    root = fixture(every.replace("(cd tools && python3 -m unittest -q d.test_w)", ""))
+    (root / "scripts/baselines").mkdir(parents=True)
+    (root / NAMED).write_text("tools/d/test_w.py its runner reads it as data\n")
+    if find(root) != []:
+        bad.append("NAMED holds a file no lane runs")
+    (root / NAMED).write_text("tools/d/test_w.py its runner reads it as data\ntools/a/test_x.py stale\n")
+    if find(root) != [f"{NAMED}: tools/a/test_x.py is reached now, so its line goes"]:
+        bad.append("a line of NAMED for a reached file stays")
+    wf = fixture(every.replace("(cd tools && python3 -m unittest -q d.test_w)", ""))
+    (wf / ".github/workflows").mkdir(parents=True)
+    (wf / ".github/workflows/x.yml").write_text("jobs:\n  a:\n    steps:\n      - name: t\n"
+                                                  "        working-directory: tools/d\n        run: python3 -m unittest test_w\n")
+    if find(wf) != []:
+        bad.append("the working-directory of a workflow step is not read")
+    runs = lane_runs(fixture(every))
+    if (runs.get("tools/d/test_w.py"), runs.get("tools/c/deep/test_z.py")) != (
+            ("module", "tools", "", "d.test_w"), ("top", "", "tools/c", "deep.test_z")):
+        bad.append("a suite is not started as its lane starts it")
+    if not walk_self_test():
+        bad.append("--changed selects the wrong suites")
     for lanes in bad if say else ():
         print(f"tool-suites: self-test failed on lanes:\n{lanes}")
     return 1 if bad else 0
@@ -225,7 +611,7 @@ def flake_self_test(find=flake_problems, say=True, real=Path(".")):
     if (real / LANES[1]).is_file():
         nix, text = (real / LANES[0]).read_text(), (real / LANES[1]).read_text()
         first = next((d for b in blocks(text)[1] for d, _ in commands(b) if files(real, f"-m unittest discover -s {d}")), None)
-        gone = DISCOVER.sub(lambda m: "" if m.group(1).strip("'\"") == first else m.group(0), nix)
+        gone = DISCOVER.sub(lambda m: "" if joined(m.group(1), m.group(2)) == first else m.group(0), nix)
         named = [p for p in find(real, gone, text) if p.endswith("runs in no check of the flake")]
         if first is None or not named or not all(p.startswith(first + "/") for p in named):
             bad.append(("the tree, less " + str(first), ""))
@@ -247,6 +633,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=Path("."))
     ap.add_argument("--self-test", action="store_true", help="prove each rule bites, and its mutant is caught")
+    ap.add_argument("--changed", metavar="BASE", help="run the suites that read a walk or an input changed since BASE")
     args = ap.parse_args()
     if args.self_test:
         failed = self_test() or flake_self_test(real=args.root)
@@ -255,10 +642,12 @@ def main():
             failed = 1
         print(f"tool-suites: self-test {'failed' if failed else 'passed'}")
         return failed
+    if args.changed:
+        return run_changed(args.root, changed(args.root, args.changed), args.changed)
     left = unreached(args.root)
     for f in left:
-        print(f"tool-suites: {f} runs in no lane ({', '.join(LANES)})")
-    print(f"tool-suites: {len(left)} suite file(s) in no lane")
+        print(f"tool-suites: {f}")
+    print(f"tool-suites: {len(left)} problem(s) with suites no lane starts ({', '.join(LANES + MORE_LANES)})")
     flake = flake_problems(args.root)
     for p in flake:
         print(f"tool-suites: {p}")
