@@ -24,7 +24,7 @@ from nonos_config.goals import GOALS, choice_of
 from nonos_config.jobs import broken, mended
 from nonos_config.options import NAMES
 from nonos_config.verdict import refused
-from nonos_own_image import guards
+from nonos_own_image import HOST_ONLY, guards
 
 ROOT = Path(__file__).resolve().parents[2]
 CAT = catalogue.read(str(ROOT))
@@ -137,7 +137,7 @@ class Sweep(unittest.TestCase):
 
     def test_drawn_choices_and_the_features_a_guard_names(self):
         draw = random.Random(20261223)
-        named = sorted({name for code, _ in GUARDS for name in code.co_consts if isinstance(name, str)})
+        named = sorted({name for code, _ in GUARDS for name in code.co_consts if isinstance(name, str)} - set(HOST_ONLY))
         free, stopped = sorted(CAT.metas), 0
         for i in range(150):
             on = frozenset(draw.sample(free, draw.randrange(len(free)))) | frozenset(CAT.mandatory)
@@ -145,6 +145,11 @@ class Sweep(unittest.TestCase):
             self.holds(c, f"draw {i}")
             stopped += self.same(c.but(extra=tuple(draw.sample(named, 2))), f"draw {i} with two features by hand")
         self.assertGreater(stopped, 20, "the kernel refuses some, so the sweep sees both sides")
+
+    def test_the_menu_refuses_by_name_what_no_image_builds_with(self):
+        for feature, why in HOST_ONLY.items():
+            said = refused(str(ROOT), of_seed(CAT, "minimal").but(extra=(feature,)), CAT, SITES)
+            self.assertTrue(any(f"{feature} {why}" in line for line in said), (feature, said))
 
 
 if __name__ == "__main__":
