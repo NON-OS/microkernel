@@ -34,7 +34,8 @@ UNIT = ("[AMD-VI] IOMMU translation enabled, units=1 reserved=0\n"
         "[IOMMU] amd-vi present, enforcing=1, unconfined grants=0, identity devices=0\n")
 CAPS = "[IOMMU] capabilities aw=48 ir={} snoop=1 pages=0x0000000000001000 domains=256\n"
 OFF = "[AMD-VI] interrupt remapping off: IVRS names no I/O APIC, so message interrupts are refused\n"
-ANSWERED = "[driver_xhci] running\n[driver_xhci] noop ok\n"
+ANSWERED = ("[AMD-VI] confined to its capsule's domain\n"
+            "[driver_xhci] running\n[driver_xhci] noop ok\n")
 ON_BOOT = UNIT + CAPS.format(1) + ANSWERED
 OFF_BOOT = UNIT + OFF + CAPS.format(0) + ANSWERED
 
@@ -57,6 +58,15 @@ class Amd(unittest.TestCase):
         self.assertIn("interrupt remapping ir=1, expected ir=0", judge(NOIR, ON_BOOT, True))
         self.assertIn("interrupt remapping never said off", judge(NOIR, OFF_BOOT.replace(OFF, ""), True))
         self.assertIn("no [IOMMU] capabilities line", judge(AMD, UNIT + ANSWERED, True))
+
+    def test_a_confinement_line_under_amd_vi_names_amd_vi(self):
+        # The first run: every claim and release tagged as VT-d.
+        old = ON_BOOT.replace("[AMD-VI] confined", "[VT-D] confined")
+        bad = judge(AMD, old, True)
+        self.assertIn("a line under AMD-Vi names VT-d", bad)
+        self.assertIn("no claim was confined under the AMD-Vi tag", bad)
+        self.assertIn("a line under AMD-Vi names VT-d",
+                      judge(NOIR, OFF_BOOT + "[VT-D] released and denied\n", False))
 
     def test_the_cell_without_remapping_keeps_dma_remapped(self):
         paths = SimpleNamespace(qemu="qemu", esp={"up": "esp"}, ovmf="ovmf", extra="")

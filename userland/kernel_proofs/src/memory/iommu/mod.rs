@@ -18,6 +18,9 @@
 #[path = "../../../../../src/memory/iommu/error.rs"]
 mod error;
 pub use error::IommuError;
+#[path = "../../../../../src/memory/iommu/vendor.rs"]
+mod vendor;
+pub use vendor::IommuVendor;
 #[cfg(test)]
 #[path = "../../../../../src/memory/iommu/dev_unconfined.rs"]
 pub mod dev_unconfined;

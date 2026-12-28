@@ -40,6 +40,11 @@ CAPABILITIES = re.compile(r"\[IOMMU\] capabilities aw=\d+ ir=(\d)")
 # DMA through the unit. A unit that let DMA pass untranslated failed here in
 # every boot, though the census, taken on a clock, saw it only in some.
 DMA_ANSWERED = "[driver_xhci] noop ok"
+# A claim confined in its capsule domain, tagged with the unit that confines
+# it (src/hardware/broker/confine/say_rule.rs). Under AMD-Vi no line names
+# VT-d: the first run tagged every claim and release so.
+CONFINED = "[AMD-VI] confined to its capsule's domain"
+VTD_TAG = "[VT-D] "
 AMD_VI_NAMED = "[AMD-VI] IVRS present"
 AMD_VI_UP = "[AMD-VI] IOMMU translation enabled, units="
 # Every posture line carries the unconfined count beside enforcing=. The line
@@ -90,8 +95,12 @@ def judge_amd(cell, text, reached):
     bad = []
     if AMD_VI_UP not in text:
         bad.append("the kernel never put the AMD-Vi unit in service")
+    if VTD_TAG in text:
+        bad.append("a line under AMD-Vi names VT-d")
     if not reached:
         return bad
+    if CONFINED not in text:
+        bad.append("no claim was confined under the AMD-Vi tag")
     if DMA_ANSWERED not in text:
         bad.append("no device answered through the AMD-Vi unit: xHCI never completed a command")
     want = "0" if cell.iommu == "amd-iommu-noir" else "1"
