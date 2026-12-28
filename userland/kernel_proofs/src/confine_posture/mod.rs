@@ -31,6 +31,9 @@ pub mod no_iommu_rule;
 pub mod open;
 #[path = "../../../../src/hardware/broker/confine/posture.rs"]
 pub mod posture;
+#[path = "../../../../src/hardware/broker/confine/say_rule.rs"]
+pub mod say_rule;
+mod say_tests;
 #[path = "../../../../src/hardware/broker/confine/slots.rs"]
 pub mod slots;
 #[path = "../../../../src/hardware/broker/confine/unconfined_rule.rs"]

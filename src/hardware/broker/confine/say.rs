@@ -16,9 +16,10 @@
 
 //! The per-claim line the broker's confinement says: what a step did, with
 //! no pid, requester id or stream id, since the log leaves the machine
-//! in photos and bug reports.
+//! in photos and bug reports. Tagged with the unit that confines (say_rule.rs).
 
 pub(super) fn say(what: &[u8]) {
+    let tag = super::say_rule::tag(crate::memory::iommu::capabilities().vendor);
     let mut l = crate::sys::serial::Line::new();
-    l.str(b"[VT-D] ").str(what).end();
+    l.str(tag).str(what).end();
 }

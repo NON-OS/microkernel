@@ -1,0 +1,46 @@
+[
+ {
+  "name": "amd-tagged-vtd",
+  "file": "src/hardware/broker/confine/say_rule.rs",
+  "old": "        IommuVendor::AmdVi => b\"[AMD-VI] \",\n",
+  "new": "        IommuVendor::AmdVi => b\"[VT-D] \",\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- confine_posture::"
+  ]
+ },
+ {
+  "name": "fixed-tag",
+  "file": "src/hardware/broker/confine/say.rs",
+  "old": "    l.str(tag).str(what).end();\n",
+  "new": "    l.str(b\"[VT-D] \").str(what).end();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- confine_posture::"
+  ]
+ },
+ {
+  "name": "vtd-tag-unread",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    if VTD_TAG in text:\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd bootmatrix.test_stop"
+  ]
+ },
+ {
+  "name": "confined-unread",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    if CONFINED not in text:\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd bootmatrix.test_stop"
+  ]
+ }
+]

@@ -56,6 +56,7 @@ mod reserved_rule;
 pub(super) mod run_insert;
 pub(super) mod run_split;
 mod say;
+mod say_rule;
 mod shared;
 mod slots;
 mod streams;
