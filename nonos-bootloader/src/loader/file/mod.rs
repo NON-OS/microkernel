@@ -28,6 +28,8 @@ mod own_volume;
 mod pages;
 mod read;
 mod read_retry;
+mod reading;
+mod reading_line;
 mod shadow_read;
 mod store_copy;
 mod types;

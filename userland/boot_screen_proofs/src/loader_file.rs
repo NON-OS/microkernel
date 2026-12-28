@@ -18,3 +18,6 @@
 pub mod device_kind;
 
 pub use device_kind::BootDevice;
+
+#[path = "../../../nonos-bootloader/src/loader/file/reading_line.rs"]
+pub mod reading_line;

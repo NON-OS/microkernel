@@ -23,6 +23,7 @@ mod checks;
 mod deflate;
 mod dma;
 mod file_miss;
+mod file_reading;
 mod file_volumes;
 mod golden;
 mod live;

@@ -36,7 +36,7 @@ fn body<'a>(text: &'a str, name: &str) -> &'a str {
 #[test]
 fn the_search_says_no_miss() {
     let load = read("loader/file/load.rs");
-    let search = body(&load, "load_file_from_esp");
+    let search = body(&load, "find_and_read");
     assert!(search.contains("Err(FileLoadError::FileNotFound)"), "a miss is still FileNotFound");
     assert!(!search.contains("not found"), "the search said a miss:\n{search}");
 }

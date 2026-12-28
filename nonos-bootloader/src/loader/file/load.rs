@@ -24,6 +24,7 @@ use uefi::CStr16;
 use crate::log::logger::{log_error, log_info};
 
 use super::read::read_regular_file;
+use super::reading::reading;
 use super::types::{FileLoadError, FileResult};
 use super::volumes::first_root;
 
@@ -33,6 +34,10 @@ use super::volumes::first_root;
 /// the one that is not, the kernel, says its own miss (load_kernel_binary).
 pub fn load_file_from_esp(system_table: &SystemTable<Boot>, path: &CStr16) -> FileResult<Vec<u8>> {
     let bs = system_table.boot_services();
+    reading(bs, path, || find_and_read(bs, path))
+}
+
+fn find_and_read(bs: &BootServices, path: &CStr16) -> FileResult<Vec<u8>> {
     let found = first_root(bs, |root| root.open(path, FileMode::Read, FileAttribute::empty()).ok());
     let file_handle = match found {
         Ok(Some(file_handle)) => file_handle,
