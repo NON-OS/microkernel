@@ -36,6 +36,8 @@ mod focus_pass_tests;
 mod full_screen_tests;
 #[path = "geometry_tests.rs"]
 mod geometry_tests;
+#[path = "granted_tests.rs"]
+mod granted_tests;
 #[path = "hand_off_tests.rs"]
 mod hand_off_tests;
 #[path = "keys_notice_tests.rs"]

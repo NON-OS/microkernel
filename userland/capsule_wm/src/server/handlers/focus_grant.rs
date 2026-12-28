@@ -20,7 +20,7 @@
 //! an instance about to start. The shell is the process the registry names
 //! desktop_shell now, so a pid it held before a restart counts for nothing.
 
-use crate::focus::Target;
+use crate::focus::{granted_window, press_focus, Target};
 use crate::protocol::{Request, E_INVAL, E_NOENT, E_PERM};
 use crate::server::respond;
 use crate::state::Context;
@@ -77,6 +77,7 @@ pub fn handle(
         Ok((target, now)) if passed => {
             let holder = ctx.focus.current().and_then(|f| group_of(f.owner_pid));
             if ctx.grants.offer_passed(target, now, requester, holder) {
+                bring_forward(ctx, target);
                 0
             } else {
                 E_PERM
@@ -84,9 +85,26 @@ pub fn handle(
         }
         Ok((target, now)) => {
             ctx.grants.offer(target, now);
+            bring_forward(ctx, target);
             0
         }
         Err(e) => e,
     };
     let _ = respond::status(sender_pid, req, rc, tx);
+}
+
+/// A grant to a running process focuses and raises its top window here and
+/// now, as a press would (focus/granted.rs), so the keys never stay behind
+/// with the window it covers. One about to start opens focused on its own.
+fn bring_forward(ctx: &mut Context, target: Target) {
+    let Target::Running { group, .. } = target else { return };
+    let Some((pid, id)) = granted_window(&ctx.windows, |owner| group_of(owner) == Some(group))
+    else {
+        return;
+    };
+    if let Ok(p) = press_focus(&mut ctx.windows, &mut ctx.z, &mut ctx.focus, pid, id) {
+        if p.restacked() {
+            crate::server::tell_compositor::lift(ctx, pid, id);
+        }
+    }
 }
