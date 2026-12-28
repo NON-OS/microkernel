@@ -60,7 +60,9 @@ whole(Text, Otherwise) ->
 start(["resume"], Cases, Place) ->
     case erlang_test_place:is_done(Place) of
         true ->
-            erlang_test_records:record("SUMMARY already complete in this boot", []),
+            %% The summary the mark keeps, said again: the run that said it
+            %% may have ended past its share of the serial console.
+            erlang_test_records:record("~ts", [erlang_test_place:kept_summary(Place)]),
             {stop, 0};
         false ->
             erlang_test_place:resume(Place, Cases)
@@ -110,9 +112,10 @@ loop(Cases, I, From, Place, Batch, Limit) ->
 
 summary(Cases, Place) ->
     [P, F, C, T, S] = [erlang_test_place:counted(Place, K) || K <- [pass, fail, crash, timeout, skip]],
-    erlang_test_records:record("SUMMARY total ~b pass ~b fail ~b crash ~b timeout ~b skip ~b",
-                               [tuple_size(Cases), P, F, C, T, S]),
-    erlang_test_place:write_done(Place, tuple_size(Cases)),
+    Line = lists:flatten(io_lib:format("SUMMARY total ~b pass ~b fail ~b crash ~b timeout ~b skip ~b",
+                                       [tuple_size(Cases), P, F, C, T, S])),
+    erlang_test_records:record("~ts", [Line]),
+    erlang_test_place:write_done(Place, tuple_size(Cases), Line),
     case F + C + T of 0 -> 0; _ -> 1 end.
 
 now_s() ->

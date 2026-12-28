@@ -8,7 +8,8 @@
 # erlang-test keeps it (userland/nonos_erlang/suite/erlang_test_place.erl).
 # Every mark has the same width, so one write at the start of the file
 # replaces the last. A run that reached its summary leaves
-# ROOT/elixir-test.done.
+# ROOT/elixir-test.done, which keeps that SUMMARY line for a resume after
+# it to say again.
 defmodule ElixirTest.Place do
   alias ElixirTest.Records
 
@@ -82,12 +83,28 @@ defmodule ElixirTest.Place do
     end
   end
 
-  def write_done(%{done: done} = place, total) do
+  def write_done(%{done: done} = place, total, summary) do
     mark(place, total, "d")
 
-    case File.write(done, "") do
+    case File.write(done, summary <> "\n") do
       :ok -> :ok
       {:error, why} -> Records.record("DONE mark not written: #{inspect(why)}")
+    end
+  end
+
+  # The SUMMARY line the done mark keeps, or, for a mark that keeps none,
+  # that the run is complete.
+  def kept_summary(%{done: done}) do
+    kept =
+      case File.read(done) do
+        {:ok, text} -> text |> String.split("\n") |> hd()
+        {:error, _} -> ""
+      end
+
+    if String.starts_with?(kept, "SUMMARY total ") do
+      kept
+    else
+      "SUMMARY already complete in this boot"
     end
   end
 end

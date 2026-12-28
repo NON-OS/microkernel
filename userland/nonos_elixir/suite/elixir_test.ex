@@ -57,7 +57,9 @@ defmodule :elixir_test do
   # The first file and the place, or {:stop, status} when the run ends here.
   defp start(["resume"], files, place) do
     if Place.done?(place) do
-      Records.record("SUMMARY already complete in this boot")
+      # The summary the mark keeps, said again: the run that said it may
+      # have ended past its share of the serial console.
+      Records.record(Place.kept_summary(place))
       {:stop, 0}
     else
       Place.resume(place, files)
@@ -116,8 +118,9 @@ defmodule :elixir_test do
 
   defp summary(files, place) do
     [p, f, c, t, s] = for k <- [:pass, :fail, :crash, :timeout, :skip], do: Place.counted(place, k)
-    Records.record("SUMMARY total #{tuple_size(files)} pass #{p} fail #{f} crash #{c} timeout #{t} skip #{s}")
-    Place.write_done(place, tuple_size(files))
+    line = "SUMMARY total #{tuple_size(files)} pass #{p} fail #{f} crash #{c} timeout #{t} skip #{s}"
+    Records.record(line)
+    Place.write_done(place, tuple_size(files), line)
     if f + c + t == 0, do: 0, else: 1
   end
 

@@ -38,7 +38,11 @@ has "PASS cases.test.a_missing_network_is_a_skip_only_for_Io.net" two
 has "SUMMARY total 9 pass 4 fail 3 crash 1 timeout 0 skip 1" two
 [ -e /tmp/zig-std.done ] || fail "no done mark"
 "$WORK/cases" resume > "$WORK/three" 2>/dev/null
-has "SUMMARY already complete in this boot" three
+has "SUMMARY total 9 pass 4 fail 3 crash 1 timeout 0 skip 1" three
+# A mark that keeps no summary says that the run is complete.
+: > /tmp/zig-std.done
+"$WORK/cases" resume > "$WORK/three-empty" 2>/dev/null
+has "SUMMARY already complete in this boot" three-empty
 # A batch of 0 s stops after one test, at a test boundary, for the resume.
 rm -f /tmp/zig-std.at /tmp/zig-std.done
 ZIG_STD_BATCH=0 "$WORK/cases" 6 > "$WORK/four" 2>/dev/null || true
