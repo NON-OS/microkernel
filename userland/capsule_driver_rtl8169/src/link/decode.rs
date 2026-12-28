@@ -37,10 +37,13 @@ pub struct LinkState {
 }
 
 /// `raw` is PHYstatus as read: 16 bits on an 8125, 8 bits before it, where
-/// bit 10 is not part of the register.
+/// bit 10 is not part of the register. A card pulled out reads all ones,
+/// LinkStatus among them, at either width; no PHYstatus a card says has
+/// every speed bit at once, so all ones is down.
 pub fn decode(raw: u16, ver: MacVersion) -> LinkState {
-    let bits = if ver.is_8125() { raw } else { raw & 0xFF };
-    let up = bits & LINK_STATUS != 0;
+    let (bits, gone) =
+        if ver.is_8125() { (raw, raw == u16::MAX) } else { (raw & 0xFF, raw & 0xFF == 0xFF) };
+    let up = !gone && bits & LINK_STATUS != 0;
     let speed = if bits & SPEED_2500_FULL_8125 != 0 {
         2500
     } else if bits & SPEED_1000_FULL != 0 {

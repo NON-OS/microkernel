@@ -46,6 +46,17 @@ fn each_speed_bit_decodes_including_2500_on_the_8125() {
 }
 
 #[test]
+fn a_card_that_reads_all_ones_is_down_at_either_width() {
+    let (g, b) = (MacVersion(46), MacVersion(63));
+    let down = LinkState { up: false, speed: 0, full: false };
+    // The poll reads 8 bits before the 8125 and the watchdog 16.
+    assert_eq!(decode(0x00FF, g), down);
+    assert_eq!(decode(0xFFFF, g), down);
+    assert_eq!(decode(0xFFFF, b), down);
+    assert_eq!(decode(0x00FF, b), up(1000, true), "the low byte alone is no 8125 gone");
+}
+
+#[test]
 fn a_change_is_logged_once_and_a_steady_link_is_not_logged_again() {
     let bar = window();
     let mut mem = Memory::new();
