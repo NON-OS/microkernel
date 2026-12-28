@@ -17,11 +17,11 @@
 //! The line a finished bring-up leaves: the link as GET_LINK answers.
 
 use super::line::Line;
-use crate::constants::cmd::LINK_UP;
+use crate::constants::cmd::link_up;
 
 pub fn up(link: u32) {
     let mut line = Line::new(b"driver.vmxnet3: up, link ");
-    if link & LINK_UP == 0 {
+    if !link_up(link) {
         line.push(b"down");
     } else {
         line.push(b"up ");
