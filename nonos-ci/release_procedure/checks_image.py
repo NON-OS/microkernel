@@ -21,6 +21,8 @@ import glob
 import os
 import shutil
 
+import release_verify
+
 from .shell import run, tail
 from .step import BLOCKED, FAILED, PASSED, Result
 from .table import PAGES
@@ -47,7 +49,9 @@ def floor(ctx):
 
 def sums(ctx):
     """The sums the seal writes beside the image, checked as a user checks
-    the published image (tools/nonos_seal/sums.py)."""
+    the published image (tools/nonos_seal/sums.py), and for a release the
+    signature of the release key holder over them, checked as release_verify.py
+    and the install page check it. A development image is signed by no one."""
     where = os.path.dirname(os.path.abspath(ctx.opts.image))
     lines = []
     if os.path.basename(ctx.opts.image) not in SUMMED:
@@ -63,7 +67,12 @@ def sums(ctx):
         if code != 0:
             return Result(FAILED, [f"{tool} -c {name}: exit {code}"] + tail(out, 2))
         lines.append(f"{name}: {len(out.splitlines())} files OK")
-    return Result(PASSED, lines)
+    if getattr(ctx.opts, "dev_image", False):
+        return Result(PASSED, lines + ["development image: no release signature is asked of it"])
+    wrong = release_verify.signed(where, os.path.join(ctx.root, "nonos-ci", "release-allowed-signers"))
+    if wrong:
+        return Result(FAILED, wrong)
+    return Result(PASSED, lines + [f"{release_verify.IMAGE_SIG}: signed by a release key"])
 
 
 def sbom(ctx):
