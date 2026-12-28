@@ -20,6 +20,7 @@ python3 -m unittest discover -s tools/nonos_mirror_folder -t tools"""
 import hashlib
 import io
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -195,6 +196,21 @@ class Recipes(unittest.TestCase):
         self.assertIn("missing; made by tools/nonos-mirror-folder", text)
         self.assertIn("linux/stray.tar: no listing names it", text)
         self.assertIn("0 of 2 files hold their pins", text)
+
+    def test_a_relative_folder_builds_into_it_not_into_the_tree(self):
+        with tempfile.TemporaryDirectory() as d:
+            here = Path.cwd()
+            try:
+                os.chdir(d)
+                at = Path(d).resolve()
+                for extra, cache in (([], at / "folder/.cache"), (["--cache", "alpine"], at / "alpine")):
+                    with mock.patch.object(main, "made") as made, mock.patch.object(main, "checked", lambda *a: []), \
+                            mock.patch("sys.stdout", new_callable=io.StringIO):
+                        main.main(["--out", "folder", "--only", "telegram-desktop", *extra])
+                    linux, _, _, given = made.call_args.args[:4]
+                    self.assertEqual((linux, given), (at / "folder/linux", cache))
+            finally:
+                os.chdir(here)
 
     def test_check_says_to_keep_what_only_the_signed_index_lists(self):
         with tempfile.TemporaryDirectory() as d:

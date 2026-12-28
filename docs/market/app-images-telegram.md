@@ -36,3 +36,8 @@ and 56.3 MB at scale 2, which the larger home of its listing holds
 ([home_listings.rs](../../userland/capsule_linux/src/linux/app/home_listings.rs#L65 "TELEGRAM_IMAGE")).
 The catalogue listing `linux.telegram-desktop` installs 5.0.1-r6 from the
 release the catalogue reads, and keeps its own larger home.
+
+The test image carries this image on its stick, and its row
+`telegram-start` installs it from there by the market's install and opens it
+from the Marketplace, waiting on the name Telegram gives its window
+([telegram-start.steps](../../userland/capsule_linux/test/telegram-start.steps)).

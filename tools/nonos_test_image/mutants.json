@@ -68,8 +68,8 @@
  {
   "name": "no-drive",
   "file": "tools/nonos_test_image/rows.py",
-  "old": "\"--rust-drive\" in head, tuple(judge), alone, kept))",
-  "new": "False, tuple(judge), alone, kept))"
+  "old": "\"--rust-drive\" in head, tuple(judge), alone, kept,",
+  "new": "False, tuple(judge), alone, kept,"
  },
  {
   "name": "skip-without-why",
@@ -1060,5 +1060,23 @@
   "file": "tools/nonos-drive-rows",
   "old": " + (f\"\\n# The rows that did not pass\\n\\n{judge}\" if judge else \"\"))",
   "new": ")"
+ },
+ {
+  "name": "no-medium-images",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "    return tuple(sorted({w for m in MEDIUM_LINE.findall(head) for w in m.split()}))",
+  "new": "    return ()"
+ },
+ {
+  "name": "medium-name-unchecked",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        if bad:\n            raise RegistryError(f\"row {rid}: {steps} names {bad[0]!r} on its Medium line, which is no package name\")\n",
+  "new": ""
+ },
+ {
+  "name": "no-medium-bundle",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    if images(rows):\n        args += [\"--toolchain\", f\"linux={MEDIUM_TREE}\"]\n",
+  "new": ""
  }
 ]

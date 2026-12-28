@@ -83,6 +83,8 @@ pub mod wayland_focus_step;
 pub mod wayland_pinned;
 #[path = "../../capsule_linux/src/linux/wayland/region_cover.rs"]
 pub mod wayland_region_cover;
+#[path = "../../capsule_linux/src/linux/wayland/toplevel/title_line.rs"]
+pub mod wayland_title_line;
 #[path = "../../capsule_linux/src/linux/wayland/toplevel/size.rs"]
 pub mod wayland_toplevel_size;
 #[path = "../../capsule_linux/src/linux/wayland/xkb_mods.rs"]

@@ -124,6 +124,47 @@ jobs:
       # carries is here first, held to its pinned sha256.
       - name: The Qwen file the stick carries
         run: python3 tools/nonos-qwen-tier.py fetch qwen3-0.6b --dir target/models/files
+      # The app images rows install from the stick (a `# Medium:` line of
+      # their steps file), each built from Alpine to its pin once and kept:
+      # the folder holds only files that hold their pins, and
+      # tools/nonos-mirror-folder makes only what it lacks.
+      - name: Which app images the stick carries
+        id: medium
+        env:
+          SET: ${{ matrix.set }}
+        run: |
+          set -euo pipefail
+          cmd="$(python3 tools/nonos-test-image --set "$SET" --medium-command)"
+          echo "command=$cmd" >> "$GITHUB_OUTPUT"
+          # Keyed on the pinned entries of those images alone, so a pin moved
+          # for another image keeps them.
+          read -ra words <<< "$cmd"
+          entries=()
+          for i in "${!words[@]}"; do
+            if [ "${words[$i]}" = "--only" ]; then
+              entries+=("nonos-data/market/images/linux.nonos-image-${words[$((i + 1))]}.json")
+            fi
+          done
+          if [ "${#entries[@]}" -gt 0 ]; then
+            echo "key=test-medium-$(cat "${entries[@]}" | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore the app images the stick carries
+        if: steps.medium.outputs.command != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: target/mirror/linux
+          key: ${{ steps.medium.outputs.key }}
+      - name: Make the app images the stick lacks
+        if: steps.medium.outputs.command != ''
+        env:
+          SET: ${{ matrix.set }}
+        run: |
+          set -euo pipefail
+          began=$SECONDS
+          read -ra made < <(python3 tools/nonos-test-image --set "$SET" --medium-command)
+          nix develop --command python3 "${made[@]}"
+          rm -rf target/mirror/.cache
+          echo "app images for the stick ready in $(( (SECONDS - began) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
       - name: Build the test image (${{ matrix.set }} rows)
         env:
           SET: ${{ matrix.set }}

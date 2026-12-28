@@ -17,12 +17,22 @@
 //! window's frame takes whenever it is shown (window_front/), and shown in
 //! the title bar at once when that window is the one shown.
 
+use core::sync::atomic::{AtomicBool, Ordering};
+
 use crate::linux::guest::Guest;
 
 use super::super::present::frame::redraw::{title as retitle, trimmed};
 
+/// Whether this run has said that the program named a window.
+static SAID: AtomicBool = AtomicBool::new(false);
+
 pub fn title(guest: &mut Guest, toplevel: u32, title: &[u8]) {
     let title = trimmed(title);
+    if let Some(line) = super::title_line::line(title) {
+        if !SAID.swap(true, Ordering::Relaxed) {
+            crate::linux::start_say::routine(line);
+        }
+    }
     let scene = &mut guest.scene;
     let Some(s) = scene.surfaces.iter_mut().find(|s| s.toplevel == Some(toplevel)) else { return };
     s.title.clear();
