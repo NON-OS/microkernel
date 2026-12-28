@@ -312,7 +312,7 @@ class Walks(unittest.TestCase):
                                 "key:ret", "then:[INSTALL] screen 3: disks:120",
                                 "key:ret", "then:[INSTALL] screen 4: confirm:120"])
         self.assertFalse([s for s in steps[done:word] if s.startswith("wait:")], "no key waits on a clock")
-        held = steps.index("then:[INSTALL] keyboard: held:60")
+        held = steps.index("logged:[INSTALL] keyboard: held:60")
         self.assertLess(held, steps.index("key:ret", held), "no key before the keyboard is held")
 
     def test_the_first_installed_start_sets_the_passphrase_twice(self):

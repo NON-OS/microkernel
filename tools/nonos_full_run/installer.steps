@@ -6,8 +6,8 @@
 # Confirm and nowhere else; then the line the installer says when the disk
 # is written and read back.
 then:[INSTALL] screen 1: welcome:600
-then:[INSTALL] boot read: the image to write is in memory:60
-then:[INSTALL] keyboard: held:60
+logged:[INSTALL] boot read: the image to write is in memory:60
+logged:[INSTALL] keyboard: held:60
 shot:welcome
 key:ret
 then:[INSTALL] screen 2: proofs:60
@@ -17,7 +17,7 @@ then:[INSTALL] screen 3: disks:120
 shot:disks
 key:ret
 then:[INSTALL] screen 4: confirm:120
-then:[INSTALL] disk chosen: NVMe, :30
+logged:[INSTALL] disk chosen: NVMe, :30
 shot:confirm
 type:rget
 key:ret

@@ -35,9 +35,18 @@ class KeptInstall(unittest.TestCase):
                                 "key:ret", "then:[INSTALL] screen 3: disks:120",
                                 "key:ret", "then:[INSTALL] screen 4: confirm:120"])
         self.assertFalse([x for x in s[review:] if x.startswith("wait:")], "no key waits on a clock")
-        held = s.index("then:[INSTALL] keyboard: held:60")
+        held = s.index("logged:[INSTALL] keyboard: held:60")
         self.assertLess(held, s.index("key:ret", held), "no key before the keyboard is held")
         self.assertEqual(s[-1], "ends:[INSTALL] done: wrote |[INSTALL] failed after :3600")
+
+    def test_lines_said_at_one_moment_are_not_waited_for_in_turn(self):
+        """then: reads on from where the step before it began, so of lines
+        the installer says together the third is already behind it."""
+        for path in (KEPT, FULL):
+            s = [x for x in steps(path) if "[INSTALL]" in x or x.startswith(("key:", "type:"))]
+            for before, step in zip(s, s[1:]):
+                with self.subTest(file=path.name, step=step):
+                    self.assertFalse(before.startswith("then:") and step.startswith("then:"), step)
 
     def test_every_installer_line_waited_for_is_said(self):
         said = SAID.read_text()
