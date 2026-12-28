@@ -39,6 +39,7 @@ fn status_vectors_including_2500() {
     assert_eq!(decode(0x0040_0081), st(false, 2500, true));
     assert_eq!(decode(0x0040_0002), st(true, 10, false), "2500 bit alone, as Linux");
     assert_eq!(decode(0x0040_00C3), st(true, 2500, true), "1000 wins over 100");
+    assert!(!decode(STATUS_GONE).up, "a card pulled out reads all ones, LU among them: down");
 }
 
 #[test]

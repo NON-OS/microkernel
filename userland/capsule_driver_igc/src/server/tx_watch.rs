@@ -23,10 +23,10 @@
 
 use nonos_libc::Deadline;
 
-use crate::constants::ctrl::STATUS_LU;
 use crate::constants::regs::REG_STATUS;
 use crate::constants::timeouts::TX_HANG_MS;
 use crate::init::resume;
+use crate::link::decode;
 use crate::log::Line;
 use crate::setup::Driver;
 
@@ -38,7 +38,7 @@ pub fn check(driver: &mut Driver, advanced: bool) -> bool {
     // register read for it.
     // SAFETY: `driver.regs` carries a valid broker MmioMap base for BAR0 and
     // REG_STATUS is a 32-bit register inside it (igc_regs.h).
-    let link_up = || unsafe { driver.regs.r32(REG_STATUS) } & STATUS_LU != 0;
+    let link_up = || decode(unsafe { driver.regs.r32(REG_STATUS) }).up;
     if advanced || !in_flight || !link_up() {
         driver.tx_watch = Deadline::after_ms(TX_HANG_MS);
         return false;

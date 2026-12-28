@@ -28,6 +28,9 @@ pub const CTRL_RST: u32 = 1 << 26;
 
 pub const STATUS_FD: u32 = 1 << 0;
 pub const STATUS_LU: u32 = 1 << 1;
+/// What every register of a card no longer on the bus reads: a read the
+/// PCIe link has nowhere to send completes as all ones.
+pub const STATUS_GONE: u32 = u32::MAX;
 pub const STATUS_SPEED_100: u32 = 1 << 6;
 pub const STATUS_SPEED_1000: u32 = 1 << 7;
 pub const STATUS_GIO_MASTER_ENABLE: u32 = 1 << 19;

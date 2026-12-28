@@ -17,10 +17,11 @@
 //! STATUS decoded the way igc_check_for_copper_link reads link up (LU) and
 //! igc_get_speed_and_duplex_copper reads speed and duplex. The I225/I226
 //! sets SPEED_1000 at both 1 and 2.5 Gb/s and tells them apart with
-//! SPEED_2500; SPEED_2500 without SPEED_1000 is read as Linux reads it.
+//! SPEED_2500; SPEED_2500 without SPEED_1000 is read as Linux reads it. A
+//! card pulled out reads all ones, LU among them, and is down.
 
 use crate::constants::ctrl::{
-    STATUS_FD, STATUS_LU, STATUS_SPEED_100, STATUS_SPEED_1000, STATUS_SPEED_2500,
+    STATUS_FD, STATUS_GONE, STATUS_LU, STATUS_SPEED_100, STATUS_SPEED_1000, STATUS_SPEED_2500,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -42,7 +43,8 @@ pub fn decode(status: u32) -> LinkState {
     } else {
         10
     };
-    LinkState { up: status & STATUS_LU != 0, mbps, full: status & STATUS_FD != 0 }
+    let up = status != STATUS_GONE && status & STATUS_LU != 0;
+    LinkState { up, mbps, full: status & STATUS_FD != 0 }
 }
 
 /// Whether `now` is worth a line after `before`. Speed and duplex bits mean

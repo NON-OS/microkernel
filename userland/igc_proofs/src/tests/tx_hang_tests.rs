@@ -26,7 +26,7 @@ use nonos_libc::{entropy, said, Deadline};
 use super::bus_master_tests::claimed;
 use super::memory::{Memory, RX_RING_PHYS};
 use super::model::Live;
-use crate::constants::ctrl::STATUS_LU;
+use crate::constants::ctrl::{STATUS_GONE, STATUS_LU};
 use crate::constants::regs::*;
 use crate::init::finish;
 use crate::server::tx_watch::check;
@@ -59,6 +59,15 @@ fn a_transmitter_stalled_with_the_link_up_is_reset_and_its_rings_restarted() {
     assert_eq!(rdbal, RX_RING_PHYS as u32);
     assert_ne!(rxdctl & txdctl & (1 << 25), 0, "both queues back on");
     assert_eq!(said().last().unwrap(), "igc: tx hang, reset: done\n");
+}
+
+#[test]
+fn a_full_ring_on_a_card_gone_is_no_hang_to_reset() {
+    let _turn = entropy(true);
+    let (_part, resets, mut d, _mem) = stalled(STATUS_GONE);
+    let done = resets.load(SeqCst);
+    assert!(!check(&mut d, false), "a card that reads all ones is down, not hung");
+    assert_eq!(resets.load(SeqCst), done, "nothing reset");
 }
 
 #[test]
