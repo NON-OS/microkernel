@@ -49,7 +49,8 @@ IMAGES = {
              "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/rustc"],
     "clang23": ["--release", "v3.25", "--with", "lld23", "--with", "musl-dev", "--with", "binutils",
                 "--with", "gcc", "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/llvm23/bin/clang++"],
-    "telegram-desktop": ["--mask", "WAYLAND FILES_HOME NET_ANON", "--program", "/usr/bin/telegram-desktop"],
+    "telegram-desktop": ["--release", "v3.23", "--mask", "WAYLAND FILES_HOME NET_ANON",
+                         "--program", "/usr/bin/Telegram"],
 }
 def release_of(package: str) -> str:
     """The Alpine release `package`'s image is built from."""

@@ -9,5 +9,6 @@ market index, so `index.json` and `index.bin` are never edited by hand.
 ## Parts
 
 - [When the pin catches a change, the build, the size, large files, publishing](app-images-build.md)
-- [LibreOffice 7.6.7.2-r0, re-pinned twice on 2026-11-05](app-images-libreoffice.md)
+- [LibreOffice 25.8.7.3-r5 from Alpine v3.25, and the re-pins of 7.6.7.2-r0](app-images-libreoffice.md)
+- [Telegram Desktop 6.3.4-r0 from Alpine v3.23](app-images-telegram.md)
 - [Toolchains](app-images-toolchains.md)
