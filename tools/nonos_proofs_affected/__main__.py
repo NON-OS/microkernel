@@ -88,6 +88,13 @@ def run(root, crates, fresh=True):
     failed = "".join(f"; FAIL {r.name}" for r in results if not r.ok)
     print(f"proofs: {passed} of {len(crates)} crates pass "
           f"in {time.monotonic() - start:.0f} s{failed}")
+    # Each failing test with its panic lines, last, beside the FAIL: a log
+    # that keeps only its end still says which test failed and why.
+    for r in results:
+        for test, lines in r.why:
+            print(f"proofs: FAIL {r.name} {test}")
+            for line in lines:
+                print(f"proofs:   {line}")
     return 0 if passed == len(crates) and len(results) == len(pending) else 1
 
 

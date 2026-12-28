@@ -1,46 +1,296 @@
 [
- {"name": "build-jobs-ignored", "file": "tools/nonos_proofs_affected/pool.py", "old": "cmd = command(root, crate, tpm) + [\"-j\", str(jobs), \"--config\", runner()]", "new": "cmd = command(root, crate, tpm) + [\"-j\", \"1\", \"--config\", runner()]"},
- {"name": "a-failure-does-not-stop-the-crate", "file": "tools/nonos_proofs_affected/pool.py", "old": "        if p.returncode != 0:\n            return p.returncode, cpu, peak\n", "new": "        if p.returncode != 0:\n            pass\n"},
- {"name": "failure-shows-a-tail", "file": "tools/nonos_proofs_affected/pool.py", "old": "say(log.read_text(errors=\"replace\").rstrip(\"\\n\"))", "new": "say(\"\\n\".join(log.read_text(errors=\"replace\").splitlines()[-15:]))"},
- {"name": "jobs-unbounded", "file": "tools/nonos_proofs_affected/pool.py", "old": "return self.n < self.jobs and self.held + need <= self.memory", "new": "return self.held + need <= self.memory"},
- {"name": "memory-unbounded", "file": "tools/nonos_proofs_affected/pool.py", "old": "return self.n < self.jobs and self.held + need <= self.memory", "new": "return self.n < self.jobs"},
- {"name": "alone-shares", "file": "tools/nonos_proofs_affected/pool.py", "old": "        if alone or self.alone:\n            return False\n", "new": ""},
- {"name": "tpm-shares", "file": "tools/nonos_proofs_affected/pool.py", "old": "alone = as_lane(crate, root).dir in tpm or h.get(\"cpu\", 0.0) >= HEAVY", "new": "alone = h.get(\"cpu\", 0.0) >= HEAVY"},
- {"name": "heavy-shares", "file": "tools/nonos_proofs_affected/pool.py", "old": "alone = as_lane(crate, root).dir in tpm or h.get(\"cpu\", 0.0) >= HEAVY", "new": "alone = as_lane(crate, root).dir in tpm"},
- {"name": "shared-threads-unbounded", "file": "tools/nonos_proofs_affected/pool.py", "old": "test(runs, f, jobs if alone else 1, live)", "new": "test(runs, f, jobs, live)"},
- {"name": "alone-threads-one", "file": "tools/nonos_proofs_affected/pool.py", "old": "test(runs, f, jobs if alone else 1, live)", "new": "test(runs, f, 1, live)"},
- {"name": "broken-build-tested", "file": "tools/nonos_proofs_affected/pool.py", "old": "            if rc != 0:\n                finish(Result(name, False, took, 0.0, 0.0, 0), log)\n                continue\n", "new": ""},
- {"name": "killed-passes", "file": "tools/nonos_proofs_affected/pool.py", "old": "p.returncode = os.waitstatus_to_exitcode(status)", "new": "p.returncode = max(os.waitstatus_to_exitcode(status), 0)"},
- {"name": "error-passes", "file": "tools/nonos_proofs_affected/pool.py", "old": "t, rc, cpu, peak = time.monotonic(), 1, 0.0, 0", "new": "t, rc, cpu, peak = time.monotonic(), 0, 0.0, 0"},
- {"name": "emptied-while-running", "file": "tools/nonos_proofs_affected/pool.py", "old": "                        open_work.wait_for(lambda: count[0] == 0)\n", "new": "                        pass\n"},
- {"name": "new-crates-last", "file": "tools/nonos_proofs_affected/pool.py", "old": "return (h is not None, -(h or {}).get(\"cpu\", 0.0), as_lane(c, root).name)", "new": "return (h is None, -(h or {}).get(\"cpu\", 0.0), as_lane(c, root).name)"},
- {"name": "doctest-deferred", "file": "tools/nonos_proofs_affected/record.py", "old": "if out and target and exe.startswith(os.path.realpath(target) + os.sep):", "new": "if out:"},
- {"name": "record-keeps-its-list", "file": "tools/nonos_proofs_affected/record.py", "old": "env = {k: v for k, v in os.environ.items() if k != LIST}", "new": "env = dict(os.environ)"},
- {"name": "cgroup-cpu-ignored", "file": "tools/nonos_proofs_affected/budget.py", "old": "n = min(n, max(1, math.ceil(int(quota[0]) / int(quota[1]))))", "new": "n = n"},
- {"name": "cgroup-memory-ignored", "file": "tools/nonos_proofs_affected/budget.py", "old": "free = room if free is None else min(free, room)", "new": "free = room if free is None else free"},
- {"name": "build-share-ignored", "file": "tools/nonos_proofs_affected/budget.py", "old": "return jobs, max(free - BUILD_PER_JOB * jobs, 0)", "new": "return jobs, free"},
- {"name": "jobs-not-settable", "file": "tools/nonos_proofs_affected/budget.py", "old": "jobs = int(env.get(\"NONOS_PROOFS_JOBS\") or 0) or cores()", "new": "jobs = cores()"},
- {"name": "state-inside-checkout", "file": "tools/nonos_proofs_affected/state.py", "old": "return None if d == root or d.is_relative_to(root) else d", "new": "return d"},
- {"name": "state-shared-by-hosts", "file": "tools/nonos_proofs_affected/state.py", "old": "key = f\"{socket.gethostname()}\\0{os.getuid()}\\0{root}\"", "new": "key = f\"{os.getuid()}\\0{root}\""},
- {"name": "state-shared-by-users", "file": "tools/nonos_proofs_affected/state.py", "old": "key = f\"{socket.gethostname()}\\0{os.getuid()}\\0{root}\"", "new": "key = f\"{socket.gethostname()}\\0{root}\""},
- {"name": "failed-crate-kept", "file": "tools/nonos_proofs_affected/__main__.py", "old": "        if r.ok and keys.get(r.name):", "new": "        if keys.get(r.name):"},
- {"name": "held-crate-run", "file": "tools/nonos_proofs_affected/__main__.py", "old": "        if at:\n            print(f\"proofs: same", "new": "        if False:\n            print(f\"proofs: same"},
- {"name": "held-crate-uncounted", "file": "tools/nonos_proofs_affected/__main__.py", "old": "    passed = sum(r.ok for r in results) + len(crates) - len(pending)", "new": "    passed = sum(r.ok for r in results)"},
- {"name": "lanes-of-the-file-ignored", "file": "tools/nonos_proofs_affected/discover.py", "old": "    for key, args in table.items():", "new": "    for key, args in {}.items():"},
- {"name": "reach-proof-crates-only", "file": "tools/nonos_proofs_affected/affected.py", "old": "    for lane in discover.lanes(root):", "new": "    for lane in (discover.as_lane(d, root) for d in discover.crates(root)):"},
- {"name": "lane-arguments-dropped", "file": "tools/nonos_proofs_affected/pool.py", "old": "test = [\"cargo\", \"test\", \"--quiet\", \"--locked\", *lane.args]", "new": "test = [\"cargo\", \"test\", \"--quiet\", \"--locked\"]"},
- {"name": "tpm-lane-not-known", "file": "tools/nonos_proofs_affected/pool.py", "old": "    if lane.dir in tpm and not all(", "new": "    if crate in tpm and not all("},
- {"name": "feature-lane-shares-the-pass", "file": "tools/nonos_proofs_affected/passed.py", "old": "self.host + [name, lane.name, \" \".join(lane.args)] + [", "new": "self.host + [name] + ["},
- {"name": "a-warning-passes", "file": "tools/nonos_proofs_affected/pool.py", "old": "                    if rc == 0 and warned and as_lane(crate, root).dir.name not in loose:", "new": "                    if False:"},
- {"name": "the-summary-is-a-warning", "file": "tools/nonos_proofs_affected/pool.py", "old": "        if m.get(\"level\") == \"warning\" and m.get(\"spans\"):", "new": "        if m.get(\"level\") == \"warning\":"},
- {"name": "unlinted-crate-held", "file": "tools/nonos_proofs_affected/pool.py", "old": "warned and as_lane(crate, root).dir.name not in loose:", "new": "warned:"},
- {"name": "messages-not-asked-as-json", "file": "tools/nonos_proofs_affected/pool.py", "old": "    cmd.append(\"--message-format=json\")\n", "new": ""},
- {"name": "a-message-not-shown", "file": "tools/nonos_proofs_affected/pool.py", "old": "        log.write(m.get(\"rendered\") or \"\")\n", "new": ""},
- {"name": "lint-lists-unread", "file": "tools/nonos_proofs_affected/pool.py", "old": "    for name in (\"lintNone\", \"lintLib\"):", "new": "    for name in ():"},
- {"name": "mounts-not-followed", "file": "tools/nonos_proofs_affected/inputs.py", "old": "        todo += _mounts(p)\n", "new": ""},
- {"name": "path-dependencies-mounted", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    dirs, files, todo = set(), set(), list(_mounts(crate))", "new": "    dirs, files, todo = set(), set(), list(_mounts(crate)) + _path_deps(crate)"},
- {"name": "run-time-reads-unread", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    for p in _read_at_run(crate, root)[1]:\n        if p in walked(crate, root) and p.name in kept:", "new": "    for p in ():\n        if p in walked(crate, root) and p.name in kept:"},
- {"name": "walkers-unread", "file": "tools/nonos_proofs_affected/inputs.py", "old": "        if p in walked(crate, root) and p.name in kept:\n            continue\n", "new": ""},
- {"name": "joined-names-unread", "file": "tools/nonos_proofs_affected/inputs.py", "old": "    for anchor in anchors:\n", "new": "    for anchor in ():\n"},
- {"name": "a-stale-walker-kept", "file": "tools/nonos_proofs_affected/inputs.py", "old": "        if not walks:\n", "new": "        if False:\n"}
+ {
+  "name": "build-jobs-ignored",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "cmd = command(root, crate, tpm) + [\"-j\", str(jobs), \"--config\", runner()]",
+  "new": "cmd = command(root, crate, tpm) + [\"-j\", \"1\", \"--config\", runner()]"
+ },
+ {
+  "name": "a-failure-does-not-stop-the-crate",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "        if p.returncode != 0:\n            return p.returncode, cpu, peak\n",
+  "new": "        if p.returncode != 0:\n            pass\n"
+ },
+ {
+  "name": "failure-shows-a-tail",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "say(log.read_text(errors=\"replace\").rstrip(\"\\n\"))",
+  "new": "say(\"\\n\".join(log.read_text(errors=\"replace\").splitlines()[-15:]))"
+ },
+ {
+  "name": "jobs-unbounded",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "return self.n < self.jobs and self.held + need <= self.memory",
+  "new": "return self.held + need <= self.memory"
+ },
+ {
+  "name": "memory-unbounded",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "return self.n < self.jobs and self.held + need <= self.memory",
+  "new": "return self.n < self.jobs"
+ },
+ {
+  "name": "alone-shares",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "        if alone or self.alone:\n            return False\n",
+  "new": ""
+ },
+ {
+  "name": "tpm-shares",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "wide = lane in tpm or h.get(\"cpu\", 0.0) >= HEAVY",
+  "new": "wide = h.get(\"cpu\", 0.0) >= HEAVY"
+ },
+ {
+  "name": "heavy-shares",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "wide = lane in tpm or h.get(\"cpu\", 0.0) >= HEAVY",
+  "new": "wide = lane in tpm"
+ },
+ {
+  "name": "shared-threads-unbounded",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "threads = jobs if wide else 1",
+  "new": "threads = jobs"
+ },
+ {
+  "name": "alone-threads-one",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "threads = jobs if wide else 1",
+  "new": "threads = 1"
+ },
+ {
+  "name": "timed-shares",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "alone = wide or clocked[lane]",
+  "new": "alone = wide"
+ },
+ {
+  "name": "timed-model-clock",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "        if \"Instant::now()\" not in text:\n            continue\n",
+  "new": "        if False:\n            continue\n"
+ },
+ {
+  "name": "timed-lower-bound",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "UNDER = re.compile(r\"[^<]<=?[^<=]\")",
+  "new": "UNDER = re.compile(r\"[<>]=?\")"
+ },
+ {
+  "name": "failing-tests-dropped",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "why = () if rc == 0 else tuple(failures(log.read_text(errors=\"replace\")))",
+  "new": "why = ()"
+ },
+ {
+  "name": "panic-lines-unprinted",
+  "file": "tools/nonos_proofs_affected/__main__.py",
+  "old": "            for line in lines:\n                print(f\"proofs:   {line}\")\n",
+  "new": "            pass\n"
+ },
+ {
+  "name": "broken-build-tested",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "            if rc != 0:\n                finish(Result(name, False, took, 0.0, 0.0, 0), log)\n                continue\n",
+  "new": ""
+ },
+ {
+  "name": "killed-passes",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "p.returncode = os.waitstatus_to_exitcode(status)",
+  "new": "p.returncode = max(os.waitstatus_to_exitcode(status), 0)"
+ },
+ {
+  "name": "error-passes",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "t, rc, cpu, peak = time.monotonic(), 1, 0.0, 0",
+  "new": "t, rc, cpu, peak = time.monotonic(), 0, 0.0, 0"
+ },
+ {
+  "name": "emptied-while-running",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "                        open_work.wait_for(lambda: count[0] == 0)\n",
+  "new": "                        pass\n"
+ },
+ {
+  "name": "new-crates-last",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "return (h is not None, -(h or {}).get(\"cpu\", 0.0), as_lane(c, root).name)",
+  "new": "return (h is None, -(h or {}).get(\"cpu\", 0.0), as_lane(c, root).name)"
+ },
+ {
+  "name": "doctest-deferred",
+  "file": "tools/nonos_proofs_affected/record.py",
+  "old": "if out and target and exe.startswith(os.path.realpath(target) + os.sep):",
+  "new": "if out:"
+ },
+ {
+  "name": "record-keeps-its-list",
+  "file": "tools/nonos_proofs_affected/record.py",
+  "old": "env = {k: v for k, v in os.environ.items() if k != LIST}",
+  "new": "env = dict(os.environ)"
+ },
+ {
+  "name": "cgroup-cpu-ignored",
+  "file": "tools/nonos_proofs_affected/budget.py",
+  "old": "n = min(n, max(1, math.ceil(int(quota[0]) / int(quota[1]))))",
+  "new": "n = n"
+ },
+ {
+  "name": "cgroup-memory-ignored",
+  "file": "tools/nonos_proofs_affected/budget.py",
+  "old": "free = room if free is None else min(free, room)",
+  "new": "free = room if free is None else free"
+ },
+ {
+  "name": "build-share-ignored",
+  "file": "tools/nonos_proofs_affected/budget.py",
+  "old": "return jobs, max(free - BUILD_PER_JOB * jobs, 0)",
+  "new": "return jobs, free"
+ },
+ {
+  "name": "jobs-not-settable",
+  "file": "tools/nonos_proofs_affected/budget.py",
+  "old": "jobs = int(env.get(\"NONOS_PROOFS_JOBS\") or 0) or cores()",
+  "new": "jobs = cores()"
+ },
+ {
+  "name": "state-inside-checkout",
+  "file": "tools/nonos_proofs_affected/state.py",
+  "old": "return None if d == root or d.is_relative_to(root) else d",
+  "new": "return d"
+ },
+ {
+  "name": "state-shared-by-hosts",
+  "file": "tools/nonos_proofs_affected/state.py",
+  "old": "key = f\"{socket.gethostname()}\\0{os.getuid()}\\0{root}\"",
+  "new": "key = f\"{os.getuid()}\\0{root}\""
+ },
+ {
+  "name": "state-shared-by-users",
+  "file": "tools/nonos_proofs_affected/state.py",
+  "old": "key = f\"{socket.gethostname()}\\0{os.getuid()}\\0{root}\"",
+  "new": "key = f\"{socket.gethostname()}\\0{root}\""
+ },
+ {
+  "name": "failed-crate-kept",
+  "file": "tools/nonos_proofs_affected/__main__.py",
+  "old": "        if r.ok and keys.get(r.name):",
+  "new": "        if keys.get(r.name):"
+ },
+ {
+  "name": "held-crate-run",
+  "file": "tools/nonos_proofs_affected/__main__.py",
+  "old": "        if at:\n            print(f\"proofs: same",
+  "new": "        if False:\n            print(f\"proofs: same"
+ },
+ {
+  "name": "held-crate-uncounted",
+  "file": "tools/nonos_proofs_affected/__main__.py",
+  "old": "    passed = sum(r.ok for r in results) + len(crates) - len(pending)",
+  "new": "    passed = sum(r.ok for r in results)"
+ },
+ {
+  "name": "lanes-of-the-file-ignored",
+  "file": "tools/nonos_proofs_affected/discover.py",
+  "old": "    for key, args in table.items():",
+  "new": "    for key, args in {}.items():"
+ },
+ {
+  "name": "reach-proof-crates-only",
+  "file": "tools/nonos_proofs_affected/affected.py",
+  "old": "    for lane in discover.lanes(root):",
+  "new": "    for lane in (discover.as_lane(d, root) for d in discover.crates(root)):"
+ },
+ {
+  "name": "lane-arguments-dropped",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "test = [\"cargo\", \"test\", \"--quiet\", \"--locked\", *lane.args]",
+  "new": "test = [\"cargo\", \"test\", \"--quiet\", \"--locked\"]"
+ },
+ {
+  "name": "tpm-lane-not-known",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "    if lane.dir in tpm and not all(",
+  "new": "    if crate in tpm and not all("
+ },
+ {
+  "name": "feature-lane-shares-the-pass",
+  "file": "tools/nonos_proofs_affected/passed.py",
+  "old": "self.host + [name, lane.name, \" \".join(lane.args)] + [",
+  "new": "self.host + [name] + ["
+ },
+ {
+  "name": "a-warning-passes",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "                    if rc == 0 and warned and as_lane(crate, root).dir.name not in loose:",
+  "new": "                    if False:"
+ },
+ {
+  "name": "the-summary-is-a-warning",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "        if m.get(\"level\") == \"warning\" and m.get(\"spans\"):",
+  "new": "        if m.get(\"level\") == \"warning\":"
+ },
+ {
+  "name": "unlinted-crate-held",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "warned and as_lane(crate, root).dir.name not in loose:",
+  "new": "warned:"
+ },
+ {
+  "name": "messages-not-asked-as-json",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "    cmd.append(\"--message-format=json\")\n",
+  "new": ""
+ },
+ {
+  "name": "a-message-not-shown",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "        log.write(m.get(\"rendered\") or \"\")\n",
+  "new": ""
+ },
+ {
+  "name": "lint-lists-unread",
+  "file": "tools/nonos_proofs_affected/pool.py",
+  "old": "    for name in (\"lintNone\", \"lintLib\"):",
+  "new": "    for name in ():"
+ },
+ {
+  "name": "mounts-not-followed",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "        todo += _mounts(p)\n",
+  "new": ""
+ },
+ {
+  "name": "path-dependencies-mounted",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "    dirs, files, todo = set(), set(), list(_mounts(crate))",
+  "new": "    dirs, files, todo = set(), set(), list(_mounts(crate)) + _path_deps(crate)"
+ },
+ {
+  "name": "run-time-reads-unread",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "    for p in _read_at_run(crate, root)[1]:\n        if p in walked(crate, root) and p.name in kept:",
+  "new": "    for p in ():\n        if p in walked(crate, root) and p.name in kept:"
+ },
+ {
+  "name": "walkers-unread",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "        if p in walked(crate, root) and p.name in kept:\n            continue\n",
+  "new": ""
+ },
+ {
+  "name": "joined-names-unread",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "    for anchor in anchors:\n",
+  "new": "    for anchor in ():\n"
+ },
+ {
+  "name": "a-stale-walker-kept",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "        if not walks:\n",
+  "new": "        if False:\n"
+ }
 ]
