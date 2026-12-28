@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the Go toolchain with the NONOS port (GOOS=nonos, GOARCH=amd64 and arm64):
-# the go1.27.4 release source with the patches in patches/ applied, built
+# the go1.27.5 release source with the patches in patches/ applied, built
 # by an existing Go toolchain on the build machine. The result is an
 # ordinary Go installation for the build machine that also targets NONOS:
 #
@@ -14,7 +14,7 @@
 # arch names the machines to build the standard library and the native check
 # for: x86_64, aarch64, or both, which is the default.
 # GOROOT_BOOTSTRAP names the build machine Go, go1.24.6 or later; without
-# it the go on PATH is used. GO_SRC_TARBALL names the go1.27.4 source
+# it the go on PATH is used. GO_SRC_TARBALL names the go1.27.5 source
 # tarball instead of fetching it (the Nix build gives both).
 # Output: $OUT/go, the toolchain, and $OUT/go/VERSION naming the release.
 set -euo pipefail
@@ -28,9 +28,9 @@ for a in "${ARCHES[@]}"; do
 	case "$a" in x86_64|aarch64) ;; *) echo "build.sh: no port for $a (x86_64, aarch64)" >&2; exit 2 ;; esac
 done
 
-# go1.27.4, the sha256 of the source tarball as go.dev/dl publishes it.
-GO=go1.27.4
-GO_SHA=73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099
+# go1.27.5, the sha256 of the source tarball as go.dev/dl publishes it.
+GO=go1.27.5
+GO_SHA=72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779
 
 # Runs a step with its output in LOG, and on failure shows the end of it.
 step() { # LOG COMMAND...

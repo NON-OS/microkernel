@@ -1,6 +1,6 @@
 # Go
 
-This page is for a developer who writes Go for NONOS. The port is Go 1.27.4 with patches that add `GOOS=nonos` for `amd64` and `arm64` (`userland/nonos_go`). The result is an ordinary Go installation on the build machine that also targets NONOS. Status: built. [Row O-R4](../../release/0.9.4/os-apps.md#runtimes-and-compilers) records a partial booted run of `go test std`, 3 of 22 batches, with failures; it is not a pass.
+This page is for a developer who writes Go for NONOS. The port is Go 1.27.5 with patches that add `GOOS=nonos` for `amd64` and `arm64` (`userland/nonos_go`). The result is an ordinary Go installation on the build machine that also targets NONOS. Status: built. [Row O-R4](../../release/0.9.4/os-apps.md#runtimes-and-compilers) records a partial booted run of `go test std`, 3 of 22 batches, with failures; it is not a pass.
 
 ## Build the toolchain
 

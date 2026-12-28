@@ -56,7 +56,7 @@ A `std` crate builds with `toolchain/nonos-pack.sh <crate-dir>`, which applies t
 
 ## Go
 
-Go 1.27.4 with `GOOS=nonos` on amd64 and arm64; the build gives a Go installation for the build machine that also targets NONOS ([`README.md:8`](../../../userland/nonos_go/README.md#L8 "GOOS=nonos")):
+Go 1.27.5 with `GOOS=nonos` on amd64 and arm64; the build gives a Go installation for the build machine that also targets NONOS ([`README.md:8`](../../../userland/nonos_go/README.md#L8 "GOOS=nonos")):
 
 ```sh
 userland/nonos_go/build.sh target/nonos_go

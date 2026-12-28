@@ -308,16 +308,16 @@ let
   };
   ripgrepCrate = pkgs.fetchurl ripgrepPin;
 
-  # The Go toolchain with the NONOS port (userland/nonos_go): the go1.27.4
+  # The Go toolchain with the NONOS port (userland/nonos_go): the go1.27.5
   # release source, its sha256 as go.dev/dl publishes it, with the port
   # patches, bootstrapped by nixpkgs' Go 1.26. It builds programs for
   # GOOS=nonos GOARCH=amd64 as static PIE capsules.
   goSrcTarball = pkgs.fetchurl {
-    url = "https://go.dev/dl/go1.27.4.src.tar.gz";
-    sha256 = "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099";
+    url = "https://go.dev/dl/go1.27.5.src.tar.gz";
+    sha256 = "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779";
   };
   goNonos = pkgs.stdenvNoCC.mkDerivation {
-    name = "nonos-go-1.27.4";
+    name = "nonos-go-1.27.5";
     src = src.paths [ "tools/nonos-source-fetch" "tools/nonos_source_fetch" "userland/nonos_go" "tools/nonos-native-check" "tools/nonos_native_check" ];
     nativeBuildInputs = [ pkgs.go_1_26 pkgs.gnupatch pkgs.gawk pins.llvm.llvm ];
     dontConfigure = true;

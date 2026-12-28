@@ -1,7 +1,7 @@
 # go-std: the tests of the Go standard library, one program a batch
 
 `go test std` on a booted NONOS, native: the tests of each package of the
-standard library of the pinned Go (1.27.4, `userland/nonos_go`) that needs
+standard library of the pinned Go (1.27.5, `userland/nonos_go`) that needs
 no network and no process spawn, compiled ahead on the build machine for
 `GOOS=nonos` and linked, a batch of packages at a time, into one program,
 `go-std`, carried by the development capsule `userland/capsule_go_std`.
