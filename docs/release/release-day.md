@@ -91,6 +91,13 @@ Each step names the seal code that runs it; the dry run checks what that code ne
     get their first trust set from this seal; a capsule with no publisher keys yet gets them from
     `capsule-sign keygen --alg ed25519|mldsa65 --out .keys/<prefix>_publisher_<alg>`, its `.pub`
     moved to `nonos-data/trust/keys`, as `nonos-ci/scratch-trust-bootstrap.sh` does.
+    Every enrolled program whose built bytes or capabilities its committed manifest no longer
+    binds is signed anew only when named: the seal lists them all and stops, and the release
+    signer reads that list and seals again with `NONOS_SEAL_RESIGN=<the digest it prints>`
+    ([`stale.py`](../../tools/nonos_seal/stale.py "refuse_unacknowledged")); a list that
+    changes changes the digest. `python3 -m tools.nonos_seal.stale --enrolled --capsules "$(nix
+    build .#capsules --no-link --print-out-paths)" --sign <host-tools>/bin/capsule-sign` prints
+    the same list before the seal.
 11. **The boot aggregate root signed for release.** Every release profile builds its kernel with
     `nonos-boot-aggregate`. The seal writes the bytes to sign under `aggregate-root/` beside its
     work directory and stops until the two signatures are there; the release signer makes them with
