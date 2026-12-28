@@ -139,6 +139,8 @@ pub use proc_output::{sys_proc_error, sys_proc_output};
 pub use proc_stdin::{sys_proc_input, sys_stdin_read};
 pub use process::{sys_args, sys_exit, sys_set_tls, sys_thread_name, sys_thread_spawn, sys_yield};
 pub use procstat::sys_proc_stat;
+/// A program ended: its unsaid serial share count is said (serial_share.rs).
+pub(crate) use serial_share::ended as serial_share_ended;
 pub use time::{
     sys_clock_page, sys_time_adjust, sys_time_millis, sys_time_monotonic, sys_time_rtc,
 };

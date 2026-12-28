@@ -1,0 +1,112 @@
+[
+ {
+  "name": "serial-share-orphan-not-kept",
+  "file": "src/syscall/microkernel/serial_share/quota.rs",
+  "old": "self.orphan = Some(gone);",
+  "new": "let _ = gone;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-orphan-said-twice",
+  "file": "src/syscall/microkernel/serial_share/quota.rs",
+  "old": "self.orphan.take()",
+  "new": "self.orphan",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-orphan-of-empty-slot",
+  "file": "src/syscall/microkernel/serial_share/quota.rs",
+  "old": ".filter(|s| s.held > 0)",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-orphan-wrong-name",
+  "file": "src/syscall/microkernel/serial_share/quota.rs",
+  "old": ".map(|s| (s.group, s.held));",
+  "new": ".map(|s| (group, s.held));",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-end-keeps-slot",
+  "file": "src/syscall/microkernel/serial_share/quota.rs",
+  "old": "self.slots[at].take().map_or(0, |s| s.held)",
+  "new": "self.slots[at].map_or(0, |s| s.held)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-end-says-nothing-held",
+  "file": "src/syscall/microkernel/serial_share/quota.rs",
+  "old": "(held > 0).then_some(held)",
+  "new": "Some(held)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-echo-drops-orphan",
+  "file": "src/syscall/microkernel/serial_share.rs",
+  "old": "        said(was, held, b\", its slot given to another\");\n",
+  "new": "        let _ = (was, held);\n",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-ended-reads-orphan",
+  "file": "src/syscall/microkernel/serial_share.rs",
+  "old": "QUOTA.lock().ended(group)",
+  "new": "QUOTA.lock().orphaned().map(|(_, h)| h)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-exit-not-said",
+  "file": "src/process/exit/devices.rs",
+  "old": "    crate::syscall::microkernel::serial_share_ended(pid);\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ },
+ {
+  "name": "serial-share-exit-said-per-thread",
+  "file": "src/process/exit/devices.rs",
+  "old": "    if !last_of_group(pid) {\n        return true;\n    }\n    // What the group lost past its serial share and no window said.\n    crate::syscall::microkernel::serial_share_ended(pid);\n",
+  "new": "    crate::syscall::microkernel::serial_share_ended(pid);\n    if !last_of_group(pid) {\n        return true;\n    }\n    // What the group lost past its serial share and no window said.\n",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "serial_share"
+ }
+]

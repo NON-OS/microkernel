@@ -19,7 +19,9 @@
 //! window, its own, so that a program writing without end can not wrap the
 //! log tail (sys/serial/tail.rs) over the lines of the others. What goes
 //! past the share is not echoed, and counted; when its next window opens
-//! the count is said once, before the write that opens it.
+//! the count is said once, before the write that opens it. A count no next
+//! window says is said when its slot goes to another program, and when its
+//! program ends (`ended`), once, naming that program.
 //!
 //! Held to its bounds by kernel_proofs (serial_share_tests.rs) and the
 //! serial_share fuzz target.
@@ -54,11 +56,27 @@ pub enum Echo {
 
 pub struct Quota {
     slots: [Option<Slot>; SLOTS],
+    /// The count of the program whose slot the last write took, to be said.
+    orphan: Option<(u32, u64)>,
 }
 
 impl Quota {
     pub const fn new() -> Self {
-        Quota { slots: [None; SLOTS] }
+        Quota { slots: [None; SLOTS], orphan: None }
+    }
+
+    /// The program whose slot the last `admit` gave to another, and the
+    /// bytes it lost past its share that no window of its own said; once.
+    pub(super) fn orphaned(&mut self) -> Option<(u32, u64)> {
+        self.orphan.take()
+    }
+
+    /// The program `group` ended: its slot goes, and the bytes it lost past
+    /// its share that no window said are returned, once.
+    pub(super) fn ended(&mut self, group: u32) -> Option<u64> {
+        let at = self.slots.iter().position(|s| s.is_some_and(|s| s.group == group))?;
+        let held = self.slots[at].take().map_or(0, |s| s.held);
+        (held > 0).then_some(held)
     }
 
     /// Whether `len` bytes the program `group` writes at `now_ms` are
@@ -70,10 +88,17 @@ impl Quota {
         let window = now_ms / WINDOW_MS;
         let own = self.slots.iter().position(|s| s.is_some_and(|s| s.group == group));
         let free = || self.slots.iter().position(|s| s.is_none_or(|s| s.window < window));
-        let (at, mut slot) = match own
-            .map(|i| (i, self.slots[i]))
-            .or_else(|| free().map(|i| (i, Some(Slot { group, window, sent: 0, held: 0 }))))
-        {
+        let taken = || {
+            free().map(|i| {
+                let gone = self.slots[i].filter(|s| s.held > 0).map(|s| (s.group, s.held));
+                (i, gone, Some(Slot { group, window, sent: 0, held: 0 }))
+            })
+        };
+        let picked = own.map(|i| (i, None, self.slots[i])).or_else(taken);
+        if let Some((_, Some(gone), _)) = picked {
+            self.orphan = Some(gone);
+        }
+        let (at, mut slot) = match picked.map(|(i, _, s)| (i, s)) {
             Some((i, Some(slot))) => (i, slot),
             _ => match self.slots[SLOTS - 1] {
                 Some(shared) => (SLOTS - 1, shared),
