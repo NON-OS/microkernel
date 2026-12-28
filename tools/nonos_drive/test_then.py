@@ -24,6 +24,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SETUP_STARTS = tuple(f"{verb}:[SETUP-WIZARD] capsule spawned:1800" for verb in ("until", "then"))
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
@@ -164,7 +165,9 @@ class Then(unittest.TestCase):
                 # the machine boots while it waits.
                 Path(self.serial).write_text("")
                 step.BEGAN.clear()
-                first = ss.index("until:[SETUP-WIZARD] capsule spawned:1800")
+                # A walk with waits ahead of it reads the line from where
+                # the last of them began.
+                first = next(i for i, s in enumerate(ss) if s in SETUP_STARTS)
                 self.assertTrue(step.run(None, "wait:0", self.dir, self.serial))
                 m = Machine(self.serial)
                 step.until = self.until_on(m)
