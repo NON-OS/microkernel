@@ -39,7 +39,7 @@ mod ephemeral;
 #[cfg(feature = "runtime")]
 mod fail;
 mod finish_band;
-mod first_shown;
+pub mod first_shown;
 mod fit_display;
 pub mod fit_rule;
 pub mod focus_change;

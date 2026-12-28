@@ -76,6 +76,7 @@ impl<A: App> Steps for Live<'_, A> {
         let binding = open_window(self.peers, &self.manifest, self.request_id)?;
         let size = (binding.width, binding.height);
         let _ = crate::log_line::say(&crate::log_line::window_open(self.manifest.title, size));
+        super::first_shown::window_opened();
         self.binding = Some(binding);
         Ok(())
     }
