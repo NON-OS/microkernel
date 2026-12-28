@@ -59,6 +59,11 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
     say("provenance Verified: the chunk list is the market's pin");
     timing::packages();
     let on_medium = medium::present(pin, &list);
+    if on_medium {
+        /* The store and the Terminal word its progress as a copy, not a
+         * download (nonos_market_proto Stage::Copying). */
+        let _ = nonos_libc::mk_app_install_copying();
+    }
     let kept = (0..list.count()).filter(|i| on_medium || cache::present(pin, &list, *i)).count();
     match local::needs_mirror(true, kept, list.count()) {
         true => fetch_missing(needed(mirror.as_ref())?, pin, &list)?,

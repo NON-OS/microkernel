@@ -29,9 +29,10 @@ fn the_install_stage_reads_as_the_kernel_writes_it() {
     // An exit code is a u8: past it names no reason, so it reads as an unknown stage.
     assert_eq!(Stage::of(16 + 256), Stage::Idle, "never saturated to reason 255");
     assert_eq!(Stage::of(i64::MAX), Stage::Idle);
-    assert_eq!(Stage::of(7), Stage::Idle, "an unknown stage");
+    assert_eq!(Stage::of(7), Stage::Copying, "installing from the install medium");
+    assert_eq!(Stage::of(8), Stage::Idle, "an unknown stage");
     // An errno for the question is no stage.
     assert_eq!(Stage::of(-22), Stage::Idle);
-    assert!(Stage::Queued.pending() && Stage::Installing.pending());
+    assert!(Stage::Queued.pending() && Stage::Installing.pending() && Stage::Copying.pending());
     assert!(!Stage::Installed.pending() && !Stage::Failed(2).pending());
 }

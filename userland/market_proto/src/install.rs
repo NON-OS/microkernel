@@ -25,6 +25,8 @@ pub enum Stage {
     Idle,
     Queued,
     Installing,
+    /// Installing, the image copied from this machine's install medium.
+    Copying,
     Installed,
     /// Init would not start the installer.
     Refused,
@@ -39,7 +41,7 @@ pub enum Stage {
 
 impl Stage {
     /// 0 idle, 1 queued, 2 installing, 3 installed, 4 refused, 5 removing,
-    /// 6 removed, and 16 plus the installer's exit code for a failure, an
+    /// 6 removed, 7 installing from the install medium, and 16 plus the installer's exit code for a failure, an
     /// install's or an uninstall's. A negative answer is an
     /// errno for the question, not a stage, and reads as idle. An exit code
     /// is a u8, so a code past 16 + 255 names no reason the installer has:
@@ -52,6 +54,7 @@ impl Stage {
             4 => Stage::Refused,
             5 => Stage::Removing,
             6 => Stage::Removed,
+            7 => Stage::Copying,
             c if c >= 16 => c
                 .checked_sub(16)
                 .and_then(|w| u8::try_from(w).ok())
@@ -62,7 +65,7 @@ impl Stage {
 
     /// Still moving, so worth asking again.
     pub fn pending(self) -> bool {
-        matches!(self, Stage::Queued | Stage::Installing | Stage::Removing)
+        matches!(self, Stage::Queued | Stage::Installing | Stage::Copying | Stage::Removing)
     }
 }
 

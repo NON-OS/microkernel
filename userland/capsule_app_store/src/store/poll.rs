@@ -37,7 +37,8 @@ impl State {
     /// second and only while a tier installs. True when the card changes.
     pub fn poll_fetch(&mut self) -> bool {
         let installing = |l: &super::listing::Listing| {
-            l.progress == Progress::Installing && l.id.starts_with(super::tier_fit::TIER_PREFIX)
+            matches!(l.progress, Progress::Installing | Progress::Copying)
+                && l.id.starts_with(super::tier_fit::TIER_PREFIX)
         };
         if !self.listings.iter().any(installing) {
             return self.fetch.take().is_some();

@@ -42,7 +42,7 @@ pub(super) fn run(out: &mut Output<'_>, id: &[u8]) {
     let stage = Stage::of(mk_app_install_status(id));
     match stage {
         s if s.pending() => {
-            super::follow::asked(id, s != Stage::Installing, 0);
+            super::follow::asked(id, !matches!(s, Stage::Installing | Stage::Copying), 0);
             return out.writeln(format!("market: {name}: {}", stage_text(id, s)).as_bytes());
         }
         /*

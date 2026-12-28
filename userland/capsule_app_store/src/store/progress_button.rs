@@ -23,7 +23,7 @@ impl Progress {
         match self {
             p if p.uninstalled() && ready => b"Install",
             Progress::Queued => b"Queued",
-            Progress::Installing => b"Installing",
+            Progress::Installing | Progress::Copying => b"Installing",
             Progress::Installed => b"Open",
             Progress::Removing => b"Removing",
             p if p.needs_installed_system() => b"Live boot",

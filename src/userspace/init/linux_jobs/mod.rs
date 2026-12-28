@@ -35,7 +35,10 @@ mod status;
 mod vouched;
 mod why;
 
-pub(crate) use detail::{read as install_detail, tell as install_tell, MAX as INSTALL_DETAIL_MAX};
+pub(crate) use detail::{
+    copying as install_copying, copying_now as install_copying_now, read as install_detail,
+    tell as install_tell, MAX as INSTALL_DETAIL_MAX,
+};
 pub(crate) use queue::{
     has_pending, request_install, request_quiet_run, request_run, request_served_run,
     request_uninstall,

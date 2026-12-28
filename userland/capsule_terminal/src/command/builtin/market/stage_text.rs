@@ -30,6 +30,9 @@ pub(super) fn stage_text(id: &[u8], stage: Stage) -> String {
         Stage::Idle => "not installed".into(),
         Stage::Queued => "queued, waiting for the installer to start".into(),
         Stage::Installing => "installing: downloading and checking every file".into(),
+        Stage::Copying => {
+            "installing: copying from this machine's install medium and checking every file".into()
+        }
         Stage::Installed => String::from(installed_line(id)),
         /* The kernel's table does not say which was refused, so neither is named. */
         Stage::Refused => {
