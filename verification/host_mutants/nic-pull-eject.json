@@ -1,0 +1,141 @@
+[
+ {
+  "name": "dgon-eject-any-reason",
+  "file": "src/hardware/broker/acpi/eject_wire.rs",
+  "old": "&& why == WHY_EJECT;",
+  "new": ";",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "dgon"
+ },
+ {
+  "name": "dgon-eject-reads-gone",
+  "file": "src/hardware/broker/acpi/eject_wire.rs",
+  "old": "pub const WHY_EJECT: u16 = 2;",
+  "new": "pub const WHY_EJECT: u16 = 1;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "dgon"
+ },
+ {
+  "name": "dgon-any-sender",
+  "file": "src/hardware/broker/acpi/eject_wire.rs",
+  "old": "let ok = sender == 0 && tag == DGON_TAG",
+  "new": "let ok = tag == DGON_TAG",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "dgon"
+ },
+ {
+  "name": "dgon-eject-old-version",
+  "file": "src/hardware/broker/acpi/eject_wire.rs",
+  "old": "&& version == DGON_VERSION &&",
+  "new": "&&",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "dgon"
+ },
+ {
+  "name": "dgon-kernel-sends-other-reason",
+  "file": "src/hardware/broker/acpi/gone_notice.rs",
+  "old": "const WHY_EJECT: u16 = 2;",
+  "new": "const WHY_EJECT: u16 = 3;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "dgon"
+ },
+ {
+  "name": "dgon-eject-not-asked",
+  "file": "src/hardware/broker/acpi/depart.rs",
+  "old": "        super::gone_notice::notify_eject(pid, id);\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "dgon"
+ },
+ {
+  "name": "eject-notice-dropped",
+  "file": "userland/capsule_driver_e1000e/src/server/runner.rs",
+  "old": "                super::eject::give_back(driver);\n",
+  "new": "",
+  "crate": "userland/e1000e_proofs",
+  "test": "eject"
+ },
+ {
+  "name": "eject-any-card",
+  "file": "userland/capsule_driver_e1000e/src/server/runner.rs",
+  "old": "if dgon_eject(&rx[..len], 0) == Some(driver.device_id) {",
+  "new": "if dgon_eject(&rx[..len], 0).is_some() {",
+  "crate": "userland/e1000e_proofs",
+  "test": "eject"
+ },
+ {
+  "name": "eject-kept-card",
+  "file": "userland/capsule_driver_e1000e/src/server/eject.rs",
+  "old": "    driver.release();\n",
+  "new": "",
+  "crate": "userland/e1000e_proofs",
+  "test": "eject"
+ },
+ {
+  "name": "eject-exits-absent",
+  "file": "userland/capsule_driver_e1000e/src/server/eject.rs",
+  "old": "    mk_exit(0)",
+  "new": "    mk_exit(2)",
+  "crate": "userland/e1000e_proofs",
+  "test": "eject"
+ },
+ {
+  "name": "eject-unsaid",
+  "file": "userland/capsule_driver_e1000e/src/server/eject.rs",
+  "old": "    say(ASKED);\n",
+  "new": "",
+  "crate": "userland/e1000e_proofs",
+  "test": "eject"
+ },
+ {
+  "name": "nic-pull-native-words",
+  "file": "userland/e1000e_proofs/boot/nic-pull.steps",
+  "old": "then:: ejected:30",
+  "new": "then:: ejected, 1 functions:30",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_nic_pull"
+  ]
+ },
+ {
+  "name": "nic-pull-row-without-asked",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "pass = [\"line:e1000e: firmware asks for the card back\", \"line:: ejected\",",
+  "new": "pass = [\"line:: ejected\",",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_nic_pull"
+  ]
+ },
+ {
+  "name": "nic-pull-asked-after-eject",
+  "file": "userland/e1000e_proofs/boot/nic-pull.steps",
+  "old": "then:e1000e: firmware asks for the card back:60\nthen:: ejected:30\n",
+  "new": "then:: ejected:30\nthen:e1000e: firmware asks for the card back:60\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_nic_pull"
+  ]
+ }
+]

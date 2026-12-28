@@ -20,6 +20,8 @@
 
 #[path = "../../../capsule_driver_e1000e/src/server/dispatch.rs"]
 pub mod dispatch;
+#[path = "../../../capsule_driver_e1000e/src/server/eject.rs"]
+pub mod eject;
 #[path = "../../../capsule_driver_e1000e/src/server/error.rs"]
 pub mod error;
 #[path = "../../../capsule_driver_e1000e/src/server/handlers/mod.rs"]

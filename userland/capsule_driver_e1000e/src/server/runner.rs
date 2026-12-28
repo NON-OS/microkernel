@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The request loop: each message received, decoded and dispatched to
-//! its operation's handler; anything that does not decode is refused.
+//! its operation's handler; anything that does not decode is refused. From
+//! the kernel (sender 0) only an eject notice for this card is read.
 
 use alloc::vec;
 
 use nonos_libc::ipc_recv_from;
 
 use crate::constants::MAX_ETHERNET_FRAME;
+use crate::notice::dgon_eject;
 use crate::protocol::{
     decode_request, E_INVAL, E_MSGSIZE, HDR_LEN, RESP_HDR_LEN, RX_PAYLOAD_PREFIX_LEN,
     STATS_PAYLOAD_LEN, STATUS_LEN,
@@ -44,10 +46,16 @@ pub fn run(driver: &mut Driver) -> ! {
     loop {
         let mut sender: u32 = 0;
         let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..rx_len], 0, &mut sender, None);
-        if !nonos_libc::recv_ready(n) || sender == 0 {
+        if !nonos_libc::recv_ready(n) {
             continue;
         }
         let len = n as usize;
+        if sender == 0 {
+            if dgon_eject(&rx[..len], 0) == Some(driver.device_id) {
+                super::eject::give_back(driver);
+            }
+            continue;
+        }
         let req = match decode_request(&rx[..len]) {
             Some(r) => r,
             None => {

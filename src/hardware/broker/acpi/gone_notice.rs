@@ -14,10 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Telling a holder its device left (DGON, `dgon_wire`): one message into
-//! the inbox it reads requests on (`proc.<pid>`), from sender 0, after the
-//! revoke and before the depart answers. Best effort: a holder whose inbox
-//! is missing or full gets nothing, and that is counted and said.
+//! Telling a holder its device left, or that firmware is asked to eject it
+//! (DGON, `dgon_wire`): one message into the inbox it reads requests on
+//! (`proc.<pid>`), from sender 0. A departure is told after the revoke and
+//! before the depart answers; an eject each time it is refused for the
+//! holder. Best effort: a holder whose inbox is missing or full gets
+//! nothing, and that is counted and said.
 
 use super::dgon_wire::{dgon_encode, Dgon, WHY_GONE};
 use crate::ipc::nonos_channel::IpcMessage;
@@ -25,13 +27,26 @@ use crate::ipc::nonos_inbox::try_enqueue_strict;
 use crate::sys::serial::Line;
 use core::sync::atomic::{AtomicU64, Ordering};
 
+/// The reason of an eject notice, as a driver reads it (`eject_wire.rs`,
+/// held equal by kernel_proofs).
+const WHY_EJECT: u16 = 2;
+
 static UNDELIVERED: AtomicU64 = AtomicU64::new(0);
 
 /// A sender name with no `proc.` prefix reads as sender 0 to the receiver.
 const FROM: &str = "kernel.broker";
 
 pub(super) fn notify_gone(pid: u32, device_id: u64) {
-    let bytes = dgon_encode(Dgon { why: WHY_GONE, device_id });
+    notify(pid, Dgon { why: WHY_GONE, device_id });
+}
+
+/// The holder is asked to give the device back, so the eject can go on.
+pub(super) fn notify_eject(pid: u32, device_id: u64) {
+    notify(pid, Dgon { why: WHY_EJECT, device_id });
+}
+
+fn notify(pid: u32, d: Dgon) {
+    let (device_id, bytes) = (d.device_id, dgon_encode(d));
     let to = alloc::format!("proc.{}", pid);
     let sent = IpcMessage::new(FROM, &to, &bytes).ok().map(|m| try_enqueue_strict(&to, m));
     if matches!(sent, Some(Ok(()))) {
