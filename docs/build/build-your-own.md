@@ -33,7 +33,7 @@ The names on the left are the pages ([`tools/nonos_menu/facts/index.py:8`](../..
 | page | what it is for |
 |---|---|
 | Apps, System, Hardware, Network, AI | each component on or off, with what it may do, what it needs and what the kernel refuses it; Enter opens its details |
-| Programs | Python and each tool of the Terminal, each on or off, with what it does and how large make built it, and the other runtimes ([`tools/nonos_menu/facts/parts.py:100`](../../tools/nonos_menu/facts/parts.py#L100 "programs")) |
+| Programs | Python and each tool of the Terminal, each on or off, with what it does and how large make built it, the other runtimes, and each language the stick of make full carries with the words that run it in the Terminal, its version and size ([`tools/nonos_menu/facts/parts.py:102`](../../tools/nonos_menu/facts/parts.py#L102 "programs")) |
 | Personal | the name of the system, the first setup, and what that setup asks for |
 | Security | what protects the image and where it is weaker than a release, the loader, the oldest version that may start, your keys, and the options for development |
 | Try it | the machine a start in a window gets, below, and the starts |

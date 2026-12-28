@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 import nonos_need as need
+from nonos_dev_image import medium
 import nonos_own_keys as own_keys
 from nonos_config import boots
 from nonos_config.goals import GOALS
@@ -156,6 +157,31 @@ class Pages(unittest.TestCase):
                 said = [t for t, _ in index.page(a, f"part:{slug}").text]
                 self.assertIn("Its size", said)
         self.assertNotIn("tools", {r.key for r in index.page(a, "system").rows}, "no row of every tool at once")
+
+    def test_the_languages_of_the_stick_are_on_the_page_with_their_words_version_and_size(self):
+        a = s.app("Everything")
+        rows = {r.key: r for r in index.page(a, "programs").rows}
+        for p, what, words, version, size in medium.languages(s.CAT.root):
+            with self.subTest(p):
+                row = rows[f"language:{p}"]
+                self.assertEqual((row.name, row.value), (what, f"{size / 1e6:.0f} MB"))
+                self.assertIn(words, row.about)
+                self.assertIn(version, row.about)
+                self.assertIn("installs from it the first time", row.more)
+        self.assertEqual(len([k for k in rows if k.startswith("language:")]), 6)
+
+    def test_the_words_said_for_each_language_are_the_words_of_the_terminal(self):
+        import re
+        src = (Path(s.CAT.root) / "userland/capsule_terminal/src/command/builtin/language.rs").read_text()
+        terminal = {}
+        for word, listing in re.findall(r'\(b"([a-z0-9]+)", b"linux\.nonos-image-([a-z0-9]+)"', src):
+            terminal.setdefault(listing, []).append(word)
+        said = {p: words.split(", ") for p, (_, words) in medium.SAID.items()}
+        self.assertEqual(said, terminal)
+        table = (Path(s.CAT.root) / "docs/market/app-images-toolchains.md").read_text()
+        for p, words in said.items():
+            row = next(l for l in table.splitlines() if l.startswith(f"| `linux.nonos-image-{p}` |"))
+            self.assertTrue(row.endswith(" " + ", ".join(f"`{w}`" for w in words) + " |"), row)
 
     def test_every_component_has_a_name_and_a_sentence_that_fit(self):
         names = {}

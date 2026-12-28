@@ -44,14 +44,14 @@ python3 -m nonos_linux_pack image --package clang23 --release v3.25 --with lld23
 
 The sizes are the `image_size` of each entry under `nonos-data/market/images/` ([gcc](../../nonos-data/market/images/linux.nonos-image-gcc.json#L11 "image_size")).
 
-| Listing | Release | Image | Packages |
-|---|---|---|---|
-| `linux.nonos-image-gcc` | 15.2.0-r9 | 63694552 bytes | 19 |
-| `linux.nonos-image-python3` | 3.14.11-r0 | 17146955 bytes | 22 |
-| `linux.nonos-image-nodejs` | 26.15.1-r0 | 24487813 bytes | 22 |
-| `linux.nonos-image-go` | 1.27.5-r0 | 81273461 bytes | 17 |
-| `linux.nonos-image-rust` | 1.100.1-r0 | 162721050 bytes | 35 |
-| `linux.nonos-image-clang23` | 23.1.6-r0 | 126105346 bytes | 29 |
+| Listing | Release | Image | Packages | Typed in the Terminal |
+|---|---|---|---|---|
+| `linux.nonos-image-gcc` | 15.2.0-r9 | 63694552 bytes | 19 | `cc`, `gcc`, `make` |
+| `linux.nonos-image-python3` | 3.14.11-r0 | 17146955 bytes | 22 | `python`, `python3` |
+| `linux.nonos-image-nodejs` | 26.15.1-r0 | 24487813 bytes | 22 | `node`, `npm`, `npx` |
+| `linux.nonos-image-go` | 1.27.5-r0 | 81273461 bytes | 17 | `go` |
+| `linux.nonos-image-rust` | 1.100.1-r0 | 162721050 bytes | 35 | `cargo`, `rustc` |
+| `linux.nonos-image-clang23` | 23.1.6-r0 | 126105346 bytes | 29 | `clang` |
 
 `gcc` and `go` are larger than one pack, so the image cuts each into
 members, the one carrying the program first. The Rust and Clang images

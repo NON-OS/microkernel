@@ -11,6 +11,7 @@ each held to its pin under nonos-data/market/images before any long step;
 the copy's records file is written from the bundle (toolchain_records.py),
 the road a release takes with the records file of the tree."""
 
+import json
 import os
 import shutil
 import sys
@@ -75,3 +76,26 @@ def lay(root, folder=FOLDER, tree=TREE):
 def spec(tree=TREE):
     """The --toolchain word that lays `tree` as the bundle `linux`."""
     return f"{BUNDLE}={tree}"
+
+
+# What each listing is to a person, and the words of the Terminal that run it
+# (capsule_terminal command/builtin/language.rs).
+SAID = {
+    "gcc": ("C and C++ (GCC)", "cc, gcc, make"),
+    "clang23": ("C and C++ (Clang)", "clang"),
+    "go": ("Go", "go"),
+    "rust": ("Rust", "cargo, rustc"),
+    "nodejs": ("JavaScript (Node.js)", "node, npm, npx"),
+    "python3": ("Python 3", "python, python3"),
+}
+
+
+def languages(root):
+    """(listing, what it is, its words, version, image bytes) of each
+    language the stick carries, from its pin under nonos-data/market/images."""
+    out = []
+    for p in LISTINGS:
+        entry = json.loads((Path(root) / f"nonos-data/market/images/linux.nonos-image-{p}.json").read_text())
+        what, words = SAID[p]
+        out.append((p, what, words, entry["version"], entry["image_size"]))
+    return out
