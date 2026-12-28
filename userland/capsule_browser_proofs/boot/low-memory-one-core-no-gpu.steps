@@ -28,7 +28,7 @@ key:ret
 then:[SETUP] screen 5 of 14: lock:300
 type:libctest1
 key:ret
-wait:2
+then:[SETUP] lock: type the passphrase again:30
 type:libctest1
 key:ret
 then:[SETUP] screen 6 of 14: mode:300
@@ -67,7 +67,7 @@ key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
 logged:[NET-CORE] lease :600
 key:ctrl+alt+t
-wait:20
+then:[APP] Terminal: window raised:60
 key:esc
 wait:5
 type:run settings
@@ -83,7 +83,7 @@ shot:route-direct
 key:esc
 wait:10
 key:ctrl+alt+t
-wait:10
+then:[APP] Terminal: window raised:60
 type:browser
 key:ret
 until:[APP] NONOS Browser: first frame at:180
@@ -110,7 +110,7 @@ until:[BROWSER-MEM] page refused: needs 144.8 MB:300
 wait:10
 shot:dense-refused
 key:ctrl+alt+t
-wait:10
+then:[APP] Terminal: window raised:60
 type:kill browser
 key:ret
 until:[WIN-CLOSE] Browser closed:60

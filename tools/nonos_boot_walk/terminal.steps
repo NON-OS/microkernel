@@ -9,7 +9,7 @@
 # window came forward, so walk.py takes these steps again when the line does
 # not come; a second `log` says it once more, and changes nothing else.
 key:ctrl+alt+t
-wait:10
+upto:[APP] Terminal: window open at|[APP] Terminal: window raised:120
 key:esc
 wait:2
 type:log Handoff

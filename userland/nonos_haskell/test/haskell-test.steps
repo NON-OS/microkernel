@@ -29,7 +29,7 @@ key:ret
 then:[SETUP] screen 5 of 14: lock:300
 type:libctest1
 key:ret
-wait:2
+then:[SETUP] lock: type the passphrase again:30
 type:libctest1
 key:ret
 then:[SETUP] screen 6 of 14: mode:300
