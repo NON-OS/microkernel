@@ -51,6 +51,8 @@ mod lost_tests;
 #[cfg(test)]
 mod model_tests;
 #[cfg(test)]
+mod panel_tests;
+#[cfg(test)]
 mod proto_tests;
 #[cfg(test)]
 mod resp_tests;

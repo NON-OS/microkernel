@@ -34,6 +34,8 @@ fn key_of(event: &InputEvent) -> Option<Key> {
     let ctrl = event.flags & MOD_CTRL != 0;
     Some(match event.code {
         0x6B | 0x4B if ctrl => Key::Search,
+        0x6E | 0x4E if ctrl => Key::Invite,
+        0x64 | 0x44 if ctrl => Key::Address,
         KEY_UP => Key::Up,
         KEY_DOWN => Key::Down,
         KEY_TAB => Key::Tab,

@@ -16,8 +16,8 @@
 
 //! The lines the model writes for the header's notice.
 
-/// The notice prefix the model writes before a one-time link.
-pub const LINK_NOTICE: &str = "one-time link: ";
+/// The notice beside a one-time link the core just made.
+pub const INVITATION: &str = "a one-time link for one person: show the code or copy the link";
 
 pub const NO_ADDRESS: &str = "no address yet; type /address to make one";
 pub const CONNECTING: &str = "connecting; the chat appears when they accept";
