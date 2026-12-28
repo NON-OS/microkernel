@@ -1,7 +1,8 @@
 name: ci-test-rows
 
 # Every row of tools/nonos_test_image/rows.toml booted on hosted runners
-# with KVM, by hand or each night, and not a merge check. One job builds the
+# with KVM, by hand or for each commit of main that verify passed, and not a
+# merge check. One job builds the
 # test image (tools/nonos-test-image) as ci-boot-smoke builds its image:
 # the same binary cache, read and never written, and throwaway keys made in
 # the job and never kept. It hands the image, its stamp and its packages
@@ -19,7 +20,15 @@ name: ci-test-rows
 # upstream toolchains, the longest part of the build and none of it in the
 # binary cache, and every other row. A half that does not build leaves its
 # rows said as not run, and the other half still walks, in four shares for
-# the desktop rows and three for the runners. A night builds one image.
+# the desktop rows and three for the runners. A run after verify builds one
+# image.
+#
+# After verify: only a run of verify on a push to main of this repository
+# that passed starts a walk, and every job checks out the commit verify
+# built, whose outputs it pushed to the binary cache, so the image downloads
+# the runtimes of its runners in place of compiling them. A walk for each
+# such commit, one at a time (concurrency below), takes the place of the
+# night, which would build again a commit walked already.
 
 on:
   workflow_dispatch:
@@ -29,8 +38,10 @@ on:
         type: choice
         options: [one, split]
         default: one
-  schedule:
-    - cron: "23 3 * * *"
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -46,7 +57,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The commit every job checks out: the one verify built, or for a run by
+  # hand the commit it was started on. A run of verify that did not pass, or
+  # that a pull request or another repository started, starts nothing.
+  commit:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+    steps:
+      - id: pick
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::no commit to walk: $SHA"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "walks commit $SHA" >> "$GITHUB_STEP_SUMMARY"
+
   image:
+    needs: commit
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -71,6 +107,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.commit.outputs.sha }}
           # The seal keeps the committed enrollment only when git shows no
           # capsule source changed since the commit it was proved at.
           fetch-depth: 0
@@ -128,10 +165,10 @@ jobs:
           if-no-files-found: warn
 
   rows:
-    needs: image
+    needs: [commit, image]
     # A half whose image did not build stops at its download below; the
     # other half walks.
-    if: always()
+    if: always() && needs.commit.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -144,6 +181,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.commit.outputs.sha }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: test-image-${{ matrix.set }}
@@ -198,14 +236,15 @@ jobs:
           if-no-files-found: warn
 
   table:
-    needs: [image, rows]
-    if: always()
+    needs: [commit, image, rows]
+    if: always() && needs.commit.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.commit.outputs.sha }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: rows-*
