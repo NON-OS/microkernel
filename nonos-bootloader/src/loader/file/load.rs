@@ -38,24 +38,31 @@ pub fn load_file_from_esp(system_table: &SystemTable<Boot>, path: &CStr16) -> Fi
 }
 
 fn find_and_read(bs: &BootServices, path: &CStr16) -> FileResult<Vec<u8>> {
-    let found = first_root(bs, |root| root.open(path, FileMode::Read, FileAttribute::empty()).ok());
-    let file_handle = match found {
-        Ok(Some(file_handle)) => file_handle,
-        Ok(None) => return Err(FileLoadError::FileNotFound),
+    // A read that fails through a kept root is answered as the device
+    // failing, so a root gone stale is opened again (volumes.rs); a read that
+    // fails through the root opened again is the read failing.
+    let found = first_root(bs, |root, last| {
+        let file_handle = root.open(path, FileMode::Read, FileAttribute::empty())?;
+        let Ok(file_type) = file_handle.into_type() else {
+            log_error("file", "Failed to determine file type");
+            return Ok(Err(FileLoadError::NotRegularFile));
+        };
+        let FileType::Regular(mut regular_file) = file_type else {
+            log_error("file", "Path is not a regular file");
+            return Ok(Err(FileLoadError::NotRegularFile));
+        };
+        match read_regular_file(&mut regular_file, bs) {
+            Err(FileLoadError::ReadFailed) if !last => Err(Status::DEVICE_ERROR.into()),
+            done => Ok(done),
+        }
+    });
+    match found {
+        Ok(Some(done)) => done,
+        Ok(None) => Err(FileLoadError::FileNotFound),
         Err(e) => {
             log_error("file", "No filesystem handles found");
-            return Err(e);
+            Err(e)
         }
-    };
-    let file_type = file_handle.into_type().map_err(|_| {
-        log_error("file", "Failed to determine file type");
-        FileLoadError::NotRegularFile
-    })?;
-    if let FileType::Regular(mut regular_file) = file_type {
-        read_regular_file(&mut regular_file, bs)
-    } else {
-        log_error("file", "Path is not a regular file");
-        Err(FileLoadError::NotRegularFile)
     }
 }
 
@@ -90,6 +97,6 @@ pub fn load_kernel_binary(system_table: &SystemTable<Boot>) -> FileResult<Vec<u8
 
 pub fn file_exists(system_table: &SystemTable<Boot>, path: &CStr16) -> bool {
     let bs = system_table.boot_services();
-    first_root(bs, |root| root.open(path, FileMode::Read, FileAttribute::empty()).ok())
+    first_root(bs, |root, _| root.open(path, FileMode::Read, FileAttribute::empty()).map(|_| ()))
         .is_ok_and(|f| f.is_some())
 }
