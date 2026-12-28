@@ -77,7 +77,12 @@ pub(super) fn tool_job(state: &mut State, args: &[&[u8]]) -> Verdict {
  * market's install of it starts, from the install medium first, and the line
  * as typed waits for it (event/language_wait.rs), when the install started.
  */
-fn language_job(state: &mut State, args: &[&[u8]], listing: &[u8], program: &[u8]) -> Verdict {
+fn language_job(
+    state: &mut State,
+    args: &[&[u8]],
+    listing: &'static [u8],
+    program: &'static [u8],
+) -> Verdict {
     use nonos_market_proto::Stage;
     let stage = || Stage::of(nonos_libc::mk_app_install_status(listing));
     if stage() != Stage::Installed {
@@ -101,6 +106,7 @@ fn language_job(state: &mut State, args: &[&[u8]], listing: &[u8], program: &[u8
         Some((pid, boxed)) => {
             let stdin = StdinQueue::new(hears_end_of_input(b"linux"));
             let boxed = boxed.map(alloc::boxed::Box::new);
+            state.lang_job = Some((listing, program));
             Verdict::Job(JobWork::ExternalStage { pid, stdin, capture: None, boxed })
         }
         None => Verdict::Handled,

@@ -46,6 +46,10 @@ pub(super) fn reap(state: &mut State) {
             state.scrollback.vt.modes.raw_input = false;
             state.scrollback.vt.modes.no_echo = false;
             state.last_status = status;
+            if let Some((listing, program)) = state.lang_job.take() {
+                let line = crate::command::builtin::language::ended(listing, program, status);
+                let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+            }
         }
     }
 }

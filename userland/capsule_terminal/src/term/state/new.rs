@@ -56,6 +56,7 @@ impl State {
             theme_pick: None,
             paste: Default::default(),
             waiting: None,
+            lang_job: None,
             key_lat: crate::term::latency::Latency::new(),
         }
     }

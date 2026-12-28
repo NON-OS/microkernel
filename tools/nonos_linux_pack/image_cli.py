@@ -21,11 +21,13 @@ catalogue entry. The same inputs build the same bytes."""
 
 import argparse
 import json
+import shutil
+import tempfile
 from pathlib import Path
 
 from nonos_market_catalogue.sources import RELEASE
 
-from . import image_box, image_build, image_entry
+from . import image_box, image_build, image_entry, image_vendor
 
 MIRROR = "https://dl-cdn.alpinelinux.org/alpine"
 # 4 MiB: on the mixnet each chunk is one round trip on the kept stream, and a
@@ -48,21 +50,41 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--mask", default="", help="the box's services, as a recipe's mask (WAYLAND FILES_HOME ...)")
     p.add_argument("--program", default="", help="the program the policy names, a path in the image")
     p.add_argument("--files", type=Path, help="a directory of files the image ships, at the paths they land at")
+    p.add_argument("--vendor", metavar="NAME@VERSION=LOCK",
+                   help="a Rust program's source and every crate LOCK names, shipped at /usr/src "
+                        "(image_vendor.py), beside any --files")
     p.add_argument("--no-gtk-caches", action="store_true",
                    help="leave GTK's caches out; the device then builds them at every launch")
     return p
 
 
+def shipped_files(a, into: Path, cache: Path):
+    """The folder of files the image ships: --files as it is, or with
+    --vendor its files and the vendored source laid together in `into`."""
+    if not a.vendor:
+        return a.files
+    crate, sep, lock = a.vendor.partition("=")
+    name, at, version = crate.partition("@")
+    if not (sep and at and name and version and lock):
+        raise ValueError(f"--vendor {a.vendor}: NAME@VERSION=LOCK")
+    if a.files:
+        shutil.copytree(a.files, into, dirs_exist_ok=True)
+    image_vendor.lay(name, version, Path(lock).read_text(), into, cache / "crates")
+    return into
+
+
 def main(argv) -> int:
     a = parser().parse_args(argv)
     cache = a.cache or a.out / "cache"
-    try:
-        ix = image_build.index(a.mirror, cache, a.release)
-        built = image_build.build(ix, a.mirror, cache, a.package, tuple(a.extras), a.chunk, not a.no_gtk_caches,
-                                  a.files, a.program, a.release)
-    except ValueError as why:
-        print(f"nonos-linux-pack image: {a.package}: {why}")
-        return 1
+    with tempfile.TemporaryDirectory() as shipped:
+        try:
+            files = shipped_files(a, Path(shipped), cache)
+            ix = image_build.index(a.mirror, cache, a.release)
+            built = image_build.build(ix, a.mirror, cache, a.package, tuple(a.extras), a.chunk,
+                                      not a.no_gtk_caches, files, a.program, a.release)
+        except (ValueError, OSError) as why:
+            print(f"nonos-linux-pack image: {a.package}: {why}")
+            return 1
     try:
         box = image_box.box(built["members"], a.mask, a.program) if a.program else None
     except ValueError as why:

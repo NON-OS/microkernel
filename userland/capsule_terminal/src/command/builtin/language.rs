@@ -121,3 +121,12 @@ pub fn said(w: &Waiting, next: Next) -> Option<alloc::vec::Vec<u8>> {
 pub fn dropped(w: &Waiting) -> alloc::vec::Vec<u8> {
     [&w.word[..], b": the line will not run; the install of ", &w.listing[..], b" goes on"].concat()
 }
+
+/// The line a language job leaves in the kernel log when it ends: the
+/// listing and the program from WORDS and the exit status, never anything
+/// typed, as `[TERM-OPEN]` names only a label. A booted run reads it to know
+/// the word ran in its image and how it ended (tools/nonos_full_run).
+pub fn ended(listing: &[u8], program: &[u8], status: i32) -> alloc::vec::Vec<u8> {
+    let status = alloc::format!(" ended with status {status}\n");
+    [&b"[TERM-LANG] "[..], listing, b": ", program, status.as_bytes()].concat()
+}

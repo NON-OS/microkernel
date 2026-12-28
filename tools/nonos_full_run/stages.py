@@ -43,7 +43,10 @@ STAGES = (
     Stage("doctor", 10 * MINUTE, "make doctor FOR=full: this machine can build and boot the full image"),
     Stage("build", 6 * 60 * MINUTE, "make full: the full image of this commit, built once", ("doctor",)),
     Stage("boot", 30 * MINUTE, "the first boot: the handoff, every capsule, the measured loader and Tide", ("build",)),
-    Stage("terminal", 90 * MINUTE, "the programs of the Terminal, each with its line and a picture", ("boot",)),
+    # The languages install their images from the stick, and cargo builds
+    # ripgrep 15 in the guest: hours on a machine of 8 cores.
+    Stage("terminal", 240 * MINUTE, "the programs of the Terminal, each with its line and a picture, "
+          "and each language built and run in its image", ("boot",)),
     Stage("apps", 90 * MINUTE, "each app opened from the Terminal, with a picture, and closed", ("boot",)),
     Stage("install", 90 * MINUTE, "setup and the installer write the image to an empty NVMe disk", ("boot",)),
     Stage("installed", 45 * MINUTE, "the installed disk alone: log in, write a file, Power Off holds it off",

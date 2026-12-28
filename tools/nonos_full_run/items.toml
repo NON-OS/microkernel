@@ -3,6 +3,10 @@
 # console of the Terminal (console.steps), and passes when each of its steps
 # happens; one that fails is said, and the next is taken. An item with
 # `absent` names why the full image cannot take it, and the run says so.
+# A language word installs its image from the stick on first use and runs
+# inside it (capsule_terminal language.rs); what it prints stays on the
+# screen, so its row waits for the [TERM-LANG] line the Terminal leaves when
+# the word ends, with its status, and keeps a picture of the output.
 # `own` are the lines the item's own command prints, which no file of the
 # tree holds; `upstream` those a program built from pinned sources prints.
 # rg and sd hold no Debug (their Capsule.mk), so their output is written to a
@@ -18,23 +22,65 @@ own = ["full-run python 42"]
 
 [[item]]
 stage = "terminal"
-name = "cc"
-absent = "cc-test, the C compiler run, is a runner of the test image (make test-image), not of the full set"
+name = "C: hello built and run"
+steps = ["type:cc --version", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:1800",
+         '''type:linux --in gcc sh -c "printf '\043include <stdio.h>\nint main(void){puts(\042hello from C\042);return 0;}\n' > hello.c"''',
+         "key:ret", "wait:20",
+         "type:cc -o hello hello.c", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:600",
+         "type:linux --in gcc ./hello", "key:ret", "wait:20", "shot:c-hello"]
+own = ["[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0"]
 
 [[item]]
 stage = "terminal"
-name = "cargo build of ripgrep"
-absent = "no image carries cargo; rustc-test, the Rust compiler run, is a runner of the test image"
+name = "make and C"
+steps = ['''type:linux --in gcc sh -c "printf 'run: hello\n\t./hello\n' > Makefile && rm -f hello"''',
+         "key:ret", "wait:20",
+         "type:make run", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600", "shot:make"]
+own = ["[TERM-LANG] linux.nonos-image-gcc: make ended with status 0"]
 
 [[item]]
 stage = "terminal"
-name = "go"
-absent = "go-test and go-std are runners of the test image (make test-image), not of the full set"
+name = "cargo build of ripgrep 15, offline"
+steps = ["type:cargo --version", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:2400",
+         "type:linux --in rust sh -c \"cp -r /usr/src/ripgrep-15.2.0 rg15\"", "key:ret", "wait:60",
+         "type:cargo build --offline --config rg15/.cargo/config.toml --manifest-path rg15/Cargo.toml",
+         "key:ret", "until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:3600",
+         "type:linux --in rust rg15/target/debug/rg --version", "key:ret", "wait:20", "shot:cargo"]
+own = ["[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0"]
 
 [[item]]
 stage = "terminal"
-name = "node"
-absent = "no image carries node; qjs, the JavaScript of NONOS, is on the test image and out of 0.9.4"
+name = "go build of a module"
+steps = ["type:go version", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800",
+         '''type:linux --in go sh -c "mkdir -p hi && printf 'module hi\n\ngo 1.27\n' > hi/go.mod && printf 'package main\n\nimport \042fmt\042\n\nfunc main() { fmt.Println(\042hello from Go\042) }\n' > hi/main.go"''',
+         "key:ret", "wait:20",
+         "type:go build -C hi -o hi .", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800",
+         "type:linux --in go hi/hi", "key:ret", "wait:20", "shot:go"]
+own = ["[TERM-LANG] linux.nonos-image-go: go ended with status 0"]
+
+[[item]]
+stage = "terminal"
+name = "node script"
+steps = ["type:node --version", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:1800",
+         '''type:linux --in nodejs sh -c "printf 'console.log(\042hello from node\042, 6*7)\n' > hi.js"''',
+         "key:ret", "wait:20",
+         "type:node hi.js", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:600", "shot:node"]
+own = ["[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0"]
+
+[[item]]
+stage = "terminal"
+name = "npm --version"
+steps = ["type:npm --version", "key:ret",
+         "until:[TERM-LANG] linux.nonos-image-nodejs: npm ended with status 0:600", "shot:npm"]
+own = ["[TERM-LANG] linux.nonos-image-nodejs: npm ended with status 0"]
 
 [[item]]
 stage = "terminal"

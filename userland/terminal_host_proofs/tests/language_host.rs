@@ -26,7 +26,7 @@ extern crate alloc;
 #[path = "../../capsule_terminal/src/command/builtin/language.rs"]
 mod language;
 
-use language::{argv, dropped, image, installing, next, of, said, Next, Waiting, WORDS};
+use language::{argv, dropped, ended, image, installing, next, of, said, Next, Waiting, WORDS};
 
 const IMAGES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-data/market/images");
 
@@ -141,4 +141,12 @@ fn what_is_said_when_the_line_does_not_run() {
         String::from_utf8(dropped(&w)).unwrap(),
         "cargo: the line will not run; the install of linux.nonos-image-rust goes on"
     );
+}
+
+#[test]
+fn a_language_job_ends_in_the_log_with_its_listing_program_and_status_only() {
+    let line = String::from_utf8(ended(b"linux.nonos-image-rust", b"cargo", 0)).unwrap();
+    assert_eq!(line, "[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0\n");
+    let line = String::from_utf8(ended(b"linux.nonos-image-gcc", b"make", 2)).unwrap();
+    assert_eq!(line, "[TERM-LANG] linux.nonos-image-gcc: make ended with status 2\n");
 }
