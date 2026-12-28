@@ -21,7 +21,17 @@ Four checks read the whole tree, each built by `static`:
   `static-hygiene` and `market-catalogue-mutants` run on the same system, the
   tool suites among them; a plain run of the script runs every block.
   `scripts/check_tool_suites.py` fails when a skipped block holds anything
-  those two checks do not run, or when a test file is left in no check.
+  those two checks do not run, or when a test file is left in no check: any
+  `test_*.py`, `*_test.py`, `test_*.sh` or `*_test.sh` under `benchmarks`,
+  `tools`, `scripts`, `nonos-ci` and `verification` must be started by
+  `checks.nix`, `run-static-checks.sh`, the landing gate or a workflow, or be
+  named with its reason in `scripts/baselines/unstarted-tests.txt`, a list
+  that only shrinks. The tests a benchmark task seals to grade the answer of
+  an agent are not suites of the tree. The landing gate runs, with `--changed`, each
+  suite whose folder names a walk (`*.steps`) the change edits or globs for
+  walks, and each suite of `tools` and `nonos-ci` with a changed input: a file
+  of its folder, a path a string of its Python names, or a package of `tools`
+  it imports.
 - `static-evidence` regenerates `verification/evidence/EVIDENCE.json`, fails on
   any difference, requires `sorry_count` to be zero and runs the
   proven-functions ratchet ([`tools/nix/checks.nix:237-242`](../../tools/nix/checks.nix#L237-L242 "source")).
