@@ -22,7 +22,8 @@
 //! says it ended, so the person is asked for a name (start_name.rs) when it
 //! had none, and it is started again when it had one. A busy launch is
 //! asked again; the endpoint is looked for all along, and used whenever it
-//! answers. A channel lost once up starts it all again (start_lost.rs).
+//! answers. A channel lost once up starts it all again (start_lost.rs), and
+//! a core the window stopped on is started again later (start_again.rs).
 
 use alloc::string::String;
 
@@ -50,6 +51,10 @@ pub struct Start {
     /// Every launch so far answered busy before any run: init installs the
     /// core's listing first (screen.rs).
     pub installing: bool,
+    /// When the window stopped on the core, from the tick after (start_again.rs).
+    pub(super) stopped_at: Option<i64>,
+    /// Tries of its own since the endpoint last answered or the person asked.
+    pub(super) tries: u8,
 }
 
 impl Start {
@@ -64,11 +69,14 @@ impl Start {
             starts: 0,
             started: 0,
             installing: false,
+            stopped_at: None,
+            tries: 0,
         }
     }
 
     /// The step at `now`: at most one every EVERY_MS.
     pub fn tick(&mut self, now: i64) -> Step {
+        self.again_by_itself(now);
         if matches!(self.phase, Phase::Up | Phase::Stopped(_))
             || now.saturating_sub(self.last) < EVERY_MS
         {
@@ -101,7 +109,7 @@ impl Start {
 
     /// The endpoint answered.
     pub fn found(&mut self) {
-        self.installing = false;
+        (self.installing, self.tries) = (false, 0);
         self.phase = Phase::Up;
     }
 }

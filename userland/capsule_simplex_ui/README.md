@@ -90,8 +90,10 @@ as a QR code above its whole link (`src/model/panel.rs`,
 someone sent, handed to the core once it reads as a SimpleX link
 (`src/model/connect.rs`). Page Up, Page Down and the wheel read back through
 the open chat, older pages fetched as the view nears the oldest item kept
-(`src/model/history.rs`). Ctrl+A accepts the oldest contact request. Ctrl+R
-starts a stopped core again. The keys are named under the chat list. The
+(`src/model/history.rs`). Ctrl+A accepts the oldest contact request. Ctrl+R,
+or a click on its button, starts a stopped core again, which is also tried
+again by itself after a wait that grows with each try
+(`src/model/start_again.rs`). The keys are named under the chat list. The
 compose line still takes `/invite`, `/address`, `/connect <link>` and
 `/accept` (`src/model/command.rs`).
 
