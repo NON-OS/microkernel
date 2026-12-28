@@ -39,13 +39,18 @@ SOAK = (
     "        (REL-7, row SOAK of docs/release/0.9.4-gates-proofs.md).",
 )
 CUT = (
-    "owner: run the cut-release workflow with the version and this commit",
-    "        (.github/workflows/cut-release.yml); it tags only a green commit.",
+    "owner: run the cut-release workflow with the version and the commit that",
+    "        carries the sealed trust set (.github/workflows/cut-release.yml); it",
+    "        tags only a green commit.",
 )
 SEAL = (
     "owner: seal the release image with the release signer, sign the images and",
     "        their sums, and reseal every capsule preflight names (REL-5, REL-9).",
-    "        Then run this procedure again with --image <the sealed nonos.img>.",
+    "        Land what it wrote under nonos-data/trust, nonos-data/market and",
+    "        nonos-data/models in a commit through the lane: the tag carries that",
+    "        trust set, and the production build of the tag checks it. Then run",
+    "        this procedure again at that commit with --image <the sealed",
+    "        nonos.img> --from static.",
 )
 RUN = (
     "bench: the recorded run of the sealed release image, booted, with its log",

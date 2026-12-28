@@ -32,6 +32,7 @@ from .step import BENCH, CHECK, OWNER, Step
 STEPS = (
     Step("tree", "cut", CHECK, "a clean checkout at origin/main", tree.tree),
     Step("version", "REL-3", OWNER, "the version in VERSION", hand=hands.VERSION),
+    Step("seal", "REL-5, REL-9", OWNER, "the sealed and signed release image", hand=hands.SEAL),
     Step("static", "S3", CHECK, "every static check of the flake passes", tree.static),
     Step("holes", "S4", CHECK, "no sorry in the extraction corpus", tree.proof_holes),
     Step("image", "S1", CHECK, "the image built from this commit", tree.image),
@@ -46,7 +47,6 @@ STEPS = (
     Step("gate", "REL-8", BENCH, "the full gate at this commit", bench.gate, hands.GATE),
     Step("soak", "REL-7", BENCH, "24 hours under load", hand=hands.SOAK),
     Step("cut", "REL-3", OWNER, "the tag on a green commit", hand=hands.CUT),
-    Step("seal", "REL-5, REL-9", OWNER, "the sealed and signed release image", hand=hands.SEAL),
     Step("floor", "REL-5", CHECK, "the rollback floor approval of the image", image.floor),
     Step("sums", "REL-5", CHECK, "the image sums, as a user checks them", image.sums),
     Step("sbom", "SC-3", CHECK, "the bill of materials of the image", image.sbom),
