@@ -9,7 +9,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK/good" "$WORK/bad" "$WORK/cache/by-sha256" "$WORK/mirror/sources"
+mkdir -p "$WORK/good" "$WORK/bad" "$WORK/cache/by-sha256" "$WORK/mirror"
 echo "the pinned release" > "$WORK/good/musl-9.9.tar.gz"
 echo "something else" > "$WORK/bad/musl-9.9.tar.gz"
 SHA="$(sha256sum "$WORK/good/musl-9.9.tar.gz" | cut -d' ' -f1)"
@@ -36,7 +36,8 @@ cmp -s "$WORK/out.tar.gz" "$WORK/good/musl-9.9.tar.gz" || fail "the cache gave o
 grep -q "from the cache" "$WORK/err" || fail "a release from the cache was not said"
 rm -f "$WORK/out.tar.gz" "$WORK/cache/by-sha256/$SHA"
 
-cp "$WORK/good/musl-9.9.tar.gz" "$WORK/mirror/sources/$SHA"
+mkdir -p "$WORK/mirror/files-${SHA:0:1}"
+cp "$WORK/good/musl-9.9.tar.gz" "$WORK/mirror/files-${SHA:0:1}/$SHA"
 fetch "file://$WORK/mirror" "file://$WORK/bad" || fail "the mirror was not asked before the hosts"
 cmp -s "$WORK/out.tar.gz" "$WORK/good/musl-9.9.tar.gz" || fail "the mirror did not give the release"
 rm -f "$WORK/out.tar.gz" "$WORK/cache/by-sha256/$SHA"
