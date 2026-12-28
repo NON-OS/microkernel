@@ -72,7 +72,10 @@ pub use describe::{describe, describe_keep, size_text, Row};
 pub use fat32::{Geometry, Node, PlanError, WriteVolumeError};
 pub use gpt::written_by_nonos;
 pub use guid::Guid;
-pub use image::{FirmwareFile, NonosImage, FIRMWARE_NAMES, STARTUP_NSH};
+pub use image::{
+    firmware_to_carry, FirmwareFile, FirmwareSlot, NonosImage, FIRMWARE_LEFT_OUT, FIRMWARE_NAMES,
+    STARTUP_NSH,
+};
 pub use install::{
     fingerprint, plan_install, plan_update, Install, InstallProgress, InstallTarget, NoTools,
     Planned, Toolchains,

@@ -33,6 +33,11 @@ pub const INSTALL_SOURCE_BOOT_ROOT_RECORD: u64 = 6;
 /* The release approvals of the writes of the rollback floor, `floor.approval`;
  * none when the running image carried none. */
 pub const INSTALL_SOURCE_FLOOR_APPROVAL: u64 = 10;
+/* The firmware package the loader read from the boot medium, one file a
+ * slot in `nonos_disk::FIRMWARE_NAMES` order, and its licence in the slot
+ * after them; none when the medium carried none. */
+pub const INSTALL_SOURCE_FIRMWARE_FIRST: u64 = 0x20;
+pub const INSTALL_SOURCE_FIRMWARE_LICENCE: u64 = 0x28;
 /* The release approval of the kernel, `kernel.approval`; the kernel holds
  * none when the running image had none. */
 pub const INSTALL_SOURCE_KERNEL_APPROVAL: u64 = 0x100;
