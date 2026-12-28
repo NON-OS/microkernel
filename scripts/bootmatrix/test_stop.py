@@ -14,16 +14,25 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The refusal witnesses: a cell with no IOMMU unit in service and no
-consent passes only when the boot stops on the card (NKA-2026-030)."""
+consent passes only when the boot stops on the card (NKA-2026-030). A q35
+under AMD-Vi has a unit in service, and passes on its own lines."""
 
 import unittest
+from pathlib import Path
 
 from .cell import Cell
 from .cells import CELLS
+from .qemu import IOMMU_DEVICES
 from .verdict import judge
 
 PC = Cell("i440fx-up", "up", "pc", 1, stops=True)
-AMD = Cell("q35-amdvi-up", "up", "q35", 1, iommu="amd-iommu", stops=True)
+Q35 = Cell("q35-noiommu-up", "up", "q35", 1, stops=True)
+AMD = next(c for c in CELLS if c.name == "q35-amdvi-up")
+# What the AMD-Vi cell's boot says of its unit (q35-amdvi-up in the matrix).
+AMD_UP = ("[AMD-VI] IVRS present; the AMD-Vi units are brought up next\n"
+          "[AMD-VI] IOMMU translation enabled, units=1 reserved=0\n"
+          "[AMD-VI] every other requester id blocked, its interrupts refused\n"
+          "[IOMMU] amd-vi present, enforcing=1, unconfined grants=0, identity devices=0\n")
 REFUSED = ("[IOMMU] posture=refused reason=no-remapping-hardware-described profile=Standard "
            "built=1 consent=0; every bus-master claim is refused\n")
 STOP = ("[FATAL] IOMMU: no IOMMU is confining device DMA, so devices would reach all memory; "
@@ -42,17 +51,34 @@ class Stop(unittest.TestCase):
         taken = "[IOMMU] posture=dma-allowlist reason=x profile=Standard built=1 consent=1\n" + STOP
         self.assertIn("no refused posture line with consent=0", judge(PC, taken, False, ""))
 
-    def test_the_amd_witness_names_the_unit_it_does_not_drive(self):
-        self.assertIn("kernel never named the AMD-Vi hardware it does not drive",
-                      judge(AMD, REFUSED + STOP, False, ""))
-        self.assertEqual(judge(AMD, "[AMD-VI] IVRS present\n" + REFUSED + STOP, False, ""), [])
+    def test_a_q35_with_no_unit_stops_as_an_i440fx_does(self):
+        self.assertEqual(judge(Q35, REFUSED + STOP, False, "fatal"), [])
+        self.assertIn("the boot went on with no IOMMU and no consent",
+                      judge(Q35, REFUSED + "[INIT] Capsules spawned\n", True, ""))
+
+    def test_amd_vi_in_service_is_judged_on_its_unit(self):
+        self.assertFalse(AMD.stops)
+        bad = judge(AMD, AMD_UP, False, "timed out")
+        self.assertFalse([b for b in bad if "posture" in b or "AMD-Vi" in b or "remapped" in b], bad)
+        self.assertIn("amd-iommu never reported devices remapped",
+                      judge(AMD, AMD_UP.replace("every other requester id blocked", "x"), False, ""))
+        self.assertIn("the kernel never put the AMD-Vi unit in service",
+                      judge(AMD, AMD_UP.replace("translation enabled", "x"), False, ""))
+        unconfined = AMD_UP.replace("enforcing=1", "enforcing=0")
+        self.assertIn("posture amd-vi enforcing=0, expected amd-vi enforcing=1", judge(AMD, unconfined, False, ""))
+
+    def test_the_matrix_gives_the_units_the_qemu_lanes_give(self):
+        lanes = (Path(__file__).resolve().parents[2] / "tools/nonos_qemu/iommu.py").read_text()
+        for unit in IOMMU_DEVICES.values():
+            self.assertIn(f'"{unit}"', lanes, unit)
+            self.assertIn("intremap=on", unit)
 
     def test_only_cells_with_no_unit_in_service_stop(self):
         stopping = {c.name for c in CELLS if c.stops}
-        self.assertEqual(stopping, {"i440fx-up", "i440fx-smp4", "q35-amdvi-up"})
+        self.assertEqual(stopping, {"i440fx-up", "i440fx-smp4", "q35-noiommu-up"})
         for c in CELLS:
             if not c.stops:
-                self.assertEqual(c.iommu, "intel-iommu", c.name)
+                self.assertIn(c.iommu, ("intel-iommu", "amd-iommu"), c.name)
 
 
 if __name__ == "__main__":
