@@ -20,7 +20,8 @@
 //! at most what one turn asks, and returns: nothing here waits. An SMC that
 //! is not up `BRING_UP_NS` after the wake has failed. Any error is final: the
 //! caller drops the link. Where the shared buffer lies is not known on
-//! the M5, so its address is not used (`Smc::without_buffer`). Pure.
+//! the M5, so its address is kept to be said and never used
+//! (`Smc::without_buffer`). Pure.
 
 use super::asc_mailbox::AscRegs;
 use super::rtkit::Message;
@@ -71,6 +72,8 @@ pub struct Link<R: AscRegs> {
     state: State,
     deadline: u64,
     taken: u32,
+    /// The answer of INITIALIZE.
+    buffer: u64,
 }
 
 impl<R: AscRegs> Link<R> {
@@ -84,11 +87,17 @@ impl<R: AscRegs> Link<R> {
             state: State::Waking,
             deadline: now.saturating_add(BRING_UP_NS),
             taken: 0,
+            buffer: 0,
         }
     }
 
     pub fn got(&self, key: Key) -> Option<Value> {
         self.rounds.got(key)
+    }
+
+    /// Where the SMC says its shared buffer lies; 0 until it is up.
+    pub fn buffer(&self) -> u64 {
+        self.buffer
     }
 
     pub fn step(&mut self, now: u64) -> Result<Told, LinkError> {
@@ -138,6 +147,9 @@ impl<R: AscRegs> Link<R> {
             return Ok(());
         }
         let told = self.rounds.poll.inbound(&mut self.smc, msg).map_err(LinkError::Smc)?;
+        if self.state == State::Asked {
+            self.buffer = msg;
+        }
         self.state = State::Up;
         if told.is_some_and(battery_changed) {
             self.rounds.battery_due();

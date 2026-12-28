@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the first reading of the SMC keys gave, in two lines for the boot log:
-//! the keys that gave no value, and the temperatures. Which keys the SMC of
-//! the M5 holds is not known, so a boot on one is what tells it. Pure.
+//! What the SMC said first, in lines for the boot log: where its shared
+//! buffer lies, the keys that gave no value, and the temperatures. None of it
+//! is known for the M5, so a boot on one is what tells it. Pure.
 
 use super::smc_heat::{tenths_c, SENSORS};
 use super::smc_keys::Key;
@@ -49,6 +49,15 @@ impl Line {
     pub fn text(&self) -> &str {
         self.bytes.get(..self.len).and_then(|b| core::str::from_utf8(b).ok()).unwrap_or("?")
     }
+}
+
+/// The address of the shared buffer, as the SMC gave it.
+pub fn buffer(at: u64) -> Line {
+    let mut line = Line::new(b"shared buffer at 0x");
+    for i in (0..16).rev() {
+        line.put(&[b"0123456789ABCDEF"[(at >> (4 * i) & 0xf) as usize]]);
+    }
+    line
 }
 
 /// The keys that gave no value, None when each gave one.

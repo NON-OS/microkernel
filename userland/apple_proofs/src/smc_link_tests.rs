@@ -6,6 +6,7 @@
 use crate::apple::rtkit::ep;
 use crate::apple::rtkit_session::{Buffers, SessionError};
 use crate::apple::smc::{Smc, ENDPOINT};
+use crate::apple::smc_first_read as first_read;
 use crate::apple::smc_keys::Key;
 use crate::apple::smc_link::{LinkError, Told, BRING_UP_NS, MESSAGES_MAX};
 use crate::apple::smc_own_memory::OwnMemory;
@@ -32,6 +33,19 @@ fn it_comes_up_and_then_only_reads() {
     assert_eq!(asked[0], Smc::initialize());
     assert!(asked[1..].iter().all(|&a| a as u8 == 0x10 && (a >> 16) as u8 <= 4));
     assert_eq!(link.got(Key::Percent), Some(Value::U8(57)));
+}
+
+#[test]
+fn the_address_it_says_is_that_of_the_answer_to_initialize() {
+    let m = Machine::laptop();
+    let mut link = m.wake();
+    // A notification before the answer is not taken for it.
+    m.initialized.borrow_mut().insert(0, 0x7a00_0000_0018);
+    assert_eq!(link.buffer(), 0);
+    run(&mut link, &m, 0, 2 * S);
+    assert_eq!(link.buffer(), SHMEM, "not moved by any later answer");
+    assert_eq!(first_read::buffer(link.buffer()).text(), "shared buffer at 0x000000023FE04000");
+    assert_eq!(first_read::buffer(u64::MAX).text(), "shared buffer at 0xFFFFFFFFFFFFFFFF");
 }
 
 #[test]

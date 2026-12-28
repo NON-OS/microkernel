@@ -81,7 +81,10 @@ fn turns(held: &mut Held, now: u64) -> Result<(), LinkError> {
     for _ in 0..TURNS_MAX {
         match link.step(now)? {
             Told::Nothing => break,
-            Told::Up => boot_log::ok("SMC", "up; its keys are read, none is written"),
+            Told::Up => {
+                boot_log::ok("SMC", "up; its keys are read, none is written");
+                boot_log::ok("SMC", first_read::buffer(link.buffer()).text());
+            }
             Told::Battery => {
                 let now_ms = crate::sys::clock::since_boot_ms();
                 report::battery(|k| link.got(k), now_ms);
