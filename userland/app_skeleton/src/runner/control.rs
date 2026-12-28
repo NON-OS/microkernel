@@ -30,7 +30,11 @@ const DESKTOP_SHELL: &[u8] = b"desktop_shell";
 pub(super) enum ControlOutcome {
     NotControl,
     Handled,
-    FocusSelf,
+    /// The window restored, raised and asked the keyboard of: `keys` is
+    /// whether the WM gave it, so the next key typed lands here.
+    FocusSelf {
+        keys: bool,
+    },
     /// x, y, width, height.
     PlaceSelf(u32, u32, u32, u32),
 }
@@ -48,8 +52,8 @@ pub(super) fn handle_control(
         Ask::FocusSelf => {
             let _ = wm::window_restore(wm_port, next(request_id), window_id);
             let _ = wm::window_raise(wm_port, next(request_id), window_id);
-            let _ = wm::window_focus(wm_port, next(request_id), window_id);
-            ControlOutcome::FocusSelf
+            let keys = wm::window_focus(wm_port, next(request_id), window_id).is_ok();
+            ControlOutcome::FocusSelf { keys }
         }
         Ask::PlaceSelf(x, y, w, h) => ControlOutcome::PlaceSelf(x, y, w, h),
     }

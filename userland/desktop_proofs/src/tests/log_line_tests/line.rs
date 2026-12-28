@@ -96,18 +96,12 @@ fn an_open_says_when_it_was_asked_and_when_its_window_came() {
 }
 
 #[test]
-fn a_raised_window_names_the_app_and_the_shell_says_it_only_on_a_raise() {
+fn a_raised_window_names_the_app_and_the_app_says_it_once_it_has_the_keys() {
     use nonos_app_skeleton::log_line::raised;
     assert_eq!(raised(b"Terminal").bytes(), b"[APP] Terminal: window raised\n");
+    // The shell only sends the focus frame; the app says the line when the
+    // window manager gave it the keys (runner/tests/raised_tests.rs).
     let launch =
         include_str!("../../../../capsule_desktop_shell/src/server/handlers/launcher_launch.rs");
-    let at = launch.find("if launcher_request::focus_app(ctx, index) == LaunchOutcome::Focused {");
-    let branch = &launch[at.expect("the raise branch")..];
-    let branch = &branch[..branch.find("        return;\n    }").expect("its return")];
-    assert!(branch.contains("let _ = log(&raised(app.label));"), "{branch}");
-    assert_eq!(
-        launch.matches("raised(app.label)").count(),
-        1,
-        "said on the raise alone, not on an open"
-    );
+    assert!(!launch.contains("raised("), "the line would come before the keys move");
 }

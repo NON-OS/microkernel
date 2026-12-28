@@ -51,8 +51,9 @@ pub(in crate::runner) fn drain<A: App>(
             continue;
         }
         match handle_control(msg, sender, wm_port, window_id, request_id) {
-            ControlOutcome::FocusSelf => {
+            ControlOutcome::FocusSelf { keys } => {
                 out.restore = true;
+                out.raised |= keys;
                 continue;
             }
             ControlOutcome::PlaceSelf(x, y, w, h) => {

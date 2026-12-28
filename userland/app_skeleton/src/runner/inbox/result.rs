@@ -27,6 +27,9 @@ pub(in crate::runner) struct DrainResult {
     pub minimize: bool,
     pub maximize: bool,
     pub restore: bool,
+    /// The desktop shell raised the window and the WM gave it the keyboard
+    /// (control.rs): the raise is said then, never before the keys follow.
+    pub raised: bool,
     pub move_to: Option<(u32, u32)>,
     /// A drag of the title bar of the maximized window left full screen there
     /// (drag/unmaximize.rs); the last of the drain, nearest the pointer.

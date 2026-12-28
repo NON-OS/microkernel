@@ -29,6 +29,7 @@ mod hover_part_tests;
 mod many_windows_tests;
 mod one_press_tests;
 mod open_peers_tests;
+mod raised_tests;
 mod rect_ask_tests;
 mod resize_desk_tests;
 mod restack_desk_tests;
