@@ -493,9 +493,9 @@ class CityHour(unittest.TestCase):
         self.assertLessEqual(longest_idle(hour), self.lock_s - 60)
 
     def test_the_desktop_is_looked_for_before_the_close(self):
-        at = self.steps.index("type:kill city")
-        self.assertEqual(self.steps[at - 3:at],
-                         ["desktop:", "key:ctrl+alt+t", "then:[APP] Terminal: window raised:60"])
+        at = self.steps.index("type:/city")
+        self.assertEqual(self.steps[at - 4:at],
+                         ["desktop:", "key:ctrl+alt+esc", "then:Processes: window open at:120", "wait:5"])
 
     def test_the_old_rounds_left_five_minutes_without_a_key(self):
         old = ["after:[CITY-HEAP]:600", "key:shift", "wait:240", "shot:h"] * 3

@@ -5,8 +5,8 @@
 # City (tools/nonos_city_gate/README.md opens it the same way); its first
 # frame says `[APP] City: first frame at`. Every five minutes open it says
 # `[CITY-HEAP] minute M used_kb=U` (capsule_city/src/city/heap_say.rs). Z
-# holds the decoration still and says `[CITY-MOTION] off`. Ctrl+Alt+T and
-# `kill city` close it, and the shell says `[WIN-CLOSE] City closed`.
+# holds the decoration still and says `[CITY-MOTION] off`. Process Manager
+# ends it, and the shell says `[WIN-CLOSE] City closed`.
 # city-run-one-core-no-gpu.steps runs them on one core, 256 MiB and no GPU.
 # benchmarks/city/one_core.py runs the same steps on one core without a GPU,
 # on a build with the City's development feature city-frametime, which also
@@ -73,8 +73,12 @@ key:z
 until:[CITY-MOTION] off:30
 wait:60
 shot:city-still
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill city
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/city
 key:ret
+type:kk
 until:[WIN-CLOSE] City closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60

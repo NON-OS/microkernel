@@ -12,8 +12,8 @@
 # Then /dense.html, 512 KiB its size lets through, whose 10,700 paragraphs
 # would not fit when laid out: refused in words by what it needs, 144.8 MB
 # (tests/page_memory.rs holds the figure to the page).
-# The Browser is closed from the Terminal. A refusal that ends a program
-# (`[APP-FAIL]`) or a panic fails the row.
+# The Browser is ended in Process Manager, found by name. A refusal that
+# ends a program (`[APP-FAIL]`) or a panic fails the row.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -109,9 +109,13 @@ key:ret
 until:[BROWSER-MEM] page refused: needs 144.8 MB:300
 wait:10
 shot:dense-refused
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill browser
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/browser
 key:ret
+type:kk
 until:[WIN-CLOSE] Browser closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
 shot:closed

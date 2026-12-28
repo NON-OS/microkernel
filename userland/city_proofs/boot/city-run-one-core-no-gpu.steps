@@ -77,8 +77,12 @@ key:z
 until:[CITY-MOTION] off:30
 wait:60
 shot:city-still
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill city
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/city
 key:ret
+type:kk
 until:[WIN-CLOSE] City closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60

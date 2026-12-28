@@ -8,7 +8,7 @@
 # presses Shift, and shoots it. The walk turns auto-lock off before the row;
 # Shift comes at most four minutes apart all the same, under the five of the
 # default, as a round waits up to five minutes for its line. The desktop is
-# looked for before Ctrl+Alt+T and `kill city` close it, so a lock screen is
+# looked for before Process Manager ends it, so a lock screen is
 # said, not typed into. The row passes when the line of
 # minute 60 says under 100 KiB grown over the second half hour. A boot of
 # its own (alone): an hour of the City's saved state is left in /home/.city.
@@ -143,8 +143,12 @@ key:shift
 wait:120
 shot:hour-12
 desktop:
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill city
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/city
 key:ret
+type:kk
 until:[WIN-CLOSE] City closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
