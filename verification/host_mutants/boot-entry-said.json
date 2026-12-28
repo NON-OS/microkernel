@@ -1,0 +1,58 @@
+[
+ {
+  "name": "entry-first-still-marked",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "        (false, Some(f)) if f.first => Plan::Nothing,\n",
+  "new": "",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-ordered-counts-as-first",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "        (false, Some(f)) if f.first => Plan::Nothing,",
+  "new": "        (false, Some(f)) if f.ordered => Plan::Nothing,",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-choose-ignores-first",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "    found.iter().copied().find(|f| f.first).or_else(|| found.first().copied())",
+  "new": "    found.first().copied()",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-choose-none-without-first",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "    found.iter().copied().find(|f| f.first).or_else(|| found.first().copied())",
+  "new": "    found.iter().copied().find(|f| f.first)",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-why-same-for-both",
+  "file": "nonos-bootloader/src/boot_entry/own_rule.rs",
+  "old": "            \"the record is for another device path (the disk, its partition or its slot changed)\"",
+  "new": "            \"the firmware holds no record of an earlier boot (a new or cleared variable store)\"",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-why-not-said",
+  "file": "nonos-bootloader/src/boot_entry/place.rs",
+  "old": "    place(st, own, number, &format!(\"created and placed first: {why}\"));",
+  "new": "    place(st, own, number, \"created and placed first\");",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ },
+ {
+  "name": "entry-place-said-created",
+  "file": "nonos-bootloader/src/boot_entry/place.rs",
+  "old": "\"placed first: a reset had left it out of the boot order\"",
+  "new": "\"created and placed first\"",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "boot_entry"
+ }
+]

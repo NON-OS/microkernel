@@ -22,7 +22,7 @@
 
 use crate::boot_entry::boot_order::{boot_name, boot_number, bytes, free_number, parse, prepend};
 use crate::boot_entry::load_option::{encode, file_path_list, DESCRIPTION, LOAD_OPTION_ACTIVE};
-use crate::boot_entry::own_rule::{boots_own, plan, Found, Plan};
+use crate::boot_entry::own_rule::{boots_own, choose, plan, why_create, Found, Plan};
 use crate::boot_entry::record::{record, records_path, RECORD_LEN};
 
 fn node(ty: u8, sub: u8, data: &[u8]) -> Vec<u8> {
@@ -137,7 +137,7 @@ fn another_systems_option_or_a_bare_disk_is_not_this_loaders() {
 
 #[test]
 fn the_entry_is_created_and_placed_once_and_after_the_record_nothing_is_written() {
-    let theirs = |ordered| Some(Found { number: 4, ours: false, ordered });
+    let theirs = |ordered| Some(Found { number: 4, ours: false, ordered, first: false });
     assert_eq!(plan(false, None), Plan::CreateAndPlace, "the first boot from the disk");
     assert_eq!(
         plan(false, theirs(true)),
@@ -162,13 +162,50 @@ fn the_entry_is_created_and_placed_once_and_after_the_record_nothing_is_written(
 /// the firmware never tried it again.
 #[test]
 fn an_own_option_a_reset_left_out_of_the_order_is_put_first_before_the_record() {
-    let ours = |ordered| Some(Found { number: 7, ours: true, ordered });
+    let ours = |ordered| Some(Found { number: 7, ours: true, ordered, first: false });
     assert_eq!(plan(false, ours(false)), Plan::Place(7));
     assert_eq!(plan(false, ours(true)), Plan::Mark(7), "in the order: only recorded");
     assert_eq!(plan(true, ours(false)), Plan::Nothing, "once recorded, never rewritten");
 }
 
 const PLACE: &str = include_str!("../../src/boot_entry/place.rs");
+
+/// An entry that boots this loader and comes first is what a create would
+/// leave: nothing is written, the record included.
+#[test]
+fn an_entry_already_first_writes_nothing_at_all() {
+    for ours in [true, false] {
+        let first = Some(Found { number: 3, ours, ordered: true, first: true });
+        assert_eq!(plan(false, first), Plan::Nothing, "ours: {ours}");
+    }
+    let later = Some(Found { number: 3, ours: true, ordered: true, first: false });
+    assert_eq!(plan(false, later), Plan::Mark(3), "named but not first: the person chose");
+}
+
+/// Of several options that boot this loader, the one first in BootOrder is
+/// the one planned from, so a stale second copy does not cause a write.
+#[test]
+fn the_option_first_in_the_order_is_the_one_planned_from() {
+    let stale = Found { number: 1, ours: true, ordered: false, first: false };
+    let placed = Found { number: 3, ours: true, ordered: true, first: true };
+    assert_eq!(choose(&[stale, placed]), Some(placed));
+    assert_eq!(plan(false, choose(&[stale, placed])), Plan::Nothing);
+    assert_eq!(choose(&[stale]), Some(stale));
+    assert_eq!(choose(&[]), None);
+}
+
+/// A disk that started before said "created": the record and the options
+/// live in the firmware, so the line says which of the two it was.
+#[test]
+fn a_create_says_why_no_record_was_found() {
+    assert!(why_create(None).contains("no record of an earlier boot"));
+    assert!(why_create(Some(&[0u8; RECORD_LEN])).contains("another device path"));
+    assert_ne!(why_create(None), why_create(Some(&[])));
+    assert!(PLACE.contains("why_create(stored.as_deref())"));
+    assert!(PLACE.contains("&format!(\"created and placed first: {why}\")"));
+    assert!(PLACE.contains("\"placed first: a reset had left it out of the boot order\""));
+    assert!(PLACE.contains("plan(recorded, choose(&found))"));
+}
 
 /// Each write is read back before the next, the record comes last, and no
 /// option or variable of the firmware is removed.
@@ -179,7 +216,7 @@ fn the_entry_is_written_then_read_back_and_recorded_last_and_nothing_is_removed(
     let write = create.find("vars::write_boot_option(rt, number, &option)").unwrap();
     let back =
         create.find("vars::boot_option(rt, number).as_deref() == Some(&option[..])").unwrap();
-    assert!(write < back && back < create.find("place(st, own, number);").unwrap());
+    assert!(write < back && back < create.find("place(st, own, number, &format!(").unwrap());
     let place = &PLACE[PLACE.find("fn place(").unwrap()..];
     let order = place.find("vars::write_boot_order(rt, &bytes(&order))").unwrap();
     let read = place.find("parse(&vars::boot_order(rt)).first() == Some(&number)").unwrap();
