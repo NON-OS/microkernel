@@ -19,6 +19,7 @@ import shutil
 import time
 from dataclasses import dataclass, field
 
+from . import stick, usb
 from .boot import boot
 from .devices import scratch_disks
 from .qemu import accelerator, command
@@ -62,8 +63,11 @@ def one(cell, paths, accel, out, attempt, timeout):
         if not served:
             return Run(cell.name, attempt, accel, time.monotonic() - started, ending,
                        [f"first boot: {ending}"], str(first))
+    if cell.usb_block:
+        stick.make(blk, paths.esp[cell.profile], blk, cell.usb_block)
     argv = command(cell, paths, accel, log, blk, variables, disks := scratch_disks(cell, stem))
-    text, reached, ending = boot(argv, log, timeout, also=cell.expect)
+    stick_wait = {"then": usb.lines(cell), "then_secs": usb.WAIT_SECS} if cell.usb_block else {}
+    text, reached, ending = boot(argv, log, timeout, also=cell.expect, **stick_wait)
     failures = judge(cell, text, reached, ending)
     for path in (blk, variables, *disks):
         path.unlink()

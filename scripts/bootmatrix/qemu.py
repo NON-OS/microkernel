@@ -61,7 +61,9 @@ def command(cell, paths, accel, serial_log, blk_copy, vars_copy, disks=()):
     argv = [
         paths.qemu, "-m", "2G", "-accel", accel, "-cpu", cpu_model(accel),
         "-smp", str(cell.cpus), "-machine", machine,
-        "-drive", f"format=raw,file=fat:rw:{paths.esp[cell.profile]}",
+        # A USB cell starts from its stick, which carries the ESP (stick.py);
+        # every other cell from the ESP folder.
+        *([] if cell.usb_block else ["-drive", f"format=raw,file=fat:rw:{paths.esp[cell.profile]}"]),
         "-drive", f"if=pflash,format=raw,readonly=on,file={paths.ovmf}",
         "-drive", f"if=pflash,format=raw,unit=1,file={vars_copy}",
     ]

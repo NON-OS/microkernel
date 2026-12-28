@@ -59,10 +59,26 @@ def verdict(cell, text):
     return bad
 
 
+# How long a USB cell waits for the lines of its stick once the boot is
+# ready: the disk probe says what it read, or that the stick gave nothing,
+# within a minute of its first tick (probe_rule.rs GIVE_UP_MS), and the
+# stick driver gives a device thirty seconds to come ready.
+WAIT_SECS = 120
+
+
+def lines(cell):
+    """What a USB cell waits for after readiness: the disk probe on a stick
+    the kernel can address, the line passing it over on one it cannot."""
+    if not cell.usb_block:
+        return []
+    return ["[DISK-PROBE] "] if cell.usb_block == 512 else [passed_over(cell.usb_block)]
+
+
 def usb_stick(argv, path, block):
     """The stick on the xHCI controller the extra devices carry, or on one of
-    its own when they carry none."""
-    stick = "usb-storage,bus=xhci.0,drive=usbstick,removable=on"
+    its own when they carry none, first to boot: the machine starts from it
+    (stick.py)."""
+    stick = "usb-storage,bus=xhci.0,drive=usbstick,removable=on,bootindex=0"
     if block != 512:
         stick += f",logical_block_size={block},physical_block_size={block}"
     controller = [] if any(a.startswith("qemu-xhci,id=xhci") for a in argv) else ["-device", "qemu-xhci,id=xhci"]
