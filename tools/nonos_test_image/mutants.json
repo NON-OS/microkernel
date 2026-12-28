@@ -958,5 +958,53 @@
   "file": "tools/nonos-drive-rows",
   "old": "shots = sorted(folder.glob(\"*.png\")) + sorted(",
   "new": "shots = sorted("
+ },
+ {
+  "name": "sets-runners-swapped",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "== (which == \"runners\")]",
+  "new": "== (which == \"desktop\")]"
+ },
+ {
+  "name": "sets-all-is-a-half",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    if which == \"all\":\n        return list(rows)\n",
+  "new": ""
+ },
+ {
+  "name": "sets-every-feature-a-runner",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": " if e.get(\"prebuilt\"))",
+  "new": ")"
+ },
+ {
+  "name": "sets-stamp-unchecked",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    if built != which:",
+  "new": "    if False:"
+ },
+ {
+  "name": "sets-stamp-unnamed",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "\"commit\": commit, \"set\": which,",
+  "new": "\"commit\": commit,"
+ },
+ {
+  "name": "sets-walk-unpicked",
+  "file": "tools/nonos-drive-rows",
+  "old": "    rows = ti.pick(ROOT, rows, a.set)\n",
+  "new": ""
+ },
+ {
+  "name": "sets-walk-reads-no-stamp",
+  "file": "tools/nonos-drive-rows",
+  "old": "        ti.check_set(record, a.set)\n",
+  "new": ""
+ },
+ {
+  "name": "sets-image-unpicked",
+  "file": "tools/nonos-test-image",
+  "old": "    rows = ti.pick(ROOT, rows, a.set)\n",
+  "new": ""
  }
 ]

@@ -7,6 +7,7 @@
     tools/nonos-test-image            judge its store from the pinned sizes, build it with
                                       tools/nonos-dev-image, then stamp it
     tools/nonos-test-image --print    the tools/nonos-dev-image command, and build nothing
+    tools/nonos-test-image --set S    build it for the rows of one half only: desktop or runners
 
 What it holds and why: tools/nonos_test_image/__init__.py. The stamp,
 target/dev/test-image.json, names the image by sha256; tools/nonos-drive-rows
@@ -28,6 +29,8 @@ from nonos_test_image.rows import RegistryError, load, unlisted  # noqa: E402
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--print", action="store_true", help="print the build command and build nothing")
+    ap.add_argument("--set", choices=ti.SETS, default="all",
+                    help="the rows the image is for: all, desktop, or runners (those of an upstream toolchain)")
     a = ap.parse_args(argv)
     try:
         rows, skipped = load(ROOT, (ROOT / ti.REGISTRY).read_text())
@@ -38,6 +41,7 @@ def main(argv=None):
     if missing:
         print(f"nonos-test-image: {missing[0]} is neither a row nor left out in {ti.REGISTRY}", file=sys.stderr)
         return 1
+    rows = ti.pick(ROOT, rows, a.set)
     cmd = [sys.executable, str(ROOT / "tools/nonos-dev-image")] + ti.build_args(rows)
     if a.print:
         print(" ".join(["tools/nonos-dev-image"] + ti.build_args(rows)))
@@ -57,7 +61,7 @@ def main(argv=None):
         print("nonos-test-image: tools/nonos-dev-image failed; no stamp written", file=sys.stderr)
         return 1
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    record = ti.stamp(ROOT, rows, commit)
+    record = ti.stamp(ROOT, rows, commit, a.set)
     path = ROOT / ti.STAMP
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
