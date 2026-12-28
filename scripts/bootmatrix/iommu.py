@@ -29,14 +29,25 @@ import re
 UNRESTRICTED = "DMA is unrestricted"
 # What each unit says once it blocks every requester id until a claim.
 REMAPPED = {"intel-iommu": "[VT-D] enumerated devices blocked until claimed",
-            "amd-iommu": "[AMD-VI] every other requester id blocked"}
+            "amd-iommu": "[AMD-VI] every other requester id blocked",
+            "amd-iommu-noir": "[AMD-VI] every other requester id blocked"}
+# The AMD units, with interrupt remapping and without it (intremap=off, whose
+# IVRS names no I/O APIC: src/arch/x86_64/iommu/amd_vi/intr_usable.rs).
+AMD = ("amd-iommu", "amd-iommu-noir")
+REMAP_OFF = "[AMD-VI] interrupt remapping off: IVRS names no I/O APIC"
+CAPABILITIES = re.compile(r"\[IOMMU\] capabilities aw=\d+ ir=(\d)")
+# The first command xHCI completes: its rings read and its event written by
+# DMA through the unit. A unit that let DMA pass untranslated failed here in
+# every boot, though the census, taken on a clock, saw it only in some.
+DMA_ANSWERED = "[driver_xhci] noop ok"
 AMD_VI_NAMED = "[AMD-VI] IVRS present"
 AMD_VI_UP = "[AMD-VI] IOMMU translation enabled, units="
 # Every posture line carries the unconfined count beside enforcing=. The line
 # is printed again each time the count changes, so the last one is current.
 POSTURE = re.compile(r"\[IOMMU\] (\S+) present, enforcing=(\d), unconfined grants=(\d+)([^\n]*)")
 # The posture each IOMMU QEMU can present must produce: (vendor, enforcing).
-EXPECTED_POSTURE = {"": ("none", "0"), "intel-iommu": ("intel-vt-d", "1"), "amd-iommu": ("amd-vi", "1")}
+EXPECTED_POSTURE = {"": ("none", "0"), "intel-iommu": ("intel-vt-d", "1"), "amd-iommu": ("amd-vi", "1"),
+                    "amd-iommu-noir": ("amd-vi", "1")}
 # The own line of the no-IOMMU posture, said once when the boot takes it:
 # dma-allowlist, only with DMA protection switched off (the boot menu, or a
 # dev-qemu loader); without it the boot stops (NKA-2026-030).
@@ -68,8 +79,29 @@ def judge(cell, text, reached):
             bad.append("no IOMMU in service and no no-IOMMU posture line")
         if postures and not any(t in postures[-1][3] for t in TAILS):
             bad.append("the last posture line does not name the no-IOMMU posture")
-    if cell.iommu == "amd-iommu" and AMD_VI_UP not in text:
+    if cell.iommu in AMD:
+        bad += judge_amd(cell, text, reached)
+    return bad
+
+
+def judge_amd(cell, text, reached):
+    """The unit in service, device DMA answered through it, and interrupt
+    remapping on, or off and said so, as the cell asks."""
+    bad = []
+    if AMD_VI_UP not in text:
         bad.append("the kernel never put the AMD-Vi unit in service")
+    if not reached:
+        return bad
+    if DMA_ANSWERED not in text:
+        bad.append("no device answered through the AMD-Vi unit: xHCI never completed a command")
+    want = "0" if cell.iommu == "amd-iommu-noir" else "1"
+    seen = CAPABILITIES.findall(text)
+    if not seen:
+        bad.append("no [IOMMU] capabilities line")
+    elif seen[-1] != want:
+        bad.append(f"interrupt remapping ir={seen[-1]}, expected ir={want}")
+    if (REMAP_OFF in text) != (want == "0"):
+        bad.append("interrupt remapping said off" if want == "1" else "interrupt remapping never said off")
     return bad
 
 

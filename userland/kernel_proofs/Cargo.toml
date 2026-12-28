@@ -60,6 +60,7 @@ nonos-capsule-wasm = []
 nonos-capsule-zig-std = []
 nonos-capsule-zig-test = []
 nonos-dev-unconfined-dma = []
+nonos-iommu-amdvi = []
 nonos-iommu-intremap = []
 # Named so the table write window, mounted here, reads as the kernel does: off,
 # and its pure rule tested (memory/paging/table_window_tests.rs).

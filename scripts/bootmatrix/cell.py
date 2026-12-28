@@ -24,7 +24,8 @@ class Cell:
     profile: str
     machine: str
     cpus: int
-    # The IOMMU QEMU presents: "" for none, "intel-iommu" or "amd-iommu".
+    # The IOMMU QEMU presents: "" for none, "intel-iommu", "amd-iommu", or
+    # "amd-iommu-noir", the AMD unit with interrupt remapping off.
     iommu: str = ""
     # Kill QEMU once the store is serving, then boot the same disk again and
     # require it to come back clean. Crash consistency of the block store.

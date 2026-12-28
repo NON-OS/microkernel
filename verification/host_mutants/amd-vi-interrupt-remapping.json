@@ -1,0 +1,134 @@
+[
+ {
+  "name": "ir-always-usable",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr_usable.rs",
+  "old": "    ioapics == 0 || named > 0\n",
+  "new": "    true\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi:: iommu_remap::"
+  ]
+ },
+ {
+  "name": "ir-ignores-the-rule",
+  "file": "src/arch/x86_64/iommu/amd_vi/intr/by_vector.rs",
+  "old": "super::super::units::is_enforcing() && USABLE.load(Ordering::Acquire)",
+  "new": "super::super::units::is_enforcing()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi:: iommu_remap::"
+  ]
+ },
+ {
+  "name": "ir-decided-after-enforcing",
+  "file": "src/arch/x86_64/iommu/amd_vi/bringup.rs",
+  "old": "    super::intr::set_usable(remap_usable(ioapics, named));\n    set_enforcing();\n",
+  "new": "    set_enforcing();\n    super::intr::set_usable(remap_usable(ioapics, named));\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi:: iommu_remap::"
+  ]
+ },
+ {
+  "name": "off-falls-to-vtd",
+  "file": "src/hardware/broker/irq/bind/remap_vendor.rs",
+  "old": "            AmdRoute::Refuse => return (Attempt::Failed, None),\n            AmdRoute::Elsewhere => {}\n",
+  "new": "            AmdRoute::Refuse | AmdRoute::Elsewhere => {}\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi:: iommu_remap::"
+  ]
+ },
+ {
+  "name": "off-routed-as-remap",
+  "file": "src/hardware/broker/irq/bind/amd_route.rs",
+  "old": "        (true, false) => AmdRoute::Refuse,\n",
+  "new": "        (true, false) => AmdRoute::Remap,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi:: iommu_remap::"
+  ]
+ },
+ {
+  "name": "caps-claim-remapping",
+  "file": "src/arch/x86_64/iommu/backend/amd_capabilities.rs",
+  "old": "        interrupt_remapping: crate::arch::x86_64::iommu::amd_vi::intr::is_remapping(),\n",
+  "new": "        interrupt_remapping: true,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi:: iommu_remap::"
+  ]
+ },
+ {
+  "name": "off-never-said",
+  "file": "src/arch/x86_64/iommu/amd_vi/init.rs",
+  "old": "                serial::println(REMAP_OFF);\n",
+  "new": "                super::unnamed::say_unnamed_ioapics();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/kernel_proofs && cargo test -q --offline -- amd_vi:: iommu_remap::"
+  ]
+ },
+ {
+  "name": "dma-witness-unread",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    if DMA_ANSWERED not in text:\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd bootmatrix.test_stop"
+  ]
+ },
+ {
+  "name": "noir-judged-as-on",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    want = \"0\" if cell.iommu == \"amd-iommu-noir\" else \"1\"\n",
+  "new": "    want = \"1\"\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd bootmatrix.test_stop"
+  ]
+ },
+ {
+  "name": "off-line-unread",
+  "file": "scripts/bootmatrix/iommu.py",
+  "old": "    if (REMAP_OFF in text) != (want == \"0\"):\n",
+  "new": "    if False:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd bootmatrix.test_stop"
+  ]
+ },
+ {
+  "name": "noir-unit-remaps",
+  "file": "scripts/bootmatrix/qemu.py",
+  "old": "    \"amd-iommu-noir\": \"amd-iommu,intremap=off,dma-remap=on\",\n",
+  "new": "    \"amd-iommu-noir\": \"amd-iommu,intremap=on,dma-remap=on\",\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd bootmatrix.test_stop"
+  ]
+ },
+ {
+  "name": "noir-dma-passes",
+  "file": "scripts/bootmatrix/qemu.py",
+  "old": "    \"amd-iommu-noir\": \"amd-iommu,intremap=off,dma-remap=on\",\n",
+  "new": "    \"amd-iommu-noir\": \"amd-iommu,intremap=off\",\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd scripts && rm -rf bootmatrix/__pycache__ && python3 -B -m unittest -q bootmatrix.test_amd bootmatrix.test_stop"
+  ]
+ }
+]

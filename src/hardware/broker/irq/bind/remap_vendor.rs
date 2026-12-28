@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Which interrupt remapping a broker message goes through: AMD's when its
-//! units are in service, else VT-d's when built, else none.
+//! units are in service (none when they remap nothing), else VT-d's when
+//! built, else none.
 
 use super::message::Routed;
 use super::remap_rule::Attempt;
@@ -22,8 +23,14 @@ use crate::drivers::pci::types::PciAddress;
 
 pub(super) fn attempt(address: &PciAddress, vector: u8, dest: u8) -> (Attempt, Option<Routed>) {
     #[cfg(feature = "nonos-iommu-amdvi")]
-    if crate::arch::x86_64::iommu::amd_vi::intr::is_remapping() {
-        return super::amd_remap::attempt(address, vector, dest);
+    {
+        use super::amd_route::{amd_route, AmdRoute};
+        use crate::arch::x86_64::iommu::amd_vi::{intr, is_enforcing};
+        match amd_route(is_enforcing(), intr::is_remapping()) {
+            AmdRoute::Remap => return super::amd_remap::attempt(address, vector, dest),
+            AmdRoute::Refuse => return (Attempt::Failed, None),
+            AmdRoute::Elsewhere => {}
+        }
     }
     #[cfg(feature = "nonos-iommu-intremap")]
     return super::remap::attempt(address, vector, dest);

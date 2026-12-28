@@ -21,6 +21,13 @@
 use crate::arch::x86_64::acpi::parser::other::amd_ioapic_requester;
 use crate::sys::serial::Line;
 
+/// How many I/O APICs the MADT lists, and how many of them an IVHD special
+/// entry names.
+pub(super) fn named_ioapics() -> (usize, usize) {
+    let all = crate::arch::x86_64::acpi::ioapics();
+    (all.len(), all.iter().filter(|io| amd_ioapic_requester(io.id).is_some()).count())
+}
+
 pub(super) fn say_unnamed_ioapics() {
     for io in crate::arch::x86_64::acpi::ioapics() {
         if amd_ioapic_requester(io.id).is_none() {

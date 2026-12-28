@@ -20,16 +20,26 @@
 //! still matches, or a broker vector sent as the plain message. Such a table
 //! is never also handed out by handle (table.rs).
 
+use core::sync::atomic::{AtomicBool, Ordering};
+
 use super::super::error::AmdViError;
 use super::super::flush::flush_interrupts;
 use super::super::intr_format::irte;
 use super::irte_write::write_irte;
 use super::table::{table_of, TABLES};
 
+/// Set at bring-up, before the units enforce, from `intr_usable`.
+static USABLE: AtomicBool = AtomicBool::new(false);
+
 /// Every unit in service, over a device table in which every entry refuses
-/// interrupts until it is given a table of its own.
+/// interrupts until it is given a table of its own, and the IVRS naming an
+/// I/O APIC, which a unit that remaps interrupts is named with.
 pub fn is_remapping() -> bool {
-    super::super::units::is_enforcing()
+    super::super::units::is_enforcing() && USABLE.load(Ordering::Acquire)
+}
+
+pub(in super::super) fn set_usable(usable: bool) {
+    USABLE.store(usable, Ordering::Release);
 }
 
 /// `vector` on the CPU with APIC id `dest`, for interrupts from `id` only.

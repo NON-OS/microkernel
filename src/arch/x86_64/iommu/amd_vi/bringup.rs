@@ -26,6 +26,7 @@ use super::efr::walks;
 use super::enable::enable_unit;
 use super::error::AmdViError;
 use super::intr_rule::passes_any;
+use super::intr_usable::remap_usable;
 use super::mmio::Unit;
 use super::pte::LEVELS;
 use super::regs;
@@ -60,6 +61,10 @@ pub(super) fn bring_up() -> Result<usize, AmdViError> {
         // freed, and every entry in it is blocked.
         unsafe { enable_unit(index, unit, table)? };
     }
+    // Decided before the units enforce, so no bind ever sees remapping on
+    // that a unit without it would leave every message of the device dropped.
+    let (ioapics, named) = super::unnamed::named_ioapics();
+    super::intr::set_usable(remap_usable(ioapics, named));
     set_enforcing();
     let enumerated = crate::bus::pci::enumerate_devices();
     let pci = enumerated.iter().map(|d| device_id(d.bus, d.device, d.function));

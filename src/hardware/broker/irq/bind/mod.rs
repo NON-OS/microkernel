@@ -23,6 +23,8 @@
 
 #[cfg(feature = "nonos-iommu-amdvi")]
 mod amd_remap;
+#[cfg(feature = "nonos-iommu-amdvi")]
+mod amd_route;
 mod bind;
 mod enter;
 mod grant_run;

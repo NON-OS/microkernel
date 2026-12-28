@@ -42,6 +42,7 @@ CELLS = [
     Cell("q35-iommu-up", "up", "q35", 1, iommu="intel-iommu"),
     Cell("q35-iommu-smp4", "smp", "q35", 4, iommu="intel-iommu"),
     Cell("q35-amdvi-up", "up", "q35", 1, iommu="amd-iommu"),
+    Cell("q35-amdvi-noir-up", "up", "q35", 1, iommu="amd-iommu-noir"),
     Cell("q35-noiommu-up", "up", "q35", 1, stops=True),
     Cell("q35-iommu-legacy-virtio", "up", "q35", 1, "intel-iommu", usb_block=512, legacy_virtio=True),
     Cell("q35-kill-reboot", "up", "q35", 1, iommu="intel-iommu", kill=True),

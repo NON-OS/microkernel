@@ -16,7 +16,8 @@
 
 //! What AMD-Vi guarantees while its units are in service. Leaves carry FC,
 //! so every translated access snoops CPU caches, which is what snoop control
-//! means on VT-d. Interrupts are remapped whenever the units are.
+//! means on VT-d. Interrupts are remapped whenever the units are and the
+//! IVRS names an I/O APIC.
 
 use crate::arch::x86_64::acpi::parser::other::amd_units_left_off;
 use crate::arch::x86_64::iommu::amd_vi::domain::MAX_DOMAINS;
@@ -32,8 +33,9 @@ pub(super) fn amd_vi() -> IommuCapabilities {
         vendor: IommuVendor::AmdVi,
         enforcing: true,
         address_width_bits: 48,
-        // Every entry has IV from bring-up on: remapped, or refused.
-        interrupt_remapping: true,
+        // Every entry has IV from bring-up on: remapped, or refused; with
+        // no I/O APIC in the IVRS, refused (amd_vi::intr_usable).
+        interrupt_remapping: crate::arch::x86_64::iommu::amd_vi::intr::is_remapping(),
         page_sizes: 1 << 12,
         snoop_control: true,
         domain_count: MAX_DOMAINS as u32,
