@@ -88,17 +88,43 @@ class Rules(unittest.TestCase):
         self.assertEqual(missing("test-image", replace(GOOD, test_image=False, full_image=False)), [])
 
     def test_a_first_build_needs_its_disk_and_the_next_one_little(self):
+        first = replace(GOOD, full_image=False, test_image=False)
         for t, gb in BUILDS.items():
-            self.assertEqual(missing(t, replace(GOOD, free_gb=gb)), [], (t, "the floor itself is enough"))
+            self.assertEqual(missing(t, replace(first, free_gb=gb)), [], (t, "the floor itself is enough"))
             again = CHECK_AGAIN_FREE_GB if t == "check" else AGAIN_FREE_GB
             self.assertEqual(missing(t, replace(GOOD, free_gb=again, built=True)), [], t)
             self.assertEqual(len(missing(t, replace(GOOD, free_gb=again - 1, built=True))), 1, t)
             for fact, where in (("free_gb", "the checkout"), ("store_gb", "/nix"), ("windows_gb", "Windows drive")):
-                line, = missing(t, replace(GOOD, **{fact: gb - 1}))
+                line, = missing(t, replace(first, **{fact: gb - 1}))
                 self.assertIn(f"missing disk: {gb - 1} GB free", line, (t, fact))
                 self.assertIn(where, line, (t, fact))
-            self.assertEqual(missing(t, replace(GOOD, free_gb=1), least_gb=0), [], t)
+            self.assertEqual(missing(t, replace(first, free_gb=1), least_gb=0), [], t)
         self.assertGreater(BUILDS["check"], BUILDS["build"])
+
+    def test_make_full_asks_for_its_language_images_beside_the_build(self):
+        f = replace(GOOD, full_image=False, languages_mb=2201)
+        gb = BUILDS["full"] + 3
+        self.assertEqual(missing("full", replace(f, free_gb=gb)), [])
+        line, = missing("full", replace(f, free_gb=gb - 1))
+        self.assertIn(f"make full fills up to {gb} GB", line)
+        self.assertEqual(missing("test-image", replace(f, free_gb=BUILDS["test-image"])), [], "the test image carries none")
+
+    def test_the_image_of_another_profile_does_not_make_a_twin_small(self):
+        for t, image in (("full", "full_image"), ("test-image", "test_image")):
+            f = replace(GOOD, built=True, **{image: False}, free_gb=AGAIN_FREE_GB)
+            line, = missing(t, f)
+            self.assertIn(f"fills up to {BUILDS[t]} GB", line, t)
+            self.assertEqual(missing(t, replace(f, **{image: True})), [], t)
+
+    def test_the_language_images_are_read_from_their_pins(self):
+        from nonos_dev_image import medium
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        mb = machine.languages_mb(root)
+        laid = -(-2 * sum(f.size for f in medium.wanted(root)) // 1_000_000)
+        self.assertGreaterEqual(mb, laid)
+        self.assertLessEqual(mb, laid + sum(m for _, m in medium.MAKING.values()))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(machine.languages_mb(d), 0, "a tree that pins none asks for none")
 
     def test_little_memory_stops_a_build_and_some_is_noted(self):
         for t in BUILDS:

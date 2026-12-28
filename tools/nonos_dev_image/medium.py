@@ -99,3 +99,31 @@ def languages(root):
         what, words = SAID[p]
         out.append((p, what, words, entry["version"], entry["image_size"]))
     return out
+
+
+# What making each image costs on a build host of 4 cores, each built from
+# Alpine v3.25 fetched over the network and its own build reproducing its pin:
+# (minutes, MB on disk while it is made: the image and the Alpine packages it
+# is built from, kept in the folder's cache; for Rust also the ripgrep source
+# it ships). All six: about 36 min and 1.2 GB.
+MAKING = {
+    "gcc": (4, 156),
+    "python3": (1, 42),
+    "nodejs": (1, 60),
+    "go": (14, 206),
+    "rust": (9, 455),
+    "clang23": (7, 304),
+}
+
+
+def room_mb(root, folder=FOLDER):
+    """The MB the language images take on this machine during a build, from
+    the sizes their pins name: the making of each one `folder` lacks or holds
+    at another size, and the copies a build lays of every image, its pack in
+    the seal's work and the tools region of the stick. Sizes only, so it reads
+    no image; the doctor stage holds each to its pin."""
+    files = wanted(root)
+    at = Path(root) / folder / "linux"
+    lacking = {f.package for f in files if not ((at / f.name).is_file() and (at / f.name).stat().st_size == f.size)}
+    laid = 2 * sum(f.size for f in files)
+    return sum(MAKING[p][1] for p in lacking) + -(-laid // 1_000_000)

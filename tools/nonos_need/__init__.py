@@ -84,8 +84,13 @@ def machine_lacks(target, f, min_free_gb=None):
         out.append("a path without a space: make splits file names at one, so move the checkout")
     gb, where = least_free(f)
     want = BUILDS[target]
-    if f.built:
+    # A twin of another profile seals afresh: only the image of the target
+    # itself makes the next build of it small.
+    again = {"full": f.full_image, "test-image": f.test_image}.get(target, f.built)
+    if again:
         want = CHECK_AGAIN_FREE_GB if target == "check" else AGAIN_FREE_GB
+    if target == "full":
+        want += -(-f.languages_mb // 1000)
     want = want if min_free_gb is None else min_free_gb
     if gb < want:
         out.append(f"disk: {gb} GB free {where}, and make {target} fills up to {want} GB")
