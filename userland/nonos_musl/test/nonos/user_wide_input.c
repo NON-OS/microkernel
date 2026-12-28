@@ -4,7 +4,10 @@
  *
  * One message of a mebibyte on the standard input of a child, read in
  * pieces far shorter than it. The child is sh, which runs its standard
- * input a line at a time until it ends (userland/capsule_sh). The parent
+ * input a line at a time until it ends (userland/capsule_sh), started by
+ * its path, /bin/sh: posix_spawnp looks a bare name up under /capsules
+ * alone (nonos_musl overlay/src/nonos/spawn.c), where no sh is laid, and
+ * the test failed there with "sh did not start". The parent
  * hands the whole script to the kernel in one MkProcInput, so each read
  * of the child takes the front of that one message and leaves the rest
  * first in line (src/ipc/nonos_inbox/take.rs). Line i of the script is
@@ -79,7 +82,7 @@ int main(void)
 	posix_spawn_file_actions_adddup2(&fa, in[0], 0);
 	posix_spawn_file_actions_adddup2(&fa, out[1], 1);
 	char *argv[] = { "sh", 0 };
-	int rc = posix_spawnp(&pid, "sh", &fa, 0, argv, environ);
+	int rc = posix_spawn(&pid, "/bin/sh", &fa, 0, argv, environ);
 	posix_spawn_file_actions_destroy(&fa);
 	CHECK(rc == 0, "sh did not start: %s\n", strerror(rc));
 	close(in[0]); in[0] = -1;
