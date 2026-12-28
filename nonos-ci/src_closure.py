@@ -291,14 +291,14 @@ class Unit:
 
 
 def units(tree, nix):
-    """Each use of src.paths in one .nix file, with its list and recipe."""
+    """Each use of src.paths or src.recipe in one .nix file, with its list and recipe."""
     text = tree.read(nix)
     code, bodies = lex(text)
     strings = string_bindings(text, code)
     lists = list_bindings(text, code)
     inds = ind_bindings(text, code, bodies)
     out = []
-    for m in re.finditer(r"\bsrc\.paths\s*", text):
+    for m in re.finditer(r"\bsrc\.(?:paths|recipe)\s*", text):
         if not code[m.start()]:
             continue
         line = text.count("\n", 0, m.start()) + 1
