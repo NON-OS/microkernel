@@ -46,3 +46,4 @@ pub use own_volume::own_volume;
 pub use shadow_read::read_floor_shadow;
 pub use store_copy::store_copy;
 pub use types::{FileLoadError, FileResult};
+pub use volumes::open_root;

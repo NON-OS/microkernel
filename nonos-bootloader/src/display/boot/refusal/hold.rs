@@ -18,7 +18,6 @@
 //! 30 s pass. The refusal is already final; this only delays the restart that
 //! follows, and never waits without boot services.
 
-use uefi::proto::console::text::Input;
 use uefi::table::boot::BootServices;
 
 pub use crate::boot::util::HOLD_S;
@@ -56,12 +55,6 @@ pub fn hold(draw: impl Fn(u32)) {
     reason_was_shown();
 }
 
-fn key_pressed(bs: &BootServices) -> bool {
-    let Ok(handle) = bs.get_handle_for_protocol::<Input>() else {
-        return false;
-    };
-    let Ok(mut input) = bs.open_protocol_exclusive::<Input>(handle) else {
-        return false;
-    };
-    matches!(input.read_key(), Ok(Some(_)))
+fn key_pressed(_bs: &BootServices) -> bool {
+    crate::console_in::read_key().is_some()
 }

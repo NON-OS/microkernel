@@ -15,22 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use uefi::prelude::*;
-use uefi::proto::console::text::{Input, Key, ScanCode};
+use uefi::proto::console::text::{Key, ScanCode};
 
 use super::nav::Nav;
 use crate::display::look;
 
-pub(super) fn poll(bs: &BootServices) -> Nav {
-    let Ok(handle) = bs.get_handle_for_protocol::<Input>() else {
-        return Nav::None;
-    };
-    let Ok(mut input) = bs.open_protocol_exclusive::<Input>(handle) else {
-        return Nav::None;
-    };
-    match input.read_key() {
-        Ok(Some(Key::Special(code))) => special(code),
-        Ok(Some(Key::Printable(ch))) => printable(u16::from(ch)),
-        _ => Nav::None,
+pub(super) fn poll(_bs: &BootServices) -> Nav {
+    match crate::console_in::read_key() {
+        Some(Key::Special(code)) => special(code),
+        Some(Key::Printable(ch)) => printable(u16::from(ch)),
+        None => Nav::None,
     }
 }
 

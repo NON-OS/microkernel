@@ -88,7 +88,8 @@ pub fn first_root<R>(
     Ok(None)
 }
 
-fn open_root(bs: &BootServices, handle: Handle) -> Option<Directory> {
+/// The root of the volume on `handle`, opened by a GET_PROTOCOL borrow.
+pub fn open_root(bs: &BootServices, handle: Handle) -> Option<Directory> {
     let params = OpenProtocolParams { handle, agent: bs.image_handle(), controller: None };
     // SAFETY: a GET_PROTOCOL borrow of the file system for the life of `fs`
     // alone, which nothing here uninstalls while it is held; the root it

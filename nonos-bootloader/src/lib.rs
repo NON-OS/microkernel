@@ -29,6 +29,7 @@ pub mod boot;
 pub mod boot_entry;
 pub mod bootmenu;
 pub mod config;
+pub mod console_in;
 pub mod crypto;
 pub mod display;
 pub mod entropy;

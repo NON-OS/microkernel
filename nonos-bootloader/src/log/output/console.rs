@@ -18,7 +18,6 @@ extern crate alloc;
 
 use alloc::format;
 use uefi::prelude::*;
-use uefi::Identify;
 
 use crate::log::buffer::{utf8_to_utf16, Utf16Buffer};
 use crate::log::global::{get_boot_services, increment_log_count, is_initialized};
@@ -60,25 +59,20 @@ pub fn write_log_global(level: LogLevel, category: &str, message: &str) {
     increment_log_count();
 }
 
-/// Write directly to console via Boot Services protocol lookup
-unsafe fn write_to_console_via_bs(bs: &BootServices, message: &str) {
-    // Locate Simple Text Output Protocol
-    let search =
-        uefi::table::boot::SearchType::ByProtocol(&uefi::proto::console::text::Output::GUID);
-
-    if let Ok(handles) = bs.locate_handle_buffer(search) {
-        if let Some(&handle) = handles.first() {
-            if let Ok(mut output) =
-                bs.open_protocol_exclusive::<uefi::proto::console::text::Output>(handle)
-            {
-                let mut buf = [0u16; 512];
-                let len = utf8_to_utf16(message, &mut buf);
-
-                if let Ok(s) = uefi::CStr16::from_u16_with_nul(&buf[..len]) {
-                    let _ = output.output_string(s);
-                }
-            }
-        }
+/// Write to ConOut, the console splitter that reaches the screen and every
+/// serial terminal the firmware drives. An EXCLUSIVE open of the first
+/// handle carrying text output made the firmware stop the splitter on that
+/// device (UEFI OpenProtocol) where the handle was a device, so later lines
+/// written through the system table no longer reached it.
+unsafe fn write_to_console_via_bs(_bs: &BootServices, message: &str) {
+    let mut buf = [0u16; 512];
+    let len = utf8_to_utf16(message, &mut buf);
+    if let Ok(s) = uefi::CStr16::from_u16_with_nul(&buf[..len]) {
+        let mut table = uefi_services::system_table();
+        // SAFETY: uefi_services keeps the system table the loader was started
+        // with, valid until ExitBootServices; the logger writes nothing after.
+        let st = unsafe { table.as_mut() };
+        let _ = st.stdout().output_string(s);
     }
 }
 

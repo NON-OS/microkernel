@@ -24,12 +24,10 @@ use uefi::Identify;
 pub fn find_shell(bs: &BootServices) -> Option<&'static uefi::CStr16> {
     let handles = bs.locate_handle_buffer(SearchType::ByProtocol(&SimpleFileSystem::GUID)).ok()?;
     for handle in handles.iter() {
-        if let Ok(mut fs) = bs.open_protocol_exclusive::<SimpleFileSystem>(*handle) {
-            if let Ok(mut root) = fs.open_volume() {
-                for path in &SHELL_PATHS {
-                    if root.open(path, FileMode::Read, FileAttribute::empty()).is_ok() {
-                        return Some(path);
-                    }
+        if let Some(mut root) = crate::loader::file::open_root(bs, *handle) {
+            for path in &SHELL_PATHS {
+                if root.open(path, FileMode::Read, FileAttribute::empty()).is_ok() {
+                    return Some(path);
                 }
             }
         }
