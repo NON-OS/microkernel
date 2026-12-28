@@ -51,19 +51,46 @@ pub struct Found {
     pub ours: bool,
     /// BootOrder names it.
     pub ordered: bool,
+    /// BootOrder names it first.
+    pub first: bool,
 }
 
 /// The plan from whether the loader's record exists for this path and which
 /// option, if any, already boots it. An option of another's making is left
 /// where it is; only the loader's own, left out of the order by a reset
 /// between its two writes, is put in it.
+///
+/// An option that boots this loader and comes first in BootOrder is already
+/// what a create would leave, so nothing at all is written: no option, no
+/// order and no record.
 pub fn plan(recorded: bool, found: Option<Found>) -> Plan {
     match (recorded, found) {
         (true, _) => Plan::Nothing,
+        (false, Some(f)) if f.first => Plan::Nothing,
         (false, Some(f)) if f.ours && !f.ordered => Plan::Place(f.number),
         (false, Some(f)) => Plan::Mark(f.number),
         (false, None) => Plan::CreateAndPlace,
     }
+}
+
+/// Why a loader that may have started from this disk before finds no
+/// record for its path, from the record the firmware returned, if any. The
+/// record and the boot options live in the firmware's variable store, not
+/// on the disk, so a copy of the disk started with a new store, or a store
+/// that was cleared, has neither, and the entry is created again.
+pub fn why_create(stored: Option<&[u8]>) -> &'static str {
+    match stored {
+        None => "the firmware holds no record of an earlier boot (a new or cleared variable store)",
+        Some(_) => {
+            "the record is for another device path (the disk, its partition or its slot changed)"
+        }
+    }
+}
+
+/// The option to plan from, among those that boot this loader: one BootOrder
+/// names first if there is one, else the first found.
+pub fn choose(found: &[Found]) -> Option<Found> {
+    found.iter().copied().find(|f| f.first).or_else(|| found.first().copied())
 }
 
 /// Whether `entry`, an option's device path list, boots the loader whose

@@ -33,7 +33,7 @@ use uefi::prelude::*;
 use super::boot_order::{bytes, free_number, parse, prepend};
 use super::load_option::{encode, file_path_list, DESCRIPTION};
 use super::own_path::{fixed_disk, own_path};
-use super::own_rule::{boots_own, plan, Found, Plan};
+use super::own_rule::{boots_own, choose, plan, why_create, Found, Plan};
 use super::record::{record, records_path};
 use super::vars;
 use crate::log::logger::{log_info_st, log_warn_st};
@@ -46,27 +46,35 @@ pub fn place_own_entry(st: &mut SystemTable<Boot>) {
         return;
     };
     let rt = st.runtime_services();
-    let recorded = vars::record(rt).is_some_and(|stored| records_path(&stored, &own));
+    let stored = vars::record(rt);
+    let recorded = stored.as_deref().is_some_and(|stored| records_path(stored, &own));
     let used = if recorded { Vec::new() } else { vars::boot_numbers(rt) };
     let order = parse(&vars::boot_order(rt));
     let mine = encode(&DESCRIPTION, &own);
-    let found = used.iter().copied().find_map(|n| {
-        let option = vars::boot_option(rt, n)?;
-        let boots = file_path_list(&option).is_some_and(|list| boots_own(list, &own));
-        let ours = mine.as_deref() == Some(&option[..]);
-        boots.then_some(Found { number: n, ours, ordered: order.contains(&n) })
-    });
-    match plan(recorded, found) {
+    let found: Vec<Found> = used
+        .iter()
+        .copied()
+        .filter_map(|n| {
+            let option = vars::boot_option(rt, n)?;
+            let boots = file_path_list(&option).is_some_and(|list| boots_own(list, &own));
+            let ours = mine.as_deref() == Some(&option[..]);
+            let (ordered, first) = (order.contains(&n), order.first() == Some(&n));
+            boots.then_some(Found { number: n, ours, ordered, first })
+        })
+        .collect();
+    match plan(recorded, choose(&found)) {
         Plan::Nothing => {}
         Plan::Mark(n) => {
             vars::write_record(rt, &record(n, &own));
         }
-        Plan::Place(n) => place(st, &own, n),
-        Plan::CreateAndPlace => create_and_place(st, &own, &used),
+        Plan::Place(n) => {
+            place(st, &own, n, "placed first: a reset had left it out of the boot order")
+        }
+        Plan::CreateAndPlace => create_and_place(st, &own, &used, why_create(stored.as_deref())),
     }
 }
 
-fn create_and_place(st: &mut SystemTable<Boot>, own: &[u8], used: &[u16]) {
+fn create_and_place(st: &mut SystemTable<Boot>, own: &[u8], used: &[u16], why: &str) {
     let rt = st.runtime_services();
     let (Some(number), Some(option)) = (free_number(used), encode(&DESCRIPTION, own)) else {
         return;
@@ -77,12 +85,12 @@ fn create_and_place(st: &mut SystemTable<Boot>, own: &[u8], used: &[u16]) {
     if !made {
         return log_warn_st(st, "boot", "boot entry: firmware did not keep the new option");
     }
-    place(st, own, number);
+    place(st, own, number, &format!("created and placed first: {why}"));
 }
 
 /// Option `number`, which boots this loader, first in BootOrder, read back,
 /// then the record.
-fn place(st: &mut SystemTable<Boot>, own: &[u8], number: u16) {
+fn place(st: &mut SystemTable<Boot>, own: &[u8], number: u16, said: &str) {
     let rt = st.runtime_services();
     let order = prepend(&parse(&vars::boot_order(rt)), number);
     let ordered = vars::write_boot_order(rt, &bytes(&order))
@@ -91,11 +99,7 @@ fn place(st: &mut SystemTable<Boot>, own: &[u8], number: u16) {
         return log_warn_st(st, "boot", "boot entry: firmware did not keep the boot order");
     }
     if vars::write_record(rt, &record(number, own)) {
-        log_info_st(
-            st,
-            "boot",
-            &format!("boot entry Boot{:04X} NØNOS created and placed first", number),
-        );
+        log_info_st(st, "boot", &format!("boot entry Boot{:04X} NØNOS {said}", number));
     } else {
         log_warn_st(st, "boot", "boot entry: firmware refused a variable write");
     }
