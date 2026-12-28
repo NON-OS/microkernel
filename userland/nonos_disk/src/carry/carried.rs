@@ -33,8 +33,9 @@ pub struct Carried {
     /// Signed programs not carried for another reason: a file the vfs
     /// listed and would not return, or a path the store's table cannot hold.
     pub skipped: usize,
-    /// Files the Linux programs read, carried after them: a standard
-    /// library, the link table. And those the store had no room left for.
+    /// Files the Linux programs read, carried before them: a standard
+    /// library, the link table. And those the store had no room for, which
+    /// the screen says (describe/shared.rs).
     pub data: usize,
     pub data_left_out: usize,
     /// The wallpapers kept at setup that were carried, and those that could

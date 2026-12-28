@@ -90,3 +90,26 @@ fn a_plan_with_tools_says_so() {
     let both = "2 programs over the 100.7 MB store limit, 3 not whole";
     assert_eq!(rows[4], ("left out", both.to_string()), "one row for both");
 }
+
+#[test]
+fn files_the_linux_programs_read_left_out_are_said_in_the_one_row() {
+    let mut carried = gather(&mut FakeVfs::default());
+    let f = files::files();
+    let image = files::image(&f);
+    let plan =
+        Plan::new(MIN_DISK_SECTORS, &image, carried.store.clone(), entropy::ENTROPY).unwrap();
+    let whole = describe(&plan, &carried).len();
+    let cases = [
+        ((0, 0, 1), "1 file Linux programs read: over the 100.7 MB store limit"),
+        ((0, 0, 3), "3 files Linux programs read: over the 100.7 MB store limit"),
+        ((2, 0, 1), "2 programs, 1 file over the 100.7 MB store limit"),
+        ((0, 4, 3), "3 files over the 100.7 MB store limit, 4 not whole"),
+        ((1, 4, 3), "1 program, 3 files over 100.7 MB, 4 not whole"),
+    ];
+    for ((programs, skipped, data), want) in cases {
+        (carried.left_out, carried.skipped, carried.data_left_out) = (programs, skipped, data);
+        let rows = describe(&plan, &carried);
+        assert_eq!(rows.len(), whole + 1, "one row for all of it: {want}");
+        assert_eq!((rows[4].label, rows[4].value.as_str()), ("left out", want));
+    }
+}

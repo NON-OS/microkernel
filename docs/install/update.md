@@ -47,7 +47,7 @@ After an update:
 
 - the data volume, with what NØNOS keeps in it (downloaded models and imported files), its key header, the disk plan and the partition table, untouched;
 - the answers of setup from the store of the disk itself, which is not encrypted, when they are there and check as the reader of setup itself checks them; otherwise the answers of the running boot, as an install carries them;
-- from the running boot, as an install carries them: the wallpapers those answers keep, the signed programs the stick carries, and the files the Linux programs read.
+- from the running boot, as an install carries them: the wallpapers those answers keep, the files the Linux programs read, and the signed programs the stick carries.
 
 Not carried by an update:
 

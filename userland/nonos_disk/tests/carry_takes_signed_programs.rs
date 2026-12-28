@@ -75,12 +75,15 @@ fn programs_past_the_store_are_left_out_whole() {
     let small = signed(&mut v, "/capsules/small.elf", "/capsules/small", 1000);
     let (c, names) = names(&mut v);
     let proofs: usize = PROOFS.iter().map(|p| p.len()).sum();
-    assert_eq!((c.programs, c.left_out, c.left_out_bytes), (2, 1, (STORE / 2 - MIB + proofs) as u64));
+    assert_eq!(
+        (c.programs, c.left_out, c.left_out_bytes),
+        (2, 1, (STORE / 2 - MIB + proofs) as u64)
+    );
     assert_eq!(names[4..], small);
 }
 
 #[test]
-fn the_files_linux_programs_read_travel_after_them() {
+fn the_files_linux_programs_read_travel_before_them() {
     let mut v = FakeVfs::default();
     let python = signed(&mut v, "/linux/usr/bin/python3", "/linux/usr/bin/python3", 200);
     v.put("/linux/usr/lib/python312.zip", b"stdlib");
@@ -90,15 +93,29 @@ fn the_files_linux_programs_read_travel_after_them() {
     v.put("/linux/bin/stray.manifest.bin", b"a proof without its program");
     let (c, names) = names(&mut v);
     let data = ["/linux/etc/nonos-links", "/linux/usr/lib/python312.zip"].map(String::from);
-    assert_eq!(names, [python, data.to_vec()].concat(), "programs first, then data, in path order");
+    assert_eq!(names, [data.to_vec(), python].concat(), "data first, then programs, in path order");
     assert_eq!((c.programs, c.data, c.data_left_out), (1, 2, 0));
+}
+
+/// Programs that fill the store first leave no room for a standard
+/// library carried after them, and an interpreter without it cannot start.
+#[test]
+fn a_store_the_programs_would_fill_keeps_the_files_they_read() {
+    let mut v = FakeVfs::default();
+    let python = signed(&mut v, "/linux/usr/bin/python3", "/linux/usr/bin/python3", 200);
+    signed(&mut v, "/linux/usr/bin/big", "/linux/usr/bin/big", STORE - 5 * MIB);
+    v.put("/linux/usr/lib/python312.zip", &vec![0; 10 * MIB]);
+    let (c, names) = names(&mut v);
+    assert_eq!((c.programs, c.left_out, c.data, c.data_left_out), (1, 1, 1, 0));
+    assert!(names.contains(&"/linux/usr/lib/python312.zip".to_string()));
+    assert!(python.iter().all(|p| names.contains(p)), "the interpreter and its library together");
 }
 
 #[test]
 fn data_past_the_store_is_left_out_and_counted() {
     let mut v = FakeVfs::default();
-    signed(&mut v, "/linux/usr/bin/python3", "/linux/usr/bin/python3", STORE - 5 * MIB);
-    v.put("/linux/usr/lib/python312.zip", &vec![0; 10 * MIB]);
+    signed(&mut v, "/linux/usr/bin/python3", "/linux/usr/bin/python3", 200);
+    v.put("/linux/usr/lib/python312.zip", &vec![0; STORE + MIB]);
     let (c, _) = names(&mut v);
     assert_eq!((c.programs, c.data, c.data_left_out), (1, 0, 1));
 }

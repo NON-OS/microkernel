@@ -1,0 +1,74 @@
+[
+ {
+  "name": "stick-data-not-carried",
+  "file": "userland/nonos_disk/src/carry/gather.rs",
+  "old": "    for path in linux_data(&listed(src, \"/linux/\")) {",
+  "new": "    for path in linux_data(&[]) {",
+  "crate": "userland/nonos_disk",
+  "cmd": [
+   "cargo",
+   "test",
+   "-q"
+  ]
+ },
+ {
+  "name": "stick-data-full-not-counted",
+  "file": "userland/nonos_disk/src/carry/gather.rs",
+  "old": "            Err(StoreError::Full) => data_left_out += 1,\n            Err(_) => {}\n        }\n    }\n    let (mut programs",
+  "new": "            Err(StoreError::Full) => {}\n            Err(_) => {}\n        }\n    }\n    let (mut programs",
+  "crate": "userland/nonos_disk",
+  "cmd": [
+   "cargo",
+   "test",
+   "-q"
+  ]
+ },
+ {
+  "name": "stick-data-carried-not-counted",
+  "file": "userland/nonos_disk/src/carry/gather.rs",
+  "old": "            Ok(()) => data += 1,",
+  "new": "            Ok(()) => {}",
+  "crate": "userland/nonos_disk",
+  "cmd": [
+   "cargo",
+   "test",
+   "-q"
+  ]
+ },
+ {
+  "name": "stick-data-left-out-unsaid",
+  "file": "userland/nonos_disk/src/describe/shared.rs",
+  "old": "            row(\"left out\", format!(\"{files} Linux programs read: over the {most} store limit\"))\n",
+  "new": "",
+  "crate": "userland/nonos_disk",
+  "cmd": [
+   "cargo",
+   "test",
+   "-q"
+  ]
+ },
+ {
+  "name": "stick-data-left-out-beside-programs-unsaid",
+  "file": "userland/nonos_disk/src/describe/shared.rs",
+  "old": "            row(\"left out\", format!(\"{n} program{s}, {files} over the {most} store limit\"))\n",
+  "new": "",
+  "crate": "userland/nonos_disk",
+  "cmd": [
+   "cargo",
+   "test",
+   "-q"
+  ]
+ },
+ {
+  "name": "stick-programs-before-data",
+  "file": "userland/nonos_disk/src/carry/gather.rs",
+  "old": "    let (mut data, mut data_left_out) = (0, 0);\n    for path in linux_data(&listed(src, \"/linux/\")) {\n        let Some(file) = src.read(&path) else { continue };\n        match store.add_all(&[(path.as_str(), file.as_slice())]) {\n            Ok(()) => data += 1,\n            Err(StoreError::Full) => data_left_out += 1,\n            Err(_) => {}\n        }\n    }\n    let (mut programs, mut left_out, mut left_out_bytes, mut skipped) = (0, 0, 0, 0);\n    for tree in TREES {\n        let listing = listed(src, tree);\n        for set in signed_sets(&listing) {\n            let files: Option<Vec<Vec<u8>>> = set.iter().map(|p| src.read(p)).collect();\n            let Some(files) = files else {\n                skipped += 1;\n                continue;\n            };\n            let group: Vec<(&str, &[u8])> =\n                set.iter().zip(&files).map(|(p, f)| (p.as_str(), f.as_slice())).collect();\n            match store.add_all(&group) {\n                Ok(()) => programs += 1,\n                Err(StoreError::Full) => {\n                    left_out += 1;\n                    left_out_bytes += files.iter().map(|f| f.len() as u64).sum::<u64>();\n                }\n                Err(StoreError::BadName | StoreError::Duplicate) => skipped += 1,\n            }\n        }\n    }\n",
+  "new": "    let (mut data, mut data_left_out) = (0, 0);\n    let (mut programs, mut left_out, mut left_out_bytes, mut skipped) = (0, 0, 0, 0);\n    for tree in TREES {\n        let listing = listed(src, tree);\n        for set in signed_sets(&listing) {\n            let files: Option<Vec<Vec<u8>>> = set.iter().map(|p| src.read(p)).collect();\n            let Some(files) = files else {\n                skipped += 1;\n                continue;\n            };\n            let group: Vec<(&str, &[u8])> =\n                set.iter().zip(&files).map(|(p, f)| (p.as_str(), f.as_slice())).collect();\n            match store.add_all(&group) {\n                Ok(()) => programs += 1,\n                Err(StoreError::Full) => {\n                    left_out += 1;\n                    left_out_bytes += files.iter().map(|f| f.len() as u64).sum::<u64>();\n                }\n                Err(StoreError::BadName | StoreError::Duplicate) => skipped += 1,\n            }\n        }\n    }\n    for path in linux_data(&listed(src, \"/linux/\")) {\n        let Some(file) = src.read(&path) else { continue };\n        match store.add_all(&[(path.as_str(), file.as_slice())]) {\n            Ok(()) => data += 1,\n            Err(StoreError::Full) => data_left_out += 1,\n            Err(_) => {}\n        }\n    }\n",
+  "crate": "userland/nonos_disk",
+  "cmd": [
+   "cargo",
+   "test",
+   "-q"
+  ]
+ }
+]
