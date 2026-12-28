@@ -140,13 +140,32 @@ class Collect(unittest.TestCase):
         self.assertTrue(rev and all(any(r in u for u in urls) for r in rev))
 
     def test_prefixes_local_and_other_schemes_are_not_asked(self):
-        urls = [w.url for w in collect.wanted()]
+        with unittest.mock.patch.object(collect, "fetched", lambda url: None):
+            urls = [w.url for w in collect.wanted()]
         self.assertFalse([u for u in urls if collect.PREFIX.fullmatch(u.rsplit("/", 1)[-1])])
         self.assertFalse([u for u in urls if collect.LOCAL.match(u) or not u.startswith(("https://", "http://"))])
         self.assertEqual(len(urls), len(set(urls)))
         for local in ("http://qwenchat/x", "http://localhost/x"):
             self.assertTrue(collect.LOCAL.match(local), local)
         self.assertFalse(collect.LOCAL.match("http://mirror.nonos.software:80/linux/x.tar"))
+
+    def test_each_chunk_is_asked_by_its_blake3_once_its_list_is_the_pin(self):
+        from nonos_linux_pack.image_format import CHUNK_MIN, chunk_list
+        from nonos_linux_pack.image_hash import digest
+        image = bytes(range(256)) * (CHUNK_MIN // 256) + b"tail"
+        listing = chunk_list(image, CHUNK_MIN)
+        url = f"http://m.example:80/linux/{digest(listing).hex()}.chunks"
+        other = "http://m.example:80/linux/" + "ab" * 32 + ".chunks"
+        rows = [collect.Want(url, "image", "entry", len(listing)), collect.Want(other, "listing", "index")]
+        with unittest.mock.patch.object(collect, "catalogue", lambda root=None: rows):
+            got = collect.chunks(get={url: listing, other: listing}.get)
+        first, last = digest(image[:CHUNK_MIN]).hex(), digest(b"tail").hex()
+        at = "http://m.example:80/files-"
+        self.assertEqual(got, [collect.Want(f"{at}{first[0]}/{first}", "chunk", "entry", CHUNK_MIN),
+                               collect.Want(f"{at}{last[0]}/{last}", "chunk", "entry", 4)])
+        with unittest.mock.patch.object(collect, "catalogue", lambda root=None: rows):
+            self.assertEqual(collect.chunks(get=lambda u: None), [])
+        self.assertFalse([w.url for w in collect.catalogue() if w.url.endswith(".image")])
 
     def test_a_url_pinned_twice_keeps_the_size_one_pin_records(self):
         url = "https://m.example/linux/ab.chunks"

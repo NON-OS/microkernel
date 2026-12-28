@@ -25,6 +25,10 @@ source recipe's content as <B>.tar, as the sources lock pins it, and each
 app image as <measurement>.image and <measurement>.chunks, as its entry
 under nonos-data/market/images pins it. With --source-cache, DIR/sources/
 also holds each pinned source file of the capsule builds by its sha256, as
-tools/nonos_source_fetch asks the mirror for it. --check makes nothing and names
-every file that is missing or not its pin, with the command that makes it.
-Nothing is published: copying the folder to the mirror is the owner's."""
+tools/nonos_source_fetch asks the mirror for it. DIR/pages/ is laid from them,
+exactly what is pushed: one directory for each repository whose Pages site
+serves the mirror, each chunk of an image a file named by its BLAKE3, no file
+over 100 MB and no site over 1 GB (pages.py, docs/market/mirror-pages.md).
+--check makes nothing and names every file that is missing or not its pin,
+with the command that makes it. Nothing is published: pushing DIR/pages is
+the owner's."""

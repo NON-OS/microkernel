@@ -1,7 +1,8 @@
 //! The listings installed from an image: `linux.nonos-image-<package>`,
 //! which the kernel passes as `nonos-image-<package>`, inside the in-tree
 //! tools' namespace (tools.rs), so the catalogue's reserved names cover it.
-//! The mirror serves an image and its chunk list at paths named by the pin.
+//! The mirror serves an image's chunk list at a path named by the pin, and
+//! each chunk at one named by the chunk's own digest.
 //! Pure, so the host proofs hold the names and paths.
 
 use alloc::string::String;
@@ -29,9 +30,13 @@ pub fn list_path(pin: &[u8; 32]) -> String {
     path(pin, ".chunks")
 }
 
-/// Where a mirror serves the image the list pinned as `pin` describes.
-pub fn image_path(pin: &[u8; 32]) -> String {
-    path(pin, ".image")
+/// Where a mirror serves the chunk whose BLAKE3 is `digest`, a file of its
+/// own: in the site of the digest's first hex digit, `/files-0/` to
+/// `/files-f/`, so no file is larger than a chunk and the chunks of every
+/// image spread evenly over sixteen sites (docs/market/mirror-pages.md).
+pub fn chunk_path(digest: &[u8; 32]) -> String {
+    let name = hex(digest);
+    alloc::format!("/files-{}/{name}", &name[..1])
 }
 
 /// The pin as the 64 lower-case hex digits paths and the cache name it by.

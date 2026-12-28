@@ -58,6 +58,7 @@ flowchart LR
 |---|---|
 | [App images](app-images.md) | when the pin moves, the build command, the size bound, files larger than a pack, publishing, the LibreOffice re-pins of 2026-11-05, toolchain images |
 | [Catalogue boot plan](catalogue-boot-plan.md) | the 0.9.3 plan for 17 catalogue apps: the image, one boot and one log per app, three checks that must fail closed, the verdict and the release step |
+| [The mirror on GitHub Pages](mirror-pages.md) | what a device asks the mirror for, the seventeen sites and their limits, the folder to push, the owner's push commands |
 | [Logo licences](logos-licences.md) | one row per recipe, checked 2026-10-25, the clauses read, the release decisions, what the catalogue ships |
 | [Evidence](evidence/) | screenshots of runs of 2026-10-25 and 2026-10-26 (keyring addresses, the meter on two profiles, the TPM probe, the development catalogue on the devnet) and a profanity install through the development mirror |
 

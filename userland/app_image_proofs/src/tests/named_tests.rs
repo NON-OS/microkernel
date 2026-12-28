@@ -16,15 +16,22 @@
 
 //! Which listings install from an image, and where a mirror serves them.
 
-use crate::install::image::named::{hex, image, image_path, list_path, PREFIX};
+use crate::install::image::named::{chunk_path, hex, image, list_path, PREFIX};
 
 #[test]
 fn an_image_listing_names_its_package() {
     assert_eq!(PREFIX, "nonos-image-");
     assert_eq!(image("nonos-image-telegram-desktop"), Some("telegram-desktop"));
     assert_eq!(image("nonos-image-libstdc++"), Some("libstdc++"));
-    for no in ["telegram-desktop", "nonos-rg", "nonos-image-", "nonos-image--x", "nonos-image-A",
-               "nonos-image-a/b", "nonos-image-.x"] {
+    for no in [
+        "telegram-desktop",
+        "nonos-rg",
+        "nonos-image-",
+        "nonos-image--x",
+        "nonos-image-A",
+        "nonos-image-a/b",
+        "nonos-image-.x",
+    ] {
         assert_eq!(image(no), None, "{no}");
     }
     assert_eq!(image(&format!("nonos-image-{}", "a".repeat(65))), None);
@@ -37,7 +44,18 @@ fn the_paths_are_the_pin_in_hex() {
     pin[31] = 0x01;
     assert_eq!(hex(&pin), format!("ab{}01", "00".repeat(30)));
     assert_eq!(list_path(&pin), format!("/linux/{}.chunks", hex(&pin)));
-    assert_eq!(image_path(&pin), format!("/linux/{}.image", hex(&pin)));
+}
+
+#[test]
+fn a_chunk_is_served_in_the_site_of_its_first_hex_digit() {
+    let mut digest = [0x11u8; 32];
+    digest[0] = 0xc7;
+    digest[31] = 0x0e;
+    assert_eq!(chunk_path(&digest), format!("/files-c/c7{}0e", "11".repeat(30)));
+    for (first, site) in [(0x00, '0'), (0x9f, '9'), (0xa0, 'a'), (0xff, 'f')] {
+        digest[0] = first;
+        assert!(chunk_path(&digest).starts_with(&format!("/files-{site}/")), "{first:#x}");
+    }
 }
 
 #[test]

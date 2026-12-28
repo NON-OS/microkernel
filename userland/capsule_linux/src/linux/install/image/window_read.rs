@@ -51,7 +51,7 @@ pub(super) fn read(
     if !fit {
         lane.conn = None;
     }
-    let bytes = whole.then(|| span::chunk(raw, &lane.at, list.total)).flatten();
+    let bytes = whole.then(|| span::chunk(raw, &lane.at, lane.at.end)).flatten();
     let ok = bytes.filter(|b| list.holds(chunk, b)).map(|b| {
         // One the store would not take is fetched again when it is read.
         let _ = cache::keep_chunk(pin, chunk, &b);

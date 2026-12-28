@@ -5,6 +5,7 @@
 //! fetched this image; what it serves is held to the same digests as on
 //! the mixnet, by the same code (run.rs).
 
+use alloc::string::String;
 use alloc::vec::Vec;
 use core::ops::Range;
 
@@ -38,12 +39,12 @@ pub fn list(m: &Mirror, path: &str) -> Option<Vec<u8>> {
     raw.and_then(body)
 }
 
-/// `ranges` asked at once, one socket each; each read as it comes.
-pub fn many(m: &Mirror, path: &str, ranges: &[Range<u64>], total: u64) -> Vec<Option<Vec<u8>>> {
+/// `asks` sent at once, one socket each; each read as it comes.
+pub fn many(m: &Mirror, asks: &[(String, Range<u64>)]) -> Vec<Option<Vec<u8>>> {
     let t0 = timing::now();
-    let open: Vec<Option<u32>> = ranges
+    let open: Vec<Option<u32>> = asks
         .iter()
-        .map(|r| {
+        .map(|(path, r)| {
             let h = open(m)?;
             match send_all(h, span::request(path, m.host, r).as_bytes()) {
                 Some(()) => Some(h),
@@ -54,14 +55,14 @@ pub fn many(m: &Mirror, path: &str, ranges: &[Range<u64>], total: u64) -> Vec<Op
             }
         })
         .collect();
-    let mut got: Vec<Vec<u8>> = ranges.iter().map(|_| Vec::new()).collect();
+    let mut got: Vec<Vec<u8>> = asks.iter().map(|_| Vec::new()).collect();
     let mut done: Vec<bool> = open.iter().map(Option::is_none).collect();
     let mut quiet = Deadline::after_ms(IDLE_MS);
     while !done.iter().all(|d| *d) && !quiet.expired() {
         let mut moved = false;
         for (i, h) in open.iter().enumerate() {
             let (Some(h), false) = (h, done[i]) else { continue };
-            let cap = usize::try_from(ranges[i].end - ranges[i].start).unwrap_or(usize::MAX);
+            let cap = usize::try_from(asks[i].1.end - asks[i].1.start).unwrap_or(usize::MAX);
             if let Some((0, part)) = call(OP_RECV, &h.to_le_bytes(), READ) {
                 moved |= !part.is_empty();
                 got[i].extend_from_slice(&part);
@@ -76,7 +77,7 @@ pub fn many(m: &Mirror, path: &str, ranges: &[Range<u64>], total: u64) -> Vec<Op
     open.iter().flatten().for_each(|h| close(*h));
     let bytes = got.iter().map(Vec::len).sum();
     timing::got(bytes, timing::now().saturating_sub(t0));
-    got.into_iter().zip(ranges).map(|(raw, r)| span::chunk(raw, r, total)).collect()
+    got.into_iter().zip(asks).map(|(raw, (_, r))| span::chunk(raw, r, r.end)).collect()
 }
 
 /// A stream socket to the mirror's address, dialled directly.

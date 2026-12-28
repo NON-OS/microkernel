@@ -9,7 +9,6 @@ use nonos_app_image::{next, ChunkList};
 use super::super::Why;
 use super::cache;
 use super::fetch::{self, Mirror};
-use super::named::image_path;
 use super::route_pick::{width, Route};
 use super::route_use::reach;
 use super::run::{refused, say};
@@ -33,7 +32,7 @@ pub(super) fn fetch_missing(m: &Mirror, pin: &[u8; 32], list: &ChunkList) -> Res
     }
     if m.route == Route::Mixnet {
         let mut sched = Sched::new(held, width(m.route));
-        return match super::window::fetch(m, pin, list, &image_path(pin), &mut sched) {
+        return match super::window::fetch(m, pin, list, &mut sched) {
             true => Ok(()),
             false => Err(refused("its chunks stopped coming; what came is kept for the next try")),
         };
@@ -47,8 +46,8 @@ pub(super) fn fetch_missing(m: &Mirror, pin: &[u8; 32], list: &ChunkList) -> Res
         if batch.is_empty() {
             return Ok(());
         }
-        let ranges: Vec<_> = batch.iter().filter_map(|i| list.range(*i)).collect();
-        let got = fetch::many(m, &image_path(pin), &ranges, list.total);
+        let asks: Vec<_> = batch.iter().filter_map(|i| fetch::place(list, *i)).collect();
+        let got = fetch::many(m, &asks);
         let mut came = false;
         for (i, bytes) in batch.iter().zip(got) {
             if let Some(b) = bytes.filter(|b| list.holds(*i, b)) {
@@ -66,10 +65,8 @@ pub(super) fn fetch_missing(m: &Mirror, pin: &[u8; 32], list: &ChunkList) -> Res
 
 /// Chunk `i` fetched now, when it was not kept or is no longer its digest.
 pub(super) fn fetched(m: &Mirror, pin: &[u8; 32], list: &ChunkList, i: usize) -> Option<Vec<u8>> {
-    let r = list.range(i)?;
-    let b = (0..=AGAIN).find_map(|_| {
-        fetch::chunk(m, &image_path(pin), &r, list.total).filter(|b| list.holds(i, b))
-    })?;
+    let (path, r) = fetch::place(list, i)?;
+    let b = (0..=AGAIN).find_map(|_| fetch::chunk(m, &path, &r).filter(|b| list.holds(i, b)))?;
     cache::keep_chunk(pin, i, &b);
     Some(b)
 }

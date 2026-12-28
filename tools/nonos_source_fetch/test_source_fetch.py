@@ -64,10 +64,15 @@ class Fetch(unittest.TestCase):
         return sf.fetch(self.out, WANT, ["http://up1/f.tar", "http://up2/f.tar"], mirror=mirror,
                         cache=self.cache, tries=2, delay=0, opener=net, tell=self.told.append)
 
+    def test_the_mirror_serves_a_file_in_the_site_of_its_first_digit(self):
+        want = "c" + "0" * 62 + "e"
+        first = sf.places(want, [], "http://m", Path("/c"))[0]
+        self.assertEqual(first, ("mirror", f"http://m/files-c/{want}"))
+
     def test_the_mirror_is_asked_first_by_the_sha256(self):
-        net = Net({f"http://m/sources/{WANT}": GOOD, "http://up1/f.tar": GOOD})
+        net = Net({f"http://m/files-{WANT[0]}/{WANT}": GOOD, "http://up1/f.tar": GOOD})
         self.run_fetch(net)
-        self.assertEqual(net.asked, [f"http://m/sources/{WANT}"])
+        self.assertEqual(net.asked, [f"http://m/files-{WANT[0]}/{WANT}"])
         self.assertEqual(self.out.read_bytes(), GOOD)
         self.assertEqual(sorted(p.name for p in self.out.parent.iterdir()), ["f.tar"])
 
@@ -94,11 +99,11 @@ class Fetch(unittest.TestCase):
         self.assertEqual(list(self.out.parent.iterdir()), [])
 
     def test_a_host_that_fails_is_passed_over_after_its_tries(self):
-        net = Net({f"http://m/sources/{WANT}": 503, "http://up1/f.tar": 503, "http://up2/f.tar": GOOD})
+        net = Net({f"http://m/files-{WANT[0]}/{WANT}": 503, "http://up1/f.tar": 503, "http://up2/f.tar": GOOD})
         self.run_fetch(net)
-        self.assertEqual(net.asked, [f"http://m/sources/{WANT}"] + ["http://up1/f.tar"] * 2 + ["http://up2/f.tar"])
+        self.assertEqual(net.asked, [f"http://m/files-{WANT[0]}/{WANT}"] + ["http://up1/f.tar"] * 2 + ["http://up2/f.tar"])
         self.assertEqual(self.out.read_bytes(), GOOD)
-        self.assertEqual(self.told, [f"mirror http://m/sources/{WANT}: HTTP 503; trying the next place",
+        self.assertEqual(self.told, [f"mirror http://m/files-{WANT[0]}/{WANT}: HTTP 503; trying the next place",
                                      "upstream http://up1/f.tar: HTTP 503; trying the next place",
                                      "upstream http://up2/f.tar: gave f.tar"])
 
@@ -116,11 +121,11 @@ class Fetch(unittest.TestCase):
         self.assertTrue(any("from the cache" in t for t in self.told))
 
     def test_other_bytes_stop_the_fetch_and_leave_nothing(self):
-        net = Net({f"http://m/sources/{WANT}": b"not it", "http://up1/f.tar": GOOD})
+        net = Net({f"http://m/files-{WANT[0]}/{WANT}": b"not it", "http://up1/f.tar": GOOD})
         with self.assertRaises(sf.Refused) as e:
             self.run_fetch(net)
         self.assertIn("not the pinned", str(e.exception))
-        self.assertEqual(net.asked, [f"http://m/sources/{WANT}"])
+        self.assertEqual(net.asked, [f"http://m/files-{WANT[0]}/{WANT}"])
         self.assertEqual(list(self.out.parent.iterdir()), [])
 
     def test_a_wrong_cache_entry_is_refused(self):
@@ -134,7 +139,7 @@ class Fetch(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.run_fetch(Net({"http://up1/f.tar": 503}))
         text = str(e.exception)
-        for part in (f"mirror http://m/sources/{WANT}: HTTP 404", "upstream http://up1/f.tar: HTTP 503",
+        for part in (f"mirror http://m/files-{WANT[0]}/{WANT}: HTTP 404", "upstream http://up1/f.tar: HTTP 503",
                      "upstream http://up2/f.tar: HTTP 404", "cache", "absent"):
             self.assertIn(part, text)
 
@@ -172,12 +177,12 @@ class Fetch(unittest.TestCase):
                     os.environ[k] = v
 
     def test_a_mirror_that_answers_an_error_costs_no_wait(self):
-        net = Net({f"http://m/sources/{WANT}": 522, "http://up1/f.tar": GOOD})
+        net = Net({f"http://m/files-{WANT[0]}/{WANT}": 522, "http://up1/f.tar": GOOD})
         start = time.monotonic()
         sf.fetch(self.out, WANT, ["http://up1/f.tar"], mirror="http://m", cache=self.cache,
                  tries=3, delay=30, opener=net, tell=self.told.append)
         self.assertLess(time.monotonic() - start, 5)
-        self.assertEqual(net.asked, [f"http://m/sources/{WANT}", "http://up1/f.tar"])
+        self.assertEqual(net.asked, [f"http://m/files-{WANT[0]}/{WANT}", "http://up1/f.tar"])
 
     def test_a_mirror_that_accepts_and_says_nothing_for_twenty_seconds_is_left_within_seconds(self):
         held = socket.socket()
@@ -198,7 +203,7 @@ class Fetch(unittest.TestCase):
         self.assertEqual(self.out.read_bytes(), GOOD)
         self.assertLess(took, sf.MIRROR_TIMEOUT + 5, self.told)
         self.assertLessEqual(sf.MIRROR_TIMEOUT, 10)
-        self.assertTrue(self.told[0].startswith(f"mirror http://localhost:{port}/sources/{WANT}: "), self.told)
+        self.assertTrue(self.told[0].startswith(f"mirror http://localhost:{port}/files-{WANT[0]}/{WANT}: "), self.told)
 
 
 # A download of a file: curl or wget with an output file or a pipe.

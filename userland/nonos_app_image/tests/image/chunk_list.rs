@@ -56,6 +56,20 @@ fn every_chunk_holds_its_bytes_and_no_other() {
 }
 
 #[test]
+fn each_chunk_is_named_by_its_own_blake3() {
+    let img = image();
+    let (l, pin) = list(&img, CHUNK_MIN);
+    let c = ChunkList::parse(&l, &pin).expect("pinned");
+    assert!(c.count() > 1);
+    for i in 0..c.count() {
+        let r = c.range(i).expect("in range");
+        let want = blake3::hash(&img[r.start as usize..r.end as usize]);
+        assert_eq!(c.digest(i), Some(want.as_bytes()));
+    }
+    assert!(c.digest(c.count()).is_none());
+}
+
+#[test]
 fn a_member_is_cut_out_of_the_chunks_that_cover_it() {
     let img = image();
     let (l, pin) = list(&img, CHUNK_MIN);
@@ -91,7 +105,10 @@ fn lists_off_the_layout_are_refused() {
     assert_eq!(read(&|b| b[8] = 2), Err(Refused::Magic));
     assert_eq!(read(&|b| b[30] = 1), Err(Refused::Magic));
     assert_eq!(read(&|b| b[12..16].copy_from_slice(&3u32.to_le_bytes())), Err(Refused::TooLarge));
-    assert_eq!(read(&|b| b[12..16].copy_from_slice(&(32u32 << 20).to_le_bytes())), Err(Refused::TooLarge));
+    assert_eq!(
+        read(&|b| b[12..16].copy_from_slice(&(32u32 << 20).to_le_bytes())),
+        Err(Refused::TooLarge)
+    );
     assert_eq!(read(&|b| b[16..24].copy_from_slice(&0u64.to_le_bytes())), Err(Refused::TooLarge));
     assert_eq!(read(&|b| b.push(0)), Err(Refused::Layout));
     assert_eq!(read(&|b| b.truncate(b.len() - 1)), Err(Refused::Layout));
