@@ -51,7 +51,7 @@ impl ChatRef {
 fn name_of(entity: &Value, profile: &str) -> String {
     let shown = entity.at(&[profile, "displayName"]).str();
     let local = entity.get("localDisplayName").str();
-    String::from(shown.filter(|s| !s.is_empty()).or(local).unwrap_or(""))
+    super::clean::name(shown.filter(|s| !s.is_empty()).or(local).unwrap_or(""))
 }
 
 /// A `chatInfo` object: the chat it names and the name to show for it. Only
