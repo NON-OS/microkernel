@@ -6152,6 +6152,7 @@ outside_run nonos-ci-attack_suite sh -c 'cd nonos-ci && python3 -m unittest disc
 outside_run scripts-bootmatrix sh -c 'cd scripts && python3 -m unittest discover -s bootmatrix -t . -p "test_*.py"'
 outside_run scripts-path_locks sh -c 'cd scripts && python3 -m unittest test_check_path_locks'
 outside_run nonos-ci-land_test bash nonos-ci/land_test.sh
+outside_run nonos-ci-apostrophe python3 -m unittest nonos-ci/test_check_apostrophe_s.py
 wait "${outside_pids[@]}"
 for rc in "${outside_dir}"/*.rc; do
     name="$(basename "${rc}" .rc)"
