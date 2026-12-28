@@ -5,7 +5,7 @@
 """Walk every row waiting for a boot on the test image: one image, one command, one table.
 
     tools/nonos-drive-rows --plan                  the boots and the rows of each, booting nothing
-    tools/nonos-drive-rows --out DIR [--only ID] [--skip-alone] [--jobs N]
+    tools/nonos-drive-rows --out DIR [--only ID] [--skip-alone] [--share K/N] [--jobs N]
                                                    boot the test image and walk the rows
 
 Everything on one image, written to one results table:
@@ -21,8 +21,10 @@ them, run side by side, at most N at once, each boot in a state folder of
 its own. DIR gets a folder per group with one per boot (main/boot-1,
 m3-smp-1-.../boot-1, kept/kept-first ...), results.jsonl with one line per
 row, results.md with the same as one table, and walk.json: the image and
-registry by sha256, the commit, the plan and the counts. The exit status is
-0 only when every row passed."""
+registry by sha256, the commit, the plan and the counts. With --share K/N
+it walks only share K of the rows dealt over N machines
+(nonos_test_image/share.py). The exit status is 0 only when every row
+passed."""
 
 import argparse
 import hashlib
@@ -39,6 +41,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_drive.batch import stamp  # noqa: E402
 from nonos_test_image.rows import RegistryError, kept_chain, load, plan, shared_rows, unlisted  # noqa: E402
+from nonos_test_image.share import ShareError, parse, share_of  # noqa: E402
 from nonos_test_image.walk import JOBS, summary, table, walk_side_by_side  # noqa: E402
 
 # Where the boots of the kept disk keep it, its TPM and firmware variables
@@ -61,6 +64,8 @@ def main(argv=None):
     ap.add_argument("--only", action="append", default=[], metavar="ID", help="walk this row alone (repeatable)")
     ap.add_argument("--skip-alone", action="store_true",
                     help="a quick walk: only the boots several rows share, no row with a boot of its own nor the kept disk")
+    ap.add_argument("--share", metavar="K/N",
+                    help="walk only share K of the rows dealt over N machines, balanced by how long each can wait")
     ap.add_argument("--jobs", type=int, default=JOBS, metavar="N",
                     help=f"machines run at once: each machine's boots, and the kept disk, side by side (default {JOBS})")
     a = ap.parse_args(argv)
@@ -77,10 +82,19 @@ def main(argv=None):
     if unknown:
         print(f"nonos-drive-rows: no row {unknown[0]} in {ti.REGISTRY}", file=sys.stderr)
         return 1
+    if a.only and a.share:
+        ap.error("--only and --share each choose the rows: give one")
     if a.only:
         rows = [r for r in rows if r.id in a.only]
     if a.skip_alone:
         rows = shared_rows(rows)
+    if a.share:
+        try:
+            rows, most = share_of(rows, *parse(a.share))
+        except ShareError as e:
+            print(f"nonos-drive-rows: --share {e}", file=sys.stderr)
+            return 1
+        print(f"nonos-drive-rows: share {a.share}: {len(rows)} rows, waiting {most / 3600:.1f} h at most")
     boots, chain = plan(rows), kept_chain(rows)
     if a.plan:
         for b in describe(boots, chain):

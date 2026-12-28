@@ -886,5 +886,53 @@
   "file": "tools/nonos_test_image/rows.py",
   "old": "steps[at].startswith((\"wait:\", IN_FRONT))",
   "new": "steps[at].startswith(\"wait:\")"
+ },
+ {
+  "name": "share-then-waits-nothing",
+  "file": "tools/nonos_test_image/share.py",
+  "old": "\"then\": 600.0",
+  "new": "\"then\": 0.0"
+ },
+ {
+  "name": "share-rounds-counted-once",
+  "file": "tools/nonos_test_image/share.py",
+  "old": "return secs(most) * bound(body.split(\";\"))",
+  "new": "return bound(body.split(\";\"))"
+ },
+ {
+  "name": "share-prelude-paid-each-row",
+  "file": "tools/nonos_test_image/share.py",
+  "old": "prelude[boot] if boot and boot not in held[k] else 0.0",
+  "new": "prelude[boot] if boot else 0.0"
+ },
+ {
+  "name": "share-kept-disk-split",
+  "file": "tools/nonos_test_image/share.py",
+  "old": "            if r is kept[0]:\n                out.append(([k.id for k in kept], None, sum(bound(k.prelude) for k in kept)))",
+  "new": "            out.append(([r.id], None, bound(r.prelude)))"
+ },
+ {
+  "name": "share-tie-to-the-last",
+  "file": "tools/nonos_test_image/share.py",
+  "old": "key=lambda k: (load[k] + cost(k), k))",
+  "new": "key=lambda k: (load[k] + cost(k), -k))"
+ },
+ {
+  "name": "share-lightest-dealt-first",
+  "file": "tools/nonos_test_image/share.py",
+  "old": "key=lambda iu: (-iu[1][2], iu[0])",
+  "new": "key=lambda iu: (iu[1][2], iu[0])"
+ },
+ {
+  "name": "share-not-applied",
+  "file": "tools/nonos-drive-rows",
+  "old": "            rows, most = share_of(rows, *parse(a.share))",
+  "new": "            most = share_of(rows, *parse(a.share))[1]"
+ },
+ {
+  "name": "share-beside-only",
+  "file": "tools/nonos-drive-rows",
+  "old": "    if a.only and a.share:",
+  "new": "    if False:"
  }
 ]
