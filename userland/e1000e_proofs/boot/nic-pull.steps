@@ -1,0 +1,17 @@
+# The network card of a running machine pulled out, on an Intel 82574L
+# (--lane nic=e1000e) behind a PCIe root port of its own (--lane nic-pull)
+# and a remapping unit (iommu=intel). The card is a PCIe function, so its
+# requests reach the unit under its own id and the claim confines it; a
+# conventional PCI card such as the 8254x behind the same port is refused,
+# as no unit can tell its requests apart (src/arch/x86_64/iommu/own_id.rs,
+# held by kernel_proofs iommu_own_id). QEMU presses the slot's attention
+# button (QMP device_del); capsule_acpi's native hot plug ejects the card
+# once nothing holds it (hotplug/native/act.rs) and says so, and net_core
+# finds the bound card silent. The card is pulled once net_core polls it
+# (its first DHCP line). Each wait after the first reads from where the
+# step before it began, so a line printed while that step ran is met.
+until:e1000e: link up :1200
+then:[NET-CORE] DHCP asking for a lease:600
+unplug:lane-nic
+then:: ejected, 1 functions:60
+then:[NET-CORE] link down, or its driver silent; no lease shown:30

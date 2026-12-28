@@ -169,11 +169,11 @@ pass = ["line:driver.e1000: link down: the cable is out, or nothing answers at i
 machine = ["--lane", "iommu=intel", "--lane", "nic=e1000", "--fresh"]
 
 [[row]]
-id = "e1000-nic-pull"
-steps = "userland/e1000_proofs/boot/nic-pull.steps"
+id = "e1000e-nic-pull"
+steps = "userland/e1000e_proofs/boot/nic-pull.steps"
 pass = ["line:: ejected, 1 functions", "line:[NET-CORE] link down, or its driver silent; no lease shown",
         "none:panicked at"]
-machine = ["--lane", "iommu=intel", "--lane", "nic=e1000", "--lane", "nic-pull", "--fresh"]
+machine = ["--lane", "iommu=intel", "--lane", "nic=e1000e", "--lane", "nic-pull", "--fresh"]
 
 [[row]]
 id = "rtl8139-link-down"
