@@ -28,5 +28,8 @@ pub const FLUSH_MS: u64 = 30_000;
 /// The longest one sleep on the interrupt before the used ring is looked
 /// at again, so a completion whose interrupt was lost is found by then.
 pub const WAIT_SLICE_MS: u64 = 100;
+/// With no interrupt bound, how long a wait sleeps before the used ring is
+/// looked at again.
+pub const POLL_MS: u64 = 1;
 /// How long a device may take to read back zero after a reset.
 pub const RESET_MS: u64 = 1_000;

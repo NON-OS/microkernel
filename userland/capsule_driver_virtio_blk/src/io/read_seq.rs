@@ -17,9 +17,13 @@
 use nonos_libc::{slice::into::irq_poll_into, IrqPollOut};
 
 use crate::queue::Fault;
+use crate::setup::POLLED;
 
 /// The interrupt sequence as it stands, for a wait to start from.
 pub(super) fn read_seq(grant: u64) -> Result<u64, Fault> {
+    if grant == POLLED {
+        return Ok(0);
+    }
     let mut out = IrqPollOut { seq: 0, overflow: 0 };
     if irq_poll_into(grant, &mut out) < 0 {
         return Err(Fault::Wait);

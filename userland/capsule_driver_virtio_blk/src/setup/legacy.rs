@@ -45,7 +45,7 @@ pub fn run(dev: Found, claim_epoch: u64) -> Result<Driver, &'static str> {
 
 fn live(dev: Found, claim_epoch: u64, regs: Regs) -> Result<Driver, &'static str> {
     step("irq-bind");
-    let irq = irq::bind(&dev, claim_epoch)?;
+    let irq = irq::bind(&dev, claim_epoch);
     step("negotiate");
     let cache = negotiate(regs)?;
     let size = queue_size(regs)?;
@@ -58,7 +58,7 @@ fn live(dev: Found, claim_epoch: u64, regs: Regs) -> Result<Driver, &'static str
     program(regs, dma.ring.phys, irq.msix)?;
     let capacity_sectors = capacity(regs, irq.msix)?;
     driver_ok(regs);
-    if mk_irq_ack(irq.grant) < 0 {
+    if irq.grant != irq::POLLED && mk_irq_ack(irq.grant) < 0 {
         return Err("virtio-blk: irq ack failed");
     }
     step("ready");

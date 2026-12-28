@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The interrupt a bring-up binds: one MSI-X vector of the device's own
-//! when the function has MSI-X, its INTx line only without, and neither
-//! refused by name with the claim given back.
+//! when the function has MSI-X, its INTx line only without, and with
+//! neither, as under an IOMMU that remaps no interrupt, the queue polled.
 
-use nonos_libc::{events, offer_irq, Event};
+use nonos_libc::{acks, events, offer_irq, said, Event};
 
 use super::bench::bench;
 use crate::queue::ring_bytes;
-use crate::setup;
+use crate::setup::{self, POLLED};
 
 fn binds() -> Vec<Event> {
     events().into_iter().filter(|e| matches!(e, Event::IrqBind { .. })).collect()
@@ -47,12 +47,24 @@ fn intx_serves_a_function_without_msix() {
 }
 
 #[test]
-fn a_function_with_neither_is_refused_by_name_and_given_back() {
+fn a_function_with_no_vector_and_no_line_is_polled() {
     let _dev = bench(8, 2048, 0);
     offer_irq(false, true);
-    let refused = setup::run().err();
-    assert_eq!(refused, Some("virtio-blk: no MSI-X vector and no routed INTx line"));
-    assert_eq!(events().last(), Some(&Event::Release));
+    let driver = setup::run().expect("the disk is still served");
+    assert_eq!(driver.irq_grant, POLLED);
+    assert_eq!(binds(), [Event::IrqBind { msix: true }], "no line was asked for");
+    assert!(said().iter().any(|l| l.contains("[BLK] step polled")), "{:?}", said());
+}
+
+#[test]
+fn a_function_refused_both_its_vector_and_its_line_is_polled() {
+    let _dev = bench(8, 2048, 1);
+    offer_irq(false, false);
+    let driver = setup::run().expect("the disk is still served");
+    assert_eq!(driver.irq_grant, POLLED);
+    assert_eq!(binds(), [Event::IrqBind { msix: true }, Event::IrqBind { msix: false }]);
+    assert_eq!(acks(), 0, "no interrupt to ack");
+    assert_eq!(driver.capacity_sectors, 2048, "the config read where MSI-X off puts it");
 }
 
 #[test]

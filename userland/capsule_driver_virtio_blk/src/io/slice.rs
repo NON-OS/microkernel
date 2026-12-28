@@ -16,10 +16,12 @@
 
 //! One wait on the device interrupt.
 
-use nonos_libc::{slice::into::irq_wait_into, MK_IRQ_WAIT_TIMED_OUT};
+use nonos_libc::{mk_idle_ms, slice::into::irq_wait_into, MK_IRQ_WAIT_TIMED_OUT};
 
 use super::rearm::rearm;
+use crate::constants::POLL_MS;
 use crate::queue::Fault;
+use crate::setup::POLLED;
 use crate::transport::Transport;
 
 /// Sleep until the interrupt sequence moves past `*seq`, for at most `ms`,
@@ -29,7 +31,12 @@ use crate::transport::Transport;
 /// read before the rearm, so an interrupt the unmask lets through ends the
 /// next wait, and the caller used-ring check comes after the rearm, so a
 /// completion the status read swallowed is still seen.
+/// Polled, it sleeps `POLL_MS` of the slice, and the used ring is looked at.
 pub(super) fn slice(transport: Transport, irq: u64, seq: &mut u64, ms: u64) -> Result<(), Fault> {
+    if irq == POLLED {
+        let _ = mk_idle_ms(ms.min(POLL_MS));
+        return Ok(());
+    }
     let mut out = *seq;
     let rc = irq_wait_into(irq, *seq, ms, &mut out);
     if rc < 0 {

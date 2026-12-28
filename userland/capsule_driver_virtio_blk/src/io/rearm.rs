@@ -27,6 +27,7 @@
 //! finishes a moment later and every request waited 100 ms.
 
 use crate::queue::Fault;
+use crate::setup::POLLED;
 use crate::transport::Transport;
 use nonos_libc::mk_irq_ack;
 
@@ -34,7 +35,7 @@ use nonos_libc::mk_irq_ack;
 /// MSI-X the status is unused and the ack is a no-op: both stay harmless.
 pub(super) fn rearm(transport: Transport, irq_grant: u64) -> Result<(), Fault> {
     let _ = transport.isr();
-    if mk_irq_ack(irq_grant) < 0 {
+    if irq_grant != POLLED && mk_irq_ack(irq_grant) < 0 {
         return Err(Fault::Wait);
     }
     Ok(())
