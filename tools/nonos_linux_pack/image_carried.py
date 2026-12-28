@@ -21,10 +21,18 @@ A package holding one of them would fail the whole install there, so the
 image is built without that entry and says so by name; the image's own
 file stays in its place. The list is the "linux" group of
 tools/nix/store.json, as capsule_linux's build/image_files.rs reads it, so
-the device and the image agree on it."""
+the device and the image agree on it.
+
+A program is kept instead, under BOX at the same path: the Python image's
+/usr/bin/python3, its link to python3.14, or the gcc image's /usr/bin/make.
+No other package's run meets it there; a run of the image links the path to
+it (capsule_linux guest/links_box.rs), so its python3 and make win over the
+NONOS image's in its own box. A kept link names its target from the root,
+as a relative one would name a path under BOX."""
 
 import io
 import json
+import posixpath
 import tarfile
 from pathlib import Path
 
@@ -34,6 +42,10 @@ from .image_split import END, entries
 
 STORE = Path(__file__).resolve().parents[1] / "nix/store.json"
 ROOT = "/linux/"
+# Where an image keeps its programs the NONOS image carries (links_box.rs).
+BOX = "/usr/lib/nonos-box"
+# The directories a program is named in, straight in one (links_box.rs BINS).
+BINS = ("/bin/", "/sbin/", "/usr/bin/", "/usr/sbin/")
 
 
 def carried(store: Path = STORE) -> list:
@@ -69,11 +81,42 @@ def _link_target(entry: bytes) -> str:
     return "/" + to.lstrip("/")
 
 
+def program(at: str) -> bool:
+    """links_box.rs: a name straight in one of BINS."""
+    return any(at.startswith(b) and len(at) > len(b) and "/" not in at[len(b):] for b in BINS)
+
+
+def _boxed(entry: bytes, at: str, boxed: dict) -> bytes:
+    """`entry` named at BOX + `at`, or where it is with `at` None: a link's
+    target from the root, a hard link's at BOX when what it names is kept
+    there."""
+    with tarfile.open(fileobj=io.BytesIO(entry + END)) as t:
+        info = t.getmembers()[0]
+        body = t.extractfile(info).read() if info.isfile() else b""
+    if at is not None:
+        info.name = (BOX + at).lstrip("/")
+    if at is not None and info.issym() and not info.linkname.startswith("/"):
+        info.linkname = posixpath.normpath(posixpath.join(posixpath.dirname(at), info.linkname))
+    if info.islnk():
+        to = _link_target(entry)
+        info.linkname = boxed.get(to, to).lstrip("/")
+    info.size = len(body)
+    pad = b"\0" * (-len(body) % 512)
+    return info.tobuf(tarfile.PAX_FORMAT, "utf-8", "surrogateescape") + body + pad
+
+
+def _names_boxed(entry: bytes, boxed: dict) -> bool:
+    """Whether `entry` is a hard link to an entry kept under BOX."""
+    w = walk(entry + END)
+    return len(w) == 1 and w[0].kind == "hardlink" and _link_target(entry) in boxed
+
+
 def without(name: str, tar: bytes, image: list) -> tuple:
     """`tar` with each entry the device would refuse as `image`'s left out,
-    and the paths left out. Unchanged, byte for byte, when there are none.
+    or kept under BOX when it is a program, and the paths left out and
+    those kept there. Unchanged, byte for byte, when there are none.
     ValueError when a hard link kept would name an entry left out."""
-    kept, gone = [], []
+    kept, gone, boxed = [], [], {}
     for e in entries(tar):
         walked = walk(e + END)
         if len(walked) != 1:
@@ -83,13 +126,19 @@ def without(name: str, tar: bytes, image: list) -> tuple:
         at = "/" + w.name.decode("utf-8", "surrogateescape")
         placed = not w.name.startswith(b".") and w.kind != "dir"
         if placed and shadows(at, w.kind == "symlink", image):
-            gone.append(at)
+            if program(at) and w.kind in ("file", "symlink", "hardlink"):
+                boxed[at] = BOX + at
+                kept.append((e, at))
+            else:
+                gone.append(at)
             continue
         kept.append(e)
-    if not gone:
-        return tar, []
-    for e in kept:
+    if not gone and not boxed:
+        return tar, [], []
+    out = [_boxed(*e, boxed) if isinstance(e, tuple) else
+           _boxed(e, None, boxed) if _names_boxed(e, boxed) else e for e in kept]
+    for e in out:
         w = walk(e + END)
         if len(w) == 1 and w[0].kind == "hardlink" and _link_target(e) in gone:
             raise ValueError(f"{name}: a hard link to {_link_target(e)}, which the image carries")
-    return b"".join(kept) + END, gone
+    return b"".join(out) + END, gone, sorted(boxed)

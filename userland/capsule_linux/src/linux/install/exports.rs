@@ -17,6 +17,7 @@
 //! What the install role gives the rest of the personality, named at `crate::linux::install` by mod.rs.
 
 pub use super::apps_run::launch;
+pub use super::box_held::box_held;
 pub use super::family::install;
 pub use super::image::named::of_word as image_word;
 pub use super::market::arg::{market_arg, Market, NotMarket};
