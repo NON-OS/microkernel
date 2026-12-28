@@ -158,7 +158,27 @@ def self_test():
         else:
             raise AssertionError(f"an unacknowledged list passed under {env}")
     refuse_unacknowledged(want, {ACK: digest(want)})
+    said = main_said(want)
+    assert f"stale: {len(want)} enrolled programs" in said and f"release seal enrolls them anew" in said, said
+    assert f"by its digest in {ACK};" in said, said
+    assert "release seal" not in main_said([]), main_said([])
     print("stale self-test: ok")
+
+
+def main_said(lines):
+    """What main prints for a build whose stale list is `lines`."""
+    import contextlib
+    import io
+    held = globals()["stale"], globals()["release_entries"]
+    globals()["stale"], globals()["release_entries"] = (lambda *_: list(lines)), (lambda: [])
+    try:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["--capsules", "c", "--sign", "s"])
+        assert code == (1 if lines else 0), code
+        return out.getvalue()
+    finally:
+        globals()["stale"], globals()["release_entries"] = held
 
 
 def main(argv=None):
@@ -182,6 +202,10 @@ def main(argv=None):
         print(f"stale: {s}")
     print(f"stale: {len(lines)} enrolled programs the committed trust set no longer proves"
           if lines else "stale: the committed trust set proves every built capsule and Linux program")
+    if lines:
+        print(f"stale: only the release seal enrolls them anew: it lists them again, and the owner signs that"
+              f" list by its digest in {ACK}; until then a build of this tree holds them to the trust set the"
+              " last seal committed")
     return 1 if lines else 0
 
 
