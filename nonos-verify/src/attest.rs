@@ -6,6 +6,41 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 pub fn run(root: &str) -> std::io::Result<Status> {
+    run_with(root, &required_modules())
+}
+
+/// What makes the attestation fail, one line each: a blocking module that
+/// failed, with the checks of its report that failed, or a required module
+/// whose report never arrived.
+fn failed_because(module: &str, report: &serde_json::Value) -> String {
+    let failed: Vec<String> = report
+        .get("checks")
+        .and_then(|c| c.as_array())
+        .into_iter()
+        .flatten()
+        .filter(|c| c.get("status").and_then(|s| s.as_str()) == Some("fail"))
+        .map(|c| {
+            let name = c.get("name").and_then(|n| n.as_str()).unwrap_or("?");
+            match c.get("detail").and_then(|d| d.as_str()).filter(|d| !d.is_empty()) {
+                Some(d) => format!("{name} ({d})"),
+                None => name.to_string(),
+            }
+        })
+        .collect();
+    match failed.is_empty() {
+        true => format!("{module} failed, and its report names no failed check"),
+        false => format!("{module} failed: {}", failed.join("; ")),
+    }
+}
+
+fn missing_because(module: &str) -> String {
+    format!(
+        "{module} sent no report ({module}/{module}-report.json): its job did not run or uploaded none, \
+         as when a job it waits on failed"
+    )
+}
+
+pub fn run_with(root: &str, required: &[String]) -> std::io::Result<Status> {
     let root_path = Path::new(root);
     let meta = Report::new("attest", true); // for commit + toolchain
     let out = root_path.join("attest");
@@ -14,7 +49,7 @@ pub fn run(root: &str) -> std::io::Result<Status> {
     let mut modules: Vec<serde_json::Value> = Vec::new();
     let mut gaps: Vec<serde_json::Value> = Vec::new();
     let mut blocking_fail = false;
-    let required = required_modules();
+    let mut because: Vec<String> = Vec::new();
 
     if let Ok(rd) = std::fs::read_dir(root_path) {
         let mut dirs: Vec<_> =
@@ -37,6 +72,7 @@ pub fn run(root: &str) -> std::io::Result<Status> {
             let blocking = v.get("blocking").and_then(|b| b.as_bool()).unwrap_or(true);
             if status == "fail" && blocking {
                 blocking_fail = true;
+                because.push(failed_because(&name, &v));
             }
             if let Some(gs) = v.get("gaps").and_then(|g| g.as_array()) {
                 for g in gs {
@@ -60,6 +96,7 @@ pub fn run(root: &str) -> std::io::Result<Status> {
     if !missing.is_empty() {
         blocking_fail = true;
     }
+    because.extend(missing.iter().map(|m| missing_because(m)));
 
     let attestation = serde_json::json!({
         "commit": meta.commit,
@@ -69,6 +106,7 @@ pub fn run(root: &str) -> std::io::Result<Status> {
         "missing_modules": missing,
         "gaps": gaps,
         "blocking_failure": blocking_fail,
+        "blocking_reasons": because,
     });
     std::fs::write(
         out.join("ci-attestation.json"),
@@ -94,6 +132,9 @@ pub fn run(root: &str) -> std::io::Result<Status> {
     }
     let _ = writeln!(md, "\nknown gaps: {}", gaps.len());
     let _ = writeln!(md, "\nblocking failure: {blocking_fail}");
+    for b in &because {
+        let _ = writeln!(md, "- {b}");
+    }
     std::fs::write(out.join("summary.md"), &md)?;
 
     if let Ok(p) = std::env::var("GITHUB_STEP_SUMMARY") {
@@ -104,7 +145,14 @@ pub fn run(root: &str) -> std::io::Result<Status> {
     }
 
     if blocking_fail {
-        eprintln!("attest: a blocking module failed");
+        for b in &because {
+            eprintln!("attest: blocking: {b}");
+        }
+        eprintln!(
+            "attest: {} blocking failure{}",
+            because.len(),
+            if because.len() == 1 { "" } else { "s" }
+        );
         Ok(Status::Fail)
     } else {
         eprintln!("attest: no blocking failures ({} modules)", modules.len());
@@ -121,3 +169,7 @@ fn required_modules() -> Vec<String> {
         .map(str::to_string)
         .collect()
 }
+
+#[cfg(test)]
+#[path = "attest_tests.rs"]
+mod tests;
