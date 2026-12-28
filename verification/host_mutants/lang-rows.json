@@ -67,7 +67,7 @@
  {
   "name": "ruby-row-fixed-rounds",
   "file": "userland/nonos_ruby/test/ruby-test.steps",
-  "old": "rounds:SUMMARY total:57:",
+  "old": "rounds:SUMMARY total:65:",
   "new": "rounds:SUMMARY total:16:",
   "cmd": [
    "python3",
@@ -184,7 +184,7 @@
  {
   "name": "libc-row-short-bound",
   "file": "userland/nonos_musl/test/libc-test.steps",
-  "old": "rounds:SUMMARY total:101:",
+  "old": "rounds:SUMMARY total:110:",
   "new": "rounds:SUMMARY total:31:",
   "cmd": [
    "python3",
