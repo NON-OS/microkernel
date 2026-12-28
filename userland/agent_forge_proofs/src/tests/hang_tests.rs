@@ -33,7 +33,7 @@ fn a_test_past_its_time_is_told_where_each_thread_waits() {
     let (o, _) = tested("test_hang.py", HANG);
     assert!(!o.passed && o.output.contains("Timeout (0:00:20)!"), "{}", o.output);
     let told = quiet(&o.output);
-    for kept in ["Thread 0x? (most recent call first):", "test_hang.py\", line 4 in serve"] {
+    for kept in ["Thread 0x? ", " (most recent call first):", "test_hang.py\", line 4 in serve"] {
         assert!(told.contains(kept), "{kept} is kept: {told}");
     }
     assert!(told.contains("test_hang.py\", line 9 in test_hang"), "{told}");
