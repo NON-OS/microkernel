@@ -343,6 +343,46 @@ class Order(Tree):
         self.assertEqual({x[3] for x in spans if x[0] not in ("c_proofs", "e_proofs")}, {"1"})
         self.assertGreater(self.most_at_once(), 1)
 
+    def test_a_crate_that_holds_a_real_time_under_a_limit_runs_alone_one_test_at_a_time(self):
+        names = "abcd"
+        crates = [self.crate(f"{n}_proofs", bins=[SLEEP.format(s=0.4)]) for n in names]
+        (crates[1] / "tests").mkdir()
+        (crates[1] / "tests" / "press.rs").write_text(
+            "let t = Instant::now();\npress();\nassert!(t.elapsed() < FRAME, \"held {:?}\", t.elapsed());\n")
+        # A model clock, or only a lower bound, is the same under any load.
+        (crates[2] / "src").mkdir()
+        (crates[2] / "src" / "model.rs").write_text("assert!(waited < Duration::from_millis(5));\n")
+        (crates[3] / "src").mkdir()
+        (crates[3] / "src" / "pause.rs").write_text(
+            "let t = Instant::now();\nassert!(t.elapsed() >= Duration::from_millis(20));\n")
+        self.assertEqual([pool.timed(c) for c in crates], [False, True, False, False])
+        history = {f"u/{n}_proofs": {"cpu": 1.0, "bytes": 1 << 20} for n in names}
+        self.run_all(crates, jobs=4, history=history)
+        spans = self.spans()
+        (_, s, e, threads), = [x for x in spans if x[0] == "b_proofs"]
+        self.assertEqual(threads, "1", "a timed crate runs its own tests side by side")
+        self.assertEqual([x[0] for x in spans if x[0] != "b_proofs" and x[1] < e and x[2] > s], [])
+        self.assertGreater(self.most_at_once(), 1, "the other crates still run side by side")
+
+    def test_the_failing_tests_and_their_panic_lines_are_kept_with_the_result(self):
+        out = ("running 3 tests\ntest a::ok ... ok\ntest a::late ... FAILED\ntest b::wrong ... FAILED\n\n"
+               "failures:\n\n---- a::late stdout ----\nnoise before\n"
+               "thread 'a::late' panicked at tests/press.rs:12:5:\na press held the shell 20ms, past a frame\n"
+               "note: run with `RUST_BACKTRACE=1`\n\n---- b::wrong stdout ----\n"
+               "thread 'b::wrong' panicked at src/x.rs:3:9:\nassertion `left == right` failed\n  left: 1\n"
+               "\nfailures:\n    a::late\n    b::wrong\n\ntest result: FAILED. 1 passed; 2 failed\n")
+        self.assertEqual(pool.failures(out), [
+            ("a::late", ["thread 'a::late' panicked at tests/press.rs:12:5:",
+                         "a press held the shell 20ms, past a frame", "note: run with `RUST_BACKTRACE=1`"]),
+            ("b::wrong", ["thread 'b::wrong' panicked at src/x.rs:3:9:", "assertion `left == right` failed",
+                          "  left: 1"]),
+        ])
+        a = self.crate("a_proofs", bins=[f"print({out!r})\n" + FAIL])
+        b = self.crate("b_proofs", bins=[OK])
+        results = {r.name: r for r in self.run_all([a, b])}
+        self.assertEqual([t for t, _ in results["u/a_proofs"].why], ["a::late", "b::wrong"])
+        self.assertEqual(results["u/b_proofs"].why, ())
+
     def test_the_slowest_crate_measured_here_builds_first_after_new_ones(self):
         crates = [self.crate(f"{n}_proofs", bins=[OK]) for n in "abc"]
         history = {"u/a_proofs": {"cpu": 2.0}, "u/b_proofs": {"cpu": 9.0}}
@@ -404,6 +444,23 @@ class Reuse(Tree):
         self.assertNotIn("a_proofs", (self.target / "calls").read_text())
         self.assertEqual(self.Passes.kept, ["key-b_proofs"])
         self.assertIn("proofs: 2 of 3 crates pass", out.getvalue())
+
+    def test_the_failing_test_and_its_panic_lines_come_last_beside_the_fail(self):
+        from . import __main__ as runner
+        out_text = ("---- a::late stdout ----\nthread 'a::late' panicked at tests/press.rs:12:5:\n"
+                    "a press held the shell 20ms, past a frame\n\nfailures:\n    a::late\n")
+        crates = [self.crate("a_proofs", bins=[f"print({out_text!r})\n" + FAIL]), self.crate("b_proofs", bins=[OK])]
+        env = dict(self.env, NONOS_PROOFS_TARGET=str(self.target), NONOS_PROOFS_STATE=tempfile.mkdtemp(dir=self.root),
+                   NONOS_PROOFS_JOBS="2")
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(runner, "needs_tpm", return_value=set()), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            runner.run(self.root, crates, fresh=True)
+        tail = out.getvalue().rstrip("\n").splitlines()[-4:]
+        self.assertTrue(tail[0].startswith("proofs: 1 of 2 crates pass") and tail[0].endswith("; FAIL u/a_proofs"),
+                        tail)
+        self.assertEqual(tail[1:], ["proofs: FAIL u/a_proofs a::late",
+                                    "proofs:   thread 'a::late' panicked at tests/press.rs:12:5:",
+                                    "proofs:   a press held the shell 20ms, past a frame"])
 
 
 class Record(unittest.TestCase):

@@ -14,8 +14,12 @@ crate's binaries run in the order cargo gave them, one after the other,
 and stop at the first that fails, as under cargo; only crates run side by
 side.
 
-A crate runs alone, with every job, when it starts a software TPM or when
-its tests took HEAVY seconds of processor time on the last run here; any
+A crate runs alone, with every job, when it starts a software TPM, when
+its tests took HEAVY seconds of processor time on the last run here, or
+when a test of it holds a time measured on the real clock under a limit
+(timed): beside other crates such a test measures the load of the
+machine, not its own code, so it runs alone, one test at a time, and its
+limit is kept as it is; any
 other takes one job (RUST_TEST_THREADS=1, unless already set) and the
 memory its tests last held, or DEFAULT_BYTES. A crate passes when cargo and
 every binary exit 0 and its build warns of nothing in its own code: the
@@ -46,7 +50,49 @@ DEFAULT_BYTES = 512 << 20
 # The TPM crates start swtpm and drive it with tpm2-tools; a host with one and
 # not the other fails dozens of tests on a missing binary, so both decide.
 TPM_TOOLS = ("swtpm", "tpm2_pcrextend")
-Result = collections.namedtuple("Result", "name ok build test cpu bytes")
+Result = collections.namedtuple("Result", "name ok build test cpu bytes why", defaults=((),))
+# An assert of a test that holds a time it measured under a limit.
+TIME_WORDS = re.compile(r"elapsed\(\)|\btook\b|Duration|Instant|\bFRAME\b")
+UNDER = re.compile(r"[^<]<=?[^<=]")
+
+
+def timed(crate):
+    """Whether a test of `crate` asserts a time it measured on the real
+    clock is under a limit."""
+    for rs in sorted(Path(crate).rglob("*.rs")):
+        if "target" in rs.relative_to(crate).parts:
+            continue
+        text = rs.read_text(errors="replace")
+        # A time of a model clock is the same under any load; only the real
+        # clock counts.
+        if "Instant::now()" not in text:
+            continue
+        for line in text.splitlines():
+            code = line.split("//", 1)[0]
+            if "assert!(" in code and TIME_WORDS.search(code) and UNDER.search(code.split("assert!(", 1)[1]):
+                return True
+    return False
+
+
+def failures(text):
+    """Each test that failed in the output of libtest `text`, with its panic
+    lines: (name, [lines])."""
+    out, name, lines = [], None, []
+    for line in text.splitlines():
+        head = re.fullmatch(r"---- (\S+) stdout ----", line.strip())
+        if head:
+            if name:
+                out.append((name, lines))
+            name, lines = head.group(1), []
+        elif name is not None:
+            if line.strip() in ("", "failures:") and lines:
+                out.append((name, lines))
+                name, lines = None, []
+            elif "panicked at" in line or lines:
+                lines.append(line.rstrip())
+    if name:
+        out.append((name, lines))
+    return out
 
 
 def needs_tpm(root):
@@ -244,7 +290,7 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
     count = [0]
     tmp = Path(tempfile.mkdtemp(prefix="nonos-proofs-"))
     loose = unlinted(root)
-    boxed = {}
+    boxed, clocked = {}, {}
 
     def finish(r, log):
         with said:
@@ -287,19 +333,20 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
         finally:
             built.put(None)
 
-    def tester(crate, runs, took, log, need, alone):
+    def tester(crate, runs, took, log, need, threads):
         name = as_lane(crate, root).name
         t, rc, cpu, peak = time.monotonic(), 1, 0.0, 0
         try:
             with log.open("a") as f:
                 try:
-                    rc, cpu, peak = test(runs, f, jobs if alone else 1, live)
+                    rc, cpu, peak = test(runs, f, threads, live)
                 except Exception as e:  # noqa: BLE001  (the crate fails, the run goes on)
                     f.write(f"proofs: the tests of {name} did not run: {e!r}\n")
         finally:
             slots.give(need)
             history[name] = {"cpu": round(cpu, 1), "bytes": peak}
-            finish(Result(name, rc == 0, took, time.monotonic() - t, cpu, peak), log)
+            why = () if rc == 0 else tuple(failures(log.read_text(errors="replace")))
+            finish(Result(name, rc == 0, took, time.monotonic() - t, cpu, peak, why), log)
 
     workers = [threading.Thread(target=builder, daemon=True)]
     workers[0].start()
@@ -311,10 +358,17 @@ def run_all(root, crates, env, tpm, jobs, memory, history, say=print, empty=None
                 finish(Result(name, False, took, 0.0, 0.0, 0), log)
                 continue
             h = history.get(name, {})
-            alone = as_lane(crate, root).dir in tpm or h.get("cpu", 0.0) >= HEAVY
+            lane = as_lane(crate, root).dir
+            if lane not in clocked:
+                clocked[lane] = timed(lane)
+            wide = lane in tpm or h.get("cpu", 0.0) >= HEAVY
+            alone = wide or clocked[lane]
+            # A timed crate runs alone and one test at a time, so its own
+            # tests load the machine no more than its own code does.
+            threads = jobs if wide else 1
             need = h.get("bytes") or DEFAULT_BYTES
             slots.take(need, alone)
-            w = threading.Thread(target=tester, args=(crate, runs, took, log, need, alone), daemon=True)
+            w = threading.Thread(target=tester, args=(crate, runs, took, log, need, threads), daemon=True)
             workers.append(w)
             w.start()
         for w in workers:

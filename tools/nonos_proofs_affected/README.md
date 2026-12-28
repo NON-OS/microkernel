@@ -29,7 +29,9 @@ while GitHub Actions is off on this repository.
   them share one target directory, `NONOS_PROOFS_TARGET`, by default
   `target/proofs-host`, so the dependencies they share build once. It
   exits 1 when any crate fails, and prints the whole output of each
-  crate that fails. Builds carry no incremental state and no debug info,
+  crate that fails; after its last line, beside the crates that failed,
+  it names each failing test with its panic lines, so a log that keeps
+  only its end still says which test failed and why. Builds carry no incremental state and no debug info,
   and the shared directory is emptied whenever its disk falls under
   3 GiB free, once no built test is left to run.
 - `pool.py` builds the crates one cargo call at a time, each with every
@@ -39,8 +41,11 @@ while GitHub Actions is off on this repository.
   gave it; the binaries of a crate then run in that order, one after the
   other, stopping at the first that fails, while cargo builds the next
   crate. A crate that starts a software TPM, or whose tests took 30 s of
-  processor time on the last run here, runs alone with every job; any
-  other takes one job and the memory its tests last held. A crate also
+  processor time on the last run here, runs alone with every job. A
+  crate with a test that holds a time measured on the real clock under a
+  limit runs alone too, one test at a time: beside other crates such a
+  test measures the load of the machine, and its limit stays as it is.
+  Any other takes one job and the memory its tests last held. A crate also
   fails when its build warns in its own package, mounted sources
   included: the flake's clippy holds every proof crate to `-D warnings`,
   so a kernel or capsule source a crate mounts by `#[path]` can break its
