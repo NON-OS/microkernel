@@ -46,6 +46,13 @@ let
 
   # The source of the flake is already the tracked files only.
   set = name: files: fs.toSource { inherit root; fileset = files; };
+
+  # The walks of booted rows (tools/nonos-drive): a recipe that builds a
+  # runtime from its folder never reads them, so an edit to a walk rebuilds no
+  # runtime. A walk named on its own is kept; tools/nix/test_recipe_sources.py
+  # holds that nothing in a recipe's source names one it leaves out.
+  walks = fs.fileFilter (f: f.hasExt "steps") root;
+  recipeOf = files: fs.unions (map (p: if lib.hasSuffix ".steps" p then at p else fs.difference (at p) walks) files);
 in
 {
   # crateWithout: the source of a crate less some of what it reads, for a build
@@ -54,6 +61,10 @@ in
   inherit crate crateWithout;
   # A few named files, for a build that reads nothing else of the tree.
   paths = files: fs.toSource { inherit root; fileset = fs.unions (map at files); };
+  # The source of a recipe built from whole folders: the files named, less the
+  # walks inside them.
+  recipe = files: fs.toSource { inherit root; fileset = recipeOf files; };
+  inherit recipeOf;
   everything = fs.toSource { inherit root; fileset = everything; };
   busybox = set "busybox" (fs.unions [
     (at "tools/nonos-busybox-build")
