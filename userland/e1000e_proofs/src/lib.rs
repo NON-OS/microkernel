@@ -33,6 +33,8 @@ mod discover_dir {
 pub use discover_dir::discover;
 #[path = "../../capsule_driver_e1000e/src/log/mod.rs"]
 pub mod log;
+#[path = "../../capsule_driver_e1000e/src/notice/mod.rs"]
+pub mod notice;
 #[path = "../../capsule_driver_e1000e/src/phy/mod.rs"]
 pub mod phy;
 #[path = "../../capsule_driver_e1000e/src/protocol/mod.rs"]

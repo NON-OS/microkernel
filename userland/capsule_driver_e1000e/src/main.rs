@@ -26,6 +26,7 @@ mod constants;
 mod discover;
 mod init;
 mod log;
+mod notice;
 mod phy;
 mod protocol;
 mod queue;

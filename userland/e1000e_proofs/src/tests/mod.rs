@@ -23,6 +23,7 @@ mod bring_up_pch_tests;
 mod bring_up_tests;
 mod bus_master_tests;
 mod discover_tests;
+mod eject_tests;
 mod flush_master_tests;
 mod flush_stop_tests;
 mod flush_tests;

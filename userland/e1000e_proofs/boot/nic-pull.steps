@@ -4,14 +4,17 @@
 # requests reach the unit under its own id and the claim confines it; a
 # conventional PCI card such as the 8254x behind the same port is refused,
 # as no unit can tell its requests apart (src/arch/x86_64/iommu/own_id.rs,
-# held by kernel_proofs iommu_own_id). QEMU presses the slot's attention
-# button (QMP device_del); capsule_acpi's native hot plug ejects the card
-# once nothing holds it (hotplug/native/act.rs) and says so, and net_core
+# held by kernel_proofs iommu_own_id). QEMU asks for the card (QMP
+# device_del); with native hot plug off (capsule_acpi boot/osc_host.rs),
+# q35 asks through ACPI, and capsule_acpi's eject waits for the holder. The
+# kernel tells e1000e (an eject notice), which stops the card and gives it
+# back; the eject then goes on and says so (hotplug/verify.rs), and net_core
 # finds the bound card silent. The card is pulled once net_core polls it
 # (its first DHCP line). Each wait after the first reads from where the
 # step before it began, so a line printed while that step ran is met.
 until:e1000e: link up :1200
 then:[NET-CORE] DHCP asking for a lease:600
 unplug:lane-nic
-then:: ejected, 1 functions:60
+then:e1000e: firmware asks for the card back:60
+then:: ejected:30
 then:[NET-CORE] link down, or its driver silent; no lease shown:30

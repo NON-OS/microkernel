@@ -56,8 +56,9 @@ pub(super) fn revoke(pid: u32, id: u64) -> [usize; 4] {
 }
 
 /// Segment 0 only: it is the only one enumerated. `eject`: firmware is
-/// about to be asked to remove it, which waits for its holder to let go;
-/// otherwise it is already gone, and the holder loses it.
+/// about to be asked to remove it, which waits for its holder to let go,
+/// and the holder is told so; otherwise it is already gone, and the holder
+/// loses it.
 pub fn depart(bus: u8, dev: u8, func: u8, eject: bool) -> Result<Departed, DepartError> {
     let h = pci_index::all().into_iter().find(|h| {
         let a = h.address;
@@ -66,6 +67,8 @@ pub fn depart(bus: u8, dev: u8, func: u8, eject: bool) -> Result<Departed, Depar
     let id = h.ok_or(DepartError::Unknown)?.device_id;
     let holder = lookup(id).map(|c| c.pid);
     if let (true, Some(pid)) = (eject, holder) {
+        // Asked to give it back; the eject is asked again until it has.
+        super::gone_notice::notify_eject(pid, id);
         return Err(DepartError::Held(pid));
     }
     let counts = holder.map(|pid| revoke(pid, id));

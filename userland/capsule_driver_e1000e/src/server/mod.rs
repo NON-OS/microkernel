@@ -18,6 +18,7 @@
 //! error replies, the link log and the transmit watchdog.
 
 mod dispatch;
+mod eject;
 mod error;
 mod handlers;
 pub mod link_log;
