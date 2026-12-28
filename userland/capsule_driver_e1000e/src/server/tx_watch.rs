@@ -25,7 +25,7 @@
 use nonos_libc::Deadline;
 
 use crate::constants::regs::REG_STATUS;
-use crate::constants::status::STATUS_LU;
+use crate::constants::status::link_up;
 use crate::constants::timeouts::TX_HANG_MS;
 use crate::init::resume;
 use crate::log::Line;
@@ -39,8 +39,8 @@ pub fn check(d: &mut Driver, advanced: bool) -> bool {
     // register read for it.
     // SAFETY: `d.regs` is the broker-mapped BAR0 window; STATUS is a 4-byte
     // register inside it.
-    let link_up = || unsafe { d.regs.r32(REG_STATUS) } & STATUS_LU != 0;
-    if advanced || !in_flight || !link_up() {
+    let up = || link_up(unsafe { d.regs.r32(REG_STATUS) });
+    if advanced || !in_flight || !up() {
         d.tx_watch = Deadline::after_ms(TX_HANG_MS);
         return false;
     }

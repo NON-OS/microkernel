@@ -22,7 +22,7 @@
 //! carries, and a log that holds it ties the machine to its traffic.
 
 use crate::constants::regs::REG_STATUS;
-use crate::constants::status::STATUS_LU;
+use crate::constants::status::link_up;
 use crate::log::Line;
 use crate::setup::Driver;
 
@@ -35,7 +35,7 @@ pub fn finish(mut driver: Driver) -> Result<Driver, &'static str> {
     }
     // SAFETY: `driver.regs` is the broker-mapped BAR0 window; STATUS is a
     // 4-byte register inside it.
-    let up = unsafe { driver.regs.r32(REG_STATUS) } & STATUS_LU != 0;
+    let up = link_up(unsafe { driver.regs.r32(REG_STATUS) });
     driver.link_logged = Some(up);
     Line::new()
         .text("up ")

@@ -26,6 +26,7 @@ mod discover_tests;
 mod flush_master_tests;
 mod flush_stop_tests;
 mod flush_tests;
+mod gone_tests;
 mod helpers;
 mod ids_scope_tests;
 mod ids_tests;
