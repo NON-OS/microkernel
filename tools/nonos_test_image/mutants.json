@@ -506,7 +506,7 @@
  {
   "name": "cpython-socket-unjudged",
   "file": "tools/nonos_test_image/rows.toml",
-  "old": "        \"regex:\\\\(<AddressFamily\\\\.AF_INET6?: \\\\d+>, <SocketKind\\\\.SOCK_\\\\w+: \\\\d+>, \\\\d+, '', \\\\('(127\\\\.0\\\\.0\\\\.1|::1)', 80\",\n",
+  "old": "        \"regex:\\\\(<AddressFamily\\\\.AF_INET6?: \\\\d+>, <SocketKind\\\\.SOCK_\\\\w+: \\\\d+>, \\\\d+, 'localhost', \\\\('(127\\\\.0\\\\.0\\\\.1|::1)', 80\",\n",
   "new": ""
  },
  {
