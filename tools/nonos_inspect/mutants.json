@@ -18,5 +18,10 @@
  {"name": "peer-glob-ignored", "file": "tools/nonos_inspect/rights.py", "old": "hit = next((s for s in services for p in man.peers if fnmatch.fnmatchcase(s, p)), None)", "new": "hit = next((s for s in services for p in man.peers if s == p), None)", "by": "test_inspect"},
  {"name": "asked-right-not-needed", "file": "tools/nonos_inspect/rights.py", "old": "    for right, _ in out.by_ipc:\n        needed |= abi_.bits[right]", "new": "    for right, _ in out.by_ipc:\n        pass", "by": "test_inspect"},
  {"name": "policy-list-misread", "file": "tools/nonos_inspect/rights.py", "old": "ASKED = {\"NETWORK_SERVICES\": \"NETWORK\",", "new": "ASKED = {\"NETWORK_SERVICE\": \"NETWORK\",", "by": "test_inspect"},
- {"name": "peers-cut-at-line", "file": "tools/nonos_inspect/rights.py", "old": "    peers = re.search(r\"^CAPSULE_IPC_PEERS\\s*:?=((?:.*\\\\\\n)*.*)$\", text, re.M)", "new": "    peers = re.search(r\"^CAPSULE_IPC_PEERS\\s*:?=(.*)$\", text, re.M)", "by": "test_inspect"}
+ {"name": "peers-cut-at-line", "file": "tools/nonos_inspect/rights.py", "old": "    peers = re.search(r\"^CAPSULE_IPC_PEERS\\s*:?=((?:.*\\\\\\n)*.*)$\", text, re.M)", "new": "    peers = re.search(r\"^CAPSULE_IPC_PEERS\\s*:?=(.*)$\", text, re.M)", "by": "test_inspect"},
+ {"name": "abi-key-twice", "file": "tools/nonos_inspect/abi_toml.py", "old": "            if not m or m.group(1) in table:", "new": "            if not m:", "by": "test_abi_toml"},
+ {"name": "abi-field-twice", "file": "tools/nonos_inspect/abi_toml.py", "old": "            if not m or m.group(1) in out:", "new": "            if not m:", "by": "test_abi_toml"},
+ {"name": "abi-tail-ignored", "file": "tools/nonos_inspect/abi_toml.py", "old": "            if tail and not tail.startswith(\"#\"):", "new": "            if False:", "by": "test_abi_toml"},
+ {"name": "abi-no-comma", "file": "tools/nonos_inspect/abi_toml.py", "old": "        elif text[at:at + 1] != end:", "new": "        elif False:", "by": "test_abi_toml"},
+ {"name": "abi-word-false", "file": "tools/nonos_inspect/abi_toml.py", "old": "lambda t: t == \"true\"", "new": "lambda t: True", "by": "test_abi_toml"}
 ]
