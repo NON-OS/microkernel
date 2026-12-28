@@ -69,4 +69,16 @@ mod tests {
         assert!(!rest.contains("spawn_ahci();") && !rest.contains("spawn_nvme();"), "twice");
         assert!(rest.contains("spawn_hda();"), "HDA keeps its place");
     }
+
+    #[test]
+    fn hda_spawns_only_where_a_controller_is() {
+        let hda = body("spawn_hda");
+        let gate = hda
+            .find("present(\"DRIVER-HDA\", HardwareFamily::AudioHda)")
+            .expect("HDA spawned on no controller");
+        assert!(
+            gate < hda.find("boot::capsule(").expect("HDA spawn"),
+            "HDA spawned before it asks"
+        );
+    }
 }

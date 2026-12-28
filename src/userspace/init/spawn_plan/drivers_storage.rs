@@ -52,9 +52,17 @@ fn spawn_ahci() {
 #[cfg(not(feature = "nonos-capsule-driver-ahci"))]
 fn spawn_ahci() {}
 
+/// HD Audio, only where the inventory holds a controller: a driver.hda0
+/// spawned on a machine with none is registered until it finds nothing and
+/// exits, and the audio server, looking its sinks up in that time, plays
+/// through it in place of the USB audio driver (capsule_audio sink/lookup.rs).
 #[cfg(feature = "nonos-capsule-driver-hda")]
 fn spawn_hda() {
     use crate::hardware::hda_capsule as c;
+    use crate::hardware::inventory::HardwareFamily;
+    if !super::device_present::present("DRIVER-HDA", HardwareFamily::AudioHda) {
+        return;
+    }
     super::boot::capsule("DRIVER-HDA", "driver_hda", c::spawn_driver_hda_capsule, c::shared_state);
 }
 
