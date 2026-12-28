@@ -198,4 +198,6 @@ pub mod time;
 mod user_len_bound_tests;
 pub mod usercopy;
 pub mod userspace;
+#[cfg(test)]
+mod verify_target_tests;
 pub mod workbench_rule;

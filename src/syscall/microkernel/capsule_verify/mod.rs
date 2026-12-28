@@ -21,6 +21,7 @@ mod gate;
 mod handle;
 mod request;
 mod summary;
+mod target;
 mod verify;
 
 pub use handle::sys_capsule_verify;
