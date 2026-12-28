@@ -3,9 +3,11 @@
 # then the installer, by keys, to its own line. Install skips the desktop
 # lock screen (the wizard server/navigation.rs), so no passphrase is typed:
 # Enter on the empty lock screen opens the mode first, End takes Install.
-# The installer screens are those tools/nonos_records/drive.py takes:
-# Welcome, Proofs, Disks (Enter on the blank target), and Confirm, which
-# takes the last four characters of its serial, NONOS-TARGET.
+# The installer is walked by the lines it says (capsule_install
+# src/install/said.rs): the boot it read and the keyboard it holds, then one
+# Enter per screen once that screen is said, Welcome, Proofs, Disks (Enter
+# on the blank target, which it names), and Confirm, which takes the last
+# four characters of its serial, NONOS-TARGET; then how the write ended.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -40,15 +42,22 @@ key:ret
 then:[SETUP] screen 14 of 14: review:300
 shot:review
 key:ret
-wait:60
+then:[INSTALL] screen 1: welcome:600
+then:[INSTALL] boot read: the image to write is in memory:60
+then:[INSTALL] keyboard: held:60
+shot:welcome
 key:ret
-wait:20
+then:[INSTALL] screen 2: proofs:60
+shot:proofs
 key:ret
-wait:30
+then:[INSTALL] screen 3: disks:120
+shot:disks
 key:ret
-wait:20
-key:ret
-wait:5
+then:[INSTALL] screen 4: confirm:120
+then:[INSTALL] disk chosen: NVMe, :30
+shot:confirm
 type:rget
 key:ret
-until:[INSTALL] :3600
+upto:[INSTALL] screen 5: writing:120
+shot:writing
+ends:[INSTALL] done: wrote |[INSTALL] failed after :3600

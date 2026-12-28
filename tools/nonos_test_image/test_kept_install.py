@@ -1,0 +1,62 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The installer walks wait for the lines the installer says, never for a
+clock: the boot it read and the keyboard it holds, then one Enter per screen
+once that screen is said, the word only on Confirm, and how the write ended.
+Every installer line they wait for is one capsule_install says
+(src/install/said.rs), so a renamed line cannot leave a walk waiting."""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SAID = ROOT / "userland/capsule_install/src/install/said.rs"
+BUS = ROOT / "userland/nonos_blk_client/src/driver/bus.rs"
+KEPT = ROOT / "tools/nonos_test_image/kept/install.steps"
+FULL = ROOT / "tools/nonos_full_run/installer.steps"
+SCREEN = re.compile(r"\[INSTALL\] screen (\d+): ([a-z ]+)")
+CHOSEN = re.compile(r"\[INSTALL\] disk chosen: (\w+), ")
+
+
+def steps(path):
+    return [line for line in path.read_text().splitlines() if line and not line.startswith("#")]
+
+
+class KeptInstall(unittest.TestCase):
+    def test_each_key_waits_for_its_screen(self):
+        s = steps(KEPT)
+        review = s.index("then:[SETUP] screen 14 of 14: review:300")
+        word = s.index("type:rget")
+        walk = [x for x in s[review + 1:word] if x == "key:ret" or x.startswith("then:[INSTALL] screen")]
+        self.assertEqual(walk, ["key:ret", "then:[INSTALL] screen 1: welcome:600",
+                                "key:ret", "then:[INSTALL] screen 2: proofs:60",
+                                "key:ret", "then:[INSTALL] screen 3: disks:120",
+                                "key:ret", "then:[INSTALL] screen 4: confirm:120"])
+        self.assertFalse([x for x in s[review:] if x.startswith("wait:")], "no key waits on a clock")
+        held = s.index("then:[INSTALL] keyboard: held:60")
+        self.assertLess(held, s.index("key:ret", held), "no key before the keyboard is held")
+        self.assertEqual(s[-1], "ends:[INSTALL] done: wrote |[INSTALL] failed after :3600")
+
+    def test_every_installer_line_waited_for_is_said(self):
+        said = SAID.read_text()
+        for path in (KEPT, FULL):
+            for x in steps(path):
+                text = x.partition(":")[2].rpartition(":")[0]
+                for part in text.split("|"):
+                    if not part.startswith("[INSTALL] "):
+                        continue
+                    with self.subTest(file=path.name, line=part):
+                        screen, chosen = SCREEN.fullmatch(part), CHOSEN.fullmatch(part)
+                        if screen:
+                            self.assertTrue(f'({screen.group(1)}, "{screen.group(2)}")' in said, part)
+                        elif chosen:
+                            self.assertTrue('"[INSTALL] disk chosen: {}, ' in said, part)
+                            self.assertTrue(f'=> b"{chosen.group(1)}",' in BUS.read_text(), part)
+                        elif not part.startswith(("[INSTALL] done:", "[INSTALL] failed after")):
+                            self.assertTrue(part in said, part)
+
+
+if __name__ == "__main__":
+    unittest.main()
