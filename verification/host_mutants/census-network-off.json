@@ -1,0 +1,57 @@
+[
+ {
+  "name": "setup-off-not-held",
+  "file": "src/hardware/boot_census/net_hold.rs",
+  "old": "        (true, false) => Some(SETUP_OFF),\n",
+  "new": "        (true, false) => None,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/hwreport_proofs && cargo test -q --offline census_tests::net"
+  ]
+ },
+ {
+  "name": "profile-said-as-setup",
+  "file": "src/hardware/boot_census/net_hold.rs",
+  "old": "        (false, _) => Some(PROFILE_OFF),\n",
+  "new": "        (false, _) => Some(SETUP_OFF),\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/hwreport_proofs && cargo test -q --offline census_tests::net"
+  ]
+ },
+ {
+  "name": "card-left-expected",
+  "file": "src/hardware/boot_census/net_hold.rs",
+  "old": "    c.expected = c.up;\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/hwreport_proofs && cargo test -q --offline census_tests::net"
+  ]
+ },
+ {
+  "name": "census-never-holds-it",
+  "file": "src/hardware/boot_census/gather.rs",
+  "old": "    hold_network(&mut f, off(profile, crate::boot::handoff::setup().network()));\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/hwreport_proofs && cargo test -q --offline census_tests::net"
+  ]
+ },
+ {
+  "name": "dma-reason-first",
+  "file": "src/hardware/boot_census/gather.rs",
+  "old": "    hold_network(&mut f, off(profile, crate::boot::handoff::setup().network()));\n    hold_unconfined(&mut f, dma());\n",
+  "new": "    hold_unconfined(&mut f, dma());\n    hold_network(&mut f, off(profile, crate::boot::handoff::setup().network()));\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/hwreport_proofs && cargo test -q --offline census_tests::net"
+  ]
+ }
+]

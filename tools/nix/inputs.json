@@ -10427,6 +10427,8 @@
    ".cargo",
    "src/hardware/boot_census/cpu_line.rs",
    "src/hardware/boot_census/dma_hold.rs",
+   "src/hardware/boot_census/gather.rs",
+   "src/hardware/boot_census/net_hold.rs",
    "src/hardware/boot_census/plain.rs",
    "src/hardware/boot_census/rule.rs",
    "src/hardware/boot_census/rule_render.rs",

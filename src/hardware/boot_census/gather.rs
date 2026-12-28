@@ -20,6 +20,7 @@
 //! bus master without an IOMMU do.
 
 use super::dma_hold::{hold_unconfined, Dma};
+use super::net_hold::{hold_network, off};
 use super::rule::{Battery, Class, Count, Declared, Facts};
 use crate::hardware::broker::acpi::{lid_state, power_report as pr};
 use crate::hardware::broker::claim::claimed;
@@ -131,6 +132,9 @@ pub(super) fn facts(now_ms: u64) -> Facts {
         };
         add(c, family, held);
     }
+    // A network the boot leaves off is held for that, before any DMA posture.
+    let profile = crate::boot::handoff::boot_profile().network();
+    hold_network(&mut f, off(profile, crate::boot::handoff::setup().network()));
     hold_unconfined(&mut f, dma());
     f
 }
