@@ -14,16 +14,27 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""What the mirror folder must hold, and whether a file holds its pin."""
+"""What the mirror folder must hold, and whether a file holds its pin: the
+contents the sources lock pins, the images their entries pin, and every
+file the committed signed index still sends a device to, so an image a
+newer entry replaced stays until the seal signs the new release."""
 
 import glob
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = "userland/capsule_market/linux-catalogue.sources.lock.json"
 IMAGES = "nonos-data/market/images"
+INDEX = "nonos-data/market/index.json"
+# The chunk of every image (nonos_linux_pack/image_cli.py), and the head of
+# a chunk list before its one digest a chunk (image_format.py).
+CHUNK = 4 << 20
+LIST_HEAD, DIGEST = 32, 32
+# The size an image release states in its signed validation note.
+STATED = re.compile(r"\b(\d+) bytes\b")
 
 
 @dataclass(frozen=True)
@@ -37,7 +48,8 @@ class File:
     chunk: int = 0  # an image's chunk size
 
 
-def wanted(root: Path = None) -> list:
+def pinned(root: Path = None) -> list:
+    """What the tree pins today: what a new image or install medium carries."""
     root = root or ROOT
     out = []
     for package, pin in sorted(json.loads((root / LOCK).read_text())["sources"].items()):
@@ -47,6 +59,37 @@ def wanted(root: Path = None) -> list:
         m = e["measurement"]
         out.append(File(f"{m}.image", int(e["image_size"]), m, "image", e["name"], rel, int(e["chunk"])))
         out.append(File(f"{m}.chunks", int(e["list_size"]), m, "chunks", e["name"], rel, int(e["chunk"])))
+    return out
+
+
+def wanted(root: Path = None) -> list:
+    """What the mirror serves: today's pins and what the signed index still names."""
+    now = pinned(root)
+    return now + signed(root or ROOT, {f.name for f in now})
+
+
+def signed(root: Path, pinned: set) -> list:
+    """The files of each release of the committed signed index that nothing
+    else pins: the image and chunk list of an app image, or a content tar.
+    A device still fetches them by that index."""
+    out = []
+    for e in json.loads((root / INDEX).read_text())["entries"]:
+        for r in e.get("releases", []):
+            name = r.get("package_url", "").rsplit("/", 1)[-1]
+            if not name.endswith((".chunks", ".tar")) or name in pinned:
+                continue
+            size = STATED.search(r.get("validation", {}).get("note", ""))
+            if size is None:
+                raise ValueError(f"{INDEX}: {r['release_id']} states no size")
+            stated = int(size.group(1))
+            package = r["release_id"].split("@")[0].removeprefix("nonos-image-").removeprefix("nonos-")
+            if name.endswith(".tar"):
+                out.append(File(name, stated, r["package_hash"], "content", package, INDEX))
+                continue
+            m = name[:-len(".chunks")]
+            listed = LIST_HEAD + DIGEST * -(-stated // CHUNK)
+            out.append(File(f"{m}.image", stated, m, "image", package, INDEX, CHUNK))
+            out.append(File(f"{m}.chunks", listed, m, "chunks", package, INDEX, CHUNK))
     return out
 
 

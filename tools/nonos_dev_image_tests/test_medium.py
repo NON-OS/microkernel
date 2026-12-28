@@ -81,6 +81,14 @@ class Medium(unittest.TestCase):
         root, _ = tree_with({"libreoffice": None})
         self.assertEqual(medium.lines(root), [])
 
+    def test_a_replaced_image_the_signed_index_still_names_is_not_asked_for(self):
+        root, _ = tree_with({})
+        (root / "nonos-data/market/index.json").write_text(json.dumps({"entries": [{"releases": [{
+            "release_id": "nonos-image-go@1-r0", "package_url": "http://m:80/linux/" + "ab" * 32 + ".chunks",
+            "validation": {"note": "an app image, 8388609 bytes"}}]}]}))
+        self.assertEqual(medium.lines(root), [])
+        self.assertEqual(len(medium.wanted(root)), 2 * len(medium.LISTINGS))
+
     def test_the_bundle_is_the_linux_tree_the_personality_reads(self):
         self.assertEqual(medium.spec(), "linux=target/dev/medium-linux")
         self.assertEqual(medium.BUNDLE, "linux")
