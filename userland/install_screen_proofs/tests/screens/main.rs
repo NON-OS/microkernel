@@ -26,6 +26,7 @@ mod contrast;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
 mod esc;
+mod full_open;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
 mod golden;
 #[path = "../../../setup_screen_proofs/tests/screens/halve.rs"]

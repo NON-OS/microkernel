@@ -33,6 +33,7 @@ use nonos_libc::{ipc_recv_from, mk_exit, mk_time_millis};
 use super::draw::{busy, draw, next};
 use super::grab::{grab_keyboard, subscribe_keys};
 use super::input::{parse, DELIVERY_LEN};
+use super::open::open;
 use super::start::start;
 use super::wait::{ask_grab, wait_ms, Due};
 use crate::install::event::on_event;
@@ -47,7 +48,7 @@ pub fn run() -> ! {
     let mut state = State::new();
     let (mut rid, mut held, mut drawn, mut asked) = (4u32, false, 0i64, 0i64);
     let _ = subscribe_keys(s.router, next(&mut rid));
-    draw(&state, &mut s, &mut rid);
+    open(&mut state, |st| draw(st, &mut s, &mut rid));
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
         let now = mk_time_millis();
