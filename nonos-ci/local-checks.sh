@@ -181,8 +181,9 @@ step "test lanes" python3 scripts/check_test_lanes.py
 # A suite breaks when a walk of booted rows or a file it reads changes, and
 # the static run sees it only on main: each suite whose folder names a walk
 # this unit changes or globs for walks, and each suite of tools/ and nonos-ci/
-# whose folder, named paths or imported packages this unit changes, runs here
-# (check_tool_suites --changed).
+# whose folder, named paths or imported packages this unit changes, runs here,
+# and so does each check script of the static run whose script, arguments or
+# the scripts and tools it runs this unit changes (check_tool_suites --changed).
 step "suites that read a changed file" python3 scripts/check_tool_suites.py --changed "$base"
 step "unreachable kernel functions" python3 scripts/check_unreachable.py
 step "README figures" python3 nonos-ci/readme_figures_check.py
