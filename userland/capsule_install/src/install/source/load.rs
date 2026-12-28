@@ -89,6 +89,7 @@ impl Image {
             boot_root: self.boot_root,
             kernel_approval: self.kernel_approval,
             floor_approval: self.floor_approval,
+            firmware: &[],
         }
     }
 }

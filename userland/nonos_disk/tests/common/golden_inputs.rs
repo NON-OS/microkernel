@@ -58,6 +58,7 @@ pub fn strict_writes() -> Vec<(u64, usize)> {
         boot_root: &[0x22; 186],
         kernel_approval: None,
         floor_approval: None,
+        firmware: &[],
     };
     let mut sink =
         StrictSink { sectors: (8u64 << 30) / 512, writes: Vec::new(), flushed_after: None };
