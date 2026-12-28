@@ -98,8 +98,16 @@ def text(f, width=78, whole=False):
     pad = " " * 12
 
     def put(key, value):
-        rows.extend(textwrap.wrap(value, width, initial_indent=f"  {key:<9} ", subsequent_indent=pad,
-                                  break_on_hyphens=False, break_long_words=False) or [f"  {key}"])
+        lines = textwrap.wrap(value, width, initial_indent=f"  {key:<9} ", subsequent_indent=pad,
+                              break_on_hyphens=False, break_long_words=False) or [f"  {key}"]
+        # A word too long for any line, a path in a long folder, stays after
+        # the words before it: on a line of its own it would still not fit.
+        for i in range(len(lines) - 1, 0, -1):
+            word = lines[i][len(pad):]
+            if len(pad) + len(word) > width:
+                lines[i - 1] += " " + word
+                del lines[i]
+        rows.extend(lines)
 
     for key, value in head:
         put(key, value)

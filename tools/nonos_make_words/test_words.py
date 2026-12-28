@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import textwrap
 import time
 import unittest
 
@@ -417,6 +418,32 @@ class Table(unittest.TestCase):
         self.assertTrue(said.startswith("The full image:\n  image     target/dev/tree/target/release/standard-dev/nonos.img, 1 KB\n"))
         self.assertTrue(said.endswith("Next: make run\n"))
         self.assertIn("  out       driver-ax88179, driver-rtl8153: its register programming", said)
+
+    def test_a_path_too_long_for_a_line_stays_after_the_words_before_it(self):
+        d = tree(images.FULL)
+        self.addCleanup(shutil.rmtree, d)
+        images.record(d, "full", made_for="every app", git_root=GIT)
+        f = table.facts(d, "full", cat_root=ROOT)
+        long = "/nix/var/nix/builds/nix-4021-2119364924/" + "t" * 40 + "/desktop.config"
+        f["for"] = f"the choice in {long}"
+        lines = table.text(f, width=78).splitlines()
+        self.assertIn(f"  for       the choice in {long}", lines)
+        self.assertEqual(sum(long in l for l in lines), 1, lines)
+        fits = "/" + "f" * 65
+        f["for"] = f"the choice in {fits}"
+        lines = table.text(f, width=78).splitlines()
+        self.assertIn(" " * 12 + fits, lines)
+        f["for"] = "the choice in " + " ".join(["word"] * 30)
+        lines = table.text(f, width=78).splitlines()
+        at = next(i for i, l in enumerate(lines) if l.startswith("  for "))
+        self.assertTrue(all(len(l) <= 78 for l in lines[at:at + 3]), lines[at:at + 3])
+        self.assertTrue(lines[at + 1].startswith(" " * 12 + "word"), lines[at + 1])
+        for n in range(1, 40):
+            f["for"] = " ".join(["abcdefghi"] * n)
+            want = textwrap.wrap(f["for"], 78, initial_indent="  for       ", subsequent_indent=" " * 12)
+            lines = table.text(f, width=78).splitlines()
+            at = lines.index(want[0])
+            self.assertEqual(lines[at:at + len(want)], want, n)
 
     def test_an_image_of_your_own_counts_what_was_not_chosen_and_keeps_its_facts_beside_it(self):
         from nonos_config import catalogue, file, goals
