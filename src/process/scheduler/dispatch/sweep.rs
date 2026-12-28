@@ -44,7 +44,9 @@ pub fn check_sleeping_processes() {
          */
         SLEEPING_PROCESSES.write().remove(&pid);
         /* State busy under the code this tick interrupted: retry next tick. */
-        if !try_wake_process(pid) {
+        if try_wake_process(pid) {
+            super::wait_reading::woken(pid);
+        } else {
             SLEEPING_PROCESSES.write().entry(pid).or_insert(wt);
         }
     }

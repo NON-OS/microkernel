@@ -1,0 +1,211 @@
+[
+ {
+  "name": "steal-alt-leaf-not-read",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "        return Some(LEAF_ALT + 1);",
+  "new": "        return None;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-base-without-leaf",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "        return (l.max > LEAF_BASE).then_some(LEAF_BASE + 1);",
+  "new": "        return Some(LEAF_BASE + 1);",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-wrong-feature-bit",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "pub(super) const FEATURE_STEAL_TIME: u32 = 1 << 5;",
+  "new": "pub(super) const FEATURE_STEAL_TIME: u32 = 1 << 6;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-not-enabled",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "then_some(phys | 1)",
+  "new": "then_some(phys)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-any-alignment",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "(phys != 0 && phys % AREA_BYTES as u64 == 0)",
+  "new": "(phys != 0)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-past-page",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "(cpu < AREAS).then_some",
+  "new": "(cpu <= AREAS).then_some",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-odd-version-taken",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "if before % 2 == 0 && before == after {",
+  "new": "if before == after {",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-torn-read-taken",
+  "file": "src/arch/x86_64/hypervisor/steal_rule.rs",
+  "old": "if before % 2 == 0 && before == after {",
+  "new": "if before % 2 == 0 {",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-run-from-wake-only",
+  "file": "src/process/scheduler/dispatch/wait_said.rs",
+  "old": "r.ran_ns.saturating_sub(r.woken_ns.max(deadline_ns))",
+  "new": "r.ran_ns.saturating_sub(r.woken_ns)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-said-at-bound",
+  "file": "src/process/scheduler/dispatch/wait_said.rs",
+  "old": "l.woken_ms + l.queued_ms > SAID_PAST_MS",
+  "new": "l.woken_ms + l.queued_ms >= SAID_PAST_MS",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-host-needs-all",
+  "file": "src/process/scheduler/dispatch/wait_said.rs",
+  "old": "Some(s) if 2 * s >= l.woken_ms + l.queued_ms => Whose::Host,",
+  "new": "Some(s) if s >= l.woken_ms + l.queued_ms => Whose::Host,",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-line-no-verdict",
+  "file": "src/process/scheduler/dispatch/wait_said.rs",
+  "old": "        Whose::Host => b\" (the host)\",",
+  "new": "        Whose::Host => b\"\",",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-not-slept",
+  "file": "src/process/scheduler/dispatch/sleep_enter.rs",
+  "old": "    super::wait_reading::slept(pid, wake_time_ms);\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-not-woken",
+  "file": "src/process/scheduler/dispatch/sweep.rs",
+  "old": "            super::wait_reading::woken(pid);\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-read-inside-switch",
+  "file": "src/process/scheduler/preemption/yield_impl.rs",
+  "old": "        let _ = contract_switch(SwitchIntent::Yield);\n    });\n    // Back on this stack with interrupts open: a timed wait the sweep woke is\n    // read here, where it runs again.\n    super::super::dispatch::ran_here();\n",
+  "new": "        let _ = contract_switch(SwitchIntent::Yield);\n        super::super::dispatch::ran_here();\n    });\n",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-said-without-limit",
+  "file": "src/process/scheduler/dispatch/wait_reading.rs",
+  "old": " || LINES.fetch_add(1, Ordering::Relaxed) >= SAID_LINES {",
+  "new": " {",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "wait-steal-without-baseline",
+  "file": "src/process/scheduler/dispatch/wait_reading.rs",
+  "old": "now.filter(|_| at_sleep != NONE).map(",
+  "new": "now.map(",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-ap-not-named",
+  "file": "src/smp/ap/go_live.rs",
+  "old": "    crate::arch::steal::register_this_cpu();\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ },
+ {
+  "name": "steal-stats-zero",
+  "file": "src/process/scheduler/cpu_stats.rs",
+  "old": "            steal_time: stolen_ms(None),",
+  "new": "            steal_time: 0,",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "steal_wait"
+ }
+]

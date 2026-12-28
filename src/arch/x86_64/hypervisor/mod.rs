@@ -29,6 +29,8 @@ mod probe;
 mod refine;
 mod report;
 mod state;
+mod steal;
+mod steal_rule;
 mod vendor;
 
 pub use backdoor::{backdoor, backdoor_present, BackdoorError};
@@ -38,4 +40,5 @@ pub use leaves::{Leaves, LEAF_BASE};
 pub use refine::refine;
 pub use report::report;
 pub use state::{current, hyperv_abi};
+pub use steal::{register_this_cpu, stolen_ns};
 pub use vendor::Hypervisor;

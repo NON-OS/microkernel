@@ -27,4 +27,7 @@ pub fn yield_now() {
     without_interrupts(|| {
         let _ = contract_switch(SwitchIntent::Yield);
     });
+    // Back on this stack with interrupts open: a timed wait the sweep woke is
+    // read here, where it runs again.
+    super::super::dispatch::ran_here();
 }

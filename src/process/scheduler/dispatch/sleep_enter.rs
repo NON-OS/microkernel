@@ -68,6 +68,7 @@ pub(super) fn enter_sleep(pid: u32, wake_time_ms: u64, token: Option<u64>) {
         **state = ProcessState::Sleeping;
     }
     SLEEPING_PROCESSES.write().insert(pid, wake_time_ms);
+    super::wait_reading::slept(pid, wake_time_ms);
     // The timer of this CPU is armed sooner when the deadline comes before its
     // next firing, so the sleep ends at its own millisecond.
     crate::arch::wake_timer::sleeper(wake_time_ms);

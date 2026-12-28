@@ -61,6 +61,8 @@ pub fn init_platform_baseline() {
     // After the device table, which settles what CPUID alone cannot: a
     // VirtualBox guest signing as KVM, a TCG guest with the bit clear.
     crate::arch::report_hypervisor();
+    // The boot CPU names its steal record; each AP names its own as it goes live.
+    crate::arch::steal::register_this_cpu();
     init_entropy();
     init_boot_session_nonce();
     init_token_signing_key();

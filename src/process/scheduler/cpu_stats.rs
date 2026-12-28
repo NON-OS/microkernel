@@ -29,6 +29,7 @@ pub struct CpuStats {
     pub iowait_time: u64,
     pub irq_time: u64,
     pub softirq_time: u64,
+    /// Milliseconds the host held the CPUs from running while they could.
     pub steal_time: u64,
     pub guest_time: u64,
     pub guest_nice_time: u64,
@@ -48,7 +49,7 @@ impl CpuStats {
             iowait_time: 0,
             irq_time: 0,
             softirq_time: 0,
-            steal_time: 0,
+            steal_time: stolen_ms(None),
             guest_time: 0,
             guest_nice_time: 0,
             processes_created: stats.total_scheduled as u64,
@@ -73,7 +74,19 @@ impl CpuStats {
         )
     }
 
+    /// The totals, with the steal of each CPU in place of the sum.
     pub fn per_cpu(&self) -> alloc::vec::Vec<CpuStats> {
-        alloc::vec![*self]
+        let cpus = crate::smp::cpu_count().clamp(1, crate::smp::MAX_CPUS);
+        (0..cpus).map(|cpu| CpuStats { steal_time: stolen_ms(Some(cpu)), ..*self }).collect()
+    }
+}
+
+/// The steal of `cpu`, or of every CPU, in milliseconds; 0 without a record.
+fn stolen_ms(cpu: Option<usize>) -> u64 {
+    let cpus = crate::smp::cpu_count().clamp(1, crate::smp::MAX_CPUS);
+    let read = |c: usize| crate::arch::steal::stolen_ns(c).unwrap_or(0) / 1_000_000;
+    match cpu {
+        Some(c) => read(c),
+        None => (0..cpus).map(read).sum(),
     }
 }
