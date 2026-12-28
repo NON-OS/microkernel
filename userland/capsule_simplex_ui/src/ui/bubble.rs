@@ -44,9 +44,10 @@ pub(super) fn width(text: &str, px: f32) -> u32 {
 pub fn layout(item: &Item, max_w: u32, m: Metrics) -> Bubble {
     let pad = m.px(PAD);
     let lines = wrap(&item.text, BODY_PX, max_w.saturating_sub(2 * pad).max(1));
+    let timed = if item.timed { "  disappears" } else { "" };
     let meta = match item.status.label() {
-        "" => String::from(clock(&item.ts)),
-        said => format!("{}  {said}", clock(&item.ts)),
+        "" => format!("{}{timed}", clock(&item.ts)),
+        said => format!("{}  {said}{timed}", clock(&item.ts)),
     };
     let author = if item.sent { String::new() } else { item.author.clone() };
     let widest = lines.iter().map(|l| width(l, BODY_PX)).max().unwrap_or(0);

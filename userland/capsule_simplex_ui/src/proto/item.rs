@@ -33,7 +33,15 @@ pub struct Item {
     /// The item's time as the core writes it, ISO 8601 in UTC.
     pub ts: String,
     pub status: Status,
+    /// Deleted for everyone, and kept as a mark where it was.
+    pub deleted: bool,
+    /// It disappears by itself after its time.
+    pub timed: bool,
 }
+
+/// What a message deleted for everyone shows in its place; what it said is
+/// not kept.
+pub const DELETED: &str = "message deleted";
 
 fn text_of(item: &Value) -> String {
     let content = item.at(&["content", "msgContent", "text"]).str();
@@ -46,13 +54,16 @@ pub fn item(item: &Value) -> Option<Item> {
     let dir = item.get("chatDir");
     let sent = matches!(dir.get("type").str()?, "directSnd" | "groupSnd" | "localSnd");
     let author = dir.at(&["groupMember", "localDisplayName"]).str().unwrap_or("");
+    let deleted = *meta.get("itemDeleted") != Value::Null;
     Some(Item {
         id: meta.get("itemId").int()?,
         sent,
         author: super::clean::name(author),
-        text: text_of(item),
+        text: if deleted { String::from(DELETED) } else { text_of(item) },
         ts: super::clean::words(meta.get("itemTs").str().unwrap_or("")),
         status: Status::from_json(meta.get("itemStatus")),
+        deleted,
+        timed: *meta.get("itemTimed") != Value::Null,
     })
 }
 

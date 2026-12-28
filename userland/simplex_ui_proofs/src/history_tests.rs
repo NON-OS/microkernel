@@ -29,24 +29,24 @@ use crate::model::state::Model;
 use crate::proto::chat_ref::ChatRef;
 use crate::proto::cmd::{Cmd, PAGE};
 
-const CONTACT: i64 = 7;
+pub const CONTACT: i64 = 7;
 
 /* A chat keeps far more than the old 200, and more than one pane shows. */
 const _: () = assert!(KEEP > 200 && VIEW < KEEP);
 
-fn item(id: i64, text: &str) -> String {
+pub fn item(id: i64, text: &str) -> String {
     format!(
         r#"{{"chatDir":{{"type":"directRcv"}},"meta":{{"itemId":{id},"itemTs":"2026-12-28T10:00:00Z","itemStatus":{{"type":"rcvRead"}}}},"content":{{"msgContent":{{"type":"text","text":"{text}"}}}}}}"#
     )
 }
 
-fn info() -> String {
+pub fn info() -> String {
     format!(
         r#"{{"type":"direct","contact":{{"contactId":{CONTACT},"profile":{{"displayName":"bob"}}}}}}"#
     )
 }
 
-fn chat(items: &[String]) -> String {
+pub fn chat(items: &[String]) -> String {
     format!(
         r#"{{"chatInfo":{},"chatItems":[{}],"chatStats":{{"unreadCount":0}}}}"#,
         info(),
@@ -54,25 +54,25 @@ fn chat(items: &[String]) -> String {
     )
 }
 
-fn ids(from: i64, to: i64) -> Vec<String> {
+pub fn ids(from: i64, to: i64) -> Vec<String> {
     (from..=to).map(|id| item(id, &format!("m{id}"))).collect()
 }
 
-fn page(m: &mut Model, items: &[String]) {
+pub fn page(m: &mut Model, items: &[String]) {
     assert!(m.apply(event(&format!(r#"{{"type":"apiChat","chat":{}}}"#, chat(items)))));
 }
 
-fn arrives(m: &mut Model, id: i64) {
+pub fn arrives(m: &mut Model, id: i64) {
     let ci = format!(r#"{{"chatInfo":{},"chatItem":{}}}"#, info(), item(id, "new"));
     assert!(m.apply(event(&format!(r#"{{"type":"newChatItems","chatItems":[{ci}]}}"#))));
 }
 
-fn here() -> ChatRef {
+pub fn here() -> ChatRef {
     ChatRef::direct(CONTACT)
 }
 
 /// A window with the one chat open and its newest page, ids `from..=to`.
-fn opened(from: i64, to: i64) -> Model {
+pub fn opened(from: i64, to: i64) -> Model {
     let mut m = Model::new();
     m.outbox.clear();
     let list = format!(r#"{{"type":"apiChats","chats":[{}]}}"#, chat(&ids(to, to)));
@@ -83,12 +83,12 @@ fn opened(from: i64, to: i64) -> Model {
     m
 }
 
-fn open(m: &Model) -> &crate::model::chat::Chat {
+pub fn open(m: &Model) -> &crate::model::chat::Chat {
     m.current().unwrap()
 }
 
 /// The id of the item at the bottom of the view.
-fn bottom(m: &Model) -> i64 {
+pub fn bottom(m: &Model) -> i64 {
     let c = open(m);
     c.items[c.items.len() - 1 - c.below].id
 }

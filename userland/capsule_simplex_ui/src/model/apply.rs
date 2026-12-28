@@ -78,6 +78,17 @@ impl Model {
                 self.notice = String::from(INVITATION);
                 self.panel = Some(Panel { kind: PanelKind::Invitation, link });
             }
+            Resp::Deleted(items) => {
+                self.routed();
+                self.deleted(items);
+            }
+            Resp::GroupDeleted(chat, ids) => {
+                self.deleted(ids.into_iter().map(|id| (chat, id, None)).collect());
+            }
+            Resp::ChatDeleted(chat) => self.chat_deleted(chat),
+            Resp::LeftBy { name, .. } => {
+                self.notice = format!("{name} deleted the contact; the chat stays here");
+            }
             Resp::Connecting => {
                 self.routed();
                 self.notice = String::from(CONNECTING);

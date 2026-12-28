@@ -22,7 +22,8 @@ use nonos_app_skeleton::input::text::{is_paste, typed_char};
 use nonos_app_skeleton::scroll::{MAX_NOTCHES, WHEEL_LINES};
 use nonos_app_skeleton::{
     clipboard_copy, clipboard_paste_line, EventOutcome, InputEvent, InputKind, KEY_BACKSPACE,
-    KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_TAB, KEY_UP, MOD_CTRL,
+    KEY_DELETE, KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_TAB, KEY_UP,
+    MOD_CTRL,
 };
 
 use super::app::SimplexUi;
@@ -40,6 +41,8 @@ fn key_of(event: &InputEvent) -> Option<Key> {
         0x64 | 0x44 if ctrl => Key::Address,
         0x6C | 0x4C if ctrl => Key::Connect,
         0x61 | 0x41 if ctrl => Key::Accept,
+        0x74 | 0x54 if ctrl => Key::Timer,
+        KEY_DELETE => Key::Delete,
         KEY_PAGE_UP => Key::Scroll(PAGE_STEP as i32),
         KEY_PAGE_DOWN => Key::Scroll(-(PAGE_STEP as i32)),
         KEY_UP => Key::Up,

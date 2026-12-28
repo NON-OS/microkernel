@@ -39,6 +39,22 @@ pub const PAGE: u32 = 50;
 /// The network the core is told to use before anything else is asked.
 pub const NETWORK: &str = "/network socks=on host-mode=public timeout=15";
 
+/// Whether a deletion reaches the other side too.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Everyone {
+    Yes,
+    No,
+}
+
+fn send(c: &ChatRef, ttl: &str, text: &str) -> String {
+    let mut body = String::new();
+    push_quoted(&mut body, text);
+    format!(
+        "/_send {}{ttl} json [{{\"msgContent\":{{\"type\":\"text\",\"text\":{body}}}}}]",
+        c.text()
+    )
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Cmd {
     /// `/network socks=on ...`: reach relays through the SOCKS endpoint.
@@ -51,6 +67,18 @@ pub enum Cmd {
     Older(ChatRef, i64),
     /// `/_send @<id> json [...]`: one text message.
     Send(ChatRef, String),
+    /// `/_send @<id> ttl=<s> json [...]`: one text message that disappears
+    /// `s` seconds after it is read.
+    SendTimed(ChatRef, String, u32),
+    /// `/_delete item @<id> <item> broadcast|internal`: one message deleted
+    /// for everyone, or here only.
+    DeleteItem(ChatRef, i64, Everyone),
+    /// `/_delete @<id> full`: the contact and its chat deleted; the other
+    /// side is told.
+    DeleteChat(ChatRef),
+    /// `/_set prefs @<id> {...}`: disappearing messages on, after `s`
+    /// seconds, or off.
+    Timer(i64, Option<u32>),
     /// `/_read chat @<id>`: mark the chat read.
     Read(ChatRef),
     /// `/_connect 1 <link>`: connect through someone's link.
@@ -72,14 +100,17 @@ impl Cmd {
             Cmd::Chats => format!("/_get chats {USER_ID} pcc=on"),
             Cmd::Chat(c) => format!("/_get chat {} count={PAGE}", c.text()),
             Cmd::Older(c, item) => format!("/_get chat {} before={item} count={PAGE}", c.text()),
-            Cmd::Send(c, text) => {
-                let mut body = String::new();
-                push_quoted(&mut body, text);
-                format!(
-                    "/_send {} json [{{\"msgContent\":{{\"type\":\"text\",\"text\":{body}}}}}]",
-                    c.text()
-                )
+            Cmd::Send(c, text) => send(c, "", text),
+            Cmd::SendTimed(c, text, s) => send(c, &format!(" ttl={s}"), text),
+            Cmd::DeleteItem(c, item, all) => {
+                let mode = if *all == Everyone::Yes { "broadcast" } else { "internal" };
+                format!("/_delete item {} {item} {mode}", c.text())
             }
+            Cmd::DeleteChat(c) => format!("/_delete {} full", c.text()),
+            Cmd::Timer(contact, ttl) => match ttl {
+                Some(s) => format!("/_set prefs @{contact} {{\"timedMessages\":{{\"allow\":\"yes\",\"ttl\":{s}}}}}"),
+                None => format!("/_set prefs @{contact} {{\"timedMessages\":{{\"allow\":\"no\"}}}}"),
+            },
             Cmd::Read(c) => format!("/_read chat {}", c.text()),
             Cmd::Connect(link) => format!("/_connect {USER_ID} {link}"),
             Cmd::Invite => format!("/_connect {USER_ID}"),

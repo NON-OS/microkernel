@@ -58,6 +58,7 @@ impl Model {
     /// Opens the chat at index `at`.
     pub fn select(&mut self, at: usize) {
         self.selected = self.chats.get(at).map(|c| c.chat);
+        (self.picked, self.confirm) = (None, None);
         self.open_selected();
     }
 

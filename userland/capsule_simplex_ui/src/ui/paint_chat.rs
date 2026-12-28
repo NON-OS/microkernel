@@ -30,6 +30,7 @@ use crate::model::focus::Focus;
 use crate::model::says::{CHAT_START, FETCHING_OLDER, NEWER_BELOW};
 
 const HINT: &str = "message";
+const HINT_TIMED: &str = "message, which disappears after it is read";
 
 fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
     let m = v.m;
@@ -50,6 +51,9 @@ fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
         }
         y -= b.h;
         draw(fb, &b, s.x, s.w, y, m, &v.c);
+        if v.model.picked == Some(item.id) {
+            fb.fill_rect(s.x + m.px(3), y, m.px(3), b.h, v.c.accent);
+        }
         y = y.saturating_sub(m.px(GAP));
     }
     let x = (s.x + m.px(PAD)) as i32;
@@ -82,5 +86,6 @@ pub fn chat(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     fb.fill_rect(s.x, floor, s.w, h - floor, v.c.ground);
     let focused = v.model.focus == Focus::Compose;
     let f = Field { x: s.x + pad, y: compose_y, w: s.w - 2 * pad, h: m.px(COMPOSE_H), focused };
-    field(fb, &f, &v.model.compose, HINT, m, &v.c);
+    let timed = v.model.current().is_some_and(|c| c.timer.is_some());
+    field(fb, &f, &v.model.compose, if timed { HINT_TIMED } else { HINT }, m, &v.c);
 }

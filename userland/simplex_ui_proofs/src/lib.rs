@@ -43,11 +43,13 @@ mod connect_tests;
 #[cfg(test)]
 mod contrast_tests;
 #[cfg(test)]
+mod delete_tests;
+#[cfg(test)]
 mod fixture;
 #[cfg(test)]
 mod flow_tests;
 #[cfg(test)]
-mod history_tests;
+pub mod history_tests;
 #[cfg(test)]
 mod home_tests;
 #[cfg(test)]

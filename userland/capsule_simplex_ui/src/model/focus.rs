@@ -64,5 +64,9 @@ pub enum Key {
     /// The open chat's view moved this many items toward the oldest
     /// (negative: the newest), by Page Up, Page Down or the wheel.
     Scroll(i32),
+    /// Delete: delete the picked message, or in the list the chat.
+    Delete,
+    /// Ctrl+T: the open chat's next disappearing time.
+    Timer,
     Char(char),
 }

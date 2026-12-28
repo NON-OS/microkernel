@@ -90,7 +90,10 @@ as a QR code above its whole link (`src/model/panel.rs`,
 someone sent, handed to the core once it reads as a SimpleX link
 (`src/model/connect.rs`). Page Up, Page Down and the wheel read back through
 the open chat, older pages fetched as the view nears the oldest item kept
-(`src/model/history.rs`). Ctrl+A accepts the oldest contact request. Ctrl+R,
+(`src/model/history.rs`). With the compose line empty, Up and Down pick a
+message and Delete asks before it deletes it, for everyone when the person
+sent it; Delete in the list deletes the contact and its chat. Ctrl+T sets
+the contact's disappearing time (`src/model/delete.rs`). Ctrl+A accepts the oldest contact request. Ctrl+R,
 or a click on its button, starts a stopped core again, which is also tried
 again by itself after a wait that grows with each try
 (`src/model/start_again.rs`). The keys are named under the chat list. The
@@ -131,4 +134,4 @@ manifest and trailer and their key manifest entries are in `nonos-data/trust/`
 
 - Run against SERVE_ONE and the core on a boot: not yet.
 - Groups are read and shown; making and managing them, files and
-  notifications are not here yet.
+  notifications are not here yet. Disappearing messages are set per contact.
