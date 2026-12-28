@@ -88,7 +88,9 @@ and Ctrl+D shows the address, made first when there is none; either opens
 as a QR code above its whole link (`src/model/panel.rs`,
 `src/ui/paint_panel.rs`), closed with Esc. Ctrl+L opens a field for a link
 someone sent, handed to the core once it reads as a SimpleX link
-(`src/model/connect.rs`). Ctrl+A accepts the oldest contact request. Ctrl+R
+(`src/model/connect.rs`). Page Up, Page Down and the wheel read back through
+the open chat, older pages fetched as the view nears the oldest item kept
+(`src/model/history.rs`). Ctrl+A accepts the oldest contact request. Ctrl+R
 starts a stopped core again. The keys are named under the chat list. The
 compose line still takes `/invite`, `/address`, `/connect <link>` and
 `/accept` (`src/model/command.rs`).

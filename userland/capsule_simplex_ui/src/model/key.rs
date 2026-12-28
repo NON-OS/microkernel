@@ -35,6 +35,7 @@ impl Model {
             (Key::Backspace, Focus::Link) => _ = self.link.pop(),
             (Key::Esc, Focus::Link) => self.focus = Focus::List,
             (Key::Char(ch), Focus::Link) => self.insert(ch.encode_utf8(&mut [0u8; 4])),
+            (Key::Scroll(items), _) => return self.scroll(items),
             (Key::Connect, _) => self.open_connect(),
             (Key::Accept, _) => _ = self.accept_oldest(),
             (Key::Invite, _) => self.invite(),

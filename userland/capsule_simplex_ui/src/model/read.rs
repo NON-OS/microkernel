@@ -42,6 +42,7 @@ impl Model {
         if !loaded {
             self.outbox.push(Cmd::Chat(chat));
         }
+        self.show_newest();
         self.mark_read();
     }
 }

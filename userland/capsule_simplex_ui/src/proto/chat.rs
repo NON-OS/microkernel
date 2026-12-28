@@ -31,16 +31,21 @@ pub struct ChatData {
     /// Oldest first. `apiChats` with `pcc=on` sends the last item alone.
     pub items: Vec<Item>,
     pub unread: u32,
+    /// How many items the core sent, read or not: a page shorter than asked
+    /// for is the start of the chat.
+    pub listed: usize,
 }
 
 pub fn chat(v: &Value) -> Option<ChatData> {
     let (chat, name) = chat_info(v.get("chatInfo"))?;
     let unread = v.at(&["chatStats", "unreadCount"]).int().unwrap_or(0);
+    let listed = v.get("chatItems").items();
     Some(ChatData {
         chat,
         name,
-        items: v.get("chatItems").items().iter().filter_map(item).collect(),
+        items: listed.iter().filter_map(item).collect(),
         unread: unread.clamp(0, u32::MAX as i64) as u32,
+        listed: listed.len(),
     })
 }
 

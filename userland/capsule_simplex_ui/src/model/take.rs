@@ -42,5 +42,8 @@ impl Model {
         for item in data.items {
             chat.put(item);
         }
+        if loaded {
+            self.took_page(at, data.listed);
+        }
     }
 }
