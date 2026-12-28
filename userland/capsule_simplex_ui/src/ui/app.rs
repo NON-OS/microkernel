@@ -17,6 +17,7 @@
 use alloc::boxed::Box;
 
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, PaintBuffer};
+use nonos_libc::mk_uptime_ms;
 
 use super::event::on_event;
 use super::manifest::manifest;
@@ -35,11 +36,13 @@ pub struct SimplexUi {
     pub link: Box<dyn Transport>,
     /// The last `corrId` sent.
     pub corr: u32,
+    /// Seconds until the core is tried again by itself, as last painted.
+    pub again_s: Option<i64>,
 }
 
 impl SimplexUi {
     pub fn new() -> Self {
-        SimplexUi { model: Model::new(), link: open(), corr: 0 }
+        SimplexUi { model: Model::new(), link: open(), corr: 0, again_s: None }
     }
 }
 
@@ -54,12 +57,16 @@ impl App for SimplexUi {
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
         let screen = screen(self.link.start().map(|s| &*s));
-        paint(fb, &View::new(&self.model, self.link.label(), screen));
+        paint(fb, &View::new(&self.model, self.link.label(), screen, self.again_s));
     }
 
     fn on_tick(&mut self) -> bool {
         self.link.tick();
-        self.follow_start() | self.pump()
+        let now = mk_uptime_ms();
+        let again = self.link.start().and_then(|s| s.again_in(now)).map(|ms| (ms + 999) / 1000);
+        let counted = again != self.again_s;
+        self.again_s = again;
+        self.follow_start() | self.pump() | counted
     }
 
     fn tick_interval_ms(&self) -> i64 {

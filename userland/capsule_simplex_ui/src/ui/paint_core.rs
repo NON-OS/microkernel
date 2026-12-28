@@ -21,7 +21,13 @@ use nonos_app_skeleton::PaintBuffer;
 use super::fit::wrap;
 use super::metrics::{BODY_PX, HEADER_H, LINE, PAD, SMALL_PX, TITLE_PX};
 use super::view::{Span, View};
+use crate::model::says::TRY_AGAIN;
 use crate::model::screen::Screen;
+use crate::model::start_again::again_words as again_in;
+
+/// The try-again button.
+const BUTTON_W: u32 = 220;
+const BUTTON_H: u32 = 34;
 
 fn words(screen: Screen) -> (&'static str, &'static str, &'static str) {
     match screen {
@@ -35,7 +41,7 @@ fn words(screen: Screen) -> (&'static str, &'static str, &'static str) {
             "The first start makes its databases, which can take minutes on a slow machine.",
             "",
         ),
-        Screen::Stopped(_) => ("SimpleX stopped", "", "Ctrl+R starts it again"),
+        Screen::Stopped(_) => ("SimpleX stopped", "", TRY_AGAIN),
         Screen::Chats => ("", "", ""),
     }
 }
@@ -56,8 +62,15 @@ pub fn core(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
         fb.text_ttf(x as i32, y as i32, &line, c.muted, BODY_PX);
         y += m.px(LINE);
     }
+    if let Some(s) = v.again_s.filter(|_| matches!(v.screen, Screen::Stopped(_))) {
+        y += m.px(6);
+        fb.text_ttf(x as i32, y as i32, &again_in(s), c.muted, SMALL_PX);
+        y += m.px(LINE);
+    }
     if !key.is_empty() {
         y += m.px(10);
-        fb.text_ttf(x as i32, y as i32, key, c.text, SMALL_PX);
+        let bw = m.px(BUTTON_W).min(w);
+        fb.fill_rect(x, y, bw, m.px(BUTTON_H), c.accent);
+        fb.text_ttf((x + m.px(PAD)) as i32, (y + m.px(9)) as i32, key, c.on_accent, BODY_PX);
     }
 }

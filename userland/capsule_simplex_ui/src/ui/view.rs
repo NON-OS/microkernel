@@ -27,13 +27,15 @@ pub struct View<'a> {
     pub label: &'a str,
     /// What the core is doing before it is up (model/screen.rs).
     pub screen: Screen,
+    /// Seconds until a stopped core is tried again by itself.
+    pub again_s: Option<i64>,
     pub m: Metrics,
     pub c: Colors,
 }
 
 impl<'a> View<'a> {
-    pub fn new(model: &'a Model, label: &'a str, screen: Screen) -> Self {
-        View { model, label, screen, m: Metrics::now(), c: colors() }
+    pub fn new(model: &'a Model, label: &'a str, screen: Screen, again_s: Option<i64>) -> Self {
+        View { model, label, screen, again_s, m: Metrics::now(), c: colors() }
     }
 }
 

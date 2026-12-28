@@ -50,16 +50,4 @@ impl Start {
     pub(super) fn note_install(&mut self, rc: i64) {
         self.installing = rc == EBUSY && self.starts == 0 && !self.again && !self.probe;
     }
-
-    /// Ctrl+R on a stopped core: its starts and losses counted from none,
-    /// launched at the next tick with the word it had. False when it had
-    /// not stopped.
-    pub fn restart(&mut self) -> bool {
-        if !matches!(self.phase, Phase::Stopped(_)) {
-            return false;
-        }
-        (self.losses, self.starts, self.probe, self.last) = (0, 0, false, i64::MIN);
-        self.phase = Phase::Launch(self.word.clone());
-        true
-    }
 }

@@ -29,6 +29,9 @@ pub const CHAT_START: &str = "the start of this chat";
 /// Under the view while newer items are below it.
 pub const NEWER_BELOW: &str = "newer messages below: Page Down";
 
+/// The button on a stopped core's pane.
+pub const TRY_AGAIN: &str = "Try again  (Ctrl+R)";
+
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
 /// The keys of the window, under the chat list.

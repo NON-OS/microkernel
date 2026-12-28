@@ -38,6 +38,7 @@ pub mod route;
 pub mod says;
 pub mod screen;
 pub mod start;
+pub mod start_again;
 pub mod start_lost;
 pub mod start_name;
 pub mod start_phase;

@@ -67,6 +67,9 @@ fn wheel(event: &InputEvent) -> Key {
 }
 
 pub fn on_event(app: &mut SimplexUi, event: InputEvent) -> EventOutcome {
+    if event.kind == InputKind::ButtonDown && app.link.start().is_some_and(|s| s.restart()) {
+        return EventOutcome::Repaint;
+    }
     if event.kind == InputKind::Wheel {
         let moved = app.model.on_key(wheel(&event));
         return if app.pump() || moved { EventOutcome::Repaint } else { EventOutcome::Idle };
