@@ -30,17 +30,38 @@ static QUOTA: Mutex<Quota> = Mutex::new(Quota::new());
 /// that program's share.
 pub(super) fn echo(group: u32, bytes: &[u8]) {
     let now = crate::time::timestamp_millis();
-    let admitted = QUOTA.lock().admit(group, bytes.len(), now);
+    let (admitted, orphan) = {
+        let mut q = QUOTA.lock();
+        let admitted = q.admit(group, bytes.len(), now);
+        (admitted, q.orphaned())
+    };
+    if let Some((was, held)) = orphan {
+        said(was, held, b", its slot given to another");
+    }
     match admitted {
         Echo::Write => crate::sys::serial::passthrough(bytes),
         Echo::After(over, held) => {
-            let mut l = crate::sys::serial::Line::new();
-            l.str(b"[SERIAL] program ").dec(u64::from(over)).str(b" past its share: ");
-            l.dec(held).str(b" bytes not echoed").end();
+            said(over, held, b"");
             crate::sys::serial::passthrough(bytes);
         }
         Echo::Not => {}
     }
+}
+
+/// The program of `pid` ended, its last thread gone: what it lost past its
+/// share and no window said is said now, once, and its slot goes.
+pub(crate) fn ended(pid: u32) {
+    let group = group_of(pid);
+    let held = QUOTA.lock().ended(group);
+    if let Some(held) = held {
+        said(group, held, b", and it ended");
+    }
+}
+
+fn said(group: u32, held: u64, then: &[u8]) {
+    let mut l = crate::sys::serial::Line::new();
+    l.str(b"[SERIAL] program ").dec(u64::from(group)).str(b" past its share: ");
+    l.dec(held).str(b" bytes not echoed").str(then).end();
 }
 
 /// The thread group of `pid`, which a share is kept for.

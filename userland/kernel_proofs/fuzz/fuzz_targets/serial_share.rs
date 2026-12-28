@@ -39,6 +39,11 @@ fuzz_target!(|data: &[u8]| {
         let group = u32::from(op[0] % 48);
         let len = usize::from(u16::from_le_bytes([op[1], op[2]]) % 300);
         now += u64::from(op[3]) * 40;
+        if op[3] == 0xFF {
+            said += q.ended(group).unwrap_or(0);
+            assert!(said <= held, "said {said} of {held} held");
+            continue;
+        }
         match q.admit(group, len, now) {
             Echo::Write => *echoed.entry((group, now / WINDOW_MS)).or_default() += len,
             Echo::After(_, n) => {
@@ -47,8 +52,14 @@ fuzz_target!(|data: &[u8]| {
             }
             Echo::Not => held += len as u64,
         }
+        said += q.orphaned().map_or(0, |(_, n)| n);
         assert!(said <= held, "said {said} of {held} held");
     }
+    // Every program ended: each byte lost past a share was said, and once.
+    for group in 0..48 {
+        said += q.ended(group).unwrap_or(0);
+    }
+    assert_eq!(said, held, "said {said} of {held} held once every program ended");
     for ((group, window), bytes) in echoed {
         assert!(bytes <= SHARE, "program {group} echoed {bytes} in window {window}");
     }

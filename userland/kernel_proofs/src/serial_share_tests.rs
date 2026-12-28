@@ -85,6 +85,72 @@ fn more_programs_than_slots_share_one_share_past_them() {
     assert_eq!(q.admit(1_000, WRITE, WINDOW_MS), Echo::Write);
 }
 
+/// libc-test flooded and ended: the last line of the suite was lost, and no
+/// window of its own came to say so.
+#[test]
+fn a_program_that_floods_and_ends_has_its_count_said_once_by_name() {
+    let mut q = Quota::new();
+    for _ in 0..(SHARE / WRITE + 3) {
+        q.admit(7, WRITE, 100);
+    }
+    assert_eq!(q.ended(7), Some(3 * WRITE as u64));
+    assert_eq!(q.ended(7), None, "said once: its slot is gone");
+    assert_eq!(q.ended(8), None, "a program that never wrote has nothing to say");
+    assert_eq!(q.admit(7, WRITE, 200), Echo::Write, "a new program of that id starts afresh");
+    assert_eq!(q.orphaned(), None);
+}
+
+#[test]
+fn a_count_said_in_its_next_window_is_not_said_again_at_the_end() {
+    let mut q = Quota::new();
+    for _ in 0..(SHARE / WRITE + 1) {
+        q.admit(4, WRITE, 0);
+    }
+    assert_eq!(q.admit(4, 1, WINDOW_MS), Echo::After(4, WRITE as u64));
+    assert_eq!(q.ended(4), None);
+}
+
+#[test]
+fn a_slot_given_to_another_says_what_its_program_lost() {
+    let mut q = Quota::new();
+    for g in 0..SLOTS as u32 {
+        assert_eq!(q.admit(g, WRITE, 0), Echo::Write);
+    }
+    for _ in 0..(SHARE / WRITE) {
+        q.admit(0, WRITE, 1);
+    }
+    assert_eq!(q.orphaned(), None, "no slot changed hands yet");
+    // Next window: a program without a slot takes the first closed one.
+    assert_eq!(q.admit(500, WRITE, WINDOW_MS), Echo::Write);
+    assert_eq!(q.orphaned(), Some((0, WRITE as u64)), "the program that lost it, by name");
+    assert_eq!(q.orphaned(), None, "once");
+    assert_eq!(q.ended(0), None, "its count went with its slot, said");
+    assert_eq!(q.admit(501, WRITE, WINDOW_MS), Echo::Write);
+    assert_eq!(q.orphaned(), None, "a slot that held nothing says nothing");
+}
+
+const ECHO: &str = include_str!("../../../src/syscall/microkernel/serial_share.rs");
+const EXIT: &str = include_str!("../../../src/process/exit/devices.rs");
+
+/// The kernel says both counts: the slot given away at the write that took
+/// it, and the end once the last thread of the group is gone.
+#[test]
+fn the_kernel_says_the_count_of_a_slot_given_away_and_of_an_end() {
+    let echo = &ECHO[ECHO.find("fn echo(").unwrap()..ECHO.find("fn ended(").unwrap()];
+    assert!(echo.contains("(admitted, q.orphaned())"));
+    assert!(echo.contains("said(was, held, b\", its slot given to another\")"));
+    let ended = &ECHO[ECHO.find("fn ended(").unwrap()..ECHO.find("fn said(").unwrap()];
+    assert!(ended.contains("QUOTA.lock().ended(group)"));
+    assert!(ended.contains("said(group, held, b\", and it ended\")"));
+    let last = &EXIT[EXIT.find("fn release_if_last(").unwrap()..];
+    let last = &last[..last.find("claims_exit_begin").unwrap()];
+    // Asked twice, before and after the wait for the group to leave the CPUs.
+    let gone = last.rfind("if !last_of_group(pid) {\n        return true;\n    }").unwrap();
+    let call = last.find("serial_share_ended(pid);").unwrap();
+    assert!(gone < call, "said once, when the group is gone after the wait");
+    assert_eq!(EXIT.matches("serial_share_ended(").count(), 1);
+}
+
 /// The log tail as tail.rs keeps it: the last CAPACITY bytes written.
 struct Tail(VecDeque<(u32, usize)>, usize);
 

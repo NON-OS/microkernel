@@ -39,6 +39,8 @@ pub(super) fn release_if_last(pid: Pid, current: bool, wait: bool) -> bool {
     if !last_of_group(pid) {
         return true;
     }
+    // What the group lost past its serial share and no window said.
+    crate::syscall::microkernel::serial_share_ended(pid);
     // The claims first: nothing more granted or entered, each device stopped
     // while its claim still names it; the claims go after the drains, once
     // no path is left inside them.
