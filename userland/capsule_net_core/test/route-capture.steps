@@ -20,6 +20,9 @@
 # made the default in Settings (Network is its second section, the default
 # route its first row, Tor one step right of Nym) and used the same way, and
 # the capture runs on a while so what each sends later is on the wire too.
+# Tor asks its directory only once the route carries it
+# (capsule_net_anon/src/manager/route_wait.rs): on Nym it says it waits, and
+# it comes up after Tor is made the default.
 #
 # Pass: the drive ends "done", and its serial log holds [NET-CORE] lease,
 # [NET-NYM] gateway bound, [ANON] state Up and [NTP] time sync skipped, and
@@ -74,7 +77,7 @@ wait:5
 shot:desktop
 logged:[NET-CORE] lease :600
 logged:[NET-NYM] gateway bound:900
-logged:[ANON] state Up:900
+logged:[ANON] the chosen route is not Tor: the directory waits until it is:900
 logged:[NTP] time sync skipped:900
 key:ctrl+alt+t
 logged:[APP] Terminal: window open at:120
@@ -98,6 +101,8 @@ shot:settings-network
 key:right
 wait:5
 shot:route-tor
+logged:[ANON] the chosen route carries net.anon again: asking the directory:60
+logged:[ANON] state Up:900
 key:esc
 wait:10
 key:ctrl+alt+t
