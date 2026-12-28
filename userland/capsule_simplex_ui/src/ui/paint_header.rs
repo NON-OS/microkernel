@@ -44,6 +44,7 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     fb.text_ttf((s.x + pad) as i32, m.px(15) as i32, &name, c.text, TITLE_PX);
     if !model.notice.is_empty() {
         let line = ellipsize(&model.notice, SMALL_PX, s.w.saturating_sub(2 * pad));
-        fb.text_ttf((s.x + pad) as i32, (bottom + m.px(6)) as i32, &line, c.muted, SMALL_PX);
+        let ink = if model.route_down { c.fail } else { c.muted };
+        fb.text_ttf((s.x + pad) as i32, (bottom + m.px(6)) as i32, &line, ink, SMALL_PX);
     }
 }

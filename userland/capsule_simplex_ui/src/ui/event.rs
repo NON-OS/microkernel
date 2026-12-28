@@ -61,6 +61,8 @@ pub fn on_event(app: &mut SimplexUi, event: InputEvent) -> EventOutcome {
     let ctrl = event.flags & MOD_CTRL != 0;
     let changed = if is_paste(&event) {
         paste(app)
+    } else if ctrl && matches!(event.code, 0x72 | 0x52) {
+        app.link.start().is_some_and(|s| s.restart())
     } else if ctrl && matches!(event.code, 0x63 | 0x43) {
         if let Some(text) = app.model.copy_text() {
             let _ = clipboard_copy(text.as_bytes());

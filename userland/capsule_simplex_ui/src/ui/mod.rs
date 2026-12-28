@@ -27,6 +27,7 @@ mod metrics;
 mod paint;
 mod paint_chat;
 mod paint_connect;
+mod paint_core;
 mod paint_field;
 mod paint_header;
 mod paint_list;

@@ -59,11 +59,13 @@ mod proto_tests;
 #[cfg(test)]
 mod resp_tests;
 #[cfg(test)]
+mod screen_tests;
+#[cfg(test)]
 mod start_name_tests;
 #[cfg(test)]
 mod start_probe_tests;
 #[cfg(test)]
-mod start_tests;
+pub mod start_tests;
 #[cfg(test)]
 mod transcript_tests;
 #[cfg(test)]

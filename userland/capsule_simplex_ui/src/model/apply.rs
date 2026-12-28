@@ -23,6 +23,7 @@ use super::chat::Chat;
 use super::focus::Conn;
 use super::lost::LOST;
 use super::panel::{Panel, PanelKind};
+use super::route::{no_route, NO_ROUTE};
 use super::says::{CONNECTING, INVITATION, NO_ADDRESS};
 use super::state::Model;
 use crate::proto::envelope::Incoming;
@@ -52,13 +53,20 @@ impl Model {
                     self.mark_read();
                 }
             }
-            Resp::NewItems(items) => self.new_items(items),
-            Resp::Status(items) => self.statuses(items),
+            Resp::NewItems(items) => {
+                self.routed();
+                self.new_items(items)
+            }
+            Resp::Status(items) => {
+                self.routed();
+                self.statuses(items)
+            }
             Resp::Request { id, name } => {
                 self.notice = format!("{name} asks to connect; type /accept to take it");
                 self.requests.push((id, name));
             }
             Resp::Connected { chat, name } => {
+                self.routed();
                 self.notice = format!("{name} is connected");
                 if self.find(chat).is_none() {
                     self.chats.insert(0, Chat::new(chat, name));
@@ -66,10 +74,18 @@ impl Model {
             }
             Resp::Address(link) => self.take_address(link),
             Resp::Invitation(link) => {
+                self.routed();
                 self.notice = String::from(INVITATION);
                 self.panel = Some(Panel { kind: PanelKind::Invitation, link });
             }
-            Resp::Connecting => self.notice = String::from(CONNECTING),
+            Resp::Connecting => {
+                self.routed();
+                self.notice = String::from(CONNECTING);
+            }
+            Resp::Error(e) if no_route(&e) => {
+                self.route_down = true;
+                self.notice = String::from(NO_ROUTE);
+            }
             Resp::Error(e) if e.ends_with("userContactLinkNotFound") => {
                 self.notice = String::from(NO_ADDRESS);
             }
