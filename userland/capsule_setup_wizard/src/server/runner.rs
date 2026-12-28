@@ -58,6 +58,9 @@ pub fn run(mut ctx: Context) -> ! {
         if super::wait::tick(&mut ctx) || looked {
             redraw(&mut ctx);
         }
+        if let Some(apps_off) = ctx.late_kept.take() {
+            crate::keep::start_kept(apps_off, Some(ctx));
+        }
         if n <= 0 {
             if ctx.step == APPEARANCE && ctx.previews.read_next(ctx.wall_sel, settled, preview) {
                 redraw(&mut ctx);

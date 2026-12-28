@@ -31,7 +31,13 @@ static SAID: AtomicU32 = AtomicU32::new(0);
 
 pub(super) fn say(b: Backend, line: &str) {
     once((b.disk.said)(b.key), line);
-    /* The stick driver cannot write to the log; its search is said here. */
+    report(b);
+}
+
+/// What a driver that cannot write to the log reports of its search, once
+/// per change: beside a disk line, and while the walk cannot ask its group
+/// yet, as for a stick its driver has not found (boot_loop.rs).
+pub(super) fn report(b: Backend) {
     if let Some(report) = b.disk.report.and_then(|r| r()) {
         once(&REPORT, &report);
     }

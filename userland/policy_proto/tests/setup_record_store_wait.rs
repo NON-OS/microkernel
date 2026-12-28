@@ -15,20 +15,37 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Setup reads what an earlier boot kept only once the store has loaded,
- * however long it loads for, and gives up only on a vfs that stops answering.
+ * Setup reads what an earlier boot kept once the store has loaded, waits
+ * for a load up to LOADING_MS and then asks, and gives up on a vfs that
+ * stops answering.
  */
 
-use nonos_policy_proto::setup_record::{Next, Store, StoreWait, SILENT_MS};
+use nonos_policy_proto::setup_record::{Next, Store, StoreWait, LOADING_MS, SILENT_MS};
 
 #[test]
-fn a_store_still_loading_is_waited_for_past_any_bound() {
+fn a_store_still_loading_is_waited_for_up_to_its_bound() {
     let mut wait = StoreWait::default();
-    for now in (0..10 * SILENT_MS).step_by(1_000) {
+    for now in (5_000..5_000 + LOADING_MS).step_by(1_000) {
         assert_eq!(wait.step(Store::Loading, Some(now)), Next::Wait, "at {now} ms");
     }
-    assert_eq!(wait.step(Store::Loading, None), Next::Wait, "no clock is no reason to stop");
-    assert_eq!(wait.step(Store::Loaded, Some(10 * SILENT_MS)), Next::Read);
+    assert_eq!(wait.step(Store::Loading, Some(5_000 + LOADING_MS - 1)), Next::Wait);
+    assert_eq!(wait.step(Store::Loading, Some(5_000 + LOADING_MS)), Next::Late);
+    assert_eq!(wait.step(Store::Loaded, Some(5_000 + LOADING_MS)), Next::Read);
+}
+
+#[test]
+fn the_load_is_counted_from_its_first_answer_and_not_from_a_silence() {
+    let mut wait = StoreWait::default();
+    assert_eq!(wait.step(Store::Silent, Some(0)), Next::Wait);
+    assert_eq!(wait.step(Store::Loading, Some(SILENT_MS - 1)), Next::Wait);
+    assert_eq!(wait.step(Store::Silent, Some(SILENT_MS)), Next::Wait);
+    assert_eq!(wait.step(Store::Loading, Some(SILENT_MS - 1 + LOADING_MS - 1)), Next::Wait);
+    assert_eq!(wait.step(Store::Loading, Some(SILENT_MS - 1 + LOADING_MS)), Next::Late);
+}
+
+#[test]
+fn loading_with_no_clock_is_late() {
+    assert_eq!(StoreWait::default().step(Store::Loading, None), Next::Late);
 }
 
 #[test]

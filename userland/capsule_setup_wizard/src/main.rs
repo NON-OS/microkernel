@@ -21,7 +21,6 @@ mod state;
 mod text;
 
 use nonos_libc::{heap_init, mk_exit, slice::bytes::debug_line};
-use nonos_policy_proto::apps::exit_status;
 
 /// # Safety
 /// The kernel enters here once, on the fresh stack of the capsule.
@@ -30,27 +29,11 @@ pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
         mk_exit(1);
     }
-    if let Some(apps_off) = keep::already_done() {
-        /*
-         * An earlier boot finished setup and kept its answers. Consent is
-         * restored here because this boot shows no setup to restore it in.
-         */
-        let refused = matches!(consent::restore(), consent::Restore::Refused);
-        keep::wait_for_policy();
-        /* On an install boot the installer carries those kept answers. */
-        if setup::machine::install_boot() {
-            say(b"[SETUP] kept from an earlier boot; opening the installer\n");
-            mk_exit(exit_status(render::screens::mode::EXIT_INSTALLER, apps_off));
-        }
-        if refused {
-            say(b"[SETUP] kept from an earlier boot; the consent kept no longer holds, asking\n");
-            if let Ok(ctx) = setup::run() {
-                server::runner::run(server::ask::asking(ctx, apps_off));
-            }
-        }
-        say(b"[SETUP] kept from an earlier boot; starting the desktop\n");
-        mk_exit(exit_status(0, apps_off));
-    }
+    let late = match keep::already_done() {
+        keep::Kept::Done(apps_off) => keep::start_kept(apps_off, None),
+        keep::Kept::Ask => false,
+        keep::Kept::Late => true,
+    };
     let ctx = match setup::run() {
         Ok(ctx) => ctx,
         Err(why) => {
@@ -65,6 +48,7 @@ pub unsafe extern "C" fn _start() -> ! {
         }
     };
     let mut ctx = ctx;
+    ctx.store_late = late;
     server::restore_poll::poll(&mut ctx);
     server::runner::run(ctx)
 }

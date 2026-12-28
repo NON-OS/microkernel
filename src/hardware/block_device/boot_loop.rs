@@ -19,7 +19,7 @@
 //! group, its disks asked as the walk comes to them, and what the end is
 //! said and noted as.
 
-use super::boot_class::{group_class, Census, Driver};
+use super::boot_class::{group_class, Census, Driver, GroupClass};
 use super::boot_groups::{count, group, Group as Driven};
 use super::boot_off::told;
 use super::boot_row::{row, At};
@@ -67,6 +67,11 @@ fn steps() -> Outcome {
         .map(|(i, g)| {
             let census = census(i, &g);
             let class = group_class(census, driver(i, &g));
+            // A group whose driver cannot say yet has none of its disks
+            // asked, so a search its driver reports is said here.
+            if matches!(class, GroupClass::Unknown { terminal: false }) {
+                g.reporter().into_iter().for_each(super::said::report);
+            }
             // The driver asked, as it was before the walk asked its disks;
             // only one whose empty units are final may say so (boot_groups.rs).
             let (state, at_start, wire) = (g.state, g.state.generation(), g.empty_final());

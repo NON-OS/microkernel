@@ -42,7 +42,15 @@ pub fn draw(ctx: &Context) {
     let l = render::layout_of(ctx);
     let y = rows::list(cv, &items, ctx.kbd_sel as usize);
     let any = b"Ctrl+Alt+Space changes the layout at any time.";
-    let y = lines::say(cv, y + l.gap, any, Style::Hint, HINT);
+    /* With no key come and the disk late, the keys hint gives its room to
+     * the two notices, which then fit the smallest display. */
+    let mut y = y;
+    if !(ctx.store_late && ctx.keyless.offered) {
+        y = lines::say(cv, y + l.gap, any, Style::Hint, HINT);
+    }
+    if ctx.store_late {
+        y = super::late::notice(ctx, cv, y);
+    }
     if ctx.keyless.offered {
         super::keyless::notice(ctx, cv, y);
     }

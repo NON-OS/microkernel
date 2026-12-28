@@ -24,19 +24,52 @@ use nonos_policy_proto::Field;
 
 use crate::server::say::say;
 
+/// What an earlier boot kept, as setup finds it before it asks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kept {
+    /// The answers and the marker: setup is skipped, with these apps off.
+    Done(u8),
+    /// Nothing kept, or a vfs that stopped answering: setup asks.
+    Ask,
+    /// The store had not loaded in LOADING_MS: setup asks, says why on its
+    /// first screen, and looks again while that screen is shown.
+    Late,
+}
+
+/// How the wait for the store ended.
+enum Loaded {
+    Yes,
+    Silent,
+    Late,
+}
+
 /// Between two asks whether the store has loaded.
 const STORE_POLL_MS: u64 = 20;
 /// How long to wait for the policy service to take the answers back.
 const POLICY_WAIT_MS: u64 = 5_000;
 
 /*
- * The apps turned off, when an earlier boot kept both the answers and the
- * marker; every app on for a record kept before setup asked.
+ * What an earlier boot kept, once the store has loaded: Done with the apps
+ * turned off when it kept both the answers and the marker (every app on for
+ * a record kept before setup asked); Late when the store had not loaded in
+ * LOADING_MS.
  */
-pub fn already_done() -> Option<u8> {
-    if !store_loaded() {
-        return None;
+pub fn already_done() -> Kept {
+    match store_loaded() {
+        Loaded::Yes => kept_now().map_or(Kept::Ask, Kept::Done),
+        Loaded::Silent => Kept::Ask,
+        Loaded::Late => Kept::Late,
     }
+}
+
+/// A store that was late, asked once more without waiting: None while it
+/// still loads, else what it keeps, as `already_done` reads it.
+pub fn late_loaded() -> Option<Option<u8>> {
+    (vfs::store_settled() == Ok(true)).then(kept_now)
+}
+
+/// The apps turned off by the record a loaded store keeps beside its marker.
+fn kept_now() -> Option<u8> {
     let pid = mk_getpid();
     // One byte past each, so a longer file fails the exact-length checks
     // rather than being cut to a marker or a record.
@@ -45,9 +78,8 @@ pub fn already_done() -> Option<u8> {
     raw.ok().and_then(|raw| Record::decode(&raw)).filter(|_| done).map(|r| r.apps_off)
 }
 
-/// Wait for vfs to load the store, however long that takes, saying so on
-/// serial; false only when vfs stops answering.
-fn store_loaded() -> bool {
+/// Wait for vfs to load the store, up to LOADING_MS, saying so on serial.
+fn store_loaded() -> Loaded {
     let mut wait = StoreWait::default();
     let mut said = false;
     loop {
@@ -56,7 +88,11 @@ fn store_loaded() -> bool {
             Next::Read => break,
             Next::GiveUp => {
                 say(b"[SETUP] the store does not answer; asking again\n");
-                return false;
+                return Loaded::Silent;
+            }
+            Next::Late => {
+                say(b"[SETUP] the store has not loaded in time; asking now, and looking again while the first screen is shown\n");
+                return Loaded::Late;
             }
             Next::Wait => {}
         }
@@ -71,7 +107,7 @@ fn store_loaded() -> bool {
     if said {
         say(b"[SETUP] the store has loaded\n");
     }
-    true
+    Loaded::Yes
 }
 
 /// Wait until the policy service has restored the kept answers, so the
