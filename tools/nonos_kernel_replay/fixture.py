@@ -70,11 +70,12 @@ def fat16(files):
     return bytes(data)
 
 
-def image(path, kernel_bytes):
-    """A sealed-image stand-in at `path`: its system partition where QEMU reads it."""
+def image(path, kernel_bytes, loader=b"loader"):
+    """A sealed-image stand-in at `path`: its system partition where QEMU
+    reads it, holding the kernel and the loader."""
     with open(path, "wb") as f:
         f.seek(ESP_MB << 20)
-        f.write(fat16({("EFI", "NONOS", "KERNEL.BIN"): kernel_bytes}))
+        f.write(fat16({("EFI", "NONOS", "KERNEL.BIN"): kernel_bytes, ("EFI", "BOOT", "BOOTX64.EFI"): loader}))
     return path
 
 

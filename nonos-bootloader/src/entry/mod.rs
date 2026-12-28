@@ -30,5 +30,6 @@ mod loader_path;
 mod mode;
 mod pipeline;
 mod proofs;
+mod room;
 
 pub use boot::boot_entry;

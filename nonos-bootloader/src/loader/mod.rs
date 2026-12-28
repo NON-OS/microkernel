@@ -21,6 +21,7 @@ pub mod file;
 pub mod image;
 pub mod memory;
 pub mod reloc;
+pub mod room;
 pub mod security;
 pub mod segment;
 pub mod types;

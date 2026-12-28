@@ -70,6 +70,7 @@ pub fn run_verified_boot(
     nonos_boot::boot_entry::place_own_entry(&mut st);
     let evidence = boot_evidence(&st);
     let mut install = install_source(&st, &kernel_data, intent, evidence.modules());
+    super::room::hold_or_stop(&mut st);
     install.profile = mode.handoff_flag();
     install.rollback = rollback_module(accepted.map(|index| {
         let (held, scheme) = (crypto_result.held, crypto_result.scheme);

@@ -1,0 +1,9 @@
+# memory-short-refused: the one test image (make test-image) on a machine of
+# one core and memory halfway between the kernel file and the least the
+# system starts in (the row's machine, --mem short), driven with
+# tools/nonos-drive-rows. The loader reads the kernel and lays out the copies
+# it hands over, then finds too little memory left for the services: it says
+# how much the machine has and the least it needs, on the screen and the
+# serial console, and stops; the launcher's -no-reboot ends the machine
+# there. No steps type: the line comes before any screen.
+logged:[FATAL] too little memory:300

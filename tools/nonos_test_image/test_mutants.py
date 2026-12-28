@@ -50,7 +50,8 @@ COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_test_image/kept/first.steps", "tools/nonos_test_image/kept/second.steps")
 # Read by the registry test, never mutated.
 LINKED = ("userland", "benchmarks", "tools/nonos_boot_lanes", "tools/nonos_need", "tools/nonos_dev_image",
-          "tools/nonos_kernel_replay", "tools/nonos_image_twice", "src/memory/heap")
+          "tools/nonos_kernel_replay", "tools/nonos_image_twice", "src/memory/heap",
+          "nonos-bootloader/src/loader/room")
 # Folders some files of which are copied: the rest of each is linked.
 REST = ("tools/nonos_seal",)
 JOBS = max(1, int(os.environ.get("NONOS_MUTANT_JOBS", os.cpu_count() or 1)))
