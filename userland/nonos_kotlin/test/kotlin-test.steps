@@ -66,7 +66,7 @@ key:esc
 wait:5
 shot:desktop
 key:ctrl+alt+t
-then:[APP] Terminal: window open at:120
+logged:[APP] Terminal: window open at:120
 shot:terminal
 key:esc
 wait:3

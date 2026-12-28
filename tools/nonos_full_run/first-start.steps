@@ -13,7 +13,7 @@ key:ret
 then:[SHELL] lock passphrase: kept on disk:300
 shot:desktop
 key:ctrl+alt+t
-then:[APP] Terminal: window open at:120
+logged:[APP] Terminal: window open at:120
 shot:terminal
 key:esc
 wait:3
