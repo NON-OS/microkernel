@@ -16,14 +16,22 @@
 
 //! The line a link change writes.
 
-use crate::constants::status::{STATUS_FD, STATUS_LU, STATUS_SPEED_MASK, STATUS_SPEED_SHIFT};
+use crate::constants::status::{
+    link_up, STATUS_FD, STATUS_GONE, STATUS_SPEED_MASK, STATUS_SPEED_SHIFT,
+};
 use crate::log::Line;
 
-/// `e1000e: link up 1000 full` or `e1000e: link down`. STATUS.SPEED is
-/// 00 for 10, 01 for 100 and 1x for 1000 Mb/s (E1000_STATUS_SPEED_*).
+/// `e1000e: link up 1000 full` or `e1000e: link down`, and for a card that
+/// reads as one pulled out, a down line that says so. STATUS.SPEED is 00 for
+/// 10, 01 for 100 and 1x for 1000 Mb/s (E1000_STATUS_SPEED_*).
 pub fn log_change(status: u32) {
     let mut line = Line::new();
-    if status & STATUS_LU == 0 {
+    if status == STATUS_GONE {
+        line.text("link down: the card does not answer, its registers read as one pulled out does")
+            .send();
+        return;
+    }
+    if !link_up(status) {
         line.text("link down").send();
         return;
     }

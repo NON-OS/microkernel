@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `OP_LINK_STATUS`: STATUS.LU, read live, as one byte (1 up, 0 down). A
-//! change from the last state logged is logged once, with speed and duplex
-//! when the link is up, so the console shows the cable going in and out.
+//! `OP_LINK_STATUS`: the link, read live from STATUS, as one byte (1 up, 0
+//! down, and down for a card that reads all ones). A change from the last
+//! state logged is logged once, with speed and duplex when the link is up,
+//! so the console shows the cable going in and out.
 
 use crate::constants::regs::REG_STATUS;
-use crate::constants::status::STATUS_LU;
+use crate::constants::status::link_up;
 use crate::protocol::{
     encode_response_header, write_status, Request, LINK_STATUS_PAYLOAD_LEN, RESP_HDR_LEN,
     STATUS_LEN,
@@ -32,7 +33,7 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, tx: &mut [u8]) {
     // SAFETY: `driver.regs` is the broker-mapped BAR0 window; STATUS is a
     // 4-byte register inside it.
     let status = unsafe { driver.regs.r32(REG_STATUS) };
-    let up = status & STATUS_LU != 0;
+    let up = link_up(status);
     if driver.link_logged != Some(up) {
         driver.link_logged = Some(up);
         log_change(status);

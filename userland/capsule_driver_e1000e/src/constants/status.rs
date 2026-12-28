@@ -24,6 +24,15 @@ pub const STATUS_SPEED_MASK: u32 = 3 << STATUS_SPEED_SHIFT;
 pub const STATUS_LAN_INIT_DONE: u32 = 1 << 9;
 pub const STATUS_PHYRA: u32 = 1 << 10;
 pub const STATUS_GIO_MASTER_ENABLE: u32 = 1 << 19;
+/// What every register of a card no longer on the bus reads: a read the
+/// PCIe link has nowhere to send completes as all ones.
+pub const STATUS_GONE: u32 = u32::MAX;
+
+/// The link as STATUS shows it: up only on a card still there with LU set,
+/// so a card pulled out, whose all ones has LU set, reads down.
+pub const fn link_up(status: u32) -> bool {
+    status != STATUS_GONE && status & STATUS_LU != 0
+}
 
 pub const EECD_AUTO_RD: u32 = 1 << 9;
 
