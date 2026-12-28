@@ -37,6 +37,7 @@ fn status_vectors() {
     assert_eq!(decode(0x0000_00C3), st(true, 1000, true), "1000 wins over 100");
     assert_eq!(decode(0x0040_3083), st(true, 1000, true), "no 2.5 Gb/s read on igb");
     assert_eq!(decode(0x0000_0081), st(false, 1000, true));
+    assert!(!decode(STATUS_GONE).up, "a card pulled out reads all ones, LU among them: down");
 }
 
 #[test]
