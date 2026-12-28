@@ -16,19 +16,24 @@
 """One pin of the sources lock (source_lock.py), in either shape: a build's,
 by commit, or an upstream release asset's, by its URL, its sha256, its
 BLAKE3 (A) and the checksum file that gave the sha256 (asset_recipe.py).
-Both pin the bundled content's BLAKE3 (B) and size (S) and the logo's (G, R)."""
+Both pin the bundled content's BLAKE3 (B) and size (S) and the logo's (G, R).
+An asset of the Debian family also pins the sha256 of the closure its
+content carries (D, source_asset.debs_digest)."""
 
 from .lock_file import HEX
 from .source_recipe import URL
 
 PINNED = ("commit", "B", "S", "G", "R")
 ASSET = ("asset", "sha256", "A", "sums", "B", "S", "G", "R")
-WIDE = {"commit": (40,), "sha256": (64,), "A": (64,), "B": (64,), "G": (0, 64), "R": (0, 64)}
+DEBIAN = ASSET + ("D",)
+WIDE = {"commit": (40,), "sha256": (64,), "A": (64,), "B": (64,), "D": (64,), "G": (0, 64), "R": (0, 64)}
 
 
 def shape(pin) -> tuple:
     """The fields a pin of its shape has: an asset's when it names one."""
-    return ASSET if isinstance(pin, dict) and "asset" in pin else PINNED
+    if not isinstance(pin, dict) or "asset" not in pin:
+        return PINNED
+    return DEBIAN if "D" in pin else ASSET
 
 
 def checked(name: str, pin) -> None:

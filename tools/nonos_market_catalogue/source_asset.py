@@ -37,6 +37,13 @@ def naming(recipe: dict, name: str) -> tuple:
     return f"linux.{space}{name}", f"{name}@{tag}", said
 
 
+def debs_digest(recipe: dict) -> str:
+    """The sha256 of a recipe's Debian closure (`debs`), as its lines are
+    written back (asset_needs.lines): what a content's lock row (D) holds,
+    so the recipe and the content it locks are compared with no build."""
+    return hashlib.sha256(asset_needs.lines(asset_needs.parse(recipe["debs"])).encode()).hexdigest()
+
+
 def row(recipe: dict, body: bytes, program: bytes) -> dict:
     """What the sources lock pins of one content, or ValueError when an
     asset's program is not the published binary or its pins do not hold."""
@@ -52,4 +59,5 @@ def row(recipe: dict, body: bytes, program: bytes) -> dict:
         raise ValueError(f"its content's Debian pins do not hold its needs {sorted(want)}")
     if "debs" in recipe and pins != asset_needs.parse(recipe["debs"]):
         raise ValueError("its content's Debian pins are not the closure its recipe holds (debs)")
-    return dict(pinned, asset=recipe["asset"], sha256=got, A=blake3(program), sums=recipe["sums"])
+    debs = {"D": debs_digest(recipe)} if "debs" in recipe else {}
+    return dict(pinned, asset=recipe["asset"], sha256=got, A=blake3(program), sums=recipe["sums"], **debs)
