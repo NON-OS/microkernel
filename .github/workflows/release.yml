@@ -4,8 +4,9 @@ name: release
 # supply-chain, evidence, runtime, reproducibility, and release-artifact lanes
 # before fusing one attestation for the tag, then publishes the unsigned,
 # reproducible bundle with signed build provenance. The sealed image is built separately with the release keys:
-# `nix run .#seal -- --release` on the machine with the keys, then
-# `gh release upload <tag> target/release/<profile>/nonos.img ...`.
+# `nix run .#seal -- --release` on the machine with the keys, then, from
+# target/release/<profile>, once this run has published the release:
+# `gh release upload <tag> nonos.img nonos.iso IMAGE-SHA256SUMS IMAGE-BLAKE3SUMS`.
 
 on:
   workflow_dispatch:
