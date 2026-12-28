@@ -41,7 +41,7 @@ impl Sink {
     /// have bound one.
     pub fn resolve() -> Option<Sink> {
         let usb = once(USB);
-        let fixed = fixed(ready_at);
+        let fixed = fixed(said_at);
         let port = fixed.map(|(port, _)| port).or(usb)?;
         Some(Sink { port: Cell::new(port), fixed, usb })
     }
@@ -71,7 +71,13 @@ impl Sink {
 
 /// Whether the driver on `port` says this machine plays through it.
 pub(super) fn ready_at(port: u32) -> bool {
-    status_at(port, 0).is_some_and(|(verdict, _)| verdict == OUTPUT_READY)
+    said_at(port) == Some(true)
+}
+
+/// What the driver on `port` says of this machine: plays or not, none when
+/// it does not answer.
+pub(super) fn said_at(port: u32) -> Option<bool> {
+    status_at(port, 0).map(|(verdict, _)| verdict == OUTPUT_READY)
 }
 
 fn status_at(port: u32, request_id: u32) -> Option<(u32, u32)> {

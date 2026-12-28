@@ -2564,6 +2564,7 @@
    "userland/capsule_audio/src/sink/choose.rs",
    "userland/capsule_audio/src/sink/client.rs",
    "userland/capsule_audio/src/sink/control.rs",
+   "userland/capsule_audio/src/sink/lookup.rs",
    "userland/capsule_audio/src/sink/pcm.rs",
    "userland/capsule_audio/src/sink/quiet.rs",
    "userland/capsule_audio/src/sink/switch.rs",

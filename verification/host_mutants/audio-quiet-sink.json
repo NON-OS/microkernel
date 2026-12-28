@@ -1,0 +1,58 @@
+[
+ {
+  "name": "audio-quiet-sink-taken",
+  "file": "userland/capsule_audio/src/sink/choose.rs",
+  "old": "            None => {}\n",
+  "new": "            None => answered = answered.or(Some(i)),\n",
+  "crate": "userland/audio_proto_proofs",
+  "test": "sink"
+ },
+ {
+  "name": "audio-quiet-sink-never-kept",
+  "file": "userland/capsule_audio/src/sink/choose.rs",
+  "old": "answered.or(last.then_some(first))",
+  "new": "answered",
+  "crate": "userland/audio_proto_proofs",
+  "test": "sink"
+ },
+ {
+  "name": "audio-quiet-sink-kept-at-once",
+  "file": "userland/capsule_audio/src/sink/choose.rs",
+  "old": "answered.or(last.then_some(first))",
+  "new": "answered.or(Some(first))",
+  "crate": "userland/audio_proto_proofs",
+  "test": "sink"
+ },
+ {
+  "name": "audio-said-why-not-passed-over",
+  "file": "userland/capsule_audio/src/sink/choose.rs",
+  "old": "            Some(false) => answered = answered.or(Some(i)),\n",
+  "new": "            Some(false) => {}\n",
+  "crate": "userland/audio_proto_proofs",
+  "test": "sink"
+ },
+ {
+  "name": "audio-later-say-kept",
+  "file": "userland/capsule_audio/src/sink/choose.rs",
+  "old": "answered = answered.or(Some(i))",
+  "new": "answered = Some(i)",
+  "crate": "userland/audio_proto_proofs",
+  "test": "sink"
+ },
+ {
+  "name": "audio-lookup-last-never",
+  "file": "userland/capsule_audio/src/sink/lookup.rs",
+  "old": "let last = tries + 1 == LOOKUP_RETRIES;",
+  "new": "let last = false;",
+  "crate": "userland/audio_proto_proofs",
+  "test": "sink"
+ },
+ {
+  "name": "audio-said-any-answer-plays",
+  "file": "userland/capsule_audio/src/sink/client.rs",
+  "old": "status_at(port, 0).map(|(verdict, _)| verdict == OUTPUT_READY)",
+  "new": "status_at(port, 0).map(|_| true)",
+  "crate": "userland/audio_proto_proofs",
+  "test": "sink"
+ }
+]

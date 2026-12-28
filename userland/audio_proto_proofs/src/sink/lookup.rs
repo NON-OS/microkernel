@@ -21,9 +21,9 @@
 use super::choose::{choose, SINKS};
 use crate::sim;
 
-pub(super) fn fixed(ready: impl Fn(u32) -> bool) -> Option<(u32, usize)> {
+pub(super) fn fixed(said: impl Fn(u32) -> Option<bool>) -> Option<(u32, usize)> {
     let ports = SINKS.map(|name| once(name.as_bytes()));
-    let i = choose(ports.map(|p| p.is_some()), |i| ports[i].is_some_and(&ready))?;
+    let i = choose(ports.map(|p| p.is_some()), |i| ports[i].and_then(&said), true)?;
     Some((ports[i]?, i))
 }
 
