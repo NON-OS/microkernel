@@ -59,8 +59,12 @@ const SENDERS: [u32; 2] = [100, 101];
 const STEPS: usize = 20_000;
 
 /// One turn of a thread: the world, its count of turns, and whether it is
-/// its last.
-type Turn = Box<dyn FnMut(&mut World, u64, bool) + Send>;
+/// its last. It answers how long the thread stays off the lock after it.
+type Turn = Box<dyn FnMut(&mut World, u64, bool) -> Duration + Send>;
+/// The rest of a thread with nothing to do: a receiver that is blocked is not
+/// run by the kernel either, and one that only polls would keep the lock from
+/// the threads that fill the table.
+const REST: Duration = Duration::from_micros(100);
 
 fn held(h: &Held, pid: u32) -> usize {
     h.tables[pid as usize].slots.iter().filter(|s| s.is_some()).count()
@@ -250,8 +254,14 @@ fn a_full_table_refuses_copies_and_transfers_plainly_and_loses_nothing() {
             let mut i = 0;
             while !st.load(Ordering::Relaxed) {
                 let mut g = w.lock().unwrap();
-                turn(&mut g, i, false);
+                let rest = turn(&mut g, i, false);
                 g.check(name);
+                drop(g);
+                if rest.is_zero() {
+                    thread::yield_now();
+                } else {
+                    thread::sleep(rest);
+                }
                 i += 1;
                 n.fetch_add(1, Ordering::Relaxed);
             }
@@ -268,6 +278,7 @@ fn a_full_table_refuses_copies_and_transfers_plainly_and_loses_nothing() {
                 if !last {
                     copier(w, tid, n)
                 }
+                Duration::ZERO
             }),
         );
     }
@@ -276,7 +287,14 @@ fn a_full_table_refuses_copies_and_transfers_plainly_and_loses_nothing() {
         spawn(
             &mut threads,
             "a receiver",
-            Box::new(move |w, n, last| receiver(w, tid, &mut waiting, n, last)),
+            Box::new(move |w, n, last| {
+                receiver(w, tid, &mut waiting, n, last);
+                if waiting {
+                    REST
+                } else {
+                    Duration::ZERO
+                }
+            }),
         );
     }
     spawn(
@@ -285,9 +303,9 @@ fn a_full_table_refuses_copies_and_transfers_plainly_and_loses_nothing() {
         Box::new(|w, _, last| {
             if !last {
                 churner(w);
-                // Seldom, so F is full at most moments.
-                thread::sleep(Duration::from_micros(100));
             }
+            // Seldom, so F is full at most moments.
+            REST
         }),
     );
     for u in 0..SENDERS.len() {
@@ -298,6 +316,7 @@ fn a_full_table_refuses_copies_and_transfers_plainly_and_loses_nothing() {
                 if !last {
                     sender(w, u)
                 }
+                Duration::ZERO
             }),
         );
     }
