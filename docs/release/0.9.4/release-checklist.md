@@ -32,6 +32,8 @@ A live run stops at the first step that is not passed and goes on with
 | [ ] | tree | cut | check | `git status --porcelain --untracked-files=no` is empty and `HEAD` is `origin/main` |
 | [ ] | version | REL-3 | **owner** | set `VERSION` to `0.9.4` in a commit of its own, landed through the lane |
 | [ ] | seal | REL-5, REL-9 | **owner** | `nix run .#seal -- --release`, after `tools/nonos-release-dry-run --keep-going` names no missing step; the signing steps are below |
+| [ ] | signers | REL-5 | **owner** | `nonos-ci/release-allowed-signers` committed with the release key: one line `<identity> namespaces="git,nonos-receipt,nonos-image" ssh-ed25519 <public key>`; without it no image signature counts |
+| [ ] | image signature | REL-5 | **owner** | from `target/release/<profile>`, `ssh-keygen -Y sign -f <release key> -n nonos-image IMAGE-SHA256SUMS`, which writes `IMAGE-SHA256SUMS.sig`; the sums step refuses a release image without it |
 
 What the seal needs of the owner, in the order of
 [the steps of a release seal](../release-day.md):
@@ -84,11 +86,11 @@ checks it. Every step below runs at that commit, from
 | Done | Step | Rows | Who | Command, or what to do |
 |---|---|---|---|---|
 | [ ] | floor | REL-5 | check | `python3 tools/nonos-release-floor-check --image <sealed nonos.img>` |
-| [ ] | sums | REL-5 | check | `IMAGE-SHA256SUMS` and `IMAGE-BLAKE3SUMS` hold, checked with `sha256sum` and `b3sum` as a user does |
+| [ ] | sums | REL-5 | check | `IMAGE-SHA256SUMS` and `IMAGE-BLAKE3SUMS` hold, checked with `sha256sum` and `b3sum` as a user does, and `IMAGE-SHA256SUMS.sig` is a `nonos-image` signature by the release key |
 | [ ] | sbom | SC-3 | check | `python3 -m nonos_sbom.image --artifacts <nix build .#standard> --image <sealed nonos.img>`, through the procedure with `--artifacts` |
 | [ ] | rebuilt | SC-4 | image host | a second machine runs `nix build .#<profile>` at this commit; its `nonos-build.json` goes back with `--rebuilt` and the machine with `--rebuilder` |
 | [ ] | run | REL-6 | image host | the recorded run of the sealed image, booted, with its log and the image sha256 |
-| [ ] | image upload | REL-5 | **owner** | from `target/release/<profile>`, `gh release upload v0.9.4 nonos.img nonos.iso IMAGE-SHA256SUMS IMAGE-BLAKE3SUMS` once the release workflow has published the release; the procedure does not run this one |
+| [ ] | image upload | REL-5 | **owner** | from `target/release/<profile>`, `gh release upload v0.9.4 nonos.img nonos.iso IMAGE-SHA256SUMS IMAGE-SHA256SUMS.sig IMAGE-BLAKE3SUMS` once the release workflow has published the release; the procedure does not run this one |
 | [ ] | assets | REL-5 | image host | download every asset of the release, the image and its sums with them; `python3 nonos-ci/release_verify.py <their directory>`, through `--assets` |
 | [ ] | bundle | REL-4 | check | the table, the notes and the sums of this run, written to its `bundle/` |
 | [ ] | publish | REL-4, REL-5 | **owner** | make public the signed images, the sums, the notes and the bundle |

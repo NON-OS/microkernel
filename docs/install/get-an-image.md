@@ -43,6 +43,7 @@ The seal writes into `target/release/<name>/`, where the name is that of the pro
 | `nonos-release.json` | the release record: the configuration, the build manifest, and the sha256 of each sealed file |
 | `build-receipt.json` | the receipt of what the build and the seal produced |
 | `IMAGE-SHA256SUMS`, `IMAGE-BLAKE3SUMS` | the sha256 and BLAKE3 sums of `nonos.img` and `nonos.iso` |
+| `IMAGE-SHA256SUMS.sig` | on a release, the signature of the release key holder over `IMAGE-SHA256SUMS`, made after the seal |
 
 Write `nonos.img` to a stick with `make usb` or `dd` ([Write a USB stick](usb-stick.md)). The ISO holds the boot files and nothing else, with no package store and no model. The notes of the build itself say firmware reads a plain El Torito ISO less dependably than a GPT disk.
 
@@ -98,6 +99,17 @@ cd target/release/standard && sha256sum --ignore-missing -c IMAGE-SHA256SUMS
 ```
 
 Not tested in this release.
+
+A released image also says who made it. The release key holder signs `IMAGE-SHA256SUMS` with the release key, and the public key is in `nonos-ci/release-allowed-signers` at the release's tag. With the files of the release in one folder, take that file from the tag and check the signature, then the sums:
+
+```
+curl -fsSLO https://raw.githubusercontent.com/NON-OS/microkernel/v0.9.4/nonos-ci/release-allowed-signers
+ssh-keygen -Y verify -f release-allowed-signers -n nonos-image -s IMAGE-SHA256SUMS.sig -I "$(ssh-keygen -Y find-principals -f release-allowed-signers -s IMAGE-SHA256SUMS.sig)" < IMAGE-SHA256SUMS && sha256sum --ignore-missing -c IMAGE-SHA256SUMS
+```
+
+When both hold it prints `Good "nonos-image" signature for` the release identity and the key's `SHA256:` fingerprint, then `nonos.img: OK`; anything else, or no output, means the image is not the one the release key holder signed. `ssh-keygen` comes with OpenSSH on Linux, macOS and Windows. `python3 nonos-ci/release_verify.py <folder>` runs the same check from a checkout, with every other check of the release ([`release_verify.py`](../../nonos-ci/release_verify.py "signed")).
+
+Not tested in this release: no release image is signed yet.
 
 A development image is checked the same way in `target/dev/tree/target/release/standard-dev/`, the folder `make dev-image` prints. Whether a build gives the same bytes as another is on [Reproducible builds](../build/reproducible-builds.md).
 
