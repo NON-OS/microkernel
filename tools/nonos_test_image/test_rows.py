@@ -27,7 +27,7 @@ import nonos_test_image as ti  # noqa: E402
 from nonos_dev_image import kernel_fit  # noqa: E402
 from nonos_kernel_replay import fixture  # noqa: E402
 from nonos_drive.batch import RowsError, check_step  # noqa: E402
-from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, RegistryError, Row, blind_setup, bodies, kept_chain, load, plan, scoped,  # noqa: E402
+from nonos_test_image.rows import (AUTO_LOCK_OFF, BETWEEN, CONSOLE, CTRL_C, RAISE_TERMINAL, RegistryError, Row, blind_setup, bodies, kept_chain, load, plan, scoped,  # noqa: E402
                                    left_open, shared_rows, split, unlisted)
 
 # The loader on the stand-in stick: as large as a MiB, so a stamp that
@@ -290,8 +290,15 @@ class TreeRegistry(unittest.TestCase):
         first = next(s for s in libc.body[1:] if not s.startswith("shot:"))
         # Its rounds step (nonos_drive/step.py) takes it before each round.
         self.assertTrue(first.startswith("rounds:SUMMARY total:"), first)
-        self.assertEqual(first.split(":", 3)[3].split(";")[:len(BETWEEN)], list(BETWEEN))
+        self.assertEqual(first.split(":", 3)[3].split(";")[:len(CTRL_C)], list(CTRL_C))
         self.assertNotIn("type:", " ".join(BETWEEN), "no passphrase typed blind between rows")
+
+    def test_each_row_after_the_first_starts_with_the_terminal_in_front(self):
+        """A row the one before left a window in front of types into the
+        Terminal all the same: Ctrl+Alt+T and the line the Terminal says once
+        it has the keys come before the Ctrl-C and the row's own steps."""
+        self.assertEqual(RAISE_TERMINAL, ("key:ctrl+alt+t", "then:[APP] Terminal: window raised:60"))
+        self.assertEqual(BETWEEN, RAISE_TERMINAL + CTRL_C)
 
     def test_the_runtimes_share_one_boot(self):
         boots = plan(self.rows)

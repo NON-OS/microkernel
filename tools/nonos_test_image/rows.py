@@ -39,11 +39,15 @@ CONSOLE = "key:ctrl+grave_accent"
 # front (capsule_terminal world/work/note.rs): the end of a prelude, waited
 # for in place of a fixed time.
 IN_FRONT = "then:[WORLD] stepped: the shell in front:"
-# Before every body but the first of a boot: Ctrl-C, which ends a run still
-# going and is nothing at a prompt. The passphrase is never typed blind: the
-# walk reads from the log whether the lock screen is up before each row
-# (walk.ready), and a row that finds it up says so.
-BETWEEN = ("key:ctrl+c", "wait:5")
+# Before every body but the first of a boot: the Terminal raised with
+# Ctrl+Alt+T and its line waited for, which it says once it has the keys, so a
+# window the row before left in front takes none of them; then Ctrl-C, which
+# ends a run still going and is nothing at a prompt. The passphrase is never
+# typed blind: the walk reads from the log whether the lock screen is up
+# before each row (walk.ready), and a row that finds it up says so.
+RAISE_TERMINAL = ("key:ctrl+alt+t", "then:[APP] Terminal: window raised:60")
+CTRL_C = ("key:ctrl+c", "wait:5")
+BETWEEN = RAISE_TERMINAL + CTRL_C
 # The passphrase of the shared walk (libc-test.steps), typed only once the
 # log says the lock screen is up, so the rows after a lock find the desktop.
 PASSPHRASE = "libctest1"
@@ -317,8 +321,8 @@ def shared_rows(rows):
 
 
 def lead(boot, i):
-    """How many steps before row i's own: the Ctrl-C typed before every body
-    but the first of a boot."""
+    """How many steps before row i's own: the Terminal raised and the Ctrl-C
+    typed before every body but the first of a boot."""
     return len(BETWEEN) if i and boot.rows[i].body else 0
 
 
