@@ -22,6 +22,7 @@ mod alone;
 mod checks;
 mod deflate;
 mod dma;
+mod file_miss;
 mod golden;
 mod live;
 mod menu;
