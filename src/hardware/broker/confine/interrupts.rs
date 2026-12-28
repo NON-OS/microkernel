@@ -16,12 +16,17 @@
 
 //! On x86 a device that is not behind interrupt remapping can write a
 //! compatibility format message, any vector or NMI, INIT or SMI to any
-//! CPU, whether or not it is ever bound: its claim is refused.
+//! CPU, whether or not it is ever bound: its claim is refused, unless the
+//! AMD-Vi unit stops every message of each requester id the claim carries
+//! (amd_vi/intr_stopped.rs).
 
 use super::refuse::Refused;
 use super::say::say;
+use crate::memory::iommu::DeviceAddress;
 
-pub(super) fn admit() -> Result<(), Refused> {
+/// `requesters`: the function, its isolation group and its aliases, the
+/// very set join.rs attaches (gates.rs).
+pub(super) fn admit(requesters: &[DeviceAddress]) -> Result<(), Refused> {
     use super::open::interrupts_confined;
     use crate::memory::iommu::dev_unconfined::PRODUCTION;
     use crate::memory::iommu::dev_unremapped::OPT_IN;
@@ -41,6 +46,45 @@ pub(super) fn admit() -> Result<(), Refused> {
         say(b"interrupts not remapped, under the no-IOMMU posture");
         return Ok(());
     }
+    at_unit(requesters)
+}
+
+/// The AMD-Vi units in service, remapping nothing, asked of every id.
+#[cfg(all(target_arch = "x86_64", feature = "nonos-iommu-amdvi"))]
+fn at_unit(requesters: &[DeviceAddress]) -> Result<(), Refused> {
+    extern crate alloc;
+    use crate::arch::x86_64::iommu::amd_vi::intr_stopped::{hold, AtUnit};
+    let mut ids = alloc::vec::Vec::with_capacity(requesters.len());
+    for r in requesters {
+        match (r.segment(), r.rid()) {
+            (Some(0), Some(rid)) => ids.push(rid),
+            _ => {
+                say(b"refused: interrupts of a requester off segment 0, no entry to read");
+                return Err(Refused);
+            }
+        }
+    }
+    let (words, at): (&[u8], _) = match hold(&ids) {
+        AtUnit::Stopped => {
+            say(b"interrupts stopped at the unit: none remapped, the driver polls or takes its line");
+            return Ok(());
+        }
+        AtUnit::Passes(at) => (b" pass the unit", at),
+        AtUnit::Unread(at) => (b" unread at the unit", at),
+        AtUnit::Elsewhere => {
+            say(b"refused: interrupts not remapped");
+            return Err(Refused);
+        }
+    };
+    let mut line = alloc::vec::Vec::from(&b"refused: interrupts of "[..]);
+    line.extend_from_slice(&at);
+    line.extend_from_slice(words);
+    say(&line);
+    Err(Refused)
+}
+
+#[cfg(not(all(target_arch = "x86_64", feature = "nonos-iommu-amdvi")))]
+fn at_unit(_requesters: &[DeviceAddress]) -> Result<(), Refused> {
     say(b"refused: interrupts not remapped");
     Err(Refused)
 }

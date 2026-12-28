@@ -32,6 +32,8 @@ pub mod identity_change;
 mod identity_tests;
 #[path = "../../../../src/arch/x86_64/iommu/amd_vi/intr_format.rs"]
 pub mod intr_format;
+#[path = "../../../../src/arch/x86_64/iommu/amd_vi/intr_open.rs"]
+pub mod intr_open;
 #[path = "../../../../src/arch/x86_64/iommu/amd_vi/intr_rule.rs"]
 pub mod intr_rule;
 mod intr_rule_tests;

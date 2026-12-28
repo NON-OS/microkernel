@@ -28,17 +28,34 @@ use crate::memory::iommu::DeviceAddress;
 /// The device's isolation group, which join.rs holds to one capsule, and
 /// the aliases its DMA carries, which join.rs attaches with it.
 pub(super) fn admit(device_id: u64) -> Result<(Vec<Member>, Vec<DeviceAddress>), Refused> {
-    super::interrupts::admit()?;
     // A virtio device without ACCESS_PLATFORM ignores the domain.
     if !super::virtio::may_confine(device_id) {
         say(b"refused: virtio without ACCESS_PLATFORM under an IOMMU");
         return Err(Refused);
     }
     // What it reaches without the IOMMU is its group.
-    reach(device_id).ok_or_else(|| {
+    let (group, aliases) = reach(device_id).ok_or_else(|| {
         say(b"refused: no isolation group, off segment 0 or a looped bus");
         Refused
-    })
+    })?;
+    // Then its interrupts, of the very ids join.rs attaches.
+    super::interrupts::admit(&requesters(device_id, &group, &aliases))?;
+    Ok((group, aliases))
+}
+
+/// Every requester id the claim carries: the function, its group's members
+/// and the aliases its DMA and messages go under.
+fn requesters(device_id: u64, group: &[Member], aliases: &[DeviceAddress]) -> Vec<DeviceAddress> {
+    let own = crate::hardware::broker::pci_index::lookup(device_id).map(|h| {
+        DeviceAddress::pci_in(
+            h.address.segment,
+            h.address.bus,
+            h.address.device,
+            h.address.function,
+        )
+    });
+    let members = group.iter().map(|m| DeviceAddress::pci(m.at.0, m.at.1, m.at.2));
+    own.into_iter().chain(members).chain(aliases.iter().copied()).collect()
 }
 
 /// A device another capsule holds, as a claim beside it sees it: its

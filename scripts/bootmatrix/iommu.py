@@ -44,6 +44,11 @@ DMA_ANSWERED = "[driver_xhci] noop ok"
 # it (src/hardware/broker/confine/say_rule.rs). Under AMD-Vi no line names
 # VT-d: the first run tagged every claim and release so.
 CONFINED = "[AMD-VI] confined to its capsule's domain"
+# With nothing remapped a claim goes ahead only where the unit stops every
+# message of each id it carries (src/hardware/broker/confine/interrupts.rs);
+# before that every claim was refused, and no screen, disk or USB came up.
+STOPPED = "[AMD-VI] interrupts stopped at the unit: none remapped, the driver polls or takes its line"
+CLAIM_REFUSED = "[AMD-VI] refused: interrupts"
 VTD_TAG = "[VT-D] "
 AMD_VI_NAMED = "[AMD-VI] IVRS present"
 AMD_VI_UP = "[AMD-VI] IOMMU translation enabled, units="
@@ -111,6 +116,10 @@ def judge_amd(cell, text, reached):
         bad.append(f"interrupt remapping ir={seen[-1]}, expected ir={want}")
     if (REMAP_OFF in text) != (want == "0"):
         bad.append("interrupt remapping said off" if want == "1" else "interrupt remapping never said off")
+    if want == "0" and STOPPED not in text:
+        bad.append("no claim went ahead with its interrupts stopped at the AMD-Vi unit")
+    if CLAIM_REFUSED in text:
+        bad.append("a claim was refused for its interrupts")
     return bad
 
 
