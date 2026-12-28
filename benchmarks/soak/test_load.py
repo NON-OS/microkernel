@@ -37,7 +37,8 @@ sys.path.insert(0, HERE)
 
 import fresh  # noqa: E402
 
-KINDS = {"key", "type", "wait", "until", "shot"}
+WAITS = ("until", "then", "logged")
+KINDS = {"key", "type", "wait", "shot", *WAITS}
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 TABLE = os.path.join(HERE, "..", "..", "userland", "capsule_desktop_shell", "src", "state", "apps", "table.rs")
 
@@ -78,7 +79,7 @@ class Load(unittest.TestCase):
             for s in steps(name):
                 kind, _, arg = s.partition(":")
                 self.assertIn(kind, KINDS, (name, s))
-                if kind == "until":
+                if kind in WAITS:
                     self.assertRegex(arg, r".+:\d+$", (name, s))
 
     def test_the_setup_is_the_walk_the_rows_of_the_test_image_share(self):
@@ -97,7 +98,7 @@ class Load(unittest.TestCase):
         opened = max(i for i, s in enumerate(setup) if s == "key:ctrl+alt+t")
         after = [s for s in setup[opened + 1:] if s.startswith("key:")]
         self.assertEqual(after, ["key:esc", "key:ctrl+grave_accent"])
-        self.assertEqual(setup[-1].split(":")[0], "wait")
+        self.assertIn("the shell in front", setup[-1])
 
     def test_a_chord_is_never_pressed_twice_and_is_given_its_seconds(self):
         run = steps("setup.steps") + steps("load.steps") * 2
@@ -108,6 +109,8 @@ class Load(unittest.TestCase):
                 chord, waited = i, 0.0
             elif s.startswith("wait:"):
                 waited += float(s[5:])
+            elif chord is not None and s.startswith(tuple(f"{w}:[APP] Terminal: window " for w in WAITS)):
+                waited = 6.0  # the Terminal says itself that its window is up
             elif s.startswith("type:") and chord is not None:
                 self.assertGreaterEqual(waited, 6, f"step {i}: typed {waited} s after the chord")
                 chord = None
