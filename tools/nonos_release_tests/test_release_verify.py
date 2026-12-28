@@ -129,6 +129,47 @@ class ReleaseVerify(unittest.TestCase):
         lay(self.d, commit="d" * 40)
         self.assertEqual(len(rv.verify(self.d, tag="no-such-tag")), 1)
 
+    def seal(self, *names):
+        """The image files and their sums, as the seal writes them."""
+        for n in names:
+            with open(os.path.join(self.d, n), "wb") as f:
+                f.write(n.encode() * 3)
+        subprocess.run(f"sha256sum {' '.join(names)} > {rv.IMAGE_SUMS[0]} && b3sum {' '.join(names)} > {rv.IMAGE_SUMS[1]}",
+                       shell=True, cwd=self.d, check=True)
+
+    def test_the_sealed_image_and_its_sums_hold(self):
+        lay(self.d)
+        self.seal("nonos.img", "nonos.iso")
+        self.assertEqual(rv.verify(self.d), [])
+
+    def test_a_changed_image_fails_both_image_sums(self):
+        lay(self.d)
+        self.seal("nonos.img")
+        with open(os.path.join(self.d, "nonos.img"), "ab") as f:
+            f.write(b"x")
+        self.assertEqual(rv.verify(self.d), ["nonos.img: sha256 differs from IMAGE-SHA256SUMS",
+                                             "nonos.img: blake3 differs from IMAGE-BLAKE3SUMS"])
+
+    def test_an_image_without_its_sums_or_a_named_image_missing_fails(self):
+        lay(self.d)
+        self.seal("nonos.img")
+        os.remove(os.path.join(self.d, rv.IMAGE_SUMS[1]))
+        self.assertEqual(rv.verify(self.d), ["IMAGE-BLAKE3SUMS: missing beside the image"])
+        self.seal("nonos.img", "nonos.iso")
+        os.remove(os.path.join(self.d, "nonos.iso"))
+        self.assertEqual(rv.verify(self.d), ["nonos.iso: named by the image sums, not a file in DIR"])
+
+    def test_an_image_the_sums_leave_out_or_sums_that_disagree_fail(self):
+        lay(self.d)
+        self.seal("nonos.img")
+        with open(os.path.join(self.d, "nonos.iso"), "wb") as f:
+            f.write(b"iso")
+        self.assertEqual(rv.verify(self.d), ["nonos.iso: in DIR, not in IMAGE-SHA256SUMS"])
+        os.remove(os.path.join(self.d, "nonos.iso"))
+        with open(os.path.join(self.d, rv.IMAGE_SUMS[1]), "a") as f:
+            f.write("0" * 64 + "  nonos.iso\n")
+        self.assertIn("IMAGE-SHA256SUMS and IMAGE-BLAKE3SUMS name other files", rv.verify(self.d))
+
 
 if __name__ == "__main__":
     unittest.main()
