@@ -27,6 +27,7 @@ mod load;
 mod names;
 mod page_read;
 mod paths;
+mod piece_join;
 mod piece_pages;
 mod pieces;
 mod put;
