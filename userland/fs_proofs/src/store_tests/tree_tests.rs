@@ -104,6 +104,19 @@ fn copy_dir_recursive_rewrites_whole_subtree() {
 }
 
 #[test]
+fn rmdir_of_a_file_is_not_a_directory_and_keeps_it() {
+    let mut s = Store::new();
+    s.mkdir("/d", 1).unwrap();
+    put(&mut s, "/d/file.txt", b"FOO\n");
+    for recursive in [false, true] {
+        assert_eq!(s.rmdir("/d/file.txt", recursive), Err(StoreError::NotDir));
+        assert_eq!(get(&mut s, "/d/file.txt"), b"FOO\n");
+    }
+    s.rmdir("/d", true).unwrap();
+    assert_eq!(s.stat("/d/file.txt"), Err(StoreError::NotFound));
+}
+
+#[test]
 fn rmdir_refuses_nonempty_then_removes_recursively() {
     let mut s = Store::new();
     s.mkdir("/d", 1).unwrap();

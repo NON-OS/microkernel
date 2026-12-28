@@ -22,13 +22,17 @@ use super::types::{Store, StoreError, StoreResult};
 impl Store {
     // Remove a directory. Without `recursive` an empty directory is removed and
     // a non-empty one returns NotEmpty; with `recursive` the directory and its
-    // whole subtree go at once. Open fds pointing at removed files are closed,
-    // and the survivors are reindexed to track the compacted file list.
+    // whole subtree go at once. A file is no directory: NotDir, and it stays,
+    // as rmdir(2) answers ENOTDIR. Open fds pointing at removed files are
+    // closed, and the survivors are reindexed to track the compacted file list.
     pub fn rmdir(&mut self, path: &str, recursive: bool) -> StoreResult<()> {
         if self.link_at(path).is_some() {
             return Err(StoreError::NotDir);
         }
-        self.find(path).ok_or(StoreError::NotFound)?;
+        let at = self.find(path).ok_or(StoreError::NotFound)?;
+        if !self.files[at].is_dir {
+            return Err(StoreError::NotDir);
+        }
         if self.has_below(path) && !recursive {
             return Err(StoreError::NotEmpty);
         }
