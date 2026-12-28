@@ -29,7 +29,7 @@ pub fn all(cases: &[&TestDescAndFn]) {
     let names: Vec<String> = cases.iter().map(|t| record::name(t.desc.name.as_slice())).collect();
     let arg = std::env::args().nth(1);
     if arg.as_deref() == Some("resume") && place::done() {
-        record::line("SUMMARY already complete in this boot");
+        record::line(&place::kept());
         return;
     }
     let mut p = place::begin(arg.as_deref(), &names);
@@ -88,11 +88,12 @@ fn verdict(t: &TestDescAndFn) -> Verdict {
 
 fn summary(p: &Place, total: usize) {
     let c = p.counts;
-    record::line(&format!(
+    let line = format!(
         "SUMMARY total {total} pass {} fail {} crash {} timeout 0 skip {}",
         c.pass, c.fail, c.crash, c.skip
-    ));
-    place::finish();
+    );
+    record::line(&line);
+    place::finish(&line);
 }
 
 fn batch_seconds() -> u64 {

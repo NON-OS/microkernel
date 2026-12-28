@@ -53,7 +53,9 @@ module RubyTest
   def start(argv, cases, place, rec)
     if argv == ["resume"]
       if place.done?
-        rec.record("SUMMARY already complete in this boot")
+        # The summary the mark keeps, said again: the run that said it may
+        # have ended past its share of the serial console.
+        rec.record(place.kept_summary)
         return [0]
       end
       return place.resume(cases)
@@ -119,9 +121,10 @@ module RubyTest
 
   def summary(cases, place, rec)
     k = place.counts
-    rec.record("SUMMARY total #{cases.size} pass #{k[:pass]} fail #{k[:fail]} crash #{k[:crash]} " \
-               "timeout #{k[:timeout]} skip #{k[:skip]}")
-    place.write_done(cases.size)
+    line = "SUMMARY total #{cases.size} pass #{k[:pass]} fail #{k[:fail]} crash #{k[:crash]} " \
+           "timeout #{k[:timeout]} skip #{k[:skip]}"
+    rec.record(line)
+    place.write_done(cases.size, line)
     k[:fail] + k[:crash] + k[:timeout] == 0 ? 0 : 1
   end
 end

@@ -55,11 +55,12 @@ static void ended(int status)
 
 static int summary(void)
 {
-	record("SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d\n", n_cases,
+	char line[200];
+	snprintf(line, sizeof line, "SUMMARY total %d pass %d fail %d crash %d timeout 0 skip %d\n", n_cases,
 		counts[C_PASS], counts[C_FAIL], counts[C_CRASH], counts[C_SKIP]);
+	record("%s", line);
 	mark(n_cases, 'd');
-	int fd = open(done_path, O_WRONLY | O_CREAT, 0644);
-	if (fd < 0 || close(fd)) record("DONE mark not written: %s\n", strerror(errno));
+	if (keep_summary(done_path, line)) record("DONE mark not written: %s\n", strerror(errno));
 	if (unlink(end_path) && errno != ENOENT) record("END mark not cleared: %s\n", strerror(errno));
 	return counts[C_FAIL] + counts[C_CRASH] != 0;
 }
@@ -89,7 +90,7 @@ int main(int argc, char **argv)
 	if (read_cases()) return refuse("the carried case list is not readable");
 	int resuming = argc > 1 && !strcmp(argv[1], "resume");
 	if (resuming && !access(done_path, F_OK)) {
-		record("SUMMARY already complete in this boot\n");
+		said_again(done_path);
 		return 0;
 	}
 	char state = resuming ? place_state() : 0;

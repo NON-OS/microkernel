@@ -56,7 +56,9 @@ public final class JavaTest {
         File done = new File(root, "java-test.done");
         boolean resuming = args.length == 1 && args[0].equals("resume");
         if (resuming && done.exists()) {
-            Place.record("SUMMARY already complete in this boot");
+            // The summary the mark keeps, said again: the run that said it may
+            // have ended past its share of the serial console.
+            Place.record(kept(done));
             return 0;
         }
         int from = resuming ? place.resume(cases) : start(args, cases.size(), done);
@@ -79,11 +81,12 @@ public final class JavaTest {
             Place.record(verdict[0] == null ? "PASS " + name + verdict[1] : "FAIL " + name + " (" + verdict[0] + ")");
         }
         int[] c = place.counts;
-        Place.record("SUMMARY total " + cases.size() + " pass " + c[Place.PASS] + " fail " + c[Place.FAIL]
-            + " crash " + c[Place.CRASH] + " timeout 0 skip 0");
+        String summary = "SUMMARY total " + cases.size() + " pass " + c[Place.PASS] + " fail " + c[Place.FAIL]
+            + " crash " + c[Place.CRASH] + " timeout 0 skip 0";
+        Place.record(summary);
         place.mark(cases.size(), 'd');
         try {
-            done.createNewFile();
+            java.nio.file.Files.writeString(done.toPath(), summary + "\n");
         } catch (IOException e) {
             Place.record("DONE mark not written: " + done);
         }
@@ -114,5 +117,17 @@ public final class JavaTest {
     static String env(String name, String otherwise) {
         String v = System.getenv(name);
         return v == null || v.isEmpty() ? otherwise : v;
+    }
+
+    /** The SUMMARY line the done mark keeps, or, for a mark that keeps none,
+     *  that the run is complete. */
+    static String kept(File done) {
+        try {
+            String line = java.nio.file.Files.readString(done.toPath()).split("\n", 2)[0];
+            if (line.startsWith("SUMMARY total ")) return line;
+        } catch (IOException e) {
+            // An unreadable mark says no more than an empty one.
+        }
+        return "SUMMARY already complete in this boot";
     }
 }

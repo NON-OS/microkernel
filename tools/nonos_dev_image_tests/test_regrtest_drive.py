@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -47,6 +48,19 @@ class RegrtestDrive(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn(f"no suite at {d}/none.zip: boot with the packages drive", r.stderr)
             self.assertEqual(os.listdir(d), [])
+
+    def test_a_resume_after_the_end_says_the_summary_the_mark_keeps(self):
+        import importlib.util
+        with tempfile.TemporaryDirectory() as d:
+            with unittest.mock.patch.dict(os.environ, {"NONOS_REGRTEST_DIR": d}):
+                spec = importlib.util.spec_from_file_location("nonos_regrtest_kept", RUNNER)
+                runner = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(runner)
+            line = "SUMMARY modules 3 pass 2 fail 1 crash 0 skip 0 other 0"
+            Path(d, "regrtest.done").write_text(line + "\n")
+            self.assertEqual(runner.kept_summary(), line)
+            Path(d, "regrtest.done").write_text("")
+            self.assertEqual(runner.kept_summary(), "SUMMARY already complete in this boot")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ PASS unicode/utf16 (9 passed, 0 skipped)
 SUMMARY total 5 pass 3 fail 0 crash 0 timeout 0 skip 2 (batch 1)
 > exit 0
 > go-std resume
-SUMMARY already complete in this boot (batch 1)
+SUMMARY total 5 pass 3 fail 0 crash 0 timeout 0 skip 2 (batch 1)
 > exit 0
 > go-std resume
 CRASH container/ring (it ended the process or was stopped)

@@ -45,6 +45,7 @@ static const char *known_why(const char *name)
 #include "runner_workspace.h"
 
 #include "runner_worker.h"
+#include "runner_done.h"
 
 /* Memory held back while a test fills the rest, and given back before the
  * runner writes its mark: touched, so it is backed and not merely reserved. */
@@ -65,7 +66,7 @@ int main(int argc, char **argv)
 	start_records();
 	if (argc > 1 && !strcmp(argv[1], "resume")) {
 		if (!access(DONE_FILE, F_OK)) {
-			record("SUMMARY already complete in this boot\n");
+			said_again();
 			return 0;
 		}
 		from = resume(n, &first);
@@ -127,10 +128,12 @@ int main(int argc, char **argv)
 			return 0;
 		}
 	}
-	record("SUMMARY total %d pass %d fail %d known %d crash %d timeout %d skip %d\n", n + skip,
-		counts[C_PASS], counts[C_FAIL], counts[C_KNOWN], counts[C_CRASH], counts[C_TIMEOUT], skip);
+	char summary[160];
+	snprintf(summary, sizeof summary, "SUMMARY total %d pass %d fail %d known %d crash %d timeout %d skip %d\n",
+		n + skip, counts[C_PASS], counts[C_FAIL], counts[C_KNOWN], counts[C_CRASH], counts[C_TIMEOUT], skip);
+	record("%s", summary);
 	mark(n, 'd');
 	close(at_fd);
-	close(open(DONE_FILE, O_WRONLY | O_CREAT, 0644));
+	keep_summary(summary);
 	return counts[C_FAIL] + counts[C_CRASH] + counts[C_TIMEOUT] != 0;
 }

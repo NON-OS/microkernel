@@ -61,7 +61,8 @@ records() { grep -E '^(SKIP|PASS|FAIL|CRASH|LEFT|SUMMARY|BATCH) ' "$@" || true; 
 "$P" resume > "$WORK/second" 2>&1 || true
 records "$WORK/first" "$WORK/second" -h | diff -u "$FIX/records.expected" - || fail "the records are not records.expected"
 "$P" resume > "$WORK/again" 2>&1 || fail "a resume after the summary failed"
-grep -qx 'SUMMARY already complete in this boot' "$WORK/again" || fail "a resume after the summary ran again"
+grep -qx 'SUMMARY total 11 pass 6 fail 3 crash 1 timeout 0 skip 1' "$WORK/again" || fail "a resume after the summary did not say it again"
+! grep -q '^RUN ' "$WORK/again" || fail "a resume after the summary ran again"
 
 OCAML_TEST_BATCH=0 "$P" 3 > "$WORK/one" 2>&1 || true
 [ "$(records "$WORK/one")" = "SKIP basic/z_left.ml: a skip of the list, said on the first run

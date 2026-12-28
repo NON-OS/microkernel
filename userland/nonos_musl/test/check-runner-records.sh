@@ -76,6 +76,14 @@ code=0
 "$work/runner" resume >> "$work/log" 2>&1 || code=$?
 test "$code" -eq 1
 
+# A resume after the run finished says its summary again, as the run said it.
+"$work/runner" resume > "$work/again" 2>&1
+grep -qx 'SUMMARY total 4 pass 3 fail 0 known 0 crash 1 timeout 0 skip 0' "$work/again"
+# A done mark from before it held the summary still says the run is complete.
+: > "$work/done"
+"$work/runner" resume > "$work/again-empty" 2>&1
+grep -qx 'SUMMARY already complete in this boot' "$work/again-empty"
+
 code=0
 FAIL_RECORD_WRITE=1 "$work/runner" resume > "$work/output-error" 2>&1 || code=$?
 test "$code" -eq 2
@@ -86,7 +94,7 @@ PASS fragment
 CRASH interrupted
 PASS close-streams
 PASS after-resume
-SUMMARY total 4 pass 3 fail 0 crash 1 timeout 0 skip 0
+SUMMARY total 4 pass 3 fail 0 known 0 crash 1 timeout 0 skip 0
 VERDICTS
 grep -E '^(PASS|FAIL|CRASH|TIMEOUT|SUMMARY) ' "$work/log" > "$work/verdicts"
 cmp "$work/expected" "$work/verdicts"

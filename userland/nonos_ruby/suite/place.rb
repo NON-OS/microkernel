@@ -65,11 +65,20 @@ module RubyTest
       0
     end
 
-    def write_done(total)
+    def write_done(total, summary)
       mark(total, "d")
-      File.open(@done, File::WRONLY | File::CREAT, 0o644, &:close)
+      File.write(@done, "#{summary}\n", perm: 0o644)
     rescue SystemCallError => e
       @records.record("DONE mark not written: #{e.message}")
+    end
+
+    # The SUMMARY line the done mark keeps, or, for a mark that keeps none,
+    # that the run is complete.
+    def kept_summary
+      line = File.foreach(@done).first.to_s.chomp
+      line.start_with?("SUMMARY total ") ? line : "SUMMARY already complete in this boot"
+    rescue SystemCallError
+      "SUMMARY already complete in this boot"
     end
   end
 end

@@ -49,7 +49,7 @@ diff -u "$HERE/fixture/records.expected" <(records < "$WORK/whole") || fail "the
 grep -q '^PASS version (OpenJDK 64-Bit .* VM, ' "$WORK/whole" || fail "the version case names no VM"
 ! grep -q "pass prints" "$WORK/whole" || fail "a test printed into the records"
 [ "$(cat "$WORK/java-test.at")" = "$(at 8 d 5 2 1)" ] || fail "the place after the run: $(cat "$WORK/java-test.at")"
-[ "$(jt resume | records)" = "SUMMARY already complete in this boot" ] || fail "a resume after the summary ran"
+[ "$(jt resume | records)" = "SUMMARY total 8 pass 5 fail 2 crash 1 timeout 0 skip 0" ] || fail "a resume after the summary did not say it again"
 
 JAVA_TEST_BATCH=0 jt 2 > "$WORK/one" || true
 [ "$(records < "$WORK/one")" = "RUN 2 jtreg/fix/Pass.java#1

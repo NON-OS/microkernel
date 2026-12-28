@@ -32,7 +32,7 @@ total="$(sed -n 's/^SUMMARY total \([0-9]*\) .*/\1/p' "$HERE/kotlin-test.expecte
 
 kt > "$WORK/whole" || fail "a whole run failed"
 kt resume > "$WORK/again" || fail "a resume after the summary failed"
-[ "$(records < "$WORK/again")" = "SUMMARY already complete in this boot" ] ||
+[ "$(records < "$WORK/again")" = "$(grep '^SUMMARY total ' "$HERE/kotlin-test.expected")" ] ||
 	fail "a resume after the summary: $(paste -sd'|' "$WORK/again")"
 [ "$(cat "$WORK/kotlin-test.at")" = "$(printf '%6d %c %6d %6d %6d' "$total" d "$total" 0 0)" ] ||
 	fail "the place after a whole run: $(cat "$WORK/kotlin-test.at")"
