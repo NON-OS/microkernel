@@ -207,7 +207,7 @@ why = "it runs zig-test, a tool the kernel carries and starts by MkToolRun (src/
 
 [[skip]]
 steps = "userland/nonos_go/test/go-test.steps"
-why = "not in this release: the run starts the program it built only by the start ADR 0006 leaves open (C6, adr/0006-clang-lld-image-bound-go-runner-tests.md), which no rule is widened for; the go-test runner refuses go run (cmd/go/internal/nonosrun, patch 0024)"
+why = "not in this release: the run starts the program it built only by the start ADR 0006 leaves open (C6, adr/0006-clang-lld-image-bound-go-runner-tests.md), which no rule is widened for; the go-test runner refuses go run (cmd/go/internal/nonosrun, patch 0024). Go for people is the Linux Go image of the market (nonos-data/market/images/linux.nonos-image-go.json)"
 
 [[skip]]
 steps = "userland/nonos_cpython/test/regrtest.steps"
