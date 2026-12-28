@@ -31,41 +31,24 @@ use super::super::http_reply::complete;
 #[cfg(feature = "dev-mirror")]
 use super::direct::direct;
 use super::get::{request, said, MAX_BODY};
-use super::part::part;
+use super::resume_loop::whole_by;
 use super::route::exchange;
 #[cfg(feature = "dev-mirror")]
 use crate::linux::net::route::is_local;
 use nonos_user_agent::TOOL;
 
-/// Asks after the first, each from where the last one stopped.
-pub const RESUMES: usize = 8;
-
 /// The whole of `path` at `at`, with `host` as the Host line, or None.
 pub fn whole(at: &str, port: u16, host: &str, path: &str) -> Option<Vec<u8>> {
-    let (mut got, mut total) = (Vec::new(), None);
-    for ask in 0..=RESUMES {
-        let had = got.len();
-        let reply = send(at, port, ranged(path, host, had).as_bytes());
-        if had == 0 {
-            super::gone::answered(path, reply.as_deref());
-        }
-        let Some(p) = reply.and_then(|raw| part(raw, had)) else {
-            continue;
-        };
-        if p.total > MAX_BODY || total.is_some_and(|t| t != p.total) {
-            break;
-        }
-        total = Some(p.total);
-        match p.from {
-            0 => got = p.bytes,
-            _ => got.extend_from_slice(&p.bytes),
-        }
-        if got.len() == p.total || (ask > 0 && got.len() <= had) {
-            break;
-        }
-        resumed(at, got.len(), p.total);
-    }
-    let done = total.filter(|t| got.len() == *t).map(|_| got);
+    let done = whole_by(
+        MAX_BODY,
+        |from| {
+            if from > 0 {
+                resumed(at, from);
+            }
+            send(at, port, ranged(path, host, from).as_bytes())
+        },
+        |reply| super::gone::answered(path, reply),
+    );
     said(at, path, done.as_deref());
     done
 }
@@ -87,7 +70,7 @@ fn ranged(path: &str, host: &str, from: usize) -> String {
     }
 }
 
-fn resumed(at: &str, have: usize, total: usize) {
-    let line = format!("[LINUX] mirror {at}: stopped at {have} of {total} bytes, asking on\n");
+fn resumed(at: &str, have: usize) {
+    let line = format!("[LINUX] mirror {at}: stopped at {have} bytes, asking on\n");
     let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
