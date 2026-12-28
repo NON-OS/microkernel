@@ -7,7 +7,7 @@ The code behind [First boot](first-boot.md), section by section.
 - What starts before setup
   - The verdict on the screen before the handoff: `show_proofs`, [`nonos-bootloader/src/display/boot/proofs/show.rs:27-33`](../../nonos-bootloader/src/display/boot/proofs/show.rs#L27-L33 "show_proofs").
   - Setup before any desktop app, and none on Recovery: `spawn_desktop` and `skips_setup`, [`src/userspace/init/spawn_plan/wizard_plan.rs:30-41`](../../src/userspace/init/spawn_plan/wizard_plan.rs#L30-L41 "skips_setup").
-  - Kept answers skip setup: `already_done` and `install_boot`, [`userland/capsule_setup_wizard/src/main.rs:40-53`](../../userland/capsule_setup_wizard/src/main.rs#L40-L53 "install_boot").
+  - Kept answers skip setup: `already_done` and `install_boot`, [`userland/capsule_setup_wizard/src/keep/kept.rs:30-50`](../../userland/capsule_setup_wizard/src/keep/kept.rs#L30-L50 "install_boot"); a store not loaded in a minute is asked past, and said on screen 1: `LOADING_MS`, [`userland/policy_proto/src/setup_record/store_wait.rs:28`](../../userland/policy_proto/src/setup_record/store_wait.rs#L28 "LOADING_MS").
   - No setup with `install = false`: `installFeatures`, [`tools/nix/config.nix:46`](../../tools/nix/config.nix#L46 "installFeatures").
   - The `login` service starts clear: `paint_clear`, [`userland/capsule_login/src/setup/run.rs:39-41`](../../userland/capsule_login/src/setup/run.rs#L39-L41 "paint_clear").
 - Keys in setup

@@ -8,6 +8,7 @@ mod host;
 pub mod keyboard;
 pub mod keyboard_live;
 mod keyless;
+pub mod late;
 pub mod local_software;
 mod lock;
 pub mod mode;

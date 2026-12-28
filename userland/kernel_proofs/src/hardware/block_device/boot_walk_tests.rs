@@ -27,6 +27,7 @@ const WALK: &str = include_str!("../../../../../src/hardware/block_device/boot_l
 const ROW: &str = include_str!("../../../../../src/hardware/block_device/boot_row.rs");
 const GROUPS: &str = include_str!("../../../../../src/hardware/block_device/boot_groups.rs");
 const ORDER: &str = include_str!("../../../../../src/hardware/block_device/order.rs");
+const SAID: &str = include_str!("../../../../../src/hardware/block_device/said.rs");
 
 #[test]
 fn each_group_is_fed_as_its_census_and_driver_say() {
@@ -96,4 +97,27 @@ fn the_groups_come_in_the_order_the_rows_always_did() {
     assert!(at("_ if i < FIXED + wire => {") < at("let k = i.checked_sub(FIXED + wire)?;"));
     assert!(code(ORDER).contains(&code("[&USB_MSC, &NVME, &AHCI]")));
     assert!(code(ORDER).contains(&code(".chain(super::wire::rows()) .chain([row(&VIRTIO_BLK)])")));
+}
+
+#[test]
+fn a_group_its_driver_cannot_answer_for_yet_says_the_search_it_reports() {
+    // A stick its driver never found leaves the walk at the group, which
+    // asks none of its disks; the search the driver reports is said there,
+    // once per change and within the bound (said.rs), or it is never said.
+    let walk = code(WALK);
+    let at = |t: &str| walk.find(&code(t)).unwrap_or_else(|| panic!("no {t}"));
+    let class = "let class = group_class(census, driver(i, &g));";
+    let said = "if matches!(class, GroupClass::Unknown { terminal: false }) { \
+                g.reporter().into_iter().for_each(super::said::report); }";
+    assert!(at(class) < at(said) && at(said) < at("let rows = g.rows()"));
+    let groups = code(GROUPS);
+    assert!(groups.contains(&code("self.one.filter(|b| b.disk.report.is_some())")));
+    let s = code(SAID);
+    let report = "pub(super) fn report(b: Backend) { \
+                  if let Some(report) = b.disk.report.and_then(|r| r()) { once(&REPORT, &report); } }";
+    assert!(s.contains(&code(report)), "the report is said through the bound");
+    assert!(
+        s.contains(&code("once((b.disk.said)(b.key), line); report(b);")),
+        "beside a disk line too"
+    );
 }

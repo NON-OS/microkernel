@@ -44,7 +44,7 @@ pub fn wait_ms(ctx: &Context, held: bool) -> u64 {
     if !held {
         return GRAB_RETRY_MS;
     }
-    let restore = ctx.local_pending.then_some(RESTORE_RETRY_MS);
+    let restore = (ctx.local_pending || ctx.store_late).then_some(RESTORE_RETRY_MS);
     let disk = ctx.qwen.pending.then_some(DISK_RETRY_MS);
     let picture = (ctx.step == APPEARANCE && ctx.previews.wanted(ctx.wall_sel).is_some())
         .then_some(PREVIEW_REST_MS);
@@ -60,8 +60,9 @@ pub fn wait_ms(ctx: &Context, held: bool) -> u64 {
 /// Do what is due. True when the screen should be drawn again.
 pub fn tick(ctx: &mut Context) -> bool {
     let restored = ctx.local_pending && super::restore_poll::poll(ctx);
+    let late = ctx.store_late && super::late::poll(ctx);
     let listed = network::poll(ctx);
     let disk = ctx.qwen.refresh();
     let art = crate::setup::art::read(ctx);
-    restored || listed || disk || art || ctx.commits.owed()
+    restored || late || listed || disk || art || ctx.commits.owed()
 }

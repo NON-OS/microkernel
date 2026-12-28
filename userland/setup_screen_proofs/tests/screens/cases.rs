@@ -18,6 +18,8 @@
 
 use nonos_wifi_client::{SavedError, SAVED_UNREADABLE};
 use setup_screen_proofs::keep::INSTALL;
+use setup_screen_proofs::keyless::quiet::QUIET_MS;
+use setup_screen_proofs::keyless::{Found, Keyless};
 use setup_screen_proofs::render::screens::unsaved;
 use setup_screen_proofs::server::order::*;
 use setup_screen_proofs::state::Context;
@@ -34,8 +36,15 @@ const fn case(name: &'static str, step: u8, set: fn(&mut Context)) -> Case {
     Case { name, step, set }
 }
 
-pub const CASES: [Case; 37] = [
+pub const CASES: [Case; 39] = [
     case("01-keyboard", KEYBOARD, |c| c.kbd_sel = 1),
+    case("01-keyboard-late", KEYBOARD, |c| c.store_late = true),
+    case("01-keyboard-late-keyless", KEYBOARD, |c| {
+        c.store_late = true;
+        c.keyless = Keyless::default();
+        let found = || Found { built_in: false, usb: true, dma_off: true, ..Found::default() };
+        assert!(c.keyless.tick(QUIET_MS, found));
+    }),
     case("02-time-zone", TIME_ZONE, |c| c.tz_off = 1),
     case("02-time-zone-last", TIME_ZONE, |c| c.tz_off = 14),
     case("03-name", NAME, |c| keys(c, "satoshi")),

@@ -103,6 +103,11 @@ pub(super) fn group(i: usize) -> Option<Group> {
 }
 
 impl Group {
+    /// Its one disk when its driver reports its search for the log.
+    pub(super) fn reporter(&self) -> Option<Backend> {
+        self.one.filter(|b| b.disk.report.is_some())
+    }
+
     /// Its disks, in the order asked.
     pub(super) fn rows(&self) -> impl Iterator<Item = Backend> {
         self.one.into_iter().chain(self.wire.into_iter().flat_map(rows_of))

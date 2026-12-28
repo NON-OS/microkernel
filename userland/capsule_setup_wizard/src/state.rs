@@ -50,6 +50,12 @@ pub struct Context {
     pub local_was: bool,
     /// The disk was still loading when setup asked, so it asks again.
     pub local_pending: bool,
+    /// The store had not loaded when setup began (keep::Kept::Late): screen
+    /// 1 says so, and the store is asked again until it has.
+    pub store_late: bool,
+    /// Kept answers a late store brought while screen 1 was shown: the
+    /// runner starts the desktop on them (server/late.rs).
+    pub late_kept: Option<u8>,
     /// Set when this boot kept its answers and shows only the step that asks
     /// for consent again; holds the kept apps choice the desktop starts with.
     pub asking_again: Option<u8>,
@@ -114,6 +120,8 @@ impl Context {
             local_sel: 0,
             local_was: false,
             local_pending: false,
+            store_late: false,
+            late_kept: None,
             asking_again: None,
             net: crate::network::NetState::new(),
             route_sel: 0,
