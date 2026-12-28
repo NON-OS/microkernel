@@ -16,7 +16,7 @@
 
 //! The order the pack of a package goes in and out of the store in, and the name
 //! the pack of each family has, the closure a run loads packs by, and the pages of
-//! a file in pieces, as they ship.
+//! a file in pieces, and which kept pages go past the shelf's budget, as they ship.
 
 #[path = "../../../../capsule_linux/src/linux/file/store/pack/closure.rs"]
 pub mod closure;
@@ -33,11 +33,15 @@ pub mod swap;
 #[path = "../../../../capsule_linux/src/linux/file/store/pack/swap_head.rs"]
 pub mod swap_head;
 
+#[path = "../../../../capsule_linux/src/linux/file/store/page_shelf_trim.rs"]
+pub mod page_shelf_trim;
 #[path = "../../../../capsule_linux/src/linux/file/store/pages.rs"]
 pub mod pages;
 
 #[cfg(test)]
 mod pack_tests;
+#[cfg(test)]
+mod page_shelf_trim_tests;
 #[cfg(test)]
 mod pages_tests;
 #[cfg(test)]

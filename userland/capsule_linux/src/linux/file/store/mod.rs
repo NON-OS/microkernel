@@ -24,6 +24,7 @@ mod names;
 pub mod pack;
 mod packed;
 mod page_shelf;
+mod page_shelf_trim;
 mod pages;
 mod stream;
 
