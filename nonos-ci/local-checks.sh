@@ -192,6 +192,11 @@ step "release row count" python3 tools/nonos-gate-count --check
 step "ABI and contract checks" python3 nonos-ci/flake_scripts.py static-abi
 steps_finish
 
+# Each line this change adds that writes a possessive or a contraction with an
+# apostrophe and s (nonos-ci/check-apostrophe-s.py, upstream text left out);
+# reported. tools/doc_cite/apos.py rewrites the forms that have a safe rewrite.
+python3 nonos-ci/check-apostrophe-s.py check "$base" 2>&1 | sed 's/^/local-checks: note apostrophe s: /'
+
 # Where documentation, module size and page wording (tools/doc_style) fall short, tree-wide; reported.
 for t in doc_audit doc_style; do python3 "tools/$t/$t.py" --summary 2>/dev/null | sed 's/^/local-checks: note /'; done
 

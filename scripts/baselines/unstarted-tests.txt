@@ -6,4 +6,3 @@ scripts/aarch64_boot_checks/test_early_boot.py the cases of check_aarch64_boot.p
 scripts/aarch64_boot_checks/test_firmware.py the cases of check_aarch64_boot.py --self-test (ci-boot-aarch64.yml), data its self-test imports, not a unittest suite
 scripts/aarch64_boot_checks/test_processor.py the cases of check_aarch64_boot.py --self-test (ci-boot-aarch64.yml), data its self-test imports, not a unittest suite
 scripts/aarch64_boot_checks/test_stack.py the cases of check_aarch64_boot.py --self-test (ci-boot-aarch64.yml), data its self-test imports, not a unittest suite
-nonos-ci/test_check_apostrophe_s.py the checker it loads, nonos-ci/check-apostrophe-s.py, is in no commit of the tree; the suite cannot start until it is
