@@ -15,11 +15,10 @@ guess."""
 
 import bisect
 import re
-import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from nonos_inspect import calls as calls_, disasm, elf as elf_, rights
+from nonos_inspect import abi_toml, calls as calls_, disasm, elf as elf_, rights
 
 LIBC = "userland/libc/src"
 NUMBER = re.compile(r'const N_(MK_[A-Z0-9_]+)\s*:\s*i64\s*=\s*(?:tag4\(b"(.{4})"\)|(0x[0-9A-Fa-f_]+))')
@@ -39,7 +38,7 @@ def libc_names(root):
 
 def arguments(root):
     """{tag name: [argument name]} of abi/syscalls.toml."""
-    calls = tomllib.loads((Path(root) / "abi/syscalls.toml").read_text(encoding="utf-8"))
+    calls = abi_toml.read(root, "syscalls.toml")
     return {name: [a.get("name", "?") for a in d.get("args", [])] for name, d in calls.get("desc", {}).items()}
 
 

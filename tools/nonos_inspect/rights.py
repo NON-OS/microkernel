@@ -10,9 +10,10 @@ called unused."""
 
 import fnmatch
 import re
-import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from . import abi_toml
 
 ANY_TOKEN = "valid_token"
 
@@ -44,8 +45,8 @@ def snake(word):
 
 def abi(root):
     """The Abi of a tree."""
-    calls = tomllib.loads((Path(root) / "abi/syscalls.toml").read_text(encoding="utf-8"))
-    caps = tomllib.loads((Path(root) / "abi/caps.toml").read_text(encoding="utf-8"))
+    calls = abi_toml.read(root, "syscalls.toml")
+    caps = abi_toml.read(root, "caps.toml")
     names = {value: name for name, value in calls.get("numbers", {}).items()}
     gates = {}
     for name, d in calls.get("desc", {}).items():
