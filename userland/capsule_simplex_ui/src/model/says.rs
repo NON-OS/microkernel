@@ -22,4 +22,14 @@ pub const INVITATION: &str = "a one-time link for one person: show the code or c
 pub const NO_ADDRESS: &str = "no address yet; type /address to make one";
 pub const NOT_A_LINK: &str = "that is not a SimpleX link: it starts with https:// or simplex:/";
 
+pub const NO_REQUEST: &str = "no one has asked to connect";
+
+/// The keys of the window, under the chat list.
+pub const KEYS: &str = "Ctrl+N invite  Ctrl+D address  Ctrl+L connect  Ctrl+A accept";
+
+/// Where the profile about to be made is kept. Homes kept across reboots are
+/// not in yet (docs/using/simplex.md), so every session today is live.
+pub const HOME_LIVE: &str =
+    "This session is live: when the computer powers off, the profile, contacts and messages go with it.";
+
 pub const CONNECTING: &str = "connecting; the chat appears when they accept";

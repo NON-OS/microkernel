@@ -19,11 +19,13 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::width;
+use super::fit::ellipsize;
 use super::metrics::{HEADER_H, PAD, ROW_H, SMALL_PX, TITLE_PX};
 use super::paint_field::{field, Field};
 use super::paint_row::{row, Row};
 use super::view::View;
 use crate::model::focus::Focus;
+use crate::model::says::KEYS;
 
 const SEARCH_HINT: &str = "ctrl+k search";
 
@@ -61,6 +63,15 @@ pub fn list(fb: &mut PaintBuffer, v: &View, w: u32, h: u32) {
         let r = Row { x: 0, y, w, h: row_h, selected: Some(i) == here };
         row(fb, &r, &model.chats[i], m, c);
     }
+    let keys_y = h.saturating_sub(m.px(PAD) + m.px(14));
+    fb.fill_rect(0, keys_y.saturating_sub(m.px(8)), w, h - keys_y + m.px(8), c.pane);
+    fb.text_ttf(
+        m.px(PAD) as i32,
+        keys_y as i32,
+        &ellipsize(KEYS, SMALL_PX, w - 2 * m.px(PAD)),
+        c.muted,
+        SMALL_PX,
+    );
     if shown.is_empty() {
         let says = if model.chats.is_empty() { "no chats yet" } else { "no chat matches" };
         fb.text_ttf(m.px(PAD) as i32, (top + m.px(PAD)) as i32, says, c.muted, SMALL_PX + 1.0);

@@ -59,5 +59,7 @@ pub enum Key {
     Address,
     /// Ctrl+L: connect through a link.
     Connect,
+    /// Ctrl+A: accept the oldest contact request.
+    Accept,
     Char(char),
 }

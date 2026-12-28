@@ -36,6 +36,7 @@ impl Model {
             (Key::Esc, Focus::Link) => self.focus = Focus::List,
             (Key::Char(ch), Focus::Link) => self.insert(ch.encode_utf8(&mut [0u8; 4])),
             (Key::Connect, _) => self.open_connect(),
+            (Key::Accept, _) => _ = self.accept_oldest(),
             (Key::Invite, _) => self.invite(),
             (Key::Address, _) => self.show_address(),
             (Key::Search, _) => {

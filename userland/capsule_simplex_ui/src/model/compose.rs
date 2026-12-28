@@ -17,10 +17,12 @@
 //! The compose line: text for the open chat, or one of the few commands a
 //! person types, since the window has no menus.
 
+use alloc::format;
 use alloc::string::String;
 
 use super::command::command;
 use super::focus::Focus;
+use super::says::NO_REQUEST;
 use super::state::Model;
 use crate::proto::cmd::Cmd;
 
@@ -37,9 +39,9 @@ impl Model {
             return false;
         }
         if line == "/accept" {
-            let Some((id, _)) = self.requests.first().cloned() else { return false };
-            self.requests.remove(0);
-            self.outbox.push(Cmd::Accept(id));
+            if !self.accept_oldest() {
+                return false;
+            }
         } else if let Some(cmd) = command(&line) {
             self.outbox.push(cmd);
         } else {
@@ -47,6 +49,19 @@ impl Model {
             self.outbox.push(Cmd::Send(chat, line));
         }
         self.compose.clear();
+        true
+    }
+
+    /// Ctrl+A, or `/accept`: the oldest contact request taken; false when no
+    /// one has asked, which the notice then says.
+    pub fn accept_oldest(&mut self) -> bool {
+        if self.requests.is_empty() {
+            self.notice = String::from(NO_REQUEST);
+            return false;
+        }
+        let (id, name) = self.requests.remove(0);
+        self.outbox.push(Cmd::Accept(id));
+        self.notice = format!("accepting {name}");
         true
     }
 
