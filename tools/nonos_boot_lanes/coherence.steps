@@ -59,11 +59,11 @@ key:esc
 wait:5
 shot:desktop
 key:ctrl+alt+t
-wait:40
+then:[APP] Terminal: window open at:120
 key:esc
 wait:3
 key:ctrl+grave_accent
-wait:5
+then:[WORLD] stepped: the shell in front:60
 type:linux --box offline perl -e 'open F,"+>/root/m.db";print F "A"x8192;close F;open F,"+</root/m.db";$d=fileno F;$f=0;$r=syscall(9,0,16384,1,1,$d,0);$f|=1 if $r<=0;($h,$y)=("HELLO","BEYOND");syscall(18,$d,$h,5,100);syscall(18,$d,$y,6,9000);$f|=2 if unpack("P5",pack("J",$r+100)).unpack("P6",pack("J",$r+9000)) ne "HELLOBEYOND";$f|=4 if syscall(9,0,4096,3,1,$d,0)>0;syscall(11,$r,16384);$w=syscall(9,0,4096,3,1,$d,0);$f|=8 if $w<=0;pipe R,W;syswrite W,"WORLD";close W;syscall(0,fileno R,$w+200,5);$b="\0"x5;syscall(17,$d,$b,5,200);$f|=16 if $b ne "WORLD";$f|=32 if syscall(26,$w,4096,4)||syscall(11,$w,4096);$f|=64 if syscall(9,0,4096,5,1,$d,0)>0;close F;print "P first $f\n";$ENV{P1}=$f;exec "perl","-e",q{open F,"/root/m.db" or exit 255;$s=do{local $/;<F>};$n=$ENV{P1}|(substr($s,100,5).substr($s,200,5).substr($s,9000,6).length($s) eq "HELLOWORLDBEYOND9006"?0:128);print "P mask $n\n";exit $n}'
 key:ret
 until:source=capsule_linux:400

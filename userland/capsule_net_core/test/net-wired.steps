@@ -64,7 +64,7 @@ wait:5
 shot:desktop
 logged:[NET-CORE] lease :600
 key:ctrl+alt+t
-wait:40
+then:[APP] Terminal: window open at:120
 key:esc
 wait:5
 type:run settings

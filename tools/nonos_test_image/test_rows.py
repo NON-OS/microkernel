@@ -55,6 +55,20 @@ class Split(unittest.TestCase):
         self.assertEqual(list(pre), PRELUDE)
         self.assertEqual(list(body), ["type:go", "expect:done:30"])
 
+    def test_the_prelude_ends_at_the_line_that_puts_the_shell_in_front(self):
+        door = "then:[WORLD] stepped: the shell in front:60"
+        pre, body = split(["key:ret", CONSOLE, door, "type:go"])
+        self.assertEqual((list(pre), list(body)), (["key:ret", CONSOLE, door], ["type:go"]))
+
+    def test_every_row_that_opens_the_console_waits_for_it_by_its_line(self):
+        rows, _ = load(ROOT, (ROOT / ti.REGISTRY).read_text())
+        for r in rows:
+            if r.body and not r.kept:
+                with self.subTest(row=r.id):
+                    self.assertTrue(r.prelude[-1].startswith("then:[WORLD] stepped: the shell in front:"))
+                    self.assertFalse([s for s in r.prelude if s.startswith("wait:") and int(s[5:]) >= 10],
+                                     "a wait of ten seconds or more in the prelude")
+
     def test_a_console_with_no_wait_after_it_ends_there(self):
         pre, body = split(["key:ret", CONSOLE, "type:go"])
         self.assertEqual((list(pre), list(body)), (["key:ret", CONSOLE], ["type:go"]))

@@ -8,7 +8,7 @@
  {
   "name": "console-wait-in-body",
   "file": "tools/nonos_test_image/rows.py",
-  "old": "    if at < len(steps) and steps[at].startswith(\"wait:\"):\n        at += 1\n",
+  "old": "    if at < len(steps) and steps[at].startswith((\"wait:\", IN_FRONT)):\n        at += 1\n",
   "new": ""
  },
  {
@@ -880,5 +880,11 @@
   "file": "tools/nonos_test_image/rows.py",
   "old": "for b in plan(rows) if len(b.rows) > 1 for r in b.rows}",
   "new": "for b in plan(rows) for r in b.rows}"
+ },
+ {
+  "name": "prelude-end-line-in-body",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "steps[at].startswith((\"wait:\", IN_FRONT))",
+  "new": "steps[at].startswith(\"wait:\")"
  }
 ]

@@ -66,12 +66,12 @@ key:esc
 wait:5
 shot:desktop
 key:ctrl+alt+t
-wait:40
+then:[APP] Terminal: window open at:120
 shot:terminal
 key:esc
 wait:3
 key:ctrl+grave_accent
-wait:5
+then:[WORLD] stepped: the shell in front:60
 type:linux --box offline python3 -c "import os, sys; f = '/tmp/b02x'; open(f, 'w').close(); n = 'user.a'; exec('try:\n os.setxattr(f, n, bytes(1), 3)\nexcept OSError as e:\n sys.exit(41 if e.errno == 22 else 2)\nsys.exit(1)')"
 key:ret
 until: exit=41 source=capsule_linux:120
