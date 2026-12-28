@@ -196,6 +196,71 @@ class Table(unittest.TestCase):
                                                              for i in "abc"))
             self.assertFalse(mod.merged(rows, {}, [Path(d)])[1], "a pass nothing judged is not a pass")
 
+    def test_each_row_that_did_not_pass_says_its_wait_its_serial_and_its_shots(self):
+        mod = tool()
+        rows = [row("ok"), row("bad", body=("type:x", "expect:DONE:30", "key:ret")),
+                row("cut", body=("type:y",), pre=("until:boot:600", "key:ret", "then:[SHELL] up:60", "key:esc")),
+                row("gone"), row("missing"), row("early", body=("key:f1", "expect:x:5")),
+                row("odd", body=("expect:a:5", "key:x"))]
+        with tempfile.TemporaryDirectory() as d:
+            walk = Path(d) / "rows-all-share-1"
+            boot = walk / "main" / "boot-2"
+            (walk / "failed" / "bad").mkdir(parents=True)
+            (walk / "failed" / "bad" / "end.png").write_bytes(b"x")
+            boot.mkdir(parents=True)
+            (boot / "prelude.json").write_text(json.dumps({"status": "fail", "step": 3, "reason": "did not happen"}))
+            (boot / "serial.log").write_text("".join(f"line {i}\n" for i in range(40)))
+            recs = [{"row": "ok", "status": "pass", "judged": True, "group": "main", "boot": 1},
+                    {"row": "bad", "status": "fail", "group": "main", "boot": 1, "reason": "NOT SEEN",
+                     "failed_step": {"n": 3, "step": "key:ret"}, "serial_tail": [f"s{i}" for i in range(25)]},
+                    {"row": "cut", "status": "skipped", "group": "main", "boot": 2, "reason": "the prelude stopped",
+                     "failed_step": None},
+                    {"row": "gone", "status": "error", "group": "main", "boot": 1, "reason": "no machine came up",
+                     "failed_step": {"n": 1, "step": "then:[APP] x:5"}},
+                    {"row": "early", "status": "error", "group": "main", "boot": 1, "reason": "raised",
+                     "failed_step": {"n": 3, "step": "key:f1"}},
+                    {"row": "odd", "status": "fail", "group": "main", "boot": 1, "reason": "raised",
+                     "failed_step": {"n": 2, "step": "key:other"}}]
+            (walk / "results.jsonl").write_text("\n".join(json.dumps(r) for r in recs))
+            records, _ = mod.merged(rows, {}, [walk])
+            text = mod.night(records, rows)
+        self.assertNotIn("## ok", text)
+        bad = text.split("## bad: fail")[1].split("## ")[0]
+        self.assertIn("Last waited on: `expect:DONE:30`", bad)
+        self.assertIn("Shots: bad/end.png", bad)
+        self.assertIn("    s24", bad)
+        self.assertNotIn("    s4\n", bad)
+        self.assertIn("The last 20 serial lines", bad)
+        cut = text.split("## cut: skipped")[1].split("## ")[0]
+        self.assertIn("Last waited on: `then:[SHELL] up:60`", cut, "the prelude's own last wait")
+        self.assertIn("    line 39", cut)
+        self.assertNotIn("    line 19\n", cut)
+        gone = text.split("## gone: error")[1].split("## ")[0]
+        self.assertIn("Last waited on: `then:[APP] x:5`", gone)
+        early = text.split("## early: error")[1].split("## ")[0]
+        self.assertIn("Last waited on: `until:boot:600`", early,
+                      "no wait of its own before it: the prelude's last")
+        odd = text.split("## odd: fail")[1].split("## ")[0]
+        self.assertIn("Last waited on: `expect:a:5`", odd, "a step its number does not name: counted in its body")
+        missing = text.split("## missing: not run")[1].split("## ")[0]
+        self.assertIn("Last waited on: `nothing`", missing)
+        self.assertIn("No serial lines.", missing)
+
+    def test_the_table_file_holds_the_rows_that_did_not_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            walk = Path(d) / "rows-all-share-1"
+            walk.mkdir()
+            (walk / "results.jsonl").write_text(json.dumps({"row": "libc-test", "status": "fail", "group": "main",
+                                                            "boot": 1, "reason": "NOT SEEN", "serial_tail": ["z"],
+                                                            "failed_step": {"n": 1, "step": "until:x:5"}}))
+            r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--out", str(Path(d) / "t"),
+                                "--table", str(walk)], capture_output=True, text=True, timeout=60)
+            text = (Path(d) / "t" / "results.md").read_text()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("# The rows that did not pass", text)
+        self.assertIn("## libc-test: fail", text)
+        self.assertIn("Last waited on: `until:x:5`", text)
+
     def test_the_shots_of_a_row_that_did_not_pass_are_kept_apart(self):
         mod = tool()
         with tempfile.TemporaryDirectory() as d:

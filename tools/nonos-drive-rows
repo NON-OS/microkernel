@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_drive.batch import stamp  # noqa: E402
-from nonos_test_image.rows import RegistryError, kept_chain, load, plan, shared_rows, unlisted  # noqa: E402
+from nonos_test_image.rows import BETWEEN, RegistryError, kept_chain, load, plan, shared_rows, unlisted  # noqa: E402
 from nonos_test_image.share import ShareError, parse, share_of  # noqa: E402
 from nonos_test_image.walk import JOBS, summary, table, walk_side_by_side  # noqa: E402
 
@@ -75,12 +75,90 @@ def merged(rows, skipped, walks):
         for line in path.read_text().splitlines():
             if line.strip():
                 rec = json.loads(line)
-                found[rec["row"]] = dict(rec, group=f"{Path(w).name}/{rec.get('group', '')}")
+                found[rec["row"]] = dict(rec, group=f"{Path(w).name}/{rec.get('group', '')}", walk=str(w))
     records = [found.get(r.id) or {"row": r.id, "status": "not run",
                                    "reason": "no walk wrote it: its share stopped before it, or never started"}
                for r in rows]
     ok = all(r["status"] == "pass" and r.get("judged") for r in records)
     return records + [{"row": steps, "status": "skipped", "reason": why} for steps, why in sorted(skipped.items())], ok
+
+
+# The steps that wait for a line (tools/nonos_test_image/printed.py, WAITS).
+WAITED = ("then", "until", "expect", "after", "logged", "none", "upto", "ends", "rounds", "within")
+TAIL = 20
+
+
+def boot_folder(rec):
+    """The folder of a merged record's boot in its walk, or None."""
+    if not rec.get("walk"):
+        return None
+    boot, group = rec.get("boot"), rec.get("group", "").split("/", 1)[-1]
+    return Path(rec["walk"]) / group / (f"boot-{boot}" if isinstance(boot, int) else str(boot or ""))
+
+
+def waited(rec, row):
+    """The step the row last waited on: its failed step when that waits for
+    a line, else the last waiting step before it, counted by the failed
+    step's number in the steps the row ran (its body, after the Ctrl-C of a
+    shared boot, or its whole steps), the prelude's last when the body has
+    none before it; for a row whose boot's prelude stopped, the prelude's
+    step (prelude.json); '' if none."""
+    failed = rec.get("failed_step") or {}
+    step, n = failed.get("step") or "", failed.get("n")
+    ran, before = [], []
+    if step and isinstance(n, int) and n >= 1:
+        runs = [list(BETWEEN) + list(row.body), list(row.body)] if row.body else [list(row.prelude)]
+        ran = next((r for r in runs if len(r) >= n and r[n - 1] == step), runs[-1])[:n - 1]
+        before = list(row.prelude) if row.body else []
+    elif boot_folder(rec):
+        try:
+            at = json.loads((boot_folder(rec) / "prelude.json").read_text()).get("step")
+        except (OSError, ValueError):
+            at = None
+        if not isinstance(at, int) or not 0 <= at < len(row.prelude):
+            return ""
+        step, ran = row.prelude[at], list(row.prelude[:at])
+    if not step:
+        return ""
+    if step.partition(":")[0] in WAITED:
+        return step
+    waits = [s for s in before + ran if s.partition(":")[0] in WAITED]
+    return waits[-1] if waits else ""
+
+
+def serial_tail(rec):
+    """The last TAIL serial lines of a row: those its record kept, else the
+    end of its boot's serial log in its walk, where a boot that never reached
+    the row stops."""
+    if rec.get("serial_tail"):
+        return rec["serial_tail"][-TAIL:]
+    if not boot_folder(rec):
+        return []
+    log = boot_folder(rec) / "serial.log"
+    try:
+        return log.read_text(errors="replace").splitlines()[-TAIL:]
+    except OSError:
+        return []
+
+
+def night(records, rows):
+    """Each row that did not pass, as one section to judge it by: why, the
+    step it last waited on, its last serial lines and the names of its shots."""
+    by = {r.id: r for r in rows}
+    out = []
+    for rec in records:
+        if rec["status"] == "pass" or rec["row"] not in by:
+            continue
+        failed = Path(rec.get("walk", "")) / "failed"
+        shots = sorted(str(p.relative_to(failed)) for p in (failed / rec["row"]).rglob("*.png")) \
+            if rec.get("walk") else []
+        tail = serial_tail(rec)
+        out += [f"## {rec['row']}: {rec['status']}", "", rec.get("reason") or "", "",
+                f"Last waited on: `{waited(rec, by[rec['row']]) or 'nothing'}`", "",
+                f"Shots: {', '.join(shots) or 'none'}", "",
+                f"The last {len(tail)} serial lines:" if tail else "No serial lines.", ""]
+        out += [f"    {t}" for t in tail] + ([""] if tail else [])
+    return "\n".join(out)
 
 
 def failed_shots(records, out):
@@ -136,7 +214,9 @@ def main(argv=None):
         a.out.mkdir(parents=True, exist_ok=True)
         counts, _ = summary(records)
         said = ", ".join(f"{n} {k}" for k, n in sorted(counts.items()))
-        (a.out / "results.md").write_text(f"# The rows of every share\n\n{said}.\n\n" + table(records))
+        judge = night(records, rows)
+        (a.out / "results.md").write_text(f"# The rows of every share\n\n{said}.\n\n" + table(records)
+                                          + (f"\n# The rows that did not pass\n\n{judge}" if judge else ""))
         print(f"nonos-drive-rows: {said}; {a.out / 'results.md'}")
         return 0 if ok else 1
     if a.only and a.share:

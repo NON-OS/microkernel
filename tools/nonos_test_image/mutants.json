@@ -1006,5 +1006,59 @@
   "file": "tools/nonos-test-image",
   "old": "    rows = ti.pick(ROOT, rows, a.set)\n",
   "new": ""
+ },
+ {
+  "name": "night-passed-listed",
+  "file": "tools/nonos-drive-rows",
+  "old": "        if rec[\"status\"] == \"pass\" or rec[\"row\"] not in by:",
+  "new": "        if rec[\"row\"] not in by:"
+ },
+ {
+  "name": "night-every-step-a-wait",
+  "file": "tools/nonos-drive-rows",
+  "old": "    if step.partition(\":\")[0] in WAITED:\n        return step\n",
+  "new": "    return step\n"
+ },
+ {
+  "name": "night-prelude-forgotten",
+  "file": "tools/nonos-drive-rows",
+  "old": "        before = list(row.prelude) if row.body else []",
+  "new": "        before = []"
+ },
+ {
+  "name": "night-counted-by-text",
+  "file": "tools/nonos-drive-rows",
+  "old": "r[n - 1] == step), runs[-1])[:n - 1]",
+  "new": "r[n - 1] == step), runs[0])[:n - 1]"
+ },
+ {
+  "name": "night-prelude-unread",
+  "file": "tools/nonos-drive-rows",
+  "old": "            at = json.loads((boot_folder(rec) / \"prelude.json\").read_text()).get(\"step\")",
+  "new": "            at = None"
+ },
+ {
+  "name": "night-tail-whole",
+  "file": "tools/nonos-drive-rows",
+  "old": "        return rec[\"serial_tail\"][-TAIL:]",
+  "new": "        return rec[\"serial_tail\"]"
+ },
+ {
+  "name": "night-boot-log-whole",
+  "file": "tools/nonos-drive-rows",
+  "old": "        return log.read_text(errors=\"replace\").splitlines()[-TAIL:]",
+  "new": "        return log.read_text(errors=\"replace\").splitlines()"
+ },
+ {
+  "name": "night-shots-unlisted",
+  "file": "tools/nonos-drive-rows",
+  "old": "(failed / rec[\"row\"]).rglob(\"*.png\"))",
+  "new": "(failed / rec[\"row\"]).rglob(\"*.none\"))"
+ },
+ {
+  "name": "night-not-in-the-file",
+  "file": "tools/nonos-drive-rows",
+  "old": " + (f\"\\n# The rows that did not pass\\n\\n{judge}\" if judge else \"\"))",
+  "new": ")"
  }
 ]
