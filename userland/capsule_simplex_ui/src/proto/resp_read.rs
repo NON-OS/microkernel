@@ -16,12 +16,14 @@
 
 //! Reading a `resp` object into a `Resp`.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::chat::{chat, chat_item, ChatItem};
-use super::chat_ref::ChatRef;
+use super::chat_ref::{self, ChatRef};
 use super::clean;
 use super::error::error;
+use super::item::item;
 use super::json::Value;
 use super::link::{address, link_in};
 use super::resp::Resp;
@@ -44,6 +46,28 @@ fn request(v: &Value) -> Option<Resp> {
     Some(Resp::Request { id: r.get("contactRequestId").int()?, name: clean::name(name?) })
 }
 
+fn deleted(v: &Value) -> Resp {
+    let one = |d: &Value| {
+        let gone = d.get("deletedChatItem");
+        let (chat, _) = chat_ref::chat_info(gone.get("chatInfo"))?;
+        let id = gone.at(&["chatItem", "meta", "itemId"]).int()?;
+        Some((chat, id, item(d.at(&["toChatItem", "chatItem"]))))
+    };
+    Resp::Deleted(v.get("chatItemDeletions").items().iter().filter_map(one).collect())
+}
+
+fn group_deleted(v: &Value) -> Option<Resp> {
+    let id = v.at(&["groupInfo", "groupId"]).int()?;
+    let ids = v.get("chatItemIDs").items().iter().filter_map(Value::int).collect();
+    Some(Resp::GroupDeleted(ChatRef::group(id), ids))
+}
+
+fn contact(v: &Value) -> Option<(ChatRef, String)> {
+    let c = v.get("contact");
+    let name = c.at(&["profile", "displayName"]).str().or(c.get("localDisplayName").str());
+    Some((ChatRef::direct(c.get("contactId").int()?), clean::name(name.unwrap_or(""))))
+}
+
 pub fn resp(v: &Value) -> Option<Resp> {
     let kind = v.get("type").str()?;
     Some(match kind {
@@ -59,6 +83,13 @@ pub fn resp(v: &Value) -> Option<Resp> {
         "userContactLinkCreated" => Resp::Address(link_in(v, "connLinkContact", "connReqContact")?),
         "invitation" => Resp::Invitation(link_in(v, "connLinkInvitation", "connReqInvitation")?),
         "sentConfirmation" | "sentInvitation" => Resp::Connecting,
+        "chatItemsDeleted" => deleted(v),
+        "groupChatItemsDeleted" => group_deleted(v)?,
+        "contactDeleted" => Resp::ChatDeleted(contact(v)?.0),
+        "contactDeletedByContact" => {
+            let (chat, name) = contact(v)?;
+            Resp::LeftBy { chat, name }
+        }
         "cmdOk" | "chatCleared" | "acceptingContactRequest" => Resp::Ok,
         "chatCmdError" | "chatError" => Resp::Error(clean::words(&error(v))),
         other => Resp::Other(clean::words(other)),

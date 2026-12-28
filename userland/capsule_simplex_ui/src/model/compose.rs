@@ -46,7 +46,11 @@ impl Model {
             self.outbox.push(cmd);
         } else {
             let Some(chat) = self.selected else { return false };
-            self.outbox.push(Cmd::Send(chat, line));
+            let timer = self.current().and_then(|c| c.timer);
+            self.outbox.push(match timer {
+                Some(s) => Cmd::SendTimed(chat, line, s),
+                None => Cmd::Send(chat, line),
+            });
             self.show_newest();
         }
         self.compose.clear();

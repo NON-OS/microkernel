@@ -42,6 +42,16 @@ pub enum Resp {
     Invitation(String),
     /// `sentConfirmation`, `sentInvitation`: a connection we started is under way.
     Connecting,
+    /// `chatItemsDeleted`: items deleted, here, by the other side or by their
+    /// time; each with the mark left in its place, when one is.
+    Deleted(Vec<(ChatRef, i64, Option<super::item::Item>)>),
+    /// `groupChatItemsDeleted`: items of a group deleted, by their ids.
+    GroupDeleted(ChatRef, Vec<i64>),
+    /// `contactDeleted`: a chat this window asked to delete is gone.
+    ChatDeleted(ChatRef),
+    /// `contactDeletedByContact`: the other side deleted the contact; the
+    /// chat is kept.
+    LeftBy { chat: ChatRef, name: String },
     /// `cmdOk` and the answers that only say a command was taken.
     Ok,
     /// `chatCmdError` or `chatError`, with the error's own type names.

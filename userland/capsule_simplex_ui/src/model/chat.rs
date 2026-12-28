@@ -49,12 +49,26 @@ pub struct Chat {
     pub newer: bool,
     /// The item an older page was asked for before, until it comes.
     pub asked: Option<i64>,
+    /// The disappearing time set with this contact, in seconds (delete.rs).
+    pub timer: Option<u32>,
 }
 
 impl Chat {
     pub fn new(chat: ChatRef, name: String) -> Self {
         let (below, older, newer, asked) = (0, true, false, None);
-        Chat { chat, name, items: Vec::new(), unread: 0, loaded: false, below, older, newer, asked }
+        let timer = None;
+        Chat {
+            chat,
+            name,
+            items: Vec::new(),
+            unread: 0,
+            loaded: false,
+            below,
+            older,
+            newer,
+            asked,
+            timer,
+        }
     }
 
     pub fn last(&self) -> Option<&Item> {
@@ -91,6 +105,15 @@ impl Chat {
             self.newer = true;
             self.below = self.below.saturating_sub(1);
         }
+    }
+
+    /// The item with `id` let go of; the view stays on what it shows.
+    pub fn remove(&mut self, id: i64) {
+        let Some(at) = self.items.iter().position(|i| i.id == id) else { return };
+        if self.below > 0 && at >= self.items.len() - self.below {
+            self.below -= 1;
+        }
+        self.items.remove(at);
     }
 
     pub fn set_status(&mut self, id: i64, status: Status) {

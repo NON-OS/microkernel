@@ -46,6 +46,10 @@ pub struct Model {
     pub route_down: bool,
     /// The box's word for where the chats are held, once it says (home.rs).
     pub home: String,
+    /// The message Up and Down picked in the open chat (delete.rs).
+    pub picked: Option<i64>,
+    /// What Delete asked, waiting for its answer.
+    pub confirm: Option<super::delete::Confirm>,
     /// The person asked for the address and the core has not said it yet.
     pub address_asked: bool,
     /// Contact requests not yet accepted, by id and name.
@@ -73,6 +77,8 @@ impl Model {
             address_asked: false,
             route_down: false,
             home: String::new(),
+            picked: None,
+            confirm: None,
             requests: Vec::new(),
             notice: String::new(),
             outbox: vec![Cmd::Network, Cmd::Chats, Cmd::ShowAddress],

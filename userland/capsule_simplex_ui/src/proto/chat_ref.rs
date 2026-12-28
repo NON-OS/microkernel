@@ -39,6 +39,10 @@ impl ChatRef {
         ChatRef { kind: ChatKind::Direct, id }
     }
 
+    pub fn group(id: i64) -> Self {
+        ChatRef { kind: ChatKind::Group, id }
+    }
+
     /// The reference as a command writes it.
     pub fn text(&self) -> String {
         match self.kind {
@@ -66,7 +70,7 @@ pub fn chat_info(info: &Value) -> Option<(ChatRef, String)> {
         "group" => {
             let g = info.get("groupInfo");
             let id = g.get("groupId").int()?;
-            Some((ChatRef { kind: ChatKind::Group, id }, name_of(g, "groupProfile")))
+            Some((ChatRef::group(id), name_of(g, "groupProfile")))
         }
         _ => None,
     }

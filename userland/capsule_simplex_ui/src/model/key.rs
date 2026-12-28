@@ -29,6 +29,17 @@ impl Model {
             (Key::Backspace, Focus::Name) => _ = self.name.pop(),
             (Key::Char(ch), Focus::Name) => self.insert(ch.encode_utf8(&mut [0u8; 4])),
             (_, Focus::Name | Focus::Named) => return false,
+            /* What Delete asked is answered before anything else. */
+            (Key::Enter, _) if self.confirm.is_some() => self.answer(true, true),
+            (Key::Char('m' | 'M'), _) if self.confirm.is_some() => self.answer(true, false),
+            (Key::Esc, _) if self.confirm.is_some() => self.answer(false, false),
+            (_, _) if self.confirm.is_some() => return false,
+            (Key::Delete, Focus::List) => return self.ask_delete(true),
+            (Key::Delete, Focus::Compose) => return self.ask_delete(false),
+            (Key::Timer, _) => return self.step_timer(),
+            (Key::Up | Key::Down, Focus::Compose) if self.compose.is_empty() => {
+                return self.pick(key == Key::Up);
+            }
             /* A link shown whole is closed before anything else Esc does. */
             (Key::Esc, _) if self.panel.is_some() => self.panel = None,
             (Key::Enter, Focus::Link) => self.connect_link(),
