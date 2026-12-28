@@ -51,7 +51,59 @@ class Pins(unittest.TestCase):
             self.assertIn(pins.File(f"{m}.image", e["image_size"], m, "image", e["name"], mock.ANY, e["chunk"]), files)
             self.assertIn(pins.File(f"{m}.chunks", e["list_size"], m, "chunks", e["name"], mock.ANY, e["chunk"]),
                           files)
-        self.assertEqual(len(files), len(lock) + 2 * len(entries))
+        signed = [f for f in files if f.where == pins.INDEX]
+        self.assertEqual(len(files), len(lock) + 2 * len(entries) + len(signed))
+
+    def test_what_the_committed_signed_index_still_lists_is_wanted_until_it_is_signed_again(self):
+        index = json.loads((ROOT / pins.INDEX).read_text())
+        pinned = {f.name for f in pins.wanted() if f.where != pins.INDEX}
+        listed = {r["package_url"].rsplit("/", 1)[-1] for e in index["entries"] for r in e["releases"]
+                  if r["release_id"].startswith("nonos-image-")}
+        held = {f.name for f in pins.wanted() if f.where == pins.INDEX and f.kind == "chunks"}
+        self.assertEqual(held, listed - pinned, "each chunk list the index names and no entry pins")
+        self.assertEqual(pins.pinned(), [f for f in pins.wanted() if f.where != pins.INDEX])
+
+    def test_a_signed_release_no_entry_pins_gives_its_image_and_chunk_list(self):
+        rel = {"release_id": "nonos-image-office@1-r0", "package_url": "http://m:80/linux/" + "ab" * 32 + ".chunks",
+               "validation": {"note": "an app image of 9 packages, 8388609 bytes, pinned by its chunk list"}}
+        other = dict(rel, release_id="nonos-node@1", package_url="http://m:80/linux/cd.zip")
+        tar = {"release_id": "nonos-simplex-core@v1", "package_url": "http://m:80/linux/" + "ef" * 32 + ".tar",
+               "package_hash": "ef" * 32, "validation": {"note": "upstream's binary, sha256 ab; content of 77 bytes"}}
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / pins.INDEX).parent.mkdir(parents=True)
+            (Path(d) / pins.INDEX).write_text(json.dumps({"entries": [{"releases": [rel, other]}]}))
+            got = pins.signed(Path(d), set())
+            self.assertEqual(got, [
+                pins.File("ab" * 32 + ".image", 8388609, "ab" * 32, "image", "office", pins.INDEX, 4 << 20),
+                pins.File("ab" * 32 + ".chunks", 32 + 3 * 32, "ab" * 32, "chunks", "office", pins.INDEX, 4 << 20)])
+            self.assertEqual(pins.signed(Path(d), {"ab" * 32 + ".chunks"}), [], "an entry pins it already")
+            (Path(d) / pins.INDEX).write_text(json.dumps({"entries": [{"releases": [tar]}]}))
+            self.assertEqual(pins.signed(Path(d), set()),
+                             [pins.File("ef" * 32 + ".tar", 77, "ef" * 32, "content", "simplex-core", pins.INDEX)])
+            self.assertEqual(pins.signed(Path(d), {"ef" * 32 + ".tar"}), [], "the lock pins it already")
+            rel["validation"]["note"] = "an app image"
+            (Path(d) / pins.INDEX).write_text(json.dumps({"entries": [{"releases": [rel]}]}))
+            with self.assertRaises(ValueError):
+                pins.signed(Path(d), set())
+
+    def test_a_file_only_the_signed_index_names_is_kept_not_built_and_never_stray(self):
+        old = pins.File("ab.image", 1, "ab", "image", "libreoffice", pins.INDEX, 4 << 20)
+        self.assertIn("keep the copy the mirror serves now", make.how(old))
+        built = []
+        with mock.patch.object(main, "checked", lambda linux, files: [(old, "missing")]), \
+                mock.patch.object(main, "recipes", dict), \
+                mock.patch.object(make, "image", lambda *a, **k: built.append(a)):
+            main.made(Path("L"), [old], [], Path("C"))
+        self.assertEqual(built, [], "its recipe now makes the release that replaced it")
+        content = pins.File("ef.tar", 1, "ef", "content", "simplex-core", pins.INDEX)
+        with mock.patch.object(main, "checked", lambda linux, files: [(content, "missing")]), \
+                mock.patch.object(main, "recipes", dict), \
+                mock.patch.object(make, "content", lambda *a: built.append(a)):
+            main.made(Path("L"), [content], [], Path("C"))
+        self.assertEqual(built, [], "its recipe now makes the content that replaced it")
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "ab.image").write_bytes(b"x")
+            self.assertEqual(main.stray(Path(d), [old]), [])
 
     def test_each_kind_is_held_to_its_own_pin(self):
         with tempfile.TemporaryDirectory() as d:
@@ -143,6 +195,17 @@ class Recipes(unittest.TestCase):
         self.assertIn("missing; made by tools/nonos-mirror-folder", text)
         self.assertIn("linux/stray.tar: no listing names it", text)
         self.assertIn("0 of 2 files hold their pins", text)
+
+    def test_check_says_to_keep_what_only_the_signed_index_lists(self):
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as said:
+                main.main(["--out", d, "--check", "--only", "libreoffice"])
+            text = said.getvalue()
+        lines = [l for l in text.splitlines() if f"pinned in {pins.INDEX}" in l]
+        self.assertEqual(len(lines), 2, text)
+        for line in lines:
+            self.assertIn("missing; keep the copy the mirror serves now", line)
+            self.assertNotIn("made by", line)
 
 
 if __name__ == "__main__":

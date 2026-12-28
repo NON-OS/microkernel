@@ -25,6 +25,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from . import pins
 from .pins import ROOT
 
 RELEASE = "v3.20"
@@ -89,6 +90,9 @@ def content(f, linux: Path, places: list, recipe, run=subprocess.run) -> None:
 
 def how(f) -> str:
     """The command that makes `f`, for a line that names it missing."""
+    if f.where == pins.INDEX:
+        return (f"keep the copy the mirror serves now: the committed signed index ({pins.INDEX}) still "
+                "lists it, until the seal signs the release that replaced it")
     if f.kind != "content":
         return "tools/nonos-mirror-folder --out DIR, which runs: python3 -m nonos_linux_pack image --package " \
                f"{f.package} " + " ".join(f"'{a}'" if " " in a else a for a in IMAGES.get(f.package, []))

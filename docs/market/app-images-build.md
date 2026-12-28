@@ -19,7 +19,7 @@ The measurement moves when any input moves:
   the device refuses any package that would replace one of those files
   ([install/place/check.rs](../../userland/capsule_linux/src/linux/install/place/check.rs#L52 "member_refused")) and fails the whole install, so the image is
   built without that entry, said by name as `<package>: <path> left out:
-  the NONOS image carries it` ([image_build.py](../../tools/nonos_linux_pack/image_build.py#L68 "print"), [image_carried.py](../../tools/nonos_linux_pack/image_carried.py#L73 "tar")).
+  the NONOS image carries it` ([image_build.py](../../tools/nonos_linux_pack/image_build.py#L68 "print"), [`tools/nonos_linux_pack/image_carried.py:72`](../../tools/nonos_linux_pack/image_carried.py#L72 "tar")).
 
 The build is still reproducible: the same signed indexes, the same tools,
 the same command and the same shipped files give the same bytes on any
@@ -106,7 +106,7 @@ under `linux/`, then seal: the seal signs the new entry and lists it.
 
 `tools/nonos-mirror-folder --out DIR` makes every file the NONOS mirror
 serves in `DIR/linux`, ready to copy: each app image by its command above,
-the same flags as a table ([make.py](../../tools/nonos_mirror_folder/make.py#L34 "IMAGES")), and each
+the same flags as a table ([make.py](../../tools/nonos_mirror_folder/make.py#L35 "IMAGES")), and each
 source content from the cache the seal reads, a folder given with
 `--sources`, or, for SimpleX, the release of upstream. It then holds every file
 to its pin: a content tar by the BLAKE3 the sources lock gives, a chunk list
@@ -114,6 +114,11 @@ by the measurement its entry gives, and an image by the measurement of the
 chunk list its own bytes give ([main.py](../../tools/nonos_mirror_folder/main.py#L29 "checked")).
 Each file that is missing or off its pin is named with the command that
 makes it, and a file no pin names is named so it is left out of the copy.
+An image or a content the committed signed index
+(`nonos-data/market/index.json`) still lists, after a newer entry or lock
+replaced it, is wanted too, held to its pin and the size its signed release
+states, and never made again: it is named to be kept from the copy the
+mirror serves, until the seal signs the release that replaced it ([`tools/nonos_mirror_folder/pins.py:71`](../../tools/nonos_mirror_folder/pins.py#L71 "signed")).
 `--check` makes nothing. The DarkFi contents come from
 `tools/nonos-darkfi-contents` ([DarkFi](../using/darkfi.md)). Copying the
 folder to the mirror is a publish, which the owner does.

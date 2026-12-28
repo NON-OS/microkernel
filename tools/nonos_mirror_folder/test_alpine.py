@@ -130,7 +130,7 @@ class Alpine(unittest.TestCase):
 
     def test_an_image_is_built_with_the_cache_of_its_release(self):
         built = []
-        f = SimpleNamespace(package="gcc", kind="image")
+        f = SimpleNamespace(package="gcc", kind="image", where=pins.IMAGES)
         with mock.patch.object(main, "checked", lambda linux, files: [(f, "missing")]), \
                 mock.patch.object(main, "recipes", dict), \
                 mock.patch.object(make, "image", lambda p, l, c, mirror=None: built.append((p, c))):

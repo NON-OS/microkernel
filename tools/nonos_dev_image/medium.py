@@ -29,7 +29,7 @@ def wanted(root):
     """The image and chunk list File of each listing, from the pins of the tree."""
     sys.path.insert(0, str(Path(root) / "tools"))
     from nonos_mirror_folder import pins
-    return [f for f in pins.wanted(Path(root)) if f.package in LISTINGS and f.kind in ("image", "chunks")]
+    return [f for f in pins.pinned(Path(root)) if f.package in LISTINGS and f.kind in ("image", "chunks")]
 
 
 def problems(root, folder=FOLDER):

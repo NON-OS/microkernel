@@ -55,12 +55,14 @@ def made(linux: Path, files: list, places: list, cache: Path, mirror: str = None
     """Make each file of `files` that does not hold its pin yet."""
     lacking = checked(linux, files)
     by_recipe = recipes()
-    for package in sorted({f.package for f, _ in lacking if f.kind != "content"}):
+    # A file only the signed index still names is kept, never built again:
+    # its recipe now makes the release that replaced it.
+    for package in sorted({f.package for f, _ in lacking if f.kind != "content" and f.where != pins.INDEX}):
         if package in make.IMAGES:
             print(f"mirror-folder: building the image of {package}")
             make.image(package, linux, cache / "alpine" / make.release_of(package), mirror=mirror)
     for f, _ in lacking:
-        if f.kind == "content":
+        if f.kind == "content" and f.where != pins.INDEX:
             make.content(f, linux, places, by_recipe.get(f.package))
 
 
@@ -79,7 +81,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     linux = a.out / "linux"
     linux.mkdir(parents=True, exist_ok=True)
-    files = [f for f in pins.wanted() if not a.only or f.package in a.only]
+    # A replaced file is not made here, so a build of `--only` packages asks for today's alone.
+    files = pins.pinned() if a.only and not a.check else pins.wanted()
+    files = [f for f in files if not a.only or f.package in a.only]
     if not a.check:
         sys.path.insert(0, str(pins.ROOT / "tools"))
         from nonos_linux_sources import cache
@@ -88,7 +92,8 @@ def main(argv=None) -> int:
     bad = checked(linux, files)
     gone = kept_alpine(a, [f.package for f in files if f.kind != "content"]) if a.keep_alpine else []
     for f, why in bad:
-        print(f"mirror-folder: linux/{f.name} ({f.package}, pinned in {f.where}): {why}; made by {make.how(f)}")
+        made_by = make.how(f) if f.where == pins.INDEX else f"made by {make.how(f)}"
+        print(f"mirror-folder: linux/{f.name} ({f.package}, pinned in {f.where}): {why}; {made_by}")
     for name in stray(linux, pins.wanted()):
         print(f"mirror-folder: linux/{name}: no listing names it; leave it out of the copy")
     print(f"mirror-folder: {len(files) - len(bad)} of {len(files)} files hold their pins in {linux}")
