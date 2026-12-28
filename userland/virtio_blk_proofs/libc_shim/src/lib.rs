@@ -45,7 +45,7 @@ pub mod types;
 pub use bringup::{bring_up, EXIT_GAVE_UP};
 pub use broker::present_config;
 pub use broker::{mk_device_claim, mk_device_release, mk_pci_config_read, mk_pci_config_write};
-pub use clock::{advance, break_clock, mk_idle_ms, mk_uptime_ms, now};
+pub use clock::{advance, break_clock, idles, mk_idle_ms, mk_uptime_ms, now, on_idle};
 pub use consts::*;
 pub use debug::{mk_debug, said};
 pub use device::{mk_device_list, present};

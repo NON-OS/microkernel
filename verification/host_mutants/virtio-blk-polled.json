@@ -1,0 +1,79 @@
+[
+ {
+  "name": "polled-waits-on-irq",
+  "file": "userland/capsule_driver_virtio_blk/src/io/slice.rs",
+  "old": "    if irq == POLLED {\n",
+  "new": "    if false {\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/virtio_blk_proofs && cargo test -q --offline"
+  ]
+ },
+ {
+  "name": "polled-sleeps-a-slice",
+  "file": "userland/capsule_driver_virtio_blk/src/constants/timing.rs",
+  "old": "pub const POLL_MS: u64 = 1;",
+  "new": "pub const POLL_MS: u64 = 100;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/virtio_blk_proofs && cargo test -q --offline"
+  ]
+ },
+ {
+  "name": "polled-acked",
+  "file": "userland/capsule_driver_virtio_blk/src/io/rearm.rs",
+  "old": "    if irq_grant != POLLED && mk_irq_ack(irq_grant) < 0 {",
+  "new": "    if mk_irq_ack(irq_grant) < 0 {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/virtio_blk_proofs && cargo test -q --offline"
+  ]
+ },
+ {
+  "name": "polled-seq-read",
+  "file": "userland/capsule_driver_virtio_blk/src/io/read_seq.rs",
+  "old": "    if grant == POLLED {\n        return Ok(0);\n    }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/virtio_blk_proofs && cargo test -q --offline"
+  ]
+ },
+ {
+  "name": "polled-setup-acked",
+  "file": "userland/capsule_driver_virtio_blk/src/setup/legacy.rs",
+  "old": "    if irq.grant != irq::POLLED && mk_irq_ack(irq.grant) < 0 {",
+  "new": "    if mk_irq_ack(irq.grant) < 0 {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/virtio_blk_proofs && cargo test -q --offline"
+  ]
+ },
+ {
+  "name": "polled-modern-acked",
+  "file": "userland/capsule_driver_virtio_blk/src/setup/modern/live.rs",
+  "old": "    if irq.grant != irq::POLLED && mk_irq_ack(irq.grant) < 0 {",
+  "new": "    if mk_irq_ack(irq.grant) < 0 {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/virtio_blk_proofs && cargo test -q --offline"
+  ]
+ },
+ {
+  "name": "polled-unsaid",
+  "file": "userland/capsule_driver_virtio_blk/src/setup/irq.rs",
+  "old": "            step(\"polled\");\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/virtio_blk_proofs && cargo test -q --offline"
+  ]
+ }
+]

@@ -19,9 +19,13 @@
 //! level-triggered line (the source of the rearm and ISR-read workarounds
 //! in `io::rearm`) chosen over a dedicated vector; and a function with no
 //! routed line was never found at all, so MSI-X was never reached for it.
+//! With neither bound, as under an IOMMU that remaps no interrupt and a
+//! line nothing routed, the queue is polled (io/slice.rs): the disk is
+//! still served, a request found within a millisecond of its completion.
 
 use nonos_libc::{slice::into::irq_bind_into, IrqBindOut, MK_IRQ_BIND_MSIX};
 
+use super::step::step;
 use crate::discover::Found;
 
 pub struct Bound {
@@ -31,14 +35,23 @@ pub struct Bound {
     pub msix: bool,
 }
 
-pub fn bind(dev: &Found, claim_epoch: u64) -> Result<Bound, &'static str> {
+/// No interrupt: the grant every wait and ack takes for polled.
+pub const POLLED: u64 = 0;
+
+pub fn bind(dev: &Found, claim_epoch: u64) -> Bound {
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
     if irq_bind_into(dev.device_id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out) >= 0 {
-        return Ok(Bound { grant: out.grant_id, msix: true });
+        return Bound { grant: out.grant_id, msix: true };
     }
-    let line = dev.intx.ok_or("virtio-blk: no MSI-X vector and no routed INTx line")?;
-    if irq_bind_into(dev.device_id, claim_epoch, u32::from(line), 0, 0, &mut out) < 0 {
-        return Err("virtio-blk: irq bind failed");
+    match dev.intx {
+        Some(line)
+            if irq_bind_into(dev.device_id, claim_epoch, u32::from(line), 0, 0, &mut out) >= 0 =>
+        {
+            Bound { grant: out.grant_id, msix: false }
+        }
+        _ => {
+            step("polled");
+            Bound { grant: POLLED, msix: false }
+        }
     }
-    Ok(Bound { grant: out.grant_id, msix: false })
 }

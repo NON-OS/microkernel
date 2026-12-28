@@ -65,6 +65,8 @@ mod parse_read_tests;
 #[cfg(test)]
 mod parse_write_tests;
 #[cfg(test)]
+mod polled_tests;
+#[cfg(test)]
 mod recover_tests;
 #[cfg(test)]
 mod regs_tests;

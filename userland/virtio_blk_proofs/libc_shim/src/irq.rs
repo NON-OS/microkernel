@@ -29,7 +29,13 @@ use crate::types::irq::IrqPollOut;
 /// The wait slept out its whole timeout with the sequence unmoved.
 pub const MK_IRQ_WAIT_TIMED_OUT: i64 = 1;
 
-pub fn mk_irq_wait(_grant: u64, last_seq: u64, timeout_ms: u64, out_seq: *mut u64) -> i64 {
+/// No grant is refused, as the kernel refuses a grant it never issued.
+const NO_GRANT: i64 = -22;
+
+pub fn mk_irq_wait(grant: u64, last_seq: u64, timeout_ms: u64, out_seq: *mut u64) -> i64 {
+    if grant == 0 {
+        return NO_GRANT;
+    }
     WAITS.with(|w| w.set(w.get() + 1));
     let wake = answer(timeout_ms);
     advance(wake.after_ms.min(timeout_ms));
@@ -47,13 +53,19 @@ pub fn mk_irq_wait(_grant: u64, last_seq: u64, timeout_ms: u64, out_seq: *mut u6
     }
 }
 
-pub fn mk_irq_poll(_grant: u64, out: *mut IrqPollOut) -> i64 {
+pub fn mk_irq_poll(grant: u64, out: *mut IrqPollOut) -> i64 {
+    if grant == 0 {
+        return NO_GRANT;
+    }
     // SAFETY: the driver passes the address of one of its own records.
     unsafe { (*out).seq = SEQ.with(Cell::get) };
     0
 }
 
-pub fn mk_irq_ack(_grant: u64) -> i64 {
+pub fn mk_irq_ack(grant: u64) -> i64 {
+    if grant == 0 {
+        return NO_GRANT;
+    }
     ACKS.with(|a| a.set(a.get() + 1));
     0
 }

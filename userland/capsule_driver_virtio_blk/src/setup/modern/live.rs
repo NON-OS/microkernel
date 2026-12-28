@@ -43,7 +43,7 @@ pub(super) fn live(dev: Found, epoch: u64, window: &Window) -> Result<Driver, &'
     let isr = window.isr.ok_or(VirtioError::NoIsrCfg.message())?.region;
     let device = window.device.ok_or(VirtioError::NoDeviceCfg.message())?.region;
     step("irq-bind");
-    let irq = irq::bind(&dev, epoch)?;
+    let irq = irq::bind(&dev, epoch);
     step("negotiate");
     start_until(&common, expired_after(RESET_MS)).map_err(VirtioError::message)?;
     let cache = accept(&common, VIRTIO_BLK_F_FLUSH).map_err(VirtioError::message)?
@@ -60,7 +60,7 @@ pub(super) fn live(dev: Found, epoch: u64, window: &Window) -> Result<Driver, &'
         return Err("virtio-blk: zero capacity");
     }
     driver_ok(&common);
-    if mk_irq_ack(irq.grant) < 0 {
+    if irq.grant != irq::POLLED && mk_irq_ack(irq.grant) < 0 {
         return Err("virtio-blk: irq ack failed");
     }
     step("ready");

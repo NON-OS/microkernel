@@ -26,4 +26,5 @@ mod registers;
 mod sequence;
 mod step;
 pub use driver::Driver;
+pub use irq::POLLED;
 pub use sequence::run;
