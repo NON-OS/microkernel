@@ -74,16 +74,26 @@ pub(super) fn tool_job(state: &mut State, args: &[&[u8]]) -> Verdict {
 /*
  * A word of a language (language.rs): its listing installed, the program runs
  * in the Linux personality as `linux` would run it; not installed, the
- * market's install of it starts, from the install medium first, and the
- * word is typed again once it is in.
+ * market's install of it starts, from the install medium first, and the line
+ * as typed waits for it (event/language_wait.rs), when the install started.
  */
 fn language_job(state: &mut State, args: &[&[u8]], listing: &[u8], program: &[u8]) -> Verdict {
     use nonos_market_proto::Stage;
-    if Stage::of(nonos_libc::mk_app_install_status(listing)) != Stage::Installed {
+    let stage = || Stage::of(nonos_libc::mk_app_install_status(listing));
+    if stage() != Stage::Installed {
         let mut out = Output::new(&mut state.scrollback);
         out.writeln(&language::installing(args[0], listing));
         market::run(&mut out, &[b"market", b"install", listing]);
         state.last_status = 1;
+        if stage().pending() {
+            let typed = state.history.count().checked_sub(1).map(|n| state.history.get(n));
+            state.waiting = typed.map(|line| language::Waiting {
+                word: args[0].to_vec(),
+                listing: listing.to_vec(),
+                line: line.to_vec(),
+                due: nonos_libc::mk_time_millis() + 1000,
+            });
+        }
         return Verdict::Handled;
     }
     let argv = language::argv(program, &args[1..]);

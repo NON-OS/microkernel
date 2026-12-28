@@ -52,6 +52,7 @@ pub fn interrupt(state: &mut State) -> EventOutcome {
     }
     state.scrollback.push_line(b"^C");
     super::paste_lines::stop(state);
+    super::language_wait::stop(state);
     state.scrollback.jump_bottom();
     EventOutcome::Repaint
 }

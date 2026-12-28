@@ -44,6 +44,8 @@ impl Terminal {
         let other = self.pump_beside() || other;
         // A pasted line runs once the one before it gave the prompt back.
         let other = crate::event::paste_tick(self.cur()) || other;
+        // A line a language word typed runs once its install is in.
+        let other = crate::event::language_tick(self.cur()) || other;
         let row = row && !other && self.frame_key() == before;
         self.uptime_only = row;
         self.whole_owed |= (sampled || other) && !row;

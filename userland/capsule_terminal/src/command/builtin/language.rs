@@ -9,8 +9,10 @@
 //! python3. A word whose listing is installed runs as `linux PROGRAM ARGS`;
 //! one whose listing is not starts the market's install of it, which takes
 //! the image from this machine's install medium first, says so in a line,
-//! and asks the word to be typed again once the install says installed.
-//! Pure: the job that runs a word is in jobs/classify_tool.rs.
+//! and runs the typed line by itself once the install says installed, if
+//! the prompt is still empty; else it says the word is ready. Ctrl+C stops
+//! the wait. Pure: the job that runs a word is in jobs/classify_tool.rs,
+//! the wait in event/language_wait.rs.
 
 /// (typed word, listing, program the personality runs).
 pub const WORDS: &[(&[u8], &[u8], &[u8])] = &[
@@ -51,7 +53,59 @@ pub fn installing(word: &[u8], listing: &[u8]) -> alloc::vec::Vec<u8> {
     out.extend_from_slice(listing);
     out.extend_from_slice(
         b" from this machine's install medium; on a live start what it unpacks stays in memory \
-          until power off. Type it again once it says installed",
+          until power off. The line runs once it is installed; Ctrl+C stops the wait",
     );
     out
+}
+
+/// A typed line waiting on the install of its word's listing.
+pub struct Waiting {
+    pub word: alloc::vec::Vec<u8>,
+    pub listing: alloc::vec::Vec<u8>,
+    pub line: alloc::vec::Vec<u8>,
+    /// When the install is asked about next: once a second, as the market's
+    /// own follow asks.
+    pub due: i64,
+}
+
+/// What a waiting line does at a tick.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Next {
+    /// The install goes on, or the prompt is busy with a program or a paste.
+    Wait,
+    /// Installed, and the prompt is empty: the line runs as if typed.
+    Run,
+    /// Installed, with something typed at the prompt: the word is ready.
+    Ready,
+    /// The install ended without it: the line does not run.
+    Gone,
+}
+
+/// The next step of a waiting line: `installed` and `pending` the
+/// install's stage, `busy` a program or a paste holding the prompt, and
+/// `typing` a line being typed there.
+pub fn next(installed: bool, pending: bool, busy: bool, typing: bool) -> Next {
+    match (installed, pending) {
+        (true, _) if busy => Next::Wait,
+        (true, _) if typing => Next::Ready,
+        (true, _) => Next::Run,
+        (false, true) => Next::Wait,
+        (false, false) => Next::Gone,
+    }
+}
+
+/// What is said of a waiting line that does not run, by its `next`; None
+/// for one that waits or runs.
+pub fn said(w: &Waiting, next: Next) -> Option<alloc::vec::Vec<u8>> {
+    let tail: &[u8] = match next {
+        Next::Ready => b" is installed; the line waits in history: Up and Enter run it",
+        Next::Gone => b" did not install, so the line did not run",
+        Next::Wait | Next::Run => return None,
+    };
+    Some([&w.word[..], b": ", &w.listing[..], tail].concat())
+}
+
+/// What Ctrl+C says as it drops a waiting line.
+pub fn dropped(w: &Waiting) -> alloc::vec::Vec<u8> {
+    [&w.word[..], b": the line will not run; the install of ", &w.listing[..], b" goes on"].concat()
 }

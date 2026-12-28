@@ -32,6 +32,7 @@ mod find_seek;
 mod interrupt;
 mod key_first;
 pub(crate) mod keymap;
+pub mod language_wait;
 mod on_ctrl;
 mod on_down;
 mod on_enter;
@@ -55,6 +56,7 @@ mod theme_keys;
 mod word_candidates;
 
 pub use fg_input::send as send_to_program;
+pub use language_wait::tick as language_tick;
 pub use on_enter::on_enter;
 pub use on_event::on_event;
 pub use paste_lines::tick as paste_tick;
