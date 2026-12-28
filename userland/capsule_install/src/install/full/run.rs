@@ -27,7 +27,7 @@
 
 use alloc::vec;
 use nonos_app_skeleton::clients::compositor::scene_remove;
-use nonos_app_skeleton::EventOutcome;
+use nonos_app_skeleton::{EventOutcome, InputKind, KEY_ENTER};
 use nonos_libc::{ipc_recv_from, mk_exit, mk_time_millis};
 
 use super::draw::{busy, draw, next};
@@ -38,6 +38,7 @@ use super::start::start;
 use super::wait::{ask_grab, wait_ms, Due};
 use crate::install::event::on_event;
 use crate::install::job::tick;
+use crate::install::said::{enter_did_nothing, keyboard, lines, say, Said};
 use crate::install::state::State;
 use crate::install::survey::{poll, watching};
 
@@ -49,12 +50,16 @@ pub fn run() -> ! {
     let (mut rid, mut held, mut drawn, mut asked) = (4u32, false, 0i64, 0i64);
     let _ = subscribe_keys(s.router, next(&mut rid));
     open(&mut state, |st| draw(st, &mut s, &mut rid));
+    let mut said = Said::default();
+    say(&lines(&state, &mut said));
     let mut rx = vec![0u8; DELIVERY_LEN.max(64)];
     loop {
         let now = mk_time_millis();
         if ask_grab(held, now, asked) {
             asked = now;
+            let was = held;
             held = grab_keyboard(s.router, next(&mut rid));
+            say(keyboard(was, held).as_slice());
         }
         let wait = wait_ms(Due {
             busy: busy(&state),
@@ -66,12 +71,17 @@ pub fn run() -> ! {
         let n = ipc_recv_from(0, &mut rx[..], wait, &mut sender, None);
         let key = if n > 0 { parse(&rx[..n as usize]) } else { None };
         let outcome = key.map_or(EventOutcome::Idle, |e| on_event(&mut state, e));
+        let enter = key.is_some_and(|e| e.kind == InputKind::KeyDown && e.code == KEY_ENTER);
+        if enter && outcome == EventOutcome::Idle {
+            say(&[enter_did_nothing(&state)]);
+        }
         if outcome == EventOutcome::Close {
             let _ = scene_remove(s.compositor, next(&mut rid), 0);
             mk_exit(0);
         }
         let art = !busy(&state) && s.read_art();
         let stepped = tick(&mut state) | poll(&mut state) | art | s.commits.owed();
+        say(&lines(&state, &mut said));
         let now = mk_time_millis();
         let due = !busy(&state) || now.wrapping_sub(drawn) >= BUSY_FRAME_MS;
         if outcome == EventOutcome::Repaint || (stepped && due) {

@@ -17,22 +17,31 @@
 //! The app the runner drives: events to the router, ticks to the job,
 //! frames to the painter.
 
-use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, PaintBuffer};
+use nonos_app_skeleton::{
+    App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer, KEY_ENTER,
+};
 
 use super::event::on_event;
 use super::job::tick;
 use super::manifest::manifest;
+use super::said::{enter_did_nothing, lines, say, Said};
 use super::state::{Screen, State};
 use super::survey::poll;
 use super::ui::paint;
 
 pub struct Install {
     state: State,
+    said: Said,
 }
 
 impl Install {
     pub fn new() -> Self {
-        Install { state: State::new() }
+        Install { state: State::new(), said: Said::default() }
+    }
+
+    /// What changed, on serial (said.rs).
+    fn say(&mut self) {
+        say(&lines(&self.state, &mut self.said));
     }
 }
 
@@ -42,13 +51,20 @@ impl App for Install {
     }
 
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
-        on_event(&mut self.state, event)
+        let outcome = on_event(&mut self.state, event);
+        let enter = event.kind == InputKind::KeyDown && event.code == KEY_ENTER;
+        if enter && outcome == EventOutcome::Idle {
+            say(&[enter_did_nothing(&self.state)]);
+        }
+        self.say();
+        outcome
     }
 
     /// The boot, its image and the disk it runs from, read once the first
     /// frame is up (State::read_boot).
     fn after_first_frame(&mut self) -> bool {
         self.state.read_boot();
+        self.say();
         true
     }
 
@@ -59,7 +75,9 @@ impl App for Install {
     /// A step of the write, or a look at the disks while the list waits
     /// for one.
     fn on_tick(&mut self) -> bool {
-        tick(&mut self.state) | poll(&mut self.state)
+        let stepped = tick(&mut self.state) | poll(&mut self.state);
+        self.say();
+        stepped
     }
 
     /// While a disk is being written or read back the loop runs as fast as
