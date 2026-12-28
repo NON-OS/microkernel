@@ -127,8 +127,10 @@ def final(record, boot):
 
 def judged(rec, row, serial):
     """A record that passed its steps, held to what the row must have
-    printed in its own span of the serial log."""
-    ok, why = verdict(row.judge, since(serial, rec["serial"]["from"], rec["serial"]["to"]))
+    printed in its own span of the serial log, and each boot:TEXT in the
+    log of the boot up to the end of the row."""
+    upto = rec["serial"]["to"]
+    ok, why = verdict(row.judge, since(serial, rec["serial"]["from"], upto), since(serial, 0, upto))
     if ok:
         return dict(rec, judged=True, **({"note": why} if why else {}))
     return dict(rec, judged=True, status="fail", reason=f"its tests did not pass: {why}",

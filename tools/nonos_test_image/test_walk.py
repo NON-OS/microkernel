@@ -291,6 +291,20 @@ class Judged(Walk):
         self.assertIn("its tests did not pass: 'did type:a' was not printed", recs["b"]["reason"])
         self.assertEqual(recs["b"]["failed_step"]["step"], "pass: line:did type:a")
 
+    def test_a_boot_line_is_read_from_the_whole_boot_up_to_the_row_end(self):
+        early = f"boot:did {PRE[0]}"
+        a = Row("a", "a.steps", (), PRE, ("type:a",), judge=("line:did type:a", "boot:did type:b"))
+        b = Row("b", "b.steps", (), PRE, ("type:b",), judge=("line:did type:b", early))
+        c = Row("c", "c.steps", (), PRE, ("type:c",), judge=("line:did type:c", "boot:never said"))
+        recs = self.run_walk(plan([a, b, c]), Machine(self.out))
+        self.assertEqual(recs["b"]["status"], "pass", "a line the machine said before the row is of the boot")
+        self.assertEqual(recs["a"]["status"], "fail", "a line said after the row is not")
+        self.assertIn("'did type:b' was not printed by the boot", recs["a"]["reason"])
+        self.assertEqual(recs["c"]["status"], "fail", "a line the boot never said fails the row")
+        self.assertIn("'never said' was not printed by the boot", recs["c"]["reason"])
+        self.assertEqual(self.run_walk(plan([Row("d", "d.steps", (), PRE, ("type:d",), judge=(early.replace("boot:", "line:"),))]),
+                                       Machine(self.out))["d"]["status"], "fail", "line: still reads the span alone")
+
     def test_a_row_judged_failed_fails_the_walk(self):
         recs = self.run_walk(plan(rows("a")), Machine(self.out))
         self.assertEqual(summary(list(recs.values())), ({"pass": 1}, True))

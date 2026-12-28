@@ -59,7 +59,7 @@ def image_features(rows):
 def heard(row):
     """Every audio line a row waits for or must print."""
     waits = [s.partition(":")[2] for s in row.prelude + row.body if s.split(":", 1)[0] in ("until", "then", "logged", "after")]
-    musts = [j.partition(":")[2] for j in row.judge if j.split(":", 1)[0] in ("line", "regex")]
+    musts = [j.partition(":")[2] for j in row.judge if j.split(":", 1)[0] in ("line", "boot", "regex")]
     return [w for w in waits + musts if w.startswith("[AUDIO]") or w.startswith("\\[AUDIO\\]")]
 
 
@@ -95,7 +95,14 @@ class RowSound(unittest.TestCase):
         row = next(r for r in self.rows if r.id == "usb-kbd-unplug")
         steps = [s for s in row.prelude + row.body if s.startswith("logged:") and USB in s]
         self.assertTrue(steps, "the steps read the USB output from the log, wherever it came")
-        self.assertIn(f"line:{USB}", row.judge)
+        self.assertIn(f"boot:{USB}", row.judge)
+
+    def test_the_usb_output_is_judged_from_the_boot_it_is_said_in(self):
+        # Said once as the machine starts, before a row on a shared boot
+        # begins: a row reading it from its own span alone fails on it.
+        judging = [r.id for r in self.rows if any(USB in j for j in r.judge)]
+        self.assertIn("volume-key-no-sound", judging)
+        self.assertEqual([r.id for r in self.rows if f"line:{USB}" in r.judge], [])
 
     def test_no_steps_file_waits_for_no_output_device(self):
         """A row or a steps file left out of the walk alike: every machine

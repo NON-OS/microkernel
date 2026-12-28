@@ -25,6 +25,10 @@ they pass, and every condition of the list must hold:
                  gives adding up to T; with `known K` (libc-test), the
                  XFAIL cases exactly the cases of its printed known list
     line:TEXT    TEXT was printed
+    boot:TEXT    TEXT was printed by the boot the row ran on, from its first
+                 line up to the end of the row: for a line a service says
+                 once as the machine starts, which a row sharing a boot
+                 comes after (the logged:TEXT step of the row reads the same)
     regex:RE     RE matches what was printed
     none:TEXT    TEXT was not printed
     most:N:TEXT  TEXT was printed at most N times (N a whole number, 1 or
@@ -48,7 +52,7 @@ from nonos_libc_compare import parse
 
 ROOT = Path(__file__).resolve().parents[2]
 SUMMARY = re.compile(r"SUMMARY total (\d+)((?: [a-z]+ \d+)*)")
-KINDS = ("summary", "line", "regex", "none", "most", "expected")
+KINDS = ("summary", "line", "boot", "regex", "none", "most", "expected")
 FAILING = ("fail", "crash", "timeout", "unfinished")
 
 
@@ -62,7 +66,7 @@ def check(cond):
     if kind == "summary" and not colon:
         return
     if kind not in KINDS[1:] or not colon or not arg:
-        raise JudgeError(f"{cond!r} is not summary, line:TEXT, regex:RE, none:TEXT, most:N:TEXT or expected:FILE")
+        raise JudgeError(f"{cond!r} is not summary, line:TEXT, boot:TEXT, regex:RE, none:TEXT, most:N:TEXT or expected:FILE")
     if kind == "most":
         most(cond)
     if kind == "expected":
@@ -163,9 +167,10 @@ def against(path, text):
     return None, sorted(n for n, k in ref.items() if k in FAILING and run[n] == "pass")
 
 
-def verdict(conds, text):
-    """(True, note) when every condition holds of `text`, the note naming any
-    case a reference fails that passed; else (False, why)."""
+def verdict(conds, text, boot=""):
+    """(True, note) when every condition holds of `text`, the span of the row,
+    and each boot:TEXT of `boot`, the log of the boot up to the row end; the
+    note names any case a reference fails that passed; else (False, why)."""
     if not conds:
         return False, "nothing says what this row prints when it passes"
     notes = []
@@ -178,6 +183,8 @@ def verdict(conds, text):
             why = summary(text)
         elif kind == "line":
             why = None if arg in text else f"{arg!r} was not printed"
+        elif kind == "boot":
+            why = None if arg in boot else f"{arg!r} was not printed by the boot"
         elif kind == "regex":
             why = None if re.search(arg, text) else f"nothing printed matches {arg!r}"
         elif kind == "none":

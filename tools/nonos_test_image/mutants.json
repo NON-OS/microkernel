@@ -248,8 +248,20 @@
  {
   "name": "judged-whole-log",
   "file": "tools/nonos_test_image/walk.py",
-  "old": "since(serial, rec[\"serial\"][\"from\"], rec[\"serial\"][\"to\"])",
+  "old": "since(serial, rec[\"serial\"][\"from\"], upto)",
   "new": "since(serial, 0)"
+ },
+ {
+  "name": "judged-boot-past-row",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "since(serial, 0, upto))",
+  "new": "since(serial, 0))"
+ },
+ {
+  "name": "judged-boot-as-span",
+  "file": "tools/nonos_test_image/walk.py",
+  "old": "since(serial, 0, upto))",
+  "new": "since(serial, rec[\"serial\"][\"from\"], upto))"
  },
  {
   "name": "judged-ok-needless",
@@ -310,6 +322,18 @@
   "file": "tools/nonos_test_image/judge.py",
   "old": "            why = None if arg in text else f\"{arg!r} was not printed\"",
   "new": "            why = None"
+ },
+ {
+  "name": "boot-unchecked",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "            why = None if arg in boot else f\"{arg!r} was not printed by the boot\"",
+  "new": "            why = None"
+ },
+ {
+  "name": "boot-read-in-span",
+  "file": "tools/nonos_test_image/judge.py",
+  "old": "            why = None if arg in boot else",
+  "new": "            why = None if arg in text else"
  },
  {
   "name": "none-unchecked",
