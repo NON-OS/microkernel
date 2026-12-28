@@ -47,13 +47,16 @@ class Mutants(unittest.TestCase):
             tree = Path(d)
             shutil.copytree(HERE, tree / "tools/nonos_need", ignore=shutil.ignore_patterns("__pycache__"))
             # gather() asks the disassembler of make inspect whether llvm-objdump
-            # is there, and the Qwen tier which files the stick still wants.
-            for name in ("nonos_inspect", "nonos_qwen_tier"):
+            # is there, the Qwen tier which files the stick still wants, and
+            # the stick of make full what its language images take.
+            for name in ("nonos_inspect", "nonos_qwen_tier", "nonos_dev_image", "nonos_mirror_folder"):
                 shutil.copytree(ROOT / "tools" / name, tree / "tools" / name,
                                 ignore=shutil.ignore_patterns("__pycache__"))
             shutil.copyfile(ROOT / "tools/nonos-need", tree / "tools/nonos-need")
             # Where the pins of the Qwen tier are read, never mutated.
             (tree / "userland").symlink_to(ROOT / "userland", target_is_directory=True)
+            # Where the pins of the language images are read, never mutated.
+            (tree / "nonos-data").symlink_to(ROOT / "nonos-data", target_is_directory=True)
             self.assertEqual(suite(tree), 0, "the unmutated copy fails")
             stale, survivors = [], []
             for m in MUTANTS:

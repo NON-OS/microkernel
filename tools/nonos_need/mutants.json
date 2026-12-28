@@ -80,7 +80,7 @@
  {
   "name": "every-build-is-the-first",
   "file": "tools/nonos_need/__init__.py",
-  "old": "    if f.built:",
+  "old": "    if again:",
   "new": "    if False:"
  },
  {
@@ -262,5 +262,17 @@
   "file": "tools/nonos_need/__init__.py",
   "old": "    if target == \"inspect\" and not f.objdump:",
   "new": "    if False:"
+ },
+ {
+  "name": "full-without-languages",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "        want += -(-f.languages_mb // 1000)\n",
+  "new": "        pass\n"
+ },
+ {
+  "name": "any-image-makes-a-twin-small",
+  "file": "tools/nonos_need/__init__.py",
+  "old": "    again = {\"full\": f.full_image, \"test-image\": f.test_image}.get(target, f.built)\n",
+  "new": "    again = f.built\n"
  }
 ]

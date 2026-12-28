@@ -24,19 +24,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Measured on a build host of 4 cores, each image built from Alpine v3.25
-# fetched over the network, its own build reproducing its pin: the minutes
-# it takes, and the MB on disk while it is made (the image and the Alpine
-# packages it is built from, kept in the folder's cache; for Rust also the
-# ripgrep source it ships). All six: about 36 min and 1.2 GB.
-COST = {
-    "gcc": (4, 156),
-    "python3": (1, 42),
-    "nodejs": (1, 60),
-    "go": (14, 206),
-    "rust": (9, 455),
-    "clang23": (7, 304),
-}
+from nonos_dev_image import medium
+
+# What making each image costs, measured on a build host of 4 cores
+# (nonos_dev_image/medium.py), so the doctor stage and the disk the doctor
+# asks for (nonos_need) read the same figures.
+COST = medium.MAKING
 
 
 def lacking(root):

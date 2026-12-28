@@ -58,6 +58,7 @@ class Facts:
     selinux: bool = False           # SELinux refuses, not only reports
     windows_files: bool = False     # the checkout is on a Windows drive, seen from WSL2
     space_in_path: bool = False
+    languages_mb: int = 0           # what the language images of make full take (nonos_dev_image/medium.py)
     objdump: bool = True            # the llvm-objdump of the pinned toolchain runs
     toolchain: str = ""             # the toolchain rust-toolchain.toml pins
     # The files of the Qwen tier the seal lays on the stick and does not
@@ -158,6 +159,16 @@ def stick_wanting(root, deep):
     return tuple(stick.wanting(root, deep=deep))
 
 
+def languages_mb(root):
+    """The MB the language images of make full take here, or 0 where the tree
+    pins none (nonos_dev_image/medium.py room_mb)."""
+    try:
+        from nonos_dev_image import medium
+        return medium.room_mb(root)
+    except (OSError, ValueError, KeyError, ImportError):
+        return 0
+
+
 def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix", deep=False):
     """The facts of this machine and the checkout at `root`; `nix` is the
     command make runs for nix (NIX). `deep` reads the files of the stick tier
@@ -196,4 +207,5 @@ def gather(root, config_path, kvm_dev="/dev/kvm", nix="nix", deep=False):
         objdump=has_objdump,
         toolchain=toolchain,
         stick_wanting=stick_wanting(root, deep),
+        languages_mb=languages_mb(root),
     )
