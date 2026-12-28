@@ -1,9 +1,10 @@
 # The launcher's apps that no other row opens, each opened by name at the
-# Terminal console, then killed and seen closed, on the one test image (make
-# test-image), driven with tools/nonos-drive. The walk to the console is the
-# prelude every row shares (userland/nonos_musl/test/libc-test.steps). Each
+# Terminal console, then ended in Process Manager and seen closed, on the
+# one test image (make test-image), driven with tools/nonos-drive. The
+# walk to the console is the prelude every row shares
+# (userland/nonos_musl/test/libc-test.steps). Each
 # name leaves `[TERM-OPEN] <label> opened` (capsule_terminal/src/command/
-# builtin/nox/open_name.rs), and each kill `[WIN-CLOSE] <label> closed`
+# builtin/nox/open_name.rs), and each end `[WIN-CLOSE] <label> closed`
 # (capsule_desktop_shell/src/server/close_line.rs), the label the launcher
 # gives the app. `about` opens Proofs.
 #
@@ -66,53 +67,81 @@ key:ret
 until:[TERM-OPEN] Proofs opened:60
 wait:10
 shot:about
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/about
+key:ret
+type:kk
+until:[WIN-CLOSE] Proofs closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill about
-key:ret
-until:[WIN-CLOSE] Proofs closed:60
-wait:3
 type:marketplace
 key:ret
 until:[TERM-OPEN] Marketplace opened:60
 wait:10
 shot:app_store
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/store
+key:ret
+type:kk
+until:[WIN-CLOSE] Marketplace closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill store
-key:ret
-until:[WIN-CLOSE] Marketplace closed:60
-wait:3
 type:wallet
 key:ret
 until:[TERM-OPEN] Wallet opened:60
 wait:10
 shot:wallet_nonos
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/nonos_wallet
+key:ret
+type:kk
+until:[WIN-CLOSE] Wallet closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill nonos_wallet
-key:ret
-until:[WIN-CLOSE] Wallet closed:60
-wait:3
 type:music
 key:ret
 until:[TERM-OPEN] Music opened:60
 wait:10
 shot:audio_player
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/audio_player
+key:ret
+type:kk
+until:[WIN-CLOSE] Music closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill audio_player
-key:ret
-until:[WIN-CLOSE] Music closed:60
-wait:3
 type:simplex
 key:ret
 until:[TERM-OPEN] SimpleX opened:60
 wait:10
 shot:simplex_ui
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill simplex_ui
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/simplex_ui
 key:ret
+type:kk
 until:[WIN-CLOSE] SimpleX closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
 wait:3

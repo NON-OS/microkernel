@@ -191,6 +191,28 @@ class StepsFiles(unittest.TestCase):
                     self.assertGreaterEqual(int(s.rsplit(":", 1)[1]), 120, s)
         self.assertGreater(walked, 40)
 
+    def test_an_app_the_desktop_opened_is_ended_in_process_manager(self):
+        """The desktop starts the apps a name typed at the Terminal opens, and
+        the Terminal ends only what it started (capsule_terminal/src/command/
+        builtin/nox/kill_target_refused.rs): a row ends such an app as a
+        person can, in Process Manager, found by name, Enter, then k twice."""
+        ended = 0
+        for path in steps_files():
+            ss = steps(path)
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                for s in ss:
+                    _, _, name = s.partition("type:kill ")
+                    self.assertFalse(s.startswith("type:kill ") and not name.isdigit(), s)
+                for i, s in enumerate(ss):
+                    if s != "key:ctrl+alt+esc" or not ss[i + 3:i + 4][0].startswith("type:/"):
+                        continue
+                    ended += 1
+                    self.assertTrue(ss[i + 1].startswith("then:Processes: window open at:"), ss[i + 1])
+                    self.assertEqual(ss[i + 4:i + 6], ["key:ret", "type:kk"], ss[i:i + 7])
+                    self.assertTrue(ss[i + 6].startswith("until:[WIN-CLOSE] "), ss[i + 6])
+                    self.assertEqual(ss[i + 7], "key:esc", "Process Manager closed after")
+        self.assertGreater(ended, 10)
+
     def test_a_resumed_suite_waits_for_its_verdict(self):
         """A drive that types `NAME resume` ends waiting for the SUMMARY line,
         so a suite the Terminal never started fails the drive."""

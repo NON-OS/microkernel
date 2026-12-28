@@ -10,8 +10,8 @@
 # steps of 25 by 12 or 13 pixels, shot halfway,
 # then presses its maximize control, and the shell says `[WIN-FULL]
 # Calculator full screen on`; the control again, in the full-screen title
-# bar, and `[WIN-FULL] Calculator full screen off`. Ctrl+Alt+T and `kill
-# calculator` close it: `[WIN-CLOSE] Calculator closed`.
+# bar, and `[WIN-FULL] Calculator full screen off`. Process Manager
+# ends it: `[WIN-CLOSE] Calculator closed`.
 #
 # The pointer places are those of the cascade (capsule_wm window_open
 # cascade.rs) for Calculator, 880x596 at scale 1.25 on 1920x1080, opened
@@ -105,9 +105,13 @@ click
 until:[WIN-FULL] Calculator full screen off:20
 wait:5
 shot:full-screen-off
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill calculator
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/calculator
 key:ret
+type:kk
 until:[WIN-CLOSE] Calculator closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
 shot:closed

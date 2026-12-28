@@ -7,7 +7,7 @@
 # the within step fails the row when the second line comes more than two
 # seconds after the first, as the drive's clock reads the serial log
 # (tools/nonos_drive/step.py, within), so a slow app fails as a slow app.
-# The bound is for a machine with KVM. Each app is closed from the Terminal
+# The bound is for a machine with KVM. Each app is ended in Process Manager
 # before the next, so the rows after it in the boot meet no window of it.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
@@ -63,24 +63,40 @@ then:[WORLD] stepped: the shell in front:60
 type:files
 key:ret
 within:[APP] File Manager: asked to open|[APP] File Manager: window open at:2
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/file_manager
+key:ret
+type:kk
+until:[WIN-CLOSE] Files closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill file_manager
-key:ret
-until:[WIN-CLOSE] Files closed:60
 type:editor
 key:ret
 within:[APP] Text Editor: asked to open|[APP] Text Editor: window open at:2
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/text_editor
+key:ret
+type:kk
+until:[WIN-CLOSE] Editor closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill text_editor
-key:ret
-until:[WIN-CLOSE] Editor closed:60
 type:calculator
 key:ret
 within:[APP] Calculator: asked to open|[APP] Calculator: window open at:2
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill calculator
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/calculator
 key:ret
+type:kk
 until:[WIN-CLOSE] Calculator closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
