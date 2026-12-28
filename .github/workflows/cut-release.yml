@@ -64,7 +64,8 @@ jobs:
       # Every page of the check runs, and a run not yet finished is not
       # green: one page held at most 30, and a queued or running check
       # passed as if it had succeeded (NKA-2026-019). The jobs of this run
-      # are left out, as they are running by definition.
+      # are left out, as they are running by definition, and a commit no
+      # check ran on is not green either.
       - name: Require the ref's ci to be green
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,10 +74,12 @@ jobs:
           sha="$(git rev-parse HEAD)"
           own="/actions/runs/${GITHUB_RUN_ID}/"
           bad=""
+          seen=0
           page=1
           while :; do
             json="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/check-runs?per_page=100&page=${page}")"
             count="$(jq '.check_runs | length' <<<"${json}")"
+            seen=$((seen + $(jq --arg own "${own}" '[.check_runs[] | select((.details_url // "") | contains($own) | not)] | length' <<<"${json}")))
             bad+="$(jq -r --arg own "${own}" '.check_runs[]
               | select((.details_url // "") | contains($own) | not)
               | select(.status != "completed" or (.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral"))
@@ -84,6 +87,10 @@ jobs:
             [ "${count}" -lt 100 ] && break
             page=$((page + 1))
           done
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error::no check ran on ${sha}; refusing to tag"
+            exit 1
+          fi
           if [ -n "${bad}" ]; then
             printf '%b' "${bad}"
             echo "::error::checks on ${sha} are not all finished and green; refusing to tag"
