@@ -25,6 +25,11 @@ use nonos_toolkit::font::ttf::{band, line_extra};
 
 pub const WIN_W: u32 = 1000;
 pub const WIN_H: u32 = 680;
+
+/// The least content size the Agora lays out at: the listings beside the
+/// card of the one picked, every word inside, under a half of a 1366 by 768
+/// screen, so it opens on the half beside the Terminal.
+pub const LEAST: (u32, u32) = (640, 440);
 pub const WIN_X: u32 = 188;
 pub const WIN_Y: u32 = 52;
 
