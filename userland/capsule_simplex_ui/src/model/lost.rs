@@ -52,8 +52,9 @@ impl Model {
         self.notice = String::from(LOST);
         let kept: Vec<Cmd> = take(&mut self.outbox)
             .into_iter()
-            .filter(|c| !matches!(c, Cmd::Network | Cmd::Chats))
+            .filter(|c| !matches!(c, Cmd::Network | Cmd::FilesFolder | Cmd::Chats))
             .collect();
-        self.outbox = [Cmd::Network, Cmd::Chats].into_iter().chain(kept).collect();
+        self.outbox =
+            [Cmd::Network, Cmd::FilesFolder, Cmd::Chats].into_iter().chain(kept).collect();
     }
 }

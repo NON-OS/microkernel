@@ -43,7 +43,12 @@ pub(super) fn width(text: &str, px: f32) -> u32 {
 
 pub fn layout(item: &Item, max_w: u32, m: Metrics) -> Bubble {
     let pad = m.px(PAD);
-    let lines = wrap(&item.text, BODY_PX, max_w.saturating_sub(2 * pad).max(1));
+    let text = match &item.file {
+        Some(f) if item.text.is_empty() => crate::model::files::file_line(f),
+        Some(f) => format!("{}\n{}", crate::model::files::file_line(f), item.text),
+        None => item.text.clone(),
+    };
+    let lines = wrap(&text, BODY_PX, max_w.saturating_sub(2 * pad).max(1));
     let timed = if item.timed { "  disappears" } else { "" };
     let meta = match item.status.label() {
         "" => format!("{}{timed}", clock(&item.ts)),
