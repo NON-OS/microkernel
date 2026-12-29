@@ -1,0 +1,234 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The models each screen is painted from, built as the window builds its
+//! own: from the core's answers and events, read as frames are read.
+
+use simplex_screen_proofs::model::focus::Focus;
+use simplex_screen_proofs::model::state::Model;
+use simplex_screen_proofs::proto::envelope::incoming;
+
+/// The contacts in the list, the first one open.
+const CONTACTS: [(i64, &str, u32); 6] = [
+    (7, "bob", 0),
+    (8, "carol", 3),
+    (9, "dave from the bike club", 0),
+    (10, "erin", 1),
+    (11, "frank", 0),
+    (12, "grace", 12),
+];
+
+/// A picture preview as the core sends one: a small PNG, here 96 x 64
+/// pixels of sky over a hill, in base64.
+fn preview_png() -> String {
+    let (w, h) = (96u32, 64u32);
+    let px = (0..w * h)
+        .map(|i| {
+            let (x, y) = (i % w, i / w);
+            let hill = 40 + x.abs_diff(48) / 4;
+            if y > hill {
+                0x2E_7D32
+            } else {
+                0x90_CAF9 - y * 0x01_0100
+            }
+        })
+        .collect();
+    base64(&crate::png::encode(&crate::shot::Shot { w, h, px }))
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for c in bytes.chunks(3) {
+        let n = c.iter().enumerate().fold(0u32, |n, (i, &b)| n | (b as u32) << (16 - 8 * i));
+        for i in 0..4 {
+            let pad = i > c.len();
+            out.push(if pad { '=' } else { A[(n >> (18 - 6 * i) & 63) as usize] as char });
+        }
+    }
+    out
+}
+
+fn say(m: &mut Model, json: &str) {
+    let msg = incoming(&format!("{{\"resp\":{json}}}")).unwrap_or_else(|| panic!("{json}"));
+    m.apply(msg);
+}
+
+fn direct(contact: i64, name: &str) -> String {
+    format!(
+        r#"{{"type":"direct","contact":{{"contactId":{contact},"profile":{{"displayName":"{name}"}}}}}}"#
+    )
+}
+
+/// A message: sent by the person when `mine`, at minute `id` of the day.
+fn item(id: i64, text: &str, mine: bool) -> String {
+    let (dir, status) = if mine { ("directSnd", "sndSent") } else { ("directRcv", "rcvRead") };
+    format!(
+        r#"{{"chatDir":{{"type":"{dir}"}},"meta":{{"itemId":{id},"itemTs":"2026-12-28T{:02}:{:02}:00Z","itemStatus":{{"type":"{status}"}}}},"content":{{"msgContent":{{"type":"text","text":"{text}"}}}}}}"#,
+        (id / 60) % 24,
+        id % 60
+    )
+}
+
+fn with_file(id: i64, name: &str, size: u64, status: &str) -> String {
+    item(id, "", false).replace(
+        r#""content":"#,
+        &format!(r#""file":{{"fileId":{id},"fileName":"{name}","fileSize":{size},"fileStatus":{status}}},"content":"#),
+    )
+}
+
+fn chat(info: &str, items: &[String], unread: u32) -> String {
+    format!(
+        r#"{{"chatInfo":{info},"chatItems":[{}],"chatStats":{{"unreadCount":{unread}}}}}"#,
+        items.join(",")
+    )
+}
+
+/// The window with the contacts listed and bob's chat open on `items`.
+fn contacts(items: &[String]) -> Model {
+    let mut m = Model::new();
+    let list: Vec<String> = CONTACTS
+        .iter()
+        .map(|&(id, name, unread)| {
+            chat(&direct(id, name), &[item(id, "see you then", false)], unread)
+        })
+        .collect();
+    say(&mut m, &format!(r#"{{"type":"apiChats","chats":[{}]}}"#, list.join(",")));
+    say(&mut m, &format!(r#"{{"type":"apiChat","chat":{}}}"#, chat(&direct(7, "bob"), items, 0)));
+    m.outbox.clear();
+    m
+}
+
+const WORDS: [&str; 8] = [
+    "hi",
+    "are you around later today?",
+    "yes, after six",
+    "the train was late again so I will be there a little after seven, sorry",
+    "ok",
+    "bring the map please, the one with the paths along the river marked in pencil",
+    "will do",
+    "see you then",
+];
+
+/// bob's chat holding two hundred messages, both ways, short and long.
+pub fn chat_200() -> Model {
+    let items: Vec<String> =
+        (1..=200).map(|id| item(id, WORDS[id as usize % WORDS.len()], id % 3 == 0)).collect();
+    let mut m = contacts(&items);
+    (m.focus, m.compose) = (Focus::Compose, String::from("on my way"));
+    m
+}
+
+const GROUP: i64 = 3;
+
+fn member(id: i64, name: &str) -> String {
+    format!(
+        r#"{{"groupMemberId":{id},"groupId":{GROUP},"memberId":"m{id}","memberRole":"member","memberStatus":"connected","localDisplayName":"{name}","memberProfile":{{"displayName":"{name}","fullName":""}}}}"#
+    )
+}
+
+fn group_info() -> String {
+    format!(
+        r#"{{"groupId":{GROUP},"localDisplayName":"bike club","groupProfile":{{"displayName":"bike club","fullName":""}},"membership":{}}}"#,
+        member(1, "me").replace("connected", "creator")
+    )
+}
+
+fn member_name(n: i64) -> String {
+    format!("rider {n}")
+}
+
+/// A group of fifty, its members listed and writing in turn.
+pub fn group_50() -> Model {
+    let mut m = contacts(&[item(1, "hi", false)]);
+    let info = format!(r#"{{"type":"group","groupInfo":{}}}"#, group_info());
+    let wrote = |id: i64| {
+        let who = 2 + id % 50;
+        format!(
+            r#"{{"chatDir":{{"type":"groupRcv","groupMember":{}}},"meta":{{"itemId":{id},"itemTs":"2026-12-28T10:{:02}:00Z","itemStatus":{{"type":"rcvRead"}}}},"content":{{"msgContent":{{"type":"text","text":"{}"}}}}}}"#,
+            member(who, &member_name(who)),
+            id % 60,
+            WORDS[id as usize % WORDS.len()]
+        )
+    };
+    let items: Vec<String> = (100..160).map(wrote).collect();
+    say(&mut m, &format!(r#"{{"type":"apiChat","chat":{}}}"#, chat(&info, &items, 0)));
+    let names: Vec<String> = (2..52).map(|id| member(id, &member_name(id))).collect();
+    say(
+        &mut m,
+        &format!(
+            r#"{{"type":"groupMembers","group":{{"groupInfo":{},"members":[{}]}}}}"#,
+            group_info(),
+            names.join(",")
+        ),
+    );
+    let at =
+        m.find(simplex_screen_proofs::proto::chat_ref::ChatRef::group(GROUP)).expect("the group");
+    m.select(at);
+    m.outbox.clear();
+    m
+}
+
+/// A picture between two messages.
+pub fn picture() -> Model {
+    let pic = item(11, "the view from the top", false).replace(
+        r#"{"type":"text","text":"the view from the top"}"#,
+        &format!(r#"{{"type":"image","text":"the view from the top","image":"data:image/png;base64,{}"}}"#, preview_png()),
+    );
+    contacts(&[item(10, "made it", false), pic, item(12, "wonderful", true)])
+}
+
+/// A file the file server cannot be reached for.
+pub fn file_waiting() -> Model {
+    let host =
+        r#"{"type":"rcvWarning","rcvFileError":{"type":"relay","srvError":{"type":"host"}}}"#;
+    contacts(&[
+        item(20, "here are the photos", false),
+        with_file(21, "photos.zip", 48_000_000, host),
+    ])
+}
+
+/// A file the file server no longer has.
+pub fn file_failed() -> Model {
+    let gone = r#"{"type":"rcvError","rcvFileError":{"type":"auth"}}"#;
+    contacts(&[item(20, "the report", false), with_file(21, "report.pdf", 1_200_000, gone)])
+}
+
+/// No relay can be reached: the anonymity network is not carrying the core.
+pub fn no_route() -> Model {
+    let mut m = contacts(&[item(1, "hi", false), item(2, "are you there?", true)]);
+    say(
+        &mut m,
+        r#"{"type":"chatCmdError","chatError":{"type":"errorAgent","agentError":{"type":"BROKER","brokerAddress":"smp://x@relay.example","brokerErr":{"type":"NETWORK"}},"agentConnId":""}}"#,
+    );
+    m
+}
+
+/// The core's first start: the person is asked for a name.
+pub fn first_name() -> Model {
+    let mut m = Model::new();
+    m.outbox.clear();
+    m.focus = Focus::Name;
+    m
+}
+
+/// The core up for the first time: no chat and no address yet.
+pub fn first_empty() -> Model {
+    let mut m = Model::new();
+    say(&mut m, r#"{"type":"apiChats","chats":[]}"#);
+    m.outbox.clear();
+    m
+}

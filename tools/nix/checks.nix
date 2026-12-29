@@ -30,8 +30,8 @@ let
   # build ELF assembly: they pass on an x86_64 Linux machine, the only one that
   # has them, and are not part of the checks on any other. The screen goldens
   # of the store, the wallet, the lock, Files, the process manager, the
-  # desktop menus and the City's proof panel are drawn on x86_64, where their
-  # text rounds as recorded.
+  # desktop menus, the City's proof panel and SimpleX are drawn on x86_64,
+  # where their text rounds as recorded.
   needsX86Linux = [
     "userland/kernel_proofs" "userland/market_proofs" "userland/demo_screen_proofs"
     "userland/user_files_proofs" "userland/std_pal_proofs" "userland/loader_arm_proofs"
@@ -39,6 +39,7 @@ let
     "userland/wallet_screen_proofs" "userland/lock_screen_proofs"
     "userland/files_screen_proofs" "userland/processes_screen_proofs"
     "userland/desktop_screen_proofs" "userland/city_screen_proofs"
+    "userland/simplex_screen_proofs"
     # The Linux side of the latency comparison: raw x86_64 Linux system calls,
     # the thing it times (benchmarks/kernel-latency/src/raw.rs).
     "benchmarks/kernel-latency"

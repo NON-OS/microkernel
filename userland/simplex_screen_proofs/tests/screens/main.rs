@@ -14,9 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The SimpleX window on the host: its paint mounted as the capsule
-//! declares it, and its painting rules tested on their own.
+//! The SimpleX window on the host: its paint as the capsule declares it,
+//! and its screens against their goldens at the size it opens at on a 720p
+//! and a 1080p canvas. SETUP_GOLDEN=update refreshes the frames: the golden
+//! check is the one of setup_screen_proofs, mounted as it is.
 
 mod census;
+#[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
 mod field;
 mod fit;
+#[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
+#[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
+mod png;
+#[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;
+mod simplex;
+mod states;
