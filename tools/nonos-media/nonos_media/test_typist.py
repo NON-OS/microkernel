@@ -34,8 +34,8 @@ class TypistTest(unittest.TestCase):
             s = typist.schedule(LINE, seed)
             gaps = [g for g, chord, _ in s[:-1]]
             wpm = 60 / (statistics.mean(gaps) * 5)
-            self.assertGreater(wpm, 45, seed)
-            self.assertLess(wpm, 110, seed)
+            self.assertGreater(wpm, 30, seed)
+            self.assertLess(wpm, typist.TOP_WPM, f"{seed}: faster than a person types")
             self.assertGreater(min(gaps), 0.02)
 
     def test_a_pause_before_enter(self):
@@ -53,6 +53,19 @@ class TypistTest(unittest.TestCase):
             self.assertEqual(typist.typed(s), LINE + "\n")
         self.assertGreater(found, 5)
         self.assertFalse(any(c == ("backspace",) for _, c, _ in typist.schedule(LINE, 1)))
+
+    def test_some_plain_lines_slip_once_and_most_do_not(self):
+        slipped = [any(c == ("backspace",) for _, c, _ in typist.schedule(LINE, seed)) for seed in range(60)]
+        self.assertTrue(3 <= sum(slipped) <= 25, sum(slipped))
+        for seed in range(60):
+            self.assertEqual(typist.typed(typist.schedule(LINE, seed)), LINE + "\n")
+
+    def test_more_text_takes_longer_to_read(self):
+        for seed in range(5):
+            short, long = typist.reading(4, seed), typist.reading(80, seed)
+            self.assertGreater(short, typist.READ_BASE_S * 0.9)
+            self.assertGreater(long, 80 * 60 / typist.READ_WPM * 0.9)
+            self.assertGreater(long, short * 4)
 
     def test_the_same_seed_types_the_same_way(self):
         self.assertEqual(typist.schedule(LINE, 7), typist.schedule(LINE, 7))

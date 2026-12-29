@@ -7,14 +7,16 @@
 A line is turned into a schedule first (schedule()), from a seed, so the
 same scene types the same way on every take and the timing can be tested:
 
-- a speed drawn once per line between 60 and 90 words a minute (five
-  characters a word), and between keys a lognormal interval around it
-  (sigma SIGMA), each key held a short lognormal dwell;
+- a speed drawn once per line between 45 and 75 words a minute (five
+  characters a word), so lines differ as a person's do and none reaches
+  the 60 to 90 a fast typist tops out at; between keys a lognormal interval
+  around it (sigma SIGMA), each key held a short lognormal dwell;
 - a longer interval after a space and before a shifted character;
 - a pause before Enter, and none after
   it (the scene waits on the output, `idle:`);
-- at most one typo, only on a line typed with `typed-slip:`: a neighbour
-  key on the QWERTY layout, a beat, a backspace, the right key.
+- at most one typo: on a line typed with `typed-slip:` always, and on about
+  one `typed:` line in TYPO_EVERY, drawn from the seed: a neighbour key on
+  the QWERTY layout, a beat, a backspace, the right key.
 
 play() sends the schedule as QMP key events, each key down then up, with
 the intervals slept between. The VM sees keyboard input and nothing else.
@@ -26,6 +28,8 @@ Steps a scene may take for it (capture.py):
     keyed:A+B          one chord, at the same pace (a tmux prefix, Ctrl+C)
     idle:SECS[:MAX]    wait until the screen holds still for SECS (at most
                        MAX seconds)
+    read:WORDS         the pause of a person reading WORDS words just shown,
+                       at READ_WPM, longer for more text (reading())
 """
 
 import hashlib
@@ -38,7 +42,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "userland/capsule_install/e2e"))
 from qmp import NAMES, SHIFTED, keys_for  # noqa: E402
 
-WPM = (60, 90)
+WPM = (45, 75)
+# The most a person types, as a line's whole pace: no line may go faster.
+TOP_WPM = 90
+TYPO_EVERY = 6
+READ_WPM = 230
+READ_BASE_S = 0.8
 SIGMA = 0.35
 DWELL_S = 0.085
 SPACE_EXTRA = 1.25
@@ -81,6 +90,7 @@ def schedule(text, seed=0, typo=False, enter=True):
     wpm = rng.uniform(*WPM)
     mean = 60 / (wpm * 5)
     where = None
+    typo = typo or rng.random() < 1 / TYPO_EVERY
     if typo:
         letters = [i for i, c in enumerate(text) if c.isalpha() and 2 < i < len(text) - 2]
         where = rng.choice(letters) if letters else None
@@ -103,6 +113,13 @@ def schedule(text, seed=0, typo=False, enter=True):
     if enter:
         out.append((rng.uniform(*ENTER_PAUSE_S), ("ret",), interval(rng, DWELL_S)))
     return out
+
+
+def reading(words, seed=0):
+    """Seconds a person takes to read `words` words just shown: a beat to look,
+    then READ_WPM, a little uneven from the seed."""
+    rng = rng_for(seed, f"read {words}")
+    return (READ_BASE_S + words * 60 / READ_WPM) * rng.uniform(0.9, 1.15)
 
 
 def typed(sched):
@@ -159,6 +176,9 @@ def step(s, q, out, seed=0):
         return True
     if kind == "keyed":
         play(q, [(interval(rng_for(seed, arg), 0.25), tuple(arg.split("+")), DWELL_S)])
+        return True
+    if kind == "read":
+        time.sleep(reading(int(arg), seed))
         return True
     if kind == "idle":
         secs, _, most = arg.partition(":")
