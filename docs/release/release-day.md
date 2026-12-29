@@ -140,7 +140,9 @@ the records name a bundle not given or the packed bundles make other records
 ([`toolchains.py`](../../tools/nonos_seal/toolchains.py "give each with --toolchain")). While the
 file is empty the image ships no bundle and the seal takes no `--toolchain`. A release that ships
 the app images of `make full` commits their records first and seals with
-`--toolchain linux=target/medium-linux`, as
+`--toolchain linux=target/medium-linux`; for python3, cc, cargo and go,
+which a release must start with no network, `tools/nonos-release-languages`
+writes those records and prints the seal argument, as
 [the toolchain records](../../nonos-data/toolchains/README.md#the-app-images-of-make-full) show.
 
 ## What the dry run does not judge

@@ -1,0 +1,178 @@
+[
+ {
+  "name": "langs-go-left-out",
+  "file": "tools/nonos_dev_image/release_languages.py",
+  "old": "LISTINGS = (\"gcc\", \"go\", \"python3\", \"rust\")",
+  "new": "LISTINGS = (\"gcc\", \"python3\", \"rust\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-make-checks-only",
+  "file": "tools/nonos_dev_image/release_languages.py",
+  "old": "\"--out\", folder, *only]",
+  "new": "\"--out\", folder, \"--check\", *only]",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-records-before-pack",
+  "file": "tools/nonos_dev_image/release_languages.py",
+  "old": "        (\"pack\", [\"nonos_toolchain\", \"pack\", \"linux\", tree, BUNDLE]),\n        (\"records\", [\"nonos_toolchain\", \"records\", RECORDS, BUNDLE]),",
+  "new": "        (\"records\", [\"nonos_toolchain\", \"records\", RECORDS, BUNDLE]),\n        (\"pack\", [\"nonos_toolchain\", \"pack\", \"linux\", tree, BUNDLE]),",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-seal-other-tree",
+  "file": "tools/nonos_dev_image/release_languages.py",
+  "old": "f\"SEAL_ARGS=--toolchain {medium.spec(tree)}\"",
+  "new": "f\"SEAL_ARGS=--toolchain {medium.spec()}\"",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-need-without-making",
+  "file": "tools/nonos_dev_image/release_languages.py",
+  "old": "return sum(medium.MAKING[p][1] for p in listings) * MB + stick",
+  "new": "return stick",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-unheld-goes-on",
+  "file": "tools/nonos-release-languages",
+  "old": "                    print(f\"{f.package}: {f.name}: {why}\", file=sys.stderr)\n                return 1",
+  "new": "                    print(f\"{f.package}: {f.name}: {why}\", file=sys.stderr)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-full-disk-goes-on",
+  "file": "tools/nonos-release-languages",
+  "old": "        print(f\"too little room: {want} bytes are needed under target/ and {have} are free\", file=sys.stderr)\n        return 1",
+  "new": "        print(f\"too little room: {want} bytes are needed under target/ and {have} are free\", file=sys.stderr)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-lay-error-goes-on",
+  "file": "tools/nonos-release-languages",
+  "old": "                print(f\"the bundle could not be laid in {step[1]}: {e.strerror or e}\", file=sys.stderr)\n                return 1",
+  "new": "                print(f\"the bundle could not be laid in {step[1]}: {e.strerror or e}\", file=sys.stderr)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-failed-step-goes-on",
+  "file": "tools/nonos-release-languages",
+  "old": "                print(f\"{what} failed: {' '.join(step)}\", file=sys.stderr)\n                return 1",
+  "new": "                print(f\"{what} failed: {' '.join(step)}\", file=sys.stderr)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-pack-without-budget",
+  "file": "tools/nonos-release-languages",
+  "old": "([got] if what == \"pack\" else [])",
+  "new": "[]",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ },
+ {
+  "name": "langs-print-runs",
+  "file": "tools/nonos-release-languages",
+  "old": "            print(f\"{what}: {step if isinstance(step, tuple) else ' '.join(step)}\")\n            continue",
+  "new": "            print(f\"{what}: {step if isinstance(step, tuple) else ' '.join(step)}\")",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/nonos_dev_image_tests",
+   "-p",
+   "test_release_languages.py"
+  ]
+ }
+]

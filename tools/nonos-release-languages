@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Make a release ship python3, cc, cargo and go on the stick.
+
+    tools/nonos-release-languages          make the four app images, hold each to
+                                           its pin, pack them as the bundle linux and
+                                           write nonos-data/toolchains/records.bin
+    tools/nonos-release-languages --print  the steps and the sizes, and do nothing
+
+It is the owner's step of nonos-data/toolchains/README.md; the records file
+it writes is committed by the owner, and the release then sealed with the
+argument it prints last (tools/nonos_dev_image/release_languages.py)."""
+
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_dev_image import medium, release_languages as rl  # noqa: E402
+
+
+def free(root):
+    """The bytes free where target/ is, or the nearest folder above it."""
+    at = Path(root) / "target"
+    while not at.exists():
+        at = at.parent
+    return shutil.disk_usage(at).free
+
+
+def main(argv=None, root=ROOT):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--print", action="store_true", help="print the steps and the sizes, and do nothing")
+    ap.add_argument("--toolchain-bin", default="nonos_toolchain", help="the nonos_toolchain to run")
+    a = ap.parse_args(argv)
+    rows, stick = rl.sizes(root)
+    for p, image, lst, raw in rows:
+        print(f"{p}: image {image} bytes, chunk list {lst} bytes, {raw} bytes installed")
+    print(f"on the stick: {stick} bytes")
+    want, have = rl.need(root), free(root)
+    print(f"needs {want} bytes free under target/, {have} free")
+    if not a.print and have < want:
+        print(f"too little room: {want} bytes are needed under target/ and {have} are free", file=sys.stderr)
+        return 1
+    budget = None
+    for what, step in rl.plan():
+        if isinstance(step, list) and step[0] == "nonos_toolchain":
+            got = budget or "BUDGET"
+            step = [a.toolchain_bin] + step[1:] + ([got] if what == "pack" else [])
+        if a.print:
+            print(f"{what}: {step if isinstance(step, tuple) else ' '.join(step)}")
+            continue
+        if what == "hold":
+            bad = medium.problems(root, listings=step[1])
+            if bad:
+                for f, why in bad:
+                    print(f"{f.package}: {f.name}: {why}", file=sys.stderr)
+                return 1
+        elif what == "lay":
+            try:
+                medium.lay(root, tree=step[1], listings=step[2])
+            except OSError as e:
+                print(f"the bundle could not be laid in {step[1]}: {e.strerror or e}", file=sys.stderr)
+                return 1
+        elif what == "seal":
+            print("commit " + rl.RECORDS + ", then seal with: " + " ".join(step))
+        else:
+            done = subprocess.run(step, cwd=root, capture_output=what == "budget", text=True)
+            if done.returncode:
+                print(f"{what} failed: {' '.join(step)}", file=sys.stderr)
+                return 1
+            if what == "budget":
+                budget = done.stdout.strip()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

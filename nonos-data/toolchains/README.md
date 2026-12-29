@@ -34,7 +34,16 @@ names the mirror gives them, and the Linux personality installs each from
 there before it asks the network. A development build writes the records of
 that bundle into the records file of its copy (`tools/nonos_dev_image/toolchain_records.py`);
 this file stays empty. A release that ships them commits the records of the
-same bundle here, which is the owner's step:
+same bundle here, which is the owner's step. For the four languages a
+release must start with no network (python3, cc, cargo and go: the listings
+python3, gcc, rust and go, about 325 MB on the stick) one command takes it
+whole, and `--print` shows the steps and the sizes and does nothing:
+
+```sh
+tools/nonos-release-languages
+```
+
+It runs, for those listings, what follows by hand for any set:
 
 ```sh
 tools/nonos-mirror-folder --out target/mirror --check --only clang23 --only gcc --only go --only nodejs --only python3 --only rust
