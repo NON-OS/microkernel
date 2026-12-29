@@ -31,6 +31,7 @@ On a machine where `Keep data across reboots` is on, as on a NONOS installed to 
 - Files the Browser downloads into `/home/Downloads` ([`userland/capsule_browser/src/browser/shell/save_vfs.rs:78`](../../userland/capsule_browser/src/browser/shell/save_vfs.rs#L78 "persist")).
 - Qwen models installed from the store, in the data volume ([`model_dep.rs:22`](../../userland/capsule_linux/src/linux/install/model_dep.rs#L22 "volume")).
 - The data volume, on the disk, under a random key wrapped by a key the TPM of this machine gives an approved kernel ([`key_pick.rs:18-20`](../../src/fs/blockfs_volume/key_pick.rs#L18-L20 "random")).
+- Files and folders you kept in Files with Keep ([`userland/capsule_file_manager/src/fm/keep.rs:95`](../../userland/capsule_file_manager/src/fm/keep.rs#L95 "keep_on")). See [Keep a file from Files](#keep-a-file-from-files).
 - Files you created in the Terminal and kept with `keep` ([`userland/capsule_terminal/src/command/builtin/nox/keep.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L33 "persisted")).
 - NONOS packages installed with the `pkg install` of the Terminal, or from a `.nonos` file in `/pkgs`. See [Install a package file](marketplace-install-a-package-file.md). ([`classify_package.rs:17`](../../userland/capsule_terminal/src/jobs/classify_package.rs#L17 "install"))
 
@@ -38,13 +39,27 @@ Everything in this list but the Qwen models and the data volume that holds them 
 
 These are not kept, even on an installed disk:
 
-- Files you create or change in Files or in Editor. Neither app asks for a file to be kept ([`userland/capsule_file_manager/src/fm/persist_meta.rs:39`](../../userland/capsule_file_manager/src/fm/persist_meta.rs#L39 "persist_meta")).
+- Files you create or change in Files or in Editor, until you keep them in Files. Neither app keeps a file you did not ask it to keep ([`userland/capsule_file_manager/src/fm/keep.rs:95`](../../userland/capsule_file_manager/src/fm/keep.rs#L95 "keep_on")).
 - Music downloads in `/home/nonos/music` ([`downloads.rs:58`](../../userland/capsule_audio_player/src/ui/screen/downloads.rs#L58 "music")).
 - Terminal history, scrollback, variables and aliases ([`types.rs:23`](../../userland/capsule_terminal/src/term/prefs/types.rs#L23 "Prefs")).
 - Linux packages installed from the store. Each is held in memory until restart ([`mod.rs:17`](../../userland/capsule_linux/src/linux/install/place/mod.rs#L17 "Placing")).
 - The home of a Linux app. See [The home of a Linux app](#the-home-of-a-linux-app).
 
-To keep a file, make it in the Terminal and keep it there:
+## Keep a file from Files
+
+In Files, select the files or folders, then press Keep in the bar under the list. A folder keeps every file below it. Under the name of each file, Files says what a power off does to it:
+
+- `kept after power off`: the disk keeps the file as it is.
+- `an older copy is kept`: the file changed since it was kept, and a power off brings the older copy back. Press Keep again to keep it as it is now.
+- `gone at power off`: the disk does not keep it.
+
+Remove from disk takes the kept copy off the disk: the file stays until you power off, and is gone at the next start. Its bytes on the disk are written over with zeros ([`userland/capsule_vfs/src/blk/store_withdraw.rs:51`](../../userland/capsule_vfs/src/blk/store_withdraw.rs#L51 "zeroed")).
+
+- A file another program made, such as one you saved in Editor, or one a power off brought back, is first copied whole beside its place and moved over it, so that Files may keep it ([`userland/capsule_file_manager/src/fm/keep.rs:167`](../../userland/capsule_file_manager/src/fm/keep.rs#L167 "take_over")).
+- Keeping a file again replaces the copy on the disk whole or not at all. If the disk has no room, Files says `The disk is full` and the copy kept before stays as it was ([`userland/capsule_file_manager/src/fm/keep.rs:47`](../../userland/capsule_file_manager/src/fm/keep.rs#L47 "KEEP_FULL")).
+- On a start that keeps nothing, as from a live stick, Keep and Remove from disk are drawn shut, and Files says that this computer was started so that nothing is kept after power off ([`userland/capsule_file_manager/src/fm/keep.rs:41`](../../userland/capsule_file_manager/src/fm/keep.rs#L41 "SHUT")).
+
+To keep a file from the Terminal, make it there and keep it there:
 
 ```sh
 write /home/nonos/notes.txt remember the backup
@@ -55,7 +70,7 @@ Not tested in this release.
 
 `keep` prints `persisted` when the file reached the disk ([`userland/capsule_terminal/src/command/builtin/nox/keep.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L33 "persisted")). Three rules hold it:
 
-- Only the process that created a file may keep it, so a file made in Files, or in another Terminal window, cannot be kept from this one ([`userland/capsule_vfs/src/store/fdtable/persist.rs:33`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L33 "owner")).
+- Only the process that created a file may keep it, so a file made in Files, or in another Terminal window, cannot be kept from this one ([`userland/capsule_vfs/src/store/fdtable/persist.rs:41`](../../userland/capsule_vfs/src/store/fdtable/persist.rs#L41 "owner")).
 - Once a path is kept, `keep` replaces its copy on disk with the new contents, of any length: they go to free space first, and one sector then points the entry at them ([`userland/capsule_vfs/src/blk/store_replace.rs:79`](../../userland/capsule_vfs/src/blk/store_replace.rs#L79 "patch_entry")). Removing a kept file frees no disk space.
 - The disk store holds at most 512 entries and 96 MiB of loaded files, the signed programs it already carries included ([`container.rs:41`](../../userland/nonos_disk_map/src/container.rs#L41 "MAX_ENTRIES")). A kept path is at most 96 printable ASCII characters ([`container.rs:88`](../../userland/nonos_disk_map/src/container.rs#L88 "printable")).
 
