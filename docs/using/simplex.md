@@ -57,6 +57,20 @@ While no chat is open, the window shows the ways to begin as three rows where th
 
 When both sides have joined, the core reports `contactConnected`. After that, messages go both ways (`/_send`, and `newChatItems` as they arrive). A long-term address (`/_address <userId>`) lets people ask to connect with you more than once. You accept each one (`receivedContactRequest`, then `/_accept`). *design*
 
+## With a phone on the other side
+
+What a person sees when the other side is the SimpleX Chat app on their own phone. The phone side comes from SimpleX's own guide ([making connections](https://simplex.chat/docs/guide/making-connections.html), [sending messages](https://simplex.chat/docs/guide/send-messages.html), the [FAQ](https://simplex.chat/faq/)). *design* (not walked with a phone yet)
+
+- **You invite the phone.** Press Ctrl+N. The window shows a one-time invitation as a QR code with the whole link under it. On the phone, press the pencil button, then **Scan / Paste link** (on Android **Paste link / Scan**), and point the camera at the code. The phone shows your name and asks to **Connect**. A one-time link works once, for one person.
+- **The phone invites you.** On the phone, press the pencil button and **Create 1-time link**, then send the link to yourself by a channel you trust. In the window, press Ctrl+L, paste it with Ctrl+V and press Enter. `/connect <link>` on the message line does the same, and says so when what follows is not a link. Recent phone apps make short links, such as `https://smp6.simplex.im/a#…` or `…/i#…`. The window takes those as well as the long `https://simplex.chat/…` and `simplex:/…` forms.
+- **Addresses.** Your address (Ctrl+D) is for anyone. On the phone it is under the profile picture, **Your SimpleX address**. Someone who connects through an address waits until its owner accepts. Here that is Ctrl+A, or `/accept`. A phone accepts in its own chat list, unless it is set to accept by itself.
+- **Waiting.** After you connect, the window says it is connecting over Tor and that the chat appears once their app is online, or, for an address, once they accept. A phone that is off or asleep only answers when it is opened.
+- **Delivery.** Under a message you sent, `sent` means a relay has it: one check mark on the phone. `delivered` means it is on their device: two check marks. A phone can turn delivery receipts off for you, so `delivered` may never come although the message arrived. `not sent yet, trying again` means the relay or the contact is away and the core keeps trying. `not sent` means it was refused.
+- **Files.** `/attach` sends a file you pick in Files; `/file <name>` sends one already in the core's files folder. A received file is offered in the chat: `/saveas` saves it where you pick in Files, and `/save` keeps it in the core's folder. A phone sends files of up to 1 GB, but a kept home here holds 16 MiB (below), so save large files with `/saveas`. A phone's file can be received only for two days after it was sent.
+- **Disappearing messages.** The phone turns them on in the contact's preferences, under **Disappearing messages**. The window then marks the chat and the message line says the messages disappear after their set time. On the sender's device the time counts from sending, and on the other device from reading.
+- **Calls.** The phone shows a call button for a contact by default. The window takes no audio or video call, and a call from the phone shows in the chat as words saying so. Ask the person to write instead.
+- **Incognito.** A phone that connects incognito shows you a random name made for this one connection, not its owner's name.
+
 ## Where your messages are
 
 - **The database.** The core keeps everything in two SQLite files in its home: `/root/.simplex/simplex_v1_chat.db`, the profile, contacts and messages, and `/root/.simplex/simplex_v1_agent.db`, the connection keys. These are the simplex-chat defaults (`-d` changes the prefix). *design*

@@ -140,3 +140,23 @@ fn a_link_the_core_cannot_read_says_to_ask_for_it_again() {
     assert_eq!(m.notice, BAD_LINK);
     assert!(BAD_LINK.contains("ask them to send it again") && BAD_LINK.contains("Ctrl+L"));
 }
+
+/// `/connect` typed on the message line reads the link as Ctrl+L does: a
+/// scheme a phone capitalised is mended, and what is no link is refused in
+/// words, never sent to the contact of the open chat as a message.
+#[test]
+fn a_link_typed_after_connect_on_the_message_line_is_read_as_a_pasted_one() {
+    let mut m = ready();
+    m.outbox.clear();
+    m.focus = Focus::Compose;
+    let focus = m.focus;
+    m.compose = String::from("/connect Https://smp4.simplex.im/i#qwerty");
+    assert!(m.submit());
+    assert_eq!(m.outbox, [Cmd::Connect(LINK.into())]);
+    assert_eq!((m.focus, m.notice.as_str()), (focus, CONNECTING), "the line keeps its place");
+    m.outbox.clear();
+    m.compose = String::from("/connect see you at five");
+    m.submit();
+    assert!(m.outbox.is_empty(), "nothing is sent: {:?}", m.outbox);
+    assert_eq!(m.notice, NOT_A_LINK);
+}

@@ -117,8 +117,12 @@ pub const HOME_LIVE: &str = "This session is live: when the computer powers off,
 pub const NOT_KEPT: &str = "the chats could not be kept on this computer: a boot that keeps \
      nothing (amnesic, or from the stick) cannot keep them; on an installed system, type /keep again";
 
-pub const CONNECTING: &str =
-    "connecting over Tor, which can take a few minutes; the chat appears when they accept";
+pub const CONNECTING: &str = "connecting over Tor, which can take a few minutes; the chat appears \
+     once their app is online, and for an address once they accept";
+
+/// In place of a call: the phone side has a call button, and this window
+/// takes no call.
+pub const NO_CALLS: &str = "they tried to call: calls do not work in this window, so write instead";
 
 /// The core could not write: the computer has no room left.
 pub const NO_ROOM: &str = "SimpleX could not save, most likely because this computer has no \

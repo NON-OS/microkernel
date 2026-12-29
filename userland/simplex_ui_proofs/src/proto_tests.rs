@@ -94,3 +94,16 @@ fn a_message_on_its_way_reads_as_waiting_and_a_refused_one_as_not_sent() {
     }
     assert_eq!(read(r#"{"type":"sndSent","sndProgress":"complete"}"#).label(), "sent");
 }
+
+/// A phone has a call button, and a contact may press it: the window takes
+/// no call, and says so in the chat instead of the core's bare word.
+#[test]
+fn a_call_from_the_other_side_says_calls_do_not_work_here() {
+    use crate::model::says::NO_CALLS;
+    use crate::proto::item::item;
+    let call = r#"{"chatDir":{"type":"directRcv"},"meta":{"itemId":7,"itemTs":"2026-12-29T10:00:00Z","itemText":"incoming call: accepted","itemStatus":{"type":"rcvNew"}},"content":{"type":"rcvCall","status":"pending","duration":0}}"#;
+    let got = item(&parse(call).unwrap()).unwrap();
+    assert_eq!(got.text, NO_CALLS);
+    let text = r#"{"chatDir":{"type":"directRcv"},"meta":{"itemId":8,"itemTs":"2026-12-29T10:00:00Z","itemText":"hi","itemStatus":{"type":"rcvNew"}},"content":{"type":"rcvMsgContent","msgContent":{"type":"text","text":"hi"}}}"#;
+    assert_eq!(item(&parse(text).unwrap()).unwrap().text, "hi");
+}
