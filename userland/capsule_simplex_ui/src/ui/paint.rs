@@ -29,6 +29,7 @@ use super::paint_panel::panel;
 use super::view::{Span, View};
 
 pub fn paint(fb: &mut PaintBuffer, v: &View) {
+    crate::model::asking::drawn(false);
     let (w, h) = (fb.width, fb.height);
     let list_w = v.m.list_w(w);
     list(fb, v, list_w, h);

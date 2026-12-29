@@ -47,7 +47,10 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     let name = model.current().map_or("SimpleX", |chat| chat.name.as_str());
     let name = ellipsize(name, TITLE_PX, right.saturating_sub(s.x + 2 * pad));
     fb.text_ttf((s.x + pad) as i32, m.px(15) as i32, &name, c.text, TITLE_PX);
-    let lines = notice_lines(&model.notice, s.w.saturating_sub(2 * pad));
+    let room = s.w.saturating_sub(2 * pad);
+    let lines = notice_lines(&model.notice, room);
+    let said = lines.iter().flat_map(|l| l.split_whitespace());
+    crate::model::asking::drawn(said.eq(model.notice.split_whitespace()));
     fb.fill_rect(s.x, bottom, s.w, notice_band(m, lines.len()), c.ground);
     let ink = if model.route_down { c.fail } else { c.muted };
     for (i, line) in lines.iter().enumerate() {

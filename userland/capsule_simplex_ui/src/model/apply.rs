@@ -66,10 +66,7 @@ impl Model {
                 self.statuses(items)
             }
             Resp::Request { id, name } => {
-                self.notice = format!(
-                    "{} asks to connect; Ctrl+A accepts",
-                    crate::proto::clean::quoted(&name)
-                );
+                self.notice = super::asking::words(&name);
                 self.requests.push((id, name));
             }
             Resp::Connected { chat, name } => {
