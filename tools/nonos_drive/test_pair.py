@@ -291,5 +291,115 @@ class TheSimplexPairWalk(unittest.TestCase):
                 self.assertNotIn(t, w)
 
 
+LOCAL = "then:[SETUP] screen 13 of 14: local software:300"
+ALLOW = [LOCAL, "key:down", "wait:2", "key:ret"]
+ASKED = "[SETUP] kept from an earlier boot; the consent kept no longer holds, asking"
+GIVEN = "then:[SETUP] consent given again and kept on this disk:120"
+
+
+def walk_of(rel):
+    from nonos_test_image.rows import lines
+    return list(lines((ROOT / rel).read_text()))
+
+
+def at(steps, wanted, start=0):
+    return next(n for n in range(start, len(steps)) if steps[n] == wanted)
+
+
+class TheSimplexWalksGiveSetupsConsent(unittest.TestCase):
+    """The core is software installed here: every SimpleX walk that installs
+    it switches setup's "Also software installed here" on, one row down,
+    as a person does; a disk the stick wrote asks again at its first start
+    and is answered the same way; and the one walk of the refusal leaves
+    it as it stands and holds that no second install begins."""
+
+    def test_each_walk_from_the_stick_switches_it_on(self):
+        for rel, side in [("userland/capsule_linux/test/simplex-stick.steps", ""),
+                          ("userland/capsule_simplex_ui/test/pair.steps", ""),
+                          ("userland/capsule_simplex_ui/test/pair-kept.steps", "a:")]:
+            steps = walk_of(rel)
+            n = at(steps, side + LOCAL)
+            self.assertEqual(steps[n:n + 4], [side + s for s in ALLOW], rel)
+
+    def test_each_kept_disk_answers_the_ask_again_before_its_desktop(self):
+        for rel, side in [("tools/nonos_test_image/kept/first-hour.steps", ""),
+                          ("userland/capsule_simplex_ui/test/pair-kept.steps", "b:")]:
+            steps = walk_of(rel)
+            asked = next(n for n, s in enumerate(steps) if s.startswith(side) and ASKED in s)
+            down = at(steps, side + "key:down", asked)
+            self.assertEqual(steps[down:down + 3], [side + "key:down", side + "wait:2", side + "key:ret"], rel)
+            self.assertEqual(steps[down + 3], side + GIVEN, rel)
+            first_desktop = next(n for n, s in enumerate(steps) if s.startswith(side)
+                                 and ("desktop_shell" in s or "lock passphrase: asked" in s))
+            self.assertGreater(first_desktop, down + 3, rel)
+
+    def test_the_refusal_walk_leaves_it_and_no_second_install_begins(self):
+        steps = walk_of("userland/capsule_linux/test/simplex-stick-refused.steps")
+        n = at(steps, LOCAL)
+        self.assertEqual(steps[n + 1], "key:ret")
+        self.assertNotIn("key:down", steps[n + 1:n + 3])
+        stick = walk_of("userland/capsule_linux/test/simplex-stick.steps")
+        opened = "until:[TERM-OPEN] SimpleX opened:60"
+        same = stick[:at(stick, opened) + 1]
+        same[at(same, LOCAL):at(same, LOCAL) + 4] = [LOCAL, "key:ret"]
+        self.assertEqual(steps[:len(same)], same, "simplex-stick's walk but for that step")
+        said = steps.index("logged:[SIMPLEX] stopped: setup runs only NONOS software:120")
+        self.assertLess(steps.index("logged:so the install stops here; nothing of it is written:900"), said)
+        quiet = [s for s in steps[said:] if s.startswith("none:")]
+        self.assertEqual(quiet, ["none:[LINUX] installing:60"])
+
+
+class TheKeptChatWalk(unittest.TestCase):
+    """userland/capsule_simplex_ui/test/pair-kept.steps: b keeps its chats,
+    reads a message, powers off, starts again on its disk and finds them
+    kept, and the contact made before still brings a message in."""
+
+    STEPS = "userland/capsule_simplex_ui/test/pair-kept.steps"
+
+    def body(self):
+        prelude, body = pair.parse(walk_of(self.STEPS))
+        self.assertEqual(prelude, (), "each machine starts its own way")
+        return list(body)
+
+    def test_only_b_starts_again_once_after_it_powered_off(self):
+        body = self.body()
+        again = [n for n, (side, s) in enumerate(body) if s == "restart"]
+        self.assertEqual(len(again), 1)
+        n = again[0]
+        self.assertEqual(body[n][0], "b")
+        self.assertEqual(body[n - 1], ("b", "then:[POWER] leave::300"))
+        self.assertIn(("b", "key:power"), body[:n])
+
+    def test_b_keeps_its_chats_before_it_powers_off(self):
+        body = self.body()
+        off = body.index(("b", "key:power"))
+        keep = body.index(("b", "type:/keep"))
+        self.assertLess(keep, off)
+        before = [s for side, s in body[keep:off] if side == "b"]
+        self.assertIn("then:[SIMPLEX] chats kept:120", before)
+        self.assertIn("then:[SIMPLEX] chats saved:300", before)
+        self.assertIn("then:[SIMPLEX] message received:600", before)
+
+    def test_after_the_restart_the_chats_are_found_kept_and_a_message_comes_in(self):
+        body = self.body()
+        n = body.index(("b", "restart"))
+        after = [s for side, s in body[n:] if side == "b"]
+        kept, ready = after.index("then:[SIMPLEX] chats kept:600"), after.index("then:[SIMPLEX] core ready:900")
+        self.assertLess(kept, ready, "its chats are found before the core is up")
+        self.assertIn("then:[SIMPLEX] chats saved:120", after)
+        self.assertNotIn("type:/keep", after, "kept from the start before, not kept again")
+        self.assertFalse(any("lock passphrase: asked" in s for s in after), "the passphrase is the one kept")
+        sent = [i for i, (side, s) in enumerate(body[n:]) if (side, s) == ("a", "then:[SIMPLEX] message sent:120")]
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(body[n + sent[0] + 1], ("b", "then:[SIMPLEX] message received:900"))
+
+    def test_its_row_keeps_b(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        from nonos_test_image import pairs
+        rows = {p.id: p for p in pairs.load((ROOT / pairs.REGISTRY).read_text())}
+        self.assertEqual(rows["simplex-kept-chat"].steps, self.STEPS)
+        self.assertEqual(rows["simplex-kept-chat"].kept, ("b",))
+
+
 if __name__ == "__main__":
     unittest.main()

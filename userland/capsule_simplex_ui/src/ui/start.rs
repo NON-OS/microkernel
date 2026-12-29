@@ -44,12 +44,7 @@ impl SimplexUi {
                 model.focus = Focus::List;
                 String::new()
             }
-            (Phase::Stopped(why), _) if model.notice != why => {
-                if matches!(model.focus, Focus::Name | Focus::Named) {
-                    model.focus = Focus::List;
-                }
-                String::from(why)
-            }
+            (Phase::Stopped(why), _) => return model.stopped(why),
             _ => return false,
         };
         model.notice = say;

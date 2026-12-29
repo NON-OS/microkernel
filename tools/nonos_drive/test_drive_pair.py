@@ -81,8 +81,11 @@ class Machine(unittest.TestCase):
         self.dp.run = lambda q, step, out, serial: walked.append((q, step)) or True
         self.assertIsNone(self.dp.installed("b", self.boot, Path("/b")))
         self.assertEqual(self.booted, [("b", ti.KEPT_MACHINE["install"], "install.log")])
-        steps = self.dp.lines((ROOT / "tools/nonos_test_image/kept/install.steps").read_text())
-        self.assertEqual([s for _, s in walked], list(steps))
+        steps = list(self.dp.lines((ROOT / "tools/nonos_test_image/kept/install.steps").read_text()))
+        at = steps.index(self.dp.LOCAL_STEP) + 1
+        self.assertEqual(steps[at], "key:ret", "the kept rows leave setup's choice as it is")
+        allowed = [*steps[:at], "key:down", "wait:2", "key:ret", *steps[at + 1:]]
+        self.assertEqual([s for _, s in walked], allowed, "the same walk, with local software switched on")
         rows = (ROOT / "tools/nonos_test_image/rows.toml").read_text()
         self.assertIn('steps = "tools/nonos_test_image/kept/install.steps"\nkept = "install"', rows)
 
@@ -90,6 +93,22 @@ class Machine(unittest.TestCase):
         self.dp.run = lambda q, step, out, serial: not step.startswith("then:[SETUP] screen 2")
         why = self.dp.installed("b", self.boot, Path("/b"))
         self.assertRegex(why, r"\Ab: its kept disk was not written: install step \d+ 'then:\[SETUP\] screen 2")
+
+
+    def test_local_software_is_switched_on_at_its_own_step_alone(self):
+        local = self.dp.LOCAL_STEP
+        got = self.dp.allowing(["key:ret", local, "key:ret", "then:x:1", "key:ret"])
+        self.assertEqual(got, ["key:ret", local, "key:down", "wait:2", "key:ret", "then:x:1", "key:ret"])
+        for wrong in ([local], [local, "key:down"], ["key:ret"], [local, "key:ret", local, "key:ret"]):
+            with self.assertRaises(ValueError):
+                self.dp.allowing(wrong)
+
+    def test_an_install_walk_with_no_local_software_step_boots_nothing(self):
+        self.dp.allowing = lambda steps: (_ for _ in ()).throw(ValueError("no step"))
+        self.dp.run = lambda q, step, out, serial: True
+        why = self.dp.installed("b", self.boot, Path("/b"))
+        self.assertEqual(why, "b: its kept disk was not written: no step")
+        self.assertEqual(self.booted, [])
 
 
 class Sides(unittest.TestCase):

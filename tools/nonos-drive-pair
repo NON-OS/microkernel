@@ -31,7 +31,11 @@ DIR/a and DIR/b hold the serial.log, qemu.log and shots of each machine. A side
 named by --kept keeps a disk: the installer writes it first, from the
 sealed stick, as the kept rows of the test image make theirs
 (nonos_test_image KEPT_MACHINE, kept/install.steps; that log is
-install.log), and the side boots from it alone. A restart step of the walk
+install.log), but with setup's "Also software installed here" switched
+on, as a person who will use SimpleX does, and the side boots from it
+alone. Its first start asks for that consent again, as setup does on a
+disk the stick wrote (capsule_setup_wizard keep/kept.rs), and the walk
+gives it there. A restart step of the walk
 (nonos_drive/pair.py) starts it again on that disk once it has powered off;
 each boot after the first logs to serial-N.log. --qemu-arg goes to a side
 that keeps no disk; every boot of the walk, and none of the installer,
@@ -66,13 +70,35 @@ NET_LANE = ("--lane", "iommu=intel")
 # How long a machine has to power off before a restart step gives up on it.
 OFF_WAIT_S = 120
 INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
+# Setup's step of the software this machine runs, and the keys a person
+# presses there for "Also software installed here", one row down from
+# "Only NONOS software" (as nonos_rustc/test/rustc-test.steps does).
+LOCAL_STEP = "then:[SETUP] screen 13 of 14: local software:300"
+ALLOW_KEYS = ("key:down", "wait:2", "key:ret")
+
+
+def allowing(steps):
+    """The kept-install walk `steps` with setup's local software step
+    switched on in place of the Enter that leaves it as it is; ValueError
+    when that step is not followed by one Enter."""
+    steps = list(steps)
+    at = [n for n, s in enumerate(steps) if s == LOCAL_STEP]
+    if len(at) != 1 or at[0] + 1 >= len(steps) or steps[at[0] + 1] != "key:ret":
+        raise ValueError(f"{INSTALL_STEPS.name}: no {LOCAL_STEP!r} followed by one Enter")
+    n = at[0] + 1
+    return [*steps[:n], *ALLOW_KEYS, *steps[n + 1:]]
 
 
 def installed(side, boot, folder):
     """Write the kept disk of `side` from the sealed stick, as the kept-install
-    row does; None once it is written, or why not."""
+    row does but with local software allowed; None once it is written, or
+    why not."""
+    try:
+        steps = allowing(lines(INSTALL_STEPS.read_text()))
+    except ValueError as why:
+        return f"{side}: its kept disk was not written: {why}"
     q, serial = boot(side, ti.KEPT_MACHINE["install"], "install.log")
-    for n, step in enumerate(lines(INSTALL_STEPS.read_text()), 1):
+    for n, step in enumerate(steps, 1):
         if not run(q, step, folder, serial):
             return f"{side}: its kept disk was not written: install step {n} {step!r} did not happen"
     return None

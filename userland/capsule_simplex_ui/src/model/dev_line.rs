@@ -18,13 +18,16 @@
 //! serial line, so a test rig on another machine can connect to it, and a
 //! fixed line for each step of a chat a two-machine walk waits on: the
 //! core ready, an address made, a contact joined, a message sent or
-//! received, a file received whole, a message deleted by the contact. A
-//! step's line names no one and carries no text. The lines exist only in a
-//! build with the `invitation-line` feature, which Capsule.mk names in
-//! CAPSULE_DEV_CARGO_FEATURES alone; a release build has no such line and
-//! no text of it.
+//! received, a file received whole, a message deleted by the contact, the
+//! chats kept by the box and a save of them whole, and the window stopped
+//! on setup's choice. A step's line names no one and carries no text. The
+//! lines exist only in a build with the `invitation-line` feature, which
+//! Capsule.mk names in CAPSULE_DEV_CARGO_FEATURES alone; a release build
+//! has no such line and no text of it.
 
 use alloc::string::String;
+
+use super::focus::Focus;
 
 /// The serial line for a one-time link the core made, in a development
 /// build; None in every other.
@@ -51,6 +54,9 @@ pub enum Step {
     Received,
     FileDone,
     DeletedByContact,
+    Kept,
+    Saved,
+    NotAllowed,
 }
 
 /// The serial line for `step`, in a development build; None in every other.
@@ -64,6 +70,9 @@ pub fn step_line(step: Step) -> Option<String> {
         Step::Received => "[SIMPLEX] message received",
         Step::FileDone => "[SIMPLEX] file received",
         Step::DeletedByContact => "[SIMPLEX] message deleted by contact",
+        Step::Kept => "[SIMPLEX] chats kept",
+        Step::Saved => "[SIMPLEX] chats saved",
+        Step::NotAllowed => "[SIMPLEX] stopped: setup runs only NONOS software",
     }))
 }
 
@@ -77,5 +86,22 @@ impl super::state::Model {
     /// The line of `step`, for the pump to write, in a development build.
     pub(super) fn say_step(&mut self, step: Step) {
         self.serial.extend(step_line(step));
+    }
+
+    /// The window stopped for `why`: shown once, with the list in front of
+    /// a name the start no longer asks for, and said in a development build
+    /// when it is setup's choice. True when the window must repaint.
+    pub fn stopped(&mut self, why: &'static str) -> bool {
+        if self.notice == why {
+            return false;
+        }
+        if matches!(self.focus, Focus::Name | Focus::Named) {
+            self.focus = Focus::List;
+        }
+        self.notice = String::from(why);
+        if why == super::says::NOT_ALLOWED {
+            self.say_step(Step::NotAllowed);
+        }
+        true
     }
 }

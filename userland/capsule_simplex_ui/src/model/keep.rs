@@ -28,6 +28,7 @@ use nonos_serve_wire::boxed::{
 
 use super::box_ask::{BoxAnswer, BoxAsk};
 use super::delete::Confirm;
+use super::dev_line::Step;
 use super::state::Model;
 
 pub const FORGET_ASK: &str =
@@ -84,7 +85,21 @@ impl Model {
             return;
         }
         if let Some((kept, saved)) = keep_reply_of(&a.body) {
-            self.home = String::from(keep_word(kept, saved));
+            let word = keep_word(kept, saved);
+            self.say_home(word);
+            self.home = String::from(word);
+        }
+    }
+
+    /// In a development build, a line as the chats leave the session for the
+    /// box and one as a save of them is whole, each once until it changes.
+    fn say_home(&mut self, word: &str) {
+        let was_kept = !self.home.is_empty() && self.home != "live";
+        if word != "live" && !was_kept {
+            self.say_step(Step::Kept);
+        }
+        if word.starts_with("saved") && !self.home.starts_with("saved") {
+            self.say_step(Step::Saved);
         }
     }
 
