@@ -22,6 +22,7 @@
 //! answers only beside a marker, so a half-finished save restores nothing.
 
 mod answers;
+mod ask;
 mod check;
 mod consent;
 mod era;
@@ -35,6 +36,7 @@ mod rules;
 mod store_wait;
 
 pub use answers::Answers;
+pub use ask::{asks_software, ASK_CLEARED, ASK_DIR, ASK_MARK, ASK_SOFTWARE_PATH};
 pub use check::{check, check_record};
 pub use consent::{asks_again, consent_token, CONSENT_LEN, CONSENT_PATH, CONSENT_STAGED_PATH};
 pub use kept::{Host, Kept, Name, Tier};

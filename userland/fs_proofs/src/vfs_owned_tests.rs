@@ -116,7 +116,7 @@ fn two(a: &str, b: &str) -> Vec<u8> {
     out
 }
 
-const OWNED_PATHS: [(&str, u32); 17] = [
+const OWNED_PATHS: [(&str, u32); 18] = [
     ("/data/wallet.vault", WALLET),
     ("/data/wallet.words", WALLET),
     ("/data/wallet.accounts", WALLET),
@@ -134,6 +134,7 @@ const OWNED_PATHS: [(&str, u32); 17] = [
     ("/nonos/nsh/roles.anchor", NSH_ATTEST),
     ("/nonos/nsh/host.keys", NSH_ATTEST),
     ("/nonos/wifi/saved", NET_CORE),
+    ("/nonos/ask/installed-software", SETTINGS_1),
 ];
 
 /// Every op that names one path.
@@ -234,6 +235,18 @@ fn one_owner_does_not_reach_another_owners_tree() {
     }
     for other in [TERMINAL, FILES_2, NSH_ATTEST, POLICY, WALLET, SHELL] {
         assert!(!gate(OP_OPEN, &pair("/nonos/wifi/saved"), other));
+    }
+    // The mark that asks setup again: Settings leaves it, the wizard reads
+    // and clears it, and no other sender reaches it, policy and the
+    // installer included.
+    for owner in [SETTINGS_1, SETUP] {
+        assert!(gate(OP_OPEN, &pair("/nonos/ask/installed-software"), owner));
+        assert!(gate(OP_STORE_PERSIST, &pair("/nonos/ask/installed-software"), owner));
+        assert!(gate(OP_MKDIR, &pair("/nonos/ask"), owner));
+    }
+    for other in [POLICY, INSTALL, NET_CORE, TERMINAL, FILES_2, SHELL, STRANGER] {
+        assert!(!gate(OP_OPEN, &pair("/nonos/ask/installed-software"), other), "{other}");
+        assert!(!gate(OP_MKDIR, &pair("/nonos/ask"), other), "{other}");
     }
 }
 
@@ -600,6 +613,9 @@ fn the_owner_table_matches_the_manifests_and_the_owners_paths() {
         .contains("b\"/nonos/lock/record\""));
     assert!(include_str!("../../capsule_nsh_attest/src/store.rs")
         .contains("pub const DIR: &[u8] = b\"/nonos/nsh\";"));
+    let ask = include_str!("../../policy_proto/src/setup_record/ask.rs");
+    assert!(ask.contains("ASK_DIR: &[u8] = b\"/nonos/ask\";"));
+    assert!(ask.contains("ASK_SOFTWARE_PATH: &[u8] = b\"/nonos/ask/installed-software\";"));
     let wifi = include_str!("../../nonos_wifi_client/src/saved/file.rs");
     assert!(wifi.contains("b\"/nonos/wifi\";") && wifi.contains("b\"/nonos/wifi/saved\";"));
 }
