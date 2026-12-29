@@ -127,4 +127,7 @@ pub struct State {
     // A search under way, a page on each tick, so its hits appear as they
     // are found and Esc stops it between two pages.
     pub search: Option<super::screen_search::Search>,
+    // A file a program in front asked for, while the person picks it here
+    // and while its bytes go to or from that program (pick.rs).
+    pub pick: super::pick::Pick,
 }

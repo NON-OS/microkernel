@@ -36,6 +36,9 @@ const FOCUSED: Look =
 /// the same facade the rest of the chrome draws with, so a long status pushes
 /// the caret exactly as far as the glyphs actually ran.
 pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
+    if super::pick_foot::paint_pick_foot(state, fb) {
+        return;
+    }
     let (w, r, m, foot_px, gap) = (fb.width, roles(), metrics(), font(FOOT_PX), px(GAP));
     let (band, x0) = (w.saturating_sub(m.sidebar_w), m.sidebar_w);
     let y = fb.height.saturating_sub(m.footer_h);

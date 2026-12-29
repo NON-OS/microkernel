@@ -67,6 +67,7 @@ impl State {
             stick: super::stick_poll::StickCard::new(),
             copy: None,
             search: None,
+            pick: super::pick::Pick::default(),
         }
     }
 }

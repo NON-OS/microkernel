@@ -18,8 +18,12 @@ use nonos_app_skeleton::{
     App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer, KEY_ESC,
 };
 
+use nonos_libc::{ipc_reply, mk_pid_alive, mk_uptime_ms};
+use nonos_pick_wire::{is_pick, Sender, ASK_OPEN, ASK_SAVE};
+
 use super::clipboard_paste::{cancel_copy, tick_copy};
 use super::copy_job::PER_TICK;
+use super::pick_store::VfsStore;
 
 use super::event::on_event;
 use super::manifest::manifest;
@@ -33,6 +37,10 @@ use super::target_at::rehover;
 /// make the second the polls keep to.
 const COPY_TICK_MS: i64 = 16;
 const POLL_EVERY: u32 = 60;
+
+fn now_ms() -> u64 {
+    u64::try_from(mk_uptime_ms()).unwrap_or(0)
+}
 
 pub struct FileManager {
     state: State,
@@ -55,6 +63,14 @@ impl App for FileManager {
     /// click or the wheel can change what lies under it. A change of hover or
     /// press repaints an event that would otherwise not.
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
+        let pressed = match event.kind {
+            InputKind::ButtonDown => super::pick_foot::button_at(&self.state, event.x, event.y),
+            _ => super::pick::key(&self.state, &event),
+        };
+        if let Some(act) = pressed {
+            let mut store = VfsStore { owner_pid: self.state.owner_pid };
+            return super::pick::act(&mut self.state, act, &mut store);
+        }
         // Esc stops a copy running, and closing the window does too: neither
         // leaves the part made.
         if self.state.copy.is_some() && event.is_key_down() && event.code == KEY_ESC {
@@ -107,6 +123,10 @@ impl App for FileManager {
     /// still run once a second, as they do with no copy.
     fn on_tick(&mut self) -> bool {
         let s = &mut self.state;
+        let owner = s.pick.desk.owner();
+        let mut store = VfsStore { owner_pid: s.owner_pid };
+        let ended =
+            owner.is_some_and(|g| super::pick::tick(s, now_ms(), mk_pid_alive(g), &mut store));
         let searching = super::screen_search::tick_search(s);
         let copying = tick_copy(&mut s.copy, PER_TICK, &mut s.status, &mut s.undo);
         if copying && s.copy.is_none() {
@@ -117,7 +137,24 @@ impl App for FileManager {
             return true;
         }
         let opened = super::open_arg::poll_open_arg(s);
-        super::stick_poll::poll_stick(s) || opened || copying || searching
+        super::stick_poll::poll_stick(s) || opened || copying || searching || ended
+    }
+
+    /// A pick frame from a program (nonos_pick_wire), answered to that pid
+    /// alone; every other frame is dropped unread, as it always was.
+    fn peer_frame(&mut self, sender: u32, frame: &[u8]) -> bool {
+        if !is_pick(frame) {
+            return false;
+        }
+        let asking = matches!(frame.get(4), Some(&ASK_OPEN | &ASK_SAVE));
+        let facts = super::pick_sender::facts(sender, asking);
+        let from = Sender { group: facts.group, in_front: facts.in_front, name: &facts.name };
+        let mut store = VfsStore { owner_pid: self.state.owner_pid };
+        let reply = super::pick::heard(&mut self.state, &from, frame, now_ms(), &mut store);
+        if !reply.is_empty() {
+            let _ = ipc_reply(sender, &reply);
+        }
+        true
     }
 
     fn tick_interval_ms(&self) -> i64 {
