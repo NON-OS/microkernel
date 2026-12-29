@@ -140,6 +140,32 @@ class Load(unittest.TestCase):
         files = dict(FILES, **{"u/a.steps": "# Medium: Telegram/../x\n" + "\n".join(PRELUDE + ["type:a"])})
         self.bad(REG, "on its Medium line, which is no package name", files)
 
+    def test_a_models_line_names_the_tiers_a_row_asks_engine_tide_for(self):
+        head = "# Models: coder-1.5b\n#  Models:  coder-1.5b\n"
+        files = dict(FILES, **{"u/a.steps": head + "\n".join(PRELUDE + ["type:a"])})
+        reg = REG.replace('pass = ["summary"]', 'machine = ["--mem", "class-4g"]\npass = ["summary"]', 1)
+        d, reg = tree(files, reg)
+        rows, _ = load(d, reg)
+        self.assertEqual((rows[0].models, rows[1].models), (("coder-1.5b",), ()))
+        self.assertEqual(ti.models.tiers(rows), ["coder-1.5b"])
+        self.assertEqual(ti.models.tiers(rows[1:]), [])
+
+    def test_a_models_line_naming_no_tier_is_refused(self):
+        files = dict(FILES, **{"u/a.steps": "# Models: coder-9b\n" + "\n".join(PRELUDE + ["type:a"])})
+        self.bad(REG, "names 'coder-9b' on its Models line, which is no Qwen tier", files)
+
+    def test_a_model_is_asked_of_the_guest_of_a_class_that_holds_it(self):
+        files = dict(FILES, **{"u/a.steps": "# Models: coder-7b\n" + "\n".join(PRELUDE + ["type:a"])})
+        self.bad(REG, "names a model and no --mem class-<name>", files)
+        for mem, said in (("4096M", "no --mem class-<name>"), ("class-5g", "no --mem class-<name>"),
+                          ("class-4g", "coder-7b is not held in memory in the class-4g guest"),
+                          ("class-16g", "coder-7b is not held in memory in the class-16g guest")):
+            reg = REG.replace('pass = ["summary"]', f'machine = ["--mem", "{mem}"]\npass = ["summary"]', 1)
+            self.bad(reg, re.escape(said), files)
+        reg = REG.replace('pass = ["summary"]', 'machine = ["--mem", "class-8g"]\npass = ["summary"]', 1)
+        d, reg = tree(files, reg)
+        self.assertEqual(load(d, reg)[0][0].models, ("coder-7b",))
+
     def bad(self, reg, said, files=FILES):
         d, _ = tree(files, reg)
         with self.assertRaisesRegex(RegistryError, said):
@@ -323,6 +349,32 @@ class TreeRegistry(unittest.TestCase):
         self.assertEqual(len(plan(quick)), len([b for b in boots if len(b.rows) > 1]))
         self.assertEqual({r.id for r in self.rows} - {r.id for r in quick},
                          {b.rows[0].id for b in boots if len(b.rows) == 1} | {r.id for r in kept_chain(self.rows)})
+
+    def test_the_agent_row_has_its_coder_a_guest_of_the_4g_class_and_the_agent(self):
+        row = next(r for r in self.rows if r.id == "agent-live")
+        self.assertEqual(row.models, ("coder-1.5b",))
+        self.assertEqual(row.machine, ("--mem", "class-4g"))
+        self.assertIn("4096M", ti.machine_args(row.machine, 1500, 60))
+        with self.assertRaisesRegex(ti.StampError, "needs 4200 MiB, more than the class-4g guest"):
+            ti.machine_args(row.machine, 4200, 60)
+        self.assertIn("nonos-capsule-agent", row.features)
+        self.assertIn("nonos-capsule-agent", ti.features(self.rows))
+        self.assertIn("--tide", ti.build_args(self.rows))
+        self.assertEqual(ti.models.tiers(self.rows), ["coder-1.5b"])
+        self.assertIn("agent-live", [r.id for r in ti.pick(ROOT, self.rows, "desktop")])
+
+    def test_the_agent_row_passes_on_red_then_green_then_shipped_alone(self):
+        from nonos_test_image.judge import verdict
+        row = next(r for r in self.rows if r.id == "agent-live")
+        lines = ["engine: coder-1.5b: held in memory", "run: type yes to have the coder write add.py against these tests",
+                 "tester: test_add.py: 0 passed, 2 failed, 140 ms, before any code", "coder: add.py, 3 lines",
+                 "tester: test_add.py: 2 passed, 0 failed, 150 ms", "run: add.py: shipped, sha256 " + "a" * 64]
+        self.assertTrue(verdict(row.judge, "\n".join(lines))[0])
+        for cut in (lines[:2] + lines[3:], lines[:4] + lines[5:], lines[:5], [lines[0]] + lines[2:],
+                    lines[:2] + lines[4:5] + lines[2:4] + lines[5:],
+                    lines[:4] + ["tester: test_other.py: 2 passed, 0 failed, 150 ms"] + lines[5:],
+                    lines + ["run: not started: engine.tide opened no coder model"]):
+            self.assertFalse(verdict(row.judge, "\n".join(cut))[0], cut)
 
     def test_the_test_image_carries_every_row_it_serves(self):
         args = ti.build_args(self.rows)
@@ -544,6 +596,26 @@ class Stamp(unittest.TestCase):
         self.assertEqual(ti.check(self.d, json.loads(json.dumps(rec))), (self.d / ti.IMAGE, self.d / ti.DRIVE))
         self.assertIn("nonos-capsule-lua-test", rec["features"])
 
+    def test_no_tier_named_means_no_models_drive(self):
+        rec = ti.stamp(self.d, self.rows, "c")
+        self.assertEqual((rec["models"], rec["models_drive"]), ([], None))
+        self.assertIsNone(ti.models_drive(self.d, rec))
+
+    def test_a_tier_named_stamps_the_models_drive_and_holds_it_to_its_role(self):
+        rows = self.rows + [Row("m", "m.steps", ("--mem", "class-4g"), ("x",), (), models=("coder-1.5b",))]
+        rec = json.loads(json.dumps(ti.stamp(self.d, rows, "c")))
+        self.assertEqual((rec["models"], rec["models_drive"]), (["coder-1.5b"], ti.models.DRIVE))
+        with self.assertRaisesRegex(ti.StampError, "no models drive at .*, for coder-1.5b"):
+            ti.models_drive(self.d, rec)
+        drive = self.d / ti.models.DRIVE
+        drive.write_bytes(b"NONOSPKD" + b"\0" * 4 + (1).to_bytes(4, "little"))
+        with self.assertRaisesRegex(ti.StampError, "no models drive"):
+            ti.models_drive(self.d, rec)
+        drive.write_bytes(b"NONOSPKD" + b"\0" * 4 + (2).to_bytes(4, "little"))
+        self.assertEqual(ti.models_drive(self.d, rec), drive)
+        with self.assertRaisesRegex(ti.StampError, "no models drive"):
+            ti.models_drive(self.d, dict(rec, models_drive="elsewhere.img"))
+
     def test_an_image_rebuilt_since_the_stamp_is_refused(self):
         rec = ti.stamp(self.d, self.rows, "c")
         (self.d / ti.IMAGE).write_bytes(stick(tail=b"other"))
@@ -673,7 +745,7 @@ class SmallMemory(unittest.TestCase):
             for i, arg in enumerate(machine[:-1]):
                 if arg == "--mem":
                     with self.subTest(row=row["id"]):
-                        self.assertIn(machine[i + 1], ("least", "below-least", "short"))
+                        self.assertIn(machine[i + 1], ("least", "below-least", "short", *ti.CLASS_MEM))
 
     def test_too_little_memory_for_the_system_is_said_by_the_loader(self):
         rows = {r["id"]: r for r in tomllib.loads((ROOT / ti.REGISTRY).read_text())["row"]}

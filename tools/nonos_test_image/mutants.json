@@ -1102,5 +1102,41 @@
   "file": "tools/nonos_test_image/__init__.py",
   "old": "    if images(rows):\n        args += [\"--toolchain\", f\"linux={MEDIUM_TREE}\"]\n",
   "new": ""
+ },
+ {
+  "name": "models-line-ignored",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "        models = model_tiers(head)\n",
+  "new": "        models = ()\n"
+ },
+ {
+  "name": "unknown-tier-taken",
+  "file": "tools/nonos_test_image/rows.py",
+  "old": "            if unknown:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "models-drive-role-unread",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": " or pkg_drive.role_of(path) != pkg_drive.ROLES[\"models\"]:",
+  "new": ":"
+ },
+ {
+  "name": "models-drive-unstamped",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "\"models_drive\": models.DRIVE if models.tiers(rows) else None",
+  "new": "\"models_drive\": None"
+ },
+ {
+  "name": "agent-green-any-test",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": ".*?tester(?: \\d+)?: \\1: ",
+  "new": ".*?tester(?: \\d+)?: test_\\w+\\.py: "
+ },
+ {
+  "name": "agent-mem-default",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "machine = [\"--mem\", \"class-4g\"]\n",
+  "new": ""
  }
 ]

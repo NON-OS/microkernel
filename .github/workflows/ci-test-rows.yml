@@ -175,12 +175,16 @@ jobs:
           echo "test image built in $(( (SECONDS - began) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
       # The image is mostly unwritten blocks: tar keeps them as holes and
       # zstd packs the rest, so the jobs below download a fraction of it.
-      - name: Pack the image, its stamp and its packages drive
+      # The models drive holds the Qwen tiers rows name on a `# Models:`
+      # line (the coder of the agent row), which tools/nonos-test-image
+      # fetched to their pins and packed.
+      - name: Pack the image, its stamp, its packages drive and its models drive
         run: |
           set -euo pipefail
           mapfile -t files < <(python3 -c 'import json; s = json.load(open("target/dev/test-image.json"))
           print("target/dev/test-image.json"); print(s["image"])
-          print(s["drive"]) if s.get("drive") else None')
+          print(s["drive"]) if s.get("drive") else None
+          print(s["models_drive"]) if s.get("models_drive") else None')
           tar --sparse -hcf - "${files[@]}" | zstd -T0 -6 -q -o "$RUNNER_TEMP/test-image.tar.zst"
           {
             for f in "${files[@]}"; do echo "$f: $(du -h --apparent-size "$f" | cut -f1) ($(du -h "$f" | cut -f1) written)"; done

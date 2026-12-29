@@ -247,6 +247,11 @@ def main(argv=None):
     try:
         record = ti.read(ROOT)
         img, drive = ti.check(ROOT, record)
+        models = ti.models_drive(ROOT, record)
+        asked = sorted({t for b in boots for r in b.rows for t in r.models})
+        if asked and set(asked) - set(record.get("models") or []):
+            raise ti.StampError(f"{ti.STAMP} has no models drive with {', '.join(asked)}, which rows name; "
+                                "run make test-image")
         ti.check_set(record, a.set)
         least, kernel = record.get("least_memory_mib"), record.get("kernel_mib")
         for b in boots:
@@ -274,6 +279,8 @@ def main(argv=None):
         qmp.unlink(missing_ok=True)
         args = list(boot.machine) if boot.kept else ti.machine_args(boot.machine, least, kernel)
         args += ["--state", str(state)] + (["--package-drive", str(drive.relative_to(ROOT))] if drive else [])
+        if models and any(r.models for r in boot.rows):
+            args += ["--model-drive", str(models.relative_to(ROOT))]
 
         def drop():
             if not boot.kept:
