@@ -20,8 +20,10 @@
 pub mod compose;
 pub mod elf_symbol;
 pub mod evidence;
+pub mod exec_window;
 pub mod public_key;
 pub mod stage_measure;
+pub mod window_fit;
 
 // The stage reading of the carried kernel, its signatures and its
 // admission, mounted as they are, with the image format of the loader, signed
@@ -44,6 +46,20 @@ pub mod signature_message;
 #[allow(clippy::manual_non_exhaustive)]
 #[path = "../../../nonos-apple-stage1/src/kernel_check.rs"]
 pub mod kernel_check;
+
+// The reading and placing of the kernel by the stage, for window_fit.
+#[path = "../../../nonos-bootloader/src/arch/aarch64/cpu/image_header.rs"]
+pub mod image_header;
+#[path = "../../../nonos-bootloader/src/loader/core/exec/image_rules.rs"]
+pub mod image_rules;
+#[path = "../../../nonos-apple-stage1/src/kernel_load.rs"]
+pub mod kernel_load;
+#[path = "../../../nonos-apple-stage1/src/kernel_load_elf.rs"]
+pub mod kernel_load_elf;
+#[path = "../../../nonos-apple-stage1/src/kernel_load_elf_fields.rs"]
+pub mod kernel_load_elf_fields;
+#[path = "../../../nonos-apple-stage1/src/kernel_load_place.rs"]
+pub mod kernel_load_place;
 
 pub use compose::{check, compose, Carried, Refusal, Trust};
 pub use nonos_mldsa65::PUBLIC_LEN;

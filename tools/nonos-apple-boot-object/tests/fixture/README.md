@@ -6,7 +6,7 @@ used for nothing but these tests.
 
 | File | What |
 |---|---|
-| `kernel.elf` | the test kernel: `python3 scripts/apple_stage1_test_kernel.py kernel.elf` |
+| `kernel.elf` | the test kernel: `python3 scripts/apple_stage1_test_kernel.py --entered kernel.elf` |
 | `kernel_root.bin`, `kernel_root.bin.transcript`, `kernel.trailer` | its enrolment: `nonos-stark-enroll kernel kernel.elf kernel_root.bin kernel.trailer` |
 
 The tests sign `kernel.elf` under throwaway keys at run time and append
