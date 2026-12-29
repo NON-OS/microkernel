@@ -21,6 +21,7 @@ mod attach_steps;
 mod bdf_to_source_id;
 mod block_device;
 mod map_device;
+pub mod release_time;
 mod unmap_device;
 
 pub use bdf_to_source_id::bdf_to_source_id;

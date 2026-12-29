@@ -170,6 +170,7 @@ mod dead_parser_tests;
 mod inbox_split;
 #[cfg(test)]
 mod iommu_docs_tests;
+mod iommu_release_time;
 mod mmap_masked;
 #[cfg(test)]
 mod procstat_redact_tests;
