@@ -13,9 +13,10 @@ image is the default) and proves what the profile promises on its serial
 log (nonos_boot_walk/profiles.py, profile_verdicts.py). With --profile full
 it boots the image make full sealed, the twin of standard with every app
 and service a person can use, and proves on one boot each app init starts,
-no capsule it does not carry, the Terminal and the Power key; the tools,
-which start on demand, read not run, so it passes only once a step starts
-them. Without --profile, the walk of the boot smoke below.
+no capsule it does not carry, the Terminal, an agent run on coder-1.5b whose
+sealed test the box failed before any code and passed after it
+(nonos_boot_walk/agent-live.steps), and the Power key; the other tools, which
+start on demand, read not run, so it passes only once a step starts them. Without --profile, the walk of the boot smoke below.
 
 The first boot walks first-boot setup to the desktop, opens it from its lock
 screen (nonos_boot_walk/first.steps), runs one command in the Terminal, at most

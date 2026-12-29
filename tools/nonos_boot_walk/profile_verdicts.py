@@ -159,7 +159,7 @@ def server(log, features, off, answer):
 # (src/userspace/tool_capsules) and which no step of this walk starts.
 FULL_AT_BOOT = {"city": "app.city", "clock": "app.clock", "drives": "drives",
                 "image-viewer": "app.image_viewer", "payment": "payment", "tide": "engine.tide"}
-FULL_ON_DEMAND = {"linux_box": "app.linux.box", "wasm": "tool.wasm"}
+FULL_ON_DEMAND = {"agent": "tool.agent", "linux_box": "app.linux.box", "wasm": "tool.wasm"}
 RAN = "[LOG] [NONOS] Handoff OK"
 
 
@@ -184,13 +184,47 @@ def full(log, features, off, carried, catalogue, apps):
     checks += [
         ("no capsule started that the full image does not carry", not names & (catalogue - carried)),
         ("the Terminal ran the command on the desktop", ran >= 0),
+    ]
+    checks += agent_live(log, ran)
+    checks += [
         ("the Power key asked to power off on the desktop", asked >= 0),
         ("power off went through the leave phase after it", verdict.at(log, verdict.LEFT, asked) >= 0),
         ("the machine powered itself off", bool(off)),
     ]
     checks += [(f"{label(apps, slug)} started on demand, as {name}", None)
-               for slug, name in sorted(FULL_ON_DEMAND.items())]
+               for slug, name in sorted(FULL_ON_DEMAND.items()) if slug != "agent"]
     return verdict.chain(log, checks)
+
+
+# What agent prints of its run (userland/tool_agent print.rs, drive.rs).
+AGENT_MODEL = "engine: coder-1.5b: held in memory"
+AGENT_ASKS = "run: type yes to have the coder write"
+AGENT_RED = re.compile(r"tester(?: \d+)?: (test_\w+\.py): 0 passed, [1-9]\d* failed, \d+ ms, before any code")
+AGENT_SHIPPED = re.compile(r"run: (\w+\.py): shipped, sha256 [0-9a-f]{64}")
+
+
+def agent_live(log, start):
+    """The agent run of agent-live.steps, after `start`, as [(what, held)]:
+    coder-1.5b held in memory, the sealed tests shown and the yes asked for,
+    a sealed test that failed in the box before any code, the same test
+    passing in the box after the coder wrote its file, and the file
+    shipped with its digest. Only a run the box saw go red, then green,
+    passes; the walk types the goal and yes and nothing else."""
+    model = verdict.at(log, AGENT_MODEL, start)
+    asked = verdict.at(log, AGENT_ASKS, model)
+    red = AGENT_RED.search(log, asked) if asked >= 0 else None
+    green = None
+    if red:
+        test = re.escape(red.group(1))
+        green = re.compile(rf"tester(?: \d+)?: {test}: [1-9]\d* passed, 0 failed, \d+ ms(?!, before)").search(log, red.end())
+    shipped = AGENT_SHIPPED.search(log, green.end()) if green else None
+    return [
+        ("the agent opened coder-1.5b held in memory", model >= 0),
+        ("the planner showed its sealed tests and asked for a yes", asked >= 0),
+        ("a sealed test failed in the box before any code", red is not None),
+        ("the same test passed in the box after the coder wrote its file", green is not None),
+        ("the file shipped with its digest", shipped is not None),
+    ]
 
 
 def label(apps, slug):

@@ -13,6 +13,7 @@ import threading
 import unittest
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -164,6 +165,31 @@ class Twin(unittest.TestCase):
         self.assertEqual(profiles.image(ROOT, "core"), ROOT / "target/dev/tree/target/release/core-dev/nonos.img")
 
 
+# What agent prints of a run that ships, as its serial copy holds it
+# (userland/tool_agent print.rs and drive.rs, agent_run run.rs).
+AGENT_RUN = (
+    "engine: coder-1.5b: held in memory\n"
+    "engine: coder-1.5b is the coder; engine.tide holds 1 models, 0 sessions, 1065 MiB of models, 0 MiB of caches\n"
+    "run: the files of this run go in /home/agent/1a2b3c4d\n"
+    "planner: plans the goal: add two numbers\n"
+    "planner writes:\nTASK calc.py\nFILE: test_calc.py\n```python\nimport unittest\nimport calc\n```\n"
+    "planner: the sealed test of calc.py: test_calc.py\n    import unittest\n    import calc\n"
+    "run: type yes to have the coder write calc.py against these tests; anything else stops here\n"
+    "tester: runs test_calc.py before any code; it must fail\n"
+    "tester: test_calc.py: 0 passed, 1 failed, 812 ms, before any code\n"
+    "    ModuleNotFoundError: No module named 'calc'\n"
+    "coder: writes calc.py (try 1)\n"
+    "coder writes:\nFILE: calc.py\n```python\ndef add(a, b):\n    return a + b\n```\n"
+    "coder: calc.py written, 31 bytes; the change\n    +def add(a, b):\n    +    return a + b\n"
+    "tester: runs test_calc.py in the box\n"
+    "tester: test_calc.py: 1 passed, 0 failed, 640 ms\n    test_add (test_calc.T.test_add) ... ok\n"
+    "reviewer: reads calc.py\nreviewer writes:\nAPPROVE\nreviewer: approves it\n"
+    "run: shipped calc.py\n    def add(a, b):\n        return a + b\n"
+    "run: calc.py: shipped, sha256 " + "ab" * 32 + "\n"
+    "run: the City reads this run from /home/.city/00112233445566778899aabbccddeeff.nevl\n"
+)
+
+
 class Full(unittest.TestCase):
     """The walk of the image of make full: the apps init starts, nothing it
     does not carry, the Terminal and the Power key; the tools not run."""
@@ -177,7 +203,7 @@ class Full(unittest.TestCase):
         cls.carried, cls.catalogue = own.handles(ROOT, cls.feats), own.handles(ROOT)
         spawn = "".join(f"[SPAWN] name={n} pid=0x9 caps=0x0 entry=0x0\n" for n in pv.FULL_AT_BOOT.values())
         cls.log = ("[NONOS] Handoff OK\n" + image_line(cls.feats) + SETUP + spawn
-                   + DESKTOP[len(SETUP):] + "[LOG] [NONOS] Handoff OK\n" + OFF)
+                   + DESKTOP[len(SETUP):] + "[LOG] [NONOS] Handoff OK\n" + AGENT_RUN + OFF)
 
     def judge(self, log, off=True):
         return pv.full(log, self.feats, off, self.carried, self.catalogue, self.apps)
@@ -277,7 +303,9 @@ class Plans(unittest.TestCase):
         self.assertEqual(len(full), 1)
         self.assertEqual(full[0][2][full[0][2].index("--net") + 1], "nat")
         self.assertIn("iommu=intel", full[0][2])
-        self.assertEqual(full[0][1], walk.STAGES[walk.FIRST], "to the desktop, the Terminal, the Power key")
+        first, terminal, off = walk.STAGES[walk.FIRST]
+        self.assertEqual(full[0][1], (first, terminal, (walk.AGENT, 1), off),
+                         "to the desktop, the Terminal, the agent run, the Power key")
         for name in (*profiles.NAMES, profiles.FULL):
             with self.subTest(name=name):
                 self.assertIn("hold-at-off", self.boots(name)[0][2])
@@ -314,3 +342,47 @@ class Ask(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def shipped_first(run):
+    """`run` with its shipped line moved before its first test: a line of an
+    earlier run, which proves nothing of this one."""
+    line = next(l for l in run.splitlines(keepends=True) if ": shipped, sha256" in l)
+    return line + run.replace(line, "")
+
+
+class AgentLive(unittest.TestCase):
+    """The agent row of the walk of make full: it holds only on a run whose
+    sealed test the box failed before any code and passed after it."""
+
+    def judge(self, run):
+        return [(w, h) for w, h in pv.agent_live("[LOG] [NONOS] Handoff OK\n" + run, 0)]
+
+    def test_a_run_that_went_red_then_green_and_shipped_holds_every_line(self):
+        self.assertTrue(all(h for _, h in self.judge(AGENT_RUN)), self.judge(AGENT_RUN))
+        tagged = AGENT_RUN.replace("tester: test_calc.py", "tester 1: test_calc.py")
+        self.assertTrue(all(h for _, h in self.judge(tagged)), "a goal of two tasks names its worker")
+
+    def test_each_missing_step_fails_its_line(self):
+        red = "tester: test_calc.py: 0 passed, 1 failed, 812 ms, before any code"
+        green = "tester: test_calc.py: 1 passed, 0 failed, 640 ms"
+        cases = [
+            (AGENT_RUN.replace("coder-1.5b: held", "coder-7b: held"), "opened coder-1.5b"),
+            (AGENT_RUN.replace("run: type yes", "run: x"), "asked for a yes"),
+            (AGENT_RUN.replace(red, ""), "before any code"),
+            (AGENT_RUN.replace(red, red.replace("0 passed, 1 failed", "1 passed, 0 failed")), "before any code"),
+            (AGENT_RUN.replace(green, ""), "after the coder wrote"),
+            (AGENT_RUN.replace(green, green.replace("test_calc.py", "test_other.py")), "after the coder wrote"),
+            (AGENT_RUN.replace(green, green.replace("1 passed, 0 failed", "0 passed, 1 failed")), "after the coder wrote"),
+            (green + "\n" + AGENT_RUN.replace(green, ""), "after the coder wrote"),
+            (AGENT_RUN.replace(": shipped, sha256", ": not shipped: no"), "shipped with its digest"),
+            (shipped_first(AGENT_RUN), "shipped with its digest"),
+        ]
+        for run, want in cases:
+            failed = [w for w, h in self.judge(run) if not h]
+            self.assertTrue(failed and want in failed[0], (want, failed))
+
+    def test_the_walk_types_the_goal_and_yes_and_nothing_else(self):
+        typed = [l for l in (HERE / "agent-live.steps").read_text().splitlines() if l.startswith("type:")]
+        self.assertEqual(typed, ["type:agent --model coder-1.5b add two numbers", "type:yes"])
+        self.assertEqual(profiles.full_stages()[2], (walk.AGENT, 1))

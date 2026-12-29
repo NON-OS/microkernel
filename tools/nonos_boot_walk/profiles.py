@@ -76,6 +76,13 @@ def desktop_stages(route_direct=False):
     return ((tuple(direct(first)) if route_direct else walk.FIRST, 1), (walk.OFF, 1))
 
 
+def full_stages():
+    """The first boot of make full: setup to the desktop, the Terminal, the
+    agent run on coder-1.5b (agent-live.steps), then the Power key."""
+    first, terminal, off = walk.STAGES[walk.FIRST]
+    return (first, terminal, (walk.AGENT, 1), off)
+
+
 def ask(port, secs=20):
     """Connect to the host's `port` and read what comes in `secs`: the bytes,
     empty when the connection opened and nothing answered, None when it
@@ -132,7 +139,7 @@ def run(root, name, img, out):
         if name == FULL:
             from nonos_config import catalogue, full
             from nonos_own_image import started
-            _, off, log = walk.boot(img, state, out / "first", walk.STAGES[walk.FIRST], held,
+            _, off, log = walk.boot(img, state, out / "first", full_stages(), held,
                                     ("--stick", *NAT, *IOMMU, *HELD))
             carried = started.handles(root, feats)
             return profile_verdicts.full(log, feats, off, carried, started.handles(root), full.APPS)

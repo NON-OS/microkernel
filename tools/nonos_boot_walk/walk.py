@@ -23,6 +23,8 @@ from nonos_qemu.machine import accel  # noqa: E402
 HERE = Path(__file__).resolve().parent
 FIRST, AGAIN = HERE / "first.steps", HERE / "again.steps"
 TERMINAL, OFF = HERE / "terminal.steps", HERE / "off.steps"
+# The agent run of make full, on coder-1.5b (profiles.py, profile_verdicts.agent_live).
+AGENT = HERE / "agent-live.steps"
 # The steps files each boot takes in order, each with how many times it may
 # be taken before the walk stops there: the Terminal's again, as nothing on
 # serial says its window came forward (terminal.steps).
