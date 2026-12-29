@@ -35,20 +35,24 @@ mod lookup;
 mod name;
 mod pages;
 mod parse;
+pub mod parts;
 mod piece;
 mod refused;
+pub mod split;
 mod verify;
 mod whole;
 mod write;
 
+pub use build::build_version;
 pub use build::{build, Source};
 pub use entry::Entry;
-pub use format::{ENTRY_LEN, HEADER_LEN, MAGIC, MAGIC_V1, MAX_ENTRIES, MAX_PACK, PAGE, VERSION, VERSION_V1};
+pub use format::{
+    ENTRY_LEN, HEADER_LEN, MAGIC, MAGIC_V1, MAX_ENTRIES, MAX_PACK, PAGE, VERSION, VERSION_V1,
+};
 pub use format::{MAGIC_V3, MAX_WHOLE, PIECE_LEN, VERSION_V3};
-pub use build::build_version;
 pub use index::Index;
 pub use kind::Kind;
 pub use parse::Pack;
 pub use piece::Piece;
-pub use whole::whole;
 pub use refused::Refused;
+pub use whole::whole;

@@ -20,7 +20,7 @@
 use alloc::format;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{slice::bytes::debug_line, mk_getpid};
+use nonos_libc::{mk_getpid, slice::bytes::debug_line};
 use nonos_linux_pack::Refused;
 
 use super::super::Why;
@@ -38,6 +38,14 @@ pub(super) fn landed(name: &str, files: usize, bytes: usize, before: u32) {
     let _ = debug_line(line.as_ref());
 }
 
+pub(super) fn landed_parts(name: &str, files: usize, parts: usize, bytes: usize, before: u32) {
+    let line = format!(
+        "[LINUX] {name}: {files} file(s) in {parts} packs of {bytes} bytes; store names {before} -> {}\n",
+        names()
+    );
+    let _ = debug_line(line.as_ref());
+}
+
 pub(super) fn refused(name: &str, why: Refused) -> Why {
     match why {
         Refused::Memory => {
@@ -45,7 +53,7 @@ pub(super) fn refused(name: &str, why: Refused) -> Why {
             Why::UNPACK_MEMORY
         }
         _ => {
-            say(name, "its files do not make one pack: past 64 MiB, or a name a pack cannot hold");
+            say(name, "its files do not make packs: a name a pack cannot hold, or a file past what pieces reach");
             Why::PACKAGE
         }
     }
