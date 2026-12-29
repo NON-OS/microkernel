@@ -18,7 +18,7 @@
 
 pub(crate) mod agents;
 pub(crate) mod agora;
-mod approvals;
+pub mod approvals;
 mod display;
 pub(crate) mod fault;
 pub mod keys;

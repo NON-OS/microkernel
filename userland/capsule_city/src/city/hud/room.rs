@@ -118,7 +118,7 @@ fn size(fb: &PaintBuffer, city: &City, hud: &Hud, part: Part) -> (u32, u32) {
             (r.2, r.3)
         }
         Part::Agents(rows) => (agents::width(), agents::height(rows)),
-        Part::Hall => (agents::width(), px(60)),
+        Part::Hall => (agents::width(), super::approvals::height(city, agents::width())),
         Part::Numbers(from, to) => (numbers::width(), numbers::height(to - from)),
     }
 }
