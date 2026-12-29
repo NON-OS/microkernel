@@ -62,7 +62,9 @@ pub fn row_body(state: &State, fb: &mut impl Surface, index: usize, y: u32, left
     text::left(fb, name_x, (y + row_sub_dy()) as i32, &loc, r.muted, sub_px);
     if let Some(said) = said {
         let after = if here { 0 } else { text::width(&loc, sub_px) + gap };
-        let words = text::truncate(said.words(), room.saturating_sub(after), sub_px);
+        let room = room.saturating_sub(after);
+        let fits = text::width(said.words(), sub_px) <= room;
+        let words = text::truncate(if fits { said.words() } else { said.short() }, room, sub_px);
         let ink = if said == Sign::Gone { r.muted } else { r.text };
         text::left(fb, name_x + after, (y + row_sub_dy()) as i32, &words, ink, sub_px);
     }

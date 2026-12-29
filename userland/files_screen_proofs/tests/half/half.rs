@@ -91,6 +91,7 @@ fn files_on_a_half_matches_its_goldens() {
         }
         for steps in [1, 7] {
             keep_named(screen, steps);
+            signs_whole(screen, steps);
         }
     }
     keep_not_offered_cut();
@@ -158,5 +159,23 @@ fn keep_not_offered_cut() {
     assert_eq!(key(&s, &enter), Some(Act::KeepFile), "Enter asks to keep");
     assert!(!offers(&s, Act::KeepFile), "keep offered with the words cut");
     assert!(f.buttons.iter().all(|(a, _)| *a != Act::KeepFile), "the keep button is drawn");
+    set_steps(1);
+}
+
+/// What a power off does to each file, as its row says it, is never cut:
+/// in a narrow column the row says it in fewer words.
+fn signs_whole(screen: (u32, u32), steps: u8) {
+    use files_screen_proofs::fm::keep::Sign;
+    use nonos_toolkit::text::watch::{take, Kind};
+    use nonos_toolkit::ttf::text_scale::set_steps;
+    set_steps(steps);
+    take();
+    shot(screen, states::kept_and_shut);
+    let said = [Sign::Kept, Sign::Older, Sign::Gone].map(|s| [s.words(), s.short()]).concat();
+    for (kind, run) in take() {
+        let cut = matches!(kind, Kind::Ellipsis | Kind::Cut);
+        let sign = said.iter().any(|w| w.starts_with(run.trim_end_matches('…')));
+        assert!(!(cut && sign), "{screen:?} at text step {steps}: {run:?} cut in a row");
+    }
     set_steps(1);
 }
