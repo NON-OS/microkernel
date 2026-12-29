@@ -36,6 +36,7 @@ impl Model {
             if chat.put(ci.item) && incoming {
                 if Some(chat.chat) == self.selected {
                     read_open = true;
+                    self.unseen |= !self.in_front;
                 } else {
                     chat.unread += 1;
                     self.unseen = true;

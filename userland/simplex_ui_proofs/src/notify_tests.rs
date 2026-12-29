@@ -16,7 +16,9 @@
 
 //! Notices: a message received in a chat that is not open raises one notice
 //! of fixed words, which name neither the sender nor what was written; a
-//! message sent, one in the open chat, or a page of history raises none; a
+//! message sent, one in the open chat while the window holds the keyboard,
+//! or a page of history raises none; one in the open chat while another
+//! window holds the keyboard raises one; a
 //! burst raises one, and the next waits QUIET_MS.
 
 use crate::fixture::event;
@@ -68,4 +70,20 @@ fn the_open_chat_a_sent_message_and_history_raise_none() {
     m.apply(event(&format!(r#"{{"type":"newChatItems","chatItems":[{ci}]}}"#)));
     page(&mut m, &ids(70, 80));
     assert!(!m.take_notice(0));
+}
+
+#[test]
+fn a_message_in_the_open_chat_raises_a_notice_only_while_the_window_is_behind() {
+    let open_msg = |m: &mut Model, id: i64| {
+        let unread = item(id, "z").replace("rcvRead", "rcvNew");
+        let ci = format!(r#"{{"chatInfo":{},"chatItem":{unread}}}"#, info());
+        m.apply(event(&format!(r#"{{"type":"newChatItems","chatItems":[{ci}]}}"#)));
+    };
+    let mut m = opened(1, 3);
+    assert!(m.in_front, "in front until the window manager says otherwise");
+    open_msg(&mut m, 60);
+    assert!(!m.take_notice(0), "in front, the open chat is seen");
+    m.in_front = false;
+    open_msg(&mut m, 61);
+    assert!(m.take_notice(0), "behind another window, it is not");
 }

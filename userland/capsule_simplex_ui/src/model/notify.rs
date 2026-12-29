@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! That a message came, for the desktop's notices: a message received in a
-//! chat that is not the open one raises one notice of fixed words, never its
+//! chat that is not the open one, or in the open one while another window
+//! holds the keyboard, raises one notice of fixed words, never its
 //! text, its sender's name or the chat's. A burst gives one notice; the next
 //! comes no sooner than QUIET_MS after it.
 

@@ -60,6 +60,11 @@ impl App for SimplexUi {
         paint(fb, &View::new(&self.model, self.link.label(), screen, self.again_s));
     }
 
+    /// Told by the window manager when the window gains or loses the keyboard.
+    fn focus_changed(&mut self, focused: bool) {
+        self.model.in_front = focused;
+    }
+
     fn on_tick(&mut self) -> bool {
         self.link.tick();
         let now = mk_uptime_ms();
