@@ -25,12 +25,22 @@ pub fn mk_getpid() -> u32 {
 
 std::thread_local! {
     static PASSED_MS: core::cell::Cell<i64> = const { core::cell::Cell::new(0) };
+    /// When this thread's clock began to run with the host's, if it does.
+    static RUNS_FROM: core::cell::Cell<Option<std::time::Instant>> = const { core::cell::Cell::new(None) };
 }
 
 /// Two hours, fourteen minutes and nine seconds into the boot, and whatever a
-/// proof let pass since on its own thread.
+/// proof let pass since on its own thread, or that passed on the host's
+/// clock once a proof asked for it to run.
 pub fn mk_uptime_ms() -> i64 {
-    8_049_000 + PASSED_MS.with(|p| p.get())
+    let ran = RUNS_FROM.with(|r| r.get()).map_or(0, |at| at.elapsed().as_millis() as i64);
+    8_049_000 + PASSED_MS.with(|p| p.get()) + ran
+}
+
+/// Let this thread's clock run with the host's from now on, for a proof that
+/// times what the Terminal does in a tick by the clock it reads.
+pub fn clock_runs() {
+    RUNS_FROM.with(|r| r.set(Some(r.get().unwrap_or_else(std::time::Instant::now))));
 }
 
 /// Let `ms` pass on this thread's clock, for a proof that waits out a motion

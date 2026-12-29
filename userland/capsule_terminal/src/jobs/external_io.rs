@@ -24,18 +24,21 @@ use super::capture::Capture;
 use super::external_route::route;
 use crate::command::output::Output;
 
-/// Output taken from a program in one tick. At 256 bytes a tick a program
-/// printing fast is read at about 8 KiB a second; this keeps a frame
-/// bounded while letting a build log or a scan scroll at full speed.
-pub(super) const TICK_BUDGET: usize = 64 * 1024;
-/// The time a tick may give to it, whatever the bytes: on a slow machine
-/// 64 KiB of short lines takes longer to draw than a tick, and the frame and
-/// Ctrl+C would wait behind them. Looked at every `CHECK_READS` reads.
-pub(super) const TICK_MS: i64 = 8;
+/// Output taken from a program in one tick, at most, should the clock not
+/// move: at the reading speed of a fast machine this is more than the time
+/// below allows, so the clock is what ends a tick that has more to read.
+pub(super) const TICK_BUDGET: usize = 1024 * 1024;
+/// The time a tick may give to it: most of the 30 ms between two ticks, so
+/// a long report scrolls by as fast as the screen draws it, with the frame,
+/// a key and Ctrl+C still answered within the next tick. Looked at every
+/// `CHECK_READS` reads.
+pub(super) const TICK_MS: i64 = 20;
 pub(super) const CHECK_READS: usize = 16;
 /// Messages read and dropped from a killed program, at most: four times what
 /// an inbox holds by default, and a bound whatever the kernel answers.
 const DISCARD_MAX: usize = 4096;
+/// What the screen takes of a program's output once it has ended.
+const END_BUDGET: usize = 64 * 1024;
 
 pub(super) fn drain_remaining(
     pid: u32,
@@ -46,9 +49,9 @@ pub(super) fn drain_remaining(
 ) {
     /* Output bound for a file, or ahead of the report of a boxed run, is all
      * taken now, up to four times what an inbox holds: what is left after
-     * the job ends is never read. The screen keeps its per-tick bound. */
+     * the job ends is never read. The screen keeps a tick's bound. */
     let all = capture.is_some() || boxed.is_some();
-    let budget = if all { DISCARD_MAX * buf.len() } else { TICK_BUDGET };
+    let budget = if all { DISCARD_MAX * buf.len() } else { END_BUDGET };
     let mut taken = 0;
     while taken < budget {
         let m = proc_output_into(pid, &mut buf[..]);
