@@ -37,7 +37,7 @@ use crate::regs::op::controller_failed;
 
 const CRCR_CA: u32 = 1 << 2;
 /// Five seconds for the abort (as observed, unverified).
-const ABORT_TIMEOUT_MS: u64 = 5_000;
+pub const ABORT_TIMEOUT_MS: u64 = 5_000;
 const ABORT_POLL_MS: u64 = 1;
 
 impl CommandRing {

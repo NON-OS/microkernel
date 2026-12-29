@@ -17,7 +17,6 @@
 //! arrive first are parked for their own waiters, the polled IN's among
 //! them; none is ever parked for a waited bulk TRB, which only its own
 //! wait reads.
-use nonos_libc::Deadline;
 
 use crate::constants::TRB_TYPE_TRANSFER_EVENT;
 use crate::controller::park::SPIN_BUDGET;
@@ -33,7 +32,7 @@ pub(crate) fn wait_bulk(
     issued: IssuedTransfer,
     evt_ring: &mut EventRing,
 ) -> XhciResult<Trb> {
-    let deadline = Deadline::after_ms(BULK_TIMEOUT_MS);
+    let deadline = crate::controller::budget::after_ms(BULK_TIMEOUT_MS);
     let began = uptime_ms();
     let mut last_seen = None;
     let mut spins = 0u32;

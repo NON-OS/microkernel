@@ -1,0 +1,79 @@
+[
+ {
+  "name": "budget-ignored",
+  "file": "userland/capsule_driver_xhci/src/controller/budget.rs",
+  "old": "    Deadline::after_ms(held(ms, WAITS_END.load(Ordering::Relaxed), now))",
+  "new": "    Deadline::after_ms(held(ms, 0, now))",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "answer_in_time"
+ },
+ {
+  "name": "budget-never-begun",
+  "file": "userland/capsule_driver_xhci/src/controller/budget.rs",
+  "old": "    WAITS_END.store(now_ms.saturating_add(REQUEST_WAITS_MS).max(1), Ordering::Relaxed);",
+  "new": "    let _ = now_ms;",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "answer_in_time"
+ },
+ {
+  "name": "budget-left-unheld",
+  "file": "userland/capsule_driver_xhci/src/controller/budget.rs",
+  "old": "    if left < ms {\n        left\n    } else {\n        ms\n    }",
+  "new": "    let _ = left;\n    ms",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "answer_in_time"
+ },
+ {
+  "name": "budget-no-room-for-abort",
+  "file": "userland/capsule_driver_xhci/src/controller/budget.rs",
+  "old": "CALLER_WAIT_MS - ABORT_TIMEOUT_MS - 1_000;",
+  "new": "CALLER_WAIT_MS - 1_000;",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "answer_in_time"
+ },
+ {
+  "name": "budget-bulk-unheld",
+  "file": "userland/capsule_driver_xhci/src/controller/transfer/bulk/wait.rs",
+  "old": "crate::controller::budget::after_ms(BULK_TIMEOUT_MS)",
+  "new": "nonos_libc::Deadline::after_ms(BULK_TIMEOUT_MS)",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "answer_in_time"
+ },
+ {
+  "name": "budget-command-unheld",
+  "file": "userland/capsule_driver_xhci/src/controller/command/wait_command_completion.rs",
+  "old": "crate::controller::budget::after_ms(timeout_ms)",
+  "new": "nonos_libc::Deadline::after_ms(timeout_ms)",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "answer_in_time"
+ },
+ {
+  "name": "budget-runner-unbegun",
+  "file": "userland/capsule_driver_xhci/src/server/runner.rs",
+  "old": "        crate::controller::budget::begin(came);\n",
+  "new": "",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "answer_in_time"
+ }
+]

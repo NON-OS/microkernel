@@ -17,8 +17,6 @@
 //! What giving up a command left on the event ring consumed, matched by
 //! pointer and code.
 
-use nonos_libc::Deadline;
-
 use super::next_completion::{answer, names, next_completion, CommandCompletion};
 use super::wait_command_completion::COMPLETION_TIMEOUT_MS;
 use crate::constants::{CC_COMMAND_ABORTED, CC_COMMAND_RING_STOPPED};
@@ -43,7 +41,7 @@ pub(super) fn settle_abort(
     stopped: bool,
 ) -> XhciResult<CommandCompletion> {
     let wait_ms = if stopped { COMPLETION_TIMEOUT_MS } else { 0 };
-    let deadline = Deadline::after_ms(wait_ms);
+    let deadline = crate::controller::budget::after_ms(wait_ms);
     let mut got = Err(XhciError::CommandCompletionTimeout);
     while let Ok(event) = next_completion(intr_base, evt_ring, &deadline) {
         match event.completion_code() {

@@ -16,8 +16,6 @@
 
 //! The wait for the completion of the command just issued, within its bound.
 
-use nonos_libc::Deadline;
-
 use super::next_completion::{answer, names, next_completion, CommandCompletion};
 use crate::constants::CC_COMMAND_RING_STOPPED;
 use crate::error::XhciResult;
@@ -47,7 +45,7 @@ pub(super) fn wait_command_within(
     evt_ring: &mut EventRing,
     timeout_ms: u64,
 ) -> XhciResult<CommandCompletion> {
-    let deadline = Deadline::after_ms(timeout_ms);
+    let deadline = crate::controller::budget::after_ms(timeout_ms);
     loop {
         let event = next_completion(intr_base, evt_ring, &deadline)?;
         if event.completion_code() == CC_COMMAND_RING_STOPPED || !names(&event, issued_phys) {
