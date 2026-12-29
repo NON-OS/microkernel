@@ -17,9 +17,10 @@ the sender of `open_session`, and answers `submit`, `poll`, `cancel`,
 `hibernate`, `resume`, `close_session` and `record` for that session only
 to that process, and so `depart`; any other gets `ENOENT`, the answer for a session that does
 not exist, so trying ids learns nothing ([`userland/tide_engine/src/service/table.rs:75-80`](../../userland/tide_engine/src/service/table.rs#L75-L80 "named")). Receipts name digests alone and
-are for anyone to check. Before a session opens, the engine closes every
-session whose opener has exited, so its cache is freed and a later process
-the kernel gives the same pid finds none of them ([`userland/tide_engine/src/service/sessions.rs:61-63`](../../userland/tide_engine/src/service/sessions.rs#L61-L63 "reap")).
+are for anyone to check. Before a session opens and before each wave, the engine closes every
+session whose opener has exited, so its cache is freed, a request left running by a process that
+was stopped makes no more tokens, and a later process
+the kernel gives the same pid finds none of them ([`userland/tide_engine/src/service/sessions.rs:61-64`](../../userland/tide_engine/src/service/sessions.rs#L61-L64 "reap"), [`userland/tide_engine/src/service/waves.rs:35`](../../userland/tide_engine/src/service/waves.rs#L35 "self.reap(host)")).
 
 `put_prefix` processes a token prefix once and keeps its cache; sessions
 opened on that prefix start from it without recomputing or copying it ([`userland/tide_engine/src/engine/prefix.rs:16-17`](../../userland/tide_engine/src/engine/prefix.rs#L16-L17 "cache kept")). Its
