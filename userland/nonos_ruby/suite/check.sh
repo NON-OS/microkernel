@@ -22,6 +22,7 @@ RUBY="${1:-${HOST_RUBY:-$ROOT/target/ruby/host/inst/bin/ruby}}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 fail() { echo "ruby-test runner check: $*" >&2; exit 1; }
+"$RUBY" "$HERE/../test/pace_check.rb" || fail "records past the pace of the serial console"
 SRC="$(cd "$ROOT/tools" && python3 -m nonos_ruby "$ROOT/target/ruby" \
 	--cache "${NONOS_SRC_CACHE:-$ROOT/target/src-cache}")"
 
