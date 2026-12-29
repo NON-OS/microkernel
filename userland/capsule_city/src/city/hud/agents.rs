@@ -17,6 +17,7 @@
 //! on; the picked one framed. H halts it, or sets a halted one back to work.
 
 use alloc::format;
+use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::world::Agent;
@@ -84,6 +85,16 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, picked: usize) {
     paint_at(fb, city, picked, (x, y), rows);
 }
 
+/// The mark at the head of a panel showing `shown` agents from the one at
+/// `first`, of `total`: which of them are in view, so a list cut short by the
+/// room says more agents follow. None when every agent is shown.
+pub fn more(first: usize, shown: usize, total: usize) -> Option<String> {
+    if shown >= total {
+        return None;
+    }
+    Some(format!("{}-{} of {}", first + 1, first + shown, total))
+}
+
 /// The panel at `at`, with room for `rows` agents, the picked one among them.
 pub fn paint_at(fb: &mut PaintBuffer, city: &City, picked: usize, (x, y): (u32, u32), rows: usize) {
     let rows = rows.max(1);
@@ -91,6 +102,11 @@ pub fn paint_at(fb: &mut PaintBuffer, city: &City, picked: usize, (x, y): (u32, 
     let shown = city.agents.len().saturating_sub(first).min(rows);
     glass(fb, x, y, width(), height(shown));
     fb.text_ttf((x + pad()) as i32, (y + pad()) as i32, "Agents", ink(), body());
+    if let Some(mark) = more(first, shown, city.agents.len()) {
+        let mw = fb.measure_ttf(&mark, small()).max(0) as u32;
+        let mx = (x + width()).saturating_sub(pad() + mw);
+        fb.text_ttf(mx as i32, (y + pad()) as i32, &mark, muted(), small());
+    }
     fb.text_ttf(
         (x + pad()) as i32,
         (y + pad() + px(18)) as i32,

@@ -133,7 +133,7 @@ fn digest(px: &[u32]) -> String {
 
 /// Command with the legend at 1280x720, page one, at Larger, Very large and Largest.
 const GOLDEN: [&str; 3] = [
-    "41c65f63f7b4912b7f1e049f1f1ffa053856302ef088e0d9a76683925ffeda41",
+    "9b19707d24371d7a61b23a6181f2ca55948b8556ec9855de3a5280a4622d4c2e",
     "d699dea2bfc41acad0c3c0fbc52be50e3eaa0dc740a4fc7b8b2c553f8d271a0a",
     "ce0af699c69f5b3e55f4c779e1b5b7325cedb5a29c222a307730d6c6ec9d526e",
 ];
