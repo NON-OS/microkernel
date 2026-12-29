@@ -1,0 +1,58 @@
+[
+ {
+  "name": "first-page-silence-goes-on",
+  "file": "userland/capsule_settings/src/settings/ipc/hydrate_pass.rs",
+  "old": "                if err == IpcError::RecvTimeout {\n                    break;\n                }\n",
+  "new": "",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "first_page"
+ },
+ {
+  "name": "first-page-other-field-taken",
+  "file": "userland/capsule_settings/src/settings/ipc/exchange.rs",
+  "old": "    if header.op != op || header.field != field {",
+  "new": "    if header.op != op {",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "first_page"
+ },
+ {
+  "name": "first-page-other-op-taken",
+  "file": "userland/capsule_settings/src/settings/ipc/exchange.rs",
+  "old": "    if header.op != op || header.field != field {",
+  "new": "    if header.field != field {",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "first_page"
+ },
+ {
+  "name": "first-page-other-kind-taken",
+  "file": "userland/capsule_settings/src/settings/ipc/op_get.rs",
+  "old": "    if reply.header.kind != kind {\n        return Err(IpcError::KindMismatch);\n    }\n",
+  "new": "",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "first_page"
+ },
+ {
+  "name": "first-page-cut-body-taken",
+  "file": "userland/capsule_settings/src/settings/ipc/exchange.rs",
+  "old": "    if body_end > total {\n        return Err(IpcError::ShortReply);\n    }\n",
+  "new": "",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "first_page"
+ },
+ {
+  "name": "first-page-refusal-taken",
+  "file": "userland/capsule_settings/src/settings/ipc/exchange.rs",
+  "old": "    if header.status != E_OK {\n        return Err(IpcError::Status(header.status));\n    }\n",
+  "new": "",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "first_page"
+ },
+ {
+  "name": "first-page-read-unbounded",
+  "file": "userland/capsule_settings/src/settings/ipc/call.rs",
+  "old": "ipc_call(port as u64, tx, rx, REPLY_TIMEOUT_MS)",
+  "new": "ipc_call(port as u64, tx, rx, 0)",
+  "crate": "userland/capsule_settings_proofs",
+  "test": "first_page"
+ }
+]
