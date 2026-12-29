@@ -63,6 +63,15 @@ impl SimplexUi {
             }
         }
         self.flush();
+        for ask in core::mem::take(&mut self.model.box_out) {
+            match crate::serve::boxcall::box_call(&ask) {
+                Some(a) => {
+                    self.model.box_answered(&ask, &a);
+                    changed = true;
+                }
+                None => self.model.box_out.push(ask),
+            }
+        }
         if self.model.take_notice(mk_uptime_ms()) {
             super::notify::notify_shell();
         }

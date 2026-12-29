@@ -51,6 +51,10 @@ name = "nonos_qr"
 version = "0.3.0"
 
 [[package]]
+name = "nonos_serve_wire"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_toolkit"
 version = "0.3.0"
 dependencies = [
@@ -83,6 +87,7 @@ name = "simplex_ui_proofs"
 version = "0.1.0"
 dependencies = [
  "nonos_qr",
+ "nonos_serve_wire",
  "nonos_toolkit",
 ]
 

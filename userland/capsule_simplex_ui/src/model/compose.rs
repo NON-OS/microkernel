@@ -58,6 +58,12 @@ impl Model {
             self.group_word(&line);
         } else if let Some(name) = argument(&line, "/file") {
             self.send_file(name);
+        } else if line == "/keep" {
+            self.keep_on();
+        } else if line == "/room" {
+            self.ask_room();
+        } else if line == "/forget" {
+            self.ask_forget();
         } else if line == "/save" {
             self.save_file();
         } else if let Some(cmd) = command(&line) {

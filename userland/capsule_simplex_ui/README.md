@@ -111,7 +111,10 @@ height and pixels, and a picture it cannot read is said in words
 makes a group; in a group `/add <contact>` invites, `/join` takes an
 invitation, `/leave` leaves and `/members` lists who is in it, and a group
 the person left, was removed from or that ended takes no message
-(`src/model/groups.rs`).
+(`src/model/groups.rs`). `/keep` keeps the chats on this computer and the
+header says whether they are saved; `/forget` asks first and only Enter
+forgets them; `/room` says how much room the files folder has
+(`src/model/keep.rs`).
 
 Before the core answers, the right pane says whether it is installing,
 starting or stopped and why (`src/model/screen.rs`); a relay the core cannot
@@ -146,5 +149,5 @@ manifest and trailer and their key manifest entries are in `nonos-data/trust/`
 ## Not done yet
 
 - Run against SERVE_ONE and the core on a boot: not yet.
-- The box's own file calls: files reach the folder through the core
-  alone. Disappearing messages are set per contact, not per group.
+- Attaching a file from this computer and saving a received one to a
+  place the person picks: files reach the folder through the core alone. Disappearing messages are set per contact, not per group.

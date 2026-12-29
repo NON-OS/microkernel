@@ -16917,6 +16917,7 @@
    "userland/capsule_simplex_ui/src/ui/theme.rs",
    "userland/libc",
    "userland/nonos_qr",
+   "userland/nonos_serve_wire",
    "userland/simplex_ui_proofs",
    "userland/toolkit",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",

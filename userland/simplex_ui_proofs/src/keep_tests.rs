@@ -1,0 +1,122 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Keeping the chats and the files folder's room, in the box wire's own
+//! frames: the window asks where the chats stand when it starts, `/keep`
+//! keeps them and the header says whether they are saved, `/forget` asks in
+//! plain words and only Enter forgets, and `/room` says the room taken and
+//! free. A refusal is said with the crate's own words.
+
+use nonos_serve_wire::boxed::{
+    box_decode, box_put, says, BOX_HEADER, E_BUSY, E_NOHOME, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON,
+    KEEP_STATE, KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NOT_YET, SAVED_UNFINISHED,
+};
+
+use crate::fixture::ready;
+use crate::model::box_ask::{answer, BoxAsk};
+use crate::model::focus::{Focus, Key};
+use crate::model::home::word;
+use crate::model::keep::{keep_word, room_words, FORGET_ASK};
+use crate::model::state::Model;
+
+fn reply(op: u8, status: u8, body: &[u8]) -> Vec<u8> {
+    let mut out = vec![0u8; BOX_HEADER + body.len()];
+    let n = box_put(&mut out, op, status, body).unwrap();
+    out.truncate(n);
+    out
+}
+
+fn line(m: &mut Model, text: &str) {
+    m.box_out.clear();
+    (m.focus, m.compose) = (Focus::Compose, String::from(text));
+    m.submit();
+}
+
+fn answered(m: &mut Model, ask: &BoxAsk, op: u8, status: u8, body: &[u8]) {
+    let a = answer(ask, &reply(op, status, body)).unwrap();
+    m.box_answered(ask, &a);
+}
+
+#[test]
+fn the_calls_are_the_box_wires_own_frames() {
+    let f = BoxAsk::Keep(KEEP_ON).frame().unwrap();
+    let got = box_decode(&f).unwrap();
+    assert_eq!((got.op, got.status, got.body), (KEEP, 0, &[KEEP_ON][..]));
+    assert_eq!(&f[..4], b"NBX1");
+    let f = BoxAsk::Room.frame().unwrap();
+    let got = box_decode(&f).unwrap();
+    assert_eq!((got.op, got.body.len()), (FILE_ROOM, 0));
+    assert_eq!(answer(&BoxAsk::Room, &reply(KEEP, 0, &[0, 0])), None, "an answer to another call");
+    assert_eq!(answer(&BoxAsk::Room, b"NBX2nonsense"), None, "not a box frame");
+}
+
+#[test]
+fn the_window_asks_where_the_chats_stand_when_it_starts() {
+    assert_eq!(Model::new().box_out, [BoxAsk::Keep(KEEP_STATE)]);
+    let mut m = ready();
+    answered(&mut m, &BoxAsk::Keep(KEEP_STATE), KEEP, 0, &[KEPT_LIVE, SAVED_NOT_YET]);
+    assert_eq!(word(&m.home), Some("live"));
+}
+
+#[test]
+fn keep_keeps_and_the_header_says_whether_they_are_saved() {
+    let mut m = ready();
+    line(&mut m, "/keep");
+    assert_eq!(m.box_out, [BoxAsk::Keep(KEEP_ON)]);
+    for (saved, said) in
+        [(SAVED_NOT_YET, "saving"), (SAVED_UNFINISHED, "not saved yet"), (SAVED_DONE, "saved")]
+    {
+        answered(&mut m, &BoxAsk::Keep(KEEP_ON), KEEP, 0, &[KEPT_KEPT, saved]);
+        assert_eq!(word(&m.home), Some(said));
+        assert_eq!(keep_word(KEPT_KEPT, saved), said);
+    }
+    answered(&mut m, &BoxAsk::Keep(KEEP_ON), KEEP, E_NOHOME, &[]);
+    assert_eq!(m.notice, format!("the box did not keep the chats: {}", says(E_NOHOME)));
+    assert_eq!(word(&m.home), Some("saved"), "a refusal changes nothing");
+}
+
+#[test]
+fn forget_asks_first_and_only_enter_forgets() {
+    let mut m = ready();
+    line(&mut m, "/forget");
+    assert!(m.box_out.is_empty(), "nothing forgotten before the answer");
+    assert_eq!(m.notice, FORGET_ASK);
+    m.on_key(Key::Esc);
+    assert!(m.box_out.is_empty() && m.confirm.is_none());
+    line(&mut m, "/forget");
+    m.on_key(Key::Char('m'));
+    assert!(m.box_out.is_empty(), "M is not Enter");
+    line(&mut m, "/forget");
+    m.on_key(Key::Enter);
+    assert_eq!(m.box_out, [BoxAsk::Keep(KEEP_FORGET)]);
+    answered(&mut m, &BoxAsk::Keep(KEEP_FORGET), KEEP, 0, &[KEPT_LIVE, SAVED_NOT_YET]);
+    assert_eq!(word(&m.home), Some("live"));
+}
+
+#[test]
+fn room_says_what_is_taken_and_free() {
+    let mut m = ready();
+    line(&mut m, "/room");
+    assert_eq!(m.box_out, [BoxAsk::Room]);
+    let mut body = Vec::new();
+    body.extend_from_slice(&(3u64 * 1_048_576).to_le_bytes());
+    body.extend_from_slice(&(64u64 * 1_048_576).to_le_bytes());
+    answered(&mut m, &BoxAsk::Room, FILE_ROOM, 0, &body);
+    assert_eq!(m.notice, "files take 3 MiB of 64 MiB; 61 MiB free");
+    assert_eq!(room_words(500, 400), "files take 500 bytes of 400 bytes; 0 bytes free");
+    answered(&mut m, &BoxAsk::Room, FILE_ROOM, E_BUSY, &[]);
+    assert_eq!(m.notice, format!("the box did not say its room: {}", says(E_BUSY)));
+}

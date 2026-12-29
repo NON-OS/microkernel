@@ -19,6 +19,7 @@
 //! simplex_ui_proofs holds it on the host.
 
 pub mod apply;
+pub mod box_ask;
 pub mod box_file;
 pub mod chat;
 pub mod command;
@@ -33,6 +34,7 @@ pub mod groups;
 pub mod history;
 pub mod home;
 pub mod items;
+pub mod keep;
 pub mod key;
 pub mod lost;
 

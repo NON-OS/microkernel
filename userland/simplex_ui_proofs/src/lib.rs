@@ -61,6 +61,8 @@ mod home_tests;
 #[cfg(test)]
 mod json_tests;
 #[cfg(test)]
+mod keep_tests;
+#[cfg(test)]
 mod key_tests;
 #[cfg(test)]
 mod keys_more_tests;
