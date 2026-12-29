@@ -21,7 +21,7 @@
 use crate::arrange_wire::ARRANGEMENT_LEN;
 use crate::ncmp;
 use crate::protocol::*;
-use crate::relay_table::{relayed, ANSWER_MAX, RELAY};
+use crate::relay_table::{answer_room, relayed, ANSWER_MAX, RELAY};
 
 #[test]
 fn each_settings_op_becomes_the_compositor_op_of_its_meaning() {
@@ -60,4 +60,17 @@ fn every_answer_fits_the_buffer_the_shell_reads_it_into() {
     assert!(RELAY.iter().all(|r| r.2 <= ANSWER_MAX));
     assert_eq!(ANSWER_MAX, ARRANGEMENT_LEN, "the arrangement is the longest");
     const { assert!(ANSWER_MAX > 32, "the 32-byte buffer that cut the arrangement") };
+}
+
+#[test]
+fn each_answer_has_its_whole_room_and_a_short_buffer_is_an_error() {
+    for &(op, _, len) in RELAY.iter() {
+        let mut out = [0u8; ANSWER_MAX];
+        assert_eq!(answer_room(&mut out, len).map(|r| r.len()), Some(len), "op {op:#06x}");
+    }
+    let mut cut = [0u8; 32];
+    assert!(answer_room(&mut cut, ARRANGEMENT_LEN).is_none(), "an error, not a panic");
+    let end = std::hint::black_box(ARRANGEMENT_LEN);
+    let slice_past = std::panic::catch_unwind(move || cut[..end].len());
+    assert!(slice_past.is_err(), "the slice the shell ended on: 36 of a 32-byte buffer");
 }

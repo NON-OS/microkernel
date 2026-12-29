@@ -20,10 +20,9 @@
 
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
+use super::shell_wire::{answer, request, want, ANSWER_MAX, BODY_MAX, E_IO, HDR_LEN, STATUS_LEN};
+
 const SHELL: &[u8] = b"desktop_shell";
-const NDSH_MAGIC: u32 = 0x4E44_5348;
-const NDSH_VERSION: u16 = 1;
-const HDR_LEN: usize = 20;
 pub const OP_ACCESSIBILITY: u16 = 0x0009;
 pub const OP_ACCESSIBILITY_GET: u16 = 0x000A;
 pub const OP_DISPLAY_LAYOUT: u16 = 0x000B;
@@ -32,39 +31,19 @@ pub const OP_DISPLAY_ARRANGEMENT: u16 = 0x000D;
 pub const OP_DISPLAY_BRIGHTNESS: u16 = 0x000E;
 pub const OP_LOCK_PROMPT: u16 = 0x0011;
 pub const OP_LOCK_STANDING: u16 = 0x0012;
-/// The longest answer: the eight u32s of the arrangement.
-const ANSWER_MAX: usize = 32;
 const TIMEOUT_MS: u64 = 1000;
-/// No shell, no answer, or one too short to read.
-pub const E_IO: i32 = -5;
 
 /// Call `op` with `body`; the payload of the answer is copied into `out`.
 pub fn call(op: u16, body: &[u8], out: &mut [u8]) -> Result<(), i32> {
+    let mut tx = [0u8; HDR_LEN + BODY_MAX];
+    let n = request(op, body, &mut tx)?;
+    let want = want(out.len())?;
     let mut port: u32 = 0;
     let rc = service_lookup_into(SHELL, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return Err(E_IO);
     }
-    let mut tx = [0u8; HDR_LEN + 20];
-    tx[0..4].copy_from_slice(&NDSH_MAGIC.to_le_bytes());
-    tx[4..6].copy_from_slice(&NDSH_VERSION.to_le_bytes());
-    tx[6..8].copy_from_slice(&op.to_le_bytes());
-    tx[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
-    let n = HDR_LEN + body.len().min(20);
-    tx[HDR_LEN..n].copy_from_slice(&body[..n - HDR_LEN]);
-    let mut rx = [0u8; HDR_LEN + 4 + ANSWER_MAX];
-    let want = HDR_LEN + 4 + out.len().min(ANSWER_MAX);
+    let mut rx = [0u8; HDR_LEN + STATUS_LEN + ANSWER_MAX];
     let got = ipc_call(port as u64, &tx[..n], &mut rx[..want], TIMEOUT_MS);
-    if got < (HDR_LEN + 4) as i64 || rx[0..4] != NDSH_MAGIC.to_le_bytes() {
-        return Err(E_IO);
-    }
-    match i32::from_le_bytes([rx[20], rx[21], rx[22], rx[23]]) {
-        0 if (got as usize) < want => Err(E_IO),
-        0 => {
-            let len = out.len().min(ANSWER_MAX);
-            out[..len].copy_from_slice(&rx[HDR_LEN + 4..HDR_LEN + 4 + len]);
-            Ok(())
-        }
-        e => Err(e),
-    }
+    answer(&rx[..want], got, out)
 }

@@ -35,5 +35,5 @@ pub fn probe_nym_cover() -> NymCover {
     if got <= 0 {
         return NymCover::NoService;
     }
-    read(&resp[..got as usize])
+    read(&resp[..(got as usize).min(resp.len())])
 }

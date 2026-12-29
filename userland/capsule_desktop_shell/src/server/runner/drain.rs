@@ -55,7 +55,7 @@ pub(super) fn drain(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8], wake_ms: i6
         if n <= 0 || sender_pid == 0 {
             return;
         }
-        let msg = &rx[..n as usize];
+        let msg = &rx[..(n as usize).min(rx.len())];
         // A window notice is believed only from the window manager
         // (`server::peer`), an input frame only from the input router
         // (`server::input_source`); from anyone else either is dropped,
