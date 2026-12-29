@@ -25,13 +25,25 @@ pub mod key;
 pub mod open;
 pub mod record;
 mod ring;
+// The writer's half of the rule and of the wire is the keep role's, which
+// the box capsule leaves out (below); the run role's half stays.
+#[cfg_attr(feature = "box-only", allow(dead_code))]
 pub mod rule;
 mod run;
+// The keep role is spawned from the linux capsule alone
+// (src/userspace/capsule_linux/install.rs spawn_keep, which holds
+// StreamImport): the box capsule is no keep role, so its build has neither
+// the role's loop nor the data volume it feeds.
+#[cfg(not(feature = "box-only"))]
 mod serve;
+#[cfg(not(feature = "box-only"))]
 mod volume;
+#[cfg_attr(feature = "box-only", allow(dead_code))]
 pub mod wire;
 
 pub use run::{forget, keep_on, open, removed, renamed, sized, state, synced, wants, wrote};
+#[cfg(not(feature = "box-only"))]
 pub use serve::serve;
 
+#[cfg(not(feature = "box-only"))]
 pub use wire::home_of;

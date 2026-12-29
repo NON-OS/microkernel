@@ -1,0 +1,74 @@
+[
+  {
+    "name": "box-keeps-volume",
+    "file": "userland/capsule_linux/src/linux/keep/mod.rs",
+    "old": "#[cfg(not(feature = \"box-only\"))]\nmod volume;",
+    "new": "mod volume;",
+    "crate": ".",
+    "cmd": [
+      "python3",
+      "scripts/cap_audit.py",
+      "--selftest"
+    ]
+  },
+  {
+    "name": "unbuilt-never",
+    "file": "scripts/cap_audit_rust.py",
+    "old": "    if features is None:\n        return False\n",
+    "new": "    return False\n",
+    "crate": ".",
+    "cmd": [
+      "python3",
+      "scripts/cap_audit.py",
+      "--selftest"
+    ]
+  },
+  {
+    "name": "unbuilt-off-inverted",
+    "file": "scripts/cap_audit_rust.py",
+    "old": "or any(f in features for f in FEATURE_OFF.findall(attrs)))",
+    "new": "or any(f not in features for f in FEATURE_OFF.findall(attrs)))",
+    "crate": ".",
+    "cmd": [
+      "python3",
+      "scripts/cap_audit.py",
+      "--selftest"
+    ]
+  },
+  {
+    "name": "unbuilt-on-ignored",
+    "file": "scripts/cap_audit_rust.py",
+    "old": "    return (any(f not in features for f in FEATURE_ON.findall(attrs))\n            or ",
+    "new": "    return (False\n            or ",
+    "crate": ".",
+    "cmd": [
+      "python3",
+      "scripts/cap_audit.py",
+      "--selftest"
+    ]
+  },
+  {
+    "name": "root-features-unknown",
+    "file": "scripts/cap_audit_userland.py",
+    "old": "    built = enabled(default, feats) if as_root else None",
+    "new": "    built = None",
+    "crate": ".",
+    "cmd": [
+      "python3",
+      "scripts/cap_audit.py",
+      "--selftest"
+    ]
+  },
+  {
+    "name": "defaults-not-followed",
+    "file": "scripts/cap_audit_userland.py",
+    "old": "        on.add(f)\n        queue += feats.get(f, ())",
+    "new": "        queue += feats.get(f, ())",
+    "crate": ".",
+    "cmd": [
+      "python3",
+      "scripts/cap_audit.py",
+      "--selftest"
+    ]
+  }
+]
