@@ -1,0 +1,23 @@
+[
+ {
+  "name": "short-names-the-smallest-first",
+  "file": "src/syscall/microkernel/memory/accounting/short_rule.rs",
+  "old": "    held.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));",
+  "new": "    held.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));",
+  "cmd": ["sh", "-c", "cd userland/kernel_proofs && cargo test -q --offline -- mem_short"]
+ },
+ {
+  "name": "short-keeps-the-kernel-entry",
+  "file": "src/syscall/microkernel/memory/accounting/short_rule.rs",
+  "old": ".filter(|&(pid, b)| pid != 0 && b != 0)",
+  "new": ".filter(|&(_pid, b)| b != 0)",
+  "cmd": ["sh", "-c", "cd userland/kernel_proofs && cargo test -q --offline -- mem_short"]
+ },
+ {
+  "name": "short-rounds-down",
+  "file": "src/syscall/microkernel/memory/accounting/short_rule.rs",
+  "old": "    bytes.div_ceil(1 << 20)",
+  "new": "    bytes >> 20",
+  "cmd": ["sh", "-c", "cd userland/kernel_proofs && cargo test -q --offline -- mem_short"]
+ }
+]

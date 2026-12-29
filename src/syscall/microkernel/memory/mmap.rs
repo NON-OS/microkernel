@@ -89,6 +89,7 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     let asid = held.as_ref().map(|(asid, _)| *asid);
     if let Some(asid) = asid {
         if !super::frame_share::charge(asid, pages) {
+            super::accounting::refused_short(pid, pages, "its share");
             if !release_va(base, pages) && allocator_owned {
                 crate::sys::serial::println(b"[MMAP] release_va_failed");
             }
@@ -98,6 +99,9 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     let mapped = map_fresh(base, pages, perms);
     drop(held);
     if let Err(errno) = mapped {
+        if errno == ERRNO_NOMEM {
+            super::accounting::refused_short(pid, pages, "no frames");
+        }
         if let Some(asid) = asid {
             super::frame_share::uncharge(asid, pages);
         }

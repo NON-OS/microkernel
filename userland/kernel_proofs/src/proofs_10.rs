@@ -48,6 +48,10 @@ pub mod wake_plan;
 #[path = "steal_wait/mod.rs"]
 pub mod steal_wait;
 
+/// A mapping refused for want of memory names who holds the most.
+#[path = "mem_short/mod.rs"]
+pub mod mem_short;
+
 /// Install and remove stop at a block before reading its frame as a table.
 #[path = "page_descend/mod.rs"]
 pub mod page_descend;
