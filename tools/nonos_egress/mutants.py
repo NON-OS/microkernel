@@ -19,12 +19,14 @@ prints CAUGHT for every mutant the self-test fails on, and exits 1 if any
 survives. Each mutant undoes one rule the judge holds (judge.py)."""
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+JUDGE = "nonos-pcap-egress"
 M = [
  ("report.py", "if src == self.nic_mac and not self.os_started and (kind := firmware.kind(f)):", "if src == self.nic_mac and not self.os_started and (kind := firmware.kind(f) or 'any'):", "firmware exempts anything from the NIC MAC"),
  ("report.py", "        if src == self.nic_mac and not self.os_started and (kind := firmware.kind(f)):", "        if src == bytes.fromhex('52550a000202'):\n            return\n        if src == self.nic_mac and not self.os_started and (kind := firmware.kind(f)):", "slirp MAC exempt again"),
@@ -82,26 +84,45 @@ M = [
 ]
 
 
+def copy(root):
+    """The checkout as `root` sees it: the judge a copy, the rest linked. The
+    checks of a change run side by side, and one of them reads the judge."""
+    (root / "tools").mkdir()
+    for p in HERE.parent.parent.iterdir():
+        if p.name != "tools":
+            (root / p.name).symlink_to(p)
+    for p in HERE.parent.iterdir():
+        if p.name not in (HERE.name, JUDGE):
+            (root / "tools" / p.name).symlink_to(p)
+    shutil.copy(HERE.parent / JUDGE, root / "tools" / JUDGE)
+    shutil.copytree(HERE, root / "tools" / HERE.name, ignore=shutil.ignore_patterns("__pycache__"))
+    return root / "tools"
+
+
+def passes(tools):
+    # A mutant the same length as its line, written back within the same
+    # second, passes Python's bytecode cache check, so each run compiles
+    # into a cache of its own that nothing after it reads.
+    with tempfile.TemporaryDirectory() as cache:
+        env = {**os.environ, "PYTHONPYCACHEPREFIX": cache}
+        return subprocess.run([sys.executable, str(tools / JUDGE), "--self-test"],
+                              capture_output=True, env=env).returncode == 0
+
+
 def main():
     survived = 0
-    for name, a, b, why in M:
-        p = HERE / name
-        orig = p.read_text()
-        assert orig.count(a) == 1, (why, a)
-        # A mutant the same length as its line, written back within the same
-        # second, passes Python's bytecode cache check, so each run compiles
-        # into a cache of its own that nothing after it reads.
-        cache = tempfile.TemporaryDirectory()
-        try:
+    with tempfile.TemporaryDirectory() as root:
+        tools = copy(Path(root))
+        assert passes(tools), "the judge does not pass before any mutant"
+        for name, a, b, why in M:
+            p = tools / HERE.name / name
+            orig = p.read_text()
+            assert orig.count(a) == 1, (why, a)
             p.write_text(orig.replace(a, b))
-            env = {**os.environ, "PYTHONPYCACHEPREFIX": cache.name}
-            r = subprocess.run([sys.executable, str(HERE.parent / "nonos-pcap-egress"), "--self-test"],
-                               capture_output=True, text=True, env=env)
-        finally:
+            alive = passes(tools)
             p.write_text(orig)
-            cache.cleanup()
-        survived += r.returncode == 0
-        print(("CAUGHT  " if r.returncode else "SURVIVED") + "  " + why)
+            survived += alive
+            print(("SURVIVED" if alive else "CAUGHT  ") + "  " + why)
     return 1 if survived else 0
 
 
