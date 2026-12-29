@@ -250,6 +250,7 @@ fn the_test_goes_red_then_green_and_the_file_ships_after_the_yes() {
     ] {
         assert!(g.out.contains(said), "missing {said:?} in:\n{}", g.out);
     }
+    assert!(!g.out.contains("The goal was"), "a goal met says nothing more:\n{}", g.out);
     let log = &g.kept.0[&1];
     let k = kinds(log);
     for want in
@@ -276,6 +277,7 @@ fn nothing_is_written_before_the_yes_and_a_no_stops_the_goal() {
         assert!(g.files.0.is_empty() && g.box_runs == 0);
         assert_eq!(g.model.asked.len(), 1, "only the planner was asked");
         assert!(g.out.contains("run: stopped before any code: the tests were not approved"));
+        assert!(g.out.contains("run: The goal was not met: nothing was shipped.\n"), "{}", g.out);
         assert!(kinds(&g.kept.0[&1]).iter().any(|k| k == "SealedApproval"));
     }
 }
@@ -322,6 +324,7 @@ fn a_planner_that_gives_no_plan_twice_ends_the_goal_before_it_starts() {
     assert_eq!(g.code, NO_PLAN);
     assert!(g.out.contains("planner: the plan was refused:"));
     assert!(g.out.contains("run: not started: no plan the run can hold to:"));
+    assert!(g.out.contains("run: The goal was not met: nothing was shipped.\n"), "{}", g.out);
     assert!(g.out.trim_end().ends_with("s, from the plan to the end"), "{}", g.out);
     assert!(g.model.asked[1].contains("Your last plan was refused"));
     let model =
@@ -345,6 +348,29 @@ fn a_model_that_stops_answering_ends_the_task_with_its_reason() {
     assert!(g.out.contains(
         "not shipped: the model did not answer: engine.tide has no memory for the coder model"
     ));
+    assert!(g.out.contains("run: The goal was not met: nothing was shipped.\n"), "{}", g.out);
+}
+
+#[test]
+fn a_goal_met_in_part_says_how_many_files_shipped() {
+    use nonos_agent::drive::goal_sentence;
+    let model = Model {
+        plans: [Ok(PLAN_TWO.into())].into(),
+        files: [
+            ("calc.py", [Ok(RIGHT.into())].into()),
+            ("words.py", [Err("engine.tide has no memory for the coder model")].into()),
+        ]
+        .into(),
+        room: 2,
+        ..Model::default()
+    };
+    let g = run("part", model, Some("yes"));
+    assert_eq!(g.code, NOT_SHIPPED, "{}", g.out);
+    assert!(g.out.contains("run: calc.py: shipped") && g.out.contains("words.py: not shipped:"));
+    assert!(g.out.contains("run: The goal was met in part: 1 of 2 files shipped.\n"), "{}", g.out);
+    assert_eq!(goal_sentence(2, 2), None);
+    assert_eq!(goal_sentence(0, 0).as_deref(), Some("The goal was not met: nothing was shipped."));
+    assert_eq!(goal_sentence(0, 3).as_deref(), Some("The goal was not met: nothing was shipped."));
 }
 
 #[test]

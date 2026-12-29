@@ -129,7 +129,7 @@ fn the_largest_coder_held_in_memory_is_chosen_and_the_streamed_ones_closed() {
         ("coder-1.5b", Ok(false)),
     ]);
     let mut said = vec![];
-    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-1.5b", false)));
+    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Ok(("coder-1.5b", false)));
     let mut closed = m.closed.clone();
     closed.sort_unstable();
     assert_eq!(closed, vec!["coder-14b", "coder-32b", "coder-7b"], "nothing opened is left open");
@@ -142,7 +142,7 @@ fn the_largest_coder_held_in_memory_is_chosen_and_the_streamed_ones_closed() {
         ("coder-1.5b", Ok(false)),
     ]);
     let mut said = vec![];
-    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-7b", false)));
+    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Ok(("coder-7b", false)));
     assert_eq!(m.opened, vec!["coder-32b", "coder-14b", "coder-7b"], "no smaller one is opened");
     assert!(m.closed.is_empty());
     assert_eq!(said[0], "coder-32b: engine.tide has no memory for the coder model");
@@ -153,13 +153,52 @@ fn a_streamed_model_is_used_when_none_is_held_or_when_it_is_the_one_asked_for() 
     use nonos_agent::models::choose;
     let mut m = machine(&[("coder-32b", Ok(true)), ("coder-7b", Ok(true))]);
     let mut said = vec![];
-    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-32b", true)));
+    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Ok(("coder-32b", true)));
     assert_eq!(m.closed, vec!["coder-7b"]);
     assert!(said.last().unwrap().contains("the streamed one is used"));
     let mut m = machine(&[("coder-32b", Ok(true))]);
-    assert_eq!(choose(&["coder-32b"], &mut m, &mut |_| {}), Some(("coder-32b", true)));
+    assert_eq!(choose(&["coder-32b"], &mut m, &mut |_| {}), Ok(("coder-32b", true)));
     let mut m = machine(&[]);
     let mut said = vec![];
-    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), None);
+    assert_eq!(
+        choose(&TIERS, &mut m, &mut |s| said.push(s)),
+        Err("No coder model is on this machine, so nothing was started.")
+    );
     assert_eq!(said.len(), 4, "each tier is said with why");
+}
+
+#[test]
+fn a_person_reads_one_plain_sentence_for_a_missing_model_or_short_memory() {
+    use nonos_agent::models::{choose, none_opened, NOT_RUNNING};
+    let missing = agent_run::errno_line(tide_abi::Op::OpenModel, tide_abi::errno::ENOENT);
+    let short = agent_run::errno_line(tide_abi::Op::OpenModel, tide_abi::errno::ENOMEM);
+    assert_eq!(missing, "the coder model is not on this machine");
+    assert_eq!(short, "engine.tide has no memory for the coder model");
+    // The coder asked for is not on the machine.
+    let mut m = machine(&[]);
+    assert_eq!(
+        choose(&["coder-1.5b"], &mut m, &mut |_| {}),
+        Err("No coder model is on this machine, so nothing was started.")
+    );
+    // The larger ones are not there and the one that is did not fit.
+    let mut m = machine(&[("coder-1.5b", Err(short))]);
+    let mut said = vec![];
+    assert_eq!(
+        choose(&TIERS, &mut m, &mut |s| said.push(s)),
+        Err("This machine has too little memory for a coder model, so nothing was started.")
+    );
+    assert_eq!(said.last().unwrap(), "coder-1.5b: engine.tide has no memory for the coder model");
+    assert_eq!(
+        none_opened(&[NOT_RUNNING, NOT_RUNNING]),
+        "engine.tide is not running, so nothing was started."
+    );
+    assert_eq!(none_opened(&[]), "engine.tide opened no coder model, so nothing was started.");
+    assert_eq!(
+        none_opened(&[missing, "engine.tide is busy with other work"]),
+        "engine.tide opened no coder model, so nothing was started."
+    );
+    for s in [none_opened(&[missing]), none_opened(&[short]), none_opened(&[NOT_RUNNING])] {
+        let one = s.ends_with('.') && !s[..s.len() - 1].contains(". ") && !s.contains('\n');
+        assert!(one, "one sentence: {s}");
+    }
 }

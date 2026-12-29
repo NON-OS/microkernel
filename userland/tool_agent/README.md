@@ -6,7 +6,7 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L23 "USAGE")).
 1. The coder is the largest model engine.tide holds in memory, tried from
    coder-32b down to coder-1.5b; one it would stream from the drive reads
    the whole model for every token, so it is used only when none is held, or
-   when `--model` names it ([models.rs](src/models.rs#L58 "choose")). Each tier tried is
+   when `--model` names it ([models.rs](src/models.rs#L80 "choose")). Each tier tried is
    printed with what came of it, and each opened and not used is closed.
 2. The planner splits the goal into one or two tasks, each a file and the
    sealed test that proves it, and the tests are shown whole
@@ -58,8 +58,14 @@ manifest and trailer come from the next development seal.
 
 ## Failures, in words
 
-No coder model opens: each tier is named with why. engine.tide is busy, has no
+No coder model opens: each tier is named with why, and the last line says it in a
+plain sentence: no coder model is on the machine, the machine has too little
+memory for a coder model, or engine.tide is not running, so nothing was started
+([models.rs](src/models.rs#L59 "none_opened")). engine.tide is busy, has no
 memory, stops half way, or runs past its time: the line of agent_run says so.
+A goal with a file not shipped ends with "The goal was not met: nothing was
+shipped." or "The goal was met in part: 1 of 2 files shipped."
+([drive.rs](src/drive.rs#L228 "goal_sentence")).
 A box that does not start says why ([boxed.rs](src/boxed.rs#L58 "not_started")); one killed at its
 time limit or that ends with no verdict costs the try. Ctrl+C ends the
 program: the box ends with it, since a box is a run of its caller, and
@@ -78,4 +84,7 @@ runs `agent --model coder-1.5b add two numbers` in the Terminal and types yes
 when asked, nothing more ([agent-live.steps](../../tools/nonos_boot_walk/agent-live.steps)). Its row passes only on
 the lines of a run whose sealed test the box failed before any code and
 passed after the coder wrote, and that shipped
-([profile_verdicts.py](../../tools/nonos_boot_walk/profile_verdicts.py#L206 "def agent_live")). It needs coder-1.5b on the models drive of the image.
+([profile_verdicts.py](../../tools/nonos_boot_walk/profile_verdicts.py#L206 "def agent_live")). It needs coder-1.5b on the models drive of the image. The row agent-live of
+the test image walks the same run in a guest of the 4g class, and the test
+image packs coder-1.5b on its models drive for it
+([agent-live.steps](test/agent-live.steps), [rows.toml](../../tools/nonos_test_image/rows.toml)).
