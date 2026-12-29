@@ -33,9 +33,15 @@ use crate::proto::file::{FileInfo, FileState, Why};
 pub const NO_OFFER: &str = "no file is offered in this chat";
 pub const NOT_A_NAME: &str = "a file's name is 1 to 96 bytes, with no /, no .. and no leading dot";
 
-/// How a file shows in its message: its name, size and where it stands.
+/// How a file shows in its message: its name, its size in the unit that
+/// reads at a glance, and where it stands.
 pub fn file_line(f: &FileInfo) -> String {
-    format!("file {} ({} bytes), {}", f.name, f.size, state_words(f.state))
+    format!(
+        "file {} ({}), {}",
+        f.name,
+        super::keep::bytes_words(f.size.max(0) as u64),
+        state_words(f.state)
+    )
 }
 
 /// Where a file stands, in plain words.
