@@ -24,15 +24,20 @@ use nonos_toolkit::icons::IconId;
 use super::header_slots::strip;
 use super::layout::px;
 use super::sel_geom::{SelBand, GAP, PAD};
-use super::sel_model::{SelAction, ACTIONS};
+use super::sel_model::{worded, SelAction, ACTIONS};
 
 /// One action's box inside the band.
 pub struct SelSlot {
     pub x: u32,
     pub w: u32,
+    /// The row it stands in, 0 the top one.
+    pub row: u32,
     pub action: SelAction,
     pub icon: IconId,
     pub label: &'static str,
+    /// Drawn with its words: every action when the band has room, and the
+    /// two that keep or remove a file's kept copy always.
+    pub labelled: bool,
 }
 
 /// A labelled pill's width: the same padding `action` draws with, around the
@@ -46,11 +51,23 @@ pub fn labelled_w(label: &str) -> u32 {
 /// Every action's box, laid out left to right in one pass, so a click resolves
 /// against exactly the pill that was drawn.
 pub fn slots(b: &SelBand) -> Vec<SelSlot> {
+    laid(b.x, b.w, b.labelled)
+}
+
+/// The boxes of a band from `band_x`, `band_w` wide: an action that would
+/// reach past the band's padding starts the next row.
+pub fn laid(band_x: u32, band_w: u32, all: bool) -> Vec<SelSlot> {
     let mut out = Vec::new();
-    let (mut x, gap) = (b.x + px(PAD), px(GAP));
+    let (first, gap) = (band_x + px(PAD), px(GAP));
+    let end = (band_x + band_w).saturating_sub(px(PAD));
+    let (mut x, mut row) = (first, 0);
     for (action, icon, label) in ACTIONS {
-        let w = if b.labelled { labelled_w(label) } else { strip().icon_btn };
-        out.push(SelSlot { x, w, action, icon, label });
+        let labelled = all || worded(action);
+        let w = if labelled { labelled_w(label) } else { strip().icon_btn };
+        if x > first && x + w > end {
+            (x, row) = (first, row + 1);
+        }
+        out.push(SelSlot { x, w, row, action, icon, label, labelled });
         x += w + gap;
     }
     out

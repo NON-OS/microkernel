@@ -35,6 +35,8 @@ pub fn run(state: &mut State, index: usize) -> EventOutcome {
         SelAction::Delete => {
             return start_prompt(state, PromptKind::Delete, b"Type y and press Enter to delete")
         }
+        SelAction::Keep => super::keep_act::keep(state),
+        SelAction::Forget => super::keep_act::forget(state),
         SelAction::Clear => {
             clear(state);
             state.status = b"selection cleared";

@@ -19,6 +19,7 @@
 //! what was there.
 
 mod fake;
+mod keep;
 
 use fake::FakeDisk;
 use files_screen_proofs::fm::clipboard::Clip;

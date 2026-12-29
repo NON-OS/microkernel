@@ -23,17 +23,27 @@ pub enum SelAction {
     Duplicate,
     Tag,
     Delete,
+    Keep,
+    Forget,
     Clear,
+}
+
+/// Whether `action` keeps its words in a band with no room for every label:
+/// what it does to a file at power off is said, never left to a glyph.
+pub fn worded(action: SelAction) -> bool {
+    matches!(action, SelAction::Keep | SelAction::Forget)
 }
 
 /// The band's one table: the glyph and the label both the painter and the
 /// hit-test measure from. Every action here has a handler. There is no Share
 /// or Compress: the capsule holds no sharing channel and the vfs client no
 /// archive op, so those would be buttons that do nothing.
-pub const ACTIONS: [(SelAction, IconId, &str); 5] = [
+pub const ACTIONS: [(SelAction, IconId, &str); 7] = [
     (SelAction::Move, IconId::Forward, "Move"),
     (SelAction::Duplicate, IconId::FsFile, "Duplicate"),
     (SelAction::Tag, IconId::Tag, "Tag"),
     (SelAction::Delete, IconId::Trash, "Delete"),
+    (SelAction::Keep, IconId::Download, "Keep"),
+    (SelAction::Forget, IconId::Close, "Remove from disk"),
     (SelAction::Clear, IconId::Back, "Clear"),
 ];

@@ -76,6 +76,19 @@ pub fn documents_list() -> State {
     s
 }
 
+/// One file kept, one with an older copy kept, one gone at power off and
+/// selected, on a start that keeps nothing: the band offers Keep and Remove
+/// from disk, and the footer says why keeping is shut.
+pub fn kept_and_shut() -> State {
+    use nonos_app_skeleton::clients::vfs::KeptAs;
+    let mut s = listed("/Documents/", ViewKind::List);
+    s.kept.insert("budget-2026.ods".into(), KeptAs::Same);
+    s.kept.insert("notes.md".into(), KeptAs::Older);
+    s.selected = vec!["/Documents/report-q3.pdf".into()];
+    s.status = files_screen_proofs::fm::keep::SHUT;
+    s
+}
+
 pub fn root_grid() -> State {
     listed("/", ViewKind::Grid)
 }

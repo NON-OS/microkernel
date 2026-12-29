@@ -51,6 +51,9 @@ pub fn refresh(state: &mut State) {
     match list_children(state.owner_pid, state.prefix.as_bytes()) {
         Ok(paths) => {
             state.all = build_entries(state.prefix.as_str(), &paths);
+            state.keeps = nonos_libc::mk_keeping();
+            state.kept =
+                super::keep::kept_map(&mut super::disk::Vfs(state.owner_pid), &state.prefix);
             state.listed = state.prefix.clone();
             state.load_error = None;
             reconcile(&mut state.tags, state.prefix.as_str(), &paths);

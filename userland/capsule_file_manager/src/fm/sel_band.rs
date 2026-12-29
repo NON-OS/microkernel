@@ -41,9 +41,8 @@ pub fn paint_band(state: &State, fb: &mut PaintBuffer) {
     let on = Look { selected: true, ..Look::default() };
     Card::new().state(on).draw(fb, Rect { x: b.x, y: b.y, w: b.w, h: b.h });
     headline(state, fb, &b);
-    let ay = action_y(&b);
     for (i, slot) in slots(&b).iter().enumerate() {
-        action(state, fb, i, slot, ay, b.labelled);
+        action(state, fb, i, slot, action_y(&b, slot.row), slot.labelled);
     }
 }
 

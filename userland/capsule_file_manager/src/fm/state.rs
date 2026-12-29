@@ -86,6 +86,14 @@ pub struct State {
     // None from a vfs that sends neither. Free at 0 is the drive full.
     pub space: Option<(u64, u64)>,
     pub tags: super::tags::TagMap,
+    /// Whether this start keeps what the person asks to keep; the band's
+    /// Keep and Remove from disk draw shut when it does not.
+    pub keeps: bool,
+    /// The files of the folder shown that the disk keeps, by name (keep.rs).
+    pub kept: alloc::collections::BTreeMap<
+        alloc::string::String,
+        nonos_app_skeleton::clients::vfs::KeptAs,
+    >,
     pub tag_filter: String,
     // Which top-level surface is drawn, and the persisted sidecar state the
     // surfaces read: pinned paths, saved preferences, and the in-memory

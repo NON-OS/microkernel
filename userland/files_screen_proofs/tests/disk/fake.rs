@@ -22,11 +22,11 @@
 //! drive with no room left: a move into it from elsewhere needs room there,
 //! as a move from one drive to another does.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use files_screen_proofs::fm::disk::{Disk, Said};
 use files_screen_proofs::fm::full_words::DRIVE_REMOVED;
-use nonos_app_skeleton::clients::vfs::{NO_SPACE, READ_ONLY};
+use nonos_app_skeleton::clients::vfs::{KeptAs, NO_SPACE, READ_ONLY};
 
 /// A file's bytes, or `None` for a folder.
 pub type Kept = Option<Vec<u8>>;
@@ -40,6 +40,12 @@ pub struct FakeDisk {
     pub full: Option<&'static str>,
     /// A drive pulled out, which held this tree: nothing on it answers.
     pub pulled: Option<&'static str>,
+    /// The copies the disk keeps through a power off, by path.
+    pub records: BTreeMap<String, Vec<u8>>,
+    /// The bytes the kept copies may still grow by.
+    pub record_room: usize,
+    /// Files another program made, which only it may keep, as the store says.
+    pub theirs: BTreeSet<String>,
 }
 
 fn cost(kept: &Kept) -> usize {
@@ -63,7 +69,31 @@ impl FakeDisk {
             read_only: None,
             full: None,
             pulled: None,
+            records: BTreeMap::new(),
+            record_room: usize::MAX,
+            theirs: BTreeSet::new(),
         }
+    }
+
+    /// `path` holding `data`, made by another program.
+    pub fn theirs(mut self, path: &str, data: &[u8]) -> Self {
+        self.theirs.insert(path.into());
+        self.with(path, data)
+    }
+
+    /// A power off and the next start: only what the disk keeps is there,
+    /// in the folders above it, and no program made it on this start.
+    pub fn power_off_and_start(&mut self) {
+        self.entries.clear();
+        for (path, bytes) in &self.records {
+            let mut at = 0;
+            while let Some(i) = path[at + 1..].find('/') {
+                at += 1 + i;
+                self.entries.insert(path[..at].into(), None);
+            }
+            self.entries.insert(path.clone(), Some(bytes.clone()));
+        }
+        self.theirs = self.records.keys().cloned().collect();
     }
 
     /// `path` holding `data`, made without spending room.
@@ -168,6 +198,10 @@ impl Disk for FakeDisk {
             return Err(NO_SPACE);
         }
         self.drop_tree(&new);
+        self.theirs.remove(&new);
+        if self.theirs.remove(&old) {
+            self.theirs.insert(new.clone());
+        }
         for (name, kept) in self.tree(&old) {
             self.entries.remove(&name);
             self.entries.insert(format!("{new}{}", &name[old.len()..]), kept);
@@ -230,5 +264,60 @@ impl Disk for FakeDisk {
         }
         self.modes.insert(path, mode);
         Ok(())
+    }
+
+    fn keep(&mut self, path: &[u8]) -> Said {
+        let path = text(path);
+        let Some(Some(bytes)) = self.entries.get(&path) else {
+            return Err("not found");
+        };
+        if self.theirs.contains(&path) {
+            return Err("access denied");
+        }
+        let before = self.records.get(&path).map_or(0, Vec::len);
+        if bytes.len().saturating_sub(before) > self.record_room {
+            return Err(NO_SPACE);
+        }
+        self.record_room -= bytes.len().saturating_sub(before);
+        self.records.insert(path, bytes.clone());
+        Ok(())
+    }
+
+    fn forget(&mut self, path: &[u8]) -> Said {
+        let path = text(path);
+        if !self.has(&path) {
+            return Err("not found");
+        }
+        if self.theirs.contains(&path) {
+            return Err("access denied");
+        }
+        self.records.remove(&path);
+        Ok(())
+    }
+
+    fn files_below(&mut self, dir: &[u8]) -> Result<Vec<Vec<u8>>, &'static str> {
+        let dir = text(dir);
+        let below =
+            self.entries.iter().filter(|(p, k)| k.is_some() && within(p, &dir) && **p != dir);
+        Ok(below.map(|(p, _)| p.clone().into_bytes()).collect())
+    }
+
+    fn kept_in(&mut self, dir: &[u8]) -> Result<Vec<(Vec<u8>, KeptAs)>, &'static str> {
+        let dir = text(dir);
+        let mut out = Vec::new();
+        for (path, kept) in &self.records {
+            let Some(name) = path.strip_prefix(&dir).and_then(|r| r.strip_prefix('/')) else {
+                continue;
+            };
+            if name.contains('/') {
+                continue;
+            }
+            let Some(Some(now)) = self.entries.get(path) else {
+                continue;
+            };
+            let how = if now == kept { KeptAs::Same } else { KeptAs::Older };
+            out.push((name.as_bytes().to_vec(), how));
+        }
+        Ok(out)
     }
 }

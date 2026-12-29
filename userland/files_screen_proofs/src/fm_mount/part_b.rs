@@ -57,6 +57,10 @@ pub mod info_tag_geom;
 pub mod info_tag_hit;
 #[path = "../../../capsule_file_manager/src/fm/info_tags.rs"]
 pub mod info_tags;
+#[path = "../../../capsule_file_manager/src/fm/keep.rs"]
+pub mod keep;
+#[path = "../../../capsule_file_manager/src/fm/keep_act.rs"]
+pub mod keep_act;
 #[path = "../../../capsule_file_manager/src/fm/layout.rs"]
 pub mod layout;
 #[path = "../../../capsule_file_manager/src/fm/layout_measure.rs"]
