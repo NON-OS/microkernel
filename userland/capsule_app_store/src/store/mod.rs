@@ -39,7 +39,7 @@ mod fill_order;
 mod fill_step;
 mod gate_by;
 mod gate_words;
-pub(crate) mod install;
+pub mod install;
 mod install_direct;
 mod install_primary;
 mod install_remove;

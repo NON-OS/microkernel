@@ -21,7 +21,7 @@ mod bytes;
 mod card;
 pub mod chrome;
 mod counter;
-mod detail;
+pub mod detail;
 mod detail_foot;
 mod developer_key;
 mod frame;

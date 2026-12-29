@@ -102,4 +102,39 @@ fn the_agora_window_matches_its_goldens_at_each_scale() {
         check("store_03_empty", &shot(&mut State::new(), q));
         check("store_04_review", &shot(&mut reviewing(), q));
     }
+    named_before_install();
+}
+
+/// A listing whose name is longer than the pane is wide, at the window's
+/// size and at its least size, at the usual and the largest Text size: the
+/// name is drawn whole and Install may ask; in a window too low to show it,
+/// Install asks for nothing and says why.
+fn named_before_install() {
+    use nonos_toolkit::ttf::text_scale::set_steps;
+    use store_screen_proofs::store::install::{ask, Asked};
+    use store_screen_proofs::store::ui::detail::named;
+    use store_screen_proofs::store::ui::metrics::LEAST;
+    let long = "linux-system-monitor-with-a-very-long-package-name and its plugins";
+    let mut s = catalogue(2);
+    s.listings[2].name = long.into();
+    set_scale(5);
+    for (w, h) in [(WIN_W, WIN_H), LEAST] {
+        let (w, h) = (scale().px(w), scale().px(h));
+        for steps in [1, 7] {
+            set_steps(steps);
+            let mut px = vec![0u32; (w * h) as usize];
+            frame(
+                &mut s,
+                &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h },
+            );
+            assert!(named(), "{w}x{h} at text step {steps}: the name is not shown whole");
+        }
+    }
+    let (w, h) = (scale().px(LEAST.0), 60);
+    let mut px = vec![0u32; (w * h) as usize];
+    frame(&mut s, &mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h });
+    assert!(!named(), "a name squeezed out of sight counts as shown");
+    assert!(ask(&s) == Asked::Unseen, "Install asked for a listing not shown by name");
+    set_steps(1);
+    set_scale(4);
 }

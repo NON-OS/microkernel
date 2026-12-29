@@ -36,6 +36,9 @@ pub fn ask(state: &State) -> Asked {
     if !listing.ready {
         return Asked::NotReady;
     }
+    if !super::ui::detail::named() {
+        return Asked::Unseen;
+    }
     match mk_app_install(&listing.id, b"") {
         0 => Asked::Queued,
         -16 => Asked::Busy,
