@@ -22,10 +22,17 @@ into a kernel static: a CPU spinning on a lock holds the lock's address in
 a register, so a static there names the lock.
 
     python3 tools/nonos_drive/stuck_read.py stuck.txt kernel.elf
+
+A user RIP, from a [STUCK] line, read against a capsule ELF of the image,
+whose load base is found from the entry the [SPAWN] line of that capsule
+printed:
+
+    python3 tools/nonos_drive/stuck_read.py rip capsule.elf ENTRY RIP...
 """
 
 import bisect
 import re
+import struct
 import subprocess
 import sys
 
@@ -148,7 +155,48 @@ def report(text, symbols, where=lambda _addr: None):
     return lines
 
 
+ET_DYN = 3
+
+
+def elf_entry(head):
+    """The ELF type and entry of an ELF64 header."""
+    if head[:4] != b"\x7fELF" or head[4] != 2:
+        raise ValueError("not an ELF64 file")
+    e_type, = struct.unpack_from("<H", head, 16)
+    entry, = struct.unpack_from("<Q", head, 24)
+    return e_type, entry
+
+
+def load_base(head, spawned_entry):
+    """Where a capsule was loaded: nothing to add for a fixed one, the
+    entry's move for one that is position independent."""
+    e_type, entry = elf_entry(head)
+    return spawned_entry - entry if e_type == ET_DYN else 0
+
+
+def rip_lines(head, symbols, spawned_entry, rips, where=lambda _addr: None):
+    """One line per user RIP: the function it is in and its source line."""
+    base = load_base(head, spawned_entry)
+    out = []
+    for rip in rips:
+        at = rip - base
+        hit = symbols.at(at, TEXT)
+        fn = f"{hit[0]}+{hit[1]:#x}" if hit else "outside the capsule"
+        place = where(at)
+        out.append(f"{rip:#x}: {fn}" + (f" ({place})" if place else ""))
+    return out
+
+
 def main(argv):
+    if len(argv) >= 5 and argv[1] == "rip":
+        elf = argv[2]
+        with open(elf, "rb") as f:
+            head = f.read(64)
+        rips = [int(r, 16) for r in argv[4:]]
+        for line in rip_lines(head, Symbols(nm(elf)), int(argv[3], 16), rips,
+                              lambda a: addr2line(elf, a)):
+            print(line)
+        return 0
     if len(argv) != 3:
         print(__doc__.strip().splitlines()[-1].strip(), file=sys.stderr)
         return 2

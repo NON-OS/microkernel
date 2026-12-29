@@ -280,5 +280,23 @@
   "file": "tools/nonos_drive/stuck_read.py",
   "old": "            out[code][\"code\"].append(line.strip())",
   "new": "            out.setdefault(0, {\"regs\": {}, \"code\": []})[\"code\"].append(line.strip())"
+ },
+ {
+  "name": "stuck-rip-base-ignored",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "    return spawned_entry - entry if e_type == ET_DYN else 0",
+  "new": "    return 0"
+ },
+ {
+  "name": "stuck-rip-base-always",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "    return spawned_entry - entry if e_type == ET_DYN else 0",
+  "new": "    return spawned_entry - entry"
+ },
+ {
+  "name": "stuck-rip-any-file",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "    if head[:4] != b\"\\x7fELF\" or head[4] != 2:\n        raise ValueError(\"not an ELF64 file\")\n",
+  "new": ""
  }
 ]
