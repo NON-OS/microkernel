@@ -80,7 +80,8 @@ fn a_lost_channel_launches_the_core_again_and_a_busy_one_is_reconnected_to() {
     assert!(s.tick(at + 1000 + EVERY_MS - 1).launch.is_none(), "a whole EVERY_MS after the loss");
     let (w, again) = launch_at(&mut s, at + 1000 + EVERY_MS, EBUSY);
     assert_eq!(w, None);
-    assert!(s.tick(again + EVERY_MS).look, "a running core's endpoint is looked for");
+    let gap = crate::model::start::look_gap(1);
+    assert!(s.tick(again + gap).look, "a running core's endpoint is looked for");
     s.found();
     assert_eq!(s.phase, Phase::Up);
 }
