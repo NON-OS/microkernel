@@ -45,7 +45,7 @@ def main():
     for line in failed:
         print(f"devnet-feature: {line}")
     if not failed:
-        print("devnet-feature: devnet, dev-chain, std-tls-chain, direct-route and recon-lab-route are "
+        print("devnet-feature: devnet, dev-chain, std-tls-chain, direct-route, recon-lab-route and invitation-line are "
               "development capsule features alone; no release can turn any on")
     return 1 if failed else 0
 

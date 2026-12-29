@@ -17,6 +17,8 @@
 //! Moving frames: the model's commands out to the transport, and what the
 //! transport has in to the model.
 
+use nonos_libc::slice::bytes::debug_line;
+
 use super::app::SimplexUi;
 use crate::model::focus::Conn;
 use crate::proto::envelope::incoming;
@@ -60,6 +62,9 @@ impl SimplexUi {
             }
         }
         self.flush();
+        for line in self.model.serial.drain(..) {
+            let _ = debug_line(alloc::format!("{line}\n").as_bytes());
+        }
         changed
     }
 }

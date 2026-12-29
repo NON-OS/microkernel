@@ -25,6 +25,11 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_serve_wire = { path = "../nonos_serve_wire" }
 nonos_qr = { path = "../nonos_qr" }
 
+[features]
+# The one-time link as a serial line, for a test rig: development images
+# alone (CAPSULE_DEV_CARGO_FEATURES in Capsule.mk; model/dev_line.rs).
+invitation-line = []
+
 [profile.release]
 panic = "abort"
 opt-level = 2

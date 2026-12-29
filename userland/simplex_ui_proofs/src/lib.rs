@@ -45,6 +45,8 @@ mod contrast_tests;
 #[cfg(test)]
 mod delete_tests;
 #[cfg(test)]
+mod dev_line_tests;
+#[cfg(test)]
 mod fixture;
 #[cfg(test)]
 mod flow_tests;
