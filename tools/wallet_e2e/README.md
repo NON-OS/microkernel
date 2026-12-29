@@ -76,3 +76,36 @@ already taken, another chain on the port, a node that never answers, dies
 in the middle or garbles, a hung guest, a run or a write cut half way,
 the dry runs, and URLs that are not the local fork. Neither needs an image
 or anvil.
+
+## As a row, with no person asked
+
+```
+python3 -I tools/wallet_e2e/row.py [--image IMG] [--out DIR] [--node URL ...] [--python PY]
+```
+
+`row.py` is the `wallet-fork` job of `.github/workflows/ci-test-rows.yml`.
+It walks the same cases on the test image alone. anvil forks mainnet on
+127.0.0.1:8555 through the first public node of `row_node.NODES` (or each
+`--node`) that serves the fork, read back by the code of NOX at the fork
+block; when none does, the row fails naming each node and why.
+`nox/vyper/tools/devnet.py`, run by PY, lays the Vyper set on the fork, and
+the relay serves it on 8545. The machine is installed from the sealed
+stick to a kept disk, so a restart keeps the wallet, and boots from it with
+`--dev-chain`.
+
+The wallet logs only its network probe, so `row_steps.py` counts each
+case in keys from the focus walk of the wallet. It judges a case by what the
+case left behind:
+
+- the accounts the wallet read through the relay;
+- the payments those accounts sent on the fork and their receipts;
+- what the clipboard held, printed on serial by a program run in the
+  Terminal.
+
+The phrases typed are the published test phrases of
+`userland/nonos_hd/tests/lonewolf_accounts.rs`. The deposit, the private
+payment, its arrival and the withdrawal fail with the reason: the
+development chain names no shield pool. The cases image.py leaves to a
+person read `NOT RUN` with theirs. `python3 -I tools/wallet_e2e/test_row.py`
+and `test_row_node.py` check the steps, the proofs and the node side
+without an image or a node.

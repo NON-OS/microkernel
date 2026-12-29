@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cases  # noqa: E402
 import fork  # noqa: E402
 import image_steps  # noqa: E402
+import row_node  # noqa: E402
 
 FRONT, BACK = 8545, 8555
 NOX = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
@@ -45,10 +46,12 @@ def rpc(method, *params, port=None):
 
 
 class Relay:
-    """127.0.0.1:FRONT to the fork on BACK, each chunk held `delay` seconds."""
+    """127.0.0.1:FRONT to the fork on BACK, each chunk held `delay` seconds.
+    Given `heard` (row_node.Heard), what the image asks is cut into its
+    requests there (row_node.Stream) on the way to the node."""
 
-    def __init__(self, front=FRONT, back=BACK):
-        self.back, self.delay, self.up = back, 0.0, True
+    def __init__(self, front=FRONT, back=BACK, heard=None):
+        self.back, self.delay, self.up, self.heard = back, 0.0, True, heard
         self.server = socket.create_server(("127.0.0.1", front))
         threading.Thread(target=self._accept, daemon=True).start()
 
@@ -67,12 +70,15 @@ class Relay:
                 peer.close()  # the node is down: this one fails, the next is tried
                 continue
             node.settimeout(None)
-            for a, b in ((peer, node), (node, peer)):
-                threading.Thread(target=self._pipe, args=(a, b), daemon=True).start()
+            for a, b, asked in ((peer, node, True), (node, peer, False)):
+                threading.Thread(target=self._pipe, args=(a, b, asked), daemon=True).start()
 
-    def _pipe(self, src, dst):
+    def _pipe(self, src, dst, asked=False):
+        stream = row_node.Stream(self.heard) if asked and self.heard is not None else None
         try:
             while chunk := src.recv(65536):
+                if stream:
+                    stream.feed(chunk)
                 time.sleep(self.delay)
                 dst.sendall(chunk)
         except OSError:

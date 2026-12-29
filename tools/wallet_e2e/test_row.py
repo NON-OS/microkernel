@@ -1,0 +1,222 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The wallet-fork row without an image or a node: every case has steps or
+a reason, every step is one nonos_drive takes, each proof judged on what a
+machine would leave, the backup held by the restore after it, the node put
+back before a case is judged, a step that does not happen failing its own
+case only, and the row red by name when no public node serves the fork.
+
+    python3 -I tools/wallet_e2e/test_row.py"""
+
+import io
+import os
+import re
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout, redirect_stderr
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cases  # noqa: E402
+import row  # noqa: E402
+import row_node  # noqa: E402
+import row_steps as rs  # noqa: E402
+
+# The kinds tools/nonos_drive/step.py takes, and the keys these steps name.
+KINDS = {"within", "then", "rounds", "upto", "ends", "after", "until", "desktop", "logged",
+         "none", "wait", "pause", "say", "shot", "key", "hold", "type"}
+KEYS = {"tab", "ret", "esc", "left", "pgdn", "f6", "r", "power", "ctrl", "alt", "t", "v",
+        "grave_accent"}
+CREATED = "0x" + "12" * 20
+
+
+class Relay:
+    up, delay = True, 0.0
+
+
+class Machine:
+    """Takes steps as a machine would, and leaves what the wallet would:
+    the accounts read, the clipboard printed, the payments on the fork."""
+
+    def __init__(self, heard, fail_at=None):
+        self.heard, self.fail_at, self.text, self.taken = heard, fail_at, "", []
+        self.sent, self.block, self.case = [], 100, None
+
+    def __call__(self, steps):
+        for s in steps:
+            self.taken.append(s)
+            if s.startswith("shot:case-"):
+                self.case = int(s[len("shot:case-"):])
+                if self.case == self.fail_at:
+                    return False, self.text
+        return True, self.text
+
+    def leave(self, case, w):
+        reads = {1: [CREATED], 3: [CREATED], 4: [rs.DEPOSIT, rs.SETTLE], 11: [rs.DEPOSIT]}
+        self.heard.reads.extend(reads.get(case, []))
+        if case == 5:
+            self.text += f"[ROW-CLIP] nox1qqqqqqqq 2004\n[ROW-CLIP] {rs.DEPOSIT} 42\n"
+
+
+def mined(machine):
+    def sent_from(port, account, since):
+        return [t for b, t in machine.sent if b > since and account == rs.DEPOSIT]
+    return sent_from
+
+
+class Steps(unittest.TestCase):
+    def test_every_case_has_steps_or_a_reason(self):
+        for c in cases.CASES:
+            step = rs.STEPS[c["case"]]
+            self.assertTrue(step.get("steps") and step.get("proof") or step.get("cannot")
+                            or step.get("not_here"), c["case"])
+        self.assertEqual(set(rs.STEPS), {c["case"] for c in cases.CASES})
+
+    def test_every_step_is_one_the_drive_takes(self):
+        every = rs.FIRST + rs.OFF + rs.AGAIN + rs.clip()
+        for step in rs.STEPS.values():
+            every += step.get("steps", [])
+        for s in every:
+            if s in (rs.MARK, rs.RESTART):
+                continue
+            kind, _, arg = s.partition(":")
+            self.assertIn(kind, KINDS, s)
+            if kind in ("key", "hold"):
+                names = arg.rpartition(":")[0] if kind == "hold" else arg
+                self.assertTrue(set(names.split("+")) <= KEYS, s)
+            if kind == "hold":
+                self.assertGreater(int(arg.rpartition(":")[2]), 1500, "past the 1.5 s of send/hold.rs")
+
+    def test_a_restart_comes_only_first(self):
+        for name, step in rs.STEPS.items():
+            self.assertNotIn(rs.RESTART, step.get("steps", [])[1:], name)
+
+    def test_the_presses_count_from_the_first(self):
+        self.assertEqual(rs.press(2), ["key:tab"] * 3 + ["key:ret", "wait:3"])
+        self.assertEqual(rs.last(1)[:3], ["key:tab", "key:left", "key:left"])
+
+    def test_the_marks_cut_a_case(self):
+        self.assertEqual(row.segments([rs.MARK, "a", rs.MARK, rs.MARK, "b"]), [[], ["a"], [], ["b"]])
+
+
+class Walking(unittest.TestCase):
+    def walk(self, fail_at=None, sent=()):
+        heard = row_node.Heard()
+        m = Machine(heard, fail_at)
+        m.sent = list(sent)
+        relay = Relay()
+        w = row.Walk(heard, relay)
+        order = []
+
+        def drive(steps):
+            done, text = m(steps)
+            if steps and steps[-1].startswith("shot:case-"):
+                m.leave(m.case, w)
+            return done, m.text
+
+        rpc_calls = []
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(row_node, "head", lambda port: m.block), \
+                mock.patch.object(row_node, "sent_from", mined(m)), \
+                mock.patch.object(row.image, "rpc", lambda *a, **k: rpc_calls.append(a[0]) or "0x1"):
+            lines = row.walk(w, drive, Path(out), say=order.append)
+            md = (Path(out) / "results.md").read_text()
+        return lines, md, relay, rpc_calls, m
+
+    def verdicts(self, lines):
+        return {l[8:].partition(" (")[0]: l[:7].strip() for l in lines}
+
+    def test_a_walk_with_no_payments_fails_the_payments_and_passes_the_rest(self):
+        lines, md, relay, calls, _ = self.walk()
+        v = self.verdicts(lines)
+        self.assertEqual(len(lines), len(cases.CASES))
+        for name in ("create a wallet, 24 words with the LONEWOLF tag",
+                     "save an encrypted backup of the words",
+                     "wipe, then restore from the backup file",
+                     "restore from the words, same addresses on both sides",
+                     "receive on both sides", "Activity on both sides after a restart", "node down"):
+            self.assertEqual(v[name], "PASS", name)
+        self.assertEqual(v["send ETH, NOX and USDC"], "FAIL")
+        self.assertEqual(v["slow node"], "FAIL")
+        for name in ("deposit into the pool", "withdraw"):
+            self.assertEqual(v[name], "FAIL")
+            self.assertIn("names no shield pool", [l for l in lines if name in l][0])
+        self.assertEqual(v["two nodes that disagree"], "NOT RUN")
+        self.assertTrue(relay.up and relay.delay == 0.0, "the node put back after each case")
+        self.assertIn("evm_setAutomine", calls)
+        self.assertIn("| receive on both sides | PASS |", md)
+
+    def test_the_payments_on_the_fork_pass_their_cases(self):
+        nox = rs.transfer(row_node.NOX, rs.PAYEE, 10**18)
+        usdc = rs.transfer(row_node.USDC, rs.PAYEE, 10**6)
+        sent = [(101, (rs.PAYEE, 10**16, "0x", True, 0)), (101, (nox[0], 0, nox[1], True, 1)),
+                (101, (usdc[0], 0, usdc[1], True, 2))]
+        heard = row_node.Heard()
+        w = row.Walk(heard, Relay())
+        m = Machine(heard)
+        m.sent = sent
+        with mock.patch.object(row_node, "sent_from", mined(m)):
+            self.assertEqual(rs.proof_send(w, (0, 0), 100, "")[0], "PASS")
+            m.sent = sent[:2]
+            verdict, why = rs.proof_send(w, (0, 0), 100, "")
+            self.assertEqual(verdict, "FAIL")
+            self.assertIn("USDC", why)
+            m.sent = [(101, (rs.PAYEE, 10**15, "0x", True, 4)), (102, (rs.PAYEE, 10**15, "0x", True, 5))]
+            self.assertEqual(rs.proof_stuck(w, (0, 0), 100, "")[0], "PASS")
+            m.sent = m.sent + [(103, (rs.PAYEE, 10**15, "0x", True, 6))]
+            self.assertEqual(rs.proof_stuck(w, (0, 0), 100, "")[0], "FAIL")
+
+    def test_a_step_that_did_not_happen_fails_its_case_and_the_walk_goes_on(self):
+        lines, _, _, _, m = self.walk(fail_at=3)
+        v = self.verdicts(lines)
+        self.assertEqual(v["wipe, then restore from the backup file"], "FAIL")
+        self.assertEqual(v["save an encrypted backup of the words"], "FAIL",
+                         "the backup is held by the restore after it")
+        self.assertEqual(len(lines), len(cases.CASES))
+        self.assertIn("shot:case-15", m.taken, "the cases after it are walked")
+
+    def test_a_wallet_that_reads_after_its_wipe_is_not_restored(self):
+        heard = row_node.Heard()
+        w = row.Walk(heard)
+        w.created = CREATED
+        heard.reads[:] = [CREATED, CREATED]
+        w.marks = [(1, 0), (2, 0)]
+        verdict, why = rs.proof_file(w, (0, 0), 0, "")
+        self.assertEqual(verdict, "FAIL")
+        self.assertIn("still read", why)
+
+    def test_a_copy_of_another_account_fails_receive(self):
+        w = row.Walk(row_node.Heard())
+        text = f"[ROW-CLIP] nox1abc 2000\n[ROW-CLIP] {rs.PAYEE} 42\n"
+        self.assertEqual(rs.proof_receive(w, (0, 0), 0, text)[0], "FAIL")
+        self.assertEqual(rs.proof_receive(w, (0, 0), 0, text.replace(rs.PAYEE, rs.DEPOSIT))[0], "PASS")
+
+
+class NoNode(unittest.TestCase):
+    def test_the_row_is_red_by_name_when_no_node_serves_the_fork(self):
+        with tempfile.TemporaryDirectory() as out, \
+                mock.patch.object(row.fork, "port_free", lambda p: True), \
+                mock.patch.object(row_node, "fork_from",
+                                  side_effect=row_node.NoNode("no public mainnet node served the fork: a: x")), \
+                redirect_stderr(io.StringIO()) as err:
+            status = row.main(["--out", out, "--image", "x.img"])
+            said = (Path(out) / "results.txt").read_text()
+        self.assertEqual(status, 1)
+        self.assertRegex(said, r"^FAIL +wallet-fork \(no public mainnet node served the fork: a: x\)")
+        self.assertIn("no public mainnet node", err.getvalue())
+
+    def test_the_dry_run_says_every_case_and_starts_nothing(self):
+        with redirect_stdout(io.StringIO()) as said, \
+                mock.patch.object(row_node, "fork_from", side_effect=AssertionError("a node started")):
+            self.assertEqual(row.main(["--dry-run", "--node", "https://n.example/key"]), 0)
+        text = said.getvalue()
+        self.assertIn("through the first of: n.example", text)
+        self.assertNotIn("/key", text)
+        self.assertEqual(len(re.findall(r"^\d\d ", text, re.M)), len(cases.CASES))
+
+
+if __name__ == "__main__":
+    unittest.main()

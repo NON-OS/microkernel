@@ -351,6 +351,84 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # The wallet of the test image against a fork of mainnet, walked with no
+  # person asked (tools/wallet_e2e/row.py): anvil on this runner, on
+  # 127.0.0.1 only, forks mainnet through the first public node of
+  # row_node.NODES that serves it, devnet.py lays the Vyper set on the
+  # fork, and the machine, installed from the stick to a kept disk, boots
+  # with --dev-chain to reach it. Each case is judged by what the fork
+  # holds after it and by the serial log; none answering is red by name.
+  wallet-fork:
+    needs: [commit, image]
+    if: always() && needs.commit.result == 'success' && needs.image.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: ${{ needs.commit.outputs.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-image-${{ inputs.images == 'split' && 'desktop' || 'all' }}
+          path: ${{ runner.temp }}
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: ${{ vars.NONOS_CACHIX }}
+      - name: Hardware virtualisation for the runner user
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -w /dev/kvm || { echo "::error::this runner offers no KVM; the wallet walk needs it"; exit 1; }
+      - name: Unpack the test image
+        run: |
+          set -euo pipefail
+          zstd -d -q -c "$RUNNER_TEMP/test-image.tar.zst" | tar --sparse -xf -
+          rm -f "$RUNNER_TEMP/test-image.tar.zst"
+      # The anvil of nox-vyper-deep, pinned by the same hash.
+      - name: Install foundry 1.8.6, pinned by hash
+        run: |
+          set -euo pipefail
+          url=https://github.com/foundry-rs/foundry/releases/download/v1.8.6/foundry_v1.8.6_linux_amd64.tar.gz
+          curl --retry 5 --retry-all-errors -fsSL -o "$RUNNER_TEMP/foundry.tgz" "$url"
+          echo "58850106984038f3a7200f38a4182c8cb423d3a4f4c7848eacbc2453e6bc35fc  $RUNNER_TEMP/foundry.tgz" \
+            | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/foundry"
+          tar xzf "$RUNNER_TEMP/foundry.tgz" -C "$RUNNER_TEMP/foundry" anvil
+          echo "NOX_ANVIL=$RUNNER_TEMP/foundry/anvil" >> "$GITHUB_ENV"
+      # What devnet.py needs to lay the Vyper set on the fork.
+      - name: The pinned compiler and test tools
+        working-directory: nox/vyper
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r compiler.lock
+          "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt
+      # Above the bound of the walk, below the job, so what was walked is
+      # uploaded.
+      - name: Walk the wallet on a fork of mainnet
+        timeout-minutes: 150
+        run: |
+          nix develop --command python3 -I tools/wallet_e2e/row.py \
+            --python "$RUNNER_TEMP/venv/bin/python3" --out target/rows/wallet-fork
+      - name: The table of the wallet walk
+        if: always()
+        run: cat target/rows/wallet-fork/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: wallet-fork
+          path: |
+            target/rows/wallet-fork/results.txt
+            target/rows/wallet-fork/results.md
+            target/rows/wallet-fork/**/*.log
+            target/rows/wallet-fork/**/*.png
+          retention-days: 14
+          if-no-files-found: warn
+
   table:
     needs: [commit, image, rows]
     if: always() && needs.commit.result == 'success'
