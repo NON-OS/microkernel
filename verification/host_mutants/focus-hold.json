@@ -121,10 +121,10 @@
   ]
  },
  {
-  "name": "focus-line-names-the-key",
-  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
-  "old": "            w.put(b\" keys not delivered\\n\");",
-  "new": "            w.put(b\" keys not delivered: \");\n            w.num(0);\n            w.put(b\"\\n\");",
+  "name": "focus-runner-writes-a-line",
+  "file": "userland/capsule_input_router/src/server/runner.rs",
+  "old": "    let _ = crate::route::focus_hold::pump(ctx);\n",
+  "new": "    if crate::route::focus_hold::pump(ctx).is_some() {\n        let _ = nonos_libc::slice::debug_held::debug_line_if_held(b\"[INPUT]\\n\");\n    }\n",
   "cmd": [
    "sh",
    "-c",
