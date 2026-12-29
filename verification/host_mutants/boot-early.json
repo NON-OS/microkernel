@@ -1,0 +1,90 @@
+[
+ {
+  "name": "early-without-a-named-partition",
+  "file": "src/hardware/block_device/boot_walk_rule.rs",
+  "old": "GroupClass::Unknown { terminal: false } if named => return early(groups),",
+  "new": "GroupClass::Unknown { terminal: false } => return early(groups),",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ },
+ {
+  "name": "early-never",
+  "file": "src/hardware/block_device/boot_walk_rule.rs",
+  "old": "GroupClass::Unknown { terminal: false } if named => return early(groups),",
+  "new": "GroupClass::Unknown { terminal: false } if false => return early(groups),",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ },
+ {
+  "name": "early-takes-a-twin",
+  "file": "src/hardware/block_device/boot_walk_rule.rs",
+  "old": "                RowClass::Keep(_) if found.is_some() => return Step::Pending(None),\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ },
+ {
+  "name": "early-past-an-undecided-group",
+  "file": "src/hardware/block_device/boot_walk_rule.rs",
+  "old": "            GroupClass::Unknown { .. } => return Step::Pending(None),\n            GroupClass::Ask if g.departed",
+  "new": "            GroupClass::Unknown { .. } => continue,\n            GroupClass::Ask if g.departed",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ },
+ {
+  "name": "early-past-a-departed-group",
+  "file": "src/hardware/block_device/boot_walk_rule.rs",
+  "old": "GroupClass::Ask if g.departed => return Step::Pending(None),",
+  "new": "GroupClass::Ask if false => return Step::Pending(None),",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ },
+ {
+  "name": "early-past-an-unread-disk",
+  "file": "src/hardware/block_device/boot_walk_rule.rs",
+  "old": "RowClass::Empty | RowClass::Unread(_) => return Step::Pending(None),",
+  "new": "RowClass::Empty | RowClass::Unread(_) => {}",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ },
+ {
+  "name": "early-with-no-disk-found",
+  "file": "src/hardware/block_device/boot_walk_rule.rs",
+  "old": "found.map_or(Step::Pending(None), |(b, p)| Step::Match(b, p))",
+  "new": "found.map_or(Step::NoBootDisk(None), |(b, p)| Step::Match(b, p))",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ },
+ {
+  "name": "early-unnamed-by-the-loop",
+  "file": "src/hardware/block_device/boot_loop.rs",
+  "old": "walk_rule(groups, boot.is_some())",
+  "new": "walk_rule(groups, true)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "boot_early"
+ }
+]

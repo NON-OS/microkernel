@@ -22,6 +22,12 @@
 //! So no disk is kept past one that may yet turn out to be the boot disk,
 //! and nothing waits on a timer. Every group answered and none the boot
 //! disk: the first other NONOS disk is the end.
+//!
+//! One disk is kept past a group that cannot say yet: when the loader named
+//! its partition, the disk whose checked table holds that partition at its
+//! index and extent, if it is the only disk asked that holds it and every
+//! group and disk behind the waiting group can say (`early`). Anything else
+//! waits as before.
 
 use super::boot_class::GroupClass;
 use super::boot_row_rule::RowClass;
@@ -64,15 +70,19 @@ pub(super) enum Step<B, P, G> {
     NoBootDisk(Option<(B, P)>),
 }
 
-pub(super) fn walk_rule<B, P, G, R, I>(groups: I) -> Step<B, P, G>
+/// `named`: the loader named the partition it came from, so a disk kept is
+/// one that holds it (boot_row_rule.rs), never merely the first NONOS disk.
+pub(super) fn walk_rule<B, P, G, R, I>(groups: I, named: bool) -> Step<B, P, G>
 where
     I: IntoIterator<Item = Group<G, R>>,
     R: IntoIterator<Item = (B, RowClass<P>)>,
 {
     let mut other = None;
-    for g in groups {
+    let mut groups = groups.into_iter();
+    while let Some(g) = groups.next() {
         match g.class {
             GroupClass::Skip => continue,
+            GroupClass::Unknown { terminal: false } if named => return early(groups),
             GroupClass::Unknown { terminal: false } => return Step::Pending(None),
             GroupClass::Unknown { terminal: true } => {
                 let why = if g.departed { Why::Departed } else { Why::DriverEnded };
@@ -99,4 +109,33 @@ where
         }
     }
     Step::NoBootDisk(other)
+}
+
+/// Past a group that cannot say yet, with the loader's partition named: the
+/// disk that holds it, when it is the one disk behind that holds it and
+/// every group and disk there can say. A second disk that holds it, a disk
+/// that cannot be read, a group that cannot say or has left, or no disk
+/// that holds it: the walk waits for the group, as it did before.
+fn early<B, P, G, R>(rest: impl Iterator<Item = Group<G, R>>) -> Step<B, P, G>
+where
+    R: IntoIterator<Item = (B, RowClass<P>)>,
+{
+    let mut found = None;
+    for g in rest {
+        match g.class {
+            GroupClass::Skip => continue,
+            GroupClass::Unknown { .. } => return Step::Pending(None),
+            GroupClass::Ask if g.departed => return Step::Pending(None),
+            GroupClass::Ask => {}
+        }
+        for (b, row) in g.rows {
+            match row {
+                RowClass::Keep(_) if found.is_some() => return Step::Pending(None),
+                RowClass::Keep(p) => found = Some((b, p)),
+                RowClass::Other(_) | RowClass::NotIt => {}
+                RowClass::Empty | RowClass::Unread(_) => return Step::Pending(None),
+            }
+        }
+    }
+    found.map_or(Step::Pending(None), |(b, p)| Step::Match(b, p))
 }

@@ -21,7 +21,9 @@
 //! driver the boot disk may lie behind is asked in turn (boot_loop.rs). The disk
 //! whose table holds the partition of the loader is kept, with none named the
 //! first NONOS disk, and another only once every driver answered and settle.rs
-//! allows it. Nothing is kept while a driver that may hold it cannot say.
+//! allows it. Nothing is kept while a driver that may hold it cannot say, but
+//! the one disk asked that holds the partition the loader named
+//! (boot_walk_rule.rs `early`).
 
 use super::backend::Backend;
 use super::boot_keep::decide;

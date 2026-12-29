@@ -80,7 +80,7 @@ fn steps() -> Outcome {
             let rows = rows.map(move |b| (b, row(b, boot, serving)));
             Group { at: (i, g), class, departed: census == Census::Departed, rows }
         });
-    match walk_rule(groups) {
+    match walk_rule(groups, boot.is_some()) {
         Step::Match(b, (p, t)) => Outcome::Match((b, p, t)),
         Step::Pending(None) => Outcome::Pending(None),
         Step::Pending(Some((b, e))) => {
