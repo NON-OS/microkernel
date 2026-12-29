@@ -14,6 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[path = "../../../capsule_linux/src/linux/keep/dirty.rs"]
+pub mod dirty;
+#[path = "../../../capsule_linux/src/linux/keep/keeper.rs"]
+pub mod keeper;
+#[path = "../../../capsule_linux/src/linux/keep/record.rs"]
+pub mod record;
 #[path = "../../../capsule_linux/src/linux/keep/rule.rs"]
 pub mod rule;
 #[path = "../../../capsule_linux/src/linux/keep/wire.rs"]

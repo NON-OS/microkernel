@@ -24,7 +24,7 @@
 //! | op | request body | reply |
 //! |---|---|---|
 //! | `PUT` 1 | `kind u8 | seq u64 | offset u64 | total u64 | sha256[32] | chunk` | `OK` when the chunk is taken; `ON_DISK` when the file is whole and linked |
-//! | `DROP` 2 | `kind u8 | seq u64` | `OK` once the file is gone or was never there |
+//! | `DROP` 2 | `kind u8 | seq u64` | `OK` once the file is gone or was never there; `E_SEQ` for the newer snapshot or a delta after it |
 //!
 //! A put begins at offset 0 and each chunk starts where the last ended.
 //! The volume links the file under its name only when every byte came and
@@ -49,8 +49,8 @@ pub const OK: u8 = 0;
 pub const ON_DISK: u8 = 1;
 pub const E_ACCES: u8 = 2;
 pub const E_LEN: u8 = 3;
-/// A number not past the last of its kind, a chunk out of place, or a
-/// total that changed.
+/// A number not past the last of the home, a snapshot of the slot of the
+/// newer one, a chunk out of place, or a total that changed.
 pub const E_SEQ: u8 = 4;
 /// Past the room a kept home has.
 pub const E_FULL: u8 = 5;
@@ -135,15 +135,22 @@ pub fn drop_body(kind: u8, seq: u64) -> [u8; 9] {
     out
 }
 
-/// The data volume name of one file of the home `id`: `/h-<id>-<d|s><seq>`,
-/// lowercase hex, within the volume's name rule.
+/// The data volume name of one file of the home `id`, lowercase hex within
+/// the volume's name rule: `/h-<id>-d<seq>` for a delta, and for a snapshot
+/// `/h-<id>-s<slot>`, one of two slots by the parity of its number. The
+/// volume lists no names, so a restart finds the home by asking for these:
+/// the two slots, then each delta after the newer snapshot in turn.
 pub fn name(id: &[u8; 8], kind: u8, seq: u64) -> Vec<u8> {
     let hex = |b: u8| b"0123456789abcdef"[usize::from(b)];
     let mut out = Vec::from(&b"/h-"[..]);
     id.iter().for_each(|b| out.extend_from_slice(&[hex(b >> 4), hex(b & 15)]));
     out.push(b'-');
-    out.push(if kind == SNAPSHOT { b's' } else { b'd' });
-    (0..16).rev().for_each(|i| out.push(hex(((seq >> (i * 4)) & 15) as u8)));
+    if kind == SNAPSHOT {
+        out.extend_from_slice(&[b's', hex((seq & 1) as u8)]);
+    } else {
+        out.push(b'd');
+        (0..16).rev().for_each(|i| out.push(hex(((seq >> (i * 4)) & 15) as u8)));
+    }
     out
 }
 

@@ -63,6 +63,7 @@ pub fn hold_emptied(path: &[u8], stored: u64) -> Result<(), i64> {
         in_store: true,
         mtime_ms: now(),
     });
+    crate::linux::keep::sized(path, 0);
     super::seen::emptied(path, stored)
 }
 

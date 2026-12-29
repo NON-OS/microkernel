@@ -44,6 +44,8 @@ nonos_zstd = { path = "../zstd" }
 sha1 = { version = "0.10", default-features = false }
 # What the installer pins the program of a shipped tier by (file/hash_windows.rs).
 blake3 = { version = "1", default-features = false, features = ["pure"] }
+# The seal of a kept home's records, as the personality builds it.
+chacha20poly1305 = { version = "0.10", default-features = false }
 # The route values the policy store holds, for the pick of nonos_route_link,
 # compiled by path: the network the stream of a guest leaves through.
 nonos_policy_proto = { path = "../policy_proto" }

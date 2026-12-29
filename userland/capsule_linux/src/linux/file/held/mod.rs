@@ -30,4 +30,4 @@ pub mod shared_maps;
 pub(super) mod store_err;
 pub(super) mod times;
 
-pub use cache::{bytes as cache_bytes, flush_all};
+pub use cache::{bytes as cache_bytes, copies as held_copies, flush_all};

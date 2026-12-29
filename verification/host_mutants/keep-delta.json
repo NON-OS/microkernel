@@ -1,0 +1,186 @@
+[
+  {
+    "name": "rec-aad-no-prev",
+    "file": "userland/capsule_linux/src/linux/keep/record.rs",
+    "old": "    out.extend_from_slice(&p.prev);\n    out\n",
+    "new": "    out\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "rec-aad-no-home",
+    "file": "userland/capsule_linux/src/linux/keep/record.rs",
+    "old": "    out.extend_from_slice(&p.home);\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "rec-aad-no-kind",
+    "file": "userland/capsule_linux/src/linux/keep/record.rs",
+    "old": "    out.push(p.kind);\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "rec-seq-not-checked",
+    "file": "userland/capsule_linux/src/linux/keep/record.rs",
+    "old": "seq_of(sealed) != Some(p.seq)",
+    "new": "seq_of(sealed).is_none()",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "rec-apply-no-room",
+    "file": "userland/capsule_linux/src/linux/keep/record.rs",
+    "old": "                if end > most {\n                    return Err(Refused::Steps);\n                }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "rec-rename-of-nothing",
+    "file": "userland/capsule_linux/src/linux/keep/record.rs",
+    "old": "                let moved = files.remove(path).ok_or(Refused::Steps)?;",
+    "new": "                let moved = files.remove(path).unwrap_or_default();",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "dirty-no-merge",
+    "file": "userland/capsule_linux/src/linux/keep/dirty.rs",
+    "old": "            let apart = y < a || x > b;",
+    "new": "            let apart = true;",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "dirty-size-dropped",
+    "file": "userland/capsule_linux/src/linux/keep/dirty.rs",
+    "old": "        if c.sized || c.ranges.last().is_some_and(|r| r.1 >= len) {",
+    "new": "        if c.sized {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "dirty-names-kept",
+    "file": "userland/capsule_linux/src/linux/keep/dirty.rs",
+    "old": "        self.names.clear();\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "dirty-removed-keeps-writes",
+    "file": "userland/capsule_linux/src/linux/keep/dirty.rs",
+    "old": "        self.files.remove(path);\n        self.names.push(Step::Remove",
+    "new": "        self.names.push(Step::Remove",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "dirty-cut-keeps-ranges",
+    "file": "userland/capsule_linux/src/linux/keep/dirty.rs",
+    "old": "            r.1 = r.1.min(len);\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeper-lost-answer-not-asked",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        if !keep.put(kind, seq, &sealed) {",
+    "new": "        if !keep.put(kind, seq, &sealed) && false {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeper-foreign-taken",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "                Some(there) if there == h => {}",
+    "new": "                Some(_) => {}\n                None if false => {}",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeper-not-broken",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "                    self.broken = true;\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeper-snapshot-chained",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        let prev = if kind == SNAPSHOT { FIRST } else { self.prev };",
+    "new": "        let prev = self.prev;",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeper-no-drops",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "            (first_delta..=last).for_each(|seq| keep.drop(DELTA, seq));\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeper-done-before-kept",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        self.record(DELTA, &steps, nonce, keep)?;\n        self.dirty.done(path);",
+    "new": "        self.dirty.done(path);\n        self.record(DELTA, &steps, nonce, keep)?;",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "stand-slot-parity",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            if seq & 1 != slot {\n                return Err(Fault);\n            }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "stand-no-deltas",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        last = Some(next);\n",
+    "new": "        let _ = next;\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "next-same-slot",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            (SNAPSHOT, Some(s)) if (s ^ n) & 1 == 0 => n + 1,",
+    "new": "            (SNAPSHOT, Some(s)) if (s ^ n) & 1 == 0 && false => n + 1,",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-newer-slot",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            if p.kind == SNAPSHOT && newer.is_some_and(|s| (s ^ p.seq) & 1 == 0) {",
+    "new": "            if false {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-drop-live",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if live {\n            return E_SEQ;\n        }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-snapshot-over-slot",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            if p.kind == SNAPSHOT && vol.remove(&at).is_err() {\n                return E_IO;\n            }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  }
+]

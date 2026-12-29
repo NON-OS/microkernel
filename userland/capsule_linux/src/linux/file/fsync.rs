@@ -56,7 +56,15 @@ fn flush(entry: &Fd) -> u64 {
     if let Some(done) = super::user::fsync(entry) {
         return done;
     }
-    if entry.kind == Kind::Dir || super::synth::owns(&entry.path) {
+    // A folder's fsync makes its removes and renames durable, in a kept
+    // home as on Linux.
+    if entry.kind == Kind::Dir {
+        return match crate::linux::keep::synced(None, &[]) {
+            Ok(()) => errno::ok(0),
+            Err(e) => errno::fail(e),
+        };
+    }
+    if super::synth::owns(&entry.path) {
         return errno::ok(0);
     }
     match sync_path(&entry.path) {

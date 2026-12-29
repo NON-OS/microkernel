@@ -60,6 +60,7 @@ pub fn unlinkat(guest: &Guest, dirfd: u64, path: u64, flags: u64) -> u64 {
         Some(_) => {}
     }
     cache::forget(&at);
+    crate::linux::keep::removed(&at);
     shared_maps::unlinked(&at);
     modes::forget(&at);
     super::super::times::forget(&at);

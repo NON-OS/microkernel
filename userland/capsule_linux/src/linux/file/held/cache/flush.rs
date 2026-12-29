@@ -45,9 +45,18 @@ pub fn flush(path: &[u8], keep: bool) -> Result<(), i64> {
         }
         store::write(&resolve::key(path), &all[i].data)
             .map_err(super::super::store_err::errno_of)?;
-        all[i].dirty = false;
         all[i].stored = len;
         all[i].in_store = true;
+        // In a kept home the write is on the disk only with its delta, which
+        // the keeper makes without the copies held (a snapshot reads them).
+        if crate::linux::keep::wants(path) {
+            let copy = all[i].data.clone();
+            drop(all);
+            crate::linux::keep::synced(Some(path), &copy)?;
+            all = CACHE.0.borrow_mut();
+        }
+        let Some(i) = all.iter().position(|e| e.path == path) else { return Ok(()) };
+        all[i].dirty = false;
     }
     if !keep {
         all.remove(i);
