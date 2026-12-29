@@ -38,11 +38,13 @@ pub struct SimplexUi {
     pub corr: u32,
     /// Seconds until the core is tried again by itself, as last painted.
     pub again_s: Option<i64>,
+    /// The window's size as last painted, where a press is placed.
+    pub size: (u32, u32),
 }
 
 impl SimplexUi {
     pub fn new() -> Self {
-        SimplexUi { model: Model::new(), link: open(), corr: 0, again_s: None }
+        SimplexUi { model: Model::new(), link: open(), corr: 0, again_s: None, size: (0, 0) }
     }
 }
 
@@ -56,6 +58,7 @@ impl App for SimplexUi {
     }
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
+        self.size = (fb.width, fb.height);
         let screen = screen(self.link.start().map(|s| &*s));
         paint(fb, &View::new(&self.model, screen, self.again_s));
     }

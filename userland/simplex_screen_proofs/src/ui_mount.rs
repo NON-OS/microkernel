@@ -26,6 +26,8 @@ pub mod bubble;
 pub mod bubble_draw;
 #[path = "../../capsule_simplex_ui/src/ui/fit.rs"]
 pub mod fit;
+#[path = "../../capsule_simplex_ui/src/ui/hit.rs"]
+pub mod hit;
 #[path = "../../capsule_simplex_ui/src/ui/manifest.rs"]
 pub mod manifest;
 #[path = "../../capsule_simplex_ui/src/ui/metrics.rs"]

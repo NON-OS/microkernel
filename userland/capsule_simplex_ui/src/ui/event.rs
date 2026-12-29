@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Keys to the model. The window is used from the keyboard alone: Up and
-//! Down move through the chats, Tab moves between the list and the compose
-//! line, Ctrl+K searches, Enter sends, Ctrl+V pastes and Ctrl+C copies.
+//! Keys and presses to the model. Up and Down move through the chats, Tab
+//! moves between the list and the compose line, Ctrl+K searches, Enter
+//! sends, Ctrl+V pastes and Ctrl+C copies. A press opens the chat under it,
+//! gives the compose line the keys, or does what the key it is on does.
 
 use nonos_app_skeleton::input::text::{is_paste, typed_char};
 use nonos_app_skeleton::scroll::{MAX_NOTCHES, WHEEL_LINES};
@@ -27,7 +28,10 @@ use nonos_app_skeleton::{
 };
 
 use super::app::SimplexUi;
+use super::hit::{self, Press};
+use super::metrics::Metrics;
 use crate::model::history::PAGE_STEP;
+use crate::model::screen::screen;
 use crate::model::Key;
 
 /// The paste buffer: a compose line's worth.
@@ -69,9 +73,24 @@ fn wheel(event: &InputEvent) -> Key {
     Key::Scroll(notches * WHEEL_LINES as i32)
 }
 
+/// A press at `x`, `y`: true when it changed what is shown.
+fn press(app: &mut SimplexUi, x: i32, y: i32) -> bool {
+    let screen = screen(app.link.start().map(|s| &*s));
+    match hit::press(&app.model, screen, Metrics::now(), app.size, x, y) {
+        Some(Press::Chat(at)) => app.model.open_at(at),
+        Some(Press::Compose) => app.model.press_compose(),
+        Some(Press::Key(key)) => app.model.on_key(key),
+        None => false,
+    }
+}
+
 pub fn on_event(app: &mut SimplexUi, event: InputEvent) -> EventOutcome {
     if event.kind == InputKind::ButtonDown && app.link.start().is_some_and(|s| s.restart()) {
         return EventOutcome::Repaint;
+    }
+    if event.kind == InputKind::ButtonDown {
+        let changed = press(app, event.x, event.y);
+        return if app.pump() || changed { EventOutcome::Repaint } else { EventOutcome::Idle };
     }
     if event.kind == InputKind::Wheel {
         let moved = app.model.on_key(wheel(&event));

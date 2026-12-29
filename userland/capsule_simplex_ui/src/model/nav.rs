@@ -56,6 +56,31 @@ impl Model {
     }
 
     /// Opens the chat at index `at`.
+    /// A chat pressed in the list: it opens in the right pane, over
+    /// whatever stood there, with the keys on the list; false while a
+    /// question is open or the name is asked for.
+    pub fn open_at(&mut self, at: usize) -> bool {
+        let busy = self.confirm.is_some() || matches!(self.focus, Focus::Name | Focus::Named);
+        if busy || at >= self.chats.len() {
+            return false;
+        }
+        (self.panel, self.focus) = (None, Focus::List);
+        self.search.clear();
+        self.select(at);
+        true
+    }
+
+    /// The compose line pressed: it takes the keys, as Tab gives them.
+    pub fn press_compose(&mut self) -> bool {
+        let busy = self.confirm.is_some() || matches!(self.focus, Focus::Name | Focus::Named);
+        if busy || self.focus == Focus::Compose {
+            return false;
+        }
+        self.focus = Focus::Compose;
+        self.search.clear();
+        true
+    }
+
     pub fn select(&mut self, at: usize) {
         self.selected = self.chats.get(at).map(|c| c.chat);
         (self.picked, self.confirm) = (None, None);
