@@ -43,11 +43,16 @@ const MODES: &[Row] = &[
 const ASK_AGAIN: &[u8] =
     b"The consent on this disk no longer holds. Allow installed software again?";
 
+/// Shown when the person asked in Settings for the question (`consent::mark`).
+const ASKED: &[u8] = b"You asked in Settings to choose again. May programs you install run here?";
+
 const AGAIN: &[Key] =
     &[("\u{2191}\u{2193}", "Choose"), ("Enter", "Confirm"), ("Esc", "Only NØNOS software")];
 
 pub fn draw(ctx: &Context) {
-    let (sub, keys): (&[u8], &[Key]) = if ctx.asking_again.is_some() {
+    let (sub, keys): (&[u8], &[Key]) = if ctx.asked_in_settings {
+        (ASKED, AGAIN)
+    } else if ctx.asking_again.is_some() {
         (ASK_AGAIN, AGAIN)
     } else {
         (b"May programs you install run here?", chrome::LIST)

@@ -81,3 +81,25 @@ fn equal_length_passphrases_paint_identically() {
         check("setup_05_lock_typed", &first);
     }
 }
+
+#[test]
+fn the_question_asked_for_in_settings_says_so_and_keeps_its_golden() {
+    use setup_screen_proofs::consent::mark::Why;
+    use setup_screen_proofs::server::ask::asking;
+    for (w, h) in MODES {
+        let asked = frame(LOCAL_SOFTWARE, w, h, |ctx| {
+            let c =
+                asking(core::mem::replace(ctx, crate::state::context(0, 0, 0, 0)), 0, Why::Marked);
+            assert!(c.asked_in_settings && c.asking_again == Some(0) && c.local_sel == 0);
+            *ctx = c;
+        });
+        let refused = frame(LOCAL_SOFTWARE, w, h, |ctx| {
+            let c =
+                asking(core::mem::replace(ctx, crate::state::context(0, 0, 0, 0)), 0, Why::Refused);
+            assert!(!c.asked_in_settings);
+            *ctx = c;
+        });
+        assert!(asked.px != refused.px, "the two reasons read differently at {w}x{h}");
+        check("setup_13_software_asked", &asked);
+    }
+}

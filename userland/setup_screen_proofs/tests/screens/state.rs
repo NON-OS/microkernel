@@ -60,6 +60,7 @@ pub fn context(base: u64, width: u32, height: u32, step: u8) -> Context {
         store_late: false,
         late_kept: None,
         asking_again: None,
+        asked_in_settings: false,
         net: NetState::new(),
         route_sel: 0,
         qwen: QwenState {

@@ -20,29 +20,42 @@
 use nonos_libc::mk_exit;
 use nonos_policy_proto::apps::exit_status;
 
+use crate::consent::mark::Why;
 use crate::server::say::say;
 use crate::state::Context;
 
 /// Leave setup for the desktop, or the installer on an install boot, on the
 /// kept answers. Consent is restored here because this boot shows no setup
-/// to restore it in; a consent that no longer holds is asked for again, on
-/// `shown` when setup is already on screen.
+/// to restore it in; a consent that no longer holds, or a question asked for
+/// in Settings, is asked again, on `shown` when setup is already on screen.
 pub fn start_kept(apps_off: u8, shown: Option<Context>) -> ! {
-    let refused = matches!(crate::consent::restore(), crate::consent::Restore::Refused);
+    let restore = crate::consent::restore();
+    let refused = matches!(restore, crate::consent::Restore::Refused);
+    let allowed = matches!(restore, crate::consent::Restore::Known(true));
+    let marked = crate::consent::mark::marked();
     super::wait_for_policy();
     /* On an install boot the installer carries those kept answers. */
     if crate::setup::machine::install_boot() {
         say(b"[SETUP] kept from an earlier boot; opening the installer\n");
         mk_exit(exit_status(crate::render::screens::mode::EXIT_INSTALLER, apps_off));
     }
-    if refused {
-        say(b"[SETUP] kept from an earlier boot; the consent kept no longer holds, asking\n");
+    let why = crate::consent::mark::why(refused, allowed, marked);
+    if marked && why.is_none() && !crate::consent::mark::clear() {
+        say(b"[SETUP] the question asked for in Settings was not cleared on disk\n");
+    }
+    if let Some(why) = why {
+        say(match why {
+            Why::Refused => {
+                b"[SETUP] kept from an earlier boot; the consent kept no longer holds, asking\n"
+            }
+            Why::Marked => b"[SETUP] kept from an earlier boot; asked in Settings, asking\n",
+        });
         let ctx = match shown {
             Some(ctx) => Some(ctx),
             None => crate::setup::run().ok(),
         };
         if let Some(ctx) = ctx {
-            crate::server::runner::run(crate::server::ask::asking(ctx, apps_off));
+            crate::server::runner::run(crate::server::ask::asking(ctx, apps_off, why));
         }
     }
     say(b"[SETUP] kept from an earlier boot; starting the desktop\n");
