@@ -522,7 +522,20 @@ steps = "userland/capsule_linux/test/simplex-stick.steps"
 pass = ["line:[LINUX] the tool is on the install medium: nothing fetched",
         "line:[LINUX] every Debian package it pins is on the install medium: nothing fetched",
         "line:[LINUX] installed", "none:[LINUX] install failed", "none:built without a Debian mirror",
+        "none:so the install stops here",
         "none:did not download", "none:panicked at"]
+alone = true
+
+[[row]]
+# The same window on a machine whose setup runs only NONOS software: the
+# core's install stops on that choice with nothing written, the window
+# says why, and no second install begins while it asks again
+# (userland/capsule_linux/test/simplex-stick-refused.steps).
+id = "simplex-stick-refused"
+steps = "userland/capsule_linux/test/simplex-stick-refused.steps"
+pass = ["line:so the install stops here; nothing of it is written", "most:1:[LINUX] installing",
+        "line:[SIMPLEX] stopped: setup runs only NONOS software",
+        "none:[LINUX] installed", "none:[SIMPLEX] core ready", "none:panicked at"]
 alone = true
 
 # Extended attributes in the Linux personality: setxattr refuses both

@@ -2,8 +2,8 @@
   {
     "name": "pair-steps-grab-no-group",
     "file": "userland/capsule_simplex_ui/test/pair.steps",
-    "old": "a:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300",
-    "new": "a:grab:LINK:\\[SIMPLEX\\] invitation: \\S+:300",
+    "old": "a:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):900",
+    "new": "a:grab:LINK:\\[SIMPLEX\\] invitation: \\S+:900",
     "crate": "tools",
     "cmd": [
       "python3",
@@ -17,8 +17,8 @@
   {
     "name": "pair-steps-grab-old-line",
     "file": "userland/capsule_simplex_ui/test/pair.steps",
-    "old": "a:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300",
-    "new": "a:grab:LINK:\\[SIMPLEX\\] invitation (\\S+):300",
+    "old": "a:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):900",
+    "new": "a:grab:LINK:\\[SIMPLEX\\] invitation (\\S+):900",
     "crate": "tools",
     "cmd": [
       "python3",
@@ -32,8 +32,8 @@
   {
     "name": "pair-steps-link-before-grab",
     "file": "userland/capsule_simplex_ui/test/pair.steps",
-    "old": "a:key:ctrl+n\na:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300\nb:key:ctrl+l\nb:type:{LINK}\n",
-    "new": "a:key:ctrl+n\nb:key:ctrl+l\nb:type:{LINK}\na:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300\n",
+    "old": "a:key:ctrl+n\na:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):900\nb:key:ctrl+l\nb:type:{LINK}\n",
+    "new": "a:key:ctrl+n\nb:key:ctrl+l\nb:type:{LINK}\na:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):900\n",
     "crate": "tools",
     "cmd": [
       "python3",
@@ -62,7 +62,7 @@
   {
     "name": "pair-steps-typed-text-awaited",
     "file": "userland/capsule_simplex_ui/test/pair.steps",
-    "old": "b:then:[SIMPLEX] message received:300\nb:type:hello from b",
+    "old": "b:then:[SIMPLEX] message received:600\nb:type:hello from b",
     "new": "b:then:[SIMPLEX] message received: hello from a:300\nb:type:hello from b",
     "crate": "tools",
     "cmd": [
@@ -107,7 +107,7 @@
   {
     "name": "pair-steps-joined-once",
     "file": "userland/capsule_simplex_ui/test/pair.steps",
-    "old": "a:then:[SIMPLEX] contact joined:300\n",
+    "old": "a:then:[SIMPLEX] contact joined:900\n",
     "new": "",
     "crate": "tools",
     "cmd": [

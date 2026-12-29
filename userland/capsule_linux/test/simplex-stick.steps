@@ -8,7 +8,10 @@
 # (src/userspace/init/linux_jobs/served.rs), and the personality takes the
 # content and each package from the medium, held to their pins, before it
 # would ask a mirror (userland/capsule_linux/src/linux/install/stick.rs),
-# and says so. Its own boot: the core is left running.
+# and says so. Its own boot: the core is left running. The core is
+# software installed here, so setup's Installed software step is switched
+# to "Also software installed here", one row down, as a person who will use
+# SimpleX does; simplex-stick-refused.steps leaves it as it is.
 #
 # Medium: simplex-core
 # Features: nonos-capsule-simplex-ui
@@ -44,6 +47,8 @@ key:ret
 then:[SETUP] screen 12 of 14: apps:300
 key:ret
 then:[SETUP] screen 13 of 14: local software:300
+key:down
+wait:2
 key:ret
 then:[SETUP] screen 14 of 14: review:300
 shot:review

@@ -5,7 +5,8 @@
 # b joins with it, each sends and receives, a deletes a message it sent for
 # everyone and b sees it go. The prelude is simplex-stick.steps's, which
 # each machine walks: setup, unlock, the window opened and its core
-# installed from the stick (userland/capsule_linux/test/simplex-stick.steps).
+# installed from the stick (userland/capsule_linux/test/simplex-stick.steps),
+# setup's "Also software installed here" switched on as there.
 #
 # The [SIMPLEX] lines are the window's on a dev image only
 # (userland/capsule_simplex_ui/src/model/dev_line.rs). Each says what
@@ -14,7 +15,10 @@
 # drive keeps it and prints only its length (tools/nonos_drive/pair.py).
 # /server sets the person's own SMP server, here the rig's; the window says
 # so in its header and nothing on serial, so the walk gives both cores time
-# to test and set it before the link is made.
+# to test and set it before the link is made. The rig's server is an onion
+# service reached over live Tor, so the link, the join and the first message
+# each wait for the machine's own Tor to come up and its first circuit to
+# the onion, minutes on an emulated machine.
 #
 # Still to come, each once the window has it: a picture and a file through
 # the Files app's pick, and blocking the contact.
@@ -53,6 +57,8 @@ key:ret
 then:[SETUP] screen 12 of 14: apps:300
 key:ret
 then:[SETUP] screen 13 of 14: local software:300
+key:down
+wait:2
 key:ret
 then:[SETUP] screen 14 of 14: review:300
 shot:review
@@ -84,17 +90,17 @@ b:type:/server {SMP}
 b:key:ret
 a:wait:30
 a:key:ctrl+n
-a:grab:LINK:\[SIMPLEX\] invitation: (\S+):300
+a:grab:LINK:\[SIMPLEX\] invitation: (\S+):900
 b:key:ctrl+l
 b:type:{LINK}
 b:key:ret
-b:then:[SIMPLEX] contact joined:300
-a:then:[SIMPLEX] contact joined:300
+b:then:[SIMPLEX] contact joined:900
+a:then:[SIMPLEX] contact joined:900
 a:shot:connected
 a:type:hello from a
 a:key:ret
 a:then:[SIMPLEX] message sent:120
-b:then:[SIMPLEX] message received:300
+b:then:[SIMPLEX] message received:600
 b:type:hello from b
 b:key:ret
 b:then:[SIMPLEX] message sent:120

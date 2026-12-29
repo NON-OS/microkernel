@@ -21,7 +21,18 @@
 #   start, unlock and the text read on serial: kept/second.steps
 # The address step waits for the line the SimpleX window says when its
 # address is made, [SIMPLEX] address made.
-until:name=desktop_shell:1800
+# The installer's setup had "Also software installed here" switched on
+# (tools/nonos-drive-pair allowing), as a person who will use SimpleX
+# does. The disk's first start asks for that consent again, on setup's one
+# step that asks (capsule_setup_wizard keep/kept.rs, consent/again.rs),
+# and the person gives it there, one row down, before the desktop starts.
+then:[SETUP] kept from an earlier boot; the consent kept no longer holds, asking:1800
+then:[SETUP] keyboard held:300
+key:down
+wait:2
+key:ret
+then:[SETUP] consent given again and kept on this disk:120
+then:name=desktop_shell:1800
 then:[SHELL] lock passphrase: asked:900
 type:hourlock1
 key:ret

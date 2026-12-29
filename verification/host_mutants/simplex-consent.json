@@ -1,0 +1,361 @@
+[
+  {
+    "name": "consent-stick-left",
+    "file": "userland/capsule_linux/test/simplex-stick.steps",
+    "old": "local software:300\nkey:down\nwait:2\nkey:ret\n",
+    "new": "local software:300\nkey:ret\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "consent-pair-left",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "local software:300\nkey:down\nwait:2\nkey:ret\n",
+    "new": "local software:300\nkey:ret\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "consent-kept-a-left",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "local software:300\na:key:down\na:wait:2\na:key:ret\n",
+    "new": "local software:300\na:key:ret\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "consent-kept-b-unanswered",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "b:key:down\nb:wait:2\nb:key:ret\nb:then:[SETUP] consent given",
+    "new": "b:key:ret\nb:then:[SETUP] consent given",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "consent-first-hour-unanswered",
+    "file": "tools/nonos_test_image/kept/first-hour.steps",
+    "old": "key:down\nwait:2\nkey:ret\nthen:[SETUP] consent given",
+    "new": "key:ret\nthen:[SETUP] consent given",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "consent-refused-given",
+    "file": "userland/capsule_linux/test/simplex-stick-refused.steps",
+    "old": "local software:300\nkey:ret\n",
+    "new": "local software:300\nkey:down\nwait:2\nkey:ret\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "refused-no-quiet-minute",
+    "file": "userland/capsule_linux/test/simplex-stick-refused.steps",
+    "old": "none:[LINUX] installing:60\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "refused-window-unsaid",
+    "file": "userland/capsule_linux/test/simplex-stick-refused.steps",
+    "old": "logged:[SIMPLEX] stopped: setup runs only NONOS software:120\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "drive-pair-not-allowing",
+    "file": "tools/nonos-drive-pair",
+    "old": "    return [*steps[:n], *ALLOW_KEYS, *steps[n + 1:]]",
+    "new": "    return steps",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "drive-pair-no-wait",
+    "file": "tools/nonos-drive-pair",
+    "old": "ALLOW_KEYS = (\"key:down\", \"wait:2\", \"key:ret\")",
+    "new": "ALLOW_KEYS = (\"key:down\", \"key:ret\")",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "drive-pair-any-step",
+    "file": "tools/nonos-drive-pair",
+    "old": "    if len(at) != 1 or at[0] + 1 >= len(steps) or steps[at[0] + 1] != \"key:ret\":",
+    "new": "    if not at:",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "drive-pair-plain-install",
+    "file": "tools/nonos-drive-pair",
+    "old": "        steps = allowing(lines(INSTALL_STEPS.read_text()))",
+    "new": "        steps = list(lines(INSTALL_STEPS.read_text()))",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "kept-no-keep",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "b:type:/keep\nb:key:ret\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "kept-keep-after-off",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "b:type:/keep\nb:key:ret\nb:then:[SIMPLEX] chats kept:120\nb:then:[SIMPLEX] chats saved:300\n",
+    "new": "b:then:[SIMPLEX] chats kept:120\nb:then:[SIMPLEX] chats saved:300\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "kept-not-found-again",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "b:then:[SIMPLEX] chats kept:600\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "kept-no-message-after",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "a:type:again from a\na:key:ret\na:then:[SIMPLEX] message sent:120\nb:then:[SIMPLEX] message received:900\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "kept-restart-a",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "b:restart\n",
+    "new": "a:restart\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair"
+    ]
+  },
+  {
+    "name": "stopped-said-twice",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "        if self.notice == why {\n            return false;\n        }\n",
+    "new": "",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_stopped",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "stopped-unsaid",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "        if why == super::says::NOT_ALLOWED {\n            self.say_step(Step::NotAllowed);",
+    "new": "        if why != super::says::NOT_ALLOWED {\n            self.say_step(Step::NotAllowed);",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_stopped",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "stopped-focus-kept",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "            self.focus = Focus::List;\n        }\n        self.notice",
+    "new": "        }\n        self.notice",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_stopped",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "stopped-release-line",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "pub fn step_line(_step: Step) -> Option<String> {\n    None",
+    "new": "pub fn step_line(_step: Step) -> Option<String> {\n    Some(String::new())",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "a_build_without_the_feature"
+  },
+  {
+    "name": "kept-said-every-time",
+    "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+    "old": "        if word != \"live\" && !was_kept {",
+    "new": "        if word != \"live\" {",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "chats_kept",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "kept-said-live",
+    "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+    "old": "        if word != \"live\" && !was_kept {",
+    "new": "        if !was_kept {",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "chats_kept",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "saved-said-every-time",
+    "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+    "old": "        if word.starts_with(\"saved\") && !self.home.starts_with(\"saved\") {",
+    "new": "        if word.starts_with(\"saved\") {",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "chats_kept",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "saved-after-word",
+    "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+    "old": "            self.say_home(word);\n            self.home = String::from(word);",
+    "new": "            self.home = String::from(word);\n            self.say_home(word);",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "chats_kept",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "kept-line-swapped",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "        Step::Kept => \"[SIMPLEX] chats kept\",",
+    "new": "        Step::Kept => \"[SIMPLEX] chats saved\",",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "chats_kept",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  }
+]
