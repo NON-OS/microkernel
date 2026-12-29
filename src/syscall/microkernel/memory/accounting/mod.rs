@@ -20,8 +20,11 @@
 mod dump;
 mod record_mmap;
 mod record_munmap;
+mod short;
+mod short_rule;
 mod state;
 
 pub use dump::dump_mmap_accounting;
 pub(super) use record_mmap::record_mmap;
 pub(super) use record_munmap::record_munmap;
+pub(super) use short::refused as refused_short;
