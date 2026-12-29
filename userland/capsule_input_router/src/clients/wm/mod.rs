@@ -15,14 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod constants;
+mod press_outside;
 mod query_focus;
 mod query_topmost;
-mod press_outside;
 mod route_focus;
+mod subscribe;
 mod types;
 
+pub use press_outside::press_outside;
 pub use query_focus::query_focus;
 pub use query_topmost::query_topmost;
-pub use press_outside::press_outside;
 pub use route_focus::route_focus;
+pub use subscribe::{running, subscribe};
 pub use types::Target;

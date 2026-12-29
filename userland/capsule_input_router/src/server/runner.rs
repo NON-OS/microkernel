@@ -44,6 +44,7 @@ pub fn run() -> ! {
     ctx.idle.input(mk_uptime_ms());
     loop {
         drain_ipc(&mut ctx, &mut rx, &mut tx);
+        hold_on(&mut ctx);
         sweep_ticks = sweep_ticks.wrapping_add(1);
         if sweep_ticks & 0x3f == 0 {
             ctx.purge_dead();
@@ -71,10 +72,41 @@ pub fn run() -> ! {
         tell_idle(&mut ctx);
         tell_auto_lock(&mut ctx);
         if n == 0 {
+            watch_wm(&mut ctx);
             crate::route::settle_hover(&mut ctx);
             let _ = input_event_wait_into(last_seq, INPUT_WAIT_MS, &mut last_seq);
         }
     }
+}
+
+/// How often the router asks which window manager runs, to follow the
+/// focus notices of the one that does.
+const WM_WATCH_MS: u64 = 1_000;
+
+/// Keys held for the focus moved on (route/focus_hold.rs), and one line
+/// when they were given or given up.
+fn hold_on(ctx: &mut Context) {
+    let Some(ended) = crate::route::focus_hold::pump(ctx) else { return };
+    let mut line = [0u8; 96];
+    let n = crate::state::focus_hold::line(ended, &mut line);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(&line[..n]);
+}
+
+/// Subscribed to the focus notices of the window manager that runs now:
+/// asked once a second while no input waits, and again when another
+/// window manager took its place.
+fn watch_wm(ctx: &mut Context) {
+    let now = mk_uptime_ms().max(0) as u64;
+    if now < ctx.wm_watch_ms {
+        return;
+    }
+    ctx.wm_watch_ms = now + WM_WATCH_MS;
+    let running = crate::clients::wm::running().unwrap_or(0);
+    if running != 0 && running == ctx.wm_notices {
+        return;
+    }
+    let rid = ctx.issue_request_id();
+    ctx.wm_notices = crate::clients::wm::subscribe(&mut ctx.wm_port, rid).unwrap_or(0);
 }
 
 /// The screen blank as idle wants it now, told to the compositor until it

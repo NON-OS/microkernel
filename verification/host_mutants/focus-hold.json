@@ -1,0 +1,134 @@
+[
+ {
+  "name": "focus-falls-back-to-the-old-window",
+  "file": "userland/capsule_input_router/src/route/keyboard.rs",
+  "old": "            None => super::focus_hold::hold_key(ctx, event),\n",
+  "new": "            None => deliver_to(ctx, ctx.last_focus_pid, event),\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-later-keys-overtake-held-ones",
+  "file": "userland/capsule_input_router/src/route/keyboard.rs",
+  "old": "    if !(chord || system) && !ctx.held_keys.is_empty() {",
+  "new": "    if false && !(chord || system) && !ctx.held_keys.is_empty() {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-notice-from-anyone",
+  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
+  "old": "    if wm_pid == 0 || sender != wm_pid || frame.len() != NOTIFY_LEN {",
+  "new": "    if wm_pid == 0 || frame.len() != NOTIFY_LEN {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-notice-before-subscribing",
+  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
+  "old": "    if wm_pid == 0 || sender != wm_pid || frame.len() != NOTIFY_LEN {",
+  "new": "    if sender != wm_pid && wm_pid != 0 || frame.len() != NOTIFY_LEN {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-any-notice-names-the-focus",
+  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
+  "old": "    if word(frame, 8) == NOTIFY_KIND_FOCUSED {",
+  "new": "    if word(frame, 8) != u32::MAX {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-notice-not-told-to-the-hold",
+  "file": "userland/capsule_input_router/src/route/focus_hold.rs",
+  "old": "            ctx.held_keys.heard(pid);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-hold-never-expires",
+  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
+  "old": "        if self.waited(now) >= HOLD_MS {",
+  "new": "        if self.waited(now) >= u64::MAX {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-asked-every-pass",
+  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
+  "old": "        if now.saturating_sub(self.asked) >= ASK_EVERY_MS {",
+  "new": "        if true {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-hold-unbounded-drops-the-oldest",
+  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
+  "old": "        if self.len == HOLD_MAX {\n            return false;\n        }",
+  "new": "        if self.len == HOLD_MAX {\n            self.items.rotate_left(1);\n            self.len -= 1;\n        }",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-none-goes-to-the-old-window",
+  "file": "userland/capsule_input_router/src/route/key_target.rs",
+  "old": "        0 => shell_pid,",
+  "new": "        0 => 0,",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-notice-read-after-the-request",
+  "file": "userland/capsule_input_router/src/server/drain_ipc.rs",
+  "old": "        if crate::route::focus_hold::take_notice(ctx, sender_pid, &rx[..n as usize]) {\n            continue;\n        }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "focus-line-names-the-key",
+  "file": "userland/capsule_input_router/src/state/focus_hold.rs",
+  "old": "            w.put(b\" keys not delivered\\n\");",
+  "new": "            w.put(b\" keys not delivered: \");\n            w.num(0);\n            w.put(b\"\\n\");",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/input_proofs && cargo test --offline -q"
+  ]
+ }
+]

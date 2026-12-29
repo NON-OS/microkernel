@@ -23,8 +23,7 @@ const TERMINAL: u32 = 40;
 
 #[test]
 fn a_focused_window_takes_the_key() {
-    assert_eq!(press_target(Some(TERMINAL), 0, SHELL), TERMINAL);
-    assert_eq!(press_target(Some(TERMINAL), 77, SHELL), TERMINAL);
+    assert_eq!(press_target(TERMINAL, SHELL), TERMINAL);
 }
 
 /// The terminal was the last window and was minimised: the window manager
@@ -32,11 +31,5 @@ fn a_focused_window_takes_the_key() {
 /// the previous key went to.
 #[test]
 fn no_focused_window_sends_the_key_to_the_shell_not_the_last_window() {
-    assert_eq!(press_target(Some(0), TERMINAL, SHELL), SHELL);
-}
-
-#[test]
-fn a_window_manager_that_did_not_answer_keeps_the_last_target() {
-    assert_eq!(press_target(None, TERMINAL, SHELL), TERMINAL);
-    assert_eq!(press_target(None, 0, SHELL), SHELL);
+    assert_eq!(press_target(0, SHELL), SHELL);
 }

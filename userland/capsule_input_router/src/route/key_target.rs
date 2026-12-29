@@ -16,21 +16,17 @@
 
 //! Who a key press goes to.
 //!
-//! `answer` is the window manager's: Some(pid) for the process whose window
-//! has focus, Some(0) when no window has it (the last one closed or was
-//! minimised), None when it did not answer at all. Only that last case falls
-//! back to the process the previous key went to.
-//!
-//! The two used to be one None, so with every window closed or minimised the
-//! keys went on to the last window's process: a minimised terminal kept
-//! taking what was typed with nothing on screen showing it. With no window
-//! focused the keys go to the desktop shell, as a press on no window does.
+//! `focused` is the window manager's answer: the process whose window has
+//! focus, 0 when no window has it (the last one closed or was minimised).
+//! With no window focused the keys go to the desktop shell, as a press on
+//! no window does: a minimised terminal used to keep taking what was typed
+//! with nothing on screen showing it. A question it did not answer has no
+//! target here: the key is held (state/focus_hold.rs), never sent to the
+//! window an older answer named.
 
-pub fn press_target(answer: Option<u32>, last_focus_pid: u32, shell_pid: u32) -> u32 {
-    match answer {
-        Some(0) => shell_pid,
-        Some(pid) => pid,
-        None if last_focus_pid != 0 => last_focus_pid,
-        None => shell_pid,
+pub fn press_target(focused: u32, shell_pid: u32) -> u32 {
+    match focused {
+        0 => shell_pid,
+        pid => pid,
     }
 }

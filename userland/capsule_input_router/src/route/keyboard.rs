@@ -41,6 +41,17 @@ pub fn route_keyboard(ctx: &mut Context, event: &InputEvent) -> u32 {
         || super::chord::is_lock_chord(kind, code, flags)
         || super::chord::is_launchpad_chord(kind, code, flags);
     let system = super::shell_keys::is_shell_key(event.code);
+    // While keys wait for the focus to be known, every key but the shell's
+    // waits behind them, so none overtakes another (state/focus_hold.rs).
+    if !(chord || system) && !ctx.held_keys.is_empty() {
+        return super::focus_hold::hold_key(ctx, event);
+    }
+    if !is_up && !(chord || system) {
+        return match super::focus_now::focus_now(ctx) {
+            Some(focused) => deliver_to(ctx, focused, event),
+            None => super::focus_hold::hold_key(ctx, event),
+        };
+    }
     // A the release of system key with no press on record (the press went before
     // the shell was up) still goes to the shell, never to a window that did
     // not see the key go down.
@@ -51,10 +62,27 @@ pub fn route_keyboard(ctx: &mut Context, event: &InputEvent) -> u32 {
             None if system => shell_pid(ctx),
             None => fallback_focus(ctx),
         }
-    } else if chord || system {
-        shell_pid(ctx)
     } else {
-        super::focus_now::focus_now(ctx)
+        shell_pid(ctx)
+    };
+    super::key_deliver::deliver_key(ctx, pid, event)
+}
+
+/// `event` delivered with `focused` the process that has the focus: a
+/// press to it, a release to where its press went (to `focused` when no
+/// press is on record), a key of the shell to the shell.
+pub(super) fn deliver_to(ctx: &mut Context, focused: u32, event: &InputEvent) -> u32 {
+    let is_up = event.kind == INPUT_KIND_KEY_UP;
+    let key = key_of(event.flags, event.code);
+    let system = super::shell_keys::is_shell_key(event.code);
+    let pid = if is_up {
+        match ctx.key_targets.take(key).filter(|&p| p != 0) {
+            Some(pid) => pid,
+            None if system => shell_pid(ctx),
+            None => focused,
+        }
+    } else {
+        focused
     };
     super::key_deliver::deliver_key(ctx, pid, event)
 }

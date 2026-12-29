@@ -53,6 +53,8 @@ mod key_target_tests;
 mod press_frame_tests;
 #[path = "ps2_tests.rs"]
 mod ps2_tests;
+#[path = "router_focus_hold_tests.rs"]
+mod router_focus_hold_tests;
 #[path = "router_grab_again_tests.rs"]
 mod router_grab_again_tests;
 #[path = "router_grab_identity_tests.rs"]
@@ -71,6 +73,8 @@ mod router_parse_tests;
 mod router_per_source_tests;
 #[path = "router_press_tests.rs"]
 mod router_press_tests;
+#[path = "router_raise_tests.rs"]
+mod router_raise_tests;
 #[path = "router_route_tests.rs"]
 mod router_route_tests;
 #[path = "router_source_tests.rs"]

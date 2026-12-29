@@ -44,6 +44,9 @@ pub struct World {
     pub focus: u32,
     /// Presses the router reported on no window (wm::press_outside).
     pub outside: u32,
+    /// How many of the next focus questions go unanswered, as when the
+    /// window manager is busy raising a window past the router's wait.
+    pub unanswered: u32,
 }
 
 thread_local! {

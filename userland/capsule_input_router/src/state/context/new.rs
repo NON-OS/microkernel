@@ -17,6 +17,17 @@
 use super::Context;
 use crate::state::{CursorState, GrabTable, KeyTargets, SubscriptionTable};
 
+const BLANK: nonos_libc::InputEvent = nonos_libc::InputEvent {
+    kind: 0,
+    flags: 0,
+    code: 0,
+    x: 0,
+    y: 0,
+    delta_x: 0,
+    delta_y: 0,
+    timestamp_ns: 0,
+};
+
 impl Context {
     pub const fn new() -> Self {
         Self {
@@ -35,6 +46,9 @@ impl Context {
             display_checked_ms: 0,
             shell_pid: 0,
             last_focus_pid: 0,
+            held_keys: crate::state::focus_hold::Held::new(BLANK),
+            wm_notices: 0,
+            wm_watch_ms: 0,
             last_input: 0,
             next_request_id: 1,
             delivered_count: 0,

@@ -15,19 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The process whose window has focus now, asked of the window manager for
-//! each press (`key_target` says what its answer means).
+//! each press (`key_target` says what its answer means); None when it did
+//! not answer, and the focus is not known (state/focus_hold.rs).
 
 use crate::clients::wm;
 use crate::state::Context;
 
 use super::pointer::shell_pid;
 
-pub fn focus_now(ctx: &mut Context) -> u32 {
+pub fn focus_now(ctx: &mut Context) -> Option<u32> {
     let rid = ctx.issue_request_id();
-    let answer = wm::query_focus(&mut ctx.wm_port, rid);
-    if let Some(focused) = answer {
-        ctx.last_focus_pid = focused;
-    }
+    let focused = wm::query_focus(&mut ctx.wm_port, rid)?;
+    ctx.last_focus_pid = focused;
     let shell = shell_pid(ctx);
-    super::key_target::press_target(answer, ctx.last_focus_pid, shell)
+    Some(super::key_target::press_target(focused, shell))
 }

@@ -16,6 +16,7 @@
 
 pub mod context;
 pub mod cursor;
+pub mod focus_hold;
 pub mod grabs;
 pub mod hover;
 pub mod idle;

@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(super) const MAGIC: u32 = 0x4E57_4D50;
+/// capsule_wm protocol/ops.rs: notices of windows opened, closed and focused.
+pub(super) const OP_LIFECYCLE_SUBSCRIBE: u16 = 0x0008;
 pub(super) const OP_QUERY_FOCUS: u16 = 0x000D;
 pub(super) const OP_QUERY_TOPMOST: u16 = 0x000B;
 pub(super) const OP_ROUTE_FOCUS: u16 = 0x000C;

@@ -60,6 +60,11 @@ pub mod damage;
 
 // The input router routing, whole (router.rs), and its route tree.
 mod router;
+
+// The window manager's notice frames, as it encodes them, for the router's
+// focus notices.
+#[path = "../../capsule_wm/src/protocol/notify.rs"]
+pub mod wm_notify;
 pub use router::*;
 // The compositor pid the router sends the pointer to, kept and asked again.
 #[path = "../../capsule_input_router/src/clients/compositor/pid_cache.rs"]
