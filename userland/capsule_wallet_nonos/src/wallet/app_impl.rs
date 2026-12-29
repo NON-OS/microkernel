@@ -25,6 +25,10 @@ impl App for Wallet {
         manifest()
     }
 
+    fn min_size(&self) -> Option<(u32, u32)> {
+        Some(crate::wallet::theme::LEAST)
+    }
+
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
         if !self.ready {
             self.ready = true;

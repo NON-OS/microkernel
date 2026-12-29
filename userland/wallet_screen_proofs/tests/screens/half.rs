@@ -17,14 +17,17 @@
 //! The wallet on the right half of the screen, as it opens beside the
 //! Terminal: the content area a half gives the window on a 1366x768, a 1080p
 //! and a 2160p screen, with no dock band, at home in either wallet and with a
-//! payment being written. Drawn from the one test that holds the scale.
+//! payment being written. Its least size fits each half, so it asks for
+//! one. Drawn from the one test that holds the scale.
 
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for, work_area};
+use nonos_app_skeleton::runner::half_fit::{named_least, takes_half};
 use nonos_app_skeleton::runner::snap_rule::{half, Side};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::decorations::content_rect_at;
 use wallet_screen_proofs::wallet::paint::paint;
 use wallet_screen_proofs::wallet::state::State;
+use wallet_screen_proofs::wallet::theme::LEAST;
 
 use crate::golden::check;
 use crate::shot::Shot;
@@ -51,6 +54,9 @@ fn shot((dw, dh): (u32, u32), state: &State) -> Shot {
 
 pub fn check_halves() {
     for screen in SCREENS {
+        let (dw, dh) = screen;
+        half_content(dw, dh);
+        assert!(takes_half(named_least(LEAST, dw, dh), dw, dh, 0), "{dw}x{dh}: no half");
         check("wallet_half_01_home_private", &shot(screen, &private_home()));
         check("wallet_half_02_home_public", &shot(screen, &public_home()));
         check("wallet_half_03_send_filled", &shot(screen, &crate::send_states::filled()));
