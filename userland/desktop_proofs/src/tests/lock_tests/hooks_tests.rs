@@ -185,9 +185,8 @@ fn a_boot_with_a_passphrase_set_starts_locked() {
     // screen also stays covered while the disk has not said (disk_tests.rs).
     assert!(START.contains("Some(blob) => load(ctx, &blob),"));
     let disk = START.find("    disk(ctx);\n").unwrap();
-    let held = START
-        .find("if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {\n")
-        .unwrap();
+    let held =
+        START.find("if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {\n").unwrap();
     let branch = &START[held..held + START[held..].find("\n    }\n").unwrap()];
     assert!(branch.contains("\n        cover(ctx);"), "covered in that branch");
     assert!(disk < held);

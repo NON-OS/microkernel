@@ -170,7 +170,8 @@ fn answers(t: &agent_run::tide::Together) -> Vec<Result<&str, &str>> {
 fn asks_open_together_share_the_polls_of_one_engine() {
     let mut t = tide(Engine::new(4));
     let mut pieces: Vec<(usize, String)> = vec![];
-    let got = t.ask_together(&[("abcdef", 64), ("xyz", 64)], &mut |i, p| pieces.push((i, p.into())));
+    let got =
+        t.ask_together(&[("abcdef", 64), ("xyz", 64)], &mut |i, p| pieces.push((i, p.into())));
     assert_eq!(answers(&got), vec![Ok("ABCDEF"), Ok("XYZ")]);
     assert_eq!((got.held, got.refused), (2, None));
     assert_eq!(t.wire.most_open, 2);
@@ -252,7 +253,10 @@ fn the_model_opens_once_and_the_status_of_the_engine_is_read() {
     assert_eq!(t.open().map(|m| (m.handle, m.streamed)), Ok((3, false)));
     assert_eq!(t.open().map(|m| m.handle), Ok(3), "opened once, then kept");
     let s = t.status().unwrap();
-    assert_eq!((s.models_open, s.sessions_alive, s.resident_bytes, s.kv_bytes), (1, 0, 7 << 20, 3 << 20));
+    assert_eq!(
+        (s.models_open, s.sessions_alive, s.resident_bytes, s.kv_bytes),
+        (1, 0, 7 << 20, 3 << 20)
+    );
     t.close_model();
     assert_eq!(t.wire.models_closed, vec![3]);
     t.close_model();

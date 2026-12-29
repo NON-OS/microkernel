@@ -54,12 +54,23 @@ pub fn py_bytes(b: &[u8]) -> String {
 
 /// The script for the files written so far and the sealed test, with the word
 /// of this run in its verdict line.
-pub fn driver(files: &[(String, Vec<u8>)], sealed_path: &str, sealed_text: &str, word: &str) -> String {
+pub fn driver(
+    files: &[(String, Vec<u8>)],
+    sealed_path: &str,
+    sealed_text: &str,
+    word: &str,
+) -> String {
     driver_in(DIR, files, sealed_path, sealed_text, word)
 }
 
 /// `driver`, laying the files in `dir`.
-pub fn driver_in(dir: &str, files: &[(String, Vec<u8>)], sealed_path: &str, sealed_text: &str, word: &str) -> String {
+pub fn driver_in(
+    dir: &str,
+    files: &[(String, Vec<u8>)],
+    sealed_path: &str,
+    sealed_text: &str,
+    word: &str,
+) -> String {
     let mut laid = String::new();
     for (path, bytes) in files {
         laid.push_str(&format!("    ({}, {}),\n", py_bytes(path.as_bytes()), py_bytes(bytes)));

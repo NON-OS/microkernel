@@ -53,7 +53,10 @@ fn words_it_does_not_take_are_refused_by_name() {
     assert_eq!(w(&["--model"]), Words::Refused("--model needs a tier, such as coder-7b".into()));
     assert_eq!(
         w(&["--model", "gpt", "x"]),
-        Words::Refused("no coder model is named gpt; the tiers are coder-32b, coder-14b, coder-7b, coder-1.5b".into())
+        Words::Refused(
+            "no coder model is named gpt; the tiers are coder-32b, coder-14b, coder-7b, coder-1.5b"
+                .into()
+        )
     );
     assert_eq!(w(&["--net", "x"]), Words::Refused("agent takes no --net".into()));
     let long = "x".repeat(GOAL_MAX + 1);
@@ -100,7 +103,11 @@ struct Machine {
 impl nonos_agent::models::Opener for Machine {
     fn open(&mut self, tier: &'static str) -> Result<bool, &'static str> {
         self.opened.push(tier);
-        self.says.iter().find(|s| s.0 == tier).map(|s| s.1).unwrap_or(Err("the coder model is not on this machine"))
+        self.says
+            .iter()
+            .find(|s| s.0 == tier)
+            .map(|s| s.1)
+            .unwrap_or(Err("the coder model is not on this machine"))
     }
     fn close(&mut self, tier: &'static str) {
         self.closed.push(tier);
@@ -115,7 +122,12 @@ fn machine(says: &[(&'static str, Result<bool, &'static str>)]) -> Machine {
 fn the_largest_coder_held_in_memory_is_chosen_and_the_streamed_ones_closed() {
     use nonos_agent::models::choose;
     // A 4 GB machine: the larger tiers open, but only streamed.
-    let mut m = machine(&[("coder-32b", Ok(true)), ("coder-14b", Ok(true)), ("coder-7b", Ok(true)), ("coder-1.5b", Ok(false))]);
+    let mut m = machine(&[
+        ("coder-32b", Ok(true)),
+        ("coder-14b", Ok(true)),
+        ("coder-7b", Ok(true)),
+        ("coder-1.5b", Ok(false)),
+    ]);
     let mut said = vec![];
     assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-1.5b", false)));
     let mut closed = m.closed.clone();
@@ -124,7 +136,11 @@ fn the_largest_coder_held_in_memory_is_chosen_and_the_streamed_ones_closed() {
     assert!(said[0].starts_with("coder-32b: streamed from the drive"));
     assert_eq!(said.last().unwrap(), "coder-1.5b: held in memory");
     // An 8 GB machine: coder-7b is held.
-    let mut m = machine(&[("coder-32b", Err("engine.tide has no memory for the coder model")), ("coder-7b", Ok(false)), ("coder-1.5b", Ok(false))]);
+    let mut m = machine(&[
+        ("coder-32b", Err("engine.tide has no memory for the coder model")),
+        ("coder-7b", Ok(false)),
+        ("coder-1.5b", Ok(false)),
+    ]);
     let mut said = vec![];
     assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-7b", false)));
     assert_eq!(m.opened, vec!["coder-32b", "coder-14b", "coder-7b"], "no smaller one is opened");

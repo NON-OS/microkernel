@@ -39,7 +39,10 @@ pub const GOAL_MAX: usize = 1000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Words {
-    Goal { goal: String, model: Option<&'static str> },
+    Goal {
+        goal: String,
+        model: Option<&'static str>,
+    },
     /// Say how: no goal, or `--help`.
     Usage,
     /// Words the command does not take, and why.

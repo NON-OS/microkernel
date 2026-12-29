@@ -72,7 +72,8 @@ impl Service {
             .filter(|m| m.owner != super::OWN && !host.alive(m.owner))
             .map(|m| m.handle)
             .filter(|&h| {
-                !self.sessions.iter().any(|s| s.model == h) && !self.models.iter().any(|m| m.draft == h)
+                !self.sessions.iter().any(|s| s.model == h)
+                    && !self.models.iter().any(|m| m.draft == h)
             })
             .collect();
         for h in unused {

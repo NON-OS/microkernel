@@ -85,7 +85,12 @@ impl models::Opener for Tides {
 
 struct Ipc;
 impl Wire for Ipc {
-    fn call(&mut self, request: &[u8], reply: &mut [u8], timeout_ms: u32) -> Result<usize, &'static str> {
+    fn call(
+        &mut self,
+        request: &[u8],
+        reply: &mut [u8],
+        timeout_ms: u32,
+    ) -> Result<usize, &'static str> {
         match ipc_call(ENGINE_PORT, request, reply, u64::from(timeout_ms)) {
             n if n >= 0 => Ok(n as usize),
             ETIMEDOUT => Err("engine.tide did not answer in time"),
@@ -184,10 +189,13 @@ impl Logs for City {
     }
     fn keep(&mut self, task: usize, log: &[u8]) {
         let Some(id) = self.ids.get(task.wrapping_sub(1)) else { return };
-        let kept = std::fs::create_dir_all(CITY_DIR).and_then(|_| std::fs::write(City::path(id), log));
+        let kept =
+            std::fs::create_dir_all(CITY_DIR).and_then(|_| std::fs::write(City::path(id), log));
         if kept.is_err() && !self.said {
             self.said = true;
-            println!("run: the log could not be kept in {CITY_DIR}; the City will not draw this run");
+            println!(
+                "run: the log could not be kept in {CITY_DIR}; the City will not draw this run"
+            );
         }
     }
 }
@@ -266,7 +274,8 @@ pub fn run(args: &[String]) -> i32 {
     let mut boxes = Run { starter: LinuxBox, clock: Mono(Instant::now()), word, tries: 0 };
     let mut city = City { seed, start_ms, ids: Vec::new(), said: false };
     let mut clock = Mono(Instant::now());
-    let ports = Ports { folder: &mut folder, boxes: &mut boxes, logs: &mut city, clock: &mut clock };
+    let ports =
+        Ports { folder: &mut folder, boxes: &mut boxes, logs: &mut city, clock: &mut clock };
     let done = drive::goal(&goal, &mut coder, &mut Typed, ports, &mut out);
     coder.close_model();
     for id in &city.ids {

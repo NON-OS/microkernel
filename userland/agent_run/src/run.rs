@@ -128,12 +128,18 @@ impl Run {
         if self.ended.is_some() || !self.approved || self.tries > 0 {
             return self.now();
         }
-        show.line(Role::Tester, &format!("runs {} before any code; it must fail", self.sealed.path));
+        show.line(
+            Role::Tester,
+            &format!("runs {} before any code; it must fail", self.sealed.path),
+        );
         let v = match tbox.run(&[]) {
             Ok(v) => v,
             Err(end) => {
                 self.log.box_ended(t, &end);
-                show.line(Role::Tester, &format!("the box ended early: {} (exit {})", end.why, end.exit));
+                show.line(
+                    Role::Tester,
+                    &format!("the box ended early: {} (exit {})", end.why, end.exit),
+                );
                 let why = format!("the sealed test did not run before any code: {}", end.why);
                 return self.end_shown(show, t, Outcome::Failed, &why);
             }
@@ -217,14 +223,28 @@ impl Run {
         let answer = match answer {
             Ok(a) => a,
             Err(why) => {
-                return self.end_shown(show, t, Outcome::Failed, &format!("the model did not answer: {why}"))
+                return self.end_shown(
+                    show,
+                    t,
+                    Outcome::Failed,
+                    &format!("the model did not answer: {why}"),
+                )
             }
         };
         let Some((path, text)) = reply::file(&answer, &self.target) else {
-            return self.again_shown(show, t, String::from("the answer held no file in a ``` block"));
+            return self.again_shown(
+                show,
+                t,
+                String::from("the answer held no file in a ``` block"),
+            );
         };
         if self.sealed.is(&path) {
-            return self.end_shown(show, t, Outcome::Refused, "the agent asked to write the sealed test");
+            return self.end_shown(
+                show,
+                t,
+                Outcome::Refused,
+                "the agent asked to write the sealed test",
+            );
         }
         if !reply::inside(&path) || crate::sealed::normal(&path) != self.target {
             let why = format!("the agent asked to write {path}, not {}", self.target);
@@ -248,8 +268,15 @@ impl Run {
             Ok(v) => v,
             Err(end) => {
                 self.log.box_ended(t, &end);
-                show.line(Role::Tester, &format!("the box ended early: {} (exit {})", end.why, end.exit));
-                return self.again_shown(show, t, format!("the sealed test did not finish: {}", end.why));
+                show.line(
+                    Role::Tester,
+                    &format!("the box ended early: {} (exit {})", end.why, end.exit),
+                );
+                return self.again_shown(
+                    show,
+                    t,
+                    format!("the sealed test did not finish: {}", end.why),
+                );
             }
         };
         self.log.tested(t, &v, &self.sealed.path);
@@ -298,7 +325,9 @@ impl Run {
                 Role::Run,
                 &format!("retry, {} left: {}", self.tries_left, first_line(self.last.as_deref())),
             ),
-            Step::Ended(Ended::NotShipped(why)) => show.line(Role::Run, &format!("not shipped: {why}")),
+            Step::Ended(Ended::NotShipped(why)) => {
+                show.line(Role::Run, &format!("not shipped: {why}"))
+            }
             _ => {}
         }
         step

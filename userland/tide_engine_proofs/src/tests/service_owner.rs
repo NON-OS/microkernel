@@ -21,8 +21,8 @@ use super::forward::open;
 use super::service_wire::*;
 use crate::host::Tiny;
 use tide_abi::{errno, Handle, ModelInfo, Op, OpenModel, Poll, Status, Submit};
-use tide_engine::service::OWN;
 use tide_engine::service::Service;
+use tide_engine::service::OWN;
 
 const OTHER: u32 = CALLER + 1;
 
@@ -104,7 +104,8 @@ fn the_request_of_a_dead_owner_stops_at_the_next_wave() {
 }
 
 fn open_as(who: u32, s: &mut Service, h: &mut Tiny, sha: [u8; 32]) -> u32 {
-    let open = OpenModel { model_sha256: sha, fitted_sha256: [0; 32], adapter_sha256: [0; 32], flags: 0 };
+    let open =
+        OpenModel { model_sha256: sha, fitted_sha256: [0; 32], adapter_sha256: [0; 32], flags: 0 };
     let (st, body) = call_as(who, s, h, Op::OpenModel, &open, &[]);
     assert_eq!(st, 0);
     get::<ModelInfo>(&body).handle

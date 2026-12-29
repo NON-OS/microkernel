@@ -98,7 +98,8 @@ fn a_module_that_ends_the_interpreter_at_import_fails() {
 
 #[test]
 fn a_module_that_rewrites_the_sealed_test_gives_another_digest() {
-    let module = "open('test_calc.py', 'a').write('# changed\\n')\ndef add(a, b):\n    return a + b\n";
+    let module =
+        "open('test_calc.py', 'a').write('# changed\\n')\ndef add(a, b):\n    return a + b\n";
     let out = run("rewrite", module, "w6");
     let v = verdict(&out, "w6").unwrap();
     assert_ne!(v.sealed, sha(TEST));

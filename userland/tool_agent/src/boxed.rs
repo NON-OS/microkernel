@@ -58,7 +58,9 @@ pub trait Starter {
 pub fn not_started(errno: i64) -> &'static str {
     match errno {
         ENOENT => "this image has no Linux box",
-        EPERM => "the agent may not start the box: it holds ProcessSpawn in a development image only",
+        EPERM => {
+            "the agent may not start the box: it holds ProcessSpawn in a development image only"
+        }
         EEXIST => "another Linux box is running, and only one runs at a time",
         EACCES => "the Linux box is turned off in this setup",
         _ => "the Linux box did not start",
@@ -77,7 +79,12 @@ pub struct SealedBox<'a> {
 }
 
 impl<'a> SealedBox<'a> {
-    pub fn new(starter: &'a mut dyn Starter, clock: &'a mut dyn Clock, sealed: Sealed, word: &str) -> Self {
+    pub fn new(
+        starter: &'a mut dyn Starter,
+        clock: &'a mut dyn Clock,
+        sealed: Sealed,
+        word: &str,
+    ) -> Self {
         SealedBox { starter, clock, sealed, word: word.into(), limits: LIMITS, tries: 0 }
     }
 
@@ -93,10 +100,11 @@ impl TestBox for SealedBox<'_> {
         self.tries += 1;
         let text = script::driver(files, &self.sealed.path, &self.sealed.text, &word);
         let start = self.clock.now_ms();
-        let mut child = self
-            .starter
-            .start()
-            .map_err(|e| BoxEnd { why: not_started(e), started: false, exit: e as i32 })?;
+        let mut child = self.starter.start().map_err(|e| BoxEnd {
+            why: not_started(e),
+            started: false,
+            exit: e as i32,
+        })?;
         let early = feed(child.as_mut(), text.as_bytes(), self.limits)?;
         let mut ended = watch(child.as_mut(), self.clock, self.limits)?;
         let mut output = early;
@@ -131,7 +139,11 @@ fn feed(child: &mut dyn Boxed, bytes: &[u8], limits: Limits) -> Result<Vec<u8>, 
             waits += 1;
             if waits > FEED_TRIES {
                 child.kill();
-                return Err(BoxEnd { why: "the box took none of its input", started: true, exit: -9 });
+                return Err(BoxEnd {
+                    why: "the box took none of its input",
+                    started: true,
+                    exit: -9,
+                });
             }
             loop {
                 let got = child.drain(&mut buf).min(buf.len());
@@ -140,18 +152,30 @@ fn feed(child: &mut dyn Boxed, bytes: &[u8], limits: Limits) -> Result<Vec<u8>, 
                 }
                 if early.len() + got > limits.output_bytes {
                     child.kill();
-                    return Err(BoxEnd { why: "it printed more than its output limit", started: true, exit: -9 });
+                    return Err(BoxEnd {
+                        why: "it printed more than its output limit",
+                        started: true,
+                        exit: -9,
+                    });
                 }
                 early.extend_from_slice(&buf[..got]);
             }
             if let Ok(Some(exit)) = child.wait(limits.slice_ms.min(50)) {
-                return Err(BoxEnd { why: "the box ended before it read its script", started: true, exit });
+                return Err(BoxEnd {
+                    why: "the box ended before it read its script",
+                    started: true,
+                    exit,
+                });
             }
             continue;
         }
         if n < 0 {
             child.kill();
-            return Err(BoxEnd { why: "the input of the box was refused", started: true, exit: n as i32 });
+            return Err(BoxEnd {
+                why: "the input of the box was refused",
+                started: true,
+                exit: n as i32,
+            });
         }
         if piece.is_empty() {
             return Ok(early);

@@ -60,7 +60,12 @@ impl Engine for Model {
         if prompt.starts_with("You review") {
             return self.reviews.pop_front().unwrap_or(Ok("APPROVE".into()));
         }
-        let target = self.files.keys().copied().find(|t| prompt.contains(&format!("Write the file {t} "))).unwrap();
+        let target = self
+            .files
+            .keys()
+            .copied()
+            .find(|t| prompt.contains(&format!("Write the file {t} ")))
+            .unwrap();
         self.files.get_mut(target).unwrap().pop_front().unwrap_or(Err("no file left"))
     }
 }
@@ -125,7 +130,13 @@ impl TestBox for HostBox {
         child.stdin.take().unwrap().write_all(script.as_bytes()).unwrap();
         let out = child.wait_with_output().unwrap();
         let v = verdict(&out.stdout, "w").map_err(|why| BoxEnd { why, started: true, exit: 1 })?;
-        Ok(Verdict { passed: v.passed, failed: v.failed, duration_ms: 1, said: v.said, sealed_digest: v.sealed })
+        Ok(Verdict {
+            passed: v.passed,
+            failed: v.failed,
+            duration_ms: 1,
+            said: v.said,
+            sealed_digest: v.sealed,
+        })
     }
 }
 
@@ -191,7 +202,13 @@ fn kinds(log: &[u8]) -> Vec<String> {
     let mut r = LogReader::new(log).unwrap();
     let mut out = vec![];
     r.all(|x| {
-        out.push(format!("{:?}", x.unwrap().event().unwrap()).split([' ', '(', '{']).next().unwrap().to_string());
+        out.push(
+            format!("{:?}", x.unwrap().event().unwrap())
+                .split([' ', '(', '{'])
+                .next()
+                .unwrap()
+                .to_string(),
+        );
         true
     });
     out
@@ -234,16 +251,25 @@ fn the_test_goes_red_then_green_and_the_file_ships_after_the_yes() {
     }
     let log = &g.kept.0[&1];
     let k = kinds(log);
-    for want in ["TestSealed", "SealedApproval", "TaskOpen", "Edit", "TestRun", "TaskClose", "BuildDone"] {
+    for want in
+        ["TestSealed", "SealedApproval", "TaskOpen", "Edit", "TestRun", "TaskClose", "BuildDone"]
+    {
         assert!(k.iter().any(|x| x == want), "{want} not in {k:?}");
     }
-    assert!(matches!(LogReader::new(log).unwrap().next().unwrap().unwrap().event().unwrap(), Event::TestSealed(_)));
+    assert!(matches!(
+        LogReader::new(log).unwrap().next().unwrap().unwrap().event().unwrap(),
+        Event::TestSealed(_)
+    ));
 }
 
 #[test]
 fn nothing_is_written_before_the_yes_and_a_no_stops_the_goal() {
     for answer in [Some("no"), Some(""), None] {
-        let model = Model { plans: [Ok(PLAN_ONE.into())].into(), files: files(&[("calc.py", &[RIGHT])]), ..Model::default() };
+        let model = Model {
+            plans: [Ok(PLAN_ONE.into())].into(),
+            files: files(&[("calc.py", &[RIGHT])]),
+            ..Model::default()
+        };
         let g = run("no", model, answer);
         assert_eq!(g.code, NOT_SHIPPED);
         assert!(g.files.0.is_empty() && g.box_runs == 0);
@@ -287,16 +313,22 @@ fn an_engine_that_holds_fewer_sessions_is_said_with_its_figure() {
 
 #[test]
 fn a_planner_that_gives_no_plan_twice_ends_the_goal_before_it_starts() {
-    let model = Model { plans: [Ok("nothing".into()), Ok("still nothing".into())].into(), ..Model::default() };
+    let model = Model {
+        plans: [Ok("nothing".into()), Ok("still nothing".into())].into(),
+        ..Model::default()
+    };
     let g = run("noplan", model, Some("yes"));
     assert_eq!(g.code, NO_PLAN);
     assert!(g.out.contains("planner: the plan was refused:"));
     assert!(g.out.contains("run: not started: no plan the run can hold to:"));
     assert!(g.model.asked[1].contains("Your last plan was refused"));
-    let model = Model { plans: [Err("engine.tide is busy with other work")].into(), ..Model::default() };
+    let model =
+        Model { plans: [Err("engine.tide is busy with other work")].into(), ..Model::default() };
     let g = run("noplan2", model, Some("yes"));
     assert_eq!(g.code, NO_PLAN);
-    assert!(g.out.contains("not started: the model did not answer the planner: engine.tide is busy with other work"));
+    assert!(g.out.contains(
+        "not started: the model did not answer the planner: engine.tide is busy with other work"
+    ));
 }
 
 #[test]
@@ -308,7 +340,9 @@ fn a_model_that_stops_answering_ends_the_task_with_its_reason() {
     };
     let g = run("gone", model, Some("yes"));
     assert_eq!(g.code, NOT_SHIPPED);
-    assert!(g.out.contains("not shipped: the model did not answer: engine.tide has no memory for the coder model"));
+    assert!(g.out.contains(
+        "not shipped: the model did not answer: engine.tide has no memory for the coder model"
+    ));
 }
 
 #[test]
@@ -341,11 +375,21 @@ fn a_plan_whose_test_passes_with_no_code_is_refused_before_the_coder_writes() {
     // so a test that passes before any code is one that asserts nothing of
     // it: the box shows it, and the task ends refused.
     let plan = "TASK calc.py\nFILE: test_calc.py\n```python\nimport unittest\ntry:\n    import calc\nexcept ImportError:\n    calc = None\n\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertTrue(True)\n```\n";
-    let model = Model { plans: [Ok(plan.into())].into(), files: files(&[("calc.py", &[RIGHT])]), ..Model::default() };
+    let model = Model {
+        plans: [Ok(plan.into())].into(),
+        files: files(&[("calc.py", &[RIGHT])]),
+        ..Model::default()
+    };
     let g = run("vacuous", model, Some("yes"));
     assert_eq!(g.code, NOT_SHIPPED, "{}", g.out);
-    assert!(g.out.contains("tester: test_calc.py: 1 passed, 0 failed, 1 ms, before any code"), "{}", g.out);
-    assert!(g.out.contains("not shipped: the sealed test passes before any code is written, so it proves nothing"));
+    assert!(
+        g.out.contains("tester: test_calc.py: 1 passed, 0 failed, 1 ms, before any code"),
+        "{}",
+        g.out
+    );
+    assert!(g.out.contains(
+        "not shipped: the sealed test passes before any code is written, so it proves nothing"
+    ));
     assert!(g.files.0.is_empty(), "the coder wrote nothing");
     assert_eq!(g.box_runs, 1);
 }

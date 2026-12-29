@@ -20,10 +20,13 @@
 
 use std::collections::VecDeque;
 
+use agent_run::tide::OnEngine;
 use agent_run::tide::{Clock, Tide, Tokenizer, Wire};
 use agent_run::Engine;
-use agent_run::tide::OnEngine;
-use tide_abi::{errno, pack_text, read, text_words, unpack_text, write, CpuClass, EndState, Frame, Handle, Ids, ModelInfo, Op, Text, TextTokens, TokensReply};
+use tide_abi::{
+    errno, pack_text, read, text_words, unpack_text, write, CpuClass, EndState, Frame, Handle, Ids,
+    ModelInfo, Op, Text, TextTokens, TokensReply,
+};
 
 /// What the service does when it is next asked `op`.
 #[derive(Clone)]
@@ -276,20 +279,38 @@ fn an_agent_with_no_vocabulary_has_engine_tide_tokenize_for_it() {
         (Op::Poll, Say::Tokens(EndState::Running, ids("def "))),
         (Op::Poll, Say::Tokens(EndState::Stop, [ids("f()"), vec![302]].concat())),
     ];
-    let mut t = Tide::new(Service { script: script.into(), seen: vec![] }, OnEngine, Tick(0), [5; 32], 60_000);
+    let mut t = Tide::new(
+        Service { script: script.into(), seen: vec![] },
+        OnEngine,
+        Tick(0),
+        [5; 32],
+        60_000,
+    );
     let mut pieces = Vec::new();
     let all = t.ask_shown("write f", 64, &mut |p| pieces.push(p.to_string())).unwrap();
     assert_eq!(all, "def f()", "the stop token is no text");
     assert_eq!(pieces.concat(), "def f()");
     let seen = &t.wire.seen;
     assert_eq!(seen[..4], [Op::OpenModel, Op::OpenSession, Op::Tokenize, Op::Submit]);
-    assert!(seen.iter().filter(|o| **o == Op::Detokenize).count() >= 2, "the words decoded as they come");
+    assert!(
+        seen.iter().filter(|o| **o == Op::Detokenize).count() >= 2,
+        "the words decoded as they come"
+    );
 }
 
 #[test]
 fn an_engine_that_reads_no_vocabulary_is_said_so() {
     let script = vec![(Op::Tokenize, Say::Fail(errno::ENOSYS))];
-    let mut t = Tide::new(Service { script: script.into(), seen: vec![] }, OnEngine, Tick(0), [5; 32], 60_000);
-    assert_eq!(t.ask("write f", 64), Err("engine.tide reads no vocabulary of the coder model in this build"));
+    let mut t = Tide::new(
+        Service { script: script.into(), seen: vec![] },
+        OnEngine,
+        Tick(0),
+        [5; 32],
+        60_000,
+    );
+    assert_eq!(
+        t.ask("write f", 64),
+        Err("engine.tide reads no vocabulary of the coder model in this build")
+    );
     assert!(t.wire.seen.ends_with(&[Op::Cancel, Op::CloseSession]), "the session is closed");
 }
