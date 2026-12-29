@@ -259,3 +259,17 @@ fn a_picture_item_carries_its_decoded_preview_or_why_not() {
     let plain = open(&m).items.iter().find(|i| i.id == 3).unwrap().preview.clone();
     assert_eq!(plain, None, "a text message has no picture");
 }
+
+#[test]
+fn the_list_says_a_file_or_a_picture_a_last_message_carries() {
+    let png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAHElEQVR4nE3GoQEAAAgDIOb/P8+oJEIrQOrMuwVgQwMDjJ13DQAAAABJRU5ErkJggg==";
+    let mut m = opened(1, 3);
+    assert_eq!(open(&m).preview(), "m3");
+    page(&mut m, &[with_file(30, "photos.zip", "rcvInvitation")]);
+    assert_eq!(open(&m).preview(), "file photos.zip");
+    page(&mut m, &[picture(png).replace(r#""itemId":20"#, r#""itemId":31"#)]);
+    assert_eq!(open(&m).preview(), "picture");
+    let mine = item(32, "").replace("directRcv", "directSnd").replace("rcvRead", "sndSent");
+    page(&mut m, &[mine.replace(r#""content":"#, r#""file":{"fileId":32,"fileName":"a.txt","fileSize":3,"fileStatus":{"type":"sndStored"}},"content":"#)]);
+    assert_eq!(open(&m).preview(), "you: file a.txt");
+}
