@@ -7,6 +7,8 @@
  * leaves in the end file and the verdict given from it in the next
  * process. Included by runner.c after place.h.
  */
+#include "first_diff.h"
+
 int r_test_start_r(void);
 int r_test_rdiff(const char *out, const char *save, char *first, size_t size);
 void r_test_run(void);
@@ -106,6 +108,9 @@ static void verdict(int i, int status, int compare, const char *save)
 	char out[160], first[160];
 	rout(c, out, sizeof out);
 	int differs = compare ? r_test_rdiff(out, save, first, sizeof first) : 0;
+	/* Rdiff said it differs and printed no line: the first difference is
+	 * named here instead (first_diff.h), never left blank. */
+	if (differs > 0 && !first[0]) r_test_first_diff(out, save, first, sizeof first);
 	if (status) {
 		counts[C_FAIL]++;
 		record("FAIL %s (status %d)\n", c->name, status);
