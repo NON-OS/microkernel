@@ -24,6 +24,8 @@
 //! The word is the last four characters of the disk's serial when the part
 //! reports one, the bus name otherwise; `install` prints it beside each disk.
 
+extern crate alloc;
+
 mod cli;
 
 fn main() {

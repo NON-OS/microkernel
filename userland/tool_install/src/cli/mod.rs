@@ -28,6 +28,7 @@ mod run;
 mod source;
 mod stopped;
 mod tpm_owner;
+mod vfs_kept;
 mod write;
 
 pub fn run(args: &[String]) -> i32 {

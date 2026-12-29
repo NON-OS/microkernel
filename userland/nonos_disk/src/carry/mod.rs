@@ -23,6 +23,7 @@
 
 mod carried;
 mod gather;
+mod laid;
 mod sets;
 mod setup;
 mod source;
@@ -30,5 +31,6 @@ mod wallpapers;
 
 pub use carried::Carried;
 pub use gather::gather;
+pub use laid::LaidFolders;
 pub use source::CarrySource;
 pub use wallpapers::Wallpapers;

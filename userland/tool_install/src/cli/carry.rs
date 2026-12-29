@@ -18,9 +18,15 @@
 //! running system through `std::fs`, which on NONOS is the vfs: a listing
 //! returns every path under the prefix, a read the whole file.
 
-use nonos_disk::CarrySource;
+use nonos_disk::{CarrySource, LaidFolders};
 
-pub struct StdVfs;
+/// The running system read through `std::fs`; whether a file is as the
+/// image laid it is asked of the vfs itself (vfs_kept.rs), as the window
+/// installer asks it.
+#[derive(Default)]
+pub struct StdVfs {
+    pub laid: LaidFolders,
+}
 
 impl CarrySource for StdVfs {
     fn list(&mut self, prefix: &str) -> Vec<String> {
@@ -42,9 +48,7 @@ impl CarrySource for StdVfs {
         std::fs::read(path).ok()
     }
 
-    /// `std::fs` cannot ask the vfs what the stick holds of a file, so no
-    /// file is taken as laid: the command line carries no file under /linux/.
-    fn as_laid(&mut self, _path: &str) -> bool {
-        false
+    fn as_laid(&mut self, path: &str) -> bool {
+        self.laid.as_laid(path, super::vfs_kept::same_in)
     }
 }

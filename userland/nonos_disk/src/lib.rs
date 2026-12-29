@@ -67,7 +67,7 @@ pub use boot_media::{
     is_boot_media, BootEvidence, BootPartition, BOOT_MEDIA_LEN, SIGNATURE_GUID, SIGNATURE_MBR,
     TABLE_GPT, TABLE_MBR,
 };
-pub use carry::{gather, Carried, CarrySource};
+pub use carry::{gather, Carried, CarrySource, LaidFolders};
 pub use describe::{describe, describe_keep, size_text, Row};
 pub use fat32::{Geometry, Node, PlanError, WriteVolumeError};
 pub use gpt::written_by_nonos;
