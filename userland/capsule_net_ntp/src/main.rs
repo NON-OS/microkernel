@@ -22,6 +22,7 @@
 extern crate alloc;
 
 mod decide;
+mod nonce;
 mod run;
 mod setup;
 mod sntp;

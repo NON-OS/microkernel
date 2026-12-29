@@ -45,8 +45,9 @@ the capsule exposes no served endpoint. it drives `net.udp` as a client
 | 0x000100 | Debug (optional) | the `[NTP]` serial markers; a `capsule-serial-debug` build only |
 | 0x400000 | TimeSet | `MkTimeAdjust` |
 
-no CoreExec, Crypto, FileSystem or hardware bit. without Crypto the nonce is the
-clock rather than a random value. TimeSet is the one authority here that changes
+no CoreExec, Crypto, FileSystem or hardware bit. without Crypto the nonce is drawn
+from the random number instruction of the CPU, which takes no bit, and a CPU
+without one sends no request (`src/nonce.rs`). TimeSet is the one authority here that changes
 system state: whoever controls an accepted reply sets the wall clock of the machine.
 the kernel installs the mask from the verified manifest at spawn and the capsule
 cannot widen it.

@@ -20,8 +20,8 @@ offset  size  field
 ```
 
 the payload is the 48 byte SNTP packet (`userland/capsule_net_ntp/src/sntp.rs`). `build_request` writes a
-version 4 client request whose transmit time is the local clock in milliseconds;
-that value is the 8 byte nonce the reply must echo. `parse_reply` takes a reply
+version 4 client request whose transmit time is a random word from the CPU
+(`src/nonce.rs`); that value is the 8 byte nonce the reply must echo. `parse_reply` takes a reply
 only when it is 48 bytes, mode 4, version 3 or 4, stratum 1 to 15, leap indicator
 not 3, and its originate timestamp equals the nonce. the transmit seconds are
 read across the 2036 era rollover.

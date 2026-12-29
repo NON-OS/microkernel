@@ -19,7 +19,8 @@
 
 use alloc::format;
 
-use crate::decide::{skip_line, step, Step};
+use crate::decide::{skip_line, step, Step, NO_NONCE};
+use crate::nonce::{cpu_word, nonce, TRIES};
 use crate::setup;
 use crate::sync::sync_once;
 use crate::util::{log, sleep_ms};
@@ -53,9 +54,12 @@ pub fn run() -> ! {
                     setup::wait();
                     bound = true;
                 }
-                match sync_once() {
-                    Some(ms) => log(&format!("[NTP] SYNC ok unix_ms={}\n", ms)),
-                    None => log("[NTP] no-sync\n"),
+                match nonce(TRIES, cpu_word) {
+                    Some(n) => match sync_once(n) {
+                        Some(ms) => log(&format!("[NTP] SYNC ok unix_ms={}\n", ms)),
+                        None => log("[NTP] no-sync: the time server did not answer\n"),
+                    },
+                    None => log(&skip_line(NO_NONCE)),
                 }
                 sleep_ms(RESYNC_INTERVAL_MS);
             }

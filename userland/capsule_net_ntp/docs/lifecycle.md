@@ -5,8 +5,8 @@ This page covers what the capsule keeps, its runtime lifecycle, its failure mode
 ## Privacy and persistence
 
 - under Direct the request goes out in the clear. the server and every observer
-  on the path see the machine address every 15 minutes, and the request
-  transmit timestamp carries the local clock.
+  on the path see the machine address every 15 minutes. the request
+  transmit timestamp is a random word, never the local clock (`src/nonce.rs`).
 - nothing is persisted. the serial line `[NTP] SYNC ok unix_ms=<ms>` prints the
   time applied; `[NTP] time sync skipped: <reason>` says why nothing was asked.
 

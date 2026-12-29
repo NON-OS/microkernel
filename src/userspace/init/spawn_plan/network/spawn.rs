@@ -21,6 +21,10 @@
 pub(in crate::userspace::init::spawn_plan) fn spawn() {
     super::spawn_core::spawn_core();
     super::spawn_legacy_stack::spawn_legacy_stack();
+    /* The time client after whichever stack serves net.udp: net.core
+     * registers that name as the split stack does, so it asks the same
+     * service either way. */
+    super::spawn_ntp::spawn_ntp();
     /* Both onion transports register before the SOCKS front end, which resolves
      * whichever one it is told to use and would otherwise spin on a service that
      * has not appeared yet. */

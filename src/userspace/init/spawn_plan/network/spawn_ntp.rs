@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `spawn_ntp` starts the `net.ntp.client` capsule through `boot::capsule`
-//! when its feature is on, in the split network stack.
+//! when its feature is on, beside `net.core` or the split network stack.
 
 #[cfg(feature = "nonos-capsule-net-ntp")]
 pub(super) fn spawn_ntp() {

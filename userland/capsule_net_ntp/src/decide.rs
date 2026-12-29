@@ -44,6 +44,10 @@ pub fn step(refused: Option<&'static str>, said: Option<&'static str>) -> Step {
     }
 }
 
+/// Why no request goes out on a CPU that gives no random word: the request
+/// would have to carry something of this machine in its place.
+pub const NO_NONCE: &str = "this CPU gives no random number for the request, and nothing of this machine goes in its place";
+
 /// The one serial line a skip prints.
 pub fn skip_line(why: &str) -> String {
     format!(
