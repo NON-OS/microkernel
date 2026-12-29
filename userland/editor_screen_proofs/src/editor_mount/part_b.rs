@@ -59,6 +59,8 @@ pub mod replace;
 pub mod resolve_owner_pid;
 #[path = "../../../capsule_text_editor/src/editor/ribbon/mod.rs"]
 pub mod ribbon;
+#[path = "../../../capsule_text_editor/src/editor/save_keep.rs"]
+pub mod save_keep;
 #[path = "../../../capsule_text_editor/src/editor/save_point.rs"]
 pub mod save_point;
 #[path = "../../../capsule_text_editor/src/editor/save_said.rs"]

@@ -57,6 +57,9 @@ pub struct State {
     // caret, click mapping, and glyph layout all agree.
     pub glyph_advance: u32,
     pub status: &'static [u8],
+    /// Files' pid and when it was last asked, while Files asks the person
+    /// whether to keep this document (save_keep.rs).
+    pub keep_wait: Option<(u32, u64)>,
     pub path: [u8; 256],
     pub path_len: usize,
     pub prompt: Option<PromptOp>,

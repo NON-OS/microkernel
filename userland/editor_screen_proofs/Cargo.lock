@@ -42,6 +42,7 @@ dependencies = [
  "demo_screen_proofs_libc_shim",
  "nonos_app_skeleton",
  "nonos_inflate",
+ "nonos_pick_wire",
  "nonos_toolkit",
 ]
 
@@ -73,6 +74,10 @@ dependencies = [
 [[package]]
 name = "nonos_inflate"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_pick_wire"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_policy_client"

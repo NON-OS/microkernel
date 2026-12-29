@@ -75,6 +75,10 @@ impl Editor {
                 }
             }
             MenuCmd::Theme => super::super::theme::cycle(),
+            MenuCmd::SaveKeep => {
+                let now = u64::try_from(nonos_libc::mk_uptime_ms()).unwrap_or(0);
+                super::super::save_keep::save_keep(self.doc(), now);
+            }
         }
     }
 }

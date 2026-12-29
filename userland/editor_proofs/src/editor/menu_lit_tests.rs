@@ -11,7 +11,7 @@ use nonos_toolkit::paint::PaintBuffer;
 use nonos_toolkit::widgets::{Item, Menu, Pointer, Rect};
 
 use crate::editor::menu_view::{bounds, draw, hit, lit, place, ticked};
-use crate::editor::menubar::items::{items, TITLES};
+use crate::editor::menubar::items::{items, set_keeps, MenuCmd, SHUT_WHY, TITLES};
 
 const W: u32 = 900;
 const H: u32 = 900;
@@ -47,6 +47,7 @@ fn mid(rows: &[Item], at: Rect, i: usize) -> (i32, i32) {
 #[test]
 fn every_lit_pixel_is_where_the_click_lands() {
     let _g: MutexGuard<()> = GLOBALS.lock().unwrap_or_else(PoisonError::into_inner);
+    set_keeps(true);
     for q in [4, 5, 6, 8] {
         set_scale(q);
         for (rows, anchor) in menus().iter().flat_map(|m| ANCHORS.map(|a| (m, a))) {
@@ -71,4 +72,29 @@ fn every_lit_pixel_is_where_the_click_lands() {
         }
     }
     set_scale(4);
+}
+
+#[test]
+fn save_and_keep_is_shut_with_its_reason_and_takes_no_click_on_a_start_that_keeps_nothing() {
+    let _g: MutexGuard<()> = GLOBALS.lock().unwrap_or_else(PoisonError::into_inner);
+    set_scale(4);
+    let at_keep = crate::editor::menubar::items::rows(0)
+        .iter()
+        .position(|&(_, cmd)| cmd == MenuCmd::SaveKeep)
+        .expect("File > Save and Keep");
+    set_keeps(false);
+    let rows = items(0);
+    assert!(!rows[at_keep].live(), "shut");
+    assert!(rows[at_keep] == rows[at_keep].shortcut(SHUT_WHY), "the reason beside it");
+    let at = place(&rows, ANCHORS[0], bounds(W, H));
+    let x = (at.x + at.w / 2) as i32;
+    let clicks: Vec<_> =
+        (at.y as i32..(at.y + at.h) as i32).filter_map(|y| hit(&rows, at, x, y)).collect();
+    assert!(
+        !clicks.contains(&at_keep) && clicks.contains(&(at_keep + 1)),
+        "the rows around it still click"
+    );
+    assert_eq!(Menu::next(&rows, Some(at_keep - 1), 1), Some(at_keep + 1), "the keys step over it");
+    set_keeps(true);
+    assert!(items(0)[at_keep].live());
 }

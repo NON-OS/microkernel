@@ -111,11 +111,17 @@ impl App for Editor {
     }
 
     fn on_tick(&mut self) -> bool {
-        self.poll_open_arg()
+        let now = u64::try_from(nonos_libc::mk_uptime_ms()).unwrap_or(0);
+        let mut heard = false;
+        for doc in self.docs.iter_mut() {
+            heard |= super::save_keep::keep_tick_now(doc, now);
+        }
+        self.poll_open_arg() || heard
     }
 
     fn after_first_frame(&mut self) -> bool {
         self.settled = true;
+        super::menubar::set_keeps(nonos_libc::mk_keeping());
         if self.owner_pid == 0 {
             self.owner_pid = mk_getpid();
         }

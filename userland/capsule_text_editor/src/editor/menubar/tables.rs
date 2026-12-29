@@ -20,8 +20,8 @@
 use nonos_toolkit::widgets::Item;
 
 use super::items::MenuCmd::{
-    CloseTab, Ctrl, Info, Markup, NewTab, PageBreak, Special, Table, Theme, ToggleSidebar,
-    WordCount,
+    CloseTab, Ctrl, Info, Markup, NewTab, PageBreak, SaveKeep, Special, Table, Theme,
+    ToggleSidebar, WordCount,
 };
 use super::items::{MenuCmd, MenuRow};
 
@@ -29,11 +29,12 @@ const fn row(label: &'static str, keys: &'static str, cmd: MenuCmd) -> MenuRow {
     (Item::new(label).shortcut(keys), cmd)
 }
 
-pub(super) const FILE: [MenuRow; 6] = [
+pub(super) const FILE: [MenuRow; 7] = [
     row("New Tab", "Ctrl+N", NewTab),
     row("Open...", "Ctrl+O", Ctrl(0x4F, false)),
     row("Save", "Ctrl+S", Ctrl(0x53, false)),
     row("Save As...", "Ctrl+Shift+S", Ctrl(0x53, true)),
+    row("Save and Keep...", "", SaveKeep),
     row("Export...", "Ctrl+E", Ctrl(0x45, false)),
     row("Close Tab", "Ctrl+W", CloseTab),
 ];
