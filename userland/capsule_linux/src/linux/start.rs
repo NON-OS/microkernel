@@ -30,7 +30,9 @@ pub fn run() -> ! {
     super::start_time::begin();
     super::heap::init();
     routine(b"[LINUX] personality up\n");
-    // The keep role writes a kept home's files and runs nothing (keep/).
+    // The keep role writes a kept home's files and runs nothing (keep/);
+    // the box capsule is never that role and has no such loop.
+    #[cfg(not(feature = "box-only"))]
     if let Some(home) = super::request::keep_request() {
         mk_exit(super::keep::serve(home))
     }

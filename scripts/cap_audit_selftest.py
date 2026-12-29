@@ -87,6 +87,22 @@ def check_modules(tmp):
     })
     got = {p.relative_to(tmp / "m/src").as_posix() for p in module_files(tmp / "m/src/lib.rs")}
     assert got == {"lib.rs", "mods.rs", "a.rs", "a/b.rs", "elsewhere/odd.rs"}, got
+    # A feature cfg on a module is read as cargo reads it for the features
+    # given, and every module is read when they are not known.
+    _write(tmp, {
+        "f/src/lib.rs": '#[cfg(not(feature = "box-only"))]\nmod role;\n'
+                        '#[cfg(feature = "box-only")]\nmod boxed;\n'
+                        '#[cfg_attr(feature = "box-only", allow(dead_code))]\nmod both;\n'
+                        '#[cfg(any(feature = "box-only", test))]\nmod wide;\n',
+        "f/src/role.rs": "", "f/src/boxed.rs": "", "f/src/both.rs": "", "f/src/wide.rs": "",
+    })
+
+    def read(features):
+        return {p.name for p in module_files(tmp / "f/src/lib.rs", features)}
+    every = {"lib.rs", "role.rs", "boxed.rs", "both.rs", "wide.rs"}
+    assert read(None) == every, read(None)
+    assert read({"box-only"}) == every - {"role.rs"}, read({"box-only"})
+    assert read(set()) == every - {"boxed.rs"}, read(set())
 
 
 def check_wrappers(tmp):

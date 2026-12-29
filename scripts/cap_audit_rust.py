@@ -40,6 +40,10 @@ MOD_DECL = re.compile(r"\bmod\s+(\w+)\s*;")
 # The attributes stacked on a declaration, read backwards from it.
 ATTRS_BEFORE = re.compile(r"((?:#\[[^\]]*\][ \t\n]*)+)(?:pub(?:\([^)]*\))?[ \t\n]+)?$")
 PATH_ATTR = re.compile(r'#\[path\s*=\s*"([^"]+)"\]')
+# A module built only with a feature on, or only with it off: the two plain
+# forms of cfg on one feature; any other cfg is read as built.
+FEATURE_ON = re.compile(r'#\[\s*cfg\(\s*feature\s*=\s*"([\w-]+)"\s*\)\s*\]')
+FEATURE_OFF = re.compile(r'#\[\s*cfg\(\s*not\(\s*feature\s*=\s*"([\w-]+)"\s*\)\s*\)\s*\]')
 INCLUDE_RS = re.compile(r'include!\(\s*"([^"]+\.rs)"\s*\)')
 
 
@@ -202,11 +206,23 @@ def match_brace(code, open_at):
     return len(code)
 
 
-def module_files(entry):
+def unbuilt(attrs, features):
+    """Whether a module under `attrs` is left out of a build with exactly
+    `features` on, as cargo leaves it: `cfg(feature = "f")` with f off, or
+    `cfg(not(feature = "f"))` with f on. None for `features` reads every
+    module as built, as for a crate whose features are not known."""
+    if features is None:
+        return False
+    return (any(f not in features for f in FEATURE_ON.findall(attrs))
+            or any(f in features for f in FEATURE_OFF.findall(attrs)))
+
+
+def module_files(entry, features=None):
     """Every file in the module tree under `entry`, following `mod x;` and
     `#[path]`. A module under `#[cfg(test)]` is not part of the build and is
-    left out. A missing file is skipped: cargo would refuse the crate, and
-    this reads the crate, it does not build it."""
+    left out, as is one a feature cfg leaves out of a build with `features`
+    on (unbuilt). A missing file is skipped: cargo would refuse the crate,
+    and this reads the crate, it does not build it."""
     # Each entry is a file and the module file whose place in the tree it
     # takes: an `include!`d file declares modules as the file including it.
     seen, todo = {}, [(Path(entry), Path(entry))]
@@ -224,7 +240,7 @@ def module_files(entry):
             head = src.plain[max(0, m.start() - 400):m.start()].rstrip()
             before = ATTRS_BEFORE.search(head + "\n")
             attrs = before.group(1) if before else ""
-            if re.search(r"cfg\(\s*test\s*\)", attrs):
+            if re.search(r"cfg\(\s*test\s*\)", attrs) or unbuilt(attrs, features):
                 continue
             name = m.group(1)
             explicit = PATH_ATTR.search(attrs)

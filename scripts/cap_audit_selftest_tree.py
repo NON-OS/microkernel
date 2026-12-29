@@ -52,4 +52,14 @@ def check_tree(root):
     pm = next(r for r in reports if r["capsule"] == "process-manager")
     assert not [m for m in pm["missing"] if m["needs"] == "FileSystem"], \
         "the table of critical names of process-manager was read as a call to vfs"
+    # The keep role, which feeds the data volume, is the linux capsule's
+    # alone: the box builds the shared tree without it (box-only), so no
+    # call of the box reaches StreamImport, and linux still does.
+    box = next(r for r in reports if r["capsule"] == "linux_box")
+    assert not [m for m in box["missing"] if m["needs"] == "StreamImport"], box["missing"]
+    sites = [e["at"] for b in box["bits"] for e in b["evidence"]]
+    assert not [s for s in sites if "/keep/volume.rs" in s or "/keep/serve.rs" in s], sites
+    linux = next(r for r in reports if r["capsule"] == "linux")
+    fed = next(b for b in linux["bits"] if b["name"] == "StreamImport")
+    assert any("/keep/volume.rs" in e["at"] for e in fed["evidence"]), fed
     return len(reports)

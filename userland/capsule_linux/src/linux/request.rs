@@ -42,7 +42,8 @@ pub fn run_request() -> Option<(String, Mode)> {
 }
 
 /// `keep LISTING`: the keep role of the kept home of LISTING
-/// (keep/serve.rs).
+/// (keep/serve.rs), which only the linux capsule is.
+#[cfg(not(feature = "box-only"))]
 pub fn keep_request() -> Option<[u8; 8]> {
     super::keep::home_of(&args()?)
 }

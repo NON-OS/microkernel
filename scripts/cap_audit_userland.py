@@ -475,9 +475,12 @@ def _walk(root, crate_dir, bin_name, as_root, wrappers, cache, out, seen):
             for target in feats.get(f, ()):
                 if "/" in target and target.split("/")[1] in IMPLICIT:
                     out.libc_features.add(target.split("/")[1])
+    # The root builds with its default features, so a module a feature cfg
+    # leaves out of that build is not read; a dependency's are all read.
+    built = enabled(default, feats) if as_root else None
     files = []
     for entry in entries:
-        files += [f for f in module_files(entry) if f not in files]
+        files += [f for f in module_files(entry, built) if f not in files]
     if not entries:
         files = sorted((crate_dir / "src").rglob("*.rs"))
     if not files:
@@ -499,6 +502,19 @@ def _walk(root, crate_dir, bin_name, as_root, wrappers, cache, out, seen):
                 out.gaps.append(f"{label}: path dependency {dep.path} not found")
             continue
         _walk(root, dep.path, None, False, wrappers, cache, out, seen)
+
+
+def enabled(default, feats):
+    """The features of this crate a build with its defaults turns on: the
+    defaults and every feature of its own they name, followed through."""
+    on, queue = set(), list(default)
+    while queue:
+        f = queue.pop()
+        if f in on or "/" in f or f.startswith("dep:"):
+            continue
+        on.add(f)
+        queue += feats.get(f, ())
+    return on
 
 
 def _test_only(path):
