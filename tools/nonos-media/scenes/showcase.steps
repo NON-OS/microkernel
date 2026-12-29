@@ -64,22 +64,29 @@ then:[SHELL] lock screen: unlocked:120
 key:esc
 idle:1:30
 read:6
-# The Terminal, full screen (Super and Up), at work: the processes and the
-# rights each holds, a program refused what it has no right to, the proofs.
+# The Terminal, on the right half where it opens, at work: the processes
+# and the rights each holds, a program refused what it has no right to, the
+# receipts of this boot. The screen is cleared between topics. The Proofs
+# window opens on the free left half and closes again.
 key:ctrl+alt+t
 wait:1.2
-key:meta_l+up
 idle:1:30
 typed:ps
 read:60
 typed:caps
 read:70
+typed:clear
+idle:1:30
 typed:linux --box offline curl -sS https://example.com
 read:25
+typed:clear
+idle:1:30
 typed:receipt
 read:50
 typed:audit
 read:80
+typed:clear
+idle:1:30
 typed:proofs
 idle:2:60
 read:60
@@ -89,17 +96,13 @@ idle:1:30
 # clone needs a network the take may not have; filmed once a source disk is
 # given to the take (tools/nonos-media/docs/capture.md).
 #
-# Two windows side by side: the Editor on the left half, the Terminal on the
-# right, a small program written by hand, built, one real error, its fix.
-key:meta_l+down
-idle:1:30
-key:meta_l+right
-idle:1:30
+# Two windows side by side: the Editor opens on the free left half beside
+# the Terminal, a small program written by hand, built, one real error, its
+# fix. The Editor is closed before the next window opens, so no window ever
+# stands in a third place.
 typed:editor /home/nonos/hello.go
 wait:1.2
 idle:1:60
-key:meta_l+left
-idle:1:30
 read:6
 wrote:package main
 wrote:
@@ -136,9 +139,19 @@ idle:3:300
 read:8
 typed:linux /home/nonos/hello
 read:6
+glide:922,100
+wait:0.4
+click:left
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:clear
+idle:1:30
 # HOLD agents: `agent "<goal>"` in a large Terminal with the City beside it
 # showing the same run comes with agent1 (B3); until it is on main the City
-# alone is filmed here, its first frame and the Agora.
+# alone is filmed here, on the left half, its first frame and the Agora.
 typed:city
 until:[CITY-FT]:120
 idle:2:60
@@ -148,7 +161,18 @@ idle:1:30
 read:40
 key:esc
 idle:1:30
-# The Agora, browsed as a person would: the list, a search, one package.
+glide:922,100
+wait:0.4
+click:left
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:clear
+idle:1:30
+# The Agora, browsed as a person would, on the left half: the list, a
+# search, one package.
 typed:marketplace
 until:[TERM-OPEN] Marketplace opened:60
 idle:1:30
