@@ -19918,6 +19918,8 @@
    "userland/capsule_wm/src/server/handlers/window_open/cascade.rs",
    "userland/capsule_wm/src/server/handlers/window_open/constants.rs",
    "userland/capsule_wm/src/server/handlers/window_open/decode.rs",
+   "userland/capsule_wm/src/server/handlers/window_open/halves.rs",
+   "userland/capsule_wm/src/server/handlers/window_open/open_rule.rs",
    "userland/capsule_wm/src/server/handlers/window_place.rs",
    "userland/capsule_wm/src/server/keys_notify.rs",
    "userland/capsule_wm/src/server/runner/dispatch.rs",

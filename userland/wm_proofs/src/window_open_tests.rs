@@ -47,14 +47,15 @@ fn random_bodies_decode_onto_the_display_or_not_at_all() {
             _ => xorshift(s) as u32,
         };
         let kind = (xorshift(&mut s) % 6) as u32;
-        let mut b = body(pick(&mut s), kind, pick(&mut s), pick(&mut s), pick(&mut s), pick(&mut s));
+        let mut b =
+            body(pick(&mut s), kind, pick(&mut s), pick(&mut s), pick(&mut s), pick(&mut s));
         match r % 8 {
             0 => b.truncate((xorshift(&mut s) % WINDOW_OPEN_REQ_LEN as u64) as usize),
             1 => b.push(xorshift(&mut s) as u8),
             _ => {}
         }
         let (dw, dh) = ((xorshift(&mut s) % 5000) as u32, (xorshift(&mut s) % 5000) as u32);
-        let Some((id, _, rect)) = decode(&b, dw, dh) else { continue };
+        let Some((id, _, rect, _)) = decode(&b, dw, dh) else { continue };
         accepted += 1;
         assert_eq!(b.len(), WINDOW_OPEN_REQ_LEN);
         assert_ne!(id, 0);
@@ -83,7 +84,23 @@ fn boundary_bodies() {
         assert!(decode(&body(1, kind, 0, 0, 1, 1), 1920, 1080).is_some(), "kind {kind}");
     }
     assert!(decode(&body(1, 4, 0, 0, 1, 1), 1920, 1080).is_none(), "kind past the last");
-    let (_, _, r) = decode(&body(1, 0, u32::MAX, u32::MAX, u32::MAX, u32::MAX), 1920, 1080)
+    let (_, _, r, _) = decode(&body(1, 0, u32::MAX, u32::MAX, u32::MAX, u32::MAX), 1920, 1080)
         .expect("the largest numbers clamp onto the display");
     assert_eq!((r.x, r.y, r.width, r.height), (0, 0, 1920, 1080));
+}
+
+/* The half bit rides on the kind word: a normal window carries it and the
+ * decode says so; a dialog, tooltip or popup with it, or any other high bit,
+ * is refused. */
+#[test]
+fn the_half_bit_is_a_normal_window_s_alone() {
+    use crate::window::kind::TAKES_HALF;
+    let plain = decode(&body(1, 0, 0, 0, 300, 200), 1920, 1080).expect("a plain window");
+    assert!(!plain.3);
+    let half = decode(&body(1, TAKES_HALF, 0, 0, 300, 200), 1920, 1080).expect("a half window");
+    assert!(half.3);
+    for kind in 1..=3 {
+        assert!(decode(&body(1, TAKES_HALF | kind, 0, 0, 300, 200), 1920, 1080).is_none());
+    }
+    assert!(decode(&body(1, 1 << 9, 0, 0, 300, 200), 1920, 1080).is_none());
 }

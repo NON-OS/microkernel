@@ -18,7 +18,9 @@ mod cascade;
 mod constants;
 mod decode;
 mod focus_new_window;
+mod halves;
 mod handle;
+mod open_rule;
 mod place;
 
 pub(crate) use constants::menubar_for;

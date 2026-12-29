@@ -17,9 +17,16 @@
 use crate::geometry::{clamp_to_display, Rect};
 use crate::protocol::WINDOW_OPEN_REQ_LEN;
 use crate::server::handlers::u32_at::u32_at;
+use crate::window::kind::TAKES_HALF;
 use crate::window::{kind_from_u32, Kind};
 
-pub(super) fn decode(body: &[u8], display_w: u32, display_h: u32) -> Option<(u32, Kind, Rect)> {
+/// The id, kind and rect of an open, and whether the window may take a half
+/// of the screen (`TAKES_HALF`, a normal window's only).
+pub(super) fn decode(
+    body: &[u8],
+    display_w: u32,
+    display_h: u32,
+) -> Option<(u32, Kind, Rect, bool)> {
     if body.len() != WINDOW_OPEN_REQ_LEN {
         return None;
     }
@@ -29,13 +36,15 @@ pub(super) fn decode(body: &[u8], display_w: u32, display_h: u32) -> Option<(u32
     let y = u32_at(body, 12)?;
     let w = u32_at(body, 16)?;
     let h = u32_at(body, 20)?;
-    let kind = kind_from_u32(kind_raw)?;
-    if window_id == 0 || w == 0 || h == 0 {
+    let halves = kind_raw & TAKES_HALF != 0;
+    let kind = kind_from_u32(kind_raw & !TAKES_HALF)?;
+    if window_id == 0 || w == 0 || h == 0 || (halves && kind != Kind::Normal) {
         return None;
     }
     Some((
         window_id,
         kind,
         clamp_to_display(Rect { x, y, width: w, height: h }, display_w, display_h),
+        halves,
     ))
 }
