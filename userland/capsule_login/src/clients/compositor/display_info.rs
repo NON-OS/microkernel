@@ -24,6 +24,7 @@ use alloc::vec::Vec;
 use nonos_libc::{ipc_call, SURFACE_FORMAT_ARGB8888};
 
 use super::constants::{HDR_LEN, MAGIC, VERSION};
+use crate::clients::wait::CALL_WAIT_MS;
 
 const OP_DISPLAY_INFO: u16 = 0x0008;
 /// Status, then width, height, stride and format, four bytes each.
@@ -40,7 +41,7 @@ pub fn display_info(port: u32, request_id: u32) -> Result<(u32, u32), &'static s
     tx.extend_from_slice(&0u32.to_le_bytes());
 
     let mut rx = vec![0u8; HDR_LEN + RESP_LEN];
-    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], CALL_WAIT_MS);
     if rc < (HDR_LEN + RESP_LEN) as i64 {
         return Err("compositor display_info short reply");
     }

@@ -3,6 +3,8 @@ use alloc::vec::Vec;
 
 use nonos_libc::ipc_call;
 
+use super::wait::KEYRING_WAIT_MS;
+
 const HDR_LEN: usize = 8;
 const STATUS_LEN: usize = 4;
 const OP_LOCK: u16 = 4;
@@ -17,7 +19,7 @@ fn call(port: u32, op: u16, request_id: u32, caller_pid: u32, key_id: u32) -> Re
     tx.extend_from_slice(&key_id.to_le_bytes());
 
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN];
-    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], KEYRING_WAIT_MS);
     if rc < (HDR_LEN + STATUS_LEN) as i64 {
         return Err(-11);
     }

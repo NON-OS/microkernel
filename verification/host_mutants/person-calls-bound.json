@@ -1,0 +1,50 @@
+[
+ {
+  "name": "login-keyring-for-ever",
+  "file": "userland/capsule_login/src/clients/keyring.rs",
+  "old": "&mut rx[..], KEYRING_WAIT_MS);",
+  "new": "&mut rx[..], 0);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "login-compositor-for-ever",
+  "file": "userland/capsule_login/src/clients/compositor/healthcheck.rs",
+  "old": "CALL_WAIT_MS);",
+  "new": "0);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "setup-policy-for-ever",
+  "file": "userland/capsule_setup_wizard/src/clients/policy.rs",
+  "old": "CALL_WAIT_MS);",
+  "new": "0);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "ping-poll-for-ever",
+  "file": "userland/capsule_terminal/src/command/builtin/ping/poll.rs",
+  "old": "CALL_WAIT_MS);",
+  "new": "0);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "keyring-bound-short",
+  "file": "userland/capsule_login/src/clients/wait.rs",
+  "old": "pub const KEYRING_WAIT_MS: u64 = 60_000;",
+  "new": "pub const KEYRING_WAIT_MS: u64 = 5_000;",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "ping-past-its-deadline",
+  "file": "userland/capsule_terminal/src/command/builtin/ping/mod.rs",
+  "old": "const CALL_WAIT_MS: u64 = DEADLINE_MS as u64;",
+  "new": "const CALL_WAIT_MS: u64 = 5_000;",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ }
+]
