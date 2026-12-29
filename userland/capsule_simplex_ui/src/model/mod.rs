@@ -25,6 +25,7 @@ pub mod compose;
 pub mod connect;
 pub mod copy;
 pub mod delete;
+pub mod dev_line;
 pub mod focus;
 pub mod history;
 pub mod home;

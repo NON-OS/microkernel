@@ -45,6 +45,11 @@
   "dev_optional_caps": ""
  },
  {
+  "slug": "simplex-ui",
+  "dev_cargo_features": "invitation-line",
+  "dev_optional_caps": ""
+ },
+ {
   "slug": "wallet-nonos",
   "dev_cargo_features": "dev-chain,direct-route",
   "dev_optional_caps": ""

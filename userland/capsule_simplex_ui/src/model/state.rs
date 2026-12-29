@@ -52,6 +52,8 @@ pub struct Model {
     pub confirm: Option<super::delete::Confirm>,
     /// The person asked for the address and the core has not said it yet.
     pub address_asked: bool,
+    /// Lines for the serial log, taken by the pump (dev_line.rs).
+    pub serial: Vec<String>,
     /// The person's own server while the core tests or sets it (servers.rs).
     pub server: Option<super::servers::Server>,
     /// Contact requests not yet accepted, by id and name.
@@ -77,6 +79,7 @@ impl Model {
             address: None,
             panel: None,
             address_asked: false,
+            serial: Vec::new(),
             server: None,
             route_down: false,
             home: String::new(),

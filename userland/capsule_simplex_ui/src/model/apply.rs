@@ -76,6 +76,7 @@ impl Model {
             Resp::Invitation(link) => {
                 self.routed();
                 self.notice = String::from(INVITATION);
+                self.serial.extend(super::dev_line::invitation_line(&link));
                 self.panel = Some(Panel { kind: PanelKind::Invitation, link });
             }
             Resp::Deleted(items) => {

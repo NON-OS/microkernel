@@ -12,6 +12,10 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# The window's development-image serial line (capsule_simplex_ui Cargo.toml).
+invitation-line = []
+
 [dependencies]
 # The window's colours are the toolkit's theme roles.
 nonos_toolkit = { path = "../toolkit", default-features = false }
