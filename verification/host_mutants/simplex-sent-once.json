@@ -1,0 +1,42 @@
+[
+ {
+  "name": "send-before-chats",
+  "file": "userland/capsule_simplex_ui/src/model/lost.rs",
+  "old": "            let held = self.conn != Conn::Ready && matches!(cmd, Cmd::Send(..));",
+  "new": "            let held = false;",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "lost_tests"
+ },
+ {
+  "name": "never-checked",
+  "file": "userland/capsule_simplex_ui/src/model/lost.rs",
+  "old": "        self.conn = Conn::Offline;\n        self.resent = true;",
+  "new": "        self.conn = Conn::Offline;\n        self.resent = false;",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "lost_tests"
+ },
+ {
+  "name": "gone-unsaid",
+  "file": "userland/capsule_simplex_ui/src/model/lost.rs",
+  "old": "            self.outbox.remove(at);\n            self.notice = String::from(ALREADY_SENT);",
+  "new": "            self.outbox.remove(at);",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "lost_tests"
+ },
+ {
+  "name": "any-last-item",
+  "file": "userland/capsule_simplex_ui/src/model/lost.rs",
+  "old": "        if last.is_some_and(|it| it.sent && it.text == *text) {",
+  "new": "        if last.is_some_and(|it| it.sent) {",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "lost_tests"
+ },
+ {
+  "name": "check-never-runs",
+  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+  "old": "                self.drop_gone();\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "lost_tests"
+ }
+]

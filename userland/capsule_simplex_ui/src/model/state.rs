@@ -38,6 +38,9 @@ pub struct Model {
     /// The name asked for when the core has no profile yet (start.rs).
     pub name: String,
     pub conn: Conn,
+    /// The channel was lost: the first message waiting is looked for in
+    /// its chat before it is sent again (lost.rs).
+    pub resent: bool,
     /// Our address, once the core said it.
     pub address: Option<String>,
     /// The link shown whole, as a QR code and its text (panel.rs).
@@ -89,6 +92,7 @@ impl Model {
             name: String::new(),
             link: String::new(),
             conn: Conn::Offline,
+            resent: false,
             address: None,
             panel: None,
             address_asked: false,
