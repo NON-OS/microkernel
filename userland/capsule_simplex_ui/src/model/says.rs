@@ -107,10 +107,15 @@ pub fn nothing_open(model: &super::state::Model) -> &'static str {
 /// The keys of the actions, each with its word, for the foot of the list.
 pub const KEYS: [&str; 4] = ["Ctrl+N invite", "Ctrl+D address", "Ctrl+L connect", "Ctrl+A accept"];
 
-/// Where the profile about to be made is kept. Homes kept across reboots are
-/// not in yet (docs/using/simplex.md), so every session today is live.
-pub const HOME_LIVE: &str =
-    "This session is live: when the computer powers off, the profile, contacts and messages go with it.";
+/// Where the profile about to be made is kept: live until the person types
+/// `/keep` (model/keep.rs).
+pub const HOME_LIVE: &str = "This session is live: when the computer powers off, the profile, \
+     contacts and messages go with it. To keep them on this computer, type /keep once you are in.";
+
+/// `/keep` that the box could not do: a boot that keeps nothing has no disk
+/// to keep them on.
+pub const NOT_KEPT: &str = "the chats could not be kept on this computer: a boot that keeps \
+     nothing (amnesic, or from the stick) cannot keep them; on an installed system, type /keep again";
 
 pub const CONNECTING: &str =
     "connecting over Tor, which can take a few minutes; the chat appears when they accept";

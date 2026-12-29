@@ -123,3 +123,25 @@ fn room_says_what_is_taken_and_free() {
     answered(&mut m, &BoxAsk::Room, FILE_ROOM, E_BUSY, &[]);
     assert_eq!(m.notice, format!("the box did not say its room: {}", says(E_BUSY)));
 }
+
+/// `/keep` on a boot whose disk keeps nothing: the box could not store the
+/// home, and the window says why it may be and what to do, where it said
+/// only that a file could not be stored. A `/forget` that fails says its own.
+#[test]
+fn a_keep_the_box_could_not_store_says_why_and_what_to_do() {
+    use crate::model::says::NOT_KEPT;
+    use nonos_serve_wire::boxed::E_IO;
+    let mut m = ready();
+    answered(&mut m, &BoxAsk::Keep(KEEP_ON), KEEP, E_IO, &[]);
+    assert_eq!(m.notice, NOT_KEPT);
+    assert!(NOT_KEPT.contains("keeps nothing") && NOT_KEPT.contains("type /keep again"));
+    answered(&mut m, &BoxAsk::Keep(KEEP_FORGET), KEEP, E_IO, &[]);
+    assert_eq!(m.notice, format!("the box did not keep the chats: {}", says(E_IO)));
+}
+
+/// The name screen says how to keep the chats past a power off.
+#[test]
+fn the_name_screen_says_how_to_keep_the_chats() {
+    use crate::model::says::HOME_LIVE;
+    assert!(HOME_LIVE.contains("powers off") && HOME_LIVE.contains("type /keep"));
+}

@@ -22,8 +22,8 @@
 use alloc::string::String;
 
 use nonos_serve_wire::boxed::{
-    keep_reply_of, room_of, says, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON, KEPT_KEPT, SAVED_DONE,
-    SAVED_NEAR_FULL, SAVED_UNFINISHED,
+    keep_reply_of, room_of, says, E_IO, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON, KEPT_KEPT,
+    SAVED_DONE, SAVED_NEAR_FULL, SAVED_UNFINISHED,
 };
 
 use super::box_ask::{BoxAnswer, BoxAsk};
@@ -70,6 +70,9 @@ impl Model {
             return;
         }
         match ask {
+            BoxAsk::Keep(KEEP_ON) if a.op == KEEP && a.status == E_IO => {
+                self.notice = String::from(super::says::NOT_KEPT);
+            }
             BoxAsk::Keep(_) => self.kept(a),
             BoxAsk::Room => self.room(a),
             BoxAsk::Put { .. } | BoxAsk::Get { .. } | BoxAsk::Drop(_) => {}

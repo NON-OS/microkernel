@@ -1,0 +1,42 @@
+[
+ {
+  "name": "warning-as-failed",
+  "file": "userland/capsule_simplex_ui/src/proto/status.rs",
+  "old": "            \"sndWarning\" => Status::Waiting,\n",
+  "new": "            \"sndWarning\" => Status::Failed,\n",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "a_message_on_its_way"
+ },
+ {
+  "name": "waiting-said-sent",
+  "file": "userland/capsule_simplex_ui/src/proto/status.rs",
+  "old": "            Status::Waiting => \"not sent yet, trying again\",",
+  "new": "            Status::Waiting => \"sent\",",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "a_message_on_its_way"
+ },
+ {
+  "name": "not-kept-unsaid",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "            BoxAsk::Keep(KEEP_ON) if a.op == KEEP && a.status == E_IO => {",
+  "new": "            BoxAsk::Keep(KEEP_ON) if false => {",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "a_keep_the_box_could_not_store"
+ },
+ {
+  "name": "not-kept-on-forget",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "            BoxAsk::Keep(KEEP_ON) if a.op == KEEP && a.status == E_IO => {",
+  "new": "            BoxAsk::Keep(_) if a.op == KEEP && a.status == E_IO => {",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "a_keep_the_box_could_not_store"
+ },
+ {
+  "name": "keep-hint-gone",
+  "file": "userland/capsule_simplex_ui/src/model/says.rs",
+  "old": " To keep them on this computer, type /keep once you are in.\";",
+  "new": "\";",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "the_name_screen_says_how"
+ }
+]
