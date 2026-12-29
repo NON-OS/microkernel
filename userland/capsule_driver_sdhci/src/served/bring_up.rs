@@ -24,8 +24,9 @@ use crate::emmc::{self, EmmcError, Found, Opened};
 /// host at all, is the first removable slot served, card or no card. The
 /// attempt fails, and the bring-up schedule retries it, when nothing was
 /// served; everything a host took is released by then. The reason given
-/// is the first host's, the one most likely to be the disk.
-pub fn bring_up(hosts: &[Found]) -> Result<Opened, &'static str> {
+/// is that of the first host, the likeliest to be the disk, and `last`
+/// holds that same error for the status the driver leaves with.
+pub fn bring_up(hosts: &[Found], last: &mut Option<EmmcError>) -> Result<Opened, &'static str> {
     let mut first = None;
     let mut only_readers = !hosts.is_empty();
     for host in hosts.iter() {
@@ -47,5 +48,6 @@ pub fn bring_up(hosts: &[Found]) -> Result<Opened, &'static str> {
             return Ok(opened);
         }
     }
+    *last = first;
     Err(first.map_or("no host", emmc::reason))
 }

@@ -30,6 +30,9 @@ pub mod kernel_sd_host;
 pub mod kernel_wire;
 /// Who the capsule serves the medium to.
 pub use nonos_blk_wire::medium_rule;
+/// The status the capsule leaves with when its bring-up runs out.
+#[path = "../../capsule_driver_sdhci/src/exit_code.rs"]
+pub mod exit_code;
 /// The capsule's block wire, held to the kernel client's in `kernel_wire`.
 #[path = "../../capsule_driver_sdhci/src/protocol/mod.rs"]
 pub mod protocol;
@@ -53,6 +56,8 @@ mod cmd_tests;
 mod console_tests;
 #[cfg(test)]
 mod deadline_tests;
+#[cfg(test)]
+mod exit_code_tests;
 #[cfg(test)]
 mod fault_tests;
 #[cfg(test)]

@@ -72,6 +72,12 @@ fn add(c: &mut Count, f: F, held: bool) {
     }
 }
 
+/// Whether the driver of `family` left saying its controller holds nothing
+/// to serve (block_device/left_empty.rs).
+fn served_empty(family: F) -> bool {
+    family_driver(family).is_some_and(crate::hardware::block_device::left_empty)
+}
+
 fn battery(word: Option<u64>) -> Battery {
     match word {
         None => Battery::Unreported,
@@ -120,6 +126,9 @@ pub(super) fn facts(now_ms: u64) -> Facts {
                 (family, class_of(family))
             }
         };
+        // A disk controller its driver served and found empty, with nothing
+        // behind it, came up as far as it can: it is not missing.
+        let held = held || (class == Some(Class::Storage) && served_empty(family));
         let c = match class {
             Some(Class::Keyboard) => &mut f.keyboard,
             Some(Class::Pointer) => &mut f.pointer,
