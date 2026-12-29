@@ -28,6 +28,9 @@ mod file_ext;
 mod file_kind;
 #[path = "../../../capsule_file_manager/src/fm/filetype.rs"]
 mod filetype;
+/// The reply of OP_STORE_KEPT read back (`app_skeleton` `clients/vfs/kept_body.rs`).
+#[path = "../../../app_skeleton/src/clients/vfs/kept_body.rs"]
+pub mod kept_body;
 /// The pager of the Files listing (`app_skeleton` `clients/vfs/list_pages.rs`).
 #[path = "../../../app_skeleton/src/clients/vfs/list_pages.rs"]
 pub mod list_pages;

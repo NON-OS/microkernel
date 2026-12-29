@@ -44,6 +44,8 @@ pub const OP_SEARCH: u16 = 25;
 /// Close the handle the caller's last open made, if never moved; hand-synced
 /// with capsule_vfs.
 pub const OP_CLOSE_LAST: u16 = 33;
+pub const OP_STORE_KEPT: u16 = 34;
+pub const OP_STORE_FORGET: u16 = 35;
 // Marks the last OP_STORE_INSTALL chunk; hand-synced with capsule_vfs.
 pub const STORE_INSTALL_FINAL: u8 = 1 << 0;
 pub const O_CREATE: u32 = 1 << 0;
