@@ -5,7 +5,7 @@
 //! The `NONOS-TOOLS` partition and the records file built from a set of
 //! bundle files, each checked whole before it is placed.
 
-use nonos_toolchain_bundle::{lay_out, records_file, Record};
+use nonos_toolchain_bundle::{lay_out, parse_records, records_file, Record};
 
 use crate::budget::CEILING;
 use crate::error::PackError;
@@ -53,6 +53,21 @@ pub fn region_under(bundles: &[Vec<u8>], ceiling: u64) -> Result<Vec<u8>, PackEr
 pub fn records(bundles: &[Vec<u8>]) -> Result<Vec<u8>, PackError> {
     let records: Vec<Record> = with_records(bundles)?.into_iter().map(|(r, _)| r).collect();
     Ok(records_file(&records)?)
+}
+
+/// One records file of the records files `files`: what a kernel bakes when
+/// its image lays bundles recorded apart. An empty file holds no record.
+///
+/// # Errors
+///
+/// `PackError::Bundle` for a file that is not a records file, two records
+/// of one name, or more than a kernel holds records for.
+pub fn join(files: &[Vec<u8>]) -> Result<Vec<u8>, PackError> {
+    let mut all = Vec::new();
+    for file in files {
+        all.extend(parse_records(file)?);
+    }
+    Ok(records_file(&all)?)
 }
 
 fn with_records(bundles: &[Vec<u8>]) -> Result<Vec<(Record, &[u8])>, PackError> {

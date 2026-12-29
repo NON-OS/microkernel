@@ -43,5 +43,14 @@
   "test": "the_test_image_store_fits",
   "args": ["--test", "container_format"],
   "crate": "userland/nonos_disk_map"
+ },
+ {
+  "name": "joined-records-drop-a-file",
+  "file": "tools/nonos_toolchain/src/region.rs",
+  "old": "    for file in files {\n        all.extend",
+  "new": "    for file in &files[..1] {\n        all.extend",
+  "test": "records_files_made_apart",
+  "args": ["--test", "region"],
+  "crate": "tools/nonos_toolchain"
  }
 ]

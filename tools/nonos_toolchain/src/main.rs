@@ -16,15 +16,15 @@
 //! `pack` and `show` print the record the kernel bakes, the entry count,
 //! the longest path and the size, one `key value` a line, for the build to
 //! keep. `region` writes the `NONOS-TOOLS` partition; `records` writes the
-//! records file the kernel is built with. `budget` prints the bytes a
-//! bundle may take; `stick` lays the partition onto a stick image whose
+//! records file the kernel is built with, and `join` one of several.
+//! `budget` prints the bytes a bundle may take; `stick` lays the partition onto a stick image whose
 //! kernel bakes RECORDS and prints its first and last sector.
 
 use std::path::Path;
 use std::process::ExitCode;
 
 use nonos_toolchain::{
-    budget, check_line, hex, pack, read, records, region, stick, PackError, Packed, Part,
+    budget, check_line, hex, join, pack, read, records, region, stick, PackError, Packed, Part,
 };
 use nonos_toolchain_bundle::{Index, Record};
 
@@ -37,12 +37,16 @@ fn main() -> ExitCode {
         ["records", out, bundles @ ..] if !bundles.is_empty() => {
             from_bundles(out, bundles, records)
         }
+        ["join", out, files @ ..] if !files.is_empty() => from_bundles(out, files, join),
         ["budget", name] => budget_of(name),
         ["check", image, baked] => check_line(image, baked),
         ["stick", image, baked, bundles @ ..] if !bundles.is_empty() => {
             stick_image(image, baked, bundles)
         }
-        _ => Err("usage: nonos_toolchain pack|show|region|records|budget|stick|check".to_owned()),
+        _ => {
+            Err("usage: nonos_toolchain pack|show|region|records|join|budget|stick|check"
+                .to_owned())
+        }
     };
     match run {
         Ok(()) => ExitCode::SUCCESS,

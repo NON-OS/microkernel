@@ -138,7 +138,9 @@ let
   # (tools/nonos_dev_image_tests/test_region_sources.py). The kernel bakes
   # their records, taken through NONOS_TOOLCHAIN_RECORDS, which a release
   # kernel refuses (build_baked_trust_rule.rs), so a release lays none and
-  # bakes the tree's records.bin. The seal packs the same files and lays them only when their
+  # bakes the tree's records.bin alone. The records of the tree, which the
+  # toolchains given with --toolchain have, are joined to them, so one image
+  # lays both. The seal packs the same files and lays them only when their
   # records are the ones baked here (tools/nonos_seal/test_region.py).
   regionEntries = cfg: lib.optionals (!cfg.release)
     (builtins.filter (x: lib.hasPrefix "/toolchains/" x.path) (lib.concatMap (g: storeJson.${g}) (groupsOf cfg)));
@@ -160,7 +162,8 @@ let
       cp ${b.from} tree/${b.name}/${b.file}
       $tc pack ${b.name} tree/${b.name} bundles/${b.name}.tc "$($tc budget ${b.name})"
     '') (regionSources cfg)}
-    $tc records $out/records.bin bundles/*.tc
+    $tc records region.bin bundles/*.tc
+    $tc join $out/records.bin region.bin ${src.root + "/nonos-data/toolchains/records.bin"}
   '';
 
   # A configuration with `capsuleBlobs = true` (default.nix *-blobs

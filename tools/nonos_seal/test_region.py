@@ -26,8 +26,8 @@ kernel, which reads every 64 KiB chunk of a bundle against the root it
 bakes, so a changed disk is refused at the read and never run.
 
 The kernel takes those roots from the records tools/nix/image.nix makes of
-the same upstream files, through NONOS_TOOLCHAIN_RECORDS, which a release
-kernel refuses; it leaves them in its output as toolchain-records.bin. The
+the same upstream files, joined to those of the toolchains the image is
+given, through NONOS_TOOLCHAIN_RECORDS, which a release kernel refuses; it leaves them in its output as toolchain-records.bin. The
 seal lays a region only when its bundles have exactly those records, then
 reads the region back from the image, chunk by chunk, against them."""
 
@@ -97,11 +97,3 @@ def records(kernel_out):
     if not os.path.isfile(path):
         sys.exit(f"  the kernel output {kernel_out} names no {KERNEL_RECORDS}, so no region can be held to it")
     return path
-
-
-def refuse_both(bundles, given):
-    """A development image ships either the packs of its test runners or
-    toolchains named with --toolchain: the kernel bakes one records file."""
-    if bundles and given:
-        sys.exit("  this image lays the packs of its test runners in NONOS-TOOLS, and its kernel bakes only "
-                 "their records; build the toolchains of --toolchain into another image")
