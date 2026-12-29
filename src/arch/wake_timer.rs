@@ -20,6 +20,8 @@
 //! keep a periodic tick: every firing is that of the scheduler, a CPU about to
 //! idle has its tick coming, and a sleeper wakes at the next tick.
 
+#[cfg(all(target_arch = "x86_64", feature = "nonos-dev-attest"))]
+pub use super::x86_64::interrupt::apic::preemption::wake_timer::armed_ns;
 #[cfg(target_arch = "x86_64")]
 pub use super::x86_64::interrupt::apic::preemption::wake_timer::{backstop, fired, sleeper};
 
@@ -36,3 +38,9 @@ pub fn backstop() {}
 /// Nothing sooner to arm: the sleeper wakes at the next periodic tick.
 #[cfg(not(target_arch = "x86_64"))]
 pub fn sleeper(_wake_ms: u64) {}
+
+/// No time to be late against: a periodic timer is not armed for one.
+#[cfg(all(not(target_arch = "x86_64"), feature = "nonos-dev-attest"))]
+pub fn armed_ns() -> u64 {
+    u64::MAX
+}

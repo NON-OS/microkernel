@@ -171,6 +171,7 @@ mod inbox_split;
 #[cfg(test)]
 mod iommu_docs_tests;
 mod iommu_release_time;
+mod irq_held_off;
 mod mmap_masked;
 mod process_stuck;
 #[cfg(test)]

@@ -104,6 +104,9 @@ pub(crate) unsafe extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *m
         send_eoi();
     }
     crate::process::accounting::set_tick_origin(from_user);
+    // Before the firing arms the timer again: how late it came (held_off.rs).
+    #[cfg(feature = "nonos-dev-attest")]
+    crate::interrupts::timer::held_off::look(from_user, frame.rip);
     timer::on_timer_fire();
     /*
      * Back here means this frame, not the snapshot, is what resumes: either
