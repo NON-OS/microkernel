@@ -18,7 +18,7 @@
 //! sweep of dead processes.
 
 use crate::focus::model::FocusedRef;
-use crate::focus::notice::focus_notice;
+use crate::focus::notice::{focus_notice, keys_line};
 
 const RUN: &str = include_str!("../../capsule_wm/src/server/runner/run.rs");
 
@@ -46,4 +46,13 @@ fn the_loop_tells_after_every_request_and_sweep() {
         assert!(at - was < 80, "{step}: read just before");
         assert!(after.trim_start().starts_with("tell_if_moved(&mut ctx, was);"), "{step}");
     }
+}
+
+#[test]
+fn each_move_says_which_window_takes_the_keys() {
+    assert_eq!(keys_line((41, 9)), "[WM] keys to pid 41 window 9\n");
+    assert_eq!(keys_line((0, 0)), "[WM] keys to no window\n");
+    let notify = include_str!("../../capsule_wm/src/server/focus_notify.rs");
+    let said = notify.find("keys_line((pid, window_id))").expect("said on each move");
+    assert!(said < notify.find("broadcast(").expect("the broadcast"), "before the apps hear of it");
 }
