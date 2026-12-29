@@ -19,6 +19,9 @@
 mod deferred;
 mod now;
 mod retry;
+mod slot_sync;
+mod slots;
 
 pub use deferred::{deferred_pending, drain_deferred};
+pub(super) use now::try_wake_due;
 pub use now::try_wake_process;

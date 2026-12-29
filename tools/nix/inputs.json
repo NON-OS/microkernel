@@ -19590,6 +19590,17 @@
   "md": [],
   "signed": []
  },
+ "userland/wake_slot_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/process/scheduler/dispatch/sweep_step.rs",
+   "src/process/scheduler/dispatch/try_wake/slots.rs",
+   "userland/wake_slot_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/wallet_proofs": {
   "exclude": [
    "userland/market_proto/fuzz",

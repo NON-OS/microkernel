@@ -1,0 +1,18 @@
+[
+ {
+  "name": "drain-puts-back-in-its-own-slot",
+  "file": "src/process/scheduler/dispatch/try_wake/slots.rs",
+  "old": "            all &= keep(slots, pid);",
+  "new": "            all &= slot.compare_exchange(0, pid, Ordering::AcqRel, Ordering::Acquire).is_ok();",
+  "crate": "userland/wake_slot_proofs",
+  "test": "model_tests"
+ },
+ {
+  "name": "sweep-drops-deadline-of-unmade-wake",
+  "file": "src/process/scheduler/dispatch/sweep_step.rs",
+  "old": "    if !woke {\n        keep(pid, at);\n    }\n",
+  "new": "    let _ = (keep, at);\n",
+  "crate": "userland/wake_slot_proofs",
+  "test": "model_tests"
+ }
+]

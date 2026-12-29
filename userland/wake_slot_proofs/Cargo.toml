@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the kept wakes and the tick sweep of the scheduler. Their
+# sources are included via #[path] over loom's atomics and locks, and loom
+# runs every interleaving of the tick sweep, the drains of kept wakes and
+# the keepers on other CPUs that the memory model allows.
+[package]
+name = "wake_slot_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+loom = "0.7"
+
+# loom explores every interleaving; unoptimised, that takes minutes.
+[profile.dev]
+opt-level = 3

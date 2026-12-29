@@ -17,7 +17,7 @@
 //! The tick's sweep of sleepers whose deadline has passed.
 
 use super::sleep_table::SLEEPING_PROCESSES;
-use super::try_wake::try_wake_process;
+use super::try_wake::try_wake_due;
 use crate::interrupts::disable_interrupts_guard;
 
 pub fn check_sleeping_processes() {
@@ -36,18 +36,21 @@ pub fn check_sleeping_processes() {
     }
     for &(pid, wt) in &pids_to_wake[..count] {
         /*
-         * The deadline has passed, so the entry is spent regardless of
-         * whether the wake transitions the process (it may already be
-         * Running via an early-return path); leaving a stale entry behind
-         * would make this sweep re-chew it every tick until the 64-slot
-         * budget is exhausted.
+         * The deadline has passed, so the entry is spent once the wake is
+         * made (it may already be Running via an early-return path, which
+         * counts as made); leaving a stale entry behind would make this
+         * sweep re-chew it every tick until the 64-slot budget is
+         * exhausted. A state busy under the code this tick interrupted, or
+         * on another CPU, keeps it for the next tick (sweep_step.rs).
          */
-        SLEEPING_PROCESSES.write().remove(&pid);
-        /* State busy under the code this tick interrupted: retry next tick. */
-        if try_wake_process(pid) {
-            super::wait_reading::woken(pid);
-        } else {
+        let take = |pid| {
+            SLEEPING_PROCESSES.write().remove(&pid);
+        };
+        let keep = |pid, wt| {
             SLEEPING_PROCESSES.write().entry(pid).or_insert(wt);
+        };
+        if super::sweep_step::due((pid, wt), take, try_wake_due, keep) {
+            super::wait_reading::woken(pid);
         }
     }
 }
