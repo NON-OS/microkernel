@@ -25,10 +25,10 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
-logged:[TOOLS] tools list at LBA:60
 type:cpython -c "import os; p = '/docs/kept-check'; print('[KEPT-FILE]', open(p).read().strip() if os.path.exists(p) else 'absent'); t = '/toolchains'; print('[KEPT-TOOLS]', len(os.listdir(t)) if os.path.isdir(t) else 'absent')"
 key:ret
 until:[KEPT-TOOLS]:120
+logged:[TOOLS] tools list at LBA:60
 type:run settings
 key:ret
 until:Settings: first frame at:60

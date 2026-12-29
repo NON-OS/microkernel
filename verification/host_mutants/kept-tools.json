@@ -1,0 +1,16 @@
+[
+ {
+  "name": "kept-second-waits-before-reading",
+  "file": "tools/nonos_test_image/kept/second.steps",
+  "old": "until:[KEPT-TOOLS]:120\nlogged:[TOOLS] tools list at LBA:60\n",
+  "new": "logged:[TOOLS] tools list at LBA:60\nuntil:[KEPT-TOOLS]:120\n",
+  "cmd": ["sh", "-c", "cd tools && python3 -m unittest -q nonos_test_image.test_kept_install"]
+ },
+ {
+  "name": "kept-first-reads-nothing",
+  "file": "tools/nonos_test_image/kept/first.steps",
+  "old": "type:cpython -c \"import os; t = '/toolchains'; print('[KEPT-TOOLS]', len(os.listdir(t)) if os.path.isdir(t) else 'absent')\"\n",
+  "new": "",
+  "cmd": ["sh", "-c", "cd tools && python3 -m unittest -q nonos_test_image.test_kept_install"]
+ }
+]
