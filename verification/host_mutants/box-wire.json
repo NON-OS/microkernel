@@ -1,0 +1,98 @@
+[
+  {
+    "name": "box-name-leading-dot",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "        && name[0] != b'.'\n",
+    "new": "",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-name-slash",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "b == b'/' || b < 0x20",
+    "new": "b < 0x20",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-name-any-length",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "        && name.len() <= NAME_MAX\n",
+    "new": "",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-name-del",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": " || b == 0x7f)",
+    "new": ")",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-put-past-total",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "    (end <= total).then_some(",
+    "new": "    (end <= total + 1).then_some(",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-get-uncapped",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "max.min(GET_MAX)",
+    "new": "max",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-get-trailing",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "    rest.is_empty().then_some((offset, max.min(GET_MAX), name))\n",
+    "new": "    Some((offset, max.min(GET_MAX), name))\n",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-keep-any",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "        [what] if *what <= KEEP_FORGET => Some(*what),\n",
+    "new": "        [what] => Some(*what),\n",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-decode-reserved",
+    "file": "userland/nonos_serve_wire/src/boxed/frame.rs",
+    "old": "    if head[6..8] != [0, 0] || len > BOX_MAX_BODY",
+    "new": "    if len > BOX_MAX_BODY",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-decode-any-op",
+    "file": "userland/nonos_serve_wire/src/boxed/frame.rs",
+    "old": "    if !(FILE_PUT..=KEEP).contains(&head[4]) {\n        return Err(BoxRefused::Op);\n    }\n",
+    "new": "",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-decode-long-body",
+    "file": "userland/nonos_serve_wire/src/boxed/frame.rs",
+    "old": "|| body.len() != len {",
+    "new": "|| body.len() < len {",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  },
+  {
+    "name": "box-last-off-by-one",
+    "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+    "old": "checked_add(self.chunk.len() as u64) == Some(self.total)",
+    "new": "checked_add(self.chunk.len() as u64 + 1) == Some(self.total)",
+    "crate": "userland/nonos_serve_wire",
+    "test": "boxed"
+  }
+]
