@@ -20,6 +20,7 @@
 extern crate alloc;
 
 mod emmc;
+mod exit_code;
 mod protocol;
 mod served;
 mod server;
@@ -37,8 +38,8 @@ const DRIVER: &[u8] = b"driver.sdhci";
 /// Without an SDHCI host the eMMC could be on, the driver says so and leaves
 /// (`EXIT_ABSENT`) before claiming anything. With one, the bring-up
 /// (`served::bring_up`, each host in discovery order) is retried on the
-/// shared bounded schedule while no card comes up, and running out is
-/// `EXIT_GAVE_UP`.
+/// shared bounded schedule while no card comes up; running out with no card
+/// behind the embedded host is `EXIT_EMPTY`, any other way `EXIT_GAVE_UP`.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
@@ -47,9 +48,11 @@ pub unsafe extern "C" fn _start() -> ! {
 
     let hosts = emmc::discover();
     let present = (!hosts.is_empty()).then_some(hosts);
-    let mut opened = match start_driver(DRIVER, present, |h: &Vec<_>| served::bring_up(h)) {
+    let mut last = None;
+    let started = start_driver(DRIVER, present, |h: &Vec<_>| served::bring_up(h, &mut last));
+    let mut opened = match started {
         Ok(opened) => opened,
-        Err(code) => mk_exit(code),
+        Err(code) => mk_exit(exit_code::exit_code(code, last)),
     };
 
     server::run(&mut opened);

@@ -116,6 +116,13 @@ mod wait_since_tests;
 mod probe_rule;
 #[cfg(test)]
 mod probe_tests;
+// Which disk group a program of the inventory stands for, and the census
+// counting a controller its driver found empty.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/program_rule.rs"]
+mod program_rule;
+#[cfg(test)]
+mod served_empty_tests;
 #[cfg(test)]
 mod verdict_tests;
 #[cfg(test)]
