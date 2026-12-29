@@ -21,7 +21,8 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::layout;
 use super::bubble_draw::draw;
-use super::metrics::{BODY_PX, COMPOSE_H, GAP, HEADER_H, PAD, SMALL_LINE, SMALL_PX};
+use super::fit::wrap;
+use super::metrics::{BODY_PX, COMPOSE_H, GAP, HEADER_H, LINE, PAD, SMALL_LINE, SMALL_PX};
 use super::paint_field::{field, Field};
 use super::paint_header::header;
 use super::view::{Span, View};
@@ -35,8 +36,12 @@ const HINT_TIMED: &str = "message, which disappears after it is read";
 fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
     let m = v.m;
     let Some(chat) = v.model.current() else {
-        let at = ((s.x + m.px(PAD)) as i32, (top + m.px(PAD)) as i32);
-        fb.text_ttf(at.0, at.1, "choose a chat", v.c.muted, BODY_PX);
+        let (x, max) = (s.x + m.px(PAD), s.w.saturating_sub(2 * m.px(PAD)).min(m.px(560)));
+        let words = crate::model::says::nothing_open(v.model);
+        for (n, line) in wrap(words, BODY_PX, max).iter().enumerate() {
+            let y = top + m.px(PAD) + n as u32 * m.px(LINE);
+            fb.text_ttf(x as i32, y as i32, line, v.c.muted, BODY_PX);
+        }
         return;
     };
     let line = m.px(SMALL_LINE);
