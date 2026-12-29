@@ -505,7 +505,8 @@ class Table(unittest.TestCase):
                  f"MAKE={stand_in}", env={"NONOS_IMAGES": d})
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(r.stdout.startswith("The image of your own:\n  image     target/esp, "), r.stdout)
-        self.assertIn(f"  for       the choice in {config}", r.stdout)
+        # The table breaks its line before a long path, as a build folder has.
+        self.assertIn(f" for the choice in {config} in ", " ".join(r.stdout.split()))
         self.assertTrue(r.stdout.endswith("Next: make run\n"), r.stdout)
         self.assertTrue(os.path.isfile(os.path.join(d, "target/esp.facts.txt")))
 
