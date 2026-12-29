@@ -16,14 +16,17 @@
 
 //! The table off a disk: the protective MBR at LBA 0, the primary header
 //! at LBA 1, the backup at the last LBA, then the array of the header
-//! believed, read in requests no larger than every driver takes. Nothing
-//! here writes the disk.
+//! believed, read in requests no larger than every driver takes. A GPT
+//! shown with no table to believe in sectors is read again as laid in
+//! blocks of 1, 2 or 4 KiB, as firmware boots a stick of such blocks
+//! (blocks.rs). Nothing here writes the disk.
 
 use alloc::vec::Vec;
 
+use super::blocks::{array_at, in_sectors, PER_BLOCK};
 use super::boot::{names, Booted};
 use super::choose::{choose, Table};
-use super::header::Header;
+use super::header::{Header, SIGNATURE};
 use crate::hardware::block_device::backend::Backend;
 use crate::hardware::block_device::found::Found;
 use crate::hardware::block_device::read::read_on;
@@ -42,14 +45,15 @@ pub(crate) fn table(
     sectors: u64,
     boot: Option<&Booted>,
 ) -> Result<(Table, bool), BlockDeviceError> {
-    let (mut lba0, mut lba1, mut last) = ([0u8; 512], [0u8; 512], [0u8; 512]);
+    let mut lba0 = [0u8; 512];
     read_on(b, 0, &mut lba0)?;
-    read_on(b, 1, &mut lba1)?;
-    if let Err(e) = read_on(b, sectors - 1, &mut last) {
-        if matches!(Found::of(e), Found::Refused(_)) {
-            return Err(e);
+    let lba1 = sector(b, 1, false)?;
+    let last = sector(b, sectors - 1, true)?;
+    // No header in sectors: the table may be laid in blocks (blocks.rs).
+    if lba1[..8] != SIGNATURE[..] && last[..8] != SIGNATURE[..] {
+        if let Some(found) = laid_in_blocks(b, sectors, &lba0, boot)? {
+            return Ok(found);
         }
-        last = [0u8; 512];
     }
     // The array choose reads last is the one it believes: the primary when
     // its entries hold, else the backup (choose.rs).
@@ -72,4 +76,80 @@ fn array(b: Backend, h: &Header) -> Result<Vec<u8>, BlockDeviceError> {
         read_on(b, h.entries_lba + (i * CHUNK / 512) as u64, chunk)?;
     }
     Ok(array)
+}
+
+/// Sector `lba`; a last sector the disk cannot serve is read as zeros, a
+/// disk without a backup, not a disk without a table.
+fn sector(b: Backend, lba: u64, last: bool) -> Result<[u8; 512], BlockDeviceError> {
+    let mut s = [0u8; 512];
+    if let Err(e) = read_on(b, lba, &mut s) {
+        if !last || matches!(Found::of(e), Found::Refused(_)) {
+            return Err(e);
+        }
+        s = [0u8; 512];
+    }
+    Ok(s)
+}
+
+/// The table of a disk of `sectors` laid in blocks of 4, 2 or 1 KiB, the
+/// first size either of whose headers holds, told in sectors (blocks.rs).
+fn laid_in_blocks(
+    b: Backend,
+    sectors: u64,
+    lba0: &[u8; 512],
+    boot: Option<&Booted>,
+) -> Result<Option<(Table, bool)>, BlockDeviceError> {
+    for per in PER_BLOCK {
+        if sectors % per == 0 && sectors / per > 2 {
+            if let Some(found) = in_blocks(b, sectors, per, lba0, boot)? {
+                return Ok(Some(found));
+            }
+        }
+    }
+    Ok(None)
+}
+
+/// The table of a disk of `sectors` laid in blocks of `per` sectors, told in
+/// sectors (blocks.rs), when either of its headers holds in those blocks.
+fn in_blocks(
+    b: Backend,
+    sectors: u64,
+    per: u64,
+    lba0: &[u8; 512],
+    boot: Option<&Booted>,
+) -> Result<Option<(Table, bool)>, BlockDeviceError> {
+    let blocks = sectors / per;
+    let first = held(b, &sector(b, per, false)?, per, 1)?;
+    let last = held(b, &sector(b, (blocks - 1) * per, true)?, per, blocks - 1)?;
+    if first.is_none() && last.is_none() {
+        return Ok(None);
+    }
+    let none = || ([0u8; 512], Vec::new());
+    let ((p, pa), (k, ka)) = (first.unwrap_or_else(none), last.unwrap_or_else(none));
+    let primary_array = u64::from_le_bytes(p[72..80].try_into().unwrap_or([0; 8]));
+    let mut named = false;
+    let table = choose((lba0, &p, &k), sectors, |h| {
+        let a = if h.entries_lba == primary_array { pa.clone() } else { ka.clone() };
+        named = boot.is_some_and(|boot| names(&a, h.entries, h.entry_size, boot));
+        Ok::<_, BlockDeviceError>(a)
+    })?;
+    Ok(matches!(table, Table::Named(..)).then_some((table, named)))
+}
+
+/// Header `h` read at block `own` of a table in blocks of `per` sectors and
+/// its array, told in sectors; None when it does not hold in those blocks.
+fn held(
+    b: Backend,
+    h: &[u8; 512],
+    per: u64,
+    own: u64,
+) -> Result<Option<([u8; 512], Vec<u8>)>, BlockDeviceError> {
+    let Some((at, bytes)) = array_at(h, per, own) else { return Ok(None) };
+    let mut raw = Vec::new();
+    raw.try_reserve_exact(bytes.div_ceil(512) * 512).map_err(|_| BlockDeviceError::NotReady)?;
+    raw.resize(bytes.div_ceil(512) * 512, 0u8);
+    for (i, chunk) in raw.chunks_mut(CHUNK).enumerate() {
+        read_on(b, at + (i * CHUNK / 512) as u64, chunk)?;
+    }
+    Ok(in_sectors(h, &raw[..bytes], per))
 }

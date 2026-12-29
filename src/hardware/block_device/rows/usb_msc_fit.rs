@@ -16,8 +16,8 @@
 
 //! Whether a USB stick can be addressed in 512-byte sectors.
 
-/// Its driver serves the stick's own blocks unmapped, so a stick whose
-/// blocks are not 512 bytes is passed over by name rather than misaddressed.
+/// Its driver serves blocks of 1, 2 or 4 KiB as 512-byte sectors and tells
+/// any other length as it is, so such a stick is passed over by name.
 pub(super) fn sectors_fit() -> bool {
     match crate::hardware::usb_msc_capsule::geometry() {
         Ok((_, block_len)) if block_len != 512 => {

@@ -15050,6 +15050,7 @@
   "include": [
    ".cargo",
    "src/hardware/block_device/gpt/array.rs",
+   "src/hardware/block_device/gpt/blocks.rs",
    "src/hardware/block_device/gpt/bytes.rs",
    "src/hardware/block_device/gpt/choose.rs",
    "src/hardware/block_device/gpt/crc32.rs",
