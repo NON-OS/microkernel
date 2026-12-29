@@ -88,3 +88,62 @@ fn a_stream_of_words_that_changes_hands_starts_on_a_line_of_its_own() {
         "coder 1 writes:\ndef a():\ncoder 2 writes:\ndef b\ntester 2: runs test_b.py in the box\nrun: shipped b.py\n    x = 1\ntester: out\n    (nothing)\n"
     );
 }
+
+/// engine.tide as the agent sees it on a machine: each tier refused, held
+/// or streamed, and what was opened and closed.
+struct Machine {
+    says: Vec<(&'static str, Result<bool, &'static str>)>,
+    opened: Vec<&'static str>,
+    closed: Vec<&'static str>,
+}
+
+impl nonos_agent::models::Opener for Machine {
+    fn open(&mut self, tier: &'static str) -> Result<bool, &'static str> {
+        self.opened.push(tier);
+        self.says.iter().find(|s| s.0 == tier).map(|s| s.1).unwrap_or(Err("the coder model is not on this machine"))
+    }
+    fn close(&mut self, tier: &'static str) {
+        self.closed.push(tier);
+    }
+}
+
+fn machine(says: &[(&'static str, Result<bool, &'static str>)]) -> Machine {
+    Machine { says: says.to_vec(), opened: vec![], closed: vec![] }
+}
+
+#[test]
+fn the_largest_coder_held_in_memory_is_chosen_and_the_streamed_ones_closed() {
+    use nonos_agent::models::choose;
+    // A 4 GB machine: the larger tiers open, but only streamed.
+    let mut m = machine(&[("coder-32b", Ok(true)), ("coder-14b", Ok(true)), ("coder-7b", Ok(true)), ("coder-1.5b", Ok(false))]);
+    let mut said = vec![];
+    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-1.5b", false)));
+    let mut closed = m.closed.clone();
+    closed.sort_unstable();
+    assert_eq!(closed, vec!["coder-14b", "coder-32b", "coder-7b"], "nothing opened is left open");
+    assert!(said[0].starts_with("coder-32b: streamed from the drive"));
+    assert_eq!(said.last().unwrap(), "coder-1.5b: held in memory");
+    // An 8 GB machine: coder-7b is held.
+    let mut m = machine(&[("coder-32b", Err("engine.tide has no memory for the coder model")), ("coder-7b", Ok(false)), ("coder-1.5b", Ok(false))]);
+    let mut said = vec![];
+    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-7b", false)));
+    assert_eq!(m.opened, vec!["coder-32b", "coder-14b", "coder-7b"], "no smaller one is opened");
+    assert!(m.closed.is_empty());
+    assert_eq!(said[0], "coder-32b: engine.tide has no memory for the coder model");
+}
+
+#[test]
+fn a_streamed_model_is_used_when_none_is_held_or_when_it_is_the_one_asked_for() {
+    use nonos_agent::models::choose;
+    let mut m = machine(&[("coder-32b", Ok(true)), ("coder-7b", Ok(true))]);
+    let mut said = vec![];
+    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), Some(("coder-32b", true)));
+    assert_eq!(m.closed, vec!["coder-7b"]);
+    assert!(said.last().unwrap().contains("the streamed one is used"));
+    let mut m = machine(&[("coder-32b", Ok(true))]);
+    assert_eq!(choose(&["coder-32b"], &mut m, &mut |_| {}), Some(("coder-32b", true)));
+    let mut m = machine(&[]);
+    let mut said = vec![];
+    assert_eq!(choose(&TIERS, &mut m, &mut |s| said.push(s)), None);
+    assert_eq!(said.len(), 4, "each tier is said with why");
+}
