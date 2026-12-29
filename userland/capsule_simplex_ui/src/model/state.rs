@@ -52,6 +52,8 @@ pub struct Model {
     pub confirm: Option<super::delete::Confirm>,
     /// The person asked for the address and the core has not said it yet.
     pub address_asked: bool,
+    /// The person's own server while the core tests or sets it (servers.rs).
+    pub server: Option<super::servers::Server>,
     /// Contact requests not yet accepted, by id and name.
     pub requests: Vec<(i64, String)>,
     /// One line for the last thing the core said that is not a chat item.
@@ -75,6 +77,7 @@ impl Model {
             address: None,
             panel: None,
             address_asked: false,
+            server: None,
             route_down: false,
             home: String::new(),
             picked: None,

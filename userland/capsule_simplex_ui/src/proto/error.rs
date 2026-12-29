@@ -39,7 +39,7 @@ pub fn error(v: &Value) -> String {
 }
 
 /// An agent error's kind, and the type of its fault when it names one.
-fn agent(a: &Value) -> Option<String> {
+pub(super) fn agent(a: &Value) -> Option<String> {
     let kind = a.get("type").str()?;
     let fault = AGENT_FAULTS.iter().find_map(|m| a.at(&[m, "type"]).str());
     Some(match fault {

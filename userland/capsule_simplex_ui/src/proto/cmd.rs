@@ -85,6 +85,10 @@ pub enum Cmd {
     Connect(String),
     /// `/_connect 1`: make a one-time invitation link.
     Invite,
+    /// `/smp test <server>`: the core tries the server before it is used.
+    TestServer(String),
+    /// `/smp <server>`: the person's own SMP server, once it passed.
+    SetServer(String),
     /// `/_show_address 1`: our address, if one was made.
     ShowAddress,
     /// `/_address 1`: make our address.
@@ -114,6 +118,8 @@ impl Cmd {
             Cmd::Read(c) => format!("/_read chat {}", c.text()),
             Cmd::Connect(link) => format!("/_connect {USER_ID} {link}"),
             Cmd::Invite => format!("/_connect {USER_ID}"),
+            Cmd::TestServer(s) => format!("/smp test {s}"),
+            Cmd::SetServer(s) => format!("/smp {s}"),
             Cmd::ShowAddress => format!("/_show_address {USER_ID}"),
             Cmd::MakeAddress => format!("/_address {USER_ID}"),
             Cmd::Accept(id) => format!("/_accept {id}"),

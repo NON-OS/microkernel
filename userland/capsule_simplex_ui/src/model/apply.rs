@@ -89,6 +89,9 @@ impl Model {
             Resp::LeftBy { name, .. } => {
                 self.notice = format!("{name} deleted the contact; the chat stays here");
             }
+            Resp::ServerTest { passed, why } => self.server_tested(passed, &why),
+            Resp::Ok if self.server_set() => {}
+            Resp::Error(e) if self.server_refused(&e) => {}
             Resp::Connecting => {
                 self.routed();
                 self.notice = String::from(CONNECTING);

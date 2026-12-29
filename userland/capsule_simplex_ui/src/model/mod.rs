@@ -39,6 +39,7 @@ pub mod read;
 pub mod route;
 pub mod says;
 pub mod screen;
+pub mod servers;
 pub mod start;
 pub mod start_again;
 pub mod start_lost;

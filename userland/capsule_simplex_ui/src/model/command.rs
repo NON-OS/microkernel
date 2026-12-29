@@ -28,6 +28,7 @@ pub fn command(line: &str) -> Option<Cmd> {
         "/connect" if !rest.is_empty() => Some(Cmd::Connect(String::from(rest))),
         "/invite" => Some(Cmd::Invite),
         "/address" => Some(Cmd::MakeAddress),
+        "/server" => Some(Cmd::TestServer(String::from(rest))),
         _ => None,
     }
 }
