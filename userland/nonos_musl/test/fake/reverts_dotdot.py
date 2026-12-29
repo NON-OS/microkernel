@@ -19,4 +19,8 @@ DOTDOT_REVERTS = {
     "dotdot-not-dir": ("dotdot_looked_up", "sys_tests", [
         (DOTDOT, "S_ISDIR(k.st_mode) ? 0 : -ENOTDIR", "0"),
     ]),
+    # getcwd gave the name of a working directory removed under it.
+    "cwd-removed": ("cwd_removed", "sys_tests", [
+        (FD, "\t\tif (rc == -ENOENT || (!rc && !S_ISDIR(k.st_mode))) return -ENOENT;\n", ""),
+    ]),
 } | LIST_REVERTS
