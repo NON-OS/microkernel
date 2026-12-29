@@ -65,6 +65,8 @@ mod router_pid_tests;
 mod router_policy_turn_tests;
 #[path = "router_sleep_key_tests.rs"]
 mod router_sleep_key_tests;
+#[path = "router_snap_tests.rs"]
+mod router_snap_tests;
 #[path = "router_trusted_tests.rs"]
 pub(crate) mod router_trusted_tests;
 #[path = "secure_chord_tests.rs"]

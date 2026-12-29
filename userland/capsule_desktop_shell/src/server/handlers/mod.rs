@@ -64,6 +64,7 @@ pub mod run_linux;
 #[cfg(feature = "scene-direct")]
 pub mod scene;
 pub mod settings_relay;
+pub mod snap_key;
 pub mod spotlight_open;
 pub mod spotlight_toggle;
 pub mod switch_key;

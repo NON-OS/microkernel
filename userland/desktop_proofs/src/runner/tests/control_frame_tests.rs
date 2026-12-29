@@ -95,3 +95,11 @@ fn the_shell_snaps_in_the_12_byte_form_with_a_known_side() {
     assert_eq!(decide(&frame(3, &[1, 2]), || true), Ask::NotControl);
     assert_eq!(decide(&frame(2, &[1]), || true), Ask::Dropped, "a place is never 12 bytes");
 }
+
+#[test]
+fn the_snap_frame_of_the_shell_reads_back() {
+    use crate::shell_snap_frame::snap_frame;
+    for side in 1..=4 {
+        assert_eq!(decide(&snap_frame(side), || true), Ask::SnapSelf(side));
+    }
+}

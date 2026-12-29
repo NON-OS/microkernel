@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The chords the input router hands the shell over whatever window has
-//! focus: Ctrl+Alt+Esc, Ctrl+Alt+T, Alt+Tab, Super+L and Super+Space (the
-//! Launchpad, or with no dock the menu bar opened to the keyboard).
+//! focus: Ctrl+Alt+Esc, Ctrl+Alt+T, Alt+Tab, Super+L, Super+Space (the
+//! Launchpad, or with no dock the menu bar opened to the keyboard) and Super
+//! with an arrow (the focused window on a half, full screen, or back).
 
 use crate::server::handlers::escape_chord as escape;
 use crate::server::handlers::switch_key;
@@ -57,6 +58,12 @@ pub(super) fn chord(ctx: &mut Context, kind: u16, code: u32, flags: u16) -> bool
     }
     if escape::is_trace_chord(kind, code, flags) {
         crate::server::handlers::frame_trace::toggle(ctx);
+        return true;
+    }
+    if let Some(side) = escape::snap_side(kind, code, flags) {
+        if !held {
+            crate::server::handlers::snap_key::snap(ctx, side);
+        }
         return true;
     }
     if escape::is_switch_chord(kind, code, flags) {

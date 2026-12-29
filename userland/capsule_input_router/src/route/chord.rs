@@ -31,7 +31,8 @@
 //! Alt+Tab moves focus to the next window (Shift+Alt+Tab, the one before),
 //! the switcher the shell draws. Like Ctrl+Alt+T it goes over focus only.
 //! So do Super+L, which locks the screen, and Super+Space, which opens the
-//! Launchpad or puts it away.
+//! Launchpad or puts it away, and Super with an arrow, which puts the focused
+//! window on the left or right half of the screen, full screen, or back.
 
 /// nonos_libc INPUT_KIND_KEY_DOWN.
 const KEY_DOWN: u16 = 0;
@@ -105,4 +106,27 @@ const KEY_TAB: u32 = 0x09;
 /// Alt and without Ctrl, so Ctrl+Tab and Ctrl+Alt+Tab stay those of the window.
 pub fn is_switch_chord(kind: u16, code: u32, flags: u16) -> bool {
     kind == KEY_DOWN && code == KEY_TAB && flags & MOD_ALT != 0 && flags & MOD_CTRL == 0
+}
+
+/// The arrow keys (app_skeleton input/keys.rs KEY_UP to KEY_RIGHT).
+const ARROW_UP: u32 = 0x1201;
+const ARROW_DOWN: u32 = 0x1202;
+const ARROW_LEFT: u32 = 0x1203;
+const ARROW_RIGHT: u32 = 0x1204;
+
+/// Super and an arrow, Super alone of the modifiers as for Super+L: the side
+/// word the shell passes on to the focused window (app_skeleton runner
+/// snap_rule.rs), 1 left, 2 right, 3 up (full screen), 4 down (back).
+pub fn snap_side(kind: u16, code: u32, flags: u16) -> Option<u32> {
+    let others = MOD_CTRL | MOD_ALT | MOD_SHIFT;
+    if kind != KEY_DOWN || flags & MOD_META == 0 || flags & others != 0 {
+        return None;
+    }
+    match code {
+        ARROW_LEFT => Some(1),
+        ARROW_RIGHT => Some(2),
+        ARROW_UP => Some(3),
+        ARROW_DOWN => Some(4),
+        _ => None,
+    }
 }

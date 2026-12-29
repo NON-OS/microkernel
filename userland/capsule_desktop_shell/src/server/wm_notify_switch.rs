@@ -24,8 +24,12 @@ use crate::state::wm_notice::WmEvent;
 use crate::state::Context;
 
 pub(super) fn note(ctx: &mut Context, owner_pid: u32, window_id: u32, event: WmEvent) {
-    // Pid 0 is the window manager saying no window has focus.
+    // Pid 0 is the window manager saying no window has focus; with the
+    // shell's own, no app window has it, and Super with an arrow moves none.
     if owner_pid == 0 || owner_pid == mk_getpid() {
+        if event == WmEvent::Focused {
+            ctx.switch.focus_left();
+        }
         return;
     }
     let w = (owner_pid, window_id);
