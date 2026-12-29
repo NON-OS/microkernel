@@ -59,6 +59,7 @@ pub fn set_section(state: &mut State, section: Section) {
     if section == Section::Security {
         state.machine_key = probe_machine_key();
         state.lock_set = crate::settings::actions::lock_set();
+        state.ask_marked = crate::settings::actions::ask_marked();
     }
     // Asked each time the page opens, so the row says whether this machine
     // can play sound, and why not, as things are now.

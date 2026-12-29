@@ -55,6 +55,10 @@ pub enum Action {
     /// The shell prompt that chooses or changes the lock screen
     /// passphrase, in its trusted band: Settings never sees the passphrase.
     LockPassphrase,
+    /// Leaves the mark that has setup put the "Installed software" question
+    /// again at the next start. The mark asks; only the answer in setup
+    /// grants (policy_proto setup_record/ask.rs).
+    AskInstalledSoftware,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

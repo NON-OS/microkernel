@@ -37,6 +37,7 @@ mod png;
 mod power;
 mod scan_list;
 mod scan_words;
+mod security;
 mod sent_list;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;

@@ -16,7 +16,12 @@
 
 //! What an action row does. The lock screen's passphrase row asks the shell
 //! to open its own prompt, in its trusted band: the passphrase is typed
-//! there, checked by the keyring, and never passes through Settings.
+//! there, checked by the keyring, and never passes through Settings. The
+//! installed software row leaves a mark for setup and grants nothing.
+
+use nonos_app_skeleton::clients::vfs;
+use nonos_libc::mk_getpid;
+use nonos_policy_proto::setup_record::{asks_software, ASK_DIR, ASK_MARK, ASK_SOFTWARE_PATH};
 
 use crate::settings::access::shell::{call, OP_LOCK_PROMPT, OP_LOCK_STANDING};
 use crate::settings::schema::rows::Action;
@@ -29,7 +34,32 @@ pub fn run(state: &mut State, action: Action) {
             Ok(()) => state.status.set(StatusKind::Idle, b"the passphrase prompt is open"),
             Err(_) => state.status.set(StatusKind::Error, b"the desktop did not open the prompt"),
         },
+        Action::AskInstalledSoftware => {
+            state.ask_marked = mark();
+            match state.ask_marked {
+                true => state.status.set(StatusKind::Idle, b"setup asks at the next start"),
+                false => state.status.set(StatusKind::Error, b"the request was not kept on disk"),
+            }
+        }
     }
+}
+
+/// Leave the mark, kept across starts: one byte, which asks and holds no
+/// answer. A mark loaded from an earlier start belongs to nobody, so it is
+/// unlinked and written afresh. True when it was kept.
+fn mark() -> bool {
+    let pid = mk_getpid();
+    let _ = vfs::unlink(pid, ASK_SOFTWARE_PATH);
+    let _ = vfs::mkdir(pid, b"/nonos");
+    let _ = vfs::mkdir(pid, ASK_DIR);
+    vfs::write_file(pid, ASK_SOFTWARE_PATH, &ASK_MARK).is_ok()
+        && vfs::persist(pid, ASK_SOFTWARE_PATH).is_ok()
+}
+
+/// Whether the mark is on disk now; a mark setup cleared reads as none.
+pub fn ask_marked() -> bool {
+    let len = (ASK_MARK.len() + 1) as u32;
+    vfs::read_file(mk_getpid(), ASK_SOFTWARE_PATH, len).is_ok_and(|raw| asks_software(&raw))
 }
 
 /// Whether the shell says a passphrase is set; None when it did not answer.
