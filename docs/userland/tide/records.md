@@ -4,36 +4,36 @@ This page is for someone checking a claim Tide makes about tokens it
 produced. It describes what a receipt binds, what an inference record
 adds, and how a second machine re-runs a record to check it. The bytes
 are pinned in `abi/engine.toml` (`receipt_v1`, `inference_record_v1`,
-`replay_v1`, `replay_verdict_v1`; [`abi/engine.toml:294`](../../../abi/engine.toml#L294 "[replay_verdict_v1]")).
+`replay_v1`, `replay_verdict_v1`; [`abi/engine.toml:324`](../../../abi/engine.toml#L324 "[replay_verdict_v1]")).
 
 ## What a receipt binds
 
 `receipt` (op 11) returns the 320-byte `receipt_v1` of a finished
-request ([`abi/engine.toml:225`](../../../abi/engine.toml#L225 "[receipt_v1]")). It names, by SHA-256:
+request ([`abi/engine.toml:255`](../../../abi/engine.toml#L255 "[receipt_v1]")). It names, by SHA-256:
 
 | Field | What it is |
 |---|---|
 | `model_sha256`, `fitted_sha256`, `adapter_sha256`, `draft_sha256` | The models and adapter that made the tokens; zero where none ([`src/receipt.rs:30`](../../../userland/tide_abi/src/receipt.rs#L30 "model_sha256")) |
 | `prefix` | The shared prefix the session opened on ([`src/receipt.rs:34`](../../../userland/tide_abi/src/receipt.rs#L34 "prefix")) |
-| `input_sha256` | The session whole context with the new input, prefix included ([`abi/engine.toml:223`](../../../abi/engine.toml#L223 "input_sha256")) |
-| `output_sha256` | The tokens produced, as u32 little-endian ([`abi/engine.toml:254`](../../../abi/engine.toml#L254 "LE")) |
-| `digest` | SHA-256 of the first 288 bytes of the receipt ([`abi/engine.toml:223`](../../../abi/engine.toml#L223 "SHA-256"), [`abi/engine.toml:248`](../../../abi/engine.toml#L248 "digest")) |
+| `input_sha256` | The session whole context with the new input, prefix included ([`abi/engine.toml:253`](../../../abi/engine.toml#L253 "input_sha256")) |
+| `output_sha256` | The tokens produced, as u32 little-endian ([`abi/engine.toml:284`](../../../abi/engine.toml#L284 "LE")) |
+| `digest` | SHA-256 of the first 288 bytes of the receipt ([`abi/engine.toml:253`](../../../abi/engine.toml#L253 "SHA-256"), [`abi/engine.toml:278`](../../../abi/engine.toml#L278 "digest")) |
 
 It also holds the CPU class, the engine version, the seed, the sampling
 settings, the cache width, the token counts, the start position and how
 the request ended. Nothing in it depends on time or on which other
-sessions shared a wave ([`abi/engine.toml:222`](../../../abi/engine.toml#L222 "deterministic")). The engine signs nothing; the signed
+sessions shared a wave ([`abi/engine.toml:252`](../../../abi/engine.toml#L252 "deterministic")). The engine signs nothing; the signed
 statement of a machine carries these digests.
 
 ## What a record adds
 
 `record` (op 13) returns the 408-byte `inference_record_v1` head
-([`abi/engine.toml:264`](../../../abi/engine.toml#L264 "[inference_record_v1]")), then the
+([`abi/engine.toml:294`](../../../abi/engine.toml#L294 "[inference_record_v1]")), then the
 context before the output (`start_position + n_input` tokens) and the
 output. The head holds the receipt whole, the kernel of the engine set
 (`kernels::KERNEL_SET`, [`kernels/mod.rs:120`](../../../userland/tide_engine/src/kernels/mod.rs#L120 "KERNEL_SET")) and the SHA-256s of the prompt and of the whole
 context. Its digest is BLAKE3 of the domain `NONOS.engine.inference.v1`
-followed by the head ([`abi/engine.toml:278`](../../../abi/engine.toml#L278 "NONOS.engine.inference.v1")); that
+followed by the head ([`abi/engine.toml:308`](../../../abi/engine.toml#L308 "NONOS.engine.inference.v1")); that
 digest is what the receipt chain build link lists (`abi/receipt_chain.md`,
 link 3, [`abi/receipt_chain.md:24`](../../../abi/receipt_chain.md#L24 "Link")).
 
@@ -63,7 +63,7 @@ sequenceDiagram
 (`first_diverging`). It refuses with `EINVAL` a record whose streams are
 not the ones its head names, one of a fast-mode request and one that
 names another model, and with `ENOSYS` one made with another kernel set
-([`abi/engine.toml:286`](../../../abi/engine.toml#L286 "EINVAL"), [`abi/engine.toml:288`](../../../abi/engine.toml#L288 "ENOSYS")).
+([`abi/engine.toml:316`](../../../abi/engine.toml#L316 "EINVAL"), [`abi/engine.toml:318`](../../../abi/engine.toml#L318 "ENOSYS")).
 
 This is proof by re-execution, not a zero-knowledge proof of inference
 ([`abi/receipt_chain.md:26`](../../../abi/receipt_chain.md#L26 "zero-knowledge")).

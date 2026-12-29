@@ -39,6 +39,9 @@ pub struct Tiny<'a> {
     pub events: Vec<(u16, u16, Vec<u8>)>,
     /// Processes that have exited.
     pub dead: Vec<u32>,
+    /// Whether it reads a vocabulary: each byte its own token, and 300, 301
+    /// and 302 the start of a turn, the turn of the assistant and its end.
+    pub words: bool,
 }
 
 impl<'a> Tiny<'a> {
@@ -50,6 +53,7 @@ impl<'a> Tiny<'a> {
             clock: Cell::new(0),
             events: Vec::new(),
             dead: Vec::new(),
+            words: false,
         }
     }
 }

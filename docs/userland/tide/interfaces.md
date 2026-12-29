@@ -65,7 +65,7 @@ The engine is `no_std` with `alloc` ([`src/lib.rs:20`](../../../userland/tide_en
 | `PartRead` | `tide::parts` | Bytes of a model part at an offset, for a streamed model ([`tide/parts.rs:26`](../../../userland/tide_engine/src/tide/parts.rs#L26 "PartRead")) |
 | `Prefetch` | `tide::prefetch` | Reads of file ranges started ahead of use, taken in order ([`tide/prefetch.rs:32`](../../../userland/tide_engine/src/tide/prefetch.rs#L32 "Prefetch")) |
 | `Vault` | `engine::hibernate` | Where a sleeping session cache goes, with its SHA-256 ([`engine/hibernate.rs:29`](../../../userland/tide_engine/src/engine/hibernate.rs#L29 "Vault")) |
-| `Host` | `service::host` | Model opening against the catalogue, runners, the clock, the event log, whether a process is alive ([`service/host.rs:21`](../../../userland/tide_engine/src/service/host.rs#L21 "Host")) |
+| `Host` | `service::host` | Model opening against the catalogue, runners, the clock, the event log, whether a process is alive ([`service/host.rs:22`](../../../userland/tide_engine/src/service/host.rs#L22 "Host")) |
 
 `Runner` (`engine::runner`) is the interface of the engine between a
 wave and where the weights are: `run(rows, tokens, kvs, logits_for)`

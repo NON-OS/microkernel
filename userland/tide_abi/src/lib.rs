@@ -39,6 +39,7 @@ mod replay;
 mod request;
 mod session;
 mod status;
+mod text;
 mod tokens;
 mod writer;
 
@@ -60,5 +61,6 @@ pub use replay::{ReplayCall, ReplayVerdict};
 pub use request::{Poll, Submit};
 pub use session::{Prefix, PutPrefix, PutSource, SOURCE_TOKENS_MAX};
 pub use status::Status;
+pub use text::{pack_text, text_words, unpack_text, Ids, Text, TextTokens};
 pub use tokens::TokensReply;
 pub use writer::Writer;

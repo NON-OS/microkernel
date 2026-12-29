@@ -30,6 +30,7 @@ mod requests;
 mod sessions;
 mod sources;
 mod table;
+mod text;
 mod waves;
 
 pub use host::Host;

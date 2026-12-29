@@ -22,7 +22,8 @@ use std::collections::VecDeque;
 
 use agent_run::tide::{Clock, Tide, Tokenizer, Wire};
 use agent_run::Engine;
-use tide_abi::{errno, read, write, CpuClass, EndState, Frame, Handle, ModelInfo, Op, TokensReply};
+use agent_run::tide::OnEngine;
+use tide_abi::{errno, pack_text, read, text_words, unpack_text, write, CpuClass, EndState, Frame, Handle, Ids, ModelInfo, Op, Text, TextTokens, TokensReply};
 
 /// What the service does when it is next asked `op`.
 #[derive(Clone)]
@@ -98,8 +99,40 @@ impl Wire for Service {
                 };
                 write(reply, Frame::reply(op, 0), &t, &[&ids]).unwrap()
             }
+            Say::Tokens(..) if op == Op::Tokenize || op == Op::Detokenize => words(request, reply),
             Say::Tokens(..) => w(reply, 0),
         })
+    }
+}
+
+/// engine.tide with a vocabulary of bytes: each byte its own token, 300
+/// and 301 the start of a user turn and of the turn of the assistant, 302 the
+/// end of a turn.
+fn words(request: &[u8], reply: &mut [u8]) -> usize {
+    let msg = read(request).unwrap();
+    let mut r = msg.body;
+    match msg.frame.op {
+        Op::Tokenize => {
+            let t: Text = tide_abi::Body::get(&mut r).unwrap();
+            assert_eq!(t.chat, 1, "the ask goes as a user turn");
+            let w: Vec<u32> = r.tokens(text_words(t.n_bytes)).unwrap().iter().collect();
+            let mut bytes = vec![0u8; t.n_bytes as usize];
+            unpack_text(&w, t.n_bytes, &mut bytes).unwrap();
+            let mut ids = vec![300];
+            ids.extend(bytes.iter().map(|b| u32::from(*b)));
+            ids.push(301);
+            let body = TextTokens { n_tokens: ids.len() as u32, n_stop: 1 };
+            write(reply, Frame::reply(Op::Tokenize, 0), &body, &[&ids, &[302]]).unwrap()
+        }
+        _ => {
+            let q: Ids = tide_abi::Body::get(&mut r).unwrap();
+            let ids: Vec<u32> = r.tokens(q.n_tokens).unwrap().iter().collect();
+            let bytes: Vec<u8> = ids.iter().filter(|i| **i < 256).map(|i| *i as u8).collect();
+            let mut w = vec![0u32; text_words(bytes.len() as u32) as usize];
+            pack_text(&bytes, &mut w).unwrap();
+            let body = Text { model: q.model, chat: 0, n_bytes: bytes.len() as u32 };
+            write(reply, Frame::reply(Op::Detokenize, 0), &body, &[&w]).unwrap()
+        }
     }
 }
 
@@ -182,7 +215,7 @@ fn each_failure_ends_the_ask_with_its_line() {
         (vec![(Op::Poll, Say::Silent)], "engine.tide did not answer in time"),
         (
             vec![(Op::Poll, Say::Tokens(EndState::Stop, vec![0xff, 0xfe]))],
-            "the coder model's answer was not text",
+            "the answer of the coder model was not text",
         ),
     ];
     for (script, line) in cases {
@@ -235,4 +268,28 @@ fn the_answer_is_shown_as_it_comes_and_a_split_character_waits_for_its_end() {
     let all = t.ask_shown("write x", 64, &mut |p| pieces.push(p.to_string())).unwrap();
     assert_eq!(all, "x = 'é'");
     assert_eq!(pieces, ["x = '", "é'"], "no half character, no empty piece");
+}
+
+#[test]
+fn an_agent_with_no_vocabulary_has_engine_tide_tokenize_for_it() {
+    let script = vec![
+        (Op::Poll, Say::Tokens(EndState::Running, ids("def "))),
+        (Op::Poll, Say::Tokens(EndState::Stop, [ids("f()"), vec![302]].concat())),
+    ];
+    let mut t = Tide::new(Service { script: script.into(), seen: vec![] }, OnEngine, Tick(0), [5; 32], 60_000);
+    let mut pieces = Vec::new();
+    let all = t.ask_shown("write f", 64, &mut |p| pieces.push(p.to_string())).unwrap();
+    assert_eq!(all, "def f()", "the stop token is no text");
+    assert_eq!(pieces.concat(), "def f()");
+    let seen = &t.wire.seen;
+    assert_eq!(seen[..4], [Op::OpenModel, Op::OpenSession, Op::Tokenize, Op::Submit]);
+    assert!(seen.iter().filter(|o| **o == Op::Detokenize).count() >= 2, "the words decoded as they come");
+}
+
+#[test]
+fn an_engine_that_reads_no_vocabulary_is_said_so() {
+    let script = vec![(Op::Tokenize, Say::Fail(errno::ENOSYS))];
+    let mut t = Tide::new(Service { script: script.into(), seen: vec![] }, OnEngine, Tick(0), [5; 32], 60_000);
+    assert_eq!(t.ask("write f", 64), Err("engine.tide reads no vocabulary of the coder model in this build"));
+    assert!(t.wire.seen.ends_with(&[Op::Cancel, Op::CloseSession]), "the session is closed");
 }

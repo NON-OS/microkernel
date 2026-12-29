@@ -38,6 +38,9 @@ pub fn errno_line(op: Op, status: i32) -> &'static str {
     use tide_abi::errno::*;
     match (op, status) {
         (Op::OpenModel, ENOENT) => "the coder model is not on this machine",
+        (Op::Tokenize | Op::Detokenize, ENOSYS) => {
+            "engine.tide reads no vocabulary of the coder model in this build"
+        }
         (_, EBUSY) => "engine.tide is busy with other work",
         (_, ENOMEM) => "engine.tide has no memory for the coder model",
         (_, E2BIG) | (_, ERANGE) => "the ask is larger than engine.tide takes",

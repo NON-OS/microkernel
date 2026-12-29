@@ -77,4 +77,28 @@ impl Host for TideHost {
     fn alive(&self, pid: u32) -> bool {
         nonos_libc::mk_pid_alive(pid)
     }
+
+    /// The text of an agent as the tokens of the model, with the vocabulary
+    /// read from its own file at open: the agent holds none of its files.
+    #[cfg(feature = "gate")]
+    fn tokenize(
+        &self,
+        model: u32,
+        text: &str,
+        chat: bool,
+    ) -> Result<(alloc::vec::Vec<u32>, alloc::vec::Vec<u32>), i32> {
+        let v = self.words(model).ok_or(tide_abi::errno::ENOSYS)?;
+        Ok(match chat {
+            true => agent_tokens::chat(v, &[("user", text)]),
+            false => (v.plain(text), alloc::vec::Vec::new()),
+        })
+    }
+
+    /// The bytes of tokens of the model, its special tokens left out.
+    #[cfg(feature = "gate")]
+    fn detokenize(&self, model: u32, ids: &[u32]) -> Result<alloc::vec::Vec<u8>, i32> {
+        let v = self.words(model).ok_or(tide_abi::errno::ENOSYS)?;
+        let plain: alloc::vec::Vec<u32> = ids.iter().copied().filter(|i| !v.is_special(*i)).collect();
+        Ok(v.decode(&plain))
+    }
 }

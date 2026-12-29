@@ -27,8 +27,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use tide_abi::{
-    EndState, Handle, KvBits, Mode, ModelInfo, Op, OpenModel, OpenSession, Poll, Priority, Submit,
-    TokensReply,
+    pack_text, text_words, unpack_text, EndState, Handle, Ids, KvBits, Mode, ModelInfo, Op,
+    OpenModel, OpenSession, Poll, Priority, Submit, Text, TextTokens, TokensReply,
 };
 
 use crate::ports::{Answer, Engine};
@@ -41,6 +41,28 @@ pub trait Tokenizer {
     fn prompt(&self, text: &str) -> (Vec<u32>, Vec<u32>);
     /// The bytes of `ids`, special tokens left out.
     fn text(&self, ids: &[u32]) -> Vec<u8>;
+    /// Whether engine.tide does the tokenizing (`OnEngine`) and these two
+    /// are never asked.
+    fn on_engine(&self) -> bool {
+        false
+    }
+}
+
+/// The tokens as engine.tide reads them with the vocabulary of the model
+/// (abi/engine.toml tokenize, detokenize), for an agent that holds none of
+/// the files of the model: the case on NONOS.
+pub struct OnEngine;
+
+impl Tokenizer for OnEngine {
+    fn prompt(&self, _text: &str) -> (Vec<u32>, Vec<u32>) {
+        (Vec::new(), Vec::new())
+    }
+    fn text(&self, _ids: &[u32]) -> Vec<u8> {
+        Vec::new()
+    }
+    fn on_engine(&self) -> bool {
+        true
+    }
 }
 
 /// Milliseconds from any fixed start.
@@ -109,15 +131,53 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
 
     /// Tokens until the model stops, the answer runs out of room, or the
     /// budget is spent.
+    /// The prompt as one user turn of the chat of the model, and the tokens
+    /// that end its turn.
+    fn prompt(&mut self, model: u32, text: &str, buf: &mut [u8]) -> Result<(Vec<u32>, Vec<u32>), &'static str> {
+        if !self.tokens.on_engine() {
+            return Ok(self.tokens.prompt(text));
+        }
+        let n = u32::try_from(text.len()).map_err(|_| "the ask is larger than engine.tide takes")?;
+        let mut words = alloc::vec![0u32; text_words(n) as usize];
+        pack_text(text.as_bytes(), &mut words).map_err(|_| "the ask could not be packed")?;
+        let body = Text { model, chat: 1, n_bytes: n };
+        let mut out = (Vec::new(), Vec::new());
+        call(&mut self.wire, Op::Tokenize, &body, &[&words], CALL_MS, buf, |t: TextTokens, r| {
+            let bad = |_| "engine.tide sent a reply this agent cannot read";
+            out.0 = r.tokens(t.n_tokens).map_err(bad)?.iter().collect();
+            out.1 = r.tokens(t.n_stop).map_err(bad)?.iter().collect();
+            Ok(())
+        })?;
+        Ok(out)
+    }
+
+    /// The bytes of `ids`, special tokens left out.
+    fn text(&mut self, model: u32, ids: &[u32], buf: &mut [u8]) -> Result<Vec<u8>, &'static str> {
+        if !self.tokens.on_engine() {
+            return Ok(self.tokens.text(ids));
+        }
+        let mut bytes = Vec::new();
+        let body = Ids { model, n_tokens: ids.len() as u32 };
+        call(&mut self.wire, Op::Detokenize, &body, &[ids], CALL_MS, buf, |t: Text, r| {
+            let bad = |_| "engine.tide sent a reply this agent cannot read";
+            let words: Vec<u32> = r.tokens(text_words(t.n_bytes)).map_err(bad)?.iter().collect();
+            bytes = alloc::vec![0u8; t.n_bytes as usize];
+            unpack_text(&words, t.n_bytes, &mut bytes).map_err(bad)
+        })?;
+        Ok(bytes)
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn answer(
         &mut self,
+        model: u32,
         session: u64,
         prompt: &str,
         max_new: u32,
         buf: &mut [u8],
         piece: &mut dyn FnMut(&str),
-    ) -> Result<Vec<u32>, &'static str> {
-        let (input, stop) = self.tokens.prompt(prompt);
+    ) -> Result<(Vec<u32>, Vec<u8>), &'static str> {
+        let (input, stop) = self.prompt(model, prompt, buf)?;
         let submit = Submit {
             session,
             max_new,
@@ -167,7 +227,7 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             if out.len() > max_new as usize + POLL_TOKENS as usize {
                 return Err("engine.tide sent more tokens than were asked for");
             }
-            let bytes = self.tokens.text(&out);
+            let bytes = self.text(model, &out, buf)?;
             let whole = match core::str::from_utf8(&bytes) {
                 Ok(_) => bytes.len(),
                 Err(e) => e.valid_up_to(),
@@ -180,7 +240,10 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             }
             match state {
                 EndState::Running => continue,
-                EndState::Stop => return Ok(out),
+                EndState::Stop => {
+                    let bytes = self.text(model, &out, buf)?;
+                    return Ok((out, bytes));
+                }
                 EndState::Length => return Err("the answer ran past the length allowed"),
                 EndState::Cancelled => return Err("engine.tide stopped the answer half way"),
                 EndState::Context => return Err("the ask did not fit the coder model's context"),
@@ -222,10 +285,9 @@ impl<W: Wire, T: Tokenizer, C: Clock> Engine for Tide<W, T, C> {
         let mut buf = alloc::vec![0u8; REPLY_BYTES];
         let model = self.model(&mut buf)?;
         let session = self.session(model, &mut buf)?;
-        let got = self.answer(session, prompt, max_new, &mut buf, piece);
+        let got = self.answer(model, session, prompt, max_new, &mut buf, piece);
         self.close(session, &mut buf);
-        let ids = got?;
-        String::from_utf8(self.tokens.text(&ids))
-            .map_err(|_| "the coder model's answer was not text")
+        let (_, bytes) = got?;
+        String::from_utf8(bytes).map_err(|_| "the answer of the coder model was not text")
     }
 }

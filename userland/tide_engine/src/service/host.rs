@@ -16,6 +16,7 @@
 //! What the service needs from the program hosting it.
 
 use crate::engine::{Engine, Runner, Vault};
+use alloc::vec::Vec;
 use tide_abi::{ModelInfo, OpenModel};
 
 pub trait Host {
@@ -52,4 +53,17 @@ pub trait Host {
     /// is not has its sessions closed before another opens, so none is
     /// left for a later process the kernel gives the same pid.
     fn alive(&self, pid: u32) -> bool;
+
+    /// The tokens of `text` for the open model `model`, and those that end a
+    /// turn of it; `chat` takes the text as one user turn of its chat
+    /// template, up to the turn of the assistant. A host that reads no
+    /// vocabulary answers ENOSYS.
+    fn tokenize(&self, _model: u32, _text: &str, _chat: bool) -> Result<(Vec<u32>, Vec<u32>), i32> {
+        Err(tide_abi::errno::ENOSYS)
+    }
+
+    /// The bytes of `ids` for the open model `model`, special tokens left out.
+    fn detokenize(&self, _model: u32, _ids: &[u32]) -> Result<Vec<u8>, i32> {
+        Err(tide_abi::errno::ENOSYS)
+    }
 }

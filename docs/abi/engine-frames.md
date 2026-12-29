@@ -26,13 +26,13 @@ is `EINVAL` ([`userland/tide_abi/src/error.rs:31-36`](../../userland/tide_abi/sr
 ## Models
 
 `open_model` names a model by the SHA-256 the signed model catalogue pins,
-and optionally a fitted model and an adapter by theirs ([`abi/engine.toml:80-92`](../../abi/engine.toml#L80-L92 "open_model")); engine.tide keeps no
+and optionally a fitted model and an adapter by theirs ([`abi/engine.toml:82-94`](../../abi/engine.toml#L82-L94 "open_model")); engine.tide keeps no
 adapters, and a non-zero adapter digest is `EINVAL` ([`userland/capsule_tide/src/host/open.rs:55-60`](../../userland/capsule_tide/src/host/open.rs#L55-L60 "adapters")). `model_info_v1.streamed`
 says the model is larger than the memory of the engine and rides the tide from
-the SSD, a layer at a time ([`abi/engine.toml:94-95`](../../abi/engine.toml#L94-L95 "streamed")). With `allow_fitted`, the engine may serve a
+the SSD, a layer at a time ([`abi/engine.toml:96-97`](../../abi/engine.toml#L96-L97 "streamed")). With `allow_fitted`, the engine may serve a
 fitted model (the experts of the full model the work of this machine
 chooses most, kept in memory) only if it passed the same sealed
-tests as the full one ([`abi/engine.toml:81-82`](../../abi/engine.toml#L81-L82 "allow_fitted")); the receipt names whichever produced the tokens.
+tests as the full one ([`abi/engine.toml:83-84`](../../abi/engine.toml#L83-L84 "allow_fitted")); the receipt names whichever produced the tokens.
 engine.tide serves a fitted mixture when the model is streamed ([`userland/capsule_tide/src/host/open.rs:104-107`](../../userland/capsule_tide/src/host/open.rs#L104-L107 "streamed")). The file of a fitted
 model is `tide.fitted.v1`, the SHA-256 of the full model, then per layer
 a bitmap of the experts kept (expert e at bit e % 8 of byte e / 8), and
