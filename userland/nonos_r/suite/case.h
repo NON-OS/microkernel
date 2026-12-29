@@ -17,13 +17,15 @@ void r_test_on_end(void (*fn)(int status));
 static char work[96], end_path[96];
 
 /* What tests/Makefile.in sets for R; R2 sets neither the locale, the
- * language nor SRCDIR, which are then left unset. */
+ * language nor SRCDIR, which are then left unset. TZ is UTC for every
+ * case: NONOS has no /etc/localtime, and R asked for the zone of a
+ * system without one prints a warning the saved output does not hold. */
 static int set_env(const struct r_case *c, const char *home)
 {
 	char srcdir[128];
 	snprintf(srcdir, sizeof srcdir, "%s/tests", work);
 	if (setenv("R_HOME", home, 1) || setenv("R_LIBS_USER", "NULL", 1)
-	    || setenv("R_DEFAULT_PACKAGES", "", 1)) return -1;
+	    || setenv("R_DEFAULT_PACKAGES", "", 1) || setenv("TZ", "UTC", 1)) return -1;
 	if (c->r2) return unsetenv("LC_ALL") | unsetenv("LANGUAGE") | unsetenv("SRCDIR");
 	return setenv("LC_ALL", "C", 1) | setenv("LANGUAGE", "en", 1) | setenv("SRCDIR", srcdir, 1);
 }
