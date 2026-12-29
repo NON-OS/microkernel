@@ -59,20 +59,37 @@ pub fn paint(
     let (r, value_top) = (roles(), head(fb, x, y, w, icon, caption));
     let (m, c) = (metrics(), card_metrics());
     let (left, px, inner) = (x + c.card_pad, m.body_px, w.saturating_sub(c.card_pad * 2));
-    let value_px = figure_px(value, inner);
+    // The figure gives way to its unit beside it, down to the body size;
+    // where even then there is no room, the unit opens the line below.
+    let beside = inner.saturating_sub(text::width(fb, unit, px) + c.card_label_gap);
+    let unit_beside = mono_width(text::valid(value), figure_px(value, beside)) <= beside;
+    let value_px = figure_px(value, if unit_beside { beside } else { inner });
     let body_h = line_height(px).max(1) as u32;
     let value_h = line_height(m.card_value_px).max(1) as u32;
     let after =
         mono_left(fb, left, value_top as i32, text::valid(value), r.text, value_px).max(0) as u32;
     let base = value_top + value_h.saturating_sub(body_h);
-    let unit_x = after + c.card_label_gap;
-    if unit_x + text::width(fb, unit, px) <= left + inner {
-        text::left(fb, unit_x, base, unit, r.muted, px);
+    if unit_beside {
+        text::left(fb, after + c.card_label_gap, base, unit, r.muted, px);
     }
     let sub_top = value_top + value_h + c.card_line_gap;
-    let sub = parts(text::valid(sub), inner, px).as_bytes();
+    let mut line = [0u8; 96];
+    let joined = if unit_beside { sub } else { unit_first(&mut line, unit, sub) };
+    let sub = parts(text::valid(joined), inner, px).as_bytes();
     text::left(fb, left, sub_top, sub, r.muted, px);
     sub_top + body_h + c.card_line_gap
+}
+
+/// `unit` and `sub` one space apart in `out`, as much as it holds: a unit
+/// with no room beside its figure opens the line below, "used of 4.0 GB".
+pub fn unit_first<'a>(out: &'a mut [u8], unit: &[u8], sub: &[u8]) -> &'a [u8] {
+    let mut n = 0;
+    for part in [unit, b" ", sub] {
+        let take = part.len().min(out.len() - n);
+        out[n..n + take].copy_from_slice(&part[..take]);
+        n += take;
+    }
+    &out[..n]
 }
 
 /// The size a figure is drawn at to fit `room`: the card's own, or smaller
