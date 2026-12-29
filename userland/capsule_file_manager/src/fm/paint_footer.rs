@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+extern crate alloc;
+
+use alloc::string::String;
+
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::theme::roles;
@@ -56,10 +60,12 @@ pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
     }
     // A copy running says how far it has got in place of the status.
     let progress = state.copy.as_ref().map(|job| job.words());
+    let room = w.saturating_sub(m.pad_x).saturating_sub(left);
     let status = match &progress {
-        Some(words) => words.as_str(),
-        None => core::str::from_utf8(state.status).unwrap_or(""),
+        Some(words) => words.clone(),
+        None => fitted(state.status, room, foot_px),
     };
+    let status = status.as_str();
     let _ = fb.text_ttf(left as i32, ty, status, r.muted.argb(), foot_px);
     match state.mode {
         Mode::Prompt(_) | Mode::Filter => {
@@ -89,5 +95,19 @@ pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
                 let _ = fb.text_ttf(hx, ty, hint, r.quiet.argb(), foot_px);
             }
         }
+    }
+}
+
+/// The status as the footer says it in `room`: whole where it fits, else in
+/// the first of its fewer words that fits (keep.rs), else cut with an
+/// ellipsis.
+pub fn fitted(status: &[u8], room: u32, px: f32) -> String {
+    let whole = core::str::from_utf8(status).unwrap_or("");
+    if text::width(whole, px) <= room {
+        return String::from(whole);
+    }
+    match super::keep::shorter(status).iter().find(|s| text::width(s, px) <= room) {
+        Some(fewer) => String::from(*fewer),
+        None => text::truncate(whole, room, px),
     }
 }

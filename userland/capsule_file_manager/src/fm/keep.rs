@@ -50,6 +50,21 @@ pub const KEEP_FULL: &[u8] =
 pub const SOME_NOT_KEPT: &[u8] = b"Some files could not be kept";
 pub const SOME_NOT_REMOVED: &[u8] = b"Some files could not be removed from disk";
 
+/// A long status said in fewer words, each shorter than the one before, for
+/// a footer too narrow for it whole: the footer takes the first that fits.
+pub fn shorter(status: &[u8]) -> &'static [&'static str] {
+    match status {
+        s if s == SHUT => &[
+            "Keeping is shut: nothing is kept after power off",
+            "Keeping is shut on this start",
+            "Keeping is shut",
+        ],
+        s if s == KEEP_FULL => &["The disk is full: nothing more was kept", "The disk is full"],
+        s if s == FORGOT => &["Removed from disk: gone at power off", "Removed from disk"],
+        _ => &[],
+    }
+}
+
 /// What a power off does to a file, as its row says it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sign {
