@@ -47,10 +47,16 @@ def power(q, what):
     return ok
 
 
+# The words a -device option takes for a flag, as QMP takes them.
+FLAGS = {"on": True, "off": False, "true": True, "false": False}
+
+
 def plug(q, spec):
     """Add the device `spec` names, DRIVER,PROP=VALUE,...; say whether QEMU
-    took it. False when QEMU refused, or a property has no =. Each value is
-    given as text, as the properties of a USB device's bus, port and id are."""
+    took it. False when QEMU refused, or a property has no =. A value of on,
+    off, true or false goes as a boolean, which QMP takes for a flag such as
+    removable and refuses as text; any other value goes as text, as the
+    bus, port and id of a USB device do."""
     driver, *props = spec.split(",")
     args = {"driver": driver}
     for prop in props:
@@ -58,7 +64,7 @@ def plug(q, spec):
         if not name or not eq:
             print(f"  plug {spec}: {prop!r} is not PROP=VALUE", flush=True)
             return False
-        args[name] = value
+        args[name] = FLAGS.get(value, value)
     reply = q.cmd("device_add", **args)
     ok = "error" not in reply
     print(f"  plug {spec}: {'done' if ok else reply['error'].get('desc', reply['error'])}",
