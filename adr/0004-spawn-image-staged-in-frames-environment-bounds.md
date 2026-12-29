@@ -76,7 +76,7 @@ and a tool start holds its header and words to both bounds
 [`start_header.rs:80`](../src/process/core/start_header.rs#L80 "fits_with")),
 as do the `linux` command and `linux --box`
 ([`linux_terminal.rs:25`](../src/userspace/tool_capsules/linux_terminal.rs#L25 "argv_bound::fits"),
-[`linux_box.rs:56`](../src/userspace/tool_capsules/linux_box.rs#L56 "argv_bound::fits"));
+[`linux_box.rs:57`](../src/userspace/tool_capsules/linux_box.rs#L57 "argv_bound::fits"));
 a tier run starts with three words of its own
 ([`run.rs:38`](../src/userspace/capsule_linux/terminal/run.rs#L38 "tier_words::argv")).
 `set_argv` still refuses an argv past either bound with EINVAL

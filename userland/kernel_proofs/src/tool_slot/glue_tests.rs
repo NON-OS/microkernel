@@ -18,6 +18,7 @@
 
 const RUN: &str = include_str!("../../../../src/userspace/tool_capsules/run.rs");
 const RUNS: &str = include_str!("../../../../src/userspace/tool_capsules/runs.rs");
+const BOX: &str = include_str!("../../../../src/userspace/tool_capsules/linux_box.rs");
 const FEED: &str = include_str!("../../../../src/syscall/microkernel/proc_stdin.rs");
 const READ: &str = include_str!("../../../../src/syscall/microkernel/proc_stdin/read.rs");
 const TEARDOWN: &str = include_str!("../../../../src/process/exit/teardown.rs");
@@ -33,6 +34,18 @@ fn a_run_is_recorded_with_its_caller_and_a_refusal_names_the_holder() {
     assert!(at(RUN, "super::runs::note_busy(name)") > spawn);
     assert!(at(RUN, "super::runs::record(tool.name, pid,") > spawn);
     assert!(RUNS.contains("[TOOL-BUSY]"));
+}
+
+#[test]
+fn a_box_is_a_run_of_its_caller_and_a_busy_box_names_its_holder() {
+    let spawn = at(BOX, "let pid = crate::userspace::capsule_linux_box::spawn_box(words)");
+    let caller = at(BOX, "let caller = crate::process::current_pid()");
+    let record = at(BOX, "super::runs::record(\"tool.linux.box\", pid, caller);");
+    assert!(record > spawn && caller < spawn);
+    assert!(at(BOX, "Ok(pid)\n}") > record);
+    let busy = at(BOX, "super::runs::note_busy(TOOL);");
+    assert!(busy > spawn && busy < record);
+    assert!(BOX.contains("const TOOL: &[u8] = b\"tool.linux.box\";"));
 }
 
 #[test]
