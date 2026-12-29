@@ -31,6 +31,10 @@ impl App for Terminal {
         self.on_event_front(event)
     }
 
+    fn min_size(&self) -> Option<(u32, u32)> {
+        Some(crate::term::manifest::LEAST)
+    }
+
     fn wants_rect(&self) -> Option<nonos_app_skeleton::WorkRect> {
         crate::term::drop::rect(self.dropped)
     }

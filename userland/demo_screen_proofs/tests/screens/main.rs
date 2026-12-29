@@ -41,7 +41,11 @@ mod game_2048_palette;
 mod geometry;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
 mod golden;
+#[path = "../../../capsule_wm/src/server/handlers/window_open/halves.rs"]
+mod halves;
 mod modes;
+#[path = "../../../capsule_wm/src/server/handlers/window_open/open_rule.rs"]
+mod open_rule;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 #[path = "png.rs"]
