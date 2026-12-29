@@ -8,10 +8,13 @@
 # may answer late, says in plain words at 10 s that it found no display
 # and that what the machine says goes to the serial port
 # (compositor/src/wait_for_setup.rs). Its wait between asks sleeps, so the
-# one CPU stays with the services. The last wait is the window the console
-# is read for a panic in.
+# one CPU stays with the services. The disk, the network and the note of
+# the compositor come in no fixed order: the lease is often asked for
+# seconds before the compositor gives up its 10 s wait, so each is waited
+# for anywhere in the log (logged), not after the line before it (then). The
+# last wait is the window the console is read for a panic in.
 until:[GOP] no framebuffer handed over:600
-then:[BLOCK] NONOS disk on :600
-then:[DISPLAY] No display found; using serial:300
-then:[NET-CORE] DHCP asking for a lease:600
+logged:[BLOCK] NONOS disk on :600
+logged:[DISPLAY] No display found; using serial:300
+logged:[NET-CORE] DHCP asking for a lease:600
 wait:30
