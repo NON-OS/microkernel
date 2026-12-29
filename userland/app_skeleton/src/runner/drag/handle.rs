@@ -43,7 +43,7 @@ pub(in crate::runner) fn handle_at(
 ) -> PointerAction {
     match event.kind {
         InputKind::ButtonDown => super::press::press(state, size, at, maximized, event, quarters),
-        InputKind::ButtonUp => super::press::release(state),
+        InputKind::ButtonUp => super::press::release(state, event),
         InputKind::PointerAbs => super::motion::motion(state, size, maximized, event, quarters),
         _ => PointerAction::None,
     }
