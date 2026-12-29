@@ -54,7 +54,8 @@ fn deleted(v: &Value) -> Resp {
         let id = gone.at(&["chatItem", "meta", "itemId"]).int()?;
         Some((chat, id, item(d.at(&["toChatItem", "chatItem"]))))
     };
-    Resp::Deleted(v.get("chatItemDeletions").items().iter().filter_map(one).collect())
+    let by_peer = *v.get("byUser") == Value::Bool(false) && *v.get("timed") != Value::Bool(true);
+    Resp::Deleted(v.get("chatItemDeletions").items().iter().filter_map(one).collect(), by_peer)
 }
 
 fn group_deleted(v: &Value) -> Option<Resp> {

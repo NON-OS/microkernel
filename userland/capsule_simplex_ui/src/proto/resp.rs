@@ -44,7 +44,9 @@ pub enum Resp {
     Connecting,
     /// `chatItemsDeleted`: items deleted, here, by the other side or by their
     /// time; each with the mark left in its place, when one is.
-    Deleted(Vec<(ChatRef, i64, Option<super::item::Item>)>),
+    /// The flag is true when the other side deleted them, not the person
+    /// and not their own disappearing time.
+    Deleted(Vec<(ChatRef, i64, Option<super::item::Item>)>, bool),
     /// `groupChatItemsDeleted`: items of a group deleted, by their ids.
     GroupDeleted(ChatRef, Vec<i64>),
     /// `contactDeleted`: a chat this window asked to delete is gone.
