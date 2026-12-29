@@ -98,7 +98,9 @@ or a click on its button, starts a stopped core again, which is also tried
 again by itself after a wait that grows with each try
 (`src/model/start_again.rs`). The keys are named under the chat list. The
 compose line still takes `/invite`, `/address`, `/connect <link>` and
-`/accept` (`src/model/command.rs`).
+`/accept` (`src/model/command.rs`), and `/server smp://<key>@<host>`, which
+the core tests before it becomes the person's own server
+(`src/model/servers.rs`).
 
 Before the core answers, the right pane says whether it is installing,
 starting or stopped and why (`src/model/screen.rs`); a relay the core cannot

@@ -52,6 +52,8 @@ pub enum Resp {
     /// `contactDeletedByContact`: the other side deleted the contact; the
     /// chat is kept.
     LeftBy { chat: ChatRef, name: String },
+    /// `serverTestResult`: the server passed, or why it did not.
+    ServerTest { passed: bool, why: String },
     /// `cmdOk` and the answers that only say a command was taken.
     Ok,
     /// `chatCmdError` or `chatError`, with the error's own type names.

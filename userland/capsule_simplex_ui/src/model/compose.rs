@@ -42,6 +42,8 @@ impl Model {
             if !self.accept_oldest() {
                 return false;
             }
+        } else if let Some(Cmd::TestServer(address)) = command(&line) {
+            self.ask_server(&address);
         } else if let Some(cmd) = command(&line) {
             self.outbox.push(cmd);
         } else {

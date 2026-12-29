@@ -16,13 +16,14 @@
 
 //! Reading a `resp` object into a `Resp`.
 
+use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::chat::{chat, chat_item, ChatItem};
 use super::chat_ref::{self, ChatRef};
 use super::clean;
-use super::error::error;
+use super::error::{agent, error};
 use super::item::item;
 use super::json::Value;
 use super::link::{address, link_in};
@@ -68,6 +69,16 @@ fn contact(v: &Value) -> Option<(ChatRef, String)> {
     Some((ChatRef::direct(c.get("contactId").int()?), clean::name(name.unwrap_or(""))))
 }
 
+fn server_test(v: &Value) -> Resp {
+    let f = v.get("testFailure");
+    if *f == Value::Null {
+        return Resp::ServerTest { passed: true, why: String::new() };
+    }
+    let step = f.get("testStep").str().unwrap_or("a step");
+    let error = agent(f.get("testError")).unwrap_or_default();
+    Resp::ServerTest { passed: false, why: clean::words(&format!("{step} {error}")) }
+}
+
 pub fn resp(v: &Value) -> Option<Resp> {
     let kind = v.get("type").str()?;
     Some(match kind {
@@ -90,6 +101,7 @@ pub fn resp(v: &Value) -> Option<Resp> {
             let (chat, name) = contact(v)?;
             Resp::LeftBy { chat, name }
         }
+        "serverTestResult" => server_test(v),
         "cmdOk" | "chatCleared" | "acceptingContactRequest" => Resp::Ok,
         "chatCmdError" | "chatError" => Resp::Error(clean::words(&error(v))),
         other => Resp::Other(clean::words(other)),
