@@ -28,7 +28,8 @@
 use alloc::string::String;
 
 pub use super::start_phase::{
-    look_gap, Phase, Step, DID_NOT_START, EBUSY, EVERY_MS, LOOK_MS, MAX_STARTS, WAIT_MS,
+    look_gap, Phase, Step, DID_NOT_START, EACCES, EBUSY, EVERY_MS, LOOK_MS, MAX_STARTS,
+    SETUP_EVERY_MS, WAIT_MS,
 };
 
 #[derive(Debug)]
@@ -55,6 +56,8 @@ pub struct Start {
     pub(super) stopped_at: Option<i64>,
     /// Tries of its own since the endpoint last answered or the person asked.
     pub(super) tries: u8,
+    /// The last launch was refused by setup's choice (EACCES).
+    pub setup_refuses: bool,
     /// When the core's endpoint was last looked for, and how many looks
     /// since the last launch: each waits longer (look_gap).
     pub(super) looked: i64,
@@ -75,6 +78,7 @@ impl Start {
             installing: false,
             stopped_at: None,
             tries: 0,
+            setup_refuses: false,
             looked: i64::MIN,
             looks: 0,
         }
@@ -105,9 +109,11 @@ impl Start {
         let (named, word) = (w.is_some() || self.again, w.clone());
         // A busy answer leaves the probe asking; any other ends it.
         self.note_install(rc);
+        self.setup_refuses = rc == EACCES;
         let probe = rc != EBUSY && core::mem::take(&mut self.probe);
         self.phase = match rc {
             EBUSY => return,
+            EACCES => Phase::Stopped(super::says::NOT_ALLOWED),
             0 if probe && !named => Phase::Ask,
             0 => {
                 (self.word, self.started) = (word, now);

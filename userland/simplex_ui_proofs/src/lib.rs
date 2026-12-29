@@ -87,6 +87,8 @@ mod screen_tests;
 #[cfg(test)]
 mod servers_tests;
 #[cfg(test)]
+mod setup_tests;
+#[cfg(test)]
 mod start_name_tests;
 #[cfg(test)]
 mod start_probe_tests;
