@@ -72,9 +72,11 @@ def kernel_args(elf, cell):
 # (src/memory/iommu/no_iommu_stop.rs).
 def confined_machine():
     """virt as nonos-qemu --arch aarch64 boots it: the device tree from the
-    firmware (acpi=off), an SMMUv3 in front of the RNG, no network card."""
+    firmware (acpi=off), an SMMUv3 in front of the RNG, no network card. The
+    loader starts nothing on less memory than the image needs
+    (nonos-bootloader/src/loader/room/need.rs), so the machine has 2 GiB."""
     machine = {"virt,gic-version=3": "virt,gic-version=3,acpi=off,iommu=smmuv3",
-               "512": "1024", "virtio-rng-pci": "virtio-rng-pci" + CONFINED}
+               "512": "2048", "virtio-rng-pci": "virtio-rng-pci" + CONFINED}
     return [machine.get(f, f) for f in QEMU_FLAGS] + ["-smp", "4", "-nic", "none"]
 
 
