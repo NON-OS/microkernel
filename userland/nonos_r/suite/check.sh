@@ -29,6 +29,7 @@ HCC="$2"
 RB="$OUT/R-nonos"
 MUSL="$(cd "${NONOS_MUSL:-$ROOT/target/nonos_musl}" && pwd)"
 fail() { echo "nonos_r check: $*" >&2; exit 1; }
+bash "$R1/test/first_diff_check.sh" || fail "a first difference not named"
 [ -f "$RB/r-test.link" ] || fail "no $RB/r-test.link: run build.sh first"
 [ -f "${NONOS_RT:-}" ] || fail "NONOS_RT must name the builtins archive"
 WORK="$(mktemp -d)"
