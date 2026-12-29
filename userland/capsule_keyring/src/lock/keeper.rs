@@ -18,6 +18,7 @@
 //! and a load do to them. The handlers frame these on the wire.
 
 use nonos_lock::argon2::Argon2Error;
+use nonos_lock::verify::{Opened, PassKey};
 use nonos_lock::wire::Count;
 use nonos_lock::{rules, verify, Gate, Record, SALT_LEN};
 
@@ -37,6 +38,9 @@ pub enum Outcome {
     Invalid,
     /// The Argon2id work area could not be had.
     NoMemory,
+    /// The new passphrase was right but what it keeps could not be sealed
+    /// again under it: the old record stands.
+    NotKept,
 }
 
 pub struct Keeper {
@@ -68,57 +72,81 @@ impl Keeper {
         Count { failures: self.gate.failures(), wait_ms: u32::try_from(wait).unwrap_or(u32::MAX) }
     }
 
-    /// Whether `passphrase` is the one set. Wrong entries are counted and
-    /// held back as `backoff` says; while the wait runs nothing is derived.
-    pub fn check(&mut self, passphrase: &[u8], now_ms: i64) -> Outcome {
+    /// Whether `passphrase` is the one set, and on a right one its key.
+    /// Wrong entries are counted and held back as `backoff` says; while the
+    /// wait runs nothing is derived. A record made before records were keyed
+    /// is made again keyed, under its own salt, and its key handed back with
+    /// it: the blob is then to be made again.
+    pub fn check_keyed(&mut self, passphrase: &[u8], now_ms: i64) -> (Outcome, Option<PassKey>) {
         let Some(record) = self.record.as_mut() else {
-            return Outcome::NoRecord;
+            return (Outcome::NoRecord, None);
         };
         if !rules::checkable(passphrase) {
-            return Outcome::Invalid;
+            return (Outcome::Invalid, None);
         }
         if self.gate.wait_left(now_ms) > 0 {
-            return Outcome::Wait;
+            return (Outcome::Wait, None);
         }
-        match verify::matches(record, passphrase, &mut || {}) {
-            Ok(true) => {
+        match verify::open(record, passphrase, &mut || {}) {
+            Ok(Opened::Keyed(key)) => {
                 self.gate.passed();
                 record.failures = 0;
-                Outcome::Taken
+                (Outcome::Taken, Some(key))
             }
-            Ok(false) => {
+            Ok(Opened::Unkeyed) => {
+                self.gate.passed();
+                record.failures = 0;
+                let salt = record.salt;
+                match verify::make(passphrase, &salt, &mut || {}) {
+                    Ok((keyed, key)) => {
+                        self.record = Some(keyed);
+                        (Outcome::Taken, Some(key))
+                    }
+                    // The passphrase is right; it stays unkeyed until a later check.
+                    Err(_) => (Outcome::Taken, None),
+                }
+            }
+            Ok(Opened::Wrong) => {
                 self.gate.failed(now_ms);
                 record.failures = self.gate.failures();
-                Outcome::Wrong
+                (Outcome::Wrong, None)
             }
-            Err(e) => refused(e),
+            Err(e) => (refused(e), None),
         }
     }
 
     /// Choose `new` under the fresh `salt`. With a record held, `current`
     /// must be its passphrase, checked as `check` checks it; with none,
-    /// `current` must be empty.
+    /// `current` must be empty. `keep` is shown the key of the current
+    /// passphrase (none when none was set) and the new one, and seals what
+    /// the keyring keeps again under the new; the new record is taken only
+    /// when it did, so the blob made next holds the old record and its seal
+    /// or the new record and its seal, never one with the other's.
     pub fn set(
         &mut self,
         current: &[u8],
         new: &[u8],
         salt: &[u8; SALT_LEN],
         now_ms: i64,
+        keep: &mut dyn FnMut(Option<&PassKey>, &PassKey) -> bool,
     ) -> Outcome {
         if rules::acceptable(new).is_err() {
             return Outcome::Invalid;
         }
-        match (self.record.is_some(), current.is_empty()) {
+        let prior = match (self.record.is_some(), current.is_empty()) {
             (true, true) => return Outcome::Held,
-            (true, false) => match self.check(current, now_ms) {
-                Outcome::Taken => {}
-                other => return other,
+            (true, false) => match self.check_keyed(current, now_ms) {
+                (Outcome::Taken, key) => key,
+                (other, _) => return other,
             },
             (false, false) => return Outcome::NoRecord,
-            (false, true) => {}
-        }
+            (false, true) => None,
+        };
         match verify::make(new, salt, &mut || {}) {
-            Ok(record) => {
+            Ok((record, key)) => {
+                if !keep(prior.as_ref(), &key) {
+                    return Outcome::NotKept;
+                }
                 self.record = Some(record);
                 self.gate = Gate::new(0, now_ms);
                 Outcome::Taken

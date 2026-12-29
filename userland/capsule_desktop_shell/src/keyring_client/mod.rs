@@ -26,8 +26,8 @@ use alloc::vec::Vec;
 use nonos_libc::{ipc_call, mk_getpid, slice::service::service_lookup_into};
 use nonos_lock::blob::BLOB_MAX;
 use nonos_lock::wire::{
-    check_request, load_request, reply, set_request, state_request, Secret, COUNT_LEN,
-    REPLY_HDR_LEN,
+    check_request, give_up_request, kept_request, load_request, reply, set_request, shut_request,
+    state_request, Secret, COUNT_LEN, REPLY_HDR_LEN,
 };
 
 const SERVICE: &[u8] = b"keyring";
@@ -63,10 +63,26 @@ pub fn set(seq: u32, current: &[u8], new: &[u8]) -> Option<(i32, Vec<u8>)> {
     call(set_request(seq, mk_getpid(), current, new), seq, DERIVE_TIMEOUT_MS)
 }
 
+/// The same change as `set`, once the person agreed to give up kept chats
+/// that cannot be opened.
+pub fn give_up(seq: u32, current: &[u8], new: &[u8]) -> Option<(i32, Vec<u8>)> {
+    call(give_up_request(seq, mk_getpid(), current, new), seq, DERIVE_TIMEOUT_MS)
+}
+
+/// `blob` is written and persisted.
+pub fn kept(seq: u32, blob: &[u8]) -> Option<(i32, Vec<u8>)> {
+    call(Some(kept_request(seq, mk_getpid(), blob)), seq, QUICK_TIMEOUT_MS)
+}
+
 pub fn load(seq: u32, blob: &[u8]) -> Option<(i32, Vec<u8>)> {
     call(Some(load_request(seq, mk_getpid(), blob)), seq, QUICK_TIMEOUT_MS)
 }
 
 pub fn state(seq: u32) -> Option<(i32, Vec<u8>)> {
     call(Some(state_request(seq, mk_getpid())), seq, QUICK_TIMEOUT_MS)
+}
+
+/// The screen locked: the keyring lets go of the keys it opened for it.
+pub fn shut(seq: u32) -> Option<(i32, Vec<u8>)> {
+    call(Some(shut_request(seq, mk_getpid())), seq, QUICK_TIMEOUT_MS)
 }

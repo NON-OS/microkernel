@@ -21,6 +21,7 @@ mod blob;
 mod handlers;
 pub mod keeper;
 
+pub(crate) use handlers::fresh;
 pub use handlers::{handle, Lock};
 
 /// The keyring's heap beside the Argon2id work area the verifier needs.

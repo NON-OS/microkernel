@@ -24,7 +24,7 @@
 use nonos_libc::{
     mk_keeping, mk_uptime_ms, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_KEY_DOWN, INPUT_KIND_TOUCH,
 };
-use nonos_lock::wire::{answer, Answer};
+use nonos_lock::wire::{answer, Answer, E_STUCK};
 
 use crate::protocol::{read_i32, read_u16, read_u32};
 use crate::server::repaint::repaint;
@@ -83,7 +83,8 @@ pub(super) fn input(ctx: &mut Context, kind: u16, buf: &[u8]) {
         Chosen::Nothing => {}
         Chosen::Redraw => repaint(ctx),
         Chosen::Cancel => close(ctx),
-        Chosen::Save => save(ctx),
+        Chosen::Save => save(ctx, false),
+        Chosen::GiveUp => save(ctx, true),
     }
 }
 
@@ -107,11 +108,16 @@ fn press(ctx: &mut Context, buf: &[u8]) -> Chosen {
 }
 
 /// Current and new to the keyring; the prompt closes when it took them.
-fn save(ctx: &mut Context) {
+fn save(ctx: &mut Context, give_up: bool) {
     repaint(ctx);
     let rid = ctx.issue_request_id();
     let Some(choose) = ctx.lock.choose.as_ref() else { return };
-    let reply = crate::keyring_client::set(rid, choose.current.bytes(), choose.new.bytes());
+    let (current, new) = (choose.current.bytes(), choose.new.bytes());
+    let reply = if give_up {
+        crate::keyring_client::give_up(rid, current, new)
+    } else {
+        crate::keyring_client::set(rid, current, new)
+    };
     let note = match reply.as_ref().map(|(s, b)| answer(*s, b)) {
         Some(Answer::Done(blob)) => {
             ctx.lock.verifier.took(blob);
@@ -129,6 +135,13 @@ fn save(ctx: &mut Context) {
             ChooseNote::Wrong
         }
         Some(Answer::Wait(_)) => ChooseNote::Wait,
+        Some(Answer::Refused(E_STUCK)) if !give_up => {
+            if let Some(c) = ctx.lock.choose.as_mut() {
+                c.stuck();
+            }
+            repaint(ctx);
+            return;
+        }
         _ => ChooseNote::Failed,
     };
     if let Some(c) = ctx.lock.choose.as_mut() {

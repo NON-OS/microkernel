@@ -40,6 +40,9 @@ pub enum ChooseStep {
     Again,
     /// Sent to the keyring; its answer is awaited.
     Saving,
+    /// The kept chats cannot be opened: the change goes on only if the
+    /// person gives them up.
+    GiveUp,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -53,6 +56,8 @@ pub enum ChooseNote {
     Wait,
     /// The keyring did not take it.
     Failed,
+    /// The kept chats cannot be opened under the current passphrase.
+    Stuck,
 }
 
 /// What a key in the prompt asks for.
@@ -63,6 +68,8 @@ pub enum Chosen {
     Cancel,
     /// Send current and new to the keyring.
     Save,
+    /// Send them again, giving up the kept chats that cannot be opened.
+    GiveUp,
 }
 
 pub struct Choose {
@@ -107,11 +114,20 @@ impl Choose {
             ChooseStep::Current => Some(&mut self.current),
             ChooseStep::New => Some(&mut self.new),
             ChooseStep::Again => Some(&mut self.again),
-            ChooseStep::Saving => None,
+            ChooseStep::Saving | ChooseStep::GiveUp => None,
         }
     }
 
     pub fn key(&mut self, code: u32) -> Chosen {
+        // The question whether to give the kept chats up: Enter gives them
+        // up, Escape keeps them and closes the prompt.
+        if self.step == ChooseStep::GiveUp {
+            return match code {
+                super::keys::KEY_ENTER => self.enter(),
+                super::keys::KEY_ESC => Chosen::Cancel,
+                _ => Chosen::Nothing,
+            };
+        }
         let Some(field) = self.field() else {
             return Chosen::Nothing;
         };

@@ -49,6 +49,8 @@ mod keyring_ended_tests;
 mod keyring_generation_tests;
 #[path = "keyring_gitcred_tests.rs"]
 mod keyring_gitcred_tests;
+#[path = "keyring_home_tests.rs"]
+mod keyring_home_tests;
 #[path = "keyring_lock_tests.rs"]
 mod keyring_lock_tests;
 #[path = "keyring_owner_rig.rs"]

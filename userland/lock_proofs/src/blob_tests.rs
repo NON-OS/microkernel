@@ -16,7 +16,9 @@
 
 //! The record as it is kept on disk.
 
-use nonos_lock::blob::{frame, split, Kind, BLOB_MAX, KIND_PLAIN, KIND_SEALED};
+use nonos_lock::blob::{
+    frame, split, Kind, BLOB_MAX, HOMES_ROOM, KIND_PLAIN, KIND_SEALED, KIND_SEALED_HOMES, SEAL_ROOM,
+};
 use nonos_lock::RECORD_LEN;
 
 #[test]
@@ -43,4 +45,16 @@ fn malformed_blobs_are_refused() {
     assert_eq!(split(&long), None);
     let mut small = [0u8; 4];
     assert_eq!(frame(Kind::Sealed, &[1u8; 10], &mut small), None);
+}
+
+#[test]
+fn a_blob_with_homes_has_room_for_the_record_and_the_master_together() {
+    assert_eq!(BLOB_MAX, 1 + nonos_lock::RECORD_LEN + SEAL_ROOM + HOMES_ROOM);
+    let body = [0x5Au8; 200];
+    let mut out = [0u8; BLOB_MAX];
+    let n = frame(Kind::SealedHomes, &body, &mut out).unwrap();
+    assert_eq!(out[0], KIND_SEALED_HOMES);
+    assert_eq!(split(&out[..n]), Some((Kind::SealedHomes, &body[..])));
+    assert_eq!(split(&[KIND_SEALED_HOMES]), None);
+    assert!(frame(Kind::SealedHomes, &[0u8; BLOB_MAX], &mut [0u8; BLOB_MAX + 1]).is_none());
 }

@@ -31,6 +31,16 @@ const EINVAL: i32 = -22;
 
 /// Ok, or why not: the server errno, or `EINVAL` for a path it will not send.
 pub fn rename(old: &[u8], new: &[u8]) -> Result<(), i32> {
+    send(old, new, false)
+}
+
+/// `rename` that takes the place of a file at `new` in the same step, as
+/// rename(2) does: a reader finds the old file or the new one, never neither.
+pub fn replace(old: &[u8], new: &[u8]) -> Result<(), i32> {
+    send(old, new, true)
+}
+
+fn send(old: &[u8], new: &[u8], replace: bool) -> Result<(), i32> {
     if !path::is_valid(old) || !path::is_valid(new) {
         return Err(EINVAL);
     }
@@ -41,6 +51,9 @@ pub fn rename(old: &[u8], new: &[u8]) -> Result<(), i32> {
     body.extend_from_slice(old);
     body.push(new.len() as u8);
     body.extend_from_slice(new);
+    if replace {
+        body.push(1);
+    }
     let mut rx = vec![0u8; 64];
     call_status(OP_RENAME, &body, &mut rx).map(|_| ())
 }

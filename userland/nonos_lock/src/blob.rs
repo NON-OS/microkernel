@@ -18,23 +18,31 @@
 //! a `nonos_vault` blob of the record under the machine key, which the
 //! keyring opens only on this machine in this boot state. Plain: the record
 //! itself, which the keyring takes only on a machine with no TPM to seal
-//! under.
+//! under. Sealed with homes: the sealed record, then the master key of the
+//! kept homes sealed under a key of the passphrase and the machine
+//! (capsule_keyring home/), so one write keeps both or neither.
 
 use crate::record::RECORD_LEN;
 
 pub const KIND_SEALED: u8 = 1;
 pub const KIND_PLAIN: u8 = 2;
+pub const KIND_SEALED_HOMES: u8 = 3;
 
 /// Room the vault's framing may take around a sealed record.
 pub const SEAL_ROOM: usize = 128;
 
-/// The largest blob either kind makes.
-pub const BLOB_MAX: usize = 1 + RECORD_LEN + SEAL_ROOM;
+/// Room the sealed master key of the kept homes may take.
+pub const HOMES_ROOM: usize = 32 + SEAL_ROOM;
+
+/// The largest blob any kind makes.
+pub const BLOB_MAX: usize = 1 + RECORD_LEN + SEAL_ROOM + HOMES_ROOM;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Sealed,
     Plain,
+    /// The sealed record, then the sealed master key of the kept homes.
+    SealedHomes,
 }
 
 /// The kind and body of `bytes`, or None when it is neither.
@@ -46,6 +54,7 @@ pub fn split(bytes: &[u8]) -> Option<(Kind, &[u8])> {
     match kind {
         KIND_SEALED if !body.is_empty() => Some((Kind::Sealed, body)),
         KIND_PLAIN if body.len() == RECORD_LEN => Some((Kind::Plain, body)),
+        KIND_SEALED_HOMES if !body.is_empty() => Some((Kind::SealedHomes, body)),
         _ => None,
     }
 }
@@ -60,6 +69,7 @@ pub fn frame(kind: Kind, body: &[u8], out: &mut [u8]) -> Option<usize> {
     out[0] = match kind {
         Kind::Sealed => KIND_SEALED,
         Kind::Plain => KIND_PLAIN,
+        Kind::SealedHomes => KIND_SEALED_HOMES,
     };
     out[1..n].copy_from_slice(body);
     Some(n)

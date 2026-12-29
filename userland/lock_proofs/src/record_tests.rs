@@ -17,11 +17,11 @@
 //! The record's bytes.
 
 use nonos_lock::argon2::Params;
-use nonos_lock::record::{runnable, MAGIC, PARAMS};
+use nonos_lock::record::{runnable, MAGIC, MAGIC_KEYED, PARAMS};
 use nonos_lock::{Record, RECORD_LEN};
 
 fn sample() -> Record {
-    Record { params: PARAMS, salt: [7u8; 16], tag: [9u8; 32], failures: 5 }
+    Record { keyed: false, params: PARAMS, salt: [7u8; 16], tag: [9u8; 32], failures: 5 }
 }
 
 #[test]
@@ -65,4 +65,16 @@ fn parameters_the_keyring_cannot_run_are_refused() {
     }
     assert!(runnable(PARAMS));
     assert!(runnable(Params { m_kib: 16, t: 1, p: 2 }));
+}
+
+#[test]
+fn a_keyed_record_has_its_own_magic_and_reads_back_keyed() {
+    let mut r = sample();
+    r.keyed = true;
+    let bytes = r.encode();
+    assert_eq!(&bytes[..4], &MAGIC_KEYED);
+    let back = Record::decode(&bytes).unwrap();
+    assert!(back.keyed);
+    assert_eq!((back.tag, back.failures), ([9u8; 32], 5));
+    assert!(!Record::decode(&sample().encode()).unwrap().keyed);
 }

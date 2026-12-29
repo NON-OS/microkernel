@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The keyring's four lock operations, as the keyring, the shell and setup
+//! The keyring's seven lock operations, as the keyring, the shell and setup
 //! frame them. A request is the keyring's header (`seq u32 | op u16 |
 //! 0 u16`) and a body; a reply is `seq u32 | status i32` and a body.
 //!
@@ -24,6 +24,14 @@
 //! | `OP_LOCK_CHECK` 33 | `pid u32 | len u16 | passphrase` | 0 + blob; `E_WRONG` + count + blob; `E_WAIT` + count; `E_NOENT` |
 //! | `OP_LOCK_LOAD` 34 | `pid u32 | blob` | 0; `E_EXIST` one is held; `E_NOENT` this machine cannot open it; `E_BUSY` not now; `E_INVAL` |
 //! | `OP_LOCK_STATE` 35 | `pid u32` | 0 + `set u8` + count + blob (empty when none) |
+//! | `OP_LOCK_SHUT` 38 | `pid u32` | 0: the screen locked, and the keyring let go of every key it held for it |
+//! | `OP_LOCK_KEPT` 39 | `pid u32 | blob` | 0: that blob, the one the keyring holds, is on the disk; `E_NOENT` it is not the one held |
+//! | `OP_LOCK_GIVE_UP` 47 | as `OP_LOCK_SET` | as `OP_LOCK_SET`; `E_INVAL` when the kept homes do open |
+//!
+//! `OP_LOCK_SET` answers `E_STUCK` when the kept homes' master does not open
+//! under the current passphrase: nothing changed. The person is told the kept
+//! chats cannot be opened; only when they agree to give them up is the same
+//! change sent again as `OP_LOCK_GIVE_UP`.
 //!
 //! A count is `failures u32 | wait_ms u32`. Each blob is what to keep on
 //! disk (`blob.rs`).
@@ -36,7 +44,18 @@ pub const OP_LOCK_SET: u16 = 32;
 pub const OP_LOCK_CHECK: u16 = 33;
 pub const OP_LOCK_LOAD: u16 = 34;
 pub const OP_LOCK_STATE: u16 = 35;
-pub const OPS: [u16; 4] = [OP_LOCK_SET, OP_LOCK_CHECK, OP_LOCK_LOAD, OP_LOCK_STATE];
+pub const OP_LOCK_SHUT: u16 = 38;
+pub const OP_LOCK_KEPT: u16 = 39;
+pub const OP_LOCK_GIVE_UP: u16 = 47;
+pub const OPS: [u16; 7] = [
+    OP_LOCK_SET,
+    OP_LOCK_CHECK,
+    OP_LOCK_LOAD,
+    OP_LOCK_STATE,
+    OP_LOCK_SHUT,
+    OP_LOCK_KEPT,
+    OP_LOCK_GIVE_UP,
+];
 
 pub const HDR_LEN: usize = 8;
 pub const REPLY_HDR_LEN: usize = 8;
@@ -56,6 +75,9 @@ pub const E_BUSY: i32 = -16;
 /// A record is held already.
 pub const E_EXIST: i32 = -17;
 pub const E_INVAL: i32 = -22;
+/// The kept homes' master does not open: a change waits for the person to
+/// give the kept chats up (`OP_LOCK_GIVE_UP`).
+pub const E_STUCK: i32 = -131;
 
 /// Bytes that are wiped when they are let go: every request that carries a
 /// passphrase is built in one.
@@ -64,6 +86,12 @@ pub struct Secret(Vec<u8>);
 impl Secret {
     pub fn as_slice(&self) -> &[u8] {
         &self.0
+    }
+}
+
+impl From<Vec<u8>> for Secret {
+    fn from(v: Vec<u8>) -> Secret {
+        Secret(v)
     }
 }
 
@@ -97,6 +125,14 @@ pub fn set_request(seq: u32, pid: u32, current: &[u8], new: &[u8]) -> Option<Sec
     Some(s)
 }
 
+/// `OP_LOCK_GIVE_UP`: `OP_LOCK_SET`'s body, sent once the person agreed to
+/// give up kept chats that cannot be opened.
+pub fn give_up_request(seq: u32, pid: u32, current: &[u8], new: &[u8]) -> Option<Secret> {
+    let mut s = set_request(seq, pid, current, new)?;
+    s.0[4..6].copy_from_slice(&OP_LOCK_GIVE_UP.to_le_bytes());
+    Some(s)
+}
+
 pub fn check_request(seq: u32, pid: u32, passphrase: &[u8]) -> Option<Secret> {
     let l = len16(passphrase)?;
     let mut s = header(seq, OP_LOCK_CHECK, 6 + passphrase.len());
@@ -115,6 +151,21 @@ pub fn load_request(seq: u32, pid: u32, blob: &[u8]) -> Secret {
 
 pub fn state_request(seq: u32, pid: u32) -> Secret {
     let mut s = header(seq, OP_LOCK_STATE, 4);
+    s.0.extend_from_slice(&pid.to_le_bytes());
+    s
+}
+
+/// `OP_LOCK_KEPT`: `blob` is written and persisted where the shell keeps it.
+pub fn kept_request(seq: u32, pid: u32, blob: &[u8]) -> Secret {
+    let mut s = header(seq, OP_LOCK_KEPT, 4 + blob.len());
+    s.0.extend_from_slice(&pid.to_le_bytes());
+    s.0.extend_from_slice(blob);
+    s
+}
+
+/// `OP_LOCK_SHUT`: the screen locked. Its body is the state's (`parse_state`).
+pub fn shut_request(seq: u32, pid: u32) -> Secret {
+    let mut s = header(seq, OP_LOCK_SHUT, 4);
     s.0.extend_from_slice(&pid.to_le_bytes());
     s
 }

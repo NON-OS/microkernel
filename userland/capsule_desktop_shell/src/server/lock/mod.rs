@@ -77,11 +77,23 @@ pub(crate) fn cover(ctx: &mut Context) {
         crate::compositor_client::output_rects::output_rects(ctx.ports.compositor_port, rid)
             .unwrap_or_else(|| alloc::vec![(0, 0, ctx.width, ctx.height)]);
     ctx.lock.screen.lock();
+    // The keys the keyring opened at the last unlock go with it; asked
+    // again each tick until the keyring says so (tick.rs).
+    ctx.lock.shut_due = true;
+    shut(ctx);
     ctx.lock.picture.look(crate::setup::try_wallpaper());
     router::tell(ctx);
     let _ = nonos_libc::slice::debug_held::debug_line_if_held(words::UP_LINE);
     crate::server::repaint::repaint(ctx);
     crate::server::grabs::sync(ctx);
+}
+
+/// Tell the keyring the screen locked: done once it answered.
+pub(super) fn shut(ctx: &mut Context) {
+    let rid = ctx.issue_request_id();
+    if matches!(crate::keyring_client::shut(rid), Some((0, _))) {
+        ctx.lock.shut_due = false;
+    }
 }
 
 /// Where each output's field is, and its buttons while the record cannot

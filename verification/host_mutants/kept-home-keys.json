@@ -1,0 +1,234 @@
+[
+  {
+    "name": "home-kek-without-passphrase",
+    "file": "userland/capsule_keyring/src/home/seal.rs",
+    "old": "    label[KEK_LABEL.len()..].copy_from_slice(pass_key);\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-key-any-listing",
+    "file": "userland/capsule_keyring/src/home/seal.rs",
+    "old": "    out[LISTING_RECORD.len()..n].copy_from_slice(listing);\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-shut-keeps-master",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "            wipe(m);\n        }\n        self.open = None;",
+    "new": "            wipe(m);\n        }",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-any-caller",
+    "file": "userland/capsule_keyring/src/home/answer.rs",
+    "old": " && owner_of(RUN_ROLE) == Some(sender_pid)",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-stuck-said-locked",
+    "file": "userland/capsule_keyring/src/home/answer.rs",
+    "old": "        (true, true) if homes.stuck() => E_WRONG,\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-stuck-drawn-again",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "                Err(_) => {\n                    self.stuck = true;\n                    Opened::Stuck\n                }",
+    "new": "                Err(_) => {\n                    self.sealed = None;\n                    Opened::Stuck\n                }",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "keeper-change-without-reseal",
+    "file": "userland/capsule_keyring/src/lock/keeper.rs",
+    "old": "                if !keep(prior.as_ref(), &key) {",
+    "new": "                if !keep(prior.as_ref(), &key) && false {",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "keeper-no-migration",
+    "file": "userland/capsule_keyring/src/lock/keeper.rs",
+    "old": "                        self.record = Some(keyed);\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "verify-key-is-tag",
+    "file": "userland/nonos_lock/src/verify.rs",
+    "old": "    key.0.copy_from_slice(&out[TAG_LEN..]);",
+    "new": "    key.0.copy_from_slice(&out[..TAG_LEN]);",
+    "crate": "userland/lock_proofs",
+    "test": "verify_tests"
+  },
+  {
+    "name": "verify-old-record-read-keyed",
+    "file": "userland/nonos_lock/src/verify.rs",
+    "old": "    if !record.keyed {",
+    "new": "    if false {",
+    "crate": "userland/lock_proofs",
+    "test": "verify_tests"
+  },
+  {
+    "name": "home-rekey-under-old",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "        let Ok(mut k) = kek(root, new_key) else { return false };",
+    "new": "        let Ok(mut k) = kek(root, &[1u8; 32]) else { return false };",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-new-without-shell",
+    "file": "userland/capsule_keyring/src/home/answer.rs",
+    "old": "        OP_HOME_NEW if rest.is_empty() && !homes.heard_lately(now_ms) => (E_LOCKED, Vec::new()),\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-heard-any-time",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "(0..=HEARD_MS).contains(&now_ms.saturating_sub(at))",
+    "new": "now_ms >= at",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-opens-unbounded",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "        if n >= OPENS {\n            return false;\n        }\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-opens-window-never-ends",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "        if now_ms.saturating_sub(start) >= OPEN_WINDOW_MS || now_ms < start {",
+    "new": "        if now_ms < start {",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "shell-shut-late-after-unlock",
+    "file": "userland/capsule_desktop_shell/src/state/lock/shut_rule.rs",
+    "old": "        (true, false) => Shut::Drop,",
+    "new": "        (true, false) => Shut::Ask,",
+    "crate": "userland/desktop_proofs",
+    "test": "shut_tests"
+  },
+  {
+    "name": "shell-shut-never-again",
+    "file": "userland/capsule_desktop_shell/src/state/lock/shut_rule.rs",
+    "old": "        (true, true) => Shut::Ask,",
+    "new": "        (true, true) => Shut::Idle,",
+    "crate": "userland/desktop_proofs",
+    "test": "shut_tests"
+  },
+  {
+    "name": "home-new-before-the-master-is-on-disk",
+    "file": "userland/capsule_keyring/src/home/answer.rs",
+    "old": "        OP_HOME_NEW if rest.is_empty() && !homes.on_disk() => (E_BUSY, Vec::new()),\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-made-master-counted-on-disk",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "                    self.unwritten = true;\n",
+    "new": "",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-written-never-clears",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "    pub fn written(&mut self) {\n        self.unwritten = false;\n",
+    "new": "    pub fn written(&mut self) {\n",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-read-back-master-not-on-disk",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "        self.stuck = false;\n        self.unwritten = false;\n    }\n\n    /// The shell wrote",
+    "new": "        self.stuck = false;\n    }\n\n    /// The shell wrote",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-kept-any-blob",
+    "file": "userland/capsule_keyring/src/home/rule.rs",
+    "old": "    !held.is_empty() && held == written\n",
+    "new": "    !held.is_empty()\n",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-kept-when-none-held",
+    "file": "userland/capsule_keyring/src/home/rule.rs",
+    "old": "    !held.is_empty() && held == written\n",
+    "new": "    held == written\n",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-give-up-while-it-opens",
+    "file": "userland/capsule_keyring/src/home/rule.rs",
+    "old": "    !give_up || stuck\n",
+    "new": "    true\n",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-stuck-answers-busy",
+    "file": "userland/capsule_keyring/src/home/rule.rs",
+    "old": "        E_STUCK\n",
+    "new": "        E_BUSY\n",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "home-forget-keeps-sealed",
+    "file": "userland/capsule_keyring/src/home/homes.rs",
+    "old": "        self.shut();\n        self.sealed = None;\n",
+    "new": "        self.shut();\n",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "lock-give-up-on-the-set-op",
+    "file": "userland/nonos_lock/src/wire.rs",
+    "old": "    s.0[4..6].copy_from_slice(&OP_LOCK_GIVE_UP.to_le_bytes());\n",
+    "new": "",
+    "crate": "userland/lock_proofs",
+    "test": "wire_tests"
+  },
+  {
+    "name": "shell-give-up-escape-gives-up",
+    "file": "userland/capsule_desktop_shell/src/state/lock/choose.rs",
+    "old": "                super::keys::KEY_ESC => Chosen::Cancel,\n",
+    "new": "                super::keys::KEY_ESC => self.enter(),\n",
+    "crate": "userland/desktop_proofs",
+    "test": "prompt_tests"
+  },
+  {
+    "name": "shell-give-up-sent-at-once",
+    "file": "userland/capsule_desktop_shell/src/state/lock/choose/step.rs",
+    "old": "                self.step = ChooseStep::Saving;\n                Chosen::GiveUp\n",
+    "new": "                Chosen::GiveUp\n",
+    "crate": "userland/desktop_proofs",
+    "test": "prompt_tests"
+  }
+]
