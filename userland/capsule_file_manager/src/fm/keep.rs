@@ -66,6 +66,15 @@ impl Sign {
             Sign::Gone => "gone at power off",
         }
     }
+
+    /// The same said in fewer words, for a column too narrow for `words`.
+    pub fn short(self) -> &'static str {
+        match self {
+            Sign::Kept => "kept",
+            Sign::Older => "older copy kept",
+            Sign::Gone => "not kept",
+        }
+    }
 }
 
 /// The sign of the file `label` among the folder's `kept`; a folder has none.
