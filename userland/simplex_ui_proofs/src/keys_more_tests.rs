@@ -52,3 +52,15 @@ fn the_help_line_names_every_key_of_an_action() {
 fn the_session_is_said_to_be_live_before_a_name() {
     assert!(HOME_LIVE.contains("live") && HOME_LIVE.contains("powers off"));
 }
+
+#[test]
+fn the_header_says_how_far_the_window_is_in_plain_words() {
+    use crate::model::focus::Conn;
+    use crate::model::says::{link_words, LINK_DOWN, LINK_WAITING};
+    assert_eq!(link_words(Conn::Offline), LINK_DOWN);
+    assert_eq!(link_words(Conn::Waiting), LINK_WAITING);
+    assert_eq!(link_words(Conn::Ready), "", "nothing once the chats are there");
+    for words in [LINK_DOWN, LINK_WAITING] {
+        assert!(!words.contains("core") && !words.contains('.'), "{words}");
+    }
+}

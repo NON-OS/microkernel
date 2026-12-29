@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lines the model writes for the header's notice.
+//! The lines the model writes for the header and its notice.
+
+use super::focus::Conn;
 
 /// The notice beside a one-time link the core just made.
 pub const INVITATION: &str = "a one-time link for one person: show the code or copy the link";
@@ -39,6 +41,20 @@ pub const NOT_SET_UP: &str = "SimpleX could not be set up; try again";
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
 /// The keys of the window, under the chat list.
+/// What the header says while the window has no channel to the chat
+/// program, and while that channel is asked for the chats.
+pub const LINK_DOWN: &str = "not connected";
+pub const LINK_WAITING: &str = "connecting";
+
+/// The header's word for how far the window is: none once it is ready.
+pub fn link_words(conn: Conn) -> &'static str {
+    match conn {
+        Conn::Offline => LINK_DOWN,
+        Conn::Waiting => LINK_WAITING,
+        Conn::Ready => "",
+    }
+}
+
 pub const KEYS: &str = "Ctrl+N invite  Ctrl+D address  Ctrl+L connect  Ctrl+A accept";
 
 /// Where the profile about to be made is kept. Homes kept across reboots are
