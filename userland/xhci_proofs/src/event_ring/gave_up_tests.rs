@@ -114,7 +114,7 @@ fn both_lines_are_said_where_they_are_timed() {
     assert!(TIMEOUT.find("let began = uptime_ms();").unwrap() < recover && recover < said);
     assert!(TIMEOUT[said..].contains("debug_line(said.as_bytes())"));
     let dispatch = RUNNER.find("mux.dispatch(&req, body, &mut tx);").unwrap();
-    assert!(RUNNER.find("let came = uptime_ms();").unwrap() < dispatch);
+    assert!(RUNNER.find("let came = came(queued_ms, now);").unwrap() < dispatch);
     assert!(
         RUNNER[dispatch..].contains("late_line::late(req.op, uptime_ms().saturating_sub(came))")
     );

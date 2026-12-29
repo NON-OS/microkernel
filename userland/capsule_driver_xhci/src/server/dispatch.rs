@@ -26,7 +26,7 @@ use crate::server::{context::Context, error::reply_with_status};
 /// it, and while it cannot be every such request is refused with E_NODEV;
 /// status requests are answered either way.
 pub fn dispatch(ctx: &mut Context, req: &Request, body: &[u8], tx: &mut [u8]) {
-    let status = matches!(req.op, OP_HEALTHCHECK | OP_CONTROLLER_STATUS | OP_PORT_STATUS);
+    let status = is_status(req.op);
     if ctx.driver.failed() {
         ctx.driver.dead = true;
     }
@@ -37,4 +37,10 @@ pub fn dispatch(ctx: &mut Context, req: &Request, body: &[u8], tx: &mut [u8]) {
     if ctx.driver.failed() {
         ctx.driver.dead = true;
     }
+}
+
+/// A request that only reads what the controller says of itself and its
+/// ports, answered even while the controller is down.
+pub(crate) fn is_status(op: u16) -> bool {
+    matches!(op, OP_HEALTHCHECK | OP_CONTROLLER_STATUS | OP_PORT_STATUS)
 }

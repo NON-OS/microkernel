@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+pub mod came;
 pub mod context;
 mod dispatch;
 mod error;
@@ -52,3 +53,5 @@ mod service_interrupts;
 mod sweep;
 mod vouch;
 pub use runner::run;
+
+pub(crate) use dispatch::is_status;

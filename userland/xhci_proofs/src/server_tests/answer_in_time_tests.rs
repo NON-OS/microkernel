@@ -61,7 +61,7 @@ fn every_wait_on_the_path_ends_with_the_request() {
     assert_eq!(held(5_000, 10_000, 12_000), 0, "nothing left");
     assert_eq!(held(1_000, 10_000, 2_000), 1_000, "a short wait as asked");
     const { assert!(REQUEST_WAITS_MS + ABORT_TIMEOUT_MS < CALLER_WAIT_MS, "an abort still fits") };
-    let came = RUNNER.find("let came = uptime_ms();").unwrap();
+    let came = RUNNER.find("let came = came(queued_ms, now);").unwrap();
     let begun = RUNNER.find("crate::controller::budget::begin(came);").unwrap();
     let dispatch = RUNNER.find("mux.dispatch(&req, body, &mut tx);").unwrap();
     let ended = RUNNER.find("crate::controller::budget::end();").unwrap();
