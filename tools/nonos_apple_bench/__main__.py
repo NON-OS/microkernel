@@ -51,9 +51,10 @@ def run(a):
         boot_object, counts = build.boot_object(sh, a, keys, out, a.desktop)
         keys.delete()
         print(f"apple-bench: {counts[0]} register accesses patched in the kernel, {counts[1]} in the stage")
-        raw, registers, samples, alive = guest.run(a.qemu, a.accel, Path(folder), boot_object, a.seconds)
+        height = machine.height(a.desktop)
+        raw, registers, samples, alive = guest.run(a.qemu, a.accel, Path(folder), boot_object, a.seconds, height)
         qemu_log = (Path(folder) / "qemu.log").read_text(errors="replace")
-    size = machine.WIDTH, machine.HEIGHT, machine.STRIDE
+    size = machine.WIDTH, height, machine.STRIDE
     lines = panel.text(raw, *size, font.glyphs())
     picture = panel.png(raw, *size)
     (out / "panel.png").write_bytes(picture)
