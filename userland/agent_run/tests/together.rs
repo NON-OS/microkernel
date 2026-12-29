@@ -24,7 +24,7 @@ use std::collections::BTreeMap;
 use agent_run::tide::{Clock, Tide, Tokenizer, Wire};
 use tide_abi::{
     errno, read, write, write_failure, Body, CpuClass, EndState, Frame, Handle, ModelInfo, Op,
-    OpenSession, Poll, Priority, Submit, TokensReply,
+    OpenSession, Poll, Priority, Status, Submit, TokensReply,
 };
 
 /// The stand-in engine: at most `room` sessions open, each answering its
@@ -117,6 +117,16 @@ impl Wire for Engine {
                 self.open.remove(&h.id);
                 self.closed.push(h.id);
                 write(reply, ok, &Handle { id: h.id }, &[]).unwrap()
+            }
+            Op::Status => {
+                let s = Status {
+                    sessions_alive: self.open.len() as u32,
+                    models_open: 1,
+                    resident_bytes: 7 << 20,
+                    kv_bytes: 3 << 20,
+                    ..Status::default()
+                };
+                write(reply, ok, &s, &[]).unwrap()
             }
             _ => write(reply, ok, &Handle { id: 0 }, &[]).unwrap(),
         })
@@ -227,4 +237,17 @@ fn an_answer_past_its_time_ends_and_its_session_is_closed() {
     let late = Err("engine.tide did not finish the answer in the time given");
     assert_eq!(answers(&got), vec![late, late]);
     assert!(t.wire.open.is_empty());
+}
+
+#[test]
+fn the_model_opens_once_and_the_status_of_the_engine_is_read() {
+    let mut t = tide(Engine::new(4));
+    assert_eq!(t.open(), Ok(3));
+    assert_eq!(t.open(), Ok(3), "opened once, then kept");
+    let s = t.status().unwrap();
+    assert_eq!((s.models_open, s.sessions_alive, s.resident_bytes, s.kv_bytes), (1, 0, 7 << 20, 3 << 20));
+    let mut e = Engine::new(4);
+    e.model_gone = true;
+    let mut t = tide(e);
+    assert_eq!(t.open(), Err("the coder model is not on this machine"));
 }
