@@ -20,6 +20,7 @@
 //! core says of a group is said in the header and kept as the person's
 //! place in it; a group the person is not in takes no message.
 
+use crate::proto::clean::quoted as q;
 use alloc::format;
 use alloc::string::String;
 
@@ -116,45 +117,49 @@ impl Model {
                 self.set_standing(chat, &name, Standing::Member);
                 let at = self.find(chat).unwrap_or(0);
                 self.select(at);
-                format!("made the group {name}; /add <contact> invites someone")
+                format!("made the group {}; /add <contact> invites someone", q(&name))
             }
             GroupEvent::Invited { chat, group, by } => {
                 self.set_standing(chat, &group, Standing::Invited);
-                format!("{by} invites you to {group}; open it and type /join")
+                format!("{} invites you to {}; open it and type /join", q(&by), q(&group))
             }
-            GroupEvent::SentInvite { group, contact } => format!("invited {contact} to {group}"),
+            GroupEvent::SentInvite { group, contact } => {
+                format!("invited {} to {}", q(&contact), q(&group))
+            }
             GroupEvent::Joining(chat, name) => {
                 self.set_standing(chat, &name, Standing::Member);
-                format!("joining {name}")
+                format!("joining {}", q(&name))
             }
             GroupEvent::Joined { chat, group, member } => {
                 self.set_standing(chat, &group, Standing::Member);
                 match member.is_empty() {
-                    true => format!("you joined {group}"),
-                    false => format!("{member} joined {group}"),
+                    true => format!("you joined {}", q(&group)),
+                    false => format!("{} joined {}", q(&member), q(&group)),
                 }
             }
             GroupEvent::Left { chat, group, member: None } => {
                 self.set_standing(chat, &group, Standing::Left);
-                format!("you left {group}")
+                format!("you left {}", q(&group))
             }
-            GroupEvent::Left { group, member: Some(m), .. } => format!("{m} left {group}"),
+            GroupEvent::Left { group, member: Some(m), .. } => {
+                format!("{} left {}", q(&m), q(&group))
+            }
             GroupEvent::Removed { chat, group, member: None } => {
                 self.set_standing(chat, &group, Standing::Removed);
-                format!("you were removed from {group}")
+                format!("you were removed from {}", q(&group))
             }
             GroupEvent::Removed { group, member: Some(m), .. } => {
-                format!("{m} was removed from {group}")
+                format!("{} was removed from {}", q(&m), q(&group))
             }
             GroupEvent::Ended(chat, name) => {
                 self.set_standing(chat, &name, Standing::Ended);
-                format!("{name} was deleted by its owner")
+                format!("{} was deleted by its owner", q(&name))
             }
             GroupEvent::Members(chat, names) => {
                 let said = names
                     .iter()
                     .take(NAMES_SAID)
-                    .cloned()
+                    .map(|n| q(n))
                     .collect::<alloc::vec::Vec<_>>()
                     .join(", ");
                 let more = names.len().saturating_sub(NAMES_SAID);

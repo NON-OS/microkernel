@@ -38,7 +38,7 @@ fn ctrl_a_accepts_the_oldest_request_and_says_when_there_is_none() {
     assert!(m.on_key(Key::Accept));
     assert_eq!(m.outbox, [Cmd::Accept(4)]);
     assert!(m.requests.is_empty());
-    assert_eq!(m.notice, "accepting carol");
+    assert_eq!(m.notice, "accepting “carol”");
 }
 
 #[test]

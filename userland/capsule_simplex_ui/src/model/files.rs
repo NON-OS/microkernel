@@ -95,7 +95,7 @@ impl Model {
             return;
         };
         self.outbox.push(Cmd::ReceiveFile(f.id, name.clone()));
-        self.notice = format!("saving {name} to the files folder");
+        self.notice = format!("saving {} to the files folder", crate::proto::clean::quoted(&name));
     }
 
     /// The core moved files on: each item takes the place of what was shown.
@@ -104,11 +104,18 @@ impl Model {
             if let Some(f) = &ci.item.file {
                 match f.state {
                     FileState::Received => {
-                        self.notice = format!("{} is in the files folder", f.name);
+                        self.notice = format!(
+                            "{} is in the files folder",
+                            crate::proto::clean::quoted(&f.name)
+                        );
                         self.say_step(super::dev_line::Step::FileDone);
                     }
                     FileState::Waiting(_) | FileState::NotReceived(_) | FileState::NotSent(_) => {
-                        self.notice = format!("{}: {}", f.name, state_words(f.state));
+                        self.notice = format!(
+                            "{}: {}",
+                            crate::proto::clean::quoted(&f.name),
+                            state_words(f.state)
+                        );
                     }
                     _ => {}
                 }

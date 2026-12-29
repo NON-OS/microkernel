@@ -77,7 +77,7 @@ fn made() -> Model {
 fn a_group_is_made_and_a_contact_invited_by_name() {
     let mut m = made();
     assert_eq!(standing(&m), Standing::Member);
-    assert!(m.notice.starts_with("made the group team"));
+    assert!(m.notice.starts_with("made the group “team”"));
     line(&mut m, "/add bob");
     assert_eq!(m.outbox, [Cmd::AddMember(GROUP, CONTACT)]);
     assert_eq!(m.outbox[0].text(), "/_add #3 7 member");
@@ -91,7 +91,7 @@ fn a_group_is_made_and_a_contact_invited_by_name() {
             member(5, "bob", "invited")
         ),
     );
-    assert_eq!(m.notice, "invited bob to team");
+    assert_eq!(m.notice, "invited “bob” to “team”");
     line(&mut m, "/add nobody");
     assert!(m.outbox.is_empty());
     assert_eq!(m.notice, "no contact is named nobody");
@@ -125,7 +125,7 @@ fn an_invitation_is_taken_and_the_group_takes_messages_only_once_joined() {
         ),
     );
     assert_eq!(standing(&m), Standing::Invited);
-    assert_eq!(m.notice, "bob invites you to team; open it and type /join");
+    assert_eq!(m.notice, "“bob” invites you to “team”; open it and type /join");
     let at = m.find(here()).unwrap();
     m.select(at);
     assert!(!line(&mut m, "hello"), "no message before joining");
@@ -154,7 +154,7 @@ fn members_join_are_listed_and_each_message_names_who_wrote_it() {
             member(5, "bob", "connected")
         ),
     );
-    assert_eq!(m.notice, "bob joined team");
+    assert_eq!(m.notice, "“bob” joined “team”");
     say(
         &mut m,
         &format!(
@@ -163,7 +163,7 @@ fn members_join_are_listed_and_each_message_names_who_wrote_it() {
             member(6, "carol\\u202e\\u0007", "connected")
         ),
     );
-    assert_eq!(m.notice, "carol joined team", "a name is held");
+    assert_eq!(m.notice, "“carol” joined “team”", "a name is held");
     line(&mut m, "/members");
     assert_eq!(m.outbox, [Cmd::Members(GROUP)]);
     assert_eq!(m.outbox[0].text(), "/_members #3");
@@ -180,7 +180,7 @@ fn members_join_are_listed_and_each_message_names_who_wrote_it() {
             group_info("creator")
         ),
     );
-    assert_eq!(m.notice, "3 in the group besides you: bob, carol, dave");
+    assert_eq!(m.notice, "3 in the group besides you: “bob”, “carol”, “dave”");
     assert_eq!(m.chats[m.find(here()).unwrap()].members, ["bob", "carol", "dave"]);
     let wrote = |id: i64, who: &str, text: &str| {
         format!(
@@ -214,7 +214,7 @@ fn leaving_being_removed_and_a_group_ended_close_it_to_messages() {
             member(5, "bob", "left")
         ),
     );
-    assert_eq!((m.notice.as_str(), standing(&m)), ("bob left team", Standing::Member));
+    assert_eq!((m.notice.as_str(), standing(&m)), ("“bob” left “team”", Standing::Member));
     say(
         &mut m,
         &format!(
@@ -226,7 +226,7 @@ fn leaving_being_removed_and_a_group_ended_close_it_to_messages() {
     );
     assert_eq!(
         (m.notice.as_str(), standing(&m)),
-        ("carol was removed from team", Standing::Member)
+        ("“carol” was removed from “team”", Standing::Member)
     );
     say(
         &mut m,
@@ -238,7 +238,7 @@ fn leaving_being_removed_and_a_group_ended_close_it_to_messages() {
     );
     assert_eq!(
         (m.notice.as_str(), standing(&m)),
-        ("you were removed from team", Standing::Removed)
+        ("you were removed from “team”", Standing::Removed)
     );
     assert!(!line(&mut m, "still here?"));
     assert_eq!(m.notice, "you were removed from this group");
@@ -254,14 +254,14 @@ fn leaving_being_removed_and_a_group_ended_close_it_to_messages() {
     );
     assert_eq!(
         (m.notice.as_str(), standing(&m)),
-        ("team was deleted by its owner", Standing::Ended)
+        ("“team” was deleted by its owner", Standing::Ended)
     );
     let mut l = made();
     line(&mut l, "/leave");
     assert_eq!(l.outbox, [Cmd::LeaveGroup(GROUP)]);
     assert_eq!(l.outbox[0].text(), "/_leave #3");
     say(&mut l, &format!(r#"{{"type":"leftMemberUser","groupInfo":{}}}"#, group_info("left")));
-    assert_eq!((l.notice.as_str(), standing(&l)), ("you left team", Standing::Left));
+    assert_eq!((l.notice.as_str(), standing(&l)), ("you left “team”", Standing::Left));
 }
 
 #[test]
