@@ -6296,7 +6296,8 @@ fi # NONOS_STATIC_IN_FLAKE
 # glide ends on its point, a film takes the size the guest is drawn at, and
 # the input burst keeps its rates and reads every driver's drop lines, and
 # the disk rate boots each disk on each CPU count and reads the vfs line
-# (tools/nonos_drive).
+# (tools/nonos_drive), and stuck.txt reads as each CPU's function, flags and
+# the statics its registers point into (stuck_read.py).
 if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_plug nonos_drive.test_record nonos_drive.test_steps_files \
     nonos_drive.test_glide nonos_drive.test_screen nonos_drive.test_burst \
@@ -6304,7 +6305,7 @@ if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_ends nonos_drive.test_then nonos_drive.test_upto nonos_drive.test_within \
     nonos_drive.test_rounds nonos_drive.test_awake nonos_drive.test_login_terminal nonos_drive.test_wait_gap \
     nonos_drive.test_desktop nonos_drive.test_logged nonos_drive.test_census_order \
-    nonos_drive.test_pair nonos_drive.test_drive_pair) 2>&1)"; then
+    nonos_drive.test_pair nonos_drive.test_drive_pair nonos_drive.test_stuck_read) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2

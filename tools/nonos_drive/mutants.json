@@ -244,5 +244,41 @@
   "file": "tools/nonos_drive/batch.py",
   "old": "        if status == \"fail\" and not gone and keep:",
   "new": "        if False:"
+ },
+ {
+  "name": "stuck-if-ignored",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "said.append(\"interrupts on\" if rfl & IF_BIT else \"interrupts OFF\")",
+  "new": "said.append(\"interrupts on\")"
+ },
+ {
+  "name": "stuck-halt-unsaid",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "    if regs.get(\"HLT\") == 1:\n        said.append(\"halted\")\n",
+  "new": ""
+ },
+ {
+  "name": "stuck-spin-unsaid",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "if any(re.search(r\"\\bpause\\b\", c) for c in code[:4]):",
+  "new": "if False:"
+ },
+ {
+  "name": "stuck-statics-any-distance",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "if hit and hit[1] < 0x1000:",
+  "new": "if hit:"
+ },
+ {
+  "name": "stuck-text-as-data",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "hit = symbols.at(rip, TEXT)",
+  "new": "hit = symbols.at(rip, TEXT | DATA)"
+ },
+ {
+  "name": "stuck-code-to-wrong-cpu",
+  "file": "tools/nonos_drive/stuck_read.py",
+  "old": "            out[code][\"code\"].append(line.strip())",
+  "new": "            out.setdefault(0, {\"regs\": {}, \"code\": []})[\"code\"].append(line.strip())"
  }
 ]

@@ -20,7 +20,8 @@ each rule of the record size, broken, must fail test_screen.py, and each
 rule of a glide, test_glide.py; a logged: step that reads only what came
 after it began, test_logged.py; rows with no machine at all recorded as
 skipped, not as errors, test_batch.py; a desktop: step that passes behind
-the lock screen, test_desktop.py. Each mutant
+the lock screen, test_desktop.py; each rule of reading stuck.txt against the
+kernel symbols, test_stuck_read.py. Each mutant
 is applied to a copy of the files and the suites must fail; the unmutated
 copy must pass; a mutant that no longer applies exactly once fails too, so
 none rots into testing nothing."""
@@ -46,10 +47,12 @@ COPY = ("userland/capsule_install/e2e/qmp.py", "tools/nonos_drive/__init__.py",
         "userland/capsule_install/e2e/steps.py", "tools/nonos_drive/test_logged.py",
         "tools/nonos_drive/test_batch.py", "tools/nonos-drive-batch", "tools/nonos_drive/test_desktop.py",
         "tools/nonos_drive/test_within.py", "tools/nonos_drive/test_steps_files.py",
-        "tools/nonos_drive/pair.py")
+        "tools/nonos_drive/pair.py", "tools/nonos_drive/stuck_read.py",
+        "tools/nonos_drive/test_stuck_read.py")
 SUITES = ("tools.nonos_drive.test_keys", "tools.nonos_drive.test_caption",
           "tools.nonos_drive.test_screen", "tools.nonos_drive.test_glide", "tools.nonos_drive.test_logged",
-          "tools.nonos_drive.test_batch", "tools.nonos_drive.test_desktop", "tools.nonos_drive.test_within")
+          "tools.nonos_drive.test_batch", "tools.nonos_drive.test_desktop", "tools.nonos_drive.test_within",
+          "tools.nonos_drive.test_stuck_read")
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
 
 
