@@ -27,7 +27,6 @@ use crate::pm::format::u32_decimal;
 use super::super::metrics::{card_metrics, metrics};
 use super::super::text;
 use super::ovw_auth_delta::delta;
-use super::ovw_authority::PAD;
 
 // The swatch is the strip's slot, so the eye that learned the four positions in
 // the table reads this card without relearning them.
@@ -48,7 +47,7 @@ pub(super) fn row(
     let (r, (x, y, w)) = (roles(), at);
     let (held, was) = counts;
     let (fonts, c, s) = (metrics(), card_metrics(), scale());
-    let (pad, key_h, px, body_px) = (s.px(PAD), s.px(KEY_H), fonts.num_px, fonts.body_px);
+    let (pad, key_h, px, body_px) = (c.card_pad, s.px(KEY_H), fonts.num_px, fonts.body_px);
     let tint = if held == 0 { r.muted } else { tone.colour(&r) };
 
     let key_y = y + h.saturating_sub(key_h) / 2;

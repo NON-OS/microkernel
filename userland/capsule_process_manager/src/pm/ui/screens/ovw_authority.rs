@@ -39,19 +39,18 @@ use nonos_toolkit::widgets::{Card, Rect};
 
 use crate::pm::state::State;
 
-use super::super::metrics::{card_metrics, metrics};
+use super::super::metrics::{card_metrics, metrics, CARD_ROW_GAP};
 use super::super::risk_strip::CLASSES;
 use super::super::text;
 use super::ovw_auth_labels::LABELS;
 use super::ovw_auth_row::row;
 
-pub(super) const PAD: u32 = 8;
-const CAPTION_GAP: u32 = 2;
-
 pub(super) fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32) {
     let (r, c, s) = (roles(), card_metrics(), scale());
     Card::new().draw(fb, Rect { x, y, w, h: c.card_h });
-    let (px, pad, icon) = (metrics().body_px, s.px(PAD), c.card_icon);
+    // The card's own inset and spacing, as the cards beside it have: its
+    // caption on their line and its counts as far from the edge as theirs.
+    let (px, pad, icon) = (metrics().body_px, c.card_pad, c.card_icon);
     let body = line_height(px).max(1) as u32;
     let cap_y = y + pad;
     let icon_y = cap_y + body.saturating_sub(icon) / 2;
@@ -62,16 +61,17 @@ pub(super) fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32)
     let start = state.monitor.start_posture();
 
     /*
-     * Rows are exactly one line tall and anchored under the caption, so they can
+     * Rows are one line tall, a row gap apart, anchored under the caption, so they can
      * never overlap it however the face measures. Whatever is left over falls at
      * the bottom of the card rather than being spread between the rows, which
      * keeps a four-row stack reading as one block.
      */
-    let top = cap_y + body + s.px(CAPTION_GAP);
+    let top = cap_y + body + c.card_line_gap;
+    let step = body + s.px(CARD_ROW_GAP);
 
     for (i, (mask, tone)) in CLASSES.iter().enumerate() {
         let held = now.held(*mask);
         let was = start.held(*mask);
-        row(fb, (x, top + body * i as u32, w), body, LABELS[i], (held, was), *tone);
+        row(fb, (x, top + step * i as u32, w), body, LABELS[i], (held, was), *tone);
     }
 }
