@@ -37,6 +37,8 @@ pub fn start(ctx: &mut Context) {
     // stays locked and says so; it opens once the disk says none is.
     ctx.lock.held_for_disk = !was_locked && !ctx.lock.offered() && ctx.lock.verifier.waiting();
     if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {
+        let line = crate::state::lock::words::BY_START_LINE;
+        let _ = nonos_libc::slice::debug_held::debug_line_if_held(line);
         cover(ctx);
     }
 }

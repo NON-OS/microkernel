@@ -185,10 +185,35 @@ fn a_boot_with_a_passphrase_set_starts_locked() {
     // screen also stays covered while the disk has not said (disk_tests.rs).
     assert!(START.contains("Some(blob) => load(ctx, &blob),"));
     let disk = START.find("    disk(ctx);\n").unwrap();
-    let cover = START
-        .find(
-            "if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {\n        cover(ctx);",
-        )
+    let held = START
+        .find("if was_locked || ctx.lock.offered() || ctx.lock.held_for_disk {\n")
         .unwrap();
-    assert!(disk < cover);
+    let branch = &START[held..held + START[held..].find("\n    }\n").unwrap()];
+    assert!(branch.contains("\n        cover(ctx);"), "covered in that branch");
+    assert!(disk < held);
+}
+
+/// A lock screen came up in a walk with nothing on serial to say why: each
+/// way it comes up says its cause just before, and only when it will come up.
+#[test]
+fn each_way_the_lock_comes_up_says_its_cause_first() {
+    let pairs = [
+        (CHORDS, "words::BY_CHORD_LINE", "crate::server::lock::lock_now(ctx)"),
+        (LID, "words::BY_LID_LINE", "crate::server::lock::lock_now(ctx)"),
+        (LOCK, "say_why(ctx, words::BY_IDLE_LINE)", "        cover(ctx);"),
+        (START, "words::BY_START_LINE", "        cover(ctx);"),
+    ];
+    for (src, said, locks) in pairs {
+        let s = src.find(said).unwrap_or_else(|| panic!("{said} is said"));
+        let l = s + src[s..].find(locks).unwrap_or_else(|| panic!("{locks} after {said}"));
+        assert!(s < l);
+    }
+    let why = LOCK.find("pub fn say_why(").unwrap();
+    let body = &LOCK[why..LOCK[why..].find("\n}\n").map_or(LOCK.len(), |e| why + e)];
+    assert!(body.contains("if ctx.lock.offered() && !ctx.lock.screen.covers() {"));
+    let words = include_str!("../../../../capsule_desktop_shell/src/state/lock/words.rs");
+    for line in ["BY_CHORD_LINE", "BY_LID_LINE", "BY_IDLE_LINE", "BY_START_LINE"] {
+        let at = words.find(&format!("pub const {line}: &[u8] = b\"[SHELL] lock: ")).unwrap();
+        assert!(words[at..].split_once('\n').unwrap().0.ends_with("\\n\";"), "{line}");
+    }
 }
