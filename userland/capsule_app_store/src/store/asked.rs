@@ -30,6 +30,8 @@ pub enum Asked {
     InImage,
     /// A Linux listing the market says this machine cannot install yet.
     NotReady,
+    /// A listing whose name the window did not show whole.
+    Unseen,
     /// The last install stopped for a reason no retry changes.
     Cannot,
     /// An uninstall was queued.

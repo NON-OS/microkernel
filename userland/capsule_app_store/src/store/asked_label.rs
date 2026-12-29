@@ -32,6 +32,7 @@ impl Asked {
             Asked::NotInstallable => b"nothing is selected",
             Asked::InImage => b"part of this system: start it from the dock",
             Asked::NotReady => b"this machine cannot install it yet: see its gates",
+            Asked::Unseen => b"its name is not shown whole: make the window larger first",
             Asked::Cannot => b"asking again cannot change this",
             Asked::Removing => b"uninstall requested",
             Asked::NotInstalled => b"it is not installed, so there is nothing to uninstall",

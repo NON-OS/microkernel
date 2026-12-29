@@ -16,8 +16,11 @@
 //! The selected listing: what it is, who stands behind it, and whether this
 //! machine will run it.
 
+use core::sync::atomic::{AtomicBool, Ordering};
+
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{text, Card, Rect};
 
@@ -34,7 +37,16 @@ const LINE: u32 = 20;
 const BEFORE_DESCRIPTION: u32 = 6;
 const AFTER_DESCRIPTION: u32 = 10;
 
+/// Whether the last frame drew the selected listing's name whole: Install
+/// asks for nothing a person was not shown by its whole name.
+static NAMED: AtomicBool = AtomicBool::new(false);
+
+pub fn named() -> bool {
+    NAMED.load(Ordering::Relaxed)
+}
+
 pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32) {
+    NAMED.store(false, Ordering::Relaxed);
     let (r, m, s) = (roles(), metrics(), scale());
     let drop = |logical: u32| s.px(logical) as i32;
     Card::new().draw(fb, Rect { x, y, w, h });
@@ -45,8 +57,18 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32
         text::left(fb, left, top, "Nothing selected", r.muted, m.body_px);
         return;
     };
-    text::left(fb, left, top, as_str(&listing.name), r.text, m.title_px);
-    top += drop(TITLE_DROP);
+    /* The name whole, on as many lines as it takes, a word too long for the
+     * pane broken across them. */
+    let name = as_str(&listing.name);
+    let step = line_height(m.title_px).max(1);
+    let lines = text::wrap_hard(name, room, m.title_px);
+    for (i, &(a, b)) in lines.iter().enumerate() {
+        text::left(fb, left, top + i as i32 * step, &name[a..b], r.text, m.title_px);
+    }
+    let below = top + lines.len().saturating_sub(1) as i32 * step + step;
+    let inside = lines.iter().all(|&(a, b)| text::width(&name[a..b], m.title_px) <= room);
+    NAMED.store(inside && below <= (y + h) as i32, Ordering::Relaxed);
+    top += lines.len().saturating_sub(1) as i32 * step + drop(TITLE_DROP);
 
     if let Some(d) = &listing.known.detail {
         text::left(fb, left, top, as_str(&d.publisher), r.accent, m.small_px);

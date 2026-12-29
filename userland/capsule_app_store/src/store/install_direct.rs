@@ -36,6 +36,9 @@ pub fn direct(state: &mut State) -> Asked {
     if !listing.ready {
         return Asked::NotReady;
     }
+    if !super::ui::detail::named() {
+        return Asked::Unseen;
+    }
     let asked = match mk_app_install(&listing.id, DIRECT_RELEASE) {
         0 => Asked::QueuedDirect,
         -16 => Asked::Busy,
