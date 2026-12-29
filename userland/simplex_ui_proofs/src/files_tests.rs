@@ -28,7 +28,7 @@ use crate::model::files::{file_line, NOT_A_NAME, NO_OFFER};
 use crate::model::focus::Focus;
 use crate::model::state::Model;
 use crate::proto::cmd::Cmd;
-use crate::proto::file::{FileState, Why};
+use crate::proto::file::{FileInfo, FileState, Why};
 use crate::proto::picture::{Picture, PREVIEW_MAX, TOO_LARGE, UNREADABLE};
 
 fn with_file(id: i64, name: &str, status: &str) -> String {
@@ -206,6 +206,10 @@ fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
     }
     let f = open(&m).items.iter().find(|i| i.id == 30).unwrap().file.clone().unwrap();
     assert_eq!(file_line(&f), "file big.zip (12 bytes), stopped");
+    let big = FileInfo { size: 48_000_000, ..f.clone() };
+    assert_eq!(file_line(&big), "file big.zip (45 MiB), stopped", "a size reads at a glance");
+    let odd = FileInfo { size: -5, ..f.clone() };
+    assert_eq!(file_line(&odd), "file big.zip (0 bytes), stopped", "a size below 0 is none");
     moved(
         &mut m,
         "sndFileError",
