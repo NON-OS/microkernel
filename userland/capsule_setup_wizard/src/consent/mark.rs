@@ -23,7 +23,7 @@
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_libc::mk_getpid;
-use nonos_policy_proto::setup_record::{asks_software, ASK_CLEARED, ASK_DIR, ASK_SOFTWARE_PATH};
+use nonos_policy_proto::setup_record::{asks_software, ASK_CLEARED, ASK_SOFTWARE_PATH};
 
 /// Why a boot that kept its answers asks the question again.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -55,10 +55,5 @@ pub fn marked() -> bool {
 /// earlier start belongs to nobody, so it is unlinked and written afresh, as
 /// the consent token is (`apply::store`). True when the clear was kept.
 pub fn clear() -> bool {
-    let pid = mk_getpid();
-    let _ = vfs::unlink(pid, ASK_SOFTWARE_PATH);
-    let _ = vfs::mkdir(pid, b"/nonos");
-    let _ = vfs::mkdir(pid, ASK_DIR);
-    vfs::write_file(pid, ASK_SOFTWARE_PATH, &ASK_CLEARED).is_ok()
-        && vfs::persist(pid, ASK_SOFTWARE_PATH).is_ok()
+    crate::keep::sure::keep_now(ASK_SOFTWARE_PATH, &ASK_CLEARED)
 }

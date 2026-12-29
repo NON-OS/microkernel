@@ -21,6 +21,15 @@
 pub use demo_libc::*;
 pub use real_libc::InputEvent;
 
+/// A yield lets a millisecond pass on this thread's clock, as one does on a
+/// machine, so a wait bounded by the clock ends on the host too: keeping an
+/// answer with no store answering (keep/sure.rs keep_now) gives up at its
+/// bound instead of turning for ever.
+pub fn mk_yield() -> i64 {
+    demo_libc::pass_ms(1);
+    0
+}
+
 /// A frame never exits the process.
 pub fn mk_exit(code: i32) -> ! {
     panic!("setup asked to exit with {code}")

@@ -27,6 +27,10 @@ pub fn ask_grabs(held: bool, now_ms: u64, asked_ms: u64) -> bool {
     !held || now_ms.saturating_sub(asked_ms) >= REGRAB_MS
 }
 
+/// The longest a keep of the consent given again rests before it looks
+/// whether its next round is due.
+const KEEP_POLL_MS: u64 = 250;
+
 /// How often to ask whether the disk has loaded consent from an earlier boot.
 const RESTORE_RETRY_MS: u64 = 500;
 
@@ -50,7 +54,9 @@ pub fn wait_ms(ctx: &Context, held: bool) -> u64 {
         .then_some(PREVIEW_REST_MS);
     let art = ctx.art_due.then_some(ART_RETRY_MS);
     let commit = ctx.commits.owed().then_some(RETRY_MS);
-    [restore, network::wait_ms(ctx), disk, picture, art, commit, Some(REGRAB_MS)]
+    let now = nonos_libc::mk_uptime_ms().max(0) as u64;
+    let keeping = ctx.keeping.as_ref().map(|s| s.due().saturating_sub(now).clamp(10, KEEP_POLL_MS));
+    [restore, network::wait_ms(ctx), disk, picture, art, commit, keeping, Some(REGRAB_MS)]
         .into_iter()
         .flatten()
         .min()
@@ -64,5 +70,6 @@ pub fn tick(ctx: &mut Context) -> bool {
     let listed = network::poll(ctx);
     let disk = ctx.qwen.refresh();
     let art = crate::setup::art::read(ctx);
-    restored || late || listed || disk || art || ctx.commits.owed()
+    let kept = super::ask::keep_tick(ctx);
+    restored || late || listed || disk || art || kept || ctx.commits.owed()
 }

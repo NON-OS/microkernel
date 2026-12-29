@@ -63,8 +63,9 @@ fn the_commit_saves_or_stages_by_the_rule_alone() {
     let rule = "matchcrate::keep::answers_for(ctx.mode_confirmed){Answers::Save=>crate::keep::save(ctx),Answers::Stage=>crate::keep::stage(ctx),}";
     assert!(code("render/screens/commit.rs").contains(rule));
     assert_eq!(saves_in(Path::new(SRC)), 1, "no other way to save");
-    // Staged, the vfs holds the whole record where the carry of the installer reads it.
-    let staged = "vfs::write_file(pid,ANSWERS_PATH,&record.encode())";
+    // Staged, the vfs holds the whole record where the carry of the installer
+    // reads it, read back before it is written again (keep/sure.rs).
+    let staged = "super::sure::hold_now(ANSWERS_PATH,&record.encode())";
     assert!(code("keep/save.rs").contains(staged));
 }
 

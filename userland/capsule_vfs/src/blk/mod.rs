@@ -18,6 +18,7 @@ mod client;
 pub(crate) mod error;
 pub mod load;
 pub mod patience;
+pub mod spent;
 pub(crate) mod status;
 pub mod store;
 mod store_drop;

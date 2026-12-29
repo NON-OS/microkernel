@@ -30,6 +30,8 @@ pub mod error;
 pub mod load;
 #[path = "../../../capsule_vfs/src/blk/patience.rs"]
 pub mod patience;
+#[path = "../../../capsule_vfs/src/blk/spent.rs"]
+pub mod spent;
 #[path = "../../../capsule_vfs/src/blk/status.rs"]
 pub mod status;
 #[path = "../../../capsule_vfs/src/blk/store.rs"]

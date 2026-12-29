@@ -62,6 +62,8 @@ pub struct Context {
     /// The step that asks again was asked for in Settings (`consent::mark`),
     /// not by a consent that no longer holds.
     pub asked_in_settings: bool,
+    /// The consent given again, being kept on this disk (server/ask.rs).
+    pub keeping: Option<crate::keep::sure::Sure>,
     pub net: crate::network::NetState,
     /* Row on the route screen: the default network, the mixnet first. */
     pub route_sel: u8,
@@ -127,6 +129,7 @@ impl Context {
             late_kept: None,
             asking_again: None,
             asked_in_settings: false,
+            keeping: None,
             net: crate::network::NetState::new(),
             route_sel: 0,
             qwen: crate::qwen::QwenState::read(),

@@ -21,7 +21,9 @@
 //! the one screen that asks, and the token made then is kept on this disk.
 
 use nonos_libc::{mk_local_consent_grant, slice::bytes::debug_line};
+use nonos_policy_proto::setup_record::CONSENT_PATH;
 
+use crate::keep::sure::Sure;
 use crate::server::step::Outcome;
 
 /// What a key on the asking screen does: `None` keeps the screen, `Some`
@@ -34,20 +36,26 @@ pub fn decide(outcome: &Outcome, sel: u8) -> Option<bool> {
     }
 }
 
-/// Grant and keep the token made on this boot, or leave the machine running
-/// only NONOS software, and say which.
-pub fn again(allow: bool) {
+/// Grant the token made on this boot, or leave the machine running only
+/// NONOS software, and say which. Some: the token to keep on this disk,
+/// which the screen that asked waits on (server/ask.rs), from `now`.
+pub fn again(allow: bool, now: u64) -> Option<Sure> {
     if !allow {
         say(b"[SETUP] consent not given again: this machine runs only NONOS software\n");
-        return;
+        return None;
     }
     let Ok(Some(token)) = mk_local_consent_grant() else {
         say(
             b"[SETUP] consent given again for this boot only: this machine has no key to keep it\n",
         );
-        return;
+        return None;
     };
-    if super::apply::store(&token) {
+    Some(Sure::new(CONSENT_PATH, &token, now))
+}
+
+/// Say how keeping the token given again ended.
+pub fn kept(kept: bool) {
+    if kept {
         say(b"[SETUP] consent given again and kept on this disk\n");
     } else {
         say(b"[SETUP] consent given again was not kept on disk: it holds for this boot only\n");

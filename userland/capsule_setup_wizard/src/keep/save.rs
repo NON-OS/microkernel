@@ -51,16 +51,10 @@ pub fn save(ctx: &Context) {
 /// the answers are gone at shutdown.
 pub fn stage(ctx: &Context) {
     let record = record_of(ctx);
-    let pid = mk_getpid();
-    let _ = vfs::mkdir(pid, b"/nonos");
-    let _ = vfs::mkdir(pid, SETUP_DIR);
-    let _ = vfs::unlink(pid, ANSWERS_PATH);
-    match vfs::write_file(pid, ANSWERS_PATH, &record.encode()) {
-        Ok(()) => say(b"[SETUP] answers held in memory for the installer; nothing is kept\n"),
-        Err(why) => {
-            say(b"[SETUP] answers not held for the installer: ");
-            say(why.as_bytes());
-            say(b"\n");
+    match super::sure::hold_now(ANSWERS_PATH, &record.encode()) {
+        true => say(b"[SETUP] answers held in memory for the installer; nothing is kept\n"),
+        false => {
+            say(b"[SETUP] answers not held for the installer: the file store did not take them\n")
         }
     }
 }

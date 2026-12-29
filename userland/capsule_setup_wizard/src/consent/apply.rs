@@ -16,11 +16,8 @@
 
 //! Granting and withdrawing, when the review screen commits.
 
-use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{
-    mk_getpid, mk_local_consent_grant, mk_local_consent_revoke, slice::bytes::debug_line,
-};
-use nonos_policy_proto::setup_record::{CONSENT_PATH, CONSENT_STAGED_PATH, SETUP_DIR};
+use nonos_libc::{mk_local_consent_grant, mk_local_consent_revoke, slice::bytes::debug_line};
+use nonos_policy_proto::setup_record::{CONSENT_PATH, CONSENT_STAGED_PATH};
 
 /// What a commit does with the consent.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -86,27 +83,18 @@ fn carry() {
 }
 
 fn stage(token: &[u8; 32]) -> bool {
-    let pid = mk_getpid();
-    let _ = vfs::mkdir(pid, b"/nonos");
-    let _ = vfs::mkdir(pid, SETUP_DIR);
-    let _ = vfs::unlink(pid, CONSENT_STAGED_PATH);
-    vfs::write_file(pid, CONSENT_STAGED_PATH, token).is_ok()
+    crate::keep::sure::hold_now(CONSENT_STAGED_PATH, token)
 }
 
 /*
  * The disk cannot drop a record, only overwrite one of the same length, and
  * only by the owner of the file. A token loaded from an earlier boot belongs to
- * nobody, so it is unlinked first and written afresh, which makes it this
- * capsule to persist over the old record. An absent token, or a
- * directory already made, fails those first three and is no fault: the
- * write and the persist are what say whether the record is kept.
+ * nobody, so it is unlinked and written afresh before it is persisted over the
+ * old record (keep/sure.rs). Kept only once the disk holds these bytes: a
+ * persist answered late that did keep them is not written again.
  */
 pub(super) fn store(bytes: &[u8; 32]) -> bool {
-    let pid = mk_getpid();
-    let _ = vfs::unlink(pid, CONSENT_PATH);
-    let _ = vfs::mkdir(pid, b"/nonos");
-    let _ = vfs::mkdir(pid, b"/nonos/consent");
-    vfs::write_file(pid, CONSENT_PATH, bytes).is_ok() && vfs::persist(pid, CONSENT_PATH).is_ok()
+    crate::keep::sure::keep_now(CONSENT_PATH, bytes)
 }
 
 fn say(line: &[u8]) {

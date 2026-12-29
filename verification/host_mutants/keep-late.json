@@ -1,0 +1,200 @@
+[
+ {
+  "name": "kept-without-the-disk",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "            && (!self.disk || d.kept(dir, name) == Ok(Some(KeptAs::Same)))",
+  "new": "            && true",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "kept-if-older",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "d.kept(dir, name) == Ok(Some(KeptAs::Same))",
+  "new": "d.kept(dir, name).is_ok_and(|k| k.is_some())",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "no-look-first",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "        if self.holds(d) {\n            self.stand = Stand::Kept;\n        } else if now",
+  "new": "        if false {\n            self.stand = Stand::Kept;\n        } else if now",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "write-again-blindly",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "        let ours = self.wrote && d.read(&self.path).is_ok_and(|b| b == self.bytes);",
+  "new": "        let ours = false;",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "ours-without-read-back",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "        let ours = self.wrote && d.read(&self.path).is_ok_and(|b| b == self.bytes);",
+  "new": "        let ours = self.wrote;",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "lost-write-not-ours",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "            self.wrote = true;\n",
+  "new": "",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "no-bound",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "        } else if now.saturating_sub(self.began) >= BOUND_MS {",
+  "new": "        } else if now.saturating_sub(self.began) >= u64::MAX {",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "one-try",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "            self.next = now.saturating_add(GAP_MS);",
+  "new": "            self.stand = Stand::NotKept;",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "persist-trusted",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "        } else if self.put(d) && self.holds(d) {",
+  "new": "        } else if self.put(d) {",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "held-persists",
+  "file": "userland/capsule_setup_wizard/src/keep/sure.rs",
+  "old": "        !self.disk || d.persist(&self.path).is_ok()",
+  "new": "        d.persist(&self.path).is_ok()",
+  "crate": "userland/setup_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "keep_late"
+  ]
+ },
+ {
+  "name": "first-is-last",
+  "file": "userland/capsule_vfs/src/blk/spent.rs",
+  "old": "    let first = if t[0] == 0 { ms } else { t[2] };",
+  "new": "    let first = ms;",
+  "crate": "userland/fs_proofs",
+  "test": "spent"
+ },
+ {
+  "name": "longest-is-last",
+  "file": "userland/capsule_vfs/src/blk/spent.rs",
+  "old": "t[3].max(ms)",
+  "new": "ms",
+  "crate": "userland/fs_proofs",
+  "test": "spent"
+ },
+ {
+  "name": "whole-not-summed",
+  "file": "userland/capsule_vfs/src/blk/spent.rs",
+  "old": "t[1].saturating_add(ms)",
+  "new": "ms",
+  "crate": "userland/fs_proofs",
+  "test": "spent"
+ },
+ {
+  "name": "writes-uncounted",
+  "file": "userland/capsule_vfs/src/blk/store_write.rs",
+  "old": "    super::spent::wrote(nonos_libc::mk_uptime_ms().saturating_sub(began).max(0) as u64);\n",
+  "new": "",
+  "crate": "userland/fs_proofs",
+  "test": "spent"
+ },
+ {
+  "name": "reads-uncounted",
+  "file": "userland/capsule_vfs/src/blk/client.rs",
+  "old": "    super::spent::read(nonos_libc::mk_uptime_ms().saturating_sub(began).max(0) as u64);\n",
+  "new": "",
+  "crate": "userland/fs_proofs",
+  "test": "spent"
+ },
+ {
+  "name": "line-always",
+  "file": "userland/capsule_vfs/src/blk/spent.rs",
+  "old": "    if w[0] == 0 && r[0] == 0 {\n        return None;\n    }\n",
+  "new": "",
+  "crate": "userland/fs_proofs",
+  "test": "spent"
+ }
+]

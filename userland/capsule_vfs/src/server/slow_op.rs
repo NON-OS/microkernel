@@ -35,4 +35,7 @@ pub(super) fn report(op: u16, spent: i64) {
         v /= 10;
     }
     let _ = debug_line(line.as_ref());
+    if let Some(more) = crate::blk::spent::line(op, crate::blk::spent::spent()) {
+        let _ = debug_line(more.as_bytes());
+    }
 }

@@ -70,10 +70,17 @@ pub fn run(mut ctx: Context) -> ! {
         let Some(ev) = parse_delivery(&rx[..n as usize]) else {
             continue;
         };
+        // While the consent given again is being kept, keys change nothing.
+        if ctx.keeping.is_some() {
+            continue;
+        }
         let Some(outcome) = super::press::outcome(&mut ctx, &ev) else {
             continue;
         };
-        super::ask::end_if_decided(&ctx, &outcome);
+        if super::ask::end_if_decided(&mut ctx, &outcome) {
+            redraw(&mut ctx);
+            continue;
+        }
         let installing = screens::mode::keeps(&ctx);
         if ctx.step == super::order::MODE && installing && matches!(outcome, step::Outcome::Advance)
         {
