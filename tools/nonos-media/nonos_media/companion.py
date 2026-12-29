@@ -104,7 +104,7 @@ class Companion:
         cmd = ["ffmpeg", "-hide_banner", "-nostats", "-y", "-progress", str(self.out / "companion.progress"),
                "-f", "x11grab", "-framerate", str(self.fps), "-video_size", f"{w}x{h}", "-draw_mouse", "0",
                "-thread_queue_size", "4096", "-i", f":{self.display}", *presets.capture(self.fps),
-               "-fps_mode", "cfr", *presets.STRIP, str(self.out / "companion-grab.mkv")]
+               *presets.CLOCK, *presets.STRIP, str(self.out / "companion-grab.mkv")]
         self.ffmpeg = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=open(self.out / "companion-ffmpeg.log", "w"),
                                        stderr=subprocess.STDOUT)
         self.started = time.time()

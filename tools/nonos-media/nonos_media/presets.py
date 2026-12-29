@@ -42,6 +42,19 @@ BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt7
 TO_709 = "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p"
 
 
+# The clock of an x11grab take. ffmpeg's cfr grid starts on the first
+# grabbed frame and repeats a frame when one comes half a period late or
+# more. x11grab is never early, only late (it sleeps to each tick and
+# stamps the frame when it wakes), so the first frame that comes half a
+# period late re-seats the grid by one repeat, after which it tolerates a
+# frame up to a period and a half late: the one repeated frame of every
+# take, at whatever second that first late frame falls. Starting the grid
+# a period earlier puts it there from frame 0, so a take has no repeat by
+# its start alone. A frame later than that, or a stall, still repeats or
+# drops and fails the take.
+CLOCK = ["-vf", "setpts=PTS-1/(FRAME_RATE*TB)", "-fps_mode", "cfr"]
+
+
 def capture(fps=60):
     return ["-c:v", "libx264rgb", "-preset", "ultrafast", "-qp", "0", "-g", str(fps),
             "-pix_fmt", "bgr0", "-threads", "0"]

@@ -14,8 +14,17 @@ encodes it lossless (libx264rgb at qp 0, the one lossless encoder that
 keeps 4K at 60 fps on a many-core host), then the grab is transcoded to an
 FFV1 master and compared frame by frame (framemd5 in bgr24).
 
+The grab runs two seconds before the guest starts. The take begins on a
+marked frame a second after that, and the master starts on that frame:
+what ffmpeg counted while x11grab and the encoder spun up is not part of
+the take. The 60 Hz grid starts a period before the first grabbed frame,
+because x11grab stamps each frame when it wakes and so is only ever late;
+on a grid started on that first frame, the first frame half a period late
+gave every take one repeated frame.
+
 A take is kept only when ffmpeg reports no frame dropped and none
-duplicated: a host that fell behind its clock fails the take. QMP
+duplicated after the mark: a host that fell behind its clock fails the
+take. QMP
 screendump stepping cannot hold 60 frames a second at 4K, and a VNC
 recording is lossy and paced by its client, so neither films motion;
 screendump stays the source of stills and posters.
