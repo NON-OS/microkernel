@@ -1,0 +1,230 @@
+[
+  {
+    "name": "split-no-pieces",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "if bound(cost(&s, false)) > MAX_PACK && s.kind == Kind::File {",
+    "new": "if false {",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "split-one-part",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "if !open.is_empty() && bound(used + c) > MAX_PACK {",
+    "new": "if false {",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "split-uncounted",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "        used += c;\n",
+    "new": "",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "split-count-carried",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "            used = 0;\n",
+    "new": "",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "split-pieces-again",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "    if sources.iter().any(|s| s.piece.is_some()) {\n        return Err(Refused::Build);\n    }\n",
+    "new": "",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "piece-all-at-start",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "            at: (n * room) as u64,",
+    "new": "            at: 0,",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "piece-names-nothing",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "            id: whole,",
+    "new": "            id: [0; 16],",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-twice",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "        if seen[slot] || parts[slot] != *part {",
+    "new": "        if parts[slot] != *part {",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-any-part",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "        if seen[slot] || parts[slot] != *part {",
+    "new": "        if seen[slot] {",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-any-name",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "    if named != name || found.len() != parts.len() {",
+    "new": "    if found.len() != parts.len() {",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-any-count",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "    if named != name || found.len() != parts.len() {",
+    "new": "    if named != name {",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-pad-unread",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": " || b[12..16] != [0; 4]",
+    "new": "",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-tail-unread",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "rest.len() != count * ONE",
+    "new": "rest.len() < count * ONE",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-empty-part",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "p.len > 0 && p.len <= MAX_PACK as u64",
+    "new": "p.len <= MAX_PACK as u64",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-huge-part",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "p.len > 0 && p.len <= MAX_PACK as u64",
+    "new": "p.len > 0",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-of-one",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "if !named(name) || !(2..=MAX_PARTS).contains(&parts.len()) {",
+    "new": "if !named(name) || !(1..=MAX_PARTS).contains(&parts.len()) {",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "record-name-with-mark",
+    "file": "userland/nonos_linux_pack/src/parts.rs",
+    "old": "matches!(b, b'/' | b'~' | 0)",
+    "new": "matches!(b, b'/' | 0)",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "part-zero-led",
+    "file": "userland/capsule_linux/src/linux/file/store/pack/paths.rs",
+    "old": " && n[0] != b'0'",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests"
+  },
+  {
+    "name": "part-long-number",
+    "file": "userland/capsule_linux/src/linux/file/store/pack/paths.rs",
+    "old": " && n.len() <= 3",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests"
+  },
+  {
+    "name": "part-named-itself",
+    "file": "userland/capsule_linux/src/linux/file/store/pack/paths.rs",
+    "old": "    Some(split_part(pack).map_or(pack, |(package, _)| package))",
+    "new": "    Some(pack)",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests"
+  }
+]

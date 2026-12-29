@@ -21,6 +21,7 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::{self, VfsStream};
 use nonos_libc::mk_local_verify;
+use nonos_linux_pack::parts::Part;
 use nonos_linux_pack::{Index, HEADER_LEN};
 
 use super::paths::trailer_of;
@@ -42,7 +43,8 @@ pub fn load(pid: u32, path: &[u8]) -> Result<Loaded, &'static str> {
     if !mk_local_verify(&head, 0, &trailer) {
         return Err("its index is not this machine's");
     }
+    let part = Part { digest: *blake3::hash(&head).as_bytes(), len: len as u64 };
     let head: &'static [u8] = Vec::leak(head);
     let index = Index::parse(head, len).map_err(|_| "its index is not the format's")?;
-    Ok(Loaded { index, stream })
+    Ok(Loaded { index, stream, part })
 }

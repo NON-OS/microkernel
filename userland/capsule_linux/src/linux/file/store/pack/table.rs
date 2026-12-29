@@ -19,6 +19,7 @@
 //! its trailer verified as those of this machine, its store handle kept open for the
 //! run, the hold of the run: the store replaces no pack another process holds open.
 
+use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 use core::cell::RefCell;
 use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
@@ -28,12 +29,14 @@ use nonos_libc::mk_getpid;
 use nonos_linux_pack::Index;
 
 use super::load::load;
-use super::paths::family_dir;
+use super::paths::{family_dir, part_of};
 use crate::linux::file::family::{chosen, Family};
 
 pub struct Loaded {
     pub index: Index<'static>,
     pub stream: VfsStream,
+    /// What the pack is as a part names it: its index's BLAKE3, its length.
+    pub part: nonos_linux_pack::parts::Part,
 }
 
 struct Table(RefCell<Option<(Family, Vec<Loaded>)>>);
@@ -63,10 +66,22 @@ fn load_all(family: Family) -> Vec<Loaded> {
     let names = vfs::list_paths(pid, &family_dir(family)).unwrap_or_default();
     let packs = names.iter().map(|n| n.as_bytes()).filter(|n| super::running::loads(family, n));
     let (mut loaded, mut refused) = (Vec::new(), Vec::new());
+    let mut parted: BTreeMap<&[u8], Vec<(usize, &[u8])>> = BTreeMap::new();
     for path in packs {
+        if let Some((package, n)) = part_of(family, path) {
+            parted.entry(package).or_default().push((n, path));
+            continue;
+        }
         match load(pid, path) {
             Ok(pack) => loaded.push(pack),
             Err(why) => refused.push((path, why)),
+        }
+    }
+    // A package in parts serves only as the whole its record names.
+    for (package, parts) in parted {
+        match super::parted::load(pid, family, package, &parts) {
+            Ok(packs) => loaded.extend(packs),
+            Err(why) => refused.push((parts[0].1, why)),
         }
     }
     for line in super::refused::lines(&refused) {
