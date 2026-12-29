@@ -64,9 +64,13 @@ impl Model {
 
     /// The box answered `ask`.
     pub fn box_answered(&mut self, ask: &BoxAsk, a: &BoxAnswer) {
+        if self.box_moved(ask, a) {
+            return;
+        }
         match ask {
             BoxAsk::Keep(_) => self.kept(a),
             BoxAsk::Room => self.room(a),
+            BoxAsk::Put { .. } | BoxAsk::Get { .. } | BoxAsk::Drop(_) => {}
         }
     }
 

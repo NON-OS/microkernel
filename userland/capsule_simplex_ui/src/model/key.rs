@@ -34,6 +34,8 @@ impl Model {
             (Key::Char('m' | 'M'), _) if self.confirm.is_some() => self.answer(true, false),
             (Key::Esc, _) if self.confirm.is_some() => self.answer(false, false),
             (_, _) if self.confirm.is_some() => return false,
+            /* A file moving through Files is stopped by Esc first. */
+            (Key::Esc, _) if self.transfer.is_some() => return self.cancel_transfer(),
             (Key::Delete, Focus::List) => return self.ask_delete(true),
             (Key::Delete, Focus::Compose) => return self.ask_delete(false),
             (Key::Timer, _) => return self.step_timer(),

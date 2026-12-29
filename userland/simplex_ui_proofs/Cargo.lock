@@ -47,6 +47,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_pick_wire"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_qr"
 version = "0.3.0"
 
@@ -86,6 +90,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 name = "simplex_ui_proofs"
 version = "0.1.0"
 dependencies = [
+ "nonos_pick_wire",
  "nonos_qr",
  "nonos_serve_wire",
  "nonos_toolkit",

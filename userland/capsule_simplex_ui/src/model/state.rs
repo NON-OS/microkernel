@@ -56,6 +56,10 @@ pub struct Model {
     pub serial: Vec<String>,
     /// Calls on the core's box, taken by the pump (box_ask.rs).
     pub box_out: Vec<super::box_ask::BoxAsk>,
+    /// Calls on Files for one file, taken by the pump (pick_ask.rs).
+    pub pick_out: Vec<super::pick_ask::PickAsk>,
+    /// A file being attached or saved through Files (transfer.rs).
+    pub transfer: Option<super::transfer::Transfer>,
     /// A message came in a chat that is not open, not yet noticed (notify.rs).
     pub unseen: bool,
     /// When the last notice was raised.
@@ -90,6 +94,8 @@ impl Model {
             address_asked: false,
             serial: Vec::new(),
             box_out: vec![super::box_ask::BoxAsk::Keep(nonos_serve_wire::boxed::KEEP_STATE)],
+            pick_out: Vec::new(),
+            transfer: None,
             unseen: false,
             noticed_at: None,
             in_front: true,
