@@ -30,6 +30,7 @@ mod say_port;
 mod types;
 
 pub use devices::Devices;
+pub use forget::take_afresh;
 pub use root_ports::RootPorts;
 pub use run::enumerate;
 pub use types::HidEndpoint;

@@ -58,6 +58,8 @@ mod hotplug_tests;
 #[cfg(test)]
 mod lights_tests;
 #[cfg(test)]
+mod miss_tests;
+#[cfg(test)]
 mod pace_tests;
 #[cfg(test)]
 mod per_interface_more_tests;

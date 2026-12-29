@@ -38,3 +38,14 @@ pub(super) fn forget(xhci_port: u32, port: u8, tried: &mut u8, devs: &mut Device
         say_port(port, gone_line(port));
     }
 }
+
+/// A device on root `port` that a read had no answer for: forgotten as one
+/// gone, so the next look binds it afresh, on a slot it is given anew.
+pub fn take_afresh(
+    xhci_port: u32,
+    port: u8,
+    roots: &mut super::root_ports::RootPorts,
+    devs: &mut Devices,
+) {
+    forget(xhci_port, port, &mut roots.tries[usize::from(port)], devs);
+}

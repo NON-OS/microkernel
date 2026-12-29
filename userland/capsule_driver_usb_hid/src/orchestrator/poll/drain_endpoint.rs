@@ -20,7 +20,7 @@
 use crate::descriptors::HidKind;
 use crate::orchestrator::enumerate::HidEndpoint;
 use crate::state::State;
-use crate::xhci::interrupt_in;
+use crate::xhci::{interrupt_in, missed};
 
 use super::constants::PAD_REPORT_MAX;
 use super::feed_report::feed_report;
@@ -39,12 +39,19 @@ pub struct Drained {
     /// The controller driver answered a read with an error, as it can for
     /// an endpoint whose device went away: the ports are looked at soon.
     pub failed: bool,
+    /// The root port of a device a read had no answer for: the controller
+    /// driver did not answer, so the device is forgotten and taken up afresh.
+    pub missed: Option<u8>,
 }
 
 impl Drained {
     /// What two reads came to together.
     pub fn with(self, other: Drained) -> Drained {
-        Drained { heard: self.heard || other.heard, failed: self.failed || other.failed }
+        Drained {
+            heard: self.heard || other.heard,
+            failed: self.failed || other.failed,
+            missed: self.missed.or(other.missed),
+        }
     }
 }
 
@@ -74,8 +81,11 @@ pub(super) fn drain_endpoint(
                 drained.heard = true;
             }
             Ok(None) => break,
-            Err(_) => {
+            Err(e) => {
                 drained.failed = true;
+                if missed(&e) {
+                    drained.missed = Some(ep.root_port);
+                }
                 break;
             }
         }

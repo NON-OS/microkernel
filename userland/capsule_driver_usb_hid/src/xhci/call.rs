@@ -28,6 +28,24 @@ pub enum XhciClientError {
     BufferTooSmall,
     /// Another class driver holds the port.
     Busy,
+    /// driver.xhci0 gave no answer in `CALL_TIMEOUT_MS`: it is wedged, or
+    /// came back without the slots it had. The device is taken up afresh.
+    TimedOut,
+}
+
+/// How long a call waits for driver.xhci0: as long as its other callers wait
+/// (capsule_driver_xhci server/late_line.rs), by which time it answers any
+/// request it took in time. An interrupt IN read is answered at once, a
+/// report or none pending, so this bound only ends a wait for a dead
+/// controller driver. With no bound, one that never answered held this
+/// driver, and every keyboard and mouse on it, for good.
+pub const CALL_TIMEOUT_MS: u64 = 12_000;
+const E_TIMEDOUT: i64 = -110;
+
+/// Whether a call failed for no answer, after which the device is taken up
+/// afresh (orchestrator/poll/run.rs).
+pub fn missed(e: &XhciClientError) -> bool {
+    *e == XhciClientError::TimedOut
 }
 
 pub fn call(
@@ -46,7 +64,10 @@ pub fn call(
         return Err(XhciClientError::BufferTooSmall);
     }
     req[HDR_LEN..total_req].copy_from_slice(body);
-    let n = ipc_call(port as u64, &req[..total_req], &mut resp[..], 0);
+    let n = ipc_call(port as u64, &req[..total_req], &mut resp[..], CALL_TIMEOUT_MS);
+    if n == E_TIMEDOUT {
+        return Err(XhciClientError::TimedOut);
+    }
     if n < 0 {
         return Err(XhciClientError::SendFailed);
     }

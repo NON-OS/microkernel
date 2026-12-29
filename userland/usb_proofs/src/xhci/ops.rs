@@ -24,6 +24,13 @@ use super::{report_desc, Setup};
 pub enum XhciClientError {
     Busy,
     Status(i32),
+    /// driver.xhci0 gave no answer in the bound of a call.
+    TimedOut,
+}
+
+/// As the driver's: a call with no answer.
+pub fn missed(e: &XhciClientError) -> bool {
+    *e == XhciClientError::TimedOut
 }
 
 pub fn control_transfer(

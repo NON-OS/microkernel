@@ -21,6 +21,7 @@ use alloc::vec::Vec;
 
 use nonos_libc::mk_uptime_ms;
 
+use crate::orchestrator::enumerate::take_afresh;
 use crate::protocol::{HDR_LEN, IPC_PAYLOAD_MAX};
 use crate::server::pump_once;
 use crate::state::State;
@@ -52,8 +53,14 @@ pub fn run(mut hosts: Hosts<Held>) -> ! {
         announced = bound;
         let now = now_ms();
         let mut drained = Drained::default();
-        hosts.each(|_, held| {
-            drained = drained.with(drain_endpoints(&mut state, &mut held.devs.eps, &mut buf, now))
+        hosts.each(|xhci_port, held| {
+            let host = drain_endpoints(&mut state, &mut held.devs.eps, &mut buf, now);
+            // No answer from the controller driver: the device on that port
+            // is forgotten, so the next look binds it afresh.
+            if let Some(port) = host.missed {
+                take_afresh(xhci_port, port, &mut held.roots, &mut held.devs);
+            }
+            drained = drained.with(host);
         });
         if drained.heard {
             ports.heard(now);
