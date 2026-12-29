@@ -41,6 +41,8 @@ LEDGER = {
 SHIELD_HOLD = ("the shield service on the depth-26 pool, a dev kit pool and recipient on Local dev chain, "
                "and keyboard keys for the five pointer-only presses of a payment")
 # A chapter card line, where the screen needs one.
+SHOWCASE_HOLD = ("rg and git on a source disk given to the take, agent1 with the City beside it, SimpleX in an "
+                 "image with a real second machine, and the wallet on a named copy of mainnet")
 LINES = {"shield": "Local dev chain. No public network.", "nox": "Local dev chain. No public network.",
          "apple": "The real serial boot of the aarch64 kernel, emulated under QEMU."}
 
@@ -332,6 +334,15 @@ def films(takes):
         shots += [(scene, a, b, f"media.doc.{task}.{key}", 10) for a, b, key in windows] + [end]
         plain(f"doc-{task}", name, shots, {scene}, False, hold, ("h264:1920x1080", "av1:1920x1080", "h264:1280x720"),
               burn=["h264:1920x1080"])
+    # The showcase: one take from the start of QEMU to the power off, in real
+    # time, uncut and never sped up, no caption and no fade over it.
+    for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
+        name = f"showcase-{size.split('x')[1]}"
+        film = {"id": name, "title": f"{TITLE}: One take", "licence": LICENCE, "raster": size, "fps": 60,
+                "grade": "neutral", "style": "plate", "audio": False, "deliver": [f"h264:{size}", f"av1:{size}"],
+                "poster_frame": 0, "hold": SHOWCASE_HOLD}
+        out[name] = toml(film, masters({"showcase"}, raster, takes),
+                         [("showcase", 0, "@until:[ZS] every other cpu+120", "", 0)])
     for loop in (0, 60):
         for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
             name = f"boot-{'loop' if loop else 'once'}-{size.split('x')[1]}"

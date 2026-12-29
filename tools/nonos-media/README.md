@@ -19,7 +19,8 @@ films/*.toml ───build────▶ edit.mkv (FFV1 + FLAC) ──encode�
 | `nonos_media/brand.py` | palette, type ramp and motion, parsed from the crate source |
 | `nonos_media/kit.py` | the kit marks rasterised as they are, never redrawn: `MARK` the tile, `ICON` the bare zero |
 | `nonos_media/companion.py` | a browser on a second display filmed beside the guest, on the same clock |
-| `nonos_media/typist.py` | typing into a VM at a typing pace, as key presses: `typed:`, `typed-slip:`, `keyed:`, `idle:`, `read:` |
+| `nonos_media/typist.py` | typing into a VM at a typing pace, as key presses: `typed:`, `typed-slip:`, `wrote:`, `keyed:`, `idle:`, `read:` |
+| `nonos_media/pace.py` | whether a scene goes at the pace of a person, read off its steps before any take |
 | `nonos_media/beats.py` | the beat grid of a music track, measured from the file: tempo, beats, downbeats, bar loudness |
 | `break-it/README.md` | the runbook of BREAK IT, filmed on a Kali VM (`--machine vm`) |
 | `nonos_media/measure.py` | speed timings from a take, and the clock burned in from frame numbers |

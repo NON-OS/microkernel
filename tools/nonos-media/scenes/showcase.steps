@@ -1,0 +1,181 @@
+# NØNOS 0.9.4 in one take, from the moment QEMU starts to the power off,
+# at the pace of a person: every key typed, every line read before the next,
+# the pointer on curves (nonos_media/pace.py holds the scene to it). Nothing
+# is cut and nothing is sped up. A part that does not work yet keeps its
+# place below as HOLD, with why, and is filmed once it works.
+#
+# Firmware, then the boot menu, one key away on the quiet boot screen.
+wait:3
+key:spc
+wait:3
+read:12
+key:ret
+# The ledger of this boot, then setup, chosen by hand.
+until:stepped aside at:1500
+idle:2:240
+read:30
+until:[SETUP-WIZARD] capsule spawned:1800
+idle:2:600
+read:20
+key:ret
+idle:1:60
+read:8
+typed:nonos
+idle:1:60
+read:10
+key:ret
+idle:1:60
+read:16
+key:ret
+idle:1:60
+read:14
+key:ret
+idle:1:60
+read:12
+key:ret
+idle:1:60
+read:12
+key:ret
+idle:1:60
+read:12
+key:ret
+idle:1:60
+read:12
+key:ret
+idle:1:60
+read:20
+key:ret
+idle:1:60
+read:8
+typed:nonos
+idle:1:60
+read:10
+typed:quiet harbour lantern
+read:2
+typed-slip:quiet harbour lantern
+read:2
+idle:1:60
+read:24
+key:ret
+until:name=desktop_shell:1800
+then:[SHELL] lock screen up:900
+typed:quiet harbour lantern
+then:[SHELL] lock screen: unlocked:120
+key:esc
+idle:1:30
+read:6
+# The Terminal, full screen (Super and Up), at work: the processes and the
+# rights each holds, a program refused what it has no right to, the proofs.
+key:ctrl+alt+t
+wait:1.2
+key:meta_l+up
+idle:1:30
+typed:ps
+read:60
+typed:caps
+read:70
+typed:linux --box offline curl -sS https://example.com
+read:25
+typed:receipt
+read:50
+typed:audit
+read:80
+typed:proofs
+idle:2:60
+read:60
+key:esc
+idle:1:30
+# HOLD rg and git on real source: the image carries no source tree, and a
+# clone needs a network the take may not have; filmed once a source disk is
+# given to the take (tools/nonos-media/docs/capture.md).
+#
+# Two windows side by side: the Editor on the left half, the Terminal on the
+# right, a small program written by hand, built, one real error, its fix.
+key:meta_l+down
+idle:1:30
+key:meta_l+right
+idle:1:30
+typed:editor /home/nonos/hello.go
+wait:1.2
+idle:1:60
+key:meta_l+left
+idle:1:30
+read:6
+wrote:package main
+wrote:
+wrote:import "fmt"
+wrote:
+wrote:func main() {
+wrote:	fmt.Println("built on NONOS"
+wrote:}
+read:6
+keyed:ctrl+s
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:linux go build -o /home/nonos/hello /home/nonos/hello.go
+idle:3:300
+read:30
+glide:520,400
+wait:0.4
+click:left
+wait:0.4
+key:end
+keyed:shift+0
+read:4
+keyed:ctrl+s
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:linux go build -o /home/nonos/hello /home/nonos/hello.go
+idle:3:300
+read:8
+typed:linux /home/nonos/hello
+read:6
+# HOLD agents: `agent "<goal>"` in a large Terminal with the City beside it
+# showing the same run comes with agent1 (B3); until it is on main the City
+# alone is filmed here, its first frame and the Agora.
+typed:city
+until:[CITY-FT]:120
+idle:2:60
+read:30
+key:a
+idle:1:30
+read:40
+key:esc
+idle:1:30
+# The Agora, browsed as a person would: the list, a search, one package.
+typed:marketplace
+until:[TERM-OPEN] Marketplace opened:60
+idle:1:30
+read:30
+key:down
+read:8
+key:down
+read:8
+key:slash
+wait:0.4
+typed:age
+read:20
+key:right
+idle:1:30
+read:40
+key:esc
+idle:1:30
+# HOLD SimpleX: it is in no image (CAPSULE_NOT_IN_IMAGE), and a chat needs a
+# real second machine; filmed when both are there, only what works then.
+#
+# HOLD the wallet on a copy of mainnet, the copy named on screen: the take
+# has no forked chain to point it at yet; until then nothing of the wallet
+# is filmed, and no other chain stands in for it.
+#
+# Power off: the question, then the machine wipes its memory and stops.
+key:power
+idle:1:30
+read:8
+key:ret
+until:[ZS] every other cpu has halted: wiping memory:120

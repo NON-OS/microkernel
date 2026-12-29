@@ -25,6 +25,8 @@ Steps a scene may take for it (capture.py):
 
     typed:TEXT         type TEXT at a typing pace, then Enter
     typed-slip:TEXT    the same, with the one typo
+    wrote:TEXT         a line written into a document, typed as typed: is;
+                       it shows no output to read (pace.py)
     keyed:A+B          one chord, at the same pace (a tmux prefix, Ctrl+C)
     idle:SECS[:MAX]    wait until the screen holds still for SECS (at most
                        MAX seconds)
@@ -171,7 +173,7 @@ def settled(q, out, secs, most, poll=0.25):
 def step(s, q, out, seed=0):
     """Take a typing step; None when `s` is not one, else whether it happened."""
     kind, _, arg = s.partition(":")
-    if kind in ("typed", "typed-slip"):
+    if kind in ("typed", "typed-slip", "wrote"):
         play(q, schedule(arg, seed, typo=kind == "typed-slip"))
         return True
     if kind == "keyed":

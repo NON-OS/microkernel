@@ -2,15 +2,27 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""A scene that does not go at the pace of a person fails: pasted text, a line typed past the top pace, a key before the line
+"""The showcase goes at the pace of a person, and a scene that does not
+fails: pasted text, a line typed past the top pace, a key before the line
 was read or before a window came up, a jumping pointer, a long caption."""
 
 import unittest
+from pathlib import Path
 
 from nonos_media import pace, typist
 
+HERE = Path(__file__).resolve().parents[1]
+
+
+def scene(name):
+    lines = (HERE / "scenes" / f"{name}.steps").read_text(encoding="utf-8").splitlines()
+    return [l.strip() for l in lines if l.strip() and not l.startswith("#")]
+
 
 class PaceTest(unittest.TestCase):
+    def test_the_showcase_goes_at_the_pace_of_a_person(self):
+        self.assertEqual(pace.problems(scene("showcase")), [])
+
     def test_pasted_text_fails(self):
         self.assertTrue(pace.problems(["type:ls /home", "key:ret"]))
 

@@ -174,6 +174,13 @@ class StepsFiles(unittest.TestCase):
                         self.assertNotEqual(after[1], after[4], "the wrong one differs from the right one")
                         self.assertTrue(after[6].startswith("then:[SHELL] lock screen: unlocked:"), after)
                         continue
+                    if after[1].startswith("typed:"):
+                        # Typed at the pace of a person (nonos-media typist.py):
+                        # the line carries its own Enter, between the same two lines.
+                        self.assertTrue(after[0].startswith("then:[SHELL] lock screen up:"), after)
+                        self.assertTrue(after[2].startswith("then:[SHELL] lock screen: unlocked:"), after)
+                        self.assertEqual(after[3], "key:esc", "the install offer")
+                        continue
                     kinds = [x.partition(":")[0] for x in after[:5]]
                     self.assertIn(kinds, (["wait", "type", "key", "wait", "key"],
                                           ["then", "type", "key", "then", "key"]), after)

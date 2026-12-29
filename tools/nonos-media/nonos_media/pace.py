@@ -11,7 +11,8 @@ fails its test (test_pace.py):
 - no typed line goes faster than typist.TOP_WPM, measured on the schedule
   the take will send, from the same seed (capture.py);
 - after a typed line the scene stops to read (`read:`) or waits on the
-  screen (`idle:`) before the next key;
+  screen (`idle:`) before the next key; a line written into a document
+  (`wrote:`) shows no output and owes no reading;
 - no key comes within OPEN_S of a step that opens a window (a click, or a
   chord in OPENERS): the window is let come up first;
 - the pointer moves along a path (`glide:`), never jumps (`abs:`, `move:`);
@@ -26,7 +27,7 @@ from . import typist
 OPEN_S = 0.2
 LABEL_MAX = 40
 OPENERS = ("ctrl+alt+t", "meta_l+spc")
-KEYS = ("key", "keyed", "typed", "typed-slip", "hold", "type")
+KEYS = ("key", "keyed", "typed", "typed-slip", "wrote", "hold", "type")
 PAUSES = ("wait", "pause", "idle", "read", "until", "then")
 
 
@@ -80,11 +81,11 @@ def problems(steps):
             owe_read = None if kind in ("read", "idle", "until", "then") else owe_read
             if opened is not None:
                 opened = (opened[0], opened[1] + paused(step))
-        if kind in ("typed", "typed-slip"):
+        if kind in ("typed", "typed-slip", "wrote"):
             wpm = line_wpm(typist.schedule(arg, seed, typo=kind == "typed-slip"))
             if wpm > typist.TOP_WPM:
                 out.append(f"{n}: {arg!r} types at {wpm:.0f} words a minute, past {typist.TOP_WPM}")
-            owe_read = n
+            owe_read = n if kind != "wrote" else None
         if kind == "click" or (kind == "key" and arg in OPENERS):
             opened = (n, 0.0)
     return out

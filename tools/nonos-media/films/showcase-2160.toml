@@ -1,0 +1,21 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "showcase-2160"
+title = "NØNOS 0.9.4: One take"
+licence = "CC-BY-4.0"
+raster = "3840x2160"
+fps = 60
+grade = "neutral"
+style = "plate"
+audio = false
+deliver = ["h264:3840x2160", "av1:3840x2160"]
+poster_frame = 0
+hold = "rg and git on a source disk given to the take, agent1 with the City beside it, SimpleX in an image with a real second machine, and the wallet on a named copy of mainnet"
+
+[masters]
+showcase = { take = "../takes/showcase-2160p60", sha256 = "pending" }
+
+[[shot]]
+master = "showcase"
+in = 0
+out = "@until:[ZS] every other cpu+120"
