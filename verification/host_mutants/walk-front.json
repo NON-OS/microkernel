@@ -1,0 +1,128 @@
+[
+ {
+  "name": "second-boot-steps-out",
+  "file": "tools/nonos_test_image/kept/second.steps",
+  "old": "logged:[APP] Terminal: window open at:120\n# The Terminal opens on the side the last boot left it on, the shell, so\n# Ctrl+` would step out to the street: the shell is raised and typed at.\nkey:ctrl+alt+t\nthen:[APP] Terminal: window raised:60\ntype:cpython",
+  "new": "logged:[APP] Terminal: window open at:120\nkey:esc\nwait:3\nkey:ctrl+grave_accent\nthen:[WORLD] stepped: the shell in front:60\ntype:cpython",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_test_image.test_shell_front"
+  ]
+ },
+ {
+  "name": "kept-chat-restart-steps-out",
+  "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+  "old": "b:logged:[APP] Terminal: window open at:120\n# The Terminal opens on the side the last boot left it on, the shell, so\n# Ctrl+` would step out to the street: the shell is raised and typed at.\nb:key:ctrl+alt+t\nb:then:[APP] Terminal: window raised:60\nb:type:simplex",
+  "new": "b:logged:[APP] Terminal: window open at:120\nb:key:esc\nb:wait:3\nb:key:ctrl+grave_accent\nb:then:[WORLD] stepped: the shell in front:60\nb:type:simplex",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_test_image.test_shell_front"
+  ]
+ },
+ {
+  "name": "first-hour-from-simplex-by-door",
+  "file": "tools/nonos_test_image/kept/first-hour.steps",
+  "old": "a:shot:address\n# Ctrl+` goes to the window in front; the Terminal, still in its shell, is\n# raised by Ctrl+Alt+T instead.\na:key:ctrl+alt+t\na:then:[APP] Terminal: window raised:60",
+  "new": "a:shot:address\na:key:ctrl+grave_accent\na:then:[WORLD] stepped: the shell in front:60",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_test_image.test_shell_front"
+  ]
+ },
+ {
+  "name": "model-ctrl-grave-reaches-any-window",
+  "file": "tools/nonos_test_image/test_shell_front.py",
+  "old": "elif s == STEP_KEY and self.front == \"terminal\":",
+  "new": "elif s == STEP_KEY:",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_test_image.test_shell_front"
+  ]
+ },
+ {
+  "name": "model-side-not-kept",
+  "file": "tools/nonos_test_image/test_shell_front.py",
+  "old": "self.side = self.left or \"street\"",
+  "new": "self.side = \"street\"",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_test_image.test_shell_front"
+  ]
+ },
+ {
+  "name": "quiet-says-while-talking",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        if grown != self.last:\n            self.last, self.heard = grown, now\n            return None\n",
+  "new": "",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_quiet"
+  ]
+ },
+ {
+  "name": "quiet-says-at-once",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        if now - self.heard < self.every:\n            return None\n",
+  "new": "",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_quiet"
+  ]
+ },
+ {
+  "name": "quiet-names-nothing",
+  "file": "tools/nonos_drive/step.py",
+  "old": "        with Awake(q), Quiet(serial, awaited(s)):",
+  "new": "        with Awake(q), Quiet(serial, None):",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_quiet"
+  ]
+ },
+ {
+  "name": "quiet-keeps-the-seconds",
+  "file": "tools/nonos_drive/step.py",
+  "old": "    return text if secs.isdigit() else arg",
+  "new": "    return arg",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_quiet"
+  ]
+ }
+]

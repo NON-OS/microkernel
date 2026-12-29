@@ -144,10 +144,10 @@ a:wait:150
 a:desktop:120
 a:key:ctrl+alt+t
 a:logged:[APP] Terminal: window open at:120
-a:key:esc
-a:wait:3
-a:key:ctrl+grave_accent
-a:then:[WORLD] stepped: the shell in front:60
+# The Terminal opens on the side the last boot left it on, the shell, so
+# Ctrl+` would step out to the street: the shell is raised and typed at.
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
 a:type:simplex
 a:key:ret
 a:until:[TERM-OPEN] SimpleX opened:60
@@ -165,10 +165,10 @@ b:wait:150
 b:desktop:120
 b:key:ctrl+alt+t
 b:logged:[APP] Terminal: window open at:120
-b:key:esc
-b:wait:3
-b:key:ctrl+grave_accent
-b:then:[WORLD] stepped: the shell in front:60
+# The Terminal opens on the side the last boot left it on, the shell, so
+# Ctrl+` would step out to the street: the shell is raised and typed at.
+b:key:ctrl+alt+t
+b:then:[APP] Terminal: window raised:60
 b:type:simplex
 b:key:ret
 b:until:[TERM-OPEN] SimpleX opened:60
