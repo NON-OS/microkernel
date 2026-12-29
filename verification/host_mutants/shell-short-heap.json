@@ -1,0 +1,46 @@
+[
+ {
+  "name": "shell-heap-ends-without-a-short-start",
+  "file": "userland/capsule_desktop_shell/src/main.rs",
+  "old": "        if heap_init_from(heap_size::SHORT_START, heap_size::SHELL_HEAP).is_err() {",
+  "new": "        if true {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q shell_short_heap"
+  ]
+ },
+ {
+  "name": "shell-heap-short-start-as-large-as-the-usual",
+  "file": "userland/capsule_desktop_shell/src/heap_size.rs",
+  "old": "pub const SHORT_START: usize = 2 * 1024 * 1024;",
+  "new": "pub const SHORT_START: usize = 8 * 1024 * 1024;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q shell_short_heap"
+  ]
+ },
+ {
+  "name": "libc-heap-short-start-maps-the-usual-floor",
+  "file": "userland/libc/src/heap/init.rs",
+  "old": "    let floor = first.min(bytes);",
+  "new": "    let floor = bytes.min(super::growth::FLOOR);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q shell_short_heap"
+  ]
+ },
+ {
+  "name": "libc-heap-short-start-capped-at-its-start",
+  "file": "userland/libc/src/heap/init.rs",
+  "old": "    super::growth::bound(floor, bytes);",
+  "new": "    super::growth::bound(floor, floor);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q shell_short_heap"
+  ]
+ }
+]

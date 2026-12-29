@@ -26,3 +26,9 @@ pub const FRAME_4K: usize = 3840 * 2160 * 4;
 /// drawing on the surface and the blinking that fixes came back. The heap
 /// grows as blocks need it, so a smaller output maps no more than before.
 pub const SHELL_HEAP: usize = 16 * 1024 * 1024 + 2 * FRAME_4K;
+
+/// What the shell maps first when its usual start is refused: enough for
+/// setup and for the plain refusal it puts on the screen when the memory
+/// for the desktop is short (setup/short_rule.rs). The heap grows to
+/// SHELL_HEAP as before once memory is there.
+pub const SHORT_START: usize = 2 * 1024 * 1024;
