@@ -34,6 +34,8 @@ mod wakeup;
 pub use run_queue::{add_to_run_queue, is_in_run_queue, remove_from_run_queue};
 pub use run_queue::{get_runnable_pids, runnable_process_count};
 pub use sleep::{sleep_until, sleep_until_unless_woken};
+#[cfg(feature = "nonos-dev-attest")]
+pub use sleep_table::deadline_of;
 pub use sleep_table::next_wake;
 pub use sweep::check_sleeping_processes;
 pub use wait_reading::ran_here;

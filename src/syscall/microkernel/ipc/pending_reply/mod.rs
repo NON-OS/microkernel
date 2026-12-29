@@ -38,6 +38,8 @@ mod share;
 mod state;
 mod take_named;
 mod take_reply;
+#[cfg(feature = "nonos-dev-attest")]
+mod waits_on;
 
 pub(crate) use abandoned::forget as forget_dead;
 pub(in crate::syscall::microkernel::ipc) use abandoned::take as abandoned;
@@ -50,3 +52,5 @@ pub(super) use push::{push, Refused};
 pub(super) use remove::remove_latest;
 pub(super) use take_named::{delivered, take_named, Named};
 pub(super) use take_reply::take_for_reply;
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) use waits_on::server_of;

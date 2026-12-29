@@ -1,0 +1,123 @@
+[
+ {
+  "name": "stuck-never-read-named",
+  "file": "src/process/stuck/rule.rs",
+  "old": "        None => false,\n    }\n}",
+  "new": "        None => now_ms.saturating_sub(oldest_ms) >= STUCK_MS,\n    }\n}",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "stuck-message-age-ignored",
+  "file": "src/process/stuck/rule.rs",
+  "old": "now_ms.saturating_sub(oldest_ms) >= STUCK_MS && now_ms",
+  "new": "now_ms",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "stuck-recent-read-ignored",
+  "file": "src/process/stuck/rule.rs",
+  "old": " && now_ms.saturating_sub(d) >= STUCK_MS",
+  "new": " && d < u64::MAX",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "told-every-look",
+  "file": "src/process/stuck/rule.rs",
+  "old": "            let say = !row.1;",
+  "new": "            let say = true;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "told-no-cap",
+  "file": "src/process/stuck/rule.rs",
+  "old": "        if self.count == TOLD_MAX {\n            return false;\n        }\n",
+  "new": "        if self.count == TOLD_MAX {\n            self.count -= 1;\n        }\n",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "told-never-again",
+  "file": "src/process/stuck/rule.rs",
+  "old": "            row.1 = false;",
+  "new": "            row.1 = true;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "chain-no-ring",
+  "file": "src/process/stuck/rule.rs",
+  "old": "            return (pids, len, true);",
+  "new": "            return (pids, len, false);",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "chain-one-hop",
+  "file": "src/process/stuck/rule.rs",
+  "old": "    while len <= HOPS {",
+  "new": "    while len <= 1 {",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "line-call-dropped",
+  "file": "src/process/stuck/rule.rs",
+  "old": "            w.put(b\" call \");",
+  "new": "            w.put(b\" in \");",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "look-own-thread-only",
+  "file": "src/process/stuck/look.rs",
+  "old": "if group_of(pid) == group && last.is_none_or(|l| at > l) {",
+  "new": "if pid == group && last.is_none_or(|l| at > l) {",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ },
+ {
+  "name": "stamp-ungated",
+  "file": "src/ipc/nonos_inbox/inbox/traffic.rs",
+  "old": "        #[cfg(feature = \"nonos-dev-attest\")]\n        crate::process::stuck::drained(self.owner);",
+  "new": "        crate::process::stuck::drained(self.owner);",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "process_stuck"
+ }
+]

@@ -35,7 +35,12 @@ pub(super) extern "C" fn syscall_handler(
     // the return stack.
     kernel_entry();
     crate::process::exit::park_if_ending();
+    // A development kernel keeps the call each process is in (process/stuck).
+    #[cfg(feature = "nonos-dev-attest")]
+    let pid = stamp_entry(number, frame);
     let value = handle(number, [arg1, arg2, arg3, arg4, arg5, arg6], frame);
+    #[cfg(feature = "nonos-dev-attest")]
+    crate::process::stuck::leave(pid);
     crate::process::exit::park_if_ending();
     // The CPU buffers still hold what this call read for the kernel: cleared
     // here (VERW, where the CPU reports MD_CLEAR), the last step before the
@@ -72,4 +77,17 @@ fn handle(number: u64, args: [u64; 6], frame: *const u64) -> u64 {
     }
     let result = contract_dispatch(sc, SyscallArgs::new([arg1, arg2, arg3, arg4, arg5, arg6]));
     result.value as u64
+}
+
+/// The call `number` of the current process, from the user RIP and RSP the
+/// entry saved in `frame`; its pid back for the stamp at its end.
+#[cfg(feature = "nonos-dev-attest")]
+fn stamp_entry(number: u64, frame: *const u64) -> u32 {
+    let pid = crate::process::current_pid().unwrap_or(0);
+    // SAFETY: as in `handle`: `frame` is the FRAME_WORDS words syscall.S
+    // pushed on this kernel stack, live until this call returns.
+    let saved = unsafe { &*(frame as *const [u64; FRAME_WORDS]) };
+    let user = crate::arch::guest::capture(saved);
+    crate::process::stuck::enter(pid, number, user.rip, user.rsp);
+    pid
 }

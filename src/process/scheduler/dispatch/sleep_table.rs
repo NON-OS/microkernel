@@ -37,3 +37,10 @@ pub fn next_wake(now_ms: u64) -> Option<u64> {
     let soonest = now_ms.saturating_add(1);
     SLEEPING_PROCESSES.read().values().map(|&wt| wt.max(soonest)).min()
 }
+
+/// The deadline `pid` sleeps to, if the table holds it; None too while the
+/// table is busy. For the stuck line of a development kernel.
+#[cfg(feature = "nonos-dev-attest")]
+pub fn deadline_of(pid: u32) -> Option<u64> {
+    SLEEPING_PROCESSES.try_read()?.get(&pid).copied()
+}

@@ -39,6 +39,8 @@ mod query;
 mod register;
 mod registry;
 mod stats;
+#[cfg(feature = "nonos-dev-attest")]
+pub mod stuck_scan;
 mod take;
 mod waiter;
 
