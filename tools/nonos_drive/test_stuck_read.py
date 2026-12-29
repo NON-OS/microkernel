@@ -102,5 +102,41 @@ class Read(unittest.TestCase):
         self.assertIn('parts += [f"== cpu {cpu}: x/16i $pc", monitor(q, "x/16i $pc", cpu)]', dump)
 
 
+def elf_head(e_type, entry):
+    head = bytearray(64)
+    head[:5] = b"\x7fELF\x02"
+    head[16:18] = e_type.to_bytes(2, "little")
+    head[24:32] = entry.to_bytes(8, "little")
+    return bytes(head)
+
+
+CAPSULE_NM = """0000000000001000 T _start
+0000000000002000 T settings::ipc::call::call
+0000000000003000 T settings::paint::paint
+"""
+
+
+class CapsuleRip(unittest.TestCase):
+    def test_a_moved_capsule_rip_names_its_function(self):
+        head = elf_head(stuck_read.ET_DYN, 0x1000)
+        lines = stuck_read.rip_lines(head, stuck_read.Symbols(CAPSULE_NM), 0x39E3F000, [0x39E40010],
+                                     lambda a: f"call.rs:{a & 0xff}")
+        self.assertEqual(lines, ["0x39e40010: settings::ipc::call::call+0x10 (call.rs:16)"])
+
+    def test_a_fixed_capsule_is_read_where_it_stands(self):
+        head = elf_head(2, 0x1000)
+        lines = stuck_read.rip_lines(head, stuck_read.Symbols(CAPSULE_NM), 0x9000, [0x3008])
+        self.assertEqual(lines, ["0x3008: settings::paint::paint+0x8"])
+
+    def test_a_rip_below_the_capsule_is_outside_it(self):
+        head = elf_head(stuck_read.ET_DYN, 0x1000)
+        lines = stuck_read.rip_lines(head, stuck_read.Symbols(CAPSULE_NM), 0x5000, [0x10])
+        self.assertEqual(lines, ["0x10: outside the capsule"])
+
+    def test_a_file_that_is_no_elf_is_refused(self):
+        with self.assertRaises(ValueError):
+            stuck_read.elf_entry(bytes(64))
+
+
 if __name__ == "__main__":
     unittest.main()
