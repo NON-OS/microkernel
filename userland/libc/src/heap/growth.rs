@@ -40,6 +40,8 @@ pub const STEP_MAX: usize = 64 << 20;
 const PAGE: usize = 4096;
 
 pub(super) static CAP: AtomicUsize = AtomicUsize::new(0);
+/// The most one growth maps in this process (set_step_max), STEP_MAX unless set.
+static MOST: AtomicUsize = AtomicUsize::new(STEP_MAX);
 pub(super) static MAPPED: AtomicUsize = AtomicUsize::new(0);
 static GROWING: AtomicBool = AtomicBool::new(false);
 
@@ -48,12 +50,39 @@ static GROWING: AtomicBool = AtomicBool::new(false);
 /// and at most STEP_MAX a step, never less than the block needs and never
 /// past the cap. None when the block cannot fit under the cap.
 pub fn step(mapped: usize, cap: usize, need: usize) -> Option<usize> {
+    step_within(mapped, cap, need, STEP_MAX)
+}
+
+/// `step`, each step at most `most` (FLOOR to STEP_MAX) unless a single block
+/// needs more: past `most` the heap grows by `most`, so what is mapped stays
+/// within a step of what is used.
+pub fn step_within(mapped: usize, cap: usize, need: usize, most: usize) -> Option<usize> {
     let room = cap.saturating_sub(mapped) / PAGE * PAGE;
     let need = need.checked_next_multiple_of(PAGE)?;
     if need == 0 || need > room {
         return None;
     }
-    Some(need.max(mapped.clamp(FLOOR, STEP_MAX).min(room)))
+    let most = most.clamp(FLOOR, STEP_MAX);
+    Some(need.max(mapped.clamp(FLOOR, most).min(room)))
+}
+
+/// Bound each growth of this heap to `bytes` (within FLOOR and STEP_MAX):
+/// a capsule whose heap holds much of a small machine maps closer to what
+/// it uses.
+pub fn set_step_max(bytes: usize) {
+    MOST.store(bytes.clamp(FLOOR, STEP_MAX), Ordering::Relaxed);
+}
+
+/// The most one growth maps in a heap of `regions` regions: the bound of
+/// this process while half the region slots are left, STEP_MAX past that.
+/// Ranges that never meet take a slot each, and small steps alone would run
+/// out of slots long before the cap.
+pub fn step_max(regions: usize) -> usize {
+    if regions < super::regions::MAX / 2 {
+        MOST.load(Ordering::Relaxed)
+    } else {
+        STEP_MAX
+    }
 }
 
 /// What a block of `layout` can take from a fresh range: its size, its

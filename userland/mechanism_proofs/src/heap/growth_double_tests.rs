@@ -81,3 +81,20 @@ fn each_growth_doubles_what_is_mapped() {
     let _ = mapped_for(FLOOR, 20 * MIB);
     assert_eq!(maps(), [MIB, 2 * MIB, 4 * MIB, 8 * MIB, 16 * MIB]);
 }
+
+/// A heap bound to steps of 4 MiB (growth.rs set_step_max, as vfs sizes it to
+/// the machine) maps within a step of what it holds through the real growth
+/// path, where steps doubling past 4 MiB map up to twice as much.
+#[test]
+fn a_bounded_heap_grows_by_its_bound_through_the_allocator() {
+    use super::growth::{set_step_max, STEP_MAX};
+    let _s = serial();
+    let need = 18 * MIB;
+    let free = mapped_for(FLOOR, need);
+    set_step_max(4 * MIB);
+    let bounded = mapped_for(FLOOR, need);
+    set_step_max(STEP_MAX);
+    assert_eq!(free, 32 * MIB, "doubling: 1, 2, 4, 8, 16, 32");
+    assert_eq!(bounded, 20 * MIB, "1, 2, 4, then 4 a step");
+    assert!(bounded - need < 4 * MIB);
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "name": "bound-ignored",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "    Some(need.max(mapped.clamp(FLOOR, most).min(room)))",
+  "new": "    Some(need.max(mapped.clamp(FLOOR, STEP_MAX).min(room)))",
+  "crate": "userland/mechanism_proofs",
+  "test": "growth_step"
+ },
+ {
+  "name": "bound-unclamped",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "    let most = most.clamp(FLOOR, STEP_MAX);\n",
+  "new": "",
+  "crate": "userland/mechanism_proofs",
+  "test": "growth_step"
+ },
+ {
+  "name": "map-ignores-bound",
+  "file": "userland/libc/src/heap/growth_map.rs",
+  "old": "    let most = step_max(regions.count());",
+  "new": "    let most = super::growth::STEP_MAX;",
+  "crate": "userland/mechanism_proofs",
+  "test": "growth"
+ },
+ {
+  "name": "bound-past-half-the-slots",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "    if regions < super::regions::MAX / 2 {",
+  "new": "    if regions < super::regions::MAX {",
+  "crate": "userland/mechanism_proofs",
+  "test": "growth_step"
+ },
+ {
+  "name": "step-not-power",
+  "file": "userland/capsule_vfs/src/store/fdtable/budget_size.rs",
+  "old": "    1 << (usize::BITS - 1 - share.leading_zeros())",
+  "new": "    share",
+  "crate": "userland/fs_proofs",
+  "test": "a_growth_step"
+ },
+ {
+  "name": "step-share-wrong",
+  "file": "userland/capsule_vfs/src/store/fdtable/budget_size.rs",
+  "old": "usize::try_from(total / 256)",
+  "new": "usize::try_from(total / 64)",
+  "crate": "userland/fs_proofs",
+  "test": "a_growth_step"
+ },
+ {
+  "name": "vfs-unbounded",
+  "file": "userland/capsule_vfs/src/main.rs",
+  "old": "    nonos_libc::heap_step_max(total.map_or(64 << 20, step_for_ram));\n",
+  "new": "",
+  "crate": "userland/fs_proofs",
+  "test": "the_growth_step_is_sized"
+ }
+]
