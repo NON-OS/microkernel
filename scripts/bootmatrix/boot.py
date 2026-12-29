@@ -41,8 +41,15 @@ def fatal_in(text):
     return next((word for word in FATAL if word in text), None)
 
 
+def whole_lines(text):
+    """`text` up to its last line end: the line being written is left out, as
+    a wait that ended on its first words would read the verdict cut short."""
+    return text[:text.rfind("\n") + 1]
+
+
 def wait_for(proc, log, markers, deadline):
-    """The log text once every marker is in it, or why the wait gave up.
+    """The log text once a whole line carries every marker, or why the wait
+    gave up.
 
     Three ways to give up, and the caller needs to tell them apart: QEMU exited
     on its own, the guest wrote a fatal marker, or the budget ran out. Only the
@@ -51,7 +58,7 @@ def wait_for(proc, log, markers, deadline):
     started = time.monotonic()
     while True:
         text = read_log(log)
-        if all(m in text for m in markers):
+        if all(m in whole_lines(text) for m in markers):
             return text, True, ""
         exit_code = proc.poll()
         if exit_code is not None:
