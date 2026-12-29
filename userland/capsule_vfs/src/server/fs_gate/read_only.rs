@@ -24,8 +24,9 @@ use alloc::string::String;
 use super::paths::named;
 use crate::protocol::{
     OP_CHMOD, OP_COPY, OP_DIRSTAT, OP_JOURNAL_TOUCH, OP_LIST, OP_MKDIR, OP_OPEN, OP_READLINK,
-    OP_RENAME, OP_RMDIR, OP_SETTIMES, OP_STAT, OP_STORE_INSTALL, OP_STORE_PERSIST, OP_STORE_REMOVE,
-    OP_STORE_UNINSTALL, OP_SYMLINK, OP_TRUNCATE, OP_UNLINK, O_APPEND, O_CREATE, O_TRUNC, O_WRITE,
+    OP_RENAME, OP_RMDIR, OP_SETTIMES, OP_STAT, OP_STORE_FORGET, OP_STORE_INSTALL, OP_STORE_PERSIST,
+    OP_STORE_REMOVE, OP_STORE_UNINSTALL, OP_SYMLINK, OP_TRUNCATE, OP_UNLINK, O_APPEND, O_CREATE,
+    O_TRUNC, O_WRITE,
 };
 use crate::store::toolchains::under as inside;
 
@@ -52,8 +53,8 @@ pub fn writes(op: u16, rest: &[u8], normalize: impl Fn(&str) -> Option<String>) 
         OP_RMDIR => under[0] || holds[0],
         OP_RENAME => under.iter().chain(&holds).any(|&b| b),
         OP_MKDIR | OP_UNLINK | OP_TRUNCATE | OP_CHMOD | OP_SETTIMES | OP_JOURNAL_TOUCH
-        | OP_STORE_PERSIST | OP_STORE_REMOVE | OP_STORE_INSTALL | OP_STORE_UNINSTALL
-        | OP_SYMLINK => under[0],
+        | OP_STORE_PERSIST | OP_STORE_FORGET | OP_STORE_REMOVE | OP_STORE_INSTALL
+        | OP_STORE_UNINSTALL | OP_SYMLINK => under[0],
         _ => false,
     }
 }

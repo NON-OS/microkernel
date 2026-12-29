@@ -29,10 +29,18 @@ impl Store {
         if self.link_at(path).is_some() {
             return Err(StoreError::NotPermitted);
         }
+        self.owned_file(path, pid)?;
+        let file = &self.files[self.find(path).ok_or(StoreError::NotFound)?];
+        Ok(file.data.clone())
+    }
+
+    /// Whether `pid` created the file at `path`, the one who may keep it or
+    /// take its kept copy off the disk.
+    pub fn owned_file(&self, path: &str, pid: u32) -> StoreResult<()> {
         let file = &self.files[self.find(path).ok_or(StoreError::NotFound)?];
         if file.owner != pid {
             return Err(StoreError::AccessDenied);
         }
-        Ok(file.data.clone())
+        Ok(())
     }
 }

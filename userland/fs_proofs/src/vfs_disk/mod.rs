@@ -48,6 +48,8 @@ mod tests_erase;
 #[cfg(test)]
 mod tests_errno;
 #[cfg(test)]
+mod tests_forget;
+#[cfg(test)]
 mod tests_full;
 #[cfg(test)]
 mod tests_full_said;

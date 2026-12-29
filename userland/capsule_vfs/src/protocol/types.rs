@@ -70,6 +70,9 @@ pub const OP_CLOSE_LAST: u16 = 33;
 /// The reply is, per child kept, u8 how (1 as in memory, 2 with other
 /// bytes), u8 len and its name below the folder.
 pub const OP_STORE_KEPT: u16 = 34;
+/// Take the kept copy of a file off the disk: u32 pid, u8 len, the path.
+/// Only the program that created the file in memory may.
+pub const OP_STORE_FORGET: u16 = 35;
 /// A header flag: act on a link at the last component, not through it.
 pub const REQ_NOFOLLOW: u16 = 1 << 0;
 
