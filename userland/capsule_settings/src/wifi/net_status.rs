@@ -18,17 +18,11 @@
 //! an interface, so a failed lookup means the stack bound nothing.
 
 use super::lease::NetStatus;
-use super::lease_read::decode;
+use super::lease_read::{decode, lease_body, BODY_LEN, HDR_LEN, MAGIC_NDHC, OP_LEASE_STATUS, VERSION};
 use super::net_poll::LEASE_TIMEOUT_MS;
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const NET_DHCP_SERVICE: &[u8] = b"net.dhcp.client";
-
-const MAGIC_NDHC: u32 = 0x4E44_4843;
-
-const OP_LEASE_STATUS: u16 = 3;
-
-const HDR_LEN: usize = 20;
 
 /// Query net_core for its lease. `Down` when the service is not registered;
 /// otherwise the bound port and any address it holds.
@@ -40,12 +34,12 @@ pub fn net_status() -> NetStatus {
     }
     let mut req = [0u8; HDR_LEN];
     req[0..4].copy_from_slice(&MAGIC_NDHC.to_le_bytes());
-    req[4..6].copy_from_slice(&1u16.to_le_bytes());
+    req[4..6].copy_from_slice(&VERSION.to_le_bytes());
     req[6..8].copy_from_slice(&OP_LEASE_STATUS.to_le_bytes());
-    let mut resp = [0u8; HDR_LEN + 22];
+    let mut resp = [0u8; HDR_LEN + BODY_LEN];
     let n = ipc_call(port as u64, &req, &mut resp[..], LEASE_TIMEOUT_MS);
-    if n < (HDR_LEN + 22) as i64 {
-        return NetStatus::NoReply;
+    match lease_body(&resp, n) {
+        Some(body) => decode(body),
+        None => NetStatus::NoReply,
     }
-    decode(&resp[HDR_LEN..])
 }

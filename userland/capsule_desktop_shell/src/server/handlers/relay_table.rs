@@ -55,3 +55,10 @@ const fn longest() -> usize {
 pub fn relayed(op: u16) -> Option<(u16, usize)> {
     RELAY.iter().find(|r| r.0 == op).map(|r| (r.1, r.2))
 }
+
+/// The part of `out` an answer `len` long is read into; None when `out` is
+/// shorter, so an answer longer than the buffer is an error and never a
+/// slice past its end.
+pub fn answer_room(out: &mut [u8], len: usize) -> Option<&mut [u8]> {
+    out.get_mut(..len)
+}

@@ -17,9 +17,8 @@
 //! The displays' rows on Appearance (`settings::screens`), and how these and
 //! the Accessibility page are put back at the next start.
 
-/// The compositor's answer, which Settings reads.
-#[path = "../../../../compositor/src/display/arrange_wire.rs"]
-mod arrange_wire;
+/// The answer of the compositor, which Settings reads (mounted at the crate root).
+use crate::arrange_wire;
 /// The compositor's side of the Accessibility page: what it takes.
 #[path = "."]
 pub mod compositor {

@@ -38,7 +38,7 @@ pub fn probe_audio_output() -> AudioOutput {
     if got <= 0 {
         return AudioOutput::NoService;
     }
-    match read_output_status(&resp[..got as usize]) {
+    match read_output_status(&resp[..(got as usize).min(resp.len())]) {
         Some((code, flags)) => AudioOutput::Status { code, flags },
         None => AudioOutput::NoService,
     }

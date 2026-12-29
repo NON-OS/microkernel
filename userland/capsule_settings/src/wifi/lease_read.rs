@@ -26,6 +26,27 @@ const STATE_BOUND: u8 = 3;
 const STATE_NO_CARD: u8 = 0;
 const STATE_NO_LEASE: u8 = 2;
 
+pub const MAGIC_NDHC: u32 = 0x4E44_4843;
+pub const VERSION: u16 = 1;
+pub const OP_LEASE_STATUS: u16 = 3;
+pub const HDR_LEN: usize = 20;
+pub const BODY_LEN: usize = 22;
+
+/// The body of a lease-status answer of which `got` bytes arrived in
+/// `resp`, or None unless it is a whole NDHC lease answer with no error: an
+/// error answer is never read as a lease.
+pub fn lease_body(resp: &[u8], got: i64) -> Option<&[u8]> {
+    let got = usize::try_from(got).ok()?.min(resp.len());
+    let r = resp.get(..HDR_LEN + BODY_LEN).filter(|_| got >= HDR_LEN + BODY_LEN)?;
+    let (u16_at, u32_at) = (
+        |i: usize| u16::from_le_bytes([r[i], r[i + 1]]),
+        |i: usize| u32::from_le_bytes([r[i], r[i + 1], r[i + 2], r[i + 3]]),
+    );
+    let ours = u32_at(0) == MAGIC_NDHC && u16_at(4) == VERSION && u16_at(6) == OP_LEASE_STATUS;
+    let whole = u16_at(8) == 0 && u32_at(16) as usize >= BODY_LEN;
+    (ours && whole).then(|| &r[HDR_LEN..])
+}
+
 // Decode the 22-byte body: state, address fields, then the bound port.
 pub fn decode(b: &[u8]) -> NetStatus {
     let bound = u32::from_le_bytes([b[18], b[19], b[20], b[21]]);

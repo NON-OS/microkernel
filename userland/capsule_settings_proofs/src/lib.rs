@@ -126,5 +126,19 @@ pub mod nym_cover;
 #[cfg(test)]
 mod nym_cover_tests;
 
+/* The NDSH request Settings sends the shell for the displays and the
+ * accessibility settings, and how it reads the answer. */
+#[path = "../../compositor/src/display/arrange_wire.rs"]
+pub mod arrange_wire;
+#[path = "../../capsule_settings/src/settings/access/shell_wire.rs"]
+pub mod shell_wire;
+#[cfg(test)]
+mod shell_wire_tests;
+
+/* The lease the Network page shows, read from the DHCP client answer. */
+#[cfg(test)]
+mod lease_read_tests;
+pub mod wifi_lease;
+
 #[cfg(test)]
 mod search_tests;

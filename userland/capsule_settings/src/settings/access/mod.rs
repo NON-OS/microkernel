@@ -24,6 +24,7 @@ pub mod keep;
 pub mod knobs;
 pub mod page;
 pub mod shell;
+pub mod shell_wire;
 pub mod text;
 pub mod wire;
 
