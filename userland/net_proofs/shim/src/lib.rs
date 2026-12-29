@@ -37,7 +37,7 @@ mod timeout;
 
 pub use ipc::{mk_ipc_call, mk_ipc_recv_from, mk_ipc_reply};
 pub use ipc::{mk_service_lookup, set_responder, take_replies, Reply};
-pub use process::{end_pid, heap_init, mk_debug, mk_exit, mk_pid_alive, revive_all};
+pub use process::{end_pid, heap_init, mk_debug, mk_exit, mk_pid_alive, revive_all, take_lines};
 pub use push::{
     mk_ipc_send_to_pid, mk_syscall_raw, reset_push, set_group, set_send_answer, set_service,
     take_sent, Sent,
@@ -48,7 +48,7 @@ pub use slices::{ipc_call, ipc_recv, ipc_reply, ipc_send_to_pid, mk_thread_group
 pub use time::{
     advance, mk_idle_ms, mk_time_adjust, mk_time_millis, mk_uptime_ms, mk_yield, set_time, wakes,
 };
-pub use timeout::{last_timeout_ms, mk_ipc_call_timeout};
+pub use timeout::{answer_none, last_timeout_ms, mk_ipc_call_timeout, ERRNO_TIMEDOUT};
 
 /// The library `slice` paths, for the imports of the capsule.
 pub mod slice {

@@ -20,8 +20,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::ipc_call;
-
+use super::call::call;
 use super::header::{parse, write, HDR_LEN, OP_RECV};
 
 const UDP_E_RX_EMPTY: u16 = 8;
@@ -46,15 +45,12 @@ pub fn recv_from(udp_port: u32, local_port: u16) -> Result<UdpDatagram, UdpRecvE
     write(&mut req, OP_RECV, 3, 2);
     req[HDR_LEN..HDR_LEN + 2].copy_from_slice(&local_port.to_le_bytes());
     let mut resp = vec![0u8; HDR_LEN + 6 + 512];
-    let n = ipc_call(udp_port as u64, &req, &mut resp[..], 0);
-    if n < 0 {
-        return Err(UdpRecvError::Send);
-    }
+    let n = call(udp_port, OP_RECV, &req, &mut resp[..]).map_err(|_| UdpRecvError::Send)?;
     // Only the bytes that came back are the reply.
-    if n as usize > resp.len() {
+    if n > resp.len() {
         return Err(UdpRecvError::BadResponse);
     }
-    resp.truncate(n as usize);
+    resp.truncate(n);
     let (op, errno, _, len) = parse(&resp).ok_or(UdpRecvError::BadResponse)?;
     if op != OP_RECV {
         return Err(UdpRecvError::BadResponse);

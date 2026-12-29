@@ -19,6 +19,8 @@
 //! decode and the reply it answers a refused frame with, under the `crate::`
 //! paths their files name each other by.
 
+extern crate alloc;
+
 // The wire's errnos, magic, ops and limits, which the decode names.
 #[path = "../../capsule_net_udp/src/protocol/mod.rs"]
 pub mod protocol;
@@ -34,7 +36,13 @@ mod refusal_tests;
 #[path = "../../capsule_net_ntp/src/util.rs"]
 pub mod ntp_util;
 
+// The net.udp client of net.ntp, whose calls are held to a bound.
+#[path = "../../capsule_net_ntp/src/udp_client/mod.rs"]
+pub mod udp_client;
+
 #[cfg(test)]
 mod legacy_wait_tests;
+#[cfg(test)]
+mod ntp_call_tests;
 #[cfg(test)]
 mod ntp_wait_tests;

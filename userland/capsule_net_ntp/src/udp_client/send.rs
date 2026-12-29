@@ -19,8 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::ipc_call;
-
+use super::call::call;
 use super::header::{parse, write, HDR_LEN, OP_SEND};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -45,10 +44,7 @@ pub fn send_to(
     req[HDR_LEN + 6..HDR_LEN + 8].copy_from_slice(&dst_port.to_le_bytes());
     req[HDR_LEN + 8..].copy_from_slice(payload);
     let mut resp = [0u8; HDR_LEN];
-    let n = ipc_call(udp_port as u64, &req, &mut resp[..], 0);
-    if n < 0 {
-        return Err(UdpSendError::Send);
-    }
+    call(udp_port, OP_SEND, &req, &mut resp[..]).map_err(|_| UdpSendError::Send)?;
     let (op, errno, _, _) = parse(&resp).ok_or(UdpSendError::BadResponse)?;
     if op != OP_SEND {
         return Err(UdpSendError::BadResponse);
