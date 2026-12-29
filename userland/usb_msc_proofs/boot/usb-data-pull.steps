@@ -13,9 +13,10 @@
 # the kernel for the NONOS-TOOLS list, which keeps the boot disk
 # (src/fs/toolchains/keep.rs), the stick, and reads the list off it.
 #
-# The stick bound by driver.usb_msc0 is said ([USB-MSC] port N: bound) and
-# the read of its tools list ([TOOLS] tools list at LBA); then the block
-# layer says which disk holds the store, and QEMU removes the stick
+# The stick bound by driver.usb_msc0 is said ([USB-MSC] port N: bound), the
+# block layer says which disk holds the store, keeping the boot disk before
+# the list is read, then the read of its tools list ([TOOLS] tools list at
+# LBA), each waited for in that order; QEMU then removes the stick
 # (device_del) while it is kept. A request the stick had in flight is
 # answered as no device, as is every one after (usb_msc_proofs
 # pull_write_tests), so no caller waits on it, and the disk is kept for the
@@ -80,8 +81,8 @@ then:[WORLD] stepped: the shell in front:60
 type:ls /toolchains
 key:ret
 until:[USB-MSC] port:1200
-then:[TOOLS] tools list at LBA:600
 then:[BLOCK] NONOS disk on :600
+then:[TOOLS] tools list at LBA:600
 unplug:lane-usb-stick
 type:cpython -c "import os; t = '/toolchains'; n = sorted(os.listdir(t)); print('[PULL-READ]', n and len(os.listdir(os.path.join(t, n[0]))))"
 key:ret
