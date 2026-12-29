@@ -23,7 +23,9 @@ use std::collections::BTreeMap;
 
 use nonos_serve_wire::boxed::*;
 
-use crate::linux::net::serve_one::boxfile::{answer, Fault, Files, Puts, FILES_ROOM, PUTS_MAX};
+use crate::linux::net::serve_one::boxfile::{
+    answer, answer_in, Fault, Files, Puts, FILES_ROOM, PUTS_MAX,
+};
 
 #[derive(Default)]
 struct Mem {
@@ -187,4 +189,35 @@ fn a_live_session_keeps_nothing() {
     assert_eq!(answer(&mut m, &mut p, KEEP, &[KEEP_FORGET]), live);
     assert_eq!(answer(&mut m, &mut p, KEEP, &[KEEP_ON]).0, E_IO, "not kept, and not said to be");
     assert_eq!(answer(&mut m, &mut p, KEEP, &[3]).0, E_LEN);
+}
+
+/// A run with no home has no private /root: its file calls are refused
+/// before any folder is asked, and it still says it keeps nothing.
+#[test]
+fn a_run_with_no_home_takes_no_file() {
+    let mut p = Puts::default();
+    let mut body = vec![0u8; 64];
+    let n = put_body(&mut body, &Put { offset: 0, total: 1, name: b"a", chunk: b"x" }).unwrap();
+    assert_eq!(answer_in(None, &mut p, FILE_PUT, &body[..n]).0, E_NOHOME);
+    let n = get_body(&mut body, 0, 1, b"a").unwrap();
+    assert_eq!(answer_in(None, &mut p, FILE_GET, &body[..n]).0, E_NOHOME);
+    assert_eq!(answer_in(None, &mut p, FILE_ROOM, &[]).0, E_NOHOME);
+    let n = drop_body(&mut body, b"a").unwrap();
+    assert_eq!(answer_in(None, &mut p, FILE_DROP, &body[..n]).0, E_NOHOME);
+    assert_eq!(
+        answer_in(None, &mut p, KEEP, &[KEEP_STATE]),
+        (B_OK, vec![KEPT_LIVE, SAVED_NOT_YET])
+    );
+    let mut m = Mem::default();
+    let n = put_body(&mut body, &Put { offset: 0, total: 1, name: b"a", chunk: b"x" }).unwrap();
+    assert_eq!(answer_in(Some(&mut m), &mut p, FILE_PUT, &body[..n]).0, B_OK, "with a home");
+}
+
+/// The folder a placed file lands in is the run's private one only when the
+/// run has a home; the personality keeps no listing of a private folder.
+#[test]
+fn a_placed_file_is_in_a_private_folder_when_the_run_has_a_home() {
+    use crate::private_rule::private_for;
+    assert!(private_for(b"/root/files/photo.jpg", true));
+    assert!(!private_for(b"/root/files/photo.jpg", false));
 }
