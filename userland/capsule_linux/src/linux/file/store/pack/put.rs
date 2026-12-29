@@ -26,7 +26,7 @@ use nonos_libc::mk_getpid;
 use super::paths::{family_dir, pack_path, part_of, part_path, parts_path, trailer_of};
 use super::shelf::Held;
 use super::store_shelf::Store;
-use super::swap::{swap, take};
+use super::swap::{swap, take, take_all};
 use super::swap_head::in_place;
 use super::table::forget;
 use crate::linux::file::family::Family;
@@ -93,9 +93,20 @@ pub fn remove(family: Family, package: &str) -> Result<(), Held> {
     forget();
     let mut store = Store(mk_getpid());
     let record = parts_path(family, package.as_bytes());
-    let out = take(&mut store, &record)
-        .and_then(|()| parts(family, package).iter().try_for_each(|p| take(&mut store, p)))
+    let out = take_all(&mut store, &record, &parts(family, package))
         .and_then(|()| take(&mut store, &pack_path(family, package)));
+    forget();
+    out
+}
+
+/// Every part of `package` out, with the record that names them, and its
+/// one pack left: a package that now fits one pack is never served beside
+/// the parts of what it was before.
+pub fn drop_parts(family: Family, package: &str) -> Result<(), Held> {
+    forget();
+    let mut store = Store(mk_getpid());
+    let record = parts_path(family, package.as_bytes());
+    let out = take_all(&mut store, &record, &parts(family, package));
     forget();
     out
 }

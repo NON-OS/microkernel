@@ -1,0 +1,42 @@
+[
+  {
+    "name": "take-parts-before-record",
+    "file": "userland/capsule_linux/src/linux/file/store/pack/swap.rs",
+    "old": "    take(s, record)?;\n    parts.iter().try_for_each(|p| take(s, p))",
+    "new": "    parts.iter().try_for_each(|p| take(s, p))?;\n    take(s, record)",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests::parts"
+  },
+  {
+    "name": "take-record-alone",
+    "file": "userland/capsule_linux/src/linux/file/store/pack/swap.rs",
+    "old": "    take(s, record)?;\n    parts.iter().try_for_each(|p| take(s, p))",
+    "new": "    take(s, record)",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests::parts"
+  },
+  {
+    "name": "take-parts-alone",
+    "file": "userland/capsule_linux/src/linux/file/store/pack/swap.rs",
+    "old": "    take(s, record)?;\n    parts.iter().try_for_each(|p| take(s, p))",
+    "new": "    parts.iter().try_for_each(|p| take(s, p))",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests::parts"
+  },
+  {
+    "name": "land-keeps-old-parts",
+    "file": "userland/capsule_linux/src/linux/install/place/land.rs",
+    "old": "    // What was laid down in parts before goes, so the one pack is never\n    // served beside them.\n    drop_parts(chosen(), name).map_err(|why| unheld(name, why, 0))?;\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests::parts"
+  },
+  {
+    "name": "land-drops-after-put",
+    "file": "userland/capsule_linux/src/linux/install/place/land.rs",
+    "old": "    // What was laid down in parts before goes, so the one pack is never\n    // served beside them.\n    drop_parts(chosen(), name).map_err(|why| unheld(name, why, 0))?;\n    match put(chosen(), name, &bytes, head, &trailer) {",
+    "new": "    match put(chosen(), name, &bytes, head, &trailer).and_then(|()| drop_parts(chosen(), name)) {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "pack_tests::parts"
+  }
+]
