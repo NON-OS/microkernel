@@ -19,6 +19,7 @@ bound or has no steps yet fails by that name, with what each machine said
 last."""
 
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -71,7 +72,15 @@ class Load(unittest.TestCase):
         p = pairs.Pair("p", "x/p.steps", 60, ("--stick", "--fresh"), ("b",))
         self.assertEqual(pairs.command(p, "img", "out/p"), [
             "python3", "tools/nonos-drive-pair", "--image", "img", "--out", "out/p", "--steps", "x/p.steps",
-            "--qemu-arg", "--stick", "--qemu-arg", "--fresh", "--kept", "b"])
+            "--qemu-arg=--stick", "--qemu-arg=--fresh", "--kept", "b"])
+
+    def test_nonos_drive_pair_reads_the_command_of_every_pair_of_the_registry(self):
+        root = Path(__file__).resolve().parents[2]
+        for p in pairs.load((root / "tools/nonos_test_image/pairs.toml").read_text()):
+            # --help ends the program once every argument before it is read.
+            argv = [sys.executable, *pairs.command(p, "img", "out")[1:], "--help"]
+            done = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=120)
+            self.assertEqual((done.returncode, done.stderr), (0, ""), p.id)
 
 
 class Walk(unittest.TestCase):

@@ -79,7 +79,8 @@ def command(pair, image, out):
     """The walk of `pair` by tools/nonos-drive-pair, into `out`."""
     argv = ["python3", "tools/nonos-drive-pair", "--image", image, "--out", str(out), "--steps", pair.steps]
     for arg in pair.machine:
-        argv += ["--qemu-arg", arg]
+        # One word: argparse takes a value that starts with a dash no other way.
+        argv.append(f"--qemu-arg={arg}")
     for side in pair.kept:
         argv += ["--kept", side]
     return argv
