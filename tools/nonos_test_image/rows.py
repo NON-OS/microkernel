@@ -297,9 +297,18 @@ def kept_chain(rows):
     return [by[k] for k in KEPT if k in by]
 
 
+def walked(root):
+    """The steps files the pair rows walk on two machines (pairs.toml), none
+    in a tree without that registry."""
+    from . import pairs
+    reg = Path(root) / pairs.REGISTRY
+    return [p.steps for p in pairs.load(reg.read_text())] if reg.is_file() else []
+
+
 def unlisted(root, rows, skipped):
-    """Steps files under userland/ that the registry neither runs nor leaves out."""
-    named = {r.steps for r in rows} | set(skipped)
+    """Steps files under userland/ that the registry neither runs nor leaves
+    out, and no pair row walks."""
+    named = {r.steps for r in rows} | set(skipped) | set(walked(root))
     found = {str(p.relative_to(root)) for g in GLOBS for p in Path(root).glob(g)}
     return sorted(found - named)
 

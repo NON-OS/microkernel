@@ -1,0 +1,152 @@
+[
+  {
+    "name": "pair-steps-grab-no-group",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "a:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300",
+    "new": "a:grab:LINK:\\[SIMPLEX\\] invitation: \\S+:300",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "pair-steps-grab-old-line",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "a:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300",
+    "new": "a:grab:LINK:\\[SIMPLEX\\] invitation (\\S+):300",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "pair-steps-link-before-grab",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "a:key:ctrl+n\na:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300\nb:key:ctrl+l\nb:type:{LINK}\n",
+    "new": "a:key:ctrl+n\nb:key:ctrl+l\nb:type:{LINK}\na:grab:LINK:\\[SIMPLEX\\] invitation: (\\S+):300\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "pair-steps-one-side",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "b:then:[SIMPLEX] message deleted by contact:300\nb:shot:deleted\n",
+    "new": "a:then:[SIMPLEX] message deleted by contact:300\na:shot:deleted\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "pair-steps-typed-text-awaited",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "b:then:[SIMPLEX] message received:300\nb:type:hello from b",
+    "new": "b:then:[SIMPLEX] message received: hello from a:300\nb:type:hello from b",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "pair-steps-server-on-one-side",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "b:type:/server {SMP}\nb:key:ret\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "pair-steps-server-after-link",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "a:type:/server {SMP}\na:key:ret\nb:type:/server {SMP}\nb:key:ret\na:wait:30\na:key:ctrl+n\n",
+    "new": "a:key:ctrl+n\na:type:/server {SMP}\na:key:ret\nb:type:/server {SMP}\nb:key:ret\na:wait:30\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "pair-steps-joined-once",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "a:then:[SIMPLEX] contact joined:300\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_steps_files"
+    ]
+  },
+  {
+    "name": "rows-pair-walk-unread",
+    "file": "tools/nonos_test_image/rows.py",
+    "old": "set(skipped) | set(walked(root))",
+    "new": "set(skipped)",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_test_image.test_rows",
+      "nonos_test_image.test_walk"
+    ]
+  },
+  {
+    "name": "rows-pair-registry-assumed",
+    "file": "tools/nonos_test_image/rows.py",
+    "old": " if reg.is_file() else []",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_test_image.test_rows",
+      "nonos_test_image.test_walk"
+    ]
+  }
+]
