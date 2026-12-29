@@ -14,6 +14,7 @@ use crate::header::{cwd_shown, draw_header, header_h};
 use crate::strip_boxes::serial;
 
 const H: u32 = 200;
+const GROUND: u32 = 0xFF07_090B;
 const LONG: &str = "/usr/share/doc/nonos/userland/capsule_terminal/src/paint/vt/body";
 
 fn frame(w: u32, f: impl Fn(&mut PaintBuffer)) -> Vec<(i32, i32)> {
@@ -31,7 +32,7 @@ fn the_header_keeps_the_end_of_the_directory_and_stays_in_its_band() {
         let shown = cwd_shown(LONG, w);
         assert!(shown.ends_with("vt/body"), "{shown}");
         assert_eq!(shown.starts_with('\u{2026}'), shown != LONG, "{shown}");
-        let lit = frame(w, |fb| draw_header(LONG, fb));
+        let lit = frame(w, |fb| draw_header(LONG, fb, GROUND));
         let band = Rect { x: 0, y: 0, w, h: header_h() + scale().hair() };
         assert!(lit.iter().all(|&(x, y)| contains(band, x, y)));
     }
@@ -52,7 +53,7 @@ fn each_hint_paints_only_in_its_boxes_and_none_is_cut() {
             assert!(pair[0].1.x + pair[0].1.w < pair[1].0.x);
         }
         assert!(boxes.iter().all(|(k, l)| k.x + k.w < l.x && l.x + l.w <= w));
-        let full = frame(w, |fb| draw_footer(fb, at, mode));
+        let full = frame(w, |fb| draw_footer(fb, at, mode, GROUND));
         assert!(full.iter().all(|&(x, y)| contains(at, x, y)));
         let lit = changed(&render(w, at, Mode::Find), &render(w, at, mode), w);
         let ink = |r: Rect| Rect { w: r.w + scale().hair(), ..r };
@@ -65,7 +66,7 @@ fn each_hint_paints_only_in_its_boxes_and_none_is_cut() {
 fn render(w: u32, at: Rect, mode: Mode) -> Vec<u32> {
     let mut px = vec![0u32; (w * H) as usize];
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: H };
-    draw_footer(&mut fb, at, mode);
+    draw_footer(&mut fb, at, mode, GROUND);
     px
 }
 

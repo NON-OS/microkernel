@@ -7,6 +7,9 @@ pub mod ansi;
 pub mod box_arms;
 #[path = "../../capsule_terminal/src/paint/fetch_arch.rs"]
 pub mod fetch_arch;
+// The ground of the bars over a see-through body.
+#[path = "../../capsule_terminal/src/paint/chrome_ground.rs"]
+pub mod chrome_ground;
 // The splash banner, drawn into a real paint buffer.
 #[path = "../../capsule_terminal/src/paint/fetch_banner.rs"]
 pub mod fetch_banner;

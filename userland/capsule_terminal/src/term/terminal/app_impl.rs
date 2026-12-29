@@ -16,7 +16,11 @@
 
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, PaintBuffer};
 
+use nonos_toolkit::decorations::frame_bg;
+
 use super::types::Terminal;
+use crate::paint::chrome_ground::chrome_ground;
+use crate::term::theme::choice::resolve;
 
 impl App for Terminal {
     fn manifest(&self) -> AppManifest {
@@ -62,6 +66,11 @@ impl App for Terminal {
 
     fn titlebar_accessory_w(&self) -> u32 {
         self.accessory_w()
+    }
+
+    fn frame_ground(&self) -> Option<u32> {
+        // The world is a picture of its own, on a solid window.
+        (!self.world.on).then(|| chrome_ground(resolve(self.theme).0.bg, frame_bg()))
     }
 
     fn paint_accessory(&mut self, fb: &mut PaintBuffer) {

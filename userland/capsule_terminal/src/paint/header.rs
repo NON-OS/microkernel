@@ -20,7 +20,9 @@ use nonos_toolkit::design::size::SPACE;
 use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::font::ttf::band;
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::{draw, text, Rect, Row, Separator};
+use nonos_toolkit::widgets::{text, Rect, Row, Separator};
+
+use crate::paint::chrome_ground::chrome_ground;
 
 /// The height of the band in logical pixels.
 const HEADER_H: u32 = 28;
@@ -42,9 +44,9 @@ pub fn cwd_shown(cwd: &str, w: u32) -> alloc::string::String {
 
 /// The name of the system and the working directory as one row on the window
 /// chrome, with a hairline under it.
-pub fn draw_header(cwd: &str, fb: &mut PaintBuffer) {
+pub fn draw_header(cwd: &str, fb: &mut PaintBuffer, body: u32) {
     let band = Rect { x: 0, y: 0, w: fb.width, h: header_h() };
-    draw::fill(fb, band, roles().surface);
+    fb.fill_rect(band.x, band.y, band.w, band.h, chrome_ground(body, roles().surface.argb()));
     Row::new(MARK).value(&cwd_shown(cwd, band.w)).draw(fb, band);
     Separator::new().draw(fb, Rect { y: band.h, h: scale().hair(), ..band });
 }

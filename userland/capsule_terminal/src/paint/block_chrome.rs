@@ -25,7 +25,7 @@ use crate::term::block::Status;
 use crate::term::state::State;
 use crate::term::theme::types::Theme;
 
-const STRIPE_W: u32 = 3;
+const STRIPE_W: u32 = 2;
 const STRIPE_GAP: u32 = 8;
 
 pub fn draw_block_chrome(

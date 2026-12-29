@@ -32,14 +32,20 @@ const REACH: u8 = 150;
 const STEP: usize = 6;
 
 pub fn found(t: &Theme) -> u32 {
-    let lean = |s: u8| opaque(mix(t.bg, t.run, s));
-    let mut steps = (0..=REACH).rev().step_by(STEP).map(lean);
+    lean(t, t.run, REACH)
+}
+
+/// The ground moved towards `ink`, `reach` at most and only as far as the
+/// text on it still reads.
+fn lean(t: &Theme, ink: u32, reach: u8) -> u32 {
+    let to = |s: u8| opaque(mix(t.bg, ink, s));
+    let mut steps = (0..=reach).rev().step_by(STEP).map(to);
     steps.find(|&c| at_least(t.fg, c, BODY)).unwrap_or(opaque(t.bg))
 }
 
-/// How far, of 255, the selection leans from the ground to the accent.
+/// How far, of 255, the selection leans from the ground to the accent at most.
 const SELECTION: u8 = 90;
 
 pub fn selection(t: &Theme) -> u32 {
-    opaque(mix(t.bg, t.accent, SELECTION))
+    lean(t, t.accent, SELECTION)
 }
