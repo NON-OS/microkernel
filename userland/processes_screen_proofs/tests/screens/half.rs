@@ -17,9 +17,11 @@
 //! The process manager on the right half of the screen, as it opens beside
 //! the Terminal: the content area a half gives the window on a 1366x768, a
 //! 1080p and a 2160p screen, with no dock band, at its overview, its table
-//! and its authority screen. Drawn from the one test that holds the scale.
+//! and its authority screen. Its least size fits each half, so it asks for
+//! one. Drawn from the one test that holds the scale.
 
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for, work_area};
+use nonos_app_skeleton::runner::half_fit::{named_least, takes_half};
 use nonos_app_skeleton::runner::snap_rule::{half, Side};
 use nonos_app_skeleton::{App, PaintBuffer};
 use nonos_toolkit::decorations::content_rect_at;
@@ -59,7 +61,11 @@ fn shot((dw, dh): (u32, u32), press: u8) -> Shot {
 }
 
 pub fn check_halves() {
+    let named = ProcessManager::new().min_size().expect("Processes names its least size");
     for screen in SCREENS {
+        let (dw, dh) = screen;
+        half_content(dw, dh);
+        assert!(takes_half(named_least(named, dw, dh), dw, dh, 0), "{dw}x{dh}: no half");
         for (name, press) in STATES {
             check(name, &shot(screen, press));
         }
