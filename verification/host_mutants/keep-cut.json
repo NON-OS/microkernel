@@ -1,0 +1,42 @@
+[
+  {
+    "name": "told-though-unlinked",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if vol.end(true).is_err() {\n            return E_IO;\n        }\n        self.stand.last = Some(seq);",
+    "new": "        let _ = vol.end(true);\n        self.stand.last = Some(seq);",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_cut"
+  },
+  {
+    "name": "open-drops-newest-delta",
+    "file": "userland/capsule_linux/src/linux/keep/open.rs",
+    "old": "    let last = stand.last.unwrap_or(0);\n    for seq in first..=last {",
+    "new": "    let last = stand.last.unwrap_or(0).saturating_sub(1);\n    for seq in first..=last {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_cut"
+  },
+  {
+    "name": "writer-takes-seq-again",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            if self.stand.last.is_some_and(|last| p.seq <= last) {\n                return E_SEQ;\n            }",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "record-in-the-clear",
+    "file": "userland/capsule_linux/src/linux/keep/record.rs",
+    "old": "    out.extend_from_slice(&body);\n",
+    "new": "    out.extend_from_slice(plain);\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_cut"
+  },
+  {
+    "name": "home-persisted",
+    "file": "userland/capsule_linux/src/linux/file/private/home.rs",
+    "old": "        vfs::mkdir(self.0, dir).is_ok()",
+    "new": "        vfs::mkdir(self.0, dir).is_ok() && vfs::persist(self.0, dir).is_ok()",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_cut"
+  }
+]
