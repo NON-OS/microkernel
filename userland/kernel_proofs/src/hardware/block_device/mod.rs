@@ -74,6 +74,8 @@ pub use error::BlockDeviceError;
 #[cfg(test)]
 mod boot_class_tests;
 #[cfg(test)]
+mod boot_early_tests;
+#[cfg(test)]
 mod boot_groups_tests;
 #[cfg(test)]
 mod boot_inputs_tests;

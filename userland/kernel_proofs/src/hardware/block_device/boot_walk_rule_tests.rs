@@ -32,15 +32,22 @@ type Walked = Step<u8, char, usize>;
 type Row = (u8, RowClass<char>);
 
 /// Walks groups `(class, departed, rows)`, named by their index, each row
-/// named by its disk number; gives the end and every disk asked.
+/// named by its disk number, for a loader that named no partition; gives
+/// the end and every disk asked.
 fn walk(groups: &[(GroupClass, bool, &[Row])]) -> (Walked, Vec<u8>) {
+    walk_as(groups, false)
+}
+
+/// The same walk; `named` when the loader named its partition.
+pub(super) fn walk_as(groups: &[(GroupClass, bool, &[Row])], named: bool) -> (Walked, Vec<u8>) {
     let asked = RefCell::new(Vec::new());
-    let end = walk_rule(groups.iter().enumerate().map(|(at, &(class, departed, rows))| Group {
+    let groups = groups.iter().enumerate().map(|(at, &(class, departed, rows))| Group {
         at,
         class,
         departed,
         rows: rows.iter().inspect(|r| asked.borrow_mut().push(r.0)).copied(),
-    }));
+    });
+    let end = walk_rule(groups, named);
     (end, asked.into_inner())
 }
 

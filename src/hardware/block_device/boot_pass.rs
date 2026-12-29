@@ -19,8 +19,8 @@
 //! loader named, and nothing else. A boot that writes no store must not
 //! keep a disk the loader did not come from, so another NONOS disk is never
 //! kept here; that choice stays with a store write (select.rs). It walks as
-//! select.rs does (boot_loop.rs), so it never keeps a disk past one that
-//! may yet be the boot disk.
+//! select.rs does (boot_loop.rs), so past a disk that may yet be the boot
+//! disk it keeps only the one that holds the partition the loader named.
 
 use super::backend::Backend;
 use super::boot_keep::decide;
