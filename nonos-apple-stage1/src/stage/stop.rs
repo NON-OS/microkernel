@@ -62,6 +62,8 @@ pub enum Stop {
     NoHandoffMap = 0x5B,
     /// The signed rollback index of the kernel is below the floor of the stage.
     KernelBelowFloor = 0x5C,
+    /// The execute window of the core cannot hold the kernel.
+    NoWindowRoom = 0x5D,
 }
 
 impl Stop {
@@ -84,6 +86,7 @@ impl Stop {
             Stop::KernelUnplaceable => b"the kernel is not an image the stage can place",
             Stop::KernelEntering => b"entering the kernel",
             Stop::NoKernelRoom => b"no room in RAM for the kernel clear of what is in use",
+            Stop::NoWindowRoom => b"the kernel does not fit where this core executes code",
             Stop::NoSeed => b"no random-seed in /chosen for the kernel's entropy",
             Stop::NoHandoffMap => b"the kernel's memory map could not be written",
             Stop::KernelBelowFloor => {

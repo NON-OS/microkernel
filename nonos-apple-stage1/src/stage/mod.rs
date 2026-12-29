@@ -35,6 +35,7 @@ mod image;
 mod map16;
 pub(crate) mod measure;
 mod memory;
+mod no_room;
 mod probe;
 mod probe_core;
 mod regs;

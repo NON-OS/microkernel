@@ -36,7 +36,7 @@ installer, not in a list of commands typed by hand.
 Hold the power button until the startup options appear and choose
 `NONOS`. iBoot enters the stage with the panel lit, and the stage
 draws, on a black screen, top left ([`stage/boot.rs:68`](../../nonos-apple-stage1/src/stage/boot.rs#L68 "NONOS"),
-[`survey.rs:30`](../../nonos-apple-stage1/src/survey.rs#L30 "panel"), [`stage/tree.rs:54`](../../nonos-apple-stage1/src/stage/tree.rs#L54 "kernel"), [`stage/stop.rs:77`](../../nonos-apple-stage1/src/stage/stop.rs#L77 "NoKernel")):
+[`survey.rs:30`](../../nonos-apple-stage1/src/survey.rs#L30 "panel"), [`stage/tree.rs:54`](../../nonos-apple-stage1/src/stage/tree.rs#L54 "kernel"), [`stage/stop.rs:79`](../../nonos-apple-stage1/src/stage/stop.rs#L79 "NoKernel")):
 
     NONOS first stage for Apple silicon
 

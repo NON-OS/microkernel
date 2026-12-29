@@ -79,7 +79,7 @@ What it does so far, on the booting core:
   entry. It stops at the first refusal (0x51 a bad header, 0x52 the image,
   0x53 a signer, 0x54 a signature, 0x55 no proof, 0x56 the proof, 0x57 an
   admitted kernel it cannot place, 0x59 no room for it, 0x5A no seed,
-  0x5B no memory map, 0x5C a kernel below the floor). Otherwise it
+  0x5B no memory map, 0x5C a kernel below the floor, 0x5D no room in the execute window). Otherwise it
   writes the segments of the kernel, zeroes what follows their file bytes,
   cleans the kernel and its own data to the point of coherency, turns the
   MMU and caches off, says 0x58 and enters the kernel as the loader does:

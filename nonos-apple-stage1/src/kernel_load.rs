@@ -36,7 +36,7 @@
 //! names as in use.
 
 pub use crate::kernel_load_elf::read;
-pub use crate::kernel_load_place::{place, writes};
+pub use crate::kernel_load_place::{place_in, writes, NoRoom};
 
 /// The table size of the loader for PT_LOADs (loader/core/constants.rs).
 pub const MAX_LOADS: usize = 32;
