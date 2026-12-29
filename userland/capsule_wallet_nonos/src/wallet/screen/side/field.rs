@@ -16,7 +16,13 @@
 
 //! The fields of a send form: a name over a framed line, cyan and thicker
 //! while it takes the keyboard, with a word at its right end; and the
-//! amount box, the figure large and the coins to choose at its right.
+//! amount box, the figure large and the coins to choose at its right. In a
+//! field too narrow for its words, as in half a screen, a long value keeps
+//! its start and end with a mark between, clear of the word at the right;
+//! and the coins go under an amount box that has no room for them beside
+//! the figure.
+
+use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
@@ -24,7 +30,7 @@ use nonos_toolkit::widgets::Rect;
 use super::chips::{chip_h, chips, chips_w};
 use crate::wallet::look::ink::{BORDER, CYAN, DIM, TEXT};
 use crate::wallet::look::kind::Kind;
-use crate::wallet::look::pen::{line, plain, px, right, text};
+use crate::wallet::look::pen::{line, plain, px, right, text, width};
 use crate::wallet::look::shapes::frame;
 use crate::wallet::screen::hits::{self, Press};
 
@@ -37,7 +43,9 @@ pub fn field(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, f: &Field, press: Pre
     frame(fb, r, if f.focused { 2 } else { 1 }, if f.focused { CYAN } else { BORDER });
     let ty = top + (r.h - line(Kind::Field)) / 2;
     let (shown, ink) = if f.value.is_empty() { (f.hint, DIM) } else { (f.value, TEXT) };
-    text(fb, x + px(20), ty, Kind::Field, shown, ink);
+    let tag_w = if f.tag.is_empty() { 0 } else { width(Kind::Label, f.tag) + px(16) };
+    let room = w.saturating_sub(px(40) + tag_w);
+    text(fb, x + px(20), ty, Kind::Field, &middle(shown, room), ink);
     if !f.tag.is_empty() {
         right(fb, x + w - px(20), ty, Kind::Label, f.tag, TEXT);
     }
@@ -71,9 +79,36 @@ pub fn amount(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, a: &AmountBox, press
     frame(fb, r, if focused { 2 } else { 1 }, if focused { CYAN } else { BORDER });
     let (shown, ink) = if value.is_empty() { ("0", DIM) } else { (value, TEXT) };
     text(fb, x + px(20), top + px(18), Kind::Amount, shown, ink);
-    hits::put(press, Rect::new(x, top, w / 2, r.h));
-    /* The coins sit at the right end, left to right as Tab reaches them. */
-    let cx = (x + w - px(20)).saturating_sub(chips_w(coins));
-    chips(fb, cx, top + (r.h - chip_h()) / 2, coins, Some(picked), false, Press::Asset);
-    top + r.h
+    /* The coins sit at the right end, left to right as Tab reaches them;
+     * under the box where the figure leaves them no room beside it. */
+    let beside = width(Kind::Amount, shown) + px(56) + chips_w(coins) <= w;
+    let press_w = if beside { w / 2 } else { w };
+    hits::put(press, Rect::new(x, top, press_w, r.h));
+    if beside {
+        let cx = (x + w - px(20)).saturating_sub(chips_w(coins));
+        chips(fb, cx, top + (r.h - chip_h()) / 2, coins, Some(picked), false, Press::Asset);
+        return top + r.h;
+    }
+    let below = top + r.h + px(12);
+    chips(fb, x, below, coins, Some(picked), false, Press::Asset);
+    below + chip_h()
+}
+
+/// `s` whole where it fits `room` in the field's face; else its start and
+/// end, as much of each as fits, a mark between.
+pub fn middle(s: &str, room: u32) -> String {
+    if width(Kind::Field, s) <= room {
+        return String::from(s);
+    }
+    let chars: alloc::vec::Vec<char> = s.chars().collect();
+    let mut keep = chars.len() / 2;
+    loop {
+        let head: String = chars[..keep].iter().collect();
+        let tail: String = chars[chars.len() - keep..].iter().collect();
+        let both = alloc::format!("{head}\u{2026}{tail}");
+        if keep == 0 || width(Kind::Field, &both) <= room {
+            return both;
+        }
+        keep -= 1;
+    }
 }
