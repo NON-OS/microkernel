@@ -46,4 +46,10 @@ run() { # NAME ARGS...
 } > "$WORK/records"
 diff "$HERE/fixture/records.expected" "$WORK/records" ||
 	fail "the records are not fixture/records.expected"
+# What the cases printed and what logger reported is in output.log of the
+# work directory, and none of it among the records.
+for said in "printed by the case" "reported_by_logger"; do
+	grep -q "$said" "$W/output.log" || fail "output.log holds no '$said'"
+	! grep -q "$said" "$WORK/records" || fail "'$said' is among the records"
+done
 echo "nonos_erlang suite check: $(grep -c '^== ' "$WORK/records") runs, the records of fixture/records.expected"
