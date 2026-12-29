@@ -38,6 +38,7 @@ pub(super) fn chord(ctx: &mut Context, kind: u16, code: u32, flags: u16) -> bool
         return true;
     }
     if escape::is_lock_chord(kind, code, flags) {
+        crate::server::lock::say_why(ctx, crate::state::lock::words::BY_CHORD_LINE);
         crate::server::lock::lock_now(ctx);
         return true;
     }

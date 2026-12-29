@@ -71,6 +71,11 @@ pub const KEPT_THIS_BOOT: &[u8] = b"Passphrase kept for this boot only, not on d
 /// passphrase lets it go, so a boot check sees the lock come and go. None of
 /// these lines says anything of what was typed.
 pub const UP_LINE: &[u8] = b"[SHELL] lock screen up\n";
+/// Said just before UP_LINE: what brought the lock screen up.
+pub const BY_CHORD_LINE: &[u8] = b"[SHELL] lock: Super+L\n";
+pub const BY_LID_LINE: &[u8] = b"[SHELL] lock: the lid closed\n";
+pub const BY_IDLE_LINE: &[u8] = b"[SHELL] lock: no input for the auto-lock time\n";
+pub const BY_START_LINE: &[u8] = b"[SHELL] lock: the shell started with a lock to keep\n";
 pub const UNLOCKED_LINE: &[u8] = b"[SHELL] lock screen: unlocked\n";
 /// A wrong passphrase on the lock screen, said once the keyring answered.
 pub const REFUSED_LINE: &[u8] = b"[SHELL] lock screen: refused\n";

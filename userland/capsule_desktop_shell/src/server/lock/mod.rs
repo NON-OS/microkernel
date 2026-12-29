@@ -60,9 +60,20 @@ pub fn lock_now(ctx: &mut Context) {
     cover(ctx);
 }
 
+/// Say what is about to bring the lock screen up, `line` of the BY_ lines
+/// of words.rs, when it will come up: a passphrase set and no lock screen
+/// up yet. The lock coming with no cause said could not be told apart from
+/// one the person asked for.
+pub fn say_why(ctx: &Context, line: &[u8]) {
+    if ctx.lock.offered() && !ctx.lock.screen.covers() {
+        let _ = nonos_libc::slice::debug_held::debug_line_if_held(line);
+    }
+}
+
 /// The router auto-lock time passed: lock when a passphrase is set, and
 /// say nothing when none is (the person is away).
 pub fn lock_idle(ctx: &mut Context) {
+    say_why(ctx, words::BY_IDLE_LINE);
     if ctx.lock.offered() && !ctx.lock.screen.covers() {
         crate::server::handlers::escape_chord::close_chrome(ctx);
         ctx.lock.choose = None;

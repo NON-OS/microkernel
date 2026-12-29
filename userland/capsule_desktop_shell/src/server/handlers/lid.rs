@@ -36,6 +36,7 @@ pub fn key(ctx: &mut Context, closed: bool) {
     }
     // Locked before the screen goes dark, so it is locked when it wakes.
     if closed && crate::state::lid::locks(lock_on_lid(), ctx.lock.offered()) {
+        crate::server::lock::say_why(ctx, crate::state::lock::words::BY_LID_LINE);
         crate::server::lock::lock_now(ctx);
     }
     tell(ctx);
