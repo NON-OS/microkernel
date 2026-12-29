@@ -32,14 +32,20 @@ use crate::side_states::{opened, welcome};
 const PASSWORD: &str = "Caf\u{e9} am Fluss 12";
 const OFFER: Offer = Offer { address: [0x3c; 20], day: 20_811, tagged: true };
 
+/// The backup every case picks, sealed once: its salt and parameters are
+/// fixed, so each seal gives these bytes.
 fn file() -> Vec<u8> {
+    static SEALED: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
     let words = "abandon abandon abandon abandon abandon abandon abandon abandon abandon \
         abandon abandon about";
     let mut fast = PARAMS;
     fast.t = 3;
     let mark = (&[0x3c; 4], 20_811);
-    nonos_backup::seal(words.as_bytes(), PASSWORD.as_bytes(), &[7; 32], mark, fast, &mut || {})
-        .unwrap()
+    let seal = || {
+        nonos_backup::seal(words.as_bytes(), PASSWORD.as_bytes(), &[7; 32], mark, fast, &mut || {})
+            .unwrap()
+    };
+    SEALED.get_or_init(seal).clone()
 }
 
 /// On a machine with no wallet: two files to pick from.

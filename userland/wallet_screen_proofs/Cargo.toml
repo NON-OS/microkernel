@@ -74,3 +74,8 @@ feature-lanes = ["dev-chain"]
 dev-chain = ["nonos_nox_config/devnet", "nonos_route_link/devnet", "nonos_tls/devnet"]
 
 [workspace]
+
+# The goldens are read through the inflater: built for speed, it reads them
+# in a fraction of the time, while the wallet under test stays a debug build.
+[profile.dev.package.nonos_inflate]
+opt-level = 3
