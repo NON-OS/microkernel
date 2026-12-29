@@ -22,6 +22,7 @@
 use nonos_policy_proto::setup_record::asks_again;
 use setup_screen_proofs::consent::again::decide;
 use setup_screen_proofs::consent::apply::{act, Act};
+use setup_screen_proofs::consent::mark::{clear, marked, why, Why};
 use setup_screen_proofs::server::step::Outcome;
 
 #[test]
@@ -63,4 +64,21 @@ fn only_enter_on_also_grants_again() {
     assert_eq!(decide(&Outcome::Advance, 0), Some(false), "the row it opens on");
     assert_eq!(decide(&Outcome::Back, 1), Some(false), "Esc grants nothing");
     assert_eq!(decide(&Outcome::Stay, 1), None, "arrows keep the screen");
+}
+
+#[test]
+fn a_refused_consent_asks_first_and_a_mark_asks_only_where_nothing_runs() {
+    for (allowed, marked) in [(false, false), (false, true), (true, false), (true, true)] {
+        assert_eq!(why(true, allowed, marked), Some(Why::Refused), "{allowed} {marked}");
+    }
+    assert_eq!(why(false, false, true), Some(Why::Marked), "asked for in Settings");
+    assert_eq!(why(false, true, true), None, "installed software runs already");
+    assert_eq!(why(false, false, false), None, "nothing asked for");
+    assert_eq!(why(false, true, false), None);
+}
+
+#[test]
+fn with_no_store_answering_no_mark_is_read_and_none_is_said_cleared() {
+    assert!(!marked(), "a store that does not answer asks nothing");
+    assert!(!clear(), "nor says a clear was kept");
 }

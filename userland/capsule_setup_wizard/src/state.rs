@@ -59,6 +59,9 @@ pub struct Context {
     /// Set when this boot kept its answers and shows only the step that asks
     /// for consent again; holds the kept apps choice the desktop starts with.
     pub asking_again: Option<u8>,
+    /// The step that asks again was asked for in Settings (`consent::mark`),
+    /// not by a consent that no longer holds.
+    pub asked_in_settings: bool,
     pub net: crate::network::NetState,
     /* Row on the route screen: the default network, the mixnet first. */
     pub route_sel: u8,
@@ -123,6 +126,7 @@ impl Context {
             store_late: false,
             late_kept: None,
             asking_again: None,
+            asked_in_settings: false,
             net: crate::network::NetState::new(),
             route_sel: 0,
             qwen: crate::qwen::QwenState::read(),
