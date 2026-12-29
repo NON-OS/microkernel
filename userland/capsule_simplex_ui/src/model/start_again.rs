@@ -35,26 +35,17 @@ pub fn wait(tries: u8) -> i64 {
 }
 
 impl Start {
-    /// The wait for the next try of its own: short while setup refuses, as
-    /// that answer comes at once with nothing installed behind it.
-    fn wait_now(&self) -> i64 {
-        match self.setup_refuses {
-            true => super::start::SETUP_EVERY_MS,
-            false => wait(self.tries),
-        }
-    }
-}
-
-impl Start {
     /// Stopped at `now`: the time it stopped is kept from its first tick, and
     /// once the wait for this try is over the core is started again. True
     /// when it was.
     pub(super) fn again_by_itself(&mut self, now: i64) -> bool {
-        if !matches!(self.phase, Phase::Stopped(_)) {
+        // Only setup changes its choice, and only at a start: no try of its
+        // own would be answered otherwise.
+        if !matches!(self.phase, Phase::Stopped(_)) || self.setup_refuses {
             return false;
         }
         let since = *self.stopped_at.get_or_insert(now);
-        if now.saturating_sub(since) < self.wait_now() {
+        if now.saturating_sub(since) < wait(self.tries) {
             return false;
         }
         self.tries = self.tries.saturating_add(1);
@@ -65,8 +56,11 @@ impl Start {
     /// How long until the next try of its own, while stopped.
     pub fn again_in(&self, now: i64) -> Option<i64> {
         let Phase::Stopped(_) = self.phase else { return None };
+        if self.setup_refuses {
+            return None;
+        }
         let since = self.stopped_at.unwrap_or(now);
-        Some((since + self.wait_now() - now).max(0))
+        Some((since + wait(self.tries) - now).max(0))
     }
 
     /// The person asked to start a stopped core: started at the next tick,

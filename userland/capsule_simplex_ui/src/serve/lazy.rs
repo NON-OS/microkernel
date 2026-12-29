@@ -32,7 +32,9 @@ struct Lazy {
 
 /// The window's transport: the core, once SERVE_ONE serves it.
 pub fn open() -> Box<dyn Transport> {
-    Box::new(Lazy { start: Start::new(), open: None })
+    let mut start = Start::new();
+    start.keeps = nonos_libc::mk_keeping();
+    Box::new(Lazy { start, open: None })
 }
 
 impl Transport for Lazy {
