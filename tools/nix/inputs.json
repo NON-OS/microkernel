@@ -11895,6 +11895,7 @@
    "userland/tide_engine/src/engine/copy.rs",
    "userland/tide_engine/src/engine/memo.rs",
    "userland/tls_proofs/src/fixtures/openssl_tls12_alert.tls",
+   "userland/tool_agent/Capsule.mk",
    "userland/tool_install/Capsule.mk",
    "userland/toolkit/Capsule.mk",
    "userland/toolkit/assets/fonts/Geist-Regular.ttf",
@@ -15952,6 +15953,7 @@
    "userland/route_link_proofs",
    "userland/sdk/nonos_std/src/net/proto",
    "userland/sdk/nonos_std/src/net/way.rs",
+   "userland/tool_agent/Capsule.mk",
    "userland/tool_install/Capsule.mk",
    "userland/toolkit/Capsule.mk"
   ],
@@ -18447,6 +18449,26 @@
    "userland/policy_proto",
    "userland/route_choice/src/choice.rs",
    "userland/tls_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/tool_agent": {
+  "exclude": [
+   "userland/nonos_eventlog/fuzz",
+   "userland/tide_engine/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/agent_run",
+   "userland/libc",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_engine",
+   "userland/tool_agent"
   ],
   "md": [],
   "signed": []
