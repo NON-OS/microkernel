@@ -84,3 +84,9 @@ mod replay_tests;
 #[cfg(test)]
 #[path = "../../../../userland/libc/src/heap/span.rs"]
 pub mod span;
+// A heap's first map, halved on each refusal down to its least.
+#[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/start.rs"]
+pub mod start;
+#[cfg(test)]
+mod start_tests;
