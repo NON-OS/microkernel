@@ -97,6 +97,7 @@ pub(crate) fn cover(ctx: &mut Context) {
     let _ = nonos_libc::slice::debug_held::debug_line_if_held(words::UP_LINE);
     crate::server::repaint::repaint(ctx);
     crate::server::grabs::sync(ctx);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(words::DRAWN_LINE);
     // With the screen covered, a kept home goes to the disk whole.
     let _ = crate::keep_client::save_now(nonos_serve_wire::save::WHY_LOCK);
 }

@@ -71,6 +71,9 @@ pub const KEPT_THIS_BOOT: &[u8] = b"Passphrase kept for this boot only, not on d
 /// passphrase lets it go, so a boot check sees the lock come and go. None of
 /// these lines says anything of what was typed.
 pub const UP_LINE: &[u8] = b"[SHELL] lock screen up\n";
+/// Said after UP_LINE once the shell has drawn the lock screen and asked for
+/// the keys: a boot that goes silent between the two stopped in that work.
+pub const DRAWN_LINE: &[u8] = b"[SHELL] lock screen drawn, the keys asked for\n";
 /// Said just before UP_LINE: what brought the lock screen up.
 pub const BY_CHORD_LINE: &[u8] = b"[SHELL] lock: Super+L\n";
 pub const BY_LID_LINE: &[u8] = b"[SHELL] lock: the lid closed\n";
