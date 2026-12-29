@@ -96,12 +96,15 @@ pass = ["summary"]
 # The canonical name of getaddrinfo is the name looked up, 'localhost':
 # musl gives it to every result whether AI_CANONNAME is asked or not
 # (musl 1.2.5 src/network/getaddrinfo.c, ai_canonname = outcanon).
+# The thread prints 7 and then the main thread 8: kernel lines, which
+# come on the same serial ([MUNMAP] as the thread ends), may fall between
+# the two, and nothing else may.
 [[row]]
 id = "cpython-smoke"
 steps = "userland/nonos_cpython/test/cpython-smoke.steps"
 pass = ["line:{\"1\": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
         "regex:\\(<AddressFamily\\.AF_INET6?: \\d+>, <SocketKind\\.SOCK_\\w+: \\d+>, \\d+, 'localhost', \\('(127\\.0\\.0\\.1|::1)', 80",
-        "regex:(?m)^7\\r?\\n8\\r?$", "line:No matching distribution", "none:Traceback"]
+        "regex:(?m)^7\\r?\\n(?:\\[[A-Z][A-Z0-9-]*\\] [^\\n]*\\n)*8\\r?$", "line:No matching distribution", "none:Traceback"]
 
 # pip builds a pure-Python sdist with the setuptools of the packages drive's
 # wheelhouse, with no index, and the module it installed is imported.
