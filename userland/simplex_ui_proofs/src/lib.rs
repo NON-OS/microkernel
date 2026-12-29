@@ -93,4 +93,6 @@ pub mod start_tests;
 #[cfg(test)]
 mod transcript_tests;
 #[cfg(test)]
+mod transfer_tests;
+#[cfg(test)]
 mod wire_tests;

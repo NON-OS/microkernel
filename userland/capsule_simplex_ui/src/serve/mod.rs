@@ -24,6 +24,7 @@ pub mod boxcall;
 mod call;
 mod launch;
 mod lazy;
+pub mod pickcall;
 mod pipe;
 
 pub use lazy::open;

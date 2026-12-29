@@ -21,6 +21,8 @@ invitation-line = []
 nonos_toolkit = { path = "../toolkit", default-features = false }
 # The box wire the window frames its keep and room calls in.
 nonos_serve_wire = { path = "../nonos_serve_wire" }
+# The pick wire the window asks Files for one file by.
+nonos_pick_wire = { path = "../nonos_pick_wire" }
 
 [dev-dependencies]
 nonos_qr = { path = "../nonos_qr" }

@@ -58,6 +58,14 @@ impl Model {
             self.group_word(&line);
         } else if let Some(name) = argument(&line, "/file") {
             self.send_file(name);
+        } else if line == "/attach" {
+            self.attach();
+        } else if line == "/saveas" {
+            self.save_as();
+        } else if line == "/cancel" {
+            if !self.cancel_transfer() {
+                self.notice = alloc::string::String::from("no file is moving");
+            }
         } else if line == "/keep" {
             self.keep_on();
         } else if line == "/room" {

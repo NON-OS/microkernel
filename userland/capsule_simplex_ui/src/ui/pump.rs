@@ -21,12 +21,17 @@ use nonos_libc::mk_uptime_ms;
 use nonos_libc::slice::bytes::debug_line;
 
 use super::app::SimplexUi;
+use crate::model::box_ask::BoxAsk;
 use crate::model::focus::Conn;
+use crate::model::pick_ask::PickAsk;
 use crate::proto::envelope::incoming;
 use crate::proto::frame::frame;
 
 /// The most frames one pump reads, so a flood cannot hold the window.
 const MAX_FRAMES: usize = 64;
+/// The most rounds of box and Files calls one pump makes: a file moves this
+/// many chunks a tick, and the window still answers between them.
+const MAX_ROUNDS: usize = 8;
 
 impl SimplexUi {
     /// The outbox to the core while the channel is up; a command the channel
@@ -41,6 +46,37 @@ impl SimplexUi {
             link.send(&frame(*corr, &cmd.text()));
             link.up()
         });
+    }
+
+    /// One round of the calls waiting on the box and on Files. A box call
+    /// with no answer waits for the next pump, but one a file was moving by
+    /// stops that file; a pick that opens hands the keys to Files.
+    fn calls(&mut self) -> bool {
+        let mut changed = false;
+        for ask in core::mem::take(&mut self.model.box_out) {
+            match crate::serve::boxcall::box_call(&ask) {
+                Some(a) => self.model.box_answered(&ask, &a),
+                None if matches!(ask, BoxAsk::Put { .. } | BoxAsk::Get { .. }) => {
+                    self.model.box_failed(&ask)
+                }
+                None => {
+                    self.model.box_out.push(ask);
+                    continue;
+                }
+            }
+            changed = true;
+        }
+        for ask in core::mem::take(&mut self.model.pick_out) {
+            let a = crate::serve::pickcall::pick_call(&ask);
+            if let (PickAsk::Open(_) | PickAsk::Save(..), Some(a)) = (&ask, &a) {
+                if a.status == nonos_pick_wire::P_OK {
+                    let _ = nonos_app_skeleton::clients::wm::focus_hand(a.pid);
+                }
+            }
+            self.model.pick_answered(&ask, a.as_ref());
+            changed = true;
+        }
+        changed
     }
 
     /// Sends what waits and reads what came; true when the window must
@@ -63,14 +99,12 @@ impl SimplexUi {
             }
         }
         self.flush();
-        for ask in core::mem::take(&mut self.model.box_out) {
-            match crate::serve::boxcall::box_call(&ask) {
-                Some(a) => {
-                    self.model.box_answered(&ask, &a);
-                    changed = true;
-                }
-                None => self.model.box_out.push(ask),
+        self.model.transfer_tick(u64::try_from(mk_uptime_ms()).unwrap_or(0));
+        for _ in 0..MAX_ROUNDS {
+            if self.model.box_out.is_empty() && self.model.pick_out.is_empty() {
+                break;
             }
+            changed |= self.calls();
         }
         if self.model.take_notice(mk_uptime_ms()) {
             super::notify::notify_shell();

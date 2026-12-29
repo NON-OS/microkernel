@@ -117,7 +117,13 @@ the person left, was removed from or that ended takes no message
 (`src/model/groups.rs`). `/keep` keeps the chats on this computer and the
 header says whether they are saved; `/forget` asks first and only Enter
 forgets them; `/room` says how much room the files folder has
-(`src/model/keep.rs`).
+(`src/model/keep.rs`). `/attach` says the files folder's room, then the person
+picks a file in Files, which hands over that one file; it goes into the
+box a chunk at a time with its progress in the header and is then sent.
+`/saveas` saves the newest received file where the person picks in Files,
+and the box's copy is dropped after. `/cancel` or Esc stops either, and a
+file half put in the box is dropped (`src/model/transfer.rs`). The window
+holds no file right of its own.
 
 Before the core answers, the right pane says whether it is installing,
 starting or stopped and why (`src/model/screen.rs`); a relay the core cannot
@@ -152,5 +158,4 @@ manifest and trailer and their key manifest entries are in `nonos-data/trust/`
 ## Not done yet
 
 - Run against SERVE_ONE and the core on a boot: not yet.
-- Attaching a file from this computer and saving a received one to a
-  place the person picks: files reach the folder through the core alone. Disappearing messages are set per contact, not per group.
+- Disappearing messages are set per contact, not per group.
