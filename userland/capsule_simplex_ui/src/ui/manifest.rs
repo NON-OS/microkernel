@@ -18,6 +18,11 @@ use nonos_app_skeleton::{AppManifest, WindowKind};
 
 pub const WIDTH: u32 = 980;
 pub const HEIGHT: u32 = 660;
+
+/// The least content size SimpleX lays out at: the list of chats beside an
+/// open chat and its line to write in, under a half of a 1366 by 768 screen,
+/// so it opens on the free half beside the Terminal.
+pub const LEAST: (u32, u32) = (600, 440);
 const WINDOW_ID: u32 = 0x5358_4D55;
 const TITLE: &[u8] = b"SimpleX";
 const INPUT_KEY_DOWN_BIT: u32 = 1 << 0;

@@ -53,6 +53,10 @@ impl App for SimplexUi {
         manifest()
     }
 
+    fn min_size(&self) -> Option<(u32, u32)> {
+        Some(super::manifest::LEAST)
+    }
+
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
         on_event(self, event)
     }
