@@ -41,21 +41,28 @@ page stays out of use. A stream detached since was flushed by its detach.
 ## From the ADT
 
 The first stage reads each `dart,t8110` node under `/arm-io`
-([`adt_dart.rs:64`](../../nonos-apple-stage1/src/adt_dart.rs#L64 "is_compatible")) and writes the DARTs it keeps into
+([`adt_dart.rs:75`](../../nonos-apple-stage1/src/adt_dart.rs#L75 "is_compatible")) and writes the DARTs it keeps into
 the kernel tree ([`kernel_tree_dart.rs:34`](../../nonos-apple-stage1/src/kernel_tree_dart.rs#L34 "write")). Each of the 29 DARTs in the M5 dump
 has three or more register windows (for one,
 [`apple-m5-j813-adt.tsv:158`](../hardware/apple-m5-j813-adt.tsv#L158 "dart")), named by its `instance` property
-([`dart_windows`](../../nonos-apple-stage1/src/adt_dart.rs#L114 "dart_windows")): 16 bytes a window, a fourcc
+([`dart_windows`](../../nonos-apple-stage1/src/adt_dart.rs#L173 "dart_windows")): 16 bytes a window, a fourcc
 stored byte-reversed, an index and an 8-byte name. Beside the DART window
 are power-state windows (`PSWR`) and on some a DMA address filter
 (`DAPF`) or an `SMMU` window. The stage uses the DART windows: a node
 with several (`dart-usb0` and `-usb1`, `dart-ave`, `dart-isp`,
 `dart-ane`) has each described as a DART of its own, but none of its
 mappers is taken until a device class says which instance a stream is on
-([`adt_dart.rs:105`](../../nonos-apple-stage1/src/adt_dart.rs#L105 "mapper")). A node of several windows and no `instance` is
-left out. A window whose end runs past the address space refuses every
-DART ([`adt_dart.rs:93`](../../nonos-apple-stage1/src/adt_dart.rs#L93 "checked_add")), as the kernel finder refuses it. An `instance` not 16 bytes a window, or naming no DART window,
-refuses every DART ([`adt_dart.rs:118`](../../nonos-apple-stage1/src/adt_dart.rs#L118 "inst")).
+([`adt_dart.rs:162`](../../nonos-apple-stage1/src/adt_dart.rs#L162 "mapper")). A node of several windows and no `instance` is
+left out.
+
+A node that reads wrongly is left out whole, with its devices, and the
+others stay: a window whose end runs past the address space
+([`adt_dart.rs:154`](../../nonos-apple-stage1/src/adt_dart.rs#L154 "checked_add")), or an `instance` not 16 bytes a window or naming no
+DART window ([`adt_dart.rs:174`](../../nonos-apple-stage1/src/adt_dart.rs#L174 "inst")). The panel names the first such node and
+the rule ([`survey.rs:63`](../../nonos-apple-stage1/src/survey.rs#L63 "read wrongly")). Three mappers of `dart-apcie0` name no
+stream in the tree iBoot starts from (macOS 26.7.3 on the M5, read
+2026-12-29), so they are left out and the DART kept
+([test](../../userland/apple_stage1_proofs/src/tests/adt_dart_m5_tests.rs#L130 "the_pcie_mappers_of_an_m5_without_a_stream_cost_no_dart")). A phandle two mappers share names neither.
 
 ### DARTs of several DART windows (row A-9a)
 

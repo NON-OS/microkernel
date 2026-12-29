@@ -3,6 +3,7 @@
 //! (t8142) shape and values.
 
 /// A node to write: properties, then children.
+#[derive(Clone)]
 pub struct N {
     pub props: Vec<(&'static str, Vec<u8>)>,
     pub children: Vec<N>,

@@ -58,5 +58,5 @@ none and the kernel reads none
 writes its tables with a store barrier alone. Table stores therefore take a
 `dsb st` ([`window.rs:62`](../../src/arch/aarch64/iommu/dart/window.rs#L62 "dsb")) before each TLB command and before the TTBR write
 ([`unit.rs:68`](../../src/arch/aarch64/iommu/dart/unit.rs#L68 "barrier"), [`unit.rs:89`](../../src/arch/aarch64/iommu/dart/unit.rs#L89 "barrier")), and no cache maintenance. Any
-DART that is not `dart,t8110` is refused ([`adt_dart.rs:64`](../../nonos-apple-stage1/src/adt_dart.rs#L64 "is_compatible"),
+DART that is not `dart,t8110` is refused ([`adt_dart.rs:75`](../../nonos-apple-stage1/src/adt_dart.rs#L75 "is_compatible"),
 [`find.rs:29`](../../src/arch/fdt/find/dart/find.rs#L29 "T8110")).

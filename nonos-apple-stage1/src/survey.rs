@@ -20,7 +20,7 @@
 //! `/chosen` (`random-seed`, as it does for XNU). The length of Only the seed is
 //! shown, never its bytes.
 
-use crate::adt::Adt;
+use crate::adt::{Adt, AdtError};
 use crate::adt_dart::{DartError, Darts};
 use crate::boot_args::BootArgs;
 use crate::fbcon::Console;
@@ -54,22 +54,43 @@ pub fn darts(c: &mut Console<'_>, darts: &Result<Darts, DartError>) {
             c.write(b"DARTs ");
             c.dec(d.count as u64);
             c.write(b" for the kernel, ");
-            c.dec(d.mapper_count as u64);
+            c.dec(d.live_mappers() as u64);
             c.write(b" mappers, ");
             c.dec(d.left_out as u64);
             c.write(b" nodes left out\n");
+            if let Some(r) = &d.refused {
+                c.dec(d.refused_count as u64);
+                c.write(b" read wrongly, first ");
+                let len = r.name.iter().position(|b| *b == 0).unwrap_or(r.name.len());
+                c.write(&r.name[..len]);
+                c.write(b": ");
+                c.write(rule(r.why));
+                for (what, len) in
+                    [&b"; reg "[..], b", vm-base ", b", instance "].iter().zip(r.lens)
+                {
+                    c.write(what);
+                    c.dec(len as u64);
+                }
+                c.write(b" bytes\n");
+            }
         }
         Err(e) => {
             c.write(b"DARTs refused: ");
-            c.write(match e {
-                DartError::Adt(_) => b"a node or reg the ADT reader refuses",
-                DartError::TooMany => b"more DARTs or mappers than the stage holds",
-                DartError::VmBase => b"a vm-base neither 4 nor 8 bytes",
-                DartError::Window => b"a window too small or past the address space",
-                DartError::Mapper => b"a mapper without a phandle, twice, or past the streams",
-                DartError::Instance => b"an instance not 16 bytes a window",
-            });
+            c.write(rule(*e));
             c.write(b"\n");
         }
+    }
+}
+
+/// The rule a DART node breaks, in words.
+fn rule(e: DartError) -> &'static [u8] {
+    match e {
+        DartError::Adt(AdtError::Untranslatable) => b"a window outside the ranges of arm-io",
+        DartError::Adt(_) => b"a node or reg the ADT reader refuses",
+        DartError::TooMany => b"more DARTs or mappers than the stage holds",
+        DartError::VmBase => b"a vm-base neither 4 nor 8 bytes",
+        DartError::Window => b"a window too small or past the address space",
+        DartError::Mapper => b"a mapper without a phandle or past the streams",
+        DartError::Instance => b"an instance not 16 bytes a window",
     }
 }

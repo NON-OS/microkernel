@@ -124,6 +124,42 @@ fn the_stage_keeps_every_dart_window_of_an_m5() {
     assert_eq!(got, WANT);
 }
 
+/// What iBoot hands over: three PCIe mappers without a stream, on the first
+/// DART of the tree.
+#[test]
+fn the_pcie_mappers_of_an_m5_without_a_stream_cost_no_dart() {
+    let mut tree = m5_tree();
+    let io = at(&mut tree, &["arm-io"]);
+    set(io, "ranges", u64s(&RANGES));
+    let child = |name: &str, phandle: u32, stream: Option<u32>| {
+        let mut props =
+            vec![("compatible", strs(&["iommu-mapper"])), ("AAPL,phandle", u32v(phandle))];
+        props.extend(stream.map(|s| ("reg", u32v(s))));
+        node(name, props, vec![])
+    };
+    let dart = |name: &str, base: u64, mappers| {
+        let props = vec![
+            ("compatible", strs(&["dart,t8110"])),
+            ("reg", u64s(&[base, 0x2_0000])),
+            ("instance", [&b"TRAD"[..], &[0; 12]].concat()),
+            ("vm-base", u64s(&[0])),
+        ];
+        node(name, props, mappers)
+    };
+    let pcie = vec![
+        child("mapper-apcie0-control", 0x91, None),
+        child("mapper-apcie0-alpha", 0x92, None),
+        child("mapper-apcie0-beta", 0x93, None),
+        child("mapper-apcie0-piodma", 0x94, Some(17)),
+    ];
+    io.children.push(dart("dart-apcie0", 0x2_7800_0000, pcie));
+    io.children.push(dart("dart-mtp", 0x1_8480_0000, vec![child("mapper-mtp", 0x95, Some(0))]));
+    let d = find(&Adt::new(&bytes(&tree)).unwrap()).unwrap();
+    assert_eq!((d.count, d.live_mappers(), d.left_out), (2, 2, 0));
+    assert_eq!([0x91, 0x92, 0x93].map(|p| d.resolve(p)), [None; 3]);
+    assert_eq!((d.resolve(0x94), d.resolve(0x95)), (Some((0, 17)), Some((1, 0))));
+}
+
 #[test]
 fn the_kernel_reads_every_dart_window_of_an_m5_back() {
     let blob = m5_darts();
