@@ -33,6 +33,10 @@ impl Model {
             });
             let mut chat = self.chats.remove(at);
             let incoming = !ci.item.sent && ci.item.status == Status::Unread;
+            self.say_step(match ci.item.sent {
+                true => super::dev_line::Step::Sent,
+                false => super::dev_line::Step::Received,
+            });
             if chat.put(ci.item) && incoming {
                 if Some(chat.chat) == self.selected {
                     read_open = true;

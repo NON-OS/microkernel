@@ -60,6 +60,9 @@ impl Model {
 
     /// The core said our address; shown when the person asked for it.
     pub(super) fn take_address(&mut self, link: String) {
+        if self.address.is_none() {
+            self.say_step(super::dev_line::Step::AddressMade);
+        }
         if core::mem::take(&mut self.address_asked) {
             self.panel = Some(Panel { kind: PanelKind::Address, link: link.clone() });
         }
