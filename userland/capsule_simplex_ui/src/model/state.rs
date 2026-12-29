@@ -58,6 +58,9 @@ pub struct Model {
     pub unseen: bool,
     /// When the last notice was raised.
     pub noticed_at: Option<i64>,
+    /// The window holds the keyboard, by the window manager's word; a
+    /// message in the open chat then needs no notice (notify.rs).
+    pub in_front: bool,
     /// The person's own server while the core tests or sets it (servers.rs).
     pub server: Option<super::servers::Server>,
     /// Contact requests not yet accepted, by id and name.
@@ -86,6 +89,7 @@ impl Model {
             serial: Vec::new(),
             unseen: false,
             noticed_at: None,
+            in_front: true,
             server: None,
             route_down: false,
             home: String::new(),
