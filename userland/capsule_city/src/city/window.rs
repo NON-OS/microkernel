@@ -31,8 +31,8 @@ impl App for CityApp {
         super::manifest::manifest()
     }
 
-    fn wants_full_screen(&self) -> bool {
-        true
+    fn min_size(&self) -> Option<(u32, u32)> {
+        Some(super::least::LEAST)
     }
 
     fn tick_interval_ms(&self) -> i64 {

@@ -31,6 +31,7 @@ mod faults;
 mod feet_tap;
 mod framebuffer;
 mod give_way;
+mod half_open;
 mod keys;
 mod layout;
 mod opens_on;

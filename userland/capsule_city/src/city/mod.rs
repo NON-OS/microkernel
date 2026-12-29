@@ -35,6 +35,7 @@ mod frametime;
 mod grade;
 mod heap_say;
 mod hud;
+mod least;
 mod look;
 mod look_lines;
 mod looks;
