@@ -14,7 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_toolkit::decorations::{accessory_rect_at, content_rect_at, draw_frame_at, FrameState};
+use nonos_toolkit::decorations::{
+    accessory_rect_at, content_rect_at, draw_frame_on, frame_bg, FrameState,
+};
 
 use crate::app::{App, AppManifest};
 use crate::paint::PaintBuffer;
@@ -33,7 +35,8 @@ pub(super) fn draw<A: App>(
     let mut fb = PaintBuffer { pixels, stride_words, width, height };
     let accessory_w = app.titlebar_accessory_w();
     let q = super::chrome::quarters();
-    draw_frame_at(&mut fb, maximized, manifest.title, frame, accessory_w, q);
+    let ground = app.frame_ground().unwrap_or_else(frame_bg);
+    draw_frame_on(&mut fb, maximized, manifest.title, frame, accessory_w, q, ground);
     if let Some(a) = accessory_rect_at(width, height, maximized, accessory_w, q) {
         app.paint_accessory(&mut fb.sub(a.x, a.y, a.w, a.h));
     }
