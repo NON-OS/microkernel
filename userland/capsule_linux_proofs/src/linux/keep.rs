@@ -18,6 +18,10 @@
 pub mod dirty;
 #[path = "../../../capsule_linux/src/linux/keep/keeper.rs"]
 pub mod keeper;
+#[path = "../../../capsule_linux/src/linux/keep/key.rs"]
+pub mod key;
+#[path = "../../../capsule_linux/src/linux/keep/open.rs"]
+pub mod open;
 #[path = "../../../capsule_linux/src/linux/keep/record.rs"]
 pub mod record;
 #[path = "../../../capsule_linux/src/linux/keep/rule.rs"]

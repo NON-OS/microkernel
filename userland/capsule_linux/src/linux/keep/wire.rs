@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The kept home's wire, from the run role to the keep role: the sealed
-//! bytes of one delta or snapshot of the home, fed to the data volume. The
+//! bytes of one delta or snapshot of the home, or of the home's own key as
+//! the keyring sealed it, fed to the data volume. The
 //! keep role names the file itself, from the home it was started for; a
 //! request names only its kind and number. A frame is
 //!
@@ -25,6 +26,8 @@
 //! |---|---|---|
 //! | `PUT` 1 | `kind u8 | seq u64 | offset u64 | total u64 | sha256[32] | chunk` | `OK` when the chunk is taken; `ON_DISK` when the file is whole and linked |
 //! | `DROP` 2 | `kind u8 | seq u64` | `OK` once the file is gone or was never there; `E_SEQ` for the newer snapshot or a delta after it |
+//!
+//! The key is put once, as number 0 in one chunk, and never dropped.
 //!
 //! A put begins at offset 0 and each chunk starts where the last ended.
 //! The volume links the file under its name only when every byte came and
@@ -43,6 +46,11 @@ pub const DROP: u8 = 2;
 
 pub const DELTA: u8 = 0;
 pub const SNAPSHOT: u8 = 1;
+/// The home's key, sealed by the keyring under its master: kept beside the
+/// home so that the keyring can give the key back at the next start.
+pub const KEY: u8 = 2;
+/// The most bytes of a sealed key.
+pub const KEY_MAX: u64 = 256;
 
 pub const OK: u8 = 0;
 /// The file is whole, verified and linked: a write it holds survives a cut.
@@ -50,7 +58,8 @@ pub const ON_DISK: u8 = 1;
 pub const E_ACCES: u8 = 2;
 pub const E_LEN: u8 = 3;
 /// A number not past the last of the home, a snapshot of the slot of the
-/// newer one, a chunk out of place, or a total that changed.
+/// newer one, a key where one is kept, a chunk out of place, or a total
+/// that changed.
 pub const E_SEQ: u8 = 4;
 /// Past the room a kept home has.
 pub const E_FULL: u8 = 5;
@@ -100,7 +109,7 @@ pub fn put_of(b: &[u8]) -> Option<Put<'_>> {
     let sha: [u8; 32] = b.get(25..PUT_HEAD)?.try_into().ok()?;
     let chunk = &b[PUT_HEAD..];
     let end = offset.checked_add(chunk.len() as u64)?;
-    (matches!(kind, DELTA | SNAPSHOT) && end <= total).then_some(Put {
+    (matches!(kind, DELTA | SNAPSHOT | KEY) && end <= total).then_some(Put {
         kind,
         seq,
         offset,
@@ -139,17 +148,20 @@ pub fn drop_body(kind: u8, seq: u64) -> [u8; 9] {
 /// the volume's name rule: `/h-<id>-d<seq>` for a delta, and for a snapshot
 /// `/h-<id>-s<slot>`, one of two slots by the parity of its number. The
 /// volume lists no names, so a restart finds the home by asking for these:
-/// the two slots, then each delta after the newer snapshot in turn.
+/// the two slots, then each delta after the newer snapshot in turn. The
+/// key is `/h-<id>-k`.
 pub fn name(id: &[u8; 8], kind: u8, seq: u64) -> Vec<u8> {
     let hex = |b: u8| b"0123456789abcdef"[usize::from(b)];
     let mut out = Vec::from(&b"/h-"[..]);
     id.iter().for_each(|b| out.extend_from_slice(&[hex(b >> 4), hex(b & 15)]));
     out.push(b'-');
-    if kind == SNAPSHOT {
-        out.extend_from_slice(&[b's', hex((seq & 1) as u8)]);
-    } else {
-        out.push(b'd');
-        (0..16).rev().for_each(|i| out.push(hex(((seq >> (i * 4)) & 15) as u8)));
+    match kind {
+        SNAPSHOT => out.extend_from_slice(&[b's', hex((seq & 1) as u8)]),
+        KEY => out.push(b'k'),
+        _ => {
+            out.push(b'd');
+            (0..16).rev().for_each(|i| out.push(hex(((seq >> (i * 4)) & 15) as u8)));
+        }
     }
     out
 }

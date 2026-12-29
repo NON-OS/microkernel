@@ -432,6 +432,7 @@ dependencies = [
  "nonos_inflate",
  "nonos_linux_pack",
  "nonos_linux_policy",
+ "nonos_lock",
  "nonos_openpgp",
  "nonos_pixel_rows",
  "nonos_route_choice",
@@ -476,6 +477,10 @@ version = "0.1.0"
 dependencies = [
  "blake3",
 ]
+
+[[package]]
+name = "nonos_lock"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_openpgp"

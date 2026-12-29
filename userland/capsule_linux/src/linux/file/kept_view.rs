@@ -16,7 +16,8 @@
 
 //! The whole of a kept home as its program sees it, path to bytes, for a
 //! snapshot (keep/keeper.rs): what the store holds under the home's own
-//! root, with the copies the family holds over it.
+//! root, with the copies the family holds over it. And the other way, at a
+//! start: the home laid down in the store as the disk holds it.
 
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
@@ -55,4 +56,41 @@ pub fn home_files() -> Option<BTreeMap<Vec<u8>, Vec<u8>>> {
         out.insert(path, bytes);
     }
     Some(out)
+}
+
+/// The open home made to hold `files` and nothing else, before its program
+/// runs: each laid down in the store, its folders made, and whatever the
+/// store held there before that the disk does not taken away. False when
+/// the store refused any of it.
+pub fn place_home(files: &BTreeMap<Vec<u8>, Vec<u8>>) -> bool {
+    let Some(root) = home_root() else { return false };
+    let pid = mk_getpid();
+    let Ok(before) = vfs::list_paths(pid, &root) else { return false };
+    for stored in before {
+        let Some(visible) = stored.as_bytes().strip_prefix(&root[..]) else { continue };
+        let file = matches!(super::store::stat(&key(visible)), Ok((_, false)));
+        if file
+            && in_home(visible)
+            && !files.contains_key(visible)
+            && vfs::unlink(pid, stored.as_bytes()).is_err()
+        {
+            return false;
+        }
+    }
+    for (visible, bytes) in files {
+        if !in_home(visible) {
+            return false;
+        }
+        // A home's file is stored at its root and the path the program sees.
+        let at = [&root[..], &visible[..]].concat();
+        if let Some(cut) = at.iter().rposition(|b| *b == b'/') {
+            if cut > 0 && vfs::mkdir(pid, &at[..cut]).is_err() {
+                return false;
+            }
+        }
+        if vfs::write_file(pid, &at, bytes).is_err() {
+            return false;
+        }
+    }
+    true
 }

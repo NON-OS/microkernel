@@ -37,14 +37,14 @@ pub fn uninstall_request() -> Option<String> {
 
 /// `run <name> [cli]` asks this capsule to start what package `name`
 /// installed, in its window or, with `cli`, on the terminal that asked.
+pub fn run_request() -> Option<(String, Mode)> {
+    parse(&args()?)
+}
+
 /// `keep LISTING`: the keep role of the kept home of LISTING
 /// (keep/serve.rs).
 pub fn keep_request() -> Option<[u8; 8]> {
     super::keep::home_of(&args()?)
-}
-
-pub fn run_request() -> Option<(String, Mode)> {
-    parse(&args()?)
 }
 
 #[path = "run_word.rs"]

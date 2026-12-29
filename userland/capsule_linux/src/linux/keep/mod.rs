@@ -19,15 +19,19 @@
 
 mod client;
 pub mod dirty;
+mod disk;
 pub mod keeper;
+pub mod key;
+pub mod open;
 pub mod record;
+mod ring;
 pub mod rule;
 mod run;
 mod serve;
 mod volume;
 pub mod wire;
 
-pub use run::{active, begin, end, removed, renamed, sized, synced, wants, wrote};
+pub use run::{open, removed, renamed, sized, synced, wants, wrote};
 pub use serve::serve;
 
 pub use wire::home_of;

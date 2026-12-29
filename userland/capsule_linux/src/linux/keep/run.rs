@@ -21,10 +21,18 @@
 
 use core::cell::RefCell;
 
-use super::client::Client;
+use nonos_app_skeleton::discover::lookup_service;
+
+use super::client::{Client, KEEP_ROLE};
 use super::dirty::Dirty;
+use super::disk::ReadDisk;
 use super::keeper::Keeper;
+use super::key::{home_key, wipe};
+use super::open::{open_home, standing, Disk};
 use super::record::NONCE;
+use super::ring::KeyRing;
+use super::rule::FILE_MAX;
+use super::wire::{home_id, name, KEY};
 use crate::linux::abi::errno;
 
 struct Held(RefCell<Option<Keeper>>);
@@ -37,6 +45,60 @@ static KEEPER: Held = Held(RefCell::new(None));
 /// A kept home opened (keep/open.rs): from now on its writes are kept.
 pub fn begin(k: Keeper) {
     *KEEPER.0.borrow_mut() = Some(k);
+}
+
+/// How long a start waits for its keep role, which starts beside it.
+const KEEP_WAIT: u32 = 50;
+const KEEP_STEP_MS: u64 = 100;
+
+/// The keep role of this run, once it is up; None when the run has none.
+fn keep_role() -> Option<()> {
+    for _ in 0..KEEP_WAIT {
+        if lookup_service(KEEP_ROLE).is_some() {
+            return Some(());
+        }
+        nonos_libc::mk_idle_ms(KEEP_STEP_MS);
+    }
+    None
+}
+
+/// The kept home of listing `package` opened into the run's own home, once
+/// the store holds the home's root (file/private/home.rs): its files laid
+/// down as the disk holds them, and its keeper begun. A home is kept only
+/// once the person chose to keep it, and its key is beside it from then
+/// on: Ok(false), keeping nothing, for a home with no key beside it,
+/// whatever records the disk holds without one. Err when the home is kept
+/// and does not open; the program must not start on another.
+pub fn open(package: &str) -> Result<bool, ()> {
+    if active() {
+        return Ok(true);
+    }
+    let home = home_id(package.as_bytes());
+    let mut disk = ReadDisk;
+    if disk.whole(&name(&home, KEY, 0)).map_err(drop)?.is_none() {
+        return Ok(false);
+    }
+    let stand = standing(&mut disk, &home).map_err(drop)?;
+    if keep_role().is_none() {
+        return Err(());
+    }
+    let mut client = Client { home };
+    let mut ring = KeyRing { listing: package.as_bytes(), seq: 1 };
+    let Ok(mut key) = home_key(&mut disk, &mut client, &mut ring, &home, stand) else {
+        return Err(());
+    };
+    let opened = open_home(&mut disk, &home, &key, stand, FILE_MAX);
+    let Ok(o) = opened else {
+        wipe(&mut key);
+        return Err(());
+    };
+    if !crate::linux::file::place_home(&o.files) {
+        wipe(&mut key);
+        return Err(());
+    }
+    begin(Keeper::new(home, key, o.stand, o.prev, o.deltas));
+    wipe(&mut key);
+    Ok(true)
 }
 
 /// The kept home closed: its key goes with the keeper.

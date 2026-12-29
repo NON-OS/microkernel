@@ -37,6 +37,16 @@ pub(super) fn open(guest: &mut Guest, key: [u8; 32]) -> Result<(), &'static [u8]
     if !super::file::open_home(key) {
         return Err(&b"[LINUX] its home could not be opened\n"[..]);
     }
+    // A home kept on the disk is laid down before the program sees it; one
+    // that is kept and does not open is no home to start in (keep/run.rs).
+    // A helper started for the program opens no home of its own.
+    if !super::gtk_prep::helping() {
+        if let Some((package, _)) = super::request::run_request() {
+            if super::keep::open(&package).is_err() {
+                return Err(&b"[LINUX] its home could not be opened\n"[..]);
+            }
+        }
+    }
     // The first time, its home gets the person's folders and its image's seed.
     super::file::seed_home(super::app::granted(guest, nonos_linux_policy::mask::FILES_USER));
     guest.cwd = HOME.to_vec();

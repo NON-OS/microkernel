@@ -74,8 +74,8 @@
   {
     "name": "keep-name-one-kind",
     "file": "userland/capsule_linux/src/linux/keep/wire.rs",
-    "old": "    if kind == SNAPSHOT {\n        out.extend_from_slice(&[b's', hex((seq & 1) as u8)]);\n    } else {\n        out.push(b'd');\n",
-    "new": "    {\n        out.push(b'd');\n",
+    "old": "        SNAPSHOT => out.extend_from_slice(&[b's', hex((seq & 1) as u8)]),\n",
+    "new": "",
     "crate": "userland/capsule_linux_proofs",
     "test": "keep_tests"
   },
@@ -98,8 +98,8 @@
   {
     "name": "keep-put-past-total",
     "file": "userland/capsule_linux/src/linux/keep/wire.rs",
-    "old": "(matches!(kind, DELTA | SNAPSHOT) && end <= total)",
-    "new": "(matches!(kind, DELTA | SNAPSHOT))",
+    "old": "(matches!(kind, DELTA | SNAPSHOT | KEY) && end <= total)",
+    "new": "(matches!(kind, DELTA | SNAPSHOT | KEY))",
     "crate": "userland/capsule_linux_proofs",
     "test": "keep_tests"
   },

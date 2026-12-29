@@ -66,6 +66,8 @@ sha1 = { version = "0.10", default-features = false }
 blake3 = { version = "1", default-features = false, features = ["pure"] }
 # The seal of a kept home's records (src/linux/keep/record.rs).
 chacha20poly1305 = { version = "0.10", default-features = false }
+# A kept home's key, asked of the keyring (src/linux/keep/ring.rs).
+nonos_lock = { path = "../nonos_lock" }
 # The box each guest runs in, as its publisher signed it (src/linux/app).
 nonos_linux_policy = { path = "../nonos_linux_policy" }
 # The words a family asks an anonymity front for its grant with (net/grant).

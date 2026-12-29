@@ -1,0 +1,138 @@
+[
+  {
+    "name": "open-chain-not-followed",
+    "file": "userland/capsule_linux/src/linux/keep/open.rs",
+    "old": "        prev = hash(&sealed);\n        deltas += 1;\n",
+    "new": "        deltas += 1;\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "open-snapshot-not-chained",
+    "file": "userland/capsule_linux/src/linux/keep/open.rs",
+    "old": "            prev = hash(&sealed);\n            s + 1\n",
+    "new": "            s + 1\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "open-deltas-not-counted",
+    "file": "userland/capsule_linux/src/linux/keep/open.rs",
+    "old": "        deltas += 1;\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "open-no-probe",
+    "file": "userland/capsule_linux/src/linux/keep/open.rs",
+    "old": ".map_err(|Fault| Unopened::Disk)?.is_some() {",
+    "new": ".map_err(|Fault| Unopened::Disk)?.is_some() && false {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "open-probe-skips-one",
+    "file": "userland/capsule_linux/src/linux/keep/open.rs",
+    "old": "    for seq in gap + 1..=gap + PROBE {",
+    "new": "    for seq in gap + 2..=gap + PROBE {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "open-no-room",
+    "file": "userland/capsule_linux/src/linux/keep/open.rs",
+    "old": "    apply(files, &steps, home.most)",
+    "new": "    apply(files, &steps, u64::MAX)",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "key-new-over-records",
+    "file": "userland/capsule_linux/src/linux/keep/key.rs",
+    "old": "        None if stand != Stand::default() => Err(Unkeyed::Gone),\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "key-lost-answer-not-asked",
+    "file": "userland/capsule_linux/src/linux/keep/key.rs",
+    "old": " || keep.there(KEY, 0) == Some(hash(&sealed))",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "key-had-before-kept",
+    "file": "userland/capsule_linux/src/linux/keep/key.rs",
+    "old": "if keep.put(KEY, 0, &sealed) ||",
+    "new": "if true ||",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-key-as-record",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if p.kind == KEY {\n            return self.put_key(vol, p);\n        }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-key-over-key",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            Ok(Some(_)) => return E_SEQ,",
+    "new": "            Ok(Some(_)) => {}",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-key-any-number",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "if p.seq != 0 || p.offset",
+    "new": "if p.offset",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-key-in-parts",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": " || p.chunk.len() as u64 != p.total",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-key-any-size",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if p.total > KEY_MAX {",
+    "new": "        if false {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "writer-key-empty",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": " || p.total == 0 {",
+    "new": " {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "wire-key-no-kind",
+    "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+    "old": "matches!(kind, DELTA | SNAPSHOT | KEY)",
+    "new": "matches!(kind, DELTA | SNAPSHOT)",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "wire-key-named-as-delta",
+    "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+    "old": "        KEY => out.push(b'k'),\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  }
+]
