@@ -41,6 +41,21 @@ fn seen() -> [u32; SLOTS] {
 /// A scope for the calling thread; None with no tid, or when every slot is
 /// taken after at most SLOTS tries, never a wait.
 pub fn volume_scope(_: &VolumeIo) -> Option<VolumeScope> {
+    enter()
+}
+
+/// The matrix disk probe, a read of the kernel itself from the init loop. Init
+/// holds the ambient capabilities alone (process/core/table/ambient.rs),
+/// neither Driver nor StoreWrite, so outside a scope every disk refuses the
+/// probe as a refusal of the caller and the block layer keeps no disk. Built only with
+/// the probe, which a release refuses (probe.rs).
+#[cfg(feature = "nonos-matrix-usb-probe")]
+pub(super) fn probe_scope() -> Option<VolumeScope> {
+    enter()
+}
+
+/// A scope for the current thread, while a slot is free.
+fn enter() -> Option<VolumeScope> {
     let tid = crate::process::current_pid()?;
     for _ in 0..SLOTS {
         let slot = free_slot(&seen())?;
