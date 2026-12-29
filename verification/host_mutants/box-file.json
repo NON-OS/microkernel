@@ -1,0 +1,98 @@
+[
+  {
+    "name": "boxfile-put-over-a-file",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "            Ok(Some(_)) => return refused(E_EXIST),\n",
+    "new": "            Ok(Some(_)) => {}\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-room-unchecked",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        if room > FILES_ROOM {",
+    "new": "        if room > u64::MAX - 1 {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-part-put-counts-no-room",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        let room = used.saturating_add(puts.held()).saturating_add(p.total);",
+    "new": "        let room = used.saturating_add(p.total);",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-part-put-read",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "    if puts.total_of(name).is_some() {\n        return refused(E_NOENT);\n    }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-chunk-any-offset",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "            Ok(Some(at)) if at == p.offset => {}",
+    "new": "            Ok(Some(_)) => {}",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-chunk-any-total",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        if puts.total_of(p.name) != Some(p.total) {",
+    "new": "        if puts.total_of(p.name).is_none() {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-put-name-unchecked",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "fn put(files: &mut dyn Files, puts: &mut Puts, p: nonos_serve_wire::boxed::Put<'_>) -> Answer {\n    if !name_ok(p.name) {\n        return refused(E_NAME);\n    }",
+    "new": "fn put(files: &mut dyn Files, puts: &mut Puts, p: nonos_serve_wire::boxed::Put<'_>) -> Answer {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-path-before-whole",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "    if !p.last() {\n        return (B_OK, Vec::new());\n    }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-puts-unbounded",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        if puts.0.len() >= PUTS_MAX {",
+    "new": "        if puts.0.len() > usize::MAX - 1 {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-begun-again",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        if puts.total_of(p.name).is_some() {\n            return refused(E_SEQ);\n        }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-drop-keeps-put",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "    puts.end(name);\n    (B_OK, Vec::new())",
+    "new": "    (B_OK, Vec::new())",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-keep-says-kept",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "            Some(KEEP_ON) => refused(E_IO),\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  }
+]
