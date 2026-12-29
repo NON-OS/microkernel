@@ -162,6 +162,13 @@ pub fn goal<W: Write>(
         out.line(Role::Run.name(), "stopped before any code: the tests were not approved");
         return finish(&runs, out);
     }
+    // Each sealed test fails first, before any code, or it proves nothing.
+    for (i, r) in runs.iter_mut().enumerate() {
+        let sealed = r.sealed.clone();
+        let mut tbox = boxes.test_box(i + 1, &sealed);
+        r.red_first(tbox.as_mut(), &mut Shown { to: out, task: tag(i) }, clock.now_ms());
+        logs.keep(i + 1, r.log.w.bytes());
+    }
     loop {
         let mut asks: Vec<(usize, String)> = Vec::new();
         for (i, r) in runs.iter_mut().enumerate() {
