@@ -1768,7 +1768,7 @@
   "service_endpoint": "service:5014:app.simplex",
   "reply_endpoint": "reply:5015:endpoint.app.simplex.reply",
   "instance_endpoints": "",
-  "ipc_peers": "app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power vfs_pool wm",
+  "ipc_peers": "app.* clipboard compositor desktop_shell input_router linux.serve.app.simplex net.dns net.sockets policy power vfs_pool wm",
   "required_caps": "0x1819",
   "optional_caps": "0x100",
   "caps_ceiling": "0x1919",
