@@ -1,0 +1,21 @@
+# The agent of make full in the Terminal, on coder-1.5b, after terminal.steps:
+# Ctrl+Alt+T brings the Terminal forward, the goal is typed (the Terminal
+# keeps eight words of a line), and yes is typed once the planner has shown
+# its sealed tests and asked. Nothing else is typed: what the planner, coder,
+# tester and reviewer do is theirs, and the verdict reads it from serial,
+# where a capsule-serial-debug build copies what agent prints
+# (profile_verdicts.agent_live): a sealed test red in the box before any code,
+# the same test green after the coder wrote, and the file shipped. The last
+# wait also ends on a run that did not ship or did not start, so the walk
+# goes on to power off and the verdict says which.
+key:ctrl+alt+t
+upto:[APP] Terminal: window open at|[APP] Terminal: window raised:120
+key:esc
+wait:2
+type:agent --model coder-1.5b add two numbers
+key:ret
+upto:run: type yes to have the coder write|run: not started:|agent: :3600
+type:yes
+key:ret
+upto:: shipped, sha256 |not shipped: |run: not started::7200
+shot:agent

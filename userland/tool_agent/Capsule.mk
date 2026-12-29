@@ -23,6 +23,10 @@ CAPSULE_REPLY_ENDPOINT     := reply:5019:endpoint.tool.agent.reply
 # src/nonos.rs: IPC for engine.tide and the box, FileSystem for the files of
 # the run and the logs the City reads. No Network, Crypto or DriveModels.
 CAPSULE_REQUIRED_CAPS      := 0x59
+# Debug, installed only when the spawn grant names it, which the kernel
+# serial_debug_cap() does on a `capsule-serial-debug` build: what the agent
+# prints is then copied to the serial line, where a walk reads the run.
+CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_DEV_ONLY           := 1
 # ProcessSpawn (1 << 44), the right MkToolRun asks to start tool.linux.box
 # (src/userspace/tool_capsules/linux_box.rs): a development seal alone adds it.

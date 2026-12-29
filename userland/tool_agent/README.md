@@ -11,7 +11,9 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L23 "USAGE")).
 2. The planner splits the goal into one or two tasks, each a file and the
    sealed test that proves it, and the tests are shown whole
    ([drive.rs](src/drive.rs#L103 "plan_of")).
-3. Nothing is written until the person types yes ([drive.rs](src/drive.rs#L97 "is_yes")).
+3. Nothing is written until the person types yes; then each sealed test runs
+   in the box before any code and must fail there, or it proves nothing and
+   the task ends refused ([drive.rs](src/drive.rs#L97 "is_yes")).
 4. The coder writes each file; with two tasks, both answers come from
    sessions open at the same time, in the same waves of engine.tide
    (agent_run `Tide::ask_together`). The tester runs the sealed test in the
@@ -43,6 +45,7 @@ digest is not the approved one is refused. The box is held to two minutes and
 | CoreExec, Memory | the program |
 | IPC | MkIpcCall to engine.tide; MkToolRun, MkProcInput, MkProcOutput, MkWait and MkKill on the box |
 | FileSystem | the files of the run and the logs, through vfs_pool |
+| Debug, a `capsule-serial-debug` build only | what agent prints copied to the serial line, where the walk reads the run |
 | ProcessSpawn, development image only | MkToolRun of `tool.linux.box` ([linux_box.rs](../../src/userspace/tool_capsules/linux_box.rs#L32 "caller_needs")) |
 
 No Network, Crypto or DriveModels: engine.tide reads the models drive, not the
@@ -50,7 +53,7 @@ agent, and the words of the verdicts and the ids of the logs are digests of
 the run ([nonos.rs](src/nonos.rs#L25 "ProcessSpawn")). The capsule is a development program
 (`CAPSULE_DEV_ONLY`, [Capsule.mk](Capsule.mk)): `make full` carries it, and the
 kernel registers it under `nonos-dev-attest` alone
-([dev_tools.rs](../../src/userspace/tool_capsules/dev_tools.rs#L26 "tool.agent")). Its certificate,
+([dev_tools.rs](../../src/userspace/tool_capsules/dev_tools.rs#L28 "tool.agent")). Its certificate,
 manifest and trailer come from the next development seal.
 
 ## Failures, in words
@@ -69,3 +72,10 @@ open of a model.
 the box run by the python3 of the host, the box against stand-ins, the printer,
 and whole goals with a box that runs the real script, where the sealed test
 goes red and then green. None of it has run inside NONOS yet.
+
+The walk of the image of make full (`tools/nonos-boot-walk --profile full`)
+runs `agent --model coder-1.5b add two numbers` in the Terminal and types yes
+when asked, nothing more ([agent-live.steps](../../tools/nonos_boot_walk/agent-live.steps)). Its row passes only on
+the lines of a run whose sealed test the box failed before any code and
+passed after the coder wrote, and that shipped
+([profile_verdicts.py](../../tools/nonos_boot_walk/profile_verdicts.py#L206 "def agent_live")). It needs coder-1.5b on the models drive of the image.
