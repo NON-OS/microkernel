@@ -1,0 +1,101 @@
+[
+ {
+  "name": "stall-before-bound",
+  "file": "src/interrupts/timer/stall_rule.rs",
+  "old": "now_ns.saturating_sub(last_ns) >= STALL_NS",
+  "new": "now_ns.saturating_sub(last_ns) > STALL_NS - 2",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-unstarted-judged",
+  "file": "src/interrupts/timer/stall_rule.rs",
+  "old": "last_ns != 0 && now_ns",
+  "new": "now_ns",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-bound-shorter",
+  "file": "src/interrupts/timer/stall_rule.rs",
+  "old": "pub const STALL_NS: u64 = 2_000_000_000;",
+  "new": "pub const STALL_NS: u64 = 200_000_000;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-idle-swapped",
+  "file": "src/interrupts/timer/stall_rule.rs",
+  "old": "put(if idle { b\" ms, idle\" } else { b\" ms, busy\" });",
+  "new": "put(if idle { b\" ms, busy\" } else { b\" ms, idle\" });",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-pid-dropped",
+  "file": "src/interrupts/timer/stall_rule.rs",
+  "old": "put(dec(u64::from(pid)).as_slice());",
+  "new": "put(dec(0).as_slice());",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-no-rearm",
+  "file": "src/interrupts/timer/stall.rs",
+  "old": "    SAID[me].store(false, Ordering::Release);\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-said-every-tick",
+  "file": "src/interrupts/timer/stall.rs",
+  "old": "SAID[cpu].swap(true, Ordering::AcqRel)",
+  "new": "SAID[cpu].load(Ordering::Acquire)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-tick-unwired",
+  "file": "src/interrupts/timer/tick.rs",
+  "old": "    super::stall::on_tick(crate::time::now_ns());\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ },
+ {
+  "name": "stall-refused-never-retried",
+  "file": "src/interrupts/timer/stall.rs",
+  "old": "        if !crate::sys::serial::core::try_write_line(&out[..n]) {\n            SAID[cpu].store(false, Ordering::Release);\n        }\n",
+  "new": "        crate::sys::serial::core::try_write_line(&out[..n]);\n",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tick_stall"
+ }
+]

@@ -33,6 +33,8 @@ pub fn on_timer_interrupt() {
     /*
      * Only the boot CPU keeps the clock of the machine; see `clock`.
      */
+    // Stamped for the others to see, and the others looked at (stall.rs).
+    super::stall::on_tick(crate::time::now_ns());
     let counts = crate::smp::cpu_id() == 0;
     if counts {
         super::clock::advance();
