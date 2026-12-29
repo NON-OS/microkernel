@@ -102,6 +102,11 @@ impl Run {
         self
     }
 
+    /// How the run ended, once it has.
+    pub fn ended(&self) -> Option<Ended> {
+        self.ended.clone()
+    }
+
     /// The person's answer on the sealed test.
     pub fn approve(&mut self, t: u64, yes: bool) -> Step {
         if self.ended.is_some() || self.approved {

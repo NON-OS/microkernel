@@ -27,8 +27,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use tide_abi::{
-    pack_text, text_words, unpack_text, EndState, Handle, Ids, KvBits, Mode, ModelInfo, Op,
-    OpenModel, OpenSession, Poll, Priority, Submit, Text, TextTokens, TokensReply,
+    pack_text, text_words, unpack_text, EndState, Handle, Ids, KvBits, Mode, ModelInfo,
+    Op, OpenModel, OpenSession, Poll, Priority, Status, Submit, Text, TextTokens, TokensReply,
 };
 
 use crate::ports::{Answer, Engine};
@@ -115,6 +115,25 @@ pub struct Tide<W, T, C> {
 impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
     pub fn new(wire: W, tokens: T, clock: C, model: [u8; 32], budget_ms: u64) -> Self {
         Tide { wire, tokens, clock, model, budget_ms, handle: None }
+    }
+
+    /// Opens the coder model, if it is not open yet: its handle, or why
+    /// engine.tide did not open it.
+    pub fn open(&mut self) -> Result<u32, &'static str> {
+        let mut buf = alloc::vec![0u8; REPLY_BYTES];
+        self.model(&mut buf)
+    }
+
+    /// What engine.tide holds now: its sessions, and the bytes of its
+    /// models and caches.
+    pub fn status(&mut self) -> Result<Status, &'static str> {
+        let mut buf = alloc::vec![0u8; REPLY_BYTES];
+        let mut got = None;
+        call(&mut self.wire, Op::Status, &crate::tide_wire::Nothing, &[], CALL_MS, &mut buf, |s: Status, _| {
+            got = Some(s);
+            Ok(())
+        })?;
+        got.ok_or("engine.tide sent a reply this agent cannot read")
     }
 
     fn model(&mut self, buf: &mut [u8]) -> Result<u32, &'static str> {
