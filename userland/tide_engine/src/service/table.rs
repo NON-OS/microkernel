@@ -75,6 +75,14 @@ impl Service {
         self.models.iter_mut().find(|m| m.handle == handle).ok_or(errno::ENOENT)
     }
 
+    /// The model `handle` as `caller` may use it: only the process that
+    /// opened it does. Anyone else is answered as for a model that is not
+    /// open, so trying handles learns nothing.
+    pub(super) fn model_of(&mut self, handle: u32, caller: u32) -> Result<&mut Model, i32> {
+        let mine = |m: &&mut Model| m.handle == handle && m.owner == caller;
+        self.models.iter_mut().find(mine).ok_or(errno::ENOENT)
+    }
+
     /// The session `id` as `caller` may name it: only the process that
     /// opened it does. Anyone else is answered as for a session that does
     /// not exist, so trying ids learns nothing.

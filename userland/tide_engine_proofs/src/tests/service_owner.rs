@@ -13,14 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A session is that of its opener: every call that names it, or a request of
-//! it, from another process is refused as a session that does not exist,
-//! so trying ids learns nothing, and the session is left as it was.
+//! A session is that of its opener, and a model is that of its opener:
+//! every call that names one, or a request of a session, from another
+//! process is refused as for one that does not exist, so trying ids and
+//! handles learns nothing, and what was named is left as it was.
 
 use super::forward::open;
 use super::service_wire::*;
 use crate::host::Tiny;
-use tide_abi::{errno, Handle, ModelInfo, Op, OpenModel, Poll, Status, Submit};
+use tide_abi::{
+    errno, Arrive, Handle, Ids, ModelInfo, Op, OpenModel, OpenSession, Poll, PutPrefix, Status,
+    Submit, Text,
+};
 use tide_engine::service::Service;
 use tide_engine::service::OWN;
 
@@ -68,8 +72,10 @@ fn a_dead_owner_s_sessions_go_before_its_pid_is_given_again() {
     let model = open_model(&mut svc, &mut h, kept[0].sha256);
     let (_, sess) = call(&mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
     let sess = get::<Handle>(&sess).id;
+    let theirs = open_as(OTHER, &mut svc, &mut h, kept[0].sha256);
     h.dead.push(CALLER);
-    let (status, _) = call_as(OTHER, &mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
+    let (status, _) =
+        call_as(OTHER, &mut svc, &mut h, Op::OpenSession, &session(theirs, 0, 0), &[]);
     assert_eq!(status, 0);
     h.dead.clear();
     let (_, status) = call(&mut svc, &mut h, Op::Status, &EmptyBody, &[]);
@@ -152,20 +158,69 @@ fn the_models_of_an_opener_that_exited_are_closed_at_the_next_open() {
 }
 
 #[test]
-fn a_model_of_a_dead_opener_stays_while_another_process_uses_it() {
+fn a_model_is_used_by_its_opener_alone() {
+    // Every call that names a model, from a process that did not open it,
+    // is answered as for a model that is not open, and leaves nothing on it.
     let models = [open("qwen3")];
     let kept = kept(&models);
     let mut h = Tiny::new(&kept);
     let mut svc = Service::default();
     let model = open_model(&mut svc, &mut h, kept[0].sha256);
-    let (st, sess) = call_as(OTHER, &mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
-    assert_eq!(st, 0);
-    let sess = get::<Handle>(&sess).id;
+    let theirs = open_as(OTHER, &mut svc, &mut h, kept[0].sha256);
+    let s = &mut svc;
+    assert_eq!(
+        call_as(OTHER, s, &mut h, Op::OpenSession, &session(model, 0, 0), &[]).0,
+        errno::ENOENT
+    );
+    assert_eq!(call_as(OTHER, s, &mut h, Op::OpenSession, &session(theirs, 0, 0), &[]).0, 0);
+    let (_, status) = call(s, &mut h, Op::Status, &EmptyBody, &[]);
+    assert_eq!(get::<Status>(&status).sessions_alive, 1, "only the session on its own model");
+    let both = OpenSession { draft: model, draft_k: 2, ..session(theirs, 0, 0) };
+    assert_eq!(
+        call_as(OTHER, s, &mut h, Op::OpenSession, &both, &[]).0,
+        errno::ENOENT,
+        "a draft too"
+    );
+    let prefix = PutPrefix { model, n_tokens: 2 };
+    assert_eq!(call_as(OTHER, s, &mut h, Op::PutPrefix, &prefix, &[&[1, 2]]).0, errno::ENOENT);
+    let text = Text { model, chat: 0, n_bytes: 2 };
+    assert_eq!(
+        call_as(OTHER, s, &mut h, Op::Tokenize, &text, &[&[u32::from_le_bytes(*b"hi\0\0")]]).0,
+        errno::ENOENT
+    );
+    let ids = Ids { model, n_tokens: 1 };
+    assert_eq!(call_as(OTHER, s, &mut h, Op::Detokenize, &ids, &[&[1]]).0, errno::ENOENT);
+    let arrive = Arrive { model, n_bytes: 4, n_words: 1 };
+    assert_eq!(call_as(OTHER, s, &mut h, Op::Arrive, &arrive, &[&[0]]).0, errno::ENOENT);
+    let theirs_arrive = Arrive { model: theirs, ..arrive };
+    assert_ne!(
+        call_as(OTHER, s, &mut h, Op::Arrive, &theirs_arrive, &[&[0]]).0,
+        errno::ENOENT,
+        "it reads its own"
+    );
+    let (_, status) = call(s, &mut h, Op::Status, &EmptyBody, &[]);
+    assert_eq!(
+        get::<Status>(&status).sessions_alive,
+        1,
+        "nothing was opened on the model of another"
+    );
+    assert_eq!(
+        call(s, &mut h, Op::OpenSession, &session(model, 0, 0), &[]).0,
+        0,
+        "its opener still can"
+    );
+}
+
+#[test]
+fn a_model_of_a_dead_opener_goes_though_another_process_asked_for_it() {
+    let models = [open("qwen3")];
+    let kept = kept(&models);
+    let mut h = Tiny::new(&kept);
+    let mut svc = Service::default();
+    let model = open_model(&mut svc, &mut h, kept[0].sha256);
+    let (st, _) = call_as(OTHER, &mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
+    assert_eq!(st, errno::ENOENT, "no session of another holds it");
     h.dead.push(CALLER);
     open_as(OTHER + 1, &mut svc, &mut h, kept[0].sha256);
-    assert_eq!(models_open(&mut svc, &mut h), 2, "the session of another holds it");
-    assert_eq!(call_as(OTHER, &mut svc, &mut h, Op::CloseSession, &Handle { id: sess }, &[]).0, 0);
-    let _ = svc.step(&mut h, 8);
-    open_as(OTHER + 1, &mut svc, &mut h, kept[0].sha256);
-    assert_eq!(models_open(&mut svc, &mut h), 2, "free now, it went at the next open");
+    assert_eq!(models_open(&mut svc, &mut h), 1, "it went at the next open");
 }

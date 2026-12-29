@@ -32,7 +32,14 @@ fn every_session_s_record_is_there_after_the_waves_and_its_replays() {
     let kept = kept(&models);
     let mut h = Tiny::new(&kept);
     let mut svc = Service::default();
-    let model = open_model(&mut svc, &mut h, kept[0].sha256);
+    let open = tide_abi::OpenModel {
+        model_sha256: kept[0].sha256,
+        fitted_sha256: [0; 32],
+        adapter_sha256: [0; 32],
+        flags: 0,
+    };
+    let (_, info) = call_as(OWN, &mut svc, &mut h, Op::OpenModel, &open, &[]);
+    let model = get::<tide_abi::ModelInfo>(&info).handle;
     h.dead.push(0);
     let requests: Vec<u64> = (0..4u32)
         .map(|i| {
@@ -55,7 +62,8 @@ fn every_session_s_record_is_there_after_the_waves_and_its_replays() {
         let context: Vec<u32> = r.tokens(head.n_context).unwrap().iter().collect();
         let output: Vec<u32> = r.tokens(head.receipt.n_output).unwrap().iter().collect();
         let jury = ReplayCall { model: model as u64, head };
-        let (status, body) = call(&mut svc, &mut h, Op::Replay, &jury, &[&context, &output]);
+        let (status, body) =
+            call_as(OWN, &mut svc, &mut h, Op::Replay, &jury, &[&context, &output]);
         assert_eq!(status, 0, "replay of request {k}");
         assert!(get::<ReplayVerdict>(&body).matched, "request {k}");
     }

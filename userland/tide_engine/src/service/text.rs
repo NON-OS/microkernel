@@ -35,6 +35,7 @@ pub const IDS_MAX: u32 = 64 * 1024;
 impl Service {
     pub(super) fn tokenize(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
@@ -46,7 +47,7 @@ impl Service {
         let words: Vec<u32> =
             r.tokens(text_words(t.n_bytes)).map_err(WireError::errno)?.iter().collect();
         done(r)?;
-        self.open(t.model)?;
+        self.model_of(t.model, caller)?;
         let mut bytes = vec![0u8; t.n_bytes as usize];
         unpack_text(&words, t.n_bytes, &mut bytes).map_err(WireError::errno)?;
         let text = core::str::from_utf8(&bytes).map_err(|_| errno::EINVAL)?;
@@ -57,6 +58,7 @@ impl Service {
 
     pub(super) fn detokenize(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
@@ -67,18 +69,11 @@ impl Service {
         }
         let ids: Vec<u32> = r.tokens(q.n_tokens).map_err(WireError::errno)?.iter().collect();
         done(r)?;
-        self.open(q.model)?;
+        self.model_of(q.model, caller)?;
         let bytes = host.detokenize(q.model, &ids)?;
         let n = u32::try_from(bytes.len()).map_err(|_| errno::E2BIG)?;
         let mut words = vec![0u32; text_words(n) as usize];
         pack_text(&bytes, &mut words).map_err(WireError::errno)?;
         reply(out, Op::Detokenize, &Text { model: q.model, chat: 0, n_bytes: n }, &[&words])
-    }
-
-    fn open(&self, model: u32) -> Result<(), i32> {
-        match self.models.iter().any(|m| m.handle == model) {
-            true => Ok(()),
-            false => Err(errno::ENOENT),
-        }
     }
 }

@@ -59,7 +59,7 @@ impl Service {
         let answer = match op {
             Op::OpenModel => self.open_model(caller, host, r, out),
             Op::CloseModel => self.close_model(caller, host, r, out),
-            Op::PutPrefix => self.put_prefix(host, r, out),
+            Op::PutPrefix => self.put_prefix(caller, host, r, out),
             Op::OpenSession => self.open_session(caller, host, r, out),
             Op::Submit => self.submit(caller, r, out),
             Op::Poll => self.poll(caller, r, out),
@@ -69,12 +69,12 @@ impl Service {
             Op::Receipt => self.receipt(r, out),
             Op::Status => self.status(host, r, out),
             Op::Record => self.record(caller, r, out),
-            Op::Replay => self.replay(host, r, out),
+            Op::Replay => self.replay(caller, host, r, out),
             Op::PutSource => self.put_source(caller, r, out),
             Op::Depart => self.depart(caller, host, r, out),
             Op::Arrive => self.arrive(caller, host, r, out),
-            Op::Tokenize => self.tokenize(host, r, out),
-            Op::Detokenize => self.detokenize(host, r, out),
+            Op::Tokenize => self.tokenize(caller, host, r, out),
+            Op::Detokenize => self.detokenize(caller, host, r, out),
         };
         match answer {
             Ok(n) => Ok(n),

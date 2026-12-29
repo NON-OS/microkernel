@@ -31,6 +31,7 @@ use tide_abi::{errno, Op, Reader, ReplayCall, ReplayVerdict, WireError};
 impl Service {
     pub(super) fn replay(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
@@ -43,7 +44,7 @@ impl Service {
             r.tokens(head.receipt.n_output).map_err(WireError::errno)?.iter().collect();
         done(r)?;
         let handle = u32::try_from(call.model).map_err(|_| errno::ENOENT)?;
-        let m = self.models.iter().find(|m| m.handle == handle).ok_or(errno::ENOENT)?;
+        let m = self.model_of(handle, caller)?;
         if m.engine.model_sha256() != head.receipt.model_sha256 {
             return Err(errno::EINVAL);
         }

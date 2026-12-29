@@ -36,7 +36,11 @@ impl Service {
         // Sessions alone: the model asked for may be one a dead process
         // opened, which a session of this caller now keeps in use.
         self.reap_sessions(host);
+        // The model and its draft as this caller may use them: only those
+        // it opened.
+        self.model_of(req.model, caller)?;
         if req.draft != 0 {
+            self.model_of(req.draft, caller)?;
             self.attach_draft(host, req.model, req.draft)?;
         }
         let spec = SessionSpec {
