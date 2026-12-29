@@ -62,3 +62,20 @@ fn a_file_of_a_tool_run_never_reaches_the_disk() {
     assert_eq!(names, Ok(vec![String::from("/docs/kept"), String::from("/tmp/ccx")]));
     set_keeping(false);
 }
+
+#[test]
+fn a_persist_under_usr_or_bin_is_refused_as_under_capsules() {
+    set_keeping(true);
+    install(&image(&[], Layout::Installer));
+    let mut s = Store::new();
+    let files = ["/capsules/x.elf", "/usr/lib/x.py", "/bin/x"];
+    for dir in ["/capsules", "/usr", "/usr/lib", "/bin"] {
+        s.mkdir(dir, 0).expect("vfs seeds the tree");
+    }
+    for path in files {
+        put(&mut s, path, b"laid by the image");
+        assert_eq!(persist(&mut s, path), EACCES, "{path}");
+    }
+    assert_eq!(load().map(|f| f.len()), Ok(0), "the disk as it was");
+    set_keeping(false);
+}

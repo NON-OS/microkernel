@@ -113,3 +113,14 @@ pub(super) fn led(s: &Store, op: u16, flags: u16, paths: &[&str]) -> Vec<String>
     assert_eq!(rest, [0, 0, 0, 0], "what follows the paths is kept");
     out
 }
+
+#[test]
+fn a_link_under_a_read_only_tree_is_refused_with_its_errno() {
+    let mut s = linked();
+    for dir in ["/capsules", "/usr", "/bin"] {
+        s.mkdir(dir, 0).expect("vfs seeds the tree");
+        let link = format!("{dir}/l");
+        assert_eq!(status(&send(&mut s, OP_SYMLINK, 0, PID, &[&link, "/tmp/d"])), EACCES, "{link}");
+        assert_eq!(s.link_at(&link), None, "{link}");
+    }
+}

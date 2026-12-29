@@ -12,6 +12,9 @@ pub mod links;
 #[path = "../../../capsule_vfs/src/store/fdtable/rooted/mod.rs"]
 mod rooted;
 
+#[path = "../../../capsule_vfs/src/store/toolchains.rs"]
+pub mod toolchains;
+
 #[path = "../../../capsule_vfs/src/store/owned/tool_trees.rs"]
 pub mod tool_trees;
 

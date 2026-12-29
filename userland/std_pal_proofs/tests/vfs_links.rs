@@ -13,6 +13,11 @@ use std::{io, path, str, vec};
 
 #[path = "vfs_links/server.rs"]
 mod server;
+
+// capsule_vfs/src/pkg/mod.rs, for the read-only roots the link handler names.
+mod pkg {
+    pub const ROOT: &str = "/pkg";
+}
 #[path = "vfs_links/store.rs"]
 pub mod store;
 #[path = "vfs_links/transport.rs"]
@@ -114,4 +119,12 @@ fn an_empty_oversized_or_undecodable_target_reply_is_invalid_data() {
 fn a_hard_link_stays_unsupported_with_no_request() {
     assert_eq!(kind(links::link(Path::new("/tmp/f"), Path::new("/tmp/g"))), ErrorKind::Unsupported);
     assert!(calls().is_empty());
+}
+
+#[test]
+fn a_link_among_the_files_of_the_image_is_refused() {
+    for path in ["/usr/lib/l", "/bin/l", "/capsules/l"] {
+        let made = links::symlink(Path::new("/tmp/f"), Path::new(path));
+        assert_eq!(kind(made), ErrorKind::PermissionDenied, "{path}");
+    }
 }

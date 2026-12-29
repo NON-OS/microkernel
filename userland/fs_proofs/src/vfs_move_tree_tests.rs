@@ -120,3 +120,6 @@ fn rename_asks_every_read_only_check_before_the_store_moves() {
     }
     assert!(at("EACCES, &[]);") < moves);
 }
+
+#[path = "vfs_image_trees_tests.rs"]
+mod image_trees;
