@@ -268,10 +268,17 @@ fn waits_to_be_seen(case: &Case, steps: u8) {
     assert!(signs(name).is_none() && stopped(&state), "{name} at {steps} signs unseen");
     begin_at(&mut state, Some(sign(name)), true, now());
     assert!(state.status.ends_with(b"were shown"), "{name} at {steps}: the press is held");
+    /* A notch at a time until it signs, so no line is passed unseen; then
+     * to the end, where it still signs. */
     for _ in 0..80 {
         wheel(&mut state, 1);
         draw(&state, LOW, steps);
+        if !waits() {
+            break;
+        }
     }
+    wheel(&mut state, 80);
+    draw(&state, LOW, steps);
     assert!(!waits() && signs(name).is_some(), "{name} at {steps} never signs");
     (case.changes[1])(&mut state);
     draw(&state, LOW, steps);
