@@ -26,6 +26,7 @@ mod frame_scale_tests;
 mod full_screen_desk_tests;
 mod hide_tests;
 mod hover_part_tests;
+mod idle_keys_tests;
 mod many_windows_tests;
 mod one_press_tests;
 mod open_peers_tests;

@@ -70,6 +70,10 @@ mod focus_change;
 mod no_window;
 
 #[cfg(test)]
+#[path = "../../../app_skeleton/src/runner/idle_keys.rs"]
+mod idle_keys;
+
+#[cfg(test)]
 #[path = "../../../app_skeleton/src/runner/open_peers.rs"]
 mod open_peers;
 
