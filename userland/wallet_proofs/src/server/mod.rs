@@ -27,6 +27,9 @@ pub mod eip1559;
 #[cfg(test)]
 #[path = "../../../capsule_keyring/src/server/history_key.rs"]
 pub mod history_key;
+/// The kept homes' keys as the keyring holds them, with no I/O.
+#[cfg(test)]
+pub mod home;
 /// The lock screen's verifier as the keyring keeps it, with no I/O.
 #[cfg(test)]
 #[path = "../../../capsule_keyring/src/lock/keeper.rs"]

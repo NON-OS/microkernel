@@ -53,6 +53,7 @@ pub fn paint(ctx: &Context) {
         ChooseStep::Current => (words::ASK_CURRENT, c.current.chars()),
         ChooseStep::New => (words::ASK_NEW, c.new.chars()),
         ChooseStep::Again | ChooseStep::Saving => (words::ASK_AGAIN, c.again.chars()),
+        ChooseStep::GiveUp => (words::ASK_GIVE_UP, c.again.chars()),
     };
     line(ctx, x, label_y, label, k.fg, UI_PX, max_w);
     let saving = c.step() == ChooseStep::Saving;
@@ -76,6 +77,7 @@ pub fn buttons(step: ChooseStep, purpose: Purpose) -> (&'static str, &'static st
         ChooseStep::Current | ChooseStep::New => words::NEXT,
         ChooseStep::Again => words::SAVE,
         ChooseStep::Saving => words::SAVING,
+        ChooseStep::GiveUp => words::GIVE_UP,
     };
     let secondary = match purpose {
         Purpose::First => words::NOT_NOW,
@@ -94,5 +96,6 @@ fn note(n: ChooseNote) -> Option<&'static str> {
         ChooseNote::Wrong => words::NOT_CURRENT,
         ChooseNote::Wait => words::WAIT_THEN,
         ChooseNote::Failed => words::NOT_SAVED,
+        ChooseNote::Stuck => words::STUCK,
     })
 }

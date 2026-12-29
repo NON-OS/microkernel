@@ -57,8 +57,20 @@ impl Choose {
                     Chosen::Redraw
                 }
             },
+            ChooseStep::GiveUp => {
+                self.step = ChooseStep::Saving;
+                Chosen::GiveUp
+            }
             ChooseStep::Saving => Chosen::Nothing,
         }
+    }
+
+    /// The keyring kept the change back because the kept chats cannot be
+    /// opened: the person is asked whether to give them up. What they typed
+    /// stays for that one answer; Cancel wipes it.
+    pub fn stuck(&mut self) {
+        self.note = ChooseNote::Stuck;
+        self.step = ChooseStep::GiveUp;
     }
 
     /// The keyring did not take it: the current one was wrong (or too soon

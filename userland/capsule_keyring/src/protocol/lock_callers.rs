@@ -19,7 +19,10 @@
 //! its standing. Apart from `callers`, whose names each own a share of the
 //! key store: these two own no keys.
 
-use nonos_lock::wire::{OP_LOCK_CHECK, OP_LOCK_LOAD, OP_LOCK_SET, OP_LOCK_STATE};
+use nonos_lock::wire::{
+    OP_LOCK_CHECK, OP_LOCK_GIVE_UP, OP_LOCK_KEPT, OP_LOCK_LOAD, OP_LOCK_SET, OP_LOCK_SHUT,
+    OP_LOCK_STATE,
+};
 
 const SHELL: &[u8] = b"desktop_shell";
 const SETUP: &[u8] = b"app.setup_wizard";
@@ -27,7 +30,8 @@ const SETUP: &[u8] = b"app.setup_wizard";
 pub fn lock_callers(op: u16) -> Option<&'static [&'static [u8]]> {
     match op {
         OP_LOCK_SET => Some(&[SHELL, SETUP]),
-        OP_LOCK_CHECK | OP_LOCK_LOAD | OP_LOCK_STATE => Some(&[SHELL]),
+        OP_LOCK_CHECK | OP_LOCK_LOAD | OP_LOCK_STATE | OP_LOCK_SHUT | OP_LOCK_KEPT
+        | OP_LOCK_GIVE_UP => Some(&[SHELL]),
         _ => None,
     }
 }

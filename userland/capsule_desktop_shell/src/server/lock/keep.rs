@@ -50,8 +50,14 @@ pub(super) fn read() -> (Disk, Option<Vec<u8>>) {
     (says(read, store, mk_keeping()), blob)
 }
 
-/// Write `blob` and persist it. False when this boot keeps nothing or the
-/// store did not take it; the tick tries again.
+/// Where a new blob is written and kept before it takes the record's place.
+const NEXT: &[u8] = b"/nonos/lock/record.new";
+
+/// Write `blob` and persist it. It is written whole beside the record, kept,
+/// and moved over it in one step, so a cut at any point leaves the old
+/// record or the new one, and with each the homes' seal it carries. False
+/// when this boot keeps nothing or the store did not take it; the tick
+/// tries again.
 pub(super) fn write(blob: &[u8]) -> bool {
     if !mk_keeping() {
         return false;
@@ -60,6 +66,9 @@ pub(super) fn write(blob: &[u8]) -> bool {
     for dir in DIRS {
         let _ = vfs::mkdir(pid, dir);
     }
-    let _ = vfs::unlink(pid, PATH);
-    vfs::write_file(pid, PATH, blob).is_ok() && vfs::persist(pid, PATH).is_ok()
+    let _ = vfs::unlink(pid, NEXT);
+    vfs::write_file(pid, NEXT, blob).is_ok()
+        && vfs::persist(pid, NEXT).is_ok()
+        && crate::vfs_client::replace(NEXT, PATH).is_ok()
+        && vfs::persist(pid, PATH).is_ok()
 }

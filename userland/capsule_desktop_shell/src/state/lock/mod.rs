@@ -27,6 +27,7 @@ pub mod keys;
 pub mod released;
 pub mod route;
 pub mod screen;
+pub mod shut_rule;
 pub mod unread;
 pub mod veil;
 pub mod verifier;
@@ -77,6 +78,12 @@ pub struct Lock {
     /// The screen is locked only because the disk has not said whether a
     /// passphrase is set; it opens when the disk says none is.
     pub held_for_disk: bool,
+    /// The screen locked and the keyring has not yet said it let go of the
+    /// keys it opened at the last unlock (OP_LOCK_SHUT): asked again each tick.
+    pub shut_due: bool,
+    /// A blob written and persisted that the keyring has not yet heard is
+    /// on the disk (OP_LOCK_KEPT): told again each tick until it answers.
+    pub kept_due: Option<alloc::vec::Vec<u8>>,
 }
 
 impl Lock {

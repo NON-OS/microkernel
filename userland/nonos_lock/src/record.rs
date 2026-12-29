@@ -20,11 +20,18 @@
 //! ```text
 //! magic "NLK1" | m_kib u32 | t u8 | p u8 | salt[16] | tag[32] | failures u32
 //! ```
+//!
+//! A record of magic "NLK2" has the same layout; its tag is the first half
+//! of a 64-byte Argon2id output, whose second half is the passphrase key
+//! (verify.rs) and is never written. A record of "NLK1" is made again as
+//! "NLK2" the next time its passphrase is checked right.
 
 use crate::argon2::{Params, MAX_P, MAX_T};
 use crate::wipe::secure_zero;
 
 pub const MAGIC: [u8; 4] = *b"NLK1";
+/// The magic of a record whose tag is half of a 64-byte output.
+pub const MAGIC_KEYED: [u8; 4] = *b"NLK2";
 pub const SALT_LEN: usize = 16;
 pub const TAG_LEN: usize = 32;
 pub const RECORD_LEN: usize = 4 + 4 + 1 + 1 + SALT_LEN + TAG_LEN + 4;
@@ -38,6 +45,8 @@ pub const PARAMS: Params = Params { m_kib: 64 * 1024, t: 3, p: 4 };
 pub const MAX_M_KIB: u32 = PARAMS.m_kib;
 
 pub struct Record {
+    /// Whether the tag is the first half of a 64-byte output ("NLK2").
+    pub keyed: bool,
     pub params: Params,
     pub salt: [u8; SALT_LEN],
     pub tag: [u8; TAG_LEN],
@@ -47,7 +56,7 @@ pub struct Record {
 impl Record {
     pub fn encode(&self) -> [u8; RECORD_LEN] {
         let mut out = [0u8; RECORD_LEN];
-        out[0..4].copy_from_slice(&MAGIC);
+        out[0..4].copy_from_slice(if self.keyed { &MAGIC_KEYED } else { &MAGIC });
         out[4..8].copy_from_slice(&self.params.m_kib.to_le_bytes());
         out[8] = self.params.t as u8;
         out[9] = self.params.p as u8;
@@ -60,9 +69,10 @@ impl Record {
     /// The record in `bytes`, or None when it is not one: the wrong length
     /// or magic, or parameters outside what the keyring can run.
     pub fn decode(bytes: &[u8]) -> Option<Record> {
-        if bytes.len() != RECORD_LEN || bytes[0..4] != MAGIC {
+        if bytes.len() != RECORD_LEN || (bytes[0..4] != MAGIC && bytes[0..4] != MAGIC_KEYED) {
             return None;
         }
+        let keyed = bytes[0..4] == MAGIC_KEYED;
         let m_kib = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]);
         let params = Params { m_kib, t: u32::from(bytes[8]), p: u32::from(bytes[9]) };
         if !runnable(params) {
@@ -73,7 +83,7 @@ impl Record {
         let mut tag = [0u8; TAG_LEN];
         tag.copy_from_slice(&bytes[26..58]);
         let failures = u32::from_le_bytes([bytes[58], bytes[59], bytes[60], bytes[61]]);
-        Some(Record { params, salt, tag, failures })
+        Some(Record { keyed, params, salt, tag, failures })
     }
 }
 

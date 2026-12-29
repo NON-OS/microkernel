@@ -50,6 +50,10 @@ pub const MISMATCH: &str = "The two entries differ. Type the new passphrase agai
 pub const NOT_CURRENT: &str = "That is not the current passphrase.";
 pub const WAIT_THEN: &str = "Too many wrong entries. Wait, then try again.";
 pub const NOT_SAVED: &str = "The passphrase was not saved. Try again.";
+/// The kept chats' key does not open: the change waits for the person.
+pub const STUCK: &str = "Your kept chats cannot be opened. Nothing was changed.";
+pub const ASK_GIVE_UP: &str = "Change the passphrase and give up the kept chats?";
+pub const GIVE_UP: &str = "Give them up";
 pub const SAVE: &str = "Save";
 pub const NEXT: &str = "Next";
 pub const NOT_NOW: &str = "Not now";

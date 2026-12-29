@@ -102,3 +102,34 @@ fn escape_cancels() {
     typed(&mut c, "abc");
     assert_eq!(c.key(ESC), Chosen::Cancel);
 }
+
+/// The keyring kept a change back because the kept chats cannot be opened:
+/// the prompt asks whether to give them up, and only its own button sends
+/// the change again as giving them up.
+#[test]
+fn kept_chats_that_cannot_be_opened_are_given_up_only_when_asked() {
+    let mut c = Choose::new(Purpose::Change);
+    typed(&mut c, "orchard lantern");
+    c.key(ENTER);
+    typed(&mut c, "harbour beacon 7");
+    c.key(ENTER);
+    typed(&mut c, "harbour beacon 7");
+    assert_eq!(c.key(ENTER), Chosen::Save);
+    c.stuck();
+    assert_eq!(c.step(), ChooseStep::GiveUp);
+    assert_eq!(c.note(), ChooseNote::Stuck);
+    assert_eq!(c.key(b'x' as u32), Chosen::Nothing, "nothing is typed at the question");
+    assert_eq!(c.current.bytes(), b"orchard lantern");
+    assert_eq!(c.new.bytes(), b"harbour beacon 7");
+    assert_eq!(c.key(ENTER), Chosen::GiveUp);
+    assert_eq!(c.step(), ChooseStep::Saving);
+    assert_eq!(c.key(ENTER), Chosen::Nothing, "asked once");
+}
+
+#[test]
+fn the_question_is_closed_by_escape() {
+    let mut c = Choose::new(Purpose::Change);
+    c.stuck();
+    assert_eq!(c.key(ESC), Chosen::Cancel, "the kept chats stay");
+    assert_eq!(c.step(), ChooseStep::GiveUp, "nothing was sent");
+}

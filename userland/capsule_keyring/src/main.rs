@@ -25,6 +25,7 @@ mod backup;
 mod devkey;
 mod entropy;
 mod gitcred;
+mod home;
 mod lock;
 mod protocol;
 mod roots;

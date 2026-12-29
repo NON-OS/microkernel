@@ -51,6 +51,13 @@ pub fn dispatch(
         }
         return crate::lock::handle(lock, req, sender_pid);
     }
+    if nonos_lock::home_wire::OPS.contains(&req.op) {
+        if !crate::home::may_ask(req.op, sender_pid, super::registry::owner_of) {
+            return encode_response(req.seq, EACCES, &[]);
+        }
+        let held = lock.keeper.held();
+        return crate::home::handle(&mut lock.homes, held, req);
+    }
     if nonos_lock::roots_wire::OPS.contains(&req.op) {
         if !crate::protocol::roots_may_ask(req.op, sender_pid, super::registry::owner_of) {
             return encode_response(req.seq, EACCES, &[]);

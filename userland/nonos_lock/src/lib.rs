@@ -31,6 +31,7 @@ pub mod argon2;
 pub mod backoff;
 pub mod blob;
 pub mod field;
+pub mod home_wire;
 pub mod record;
 pub mod roots_wire;
 pub mod rules;

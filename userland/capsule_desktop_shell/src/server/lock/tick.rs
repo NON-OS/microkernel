@@ -26,6 +26,14 @@ use crate::state::Context;
 const STANDING_MS: i64 = 5000;
 
 pub fn tick(ctx: &mut Context, now_ms: i64) {
+    // Before anything else is asked of the keyring: the lock it was not yet
+    // told of. Once the screen is open again, a right check has opened what
+    // the shut would take, so it is no longer asked.
+    match crate::state::lock::shut_rule::shut_step(ctx.lock.shut_due, ctx.lock.screen.covers()) {
+        crate::state::lock::shut_rule::Shut::Ask => super::shut(ctx),
+        crate::state::lock::shut_rule::Shut::Drop => ctx.lock.shut_due = false,
+        crate::state::lock::shut_rule::Shut::Idle => {}
+    }
     if ctx.lock.unread.tick(ctx.lock.verifier.waiting(), now_ms) && ctx.lock.screen.covers() {
         router::tell(ctx);
         crate::server::repaint::repaint(ctx);
@@ -33,6 +41,16 @@ pub fn tick(ctx: &mut Context, now_ms: i64) {
     if let Some(blob) = ctx.lock.verifier.due_write().map(alloc::vec::Vec::from) {
         if keep::write(&blob) {
             ctx.lock.verifier.written();
+            ctx.lock.kept_due = Some(blob);
+        }
+    }
+    // The keyring keys no new home under a master until it hears the blob
+    // that carries it is on the disk. Any answer settles it: one that is no
+    // longer the blob held is followed by that blob's own write.
+    if let Some(blob) = ctx.lock.kept_due.take() {
+        let rid = ctx.issue_request_id();
+        if crate::keyring_client::kept(rid, &blob).is_none() {
+            ctx.lock.kept_due = Some(blob);
         }
     }
     if now_ms.saturating_sub(ctx.lock.standing_ms) >= STANDING_MS {

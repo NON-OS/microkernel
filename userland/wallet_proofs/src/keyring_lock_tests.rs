@@ -15,12 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The keyring's lock verifier (`capsule_keyring/src/lock/keeper.rs`) and
-//! the gate on its four operations: only the right passphrase passes, wrong
+//! the gate on its seven operations: only the right passphrase passes, wrong
 //! entries are counted and held back, a count read back after a restart
 //! holds the next attempt, and only the shell and setup are served.
 
 use nonos_lock::backoff::wait_ms;
-use nonos_lock::wire::{OP_LOCK_CHECK, OP_LOCK_LOAD, OP_LOCK_SET, OP_LOCK_STATE};
+use nonos_lock::wire::{
+    OP_LOCK_CHECK, OP_LOCK_GIVE_UP, OP_LOCK_KEPT, OP_LOCK_LOAD, OP_LOCK_SET, OP_LOCK_SHUT,
+    OP_LOCK_STATE,
+};
 use nonos_lock::Record;
 
 use crate::server::lock_keeper::{Keeper, Outcome};
@@ -32,7 +35,7 @@ const PASS: &[u8] = b"lantern orchard 42";
 
 fn keeper_with(pass: &[u8]) -> Keeper {
     let mut k = Keeper::new();
-    assert_eq!(k.set(b"", pass, &SALT, 0), Outcome::Taken);
+    assert_eq!(k.set(b"", pass, &SALT, 0, &mut |_, _| true), Outcome::Taken);
     k
 }
 
@@ -40,15 +43,15 @@ fn keeper_with(pass: &[u8]) -> Keeper {
 fn nothing_is_checked_before_a_passphrase_is_set() {
     let mut k = Keeper::new();
     assert!(!k.held());
-    assert_eq!(k.check(PASS, 0), Outcome::NoRecord);
+    assert_eq!(k.check_keyed(PASS, 0).0, Outcome::NoRecord);
 }
 
 #[test]
 fn only_the_right_passphrase_unlocks() {
     let mut k = keeper_with(PASS);
-    assert_eq!(k.check(b"lantern orchard 43", 0), Outcome::Wrong);
-    assert_eq!(k.check(b"", 0), Outcome::Invalid);
-    assert_eq!(k.check(PASS, 0), Outcome::Taken);
+    assert_eq!(k.check_keyed(b"lantern orchard 43", 0).0, Outcome::Wrong);
+    assert_eq!(k.check_keyed(b"", 0).0, Outcome::Invalid);
+    assert_eq!(k.check_keyed(PASS, 0).0, Outcome::Taken);
     assert_eq!(k.count(0).failures, 0);
 }
 
@@ -56,17 +59,17 @@ fn only_the_right_passphrase_unlocks() {
 fn wrong_entries_are_counted_and_then_held_back() {
     let mut k = keeper_with(PASS);
     for n in 1..=3 {
-        assert_eq!(k.check(b"not it at all", 10), Outcome::Wrong);
+        assert_eq!(k.check_keyed(b"not it at all", 10).0, Outcome::Wrong);
         assert_eq!(k.count(10).failures, n);
         assert_eq!(k.count(10).wait_ms, 0);
     }
-    assert_eq!(k.check(b"not it at all", 10), Outcome::Wrong);
+    assert_eq!(k.check_keyed(b"not it at all", 10).0, Outcome::Wrong);
     assert_eq!(k.count(10).wait_ms as u64, wait_ms(4));
     // While the wait runs nothing is derived, not even the right passphrase.
-    assert_eq!(k.check(PASS, 11), Outcome::Wait);
+    assert_eq!(k.check_keyed(PASS, 11).0, Outcome::Wait);
     assert_eq!(k.count(11).failures, 4);
     let open = 10 + wait_ms(4) as i64;
-    assert_eq!(k.check(PASS, open), Outcome::Taken);
+    assert_eq!(k.check_keyed(PASS, open).0, Outcome::Taken);
     assert_eq!(k.count(open).failures, 0);
     assert_eq!(k.record().unwrap().failures, 0);
 }
@@ -78,7 +81,7 @@ fn the_count_rides_in_the_record_and_survives_a_restart() {
     let mut now = 100;
     for _ in 0..5 {
         now += k.count(now).wait_ms as i64;
-        assert_eq!(k.check(b"not it at all", now), Outcome::Wrong);
+        assert_eq!(k.check_keyed(b"not it at all", now).0, Outcome::Wrong);
     }
     let kept = k.record().unwrap().encode();
     assert_eq!(Record::decode(&kept).unwrap().failures, 5);
@@ -87,39 +90,39 @@ fn the_count_rides_in_the_record_and_survives_a_restart() {
     assert_eq!(after.load(Record::decode(&kept).unwrap(), 50), Outcome::Taken);
     assert_eq!(after.count(50).failures, 5);
     assert_eq!(after.count(50).wait_ms as u64, wait_ms(5));
-    assert_eq!(after.check(PASS, 51), Outcome::Wait);
-    assert_eq!(after.check(PASS, 50 + wait_ms(5) as i64), Outcome::Taken);
+    assert_eq!(after.check_keyed(PASS, 51).0, Outcome::Wait);
+    assert_eq!(after.check_keyed(PASS, 50 + wait_ms(5) as i64).0, Outcome::Taken);
 }
 
 #[test]
 fn a_record_held_is_never_replaced_by_one_read_back() {
     let mut k = keeper_with(PASS);
     let mut fresh = Keeper::new();
-    let _ = fresh.set(b"", b"some other words", &SALT, 0);
+    let _ = fresh.set(b"", b"some other words", &SALT, 0, &mut |_, _| true);
     let older = Record::decode(&fresh.record().unwrap().encode()).unwrap();
     assert_eq!(k.load(older, 0), Outcome::Held);
-    assert_eq!(k.check(PASS, 0), Outcome::Taken);
+    assert_eq!(k.check_keyed(PASS, 0).0, Outcome::Taken);
 }
 
 #[test]
 fn changing_it_needs_the_current_one() {
     let mut k = keeper_with(PASS);
-    assert_eq!(k.set(b"", b"brand new words", &SALT, 0), Outcome::Held);
-    assert_eq!(k.set(b"guess", b"brand new words", &SALT, 0), Outcome::Wrong);
+    assert_eq!(k.set(b"", b"brand new words", &SALT, 0, &mut |_, _| true), Outcome::Held);
+    assert_eq!(k.set(b"guess", b"brand new words", &SALT, 0, &mut |_, _| true), Outcome::Wrong);
     assert_eq!(k.count(0).failures, 1);
-    assert_eq!(k.set(PASS, b"short", &SALT, 0), Outcome::Invalid);
-    assert_eq!(k.set(PASS, b"brand new words", &[1u8; 16], 0), Outcome::Taken);
-    assert_eq!(k.check(PASS, 0), Outcome::Wrong);
-    assert_eq!(k.check(b"brand new words", 0), Outcome::Taken);
+    assert_eq!(k.set(PASS, b"short", &SALT, 0, &mut |_, _| true), Outcome::Invalid);
+    assert_eq!(k.set(PASS, b"brand new words", &[1u8; 16], 0, &mut |_, _| true), Outcome::Taken);
+    assert_eq!(k.check_keyed(PASS, 0).0, Outcome::Wrong);
+    assert_eq!(k.check_keyed(b"brand new words", 0).0, Outcome::Taken);
     assert_eq!(k.record().unwrap().salt, [1u8; 16]);
 }
 
 #[test]
 fn a_first_passphrase_takes_no_current_and_meets_the_rules() {
     let mut k = Keeper::new();
-    assert_eq!(k.set(b"anything", PASS, &SALT, 0), Outcome::NoRecord);
-    assert_eq!(k.set(b"", b"seven c", &SALT, 0), Outcome::Invalid);
-    assert_eq!(k.set(b"", PASS, &SALT, 0), Outcome::Taken);
+    assert_eq!(k.set(b"anything", PASS, &SALT, 0, &mut |_, _| true), Outcome::NoRecord);
+    assert_eq!(k.set(b"", b"seven c", &SALT, 0, &mut |_, _| true), Outcome::Invalid);
+    assert_eq!(k.set(b"", PASS, &SALT, 0, &mut |_, _| true), Outcome::Taken);
 }
 
 #[test]
@@ -144,14 +147,21 @@ fn registry(name: &[u8]) -> Option<u32> {
 fn only_the_shell_and_setup_reach_the_verifier() {
     for pid in [10, 11, 12, 13, 99, 0] {
         assert_eq!(lock_may_ask(OP_LOCK_SET, pid, registry), pid == 10 || pid == 11, "set {pid}");
-        for op in [OP_LOCK_CHECK, OP_LOCK_LOAD, OP_LOCK_STATE] {
+        for op in [
+            OP_LOCK_CHECK,
+            OP_LOCK_LOAD,
+            OP_LOCK_STATE,
+            OP_LOCK_SHUT,
+            OP_LOCK_KEPT,
+            OP_LOCK_GIVE_UP,
+        ] {
             assert_eq!(lock_may_ask(op, pid, registry), pid == 10, "op {op} pid {pid}");
         }
     }
     // No other op is a lock op, and the lock ops are none of the key store's:
     // dispatch gates them here and returns before the key gate.
     for op in 0..64 {
-        let lock = [OP_LOCK_SET, OP_LOCK_CHECK, OP_LOCK_LOAD, OP_LOCK_STATE].contains(&op);
+        let lock = nonos_lock::wire::OPS.contains(&op);
         assert_eq!(lock_may_ask(op, 10, registry), lock, "op {op}");
         if lock {
             assert_eq!(callers(op), None);

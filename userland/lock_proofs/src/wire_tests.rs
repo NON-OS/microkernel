@@ -106,5 +106,30 @@ fn the_standing_reads_back() {
 
 #[test]
 fn the_ops_follow_the_keyrings_own() {
-    assert_eq!(OPS, [32, 33, 34, 35]);
+    assert_eq!(OPS, [32, 33, 34, 35, 38, 39, 47]);
+}
+
+#[test]
+fn a_give_up_carries_the_set_body_under_its_own_op() {
+    let g = give_up_request(4, 42, b"old pass", b"new passphrase").unwrap();
+    let b = g.as_slice();
+    assert_eq!(&b[0..4], &4u32.to_le_bytes());
+    assert_eq!(&b[4..6], &OP_LOCK_GIVE_UP.to_le_bytes());
+    assert_eq!(parse_set(&b[HDR_LEN..]), Some((42, &b"old pass"[..], &b"new passphrase"[..])));
+    let set = set_request(4, 42, b"old pass", b"new passphrase").unwrap();
+    assert_eq!(&b[6..], &set.as_slice()[6..], "only the op differs");
+}
+
+#[test]
+fn a_kept_blob_reads_back_as_a_load_does() {
+    let k = kept_request(5, 9, &[4, 5, 6]);
+    assert_eq!(&k.as_slice()[4..6], &OP_LOCK_KEPT.to_le_bytes());
+    assert_eq!(parse_load(&k.as_slice()[HDR_LEN..]), Some((9, &[4u8, 5, 6][..])));
+}
+
+#[test]
+fn a_stuck_change_is_refused_as_itself() {
+    assert_eq!(answer(E_STUCK, &[]), Answer::Refused(E_STUCK));
+    assert!(![OK, E_WRONG, E_NOENT, E_WAIT, E_NOMEM, E_ACCES, E_BUSY, E_EXIST, E_INVAL]
+        .contains(&E_STUCK));
 }
