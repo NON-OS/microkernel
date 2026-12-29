@@ -94,5 +94,21 @@
     "new": "",
     "crate": "userland/capsule_linux_proofs",
     "test": "boxfile"
+  },
+  {
+    "name": "boxfile-no-home-asks-the-folder",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        None if op == KEEP => answer(&mut Absent, puts, op, body),\n        None => refused(E_NOHOME),\n",
+    "new": "        None => answer(&mut Absent, puts, op, body),\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "boxfile-no-home-keep-refused",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        None if op == KEEP => answer(&mut Absent, puts, op, body),\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
   }
 ]

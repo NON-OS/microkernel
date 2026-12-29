@@ -25,7 +25,7 @@ use nonos_serve_wire::boxed::{
     box_decode, box_put, BoxFrame, BOX_HEADER, E_ACCES, E_LEN, FILE_PUT, KEEP,
 };
 
-use super::boxfile::{answer, Puts};
+use super::boxfile::{answer_in, Files, Puts};
 use super::boxfile_vfs::GuestFiles;
 
 struct Held(RefCell<Puts>);
@@ -40,8 +40,9 @@ pub(super) fn call(frame: &[u8], mine: bool) -> Vec<u8> {
     let (op, status, body) = match box_decode(frame) {
         Ok(BoxFrame { op, .. }) if !mine => (op, E_ACCES, Vec::new()),
         Ok(BoxFrame { op, status: 0, body }) => {
-            let (status, body) =
-                answer(&mut GuestFiles::here(), &mut PUTS.0.borrow_mut(), op, body);
+            let mut here = crate::linux::app::home().then(GuestFiles::here);
+            let files = here.as_mut().map(|f| f as &mut dyn Files);
+            let (status, body) = answer_in(files, &mut PUTS.0.borrow_mut(), op, body);
             (op, status, body)
         }
         Ok(BoxFrame { op, .. }) => (op, E_LEN, Vec::new()),

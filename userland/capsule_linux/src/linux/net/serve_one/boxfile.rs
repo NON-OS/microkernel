@@ -23,8 +23,8 @@ use alloc::vec::Vec;
 
 use nonos_serve_wire::boxed::{
     drop_of, get_of, keep_of, name_ok, put_of, room_body, B_OK, E_EXIST, E_FULL, E_IO, E_LEN,
-    E_NAME, E_NOENT, E_SEQ, FILES_DIR, FILE_DROP, FILE_GET, FILE_PUT, FILE_ROOM, KEEP, KEEP_FORGET,
-    KEEP_ON, KEPT_LIVE, SAVED_NOT_YET,
+    E_NAME, E_NOENT, E_NOHOME, E_SEQ, FILES_DIR, FILE_DROP, FILE_GET, FILE_PUT, FILE_ROOM, KEEP,
+    KEEP_FORGET, KEEP_ON, KEPT_LIVE, SAVED_NOT_YET,
 };
 
 /// The most the files folder of a chat holds.
@@ -77,6 +77,42 @@ pub type Answer = (u8, Vec<u8>);
 
 fn refused(status: u8) -> Answer {
     (status, Vec::new())
+}
+
+/// A run with no home of its own has no private `/root`: its files folder
+/// would be in the shared tree, which the core cannot write and whose
+/// listing the personality keeps (file/store/listed.rs), so a placed file
+/// could go unseen. Its file calls are refused.
+pub fn answer_in(files: Option<&mut dyn Files>, puts: &mut Puts, op: u8, body: &[u8]) -> Answer {
+    match files {
+        Some(f) => answer(f, puts, op, body),
+        None if op == KEEP => answer(&mut Absent, puts, op, body),
+        None => refused(E_NOHOME),
+    }
+}
+
+/// No folder to ask, for the calls that need none.
+struct Absent;
+
+impl Files for Absent {
+    fn size(&mut self, _: &[u8]) -> Result<Option<u64>, Fault> {
+        Err(Fault)
+    }
+    fn create(&mut self, _: &[u8]) -> Result<(), Fault> {
+        Err(Fault)
+    }
+    fn append(&mut self, _: &[u8], _: &[u8]) -> Result<(), Fault> {
+        Err(Fault)
+    }
+    fn read(&mut self, _: &[u8], _: u64, _: usize) -> Result<Vec<u8>, Fault> {
+        Err(Fault)
+    }
+    fn remove(&mut self, _: &[u8]) -> Result<(), Fault> {
+        Err(Fault)
+    }
+    fn used(&mut self) -> Result<u64, Fault> {
+        Err(Fault)
+    }
 }
 
 pub fn answer(files: &mut dyn Files, puts: &mut Puts, op: u8, body: &[u8]) -> Answer {
