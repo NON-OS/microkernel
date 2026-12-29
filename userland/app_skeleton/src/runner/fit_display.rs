@@ -31,20 +31,22 @@ use crate::app::{AppManifest, WindowKind};
 use crate::clients::{compositor, wm};
 use crate::discover::Peers;
 
-use super::fit_rule::{fit_manifest, grown};
+use super::fit_rule::fit_manifest;
+use super::half_fit::{named_least, takes_half};
 use super::min_size::least;
 use super::request_id::next;
 
-/// The manifest fitted, and the least size its window is made: the app's
+/// The manifest fitted; the least size its window is made: the app's
 /// `min_size`, `named` in logical pixels, grown as the manifest's size is
-/// (min_size.rs `least`).
+/// (min_size.rs `least`); and whether it may open on a half of the screen
+/// (half_fit.rs).
 pub(super) fn fit_to_display(
     mut manifest: AppManifest,
     named: Option<(u32, u32)>,
     peers: &Peers,
     request_id: &mut u32,
-) -> (AppManifest, (u32, u32)) {
-    let unfitted = |m: AppManifest| (m, least(None, (m.width, m.height)));
+) -> (AppManifest, (u32, u32), bool) {
+    let unfitted = |m: AppManifest| (m, least(None, (m.width, m.height)), false);
     if manifest.kind != WindowKind::Normal {
         return unfitted(manifest);
     }
@@ -62,6 +64,9 @@ pub(super) fn fit_to_display(
     // nothing, as with no dock, so the window takes the whole height.
     let band = wm::bottom_band(peers.wm, next(request_id)).unwrap_or(0);
     let fitted = fit_manifest(manifest, di.width, di.height, band);
-    let grown = named.map(|(w, h)| grown(s.px(w), s.px(h), di.width, di.height));
-    (fitted, least(grown, (fitted.width, fitted.height)))
+    let least = match named {
+        Some(n) => named_least(n, di.width, di.height),
+        None => least(None, (fitted.width, fitted.height)),
+    };
+    (fitted, least, takes_half(least, di.width, di.height, band))
 }

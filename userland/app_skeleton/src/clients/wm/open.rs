@@ -20,6 +20,11 @@ const OP: u16 = 0x0002;
 const BODY_LEN: usize = 24;
 const OPEN_RESP_LEN: usize = 20;
 
+/// A bit of the kind word: the window draws at whatever rect the answer
+/// gives, size and all, so the window manager may open it on a half of the
+/// screen (its window/kind.rs `TAKES_HALF`).
+pub const TAKES_HALF: u32 = 1 << 8;
+
 #[derive(Clone, Copy)]
 pub struct WindowPlacement {
     pub x: u32,

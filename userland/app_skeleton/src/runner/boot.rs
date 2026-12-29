@@ -36,7 +36,15 @@ pub(super) fn boot<A: App>(
     request_id: &mut u32,
 ) -> Result<BootedApp<A>, &'static str> {
     let manifest = app.manifest();
-    let mut up = Live { app: &mut app, peers, request_id, manifest, least: (0, 0), binding: None };
+    let mut up = Live {
+        app: &mut app,
+        peers,
+        request_id,
+        manifest,
+        least: (0, 0),
+        halves: false,
+        binding: None,
+    };
     let Up { primed, input_ready } = bring_up(&mut up)?;
     let (manifest, least) = (up.manifest, up.least);
     let binding = up.binding.take().ok_or("wm open failed")?;
@@ -68,17 +76,19 @@ struct Live<'a, A: App> {
     manifest: AppManifest,
     /// The least size the window is made (min_size.rs `least`).
     least: (u32, u32),
+    /// The window may open on a half of the screen (half_fit.rs).
+    halves: bool,
     binding: Option<WindowBinding>,
 }
 
 impl<A: App> Steps for Live<'_, A> {
     fn fit(&mut self) {
         let named = self.app.min_size();
-        (self.manifest, self.least) =
+        (self.manifest, self.least, self.halves) =
             super::fit_display::fit_to_display(self.manifest, named, self.peers, self.request_id);
     }
     fn open(&mut self) -> Result<(), &'static str> {
-        let binding = open_window(self.peers, &self.manifest, self.request_id)?;
+        let binding = open_window(self.peers, &self.manifest, self.halves, self.request_id)?;
         let size = (binding.width, binding.height);
         let _ = crate::log_line::say(&crate::log_line::window_open(self.manifest.title, size));
         super::first_shown::window_opened();
