@@ -55,6 +55,20 @@ pub fn link_words(conn: Conn) -> &'static str {
     }
 }
 
+/// What the right pane says when no chat is open: how to begin, when there
+/// is no chat yet.
+pub const NO_CHATS: &str = "No chats yet. To talk with someone, press Ctrl+D to make your address and give it to them, Ctrl+N to make a one-time invitation for one person, or Ctrl+L to paste a link someone gave you.";
+pub const CHOOSE_CHAT: &str = "choose a chat";
+
+/// The words of the right pane with no chat open.
+pub fn nothing_open(model: &super::state::Model) -> &'static str {
+    if model.chats.is_empty() {
+        NO_CHATS
+    } else {
+        CHOOSE_CHAT
+    }
+}
+
 /// The keys of the actions, each with its word, for the foot of the list.
 pub const KEYS: [&str; 4] = ["Ctrl+N invite", "Ctrl+D address", "Ctrl+L connect", "Ctrl+A accept"];
 

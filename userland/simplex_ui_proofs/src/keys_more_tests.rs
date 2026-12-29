@@ -64,3 +64,24 @@ fn the_header_says_how_far_the_window_is_in_plain_words() {
         assert!(!words.contains("core") && !words.contains('.'), "{words}");
     }
 }
+
+#[test]
+fn with_no_chat_yet_the_pane_says_each_way_to_begin() {
+    use crate::model::says::{nothing_open, CHOOSE_CHAT, NO_CHATS};
+    use crate::model::state::Model;
+    let mut m = Model::new();
+    assert!(m.apply(event(r#"{"type":"apiChats","chats":[]}"#)));
+    assert_eq!(nothing_open(&m), NO_CHATS);
+    for (key, does) in [("Ctrl+D", Key::Address), ("Ctrl+N", Key::Invite), ("Ctrl+L", Key::Connect)]
+    {
+        assert!(NO_CHATS.contains(key), "{key}");
+        m.outbox.clear();
+        m.focus = crate::model::focus::Focus::List;
+        m.on_key(does);
+        assert!(
+            !m.outbox.is_empty() || m.focus != crate::model::focus::Focus::List,
+            "{key} does something"
+        );
+    }
+    assert_eq!(nothing_open(&crate::history_tests::opened(1, 3)), CHOOSE_CHAT);
+}
