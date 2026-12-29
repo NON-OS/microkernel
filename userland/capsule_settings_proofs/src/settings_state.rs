@@ -29,6 +29,9 @@ pub mod power;
 #[path = "../../capsule_settings/src/settings/state/power_radio.rs"]
 pub mod power_radio;
 
+// A stored value as the panel holds it, which a read hands back.
+pub use crate::text::cache;
+
 // A scanned network, as the Wi-Fi client keeps it, mounted under `wifi`.
 pub use crate::wifi::network;
 
