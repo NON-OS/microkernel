@@ -20,6 +20,7 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::button_flow::buttons;
 use super::cells::{figure as shown, pool, public};
 use super::figure::{figure, Figure};
 use super::frame::begin;
@@ -63,20 +64,14 @@ pub fn home_private(state: &State, fb: &mut PaintBuffer) {
     };
     let mut y = figure(fb, c.x, c.y, w, &f) + px(28);
     let send = if split.is_some() { Style::Off } else { Style::Primary };
-    let mut x = c.x;
-    for (label, style, press) in [
+    let items = [
         ("Send", send, Press::Send),
         ("Receive", Style::Plain, Press::Receive),
         ("Make private", Style::Plain, Press::Go(SHIELD_DEPOSIT)),
         ("Pool details", Style::Plain, Press::Shield),
-    ] {
-        let r = button(fb, x, y, label, style);
-        if style != Style::Off {
-            hits::put(press, r);
-        }
-        x += r.w + px(12);
-    }
-    y += button_h() + px(36);
+    ];
+    let (last, x) = buttons(fb, (c.x, y, c.w), &items);
+    y = last + button_h() + px(36);
     /* The wolf right of the figure, above whatever follows the buttons, and
      * left out where larger words bring the buttons to it. */
     let (size, step) = fit(c.w * 42 / 100, y.saturating_sub(px(20) + px(36)));

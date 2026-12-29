@@ -22,6 +22,7 @@ use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::button_flow::buttons;
 use super::cells::{eth6, figure as shown, public};
 use super::figure::{figure, Figure};
 use super::frame::begin;
@@ -30,9 +31,9 @@ use crate::wallet::etna::groups::shortened;
 use crate::wallet::look::ink::DIM;
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{px, wrapped};
-use crate::wallet::look::shapes::{button, button_h, Style};
+use crate::wallet::look::shapes::{button_h, Style};
 use crate::wallet::screen::amounts;
-use crate::wallet::screen::hits::{self, Press};
+use crate::wallet::screen::hits::Press;
 use crate::wallet::screen::receive_address::checksummed_text;
 use crate::wallet::state::agree::seen;
 use crate::wallet::state::State;
@@ -58,20 +59,14 @@ pub fn home_public(state: &State, fb: &mut PaintBuffer) {
     };
     let mut y = figure(fb, c.x, c.y, c.w * 70 / 100, &f) + px(28);
     let send = if split.is_some() { Style::Off } else { Style::Primary };
-    let mut x = c.x;
-    for (label, style, press) in [
+    let items = [
         ("Send", send, Press::Send),
         ("Receive", Style::Plain, Press::Receive),
         ("Accounts", Style::Plain, Press::Accounts),
         ("Stake NOX", Style::Plain, Press::Row(0)),
-    ] {
-        let r = button(fb, x, y, label, style);
-        if style != Style::Off {
-            hits::put(press, r);
-        }
-        x += r.w + px(12);
-    }
-    y += button_h() + px(36);
+    ];
+    let (last, _) = buttons(fb, (c.x, y, c.w), &items);
+    y = last + button_h() + px(36);
     y = super::notices::notices(state, fb, c.x, y, c.w, false);
     if let Some(s) = split {
         super::split::split(fb, c.x, y, c.w, s);
