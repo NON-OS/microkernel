@@ -512,7 +512,7 @@
  {
   "name": "cpython-thread-unjudged",
   "file": "tools/nonos_test_image/rows.toml",
-  "old": "        \"regex:(?m)^7\\\\r?\\\\n8\\\\r?$\", ",
+  "old": "        \"regex:(?m)^7\\\\r?\\\\n(?:\\\\[[A-Z][A-Z0-9-]*\\\\] [^\\\\n]*\\\\n)*8\\\\r?$\", ",
   "new": "        "
  },
  {
