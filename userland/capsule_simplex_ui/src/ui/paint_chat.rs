@@ -36,7 +36,9 @@ use crate::model::focus::Focus;
 use crate::model::says::{CHAT_START, FETCHING_OLDER, NEWER_BELOW};
 
 const HINT: &str = "message";
-const HINT_TIMED: &str = "message, which disappears after it is read";
+/// The hint of a chat with disappearing messages: on this side its time
+/// counts from sending, on theirs from reading (docs/using/simplex.md).
+pub const HINT_TIMED: &str = "message that disappears after its set time";
 
 fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
     let m = v.m;

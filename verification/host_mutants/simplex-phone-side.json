@@ -1,0 +1,41 @@
+[
+ {
+  "name": "connect-line-sent-raw",
+  "file": "userland/capsule_simplex_ui/src/model/compose.rs",
+  "old": "argument(&line, \"/connect\").filter(|l| !l.is_empty())",
+  "new": "argument(&line, \"/connect!\").filter(|l| !l.is_empty())",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "connect_on_the_message_line"
+ },
+ {
+  "name": "connect-line-loses-its-place",
+  "file": "userland/capsule_simplex_ui/src/model/compose.rs",
+  "old": "            self.connect_link();\n            self.focus = focus;",
+  "new": "            self.connect_link();",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "connect_on_the_message_line"
+ },
+ {
+  "name": "call-shown-in-the-core-words",
+  "file": "userland/capsule_simplex_ui/src/proto/item.rs",
+  "old": "Some(\"rcvCall\")",
+  "new": "Some(\"rcvCalls\")",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "calls_do_not_work_here"
+ },
+ {
+  "name": "timed-hint-names-reading",
+  "file": "userland/capsule_simplex_ui/src/ui/paint_chat.rs",
+  "old": "\"message that disappears after its set time\"",
+  "new": "\"message, which disappears after it is read\"",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "screens"
+  ]
+ }
+]

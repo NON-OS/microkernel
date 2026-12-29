@@ -85,3 +85,13 @@ fn the_band_under_the_header_grows_with_the_notice() {
     assert_eq!(notice_band(m, 0), notice_band(m, 1), "none or one line: the one band");
     assert_eq!(notice_band(m, 3), notice_band(m, 1) + 2 * m.px(SMALL_LINE));
 }
+
+/// The hint of a chat whose messages disappear says nothing the core does
+/// not do: here the time counts from sending, there from reading, so it
+/// names neither and only says that they go after their time.
+#[test]
+fn the_hint_of_disappearing_messages_claims_no_moment_it_starts() {
+    use simplex_screen_proofs::ui::paint_chat::HINT_TIMED;
+    assert!(HINT_TIMED.contains("disappears after its set time"), "{HINT_TIMED}");
+    assert!(!HINT_TIMED.contains("read"), "the time counts from reading only on their side");
+}

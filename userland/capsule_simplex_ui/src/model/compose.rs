@@ -48,6 +48,13 @@ impl Model {
             if !self.accept_oldest() {
                 return false;
             }
+        } else if let Some(link) = argument(&line, "/connect").filter(|l| !l.is_empty()) {
+            // The same reading as a link pasted with Ctrl+L, and the same
+            // words when it is not one; the line stays where it was typed.
+            let focus = self.focus;
+            self.link = String::from(link);
+            self.connect_link();
+            self.focus = focus;
         } else if let Some(Cmd::TestServer(address)) = command(&line) {
             self.ask_server(&address);
         } else if let Some(name) = argument(&line, "/group") {

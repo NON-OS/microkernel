@@ -48,6 +48,9 @@ pub struct Item {
 pub const DELETED: &str = "message deleted";
 
 fn text_of(item: &Value) -> String {
+    if item.at(&["content", "type"]).str() == Some("rcvCall") {
+        return String::from(crate::model::says::NO_CALLS);
+    }
     let content = item.at(&["content", "msgContent", "text"]).str();
     let meta = item.at(&["meta", "itemText"]).str();
     super::clean::text(content.or(meta).unwrap_or(""))
