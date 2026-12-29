@@ -42,6 +42,8 @@ mod geometry_tests;
 mod granted_tests;
 #[path = "hand_off_tests.rs"]
 mod hand_off_tests;
+#[path = "hang_tests.rs"]
+mod hang_tests;
 #[path = "keys_notice_tests.rs"]
 mod keys_notice_tests;
 #[path = "notify_send_tests.rs"]
