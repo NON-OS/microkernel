@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use alloc::format;
 use alloc::vec;
+use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::ipc_recv_from;
+use nonos_libc::{ipc_recv_from, mk_uptime_ms};
 
 use crate::protocol::{parse, HDR_LEN, IPC_PAYLOAD_MAX};
 use crate::server::display_refresh::{places, refresh};
@@ -30,6 +32,7 @@ use super::constants::{
     OWED_RECV_TIMEOUT_MS, RECV_TIMEOUT_MS, SERVICE_INBOX, SWEEP_INTERVAL_TICKS,
 };
 use super::dispatch::dispatch;
+use super::held_long::{held_long, said_at};
 use super::sweep_dead::sweep_dead;
 
 pub fn run(mut ctx: Context) -> ! {
@@ -66,8 +69,26 @@ pub fn run(mut ctx: Context) -> ! {
         if places(req.op) {
             refresh(&mut ctx);
         }
+        let (op, started) = (req.op, mk_uptime_ms());
         let was = ctx.focus.current();
         dispatch(&mut ctx, sender_pid, req, body, &mut tx);
         tell_if_moved(&mut ctx, was);
+        say_if_held(op, sender_pid, mk_uptime_ms().saturating_sub(started));
+    }
+}
+
+/// Requests that held the queue past the wait of the input router.
+static HELD_LONG: AtomicU32 = AtomicU32::new(0);
+
+/// Say a request of `op` from `sender` that took `ms`, as held_long.rs rules.
+fn say_if_held(op: u16, sender: u32, ms: i64) {
+    let ms = ms.max(0) as u64;
+    if !held_long(ms) {
+        return;
+    }
+    let n = HELD_LONG.fetch_add(1, Ordering::Relaxed).saturating_add(1);
+    if said_at(n) {
+        let line = format!("[WM] op {op} from pid {sender} held the queue {ms} ms ({n} so far)\n");
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_bytes());
     }
 }

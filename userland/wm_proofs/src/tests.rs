@@ -44,6 +44,8 @@ mod granted_tests;
 mod hand_off_tests;
 #[path = "hang_tests.rs"]
 mod hang_tests;
+#[path = "held_long_tests.rs"]
+mod held_long_tests;
 #[path = "keys_notice_tests.rs"]
 mod keys_notice_tests;
 #[path = "notify_send_tests.rs"]
