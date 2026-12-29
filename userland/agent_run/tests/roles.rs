@@ -21,7 +21,9 @@ use std::collections::{BTreeMap, VecDeque};
 
 use agent_run::plan::{self, Task};
 use agent_run::review::{self, Said};
-use agent_run::{diff, Answer, BoxEnd, Ended, Engine, Folder, Role, Run, Sealed, Show, Step, TestBox, Verdict};
+use agent_run::{
+    diff, Answer, BoxEnd, Ended, Engine, Folder, Role, Run, Sealed, Show, Step, TestBox, Verdict,
+};
 use nonos_eventlog::LogHeader;
 
 const TEST: &str = "import unittest\nfrom adder import add\n\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n";
@@ -63,7 +65,13 @@ impl TestBox for Box1 {
     fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd> {
         let ok = files.iter().any(|(_, b)| String::from_utf8_lossy(b).contains("a + b"));
         let said = if ok { "Ran 1 test\nOK".into() } else { "AssertionError: -1 != 5".into() };
-        Ok(Verdict { passed: ok as u32, failed: !ok as u32, duration_ms: 30, said, sealed_digest: self.0 })
+        Ok(Verdict {
+            passed: ok as u32,
+            failed: !ok as u32,
+            duration_ms: 30,
+            said,
+            sealed_digest: self.0,
+        })
     }
 }
 
@@ -104,11 +112,17 @@ fn task_answer(target: &str, test: &str) -> String {
 
 #[test]
 fn the_planner_writes_a_sealed_test_for_each_task() {
-    let mul = TEST.replace("adder", "times").replace("add(2, 3), 5", "mul(2, 3), 6").replace("import add", "import mul");
+    let mul = TEST
+        .replace("adder", "times")
+        .replace("add(2, 3), 5", "mul(2, 3), 6")
+        .replace("import add", "import mul");
     let answer = task_answer("adder.py", TEST) + &task_answer("times.py", &mul);
     let tasks = plan::tasks(&answer).unwrap();
     assert_eq!(tasks.len(), 2);
-    assert_eq!(tasks[0], Task { target: "adder.py".into(), sealed: Sealed::new("test_adder.py", TEST) });
+    assert_eq!(
+        tasks[0],
+        Task { target: "adder.py".into(), sealed: Sealed::new("test_adder.py", TEST) }
+    );
     assert_eq!(tasks[1].sealed.path, "test_times.py");
     assert!(plan::ask("add and multiply", None).contains("Goal: add and multiply"));
     assert!(plan::ask("g", Some("no TASK line")).contains("refused: no TASK line"));
@@ -141,9 +155,14 @@ fn a_plan_the_run_cannot_hold_to_is_refused_by_name() {
 fn the_reviewer_approves_only_by_saying_so() {
     assert_eq!(review::said("APPROVE"), Said::Approve);
     assert_eq!(review::said("\n**Approve.**\n"), Said::Approve);
-    assert_eq!(review::said("REJECT: it returns 5 for any input"), Said::Reject("it returns 5 for any input".into()));
+    assert_eq!(
+        review::said("REJECT: it returns 5 for any input"),
+        Said::Reject("it returns 5 for any input".into())
+    );
     assert_eq!(review::said("reject"), Said::Reject("no reason given".into()));
-    assert!(matches!(review::said("Looks fine to me"), Said::Reject(w) if w.contains("neither APPROVE nor REJECT")));
+    assert!(
+        matches!(review::said("Looks fine to me"), Said::Reject(w) if w.contains("neither APPROVE nor REJECT"))
+    );
     assert!(matches!(review::said("APPROVE, but it only handles 2 and 3"), Said::Reject(_)));
     assert!(matches!(review::said(""), Said::Reject(_)));
 }
@@ -151,12 +170,23 @@ fn the_reviewer_approves_only_by_saying_so() {
 #[test]
 fn a_rejected_version_is_tried_again_with_the_reason_and_an_approved_one_ships() {
     let mut r = run();
-    let mut m = Model(VecDeque::from([Ok(GOOD.into()), Ok("REJECT: it only adds 2 and 3".into()), Ok(GOOD.into()), Ok("APPROVE".into())]), vec![]);
+    let mut m = Model(
+        VecDeque::from([
+            Ok(GOOD.into()),
+            Ok("REJECT: it only adds 2 and 3".into()),
+            Ok(GOOD.into()),
+            Ok("APPROVE".into()),
+        ]),
+        vec![],
+    );
     let (mut d, mut b, mut s) = (Dir::default(), Box1(sealed().digest), Seen::default());
     assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 2), Step::Again);
     assert!(s.has(Role::Reviewer, "rejects it: it only adds 2 and 3"));
     assert!(s.has(Role::Run, "retry, 2 left"));
-    assert!(matches!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 3), Step::Ended(Ended::Shipped { .. })));
+    assert!(matches!(
+        r.step_shown(&mut m, &mut d, &mut b, &mut s, 3),
+        Step::Ended(Ended::Shipped { .. })
+    ));
     assert!(m.1[2].contains("the reviewer rejected it: it only adds 2 and 3"), "{}", m.1[2]);
     assert!(s.has(Role::Reviewer, "approves it"));
     assert!(s.has(Role::Run, "block shipped adder.py"));
@@ -166,8 +196,16 @@ fn a_rejected_version_is_tried_again_with_the_reason_and_an_approved_one_ships()
 fn a_silent_reviewer_ends_the_run_unshipped() {
     let mut r = run();
     let mut m = Model(VecDeque::from([Ok(GOOD.into())]), vec![]);
-    let step = r.step_shown(&mut m, &mut Dir::default(), &mut Box1(sealed().digest), &mut Seen::default(), 2);
-    assert!(matches!(step, Step::Ended(Ended::NotShipped(w)) if w.contains("reviewer was not answered")));
+    let step = r.step_shown(
+        &mut m,
+        &mut Dir::default(),
+        &mut Box1(sealed().digest),
+        &mut Seen::default(),
+        2,
+    );
+    assert!(
+        matches!(step, Step::Ended(Ended::NotShipped(w)) if w.contains("reviewer was not answered"))
+    );
 }
 
 #[test]
@@ -200,8 +238,12 @@ fn several_runs_share_one_engine_by_asking_then_answering() {
     let mut reviewer = Model(VecDeque::from([Ok("APPROVE".into())]), vec![]);
     let (mut d, mut bx) = (Dir::default(), Box1(sealed().digest));
     assert_eq!(b.answered(Ok(BAD.into()), &mut reviewer, &mut d, &mut bx, &mut s, 2), Step::Again);
-    assert!(matches!(a.answered(Ok(GOOD.into()), &mut reviewer, &mut d, &mut bx, &mut s, 3), Step::Ended(Ended::Shipped { .. })));
-    let mut waiting = Run::new("g", "adder.py", sealed(), 2, LogHeader { log_id: [1; 16], start_ms: 0 }, 0);
+    assert!(matches!(
+        a.answered(Ok(GOOD.into()), &mut reviewer, &mut d, &mut bx, &mut s, 3),
+        Step::Ended(Ended::Shipped { .. })
+    ));
+    let mut waiting =
+        Run::new("g", "adder.py", sealed(), 2, LogHeader { log_id: [1; 16], start_ms: 0 }, 0);
     assert_eq!(waiting.coder_ask(&mut s), None, "nothing is asked before the yes");
 }
 
@@ -213,5 +255,8 @@ fn the_diff_shows_what_changed_with_the_lines_around() {
     let new = "1\n2\n3\n4\nfive\n6\n7\n8\n9\n";
     assert_eq!(diff::lines(old, new), " 3\n 4\n-5\n+five\n 6\n 7\n");
     let two = "1\nB\n3\n4\n5\n6\n7\n8\nI\n";
-    assert_eq!(diff::lines("1\n2\n3\n4\n5\n6\n7\n8\n9\n", two), " 1\n-2\n+B\n 3\n 4\n...\n 7\n 8\n-9\n+I\n");
+    assert_eq!(
+        diff::lines("1\n2\n3\n4\n5\n6\n7\n8\n9\n", two),
+        " 1\n-2\n+B\n 3\n 4\n...\n 7\n 8\n-9\n+I\n"
+    );
 }

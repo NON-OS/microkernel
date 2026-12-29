@@ -20,7 +20,7 @@ not exist, so trying ids learns nothing ([`userland/tide_engine/src/service/tabl
 are for anyone to check. Before a session opens and before each wave, the engine closes every
 session whose opener has exited, so its cache is freed, a request left running by a process that
 was stopped makes no more tokens, and a later process
-the kernel gives the same pid finds none of them ([`userland/tide_engine/src/service/sessions.rs:86`](../../userland/tide_engine/src/service/sessions.rs#L86 "reap_sessions"), [`userland/tide_engine/src/service/waves.rs:35`](../../userland/tide_engine/src/service/waves.rs#L35 "self.reap(host)")).
+the kernel gives the same pid finds none of them ([`userland/tide_engine/src/service/sessions.rs:87`](../../userland/tide_engine/src/service/sessions.rs#L87 "reap_sessions"), [`userland/tide_engine/src/service/waves.rs:35`](../../userland/tide_engine/src/service/waves.rs#L35 "self.reap(host)")).
 A model is that of the process that opened it: only that process closes it, any other gets
 `ENOENT` ([`userland/tide_engine/src/service/models.rs:63`](../../userland/tide_engine/src/service/models.rs#L63 "m.owner == caller")). Before a model opens and before each wave,
 the engine also closes each model whose opener has exited and that no session and no other model

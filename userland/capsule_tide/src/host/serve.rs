@@ -98,7 +98,8 @@ impl Host for TideHost {
     #[cfg(feature = "gate")]
     fn detokenize(&self, model: u32, ids: &[u32]) -> Result<alloc::vec::Vec<u8>, i32> {
         let v = self.words(model).ok_or(tide_abi::errno::ENOSYS)?;
-        let plain: alloc::vec::Vec<u32> = ids.iter().copied().filter(|i| !v.is_special(*i)).collect();
+        let plain: alloc::vec::Vec<u32> =
+            ids.iter().copied().filter(|i| !v.is_special(*i)).collect();
         Ok(v.decode(&plain))
     }
 }

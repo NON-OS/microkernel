@@ -26,7 +26,9 @@ use std::rc::Rc;
 use agent_run::tide::Clock;
 use agent_run::watch::Child;
 use agent_run::{Sealed, TestBox};
-use nonos_agent::boxed::{Boxed, SealedBox, Starter, EACCES, EBUSY, EEXIST, ENOENT, EPERM, FEED_BYTES};
+use nonos_agent::boxed::{
+    Boxed, SealedBox, Starter, EACCES, EBUSY, EEXIST, ENOENT, EPERM, FEED_BYTES,
+};
 use nonos_agent::script::TAG;
 
 /// What the stand-in box does once its input is closed.
@@ -88,12 +90,22 @@ impl Boxed for FakeBox {
             self.closed = true;
             let script: Vec<u8> = self.seen.borrow().fed.concat();
             let script = String::from_utf8(script).unwrap();
-            let word = script.split(&format!("{TAG} ")).nth(1).unwrap().split(' ').next().unwrap().to_string();
+            let word = script
+                .split(&format!("{TAG} "))
+                .nth(1)
+                .unwrap()
+                .split(' ')
+                .next()
+                .unwrap()
+                .to_string();
             if let Then::Verdict { passed, failed, exit } = self.then {
                 let hex: String = self.sealed.iter().map(|b| format!("{b:02x}")).collect();
                 self.out.extend_from_slice(b"| test_add (test_calc.T) ... ok\n");
                 self.out.extend_from_slice(
-                    format!("{TAG} {word} passed={passed} failed={failed} sealed={hex} exit={exit}\n").as_bytes(),
+                    format!(
+                        "{TAG} {word} passed={passed} failed={failed} sealed={hex} exit={exit}\n"
+                    )
+                    .as_bytes(),
                 );
             }
         }
@@ -201,7 +213,10 @@ fn an_input_that_stays_full_gives_the_box_up() {
 fn each_refused_start_says_why_in_words() {
     for (e, words) in [
         (ENOENT, "this image has no Linux box"),
-        (EPERM, "the agent may not start the box: it holds ProcessSpawn in a development image only"),
+        (
+            EPERM,
+            "the agent may not start the box: it holds ProcessSpawn in a development image only",
+        ),
         (EEXIST, "another Linux box is running, and only one runs at a time"),
         (EACCES, "the Linux box is turned off in this setup"),
         (-5, "the Linux box did not start"),

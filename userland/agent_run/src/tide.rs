@@ -27,8 +27,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use tide_abi::{
-    pack_text, text_words, unpack_text, EndState, Handle, Ids, KvBits, Mode, ModelInfo,
-    Op, OpenModel, OpenSession, Poll, Priority, Status, Submit, Text, TextTokens, TokensReply,
+    pack_text, text_words, unpack_text, EndState, Handle, Ids, KvBits, Mode, ModelInfo, Op,
+    OpenModel, OpenSession, Poll, Priority, Status, Submit, Text, TextTokens, TokensReply,
 };
 
 use crate::ports::{Answer, Engine};
@@ -150,10 +150,18 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
     pub fn status(&mut self) -> Result<Status, &'static str> {
         let mut buf = alloc::vec![0u8; REPLY_BYTES];
         let mut got = None;
-        call(&mut self.wire, Op::Status, &crate::tide_wire::Nothing, &[], CALL_MS, &mut buf, |s: Status, _| {
-            got = Some(s);
-            Ok(())
-        })?;
+        call(
+            &mut self.wire,
+            Op::Status,
+            &crate::tide_wire::Nothing,
+            &[],
+            CALL_MS,
+            &mut buf,
+            |s: Status, _| {
+                got = Some(s);
+                Ok(())
+            },
+        )?;
         got.ok_or("engine.tide sent a reply this agent cannot read")
     }
 
@@ -182,7 +190,12 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
         self.session_at(model, Priority::Interactive, buf)
     }
 
-    fn session_at(&mut self, model: u32, priority: Priority, buf: &mut [u8]) -> Result<u64, &'static str> {
+    fn session_at(
+        &mut self,
+        model: u32,
+        priority: Priority,
+        buf: &mut [u8],
+    ) -> Result<u64, &'static str> {
         let open = OpenSession {
             model,
             draft: 0,
@@ -203,11 +216,17 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
 
     /// The prompt as one user turn of the chat of the model, and the tokens
     /// that end its turn.
-    fn prompt(&mut self, model: u32, text: &str, buf: &mut [u8]) -> Result<(Vec<u32>, Vec<u32>), &'static str> {
+    fn prompt(
+        &mut self,
+        model: u32,
+        text: &str,
+        buf: &mut [u8],
+    ) -> Result<(Vec<u32>, Vec<u32>), &'static str> {
         if !self.tokens.on_engine() {
             return Ok(self.tokens.prompt(text));
         }
-        let n = u32::try_from(text.len()).map_err(|_| "the ask is larger than engine.tide takes")?;
+        let n =
+            u32::try_from(text.len()).map_err(|_| "the ask is larger than engine.tide takes")?;
         let mut words = alloc::vec![0u32; text_words(n) as usize];
         pack_text(text.as_bytes(), &mut words).map_err(|_| "the ask could not be packed")?;
         let body = Text { model, chat: 1, n_bytes: n };
@@ -370,7 +389,8 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
                 let priority = if asks.len() > 1 { Priority::Wave } else { Priority::Interactive };
                 let started = self.session_at(model, priority, &mut buf).and_then(|s| {
                     let (prompt, max_new) = asks[next];
-                    self.submit(model, s, prompt, max_new, &mut buf).inspect_err(|_| self.close(s, &mut buf))
+                    self.submit(model, s, prompt, max_new, &mut buf)
+                        .inspect_err(|_| self.close(s, &mut buf))
                 });
                 match started {
                     Ok(p) => {
@@ -395,7 +415,8 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             let mut i = 0;
             while i < open.len() {
                 let at = open[i].0;
-                let got = self.poll_once(model, &mut open[i].1, wait, &mut buf, &mut |t| piece(at, t));
+                let got =
+                    self.poll_once(model, &mut open[i].1, wait, &mut buf, &mut |t| piece(at, t));
                 match got {
                     Ok(None) => i += 1,
                     done => {
@@ -403,13 +424,15 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
                         self.close(p.session, &mut buf);
                         answers[at] = Some(done.and_then(|d| {
                             let d = d.ok_or("engine.tide stopped the answer half way")?;
-                            String::from_utf8(d.1).map_err(|_| "the answer of the coder model was not text")
+                            String::from_utf8(d.1)
+                                .map_err(|_| "the answer of the coder model was not text")
                         }));
                     }
                 }
             }
         }
-        let answers = answers.into_iter().map(|a| a.unwrap_or(Err("the ask was never sent"))).collect();
+        let answers =
+            answers.into_iter().map(|a| a.unwrap_or(Err("the ask was never sent"))).collect();
         Together { answers, held, refused }
     }
 

@@ -52,7 +52,7 @@ stateDiagram-v2
 A session that is asleep holds no cache and rides no wave
 ([`engine/hibernate.rs:18`](../../../userland/tide_engine/src/engine/hibernate.rs#L18 "memory")). A session
 whose owning process has exited is closed before a new session opens and before each wave
-([`service/sessions.rs:90`](../../../userland/tide_engine/src/service/sessions.rs#L90 "alive"), [`service/waves.rs:35`](../../../userland/tide_engine/src/service/waves.rs#L35 "reap")).
+([`service/sessions.rs:91`](../../../userland/tide_engine/src/service/sessions.rs#L91 "alive"), [`service/waves.rs:35`](../../../userland/tide_engine/src/service/waves.rs#L35 "reap")).
 
 ## What the engine needs: traits
 

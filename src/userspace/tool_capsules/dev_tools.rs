@@ -29,7 +29,11 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             5018,
             "endpoint.tool.agent.reply",
             5019,
-            concat!("../../../userland/tool_agent/target/", env!("NONOS_USER_TARGET"), "/release/agent1"),
+            concat!(
+                "../../../userland/tool_agent/target/",
+                env!("NONOS_USER_TARGET"),
+                "/release/agent1"
+            ),
             "agent1",
             super::spec::SANDBOX_CAPS
                 | super::box_cap::tool_box_cap()

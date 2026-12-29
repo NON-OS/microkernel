@@ -54,7 +54,13 @@ fn text_becomes_tokens_and_tokens_text() {
     want.extend(text.iter().map(|b| u32::from(*b)));
     want.push(301);
     assert_eq!((ids.clone(), stop), (want, vec![302]), "one user turn of the chat template");
-    let (st, body) = call(&mut s, &mut h, Op::Detokenize, &Ids { model: m, n_tokens: ids.len() as u32 }, &[&ids]);
+    let (st, body) = call(
+        &mut s,
+        &mut h,
+        Op::Detokenize,
+        &Ids { model: m, n_tokens: ids.len() as u32 },
+        &[&ids],
+    );
     assert_eq!(st, 0);
     let mut r = Reader::new(&body);
     let back: Text = tide_abi::Body::get(&mut r).unwrap();
@@ -75,25 +81,61 @@ fn tokenize_is_refused_by_reason() {
     let mut s = Service::default();
     let m = open_model(&mut s, &mut h, kept[0].sha256);
     let ab = words(b"ab");
-    assert_eq!(call(&mut s, &mut h, Op::Tokenize, &ask(m, 0, b"ab"), &[&ab]).0, errno::ENOSYS, "no vocabulary");
-    assert_eq!(call(&mut s, &mut h, Op::Detokenize, &Ids { model: m, n_tokens: 1 }, &[&[97]]).0, errno::ENOSYS);
+    assert_eq!(
+        call(&mut s, &mut h, Op::Tokenize, &ask(m, 0, b"ab"), &[&ab]).0,
+        errno::ENOSYS,
+        "no vocabulary"
+    );
+    assert_eq!(
+        call(&mut s, &mut h, Op::Detokenize, &Ids { model: m, n_tokens: 1 }, &[&[97]]).0,
+        errno::ENOSYS
+    );
     h.words = true;
-    assert_eq!(call(&mut s, &mut h, Op::Tokenize, &ask(m + 7, 0, b"ab"), &[&ab]).0, errno::ENOENT, "no such model");
-    assert_eq!(call(&mut s, &mut h, Op::Detokenize, &Ids { model: m + 7, n_tokens: 1 }, &[&[97]]).0, errno::ENOENT);
+    assert_eq!(
+        call(&mut s, &mut h, Op::Tokenize, &ask(m + 7, 0, b"ab"), &[&ab]).0,
+        errno::ENOENT,
+        "no such model"
+    );
+    assert_eq!(
+        call(&mut s, &mut h, Op::Detokenize, &Ids { model: m + 7, n_tokens: 1 }, &[&[97]]).0,
+        errno::ENOENT
+    );
     let bad = words(&[0xff, 0xfe]);
-    assert_eq!(call(&mut s, &mut h, Op::Tokenize, &ask(m, 0, &[0xff, 0xfe]), &[&bad]).0, errno::EINVAL, "not UTF-8");
+    assert_eq!(
+        call(&mut s, &mut h, Op::Tokenize, &ask(m, 0, &[0xff, 0xfe]), &[&bad]).0,
+        errno::EINVAL,
+        "not UTF-8"
+    );
     let dirty = [u32::from_le_bytes([b'a', b'b', 7, 0])];
-    assert_eq!(call(&mut s, &mut h, Op::Tokenize, &ask(m, 0, b"ab"), &[&dirty]).0, errno::EINVAL, "padding");
-    assert_eq!(counted(&mut s, &mut h, Op::Tokenize, &ask(m, 0, b""), 8, 256 * 1024 + 1), errno::E2BIG);
-    assert_eq!(counted(&mut s, &mut h, Op::Detokenize, &Ids { model: m, n_tokens: 0 }, 4, 64 * 1024 + 1), errno::E2BIG);
+    assert_eq!(
+        call(&mut s, &mut h, Op::Tokenize, &ask(m, 0, b"ab"), &[&dirty]).0,
+        errno::EINVAL,
+        "padding"
+    );
+    assert_eq!(
+        counted(&mut s, &mut h, Op::Tokenize, &ask(m, 0, b""), 8, 256 * 1024 + 1),
+        errno::E2BIG
+    );
+    assert_eq!(
+        counted(&mut s, &mut h, Op::Detokenize, &Ids { model: m, n_tokens: 0 }, 4, 64 * 1024 + 1),
+        errno::E2BIG
+    );
 }
 
 /// A call whose count field at `at` of its body says `n` with nothing after
 /// it: the bound is read before any of the tail.
-fn counted<B: tide_abi::Body>(s: &mut Service, h: &mut Tiny, op: Op, body: &B, at: usize, n: u32) -> i32 {
+fn counted<B: tide_abi::Body>(
+    s: &mut Service,
+    h: &mut Tiny,
+    op: Op,
+    body: &B,
+    at: usize,
+    n: u32,
+) -> i32 {
     let mut req = vec![0u8; 256];
     let len = tide_abi::write(&mut req, tide_abi::Frame::request(op), body, &[]).unwrap();
-    req[tide_abi::Frame::SIZE + at..tide_abi::Frame::SIZE + at + 4].copy_from_slice(&n.to_le_bytes());
+    req[tide_abi::Frame::SIZE + at..tide_abi::Frame::SIZE + at + 4]
+        .copy_from_slice(&n.to_le_bytes());
     let mut out = vec![0u8; 4096];
     let m = s.handle(1, h, &req[..len], &mut out).unwrap();
     tide_abi::read(&out[..m]).unwrap().frame.status
@@ -110,7 +152,10 @@ fn text_rides_four_bytes_a_word() {
     assert_eq!(&out, b"abcde");
     assert!(unpack_text(&w, 4, &mut [0u8; 4]).is_err(), "a word too many");
     assert!(pack_text(b"abc", &mut [0u32; 2]).is_err());
-    assert!(tide_abi::Body::get(&mut Reader::new(&[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
-        .map(|t: Text| t)
-        .is_err(), "chat past 1");
+    assert!(
+        tide_abi::Body::get(&mut Reader::new(&[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+            .map(|t: Text| t)
+            .is_err(),
+        "chat past 1"
+    );
 }

@@ -100,7 +100,11 @@ pub fn is_yes(line: &str) -> bool {
 
 /// The tasks of `goal`, the planner asked again once with the reason a plan
 /// was refused; or why there are none.
-pub fn plan_of<W: Write>(goal: &str, coder: &mut dyn Coder, out: &mut Printer<W>) -> Result<Vec<Task>, String> {
+pub fn plan_of<W: Write>(
+    goal: &str,
+    coder: &mut dyn Coder,
+    out: &mut Printer<W>,
+) -> Result<Vec<Task>, String> {
     let mut refused: Option<String> = None;
     for _ in 0..2 {
         out.line(Role::Planner.name(), &format!("plans the goal: {goal}"));
@@ -185,12 +189,18 @@ pub fn goal<W: Write>(
             vec![coder.engine().ask_shown(&asks[0].1, FILE_NEW, &mut |p| out.words(&whos[0], p))]
         } else {
             let n = asks.len();
-            out.line(Role::Run.name(), &format!("the coder writes {n} tasks in the same waves of engine.tide"));
+            out.line(
+                Role::Run.name(),
+                &format!("the coder writes {n} tasks in the same waves of engine.tide"),
+            );
             let list: Vec<(&str, u32)> = asks.iter().map(|(_, a)| (a.as_str(), FILE_NEW)).collect();
             let got = coder.together(&list, &mut |k, p| out.words(&whos[k], p));
             if got.held < n {
                 let why = got.refused.unwrap_or("it opened fewer sessions");
-                let line = format!("engine.tide held {} of {n} sessions at once ({why}); the rest waited", got.held);
+                let line = format!(
+                    "engine.tide held {} of {n} sessions at once ({why}); the rest waited",
+                    got.held
+                );
                 out.line(Role::Run.name(), &line);
             }
             got.answers
