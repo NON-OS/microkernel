@@ -39,6 +39,7 @@
 #![cfg_attr(not(test), no_std)]
 
 mod bodies;
+pub mod boxed;
 mod frame;
 mod ops;
 mod put;

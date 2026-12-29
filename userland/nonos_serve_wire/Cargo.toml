@@ -2,8 +2,9 @@
 #
 # The frames between the capsule a box's SERVE_ONE names and the Linux
 # personality that serves the box's one loopback port
-# (the SERVE_ONE design). Both sides import this crate, so the numbers
-# cannot drift apart.
+# (the SERVE_ONE design), and that capsule's box calls on the run role
+# (src/boxed). Both sides import this crate, so the numbers cannot drift
+# apart.
 
 [package]
 name = "nonos_serve_wire"
