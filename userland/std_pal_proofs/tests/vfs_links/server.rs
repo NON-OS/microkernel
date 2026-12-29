@@ -42,7 +42,22 @@ mod normalize;
 mod normalize_to_buffer;
 use normalize_to_buffer::normalize_to_buffer;
 
+#[path = "../../../capsule_vfs/src/server/handlers/path/is_read_only.rs"]
+mod is_read_only;
+
+#[test]
+fn the_trees_of_the_image_are_read_only_and_load_from_the_disk() {
+    use is_read_only::{encloses_read_only, is_read_only, never_staged};
+    for tree in ["/usr", "/usr/lib/x", "/bin", "/bin/x", "/capsules/x"] {
+        assert!(is_read_only(tree) && !never_staged(tree), "{tree}");
+    }
+    assert!(!is_read_only("/usrx") && !is_read_only("/tmp/usr"));
+    assert!(never_staged("/etc/nonos-recon/key"));
+    assert!(encloses_read_only("/") && encloses_read_only("/etc") && !encloses_read_only("/usr"));
+}
+
 mod path {
+    pub(crate) use super::is_read_only::is_read_only;
     pub(crate) use super::normalize::normalize;
 }
 

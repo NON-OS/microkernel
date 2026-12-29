@@ -14,12 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// The trees no client may change: the signed capsule artifacts, and the
-/// the trust root of recon probe, whose keys decide which scopes it accepts. vfs
-/// seeds both itself at boot, outside these handlers. `/toolchains` is the
-/// mount of the tools partition, so a handle opened there is never writable.
-const READ_ONLY_ROOTS: [&str; 4] =
-    ["/capsules", "/etc/nonos-recon", crate::pkg::ROOT, crate::store::toolchains::TOOLCHAINS];
+/// The trees no client may change: the signed capsule artifacts, the files
+/// and programs the image lays under /usr and /bin (the standard library of
+/// CPython, the shell), and the trust root of recon probe, whose keys decide
+/// which scopes it accepts. vfs seeds them itself at boot, outside these
+/// handlers. `/toolchains` is the mount of the tools partition, so a handle
+/// opened there is never writable. A program that installs for a person, pip
+/// among them, writes under the home of that person.
+const READ_ONLY_ROOTS: [&str; 6] = [
+    "/capsules",
+    "/usr",
+    "/bin",
+    "/etc/nonos-recon",
+    crate::pkg::ROOT,
+    crate::store::toolchains::TOOLCHAINS,
+];
 
 /// Whether `path` is one of the read-only trees or lies inside one.
 pub(crate) fn is_read_only(path: &str) -> bool {
@@ -33,8 +42,9 @@ pub(crate) fn encloses_read_only(path: &str) -> bool {
 }
 
 /// The read-only trees whose records a disk holds on purpose: the installer
-/// writes /capsules there through OP_STORE_INSTALL, and /pkg is a drive.
-const KEPT_ON_DISK: [&str; 2] = ["/capsules", crate::pkg::ROOT];
+/// writes /capsules, /usr and /bin there in the store it lays, and /pkg is a
+/// drive.
+const KEPT_ON_DISK: [&str; 4] = ["/capsules", "/usr", "/bin", crate::pkg::ROOT];
 
 /// Whether a record on disk named `name` stands in a read-only tree no record
 /// is written to, such as /etc/nonos-recon: one persisted before the handlers

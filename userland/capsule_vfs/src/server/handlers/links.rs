@@ -18,9 +18,9 @@
 
 use alloc::vec::Vec;
 
-use super::path::normalize;
+use super::path::{is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
-use crate::protocol::{encode_response, Request, EINVAL, OP_READLINK, OP_SYMLINK};
+use crate::protocol::{encode_response, Request, EACCES, EINVAL, OP_READLINK, OP_SYMLINK};
 use crate::store::{CallerRoot, Store};
 
 /// A `<u8 len><bytes>` pair at the start of `bytes`, and what follows it.
@@ -45,6 +45,9 @@ pub fn symlink(
     let Some((path, after)) = pair(rest) else { return reply(EINVAL) };
     let Some((target, _)) = pair(after) else { return reply(EINVAL) };
     let Some(path) = normalize(path) else { return reply(EINVAL) };
+    if is_read_only(&path) {
+        return reply(EACCES);
+    }
     match store.make_link(&path, target, pid, &root()) {
         Ok(()) => reply(0),
         Err(e) => reply(map_store_err(e)),
