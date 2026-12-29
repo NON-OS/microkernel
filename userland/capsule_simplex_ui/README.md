@@ -104,7 +104,10 @@ the core tests before it becomes the person's own server
 desktop notice of fixed words, never its text or a name
 (`src/model/notify.rs`). `/file <name>` sends a file in the core's files
 folder and `/save` takes the newest one offered there, by the names the box
-takes (`src/model/files.rs`, `src/model/box_file.rs`); a picture's preview
+takes (`src/model/files.rs`, `src/model/box_file.rs`). A file whose file
+server cannot be reached says so while the core keeps trying, and one the
+file server no longer has says it expired or was taken back, in fixed words
+(`src/proto/file.rs`); a picture's preview
 is drawn in its message, decoded only within limits on its size, width,
 height and pixels, and a picture it cannot read is said in words
 (`src/proto/picture.rs`). `/group <name>`

@@ -28,21 +28,43 @@ use super::box_file::{box_name, safe_name};
 use super::state::Model;
 use crate::proto::chat::ChatItem;
 use crate::proto::cmd::Cmd;
-use crate::proto::file::{FileInfo, FileState};
+use crate::proto::file::{FileInfo, FileState, Why};
 
 pub const NO_OFFER: &str = "no file is offered in this chat";
 pub const NOT_A_NAME: &str = "a file's name is 1 to 96 bytes, with no /, no .. and no leading dot";
 
 /// How a file shows in its message: its name, size and where it stands.
 pub fn file_line(f: &FileInfo) -> String {
-    let state = match f.state {
+    format!("file {} ({} bytes), {}", f.name, f.size, state_words(f.state))
+}
+
+/// Where a file stands, in plain words.
+pub fn state_words(s: FileState) -> String {
+    String::from(match s {
         FileState::Offered => "offered; /save takes it",
         FileState::Receiving => "receiving",
         FileState::Received => "in the files folder",
         FileState::Sending => "sent",
         FileState::Stopped => "stopped",
-    };
-    format!("file {} ({} bytes), {state}", f.name, f.size)
+        FileState::Waiting(w) => {
+            return format!("waiting: {}; the core keeps trying", why_words(w))
+        }
+        FileState::NotReceived(w) => return format!("not received: {}", why_words(w)),
+        FileState::NotSent(Why::Expired) => "not sent: the file server refused it",
+        FileState::NotSent(w) => return format!("not sent: {}", why_words(w)),
+    })
+}
+
+/// Why a file waits or ended without it, in plain words.
+pub fn why_words(w: Why) -> &'static str {
+    match w {
+        Why::Expired => "the file server no longer has it; it expired or the sender took it back",
+        Why::Missing => "the file is not there",
+        Why::Blocked => "the file server blocked it",
+        Why::Unreachable => "the file server cannot be reached",
+        Why::OldServer => "the file server speaks another version",
+        Why::Other => "the core could not move it",
+    }
 }
 
 impl Model {
@@ -79,9 +101,16 @@ impl Model {
     /// The core moved files on: each item takes the place of what was shown.
     pub(super) fn files_moved(&mut self, items: Vec<ChatItem>) {
         for ci in items {
-            let done = ci.item.file.as_ref().filter(|f| f.state == FileState::Received);
-            if let Some(f) = done {
-                self.notice = format!("{} is in the files folder", f.name);
+            if let Some(f) = &ci.item.file {
+                match f.state {
+                    FileState::Received => {
+                        self.notice = format!("{} is in the files folder", f.name)
+                    }
+                    FileState::Waiting(_) | FileState::NotReceived(_) | FileState::NotSent(_) => {
+                        self.notice = format!("{}: {}", f.name, state_words(f.state));
+                    }
+                    _ => {}
+                }
             }
             if let Some(at) = self.find(ci.chat) {
                 let _ = self.chats[at].put(ci.item);

@@ -28,7 +28,7 @@ use crate::model::files::{file_line, NOT_A_NAME, NO_OFFER};
 use crate::model::focus::Focus;
 use crate::model::state::Model;
 use crate::proto::cmd::Cmd;
-use crate::proto::file::FileState;
+use crate::proto::file::{FileState, Why};
 use crate::proto::picture::{Picture, PREVIEW_MAX, TOO_LARGE, UNREADABLE};
 
 fn with_file(id: i64, name: &str, status: &str) -> String {
@@ -131,7 +131,100 @@ fn save_takes_the_newest_offer_under_a_safe_name_and_says_when_it_is_whole() {
         info()
     )));
     let f = open(&m).items.iter().find(|i| i.id == 10).unwrap().file.clone().unwrap();
-    assert_eq!(f.state, FileState::Stopped);
+    assert_eq!(f.state, FileState::NotReceived(Why::Other));
+}
+
+fn with_status(id: i64, status: &str) -> String {
+    with_file(id, "big.zip", "x").replace(r#"{"type":"x"}"#, status)
+}
+
+fn moved(m: &mut Model, kind: &str, it: &str) -> FileState {
+    m.apply(event(&format!(
+        r#"{{"type":"{kind}","chatItem_":{{"chatInfo":{},"chatItem":{it}}}}}"#,
+        info()
+    )));
+    open(m).items.iter().find(|i| i.id == 30).unwrap().file.clone().unwrap().state
+}
+
+#[test]
+fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
+    let mut m = opened(1, 3);
+    page(&mut m, &[with_file(30, "big.zip", "rcvInvitation")]);
+    let host =
+        r#"{"type":"rcvWarning","rcvFileError":{"type":"relay","srvError":{"type":"host"}}}"#;
+    let net = r#"{"type":"rcvWarning","rcvFileError":{"type":"relay","srvError":{"type":"other","srvError":"NETWORK"}}}"#;
+    let late = r#"{"type":"sndWarning","sndFileError":{"type":"relay","srvError":{"type":"other","srvError":"TIMEOUT"}}}"#;
+    for (kind, status) in
+        [("rcvFileWarning", host), ("rcvFileWarning", net), ("sndFileWarning", late)]
+    {
+        assert_eq!(
+            moved(&mut m, kind, &with_status(30, status)),
+            FileState::Waiting(Why::Unreachable),
+            "{status}"
+        );
+        assert_eq!(
+            m.notice,
+            "big.zip: waiting: the file server cannot be reached; the core keeps trying"
+        );
+    }
+    let expired = r#"{"type":"rcvError","rcvFileError":{"type":"auth"}}"#;
+    assert_eq!(
+        moved(&mut m, "rcvFileError", &with_status(30, expired)),
+        FileState::NotReceived(Why::Expired)
+    );
+    assert_eq!(
+        m.notice,
+        "big.zip: not received: the file server no longer has it; it expired or the sender took it back"
+    );
+    line(&mut m, "/save");
+    assert_eq!(m.notice, NO_OFFER, "a file gone from the server is not offered");
+    for (status, state) in [
+        (
+            r#"{"type":"rcvError","rcvFileError":{"type":"other","fileError":"XFTP \"s\" NO_FILE"}}"#,
+            FileState::NotReceived(Why::Expired),
+        ),
+        (
+            r#"{"type":"rcvError","rcvFileError":{"type":"noFile"}}"#,
+            FileState::NotReceived(Why::Missing),
+        ),
+        (
+            r#"{"type":"rcvError","rcvFileError":{"type":"blocked","server":"s","blockInfo":{}}}"#,
+            FileState::NotReceived(Why::Blocked),
+        ),
+        (
+            r#"{"type":"rcvError","rcvFileError":{"type":"relay","srvError":{"type":"version"}}}"#,
+            FileState::NotReceived(Why::OldServer),
+        ),
+        (
+            r#"{"type":"sndError","sndFileError":{"type":"relay","srvError":{"type":"other","srvError":"QUOTA"}}}"#,
+            FileState::NotSent(Why::Other),
+        ),
+        (r#"{"type":"sndError","sndFileError":{"type":"auth"}}"#, FileState::NotSent(Why::Expired)),
+        (r#"{"type":"rcvCancelled"}"#, FileState::Stopped),
+    ] {
+        assert_eq!(moved(&mut m, "sndFileError", &with_status(30, status)), state, "{status}");
+    }
+    let f = open(&m).items.iter().find(|i| i.id == 30).unwrap().file.clone().unwrap();
+    assert_eq!(file_line(&f), "file big.zip (12 bytes), stopped");
+    moved(
+        &mut m,
+        "sndFileError",
+        &with_status(30, r#"{"type":"sndError","sndFileError":{"type":"auth"}}"#),
+    );
+    assert_eq!(m.notice, "big.zip: not sent: the file server refused it");
+    let far = format!("{}NETWORK", "x".repeat(300));
+    let status =
+        format!(r#"{{"type":"rcvError","rcvFileError":{{"type":"other","fileError":"{far}"}}}}"#);
+    assert_eq!(
+        moved(&mut m, "rcvFileError", &with_status(30, &status)),
+        FileState::NotReceived(Why::Other),
+        "only the start of the core's own words is read"
+    );
+    assert_eq!(m.notice, "big.zip: not received: the core could not move it");
+    let shown =
+        file_line(&open(&m).items.iter().find(|i| i.id == 30).unwrap().file.clone().unwrap());
+    assert_eq!(shown, "file big.zip (12 bytes), not received: the core could not move it");
+    assert!(!shown.contains('x'), "the core's own words are not shown");
 }
 
 fn picture(uri: &str) -> String {
