@@ -44,8 +44,13 @@ CASES = [
     },
     {
         "case": "wipe, then restore from the backup file",
-        "tests": [("backup", "restore_from_file")],
-        "needs": "Restore from a backup file, being written on the other side",
+        "tests": [("backup", "tests::jobs::a_file_opened_to_be_restored"),
+                  ("backup", "tests::jobs::a_file_that_opens_to_no_phrase"),
+                  ("backup", "tests::wires::a_restore_is_asked_whole"),
+                  ("proofs", "take_backup_tests::"),
+                  ("proofs", "power_lost_while_a_backup_is_restored"),
+                  ("screens", "faults::a_restore_ends_when_the_keyring"),
+                  ("screens", "views::")],
         "image": "the file read from /data and the keyring opening it",
     },
     {
