@@ -14,10 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+extern crate alloc;
+
+use alloc::string::String;
+
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{text, Checkbox, Pill, Rect, Surface};
 
 use super::chip::{chip_gap, chip_w};
+use super::keep::{sign, Sign};
 use super::layout::{font, metrics, px, row_sub_dy, ROW_NAME_PX, ROW_SUB_PX};
 use super::list_cols::{check_w, cols};
 use super::list_row_meta::row_meta;
@@ -48,8 +53,19 @@ pub fn row_body(state: &State, fb: &mut impl Surface, index: usize, y: u32, left
     text::left(fb, name_x, (y + px(1)) as i32, &name, r.text, name_px);
     // The location has the row's whole name column, not the width of a
     // short name above it: tags sit on the name line only.
-    let loc = text::truncate(parent_of(&entry.full_path), room, sub_px);
+    // In the folder's own listing its place is the folder shown, so the
+    // line says only what a power off does to the file.
+    let parent = parent_of(&entry.full_path);
+    let said = sign(&state.kept, &entry.label, entry.is_dir);
+    let here = said.is_some() && parent == state.prefix.as_str();
+    let loc = if here { String::new() } else { text::truncate(parent, room, sub_px) };
     text::left(fb, name_x, (y + row_sub_dy()) as i32, &loc, r.muted, sub_px);
+    if let Some(said) = said {
+        let after = if here { 0 } else { text::width(&loc, sub_px) + gap };
+        let words = text::truncate(said.words(), room.saturating_sub(after), sub_px);
+        let ink = if said == Sign::Gone { r.muted } else { r.text };
+        text::left(fb, name_x + after, (y + row_sub_dy()) as i32, &words, ink, sub_px);
+    }
 
     let mut tx = name_x + name_w + gap;
     for tag in state.tags.tags_for(&entry.full_path) {

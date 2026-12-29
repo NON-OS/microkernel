@@ -91,6 +91,8 @@ mod info_tag_add;
 mod info_tag_geom;
 mod info_tag_hit;
 mod info_tags;
+mod keep;
+mod keep_act;
 mod layout;
 mod layout_measure;
 mod list_click;

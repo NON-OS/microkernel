@@ -50,6 +50,8 @@ impl State {
             usage: None,
             space: None,
             tags: super::tags::TagMap::default(),
+            keeps: false,
+            kept: alloc::collections::BTreeMap::new(),
             tag_filter: String::new(),
             screen: super::screen::Screen::Browse,
             favorites: super::favorites::Favorites::default(),

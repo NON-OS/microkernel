@@ -19,7 +19,7 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw as paint, text, Button, Kind, Rect};
 
 use super::header_slots::strip;
-use super::sel_model::SelAction;
+use super::sel_model::{worded, SelAction};
 use super::sel_slots::SelSlot;
 use super::state::State;
 use super::target::Target;
@@ -40,7 +40,9 @@ pub fn action(
     let kind = if danger { Kind::Danger } else { Kind::Secondary };
     let s = strip();
     let at = Rect { x: slot.x, y, w: slot.w, h: s.h };
-    Button::new("").kind(kind).state(look(state, Target::Band(index))).draw(fb, at);
+    let mut seen = look(state, Target::Band(index));
+    seen.disabled |= worded(slot.action) && !state.keeps;
+    Button::new("").kind(kind).state(seen).draw(fb, at);
     let r = roles();
     let ink = if danger { r.danger } else { r.muted };
     let gy = y + s.h.saturating_sub(s.glyph) / 2;

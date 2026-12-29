@@ -17,7 +17,7 @@
 //! The file manager's selection band at 1x, 1.25x, 1.5x and 2x in a window
 //! grown by the same scale: the strip's sizes are the 1x ones read through the
 //! scale, the band and its actions fit, every action is named where it is
-//! drawn and none overlap, and the band's ground holds a point but names
+//! drawn, none reaches past the band and none overlap, and the band's ground holds a point but names
 //! nothing. Its own binary, so setting the scale races no other test.
 
 use apps_proofs::fm::header_slots::strip;
@@ -38,15 +38,17 @@ fn every_band_action_is_named_where_it_is_drawn_at_every_scale() {
         assert_eq!((t.h, t.icon_btn, t.glyph, t.px), (s.px(32), s.px(30), s.px(16), s.font(17.0)));
         for (w, h) in [dims(1100, 700), dims(820, 520), dims(1600, 1000)] {
             let (b, tool_h) = (band(w, h), t.h);
-            let ay = action_y(&b);
-            assert!(ay >= b.y && ay + tool_h <= b.y + b.h, "q={q}: the actions fit the band");
+            for row in 0..b.rows {
+                let ay = action_y(&b, row);
+                assert!(ay >= b.y && ay + tool_h <= b.y + b.h, "q={q}: row {row} fits the band");
+            }
             assert!(b.y + b.h + metrics().footer_h <= h, "q={q}: the band clears the footer");
-            let at = |s: &SelSlot| Rect { x: s.x, y: ay, w: s.w, h: tool_h };
+            let at = |s: &SelSlot| Rect { x: s.x, y: action_y(&b, s.row), w: s.w, h: tool_h };
             let cs: Vec<_> =
                 slots(&b).iter().enumerate().map(|(i, s)| (Target::Band(i), at(s))).collect();
-            assert_eq!(cs.len(), 5, "q={q} {w}x{h}");
-            let last = cs.last().map(|(_, r)| r.x + r.w).unwrap_or(0);
-            assert!(!b.labelled || last <= b.x + b.w, "q={q}: a labelled row fits the band");
+            assert_eq!(cs.len(), 7, "q={q} {w}x{h}");
+            assert!(cs.iter().all(|(_, r)| r.x + r.w <= b.x + b.w), "q={q}: each fits the band");
+            assert_eq!(b.rows, if w < dims(1100, 700).0 { 2 } else { 1 }, "q={q} {w}x{h}");
             let what = format!("q={q} band {w}x{h}");
             named_apart(&cs, |x, y| band_at(w, h, x, y).flatten(), &what);
             assert_eq!(band_at(w, h, b.x + 1, b.y + 1), Some(None), "q={q}: the ground");
