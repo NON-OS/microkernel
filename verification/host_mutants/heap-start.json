@@ -1,0 +1,57 @@
+[
+ {
+  "name": "heap-start-never-halves",
+  "file": "userland/libc/src/heap/start.rs",
+  "old": "    } else {\n        Some(refused / 2)\n",
+  "new": "    } else {\n        None\n",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "start_tests"
+ },
+ {
+  "name": "heap-start-skips-the-least",
+  "file": "userland/libc/src/heap/start.rs",
+  "old": "        Some(LEAST)\n",
+  "new": "        None\n",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "start_tests"
+ },
+ {
+  "name": "heap-start-says-the-floor",
+  "file": "userland/libc/src/heap/start.rs",
+  "old": "return Some((got, asked));",
+  "new": "return Some((got, floor));",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "start_tests"
+ },
+ {
+  "name": "heap-start-least-lower",
+  "file": "userland/libc/src/heap/start.rs",
+  "old": "pub const LEAST: usize = 1 << 20;",
+  "new": "pub const LEAST: usize = 1 << 19;",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "start_tests"
+ },
+ {
+  "name": "heap-start-one-call",
+  "file": "userland/libc/src/heap/init.rs",
+  "old": "super::start::first_map(floor, span::map)",
+  "new": "span::map(floor).map(|b| (b, floor))",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "start_tests"
+ }
+]

@@ -26,6 +26,7 @@ mod park;
 mod regions;
 mod size_class;
 mod span;
+mod start;
 mod stats;
 mod zero_on_free;
 

@@ -51,13 +51,14 @@ pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
 
 /// The same heap of `bytes` at most, with only `first` of it mapped now
 /// (all of it when smaller): for a capsule refused its usual start, which
-/// asks again with less rather than end. Fails as `init_sized` does.
+/// asks again with less rather than end. A refused first map is asked
+/// again at half, down to `start::LEAST` (start.rs), before it fails.
 pub fn init_from(first: usize, bytes: usize) -> Result<(), HeapError> {
     if INITIALIZED.swap(true, Ordering::SeqCst) {
         return Err(HeapError::AlreadyInitialized);
     }
     let floor = first.min(bytes);
-    let Some(base) = span::map(floor) else {
+    let Some((base, floor)) = super::start::first_map(floor, span::map) else {
         INITIALIZED.store(false, Ordering::SeqCst);
         return Err(HeapError::MmapFailed);
     };
