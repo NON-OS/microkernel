@@ -1,0 +1,19 @@
+# NØNOS userland: nonos_pick_wire
+#
+# One file picked by the person in Files for the program that asked: the
+# frames between that program and Files, and the rules Files holds a pick
+# to. Both sides import this crate, so the numbers cannot drift apart.
+
+[package]
+name = "nonos_pick_wire"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The pick wire: one file the person picks in Files, no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[package.metadata.nonos]
+test-lane = true
