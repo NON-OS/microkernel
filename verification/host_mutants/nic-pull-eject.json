@@ -106,10 +106,10 @@
   "test": "eject"
  },
  {
-  "name": "nic-pull-native-words",
+  "name": "nic-pull-awaits-an-eject",
   "file": "userland/e1000e_proofs/boot/nic-pull.steps",
-  "old": "then:: ejected:30",
-  "new": "then:: ejected, 1 functions:30",
+  "old": "none:[NET-CORE] link down, or its driver silent:20",
+  "new": "then:: ejected:30",
   "cmd": [
    "sh",
    "-c",
@@ -117,10 +117,21 @@
   ]
  },
  {
-  "name": "nic-pull-row-without-asked",
+  "name": "nic-pull-off-words-before-the-pull",
+  "file": "userland/e1000e_proofs/boot/nic-pull.steps",
+  "old": "unplug:lane-nic\nthen:Hot plug is off in this release: the firmware said a device under :60\n",
+  "new": "then:Hot plug is off in this release: the firmware said a device under :60\nunplug:lane-nic\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_nic_pull"
+  ]
+ },
+ {
+  "name": "nic-pull-row-without-off-words",
   "file": "tools/nonos_test_image/rows.toml",
-  "old": "pass = [\"line:e1000e: firmware asks for the card back\", \"line:: ejected\",",
-  "new": "pass = [\"line:: ejected\",",
+  "old": "pass = [\"line:Hot plug is off in this release: the firmware said a device under \",\n        \"none:e1000e",
+  "new": "pass = [\"none:e1000e",
   "cmd": [
    "sh",
    "-c",
@@ -128,10 +139,21 @@
   ]
  },
  {
-  "name": "nic-pull-asked-after-eject",
-  "file": "userland/e1000e_proofs/boot/nic-pull.steps",
-  "old": "then:e1000e: firmware asks for the card back:60\nthen:: ejected:30\n",
-  "new": "then:: ejected:30\nthen:e1000e: firmware asks for the card back:60\n",
+  "name": "nic-pull-card-not-watched",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "\"none:[NET-CORE] link down, or its driver silent\", \"none:panicked at\"]\nmachine = [\"--lane\", \"iommu=intel\", \"--lane\", \"nic=e1000e\"",
+  "new": "\"none:panicked at\"]\nmachine = [\"--lane\", \"iommu=intel\", \"--lane\", \"nic=e1000e\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_nic_pull"
+  ]
+ },
+ {
+  "name": "nic-pull-hotplug-shipped",
+  "file": "userland/capsule_acpi/src/release/rule.rs",
+  "old": "pub const SHIPPED: [Part; 1] = [Part::Backlight];",
+  "new": "pub const SHIPPED: [Part; 2] = [Part::Backlight, Part::Hotplug];",
   "cmd": [
    "sh",
    "-c",

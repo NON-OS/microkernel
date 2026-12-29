@@ -6,15 +6,15 @@
 # as no unit can tell its requests apart (src/arch/x86_64/iommu/own_id.rs,
 # held by kernel_proofs iommu_own_id). QEMU asks for the card (QMP
 # device_del); with native hot plug off (capsule_acpi boot/osc_host.rs),
-# q35 asks through ACPI, and capsule_acpi's eject waits for the holder. The
-# kernel tells e1000e (an eject notice), which stops the card and gives it
-# back; the eject then goes on and says so (hotplug/verify.rs), and net_core
-# finds the bound card silent. The card is pulled once net_core polls it
-# (its first DHCP line). Each wait after the first reads from where the
-# step before it began, so a line printed while that step ran is met.
+# q35 asks through ACPI. Every image builds the ACPI service power-only
+# (its Capsule.mk), which leaves hot plug off: it says so in plain words
+# and leaves the card as it was, so e1000e is never asked for it, nothing
+# is ejected and the card keeps its lease. The card is pulled once
+# net_core polls it (its first DHCP line). Each wait after the first reads
+# from where the step before it began, so a line printed while that step
+# ran is met.
 until:e1000e: link up :1200
 then:[NET-CORE] DHCP asking for a lease:600
 unplug:lane-nic
-then:e1000e: firmware asks for the card back:60
-then:: ejected:30
-then:[NET-CORE] link down, or its driver silent; no lease shown:30
+then:Hot plug is off in this release: the firmware said a device under :60
+none:[NET-CORE] link down, or its driver silent:20
