@@ -16,8 +16,10 @@
 
 //! Growth on exhaustion: when no region has room for a block, one more range
 //! is mapped and added, up to the cap the capsule asked for, so a capsule
-//! starts at FLOOR and pages it never needs are never backed. A failure to
-//! grow is a null from the allocator, never a panic in it. Mapping holds no
+//! starts at FLOOR and pages it never needs are never backed. Each step
+//! doubles what is mapped (one MiB, then two, four, eight, sixteen) up to
+//! STEP_MAX. A failure to grow is a null from the allocator, never a panic
+//! in it. Mapping holds no
 //! the lock of the region, only GROWING, which lets one thread grow at a time. A block
 //! larger than a piece is mapped as pieces that must meet (span::map), and is
 //! a null when they do not.
@@ -30,9 +32,10 @@ use super::park::Back;
 use super::regions::Regions;
 use crate::mem::mk_munmap;
 
-/// A heap start (or its cap, if smaller), and the most one growth maps
+/// A heap start (or its cap, if smaller), and the least one growth maps
 /// unless a single block needs more.
-pub const FLOOR: usize = 8 << 20;
+pub const FLOOR: usize = 1 << 20;
+/// The most one growth maps unless a single block needs more.
 pub const STEP_MAX: usize = 64 << 20;
 const PAGE: usize = 4096;
 

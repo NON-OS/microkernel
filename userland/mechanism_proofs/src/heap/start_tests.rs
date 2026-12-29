@@ -22,7 +22,7 @@
 use super::start::{after, first_map, LEAST};
 
 const MIB: usize = 1 << 20;
-/// What a heap maps first (libc heap/growth.rs FLOOR).
+/// A first map of eight MiB, as a capsule asks for one by init_from.
 const FLOOR: usize = 8 * MIB;
 const INIT: &str = include_str!("../../../libc/src/heap/init.rs");
 

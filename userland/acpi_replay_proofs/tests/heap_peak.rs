@@ -13,7 +13,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use acpi_replay_proofs::aml::NoHardware;
-use acpi_replay_proofs::heap_charge::{charged, figures_hold, CAP, FLOOR, KEPT};
+use acpi_replay_proofs::heap_charge::{charged, figures_hold, CAP, GROWN, KEPT};
 use nonos_aml::arena::Limits;
 use nonos_aml::exec::{ExecLimits, Machine};
 use nonos_aml::load::Aml;
@@ -69,9 +69,9 @@ fn scan(blocks: &[Vec<u8>]) -> Aml {
 }
 
 #[test]
-fn the_scan_of_every_committed_machine_fits_in_the_heap_as_it_starts() {
+fn the_scan_of_every_committed_machine_fits_in_half_the_heap_cap() {
     assert!(figures_hold(), "the heap's figures are its own");
-    assert_eq!(2 * FLOOR, CAP, "the heap starts at half its cap");
+    assert_eq!(2 * GROWN, CAP, "three doublings reach half its cap");
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let machines = acpi_replay_proofs::corpus::read(&dir.join("corpus")).unwrap();
     let mut largest = 0;
@@ -87,7 +87,7 @@ fn the_scan_of_every_committed_machine_fits_in_the_heap_as_it_starts() {
         let held = LIVE.load(Ordering::Relaxed) - base;
         drop(ns);
         assert!(held <= peak && aml <= peak, "{}: the scan holds its tables", m.hwid);
-        assert!(peak + KEPT <= FLOOR, "{}: {peak} bytes at the peak with {aml} of AML", m.hwid);
+        assert!(peak + KEPT <= GROWN, "{}: {peak} bytes at the peak with {aml} of AML", m.hwid);
         println!("{}\t{aml} bytes of AML\t{peak} at the peak\t{held} held after", m.hwid);
         largest = largest.max(aml);
     }

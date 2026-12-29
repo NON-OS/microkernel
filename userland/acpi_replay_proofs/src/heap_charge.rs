@@ -10,7 +10,10 @@ use core::alloc::Layout;
 pub mod size_class;
 
 /// What the heap maps when it starts (growth.rs `FLOOR`).
-pub const FLOOR: usize = 8 << 20;
+pub const FLOOR: usize = 1 << 20;
+/// What the heap has mapped once it doubled three times from FLOOR: the
+/// start it had before, half its cap.
+pub const GROWN: usize = 8 * FLOOR;
 /// The cap of a capsule that asks for no more, as capsule_acpi does (init.rs).
 pub const CAP: usize = 16 << 20;
 /// The most the size classes keep freed, all of them full.
@@ -21,7 +24,7 @@ const INIT: &str = include_str!("../../libc/src/heap/init.rs");
 
 /// Whether FLOOR and CAP are still the heap's own.
 pub fn figures_hold() -> bool {
-    GROWTH.contains("pub const FLOOR: usize = 8 << 20;")
+    GROWTH.contains("pub const FLOOR: usize = 1 << 20;")
         && INIT.contains("pub const INITIAL_HEAP_SIZE: usize = 16 * 1024 * 1024;")
 }
 
