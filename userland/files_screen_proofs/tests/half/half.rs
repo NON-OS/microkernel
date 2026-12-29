@@ -17,8 +17,12 @@
 //! Files on the right half of the screen, as it opens beside the Terminal:
 //! the content area a half gives the window on a 1366x768, a 1080p and a
 //! 2160p screen, with no dock band, at every screen the whole window's
-//! goldens draw. On each the info panel gives its strip to the listing.
+//! goldens draw. On each the info panel gives its strip to the listing, and
+//! the control strip, every control in it, stands clear of the back and
+//! forward buttons.
 
+use files_screen_proofs::fm::header_layout::tool_slots;
+use files_screen_proofs::fm::header_nav::nav_right;
 use files_screen_proofs::fm::layout::info_shown;
 use files_screen_proofs::fm::layout_measure::measure;
 use files_screen_proofs::fm::paint::paint;
@@ -70,8 +74,13 @@ fn shot((dw, dh): (u32, u32), state: fn() -> State) -> Shot {
 fn files_on_a_half_matches_its_goldens() {
     for screen in SCREENS {
         let (dw, dh) = screen;
-        let (w, _) = half_content(dw, dh);
+        let (w, h) = half_content(dw, dh);
         assert!(!info_shown(w), "{dw}x{dh}: the info panel in a half {w} wide");
+        let mut s = states::documents_list();
+        (s.win_w, s.win_h) = (w, h);
+        let slots = tool_slots(&s);
+        assert_eq!(slots.len(), 6, "{dw}x{dh}: a control left out");
+        assert!(slots[0].x > nav_right(), "{dw}x{dh}: the strip over the back button");
         for (name, state) in STATES {
             check(name, &shot(screen, state));
         }

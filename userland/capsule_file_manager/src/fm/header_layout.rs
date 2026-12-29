@@ -21,6 +21,7 @@ use alloc::{string::String, vec::Vec};
 use nonos_toolkit::icons::IconId;
 use nonos_toolkit::widgets::Button;
 
+use super::header_nav::nav_right;
 use super::header_slots::UNDO_LABEL;
 use super::header_slots::{strip, HeadHit, Slot, FIELD_MIN_W, GLYPH_S, NEW_LABEL, SEARCH_W};
 use super::layout::{metrics, px};
@@ -67,20 +68,33 @@ pub fn search_is_field(state: &State) -> bool {
 /// The control strip, laid out right-to-left from the window edge and returned
 /// left-to-right. `paint_toolbar` draws these and `head_hit` tests them, so a
 /// control is only ever clickable where it was actually drawn. The two view
-/// halves take no gap between them: they are one segmented control.
+/// halves take no gap between them: they are one segmented control. In a
+/// window too narrow for the whole strip beside the back and forward buttons,
+/// as half a screen is, New and the sort control show their glyphs alone;
+/// where even that has no room, the strip gives way from its left end.
 pub fn tool_slots(state: &State) -> Vec<Slot> {
     let mut out = Vec::new();
     let mut x = state.win_w.saturating_sub(metrics().pad_x);
     let (sort, s) = (sort_text(state), strip());
-    for (w, hit, gap) in [
+    let whole = [
         (icon_pill_w(IconId::Plus, NEW_LABEL), HeadHit::New, s.gap),
         (icon_pill_w(IconId::Sliders, &sort), HeadHit::Sort, s.gap),
         (s.icon_btn, HeadHit::ViewList, 0),
         (s.icon_btn, HeadHit::ViewGrid, s.gap),
         (search_w(state), HeadHit::Search, s.gap),
         (button_w(UNDO_LABEL), HeadHit::Undo, s.gap),
-    ] {
-        x = x.saturating_sub(w);
+    ];
+    let need: u32 = whole.iter().map(|(w, _, gap)| w + gap).sum();
+    let compact = x < nav_right() + s.gap + need;
+    for (w, hit, gap) in whole {
+        let w = match hit {
+            HeadHit::New | HeadHit::Sort if compact => s.icon_btn,
+            _ => w,
+        };
+        if x < nav_right() + s.gap + w {
+            break;
+        }
+        x -= w;
         out.push(Slot { x, w, hit });
         x = x.saturating_sub(gap);
     }
