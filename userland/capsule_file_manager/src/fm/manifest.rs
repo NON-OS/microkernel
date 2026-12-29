@@ -22,6 +22,11 @@ use nonos_app_skeleton::{AppManifest, WindowKind};
 pub const WIDTH: u32 = 1200;
 pub const HEIGHT: u32 = 560;
 
+/// The least content size Files lays out at: the sidebar and a listing with
+/// its names and the date beside them, the info panel given way, under a
+/// half of a 1366 by 768 screen, so it opens on a half beside the Terminal.
+pub const LEAST: (u32, u32) = (600, 440);
+
 const INPUT_KEY_DOWN_BIT: u32 = 1 << 0;
 const INPUT_BUTTON_DOWN_BIT: u32 = 1 << 5;
 const INPUT_POINTER_ABS_BIT: u32 = 1 << 3;

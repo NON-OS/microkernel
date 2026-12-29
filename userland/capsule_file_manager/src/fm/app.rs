@@ -59,6 +59,10 @@ impl App for FileManager {
         manifest()
     }
 
+    fn min_size(&self) -> Option<(u32, u32)> {
+        Some(super::manifest::LEAST)
+    }
+
     /// The pointer is fed before the event acts and named again after, since a
     /// click or the wheel can change what lies under it. A change of hover or
     /// press repaints an event that would otherwise not.
