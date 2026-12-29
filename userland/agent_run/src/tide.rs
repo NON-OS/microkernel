@@ -75,6 +75,32 @@ const CALL_MS: u32 = 10_000;
 const POLL_MS: u32 = 1_000;
 const POLL_TOKENS: u32 = 256;
 
+/// An ask submitted and not yet answered.
+struct Pending {
+    session: u64,
+    max_new: u32,
+    start: u64,
+    ids: Vec<u32>,
+    /// The bytes of the answer already handed on.
+    shown: usize,
+}
+
+/// The answers of `ask_together`, in the order asked, how many sessions
+/// were open together at most, and the refusal that held the rest back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Together {
+    pub answers: Vec<Answer>,
+    pub held: usize,
+    pub refused: Option<&'static str>,
+}
+
+/// Whether a refused session is one to wait for: engine.tide is busy or
+/// has no room for another session now.
+fn waits(why: &str) -> bool {
+    why == crate::tide_wire::errno_line(Op::OpenSession, tide_abi::errno::EBUSY)
+        || why == crate::tide_wire::errno_line(Op::OpenSession, tide_abi::errno::ENOMEM)
+}
+
 pub struct Tide<W, T, C> {
     pub wire: W,
     pub tokens: T,
@@ -111,10 +137,14 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
     }
 
     fn session(&mut self, model: u32, buf: &mut [u8]) -> Result<u64, &'static str> {
+        self.session_at(model, Priority::Interactive, buf)
+    }
+
+    fn session_at(&mut self, model: u32, priority: Priority, buf: &mut [u8]) -> Result<u64, &'static str> {
         let open = OpenSession {
             model,
             draft: 0,
-            priority: Priority::Interactive,
+            priority,
             mode: Mode::Deterministic,
             seed: 1,
             kv_bits: KvBits::Q8,
@@ -129,8 +159,6 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
         Ok(id)
     }
 
-    /// Tokens until the model stops, the answer runs out of room, or the
-    /// budget is spent.
     /// The prompt as one user turn of the chat of the model, and the tokens
     /// that end its turn.
     fn prompt(&mut self, model: u32, text: &str, buf: &mut [u8]) -> Result<(Vec<u32>, Vec<u32>), &'static str> {
@@ -167,16 +195,15 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
         Ok(bytes)
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn answer(
+    /// Submits `prompt` on `session`; the answer is read with `poll_once`.
+    fn submit(
         &mut self,
         model: u32,
         session: u64,
         prompt: &str,
         max_new: u32,
         buf: &mut [u8],
-        piece: &mut dyn FnMut(&str),
-    ) -> Result<(Vec<u32>, Vec<u8>), &'static str> {
+    ) -> Result<Pending, &'static str> {
         let (input, stop) = self.prompt(model, prompt, buf)?;
         let submit = Submit {
             session,
@@ -197,58 +224,151 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             |_: Handle, _| Ok(()),
         )?;
         let start = self.clock.now_ms();
-        let mut out = Vec::new();
-        // The bytes of the answer already handed to `piece`: only whole
-        // characters go, so a character split between polls waits.
-        let mut shown = 0;
+        Ok(Pending { session, max_new, start, ids: Vec::new(), shown: 0 })
+    }
+
+    /// One poll of `p`: the answer once the model stopped, None while it
+    /// runs. Each whole character new since the last poll goes to `piece`;
+    /// a character split between polls waits for the next.
+    fn poll_once(
+        &mut self,
+        model: u32,
+        p: &mut Pending,
+        wait_ms: u32,
+        buf: &mut [u8],
+        piece: &mut dyn FnMut(&str),
+    ) -> Result<Option<(Vec<u32>, Vec<u8>)>, &'static str> {
+        if self.clock.now_ms().saturating_sub(p.start) > self.budget_ms {
+            return Err("engine.tide did not finish the answer in the time given");
+        }
+        let poll = Poll { session: p.session, max_tokens: POLL_TOKENS, timeout_ms: wait_ms };
+        let mut state = EndState::Running;
+        let before = p.ids.len();
+        let out = &mut p.ids;
+        call(&mut self.wire, Op::Poll, &poll, &[], wait_ms + CALL_MS, buf, |t: TokensReply, r| {
+            state = t.state;
+            out.extend(
+                r.tokens(t.n_tokens)
+                    .map_err(|_| "engine.tide sent a reply this agent cannot read")?
+                    .iter(),
+            );
+            Ok(())
+        })?;
+        if p.ids.len() > p.max_new as usize + POLL_TOKENS as usize {
+            return Err("engine.tide sent more tokens than were asked for");
+        }
+        if state == EndState::Running && p.ids.len() == before {
+            return Ok(None);
+        }
+        let bytes = self.text(model, &p.ids, buf)?;
+        let whole = match core::str::from_utf8(&bytes) {
+            Ok(_) => bytes.len(),
+            Err(e) => e.valid_up_to(),
+        };
+        if whole > p.shown {
+            if let Ok(text) = core::str::from_utf8(&bytes[p.shown..whole]) {
+                piece(text);
+            }
+            p.shown = whole;
+        }
+        match state {
+            EndState::Running => Ok(None),
+            EndState::Stop => Ok(Some((core::mem::take(&mut p.ids), bytes))),
+            EndState::Length => Err("the answer ran past the length allowed"),
+            EndState::Cancelled => Err("engine.tide stopped the answer half way"),
+            EndState::Context => Err("the ask did not fit the context of the coder model"),
+        }
+    }
+
+    /// Tokens until the model stops, the answer runs out of room, or the
+    /// budget is spent.
+    fn answer(
+        &mut self,
+        model: u32,
+        session: u64,
+        prompt: &str,
+        max_new: u32,
+        buf: &mut [u8],
+        piece: &mut dyn FnMut(&str),
+    ) -> Result<(Vec<u32>, Vec<u8>), &'static str> {
+        let mut p = self.submit(model, session, prompt, max_new, buf)?;
         loop {
-            if self.clock.now_ms().saturating_sub(start) > self.budget_ms {
-                return Err("engine.tide did not finish the answer in the time given");
-            }
-            let poll = Poll { session, max_tokens: POLL_TOKENS, timeout_ms: POLL_MS };
-            let mut state = EndState::Running;
-            call(
-                &mut self.wire,
-                Op::Poll,
-                &poll,
-                &[],
-                POLL_MS + CALL_MS,
-                buf,
-                |t: TokensReply, r| {
-                    state = t.state;
-                    out.extend(
-                        r.tokens(t.n_tokens)
-                            .map_err(|_| "engine.tide sent a reply this agent cannot read")?
-                            .iter(),
-                    );
-                    Ok(())
-                },
-            )?;
-            if out.len() > max_new as usize + POLL_TOKENS as usize {
-                return Err("engine.tide sent more tokens than were asked for");
-            }
-            let bytes = self.text(model, &out, buf)?;
-            let whole = match core::str::from_utf8(&bytes) {
-                Ok(_) => bytes.len(),
-                Err(e) => e.valid_up_to(),
-            };
-            if whole > shown {
-                if let Ok(text) = core::str::from_utf8(&bytes[shown..whole]) {
-                    piece(text);
-                }
-                shown = whole;
-            }
-            match state {
-                EndState::Running => continue,
-                EndState::Stop => {
-                    let bytes = self.text(model, &out, buf)?;
-                    return Ok((out, bytes));
-                }
-                EndState::Length => return Err("the answer ran past the length allowed"),
-                EndState::Cancelled => return Err("engine.tide stopped the answer half way"),
-                EndState::Context => return Err("the ask did not fit the coder model's context"),
+            if let Some(done) = self.poll_once(model, &mut p, POLL_MS, buf, piece)? {
+                return Ok(done);
             }
         }
+    }
+
+    /// The answers to `asks`, each a prompt and its most new tokens, from
+    /// sessions open at the same time so the model writes them in the same
+    /// waves. Each piece goes to `piece` with the place of its ask. When
+    /// engine.tide refuses a session for room or work, the asks left wait
+    /// for a place and are answered as those open finish: `held` says how
+    /// many were open together at most.
+    pub fn ask_together(
+        &mut self,
+        asks: &[(&str, u32)],
+        piece: &mut dyn FnMut(usize, &str),
+    ) -> Together {
+        let mut answers: Vec<Option<Answer>> = asks.iter().map(|_| None).collect();
+        let mut buf = alloc::vec![0u8; REPLY_BYTES];
+        let model = match self.model(&mut buf) {
+            Ok(m) => m,
+            Err(why) => {
+                let answers = asks.iter().map(|_| Err(why)).collect();
+                return Together { answers, held: 0, refused: None };
+            }
+        };
+        let mut open: Vec<(usize, Pending)> = Vec::new();
+        let (mut next, mut held, mut refused) = (0usize, 0usize, None);
+        loop {
+            // Open as many as engine.tide takes; a refusal for room or work
+            // waits for an open one to finish, any other ends that ask.
+            while next < asks.len() && (refused.is_none() || open.is_empty()) {
+                let priority = if asks.len() > 1 { Priority::Wave } else { Priority::Interactive };
+                let started = self.session_at(model, priority, &mut buf).and_then(|s| {
+                    let (prompt, max_new) = asks[next];
+                    self.submit(model, s, prompt, max_new, &mut buf).inspect_err(|_| self.close(s, &mut buf))
+                });
+                match started {
+                    Ok(p) => {
+                        open.push((next, p));
+                        held = held.max(open.len());
+                        next += 1;
+                    }
+                    Err(why) if waits(why) && !open.is_empty() => {
+                        refused = Some(why);
+                        break;
+                    }
+                    Err(why) => {
+                        answers[next] = Some(Err(why));
+                        next += 1;
+                    }
+                }
+            }
+            if open.is_empty() {
+                break;
+            }
+            let wait = if open.len() > 1 { 0 } else { POLL_MS };
+            let mut i = 0;
+            while i < open.len() {
+                let at = open[i].0;
+                let got = self.poll_once(model, &mut open[i].1, wait, &mut buf, &mut |t| piece(at, t));
+                match got {
+                    Ok(None) => i += 1,
+                    done => {
+                        let (_, p) = open.remove(i);
+                        self.close(p.session, &mut buf);
+                        answers[at] = Some(done.and_then(|d| {
+                            let d = d.ok_or("engine.tide stopped the answer half way")?;
+                            String::from_utf8(d.1).map_err(|_| "the answer of the coder model was not text")
+                        }));
+                    }
+                }
+            }
+        }
+        let answers = answers.into_iter().map(|a| a.unwrap_or(Err("the ask was never sent"))).collect();
+        Together { answers, held, refused }
     }
 
     /// Ends a session, whatever its state; a failure here changes nothing.

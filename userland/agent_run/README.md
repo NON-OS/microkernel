@@ -55,3 +55,10 @@ line the run keeps: the model is missing, the engine is busy or out of
 memory, it stopped half way, the answer ran past its length, a reply cannot
 be read, or the answer is not text. A deadline bounds the whole ask, and the
 session is closed whatever happened.
+
+`Tide::ask_together` answers several asks from sessions open at the same
+time, so the model writes them in the same waves: each piece goes on with the
+place of its ask, and when engine.tide has no room or is busy, the asks left
+are answered as those open finish, with how many were open together and the
+refusal that held the rest back. `tests/together.rs` holds it against a
+stand-in engine that holds a set number of sessions.

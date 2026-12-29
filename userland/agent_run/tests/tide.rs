@@ -208,7 +208,7 @@ fn each_failure_ends_the_ask_with_its_line() {
         ),
         (
             vec![(Op::Poll, Say::Tokens(EndState::Context, vec![]))],
-            "the ask did not fit the coder model's context",
+            "the ask did not fit the context of the coder model",
         ),
         (vec![(Op::Submit, Say::Garbage)], "engine.tide sent a reply this agent cannot read"),
         (vec![(Op::Poll, Say::WrongOp)], "engine.tide answered another request"),
