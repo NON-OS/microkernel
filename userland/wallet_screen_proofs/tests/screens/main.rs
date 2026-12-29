@@ -28,6 +28,7 @@ mod deflate;
 mod faults;
 mod finish_states;
 mod golden;
+mod half;
 mod hold_all;
 mod hold_older;
 mod hold_rules;

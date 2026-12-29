@@ -85,4 +85,5 @@ fn the_wallet_screens_match_their_goldens_at_each_scale() {
         }
     }
     crate::sides::check_all();
+    crate::half::check_halves();
 }
