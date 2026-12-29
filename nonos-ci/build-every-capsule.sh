@@ -11,12 +11,14 @@
 #                     the excused capsules among them, so the four shards of
 #                     the lane recheck each excuse once between them
 #
-# The shares: the capsules of the build, and apart from them the excused
-# ones of the recheck, are dealt out longest first, each to the shard with
-# the least time so far, by the seconds nonos-ci/arch-reach/seconds.txt
+# The shares: the capsules of the build and the excused ones of the recheck
+# are dealt out together, longest first, each to the shard with the least
+# time so far over both steps, by the seconds nonos-ci/arch-reach/seconds.txt
 # lists (DEFAULT_SECONDS for one it does not), so no shard draws the heavy
-# ones together. Each capsule built or rechecked says how many seconds it
-# took, the figures that file holds.
+# ones together and no shard draws the longest build share and the longest
+# recheck at once: the two steps run in the same job, within its time. Each
+# capsule built or rechecked says how many seconds it took, the figures that
+# file holds.
 #
 # A recheck of a capsule whose program make builds by the same commands for
 # every target (a target/upstream-* prebuilt made for x86_64 alone) takes
@@ -54,18 +56,19 @@ k="${shard%/*}" n="${shard#*/}"
 export NONOS_IN_FLAKE="${NONOS_IN_FLAKE:-1}"
 DEFAULT_SECONDS=20
 
-# This shard's share of the capsule directories on stdin, in list order, for
-# a step (build or recheck): longest first by seconds.txt, equal times in list
-# order, each to the shard with the least time so far, the lowest on a tie.
+# The capsule directories this shard takes for `step` (build or
+# recheck), from the lines "STEP DIR" of both steps on stdin: longest first
+# by seconds.txt, equal times in list order, each to the shard with the
+# least time so far over both steps, the lowest on a tie.
 share() {
     awk -v t="${target}" -v step="$1" -v k="${k}" -v n="${n}" -v def="${DEFAULT_SECONDS}" -v f="${seconds}" '
         BEGIN {
             while ((getline line < f) > 0) {
                 c = split(line, a, " ")
-                if (line !~ /^#/ && c == 4 && a[2] == t && a[3] == step) secs[a[1]] = a[4]
+                if (line !~ /^#/ && c == 4 && a[2] == t) secs[a[3] " " a[1]] = a[4]
             }
         }
-        NF { m++; dir[m] = $1; w[m] = ($1 in secs) ? secs[$1] : def; at[m] = m }
+        NF { m++; kind[m] = $1; dir[m] = $2; w[m] = ($1 " " $2 in secs) ? secs[$1 " " $2] : def; at[m] = m }
         END {
             for (i = 2; i <= m; i++)
                 for (j = i; j > 1 && w[at[j - 1]] < w[at[j]]; j--) { x = at[j]; at[j] = at[j - 1]; at[j - 1] = x }
@@ -74,7 +77,7 @@ share() {
                 best = 1
                 for (s = 2; s <= n; s++) if (load[s] < load[best]) best = s
                 load[best] += w[at[i]]
-                if (best == k) print dir[at[i]]
+                if (best == k && kind[at[i]] == step) print dir[at[i]]
             }
         }'
 }
@@ -113,11 +116,14 @@ excused="$(awk -v t="${target}" '/^[^#[:space:]]/ && index("," $2 ",", "," t ","
 known="$(bash nonos-ci/list-capsules.sh "${target}")"
 [ -n "${known}" ] || { echo "build-every-capsule: make builds nothing for ${target}" >&2; exit 1; }
 
-# A recheck shares out the excused capsules alone; a build, all the others.
+# A recheck takes the excused capsules; a build, all the others: dealt as
+# one list.
 dirs="$(awk '{print $2}' <<< "${known}")"
 all_excused="$(grep -xF "${excused:-/}" <<< "${dirs}" || true)"
-mine_recheck="$(share recheck <<< "${all_excused}")"
-mine_build="$( (grep -vxF "${excused:-/}" <<< "${dirs}" || true) | share build)"
+to_build="$(grep -vxF "${excused:-/}" <<< "${dirs}" || true)"
+dealt="$(sed -n 's/^./recheck &/p' <<< "${all_excused}"; sed -n 's/^./build &/p' <<< "${to_build}")"
+mine_recheck="$(share recheck <<< "${dealt}")"
+mine_build="$(share build <<< "${dealt}")"
 built=0 rechecked=0 bad=() stale=() e=0
 while read -r _ dir bin; do
     if grep -qxF "${dir}" <<< "${all_excused}"; then

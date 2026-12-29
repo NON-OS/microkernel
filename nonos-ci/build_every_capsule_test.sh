@@ -146,6 +146,19 @@ for k in 1 2 3 4; do
     timed_r+="${r}"$'\n'
 done
 rm nonos-ci/arch-reach/seconds.txt
+# The build and the recheck run in the same job, so they are dealt as one
+# list: the heaviest build and the heaviest recheck are never one shard.
+printf '%s\n' "userland/capsule_c18 riscv64-nonos-user build 3000" \
+    "userland/capsule_e1 riscv64-nonos-user recheck 3000" > nonos-ci/arch-reach/seconds.txt
+for k in 1 2 3 4; do
+    b="$(PATH="${tmp}/bin:${PATH}" bash nonos-ci/build-every-capsule.sh riscv64-nonos-user "${k}/4" 2>&1 \
+        | sed -n 's/^built: \(userland\/[a-z0-9_]*\) .*/\1/p')"
+    r="$(PATH="${tmp}/bin:${PATH}" bash nonos-ci/build-every-capsule.sh riscv64-nonos-user "${k}/4" --recheck 2>&1 \
+        | sed -n 's/^recheck: \(userland\/[a-z0-9_]*\) .*/\1/p')" || true
+    ! { grep -qx 'userland/capsule_c18' <<< "${b}" && grep -qx 'userland/capsule_e1' <<< "${r}"; } \
+        || fail "shard ${k}: the heaviest build and the heaviest recheck in one job"
+done
+rm nonos-ci/arch-reach/seconds.txt
 want_e="$(printf 'userland/capsule_e%s\n' 1 2 3 4 5 6 7)"
 [ "$(grep . <<< "${timed_r}" | sort)" = "${want_e}" ] || fail "timed recheck, not each excuse once: ${timed_r}"
 want_c="$(printf 'userland/capsule_c%s\n' $(seq 1 18) | sort)"
