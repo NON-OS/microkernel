@@ -57,13 +57,13 @@ pub fn pinned(ui: &ShieldUi) -> Pinned {
             true => format!("{}, all of it fee", with(&r.max_network_fee, eth)),
             false => cost(ui.asset, &r.amount, &r.max_network_fee, eth),
         };
-        return Pinned { amount: with(&r.amount, coin), to: String::from(to), most };
+        return Pinned { amount: with(&r.amount, coin), to: String::from(to), most, dear: None };
     }
     let fee = ui.quote.as_ref().map_or("", |q| &q.total_fee);
     let amount = amount(ui);
     let most = cost(ui.asset, &amount, fee, coin);
     let to = if ui.from == SHIELD_SEND { paid(&ui.to) } else { to_text(ui) };
-    Pinned { amount: with(&amount, coin), to, most }
+    Pinned { amount: with(&amount, coin), to, most, dear: None }
 }
 
 fn paid(to: &str) -> String {

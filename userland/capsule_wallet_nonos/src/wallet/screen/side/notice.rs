@@ -22,7 +22,7 @@ use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::look::ink::{AMBER, SOFT};
 use crate::wallet::look::kind::Kind;
-use crate::wallet::look::pen::{line, px, text, wrapped};
+use crate::wallet::look::pen::{line, px, text, wrapped, wrapped_h};
 use crate::wallet::look::shapes::fill;
 
 /// The notice from `y`, `w` wide; the y under it.
@@ -33,14 +33,11 @@ pub fn notice(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, head: &str, body: &s
     let used =
         line(Kind::Label) + wrapped(fb, inner, y + line(Kind::Label), iw, Kind::Body, body, SOFT);
     fill(fb, Rect::new(x, y, px(5), used), AMBER);
+    crate::wallet::look::scroll::notice(Rect::new(x, y, w, used), fb.height);
     y + used
 }
 
-/// The amber words of a fee above a tenth of the amount it moves, in wei;
-/// the y under them, or `y` when the fee is no more than that.
-pub fn dear(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, fee: u128, amount: u128) -> u32 {
-    match crate::wallet::send::dear::dear(fee, amount) {
-        Some(words) => notice(fb, x, y, w, "High network fee", &words) + px(20),
-        None => y,
-    }
+/// How tall the notice of `body` is, `w` wide.
+pub fn notice_h(w: u32, body: &str) -> u32 {
+    line(Kind::Label) + wrapped_h(w.saturating_sub(px(24)), Kind::Body, body)
 }

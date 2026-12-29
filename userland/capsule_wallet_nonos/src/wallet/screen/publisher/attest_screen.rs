@@ -57,6 +57,7 @@ fn draw(state: &State, review: Result<AttestReview, &'static str>, fb: &mut Pain
         amount: String::from("nothing is sent"),
         to: bond(&r.rows).unwrap_or_default(),
         most: String::from("no fee; the bond, if a different one is signed too"),
+        dear: None,
     });
     let call = Call {
         title: "Review the attest",

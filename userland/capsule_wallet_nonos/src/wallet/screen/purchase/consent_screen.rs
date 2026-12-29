@@ -67,7 +67,7 @@ pub fn show(
         title: "Purchase",
         lead: &[&l.lead, &l.escrow, &l.detail],
         stop: None,
-        pinned: Some(Pinned { amount, to, most: most(p) }),
+        pinned: Some(Pinned { amount, to, most: most(p), dear: None }),
         rows,
         sign: act,
         back: ("Close", Press::Footer(0), close),

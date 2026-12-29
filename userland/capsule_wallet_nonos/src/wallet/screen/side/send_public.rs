@@ -23,7 +23,7 @@ use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::actions::actions;
+use super::actions::actions_noted;
 use super::fee_line::fee_line;
 use super::field::{amount, field, AmountBox, Field};
 use super::frame::begin;
@@ -90,7 +90,8 @@ pub fn send_public(state: &State, fb: &mut PaintBuffer) {
         ASSET_ETH => (PLAIN_GAS, state.send.amount.scaled(18)),
         _ => (TOKEN_GAS, 0),
     };
-    y = fee_line(state, fb, (c.x, y, c.w), gas, eth) + px(24);
+    let (after, note) = fee_line(state, fb, (c.x, y, c.w), gas, eth);
+    y = after + px(24);
     y = super::stops::stops(state, fb, c.x, y, c.w);
     let _ = y;
     let working = crate::wallet::act::working(state);
@@ -105,5 +106,7 @@ pub fn send_public(state: &State, fb: &mut PaintBuffer) {
         (working.unwrap_or("Review payment"), review, Press::Footer(0)),
         ("Use all", all, Press::Footer(1)),
     ];
-    actions(fb, c, &buttons, &[("Tab", "Next field"), ("Enter", "Review"), ("Esc", "Back")]);
+    let keys = [("Tab", "Next field"), ("Enter", "Review"), ("Esc", "Back")];
+    let note = note.as_ref().map(|(head, words)| (head.as_str(), words.as_str()));
+    actions_noted(fb, c, note, &buttons, &keys);
 }

@@ -25,7 +25,7 @@ use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::actions::actions;
+use super::actions::actions_noted;
 use super::cells::{figure, pool};
 use super::fee_line::fee_line;
 use super::field::{amount, field, AmountBox, Field};
@@ -95,10 +95,11 @@ pub fn send_private(state: &State, fb: &mut PaintBuffer) {
     y = amount(fb, c.x, y, c.w, &a, Press::Field(FIELD_AMOUNT)) + px(10);
     let coin = COINS.get(usize::from(ui.asset)).copied().unwrap_or("ETH");
     y += wrapped(fb, c.x, y, c.w, Kind::Hint, &up_to(state, coin), DIM);
+    let mut note = None;
     if idle {
         let gas = if ui.screen == SHIELD_DEPOSIT { POOL_PAY_GAS } else { POOL_SPEND_GAS };
         let eth = if ui.asset == ASSET_ETH { base_units(&ui.amount, 18).unwrap_or(0) } else { 0 };
-        y = fee_line(state, fb, (c.x, y, c.w), gas, eth);
+        (y, note) = fee_line(state, fb, (c.x, y, c.w), gas, eth);
     }
     y += px(24);
     y = super::stops::stops(state, fb, c.x, y, c.w);
@@ -113,5 +114,6 @@ pub fn send_private(state: &State, fb: &mut PaintBuffer) {
         false => (w.press, Style::Off),
     };
     let keys = [("Tab", "Next field"), ("Enter", w.key), ("Esc", "Back")];
-    actions(fb, c, &[(label, style, Press::Footer(0))], &keys);
+    let note = note.as_ref().map(|(head, words)| (head.as_str(), words.as_str()));
+    actions_noted(fb, c, note, &[(label, style, Press::Footer(0))], &keys);
 }
