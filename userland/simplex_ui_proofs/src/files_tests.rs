@@ -28,7 +28,8 @@ use crate::model::files::{file_line, NOT_A_NAME, NO_OFFER};
 use crate::model::focus::Focus;
 use crate::model::state::Model;
 use crate::proto::cmd::Cmd;
-use crate::proto::file::{FileState, PREVIEW_MAX};
+use crate::proto::file::FileState;
+use crate::proto::picture::{Picture, PREVIEW_MAX, TOO_LARGE, UNREADABLE};
 
 fn with_file(id: i64, name: &str, status: &str) -> String {
     item(id, "").replace(
@@ -141,21 +142,23 @@ fn picture(uri: &str) -> String {
 }
 
 #[test]
-fn a_preview_is_kept_only_small_and_of_a_known_kind() {
+fn a_picture_item_carries_its_decoded_preview_or_why_not() {
+    let png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAHElEQVR4nE3GoQEAAAgDIOb/P8+oJEIrQOrMuwVgQwMDjJ13DQAAAABJRU5ErkJggg==";
     let mut m = opened(1, 3);
-    let small = "data:image/png;base64,iVBORw0KGgo=";
-    page(&mut m, &[picture(small)]);
-    assert_eq!(open(&m).items.iter().find(|i| i.id == 20).unwrap().preview.as_deref(), Some(small));
+    page(&mut m, &[picture(png)]);
+    let shown = open(&m).items.iter().find(|i| i.id == 20).unwrap().preview.clone();
+    assert!(matches!(shown, Some(Picture::Shown { w: 4, h: 3, .. })), "{shown:?}");
     let big = format!("data:image/jpg;base64,{}", "A".repeat(PREVIEW_MAX));
-    for refused in [
-        big.as_str(),
-        "data:image/svg+xml;base64,PHN2Zz4=",
-        "data:image/png;base64,ab\\u0000c",
-        "https://x/y.png",
+    for (uri, why) in [
+        (big.as_str(), TOO_LARGE),
+        ("data:image/svg+xml;base64,PHN2Zz4=", UNREADABLE),
+        ("https://x/y.png", UNREADABLE),
     ] {
         let mut m = opened(1, 3);
-        page(&mut m, &[picture(refused)]);
+        page(&mut m, &[picture(uri)]);
         let it = open(&m).items.iter().find(|i| i.id == 20).cloned().unwrap();
-        assert_eq!(it.preview, None, "{}", &refused[..refused.len().min(40)]);
+        assert_eq!(it.preview, Some(Picture::Refused(why)), "{}", &uri[..uri.len().min(40)]);
     }
+    let plain = open(&m).items.iter().find(|i| i.id == 3).unwrap().preview.clone();
+    assert_eq!(plain, None, "a text message has no picture");
 }

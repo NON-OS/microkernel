@@ -73,6 +73,8 @@ mod notify_tests;
 #[cfg(test)]
 mod panel_tests;
 #[cfg(test)]
+mod picture_tests;
+#[cfg(test)]
 mod proto_tests;
 #[cfg(test)]
 mod resp_tests;

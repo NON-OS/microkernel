@@ -30,6 +30,7 @@ pub mod group;
 pub mod item;
 pub mod json;
 pub mod link;
+pub mod picture;
 pub mod resp;
 pub mod resp_read;
 pub mod status;
