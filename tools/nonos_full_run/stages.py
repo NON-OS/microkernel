@@ -133,7 +133,12 @@ def boot_of(name, cores, all_items=None):
     # A full image carries its toolchains in NONOS-TOOLS, which only a stick
     # boots (nonos_qemu/x86.py), so the image is booted as a stick.
     live = ("--stick", *net)
-    off = ("--installed", *net, "--lane", "hold-at-off")
+    # The written disk is booted alone on virtio-blk (the target=virtio-blk
+    # lane), as tools/nonos_records/boot.py boots it: these stages are about
+    # the installed system, not NVMe, and the emulated NVMe of QEMU stalls
+    # its firmware start on a slow host. The install stage still writes to
+    # the NVMe disk --install-target gives.
+    off = ("--installed", "--lane", "target=virtio-blk", *net, "--lane", "hold-at-off")
     if name == "boot":
         return Boot(live, (made_of("boot.steps"),), "boot/state", True,
                     never=("[INIT] capsule spawn incomplete",))

@@ -277,6 +277,12 @@ class Limits(unittest.TestCase):
             self.assertIn("--installed", st.boot_of(name, 8).machine, name)
             self.assertTrue(st.boot_of(name, 8).held, name)
 
+    def test_the_installed_disk_boots_on_virtio_blk(self):
+        for name in ("installed", "again"):
+            m = st.boot_of(name, 8).machine
+            self.assertEqual(m[m.index("--lane") + 1], "target=virtio-blk", name)
+        self.assertNotIn("target=virtio-blk", st.boot_of("install", 8).machine)
+
 
 class Walks(unittest.TestCase):
     """The keys of the install boot and of the installed disk are those the
