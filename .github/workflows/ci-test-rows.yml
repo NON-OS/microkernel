@@ -274,6 +274,7 @@ jobs:
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/walk.json
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/serial.log
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/qemu.log
+            target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/stuck.txt
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/evidence.jsonl
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/**/prelude.json
             target/rows/${{ matrix.set }}-share-${{ matrix.share }}/failed/
@@ -351,6 +352,7 @@ jobs:
             target/rows/pairs-${{ matrix.pair }}/results.jsonl
             target/rows/pairs-${{ matrix.pair }}/results.md
             target/rows/pairs-${{ matrix.pair }}/**/*.log
+            target/rows/pairs-${{ matrix.pair }}/**/stuck.txt
             target/rows/pairs-${{ matrix.pair }}/**/*.png
           retention-days: 14
           if-no-files-found: warn
@@ -429,6 +431,7 @@ jobs:
             target/rows/wallet-fork/results.txt
             target/rows/wallet-fork/results.md
             target/rows/wallet-fork/**/*.log
+            target/rows/wallet-fork/**/stuck.txt
             target/rows/wallet-fork/**/*.png
           retention-days: 14
           if-no-files-found: warn
