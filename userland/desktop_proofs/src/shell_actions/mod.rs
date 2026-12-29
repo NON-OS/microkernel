@@ -93,5 +93,8 @@ pub mod store_state {
 // when the tick itself is due on the uptime clock.
 #[path = "../../../capsule_desktop_shell/src/state/quiet_gap.rs"]
 pub mod quiet_gap;
+// When the shell says again that its setup is stuck.
+#[path = "../../../capsule_desktop_shell/src/state/setup_said.rs"]
+pub mod setup_said;
 #[path = "../../../capsule_desktop_shell/src/server/runner/tick.rs"]
 pub mod shell_tick;

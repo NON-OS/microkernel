@@ -16,6 +16,8 @@
 
 use nonos_libc::{mk_idle_ms, slice::debug_held::debug_line_if_held};
 
+use crate::state::setup_said::said_again;
+
 /// Sleep between attempts instead of spinning through them.
 const RETRY_MS: u64 = 250;
 
@@ -27,18 +29,16 @@ pub fn wait_for_setup() -> crate::state::Context {
             Ok(ctx) => return ctx,
             Err(step) => {
                 // A silent retry here reads as an empty desktop from outside.
-                // Say what failed, once per change and then every 64 rounds.
-                if step != last || rounds.is_multiple_of(64) {
-                    let mut line = [0u8; 96];
-                    let tag = b"[SHELL] setup stuck: ";
-                    let n = tag.len().min(line.len());
-                    line[..n].copy_from_slice(&tag[..n]);
-                    let m = step.len().min(line.len() - n);
-                    line[n..n + m].copy_from_slice(&step.as_bytes()[..m]);
-                    let _ = debug_line_if_held(&line[..n + m]);
-                    last = step;
+                // Say what failed when it changes, and again further apart
+                // the longer it stays (state/setup_said.rs), with the tries.
+                if step != last {
+                    (last, rounds) = (step, 0);
                 }
-                rounds = rounds.wrapping_add(1);
+                if said_again(rounds) {
+                    let line = alloc::format!("[SHELL] setup stuck: {step} ({rounds} tries)\n");
+                    let _ = debug_line_if_held(line.as_bytes());
+                }
+                rounds = rounds.saturating_add(1);
                 // The same yield-spin login held a core with. `mk_yield` returns
                 // at once when nothing else wants the processor, so a setup that
                 // stays stuck is waited on flat out rather than waited on at all.
