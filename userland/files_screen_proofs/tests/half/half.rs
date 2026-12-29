@@ -89,5 +89,74 @@ fn files_on_a_half_matches_its_goldens() {
         for (name, state) in STATES {
             check(name, &shot(screen, state));
         }
+        for steps in [1, 7] {
+            keep_named(screen, steps);
+        }
     }
+    keep_not_offered_cut();
+}
+
+/// The Editor's request to keep a file, at `steps` of Text size: the footer
+/// names the file whole, its lines inside the band and its buttons under
+/// them, or it does not offer the yes.
+fn keep_named(screen: (u32, u32), steps: u8) {
+    use files_screen_proofs::fm::layout::{font, FOOT_PX};
+    use files_screen_proofs::fm::pick::Act;
+    use files_screen_proofs::fm::pick_foot::{foot, offers};
+    use nonos_toolkit::font::ttf::line_height;
+    use nonos_toolkit::ttf::text_scale::set_steps;
+    use nonos_toolkit::widgets::text;
+    let (w, h) = half_content(screen.0, screen.1);
+    set_steps(steps);
+    let mut s = states::keep_asked();
+    (s.win_w, s.win_h) = (w, h);
+    let at = format!("{screen:?} at text step {steps}");
+    let f = foot(&s, w, h).expect("the footer of the question");
+    let named = f.lines.concat().contains("/Documents/notes.md");
+    assert!(named || !offers(&s, Act::KeepFile), "{at}: keep offered, the file not named");
+    let (size, end) = (font(FOOT_PX), w - files_screen_proofs::fm::layout::metrics().pad_x);
+    let bottom = f.y + f.lines.len() as u32 * line_height(size).max(0) as u32;
+    for line in &f.lines {
+        assert!(f.x + text::width(line, size) <= end, "{at}: {line:?} runs past the band");
+    }
+    let left = files_screen_proofs::fm::layout::metrics().sidebar_w;
+    for (_, r) in &f.buttons {
+        assert!(r.x >= left && r.x + r.w <= w, "{at}: a button out of the band");
+        assert!(
+            r.y + r.h <= h && (f.lines.len() == 1 || r.y >= bottom),
+            "{at}: a button on the words"
+        );
+    }
+    if steps == 1 {
+        assert!(offers(&s, Act::KeepFile), "{at}: the usual size offers no keep");
+    }
+    set_steps(1);
+}
+
+/// A window too low for the question's words whole: they are cut, and
+/// neither the button nor Enter keeps the file.
+fn keep_not_offered_cut() {
+    use files_screen_proofs::fm::pick::{key, Act};
+    use files_screen_proofs::fm::pick_foot::{foot, offers};
+    use nonos_app_skeleton::{InputEvent, InputKind, KEY_ENTER};
+    use nonos_toolkit::ttf::text_scale::set_steps;
+    let (w, h) = (half_content(1366, 768).0, 150);
+    set_steps(7);
+    let mut s = states::keep_asked();
+    (s.win_w, s.win_h) = (w, h);
+    let f = foot(&s, w, h).expect("the footer of the question");
+    let enter = InputEvent {
+        kind: InputKind::KeyDown,
+        flags: 0,
+        code: KEY_ENTER,
+        x: 0,
+        y: 0,
+        delta_x: 0,
+        delta_y: 0,
+        timestamp_ns: 0,
+    };
+    assert_eq!(key(&s, &enter), Some(Act::KeepFile), "Enter asks to keep");
+    assert!(!offers(&s, Act::KeepFile), "keep offered with the words cut");
+    assert!(f.buttons.iter().all(|(a, _)| *a != Act::KeepFile), "the keep button is drawn");
+    set_steps(1);
 }

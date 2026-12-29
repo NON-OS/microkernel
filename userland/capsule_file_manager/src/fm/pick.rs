@@ -143,8 +143,12 @@ pub fn chose(state: &mut State, entry: &Entry) -> Option<EventOutcome> {
     if entry.is_dir || matches!(want, Want::Keep { .. }) {
         return None;
     }
+    let what = if open { Act::Pick } else { Act::SaveHere };
+    if !super::pick_foot::offers(state, what) {
+        return Some(EventOutcome::Idle);
+    }
     let mut store = VfsStore { owner_pid: state.owner_pid };
-    Some(act(state, if open { Act::Pick } else { Act::SaveHere }, &mut store))
+    Some(act(state, what, &mut store))
 }
 
 /// A key while a pick waits in Browse: Esc, Ctrl+Enter, and Enter on the
