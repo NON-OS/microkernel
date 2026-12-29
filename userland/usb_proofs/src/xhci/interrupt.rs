@@ -28,12 +28,14 @@ thread_local! {
     static QUEUED: RefCell<VecDeque<(u8, Vec<u8>)>> = const { RefCell::new(VecDeque::new()) };
     static ASKS: Cell<u32> = const { Cell::new(0) };
     static FAILING: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    static MISSING: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Nothing queued, nothing asked, nothing failing.
 pub fn clear() {
     QUEUED.with(|q| q.borrow_mut().clear());
     FAILING.with(|f| f.borrow_mut().clear());
+    MISSING.with(|f| f.borrow_mut().clear());
     ASKS.with(|a| a.set(0));
 }
 
@@ -45,6 +47,12 @@ pub fn queue(dci: u8, report: &[u8]) {
 /// Every read of `dci` from now on is answered with an error.
 pub fn fail(dci: u8) {
     FAILING.with(|f| f.borrow_mut().push(dci));
+}
+
+/// Every read of `dci` from now on has no answer from driver.xhci0 within
+/// the bound of the call.
+pub fn miss(dci: u8) {
+    MISSING.with(|f| f.borrow_mut().push(dci));
 }
 
 /// The reads asked since the last `clear`.
@@ -60,6 +68,9 @@ pub fn interrupt_in(
     out: &mut [u8],
 ) -> Result<Option<usize>, XhciClientError> {
     ASKS.with(|a| a.set(a.get() + 1));
+    if MISSING.with(|f| f.borrow().contains(&dci)) {
+        return Err(XhciClientError::TimedOut);
+    }
     if FAILING.with(|f| f.borrow().contains(&dci)) {
         return Err(XhciClientError::Status(-5));
     }

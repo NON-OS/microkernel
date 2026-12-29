@@ -38,5 +38,7 @@ mod say_port;
 
 use crate::enumerate::{devices, drop_port, gone_line, types};
 
+#[cfg(test)]
+mod afresh_tests;
 mod pull_tests;
 mod sweep_tests;

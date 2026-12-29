@@ -1,0 +1,50 @@
+[
+ {
+  "name": "hid-call-unbounded",
+  "file": "userland/capsule_driver_usb_hid/src/xhci/call.rs",
+  "old": "&mut resp[..], CALL_TIMEOUT_MS);",
+  "new": "&mut resp[..], 0);",
+  "crate": "userland/usb_proofs",
+  "test": "miss_tests"
+ },
+ {
+  "name": "hid-miss-not-named",
+  "file": "userland/capsule_driver_usb_hid/src/orchestrator/poll/drain_endpoint.rs",
+  "old": "                    drained.missed = Some(ep.root_port);",
+  "new": "                    drained.missed = None;",
+  "crate": "userland/usb_proofs",
+  "test": "miss_tests"
+ },
+ {
+  "name": "hid-miss-lost-in-with",
+  "file": "userland/capsule_driver_usb_hid/src/orchestrator/poll/drain_endpoint.rs",
+  "old": "            missed: self.missed.or(other.missed),",
+  "new": "            missed: self.missed,",
+  "crate": "userland/usb_proofs",
+  "test": "miss_tests"
+ },
+ {
+  "name": "hid-error-taken-for-miss",
+  "file": "userland/capsule_driver_usb_hid/src/orchestrator/poll/drain_endpoint.rs",
+  "old": "                if missed(&e) {",
+  "new": "                if missed(&e) || !missed(&e) {",
+  "crate": "userland/usb_proofs",
+  "test": "miss_tests"
+ },
+ {
+  "name": "hid-afresh-keeps-tries",
+  "file": "userland/capsule_driver_usb_hid/src/orchestrator/enumerate/forget.rs",
+  "old": "    *tried = 0;\n",
+  "new": "",
+  "crate": "userland/usb_proofs",
+  "test": "afresh_tests"
+ },
+ {
+  "name": "hid-run-never-afresh",
+  "file": "userland/capsule_driver_usb_hid/src/orchestrator/poll/run.rs",
+  "old": "                take_afresh(xhci_port, port, &mut held.roots, &mut held.devs);",
+  "new": "                let _ = (xhci_port, port);",
+  "crate": "userland/usb_proofs",
+  "test": "miss_tests"
+ }
+]

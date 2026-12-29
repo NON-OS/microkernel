@@ -24,7 +24,7 @@ mod seq;
 mod usb_hosts;
 mod wire;
 
-pub use call::XhciClientError;
+pub use call::{missed, XhciClientError};
 pub use hosts::Hosts;
 pub use lookup::{host, hosts};
 pub use ops::{
