@@ -28,11 +28,9 @@ const RESEND_MS: i64 = 400;
 /// How long to park between looks for the reply.
 const LOOK_MS: u64 = 10;
 
-pub fn sync_once() -> Option<i64> {
-    /* The transmit time doubles as the nonce the reply must echo. A random one
-     * needs the Crypto capability this capsule does not hold. */
+/// One exchange with the request carrying `nonce` (nonce.rs).
+pub fn sync_once(nonce: [u8; 8]) -> Option<i64> {
     let t0 = mk_time_millis();
-    let nonce = (t0 as u64).to_be_bytes();
     let req = sntp::build_request(nonce);
     let mut last_send = t0 - RESEND_MS;
     while mk_time_millis().wrapping_sub(t0) <= EXCHANGE_DEADLINE_MS {

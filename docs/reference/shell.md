@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-116 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
+117 commands in 9 groups, in the order `help` lists them. `help <command>` prints the usage line.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from the `help_usage` tables of the Terminal. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -163,6 +163,7 @@ From `userland/capsule_terminal/src/command/builtin/help_usage/tools.rs`.
 | `sd` | `sd [-F] [-p] <find> <replace> <file>...` | text found and replaced in files, in place; -p shows the change and writes nothing |
 | `libc-test` | `libc-test [resume]` | the conformance suite of the C library, one line per test; resume goes on after the last |
 | `cpython` | `cpython [script.py] [args...]` | CPython 3.14 on the NØNOS C library |
+| `agent` | `agent [--model TIER] <goal>` | plan, write and test Python for a goal |
 | `wasm` | `wasm [--dir H[::G]]... module.wasm [args...]` | run a WebAssembly module |
 | `test262` | `test262 [options]` | QuickJS run-test262 over the test262 suite |
 | `libcxx-test` | `libcxx-test [resume]` | the libc++ tests, one line per test |

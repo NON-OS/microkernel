@@ -13300,6 +13300,7 @@
    "userland/capsule_net_l2/src/arp/sender.rs",
    "userland/capsule_net_l2/src/ethernet/frame.rs",
    "userland/capsule_net_l2/src/ethernet/types.rs",
+   "userland/capsule_net_ntp/src/nonce.rs",
    "userland/capsule_net_ntp/src/sntp.rs",
    "userland/capsule_net_tcp/src/protocol/limits.rs",
    "userland/capsule_net_tcp/src/state/reasm",

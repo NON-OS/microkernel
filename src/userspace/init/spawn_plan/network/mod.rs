@@ -30,7 +30,6 @@ mod spawn_ip;
 mod spawn_l2;
 mod spawn_legacy_stack;
 mod spawn_nsh;
-#[cfg(not(feature = "nonos-capsule-net-core"))]
 mod spawn_ntp;
 mod spawn_nym;
 mod spawn_prove_fetch;

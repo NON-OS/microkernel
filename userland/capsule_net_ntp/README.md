@@ -15,7 +15,7 @@ net.ntp.client  (no served endpoint)
     |
     | net.udp over IPC: OP_BIND 50123, OP_SEND, OP_RECV (MkIpcCall)
     v
-net.udp -> net.ip -> net.l2 -> NIC driver -> 162.159.200.1:123
+net.udp (net.core, or net.ip -> net.l2) -> NIC driver -> 162.159.200.1:123
     |
     | MkTimeAdjust(unix ms)
     v

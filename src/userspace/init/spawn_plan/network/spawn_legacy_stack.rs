@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `spawn_legacy_stack` starts the split network stack (L2, IP, UDP, DHCP,
-//! TCP, DNS, NTP) in order when `net.core` is not built in; otherwise it does
-//! nothing.
+//! TCP, DNS) in order when `net.core` is not built in; otherwise it does
+//! nothing. The time client follows either stack (spawn.rs).
 
 #[cfg(not(feature = "nonos-capsule-net-core"))]
 pub(super) fn spawn_legacy_stack() {
@@ -26,7 +26,6 @@ pub(super) fn spawn_legacy_stack() {
     super::spawn_dhcp::spawn_dhcp();
     super::spawn_tcp::spawn_tcp();
     super::spawn_dns::spawn_dns();
-    super::spawn_ntp::spawn_ntp();
 }
 
 #[cfg(feature = "nonos-capsule-net-core")]

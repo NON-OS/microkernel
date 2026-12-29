@@ -59,6 +59,11 @@ pub mod lease_admin;
 // The NTP client request and reply checks, from capsule source.
 #[path = "../../capsule_net_ntp/src/sntp.rs"]
 pub mod sntp;
+// The transmit timestamp of an NTP request, from capsule source.
+#[path = "../../capsule_net_ntp/src/nonce.rs"]
+pub mod ntp_nonce;
+#[cfg(test)]
+mod ntp_nonce_tests;
 // The offset of the clock from HTTP Date answers, with no clear NTP.
 pub use nonos_htp_time as htp;
 // The clock from signed Roughtime answers through the tunnel.
