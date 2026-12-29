@@ -52,6 +52,8 @@ pub struct Facts<'a> {
     pub drawn_rows: u64,
     /// What the stage hands the kernel beside itself, at most MAX_MODULES.
     pub modules: &'a [Module],
+    /// Milliseconds since 1970, 0 when no clock was read.
+    pub unix_ms: u64,
 }
 
 /// Write the handoff and its map; the address of the handoff, for x1.
@@ -60,6 +62,7 @@ pub fn write(f: &Facts) -> Result<u64, Refused> {
     let map = ram_map::build(f.dram, f.free, f.kept).ok_or(Refused::NoMap)?;
     let mut h =
         BootHandoffV1 { entry_point: f.entry, flags: flags::RNG_FIRMWARE, ..Default::default() };
+    h.timing.unix_epoch_ms = f.unix_ms;
     h.rng.seed32 = blake3::derive_key(SEED_CONTEXT, seed);
     if let Some(fb) = handoff_fb::framebuffer(f.video, f.drawn_rows) {
         h.fb = fb;

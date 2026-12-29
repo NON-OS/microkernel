@@ -92,6 +92,7 @@ pub(super) fn hand_over(con: &mut Option<Console>, h: &Handing) -> u64 {
         kept: &kept[..k],
         modules: &modules[..n],
         video: v,
+        unix_ms: super::clock::unix_ms(h.adt),
         drawn_rows: drawn.checked_div(v.stride).unwrap_or(0),
     };
     match handoff_write::write(&facts) {

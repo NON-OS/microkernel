@@ -43,6 +43,8 @@ pub mod fdt_write_prop;
 pub mod handoff {
     pub use crate::stage_handoff::{pixel_format, FramebufferInfo};
 }
+#[path = "../../../nonos-apple-stage1/src/adt_clock.rs"]
+pub mod adt_clock;
 #[path = "../../../src/arch/aarch64/apple/firmware_hidf.rs"]
 pub mod firmware_hidf;
 #[path = "../../../src/arch/aarch64/apple/firmware_manifest.rs"]
@@ -105,8 +107,12 @@ pub mod relocate;
 pub mod slots;
 #[path = "../../../nonos-apple-stage1/src/slots_write.rs"]
 pub mod slots_write;
+#[path = "../../../nonos-apple-stage1/src/spmi_read.rs"]
+pub mod spmi_read;
 #[path = "../../../nonos-apple-stage1/src/start.rs"]
 pub mod start;
+#[path = "../../../nonos-apple-stage1/src/wall_clock.rs"]
+pub mod wall_clock;
 // The boot of the kernel log font, at the path the stage gives it (src/sys.rs).
 pub mod sys;
 

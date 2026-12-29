@@ -26,6 +26,7 @@
 
 mod admit;
 mod boot;
+mod clock;
 mod cores;
 mod ctxr;
 mod evidence;

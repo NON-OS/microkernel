@@ -35,7 +35,7 @@ fn dsb() {
     unsafe { core::arch::asm!("dsb sy", "sev", options(nostack, preserves_flags)) };
 }
 
-fn counter() -> (u64, u64) {
+pub(super) fn counter() -> (u64, u64) {
     let (now, freq): (u64, u64);
     // SAFETY: reading the generic counter and its frequency has no effect.
     unsafe {

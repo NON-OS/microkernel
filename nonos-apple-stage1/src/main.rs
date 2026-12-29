@@ -29,6 +29,7 @@ extern crate alloc;
 
 mod admitted;
 mod adt;
+mod adt_clock;
 mod adt_dart;
 mod adt_dart_types;
 mod adt_lineage;
@@ -76,10 +77,12 @@ mod semihosting;
 // The slots of the boot area: read once the NVMe path lands of the stage (row 0).
 #[allow(dead_code)]
 mod slots;
+mod spmi_read;
 mod stage;
 mod start;
 mod survey;
 mod sys;
+mod wall_clock;
 
 // The kernel checks of the UEFI loader, mounted as they are, so the stage
 // reads the same image format, signs over the same message and proves the
