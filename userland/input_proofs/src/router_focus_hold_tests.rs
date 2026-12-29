@@ -28,7 +28,7 @@ use nonos_libc::{INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP};
 use crate::clients::world;
 use crate::route::focus_hold::{pump, take_notice};
 use crate::router_desk::*;
-use crate::state::focus_hold::{line, Ended, ASK_EVERY_MS, HOLD_MAX, HOLD_MS};
+use crate::state::focus_hold::{Ended, ASK_EVERY_MS, HOLD_MAX, HOLD_MS};
 use crate::state::Context;
 use crate::wm_notify::{encode_notify, NOTIFY_KIND_FOCUSED, NOTIFY_KIND_OPENED, NOTIFY_LEN};
 
@@ -210,18 +210,6 @@ fn an_answered_question_keeps_the_key_straight_to_the_focus() {
 }
 
 #[test]
-fn the_line_names_the_count_and_the_end_never_the_key() {
-    let mut out = [0u8; 96];
-    let n = line(Ended::Given { keys: 3, ms: 120 }, &mut out);
-    assert_eq!(
-        &out[..n],
-        b"[INPUT] focus not answered: 3 keys held 120 ms, given to the window focused then\n"
-    );
-    let n = line(Ended::Dropped { keys: 12 }, &mut out);
-    assert_eq!(&out[..n], b"[INPUT] focus not answered: 12 keys not delivered\n");
-}
-
-#[test]
 fn notices_are_taken_before_a_request_is_read_and_the_hold_moved_each_pass() {
     let take = DRAIN.find("focus_hold::take_notice(ctx, sender_pid,").expect("notice taken");
     assert!(take < DRAIN.find("match parse(").expect("request read"), "taken first");
@@ -229,6 +217,6 @@ fn notices_are_taken_before_a_request_is_read_and_the_hold_moved_each_pass() {
     let drain = pass.find("drain_ipc(&mut ctx").expect("drained");
     assert!(drain < pass.find("hold_on(&mut ctx);").expect("held keys moved"));
     assert!(pass.contains("watch_wm(&mut ctx);"), "the subscription kept");
-    assert!(RUNNER.contains("debug_line_if_held(&line[..n])"));
+    assert!(!RUNNER.contains("debug_line"), "the router writes nothing out");
     assert!(SUBSCRIBE.contains("OP_LIFECYCLE_SUBSCRIBE"));
 }

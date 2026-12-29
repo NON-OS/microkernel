@@ -162,59 +162,11 @@ impl<T: Copy> Held<T> {
     }
 }
 
-/// How held keys ended, for the line that names it.
+/// How held keys ended.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Ended {
     /// Given to the focus the window manager named, after `ms`.
     Given { keys: usize, ms: u64 },
     /// Not delivered: the focus was not known in HOLD_MS.
     Dropped { keys: usize },
-}
-
-/// The serial line for `ended`: how many keys and what became of them,
-/// never which keys they were.
-pub fn line(ended: Ended, out: &mut [u8; 96]) -> usize {
-    let mut w = Writer { out, at: 0 };
-    w.put(b"[INPUT] focus not answered: ");
-    match ended {
-        Ended::Given { keys, ms } => {
-            w.num(keys as u64);
-            w.put(b" keys held ");
-            w.num(ms);
-            w.put(b" ms, given to the window focused then\n");
-        }
-        Ended::Dropped { keys } => {
-            w.num(keys as u64);
-            w.put(b" keys not delivered\n");
-        }
-    }
-    w.at
-}
-
-struct Writer<'a> {
-    out: &'a mut [u8; 96],
-    at: usize,
-}
-
-impl Writer<'_> {
-    fn put(&mut self, bytes: &[u8]) {
-        let n = bytes.len().min(self.out.len() - self.at);
-        self.out[self.at..self.at + n].copy_from_slice(&bytes[..n]);
-        self.at += n;
-    }
-
-    fn num(&mut self, mut v: u64) {
-        let mut digits = [0u8; 20];
-        let mut i = digits.len();
-        loop {
-            i -= 1;
-            digits[i] = b'0' + (v % 10) as u8;
-            v /= 10;
-            if v == 0 {
-                break;
-            }
-        }
-        let tail = digits;
-        self.put(&tail[i..]);
-    }
 }

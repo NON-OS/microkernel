@@ -83,13 +83,11 @@ pub fn run() -> ! {
 /// focus notices of the one that does.
 const WM_WATCH_MS: u64 = 1_000;
 
-/// Keys held for the focus moved on (route/focus_hold.rs), and one line
-/// when they were given or given up.
+/// Keys held for the focus moved on (route/focus_hold.rs). The router sees
+/// every key and writes nothing out: how held keys ended is told by
+/// nothing but where they arrive.
 fn hold_on(ctx: &mut Context) {
-    let Some(ended) = crate::route::focus_hold::pump(ctx) else { return };
-    let mut line = [0u8; 96];
-    let n = crate::state::focus_hold::line(ended, &mut line);
-    let _ = nonos_libc::slice::debug_held::debug_line_if_held(&line[..n]);
+    let _ = crate::route::focus_hold::pump(ctx);
 }
 
 /// Subscribed to the focus notices of the window manager that runs now:
