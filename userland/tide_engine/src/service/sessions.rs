@@ -59,8 +59,9 @@ impl Service {
     }
 
     /// Closes every session whose opener has exited, freeing its cache. The
-    /// the sessions of service (OWN) are not a process and stay.
-    fn reap(&mut self, host: &dyn Host) {
+    /// sessions of the service (OWN) are not a process and stay. Asked at
+    /// each open and before each wave.
+    pub(super) fn reap(&mut self, host: &dyn Host) {
         let mut owners: Vec<u32> = self.sessions.iter().map(|s| s.owner).collect();
         owners.sort_unstable();
         owners.dedup();

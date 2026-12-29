@@ -20,7 +20,7 @@
 use super::forward::open;
 use super::service_wire::*;
 use crate::host::Tiny;
-use tide_abi::{errno, Handle, Op, Poll, Status};
+use tide_abi::{errno, Handle, Op, Poll, Status, Submit};
 use tide_engine::service::Service;
 
 const OTHER: u32 = CALLER + 1;
@@ -75,4 +75,29 @@ fn a_dead_owner_s_sessions_go_before_its_pid_is_given_again() {
     assert_eq!(get::<Status>(&status).sessions_alive, 1, "the dead owner's cache is freed");
     let reused = call(&mut svc, &mut h, Op::CloseSession, &Handle { id: sess }, &[]).0;
     assert_eq!(reused, errno::ENOENT, "a new process with the dead one's pid");
+}
+
+#[test]
+fn the_request_of_a_dead_owner_stops_at_the_next_wave() {
+    // A process is stopped while its request runs, with nobody left to
+    // cancel it: the next wave closes its session, and the engine goes idle
+    // without making the rest of its tokens.
+    let models = [open("qwen3")];
+    let kept = kept(&models);
+    let mut h = Tiny::new(&kept);
+    let mut svc = Service::default();
+    let model = open_model(&mut svc, &mut h, kept[0].sha256);
+    let (_, sess) = call(&mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
+    let sess = get::<Handle>(&sess).id;
+    let long = Submit { max_new: 24, ..submit(sess, 3) };
+    assert_eq!(call(&mut svc, &mut h, Op::Submit, &long, &[&[1, 2, 3]]).0, 0);
+    svc.step(&mut h, 8).unwrap();
+    assert!(svc.busy(), "the request runs while its owner lives");
+    h.dead.push(CALLER);
+    let made = svc.step(&mut h, 8).unwrap();
+    assert_eq!(made, 0, "no token is made for a dead owner");
+    assert!(!svc.busy());
+    h.dead.clear();
+    let (_, status) = call(&mut svc, &mut h, Op::Status, &EmptyBody, &[]);
+    assert_eq!(get::<Status>(&status).sessions_alive, 0, "its cache is freed");
 }

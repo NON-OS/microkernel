@@ -30,6 +30,9 @@ impl Service {
     /// those that always ride, each wave logged as it ends, and each
     /// model agents and stats logged once a window has passed. Returns the tokens made.
     pub fn step(&mut self, host: &mut dyn Host, width: usize) -> Result<usize, IoError> {
+        // A session whose opener is gone rides no wave: a request left
+        // running by a process that was stopped ends here, unasked.
+        self.reap(host);
         let mut made = 0;
         for m in self.models.iter_mut() {
             let begun = host.now_ms();
