@@ -43,6 +43,19 @@ pub const SECURITY: &[Block] = &[
         rows: &[Row::Live("Machine key", Live::MachineKey)],
     },
     Block {
+        title: "Installed software",
+        note: Some(
+            "Whether programs you install run here is chosen in setup alone. This asks setup \
+             to put that one question again at the next start; nothing changes until you \
+             answer it there.",
+        ),
+        pill: Pill::None,
+        rows: &[Row::Action(
+            "Ask about installed software at the next start",
+            Action::AskInstalledSoftware,
+        )],
+    },
+    Block {
         title: "Kernel protections",
         note: Some("SMEP, SMAP, UMIP, NX and WP are set at boot when the CPU has them."),
         pill: Pill::None,

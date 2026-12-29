@@ -185,5 +185,6 @@ fn the_power_card_is_reached_by_keyboard_and_matches_its_goldens() {
     crate::clock::matches_its_golden();
     crate::no_internet::matches_its_golden();
     crate::network_access::matches_its_goldens_at_the_largest_text();
+    crate::security::matches_its_goldens();
     text_scale::set_steps(1);
 }

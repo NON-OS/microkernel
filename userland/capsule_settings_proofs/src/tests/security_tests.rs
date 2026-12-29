@@ -86,3 +86,26 @@ fn the_passphrase_is_asked_of_the_shell_not_typed_here() {
     assert!(ops.contains("pub const OP_LOCK_PROMPT: u16 = 0x0011;"));
     assert!(ops.contains("pub const OP_LOCK_STANDING: u16 = 0x0012;"));
 }
+
+#[test]
+fn the_installed_software_row_leaves_a_mark_and_grants_nothing() {
+    let card = blocks_for(Section::Security)
+        .iter()
+        .find(|b| b.title == "Installed software")
+        .expect("the card");
+    assert!(matches!(
+        card.rows,
+        [Row::Action(
+            "Ask about installed software at the next start",
+            Action::AskInstalledSoftware
+        )]
+    ));
+    assert!(card.rows[0].is_stop(), "Enter reaches it");
+    assert!(card.note.is_some_and(|n| n.contains("nothing changes until you answer it there")));
+    let actions = include_str!("../../../capsule_settings/src/settings/actions.rs");
+    // The one write: the one-byte mark, to its path, kept across starts.
+    assert_eq!(actions.matches("write_file(").count(), 1);
+    assert!(actions.contains("vfs::write_file(pid, ASK_SOFTWARE_PATH, &ASK_MARK).is_ok()"));
+    assert!(actions.contains("vfs::persist(pid, ASK_SOFTWARE_PATH).is_ok()"));
+    assert!(!actions.contains("mk_local_consent"), "Settings grants nothing");
+}

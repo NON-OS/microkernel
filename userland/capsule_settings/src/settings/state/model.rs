@@ -75,6 +75,9 @@ pub struct State {
     /// Whether the shell says a lock screen passphrase is set; None until
     /// it answered.
     pub lock_set: Option<bool>,
+    /// Whether setup is asked to put the "Installed software" question again
+    /// at the next start, as the mark on disk says.
+    pub ask_marked: bool,
     /// What audio.server said the last time the Sound page asked.
     pub audio_output: AudioOutput,
     /// What the kernel said of the battery the last time Power asked.

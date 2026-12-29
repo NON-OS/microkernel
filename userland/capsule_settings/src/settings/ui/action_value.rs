@@ -26,5 +26,9 @@ pub fn resolve(state: &State, action: Action) -> (&'static str, Tone) {
             Some(false) => ("Not set, press Enter to choose one", Tone::Warn),
             None => ("--", Tone::Idle),
         },
+        Action::AskInstalledSoftware => match state.ask_marked {
+            true => ("Setup asks at the next start", Tone::Ok),
+            false => ("Press Enter to ask", Tone::Idle),
+        },
     }
 }

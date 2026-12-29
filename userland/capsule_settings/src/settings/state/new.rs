@@ -60,6 +60,7 @@ pub fn new() -> State {
         wifi: WifiExtra::new(),
         machine_key: MachineKey::Unasked,
         lock_set: None,
+        ask_marked: false,
         audio_output: AudioOutput::Unasked,
         battery: super::power::Battery::Unasked,
         nym_cover: NymCover::Unasked,
