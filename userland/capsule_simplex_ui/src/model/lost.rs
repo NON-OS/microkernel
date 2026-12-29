@@ -37,7 +37,10 @@ impl Model {
     pub fn flush(&mut self, mut send: impl FnMut(&Cmd) -> bool) -> bool {
         let mut cmds = take(&mut self.outbox).into_iter();
         for cmd in cmds.by_ref() {
-            if !send(&cmd) {
+            // A message waits for a core that has said its chats, so one the
+            // core may have sent before it stopped is looked for first.
+            let held = self.conn != Conn::Ready && matches!(cmd, Cmd::Send(..));
+            if held || !send(&cmd) {
                 self.outbox = core::iter::once(cmd).chain(cmds).collect();
                 return false;
             }
@@ -49,6 +52,7 @@ impl Model {
     /// commands not yet sent wait behind the network and the chat list.
     pub fn lost(&mut self) {
         self.conn = Conn::Offline;
+        self.resent = true;
         self.notice = String::from(LOST);
         let kept: Vec<Cmd> = take(&mut self.outbox)
             .into_iter()
@@ -56,5 +60,28 @@ impl Model {
             .collect();
         self.outbox =
             [Cmd::Network, Cmd::FilesFolder, Cmd::Chats].into_iter().chain(kept).collect();
+    }
+}
+
+/// The notice when a message the core may have sent before it stopped is
+/// in the chat already.
+pub const ALREADY_SENT: &str =
+    "a message that was going when the core stopped is in the chat already, so it was not sent again";
+
+impl Model {
+    /// The chats are back after a lost channel: the first message waiting
+    /// may have gone whole before the core stopped. When it is the last
+    /// one written in its chat, it is not sent again, and the window says so.
+    pub(super) fn drop_gone(&mut self) {
+        if !take(&mut self.resent) {
+            return;
+        }
+        let Some(at) = self.outbox.iter().position(|c| matches!(c, Cmd::Send(..))) else { return };
+        let Cmd::Send(chat, text) = &self.outbox[at] else { return };
+        let last = self.find(*chat).and_then(|i| self.chats[i].items.last());
+        if last.is_some_and(|it| it.sent && it.text == *text) {
+            self.outbox.remove(at);
+            self.notice = String::from(ALREADY_SENT);
+        }
     }
 }

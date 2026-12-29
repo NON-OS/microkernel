@@ -142,3 +142,42 @@ fn a_loss_while_not_up_changes_nothing() {
     s.lost(at + 1);
     assert!(matches!(s.phase, Phase::Look { .. }));
 }
+
+/// The core stopped as a message was going: it may have sent it whole. The
+/// message waits until the core has said its chats; found as the last one
+/// written in its chat, it is not sent again and the window says so; not
+/// found, it is sent. Nothing goes twice, and nothing is dropped unsaid.
+#[test]
+fn a_message_the_core_sent_before_it_stopped_is_not_sent_twice() {
+    use crate::model::lost::ALREADY_SENT;
+    let (chat, text) = ready()
+        .chats
+        .iter()
+        .find_map(|c| c.items.last().filter(|i| i.sent).map(|i| (c.chat, i.text.clone())))
+        .expect("a recorded chat whose last item was written here");
+    let mut m = ready();
+    m.outbox = vec![Cmd::Send(chat, text.clone()), send(4, "after it")];
+    m.lost();
+    let mut sent = Vec::new();
+    m.flush(|c| {
+        sent.push(c.clone());
+        true
+    });
+    assert_eq!(sent, [Cmd::Network, Cmd::FilesFolder, Cmd::Chats], "no message before the chats");
+    assert_eq!(m.outbox, [Cmd::Send(chat, text.clone()), send(4, "after it")]);
+    let chats = crate::fixture::recorded("/_get chats 1 pcc=on");
+    assert!(m.apply(Incoming { corr: None, resp: chats }));
+    assert_eq!(m.outbox, [send(4, "after it")], "the one already in the chat is not sent again");
+    assert_eq!(m.notice, ALREADY_SENT);
+    assert!(m.flush(|_| true));
+
+    // Not in the chat: it is sent, with nothing said.
+    let mut m = ready();
+    m.outbox = vec![Cmd::Send(chat, format!("{text} and more"))];
+    m.lost();
+    m.flush(|_| true);
+    let chats = crate::fixture::recorded("/_get chats 1 pcc=on");
+    m.apply(Incoming { corr: None, resp: chats });
+    assert_eq!(m.outbox, [Cmd::Send(chat, format!("{text} and more"))]);
+    assert!(m.notice.is_empty());
+}

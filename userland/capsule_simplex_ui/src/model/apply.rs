@@ -44,6 +44,7 @@ impl Model {
                 for data in list {
                     self.take_chat(data, false);
                 }
+                self.drop_gone();
                 if self.selected.is_none() {
                     self.selected = self.chats.first().map(|c| c.chat);
                     self.open_selected();
