@@ -19176,6 +19176,7 @@
   ],
   "include": [
    ".cargo",
+   "src/services/lifecycle/reply_wait.rs",
    "src/services/registry/usb_hosts.rs",
    "userland/capsule_driver_usb_msc/src/bot",
    "userland/capsule_driver_usb_msc/src/clock/deadline.rs",

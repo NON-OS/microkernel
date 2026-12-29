@@ -49,6 +49,8 @@ mod bot_sweep;
 #[cfg(test)]
 mod scsi_sweep;
 
+#[cfg(test)]
+mod again_tests;
 #[cfg(any(test, feature = "harness"))]
 pub mod answers;
 #[cfg(test)]
