@@ -208,12 +208,14 @@ fn the_test_goes_red_then_green_and_the_file_ships_after_the_yes() {
     let g = run("green", model, Some("yes"));
     assert_eq!(g.code, 0, "{}", g.out);
     assert!(matches!(&g.ended[0], (t, Ended::Shipped { .. }) if t == "calc.py"));
-    assert_eq!(g.box_runs, 2, "red, then green");
+    assert_eq!(g.box_runs, 3, "red before any code, red, then green");
     assert_eq!(g.files.0["calc.py"], b"def add(a, b):\n    return a + b\n");
     for said in [
         "planner: plans the goal: add numbers",
         "planner: the sealed test of calc.py: test_calc.py",
         "run: type yes to have the coder write calc.py",
+        "tester: runs test_calc.py before any code; it must fail",
+        "tester: test_calc.py: 0 passed, 1 failed, 1 ms, before any code",
         "coder: writes calc.py (try 1)",
         "coder writes:",
         "tester: runs test_calc.py in the box",
@@ -320,7 +322,7 @@ fn a_reviewer_that_rejects_sends_the_coder_back() {
     let g = run("review", model, Some("yes"));
     assert_eq!(g.code, 0);
     assert!(g.out.contains("reviewer: rejects it: it has no docstring"));
-    assert_eq!(g.box_runs, 2);
+    assert_eq!(g.box_runs, 3);
 }
 
 #[test]
@@ -331,4 +333,19 @@ fn only_yes_is_a_yes() {
     for n in ["", "no", "yess", "ok", "sure"] {
         assert!(!is_yes(n), "{n:?}");
     }
+}
+
+#[test]
+fn a_plan_whose_test_passes_with_no_code_is_refused_before_the_coder_writes() {
+    // The plan refuses a test that does not import its module at the top,
+    // so a test that passes before any code is one that asserts nothing of
+    // it: the box shows it, and the task ends refused.
+    let plan = "TASK calc.py\nFILE: test_calc.py\n```python\nimport unittest\ntry:\n    import calc\nexcept ImportError:\n    calc = None\n\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertTrue(True)\n```\n";
+    let model = Model { plans: [Ok(plan.into())].into(), files: files(&[("calc.py", &[RIGHT])]), ..Model::default() };
+    let g = run("vacuous", model, Some("yes"));
+    assert_eq!(g.code, NOT_SHIPPED, "{}", g.out);
+    assert!(g.out.contains("tester: test_calc.py: 1 passed, 0 failed, 1 ms, before any code"), "{}", g.out);
+    assert!(g.out.contains("not shipped: the sealed test passes before any code is written, so it proves nothing"));
+    assert!(g.files.0.is_empty(), "the coder wrote nothing");
+    assert_eq!(g.box_runs, 1);
 }

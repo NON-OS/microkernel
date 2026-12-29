@@ -240,3 +240,62 @@ fn a_box_killed_at_its_limit_costs_a_try_not_the_run() {
     };
     assert!(why.contains("no try is left"), "{why}");
 }
+
+/// A box whose sealed test passes whatever is laid in it.
+struct Always {
+    digest: [u8; 32],
+}
+impl TestBox for Always {
+    fn run(&mut self, _files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd> {
+        Ok(Verdict { passed: 1, failed: 0, duration_ms: 5, said: String::new(), sealed_digest: self.digest })
+    }
+}
+
+#[test]
+fn the_sealed_test_runs_red_before_any_code_and_the_run_goes_on() {
+    let mut r = run(3);
+    let mut b = Box1 { digest: sealed().digest };
+    assert_eq!(r.red_first(&mut b, &mut agent_run::Unseen, 1), Step::Waiting, "not before the yes");
+    r.approve(1, true);
+    assert_eq!(r.red_first(&mut b, &mut agent_run::Unseen, 2), Step::Again);
+    let tested = LogReader::new(r.log.w.bytes())
+        .unwrap()
+        .filter_map(|rec| match rec.unwrap().event() {
+            Ok(Event::TestRun(t)) => Some((t.passed, t.failed)),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(tested, vec![(0, 1)], "the red run is in the log");
+    let (mut m, mut d) = (model(&[Ok(GOOD.into())]), Dir::default());
+    assert!(matches!(r.step(&mut m, &mut d, &mut b, 3), Step::Ended(Ended::Shipped { .. })));
+    assert_eq!(r.red_first(&mut b, &mut agent_run::Unseen, 4), r.red_first(&mut b, &mut agent_run::Unseen, 5));
+}
+
+#[test]
+fn a_sealed_test_that_passes_before_any_code_proves_nothing_and_ends_the_run() {
+    let mut r = run(3);
+    r.approve(1, true);
+    let step = r.red_first(&mut Always { digest: sealed().digest }, &mut agent_run::Unseen, 2);
+    assert_eq!(
+        step,
+        Step::Ended(Ended::NotShipped("the sealed test passes before any code is written, so it proves nothing".into()))
+    );
+    assert_eq!(outcome(&r), Some(Outcome::Refused));
+}
+
+#[test]
+fn a_box_that_cannot_run_the_test_before_any_code_ends_the_run_with_why() {
+    let mut r = run(3);
+    r.approve(1, true);
+    let mut slow = Slow { killed: false, then: Box1 { digest: sealed().digest } };
+    let step = r.red_first(&mut slow, &mut agent_run::Unseen, 2);
+    assert_eq!(
+        step,
+        Step::Ended(Ended::NotShipped("the sealed test did not run before any code: killed at its time limit".into()))
+    );
+    assert_eq!(outcome(&r), Some(Outcome::Failed));
+    let mut r = run(3);
+    r.approve(1, true);
+    let step = r.red_first(&mut Box1 { digest: [9; 32] }, &mut agent_run::Unseen, 2);
+    assert_eq!(step, Step::Ended(Ended::NotShipped("the sealed test the box ran is not the one approved".into())));
+}

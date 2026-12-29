@@ -122,6 +122,39 @@ impl Run {
         Step::Again
     }
 
+    /// The sealed test run before any code is written: it must fail, or it
+    /// proves nothing and the run ends refused. The first red of the run.
+    pub fn red_first(&mut self, tbox: &mut dyn TestBox, show: &mut dyn Show, t: u64) -> Step {
+        if self.ended.is_some() || !self.approved || self.tries > 0 {
+            return self.now();
+        }
+        show.line(Role::Tester, &format!("runs {} before any code; it must fail", self.sealed.path));
+        let v = match tbox.run(&[]) {
+            Ok(v) => v,
+            Err(end) => {
+                self.log.box_ended(t, &end);
+                show.line(Role::Tester, &format!("the box ended early: {} (exit {})", end.why, end.exit));
+                let why = format!("the sealed test did not run before any code: {}", end.why);
+                return self.end_shown(show, t, Outcome::Failed, &why);
+            }
+        };
+        self.log.tested(t, &v, &self.sealed.path);
+        let title = format!(
+            "{}: {} passed, {} failed, {} ms, before any code",
+            self.sealed.path, v.passed, v.failed, v.duration_ms
+        );
+        show.block(Role::Tester, &title, &v.said);
+        if v.sealed_digest != self.sealed.digest {
+            let why = "the sealed test the box ran is not the one approved";
+            return self.end_shown(show, t, Outcome::Refused, why);
+        }
+        if v.failed == 0 {
+            let why = "the sealed test passes before any code is written, so it proves nothing";
+            return self.end_shown(show, t, Outcome::Refused, why);
+        }
+        Step::Again
+    }
+
     /// The person stops the run; the folder keeps what was written.
     pub fn halt(&mut self, t: u64) -> Step {
         if self.ended.is_some() {
