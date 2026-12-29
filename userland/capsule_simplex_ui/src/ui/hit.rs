@@ -23,8 +23,9 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::measure_ttf;
 
-use super::fit::pack;
-use super::metrics::{Metrics, COMPOSE_H, GAP, HEADER_H, LINE, PAD, ROW_H, SMALL_LINE, SMALL_PX};
+use super::fit::{pack, wrap};
+use super::metrics::{Metrics, COMPOSE_H, HEADER_H, PAD, ROW_H, SMALL_LINE, SMALL_PX, TITLE_PX};
+use super::sheet::{card_at, inside as card_inside};
 use crate::model::begin::WAYS;
 use crate::model::focus::{Focus, Key};
 use crate::model::says::KEYS;
@@ -98,20 +99,51 @@ pub const WAY_H: u32 = 48;
 pub const WAY_GAP: u32 = 10;
 pub const WAY_MAX_W: u32 = 560;
 
-/// Where the words above the ways to begin stand in a right pane from `x`:
-/// where the open chat's first item would.
-pub fn ways_words_at(m: Metrics, x: u32) -> (u32, u32) {
-    (x + m.px(PAD), m.px(HEADER_H) + m.px(28) + m.px(PAD))
+/// A line of the words above the ways to begin, and the space under them.
+pub const WAYS_WORDS_H: u32 = 24;
+pub const WAYS_WORDS_GAP: u32 = 16;
+
+/// The words above the ways to begin, wrapped to the card in a right pane
+/// `w` wide: every line is drawn, so the card makes room for each.
+pub fn ways_words(m: Metrics, w: u32, words: &str) -> Vec<String> {
+    let (_, _, inner) = card_inside(m, card_at(m, 0, w, 0, 0));
+    wrap(words, TITLE_PX, inner.min(m.px(WAY_MAX_W)))
 }
 
-/// Where each way to begin is drawn in a right pane from `x`, `w` wide: one
-/// row each under the words, in the order of WAYS.
-pub fn ways_at(m: Metrics, x: u32, w: u32) -> [(u32, u32, u32, u32); 3] {
-    let (left, words) = ways_words_at(m, x);
-    let width = w.saturating_sub(2 * m.px(PAD)).min(m.px(WAY_MAX_W));
-    let top = words + m.px(LINE) + 2 * m.px(GAP);
+/// The card the ways to begin stand on, in a right pane from `x`, `w` wide
+/// and `h` high, under `lines` lines of words (ui/sheet.rs).
+pub fn ways_card(m: Metrics, x: u32, w: u32, h: u32, lines: usize) -> (u32, u32, u32, u32) {
+    let rows = 3 * m.px(WAY_H) + 2 * m.px(WAY_GAP);
+    card_at(m, x, w, h, lines as u32 * m.px(WAYS_WORDS_H) + m.px(WAYS_WORDS_GAP) + rows)
+}
+
+/// Where the words above the ways to begin stand: the top of the card's
+/// inside.
+pub fn ways_words_at(m: Metrics, x: u32, w: u32, h: u32, lines: usize) -> (u32, u32) {
+    let (left, top, _) = card_inside(m, ways_card(m, x, w, h, lines));
+    (left, top)
+}
+
+/// Where each way to begin is drawn in a right pane from `x`, `w` wide
+/// and `h` high: one row each under the words, in the order of WAYS.
+pub fn ways_at(m: Metrics, x: u32, w: u32, h: u32, lines: usize) -> [(u32, u32, u32, u32); 3] {
+    let (left, words, width) = card_inside(m, ways_card(m, x, w, h, lines));
+    let width = width.min(m.px(WAY_MAX_W));
+    let top = words + lines as u32 * m.px(WAYS_WORDS_H) + m.px(WAYS_WORDS_GAP);
     let at = |n: u32| (left, top + n * (m.px(WAY_H) + m.px(WAY_GAP)), width, m.px(WAY_H));
     [at(0), at(1), at(2)]
+}
+
+/// The key chip of a way to begin: its width for `keys`, and its height.
+pub fn way_chip(m: Metrics, keys: &str) -> (u32, u32) {
+    let keys_w = measure_ttf(keys, SMALL_PX).max(0) as u32;
+    (keys_w + 2 * m.px(8), m.px(SMALL_LINE) + m.px(8))
+}
+
+/// How wide the words of a way to begin may run in a row `w` wide: left
+/// of its key chip, past its mark.
+pub fn way_room(m: Metrics, w: u32, keys: &str) -> u32 {
+    w.saturating_sub(way_chip(m, keys).0 + 4 * m.px(PAD))
 }
 
 /// What a press of the pointer is on.
@@ -174,7 +206,15 @@ pub fn press(
     let chat = pane(model, screen) == Pane::Chat;
     let (right_x, right_w) = (list_w + 1, w.saturating_sub(list_w + 1));
     if chat && model.begins() {
-        let way = ways_at(m, right_x, right_w).iter().position(|&r| inside(x, y, r));
+        let way = ways_at(
+            m,
+            right_x,
+            right_w,
+            h,
+            ways_words(m, right_w, crate::model::says::nothing_open(model)).len(),
+        )
+        .iter()
+        .position(|&r| inside(x, y, r));
         return way.map(|n| Press::Key(WAYS[n].key));
     }
     let at = compose_at(m, right_x, right_w, h);

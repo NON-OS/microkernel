@@ -48,4 +48,8 @@ nonos_inflate = { path = "../inflate" }
 name = "screens"
 path = "tests/screens/main.rs"
 
+[[test]]
+name = "large_contrast"
+path = "tests/large_contrast/main.rs"
+
 [workspace]

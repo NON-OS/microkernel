@@ -16,41 +16,65 @@
 //! The right pane while the core's first start waits for the person's
 //! name: what it is for, and its field, empty until typed.
 
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use nonos_app_skeleton::PaintBuffer;
 
 use super::fit::wrap;
-use super::metrics::{BODY_PX, COMPOSE_H, HEADER_H, PAD, SMALL_PX, TITLE_PX};
+use super::metrics::{BODY_PX, COMPOSE_H, HEADLINE_LINE, HEADLINE_PX, LINE, SMALL_LINE, SMALL_PX};
 use super::paint_field::{field, Field};
+use super::sheet::{card, card_at, inside, CARD_PAD};
 use super::view::{Span, View};
 use crate::model::focus::Focus;
 use crate::model::says::HOME_LIVE;
 
-const WIDE: u32 = 440;
+const ABOUT: &str = "Your contacts see this name. Enter starts SimpleX with it.";
+
+/// The lines of the card, wrapped to `w`: what it is for, the notice when
+/// there is one, and what a live session keeps.
+fn lines(notice: &str, w: u32) -> (Vec<String>, Vec<String>, Vec<String>) {
+    let notice = if notice.is_empty() { Vec::new() } else { wrap(notice, SMALL_PX, w) };
+    (wrap(ABOUT, BODY_PX, w), notice, wrap(HOME_LIVE, SMALL_PX, w))
+}
 
 pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     let (m, c, model) = (v.m, &v.c, v.model);
-    let (x, mut y) = (s.x + m.px(PAD) * 2, m.px(HEADER_H));
     fb.fill_rect(s.x, 0, s.w, h, c.ground);
-    fb.text_ttf(x as i32, y as i32, "Your name in SimpleX", c.text, TITLE_PX);
-    y += m.px(34);
-    let note = "Your contacts see this name. Enter starts SimpleX with it.";
-    fb.text_ttf(x as i32, y as i32, note, c.muted, BODY_PX);
-    y += m.px(30);
-    let focused = model.focus == Focus::Name;
-    let w = m.px(WIDE).min(s.w.saturating_sub(4 * m.px(PAD)));
-    field(fb, &Field { x, y, w, h: m.px(COMPOSE_H), focused }, &model.name, "name", m, c);
-    y += m.px(COMPOSE_H) + m.px(14);
-    let notice = model.notice.as_str();
-    for line in wrap(notice, SMALL_PX, s.w.saturating_sub(4 * m.px(PAD)))
-        .iter()
-        .filter(|_| !notice.is_empty())
-    {
-        fb.text_ttf(x as i32, y as i32, line, c.muted, SMALL_PX);
-        y += m.px(16);
+    let probe = card_at(m, s.x, s.w, h, 0);
+    let w = probe.2.saturating_sub(2 * m.px(CARD_PAD));
+    let (about, notice, live) = lines(model.notice.as_str(), w);
+    let gap = m.px(18);
+    let mut inner = m.px(HEADLINE_LINE) + about.len() as u32 * m.px(LINE) + gap + m.px(COMPOSE_H);
+    if !notice.is_empty() {
+        inner += m.px(10) + notice.len() as u32 * m.px(SMALL_LINE);
     }
-    y += m.px(24);
-    for line in wrap(HOME_LIVE, SMALL_PX, s.w.saturating_sub(4 * m.px(PAD))) {
-        fb.text_ttf(x as i32, y as i32, &line, c.muted, SMALL_PX);
-        y += m.px(16);
+    inner += 2 * gap + live.len() as u32 * m.px(SMALL_LINE);
+    let at = card_at(m, s.x, s.w, h, inner);
+    card(fb, m, c, at);
+    let (x, mut y, w) = inside(m, at);
+    fb.text_ttf(x as i32, y as i32, "Your name in SimpleX", c.text, HEADLINE_PX);
+    y += m.px(HEADLINE_LINE);
+    for line in &about {
+        fb.text_ttf(x as i32, y as i32, line, c.muted, BODY_PX);
+        y += m.px(LINE);
+    }
+    y += gap;
+    let focused = model.focus == Focus::Name;
+    field(fb, &Field { x, y, w, h: m.px(COMPOSE_H), focused }, &model.name, "name", m, c);
+    y += m.px(COMPOSE_H);
+    if !notice.is_empty() {
+        y += m.px(10);
+        for line in &notice {
+            fb.text_ttf(x as i32, y as i32, line, c.text, SMALL_PX);
+            y += m.px(SMALL_LINE);
+        }
+    }
+    y += gap;
+    fb.fill_rect(x, y, w, 1, c.rule);
+    y += gap;
+    for line in &live {
+        fb.text_ttf(x as i32, y as i32, line, c.muted, SMALL_PX);
+        y += m.px(SMALL_LINE);
     }
 }

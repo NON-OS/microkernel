@@ -37,6 +37,7 @@ mod paint_name;
 mod paint_panel;
 mod paint_row;
 mod pump;
+mod sheet;
 mod start;
 mod theme;
 mod view;

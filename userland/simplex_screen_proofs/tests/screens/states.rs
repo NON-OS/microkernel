@@ -233,6 +233,25 @@ pub fn first_empty() -> Model {
     m
 }
 
+/// A one-time invitation the core made, shown with its code: the first
+/// thing a person shows the phone across the table.
+pub fn first_invite() -> Model {
+    use simplex_screen_proofs::model::panel::{Panel, PanelKind};
+    let mut m = first_empty();
+    let key = "MCowBQYDK2VuAyEA".to_string() + &"q7Zr0Kc3Xv9LmT2pWb8NsYe4Hd6Jf1Ug".repeat(2);
+    let link = format!(
+        "https://simplex.chat/invitation#/?v=2-7&smp=smp%3A%2F%2F{}%40{}.onion%2F{}%23%2F%3Fv%3D1-3%26dh%3D{}&e2e=v%3D2-3%26x3dh%3D{}%2C{}",
+        "u2dS9sG8nMfURyZ8b4mh4ZwRUNdtYNj5XM3hhYAqu0A",
+        "o5vmywmrnaxalvz6wi3zicyftgio6psuvyniis6gco6bp6ekl4cqj4id",
+        "kLc8Qw3aJ0zx7RtYpV2nB5mH1dF6gE9s",
+        key,
+        key,
+        key
+    );
+    m.panel = Some(Panel { kind: PanelKind::Invitation, link });
+    m
+}
+
 /// The chats listed and none of them open: the ways to begin stand where a
 /// chat would, with no message field.
 pub fn none_open() -> Model {

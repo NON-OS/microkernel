@@ -1,0 +1,122 @@
+[
+ {
+  "name": "card-as-wide-as-the-pane",
+  "file": "userland/capsule_simplex_ui/src/ui/sheet.rs",
+  "old": "let width = w.saturating_sub(2 * m.px(PAD)).min(m.px(CARD_W));",
+  "new": "let width = w.saturating_sub(m.px(PAD)).min(m.px(CARD_W) * 3);",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "large_contrast"
+  ]
+ },
+ {
+  "name": "words-above-the-ways-one-line",
+  "file": "userland/capsule_simplex_ui/src/ui/hit.rs",
+  "old": "    card_at(m, x, w, h, lines as u32 * m.px(WAYS_WORDS_H) + m.px(WAYS_WORDS_GAP) + rows)",
+  "new": "    card_at(m, x, w, h, m.px(WAYS_WORDS_H) + m.px(WAYS_WORDS_GAP) + rows)",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "large_contrast"
+  ]
+ },
+ {
+  "name": "way-words-run-under-the-chip",
+  "file": "userland/capsule_simplex_ui/src/ui/hit.rs",
+  "old": "    w.saturating_sub(way_chip(m, keys).0 + 4 * m.px(PAD))",
+  "new": "    w.saturating_sub(way_chip(m, keys).0 / 4)",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "large_contrast"
+  ]
+ },
+ {
+  "name": "way-words-cut-to-one-line",
+  "file": "userland/capsule_simplex_ui/src/ui/paint_chat.rs",
+  "old": "        let mut lines = wrap(way.says, BODY_PX, room);",
+  "new": "        let mut lines = alloc::vec![ellipsize(way.says, BODY_PX, room)];",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "large_contrast"
+  ]
+ },
+ {
+  "name": "received-bubble-without-edge",
+  "file": "userland/capsule_simplex_ui/src/ui/bubble_draw.rs",
+  "old": "    if fill == c.ground {",
+  "new": "    if false {",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "large_contrast"
+  ]
+ },
+ {
+  "name": "code-at-the-left",
+  "file": "userland/capsule_simplex_ui/src/ui/paint_panel.rs",
+  "old": "    let x = x + w.saturating_sub(drawn) / 2;",
+  "new": "    let x = x;",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "card-at-the-top",
+  "file": "userland/capsule_simplex_ui/src/ui/sheet.rs",
+  "old": "    let top = (h.saturating_sub(tall) * 2 / 5).max(floor);",
+  "new": "    let top = floor;",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "screens"
+  ]
+ },
+ {
+  "name": "link-before-the-code",
+  "file": "userland/capsule_simplex_ui/src/ui/paint_panel.rs",
+  "old": "    let least = all.len().min(LINK_LEAST) as u32 * line;",
+  "new": "    let least = all.len().min(LINK_LINES) as u32 * line;",
+  "crate": "userland/simplex_screen_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "screens"
+  ]
+ }
+]

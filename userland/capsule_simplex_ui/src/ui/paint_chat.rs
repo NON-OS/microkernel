@@ -20,13 +20,15 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::layout;
-use super::bubble::width;
 use super::bubble_draw::draw;
 use super::fit::{ellipsize, wrap};
-use super::hit::{compose_at, ways_at, ways_words_at};
-use super::metrics::{BODY_PX, GAP, HEADER_H, LINE, PAD, SMALL_LINE, SMALL_PX};
+use super::hit::{
+    compose_at, way_chip, way_room, ways_at, ways_card, ways_words, ways_words_at, WAYS_WORDS_H,
+};
+use super::metrics::{BODY_PX, GAP, HEADER_H, PAD, SMALL_LINE, SMALL_PX, TITLE_PX};
 use super::paint_field::{field, Field};
 use super::paint_header::header;
+use super::sheet::card;
 use super::view::{Span, View};
 use crate::model::begin::{COMMAND_HINT, WAYS};
 use crate::model::chat::Chat;
@@ -76,25 +78,51 @@ fn edge(chat: &Chat) -> Option<&'static str> {
     }
 }
 
-/// The ways to begin, one pressable row each, under the words that say why,
-/// where the open chat would be.
-fn ways(fb: &mut PaintBuffer, v: &View, s: Span) {
+/// The ways to begin, one pressable row each on a card, under the words
+/// that say why, where the open chat would be.
+fn ways(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     let (m, c) = (v.m, &v.c);
-    let (x, y) = ways_words_at(m, s.x);
-    let max = s.w.saturating_sub(2 * m.px(PAD));
-    let words = crate::model::says::nothing_open(v.model);
-    for (n, line) in wrap(words, BODY_PX, max).iter().take(1).enumerate() {
-        fb.text_ttf(x as i32, (y + n as u32 * m.px(LINE)) as i32, line, c.muted, BODY_PX);
+    let words = ways_words(m, s.w, crate::model::says::nothing_open(v.model));
+    card(fb, m, c, ways_card(m, s.x, s.w, h, words.len()));
+    let (x, mut y) = ways_words_at(m, s.x, s.w, h, words.len());
+    let rows = ways_at(m, s.x, s.w, h, words.len());
+    for line in &words {
+        fb.text_ttf(x as i32, y as i32, line, c.text, TITLE_PX);
+        y += m.px(WAYS_WORDS_H);
     }
-    for (&(x, y, w, h), way) in ways_at(m, s.x, s.w).iter().zip(WAYS.iter()) {
-        fb.fill_rect(x, y, w, h, c.pane);
-        let keys_w = width(way.keys, SMALL_PX);
-        let room = w.saturating_sub(keys_w + 3 * m.px(PAD));
-        let text_y = (y + h / 2).saturating_sub(m.px(9)) as i32;
-        let says = ellipsize(way.says, BODY_PX, room);
-        fb.text_ttf((x + m.px(PAD)) as i32, text_y, &says, c.text, BODY_PX);
-        let keys_x = (x + w).saturating_sub(m.px(PAD) + keys_w) as i32;
-        fb.text_ttf(keys_x, text_y + m.px(2) as i32, way.keys, c.muted, SMALL_PX);
+    for (&(x, y, w, h), way) in rows.iter().zip(WAYS.iter()) {
+        let r = m.px(10).min(h / 2);
+        fb.fill_round(x, y, w, h, r, c.ground);
+        fb.stroke_round(x, y, w, h, r, 1, c.rule);
+        fb.fill_rect(
+            x + m.px(PAD),
+            y + m.px(14),
+            m.px(3),
+            h.saturating_sub(2 * m.px(14)),
+            c.accent,
+        );
+        let (chip_w, chip_h) = way_chip(m, way.keys);
+        let room = way_room(m, w, way.keys);
+        // Two lines when one is too narrow, as at the largest text in half a
+        // screen; the row is tall enough for both at every size.
+        let mut lines = wrap(way.says, BODY_PX, room);
+        if lines.len() > 2 {
+            let rest = lines[1..].join(" ");
+            lines.truncate(1);
+            lines.push(ellipsize(&rest, BODY_PX, room));
+        }
+        let line = m.px(SMALL_LINE) + m.px(4);
+        let block = line * lines.len() as u32;
+        let mut text_y = (y + h / 2).saturating_sub(block / 2) as i32;
+        for says in &lines {
+            fb.text_ttf((x + 2 * m.px(PAD)) as i32, text_y, says, c.text, BODY_PX);
+            text_y += line as i32;
+        }
+        let chip_x = (x + w).saturating_sub(m.px(PAD) + chip_w);
+        let chip_y = y + (h - chip_h.min(h)) / 2;
+        fb.stroke_round(chip_x, chip_y, chip_w, chip_h, chip_h / 2, 1, c.rule);
+        let keys_y = (chip_y + chip_h / 2).saturating_sub(m.px(8)) as i32;
+        fb.text_ttf((chip_x + m.px(8)) as i32, keys_y, way.keys, c.muted, SMALL_PX);
     }
 }
 
@@ -105,7 +133,7 @@ pub fn chat(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     fb.fill_rect(s.x, 0, s.w, h, v.c.ground);
     if v.model.begins() {
         header(fb, v, s);
-        ways(fb, v, s);
+        ways(fb, v, s, h);
         return;
     }
     let (fx, compose_y, fw, fh) = compose_at(m, s.x, s.w, h);
