@@ -1,0 +1,98 @@
+[
+ {
+  "name": "scheme-case-kept",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "link.as_bytes()[..s.len()].eq_ignore_ascii_case(s.as_bytes())",
+  "new": "link.starts_with(*s)",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "connect_tests"
+ },
+ {
+  "name": "scheme-as-pasted",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "Some([scheme, &link[scheme.len()..]].concat())",
+  "new": "Some(link)",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "connect_tests"
+ },
+ {
+  "name": "lines-not-trimmed",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "text.lines().map(str::trim).collect()",
+  "new": "text.lines().collect()",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "connect_tests"
+ },
+ {
+  "name": "link-field-first-line",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "        self.focus == Focus::Link\n",
+  "new": "        false\n",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "connect_tests"
+ },
+ {
+  "name": "bad-link-as-refusal",
+  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+  "old": "Resp::Error(e) if e.ends_with(\"invalidConnReq\") =>",
+  "new": "Resp::Error(e) if e.is_empty() =>",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "connect_tests"
+ },
+ {
+  "name": "name-rule-unchecked",
+  "file": "userland/capsule_simplex_ui/src/model/start_name.rs",
+  "old": "let asked = self.phase == Phase::Ask && core_takes(name);",
+  "new": "let asked = self.phase == Phase::Ask;",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "start_name_tests"
+ },
+ {
+  "name": "name-length-in-bytes",
+  "file": "userland/capsule_simplex_ui/src/model/start_name.rs",
+  "old": "name.chars().count() <= CORE_CHARS",
+  "new": "name.len() <= CORE_CHARS",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "start_name_tests"
+ },
+ {
+  "name": "name-lead-taken",
+  "file": "userland/capsule_simplex_ui/src/model/start_name.rs",
+  "old": "        && !name.starts_with(['_', '-'])\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "start_name_tests"
+ },
+ {
+  "name": "name-double-space-taken",
+  "file": "userland/capsule_simplex_ui/src/model/start_name.rs",
+  "old": "        && !name.contains(\"  \")\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "start_name_tests"
+ },
+ {
+  "name": "name-odd-space-taken",
+  "file": "userland/capsule_simplex_ui/src/model/start_name.rs",
+  "old": "            || (c.is_whitespace() && c != ' ')\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "start_name_tests"
+ },
+ {
+  "name": "name-zero-width-taken",
+  "file": "userland/capsule_simplex_ui/src/model/start_name.rs",
+  "old": "            || matches!(c, '\\u{200B}'..='\\u{200F}' | '\\u{2060}' | '\\u{FEFF}')\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "start_name_tests"
+ },
+ {
+  "name": "name-marks-taken",
+  "file": "userland/capsule_simplex_ui/src/model/start_name.rs",
+  "old": "        REFUSED.contains(&c)\n            ||",
+  "new": "        false\n            ||",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "start_name_tests"
+ }
+]

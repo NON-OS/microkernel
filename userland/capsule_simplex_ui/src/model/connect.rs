@@ -29,10 +29,21 @@ use crate::proto::cmd::Cmd;
 /// How a SimpleX link begins: the web form of a relay, or the app scheme.
 const SCHEMES: [&str; 2] = ["https://", "simplex:/"];
 
-/// `text` as a link to hand the core, or None when it is not one.
+/// `text` as a link to hand the core, or None when it is not one: its ends
+/// trimmed and its scheme in small letters, as a phone that capitalises the
+/// first letter of a field leaves it (the core refuses `Https://`).
 pub fn simplex_link(text: &str) -> Option<String> {
     let link = clean::link(text.trim())?;
-    SCHEMES.iter().any(|s| link.starts_with(s) && link.len() > s.len()).then_some(link)
+    let scheme = SCHEMES.iter().find(|s| {
+        link.len() > s.len() && link.as_bytes()[..s.len()].eq_ignore_ascii_case(s.as_bytes())
+    })?;
+    Some([scheme, &link[scheme.len()..]].concat())
+}
+
+/// Text pasted into the link field: its lines, each trimmed, joined into
+/// one, as a link copied from where it was wrapped arrives in pieces.
+pub fn joined(text: &str) -> String {
+    text.lines().map(str::trim).collect()
 }
 
 impl Model {
@@ -41,6 +52,12 @@ impl Model {
         self.panel = None;
         self.link.clear();
         self.focus = Focus::Link;
+    }
+
+    /// Whether a paste takes every line of the clipboard: the link field
+    /// does, joining them (joined); every other field takes the first.
+    pub fn takes_lines(&self) -> bool {
+        self.focus == Focus::Link
     }
 
     /// Enter in the field: the link to the core, or why it is not one.

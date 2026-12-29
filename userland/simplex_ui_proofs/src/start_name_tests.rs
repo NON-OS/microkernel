@@ -72,3 +72,57 @@ fn a_named_core_that_keeps_ending_stops_and_a_refusal_stops() {
     launch_at(&mut r, 0, -1);
     assert!(matches!(r.phase, Phase::Stopped(_)));
 }
+
+/// Each kind of name as the pinned core answered it on its first start on
+/// the host: taken, it listened; refused, it ended before it listened.
+#[test]
+fn a_name_the_core_refuses_is_never_handed_to_it() {
+    use crate::model::start_name::{core_takes, CORE_CHARS};
+    let taken = ["Alice Smith", "Ålice", "\u{1F600} smile", "a:b", "a<b", " Ada ", "hourname1"];
+    for name in taken {
+        assert!(core_takes(name), "{name:?}");
+    }
+    let long = "x".repeat(CORE_CHARS + 1);
+    let long_wide = "Å".repeat(CORE_CHARS + 1);
+    let refused = [
+        "@bob",
+        "#x",
+        "a'b",
+        "a#b",
+        "a@b",
+        "a,b",
+        "a\"b",
+        "a\u{a0}b",
+        "a  b",
+        "a\u{200B}b",
+        "a`b",
+        "a/b",
+        "_x",
+        "-x",
+        "a.b",
+        &long,
+        &long_wide,
+    ];
+    for name in refused {
+        assert!(!core_takes(name), "{name:?}");
+    }
+    assert!(core_takes(&"x".repeat(CORE_CHARS)) && core_takes(&"Å".repeat(CORE_CHARS)));
+    let mut s = Start::new();
+    let (_, at) = launch_at(&mut s, 0, 0);
+    launch_at(&mut s, at + LOOK_MS, 0);
+    assert_eq!(s.phase, Phase::Ask);
+    assert!(!s.named("@bob"), "refused before the core is started with it");
+    assert_eq!(s.phase, Phase::Ask, "asked again");
+    assert!(s.named("bob"));
+    assert_eq!(s.phase, Phase::Launch(Some("--user-display-name=bob".into())));
+}
+
+/// The sentence asked again with says what the core takes and what to do.
+#[test]
+fn the_rule_asked_again_with_says_what_to_type() {
+    use crate::model::says::NAME_RULE;
+    assert!(NAME_RULE.contains("at most 50 characters") && NAME_RULE.contains("type another"));
+    for c in ['#', '@', ',', '.', '/', '\'', '"', '`'] {
+        assert!(NAME_RULE.contains(c), "{c}");
+    }
+}

@@ -17,13 +17,11 @@
 //! core has no profile yet, handed to the start once given, and why it
 //! stopped when it did (model/start.rs).
 
-use alloc::format;
 use alloc::string::String;
 
 use super::app::SimplexUi;
 use crate::model::focus::Focus;
 use crate::model::start::Phase;
-use crate::model::start_name::NAME_MAX;
 
 impl SimplexUi {
     /// True when the window must repaint.
@@ -34,7 +32,7 @@ impl SimplexUi {
             (Phase::Ask, Focus::Named) if start.named(&model.name) => "starting SimpleX".into(),
             (Phase::Ask, Focus::Named) => {
                 model.focus = Focus::Name;
-                format!("a name of at most {NAME_MAX} bytes, with no control characters")
+                String::from(crate::model::says::NAME_RULE)
             }
             (Phase::Ask, f) if f != Focus::Name => return model.asked_name(),
             (Phase::Up, Focus::Name | Focus::Named) => {

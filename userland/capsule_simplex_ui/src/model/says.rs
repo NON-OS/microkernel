@@ -21,6 +21,13 @@ use super::focus::Conn;
 /// The notice beside a one-time link the core just made.
 pub const INVITATION: &str = "a one-time link for one person: show the code or copy the link";
 
+/// The core could not read a link that looked like one.
+pub const BAD_LINK: &str = "SimpleX could not read that link: ask them to send it again, then \
+     paste all of it here with Ctrl+L and Ctrl+V";
+/// A name the core would not take on its first start.
+pub const NAME_RULE: &str = "SimpleX takes a name of letters, digits and single spaces, at most \
+     50 characters, with none of # @ , . / ' \" `: type another and press Enter";
+
 pub const NO_ADDRESS: &str = "no address yet; type /address to make one";
 pub const NOT_A_LINK: &str =
     "that is not a SimpleX link: paste the whole link they gave you, which starts with https:// or simplex:/";
