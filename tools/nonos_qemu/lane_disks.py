@@ -15,7 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """The lanes with a disk behind their device, one line each: the disk's size,
-then the QEMU arguments. {drive} is the disk's -drive value and {id} its id.
+then the QEMU arguments. {drive} is the disk's -drive value, {id} its id
+and {path} its file.
 Every id starts lane- so a lane never meets one of machine.py's, and every
 lane can be added to the same machine."""
 
@@ -53,9 +54,12 @@ DISKS = {
     # A stick on the machine's own xHCI controller, beside the boot disk.
     "xhci-stick": (STICK, "-drive {drive} -device usb-storage,bus=xhci.0,drive={id},removable=on"),
     # The same stick with a device id, so a row can pull it out of the
-    # running machine (nonos-drive unplug:lane-xhci-stick).
-    "xhci-stick-pull": (STICK, "-drive {drive} -device usb-storage,bus=xhci.0,drive={id},removable=on,"
-                        "id=lane-xhci-stick"),
+    # running machine (nonos-drive unplug:lane-xhci-stick) and plug it in
+    # again by the same drive. Its disk is a -blockdev node, which outlives
+    # the device: QEMU deletes a -drive with the device that used it, and a
+    # plug of the stick then named a drive that was gone.
+    "xhci-stick-pull": (STICK, "-blockdev driver=raw,node-name={id},file.driver=file,file.filename={path} "
+                        "-device usb-storage,bus=xhci.0,drive={id},removable=on,id=lane-xhci-stick"),
     "uhci": (STICK, usb("-device piix3-usb-uhci,id=lane-uhci", "lane-uhci.0")),
     "ohci": (STICK, usb("-device pci-ohci,id=lane-ohci", "lane-ohci.0")),
     "pvscsi": (CARD, scsi("pvscsi", "lane-pvscsi")),

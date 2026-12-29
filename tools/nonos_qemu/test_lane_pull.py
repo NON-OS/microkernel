@@ -21,11 +21,14 @@ without them is the one it was. Nothing here starts QEMU."""
 import os
 import sys
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
 from nonos_qemu import lanes, machine  # noqa: E402
+
+ROOT = Path(HERE).parents[1]
 
 
 def devices(swaps=None):
@@ -39,6 +42,18 @@ class StickPull(unittest.TestCase):
                       "id=lane-xhci-stick", " ".join(p.args))
         self.assertEqual(p.images, [("/d/lane-xhci-stick-pull.img", 256 << 20)])
         self.assertEqual(p.swaps, {})
+
+    def test_the_pulled_stick_can_be_plugged_in_again_by_its_drive(self):
+        # QEMU deletes a -drive with the device that used it, so the row's
+        # plug, by the same drive, named one gone. A -blockdev node stays.
+        args = lanes.plan(["xhci-stick-pull"], "/d").args
+        self.assertIn("-blockdev", args)
+        node = args[args.index("-blockdev") + 1]
+        self.assertIn("node-name=lane-xhci-stick-pull-disk", node.split(","))
+        self.assertIn("file.filename=/d/lane-xhci-stick-pull.img", node.split(","))
+        self.assertNotIn("-drive", args)
+        steps = (ROOT / "userland/usb_msc_proofs/boot/usb-second-stick.steps").read_text()
+        self.assertIn("plug:usb-storage,bus=xhci.0,drive=lane-xhci-stick-pull-disk,", steps)
 
     def test_the_plain_stick_is_as_it_was(self):
         args = " ".join(lanes.plan(["xhci-stick"], "/d").args)

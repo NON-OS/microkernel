@@ -1,0 +1,9 @@
+[
+ {
+  "name": "pull-stick-on-a-drive-again",
+  "file": "tools/nonos_qemu/lane_disks.py",
+  "old": "\"-blockdev driver=raw,node-name={id},file.driver=file,file.filename={path} \"",
+  "new": "\"-drive {drive} \"",
+  "cmd": ["sh", "-c", "cd tools && python3 -m unittest -q nonos_qemu.test_lane_pull"]
+ }
+]

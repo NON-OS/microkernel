@@ -34,9 +34,10 @@ ALL += ["nic=igb", "iommu=intel", "battery=low"]
 
 
 def ids(args):
-    """Every id= and every drive= the lines name."""
+    """Every id= (and -blockdev node-name=) and every drive= the lines name."""
     pairs = [p for line in args for p in line.split(",")]
-    return [p[3:] for p in pairs if p.startswith("id=")], [p[6:] for p in pairs if p.startswith("drive=")]
+    made = [p.split("=", 1)[1] for p in pairs if p.startswith(("id=", "node-name="))]
+    return made, [p[6:] for p in pairs if p.startswith("drive=")]
 
 
 class Lanes(unittest.TestCase):
@@ -79,7 +80,8 @@ class Lanes(unittest.TestCase):
         for path, size in p.images:
             self.assertEqual(os.path.dirname(path), "/a dir")
             self.assertEqual(size & (size - 1), 0, path)
-            self.assertTrue(any(w.startswith(f"file={path},") for w in p.args), "a path is one argument")
+            one = any(w.startswith(f"file={path},") or w.endswith(f"file.filename={path}") for w in p.args)
+            self.assertTrue(one, "a path is one argument")
 
     def test_one_nic_a_known_one(self):
         for bad in (["nic=e1000", "nic=igb"], ["nic=virtio-net-pci"], ["emmc", "sdcard"]):

@@ -65,7 +65,7 @@ def plan(names, root, audio="none"):
             path = os.path.join(root, f"lane-{name}.img")
             images.append((path, size))
             ident = f"lane-{name}-disk"
-            args += lines(template, drive=f"file={path},if=none,id={ident},format=raw", id=ident)
+            args += lines(template, drive=f"file={path},if=none,id={ident},format=raw", id=ident, path=path)
         else:
             raise LaneError(f"no lane {name!r}: the lanes are {', '.join(NAMES)}")
     if "audio" in swaps and "nic" not in swaps:
