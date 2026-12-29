@@ -46,6 +46,7 @@ impl App for CityApp {
 
     fn on_tick(&mut self) -> bool {
         self.now = self.clock.now();
+        super::recordings::follow_tick(self);
         let due = self.last_look.is_none_or(|t| self.now >= t + LOOK_EVERY_MS);
         if due || self.eyes.moved() {
             self.look();

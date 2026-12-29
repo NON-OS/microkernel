@@ -45,6 +45,8 @@ pub struct CityApp {
     /// A recording being replayed instead of the live city, with its own
     /// slider.
     pub(super) replay: Option<(Replay, Timeline)>,
+    /// When the replay was last read again to follow its file (recordings::follow_tick).
+    pub(super) followed_at: u64,
     pub(super) square: Square,
     pub(super) eyes: Eyes,
     /// The art direction shown, and the renderers behind each.
@@ -92,6 +94,7 @@ impl CityApp {
             hud: Hud::new(),
             store: Store::new(),
             replay: None,
+            followed_at: 0,
             square: Square::new(),
             eyes: Eyes::new(),
             look: super::looks::Look::Ascii,

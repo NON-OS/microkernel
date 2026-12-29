@@ -21,7 +21,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_city::recorder::{fork_tape, Tape};
+use nonos_city::recorder::{follow, follow_due, fork_tape, Playhead, Tape};
 use nonos_city::City;
 use nonos_eventlog::{Event, LogError, LogReader};
 use nonos_libc::mk_getpid;
@@ -96,4 +96,22 @@ pub fn from_logs(logs: Vec<Vec<u8>>, name: &str) -> Result<Replay, &'static str>
         tape = fork_tape(&tape, &pair[0], &pair[1]).map_err(|_| "a fork its parent refuses")?;
     }
     Ok(Replay { logs, tape, name: String::from(name) })
+}
+
+/// A recording at the live end of its slider follows its file: read again
+/// every two seconds, the records it gained are drawn (nonos_city
+/// recorder::follow). An agent run keeps its log whole in /home/.city after
+/// each step (userland/tool_agent), so the City draws the run as it goes.
+pub fn follow_tick(app: &mut super::app::CityApp) {
+    let Some((replay, timeline)) = app.replay.as_mut() else { return };
+    if !follow_due(timeline.playhead == Playhead::Live, app.now, app.followed_at) {
+        return;
+    }
+    app.followed_at = app.now;
+    let mut path = Vec::from(DIR);
+    path.push(b'/');
+    path.extend_from_slice(replay.name.as_bytes());
+    let Ok(grown) = vfs::read_file(mk_getpid(), &path, MAX_LOG) else { return };
+    let Some(log) = replay.logs.last_mut() else { return };
+    let _ = follow(&mut replay.tape, log, grown);
 }

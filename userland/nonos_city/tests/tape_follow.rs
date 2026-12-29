@@ -82,3 +82,62 @@ fn a_memory_refusal_is_tallied_with_the_other_kinds() {
     assert_eq!(c.boxes[9], 3);
     assert_eq!(Stats::of(&c).refusals, 3);
 }
+
+/// The log of a run as its file stands after each of its steps.
+fn steps(n: u16) -> Vec<Vec<u8>> {
+    let mut w = LogWriter::new(LogHeader { log_id: [3; 16], start_ms: 0 });
+    let mut out = vec![w.bytes().to_vec()];
+    for i in 0..n {
+        let path = format!("calc{i}.py");
+        w.append(u64::from(i) * 100, &edit(&path, 1)).unwrap();
+        out.push(w.bytes().to_vec());
+    }
+    out
+}
+
+#[test]
+fn a_recording_followed_as_its_file_grows_draws_each_step() {
+    use nonos_city::recorder::follow;
+    let files = steps(5);
+    let mut tape = Tape::new(City::new(), 0);
+    tape.catch_up(&files[1]).unwrap();
+    let mut log = files[1].clone();
+    assert_eq!(follow(&mut tape, &mut log, files[3].clone()), Ok(2));
+    assert_eq!(log, files[3]);
+    assert_eq!(follow(&mut tape, &mut log, files[3].clone()), Ok(0), "nothing new");
+    assert_eq!(follow(&mut tape, &mut log, files[5].clone()), Ok(2));
+    let mut whole = City::new();
+    LogReader::new(&files[5]).unwrap().for_each(|r| whole.apply(&r.unwrap()));
+    assert_eq!(*tape.head(), whole, "following is replaying the whole file");
+}
+
+#[test]
+fn a_file_that_shrank_is_another_log_or_does_not_read_changes_nothing() {
+    use nonos_city::recorder::follow;
+    let files = steps(4);
+    let mut tape = Tape::new(City::new(), 0);
+    tape.catch_up(&files[3]).unwrap();
+    let before = tape.head().clone();
+    let mut log = files[3].clone();
+    assert_eq!(follow(&mut tape, &mut log, files[2].clone()), Ok(0), "shorter");
+    let mut other = LogWriter::new(LogHeader { log_id: [4; 16], start_ms: 0 });
+    for i in 0..9u64 {
+        other.append(i, &edit("x.py", 2)).unwrap();
+    }
+    assert_eq!(follow(&mut tape, &mut log, other.bytes().to_vec()), Ok(0), "another log");
+    // Read while the run rewrites it: its last record cut short.
+    let torn = files[4][..files[4].len() - 3].to_vec();
+    assert_eq!(follow(&mut tape, &mut log, torn), Err("a recording that does not read"));
+    assert_eq!(log, files[3]);
+    assert_eq!(*tape.head(), before);
+}
+
+#[test]
+fn a_follow_is_due_at_the_live_end_every_two_seconds() {
+    use nonos_city::recorder::{follow_due, FOLLOW_EVERY_MS};
+    assert_eq!(FOLLOW_EVERY_MS, 2000);
+    assert!(follow_due(true, 5000, 3000));
+    assert!(!follow_due(true, 4999, 3000));
+    assert!(!follow_due(false, 9000, 0), "a held or playing slider is not followed");
+    assert!(follow_due(true, 0, 0) == false);
+}
