@@ -5529,6 +5529,8 @@
   ],
   "include": [
    ".cargo",
+   "src/crypto/util/argon2",
+   "src/crypto/util/constant_time/barriers.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -5557,6 +5559,7 @@
    "userland/nonos_hash",
    "userland/nonos_linux_pack",
    "userland/nonos_linux_policy",
+   "userland/nonos_lock",
    "userland/nonos_pixel_rows",
    "userland/nonos_route_link",
    "userland/nonos_serve_wire",
@@ -5590,6 +5593,8 @@
   ],
   "include": [
    ".cargo",
+   "src/crypto/util/argon2",
+   "src/crypto/util/constant_time/barriers.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -5624,6 +5629,7 @@
    "userland/nonos_hash",
    "userland/nonos_linux_pack",
    "userland/nonos_linux_policy",
+   "userland/nonos_lock",
    "userland/nonos_pixel_rows",
    "userland/nonos_route_link",
    "userland/nonos_serve_wire",

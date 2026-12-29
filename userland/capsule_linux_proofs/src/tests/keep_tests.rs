@@ -23,7 +23,7 @@
 use std::collections::BTreeMap;
 
 use crate::linux::keep::record::MAGIC;
-use crate::linux::keep::rule::{stand, Fault, Stand, Volume, Writer, FILE_MAX};
+use crate::linux::keep::rule::{stand, Fault, Heads, Stand, Volume, Writer, FILE_MAX};
 use crate::linux::keep::wire::*;
 
 /// The volume's own hash, standing in for SHA-256 here.
@@ -93,6 +93,9 @@ impl Volume for Mem {
         self.linked.remove(name);
         Ok(())
     }
+}
+
+impl Heads for Mem {
     fn head(&mut self, name: &[u8], want: usize) -> Result<Option<Vec<u8>>, Fault> {
         if self.cut_at.is_some_and(|at| self.steps >= at) {
             return Err(Fault);
@@ -335,8 +338,11 @@ fn a_frame_reads_back_and_one_that_does_not_is_refused() {
     assert_eq!(request(&op), None);
     assert_eq!(request(&f[..f.len() - 1]), None);
     assert!(frame(PUT, 0, &vec![0; MAX_BODY + 1]).is_none());
-    let p = Put { kind: 2, seq: 1, offset: 0, total: 1, sha: [0; 32], chunk: b"x" };
-    assert_eq!(put_of(&put_body(&p).unwrap()), None, "no kind 2");
+    let p = Put { kind: 3, seq: 1, offset: 0, total: 1, sha: [0; 32], chunk: b"x" };
+    assert_eq!(put_of(&put_body(&p).unwrap()), None, "no kind 3");
+    let k = Put { kind: KEY, ..p };
+    assert_eq!(put_of(&put_body(&k).unwrap()), Some(k), "the key is a kind");
+    assert_eq!(drop_of(&drop_body(KEY, 0)), None, "and dropped never");
     let over = Put { kind: DELTA, seq: 1, offset: 2, total: 2, sha: [0; 32], chunk: b"x" };
     assert_eq!(put_of(&put_body(&over).unwrap()), None, "past its total");
 }
@@ -428,4 +434,44 @@ fn a_restart_between_any_two_writes_loses_nothing_and_reuses_no_number() {
         }
         assert_eq!(Writer::recover(HOME, &mut m).unwrap().stand(), w.stand());
     }
+}
+
+/// The home's key is put once, whole, as number 0, beside the home and
+/// apart from its records: a second key is refused, since the home is
+/// sealed under the first, and a key is never dropped.
+#[test]
+fn the_key_is_kept_once_and_never_taken_away() {
+    let (mut w, mut m) = (Writer::new(HOME, Stand::default()), Mem::default());
+    let sealed = vec![7u8; 80];
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &sealed, 4096), vec![ON_DISK]);
+    assert_eq!(m.linked[&b"/h-abcd000102030405-k"[..]], sealed);
+    assert_eq!(w.stand(), Stand::default(), "a key moves no number");
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[9u8; 80], 4096), vec![E_SEQ], "one is kept");
+    assert_eq!(m.linked[&name(&HOME, KEY, 0)], sealed);
+    assert_eq!(w.answer(&mut m, true, DROP, &drop_body(KEY, 0)), E_LEN);
+    assert!(m.linked.contains_key(&name(&HOME, KEY, 0)));
+    assert_eq!(put_all(&mut w, &mut m, DELTA, 1, &rec(1, b"d"), 64), vec![ON_DISK]);
+}
+
+#[test]
+fn a_key_comes_whole_as_number_nothing_and_small() {
+    let (mut w, mut m) = (Writer::new(HOME, Stand::default()), Mem::default());
+    assert_eq!(put_all(&mut w, &mut m, KEY, 1, &[1u8; 80], 4096), vec![E_LEN], "number 0 alone");
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[1u8; 80], 40), vec![E_LEN], "in one chunk");
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[1u8; 257], 4096), vec![E_FULL]);
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[], 4096), vec![E_LEN]);
+    assert!(m.linked.is_empty());
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[1u8; 256], 4096), vec![ON_DISK]);
+}
+
+#[test]
+fn a_key_that_does_not_link_is_not_kept() {
+    let (mut w, mut m) = (Writer::new(HOME, Stand::default()), Mem::default());
+    m.fail_feed = true;
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[1u8; 80], 4096), vec![E_IO]);
+    assert!(m.linked.is_empty() && m.stream.is_none());
+    let mut bad = Put { kind: KEY, seq: 0, offset: 0, total: 80, sha: [0; 32], chunk: &[1u8; 80] };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&bad).unwrap()), E_IO, "its hash is not that");
+    bad.sha = hash(&[1u8; 80]);
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&bad).unwrap()), ON_DISK);
 }

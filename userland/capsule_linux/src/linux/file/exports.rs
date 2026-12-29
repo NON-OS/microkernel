@@ -29,7 +29,7 @@ pub use super::eventfd::io::{read as event_read, write as event_write};
 pub use super::eventfd::open::eventfd2;
 pub use super::eventfd::ready::bits as event_bits;
 pub use super::fsync::{fsync, sync, sync_file_range, syncfs};
-pub use super::kept_view::home_files;
+pub use super::kept_view::{home_files, place_home};
 pub use super::link::{linkat, symlinkat};
 pub use super::memfd::{fcntl_seal, is_seal_cmd, map_sealed, memfd_write, resize_sealed};
 pub use super::memfd::{is_memfd, memfd_create, seals_keep, seals_start, write_sealed};

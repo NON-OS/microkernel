@@ -25,8 +25,8 @@ use alloc::vec::Vec;
 
 use super::record::{seq_of, HEAD};
 use super::wire::{
-    drop_of, name, put_of, Put, DELTA, DROP, E_ACCES, E_FULL, E_IO, E_LEN, E_SEQ, OK, ON_DISK, PUT,
-    SNAPSHOT,
+    drop_of, name, put_of, Put, DELTA, DROP, E_ACCES, E_FULL, E_IO, E_LEN, E_SEQ, KEY, KEY_MAX, OK,
+    ON_DISK, PUT, SNAPSHOT,
 };
 
 /// The most one file of a kept home holds: the room of the largest home.
@@ -36,8 +36,15 @@ pub const FILE_MAX: u64 = 64 * 1024 * 1024;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Fault;
 
+/// What a restart reads of the data volume: the first bytes of a file.
+pub trait Heads {
+    /// The first bytes of the linked file `name` (as many as `want`, or the
+    /// whole of a shorter one), None when it is not there.
+    fn head(&mut self, name: &[u8], want: usize) -> Result<Option<Vec<u8>>, Fault>;
+}
+
 /// The data volume, as the writer feeds it (mk_data_feed_*).
-pub trait Volume {
+pub trait Volume: Heads {
     /// Begin a file of `total` bytes with SHA-256 `sha`.
     fn begin(&mut self, name: &[u8], sha: &[u8; 32], total: u64) -> Result<(), Fault>;
     fn feed(&mut self, chunk: &[u8]) -> Result<(), Fault>;
@@ -45,9 +52,6 @@ pub trait Volume {
     /// its hash is the one named; without, discard the stream.
     fn end(&mut self, keep: bool) -> Result<(), Fault>;
     fn remove(&mut self, name: &[u8]) -> Result<(), Fault>;
-    /// The first bytes of the linked file `name` (as many as `want`, or the
-    /// whole of a shorter one), None when it is not there.
-    fn head(&mut self, name: &[u8], want: usize) -> Result<Option<Vec<u8>>, Fault>;
 }
 
 /// The file being fed.
@@ -88,7 +92,7 @@ pub const DELTAS_MAX: u64 = 4096;
 /// Where home `home` stands on `vol`: the newer of its two snapshot slots
 /// by the number each record says it has, then each delta after it in turn.
 /// The volume lists no names, so this is how a restart finds them.
-pub fn stand(vol: &mut dyn Volume, home: &[u8; 8]) -> Result<Stand, Fault> {
+pub fn stand<V: Heads + ?Sized>(vol: &mut V, home: &[u8; 8]) -> Result<Stand, Fault> {
     let mut snapshot = None;
     for slot in [0, 1] {
         if let Some(head) = vol.head(&name(home, SNAPSHOT, slot), HEAD)? {
@@ -156,6 +160,9 @@ impl Writer {
     }
 
     fn put(&mut self, vol: &mut dyn Volume, p: &Put<'_>) -> u8 {
+        if p.kind == KEY {
+            return self.put_key(vol, p);
+        }
         if p.offset == 0 {
             if self.stand.last.is_some_and(|last| p.seq <= last) {
                 return E_SEQ;
@@ -202,6 +209,36 @@ impl Writer {
             self.stand.snapshot = Some(seq);
         }
         ON_DISK
+    }
+
+    /// The home's key, in one chunk and only where none is kept: a key put
+    /// over the one the home is sealed under would lose the home. It is
+    /// no record, and moves no number.
+    fn put_key(&mut self, vol: &mut dyn Volume, p: &Put<'_>) -> u8 {
+        if p.seq != 0 || p.offset != 0 || p.chunk.len() as u64 != p.total || p.total == 0 {
+            return E_LEN;
+        }
+        if p.total > KEY_MAX {
+            return E_FULL;
+        }
+        let at = name(&self.home, KEY, 0);
+        match vol.head(&at, 1) {
+            Ok(None) => {}
+            Ok(Some(_)) => return E_SEQ,
+            Err(Fault) => return E_IO,
+        }
+        self.abandon(vol);
+        if vol.begin(&at, &p.sha, p.total).is_err() {
+            return E_IO;
+        }
+        if vol.feed(p.chunk).is_err() {
+            let _ = vol.end(false);
+            return E_IO;
+        }
+        match vol.end(true) {
+            Ok(()) => ON_DISK,
+            Err(Fault) => E_IO,
+        }
     }
 
     fn drop(&mut self, vol: &mut dyn Volume, kind: u8, seq: u64) -> u8 {

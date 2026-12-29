@@ -19,10 +19,7 @@
 //! left behind. The run role reads its own home's records (ForeignExec) and
 //! writes none of them.
 
-use alloc::vec::Vec;
-
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_libc::data::mk_data_read;
 use nonos_libc::ipc_call;
 
 use super::keeper::Keep;
@@ -31,10 +28,9 @@ use super::wire::{
     drop_body, frame, name, put_body, Put, DROP, HEADER, MAX_BODY, OK, ON_DISK, PUT, PUT_HEAD,
 };
 
-const KEEP_ROLE: &[u8] = b"app.linux.keep";
+pub const KEEP_ROLE: &[u8] = b"app.linux.keep";
 /// How long one frame waits for the keep role: a chunk is fed in that.
 const CALL_MS: u64 = 10_000;
-const ENOENT: i64 = -2;
 
 pub struct Client {
     pub home: [u8; 8],
@@ -69,17 +65,7 @@ impl Keep for Client {
     }
 
     fn there(&mut self, kind: u8, seq: u64) -> Option<[u8; 32]> {
-        let at = name(&self.home, kind, seq);
-        let mut whole = Vec::new();
-        let mut buf = alloc::vec![0u8; 64 * 1024];
-        loop {
-            match mk_data_read(&at, whole.len() as u64, &mut buf) {
-                ENOENT => return None,
-                0 => return Some(hash(&whole)),
-                n if n > 0 => whole.extend_from_slice(&buf[..n as usize]),
-                _ => return None,
-            }
-        }
+        super::disk::whole(&name(&self.home, kind, seq)).ok().flatten().map(|b| hash(&b))
     }
 
     fn drop(&mut self, kind: u8, seq: u64) {
