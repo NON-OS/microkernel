@@ -23,6 +23,12 @@ use crate::protocol::{
     encode_response, Request, EINVAL, MAX_DATA_BYTES, MAX_PATH_BYTES, OP_STORE_KEPT,
 };
 use crate::store::Store;
+use nonos_disk_map::{MAX_ENTRIES, NAME_LEN};
+
+/// Every child of one folder the disk can keep fits one reply: at most
+/// MAX_ENTRIES records, each named in at most NAME_LEN bytes after its two
+/// leading bytes. So no reply is cut, and no kept file is said gone.
+const _: () = assert!(MAX_ENTRIES * (2 + NAME_LEN) <= MAX_DATA_BYTES as usize);
 
 /// Which children of a folder a power off brings back. Payload: u32 caller
 /// pid, u8 len, the folder. Reply: per child kept, u8 how (Kept::byte), u8
@@ -54,9 +60,6 @@ pub fn store_kept(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
         let Ok(n) = u8::try_from(name.len()) else {
             continue;
         };
-        if body.len() + 2 + name.len() > MAX_DATA_BYTES as usize {
-            break;
-        }
         body.push(how.byte());
         body.push(n);
         body.extend_from_slice(name.as_bytes());
