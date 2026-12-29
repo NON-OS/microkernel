@@ -53,6 +53,8 @@ pub mod read;
 pub mod search;
 #[path = "../../capsule_vfs/src/server/handlers/stat.rs"]
 pub mod stat;
+#[path = "../../capsule_vfs/src/server/handlers/store_kept.rs"]
+pub mod store_kept;
 #[path = "../../capsule_vfs/src/server/handlers/store_persist.rs"]
 pub mod store_persist;
 

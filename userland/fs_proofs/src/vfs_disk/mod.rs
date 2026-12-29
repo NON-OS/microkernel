@@ -54,6 +54,8 @@ mod tests_full_said;
 #[cfg(test)]
 mod tests_gone;
 #[cfg(test)]
+mod tests_kept;
+#[cfg(test)]
 mod tests_left_out;
 #[cfg(test)]
 mod tests_load;

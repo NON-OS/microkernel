@@ -44,6 +44,8 @@ pub mod store_erase;
 pub mod store_free;
 #[path = "../../../capsule_vfs/src/blk/store_header.rs"]
 pub mod store_header;
+#[path = "../../../capsule_vfs/src/blk/store_kept.rs"]
+pub mod store_kept;
 #[path = "../../../capsule_vfs/src/blk/store_leftover.rs"]
 pub mod store_leftover;
 #[path = "../../../capsule_vfs/src/blk/store_remove.rs"]
