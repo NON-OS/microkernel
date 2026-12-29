@@ -41,4 +41,10 @@ impl CarrySource for StdVfs {
     fn read(&mut self, path: &str) -> Option<Vec<u8>> {
         std::fs::read(path).ok()
     }
+
+    /// `std::fs` cannot ask the vfs what the stick holds of a file, so no
+    /// file is taken as laid: the command line carries no file under /linux/.
+    fn as_laid(&mut self, _path: &str) -> bool {
+        false
+    }
 }

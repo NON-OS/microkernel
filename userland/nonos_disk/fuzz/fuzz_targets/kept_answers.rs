@@ -47,6 +47,9 @@ impl CarrySource for Boot {
     fn read(&mut self, path: &str) -> Option<Vec<u8>> {
         (path == ANSWERS).then(|| self.0.clone())
     }
+    fn as_laid(&mut self, _path: &str) -> bool {
+        false
+    }
 }
 
 fn answers(timezone: i8) -> Vec<u8> {

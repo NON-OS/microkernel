@@ -41,6 +41,9 @@ pub struct Carried {
     /// Files the vfs listed in those trees and would not return whole, or
     /// whose path the store cannot hold.
     pub data_unread: usize,
+    /// Files under /linux/ a session made or changed, which stay on the
+    /// stick: the new disk has them as the image laid them or not at all.
+    pub data_changed: usize,
     /// The wallpapers kept at setup that were carried, and those that could
     /// not be.
     pub wallpapers: super::Wallpapers,

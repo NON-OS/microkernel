@@ -17,7 +17,8 @@
 //! A running system's vfs in memory, as the carry sees one: whole paths,
 //! directories with a trailing slash, and a listing that returns anything
 //! merely starting with the prefix, as `std::fs::read_dir` on NONOS does.
-//! Files named in `unreadable` are listed and never returned.
+//! Files named in `unreadable` are listed and never returned. A file put is
+//! as the image laid it; one named in `changed` the session wrote.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -27,6 +28,7 @@ use nonos_disk::CarrySource;
 pub struct FakeVfs {
     pub files: BTreeMap<String, Vec<u8>>,
     pub unreadable: BTreeSet<String>,
+    pub changed: BTreeSet<String>,
 }
 
 impl FakeVfs {
@@ -49,5 +51,9 @@ impl CarrySource for FakeVfs {
             return None;
         }
         self.files.get(path).cloned()
+    }
+
+    fn as_laid(&mut self, path: &str) -> bool {
+        self.files.contains_key(path) && !self.changed.contains(path)
     }
 }

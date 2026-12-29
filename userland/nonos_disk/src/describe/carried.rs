@@ -38,10 +38,15 @@ pub fn carried_text(c: &Carried) -> String {
         1 => String::from(", 1 file they read"),
         n => format!(", {n} files they read"),
     };
+    let changed = match c.data_changed {
+        0 => String::new(),
+        1 => String::from(", 1 file changed since the image left out"),
+        n => format!(", {n} files changed since the image left out"),
+    };
     let walls = match c.wallpapers.carried {
         0 => String::new(),
         1 => String::from(", 1 wallpaper"),
         n => format!(", {n} wallpapers"),
     };
-    format!("{answers}, {} signed program{plural}{data}{walls}", c.programs)
+    format!("{answers}, {} signed program{plural}{data}{changed}{walls}", c.programs)
 }

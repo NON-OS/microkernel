@@ -59,4 +59,8 @@ impl CarrySource for DiskAnswers<'_> {
             _ => self.boot.read(path),
         }
     }
+
+    fn as_laid(&mut self, path: &str) -> bool {
+        self.boot.as_laid(path)
+    }
 }
