@@ -12,7 +12,7 @@ wait:5
 key:ctrl+alt+t
 wait:6
 shot:terminal
-type:about
+type:proofs
 key:ret
 wait:5
 shot:about

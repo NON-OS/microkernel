@@ -19,7 +19,7 @@ type:prove
 key:ret
 wait:180
 shot:proved
-type:about
+type:proofs
 key:ret
 wait:8
 shot:about-qr

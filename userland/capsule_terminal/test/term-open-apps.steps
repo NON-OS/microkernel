@@ -62,7 +62,7 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
-type:about
+type:proofs
 key:ret
 until:[TERM-OPEN] Proofs opened:60
 wait:10
