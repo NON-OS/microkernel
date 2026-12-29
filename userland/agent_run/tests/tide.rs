@@ -218,3 +218,21 @@ fn an_engine_that_sends_more_than_was_asked_is_refused() {
     let mut t = tide(flood);
     assert_eq!(t.ask("write add", 64), Err("engine.tide sent more tokens than were asked for"));
 }
+
+#[test]
+fn the_answer_is_shown_as_it_comes_and_a_split_character_waits_for_its_end() {
+    let e = "é".as_bytes();
+    let mut first = ids("x = '");
+    first.push(u32::from(e[0]));
+    let mut second = vec![u32::from(e[1])];
+    second.extend(ids("'"));
+    let mut t = tide(vec![
+        (Op::Poll, Say::Tokens(EndState::Running, first)),
+        (Op::Poll, Say::Tokens(EndState::Running, vec![])),
+        (Op::Poll, Say::Tokens(EndState::Stop, second)),
+    ]);
+    let mut pieces = Vec::new();
+    let all = t.ask_shown("write x", 64, &mut |p| pieces.push(p.to_string())).unwrap();
+    assert_eq!(all, "x = 'é'");
+    assert_eq!(pieces, ["x = '", "é'"], "no half character, no empty piece");
+}

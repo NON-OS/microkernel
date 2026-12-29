@@ -29,12 +29,16 @@
 
 extern crate alloc;
 
+pub mod diff;
 pub mod log;
+pub mod plan;
 pub mod ports;
 pub mod prompt;
 pub mod reply;
+pub mod review;
 pub mod run;
 pub mod sealed;
+pub mod show;
 pub mod tide;
 mod tide_wire;
 pub mod watch;
@@ -42,3 +46,4 @@ pub mod watch;
 pub use ports::{Answer, BoxEnd, Engine, Folder, TestBox, Verdict};
 pub use run::{Ended, Run, Step};
 pub use sealed::Sealed;
+pub use show::{Role, Show, Unseen};
