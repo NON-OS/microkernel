@@ -9610,7 +9610,8 @@
    "userland/libc/src/bringup/policy.rs",
    "userland/libc/src/bringup/recv_turn.rs",
    "userland/libc/src/bringup/run.rs",
-   "userland/libc/src/bringup/schedule.rs"
+   "userland/libc/src/bringup/schedule.rs",
+   "userland/libc/src/bringup/start.rs"
   ],
   "md": [],
   "signed": []

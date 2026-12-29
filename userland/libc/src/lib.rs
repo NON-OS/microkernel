@@ -95,7 +95,9 @@ pub use attest_policy::{parse_attest_policy, AttestPolicy, PolicyTree, ATTEST_PO
 pub use battery::{mk_battery_state, mk_battery_status, on_low_battery};
 pub use battery_low::{battery_low, LOW_BATTERY_REST_MS, LOW_PERCENT};
 pub use boot_census::mk_boot_census;
-pub use bringup::{bring_up, recv_ready, say_absent, start_driver, EXIT_ABSENT, EXIT_GAVE_UP};
+pub use bringup::{
+    bring_up, recv_ready, say_absent, start_driver, start_driver_until, EXIT_ABSENT, EXIT_GAVE_UP,
+};
 pub use broker::*;
 pub use caps::{
     call_refusal, cap_copy, cap_delete, cap_identify, cap_mint, cap_move, cap_revoke, ep_call,

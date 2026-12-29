@@ -1,0 +1,79 @@
+[
+ {
+  "name": "tries-ignore-whole-answer",
+  "file": "userland/libc/src/bringup/attempts.rs",
+  "old": "        if settled(err) {\n            return Err(err);\n        }\n",
+  "new": "",
+  "crate": "userland/driver_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "bringup_attempts"
+ },
+ {
+  "name": "tries-settle-everything",
+  "file": "userland/libc/src/bringup/attempts.rs",
+  "old": "    attempts_until(attempt, |_| false, now, sleep)",
+  "new": "    attempts_until(attempt, |_| true, now, sleep)",
+  "crate": "userland/driver_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "bringup_attempts"
+ },
+ {
+  "name": "bring-up-drops-settled",
+  "file": "userland/libc/src/bringup/run.rs",
+  "old": "attempts_until(attempt, settled, uptime, sleep)",
+  "new": "attempts_until(attempt, |_| false, uptime, sleep)",
+  "crate": "userland/driver_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "bringup_attempts"
+ },
+ {
+  "name": "start-drops-settled",
+  "file": "userland/libc/src/bringup/start.rs",
+  "old": "bring_up_until(driver, || attempt(&device), settled)",
+  "new": "bring_up_until(driver, || attempt(&device), |_| false)",
+  "crate": "userland/driver_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "bringup_attempts"
+ },
+ {
+  "name": "ahci-never-settled",
+  "file": "userland/capsule_driver_ahci/src/exit_code.rs",
+  "old": "    why == reason(AhciError::NoDisk)",
+  "new": "    why.is_empty()",
+  "crate": "userland/ahci_link_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tests::"
+ },
+ {
+  "name": "ahci-timeout-settled",
+  "file": "userland/capsule_driver_ahci/src/exit_code.rs",
+  "old": "    why == reason(AhciError::NoDisk)",
+  "new": "    why == reason(AhciError::NoDisk) || why == reason(AhciError::Timeout)",
+  "crate": "userland/ahci_link_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tests::"
+ },
+ {
+  "name": "ahci-main-retries-all",
+  "file": "userland/capsule_driver_ahci/src/main.rs",
+  "old": "attempt, exit_code::settled);",
+  "new": "attempt, |_| false);",
+  "crate": "userland/ahci_link_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "tests::"
+ }
+]
