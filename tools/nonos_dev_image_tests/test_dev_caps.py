@@ -49,7 +49,7 @@ KEYRING, DEBUG = 1 << 28, 1 << 8
 DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS, "terminal": LOCAL_SIGN | PROCESS_SPAWN | KEYRING,
             "libc-test": THREAD_REDIRECT, "cc-test": LOCAL_SIGN | PROCESS_SPAWN,
             "rustc-test": LOCAL_SIGN | PROCESS_SPAWN, "go-test": LOCAL_SIGN | PROCESS_SPAWN,
-            "test262": PROCESS_SPAWN, "cpython": PROCESS_SPAWN, "nox-settle": DEBUG}
+            "agent": PROCESS_SPAWN, "test262": PROCESS_SPAWN, "cpython": PROCESS_SPAWN, "nox-settle": DEBUG}
 
 
 def sealed(development):

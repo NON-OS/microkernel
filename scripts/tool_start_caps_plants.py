@@ -36,6 +36,8 @@ from tool_entries import TOOL_LISTS, load
 from tool_release_mask import MASK
 
 START = f"{TOOL_LISTS}/start_caps.rs"
+BOX, AGENT_MK = f"{TOOL_LISTS}/box_cap.rs", "userland/tool_agent/Capsule.mk"
+AGENT = '#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-agent"))]'
 MOD = f"{TOOL_LISTS}/mod.rs"
 CC = '#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-cc-test"))]'
 GO = CC.replace("cc-test", "go-test")
@@ -66,6 +68,14 @@ PLANTS = [
     (f"{TOOL_LISTS}/dev_tools.rs", '    #[cfg(feature = "nonos-dev-attest")]\n    {', "    {"),
     (f"{TOOL_LISTS}/dev_tools.rs", NOT_DEV, NOT_DEV[:-5] + EVERY),
     (START, PAIR, PAIR + " | Capability::Debug.bit()"),
+    (BOX, "    Capability::ProcessSpawn.bit()", "    " + PAIR),
+    (BOX, "/// ProcessSpawn.", "const X: u64 = Capability::LocalSign.bit();\n/// ProcessSpawn."),
+    (MOD, AGENT + "\nmod box_cap;", "mod box_cap;"),
+    (f"{TOOL_LISTS}/dev_tools.rs", AGENT, '#[cfg(feature = "nonos-capsule-agent")]'),
+    (f"{TOOL_LISTS}/dev_tools.rs", "super::box_cap::tool_box_cap()", "super::box_cap::tool_box_cap() | (1 << 33)"),
+    (f"{TOOL_LISTS}/lang_tests.rs", RUBY, RUBY + " | super::box_cap::tool_box_cap()"),
+    (AGENT_MK, "CAPSULE_DEV_OPTIONAL_CAPS  := 0x100000000000", "CAPSULE_DEV_OPTIONAL_CAPS  := 0x100200000000"),
+    (AGENT_MK, "CAPSULE_REQUIRED_CAPS      := 0x59", "CAPSULE_REQUIRED_CAPS      := 0x100000000059"),
     (MOD, '    feature = "nonos-dev-attest",\n    any(\n        feature = "nonos-capsule-cc-test"',
      '    any(\n        feature = "nonos-capsule-cc-test"'),
     ("userland/capsule_cc_test/Capsule.mk", REQ, "CAPSULE_REQUIRED_CAPS      := 0x100200000059"),

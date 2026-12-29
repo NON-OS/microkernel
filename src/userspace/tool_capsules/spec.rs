@@ -10,6 +10,7 @@ extern crate alloc;
 
 #[cfg(any(
     feature = "nonos-tool-registry",
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-agent"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),
@@ -64,6 +65,7 @@ pub(super) struct ToolCapsule {
 /// and as its ceiling (tools/nonos-app), or the spawn gate refuses the grant.
 #[cfg(any(
     feature = "nonos-tool-registry",
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-agent"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),

@@ -18,6 +18,8 @@ APPS = {
     "city": "the City, the agents' work drawn as a city, with the Agora where cities visit each other over Nym",
     "linux_box": "the Linux box, tool.linux.box: one Linux program run in the box it is given, as the agent "
                  "runner runs its sealed tests",
+    "agent": "the agent, `agent \"<goal>\"` in the Terminal: plans, writes and tests Python in engine.tide and "
+             "the Linux box",
     "image-viewer": "the image viewer, opened with a picture",
     "clock": "the clock, with its stopwatch, timer and time of day, from its Launchpad tile",
     "drives": "the drives service, which shows a plugged-in USB stick in Files and ejects it",

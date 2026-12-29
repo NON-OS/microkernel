@@ -746,6 +746,7 @@ include userland/capsule_about/Capsule.mk
 include userland/capsule_install/Capsule.mk
 include userland/capsule_prove/Capsule.mk
 include userland/tool_install/Capsule.mk
+include userland/tool_agent/Capsule.mk
 include userland/capsule_model_fetch/Capsule.mk
 include userland/capsule_tide/Capsule.mk
 include userland/capsule_drives/Capsule.mk

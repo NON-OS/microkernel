@@ -155,6 +155,11 @@
   "dev_optional_caps": "0x100200000000"
  },
  {
+  "slug": "agent",
+  "dev_cargo_features": "",
+  "dev_optional_caps": "0x100000000000"
+ },
+ {
   "slug": "tide",
   "dev_cargo_features": "gate",
   "dev_optional_caps": "0x2000000000000"

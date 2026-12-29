@@ -357,8 +357,8 @@ let
 
     # The language test tools (the libc++ tests, the Zig std checks and suite,
     # Lua, Ruby, Perl, PHP, OCaml, the Java runtime, Erlang/OTP, clang with
-    # ld.lld, rustc with cargo, the go tool, the Go standard library, GHC, Elixir, R and Embedded Swift) are
-    # development tools, signed by a development seal alone.
+    # ld.lld, rustc with cargo, the go tool, the Go standard library, GHC, Elixir, R and Embedded Swift) and
+    # the agent (userland/tool_agent) are development tools, signed by a development seal alone.
     assert lib.all (f: lib.assertMsg (!(builtins.elem f enabled) || loader == "dev-qemu")
       "nonos.toml: ${f} is for development images only (dev = true)") [
       "nonos-capsule-libcxx-test" "nonos-capsule-zig-test" "nonos-capsule-zig-std" "nonos-capsule-lua-test"
@@ -366,7 +366,7 @@ let
       "nonos-capsule-java-test" "nonos-capsule-erlang-test"
       "nonos-capsule-cc-test" "nonos-capsule-rustc-test" "nonos-capsule-go-test"
       "nonos-capsule-go-std" "nonos-capsule-haskell-test" "nonos-capsule-elixir-test" "nonos-capsule-r-test"
-      "nonos-capsule-swift-embedded-test" ];
+      "nonos-capsule-swift-embedded-test" "nonos-capsule-agent" ];
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # A tool a Terminal starts is started by the person at it: a Terminal of

@@ -2,7 +2,7 @@
 
 Part of the [generated reference](README.md).
 
-86 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
+87 capsules, by slug. Required caps are granted at spawn; optional caps may be granted on request, up to the ceiling. A dev-only capsule never ships in a release image.
 
 `python3 tools/doc_ref/doc_ref.py` writes this page from `tools/nix/capsules.json` and `abi/caps.toml`. Edit the source and run it again; `--check` fails when the page and the source differ.
 
@@ -10,6 +10,7 @@ Part of the [generated reference](README.md).
 |---|---|---|---|---|---|
 | `about` | `userland/capsule_about` | CORE_EXEC, IPC, MEMORY, GRAPHICS_DISPLAY_QUERY, GRAPHICS_SURFACE_CREATE, ATTEST_READ | DEBUG | `service:4710:app.about` | no |
 | `acpi` | `userland/capsule_acpi` | IPC, MEMORY, DEVICE_ENUM, DRIVER, IRQ, ACPI_OWNER, POWER_CONTROL | DEBUG | `service:4530:acpi` | no |
+| `agent` | `userland/tool_agent` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5018:tool.agent` | yes |
 | `app_store` | `userland/capsule_app_store` | CORE_EXEC, IPC, MEMORY, GRAPHICS_DISPLAY_QUERY, GRAPHICS_SURFACE_CREATE, APP_INSTALL | DEBUG | `service:4940:app.store` | no |
 | `attack` | `userland/capsule_attack` | CORE_EXEC, IPC, MEMORY, DEBUG | none | `service:4954:test.attack` | yes |
 | `attest` | `userland/capsule_attest` | CORE_EXEC, IPC, MEMORY, ATTEST_READ | none | `service:4444:attest` | no |

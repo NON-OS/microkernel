@@ -18,6 +18,19 @@ use alloc::vec::Vec;
 /// (optional & asked)`; tool.wasm runs any module it is given and asks none.
 pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
     tools.extend([
+        // agent, `agent "<goal>"` (userland/tool_agent): the sandbox set, and
+        // ProcessSpawn alone of the start pair, for MkToolRun of the Linux
+        // box its sealed tests run in (linux_box.rs). No Network.
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-agent"))]
+        tool_capsule!(
+            "tool.agent",
+            5018,
+            "endpoint.tool.agent.reply",
+            5019,
+            concat!("../../../userland/tool_agent/target/", env!("NONOS_USER_TARGET"), "/release/agent1"),
+            "agent1",
+            super::spec::SANDBOX_CAPS | super::box_cap::tool_box_cap()
+        ),
         // wasm, the WebAssembly runtime (userland/nonos_wasm).
         #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
         tool_capsule!(

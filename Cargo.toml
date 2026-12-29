@@ -267,6 +267,9 @@ nonos-capsule-video-player      = []
 nonos-capsule-about             = []
 nonos-capsule-install           = []
 nonos-capsule-install-cli       = []
+# agent, `agent "<goal>"` from the Terminal (userland/tool_agent): a tool of
+# development, embedded in an image of development alone (dev_tools.rs).
+nonos-capsule-agent             = []
 # nonos.prove, the anonymous device proof. In no profile yet: it needs its
 # trust data first.
 nonos-capsule-prove             = []
