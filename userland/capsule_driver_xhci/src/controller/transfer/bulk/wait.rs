@@ -23,7 +23,7 @@ use crate::constants::TRB_TYPE_TRANSFER_EVENT;
 use crate::controller::park::SPIN_BUDGET;
 use crate::error::{XhciError, XhciResult};
 use crate::regs::runtime::erdp_program;
-use crate::rings::event::{EventRing, IssuedTransfer};
+use crate::rings::event::{EventRing, GaveUp, IssuedTransfer};
 use crate::trb::Trb;
 /// A USB stick answers a 4 KiB transfer in milliseconds; five seconds
 /// covers a device that is still spinning up or flushing its cache.
@@ -34,10 +34,15 @@ pub(crate) fn wait_bulk(
     evt_ring: &mut EventRing,
 ) -> XhciResult<Trb> {
     let deadline = Deadline::after_ms(BULK_TIMEOUT_MS);
+    let began = uptime_ms();
+    let mut last_seen = None;
     let mut spins = 0u32;
     loop {
         spins = spins.saturating_add(1);
         if spins > SPIN_BUDGET && deadline.expired() {
+            let waited_ms = uptime_ms().saturating_sub(began);
+            let seen = GaveUp { asked: issued.phys, last_seen, waited_ms, ..GaveUp::default() };
+            evt_ring.note_gave_up(intr_base, seen);
             return Err(XhciError::TransferCompletionTimeout);
         }
         if !evt_ring.has_event() {
@@ -53,9 +58,15 @@ pub(crate) fn wait_bulk(
         if event.get_type() != TRB_TYPE_TRANSFER_EVENT {
             continue;
         }
+        last_seen = Some(event.get_pointer() & !0xF);
         if issued.completed_by(&event) {
             return Ok(event);
         }
         evt_ring.park(event);
     }
+}
+
+/// Milliseconds since boot; a clock that will not say reads as 0.
+fn uptime_ms() -> u64 {
+    u64::try_from(nonos_libc::mk_uptime_ms()).unwrap_or(0)
 }

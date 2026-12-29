@@ -1,0 +1,90 @@
+[
+ {
+  "name": "xhcisay-nothing-kept",
+  "file": "userland/capsule_driver_xhci/src/controller/transfer/bulk/wait.rs",
+  "old": "            evt_ring.note_gave_up(intr_base, seen);\n",
+  "new": "",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ },
+ {
+  "name": "xhcisay-last-seen-unread",
+  "file": "userland/capsule_driver_xhci/src/controller/transfer/bulk/wait.rs",
+  "old": "        last_seen = Some(event.get_pointer() & !0xF);\n",
+  "new": "",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ },
+ {
+  "name": "xhcisay-wait-untimed",
+  "file": "userland/capsule_driver_xhci/src/controller/transfer/bulk/wait.rs",
+  "old": "let waited_ms = uptime_ms().saturating_sub(began);",
+  "new": "let waited_ms = 0;",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ },
+ {
+  "name": "xhcisay-dequeue-unread",
+  "file": "userland/capsule_driver_xhci/src/rings/event/gave_up.rs",
+  "old": "        seen.dequeue = self.dequeue_index;\n",
+  "new": "",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ },
+ {
+  "name": "xhcisay-said-twice",
+  "file": "userland/capsule_driver_xhci/src/rings/event/gave_up.rs",
+  "old": "        self.gave_up.take()",
+  "new": "        self.gave_up",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ },
+ {
+  "name": "xhcisay-bits-crossed",
+  "file": "userland/capsule_driver_xhci/src/server/handlers/bulk/gave_up_line.rs",
+  "old": "        bit(seen.iman & IMAN_IP != 0),\n        bit(seen.iman & IMAN_IE != 0),",
+  "new": "        bit(seen.iman & IMAN_IE != 0),\n        bit(seen.iman & IMAN_IP != 0),",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ },
+ {
+  "name": "xhcisay-distance-sign",
+  "file": "userland/capsule_driver_xhci/src/server/handlers/bulk/gave_up_line.rs",
+  "old": "        n if n < 0 => format!(\"{} TRBs before it\", -n),",
+  "new": "        n if n > 0 => format!(\"{} TRBs before it\", -n),",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ },
+ {
+  "name": "xhcisay-late-at-the-wait",
+  "file": "userland/capsule_driver_xhci/src/server/late_line.rs",
+  "old": "(took_ms > CALLER_WAIT_MS)",
+  "new": "(took_ms >= CALLER_WAIT_MS)",
+  "crate": "userland/xhci_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "gave_up"
+ }
+]
