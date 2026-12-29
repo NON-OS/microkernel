@@ -18,10 +18,13 @@ what its boot must say of it.
 
 A boot served from the loader's copy of the store never asks the disk, so
 the USB cells boot a kernel with the disk probe (src/hardware/block_device/
-probe.rs, the usb profile), whose one read makes the block layer pick the
-stick: a stick of 512-byte blocks is settled on and the sector read matches
-the loader's copy; one of other blocks is passed over by name
-(src/hardware/block_device/rows/usb_msc_fit.rs)."""
+probe.rs, the usb profile), whose read makes the block layer pick the
+stick. Its driver serves blocks of 512 bytes to 4 KiB as 512-byte sectors
+(userland/capsule_driver_usb_msc/src/span), and the kernel reads a table
+laid in such blocks (src/hardware/block_device/gpt/blocks.rs), so a stick
+of any of them is settled on, its GPT names the partition of the loader
+and the sector read matches the copy the loader read. A stick of other blocks is passed
+over by name (src/hardware/block_device/rows/usb_msc_fit.rs)."""
 
 import re
 
@@ -29,6 +32,11 @@ STORE = "[BLOCK] NONOS disk on USB mass storage (driver.usb_msc0)"
 BOUND = re.compile(r"\[USB-MSC\] port \d+: bound, \d+ blocks of (\d+) bytes")
 PROBE = re.compile(r"\[DISK-PROBE\] [^\n]*")
 MATCHES = "[DISK-PROBE] a store sector read from the disk matches the loader's copy"
+ASKED = re.compile(r"\[BLOCK\] asked USB stick \(driver\.usb_msc0\): [^\n]*")
+# The words seen_line.rs adds when the GPT names the partition of the loader.
+LOADERS = re.compile(r"; the loader.s disk")
+FAILED = "both GPT headers failed"
+SERVED = (512, 1024, 2048, 4096)
 
 
 def passed_over(block):
@@ -45,12 +53,17 @@ def verdict(cell, text):
         bad.append("driver.usb_msc0 never bound the stick")
     elif int(bound.group(1)) != cell.usb_block:
         bad.append(f"stick bound with {bound.group(1)}-byte blocks, {cell.usb_block} given")
-    if cell.usb_block != 512:
+    if cell.usb_block not in SERVED:
         if passed_over(cell.usb_block) not in text:
             bad.append(f"the {cell.usb_block}-byte stick was never passed over by name")
         if STORE in text:
             bad.append("the block layer settled on a stick it cannot address")
         return bad
+    asked = ASKED.findall(text)
+    if not any(LOADERS.search(a) for a in asked):
+        bad.append(f"the GPT of the {cell.usb_block}-byte stick never named the partition of the loader")
+    if any(FAILED in a for a in asked):
+        bad.append(f"the GPT of the {cell.usb_block}-byte stick was not read: {FAILED}")
     if STORE not in text:
         bad.append("the block layer did not settle on the USB stick")
     if MATCHES not in text:
@@ -68,10 +81,10 @@ WAIT_SECS = 120
 
 def lines(cell):
     """What a USB cell waits for after readiness: the disk probe on a stick
-    the kernel can address, the line passing it over on one it cannot."""
+    its driver serves, the line passing it over on one it does not."""
     if not cell.usb_block:
         return []
-    return ["[DISK-PROBE] "] if cell.usb_block == 512 else [passed_over(cell.usb_block)]
+    return ["[DISK-PROBE] "] if cell.usb_block in SERVED else [passed_over(cell.usb_block)]
 
 
 def usb_stick(argv, path, block):

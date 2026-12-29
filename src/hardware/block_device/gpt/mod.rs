@@ -18,6 +18,7 @@
 //! partitions and the one the machine booted from. Pure but for `read`.
 
 mod array;
+mod blocks;
 mod boot;
 mod bytes;
 mod choose;

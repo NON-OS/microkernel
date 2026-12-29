@@ -32,7 +32,7 @@ from . import boot as boot_mod
 from .cells import CELLS
 from .qemu import command
 from .stick import ENTRIES, ENTRY_LEN, ESP_START, ESP_TYPE, make, table_blocks, tables
-from .usb import WAIT_SECS, lines, passed_over
+from .usb import WAIT_SECS, lines
 
 STICK = next(c for c in CELLS if c.name == "q35-usb-stick")
 BIG = next(c for c in CELLS if c.name == "q35-usb-stick-4k")
@@ -156,7 +156,7 @@ class Machine(unittest.TestCase):
 
     def test_a_usb_cell_waits_for_the_lines_of_its_stick(self):
         self.assertEqual(lines(STICK), ["[DISK-PROBE] "])
-        self.assertEqual(lines(BIG), [passed_over(4096)])
+        self.assertEqual(lines(BIG), ["[DISK-PROBE] "])
         self.assertEqual(lines(UP), [])
         self.assertGreaterEqual(WAIT_SECS, 90, "less than the probe minute and the stick half minute")
 

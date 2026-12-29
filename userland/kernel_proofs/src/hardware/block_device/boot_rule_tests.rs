@@ -19,7 +19,7 @@
 //! boot partition GUID is never asked on a boot from an internal disk.
 
 use super::boot_rule::asks;
-use crate::proofs_8::transport_takeover::text::{between, code};
+use crate::proofs_8::transport_takeover::text::{between, code, tail as to_end};
 
 #[test]
 fn a_stick_is_asked_only_on_a_stick_boot() {
@@ -50,6 +50,13 @@ fn the_boot_disk_is_named_by_the_whole_record_and_its_kind() {
     let read = code(READ);
     let names = "named = boot.is_some_and(|boot| names(&a, h.entries, h.entry_size, boot));";
     assert!(read.contains(&code(names)), "the boot disk is named without its index and extent");
+    // A table laid in blocks names the boot disk by the same words, over
+    // the array blocks.rs told in sectors from the header it held.
+    assert_eq!(read.matches(&code(names)).count(), 2, "a third way to name the boot disk");
+    let blocks = between(READ, "fn in_blocks(", "fn held(");
+    let told = "let a = if h.entries_lba == primary_array { pa.clone() } else { ka.clone() };";
+    assert!(blocks.contains(&code(told)), "a table in blocks names over another array");
+    assert!(to_end(READ, "fn held(").contains(&code("Ok(in_sectors(h, &raw[..bytes], per))")));
     let tail = "Ok(a) })?; Ok((table, named)) }";
     assert!(
         between(READ, "pub(crate) fn table(", "fn array(").ends_with(&code(tail)),

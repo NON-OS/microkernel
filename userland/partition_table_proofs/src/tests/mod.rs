@@ -17,6 +17,7 @@
 //! Tests of the GPT reader over disks built in memory and over bytes no
 //! tool wrote.
 
+mod blocks;
 mod build;
 mod layout;
 mod random;

@@ -19,6 +19,8 @@
 
 #[path = "../../../../../../src/hardware/block_device/gpt/array.rs"]
 pub(crate) mod array;
+#[path = "../../../../../../src/hardware/block_device/gpt/blocks.rs"]
+pub(crate) mod blocks;
 #[path = "../../../../../../src/hardware/block_device/gpt/bytes.rs"]
 pub(crate) mod bytes;
 #[path = "../../../../../../src/hardware/block_device/gpt/choose.rs"]
