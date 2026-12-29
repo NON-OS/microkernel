@@ -25,6 +25,7 @@ use nonos_app_skeleton::measure_ttf;
 use super::fit::wrap;
 use super::metrics::{Metrics, BODY_PX, LINE, PAD, SMALL_LINE, SMALL_PX};
 use crate::proto::item::{clock, Item};
+use crate::proto::picture::{fit, Picture};
 use crate::proto::status::Status;
 
 pub struct Bubble {
@@ -35,7 +36,12 @@ pub struct Bubble {
     pub failed: bool,
     pub w: u32,
     pub h: u32,
+    /// The size a picture is drawn at, above the lines.
+    pub pic: Option<(u32, u32)>,
 }
+
+/// The tallest a picture is drawn, before scaling.
+const PIC_H: u32 = 240;
 
 pub(super) fn width(text: &str, px: f32) -> u32 {
     measure_ttf(text, px).max(0) as u32
@@ -48,7 +54,17 @@ pub fn layout(item: &Item, max_w: u32, m: Metrics) -> Bubble {
         Some(f) => format!("{}\n{}", crate::model::files::file_line(f), item.text),
         None => item.text.clone(),
     };
-    let lines = wrap(&text, BODY_PX, max_w.saturating_sub(2 * pad).max(1));
+    let text = match &item.preview {
+        Some(Picture::Refused(why)) if text.is_empty() => String::from(*why),
+        Some(Picture::Refused(why)) => format!("{why}\n{text}"),
+        _ => text,
+    };
+    let room = max_w.saturating_sub(2 * pad).max(1);
+    let pic = match &item.preview {
+        Some(Picture::Shown { w, h, .. }) => Some(fit(*w, *h, room, m.px(PIC_H))),
+        _ => None,
+    };
+    let lines = wrap(&text, BODY_PX, room);
     let timed = if item.timed { "  disappears" } else { "" };
     let meta = match item.status.label() {
         "" => format!("{}{timed}", clock(&item.ts)),
@@ -57,8 +73,10 @@ pub fn layout(item: &Item, max_w: u32, m: Metrics) -> Bubble {
     let author = if item.sent { String::new() } else { item.author.clone() };
     let widest = lines.iter().map(|l| width(l, BODY_PX)).max().unwrap_or(0);
     let inner = widest.max(width(&meta, SMALL_PX)).max(width(&author, SMALL_PX));
+    let inner = inner.max(pic.map_or(0, |p| p.0));
     let head = if author.is_empty() { 0 } else { m.px(SMALL_LINE) };
-    let h = 2 * pad + head + lines.len() as u32 * m.px(LINE) + m.px(SMALL_LINE);
+    let pic_h = pic.map_or(0, |p| p.1 + pad);
+    let h = 2 * pad + head + pic_h + lines.len() as u32 * m.px(LINE) + m.px(SMALL_LINE);
     let failed = item.status == Status::Failed;
-    Bubble { lines, author, meta, sent: item.sent, failed, w: (inner + 2 * pad).min(max_w), h }
+    Bubble { lines, author, meta, sent: item.sent, failed, w: (inner + 2 * pad).min(max_w), h, pic }
 }

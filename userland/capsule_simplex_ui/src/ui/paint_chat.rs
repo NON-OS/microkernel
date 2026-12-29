@@ -50,7 +50,7 @@ fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
             break;
         }
         y -= b.h;
-        draw(fb, &b, s.x, s.w, y, m, &v.c);
+        draw(fb, &b, item.preview.as_ref(), (s.x, s.w, y), m, &v.c);
         if v.model.picked == Some(item.id) {
             fb.fill_rect(s.x + m.px(3), y, m.px(3), b.h, v.c.accent);
         }

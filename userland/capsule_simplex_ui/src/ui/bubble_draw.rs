@@ -22,10 +22,19 @@ use nonos_app_skeleton::PaintBuffer;
 use super::bubble::{width, Bubble};
 use super::metrics::{Metrics, BODY_PX, LINE, PAD, RADIUS, SMALL_LINE, SMALL_PX};
 use super::theme::Colors;
+use crate::proto::picture::Picture;
 
 /// Draws `b` with its top at `y`, against the edge of the area `[x, x + w)`
 /// its side belongs to.
-pub fn draw(fb: &mut PaintBuffer, b: &Bubble, x: u32, w: u32, y: u32, m: Metrics, c: &Colors) {
+pub fn draw(
+    fb: &mut PaintBuffer,
+    b: &Bubble,
+    pic: Option<&Picture>,
+    at: (u32, u32, u32),
+    m: Metrics,
+    c: &Colors,
+) {
+    let (x, w, y) = at;
     let pad = m.px(PAD);
     let bx = if b.sent { x + w - pad - b.w } else { x + pad };
     let fill = if b.sent { c.sent } else { c.pane };
@@ -34,6 +43,10 @@ pub fn draw(fb: &mut PaintBuffer, b: &Bubble, x: u32, w: u32, y: u32, m: Metrics
     if !b.author.is_empty() {
         fb.text_ttf((bx + pad) as i32, ty as i32 - 2, &b.author, c.accent_text, SMALL_PX);
         ty += m.px(SMALL_LINE);
+    }
+    if let (Some((pw, ph)), Some(Picture::Shown { w, h, rgba })) = (b.pic, pic) {
+        fb.blit_rgba8_scaled(bx + pad, ty, pw, ph, rgba, *w, *h);
+        ty += ph + pad;
     }
     for line in &b.lines {
         fb.text_ttf((bx + pad) as i32, ty as i32, line, c.text, BODY_PX);

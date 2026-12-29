@@ -39,8 +39,8 @@ pub struct Item {
     pub timed: bool,
     /// The file it carries, when it does (file.rs).
     pub file: Option<super::file::FileInfo>,
-    /// A picture's inline preview, small enough to keep.
-    pub preview: Option<String>,
+    /// A picture's inline preview, decoded, or why it is not shown.
+    pub preview: Option<super::picture::Picture>,
 }
 
 /// What a message deleted for everyone shows in its place; what it said is

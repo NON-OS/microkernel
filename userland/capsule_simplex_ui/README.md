@@ -105,7 +105,9 @@ desktop notice of fixed words, never its text or a name
 (`src/model/notify.rs`). `/file <name>` sends a file in the core's files
 folder and `/save` takes the newest one offered there, by the names the box
 takes (`src/model/files.rs`, `src/model/box_file.rs`); a picture's preview
-is kept only small and of a known kind (`src/proto/file.rs`). `/group <name>`
+is drawn in its message, decoded only within limits on its size, width,
+height and pixels, and a picture it cannot read is said in words
+(`src/proto/picture.rs`). `/group <name>`
 makes a group; in a group `/add <contact>` invites, `/join` takes an
 invitation, `/leave` leaves and `/members` lists who is in it, and a group
 the person left, was removed from or that ended takes no message

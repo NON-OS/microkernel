@@ -17,16 +17,11 @@
 //! A chat item's file (the core's CIFile) and a picture's inline preview.
 //! The name, size and state come from the other side, so the name is held
 //! as every name is and refused by the box's rule when it would not fit; a
-//! preview is kept only when it is a PNG or JPEG data URI of at most
-//! PREVIEW_MAX bytes, before anything decodes it.
+//! picture's preview is decoded within the limits of picture.rs.
 
 use alloc::string::String;
 
 use super::json::Value;
-
-/// The longest inline preview kept, in bytes of its data URI.
-pub const PREVIEW_MAX: usize = 64 * 1024;
-const PREVIEW_KINDS: [&str; 2] = ["data:image/png;base64,", "data:image/jpg;base64,"];
 
 /// Where a file stands, as the core says it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,17 +67,12 @@ pub fn file(item: &Value) -> Option<FileInfo> {
     })
 }
 
-/// A picture's inline preview, kept only when small and of a known kind.
-pub fn preview(item: &Value) -> Option<String> {
+/// A picture's inline preview, decoded within its limits (picture.rs).
+pub fn preview(item: &Value) -> Option<super::picture::Picture> {
     let mc = item.at(&["content", "msgContent"]);
     if mc.get("type").str() != Some("image") {
         return None;
     }
-    let uri = mc.get("image").str()?;
-    let kind_ok = PREVIEW_KINDS.iter().any(|k| uri.starts_with(k));
-    let body_ok =
-        |b: &str| b.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'+' | b'/' | b'='));
-    let fine =
-        uri.len() <= PREVIEW_MAX && kind_ok && uri.split_once(',').is_some_and(|(_, b)| body_ok(b));
-    fine.then(|| String::from(uri))
+    let uri = mc.get("image").str().unwrap_or("");
+    Some(super::picture::picture(uri))
 }
