@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::served_rule::{step, wait_ms, Step, Tries, FIRST_WAIT_MS, LONGEST_WAIT_MS};
+use super::setup_rule::{setup_said, Setup, NOT_RUN};
 use super::stage::Stage;
 
 const SERVED: &str = include_str!("../../../../src/userspace/init/linux_jobs/served.rs");
@@ -125,12 +126,58 @@ fn a_served_launch_is_answered_busy_until_the_cores_run_is_queued() {
     // stops: an install still moving must be answered busy, so it asks again.
     let at = SERVED.find("pub(super) fn request(").expect("request");
     let body = &SERVED[at..at + SERVED[at..].find("\n}\n").expect("end")];
-    assert!(body.trim_end().ends_with("done && next == Step::Run"), "{body}");
+    assert!(body.contains("match done && next == Step::Run {"), "{body}");
+    assert!(body.contains("true => Served::Queued,") && body.contains("false => Served::Waiting,"));
     let launch = include_str!("../../../../src/syscall/microkernel/app_launch.rs");
-    assert!(launch
-        .contains("Launch::Served => crate::userspace::init::request_served_run(listing, name),"));
+    assert!(launch.contains(
+        "Launch::Served => match crate::userspace::init::request_served_run(listing, name) {"
+    ));
+    assert!(
+        launch.contains("Served::Queued => true,") && launch.contains("Served::Waiting => false,")
+    );
     let busy = launch.find("false => {").expect("a false answer");
     assert!(launch[busy..].contains("ERRNO_BUSY"));
     let window = include_str!("../../../../userland/capsule_simplex_ui/src/model/start.rs");
     assert!(window.contains("EBUSY => return,"), "the window asks again on busy");
+}
+
+#[test]
+fn an_install_that_stopped_on_setups_choice_is_not_asked_again_while_it_holds() {
+    let stopped = Some(Stage::Failed(NOT_RUN));
+    assert_eq!(setup_said(stopped, false), Setup::Refuses);
+    assert_eq!(setup_said(stopped, true), Setup::Changed);
+    for other in [None, Some(Stage::Failed(5)), Some(Stage::Refused), Some(Stage::Installed)] {
+        for allowed in [false, true] {
+            assert_eq!(setup_said(other, allowed), Setup::Silent, "{other:?}");
+        }
+    }
+    let at = SERVED.find("pub(super) fn request(").expect("request");
+    let body = &SERVED[at..at + SERVED[at..].find("\n}\n").expect("end")];
+    let refuses = body.find("Setup::Refuses => return Served::NotAllowed,").expect("refuses");
+    assert!(refuses < body.find("step(stage, kept").expect("step"), "before any install is queued");
+    assert!(body.contains("Setup::Changed => {\n            tries.remove(&listing);"));
+}
+
+#[test]
+fn once_setup_allows_it_the_install_starts_at_once_whatever_failed_before() {
+    // The tries forgotten, a stopped install is queued on the next ask.
+    assert_eq!(step(Some(Stage::Failed(NOT_RUN)), None, 9).0, Step::Install);
+}
+
+#[test]
+fn the_window_is_told_setup_refuses_and_nothing_is_queued() {
+    let launch = include_str!("../../../../src/syscall/microkernel/app_launch.rs");
+    let at = launch.find("Served::NotAllowed => {").expect("the refusal");
+    let arm = &launch[at..at + launch[at..].find('}').expect("end")];
+    assert!(arm.contains("return ERRNO_ACCES;"), "{arm}");
+    assert!(arm.contains("note_launch(None, \"\", None);"), "the launch noted is taken back");
+}
+
+#[test]
+fn the_kernel_reads_the_installers_own_code_for_setups_choice() {
+    let why = include_str!("../../../../userland/capsule_linux/src/linux/install/why_package.rs");
+    assert!(
+        why.contains(&format!("pub const NOT_RUN: Self = Self({NOT_RUN});")),
+        "install::Why::NOT_RUN"
+    );
 }

@@ -63,6 +63,12 @@ pub fn revoke_local_root(caller_caps: u64) -> Result<(), EnrolError> {
     Ok(())
 }
 
+/// Whether setup's "Also software installed here" holds now: this machine's
+/// local root is enrolled, so software installed here may run.
+pub fn local_root_enrolled() -> bool {
+    root().is_some_and(|local| TABLE.lock().find(&local).is_some())
+}
+
 fn enrol() -> Result<Authority, EnrolError> {
     if !registry_complete() {
         return Err(EnrolError::RegistryIncomplete);

@@ -58,4 +58,6 @@ mod stage_tests;
 #[path = "../../../../src/userspace/init/linux_jobs/served_rule.rs"]
 mod served_rule;
 mod served_tests;
+#[path = "../../../../src/userspace/init/linux_jobs/setup_rule.rs"]
+mod setup_rule;
 mod tests;

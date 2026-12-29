@@ -30,6 +30,7 @@ mod run_waiting;
 mod served;
 mod served_rule;
 mod service;
+mod setup_rule;
 mod stage;
 mod status;
 mod vouched;
@@ -44,5 +45,6 @@ pub(crate) use queue::{
     request_uninstall,
 };
 pub(crate) use run_waiting::run_waiting;
+pub(crate) use served::Served;
 pub(crate) use service::service;
 pub(crate) use status::{ended as install_ended, get as install_stage, Stage};

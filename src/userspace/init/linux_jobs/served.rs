@@ -25,16 +25,35 @@ use alloc::string::String;
 use spin::Mutex;
 
 use super::served_rule::{step, Step, Tries};
+use super::setup_rule::{setup_said, Setup};
 
 static TRIES: Mutex<BTreeMap<String, Tries>> = Mutex::new(BTreeMap::new());
 
-/// See `queue::request_served_run`. True only when the core's run was
-/// queued: while its install is queued, moving or waiting after a failure,
-/// the launch is answered busy, so the window keeps asking until the core
-/// is placed and run, rather than looking for a core that is not there.
-pub(super) fn request(listing: String, package: String) -> bool {
+/// What a served launch asked of init came to.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Served {
+    /// The core's run is queued.
+    Queued,
+    /// Its install is queued, moving or waiting after a failure: the launch
+    /// is answered busy, so the window keeps asking until the core is placed
+    /// and run, rather than looking for a core that is not there.
+    Waiting,
+    /// Setup's choice refuses software installed here, and nothing was
+    /// queued: no install would get past that choice until it changes.
+    NotAllowed,
+}
+
+/// See `queue::request_served_run`.
+pub(super) fn request(listing: String, package: String) -> Served {
     let stage = super::status::get(&listing);
     let mut tries = TRIES.lock();
+    match setup_said(stage, crate::security::dev_roots::local_root_enrolled()) {
+        Setup::Refuses => return Served::NotAllowed,
+        Setup::Changed => {
+            tries.remove(&listing);
+        }
+        Setup::Silent => {}
+    }
     let kept = tries.get(&listing).copied();
     let (next, keep) = step(stage, kept, crate::time::timestamp_millis());
     let done = match next {
@@ -49,5 +68,8 @@ pub(super) fn request(listing: String, package: String) -> bool {
             None => tries.remove(&listing),
         };
     }
-    done && next == Step::Run
+    match done && next == Step::Run {
+        true => Served::Queued,
+        false => Served::Waiting,
+    }
 }
