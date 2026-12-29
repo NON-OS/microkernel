@@ -36,7 +36,7 @@ fn every_band_action_is_named_where_it_is_drawn_at_every_scale() {
         set_scale(q);
         let (t, s) = (strip(), scale());
         assert_eq!((t.h, t.icon_btn, t.glyph, t.px), (s.px(32), s.px(30), s.px(16), s.font(17.0)));
-        for (w, h) in [dims(1100, 700), dims(820, 520), dims(1600, 1000)] {
+        for (w, h) in [dims(1100, 700), dims(820, 520), dims(1600, 1000), dims(700, 520)] {
             let (b, tool_h) = (band(w, h), t.h);
             for row in 0..b.rows {
                 let ay = action_y(&b, row);
@@ -48,7 +48,9 @@ fn every_band_action_is_named_where_it_is_drawn_at_every_scale() {
                 slots(&b).iter().enumerate().map(|(i, s)| (Target::Band(i), at(s))).collect();
             assert_eq!(cs.len(), 7, "q={q} {w}x{h}");
             assert!(cs.iter().all(|(_, r)| r.x + r.w <= b.x + b.w), "q={q}: each fits the band");
-            assert_eq!(b.rows, if w < dims(1100, 700).0 { 2 } else { 1 }, "q={q} {w}x{h}");
+            // A narrow window has no info panel, so the band keeps one row
+            // down to about 740 wide and takes two at 700.
+            assert_eq!(b.rows, if w <= dims(700, 520).0 { 2 } else { 1 }, "q={q} {w}x{h}");
             let what = format!("q={q} band {w}x{h}");
             named_apart(&cs, |x, y| band_at(w, h, x, y).flatten(), &what);
             assert_eq!(band_at(w, h, b.x + 1, b.y + 1), Some(None), "q={q}: the ground");

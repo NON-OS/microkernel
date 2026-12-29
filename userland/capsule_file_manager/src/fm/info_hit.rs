@@ -30,7 +30,8 @@ use super::target::Target;
 /// from falling through to the row hit-test, which resolves on `y` alone and
 /// would select an unrelated row.
 pub fn info_at(state: &State, x: u32, y: u32) -> Option<Option<Target>> {
-    if state.screen != Screen::Browse || x < info_x(state.win_w) {
+    let shown = super::layout::info_shown(state.win_w);
+    if state.screen != Screen::Browse || !shown || x < info_x(state.win_w) {
         return None;
     }
     let Some(g) = info_geom(state, state.win_w, state.win_h) else {

@@ -50,6 +50,10 @@ const SECTION_GAP: u32 = 26;
 // functions, so the listing and the panel can never overlap.
 const INFO_W: u32 = 268;
 
+// The least the listing keeps beside the info panel: in a window narrower
+// than that, as half a screen is, the panel gives its strip to the listing.
+const LIST_MIN: u32 = 400;
+
 const R_SHELL: u32 = 14; // the window shell corner radius
 
 /// The frame of the window at the display scale in force, in drawing pixels.
@@ -112,10 +116,19 @@ pub fn content_x() -> u32 {
     m.sidebar_w + m.pad_x
 }
 
-/// Width left to the Browse listing once the info panel strip is reserved.
+/// True when a window `win_w` wide holds the info panel beside a listing
+/// at least LIST_MIN wide.
+pub fn info_shown(win_w: u32) -> bool {
+    let m = metrics();
+    win_w >= m.sidebar_w + m.pad_x * 3 + m.info_w + px(LIST_MIN)
+}
+
+/// Width left to the Browse listing once the info panel strip, where shown,
+/// is reserved.
 pub fn content_w(win_w: u32) -> u32 {
     let m = metrics();
-    win_w.saturating_sub(m.sidebar_w + m.pad_x * 3 + m.info_w).max(m.grid_cell_w)
+    let info = if info_shown(win_w) { m.pad_x + m.info_w } else { 0 };
+    win_w.saturating_sub(m.sidebar_w + m.pad_x * 2 + info).max(m.grid_cell_w)
 }
 
 /// Left edge of the info panel strip.
