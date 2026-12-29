@@ -759,3 +759,22 @@ class SmallMemory(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InstalledSoftware(unittest.TestCase):
+    """A row that installs an app from the store and runs it chooses, at the
+    setup screen that asks, to let software installed here run: the default
+    is NONOS software alone, and the install then stops by design."""
+
+    def test_each_installing_row_chooses_installed_software(self):
+        root = Path(__file__).resolve().parents[2]
+        rows = tomllib.loads((Path(__file__).parent / "rows.toml").read_text())["row"]
+        asked = "then:[SETUP] screen 13 of 14: local software"
+        for r in rows:
+            lines = [l.strip() for l in (root / r["steps"]).read_text().splitlines()
+                     if l.strip() and not l.strip().startswith("#")]
+            if not any("[LINUX] installed" in l for l in lines):
+                continue
+            at = [i for i, l in enumerate(lines) if l.startswith(asked)]
+            for i in at:
+                self.assertEqual(lines[i + 1], "key:down", f"{r['id']}: {lines[i + 1]}")

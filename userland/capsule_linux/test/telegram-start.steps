@@ -15,6 +15,8 @@
 # on both. The row waits on the name Telegram gives its window
 # (wayland/toplevel/title_line.rs), a line only the program can make. Its
 # own boot: Telegram is left running.
+# Setup allows software installed here, which an app from the store needs
+# to run; its default is NONOS software alone.
 #
 # Medium: telegram-desktop
 until:[SETUP-WIZARD] capsule spawned:1800
@@ -49,6 +51,8 @@ key:ret
 then:[SETUP] screen 12 of 14: apps:300
 key:ret
 then:[SETUP] screen 13 of 14: local software:300
+key:down
+wait:2
 key:ret
 then:[SETUP] screen 14 of 14: review:300
 shot:review
