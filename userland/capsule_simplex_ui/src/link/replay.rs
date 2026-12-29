@@ -61,8 +61,4 @@ impl Transport for Transcript {
     fn up(&self) -> bool {
         true
     }
-
-    fn label(&self) -> &'static str {
-        "transcript"
-    }
 }

@@ -52,8 +52,6 @@ pub trait Transport {
     fn tick(&mut self) {}
     /// Whether frames can flow now.
     fn up(&self) -> bool;
-    /// A word for the window's header saying what carries the frames.
-    fn label(&self) -> &'static str;
     /// Where starting the core is, for a transport that starts one.
     fn start(&mut self) -> Option<&mut crate::model::start::Start> {
         None

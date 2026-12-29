@@ -72,10 +72,6 @@ impl Transport for Lazy {
         self.open.as_ref().is_some_and(|c| c.up())
     }
 
-    fn label(&self) -> &'static str {
-        "simplex.core"
-    }
-
     fn start(&mut self) -> Option<&mut Start> {
         Some(&mut self.start)
     }

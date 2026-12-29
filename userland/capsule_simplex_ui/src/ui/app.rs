@@ -57,7 +57,7 @@ impl App for SimplexUi {
 
     fn paint(&mut self, fb: &mut PaintBuffer) {
         let screen = screen(self.link.start().map(|s| &*s));
-        paint(fb, &View::new(&self.model, self.link.label(), screen, self.again_s));
+        paint(fb, &View::new(&self.model, screen, self.again_s));
     }
 
     /// Told by the window manager when the window gains or loses the keyboard.

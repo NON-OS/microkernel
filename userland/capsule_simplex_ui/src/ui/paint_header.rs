@@ -23,7 +23,6 @@ use super::bubble::width;
 use super::fit::ellipsize;
 use super::metrics::{HEADER_H, PAD, SMALL_PX, TITLE_PX};
 use super::view::{Span, View};
-use crate::model::focus::Conn;
 
 pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     let (m, c, model) = (v.m, &v.c, v.model);
@@ -31,11 +30,7 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     let bottom = m.px(HEADER_H);
     fb.fill_rect(s.x, 0, s.w, bottom, c.ground);
     fb.fill_rect(s.x, bottom - 1, s.w, 1, c.rule);
-    let carrier = match model.conn {
-        Conn::Offline => "no core",
-        Conn::Waiting => "waiting for the core",
-        Conn::Ready => v.label,
-    };
+    let carrier = crate::model::says::link_words(model.conn);
     let cw = width(carrier, SMALL_PX);
     let mut right = (s.x + s.w).saturating_sub(pad + cw);
     fb.text_ttf(right as i32, m.px(20) as i32, carrier, c.muted, SMALL_PX);

@@ -41,8 +41,4 @@ impl<P: Pipe> Transport for CoreChannel<P> {
     fn up(&self) -> bool {
         self.is_up()
     }
-
-    fn label(&self) -> &'static str {
-        "simplex.core"
-    }
 }
