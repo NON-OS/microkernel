@@ -15142,6 +15142,7 @@
    "src/hardware/block_device/gpt/layout.rs",
    "src/hardware/block_device/gpt/mbr.rs",
    "src/hardware/block_device/gpt/places.rs",
+   "src/hardware/block_device/gpt/read.rs",
    "src/hardware/block_device/gpt/table.rs",
    "src/hardware/block_device/gpt/tools.rs",
    "src/hardware/block_device/gpt/which.rs",

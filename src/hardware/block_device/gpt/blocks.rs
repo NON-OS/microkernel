@@ -76,6 +76,14 @@ pub(crate) fn array_at(h: &[u8], per: u64, own: u64) -> Option<(u64, usize)> {
     Some((le64(h, 72).checked_mul(per)?, bytes as usize))
 }
 
+/// The partition a loader record names on a disk of blocks of `per` sectors,
+/// its start and its length, told in sectors as the table is: firmware
+/// counts both in the blocks of the disk it booted from (the Hard Drive
+/// node of its device path). None past what sectors can tell.
+pub(crate) fn record_in_sectors(start: u64, length: u64, per: u64) -> Option<(u64, u64)> {
+    Some((start.checked_mul(per)?, length.checked_mul(per)?))
+}
+
 /// A block of `per` sectors as the sector that holds its header: block 1 as
 /// sector 1, any other block as its last sector, where the backup sits.
 fn header_sector(block: u64, per: u64) -> Option<u64> {

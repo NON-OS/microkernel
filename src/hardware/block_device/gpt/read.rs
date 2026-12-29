@@ -23,7 +23,7 @@
 
 use alloc::vec::Vec;
 
-use super::blocks::{array_at, in_sectors, PER_BLOCK};
+use super::blocks::{array_at, in_sectors, record_in_sectors, PER_BLOCK};
 use super::boot::{names, Booted};
 use super::choose::{choose, Table};
 use super::header::{Header, SIGNATURE};
@@ -127,10 +127,16 @@ fn in_blocks(
     let none = || ([0u8; 512], Vec::new());
     let ((p, pa), (k, ka)) = (first.unwrap_or_else(none), last.unwrap_or_else(none));
     let primary_array = u64::from_le_bytes(p[72..80].try_into().unwrap_or([0; 8]));
+    // The loader's record counts in the blocks of the disk, the table now in
+    // sectors: the record is told in sectors too before the two are held up.
+    let boot = boot.and_then(|b| {
+        let (start, sectors) = record_in_sectors(b.start, b.sectors, per)?;
+        Some(Booted { start, sectors, ..*b })
+    });
     let mut named = false;
     let table = choose((lba0, &p, &k), sectors, |h| {
         let a = if h.entries_lba == primary_array { pa.clone() } else { ka.clone() };
-        named = boot.is_some_and(|boot| names(&a, h.entries, h.entry_size, boot));
+        named = boot.as_ref().is_some_and(|boot| names(&a, h.entries, h.entry_size, boot));
         Ok::<_, BlockDeviceError>(a)
     })?;
     Ok(matches!(table, Table::Named(..)).then_some((table, named)))

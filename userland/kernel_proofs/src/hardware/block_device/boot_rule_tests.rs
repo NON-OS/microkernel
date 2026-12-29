@@ -52,8 +52,17 @@ fn the_boot_disk_is_named_by_the_whole_record_and_its_kind() {
     assert!(read.contains(&code(names)), "the boot disk is named without its index and extent");
     // A table laid in blocks names the boot disk by the same words, over
     // the array blocks.rs told in sectors from the header it held.
-    assert_eq!(read.matches(&code(names)).count(), 2, "a third way to name the boot disk");
+    assert_eq!(read.matches("names(&a,").count(), 2, "a third way to name the boot disk");
     let blocks = between(READ, "fn in_blocks(", "fn held(");
+    // The loader counts in the blocks of the disk: the record is told in the
+    // sectors of the table, whole or not at all, before the two are held up.
+    let record = "let boot = boot.and_then(|b| { \
+                  let (start, sectors) = record_in_sectors(b.start, b.sectors, per)?; \
+                  Some(Booted { start, sectors, ..*b }) });";
+    let held =
+        "named = boot.as_ref().is_some_and(|boot| names(&a, h.entries, h.entry_size, boot));";
+    let (told_at, held_at) = (blocks.find(&code(record)), blocks.find(&code(held)));
+    assert!(told_at.is_some() && told_at < held_at, "a record in blocks held up to sectors");
     let told = "let a = if h.entries_lba == primary_array { pa.clone() } else { ka.clone() };";
     assert!(blocks.contains(&code(told)), "a table in blocks names over another array");
     assert!(to_end(READ, "fn held(").contains(&code("Ok(in_sectors(h, &raw[..bytes], per))")));
