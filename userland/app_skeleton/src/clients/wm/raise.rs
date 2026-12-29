@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::wire::{call_status, NWMP_MAGIC};
+use crate::wire::{call_status_again, NWMP_MAGIC};
 
 const OP: u16 = 0x0007;
 const BODY_LEN: usize = 8;
@@ -22,7 +22,7 @@ const BODY_LEN: usize = 8;
 pub fn window_raise(port: u32, request_id: u32, window_id: u32) -> Result<(), &'static str> {
     let mut body = [0u8; BODY_LEN];
     body[0..4].copy_from_slice(&window_id.to_le_bytes());
-    let status = call_status(port, NWMP_MAGIC, OP, request_id, &body)?;
+    let status = call_status_again(port, NWMP_MAGIC, OP, request_id, &body)?;
     if status != 0 {
         return Err("wm rejected window_raise");
     }

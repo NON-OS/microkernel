@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::wire::{call_status, NIRS_MAGIC};
+use crate::wire::{call_status_again, NIRS_MAGIC};
 
 const OP: u16 = 0x0002;
 const BODY_LEN: usize = 8;
@@ -22,7 +22,7 @@ const BODY_LEN: usize = 8;
 pub fn subscribe(port: u32, request_id: u32, kind_mask: u32) -> Result<(), &'static str> {
     let mut body = [0u8; BODY_LEN];
     body[0..4].copy_from_slice(&kind_mask.to_le_bytes());
-    let status = call_status(port, NIRS_MAGIC, OP, request_id, &body)?;
+    let status = call_status_again(port, NIRS_MAGIC, OP, request_id, &body)?;
     if status != 0 {
         return Err("input_router rejected subscribe");
     }

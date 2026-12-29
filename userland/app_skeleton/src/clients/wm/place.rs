@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use crate::wire::{call_status, NWMP_MAGIC};
+use crate::wire::{call_status_again, NWMP_MAGIC};
 
 use super::open::WindowPlacement;
 
@@ -33,7 +33,7 @@ pub fn window_place(
     for (i, v) in [at.x, at.y, at.width, at.height].iter().enumerate() {
         body[8 + i * 4..12 + i * 4].copy_from_slice(&v.to_le_bytes());
     }
-    let status = call_status(port, NWMP_MAGIC, OP, request_id, &body)?;
+    let status = call_status_again(port, NWMP_MAGIC, OP, request_id, &body)?;
     if status != 0 {
         return Err("wm rejected window_place");
     }

@@ -17,7 +17,7 @@
 //! The band at the foot of the screen the window manager keeps for the
 //! shell's dock, at scale 1: 0 when there is no dock.
 
-use crate::wire::{call_payload, read_u32, HDR_LEN, NWMP_MAGIC};
+use crate::wire::{call_payload_again, read_u32, HDR_LEN, NWMP_MAGIC};
 
 const OP: u16 = 0x0012;
 /// The reply: the header, the status, then the band.
@@ -25,7 +25,7 @@ const REPLY_LEN: usize = HDR_LEN + 4 + 4;
 
 pub fn bottom_band(port: u32, request_id: u32) -> Result<u32, &'static str> {
     let mut rx = [0u8; REPLY_LEN];
-    let n = call_payload(port, NWMP_MAGIC, OP, request_id, &[], &mut rx)?;
+    let n = call_payload_again(port, NWMP_MAGIC, OP, request_id, &[], &mut rx)?;
     if n < REPLY_LEN {
         return Err("wm bottom_band reply short");
     }

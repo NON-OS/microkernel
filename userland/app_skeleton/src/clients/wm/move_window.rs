@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::wire::{call_status, NWMP_MAGIC};
+use crate::wire::{call_status_again, NWMP_MAGIC};
 
 const OP_MOVE: u16 = 0x0004;
 const BODY_LEN: usize = 16;
@@ -30,7 +30,7 @@ pub fn window_move(
     body[0..4].copy_from_slice(&window_id.to_le_bytes());
     body[8..12].copy_from_slice(&x.to_le_bytes());
     body[12..16].copy_from_slice(&y.to_le_bytes());
-    let status = call_status(port, NWMP_MAGIC, OP_MOVE, request_id, &body)?;
+    let status = call_status_again(port, NWMP_MAGIC, OP_MOVE, request_id, &body)?;
     if status != 0 {
         return Err("wm rejected window_move");
     }

@@ -17,7 +17,7 @@
 use alloc::vec;
 
 use crate::discover::lookup_port;
-use crate::wire::{call_payload, read_u32, HDR_LEN, NCLP_MAGIC};
+use crate::wire::{call_payload_again, read_u32, HDR_LEN, NCLP_MAGIC};
 
 const OP_PASTE: u16 = 0x0003;
 const CONTENT_TYPE_TEXT: u32 = 1;
@@ -33,7 +33,7 @@ pub fn clipboard_paste_held(out: &mut [u8]) -> Result<(usize, usize), &'static s
     let port = lookup_port(b"clipboard").ok_or("clipboard not available")?;
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN + 4 + out.len()];
     let ct = CONTENT_TYPE_TEXT.to_le_bytes();
-    let total = call_payload(port, NCLP_MAGIC, OP_PASTE, 0, &ct, &mut rx)?;
+    let total = call_payload_again(port, NCLP_MAGIC, OP_PASTE, 0, &ct, &mut rx)?;
     let base = HDR_LEN + STATUS_LEN;
     if total < base + 4 {
         return Ok((0, 0));

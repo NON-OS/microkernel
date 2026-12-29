@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::ipc_call;
+//! A call whose answer carries data, held as `call_status` is (call.rs).
 
-use super::builder::build_request;
+use super::call::call_into;
 use super::constants::HDR_LEN;
 use super::read_i32::read_i32;
 
@@ -28,14 +28,32 @@ pub fn call_payload(
     payload: &[u8],
     rx: &mut [u8],
 ) -> Result<usize, &'static str> {
-    let tx = build_request(magic, op, request_id, payload);
-    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
-    if rc <= 0 || (rc as usize) < HDR_LEN + 4 {
-        return Err("ipc call failed");
-    }
-    let status = read_i32(rx, HDR_LEN)?;
-    if status != 0 {
+    with_data(port, (magic, op, request_id), payload, rx, false)
+}
+
+/// `call_payload`, made once more when no answer came: for an op safe to
+/// repeat.
+pub fn call_payload_again(
+    port: u32,
+    magic: u32,
+    op: u16,
+    request_id: u32,
+    payload: &[u8],
+    rx: &mut [u8],
+) -> Result<usize, &'static str> {
+    with_data(port, (magic, op, request_id), payload, rx, true)
+}
+
+fn with_data(
+    port: u32,
+    call: (u32, u16, u32),
+    payload: &[u8],
+    rx: &mut [u8],
+    repeat: bool,
+) -> Result<usize, &'static str> {
+    let n = call_into(port, call, payload, rx, repeat)?;
+    if read_i32(rx, HDR_LEN)? != 0 {
         return Err("service returned error");
     }
-    Ok(rc as usize)
+    Ok(n)
 }

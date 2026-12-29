@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use crate::wire::{call_status, NCMP_MAGIC};
+use crate::wire::{call_status_again, NCMP_MAGIC};
 
 const OP: u16 = 0x0018; // OP_CURSOR_SHAPE
 const BODY_LEN: usize = 16;
@@ -29,7 +29,7 @@ pub fn cursor_shape(
     let mut body = [0u8; BODY_LEN];
     body[0..8].copy_from_slice(&surface_handle.to_le_bytes());
     body[8..12].copy_from_slice(&(code as u32).to_le_bytes());
-    let status = call_status(port, NCMP_MAGIC, OP, request_id, &body)?;
+    let status = call_status_again(port, NCMP_MAGIC, OP, request_id, &body)?;
     if status != 0 {
         return Err("compositor rejected cursor_shape");
     }

@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 use crate::discover::lookup_port;
-use crate::wire::{call_payload, read_u32, read_u64, HDR_LEN, NCLP_MAGIC};
+use crate::wire::{call_payload_again, read_u32, read_u64, HDR_LEN, NCLP_MAGIC};
 
 const OP_GENERATION: u16 = 0x0008;
 const STATUS_LEN: usize = 4;
@@ -27,7 +26,7 @@ const STATUS_LEN: usize = 4;
 pub fn clipboard_generation() -> Result<(u64, bool), &'static str> {
     let port = lookup_port(b"clipboard").ok_or("clipboard not available")?;
     let mut rx = [0u8; HDR_LEN + STATUS_LEN + 12];
-    let total = call_payload(port, NCLP_MAGIC, OP_GENERATION, 0, &[], &mut rx)?;
+    let total = call_payload_again(port, NCLP_MAGIC, OP_GENERATION, 0, &[], &mut rx)?;
     if total < rx.len() {
         return Err("clipboard generation short");
     }

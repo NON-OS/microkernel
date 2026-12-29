@@ -16,7 +16,7 @@
 
 use nonos_libc::SURFACE_FORMAT_ARGB8888;
 
-use crate::wire::{call_payload, read_u32, HDR_LEN, NCMP_MAGIC};
+use crate::wire::{call_payload_again, read_u32, HDR_LEN, NCMP_MAGIC};
 
 const OP: u16 = 0x0008;
 const BODY_LEN: usize = 16;
@@ -28,7 +28,7 @@ pub struct DisplayInfo {
 
 pub fn display_info(port: u32, request_id: u32) -> Result<DisplayInfo, &'static str> {
     let mut rx = [0u8; HDR_LEN + 4 + BODY_LEN];
-    let total = call_payload(port, NCMP_MAGIC, OP, request_id, &[], &mut rx)?;
+    let total = call_payload_again(port, NCMP_MAGIC, OP, request_id, &[], &mut rx)?;
     if total < HDR_LEN + 4 + BODY_LEN {
         return Err("display_info truncated");
     }

@@ -25,6 +25,8 @@
 
 extern crate alloc;
 
+#[cfg(test)]
+mod app_calls;
 mod from_wm;
 mod pointer_path;
 pub mod runner;
