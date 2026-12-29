@@ -56,5 +56,5 @@ pub use palette::{
 pub use rect::Rect;
 pub use reshape::{keep_far_edges, reshaped, Placed};
 pub use scale::{at as scaled, px_at as scaled_px, ONE as SCALE_ONE};
-pub use titlebar::{draw_focus_rule_at, draw_frame, draw_frame_at, FrameState};
+pub use titlebar::{draw_focus_rule_at, draw_frame, draw_frame_at, draw_frame_on, FrameState};
 pub use window_for::window_for;

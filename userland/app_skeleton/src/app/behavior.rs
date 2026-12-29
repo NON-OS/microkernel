@@ -90,6 +90,13 @@ pub trait App {
         0
     }
 
+    /// The ground of the frame and its title bar; None, the default, is the
+    /// window ground of the theme. An app whose body lets the desktop show
+    /// through gives the same ground here, so the window is one sheet.
+    fn frame_ground(&self) -> Option<u32> {
+        None
+    }
+
     fn paint_accessory(&mut self, _fb: &mut PaintBuffer) {}
 
     fn on_accessory_event(&mut self, _event: InputEvent) -> EventOutcome {

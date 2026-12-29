@@ -46,10 +46,23 @@ pub fn draw_frame_at(
     accessory_w: u32,
     quarters: u32,
 ) {
+    draw_frame_on(fb, maximized, title, state, accessory_w, quarters, frame_bg());
+}
+
+/// `draw_frame_at` on a ground of the app's own: a window whose body lets the
+/// desktop show through has its title bar on the same see-through ground.
+pub fn draw_frame_on(
+    fb: &mut PaintBuffer,
+    maximized: bool,
+    title: &[u8],
+    state: FrameState,
+    accessory_w: u32,
+    quarters: u32,
+    ground: u32,
+) {
     let (w, h) = (fb.width, fb.height);
     let f = frame_rect_at(w, h, maximized, quarters);
     let r = radius_at(maximized, quarters);
-    let ground = frame_bg();
     clear_around(fb, f, r, ground);
     fb.shadow_round(f.x, f.y, f.w, f.h, r, margin_at(maximized, quarters), SHADOW);
     fb.panel(f.x, f.y, f.w, f.h, r, ground, frame_edge());
