@@ -20,6 +20,8 @@
 
 #[path = "../../../../capsule_linux/src/linux/net/serve_one/answer.rs"]
 pub mod answer;
+#[path = "../../../../capsule_linux/src/linux/net/serve_one/boxfile.rs"]
+pub mod boxfile;
 #[path = "../../../../capsule_linux/src/linux/net/serve_one/conn.rs"]
 pub mod conn;
 #[path = "../../../../capsule_linux/src/linux/net/serve_one/life.rs"]

@@ -59,6 +59,12 @@ pub fn pump() {
             continue;
         }
         asked += 1;
+        // The paired window's file call, on the same inbox (boxcall.rs).
+        if nonos_serve_wire::boxed::is_box(&s.buf[..n]) {
+            let mine = owns(&mut s.owner, s.field.name().as_bytes(), meta.sender);
+            reply(meta.request, &super::boxcall::call(&s.buf[..n], mine));
+            continue;
+        }
         if !owns(&mut s.owner, s.field.name().as_bytes(), meta.sender) {
             reply(meta.request, &answer(refused(&s.buf[..n]), EBADF, &[]));
             continue;

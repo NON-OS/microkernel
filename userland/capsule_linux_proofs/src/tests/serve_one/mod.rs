@@ -18,6 +18,7 @@
 //! one listener a box may take (P.4, P.5), the door end its capsule's
 //! connection comes through (P.6 to P.8), and the wire's server (P.9, P.10).
 
+mod boxfile_tests;
 mod close_tests;
 mod door_tests;
 mod gate_tests;
