@@ -195,6 +195,10 @@ class Load(unittest.TestCase):
         d, reg = tree(files, REG.replace("u/a.steps", "userland/x/a.steps"))
         rows, skipped = load(d, reg)
         self.assertEqual(unlisted(Path(d), rows, skipped), ["userland/x/new.steps"])
+        pairs_reg = Path(d) / "tools/nonos_test_image/pairs.toml"
+        pairs_reg.parent.mkdir(parents=True, exist_ok=True)
+        pairs_reg.write_text('[[pair]]\nid = "p"\nsteps = "userland/x/new.steps"\nseconds = 60\n')
+        self.assertEqual(unlisted(Path(d), rows, skipped), [], "a pair row walks it")
 
     def test_fuzzed_registries_read_or_are_refused(self):
         rnd = random.Random(5)

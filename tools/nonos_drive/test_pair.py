@@ -227,5 +227,69 @@ class Alone(unittest.TestCase):
         self.assertEqual(m.taken, [("a", "until:desktop:60"), ("a", "key:ret")])
 
 
+class TheSimplexPairWalk(unittest.TestCase):
+    """userland/capsule_simplex_ui/test/pair.steps, the two-machine row: it
+    reads as a pair walk, its grab takes the link from the window's line,
+    and every name it types is grabbed before or given by the rig."""
+
+    STEPS = ROOT / "userland/capsule_simplex_ui/test/pair.steps"
+
+    def steps(self):
+        from nonos_test_image.rows import lines
+        return lines(self.STEPS.read_text())
+
+    def test_it_reads_as_a_pair_walk_with_both_sides(self):
+        prelude, body = pair.parse(self.steps())
+        self.assertIn("until:[TERM-OPEN] SimpleX opened:60", prelude)
+        self.assertEqual({side for side, _ in body}, {"a", "b"})
+
+    def test_its_grab_takes_the_link_and_nothing_after_it(self):
+        _, body = pair.parse(self.steps())
+        grabs = [s for _, s in body if s.startswith("grab:")]
+        self.assertEqual(len(grabs), 1)
+        name, pattern, _ = pair.grab_parts(grabs[0])
+        self.assertEqual(name, "LINK")
+        m = re.search(pattern, f"[SIMPLEX] invitation: {LINK}")
+        self.assertEqual(m.group(1), LINK)
+        self.assertIsNone(re.search(pattern, "[SIMPLEX] message received"))
+
+    def test_every_name_is_grabbed_before_it_is_typed_or_given(self):
+        _, body = pair.parse(self.steps())
+        known = {"SMP"}
+        for side, s in body:
+            for used in pair.NAME.findall(s):
+                self.assertIn(used, known, f"{side}:{s}")
+            if s.startswith("grab:"):
+                known.add(pair.grab_parts(s)[0])
+
+    def test_both_take_the_rigs_server_before_the_link_is_made(self):
+        _, body = pair.parse(self.steps())
+        link = next(n for n, (_, s) in enumerate(body) if s == "key:ctrl+n")
+        set_on = {side for side, s in body[:link] if s == "type:/server {SMP}"}
+        self.assertEqual(set_on, {"a", "b"})
+
+    def test_what_one_side_does_the_other_sees(self):
+        _, body = pair.parse(self.steps())
+        sent = [(n, side) for n, (side, s) in enumerate(body) if s.startswith("then:[SIMPLEX] message sent")]
+        self.assertGreaterEqual(len(sent), 2)
+        for n, side in sent:
+            seen = next(((o, s) for o, s in body[n + 1:] if s.startswith("then:[SIMPLEX] message received")), None)
+            self.assertIsNotNone(seen)
+            self.assertNotEqual(seen[0], side, "received on the side that sent it")
+        deleter = next(side for side, s in body if s == "key:delete")
+        gone = [side for side, s in body if s.startswith("then:[SIMPLEX] message deleted by contact")]
+        self.assertEqual(len(gone), 1)
+        self.assertNotEqual(gone[0], deleter)
+        self.assertEqual({side for side, s in body if s.startswith("then:[SIMPLEX] contact joined")}, {"a", "b"})
+
+    def test_its_window_lines_carry_no_text_it_typed(self):
+        _, body = pair.parse(self.steps())
+        typed = [s[len("type:"):] for _, s in body if s.startswith("type:") and "{" not in s]
+        waited = [s for _, s in body if s.startswith(("then:", "until:"))]
+        for t in typed:
+            for w in waited:
+                self.assertNotIn(t, w)
+
+
 if __name__ == "__main__":
     unittest.main()
