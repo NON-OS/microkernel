@@ -25,7 +25,7 @@ use std::cell::Cell;
 use std::collections::BTreeMap;
 
 use crate::linux::keep::keeper::{Keep, Keeper};
-use crate::linux::keep::key::{home_key, Ring, Unkeyed};
+use crate::linux::keep::key::{home_key, start_keeping, Forget, Ring, Unkeyed};
 use crate::linux::keep::open::{open_home, standing, Disk, Opened, Unopened, PROBE};
 use crate::linux::keep::record::{hash, Files, FIRST, NONCE};
 use crate::linux::keep::rule::{Fault, Heads, Stand};
@@ -42,6 +42,10 @@ struct Shelf {
     /// The next put is refused; or taken with its answer lost.
     refuse: bool,
     lose_answer: bool,
+    /// Every snapshot put is refused, and so is a forget.
+    refuse_snapshot: bool,
+    refuse_forget: bool,
+    forgets: u32,
 }
 
 impl Keep for Shelf {
@@ -49,7 +53,7 @@ impl Keep for Shelf {
         let at = name(&HOME, kind, seq);
         // A name is linked once: a number used again is a lost record.
         assert!(!self.files.contains_key(&at) || kind == SNAPSHOT, "{kind} {seq} put twice");
-        if std::mem::take(&mut self.refuse) {
+        if std::mem::take(&mut self.refuse) || (kind == SNAPSHOT && self.refuse_snapshot) {
             return false;
         }
         self.files.insert(at, sealed.to_vec());
@@ -60,6 +64,18 @@ impl Keep for Shelf {
     }
     fn drop(&mut self, kind: u8, seq: u64) {
         self.files.remove(&name(&HOME, kind, seq));
+    }
+}
+
+impl Forget for Shelf {
+    fn forget(&mut self) -> bool {
+        self.forgets += 1;
+        let mine = name(&HOME, KEY, 0);
+        let prefix = &mine[..mine.len() - 1];
+        !self.refuse_forget && {
+            self.files.retain(|at, _| !at.starts_with(prefix));
+            true
+        }
     }
 }
 
@@ -285,31 +301,22 @@ impl Ring for Keyring {
     }
 }
 
-fn key_of(shelf: &mut Shelf, ring: &mut Keyring, stand: Stand) -> Result<[u8; 32], Unkeyed> {
-    let mut keep = std::mem::take(shelf);
-    let got = home_key(&mut keep, &mut Shelf::default(), ring, &HOME, stand);
-    *shelf = keep;
-    got
-}
-
 #[test]
 fn a_new_home_is_keyed_once_and_its_key_given_back_after() {
     let (mut shelf, mut ring) = (Shelf::default(), Keyring::default());
-    let got = home_key(&mut Shelf::default(), &mut shelf, &mut ring, &HOME, Stand::default());
-    assert_eq!(got, Ok([1; 32]));
+    assert_eq!(home_key(&mut shelf, &mut ring, &HOME, Stand::default()), Ok([1; 32]));
     assert_eq!(shelf.files[&name(&HOME, KEY, 0)], [&b"sealed:"[..], &[1; 32]].concat());
-    assert_eq!(key_of(&mut shelf, &mut ring, Stand::default()), Ok([1; 32]), "the kept one");
+    assert_eq!(home_key(&mut shelf, &mut ring, &HOME, Stand::default()), Ok([1; 32]), "kept");
     assert_eq!(ring.made, 1);
     ring.locked = true;
-    assert_eq!(key_of(&mut shelf, &mut ring, Stand::default()), Err(Unkeyed::Locked));
+    assert_eq!(home_key(&mut shelf, &mut ring, &HOME, Stand::default()), Err(Unkeyed::Locked));
 }
 
 #[test]
 fn records_with_no_key_beside_them_are_not_opened_under_a_new_one() {
     let mut ring = Keyring::default();
     let some = Stand { snapshot: None, last: Some(1) };
-    let got = home_key(&mut Shelf::default(), &mut Shelf::default(), &mut ring, &HOME, some);
-    assert_eq!(got, Err(Unkeyed::Gone));
+    assert_eq!(home_key(&mut Shelf::default(), &mut ring, &HOME, some), Err(Unkeyed::Gone));
     assert_eq!(ring.made, 0);
 }
 
@@ -317,9 +324,53 @@ fn records_with_no_key_beside_them_are_not_opened_under_a_new_one() {
 fn a_key_is_had_only_once_it_is_on_the_disk() {
     let mut ring = Keyring::default();
     let mut shelf = Shelf { refuse: true, ..Shelf::default() };
-    let got = home_key(&mut Shelf::default(), &mut shelf, &mut ring, &HOME, Stand::default());
-    assert_eq!(got, Err(Unkeyed::Disk));
+    assert_eq!(home_key(&mut shelf, &mut ring, &HOME, Stand::default()), Err(Unkeyed::Disk));
     let mut lost = Shelf { lose_answer: true, ..Shelf::default() };
-    let got = home_key(&mut Shelf::default(), &mut lost, &mut ring, &HOME, Stand::default());
+    let got = home_key(&mut lost, &mut ring, &HOME, Stand::default());
     assert_eq!(got, Ok([2; 32]), "taken, its answer lost, and found there");
+}
+
+/// The home the person chose to keep: its whole is its first record, under
+/// a key kept beside it, and its keeper goes on from there.
+#[test]
+fn a_home_kept_from_now_on_opens_whole_and_goes_on() {
+    let (mut shelf, mut ring, n) = (Shelf::default(), Keyring::default(), Cell::new(0));
+    let mut view = Files::new();
+    view.insert(b"/root/.simplex/chat.db".to_vec(), b"what came before".to_vec());
+    let mut k = start_keeping(&mut shelf, &mut ring, &HOME, &view, &mut nonces(&n)).unwrap();
+    assert_eq!(k.stand(), Stand { snapshot: Some(1), last: Some(1) });
+    let key = [1u8; 32];
+    assert_eq!(reopen(&mut shelf, &key).unwrap().files, view);
+    run(&Op::Write(b"/root/.simplex/chat.db", 0, b"WHAT"), &mut view, &mut k, &mut shelf, &n);
+    assert_eq!(reopen(&mut shelf, &key).unwrap().files, view);
+    assert_eq!(shelf.forgets, 0, "a new home has nothing to forget");
+    let again = start_keeping(&mut shelf, &mut ring, &HOME, &view, &mut nonces(&n));
+    assert_eq!(again.err(), Some(Unkeyed::Kept), "never made again over itself");
+    assert_eq!(ring.made, 1);
+}
+
+#[test]
+fn what_a_home_left_without_its_key_is_taken_away_first() {
+    let (mut ring, n) = (Keyring::default(), Cell::new(0));
+    let mut view = Files::new();
+    view.insert(b"/root/b".to_vec(), b"now".to_vec());
+    let mut stuck = Shelf { refuse_forget: true, ..kept() };
+    let got = start_keeping(&mut stuck, &mut ring, &HOME, &view, &mut nonces(&n));
+    assert_eq!(got.err(), Some(Unkeyed::Disk));
+    assert_eq!(ring.made, 0, "no key over what is left");
+    let mut left = kept();
+    start_keeping(&mut left, &mut ring, &HOME, &view, &mut nonces(&n)).unwrap();
+    assert_eq!(left.forgets, 1);
+    assert_eq!(reopen(&mut left, &[1; 32]).unwrap().files, view);
+    assert!(!left.files.contains_key(&name(&HOME, DELTA, 5)), "the old records went");
+}
+
+#[test]
+fn a_home_whose_first_record_was_not_taken_is_not_left_keyed() {
+    let (mut ring, n) = (Keyring::default(), Cell::new(0));
+    let mut shelf = Shelf { refuse_snapshot: true, ..Shelf::default() };
+    let got = start_keeping(&mut shelf, &mut ring, &HOME, &Files::new(), &mut nonces(&n));
+    assert_eq!(got.err(), Some(Unkeyed::Disk));
+    assert_eq!(shelf.forgets, 1);
+    assert!(shelf.files.is_empty(), "no key with no home beside it");
 }

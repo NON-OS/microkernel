@@ -26,6 +26,7 @@
 //! |---|---|---|
 //! | `PUT` 1 | `kind u8 | seq u64 | offset u64 | total u64 | sha256[32] | chunk` | `OK` when the chunk is taken; `ON_DISK` when the file is whole and linked |
 //! | `DROP` 2 | `kind u8 | seq u64` | `OK` once the file is gone or was never there; `E_SEQ` for the newer snapshot or a delta after it |
+//! | `FORGET` 3 | empty | `OK` once the key and every record of the home it can name are gone |
 //!
 //! The key is put once, as number 0 in one chunk, and never dropped.
 //!
@@ -43,6 +44,8 @@ pub const PUT_HEAD: usize = 1 + 8 + 8 + 8 + 32;
 
 pub const PUT: u8 = 1;
 pub const DROP: u8 = 2;
+/// The whole home taken away, as the person asked.
+pub const FORGET: u8 = 3;
 
 pub const DELTA: u8 = 0;
 pub const SNAPSHOT: u8 = 1;
@@ -87,7 +90,7 @@ pub fn request(frame: &[u8]) -> Option<(u8, &[u8])> {
     let len = u32::from_le_bytes([head[8], head[9], head[10], head[11]]) as usize;
     let body = &frame[HEADER..];
     let fits = head[..4] == MAGIC && head[5] == 0 && head[6..8] == [0, 0];
-    (fits && matches!(head[4], PUT | DROP) && len <= MAX_BODY && body.len() == len)
+    (fits && matches!(head[4], PUT | DROP | FORGET) && len <= MAX_BODY && body.len() == len)
         .then_some((head[4], body))
 }
 

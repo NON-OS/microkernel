@@ -23,8 +23,7 @@ use alloc::vec::Vec;
 
 use nonos_libc::data::mk_data_read;
 
-use super::open::Disk;
-use super::rule::{Fault, Heads, FILE_MAX};
+use super::rule::{Fault, FILE_MAX};
 
 const ENOENT: i64 = -2;
 /// The bytes read in one call.
@@ -57,20 +56,5 @@ pub fn whole(name: &[u8]) -> Result<Option<Vec<u8>>, Fault> {
             }
             _ => return Err(Fault),
         }
-    }
-}
-
-/// The data volume as the run role reads it.
-pub struct ReadDisk;
-
-impl Heads for ReadDisk {
-    fn head(&mut self, name: &[u8], want: usize) -> Result<Option<Vec<u8>>, Fault> {
-        head(name, want)
-    }
-}
-
-impl Disk for ReadDisk {
-    fn whole(&mut self, name: &[u8]) -> Result<Option<Vec<u8>>, Fault> {
-        whole(name)
     }
 }

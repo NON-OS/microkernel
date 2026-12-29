@@ -25,8 +25,8 @@ use alloc::vec::Vec;
 
 use super::record::{seq_of, HEAD};
 use super::wire::{
-    drop_of, name, put_of, Put, DELTA, DROP, E_ACCES, E_FULL, E_IO, E_LEN, E_SEQ, KEY, KEY_MAX, OK,
-    ON_DISK, PUT, SNAPSHOT,
+    drop_of, name, put_of, Put, DELTA, DROP, E_ACCES, E_FULL, E_IO, E_LEN, E_SEQ, FORGET, KEY,
+    KEY_MAX, OK, ON_DISK, PUT, SNAPSHOT,
 };
 
 /// The most one file of a kept home holds: the room of the largest home.
@@ -89,6 +89,9 @@ impl Stand {
 /// takes a snapshot before it would pass it.
 pub const DELTAS_MAX: u64 = 4096;
 
+/// How far past the last delta a forget takes away what may be there.
+pub const FORGET_PAST: u64 = 16;
+
 /// Where home `home` stands on `vol`: the newer of its two snapshot slots
 /// by the number each record says it has, then each delta after it in turn.
 /// The volume lists no names, so this is how a restart finds them.
@@ -147,6 +150,7 @@ impl Writer {
         match op {
             PUT => put_of(body).map_or(E_LEN, |p| self.put(vol, &p)),
             DROP => drop_of(body).map_or(E_LEN, |(kind, seq)| self.drop(vol, kind, seq)),
+            FORGET if body.is_empty() => self.forget(vol),
             _ => E_LEN,
         }
     }
@@ -239,6 +243,31 @@ impl Writer {
             Ok(()) => ON_DISK,
             Err(Fault) => E_IO,
         }
+    }
+
+    /// The whole home taken away: its key first, so that from then on none
+    /// of it opens whatever is left, then each record it can name: both
+    /// snapshot slots, the deltas of the newer one and those a snapshot
+    /// before it may have left, and a few past the last.
+    fn forget(&mut self, vol: &mut dyn Volume) -> u8 {
+        self.abandon(vol);
+        if vol.remove(&name(&self.home, KEY, 0)).is_err() {
+            return E_IO;
+        }
+        let from = self.stand.snapshot.map_or(1, |s| s.saturating_sub(DELTAS_MAX + 1).max(1));
+        let past = self.stand.last.unwrap_or(0).saturating_add(FORGET_PAST);
+        for seq in from..=past {
+            if vol.remove(&name(&self.home, DELTA, seq)).is_err() {
+                return E_IO;
+            }
+        }
+        for slot in [0, 1] {
+            if vol.remove(&name(&self.home, SNAPSHOT, slot)).is_err() {
+                return E_IO;
+            }
+        }
+        self.stand = Stand::default();
+        OK
     }
 
     fn drop(&mut self, vol: &mut dyn Volume, kind: u8, seq: u64) -> u8 {

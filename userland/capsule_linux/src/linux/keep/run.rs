@@ -20,14 +20,16 @@
 //! open, as in a live session, every call here does nothing.
 
 use core::cell::RefCell;
+use core::sync::atomic::{AtomicU8, Ordering::Relaxed};
 
 use nonos_app_skeleton::discover::lookup_service;
 
+use nonos_serve_wire::boxed::{KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NOT_YET, SAVED_UNFINISHED};
+
 use super::client::{Client, KEEP_ROLE};
 use super::dirty::Dirty;
-use super::disk::ReadDisk;
 use super::keeper::Keeper;
-use super::key::{home_key, wipe};
+use super::key::{home_key, start_keeping, wipe, Forget};
 use super::open::{open_home, standing, Disk};
 use super::record::NONCE;
 use super::ring::KeyRing;
@@ -41,6 +43,50 @@ struct Held(RefCell<Option<Keeper>>);
 unsafe impl Sync for Held {}
 
 static KEEPER: Held = Held(RefCell::new(None));
+
+/// How the last save of the kept home went (nonos_serve_wire SAVED_*).
+static SAVED: AtomicU8 = AtomicU8::new(SAVED_NOT_YET);
+
+/// Whether the chats are kept, and how the last save went: the answer to
+/// the window's KEEP call.
+pub fn state() -> [u8; 2] {
+    let kept = if active() { KEPT_KEPT } else { KEPT_LIVE };
+    [kept, SAVED.load(Relaxed)]
+}
+
+/// The person chose to keep the home of listing `package`: kept from now
+/// on, its whole as the first record (key.rs start_keeping).
+pub fn keep_on(package: &str) -> Result<(), ()> {
+    if active() {
+        return Ok(());
+    }
+    keep_role().ok_or(())?;
+    let files = crate::linux::file::home_files().ok_or(())?;
+    let n = nonce().ok_or(())?;
+    let home = home_id(package.as_bytes());
+    let mut ring = KeyRing { listing: package.as_bytes(), seq: 1 };
+    let k = start_keeping(&mut Client { home }, &mut ring, &home, &files, &mut || n);
+    begin(k.map_err(drop)?);
+    SAVED.store(SAVED_DONE, Relaxed);
+    Ok(())
+}
+
+/// The person chose to keep the home of listing `package` no more: its
+/// keeper ends, its key wiped, and the disk holds nothing of it after.
+pub fn forget(package: &str) -> Result<(), ()> {
+    end();
+    SAVED.store(SAVED_NOT_YET, Relaxed);
+    let home = home_id(package.as_bytes());
+    let mut client = Client { home };
+    if keep_role().is_some() && client.forget() {
+        return Ok(());
+    }
+    // With no keep role to ask, a home with no key beside it is forgotten.
+    match client.whole(&name(&home, KEY, 0)) {
+        Ok(None) => Ok(()),
+        _ => Err(()),
+    }
+}
 
 /// A kept home opened (keep/open.rs): from now on its writes are kept.
 pub fn begin(k: Keeper) {
@@ -74,20 +120,19 @@ pub fn open(package: &str) -> Result<bool, ()> {
         return Ok(true);
     }
     let home = home_id(package.as_bytes());
-    let mut disk = ReadDisk;
-    if disk.whole(&name(&home, KEY, 0)).map_err(drop)?.is_none() {
+    let mut client = Client { home };
+    if client.whole(&name(&home, KEY, 0)).map_err(drop)?.is_none() {
         return Ok(false);
     }
-    let stand = standing(&mut disk, &home).map_err(drop)?;
+    let stand = standing(&mut client, &home).map_err(drop)?;
     if keep_role().is_none() {
         return Err(());
     }
-    let mut client = Client { home };
     let mut ring = KeyRing { listing: package.as_bytes(), seq: 1 };
-    let Ok(mut key) = home_key(&mut disk, &mut client, &mut ring, &home, stand) else {
+    let Ok(mut key) = home_key(&mut client, &mut ring, &home, stand) else {
         return Err(());
     };
-    let opened = open_home(&mut disk, &home, &key, stand, FILE_MAX);
+    let opened = open_home(&mut client, &home, &key, stand, FILE_MAX);
     let Ok(o) = opened else {
         wipe(&mut key);
         return Err(());
@@ -98,6 +143,7 @@ pub fn open(package: &str) -> Result<bool, ()> {
     }
     begin(Keeper::new(home, key, o.stand, o.prev, o.deltas));
     wipe(&mut key);
+    SAVED.store(SAVED_DONE, Relaxed);
     Ok(true)
 }
 
@@ -169,11 +215,16 @@ pub fn synced(path: Option<&[u8]>, data: &[u8]) -> Result<(), i64> {
     let mut client = Client { home: k.home() };
     // A home with as many deltas as a restart reads takes a snapshot of the
     // whole of it instead, which holds this fsync's changes too.
-    if k.full() {
+    let kept = if k.full() {
         let files = crate::linux::file::home_files().ok_or(errno::EIO)?;
-        k.snapshot(&files, &mut || n, &mut client).map_err(|_| errno::EIO)?;
-        k.dirty = Dirty::default();
-        return Ok(());
-    }
-    k.sync(path, data, &mut || n, &mut client).map_err(|_| errno::EIO)
+        let done = k.snapshot(&files, &mut || n, &mut client);
+        if done.is_ok() {
+            k.dirty = Dirty::default();
+        }
+        done
+    } else {
+        k.sync(path, data, &mut || n, &mut client)
+    };
+    SAVED.store(if kept.is_ok() { SAVED_DONE } else { SAVED_UNFINISHED }, Relaxed);
+    kept.map_err(|_| errno::EIO)
 }

@@ -25,7 +25,7 @@ use nonos_serve_wire::boxed::{
     box_decode, box_put, BoxFrame, BOX_HEADER, E_ACCES, E_LEN, FILE_PUT, KEEP,
 };
 
-use super::boxfile::{answer_in, Files, Puts};
+use super::boxfile::{answer_in, Fault, Files, Keeping, Puts};
 use super::boxfile_vfs::GuestFiles;
 
 struct Held(RefCell<Puts>);
@@ -42,7 +42,8 @@ pub(super) fn call(frame: &[u8], mine: bool) -> Vec<u8> {
         Ok(BoxFrame { op, status: 0, body }) => {
             let mut here = crate::linux::app::home().then(GuestFiles::here);
             let files = here.as_mut().map(|f| f as &mut dyn Files);
-            let (status, body) = answer_in(files, &mut PUTS.0.borrow_mut(), op, body);
+            let mut keeping = RunKeeping;
+            let (status, body) = answer_in(files, &mut keeping, &mut PUTS.0.borrow_mut(), op, body);
             (op, status, body)
         }
         Ok(BoxFrame { op, .. }) => (op, E_LEN, Vec::new()),
@@ -52,6 +53,27 @@ pub(super) fn call(frame: &[u8], mine: bool) -> Vec<u8> {
     let n = box_put(&mut out, op, status, &body).unwrap_or(0);
     out.truncate(n);
     out
+}
+
+/// The kept home of this run's listing (keep/run.rs).
+struct RunKeeping;
+
+impl RunKeeping {
+    fn listing() -> Result<alloc::string::String, Fault> {
+        crate::linux::request::run_request().map(|(name, _)| name).ok_or(Fault)
+    }
+}
+
+impl Keeping for RunKeeping {
+    fn state(&mut self) -> [u8; 2] {
+        crate::linux::keep::state()
+    }
+    fn keep(&mut self) -> Result<(), Fault> {
+        crate::linux::keep::keep_on(&Self::listing()?).map_err(|()| Fault)
+    }
+    fn forget(&mut self) -> Result<(), Fault> {
+        crate::linux::keep::forget(&Self::listing()?).map_err(|()| Fault)
+    }
 }
 
 /// The op a frame that did not read names, when it is one.

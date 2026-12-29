@@ -23,7 +23,7 @@
 use std::collections::BTreeMap;
 
 use crate::linux::keep::record::MAGIC;
-use crate::linux::keep::rule::{stand, Fault, Heads, Stand, Volume, Writer, FILE_MAX};
+use crate::linux::keep::rule::{stand, Fault, Heads, Stand, Volume, Writer, FILE_MAX, FORGET_PAST};
 use crate::linux::keep::wire::*;
 
 /// The volume's own hash, standing in for SHA-256 here.
@@ -334,8 +334,10 @@ fn a_frame_reads_back_and_one_that_does_not_is_refused() {
     bad[5] = 1;
     assert_eq!(request(&bad), None, "a request has status 0");
     let mut op = f.clone();
-    op[4] = 3;
+    op[4] = 4;
     assert_eq!(request(&op), None);
+    let forget = frame(FORGET, 0, &[]).unwrap();
+    assert_eq!(request(&forget), Some((FORGET, &[][..])));
     assert_eq!(request(&f[..f.len() - 1]), None);
     assert!(frame(PUT, 0, &vec![0; MAX_BODY + 1]).is_none());
     let p = Put { kind: 3, seq: 1, offset: 0, total: 1, sha: [0; 32], chunk: b"x" };
@@ -474,4 +476,50 @@ fn a_key_that_does_not_link_is_not_kept() {
     assert_eq!(w.answer(&mut m, true, PUT, &put_body(&bad).unwrap()), E_IO, "its hash is not that");
     bad.sha = hash(&[1u8; 80]);
     assert_eq!(w.answer(&mut m, true, PUT, &put_body(&bad).unwrap()), ON_DISK);
+}
+
+/// The person chose to keep the home no more: its key goes first, so that
+/// none of it opens whatever a cut leaves, then every record of it; the
+/// writer stands at nothing, and a new key can be kept.
+#[test]
+fn a_forgotten_home_leaves_nothing_and_its_key_goes_first() {
+    let build = || {
+        let (mut w, mut m) = (Writer::new(HOME, Stand::default()), Mem::default());
+        assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[7u8; 80], 4096), vec![ON_DISK]);
+        for seq in 1..=3 {
+            assert_eq!(put_all(&mut w, &mut m, DELTA, seq, &rec(seq, b"d"), 64), vec![ON_DISK]);
+        }
+        assert_eq!(put_all(&mut w, &mut m, SNAPSHOT, 4, &rec(4, b"s"), 64), vec![ON_DISK]);
+        assert_eq!(put_all(&mut w, &mut m, DELTA, 5, &rec(5, b"d"), 64), vec![ON_DISK]);
+        (w, m)
+    };
+    let (mut w, mut m) = build();
+    assert_eq!(w.answer(&mut m, true, FORGET, &[]), OK);
+    assert!(m.linked.is_empty(), "{:?}", m.linked.keys().collect::<Vec<_>>());
+    assert_eq!(w.stand(), Stand::default());
+    assert_eq!(put_all(&mut w, &mut m, KEY, 0, &[8u8; 80], 4096), vec![ON_DISK], "a new key");
+    assert_eq!(w.answer(&mut m, true, FORGET, &[1]), E_LEN);
+    assert_eq!(w.answer(&mut m, false, FORGET, &[]), E_ACCES);
+    for cut in 0..12 {
+        let (mut w, mut m) = build();
+        let before = m.linked.len();
+        m.cut_at = Some(m.steps + cut);
+        let _ = w.answer(&mut m, true, FORGET, &[]);
+        let key_there = m.linked.contains_key(&name(&HOME, KEY, 0));
+        assert!(!key_there || m.linked.len() == before, "cut {cut}: a key beside a part home");
+    }
+}
+
+/// Deltas a snapshot before the newer one left behind go with the home.
+#[test]
+fn a_forget_takes_away_what_an_earlier_snapshot_left() {
+    let (mut w, mut m) =
+        (Writer::new(HOME, Stand { snapshot: Some(10), last: Some(12) }), Mem::default());
+    for seq in [4, 9, 11, 12, 12 + FORGET_PAST] {
+        m.linked.insert(name(&HOME, DELTA, seq), rec(seq, b"d"));
+    }
+    m.linked.insert(name(&HOME, SNAPSHOT, 10), rec(10, b"s"));
+    m.linked.insert(name(&HOME, SNAPSHOT, 7), rec(7, b"s"));
+    assert_eq!(w.answer(&mut m, true, FORGET, &[]), OK);
+    assert!(m.linked.is_empty(), "{:?}", m.linked.keys().collect::<Vec<_>>());
 }

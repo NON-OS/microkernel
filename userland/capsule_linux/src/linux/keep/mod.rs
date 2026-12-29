@@ -31,7 +31,7 @@ mod serve;
 mod volume;
 pub mod wire;
 
-pub use run::{open, removed, renamed, sized, synced, wants, wrote};
+pub use run::{forget, keep_on, open, removed, renamed, sized, state, synced, wants, wrote};
 pub use serve::serve;
 
 pub use wire::home_of;
