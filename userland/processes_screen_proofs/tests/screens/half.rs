@@ -29,7 +29,10 @@ use nonos_toolkit::decorations::content_rect_at;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::font::ttf::{line_height, MIN_UI_PX};
 use nonos_toolkit::paint::measure_ttf;
-use processes_screen_proofs::pm::{entry_width, laid, ProcessManager, MATRIX};
+use processes_screen_proofs::pm::ui::matrix_geom::{self as geom, entry_width, laid_in, MATRIX};
+use processes_screen_proofs::pm::ui::pane_geom::pane_rect;
+use processes_screen_proofs::pm::ui::screens::auth_cells::centres;
+use processes_screen_proofs::pm::ProcessManager;
 
 use crate::golden::check;
 use crate::shot::Shot;
@@ -83,7 +86,8 @@ pub fn check_halves() {
 /// pane, clear of the slot after it.
 fn nothing_cut((dw, dh): (u32, u32)) {
     let (w, h) = half_content(dw, dh);
-    let at = laid(w, h, false);
+    let at = laid_in(pane_rect(w, h, false));
+    line_up(w, h, &format!("{dw}x{dh} half"));
     let hair = scale().hair();
     assert_eq!(at.heads.len(), MATRIX.len(), "{dw}x{dh}: a head for each authority");
     for ((cell, set), (_, code)) in at.heads.iter().zip(MATRIX.iter()) {
@@ -108,5 +112,25 @@ fn nothing_cut((dw, dh): (u32, u32)) {
         if let Some(next) = at.slots.get(i + 1).filter(|n| n.y == slot.y) {
             assert!(slot.x + slot.w < next.x, "{dw}x{dh}: entry {i} meets the next");
         }
+    }
+}
+
+/// In a window `w` by `h`, every authority head is set at one size, and
+/// each column's marks stand under the middle of its head's words, as the
+/// head draws them centred across the column.
+pub fn line_up(w: u32, h: u32, at: &str) {
+    use nonos_toolkit::widgets::{Rect, Table};
+    let pane = pane_rect(w, h, false);
+    let laid = laid_in(pane);
+    let px = laid.heads[0].1.px;
+    assert!(laid.heads.iter().all(|(_, s)| s.px == px), "{at}: heads at more than one size");
+    let grid = Rect { h: geom::grid_h(pane.w, pane.h), ..pane };
+    let marks = centres(&Table::new(&geom::cols()), grid);
+    assert_eq!(marks.len(), MATRIX.len(), "{at}: a column of marks for each authority");
+    for ((cell, set), mark) in laid.heads.iter().zip(marks) {
+        let line = core::str::from_utf8(set.lines[0]).unwrap();
+        let lw = measure_ttf(line, set.px).max(0) as u32;
+        let words = cell.x + cell.w.saturating_sub(lw) / 2 + lw / 2;
+        assert!(words.abs_diff(mark) <= 1, "{at}: {line:?} at {words}, its marks at {mark}");
     }
 }

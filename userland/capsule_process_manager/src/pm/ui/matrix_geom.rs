@@ -73,34 +73,29 @@ pub struct HeadSet {
     pub n: usize,
 }
 
-/// The code whole at the table's size if it fits `room`, else at the small
-/// size, else its two halves at the small size: never an ellipsis.
-pub fn head_set(code: &'static [u8], room: u32) -> HeadSet {
-    let s = scale();
-    let (body, small) = (s.font(TextRole::Body.px()), s.font(MIN_UI_PX));
-    for px in [body, small] {
-        if text::width_of(code, px) <= room {
-            return HeadSet { px, lines: [code, b""], n: 1 };
-        }
+/// The code whole at `px` if it fits `room`, else its two halves at `px`:
+/// never an ellipsis.
+pub fn head_set(code: &'static [u8], room: u32, px: f32) -> HeadSet {
+    if text::width_of(code, px) <= room {
+        return HeadSet { px, lines: [code, b""], n: 1 };
     }
     let (top, bottom) = code.split_at(code.len().div_ceil(2));
-    HeadSet { px: small, lines: [top, bottom], n: 2 }
+    HeadSet { px, lines: [top, bottom], n: 2 }
 }
 
-/// Each authority's head in the grid at `grid`, and how its code is set:
-/// the room is the head less a hairline each side, so no code touches the
-/// next.
+/// Each authority's head in the grid at `grid`, and how its code is set.
+/// The room is the head less a hairline each side, so no code touches the
+/// next; every head takes one size, the table's where each code fits whole
+/// at it, else the small size, so no head stands smaller than its row.
 pub fn heads(grid: Rect) -> Vec<(Rect, HeadSet)> {
-    let (cols, hair) = (cols(), scale().hair());
+    let (cols, s) = (cols(), scale());
     let table = Table::new(&cols);
-    MATRIX
-        .iter()
-        .enumerate()
-        .filter_map(|(i, (_, code))| {
-            let cell = table.head_rect(grid, i + 1)?;
-            Some((cell, head_set(code, cell.w.saturating_sub(hair * 2))))
-        })
-        .collect()
+    let room = |cell: Rect| cell.w.saturating_sub(s.hair() * 2);
+    let cells: Vec<Rect> = (0..MATRIX.len()).filter_map(|i| table.head_rect(grid, i + 1)).collect();
+    let body = s.font(TextRole::Body.px());
+    let fits = MATRIX.iter().zip(&cells).all(|((_, c), &h)| text::width_of(c, body) <= room(h));
+    let px = if fits { body } else { s.font(MIN_UI_PX) };
+    MATRIX.iter().zip(cells).map(|((_, code), h)| (h, head_set(code, room(h), px))).collect()
 }
 
 /// The full name format_caps::CAP_TABLE gives an authority.
@@ -186,11 +181,7 @@ pub struct Laid {
     pub legend_px: f32,
 }
 
-pub fn laid(fb_w: u32, fb_h: u32, inspector: bool) -> Laid {
-    laid_in(super::pane_geom::pane_rect(fb_w, fb_h, inspector))
-}
-
-/// The same in the pane `pane`, as the painter has it.
+/// The Authority screen in the pane `pane`, as the painter lays it out.
 pub fn laid_in(pane: Rect) -> Laid {
     let grid = Rect { h: grid_h(pane.w, pane.h), ..pane };
     let px = super::metrics::metrics().body_px;
