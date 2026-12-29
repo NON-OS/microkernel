@@ -26,14 +26,14 @@
 //! exist; the store leaves the owned trees out of every walk that starts
 //! outside them (fdtable/shown.rs), as it leaves out the guarded trees.
 
-use super::owners::{CONSENT, MARKET, NSH, POLICY, SETUP, SHELL, SHIELD, WALLET, WIFI};
+use super::owners::{ASK, CONSENT, MARKET, NSH, POLICY, SETUP, SHELL, SHIELD, WALLET, WIFI};
 use super::Tree;
 
 /// Every owned tree. The files of the wallet are listed one by one
 /// (capsule_wallet_nonos/src/wallet/vault/path.rs and publish/files.rs),
 /// because `/data/wallet.` is not a component and a prefix on it would
 /// sweep in names the wallet never made.
-pub const OWNED: [Tree; 16] = [
+pub const OWNED: [Tree; 17] = [
     Tree { path: "/data/wallet.vault", owners: WALLET },
     Tree { path: "/data/wallet.words", owners: WALLET },
     Tree { path: "/data/wallet.accounts", owners: WALLET },
@@ -64,6 +64,10 @@ pub const OWNED: [Tree; 16] = [
     // before a withdrawal could write it back after, and the next boot
     // would restore the consent the person withdrew (NKA-2026-128).
     Tree { path: "/nonos/consent", owners: CONSENT },
+    // The mark that asks setup to put one question again: only Settings
+    // leaves it, so the next start asks only when the person asked there.
+    // The mark itself grants nothing.
+    Tree { path: "/nonos/ask", owners: ASK },
     // The nsh records (capsule_nsh_attest/src/store.rs). roles.anchor is the
     // one key the role table is checked against, so whoever writes it and a
     // table signed under their own key decides who logs in and with what

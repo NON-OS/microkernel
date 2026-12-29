@@ -50,6 +50,15 @@ pub(super) const SETUP: &[Owner] = &[
 /// The local-build consent token: only the wizard writes it at withdrawal
 /// and reads it back at boot (capsule_setup_wizard/src/consent).
 pub(super) const CONSENT: &[Owner] = &[Owner { name: b"app.setup_wizard", port: 4794 }];
+/// The mark that asks setup to put the "Installed software" question again
+/// at the next start (policy_proto setup_record/ask.rs): Settings leaves it,
+/// each in every window, and the wizard reads and clears it.
+pub(super) const ASK: &[Owner] = &[
+    Owner { name: b"app.settings", port: 4728 },
+    Owner { name: b"app.settings.1", port: 4834 },
+    Owner { name: b"app.settings.2", port: 4836 },
+    Owner { name: b"app.setup_wizard", port: 4794 },
+];
 /// The nsh records: nsh.attest seals the host keys there, writes the
 /// enrolment request and reads the records of the operator back for every
 /// connection. The operator moves them on and off the machine with the Files
