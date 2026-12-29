@@ -48,6 +48,14 @@ fn a_chat(m: &mut Model) {
         info()
     );
     m.apply(event(&done));
+    for (by_user, timed) in [(true, false), (false, true), (false, false)] {
+        let gone = format!(
+            r#"{{"type":"chatItemsDeleted","byUser":{by_user},"timed":{timed},"chatItemDeletions":[{{"deletedChatItem":{{"chatInfo":{},"chatItem":{}}},"toChatItem":null}}]}}"#,
+            info(),
+            item(40, "the secret plan")
+        );
+        m.apply(event(&gone));
+    }
 }
 
 fn invitation(link: &str) -> String {
@@ -72,6 +80,8 @@ fn a_development_build_says_the_link_on_one_line() {
     let line = format!("[SIMPLEX] invitation: {LINK}");
     assert_eq!(invitation_line(LINK).as_deref(), Some(line.as_str()));
     let mut m = ready();
+    assert_eq!(m.serial, ["[SIMPLEX] core ready"]);
+    m.serial.clear();
     assert!(m.apply(event(&invitation(LINK))));
     assert_eq!(m.serial, [line]);
     let held = invitation_line("a\nb\u{1b}[2J").unwrap();
@@ -81,7 +91,16 @@ fn a_development_build_says_the_link_on_one_line() {
 #[cfg(not(feature = "invitation-line"))]
 #[test]
 fn a_build_without_the_feature_says_no_step_of_a_chat() {
-    for step in [Step::AddressMade, Step::Joined, Step::Sent, Step::Received, Step::FileDone] {
+    let all = [
+        Step::CoreReady,
+        Step::AddressMade,
+        Step::Joined,
+        Step::Sent,
+        Step::Received,
+        Step::FileDone,
+        Step::DeletedByContact,
+    ];
+    for step in all {
         assert_eq!(step_line(step), None);
     }
     let mut m = opened(1, 3);
@@ -105,12 +124,35 @@ fn a_development_build_says_each_step_once_without_a_name_or_text() {
             "[SIMPLEX] message received",
             "[SIMPLEX] message sent",
             "[SIMPLEX] file received",
+            "[SIMPLEX] message deleted by contact",
         ],
-        "the address once, though the core said it twice"
+        "the address once, though the core said it twice; a deletion of the person's own \
+         or by its time makes no line"
     );
     for line in &m.serial {
         for leak in ["secret", "carol", "bob", "plan", "reply", "photo"] {
             assert!(!line.contains(leak), "{line}");
         }
     }
+}
+
+#[cfg(feature = "invitation-line")]
+#[test]
+fn a_development_build_says_the_core_is_ready_once_per_channel() {
+    let mut m = Model::new();
+    let chats = r#"{"type":"apiChats","chats":[]}"#;
+    m.apply(event(chats));
+    m.apply(event(chats));
+    assert_eq!(m.serial, ["[SIMPLEX] core ready"], "once, though the chats came twice");
+    m.conn = crate::model::focus::Conn::Waiting;
+    m.apply(event(chats));
+    assert_eq!(m.serial.len(), 2, "again on a channel up again: {:?}", m.serial);
+}
+
+#[cfg(not(feature = "invitation-line"))]
+#[test]
+fn a_build_without_the_feature_says_nothing_when_the_core_is_ready() {
+    let mut m = Model::new();
+    m.apply(event(r#"{"type":"apiChats","chats":[]}"#));
+    assert!(m.serial.is_empty(), "{:?}", m.serial);
 }

@@ -16,12 +16,13 @@
 
 //! On a development image alone, the one-time link the core made, as one
 //! serial line, so a test rig on another machine can connect to it, and a
-//! fixed line for each step of a chat a two-machine walk waits on: an
-//! address made, a contact joined, a message sent or received, a file
-//! received whole. A step's line names no one and carries no text. The
-//! lines exist only in a build with the `invitation-line` feature, which
-//! Capsule.mk names in CAPSULE_DEV_CARGO_FEATURES alone; a release build
-//! has no such line and no text of it.
+//! fixed line for each step of a chat a two-machine walk waits on: the
+//! core ready, an address made, a contact joined, a message sent or
+//! received, a file received whole, a message deleted by the contact. A
+//! step's line names no one and carries no text. The lines exist only in a
+//! build with the `invitation-line` feature, which Capsule.mk names in
+//! CAPSULE_DEV_CARGO_FEATURES alone; a release build has no such line and
+//! no text of it.
 
 use alloc::string::String;
 
@@ -43,22 +44,26 @@ pub fn invitation_line(_link: &str) -> Option<String> {
 /// A step of a chat a walk on two machines waits on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
+    CoreReady,
     AddressMade,
     Joined,
     Sent,
     Received,
     FileDone,
+    DeletedByContact,
 }
 
 /// The serial line for `step`, in a development build; None in every other.
 #[cfg(feature = "invitation-line")]
 pub fn step_line(step: Step) -> Option<String> {
     Some(String::from(match step {
+        Step::CoreReady => "[SIMPLEX] core ready",
         Step::AddressMade => "[SIMPLEX] address made",
         Step::Joined => "[SIMPLEX] contact joined",
         Step::Sent => "[SIMPLEX] message sent",
         Step::Received => "[SIMPLEX] message received",
         Step::FileDone => "[SIMPLEX] file received",
+        Step::DeletedByContact => "[SIMPLEX] message deleted by contact",
     }))
 }
 

@@ -34,6 +34,9 @@ impl Model {
     pub fn apply(&mut self, msg: Incoming) -> bool {
         match msg.resp {
             Resp::Chats(list) => {
+                if self.conn != Conn::Ready {
+                    self.say_step(super::dev_line::Step::CoreReady);
+                }
                 self.conn = Conn::Ready;
                 if self.notice == LOST {
                     self.notice.clear();
@@ -80,8 +83,11 @@ impl Model {
                 self.serial.extend(super::dev_line::invitation_line(&link));
                 self.panel = Some(Panel { kind: PanelKind::Invitation, link });
             }
-            Resp::Deleted(items) => {
+            Resp::Deleted(items, by_peer) => {
                 self.routed();
+                if by_peer && !items.is_empty() {
+                    self.say_step(super::dev_line::Step::DeletedByContact);
+                }
                 self.deleted(items);
             }
             Resp::GroupDeleted(chat, ids) => {
