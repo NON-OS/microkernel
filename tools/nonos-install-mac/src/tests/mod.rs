@@ -12,6 +12,7 @@ mod hints_tests;
 #[cfg(feature = "partition")]
 mod layout_tests;
 mod m5_tests;
+mod macho_edges_tests;
 mod macho_tests;
 #[cfg(feature = "partition")]
 mod partition_disks_tests;
