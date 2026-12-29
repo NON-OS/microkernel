@@ -80,9 +80,15 @@ FIRST = ["until:name=desktop_shell:1800", "then:[SHELL] lock passphrase: asked:9
 OFF = ["key:power", "then:[SHELL] power off asked: Power Off or Cancel:300", "key:tab",
        "wait:3", "key:ret", "then:[POWER] leave::300"]
 
+# The Terminal of a later start opens on the side the first left it on, the
+# shell, where Ctrl+` would step out to the street: it is raised and typed at.
+REOPEN = ["key:ctrl+alt+t", "logged:[APP] Terminal: window open at:120", "key:ctrl+alt+t",
+          "then:[APP] Terminal: window raised:60",
+          "type:wallet", "key:ret", "then:[TERM-OPEN] Wallet opened:60", "wait:15"]
+
 AGAIN = ["until:name=desktop_shell:1800", "then:[SHELL] lock screen up:900", f"type:{LOCK}",
          "key:ret", "then:[SHELL] lock screen: unlocked:300", "desktop:120",
-         "logged:[NET-CORE] lease :300", *OPEN]
+         "logged:[NET-CORE] lease :300", *REOPEN]
 
 # Local dev chain, the chip after Mainnet and Sepolia in Settings
 # (chain_nets.rs), from any screen of the Private side: Esc first clears
@@ -96,7 +102,7 @@ def clip():
     """What the clipboard holds, printed on serial by a program run in the
     Terminal, then the wallet in front again: a nox1 text is longer than
     a command line takes, so it is pasted into the program."""
-    return ["key:ctrl+alt+t", "wait:5",
+    return ["key:ctrl+alt+t", "then:[APP] Terminal: window raised:60",
             "type:cpython -c \"import sys; t = sys.stdin.readline().strip(); "
             "print('[ROW-CLIP]', t if t.startswith('0x') else t[:12], len(t))\"",
             "key:ret", "wait:8", "key:ctrl+v", "key:ret", "then:[ROW-CLIP]:120",

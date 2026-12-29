@@ -1,0 +1,30 @@
+[
+ {
+  "name": "again-by-the-door",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "         \"logged:[NET-CORE] lease :300\", *REOPEN]",
+  "new": "         \"logged:[NET-CORE] lease :300\", *OPEN]",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_test_image.test_shell_front"
+  ]
+ },
+ {
+  "name": "clip-on-a-wait",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "    return [\"key:ctrl+alt+t\", \"then:[APP] Terminal: window raised:60\",",
+  "new": "    return [\"key:ctrl+alt+t\", \"wait:5\",",
+  "crate": "tools/wallet_e2e",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "test_row"
+  ]
+ }
+]
