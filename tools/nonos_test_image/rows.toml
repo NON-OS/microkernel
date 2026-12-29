@@ -175,8 +175,9 @@ machine = ["--lane", "iommu=intel", "--lane", "nic=e1000", "--fresh"]
 [[row]]
 id = "e1000e-nic-pull"
 steps = "userland/e1000e_proofs/boot/nic-pull.steps"
-pass = ["line:e1000e: firmware asks for the card back", "line:: ejected",
-        "line:[NET-CORE] link down, or its driver silent; no lease shown", "none:panicked at"]
+pass = ["line:Hot plug is off in this release: the firmware said a device under ",
+        "none:e1000e: firmware asks for the card back", "none:: ejected",
+        "none:[NET-CORE] link down, or its driver silent", "none:panicked at"]
 machine = ["--lane", "iommu=intel", "--lane", "nic=e1000e", "--lane", "nic-pull", "--fresh"]
 
 [[row]]
