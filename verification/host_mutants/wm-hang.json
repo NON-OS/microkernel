@@ -1,0 +1,90 @@
+[
+ {
+  "name": "hang-bound-early",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "now_ms.saturating_sub(from) >= HANG_MS",
+  "new": "now_ms.saturating_sub(from) + 1 >= HANG_MS",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ },
+ {
+  "name": "hang-from-input-only",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "let from = if since > seen.answered_ms { since } else { seen.answered_ms };",
+  "new": "let from = since;",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ },
+ {
+  "name": "hang-idle-is-hung",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "        None => false,\n    }\n}",
+  "new": "        None => true,\n    }\n}",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ },
+ {
+  "name": "hang-said-every-look",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "if !stopped(seen, now_ms) || self.is_marked(seen.win) {",
+  "new": "if !stopped(seen, now_ms) {",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ },
+ {
+  "name": "hang-keys-delivered",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "            Route::Drop\n",
+  "new": "            Route::Deliver\n",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ },
+ {
+  "name": "hang-mark-kept",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "                *slot = None;\n                true",
+  "new": "                true",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ },
+ {
+  "name": "hang-focus-to-self",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "let focus_to = previous.filter(|&p| p != seen.win && !self.is_marked(p));",
+  "new": "let focus_to = previous;",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ },
+ {
+  "name": "hang-full-refuses",
+  "file": "userland/capsule_wm/src/focus/hang.rs",
+  "old": "            None => {\n                self.marked.rotate_left(1);\n                self.marked[MARKED_MAX - 1] = Some(seen.win);\n            }",
+  "new": "            None => return None,",
+  "crate": "userland/wm_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hang_tests"
+ }
+]

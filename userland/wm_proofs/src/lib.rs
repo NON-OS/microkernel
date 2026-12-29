@@ -37,6 +37,9 @@ pub mod z_order;
 // The tiling layout (letter gpu 09, step 1), not yet in the capsule.
 #[path = "../../capsule_wm/src/focus/mod.rs"]
 pub mod focus;
+/// Not in the capsule's tree yet: the server wires it (focus/hang.rs).
+#[path = "../../capsule_wm/src/focus/hang.rs"]
+pub mod hang;
 #[path = "../../capsule_wm/src/tile/mod.rs"]
 pub mod tile;
 
