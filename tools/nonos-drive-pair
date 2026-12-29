@@ -74,6 +74,12 @@ from nonos_test_image.rows import lines  # noqa: E402
 # brought up (the net-wired row of tools/nonos_test_image/rows.toml), and so
 # the rig is reached from no machine.
 NET_LANE = ("--lane", "iommu=intel")
+# Each machine of a walk on two, so both and the rig fit a runner of 16 GB:
+# 8 GB each, nonos-qemu's default, is all of it. 6 GB still leaves a run
+# the 2 GiB free a program the size of the SimpleX core needs. The installer
+# boots alone, before either machine, and keeps the default, as the image it
+# writes is held in its memory.
+PAIR_MEM = ("--mem", "6G")
 # How long a machine has to power off before a restart step gives up on it.
 OFF_WAIT_S = 120
 INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
@@ -111,9 +117,10 @@ def installed(side, boot, folder):
     return None
 
 
-def started_again(side, kept, boots, boot, boots_of):
+def started_again(side, kept, boots, boot, boots_of, mem=()):
     """The kept `side` started again on its disk once it has powered off, as
-    (q, serial); or why it cannot be."""
+    (q, serial), with `mem` (PAIR_MEM on a walk of two); or why it cannot
+    be."""
     if side not in kept:
         return "it keeps no disk to start again from (--kept)"
     qemu, _ = boots[side]
@@ -122,7 +129,7 @@ def started_again(side, kept, boots, boot, boots_of):
     except subprocess.TimeoutExpired:
         return f"it has not powered off in {OFF_WAIT_S} s"
     boots_of[side] += 1
-    return boot(side, (*ti.KEPT_MACHINE["second"], *NET_LANE), f"serial-{boots_of[side]}.log")
+    return boot(side, (*ti.KEPT_MACHINE["second"], *NET_LANE, *mem), f"serial-{boots_of[side]}.log")
 
 
 def filmed(asked, named):
@@ -190,6 +197,7 @@ def main(argv=None):
             out[s].mkdir(parents=True, exist_ok=True)
         for s, path in sorted(to_film.items()):
             films[s] = filming.enter_context(record.filming(ROOT, path, out[s]))
+        mem = PAIR_MEM if len(named) == 2 else ()
         for s in sorted(set(a.kept)):
             if (why := installed(s, boot, out[s])) is not None:
                 print(f"nonos-drive-pair: {why}")
@@ -203,11 +211,11 @@ def main(argv=None):
             machine.stop(qemu)
         for s in named:
             base = ti.KEPT_MACHINE["first"] if s in a.kept else a.qemu_arg
-            machines[s] = boot(s, (*base, *NET_LANE), "serial.log")
+            machines[s] = boot(s, (*base, *NET_LANE, *mem), "serial.log")
         boots_of = {s: 1 for s in named}
 
         def restart(side):
-            return started_again(side, a.kept, boots, boot, boots_of)
+            return started_again(side, a.kept, boots, boot, boots_of, mem)
 
         side_of = {out[s]: s for s in named}
 

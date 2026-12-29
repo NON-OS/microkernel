@@ -24,12 +24,13 @@ machine = ["--stick", "--fresh"]
 
 # A chat kept: b keeps a disk the installer writes first; a message read
 # on it, b powers off, starts again on the disk (restart), is unlocked and
-# reads the message again. Its bound adds the install of b and its second
-# start to the walk above.
+# reads the message again. Its bound adds the install of b, which may take
+# up to an hour (kept/install.steps), and its second start to the walk
+# above.
 [[pair]]
 id = "simplex-kept-chat"
 steps = "userland/capsule_simplex_ui/test/pair-kept.steps"
-seconds = 5400
+seconds = 7200
 machine = ["--stick", "--fresh"]
 kept = ["b"]
 
@@ -37,12 +38,13 @@ kept = ["b"]
 # writes first; one message each way, both power off, both start again on
 # their disks and are unlocked, and one more message goes each way. Run
 # with --record a=... --record b=... (tools/nonos-drive-pair) to film it.
-# Its bound adds the second install and both second starts to the walk of
-# simplex-kept-chat.
+# Its bound adds the second install, which goes after the first, and both
+# second starts to the walk of simplex-kept-chat: an install walk may take
+# up to an hour (kept/install.steps).
 [[pair]]
 id = "simplex-kept-both"
 steps = "userland/capsule_simplex_ui/test/pair-kept-both.steps"
-seconds = 7200
+seconds = 10800
 kept = ["a", "b"]
 
 # The first hour of a person, on a machine alone with the rig: setup and
