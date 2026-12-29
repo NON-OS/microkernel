@@ -18,11 +18,14 @@
 
 use crate::discover::Found;
 use crate::protocol::{
-    decode_request, request_body, BULK_HEADER_LEN, BULK_MAX, E_INVAL, HDR_LEN, MAX_PORTS_REPORTED,
-    MAX_REQUEST_PAYLOAD_LEN, PORT_ENTRY_BYTES, PORT_STATUS_HEADER_BYTES, RESP_HDR_LEN, STATUS_LEN,
+    decode_request, request_body, BULK_HEADER_LEN, BULK_MAX, E_AGAIN, E_INVAL, HDR_LEN,
+    MAX_PORTS_REPORTED, MAX_REQUEST_PAYLOAD_LEN, PORT_ENTRY_BYTES, PORT_STATUS_HEADER_BYTES,
+    RESP_HDR_LEN, STATUS_LEN,
 };
+use crate::server::came::{came, too_late};
 use crate::server::context::Context;
 use crate::server::error::{reply_decode_failed, reply_with_status};
+use crate::server::is_status;
 use crate::server::mux::Mux;
 use crate::server::service_interrupts::service_interrupts;
 use crate::setup::waiting::{try_due, Waiting};
@@ -58,7 +61,8 @@ pub fn run(drivers: Vec<Driver>, mut waiting: Vec<Waiting<Found>>) -> ! {
             service_interrupts(ctx);
         }
         let mut sender_pid: u32 = 0;
-        let n = ipc_recv_from(0, &mut rx[..], SWEEP_MS, &mut sender_pid, None);
+        let mut queued_ms: u64 = 0;
+        let n = ipc_recv_from(0, &mut rx[..], SWEEP_MS, &mut sender_pid, Some(&mut queued_ms));
         crate::server::reply::set_sender(sender_pid);
         if !nonos_libc::recv_ready(n) {
             continue;
@@ -74,7 +78,12 @@ pub fn run(drivers: Vec<Driver>, mut waiting: Vec<Waiting<Found>>) -> ! {
             reply_with_status(&mut tx, &req, E_INVAL);
             continue;
         };
-        let came = uptime_ms();
+        let now = uptime_ms();
+        let came = came(queued_ms, now);
+        if too_late(is_status(req.op), came, now) {
+            reply_with_status(&mut tx, &req, E_AGAIN);
+            continue;
+        }
         crate::controller::budget::begin(came);
         mux.dispatch(&req, body, &mut tx);
         crate::controller::budget::end();

@@ -1,0 +1,50 @@
+[
+ {
+  "name": "came-when-taken",
+  "file": "userland/capsule_driver_xhci/src/server/came.rs",
+  "old": "    if queued_ms == 0 || queued_ms > now_ms {",
+  "new": "    if queued_ms == 0 || queued_ms > now_ms || queued_ms <= now_ms {",
+  "crate": "userland/xhci_proofs",
+  "test": "came_tests"
+ },
+ {
+  "name": "came-future-stamp-kept",
+  "file": "userland/capsule_driver_xhci/src/server/came.rs",
+  "old": "    if queued_ms == 0 || queued_ms > now_ms {",
+  "new": "    if queued_ms == 0 {",
+  "crate": "userland/xhci_proofs",
+  "test": "came_tests"
+ },
+ {
+  "name": "late-never-refused",
+  "file": "userland/capsule_driver_xhci/src/server/came.rs",
+  "old": "    !status && now_ms.saturating_sub(came_ms) >= REQUEST_WAITS_MS",
+  "new": "    !status && now_ms.saturating_sub(came_ms) >= u64::MAX",
+  "crate": "userland/xhci_proofs",
+  "test": "came_tests"
+ },
+ {
+  "name": "late-status-refused",
+  "file": "userland/capsule_driver_xhci/src/server/came.rs",
+  "old": "    !status && now_ms.saturating_sub(came_ms) >= REQUEST_WAITS_MS",
+  "new": "    now_ms.saturating_sub(came_ms) >= REQUEST_WAITS_MS",
+  "crate": "userland/xhci_proofs",
+  "test": "came_tests"
+ },
+ {
+  "name": "runner-drops-queued-time",
+  "file": "userland/capsule_driver_xhci/src/server/runner.rs",
+  "old": "Some(&mut queued_ms));",
+  "new": "None); let _ = &mut queued_ms;",
+  "crate": "userland/xhci_proofs",
+  "test": "came_tests"
+ },
+ {
+  "name": "status-set-short",
+  "file": "userland/capsule_driver_xhci/src/server/dispatch.rs",
+  "old": "    matches!(op, OP_HEALTHCHECK | OP_CONTROLLER_STATUS | OP_PORT_STATUS)",
+  "new": "    matches!(op, OP_HEALTHCHECK | OP_CONTROLLER_STATUS)",
+  "crate": "userland/xhci_proofs",
+  "test": "came_tests"
+ }
+]
