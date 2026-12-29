@@ -82,3 +82,15 @@ class KeptStarts(unittest.TestCase):
             read = next(i for i, x in enumerate(s) if x.startswith("type:") and "/toolchains" in x)
             self.assertLess(read, told, name)
             self.assertIn("until:[KEPT-TOOLS]:120", s[read:told], name)
+
+
+class StickPull(unittest.TestCase):
+    def test_the_pulled_stick_is_asked_before_its_loss_is_waited_for(self):
+        # The block layer says the stick is gone on the first request it
+        # answers as no disk, and the store is served from the loader's copy:
+        # with nothing asking the disk, the line never came.
+        s = steps(ROOT / "userland/usb_msc_proofs/boot/usb-data-pull.steps")
+        pulled = s.index("unplug:lane-usb-stick")
+        gone = s.index("then:[BLOCK] the disk the store is on stopped answering:120")
+        asks = [x for x in s[pulled:gone] if x.startswith("type:") and "/toolchains" in x]
+        self.assertTrue(asks, "a request reaches the pulled stick")

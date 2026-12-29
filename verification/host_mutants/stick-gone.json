@@ -1,0 +1,9 @@
+[
+ {
+  "name": "pulled-stick-never-asked",
+  "file": "userland/usb_msc_proofs/boot/usb-data-pull.steps",
+  "old": "unplug:lane-usb-stick\ntype:cpython",
+  "new": "unplug:lane-usb-stick\n#type:cpython",
+  "cmd": ["sh", "-c", "cd tools && python3 -m unittest -q nonos_test_image.test_kept_install"]
+ }
+]
