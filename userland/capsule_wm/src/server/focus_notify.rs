@@ -18,7 +18,7 @@
 //! own window (keys_notify.rs).
 
 use crate::focus::model::FocusedRef;
-use crate::focus::notice::focus_notice;
+use crate::focus::notice::{focus_notice, keys_line};
 use crate::protocol::NOTIFY_KIND_FOCUSED;
 use crate::state::Context;
 
@@ -27,6 +27,7 @@ pub fn tell_if_moved(ctx: &mut Context, was: Option<FocusedRef>) {
     let now = ctx.focus.current();
     crate::server::keys_notify::tell_owners(ctx, was, now);
     if let Some((pid, window_id)) = focus_notice(was, ctx.focus.current()) {
+        let _ = nonos_libc::slice::bytes::debug_line(keys_line((pid, window_id)).as_bytes());
         crate::server::notify_fanout::broadcast(ctx, NOTIFY_KIND_FOCUSED, pid, window_id, 0, 0);
     }
 }

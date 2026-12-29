@@ -19,6 +19,9 @@
 //! its menu bar; it heard only opens and closes, so a raise by a click, the
 //! dock or a chord left it naming the app before. Pure; held in wm_proofs.
 
+use alloc::format;
+use alloc::string::String;
+
 use super::model::FocusedRef;
 
 /// The window focused now, as (pid, window id), when it is not `was`'s;
@@ -40,4 +43,14 @@ pub fn keys_notices(
     }
     let told = |f: Option<FocusedRef>, has: bool| f.map(|f| (f.owner_pid, f.window_id, has));
     [told(was, false), told(now, true)]
+}
+
+/// The kernel log line as focus moves to `now`, a notice of focus_notice:
+/// which window takes the keys from here on, so a booted run shows where
+/// typed keys went. (0, 0) is no window.
+pub fn keys_line((pid, window_id): (u32, u32)) -> String {
+    match (pid, window_id) {
+        (0, 0) => String::from("[WM] keys to no window\n"),
+        _ => format!("[WM] keys to pid {pid} window {window_id}\n"),
+    }
 }
