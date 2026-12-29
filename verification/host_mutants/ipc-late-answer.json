@@ -1,0 +1,29 @@
+[
+ {
+  "name": "late-stray-reply-takes-next-call",
+  "file": "src/syscall/microkernel/ipc/pending_reply/reply_rule.rs",
+  "old": "    entries.position(|(i, _, s)| s && i == inbox)",
+  "new": "    entries.position(|(i, _, _)| i == inbox)",
+  "crate": "userland/kernel_proofs",
+  "test": "late_answer",
+  "args": ["--lib"]
+ },
+ {
+  "name": "late-reply-to-sent-after-give-up",
+  "file": "src/syscall/microkernel/ipc/pending_reply/give_up_rule.rs",
+  "old": "    if e.given_up {\n        return false;\n    }\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "test": "late_answer",
+  "args": ["--lib"]
+ },
+ {
+  "name": "late-redirect-takes-undequeued",
+  "file": "src/syscall/microkernel/ipc/pending_reply/served_rule.rs",
+  "old": "    queue.position(|e| !e.taken && e.token == want)",
+  "new": "    queue.position(|e| !e.taken && e.token != want)",
+  "crate": "userland/kernel_proofs",
+  "test": "late_answer",
+  "args": ["--lib"]
+ }
+]

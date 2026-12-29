@@ -40,6 +40,7 @@ use crate::proofs::proofs_8::ipc_death::{entry, queue};
 mod answered_tests;
 mod given_up_race;
 mod given_up_tests;
+mod late_answer_tests;
 mod meta_tests;
 mod model;
 mod model_answer;
