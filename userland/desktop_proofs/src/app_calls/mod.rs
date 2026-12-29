@@ -27,5 +27,6 @@ mod answer;
 #[path = "../../../app_skeleton/src/runner/unstick_rule.rs"]
 mod unstick_rule;
 
+mod person_calls_tests;
 mod tests;
 mod unstick_tests;

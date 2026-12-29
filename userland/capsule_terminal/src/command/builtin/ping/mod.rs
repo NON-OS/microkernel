@@ -36,6 +36,10 @@ pub use job::PingJob;
 pub use prepare::prepare;
 pub use run::run;
 
+/// How long a send or a look for the reply waits on net.ip: no longer than
+/// the whole ping waits, so a net.ip that never answers ends it on time.
+const CALL_WAIT_MS: u64 = DEADLINE_MS as u64;
+
 use wire::{
     DEADLINE_MS, HDR_LEN, IP_MAGIC, IP_SERVICE, OP_POLL_PACKET, OP_SEND_PACKET, PING_ID, PROTO_ICMP,
 };

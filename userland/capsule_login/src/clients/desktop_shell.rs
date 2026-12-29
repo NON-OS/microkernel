@@ -3,6 +3,8 @@ use alloc::vec::Vec;
 
 use nonos_libc::ipc_call;
 
+use super::wait::CALL_WAIT_MS;
+
 const MAGIC: u32 = 0x4E44_5348;
 const VERSION: u16 = 1;
 const HDR_LEN: usize = 20;
@@ -28,7 +30,7 @@ pub fn notify_info(port: u32, request_id: u32, msg: &[u8]) -> Result<(), i32> {
     tx.extend_from_slice(&body);
 
     let mut rx = vec![0u8; HDR_LEN + 4];
-    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], CALL_WAIT_MS);
     if rc < (HDR_LEN + 4) as i64 {
         return Err(-11);
     }

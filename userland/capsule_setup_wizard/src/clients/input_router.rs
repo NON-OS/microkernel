@@ -1,5 +1,7 @@
 use nonos_libc::ipc_call;
 
+use crate::clients::wait::CALL_WAIT_MS;
+
 use nonos_libc::{INPUT_KIND_BUTTON_DOWN, INPUT_KIND_TOUCH, INPUT_KIND_WHEEL};
 
 use crate::protocol::{
@@ -15,7 +17,7 @@ const STATUS_LEN: usize = 4;
 
 fn call_status(router_port: u32, tx: &[u8]) -> Result<(), i32> {
     let mut rx = [0u8; REQ_HDR_LEN + STATUS_LEN];
-    let rc = ipc_call(router_port as u64, tx, &mut rx[..], 0);
+    let rc = ipc_call(router_port as u64, tx, &mut rx[..], CALL_WAIT_MS);
     if rc < (REQ_HDR_LEN + STATUS_LEN) as i64 {
         return Err(-11);
     }

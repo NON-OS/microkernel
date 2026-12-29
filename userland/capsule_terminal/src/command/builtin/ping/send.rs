@@ -17,7 +17,7 @@
 use nonos_libc::ipc_call;
 
 use super::icmp::build_echo;
-use super::{HDR_LEN, IP_MAGIC, OP_SEND_PACKET, PING_ID, PROTO_ICMP};
+use super::{CALL_WAIT_MS, HDR_LEN, IP_MAGIC, OP_SEND_PACKET, PING_ID, PROTO_ICMP};
 
 const PAYLOAD: [u8; 16] = *b"NONOS-ping-echo!";
 
@@ -35,7 +35,7 @@ pub fn send_echo(port: u32, dst: [u8; 4], seq: u16) -> u16 {
     req[24] = PROTO_ICMP;
     req[25..25 + n].copy_from_slice(&icmp[..n]);
     let mut rx = [0u8; HDR_LEN];
-    let r = ipc_call(port as u64, &req[..(HDR_LEN + 5 + n)], &mut rx[..], 0);
+    let r = ipc_call(port as u64, &req[..(HDR_LEN + 5 + n)], &mut rx[..], CALL_WAIT_MS);
     if r < HDR_LEN as i64 {
         return 0xffff;
     }
