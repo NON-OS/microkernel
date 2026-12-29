@@ -89,6 +89,26 @@ class Plug(unittest.TestCase):
         self.assertFalse(step.run(q, "plug:usb-kbd,bus", Path("."), None))
         self.assertEqual(q.calls, [])
 
+    def test_a_flag_goes_as_a_boolean_and_the_rest_as_text(self):
+        """QMP refused removable=on as text: 'Invalid parameter type for
+        removable, expected: boolean', and the stick never went back in."""
+        calls = []
+
+        class Typed:
+            def cmd(self, name, **args):
+                calls.append((name, args))
+                bad = [k for k in ("removable",) if k in args and not isinstance(args[k], bool)]
+                if bad:
+                    return {"error": {"class": "GenericError",
+                                      "desc": f"Invalid parameter type for '{bad[0]}', expected: boolean"}}
+                return {"return": {}}
+
+        spec = "plug:usb-storage,bus=xhci.0,drive=lane-xhci-stick-pull-disk,removable=on,id=lane-xhci-stick"
+        self.assertTrue(step.run(Typed(), spec, Path("."), None))
+        self.assertEqual(calls, [("device_add", {"driver": "usb-storage", "bus": "xhci.0",
+                                                 "drive": "lane-xhci-stick-pull-disk", "removable": True,
+                                                 "id": "lane-xhci-stick"})])
+
     def test_the_lanes_name_the_devices_a_row_puts_back(self):
         self.assertIn("-device usb-kbd,bus=xhci.0,id=lane-usb-kbd", PLAIN["usb-kbd"])
         self.assertIn("-device usb-tablet,bus=xhci.0,id=lane-usb-tablet", PLAIN["usb-tablet"])
