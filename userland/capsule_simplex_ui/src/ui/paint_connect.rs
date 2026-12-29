@@ -16,33 +16,53 @@
 //! Connecting through someone's link (model/connect.rs): what to do, the
 //! field the link goes in, and why a link was refused when it was.
 
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use nonos_app_skeleton::PaintBuffer;
 
 use super::fit::wrap;
-use super::metrics::{BODY_PX, COMPOSE_H, HEADER_H, PAD, SMALL_PX, TITLE_PX};
+use super::metrics::{BODY_PX, COMPOSE_H, HEADLINE_LINE, HEADLINE_PX, LINE, SMALL_LINE, SMALL_PX};
 use super::paint_field::{field, Field};
+use super::sheet::{card, card_at, inside, CARD_PAD};
 use super::view::{Span, View};
+
+const ABOUT: &str = "Paste the link someone sent you with Ctrl+V, then press Enter.";
+const BACK: &str = "Esc goes back without connecting";
 
 pub fn connect(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     let (m, c, model) = (v.m, &v.c, v.model);
-    let (x, mut y) = (s.x + m.px(PAD) * 2, m.px(HEADER_H));
-    let w = s.w.saturating_sub(4 * m.px(PAD));
     fb.fill_rect(s.x, 0, s.w, h, c.ground);
-    fb.text_ttf(x as i32, y as i32, "Connect with a link", c.text, TITLE_PX);
-    y += m.px(34);
-    let note = "Paste the link someone sent you with Ctrl+V, then press Enter.";
-    fb.text_ttf(x as i32, y as i32, note, c.muted, BODY_PX);
-    y += m.px(30);
-    field(fb, &Field { x, y, w, h: m.px(COMPOSE_H), focused: true }, &model.link, "link", m, c);
-    y += m.px(COMPOSE_H) + m.px(14);
-    let notice = model.notice.as_str();
-    for line in wrap(notice, SMALL_PX, s.w.saturating_sub(4 * m.px(PAD)))
-        .iter()
-        .filter(|_| !notice.is_empty())
-    {
-        fb.text_ttf(x as i32, y as i32, line, c.muted, SMALL_PX);
-        y += m.px(16);
+    let probe = card_at(m, s.x, s.w, h, 0);
+    let w = probe.2.saturating_sub(2 * m.px(CARD_PAD));
+    let about = wrap(ABOUT, BODY_PX, w);
+    let notice: Vec<String> =
+        if model.notice.is_empty() { Vec::new() } else { wrap(&model.notice, SMALL_PX, w) };
+    let gap = m.px(18);
+    let mut inner = m.px(HEADLINE_LINE) + about.len() as u32 * m.px(LINE) + gap + m.px(COMPOSE_H);
+    if !notice.is_empty() {
+        inner += m.px(10) + notice.len() as u32 * m.px(SMALL_LINE);
     }
-    y += m.px(22);
-    fb.text_ttf(x as i32, y as i32, "Esc goes back without connecting", c.muted, SMALL_PX);
+    inner += gap + m.px(SMALL_LINE);
+    let at = card_at(m, s.x, s.w, h, inner);
+    card(fb, m, c, at);
+    let (x, mut y, w) = inside(m, at);
+    fb.text_ttf(x as i32, y as i32, "Connect with a link", c.text, HEADLINE_PX);
+    y += m.px(HEADLINE_LINE);
+    for line in &about {
+        fb.text_ttf(x as i32, y as i32, line, c.muted, BODY_PX);
+        y += m.px(LINE);
+    }
+    y += gap;
+    field(fb, &Field { x, y, w, h: m.px(COMPOSE_H), focused: true }, &model.link, "link", m, c);
+    y += m.px(COMPOSE_H);
+    if !notice.is_empty() {
+        y += m.px(10);
+        for line in &notice {
+            fb.text_ttf(x as i32, y as i32, line, c.text, SMALL_PX);
+            y += m.px(SMALL_LINE);
+        }
+    }
+    y += gap;
+    fb.text_ttf(x as i32, y as i32, BACK, c.muted, SMALL_PX);
 }

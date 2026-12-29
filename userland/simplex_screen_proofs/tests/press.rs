@@ -25,11 +25,14 @@ use simplex_screen_proofs::model::begin::WAYS;
 use simplex_screen_proofs::model::focus::{Focus, Key};
 use simplex_screen_proofs::model::panel::{Panel, PanelKind};
 use simplex_screen_proofs::model::says::KEYS;
+use simplex_screen_proofs::model::says::NO_CHATS;
 use simplex_screen_proofs::model::screen::Screen;
 use simplex_screen_proofs::model::state::Model;
 use simplex_screen_proofs::proto::cmd::Cmd;
 use simplex_screen_proofs::proto::envelope::incoming;
-use simplex_screen_proofs::ui::hit::{compose_at, foot, press, rows, ways_at, Press, KEY_GAP};
+use simplex_screen_proofs::ui::hit::{
+    compose_at, foot, press, rows, ways_at, ways_words, Press, KEY_GAP,
+};
 use simplex_screen_proofs::ui::metrics::{Metrics, PAD, SMALL_PX};
 
 /// The content area the window opens with on a 720p canvas.
@@ -180,7 +183,8 @@ fn a_request_is_accepted_and_a_chat_opened_with_the_pointer_alone() {
 fn with_no_chat_open_each_way_to_begin_does_what_its_key_does_when_pressed() {
     let m_ = Metrics::now();
     let lw = m_.list_w(SIZE.0);
-    let rows = ways_at(m_, lw + 1, SIZE.0 - lw - 1);
+    let words = ways_words(m_, SIZE.0 - lw - 1, NO_CHATS).len();
+    let rows = ways_at(m_, lw + 1, SIZE.0 - lw - 1, SIZE.1, words);
     for (n, way) in WAYS.iter().enumerate() {
         let mut m = listed(0);
         m.focus = Focus::List;

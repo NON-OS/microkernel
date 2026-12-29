@@ -39,7 +39,7 @@ const CANVASES: [(u32, u32, u32); 2] = [(1280, 720, 4), (1920, 1080, 5)];
 /// A frame name and the model it is drawn from.
 type Drawn = (&'static str, fn() -> Model);
 
-pub const STATES: [Drawn; 9] = [
+pub const STATES: [Drawn; 10] = [
     ("simplex_01_chat_200", states::chat_200),
     ("simplex_02_group_50", states::group_50),
     ("simplex_03_picture", states::picture),
@@ -49,6 +49,7 @@ pub const STATES: [Drawn; 9] = [
     ("simplex_07_first_name", states::first_name),
     ("simplex_08_first_empty", states::first_empty),
     ("simplex_09_none_open", states::none_open),
+    ("simplex_10_first_invite", states::first_invite),
 ];
 
 /// Each wait and each failure from first start to first chat, drawn on a

@@ -39,6 +39,11 @@ pub fn draw(
     let bx = if b.sent { x + w - pad - b.w } else { x + pad };
     let fill = if b.sent { c.sent } else { c.pane };
     fb.fill_round(bx, y, b.w, b.h, m.px(RADIUS), fill);
+    // A fill the ground has too (high contrast keeps both black) shows no
+    // bubble: its edge does.
+    if fill == c.ground {
+        fb.stroke_round(bx, y, b.w, b.h, m.px(RADIUS), 1, c.rule);
+    }
     let mut ty = y + pad;
     if !b.author.is_empty() {
         fb.text_ttf((bx + pad) as i32, ty as i32 - 2, &b.author, c.accent_text, SMALL_PX);

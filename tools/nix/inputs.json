@@ -17042,6 +17042,7 @@
    "userland/setup_screen_proofs/tests/screens/png.rs",
    "userland/setup_screen_proofs/tests/screens/shot.rs",
    "userland/simplex_screen_proofs",
+   "userland/theme_proofs/src/wcag.rs",
    "userland/toolkit",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
    "userland/wallet_proofs/fixtures/nox1-pinned.txt"

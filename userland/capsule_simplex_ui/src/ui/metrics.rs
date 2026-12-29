@@ -30,6 +30,9 @@ pub const RADIUS: u32 = 12;
 pub const LINE: u32 = 20;
 pub const SMALL_LINE: u32 = 16;
 
+/// The first line of a card: what the screen is for.
+pub const HEADLINE_PX: f32 = 22.0;
+pub const HEADLINE_LINE: u32 = 30;
 pub const TITLE_PX: f32 = 17.0;
 pub const NAME_PX: f32 = 15.0;
 pub const BODY_PX: f32 = 14.0;

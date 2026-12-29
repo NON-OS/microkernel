@@ -52,6 +52,8 @@ pub mod paint_name;
 pub mod paint_panel;
 #[path = "../../capsule_simplex_ui/src/ui/paint_row.rs"]
 pub mod paint_row;
+#[path = "../../capsule_simplex_ui/src/ui/sheet.rs"]
+pub mod sheet;
 #[path = "../../capsule_simplex_ui/src/ui/theme.rs"]
 pub mod theme;
 #[path = "../../capsule_simplex_ui/src/ui/view.rs"]
