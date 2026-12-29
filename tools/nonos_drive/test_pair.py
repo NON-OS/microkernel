@@ -179,5 +179,36 @@ class Walk(unittest.TestCase):
         self.assertTrue(ok)
 
 
+class Restart(unittest.TestCase):
+    """A machine started again on the disk it keeps (pair.walk restart)."""
+
+    def test_a_restart_takes_the_machine_started_again_and_reads_its_log_from_the_start(self):
+        m = Machines()
+        again = Path(tempfile.mkdtemp()) / "b2.log"
+        again.write_text("[SIMPLEX] chat: hello again\n")
+        asked = []
+
+        def restart(side):
+            asked.append(side)
+            return ("b2", str(again))
+        steps = ["until:desktop:60", "b:key:ctrl+q", "b:restart", "b:grab:SAW:chat: (\\S+ \\S+):5", "b:type:{SAW}"]
+        ok, why = pair.walk(m.machines(), steps, {"a": "A", "b": "B"}, m.take, Clock(), restart=restart)
+        self.assertEqual((ok, why), (True, None))
+        self.assertEqual(asked, ["b"])
+        self.assertIn(("b2", "type:hello again"), m.taken, "the steps after it go to the machine started again")
+        self.assertNotIn(("b", "type:hello again"), m.taken)
+
+    def test_a_restart_that_cannot_be_says_why_by_name(self):
+        m = Machines()
+        ok, why = pair.walk(m.machines(), ["k", "a:restart"], {"a": "A", "b": "B"}, m.take, Clock(),
+                            restart=lambda side: "it has not powered off in 120 s")
+        self.assertEqual((ok, why), (False, "a: step 1: restart: it has not powered off in 120 s"))
+
+    def test_a_walk_that_starts_no_machine_again_refuses_a_restart(self):
+        m = Machines()
+        ok, why = pair.walk(m.machines(), ["k", "b:restart"], {"a": "A", "b": "B"}, m.take, Clock())
+        self.assertEqual((ok, why), (False, "b: step 1: restart: this walk starts no machine again"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -27,7 +27,14 @@ names. Two steps of its own carry what one machine says to the other:
 
 A machine shows a link it made, the other types it: an invitation made on
 one SimpleX window and taken on the other (tools/nonos-drive-pair). The
-value grabbed is never printed, only its length."""
+value grabbed is never printed, only its length.
+
+    restart                 once the machine has powered off, start it
+                            again on the disk it keeps; its log begins
+                            again, and the next grab reads from there
+
+A machine that keeps no disk has none to start again from: restart on it
+fails the walk, as does a machine that has not powered off."""
 
 import re
 import threading
@@ -106,11 +113,13 @@ def grab(serial, since, pattern, secs, clock, sleep=0.5):
         clock.sleep(sleep)
 
 
-def walk(machines, steps, out, take, clock, given=None):
+def walk(machines, steps, out, take, clock, given=None, restart=None):
     """Walk `steps` on `machines` ({"a": (q, serial), "b": ...}) with `take`
     (step.run: q, step, out, serial): the prelude on both side by side, then
-    the body in order, each {NAME} of `given` known from the start. (True,
-    None), or (False, why) at the first step that did not happen."""
+    the body in order, each {NAME} of `given` known from the start. A
+    restart step calls `restart(side)`, which gives the machine started again
+    as (q, serial), or a str that says why it could not be. (True, None), or
+    (False, why) at the first step that did not happen."""
     prelude, body = parse(steps)
     failed = {}
 
@@ -141,6 +150,14 @@ def walk(machines, steps, out, take, clock, given=None):
             step = filled(s, kept)
         except PairError as why:
             return False, f"{side}: step {n}: {why}"
+        if step == "restart":
+            again = restart(side) if restart else "this walk starts no machine again"
+            if isinstance(again, str):
+                return False, f"{side}: step {n}: restart: {again}"
+            machines[side] = again
+            began[side] = 0
+            print(f"  {side}: started again", flush=True)
+            continue
         if step.startswith("grab:"):
             name, pattern, secs = grab_parts(step, n)
             got = grab(serial, since, pattern, secs, clock)

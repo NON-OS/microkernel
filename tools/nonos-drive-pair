@@ -20,9 +20,16 @@ reach it at the address the steps read as {SMP} (tools/nonos-smp-rig,
 nonos_qemu/smp_host.py). Each machine boots in a state folder of its own,
 so the two share nothing but the rig.
 
-  tools/nonos-drive-pair --image IMG --out DIR --steps FILE [--qemu-arg ARG ...]
+  tools/nonos-drive-pair --image IMG --out DIR --steps FILE [--qemu-arg ARG ...] [--kept a|b]
 
-DIR/a and DIR/b hold each machine's serial.log, qemu.log and shots."""
+DIR/a and DIR/b hold the serial.log, qemu.log and shots of each machine. A side
+named by --kept keeps a disk: the installer writes it first, from the
+sealed stick, as the kept rows of the test image make theirs
+(nonos_test_image KEPT_MACHINE, kept/install.steps; that log is
+install.log), and the side boots from it alone. A restart step of the walk
+(nonos_drive/pair.py) starts it again on that disk once it has powered off;
+each boot after the first logs to serial-N.log. --qemu-arg goes to a side
+that keeps no disk."""
 
 import argparse
 import shutil
@@ -37,10 +44,40 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
 import nonos_smp_rig as rig  # noqa: E402
+import nonos_test_image as ti  # noqa: E402
 from nonos_drive import machine, pair  # noqa: E402
 from nonos_drive.step import CLOCK, run  # noqa: E402
 from nonos_qemu import smp_host  # noqa: E402
 from nonos_test_image.rows import lines  # noqa: E402
+
+
+# How long a machine has to power off before a restart step gives up on it.
+OFF_WAIT_S = 120
+INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
+
+
+def installed(side, boot, folder):
+    """Write the kept disk of `side` from the sealed stick, as the kept-install
+    row does; None once it is written, or why not."""
+    q, serial = boot(side, ti.KEPT_MACHINE["install"], "install.log")
+    for n, step in enumerate(lines(INSTALL_STEPS.read_text()), 1):
+        if not run(q, step, folder, serial):
+            return f"{side}: its kept disk was not written: install step {n} {step!r} did not happen"
+    return None
+
+
+def started_again(side, kept, boots, boot, boots_of):
+    """The kept `side` started again on its disk once it has powered off, as
+    (q, serial); or why it cannot be."""
+    if side not in kept:
+        return "it keeps no disk to start again from (--kept)"
+    qemu, _ = boots[side]
+    try:
+        qemu.wait(timeout=OFF_WAIT_S)
+    except subprocess.TimeoutExpired:
+        return f"it has not powered off in {OFF_WAIT_S} s"
+    boots_of[side] += 1
+    return boot(side, ti.KEPT_MACHINE["second"], f"serial-{boots_of[side]}.log")
 
 
 def main(argv=None):
@@ -49,6 +86,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--steps", type=Path, required=True)
     ap.add_argument("--qemu-arg", action="append", default=[])
+    ap.add_argument("--kept", action="append", default=[], choices=("a", "b"),
+                    help="a side whose disk the installer writes first and that boots from it (repeatable)")
     ap.add_argument("--port", type=smp_host.port, default=smp_host.DEFAULT_PORT,
                     help=f"where the rig's server listens on this machine (default {smp_host.DEFAULT_PORT})")
     a = ap.parse_args(argv)
@@ -72,17 +111,38 @@ def main(argv=None):
                   file=sys.stderr)
             return 1
         machines, out = {}, {}
-        for s in "ab":
-            folder = a.out / s
-            folder.mkdir(parents=True, exist_ok=True)
-            serial = folder / "serial.log"
+
+        def boot(side, args, name):
+            serial = out[side] / name
             serial.write_text("")
-            args = [*a.qemu_arg, "--state", str(states[s]), "--smp-host", str(a.port)]
-            qemu = machine.start(ROOT, a.image, folder, serial, args)
-            boots[s] = (qemu, None)
-            boots[s] = (qemu, Qmp(str(states[s] / "qmp.sock"), wait=600))
-            machines[s], out[s] = (boots[s][1], str(serial)), folder
-        ok, why = pair.walk(machines, steps, out, run, CLOCK, given={"SMP": address})
+            args = [*args, "--state", str(states[side]), "--smp-host", str(a.port)]
+            qemu = machine.start(ROOT, a.image, out[side], serial, args)
+            boots[side] = (qemu, None)
+            boots[side] = (qemu, Qmp(str(states[side] / "qmp.sock"), wait=600))
+            return boots[side][1], str(serial)
+
+        for s in "ab":
+            out[s] = a.out / s
+            out[s].mkdir(parents=True, exist_ok=True)
+        for s in sorted(set(a.kept)):
+            if (why := installed(s, boot, out[s])) is not None:
+                print(f"nonos-drive-pair: {why}")
+                return 1
+            # The installer leaves the machine on: end it before its disk boots.
+            qemu, q = boots[s]
+            try:
+                q.quit()
+            except Exception:
+                pass
+            machine.stop(qemu)
+        for s in "ab":
+            machines[s] = boot(s, ti.KEPT_MACHINE["first"] if s in a.kept else a.qemu_arg, "serial.log")
+        boots_of = {s: 1 for s in "ab"}
+
+        def restart(side):
+            return started_again(side, a.kept, boots, boot, boots_of)
+
+        ok, why = pair.walk(machines, steps, out, run, CLOCK, given={"SMP": address}, restart=restart)
         print(f"nonos-drive-pair: {'every step happened' if ok else why}")
         return 0 if ok else 1
     finally:

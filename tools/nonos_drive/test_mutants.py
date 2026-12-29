@@ -45,7 +45,8 @@ COPY = ("userland/capsule_install/e2e/qmp.py", "tools/nonos_drive/__init__.py",
         "tools/nonos_drive/dump.py", "tools/nonos_drive/plug.py", "tools/nonos_drive/steer.py",
         "userland/capsule_install/e2e/steps.py", "tools/nonos_drive/test_logged.py",
         "tools/nonos_drive/test_batch.py", "tools/nonos-drive-batch", "tools/nonos_drive/test_desktop.py",
-        "tools/nonos_drive/test_within.py", "tools/nonos_drive/test_steps_files.py")
+        "tools/nonos_drive/test_within.py", "tools/nonos_drive/test_steps_files.py",
+        "tools/nonos_drive/pair.py")
 SUITES = ("tools.nonos_drive.test_keys", "tools.nonos_drive.test_caption",
           "tools.nonos_drive.test_screen", "tools.nonos_drive.test_glide", "tools.nonos_drive.test_logged",
           "tools.nonos_drive.test_batch", "tools.nonos_drive.test_desktop", "tools.nonos_drive.test_within")
