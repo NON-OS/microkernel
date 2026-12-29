@@ -31,11 +31,31 @@ pub fn error(v: &Value) -> String {
     let e = v.get("chatError");
     let kind = e.get("type").str().unwrap_or("error");
     let detail = e.at(&["errorType", "type"]).str().or(e.at(&["storeError", "type"]).str());
-    match (detail, agent(e.get("agentError"))) {
+    let words = match (detail, agent(e.get("agentError"))) {
         (Some(d), _) => format!("{kind} {d}"),
         (None, Some(a)) => format!("{kind} {a}"),
         (None, None) => String::from(kind),
+    };
+    match full(e.at(&["storeError", "message"]).str()) {
+        true => format!("{words} {FULL}"),
+        false => words,
     }
+}
+
+/// The word added to an error the core gave because it could not write.
+pub const FULL: &str = "full";
+
+/// The messages SQLite's errors carry when the disk under a database is
+/// full: its own words, or, as the core says it on a volume with no room
+/// (seen with the pinned core on a full volume), a commit after SQLite
+/// rolled the transaction back by itself.
+const FULL_SAID: [&str; 2] =
+    ["database or disk is full", "cannot commit - no transaction is active"];
+
+/// Whether a store error's message says the disk was full. The message
+/// itself is never shown: it may name a file.
+fn full(message: Option<&str>) -> bool {
+    message.is_some_and(|m| FULL_SAID.iter().any(|said| m.contains(said)))
 }
 
 /// An agent error's kind, and the type of its fault when it names one.

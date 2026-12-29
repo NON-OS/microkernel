@@ -109,8 +109,8 @@ pub const CONNECTING: &str =
     "connecting over Tor, which can take a few minutes; the chat appears when they accept";
 
 /// The core could not write: the computer has no room left.
-pub const NO_ROOM: &str = "SimpleX has no room left to save on this computer: delete files or \
-     chats you do not need, then try again";
+pub const NO_ROOM: &str = "SimpleX could not save, most likely because this computer has no \
+     room left: delete files or chats you do not need, then try again";
 
 /// Whether the core's error names, `words`, say it had no room to write:
 /// a name that ends in "full" (SQLite's FULL, a store full) or speaks of no

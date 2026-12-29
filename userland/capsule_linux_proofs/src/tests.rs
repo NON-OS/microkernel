@@ -56,6 +56,7 @@ mod refused_decided_tests;
 mod refused_table_tests;
 mod remote_advice_tests;
 mod rlimit_same_tests;
+mod room_errno_tests;
 mod routed_opening_tests;
 mod routed_quiet_tests;
 mod rr_interval_tests;

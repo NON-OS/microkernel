@@ -126,3 +126,36 @@ fn a_full_store_is_said_as_no_room_and_another_error_as_what_to_do() {
     ));
     assert!(m.notice.starts_with("SimpleX could not do that (error prohibited)"), "{}", m.notice);
 }
+
+/// What the pinned core answers when the volume under its home is full
+/// (its home on a full volume of 4 MiB, the core run on the host with the
+/// Debian packages it pins): a store error whose message is SQLite's commit
+/// after it rolled the transaction back by itself. The window says it in
+/// its own words, the message never.
+#[test]
+fn the_cores_answer_on_a_full_volume_is_said_as_no_room() {
+    use crate::fixture::{event, ready};
+    use crate::model::says::NO_ROOM;
+    const FULL: &str = r#"{"type":"chatCmdError","chatError":{"type":"errorStore","storeError":{"type":"dBException","message":"SQLite3 returned ErrorError while attempting to perform step: cannot commit - no transaction is active"}}}"#;
+    let mut m = ready();
+    m.apply(event(FULL));
+    assert_eq!(m.notice, NO_ROOM);
+    assert!(NO_ROOM.contains("most likely") && NO_ROOM.contains("delete files or chats"));
+    let disk = FULL.replace("cannot commit - no transaction is active", "database or disk is full");
+    m.apply(event(&disk));
+    assert_eq!(m.notice, NO_ROOM, "SQLite's own words for it");
+    let other = FULL.replace(
+        "cannot commit - no transaction is active",
+        "UNIQUE constraint failed: users.name",
+    );
+    m.apply(event(&other));
+    assert!(
+        m.notice.starts_with("SimpleX could not do that (errorStore dBException)"),
+        "{}",
+        m.notice
+    );
+    assert!(
+        !m.notice.contains("UNIQUE") && !m.notice.contains("users.name"),
+        "the message is never shown"
+    );
+}
