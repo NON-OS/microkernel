@@ -41,6 +41,9 @@ pub enum Slot {
     Shown,
     /// Replaced on screen while its release count read `fence_was`.
     Retiring { fence_was: u32 },
+    /// Presented with no answer: the compositor may hold it, so it is not
+    /// drawn in until its release count moves past `fence_was` (turns.rs).
+    Held { fence_was: u32 },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -57,6 +60,9 @@ pub struct Chain {
     slots: [Slot; MAX_BUFFERS],
     stale: [Stale; MAX_BUFFERS],
     count: usize,
+    /// The release count of the shown buffer when a present with no answer
+    /// may have replaced it: moved past, the compositor took that present.
+    unsure: [Option<u32>; MAX_BUFFERS],
 }
 
 impl Chain {
@@ -66,6 +72,7 @@ impl Chain {
             slots: [Slot::Free; MAX_BUFFERS],
             stale: [Stale::Whole; MAX_BUFFERS],
             count,
+            unsure: [None; MAX_BUFFERS],
         })
     }
 
@@ -101,7 +108,10 @@ impl Chain {
         }
         for (j, s) in self.slots[..self.count].iter_mut().enumerate() {
             if *s == Slot::Shown {
-                *s = Slot::Retiring { fence_was: fence_of(j) };
+                // Replaced by a present with no answer already, it retires
+                // against its count then: released since, it is free now.
+                let fence_was = self.unsure[j].take().unwrap_or_else(|| fence_of(j));
+                *s = Slot::Retiring { fence_was };
             }
         }
         self.slots[i] = Slot::Shown;
@@ -114,17 +124,22 @@ impl Chain {
     /// The release count of buffer `i` reads `fence`: a retiring buffer
     /// whose count moved is free again.
     pub fn fence(&mut self, i: usize, fence: u32) {
-        if let Some(Slot::Retiring { fence_was }) = self.slot(i) {
-            if fence != fence_was {
+        match self.slot(i) {
+            Some(Slot::Retiring { fence_was } | Slot::Held { fence_was }) if fence != fence_was => {
                 self.slots[i] = Slot::Free;
             }
+            Some(Slot::Shown) if self.unsure[i].is_some_and(|was| fence != was) => {
+                self.took_late(i);
+            }
+            _ => {}
         }
     }
 
     /// The buffers waiting on a release, and the count each waits past.
     pub fn retiring(&self) -> impl Iterator<Item = (usize, u32)> + '_ {
         self.slots[..self.count].iter().enumerate().filter_map(|(i, s)| match s {
-            Slot::Retiring { fence_was } => Some((i, *fence_was)),
+            Slot::Retiring { fence_was } | Slot::Held { fence_was } => Some((i, *fence_was)),
+            Slot::Shown => self.unsure[i].map(|was| (i, was)),
             _ => None,
         })
     }

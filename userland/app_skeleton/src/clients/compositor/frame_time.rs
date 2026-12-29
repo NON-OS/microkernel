@@ -17,7 +17,7 @@
 //! OP_FRAME_TIME: when the screen last changed, for a client's presentation
 //! feedback (wp_presentation).
 
-use crate::wire::{call_payload, read_u32, HDR_LEN, NCMP_MAGIC};
+use crate::wire::{call_payload_again, read_u32, HDR_LEN, NCMP_MAGIC};
 
 const OP: u16 = 0x001B;
 const BODY_LEN: usize = 24;
@@ -35,7 +35,7 @@ pub struct FrameTime {
 
 pub fn frame_time(port: u32, request_id: u32) -> Result<FrameTime, &'static str> {
     let mut rx = [0u8; HDR_LEN + 4 + BODY_LEN];
-    let total = call_payload(port, NCMP_MAGIC, OP, request_id, &[], &mut rx)?;
+    let total = call_payload_again(port, NCMP_MAGIC, OP, request_id, &[], &mut rx)?;
     if total < HDR_LEN + 4 + BODY_LEN {
         return Err("frame_time truncated");
     }

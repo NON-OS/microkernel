@@ -57,6 +57,13 @@ impl Swap {
         moved.map_err(|_| "buffer not taken to draw in")
     }
 
+    /// `p` had no answer in time: the compositor may yet take it, so its
+    /// buffer is held as the compositor's until its release count moves,
+    /// and the one shown stays shown (swapchain_turns.rs).
+    pub fn ran_out(&mut self, p: Pending) -> Result<(), &'static str> {
+        self.chain.ran_out(p.index, |j| p.counts[j]).map_err(|_| "buffer not taken to draw in")
+    }
+
     /// Buffer `i`, taken to draw in, given back unpresented.
     pub fn cancel(&mut self, i: usize) -> bool {
         self.chain.cancel(i).is_ok()

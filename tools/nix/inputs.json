@@ -18590,6 +18590,7 @@
    "tools/nonos_data_plan/image.py",
    "tools/nonos_test_image/store-sizes.txt",
    "tools/nonos_toolchain/src/stick.rs",
+   "userland/app_skeleton/src/clients/vfs/kept_body.rs",
    "userland/capsule_driver_ahci/src/choose/layout.rs",
    "userland/capsule_vfs/src/blk/store_header.rs",
    "userland/capsule_vfs/src/blk/store_toc.rs",

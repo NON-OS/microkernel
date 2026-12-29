@@ -20,7 +20,8 @@
 
 use crate::clients::compositor;
 use crate::setup::WindowBinding;
-use crate::swap::{on_layer, parts_block, with_parts, Damage, Part};
+use crate::swap::{on_layer, parts_block, with_parts, Damage, Part, Pending};
+use crate::wire::NO_ANSWER;
 
 /// How long a frame waits for the compositor to release a buffer: a few
 /// of its frames. Past it the frame is given up and painted whole later.
@@ -34,8 +35,8 @@ pub(super) fn present(
     d: Damage,
 ) -> bool {
     let pending = binding.swap.present(i, d);
-    let taken = compositor::present(port, rid, &pending.body).is_ok();
-    binding.swap.settle(pending, taken).is_ok() && taken
+    let answer = compositor::present(port, rid, &pending.body);
+    settle(binding, pending, answer)
 }
 
 /// The same with `parts`, boxes inside `d`, told apart: OP_PRESENT_LAYER_PARTS
@@ -53,6 +54,23 @@ pub(super) fn present_parts(
     let on = binding.surface_handle();
     let pending = binding.swap.present(i, d);
     let body = with_parts(&on_layer(&pending.body, on), &block);
-    let taken = compositor::present_layer_parts(port, rid, &body).is_ok();
-    binding.swap.settle(pending, taken).is_ok() && taken
+    let answer = compositor::present_layer_parts(port, rid, &body);
+    settle(binding, pending, answer)
+}
+
+/// The compositor's answer to `pending`: taken, the chain moves; refused, the
+/// buffer is free again; none in time, the buffer is held as the
+/// compositor's, which may yet take it, and never drawn in meanwhile.
+fn settle(binding: &mut WindowBinding, pending: Pending, answer: Result<(), &'static str>) -> bool {
+    match answer {
+        Ok(()) => binding.swap.settle(pending, true).is_ok(),
+        Err(NO_ANSWER) => {
+            let _ = binding.swap.ran_out(pending);
+            false
+        }
+        Err(_) => {
+            let _ = binding.swap.settle(pending, false);
+            false
+        }
+    }
 }

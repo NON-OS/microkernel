@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod answer;
 mod builder;
 mod call;
 mod call_payload;
@@ -22,9 +23,10 @@ mod read_i32;
 mod read_u32;
 mod read_u64;
 
+pub use answer::{CALL_WAIT_MS, NO_ANSWER};
 pub use builder::build_request;
-pub use call::call_status;
-pub use call_payload::call_payload;
+pub use call::{call_status, call_status_again};
+pub use call_payload::{call_payload, call_payload_again};
 pub use constants::{HDR_LEN, NCLP_MAGIC, NCMP_MAGIC, NINP_MAGIC, NIRS_MAGIC, NWMP_MAGIC, VERSION};
 pub use read_i32::read_i32;
 pub use read_u32::read_u32;

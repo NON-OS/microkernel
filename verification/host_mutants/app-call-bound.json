@@ -1,0 +1,82 @@
+[
+ {
+  "name": "ran-out-frees-buffer",
+  "file": "userland/nonos_surface/src/swapchain_turns.rs",
+  "old": "        self.slots[i] = Slot::Held { fence_was: fence_of(i) };",
+  "new": "        self.slots[i] = Slot::Free;",
+  "crate": "userland/compositor_proofs",
+  "test": "late_tests"
+ },
+ {
+  "name": "ran-out-forgets-shown-count",
+  "file": "userland/nonos_surface/src/swapchain_turns.rs",
+  "old": "                self.unsure[j] = Some(fence_of(j));",
+  "new": "                let _ = fence_of(j);",
+  "crate": "userland/compositor_proofs",
+  "test": "late_tests"
+ },
+ {
+  "name": "late-take-keeps-held",
+  "file": "userland/nonos_surface/src/swapchain_turns.rs",
+  "old": "            self.slots[h] = Slot::Shown;",
+  "new": "            let _ = h;",
+  "crate": "userland/compositor_proofs",
+  "test": "late_tests"
+ },
+ {
+  "name": "retire-at-fresh-count",
+  "file": "userland/nonos_surface/src/swapchain.rs",
+  "old": "                let fence_was = self.unsure[j].take().unwrap_or_else(|| fence_of(j));",
+  "new": "                let fence_was = fence_of(j);",
+  "crate": "userland/compositor_proofs",
+  "test": "late_tests"
+ },
+ {
+  "name": "held-never-released",
+  "file": "userland/nonos_surface/src/swapchain.rs",
+  "old": "            Some(Slot::Retiring { fence_was } | Slot::Held { fence_was }) if fence != fence_was => {",
+  "new": "            Some(Slot::Retiring { fence_was }) if fence != fence_was => {",
+  "crate": "userland/compositor_proofs",
+  "test": "late_tests"
+ },
+ {
+  "name": "call-unbounded",
+  "file": "userland/app_skeleton/src/wire/call.rs",
+  "old": "&mut rx[..], CALL_WAIT_MS))",
+  "new": "&mut rx[..], 0))",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "no-answer-read-as-failure",
+  "file": "userland/app_skeleton/src/wire/answer.rs",
+  "old": "    if rc == E_TIMEDOUT {\n        return Err(NO_ANSWER);\n    }",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "repeat-made-once",
+  "file": "userland/app_skeleton/src/wire/answer.rs",
+  "old": "    if repeat {\n        2\n    } else {",
+  "new": "    if repeat {\n        1\n    } else {",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "popup-repeated",
+  "file": "userland/app_skeleton/src/clients/wm/popup.rs",
+  "old": "call_payload(",
+  "new": "call_payload_again(",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "present-no-answer-given-back",
+  "file": "userland/app_skeleton/src/runner/present_frame.rs",
+  "old": "            let _ = binding.swap.ran_out(pending);",
+  "new": "            let _ = binding.swap.settle(pending, false);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ }
+]

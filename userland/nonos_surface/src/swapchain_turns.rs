@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two turns a client takes outside draw and present: the buffer the
-//! layer was first submitted with, and a drawn buffer whose present the
-//! compositor refused.
+//! The turns a client takes outside draw and present: the buffer the layer
+//! was first submitted with, a drawn buffer whose present the compositor
+//! refused, and one whose present had no answer in time.
 
 use super::super::swapchain_damage::Stale;
 use super::{Chain, Misuse, Slot};
@@ -50,5 +50,40 @@ impl Chain {
     /// The buffer the compositor shows, if any.
     pub fn shown(&self) -> Option<usize> {
         self.slots[..self.count].iter().position(|s| *s == Slot::Shown)
+    }
+
+    /// Buffer `i` was drawn and presented, and no answer came in time: the
+    /// compositor may have taken it, or may take it yet. It is `Held`
+    /// against its release count read before the present, never handed out
+    /// until that count moves. The buffer shown until now stays shown, its
+    /// count then kept: moved past, the compositor took the present and let
+    /// that one go (`fence`). Every other buffer is out of date as a whole.
+    pub fn ran_out(&mut self, i: usize, fence_of: impl Fn(usize) -> u32) -> Result<(), Misuse> {
+        match self.slot(i) {
+            None => return Err(Misuse::NoSuchBuffer),
+            Some(Slot::Drawing) => {}
+            Some(_) => return Err(Misuse::NotDrawing),
+        }
+        self.slots[i] = Slot::Held { fence_was: fence_of(i) };
+        for j in 0..self.count {
+            if self.slots[j] == Slot::Shown && self.unsure[j].is_none() {
+                self.unsure[j] = Some(fence_of(j));
+            }
+            self.stale[j] = Stale::Whole;
+        }
+        Ok(())
+    }
+
+    /// The shown buffer `j` was released while a present had no answer:
+    /// the compositor took that present. What it holds is shown; `j` is free.
+    pub(super) fn took_late(&mut self, j: usize) {
+        if let Some(h) =
+            self.slots[..self.count].iter().position(|s| matches!(s, Slot::Held { .. }))
+        {
+            self.slots[h] = Slot::Shown;
+            self.stale[h] = Stale::None;
+        }
+        self.slots[j] = Slot::Free;
+        self.unsure[j] = None;
     }
 }

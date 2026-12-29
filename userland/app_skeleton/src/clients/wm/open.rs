@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::wire::{call_payload, read_u32, HDR_LEN, NWMP_MAGIC};
+use crate::wire::{call_payload_again, read_u32, HDR_LEN, NWMP_MAGIC};
 
 const OP: u16 = 0x0002;
 const BODY_LEN: usize = 24;
@@ -51,7 +51,7 @@ pub fn window_open(
     body[16..20].copy_from_slice(&width.to_le_bytes());
     body[20..24].copy_from_slice(&height.to_le_bytes());
     let mut rx = [0u8; HDR_LEN + OPEN_RESP_LEN];
-    let n = call_payload(port, NWMP_MAGIC, OP, request_id, &body, &mut rx)?;
+    let n = call_payload_again(port, NWMP_MAGIC, OP, request_id, &body, &mut rx)?;
     if n < HDR_LEN + OPEN_RESP_LEN {
         return Ok(WindowPlacement { x, y, width, height });
     }
