@@ -50,6 +50,8 @@ pub fn answer(ctx: &mut Context, by: Routed, choice: Choice) {
     let go = ctx.trusted.power_off.answer(by, choice == Choice::Act);
     repaint(ctx);
     let Some(go) = go else { return };
+    // A kept home goes to the disk whole first, within the save's wait.
+    let _ = crate::keep_client::save_now(nonos_serve_wire::save::WHY_POWER_OFF);
     let rid = ctx.issue_request_id();
     let said = match send(go, rid) {
         Sent::Missing => POWER_OFF_UNAVAILABLE,

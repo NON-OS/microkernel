@@ -24,7 +24,7 @@
 use std::collections::BTreeMap;
 
 use crate::linux::keep::dirty::Dirty;
-use crate::linux::keep::keeper::{Keep, Keeper, Unkept};
+use crate::linux::keep::keeper::{kept_state, Keep, Keeper, Unkept, NEAR, ROOM};
 use crate::linux::keep::record::{apply, decode, hash, open, Files, Place, Step, FIRST, NONCE};
 use crate::linux::keep::rule::{Stand, DELTAS_MAX};
 use crate::linux::keep::wire::{DELTA, SNAPSHOT};
@@ -272,4 +272,108 @@ fn a_snapshot_takes_up_the_records_before_it() {
 fn a_full_home_asks_for_a_snapshot() {
     let k = Keeper::new(HOME, KEY, Stand { snapshot: Some(1), last: Some(1) }, FIRST, DELTAS_MAX);
     assert!(k.full());
+}
+
+/// A home with nothing new since its snapshot has nothing for a save now
+/// to put on the disk; a write, or a delta after it, does.
+#[test]
+fn a_home_is_settled_only_as_its_last_snapshot_left_it() {
+    let mut disk = Disk::default();
+    let mut k = keeper();
+    assert!(!k.settled(), "no snapshot yet");
+    k.snapshot(&Files::new(), &mut nonces(), &mut disk).unwrap();
+    assert!(k.settled());
+    k.dirty.wrote(b"/root/a", 0, 1);
+    assert!(!k.settled(), "a write not yet synced");
+    k.sync(Some(b"/root/a"), b"x", &mut nonces(), &mut disk).unwrap();
+    assert!(!k.settled(), "a delta after the snapshot");
+    let mut files = Files::new();
+    files.insert(b"/root/a".to_vec(), b"x".to_vec());
+    k.snapshot(&files, &mut nonces(), &mut disk).unwrap();
+    assert!(k.settled());
+}
+
+/// The keeper follows each file's length through what it keeps: a write
+/// past the end grows it, a size sets it, a remove takes it, a rename
+/// moves it, and a snapshot is the whole of it.
+#[test]
+fn the_size_of_a_home_follows_what_is_kept() {
+    let mut disk = Disk::default();
+    let mut k = keeper();
+    k.dirty.wrote(b"/root/a", 0, 10);
+    k.sync(Some(b"/root/a"), &[1u8; 10], &mut nonces(), &mut disk).unwrap();
+    assert_eq!(k.used(), 10);
+    k.dirty.wrote(b"/root/a", 0, 2);
+    k.sync(Some(b"/root/a"), &[1u8; 10], &mut nonces(), &mut disk).unwrap();
+    assert_eq!(k.used(), 10, "a write inside the file grows nothing");
+    k.dirty.wrote(b"/root/b", 5, 5);
+    k.sync(Some(b"/root/b"), &[2u8; 10], &mut nonces(), &mut disk).unwrap();
+    assert_eq!(k.used(), 20);
+    k.dirty.sized(b"/root/a", 4);
+    k.sync(Some(b"/root/a"), &[1u8; 4], &mut nonces(), &mut disk).unwrap();
+    assert_eq!(k.used(), 14);
+    k.dirty.renamed(b"/root/b", b"/root/c");
+    k.dirty.removed(b"/root/a");
+    k.sync(None, &[], &mut nonces(), &mut disk).unwrap();
+    assert_eq!(k.used(), 10);
+    k.dirty.removed(b"/root/c");
+    k.sync(None, &[], &mut nonces(), &mut disk).unwrap();
+    assert_eq!(k.used(), 0, "the renamed file is the one taken");
+    let mut files = Files::new();
+    files.insert(b"/root/c".to_vec(), vec![3; 3]);
+    k.snapshot(&files, &mut nonces(), &mut disk).unwrap();
+    assert_eq!(k.used(), 3);
+}
+
+/// Past four fifths of its room a home is near it; a write that would take
+/// it past its room is refused and stays to be kept, and what fits is kept.
+#[test]
+fn a_home_takes_nothing_past_its_room_and_is_said_near_it() {
+    let mut disk = Disk::default();
+    let mut k = keeper();
+    k.sized_as([(&b"/root/big"[..], NEAR - 1)]);
+    assert!(!k.near());
+    k.dirty.wrote(b"/root/a", 0, 1);
+    k.sync(Some(b"/root/a"), b"x", &mut nonces(), &mut disk).unwrap();
+    assert!(k.near());
+    k.sized_as([(&b"/root/big"[..], ROOM - 1)]);
+    k.dirty.wrote(b"/root/b", 0, 2);
+    let before = disk.records.len();
+    assert_eq!(k.sync(Some(b"/root/b"), b"yz", &mut nonces(), &mut disk), Err(Unkept::Room));
+    assert_eq!(disk.records.len(), before, "nothing put");
+    assert!(!k.dirty.is_clean(), "it stays to be kept");
+    assert_eq!(k.used(), ROOM - 1);
+    k.dirty = Dirty::default();
+    k.dirty.wrote(b"/root/c", 0, 1);
+    assert_eq!(k.sync(Some(b"/root/c"), b"z", &mut nonces(), &mut disk), Ok(()), "what fits");
+    assert_eq!(k.used(), ROOM);
+    let mut files = Files::new();
+    files.insert(b"/root/small".to_vec(), vec![0; 10]);
+    assert_eq!(k.snapshot(&files, &mut nonces(), &mut disk), Ok(()), "a snapshot is the whole");
+    assert_eq!(k.used(), 10);
+}
+
+#[test]
+fn the_window_is_told_a_home_is_near_its_room_once_saved() {
+    use nonos_serve_wire::boxed::*;
+    assert_eq!(kept_state(None, SAVED_DONE), [KEPT_LIVE, SAVED_DONE]);
+    assert_eq!(kept_state(Some(false), SAVED_DONE), [KEPT_KEPT, SAVED_DONE]);
+    assert_eq!(kept_state(Some(true), SAVED_DONE), [KEPT_KEPT, SAVED_NEAR_FULL]);
+    assert_eq!(kept_state(Some(true), SAVED_UNFINISHED), [KEPT_KEPT, SAVED_UNFINISHED]);
+    assert_eq!(kept_state(Some(true), SAVED_NOT_YET), [KEPT_KEPT, SAVED_NOT_YET]);
+}
+
+/// The key goes when its program stops: wiped, and nothing more is kept
+/// under it.
+#[test]
+fn a_stopped_keeper_wipes_its_key_and_keeps_nothing_more() {
+    let mut disk = Disk::default();
+    let mut k = keeper();
+    assert!(!k.key_wiped());
+    k.wipe_key();
+    assert!(k.key_wiped());
+    k.dirty.wrote(b"/root/a", 0, 1);
+    assert_eq!(k.sync(Some(b"/root/a"), b"x", &mut nonces(), &mut disk), Err(Unkept::Disk));
+    assert_eq!(k.snapshot(&Files::new(), &mut nonces(), &mut disk), Err(Unkept::Disk));
+    assert!(disk.records.is_empty());
 }

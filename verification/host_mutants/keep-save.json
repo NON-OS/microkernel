@@ -1,0 +1,98 @@
+[
+  {
+    "name": "save-any-sender",
+    "file": "userland/nonos_serve_wire/src/save.rs",
+    "old": "        Some(why) if from_shell => frame(save(why)),",
+    "new": "        Some(why) => frame(save(why)),",
+    "crate": "userland/nonos_serve_wire",
+    "test": "save"
+  },
+  {
+    "name": "save-any-why",
+    "file": "userland/nonos_serve_wire/src/save.rs",
+    "old": "filter(|w| matches!(*w, WHY_LOCK | WHY_POWER_OFF))",
+    "new": "filter(|_| true)",
+    "crate": "userland/nonos_serve_wire",
+    "test": "save"
+  },
+  {
+    "name": "save-tail-unread",
+    "file": "userland/nonos_serve_wire/src/save.rs",
+    "old": " && f.get(5..SAVE_LEN) == Some(&[0, 0, 0][..])",
+    "new": "",
+    "crate": "userland/nonos_serve_wire",
+    "test": "save"
+  },
+  {
+    "name": "save-any-length",
+    "file": "userland/nonos_serve_wire/src/save.rs",
+    "old": "(f.len() == SAVE_LEN && is_save(f)",
+    "new": "(f.len() >= SAVE_LEN && is_save(f)",
+    "crate": "userland/nonos_serve_wire",
+    "test": "save"
+  },
+  {
+    "name": "save-power-off-short",
+    "file": "userland/nonos_serve_wire/src/save.rs",
+    "old": "        WHY_POWER_OFF => POWER_OFF_MS,",
+    "new": "        WHY_POWER_OFF => LOCK_MS,",
+    "crate": "userland/nonos_serve_wire",
+    "test": "save"
+  },
+  {
+    "name": "save-reply-unread",
+    "file": "userland/nonos_serve_wire/src/save.rs",
+    "old": "byte_of(reply).filter(|s| *s <= NOT_ASKED)",
+    "new": "byte_of(reply)",
+    "crate": "userland/nonos_serve_wire",
+    "test": "save"
+  },
+  {
+    "name": "settled-with-no-snapshot",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        self.stand.snapshot.is_some() && self.deltas == 0",
+    "new": "        self.deltas == 0",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "settled-past-deltas",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": " && self.deltas == 0 && self.dirty.is_clean()",
+    "new": " && self.dirty.is_clean()",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "settled-past-writes",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": " && self.deltas == 0 && self.dirty.is_clean()",
+    "new": " && self.deltas == 0",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "shell-power-off-unsaved",
+    "file": "userland/capsule_desktop_shell/src/server/handlers/power_off.rs",
+    "old": "    let _ = crate::keep_client::save_now(nonos_serve_wire::save::WHY_POWER_OFF);\n",
+    "new": "",
+    "crate": "userland/desktop_proofs",
+    "test": "keep_save"
+  },
+  {
+    "name": "shell-lock-unsaved",
+    "file": "userland/capsule_desktop_shell/src/server/lock/mod.rs",
+    "old": "    let _ = crate::keep_client::save_now(nonos_serve_wire::save::WHY_LOCK);\n",
+    "new": "",
+    "crate": "userland/desktop_proofs",
+    "test": "keep_save"
+  },
+  {
+    "name": "shell-waits-long",
+    "file": "userland/capsule_desktop_shell/src/keep_client.rs",
+    "old": "&mut rx, wait_ms(why))",
+    "new": "&mut rx, 60_000)",
+    "crate": "userland/desktop_proofs",
+    "test": "keep_save"
+  }
+]

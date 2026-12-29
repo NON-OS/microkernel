@@ -19,12 +19,14 @@
 //! answered only once the keep role says the delta is on the disk. The home
 //! key is held here alone and wiped when the keeper goes.
 
+use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
 use super::dirty::Dirty;
 use super::record::{encode, hash, seal, Files, Place, Step, FIRST, NONCE};
-use super::rule::{Stand, DELTAS_MAX};
+use super::rule::{Stand, DELTAS_MAX, FILE_MAX};
 use super::wire::{DELTA, SNAPSHOT};
+use nonos_serve_wire::boxed::{KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NEAR_FULL};
 
 /// What the keep role and the disk are to the keeper.
 pub trait Keep {
@@ -45,6 +47,51 @@ pub enum Unkept {
     Record,
     /// The keep role did not take it, and the disk does not hold it.
     Disk,
+    /// It would take the home past its room.
+    Room,
+}
+
+/// The most a kept home holds, its files together: its snapshot is one
+/// file of the volume, with room left for the steps that frame them.
+pub const ROOM: u64 = FILE_MAX - (1 << 20);
+/// Past four fifths of its room the window warns that the home is near it.
+pub const NEAR: u64 = ROOM / 5 * 4;
+
+/// The KEEP call's answer (nonos_serve_wire::boxed): whether a home is kept
+/// (`near` is None when none is) and how its last save went, with a home
+/// saved and near its room said to be so.
+pub fn kept_state(near: Option<bool>, saved: u8) -> [u8; 2] {
+    match (near, saved) {
+        (None, saved) => [KEPT_LIVE, saved],
+        (Some(true), SAVED_DONE) => [KEPT_KEPT, SAVED_NEAR_FULL],
+        (Some(_), saved) => [KEPT_KEPT, saved],
+    }
+}
+
+/// Each file's length as the records on the disk leave it, after `steps`.
+fn grown(sizes: &BTreeMap<Vec<u8>, u64>, steps: &[Step]) -> BTreeMap<Vec<u8>, u64> {
+    let mut out = sizes.clone();
+    for step in steps {
+        match step {
+            Step::Write { path, offset, bytes } => {
+                let end = offset.saturating_add(bytes.len() as u64);
+                let size = out.entry(path.clone()).or_insert(0);
+                *size = (*size).max(end);
+            }
+            Step::Size { path, size } => {
+                out.insert(path.clone(), *size);
+            }
+            Step::Remove { path } => {
+                out.remove(path);
+            }
+            Step::Rename { path, to } => {
+                if let Some(size) = out.remove(path) {
+                    out.insert(to.clone(), size);
+                }
+            }
+        }
+    }
+    out
 }
 
 pub struct Keeper {
@@ -58,6 +105,8 @@ pub struct Keeper {
     /// The disk holds a record this keeper did not make: it keeps nothing
     /// more, rather than write a home it cannot follow.
     broken: bool,
+    /// Each file's length as the disk holds it.
+    sizes: BTreeMap<Vec<u8>, u64>,
     pub dirty: Dirty,
 }
 
@@ -65,7 +114,23 @@ impl Keeper {
     /// The keeper of home `home` under `key`, standing at `stand`, whose
     /// newest record has hash `prev` and comes `deltas` after its snapshot.
     pub fn new(home: [u8; 8], key: [u8; 32], stand: Stand, prev: [u8; 32], deltas: u64) -> Keeper {
-        Keeper { home, key, stand, prev, deltas, broken: false, dirty: Dirty::default() }
+        let (broken, sizes, dirty) = (false, BTreeMap::new(), Dirty::default());
+        Keeper { home, key, stand, prev, deltas, broken, sizes, dirty }
+    }
+
+    /// The home holds `files`, each path and its length, as it was opened.
+    pub fn sized_as<'a>(&mut self, files: impl IntoIterator<Item = (&'a [u8], u64)>) {
+        self.sizes = files.into_iter().map(|(p, n)| (p.to_vec(), n)).collect();
+    }
+
+    /// The bytes the home's files hold on the disk, together.
+    pub fn used(&self) -> u64 {
+        self.sizes.values().fold(0u64, |a, n| a.saturating_add(*n))
+    }
+
+    /// Whether the home is near its room.
+    pub fn near(&self) -> bool {
+        self.used() >= NEAR
     }
 
     pub fn stand(&self) -> Stand {
@@ -74,6 +139,12 @@ impl Keeper {
 
     pub fn home(&self) -> [u8; 8] {
         self.home
+    }
+
+    /// Whether the disk holds the home as its last snapshot did, with no
+    /// delta after it: a save now has nothing new to put there.
+    pub fn settled(&self) -> bool {
+        self.stand.snapshot.is_some() && self.deltas == 0 && self.dirty.is_clean()
     }
 
     /// Whether the next delta needs a snapshot first.
@@ -137,6 +208,12 @@ impl Keeper {
         if self.broken {
             return Err(Unkept::Disk);
         }
+        // A snapshot is the whole home: its sizes are its own steps' alone.
+        let before = if kind == SNAPSHOT { BTreeMap::new() } else { self.sizes.clone() };
+        let sizes = grown(&before, steps);
+        if sizes.values().fold(0u64, |a, n| a.saturating_add(*n)) > ROOM {
+            return Err(Unkept::Room);
+        }
         let plain = encode(steps).ok_or(Unkept::Record)?;
         let seq = self.stand.next(kind);
         let prev = if kind == SNAPSHOT { FIRST } else { self.prev };
@@ -157,6 +234,7 @@ impl Keeper {
         }
         self.stand.last = Some(seq);
         self.prev = h;
+        self.sizes = sizes;
         match kind {
             SNAPSHOT => {
                 self.stand.snapshot = Some(seq);
@@ -168,12 +246,23 @@ impl Keeper {
     }
 }
 
+impl Keeper {
+    /// The home key wiped, and nothing more kept under it: its program
+    /// stopped, or the person keeps the home no more.
+    pub fn wipe_key(&mut self) {
+        super::key::wipe(&mut self.key);
+        self.broken = true;
+    }
+
+    /// Whether the key is wiped: for the host proofs alone.
+    #[cfg(test)]
+    pub fn key_wiped(&self) -> bool {
+        self.key == [0; 32]
+    }
+}
+
 impl Drop for Keeper {
     fn drop(&mut self) {
-        // The home key goes with its program (piece 7 wipes it on stop too).
-        for b in self.key.iter_mut() {
-            // SAFETY: a plain write through a live &mut u8, kept by volatile.
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
+        self.wipe_key();
     }
 }

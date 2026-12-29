@@ -29,6 +29,7 @@ pub fn word(said: &str) -> Option<&'static str> {
         "saved" => Some("saved"),
         "saving" => Some("saving"),
         "not saved yet" => Some("not saved yet"),
+        "saved, nearly out of room" => Some("saved, nearly out of room"),
         _ => None,
     }
 }

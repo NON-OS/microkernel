@@ -1,0 +1,90 @@
+[
+  {
+    "name": "room-write-sets-size",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "                *size = (*size).max(end);",
+    "new": "                *size = end;",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-size-unread",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "            Step::Size { path, size } => {\n                out.insert(path.clone(), *size);\n",
+    "new": "            Step::Size { path, size } => {\n                let _ = (path, size);\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-remove-unread",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "            Step::Remove { path } => {\n                out.remove(path);\n",
+    "new": "            Step::Remove { path } => {\n                let _ = path;\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-rename-unread",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "                if let Some(size) = out.remove(path) {\n                    out.insert(to.clone(), size);\n                }\n",
+    "new": "                let _ = (path, to);\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-refused-at-room",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": ".fold(0u64, |a, n| a.saturating_add(*n)) > ROOM {",
+    "new": ".fold(0u64, |a, n| a.saturating_add(*n)) >= ROOM {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-snapshot-counts-old",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "if kind == SNAPSHOT { BTreeMap::new() } else { self.sizes.clone() }",
+    "new": "self.sizes.clone()",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-sizes-not-kept",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        self.sizes = sizes;\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-near-late",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        self.used() >= NEAR",
+    "new": "        self.used() > NEAR",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "room-near-unsaid",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        (Some(true), SAVED_DONE) => [KEPT_KEPT, SAVED_NEAR_FULL],\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "window-near-unsaid",
+    "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+    "old": "        (true, SAVED_NEAR_FULL) => \"saved, nearly out of room\",\n",
+    "new": "",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "keep"
+  },
+  {
+    "name": "window-near-unshown",
+    "file": "userland/capsule_simplex_ui/src/model/home.rs",
+    "old": "        \"saved, nearly out of room\" => Some(\"saved, nearly out of room\"),\n",
+    "new": "",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "keep"
+  }
+]

@@ -30,6 +30,8 @@ pub mod frametime;
 pub mod input_router_client;
 #[path = "../../capsule_desktop_shell/src/installer_client/mod.rs"]
 pub mod installer_client;
+#[path = "../../capsule_desktop_shell/src/keep_client.rs"]
+pub mod keep_client;
 #[path = "../../capsule_desktop_shell/src/keyring_client/mod.rs"]
 pub mod keyring_client;
 #[path = "../../capsule_desktop_shell/src/power_off_client/mod.rs"]

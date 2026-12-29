@@ -22,7 +22,7 @@
 
 use nonos_serve_wire::boxed::{
     box_decode, box_put, says, BOX_HEADER, E_BUSY, E_NOHOME, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON,
-    KEEP_STATE, KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NOT_YET, SAVED_UNFINISHED,
+    KEEP_STATE, KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NEAR_FULL, SAVED_NOT_YET, SAVED_UNFINISHED,
 };
 
 use crate::fixture::ready;
@@ -76,9 +76,12 @@ fn keep_keeps_and_the_header_says_whether_they_are_saved() {
     let mut m = ready();
     line(&mut m, "/keep");
     assert_eq!(m.box_out, [BoxAsk::Keep(KEEP_ON)]);
-    for (saved, said) in
-        [(SAVED_NOT_YET, "saving"), (SAVED_UNFINISHED, "not saved yet"), (SAVED_DONE, "saved")]
-    {
+    for (saved, said) in [
+        (SAVED_NOT_YET, "saving"),
+        (SAVED_UNFINISHED, "not saved yet"),
+        (SAVED_NEAR_FULL, "saved, nearly out of room"),
+        (SAVED_DONE, "saved"),
+    ] {
         answered(&mut m, &BoxAsk::Keep(KEEP_ON), KEEP, 0, &[KEPT_KEPT, saved]);
         assert_eq!(word(&m.home), Some(said));
         assert_eq!(keep_word(KEPT_KEPT, saved), said);

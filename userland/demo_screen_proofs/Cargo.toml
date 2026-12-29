@@ -40,6 +40,8 @@ nonos_toolkit = { path = "../toolkit", default-features = false, features = ["te
 nonos_policy_proto = { path = "../policy_proto" }
 # The shell lock screen names the keyring lock wire and its rules.
 nonos_lock = { path = "../nonos_lock" }
+# The save now the shell asks of the Linux personality (keep_client.rs).
+nonos_serve_wire = { path = "../nonos_serve_wire" }
 nonos_route_proof = { path = "../route_proof" }
 nonos_libc = { package = "demo_screen_proofs_libc_shim", path = "libc_shim" }
 # The libraries of the terminal, as capsule_terminal links them.

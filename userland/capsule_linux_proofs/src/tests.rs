@@ -47,6 +47,7 @@ mod keep_alive_tests;
 mod keep_open_tests;
 mod keep_record_tests;
 mod keep_run_tests;
+mod keep_stop_tests;
 mod keep_tests;
 mod perms_target_tests;
 mod policy_domain_tests;

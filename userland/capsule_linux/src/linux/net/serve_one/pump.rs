@@ -37,6 +37,9 @@ const OWN_INBOX: u64 = 0;
 /// Requests taken in one turn; the kernel lets a caller have 8 waiting.
 /// Frames kept for the input pump count apart, up to ASIDE_MAX.
 const BATCH: usize = 16;
+/// The desktop shell, the one sender a save now is answered for.
+const SHELL: &[u8] = b"desktop_shell";
+
 /// How often the serve loop looks while a connection is open, until the
 /// kernel wakes it when a frame arrives.
 const POLL_MS: u64 = 20;
@@ -59,6 +62,17 @@ pub fn pump() {
             continue;
         }
         asked += 1;
+        // The shell's save now, before a lock or Power Off (keep/run.rs):
+        // answered to the shell alone, as the kernel names the sender.
+        if nonos_serve_wire::save::is_save(&s.buf[..n]) {
+            let shell = nonos_app_skeleton::discover::lookup_service(SHELL)
+                .is_some_and(|r| r.pid == meta.sender);
+            let saved = nonos_serve_wire::save::answer(&s.buf[..n], shell, |_| {
+                crate::linux::keep::save_now()
+            });
+            reply(meta.request, &saved);
+            continue;
+        }
         // The paired window's file call, on the same inbox (boxcall.rs).
         if nonos_serve_wire::boxed::is_box(&s.buf[..n]) {
             let mine = owns(&mut s.owner, s.field.name().as_bytes(), meta.sender);

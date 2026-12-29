@@ -68,6 +68,9 @@ pub const KEPT_KEPT: u8 = 1;
 pub const SAVED_NOT_YET: u8 = 0;
 pub const SAVED_DONE: u8 = 1;
 pub const SAVED_UNFINISHED: u8 = 2;
+/// Saved, and the home is near the room a kept home has: what it writes
+/// past that room is refused.
+pub const SAVED_NEAR_FULL: u8 = 3;
 
 pub const B_OK: u8 = 0;
 pub const E_NAME: u8 = 1;

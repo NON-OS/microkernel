@@ -86,6 +86,10 @@ pub fn run() -> ! {
             super::start_stop::stop(super::start_stop::why(step), 2)
         }
     };
+    // Its program stopped on its own: the kept home's whole goes to the
+    // disk before its folders go (keep/run.rs).
+    let _ = super::keep::save_now();
+    super::keep::end();
     super::file::clear_private();
     routine(b"[LINUX] guest exited\n");
     super::start_time::say("done");

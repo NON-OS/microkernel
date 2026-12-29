@@ -21,6 +21,8 @@
 use nonos_libc::mk_exit;
 
 pub(super) fn stop(why: &str, code: i32) -> ! {
+    // A home opened for it is kept no more: its key goes now.
+    super::keep::end();
     super::start_time::say("stopped");
     super::boxed::not_started(why, code);
     mk_exit(code)
