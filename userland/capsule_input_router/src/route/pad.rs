@@ -42,9 +42,14 @@ pub fn slot(event: &InputEvent) -> u32 {
 
 pub fn route_pad(ctx: &mut Context, event: &InputEvent) -> u32 {
     if event.kind == PAD_AXIS {
-        let pid = super::focus_now::focus_now(ctx);
-        let delivered =
-            if ctx.subscriptions.allows(pid, event.kind) { deliver_one(pid, event) } else { 0 };
+        // An axis with the focus not known goes nowhere rather than to the
+        // window an older answer named.
+        let pid = super::focus_now::focus_now(ctx).unwrap_or(0);
+        let delivered = if pid != 0 && ctx.subscriptions.allows(pid, event.kind) {
+            deliver_one(pid, event)
+        } else {
+            0
+        };
         ctx.record(delivered);
         return delivered;
     }
@@ -52,7 +57,13 @@ pub fn route_pad(ctx: &mut Context, event: &InputEvent) -> u32 {
         .then(|| ctx.key_targets.held_by(super::press_kinds::slot(event)));
     let pid = match pressed_in.flatten().filter(|&p| p != 0) {
         Some(p) => p,
-        None => super::focus_now::focus_now(ctx),
+        None => match super::focus_now::focus_now(ctx) {
+            Some(p) => p,
+            None => {
+                ctx.record(0);
+                return 0;
+            }
+        },
     };
     deliver_key(ctx, pid, event)
 }

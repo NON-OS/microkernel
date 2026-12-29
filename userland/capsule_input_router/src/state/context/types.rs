@@ -34,6 +34,12 @@ pub struct Context {
     pub display_checked_ms: i64,
     pub shell_pid: u32,
     pub last_focus_pid: u32,
+    /// Keys typed while the focus was not known (state/focus_hold.rs).
+    pub held_keys: crate::state::focus_hold::Held<nonos_libc::InputEvent>,
+    /// The window manager whose focus notices the router follows, 0 before
+    /// it subscribed, and when it asks next whether that is still the one.
+    pub wm_notices: u32,
+    pub wm_watch_ms: u64,
     /// The pid the router last delivered a key-down or a press to, 0 when
     /// the last one reached nobody (route/recent.rs).
     pub last_input: u32,

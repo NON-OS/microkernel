@@ -25,10 +25,16 @@ pub use types::Target;
 
 use super::world::with;
 
-/// The focused window's owner, 0 when no window has focus: the window
-/// manager answered either way.
+/// The focused window's owner, 0 when no window has focus; None while the
+/// world says the window manager does not answer in time.
 pub fn query_focus(_port_slot: &mut u32, _request_id: u32) -> Option<u32> {
-    Some(with(|world| world.focus))
+    with(|world| {
+        if world.unanswered > 0 {
+            world.unanswered -= 1;
+            return None;
+        }
+        Some(world.focus)
+    })
 }
 
 thread_local! {

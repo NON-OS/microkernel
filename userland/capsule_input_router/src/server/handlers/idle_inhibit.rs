@@ -34,7 +34,7 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
             return;
         }
     };
-    let focused = if on { crate::route::focus_now::focus_now(ctx) } else { 0 };
+    let focused = if on { crate::route::focus_now::focus_now(ctx).unwrap_or(0) } else { 0 };
     if !may_inhibit(on, sender_pid, focused) {
         let _ = respond::status(sender_pid, req, E_ACCES, tx);
         return;

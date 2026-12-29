@@ -33,6 +33,10 @@ pub(super) fn drain_ipc(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8]) {
         if n <= 0 || sender_pid == 0 {
             return;
         }
+        // The window manager's notices are not requests and get no answer.
+        if crate::route::focus_hold::take_notice(ctx, sender_pid, &rx[..n as usize]) {
+            continue;
+        }
         let (req, body) = match parse(&rx[..n as usize]) {
             Ok(parsed) => parsed,
             Err((code, req)) => {
