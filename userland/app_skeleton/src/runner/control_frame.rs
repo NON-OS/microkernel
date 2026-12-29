@@ -24,13 +24,18 @@
 //! only the desktop shell can have it honoured, as OP_FOCUS_SELF; a frame
 //! from anyone else, of a wrong length for its op, or with a zero size or a
 //! value past `EDGE_MAX` is dropped without an answer, as control frames are.
+//! OP_SNAP_SELF carries one word after them (12 bytes in all): the side of
+//! Super and an arrow (snap_rule.rs), the window put on a half of the work
+//! area, full screen, or back.
 
 pub const CONTROL_LEN: usize = 8;
 pub const PLACE_LEN: usize = CONTROL_LEN + 16;
+pub const SNAP_LEN: usize = CONTROL_LEN + 4;
 pub const CONTROL_MAGIC: u32 = u32::from_le_bytes(*b"NCTL");
 pub const CONTROL_VERSION: u16 = 1;
 pub const OP_FOCUS_SELF: u16 = 1;
 pub const OP_PLACE_SELF: u16 = 2;
+pub const OP_SNAP_SELF: u16 = 3;
 /// The largest coordinate or size a placement takes, in pixels.
 pub const EDGE_MAX: u32 = 16_384;
 
@@ -44,6 +49,8 @@ pub enum Ask {
     FocusSelf,
     /// x, y, width, height.
     PlaceSelf(u32, u32, u32, u32),
+    /// The side word of Super and an arrow (snap_rule.rs Side::of).
+    SnapSelf(u32),
 }
 
 /// What `buf` asks, with `from_shell` saying whether its sender is the
@@ -56,12 +63,13 @@ pub fn decide(buf: &[u8], from_shell: impl FnOnce() -> bool) -> Ask {
     match (op, buf.len()) {
         (OP_FOCUS_SELF, CONTROL_LEN) => Ask::FocusSelf,
         (OP_PLACE_SELF, PLACE_LEN) => place(&buf[CONTROL_LEN..]),
+        (OP_SNAP_SELF, SNAP_LEN) => snap(&buf[CONTROL_LEN..]),
         _ => Ask::Dropped,
     }
 }
 
 fn op_of(buf: &[u8]) -> Option<u16> {
-    if buf.len() != CONTROL_LEN && buf.len() != PLACE_LEN {
+    if ![CONTROL_LEN, PLACE_LEN, SNAP_LEN].contains(&buf.len()) {
         return None;
     }
     let magic = u32::from_le_bytes(buf.get(0..4)?.try_into().ok()?);
@@ -81,4 +89,12 @@ fn place(body: &[u8]) -> Ask {
         return Ask::Dropped;
     }
     Ask::PlaceSelf(x, y, w, h)
+}
+
+fn snap(body: &[u8]) -> Ask {
+    let word = body.try_into().ok().map(u32::from_le_bytes);
+    match word.filter(|w| (1..=4).contains(w)) {
+        Some(w) => Ask::SnapSelf(w),
+        None => Ask::Dropped,
+    }
 }

@@ -51,7 +51,7 @@ mod desk;
 // The ask of an app for full screen, followed the way the green button goes.
 #[cfg(test)]
 pub use nonos_app_skeleton::runner::full_screen_ask;
-pub use nonos_app_skeleton::runner::{rect_ask, work_rect};
+pub use nonos_app_skeleton::runner::{rect_ask, snap_rule, work_rect};
 
 #[cfg(test)]
 #[path = "../../../app_skeleton/src/runner/teardown_steps.rs"]

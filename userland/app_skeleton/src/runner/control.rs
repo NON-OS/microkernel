@@ -17,7 +17,8 @@
 //! The control frames of the desktop shell (control_frame.rs reads them):
 //! OP_FOCUS_SELF brings the window up here; OP_PLACE_SELF is handed to the
 //! frame loop, which places the window through its own move and resize paths
-//! (window_ops/place_self.rs).
+//! (window_ops/place_self.rs); OP_SNAP_SELF too, which puts it on a half of
+//! the work area, full screen or back (window_ops/snap.rs).
 
 use crate::clients::wm;
 use crate::discover::lookup_service;
@@ -37,6 +38,8 @@ pub(super) enum ControlOutcome {
     },
     /// x, y, width, height.
     PlaceSelf(u32, u32, u32, u32),
+    /// The side word of Super and an arrow.
+    SnapSelf(u32),
 }
 
 pub(super) fn handle_control(
@@ -56,6 +59,7 @@ pub(super) fn handle_control(
             ControlOutcome::FocusSelf { keys }
         }
         Ask::PlaceSelf(x, y, w, h) => ControlOutcome::PlaceSelf(x, y, w, h),
+        Ask::SnapSelf(side) => ControlOutcome::SnapSelf(side),
     }
 }
 

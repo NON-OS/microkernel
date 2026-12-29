@@ -28,11 +28,17 @@ use super::rect_ask::RectAsk;
 pub struct Asks {
     pub full: FullScreenAsk,
     pub rect: RectAsk,
+    /// Super and an arrow: the half the window took and what it had before.
+    pub snap: super::snap_rule::SnapState,
 }
 
 impl Asks {
     pub const fn new() -> Self {
-        Self { full: FullScreenAsk::new(), rect: RectAsk::new() }
+        Self {
+            full: FullScreenAsk::new(),
+            rect: RectAsk::new(),
+            snap: super::snap_rule::SnapState::new(),
+        }
     }
 }
 

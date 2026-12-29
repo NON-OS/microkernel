@@ -40,6 +40,9 @@ pub(in crate::runner) struct DrainResult {
     /// The desktop shell asked for the window at x, y, width, height
     /// (control_frame.rs OP_PLACE_SELF); the last asked holds.
     pub place_self: Option<(u32, u32, u32, u32)>,
+    /// Super and an arrow, which the desktop shell passed on
+    /// (control_frame.rs OP_SNAP_SELF); the last pressed holds.
+    pub snap: Option<super::super::snap_rule::Side>,
     /// The WM said the window took (true) or lost (false) the keyboard.
     pub focused: Option<bool>,
 }

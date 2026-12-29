@@ -60,6 +60,10 @@ pub(in crate::runner) fn drain<A: App>(
                 out.place_self = Some((x, y, w, h));
                 continue;
             }
+            ControlOutcome::SnapSelf(side) => {
+                out.snap = super::super::snap_rule::Side::of(side);
+                continue;
+            }
             ControlOutcome::Handled => continue,
             ControlOutcome::NotControl => {}
         }
