@@ -6201,7 +6201,7 @@ if rows_out="$( (cd tools && python3 -m unittest -q nonos_test_image.test_rows \
     nonos_test_image.test_replayed nonos_test_image.test_region nonos_test_image.test_printed \
     nonos_test_image.test_sizes nonos_test_image.test_row_group nonos_test_image.test_row_sound nonos_test_image.test_route_capture nonos_test_image.test_linux_proofs \
     nonos_test_image.test_share nonos_test_image.test_kept_install nonos_test_image.test_kept_target nonos_test_image.test_setup_wallpaper \
-    nonos_test_image.test_census_wait nonos_test_image.test_nic_pull nonos_test_image.test_memory_short nonos_seal.test_region) 2>&1)"; then
+    nonos_test_image.test_census_wait nonos_test_image.test_nic_pull nonos_test_image.test_memory_short nonos_test_image.test_pairs nonos_seal.test_region) 2>&1)"; then
     note ok "every row waiting for a boot has its place in the fewest boots, and a judged result (nonos_test_image)"
 else
     tail -n 8 <<< "${rows_out}" >&2
@@ -6302,7 +6302,7 @@ if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
     nonos_drive.test_ends nonos_drive.test_then nonos_drive.test_upto nonos_drive.test_within \
     nonos_drive.test_rounds nonos_drive.test_awake nonos_drive.test_login_terminal nonos_drive.test_wait_gap \
     nonos_drive.test_desktop nonos_drive.test_logged nonos_drive.test_census_order \
-    nonos_drive.test_pair) 2>&1)"; then
+    nonos_drive.test_pair nonos_drive.test_drive_pair) 2>&1)"; then
     note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
 else
     tail -n 8 <<< "${drive_out}" >&2

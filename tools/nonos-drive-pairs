@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Walk the pair rows of the test image (nonos_test_image/pairs.py), one
+after another, each held to its bound of seconds, on this machine with KVM
+and the SimpleX rig. OUT/results.jsonl and OUT/results.md say how each
+ended and, for each machine, what it said last; OUT/ID/a and OUT/ID/b keep
+its logs and shots, OUT/ID/walk.log what the walk printed.
+
+  tools/nonos-drive-pairs --out DIR [--image IMG] [--only ID ...]"""
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import nonos_test_image as ti  # noqa: E402
+from nonos_test_image import pairs  # noqa: E402
+
+
+def call(argv, cwd, secs):
+    try:
+        done = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=secs)
+    except subprocess.TimeoutExpired as e:
+        said = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        raise TimeoutError(said) from None
+    print(done.stdout, end="", flush=True)
+    return done.returncode, done.stdout + done.stderr
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--image", default=ti.IMAGE)
+    ap.add_argument("--only", action="append", default=[], metavar="ID")
+    a = ap.parse_args(argv)
+    try:
+        rows = pairs.load((ROOT / pairs.REGISTRY).read_text())
+    except (OSError, ValueError) as e:
+        print(f"nonos-drive-pairs: {e}", file=sys.stderr)
+        return 2
+    unknown = [i for i in a.only if i not in {p.id for p in rows}]
+    if unknown:
+        print(f"nonos-drive-pairs: no pair row {unknown[0]!r}", file=sys.stderr)
+        return 2
+    rows = [p for p in rows if not a.only or p.id in a.only]
+    a.out.mkdir(parents=True, exist_ok=True)
+    records = []
+    for p in rows:
+        print(f"== {p.id} (bound {p.seconds} s)", flush=True)
+        rec = pairs.walk_one(p, ROOT, a.image, a.out, call, time)
+        print(f"== {p.id}: {rec['status']}{': ' + rec['reason'] if rec['reason'] else ''}", flush=True)
+        records.append(rec)
+        with open(a.out / "results.jsonl", "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    (a.out / "results.md").write_text(pairs.table(records))
+    return 0 if all(r["status"] == "pass" for r in records) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

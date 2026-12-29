@@ -1,0 +1,31 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The rows walked on two machines of the test image and the SimpleX rig
+# (tools/nonos-drive-pairs, nonos_test_image/pairs.py): each machine boots
+# in a state folder of its own and both reach the pinned SMP server of
+# tools/nonos-smp-rig, which the steps read as {SMP}. The steps of each are
+# a pair walk (tools/nonos_drive/pair.py). seconds is the bound of the
+# whole walk, both machines and the rig: past it the walk is ended and the
+# row fails by that name; the record of each run gives the seconds it took.
+
+# Two machines connect through the rig and a message sent on one is read
+# on the other. Its bound: two first starts side by side, then the
+# connection and the message.
+[[pair]]
+id = "simplex-pair"
+steps = "userland/capsule_simplex_ui/test/pair.steps"
+seconds = 3600
+machine = ["--stick", "--fresh"]
+
+# A chat kept: b keeps a disk the installer writes first; a message read
+# on it, b powers off, starts again on the disk (restart), is unlocked and
+# reads the message again. Its bound adds the install of b and its second
+# start to the walk above.
+[[pair]]
+id = "simplex-kept-chat"
+steps = "userland/capsule_simplex_ui/test/pair-kept.steps"
+seconds = 5400
+machine = ["--stick", "--fresh"]
+kept = ["b"]
