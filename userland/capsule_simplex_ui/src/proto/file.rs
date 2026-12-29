@@ -34,8 +34,63 @@ pub enum FileState {
     Received,
     /// Sent, or being sent.
     Sending,
-    /// It failed, was cancelled, or the core does not say.
+    /// The core keeps trying, and says why it waits.
+    Waiting(Why),
+    /// Receiving it ended without the file.
+    NotReceived(Why),
+    /// Sending it ended without the file reaching the file server.
+    NotSent(Why),
+    /// It was cancelled, or the core does not say.
     Stopped,
+}
+
+/// Why a file waits or ended without it, as the core's FileError says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Why {
+    /// The file server no longer has it: it expired or the sender took it
+    /// back (`auth`).
+    Expired,
+    /// The file is not there (`noFile`).
+    Missing,
+    /// The file server blocked it (`blocked`).
+    Blocked,
+    /// The file server cannot be reached.
+    Unreachable,
+    /// The file server speaks another version.
+    OldServer,
+    /// Anything else the core says.
+    Other,
+}
+
+/// How far into the core's own words a reason is looked for.
+const WORDS_MAX: usize = 256;
+
+/// A reason in the core's own words, read only for what it names.
+fn named(text: Option<&str>) -> Why {
+    let t = text.unwrap_or("").as_bytes();
+    let t = &t[..t.len().min(WORDS_MAX)];
+    let has = |w: &[u8]| t.windows(w.len()).any(|x| x == w);
+    if has(b"NETWORK") || has(b"TIMEOUT") {
+        Why::Unreachable
+    } else if has(b"NO_FILE") {
+        Why::Expired
+    } else {
+        Why::Other
+    }
+}
+
+fn why(e: &Value) -> Why {
+    match e.get("type").str().unwrap_or("") {
+        "auth" => Why::Expired,
+        "noFile" => Why::Missing,
+        "blocked" => Why::Blocked,
+        "relay" => match e.at(&["srvError", "type"]).str().unwrap_or("") {
+            "host" => Why::Unreachable,
+            "version" => Why::OldServer,
+            _ => named(e.at(&["srvError", "srvError"]).str()),
+        },
+        _ => named(e.get("fileError").str()),
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,12 +101,16 @@ pub struct FileInfo {
     pub state: FileState,
 }
 
-fn state(tag: Option<&str>) -> FileState {
-    match tag.unwrap_or("") {
+fn state(s: &Value) -> FileState {
+    match s.get("type").str().unwrap_or("") {
         "rcvInvitation" => FileState::Offered,
         "rcvAccepted" | "rcvTransfer" => FileState::Receiving,
         "rcvComplete" => FileState::Received,
         "sndStored" | "sndTransfer" | "sndComplete" => FileState::Sending,
+        "rcvWarning" => FileState::Waiting(why(s.get("rcvFileError"))),
+        "sndWarning" => FileState::Waiting(why(s.get("sndFileError"))),
+        "rcvError" => FileState::NotReceived(why(s.get("rcvFileError"))),
+        "sndError" => FileState::NotSent(why(s.get("sndFileError"))),
         _ => FileState::Stopped,
     }
 }
@@ -63,7 +122,7 @@ pub fn file(item: &Value) -> Option<FileInfo> {
         id: f.get("fileId").int()?,
         name: super::clean::name(f.get("fileName").str().unwrap_or("")),
         size: f.get("fileSize").int().unwrap_or(0).max(0),
-        state: state(f.at(&["fileStatus", "type"]).str()),
+        state: state(f.get("fileStatus")),
     })
 }
 

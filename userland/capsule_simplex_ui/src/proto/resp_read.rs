@@ -107,7 +107,9 @@ pub fn resp(v: &Value) -> Option<Resp> {
         "rcvFileAccepted" | "rcvFileStart" | "rcvFileComplete" => {
             Resp::Updated(items(v, "chatItems", "chatItem"))
         }
-        "rcvFileError" => Resp::Updated(items(v, "chatItems", "chatItem_")),
+        "rcvFileError" | "rcvFileWarning" | "sndFileError" | "sndFileWarning" => {
+            Resp::Updated(items(v, "chatItems", "chatItem_"))
+        }
         "serverTestResult" => server_test(v),
         "cmdOk" | "chatCleared" | "acceptingContactRequest" => Resp::Ok,
         "chatCmdError" | "chatError" => Resp::Error(clean::words(&error(v))),
