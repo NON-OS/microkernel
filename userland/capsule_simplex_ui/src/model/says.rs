@@ -51,6 +51,9 @@ pub const NOT_ALLOWED_KEPT: &str =
      software at the next start\". Start again, and at Installed software choose \"Also \
      software installed here\". SimpleX then starts by itself.";
 
+/// The notice while the core has no profile and its name is asked for.
+pub const NO_PROFILE: &str = "SimpleX has no profile on this computer yet";
+
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
 /// The keys of the window, under the chat list.

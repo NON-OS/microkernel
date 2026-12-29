@@ -11,7 +11,11 @@
 # and says so. Its own boot: the core is left running. The core is
 # software installed here, so setup's Installed software step is switched
 # to "Also software installed here", one row down, as a person who will use
-# SimpleX does; simplex-stick-refused.steps leaves it as it is.
+# SimpleX does; simplex-stick-refused.steps leaves it as it is. The core's
+# first start has no profile and ends without listening, so the window asks
+# for a name ([SIMPLEX] name asked on a dev image, model/dev_line.rs); the
+# name typed starts it again, and the window says [SIMPLEX] core ready once
+# the core answers it.
 #
 # Medium: simplex-core
 # Features: nonos-capsule-simplex-ui
@@ -73,5 +77,9 @@ until:[TERM-OPEN] SimpleX opened:60
 logged:[LINUX] the tool is on the install medium: nothing fetched:900
 then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
 then:[LINUX] installed:900
+then:[SIMPLEX] name asked:600
+type:stickuser1
+key:ret
+then:[SIMPLEX] core ready:900
 wait:30
 shot:simplex

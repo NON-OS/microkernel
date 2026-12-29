@@ -24,8 +24,11 @@ import io
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -109,6 +112,78 @@ class Machine(unittest.TestCase):
         why = self.dp.installed("b", self.boot, Path("/b"))
         self.assertEqual(why, "b: its kept disk was not written: no step")
         self.assertEqual(self.booted, [])
+
+
+class Films(unittest.TestCase):
+    def test_each_side_named_is_filmed_once_to_its_file(self):
+        dp = script()
+        self.assertEqual(dp.filmed(["a=one.mp4", "b=two.mp4"], ("a", "b")),
+                         {"a": Path("one.mp4"), "b": Path("two.mp4")})
+        self.assertEqual(dp.filmed([], ("a", "b")), {})
+        for wrong in (["c=x.mp4"], ["a=x.mp4", "a=y.mp4"], ["a"], ["a="], ["b=x.mp4"]):
+            with self.assertRaises(ValueError, msg=wrong):
+                dp.filmed(wrong, ("a",))
+
+    def test_a_film_of_no_machine_is_refused_before_any_machine(self):
+        dp = script()
+        d = Path(tempfile.mkdtemp())
+        (d / "w.steps").write_text("until:desktop:60\na:key:ret\n")
+        fetched = []
+        dp.rig.fetched = lambda: fetched.append(1)
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            code = dp.main(["--image", "x", "--out", str(d / "o"), "--steps", str(d / "w.steps"),
+                            "--record", "b=b.mp4"])
+        self.assertEqual((code, fetched), (1, []))
+        self.assertIn("--record b=b.mp4", said.getvalue())
+
+
+    def test_a_filmed_side_boots_on_its_film_and_its_steps_caption_it(self):
+        dp = script()
+        d = Path(tempfile.mkdtemp())
+        (d / "w.steps").write_text("a:say:hello\na:key:ret\n")
+
+        class Rig:
+            took = None
+
+            def __init__(self, *args):
+                pass
+
+            def up(self, *args):
+                return "smp://x"
+
+            def down(self):
+                pass
+
+        film = types.SimpleNamespace(display=123)
+        opened, started, taken = [], [], []
+
+        @contextmanager
+        def filming(root, path, workdir):
+            opened.append((path, workdir))
+            yield film
+
+        def start(root, image, out, serial, args, display=None):
+            started.append(display)
+            return Qemu(True)
+
+        qmp = types.SimpleNamespace(Qmp=lambda path, wait: types.SimpleNamespace(quit=lambda: None))
+        dp.run = lambda q, step, folder, serial, f=None: taken.append((step, f)) or True
+        with contextlib.ExitStack() as patched:
+            for owner, name, value in [(dp.rig, "fetched", lambda: "program"),
+                                       (dp.onion, "fetched", lambda cache, get: "tor"),
+                                       (dp.onion, "Rig", Rig), (dp.onion, "times", lambda took: "up"),
+                                       (dp.record, "filming", filming), (dp.record, "cut", lambda f: True),
+                                       (dp.machine, "start", start), (dp.machine, "stop", lambda q: None)]:
+                patched.enter_context(mock.patch.object(owner, name, value))
+            patched.enter_context(mock.patch.dict(sys.modules, {"qmp": qmp}))
+            patched.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            code = dp.main(["--image", "x", "--out", str(d / "o"), "--steps", str(d / "w.steps"),
+                            "--record", "a=a.mp4"])
+        self.assertEqual(code, 0)
+        self.assertEqual(opened, [(Path("a.mp4"), d / "o" / "a")])
+        self.assertEqual(started, [123], "the machine is shown on its film's display")
+        self.assertEqual(taken, [("say:hello", film), ("key:ret", film)])
 
 
 class Sides(unittest.TestCase):

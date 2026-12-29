@@ -323,7 +323,9 @@ class TheSimplexWalksGiveSetupsConsent(unittest.TestCase):
 
     def test_each_kept_disk_answers_the_ask_again_before_its_desktop(self):
         for rel, side in [("tools/nonos_test_image/kept/first-hour.steps", ""),
-                          ("userland/capsule_simplex_ui/test/pair-kept.steps", "b:")]:
+                          ("userland/capsule_simplex_ui/test/pair-kept.steps", "b:"),
+                          ("userland/capsule_simplex_ui/test/pair-kept-both.steps", "a:"),
+                          ("userland/capsule_simplex_ui/test/pair-kept-both.steps", "b:")]:
             steps = walk_of(rel)
             asked = next(n for n, s in enumerate(steps) if s.startswith(side) and ASKED in s)
             down = at(steps, side + "key:down", asked)
@@ -399,6 +401,106 @@ class TheKeptChatWalk(unittest.TestCase):
         rows = {p.id: p for p in pairs.load((ROOT / pairs.REGISTRY).read_text())}
         self.assertEqual(rows["simplex-kept-chat"].steps, self.STEPS)
         self.assertEqual(rows["simplex-kept-chat"].kept, ("b",))
+
+
+class TheCoresFirstStartIsGivenAName(unittest.TestCase):
+    """A core with no profile ends without listening, so the window asks for
+    a name: every walk that installs it waits for that line, types a name
+    and Enter, and only then for the core ready; a start on a kept home has
+    a profile and is asked for none."""
+
+    WALKS = ["userland/capsule_linux/test/simplex-stick.steps",
+             "userland/capsule_simplex_ui/test/pair.steps",
+             "userland/capsule_simplex_ui/test/pair-kept.steps",
+             "userland/capsule_simplex_ui/test/pair-kept-both.steps",
+             "tools/nonos_test_image/kept/first-hour.steps"]
+
+    def test_each_install_is_followed_by_the_name_and_then_the_core(self):
+        for rel in self.WALKS:
+            steps = walk_of(rel)
+            installs = [n for n, s in enumerate(steps) if s.endswith("then:[LINUX] installed:900")]
+            self.assertTrue(installs, rel)
+            for n in installs:
+                side = steps[n][:-len("then:[LINUX] installed:900")]
+                mine = [s[len(side):] for s in steps[n + 1:] if s.startswith(side) and
+                        (side or not pair.SIDE.match(s))][:4]
+                self.assertEqual(mine[0], "then:[SIMPLEX] name asked:600", f"{rel}:{n}")
+                self.assertTrue(mine[1].startswith("type:") and len(mine[1]) > len("type:"), f"{rel}:{n}")
+                self.assertEqual(mine[2:], ["key:ret", "then:[SIMPLEX] core ready:900"], f"{rel}:{n}")
+
+    def test_the_core_ready_is_never_awaited_before_its_name_on_a_first_start(self):
+        for rel in self.WALKS:
+            steps = walk_of(rel)
+            for side in ("", "a:", "b:"):
+                mine = [s[len(side):] for s in steps if s.startswith(side) and (side or not pair.SIDE.match(s))]
+                if "restart" in mine:
+                    mine = mine[:mine.index("restart")]
+                ready = [i for i, s in enumerate(mine) if s.startswith("then:[SIMPLEX] core ready")]
+                asked = [i for i, s in enumerate(mine) if s.startswith("then:[SIMPLEX] name asked")]
+                if ready:
+                    self.assertTrue(asked and asked[0] < ready[0], f"{rel} {side or 'prelude'}")
+
+    def test_a_start_on_a_kept_home_is_asked_no_name(self):
+        steps = walk_of("userland/capsule_simplex_ui/test/pair-kept.steps")
+        after = steps[steps.index("b:restart"):]
+        self.assertFalse([s for s in after if "name asked" in s])
+
+
+class TheChatKeptOnBothSides(unittest.TestCase):
+    """userland/capsule_simplex_ui/test/pair-kept-both.steps, the walk to be
+    filmed: a message each way, both machines powered off and started again
+    on the homes they keep, the chat found there, and a message each way
+    again over the contact made before."""
+
+    STEPS = "userland/capsule_simplex_ui/test/pair-kept-both.steps"
+
+    def body(self):
+        prelude, body = pair.parse(walk_of(self.STEPS))
+        self.assertEqual(prelude, ())
+        return list(body)
+
+    def messages(self, body):
+        """(sender, receiver) of each message, in order."""
+        out = []
+        for n, (side, s) in enumerate(body):
+            if s == "then:[SIMPLEX] message sent:120":
+                got = next(o for o, t in body[n + 1:] if t.startswith("then:[SIMPLEX] message received"))
+                out.append((side, got))
+        return out
+
+    def test_each_side_keeps_then_powers_off_and_starts_again_once(self):
+        body = self.body()
+        for side in "ab":
+            mine = [s for o, s in body if o == side]
+            self.assertEqual(mine.count("restart"), 1, side)
+            n = mine.index("restart")
+            self.assertEqual(mine[n - 1], "then:[POWER] leave::300", side)
+            self.assertLess(mine.index("type:/keep"), mine.index("key:power"), side)
+            after = mine[n:]
+            self.assertLess(after.index("then:[SIMPLEX] chats kept:600"),
+                            after.index("then:[SIMPLEX] core ready:900"), side)
+            self.assertFalse([s for s in after if "name asked" in s or s == "type:/keep"], side)
+
+    def test_a_message_goes_each_way_before_and_after_both_start_again(self):
+        body = self.body()
+        last_restart = max(n for n, (_, s) in enumerate(body) if s == "restart")
+        first_off = min(n for n, (_, s) in enumerate(body) if s == "key:power")
+        before, after = self.messages(body[:first_off]), self.messages(body[last_restart:])
+        self.assertEqual(before, [("a", "b"), ("b", "a")])
+        self.assertEqual(after, [("a", "b"), ("b", "a")])
+
+    def test_it_is_typed_into_the_real_window_and_captioned_for_its_film(self):
+        body = self.body()
+        typed = [s for _, s in body if s.startswith("type:hello") or s.startswith("type:again")]
+        self.assertEqual(len(typed), 4)
+        self.assertTrue([s for side, s in body if side == "a" and s.startswith("say:")])
+        self.assertEqual(body[-1], ("a", "say:"), "the caption is cleared at the end")
+
+    def test_its_row_keeps_both_and_its_job_walks_it(self):
+        from nonos_test_image import pairs
+        rows = {p.id: p for p in pairs.load((ROOT / pairs.REGISTRY).read_text())}
+        self.assertEqual(rows["simplex-kept-both"].steps, self.STEPS)
+        self.assertEqual(rows["simplex-kept-both"].kept, ("a", "b"))
 
 
 if __name__ == "__main__":

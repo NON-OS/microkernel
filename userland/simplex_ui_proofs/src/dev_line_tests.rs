@@ -102,6 +102,7 @@ fn a_build_without_the_feature_says_no_step_of_a_chat() {
         Step::DeletedByContact,
         Step::Kept,
         Step::Saved,
+        Step::NameAsked,
         Step::NotAllowed,
     ];
     for step in all {
@@ -113,6 +114,8 @@ fn a_build_without_the_feature_says_no_step_of_a_chat() {
     assert!(m.serial.is_empty(), "{:?}", m.serial);
     assert!(m.stopped(NOT_ALLOWED));
     assert_eq!(m.notice, NOT_ALLOWED, "the window still says why");
+    assert!(m.asked_name());
+    assert_eq!(m.notice, crate::model::says::NO_PROFILE, "the window still asks");
     assert!(m.serial.is_empty(), "{:?}", m.serial);
 }
 
@@ -232,4 +235,20 @@ fn a_development_build_says_kept_chats_found_at_the_start() {
     m.serial.clear();
     kept_said(&mut m, &[(KEPT_KEPT, SAVED_DONE)]);
     assert_eq!(m.serial, ["[SIMPLEX] chats kept", "[SIMPLEX] chats saved"]);
+}
+
+/// A core with no profile ended without listening: the window gives the
+/// name field the keys and says on serial that it asks, never the name.
+#[cfg(feature = "invitation-line")]
+#[test]
+fn a_development_build_says_when_the_name_is_asked() {
+    use crate::model::focus::Focus;
+    use crate::model::says::NO_PROFILE;
+    let mut m = Model::new();
+    m.focus = Focus::List;
+    m.name = String::from("carol");
+    assert!(m.asked_name());
+    assert_eq!((m.focus, m.notice.as_str()), (Focus::Name, NO_PROFILE));
+    assert_eq!(m.serial, ["[SIMPLEX] name asked"]);
+    assert!(!m.serial[0].contains("carol"));
 }

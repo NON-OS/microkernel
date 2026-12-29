@@ -516,13 +516,15 @@ alone = true
 
 [[row]]
 # The SimpleX window opened, its core installed by itself from the content
-# and Debian packages the stick carries, nothing fetched
+# and Debian packages the stick carries, nothing fetched, a name given when
+# the window asks for one, and the core ready
 # (userland/capsule_linux/test/simplex-stick.steps).
 id = "simplex-stick"
 steps = "userland/capsule_linux/test/simplex-stick.steps"
 pass = ["line:[LINUX] the tool is on the install medium: nothing fetched",
         "line:[LINUX] every Debian package it pins is on the install medium: nothing fetched",
-        "line:[LINUX] installed", "none:[LINUX] install failed", "none:built without a Debian mirror",
+        "line:[LINUX] installed", "line:[SIMPLEX] name asked", "line:[SIMPLEX] core ready",
+        "none:[LINUX] install failed", "none:built without a Debian mirror",
         "none:so the install stops here",
         "none:did not download", "none:panicked at"]
 alone = true

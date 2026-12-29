@@ -33,6 +33,18 @@ seconds = 5400
 machine = ["--stick", "--fresh"]
 kept = ["b"]
 
+# A chat kept on both sides: both machines keep a disk the installer
+# writes first; one message each way, both power off, both start again on
+# their disks and are unlocked, and one more message goes each way. Run
+# with --record a=... --record b=... (tools/nonos-drive-pair) to film it.
+# Its bound adds the second install and both second starts to the walk of
+# simplex-kept-chat.
+[[pair]]
+id = "simplex-kept-both"
+steps = "userland/capsule_simplex_ui/test/pair-kept-both.steps"
+seconds = 7200
+kept = ["a", "b"]
+
 # The first hour of a person, on a machine alone with the rig: setup and
 # the installer on the sealed stick, then the disk it wrote: network,
 # SimpleX and its address, the browser, Files, a text written and saved in

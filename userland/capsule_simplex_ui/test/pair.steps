@@ -83,7 +83,10 @@ until:[TERM-OPEN] SimpleX opened:60
 logged:[LINUX] the tool is on the install medium: nothing fetched:900
 then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
 then:[LINUX] installed:900
-then:[SIMPLEX] core ready:300
+then:[SIMPLEX] name asked:600
+type:pairuser1
+key:ret
+then:[SIMPLEX] core ready:900
 a:type:/server {SMP}
 a:key:ret
 b:type:/server {SMP}

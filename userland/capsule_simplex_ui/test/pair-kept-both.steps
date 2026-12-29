@@ -1,0 +1,194 @@
+# A chat on two machines that both keep their homes, walked as one by
+# tools/nonos-drive-pair on the SimpleX rig (tools/nonos_test_image/
+# pairs.toml simplex-kept-both), to be filmed with --record a=... --record
+# b=...: the real window, typed into by key. The installer writes each
+# machine's disk first, with setup's "Also software installed here"
+# switched on (nonos-drive-pair allowing); each disk asks for that consent
+# again at its first start and is given it, then its lock passphrase is
+# set, as kept/first-hour.steps does. Each opens SimpleX, which installs
+# its core from the medium and asks for a name; both take the rig's server
+# at {SMP}, an onion service reached over live Tor; a makes a one-time link
+# and b joins. Both type /keep, a message goes each way, and both power off
+# by the Power key, which saves the kept chats. Both start again on their
+# disks, are unlocked, open SimpleX on the chats they kept, with no name
+# asked, and one more message goes each way over the contact made before.
+# The say: lines caption a's film; b's has none.
+#
+# The [SIMPLEX] lines are the window's on a dev image only
+# (userland/capsule_simplex_ui/src/model/dev_line.rs): each says what
+# happened and carries no name, no message text and no address, but the
+# invitation line, which the drive keeps and prints only by its length.
+# The steps are taken one at a time in order, so a machine's lines that may
+# come while the other is walked are read from the start of its log
+# (logged:, or then: as its first step).
+#
+# Medium: simplex-core
+# Features: nonos-capsule-simplex-ui
+a:say:Two NONOS machines, each on a disk it keeps
+a:logged:[SETUP] kept from an earlier boot; the consent kept no longer holds, asking:1800
+a:logged:[SETUP] keyboard held:300
+a:key:down
+a:wait:2
+a:key:ret
+a:then:[SETUP] consent given again and kept on this disk:120
+a:then:[SHELL] lock passphrase: asked:900
+a:type:bothkept1
+a:key:ret
+a:wait:2
+a:type:bothkept1
+a:key:ret
+a:then:[SHELL] lock passphrase: kept on disk:300
+a:desktop:120
+a:key:ctrl+alt+t
+a:logged:[APP] Terminal: window open at:120
+a:key:esc
+a:wait:3
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:simplex
+a:key:ret
+a:until:[TERM-OPEN] SimpleX opened:60
+a:logged:[LINUX] the tool is on the install medium: nothing fetched:900
+a:then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
+a:then:[LINUX] installed:900
+a:then:[SIMPLEX] name asked:600
+a:type:alicekept
+a:key:ret
+a:then:[SIMPLEX] core ready:900
+b:logged:[SETUP] kept from an earlier boot; the consent kept no longer holds, asking:1800
+b:logged:[SETUP] keyboard held:300
+b:key:down
+b:wait:2
+b:key:ret
+b:then:[SETUP] consent given again and kept on this disk:120
+b:then:[SHELL] lock passphrase: asked:900
+b:type:bothkept1
+b:key:ret
+b:wait:2
+b:type:bothkept1
+b:key:ret
+b:then:[SHELL] lock passphrase: kept on disk:300
+b:desktop:120
+b:key:ctrl+alt+t
+b:logged:[APP] Terminal: window open at:120
+b:key:esc
+b:wait:3
+b:key:ctrl+grave_accent
+b:then:[WORLD] stepped: the shell in front:60
+b:type:simplex
+b:key:ret
+b:until:[TERM-OPEN] SimpleX opened:60
+b:logged:[LINUX] the tool is on the install medium: nothing fetched:900
+b:then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
+b:then:[LINUX] installed:900
+b:then:[SIMPLEX] name asked:600
+b:type:bobkept
+b:key:ret
+b:then:[SIMPLEX] core ready:900
+a:say:Both take the test server, an onion service over live Tor
+a:type:/server {SMP}
+a:key:ret
+b:type:/server {SMP}
+b:key:ret
+a:wait:30
+a:say:a makes a one-time link; b joins with it
+a:key:ctrl+n
+a:grab:LINK:\[SIMPLEX\] invitation: (\S+):900
+b:key:ctrl+l
+b:type:{LINK}
+b:key:ret
+b:then:[SIMPLEX] contact joined:900
+a:then:[SIMPLEX] contact joined:900
+a:say:Both keep their chats on this computer
+a:type:/keep
+a:key:ret
+a:then:[SIMPLEX] chats kept:120
+a:then:[SIMPLEX] chats saved:300
+b:type:/keep
+b:key:ret
+b:then:[SIMPLEX] chats kept:120
+b:then:[SIMPLEX] chats saved:300
+a:say:One message each way
+a:type:hello from a, before the power off
+a:key:ret
+a:then:[SIMPLEX] message sent:120
+b:then:[SIMPLEX] message received:600
+b:type:hello from b, before the power off
+b:key:ret
+b:then:[SIMPLEX] message sent:120
+a:then:[SIMPLEX] message received:600
+a:shot:before
+b:shot:before
+a:say:Both power off
+a:key:power
+a:then:[SHELL] power off asked: Power Off or Cancel:300
+a:key:tab
+a:wait:3
+a:key:ret
+a:then:[POWER] leave::300
+a:restart
+b:key:power
+b:then:[SHELL] power off asked: Power Off or Cancel:300
+b:key:tab
+b:wait:3
+b:key:ret
+b:then:[POWER] leave::300
+b:restart
+a:say:Both start again on the disks they keep
+a:until:name=desktop_shell:1800
+a:then:[SHELL] lock screen up:900
+a:type:bothkept1
+a:key:ret
+a:then:[SHELL] lock screen: unlocked:300
+a:wait:150
+a:desktop:120
+a:key:ctrl+alt+t
+a:logged:[APP] Terminal: window open at:120
+a:key:esc
+a:wait:3
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:simplex
+a:key:ret
+a:until:[TERM-OPEN] SimpleX opened:60
+a:then:[SIMPLEX] chats kept:600
+a:then:[SIMPLEX] chats saved:120
+a:then:[SIMPLEX] core ready:900
+a:key:ret
+a:wait:5
+b:until:name=desktop_shell:1800
+b:then:[SHELL] lock screen up:900
+b:type:bothkept1
+b:key:ret
+b:then:[SHELL] lock screen: unlocked:300
+b:wait:150
+b:desktop:120
+b:key:ctrl+alt+t
+b:logged:[APP] Terminal: window open at:120
+b:key:esc
+b:wait:3
+b:key:ctrl+grave_accent
+b:then:[WORLD] stepped: the shell in front:60
+b:type:simplex
+b:key:ret
+b:until:[TERM-OPEN] SimpleX opened:60
+b:then:[SIMPLEX] chats kept:600
+b:then:[SIMPLEX] chats saved:120
+b:then:[SIMPLEX] core ready:900
+b:key:ret
+b:wait:5
+a:say:The chat is still there
+a:shot:kept
+b:shot:kept
+a:say:One more message each way
+a:type:again from a, after the start again
+a:key:ret
+a:then:[SIMPLEX] message sent:120
+b:then:[SIMPLEX] message received:900
+b:type:again from b, after the start again
+b:key:ret
+b:then:[SIMPLEX] message sent:120
+a:then:[SIMPLEX] message received:600
+a:shot:after
+b:shot:after
+a:say:
