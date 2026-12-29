@@ -97,3 +97,19 @@ pub(crate) fn next(alive: bool, started: bool, due: bool, spent: bool, dead_for:
         Next::Leave
     }
 }
+
+/// The services the desktop needs to come up, restarted whatever memory is
+/// left: the screen, the windows, the keys and the shell.
+pub(crate) const DESKTOP_FIRST: &[&str] = &["compositor", "wm", "desktop_shell", "input_router"];
+
+/// Free memory under which only the services of DESKTOP_FIRST are started
+/// again. On a machine at its least memory the wallpaper ended for want of a
+/// heap, and was started again and again, each time refused the frames to
+/// load it, while the window manager it waited beside never came back.
+pub(crate) const SHORT_BYTES: u64 = 32 << 20;
+
+/// Whether `name`, ended and due a restart, waits for memory instead: with
+/// less than SHORT_BYTES free, any service but those the desktop needs first.
+pub(crate) fn waits_for_memory(name: &str, free_bytes: u64) -> bool {
+    free_bytes < SHORT_BYTES && !DESKTOP_FIRST.contains(&name)
+}

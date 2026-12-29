@@ -22,13 +22,17 @@ extern crate alloc;
 use alloc::vec::Vec;
 use spin::Mutex;
 
-use super::watch_rule::{is_watched, next, Next};
+use super::watch_rule::{is_watched, next, waits_for_memory, Next, WATCHED as NAMES};
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::services::lifecycle::CapsuleState;
 
 #[derive(Clone, Copy)]
 struct Watched {
     prefix: &'static str,
+    /// Its lifecycle name, as watch_rule.rs lists it.
+    name: &'static str,
+    /// Due a restart and held while memory is short; said once.
+    waiting: bool,
     spawn_fn: fn() -> Result<(), SpawnError>,
     state_fn: fn() -> &'static CapsuleState,
     gave_up: bool,
@@ -48,11 +52,22 @@ pub(crate) fn watch(
     if !is_watched(name) {
         return;
     }
+    let Some(&name) = NAMES.iter().find(|n| **n == name) else {
+        return;
+    };
     let mut list = WATCHED.lock();
     if list.iter().any(|w| w.state_fn as usize == state_fn as usize) {
         return;
     }
-    list.push(Watched { prefix, spawn_fn, state_fn, gave_up: false, dead_since: 0 });
+    list.push(Watched {
+        prefix,
+        name,
+        waiting: false,
+        spawn_fn,
+        state_fn,
+        gave_up: false,
+        dead_since: 0,
+    });
 }
 
 pub(crate) fn tick(now_ms: u64) {
@@ -80,7 +95,22 @@ pub(crate) fn tick(now_ms: u64) {
         let dead_for = if alive { 0 } else { now_ms.saturating_sub(dead_since) };
         match next(alive, started, state.should_respawn(now_ms), spent, dead_for) {
             Next::Leave => {}
+            Next::Restart if waits_for_memory(w.name, free_bytes()) => {
+                if !w.waiting {
+                    crate::sys::boot_log::warn(&alloc::format!(
+                        "{}: ended; not started again while {} MiB are free, the desktop first",
+                        w.prefix,
+                        free_bytes() >> 20
+                    ));
+                    if let Some(entry) = WATCHED.lock().get_mut(i) {
+                        entry.waiting = true;
+                    }
+                }
+            }
             Next::Restart => {
+                if let Some(entry) = WATCHED.lock().get_mut(i) {
+                    entry.waiting = false;
+                }
                 state.record_exit(now_ms);
                 if let Some(entry) = WATCHED.lock().get_mut(i) {
                     entry.dead_since = 0;
@@ -100,4 +130,9 @@ pub(crate) fn tick(now_ms: u64) {
             Next::GiveUp => {}
         }
     }
+}
+
+/// The free memory of the machine, in bytes.
+fn free_bytes() -> u64 {
+    crate::memory::phys::allocator::phys_total_free_frames() as u64 * 4096
 }
