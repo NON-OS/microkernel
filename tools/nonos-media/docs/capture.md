@@ -76,6 +76,20 @@ tools/nonos-media/media capture --image target/nonos.img --scene showcase \
 same scene; `python3 tools/nonos-media/films/make.py` then pins each master
 in `films/showcase-1080.toml` and `films/showcase-2160.toml`.
 
+The agent is filmed from another image, the development image `make
+test-image` builds with the agent and Tide, given the drive of models it packs
+and the memory of the class the agent row runs in (`scenes/agent.steps`):
+
+```sh
+tools/nonos-media/media capture \
+  --image target/dev/tree/target/release/standard-dev/nonos.img --scene agent \
+  --raster 1080p60 --out tools/nonos-media/takes/agent-1080p60 \
+  --qemu-arg=-m --qemu-arg=4096 \
+  --qemu-arg=-drive \
+  --qemu-arg=file=target/dev/tree/target/dev/models-test.img,format=raw,if=none,id=lane-pkg-models,readonly=on \
+  --qemu-arg=-device --qemu-arg=virtio-blk-pci,drive=lane-pkg-models,serial=NONOS-MODELS
+```
+
 The other scenes need more than the city image booted live: `privacy-airgap`
 and `install-disk` start in the boot menu, `first-run` on an image that runs
 setup, `nox-install` and `transfer` on the local dev chain, `python-pip` and
