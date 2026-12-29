@@ -46,10 +46,17 @@ pub(super) fn bound_yet() -> bool {
 /// from its entry point with a larger cap before the skeleton default
 /// `init`, which then sees `AlreadyInitialized` and proceeds.
 pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
+    init_from(bytes.min(super::growth::FLOOR), bytes)
+}
+
+/// The same heap of `bytes` at most, with only `first` of it mapped now
+/// (all of it when smaller): for a capsule refused its usual start, which
+/// asks again with less rather than end. Fails as `init_sized` does.
+pub fn init_from(first: usize, bytes: usize) -> Result<(), HeapError> {
     if INITIALIZED.swap(true, Ordering::SeqCst) {
         return Err(HeapError::AlreadyInitialized);
     }
-    let floor = bytes.min(super::growth::FLOOR);
+    let floor = first.min(bytes);
     let Some(base) = span::map(floor) else {
         INITIALIZED.store(false, Ordering::SeqCst);
         return Err(HeapError::MmapFailed);

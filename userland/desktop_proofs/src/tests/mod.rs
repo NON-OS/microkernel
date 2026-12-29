@@ -62,6 +62,7 @@ mod setup_waits_tests;
 mod shadow_reach_tests;
 mod shell_heap_tests;
 mod shell_scale_tests;
+mod shell_short_heap_tests;
 mod store_word_tests;
 mod system_key_tests;
 // The apps' shared text input: which key types what into a field, which
