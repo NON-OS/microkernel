@@ -24,6 +24,9 @@ use tide_abi::errno;
 
 pub(super) struct Model {
     pub handle: u32,
+    /// The process that opened it: only it closes the model, and the model
+    /// is closed once that process has exited and nothing uses it.
+    pub owner: u32,
     pub engine: Engine,
     /// The handle of the draft attached to the engine, or 0.
     pub draft: u32,

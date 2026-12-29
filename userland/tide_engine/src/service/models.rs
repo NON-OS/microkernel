@@ -28,21 +28,27 @@ use tide_abi::{
 impl Service {
     pub(super) fn open_model(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
     ) -> Result<usize, i32> {
         let req: OpenModel = only(r)?;
         done(r)?;
+        // The models of an opener that has exited leave first, so the room
+        // they took is the room of this one.
+        self.reap(host);
         let handle = self.new_handle();
         let (info, engine) = host.open_model(handle, &req)?;
         let meter = Meter::new(host.now_ms(), &engine);
-        self.models.push(Model { handle, engine, draft: 0, meter, seen: Seen::default() });
+        let model = Model { handle, owner: caller, engine, draft: 0, meter, seen: Seen::default() };
+        self.models.push(model);
         reply(out, Op::OpenModel, &ModelInfo { handle, ..info }, &[])
     }
 
     pub(super) fn close_model(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
@@ -50,7 +56,12 @@ impl Service {
         let h: Handle = only(r)?;
         done(r)?;
         let handle = u32::try_from(h.id).map_err(|_| errno::EINVAL)?;
-        let at = self.models.iter().position(|m| m.handle == handle).ok_or(errno::ENOENT)?;
+        // Another process is answered as for a model that is not open.
+        let at = self
+            .models
+            .iter()
+            .position(|m| m.handle == handle && m.owner == caller)
+            .ok_or(errno::ENOENT)?;
         let in_use = self.sessions.iter().any(|s| s.model == handle)
             || self.models.iter().any(|m| m.draft == handle);
         if in_use {

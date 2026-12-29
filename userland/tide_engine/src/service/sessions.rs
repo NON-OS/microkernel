@@ -33,7 +33,9 @@ impl Service {
     ) -> Result<usize, i32> {
         let req: OpenSession = only(r)?;
         done(r)?;
-        self.reap(host);
+        // Sessions alone: the model asked for may be one a dead process
+        // opened, which a session of this caller now keeps in use.
+        self.reap_sessions(host);
         if req.draft != 0 {
             self.attach_draft(host, req.model, req.draft)?;
         }
@@ -58,10 +60,30 @@ impl Service {
         reply(out, Op::OpenSession, &Handle { id }, &[])
     }
 
-    /// Closes every session whose opener has exited, freeing its cache. The
-    /// sessions of the service (OWN) are not a process and stay. Asked at
-    /// each open and before each wave.
-    pub(super) fn reap(&mut self, host: &dyn Host) {
+    /// Closes every session whose opener has exited, and every model such an
+    /// opener left unused. Asked at each open of a model and before each wave.
+    pub(super) fn reap(&mut self, host: &mut dyn Host) {
+        self.reap_sessions(host);
+        // The models such an opener left that no session and no other model
+        // uses; one still in use waits for a later reap.
+        let unused: Vec<u32> = self
+            .models
+            .iter()
+            .filter(|m| m.owner != super::OWN && !host.alive(m.owner))
+            .map(|m| m.handle)
+            .filter(|&h| {
+                !self.sessions.iter().any(|s| s.model == h) && !self.models.iter().any(|m| m.draft == h)
+            })
+            .collect();
+        for h in unused {
+            self.models.retain(|m| m.handle != h);
+            host.close_model(h);
+        }
+    }
+
+    /// Closes every session whose opener has exited, freeing its cache. Those
+    /// of the service (OWN) are not a process and stay. Asked at each open.
+    fn reap_sessions(&mut self, host: &dyn Host) {
         let mut owners: Vec<u32> = self.sessions.iter().map(|s| s.owner).collect();
         owners.sort_unstable();
         owners.dedup();

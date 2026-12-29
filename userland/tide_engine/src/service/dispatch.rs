@@ -57,8 +57,8 @@ impl Service {
         let op = msg.frame.op;
         let r = &mut msg.body;
         let answer = match op {
-            Op::OpenModel => self.open_model(host, r, out),
-            Op::CloseModel => self.close_model(host, r, out),
+            Op::OpenModel => self.open_model(caller, host, r, out),
+            Op::CloseModel => self.close_model(caller, host, r, out),
             Op::PutPrefix => self.put_prefix(host, r, out),
             Op::OpenSession => self.open_session(caller, host, r, out),
             Op::Submit => self.submit(caller, r, out),
