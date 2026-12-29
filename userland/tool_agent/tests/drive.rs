@@ -246,6 +246,7 @@ fn the_test_goes_red_then_green_and_the_file_ships_after_the_yes() {
         "reviewer: approves it",
         "run: shipped calc.py",
         "run: calc.py: shipped, sha256 ",
+        "run: the goal took 0.0",
     ] {
         assert!(g.out.contains(said), "missing {said:?} in:\n{}", g.out);
     }
@@ -321,6 +322,7 @@ fn a_planner_that_gives_no_plan_twice_ends_the_goal_before_it_starts() {
     assert_eq!(g.code, NO_PLAN);
     assert!(g.out.contains("planner: the plan was refused:"));
     assert!(g.out.contains("run: not started: no plan the run can hold to:"));
+    assert!(g.out.trim_end().ends_with("s, from the plan to the end"), "{}", g.out);
     assert!(g.model.asked[1].contains("Your last plan was refused"));
     let model =
         Model { plans: [Err("engine.tide is busy with other work")].into(), ..Model::default() };

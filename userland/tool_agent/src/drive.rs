@@ -133,10 +133,13 @@ pub fn goal<W: Write>(
     out: &mut Printer<W>,
 ) -> Done {
     let Ports { folder, boxes, logs, clock } = ports;
+    let begun = clock.now_ms();
     let tasks = match plan_of(goal, coder, out) {
         Ok(t) => t,
         Err(why) => {
             out.line(Role::Run.name(), &format!("not started: {why}"));
+            took(out, clock.now_ms().saturating_sub(begun));
+            out.end();
             return Done { ended: vec![], code: NO_PLAN };
         }
     };
@@ -164,7 +167,7 @@ pub fn goal<W: Write>(
     }
     if !yes {
         out.line(Role::Run.name(), "stopped before any code: the tests were not approved");
-        return finish(&runs, out);
+        return finish(&runs, out, clock.now_ms().saturating_sub(begun));
     }
     // Each sealed test fails first, before any code, or it proves nothing.
     for (i, r) in runs.iter_mut().enumerate() {
@@ -214,11 +217,17 @@ pub fn goal<W: Write>(
             logs.keep(i + 1, runs[*i].log.w.bytes());
         }
     }
-    finish(&runs, out)
+    finish(&runs, out, clock.now_ms().saturating_sub(begun))
 }
 
 /// The end of each task, said, and the status of the command.
-fn finish<W: Write>(runs: &[Run], out: &mut Printer<W>) -> Done {
+/// How long the goal took, from the first ask of the planner to its end.
+fn took<W: Write>(out: &mut Printer<W>, ms: u64) {
+    let secs = ms as f64 / 1000.0;
+    out.line(Role::Run.name(), &format!("the goal took {secs:.1} s, from the plan to the end"));
+}
+
+fn finish<W: Write>(runs: &[Run], out: &mut Printer<W>, took_ms: u64) -> Done {
     let mut ended = Vec::new();
     let mut code = 0;
     for r in runs {
@@ -238,6 +247,7 @@ fn finish<W: Write>(runs: &[Run], out: &mut Printer<W>) -> Done {
     if runs.is_empty() {
         code = NOT_SHIPPED;
     }
+    took(out, took_ms);
     out.end();
     Done { ended, code }
 }
