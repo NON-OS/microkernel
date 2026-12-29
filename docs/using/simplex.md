@@ -53,6 +53,8 @@ There are two ways. Either way the link goes to the other person by some other c
 - **You invite.** The app asks the core for a one-time invitation, `/_connect <userId>`, and shows you the link.
 - **They invite.** You paste their link, and the app sends `/connect <link>`. The core answers `sentConfirmation` for a one-time link, or `sentInvitation` for an address.
 
+While no chat is open, the window shows the ways to begin as three rows where the message field would be: **Invite someone with a one-time link** (Ctrl+N), **Show your address** (Ctrl+D) and **Paste a link someone gave you** (Ctrl+L). Press a row, or its key. With no chat open there is no one to write to, so no message field is shown. A line you start with `/` is still taken, as a command.
+
 When both sides have joined, the core reports `contactConnected`. After that, messages go both ways (`/_send`, and `newChatItems` as they arrive). A long-term address (`/_address <userId>`) lets people ask to connect with you more than once. You accept each one (`receivedContactRequest`, then `/_accept`). *design*
 
 ## Where your messages are
