@@ -75,7 +75,9 @@ pub fn run(drivers: Vec<Driver>, mut waiting: Vec<Waiting<Found>>) -> ! {
             continue;
         };
         let came = uptime_ms();
+        crate::controller::budget::begin(came);
         mux.dispatch(&req, body, &mut tx);
+        crate::controller::budget::end();
         if let Some(said) = crate::server::late_line::late(req.op, uptime_ms().saturating_sub(came))
         {
             let _ = nonos_libc::slice::bytes::debug_line(said.as_bytes());

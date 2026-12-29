@@ -20,6 +20,7 @@
 
 mod abort_tests;
 mod address_timeout_tests;
+mod answer_in_time_tests;
 mod bench;
 mod bench_driver;
 mod bench_second;

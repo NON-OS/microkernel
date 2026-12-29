@@ -36,6 +36,10 @@ const RING_STOPPED: u8 = 24;
 
 impl Hc {
     pub fn run_commands(&mut self, bar: &FakeBar) {
+        if self.deaf {
+            bar.present32(CRCR, CRR);
+            return;
+        }
         if self.ring == 0 {
             let crcr = wrote64(bar, CRCR);
             (self.ring, self.cycle) = (crcr & !0x3F, crcr & 1 != 0);
@@ -63,6 +67,9 @@ impl Hc {
     }
 
     pub fn abort(&mut self, bar: &FakeBar) {
+        if self.deaf {
+            return;
+        }
         if bar.wrote32(CRCR) & CA == 0 {
             return;
         }

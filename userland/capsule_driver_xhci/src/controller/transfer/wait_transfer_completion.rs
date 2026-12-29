@@ -16,8 +16,6 @@
 
 //! The wait for a transfer to complete, within its bound.
 
-use nonos_libc::Deadline;
-
 use super::transfer_event::{complete, short_on, stopped_early};
 use crate::constants::TRB_TYPE_TRANSFER_EVENT;
 use crate::controller::park::SPIN_BUDGET;
@@ -44,7 +42,7 @@ pub fn wait_transfer_completion(
     earlier: &[u64],
     evt_ring: &mut EventRing,
 ) -> XhciResult<u32> {
-    let deadline = Deadline::after_ms(TRANSFER_TIMEOUT_MS);
+    let deadline = crate::controller::budget::after_ms(TRANSFER_TIMEOUT_MS);
     let (mut spins, mut residual) = (0u32, 0u32);
     loop {
         spins = spins.saturating_add(1);

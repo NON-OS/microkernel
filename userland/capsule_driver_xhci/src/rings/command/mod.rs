@@ -21,5 +21,6 @@ mod crcr_value;
 mod cycle;
 mod enqueue;
 mod state;
+pub use abort::ABORT_TIMEOUT_MS;
 pub use abort_outcome::Abort;
 pub use state::CommandRing;

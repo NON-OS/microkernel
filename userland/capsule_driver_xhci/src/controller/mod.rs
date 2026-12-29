@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod ack_irq;
 pub(crate) mod bringup;
+pub mod budget;
 pub(crate) mod command;
 mod dcbaa_slot;
 pub(crate) mod drain_events;

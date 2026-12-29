@@ -50,6 +50,9 @@ pub struct Hc {
     /// How an HCRST is taken (`hc_reset`).
     pub resets: Resets,
     pub bulk: super::hc_bulk::Bulk,
+    /// Answers nothing: no bulk transfer ends, no command runs, and an abort
+    /// leaves the command ring running.
+    pub deaf: bool,
 }
 
 impl Hc {
@@ -70,6 +73,7 @@ impl Hc {
             fault: false,
             resets: Resets::Ignored,
             bulk: Default::default(),
+            deaf: false,
         }
     }
 }

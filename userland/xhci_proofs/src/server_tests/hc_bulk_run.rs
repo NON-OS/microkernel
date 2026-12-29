@@ -29,6 +29,9 @@ use crate::trb::Trb;
 
 impl Hc {
     pub fn run_bulk(&mut self, slot: u8, dci: u8) {
+        if self.deaf {
+            return;
+        }
         let Some(&(mut ring, mut cycle)) = self.bulk.rings.get(&(slot, dci)) else { return };
         while let Some(host) = dma_host(ring) {
             let trb = trb_at(host);
