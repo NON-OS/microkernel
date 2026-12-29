@@ -36,7 +36,7 @@ const fn case(name: &'static str, step: u8, set: fn(&mut Context)) -> Case {
     Case { name, step, set }
 }
 
-pub const CASES: [Case; 39] = [
+pub const CASES: [Case; 40] = [
     case("01-keyboard", KEYBOARD, |c| c.kbd_sel = 1),
     case("01-keyboard-late", KEYBOARD, |c| c.store_late = true),
     case("01-keyboard-late-keyless", KEYBOARD, |c| {
@@ -109,6 +109,15 @@ pub const CASES: [Case; 39] = [
     case("13-software-again", LOCAL_SOFTWARE, |c| {
         c.asking_again = Some(0);
         c.local_sel = 1;
+    }),
+    case("13-software-keeping", LOCAL_SOFTWARE, |c| {
+        c.asking_again = Some(0);
+        c.local_sel = 1;
+        c.keeping = Some(setup_screen_proofs::keep::sure::Sure::new(
+            b"/nonos/consent/local.token",
+            &[7; 32],
+            0,
+        ));
     }),
     case("14-review", REVIEW, answered),
     case("14-review-install", REVIEW, |c| {

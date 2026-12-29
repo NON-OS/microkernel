@@ -34,6 +34,10 @@ path = "tests/screens/main.rs"
 name = "consent"
 path = "tests/consent.rs"
 
+[[test]]
+name = "keep_late"
+path = "tests/keep_late.rs"
+
 [features]
 direct-route = []
 

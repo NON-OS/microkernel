@@ -25,6 +25,7 @@ mod put;
 mod save;
 mod skip;
 mod store;
+pub mod sure;
 
 pub use choice::{answers_for, confirm_mode, Answers, INSTALL};
 pub use kept::start_kept;

@@ -78,6 +78,8 @@ mod tests_restart;
 #[cfg(test)]
 mod tests_runs;
 #[cfg(test)]
+mod tests_spent;
+#[cfg(test)]
 mod tests_streamed;
 #[cfg(test)]
 mod tests_streamed_hold;

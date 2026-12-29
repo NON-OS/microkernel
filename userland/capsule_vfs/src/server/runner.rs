@@ -55,6 +55,7 @@ pub fn run() -> ! {
         seeder.saw_request();
         let n = n as usize;
         let started = nonos_libc::mk_uptime_ms();
+        crate::blk::spent::begin();
         let op = if n >= 8 { u16::from_le_bytes([buf[6], buf[7]]) } else { 0 };
         let resp = match decode_request(&buf[..n]) {
             Ok(req) => dispatch(&mut store, req, sender_pid),

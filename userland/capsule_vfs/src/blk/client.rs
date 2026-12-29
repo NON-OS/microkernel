@@ -42,7 +42,9 @@ pub fn read_blocks(lba: u64, out: &mut [u8]) -> Result<(), BlkError> {
     if out.is_empty() || !out.len().is_multiple_of(SECTOR_SIZE) || out.len() > MAX_READ_BYTES {
         return Err(BlkError::Inval);
     }
+    let began = nonos_libc::mk_uptime_ms();
     let n = store_read(lba, &mut out[..]);
+    super::spent::read(nonos_libc::mk_uptime_ms().saturating_sub(began).max(0) as u64);
     match n {
         n if n == out.len() as i64 => Ok(()),
         /*

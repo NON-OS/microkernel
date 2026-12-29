@@ -49,8 +49,13 @@ const ASKED: &[u8] = b"You asked in Settings to choose again. May programs you i
 const AGAIN: &[Key] =
     &[("\u{2191}\u{2193}", "Choose"), ("Enter", "Confirm"), ("Esc", "Only NØNOS software")];
 
+/// Shown while the consent given again is being kept (keep/sure.rs).
+pub const KEEPING: &[u8] = b"Keeping your choice on this disk: it can take up to a minute.";
+
 pub fn draw(ctx: &Context) {
-    let (sub, keys): (&[u8], &[Key]) = if ctx.asked_in_settings {
+    let (sub, keys): (&[u8], &[Key]) = if ctx.keeping.is_some() {
+        (KEEPING, &[])
+    } else if ctx.asked_in_settings {
         (ASKED, AGAIN)
     } else if ctx.asking_again.is_some() {
         (ASK_AGAIN, AGAIN)

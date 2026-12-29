@@ -48,8 +48,9 @@ pub(super) fn put_answers(pid: u32, record: &Record) -> Result<(), &'static str>
  * A record loaded from an earlier boot belongs to nobody, and only a file's
  * owner may persist it, so it is unlinked and written afresh first.
  */
-pub(super) fn put(pid: u32, path: &[u8], bytes: &[u8]) -> Result<(), &'static str> {
-    let _ = vfs::unlink(pid, path);
-    vfs::write_file(pid, path, bytes)?;
-    vfs::persist(pid, path)
+pub(super) fn put(_pid: u32, path: &[u8], bytes: &[u8]) -> Result<(), &'static str> {
+    match super::sure::keep_now(path, bytes) {
+        true => Ok(()),
+        false => Err("not kept on the disk"),
+    }
 }

@@ -26,6 +26,7 @@ mod deflate;
 mod filled;
 mod golden;
 mod halve;
+mod keeping;
 mod keyless;
 mod late;
 mod lock_line;
