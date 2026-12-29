@@ -1915,9 +1915,9 @@ APPLE_BOOT_OBJECT_OUT := $(APPLE_STAGE1_OUT)/boot-object
 
 $(APPLE_BOOT_OBJECT_TOOL): $(shell find $(APPLE_BOOT_OBJECT_DIR)/src -name '*.rs' 2>/dev/null) \
 		$(APPLE_BOOT_OBJECT_DIR)/Cargo.toml $(APPLE_BOOT_OBJECT_DIR)/Cargo.lock \
-		$(addprefix nonos-apple-stage1/src/,carry.rs carry_evidence.rs kernel_check.rs admitted.rs) \
+		$(addprefix nonos-apple-stage1/src/,carry.rs carry_evidence.rs kernel_check.rs admitted.rs) $(wildcard nonos-apple-stage1/src/kernel_load*.rs) \
 		$(shell find $(BOOTLOADER_DIR)/src/image_format -name '*.rs' 2>/dev/null) \
-		$(addprefix $(BOOTLOADER_DIR)/src/kernel_verify/,signature_message.rs self_attest_check.rs)
+		$(addprefix $(BOOTLOADER_DIR)/src/,kernel_verify/signature_message.rs kernel_verify/self_attest_check.rs arch/aarch64/cpu/image_header.rs loader/core/exec/image_rules.rs)
 	@cd $(APPLE_BOOT_OBJECT_DIR) && RUSTFLAGS="" RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build --release --locked --target $(HOST_TARGET)
 

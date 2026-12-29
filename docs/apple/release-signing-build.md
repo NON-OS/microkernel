@@ -60,8 +60,8 @@ for it: the raw image padded to its `__image_end` symbol, a header of
 ([`carry.rs:28`](../../nonos-apple-stage1/src/carry.rs#L28 "MAGIC")).
 
 Before it appends the kernel, the tool admits it as the stage does
-([`compose.rs:66`](../../tools/nonos-apple-boot-object/src/compose.rs#L66 "admit")), with the code of the stage itself mounted from
-its source ([`lib.rs:45`](../../tools/nonos-apple-boot-object/src/lib.rs#L45 "kernel_check")):
+([`compose.rs:71`](../../tools/nonos-apple-boot-object/src/compose.rs#L71 "admit")), with the code of the stage itself mounted from
+its source ([`lib.rs:48`](../../tools/nonos-apple-boot-object/src/lib.rs#L48 "kernel_check")):
 
 1. [`kernel_check::signed`](../../nonos-apple-stage1/src/kernel_check.rs#L86 "signed"): the image format, the two signers' ids, and both
    signatures over the kernel BLAKE3 hash and rollback index.

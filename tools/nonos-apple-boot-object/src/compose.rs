@@ -24,6 +24,7 @@
 use crate::admitted::{self, NotAdmitted};
 use crate::carry::{self, CarryError, HEADER_LEN, MAGIC};
 use crate::kernel_check::{self, Anchors, Refused};
+use crate::kernel_load::Unplaceable;
 use crate::public_key::ed25519_id;
 use crate::self_attest_check::attests_under;
 use nonos_mldsa65::PUBLIC_LEN;
@@ -53,6 +54,10 @@ pub enum Refusal {
     Kernel(Refused),
     /// The stage floor or self-attestation check refuses the kernel.
     NotAdmitted(NotAdmitted),
+    /// The stage cannot place the kernel.
+    Unplaceable(Unplaceable),
+    /// The kernel and the stage outgrow the execute window.
+    PastWindow,
 }
 
 /// What the stage would find carried.
@@ -107,6 +112,7 @@ pub fn compose(
     if kernel.is_empty() || kernel.len() as u64 > carry::MAX_IMAGE {
         return Err(Refusal::Carry(CarryError::BadLength));
     }
+    crate::window_fit::runs(kernel, image_end)?;
     admit(kernel, trust)?;
     let mut object = Vec::with_capacity(end + HEADER_LEN as usize + kernel.len());
     object.extend_from_slice(raw);
