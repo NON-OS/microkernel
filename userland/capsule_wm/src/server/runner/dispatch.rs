@@ -16,10 +16,10 @@
 
 use crate::protocol::{
     Request, E_BAD_OP, E_INVAL, OP_BOTTOM_BAND, OP_BOTTOM_BAND_SET, OP_FOCUS_GRANT,
-    OP_FOCUS_GRANT_PASSED, OP_FOCUS_PASS, OP_HEALTHCHECK, OP_LIFECYCLE_SUBSCRIBE, OP_POPUP_OPEN,
-    OP_QUERY_FOCUS, OP_QUERY_TOPMOST, OP_ROUTE_FOCUS, OP_WINDOW_CLOSE, OP_WINDOW_FOCUS,
-    OP_WINDOW_MAXIMIZE, OP_WINDOW_MINIMIZE, OP_WINDOW_MOVE, OP_WINDOW_OPEN, OP_WINDOW_PLACE,
-    OP_WINDOW_RAISE, OP_WINDOW_RESIZE, OP_WINDOW_RESTORE,
+    OP_FOCUS_GRANT_PASSED, OP_FOCUS_HAND, OP_FOCUS_PASS, OP_HEALTHCHECK, OP_LIFECYCLE_SUBSCRIBE,
+    OP_POPUP_OPEN, OP_QUERY_FOCUS, OP_QUERY_TOPMOST, OP_ROUTE_FOCUS, OP_WINDOW_CLOSE,
+    OP_WINDOW_FOCUS, OP_WINDOW_MAXIMIZE, OP_WINDOW_MINIMIZE, OP_WINDOW_MOVE, OP_WINDOW_OPEN,
+    OP_WINDOW_PLACE, OP_WINDOW_RAISE, OP_WINDOW_RESIZE, OP_WINDOW_RESTORE,
 };
 use crate::server::{handlers, respond};
 use crate::state::Context;
@@ -55,6 +55,7 @@ pub(super) fn dispatch(
             handlers::focus_grant::handle(ctx, sender_pid, &req, body, tx, true)
         }
         OP_FOCUS_PASS if body.is_empty() => handlers::focus_pass::handle(ctx, sender_pid, &req, tx),
+        OP_FOCUS_HAND => handlers::focus_hand::handle(ctx, sender_pid, &req, body, tx),
         OP_BOTTOM_BAND if body.is_empty() => {
             handlers::bottom_band::query(ctx, sender_pid, &req, tx)
         }

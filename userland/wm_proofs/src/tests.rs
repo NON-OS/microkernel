@@ -28,6 +28,8 @@ mod focus_grant_slow_tests;
 mod focus_grant_take_tests;
 #[path = "focus_grant_tests.rs"]
 mod focus_grant_tests;
+#[path = "focus_hand_tests.rs"]
+mod focus_hand_tests;
 #[path = "focus_notice_tests.rs"]
 mod focus_notice_tests;
 #[path = "focus_pass_tests.rs"]

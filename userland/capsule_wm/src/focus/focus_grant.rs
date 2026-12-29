@@ -75,6 +75,24 @@ impl Grants {
         passed
     }
 
+    /// The focus holder, thread group `by`, hands the keys to the running
+    /// process `target` (OP_FOCUS_HAND): held, as a grant is, only when `by`
+    /// holds focus (`holder`) and `target` is another process.
+    pub fn hand(
+        &mut self,
+        target: Target,
+        now_ms: u64,
+        by: Option<u32>,
+        holder: Option<u32>,
+    ) -> bool {
+        let Target::Running { group, .. } = target else { return false };
+        let ok = by.is_some() && by == holder && Some(group) != by;
+        if ok {
+            self.offer(target, now_ms);
+        }
+        ok
+    }
+
     /// Hold `target`, issued at `now_ms`, in place of any grant before it.
     pub fn offer(&mut self, target: Target, now_ms: u64) {
         self.held = Some((target, now_ms));
