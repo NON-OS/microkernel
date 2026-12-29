@@ -123,8 +123,8 @@
  {
   "name": "kernel-without-probe",
   "file": "mk/40-boot-verify.mk",
-  "old": "microkernel-desktop-gui$(_boot_comma)nonos-smp$(_boot_comma)nonos-matrix-usb-probe)",
-  "new": "microkernel-desktop-gui$(_boot_comma)nonos-smp)",
+  "old": "nonos-smp$(_boot_comma)capsule-serial-debug$(_boot_comma)nonos-matrix-usb-probe)",
+  "new": "nonos-smp$(_boot_comma)capsule-serial-debug)",
   "cmd": [
    "sh",
    "-c",

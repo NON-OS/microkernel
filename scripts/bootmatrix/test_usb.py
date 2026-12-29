@@ -82,6 +82,7 @@ class Usb(unittest.TestCase):
         mk = (ROOT / "mk/40-boot-verify.mk").read_text()
         rule = mk[mk.index("nonos-mk-boot-matrix-kernel-usb:"):mk.index("nonos-mk-boot-matrix-esp-usb:")]
         self.assertTrue(re.search(r"\$\(_boot_comma\)nonos-matrix-usb-probe\)", rule), rule)
+        self.assertIn("$(_boot_comma)capsule-serial-debug$(_boot_comma)", rule, "the drivers of the stick say nothing")
         self.assertIn("\t$(call nonos_matrix_esp,usb,nonos-mk-boot-matrix-kernel-usb)", mk)
 
 
