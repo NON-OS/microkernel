@@ -29,6 +29,7 @@ mod held;
 mod ino;
 mod install;
 mod journal;
+mod kept;
 mod link_moves;
 mod links;
 mod liveness;

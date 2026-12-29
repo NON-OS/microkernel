@@ -66,6 +66,10 @@ pub const OP_READLINK: u16 = 32;
 /// u32 pid. A client whose open got no answer in time sends it, as the
 /// handle that open made never reached it.
 pub const OP_CLOSE_LAST: u16 = 33;
+/// Which children of a folder the disk keeps: u32 pid, u8 len, the folder.
+/// The reply is, per child kept, u8 how (1 as in memory, 2 with other
+/// bytes), u8 len and its name below the folder.
+pub const OP_STORE_KEPT: u16 = 34;
 /// A header flag: act on a link at the last component, not through it.
 pub const REQ_NOFOLLOW: u16 = 1 << 0;
 

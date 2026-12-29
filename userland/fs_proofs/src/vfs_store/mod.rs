@@ -48,6 +48,8 @@ mod ino;
 mod install;
 #[path = "../../../capsule_vfs/src/store/fdtable/journal.rs"]
 mod journal;
+#[path = "../../../capsule_vfs/src/store/fdtable/kept.rs"]
+mod kept;
 #[path = "../../../capsule_vfs/src/store/fdtable/link_moves.rs"]
 mod link_moves;
 #[path = "../../../capsule_vfs/src/store/fdtable/links.rs"]
