@@ -21,7 +21,7 @@
 
 use crate::fixture::ready;
 use crate::key_tests::type_text;
-use crate::model::connect::simplex_link;
+use crate::model::connect::{joined, simplex_link};
 use crate::model::focus::{Focus, Key};
 use crate::model::says::{CONNECTING, NOT_A_LINK};
 use crate::proto::cmd::Cmd;
@@ -73,4 +73,70 @@ fn typing_in_the_field_goes_to_the_link_not_the_message() {
     assert_eq!((m.link.as_str(), m.compose.as_str()), ("simplex:/x", ""));
     assert!(m.on_key(Key::Backspace));
     assert_eq!(m.link, "simplex:/");
+}
+
+/// A one-time link in its full form, its keys made up: a queue on
+/// a server, its keys, the versions it speaks.
+const FULL: &str = "simplex:/invitation#/?v=2-7&smp=smp%3A%2F%2Fu2dS9sG8nMNURyZwqASV4yROM28Er0luVTx5X1CsMrU%3D%40smp4.simplex.im%2FKxJp2Tq9#%2F%3Fv%3D1-4%26dh%3DMCowBQYDK2VuAyEA&e2e=v%3D2-3%26x3dh%3DMEIwBQYDK2VvAzkA%2CMEIwBQYDK2VvAzkA";
+
+/// The link a person pastes, in each shape SimpleX gives it on a phone,
+/// each handed to the core as the link it is.
+#[test]
+fn a_link_from_a_phone_in_each_shape_is_handed_to_the_core_whole() {
+    let web = FULL.replacen("simplex:/", "https://simplex.chat/", 1);
+    let (half, rest) = FULL.split_at(60);
+    let cases: [(String, &str); 9] = [
+        (FULL.into(), FULL),
+        (web.clone(), &web),
+        (LINK.into(), LINK),
+        ("simplex:/i#qwerty?h=smp4.simplex.im".into(), "simplex:/i#qwerty?h=smp4.simplex.im"),
+        (format!("{LINK}   "), LINK),
+        (format!("Https{}", &LINK[5..]), LINK),
+        (format!("SIMPLEX{}", &FULL[7..]), FULL),
+        (joined(&format!("{half}\n{rest}")), FULL),
+        (joined(&format!("  {half} \r\n  {rest}  \r\n")), FULL),
+    ];
+    for (pasted, core) in &cases {
+        let mut m = ready();
+        m.outbox.clear();
+        m.on_key(Key::Connect);
+        assert!(m.takes_lines(), "the link field takes every line of a paste");
+        m.insert(pasted);
+        assert!(m.on_key(Key::Enter));
+        assert_eq!(m.outbox, [Cmd::Connect((*core).into())], "{pasted:?}");
+    }
+    let mut m = ready();
+    assert!(!m.takes_lines(), "the message line takes the first line of a paste");
+    m.on_key(Key::Connect);
+    m.on_key(Key::Esc);
+    assert!(!m.takes_lines());
+}
+
+/// A space inside one line is no part of a link, and a scheme of the two
+/// in other letters is still no scheme of them.
+#[test]
+fn a_space_inside_a_line_or_another_scheme_is_still_refused() {
+    for bad in
+        ["https://x/i#a b", "simplex: /x", "httpss://x", "Simplex:x", "\u{200B}https://x/i#a"]
+    {
+        assert_eq!(simplex_link(bad), None, "{bad:?}");
+    }
+    assert_eq!(joined("a\n\nb"), "ab");
+    assert_eq!(joined(""), "");
+}
+
+/// A link the core could not read is said as that, with what to do: not
+/// as a refusal to try again, which would fail the same way.
+#[test]
+fn a_link_the_core_cannot_read_says_to_ask_for_it_again() {
+    use crate::fixture::event;
+    use crate::model::says::BAD_LINK;
+    let mut m = ready();
+    m.on_key(Key::Connect);
+    m.insert(LINK);
+    m.on_key(Key::Enter);
+    // The pinned core's answer to a link it cannot read, as it gave it on the host.
+    m.apply(event(r#"{"type":"chatCmdError","chatError":{"type":"error","errorType":{"type":"invalidConnReq"}}}"#));
+    assert_eq!(m.notice, BAD_LINK);
+    assert!(BAD_LINK.contains("ask them to send it again") && BAD_LINK.contains("Ctrl+L"));
 }

@@ -35,10 +35,35 @@ pub fn word(name: &str) -> Option<String> {
     (fits && !name.chars().any(char::is_control)).then(|| [PREFIX, name].concat())
 }
 
+/// The most characters of a name the pinned core takes on its first start.
+pub const CORE_CHARS: usize = 50;
+
+/// Characters the pinned core refuses anywhere in a display name.
+const REFUSED: [char; 8] = ['#', '@', ',', '"', '\'', '/', '.', '`'];
+
+/// Whether the pinned core takes `name`, its ends trimmed, as a display name
+/// on its first start, as it answered on the host for each kind of name: a
+/// name it refuses ends its first start before it listens (start.rs), so
+/// the window asks again with the rule (says.rs NAME_RULE) instead.
+pub fn core_takes(name: &str) -> bool {
+    let name = name.trim();
+    let odd = |c: char| {
+        REFUSED.contains(&c)
+            || (c.is_whitespace() && c != ' ')
+            || matches!(c, '\u{200B}'..='\u{200F}' | '\u{2060}' | '\u{FEFF}')
+    };
+    name.chars().count() <= CORE_CHARS
+        && !name.starts_with(['_', '-'])
+        && !name.contains("  ")
+        && !name.chars().any(odd)
+}
+
 impl Start {
-    /// The person gave `name`; false, and nothing done, when it cannot be one.
+    /// The person gave `name`; false, and nothing done, when it cannot be one
+    /// or the core would not take it (core_takes).
     pub fn named(&mut self, name: &str) -> bool {
-        let Some(w) = word(name).filter(|_| self.phase == Phase::Ask) else { return false };
+        let asked = self.phase == Phase::Ask && core_takes(name);
+        let Some(w) = word(name).filter(|_| asked) else { return false };
         self.phase = Phase::Launch(Some(w));
         self.starts = 0;
         true

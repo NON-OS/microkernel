@@ -119,6 +119,9 @@ impl Model {
             Resp::Error(e) if e.ends_with("userContactLinkNotFound") => {
                 self.notice = String::from(NO_ADDRESS);
             }
+            Resp::Error(e) if e.ends_with("invalidConnReq") => {
+                self.notice = String::from(super::says::BAD_LINK);
+            }
             Resp::Error(e) if no_room(&e) => self.notice = String::from(NO_ROOM),
             Resp::Error(e) => self.notice = refused(&e),
             Resp::Ok | Resp::Other(_) => return false,

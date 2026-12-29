@@ -22,9 +22,9 @@
 use nonos_app_skeleton::input::text::{is_paste, typed_char};
 use nonos_app_skeleton::scroll::{MAX_NOTCHES, WHEEL_LINES};
 use nonos_app_skeleton::{
-    clipboard_copy, clipboard_paste_line, EventOutcome, InputEvent, InputKind, KEY_BACKSPACE,
-    KEY_DELETE, KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_TAB, KEY_UP,
-    MOD_CTRL,
+    clipboard_copy, clipboard_paste, clipboard_paste_line, EventOutcome, InputEvent, InputKind,
+    KEY_BACKSPACE, KEY_DELETE, KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_PAGE_DOWN, KEY_PAGE_UP, KEY_TAB,
+    KEY_UP, MOD_CTRL,
 };
 
 use super::app::SimplexUi;
@@ -61,6 +61,15 @@ fn key_of(event: &InputEvent) -> Option<Key> {
 
 fn paste(app: &mut SimplexUi) -> bool {
     let mut buf = [0u8; PASTE_MAX];
+    if app.model.takes_lines() {
+        let Ok(n) = clipboard_paste(&mut buf) else { return false };
+        let text = match core::str::from_utf8(&buf[..n]) {
+            Ok(text) => text,
+            Err(e) => core::str::from_utf8(&buf[..e.valid_up_to()]).unwrap_or_default(),
+        };
+        app.model.insert(&crate::model::connect::joined(text));
+        return true;
+    }
     let Ok(Some(line)) = clipboard_paste_line(&mut buf) else { return false };
     app.model.insert(line.text);
     true
