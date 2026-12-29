@@ -25,6 +25,8 @@ use super::state::{Mode, State};
 
 const HINT: &str = "n new    m dir    r rename    d del    c/x/p copy    / find    ? help";
 /// What the hint strip says while a large copy runs.
+/// The hint where the whole one has no room after the status.
+const SHORT_HINT: &str = "? help";
 const COPY_HINT: &str = "Esc cancels the copy";
 const GAP: u32 = 10;
 /// The widest a prompt field grows, in logical pixels.
@@ -76,10 +78,14 @@ pub fn paint_footer(state: &State, fb: &mut PaintBuffer) {
             field.draw(fb, Rect { x, y: fy, w: end.saturating_sub(x).min(px(FIELD_W)), h });
         }
         _ => {
-            let hint = if progress.is_some() { COPY_HINT } else { HINT };
-            let hw = text::width(hint, foot_px);
-            if w > x0 + m.pad_x * 2 + hw {
-                let hx = w.saturating_sub(m.pad_x + hw) as i32;
+            // The hint stands after the status, never over it: the whole one
+            // where it has room, else the short one, else none.
+            let after = left + text::width(status, foot_px) + gap;
+            let room = w.saturating_sub(m.pad_x).saturating_sub(after);
+            let long = if progress.is_some() { COPY_HINT } else { HINT };
+            let hint = [long, SHORT_HINT].into_iter().find(|h| text::width(h, foot_px) <= room);
+            if let Some(hint) = hint {
+                let hx = w.saturating_sub(m.pad_x + text::width(hint, foot_px)) as i32;
                 let _ = fb.text_ttf(hx, ty, hint, r.quiet.argb(), foot_px);
             }
         }
