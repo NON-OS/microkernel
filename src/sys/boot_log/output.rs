@@ -18,7 +18,7 @@
 //! `[tag] msg` to serial as one line and draw it on screen in the tag
 //! color when enabled.
 
-use super::render::write_line;
+use super::render::{write_line, FATAL};
 use crate::sys::serial::Line;
 use core::sync::atomic::{AtomicU32, Ordering};
 
@@ -105,10 +105,10 @@ pub fn fatal_line(bytes: &[u8]) {
     if !crate::arch::aarch64::boot_cell::translated() {
         return;
     }
-    if !super::on_screen() {
+    if !super::owner::draws_fatal() {
         return;
     }
     let text = bytes.strip_prefix(b"[FATAL] ").unwrap_or(bytes);
     let text = core::str::from_utf8(text).unwrap_or("a fatal line that is not text");
-    write_line("FATAL", text.trim_end(), TAG_ERR);
+    write_line(FATAL, text.trim_end(), TAG_ERR);
 }

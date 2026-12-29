@@ -96,9 +96,10 @@ pub(super) fn blit(
     struct Bounce([u8; 4096]);
     let mut bounce = Bounce([0u8; 4096]);
     // The screen is userspace's now: the panel console of a NONOS loader would
-    // go on drawing each serial line over the desktop.
+    // go on drawing each serial line over the desktop, as would the boot log.
     #[cfg(target_arch = "aarch64")]
     crate::arch::aarch64::boot::panel_rows::release();
+    crate::sys::boot_log::yield_screen();
     let dst = (fb.base_va.as_u64() + fb.offset as u64) as *mut u8;
     let row_bytes = rect_w * bytes_per_pixel;
     let src_stride = fb_w * bytes_per_pixel;

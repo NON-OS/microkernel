@@ -29,7 +29,7 @@ The tail exists only in kernels built with `nonos-log-tail` or `capsule-serial-d
 
 ### The panel
 
-The kernel on-screen boot log is off. `init_after_fb` prints `[fbconsole] on-screen log disabled; serial only` unless the kernel was built with `NONOS_FBCONSOLE=1` ([`src/sys/boot_log/init.rs:33-50`](../../src/sys/boot_log/init.rs#L33-L50 "init_after_fb")). The panel is still used when the [boot stops](../overview/glossary-amnesic-boot.md#boot-stop) or the kernel panics; see [panic and boot stop](panic-and-boot-stop.md).
+The kernel on-screen boot log is off. `init_after_fb` prints `[fbconsole] on-screen log disabled; serial only` unless the kernel was built with `NONOS_FBCONSOLE=1` ([`src/sys/boot_log/init.rs:33-50`](../../src/sys/boot_log/init.rs#L33-L50 "init_after_fb")). In such a build the log leaves the panel at the first frame of userspace; from then on only a `[FATAL]` line is drawn ([`src/sys/boot_log/owner.rs`](../../src/sys/boot_log/owner.rs)). The panel is still used when the [boot stops](../overview/glossary-amnesic-boot.md#boot-stop) or the kernel panics; see [panic and boot stop](panic-and-boot-stop.md).
 
 ### Capsule lines
 

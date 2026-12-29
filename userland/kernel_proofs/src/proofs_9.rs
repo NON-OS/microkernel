@@ -127,6 +127,11 @@ pub mod glob_parity;
 #[path = "munmap_books/mod.rs"]
 pub mod munmap_books;
 
+/// The panel is handed from the boot log to the desktop at its first frame.
+#[cfg(test)]
+#[path = "boot_log_owner/mod.rs"]
+mod boot_log_owner;
+
 /// The boot hold runs only with the log on screen (NKA-2026-164).
 #[path = "boot_hold/mod.rs"]
 pub mod boot_hold;
