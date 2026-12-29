@@ -42,7 +42,7 @@ const STATES: [(&str, u8); 7] = [
     ("processes_07_keys", b'?'),
 ];
 
-fn key(code: u8) -> InputEvent {
+pub fn key(code: u8) -> InputEvent {
     let (flags, x, y, delta_x, delta_y, timestamp_ns) = (0, 0, 0, 0, 0, 0);
     let (kind, code) = (InputKind::KeyDown, u32::from(code));
     InputEvent { kind, flags, code, x, y, delta_x, delta_y, timestamp_ns }
@@ -74,4 +74,5 @@ fn the_process_manager_matches_its_goldens_on_each_canvas() {
             check(name, &shot(canvas, press));
         }
     }
+    crate::half::check_halves();
 }

@@ -22,6 +22,7 @@
 mod deflate;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
 mod golden;
+mod half;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
