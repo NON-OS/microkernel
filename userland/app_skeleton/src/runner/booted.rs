@@ -50,4 +50,7 @@ pub(super) struct BootedApp<A: App> {
     pub painted: (u32, u32, FrameState, bool),
     /// The canvas the window last saw (display_follow.rs).
     pub seen: super::canvas_rule::Seen,
+    /// When a present with no answer has held its buffer since (unstick.rs).
+    #[cfg(feature = "runtime")]
+    pub unstick: super::unstick_rule::Unstick,
 }

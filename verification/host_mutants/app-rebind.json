@@ -1,0 +1,50 @@
+[
+ {
+  "name": "rebind-never-held",
+  "file": "userland/nonos_surface/src/swapchain_turns.rs",
+  "old": "        self.slots[..self.count].iter().any(|s| matches!(s, Slot::Held { .. }))",
+  "new": "        false",
+  "crate": "userland/compositor_proofs",
+  "test": "late_tests"
+ },
+ {
+  "name": "rebind-at-once",
+  "file": "userland/app_skeleton/src/runner/unstick_rule.rs",
+  "old": "        if now.saturating_sub(since) < HELD_MS {\n            return false;\n        }",
+  "new": "        let _ = since;",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "rebind-every-pass",
+  "file": "userland/app_skeleton/src/runner/unstick_rule.rs",
+  "old": "        if self.last.is_some_and(|last| now.saturating_sub(last) < EVERY_MS) {\n            return false;\n        }",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "rebind-release-forgotten",
+  "file": "userland/app_skeleton/src/runner/unstick_rule.rs",
+  "old": "            self.since = None;\n",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "rebind-not-asked",
+  "file": "userland/app_skeleton/src/runner/frame_loop.rs",
+  "old": "        super::unstick::unstick(booted, peers, request_id);\n",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "rebind-old-chain-kept",
+  "file": "userland/app_skeleton/src/runner/unstick.rs",
+  "old": "booted.unstick.due(booted.binding.swap.held(), mk_uptime_ms())",
+  "new": "booted.unstick.due(false, mk_uptime_ms())",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ }
+]

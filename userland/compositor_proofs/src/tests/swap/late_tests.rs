@@ -21,7 +21,10 @@
 //! and presenting again. Whatever the order, the client never draws in a
 //! buffer the compositor shows, may yet show, or has yet to release; and
 //! once the compositor took the present and released what it replaced, both
-//! agree on the buffer shown and none stays held.
+//! agree on the buffer shown and none stays held. A window whose present
+//! the compositor dropped asks for a new binding (app_skeleton
+//! runner/unstick.rs): from any order, a compositor that answers from then
+//! on has the window painting again.
 
 use crate::swapchain::swapchain::{Chain, Slot};
 use crate::swapchain::swapchain_damage::Damage;
@@ -43,10 +46,20 @@ enum Step {
     /// the compositor reaches that one first, taking it (`true`) or dropping
     /// it, after the client read the counts it presents against.
     Paint(bool),
+    /// The client, a buffer held with no release for long, takes a new
+    /// binding: fresh buffers, the first shown, the old ones given up whole.
+    Rebind,
 }
 
-const STEPS: [Step; 6] =
-    [Step::Take, Step::Lose, Step::Release, Step::Poll, Step::Paint(true), Step::Paint(false)];
+const STEPS: [Step; 7] = [
+    Step::Take,
+    Step::Lose,
+    Step::Release,
+    Step::Poll,
+    Step::Paint(true),
+    Step::Paint(false),
+    Step::Rebind,
+];
 
 struct World {
     client: Chain,
@@ -118,6 +131,15 @@ impl World {
                 self.take(k);
                 self.client.present(k, ALL, |j| fences[j]).expect("drawing");
             }
+            Step::Rebind => {
+                if !self.client.held() {
+                    return false;
+                }
+                self.client = Chain::new(self.count).expect("chain");
+                self.client.adopt(0).expect("first");
+                (self.shows, self.fences, self.pending, self.lost) = (0, [0; 3], None, false);
+                self.letting_go.clear();
+            }
         }
         true
     }
@@ -147,6 +169,7 @@ fn walk(count: usize, path: &mut Vec<Step>, depth: usize) -> usize {
         path.push(s);
         w.safe(path);
         settled(count, path);
+        assert!(paints_again(count, path), "the window never paints again: {path:?}");
         seen += 1;
         if depth > 0 {
             seen += walk(count, path, depth - 1);
@@ -154,6 +177,29 @@ fn walk(count: usize, path: &mut Vec<Step>, depth: usize) -> usize {
         path.pop();
     }
     seen
+}
+
+/// The world after `path`, the compositor answering from then on: it takes
+/// or drops what is pending, releases all it let go, the client reads the
+/// counts and paints; a client with none to paint in, a buffer still held,
+/// takes a new binding and paints in that.
+fn paints_again(count: usize, path: &[Step]) -> bool {
+    let mut w = World::new(count);
+    for &p in path {
+        w.step(p);
+    }
+    for _ in 0..2 {
+        w.step(Step::Take);
+        while w.step(Step::Release) {}
+        w.step(Step::Poll);
+        if w.step(Step::Paint(true)) {
+            return true;
+        }
+        if !w.step(Step::Rebind) {
+            return false;
+        }
+    }
+    false
 }
 
 /// The world after `path`, once nothing is pending and every let-go buffer
@@ -193,6 +239,17 @@ fn a_late_take_hands_the_held_buffer_the_screen_and_frees_the_one_it_replaced() 
     assert_eq!(w.client.shown(), Some(1), "the late present is shown");
     assert_eq!(w.client.slot(0), Some(Slot::Free), "the one it replaced was let go");
     assert!(w.step(Step::Paint(true)), "and is drawn in again");
+}
+
+#[test]
+fn a_window_whose_present_was_dropped_paints_in_a_new_binding() {
+    let mut w = World::new(2);
+    assert!(w.step(Step::Lose) && !w.step(Step::Release) && w.step(Step::Poll));
+    assert!(!w.step(Step::Paint(true)), "two buffers, one shown, one held: none to paint in");
+    assert!(w.step(Step::Rebind), "held with no release: a new binding");
+    assert!(!w.client.held());
+    assert!(w.step(Step::Paint(true)), "and the window paints");
+    assert!(!w.step(Step::Rebind), "nothing held: no binding asked");
 }
 
 #[test]

@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The calls of an app to the desktop services (app_skeleton wire/), held
-//! to a bound, and the ones made once more when no answer came.
+//! to a bound, and the ones made once more when no answer came; and the new
+//! binding a window asks for when a present held its buffer for long.
 
 #[path = "../../../app_skeleton/src/wire/constants.rs"]
 mod constants;
@@ -23,4 +24,8 @@ mod constants;
 #[path = "../../../app_skeleton/src/wire/answer.rs"]
 mod answer;
 
+#[path = "../../../app_skeleton/src/runner/unstick_rule.rs"]
+mod unstick_rule;
+
 mod tests;
+mod unstick_tests;

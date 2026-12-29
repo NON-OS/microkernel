@@ -59,6 +59,8 @@ pub(super) fn frame_loop<A: App>(
         }
         // A display pulled out or plugged in: the window kept on screen.
         super::display_follow::follow_display(booted, peers, request_id);
+        // A present the compositor never took: fresh buffers, in time.
+        super::unstick::unstick(booted, peers, request_id);
         let now = mk_uptime_ms();
         let retrying = !booted.primed || !booted.input_ready;
         let ms = pace::wait_ms(
