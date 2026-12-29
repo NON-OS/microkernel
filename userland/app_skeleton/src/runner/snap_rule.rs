@@ -23,6 +23,10 @@
 //! had, then out of a half to the rect it had before the first half. A
 //! window moved or resized by hand since it took a half has nothing to go
 //! back to, so the key leaves it where the person put it.
+//!
+//! A title bar dragged to the left or right edge of the display and let go
+//! there takes that half, and to the top, under the menubar, full screen
+//! (`edge`, drag/press.rs).
 
 pub use super::work_rect::Rect;
 
@@ -56,6 +60,27 @@ impl Side {
             Side::Full => 3,
             Side::Back => 4,
         }
+    }
+}
+
+/// How near the edge of the display, in pixels, a pointer let go of a title
+/// bar puts the window on that side: the pointer stops at the edge, so the
+/// band is the edge row and the one beside it.
+pub const EDGE_PX: i64 = 2;
+
+/// The side a title bar let go at `pointer` on a `display` puts the window
+/// on: the left or right edge a half, the menubar band of height `top` full
+/// screen; None anywhere else.
+pub fn edge(pointer: (i64, i64), display: (u32, u32), top: u32) -> Option<Side> {
+    let (x, y) = pointer;
+    if y < i64::from(top) {
+        Some(Side::Full)
+    } else if x < EDGE_PX {
+        Some(Side::Left)
+    } else if x >= i64::from(display.0) - EDGE_PX {
+        Some(Side::Right)
+    } else {
+        None
     }
 }
 

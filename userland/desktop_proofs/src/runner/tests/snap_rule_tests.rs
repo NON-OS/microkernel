@@ -20,7 +20,7 @@
 //! window had before it. A window moved by hand since has nothing to go
 //! back to.
 
-use super::super::snap_rule::{half, Side, Snap, SnapState};
+use super::super::snap_rule::{edge, half, Side, Snap, SnapState, EDGE_PX};
 
 const WORK: (u32, u32, u32, u32) = (0, 28, 1920, 1052);
 const OWN: (u32, u32, u32, u32) = (200, 140, 900, 600);
@@ -107,4 +107,18 @@ fn the_side_word_reads_back_and_nothing_else_reads() {
     }
     assert_eq!(Side::of(0), None);
     assert_eq!(Side::of(5), None);
+}
+
+#[test]
+fn a_pointer_at_an_edge_names_that_side_and_none_inside() {
+    let (d, top) = ((1920, 1080), 28);
+    assert_eq!(edge((0, 500), d, top), Some(Side::Left));
+    assert_eq!(edge((EDGE_PX - 1, 500), d, top), Some(Side::Left));
+    assert_eq!(edge((EDGE_PX, 500), d, top), None);
+    assert_eq!(edge((1919, 500), d, top), Some(Side::Right));
+    assert_eq!(edge((1920 - EDGE_PX - 1, 500), d, top), None);
+    assert_eq!(edge((960, 27), d, top), Some(Side::Full));
+    assert_eq!(edge((0, 0), d, top), Some(Side::Full), "the corner is the top");
+    assert_eq!(edge((960, 28), d, top), None);
+    assert_eq!(edge((960, 1079), d, top), None, "the foot is no side");
 }

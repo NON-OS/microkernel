@@ -21,6 +21,7 @@ mod burst;
 mod cursor;
 mod display;
 mod double;
+mod edge;
 mod held;
 mod owner;
 mod rig;

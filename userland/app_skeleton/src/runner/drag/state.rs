@@ -31,6 +31,9 @@ pub(in crate::runner) struct DragState {
     pub(in crate::runner) press_y: i32,
     pub(in crate::runner) base_x: u32,
     pub(in crate::runner) base_y: u32,
+    /// The origin of the window at the press: the router gives the pointer
+    /// in that frame for the whole drag (snap_rule.rs edge reads it so).
+    pub(in crate::runner) origin: (u32, u32),
     /// The edges a resize holds, the rect it started from, and where it is.
     pub(in crate::runner) resizing: Option<(Edges, Placed, Placed)>,
     /// The pointer shape the frame under it wants, and the one last asked
@@ -57,6 +60,7 @@ impl DragState {
             press_y: 0,
             base_x: 0,
             base_y: 0,
+            origin: (0, 0),
             resizing: None,
             cursor: (0, NOT_TOLD),
             display: None,
@@ -105,4 +109,7 @@ pub(in crate::runner) enum PointerAction {
     /// A drag of the title bar of a maximized window went far enough to take it
     /// out of full screen, held there (unmaximize.rs).
     Unmaximize(super::Grip),
+    /// A title bar dragged to an edge of the display and let go there: the
+    /// window takes that half, or full screen (snap_rule.rs edge).
+    Snap(super::super::snap_rule::Side),
 }

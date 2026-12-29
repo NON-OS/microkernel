@@ -51,6 +51,7 @@ pub(in crate::runner) fn press(
         state.active = true;
         state.resizing = None;
         (state.base_x, state.base_y) = (win_x, win_y);
+        state.origin = (win_x, win_y);
     } else {
         state.title_press = None;
     }
@@ -58,10 +59,22 @@ pub(in crate::runner) fn press(
 }
 
 /// The resize a drag ended on: held, and nothing applied, when it moved
-/// nothing.
-pub(in crate::runner) fn release(state: &mut DragState) -> PointerAction {
+/// nothing. A title bar that moved and is let go at an edge of the display
+/// puts the window on that side.
+pub(in crate::runner) fn release(state: &mut DragState, event: &InputEvent) -> PointerAction {
+    let (moving, display) = (state.active, state.display);
     state.active = false;
     state.display = None;
+    if let (true, Some(display)) = (moving, display) {
+        let travel = (event.x as i64 - state.press_x as i64, event.y as i64 - state.press_y as i64);
+        let (ox, oy) = state.origin;
+        let pointer = (i64::from(ox) + event.x as i64, i64::from(oy) + event.y as i64);
+        let top = super::super::chrome::menubar_h();
+        let side = super::super::snap_rule::edge(pointer, display, top);
+        if let (true, Some(side)) = (super::double::moved_off(travel), side) {
+            return PointerAction::Snap(side);
+        }
+    }
     let Some((edges, base, now)) = state.resizing.take() else {
         return PointerAction::None;
     };

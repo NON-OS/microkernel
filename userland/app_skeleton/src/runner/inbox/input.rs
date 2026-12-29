@@ -59,6 +59,7 @@ pub(super) fn input<A: App>(
         PointerAction::HoverChanged => out.hover = true,
         PointerAction::ToggleMaximize => return stop(&mut out.maximize),
         PointerAction::Unmaximize(g) => out.unmaximize = Some(g),
+        PointerAction::Snap(side) => out.snap = Some(side),
         PointerAction::Held => {}
         PointerAction::None => {
             let event = decorations::to_content(f.width, f.height, f.maximized, event);
