@@ -69,3 +69,16 @@ class KeptInstall(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KeptStarts(unittest.TestCase):
+    def test_the_tools_list_is_waited_for_after_toolchains_is_read(self):
+        # The kernel reads the tools list the first time /toolchains is
+        # read (src/fs/toolchains/list.rs, by vfs), not at boot: a start that
+        # waits for its line before anything reads /toolchains waits for good.
+        for name in ("first.steps", "second.steps"):
+            s = steps(ROOT / "tools/nonos_test_image/kept" / name)
+            told = s.index("logged:[TOOLS] tools list at LBA:60")
+            read = next(i for i, x in enumerate(s) if x.startswith("type:") and "/toolchains" in x)
+            self.assertLess(read, told, name)
+            self.assertIn("until:[KEPT-TOOLS]:120", s[read:told], name)

@@ -4,7 +4,8 @@
 # ([SHELL] lock passphrase: asked): a throwaway word, typed twice, which the
 # keyring keeps on this disk ([SHELL] lock passphrase: kept on disk) for the
 # second start to ask for. The NONOS-TOOLS partition the installer copied
-# is told once at boot ([TOOLS] tools list), read from the whole log.
+# is listed the first time /toolchains is read, here by cpython in the
+# Terminal ([KEPT-TOOLS]), and told then, once ([TOOLS] tools list).
 # Settings turns auto-lock off (six Lefts take the default 5 minutes to
 # never); then the Terminal keeps a file, which an amnesic boot would refuse
 # ([VFS] refused persist).
@@ -24,6 +25,9 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
+type:cpython -c "import os; t = '/toolchains'; print('[KEPT-TOOLS]', len(os.listdir(t)) if os.path.isdir(t) else 'absent')"
+key:ret
+until:[KEPT-TOOLS]:120
 logged:[TOOLS] tools list at LBA:60
 type:run settings
 key:ret
