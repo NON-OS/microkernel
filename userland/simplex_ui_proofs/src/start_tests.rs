@@ -18,7 +18,8 @@
 //! listened in LOOK_MS and its run had ended, a busy launch asked again, and
 //! the endpoint used whenever it answers.
 
-use crate::model::start::{Phase, Start, EBUSY, EVERY_MS, LOOK_MS};
+use crate::model::start::{look_gap, Phase, Start, EBUSY, EVERY_MS, LOOK_MS};
+use crate::model::start_phase::LOOK_MAX_MS;
 
 /// Ticks from `from` until a launch is asked for, answering each with `rc`.
 pub fn launch_at(s: &mut Start, from: i64, rc: i64) -> (Option<String>, i64) {
@@ -51,7 +52,7 @@ fn a_core_that_never_listens_has_its_name_asked_after_look_ms() {
     assert!(s.tick(at + LOOK_MS - EVERY_MS).look);
     assert!(matches!(s.phase, Phase::Look { .. }));
     let step = s.tick(at + LOOK_MS);
-    assert!(step.look, "it still looks while it asks");
+    assert!(!step.look, "the next look waits look_gap after the last");
     assert_eq!(step.launch, Some(None), "the look ran out: is the run still going?");
     s.launched(0, at + LOOK_MS);
     assert_eq!(s.phase, Phase::Ask, "it had ended: a core with no profile");
@@ -66,7 +67,8 @@ fn a_busy_launch_is_asked_again_and_looked_for_meanwhile() {
     let (_, at) = launch_at(&mut s, 0, EBUSY);
     assert_eq!(s.phase, Phase::Launch(None));
     let step = s.tick(at + EVERY_MS);
-    assert!(step.launch.is_some() && step.look);
+    assert!(step.launch.is_some(), "asked again");
+    assert!(s.tick(at + look_gap(1)).look, "and looked for meanwhile");
     s.found();
     assert_eq!(s.phase, Phase::Up, "an endpoint that answers while busy is used");
 }
@@ -115,4 +117,29 @@ fn answered_0_while_it_installs_the_window_gave_up() {
     // What the window did when the kernel answered 0 for an install only
     // queued: it looked for a core that was not there, then stopped.
     assert!(matches!(first_start(90_000, 2_000, false), Phase::Stopped(_)));
+}
+
+#[test]
+fn the_endpoint_is_looked_for_less_often_the_longer_it_stays_away() {
+    let mut s = Start::new();
+    let (_, at) = launch_at(&mut s, 0, EBUSY);
+    // Init installs the core: every launch answers busy for a minute.
+    let mut looks = vec![at];
+    for now in (at + EVERY_MS..at + 60_000).step_by(EVERY_MS as usize) {
+        let step = s.tick(now);
+        if step.launch.is_some() {
+            s.launched(EBUSY, now);
+        }
+        if step.look {
+            looks.push(now);
+        }
+    }
+    let gaps: Vec<i64> = looks.windows(2).map(|w| w[1] - w[0]).collect();
+    assert_eq!(&gaps[..4], &[2 * EVERY_MS, 4 * EVERY_MS, 8 * EVERY_MS, LOOK_MAX_MS]);
+    assert!(gaps.iter().all(|&g| g <= LOOK_MAX_MS), "{gaps:?}");
+    assert!(looks.len() <= 20, "a minute of looks, not one each EVERY_MS: {}", looks.len());
+    // A launch that started the core looks for it at once again.
+    let end = at + 60_000;
+    let (_, run) = launch_at(&mut s, end, 0);
+    assert!(s.tick(run + EVERY_MS).look);
 }

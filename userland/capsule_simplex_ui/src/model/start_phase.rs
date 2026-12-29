@@ -31,6 +31,14 @@ pub const WAIT_MS: i64 = 600_000;
 pub const DID_NOT_START: &str = "the core did not start";
 /// MkAppLaunch's busy answer: a run is going.
 pub const EBUSY: i64 = -16;
+/// The longest wait between two looks for the core's endpoint.
+pub const LOOK_MAX_MS: i64 = 4_000;
+
+/// The wait before look `n` after a launch: EVERY_MS, twice as long each
+/// time, up to LOOK_MAX_MS.
+pub fn look_gap(n: u8) -> i64 {
+    EVERY_MS.saturating_mul(1 << n.min(8)).min(LOOK_MAX_MS)
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Phase {

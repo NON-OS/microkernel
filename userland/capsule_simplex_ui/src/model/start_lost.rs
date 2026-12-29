@@ -37,6 +37,8 @@ impl Start {
         }
         self.losses = self.losses.saturating_add(1);
         self.last = now;
+        // The core may be back at once: looked for soon, then less often.
+        (self.looked, self.looks) = (i64::MIN, 0);
         self.again = true;
         (self.probe, self.starts) = (false, 0);
         self.phase = match self.losses > MAX_LOSSES {

@@ -28,7 +28,7 @@
 use alloc::string::String;
 
 pub use super::start_phase::{
-    Phase, Step, DID_NOT_START, EBUSY, EVERY_MS, LOOK_MS, MAX_STARTS, WAIT_MS,
+    look_gap, Phase, Step, DID_NOT_START, EBUSY, EVERY_MS, LOOK_MS, MAX_STARTS, WAIT_MS,
 };
 
 #[derive(Debug)]
@@ -55,6 +55,10 @@ pub struct Start {
     pub(super) stopped_at: Option<i64>,
     /// Tries of its own since the endpoint last answered or the person asked.
     pub(super) tries: u8,
+    /// When the core's endpoint was last looked for, and how many looks
+    /// since the last launch: each waits longer (look_gap).
+    pub(super) looked: i64,
+    pub(super) looks: u8,
 }
 
 impl Start {
@@ -71,6 +75,8 @@ impl Start {
             installing: false,
             stopped_at: None,
             tries: 0,
+            looked: i64::MIN,
+            looks: 0,
         }
     }
 
@@ -85,7 +91,12 @@ impl Start {
         self.last = now;
         self.ran_out(now);
         let launch = if let Phase::Launch(w) = &self.phase { Some(w.clone()) } else { None };
-        Step { launch, look: true }
+        // The endpoint is looked for less often the longer it stays away.
+        let look = now.saturating_sub(self.looked) >= look_gap(self.looks);
+        if look {
+            (self.looked, self.looks) = (now, self.looks.saturating_add(1));
+        }
+        Step { launch, look }
     }
 
     /// MkAppLaunch answered `rc` at `now`.
@@ -100,6 +111,7 @@ impl Start {
             0 if probe && !named => Phase::Ask,
             0 => {
                 (self.word, self.started) = (word, now);
+                (self.looked, self.looks) = (i64::MIN, 0);
                 self.starts = self.starts.saturating_add(1);
                 Phase::Look { since: now, named }
             }
