@@ -15,17 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Each state drawn into the content area the runner gives the window on a
-//! 720p and a 1080p canvas, at the scale the runner learns from each.
+//! 720p and a 1080p canvas, at the scale the runner learns from each. Its
+//! least size fits a half of a 1366x768, a 1080p and a 2160p screen, so it
+//! asks for one; a chat is drawn on each such half.
 
+use nonos_app_skeleton::runner::chrome::work_area;
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for};
 use nonos_app_skeleton::runner::fit_rule::fit_manifest;
+use nonos_app_skeleton::runner::half_fit::{named_least, takes_half};
+use nonos_app_skeleton::runner::snap_rule::{half, Side};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::decorations::content_rect_at;
 use nonos_toolkit::design::scale::scale;
 use simplex_screen_proofs::model::says::{NOT_ALLOWED, NOT_SET_UP};
 use simplex_screen_proofs::model::screen::Screen;
 use simplex_screen_proofs::model::state::Model;
-use simplex_screen_proofs::ui::manifest::manifest;
+use simplex_screen_proofs::ui::manifest::{manifest, LEAST};
 use simplex_screen_proofs::ui::paint::paint;
 use simplex_screen_proofs::ui::view::View;
 
@@ -35,6 +40,9 @@ use crate::states;
 
 /// Each canvas and the scale, in quarters, the runner is held to pick for it.
 const CANVASES: [(u32, u32, u32); 2] = [(1280, 720, 4), (1920, 1080, 5)];
+
+/// The screens a half is drawn on.
+const HALVES: [(u32, u32); 3] = [(1366, 768), (1920, 1080), (3840, 2160)];
 
 /// A frame name and the model it is drawn from.
 type Drawn = (&'static str, fn() -> Model);
@@ -94,6 +102,21 @@ pub fn shot_on((dw, dh, quarters): (u32, u32, u32), model: &Model, screen: Scree
     Shot { w, h, px }
 }
 
+/// The chat drawn on the right half of a `dw` by `dh` screen, with no dock
+/// band, once its least size is held to fit that half.
+fn on_half((dw, dh): (u32, u32), model: &Model) -> Shot {
+    learn_display(dw, dh);
+    assert!(takes_half(named_least(LEAST, dw, dh), dw, dh, 0), "{dw}x{dh}: no half");
+    let q = quarters_for(dw, dh);
+    let (_, _, ww, wh) = half(Side::Right, work_area(dw, dh, 0), q);
+    let c = content_rect_at(ww, wh, false, q);
+    let (w, h) = (c.w, c.h);
+    let mut px = vec![0u32; (w * h) as usize];
+    let view = View::new(model, Screen::Chats, None);
+    paint(&mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h }, &view);
+    Shot { w, h, px }
+}
+
 /* One test: the scale is one setting for the process. */
 #[test]
 fn the_simplex_window_matches_its_goldens_on_each_canvas() {
@@ -111,6 +134,9 @@ fn the_simplex_window_matches_its_goldens_on_each_canvas() {
         for steps in [1, 7] {
             asker_named(canvas, steps);
         }
+    }
+    for screen in HALVES {
+        check("simplex_half_01_chat_200", &on_half(screen, &states::chat_200()));
     }
 }
 
