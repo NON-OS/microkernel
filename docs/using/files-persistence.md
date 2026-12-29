@@ -31,7 +31,7 @@ On a machine where `Keep data across reboots` is on, as on a NONOS installed to 
 - Files the Browser downloads into `/home/Downloads` ([`userland/capsule_browser/src/browser/shell/save_vfs.rs:78`](../../userland/capsule_browser/src/browser/shell/save_vfs.rs#L78 "persist")).
 - Qwen models installed from the store, in the data volume ([`model_dep.rs:22`](../../userland/capsule_linux/src/linux/install/model_dep.rs#L22 "volume")).
 - The data volume, on the disk, under a random key wrapped by a key the TPM of this machine gives an approved kernel ([`key_pick.rs:18-20`](../../src/fs/blockfs_volume/key_pick.rs#L18-L20 "random")).
-- Files and folders you kept in Files with Keep ([`userland/capsule_file_manager/src/fm/keep.rs:95`](../../userland/capsule_file_manager/src/fm/keep.rs#L95 "keep_on")). See [Keep a file from Files](#keep-a-file-from-files).
+- Files and folders you kept in Files with Keep ([`userland/capsule_file_manager/src/fm/keep.rs:96`](../../userland/capsule_file_manager/src/fm/keep.rs#L96 "keep_on")). See [Keep a file from Files](#keep-a-file-from-files).
 - Files you created in the Terminal and kept with `keep` ([`userland/capsule_terminal/src/command/builtin/nox/keep.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L33 "persisted")).
 - NONOS packages installed with the `pkg install` of the Terminal, or from a `.nonos` file in `/pkgs`. See [Install a package file](marketplace-install-a-package-file.md). ([`classify_package.rs:17`](../../userland/capsule_terminal/src/jobs/classify_package.rs#L17 "install"))
 
@@ -39,7 +39,7 @@ Everything in this list but the Qwen models and the data volume that holds them 
 
 These are not kept, even on an installed disk:
 
-- Files you create or change in Files or in Editor, until you keep them in Files. Neither app keeps a file you did not ask it to keep ([`userland/capsule_file_manager/src/fm/keep.rs:95`](../../userland/capsule_file_manager/src/fm/keep.rs#L95 "keep_on")).
+- Files you create or change in Files or in Editor, until you keep them in Files or with Save and Keep in Editor. Neither app keeps a file you did not ask it to keep ([`userland/capsule_file_manager/src/fm/keep.rs:96`](../../userland/capsule_file_manager/src/fm/keep.rs#L96 "keep_on")).
 - Music downloads in `/home/nonos/music` ([`downloads.rs:58`](../../userland/capsule_audio_player/src/ui/screen/downloads.rs#L58 "music")).
 - Terminal history, scrollback, variables and aliases ([`types.rs:23`](../../userland/capsule_terminal/src/term/prefs/types.rs#L23 "Prefs")).
 - Linux packages installed from the store. Each is held in memory until restart ([`mod.rs:17`](../../userland/capsule_linux/src/linux/install/place/mod.rs#L17 "Placing")).
@@ -55,9 +55,21 @@ In Files, select the files or folders, then press Keep in the bar under the list
 
 Remove from disk takes the kept copy off the disk: the file stays until you power off, and is gone at the next start. Its bytes on the disk are written over with zeros ([`userland/capsule_vfs/src/blk/store_withdraw.rs:51`](../../userland/capsule_vfs/src/blk/store_withdraw.rs#L51 "zeroed")).
 
-- A file another program made, such as one you saved in Editor, or one a power off brought back, is first copied whole beside its place and moved over it, so that Files may keep it ([`userland/capsule_file_manager/src/fm/keep.rs:167`](../../userland/capsule_file_manager/src/fm/keep.rs#L167 "take_over")).
-- Keeping a file again replaces the copy on the disk whole or not at all. If the disk has no room, Files says `The disk is full` and the copy kept before stays as it was ([`userland/capsule_file_manager/src/fm/keep.rs:47`](../../userland/capsule_file_manager/src/fm/keep.rs#L47 "KEEP_FULL")).
-- On a start that keeps nothing, as from a live stick, Keep and Remove from disk are drawn shut, and Files says that this computer was started so that nothing is kept after power off ([`userland/capsule_file_manager/src/fm/keep.rs:41`](../../userland/capsule_file_manager/src/fm/keep.rs#L41 "SHUT")).
+- A file another program made, such as one you saved in Editor, or one a power off brought back, is first copied whole beside its place and moved over it, so that Files may keep it ([`userland/capsule_file_manager/src/fm/keep.rs:177`](../../userland/capsule_file_manager/src/fm/keep.rs#L177 "take_over")).
+- Keeping a file again replaces the copy on the disk whole or not at all. If the disk has no room, Files says `The disk is full` and the copy kept before stays as it was ([`userland/capsule_file_manager/src/fm/keep.rs:48`](../../userland/capsule_file_manager/src/fm/keep.rs#L48 "KEEP_FULL")).
+- On a start that keeps nothing, as from a live stick, Keep and Remove from disk are drawn shut, and Files says that this computer was started so that nothing is kept after power off ([`userland/capsule_file_manager/src/fm/keep.rs:42`](../../userland/capsule_file_manager/src/fm/keep.rs#L42 "SHUT")).
+
+## Keep a file from Editor
+
+In Editor, choose File, then Save and Keep. Editor saves the file where it is, then asks Files to keep it ([`userland/capsule_text_editor/src/editor/save_keep.rs:55`](../../userland/capsule_text_editor/src/editor/save_keep.rs#L55 "ask_keep")). Files must be open.
+
+1. Files names Editor and the whole path of the file at the foot of its window.
+2. Press Enter or Keep after power off in Files to keep it, or Esc or Say no to keep nothing ([`userland/capsule_file_manager/src/fm/pick.rs:205`](../../userland/capsule_file_manager/src/fm/pick.rs#L205 "KeepFile")).
+3. Editor says how it went: `saved and kept: it will be here after power off`, or why the file was not kept ([`userland/capsule_text_editor/src/editor/keep_ask.rs:26`](../../userland/capsule_text_editor/src/editor/keep_ask.rs#L26 "KEPT")).
+
+Editor keeps nothing itself: Files keeps the file as its own Keep does ([`userland/capsule_file_manager/src/fm/keep.rs:148`](../../userland/capsule_file_manager/src/fm/keep.rs#L148 "keep_asked")). Save and Keep again after a change, or the disk keeps the older copy. A full disk keeps the copy kept before. On a start that keeps nothing, Save and Keep is drawn shut, with `nothing kept` beside it ([`userland/capsule_text_editor/src/editor/menubar/items.rs:58`](../../userland/capsule_text_editor/src/editor/menubar/items.rs#L58 "nothing kept")).
+
+A path Files can keep is at most 96 characters of plain ASCII names, none starting with a dot.
 
 To keep a file from the Terminal, make it there and keep it there:
 
