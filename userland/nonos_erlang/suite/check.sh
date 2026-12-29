@@ -20,6 +20,7 @@ HB="$(bash "$ROOT/userland/nonos_erlang/host.sh" "${1:-$ROOT/target/erlang-host}
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 fail() { echo "nonos_erlang suite check: $*" >&2; exit 1; }
+bash "$HERE/../test/pace_check.sh" "$HB/bin" || fail "records past the pace of the serial console"
 W="$WORK/erlang-test"
 mkdir -p "$W/suite" "$W/test"
 "$HB/bin/erlc" -o "$W/suite" $(ls "$HERE"/*.erl | grep -v '/erlang_test_list\.erl$')
