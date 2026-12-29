@@ -26,6 +26,8 @@ It installs into the tree of the Debian family, with its nine pinned libraries (
 
 **The first run.** It has no profile yet, so it needs a display name. It asks for one at the prompt (`display name:`), or you start it with `--user-display-name <name>` to skip the question. The options of the listing itself are only those of its network (below). *design*
 
+**When setup chose only NØNOS software.** The core is software installed here, so it does not run, and the SimpleX window says so. On a computer that keeps the answers of setup, open Settings, then Security, and press `Ask about installed software at the next start`. At the next start setup asks that one question; choose `Also software installed here`, and SimpleX then starts by itself. A computer that keeps nothing asks the question at every start. *host-tested*
+
 **Its network.** It starts with `--socks-proxy=127.0.0.1:9050 --host-mode=public`, the options of the listing, so it reaches its relays as the SimpleX window does. An option you give of the same name replaces the listed one. See [How it reaches SimpleX servers](#how-it-reaches-simplex-servers).
 
 **On a development boot.** The content is served by the host relay, `tools/nonos-mirror-relay --content <dir>`, where `<dir>` holds `de9dbf3a….tar`, the content tar `tools/nonos-source-asset … --package-out <dir>` writes ([the development mirror](../build/dev-mirror.md)). **On a release image.** The 0.9.3 release lists it from the NØNOS package mirror, `http://mirror.nonos.software/linux/<blake3>.tar`, plain HTTP fetched over the Anyone network that release joined, and over Tor in images built since. The signature of the listing pins the BLAKE3 of the content, so the transport adds no trust. *host-tested* (the mirror serves the pinned bytes)
