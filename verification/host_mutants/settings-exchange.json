@@ -1,0 +1,57 @@
+[
+ {
+  "name": "exchange-any-field",
+  "file": "userland/capsule_settings/src/settings/ipc/exchange.rs",
+  "old": "    if header.op != op || header.field != field {",
+  "new": "    if header.op != op {",
+  "crate": "userland/capsule_settings_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hydrate_server"
+ },
+ {
+  "name": "exchange-no-timeout",
+  "file": "userland/capsule_settings/src/settings/ipc/exchange.rs",
+  "old": "    if n <= 0 {\n        return Err(IpcError::RecvTimeout);\n    }\n",
+  "new": "    if n < 0 {\n        return Err(IpcError::RecvTimeout);\n    }\n",
+  "crate": "userland/capsule_settings_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hydrate_server"
+ },
+ {
+  "name": "exchange-status-ignored",
+  "file": "userland/capsule_settings/src/settings/ipc/exchange.rs",
+  "old": "    if header.status != E_OK {",
+  "new": "    if false && header.status != E_OK {",
+  "crate": "userland/capsule_settings_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hydrate_server"
+ },
+ {
+  "name": "hydrate-keeps-reading-past-silence",
+  "file": "userland/capsule_settings/src/settings/ipc/hydrate_pass.rs",
+  "old": "                if err == IpcError::RecvTimeout {\n                    break;\n                }\n",
+  "new": "",
+  "crate": "userland/capsule_settings_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hydrate_server"
+ },
+ {
+  "name": "call-bypasses-exchange",
+  "file": "userland/capsule_settings/src/settings/ipc/call.rs",
+  "old": "    let reply = exchange((op, field, kind), req_payload, rx, send)?;",
+  "new": "    let reply = exchange((op, field, kind), req_payload, rx, |a, b| send(a, b))?;",
+  "crate": "userland/capsule_settings_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "hydrate_server"
+ }
+]

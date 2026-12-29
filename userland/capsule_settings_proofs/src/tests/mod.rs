@@ -28,6 +28,7 @@ mod handoff_rig;
 mod handoff_tests;
 mod hydrate_report_tests;
 mod hydrate_rig;
+mod hydrate_server_tests;
 mod hydrate_tests;
 mod hydrate_waiting_tests;
 mod interface_driver_tests;

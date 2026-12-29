@@ -15,15 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::ipc_call;
-use nonos_policy_proto::{Header, E_OK, HDR_LEN, IPC_PAYLOAD_MAX, OP_SET};
+use nonos_policy_proto::{IPC_PAYLOAD_MAX, OP_SET};
 
 use super::error::IpcError;
+use super::exchange::exchange;
+pub use super::exchange::Reply;
 use super::timeout::REPLY_TIMEOUT_MS;
-
-pub struct Reply<'a> {
-    pub header: Header,
-    pub payload: &'a [u8],
-}
 
 pub fn call<'a>(
     port: u32,
@@ -33,32 +30,10 @@ pub fn call<'a>(
     req_payload: &[u8],
     rx: &'a mut [u8; IPC_PAYLOAD_MAX],
 ) -> Result<Reply<'a>, IpcError> {
-    if req_payload.len() > IPC_PAYLOAD_MAX - HDR_LEN || req_payload.len() > u16::MAX as usize {
-        return Err(IpcError::SendFailed);
-    }
-    let mut tx = [0u8; IPC_PAYLOAD_MAX];
-    let hdr = Header { op, field, kind, status: 0, payload_len: req_payload.len() as u16 };
-    hdr.encode(&mut tx[..HDR_LEN]);
-    let total = HDR_LEN + req_payload.len();
-    tx[HDR_LEN..total].copy_from_slice(req_payload);
-    let n = ipc_call(port as u64, &tx[..total], &mut rx[..], REPLY_TIMEOUT_MS);
-    if n <= 0 {
-        return Err(IpcError::RecvTimeout);
-    }
-    let total = n as usize;
-    if total < HDR_LEN {
-        return Err(IpcError::ShortReply);
-    }
-    let header = Header::decode(&rx[..HDR_LEN]).ok_or(IpcError::BadHeader)?;
-    let body_end = HDR_LEN + header.payload_len as usize;
-    if body_end > total {
-        return Err(IpcError::ShortReply);
-    }
-    if header.status != E_OK {
-        return Err(IpcError::Status(header.status));
-    }
+    let send = |tx: &[u8], rx: &mut [u8]| ipc_call(port as u64, tx, rx, REPLY_TIMEOUT_MS);
+    let reply = exchange((op, field, kind), req_payload, rx, send)?;
     if op == OP_SET {
         super::notify_shell::notify_applied();
     }
-    Ok(Reply { header, payload: &rx[HDR_LEN..body_end] })
+    Ok(reply)
 }

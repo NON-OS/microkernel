@@ -16,6 +16,7 @@
 
 pub mod call;
 pub mod error;
+pub mod exchange;
 pub mod hydrate;
 pub mod hydrate_pass;
 pub mod kept_refused;
