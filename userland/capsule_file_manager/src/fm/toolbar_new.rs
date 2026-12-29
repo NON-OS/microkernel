@@ -52,6 +52,9 @@ fn labelled(
     kind: Kind,
 ) {
     let at = Rect { x: slot.x, y, w: slot.w, h: strip().h };
-    let body = Button::new(mark.1).kind(kind).icon(mark.0).icon_size(GLYPH_S);
+    // A slot no wider than a glyph button, as the strip gives in a narrow
+    // window, holds the glyph alone.
+    let label = if slot.w <= strip().icon_btn { "" } else { mark.1 };
+    let body = Button::new(label).kind(kind).icon(mark.0).icon_size(GLYPH_S);
     body.state(look(state, Target::Head(slot.hit))).draw(fb, at);
 }
