@@ -259,3 +259,44 @@ fn a_save_whose_box_copy_lies_about_its_size_or_is_cancelled() {
         (&[PickAsk::End][..], &[BoxAsk::Drop("r.txt".into())][..])
     );
 }
+
+#[test]
+fn files_not_open_keeps_the_ask_until_the_window_is_back_in_front() {
+    let mut m = room(0, 1 << 20);
+    let ask = m.pick_out.remove(0);
+    m.pick_answered(&ask, None);
+    assert!(NO_FILES.contains("File, then Open Files"), "the way to open Files is named");
+    assert!(m.transfer.is_some(), "the ask is kept");
+    m.in_front = false;
+    m.transfer_tick(1_000);
+    m.transfer_tick(1_000 + POLL_MS);
+    assert!(m.pick_out.is_empty(), "not asked while Files is in front, which would refuse it");
+    m.in_front = true;
+    m.transfer_tick(2_000 + POLL_MS);
+    assert_eq!(m.pick_out, [PickAsk::Open(1 << 20)], "the same ask, made again");
+    files_says(&mut m, FILES, P_OK, &[]);
+    assert_eq!(m.notice, PICK_IN_FILES, "the same pick goes on");
+}
+
+#[test]
+fn an_ask_kept_for_files_ends_after_two_minutes_or_on_esc() {
+    let mut m = room(0, 1 << 20);
+    let ask = m.pick_out.remove(0);
+    m.pick_answered(&ask, None);
+    m.transfer_tick(1_000);
+    let again = m.pick_out.remove(0);
+    m.pick_answered(&again, None);
+    assert_eq!(m.notice, NO_FILES, "still not open: still kept");
+    m.transfer_tick(1_000 + KEEP_MS);
+    assert!(m.transfer.is_some(), "within the time");
+    let late = m.pick_out.remove(0);
+    m.pick_answered(&late, None);
+    m.transfer_tick(1_001 + KEEP_MS);
+    assert_eq!((m.notice.as_str(), m.transfer.is_none()), (NOT_OPENED, true));
+    let mut m = room(0, 1 << 20);
+    let ask = m.pick_out.remove(0);
+    m.pick_answered(&ask, None);
+    assert!(m.on_key(Key::Esc));
+    assert_eq!(m.notice, "cancelled; nothing was sent");
+    assert!(m.pick_out.is_empty() && m.box_out.is_empty(), "no pick was open, nothing was put");
+}
