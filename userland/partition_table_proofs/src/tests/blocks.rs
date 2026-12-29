@@ -24,7 +24,9 @@ use alloc::vec::Vec;
 
 use super::build::{put32, put64, Part};
 use crate::check;
-use crate::hardware::block_device::gpt::blocks::{array_at, in_sectors, PER_BLOCK};
+use crate::hardware::block_device::gpt::blocks::{
+    array_at, in_sectors, record_in_sectors, PER_BLOCK,
+};
 use crate::hardware::block_device::gpt::crc32::crc32;
 use crate::hardware::block_device::gpt::places::{NONOS_DATA, NONOS_PLAN, NONOS_STORE};
 use crate::hardware::block_device::gpt::{choose, layout, Held, Layout, Table};
@@ -196,4 +198,35 @@ fn a_block_past_what_sectors_tell_is_not_told() {
     put32(h, 16, crc);
     let (at, bytes) = array_at(&image[4096..][..512], 8, 1).unwrap();
     assert!(in_sectors(&image[4096..][..512], &image[at as usize * 512..][..bytes], 8).is_none());
+}
+
+const READ: &str = include_str!("../../../../src/hardware/block_device/gpt/read.rs");
+
+// Firmware that booted a stick of blocks counts the partition of the loader
+// in those blocks (its Hard Drive node), while the table is told in sectors:
+// the record told in sectors names the same partition, start and length.
+#[test]
+fn a_loader_record_in_blocks_names_the_partition_told_in_sectors() {
+    for per in PER_BLOCK {
+        let told = spans(&in_blocks(&disk(per), per));
+        for (&(_, first, last), &(start, end)) in PARTS.iter().zip(&told) {
+            let record = record_in_sectors(first, last - first + 1, per);
+            assert_eq!(record, Some((start, end - start + 1)), "per {per}");
+            assert_ne!((first, last - first + 1), (start, end - start + 1), "per {per}");
+        }
+    }
+    assert_eq!(record_in_sectors(u64::MAX / 4, 1, 8), None);
+    assert_eq!(record_in_sectors(1, u64::MAX / 4, 8), None);
+}
+
+// The stick of 4096-byte blocks never named the partition of the loader:
+// the record, in blocks, was held up to a table told in sectors.
+#[test]
+fn a_table_read_in_blocks_holds_the_record_told_in_sectors() {
+    let at = READ.find("fn in_blocks(").expect("in_blocks");
+    let body = &READ[at..];
+    let told = body.find("record_in_sectors(b.start, b.sectors, per)").expect("the record told");
+    let named = body.find("named = boot.as_ref().is_some_and(|boot| names(").expect("named");
+    assert!(told < named);
+    assert!(body[told..].contains("Some(Booted { start, sectors, ..*b })"));
 }

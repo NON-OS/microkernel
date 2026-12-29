@@ -1,0 +1,34 @@
+[
+ {
+  "name": "stick-record-start-in-blocks",
+  "file": "src/hardware/block_device/gpt/blocks.rs",
+  "old": "Some((start.checked_mul(per)?, length.checked_mul(per)?))",
+  "new": "Some((start, length.checked_mul(per)?))",
+  "crate": "userland/partition_table_proofs",
+  "test": "blocks"
+ },
+ {
+  "name": "stick-record-length-in-blocks",
+  "file": "src/hardware/block_device/gpt/blocks.rs",
+  "old": "Some((start.checked_mul(per)?, length.checked_mul(per)?))",
+  "new": "Some((start.checked_mul(per)?, length))",
+  "crate": "userland/partition_table_proofs",
+  "test": "blocks"
+ },
+ {
+  "name": "stick-record-unwrapped",
+  "file": "src/hardware/block_device/gpt/blocks.rs",
+  "old": "Some((start.checked_mul(per)?, length.checked_mul(per)?))",
+  "new": "Some((start.wrapping_mul(per), length.wrapping_mul(per)))",
+  "crate": "userland/partition_table_proofs",
+  "test": "blocks"
+ },
+ {
+  "name": "stick-record-not-told",
+  "file": "src/hardware/block_device/gpt/read.rs",
+  "old": "named = boot.as_ref().is_some_and(|boot| names(",
+  "new": "named = boot0.is_some_and(|boot| names(",
+  "crate": "userland/partition_table_proofs",
+  "test": "blocks"
+ }
+]
