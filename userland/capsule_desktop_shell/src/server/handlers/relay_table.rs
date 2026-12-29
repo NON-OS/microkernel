@@ -35,6 +35,21 @@ pub const RELAY: [(u16, u16, usize); 6] = [
     (OP_DISPLAY_BRIGHTNESS, 0x0016, 28),
 ];
 
+/// The longest answer of RELAY: the buffer the shell reads an answer into
+/// (settings_relay.rs) is this long, so no answer is cut to fit it.
+pub const ANSWER_MAX: usize = longest();
+
+const fn longest() -> usize {
+    let (mut i, mut most) = (0, 0);
+    while i < RELAY.len() {
+        if RELAY[i].2 > most {
+            most = RELAY[i].2;
+        }
+        i += 1;
+    }
+    most
+}
+
 /// The compositor op and answer length for shell op `op`, if Settings may
 /// send it on.
 pub fn relayed(op: u16) -> Option<(u16, usize)> {
