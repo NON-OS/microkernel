@@ -32,6 +32,12 @@ fn requests_are_accepted_from_the_compose_line() {
     m.apply(event(s.events[3]));
     assert_eq!(m.requests, [(4, "carol".into())]);
     m.compose = "/accept".into();
+    /* Until a frame draws the notice that names carol whole, nothing is taken. */
+    crate::model::asking::drawn(false);
+    assert!(!m.submit() && m.outbox.is_empty(), "taken with the asker not in sight");
+    assert_eq!(m.notice, crate::model::asking::words("carol"));
+    crate::model::asking::drawn(true);
+    m.compose = "/accept".into();
     assert!(m.submit());
     assert_eq!((m.outbox.as_slice(), m.requests.len()), ([Cmd::Accept(4)].as_slice(), 0));
     m.apply(event(s.events[4]));

@@ -107,4 +107,39 @@ fn the_simplex_window_matches_its_goldens_on_each_canvas() {
             check(name, &shot_on(canvas, &state(), screen));
         }
     }
+    for canvas in WAIT_CANVASES {
+        for steps in [1, 7] {
+            asker_named(canvas, steps);
+        }
+    }
+}
+
+/// A contact request on `canvas`, at `steps` of Text size: Ctrl+A first shows
+/// who asks, and takes the request once a frame has drawn that whole; a
+/// name too long for the notice to hold whole is never taken.
+fn asker_named(canvas: (u32, u32, u32), steps: u8) {
+    use simplex_screen_proofs::model::asking::words;
+    use simplex_screen_proofs::model::focus::{Focus, Key};
+    use simplex_screen_proofs::proto::cmd::Cmd;
+    nonos_toolkit::ttf::text_scale::set_steps(steps);
+    let at = format!("{canvas:?} at text step {steps}");
+    let mut m = states::chat_200();
+    (m.focus, m.notice) = (Focus::List, "carol is connected".into());
+    m.requests.push((4, "Carol at the harbour office".into()));
+    m.on_key(Key::Accept);
+    assert!(m.outbox.is_empty(), "{at}: taken before the asker was shown");
+    assert_eq!(m.notice, words("Carol at the harbour office"), "{at}");
+    shot(canvas, &m);
+    m.on_key(Key::Accept);
+    assert_eq!(m.outbox, [Cmd::Accept(4)], "{at}: not taken with the asker in sight");
+    for name in ["carol ".repeat(200), "carolattheharbour".repeat(20)] {
+        let mut m = states::chat_200();
+        m.focus = Focus::List;
+        m.requests.push((5, name));
+        m.on_key(Key::Accept);
+        shot(canvas, &m);
+        m.on_key(Key::Accept);
+        assert!(m.outbox.is_empty(), "{at}: taken with the asker cut");
+    }
+    nonos_toolkit::ttf::text_scale::set_steps(1);
 }

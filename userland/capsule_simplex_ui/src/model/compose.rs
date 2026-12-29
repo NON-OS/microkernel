@@ -102,10 +102,17 @@ impl Model {
     }
 
     /// Ctrl+A, or `/accept`: the oldest contact request taken; false when no
-    /// one has asked, which the notice then says.
+    /// one has asked, which the notice then says, and false when the notice
+    /// in sight is not that request's, drawn whole: it is shown instead, so
+    /// a yes is only ever given with the asker named on the screen.
     pub fn accept_oldest(&mut self) -> bool {
-        if self.requests.is_empty() {
+        let Some((_, name)) = self.requests.first() else {
             self.notice = String::from(NO_REQUEST);
+            return false;
+        };
+        let asks = super::asking::words(name);
+        if self.notice != asks || !super::asking::whole() {
+            self.notice = asks;
             return false;
         }
         let (id, name) = self.requests.remove(0);

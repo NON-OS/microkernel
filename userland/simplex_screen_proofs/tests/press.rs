@@ -165,6 +165,18 @@ fn a_request_is_accepted_and_a_chat_opened_with_the_pointer_alone() {
     m.requests.push((4, "carol".into()));
     let (x, y) = key_at("Ctrl+A accept");
     let Some(Press::Key(k)) = at(&m, x, y) else { panic!("the accept key") };
+    /* The first press shows who asks; the press after a frame drew it takes it. */
+    m.on_key(k);
+    assert!(m.outbox.is_empty(), "taken before the asker was shown");
+    let mut px = vec![0u32; (SIZE.0 * SIZE.1) as usize];
+    let view = simplex_screen_proofs::ui::view::View::new(&m, Screen::Chats, None);
+    let mut fb = nonos_app_skeleton::PaintBuffer {
+        pixels: &mut px,
+        stride_words: SIZE.0,
+        width: SIZE.0,
+        height: SIZE.1,
+    };
+    simplex_screen_proofs::ui::paint::paint(&mut fb, &view);
     m.on_key(k);
     assert_eq!(m.outbox, [Cmd::Accept(4)]);
     m.outbox.clear();
