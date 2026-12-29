@@ -43,6 +43,7 @@ pub mod boxed;
 mod frame;
 mod ops;
 mod put;
+pub mod save;
 
 pub use bodies::{read_ask, read_asked, took, took_of, write_head, written};
 pub use frame::{decode, request, Header, Refused};

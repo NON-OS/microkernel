@@ -24,11 +24,12 @@ use core::sync::atomic::{AtomicU8, Ordering::Relaxed};
 
 use nonos_app_skeleton::discover::lookup_service;
 
-use nonos_serve_wire::boxed::{KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NOT_YET, SAVED_UNFINISHED};
+use nonos_serve_wire::boxed::{SAVED_DONE, SAVED_NOT_YET, SAVED_UNFINISHED};
+use nonos_serve_wire::save::{NOTHING_KEPT, NOT_SAVED, SAVED as SAVED_NOW};
 
 use super::client::{Client, KEEP_ROLE};
 use super::dirty::Dirty;
-use super::keeper::Keeper;
+use super::keeper::{kept_state, Keeper, Unkept};
 use super::key::{home_key, start_keeping, wipe, Forget};
 use super::open::{open_home, standing, Disk};
 use super::record::NONCE;
@@ -50,8 +51,36 @@ static SAVED: AtomicU8 = AtomicU8::new(SAVED_NOT_YET);
 /// Whether the chats are kept, and how the last save went: the answer to
 /// the window's KEEP call.
 pub fn state() -> [u8; 2] {
-    let kept = if active() { KEPT_KEPT } else { KEPT_LIVE };
-    [kept, SAVED.load(Relaxed)]
+    let near = KEEPER.0.borrow().as_ref().map(Keeper::near);
+    kept_state(near, SAVED.load(Relaxed))
+}
+
+/// The whole of the kept home on the disk now, as one snapshot: once the
+/// screen locks, before Power Off (nonos_serve_wire::save) and when its
+/// program stops. What the program has written and not yet synced is in
+/// it too. A home with nothing new since its last snapshot is left as it is.
+pub fn save_now() -> u8 {
+    let mut held = KEEPER.0.borrow_mut();
+    let Some(k) = held.as_mut() else { return NOTHING_KEPT };
+    if k.settled() {
+        return SAVED_NOW;
+    }
+    let (Some(n), Some(files)) = (nonce(), crate::linux::file::home_files()) else {
+        SAVED.store(SAVED_UNFINISHED, Relaxed);
+        return NOT_SAVED;
+    };
+    let mut client = Client { home: k.home() };
+    match k.snapshot(&files, &mut || n, &mut client) {
+        Ok(()) => {
+            k.dirty = Dirty::default();
+            SAVED.store(SAVED_DONE, Relaxed);
+            SAVED_NOW
+        }
+        Err(_) => {
+            SAVED.store(SAVED_UNFINISHED, Relaxed);
+            NOT_SAVED
+        }
+    }
 }
 
 /// The person chose to keep the home of listing `package`: kept from now
@@ -141,15 +170,20 @@ pub fn open(package: &str) -> Result<bool, ()> {
         wipe(&mut key);
         return Err(());
     }
-    begin(Keeper::new(home, key, o.stand, o.prev, o.deltas));
+    let mut k = Keeper::new(home, key, o.stand, o.prev, o.deltas);
+    k.sized_as(o.files.iter().map(|(p, b)| (p.as_slice(), b.len() as u64)));
+    begin(k);
     wipe(&mut key);
     SAVED.store(SAVED_DONE, Relaxed);
     Ok(true)
 }
 
-/// The kept home closed: its key goes with the keeper.
+/// The kept home closed, its program stopped: its key wiped at once, and
+/// the keeper let go of.
 pub fn end() {
-    KEEPER.0.borrow_mut().take();
+    if let Some(mut k) = KEEPER.0.borrow_mut().take() {
+        k.wipe_key();
+    }
 }
 
 pub fn active() -> bool {
@@ -226,5 +260,6 @@ pub fn synced(path: Option<&[u8]>, data: &[u8]) -> Result<(), i64> {
         k.sync(path, data, &mut || n, &mut client)
     };
     SAVED.store(if kept.is_ok() { SAVED_DONE } else { SAVED_UNFINISHED }, Relaxed);
-    kept.map_err(|_| errno::EIO)
+    // A home past its room takes no more, as a full disk takes none.
+    kept.map_err(|why| if why == Unkept::Room { errno::ENOSPC } else { errno::EIO })
 }

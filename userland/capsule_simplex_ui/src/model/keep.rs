@@ -23,7 +23,7 @@ use alloc::string::String;
 
 use nonos_serve_wire::boxed::{
     keep_reply_of, room_of, says, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON, KEPT_KEPT, SAVED_DONE,
-    SAVED_UNFINISHED,
+    SAVED_NEAR_FULL, SAVED_UNFINISHED,
 };
 
 use super::box_ask::{BoxAnswer, BoxAsk};
@@ -40,6 +40,7 @@ pub fn keep_word(kept: u8, saved: u8) -> &'static str {
         (false, _) => "live",
         (true, SAVED_DONE) => "saved",
         (true, SAVED_UNFINISHED) => "not saved yet",
+        (true, SAVED_NEAR_FULL) => "saved, nearly out of room",
         (true, _) => "saving",
     }
 }

@@ -40,6 +40,8 @@ nonos_policy_proto = { path = "../policy_proto" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 # The lock screen passphrase rules and the lock wire of the keyring.
 nonos_lock = { path = "../nonos_lock" }
+# The save now asked of the Linux personality (src/keep_client.rs).
+nonos_serve_wire = { path = "../nonos_serve_wire" }
 # The market requests that trust a developer key and post a review, and the
 # key id the Marketplace card shows, hashed here with BLAKE3
 # (server/handlers/trust_key, server/handlers/review_ask). The review rules

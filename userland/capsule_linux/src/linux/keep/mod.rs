@@ -41,7 +41,9 @@ mod volume;
 #[cfg_attr(feature = "box-only", allow(dead_code))]
 pub mod wire;
 
-pub use run::{forget, keep_on, open, removed, renamed, sized, state, synced, wants, wrote};
+pub use run::{
+    end, forget, keep_on, open, removed, renamed, save_now, sized, state, synced, wants, wrote,
+};
 #[cfg(not(feature = "box-only"))]
 pub use serve::serve;
 

@@ -27,6 +27,7 @@ mod frametime;
 mod heap_size;
 mod input_router_client;
 mod installer_client;
+mod keep_client;
 mod keyring_client;
 mod power_off_client;
 mod protocol;

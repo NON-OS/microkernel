@@ -1,0 +1,42 @@
+[
+  {
+    "name": "wipe-keeps-keeping",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        super::key::wipe(&mut self.key);\n        self.broken = true;",
+    "new": "        super::key::wipe(&mut self.key);",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "wipe-leaves-key",
+    "file": "userland/capsule_linux/src/linux/keep/keeper.rs",
+    "old": "        super::key::wipe(&mut self.key);\n        self.broken = true;",
+    "new": "        self.broken = true;",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "wipe-writes-ones",
+    "file": "userland/capsule_linux/src/linux/keep/key.rs",
+    "old": "unsafe { core::ptr::write_volatile(b, 0) };",
+    "new": "unsafe { core::ptr::write_volatile(b, 1) };",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "stop-clean-keeps-key",
+    "file": "userland/capsule_linux/src/linux/start.rs",
+    "old": "    super::keep::end();\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "stop-early-keeps-key",
+    "file": "userland/capsule_linux/src/linux/start_stop.rs",
+    "old": "    super::keep::end();\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  }
+]

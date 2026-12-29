@@ -36,6 +36,7 @@ mod grab_rule_tests;
 mod half_fit_tests;
 mod instance_tests;
 mod isqrt_tests;
+mod keep_save_tests;
 mod launch_tests;
 #[cfg(feature = "desktop-dock")]
 mod launchpad_pick_tests;

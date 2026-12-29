@@ -307,6 +307,7 @@ dependencies = [
  "nonos_route_link",
  "nonos_route_proof",
  "nonos_scene",
+ "nonos_serve_wire",
  "nonos_shell",
  "nonos_socket",
  "nonos_terminal_start",
@@ -822,6 +823,10 @@ version = "0.1.0"
 [[package]]
 name = "nonos_seal"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_serve_wire"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_shell"

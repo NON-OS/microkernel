@@ -66,3 +66,4 @@ fn a_bad_magic_or_op_is_refused() {
 
 mod boxed;
 mod question;
+mod save;
