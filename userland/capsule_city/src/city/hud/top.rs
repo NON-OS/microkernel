@@ -20,6 +20,7 @@ use core::ops::Range;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::paint::measure_ttf;
 
 use super::style::*;
@@ -27,10 +28,24 @@ use crate::city::mode::Mode;
 
 const WIDTH: u32 = 470;
 
+/// The least width the card takes to stand beside the numbers: room for
+/// its widest chip, the chips wrapping onto more rows.
+const BESIDE_MIN: u32 = 260;
+
+/// The width the City opens at, at one to one (manifest.rs `WIDTH`): a
+/// window narrower than this is tiled, as half a screen is.
+const OPENS_W: u32 = 1280;
+
 /// The width of the panel at the scale of the display, in a window
-/// `window` wide: no wider than the window has room for.
+/// `window` wide: no wider than the window has room for, and clear of the
+/// numbers at the top right (numbers.rs) in a window narrower than the
+/// City opens at, as half a screen is, wherever it holds both side by side.
 pub fn width(window: u32) -> u32 {
-    px(WIDTH).min(window.saturating_sub(2 * margin()))
+    let whole = window.saturating_sub(2 * margin());
+    let beside = window.saturating_sub(3 * margin() + super::numbers::width());
+    let tiled = window < scale().px(OPENS_W);
+    let room = if tiled && beside >= px(BESIDE_MIN) { beside } else { whole };
+    px(WIDTH).min(room)
 }
 
 /// The width of a mode's chip, as style.rs draws it.

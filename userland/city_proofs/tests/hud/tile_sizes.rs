@@ -18,8 +18,9 @@
 //! tiles, at every text size (hud/top.rs, hud/slider.rs). The card of the
 //! modes is no wider than the window, and where its chips have no room on
 //! one row they take two; the slider puts its words under the track where
-//! beside it they would run past the glass. Every word stays inside, and
-//! the card and the slider never meet. From 1280 wide up, at every size,
+//! beside it they would run past the glass. Every word stays inside, the
+//! card and the slider never meet, and below 1280 wide the card keeps
+//! clear of the numbers wherever the window holds both side by side. From 1280 wide up, at every size,
 //! both stand as they always have. Three frames at 640x720 at Larger, Very
 //! large and Largest are held to one SHA-256 each. The text size is per
 //! process, so the test runs itself again in a process of its own.
@@ -51,6 +52,10 @@ fn check(w: u32, h: u32, steps: u8) {
     let fb = PaintBuffer { pixels: &mut buf, stride_words: w, width: w, height: h };
     let card = top::width(w);
     assert!(card + 2 * margin() <= w, "{say}: the card is wider than the window");
+    let numbers_x = w.saturating_sub(margin() + hud::numbers::width());
+    if w < 1280 && numbers_x >= 2 * margin() + px(260) {
+        assert!(margin() + card + margin() <= numbers_x, "{say}: the card meets the numbers");
+    }
     assert!(top::words_end(&fb) + pad() <= margin() + card, "{say}: a chip past the card");
     let slider_y = h - margin() - slider::height(w) - px(keys::band(w));
     assert!(margin() + top::height(w) < slider_y, "{say}: the card meets the slider");

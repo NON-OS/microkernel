@@ -25,7 +25,7 @@ pub mod keys;
 pub mod layout;
 mod legend;
 mod map;
-mod numbers;
+pub(crate) mod numbers;
 mod proofs;
 mod receipt;
 pub(crate) mod recordings;
