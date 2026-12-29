@@ -152,3 +152,28 @@ fn the_reply_reads_back_through_the_client_and_a_cut_short_entry_ends_it() {
     assert_eq!(kept_body(&[1, 0]), vec![], "an empty name");
     set_keeping(false);
 }
+
+#[test]
+fn a_folder_holding_all_the_disk_can_keep_is_named_whole_in_one_reply() {
+    use nonos_disk_map::{MAX_ENTRIES, NAME_LEN};
+    set_keeping(true);
+    let base = "/home/nonos/";
+    // The longest names a record takes, as many as the disk keeps.
+    let names: Vec<String> = (0..MAX_ENTRIES)
+        .map(|i| format!("{i:04}{}", "x".repeat(NAME_LEN - base.len() - 4)))
+        .collect();
+    let files: Vec<(String, Vec<u8>)> =
+        names.iter().map(|n| (format!("{base}{n}"), vec![b'k'])).collect();
+    let refs: Vec<(&str, &[u8])> = files.iter().map(|(p, d)| (p.as_str(), d.as_slice())).collect();
+    install(&image(&refs, Layout::Installer));
+    let mut s = Store::new();
+    home(&mut s);
+    for (path, data) in &files {
+        put(&mut s, path, data);
+    }
+    let (status, said) = kept(&mut s, "/home/nonos", PID);
+    assert_eq!(status, 0);
+    assert_eq!(said.len(), MAX_ENTRIES, "none left out of the reply");
+    assert!(said.iter().all(|(how, _)| *how == 1), "each said kept as it is");
+    set_keeping(false);
+}
