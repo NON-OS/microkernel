@@ -33,6 +33,9 @@ mod long_wait_kernel_tests;
 #[cfg(test)]
 mod long_wait_tests;
 #[cfg(test)]
+#[path = "../../../../src/smp/spin_holder_cpu.rs"]
+mod spin_holder_cpu;
+#[cfg(test)]
 #[path = "../../../../src/smp/spin_holders.rs"]
 mod spin_holders;
 #[cfg(test)]

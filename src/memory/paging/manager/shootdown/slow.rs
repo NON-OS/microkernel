@@ -38,7 +38,31 @@ pub(super) fn warn_slow() {
     line.str(b"[SMP] tlb shootdown slow: acks outstanding=").dec(outstanding as u64);
     line.str(b" after ms=").dec(SHOOTDOWN_WARN_MS);
     line.str(b" nmi sent=").dec(nudged as u64);
+    // Which CPUs still owe it, read from their marks after the NMI went: a
+    // CPU named here and as the holder of a lock another CPU waits on is
+    // one masked in a long hold, not a lost interrupt.
+    line.str(b" owing cpu=");
+    let mut first = true;
+    for cpu in owing() {
+        if !first {
+            line.str(b",");
+        }
+        first = false;
+        line.dec(cpu as u64);
+    }
+    if first {
+        line.str(b"none");
+    }
     line.end();
+}
+
+/// The online CPUs whose mark says they owe the round in flight.
+fn owing() -> impl Iterator<Item = usize> {
+    (0..crate::smp::MAX_CPUS).filter(|&cpu| {
+        crate::smp::cpu_is_online(cpu)
+            && crate::smp::percpu::get(cpu)
+                .is_some_and(|d| d.tlb_flush_pending.load(Ordering::Acquire) != 0)
+    })
 }
 
 /// Past `SHOOTDOWN_TIMEOUT_MS` with `outstanding` acks still owed.
