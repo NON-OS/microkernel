@@ -79,3 +79,19 @@ fn the_frame_of_the_shell_reads_back() {
     let rect = Rect { x: 12, y: 28, w: 960, h: 1052 };
     assert_eq!(decide(&place_frame(rect), || true), Ask::PlaceSelf(12, 28, 960, 1052));
 }
+
+#[test]
+fn the_shell_snaps_in_the_12_byte_form_with_a_known_side() {
+    use super::super::control_frame::SNAP_LEN;
+    for side in 1..=4 {
+        let snap = frame(3, &[side]);
+        assert_eq!(snap.len(), SNAP_LEN);
+        assert_eq!(decide(&snap, || true), Ask::SnapSelf(side));
+        assert_eq!(decide(&snap, || false), Ask::Dropped, "only from the shell");
+    }
+    assert_eq!(decide(&frame(3, &[0]), || true), Ask::Dropped);
+    assert_eq!(decide(&frame(3, &[5]), || true), Ask::Dropped);
+    assert_eq!(decide(&frame(3, &[]), || true), Ask::Dropped, "the 8-byte form names no side");
+    assert_eq!(decide(&frame(3, &[1, 2]), || true), Ask::NotControl);
+    assert_eq!(decide(&frame(2, &[1]), || true), Ask::Dropped, "a place is never 12 bytes");
+}

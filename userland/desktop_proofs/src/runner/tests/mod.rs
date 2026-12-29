@@ -33,5 +33,6 @@ mod raised_tests;
 mod rect_ask_tests;
 mod resize_desk_tests;
 mod restack_desk_tests;
+mod snap_rule_tests;
 mod swap_paint_tests;
 mod teardown_tests;

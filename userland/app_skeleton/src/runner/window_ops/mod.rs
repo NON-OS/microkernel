@@ -23,6 +23,7 @@ mod place_self;
 mod place_window;
 mod resize_window;
 mod restore;
+mod snap;
 mod tell_cursor;
 mod unmaximize;
 
@@ -32,5 +33,6 @@ pub(in crate::runner) use place_self::apply_place_self;
 pub(in crate::runner) use place_window::apply_place;
 pub(in crate::runner) use resize_window::apply_resize;
 pub(in crate::runner) use restore::{minimize, restore};
+pub(in crate::runner) use snap::apply_snap;
 pub(in crate::runner) use tell_cursor::tell_cursor;
 pub(in crate::runner) use unmaximize::unmaximize;

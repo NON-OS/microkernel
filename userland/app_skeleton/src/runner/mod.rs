@@ -73,6 +73,7 @@ mod repaint;
 mod request_id;
 mod run_loop;
 mod service_frame;
+pub mod snap_rule;
 pub mod swap_paint;
 mod teardown;
 pub mod teardown_steps;

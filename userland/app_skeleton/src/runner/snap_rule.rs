@@ -1,0 +1,133 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Where Super and an arrow put a window (control_frame.rs OP_SNAP_SELF):
+//! the left or right half of the work area, full screen as the green button
+//! makes it, and back. Pure: the runner reads the display and moves the
+//! window (window_ops/snap.rs).
+//!
+//! Back undoes the last of them: out of full screen to the rect the window
+//! had, then out of a half to the rect it had before the first half. A
+//! window moved or resized by hand since it took a half has nothing to go
+//! back to, so the key leaves it where the person put it.
+
+pub use super::work_rect::Rect;
+
+/// The side an arrow names, as the shell sends it: 1 left, 2 right, 3 up
+/// (full screen), 4 down (back).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Side {
+    Left,
+    Right,
+    Full,
+    Back,
+}
+
+impl Side {
+    /// The side a frame carries; None for any other word.
+    pub fn of(word: u32) -> Option<Side> {
+        match word {
+            1 => Some(Side::Left),
+            2 => Some(Side::Right),
+            3 => Some(Side::Full),
+            4 => Some(Side::Back),
+            _ => None,
+        }
+    }
+
+    /// The word a frame carries for the side.
+    pub fn word(self) -> u32 {
+        match self {
+            Side::Left => 1,
+            Side::Right => 2,
+            Side::Full => 3,
+            Side::Back => 4,
+        }
+    }
+}
+
+/// What the runner does with the window.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Snap {
+    Stay,
+    /// Drawn whole at the rect, out of full screen if it was.
+    Place(Rect),
+    /// The green button: into full screen, or out of it to its saved rect.
+    Toggle,
+}
+
+/// The half a window took and the rect it had before it.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct SnapState {
+    at: Option<Rect>,
+    back: Option<Rect>,
+}
+
+/// The left or right half of `work`; the right takes the odd pixel.
+pub fn half(side: Side, work: Rect) -> Rect {
+    let (x, y, w, h) = work;
+    let left = w / 2;
+    match side {
+        Side::Right => (x + left, y, w - left, h),
+        _ => (x, y, left, h),
+    }
+}
+
+impl SnapState {
+    pub const fn new() -> Self {
+        Self { at: None, back: None }
+    }
+
+    /// The step for `side` of a window at `now`, full screen when
+    /// `maximized`, whose rect out of full screen is `saved`, in `work`.
+    pub fn step(
+        &mut self,
+        side: Side,
+        now: Rect,
+        saved: Rect,
+        maximized: bool,
+        work: Rect,
+    ) -> Snap {
+        let normal = if maximized { saved } else { now };
+        match side {
+            Side::Left | Side::Right => {
+                let to = half(side, work);
+                // A new run of halves keeps the rect the window had before it.
+                if self.at != Some(normal) {
+                    self.back = Some(normal);
+                }
+                self.at = Some(to);
+                match !maximized && to == now {
+                    true => Snap::Stay,
+                    false => Snap::Place(to),
+                }
+            }
+            Side::Full if maximized => Snap::Stay,
+            Side::Full => Snap::Toggle,
+            Side::Back if maximized => Snap::Toggle,
+            Side::Back => match (self.at, self.back) {
+                (Some(at), Some(back)) if at == now => {
+                    *self = Self::new();
+                    match back == now {
+                        true => Snap::Stay,
+                        false => Snap::Place(back),
+                    }
+                }
+                _ => Snap::Stay,
+            },
+        }
+    }
+}
