@@ -103,7 +103,7 @@ impl Model {
         }
         let (id, name) = self.requests.remove(0);
         self.outbox.push(Cmd::Accept(id));
-        self.notice = format!("accepting {name}");
+        self.notice = format!("accepting {}", crate::proto::clean::quoted(&name));
         true
     }
 

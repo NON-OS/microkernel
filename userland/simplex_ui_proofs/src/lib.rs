@@ -75,6 +75,8 @@ mod notify_tests;
 #[cfg(test)]
 mod panel_tests;
 #[cfg(test)]
+mod peer_text_tests;
+#[cfg(test)]
 mod picture_tests;
 #[cfg(test)]
 mod proto_tests;

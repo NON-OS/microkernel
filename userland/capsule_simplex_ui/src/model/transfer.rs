@@ -251,8 +251,11 @@ impl Model {
         match t.doing {
             Doing::Attach if size > t.free => {
                 self.pick_out.push(PickAsk::End);
-                let words =
-                    format!("{name} is larger than the room left ({} free)", bytes_words(t.free));
+                let words = format!(
+                    "{} is larger than the room left ({} free)",
+                    crate::proto::clean::quoted(name),
+                    bytes_words(t.free)
+                );
                 return self.stop(&words);
             }
             Doing::Attach => {
@@ -289,7 +292,8 @@ impl Model {
         t.done = n;
         if n == t.total {
             self.box_out.push(BoxAsk::Drop(t.box_name.clone()));
-            let words = format!("{} is saved where you picked", t.name);
+            let words =
+                format!("{} is saved where you picked", crate::proto::clean::quoted(&t.name));
             return self.stop(&words);
         }
         let max = GET_MAX as u32;
@@ -339,7 +343,7 @@ impl Model {
         t.done = offset + len as u64;
         if t.done == t.total {
             self.outbox.push(Cmd::SendFile(t.chat, t.box_name.clone()));
-            let words = format!("sending {}", t.name);
+            let words = format!("sending {}", crate::proto::clean::quoted(&t.name));
             return self.stop(&words);
         }
         self.pick_out.push(PickAsk::Read(t.done));
@@ -418,5 +422,5 @@ fn ask_of(t: &Transfer) -> PickAsk {
 pub fn progress(t: &Transfer) -> String {
     let pct = (t.done.saturating_mul(100)).checked_div(t.total).unwrap_or(0);
     let verb = if t.doing == Doing::Attach { "sending" } else { "saving" };
-    format!("{verb} {}: {pct}% of {}", t.name, bytes_words(t.total))
+    format!("{verb} {}: {pct}% of {}", crate::proto::clean::quoted(&t.name), bytes_words(t.total))
 }

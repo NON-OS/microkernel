@@ -65,12 +65,15 @@ impl Model {
                 self.statuses(items)
             }
             Resp::Request { id, name } => {
-                self.notice = format!("{name} asks to connect; Ctrl+A accepts");
+                self.notice = format!(
+                    "{} asks to connect; Ctrl+A accepts",
+                    crate::proto::clean::quoted(&name)
+                );
                 self.requests.push((id, name));
             }
             Resp::Connected { chat, name } => {
                 self.routed();
-                self.notice = format!("{name} is connected");
+                self.notice = format!("{} is connected", crate::proto::clean::quoted(&name));
                 self.say_step(super::dev_line::Step::Joined);
                 if self.find(chat).is_none() {
                     self.chats.insert(0, Chat::new(chat, name));
@@ -95,7 +98,10 @@ impl Model {
             }
             Resp::ChatDeleted(chat) => self.chat_deleted(chat),
             Resp::LeftBy { name, .. } => {
-                self.notice = format!("{name} deleted the contact; the chat stays here");
+                self.notice = format!(
+                    "{} deleted the contact; the chat stays here",
+                    crate::proto::clean::quoted(&name)
+                );
             }
             Resp::Group(e) => self.group_event(e),
             Resp::Updated(items) => self.files_moved(items),

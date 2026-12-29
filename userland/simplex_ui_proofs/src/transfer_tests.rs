@@ -100,12 +100,12 @@ fn the_room_is_said_before_the_pick_and_the_file_moves_in_chunks() {
     assert!(
         matches!(&put, BoxAsk::Put { offset: 0, total: 50_000, name, chunk } if name == "سفر 🎉.jpg" && chunk.len() == 32_760)
     );
-    assert_eq!(m.notice, "sending سفر 🎉.jpg: 65% of 48 KiB");
+    assert_eq!(m.notice, "sending “سفر 🎉.jpg”: 65% of 48 KiB");
     assert_eq!(m.pick_out, [PickAsk::Read(32_760)]);
     files_says(&mut m, FILES, P_OK, &[1u8; 17_240]);
     box_says(&mut m, FILE_PUT, 0, b"/root/files/x");
     assert_eq!(m.outbox.last(), Some(&Cmd::SendFile(here(), "سفر 🎉.jpg".into())));
-    assert_eq!((m.transfer.is_none(), m.notice.as_str()), (true, "sending سفر 🎉.jpg"));
+    assert_eq!((m.transfer.is_none(), m.notice.as_str()), (true, "sending “سفر 🎉.jpg”"));
 }
 
 #[test]
@@ -117,7 +117,7 @@ fn no_room_or_a_file_larger_than_the_room_sends_nothing() {
     m.transfer_tick(1_000);
     files_says(&mut m, FILES, P_OK, &state_body(Some((200, "big.bin"))));
     assert_eq!(m.pick_out, [PickAsk::End], "the pick ends");
-    assert_eq!(m.notice, "big.bin is larger than the room left (100 bytes free)");
+    assert_eq!(m.notice, "“big.bin” is larger than the room left (100 bytes free)");
     assert!(m.transfer.is_none() && m.box_out.is_empty());
 }
 
@@ -232,7 +232,7 @@ fn a_received_file_is_saved_where_the_person_picks_then_dropped_from_the_box() {
     assert_eq!(m.pick_out, [PickAsk::Write(0, b"hello world!".to_vec())]);
     files_says(&mut m, FILES, P_OK, &written_body(12));
     assert_eq!(m.box_out, [BoxAsk::Drop("report.pdf".into())]);
-    assert_eq!(m.notice, "report.pdf is saved where you picked");
+    assert_eq!(m.notice, "“report.pdf” is saved where you picked");
     box_says(&mut m, FILE_DROP, 0, &[]);
     assert!(m.transfer.is_none());
 }

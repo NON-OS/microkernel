@@ -79,6 +79,24 @@ pub fn words(s: &str) -> String {
     keep(s, WORDS_MAX, false)
 }
 
+/// The most of a name a notice quotes, in bytes.
+pub const QUOTE_MAX: usize = 48;
+
+/// A name as a notice of the window's own words carries it: in quotes, so
+/// it never reads as the window speaking, and cut to QUOTE_MAX bytes with
+/// an ellipsis. The name is already clean (`name`).
+pub fn quoted(s: &str) -> String {
+    let mut cut = String::new();
+    for c in s.chars() {
+        if cut.len() + c.len_utf8() > QUOTE_MAX {
+            cut.push('…');
+            break;
+        }
+        cut.push(c);
+    }
+    alloc::format!("“{cut}”")
+}
+
 /// A link: None when it is longer than LINK_MAX or holds anything but the
 /// visible ASCII a link is written in, since one character more or less
 /// changes where it leads.

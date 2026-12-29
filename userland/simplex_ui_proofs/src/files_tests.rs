@@ -118,7 +118,7 @@ fn save_takes_the_newest_offer_under_a_safe_name_and_says_when_it_is_whole() {
     )));
     let f = open(&m).items.iter().find(|i| i.id == 11).unwrap().file.clone().unwrap();
     assert_eq!(f.state, FileState::Received);
-    assert_eq!(m.notice, "evil.sh is in the files folder");
+    assert_eq!(m.notice, "“evil.sh” is in the files folder");
     line(&mut m, "/save");
     assert_eq!(
         m.outbox,
@@ -164,7 +164,7 @@ fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
         );
         assert_eq!(
             m.notice,
-            "big.zip: waiting: the file server cannot be reached; the core keeps trying"
+            "“big.zip”: waiting: the file server cannot be reached; the core keeps trying"
         );
     }
     let expired = r#"{"type":"rcvError","rcvFileError":{"type":"auth"}}"#;
@@ -174,7 +174,7 @@ fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
     );
     assert_eq!(
         m.notice,
-        "big.zip: not received: the file server no longer has it; it expired or the sender took it back"
+        "“big.zip”: not received: the file server no longer has it; it expired or the sender took it back"
     );
     line(&mut m, "/save");
     assert_eq!(m.notice, NO_OFFER, "a file gone from the server is not offered");
@@ -211,7 +211,7 @@ fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
         "sndFileError",
         &with_status(30, r#"{"type":"sndError","sndFileError":{"type":"auth"}}"#),
     );
-    assert_eq!(m.notice, "big.zip: not sent: the file server refused it");
+    assert_eq!(m.notice, "“big.zip”: not sent: the file server refused it");
     let far = format!("{}NETWORK", "x".repeat(300));
     let status =
         format!(r#"{{"type":"rcvError","rcvFileError":{{"type":"other","fileError":"{far}"}}}}"#);
@@ -220,7 +220,7 @@ fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
         FileState::NotReceived(Why::Other),
         "only the start of the core's own words is read"
     );
-    assert_eq!(m.notice, "big.zip: not received: the core could not move it");
+    assert_eq!(m.notice, "“big.zip”: not received: the core could not move it");
     let shown =
         file_line(&open(&m).items.iter().find(|i| i.id == 30).unwrap().file.clone().unwrap());
     assert_eq!(shown, "file big.zip (12 bytes), not received: the core could not move it");

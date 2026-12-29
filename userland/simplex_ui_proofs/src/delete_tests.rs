@@ -181,6 +181,6 @@ fn a_timed_message_says_so_and_a_name_the_core_sends_is_held() {
         r#"{{"type":"contactDeletedByContact","contact":{{"contactId":{CONTACT},"profile":{{"displayName":"bo\u202Eb\u0007"}}}}}}"#
     );
     m.apply(event(&left));
-    assert_eq!(m.notice, "bob deleted the contact; the chat stays here");
+    assert_eq!(m.notice, "“bob” deleted the contact; the chat stays here");
     assert!(open(&m).items.len() > 1, "the chat stays");
 }
