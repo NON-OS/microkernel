@@ -10,6 +10,7 @@ cargo run --release -- pack NAME TREE OUT BUDGET [--part BUNDLE]...
 cargo run --release -- show BUNDLE
 cargo run --release -- region OUT BUNDLE...
 cargo run --release -- records OUT BUNDLE...
+cargo run --release -- join OUT RECORDS...
 cargo run --release -- budget NAME
 cargo run --release -- stick IMAGE RECORDS BUNDLE...
 cargo run --release -- check IMAGE RECORDS
@@ -18,13 +19,14 @@ cargo run --release -- check IMAGE RECORDS
 `pack` and `show` print one `key value` a line: the name, the root as hex,
 the body, table and chunk counts the kernel bakes, the entry count, the
 longest path and the size of the file
-([`main.rs:114`](src/main.rs#L114 "print_record")).
+([`tools/nonos_toolchain/src/main.rs:118`](src/main.rs#L118 "print_record")).
 
 `region` writes the `NONOS-TOOLS` partition: the list, then each bundle
 on the 4096-byte boundary after it, sorted by name
 ([`region.rs:19`](src/region.rs#L19 "region")). `records` writes the
 records file the kernel is built with. Both check every bundle whole, each
-chunk against its hash, before they place it.
+chunk against its hash, before they place it. `join` writes one records
+file of several, for a kernel whose image lays bundles recorded apart.
 
 `stick` lays that partition onto a stick image the seal made
 ([`stick.rs:43`](src/stick.rs#L43 "stick")): from the first MiB past
@@ -50,7 +52,7 @@ not in the bytes on the disk.
 
 Each name an image may ship has a budget, and the whole region a ceiling of
 6 GiB ([`budget.rs:14`](src/budget.rs#L14 "CEILING"),
-[`tools/nonos_toolchain/src/budget.rs:24`](src/budget.rs#L24 "BUDGETS")). `budget NAME` prints it for
+[`tools/nonos_toolchain/src/budget.rs:27`](src/budget.rs#L27 "BUDGETS")). `budget NAME` prints it for
 the image build to pass to `pack`, and a name with none is refused. Go is
 measured (283 MB); the others are the room each build is allowed until its
 first measured size replaces it. The ceiling holds every budget at once, and
@@ -64,7 +66,8 @@ Their budgets are their measured sizes with room to grow
 (`tools/nonos_test_image/store-sizes.txt`). The kernel bakes their records
 from a file the Nix build of that kernel writes, named by
 `NONOS_TOOLCHAIN_RECORDS`, which a release kernel refuses, so a release
-bakes `records.bin` alone and lays neither
+bakes `records.bin` alone and lays neither. A development image given
+toolchains as well bakes the records of both, joined
 (`tools/nix/image.nix`, `tools/nonos_seal/test_region.py`).
 
 ## A development image with toolchains

@@ -94,11 +94,12 @@ class Region(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, self.assertRaisesRegex(SystemExit, "no toolchain-records.bin"):
             test_region.records(d)
 
-    def test_packs_and_named_toolchains_do_not_share_an_image(self):
-        with self.assertRaisesRegex(SystemExit, "another image"):
-            test_region.refuse_both(["/w/r-test.tc"], ["/w/rust.tc"])
-        test_region.refuse_both(["/w/r-test.tc"], [])
-        test_region.refuse_both([], ["/w/rust.tc"])
+    def test_the_seal_lays_the_packs_and_the_named_toolchains_together(self):
+        seal = (HERE.parent / "nonos_seal/__main__.py").read_text()
+        self.assertIn("entries, tools, packs + bundles,", seal)
+        nix = (HERE.parent / "nix/image.nix").read_text()
+        self.assertRegex(nix, r"join \$out/records\.bin region\.bin \$\{src\.root \+ "
+                              r'"/nonos-data/toolchains/records\.bin"\}')
 
 
 if __name__ == "__main__":

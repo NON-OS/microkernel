@@ -124,9 +124,8 @@ def seal(steps):
     # the kernel baked, and never into the store (test_region.py).
     entries, region = test_region.split(entries)
     packs = test_region.pack(step, tools, region, work)
-    test_region.refuse_both(packs, bundles)
     if packs:
-        img = media.usb(step, out, esp, entries, tools, packs,
+        img = media.usb(step, out, esp, entries, tools, packs + bundles,
                         test_region.records(nix_build(step, f"{attr}.kernel")))
     else:
         img = media.usb(step, out, esp, entries, tools, bundles)

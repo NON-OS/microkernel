@@ -5,7 +5,7 @@
 //! A region and a records file built from packed bundles, read back the
 //! way the kernel reads them.
 
-use nonos_toolchain::{records, region, PackError};
+use nonos_toolchain::{join, records, region, PackError};
 use nonos_toolchain_bundle::{
     bundle_len, parse_list, parse_records, write, BundleError, Item, Kind, Mode, Record, LIST_LEN,
 };
@@ -45,4 +45,15 @@ fn two_bundles_of_one_name_build_nothing() {
     let bundles = [bundle("go", 10), bundle("go", 20)];
     assert_eq!(records(&bundles), Err(PackError::Bundle(BundleError::Name)));
     assert!(matches!(region(&bundles), Err(PackError::Region(_))));
+}
+
+#[test]
+fn records_files_made_apart_join_to_the_file_of_all_their_bundles() {
+    let bundles = [bundle("r-test", 90_000), bundle("linux", 10), bundle("java-test", 20)];
+    let packs = records(&[bundles[0].clone(), bundles[2].clone()]).expect("packs");
+    let named = records(&bundles[1..2]).expect("named");
+    assert_eq!(join(&[packs.clone(), named.clone()]), records(&bundles));
+    assert_eq!(join(&[packs.clone(), Vec::new()]), Ok(packs.clone()));
+    assert_eq!(join(&[packs.clone(), packs.clone()]), Err(PackError::Bundle(BundleError::Name)));
+    assert_eq!(join(&[packs, named[1..].to_vec()]), Err(PackError::Bundle(BundleError::Short)));
 }

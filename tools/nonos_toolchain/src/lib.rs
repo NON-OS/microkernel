@@ -21,6 +21,6 @@ pub use budget::{budget, BUDGETS, CEILING};
 pub use check::{check, check_line, Served};
 pub use error::PackError;
 pub use pack::{hex, pack, Packed, Part};
-pub use region::{records, region, region_under};
+pub use region::{join, records, region, region_under};
 pub use stick::{stick, Extent, TOOLS_TYPE};
 pub use tree::{read, Leaf};
