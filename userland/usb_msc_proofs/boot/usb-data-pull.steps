@@ -21,7 +21,10 @@
 # pull_write_tests), so no caller waits on it, and the disk is kept for the
 # boot: no write goes to another disk (src/hardware/block_device/kept.rs).
 # The first request the kept disk answers as no disk says so once, in words
-# (src/hardware/block_device/gone_rule.rs). The machine runs on and nothing
+# (src/hardware/block_device/gone_rule.rs). Nothing asks the disk by itself:
+# the store is read from the loader's copy in memory, so the Terminal asks
+# it, by listing a bundle under /toolchains, whose table lies on the disk
+# alone. The machine runs on and nothing
 # panics: Settings still opens after the pull.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
@@ -80,6 +83,8 @@ until:[USB-MSC] port:1200
 then:[TOOLS] tools list at LBA:600
 then:[BLOCK] NONOS disk on :600
 unplug:lane-usb-stick
+type:cpython -c "import os; t = '/toolchains'; n = sorted(os.listdir(t)); print('[PULL-READ]', n and len(os.listdir(os.path.join(t, n[0]))))"
+key:ret
 then:[BLOCK] the disk the store is on stopped answering:120
 wait:30
 type:run settings
