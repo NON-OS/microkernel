@@ -17,12 +17,13 @@ STEPS = {
         "expect": "Saved, after the seconds counted, with the file named",
     },
     "wipe, then restore from the backup file": {
-        "do": "Settings, forget this wallet; then Restore from a backup file "
-              "with the same password.",
+        "do": "Settings, “Remove this wallet from this computer”; then "
+              "“Restore from a backup file” with the same password.",
         "expect": "the same 0x address and the same nox1 fingerprint as before",
     },
     "restore from the words, same addresses on both sides": {
-        "do": "Forget the wallet again and restore it from the 24 words.",
+        "do": "“Remove this wallet from this computer” again, then "
+              "“Restore from words” with the 24 words.",
         "expect": "the same 0x address, nox1 fingerprint and settle account",
     },
     "receive on both sides": {

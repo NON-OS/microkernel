@@ -14,6 +14,7 @@ import sys
 import tempfile
 import threading
 import time
+import re
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -113,6 +114,16 @@ class Steps(unittest.TestCase):
         self.assertEqual(named, set(image_steps.STEPS))
         for step in image_steps.STEPS.values():
             self.assertTrue(step["do"] and step["expect"])
+
+    def test_every_label_a_step_names_is_one_the_wallet_draws(self):
+        # A label in “ ” is what a person looks for on the screen: each
+        # one is a string of the wallet's own source, word for word.
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../userland/capsule_wallet_nonos/src")
+        drawn = "".join(open(os.path.join(d, f)).read() for d, _, fs in os.walk(root) for f in fs if f.endswith(".rs"))
+        named = [m for step in image_steps.STEPS.values() for m in re.findall("\u201c([^\u201d]+)\u201d", step["do"])]
+        self.assertGreaterEqual(len(named), 4)
+        for label in named:
+            self.assertIn(f'"{label}"', drawn, label)
 
 
 if __name__ == "__main__":
