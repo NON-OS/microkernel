@@ -37,6 +37,11 @@ pub const TRY_AGAIN: &str = "Try again  (Ctrl+R)";
 pub const SETTING_UP: &str = "SimpleX is being set up";
 /// Why the core stopped when the launch itself was refused.
 pub const NOT_SET_UP: &str = "SimpleX could not be set up; try again";
+/// The core is software installed here, which setup's choice does not run.
+pub const NOT_ALLOWED: &str =
+    "SimpleX is software installed on this computer, and this computer was \
+     set up to run only NONOS software. To use it, allow \"Also software installed here\" at \
+     setup's Installed software step; SimpleX starts by itself once it is allowed.";
 
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
