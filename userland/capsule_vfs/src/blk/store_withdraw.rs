@@ -42,3 +42,26 @@ pub fn withdraw(name: &str, data: &[u8]) -> Result<(), BlkError> {
     write_payload(entry.offset, &alloc::vec![0u8; data.len()])?;
     erase_slot(&t.toc, entry.slot)
 }
+
+/// The zeros a forget writes a call: whole sectors, so each call starts on one.
+const ZEROS: usize = 64 * 1024;
+
+/// A record taken off the disk at the word of its file's owner, on a boot
+/// that keeps or one that does not: wiped where it lies as a withdrawal is,
+/// its payload zeroed first, a window at a time, then its descriptor. Only
+/// zeros are written, so an amnesic boot may do it too; a name the disk does
+/// not hold is no change.
+pub fn forget(name: &str) -> Result<(), BlkError> {
+    let t = Table::read()?;
+    let Some(entry) = t.entries.iter().find(|e| e.name == name) else {
+        return Ok(());
+    };
+    let zeros = alloc::vec![0u8; ZEROS.min(entry.len as usize)];
+    let mut done = 0u64;
+    while done < entry.len {
+        let n = (entry.len - done).min(ZEROS as u64) as usize;
+        write_payload(entry.offset + done, &zeros[..n])?;
+        done += n as u64;
+    }
+    erase_slot(&t.toc, entry.slot)
+}
