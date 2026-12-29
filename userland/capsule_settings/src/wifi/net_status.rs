@@ -18,7 +18,9 @@
 //! an interface, so a failed lookup means the stack bound nothing.
 
 use super::lease::NetStatus;
-use super::lease_read::{decode, lease_body, BODY_LEN, HDR_LEN, MAGIC_NDHC, OP_LEASE_STATUS, VERSION};
+use super::lease_read::{
+    decode, lease_body, BODY_LEN, HDR_LEN, MAGIC_NDHC, OP_LEASE_STATUS, VERSION,
+};
 use super::net_poll::LEASE_TIMEOUT_MS;
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 

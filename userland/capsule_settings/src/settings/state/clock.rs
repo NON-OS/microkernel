@@ -52,6 +52,10 @@ pub fn judge(now: u64) -> Clock {
 
 /// The line under the label while the clock can judge a certificate.
 pub const CHECKED: &str = "Secure sites are checked against it.";
+/// The line under the label while the clock is right and the default
+/// network is Tor or Nym: net.ntp asks a time server on Direct alone, so on
+/// those routes the time is the machine clock and was never fetched.
+pub const NOT_FETCHED: &str = "Time is not fetched over Tor or Nym";
 /// The line before the page has read the clock.
 pub const UNREAD: &str = "Read each time this page opens";
 
@@ -63,5 +67,14 @@ pub fn said(c: Clock) -> (&'static str, Tone, &'static str) {
         Clock::Unset => ("Not set", Tone::Warn, SET_CLOCK),
         Clock::Wrong => ("Wrong", Tone::Warn, SET_CLOCK),
         Clock::Right => ("Set", Tone::Ok, CHECKED),
+    }
+}
+
+/// The line under the label, with the default network: on a route that is
+/// not Direct a right clock says the time was not fetched.
+pub fn note(c: Clock, direct: bool) -> &'static str {
+    match (c, direct) {
+        (Clock::Right, false) => NOT_FETCHED,
+        _ => said(c).2,
     }
 }
