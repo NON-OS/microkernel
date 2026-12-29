@@ -471,6 +471,7 @@
  "proofs-vmmouse_proofs": 0.6,
  "proofs-vmware_svga_proofs": 0.5,
  "proofs-vmxnet3_proofs": 0.5,
+ "proofs-wake_slot_proofs": 0.5,
  "proofs-wallet_proofs": 2.5,
  "proofs-wallet_proofs-dev-chain": 2.9,
  "proofs-wallet_proofs-direct-route": 2.6,

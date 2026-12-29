@@ -1,6 +1,6 @@
 # Code map: proof crates
 
-The 268 `*_proofs` directories under `userland/`: 15,451 files, 1,486,094 lines (2026-12-20). Each mounts real kernel or capsule source by `#[path]` and tests it on the host with `cargo test` [`userland/README.md:60`](../../userland/README.md#L60 "_proofs"), as `virtio_net_proofs` mounts the server of the virtio-net driver [`userland/virtio_net_proofs/src/server/mod.rs:20`](../../userland/virtio_net_proofs/src/server/mod.rs#L20 "path"). Back to [userland](userland.md).
+The 269 `*_proofs` directories under `userland/`: 15,451 files, 1,486,094 lines (2026-12-20). Each mounts real kernel or capsule source by `#[path]` and tests it on the host with `cargo test` [`userland/README.md:60`](../../userland/README.md#L60 "_proofs"), as `virtio_net_proofs` mounts the server of the virtio-net driver [`userland/virtio_net_proofs/src/server/mod.rs:20`](../../userland/virtio_net_proofs/src/server/mod.rs#L20 "path"). Back to [userland](userland.md).
 
 ## Members
 
@@ -71,8 +71,9 @@ The 268 `*_proofs` directories under `userland/`: 15,451 files, 1,486,094 lines 
 | [uvc_proofs](../../userland/uvc_proofs/README.md) | [virtio_blk_proofs](../../userland/virtio_blk_proofs/README.md) | [virtio_gpu_proofs](../../userland/virtio_gpu_proofs/README.md) | [virtio_input_proofs](../../userland/virtio_input_proofs/README.md) |
 | [virtio_net_proofs](../../userland/virtio_net_proofs/README.md) | [virtio_rng_proofs](../../userland/virtio_rng_proofs/README.md) | [virtio_scsi_proofs](../../userland/virtio_scsi_proofs/README.md) | [virtio_transport_proofs](../../userland/virtio_transport_proofs/README.md) |
 | [vmbus_proofs](../../userland/vmbus_proofs/README.md) | [vmmdev_proofs](../../userland/vmmdev_proofs/README.md) | [vmmouse_proofs](../../userland/vmmouse_proofs/README.md) | [vmware_svga_proofs](../../userland/vmware_svga_proofs/README.md) |
-| [vmxnet3_proofs](../../userland/vmxnet3_proofs/README.md) | [wallet_proofs](../../userland/wallet_proofs/README.md) | [wallet_screen_proofs](../../userland/wallet_screen_proofs/README.md) | [wallpaper_catalog_proofs](../../userland/wallpaper_catalog_proofs/README.md) |
-| [wifi_panel_proofs](../../userland/wifi_panel_proofs/README.md) | [wm_proofs](../../userland/wm_proofs/README.md) | [xhci_proofs](../../userland/xhci_proofs/README.md) | [zerostate_proofs](../../userland/zerostate_proofs/README.md) |
+| [vmxnet3_proofs](../../userland/vmxnet3_proofs/README.md) | [wake_slot_proofs](../../userland/wake_slot_proofs/README.md) | [wallet_proofs](../../userland/wallet_proofs/README.md) | [wallet_screen_proofs](../../userland/wallet_screen_proofs/README.md) |
+| [wallpaper_catalog_proofs](../../userland/wallpaper_catalog_proofs/README.md) | [wifi_panel_proofs](../../userland/wifi_panel_proofs/README.md) | [wm_proofs](../../userland/wm_proofs/README.md) | [xhci_proofs](../../userland/xhci_proofs/README.md) |
+| [zerostate_proofs](../../userland/zerostate_proofs/README.md) | | | |
 
 ## Limits
 

@@ -17,41 +17,30 @@
 //! Wakes an interrupt had to leave, kept until a tick can make them.
 
 use super::retry::try_wake_now;
-use core::sync::atomic::Ordering;
+use super::slot_sync::AtomicU32;
+use super::slots;
 
 /*
- * Wakes an interrupt could not do on the spot. A slot holds a pid or 0; a
- * full list falls back to the retry of the caller (false), as before.
+ * Wakes an interrupt could not do on the spot (slots.rs). A full list falls
+ * back to the retry of the caller (false), as before. A wake whose retry
+ * fails and finds no slot left is not lost for good: every waker that keeps
+ * one here leaves the sleeper's own deadline in the sleep table, so the tick
+ * sweep makes it at that deadline (sweep.rs).
  */
 const DEFERRED_SLOTS: usize = 64;
-static DEFERRED: [core::sync::atomic::AtomicU32; DEFERRED_SLOTS] =
-    [const { core::sync::atomic::AtomicU32::new(0) }; DEFERRED_SLOTS];
+static DEFERRED: [AtomicU32; DEFERRED_SLOTS] = [const { AtomicU32::new(0) }; DEFERRED_SLOTS];
 
 pub(super) fn defer(pid: u32) -> bool {
-    for slot in DEFERRED.iter() {
-        let held = slot.load(Ordering::Acquire);
-        if held == pid {
-            return true;
-        }
-        if held == 0 && slot.compare_exchange(0, pid, Ordering::AcqRel, Ordering::Acquire).is_ok() {
-            return true;
-        }
-    }
-    false
+    slots::keep(&DEFERRED, pid)
+}
+
+/// Whether a wake is still put off, for the timer to come back for it.
+pub fn deferred_pending() -> bool {
+    slots::pending(&DEFERRED)
 }
 
 /// Run the wakes interrupts had to leave, from the timer tick of every CPU. A
 /// state still held elsewhere stays for the next tick.
-/// Whether a wake is still put off, for the timer to come back for it.
-pub fn deferred_pending() -> bool {
-    DEFERRED.iter().any(|slot| slot.load(Ordering::Acquire) != 0)
-}
-
 pub fn drain_deferred() {
-    for slot in DEFERRED.iter() {
-        let pid = slot.swap(0, Ordering::AcqRel);
-        if pid != 0 && !try_wake_now(pid) {
-            let _ = slot.compare_exchange(0, pid, Ordering::AcqRel, Ordering::Acquire);
-        }
-    }
+    let _ = slots::drain(&DEFERRED, try_wake_now);
 }

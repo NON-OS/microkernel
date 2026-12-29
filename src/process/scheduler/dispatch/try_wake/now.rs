@@ -72,3 +72,14 @@ pub fn try_wake_process(pid: u32) -> bool {
     }
     true
 }
+
+/// The wake of a deadline that has passed, for the tick sweep: made now, or
+/// false with nothing kept, so the sweep leaves the deadline in the table
+/// for its next tick (sweep.rs). Kept here instead, the wake was the only
+/// thing left that would end the sleep, and a kept wake can go unmade.
+pub(in super::super) fn try_wake_due(pid: u32) -> bool {
+    let _irq = disable_interrupts_guard();
+    // Bumped before the state lock, as in `try_wake_process`.
+    wake_slot(pid).fetch_add(1, Ordering::AcqRel);
+    super::retry::try_wake_now(pid)
+}

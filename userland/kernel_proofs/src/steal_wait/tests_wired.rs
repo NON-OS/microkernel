@@ -30,9 +30,9 @@ const STATS: &str = include_str!("../../../../src/process/scheduler/cpu_stats.rs
 fn a_wait_is_read_as_it_sleeps_is_woken_and_runs() {
     let insert = SLEEP.find("SLEEPING_PROCESSES.write().insert(pid, wake_time_ms);").unwrap();
     assert!(SLEEP[insert..].contains("super::wait_reading::slept(pid, wake_time_ms);"));
-    assert!(
-        SWEEP.contains("if try_wake_process(pid) {\n            super::wait_reading::woken(pid);")
-    );
+    assert!(SWEEP.contains(
+        "if super::sweep_step::due((pid, wt), take, try_wake_due, keep) {\n            super::wait_reading::woken(pid);"
+    ));
     let switch = YIELD.find("contract_switch(SwitchIntent::Yield)").unwrap();
     let closed = switch + YIELD[switch..].find("});").unwrap();
     assert!(
