@@ -34,6 +34,7 @@ mod external;
 mod external_io;
 mod external_route;
 mod external_stop;
+pub mod front_ended;
 mod hang_up;
 pub mod job_said;
 mod pause;

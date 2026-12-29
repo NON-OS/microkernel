@@ -47,6 +47,13 @@ pub mod dev_refused;
 #[cfg(test)]
 #[path = "../../nonos_dev/src/words.rs"]
 pub mod dev_words;
+/* The line the job in front leaves on the log as the prompt takes the keys
+ * again. */
+#[cfg(test)]
+#[path = "../../capsule_terminal/src/jobs/front_ended.rs"]
+pub mod front_ended;
+#[cfg(test)]
+mod front_ended_tests;
 /* The line Ctrl+C leaves when it stops a program. */
 #[cfg(test)]
 #[path = "../../capsule_terminal/src/jobs/stopped_said.rs"]

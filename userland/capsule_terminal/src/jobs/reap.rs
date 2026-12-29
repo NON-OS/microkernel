@@ -36,6 +36,8 @@ pub(super) fn reap(state: &mut State) {
         } else if let Some(env) = fg_env.take() {
             let elapsed = (mk_time_millis() - state.fg_started_ms).clamp(0, u32::MAX as i64) as u32;
             state.close_block(status == 0, elapsed);
+            let ended = super::front_ended::front_ended(status, elapsed);
+            let _ = nonos_libc::slice::bytes::debug_line(ended.as_ref());
             // As Enter does after a command: blocks whose lines the
             // scrollback has dropped while the job printed go with them.
             state.evict_blocks();
