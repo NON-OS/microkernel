@@ -21,7 +21,7 @@
 use crate::arrange_wire::ARRANGEMENT_LEN;
 use crate::ncmp;
 use crate::protocol::*;
-use crate::relay_table::{relayed, RELAY};
+use crate::relay_table::{relayed, ANSWER_MAX, RELAY};
 
 #[test]
 fn each_settings_op_becomes_the_compositor_op_of_its_meaning() {
@@ -53,4 +53,11 @@ fn none_of_the_shells_own_ops_is_sent_on() {
     }
     assert_eq!(RELAY.len(), 6);
     assert_eq!(relayed(0x000F), None, "nothing past the last");
+}
+
+#[test]
+fn every_answer_fits_the_buffer_the_shell_reads_it_into() {
+    assert!(RELAY.iter().all(|r| r.2 <= ANSWER_MAX));
+    assert_eq!(ANSWER_MAX, ARRANGEMENT_LEN, "the arrangement is the longest");
+    const { assert!(ANSWER_MAX > 32, "the 32-byte buffer that cut the arrangement") };
 }

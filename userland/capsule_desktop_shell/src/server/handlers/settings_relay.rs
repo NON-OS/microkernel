@@ -21,7 +21,7 @@
 //! the displays. The body goes through unchanged; the compositor checks it.
 //! Which ops, and what each answers, is `relay_table`.
 
-use super::relay_table::relayed;
+use super::relay_table::{relayed, ANSWER_MAX};
 use crate::compositor_client::wire::{call_boot, call_payload_within, CONTROL_REPLY_TIMEOUT_MS};
 use crate::protocol::{Request, E_PERM};
 use crate::server::handlers::instances::each_live_pid;
@@ -49,7 +49,8 @@ pub fn relay(ctx: &mut Context, sender: u32, req: &Request, body: &[u8], tx: &mu
         let _ = respond::status(sender, req, rc, tx);
         return true;
     }
-    let mut out = [0u8; 32];
+    // As long as the longest answer: the arrangement is 36 bytes.
+    let mut out = [0u8; ANSWER_MAX];
     // A display control may wait on a monitor's own reading.
     let wait = CONTROL_REPLY_TIMEOUT_MS;
     match call_payload_within(port, op, rid, body, &mut out[..len], wait) {
