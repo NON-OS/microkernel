@@ -22,7 +22,8 @@ use super::focus::Conn;
 pub const INVITATION: &str = "a one-time link for one person: show the code or copy the link";
 
 pub const NO_ADDRESS: &str = "no address yet; type /address to make one";
-pub const NOT_A_LINK: &str = "that is not a SimpleX link: it starts with https:// or simplex:/";
+pub const NOT_A_LINK: &str =
+    "that is not a SimpleX link: paste the whole link they gave you, which starts with https:// or simplex:/";
 
 /// Above the oldest item kept, while the page before it is on its way.
 pub const FETCHING_OLDER: &str = "fetching older messages";
@@ -35,8 +36,19 @@ pub const NEWER_BELOW: &str = "newer messages below: Page Down";
 pub const TRY_AGAIN: &str = "Try again  (Ctrl+R)";
 /// The core's pane while every launch answers busy: init is installing it.
 pub const SETTING_UP: &str = "SimpleX is being set up";
+/// What the install waits for, and how long it may take.
+pub const SETTING_UP_NOTE: &str = "Its chat program is installed from the install medium, or from \
+     the Marketplace over Tor when the medium does not carry it. This takes a few minutes, up to \
+     about fifteen on a slow machine; the window goes on by itself.";
+/// The core's pane while its first start runs.
+pub const STARTING: &str = "Starting SimpleX";
+/// What the first start waits for, and how long it may take: its runs are
+/// waited for up to start_phase.rs WAIT_MS, ten minutes.
+pub const STARTING_NOTE: &str = "The first start makes its databases. This can take up to ten \
+     minutes on a slow machine; the window goes on by itself.";
 /// Why the core stopped when the launch itself was refused.
-pub const NOT_SET_UP: &str = "SimpleX could not be set up; try again";
+pub const NOT_SET_UP: &str = "SimpleX could not be set up. Press Ctrl+R to try again; if it \
+     fails again, the Marketplace says why under SimpleX.";
 /// The core is software installed here, which setup's choice does not run,
 /// on a start that keeps nothing: setup asks again at the next start.
 pub const NOT_ALLOWED: &str =
@@ -93,4 +105,24 @@ pub const KEYS: [&str; 4] = ["Ctrl+N invite", "Ctrl+D address", "Ctrl+L connect"
 pub const HOME_LIVE: &str =
     "This session is live: when the computer powers off, the profile, contacts and messages go with it.";
 
-pub const CONNECTING: &str = "connecting; the chat appears when they accept";
+pub const CONNECTING: &str =
+    "connecting over Tor, which can take a few minutes; the chat appears when they accept";
+
+/// The core could not write: the computer has no room left.
+pub const NO_ROOM: &str = "SimpleX has no room left to save on this computer: delete files or \
+     chats you do not need, then try again";
+
+/// Whether the core's error names, `words`, say it had no room to write:
+/// a name that ends in "full" (SQLite's FULL, a store full) or speaks of no
+/// space.
+pub fn no_room(words: &str) -> bool {
+    words.split_whitespace().any(|w| {
+        let w = w.to_ascii_lowercase();
+        w.ends_with("full") || w.contains("nospace") || w == "enospc"
+    })
+}
+
+/// Anything else the core refused, `words` its own names for it.
+pub fn refused(words: &str) -> alloc::string::String {
+    alloc::format!("SimpleX could not do that ({words}): try again in a moment, and close and open SimpleX if it keeps failing")
+}

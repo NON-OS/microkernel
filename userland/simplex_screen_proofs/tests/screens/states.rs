@@ -240,3 +240,62 @@ pub fn none_open() -> Model {
     (m.selected, m.focus) = (None, Focus::List);
     m
 }
+
+/// The core's install from the medium or the Marketplace, waited for.
+pub fn installing() -> Model {
+    let mut m = Model::new();
+    m.outbox.clear();
+    m
+}
+
+/// The core's first start asked a name: the field and why it is asked.
+pub fn name_asked() -> Model {
+    let mut m = first_name();
+    m.asked_name();
+    m
+}
+
+/// A link handed to the core, its contact not joined yet: waited for over Tor.
+pub fn connecting() -> Model {
+    let mut m = first_empty();
+    m.on_key(simplex_screen_proofs::model::focus::Key::Connect);
+    m.insert("https://smp4.simplex.im/i#qwerty");
+    m.on_key(simplex_screen_proofs::model::focus::Key::Enter);
+    m.outbox.clear();
+    m
+}
+
+/// A pasted text that is no SimpleX link, refused in the field.
+pub fn bad_link() -> Model {
+    let mut m = first_empty();
+    m.on_key(simplex_screen_proofs::model::focus::Key::Connect);
+    m.insert("hello there");
+    m.on_key(simplex_screen_proofs::model::focus::Key::Enter);
+    m
+}
+
+/// The person's own server refused by the core while it was set.
+pub fn server_refused() -> Model {
+    let mut m = contacts(&[item(1, "hi", false)]);
+    // An SMP address is a key, an at sign and the host.
+    (m.focus, m.compose) = (Focus::Compose, ["/server smp://k3y", "smp.example.org"].join("@"));
+    m.submit();
+    say(&mut m, r#"{"type":"serverTestResult","testFailure":null}"#);
+    say(
+        &mut m,
+        r#"{"type":"chatCmdError","chatError":{"type":"error","errorType":{"type":"invalidServer"}}}"#,
+    );
+    m.outbox.clear();
+    m
+}
+
+/// The core could not write: its store is full, over a long chat, so the
+/// notice's lines push the chat down rather than over it.
+pub fn no_room() -> Model {
+    let mut m = chat_200();
+    say(
+        &mut m,
+        r#"{"type":"chatCmdError","chatError":{"type":"errorStore","storeError":{"type":"databaseFull"}}}"#,
+    );
+    m
+}

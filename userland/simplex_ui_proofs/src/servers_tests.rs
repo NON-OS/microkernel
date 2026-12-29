@@ -96,7 +96,10 @@ fn a_failed_test_sets_nothing_and_says_why_held() {
     m.apply(event(failed));
     assert!(m.outbox.is_empty(), "a server that failed is never set");
     assert!(m.server.is_none());
-    assert!(m.notice.starts_with("the server at smp.example.org did not pass the test: TSConnect"));
+    assert!(m
+        .notice
+        .starts_with("the server at smp.example.org did not answer the test (TSConnect"));
+    assert!(m.notice.ends_with("check its address, or keep the servers you had"), "{}", m.notice);
     assert!(!m.notice.chars().any(|c| c.is_control() || c == '\u{202e}'), "{:?}", m.notice);
 }
 
@@ -105,7 +108,10 @@ fn a_refusal_while_setting_is_said_and_a_result_not_asked_for_is_not_used() {
     let mut m = typed(&format!("/server {SRV}"));
     m.apply(event(r#"{"type":"serverTestResult","testFailure":null}"#));
     m.apply(event(r#"{"type":"chatCmdError","chatError":{"type":"error","errorType":{"type":"invalidServer"}}}"#));
-    assert_eq!(m.notice, "the server at smp.example.org was not set: error invalidServer");
+    assert_eq!(
+        m.notice,
+        "the server at smp.example.org was not set (error invalidServer): check its address and type /server again"
+    );
     assert!(m.server.is_none());
     let mut idle = ready();
     idle.outbox.clear();

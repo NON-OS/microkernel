@@ -15,13 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The right pane's header: the open chat's name, what carries the frames,
-//! and under it the last thing the core said that is not a message.
+//! and under it the last thing the core said that is not a message, wrapped
+//! on up to NOTICE_LINES lines so what to do is never cut away.
 
 use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::width;
-use super::fit::ellipsize;
-use super::metrics::{HEADER_H, PAD, SMALL_PX, TITLE_PX};
+use alloc::string::String;
+use alloc::vec::Vec;
+
+use super::fit::{ellipsize, wrap};
+use super::metrics::{Metrics, HEADER_H, PAD, SMALL_LINE, SMALL_PX, TITLE_PX};
 use super::view::{Span, View};
 
 pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
@@ -43,9 +47,34 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     let name = model.current().map_or("SimpleX", |chat| chat.name.as_str());
     let name = ellipsize(name, TITLE_PX, right.saturating_sub(s.x + 2 * pad));
     fb.text_ttf((s.x + pad) as i32, m.px(15) as i32, &name, c.text, TITLE_PX);
-    if !model.notice.is_empty() {
-        let line = ellipsize(&model.notice, SMALL_PX, s.w.saturating_sub(2 * pad));
-        let ink = if model.route_down { c.fail } else { c.muted };
-        fb.text_ttf((s.x + pad) as i32, (bottom + m.px(6)) as i32, &line, ink, SMALL_PX);
+    let lines = notice_lines(&model.notice, s.w.saturating_sub(2 * pad));
+    fb.fill_rect(s.x, bottom, s.w, notice_band(m, lines.len()), c.ground);
+    let ink = if model.route_down { c.fail } else { c.muted };
+    for (i, line) in lines.iter().enumerate() {
+        let y = bottom + m.px(6) + i as u32 * m.px(SMALL_LINE);
+        fb.text_ttf((s.x + pad) as i32, y as i32, line, ink, SMALL_PX);
     }
+}
+
+/// The most lines the notice takes under the header.
+pub const NOTICE_LINES: usize = 3;
+
+/// The notice wrapped to `w`, on at most NOTICE_LINES lines, the last cut
+/// with an ellipsis when it goes on.
+pub fn notice_lines(notice: &str, w: u32) -> Vec<String> {
+    if notice.is_empty() {
+        return Vec::new();
+    }
+    let mut lines = wrap(notice, SMALL_PX, w);
+    if lines.len() > NOTICE_LINES {
+        let rest = lines.split_off(NOTICE_LINES - 1).join(" ");
+        lines.push(ellipsize(&rest, SMALL_PX, w));
+    }
+    lines
+}
+
+/// The height under the header the notice's `lines` take: one line's band
+/// with none or one, and a line more for each after.
+pub fn notice_band(m: Metrics, lines: usize) -> u32 {
+    m.px(28) + lines.saturating_sub(1) as u32 * m.px(SMALL_LINE)
 }

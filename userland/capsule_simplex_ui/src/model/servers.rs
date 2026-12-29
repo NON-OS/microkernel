@@ -86,7 +86,9 @@ impl Model {
         let Some(Server::Testing(address)) = self.server.take() else { return };
         let host = smp_host(&address).unwrap_or("");
         if !passed {
-            self.notice = format!("the server at {host} did not pass the test: {why}");
+            self.notice = format!(
+                "the server at {host} did not answer the test ({why}): check its address, or keep the servers you had"
+            );
             return;
         }
         self.notice = format!("the server at {host} passed; making it yours");
@@ -106,7 +108,10 @@ impl Model {
     pub(super) fn server_refused(&mut self, why: &str) -> bool {
         let Some(s) = self.server.take() else { return false };
         let (Server::Testing(a) | Server::Setting(a)) = &s;
-        self.notice = format!("the server at {} was not set: {why}", smp_host(a).unwrap_or(""));
+        self.notice = format!(
+            "the server at {} was not set ({why}): check its address and type /server again",
+            smp_host(a).unwrap_or("")
+        );
         true
     }
 }

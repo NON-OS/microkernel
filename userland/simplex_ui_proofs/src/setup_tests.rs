@@ -65,3 +65,64 @@ fn it_asks_the_kernel_again_only_on_the_persons_word() {
     assert!(again - at - 3_600_000 <= EVERY_MS, "asked at once");
     assert_eq!(s.phase, Phase::Stopped(NOT_ALLOWED));
 }
+
+/// Each wait says what it waits for and how long it may take, and each
+/// failure is one sentence with what to do.
+#[test]
+fn each_wait_says_how_long_and_each_failure_what_to_do() {
+    use crate::model::route::NO_ROUTE;
+    use crate::model::says::{
+        no_room, refused, CONNECTING, NOT_A_LINK, NOT_SET_UP, NO_ROOM, SETTING_UP_NOTE,
+        STARTING_NOTE,
+    };
+    for (wait, how_long) in [
+        (SETTING_UP_NOTE, "fifteen"),
+        (STARTING_NOTE, "ten minutes"),
+        (CONNECTING, "a few minutes"),
+        (NO_ROUTE, "a few minutes"),
+    ] {
+        assert!(wait.contains(how_long), "{wait}");
+    }
+    for (failure, what_to_do) in [
+        (NOT_A_LINK, "paste the whole link"),
+        (NOT_SET_UP, "Press Ctrl+R"),
+        (NO_ROOM, "delete files or chats"),
+        (NO_ROUTE, "check the network in Settings"),
+        (NOT_ALLOWED, "choose \"Also software installed here\""),
+    ] {
+        assert!(failure.contains(what_to_do), "{failure}");
+    }
+    let said = refused("errorAgent CMD PROHIBITED");
+    assert!(
+        said.contains("(errorAgent CMD PROHIBITED)") && said.contains("close and open SimpleX"),
+        "{said}"
+    );
+    for full in [
+        "errorStore SQLiteFull",
+        "errorDatabase full",
+        "errorChat ENOSPC",
+        "errorAgent INTERNAL noSpace",
+    ] {
+        assert!(no_room(full), "{full}");
+    }
+    for other in
+        ["errorAgent BROKER NETWORK", "error invalidServer", "errorStore userNotFound", "fully"]
+    {
+        assert!(!no_room(other), "{other}");
+    }
+}
+
+/// An error that names a full store says the computer has no room, and
+/// another names itself in a sentence that says what to do.
+#[test]
+fn a_full_store_is_said_as_no_room_and_another_error_as_what_to_do() {
+    use crate::fixture::{event, ready};
+    use crate::model::says::NO_ROOM;
+    let mut m = ready();
+    m.apply(event(r#"{"type":"chatCmdError","chatError":{"type":"errorStore","storeError":{"type":"databaseFull"}}}"#));
+    assert_eq!(m.notice, NO_ROOM);
+    m.apply(event(
+        r#"{"type":"chatCmdError","chatError":{"type":"error","errorType":{"type":"prohibited"}}}"#,
+    ));
+    assert!(m.notice.starts_with("SimpleX could not do that (error prohibited)"), "{}", m.notice);
+}

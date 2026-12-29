@@ -24,7 +24,9 @@ use super::state::Model;
 
 /// What the header says while there is no route.
 pub const NO_ROUTE: &str =
-    "no route to the SimpleX relays yet: Tor or Nym is not carrying it; messages go when it does";
+    "no route to the SimpleX relays yet: Tor or Nym is not carrying it, which \
+     can take a few minutes after start; messages go when it does, and if it stays, check the \
+     network in Settings";
 
 /// The faults of a relay the core could not reach, under `errorAgent BROKER`.
 const UNREACHED: [&str; 5] = ["NETWORK", "HOST", "TIMEOUT", "TRANSPORT", "NO_SERVICE"];

@@ -22,6 +22,7 @@ use nonos_app_skeleton::runner::fit_rule::fit_manifest;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::decorations::content_rect_at;
 use nonos_toolkit::design::scale::scale;
+use simplex_screen_proofs::model::says::{NOT_ALLOWED, NOT_SET_UP};
 use simplex_screen_proofs::model::screen::Screen;
 use simplex_screen_proofs::model::state::Model;
 use simplex_screen_proofs::ui::manifest::manifest;
@@ -50,8 +51,35 @@ pub const STATES: [Drawn; 9] = [
     ("simplex_09_none_open", states::none_open),
 ];
 
+/// Each wait and each failure from first start to first chat, drawn on a
+/// 1080p canvas and on half its width, where every line must still say
+/// what it waits for or what to do.
+const WAIT_CANVASES: [(u32, u32, u32); 2] = [(1920, 1080, 5), (960, 1080, HALF_QUARTERS)];
+const HALF_QUARTERS: u32 = 4;
+
+/// A frame name, the model, and the pane the start has it show.
+type Waited = (&'static str, fn() -> Model, Screen);
+
+pub const WAITS: [Waited; 10] = [
+    ("simplex_wait_01_installing", states::installing, Screen::Installing),
+    ("simplex_wait_02_starting", states::installing, Screen::Starting),
+    ("simplex_wait_03_name_asked", states::name_asked, Screen::Chats),
+    ("simplex_wait_04_connecting", states::connecting, Screen::Chats),
+    ("simplex_wait_05_no_route", states::no_route, Screen::Chats),
+    ("simplex_fail_01_not_allowed", states::installing, Screen::Stopped(NOT_ALLOWED)),
+    ("simplex_fail_02_not_set_up", states::installing, Screen::Stopped(NOT_SET_UP)),
+    ("simplex_fail_03_bad_link", states::bad_link, Screen::Chats),
+    ("simplex_fail_04_server_refused", states::server_refused, Screen::Chats),
+    ("simplex_fail_05_no_room", states::no_room, Screen::Chats),
+];
+
 /// The window sized as fit_display sizes it, with no dock band.
-pub fn shot((dw, dh, quarters): (u32, u32, u32), model: &Model) -> Shot {
+pub fn shot(canvas: (u32, u32, u32), model: &Model) -> Shot {
+    shot_on(canvas, model, Screen::Chats)
+}
+
+/// The window on `screen`, as the start has the right pane show it.
+pub fn shot_on((dw, dh, quarters): (u32, u32, u32), model: &Model, screen: Screen) -> Shot {
     assert_eq!(quarters_for(dw, dh), quarters, "the scale the runner picks for {dw}x{dh}");
     learn_display(dw, dh);
     let mut m = manifest();
@@ -60,7 +88,7 @@ pub fn shot((dw, dh, quarters): (u32, u32, u32), model: &Model) -> Shot {
     let c = content_rect_at(at.width, at.height, false, quarters);
     let (w, h) = (c.w, c.h);
     let mut px = vec![0u32; (w * h) as usize];
-    let view = View::new(model, Screen::Chats, None);
+    let view = View::new(model, screen, None);
     paint(&mut PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h }, &view);
     Shot { w, h, px }
 }
@@ -71,6 +99,11 @@ fn the_simplex_window_matches_its_goldens_on_each_canvas() {
     for canvas in CANVASES {
         for (name, state) in STATES {
             check(name, &shot(canvas, &state()));
+        }
+    }
+    for canvas in WAIT_CANVASES {
+        for (name, state, screen) in WAITS {
+            check(name, &shot_on(canvas, &state(), screen));
         }
     }
 }
