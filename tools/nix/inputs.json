@@ -19717,6 +19717,7 @@
    ".cargo",
    "src/process/scheduler/dispatch/sweep_step.rs",
    "src/process/scheduler/dispatch/try_wake/slots.rs",
+   "src/process/scheduler/selection/on_cpu_slots.rs",
    "userland/wake_slot_proofs"
   ],
   "md": [],

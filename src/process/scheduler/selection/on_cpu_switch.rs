@@ -19,6 +19,7 @@
 use core::sync::atomic::Ordering;
 
 use super::on_cpu::{this_cpu, LEAVING, OWNED, TRACKED};
+use super::on_cpu_slots::{self, Entered};
 use super::on_cpu_space::SPACE_LEFT;
 
 /// What a switch replaced, so a switch that did not happen can be undone.
@@ -34,14 +35,10 @@ pub(crate) fn enter(next: u32) -> Undo {
         return Undo { owned: 0, leaving: 0, space: 0 };
     }
     let me = this_cpu();
-    let owned = OWNED[me].load(Ordering::Relaxed);
-    let leaving = LEAVING[me].load(Ordering::Relaxed);
     let space = SPACE_LEFT[me].load(Ordering::Relaxed);
-    if owned != next {
-        if owned != 0 {
-            LEAVING[me].store(owned, Ordering::SeqCst);
-        }
-        OWNED[me].store(next, Ordering::SeqCst);
+    let Entered { owned, leaving, freed } = on_cpu_slots::enter(&OWNED[me], &LEAVING[me], next);
+    if freed != 0 {
+        super::on_cpu_wake::left_claimable(freed);
     }
     /*
      * Cleared even when `next` is the pid owned: a recycled pid's tables are

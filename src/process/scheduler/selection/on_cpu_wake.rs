@@ -25,13 +25,12 @@
 //!
 //! So the wake goes to the project. A pid only being left is not claimable by
 //! anyone until its CPU is off that stack, so nobody is woken for it here;
-//! `release_leaving` wakes an idle CPU once the pid becomes claimable. A pid
-//! nobody names goes to any idle CPU, as before. The single-CPU image keeps
-//! the old path, which has nobody to wake.
-
-use core::sync::atomic::{fence, Ordering};
+//! `release_leaving`, or the next switch of that CPU, wakes an idle CPU once
+//! the pid becomes claimable. A pid nobody names goes to any idle CPU, as
+//! before. The single-CPU image keeps the old path, which has nobody to wake.
 
 use super::on_cpu::{this_cpu, LEAVING, OWNED, TRACKED};
+use super::on_cpu_slots::{self, Tell};
 use crate::smp::MAX_CPUS;
 
 /// Tell the CPU that can run `pid`, which the caller has just queued.
@@ -40,35 +39,20 @@ pub(crate) fn wake_for(pid: u32) {
         crate::smp::wake_idle_cpu();
         return;
     }
-    let me = this_cpu();
     let cpus = crate::smp::cpu_count().min(MAX_CPUS);
-    /*
-     * Pairs with the fence in `release_leaving`: either this reads the slot
-     * still naming the pid, or that CPU reads the queue already holding it.
-     * OWNED is read before LEAVING, as in `on_cpu::named_by`.
-     */
-    fence(Ordering::SeqCst);
-    if let Some(cpu) = (0..cpus).find(|&cpu| OWNED[cpu].load(Ordering::SeqCst) == pid) {
-        /*
-         * This CPU, owning it, is the one queueing it: it is yielding or
-         * being preempted and reaches the pick itself.
-         */
-        if cpu != me {
-            crate::smp::send_reschedule_ipi(cpu);
-        }
-        return;
+    match on_cpu_slots::tell(&OWNED[..cpus], &LEAVING[..cpus], this_cpu(), pid) {
+        Tell::Owner(cpu) => crate::smp::send_reschedule_ipi(cpu),
+        Tell::Itself | Tell::Nobody => {}
+        Tell::AnyIdle => crate::smp::wake_idle_cpu(),
     }
-    if (0..cpus).any(|cpu| LEAVING[cpu].load(Ordering::SeqCst) == pid) {
-        return;
-    }
-    crate::smp::wake_idle_cpu();
 }
 
 /// This CPU has stopped naming `left`. If it is queued, it is claimable only
 /// from now on, so an idle CPU is told.
 pub(super) fn left_claimable(left: u32) {
-    fence(Ordering::SeqCst);
-    if super::super::dispatch::is_in_run_queue(left) {
-        crate::smp::wake_idle_cpu();
-    }
+    on_cpu_slots::announce(
+        left,
+        super::super::dispatch::is_in_run_queue,
+        crate::smp::wake_idle_cpu,
+    );
 }

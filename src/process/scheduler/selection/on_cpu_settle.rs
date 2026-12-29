@@ -26,10 +26,8 @@ pub(crate) fn release_leaving() {
     if !TRACKED {
         return;
     }
-    let slot = &LEAVING[this_cpu()];
-    let left = slot.load(Ordering::Relaxed);
+    let left = super::on_cpu_slots::release(&LEAVING[this_cpu()]);
     if left != 0 {
-        slot.store(0, Ordering::SeqCst);
         /*
          * A waker that found the pid still named here woke nobody for it.
          */
