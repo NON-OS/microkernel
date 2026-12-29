@@ -230,5 +230,12 @@ class NoNode(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^\d\d ", text, re.M)), len(cases.CASES))
 
 
+
+class Clip(unittest.TestCase):
+    def test_the_terminal_is_raised_before_the_clipboard_is_read_into_it(self):
+        steps = rs.clip()
+        self.assertEqual(steps[:2], ["key:ctrl+alt+t", "then:[APP] Terminal: window raised:60"])
+        self.assertTrue(steps[2].startswith("type:cpython"))
+
 if __name__ == "__main__":
     unittest.main()

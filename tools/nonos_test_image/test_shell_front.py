@@ -115,6 +115,24 @@ def kept_boots(root):
     return {"kept": [lines((root / r.steps).read_text()) for r in kept_chain(rows)]}
 
 
+def wallet_boots():
+    """The boots of the wallet row (tools/wallet_e2e/row.py): the install,
+    the first start and the cases it drives, a restart starting the next."""
+    sys.path.insert(0, str(ROOT / "tools/wallet_e2e"))
+    import row_steps
+    chain = [lines((ROOT / "tools/nonos_test_image/kept/install.steps").read_text()), list(row_steps.FIRST)]
+    for case in row_steps.STEPS.values():
+        if case.get("cannot") or case.get("not_here"):
+            continue
+        for s in case["steps"]:
+            if s == row_steps.RESTART:
+                chain[-1] += row_steps.OFF
+                chain.append([])
+            elif not s.startswith("row:"):
+                chain[-1].append(s)
+    return {"wallet": chain}
+
+
 class ShellInFront(unittest.TestCase):
     def test_every_pair_walk_waits_for_the_shell_only_where_it_comes(self):
         listed = pairs.load((ROOT / pairs.REGISTRY).read_text())
@@ -126,6 +144,11 @@ class ShellInFront(unittest.TestCase):
     def test_the_kept_disk_walks_wait_for_the_shell_only_where_it_comes(self):
         boots = kept_boots(ROOT)
         self.assertEqual(len(boots["kept"]), 3)
+        self.assertEqual(walk(boots), [])
+
+    def test_the_wallet_row_waits_for_the_shell_only_where_it_comes(self):
+        boots = wallet_boots()
+        self.assertGreaterEqual(len(boots["wallet"]), 3, "the install, the first start and a restart")
         self.assertEqual(walk(boots), [])
 
     def test_a_walk_of_one_machine_waits_for_the_shell_only_where_it_comes(self):
