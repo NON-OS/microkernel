@@ -1,0 +1,50 @@
+[
+ {
+  "name": "ntp-call-unbounded",
+  "file": "userland/capsule_net_ntp/src/udp_client/call.rs",
+  "old": "    let rc = ipc_call(udp_port as u64, req, resp, CALL_WAIT_MS);",
+  "new": "    let rc = ipc_call(udp_port as u64, req, resp, 0);",
+  "crate": "userland/udp_proofs",
+  "test": "ntp_call_tests"
+ },
+ {
+  "name": "ntp-no-answer-silent",
+  "file": "userland/capsule_net_ntp/src/udp_client/call.rs",
+  "old": "        if MISSED.swap(op, Ordering::Relaxed) != op {\n            say_missed(op);\n        }",
+  "new": "        MISSED.store(op, Ordering::Relaxed);",
+  "crate": "userland/udp_proofs",
+  "test": "ntp_call_tests"
+ },
+ {
+  "name": "ntp-no-answer-said-every-time",
+  "file": "userland/capsule_net_ntp/src/udp_client/call.rs",
+  "old": "        if MISSED.swap(op, Ordering::Relaxed) != op {",
+  "new": "        if MISSED.swap(op, Ordering::Relaxed) != u16::MAX {",
+  "crate": "userland/udp_proofs",
+  "test": "ntp_call_tests"
+ },
+ {
+  "name": "ntp-answer-not-forgotten",
+  "file": "userland/capsule_net_ntp/src/udp_client/call.rs",
+  "old": "    MISSED.store(0, Ordering::Relaxed);",
+  "new": "",
+  "crate": "userland/udp_proofs",
+  "test": "ntp_call_tests"
+ },
+ {
+  "name": "ntp-recv-named-send",
+  "file": "userland/capsule_net_ntp/src/udp_client/recv.rs",
+  "old": "call(udp_port, OP_RECV, &req,",
+  "new": "call(udp_port, OP_SEND, &req,",
+  "crate": "userland/udp_proofs",
+  "test": "ntp_call_tests"
+ },
+ {
+  "name": "ntp-wait-past-exchange",
+  "file": "userland/capsule_net_ntp/src/udp_client/call.rs",
+  "old": "pub const CALL_WAIT_MS: u64 = 1_000;",
+  "new": "pub const CALL_WAIT_MS: u64 = 5_000;",
+  "crate": "userland/udp_proofs",
+  "test": "ntp_call_tests"
+ }
+]

@@ -27,8 +27,24 @@ pub fn mk_exit(status: i32) -> ! {
     panic!("capsule exited with status {status}");
 }
 
-pub fn mk_debug(_buf: *const u8, len: usize) -> i64 {
+static LINES: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+/// Lines kept at most: the oldest go first, so a chatty proof stays small.
+const LINES_KEPT: usize = 256;
+
+/// A debug line, kept for the proof.
+pub fn mk_debug(buf: *const u8, len: usize) -> i64 {
+    let line = crate::ipc::input(buf, len).to_vec();
+    let mut lines = LINES.lock().unwrap_or_else(|e| e.into_inner());
+    if lines.len() == LINES_KEPT {
+        lines.remove(0);
+    }
+    lines.push(line);
     len as i64
+}
+
+/// Every debug line since the last call, oldest first.
+pub fn take_lines() -> Vec<Vec<u8>> {
+    core::mem::take(&mut *LINES.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
 static ENDED: Mutex<Vec<u32>> = Mutex::new(Vec::new());

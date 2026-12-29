@@ -18888,6 +18888,7 @@
    "userland/capsule_net_dns/src",
    "userland/capsule_net_ip/src",
    "userland/capsule_net_l2/src",
+   "userland/capsule_net_ntp/src/udp_client",
    "userland/capsule_net_ntp/src/util.rs",
    "userland/capsule_net_tcp/src",
    "userland/capsule_net_udp/src",
