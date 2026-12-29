@@ -218,13 +218,14 @@ nonos-mk-boot-matrix-esp-eth:
 # The USB stick cells: the multiprocessor desktop with the boot-matrix disk
 # probe, which reads one store sector from the disk the block layer chose,
 # the stick, since a boot served from the loader's copy never asks the disk
-# (src/hardware/block_device/probe.rs). The one rule that names the probe
-# (scripts/check_proof_features.py); the kernel refuses it in a release, and
-# make image by name.
+# (src/hardware/block_device/probe.rs). Programs write to the serial console,
+# so a stick request that waits is told by its drivers. The one rule that
+# names the probe (scripts/check_proof_features.py); the kernel refuses it in
+# a release, and make image by name.
 nonos-mk-boot-matrix-kernel-usb: $(DESKTOP_GUI_CAPSULE_ARTIFACTS) \
 		nonos-mk-verify-desktop-gui-capsules \
 		nonos-mk-check-deps nonos-mk-ensure-signing-key
-	$(call nonos_kernel_build,microkernel-desktop-gui + nonos-smp + disk probe,microkernel-desktop-gui$(_boot_comma)nonos-smp$(_boot_comma)nonos-matrix-usb-probe)
+	$(call nonos_kernel_build,microkernel-desktop-gui + nonos-smp + disk probe,microkernel-desktop-gui$(_boot_comma)nonos-smp$(_boot_comma)capsule-serial-debug$(_boot_comma)nonos-matrix-usb-probe)
 
 nonos-mk-boot-matrix-esp-usb:
 	$(call nonos_matrix_esp,usb,nonos-mk-boot-matrix-kernel-usb)
