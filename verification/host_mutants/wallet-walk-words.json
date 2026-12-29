@@ -1,0 +1,30 @@
+[
+ {
+  "name": "step-names-forget",
+  "file": "tools/wallet_e2e/image_steps.py",
+  "old": "Settings, “Remove this wallet from this computer”; then ",
+  "new": "Settings, “Forget this wallet”; then ",
+  "crate": "tools/wallet_e2e",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "test_image"
+  ]
+ },
+ {
+  "name": "step-names-settings-row-on-welcome",
+  "file": "tools/wallet_e2e/image_steps.py",
+  "old": "“Restore from words” with the 24 words.",
+  "new": "“Restore from the words” with the 24 words.",
+  "crate": "tools/wallet_e2e",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "test_image"
+  ]
+ }
+]
