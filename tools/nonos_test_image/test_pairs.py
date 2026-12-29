@@ -105,6 +105,20 @@ class Walk(unittest.TestCase):
         self.assertEqual(rec["sides"]["b"]["logs"], ["serial-2.log", "serial.log"])
         self.assertTrue((self.out / "p" / "walk.log").is_file())
 
+    def test_the_seconds_of_the_rig_over_tor_are_recorded(self):
+        said = ("nonos-drive-pair: the rig over Tor: bootstrap 21.4 s, descriptor 48.0 s, first connection 9.1 s\n"
+                "nonos-drive-pair: every step happened\n")
+        rec = pairs.walk_one(self.pair, self.root, "img", self.out, self.call(0, said), self.clock)
+        self.assertEqual(rec["rig"], {"bootstrap": 21.4, "descriptor": 48.0, "first": 9.1})
+
+    def test_tor_out_of_reach_ends_the_walk_by_that_name_and_no_rig_seconds(self):
+        said = ("nonos-drive-pair: Tor cannot be reached from this machine: its bootstrap stopped at 14% "
+                "(Handshaking with a relay) in 300 s\n")
+        rec = pairs.walk_one(self.pair, self.root, "img", self.out, self.call(1, said), self.clock)
+        self.assertEqual(rec["status"], "fail")
+        self.assertTrue(rec["reason"].startswith("Tor cannot be reached from this machine"), rec["reason"])
+        self.assertIsNone(rec["rig"])
+
     def test_a_walk_that_fails_says_why_by_the_name_the_walk_gave(self):
         said = "  a: grab LINK: NOT SEEN\nnonos-drive-pair: a: step 3: grab LINK: no line matched in 600 s\n"
         rec = pairs.walk_one(self.pair, self.root, "img", self.out, self.call(1, said), self.clock)

@@ -319,9 +319,14 @@ jobs:
           zstd -d -q -c "$RUNNER_TEMP/test-image.tar.zst" | tar --sparse -xf -
           rm -f "$RUNNER_TEMP/test-image.tar.zst"
       # Fetched before the walk, so a release that is gone or differs from
-      # its pin fails here by name and not inside a pair.
-      - name: The pinned SMP server
-        run: python3 -c 'import sys; sys.path.insert(0, "tools"); import nonos_smp_rig as r; print(r.fetched())'
+      # its pin fails here by name and not inside a pair. The walk puts the
+      # server behind an onion service of this Tor, which the machines reach
+      # over live Tor; a runner that cannot reach Tor fails the walk by that
+      # name (tools/nonos_smp_rig/onion.py).
+      - name: The pinned SMP server and Tor
+        run: |
+          python3 -c 'import sys; sys.path.insert(0, "tools"); import nonos_smp_rig as r; print(r.fetched())'
+          python3 -c 'import sys; sys.path.insert(0, "tools"); import nonos_smp_rig as r; from nonos_smp_rig import onion; print(onion.fetched(r.CACHE, r.get))'
       # Above the bound of the pair, below the job, so what was walked is
       # uploaded.
       - name: Walk ${{ matrix.pair }}
