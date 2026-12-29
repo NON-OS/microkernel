@@ -186,6 +186,66 @@ class Films(unittest.TestCase):
         self.assertEqual(taken, [("say:hello", film), ("key:ret", film)])
 
 
+class Memory(unittest.TestCase):
+    """Two machines and the rig fit one runner: each machine of a walk on
+    two boots with less than the default, every boot after its install;
+    the installer, alone, and a walk of one machine keep the default."""
+
+    def walked(self, text, kept):
+        dp = script()
+        d = Path(tempfile.mkdtemp())
+        (d / "w.steps").write_text(text)
+
+        class Rig:
+            took = None
+
+            def __init__(self, *args):
+                pass
+
+            def up(self, *args):
+                return "smp://x"
+
+            def down(self):
+                pass
+
+        booted = []
+
+        def start(root, image, out, serial, args, display=None):
+            booted.append((Path(out).name, Path(serial).name, tuple(args)))
+            return Qemu(True)
+
+        qmp = types.SimpleNamespace(Qmp=lambda path, wait: types.SimpleNamespace(quit=lambda: None))
+        dp.run = lambda q, step, folder, serial, f=None: True
+        argv = ["--image", "x", "--out", str(d / "o"), "--steps", str(d / "w.steps")]
+        with contextlib.ExitStack() as patched:
+            for owner, name, value in [(dp.rig, "fetched", lambda: "program"),
+                                       (dp.onion, "fetched", lambda cache, get: "tor"),
+                                       (dp.onion, "Rig", Rig), (dp.onion, "times", lambda took: "up"),
+                                       (dp.machine, "start", start), (dp.machine, "stop", lambda q: None)]:
+                patched.enter_context(mock.patch.object(owner, name, value))
+            patched.enter_context(mock.patch.dict(sys.modules, {"qmp": qmp}))
+            patched.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            code = dp.main([*argv, *[x for k in kept for x in ("--kept", k)]])
+        self.assertEqual(code, 0)
+        return dp, booted
+
+    def test_each_machine_of_a_walk_on_two_boots_with_less_and_the_installer_with_the_default(self):
+        dp, booted = self.walked("a:key:ret\nb:restart\nb:key:ret\n", ["b"])
+        mem = tuple(dp.PAIR_MEM)
+        by = {(side, log): args for side, log, args in booted}
+        self.assertNotIn("--mem", by[("b", "install.log")], "the installer keeps the default")
+        for boot in [("a", "serial.log"), ("b", "serial.log"), ("b", "serial-2.log")]:
+            args = by[boot]
+            at = args.index("--mem")
+            self.assertEqual(args[at:at + 2], mem, boot)
+        self.assertEqual(mem, ("--mem", "6G"))
+
+    def test_a_walk_of_one_machine_keeps_the_default(self):
+        _, booted = self.walked("a:key:ret\n", [])
+        self.assertEqual([b[:2] for b in booted], [("a", "serial.log")])
+        self.assertNotIn("--mem", booted[0][2])
+
+
 class Sides(unittest.TestCase):
     def test_a_kept_side_the_steps_do_not_name_is_refused_before_any_machine(self):
         dp = script()

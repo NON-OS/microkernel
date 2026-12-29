@@ -292,7 +292,7 @@ jobs:
     needs: [commit, image]
     if: always() && needs.commit.result == 'success' && needs.image.result != 'cancelled'
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -334,7 +334,7 @@ jobs:
       # Above the bound of the pair, below the job, so what was walked is
       # uploaded.
       - name: Walk ${{ matrix.pair }}
-        timeout-minutes: 135
+        timeout-minutes: 225
         env:
           PAIR: ${{ matrix.pair }}
         run: nix develop --command python3 tools/nonos-drive-pairs --only "$PAIR" --out "target/rows/pairs-$PAIR"

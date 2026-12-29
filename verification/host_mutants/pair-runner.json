@@ -1,0 +1,107 @@
+[
+  {
+    "name": "pair-mem-never",
+    "file": "tools/nonos-drive-pair",
+    "old": "mem = PAIR_MEM if len(named) == 2 else ()",
+    "new": "mem = ()",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "pair-mem-always",
+    "file": "tools/nonos-drive-pair",
+    "old": "mem = PAIR_MEM if len(named) == 2 else ()",
+    "new": "mem = PAIR_MEM",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "pair-mem-not-again",
+    "file": "tools/nonos-drive-pair",
+    "old": "(*ti.KEPT_MACHINE[\"second\"], *NET_LANE, *mem)",
+    "new": "(*ti.KEPT_MACHINE[\"second\"], *NET_LANE)",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "pair-mem-not-first",
+    "file": "tools/nonos-drive-pair",
+    "old": "machines[s] = boot(s, (*base, *NET_LANE, *mem), \"serial.log\")",
+    "new": "machines[s] = boot(s, (*base, *NET_LANE), \"serial.log\")",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "pair-mem-default",
+    "file": "tools/nonos-drive-pair",
+    "old": "PAIR_MEM = (\"--mem\", \"6G\")",
+    "new": "PAIR_MEM = (\"--mem\", \"8G\")",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "pair-mem-installer",
+    "file": "tools/nonos-drive-pair",
+    "old": "    q, serial = boot(side, ti.KEPT_MACHINE[\"install\"], \"install.log\")",
+    "new": "    q, serial = boot(side, (*ti.KEPT_MACHINE[\"install\"], *PAIR_MEM), \"install.log\")",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "both-bound-past-step",
+    "file": "tools/nonos_test_image/pairs.toml",
+    "old": "steps = \"userland/capsule_simplex_ui/test/pair-kept-both.steps\"\nseconds = 10800",
+    "new": "steps = \"userland/capsule_simplex_ui/test/pair-kept-both.steps\"\nseconds = 13600",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  }
+]
