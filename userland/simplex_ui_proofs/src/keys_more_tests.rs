@@ -74,7 +74,8 @@ fn with_no_chat_yet_the_pane_says_each_way_to_begin() {
     assert_eq!(nothing_open(&m), NO_CHATS);
     for (key, does) in [("Ctrl+D", Key::Address), ("Ctrl+N", Key::Invite), ("Ctrl+L", Key::Connect)]
     {
-        assert!(NO_CHATS.contains(key), "{key}");
+        let way = crate::model::begin::WAYS.iter().find(|w| w.keys == key).expect(key);
+        assert_eq!(way.key, does, "{key} is the row's key");
         m.outbox.clear();
         m.focus = crate::model::focus::Focus::List;
         m.on_key(does);

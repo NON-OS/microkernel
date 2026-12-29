@@ -24,7 +24,8 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::measure_ttf;
 
 use super::fit::pack;
-use super::metrics::{Metrics, COMPOSE_H, HEADER_H, PAD, ROW_H, SMALL_LINE, SMALL_PX};
+use super::metrics::{Metrics, COMPOSE_H, GAP, HEADER_H, LINE, PAD, ROW_H, SMALL_LINE, SMALL_PX};
+use crate::model::begin::WAYS;
 use crate::model::focus::{Focus, Key};
 use crate::model::says::KEYS;
 use crate::model::screen::Screen;
@@ -91,13 +92,36 @@ pub fn compose_at(m: Metrics, x: u32, w: u32, h: u32) -> (u32, u32, u32, u32) {
     (x + pad, y, w.saturating_sub(2 * pad), m.px(COMPOSE_H))
 }
 
+/// A way to begin's row: its height, the space between two, and the widest
+/// a row is drawn.
+pub const WAY_H: u32 = 48;
+pub const WAY_GAP: u32 = 10;
+pub const WAY_MAX_W: u32 = 560;
+
+/// Where the words above the ways to begin stand in a right pane from `x`:
+/// where the open chat's first item would.
+pub fn ways_words_at(m: Metrics, x: u32) -> (u32, u32) {
+    (x + m.px(PAD), m.px(HEADER_H) + m.px(28) + m.px(PAD))
+}
+
+/// Where each way to begin is drawn in a right pane from `x`, `w` wide: one
+/// row each under the words, in the order of WAYS.
+pub fn ways_at(m: Metrics, x: u32, w: u32) -> [(u32, u32, u32, u32); 3] {
+    let (left, words) = ways_words_at(m, x);
+    let width = w.saturating_sub(2 * m.px(PAD)).min(m.px(WAY_MAX_W));
+    let top = words + m.px(LINE) + 2 * m.px(GAP);
+    let at = |n: u32| (left, top + n * (m.px(WAY_H) + m.px(WAY_GAP)), width, m.px(WAY_H));
+    [at(0), at(1), at(2)]
+}
+
 /// What a press of the pointer is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Press {
     /// A chat in the list, by its place in the chats.
     Chat(usize),
     Compose,
-    /// The search hint or one of the keys under the list: what its key does.
+    /// The search hint, one of the keys under the list or a way to begin:
+    /// what its key does.
     Key(Key),
 }
 
@@ -148,6 +172,11 @@ pub fn press(
         return row.map(|(i, _)| Press::Chat(i));
     }
     let chat = pane(model, screen) == Pane::Chat;
-    let at = compose_at(m, list_w + 1, w.saturating_sub(list_w + 1), h);
+    let (right_x, right_w) = (list_w + 1, w.saturating_sub(list_w + 1));
+    if chat && model.begins() {
+        let way = ways_at(m, right_x, right_w).iter().position(|&r| inside(x, y, r));
+        return way.map(|n| Press::Key(WAYS[n].key));
+    }
+    let at = compose_at(m, right_x, right_w, h);
     (chat && inside(x, y, at)).then_some(Press::Compose)
 }

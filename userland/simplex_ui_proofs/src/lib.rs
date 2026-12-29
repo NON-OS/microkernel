@@ -35,6 +35,8 @@ pub mod theme;
 #[cfg(test)]
 mod again_tests;
 #[cfg(test)]
+mod begin_tests;
+#[cfg(test)]
 mod channel_tests;
 #[cfg(test)]
 mod clean_tests;

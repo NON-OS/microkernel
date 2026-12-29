@@ -19,6 +19,7 @@
 //! simplex_ui_proofs holds it on the host.
 
 pub mod apply;
+pub mod begin;
 pub mod box_ask;
 pub mod box_file;
 pub mod chat;
