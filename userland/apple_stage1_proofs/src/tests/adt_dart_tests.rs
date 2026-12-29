@@ -2,7 +2,7 @@
 //! The ADT DARTs and mappers, read as m1n1 reads them, then written into
 //! the kernel tree and read back by the DART finder of the kernel: each
 //! window carried through `ranges`, each mapper stream and phandle kept;
-//! and a DART or mapper read wrongly leaves every DART out.
+//! and a DART or mapper read wrongly leaves that DART out alone.
 
 use crate::adt::{Adt, AdtError};
 use crate::adt_dart::{find, Dart, DartError, PHANDLE_BASE};
@@ -111,25 +111,60 @@ fn a_dart_of_several_windows_is_left_out_with_its_mappers() {
 }
 
 #[test]
-fn a_dart_or_mapper_read_wrongly_leaves_every_dart_out() {
+fn a_dart_or_mapper_read_wrongly_leaves_that_dart_out_alone() {
     let good = || dart("dart-usb0", 0x0_8f00_0000, 1, vec![mapper("mapper-usb0", 0x50, 1)]);
     let mut odd_vm = dart("dart-x", 0x0_9000_0000, 1, vec![]);
     set(&mut odd_vm, "vm-base", vec![0; 3]);
     let outside = dart("dart-far", 0x5_0000_0000, 1, vec![]);
     let mut small = dart("dart-s", 0x0_9000_0000, 1, vec![]);
     set(&mut small, "reg", u64s(&[0x0_9000_0000, 0x17ff]));
-    let cases: [(N, DartError); 6] = [
+    let cases: [(N, DartError); 5] = [
         (small, DartError::Window),
         (odd_vm, DartError::VmBase),
         (outside, DartError::Adt(AdtError::Untranslatable)),
         (dart("dart-y", 0x0_9000_0000, 1, vec![mapper("m", 0x70, 256)]), DartError::Mapper),
-        (dart("dart-y", 0x0_9000_0000, 1, vec![mapper("m", 0x50, 3)]), DartError::Mapper),
         (dart("dart-y", 0x0_9000_0000, 1, vec![mapper("m", 0, 3)]), DartError::Mapper),
     ];
     for (bad, why) in cases {
-        let blob = adt_with(vec![good(), bad]);
-        assert_eq!(find(&Adt::new(&blob).unwrap()).err(), Some(why));
-        let m = machine::read(&Adt::new(&blob).unwrap()).unwrap();
-        assert!(m.darts.is_err(), "the machine is still read, with no DART");
+        for nodes in [vec![good(), bad.clone()], vec![bad, good()]] {
+            let blob = adt_with(nodes);
+            let d = machine::read(&Adt::new(&blob).unwrap()).unwrap().darts.unwrap();
+            assert_eq!((d.count, d.live_mappers(), d.left_out, d.refused_count), (1, 1, 1, 1));
+            assert_eq!(d.units[0], Some(Dart { base: 0x2_9f00_0000, size: 0x4000 }));
+            assert_eq!((d.resolve(0x50), d.resolve(0x70)), (Some((0, 1)), None));
+            assert_eq!(d.refused.map(|r| r.why), Some(why));
+        }
     }
+}
+
+#[test]
+fn a_mapper_without_a_stream_is_left_out_and_its_dart_kept() {
+    let mut control = mapper("mapper-apcie0-control", 0x60, 0);
+    control.props.retain(|(name, _)| *name != "reg");
+    let pcie = dart("dart-apcie0", 0x0_9000_0000, 1, vec![control, mapper("piodma", 0x61, 17)]);
+    let d = find(&Adt::new(&adt_with([vec![pcie], two()].concat())).unwrap()).unwrap();
+    assert_eq!((d.count, d.live_mappers(), d.left_out, d.refused), (3, 4, 0, None));
+    assert_eq!((d.resolve(0x60), d.resolve(0x61)), (None, Some((0, 17))));
+    assert_eq!(d.resolve(0x50), Some((1, 1)));
+}
+
+#[test]
+fn a_phandle_two_mappers_have_names_neither() {
+    let twin = |at, phandle, stream| dart("dart-y", at, 1, vec![mapper("m", phandle, stream)]);
+    let both = [two(), vec![twin(0x0_9000_0000, 0x50, 3)]].concat();
+    // The second one on a DART left out, or naming no stream, is one too.
+    let refused = [two(), vec![twin(0x5_0000_0000, 0x50, 3)]].concat();
+    let mut no_stream = twin(0x0_9000_0000, 0x50, 3);
+    no_stream.children[0].props.retain(|(name, _)| *name != "reg");
+    for nodes in [both, refused, [two(), vec![no_stream]].concat()] {
+        let d = find(&Adt::new(&adt_with(nodes)).unwrap()).unwrap();
+        assert_eq!((d.resolve(0x50), d.resolve(0x51)), (None, Some((1, 0))));
+    }
+}
+
+#[test]
+fn more_darts_than_the_stage_holds_refuses_them_all() {
+    let many = (0..41).map(|i| dart(&format!("dart-{i}"), 0x0_8000_0000 + i * 0x4000, 1, vec![]));
+    let blob = adt_with(many.collect());
+    assert_eq!(find(&Adt::new(&blob).unwrap()).err(), Some(DartError::TooMany));
 }

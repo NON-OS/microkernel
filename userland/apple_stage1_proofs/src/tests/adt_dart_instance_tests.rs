@@ -3,7 +3,7 @@
 //! The ADT of M5 has: the one DART window is used whatever its neighbours
 //! (`DAPF`, `SMMU`, `PSWR`), so MTP DART and mapper are kept; a node of
 //! several DART windows has each described and no mapper taken; an `instance` not 16
-//! bytes a window, or naming no DART, refuses every DART.
+//! bytes a window, or naming no DART, leaves that DART out.
 
 use super::adt_dart_tests::{adt_with, dart_named, mapper};
 use crate::adt::Adt;
@@ -52,25 +52,24 @@ fn several_dart_windows_are_each_described_and_no_mapper_taken() {
 }
 
 #[test]
-fn an_instance_read_wrongly_refuses_every_dart() {
+fn an_instance_read_wrongly_leaves_that_dart_out() {
     let good = || dart_named("dart-mtp", 0x0_7480_0000, 2, Some(&[DART, b"DAPF"]), vec![]);
     let none = dart_named("dart-x", 0x0_7500_0000, 2, Some(&[b"PSWR", b"DAPF"]), vec![]);
-    assert_eq!(
-        find(&Adt::new(&adt_with(vec![good(), none])).unwrap()).err(),
-        Some(DartError::Instance)
-    );
     let short = dart_named("dart-x", 0x0_7500_0000, 3, Some(&[DART, b"DAPF"]), vec![]);
-    assert_eq!(
-        find(&Adt::new(&adt_with(vec![good(), short])).unwrap()).err(),
-        Some(DartError::Instance)
-    );
+    for bad in [none, short] {
+        let d = find(&Adt::new(&adt_with(vec![good(), bad])).unwrap()).unwrap();
+        assert_eq!((d.count, d.left_out), (1, 1));
+        assert_eq!(d.refused.map(|r| r.why), Some(DartError::Instance));
+    }
 }
 
 #[test]
-fn a_window_whose_end_runs_past_the_address_space_refuses_every_dart() {
+fn a_window_whose_end_runs_past_the_address_space_leaves_its_dart_out() {
     use crate::fixture::{set, u64s};
     let mut far = dart_named("dart-x", 0x0_7500_0000, 1, None, vec![]);
     set(&mut far, "reg", u64s(&[0x0_7500_0000, u64::MAX - 0x1000]));
-    let r = find(&Adt::new(&adt_with(vec![far])).unwrap());
-    assert!(matches!(r, Err(DartError::Window) | Err(DartError::Adt(_))), "{r:?}");
+    let d = find(&Adt::new(&adt_with(vec![far])).unwrap()).unwrap();
+    let why = d.refused.map(|r| r.why);
+    assert!(matches!(why, Some(DartError::Window | DartError::Adt(_))), "{why:?}");
+    assert_eq!((d.count, d.left_out), (0, 1));
 }
