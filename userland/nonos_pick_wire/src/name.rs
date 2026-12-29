@@ -40,3 +40,14 @@ pub fn plain_name(name: &[u8]) -> Option<&str> {
 pub fn leaf(path: &str) -> Option<&str> {
     plain_name(path.rsplit('/').next()?.as_bytes())
 }
+
+/// A whole path a keep may name: absolute, printable ASCII, at most
+/// NAME_MAX bytes as the disk keeps a path, each part a plain name.
+pub fn kept_path(path: &[u8]) -> Option<&str> {
+    let s = core::str::from_utf8(path).ok()?;
+    let rest = s.strip_prefix('/')?;
+    let ok = s.len() <= NAME_MAX
+        && s.bytes().all(|b| (0x20..0x7f).contains(&b))
+        && rest.split('/').all(|part| plain_name(part.as_bytes()).is_some());
+    ok.then_some(s)
+}

@@ -73,10 +73,16 @@ pub const STATE: u8 = 3;
 pub const READ: u8 = 4;
 pub const WRITE: u8 = 5;
 pub const END: u8 = 6;
+/// Files is asked to keep, at the person's word, a file the asker saved.
+pub const ASK_KEEP: u8 = 7;
+/// The last op a frame may carry.
+pub const LAST_OP: u8 = ASK_KEEP;
 
 /// `STATE`'s reply: the person has not chosen yet, or has.
 pub const WAITING: u8 = 0;
 pub const CHOSEN: u8 = 1;
+/// The state of a keep ask the person said yes to and Files kept.
+pub const KEPT: u8 = 2;
 
 pub const P_OK: u8 = 0;
 pub const E_LEN: u8 = 1;
@@ -89,6 +95,8 @@ pub const E_SIZE: u8 = 7;
 pub const E_NAME: u8 = 8;
 pub const E_IO: u8 = 9;
 pub const E_NOT_YET: u8 = 10;
+pub const E_FULL: u8 = 11;
+pub const E_SHUT: u8 = 12;
 
 /// The words a program may show for a status; never a name or a path.
 pub fn says(status: u8) -> &'static str {
@@ -104,6 +112,8 @@ pub fn says(status: u8) -> &'static str {
         E_NAME => "not a plain file name",
         E_IO => "Files could not read or write the file",
         E_NOT_YET => "no file is picked yet",
+        E_FULL => "the disk is full: the file was not kept, and a copy kept before is as it was",
+        E_SHUT => "this computer was started so that nothing is kept after power off",
         _ => "refused",
     }
 }

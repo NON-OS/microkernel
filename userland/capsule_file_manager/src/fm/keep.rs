@@ -30,6 +30,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::KeptAs;
+use nonos_pick_wire::{E_FULL, E_IO, E_SHUT};
 
 use super::disk::{Disk, Said};
 use super::full_words::{no_space, read_only, CAN_ONLY_READ};
@@ -140,6 +141,15 @@ fn act<D: Disk>(
         Some(e) if read_only(e) => CAN_ONLY_READ,
         Some(_) => some,
     }
+}
+
+/// The file at `path` kept for a program that asked Files, once the person
+/// said yes in Files: Err with the pick status that says why it was not.
+pub fn keep_asked(disk: &mut impl Disk, keeps: bool, path: &[u8]) -> Result<(), u8> {
+    if !keeps {
+        return Err(E_SHUT);
+    }
+    keep_one(disk, path).map_err(|e| if no_space(e) { E_FULL } else { E_IO })
 }
 
 fn keep_one<D: Disk>(disk: &mut D, path: &[u8]) -> Said {

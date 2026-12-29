@@ -16,7 +16,7 @@
 
 use alloc::vec::Vec;
 
-use super::{ASK_OPEN, END, PICK_HEADER, PICK_MAGIC, PICK_MAX_BODY};
+use super::{ASK_OPEN, LAST_OP, PICK_HEADER, PICK_MAGIC, PICK_MAX_BODY};
 
 /// A pick frame read: its op, its status and its body.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,7 +39,7 @@ pub fn pick_decode(bytes: &[u8]) -> Option<PickFrame<'_>> {
     let len = u32::from_le_bytes([head[8], head[9], head[10], head[11]]) as usize;
     let body = &bytes[PICK_HEADER..];
     let ok = head[..4] == PICK_MAGIC
-        && (ASK_OPEN..=END).contains(&head[4])
+        && (ASK_OPEN..=LAST_OP).contains(&head[4])
         && head[6..8] == [0, 0]
         && len <= PICK_MAX_BODY
         && body.len() == len;
@@ -49,7 +49,7 @@ pub fn pick_decode(bytes: &[u8]) -> Option<PickFrame<'_>> {
 /// The frame of `op`, `status` and `body`, or None when the body is
 /// too long or the op unknown.
 pub fn pick_frame(op: u8, status: u8, body: &[u8]) -> Option<Vec<u8>> {
-    if body.len() > PICK_MAX_BODY || !(ASK_OPEN..=END).contains(&op) {
+    if body.len() > PICK_MAX_BODY || !(ASK_OPEN..=LAST_OP).contains(&op) {
         return None;
     }
     let mut out = Vec::with_capacity(PICK_HEADER + body.len());

@@ -30,7 +30,7 @@ fn a_frame_reads_back_as_written_and_nothing_inexact_reads() {
     reserved[6] = 1;
     assert_eq!(pick_decode(&reserved), None);
     let mut op = f.clone();
-    op[4] = END + 1;
+    op[4] = LAST_OP + 1;
     assert_eq!(pick_decode(&op), None);
     assert_eq!(pick_decode(b"NBX1\x04\0\0\0\0\0\0\0"), None, "the box's magic");
     assert_eq!(pick_frame(WRITE, 0, &vec![0; PICK_MAX_BODY + 1]), None);

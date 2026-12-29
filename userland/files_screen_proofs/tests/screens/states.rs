@@ -89,6 +89,39 @@ pub fn kept_and_shut() -> State {
     s
 }
 
+/// The Editor asks Files to keep the file it saved: the footer names it
+/// whole and waits for the person's yes or no.
+pub fn keep_asked() -> State {
+    use nonos_pick_wire::{ask_keep_body, pick_frame, Sender, Store, StoreFailed, ASK_KEEP};
+    struct Nothing;
+    impl Store for Nothing {
+        fn read(&mut self, _: &str, _: u64, _: usize) -> Result<Vec<u8>, StoreFailed> {
+            Err(StoreFailed)
+        }
+        fn exists(&mut self, _: &str) -> bool {
+            false
+        }
+        fn create(&mut self, _: &str) -> Result<(), StoreFailed> {
+            Err(StoreFailed)
+        }
+        fn append(&mut self, _: &str, _: &[u8]) -> Result<(), StoreFailed> {
+            Err(StoreFailed)
+        }
+        fn remove(&mut self, _: &str) {}
+        fn finish(&mut self, _: &str, _: &str) -> Result<(), StoreFailed> {
+            Err(StoreFailed)
+        }
+        fn keep(&mut self, _: &str) -> Result<(), u8> {
+            Err(nonos_pick_wire::E_IO)
+        }
+    }
+    let mut s = listed("/Documents/", ViewKind::List);
+    let editor = Sender { group: 52, in_front: true, name: "app.text_editor" };
+    let frame = pick_frame(ASK_KEEP, 0, &ask_keep_body("/Documents/notes.md").unwrap()).unwrap();
+    files_screen_proofs::fm::pick::heard(&mut s, &editor, &frame, 0, &mut Nothing);
+    s
+}
+
 pub fn root_grid() -> State {
     listed("/", ViewKind::Grid)
 }

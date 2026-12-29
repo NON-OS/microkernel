@@ -64,4 +64,10 @@ impl Store for VfsStore {
         vfs::unlink(pid, path).map_err(|_| StoreFailed)?;
         vfs::rename(pid, part, path).map_err(|_| StoreFailed)
     }
+
+    /// Kept as the person's Keep in Files keeps it (keep.rs).
+    fn keep(&mut self, path: &str) -> Result<(), u8> {
+        let mut disk = super::disk::Vfs(self.owner_pid);
+        super::keep::keep_asked(&mut disk, nonos_libc::mk_keeping(), path.as_bytes())
+    }
 }

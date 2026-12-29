@@ -37,7 +37,7 @@ const CANVASES: [(u32, u32, u32); 3] = [(1920, 1080, 5), (2560, 1440, 6), (3840,
 /// A frame name and the state it is drawn in.
 type Drawn = (&'static str, fn() -> State);
 
-const STATES: [Drawn; 7] = [
+const STATES: [Drawn; 8] = [
     ("files_01_home", states::home),
     ("files_02_list", states::documents_list),
     ("files_03_grid", states::root_grid),
@@ -45,6 +45,7 @@ const STATES: [Drawn; 7] = [
     ("files_05_new_folder", states::new_folder),
     ("files_06_help", states::help),
     ("files_16_kept", states::kept_and_shut),
+    ("files_17_keep_asked", states::keep_asked),
 ];
 
 /// The window sized as fit_display sizes it, with no dock band, and the

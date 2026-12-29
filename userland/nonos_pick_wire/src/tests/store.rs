@@ -24,6 +24,10 @@ use crate::{Store, StoreFailed};
 pub struct Folders {
     pub files: BTreeMap<String, Vec<u8>>,
     pub fail_append: bool,
+    /// What a power off keeps, by path.
+    pub kept: BTreeMap<String, Vec<u8>>,
+    /// The status a keep is refused with, as a full disk or a live stick.
+    pub keep_refused: Option<u8>,
 }
 
 impl Store for Folders {
@@ -57,6 +61,14 @@ impl Store for Folders {
     fn finish(&mut self, part: &str, path: &str) -> Result<(), StoreFailed> {
         let b = self.files.remove(part).ok_or(StoreFailed)?;
         self.files.insert(path.into(), b);
+        Ok(())
+    }
+    fn keep(&mut self, path: &str) -> Result<(), u8> {
+        if let Some(status) = self.keep_refused {
+            return Err(status);
+        }
+        let b = self.files.get(path).ok_or(crate::E_IO)?.clone();
+        self.kept.insert(path.into(), b);
         Ok(())
     }
 }

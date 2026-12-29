@@ -75,7 +75,7 @@ use shot::Shot;
 const CANVASES: [(u32, u32); 4] = [(1024, 768), (1920, 1080), (2560, 1440), (3840, 2160)];
 
 /// Every screen the goldens draw: the sidebar is beside each of them.
-const SCREENS: [fn() -> State; 7] = [
+const SCREENS: [fn() -> State; 8] = [
     states::home,
     states::documents_list,
     states::root_grid,
@@ -83,6 +83,7 @@ const SCREENS: [fn() -> State; 7] = [
     states::new_folder,
     states::help,
     states::kept_and_shut,
+    states::keep_asked,
 ];
 
 /// The content area the runner gives the window on a canvas, at the text
