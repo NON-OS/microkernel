@@ -9,7 +9,7 @@ flowchart LR
     stage -->|SHA-256, slots as zero| measure[self-measurement]:::trusted
     measure -->|enrolled under| evid[trailer and boot-root record]:::trusted
     stage -->|copy of the carried kernel| check[signatures, proof, floor]:::ring0
-    check -->|0x51 to 0x5C| stop[stage stops]:::refused
+    check -->|0x51 to 0x5D| stop[stage stops]:::refused
     check -->|admitted| tree[kernel device tree]:::ring0
     tree -->|x0 tree, x1 handoff, 0x58| kernel[aarch64 kernel]:::ring0
     evid -->|handoff modules| gate[check of the stage]:::ring0

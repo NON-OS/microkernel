@@ -70,6 +70,32 @@ pub fn place(
     None
 }
 
+/// Where a kernel found no room.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoRoom {
+    /// Not in the execute window, the only place the core would run it.
+    Window,
+    /// Not in RAM.
+    Ram,
+}
+
+/// `place` inside the execute window `[lo, hi)` when the core has one, else
+/// from `top` to the end of RAM. A kernel the window cannot hold is refused:
+/// anywhere else it would stop without a word once its MMU is on.
+pub fn place_in(
+    layout: &Layout,
+    window: Option<(u64, u64)>,
+    top: u64,
+    ram_base: u64,
+    ram_end: u64,
+    avoid: &[(u64, u64)],
+) -> Result<Placed, NoRoom> {
+    match window {
+        Some((lo, hi)) => place(layout, lo, ram_base, hi.min(ram_end), avoid).ok_or(NoRoom::Window),
+        None => place(layout, top, ram_base, ram_end, avoid).ok_or(NoRoom::Ram),
+    }
+}
+
 /// Where the file bytes of each segment go and how many bytes past them are
 /// zeroed: (destination, source offset, file bytes, zeroed bytes).
 pub fn writes<'a>(

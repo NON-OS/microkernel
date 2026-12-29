@@ -3,7 +3,8 @@
 //! kernel_load.rs): every rule it shares with the UEFI loader, every rule
 //! it adds, and the block it picks.
 
-use crate::kernel_load::{place, read, writes, Layout, Unplaceable, BLOCK, MAX_KERNEL_SIZE};
+use crate::kernel_load::{read, writes, Layout, Unplaceable, BLOCK, MAX_KERNEL_SIZE};
+use crate::kernel_load_place::place;
 
 mod shared;
 use shared::*;
@@ -19,3 +20,4 @@ mod placement;
 mod placement_edges;
 mod program_headers;
 mod segments;
+mod window;

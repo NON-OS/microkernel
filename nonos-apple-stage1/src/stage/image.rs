@@ -17,11 +17,12 @@
 //! The carried kernel bytes: the stage copy of them, and placing
 //! the segments of the admitted kernel in RAM by the rules of the loader.
 
+use super::no_room;
 use super::report::{show, stop};
 use super::stop::Stop;
 use crate::cpu;
 use crate::fbcon::Console;
-use crate::kernel_load;
+use crate::kernel_load::{self, NoRoom};
 
 /// A carried block copied into the arena: from here on only the copy is
 /// read, so what is checked is what is loaded and entered.
@@ -79,11 +80,11 @@ pub(super) fn load(
     window: Option<(u64, u64)>,
 ) -> u64 {
     let Ok(layout) = kernel_load::read(kernel) else { stop(con, Stop::KernelUnplaceable) };
-    // Inside the execute window when one is named (an Apple core runs code
-    // only there once its MMU is on), else where the loader places it.
-    let inside = window.and_then(|(lo, hi)| kernel_load::place(&layout, lo, ram_base, hi, avoid));
-    let placed = inside.or_else(|| kernel_load::place(&layout, top, ram_base, ram_end, avoid));
-    let Some(placed) = placed else { stop(con, Stop::NoKernelRoom) };
+    let placed = match kernel_load::place_in(&layout, window, top, ram_base, ram_end, avoid) {
+        Ok(placed) => placed,
+        Err(NoRoom::Window) => no_room::window(con, &layout, window, avoid),
+        Err(NoRoom::Ram) => stop(con, Stop::NoKernelRoom),
+    };
     cpu::invalidate(placed.block, placed.end);
     for (to, from, file, zero) in kernel_load::writes(&layout, &placed) {
         // SAFETY: `read` held each segment file bytes inside `kernel` and
@@ -105,7 +106,7 @@ pub(super) fn load(
         c.hex(placed.load);
         c.write(b", entry ");
         c.hex(placed.entry);
-        c.write(if inside.is_some() { b", in the execute window\n" } else { b"\n" });
+        c.write(if window.is_some() { b", in the execute window\n" } else { b"\n" });
     }
     show(con);
     #[cfg(feature = "semihosting")]
