@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_policy_proto::Field;
+
 use crate::settings::schema::rows::{BtLive, Live, Tone};
 use crate::settings::state::audio_output;
 use crate::settings::state::clock;
@@ -21,7 +23,7 @@ use crate::settings::state::machine_key::said;
 use crate::settings::state::nym_cover::{self, NymCover};
 use crate::settings::state::power;
 use crate::settings::state::power_radio;
-use crate::settings::state::State;
+use crate::settings::state::{cached_value, FieldValue, State};
 
 use super::build_info::{ARCHITECTURE, GIT_SHA, TOOLCHAIN, VERSION};
 use super::live_bt::bt;
@@ -107,7 +109,7 @@ pub fn note(state: &State, live: Live) -> Option<&'static str> {
     match live {
         Live::AudioOutput => Some(audio_output::said(state.audio_output).2),
         Live::NymCover => Some(nym_cover::said(state.nym_cover).1),
-        Live::Clock => Some(clock::said(state.clock).2),
+        Live::Clock => Some(clock::note(state.clock, route_is_direct(state))),
         Live::LinkState => link_note(state),
         Live::WifiJoin => join_note(state),
         Live::Bt(BtLive::Failed) => super::live_bt_pair::failed_note(&state.bt),
@@ -118,4 +120,13 @@ pub fn note(state: &State, live: Live) -> Option<&'static str> {
 fn text(b: &mut ValBuf, s: &str) -> Tone {
     b.push_str(s);
     Tone::Idle
+}
+
+/// Whether the default network is Direct, as the system takes the stored
+/// byte; false while it is unread.
+fn route_is_direct(state: &State) -> bool {
+    match cached_value(state, Field::NetworkRoute) {
+        FieldValue::U8(v) => nonos_route_choice::choice(Some(v)).choice.is_direct(),
+        _ => false,
+    }
 }

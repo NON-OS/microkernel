@@ -26,7 +26,7 @@ use nonos_toolkit::widgets::text;
 use settings_screen_proofs::settings::schema::rows::Tone;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::clock::{
-    judge, said, Clock, CHECKED, FLOOR, SET_CLOCK, UNREAD,
+    judge, note, said, Clock, CHECKED, FLOOR, NOT_FETCHED, SET_CLOCK, UNREAD,
 };
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::note_wrap::note_w;
@@ -53,6 +53,21 @@ fn a_clock_that_is_not_right_says_what_to_do() {
     }
     assert!(said(Clock::Right) == ("Set", Tone::Ok, CHECKED));
     assert!(said(Clock::Unasked) == ("--", Tone::Idle, UNREAD));
+}
+
+/* net.ntp asks a time server on Direct alone (capsule_net_ntp), so on Tor
+ * or Nym a right clock is the machine clock, and the row says the time was
+ * not fetched; a clock that is not right still says what to do. */
+#[test]
+fn off_direct_a_right_clock_says_the_time_was_not_fetched() {
+    assert_eq!(note(Clock::Right, false), NOT_FETCHED);
+    assert_eq!(note(Clock::Right, true), CHECKED);
+    for c in [Clock::Unset, Clock::Wrong] {
+        assert_eq!(note(c, false), SET_CLOCK, "{c:?}");
+        assert_eq!(note(c, true), SET_CLOCK, "{c:?}");
+    }
+    assert_eq!(note(Clock::Unasked, false), UNREAD);
+    assert!(NOT_FETCHED.len() <= SET_CLOCK.len(), "fits where the longest note fits");
 }
 
 /// The floor each component holds the clock to, read from its source.
