@@ -252,3 +252,32 @@ fn a_development_build_says_when_the_name_is_asked() {
     assert_eq!(m.serial, ["[SIMPLEX] name asked"]);
     assert!(!m.serial[0].contains("carol"));
 }
+
+/// The first contact to connect, with no chat open yet: its chat opens, so
+/// what the person types next is a message to them. It used to stay shut,
+/// the pane showed the ways to begin and took no letter. A contact who
+/// connects while another chat is open leaves that chat open.
+#[test]
+fn the_first_contact_to_connect_opens_its_chat_for_the_first_message() {
+    use crate::key_tests::type_text;
+    use crate::model::focus::Key;
+    use crate::proto::cmd::Cmd;
+    let mut m = Model::new();
+    m.outbox.clear();
+    m.apply(event(r#"{"type":"apiChats","chats":[]}"#));
+    assert!(m.begins(), "no chat: the ways to begin");
+    m.apply(event(r#"{"type":"contactConnected","contact":{"contactId":9,"profile":{"displayName":"carol"}}}"#));
+    let carol = m.current().map(|c| c.chat).expect("carol's chat is open");
+    assert!(!m.begins());
+    type_text(&mut m, "hello carol");
+    assert!(m.on_key(Key::Enter));
+    assert!(
+        m.outbox
+            .iter()
+            .any(|c| matches!(c, Cmd::Send(to, t) if *to == carol && t == "hello carol")),
+        "{:?}",
+        m.outbox
+    );
+    m.apply(event(r#"{"type":"contactConnected","contact":{"contactId":10,"profile":{"displayName":"dave"}}}"#));
+    assert_eq!(m.current().map(|c| c.chat), Some(carol), "the open chat stays open");
+}

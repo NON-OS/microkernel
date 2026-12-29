@@ -1,0 +1,18 @@
+[
+ {
+  "name": "first-chat-stays-shut",
+  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+  "old": "                if self.selected.is_none() {\n                    self.selected = Some(chat);",
+  "new": "                if false {\n                    self.selected = Some(chat);",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "first_contact"
+ },
+ {
+  "name": "new-contact-steals-the-chat",
+  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+  "old": "                if self.selected.is_none() {\n                    self.selected = Some(chat);",
+  "new": "                if true {\n                    self.selected = Some(chat);",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "first_contact"
+ }
+]
