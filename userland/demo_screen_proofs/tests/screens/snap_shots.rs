@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Two windows side by side, as Super+Left and Super+Right leave them: the
-//! Terminal on the left half of the work area and About on the right, each
+//! Terminal on the right half of the work area and About on the left, each
 //! framed as the runner frames it at the rect snap_rule gives it, under the
-//! shell's chrome, at 1920x1080 and at 3840x2160. The halves meet with no
-//! gap and no overlap, run from the foot of the menubar to the bottom edge,
+//! shell's chrome, at 1920x1080 and at 3840x2160. Each frame, the shadow
+//! aside, stands one gap from the edges of the work area and from the other,
 //! and no chrome is drawn over either. A plain field stands in for the
 //! wallpaper, so the picture holds the windows and not a photograph.
 //! SETUP_GOLDEN=update writes the pictures again.
@@ -27,6 +27,7 @@ use demo_screen_proofs::about::About;
 use demo_screen_proofs::desk;
 use demo_screen_proofs::term::Terminal;
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for, work_area};
+use nonos_app_skeleton::runner::snap_rule::halves::{at, GAP, SHADOW};
 use nonos_app_skeleton::runner::snap_rule::{half, Rect, Side};
 use nonos_app_skeleton::{App, PaintBuffer};
 use nonos_libc::show;
@@ -66,16 +67,23 @@ fn halves(w: u32, h: u32) -> Shot {
     learn_display(w, h);
     let q = quarters_for(w, h);
     let work = work_area(w, h, super::frame::foot_band());
-    let (left, right) = (half(Side::Left, work), half(Side::Right, work));
-    assert_eq!(left.0 + left.2, right.0, "{w}x{h}: the halves meet");
+    let (left, right) = (half(Side::Left, work, q), half(Side::Right, work, q));
+    let (g, m) = (at(GAP, q), at(SHADOW, q));
+    assert_eq!(left.0 + m - work.0, g, "{w}x{h}: the gap at the left edge");
+    assert_eq!(right.0 + m - (left.0 + left.2 - m), g, "{w}x{h}: the gap between");
+    assert_eq!(work.0 + work.2 - (right.0 + right.2 - m), g, "{w}x{h}: the gap at the right");
+    assert_eq!(left.1 + m - work.1, g, "{w}x{h}: the gap under the menubar");
     assert_eq!((left.1, left.3), (right.1, right.3), "{w}x{h}: one height");
-    assert_eq!(left.2 + right.2, w, "{w}x{h}: the whole width");
-    assert_eq!(left.1 + left.3, super::frame::foot_top(w, h), "{w}x{h}: down to the foot");
+    assert_eq!(
+        left.1 + left.3 - m + g,
+        super::frame::foot_top(w, h),
+        "{w}x{h}: the gap at the foot"
+    );
     let d = desk::paint(w, h);
     let mut px: Vec<u32> = d.desk.iter().map(|&s| over(FIELD, s)).collect();
     let windows = [
-        (framed(&mut Terminal::new(), left, false, q), left),
-        (framed(&mut About::new(), right, true, q), right),
+        (framed(&mut About::new(), left, false, q), left),
+        (framed(&mut Terminal::new(), right, true, q), right),
     ];
     for (win, (x0, y0, ww, wh)) in &windows {
         for y in 0..*wh {

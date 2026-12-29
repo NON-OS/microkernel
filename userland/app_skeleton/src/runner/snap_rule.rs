@@ -24,11 +24,18 @@
 //! window moved or resized by hand since it took a half has nothing to go
 //! back to, so the key leaves it where the person put it.
 //!
+//! A half is the window manager's, to the pixel (`halves`, mounted from it):
+//! its frame one gap from the edges of the work area and from the other
+//! half, as a window opened on a half stands.
+//!
 //! A title bar dragged to the left or right edge of the display and let go
 //! there takes that half, and to the top, under the menubar, full screen
 //! (`edge`, drag/press.rs).
 
 pub use super::work_rect::Rect;
+
+#[path = "../../../capsule_wm/src/server/handlers/window_open/halves.rs"]
+pub mod halves;
 
 /// The side an arrow names, as the shell sends it: 1 left, 2 right, 3 up
 /// (full screen), 4 down (back).
@@ -101,14 +108,13 @@ pub struct SnapState {
     back: Option<Rect>,
 }
 
-/// The left or right half of `work`; the right takes the odd pixel.
-pub fn half(side: Side, work: Rect) -> Rect {
-    let (x, y, w, h) = work;
-    let left = w / 2;
-    match side {
-        Side::Right => (x + left, y, w - left, h),
-        _ => (x, y, left, h),
-    }
+/// The left or right half of `work` on a display of `quarters` of scale.
+pub fn half(side: Side, work: Rect, quarters: u32) -> Rect {
+    let which = match side {
+        Side::Right => halves::Half::Right,
+        _ => halves::Half::Left,
+    };
+    halves::half(which, work, quarters)
 }
 
 impl SnapState {
@@ -117,19 +123,20 @@ impl SnapState {
     }
 
     /// The step for `side` of a window at `now`, full screen when
-    /// `maximized`, whose rect out of full screen is `saved`, in `work`.
+    /// `maximized`, whose rect out of full screen is `saved`, in `work` on a
+    /// display of `quarters` of scale.
     pub fn step(
         &mut self,
         side: Side,
         now: Rect,
         saved: Rect,
         maximized: bool,
-        work: Rect,
+        (work, quarters): (Rect, u32),
     ) -> Snap {
         let normal = if maximized { saved } else { now };
         match side {
             Side::Left | Side::Right => {
-                let to = half(side, work);
+                let to = half(side, work, quarters);
                 // A new run of halves keeps the rect the window had before it.
                 if self.at != Some(normal) {
                     self.back = Some(normal);
