@@ -390,6 +390,66 @@ class Awake:
             self.thread.join()
 
 
+# A step that waits for a line can wait many minutes over a log that says
+# nothing (a core fetched over Tor, a join over a slow circuit). After
+# QUIET_S with no byte on the serial, Quiet prints which line it waits for,
+# so the output of the drive shows where a long run stands.
+QUIET_S = 60
+NAMED = ("then", "logged", "after", "until", "upto", "ends")
+
+
+def awaited(s):
+    """The text a waiting step `s` waits for, None for a step that waits for
+    none: its argument with a trailing :SECONDS taken off."""
+    kind, _, arg = s.partition(":")
+    if kind not in NAMED:
+        return None
+    text, _, secs = arg.rpartition(":")
+    return text if secs.isdigit() else arg
+
+
+class Quiet:
+    """Says once every QUIET_S of silence on `serial` which `text` the step
+    it holds still waits for."""
+
+    def __init__(self, serial, text, every=None):
+        self.serial, self.text, self.every = serial, text, every or QUIET_S
+        self.began = self.heard = CLOCK.time()
+        self.last, self.said = size(serial), 0
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self.watch, daemon=True)
+
+    def look(self, now):
+        """The line to say at `now`, None while the serial has grown within
+        the last QUIET_S."""
+        grown = size(self.serial)
+        if grown != self.last:
+            self.last, self.heard = grown, now
+            return None
+        if now - self.heard < self.every:
+            return None
+        log = os.path.join(os.path.basename(os.path.dirname(self.serial)), os.path.basename(self.serial))
+        return (f"  still waiting for {self.text!r}: nothing on {log} for {now - self.heard:.0f} s, "
+                f"{now - self.began:.0f} s into the step")
+
+    def watch(self):
+        while not CLOCK.wait(self.stop, self.every):
+            line = self.look(CLOCK.time())
+            if line:
+                print(line, flush=True)
+                self.said += 1
+
+    def __enter__(self):
+        if self.text is not None and self.serial:
+            self.thread.start()
+        return self
+
+    def __exit__(self, *_):
+        self.stop.set()
+        if self.thread.is_alive():
+            self.thread.join()
+
+
 def rounds(q, arg, out, serial, film=None):
     """A `rounds:DONE:MOST:STEP;STEP;...` step: the steps after the second
     colon, one round, again and again until DONE has been printed since the
@@ -415,7 +475,7 @@ def run(q, s, out, serial, film=None):
     keeps the machine awake while it does (Awake)."""
     if s.partition(":")[0] in WAITING and q is not None:
         q = Locked(q)
-        with Awake(q):
+        with Awake(q), Quiet(serial, awaited(s)):
             return take(q, s, out, serial, film)
     return take(q, s, out, serial, film)
 

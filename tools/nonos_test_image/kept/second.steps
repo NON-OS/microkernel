@@ -21,10 +21,10 @@ desktop:120
 shot:desktop
 key:ctrl+alt+t
 logged:[APP] Terminal: window open at:120
-key:esc
-wait:3
-key:ctrl+grave_accent
-then:[WORLD] stepped: the shell in front:60
+# The Terminal opens on the side the last boot left it on, the shell, so
+# Ctrl+` would step out to the street: the shell is raised and typed at.
+key:ctrl+alt+t
+then:[APP] Terminal: window raised:60
 type:cpython -c "import os; p = '/docs/kept-check'; print('[KEPT-FILE]', open(p).read().strip() if os.path.exists(p) else 'absent'); t = '/toolchains'; print('[KEPT-TOOLS]', len(os.listdir(t)) if os.path.isdir(t) else 'absent')"
 key:ret
 until:[KEPT-TOOLS]:120

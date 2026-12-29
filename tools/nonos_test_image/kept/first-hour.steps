@@ -80,8 +80,10 @@ a:wait:1
 a:logged:[SETTINGS] auto-lock never:30
 a:key:esc
 a:wait:10
-a:key:ctrl+grave_accent
-a:then:[WORLD] stepped: the shell in front:60
+# Ctrl+` goes to the window in front; the Terminal, still in its shell, is
+# raised by Ctrl+Alt+T instead.
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
 a:type:simplex
 a:key:ret
 a:until:[TERM-OPEN] SimpleX opened:60
@@ -97,22 +99,28 @@ a:shot:simplex
 a:key:ctrl+d
 a:until:[SIMPLEX] address made:300
 a:shot:address
-a:key:ctrl+grave_accent
-a:then:[WORLD] stepped: the shell in front:60
+# Ctrl+` goes to the window in front; the Terminal, still in its shell, is
+# raised by Ctrl+Alt+T instead.
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
 a:type:browser
 a:key:ret
 a:until:[TERM-OPEN] Browser opened:60
 a:wait:10
 a:shot:browser
-a:key:ctrl+grave_accent
-a:then:[WORLD] stepped: the shell in front:60
+# Ctrl+` goes to the window in front; the Terminal, still in its shell, is
+# raised by Ctrl+Alt+T instead.
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
 a:type:files
 a:key:ret
 a:until:[TERM-OPEN] Files opened:60
 a:wait:10
 a:shot:files
-a:key:ctrl+grave_accent
-a:then:[WORLD] stepped: the shell in front:60
+# Ctrl+` goes to the window in front; the Terminal, still in its shell, is
+# raised by Ctrl+Alt+T instead.
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
 a:type:editor
 a:key:ret
 a:until:[TERM-OPEN] Editor opened:60
@@ -127,8 +135,10 @@ a:type:/home/first-hour.txt
 a:key:ret
 a:wait:5
 a:shot:saved
-a:key:ctrl+grave_accent
-a:then:[WORLD] stepped: the shell in front:60
+# Ctrl+` goes to the window in front; the Terminal, still in its shell, is
+# raised by Ctrl+Alt+T instead.
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
 a:type:cpython -c "import os; p = '/home/first-hour.txt'; print('[HOUR-SAVED]', open(p).read().strip() if os.path.exists(p) else 'absent')"
 a:key:ret
 a:until:[HOUR-SAVED] hourmark1:120
@@ -158,10 +168,10 @@ a:desktop:120
 a:shot:desktop-again
 a:key:ctrl+alt+t
 a:logged:[APP] Terminal: window open at:120
-a:key:esc
-a:wait:3
-a:key:ctrl+grave_accent
-a:then:[WORLD] stepped: the shell in front:60
+# The Terminal opens on the side the last boot left it on, the shell, so
+# Ctrl+` would step out to the street: the shell is raised and typed at.
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
 a:type:cpython -c "import os; p = '/home/first-hour.txt'; print('[HOUR-TEXT]', open(p).read().strip() if os.path.exists(p) else 'absent')"
 a:key:ret
 a:until:[HOUR-TEXT] hourmark1:120
