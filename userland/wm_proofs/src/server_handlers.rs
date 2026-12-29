@@ -50,3 +50,17 @@ mod cascade_band_tests;
 #[cfg(test)]
 #[path = "menubar_tests.rs"]
 mod menubar_tests;
+
+// The set place a window that may take a half opens at: the halves, with one
+// gap round each visible edge, and the rule that picks a free one.
+#[cfg(test)]
+#[path = "../../capsule_wm/src/server/handlers/window_open/halves.rs"]
+mod halves;
+
+#[cfg(test)]
+#[path = "../../capsule_wm/src/server/handlers/window_open/open_rule.rs"]
+mod open_rule;
+
+#[cfg(test)]
+#[path = "open_half_tests.rs"]
+mod open_half_tests;

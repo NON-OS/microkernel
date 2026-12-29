@@ -25,7 +25,7 @@ pub(super) const PLACEMENT_STEP: u32 = 40;
 pub(super) const MENUBAR_H: u32 = 46;
 
 #[path = "../../../../../capsule_install/brand/src/scale_rule.rs"]
-mod scale_rule;
+pub(super) mod scale_rule;
 
 /// The bar as the shell draws it on a display of `width` by `height`: scaled
 /// by the brand rule the shell uses and rounded as its `px` rounds. At scale 1

@@ -25,7 +25,8 @@ use super::focus_new_window::focus_new_window;
 use super::place::place;
 
 pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
-    let Some((window_id, kind, requested)) = decode(body, ctx.display_width, ctx.display_height)
+    let Some((window_id, kind, requested, halves)) =
+        decode(body, ctx.display_width, ctx.display_height)
     else {
         let _ = respond::status(sender_pid, req, E_INVAL, tx);
         return;
@@ -48,7 +49,7 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
         let _ = respond_window_opened::window_opened(sender_pid, req, 0, existing_rect, tx);
         return;
     }
-    let rect = place(ctx, kind, requested);
+    let rect = place(ctx, kind, requested, halves);
     let z = ctx.z.allocate();
     let window = Window {
         owner_pid: sender_pid,

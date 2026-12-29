@@ -29,6 +29,12 @@ impl Kind {
     }
 }
 
+/// A bit of the kind word of OP_WINDOW_OPEN: a normal window whose client
+/// draws at whatever rect the answer gives, size and all, so it may open on
+/// a half of the screen (window_open/open_rule.rs). Without it a window
+/// opens centred at the size it asked for.
+pub const TAKES_HALF: u32 = 1 << 8;
+
 pub fn from_u32(raw: u32) -> Option<Kind> {
     match raw {
         0 => Some(Kind::Normal),
