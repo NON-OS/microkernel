@@ -104,7 +104,8 @@ impl Model {
             if let Some(f) = &ci.item.file {
                 match f.state {
                     FileState::Received => {
-                        self.notice = format!("{} is in the files folder", f.name)
+                        self.notice = format!("{} is in the files folder", f.name);
+                        self.say_step(super::dev_line::Step::FileDone);
                     }
                     FileState::Waiting(_) | FileState::NotReceived(_) | FileState::NotSent(_) => {
                         self.notice = format!("{}: {}", f.name, state_words(f.state));

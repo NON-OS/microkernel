@@ -68,6 +68,7 @@ impl Model {
             Resp::Connected { chat, name } => {
                 self.routed();
                 self.notice = format!("{name} is connected");
+                self.say_step(super::dev_line::Step::Joined);
                 if self.find(chat).is_none() {
                     self.chats.insert(0, Chat::new(chat, name));
                 }
