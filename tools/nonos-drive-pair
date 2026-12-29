@@ -29,7 +29,10 @@ sealed stick, as the kept rows of the test image make theirs
 install.log), and the side boots from it alone. A restart step of the walk
 (nonos_drive/pair.py) starts it again on that disk once it has powered off;
 each boot after the first logs to serial-N.log. --qemu-arg goes to a side
-that keeps no disk."""
+that keeps no disk; every boot of the walk, and none of the installer,
+takes the IOMMU lane (NET_LANE) that brings up its network card. Steps
+that name side a alone boot that machine alone, on the same rig: DIR/a
+holds its logs."""
 
 import argparse
 import shutil
@@ -51,6 +54,10 @@ from nonos_qemu import smp_host  # noqa: E402
 from nonos_test_image.rows import lines  # noqa: E402
 
 
+# Every boot of the walk: the IOMMU lane, without which virtio_net is never
+# brought up (the net-wired row of tools/nonos_test_image/rows.toml), and so
+# the rig is reached from no machine.
+NET_LANE = ("--lane", "iommu=intel")
 # How long a machine has to power off before a restart step gives up on it.
 OFF_WAIT_S = 120
 INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
@@ -77,7 +84,7 @@ def started_again(side, kept, boots, boot, boots_of):
     except subprocess.TimeoutExpired:
         return f"it has not powered off in {OFF_WAIT_S} s"
     boots_of[side] += 1
-    return boot(side, ti.KEPT_MACHINE["second"], f"serial-{boots_of[side]}.log")
+    return boot(side, (*ti.KEPT_MACHINE["second"], *NET_LANE), f"serial-{boots_of[side]}.log")
 
 
 def main(argv=None):
@@ -93,14 +100,16 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         steps = lines(a.steps.read_text())
-        pair.parse(steps)
+        named = pair.sides(steps)
+        if not set(a.kept) <= set(named):
+            raise ValueError(f"--kept {', '.join(sorted(set(a.kept) - set(named)))}: the steps name no such machine")
         program = rig.fetched()
     except (OSError, ValueError) as why:
         print(f"nonos-drive-pair: {why}", file=sys.stderr)
         return 1
     from qmp import Qmp
     rig_dir = Path(tempfile.mkdtemp(prefix="smp-rig-"))
-    states = {s: Path(tempfile.mkdtemp(prefix=f"pair-{s}-")) for s in "ab"}
+    states = {s: Path(tempfile.mkdtemp(prefix=f"pair-{s}-")) for s in named}
     server, boots = None, {}
     try:
         address = rig.set_up(program, rig_dir, a.port, smp_host.GUEST, smp_host.GUEST_PORT)
@@ -121,7 +130,7 @@ def main(argv=None):
             boots[side] = (qemu, Qmp(str(states[side] / "qmp.sock"), wait=600))
             return boots[side][1], str(serial)
 
-        for s in "ab":
+        for s in named:
             out[s] = a.out / s
             out[s].mkdir(parents=True, exist_ok=True)
         for s in sorted(set(a.kept)):
@@ -135,9 +144,10 @@ def main(argv=None):
             except Exception:
                 pass
             machine.stop(qemu)
-        for s in "ab":
-            machines[s] = boot(s, ti.KEPT_MACHINE["first"] if s in a.kept else a.qemu_arg, "serial.log")
-        boots_of = {s: 1 for s in "ab"}
+        for s in named:
+            base = ti.KEPT_MACHINE["first"] if s in a.kept else a.qemu_arg
+            machines[s] = boot(s, (*base, *NET_LANE), "serial.log")
+        boots_of = {s: 1 for s in named}
 
         def restart(side):
             return started_again(side, a.kept, boots, boot, boots_of)

@@ -34,7 +34,10 @@ value grabbed is never printed, only its length.
                             again, and the next grab reads from there
 
 A machine that keeps no disk has none to start again from: restart on it
-fails the walk, as does a machine that has not powered off."""
+fails the walk, as does a machine that has not powered off.
+
+A walk whose steps name one machine alone boots that one: a person on
+their own machine, with the rig the only other party."""
 
 import re
 import threading
@@ -70,6 +73,12 @@ def parse(steps):
     if not body:
         raise PairError("no step names a machine: a pair walk needs a: and b: steps")
     return tuple(prelude), tuple(body)
+
+
+def sides(steps):
+    """The machines the body of a pair walk names, in order: ("a", "b"), or
+    the one side a walk of a machine alone names. PairError as parse."""
+    return tuple(sorted({side for side, _ in parse(steps)[1]}))
 
 
 def grab_parts(step, n=0):

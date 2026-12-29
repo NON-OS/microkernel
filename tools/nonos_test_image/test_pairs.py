@@ -18,6 +18,7 @@ row of it names a walk and a bound, and a walk that fails, passes its
 bound or has no steps yet fails by that name, with what each machine said
 last."""
 
+import re
 import sys
 import tempfile
 import unittest
@@ -130,6 +131,31 @@ class Walk(unittest.TestCase):
     def test_the_table_has_a_row_a_pair(self):
         rec = pairs.walk_one(self.pair, self.root, "img", self.out, self.call(0, ""), self.clock)
         self.assertIn("| p | pass | 42.5 | 60 |", pairs.table([rec]))
+
+
+class Workflow(unittest.TestCase):
+    """The pairs job of ci-test-rows walks every pair of the table, each to
+    within a step that outlasts its bound, in a job that outlasts the step."""
+
+    def job(self):
+        text = (ROOT / ".github/workflows/ci-test-rows.yml").read_text()
+        start = text.index("\n  pairs:\n")
+        end = text.index("\n\n  ", start + 1)
+        return text[start:end]
+
+    def test_the_job_walks_each_pair_of_the_table_once(self):
+        ids = re.search(r"\n {8}pair: \[([^\]]*)\]", self.job()).group(1).split(",")
+        rows = pairs.load((ROOT / pairs.REGISTRY).read_text())
+        self.assertEqual([i.strip() for i in ids], [r.id for r in rows])
+
+    def test_the_walk_outlasts_every_bound_and_the_job_outlasts_the_walk(self):
+        job = self.job()
+        whole = int(re.search(r"\n {4}timeout-minutes: (\d+)", job).group(1))
+        walk = int(re.search(r"- name: Walk .*\n {8}timeout-minutes: (\d+)", job).group(1))
+        rows = pairs.load((ROOT / pairs.REGISTRY).read_text())
+        for r in rows:
+            self.assertGreater(walk * 60, r.seconds, r.id)
+        self.assertGreater(whole, walk)
 
 
 if __name__ == "__main__":

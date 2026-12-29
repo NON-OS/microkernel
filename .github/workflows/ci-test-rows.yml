@@ -276,17 +276,23 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-  # The SimpleX pairs of tools/nonos_test_image/pairs.toml: two machines of
-  # the test image and the pinned SMP server of tools/nonos-smp-rig on one
-  # runner, each pair walked to the bound of seconds its row names
-  # (tools/nonos-drive-pairs). A pair whose steps are not written, whose
-  # bound passed or whose walk failed is red with that cause in its row, and
-  # the serial logs of each side are kept.
+  # The pairs of tools/nonos_test_image/pairs.toml, each on a runner of its
+  # own: the machines of the test image it names and the pinned SMP server
+  # of tools/nonos-smp-rig, walked to the bound of seconds its row names
+  # (tools/nonos-drive-pairs --only). A pair whose steps are not written,
+  # whose bound passed or whose walk failed is red with that cause in its
+  # row, and the serial logs of each side are kept. The list below is that
+  # of pairs.toml, and the walk step outlasts every bound
+  # (nonos_test_image/test_pairs.py).
   pairs:
     needs: [commit, image]
     if: always() && needs.commit.result == 'success' && needs.image.result != 'cancelled'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [simplex-pair, simplex-kept-chat, first-hour]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
@@ -316,23 +322,27 @@ jobs:
       # its pin fails here by name and not inside a pair.
       - name: The pinned SMP server
         run: python3 -c 'import sys; sys.path.insert(0, "tools"); import nonos_smp_rig as r; print(r.fetched())'
-      # Above the sum of the bounds of pairs.toml, below the job, so what
-      # was walked is uploaded.
-      - name: Walk the pairs
-        timeout-minutes: 165
-        run: nix develop --command python3 tools/nonos-drive-pairs --out target/rows/pairs
-      - name: The table of the pairs
+      # Above the bound of the pair, below the job, so what was walked is
+      # uploaded.
+      - name: Walk ${{ matrix.pair }}
+        timeout-minutes: 135
+        env:
+          PAIR: ${{ matrix.pair }}
+        run: nix develop --command python3 tools/nonos-drive-pairs --only "$PAIR" --out "target/rows/pairs-$PAIR"
+      - name: The table of ${{ matrix.pair }}
         if: always()
-        run: cat target/rows/pairs/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+        env:
+          WALK: target/rows/pairs-${{ matrix.pair }}
+        run: cat "$WALK/results.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pairs-walk
+          name: pairs-${{ matrix.pair }}
           path: |
-            target/rows/pairs/results.jsonl
-            target/rows/pairs/results.md
-            target/rows/pairs/**/*.log
-            target/rows/pairs/**/*.png
+            target/rows/pairs-${{ matrix.pair }}/results.jsonl
+            target/rows/pairs-${{ matrix.pair }}/results.md
+            target/rows/pairs-${{ matrix.pair }}/**/*.log
+            target/rows/pairs-${{ matrix.pair }}/**/*.png
           retention-days: 14
           if-no-files-found: warn
 

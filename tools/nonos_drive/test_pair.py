@@ -210,5 +210,22 @@ class Restart(unittest.TestCase):
         self.assertEqual((ok, why), (False, "b: step 1: restart: this walk starts no machine again"))
 
 
+class Alone(unittest.TestCase):
+    """A walk whose steps name machine a alone (pair.sides)."""
+
+    def test_the_sides_are_those_the_body_names(self):
+        self.assertEqual(pair.sides(STEPS), ("a", "b"))
+        self.assertEqual(pair.sides(["until:desktop:60", "a:key:ret", "a:restart"]), ("a",))
+        with self.assertRaises(pair.PairError):
+            pair.sides(["until:desktop:60"])
+
+    def test_a_walk_of_one_machine_walks_its_prelude_and_body_on_it_alone(self):
+        m = Machines()
+        alone = {"a": m.machines()["a"]}
+        ok, why = pair.walk(alone, ["until:desktop:60", "a:key:ret"], {"a": "A"}, m.take, Clock())
+        self.assertEqual((ok, why), (True, None))
+        self.assertEqual(m.taken, [("a", "until:desktop:60"), ("a", "key:ret")])
+
+
 if __name__ == "__main__":
     unittest.main()
