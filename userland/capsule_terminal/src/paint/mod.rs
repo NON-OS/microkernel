@@ -16,6 +16,7 @@
 
 mod block_chrome;
 mod block_meta;
+pub(crate) mod chrome_ground;
 mod compose;
 mod constants;
 mod draw_cursor;

@@ -20,7 +20,9 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::SPACE;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::ttf::text_scale;
-use nonos_toolkit::widgets::{draw, Ink, Label, Rect, Separator};
+use nonos_toolkit::widgets::{Ink, Label, Rect, Separator};
+
+use crate::paint::chrome_ground::chrome_ground;
 
 #[path = "hint_sets.rs"]
 pub mod hint_sets;
@@ -66,8 +68,8 @@ fn grown(space: u16) -> u32 {
 /// The bar on the window's chrome under a hairline, naming the keys of
 /// `mode`. While the find bar is open its own hint takes the bar, so the keys
 /// are left off.
-pub fn draw_footer(fb: &mut PaintBuffer, at: Rect, mode: Mode) {
-    draw::fill(fb, at, roles().surface);
+pub fn draw_footer(fb: &mut PaintBuffer, at: Rect, mode: Mode, body: u32) {
+    fb.fill_rect(at.x, at.y, at.w, at.h, chrome_ground(body, roles().surface.argb()));
     Separator::new().draw(fb, Rect { h: scale().hair(), ..at });
     if mode == Mode::Find {
         return;

@@ -10,6 +10,8 @@ mod find_bar_tests;
 pub(crate) mod find_boxes;
 #[path = "found_tests.rs"]
 mod found_tests;
+#[path = "glass_tests.rs"]
+mod glass_tests;
 #[path = "grid_scale_tests.rs"]
 mod grid_scale_tests;
 #[path = "hint_gap_tests.rs"]

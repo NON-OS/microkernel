@@ -38,7 +38,7 @@ pub fn paint(
     rail_open: bool,
 ) -> Layout {
     fb.clear(t.bg);
-    draw_header(core::str::from_utf8(state.cwd.as_bytes()).unwrap_or(""), fb);
+    draw_header(core::str::from_utf8(state.cwd.as_bytes()).unwrap_or(""), fb, t.bg);
     let (l, m, chrome) = geometry(fb, font_scale, rail_open);
     let text_x = l.body.x + chrome.text_left;
     let text_r = (l.body.x + l.body.w).saturating_sub(chrome.text_left);
@@ -71,7 +71,7 @@ pub fn paint(
         hint_sets::Mode::Prompt if at_top && vt.history_dropped() > 0 => hint_sets::Mode::Dropped,
         mode => mode,
     };
-    draw_footer(fb, l.footer, mode);
+    draw_footer(fb, l.footer, mode, t.bg);
     if let Some(find) = &state.find {
         draw_find_bar(find, fb, l.input, l.footer);
     } else if !owned {
