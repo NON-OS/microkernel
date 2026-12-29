@@ -1,0 +1,140 @@
+# The first hour of a person on a default image, as a walk of a machine
+# alone on the SimpleX rig (tools/nonos-drive-pairs, row first-hour of
+# tools/nonos_test_image/pairs.toml, --kept a). The installer has walked
+# setup, network screen and all, by kept/install.steps on the sealed stick
+# beside a blank disk; this walk is the disk it wrote, and every step is one
+# an existing walk takes:
+#   the first start and its passphrase, auto-lock off, the Terminal and its
+#     console: kept/first.steps
+#   the network: the lease of net-wired.steps (capsule_net_core/test)
+#   SimpleX opened from the console and installed from the medium:
+#     simplex-stick.steps (capsule_linux/test); its address by Ctrl+D (the
+#     keys of capsule_simplex_ui model/says.rs)
+#   the browser and Files, opened by name from the console ([TERM-OPEN],
+#     capsule_terminal nox/open_name.rs)
+#   a text written and kept: kept/first.steps
+#   lock by Super+L and unlock: lock-wake.steps (capsule_desktop_shell/test)
+#   power off by the Power key: tools/nonos_boot_walk/off.steps
+#   start, unlock and the text read on serial: kept/second.steps
+# The address step waits for the line the SimpleX window says when its
+# address is made, [SIMPLEX] address made.
+until:name=desktop_shell:1800
+then:[SHELL] lock passphrase: asked:900
+type:hourlock1
+key:ret
+wait:2
+type:hourlock1
+key:ret
+then:[SHELL] lock passphrase: kept on disk:300
+desktop:120
+shot:desktop
+a:logged:[NET-CORE] lease :300
+a:key:ctrl+alt+t
+a:logged:[APP] Terminal: window open at:120
+a:key:esc
+a:wait:3
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:run settings
+a:key:ret
+a:until:Settings: first frame at:60
+a:wait:5
+a:key:tab
+a:wait:2
+a:key:tab
+a:wait:2
+a:key:tab
+a:wait:2
+a:key:tab
+a:wait:2
+a:key:home
+a:wait:2
+a:key:down
+a:wait:2
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:logged:[SETTINGS] auto-lock never:30
+a:key:esc
+a:wait:10
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:simplex
+a:key:ret
+a:until:[TERM-OPEN] SimpleX opened:60
+a:logged:[LINUX] the tool is on the install medium: nothing fetched:900
+a:then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
+a:then:[LINUX] installed:900
+a:wait:30
+a:shot:simplex
+a:key:ctrl+d
+a:until:[SIMPLEX] address made:300
+a:shot:address
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:browser
+a:key:ret
+a:until:[TERM-OPEN] Browser opened:60
+a:wait:10
+a:shot:browser
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:files
+a:key:ret
+a:until:[TERM-OPEN] Files opened:60
+a:wait:10
+a:shot:files
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:mkdir /docs
+a:key:ret
+a:wait:5
+a:type:echo hourmark1 > /docs/first-hour
+a:key:ret
+a:wait:5
+a:type:nox keep /docs/first-hour
+a:key:ret
+a:none:[VFS] refused persist:15
+a:key:meta_l+l
+a:until:[SHELL] lock screen up:30
+a:wait:5
+a:shot:locked
+a:type:hourlock1
+a:key:ret
+a:until:[SHELL] lock screen: unlocked:120
+a:wait:5
+a:key:power
+a:then:[SHELL] power off asked: Power Off or Cancel:300
+a:shot:power
+a:key:tab
+a:wait:3
+a:key:ret
+a:then:[POWER] leave::300
+a:restart
+a:until:name=desktop_shell:1800
+a:then:[SHELL] lock screen up:900
+a:type:hourlock1
+a:key:ret
+a:then:[SHELL] lock screen: unlocked:300
+a:wait:150
+a:desktop:120
+a:shot:desktop-again
+a:key:ctrl+alt+t
+a:logged:[APP] Terminal: window open at:120
+a:key:esc
+a:wait:3
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:cpython -c "import os; p = '/docs/first-hour'; print('[HOUR-TEXT]', open(p).read().strip() if os.path.exists(p) else 'absent')"
+a:key:ret
+a:until:[HOUR-TEXT] hourmark1:120
+a:shot:text-kept

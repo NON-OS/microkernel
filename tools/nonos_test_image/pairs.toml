@@ -29,3 +29,15 @@ steps = "userland/capsule_simplex_ui/test/pair-kept.steps"
 seconds = 5400
 machine = ["--stick", "--fresh"]
 kept = ["b"]
+
+# The first hour of a person, on a machine alone with the rig: setup and
+# the installer on the sealed stick, then the disk it wrote: network,
+# SimpleX and its address, the browser, Files, a text written and kept,
+# lock and unlock, power off, start, unlock and the text read again. Its
+# bound: the install, two starts of the disk and SimpleX installed from the
+# medium (tools/nonos_test_image/kept/first-hour.steps).
+[[pair]]
+id = "first-hour"
+steps = "tools/nonos_test_image/kept/first-hour.steps"
+seconds = 7200
+kept = ["a"]

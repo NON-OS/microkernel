@@ -25,6 +25,9 @@ sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
 from qmp import keys_for  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_drive import pair  # noqa: E402
+
 KEY = re.compile(r"^[a-z0-9_]+(\+[a-z0-9_]+)*$")
 SECS = re.compile(r"^\d+(\.\d+)?$")
 WAITS = ("until", "after", "then")
@@ -48,7 +51,20 @@ def steps(path):
 
 
 def problem(step):
-    """What is wrong with one step, or None."""
+    """What is wrong with one step, or None. A step of a pair walk names its
+    machine first (a: or b:), and its own grab and restart steps are read as
+    nonos_drive/pair.py reads them."""
+    side = pair.SIDE.match(step)
+    if side:
+        step = pair.NAME.sub("x", side.group(2))
+        if step == "restart":
+            return None
+        if step.startswith("grab:"):
+            try:
+                pair.grab_parts(step)
+            except pair.PairError as why:
+                return str(why)
+            return None
     kind, sep, arg = step.partition(":")
     if kind in ("wait", "pause"):
         return None if SECS.match(arg) else "not a number of seconds"
@@ -98,6 +114,19 @@ def problem(step):
     if kind in PLAIN:
         return None if sep else "no argument"
     return f"unknown kind {kind!r}"
+
+
+class PairSteps(unittest.TestCase):
+    def test_a_step_of_a_pair_walk_is_read_after_the_machine_it_names(self):
+        self.assertIsNone(problem("a:key:ctrl+n"))
+        self.assertIsNone(problem("b:type:{LINK}"))
+        self.assertIsNone(problem("b:restart"))
+        self.assertIsNone(problem("a:grab:LINK:invitation: (\\S+):30"))
+        self.assertEqual(problem("a:key:Ctrl N"), "not a key name")
+        self.assertIn("a grab takes NAME:REGEX", problem("a:grab:link:(x)"))
+        self.assertIn("keeps no group", problem("b:grab:LINK:x"))
+        self.assertEqual(problem("c:key:ret"), "unknown kind 'c'")
+        self.assertEqual(problem("restart"), "unknown kind 'restart'")
 
 
 class StepsFiles(unittest.TestCase):

@@ -17,10 +17,13 @@
 first by the steps of the kept-install row, and a restart starts it again
 on its disk only once it has powered off, each boot to a log of its own."""
 
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -60,7 +63,7 @@ class Machine(unittest.TestCase):
         boots, count = {"b": (Qemu(True), None)}, {"b": 1}
         got = self.dp.started_again("b", ["b"], boots, self.boot, count)
         self.assertEqual(got, ("q-serial-2.log", "/b/serial-2.log"))
-        self.assertEqual(self.booted, [("b", ti.KEPT_MACHINE["second"], "serial-2.log")])
+        self.assertEqual(self.booted, [("b", (*ti.KEPT_MACHINE["second"], "--lane", "iommu=intel"), "serial-2.log")])
         self.assertEqual(self.dp.started_again("b", ["b"], boots, self.boot, count)[1], "/b/serial-3.log")
 
     def test_a_side_that_keeps_no_disk_is_not_started_again(self):
@@ -87,6 +90,21 @@ class Machine(unittest.TestCase):
         self.dp.run = lambda q, step, out, serial: not step.startswith("then:[SETUP] screen 2")
         why = self.dp.installed("b", self.boot, Path("/b"))
         self.assertRegex(why, r"\Ab: its kept disk was not written: install step \d+ 'then:\[SETUP\] screen 2")
+
+
+class Sides(unittest.TestCase):
+    def test_a_kept_side_the_steps_do_not_name_is_refused_before_any_machine(self):
+        dp = script()
+        d = Path(tempfile.mkdtemp())
+        (d / "w.steps").write_text("until:desktop:60\na:key:ret\n")
+        fetched = []
+        dp.rig.fetched = lambda: fetched.append(1)
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            code = dp.main(["--image", "x", "--out", str(d / "o"), "--steps", str(d / "w.steps"), "--kept", "b"])
+        self.assertEqual(code, 1)
+        self.assertEqual(fetched, [], "nothing is fetched or booted")
+        self.assertIn("--kept b: the steps name no such machine", said.getvalue())
 
 
 if __name__ == "__main__":
