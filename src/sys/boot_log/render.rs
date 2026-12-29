@@ -25,12 +25,15 @@ use core::sync::atomic::Ordering;
 
 const LINE_H: u32 = 18;
 const MSG_COLOR: u32 = 0x00C8D0D8;
+/// The one tag still drawn once the desktop has the panel (owner.rs).
+pub(super) const FATAL: &str = "FATAL";
 
 pub(super) fn write_line(tag: &str, msg: &str, color: u32) {
     // Only once the log has taken the panel (init::take_screen): before, its
     // rows are not set, and the panel console of a NONOS loader draws the
     // line from serial in its place.
-    if !super::has_screen() {
+    let shown = if tag == FATAL { super::owner::draws_fatal() } else { super::has_screen() };
+    if !shown {
         return;
     }
     let Some(draw) = drawable() else {

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Boot log setup: `init_after_fb` sets the log start row and enables the
-//! on-screen log only in `NONOS_FBCONSOLE=1` builds, and `on_screen` reports
-//! whether it is drawn.
+//! on-screen log only in `NONOS_FBCONSOLE=1` builds, and `take_screen` gives
+//! it the panel.
 
 use super::state::{BAND_PITCH, DISPLAY_ENABLED, HAS_SCREEN, LOG_Y, MIN_LOG_Y};
 use core::sync::atomic::Ordering;
@@ -59,22 +59,6 @@ pub fn take_screen() {
     MIN_LOG_Y.store(band, Ordering::SeqCst);
     BAND_PITCH.store(pitch, Ordering::SeqCst);
     HAS_SCREEN.store(true, Ordering::Release);
-}
-
-/// Whether the log draws on the panel now; until it does, the panel console
-/// of a NONOS loader keeps the screen.
-pub fn has_screen() -> bool {
-    on_screen() && HAS_SCREEN.load(Ordering::Acquire)
-}
-
-/// Whether the boot log is being drawn on the framebuffer: only in a
-/// NONOS_FBCONSOLE=1 bring-up build, and not once the display was handed on.
-pub fn on_screen() -> bool {
-    DISPLAY_ENABLED.load(Ordering::Acquire)
-}
-
-pub fn disable_display() {
-    DISPLAY_ENABLED.store(false, Ordering::Release);
 }
 
 /// The top the log keeps, the row it starts on, and the row pitch of what
