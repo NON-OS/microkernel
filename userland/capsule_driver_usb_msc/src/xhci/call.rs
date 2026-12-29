@@ -38,7 +38,33 @@ static SEQ: AtomicU32 = AtomicU32::new(1);
 /// the call, or `E_IO` when the call or its framing failed. A reply that
 /// comes after its call gave up is dropped by the kernel, which matches
 /// each reply to its call.
+/// A request driver.xhci0 refused untouched is sent again (`asks_again`).
 pub fn call(port: u32, op: u16, body: &[u8], resp: &mut [u8]) -> Result<usize, i32> {
+    let mut tries = 0;
+    loop {
+        match once(port, op, body, resp) {
+            Err(status) if asks_again(status, tries) => tries += 1,
+            got => return got,
+        }
+    }
+}
+
+/// driver.xhci0 answered `E_AGAIN` to a request it took too late to serve
+/// in its caller's time: the controller was not touched, so the request is
+/// sent again, `AGAIN_MAX` times at most. Each try waits only what the open
+/// window has left, and one with nothing left is not sent but fails
+/// `E_TIMEDOUT`, so the window bounds the tries as well.
+pub const AGAIN_MAX: u32 = 3;
+/// The status driver.xhci0 refuses a request it took too late with.
+pub const XHCI_E_AGAIN: i32 = -11;
+
+/// Whether a call answered `status`, after `tries` asked again already, is
+/// sent once more.
+pub const fn asks_again(status: i32, tries: u32) -> bool {
+    status == XHCI_E_AGAIN && tries < AGAIN_MAX
+}
+
+fn once(port: u32, op: u16, body: &[u8], resp: &mut [u8]) -> Result<usize, i32> {
     let mut req = [0u8; HDR_LEN + 4 + BULK_MAX];
     let total = HDR_LEN + body.len();
     if total > req.len() || resp.len() < DATA_AT {

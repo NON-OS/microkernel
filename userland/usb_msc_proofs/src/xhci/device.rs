@@ -21,6 +21,12 @@ pub enum Answer {
 #[derive(Default)]
 pub struct Device {
     pub answers: VecDeque<Answer>,
+    /// How many calls to come driver.xhci0 answers `E_AGAIN` untouched, as a
+    /// request it took too late; and how many it did.
+    pub refusals: u32,
+    pub refused: u32,
+    /// Every call to driver.xhci0 the driver made.
+    pub calls: u32,
     pub tag: u32,
     /// Each control request: `(bmRequestType, bRequest, wValue, wIndex)`.
     pub controls: Vec<(u8, u8, u16, u16)>,

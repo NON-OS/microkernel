@@ -1,0 +1,34 @@
+[
+ {
+  "name": "again-never-asked",
+  "file": "userland/capsule_driver_usb_msc/src/xhci/call.rs",
+  "old": "    status == XHCI_E_AGAIN && tries < AGAIN_MAX",
+  "new": "    status == XHCI_E_AGAIN && tries < 0",
+  "crate": "userland/usb_msc_proofs",
+  "test": "again_tests"
+ },
+ {
+  "name": "again-any-status",
+  "file": "userland/capsule_driver_usb_msc/src/xhci/call.rs",
+  "old": "    status == XHCI_E_AGAIN && tries < AGAIN_MAX",
+  "new": "    status < 0 && tries < AGAIN_MAX",
+  "crate": "userland/usb_msc_proofs",
+  "test": "again_tests"
+ },
+ {
+  "name": "again-no-cap",
+  "file": "userland/capsule_driver_usb_msc/src/xhci/call.rs",
+  "old": "    status == XHCI_E_AGAIN && tries < AGAIN_MAX",
+  "new": "    status == XHCI_E_AGAIN && tries < 20",
+  "crate": "userland/usb_msc_proofs",
+  "test": "again_tests"
+ },
+ {
+  "name": "again-cap-off-by-one",
+  "file": "userland/capsule_driver_usb_msc/src/xhci/call.rs",
+  "old": "    status == XHCI_E_AGAIN && tries < AGAIN_MAX",
+  "new": "    status == XHCI_E_AGAIN && tries <= AGAIN_MAX",
+  "crate": "userland/usb_msc_proofs",
+  "test": "again_tests"
+ }
+]

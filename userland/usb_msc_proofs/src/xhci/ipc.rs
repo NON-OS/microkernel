@@ -9,7 +9,7 @@ use super::device::setup;
 use super::window::cost;
 use super::wire::{DATA_AT, HDR_LEN, MAGIC, OP_ADDRESS_DEVICE, OP_DISABLE_SLOT, OP_ENABLE_SLOT};
 use crate::clock::advance;
-use crate::protocol::{E_INVAL, E_IO, E_TIMEDOUT};
+use crate::protocol::{E_AGAIN, E_INVAL, E_IO, E_TIMEDOUT};
 
 /// nonos_libc's call, as the driver makes it (the crate root names this
 /// crate nonos_libc for it).
@@ -27,7 +27,20 @@ pub(crate) fn mk_ipc_call_timeout(
     let (req, resp) = unsafe {
         (core::slice::from_raw_parts(req, req_len), core::slice::from_raw_parts_mut(resp, resp_len))
     };
-    let answer = asked(u16::from_le_bytes([req[6], req[7]]), &req[HDR_LEN..]);
+    let refuse = setup(|d| {
+        d.calls += 1;
+        let refuse = d.refusals > 0;
+        if refuse {
+            d.refusals -= 1;
+            d.refused += 1;
+        }
+        refuse
+    });
+    let answer = if refuse {
+        (E_AGAIN, vec![])
+    } else {
+        asked(u16::from_le_bytes([req[6], req[7]]), &req[HDR_LEN..])
+    };
     let (ms, answered) = cost();
     if ms > timeout_ms {
         advance(timeout_ms);
