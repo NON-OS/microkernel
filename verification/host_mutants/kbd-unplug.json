@@ -1,0 +1,9 @@
+[
+ {
+  "name": "unplug-row-waits-after-the-unplug-line",
+  "file": "userland/usb_proofs/boot/usb-kbd-unplug.steps",
+  "old": "logged:[SETUP] screen 2 of 14: time zone:120\n",
+  "new": "then:[SETUP] screen 2 of 14: time zone:120\n",
+  "cmd": ["sh", "-c", "cd tools && python3 -m unittest -q nonos_test_image.test_row_sound"]
+ }
+]
