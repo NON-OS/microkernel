@@ -71,8 +71,9 @@ impl Service {
             return Err(errno::EINVAL);
         }
         image.truncate(req.n_bytes as usize);
+        self.model_of(req.model, caller)?;
         let (runner, _) = host.runners(req.model, 0);
-        let engine = &mut self.model(req.model)?.engine;
+        let engine = &mut self.model_of(req.model, caller)?.engine;
         let (local, request) = match runner {
             Some(runner) => engine.arrive_on(runner, &image)?,
             None => engine.arrive(&image)?,

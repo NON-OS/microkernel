@@ -76,6 +76,7 @@ impl Service {
     /// width is computed when a session at it opens on the prefix.
     pub(super) fn put_prefix(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
@@ -83,7 +84,7 @@ impl Service {
         let req: PutPrefix = only(r)?;
         let tokens: Vec<u32> = r.tokens(req.n_tokens).map_err(WireError::errno)?.iter().collect();
         done(r)?;
-        let model = self.model(req.model)?;
+        let model = self.model_of(req.model, caller)?;
         let (runner, _) = host.runners(req.model, 0);
         let runner = runner.ok_or(errno::ENOENT)?;
         let (id, kv_bytes) = model.engine.put_prefix(runner, &tokens, KvBits::Q4)?;
