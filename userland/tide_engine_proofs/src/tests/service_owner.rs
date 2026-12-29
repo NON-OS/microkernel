@@ -20,7 +20,8 @@
 use super::forward::open;
 use super::service_wire::*;
 use crate::host::Tiny;
-use tide_abi::{errno, Handle, Op, Poll, Status, Submit};
+use tide_abi::{errno, Handle, ModelInfo, Op, OpenModel, Poll, Status, Submit};
+use tide_engine::service::OWN;
 use tide_engine::service::Service;
 
 const OTHER: u32 = CALLER + 1;
@@ -100,4 +101,70 @@ fn the_request_of_a_dead_owner_stops_at_the_next_wave() {
     h.dead.clear();
     let (_, status) = call(&mut svc, &mut h, Op::Status, &EmptyBody, &[]);
     assert_eq!(get::<Status>(&status).sessions_alive, 0, "its cache is freed");
+}
+
+fn open_as(who: u32, s: &mut Service, h: &mut Tiny, sha: [u8; 32]) -> u32 {
+    let open = OpenModel { model_sha256: sha, fitted_sha256: [0; 32], adapter_sha256: [0; 32], flags: 0 };
+    let (st, body) = call_as(who, s, h, Op::OpenModel, &open, &[]);
+    assert_eq!(st, 0);
+    get::<ModelInfo>(&body).handle
+}
+
+fn models_open(s: &mut Service, h: &mut Tiny) -> u32 {
+    let (_, status) = call(s, h, Op::Status, &EmptyBody, &[]);
+    get::<Status>(&status).models_open
+}
+
+#[test]
+fn a_model_is_closed_by_its_opener_alone() {
+    let models = [open("qwen3")];
+    let kept = kept(&models);
+    let mut h = Tiny::new(&kept);
+    let mut svc = Service::default();
+    let model = open_model(&mut svc, &mut h, kept[0].sha256);
+    let close = Handle { id: u64::from(model) };
+    assert_eq!(call_as(OTHER, &mut svc, &mut h, Op::CloseModel, &close, &[]).0, errno::ENOENT);
+    assert_eq!(models_open(&mut svc, &mut h), 1, "another process changes nothing");
+    assert_eq!(call(&mut svc, &mut h, Op::CloseModel, &close, &[]).0, 0);
+    assert_eq!(models_open(&mut svc, &mut h), 0);
+}
+
+#[test]
+fn the_models_of_an_opener_that_exited_are_closed_at_the_next_open() {
+    // A process opens a model and is stopped before it closes it: the next
+    // open finds the room it took free again.
+    let models = [open("qwen3")];
+    let kept = kept(&models);
+    let mut h = Tiny::new(&kept);
+    let mut svc = Service::default();
+    open_model(&mut svc, &mut h, kept[0].sha256);
+    let own = open_as(OWN, &mut svc, &mut h, kept[0].sha256);
+    assert_eq!(models_open(&mut svc, &mut h), 2);
+    h.dead.push(CALLER);
+    let next = open_as(OTHER, &mut svc, &mut h, kept[0].sha256);
+    h.dead.clear();
+    assert_eq!(models_open(&mut svc, &mut h), 2, "the dead one is gone, the service keeps its own");
+    let keep = Handle { id: u64::from(own) };
+    assert_eq!(call_as(OWN, &mut svc, &mut h, Op::CloseModel, &keep, &[]).0, 0);
+    let next = Handle { id: u64::from(next) };
+    assert_eq!(call_as(OTHER, &mut svc, &mut h, Op::CloseModel, &next, &[]).0, 0);
+}
+
+#[test]
+fn a_model_of_a_dead_opener_stays_while_another_process_uses_it() {
+    let models = [open("qwen3")];
+    let kept = kept(&models);
+    let mut h = Tiny::new(&kept);
+    let mut svc = Service::default();
+    let model = open_model(&mut svc, &mut h, kept[0].sha256);
+    let (st, sess) = call_as(OTHER, &mut svc, &mut h, Op::OpenSession, &session(model, 0, 0), &[]);
+    assert_eq!(st, 0);
+    let sess = get::<Handle>(&sess).id;
+    h.dead.push(CALLER);
+    open_as(OTHER + 1, &mut svc, &mut h, kept[0].sha256);
+    assert_eq!(models_open(&mut svc, &mut h), 2, "the session of another holds it");
+    assert_eq!(call_as(OTHER, &mut svc, &mut h, Op::CloseSession, &Handle { id: sess }, &[]).0, 0);
+    let _ = svc.step(&mut h, 8);
+    open_as(OTHER + 1, &mut svc, &mut h, kept[0].sha256);
+    assert_eq!(models_open(&mut svc, &mut h), 2, "free now, it went at the next open");
 }
