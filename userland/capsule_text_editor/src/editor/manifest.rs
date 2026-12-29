@@ -22,6 +22,11 @@ use nonos_app_skeleton::{AppManifest, WindowKind};
 pub const WIDTH: u32 = 1680;
 pub const HEIGHT: u32 = 1000;
 
+/// The least content size the Editor lays out at: the activity bar, the
+/// explorer and a code pane of some sixty columns, under a half of a 1366
+/// by 768 screen, so it opens on a half beside the Terminal.
+pub const LEAST: (u32, u32) = (640, 420);
+
 const INPUT_KEY_DOWN_BIT: u32 = 1 << 0;
 
 pub fn manifest() -> AppManifest {
