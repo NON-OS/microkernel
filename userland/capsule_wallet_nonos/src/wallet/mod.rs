@@ -46,7 +46,7 @@ pub mod send;
 mod settle;
 pub mod shield;
 pub mod state;
-mod theme;
+pub mod theme;
 mod tls13;
 mod tx_hash;
 mod typed;

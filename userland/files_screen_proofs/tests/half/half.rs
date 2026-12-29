@@ -41,13 +41,15 @@ use crate::states;
 /// A frame name and the state it is drawn in.
 type Drawn = (&'static str, fn() -> State);
 
-const STATES: [Drawn; 6] = [
+const STATES: [Drawn; 8] = [
     ("files_half_01_home", states::home),
     ("files_half_02_list", states::documents_list),
     ("files_half_03_grid", states::root_grid),
     ("files_half_04_store_silent", states::store_silent),
     ("files_half_05_new_folder", states::new_folder),
     ("files_half_06_help", states::help),
+    ("files_half_07_kept_and_shut", states::kept_and_shut),
+    ("files_half_08_keep_asked", states::keep_asked),
 ];
 
 /// The screens a half is drawn on.

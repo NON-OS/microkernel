@@ -18,3 +18,8 @@
 
 pub const WIDTH: u32 = 1280;
 pub const HEIGHT: u32 = 800;
+
+/// The least content size the wallet lays out at: the column of places and
+/// a main area whose buttons, table headings and fields wrap to it, under a
+/// half of a 1366 by 768 screen, so it opens on a half beside the Terminal.
+pub const LEAST: (u32, u32) = (640, 440);
