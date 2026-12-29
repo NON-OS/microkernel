@@ -10,7 +10,7 @@ style = "plate"
 audio = false
 deliver = ["h264:1920x1080", "av1:1920x1080"]
 poster_frame = 0
-hold = "rg and git on a source disk given to the take, agent1 with the City beside it, SimpleX in an image with a real second machine, and the wallet on a named copy of mainnet"
+hold = "rg and git on a source disk given to the take, a SimpleX relay the take can reach and a real second machine, and the wallet on a named copy of mainnet"
 
 [masters]
 showcase = { take = "../takes/showcase-1080p60", sha256 = "pending" }

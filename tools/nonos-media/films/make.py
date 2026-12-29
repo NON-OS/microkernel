@@ -41,8 +41,8 @@ LEDGER = {
 SHIELD_HOLD = ("the shield service on the depth-26 pool, a dev kit pool and recipient on Local dev chain, "
                "and keyboard keys for the five pointer-only presses of a payment")
 # A chapter card line, where the screen needs one.
-SHOWCASE_HOLD = ("rg and git on a source disk given to the take, agent1 with the City beside it, SimpleX in an "
-                 "image with a real second machine, and the wallet on a named copy of mainnet")
+SHOWCASE_HOLD = ("rg and git on a source disk given to the take, a SimpleX relay the take can reach and a real "
+                 "second machine, and the wallet on a named copy of mainnet")
 LINES = {"shield": "Local dev chain. No public network.", "nox": "Local dev chain. No public network.",
          "apple": "The real serial boot of the aarch64 kernel, emulated under QEMU."}
 
