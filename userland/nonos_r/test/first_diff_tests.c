@@ -16,6 +16,16 @@
 
 static int fails;
 
+static void error_is(const char *name, const char *got, int found, const char *says)
+{
+	char why[240];
+	int f = r_test_error_of(got, strlen(got), why, sizeof why);
+	if (f != found || strcmp(why, says)) {
+		printf("FAIL %s: %d '%s', not %d with '%s'\n", name, f, why, found, says);
+		fails++;
+	}
+}
+
 static void want(const char *name, const char *got, const char *saved, int differs, const char *says)
 {
 	char first[160];
@@ -58,6 +68,20 @@ int main(void)
 	if (r_test_first_diff("/nonexistent/a.Rout", "/nonexistent/a.Rout.save", first, sizeof first) != -1
 	    || !strstr(first, "not read")) {
 		printf("FAIL unread: '%s'\n", first);
+		fails++;
+	}
+	error_is("error in", HEAD "> f()\nError in f() : boom\nExecution halted\n", 1, "Error in f() : boom");
+	error_is("error split", HEAD "> stopifnot(x)\nError in g(1) :\n  x is not TRUE\nExecution halted\n", 1,
+	         "Error in g(1) : x is not TRUE");
+	error_is("error bare", HEAD "Error: object 'y' not found\n", 1, "Error: object 'y' not found");
+	error_is("first error", HEAD "Error: one\nError: other\n", 1, "Error: one");
+	error_is("errors word", HEAD "> Errors <- 1\nErrorless\n", 1, "Errorless");
+	error_is("none", HEAD "> q(status = 2)\n", 0, "no line of its .Rout starts with Error");
+	error_is("split at the end", HEAD "Error in h() :", 1, "Error in h() :");
+	char why[240];
+	r_test_error("/nonexistent/a.Rout", why, sizeof why);
+	if (strcmp(why, ".Rout not read")) {
+		printf("FAIL unread error: '%s'\n", why);
 		fails++;
 	}
 	printf("first_diff: %s\n", fails ? "failed" : "every kind named");
