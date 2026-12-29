@@ -62,7 +62,15 @@ pub fn run(word: &str, yes: bool, reboot: bool) -> i32 {
             return 3;
         }
     };
-    let carried = gather(&mut StdVfs);
+    let mut src = StdVfs::default();
+    let carried = gather(&mut src);
+    // Files under /linux go only as the image laid them, and the vfs says
+    // which those are: a disk written without its answer would lack the
+    // files its Linux programs read.
+    if let Some(why) = src.laid.refused() {
+        eprintln!("install: the files under /linux could not be told from the image ({why}); nothing written");
+        return 3;
+    }
     let mut entropy = [0u8; ENTROPY_BYTES];
     if crypto_random(entropy.as_mut_ptr(), entropy.len()) < 0 {
         eprintln!("install: the kernel gave no entropy for the disk identifiers");
