@@ -110,7 +110,10 @@ pub fn chat(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     }
     let (fx, compose_y, fw, fh) = compose_at(m, s.x, s.w, h);
     let floor = compose_y.saturating_sub(m.px(GAP));
-    items(fb, v, s, m.px(HEADER_H) + m.px(28), floor);
+    let notice =
+        super::paint_header::notice_lines(&v.model.notice, s.w.saturating_sub(2 * m.px(PAD)));
+    let band = super::paint_header::notice_band(m, notice.len());
+    items(fb, v, s, m.px(HEADER_H) + band, floor);
     header(fb, v, s);
     fb.fill_rect(s.x, floor, s.w, h - floor, v.c.ground);
     let focused = v.model.focus == Focus::Compose;

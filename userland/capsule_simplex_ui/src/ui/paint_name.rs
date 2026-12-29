@@ -40,8 +40,13 @@ pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     let w = m.px(WIDE).min(s.w.saturating_sub(4 * m.px(PAD)));
     field(fb, &Field { x, y, w, h: m.px(COMPOSE_H), focused }, &model.name, "name", m, c);
     y += m.px(COMPOSE_H) + m.px(14);
-    if !model.notice.is_empty() {
-        fb.text_ttf(x as i32, y as i32, &model.notice, c.muted, SMALL_PX);
+    let notice = model.notice.as_str();
+    for line in wrap(notice, SMALL_PX, s.w.saturating_sub(4 * m.px(PAD)))
+        .iter()
+        .filter(|_| !notice.is_empty())
+    {
+        fb.text_ttf(x as i32, y as i32, line, c.muted, SMALL_PX);
+        y += m.px(16);
     }
     y += m.px(24);
     for line in wrap(HOME_LIVE, SMALL_PX, s.w.saturating_sub(4 * m.px(PAD))) {

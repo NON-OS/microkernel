@@ -24,7 +24,7 @@ use super::focus::Conn;
 use super::lost::LOST;
 use super::panel::{Panel, PanelKind};
 use super::route::{no_route, NO_ROUTE};
-use super::says::{CONNECTING, INVITATION, NO_ADDRESS};
+use super::says::{no_room, refused, CONNECTING, INVITATION, NO_ADDRESS, NO_ROOM};
 use super::state::Model;
 use crate::proto::envelope::Incoming;
 use crate::proto::resp::Resp;
@@ -119,7 +119,8 @@ impl Model {
             Resp::Error(e) if e.ends_with("userContactLinkNotFound") => {
                 self.notice = String::from(NO_ADDRESS);
             }
-            Resp::Error(e) => self.notice = format!("the core said: {e}"),
+            Resp::Error(e) if no_room(&e) => self.notice = String::from(NO_ROOM),
+            Resp::Error(e) => self.notice = refused(&e),
             Resp::Ok | Resp::Other(_) => return false,
         }
         true

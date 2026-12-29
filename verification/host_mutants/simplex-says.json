@@ -1,0 +1,86 @@
+[
+  {
+    "name": "no-room-never",
+    "file": "userland/capsule_simplex_ui/src/model/says.rs",
+    "old": "        w.ends_with(\"full\") || w.contains(\"nospace\") || w == \"enospc\"",
+    "new": "        false",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "no-room-any-full",
+    "file": "userland/capsule_simplex_ui/src/model/says.rs",
+    "old": "        w.ends_with(\"full\") || w.contains(\"nospace\")",
+    "new": "        w.contains(\"full\") || w.contains(\"nospace\")",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "no-room-unsaid",
+    "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+    "old": "            Resp::Error(e) if no_room(&e) => self.notice = String::from(NO_ROOM),\n",
+    "new": "",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "refused-raw",
+    "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+    "old": "            Resp::Error(e) => self.notice = refused(&e),",
+    "new": "            Resp::Error(e) => self.notice = e,",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "starting-no-time",
+    "file": "userland/capsule_simplex_ui/src/model/says.rs",
+    "old": "This can take up to ten \\\n     minutes",
+    "new": "This can take a while",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "notice-uncapped",
+    "file": "userland/capsule_simplex_ui/src/ui/paint_header.rs",
+    "old": "    if lines.len() > NOTICE_LINES {",
+    "new": "    if lines.len() > usize::MAX {",
+    "crate": "userland/simplex_screen_proofs",
+    "test": "fit",
+    "args": [
+      "--offline"
+    ]
+  },
+  {
+    "name": "notice-cut-early",
+    "file": "userland/capsule_simplex_ui/src/ui/paint_header.rs",
+    "old": "pub const NOTICE_LINES: usize = 3;",
+    "new": "pub const NOTICE_LINES: usize = 1;",
+    "crate": "userland/simplex_screen_proofs",
+    "test": "fit",
+    "args": [
+      "--offline"
+    ]
+  },
+  {
+    "name": "notice-empty-line",
+    "file": "userland/capsule_simplex_ui/src/ui/paint_header.rs",
+    "old": "    if notice.is_empty() {\n        return Vec::new();\n    }\n",
+    "new": "",
+    "crate": "userland/simplex_screen_proofs",
+    "test": "fit",
+    "args": [
+      "--offline"
+    ]
+  },
+  {
+    "name": "band-fixed",
+    "file": "userland/capsule_simplex_ui/src/ui/paint_header.rs",
+    "old": "    m.px(28) + lines.saturating_sub(1) as u32 * m.px(SMALL_LINE)",
+    "new": "    m.px(28)",
+    "crate": "userland/simplex_screen_proofs",
+    "test": "fit",
+    "args": [
+      "--offline"
+    ]
+  }
+]

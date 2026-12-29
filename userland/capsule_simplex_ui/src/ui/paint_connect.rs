@@ -18,6 +18,7 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::fit::wrap;
 use super::metrics::{BODY_PX, COMPOSE_H, HEADER_H, PAD, SMALL_PX, TITLE_PX};
 use super::paint_field::{field, Field};
 use super::view::{Span, View};
@@ -34,8 +35,13 @@ pub fn connect(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     y += m.px(30);
     field(fb, &Field { x, y, w, h: m.px(COMPOSE_H), focused: true }, &model.link, "link", m, c);
     y += m.px(COMPOSE_H) + m.px(14);
-    if !model.notice.is_empty() {
-        fb.text_ttf(x as i32, y as i32, &model.notice, c.muted, SMALL_PX);
+    let notice = model.notice.as_str();
+    for line in wrap(notice, SMALL_PX, s.w.saturating_sub(4 * m.px(PAD)))
+        .iter()
+        .filter(|_| !notice.is_empty())
+    {
+        fb.text_ttf(x as i32, y as i32, line, c.muted, SMALL_PX);
+        y += m.px(16);
     }
     y += m.px(22);
     fb.text_ttf(x as i32, y as i32, "Esc goes back without connecting", c.muted, SMALL_PX);
