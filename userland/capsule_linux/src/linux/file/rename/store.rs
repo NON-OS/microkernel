@@ -42,6 +42,7 @@ pub(super) fn move_name(from: &[u8], to: &[u8]) -> u64 {
     match store_name::rename(&key(from), &key(to)) {
         Ok(()) => {
             cache::renamed(from, to);
+            crate::linux::keep::renamed(from, to);
             shared_maps::renamed(from, to);
             modes::renamed(from, to);
             super::super::times::renamed(from, to);

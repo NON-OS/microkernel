@@ -50,7 +50,7 @@
   {
     "name": "keep-last-not-kept",
     "file": "userland/capsule_linux/src/linux/keep/rule.rs",
-    "old": "        self.last[usize::from(kind == SNAPSHOT)] = Some(seq);\n",
+    "old": "        self.stand.last = Some(seq);\n",
     "new": "",
     "crate": "userland/capsule_linux_proofs",
     "test": "keep_tests"
@@ -58,8 +58,8 @@
   {
     "name": "keep-part-left-open",
     "file": "userland/capsule_linux/src/linux/keep/rule.rs",
-    "old": "        self.abandon(vol);\n            if vol.begin(",
-    "new": "            if vol.begin(",
+    "old": "            self.abandon(vol);\n            let at = name(",
+    "new": "            let at = name(",
     "crate": "userland/capsule_linux_proofs",
     "test": "keep_tests"
   },
@@ -74,8 +74,8 @@
   {
     "name": "keep-name-one-kind",
     "file": "userland/capsule_linux/src/linux/keep/wire.rs",
-    "old": "    out.push(if kind == SNAPSHOT { b's' } else { b'd' });\n",
-    "new": "    out.push(b'd');\n",
+    "old": "    if kind == SNAPSHOT {\n        out.extend_from_slice(&[b's', hex((seq & 1) as u8)]);\n    } else {\n        out.push(b'd');\n",
+    "new": "    {\n        out.push(b'd');\n",
     "crate": "userland/capsule_linux_proofs",
     "test": "keep_tests"
   },

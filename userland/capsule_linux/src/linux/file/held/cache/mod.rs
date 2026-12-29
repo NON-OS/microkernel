@@ -39,7 +39,7 @@ mod too_large;
 
 pub use change::put;
 pub use flush::{flush, flush_all};
-pub use names::{bytes, forget, growth, names_in, renamed, unstored};
+pub use names::{bytes, copies, forget, growth, names_in, renamed, unstored};
 pub use seen::{resize, write};
 pub use table::{held, mtime, size, MAX_FILE};
 pub use take::{hold, hold_emptied, read};

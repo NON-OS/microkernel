@@ -47,6 +47,7 @@ pub mod flags;
 mod fsync;
 mod hash_windows;
 mod held;
+mod kept_view;
 mod link;
 mod locks;
 mod made;

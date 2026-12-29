@@ -17,11 +17,17 @@
 //! The kept home's writer, the keep role: the wire from the run role and
 //! the rule it feeds the data volume by.
 
+mod client;
+pub mod dirty;
+pub mod keeper;
+pub mod record;
 pub mod rule;
+mod run;
 mod serve;
 mod volume;
 pub mod wire;
 
+pub use run::{active, begin, end, removed, renamed, sized, synced, wants, wrote};
 pub use serve::serve;
 
 pub use wire::home_of;

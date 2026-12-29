@@ -17,11 +17,15 @@
 //! The keep role's writer: what it takes from the run role and how it feeds
 //! the data volume, with no I/O of its own. Only the run role is answered;
 //! only the names of the home this keep role was started for are written;
-//! each kind's numbers only rise; a file is said to be on the disk only once
-//! the volume has linked it whole.
+//! the home's numbers only rise, from where the disk says they stand before
+//! the first write; a snapshot never takes the slot of the newer one; and a
+//! file is said to be on the disk only once the volume has linked it whole.
 
+use alloc::vec::Vec;
+
+use super::record::{seq_of, HEAD};
 use super::wire::{
-    drop_of, name, put_of, Put, DROP, E_ACCES, E_FULL, E_IO, E_LEN, E_SEQ, OK, ON_DISK, PUT,
+    drop_of, name, put_of, Put, DELTA, DROP, E_ACCES, E_FULL, E_IO, E_LEN, E_SEQ, OK, ON_DISK, PUT,
     SNAPSHOT,
 };
 
@@ -41,6 +45,9 @@ pub trait Volume {
     /// its hash is the one named; without, discard the stream.
     fn end(&mut self, keep: bool) -> Result<(), Fault>;
     fn remove(&mut self, name: &[u8]) -> Result<(), Fault>;
+    /// The first bytes of the linked file `name` (as many as `want`, or the
+    /// whole of a shorter one), None when it is not there.
+    fn head(&mut self, name: &[u8], want: usize) -> Result<Option<Vec<u8>>, Fault>;
 }
 
 /// The file being fed.
@@ -53,23 +60,78 @@ struct Feeding {
     done: u64,
 }
 
-/// One keep role's state: the home it writes, the last number of each kind
-/// on the disk, and the file being fed.
+/// Where a home stands on the disk: the number of its newer snapshot and
+/// the last number of any of its records.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Stand {
+    pub snapshot: Option<u64>,
+    pub last: Option<u64>,
+}
+
+impl Stand {
+    /// The number the next record of `kind` takes: one past the last, and
+    /// for a snapshot of the other parity than the newer one, so that it
+    /// takes the older slot.
+    pub fn next(&self, kind: u8) -> u64 {
+        let n = self.last.map_or(1, |l| l + 1);
+        match (kind, self.snapshot) {
+            (SNAPSHOT, Some(s)) if (s ^ n) & 1 == 0 => n + 1,
+            _ => n,
+        }
+    }
+}
+
+/// The most deltas a home holds after its newer snapshot; the run role
+/// takes a snapshot before it would pass it.
+pub const DELTAS_MAX: u64 = 4096;
+
+/// Where home `home` stands on `vol`: the newer of its two snapshot slots
+/// by the number each record says it has, then each delta after it in turn.
+/// The volume lists no names, so this is how a restart finds them.
+pub fn stand(vol: &mut dyn Volume, home: &[u8; 8]) -> Result<Stand, Fault> {
+    let mut snapshot = None;
+    for slot in [0, 1] {
+        if let Some(head) = vol.head(&name(home, SNAPSHOT, slot), HEAD)? {
+            let seq = seq_of(&head).ok_or(Fault)?;
+            if seq & 1 != slot {
+                return Err(Fault);
+            }
+            snapshot = snapshot.max(Some(seq));
+        }
+    }
+    let mut last = snapshot;
+    let mut next = snapshot.map_or(1, |s| s + 1);
+    while vol.head(&name(home, DELTA, next), HEAD)?.is_some() {
+        last = Some(next);
+        next += 1;
+        if next - snapshot.unwrap_or(0) > DELTAS_MAX + 1 {
+            return Err(Fault);
+        }
+    }
+    Ok(Stand { snapshot, last })
+}
+
+/// One keep role's state: the home it writes, where it stands, and the file
+/// being fed.
 pub struct Writer {
     home: [u8; 8],
-    last: [Option<u64>; 2],
+    stand: Stand,
     feeding: Option<Feeding>,
 }
 
 impl Writer {
-    /// The writer for home `home`, whose last delta and snapshot numbers on
-    /// the disk are `last`.
-    pub fn new(home: [u8; 8], last: [Option<u64>; 2]) -> Writer {
-        Writer { home, last, feeding: None }
+    /// The writer for home `home`, standing at `stand`.
+    pub fn new(home: [u8; 8], stand: Stand) -> Writer {
+        Writer { home, stand, feeding: None }
     }
 
-    pub fn last(&self, kind: u8) -> Option<u64> {
-        self.last[usize::from(kind == SNAPSHOT)]
+    /// The writer for home `home`, from where the disk says it stands.
+    pub fn recover(home: [u8; 8], vol: &mut dyn Volume) -> Result<Writer, Fault> {
+        Ok(Writer::new(home, stand(vol, &home)?))
+    }
+
+    pub fn stand(&self) -> Stand {
+        self.stand
     }
 
     /// The answer to request `op` with `body`; `from_run` when its sender is
@@ -95,14 +157,23 @@ impl Writer {
 
     fn put(&mut self, vol: &mut dyn Volume, p: &Put<'_>) -> u8 {
         if p.offset == 0 {
-            if self.last(p.kind).is_some_and(|last| p.seq <= last) {
+            if self.stand.last.is_some_and(|last| p.seq <= last) {
+                return E_SEQ;
+            }
+            // A snapshot takes the slot of the older one, never the newer.
+            let newer = self.stand.snapshot;
+            if p.kind == SNAPSHOT && newer.is_some_and(|s| (s ^ p.seq) & 1 == 0) {
                 return E_SEQ;
             }
             if p.total > FILE_MAX {
                 return E_FULL;
             }
             self.abandon(vol);
-            if vol.begin(&name(&self.home, p.kind, p.seq), &p.sha, p.total).is_err() {
+            let at = name(&self.home, p.kind, p.seq);
+            if p.kind == SNAPSHOT && vol.remove(&at).is_err() {
+                return E_IO;
+            }
+            if vol.begin(&at, &p.sha, p.total).is_err() {
                 return E_IO;
             }
             self.feeding =
@@ -126,11 +197,24 @@ impl Writer {
         if vol.end(true).is_err() {
             return E_IO;
         }
-        self.last[usize::from(kind == SNAPSHOT)] = Some(seq);
+        self.stand.last = Some(seq);
+        if kind == SNAPSHOT {
+            self.stand.snapshot = Some(seq);
+        }
         ON_DISK
     }
 
     fn drop(&mut self, vol: &mut dyn Volume, kind: u8, seq: u64) -> u8 {
+        // What the home stands on stays: the newer snapshot and the deltas
+        // after it. Only records a newer snapshot has taken up go.
+        let newer = self.stand.snapshot;
+        let live = match kind {
+            SNAPSHOT => newer == Some(seq) || newer.is_some_and(|s| (s ^ seq) & 1 == 0),
+            _ => newer.is_none_or(|s| seq > s),
+        };
+        if live {
+            return E_SEQ;
+        }
         if self.feeding.is_some_and(|f| (f.kind, f.seq) == (kind, seq)) {
             self.abandon(vol);
         }

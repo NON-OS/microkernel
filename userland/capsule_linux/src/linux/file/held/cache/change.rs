@@ -47,9 +47,11 @@ pub fn put(path: &[u8], at: u64, bytes: &[u8]) -> Result<usize, i64> {
         e.data[at as usize..end].copy_from_slice(bytes);
         e.dirty = true;
         e.mtime_ms = now();
-        Ok(bytes.len())
+        Ok::<usize, i64>(bytes.len())
     })
-    .ok_or(errno::EBADF)?
+    .ok_or(errno::EBADF)??;
+    crate::linux::keep::wrote(path, at, bytes.len());
+    Ok(bytes.len())
 }
 
 pub fn set_len(path: &[u8], len: u64) -> Result<(), i64> {
@@ -60,9 +62,11 @@ pub fn set_len(path: &[u8], len: u64) -> Result<(), i64> {
         e.data.truncate(len);
         e.dirty = true;
         e.mtime_ms = now();
-        Ok(())
+        Ok::<(), i64>(())
     })
-    .ok_or(errno::EBADF)?
+    .ok_or(errno::EBADF)??;
+    crate::linux::keep::sized(path, len as u64);
+    Ok(())
 }
 
 /*

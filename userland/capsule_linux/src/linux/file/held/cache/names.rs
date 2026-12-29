@@ -76,3 +76,15 @@ pub fn names_in(dir: &[u8]) -> Vec<alloc::string::String> {
         .filter_map(|l| alloc::string::String::from_utf8(l.to_vec()).ok())
         .collect()
 }
+
+/// The copies the family holds whose paths `keep` takes, path and bytes:
+/// what a kept home holds that the store may not have yet.
+pub fn copies(keep: impl Fn(&[u8]) -> bool) -> Vec<(Vec<u8>, Vec<u8>)> {
+    CACHE
+        .0
+        .borrow()
+        .iter()
+        .filter(|e| keep(&e.path))
+        .map(|e| (e.path.clone(), e.data.clone()))
+        .collect()
+}

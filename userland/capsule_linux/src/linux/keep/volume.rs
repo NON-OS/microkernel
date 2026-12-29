@@ -20,7 +20,9 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::data::{mk_data_feed, mk_data_feed_begin, mk_data_feed_end, mk_data_remove};
+use nonos_libc::data::{
+    mk_data_feed, mk_data_feed_begin, mk_data_feed_end, mk_data_read, mk_data_remove,
+};
 
 use super::rule::{Fault, Volume};
 
@@ -64,6 +66,18 @@ impl Volume for DataVolume {
         let _ = mk_data_feed_end(true);
         match mk_data_remove(&name) {
             0 | ENOENT => Ok(()),
+            _ => Err(Fault),
+        }
+    }
+
+    fn head(&mut self, name: &[u8], want: usize) -> Result<Option<Vec<u8>>, Fault> {
+        let mut buf = alloc::vec![0u8; want];
+        match mk_data_read(name, 0, &mut buf) {
+            ENOENT => Ok(None),
+            n if n >= 0 => {
+                buf.truncate(n as usize);
+                Ok(Some(buf))
+            }
             _ => Err(Fault),
         }
     }

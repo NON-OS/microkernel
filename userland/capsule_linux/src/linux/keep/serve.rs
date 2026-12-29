@@ -23,7 +23,7 @@ use nonos_libc::ipc::{ipc_recv_req, ipc_reply_to, IpcReqMeta};
 
 use super::rule::Writer;
 use super::volume::DataVolume;
-use super::wire::{frame, request, E_LEN, HEADER, MAX_BODY};
+use super::wire::{frame, request, E_IO, E_LEN, HEADER, MAX_BODY};
 
 const OWN_INBOX: u64 = 0;
 const RUN: &[u8] = b"app.linux.run";
@@ -32,11 +32,20 @@ const WAIT_MS: u64 = 1000;
 
 /// Serve the home `home` until the run role is gone; the code to exit with.
 pub fn serve(home: [u8; 8]) -> i32 {
-    let (mut w, mut vol) = (Writer::new(home, [None, None]), DataVolume::default());
+    let mut vol = DataVolume::default();
+    // Where the home stands is read from the disk before anything is
+    // written: a number used again after a restart would lose what it held.
+    // A disk that cannot say keeps nothing more.
+    let mut w = match Writer::recover(home, &mut vol) {
+        Ok(w) => Some(w),
+        Err(_) => None,
+    };
     let mut buf = alloc::vec![0u8; HEADER + MAX_BODY];
     loop {
         let Some(run) = lookup_service(RUN).map(|r| r.pid) else {
-            w.abandon(&mut vol);
+            if let Some(w) = w.as_mut() {
+                w.abandon(&mut vol);
+            }
             return 0;
         };
         let mut meta = IpcReqMeta::default();
@@ -46,7 +55,10 @@ pub fn serve(home: [u8; 8]) -> i32 {
             continue;
         }
         let (op, status) = match request(&buf[..n.min(buf.len())]) {
-            Some((op, body)) => (op, w.answer(&mut vol, meta.sender == run, op, body)),
+            Some((op, body)) => match w.as_mut() {
+                Some(w) => (op, w.answer(&mut vol, meta.sender == run, op, body)),
+                None => (op, E_IO),
+            },
             None => (buf.get(4).copied().unwrap_or(0), E_LEN),
         };
         if let Some(reply) = frame(op, status, &[]) {
