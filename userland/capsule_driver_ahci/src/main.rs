@@ -42,7 +42,7 @@ mod throughput;
 
 use alloc::vec::Vec;
 
-use nonos_libc::{heap_init, mk_exit, start_driver};
+use nonos_libc::{heap_init, mk_exit, start_driver_until};
 
 const DRIVER: &[u8] = b"driver.ahci";
 
@@ -52,8 +52,10 @@ const DRIVER: &[u8] = b"driver.ahci";
 ///
 /// Without an AHCI controller the driver says so and leaves (`EXIT_ABSENT`)
 /// before claiming anything. With one, the bring-up (`setup::run`) is
-/// retried on the shared bounded schedule while no disk comes up; running
-/// out with no disk on any port is `EXIT_EMPTY`, any other way `EXIT_GAVE_UP`.
+/// retried on the shared bounded schedule while a port is still coming up;
+/// a walk on which every port said it holds no disk ends it at once
+/// (`exit_code::settled`). No disk on any port is `EXIT_EMPTY`, any other
+/// give-up `EXIT_GAVE_UP`.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
@@ -63,12 +65,13 @@ pub unsafe extern "C" fn _start() -> ! {
     let hosts = discover::find_ahci();
     let present = (!hosts.is_empty()).then_some(hosts);
     let mut last = None;
-    let started = start_driver(DRIVER, present, |h: &Vec<_>| {
+    let attempt = |h: &Vec<_>| {
         setup::run(h).map_err(|e| {
             last = Some(e);
             error::reason(e)
         })
-    });
+    };
+    let started = start_driver_until(DRIVER, present, attempt, exit_code::settled);
     let mut driver = match started {
         Ok(driver) => driver,
         Err(code) => mk_exit(exit_code::exit_code(code, last)),

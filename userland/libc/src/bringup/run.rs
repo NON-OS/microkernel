@@ -16,7 +16,7 @@
 
 //! The bring-up loop every driver shares.
 
-use super::attempts::attempts;
+use super::attempts::attempts_until;
 use super::recv_turn::{recv_turn, RecvTurn, RECV_PARK_MS};
 use super::say::say_gave_up;
 use crate::mk_idle_ms;
@@ -33,10 +33,20 @@ pub fn bring_up<T>(
     driver: &[u8],
     attempt: impl FnMut() -> Result<T, &'static str>,
 ) -> Result<T, &'static str> {
+    bring_up_until(driver, attempt, |_| false)
+}
+
+/// `bring_up`, ended at the first failure whose reason `settled` calls a
+/// whole answer (attempts.rs).
+pub fn bring_up_until<T>(
+    driver: &[u8],
+    attempt: impl FnMut() -> Result<T, &'static str>,
+    settled: impl Fn(&'static str) -> bool,
+) -> Result<T, &'static str> {
     let sleep = |ms| {
         let _ = mk_idle_ms(ms);
     };
-    attempts(attempt, uptime, sleep).inspect_err(|err| say_gave_up(driver, err))
+    attempts_until(attempt, settled, uptime, sleep).inspect_err(|err| say_gave_up(driver, err))
 }
 
 /// Milliseconds since boot; a clock that will not say reads as 0.

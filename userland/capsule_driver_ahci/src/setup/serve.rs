@@ -35,10 +35,11 @@ use crate::setup::Driver;
 /// served keeps Bus Master on. On one that goes back whole it is retired:
 /// its regions are left to the release, which frees them after Bus Master.
 ///
-/// With no disk up the attempt fails, so the bring-up schedule runs again: a
-/// disk still spinning up, or a link that needed a second COMRESET, gets
-/// another chance. The error is the first port that held something and
-/// failed, else `NoDisk`; with no controller opened, the first controller's
+/// With no disk up the attempt fails. The error is the first port that held
+/// something and failed (a disk still busy spinning up, a link still
+/// negotiating), and the bring-up schedule runs again for it; else `NoDisk`,
+/// every port having said it holds no disk, which ends the bring-up
+/// (`exit_code::settled`); with no controller opened, the first controller's
 /// error. Every controller is released by then (dropping `w`).
 pub(super) fn serve(mut w: Walk) -> AhciResult<Driver> {
     let cands: Vec<Candidate> = w.probed.iter().map(|p| p.cand).collect();

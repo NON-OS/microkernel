@@ -26,7 +26,20 @@ use super::schedule::delay_after;
 /// spent, sleeping with `sleep` the schedule's delays between; `now` reads
 /// the clock in milliseconds. The last reason when it gives up.
 pub fn attempts<T>(
+    attempt: impl FnMut() -> Result<T, &'static str>,
+    now: impl FnMut() -> u64,
+    sleep: impl FnMut(u64),
+) -> Result<T, &'static str> {
+    attempts_until(attempt, |_| false, now, sleep)
+}
+
+/// The same tries, ended at once by a failure whose reason `settled` calls
+/// a whole answer: one no later try can change, such as a controller each
+/// of whose ports said it holds no disk. Every other failure is tried again
+/// as before.
+pub fn attempts_until<T>(
     mut attempt: impl FnMut() -> Result<T, &'static str>,
+    settled: impl Fn(&'static str) -> bool,
     mut now: impl FnMut() -> u64,
     mut sleep: impl FnMut(u64),
 ) -> Result<T, &'static str> {
@@ -37,6 +50,9 @@ pub fn attempts<T>(
             Ok(v) => return Ok(v),
             Err(e) => e,
         };
+        if settled(err) {
+            return Err(err);
+        }
         done = done.saturating_add(1);
         let at = now();
         let from = *first_ended.get_or_insert(at);

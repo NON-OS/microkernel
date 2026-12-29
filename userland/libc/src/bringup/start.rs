@@ -17,7 +17,7 @@
 //! A driver's start: discovery's answer, then the bounded bring-up.
 
 use super::policy::decide;
-use super::run::bring_up;
+use super::run::bring_up_until;
 use super::say::say_absent;
 
 /// A driver's whole start: leave at once, saying so, when discovery found
@@ -27,7 +27,22 @@ use super::say::say_absent;
 pub fn start_driver<F, T>(
     driver: &[u8],
     found: Option<F>,
-    mut attempt: impl FnMut(&F) -> Result<T, &'static str>,
+    attempt: impl FnMut(&F) -> Result<T, &'static str>,
 ) -> Result<T, i32> {
-    decide(found, || say_absent(driver), |device| bring_up(driver, || attempt(&device)))
+    start_driver_until(driver, found, attempt, |_| false)
+}
+
+/// `start_driver`, its bring-up ended at the first failure whose reason
+/// `settled` calls a whole answer, which no later try can change.
+pub fn start_driver_until<F, T>(
+    driver: &[u8],
+    found: Option<F>,
+    mut attempt: impl FnMut(&F) -> Result<T, &'static str>,
+    settled: impl Fn(&'static str) -> bool,
+) -> Result<T, i32> {
+    decide(
+        found,
+        || say_absent(driver),
+        |device| bring_up_until(driver, || attempt(&device), settled),
+    )
 }
