@@ -98,6 +98,12 @@ class Verdict(unittest.TestCase):
         self.assertIn("one colour", judge.judge([], True, self.KERNEL, white)[0])
         self.assertIn("no registers", judge.judge(self.GOOD, True, [])[0])
 
+    def test_a_log_on_the_panel_is_not_a_desktop(self):
+        lit = panel.png(bytes(range(256)) * 64, 64, 64, 256)
+        said = judge.judge(["boot", *self.GOOD], True, self.KERNEL, lit)
+        self.assertEqual(said, ["the panel shows the log and no desktop: [CENSUS] summary up=0"])
+        self.assertEqual(judge.judge(["Trash [2]"], True, self.KERNEL, lit), [])
+
     def test_a_core_that_took_a_trap_to_el2_fails_a_panel_that_says_all_is_well(self):
         parked = [*self.KERNEL, (0x1010008EC, 2), (0x1010008EC, 2)]
         self.assertEqual(judge.judge(self.GOOD, True, parked), ["the core left the kernel for EL2, at 0x1010008ec"])

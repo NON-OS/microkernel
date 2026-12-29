@@ -34,6 +34,7 @@
  {"name": "timers-as-irqs", "file": "tick.py", "old": "0xFFFF_FFFF & ~TIMERS", "new": "0xFFFF_FFFF"},
  {"name": "no-tick", "file": "guest.py", "old": "timer_fiq=accel == \"tcg\"", "new": "timer_fiq=False"},
  {"name": "tick-on-a-mac", "file": "guest.py", "old": "timer_fiq=accel == \"tcg\"", "new": "timer_fiq=True"},
+ {"name": "log-as-desktop", "file": "judge.py", "old": "        if logged:", "new": "        if False:"},
  {"name": "dark-desktop-passes", "file": "judge.py", "old": "        bad += dim(picture)\n", "new": ""},
  {"name": "desktop-not-built", "file": "build.py", "old": "\"nonos-mk-arm-gui\" if desktop else ", "new": ""},
  {"name": "refusal-passes", "file": "judge.py", "old": "    \"bootloader refused\",\n", "new": ""},

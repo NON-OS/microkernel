@@ -27,12 +27,12 @@ nix develop --command make nonos-mk-apple-bench BENCH_SECONDS=45
 | `BENCH_SECONDS` | 45 | how long the guest runs before the panel is read |
 | `BENCH_OUT` | a new temporary folder | where the results go; a folder in the repository is refused |
 | `BENCH_ACCEL` | `hvf` | `tcg` boots the same object on emulated cores, on Linux too, which shows nothing about Apple cores |
-| `BENCH_DESKTOP` | unset | `1` builds the kernel with the desktop, which takes the panel from the log: the run is held to a picture lit as the desktop is, not to the line from init ([`judge.py:39`](../../tools/nonos_apple_bench/judge.py#L39 "dim")) |
+| `BENCH_DESKTOP` | unset | `1` builds the kernel with the desktop, which takes the panel from the log: the run is held to a picture lit as the desktop is, not to the line from init ([`judge.py:45`](../../tools/nonos_apple_bench/judge.py#L45 "dim")) |
 
 It ends with 0 only when the panel says `[INIT] Capsules spawned`, no line
 tells of a refusal, a stop or a trap, and the core is still in the kernel: one
 found at EL2 took a trap no one handles, which the panel cannot show
-([`judge.py:50`](../../tools/nonos_apple_bench/judge.py#L50 "judge")). A run held to
+([`judge.py:56`](../../tools/nonos_apple_bench/judge.py#L56 "judge")). A run held to
 its log has a panel twice as tall as that of the M5, which keeps the lines of init on it
 ([`machine.py:59`](../../tools/nonos_apple_bench/machine.py#L59 "LOG_HEIGHT")). `panel.txt` holds each line of text on the panel; a
 character no glyph of the boot log font matches is written as U+FFFD, never

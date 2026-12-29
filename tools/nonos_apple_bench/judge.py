@@ -17,13 +17,19 @@ its spawns ended, when nothing on the panel says the kernel refused the
 stage, stopped or trapped, and when the core is still in the kernel: nothing
 runs at EL2 once the kernel is entered, so a core there took a trap no one
 handles, which the panel cannot show. The desktop draws over the log, so a run
-of it is held to its picture in place of the line from init."""
+of it is held to its picture, and to no line of the log, in place of the line
+from init."""
+
+import re
 
 from nonos_selftest import frame
 
 # Of the desktop frames read so far, 2.8% of the pixels or more have a channel
 # at LIT or above, of the boot splash 0.4%.
 LIT, SHARE, STEP = 0x60, 0.01, 3 * 50
+
+# How a line of the log starts, which the desktop covers when it draws.
+LOG = re.compile(r"\s*\[[A-Z][A-Z0-9-]*\]")
 
 DONE = "[INIT] Capsules spawned"
 REFUSALS = (
@@ -53,6 +59,9 @@ def judge(lines, alive, samples, picture=None):
     bad = [f"the panel says: {line.strip()}" for line in lines if any(r in line for r in REFUSALS)]
     if picture is not None:
         bad += dim(picture)
+        logged = [line for line in lines if LOG.match(line)]
+        if logged:
+            bad.append(f"the panel shows the log and no desktop: {logged[-1].strip()}")
     elif not any(DONE in line for line in lines):
         bad.append(f"the panel does not say {DONE!r}; its last line: {lines[-1].strip() if lines else 'none'}")
     if not alive:
