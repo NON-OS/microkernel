@@ -17,7 +17,7 @@
 //! Starting what a queued run asked for, said on the log.
 
 use crate::sys::serial::Line;
-use crate::userspace::capsule_linux::{run_started, spawn_run};
+use crate::userspace::capsule_linux::{keeps, run_started, spawn_keep, spawn_run};
 
 /// How a queued run starts.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -31,7 +31,15 @@ pub(super) enum How {
 
 pub(super) fn run(package: &str, how: How) {
     // The process a capsule's launch is held by (capsule_linux/served_run.rs).
-    let started = || spawn_run(package).map(|pid| run_started(package, pid)).is_ok();
+    let started = || {
+        let ran = spawn_run(package).map(|pid| run_started(package, pid)).is_ok();
+        // Its keep role beside it; a run whose keep role did not start
+        // has no one to write its home, so it keeps nothing.
+        if ran && keeps(package) {
+            let _ = spawn_keep(package);
+        }
+        ran
+    };
     let said: &[u8] = match super::super::app_choice::linux_off() {
         true => b"[LINUX-RUN] Linux turned off at setup, not started: ",
         false if started() => b"[LINUX-RUN] started ",

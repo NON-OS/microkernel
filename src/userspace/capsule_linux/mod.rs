@@ -20,6 +20,7 @@
 mod embed;
 mod family;
 mod install;
+mod keep_rule;
 mod role_spawn;
 mod roles;
 mod run_owner;
@@ -30,9 +31,10 @@ mod spawn;
 mod state;
 mod terminal;
 
-pub use family::package_arg;
-pub use install::{spawn_install, spawn_run, spawn_terminal, spawn_uninstall};
 pub(crate) use embed::LINUX_MANIFEST_BYTES;
+pub use family::package_arg;
+pub use install::{spawn_install, spawn_keep, spawn_run, spawn_terminal, spawn_uninstall};
+pub use keep_rule::keeps;
 pub use run_owner::{is_run_role, run_busy};
 pub use served_run::{end_runs_of, note_launch, run_started};
 pub use spawn::{spawn_linux_capsule, LINUX_CAPS};

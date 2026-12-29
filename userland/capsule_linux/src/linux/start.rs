@@ -30,6 +30,10 @@ pub fn run() -> ! {
     super::start_time::begin();
     super::heap::init();
     routine(b"[LINUX] personality up\n");
+    // The keep role writes a kept home's files and runs nothing (keep/).
+    if let Some(home) = super::request::keep_request() {
+        mk_exit(super::keep::serve(home))
+    }
     // The box capsule installs and removes nothing (box_only.rs).
     if let Some(asked) = super::request_install::install_request().filter(|_| !super::box_only::ON)
     {

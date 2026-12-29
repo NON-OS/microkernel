@@ -29,6 +29,7 @@ app.install
 app.linux
 app.linux.box
 app.linux.install
+app.linux.keep
 app.linux.run
 app.linux.term
 app.linux.term.1
@@ -251,6 +252,7 @@ endpoint.app.install.reply
 endpoint.app.linux.box.reply
 endpoint.app.linux.install.reply
 endpoint.app.linux.reply
+endpoint.app.linux.keep.reply
 endpoint.app.linux.run.reply
 endpoint.app.linux.term.1.reply
 endpoint.app.linux.term.2.reply

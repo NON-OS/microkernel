@@ -44,7 +44,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4937:endpoint.app.linux.reply
 # guest (Guests.mk), so they start at 4946. No role but install holds
 # Network: the guests of a run reach the anonymity network on the grant their
 # front makes (design/network-grant.md).
-CAPSULE_INSTANCE_ENDPOINTS := service:4938:app.linux.install reply:4939:endpoint.app.linux.install.reply service:4942:app.linux.run reply:4943:endpoint.app.linux.run.reply service:5100:app.linux.term reply:5101:endpoint.app.linux.term.reply service:4946:app.linux.term.1 reply:4947:endpoint.app.linux.term.1.reply service:4948:app.linux.term.2 reply:4949:endpoint.app.linux.term.2.reply
+CAPSULE_INSTANCE_ENDPOINTS := service:4938:app.linux.install reply:4939:endpoint.app.linux.install.reply service:4942:app.linux.run reply:4943:endpoint.app.linux.run.reply service:5188:app.linux.keep reply:5189:endpoint.app.linux.keep.reply service:5100:app.linux.term reply:5101:endpoint.app.linux.term.reply service:4946:app.linux.term.1 reply:4947:endpoint.app.linux.term.1.reply service:4948:app.linux.term.2 reply:4949:endpoint.app.linux.term.2.reply
 CAPSULE_REQUIRED_CAPS    := 0x104001979
 # Network (bit 2), LocalSign (bit 33) and StreamImport (bit 34) are optional:
 # the install role asks for all three, to reach a package mirror through

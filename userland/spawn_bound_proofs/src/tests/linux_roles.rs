@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! StreamImport in the Linux personality: the install role alone asks for
-//! it, so `linux install` may start the model fetcher within its own
-//! capabilities, and no other role, the runs that host guests among them,
+//! StreamImport in the Linux personality: the install role asks for it, so
+//! `linux install` may start the model fetcher within its own capabilities,
+//! and the keep role asks for it alone, to feed a kept home's sealed files
+//! to the data volume. No other role, the runs that host guests among them,
 //! is ever granted it.
 
 use super::source::code_of;
@@ -41,16 +42,24 @@ fn role(extra: u64) -> u64 {
 }
 
 #[test]
-fn only_the_install_role_asks_for_stream_import() {
+fn only_the_install_and_keep_roles_ask_for_stream_import() {
     assert_eq!(field(LINUX, "CAPSULE_REQUIRED_CAPS") & STREAM_IMPORT, 0, "never required");
     assert_ne!(field(LINUX, "CAPSULE_OPTIONAL_CAPS") & STREAM_IMPORT, 0);
     let roles = code_of(include_str!("../../../../src/userspace/capsule_linux/roles.rs"));
     let flat: String = roles.split_whitespace().collect();
-    let at = flat.find("constINSTALL:Role").expect("the install role");
-    let next = flat[at..].find("};").expect("its end") + at;
-    assert_eq!(flat.matches("StreamImport").count(), 1, "named once in roles.rs");
-    let named = flat.find("StreamImport").unwrap();
-    assert!(at < named && named < next, "and that once, in INSTALL");
+    let body = |name: &str| {
+        let at = flat.find(&format!("const{name}:Role")).expect("the role");
+        let next = flat[at..].find("};").expect("its end") + at;
+        flat[at..next].to_string()
+    };
+    assert_eq!(flat.matches("StreamImport").count(), 2, "named twice in roles.rs");
+    assert!(body("INSTALL").contains("StreamImport"));
+    // The keep role asks for StreamImport and nothing else beyond the
+    // personality's own: no Network, no LocalSign.
+    assert!(body("KEEP").contains("extra_caps:Capability::StreamImport.bit(),"));
+    for role in ["RUN", "TERMINAL"] {
+        assert!(!body(role).contains("StreamImport"), "{role} never asks");
+    }
     for other in [
         include_str!("../../../../src/userspace/capsule_linux/terminal/roles.rs"),
         include_str!("../../../../src/userspace/capsule_linux/role_spawn.rs"),
