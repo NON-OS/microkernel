@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `capsule` is the single entry of the spawn plan for a boot capsule: tried once
-//! per boot, skipped when turned off at setup, otherwise started through
+//! per boot, skipped when turned off at setup, held until first opened when
+//! memory is short (open_rule.rs), otherwise started through
 //! `capsule_boot::boot`.
 
 use super::once::Tried;
@@ -35,10 +36,15 @@ pub(super) fn capsule(
     if !TRIED.lock().first(name) {
         return;
     }
-    /* An app the person turned off at setup; nothing else is ever withheld. */
+    /* An app the person turned off at setup is never spawned. */
     if super::super::app_choice::capsule_off(name) {
         crate::hardware::block_device::spawn_refused(state_fn(), true);
         crate::sys::boot_log::ok(prefix, "turned off at setup, not spawned");
+        return;
+    }
+    /* Short of memory, an app started only to be ready waits to be opened. */
+    if super::open_rule::waits_to_open(name, super::held::free_bytes()) {
+        super::held::hold(prefix, name, spawn_fn, state_fn);
         return;
     }
     super::super::capsule_boot::boot(prefix, name, spawn_fn, state_fn);
