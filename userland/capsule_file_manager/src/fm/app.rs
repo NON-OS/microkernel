@@ -71,9 +71,13 @@ impl App for FileManager {
             InputKind::ButtonDown => super::pick_foot::button_at(&self.state, event.x, event.y),
             _ => super::pick::key(&self.state, &event),
         };
-        if let Some(act) = pressed {
+        if let Some(act) = pressed.filter(|a| super::pick_foot::offers(&self.state, *a)) {
             let mut store = VfsStore { owner_pid: self.state.owner_pid };
             return super::pick::act(&mut self.state, act, &mut store);
+        }
+        let (x, y) = (event.x, event.y);
+        if event.kind == InputKind::ButtonDown && super::pick_foot::covers(&self.state, x, y) {
+            return EventOutcome::Idle;
         }
         // Esc stops a copy running, and closing the window does too: neither
         // leaves the part made.

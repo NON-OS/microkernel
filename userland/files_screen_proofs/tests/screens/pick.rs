@@ -218,19 +218,22 @@ fn painted(name: &str) -> State {
 fn the_buttons_do_what_the_keys_do_and_long_names_fit_the_footer() {
     let s = painted("گزارش سفر به شیراز 🎉 نسخه نهایی.pdf");
     let f = foot(&s, s.win_w, s.win_h).unwrap();
-    for (act, r) in f.buttons {
+    for &(act, r) in &f.buttons {
         let (x, y) = ((r.x + r.w / 2) as i32, (r.y + r.h / 2) as i32);
         assert_eq!(button_at(&s, x, y), Some(act));
         assert!(r.x + r.w <= s.win_w && r.y + r.h <= s.win_h, "{act:?} on the window");
     }
-    assert_eq!(f.buttons.map(|b| b.0), [Act::SaveHere, Act::SayNo]);
+    let acts: Vec<Act> = f.buttons.iter().map(|b| b.0).collect();
+    assert_eq!(acts, [Act::SaveHere, Act::SayNo]);
     assert_eq!(button_at(&s, 5, 5), None);
     let px = files_screen_proofs::fm::layout::font(files_screen_proofs::fm::layout::FOOT_PX);
-    assert!(
-        f.x + text::width(&f.words, px) <= f.buttons[0].1.x,
-        "the words stop before the buttons"
-    );
-    assert!(f.y + line_height(px).max(0) as u32 <= s.win_h);
+    let bottom = f.y + f.lines.len() as u32 * line_height(px).max(0) as u32;
+    let first = f.buttons[0].1;
+    for words in &f.lines {
+        let beside = f.x + text::width(words, px) <= first.x;
+        assert!(beside || bottom <= first.y, "the words stop before the buttons or above them");
+    }
+    assert!(bottom <= s.win_h);
 }
 
 const EDITOR: Sender<'static> = Sender { group: 52, in_front: true, name: "app.text_editor" };
@@ -300,8 +303,9 @@ fn the_keep_buttons_do_what_the_keys_do() {
     (s.win_w, s.win_h) = (w, h);
     measure(&mut s, h);
     let f = foot(&s, w, h).unwrap();
-    assert_eq!(f.buttons.map(|b| b.0), [Act::KeepFile, Act::SayNo]);
-    for (act, r) in f.buttons {
+    let acts: Vec<Act> = f.buttons.iter().map(|b| b.0).collect();
+    assert_eq!(acts, [Act::KeepFile, Act::SayNo]);
+    for &(act, r) in &f.buttons {
         assert_eq!(button_at(&s, (r.x + r.w / 2) as i32, (r.y + r.h / 2) as i32), Some(act));
     }
 }
