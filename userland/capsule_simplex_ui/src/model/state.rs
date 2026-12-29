@@ -54,6 +54,10 @@ pub struct Model {
     pub address_asked: bool,
     /// Lines for the serial log, taken by the pump (dev_line.rs).
     pub serial: Vec<String>,
+    /// A message came in a chat that is not open, not yet noticed (notify.rs).
+    pub unseen: bool,
+    /// When the last notice was raised.
+    pub noticed_at: Option<i64>,
     /// The person's own server while the core tests or sets it (servers.rs).
     pub server: Option<super::servers::Server>,
     /// Contact requests not yet accepted, by id and name.
@@ -80,6 +84,8 @@ impl Model {
             panel: None,
             address_asked: false,
             serial: Vec::new(),
+            unseen: false,
+            noticed_at: None,
             server: None,
             route_down: false,
             home: String::new(),

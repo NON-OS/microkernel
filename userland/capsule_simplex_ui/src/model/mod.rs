@@ -35,6 +35,7 @@ pub mod lost;
 
 pub use focus::Key;
 pub mod nav;
+pub mod notify;
 pub mod panel;
 pub mod read;
 pub mod route;

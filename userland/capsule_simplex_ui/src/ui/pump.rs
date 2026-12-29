@@ -17,6 +17,7 @@
 //! Moving frames: the model's commands out to the transport, and what the
 //! transport has in to the model.
 
+use nonos_libc::mk_uptime_ms;
 use nonos_libc::slice::bytes::debug_line;
 
 use super::app::SimplexUi;
@@ -62,6 +63,9 @@ impl SimplexUi {
             }
         }
         self.flush();
+        if self.model.take_notice(mk_uptime_ms()) {
+            super::notify::notify_shell();
+        }
         for line in self.model.serial.drain(..) {
             let _ = debug_line(alloc::format!("{line}\n").as_bytes());
         }
