@@ -25,6 +25,7 @@ use core::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
+use spin::Mutex;
 
 use super::ink::GROUND;
 
@@ -39,6 +40,10 @@ static WIDTH: AtomicU32 = AtomicU32::new(0);
 static REACH: AtomicU32 = AtomicU32::new(0);
 /// The first press the content put.
 static FIRST: AtomicU32 = AtomicU32::new(0);
+/// The rows of the notices the content drew, after the shift, until the
+/// content ends; and whether one of the frame's notices was not whole.
+static HELD: Mutex<([(u32, u32); 4], usize)> = Mutex::new(([(0, 0); 4], 0));
+static CUT: AtomicBool = AtomicBool::new(false);
 
 /// Start drawing the content of `main`, its band `band`, `shift` up. The
 /// margins cleared start right of the column's line.
@@ -50,6 +55,8 @@ pub fn begin(shift: u32, main: Rect, band: Rect) {
     LEFT.store(main.x + line, Relaxed);
     WIDTH.store(main.w.saturating_sub(line), Relaxed);
     REACH.store(0, Relaxed);
+    HELD.lock().1 = 0;
+    CUT.store(false, Relaxed);
     ON.store(true, Relaxed);
     crate::wallet::screen::hits::band(Some((shift, band.y, band.y + band.h)));
     FIRST.store(crate::wallet::screen::hits::count() as u32, Relaxed);
@@ -81,6 +88,32 @@ pub fn moved(r: Rect) -> Option<Rect> {
     Some(Rect::new(r.x, top, r.w, bottom - top))
 }
 
+/// A notice is drawn over the rows of `r`, before the shift, in a window
+/// `height` high: held to the band while the content draws, or else to the
+/// rows from the band's top down.
+pub fn notice(r: Rect, height: u32) {
+    let s = shift();
+    let (top, bottom) = (r.y.saturating_sub(s), r.y.saturating_add(r.h).saturating_sub(s));
+    if top < TOP.load(Relaxed) || r.y < s {
+        CUT.store(true, Relaxed);
+    }
+    if !ON.load(Relaxed) {
+        CUT.fetch_or(bottom > height, Relaxed);
+        return;
+    }
+    let mut held = HELD.lock();
+    let (rows, n) = &mut *held;
+    match rows.get_mut(*n) {
+        Some(at) => (*at, *n) = ((top, bottom), *n + 1),
+        None => CUT.store(true, Relaxed),
+    }
+}
+
+/// Whether every notice of the screen last drawn was in sight whole.
+pub fn notices_whole() -> bool {
+    !CUT.load(Relaxed)
+}
+
 /// End the content at `bottom`: clear what was drawn past the band, set
 /// how far it can scroll, and draw unmoved from here on.
 pub fn close(fb: &mut PaintBuffer, bottom: u32) {
@@ -89,6 +122,8 @@ pub fn close(fb: &mut PaintBuffer, bottom: u32) {
     }
     crate::wallet::screen::hits::band(None);
     crate::wallet::screen::hits::cut(FIRST.load(Relaxed) as usize, bottom);
+    let (rows, n) = *HELD.lock();
+    CUT.fetch_or(rows[..n].iter().any(|(_, end)| *end > bottom), Relaxed);
     let (x, w, s) = (LEFT.load(Relaxed), WIDTH.load(Relaxed), SHIFT.load(Relaxed));
     let top = TOP.load(Relaxed);
     if s > 0 {

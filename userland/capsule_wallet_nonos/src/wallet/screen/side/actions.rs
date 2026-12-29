@@ -54,10 +54,33 @@ pub fn actions(
     buttons: &[(&str, Style, Press)],
     keys: &[(&str, &str)],
 ) {
+    actions_noted(fb, c, None, buttons, keys);
+}
+
+/// The same, with an amber notice held in the foot right above the buttons,
+/// as they are held: never scrolled away while they are on show. The first
+/// button goes on only while each notice of the screen is in sight whole.
+pub fn actions_noted(
+    fb: &mut PaintBuffer,
+    c: Rect,
+    note: Option<(&str, &str)>,
+    buttons: &[(&str, Style, Press)],
+    keys: &[(&str, &str)],
+) {
     let labels: Vec<&str> = buttons.iter().map(|(l, _, _)| *l).collect();
     let more = rows(&labels, c.w).saturating_sub(1) * step();
     let first = top(c).saturating_sub(more);
-    crate::wallet::look::scroll::close(fb, first.saturating_sub(px(12)));
+    let held = note.map_or(0, |(_, body)| super::notice::notice_h(c.w, body) + px(12));
+    let note_top = first.saturating_sub(held);
+    crate::wallet::look::scroll::close(fb, note_top.saturating_sub(px(12)));
+    if let Some((head, body)) = note {
+        super::notice::notice(fb, c.x, note_top, c.w, head, body);
+    }
+    let whole = crate::wallet::look::scroll::notices_whole();
+    let off = |i: usize, s: Style| if i == 0 && !whole { Style::Off } else { s };
+    let buttons: Vec<_> =
+        buttons.iter().enumerate().map(|(i, &(l, s, p))| (l, off(i, s), p)).collect();
+    let buttons = buttons.as_slice();
     let (y, end) =
         if buttons.is_empty() { (top(c), c.x) } else { set(fb, (c.x, first, c.w), buttons) };
     if end + px(22) + keys_w(keys) > c.x + c.w {

@@ -45,7 +45,8 @@ pub fn back(state: &mut State) -> EventOutcome {
 /// Work out the payment and begin reading the network for its review, or
 /// say why not. The review shows once the reads are in (`act::review`).
 pub fn review(state: &mut State) -> EventOutcome {
-    if crate::wallet::act::running(state) {
+    /* The form goes on only while each of its notices is in sight whole. */
+    if crate::wallet::act::running(state) || !crate::wallet::look::scroll::notices_whole() {
         return EventOutcome::Idle;
     }
     if !crate::wallet::send::offered::offered_here(state.send.token) {

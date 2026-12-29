@@ -19,13 +19,13 @@
 //! a tenth of the ETH it moves. The review says the exact figure.
 
 use alloc::format;
+use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 
-use super::notice::notice;
 use crate::wallet::look::ink::DIM;
 use crate::wallet::look::kind::Kind;
-use crate::wallet::look::pen::{px, wrapped};
+use crate::wallet::look::pen::wrapped;
 use crate::wallet::send::dear::{about, dear};
 use crate::wallet::send::exact::exact_text;
 use crate::wallet::state::State;
@@ -33,24 +33,28 @@ use crate::wallet::state::State;
 /// The lowest place shown, a millionth of an ETH, always rounded up.
 const PLACE: u128 = 1_000_000_000_000;
 
+/// An amber notice for the foot: its head and its words.
+pub type Note = (String, String);
+
 /// The line from `y`, `w` wide, for a call of about `gas`; `eth` is the
-/// ETH it moves, 0 for a token. The y under it.
+/// ETH it moves, 0 for a token. The y under it, and, when the fee is more
+/// than a tenth of that, the amber notice the foot holds above its buttons
+/// in place of the line, so it is whole wherever the review is offered.
 pub fn fee_line(
     state: &State,
     fb: &mut PaintBuffer,
     (x, y, w): (u32, u32, u32),
     gas: u64,
     eth: u128,
-) -> u32 {
+) -> (u32, Option<Note>) {
     if !state.reads.fee_ready {
-        return y;
+        return (y, None);
     }
     let most = about(gas, state.reads.fee_wei);
     let figure = exact_text(most.div_ceil(PLACE).saturating_mul(PLACE), 18);
     if let Some(words) = dear(most, eth) {
-        let head = format!("Network fee of up to about {figure} ETH");
-        return notice(fb, x, y + px(12), w, &head, &words);
+        return (y, Some((format!("Network fee of up to about {figure} ETH"), words)));
     }
     let words = format!("The network fee is at most about {figure} ETH.");
-    y + wrapped(fb, x, y, w, Kind::Hint, &words, DIM)
+    (y + wrapped(fb, x, y, w, Kind::Hint, &words, DIM), None)
 }

@@ -30,6 +30,7 @@ use super::review_box::{review_box, seen, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
 use crate::wallet::screen::receive_address::checksummed_text;
+use crate::wallet::send::dear::dear;
 use crate::wallet::send::exact::exact_text;
 use crate::wallet::send::{asset_name, decimals, fee_text, Draft, ASSET_ETH};
 use crate::wallet::state::State;
@@ -57,7 +58,8 @@ pub fn rows(d: &Draft, from: &[u8; 20], fee: Option<u64>, route: &str) -> Vec<Ro
 pub fn pinned(d: &Draft) -> Pinned {
     let amount = format!("{} {}", exact_text(d.amount, decimals(d.asset)), asset_name(d.asset));
     let most = super::cost::most(d.asset, d.amount, d.fee_cap_wei());
-    Pinned { amount, to: checksummed_text(&d.recipient), most }
+    let dear = (d.asset == ASSET_ETH).then(|| dear(d.fee_cap_wei(), d.amount)).flatten();
+    Pinned { amount, to: checksummed_text(&d.recipient), most, dear }
 }
 
 pub fn review_public(state: &State, fb: &mut PaintBuffer) {
@@ -70,9 +72,6 @@ pub fn review_public(state: &State, fb: &mut PaintBuffer) {
         let route = state.net.link.route.map_or("no route", |r| r.label());
         let p = pinned(d);
         y = p.first(fb, c, y);
-        if d.asset == ASSET_ETH {
-            y = super::notice::dear(fb, c.x, y, c.w, d.fee_cap_wei(), d.amount);
-        }
         let all = rows(d, &state.acct.address, fee, route);
         let room = Room { x: c.x, y, w: c.w, bottom: p.bottom(c) };
         review_box(fb, &room, &p.amount, signed(state.hold), &all);

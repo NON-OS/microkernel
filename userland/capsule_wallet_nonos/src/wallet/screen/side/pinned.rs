@@ -15,10 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What a person signs by, in sight whenever the button that signs works:
-//! the amount, who receives it and the most it can cost, the fee in it. The
-//! three stand still over the buttons while the rest scrolls. In a window
-//! too low for that they are drawn first in the content instead, and the
-//! button waits until each of their lines has been on the screen.
+//! the amount, who receives it and the most it can cost, the fee in it, and
+//! the notice of a fee above a tenth of what it moves. The three stand still
+//! over the buttons while the rest scrolls. In a window too low for that
+//! they are drawn first in the content instead, and the button waits until
+//! each of their lines, and the notice whole, has been on the screen.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -28,6 +29,7 @@ use nonos_toolkit::widgets::Rect;
 use spin::Mutex;
 
 use super::actions::top;
+use super::notice::{notice, notice_h};
 use crate::wallet::look::ink::{AMBER, DIM, ROW_LINE, TEXT};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, px, right, text, width, wrapped};
@@ -40,6 +42,8 @@ pub struct Pinned {
     pub to: String,
     /// The most it can cost, the network fee in it.
     pub most: String,
+    /// The words of a fee above a tenth of what it moves, held with them.
+    pub dear: Option<String>,
 }
 
 const FIRST: &str = "Scroll until you have seen these. The button works after that.";
@@ -86,6 +90,13 @@ impl Pinned {
     }
 }
 
+const DEAR: &str = "High network fee";
+
+/// How tall the notice of `p` stands with the gap under it, `w` wide.
+fn dear_h(p: &Pinned, w: u32) -> u32 {
+    p.dear.as_deref().map_or(0, |words| notice_h(w, words) + px(12))
+}
+
 fn step() -> u32 {
     line(Kind::RowMono).max(line(Kind::Row)) + px(6)
 }
@@ -93,7 +104,7 @@ fn step() -> u32 {
 /// How tall the three stand over the buttons in `c`, or None when that would
 /// leave no room to read the rest.
 fn height(p: &Pinned, c: Rect) -> Option<u32> {
-    let h = p.lines(c.w).len() as u32 * step() + px(14);
+    let h = dear_h(p, c.w) + p.lines(c.w).len() as u32 * step() + px(14);
     let rest = line(Kind::Title) + 3 * step();
     (top(c).saturating_sub(c.y) >= h + px(20) + rest).then_some(h)
 }
@@ -125,15 +136,21 @@ impl Pinned {
         draw(fb, c, y, &lines);
         let up = scroll::shift();
         let (above, under) = (c.y + up, top(c).saturating_sub(px(12)) + up);
-        for i in 0..lines.len().min(32) {
-            let at = y + i as u32 * step();
-            if at >= above && at + step() <= under {
+        let mut rows: Vec<(u32, u32)> =
+            (0..lines.len() as u32).map(|i| (i * step(), step())).collect();
+        let end = y + lines.len() as u32 * step() + px(12);
+        if let Some(words) = &self.dear {
+            notice(fb, c.x, end, c.w, DEAR, words);
+            rows.push((end - y, notice_h(c.w, words)));
+        }
+        for (i, (at, h)) in rows.iter().enumerate().take(32) {
+            if y + at >= above && y + at + h <= under {
                 seen |= 1 << i;
             }
         }
-        *WAITS.lock() = !all_seen(seen, lines.len());
+        *WAITS.lock() = !all_seen(seen, rows.len());
         *shown = Some((self.clone(), seen));
-        y + lines.len() as u32 * step() + px(12)
+        end + dear_h(self, c.w)
     }
 
     /// End the content and draw the three over the buttons of `c`, still.
@@ -142,6 +159,9 @@ impl Pinned {
         let y = top(c) - px(12) - h;
         scroll::close(fb, y.saturating_sub(px(8)));
         rule(fb, c.x, y, c.w, ROW_LINE);
-        draw(fb, c, y + px(10), &self.lines(c.w));
+        if let Some(words) = &self.dear {
+            notice(fb, c.x, y + px(10), c.w, DEAR, words);
+        }
+        draw(fb, c, y + px(10) + dear_h(self, c.w), &self.lines(c.w));
     }
 }

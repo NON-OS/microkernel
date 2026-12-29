@@ -23,6 +23,7 @@
 
 use nonos_app_skeleton::{EventOutcome, PaintBuffer};
 
+use crate::wallet::look::scroll::notices_whole;
 use crate::wallet::screen::side::{notes, review_private, send_private};
 use crate::wallet::shield::{pool_flow, pool_place, pool_spend};
 use crate::wallet::state::shield_ui::*;
@@ -54,6 +55,8 @@ pub fn footer(state: &mut State, n: u8) -> EventOutcome {
         (true, _) => state.shield_ui.flow = Default::default(),
         (false, 0) if pool_place::stalled(state) => pool_place::resume(state),
         (false, 0) if !super::pool_review::idle(state) => return EventOutcome::Idle,
+        /* The form goes on only while each of its notices is in sight whole. */
+        (false, 0) if !notices_whole() => return EventOutcome::Idle,
         (false, 0) if screen == SHIELD_DEPOSIT => pool_flow::deposit(state),
         (false, 0) if screen != SHIELD_REVIEW => pool_spend::spend(state),
         _ => return EventOutcome::Idle,

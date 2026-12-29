@@ -65,5 +65,5 @@ pub fn pinned(s: &Sending, page: &Rows) -> Option<Pinned> {
         _ => (String::from("nothing is sent"), 0),
     };
     let to = page.iter().find(|(n, _)| *n == STANDS)?.1.clone();
-    Some(Pinned { amount, to, most: most(ASSET_NOX, moved, max_cost(&quote)) })
+    Some(Pinned { amount, to, most: most(ASSET_NOX, moved, max_cost(&quote)), dear: None })
 }

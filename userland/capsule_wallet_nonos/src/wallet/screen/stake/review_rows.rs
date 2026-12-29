@@ -49,7 +49,12 @@ pub(super) fn pinned(d: &Draft, position: u64) -> Pinned {
         Purpose::Approve => (nox(d), 0),
         _ => (nox(d), d.amount),
     };
-    Pinned { amount, to: checksummed_text(&d.to), most: most(ASSET_NOX, moved, d.fee_cap_wei()) }
+    Pinned {
+        amount,
+        to: checksummed_text(&d.to),
+        most: most(ASSET_NOX, moved, d.fee_cap_wei()),
+        dear: None,
+    }
 }
 
 pub(super) fn rows(state: &State, d: &Draft) -> Vec<Row> {

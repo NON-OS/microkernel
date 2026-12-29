@@ -30,6 +30,7 @@ use super::review_box::{review_box, seen, signed, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
 use crate::wallet::screen::receive_address::checksummed_text;
+use crate::wallet::send::dear::dear;
 use crate::wallet::send::exact::exact_text;
 use crate::wallet::send::{decimals, fee_text, Draft, ASSET_ETH};
 use crate::wallet::shield::actions::coin;
@@ -155,10 +156,12 @@ pub fn pinned(state: &State, d: &Draft, amount: String) -> Pinned {
         Call::Deposit | Call::Insert => checksummed_text(&d.to),
     };
     let asset = flow_asset(state);
+    let eth = asset == ASSET_ETH;
+    let dear = eth.then(|| dear(d.fee_cap_wei(), flow.base)).flatten();
     /* The pool pays the amount: the sender pays the fee alone. */
     if flow.kind == Call::Claim {
         let most = super::cost::figure(coin(asset), false, 0, 0, d.fee_cap_wei());
-        return Pinned { amount, to, most };
+        return Pinned { amount, to, most, dear };
     }
     let allows = flow.kind == Call::Deposit && flow.at + 1 < flow.calls.len();
     let (asset, moved) = match flow.kind {
@@ -168,7 +171,7 @@ pub fn pinned(state: &State, d: &Draft, amount: String) -> Pinned {
         _ => (asset, flow.base),
     };
     let most = super::cost::named(asset, coin(asset), moved, d.fee_cap_wei());
-    Pinned { amount, to, most }
+    Pinned { amount, to, most, dear }
 }
 
 /// What is pinned and every row of the review of `d`, in order.
@@ -201,9 +204,6 @@ pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     y = super::stops::stops(state, fb, c.x, y, c.w);
     let (p, all) = review_all(state, d);
     y = p.first(fb, c, y);
-    if flow_asset(state) == ASSET_ETH {
-        y = super::notice::dear(fb, c.x, y, c.w, d.fee_cap_wei(), flow.base);
-    }
     let room = Room { x: c.x, y, w: c.w, bottom: p.bottom(c) };
     review_box(fb, &room, &p.amount, signed(state.hold), &all);
     p.foot(fb, c);
