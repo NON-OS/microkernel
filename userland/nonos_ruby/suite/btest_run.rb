@@ -36,10 +36,16 @@ module RubyTest
       verdict(c, out)
     end
 
+    # The case writes to streams of its own, as the upstream runner gives
+    # each its own process with its errors to a file. Ruby colours a syntax
+    # error only when $stderr is the stream it started with and that is a
+    # terminal (rb_stderr_tty_p), as the Terminal is on NONOS, and the
+    # colour codes then hide the reason a case reads from the message. What
+    # the case wrote there goes to the runner errors after it, as before.
     def output(c, limit)
-      out = StringIO.new
-      saved = [$stdout, $VERBOSE]
-      $stdout = out
+      out, err = StringIO.new, StringIO.new
+      saved = [$stdout, $stderr, $VERBOSE]
+      $stdout, $stderr = out, err
       $VERBOSE = nil
       Timeout.timeout(limit, TimedOut) { evaluate(c) }
       out.string
@@ -48,10 +54,11 @@ module RubyTest
     rescue SignalException
       raise
     rescue SystemExit, Exception => e
-      $stderr.puts("#{c.name}: #{e.class}: #{e.message.lines.first}") unless e.is_a?(SystemExit)
+      err.puts("#{c.name}: #{e.class}: #{e.message.lines.first}") unless e.is_a?(SystemExit)
       out.string
     ensure
-      $stdout, $VERBOSE = saved
+      $stdout, $stderr, $VERBOSE = saved
+      $stderr.write(err.string) unless err.string.empty?
     end
 
     def evaluate(c)

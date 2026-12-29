@@ -23,6 +23,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 fail() { echo "ruby-test runner check: $*" >&2; exit 1; }
 "$RUBY" "$HERE/../test/pace_check.rb" || fail "records past the pace of the serial console"
+"$RUBY" "$HERE/../test/btest_stream_check.rb" || fail "a case writes to the error stream of the runner"
 SRC="$(cd "$ROOT/tools" && python3 -m nonos_ruby "$ROOT/target/ruby" \
 	--cache "${NONOS_SRC_CACHE:-$ROOT/target/src-cache}")"
 
