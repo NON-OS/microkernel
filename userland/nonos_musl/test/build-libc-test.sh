@@ -83,6 +83,8 @@ for from in "$HERE/nonos" "$LT"/src/functional "$LT"/src/regression "$LT"/src/ma
 		# process.
 		flags=0; grep -q "pthread_create" "$src" && flags=1
 		grep -qE "t_(mem|vm|fd)fill" "$src" && flags=$((flags | 2))
+		# A case that sets a limit keeps it, hard limit included (t_setrlimit).
+		grep -q "setrlimit" "$src" && flags=$((flags | 2))
 		grep -q "^$name " "$OUT/known.txt" && flags=$((flags | 2))
 		echo "$name $id $flags" >> "$list"
 	done

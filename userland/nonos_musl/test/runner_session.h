@@ -31,13 +31,13 @@ static void mark(int i, char state)
 	if (w != n) record("MARK %d %c not written: %s\n", i, state, w < 0 ? strerror(errno) : "short write");
 }
 
-/* Change the soft limit so the runner can restore it after the case. */
+/* The limits the runner started with, put back after each case. A case
+ * that sets a limit gets both of its values: a hard limit it lowers cannot be
+ * raised again in this process, so such a case ends its batch
+ * (build-libc-test.sh flags it as one that keeps what it takes), and the
+ * next case starts in a fresh process with the limits of the runner. */
 static struct rlimit saved[RLIM_NLIMITS];
 int t_setrlimit(int r, const struct rlimit *rl)
 {
-	struct rlimit cur;
-	if (getrlimit(r, &cur)) return -1;
-	if (rl->rlim_cur > cur.rlim_max) { errno = EINVAL; return -1; }
-	cur.rlim_cur = rl->rlim_cur;
-	return setrlimit(r, &cur);
+	return setrlimit(r, rl);
 }

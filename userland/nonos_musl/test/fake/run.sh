@@ -100,6 +100,8 @@ done < <(python3 "$here/reverts.py" --pending)
 
 # The runner itself: a test that fills memory ends its batch (runner_fills.sh).
 bash "$here/runner_fills.sh" "$work/runner-fills" || fails=$((fails + 1))
+# A case that sets a limit gets both values and ends its batch (runner_limits.sh).
+bash "$here/runner_limits.sh" "$work/runner-limits" || fails=$((fails + 1))
 
 echo "== $fails problem(s)"
 exit $((fails != 0))

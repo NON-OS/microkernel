@@ -19,7 +19,8 @@ CC="${CC:-gcc}"
 cat > "$work/table.c" <<'C'
 #include <stdlib.h>
 static int ok(int c, char **v) { (void)c; (void)v; return 0; }
-static int fills(int c, char **v) { (void)c; (void)v; return malloc(64) == 0; }
+/* It fills, and it is on the known list, so it fails as the list says. */
+static int fills(int c, char **v) { (void)c; (void)v; return malloc(64) != 0; }
 const struct { const char *name; int (*fn)(int, char **); int flags; } t_table[] = {
 	{ "first", ok, 0 }, { "filler", fills, 2 }, { "last", ok, 0 }, { 0, 0, 0 } };
 const char *t_skips[][2] = { { 0, 0 } };
@@ -40,7 +41,7 @@ check() { # RUNNER.C LABEL
 	grep -q '^BATCH stops after 1 filler' "$dir/out1.log" && grep -q '^KNOWN filler: a reason' "$dir/out1.log" &&
 		! grep -q '^RUN 2 last' "$dir/out1.log" &&
 		[ "$(grep -c '^RUN' "$dir/out2.log")" = 1 ] && grep -q '^RUN 2 last' "$dir/out2.log" &&
-		grep -q '^SUMMARY total 3 pass 3 fail 0 crash 0 timeout 0' "$dir/out2.log"
+		grep -q '^SUMMARY total 3 pass 2 fail 0 known 1 crash 0 timeout 0' "$dir/out2.log"
 }
 
 fails=0
