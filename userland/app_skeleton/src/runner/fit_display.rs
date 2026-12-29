@@ -31,22 +31,28 @@ use crate::app::{AppManifest, WindowKind};
 use crate::clients::{compositor, wm};
 use crate::discover::Peers;
 
-use super::fit_rule::fit_manifest;
+use super::fit_rule::{fit_manifest, grown};
+use super::min_size::least;
 use super::request_id::next;
 
+/// The manifest fitted, and the least size its window is made: the app's
+/// `min_size`, `named` in logical pixels, grown as the manifest's size is
+/// (min_size.rs `least`).
 pub(super) fn fit_to_display(
     mut manifest: AppManifest,
+    named: Option<(u32, u32)>,
     peers: &Peers,
     request_id: &mut u32,
-) -> AppManifest {
+) -> (AppManifest, (u32, u32)) {
+    let unfitted = |m: AppManifest| (m, least(None, (m.width, m.height)));
     if manifest.kind != WindowKind::Normal {
-        return manifest;
+        return unfitted(manifest);
     }
     let Ok(di) = compositor::display_info(peers.compositor, next(request_id)) else {
-        return manifest;
+        return unfitted(manifest);
     };
     if di.width == 0 || di.height == 0 {
-        return manifest;
+        return unfitted(manifest);
     }
     super::chrome::learn_display(di.width, di.height);
     let s = scale();
@@ -55,5 +61,7 @@ pub(super) fn fit_to_display(
     // The band the window manager keeps for the dock; none when it answers
     // nothing, as with no dock, so the window takes the whole height.
     let band = wm::bottom_band(peers.wm, next(request_id)).unwrap_or(0);
-    fit_manifest(manifest, di.width, di.height, band)
+    let fitted = fit_manifest(manifest, di.width, di.height, band);
+    let grown = named.map(|(w, h)| grown(s.px(w), s.px(h), di.width, di.height));
+    (fitted, least(grown, (fitted.width, fitted.height)))
 }

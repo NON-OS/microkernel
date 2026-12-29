@@ -34,10 +34,27 @@ pub fn floor(w: u32, h: u32) -> (u32, u32) {
     (share(w).max(MIN_W), share(h).max(MIN_H))
 }
 
+/// The least size of a window that opened at `opened` whose app names
+/// `named` (its `min_size`, in window pixels: scaled, frame and all), never
+/// below the drag's own minimum; three quarters of the opening size where
+/// it names none.
+pub fn least(named: Option<(u32, u32)>, opened: (u32, u32)) -> (u32, u32) {
+    match named {
+        Some((w, h)) => (w.max(MIN_W), h.max(MIN_H)),
+        None => floor(opened.0, opened.1),
+    }
+}
+
 /// A requested size, raised to the floor for a window that opened at
 /// `opened` and then held to the display's `bound`, which wins.
 pub fn settle(want: (u32, u32), opened: (u32, u32), bound: Option<(u32, u32)>) -> (u32, u32) {
-    let (fw, fh) = floor(opened.0, opened.1);
+    settle_at(want, floor(opened.0, opened.1), bound)
+}
+
+/// A requested size, raised to `least` and then held to the display's
+/// `bound`, which wins.
+pub fn settle_at(want: (u32, u32), least: (u32, u32), bound: Option<(u32, u32)>) -> (u32, u32) {
+    let (fw, fh) = least;
     let (mut w, mut h) = (want.0.max(fw), want.1.max(fh));
     if let Some((bw, bh)) = bound {
         w = w.min(bw);

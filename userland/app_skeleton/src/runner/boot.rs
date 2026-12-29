@@ -36,9 +36,10 @@ pub(super) fn boot<A: App>(
     request_id: &mut u32,
 ) -> Result<BootedApp<A>, &'static str> {
     let manifest = app.manifest();
-    let mut up = Live { app: &mut app, peers, request_id, manifest, binding: None };
+    let mut up = Live { app: &mut app, peers, request_id, manifest, least: (0, 0), binding: None };
     let Up { primed, input_ready } = bring_up(&mut up)?;
-    let (manifest, binding) = (up.manifest, up.binding.take().ok_or("wm open failed")?);
+    let (manifest, least) = (up.manifest, up.least);
+    let binding = up.binding.take().ok_or("wm open failed")?;
     Ok(BootedApp {
         app,
         manifest,
@@ -50,6 +51,7 @@ pub(super) fn boot<A: App>(
         maximized: false,
         minimized: false,
         saved: (0, 0, 0, 0),
+        least,
         asks: super::asks::Asks::new(),
         drag: DragState::new(),
         focused: true,
@@ -64,13 +66,16 @@ struct Live<'a, A: App> {
     peers: &'a Peers,
     request_id: &'a mut u32,
     manifest: AppManifest,
+    /// The least size the window is made (min_size.rs `least`).
+    least: (u32, u32),
     binding: Option<WindowBinding>,
 }
 
 impl<A: App> Steps for Live<'_, A> {
     fn fit(&mut self) {
-        self.manifest =
-            super::fit_display::fit_to_display(self.manifest, self.peers, self.request_id);
+        let named = self.app.min_size();
+        (self.manifest, self.least) =
+            super::fit_display::fit_to_display(self.manifest, named, self.peers, self.request_id);
     }
     fn open(&mut self) -> Result<(), &'static str> {
         let binding = open_window(self.peers, &self.manifest, self.request_id)?;

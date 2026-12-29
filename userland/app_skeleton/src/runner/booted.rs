@@ -37,6 +37,8 @@ pub(super) struct BootedApp<A: App> {
     pub maximized: bool,
     pub minimized: bool,
     pub saved: (u32, u32, u32, u32),
+    /// The least size the window is made (min_size.rs `least`).
+    pub least: (u32, u32),
     /// What the app asks of its window (full screen, a rect), and what it took.
     pub asks: super::asks::Asks,
     pub drag: DragState,

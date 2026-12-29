@@ -51,3 +51,18 @@ fn the_display_bounds_the_window_whatever_the_floor() {
 fn no_display_answer_leaves_only_the_floor() {
     assert_eq!(settle((10, 10), (960, 540), None), (720, 405));
 }
+
+/* An app that names the least size its layout holds at is made no smaller
+ * and may be made that small, below three quarters of its opening size; one
+ * that names none keeps the three quarters; neither goes below the drag's
+ * own minimum. */
+#[test]
+fn a_named_least_size_stands_in_for_the_three_quarters() {
+    use crate::runner::min_size::{least, settle_at};
+    assert_eq!(least(None, (1240, 780)), (930, 585));
+    assert_eq!(least(Some((700, 400)), (1240, 780)), (700, 400));
+    assert_eq!(least(Some((100, 50)), (1240, 780)), (MIN_W, MIN_H));
+    let at_least = least(Some((700, 400)), (1240, 780));
+    assert_eq!(settle_at((400, 300), at_least, Some((1920, 1080))), (700, 400));
+    assert_eq!(settle_at((944, 1000), at_least, Some((1920, 1080))), (944, 1000));
+}

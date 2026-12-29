@@ -119,6 +119,15 @@ pub trait App {
         None
     }
 
+    /// The least content size, in logical pixels, the app's layout holds
+    /// at: the window is never made smaller, and opens on a half of the
+    /// screen when a half is no smaller (runner/half_fit.rs). None, the
+    /// default, keeps three quarters of the size it opens at
+    /// (runner/min_size.rs).
+    fn min_size(&self) -> Option<(u32, u32)> {
+        None
+    }
+
     /// Asked when the window's close button is pressed. An app holding work
     /// the user would lose returns false, says so in its own window, and the
     /// window stays open; pressing close again is the user's answer. Defaults
