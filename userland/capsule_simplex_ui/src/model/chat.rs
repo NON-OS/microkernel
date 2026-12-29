@@ -82,6 +82,24 @@ impl Chat {
         self.items.last()
     }
 
+    /// What the list says of the chat's last message: its words, or the
+    /// file or picture it carries when it has none, after "you: " when the
+    /// person wrote it.
+    pub fn preview(&self) -> String {
+        let Some(i) = self.last() else { return String::from("no messages yet") };
+        let what = match (&i.file, &i.preview) {
+            _ if !i.text.is_empty() => i.text.clone(),
+            (Some(f), _) => alloc::format!("file {}", f.name),
+            (None, Some(_)) => String::from("picture"),
+            (None, None) => String::new(),
+        };
+        if i.sent {
+            alloc::format!("you: {what}")
+        } else {
+            what
+        }
+    }
+
     /// Takes an item, replacing the one with its id; true when it is new.
     /// The view stays on the items it shows.
     pub fn put(&mut self, item: Item) -> bool {

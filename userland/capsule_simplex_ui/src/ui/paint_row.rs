@@ -17,9 +17,6 @@
 //! One row of the chat list: the name, the last message, its time and the
 //! unread count.
 
-use alloc::format;
-use alloc::string::String;
-
 use nonos_app_skeleton::{measure_ttf, PaintBuffer};
 
 use super::badge::badge;
@@ -62,12 +59,7 @@ pub fn row(fb: &mut PaintBuffer, r: &Row, chat: &Chat, m: Metrics, c: &Colors) {
         let used = badge(fb, right, r.y + m.px(34), chat.unread, m, c) + m.px(8);
         text_w = text_w.saturating_sub(used);
     }
-    let preview = match last {
-        Some(i) if i.sent => format!("you: {}", i.text),
-        Some(i) => i.text.clone(),
-        None => String::from("no messages yet"),
-    };
-    let preview = ellipsize(&preview, SMALL_PX + 1.0, text_w);
+    let preview = ellipsize(&chat.preview(), SMALL_PX + 1.0, text_w);
     fb.text_ttf((r.x + pad) as i32, (r.y + m.px(35)) as i32, &preview, c.muted, SMALL_PX + 1.0);
     fb.fill_rect(r.x + pad, r.y + r.h - 1, r.w.saturating_sub(2 * pad), 1, c.rule);
 }
