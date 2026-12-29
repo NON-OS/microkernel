@@ -17,14 +17,15 @@ use super::menu_view::bounds;
 use super::prompt_buttons::{armed, Buttons};
 use super::prompt_view::{draw, lit as view_lit};
 use super::surface::surface;
-use super::whole_prompt::{held, whole};
+use super::whole_prompt::{held, holds, whole};
 use crate::server::handlers::dialog_key::{up, Prompt};
 use crate::state::dialog_keys::Choice;
 use crate::state::Context;
 
 /// The title of a prompt, its body, and its two buttons, the one that acts first.
-/// With `warn_cut`, the body must be read whole: it takes every line the
-/// screen holds, and a body the panel still cuts says so in a warning note.
+/// With `warn_cut`, the prompt must be read whole: its body takes every line
+/// the screen holds, and a prompt the panel still cuts says so in a warning
+/// note and holds its acting button.
 pub(super) struct Words {
     pub(super) title: String,
     pub(super) body: String,
@@ -111,11 +112,13 @@ pub fn hit(ctx: &Context, x: i32, y: i32) -> Option<(Prompt, Option<usize>)> {
     Some((which, words.dialog(at).hit(at, x, y)))
 }
 
-/// Whether the prompt that is up holds its acting button: its body must be
-/// read whole, as the capability list of the package consent must, and the
-/// `Dialog` drawn here still cuts it. Approve then answers nothing.
+/// Whether the prompt that is up holds its acting button: it must be read
+/// whole, as the capability list of the package consent and the name of
+/// the app or item a prompt acts on must, and the `Dialog` drawn here still
+/// leaves a word out. Approve then answers nothing.
 pub fn cut(ctx: &Context) -> bool {
-    shown(ctx).is_some_and(|(_, words, at)| words.warn_cut.is_some() && words.dialog(at).cut(at))
+    shown(ctx)
+        .is_some_and(|(_, words, at)| words.warn_cut.is_some() && holds(&words.dialog(at), at))
 }
 
 /// Whether the prompt that is up draws every word it holds, its title and

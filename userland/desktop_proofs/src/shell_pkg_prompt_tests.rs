@@ -25,11 +25,11 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{Button, Dialog, Kind, Rect, State, Surface};
 
 use super::cap_names::append;
-use super::whole_prompt::{held, whole};
+use super::whole_prompt::{held, holds, whole};
 use crate::dialog_keys::{press, Choice, DialogFocus, KEY_ENTER, KEY_ESC, KEY_TAB};
 use crate::shell_layer::layer;
 use crate::shell_menu_view::bounds;
-use crate::shell_prompt_buttons::APPROVE;
+use crate::shell_prompt_buttons::{APPROVE, DELETE};
 
 /// The warning of the prompt, as `pkg_consent` words it.
 const NOTE: &str = "! caps hidden - do not approve";
@@ -154,5 +154,60 @@ pub(crate) fn pkg_prompt_holds_approve_while_cut(tag: &str, w: u32, h: u32) {
         assert_eq!(f.key_held(KEY_ENTER, cut), act, "{tag} {at:?}: Enter on Approve");
         assert_eq!(f.key_held(KEY_ESC, cut), Some(Choice::Leave), "{tag} {at:?}: Esc");
         approve_looks_held(tag, d, at, cut);
+    }
+}
+
+/// The prompts that name what they act on: the app a launch asks for, the
+/// item a delete removes. At the usual and the largest Text size, a prompt
+/// that draws every word offers its yes; one that leaves a word of the name
+/// out, in its title or its body, holds the yes and says so.
+pub(crate) fn named_prompts_hold_while_cut(tag: &str, w: u32, h: u32) {
+    use nonos_toolkit::ttf::text_scale::set_steps;
+    const LAUNCH: &str = "Launch third-party app?";
+    let app =
+        "com.example.a_third_party_app_with_a_long_name: Its signature is checked as it loads.";
+    let long = format!("Delete \"{}.tar\"?", "quarterly-report-final-".repeat(6));
+    for steps in [1, 7] {
+        set_steps(steps);
+        let screen = bounds(w, h);
+        let cases = [
+            (Dialog::new(LAUNCH).body(app).buttons(&APPROVE), true),
+            (Dialog::new("Delete \"notes.md\"?").body("It is removed.").buttons(&DELETE), true),
+            (Dialog::new(&long).body("It is removed.").buttons(&DELETE), false),
+        ];
+        for (i, (d, fits)) in cases.into_iter().enumerate() {
+            let at = format!("{tag} step {steps}, prompt {i}");
+            let d = whole(d, NOTE, screen);
+            let cut = holds(&d, screen);
+            if fits {
+                assert!(!cut, "{at}: a name that fits the screen is held");
+            }
+            let (x, y) = on(&d, screen, 0);
+            let seen = held(d, screen);
+            assert_eq!(seen.hit(screen, x, y), (!cut).then_some(0), "{at}: the yes and the cut");
+            assert_eq!(
+                press(d.hit(screen, x, y), cut).is_some_and(|c| c == Choice::Act),
+                !cut,
+                "{at}"
+            );
+        }
+        let d = whole(Dialog::new(&long).body("It is removed.").buttons(&DELETE), NOTE, screen);
+        assert!(holds(&d, screen), "{tag} step {steps}: a name of {} chars fits", long.len());
+    }
+    set_steps(1);
+}
+
+/// Each prompt that names what it acts on is one that must be read whole.
+#[test]
+fn every_prompt_that_names_what_it_acts_on_is_read_whole() {
+    let named = [
+        include_str!("../../capsule_desktop_shell/src/render/consent.rs"),
+        include_str!("../../capsule_desktop_shell/src/render/delete_prompt.rs"),
+        include_str!("../../capsule_desktop_shell/src/render/pkg_consent.rs"),
+        include_str!("../../capsule_desktop_shell/src/render/trust_prompt.rs"),
+        include_str!("../../capsule_desktop_shell/src/render/review_prompt.rs"),
+    ];
+    for source in named {
+        assert!(source.contains("warn_cut: Some("), "a naming prompt is not read whole");
     }
 }
