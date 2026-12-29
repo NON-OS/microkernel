@@ -18,8 +18,8 @@
 
 use super::rig::{index_of, STORE_PID, TERMINAL_PID, WINDOW};
 use crate::taskbar::{
-    forget_dead_windows, new_taskbar_state, track_window_closed, track_window_opened,
-    TASKBAR_NO_ACTIVE,
+    forget_dead_windows, new_taskbar_state, take_forgotten, track_window_closed,
+    track_window_opened, TASKBAR_NO_ACTIVE,
 };
 
 /// The Marketplace closed with Esc and its close never reached the shell: the
@@ -59,4 +59,33 @@ fn an_instance_ending_keeps_the_mark_while_another_is_open() {
     forget_dead_windows(&mut t, |pid| pid != 77);
     assert!(t.open[terminal]);
     assert_eq!(t.active as usize, terminal);
+}
+
+/// Calculator killed from Processes: its process ended and the shell forgot
+/// its window on the next tick, before the window manager said it closed,
+/// so the close line read "a window closed". The forgotten window names it,
+/// once.
+#[test]
+fn a_close_after_the_process_ended_is_still_named_once() {
+    let store = index_of(b"app.store");
+    let mut t = new_taskbar_state();
+    track_window_opened(&mut t, WINDOW, STORE_PID, store);
+    forget_dead_windows(&mut t, |pid| pid != STORE_PID);
+    assert_eq!(track_window_closed(&mut t, STORE_PID, WINDOW), None);
+    assert_eq!(take_forgotten(&mut t, STORE_PID, WINDOW + 1), None, "another window");
+    assert_eq!(take_forgotten(&mut t, TERMINAL_PID, WINDOW), None, "another process");
+    assert_eq!(take_forgotten(&mut t, STORE_PID, WINDOW), Some(store));
+    assert_eq!(take_forgotten(&mut t, STORE_PID, WINDOW), None, "once");
+}
+
+#[test]
+fn the_forgotten_windows_are_bounded() {
+    let store = index_of(b"app.store");
+    let mut t = new_taskbar_state();
+    for pid in 1000..1040 {
+        track_window_opened(&mut t, WINDOW, pid, store);
+    }
+    forget_dead_windows(&mut t, |_| false);
+    assert!(t.forgotten.len() <= 16);
+    assert_eq!(take_forgotten(&mut t, 1039, WINDOW), Some(store), "the latest are kept");
 }

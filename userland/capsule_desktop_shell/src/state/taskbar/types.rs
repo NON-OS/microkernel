@@ -37,6 +37,9 @@ pub struct TrackedWindow {
 pub struct TaskbarState {
     pub open: [bool; TASKBAR_APP_MAX],
     pub windows: alloc::vec::Vec<TrackedWindow>,
+    /// Windows forgotten when their process ended before their close came
+    /// (forget.rs), kept so the close that follows is still named.
+    pub forgotten: alloc::vec::Vec<TrackedWindow>,
     #[cfg(feature = "desktop-dock")]
     pub pulse_until_ms: [i64; TASKBAR_APP_MAX],
     #[cfg(feature = "desktop-dock")]

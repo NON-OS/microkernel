@@ -20,6 +20,7 @@ pub fn new_taskbar_state() -> TaskbarState {
     TaskbarState {
         open: [false; TASKBAR_APP_MAX],
         windows: alloc::vec::Vec::new(),
+        forgotten: alloc::vec::Vec::new(),
         #[cfg(feature = "desktop-dock")]
         pulse_until_ms: [0; TASKBAR_APP_MAX],
         #[cfg(feature = "desktop-dock")]

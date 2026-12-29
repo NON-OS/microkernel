@@ -86,8 +86,9 @@ pub use notify::NotifyLevel;
 pub use pkg_prompt::PkgInstallPrompt;
 pub use taskbar::{
     app_of_window, expect_run_window, expect_window, focus_moved, forget_dead_windows, go_step,
-    new_taskbar_state, raise_tracked, reach_by, run_named, run_window_app, track_window_closed,
-    track_window_opened, windows_overdue, GoStep, Reach, TaskbarState, Uptime, TASKBAR_NO_ACTIVE,
+    new_taskbar_state, raise_tracked, reach_by, run_named, run_window_app, take_forgotten,
+    track_window_closed, track_window_opened, windows_overdue, GoStep, Reach, TaskbarState, Uptime,
+    TASKBAR_NO_ACTIVE,
 };
 pub use toasts::ToastQueue;
 pub use tool_apps::TOOL_APPS;
