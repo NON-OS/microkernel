@@ -17,11 +17,11 @@
 //! An inbox, its queue and what it says of itself.
 
 use super::alloc::collections::VecDeque;
-use spin::Mutex;
+use super::books::{Books, TOTAL};
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::ipc::nonos_inbox::budget::Held;
 use crate::ipc::nonos_inbox::stats::InboxStats;
-use super::books::{Books, TOTAL};
+use spin::Mutex;
 
 /// The queued messages, each with the sender it was charged to and whether
 /// to the allowance of that group, and what they are charged, under one lock
@@ -52,6 +52,14 @@ impl Inbox {
     #[inline]
     pub(in crate::ipc::nonos_inbox) fn owner(&self) -> u32 {
         self.owner
+    }
+
+    /// When the oldest queued message came (ms) and how many wait, unless
+    /// the queue is busy now or empty. Only tried: for a timer's look.
+    #[cfg(feature = "nonos-dev-attest")]
+    pub(in crate::ipc::nonos_inbox) fn try_oldest(&self) -> Option<(u64, usize)> {
+        let q = self.queue.try_lock()?;
+        q.msgs.front().map(|(msg, _, _)| (msg.timestamp_ms, q.msgs.len()))
     }
 
     /// Check if inbox is full

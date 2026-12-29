@@ -40,6 +40,10 @@ pub mod redirect;
 pub mod scheduler;
 pub mod signal;
 pub mod stdio_route;
+/// A program that stopped reading its messages, named on serial; a
+/// development kernel alone builds it.
+#[cfg(feature = "nonos-dev-attest")]
+pub mod stuck;
 pub mod userspace;
 
 pub use context as nonos_context;

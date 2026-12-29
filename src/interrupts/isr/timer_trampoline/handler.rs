@@ -53,6 +53,11 @@ pub(crate) unsafe extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *m
         crate::log::dbg_ring::dbg_emit_2u64(0x5346_0001, frame.cs, frame.ss);
     }
 
+    #[cfg(feature = "nonos-dev-attest")]
+    if from_user {
+        let pid = crate::process::CURRENT_PID.load(core::sync::atomic::Ordering::Relaxed);
+        crate::process::stuck::user_tick(pid, frame.rip, frame.rsp);
+    }
     if from_user {
         if let Some(pcb) = crate::process::current_process() {
             let snapshot = UserContext {

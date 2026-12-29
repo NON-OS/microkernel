@@ -24,6 +24,8 @@ mod inbox_name;
 mod lookup;
 mod payload_in;
 mod pending_reply;
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) use pending_reply::server_of as waits_on;
 mod recv;
 mod thread_group;
 pub(crate) use enqueued_at::enqueued_uptime;

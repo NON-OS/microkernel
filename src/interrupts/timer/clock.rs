@@ -30,6 +30,9 @@ use super::state;
  * (`process/scheduler/loadavg/math.rs`); the preemption timer runs at 100 Hz.
  */
 const LOAD_SAMPLE_TICKS: u64 = 500;
+/// A second of ticks, at 100 Hz.
+#[cfg(feature = "nonos-dev-attest")]
+const STUCK_LOOK_TICKS: u64 = 100;
 
 /// Count one tick of the machine's clock.
 pub(crate) fn advance() {
@@ -43,6 +46,13 @@ pub(crate) fn advance() {
 pub(crate) fn paced_work() {
     if state::get_ticks() % 10 == 0 {
         crate::arch::acpi_power_button_tick(state::get_ticks());
+    }
+
+    // A program that stopped reading its messages, once a second, in a
+    // development kernel alone (process/stuck).
+    #[cfg(feature = "nonos-dev-attest")]
+    if state::get_ticks() % STUCK_LOOK_TICKS == 0 {
+        crate::process::stuck::look();
     }
 
     if state::get_ticks() % LOAD_SAMPLE_TICKS == 0 {

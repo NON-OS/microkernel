@@ -172,6 +172,7 @@ mod inbox_split;
 mod iommu_docs_tests;
 mod iommu_release_time;
 mod mmap_masked;
+mod process_stuck;
 #[cfg(test)]
 mod procstat_redact_tests;
 #[cfg(test)]

@@ -16,16 +16,19 @@
 
 //! Messages into and out of an inbox, charged and given back.
 
-use core::sync::atomic::Ordering;
+use super::books::{cap_now, charge, charged_to, group_of, Books, TOTAL};
+use super::queue::Inbox;
 use crate::ipc::nonos_channel::IpcMessage;
 use crate::ipc::nonos_inbox::stats::InboxStatsSnapshot;
-use super::books::{Books, TOTAL, cap_now, charge, charged_to, group_of};
-use super::queue::Inbox;
+use core::sync::atomic::Ordering;
 
 impl Inbox {
     /// Try to enqueue without blocking. Refused when the inbox holds
     /// `capacity` messages or the message does not fit the byte budget.
-    pub(in crate::ipc::nonos_inbox) fn try_enqueue(&self, msg: IpcMessage) -> Result<(), IpcMessage> {
+    pub(in crate::ipc::nonos_inbox) fn try_enqueue(
+        &self,
+        msg: IpcMessage,
+    ) -> Result<(), IpcMessage> {
         let sender = charged_to(&msg);
         // A message into an inbox the group of the sender owns: a thread
         // inbox, or the service inbox of the group.
@@ -60,6 +63,8 @@ impl Inbox {
         drop(books);
         drop(q);
         self.stats.record_dequeue();
+        #[cfg(feature = "nonos-dev-attest")]
+        crate::process::stuck::drained(self.owner);
         Some(msg)
     }
 
