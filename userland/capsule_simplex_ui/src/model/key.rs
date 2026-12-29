@@ -60,6 +60,14 @@ impl Model {
             (Key::Up | Key::Down, Focus::List | Focus::Search) => {
                 return self.step(if key == Key::Up { -1 } else { 1 });
             }
+            /* With no chat open only a command is written: no one reads a message. */
+            (Key::Char('/'), Focus::List | Focus::Compose) if self.begins() => {
+                self.compose.clear();
+                self.focus = Focus::Compose;
+                self.insert("/");
+            }
+            (Key::Char(_), Focus::List | Focus::Compose) if self.begins() => return false,
+            (Key::Tab | Key::Enter, Focus::List) if self.begins() => return false,
             (Key::Tab, Focus::Compose) => self.focus = Focus::List,
             (Key::Tab | Key::Enter, _) if f != Focus::Compose => {
                 self.focus = Focus::Compose;

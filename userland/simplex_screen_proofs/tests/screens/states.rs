@@ -232,3 +232,11 @@ pub fn first_empty() -> Model {
     m.outbox.clear();
     m
 }
+
+/// The chats listed and none of them open: the ways to begin stand where a
+/// chat would, with no message field.
+pub fn none_open() -> Model {
+    let mut m = contacts(&[item(1, "see you then", false)]);
+    (m.selected, m.focus) = (None, Focus::List);
+    m
+}

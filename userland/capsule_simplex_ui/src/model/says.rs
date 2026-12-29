@@ -71,10 +71,10 @@ pub fn link_words(conn: Conn) -> &'static str {
     }
 }
 
-/// What the right pane says when no chat is open: how to begin, when there
-/// is no chat yet.
-pub const NO_CHATS: &str = "No chats yet. To talk with someone, press Ctrl+D to make your address and give it to them, Ctrl+N to make a one-time invitation for one person, or Ctrl+L to paste a link someone gave you.";
-pub const CHOOSE_CHAT: &str = "choose a chat";
+/// What the right pane says above the ways to begin (model/begin.rs) when
+/// no chat is open: there is none yet, or one is to be chosen.
+pub const NO_CHATS: &str = "No chats yet. Begin one with someone:";
+pub const CHOOSE_CHAT: &str = "Choose a chat, or begin a new one:";
 
 /// The words of the right pane with no chat open.
 pub fn nothing_open(model: &super::state::Model) -> &'static str {
