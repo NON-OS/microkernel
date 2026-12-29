@@ -7,7 +7,9 @@
 # bound the keyboard, Enter is put down on it (QEMU gives keys to the
 # keyboard made active last, the USB one once it is up, as recalled,
 # unverified) and QEMU removes it at once (device_del), well inside the
-# 500 ms a held key waits to repeat. The next enumeration pass reads the
+# 500 ms a held key waits to repeat. Setup may take the Enter before the
+# driver hears the keyboard leave, so its second screen is read from the
+# whole log, not after the unplug line. The next enumeration pass reads the
 # port empty, lets go of its keys and gives its slot back
 # (capsule_driver_usb_hid enumerate/forget.rs). A key left held would
 # repeat, and the second screen would go on to the third by itself, so the
@@ -35,7 +37,7 @@ logged:[SETUP] keyboard held:1800
 keydown:ret
 unplug:lane-usb-kbd
 then:HID device unplugged, its slot is given back:60
-then:[SETUP] screen 2 of 14: time zone:120
+logged:[SETUP] screen 2 of 14: time zone:120
 none:[SETUP] screen 3 of 14: name:5
 plug:usb-kbd,bus=xhci.0,id=lane-usb-kbd
 after:[USB-HID-ENUM] HID device bound:60

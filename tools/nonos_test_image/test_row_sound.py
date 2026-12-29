@@ -97,6 +97,15 @@ class RowSound(unittest.TestCase):
         self.assertTrue(steps, "the steps read the USB output from the log, wherever it came")
         self.assertIn(f"boot:{USB}", row.judge)
 
+    def test_the_unplug_row_reads_the_screen_its_key_moved_to_from_the_log(self):
+        # Setup takes the Enter as it goes down, before the driver hears the
+        # keyboard leave: the second screen came a line before the unplug
+        # line, and a wait for it after that line never ended.
+        row = next(r for r in self.rows if r.id == "usb-kbd-unplug")
+        steps = list(row.prelude + row.body)
+        self.assertIn("logged:[SETUP] screen 2 of 14: time zone:120", steps)
+        self.assertNotIn("then:[SETUP] screen 2 of 14: time zone:120", steps)
+
     def test_the_usb_output_is_judged_from_the_boot_it_is_said_in(self):
         # Said once as the machine starts, before a row on a shared boot
         # begins: a row reading it from its own span alone fails on it.
