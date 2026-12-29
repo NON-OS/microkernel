@@ -33,6 +33,7 @@ mod first_frame_tests;
 mod focus_child_tests;
 mod go_menu_tests;
 mod grab_rule_tests;
+mod half_fit_tests;
 mod instance_tests;
 mod isqrt_tests;
 mod launch_tests;

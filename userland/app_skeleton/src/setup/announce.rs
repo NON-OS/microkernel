@@ -25,18 +25,31 @@ use super::patience::WINDOW_OPEN;
 use super::request_id::bump;
 use super::submit_scene::submit_scene;
 
-pub(super) fn announce(
+/// Open the window with the window manager: the rect it answers, which may
+/// differ in size from the manifest's when `halves` lets it take a half.
+pub(super) fn ask_open(
+    peers: &Peers,
+    manifest: &AppManifest,
+    halves: bool,
+    request_id: &mut u32,
+) -> Result<WindowPlacement, &'static str> {
+    open_with_retry(peers, manifest, halves, request_id)
+}
+
+/// Show the window's first buffer at `placement`; a refusal closes the
+/// window it opened.
+pub(super) fn show(
     peers: &Peers,
     manifest: &AppManifest,
     surface_handle: u64,
     request_id: &mut u32,
-) -> Result<WindowPlacement, &'static str> {
-    let placement = open_with_retry(peers, manifest, request_id)?;
+    placement: WindowPlacement,
+) -> Result<(), &'static str> {
     if let Err(e) = submit_scene(peers, surface_handle, request_id, placement) {
         let _ = wm::window_close(peers.wm, bump(request_id), manifest.window_id);
         return Err(e);
     }
-    Ok(placement)
+    Ok(())
 }
 
 /// The window manager stacked the window on top as it opened, and told the
@@ -52,6 +65,7 @@ pub(crate) fn raise_window(peers: &Peers, manifest: &AppManifest, request_id: &m
 fn open_with_retry(
     peers: &Peers,
     manifest: &AppManifest,
+    halves: bool,
     request_id: &mut u32,
 ) -> Result<WindowPlacement, &'static str> {
     let mut last = "wm open failed";
@@ -63,7 +77,7 @@ fn open_with_retry(
             peers.wm,
             bump(request_id),
             manifest.window_id,
-            manifest.kind as u32,
+            manifest.kind as u32 | if halves { wm::TAKES_HALF } else { 0 },
             manifest.initial_x,
             manifest.initial_y,
             manifest.width,

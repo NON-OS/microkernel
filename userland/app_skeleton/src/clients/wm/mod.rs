@@ -35,7 +35,7 @@ pub use hand::focus_hand;
 pub use maximize::window_maximize;
 pub use minimize::{window_minimize, window_restore};
 pub use move_window::window_move;
-pub use open::{window_open, WindowPlacement};
+pub use open::{window_open, WindowPlacement, TAKES_HALF};
 pub use pass::focus_pass;
 pub use place::window_place;
 pub use popup::{

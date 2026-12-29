@@ -47,6 +47,7 @@ mod frame_finish;
 #[cfg(feature = "runtime")]
 mod frame_loop;
 pub mod full_screen_ask;
+pub mod half_fit;
 mod held;
 pub mod hide_steps;
 pub mod hover_part;
