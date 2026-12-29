@@ -19,6 +19,7 @@
 
 use core::panic::Location;
 
+use super::spin_holder_cpu::running_on;
 use super::spin_holders::taker;
 use super::spin_verdict::{judge, Holder};
 
@@ -30,8 +31,9 @@ use super::spin_verdict::{judge, Holder};
 /// whose holders only write bytes; it allocates nothing.
 pub(super) fn report(lock: usize, site: &'static Location<'static>, sp: usize, ms: u64) {
     let cpu = super::cpu_id::try_cpu_id();
-    let held =
-        taker(lock).map(|(at, held_sp, shared)| (at, judge(held_sp, sp, stack_top(cpu), shared)));
+    let held = taker(lock).map(|(at, held_sp, shared)| {
+        (at, judge(held_sp, sp, stack_top(cpu), shared), holder_cpu(held_sp))
+    });
     let n = cpu.map_or(u64::MAX, |cpu| cpu as u64);
     let mut line = crate::sys::serial::Line::new();
     line.str(b"[LOCK] cpu=").dec(n).str(b" waiting ms=").dec(ms).str(b" pid=");
@@ -40,8 +42,16 @@ pub(super) fn report(lock: usize, site: &'static Location<'static>, sp: usize, m
     let mut line = crate::sys::serial::Line::new();
     line.str(b"[LOCK] cpu=").dec(n);
     match held {
-        Some((at, verdict)) => {
+        Some((at, verdict, on)) => {
             line.str(b" held from ").str(at.file().as_bytes()).str(b":").dec(at.line() as u64);
+            // The holder by the CPU it runs on: with the site compiled out
+            // (location-detail=none), this and the CPUs a slow shootdown
+            // still waits on (shootdown/slow.rs) say whether the holder is
+            // the CPU that does not answer, or was switched out holding it.
+            match on {
+                Some(c) => _ = line.str(b" by cpu=").dec(c as u64),
+                None => _ = line.str(b" by a thread no CPU runs now"),
+            }
             if verdict == Holder::Likely {
                 line.str(b", likely re-taken by its own holder");
             }
@@ -49,7 +59,7 @@ pub(super) fn report(lock: usize, site: &'static Location<'static>, sp: usize, m
         None => _ = line.str(b" holder unknown"),
     }
     line.end();
-    if matches!(held, Some((_, Holder::ReTaken))) {
+    if matches!(held, Some((_, Holder::ReTaken, _))) {
         let mut line = crate::sys::serial::Line::new();
         line.str(b"[FATAL] cpu=")
             .dec(n)
@@ -63,4 +73,10 @@ pub(super) fn report(lock: usize, site: &'static Location<'static>, sp: usize, m
 /// as not known.
 fn stack_top(cpu: Option<usize>) -> usize {
     cpu.and_then(super::percpu::get).map_or(0, |data| data.kernel_stack_top as usize)
+}
+
+/// The CPU whose current kernel stack holds the frame at `holder_sp`.
+fn holder_cpu(holder_sp: usize) -> Option<usize> {
+    let online = (0..crate::smp::MAX_CPUS).filter(|&c| crate::smp::cpu_is_online(c));
+    running_on(holder_sp, online.map(|c| (c, stack_top(Some(c)))))
 }

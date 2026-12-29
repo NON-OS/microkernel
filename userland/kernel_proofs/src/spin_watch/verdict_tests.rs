@@ -63,3 +63,23 @@ fn off_a_known_stack_the_waiter_only_says_likely() {
     let below = TOP - CHAIN_SPAN - 0x100;
     assert_eq!(judge(below + 0x80, below, TOP, false), Holder::Likely);
 }
+
+#[test]
+fn the_holder_is_named_by_the_cpu_whose_stack_its_frame_is_on() {
+    use super::spin_holder_cpu::running_on;
+    const OTHER: usize = TOP + 0x10_0000;
+    let tops = [(0, TOP), (1, 0), (3, OTHER)];
+    // A frame on the stack CPU 3 runs now, at either end of it.
+    assert_eq!(running_on(OTHER - 0x40, tops), Some(3));
+    assert_eq!(running_on(OTHER - CHAIN_SPAN, tops), Some(3));
+    assert_eq!(running_on(WAITER, tops), Some(0));
+    // Just past the top, or below the bottom, of every stack that runs: a
+    // holder switched out with the lock, or on the stack of an interrupt.
+    assert_eq!(running_on(OTHER, tops), None);
+    assert_eq!(running_on(OTHER - CHAIN_SPAN - 1, tops), None);
+    assert_eq!(running_on(TOP, tops), None);
+    // A CPU whose stack is not known is never named, even for a frame at 0.
+    assert_eq!(running_on(0, tops), None);
+    assert_eq!(running_on(0x40, [(1, 0)]), None);
+    assert_eq!(running_on(WAITER, []), None);
+}

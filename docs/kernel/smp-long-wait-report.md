@@ -25,7 +25,7 @@ A wait through `lock_responsive` is watched by its own loop ([`src/smp/spin_wait
 
 `due` is `!reported && now - start >= REPORT_MS`, with a saturating subtraction ([`src/smp/spin_watch.rs:40-42`](../../src/smp/spin_watch.rs#L40-L42 "due")). `REPORT_MS` is 1000 ms ([`src/smp/spin_watch.rs:25`](../../src/smp/spin_watch.rs#L25 "REPORT_MS")). A wait is therefore reported at most once, however long it lasts.
 
-The kernel `Watch` is `Kernel` in `long_wait_kernel.rs`, and `smp::LongWait` is `LongWait<Kernel>` ([`src/smp/long_wait_kernel.rs:27-30`](../../src/smp/long_wait_kernel.rs#L27-L30 "LongWait"), [`src/smp/mod.rs:78`](../../src/smp/mod.rs#L78 "LongWait")). Its four calls are `timestamp_millis`, `stack_mark`, the stuck-spin `report`, and `note` with `shared` false: every `LongWait` take is noted as a writer ([`src/smp/long_wait_kernel.rs:32-48`](../../src/smp/long_wait_kernel.rs#L32-L48 "Kernel")).
+The kernel `Watch` is `Kernel` in `long_wait_kernel.rs`, and `smp::LongWait` is `LongWait<Kernel>` ([`src/smp/long_wait_kernel.rs:27-30`](../../src/smp/long_wait_kernel.rs#L27-L30 "LongWait"), [`src/smp/mod.rs:79`](../../src/smp/mod.rs#L79 "LongWait")). Its four calls are `timestamp_millis`, `stack_mark`, the stuck-spin `report`, and `note` with `shared` false: every `LongWait` take is noted as a writer ([`src/smp/long_wait_kernel.rs:32-48`](../../src/smp/long_wait_kernel.rs#L32-L48 "Kernel")).
 
 ## The table of takers
 
@@ -49,7 +49,7 @@ The verdict comes from `judge`, given the frame of the holder, the frame of the 
 | `Other` | a writer take with the waiter inside its known stack and the holder outside it; in any other case, frames `CHAIN_SPAN` or more apart |
 | `Likely` | any other case (a reader take, the stack top unknown, or the waiter outside it) with frames less than `CHAIN_SPAN` apart |
 
-`CHAIN_SPAN` is 32 KiB ([`src/smp/spin_watch.rs:31`](../../src/smp/spin_watch.rs#L31 "CHAIN_SPAN")). `stack_top` reads `kernel_stack_top` from the per-CPU block and answers 0 when the CPU or block is unknown; only the x86_64 switch path writes that field ([`src/smp/spin_report.rs:61-66`](../../src/smp/spin_report.rs#L61-L66 "stack_top")).
+`CHAIN_SPAN` is 32 KiB ([`src/smp/spin_watch.rs:31`](../../src/smp/spin_watch.rs#L31 "CHAIN_SPAN")). `stack_top` reads `kernel_stack_top` from the per-CPU block and answers 0 when the CPU or block is unknown; only the x86_64 switch path writes that field ([`src/smp/spin_report.rs:74-79`](../../src/smp/spin_report.rs#L74-L79 "stack_top")).
 
 ## Order of operations in one wait
 

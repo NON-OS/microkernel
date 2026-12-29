@@ -48,6 +48,7 @@ mod responsive;
 mod responsive_lock;
 mod serve;
 mod sole_cpu;
+mod spin_holder_cpu;
 mod spin_holders;
 mod spin_report;
 mod spin_verdict;
