@@ -41,6 +41,7 @@ struct Engine {
     /// The session each poll named, in order.
     polled: Vec<u64>,
     closed: Vec<u64>,
+    models_closed: Vec<u64>,
 }
 
 impl Engine {
@@ -56,6 +57,7 @@ impl Engine {
             priorities: vec![],
             polled: vec![],
             closed: vec![],
+            models_closed: vec![],
         }
     }
 }
@@ -111,6 +113,11 @@ impl Wire for Engine {
                 let state = if left.is_empty() { EndState::Stop } else { EndState::Running };
                 let t = TokensReply { request: 7, wave: 1, state, n_tokens: n as u32, position: 0 };
                 write(reply, ok, &t, &[&ids]).unwrap()
+            }
+            Op::CloseModel => {
+                let h = Handle::get(&mut r).unwrap();
+                self.models_closed.push(h.id);
+                write(reply, ok, &Handle { id: h.id }, &[]).unwrap()
             }
             Op::CloseSession => {
                 let h = Handle::get(&mut r).unwrap();
@@ -242,12 +249,17 @@ fn an_answer_past_its_time_ends_and_its_session_is_closed() {
 #[test]
 fn the_model_opens_once_and_the_status_of_the_engine_is_read() {
     let mut t = tide(Engine::new(4));
-    assert_eq!(t.open(), Ok(3));
-    assert_eq!(t.open(), Ok(3), "opened once, then kept");
+    assert_eq!(t.open().map(|m| (m.handle, m.streamed)), Ok((3, false)));
+    assert_eq!(t.open().map(|m| m.handle), Ok(3), "opened once, then kept");
     let s = t.status().unwrap();
     assert_eq!((s.models_open, s.sessions_alive, s.resident_bytes, s.kv_bytes), (1, 0, 7 << 20, 3 << 20));
+    t.close_model();
+    assert_eq!(t.wire.models_closed, vec![3]);
+    t.close_model();
+    assert_eq!(t.wire.models_closed, vec![3], "closed once");
+    assert_eq!(t.open().map(|m| m.handle), Ok(3), "opened again on the next ask");
     let mut e = Engine::new(4);
     e.model_gone = true;
     let mut t = tide(e);
-    assert_eq!(t.open(), Err("the coder model is not on this machine"));
+    assert_eq!(t.open().map(|m| m.handle), Err("the coder model is not on this machine"));
 }

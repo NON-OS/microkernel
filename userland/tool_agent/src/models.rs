@@ -41,3 +41,53 @@ pub fn order(chosen: Option<&'static str>) -> Vec<&'static str> {
         None => TIERS.to_vec(),
     }
 }
+
+/// What opening a tier gave: whether engine.tide streams it from the drive.
+pub trait Opener {
+    /// Opens `tier`: Ok(true) when it is streamed, Ok(false) when held.
+    fn open(&mut self, tier: &'static str) -> Result<bool, &'static str>;
+    /// Closes `tier`, opened before.
+    fn close(&mut self, tier: &'static str);
+}
+
+/// The coder to use, of the tiers in `order`: the largest that engine.tide
+/// holds in memory, since a streamed model reads the whole of itself from the
+/// drive for every token; the largest streamed one only when none is held,
+/// or when it is the one tier asked for. Each tier tried is said on `say`,
+/// and each opened and not used is closed.
+pub fn choose(
+    order: &[&'static str],
+    opener: &mut dyn Opener,
+    say: &mut dyn FnMut(String),
+) -> Option<(&'static str, bool)> {
+    let mut streamed: Option<&'static str> = None;
+    for &tier in order {
+        match opener.open(tier) {
+            Err(why) => say(format!("{tier}: {why}")),
+            Ok(false) => {
+                if let Some(s) = streamed.take() {
+                    opener.close(s);
+                }
+                say(format!("{tier}: held in memory"));
+                return Some((tier, false));
+            }
+            Ok(true) if order.len() == 1 => {
+                say(format!("{tier}: streamed from the drive, as asked"));
+                return Some((tier, true));
+            }
+            Ok(true) => {
+                if streamed.is_none() {
+                    say(format!("{tier}: streamed from the drive, every token reads the whole model; a held model is looked for"));
+                    streamed = Some(tier);
+                } else {
+                    say(format!("{tier}: streamed from the drive as well"));
+                    opener.close(tier);
+                }
+            }
+        }
+    }
+    streamed.map(|s| {
+        say(format!("{s}: no smaller model is held, so the streamed one is used"));
+        (s, true)
+    })
+}

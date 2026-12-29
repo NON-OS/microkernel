@@ -57,6 +57,32 @@ const BOX_WORDS: &[u8] = b"--box\0strict\0python3\0-";
 const CITY_DIR: &str = "/home/.city";
 const AGENT_DIR: &str = "/home/agent";
 
+type Coder = Tide<Ipc, OnEngine, Mono>;
+
+/// A client of engine.tide for each coder tier tried, each with the digest
+/// of its own model.
+struct Tides(Vec<(&'static str, Coder)>);
+impl Tides {
+    fn take(&mut self, tier: &str) -> Option<Coder> {
+        let at = self.0.iter().position(|t| t.0 == tier)?;
+        Some(self.0.swap_remove(at).1)
+    }
+}
+impl models::Opener for Tides {
+    fn open(&mut self, tier: &'static str) -> Result<bool, &'static str> {
+        let digest = models::digest(tier).ok_or("the tier is not in the signed model set")?;
+        let mut tide = Tide::new(Ipc, OnEngine, Mono(Instant::now()), digest, ANSWER_MS);
+        let info = tide.open()?;
+        self.0.push((tier, tide));
+        Ok(info.streamed)
+    }
+    fn close(&mut self, tier: &'static str) {
+        if let Some(mut t) = self.take(tier) {
+            t.close_model();
+        }
+    }
+}
+
 struct Ipc;
 impl Wire for Ipc {
     fn call(&mut self, request: &[u8], reply: &mut [u8], timeout_ms: u32) -> Result<usize, &'static str> {
@@ -207,36 +233,29 @@ pub fn run(args: &[String]) -> i32 {
     // folder, which the box can read.
     let word: String = seed[16..24].iter().map(|b| format!("{b:02x}")).collect();
     let mut out = Printer::new(std::io::stdout());
-    let mut coder = None;
-    for tier in models::order(model) {
-        let Some(digest) = models::digest(tier) else { continue };
-        let mut tide = Tide::new(Ipc, OnEngine, Mono(Instant::now()), digest, ANSWER_MS);
-        match tide.open() {
-            Ok(_) => {
-                out.line("engine", &format!("{tier} opened in engine.tide"));
-                if let Ok(s) = tide.status() {
-                    let mib = |b: u64| b / (1024 * 1024);
-                    out.line(
-                        "engine",
-                        &format!(
-                            "{} models open, {} sessions, {} MiB of models held, {} MiB of caches",
-                            s.models_open,
-                            s.sessions_alive,
-                            mib(s.resident_bytes),
-                            mib(s.kv_bytes)
-                        ),
-                    );
-                }
-                coder = Some(tide);
-                break;
-            }
-            Err(why) => out.line("engine", &format!("{tier}: {why}")),
-        }
-    }
-    let Some(mut coder) = coder else {
+    let mut tides = Tides(Vec::new());
+    let chosen = models::choose(&models::order(model), &mut tides, &mut |l| out.line("engine", &l));
+    let Some((tier, _)) = chosen else {
         out.line("run", "not started: engine.tide opened no coder model");
         return 4;
     };
+    let Some(mut coder) = tides.take(tier) else {
+        out.line("run", "not started: engine.tide opened no coder model");
+        return 4;
+    };
+    if let Ok(s) = coder.status() {
+        let mib = |b: u64| b / (1024 * 1024);
+        out.line(
+            "engine",
+            &format!(
+                "{tier} is the coder; engine.tide holds {} models, {} sessions, {} MiB of models, {} MiB of caches",
+                s.models_open,
+                s.sessions_alive,
+                mib(s.resident_bytes),
+                mib(s.kv_bytes)
+            ),
+        );
+    }
     let dir = PathBuf::from(format!("{AGENT_DIR}/{name}"));
     if std::fs::create_dir_all(&dir).is_err() {
         out.line("run", &format!("not started: {} could not be made", dir.display()));
@@ -249,6 +268,7 @@ pub fn run(args: &[String]) -> i32 {
     let mut clock = Mono(Instant::now());
     let ports = Ports { folder: &mut folder, boxes: &mut boxes, logs: &mut city, clock: &mut clock };
     let done = drive::goal(&goal, &mut coder, &mut Typed, ports, &mut out);
+    coder.close_model();
     for id in &city.ids {
         out.line("run", &format!("the City reads this run from {}", City::path(id)));
     }

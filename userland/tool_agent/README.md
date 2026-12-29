@@ -1,14 +1,17 @@
 # tool_agent: `agent` in the Terminal
 
 `agent "<goal>"` plans, writes and tests Python for a goal, on the machine,
-with no network. `agent` alone says how ([words.rs](src/words.rs#L22 "USAGE")).
+with no network. `agent` alone says how ([words.rs](src/words.rs#L23 "USAGE")).
 
-1. engine.tide opens the largest coder model it can, from coder-32b down to
-   coder-1.5b, or the one `--model` names ([nonos.rs](src/nonos.rs#L211 "models::order")).
+1. The coder is the largest model engine.tide holds in memory, tried from
+   coder-32b down to coder-1.5b; one it would stream from the drive reads
+   the whole model for every token, so it is used only when none is held, or
+   when `--model` names it ([models.rs](src/models.rs#L58 "choose")). Each tier tried is
+   printed with what came of it, and each opened and not used is closed.
 2. The planner splits the goal into one or two tasks, each a file and the
    sealed test that proves it, and the tests are shown whole
-   ([drive.rs](src/drive.rs#L115 "plan_of")).
-3. Nothing is written until the person types yes ([drive.rs](src/drive.rs#L162 "is_yes")).
+   ([drive.rs](src/drive.rs#L103 "plan_of")).
+3. Nothing is written until the person types yes ([drive.rs](src/drive.rs#L97 "is_yes")).
 4. The coder writes each file; with two tasks, both answers come from
    sessions open at the same time, in the same waves of engine.tide
    (agent_run `Tide::ask_together`). The tester runs the sealed test in the
@@ -16,22 +19,22 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L22 "USAGE")).
    back to the coder with what the test said, up to four tries.
 5. Each step is printed as it happens: who works, the words of the model as
    they come, each diff, each test run with its output, each retry and its
-   reason, and the file shipped ([print.rs](src/print.rs#L29 "Printer")).
+   reason, and the file shipped ([print.rs](src/print.rs#L28 "Printer")).
 
-The files go in `/home/agent/<run>/`. The event log of each task is kept whole
+The model is closed when the run ends. The files go in `/home/agent/<run>/`. The event log of each task is kept whole
 in `/home/.city/<id>.nevl` after each step, where the City lists its recordings.
 
 ## The box
 
 Each try starts `linux --box strict python3 -` through MkToolRun of
 `tool.linux.box` and hands it one script on its input
-([script.rs](src/script.rs#L51 "driver")). The script lays the file and the
+([script.rs](src/script.rs#L57 "driver")). The script lays the file and the
 sealed test in `/tmp/agent`, runs the test with unittest in a child process,
 prints what the child printed with `| ` before each line, and ends with one
 verdict line that starts with a word drawn for the try. The digest in that
 line is the one of the sealed test as it stood after the run; a run whose
 digest is not the approved one is refused. The box is held to two minutes and
-256 KiB of output ([boxed.rs](src/boxed.rs#L44 "LIMITS")); only one box runs at a time.
+256 KiB of output ([boxed.rs](src/boxed.rs#L43 "LIMITS")); only one box runs at a time.
 
 ## Rights
 
@@ -40,24 +43,25 @@ digest is not the approved one is refused. The box is held to two minutes and
 | CoreExec, Memory | the program |
 | IPC | MkIpcCall to engine.tide; MkToolRun, MkProcInput, MkProcOutput, MkWait and MkKill on the box |
 | FileSystem | the files of the run and the logs, through vfs_pool |
-| ProcessSpawn, development image only | MkToolRun of `tool.linux.box` ([linux_box.rs](../../src/userspace/tool_capsules/linux_box.rs#L30 "caller_needs")) |
+| ProcessSpawn, development image only | MkToolRun of `tool.linux.box` ([linux_box.rs](../../src/userspace/tool_capsules/linux_box.rs#L32 "caller_needs")) |
 
 No Network, Crypto or DriveModels: engine.tide reads the models drive, not the
 agent, and the words of the verdicts and the ids of the logs are digests of
-the run ([nonos.rs](src/nonos.rs#L17 "ProcessSpawn")). The capsule is a development program
+the run ([nonos.rs](src/nonos.rs#L25 "ProcessSpawn")). The capsule is a development program
 (`CAPSULE_DEV_ONLY`, [Capsule.mk](Capsule.mk)): `make full` carries it, and the
 kernel registers it under `nonos-dev-attest` alone
-([dev_tools.rs](../../src/userspace/tool_capsules/dev_tools.rs#L24 "tool.agent")). Its certificate,
+([dev_tools.rs](../../src/userspace/tool_capsules/dev_tools.rs#L26 "tool.agent")). Its certificate,
 manifest and trailer come from the next development seal.
 
 ## Failures, in words
 
 No coder model opens: each tier is named with why. engine.tide is busy, has no
 memory, stops half way, or runs past its time: the line of agent_run says so.
-A box that does not start says why ([boxed.rs](src/boxed.rs#L60 "not_started")); one killed at its
+A box that does not start says why ([boxed.rs](src/boxed.rs#L58 "not_started")); one killed at its
 time limit or that ends with no verdict costs the try. Ctrl+C ends the
 program: the box ends with it, since a box is a run of its caller, and
-engine.tide closes its session before its next wave.
+engine.tide closes its session before its next wave and its model at the next
+open of a model.
 
 ## Run it
 

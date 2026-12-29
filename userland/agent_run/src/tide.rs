@@ -110,18 +110,39 @@ pub struct Tide<W, T, C> {
     /// The most one ask may take, from submit to its last token.
     pub budget_ms: u64,
     handle: Option<u32>,
+    info: Option<ModelInfo>,
 }
 
 impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
     pub fn new(wire: W, tokens: T, clock: C, model: [u8; 32], budget_ms: u64) -> Self {
-        Tide { wire, tokens, clock, model, budget_ms, handle: None }
+        Tide { wire, tokens, clock, model, budget_ms, handle: None, info: None }
     }
 
-    /// Opens the coder model, if it is not open yet: its handle, or why
-    /// engine.tide did not open it.
-    pub fn open(&mut self) -> Result<u32, &'static str> {
+    /// Opens the coder model, if it is not open yet: what engine.tide says of
+    /// it (its handle, and whether it is streamed from the drive), or why it
+    /// did not open it.
+    pub fn open(&mut self) -> Result<ModelInfo, &'static str> {
         let mut buf = alloc::vec![0u8; REPLY_BYTES];
-        self.model(&mut buf)
+        self.model(&mut buf)?;
+        self.info.ok_or("engine.tide sent a reply this agent cannot read")
+    }
+
+    /// Closes the coder model this client opened; the next ask opens it
+    /// again. A failure changes nothing here: engine.tide closes the models
+    /// of a client that has exited.
+    pub fn close_model(&mut self) {
+        let Some(h) = self.handle.take() else { return };
+        self.info = None;
+        let mut buf = alloc::vec![0u8; REPLY_BYTES];
+        let _ = call(
+            &mut self.wire,
+            Op::CloseModel,
+            &Handle { id: u64::from(h) },
+            &[],
+            CALL_MS,
+            &mut buf,
+            |_: crate::tide_wire::Nothing, _| Ok(()),
+        );
     }
 
     /// What engine.tide holds now: its sessions, and the bytes of its
@@ -146,13 +167,15 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             adapter_sha256: [0; 32],
             flags: 0,
         };
-        let mut handle = 0;
+        let mut info = None;
         call(&mut self.wire, Op::OpenModel, &open, &[], CALL_MS, buf, |m: ModelInfo, _| {
-            handle = m.handle;
+            info = Some(m);
             Ok(())
         })?;
-        self.handle = Some(handle);
-        Ok(handle)
+        let info = info.ok_or("engine.tide sent a reply this agent cannot read")?;
+        self.handle = Some(info.handle);
+        self.info = Some(info);
+        Ok(info.handle)
     }
 
     fn session(&mut self, model: u32, buf: &mut [u8]) -> Result<u64, &'static str> {
