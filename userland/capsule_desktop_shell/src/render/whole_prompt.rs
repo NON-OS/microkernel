@@ -15,22 +15,29 @@ use nonos_toolkit::widgets::{Dialog, Rect, Tone};
 pub const WHOLE: u32 = u32::MAX;
 
 /// `d` with its whole body where `at` has room for it, and with `note` in
-/// the Warn tone when `at` still cuts the body.
+/// the Warn tone when `at` still leaves a word of it out (`holds`).
 pub fn whole<'a>(d: Dialog<'a>, note: &'a str, at: Rect) -> Dialog<'a> {
     let d = d.body_lines(WHOLE);
-    if d.cut(at) {
+    if holds(&d, at) {
         d.note(note, Tone::Warn)
     } else {
         d
     }
 }
 
+/// Whether `d` drawn at `at` leaves a word out, of its title, which may name
+/// what it acts on, or of its body: its acting button then answers nothing.
+pub fn holds(d: &Dialog, at: Rect) -> bool {
+    !d.whole(at)
+}
+
 /// `d` as it is drawn and lit: its acting button, the first, disabled while
-/// `at` cuts its body, since that button then answers nothing. Clicks are
+/// `at` leaves a word of it out (`holds`), since that button then answers
+/// nothing. Clicks are
 /// still tested on `d` itself, so a press there is held, not read as a
 /// press off every button.
 pub fn held<'a>(d: Dialog<'a>, at: Rect) -> Dialog<'a> {
-    if d.cut(at) {
+    if holds(&d, at) {
         d.disable(0)
     } else {
         d

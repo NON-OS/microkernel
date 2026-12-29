@@ -11,6 +11,9 @@ use super::prompt_buttons::DELETE;
 use super::prompts::Words;
 use crate::state::Context;
 
+/// Said where the name of what is removed is left out.
+const CUT: &str = "! name hidden - do not delete";
+
 const FILE_NOTE: &str =
     "The file is removed from your desktop. There is no Trash to get it back from.";
 const FOLDER_NOTE: &str =
@@ -22,6 +25,6 @@ pub(super) fn words(ctx: &Context) -> Option<Words> {
         title: format!("Delete \"{}\"?", target.name),
         body: (if target.is_dir { FOLDER_NOTE } else { FILE_NOTE }).into(),
         buttons: DELETE,
-        warn_cut: None,
+        warn_cut: Some(CUT),
     })
 }

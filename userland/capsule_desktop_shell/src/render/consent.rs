@@ -16,6 +16,9 @@ use crate::state::Context;
 
 const TITLE: &str = "Launch third-party app?";
 
+/// Said where the app's name or what it is told is left out.
+const CUT: &str = "! name hidden - do not approve";
+
 const NOTE: &str = "Its signature is checked as it loads; it gets only its manifest's permissions.";
 
 /// For a prompt a Terminal's request raised, so it is not taken for the
@@ -29,6 +32,6 @@ pub(super) fn words(ctx: &Context) -> Option<Words> {
         title: TITLE.into(),
         body: format!("{name}: {note}"),
         buttons: APPROVE,
-        warn_cut: None,
+        warn_cut: Some(CUT),
     })
 }

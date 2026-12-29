@@ -39,11 +39,11 @@ impl Dialog<'_> {
 
     /// The lines the title wraps to in `w`, each whole: a title is said in
     /// full, on one line wherever it fits, as at the usual text size, and on
-    /// more when a large text size makes it wider than the panel. Only a
-    /// word wider than the panel is cut, with `…`.
+    /// more when a large text size makes it wider than the panel. A word
+    /// wider than the panel, a long name, is broken across lines, not cut.
     pub(super) fn title_lines(&self, w: u32) -> Vec<String> {
         let (t, px) = (self.title, Self::title_px());
-        let lines: Vec<String> = text::wrap(t, w, px)
+        let lines: Vec<String> = text::wrap_hard(t, w, px)
             .into_iter()
             .map(|(s, e)| text::truncate(t[s..e].trim_end(), w, px))
             .collect();
@@ -71,12 +71,12 @@ impl Dialog<'_> {
         scale().px(u32::from(SPACE.sm))
     }
 
-    /// The lines the body wraps to in `w`, at most `most`, each cut with `…`
-    /// to fit. The last takes the rest of the body, so it is cut when more
+    /// The lines the body wraps to in `w`, at most `most`, a word wider than
+    /// `w` broken across lines. The last takes the rest of the body, so it is cut when more
     /// would follow.
     pub(super) fn lines(&self, w: u32, most: usize) -> Vec<String> {
         let (t, px) = (self.body, Self::px());
-        let spans = text::wrap(t, w, px).into_iter().take(most).enumerate();
+        let spans = text::wrap_hard(t, w, px).into_iter().take(most).enumerate();
         let end = |i: usize, e: usize| if i + 1 == most { t.len() } else { e };
         spans.map(|(i, (s, e))| text::truncate(t[s..end(i, e)].trim_end(), w, px)).collect()
     }

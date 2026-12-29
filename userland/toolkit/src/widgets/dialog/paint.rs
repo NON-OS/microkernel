@@ -85,7 +85,7 @@ impl Dialog<'_> {
     /// app can then say so in the `note`, which never uncuts the body.
     pub fn cut(&self, at: Rect) -> bool {
         let (p, px) = (self.parts(at), Self::px());
-        let spans = text::wrap(self.body, p.text.w, px);
+        let spans = text::wrap_hard(self.body, p.text.w, px);
         let wide = |&(s, e): &(usize, usize)| text::width(&self.body[s..e], px) > p.text.w;
         spans.len() > p.lines.len() || spans.iter().any(wide)
     }
