@@ -44,7 +44,7 @@ mod table;
 pub use closure::{decode as decode_closure, encode as encode_closure, MAX_BYTES as CLOSURE_MAX};
 pub use list::list;
 pub use paths::{pack_path, trailer_of};
-pub use put::{put, put_part, put_parts_record, remove};
+pub use put::{drop_parts, put, put_part, put_parts_record, remove};
 pub use running::{run_closure, running};
 pub use serve::{paged, read, read_pages, stat};
 pub use shelf::Held;

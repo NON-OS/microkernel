@@ -64,6 +64,15 @@ fn held(w: Wrote) -> Held {
     }
 }
 
+/// A package laid down in several packs taken out: the record that names
+/// its parts first, so not one part is served from the first step on, then
+/// each part. A crash or a held part part way leaves no record, and a part
+/// with no record loads nothing (parted.rs).
+pub fn take_all(s: &mut impl Shelf, record: &[u8], parts: &[Vec<u8>]) -> Result<(), Held> {
+    take(s, record)?;
+    parts.iter().try_for_each(|p| take(s, p))
+}
+
 /// The pack at `at` out, then its trailer and any `.new` a crash left.
 pub fn take(s: &mut impl Shelf, at: &[u8]) -> Result<(), Held> {
     gone(s, at)?;

@@ -17,9 +17,12 @@
 //! A package laid down in several packs (store/pack/paths.rs, parted.rs):
 //! each part's name reads back as its package and number, the closure of a
 //! run names a part by its package, and the record is a name of its own
-//! that no pack's is.
+//! that no pack's is. Taken out, the record goes first, so a crash or a
+//! held part at any step never leaves a record over fewer parts than it
+//! names.
 
 use super::super::paths::{pack_path, part_of, part_path, parts_path};
+use super::super::swap::take_all;
 use super::*;
 
 const ALL: [Family; 3] = [Family::Alpine, Family::Debian, Family::Pacman];
@@ -60,4 +63,67 @@ fn the_record_of_parts_is_no_pack() {
         assert_eq!(part_of(f, &at), None);
         assert!(at.starts_with(b"/linux-packs/"));
     }
+}
+
+/// A package in three parts as the store holds it, each with its trailer,
+/// and a pack of another package beside it.
+fn parted() -> (Model, Vec<u8>, Vec<Vec<u8>>) {
+    let f = ALL[1];
+    let (record, parts) = (parts_path(f, b"core"), (1..=3).map(|n| part_path(f, "core", n)));
+    let parts: Vec<Vec<u8>> = parts.collect();
+    let mut m = Model::default();
+    for at in parts.iter().chain([&record, &pack_path(f, "libc6")]) {
+        m.files.insert(at.clone(), at.clone());
+        m.files.insert(trailer_of(at), minted(at));
+    }
+    (m, record, parts)
+}
+
+#[test]
+fn taking_parts_out_takes_the_record_first_and_every_part_after() {
+    let (mut m, record, parts) = parted();
+    assert_eq!(take_all(&mut m, &record, &parts), Ok(()));
+    let left: Vec<_> = m.files.keys().cloned().collect();
+    let libc = pack_path(ALL[1], "libc6");
+    assert_eq!(left, [libc.clone(), trailer_of(&libc)], "the other package stays, all else goes");
+}
+
+#[test]
+fn a_crash_at_any_step_leaves_no_record_over_fewer_parts() {
+    let (whole, record, parts) = parted();
+    for steps in 0..16 {
+        let mut m = Model { steps: Some(steps), ..whole.clone() };
+        let done = take_all(&mut m, &record, &parts).is_ok();
+        let all_there = parts.iter().all(|p| m.files.contains_key(p));
+        assert!(!m.files.contains_key(&record) || all_there, "step {steps}: a record over a gap");
+        assert_eq!(done, parts.iter().all(|p| !m.files.contains_key(p)), "step {steps}");
+    }
+}
+
+#[test]
+fn a_held_part_stops_the_taking_with_the_record_already_gone() {
+    let (whole, record, parts) = parted();
+    let mut m = Model { held: Some(parts[1].clone()), ..whole };
+    assert_eq!(take_all(&mut m, &record, &parts), Err(Held::InUse));
+    assert!(!m.files.contains_key(&record), "no part is served once any is out");
+    assert!(m.files.contains_key(&parts[1]), "the held part is left to its run");
+}
+
+/// The install's own steps (install/place/land.rs), read as written: a
+/// package that fits one pack drops the parts of what it was before the
+/// pack goes in, and one in parts takes all of what it was out first.
+#[test]
+fn an_install_never_serves_one_pack_beside_old_parts() {
+    const LAND: &str =
+        include_str!("../../../../../../capsule_linux/src/linux/install/place/land.rs");
+    let body = |name: &str| {
+        let at = LAND.find(&format!("fn {name}(")).expect(name);
+        &LAND[at..at + LAND[at..].find("\n}\n").expect("end")]
+    };
+    let one = body("land");
+    let (dropped, put) = (one.find("drop_parts(chosen(), name)"), one.find("put(chosen(), name,"));
+    assert!(dropped.is_some() && put.is_some() && dropped < put, "{one}");
+    let several = body("land_parts");
+    let (removed, first) = (several.find("remove(chosen(), name)"), several.find("put_part("));
+    assert!(removed.is_some() && first.is_some() && removed < first, "{several}");
 }

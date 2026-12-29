@@ -33,7 +33,7 @@ use super::super::Why;
 use super::admit::{admitted, Unadmitted};
 use super::land_said::{landed, landed_parts, names, refused, say};
 use crate::linux::file::family::chosen;
-use crate::linux::file::pack::{put, put_part, put_parts_record, remove, Held};
+use crate::linux::file::pack::{drop_parts, put, put_part, put_parts_record, remove, Held};
 
 /// A run loads a pack under the trailer minted for a process holding no
 /// capabilities (file/store/pack/load.rs).
@@ -55,6 +55,9 @@ pub(super) fn land(name: &str, sources: Vec<Source>) -> Result<(), Why> {
     let bytes = build(parts.remove(0)).map_err(|why| refused(name, why))?;
     let (head, trailer) = vouched(name, &bytes)?;
     let before = names();
+    // What was laid down in parts before goes, so the one pack is never
+    // served beside them.
+    drop_parts(chosen(), name).map_err(|why| unheld(name, why, 0))?;
     match put(chosen(), name, &bytes, head, &trailer) {
         Ok(()) => {
             landed(name, files, bytes.len(), before);
