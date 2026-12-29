@@ -24,6 +24,7 @@ mod agents_more;
 mod agora_apart;
 mod agora_shots;
 mod agora_sizes;
+mod approval;
 mod city;
 mod contrast;
 mod contrast_dots;

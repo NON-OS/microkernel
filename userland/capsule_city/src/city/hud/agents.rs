@@ -81,7 +81,8 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, picked: usize) {
         y + pad() * 2 + px(44) + margin() + super::slider::height(fb.width) + px(keys + 8),
     );
     let rows = ((room / px(ROW)) as usize).clamp(1, SHOWN);
-    super::approvals::paint(fb, city, x, y - px(70));
+    let hall = super::approvals::height(city, width());
+    super::approvals::paint(fb, city, x, (y - px(10)).saturating_sub(hall));
     paint_at(fb, city, picked, (x, y), rows);
 }
 

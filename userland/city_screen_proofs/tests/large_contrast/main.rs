@@ -325,3 +325,47 @@ fn the_high_contrast_city_at_the_largest_size_matches_its_goldens() {
     store::replace(theme_of(0, false));
     set_steps(1);
 }
+
+/// A sealed suite awaits, its name longer than the panel is wide: at every
+/// size and at the usual and the largest Text size it is drawn whole, every
+/// word of it, and Y may approve it; squeezed below any window the City
+/// opens at, the name is not whole and Y approves nothing.
+#[test]
+fn a_suite_awaiting_approval_is_named_whole_before_it_can_be_approved() {
+    use city::hud::approvals::{named, takes};
+    let _one = one();
+    let mut city = lived();
+    let suite = "rebuild the harbour ledger and run its tests on the hill machine before noon";
+    city.hall.pending.insert([0x51; 32], suite.into());
+    let command: View = ("Command with a suite awaiting", |h| h.mode = Mode::Command, None);
+    /* Where the panels take more than a screen, the hall may stand on a later
+     * page of the HUD: the suite is named there, once that page is shown. */
+    let pages: [View; 3] = [
+        command,
+        ("Command, second page", |h| (h.mode, h.page) = (Mode::Command, 1), None),
+        ("Command, third page", |h| (h.mode, h.page) = (Mode::Command, 2), None),
+    ];
+    let largest = step_count() - 1;
+    for (size, area, screen) in sizes() {
+        learn_display(screen.0, screen.1);
+        for steps in [1, largest] {
+            set_steps(steps);
+            let at = format!("{size}, Text step {steps}");
+            let mut seen = false;
+            for page in &pages {
+                let (_, cut) = paint(&city, area, page);
+                assert!(cut.is_empty(), "{at}, {}: cut {cut:?}", page.0);
+                seen |= named();
+            }
+            assert!(seen, "{at}: on no page is the suite named whole");
+            paint(&city, area, &pages[0]);
+            assert_eq!(takes(true), named(), "{at}: a yes taken unseen");
+        }
+    }
+    learn_display(1024, 768);
+    set_steps(largest);
+    paint(&city, (320, 120), &command);
+    assert!(!named(), "a suite squeezed out of sight counts as named");
+    assert!(!takes(true) && takes(false), "Y approves, or N cannot refuse, a suite not seen");
+    set_steps(1);
+}

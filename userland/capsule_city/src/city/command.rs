@@ -37,7 +37,11 @@ pub fn toggle(app: &mut CityApp) {
 
 /// Approves (`yes`) or refuses the oldest sealed suite awaiting the user,
 /// naming the digest the approval covers.
+/// A yes is taken only for a suite whose name was last drawn whole.
 pub fn decide(app: &mut CityApp, yes: bool) {
+    if !super::hud::approvals::takes(yes) {
+        return;
+    }
     let Some((digest, suite)) =
         app.tape.head().hall.pending.iter().next().map(|(d, s)| (*d, s.clone()))
     else {

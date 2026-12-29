@@ -37,6 +37,7 @@ pub fn paint(
     agora: Option<&AgoraView>,
     now: u64,
 ) {
+    super::approvals::unseen();
     let work = hud.mode == Mode::Work;
     if work {
         unscoped();
