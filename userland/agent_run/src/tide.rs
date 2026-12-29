@@ -115,6 +115,7 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
         prompt: &str,
         max_new: u32,
         buf: &mut [u8],
+        piece: &mut dyn FnMut(&str),
     ) -> Result<Vec<u32>, &'static str> {
         let (input, stop) = self.tokens.prompt(prompt);
         let submit = Submit {
@@ -137,6 +138,9 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
         )?;
         let start = self.clock.now_ms();
         let mut out = Vec::new();
+        // The bytes of the answer already handed to `piece`: only whole
+        // characters go, so a character split between polls waits.
+        let mut shown = 0;
         loop {
             if self.clock.now_ms().saturating_sub(start) > self.budget_ms {
                 return Err("engine.tide did not finish the answer in the time given");
@@ -162,6 +166,17 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             )?;
             if out.len() > max_new as usize + POLL_TOKENS as usize {
                 return Err("engine.tide sent more tokens than were asked for");
+            }
+            let bytes = self.tokens.text(&out);
+            let whole = match core::str::from_utf8(&bytes) {
+                Ok(_) => bytes.len(),
+                Err(e) => e.valid_up_to(),
+            };
+            if whole > shown {
+                if let Ok(text) = core::str::from_utf8(&bytes[shown..whole]) {
+                    piece(text);
+                }
+                shown = whole;
             }
             match state {
                 EndState::Running => continue,
@@ -199,10 +214,15 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
 
 impl<W: Wire, T: Tokenizer, C: Clock> Engine for Tide<W, T, C> {
     fn ask(&mut self, prompt: &str, max_new: u32) -> Answer {
+        self.ask_shown(prompt, max_new, &mut |_| {})
+    }
+
+    /// The answer, each whole piece handed to `piece` as its tokens come.
+    fn ask_shown(&mut self, prompt: &str, max_new: u32, piece: &mut dyn FnMut(&str)) -> Answer {
         let mut buf = alloc::vec![0u8; REPLY_BYTES];
         let model = self.model(&mut buf)?;
         let session = self.session(model, &mut buf)?;
-        let got = self.answer(session, prompt, max_new, &mut buf);
+        let got = self.answer(session, prompt, max_new, &mut buf, piece);
         self.close(session, &mut buf);
         let ids = got?;
         String::from_utf8(self.tokens.text(&ids))

@@ -26,6 +26,16 @@ pub type Answer = Result<String, &'static str>;
 pub trait Engine {
     /// The model's answer to `prompt`, at most `max_new` tokens.
     fn ask(&mut self, prompt: &str, max_new: u32) -> Answer;
+
+    /// `ask`, with each piece of the answer handed to `piece` as the model
+    /// writes it. An engine that cannot stream hands the whole answer once.
+    fn ask_shown(&mut self, prompt: &str, max_new: u32, piece: &mut dyn FnMut(&str)) -> Answer {
+        let answer = self.ask(prompt, max_new);
+        if let Ok(text) = &answer {
+            piece(text);
+        }
+        answer
+    }
 }
 
 /// The one folder of the run. `write` takes a path relative to it.

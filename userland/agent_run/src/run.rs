@@ -25,9 +25,11 @@ use alloc::vec::Vec;
 use nonos_eventlog::{LogHeader, Outcome};
 
 use crate::log::Log;
-use crate::ports::{Engine, Folder, TestBox};
+use crate::ports::{Answer, Engine, Folder, TestBox};
+use crate::review::Said;
 use crate::sealed::Sealed;
-use crate::{prompt, reply};
+use crate::show::{Role, Show, Unseen};
+use crate::{diff, prompt, reply, review};
 
 /// How a run ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +49,8 @@ pub enum Step {
 }
 
 const MAX_NEW: u32 = 1024;
+/// The reviewer answers in a line.
+const REVIEW_NEW: u32 = 128;
 
 pub struct Run {
     pub goal: String,
@@ -57,6 +61,11 @@ pub struct Run {
     approved: bool,
     last: Option<String>,
     ended: Option<Ended>,
+    /// A version the sealed test passed goes to the reviewer before it ships.
+    review: bool,
+    /// The text last written to the target, for the diff of the next.
+    written: String,
+    tries: u8,
 }
 
 impl Run {
@@ -81,7 +90,16 @@ impl Run {
             approved: false,
             last: None,
             ended: None,
+            review: false,
+            written: String::new(),
+            tries: 0,
         }
+    }
+
+    /// The run, with a reviewer reading each version the sealed test passed.
+    pub fn with_review(mut self) -> Run {
+        self.review = true;
+        self
     }
 
     /// The person's answer on the sealed test.
@@ -115,51 +133,113 @@ impl Run {
         tbox: &mut dyn TestBox,
         t: u64,
     ) -> Step {
+        self.step_shown(engine, folder, tbox, &mut Unseen, t)
+    }
+
+    /// One try, said on `show` as it happens.
+    pub fn step_shown(
+        &mut self,
+        engine: &mut dyn Engine,
+        folder: &mut dyn Folder,
+        tbox: &mut dyn TestBox,
+        show: &mut dyn Show,
+        t: u64,
+    ) -> Step {
+        let Some(ask) = self.coder_ask(show) else { return self.now() };
+        let answer = engine.ask_shown(&ask, MAX_NEW, &mut |p| show.words(Role::Coder, p));
+        self.answered(answer, engine, folder, tbox, show, t)
+    }
+
+    /// What the coder is asked for the next try, said on `show`; None once
+    /// the run waits for the person or has ended. Several runs share one
+    /// engine by asking this, then handing the answer to `answered`.
+    pub fn coder_ask(&mut self, show: &mut dyn Show) -> Option<String> {
+        if self.ended.is_some() || !self.approved {
+            return None;
+        }
+        self.tries += 1;
+        show.line(Role::Coder, &format!("writes {} (try {})", self.target, self.tries));
+        Some(prompt::ask(&self.goal, &self.target, &self.sealed, self.last.as_deref()))
+    }
+
+    /// The rest of a try once the coder answered: the file written, the
+    /// sealed test run in the box, the reviewer asked when the test passed.
+    pub fn answered(
+        &mut self,
+        answer: Answer,
+        engine: &mut dyn Engine,
+        folder: &mut dyn Folder,
+        tbox: &mut dyn TestBox,
+        show: &mut dyn Show,
+        t: u64,
+    ) -> Step {
         if self.ended.is_some() || !self.approved {
             return self.now();
         }
-        let ask = prompt::ask(&self.goal, &self.target, &self.sealed, self.last.as_deref());
-        let answer = match engine.ask(&ask, MAX_NEW) {
+        let answer = match answer {
             Ok(a) => a,
             Err(why) => {
-                return self.end(t, Outcome::Failed, &format!("the model did not answer: {why}"))
+                return self.end_shown(show, t, Outcome::Failed, &format!("the model did not answer: {why}"))
             }
         };
         let Some((path, text)) = reply::file(&answer, &self.target) else {
-            return self.again(t, String::from("the answer held no file in a ``` block"));
+            return self.again_shown(show, t, String::from("the answer held no file in a ``` block"));
         };
         if self.sealed.is(&path) {
-            return self.end(t, Outcome::Refused, "the agent asked to write the sealed test");
+            return self.end_shown(show, t, Outcome::Refused, "the agent asked to write the sealed test");
         }
         if !reply::inside(&path) || crate::sealed::normal(&path) != self.target {
-            return self.end(
-                t,
-                Outcome::Refused,
-                &format!("the agent asked to write {path}, not {}", self.target),
-            );
+            let why = format!("the agent asked to write {path}, not {}", self.target);
+            return self.end_shown(show, t, Outcome::Refused, &why);
         }
         if let Err(why) = folder.write(&self.target, text.as_bytes()) {
-            return self.end(t, Outcome::Failed, &format!("the folder refused the write: {why}"));
+            let why = format!("the folder refused the write: {why}");
+            return self.end_shown(show, t, Outcome::Failed, &why);
         }
         self.log.edit(t, &self.target, text.len() as u64);
+        let change = diff::lines(&self.written, &text);
+        let title = format!("{} written, {} bytes; the change", self.target, text.len());
+        show.block(Role::Coder, &title, &change);
+        self.written = text.clone();
         let files: Vec<(String, Vec<u8>)> =
             alloc::vec![(self.target.clone(), text.clone().into_bytes())];
         // A box that ends early costs this try, not the run: a small model
         // often writes a loop that never returns, and the next try is told.
+        show.line(Role::Tester, &format!("runs {} in the box", self.sealed.path));
         let v = match tbox.run(&files) {
             Ok(v) => v,
             Err(end) => {
                 self.log.box_ended(t, &end);
-                return self.again(t, format!("the sealed test did not finish: {}", end.why));
+                show.line(Role::Tester, &format!("the box ended early: {} (exit {})", end.why, end.exit));
+                return self.again_shown(show, t, format!("the sealed test did not finish: {}", end.why));
             }
         };
         self.log.tested(t, &v, &self.sealed.path);
+        let title = format!(
+            "{}: {} passed, {} failed, {} ms",
+            self.sealed.path, v.passed, v.failed, v.duration_ms
+        );
+        show.block(Role::Tester, &title, &v.said);
         if v.sealed_digest != self.sealed.digest {
-            return self.end(
-                t,
-                Outcome::Refused,
-                "the sealed test the box ran is not the one approved",
-            );
+            let why = "the sealed test the box ran is not the one approved";
+            return self.end_shown(show, t, Outcome::Refused, why);
+        }
+        if v.failed == 0 && v.passed > 0 && self.review {
+            show.line(Role::Reviewer, &format!("reads {}", self.target));
+            let ask = review::ask(&self.goal, &self.target, &text, &self.sealed);
+            let said = engine.ask_shown(&ask, REVIEW_NEW, &mut |p| show.words(Role::Reviewer, p));
+            match said.map(|a| review::said(&a)) {
+                Err(why) => {
+                    let why = format!("the reviewer was not answered: {why}");
+                    return self.end_shown(show, t, Outcome::Failed, &why);
+                }
+                Ok(Said::Reject(why)) => {
+                    show.line(Role::Reviewer, &format!("rejects it: {why}"));
+                    let said = format!("The test passed, but the reviewer rejected it: {why}");
+                    return self.again_shown(show, t, said);
+                }
+                Ok(Said::Approve) => show.line(Role::Reviewer, "approves it"),
+            }
         }
         if v.failed == 0 && v.passed > 0 {
             let digest = nonos_hash::sha256(text.as_bytes());
@@ -167,9 +247,28 @@ impl Run {
             self.log.done(t, true, digest, &self.target);
             let ended = Ended::Shipped { path: self.target.clone(), digest };
             self.ended = Some(ended.clone());
+            show.block(Role::Run, &format!("shipped {}", self.target), &text);
             return Step::Ended(ended);
         }
-        self.again(t, v.said)
+        self.again_shown(show, t, v.said)
+    }
+
+    fn again_shown(&mut self, show: &mut dyn Show, t: u64, said: String) -> Step {
+        let step = self.again(t, said);
+        match &step {
+            Step::Again => show.line(
+                Role::Run,
+                &format!("retry, {} left: {}", self.tries_left, first_line(self.last.as_deref())),
+            ),
+            Step::Ended(Ended::NotShipped(why)) => show.line(Role::Run, &format!("not shipped: {why}")),
+            _ => {}
+        }
+        step
+    }
+
+    fn end_shown(&mut self, show: &mut dyn Show, t: u64, outcome: Outcome, why: &str) -> Step {
+        show.line(Role::Run, &format!("not shipped: {why}"));
+        self.end(t, outcome, why)
     }
 
     fn again(&mut self, t: u64, said: String) -> Step {
@@ -198,6 +297,10 @@ impl Run {
             None => Step::Waiting,
         }
     }
+}
+
+fn first_line(s: Option<&str>) -> &str {
+    s.and_then(|s| s.lines().map(str::trim).rfind(|l| !l.is_empty())).unwrap_or("no reason given")
 }
 
 fn reply_target(target: &str) -> String {
