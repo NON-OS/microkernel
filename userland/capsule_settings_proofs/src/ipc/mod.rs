@@ -21,6 +21,8 @@
 
 #[path = "../../../capsule_settings/src/settings/ipc/error.rs"]
 pub mod error;
+#[path = "../../../capsule_settings/src/settings/ipc/exchange.rs"]
+pub mod exchange;
 #[path = "../../../capsule_settings/src/settings/ipc/hydrate_pass.rs"]
 pub mod hydrate_pass;
 #[path = "../../../capsule_settings/src/settings/ipc/save_report.rs"]
