@@ -44,6 +44,10 @@ impl Model {
             }
         } else if let Some(Cmd::TestServer(address)) = command(&line) {
             self.ask_server(&address);
+        } else if let Some(name) = line.strip_prefix("/file ") {
+            self.send_file(name.trim());
+        } else if line == "/save" {
+            self.save_file();
         } else if let Some(cmd) = command(&line) {
             self.outbox.push(cmd);
         } else {

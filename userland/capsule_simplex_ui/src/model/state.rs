@@ -93,7 +93,7 @@ impl Model {
             confirm: None,
             requests: Vec::new(),
             notice: String::new(),
-            outbox: vec![Cmd::Network, Cmd::Chats, Cmd::ShowAddress],
+            outbox: vec![Cmd::Network, Cmd::FilesFolder, Cmd::Chats, Cmd::ShowAddress],
         }
     }
 }

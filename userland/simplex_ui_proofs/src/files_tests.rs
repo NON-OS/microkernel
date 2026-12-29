@@ -1,0 +1,161 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Files and pictures. The box's name rule is held before any call; `/file`
+//! sends a file of the files folder, `/save` takes the newest offered one
+//! under a name the box takes; what the core says as a file moves replaces
+//! the item; a picture's preview is kept only small and of a known kind,
+//! before anything decodes it; and names from the other side are held as
+//! every string from outside is.
+
+use crate::fixture::event;
+use crate::history_tests::{here, info, item, open, opened, page};
+use crate::model::box_file::{box_name, safe_name, NAME_MAX};
+use crate::model::files::{file_line, NOT_A_NAME, NO_OFFER};
+use crate::model::focus::Focus;
+use crate::model::state::Model;
+use crate::proto::cmd::Cmd;
+use crate::proto::file::{FileState, PREVIEW_MAX};
+
+fn with_file(id: i64, name: &str, status: &str) -> String {
+    item(id, "").replace(
+        r#""content":"#,
+        &format!(r#""file":{{"fileId":{id},"fileName":"{name}","fileSize":12,"fileStatus":{{"type":"{status}"}}}},"content":"#),
+    )
+}
+
+fn line(m: &mut Model, text: &str) {
+    m.outbox.clear();
+    (m.focus, m.compose) = (Focus::Compose, String::from(text));
+    m.submit();
+}
+
+#[test]
+fn the_box_takes_a_name_by_its_rule() {
+    for good in ["a", "photo 1.jpg", "отчёт.pdf", &"x".repeat(NAME_MAX)] {
+        assert!(box_name(good), "{good:?}");
+    }
+    for bad in [
+        "",
+        ".hidden",
+        "a/b",
+        "../x",
+        "a..b",
+        "a\u{0}",
+        "a\nb",
+        "a\u{7f}",
+        &"x".repeat(NAME_MAX + 1),
+    ] {
+        assert!(!box_name(bad), "{bad:?}");
+    }
+    assert_eq!(safe_name("../../etc/passwd").as_deref(), Some("_._.__etc_passwd"));
+    assert_eq!(safe_name(".bashrc").as_deref(), Some("_bashrc"));
+    assert_eq!(safe_name("a\u{1b}[2Jb").as_deref(), Some("a_[2Jb"));
+    let long = safe_name(&"é".repeat(NAME_MAX)).unwrap();
+    assert!(long.len() <= NAME_MAX && box_name(&long));
+    assert_eq!(safe_name(""), None);
+}
+
+#[test]
+fn the_core_is_told_the_files_folder_first() {
+    let m = Model::new();
+    assert_eq!(m.outbox[1], Cmd::FilesFolder);
+    assert_eq!(m.outbox[1].text(), "/_files_folder /root/files");
+}
+
+#[test]
+fn a_file_of_the_folder_is_sent_by_a_name_the_box_takes() {
+    let mut m = opened(1, 3);
+    line(&mut m, "/file report \"v2\".pdf");
+    assert_eq!(m.outbox, [Cmd::SendFile(here(), "report \"v2\".pdf".into())]);
+    assert_eq!(
+        m.outbox[0].text(),
+        r#"/_send @7 json [{"fileSource":{"filePath":"/root/files/report \"v2\".pdf"},"msgContent":{"type":"file","text":""}}]"#
+    );
+    line(&mut m, "/file ../secret");
+    assert!(m.outbox.is_empty());
+    assert_eq!(m.notice, NOT_A_NAME);
+}
+
+#[test]
+fn save_takes_the_newest_offer_under_a_safe_name_and_says_when_it_is_whole() {
+    let mut m = opened(1, 3);
+    line(&mut m, "/save");
+    assert!(m.outbox.is_empty());
+    assert_eq!(m.notice, NO_OFFER);
+    page(
+        &mut m,
+        &[
+            with_file(10, "old.txt", "rcvInvitation"),
+            with_file(11, "../evil\u{202e}.sh", "rcvInvitation"),
+        ],
+    );
+    let f = open(&m).items.iter().find(|i| i.id == 11).unwrap().file.clone().unwrap();
+    assert_eq!((f.id, f.state), (11, FileState::Offered));
+    assert_eq!(f.name, "../evil.sh", "the name is held as every name is");
+    assert_eq!(file_line(&f), "file ../evil.sh (12 bytes), offered; /save takes it");
+    line(&mut m, "/save");
+    assert_eq!(m.outbox, [Cmd::ReceiveFile(11, "_._evil.sh".into())]);
+    assert_eq!(m.outbox[0].text(), "/freceive 11 /root/files/_._evil.sh");
+    let done = with_file(11, "evil.sh", "rcvComplete");
+    m.apply(event(&format!(
+        r#"{{"type":"rcvFileComplete","chatItem":{{"chatInfo":{},"chatItem":{done}}}}}"#,
+        info()
+    )));
+    let f = open(&m).items.iter().find(|i| i.id == 11).unwrap().file.clone().unwrap();
+    assert_eq!(f.state, FileState::Received);
+    assert_eq!(m.notice, "evil.sh is in the files folder");
+    line(&mut m, "/save");
+    assert_eq!(
+        m.outbox,
+        [Cmd::ReceiveFile(10, "old.txt".into())],
+        "a received file is not offered"
+    );
+    let failed = with_file(10, "old.txt", "rcvError");
+    m.apply(event(&format!(
+        r#"{{"type":"rcvFileError","chatItem_":{{"chatInfo":{},"chatItem":{failed}}}}}"#,
+        info()
+    )));
+    let f = open(&m).items.iter().find(|i| i.id == 10).unwrap().file.clone().unwrap();
+    assert_eq!(f.state, FileState::Stopped);
+}
+
+fn picture(uri: &str) -> String {
+    item(20, "").replace(
+        r#"{"type":"text","text":""}"#,
+        &format!(r#"{{"type":"image","text":"","image":"{uri}"}}"#),
+    )
+}
+
+#[test]
+fn a_preview_is_kept_only_small_and_of_a_known_kind() {
+    let mut m = opened(1, 3);
+    let small = "data:image/png;base64,iVBORw0KGgo=";
+    page(&mut m, &[picture(small)]);
+    assert_eq!(open(&m).items.iter().find(|i| i.id == 20).unwrap().preview.as_deref(), Some(small));
+    let big = format!("data:image/jpg;base64,{}", "A".repeat(PREVIEW_MAX));
+    for refused in [
+        big.as_str(),
+        "data:image/svg+xml;base64,PHN2Zz4=",
+        "data:image/png;base64,ab\\u0000c",
+        "https://x/y.png",
+    ] {
+        let mut m = opened(1, 3);
+        page(&mut m, &[picture(refused)]);
+        let it = open(&m).items.iter().find(|i| i.id == 20).cloned().unwrap();
+        assert_eq!(it.preview, None, "{}", &refused[..refused.len().min(40)]);
+    }
+}

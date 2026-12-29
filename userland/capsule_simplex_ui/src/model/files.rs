@@ -1,0 +1,91 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Files in a chat. `/file <name>` sends a file already in the core's files
+//! folder (box_file.rs), by a name the box takes; `/save` takes the newest
+//! file the open chat was offered into that folder, under a name made safe
+//! for the box. What the core says of a file as it moves replaces what the
+//! chat showed, and a file received whole is said in the header.
+
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+use super::box_file::{box_name, safe_name};
+use super::state::Model;
+use crate::proto::chat::ChatItem;
+use crate::proto::cmd::Cmd;
+use crate::proto::file::{FileInfo, FileState};
+
+pub const NO_OFFER: &str = "no file is offered in this chat";
+pub const NOT_A_NAME: &str = "a file's name is 1 to 96 bytes, with no /, no .. and no leading dot";
+
+/// How a file shows in its message: its name, size and where it stands.
+pub fn file_line(f: &FileInfo) -> String {
+    let state = match f.state {
+        FileState::Offered => "offered; /save takes it",
+        FileState::Receiving => "receiving",
+        FileState::Received => "in the files folder",
+        FileState::Sending => "sent",
+        FileState::Stopped => "stopped",
+    };
+    format!("file {} ({} bytes), {state}", f.name, f.size)
+}
+
+impl Model {
+    /// `/file <name>`: sends the file of that name in the files folder.
+    pub(super) fn send_file(&mut self, name: &str) {
+        let Some(chat) = self.selected else { return };
+        if !box_name(name) {
+            self.notice = String::from(NOT_A_NAME);
+            return;
+        }
+        self.outbox.push(Cmd::SendFile(chat, String::from(name)));
+        self.notice = format!("sending {name}");
+    }
+
+    /// `/save`: takes the newest file offered in the open chat.
+    pub(super) fn save_file(&mut self) {
+        let offered = self.current().and_then(|c| {
+            c.items
+                .iter()
+                .rev()
+                .find_map(|i| i.file.as_ref().filter(|f| f.state == FileState::Offered))
+        });
+        let Some(f) = offered.cloned() else {
+            self.notice = String::from(NO_OFFER);
+            return;
+        };
+        let Some(name) = safe_name(&f.name).or_else(|| safe_name(&format!("file-{}", f.id))) else {
+            return;
+        };
+        self.outbox.push(Cmd::ReceiveFile(f.id, name.clone()));
+        self.notice = format!("saving {name} to the files folder");
+    }
+
+    /// The core moved files on: each item takes the place of what was shown.
+    pub(super) fn files_moved(&mut self, items: Vec<ChatItem>) {
+        for ci in items {
+            let done = ci.item.file.as_ref().filter(|f| f.state == FileState::Received);
+            if let Some(f) = done {
+                self.notice = format!("{} is in the files folder", f.name);
+            }
+            if let Some(at) = self.find(ci.chat) {
+                let _ = self.chats[at].put(ci.item);
+            }
+        }
+    }
+}

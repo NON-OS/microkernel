@@ -52,6 +52,9 @@ pub enum Resp {
     /// `contactDeletedByContact`: the other side deleted the contact; the
     /// chat is kept.
     LeftBy { chat: ChatRef, name: String },
+    /// `rcvFileAccepted`, `rcvFileStart`, `rcvFileComplete`, `rcvFileError`:
+    /// items whose file moved on, put in place of what was shown.
+    Updated(Vec<super::chat::ChatItem>),
     /// `serverTestResult`: the server passed, or why it did not.
     ServerTest { passed: bool, why: String },
     /// `cmdOk` and the answers that only say a command was taken.

@@ -21,6 +21,7 @@ use alloc::string::String;
 
 use super::chat_ref::ChatRef;
 use super::json::push_quoted;
+use crate::model::box_file::FOLDER;
 
 /// The core's first user; the window shows one profile.
 pub const USER_ID: u32 = 1;
@@ -85,6 +86,13 @@ pub enum Cmd {
     Connect(String),
     /// `/_connect 1`: make a one-time invitation link.
     Invite,
+    /// `/_files_folder /root/files`: where the core keeps files, in its box.
+    FilesFolder,
+    /// `/_send <ref> json [{fileSource,...}]`: a file already in the files
+    /// folder, by its name there.
+    SendFile(ChatRef, String),
+    /// `/freceive <file> <path>`: take an offered file into the files folder.
+    ReceiveFile(i64, String),
     /// `/smp test <server>`: the core tries the server before it is used.
     TestServer(String),
     /// `/smp <server>`: the person's own SMP server, once it passed.
@@ -118,6 +126,16 @@ impl Cmd {
             Cmd::Read(c) => format!("/_read chat {}", c.text()),
             Cmd::Connect(link) => format!("/_connect {USER_ID} {link}"),
             Cmd::Invite => format!("/_connect {USER_ID}"),
+            Cmd::FilesFolder => format!("/_files_folder {FOLDER}"),
+            Cmd::SendFile(c, name) => {
+                let mut path = String::new();
+                push_quoted(&mut path, &format!("{FOLDER}/{name}"));
+                format!(
+                    "/_send {} json [{{\"fileSource\":{{\"filePath\":{path}}},\"msgContent\":{{\"type\":\"file\",\"text\":\"\"}}}}]",
+                    c.text()
+                )
+            }
+            Cmd::ReceiveFile(id, name) => format!("/freceive {id} {FOLDER}/{name}"),
             Cmd::TestServer(s) => format!("/smp test {s}"),
             Cmd::SetServer(s) => format!("/smp {s}"),
             Cmd::ShowAddress => format!("/_show_address {USER_ID}"),

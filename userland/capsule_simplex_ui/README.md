@@ -102,7 +102,10 @@ compose line still takes `/invite`, `/address`, `/connect <link>` and
 the core tests before it becomes the person's own server
 (`src/model/servers.rs`). A message in a chat that is not open raises one
 desktop notice of fixed words, never its text or a name
-(`src/model/notify.rs`).
+(`src/model/notify.rs`). `/file <name>` sends a file in the core's files
+folder and `/save` takes the newest one offered there, by the names the box
+takes (`src/model/files.rs`, `src/model/box_file.rs`); a picture's preview
+is kept only small and of a known kind (`src/proto/file.rs`).
 
 Before the core answers, the right pane says whether it is installing,
 starting or stopped and why (`src/model/screen.rs`); a relay the core cannot

@@ -90,6 +90,7 @@ impl Model {
             Resp::LeftBy { name, .. } => {
                 self.notice = format!("{name} deleted the contact; the chat stays here");
             }
+            Resp::Updated(items) => self.files_moved(items),
             Resp::ServerTest { passed, why } => self.server_tested(passed, &why),
             Resp::Ok if self.server_set() => {}
             Resp::Error(e) if self.server_refused(&e) => {}

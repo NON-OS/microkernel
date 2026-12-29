@@ -60,7 +60,10 @@ fn a_lost_channel_is_said_and_a_new_one_is_told_the_network_before_the_person_s_
     m.lost();
     assert_eq!(m.conn, Conn::Offline);
     assert_eq!(m.notice, LOST);
-    assert_eq!(m.outbox, [Cmd::Network, Cmd::Chats, send(4, "still here"), send(4, "and this")]);
+    assert_eq!(
+        m.outbox,
+        [Cmd::Network, Cmd::FilesFolder, Cmd::Chats, send(4, "still here"), send(4, "and this")]
+    );
     let chats = crate::fixture::recorded("/_get chats 1 pcc=on");
     assert!(m.apply(Incoming { corr: None, resp: chats }));
     assert_eq!(m.conn, Conn::Ready);

@@ -37,6 +37,10 @@ pub struct Item {
     pub deleted: bool,
     /// It disappears by itself after its time.
     pub timed: bool,
+    /// The file it carries, when it does (file.rs).
+    pub file: Option<super::file::FileInfo>,
+    /// A picture's inline preview, small enough to keep.
+    pub preview: Option<String>,
 }
 
 /// What a message deleted for everyone shows in its place; what it said is
@@ -64,6 +68,8 @@ pub fn item(item: &Value) -> Option<Item> {
         status: Status::from_json(meta.get("itemStatus")),
         deleted,
         timed: *meta.get("itemTimed") != Value::Null,
+        file: if deleted { None } else { super::file::file(item) },
+        preview: if deleted { None } else { super::file::preview(item) },
     })
 }
 

@@ -101,6 +101,10 @@ pub fn resp(v: &Value) -> Option<Resp> {
             let (chat, name) = contact(v)?;
             Resp::LeftBy { chat, name }
         }
+        "rcvFileAccepted" | "rcvFileStart" | "rcvFileComplete" => {
+            Resp::Updated(items(v, "chatItems", "chatItem"))
+        }
+        "rcvFileError" => Resp::Updated(items(v, "chatItems", "chatItem_")),
         "serverTestResult" => server_test(v),
         "cmdOk" | "chatCleared" | "acceptingContactRequest" => Resp::Ok,
         "chatCmdError" | "chatError" => Resp::Error(clean::words(&error(v))),

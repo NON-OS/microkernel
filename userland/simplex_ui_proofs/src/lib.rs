@@ -47,6 +47,8 @@ mod delete_tests;
 #[cfg(test)]
 mod dev_line_tests;
 #[cfg(test)]
+mod files_tests;
+#[cfg(test)]
 mod fixture;
 #[cfg(test)]
 mod flow_tests;

@@ -24,6 +24,7 @@ pub mod clean;
 pub mod cmd;
 pub mod envelope;
 pub mod error;
+pub mod file;
 pub mod frame;
 pub mod item;
 pub mod json;
