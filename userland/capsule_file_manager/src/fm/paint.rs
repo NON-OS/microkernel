@@ -68,6 +68,8 @@ fn paint_browse(state: &State, fb: &mut PaintBuffer) {
         ViewKind::Grid => paint_grid(state, fb),
         ViewKind::List => paint_rows(state, fb),
     }
-    paint_info(state, fb);
+    if super::layout::info_shown(fb.width) {
+        paint_info(state, fb);
+    }
     paint_band(state, fb);
 }

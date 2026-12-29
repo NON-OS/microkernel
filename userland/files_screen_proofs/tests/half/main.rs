@@ -1,0 +1,30 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Files on a half of the screen, in a binary of its own: the scale is one
+//! setting for the process, and the goldens of the whole window set another.
+
+#[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
+#[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
+mod half;
+#[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
+mod png;
+#[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;
+#[path = "../screens/states.rs"]
+mod states;
