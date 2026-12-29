@@ -18,4 +18,5 @@
 //! declares it, and its painting rules tested on their own.
 
 mod census;
+mod field;
 mod fit;
