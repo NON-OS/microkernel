@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The wallet-fork row: the cases of image.py walked on the test image
+against a fork of mainnet, with no person asked, one line per case.
+
+    python3 -I tools/wallet_e2e/row.py [--image IMG] [--out DIR] \\
+        [--node URL ...] [--python PY] [--dry-run]
+
+anvil (NOX_ANVIL or anvil on PATH) forks mainnet on 127.0.0.1:8555
+through the first public node that serves the fork (row_node.NODES, or
+each --node in turn); none serving it fails the row by that name.
+nox/vyper/tools/devnet.py, run by PY (devnet.py needs boa), lays the Vyper
+set on the fork as a development image expects it, and the relay of
+image.py serves it on 8545. The machine is installed from the sealed stick
+to a kept disk (kept/install.steps), then boots from that disk with
+--dev-chain, so a restart keeps the wallet. Each case of row_steps.STEPS
+first makes the node do what the case needs, takes its keys and waits
+through nonos_drive, keeps a screendump, and is judged by what it left:
+the accounts the wallet read through the relay, the transactions those
+accounts sent and their receipts, the balances, read from the fork, and
+the lines of the serial log. A case that cannot be shown on the
+development image fails with the reason. DIR/results.txt and
+DIR/results.md are written whole after each case.
+
+Nothing is sent to mainnet and no real key is used: the phrases typed are
+the published test phrases of nonos_hd/tests/lonewolf_accounts.rs, the
+fork is stopped at the end, and every call goes to 127.0.0.1."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
+import cases  # noqa: E402
+import fork  # noqa: E402
+import image  # noqa: E402
+import row_node  # noqa: E402
+import row_steps  # noqa: E402
+
+FRONT, BACK = image.FRONT, image.BACK
+NET_LANE = ("--lane", "iommu=intel")
+INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
+DEVNET_S = 1800
+OFF_WAIT_S = 180
+# Payments from outside the wallet, made on the fork with anvil methods.
+FUND_ETH = 10**18
+FUND_NOX = 10 * 10**18
+FUND_USDC = 10 * 10**6
+# A mainnet contract that holds USDC, acted for on the fork only.
+USDC_HOLDER = "0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c"
+
+
+class Walk:
+    """What the cases have learned so far, for the cases after them."""
+
+    def __init__(self, heard, relay=None, port=BACK):
+        self.heard, self.relay, self.port = heard, relay, port
+        self.created = None
+        self.marks = []
+        self.serial_at = 0
+
+
+def segments(steps):
+    """The steps of a case cut at each row_steps.MARK: a mark is taken
+    before each segment but the first."""
+    out = [[]]
+    for s in steps:
+        if s == row_steps.MARK:
+            out.append([])
+        else:
+            out[-1].append(s)
+    return out
+
+
+def lines_md(lines):
+    out = ["| case | result | why |", "|---|---|---|"]
+    for line in lines:
+        verdict, rest = line[:7].strip(), line[8:]
+        case, _, why = rest.partition(" (")
+        out.append(f"| {case} | {verdict} | {why[:-1] if why.endswith(')') else why} |")
+    return "\n".join(out) + "\n"
+
+
+def write(out, lines):
+    fork.write_whole(str(out / "results.txt"), lines)
+    fork.write_whole(str(out / "results.md"), lines_md(lines).splitlines())
+
+
+def devnet(python, port=BACK, limit_s=DEVNET_S):
+    """devnet.py on the fork: None once the Vyper set is laid, or why not."""
+    node = fork.local(port)
+    fork.refuse_unless_local(node)
+    out = tempfile.mkdtemp(prefix="wallet-row-devnet-")
+    try:
+        done = subprocess.run([python, "-I", "nox/vyper/tools/devnet.py", node, "--out", out],
+                              cwd=ROOT, capture_output=True, text=True, timeout=limit_s)
+    except subprocess.TimeoutExpired:
+        return f"devnet.py took over {limit_s} s on the fork"
+    except OSError as e:
+        return f"devnet.py did not start ({e.__class__.__name__})"
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+    if done.returncode != 0:
+        last = [l for l in (done.stderr or done.stdout).splitlines() if l.strip()][-1:]
+        return f"devnet.py failed on the fork: {last[0] if last else 'it said nothing'}"
+    return None
+
+
+def one_case(i, name, step, w, drive):
+    """The verdict of one case and why, once its steps are done and the
+    node is as it was."""
+    if step.get("cannot"):
+        return "FAIL", step["cannot"]
+    if step.get("not_here"):
+        return "NOT RUN", step["not_here"]
+    undo = None
+    try:
+        undo = node_before(step.get("node"), w)
+        block = row_node.head(w.port)
+        w.marks, mark = [], w.heard.mark()
+        _, text = drive([])
+        w.serial_at = 0 if step["steps"][:1] == [row_steps.RESTART] else len(text)
+        done = True
+        for n, seg in enumerate(segments(step["steps"] + [f"shot:case-{i:02}"])):
+            if n:
+                w.marks.append(w.heard.mark())
+            if seg:
+                done, text = drive(seg)
+                if not done:
+                    break
+        if undo:
+            undo, it = None, undo
+            it()
+        if not done:
+            return "FAIL", "a step did not happen (see the walk log and its shot)"
+        return step["proof"](w, mark, block, text)
+    except fork.Down as e:
+        return "FAIL", f"the fork did not answer: {e}"
+    finally:
+        if undo:
+            try:
+                undo()
+            except fork.Down:
+                pass
+
+
+def walk(w, drive, out, say=print):
+    """Every case of cases.CASES in turn, each judged, the lines so far
+    written whole after each. `drive(steps)` takes nonos_drive steps and
+    gives (done, the serial log of this boot so far). A case held by a
+    later one (LATER) takes that verdict once it is known."""
+    lines, later = [], []
+    for i, case in enumerate(cases.CASES, 1):
+        name = case["case"]
+        step = row_steps.STEPS.get(name)
+        say(f"{i:02} {name}")
+        verdict, why = ("FAIL", "row_steps has no steps for it") if step is None \
+            else one_case(i, name, step, w, drive)
+        if verdict == "LATER":
+            later.append((len(lines), name, why))
+            lines.append(f"FAIL    {name} (waiting for the case that holds it)")
+        else:
+            for at, held, said in later:
+                lines[at] = f"{verdict:7} {held} ({said})"
+            later = []
+            lines.append(f"{verdict:7} {name}" + (f" ({why})" if why else ""))
+        write(out, lines)
+    return lines
+
+
+def node_before(what, w):
+    """Make the node do what a case needs; what to undo after."""
+    if what == "fund":
+        for account in row_steps.funded(w):
+            image.rpc("anvil_setBalance", account, hex(FUND_ETH), port=w.port)
+            pay(image.NOX, image.NOX_HOLDER, account, FUND_NOX, w.port)
+            pay(image.USDC, USDC_HOLDER, account, FUND_USDC, w.port)
+        return None
+    if what == "stop":
+        w.relay.up = False
+        return lambda: setattr(w.relay, "up", True)
+    if what == "slow":
+        w.relay.delay = 4.0
+        return lambda: setattr(w.relay, "delay", 0.0)
+    if what == "stall":
+        image.rpc("evm_setAutomine", False, port=w.port)
+        return lambda: (image.rpc("evm_mine", port=w.port),
+                        image.rpc("evm_setAutomine", True, port=w.port))
+    return None
+
+
+def pay(token, holder, to, units, port):
+    """Move `units` of `token` from `holder` to `to` on the fork, and mine it."""
+    image.rpc("anvil_impersonateAccount", holder, port=port)
+    image.rpc("anvil_setBalance", holder, hex(10**18), port=port)
+    data = "0x" + image.TRANSFER + to[2:].lower().rjust(64, "0") + format(units, "064x")
+    image.rpc("eth_sendTransaction", {"from": holder, "to": token, "data": data}, port=port)
+    image.rpc("anvil_stopImpersonatingAccount", holder, port=port)
+
+
+class Machine:
+    """The kept machine of the walk, its boots and their logs under DIR."""
+
+    def __init__(self, img, out):
+        self.img, self.out = img, out
+        self.state = Path(tempfile.mkdtemp(prefix="wallet-row-state-"))
+        self.qemu = self.q = None
+        self.boots = 0
+        self.serial = None
+
+    def boot(self, args, name):
+        from qmp import Qmp
+        from nonos_drive import machine
+        self.serial = self.out / name
+        self.serial.write_text("")
+        self.qemu = machine.start(ROOT, self.img, self.out, self.serial,
+                                  [*args, "--state", str(self.state)])
+        self.q = Qmp(str(self.state / "qmp.sock"), wait=600)
+        self.boots += 1
+
+    def steps(self, steps):
+        from nonos_drive.step import run
+        done = all(run(self.q, s, self.out, str(self.serial)) for s in steps)
+        return done, self.serial.read_text(errors="replace")
+
+    def end(self, wait_s=30):
+        from nonos_drive import machine
+        if self.qemu is None:
+            return
+        try:
+            self.q and self.q.quit()
+        except Exception:
+            pass
+        machine.stop(self.qemu)
+        self.qemu = self.q = None
+
+    def off(self):
+        """Whether the machine powered off by itself within OFF_WAIT_S."""
+        try:
+            self.qemu.wait(timeout=OFF_WAIT_S)
+        except subprocess.TimeoutExpired:
+            return False
+        self.qemu = self.q = None
+        return True
+
+    def gone(self):
+        self.end()
+        shutil.rmtree(self.state, ignore_errors=True)
+
+
+def dry_run(a, say=print):
+    say(f"node    anvil on {fork.local(BACK)}, chain 31337, fork block {fork.FORK_BLOCK}, "
+        f"through the first of: {', '.join(row_node.host(u) for u in a.node)}")
+    say(f"devnet  {a.python} -I nox/vyper/tools/devnet.py {fork.local(BACK)}")
+    say(f"relay   {fork.local(FRONT)} to {fork.local(BACK)}")
+    say(f"install {INSTALL_STEPS.relative_to(ROOT)} on {a.image}")
+    for i, case in enumerate(cases.CASES, 1):
+        step = row_steps.STEPS.get(case["case"], {})
+        what = step.get("cannot") or step.get("not_here") or f"{len(step.get('steps', []))} steps, node {step.get('node') or 'as is'}"
+        say(f"{i:02}      {case['case']}: {what}")
+
+
+def main(argv=None):
+    import nonos_test_image as ti
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--image", default=ti.IMAGE)
+    ap.add_argument("--out", type=Path, default=Path("target/rows/wallet-fork"))
+    ap.add_argument("--node", action="append", metavar="URL",
+                    help="a public mainnet node to fork through, tried in the order given")
+    ap.add_argument("--python", default=sys.executable, help="the Python that runs devnet.py")
+    ap.add_argument("--dry-run", action="store_true", help="print each step, run none")
+    a = ap.parse_args(argv)
+    a.node = a.node or list(row_node.NODES)
+    missing = [c["case"] for c in cases.CASES if c["case"] not in row_steps.STEPS]
+    if missing:
+        raise SystemExit(f"row.py: no row steps for: {'; '.join(missing)}")
+    if a.dry_run:
+        dry_run(a)
+        return 0
+    a.out.mkdir(parents=True, exist_ok=True)
+    if not fork.port_free(FRONT):
+        return say_red(a.out, f"port {FRONT} is taken")
+    try:
+        node, url = row_node.fork_from(a.node, BACK)
+    except row_node.NoNode as e:
+        return say_red(a.out, str(e))
+    relay, box = None, Machine(a.image, a.out)
+    try:
+        print(f"row.py: the fork reads mainnet through {row_node.host(url)}", flush=True)
+        if why := devnet(a.python):
+            return say_red(a.out, why)
+        heard = row_node.Heard()
+        relay = image.Relay(FRONT, BACK, heard)
+        state = Walk(heard, relay)
+        box.boot(ti.KEPT_MACHINE["install"], "install.log")
+        done, _ = box.steps(_lines(INSTALL_STEPS))
+        if not done:
+            return say_red(a.out, "the kept disk was not written: an install step did not happen")
+        box.end()
+        box.boot((*ti.KEPT_MACHINE["first"], *NET_LANE, "--dev-chain", str(FRONT)), "serial.log")
+        done, _ = box.steps(row_steps.FIRST)
+        if not done:
+            return say_red(a.out, "the installed machine did not reach its desktop and the wallet")
+
+        def drive(steps):
+            if steps and steps[0] == row_steps.RESTART:
+                box.steps(row_steps.OFF)
+                if not box.off():
+                    return False, box.serial.read_text(errors="replace")
+                box.boot((*ti.KEPT_MACHINE["second"], *NET_LANE, "--dev-chain", str(FRONT)),
+                         f"serial-{box.boots}.log")
+                steps = steps[1:]
+            return box.steps(steps)
+
+        lines = walk(state, drive, a.out)
+    finally:
+        box.gone()
+        if relay:
+            relay.close()
+        fork.stop(node)
+    print("\n".join(lines))
+    return 1 if any(not l.startswith(("PASS", "NOT RUN")) for l in lines) else 0
+
+
+def _lines(path):
+    from nonos_test_image.rows import lines
+    return lines(path.read_text())
+
+
+def say_red(out, why):
+    """The row red by one reason, written where its table goes."""
+    lines = [f"FAIL    wallet-fork ({why})"]
+    write(out, lines)
+    print(f"row.py: {why}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
