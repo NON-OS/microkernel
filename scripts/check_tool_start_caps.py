@@ -21,7 +21,8 @@ tool_start_caps(), under a cfg that holds it to nonos-dev-attest (the
 feature, or a term of all(); not(), any() and no cfg fail); tool_start_caps
 is the pair, in a module the same gate holds. Any other code of a tool list
 names either bit only inside a block or item such a cfg opens, and no tool
-list writes either bit as a number, a literal or a shift. A tool program
+list writes either bit as a number, a literal or a shift. The agent alone
+asks ProcessSpawn alone, through tool_box_cap() held the same way. A tool program
 carries them only in CAPSULE_DEV_OPTIONAL_CAPS, which the development seal
 alone reads: never in the required caps, optional caps or ceiling of its
 Capsule.mk, nor in the release catalogue. Each release tool row of the
@@ -38,12 +39,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from tool_code import flat  # noqa: E402
 from local_sign_sites import TOOLS as REGISTERED  # noqa: E402
-from tool_entries import BITS, TOOL_LISTS, catalogue, code, entries, load, mk_fields  # noqa: E402
+from tool_entries import BITS, PROCESS_SPAWN, TOOL_LISTS, catalogue, code, entries, load, mk_fields  # noqa: E402
 from tool_gates import BIT_NAMES, gated_at, number_bits, positive_gate  # noqa: E402
 from tool_release_mask import mask_problems, named, offers  # noqa: E402
 from tool_release_strip import STRIP, strip_problems  # noqa: E402
 
 START = f"{TOOL_LISTS}/start_caps.rs"
+# The one tool that asks ProcessSpawn alone, for the Linux box (box_cap.rs).
+BOX = f"{TOOL_LISTS}/box_cap.rs"
+BOX_BODY = "pub(super) const fn tool_box_cap() -> u64 { Capability::ProcessSpawn.bit() }"
+BOX_TOOL, BOX_MK = "tool.agent", "userland/tool_agent/Capsule.mk"
 MOD = f"{TOOL_LISTS}/mod.rs"
 BODY = 'pub(super) const fn tool_start_caps() -> u64 { Capability::LocalSign.bit() | Capability::ProcessSpawn.bit() }'
 # Capsule.mk to slug of each registered tool, from the one list of them.
@@ -58,7 +63,9 @@ def list_problems(tree: dict) -> list:
             out.append(f"{path}: {name} names {named.group(1)} other than through tool_start_caps")
         if "tool_start_caps" in caps and not positive_gate(cfg):
             out.append(f"{path}: {name} reaches tool_start_caps outside a nonos-dev-attest gate")
-    for path in (p for p in tree if p.startswith(TOOL_LISTS + "/") and p not in (START, STRIP)):
+        if "tool_box_cap" in caps and (name != BOX_TOOL or not positive_gate(cfg)):
+            out.append(f"{path}: {name} reaches tool_box_cap, the cap of {BOX_TOOL} on a development kernel")
+    for path in (p for p in tree if p.startswith(TOOL_LISTS + "/") and p not in (START, BOX, STRIP)):
         text = code(tree[path])
         for m in BIT_NAMES.finditer(text):
             if not gated_at(text, m.start()):
@@ -71,20 +78,25 @@ def list_problems(tree: dict) -> list:
     gated = re.search(r'#\[cfg\(all\(feature = "nonos-dev-attest", [^\]]*\]\s*mod start_caps;', mod)
     if not gated:
         out.append(f"{MOD}: start_caps is not held to nonos-dev-attest")
+    if BOX_BODY not in flat(tree.get(BOX, "")) or len(BIT_NAMES.findall(code(tree.get(BOX, "")))) != 1:
+        out.append(f"{BOX}: tool_box_cap is not ProcessSpawn alone")
+    if not re.search(r'#\[cfg\(all\(feature = "nonos-dev-attest", [^\]]*\]\s*mod box_cap;', mod):
+        out.append(f"{MOD}: box_cap is not held to nonos-dev-attest")
     return out
 
 
 def manifest_problems(tree: dict) -> list:
     out = []
-    for path, slug in TOOLS.items():
+    for path, bits in [*((mk, BITS) for mk in TOOLS), (BOX_MK, PROCESS_SPAWN)]:
         fields = mk_fields(tree.get(path, ""))
         for key, value in fields.items():
             if key != "CAPSULE_DEV_OPTIONAL_CAPS" and value & BITS:
                 out.append(f"{path}: {key} carries LocalSign or ProcessSpawn")
-        if fields.get("CAPSULE_DEV_OPTIONAL_CAPS") != BITS:
-            out.append(f"{path}: CAPSULE_DEV_OPTIONAL_CAPS is not LocalSign and ProcessSpawn")
+        if fields.get("CAPSULE_DEV_OPTIONAL_CAPS") != bits:
+            alone = "ProcessSpawn alone" if bits == PROCESS_SPAWN else "LocalSign and ProcessSpawn"
+            out.append(f"{path}: CAPSULE_DEV_OPTIONAL_CAPS is not {alone}")
     for row in catalogue(tree):
-        if row["slug"] in TOOLS.values():
+        if row["slug"] in (*TOOLS.values(), BOX_TOOL.removeprefix("tool.")):
             for f in ("required_caps", "optional_caps", "caps_ceiling"):
                 if int(row.get(f) or "0", 16) & BITS:
                     out.append(f"capsules.json: {row['slug']} {f} carries LocalSign or ProcessSpawn")

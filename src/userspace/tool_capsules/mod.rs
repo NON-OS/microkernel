@@ -10,6 +10,7 @@
 
 #[cfg(any(
     feature = "nonos-tool-registry",
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-agent"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),
@@ -37,6 +38,8 @@ mod embed_macro;
 mod apps;
 mod beam_tests;
 mod bound;
+#[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-agent"))]
+mod box_cap;
 mod box_words;
 mod compiled_tests;
 mod dev_tools;

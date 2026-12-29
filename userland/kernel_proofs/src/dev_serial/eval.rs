@@ -61,6 +61,24 @@ fn start_caps(dev: bool) -> u64 {
     bit("LocalSign") | bit("ProcessSpawn")
 }
 
+/// The body `tool_box_cap` must have for the reader to evaluate it, and the
+/// gate of its module.
+const BOX_CAP: &str = "pub(super)constfntool_box_cap()->u64{Capability::ProcessSpawn.bit()}";
+const BOX_GATE: &str =
+    "#[cfg(all(feature=\"nonos-dev-attest\",feature=\"nonos-capsule-agent\"))]modbox_cap;";
+
+/// ProcessSpawn, once the source of `tool_box_cap` and of its module gate is
+/// read to say so.
+fn box_cap(dev: bool) -> u64 {
+    let read = |f: &str| {
+        bare(&std::fs::read_to_string(format!("{SRC}/userspace/tool_capsules/{f}")).expect(f))
+    };
+    assert!(read("box_cap.rs").contains(BOX_CAP), "tool_box_cap moved");
+    assert!(read("mod.rs").contains(BOX_GATE), "box_cap is not held to nonos-dev-attest");
+    assert!(dev, "tool_box_cap on a kernel without nonos-dev-attest");
+    bit("ProcessSpawn")
+}
+
 /// The value of the `|` union `expr` in a build with or without
 /// capsule-serial-debug, and with or without nonos-dev-attest.
 pub fn eval(expr: &str, serial: bool, dev: bool) -> u64 {
@@ -73,6 +91,9 @@ fn term(t: &str, serial: bool, dev: bool) -> u64 {
     }
     if t == "tool_start_caps()" {
         return start_caps(dev);
+    }
+    if t == "super::box_cap::tool_box_cap()" {
+        return box_cap(dev);
     }
     if let Some(cap) = t.strip_suffix(".bit()").and_then(|c| c.rsplit("Capability::").next()) {
         return bit(cap);

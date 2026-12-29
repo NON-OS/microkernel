@@ -67,6 +67,8 @@ pub(crate) const APPS: &[(&str, &str)] = &[
 /// programs, lang_tests.rs, beam_tests.rs and compiled_tests.rs), each under
 /// the same cfg as its entry there, so a release kernel names none of them.
 pub(crate) const DEV_APPS: &[(&str, &str)] = &[
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-agent"))]
+    ("tool.agent", "systems.nonos.tool.agent"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"))]
     ("tool.wasm", "systems.nonos.tool.wasm"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"))]

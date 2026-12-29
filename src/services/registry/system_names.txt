@@ -342,6 +342,7 @@ endpoint.test.stage_page.2.reply
 endpoint.test.stage_reaper.reply
 endpoint.tide.reply
 endpoint.tokio_smoke.reply
+endpoint.tool.agent.reply
 endpoint.tool.cpython.reply
 endpoint.tool.csview.reply
 endpoint.tool.dotenv-linter.reply
@@ -445,6 +446,7 @@ test.stage_page.1
 test.stage_page.2
 test.stage_reaper
 tokio_smoke
+tool.agent
 tool.cpython
 tool.csview
 tool.dotenv-linter

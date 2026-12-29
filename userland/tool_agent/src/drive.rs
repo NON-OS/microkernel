@@ -1,0 +1,226 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! One goal, start to end: the planner writes the tasks and their sealed
+//! tests, the person sees each test and says yes or no, and then each task
+//! is tried until its sealed test passes and the reviewer approves, its
+//! tries run out, or it is refused. With two tasks, the coder is asked for
+//! both from sessions open at the same time; the box runs one test at a
+//! time. The log of each task is kept after each step.
+
+use std::io::Write;
+
+use agent_run::plan::{self, Task};
+use agent_run::run::{Ended, Run};
+use agent_run::tide::{Clock, Together};
+use agent_run::{Engine, Folder, Role, Sealed, Show, TestBox};
+use nonos_eventlog::LogHeader;
+
+use crate::print::{Printer, Task as Shown};
+
+/// The most new tokens of a plan and of a file.
+pub const PLAN_NEW: u32 = 1024;
+pub const FILE_NEW: u32 = 1024;
+/// The tries of each task.
+pub const TRIES: u8 = 4;
+
+/// The coder model, which can also answer several asks in the same waves.
+pub trait Coder {
+    fn engine(&mut self) -> &mut dyn Engine;
+    fn together(&mut self, asks: &[(&str, u32)], piece: &mut dyn FnMut(usize, &str)) -> Together;
+}
+
+impl<W: agent_run::tide::Wire, T: agent_run::tide::Tokenizer, C: Clock> Coder
+    for agent_run::tide::Tide<W, T, C>
+{
+    fn engine(&mut self) -> &mut dyn Engine {
+        self
+    }
+    fn together(&mut self, asks: &[(&str, u32)], piece: &mut dyn FnMut(usize, &str)) -> Together {
+        self.ask_together(asks, piece)
+    }
+}
+
+/// The person at the Terminal: the line they typed, None at the end of input.
+pub trait Person {
+    fn answer(&mut self) -> Option<String>;
+}
+
+/// A test box for each sealed test.
+pub trait Boxes {
+    /// A box for `sealed`, the sealed test of task `task` (from 1).
+    fn test_box(&mut self, task: usize, sealed: &Sealed) -> Box<dyn TestBox + '_>;
+}
+
+/// Where the log of each task is kept.
+pub trait Logs {
+    /// The header of the log of task `task` (from 1).
+    fn header(&mut self, task: usize) -> LogHeader;
+    /// Keeps the log of task `task` as it now stands.
+    fn keep(&mut self, task: usize, log: &[u8]);
+}
+
+/// What the goal runs with besides the model and the person.
+pub struct Ports<'a> {
+    pub folder: &'a mut dyn Folder,
+    pub boxes: &'a mut dyn Boxes,
+    pub logs: &'a mut dyn Logs,
+    pub clock: &'a mut dyn Clock,
+}
+
+/// How a goal ended: what each task ended with, and the status the command
+/// exits with: 0 when every task shipped.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Done {
+    pub ended: Vec<(String, Ended)>,
+    pub code: i32,
+}
+
+/// The status when the planner gave no plan, and when a task did not ship.
+pub const NO_PLAN: i32 = 3;
+pub const NOT_SHIPPED: i32 = 1;
+
+/// Whether the line the person typed is a yes.
+pub fn is_yes(line: &str) -> bool {
+    matches!(line.trim().to_ascii_lowercase().as_str(), "y" | "yes")
+}
+
+/// The tasks of `goal`, the planner asked again once with the reason a plan
+/// was refused; or why there are none.
+pub fn plan_of<W: Write>(goal: &str, coder: &mut dyn Coder, out: &mut Printer<W>) -> Result<Vec<Task>, String> {
+    let mut refused: Option<String> = None;
+    for _ in 0..2 {
+        out.line(Role::Planner.name(), &format!("plans the goal: {goal}"));
+        let ask = plan::ask(goal, refused.as_deref());
+        let answer = coder
+            .engine()
+            .ask_shown(&ask, PLAN_NEW, &mut |p| out.words(Role::Planner.name(), p))
+            .map_err(|why| format!("the model did not answer the planner: {why}"))?;
+        match plan::tasks(&answer) {
+            Ok(tasks) => return Ok(tasks),
+            Err(why) => {
+                out.line(Role::Planner.name(), &format!("the plan was refused: {why}"));
+                refused = Some(why);
+            }
+        }
+    }
+    Err(format!("no plan the run can hold to: {}", refused.unwrap_or_default()))
+}
+
+/// The whole goal.
+pub fn goal<W: Write>(
+    goal: &str,
+    coder: &mut dyn Coder,
+    person: &mut dyn Person,
+    ports: Ports<'_>,
+    out: &mut Printer<W>,
+) -> Done {
+    let Ports { folder, boxes, logs, clock } = ports;
+    let tasks = match plan_of(goal, coder, out) {
+        Ok(t) => t,
+        Err(why) => {
+            out.line(Role::Run.name(), &format!("not started: {why}"));
+            return Done { ended: vec![], code: NO_PLAN };
+        }
+    };
+    let tag = |i: usize| if tasks.len() > 1 { i + 1 } else { 0 };
+    let mut runs: Vec<Run> = Vec::new();
+    for (i, t) in tasks.iter().enumerate() {
+        let title = format!("the sealed test of {}: {}", t.target, t.sealed.path);
+        Shown { to: out, task: tag(i) }.block(Role::Planner, &title, &t.sealed.text);
+        let header = logs.header(i + 1);
+        let run = Run::new(goal, &t.target, t.sealed.clone(), TRIES, header, clock.now_ms());
+        runs.push(run.with_review());
+    }
+    let targets: Vec<&str> = tasks.iter().map(|t| t.target.as_str()).collect();
+    out.line(
+        Role::Run.name(),
+        &format!(
+            "type yes to have the coder write {} against these tests; anything else stops here",
+            targets.join(" and ")
+        ),
+    );
+    let yes = person.answer().is_some_and(|l| is_yes(&l));
+    for (i, r) in runs.iter_mut().enumerate() {
+        r.approve(clock.now_ms(), yes);
+        logs.keep(i + 1, r.log.w.bytes());
+    }
+    if !yes {
+        out.line(Role::Run.name(), "stopped before any code: the tests were not approved");
+        return finish(&runs, out);
+    }
+    loop {
+        let mut asks: Vec<(usize, String)> = Vec::new();
+        for (i, r) in runs.iter_mut().enumerate() {
+            if let Some(a) = r.coder_ask(&mut Shown { to: out, task: tag(i) }) {
+                asks.push((i, a));
+            }
+        }
+        if asks.is_empty() {
+            break;
+        }
+        let whos: Vec<String> =
+            asks.iter().map(|(i, _)| Shown { to: out, task: tag(*i) }.who(Role::Coder)).collect();
+        let answers = if asks.len() == 1 {
+            vec![coder.engine().ask_shown(&asks[0].1, FILE_NEW, &mut |p| out.words(&whos[0], p))]
+        } else {
+            let n = asks.len();
+            out.line(Role::Run.name(), &format!("the coder writes {n} tasks in the same waves of engine.tide"));
+            let list: Vec<(&str, u32)> = asks.iter().map(|(_, a)| (a.as_str(), FILE_NEW)).collect();
+            let got = coder.together(&list, &mut |k, p| out.words(&whos[k], p));
+            if got.held < n {
+                let why = got.refused.unwrap_or("it opened fewer sessions");
+                let line = format!("engine.tide held {} of {n} sessions at once ({why}); the rest waited", got.held);
+                out.line(Role::Run.name(), &line);
+            }
+            got.answers
+        };
+        for ((i, _), answer) in asks.iter().zip(answers) {
+            let sealed = runs[*i].sealed.clone();
+            let mut tbox = boxes.test_box(i + 1, &sealed);
+            let mut shown = Shown { to: out, task: tag(*i) };
+            let now = clock.now_ms();
+            runs[*i].answered(answer, coder.engine(), folder, tbox.as_mut(), &mut shown, now);
+            logs.keep(i + 1, runs[*i].log.w.bytes());
+        }
+    }
+    finish(&runs, out)
+}
+
+/// The end of each task, said, and the status of the command.
+fn finish<W: Write>(runs: &[Run], out: &mut Printer<W>) -> Done {
+    let mut ended = Vec::new();
+    let mut code = 0;
+    for r in runs {
+        let e = r.ended().unwrap_or_else(|| Ended::NotShipped(String::from("the run did not end")));
+        match &e {
+            Ended::Shipped { path, digest } => {
+                let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+                out.line(Role::Run.name(), &format!("{path}: shipped, sha256 {hex}"));
+            }
+            Ended::NotShipped(why) => {
+                code = NOT_SHIPPED;
+                out.line(Role::Run.name(), &format!("{}: not shipped: {why}", r.target));
+            }
+        }
+        ended.push((r.target.clone(), e));
+    }
+    if runs.is_empty() {
+        code = NOT_SHIPPED;
+    }
+    out.end();
+    Done { ended, code }
+}

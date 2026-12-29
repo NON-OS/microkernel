@@ -49,6 +49,7 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
         b"cpython [script.py] [args...]",
         "CPython 3.14 on the NØNOS C library".as_bytes(),
     ),
+    (b"agent", b"agent [--model TIER] <goal>", b"plan, write and test Python for a goal"),
     (b"wasm", b"wasm [--dir H[::G]]... module.wasm [args...]", b"run a WebAssembly module"),
     (b"test262", b"test262 [options]", b"QuickJS run-test262 over the test262 suite"),
     (b"libcxx-test", b"libcxx-test [resume]", b"the libc++ tests, one line per test"),

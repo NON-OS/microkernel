@@ -1,0 +1,241 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The box as the test box of a run, against stand-in boxes: a start the
+//! kernel refuses says why in words, the script reaches the box whole in
+//! pieces and its input is closed, a full input is waited out, a box that
+//! never ends is killed at its time limit, and only the verdict of the word
+//! of the try counts.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use agent_run::tide::Clock;
+use agent_run::watch::Child;
+use agent_run::{Sealed, TestBox};
+use nonos_agent::boxed::{Boxed, SealedBox, Starter, EACCES, EBUSY, EEXIST, ENOENT, EPERM, FEED_BYTES};
+use nonos_agent::script::TAG;
+
+/// What the stand-in box does once its input is closed.
+#[derive(Clone, Copy, PartialEq)]
+enum Then {
+    /// Prints the verdict of the word it was given, and exits.
+    Verdict { passed: u32, failed: u32, exit: i32 },
+    /// Exits with nothing printed.
+    Silent(i32),
+    /// Never ends.
+    Hangs,
+}
+
+#[derive(Default)]
+struct Seen {
+    fed: Vec<Vec<u8>>,
+    killed: bool,
+    started: u32,
+}
+
+struct FakeBox {
+    seen: Rc<RefCell<Seen>>,
+    then: Then,
+    busy: u32,
+    closed: bool,
+    out: Vec<u8>,
+    sealed: [u8; 32],
+}
+
+impl Child for FakeBox {
+    fn wait(&mut self, _ms: u32) -> Result<Option<i32>, &'static str> {
+        if self.seen.borrow().killed {
+            return Ok(Some(-9));
+        }
+        Ok(match (self.closed, self.then) {
+            (true, Then::Verdict { exit, .. }) | (true, Then::Silent(exit)) => Some(exit),
+            _ => None,
+        })
+    }
+    fn drain(&mut self, buf: &mut [u8]) -> usize {
+        let n = self.out.len().min(buf.len());
+        buf[..n].copy_from_slice(&self.out[..n]);
+        self.out.drain(..n);
+        n
+    }
+    fn kill(&mut self) {
+        self.seen.borrow_mut().killed = true;
+    }
+}
+
+impl Boxed for FakeBox {
+    fn feed(&mut self, bytes: &[u8]) -> i64 {
+        if self.busy > 0 {
+            self.busy -= 1;
+            return EBUSY;
+        }
+        self.seen.borrow_mut().fed.push(bytes.to_vec());
+        if bytes.is_empty() {
+            self.closed = true;
+            let script: Vec<u8> = self.seen.borrow().fed.concat();
+            let script = String::from_utf8(script).unwrap();
+            let word = script.split(&format!("{TAG} ")).nth(1).unwrap().split(' ').next().unwrap().to_string();
+            if let Then::Verdict { passed, failed, exit } = self.then {
+                let hex: String = self.sealed.iter().map(|b| format!("{b:02x}")).collect();
+                self.out.extend_from_slice(b"| test_add (test_calc.T) ... ok\n");
+                self.out.extend_from_slice(
+                    format!("{TAG} {word} passed={passed} failed={failed} sealed={hex} exit={exit}\n").as_bytes(),
+                );
+            }
+        }
+        bytes.len() as i64
+    }
+}
+
+struct Start {
+    seen: Rc<RefCell<Seen>>,
+    refuse: Option<i64>,
+    then: Then,
+    busy: u32,
+    sealed: [u8; 32],
+}
+
+impl Starter for Start {
+    fn start(&mut self) -> Result<Box<dyn Boxed>, i64> {
+        if let Some(e) = self.refuse {
+            return Err(e);
+        }
+        self.seen.borrow_mut().started += 1;
+        self.seen.borrow_mut().fed.clear();
+        Ok(Box::new(FakeBox {
+            seen: self.seen.clone(),
+            then: self.then,
+            busy: self.busy,
+            closed: false,
+            out: vec![],
+            sealed: self.sealed,
+        }))
+    }
+}
+
+struct Tick(u64);
+impl Clock for Tick {
+    fn now_ms(&mut self) -> u64 {
+        self.0 += 100;
+        self.0
+    }
+}
+
+fn sealed() -> Sealed {
+    Sealed::new("test_calc.py", "import calc\n")
+}
+
+fn start(then: Then) -> Start {
+    Start { seen: Rc::default(), refuse: None, then, busy: 0, sealed: sealed().digest }
+}
+
+fn files(n: usize) -> Vec<(String, Vec<u8>)> {
+    vec![("calc.py".into(), vec![b'#'; n])]
+}
+
+#[test]
+fn a_verdict_of_the_word_of_the_try_is_the_verdict_of_the_run() {
+    let mut s = start(Then::Verdict { passed: 2, failed: 0, exit: 0 });
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "run7");
+    assert_eq!(b.next_word(), "run7-1");
+    let v = b.run(&files(10)).unwrap();
+    assert_eq!((v.passed, v.failed), (2, 0));
+    assert_eq!(v.sealed_digest, sealed().digest);
+    assert!(v.said.contains("test_add"));
+    assert!(v.duration_ms > 0);
+    assert_eq!(b.next_word(), "run7-2", "each try has a word of its own");
+}
+
+#[test]
+fn the_script_reaches_the_box_whole_in_pieces_and_its_input_is_closed() {
+    let mut s = start(Then::Verdict { passed: 1, failed: 0, exit: 0 });
+    let seen = s.seen.clone();
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "w");
+    b.run(&files(3 * FEED_BYTES)).unwrap();
+    let fed = &seen.borrow().fed;
+    assert!(fed.len() >= 4, "{} pieces", fed.len());
+    assert!(fed[..fed.len() - 1].iter().all(|p| !p.is_empty() && p.len() <= FEED_BYTES));
+    assert!(fed.last().unwrap().is_empty(), "the input is closed last");
+    let script = String::from_utf8(fed.concat()).unwrap();
+    assert!(script.contains("subprocess.run") && script.contains("b'test_calc.py'"));
+}
+
+#[test]
+fn a_full_input_is_waited_out() {
+    let mut s = start(Then::Verdict { passed: 1, failed: 0, exit: 0 });
+    s.busy = 5;
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "w");
+    assert_eq!(b.run(&files(10)).unwrap().passed, 1);
+}
+
+#[test]
+fn an_input_that_stays_full_gives_the_box_up() {
+    let mut s = start(Then::Verdict { passed: 1, failed: 0, exit: 0 });
+    s.busy = u32::MAX;
+    let seen = s.seen.clone();
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "w");
+    let end = b.run(&files(10)).unwrap_err();
+    assert_eq!(end.why, "the box took none of its input");
+    assert!(seen.borrow().killed);
+}
+
+#[test]
+fn each_refused_start_says_why_in_words() {
+    for (e, words) in [
+        (ENOENT, "this image has no Linux box"),
+        (EPERM, "the agent may not start the box: it holds ProcessSpawn in a development image only"),
+        (EEXIST, "another Linux box is running, and only one runs at a time"),
+        (EACCES, "the Linux box is turned off in this setup"),
+        (-5, "the Linux box did not start"),
+    ] {
+        let mut s = start(Then::Silent(0));
+        s.refuse = Some(e);
+        let mut clock = Tick(0);
+        let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "w");
+        let end = b.run(&files(1)).unwrap_err();
+        assert_eq!((end.why, end.started, end.exit), (words, false, e as i32));
+    }
+}
+
+#[test]
+fn a_box_that_never_ends_is_killed_at_its_time_limit() {
+    let mut s = start(Then::Hangs);
+    let seen = s.seen.clone();
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "w");
+    let end = b.run(&files(1)).unwrap_err();
+    assert_eq!(end.why, "killed at its time limit");
+    assert_eq!(end.exit, -9);
+    assert!(seen.borrow().killed);
+}
+
+#[test]
+fn a_box_that_ends_with_no_verdict_says_so_by_its_exit() {
+    let mut s = start(Then::Silent(0));
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "w");
+    assert_eq!(b.run(&files(1)).unwrap_err().why, "the box printed no verdict of this run");
+    let mut s = start(Then::Silent(137));
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "w");
+    let end = b.run(&files(1)).unwrap_err();
+    assert_eq!((end.why, end.exit), ("the box ended before its verdict", 137));
+}

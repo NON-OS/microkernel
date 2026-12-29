@@ -6,6 +6,7 @@ use super::eval::eval;
 use super::registry::Entry;
 use super::world::TEST_TOOLS;
 use super::world::{built, dev_list, manifest, BEFORE, DEBUG, SANDBOX, START, START_TOOLS};
+use super::world::{SPAWN, SPAWN_TOOL};
 use crate::proofs::proofs_9::formal_model::caps_bits::{grant_within_manifest, install_caps};
 
 #[test]
@@ -39,11 +40,13 @@ fn a_dev_kernel_without_capsule_serial_debug_installs_no_debug_for_a_test_tool()
 
 /// What a development seal and kernel offer tool `name` past the sandbox and
 /// Debug, before the mask of the install words: LocalSign and ProcessSpawn
-/// for the tools of START_TOOLS alone. Only a start by a caller keeps them
-/// (security/local_build/sign_mask.rs).
+/// for the tools of START_TOOLS, ProcessSpawn alone for the agent. Only a
+/// start by a caller keeps them (security/local_build/sign_mask.rs).
 fn start(name: &str) -> u64 {
     if START_TOOLS.contains(&name) {
         START
+    } else if name == SPAWN_TOOL {
+        SPAWN
     } else {
         0
     }
@@ -54,7 +57,7 @@ fn only_the_start_tools_ask_the_start_bits_and_only_on_a_dev_kernel() {
     for serial in [false, true] {
         let mut asked: Vec<String> = built(true, serial)
             .into_iter()
-            .filter(|(_, a)| a & START != 0)
+            .filter(|(e, a)| a & START != 0 && e.name != SPAWN_TOOL)
             .map(|(e, a)| {
                 assert_eq!(a & START, START, "{}: one bit alone", e.name);
                 e.name
@@ -62,10 +65,13 @@ fn only_the_start_tools_ask_the_start_bits_and_only_on_a_dev_kernel() {
             .collect();
         asked.sort_unstable();
         assert_eq!(asked, START_TOOLS, "serial {serial}");
+        let agent = built(true, serial).into_iter().find(|(e, _)| e.name == SPAWN_TOOL);
+        assert_eq!(agent.map(|(_, a)| a & START), Some(SPAWN), "the agent starts, signs nothing");
         assert!(built(false, serial).iter().all(|(_, a)| a & START == 0), "a release ask");
         for name in START_TOOLS {
             assert_eq!(manifest(name).2, START, "{name}: the development seal offers both");
         }
+        assert_eq!(manifest(SPAWN_TOOL).2, SPAWN, "the development seal offers one");
     }
 }
 

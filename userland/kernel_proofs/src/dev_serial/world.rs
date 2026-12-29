@@ -13,11 +13,16 @@ pub const DEBUG: u64 = 1 << 8;
 /// ask, on a development kernel (tool_capsules/start_caps.rs).
 pub const START: u64 = (1 << 33) | (1 << 44);
 pub const START_TOOLS: [&str; 3] = ["tool.cc-test", "tool.go-test", "tool.rustc-test"];
+/// ProcessSpawn alone, what MkToolRun asks to start the Linux box, and the
+/// one tool that asks it: the agent signs nothing.
+pub const SPAWN: u64 = 1 << 44;
+pub const SPAWN_TOOL: &str = "tool.agent";
 
 /// The test tools of dev_tools.rs, lang_tests.rs, beam_tests.rs and
-/// compiled_tests.rs: all but tool.wasm, the runtime that runs whatever module
-/// it is given.
-pub const TEST_TOOLS: [&str; 19] = [
+/// compiled_tests.rs, and the agent: all but tool.wasm, the runtime that runs
+/// whatever module it is given.
+pub const TEST_TOOLS: [&str; 20] = [
+    SPAWN_TOOL,
     "tool.test262",
     "tool.libcxx-test",
     "tool.zig-test",
@@ -68,7 +73,8 @@ pub fn built(dev: bool, serial: bool) -> Vec<(Entry, u64)> {
 /// the optional caps a development seal adds (CAPSULE_DEV_OPTIONAL_CAPS).
 pub fn manifest(name: &str) -> (u64, u64, u64) {
     let dir = name.trim_start_matches("tool.").replace('-', "_");
-    let path = format!("../../userland/capsule_{dir}/Capsule.mk");
+    let kind = if name == SPAWN_TOOL { "tool" } else { "capsule" };
+    let path = format!("../../userland/{kind}_{dir}/Capsule.mk");
     let mk = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let get = |k: &str| {
         let line = mk.lines().find(|l| l.starts_with(&format!("{k} ")))?;

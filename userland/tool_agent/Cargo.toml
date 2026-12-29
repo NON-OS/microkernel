@@ -1,0 +1,45 @@
+# NONOS userland: tool_agent
+# eKisNonos <ekisanon@proton.me>
+#
+# `agent "<goal>"` at the terminal prompt. The planner writes the sealed
+# tests and shows them, the person says yes, then the coder writes each file,
+# the tester runs its sealed test in the Linux box and the reviewer reads what
+# passed; every step is printed as it happens and kept in the event log the
+# City draws. The loop is agent_run; this crate fills its ports on NONOS.
+
+[package]
+name = "nonos_agent"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+authors = ["eKisNonos <ekisanon@proton.me>"]
+description = "NONOS agent, command line"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "agent1"
+path = "src/main.rs"
+
+[dependencies]
+agent_run = { path = "../agent_run" }
+nonos_eventlog = { path = "../nonos_eventlog" }
+nonos_hash = { path = "../nonos_hash" }
+tide_abi = { path = "../tide_abi" }
+# The signed model set (catalogue.rs), for the digest of each coder tier.
+tide_engine = { path = "../tide_engine" }
+
+[target.'cfg(target_os = "none")'.dependencies]
+nonos_libc = { package = "nonos_userland_libc", path = "../libc", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

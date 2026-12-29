@@ -40,6 +40,7 @@ nonos-dev-attest = []
 # nonos-dev-attest; off here, as the images it carries are not built for a host.
 nonos-capsule-go-test = []
 # The packs of the other dev tool capsules, under the same gate.
+nonos-capsule-agent = []
 nonos-capsule-cc-test = []
 nonos-capsule-elixir-test = []
 nonos-capsule-erlang-test = []
