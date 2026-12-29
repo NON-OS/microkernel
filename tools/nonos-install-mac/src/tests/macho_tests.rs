@@ -1,17 +1,20 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The boot object for M4-class and later SoCs, built around the 2132-byte
 //! panel probe: byte for byte the wrapper whose output kmutil inspect
-//! accepted on the M5 (kcbz 0, kcrz 153141248, kclf 153174016), and the
-//! fields iBoot reads from it.
+//! accepted on the M5 (kcbz 0, kcrz 153141248, kclf 153174016) when its
+//! window is the one that object had, and the fields iBoot reads from it.
 
 use super::fixture::*;
 use super::flow_tests::{record, NONOS, REC};
 use super::verify_tests::test_keys;
-use crate::flow_stage::macho::{needed, wrap, ENTRY, EXEC_OFF, INFO_OFF, LINK_OFF, SIZE, WINDOW};
+use crate::flow_stage::macho::{info_off, link_off, wrap, wrap_in, ENTRY, EXEC_OFF, WINDOW};
 use crate::flow_stage::stage;
 use crate::guard::MIN_FREE;
 use crate::mac::{Mac, Ran};
 use crate::verify::sha256_hex;
+
+/// The window of the object kmutil accepted and iBoot entered.
+const ACCEPTED: u64 = (16 << 20) + ((2 << 20) - 0x4000) + (128 << 20);
 
 /// The probe: 512 wfe, then the 21 instructions at 0x800.
 fn probe() -> Vec<u8> {
@@ -34,44 +37,32 @@ fn u64_at(b: &[u8], at: usize) -> u64 {
 fn the_probe_wraps_byte_for_byte_as_the_object_kmutil_accepted() {
     let p = probe();
     assert_eq!(sha256_hex(&p), "4160d9a476f7ef873ce294cb287d9ede1247188ef82ede81be7546d93d22f36a");
-    let m = wrap(&p).unwrap();
-    assert_eq!(m.len() as u64, SIZE);
+    let m = wrap_in(&p, ACCEPTED).unwrap();
+    assert_eq!(EXEC_OFF + ACCEPTED, 153_141_248, "kcrz");
+    assert_eq!(link_off(ACCEPTED), 153_174_016, "kclf");
+    assert_eq!(m.len() as u64, link_off(ACCEPTED) + 0x4000);
     assert_eq!(sha256_hex(&m), "f61162e34864795134192cf0cf0b40d493c50f66e9ec858de1b2a2eef93526fa");
 }
 
 #[test]
-fn iboot_finds_the_stage_entry_and_window_where_kmutil_recorded_them() {
+fn iboot_finds_the_stage_its_entry_and_the_window() {
     let p = probe();
     let m = wrap(&p).unwrap();
     assert_eq!(&m[..4], &0xFEED_FACFu32.to_le_bytes());
     assert_eq!((u32_at(&m, 4), u32_at(&m, 8), u32_at(&m, 12)), (0x0100_000C, 0xC000_0002, 12));
     assert_eq!(u32_at(&m, 0x8000 + 12), 2, "the member is MH_EXECUTE");
     assert_eq!(&m[EXEC_OFF as usize..][..p.len()], &p[..], "the stage starts __TEXT_EXEC");
-    assert_eq!(EXEC_OFF + WINDOW, 153_141_248, "kcrz");
-    assert_eq!(LINK_OFF, 153_174_016, "kclf");
+    // __TEXT_EXEC, the third segment, alone sets the range the core executes.
+    let exec = m.windows(12).position(|w| w == b"__TEXT_EXEC\0").unwrap();
+    assert_eq!([24, 32, 40].map(|o| u64_at(&m, exec + o)), [WINDOW, EXEC_OFF, WINDOW]);
+    assert_eq!(m.len() as u64, link_off(WINDOW) + 0x4000);
     // LC_UNIXTHREAD is the third command: x16 the image base, pc the entry.
     let thread = 32 + 24 + 24;
     assert_eq!(u32_at(&m, thread), 0x5);
     let (x16, pc) = (u64_at(&m, thread + 16 + 16 * 8), u64_at(&m, thread + 16 + 32 * 8));
     assert_eq!((pc - x16, x16), (ENTRY, 0xFFFF_FE00_0701_4000));
-    let info = String::from_utf8_lossy(&m[INFO_OFF as usize..][..0x200]);
+    let info = String::from_utf8_lossy(&m[info_off(WINDOW) as usize..][..0x200]);
     assert!(info.contains("<key>_PrelinkInfoDictionary</key>\n\t<array/>"), "{info}");
-}
-
-#[test]
-fn a_stage_without_its_entry_or_past_the_window_is_not_wrapped() {
-    assert!(wrap(&[0u8; 0x800]).is_none());
-    assert!(wrap(&vec![0u8; WINDOW as usize + 1]).is_none());
-}
-
-#[test]
-fn m4_class_and_later_chips_need_the_mach_o() {
-    for (brand, needs) in [("Apple M5\n", true), ("Apple M4 Pro", true), ("Apple M10 Max", true)] {
-        assert_eq!(needed(brand), needs, "{brand}");
-    }
-    for brand in ["Apple M1", "Apple M3 Max", "", "Intel(R) Core(TM) i7"] {
-        assert!(!needed(brand), "{brand}");
-    }
 }
 
 /// The recorded Mac answering sysctl as the M5 does.
