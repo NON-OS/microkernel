@@ -64,6 +64,11 @@ impl Swap {
         self.chain.ran_out(p.index, |j| p.counts[j]).map_err(|_| "buffer not taken to draw in")
     }
 
+    /// Whether a present with no answer still holds its buffer.
+    pub fn held(&self) -> bool {
+        self.chain.held()
+    }
+
     /// Buffer `i`, taken to draw in, given back unpresented.
     pub fn cancel(&mut self, i: usize) -> bool {
         self.chain.cancel(i).is_ok()

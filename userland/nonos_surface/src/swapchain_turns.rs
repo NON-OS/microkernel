@@ -74,6 +74,12 @@ impl Chain {
         Ok(())
     }
 
+    /// Whether a buffer presented with no answer is still held as the
+    /// compositor's: while it is, a window of two buffers has none to draw in.
+    pub fn held(&self) -> bool {
+        self.slots[..self.count].iter().any(|s| matches!(s, Slot::Held { .. }))
+    }
+
     /// The shown buffer `j` was released while a present had no answer:
     /// the compositor took that present. What it holds is shown; `j` is free.
     pub(super) fn took_late(&mut self, j: usize) {
