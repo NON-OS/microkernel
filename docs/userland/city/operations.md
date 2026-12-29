@@ -4,7 +4,7 @@ The City is built only into development images, through the `city` profile, with
 
 ## Build
 
-- `tools/nonos-dev-image --profile city` builds the development twin `city-dev`, whose feature list enables `nonos-capsule-city`, and prints `make dev-boot PROFILE=city` to boot it. [`tools/nonos-dev-image:51`](../../../tools/nonos-dev-image#L51 "attr") [`tools/nix/profiles.json:332`](../../../tools/nix/profiles.json#L332 "city-dev")
+- `tools/nonos-dev-image --profile city` builds the development twin `city-dev`, whose feature list enables `nonos-capsule-city`, and prints `make dev-boot PROFILE=city` to boot it. [`tools/nonos-dev-image:51`](../../../tools/nonos-dev-image#L51 "attr") [`tools/nix/profiles.json:338`](../../../tools/nix/profiles.json#L338 "city-dev")
 - A development image builds the capsule with `city-frametime`, `city-recorder` and `city-agora`. [`Capsule.mk:24`](../../../userland/capsule_city/Capsule.mk#L24 "CAPSULE_DEV_CARGO_FEATURES")
 - `city-frametime` opens the 16-agent load fixture `city_proofs/vectors/terminal16.nevl`, built in, held at its last record; that log is `capsule_terminal` files dealt to 16 builders by `city_feed`, not a record of who wrote them. [`frametime.rs:37`](../../../userland/capsule_city/src/city/frametime.rs#L37 "RECORDED")
 
@@ -25,6 +25,10 @@ One key map serves every mode; H, Y and N act only in Command and Street. [`user
 | A | Agora panel | P, G, V, M, O | paste a peer, greet, visit, message, open to visitors |
 | K | receipt panel | I | proof panel |
 | L | legend | Tab | in Street, stand behind the next agent |
+
+A recording opened with R and taken back to live with End follows its file: it is read again every
+two seconds and the records it gained are drawn, so an agent run, which keeps its log whole in
+`/home/.city` after each step, is drawn as it goes ([`recordings.rs:105`](../../../userland/capsule_city/src/city/recordings.rs#L105 "follow_tick"), [`follow.rs:42`](../../../userland/nonos_city/src/recorder/follow.rs#L42 "pub fn follow")).
 
 In Street, Left and Right walk while held instead of moving the playhead; A and D keep the Agora and the look there too. [`userland/capsule_city/src/city/feet.rs:50`](../../../userland/capsule_city/src/city/feet.rs#L50 "held") Esc steps back one layer at a time. [`userland/capsule_city/src/city/act.rs:108`](../../../userland/capsule_city/src/city/act.rs#L108 "close") H, Y and N write `command` and `sealed_approval` records, so the recorder keeps them. [`command.rs:16`](../../../userland/capsule_city/src/city/command.rs#L16 "Command")
 

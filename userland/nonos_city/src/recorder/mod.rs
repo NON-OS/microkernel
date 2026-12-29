@@ -17,11 +17,13 @@
 //! playhead the time slider moves, and forks that let the user take a
 //! moment and go on from there differently.
 
+mod follow;
 mod fork;
 mod playhead;
 mod scrub;
 mod tape;
 
+pub use follow::{follow, follow_due, FOLLOW_EVERY_MS};
 pub use fork::{fork, fork_tape};
 pub use playhead::{Bounds, Playhead, SPEEDS};
 pub use scrub::Scrub;
