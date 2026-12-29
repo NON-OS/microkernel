@@ -45,7 +45,11 @@ pub const ATTACH_MAX: u64 = 1 << 30;
 pub const POLL_MS: u64 = 500;
 
 pub const BUSY: &str = "a file is already moving; /cancel stops it";
-pub const NO_FILES: &str = "Files is not open: open Files, then ask again";
+pub const NO_FILES: &str =
+    "Files is not open: choose File, then Open Files, in the menu bar, then come back here; the file waits two minutes, Esc stops it";
+pub const NOT_OPENED: &str = "Files did not open in two minutes; nothing was picked";
+/// How long an ask waits for Files to be opened.
+pub const KEEP_MS: u64 = 120_000;
 pub const FILES_GONE: &str = "Files closed before the file was whole; nothing was kept";
 pub const NOT_PICKED: &str = "no file was picked";
 pub const LET_GO: &str = "Files let the pick go; ask again";
@@ -66,6 +70,9 @@ pub enum Phase {
     Room,
     /// Files is asked to open a pick.
     Asking,
+    /// Files was not open: the ask waits for it, and is made again once
+    /// the window is in front again.
+    NoFiles,
     /// The person picks in Files.
     Waiting,
     /// The bytes move.
@@ -86,6 +93,8 @@ pub struct Transfer {
     pub done: u64,
     pub free: u64,
     pub polled_ms: u64,
+    /// When the ask began to wait for Files to be opened.
+    pub waited_from_ms: u64,
 }
 
 impl Model {
@@ -133,7 +142,7 @@ impl Model {
     /// kept there for a save, is dropped. False when nothing moves.
     pub(super) fn cancel_transfer(&mut self) -> bool {
         let Some(t) = self.transfer.take() else { return false };
-        if t.phase != Phase::Room {
+        if !matches!(t.phase, Phase::Room | Phase::NoFiles) {
             self.pick_out.push(PickAsk::End);
         }
         let dropped = match t.doing {
@@ -151,12 +160,31 @@ impl Model {
     }
 
     /// Files is asked again whether the person has picked, every POLL_MS.
+    /// The ask waiting for Files is made again, once the window is in front
+    /// and no sooner than POLL_MS, until KEEP_MS has gone.
     pub fn transfer_tick(&mut self, now_ms: u64) {
-        let Some(t) = self.transfer.as_mut().filter(|t| t.phase == Phase::Waiting) else { return };
-        if now_ms.saturating_sub(t.polled_ms) >= POLL_MS && !self.pick_out.contains(&PickAsk::State)
-        {
-            t.polled_ms = now_ms;
-            self.pick_out.push(PickAsk::State);
+        let in_front = self.in_front;
+        let Some(t) = self.transfer.as_mut() else { return };
+        let due = now_ms.saturating_sub(t.polled_ms) >= POLL_MS;
+        match t.phase {
+            Phase::Waiting if due && !self.pick_out.contains(&PickAsk::State) => {
+                t.polled_ms = now_ms;
+                self.pick_out.push(PickAsk::State);
+            }
+            Phase::NoFiles => {
+                if t.waited_from_ms == 0 {
+                    t.waited_from_ms = now_ms.max(1);
+                }
+                if now_ms.saturating_sub(t.waited_from_ms) > KEEP_MS {
+                    return self.stop(NOT_OPENED);
+                }
+                if in_front && due {
+                    (t.phase, t.polled_ms) = (Phase::Asking, now_ms);
+                    let ask = ask_of(t);
+                    self.pick_out.push(ask);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -173,7 +201,7 @@ impl Model {
             return;
         }
         let a = match a {
-            None if t.phase == Phase::Asking => return self.stop(NO_FILES),
+            None if t.phase == Phase::Asking => return self.no_files(),
             None => return self.lost_files(&t),
             Some(a) if t.phase != Phase::Asking && a.pid != t.files => return self.lost_files(&t),
             Some(a) => a,
@@ -196,6 +224,13 @@ impl Model {
             PickAsk::Write(..) => self.written(&t, &a.body),
             PickAsk::End => {}
         }
+    }
+
+    /// Files is not open: the ask is kept for it, with the way to open it.
+    fn no_files(&mut self) {
+        let Some(t) = self.transfer.as_mut() else { return };
+        t.phase = Phase::NoFiles;
+        self.notice = String::from(NO_FILES);
     }
 
     fn picking(&mut self, files: u32) {
@@ -287,7 +322,7 @@ impl Model {
             return self.stop(NO_ROOM);
         }
         t.phase = Phase::Asking;
-        self.pick_out.push(PickAsk::Open(t.free.min(ATTACH_MAX)));
+        self.pick_out.push(ask_of(&t));
         self.notice = format!("files have {} free; pick the file in Files", bytes_words(t.free));
         self.transfer = Some(t);
     }
@@ -366,7 +401,16 @@ impl Transfer {
             done: 0,
             free: 0,
             polled_ms: 0,
+            waited_from_ms: 0,
         }
+    }
+}
+
+/// The ask a transfer makes of Files.
+fn ask_of(t: &Transfer) -> PickAsk {
+    match t.doing {
+        Doing::Attach => PickAsk::Open(t.free.min(ATTACH_MAX)),
+        Doing::Save => PickAsk::Save(t.total, t.name.clone()),
     }
 }
 
