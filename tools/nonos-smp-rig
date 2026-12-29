@@ -14,14 +14,15 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The SimpleX rig's SMP server (tools/nonos_smp_rig): serve runs one until
-it is stopped and prints the address the guests are given; pair runs two
-cores on this machine against a new one and has them connect and talk.
+"""The SimpleX rig and its SMP server (tools/nonos_smp_rig): serve runs one
+behind a new onion service of the pinned Tor until it is stopped and prints
+the address a NONOS machine is given, smp://FINGERPRINT@ID.onion:5223,
+which it reaches over live Tor as a person would (nonos_smp_rig/onion.py);
+pair runs two cores on this machine against a new one on 127.0.0.1 and has
+them connect and talk.
 
   tools/nonos-smp-rig serve [--port PORT] [--dir DIR]
-  tools/nonos-smp-rig pair --core SIMPLEX_CHAT
-
-A machine reaches it with tools/nonos-qemu --smp-host PORT."""
+  tools/nonos-smp-rig pair --core SIMPLEX_CHAT"""
 
 import argparse
 import sys
@@ -34,6 +35,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import nonos_smp_rig as rig  # noqa: E402
 from nonos_qemu import smp_host  # noqa: E402
+from nonos_smp_rig import onion  # noqa: E402
 from nonos_smp_rig.pair import pair  # noqa: E402
 
 # What the server says when this machine has no IPv6, which it listens on.
@@ -60,10 +62,33 @@ def up(port, secs=30):
     return False
 
 
+def served(program, tor, a):
+    """The server behind a new onion service until it is stopped. Its
+    folder is a new one, removed after, unless --dir names one; the onion
+    key is in neither (onion.py)."""
+    with tempfile.TemporaryDirectory(prefix="smp-rig-") as tmp:
+        rig_onion = onion.Rig(program, tor, Path(a.dir or tmp), a.port)
+        try:
+            given = rig_onion.up(rig.set_up, rig.start)
+            print(f"nonos-smp-rig: {onion.times(rig_onion.took)}", flush=True)
+            print(f"nonos-smp-rig: serving on 127.0.0.1:{a.port} behind its onion service; a NONOS machine "
+                  f"reaches it over Tor as {given} (stop with Ctrl-C)", flush=True)
+            rig_onion.server.wait()
+            print(f"nonos-smp-rig: {stopped(rig_onion.server, Path(a.dir or tmp) / 'server.out')}", file=sys.stderr)
+            return 1
+        except (onion.Unreachable, OSError) as why:
+            print(f"nonos-smp-rig: {why}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 0
+        finally:
+            rig_onion.down()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     sub = ap.add_subparsers(dest="what", required=True)
-    s = sub.add_parser("serve", help="run the server until stopped; print the guests' address")
+    s = sub.add_parser("serve", help="run the server behind an onion service until stopped; print its address")
     s.add_argument("--port", type=smp_host.port, default=smp_host.DEFAULT_PORT)
     s.add_argument("--dir", type=Path, help="the server's folder (default: a new one, gone after)")
     p = sub.add_parser("pair", help="two cores on this machine connect through a new server and talk")
@@ -72,13 +97,15 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         program = rig.fetched()
+        tor = onion.fetched(rig.CACHE, rig.get) if a.what == "serve" else None
     except (OSError, ValueError) as why:
         print(f"nonos-smp-rig: {why}", file=sys.stderr)
         return 1
+    if a.what == "serve":
+        return served(program, tor, a)
     with tempfile.TemporaryDirectory(prefix="smp-rig-") as tmp:
-        folder = Path(getattr(a, "dir", None) or tmp)
-        host, at = (smp_host.GUEST, smp_host.GUEST_PORT) if a.what == "serve" else ("127.0.0.1", a.port)
-        given = rig.set_up(program, folder, a.port, host, at)
+        folder = Path(tmp)
+        given = rig.set_up(program, folder, a.port, "127.0.0.1", a.port)
         log = folder / "log/server.out"
         proc = rig.start(program, folder, open(log, "w"))
         try:
@@ -86,15 +113,9 @@ def main(argv=None):
                 proc.poll()
                 print(f"nonos-smp-rig: {stopped(proc, log)}", file=sys.stderr)
                 return 1
-            if a.what == "pair":
-                pair(a.core, given, tmp)
-                print("nonos-smp-rig: pair: invitation, then text each way, through the rig's server")
-                return 0
-            print(f"nonos-smp-rig: serving on 127.0.0.1:{a.port}; guests started with --smp-host {a.port} "
-                  f"reach it as {given} (stop with Ctrl-C)", flush=True)
-            proc.wait()
-            print(f"nonos-smp-rig: {stopped(proc, log)}", file=sys.stderr)
-            return 1
+            pair(a.core, given, tmp)
+            print("nonos-smp-rig: pair: invitation, then text each way, through the server of the rig")
+            return 0
         except (OSError, EOFError, TimeoutError) as why:
             print(f"nonos-smp-rig: {why}", file=sys.stderr)
             return 1

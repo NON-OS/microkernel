@@ -15,10 +15,15 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Two machines of one image walked as one (nonos_drive/pair.py), on the
-SimpleX rig: the rig's SMP server runs on this machine and both machines
-reach it at the address the steps read as {SMP} (tools/nonos-smp-rig,
-nonos_qemu/smp_host.py). Each machine boots in a state folder of its own,
-so the two share nothing but the rig.
+SimpleX rig: the SMP server of the rig runs on this machine behind a new v3
+onion service of the pinned Tor, and both machines reach it over live Tor
+through net.anon at the address the steps read as {SMP},
+smp://FINGERPRINT@ID.onion:5223 (tools/nonos_smp_rig/onion.py). NONOS
+dials nothing straight, so no private lane to the server is offered. The
+walk begins once the descriptor is published and a first stream has
+reached the service; Tor that cannot be reached from this machine ends it
+first, by that name. Each machine boots in a state folder of its own, so
+the two share nothing but the rig.
 
   tools/nonos-drive-pair --image IMG --out DIR --steps FILE [--qemu-arg ARG ...] [--kept a|b]
 
@@ -39,7 +44,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,6 +55,7 @@ import nonos_test_image as ti  # noqa: E402
 from nonos_drive import machine, pair  # noqa: E402
 from nonos_drive.step import CLOCK, run  # noqa: E402
 from nonos_qemu import smp_host  # noqa: E402
+from nonos_smp_rig import onion  # noqa: E402
 from nonos_test_image.rows import lines  # noqa: E402
 
 
@@ -96,7 +101,7 @@ def main(argv=None):
     ap.add_argument("--kept", action="append", default=[], choices=("a", "b"),
                     help="a side whose disk the installer writes first and that boots from it (repeatable)")
     ap.add_argument("--port", type=smp_host.port, default=smp_host.DEFAULT_PORT,
-                    help=f"where the rig's server listens on this machine (default {smp_host.DEFAULT_PORT})")
+                    help=f"where the server of the rig listens on 127.0.0.1 (default {smp_host.DEFAULT_PORT})")
     a = ap.parse_args(argv)
     try:
         steps = lines(a.steps.read_text())
@@ -104,27 +109,27 @@ def main(argv=None):
         if not set(a.kept) <= set(named):
             raise ValueError(f"--kept {', '.join(sorted(set(a.kept) - set(named)))}: the steps name no such machine")
         program = rig.fetched()
+        tor = onion.fetched(rig.CACHE, rig.get)
     except (OSError, ValueError) as why:
         print(f"nonos-drive-pair: {why}", file=sys.stderr)
         return 1
     from qmp import Qmp
     rig_dir = Path(tempfile.mkdtemp(prefix="smp-rig-"))
     states = {s: Path(tempfile.mkdtemp(prefix=f"pair-{s}-")) for s in named}
-    server, boots = None, {}
+    served, boots = onion.Rig(program, tor, rig_dir, a.port), {}
     try:
-        address = rig.set_up(program, rig_dir, a.port, smp_host.GUEST, smp_host.GUEST_PORT)
-        server = rig.start(program, rig_dir, open(rig_dir / "server.out", "w"))
-        time.sleep(2)
-        if server.poll() is not None:
-            print(f"nonos-drive-pair: the rig's server ended: {(rig_dir / 'server.out').read_text()[-300:]}",
-                  file=sys.stderr)
+        try:
+            address = served.up(rig.set_up, rig.start)
+        except onion.Unreachable as why:
+            print(f"nonos-drive-pair: {why}")
             return 1
+        print(f"nonos-drive-pair: {onion.times(served.took)}", flush=True)
         machines, out = {}, {}
 
         def boot(side, args, name):
             serial = out[side] / name
             serial.write_text("")
-            args = [*args, "--state", str(states[side]), "--smp-host", str(a.port)]
+            args = [*args, "--state", str(states[side])]
             qemu = machine.start(ROOT, a.image, out[side], serial, args)
             boots[side] = (qemu, None)
             boots[side] = (qemu, Qmp(str(states[side] / "qmp.sock"), wait=600))
@@ -162,12 +167,7 @@ def main(argv=None):
             except Exception:
                 pass
             machine.stop(qemu)
-        if server is not None:
-            server.terminate()
-            try:
-                server.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                server.kill()
+        served.down()
         for d in (rig_dir, *states.values()):
             shutil.rmtree(d, ignore_errors=True)
 

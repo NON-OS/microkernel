@@ -17,9 +17,10 @@
 simplexmq line serves (the core, simplex-chat v7.0.3, is built on simplexmq
 7.0.0.6), fetched once from its release and held to the sha256 pinned here,
 since that release publishes no checksum file. It is set up in a folder of
-its own, never /etc/opt or /var/opt, answers only on 127.0.0.1 through the
-guests' lane (tools/nonos_qemu/smp_host.py), takes queues from anyone who
-reaches it and keeps nothing past the run. Each setup makes a new server
+its own, never /etc/opt or /var/opt, answers only on 127.0.0.1, where a
+NONOS machine reaches it over live Tor through a new onion service in
+front of it (onion.py), takes queues from anyone who reaches it and keeps
+nothing past the run. Each setup makes a new server
 key and fingerprint, and the address the guests are given names it.
 
   tools/nonos-smp-rig serve [--port PORT] [--dir DIR]

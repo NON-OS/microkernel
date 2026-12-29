@@ -24,6 +24,7 @@ bound: past it the walk is ended and the row fails by that name), machine
 sides whose disk the installer writes first, which boot from it and which
 a restart step starts again)."""
 
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +32,9 @@ from pathlib import Path
 REGISTRY = "tools/nonos_test_image/pairs.toml"
 # The lines of each machine its record keeps, the last it said.
 TAIL = 12
+# The line in which nonos-drive-pair says how long the rig over Tor took
+# to come up (nonos_smp_rig/onion.py times()).
+RIG = re.compile(r"the rig over Tor: bootstrap ([\d.]+) s, descriptor ([\d.]+) s, first connection ([\d.]+) s")
 
 
 @dataclass(frozen=True)
@@ -97,6 +101,13 @@ def why(said):
     return mine[-1][len("nonos-drive-pair: "):] if mine else "nonos-drive-pair said nothing of how it ended"
 
 
+def rig_seconds(said):
+    """How long each part of the rig took, from what the walk printed; None
+    when it never came up."""
+    m = RIG.search(said)
+    return dict(zip(("bootstrap", "descriptor", "first"), map(float, m.groups()))) if m else None
+
+
 def walk_one(pair, root, image, out, call, clock):
     """The record of one pair row. `call(argv, cwd, secs)` gives (status,
     what it printed), or raises TimeoutError past `secs`."""
@@ -113,8 +124,10 @@ def walk_one(pair, root, image, out, call, clock):
         (folder / "walk.log").write_text(said)
         ok = status == 0
         reason = "" if ok else why(said)
+        rec["rig"] = rig_seconds(said)
     except TimeoutError as e:
         (folder / "walk.log").write_text(str(e))
+        rec["rig"] = rig_seconds(str(e))
         ok, reason = False, f"it passed its bound of {pair.seconds} s and was ended"
     rec.update(status="pass" if ok else "fail", seconds=round(clock.time() - began, 3), reason=reason)
     rec["sides"] = {side: {"serial": tail(log), "logs": sorted(p.name for p in (folder / side).glob("*.log"))}
