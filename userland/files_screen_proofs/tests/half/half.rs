@@ -92,6 +92,7 @@ fn files_on_a_half_matches_its_goldens() {
         for steps in [1, 7] {
             keep_named(screen, steps);
             signs_whole(screen, steps);
+            status_whole(screen, steps);
         }
     }
     keep_not_offered_cut();
@@ -176,6 +177,21 @@ fn signs_whole(screen: (u32, u32), steps: u8) {
         let cut = matches!(kind, Kind::Ellipsis | Kind::Cut);
         let sign = said.iter().any(|w| w.starts_with(run.trim_end_matches('…')));
         assert!(!(cut && sign), "{screen:?} at text step {steps}: {run:?} cut in a row");
+    }
+    set_steps(1);
+}
+
+/// The footer's status on a start that keeps nothing is read whole: in its
+/// own words where they fit, else in fewer, never cut or run off the window.
+fn status_whole(screen: (u32, u32), steps: u8) {
+    use nonos_toolkit::text::watch::take;
+    use nonos_toolkit::ttf::text_scale::set_steps;
+    set_steps(steps);
+    take();
+    shot(screen, states::kept_and_shut);
+    for (kind, run) in take() {
+        let shut = run.starts_with("Keeping is shut");
+        assert!(!shut, "{screen:?} at text step {steps}: {run:?} is {kind:?}");
     }
     set_steps(1);
 }
