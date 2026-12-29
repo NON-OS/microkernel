@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Apple DART IOMMU discovery in the device tree: `find`, `DartInfo` and the
-//! `Darts` set with its limits.
+//! Apple DART IOMMU discovery in the device tree: `find`, `named`, `DartInfo`
+//! and the `Darts` set with its limits.
 
 mod find;
 mod info;
+mod named;
 
 pub use find::find;
 pub use info::{DartInfo, Darts, MAX_DARTS, WINDOW_MIN};
+pub use named::named;
