@@ -35,6 +35,14 @@ use super::queue::{self, PendingApp};
 /// with its cause and skipped so one bad request cannot wedge the drain.
 pub(crate) fn service() {
     for app in queue::take() {
+        /* An app held at boot starts now under its own name, first window
+         * and all; a later window is an instance as before. */
+        if let Some(pid) = super::super::spawn_plan::start_held(app.name()) {
+            if pid != 0 {
+                super::boot_frame::boot(pid);
+            }
+            continue;
+        }
         let result = match app {
             PendingApp::Terminal => spawn_terminal(),
             PendingApp::Browser => spawn_browser(),

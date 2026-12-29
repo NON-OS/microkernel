@@ -26,6 +26,11 @@ pub mod function_reset;
 /// A holder's grant window and quota.
 #[path = "grant_window/mod.rs"]
 pub mod grant_window;
+/// The apps held until they are first opened, kept while a start fails.
+#[path = "../../../src/userspace/init/spawn_plan/held_list.rs"]
+pub mod held_list;
+#[path = "held_list_tests.rs"]
+mod held_list_tests;
 /// A capsule over the image ceiling is refused at spawn.
 #[path = "image_ceiling/mod.rs"]
 pub mod image_ceiling;
@@ -47,6 +52,11 @@ pub mod lifecycle_state;
 /// Names a runtime-loaded capsule may declare.
 #[path = "name_rule/mod.rs"]
 pub mod name_rule;
+/// Which boot apps wait to be opened while memory is short.
+#[path = "../../../src/userspace/init/spawn_plan/open_rule.rs"]
+pub mod open_rule;
+#[path = "open_rule_tests.rs"]
+mod open_rule_tests;
 /// scrub.S assembled into the host, with its own test (I2).
 #[cfg(target_arch = "x86_64")]
 #[path = "../../../src/security/hardening/memory_sanitization/scrub_asm.rs"]

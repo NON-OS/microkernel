@@ -50,6 +50,8 @@ mod drivers_virtio_io;
 mod drivers_wifi;
 mod drives;
 mod engine;
+mod held;
+mod held_list;
 #[cfg(feature = "microkernel-input-probe")]
 mod input_probe_fleet;
 #[cfg(feature = "microkernel-setup-wizard")]
@@ -60,6 +62,7 @@ mod network;
 mod nox_probe;
 mod nox_settle;
 mod once;
+mod open_rule;
 mod orchestrator;
 mod order;
 mod payment;
@@ -71,6 +74,7 @@ mod vm;
 #[cfg(feature = "microkernel-setup-wizard")]
 mod wizard_plan;
 pub(super) use app_orchestrator::spawn_apps;
+pub(super) use held::start_held;
 #[cfg(feature = "microkernel-setup-wizard")]
 pub(super) use install_first::spawn_installer_first;
 #[cfg(any(feature = "microkernel-input-probe", not(feature = "microkernel-setup-wizard")))]
