@@ -25,7 +25,7 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::mk_getpid;
+use nonos_libc::{mk_getpid, mk_keeping};
 
 /// The directory every nsh record is in.
 pub const DIR: &[u8] = b"/nonos/nsh";
@@ -96,5 +96,7 @@ pub fn put(path: &[u8], bytes: &[u8]) -> bool {
     let _ = vfs::mkdir(pid, b"/nonos");
     let _ = vfs::mkdir(pid, DIR);
     let _ = vfs::unlink(pid, path);
-    vfs::write_file(pid, path, bytes).is_ok() && vfs::persist(pid, path).is_ok()
+    // A boot that keeps nothing refuses every persist, and each refusal is
+    // counted on the log: written for this boot, it is not asked to keep.
+    vfs::write_file(pid, path, bytes).is_ok() && mk_keeping() && vfs::persist(pid, path).is_ok()
 }

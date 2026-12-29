@@ -619,3 +619,16 @@ fn the_owner_table_matches_the_manifests_and_the_owners_paths() {
     let wifi = include_str!("../../nonos_wifi_client/src/saved/file.rs");
     assert!(wifi.contains("b\"/nonos/wifi\";") && wifi.contains("b\"/nonos/wifi/saved\";"));
 }
+
+/// nsh.attest writes its records for the boot and asks them kept only when
+/// the boot keeps what is written: an amnesic boot refuses every persist,
+/// and it had a hundred refusals of nsh.attest on the log in seconds.
+#[test]
+fn nsh_attest_asks_a_persist_only_of_a_boot_that_keeps() {
+    let store = include_str!("../../capsule_nsh_attest/src/store.rs");
+    let at = store.find("pub fn put(").expect("put");
+    let body = &store[at..at + store[at..].find("\n}\n").expect("its end")];
+    let keeping = body.find("mk_keeping()").expect("asks whether the boot keeps");
+    assert!(keeping < body.find("vfs::persist(").expect("the persist"), "before the persist");
+    assert!(body.find("vfs::write_file(").expect("the write") < keeping, "still written");
+}
