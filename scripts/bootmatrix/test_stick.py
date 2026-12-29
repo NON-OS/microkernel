@@ -179,6 +179,11 @@ class Wait(unittest.TestCase):
         _, reached, ending = self.boot_writing(self.READY + "[DISK-PROBE] a store sector ...\n")
         self.assertEqual((reached, ending), (True, "ready"))
 
+    def test_a_line_still_being_written_does_not_end_the_wait(self):
+        text, _, ending = self.boot_writing(self.READY + "[DISK-PROBE] a store sector", secs=1)
+        self.assertEqual(ending, "ready; not said in 1 s: [DISK-PROBE] ")
+        self.assertTrue(text.endswith("a store sector"))
+
     def test_no_stick_line_is_said_in_the_ending_and_the_wait_has_its_own_limit(self):
         _, reached, ending = self.boot_writing(self.READY, secs=1)
         self.assertTrue(reached)
