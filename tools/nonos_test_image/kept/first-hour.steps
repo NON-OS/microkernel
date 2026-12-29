@@ -2,8 +2,8 @@
 # alone on the SimpleX rig (tools/nonos-drive-pairs, row first-hour of
 # tools/nonos_test_image/pairs.toml, --kept a). The installer has walked
 # setup, network screen and all, by kept/install.steps on the sealed stick
-# beside a blank disk; this walk is the disk it wrote, and every step is one
-# an existing walk takes:
+# beside a blank disk; this walk is the disk it wrote. Its steps are those
+# of existing walks, but for the Editor window, which no walk took before:
 #   the first start and its passphrase, auto-lock off, the Terminal and its
 #     console: kept/first.steps
 #   the network: the lease of net-wired.steps (capsule_net_core/test)
@@ -12,7 +12,10 @@
 #     keys of capsule_simplex_ui model/says.rs)
 #   the browser and Files, opened by name from the console ([TERM-OPEN],
 #     capsule_terminal nox/open_name.rs)
-#   a text written and kept: kept/first.steps
+#   a text written in the Editor window, saved by Ctrl+S to the path it asks
+#     for (capsule_text_editor ctrl_save.rs, path_prompt.rs), and read back
+#     by CPython on serial as kept/second.steps reads its file; the Terminal
+#     way of keeping a file is the kept-first row (kept/first.steps)
 #   lock by Super+L and unlock: lock-wake.steps (capsule_desktop_shell/test)
 #   power off by the Power key: tools/nonos_boot_walk/off.steps
 #   start, unlock and the text read on serial: kept/second.steps
@@ -95,15 +98,25 @@ a:wait:10
 a:shot:files
 a:key:ctrl+grave_accent
 a:then:[WORLD] stepped: the shell in front:60
-a:type:mkdir /docs
+a:type:editor
+a:key:ret
+a:until:[TERM-OPEN] Editor opened:60
+a:wait:10
+a:shot:editor
+a:type:hourmark1
+a:wait:2
+a:key:ctrl+s
+a:wait:3
+a:shot:save-path
+a:type:/home/first-hour.txt
 a:key:ret
 a:wait:5
-a:type:echo hourmark1 > /docs/first-hour
+a:shot:saved
+a:key:ctrl+grave_accent
+a:then:[WORLD] stepped: the shell in front:60
+a:type:cpython -c "import os; p = '/home/first-hour.txt'; print('[HOUR-SAVED]', open(p).read().strip() if os.path.exists(p) else 'absent')"
 a:key:ret
-a:wait:5
-a:type:nox keep /docs/first-hour
-a:key:ret
-a:none:[VFS] refused persist:15
+a:until:[HOUR-SAVED] hourmark1:120
 a:key:meta_l+l
 a:until:[SHELL] lock screen up:30
 a:wait:5
@@ -134,7 +147,7 @@ a:key:esc
 a:wait:3
 a:key:ctrl+grave_accent
 a:then:[WORLD] stepped: the shell in front:60
-a:type:cpython -c "import os; p = '/docs/first-hour'; print('[HOUR-TEXT]', open(p).read().strip() if os.path.exists(p) else 'absent')"
+a:type:cpython -c "import os; p = '/home/first-hour.txt'; print('[HOUR-TEXT]', open(p).read().strip() if os.path.exists(p) else 'absent')"
 a:key:ret
 a:until:[HOUR-TEXT] hourmark1:120
 a:shot:text-kept
