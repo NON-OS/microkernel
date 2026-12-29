@@ -40,8 +40,7 @@ pub(in crate::runner) fn apply_place<A: App>(
         .ok()
         .filter(|di| di.width > 0 && di.height > 0)
         .map(|di| super::super::min_size::room((di.width, di.height), (p.x, p.y)));
-    let opened = (booted.manifest.width, booted.manifest.height);
-    let (w, h) = super::super::min_size::settle((p.w, p.h), opened, bound);
+    let (w, h) = super::super::min_size::settle_at((p.w, p.h), booted.least, bound);
     let base = Placed { x: b.x, y: b.y, w: b.width, h: b.height };
     let to = keep_far_edges(p, base, w, h);
     if to == base {

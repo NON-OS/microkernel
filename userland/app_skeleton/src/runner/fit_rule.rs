@@ -30,6 +30,13 @@ use super::chrome::{band_for, menubar_for, quarters_for};
 // windows cascade with reachable titlebars instead of covering the screen.
 const WINDOW_FRACTION: u32 = 88;
 
+/// A content size of `w` by `h` with the frame drawn round it at the scale
+/// of a `width` by `height` display.
+pub fn grown(w: u32, h: u32, width: u32, height: u32) -> (u32, u32) {
+    let (grow_w, grow_h) = chrome_growth_at(quarters_for(width, height));
+    (w.saturating_add(grow_w), h.saturating_add(grow_h))
+}
+
 pub fn fit_manifest(mut manifest: AppManifest, width: u32, height: u32, band: u32) -> AppManifest {
     if manifest.kind != WindowKind::Normal || width == 0 || height == 0 {
         return manifest;
@@ -39,9 +46,7 @@ pub fn fit_manifest(mut manifest: AppManifest, width: u32, height: u32, band: u3
     // The frame is drawn at the display's scale, so it takes more of the
     // window than it did at one to one. Grow the window by that much, so the
     // content area the app laid itself out for stays the size it asked for.
-    let (grow_w, grow_h) = chrome_growth_at(quarters_for(width, height));
-    manifest.width = manifest.width.saturating_add(grow_w);
-    manifest.height = manifest.height.saturating_add(grow_h);
+    (manifest.width, manifest.height) = grown(manifest.width, manifest.height, width, height);
     // Cap a window to a fraction of the work area, between the menubar and
     // the dock, so two windows never fully occlude each other and the desktop
     // plus dock stay visible. The window manager cascades them from here, and

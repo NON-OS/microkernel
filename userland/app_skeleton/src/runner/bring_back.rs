@@ -43,13 +43,13 @@ pub(super) fn target<A: App>(
 ) -> Option<Rect> {
     let b = &booted.binding;
     let rect = (b.x, b.y, b.width, b.height);
-    let opened = (booted.manifest.width, booted.manifest.height);
+    let least = booted.least;
     let band = wm::bottom_band(peers.wm, next(request_id)).unwrap_or(0);
     if booted.maximized {
-        booted.saved = back_on(booted.saved, opened, width, height, band).unwrap_or(booted.saved);
+        booted.saved = back_on(booted.saved, least, width, height, band).unwrap_or(booted.saved);
         return full_on(rect, width, height);
     }
-    back_on(rect, opened, width, height, band)
+    back_on(rect, least, width, height, band)
 }
 
 /// The window shown at `to`: moved when its size stays, drawn whole first

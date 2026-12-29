@@ -41,8 +41,7 @@ pub(in crate::runner) fn apply_resize<A: App>(
         .ok()
         .filter(|di| di.width > 0 && di.height > 0)
         .map(|di| super::super::min_size::room((di.width, di.height), (x, y)));
-    let opened = (booted.manifest.width, booted.manifest.height);
-    let (w, h) = super::super::min_size::settle((w, h), opened, bound);
+    let (w, h) = super::super::min_size::settle_at((w, h), booted.least, bound);
     if w == booted.binding.width && h == booted.binding.height {
         return;
     }

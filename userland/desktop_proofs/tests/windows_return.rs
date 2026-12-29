@@ -56,7 +56,9 @@ fn every_window_is_back_on_the_display_that_is_left() {
                             let y = (top + (from.1 - h - top) * gy / 5).min(from.1 - h);
                             let rect = (x, y, w, h);
                             let at = format!("{rect:?} {from:?}->{to:?} band {band}");
-                            let Some(r) = back_on(rect, opened, to.0, to.1, band) else {
+                            let Some(r) =
+                                back_on(rect, floor(opened.0, opened.1), to.0, to.1, band)
+                            else {
                                 assert!(inside(rect, to), "{at}: off the display, left there");
                                 continue;
                             };
@@ -74,7 +76,7 @@ fn every_window_is_back_on_the_display_that_is_left() {
                             if w <= aw && h <= ah {
                                 assert_eq!((r.2, r.3), (w, h), "{at}: shrunk when it fitted");
                             }
-                            let again = back_on(r, opened, to.0, to.1, band);
+                            let again = back_on(r, floor(opened.0, opened.1), to.0, to.1, band);
                             assert_eq!(again, None, "{at}: moved again from {r:?}");
                         }
                     }
@@ -92,7 +94,11 @@ fn a_window_on_a_display_plugged_in_stays_where_it_is() {
             for opened in OPENED {
                 let (w, h) = (opened.0.min(from.0), opened.1.min(from.1 - 40));
                 let rect = (from.0 - w, from.1 - h, w, h);
-                assert_eq!(back_on(rect, opened, to.0, to.1, 72), None, "{rect:?} {to:?}");
+                assert_eq!(
+                    back_on(rect, floor(opened.0, opened.1), to.0, to.1, 72),
+                    None,
+                    "{rect:?} {to:?}"
+                );
             }
         }
     }

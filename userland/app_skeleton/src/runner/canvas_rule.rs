@@ -31,14 +31,14 @@
 //! a window filling the first display keeps filling it alone.
 
 use super::chrome::{full_screen, work_area};
-use super::min_size::settle;
+use super::min_size::settle_at;
 
 pub type Rect = (u32, u32, u32, u32);
 
-/// The rect for a window at `rect`, opened at `opened`, on a `width` by
-/// `height` canvas with a band of `band` logical pixels kept at its foot;
-/// None where it stays.
-pub fn back_on(rect: Rect, opened: (u32, u32), width: u32, height: u32, band: u32) -> Option<Rect> {
+/// The rect for a window at `rect`, never smaller than `least`
+/// (min_size.rs), on a `width` by `height` canvas with a band of `band`
+/// logical pixels kept at its foot; None where it stays.
+pub fn back_on(rect: Rect, least: (u32, u32), width: u32, height: u32, band: u32) -> Option<Rect> {
     let (x, y, w, h) = rect;
     if width == 0 || height == 0 {
         return None;
@@ -47,7 +47,7 @@ pub fn back_on(rect: Rect, opened: (u32, u32), width: u32, height: u32, band: u3
         return None;
     }
     let (_, top, area_w, area_h) = work_area(width, height, band);
-    let (nw, nh) = settle((w, h), opened, Some((area_w, area_h)));
+    let (nw, nh) = settle_at((w, h), least, Some((area_w, area_h)));
     let nx = x.min(width.saturating_sub(nw));
     let ny = y.min((top + area_h).saturating_sub(nh));
     Some((nx, ny, nw, nh))
