@@ -47,6 +47,9 @@ pub trait Store {
     fn remove(&mut self, path: &str);
     /// The whole file `part` put at `path`, in place of any file there.
     fn finish(&mut self, part: &str, path: &str) -> Result<(), StoreFailed>;
+    /// The file at `path` kept after power off, replacing a copy kept
+    /// before whole or not at all; Err with the status that says why not.
+    fn keep(&mut self, path: &str) -> Result<(), u8>;
 }
 
 /// Who sent a frame, as the kernel and the window manager say it: its
@@ -66,13 +69,28 @@ pub enum Want {
     Open { max: u64 },
     /// A file of `total` bytes to save, under the plain name it suggests.
     Save { total: u64, name: String },
+    /// The file the asker saved at `path`, to keep after power off.
+    Keep { path: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Phase {
     Waiting,
-    Open { path: String, name: String, size: u64, done: u64 },
-    Save { part: String, path: String, name: String, total: u64, done: u64 },
+    Open {
+        path: String,
+        name: String,
+        size: u64,
+        done: u64,
+    },
+    Save {
+        part: String,
+        path: String,
+        name: String,
+        total: u64,
+        done: u64,
+    },
+    /// The person said yes to a keep, and this is how it went.
+    Kept(u8),
     Refused,
 }
 
@@ -151,7 +169,7 @@ impl Desk {
             return reply(f.op, E_LEN, &[]);
         }
         match f.op {
-            ASK_OPEN | ASK_SAVE => self.ask(from, f, now_ms),
+            ASK_OPEN | ASK_SAVE | ASK_KEEP => self.ask(from, f, now_ms),
             _ => match self.pick.as_mut().filter(|p| p.owner == from.group) {
                 None => reply(f.op, E_NOPICK, &[]),
                 Some(p) => {
@@ -175,6 +193,10 @@ impl Desk {
                 Some(_) => return reply(f.op, E_SIZE, &[]),
                 None => return reply(f.op, E_LEN, &[]),
             },
+            ASK_KEEP => match ask_keep_of(f.body) {
+                Some(path) => Want::Keep { path: String::from(path) },
+                None => return reply(f.op, E_NAME, &[]),
+            },
             _ => match ask_save_of(f.body) {
                 None => return reply(f.op, E_LEN, &[]),
                 Some((0, _)) => return reply(f.op, E_SIZE, &[]),
@@ -196,6 +218,12 @@ impl Desk {
             (STATE, Phase::Refused) => {
                 self.pick = None;
                 reply(f.op, E_REFUSED, &[])
+            }
+            (STATE, Phase::Kept(status)) => {
+                let status = *status;
+                self.pick = None;
+                let body = if status == P_OK { kept_body() } else { Vec::new() };
+                reply(f.op, status, &body)
             }
             (STATE, Phase::Waiting) => reply(f.op, P_OK, &state_body(None)),
             (STATE, Phase::Open { name, size, .. }) => {
@@ -306,6 +334,21 @@ impl Desk {
         let (name, total) = (name.clone(), *total);
         p.phase = Phase::Save { part, path, name, total, done: 0 };
         Chose::Done
+    }
+
+    /// The person said yes to keeping the file asked for: the asker is told
+    /// how it went on its next call, and so is the person, by the status.
+    pub fn choose_keep(&mut self, store: &mut dyn Store) -> u8 {
+        let Some(p) = self.pick.as_mut().filter(|p| p.phase == Phase::Waiting) else {
+            return E_NOPICK;
+        };
+        let Want::Keep { path } = &p.want else { return E_NOPICK };
+        let status = match store.keep(path) {
+            Ok(()) => P_OK,
+            Err(status) => status,
+        };
+        p.phase = Phase::Kept(status);
+        status
     }
 
     /// The person refused: the asker is told on its next call.

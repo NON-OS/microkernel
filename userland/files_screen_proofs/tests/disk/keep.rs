@@ -23,9 +23,14 @@
 use std::collections::BTreeMap;
 
 use files_screen_proofs::fm::keep::{
-    forget_on, keep_on, kept_map, part_of, sign, Sign, FORGOT, KEEP_FULL, KEPT, NOTHING, SHUT,
+    forget_on, keep_asked, keep_on, kept_map, part_of, sign, Sign, FORGOT, KEEP_FULL, KEPT,
+    NOTHING, SHUT,
 };
 use nonos_app_skeleton::clients::vfs::KeptAs;
+use nonos_pick_wire::{
+    ask_keep_body, kept_of, pick_decode, pick_frame, Desk, Sender, Store, StoreFailed, ASK_KEEP,
+    E_FULL, E_REFUSED, E_SHUT, P_OK, STATE,
+};
 
 use super::fake::FakeDisk;
 
@@ -134,4 +139,87 @@ fn every_file_has_a_sign_and_a_folder_has_none() {
     assert_eq!(sign(&kept, "a.txt/", true), None);
     assert_eq!(Sign::Gone.words(), "gone at power off");
     assert_eq!(part_of(b"/home/nonos/a.txt"), b"/home/nonos/.a.txt.part".to_vec());
+}
+
+/// Files' side of a keep the Editor asks for, over the disk: only a keep
+/// is asked of it here.
+struct AsFiles<'a>(&'a mut FakeDisk, bool);
+
+impl Store for AsFiles<'_> {
+    fn read(&mut self, _: &str, _: u64, _: usize) -> Result<Vec<u8>, StoreFailed> {
+        Err(StoreFailed)
+    }
+    fn exists(&mut self, path: &str) -> bool {
+        self.0.has(path)
+    }
+    fn create(&mut self, _: &str) -> Result<(), StoreFailed> {
+        Err(StoreFailed)
+    }
+    fn append(&mut self, _: &str, _: &[u8]) -> Result<(), StoreFailed> {
+        Err(StoreFailed)
+    }
+    fn remove(&mut self, _: &str) {}
+    fn finish(&mut self, _: &str, _: &str) -> Result<(), StoreFailed> {
+        Err(StoreFailed)
+    }
+    fn keep(&mut self, path: &str) -> Result<(), u8> {
+        keep_asked(self.0, self.1, path.as_bytes())
+    }
+}
+
+const EDITOR: Sender<'static> = Sender { group: 52, in_front: true, name: "app.text_editor" };
+
+/// The Editor asks, the person answers with `yes`, and the Editor hears.
+fn editor_asks(d: &mut FakeDisk, keeps: bool, yes: bool) -> (u8, bool) {
+    let mut desk = Desk::new();
+    let mut files = AsFiles(d, keeps);
+    let ask = pick_frame(ASK_KEEP, 0, &ask_keep_body(NOTES).unwrap()).unwrap();
+    assert_eq!(pick_decode(&desk.call(&EDITOR, &ask, 0, &mut files)).unwrap().status, P_OK);
+    if yes {
+        desk.choose_keep(&mut files);
+    } else {
+        desk.refuse();
+    }
+    let r = desk.call(&EDITOR, &pick_frame(STATE, 0, &[]).unwrap(), 1, &mut files);
+    let f = pick_decode(&r).unwrap();
+    (f.status, kept_of(f.body))
+}
+
+#[test]
+fn a_file_saved_in_the_editor_and_kept_at_the_persons_word_is_there_after_a_power_off() {
+    let mut d = home().theirs(NOTES, b"saved in the Editor");
+    assert_eq!(editor_asks(&mut d, true, true), (P_OK, true));
+    d.power_off_and_start();
+    assert_eq!(d.bytes(NOTES), Some(&b"saved in the Editor"[..]));
+}
+
+#[test]
+fn an_editor_keep_the_person_said_no_to_is_gone_at_power_off() {
+    let mut d = home().theirs(NOTES, b"not this one");
+    assert_eq!(editor_asks(&mut d, true, false).0, E_REFUSED);
+    d.power_off_and_start();
+    assert!(!d.has(NOTES));
+}
+
+#[test]
+fn an_editor_file_saved_again_is_kept_whole_or_the_old_copy_stands() {
+    let mut d = home().theirs(NOTES, b"first");
+    assert_eq!(editor_asks(&mut d, true, true), (P_OK, true));
+    d.power_off_and_start();
+    d.entries.insert(NOTES.into(), Some(b"second, saved again".to_vec()));
+    assert_eq!(editor_asks(&mut d, true, true), (P_OK, true));
+    d.power_off_and_start();
+    assert_eq!(d.bytes(NOTES), Some(&b"second, saved again"[..]));
+    d.record_room = 0;
+    d.entries.insert(NOTES.into(), Some(vec![9; 64]));
+    assert_eq!(editor_asks(&mut d, true, true).0, E_FULL);
+    d.power_off_and_start();
+    assert_eq!(d.bytes(NOTES), Some(&b"second, saved again"[..]), "the old copy, whole");
+}
+
+#[test]
+fn an_editor_keep_on_a_start_that_keeps_nothing_says_why() {
+    let mut d = home().theirs(NOTES, b"live stick");
+    assert_eq!(editor_asks(&mut d, false, true), (E_SHUT, false));
+    assert!(d.records.is_empty());
 }

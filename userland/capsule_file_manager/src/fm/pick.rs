@@ -29,7 +29,7 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::stat;
 use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, KEY_ENTER, KEY_ESC, MOD_CTRL};
-use nonos_pick_wire::{says, Chose, Desk, Sender, Store, Want};
+use nonos_pick_wire::{says, Chose, Desk, Sender, Store, Want, P_OK};
 
 use super::entries::Entry;
 use super::human_size::human_size;
@@ -42,6 +42,7 @@ pub const PICKED: &[u8] = b"the file goes to the program that asked";
 pub const SAVING: &[u8] = b"saving the file here";
 pub const SAID_NO: &[u8] = b"no file was given";
 pub const KEPT: &[u8] = b"the file there is kept; pick another folder, or Esc says no";
+pub const KEPT_ON_DISK: &[u8] = b"Kept: it will be here after power off";
 
 /// The pick Files holds, and whether the person is asked about writing over
 /// a file of the same name.
@@ -58,6 +59,7 @@ pub enum Act {
     SaveHere,
     WriteOver,
     Keep,
+    KeepFile,
     SayNo,
 }
 
@@ -108,6 +110,10 @@ pub fn words(state: &State) -> Option<(String, [Act; 2])> {
             ),
             [Act::SaveHere, Act::SayNo],
         ),
+        (Want::Keep { path }, _) => (
+            format!("{who} asks to keep {path} after power off: Enter keeps it, Esc says no"),
+            [Act::KeepFile, Act::SayNo],
+        ),
         (Want::Open { max }, _) => (
             format!(
                 "{who} asks for a file of up to {}: Enter picks it, Esc says no",
@@ -124,6 +130,7 @@ pub fn label(act: Act) -> &'static str {
         Act::SaveHere => "Save here",
         Act::WriteOver => "Write over it",
         Act::Keep => "Keep it",
+        Act::KeepFile => "Keep after power off",
         Act::SayNo => "Say no",
     }
 }
@@ -131,8 +138,9 @@ pub fn label(act: Act) -> &'static str {
 /// Enter or a double click on `entry` while a pick waits: a file picked or
 /// saved beside; None while no pick waits, or for a folder, which opens.
 pub fn chose(state: &mut State, entry: &Entry) -> Option<EventOutcome> {
-    let open = matches!(state.pick.desk.showing()?.want, Want::Open { .. });
-    if entry.is_dir {
+    let want = state.pick.desk.showing()?.want;
+    let open = matches!(want, Want::Open { .. });
+    if entry.is_dir || matches!(want, Want::Keep { .. }) {
         return None;
     }
     let mut store = VfsStore { owner_pid: state.owner_pid };
@@ -147,12 +155,14 @@ pub fn key(state: &State, event: &InputEvent) -> Option<Act> {
         return None;
     }
     let save = matches!(s.want, Want::Save { .. });
+    let keep = matches!(s.want, Want::Keep { .. });
     let ctrl = event.flags & MOD_CTRL != 0;
     match (event.code, state.pick.asking) {
         (KEY_ESC, true) => Some(Act::Keep),
         (KEY_ESC, false) => Some(Act::SayNo),
         (KEY_ENTER, true) => Some(Act::WriteOver),
         (KEY_ENTER, false) if save && ctrl => Some(Act::SaveHere),
+        (KEY_ENTER, false) if keep => Some(Act::KeepFile),
         _ => None,
     }
 }
@@ -191,6 +201,14 @@ pub fn act(state: &mut State, what: Act, store: &mut dyn Store) -> EventOutcome 
         Act::Keep => {
             state.pick.asking = false;
             KEPT
+        }
+        Act::KeepFile => {
+            let status = desk.choose_keep(store);
+            refresh(state);
+            match status {
+                P_OK => KEPT_ON_DISK,
+                st => says(st).as_bytes(),
+            }
         }
         Act::SayNo => {
             desk.refuse();

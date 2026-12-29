@@ -26,7 +26,7 @@ use files_screen_proofs::fm::event_open::open_selected;
 use files_screen_proofs::fm::layout_measure::measure;
 use files_screen_proofs::fm::paint::paint;
 use files_screen_proofs::fm::pick::{
-    act, chose, heard, key, words, Act, KEPT, PICKED, SAID_NO, SAVING,
+    act, chose, heard, key, words, Act, KEPT, KEPT_ON_DISK, PICKED, SAID_NO, SAVING,
 };
 use files_screen_proofs::fm::pick_foot::{button_at, foot};
 use files_screen_proofs::fm::screen::Screen;
@@ -38,8 +38,10 @@ use nonos_toolkit::widgets::text;
 
 use crate::states;
 
+/// Files by path, the copies a power off keeps, and the status a keep is
+/// refused with.
 #[derive(Default)]
-struct Folders(BTreeMap<String, Vec<u8>>);
+struct Folders(BTreeMap<String, Vec<u8>>, BTreeMap<String, Vec<u8>>, Option<u8>);
 
 impl Store for Folders {
     fn read(&mut self, path: &str, offset: u64, max: usize) -> Result<Vec<u8>, StoreFailed> {
@@ -63,6 +65,14 @@ impl Store for Folders {
     fn finish(&mut self, part: &str, path: &str) -> Result<(), StoreFailed> {
         let b = self.0.remove(part).ok_or(StoreFailed)?;
         self.0.insert(path.into(), b);
+        Ok(())
+    }
+    fn keep(&mut self, path: &str) -> Result<(), u8> {
+        if let Some(status) = self.2 {
+            return Err(status);
+        }
+        let b = self.0.get(path).ok_or(E_IO)?.clone();
+        self.1.insert(path.into(), b);
         Ok(())
     }
 }
@@ -221,4 +231,77 @@ fn the_buttons_do_what_the_keys_do_and_long_names_fit_the_footer() {
         "the words stop before the buttons"
     );
     assert!(f.y + line_height(px).max(0) as u32 <= s.win_h);
+}
+
+const EDITOR: Sender<'static> = Sender { group: 52, in_front: true, name: "app.text_editor" };
+const NOTES: &str = "/Documents/notes.md";
+
+fn keep_asked(s: &mut State, store: &mut Folders) -> u8 {
+    let frame = pick_frame(ASK_KEEP, 0, &ask_keep_body(NOTES).unwrap()).unwrap();
+    pick_decode(&heard(s, &EDITOR, &frame, 1_000, store)).unwrap().status
+}
+
+fn keep_state(s: &mut State, store: &mut Folders) -> (u8, bool) {
+    let r = heard(s, &EDITOR, &pick_frame(STATE, 0, &[]).unwrap(), 1_100, store);
+    let f = pick_decode(&r).unwrap();
+    (f.status, kept_of(f.body))
+}
+
+#[test]
+fn a_keep_ask_names_the_asker_and_the_whole_path_and_enter_keeps_it() {
+    let mut s = states::documents_list();
+    let mut store = Folders::default();
+    store.0.insert(NOTES.into(), b"saved in the Editor".to_vec());
+    assert_eq!(keep_asked(&mut s, &mut store), P_OK);
+    let (said, acts) = words(&s).unwrap();
+    assert_eq!(
+        said,
+        "app.text_editor asks to keep /Documents/notes.md after power off: Enter keeps it, Esc says no"
+    );
+    assert_eq!(acts, [Act::KeepFile, Act::SayNo]);
+    at(&mut s, "notes.md");
+    let entry = s.entries[s.cursor].clone();
+    assert!(chose(&mut s, &entry).is_none(), "a click on a file picks nothing for a keep");
+    assert!(store.1.is_empty(), "nothing is kept before the person says yes");
+    assert_eq!(keep_state(&mut s, &mut store), (P_OK, false), "still waiting");
+    let yes = key(&s, &press(KEY_ENTER, 0)).unwrap();
+    assert_eq!(yes, Act::KeepFile);
+    act(&mut s, yes, &mut store);
+    assert_eq!(s.status, KEPT_ON_DISK);
+    assert_eq!(store.1[NOTES], b"saved in the Editor");
+    assert_eq!(keep_state(&mut s, &mut store), (P_OK, true));
+    assert!(words(&s).is_none(), "the footer is the window's own again");
+}
+
+#[test]
+fn esc_keeps_nothing_and_a_full_disk_is_said_to_both() {
+    let mut s = states::documents_list();
+    let mut store = Folders::default();
+    store.0.insert(NOTES.into(), b"x".to_vec());
+    keep_asked(&mut s, &mut store);
+    let no = key(&s, &press(KEY_ESC, 0)).unwrap();
+    act(&mut s, no, &mut store);
+    assert_eq!(keep_state(&mut s, &mut store).0, E_REFUSED);
+    assert!(store.1.is_empty());
+    store.2 = Some(E_FULL);
+    keep_asked(&mut s, &mut store);
+    act(&mut s, Act::KeepFile, &mut store);
+    assert_eq!(s.status, says(E_FULL).as_bytes());
+    assert_eq!(keep_state(&mut s, &mut store), (E_FULL, false));
+    assert!(store.1.is_empty());
+}
+
+#[test]
+fn the_keep_buttons_do_what_the_keys_do() {
+    let mut s = states::documents_list();
+    let mut store = Folders::default();
+    keep_asked(&mut s, &mut store);
+    let (w, h) = (1280, 720);
+    (s.win_w, s.win_h) = (w, h);
+    measure(&mut s, h);
+    let f = foot(&s, w, h).unwrap();
+    assert_eq!(f.buttons.map(|b| b.0), [Act::KeepFile, Act::SayNo]);
+    for (act, r) in f.buttons {
+        assert_eq!(button_at(&s, (r.x + r.w / 2) as i32, (r.y + r.h / 2) as i32), Some(act));
+    }
 }

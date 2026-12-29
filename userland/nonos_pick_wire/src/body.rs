@@ -19,7 +19,7 @@
 
 use alloc::vec::Vec;
 
-use super::{plain_name, CHOSEN, CHUNK_MAX, WAITING};
+use super::{kept_path, plain_name, CHOSEN, CHUNK_MAX, KEPT, WAITING};
 
 fn u64_at(b: &[u8], at: usize) -> Option<u64> {
     Some(u64::from_le_bytes(b.get(at..at + 8)?.try_into().ok()?))
@@ -53,6 +53,23 @@ pub fn ask_save_of(body: &[u8]) -> Option<(u64, &[u8])> {
 }
 
 /// `STATE`'s reply: waiting, or chosen with the size and plain name.
+pub fn ask_keep_body(path: &str) -> Option<Vec<u8>> {
+    kept_path(path.as_bytes()).map(|p| p.as_bytes().to_vec())
+}
+
+pub fn ask_keep_of(body: &[u8]) -> Option<&str> {
+    kept_path(body)
+}
+
+/// The state a keep ask ends in once Files kept the file.
+pub fn kept_body() -> Vec<u8> {
+    alloc::vec![KEPT]
+}
+
+pub fn kept_of(body: &[u8]) -> bool {
+    body == [KEPT]
+}
+
 pub fn state_body(chosen: Option<(u64, &str)>) -> Vec<u8> {
     match chosen {
         None => alloc::vec![WAITING],
