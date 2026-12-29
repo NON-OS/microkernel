@@ -26,6 +26,11 @@ const INPUT_POINTER_ABS_BIT: u32 = 1 << 3;
 const INPUT_WHEEL_BIT: u32 = 1 << 4;
 const INPUT_BUTTON_DOWN_BIT: u32 = 1 << 5;
 
+/// The least content size Processes lays out at: the narrow rail, the four
+/// cards and the table with its name, pid and figures, under a half of a
+/// 1366 by 768 screen, so it opens on a half beside the Terminal.
+pub const LEAST: (u32, u32) = (600, 440);
+
 pub fn manifest() -> AppManifest {
     AppManifest {
         title: "NØNOS Processes".as_bytes(),
