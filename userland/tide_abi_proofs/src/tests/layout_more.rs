@@ -103,3 +103,27 @@ fn receipt_fields() {
     );
     assert_eq!(Receipt::SEALED, 288);
 }
+
+#[test]
+fn text_calls() {
+    use tide_abi::{Ids, Text, TextTokens};
+    check(
+        "text_v1",
+        &Text { model: 3, chat: 1, n_bytes: 11 },
+        &[("model", N(3)), ("chat", N(1)), ("n_bytes", N(11)), ("reserved", N(0))],
+    );
+    check("text_tokens_v1", &TextTokens { n_tokens: 9, n_stop: 2 }, &[("n_tokens", N(9)), ("n_stop", N(2))]);
+    check("ids_v1", &Ids { model: 3, n_tokens: 9 }, &[("model", N(3)), ("n_tokens", N(9))]);
+}
+
+#[test]
+fn a_text_call_with_another_chat_value_or_reserved_word_is_refused() {
+    use tide_abi::{Body, Reader, Text};
+    let mut bytes = super::layout_check::encoded(&Text { model: 3, chat: 1, n_bytes: 0 });
+    assert!(Text::get(&mut Reader::new(&bytes)).is_ok());
+    bytes[4] = 2;
+    assert!(Text::get(&mut Reader::new(&bytes)).is_err(), "chat is 0 or 1");
+    bytes[4] = 1;
+    bytes[12] = 1;
+    assert!(Text::get(&mut Reader::new(&bytes)).is_err(), "reserved is 0");
+}

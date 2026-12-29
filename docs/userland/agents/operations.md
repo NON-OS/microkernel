@@ -40,7 +40,7 @@ projects per hour of the wall time of the run, the time of every project counted
 ## With no flags
 
 A run that names no models asks the shipped set of its machine class
-[`abi/engine.toml:383`](../../../abi/engine.toml#L383 "agents_4g") [`cli/shipped.rs:35`](../../../userland/agent_forge/src/cli/shipped.rs#L35 "AGENTS"): the class is chosen by
+[`abi/engine.toml:413`](../../../abi/engine.toml#L413 "agents_4g") [`cli/shipped.rs:35`](../../../userland/agent_forge/src/cli/shipped.rs#L35 "AGENTS"): the class is chosen by
 the `MemAvailable` of the machine [`cli/memory.rs:24`](../../../userland/agent_forge/src/cli/memory.rs#L24 "available_mib"), or named with
 `--class 4g|8g|16g|32g`. [`cli/models.rs:18`](../../../userland/agent_forge/src/cli/models.rs#L18 "class") The files are looked for in `--models-dir`, else
 `$NONOS_MODELS`, else `~/.nonos/models` [`cli/models.rs:47`](../../../userland/agent_forge/src/cli/models.rs#L47 "NONOS_MODELS"), by the sizes `MODELS.md` pins,

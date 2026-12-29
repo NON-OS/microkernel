@@ -35,10 +35,12 @@ pub enum Op {
     PutSource = 15,
     Depart = 16,
     Arrive = 17,
+    Tokenize = 18,
+    Detokenize = 19,
 }
 
 impl Op {
-    pub const ALL: [Op; 17] = [
+    pub const ALL: [Op; 19] = [
         Op::OpenModel,
         Op::CloseModel,
         Op::PutPrefix,
@@ -56,6 +58,8 @@ impl Op {
         Op::PutSource,
         Op::Depart,
         Op::Arrive,
+        Op::Tokenize,
+        Op::Detokenize,
     ];
 
     pub fn from_u16(v: u16) -> Option<Op> {

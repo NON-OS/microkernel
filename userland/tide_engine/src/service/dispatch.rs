@@ -73,6 +73,8 @@ impl Service {
             Op::PutSource => self.put_source(caller, r, out),
             Op::Depart => self.depart(caller, host, r, out),
             Op::Arrive => self.arrive(caller, host, r, out),
+            Op::Tokenize => self.tokenize(host, r, out),
+            Op::Detokenize => self.detokenize(host, r, out),
         };
         match answer {
             Ok(n) => Ok(n),

@@ -101,7 +101,7 @@ scalar by `tide_engine_proofs`, so a faster kernel prints the same tokens
 
 `tools/nonos_tide_ladder` boots a NØNOS image with the capsule on each
 tier (`abi/engine.toml` `[tiers_v1]`: 4g, 8g, 16g, 32g, 64g,
-[`abi/engine.toml:331`](../../../abi/engine.toml#L331 "classes")), runs the
+[`abi/engine.toml:361`](../../../abi/engine.toml#L361 "classes")), runs the
 gate sessions and records tokens, receipts, tok/s and memory as gate
 rows. Figures on this page are from a Linux host; the release figures
 are those of the ladder, listed in `docs/release/0.9.4-tide-ladder.md`.

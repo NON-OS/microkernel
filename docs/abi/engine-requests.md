@@ -5,7 +5,7 @@ This page covers sessions, shared prefixes and requests, how the engine batches 
 ## Sessions, prefixes and requests
 
 A session is the context of one agent: its tokens and its KV cache, stored at
-`kv_bits` per value ([`abi/engine.toml:75-78`](../../abi/engine.toml#L75-L78 "kv_bits")). At 4 bits the values are 4-bit and the keys 8-bit,
+`kv_bits` per value ([`abi/engine.toml:77-80`](../../abi/engine.toml#L77-L80 "kv_bits")). At 4 bits the values are 4-bit and the keys 8-bit,
 since 4-bit keys change too many of the tokens of a model ([`userland/tide_engine/src/kv/format.rs:52-58`](../../userland/tide_engine/src/kv/format.rs#L52-L58 "keys")). Sessions are cheap
 and many may exist; an idle one is
 hibernated to the SSD as a kernel object and resumed exactly ([`userland/tide_engine/src/engine/hibernate.rs:16-19`](../../userland/tide_engine/src/engine/hibernate.rs#L16-L19 "vault")), by the
@@ -23,18 +23,18 @@ the kernel gives the same pid finds none of them ([`userland/tide_engine/src/ser
 
 `put_prefix` processes a token prefix once and keeps its cache; sessions
 opened on that prefix start from it without recomputing or copying it ([`userland/tide_engine/src/engine/prefix.rs:16-17`](../../userland/tide_engine/src/engine/prefix.rs#L16-L17 "cache kept")). Its
-id is the SHA-256 of `"tide.prefix.v1"`, the model digest and the tokens ([`abi/engine.toml:161`](../../abi/engine.toml#L161 "tide.prefix.v1")).
+id is the SHA-256 of `"tide.prefix.v1"`, the model digest and the tokens ([`abi/engine.toml:163`](../../abi/engine.toml#L163 "tide.prefix.v1")).
 `put_prefix` runs the prefix at the 4-bit width, the one agents run at ([`userland/tide_engine/src/service/models.rs:64-78`](../../userland/tide_engine/src/service/models.rs#L64-L78 "Q4"));
 the engine computes it at another width once, when the first session at
 that width opens on it ([`userland/tide_engine/src/service/sessions.rs:49-53`](../../userland/tide_engine/src/service/sessions.rs#L49-L53 "another width")).
 
-`submit` appends tokens to a session and asks for up to `max_new` more ([`abi/engine.toml:183`](../../abi/engine.toml#L183 "max_new")); one
+`submit` appends tokens to a session and asks for up to `max_new` more ([`abi/engine.toml:185`](../../abi/engine.toml#L185 "max_new")); one
 request runs per session at a time ([`userland/tide_engine/src/engine/submit.rs:41-42`](../../userland/tide_engine/src/engine/submit.rs#L41-L42 "EBUSY")). A token is sampled from the logits of a
 token the request runs, so a request that asks for tokens with no input on a
 session whose every token is cached is `EINVAL`
 ([`userland/tide_engine/src/engine/submit.rs:44`](../../userland/tide_engine/src/engine/submit.rs#L44 "sampled")). `poll` hands back the tokens generated
 so far and the state of the request: running, or finished by length, by a stop
-token, by `cancel`, or by reaching the context limit ([`abi/engine.toml:213-218`](../../abi/engine.toml#L213-L218 "tokens_v1.state")).
+token, by `cancel`, or by reaching the context limit ([`abi/engine.toml:243-248`](../../abi/engine.toml#L243-L248 "tokens_v1.state")).
 
 `depart` closes a session of the caller and answers its image (spec, context
 and request, closed by a SHA-256; [`userland/tide_engine/src/engine/moved_read.rs:63`](../../userland/tide_engine/src/engine/moved_read.rs#L63 "sum")); `arrive` opens it as a session of the caller
@@ -43,6 +43,19 @@ on a model of the same digest, its request going on where it stood
 the padding zero (`EINVAL` if not; [`userland/tide_engine/src/service/moving.rs:69-71`](../../userland/tide_engine/src/service/moving.rs#L69-L71 "EINVAL")). A session too long for the reply (`E2BIG`)
 stays; one asleep moves unwoken, its cache taken from the vault, and one on a
 prefix arrives on it, run again where not held ([`userland/tide_engine_proofs/src/tests/service_move_asleep.rs:29`](../../userland/tide_engine_proofs/src/tests/service_move_asleep.rs#L29 "a_session_asleep"), [`userland/tide_engine_proofs/src/tests/service_move_prefix.rs:78`](../../userland/tide_engine_proofs/src/tests/service_move_prefix.rs#L78 "a_session_on_a_prefix")).
+
+## Text and tokens
+
+The engine speaks tokens, so an agent that holds none of the files of a
+model has it read text for it: `tokenize` takes UTF-8 text packed four bytes
+to a `u32` word and answers the tokens of the open model, and with `chat` 1
+the text as one user turn of its chat template up to the turn of the
+assistant, with the tokens that end that turn ([`abi/engine.toml:207-218`](../../abi/engine.toml#L207-L218 "text_v1")); `detokenize` answers the bytes of tokens, special tokens left out
+([`abi/engine.toml:222-225`](../../abi/engine.toml#L222-L225 "ids_v1")). The service answers ENOENT for a handle that names no open model and
+E2BIG past 256 KiB of text or 64 Ki tokens ([`userland/tide_engine/src/service/text.rs:36-56`](../../userland/tide_engine/src/service/text.rs#L36-L56 "tokenize")). The
+vocabulary is that the host read from the file of the model; a host that reads none answers ENOSYS
+([`userland/tide_engine/src/service/host.rs:61`](../../userland/tide_engine/src/service/host.rs#L61 "tokenize")), as a release build of engine.tide does: only the development set,
+which the agents run on, reads it ([`userland/capsule_tide/src/host/serve.rs:84`](../../userland/capsule_tide/src/host/serve.rs#L84 "tokenize")).
 
 ## Waves
 
@@ -54,7 +67,7 @@ of a session proposes `draft_k` tokens before the wave, at most `draft_k_max` (1
 a session can advance up to `draft_k + 1` tokens per wave ([`userland/tide_engine/src/engine/wave_plan.rs:94-99`](../../userland/tide_engine/src/engine/wave_plan.rs#L94-L99 "proposed")).
 
 `put_source` gives a session a span of a file its agent was granted, as
-tokens ([`abi/engine.toml:121-126`](../../abi/engine.toml#L121-L126 "put_source")). When the draft model of a session proposes nothing, the engine looks up
+tokens ([`abi/engine.toml:123-128`](../../abi/engine.toml#L123-L128 "put_source")). When the draft model of a session proposes nothing, the engine looks up
 the last three tokens of the context in its spans and, where they occur (the
 longest match back to 32 tokens, the latest among equals), proposes up to
 32 tokens that follow them ([`userland/tide_engine/src/engine/copy.rs:97-107`](../../userland/tide_engine/src/engine/copy.rs#L97-L107 "propose_copies"), [`userland/tide_engine/src/engine/copy.rs:30-33`](../../userland/tide_engine/src/engine/copy.rs#L30-L33 "KEY")). The wave keeps a proposal only while it is the
@@ -70,12 +83,12 @@ given, and a run copied from it takes one wave ([`userland/tide_engine/src/engin
 | `wave` | In every wave |
 | `background` | In the slots wave sessions leave free ([`userland/tide_engine/src/engine/wave_plan.rs:45-50`](../../userland/tide_engine/src/engine/wave_plan.rs#L45-L50 "Background")) |
 
-The values are those of `[priority]` ([`abi/engine.toml:49-55`](../../abi/engine.toml#L49-L55 "Interactive")).
+The values are those of `[priority]` ([`abi/engine.toml:51-57`](../../abi/engine.toml#L51-L57 "Interactive")).
 
 ## Sampling
 
 Temperature and top-p are Q16 fixed point (65536 is 1.0) so a request means
-the same on every machine ([`abi/engine.toml:185`](../../abi/engine.toml#L185 "request means")); temperature 0 is greedy, ties going to the lower
+the same on every machine ([`abi/engine.toml:187`](../../abi/engine.toml#L187 "request means")); temperature 0 is greedy, ties going to the lower
 token id ([`userland/tide_engine/src/sample/sampler.rs:41-50`](../../userland/tide_engine/src/sample/sampler.rs#L41-L50 "argmax")). Otherwise the candidates are the `top_k` highest logits (all when
 0), ordered by logit and then token id. Each gets the weight
 `expf((logit - max) * 65536 / temperature_16)` in f32, `max` being the

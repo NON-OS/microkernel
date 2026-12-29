@@ -45,6 +45,8 @@ replay        = 14
 put_source    = 15
 depart        = 16
 arrive        = 17
+tokenize      = 18
+detokenize    = 19
 
 # Interactive sessions are served between waves (one stays fast while the
 # tide runs); wave sessions ride every wave; background sessions ride only
@@ -193,6 +195,34 @@ n_stop         = {offset = 16, type = "u32"}
 temperature_16 = {offset = 20, type = "u32"}
 top_k          = {offset = 24, type = "u32"}
 top_p_16       = {offset = 28, type = "u32"}
+
+# tokenize: text as the tokens of the open model, read with its own
+# vocabulary, for an agent that holds none of its files. chat 0 takes the
+# text as it is; chat 1 takes it as one user turn of the chat template of the
+# model, up to the turn of the assistant. Followed by n_bytes of UTF-8 text
+# packed into u32 words, four bytes each, little-endian, the last padded
+# with 0. The reply is [text_tokens_v1]: n_tokens tokens of the text, then
+# n_stop tokens that end a turn of the model. A build that reads no
+# vocabulary answers ENOSYS.
+[text_v1]
+size_bytes = 16
+model    = {offset = 0,  type = "u32"}
+chat     = {offset = 4,  type = "u32"}
+n_bytes  = {offset = 8,  type = "u32"}
+reserved = {offset = 12, type = "u32", value = 0}
+
+[text_tokens_v1]
+size_bytes = 8
+n_tokens = {offset = 0, type = "u32"}
+n_stop   = {offset = 4, type = "u32"}
+
+# detokenize: the bytes of n_tokens tokens of the open model, special tokens
+# left out. Followed by the n_tokens tokens. The reply is [text_v1] with the
+# model echoed and chat 0, and the bytes packed as tokenize takes them.
+[ids_v1]
+size_bytes = 8
+model    = {offset = 0, type = "u32"}
+n_tokens = {offset = 4, type = "u32"}
 
 # poll: wait up to timeout_ms (0 looks once) for tokens of the session
 # current request. The reply is [tokens_v1] and n_tokens u32 tokens.

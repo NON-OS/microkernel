@@ -107,6 +107,7 @@ mod service_move_asleep;
 mod service_move_prefix;
 mod service_owner;
 mod service_refusals;
+mod service_text;
 mod service_wire;
 mod speculative;
 mod split;

@@ -98,4 +98,22 @@ impl<'a> Host for Tiny<'a> {
     fn alive(&self, pid: u32) -> bool {
         !self.dead.contains(&pid)
     }
+
+    fn tokenize(&self, _model: u32, text: &str, chat: bool) -> Result<(Vec<u32>, Vec<u32>), i32> {
+        if !self.words {
+            return Err(errno::ENOSYS);
+        }
+        let bytes = text.bytes().map(u32::from);
+        Ok(match chat {
+            true => ([300].into_iter().chain(bytes).chain([301]).collect(), vec![302]),
+            false => (bytes.collect(), vec![]),
+        })
+    }
+
+    fn detokenize(&self, _model: u32, ids: &[u32]) -> Result<Vec<u8>, i32> {
+        if !self.words {
+            return Err(errno::ENOSYS);
+        }
+        Ok(ids.iter().filter(|i| **i < 256).map(|i| *i as u8).collect())
+    }
 }
