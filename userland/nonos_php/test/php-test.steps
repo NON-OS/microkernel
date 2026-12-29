@@ -11,9 +11,10 @@
 # resume records as a CRASH, and is nothing at a prompt; each round types
 # the passphrase first, which unlocks a locked screen and is a harmless
 # "not found" at the prompt otherwise. Boot 033 ran about 1.6 cases a
-# second, so 6 rounds reach the last of the 7120 with room to spare
-# (test_php.py holds them to it); else the next boot starts there (python3 -m
-# nonos_libc_compare.rounds next). The results are the
+# second; a shared boot of run 52533626407 ran 0.88, after hours of other
+# rows, and reached case 5711 in 6 rounds. 9 rounds reach the last of the
+# 7120 at that pace with room to spare (test_php.py holds them to it); else
+# the next boot starts there (python3 -m nonos_libc_compare.rounds next). The results are the
 # RUN/PASS/FAIL/CRASH/SKIP/BATCH/SUMMARY lines, on the Terminal and in
 # serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
@@ -122,5 +123,32 @@ type:php-test resume
 key:ret
 upto:BATCH|SUMMARY:1140
 shot:run-06
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:php-test resume
+key:ret
+upto:BATCH|SUMMARY:1140
+shot:run-07
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:php-test resume
+key:ret
+upto:BATCH|SUMMARY:1140
+shot:run-08
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:php-test resume
+key:ret
+upto:BATCH|SUMMARY:1140
+shot:run-09
 # A run that never printed its verdict fails here, not in the comparison.
 ends:SUMMARY total|BATCH:900
