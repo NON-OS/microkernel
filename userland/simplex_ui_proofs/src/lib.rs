@@ -95,6 +95,8 @@ mod start_probe_tests;
 #[cfg(test)]
 pub mod start_tests;
 #[cfg(test)]
+mod start_walk_tests;
+#[cfg(test)]
 mod transcript_tests;
 #[cfg(test)]
 mod transfer_tests;
