@@ -19,8 +19,9 @@
 //! fixed line for each step of a chat a two-machine walk waits on: the
 //! core ready, an address made, a contact joined, a message sent or
 //! received, a file received whole, a message deleted by the contact, the
-//! chats kept by the box and a save of them whole, and the window stopped
-//! on setup's choice. A step's line names no one and carries no text. The
+//! chats kept by the box and a save of them whole, the window asking for
+//! the name of a core with no profile yet, and the window stopped on
+//! setup's choice. A step's line names no one and carries no text. The
 //! lines exist only in a build with the `invitation-line` feature, which
 //! Capsule.mk names in CAPSULE_DEV_CARGO_FEATURES alone; a release build
 //! has no such line and no text of it.
@@ -56,6 +57,7 @@ pub enum Step {
     DeletedByContact,
     Kept,
     Saved,
+    NameAsked,
     NotAllowed,
 }
 
@@ -72,6 +74,7 @@ pub fn step_line(step: Step) -> Option<String> {
         Step::DeletedByContact => "[SIMPLEX] message deleted by contact",
         Step::Kept => "[SIMPLEX] chats kept",
         Step::Saved => "[SIMPLEX] chats saved",
+        Step::NameAsked => "[SIMPLEX] name asked",
         Step::NotAllowed => "[SIMPLEX] stopped: setup runs only NONOS software",
     }))
 }
@@ -86,6 +89,16 @@ impl super::state::Model {
     /// The line of `step`, for the pump to write, in a development build.
     pub(super) fn say_step(&mut self, step: Step) {
         self.serial.extend(step_line(step));
+    }
+
+    /// A core with no profile yet ended without listening: the name field
+    /// takes the keys, the notice says why, and a development build says
+    /// so on serial, the name itself never. True: the window must repaint.
+    pub fn asked_name(&mut self) -> bool {
+        self.focus = Focus::Name;
+        self.notice = String::from(super::says::NO_PROFILE);
+        self.say_step(Step::NameAsked);
+        true
     }
 
     /// The window stopped for `why`: shown once, with the list in front of

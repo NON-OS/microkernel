@@ -81,7 +81,10 @@ a:until:[TERM-OPEN] SimpleX opened:60
 a:logged:[LINUX] the tool is on the install medium: nothing fetched:900
 a:then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
 a:then:[LINUX] installed:900
-a:then:[SIMPLEX] core ready:300
+a:then:[SIMPLEX] name asked:600
+a:type:keptchata
+a:key:ret
+a:then:[SIMPLEX] core ready:900
 b:logged:[SETUP] kept from an earlier boot; the consent kept no longer holds, asking:1800
 b:logged:[SETUP] keyboard held:300
 b:key:down
@@ -109,7 +112,10 @@ b:until:[TERM-OPEN] SimpleX opened:60
 b:logged:[LINUX] the tool is on the install medium: nothing fetched:900
 b:then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
 b:then:[LINUX] installed:900
-b:then:[SIMPLEX] core ready:300
+b:then:[SIMPLEX] name asked:600
+b:type:keptchatb
+b:key:ret
+b:then:[SIMPLEX] core ready:900
 a:type:/server {SMP}
 a:key:ret
 b:type:/server {SMP}

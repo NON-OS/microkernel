@@ -88,6 +88,10 @@ a:until:[TERM-OPEN] SimpleX opened:60
 a:logged:[LINUX] the tool is on the install medium: nothing fetched:900
 a:then:[LINUX] every Debian package it pins is on the install medium: nothing fetched:300
 a:then:[LINUX] installed:900
+a:then:[SIMPLEX] name asked:600
+a:type:hourname1
+a:key:ret
+a:then:[SIMPLEX] core ready:900
 a:wait:30
 a:shot:simplex
 a:key:ctrl+d

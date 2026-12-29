@@ -26,6 +26,7 @@ first, by that name. Each machine boots in a state folder of its own, so
 the two share nothing but the rig.
 
   tools/nonos-drive-pair --image IMG --out DIR --steps FILE [--qemu-arg ARG ...] [--kept a|b]
+                        [--record a=A.mp4] [--record b=B.mp4]
 
 DIR/a and DIR/b hold the serial.log, qemu.log and shots of each machine. A side
 named by --kept keeps a disk: the installer writes it first, from the
@@ -41,9 +42,15 @@ each boot after the first logs to serial-N.log. --qemu-arg goes to a side
 that keeps no disk; every boot of the walk, and none of the installer,
 takes the IOMMU lane (NET_LANE) that brings up its network card. Steps
 that name side a alone boot that machine alone, on the same rig: DIR/a
-holds its logs."""
+holds its logs.
+
+--record films a side as nonos-drive --record films a drive
+(nonos_drive/record.py): its own X display, the machine full screen on it
+through every boot of the walk, the installer's too, and ffmpeg from the
+first power-on to the end; a say: step of that side captions its film."""
 
 import argparse
+import contextlib
 import shutil
 import subprocess
 import sys
@@ -56,7 +63,7 @@ sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
 import nonos_smp_rig as rig  # noqa: E402
 import nonos_test_image as ti  # noqa: E402
-from nonos_drive import machine, pair  # noqa: E402
+from nonos_drive import machine, pair, record  # noqa: E402
 from nonos_drive.step import CLOCK, run  # noqa: E402
 from nonos_qemu import smp_host  # noqa: E402
 from nonos_smp_rig import onion  # noqa: E402
@@ -118,6 +125,18 @@ def started_again(side, kept, boots, boot, boots_of):
     return boot(side, (*ti.KEPT_MACHINE["second"], *NET_LANE), f"serial-{boots_of[side]}.log")
 
 
+def filmed(asked, named):
+    """{side: Path} of each --record SIDE=OUT, or ValueError naming the
+    first that names no machine of the walk, a side twice, or no file."""
+    films = {}
+    for one in asked:
+        side, eq, path = one.partition("=")
+        if not eq or not path or side not in named or side in films:
+            raise ValueError(f"--record {one}: SIDE=OUT.mp4, each side of the steps at most once")
+        films[side] = Path(path)
+    return films
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--image", required=True)
@@ -126,6 +145,8 @@ def main(argv=None):
     ap.add_argument("--qemu-arg", action="append", default=[])
     ap.add_argument("--kept", action="append", default=[], choices=("a", "b"),
                     help="a side whose disk the installer writes first and that boots from it (repeatable)")
+    ap.add_argument("--record", action="append", default=[], metavar="SIDE=OUT.mp4",
+                    help="film side a or b of the walk to OUT.mp4 (repeatable, once a side)")
     ap.add_argument("--port", type=smp_host.port, default=smp_host.DEFAULT_PORT,
                     help=f"where the server of the rig listens on 127.0.0.1 (default {smp_host.DEFAULT_PORT})")
     a = ap.parse_args(argv)
@@ -134,6 +155,7 @@ def main(argv=None):
         named = pair.sides(steps)
         if not set(a.kept) <= set(named):
             raise ValueError(f"--kept {', '.join(sorted(set(a.kept) - set(named)))}: the steps name no such machine")
+        to_film = filmed(a.record, named)
         program = rig.fetched()
         tor = onion.fetched(rig.CACHE, rig.get)
     except (OSError, ValueError) as why:
@@ -142,7 +164,8 @@ def main(argv=None):
     from qmp import Qmp
     rig_dir = Path(tempfile.mkdtemp(prefix="smp-rig-"))
     states = {s: Path(tempfile.mkdtemp(prefix=f"pair-{s}-")) for s in named}
-    served, boots = onion.Rig(program, tor, rig_dir, a.port), {}
+    served, boots, films = onion.Rig(program, tor, rig_dir, a.port), {}, {}
+    filming = contextlib.ExitStack()
     try:
         try:
             address = served.up(rig.set_up, rig.start)
@@ -156,7 +179,8 @@ def main(argv=None):
             serial = out[side] / name
             serial.write_text("")
             args = [*args, "--state", str(states[side])]
-            qemu = machine.start(ROOT, a.image, out[side], serial, args)
+            film = films.get(side)
+            qemu = machine.start(ROOT, a.image, out[side], serial, args, film.display if film else None)
             boots[side] = (qemu, None)
             boots[side] = (qemu, Qmp(str(states[side] / "qmp.sock"), wait=600))
             return boots[side][1], str(serial)
@@ -164,6 +188,8 @@ def main(argv=None):
         for s in named:
             out[s] = a.out / s
             out[s].mkdir(parents=True, exist_ok=True)
+        for s, path in sorted(to_film.items()):
+            films[s] = filming.enter_context(record.filming(ROOT, path, out[s]))
         for s in sorted(set(a.kept)):
             if (why := installed(s, boot, out[s])) is not None:
                 print(f"nonos-drive-pair: {why}")
@@ -183,7 +209,13 @@ def main(argv=None):
         def restart(side):
             return started_again(side, a.kept, boots, boot, boots_of)
 
-        ok, why = pair.walk(machines, steps, out, run, CLOCK, given={"SMP": address}, restart=restart)
+        side_of = {out[s]: s for s in named}
+
+        def take(q, step, folder, serial):
+            return run(q, step, folder, serial, films.get(side_of.get(folder)))
+
+        ok, why = pair.walk(machines, steps, out, take, CLOCK, given={"SMP": address}, restart=restart)
+        ok = all([record.cut(f) for f in films.values()]) and ok
         print(f"nonos-drive-pair: {'every step happened' if ok else why}")
         return 0 if ok else 1
     finally:
@@ -193,6 +225,7 @@ def main(argv=None):
             except Exception:
                 pass
             machine.stop(qemu)
+        filming.close()
         served.down()
         for d in (rig_dir, *states.values()):
             shutil.rmtree(d, ignore_errors=True)

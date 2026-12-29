@@ -36,10 +36,7 @@ impl SimplexUi {
                 model.focus = Focus::Name;
                 format!("a name of at most {NAME_MAX} bytes, with no control characters")
             }
-            (Phase::Ask, f) if f != Focus::Name => {
-                model.focus = Focus::Name;
-                "SimpleX has no profile on this computer yet".into()
-            }
+            (Phase::Ask, f) if f != Focus::Name => return model.asked_name(),
             (Phase::Up, Focus::Name | Focus::Named) => {
                 model.focus = Focus::List;
                 String::new()

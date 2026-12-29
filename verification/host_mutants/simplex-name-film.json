@@ -1,0 +1,262 @@
+[
+  {
+    "name": "stick-no-name",
+    "file": "userland/capsule_linux/test/simplex-stick.steps",
+    "old": "then:[SIMPLEX] name asked:600\ntype:stickuser1\nkey:ret\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "pair-no-name",
+    "file": "userland/capsule_simplex_ui/test/pair.steps",
+    "old": "then:[SIMPLEX] name asked:600\ntype:pairuser1\nkey:ret\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "kept-b-no-name",
+    "file": "userland/capsule_simplex_ui/test/pair-kept.steps",
+    "old": "b:then:[SIMPLEX] name asked:600\nb:type:keptchatb\nb:key:ret\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "first-hour-no-name",
+    "file": "tools/nonos_test_image/kept/first-hour.steps",
+    "old": "a:then:[SIMPLEX] name asked:600\na:type:hourname1\na:key:ret\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "stick-ready-before-name",
+    "file": "userland/capsule_linux/test/simplex-stick.steps",
+    "old": "then:[SIMPLEX] name asked:600\ntype:stickuser1\nkey:ret\nthen:[SIMPLEX] core ready:900\n",
+    "new": "then:[SIMPLEX] core ready:900\nthen:[SIMPLEX] name asked:600\ntype:stickuser1\nkey:ret\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "both-a-not-off",
+    "file": "userland/capsule_simplex_ui/test/pair-kept-both.steps",
+    "old": "a:key:power\na:then:[SHELL] power off asked",
+    "new": "a:then:[SHELL] power off asked",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "both-b-restart-as-a",
+    "file": "userland/capsule_simplex_ui/test/pair-kept-both.steps",
+    "old": "b:then:[POWER] leave::300\nb:restart\n",
+    "new": "b:then:[POWER] leave::300\na:restart\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "both-no-message-after",
+    "file": "userland/capsule_simplex_ui/test/pair-kept-both.steps",
+    "old": "b:type:again from b, after the start again\nb:key:ret\nb:then:[SIMPLEX] message sent:120\na:then:[SIMPLEX] message received:600\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "both-b-not-kept",
+    "file": "userland/capsule_simplex_ui/test/pair-kept-both.steps",
+    "old": "b:type:/keep\nb:key:ret\n",
+    "new": "",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "both-name-again",
+    "file": "userland/capsule_simplex_ui/test/pair-kept-both.steps",
+    "old": "a:then:[SIMPLEX] chats kept:600\n",
+    "new": "a:then:[SIMPLEX] name asked:600\na:then:[SIMPLEX] chats kept:600\n",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "film-not-shown",
+    "file": "tools/nonos-drive-pair",
+    "old": "film.display if film else None)",
+    "new": "None)",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "film-no-captions",
+    "file": "tools/nonos-drive-pair",
+    "old": "run(q, step, folder, serial, films.get(side_of.get(folder)))",
+    "new": "run(q, step, folder, serial, None)",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "film-side-twice",
+    "file": "tools/nonos-drive-pair",
+    "old": "or side not in named or side in films:",
+    "new": "or side not in named:",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "film-any-side",
+    "file": "tools/nonos-drive-pair",
+    "old": "or side not in named or side in films:",
+    "new": "or side in films:",
+    "crate": "tools",
+    "cmd": [
+      "python3",
+      "-m",
+      "unittest",
+      "-q",
+      "nonos_drive.test_pair",
+      "nonos_drive.test_drive_pair",
+      "nonos_test_image.test_pairs"
+    ]
+  },
+  {
+    "name": "name-unsaid",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "        self.say_step(Step::NameAsked);\n",
+    "new": "",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "name_is_asked",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "name-focus-kept",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "        self.focus = Focus::Name;\n        self.notice = String::from(super::says::NO_PROFILE);",
+    "new": "        self.notice = String::from(super::says::NO_PROFILE);",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "name_is_asked",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  },
+  {
+    "name": "name-line-text",
+    "file": "userland/capsule_simplex_ui/src/model/dev_line.rs",
+    "old": "\"[SIMPLEX] name asked\"",
+    "new": "\"[SIMPLEX] asked\"",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "name_is_asked",
+    "args": [
+      "--features",
+      "invitation-line"
+    ]
+  }
+]
