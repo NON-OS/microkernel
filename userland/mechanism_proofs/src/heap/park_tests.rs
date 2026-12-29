@@ -119,3 +119,40 @@ fn a_run_whose_address_was_taken_stays_out_and_the_heap_grows_instead() {
         .count();
     assert_eq!(unmapped, 0, "no page handed out is one given back");
 }
+
+#[test]
+fn a_run_joins_the_parked_run_it_meets() {
+    use super::park::{joined, meets};
+    let (a, m) = (0x1000_0000usize, MIB);
+    assert!(meets(a, m, a + m, m), "right after");
+    assert!(meets(a + m, m, a, m), "right before");
+    assert!(!meets(a, m, a + 2 * m, m), "a gap between");
+    assert!(!meets(a, RUN_MAX, a + RUN_MAX, m), "past RUN_MAX together");
+    assert!(meets(a, RUN_MAX - m, a + RUN_MAX - m, m), "up to RUN_MAX");
+    assert_eq!(joined(0, 0, a, m), (a, m), "an empty slot takes the run");
+    assert_eq!(joined(a, m, a + m, m), (a, 2 * m));
+    assert_eq!(joined(a + m, m, a, m), (a, 2 * m));
+}
+
+/// The password hash takes its work area as 64 pieces of 1 MiB, in order,
+/// and frees them in the same order once the hash is made. All of it but
+/// what the heap keeps goes back to the kernel, though there are only
+/// SLOTS places for parked runs.
+#[test]
+fn a_work_area_freed_a_piece_at_a_time_goes_back_whole() {
+    use super::park::SLOTS;
+    let _s = serial();
+    let h = heap(8 * MIB, 256 * MIB);
+    let piece = Layout::from_size_align(1024 * 1024, 8).unwrap();
+    // SAFETY: valid layouts; each piece is freed once, in the layout it was taken in.
+    let pieces: Vec<*mut u8> = (0..64).map(|_| unsafe { h.alloc(piece) }).collect();
+    assert!(pieces.iter().all(|p| !p.is_null()));
+    let at_peak = MAPPED.load(core::sync::atomic::Ordering::Relaxed);
+    for &p in &pieces {
+        // SAFETY: each came from this heap with this layout, and is freed once.
+        unsafe { h.dealloc(p, piece) };
+    }
+    let given = at_peak - MAPPED.load(core::sync::atomic::Ordering::Relaxed);
+    const { assert!(SLOTS < 64, "more pieces than places, as in the keyring") };
+    assert!(given >= 64 * MIB - KEEP - 2 * RUN, "{} MiB of 64 given back", given / MIB);
+}

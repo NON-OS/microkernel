@@ -64,14 +64,13 @@ pub fn next_run(left: usize) -> Option<usize> {
 }
 
 /// Give back what `to_give` says, a run at a time; the bytes given. The
-/// caller holds GROWING, so no growth or unpark runs beside it.
+/// caller holds GROWING, so no growth or unpark runs beside it. A run that
+/// meets one already parked in the same region joins its slot, up to RUN_MAX,
+/// so a work area freed a piece at a time (the 1 MiB pieces of Argon2) goes
+/// back whole and does not spend every slot on its first pieces.
 pub(super) fn park(regions: &Regions) -> usize {
     let (mut left, mut given) = (to_give(free_bytes(regions)), 0);
-    for slot in 0..SLOTS {
-        if LEN[slot].load(Ordering::Relaxed) != 0 {
-            continue;
-        }
-        let Some(mut run) = next_run(left) else { break };
+    while let Some(mut run) = next_run(left) {
         let (block, layout) = loop {
             let Ok(layout) = Layout::from_size_align(run, PAGE) else { return given };
             // SAFETY: a valid layout; the block is ours until unpark frees it.
@@ -84,16 +83,54 @@ pub(super) fn park(regions: &Regions) -> usize {
         if block.is_null() {
             break;
         }
+        let at = block as usize;
+        let slot = joins(regions, at, run).or_else(free_slot);
+        let Some(slot) = slot else {
+            // SAFETY: the block came from `regions` in this layout and is still mapped.
+            unsafe { regions.dealloc(block, layout) };
+            break;
+        };
         if mk_munmap(block, run) != 0 {
             // SAFETY: the block came from `regions` in this layout and is still mapped.
             unsafe { regions.dealloc(block, layout) };
             break;
         }
-        AT[slot].store(block as usize, Ordering::Relaxed);
-        LEN[slot].store(run, Ordering::Relaxed);
+        let (start, len) =
+            joined(AT[slot].load(Ordering::Relaxed), LEN[slot].load(Ordering::Relaxed), at, run);
+        AT[slot].store(start, Ordering::Relaxed);
+        LEN[slot].store(len, Ordering::Relaxed);
         (left, given) = (left.saturating_sub(run), given + run);
     }
     given
+}
+
+/// The slot whose parked run `run` bytes at `at` meet, end to start or
+/// start to end, in the same region, while the two stay within RUN_MAX.
+fn joins(regions: &Regions, at: usize, run: usize) -> Option<usize> {
+    (0..SLOTS).find(|&s| {
+        let (start, len) = (AT[s].load(Ordering::Relaxed), LEN[s].load(Ordering::Relaxed));
+        len != 0 && meets(start, len, at, run) && regions.same_region(start, at)
+    })
+}
+
+fn free_slot() -> Option<usize> {
+    (0..SLOTS).find(|&s| LEN[s].load(Ordering::Relaxed) == 0)
+}
+
+/// Whether `run` at `at` meets the parked `len` at `start`, one right after
+/// the other, and the two together stay within RUN_MAX. Pure.
+pub fn meets(start: usize, len: usize, at: usize, run: usize) -> bool {
+    (start + len == at || at + run == start) && len + run <= RUN_MAX
+}
+
+/// The run a slot holds once `run` at `at` is parked in it: the new run when
+/// the slot is empty, else the two joined. Pure.
+pub fn joined(start: usize, len: usize, at: usize, run: usize) -> (usize, usize) {
+    if len == 0 {
+        (at, run)
+    } else {
+        (start.min(at), len + run)
+    }
 }
 
 /// What `unpark` found.

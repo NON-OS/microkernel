@@ -93,6 +93,19 @@ impl Regions {
         true
     }
 
+    /// Whether `a` and `b` lie in the same region, the newest that holds
+    /// each, so a range from one to the other goes back to one heap.
+    pub fn same_region(&self, a: usize, b: usize) -> bool {
+        let at = |x: usize| {
+            (0..self.count.load(Ordering::Acquire)).rev().find(|&i| {
+                self.start[i].load(Ordering::Relaxed) <= x
+                    && x < self.end[i].load(Ordering::Acquire)
+            })
+        };
+        let i = at(a);
+        i.is_some() && i == at(b)
+    }
+
     fn holding(&self, block: *mut u8) -> Option<&LockedHeap> {
         let at = block as usize;
         // Newest first: a range may lie in pages an older region gave back
