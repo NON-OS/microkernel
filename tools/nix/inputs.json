@@ -2131,6 +2131,7 @@
    "userland/capsule_process_manager/src/pm/critical.rs",
    "userland/capsule_process_manager/src/pm/format",
    "userland/capsule_process_manager/src/pm/format.rs",
+   "userland/capsule_process_manager/src/pm/format_caps.rs",
    "userland/capsule_process_manager/src/pm/manifest.rs",
    "userland/capsule_process_manager/src/pm/security/sensitive.rs",
    "userland/capsule_process_manager/src/pm/state/filter.rs",

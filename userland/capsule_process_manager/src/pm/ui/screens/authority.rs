@@ -25,7 +25,7 @@ use crate::pm::state::State;
 use super::super::chrome::Rect;
 use super::super::matrix_geom as geom;
 use super::super::table_geom::row_y;
-use super::super::{badge, hover_look};
+use super::super::{badge, hover_look, text};
 use super::{auth_cells, auth_legend};
 
 // The screen the hex `caps` dump could never be: one row per process, one column
@@ -37,9 +37,9 @@ use super::{auth_cells, auth_legend};
 pub fn paint(state: &State, fb: &mut PaintBuffer, r: &Rect) {
     let rows = state.filtered();
     let first = state.scroll.min(rows.len());
-    let shown = &rows[first..first + geom::shown(first, rows.len(), r.h)];
+    let shown = &rows[first..first + geom::shown(first, rows.len(), r.w, r.h)];
     let (cols, (hovered, pressed)) = (geom::cols(), hover_look::row(state));
-    let (grid, head) = (Rect { h: geom::grid_h(r.h), ..*r }, Table::new(&cols));
+    let (grid, head) = (Rect { h: geom::grid_h(r.w, r.h), ..*r }, Table::new(&cols));
     let ink = head.head_rect(grid, 0).map(Table::text_rect).unwrap_or_default();
     let names: Vec<String> =
         shown.iter().map(|row| badge::name(row.name(), ink.w, state.is_protected(row))).collect();
@@ -57,5 +57,20 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, r: &Rect) {
         }
         auth_cells::paint(fb, y, &centres, row.caps, protected);
     }
-    auth_legend::paint(fb, r);
+    let laid = geom::laid_in(*r);
+    heads(fb, &laid.heads);
+    auth_legend::paint(fb, &laid);
+}
+
+/// Each authority's code in its head, set as matrix_geom::heads says,
+/// centred across the column, in the muted ink the table titles in.
+fn heads(fb: &mut PaintBuffer, heads: &[(Rect, geom::HeadSet)]) {
+    let ink = nonos_toolkit::theme::roles().muted;
+    for &(cell, set) in heads {
+        let tops = geom::head_tops(cell, &set);
+        for (line, top) in set.lines.iter().zip(tops).take(set.n) {
+            let w = text::width_of(line, set.px);
+            text::left(fb, cell.x + cell.w.saturating_sub(w) / 2, top, line, ink, set.px);
+        }
+    }
 }

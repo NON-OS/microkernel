@@ -28,7 +28,7 @@ use super::Target;
 // so it has to come from whichever geometry module actually drew the rows.
 pub fn rows_visible(screen: Screen, pane: &Rect) -> usize {
     match screen {
-        Screen::Authority => matrix_geom::visible_rows(pane.h),
+        Screen::Authority => matrix_geom::visible_rows(pane.w, pane.h),
         Screen::Overview => table_geom::visible_rows(table_rect(pane).h),
         _ => table_geom::visible_rows(pane.h),
     }

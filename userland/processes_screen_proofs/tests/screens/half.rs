@@ -18,14 +18,18 @@
 //! the Terminal: the content area a half gives the window on a 1366x768, a
 //! 1080p and a 2160p screen, with no dock band, at its overview, its table
 //! and its authority screen. Its least size fits each half, so it asks for
-//! one. Drawn from the one test that holds the scale.
+//! one. On each half no authority head and no legend entry is cut or meets
+//! the next. Drawn from the one test that holds the scale.
 
 use nonos_app_skeleton::runner::chrome::{learn_display, quarters_for, work_area};
 use nonos_app_skeleton::runner::half_fit::{named_least, takes_half};
 use nonos_app_skeleton::runner::snap_rule::{half, Side};
 use nonos_app_skeleton::{App, PaintBuffer};
 use nonos_toolkit::decorations::content_rect_at;
-use processes_screen_proofs::pm::ProcessManager;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::{line_height, MIN_UI_PX};
+use nonos_toolkit::paint::measure_ttf;
+use processes_screen_proofs::pm::{entry_width, laid, ProcessManager, MATRIX};
 
 use crate::golden::check;
 use crate::shot::Shot;
@@ -68,6 +72,41 @@ pub fn check_halves() {
         assert!(takes_half(named_least(named, dw, dh), dw, dh, 0), "{dw}x{dh}: no half");
         for (name, press) in STATES {
             check(name, &shot(screen, press));
+        }
+        nothing_cut(screen);
+    }
+}
+
+/// On the right half of `dw` by `dh`, each authority head sets its code
+/// whole inside its column, a hairline clear of the next, and its lines fit
+/// the head's height; each legend entry fits its slot whole, inside the
+/// pane, clear of the slot after it.
+fn nothing_cut((dw, dh): (u32, u32)) {
+    let (w, h) = half_content(dw, dh);
+    let at = laid(w, h, false);
+    let hair = scale().hair();
+    assert_eq!(at.heads.len(), MATRIX.len(), "{dw}x{dh}: a head for each authority");
+    for ((cell, set), (_, code)) in at.heads.iter().zip(MATRIX.iter()) {
+        let joined: Vec<u8> = set.lines[..set.n].concat();
+        assert_eq!(joined, code.to_vec(), "{dw}x{dh}: the head is its code, never cut");
+        for line in &set.lines[..set.n] {
+            let lw = measure_ttf(core::str::from_utf8(line).unwrap(), set.px).max(0) as u32;
+            assert!(lw + 2 * hair <= cell.w, "{dw}x{dh}: {line:?} is wider than its column");
+        }
+        if set.n == 2 {
+            let small = scale().font(MIN_UI_PX);
+            let whole = measure_ttf(core::str::from_utf8(code).unwrap(), small).max(0) as u32;
+            assert!(whole + 2 * hair > cell.w, "{dw}x{dh}: {code:?} split though it fits whole");
+        }
+        let tall = line_height(set.px).max(1) as u32 * set.n as u32;
+        assert!(tall <= cell.h, "{dw}x{dh}: {code:?} is taller than its head");
+    }
+    for (i, slot) in at.slots.iter().enumerate() {
+        assert!(entry_width(i, at.legend_px) <= slot.w, "{dw}x{dh}: legend entry {i} is cut");
+        assert!(slot.x + slot.w <= at.pane.x + at.pane.w, "{dw}x{dh}: entry {i} leaves the pane");
+        assert!(slot.y + slot.h <= at.pane.y + at.pane.h, "{dw}x{dh}: entry {i} leaves the pane");
+        if let Some(next) = at.slots.get(i + 1).filter(|n| n.y == slot.y) {
+            assert!(slot.x + slot.w < next.x, "{dw}x{dh}: entry {i} meets the next");
         }
     }
 }

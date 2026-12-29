@@ -465,6 +465,8 @@ pub mod pm_screen;
 #[path = "."]
 pub mod pm {
     pub use crate::pm_critical as critical;
+    #[path = "../../capsule_process_manager/src/pm/format_caps.rs"]
+    pub mod format_caps;
     #[path = "."]
     pub mod state {
         pub use crate::pm_screen::{Screen, SCREENS};
