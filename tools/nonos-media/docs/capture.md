@@ -63,6 +63,19 @@ tools/nonos-media/media capture --image "$image" --scene nsh --raster 1080p60 \
   --set server=NAME --out tools/nonos-media/takes/nsh-1080p60
 ```
 
+The film in one take is of the image people start from, `target/nonos.img`
+as `make image` writes it, from the firmware through setup to the power off
+(`scenes/showcase.steps`); it needs no other disk and no network:
+
+```sh
+tools/nonos-media/media capture --image target/nonos.img --scene showcase \
+  --raster 1080p60 --out tools/nonos-media/takes/showcase-1080p60
+```
+
+`--raster 2160p60` with `--out .../showcase-2160p60` films the 4K take from the
+same scene; `python3 tools/nonos-media/films/make.py` then pins each master
+in `films/showcase-1080.toml` and `films/showcase-2160.toml`.
+
 The other scenes need more than the city image booted live: `privacy-airgap`
 and `install-disk` start in the boot menu, `first-run` on an image that runs
 setup, `nox-install` and `transfer` on the local dev chain, `python-pip` and
