@@ -1,0 +1,34 @@
+[
+ {
+  "name": "waiting-failed-kept-in-place",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "            waiting.push(w);",
+  "new": "            waiting.insert(i, w);",
+  "crate": "userland/xhci_proofs",
+  "test": "waiting_tests"
+ },
+ {
+  "name": "waiting-failed-not-rested",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "            w.due = Deadline::after_ms(rest_after(w.tries, took));",
+  "new": "            let _ = took;",
+  "crate": "userland/xhci_proofs",
+  "test": "waiting_tests"
+ },
+ {
+  "name": "waiting-up-not-returned",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "            up.push(t);",
+  "new": "            let _ = t;",
+  "crate": "userland/xhci_proofs",
+  "test": "waiting_tests"
+ },
+ {
+  "name": "waiting-resting-tried",
+  "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
+  "old": "    let Some(i) = waiting.iter().position(|w| w.due.expired()) else {",
+  "new": "    let Some(i) = waiting.iter().position(|_| true) else {",
+  "crate": "userland/xhci_proofs",
+  "test": "waiting_tests"
+ }
+]

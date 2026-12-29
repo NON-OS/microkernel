@@ -51,25 +51,46 @@ fn a_controller_whose_rest_is_over_is_tried_and_kept_until_it_comes_up() {
     let mut waiting = vec![due(1, 1), due(2, 3)];
     waiting.push(Waiting::after_start(3));
     let mut tried = Vec::new();
-    let up = try_due(
-        &mut waiting,
-        || 0,
-        |&d| {
-            tried.push(d);
-            if d == 2 {
-                Ok(d * 10)
-            } else {
-                Err(())
-            }
-        },
-    );
+    let pass = |waiting: &mut Vec<Waiting<u32>>, tried: &mut Vec<u32>| {
+        try_due(
+            waiting,
+            || 0,
+            |&d| {
+                tried.push(d);
+                if d == 2 {
+                    Ok(d * 10)
+                } else {
+                    Err(())
+                }
+            },
+        )
+    };
+    assert!(pass(&mut waiting, &mut tried).is_empty());
+    assert_eq!(tried, [1], "one attempt a pass");
+    assert_eq!(pass(&mut waiting, &mut tried), [20], "the next due one, the pass after");
     assert_eq!(tried, [1, 2], "the one still resting is not tried");
-    assert_eq!(up, [20]);
     let left: Vec<(u32, u32)> = waiting.iter().map(|w| (w.dev, w.tries)).collect();
-    assert_eq!(left, [(1, 2), (3, 1)], "a failed one counts the try and rests");
-    assert!(!waiting[0].due.expired(), "and rests before the next");
+    assert_eq!(left, [(3, 1), (1, 2)], "a failed one counts the try and rests behind");
+    assert!(!waiting[1].due.expired(), "and rests before the next");
     let again = try_due(&mut waiting, || 0, |_| Ok::<u32, ()>(0));
     assert!(again.is_empty(), "none is tried twice in one rest");
+}
+
+/// Two controllers due at once, each of whose attempt hangs: a pass holds the
+/// loop for one attempt, never the two in a row.
+#[test]
+fn a_pass_holds_the_loop_for_one_attempt_at_most() {
+    let clock = std::cell::Cell::new(0u64);
+    let mut waiting = vec![due(1, 1), due(2, 1)];
+    let hung = |_: &u32| {
+        clock.set(clock.get() + 3_000);
+        Err::<u32, ()>(())
+    };
+    assert!(try_due(&mut waiting, || clock.get(), hung).is_empty());
+    assert_eq!(clock.get(), 3_000, "one attempt held the pass");
+    assert_eq!(waiting.iter().map(|w| w.dev).collect::<Vec<_>>(), [2, 1], "the other is next");
+    assert!(try_due(&mut waiting, || clock.get(), hung).is_empty());
+    assert_eq!(clock.get(), 6_000);
 }
 
 /// The primary's keyboard waits while an attempt runs, so an attempt that

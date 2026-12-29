@@ -68,34 +68,32 @@ impl<D> Waiting<D> {
     }
 }
 
-/// Each waiting controller whose rest is over tried once with `run`, timed by
-/// `now_ms`: those that come up are taken out and returned, the others rest
-/// longer.
+/// One waiting controller whose rest is over tried once with `run`, timed by
+/// `now_ms`: returned if it came up, else rested longer and put behind the
+/// others, so the next pass tries the next one. One attempt a pass: each
+/// holds the serve loop for the whole of its bring-up, and every due one in
+/// a row held it for the sum, while each request waited in the inbox.
 pub fn try_due<D, T, E>(
     waiting: &mut alloc::vec::Vec<Waiting<D>>,
     now_ms: impl Fn() -> u64,
     mut run: impl FnMut(&D) -> Result<T, E>,
 ) -> alloc::vec::Vec<T> {
     let mut up = alloc::vec::Vec::new();
-    let mut i = 0;
-    while i < waiting.len() {
-        let w = &mut waiting[i];
-        if !w.due.expired() {
-            i += 1;
-            continue;
+    let Some(i) = waiting.iter().position(|w| w.due.expired()) else {
+        return up;
+    };
+    let began = now_ms();
+    match run(&waiting[i].dev) {
+        Ok(t) => {
+            up.push(t);
+            waiting.remove(i);
         }
-        let began = now_ms();
-        match run(&w.dev) {
-            Ok(t) => {
-                up.push(t);
-                waiting.remove(i);
-            }
-            Err(_) => {
-                w.tries = w.tries.saturating_add(1);
-                let took = now_ms().saturating_sub(began);
-                w.due = Deadline::after_ms(rest_after(w.tries, took));
-                i += 1;
-            }
+        Err(_) => {
+            let mut w = waiting.remove(i);
+            w.tries = w.tries.saturating_add(1);
+            let took = now_ms().saturating_sub(began);
+            w.due = Deadline::after_ms(rest_after(w.tries, took));
+            waiting.push(w);
         }
     }
     up
