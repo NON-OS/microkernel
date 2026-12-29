@@ -29,6 +29,8 @@ use super::super::types::VtdError;
 use super::super::unit::invalidate::invalidate_all_units;
 use super::super::unit::report::probed;
 use super::bdf_to_source_id::bdf_to_source_id;
+use super::release_time::Took;
+use crate::sys::serial::Line;
 
 pub fn unmap_device(bus: u8, device: u8, function: u8) -> Result<(), VtdError> {
     if !is_enforcing() {
@@ -37,12 +39,29 @@ pub fn unmap_device(bus: u8, device: u8, function: u8) -> Result<(), VtdError> {
     probed().ok_or(VtdError::NotPresent)?;
     let source = bdf_to_source_id(bus, device, function);
 
+    let began = crate::time::timestamp_millis();
     let mut state = STATE.lock();
+    let held = crate::time::timestamp_millis();
     if !state.bindings.iter().any(|binding| binding.source == source) {
         return Err(VtdError::DeviceNotAttached);
     }
     clear_context(source)?;
-    invalidate_all_units()?;
+    let cleared = crate::time::timestamp_millis();
+    let dropped = invalidate_all_units();
+    let took = Took::between(began, held, cleared, crate::time::timestamp_millis());
+    if took.slow() {
+        say_slow(bus, device, function, &took);
+    }
+    dropped?;
     state.bindings.retain(|binding| binding.source != source);
     Ok(())
+}
+
+/// One line for a release that took longer than `SLOW_MS`.
+fn say_slow(bus: u8, device: u8, function: u8, took: &Took) {
+    let mut line = Line::new();
+    line.str(b"[VT-D] release of ").dec(bus as u64).str(b":").dec(device as u64);
+    line.str(b".").dec(function as u64).str(b" took ").dec(took.total());
+    line.str(b" ms: state ").dec(took.lock_ms).str(b" ms, context ").dec(took.context_ms);
+    line.str(b" ms, invalidation ").dec(took.invalidate_ms).str(b" ms").end();
 }

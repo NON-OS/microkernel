@@ -1,0 +1,68 @@
+[
+ {
+  "name": "release-said-at-the-bound",
+  "file": "src/arch/x86_64/iommu/device/release_time.rs",
+  "old": "self.total() > SLOW_MS",
+  "new": "self.total() >= SLOW_MS",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "iommu_release_time"
+ },
+ {
+  "name": "release-wait-untimed",
+  "file": "src/arch/x86_64/iommu/device/release_time.rs",
+  "old": "lock_ms: held.saturating_sub(began),",
+  "new": "lock_ms: 0,",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "iommu_release_time"
+ },
+ {
+  "name": "release-invalidation-untimed",
+  "file": "src/arch/x86_64/iommu/device/release_time.rs",
+  "old": "invalidate_ms: done.saturating_sub(cleared),",
+  "new": "invalidate_ms: done.saturating_sub(held),",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "iommu_release_time"
+ },
+ {
+  "name": "release-total-short",
+  "file": "src/arch/x86_64/iommu/device/release_time.rs",
+  "old": "self.lock_ms.saturating_add(self.context_ms).saturating_add(self.invalidate_ms)",
+  "new": "self.context_ms.saturating_add(self.invalidate_ms)",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "iommu_release_time"
+ },
+ {
+  "name": "release-clock-after-lock",
+  "file": "src/arch/x86_64/iommu/device/unmap_device.rs",
+  "old": "    let began = crate::time::timestamp_millis();\n    let mut state = STATE.lock();\n",
+  "new": "    let mut state = STATE.lock();\n    let began = crate::time::timestamp_millis();\n",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "iommu_release_time"
+ },
+ {
+  "name": "release-error-unsaid",
+  "file": "src/arch/x86_64/iommu/device/unmap_device.rs",
+  "old": "    let dropped = invalidate_all_units();\n",
+  "new": "    let dropped = invalidate_all_units();\n    dropped?;\n",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "iommu_release_time"
+ }
+]
