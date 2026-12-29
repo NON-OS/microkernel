@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include "fake.h"
@@ -25,6 +26,28 @@ static long open_of(const char *path)
 {
 	int handled = 0;
 	return __nonos_file_syscall(SYS_openat, AT_FDCWD, (long)path, O_RDONLY, 0, 0, 0, &handled);
+}
+
+int cwd_removed(void)
+{
+	char buf[64];
+	int handled = 0;
+	long r;
+	fake_dir("/tmp");
+	fake_dir("/tmp/gone");
+	CHECK(__nonos_file_syscall(SYS_chdir, (long)"/tmp/gone", 0, 0, 0, 0, 0, &handled) == 0, "chdir");
+	r = __nonos_file_syscall(SYS_getcwd, (long)buf, sizeof buf, 0, 0, 0, 0, &handled);
+	CHECK(r == 10 && !strcmp(buf, "/tmp/gone"), "getcwd before: %ld %s", r, buf);
+	CHECK(__nonos_file_syscall(SYS_rmdir, (long)"/tmp/gone", 0, 0, 0, 0, 0, &handled) == 0, "rmdir");
+	r = __nonos_file_syscall(SYS_getcwd, (long)buf, sizeof buf, 0, 0, 0, 0, &handled);
+	CHECK(r == -ENOENT, "getcwd of a removed directory: %ld", r);
+	r = __nonos_file_syscall(SYS_getcwd, (long)buf, 4, 0, 0, 0, 0, &handled);
+	CHECK(r == -ENOENT, "a short buffer: %ld", r);
+	CHECK(__nonos_file_syscall(SYS_chdir, (long)"/", 0, 0, 0, 0, 0, &handled) == 0, "chdir /");
+	r = __nonos_file_syscall(SYS_getcwd, (long)buf, sizeof buf, 0, 0, 0, 0, &handled);
+	CHECK(r == 2 && !strcmp(buf, "/"), "getcwd of /: %ld", r);
+	CHECK(__nonos_file_syscall(SYS_getcwd, (long)buf, 1, 0, 0, 0, 0, &handled) == -ERANGE, "ERANGE");
+	return 0;
 }
 
 int dotdot_looked_up(void)

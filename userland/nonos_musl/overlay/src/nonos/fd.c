@@ -1845,13 +1845,24 @@ static long do_chdir_path(const char *path)
 
 static long do_getcwd(char *buf, size_t size)
 {
+	char at[NONOS_PATH_MAX + 1];
+	struct kstat k;
 	size_t l;
+	long rc;
 	init_std();
 	LOCK(cwd_lock);
-	l = strlen(cwd);
-	if (size < l + 1) { UNLOCK(cwd_lock); return -ERANGE; }
-	memcpy(buf, cwd, l + 1);
+	strcpy(at, cwd);
 	UNLOCK(cwd_lock);
+	/* A working directory removed under the process has no name, as on
+	 * Linux: getcwd says ENOENT rather than the name it had. Any other
+	 * answer of the file service leaves the name as it was. */
+	if (strcmp(at, "/")) {
+		rc = stat_path(at, &k);
+		if (rc == -ENOENT || (!rc && !S_ISDIR(k.st_mode))) return -ENOENT;
+	}
+	l = strlen(at);
+	if (size < l + 1) return -ERANGE;
+	memcpy(buf, at, l + 1);
 	return l + 1;
 }
 
