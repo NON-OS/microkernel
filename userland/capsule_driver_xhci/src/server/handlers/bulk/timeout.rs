@@ -39,5 +39,22 @@ pub(super) fn recover_timeout(
         Some(p) => p.dci_out,
         None => return,
     };
+    let context_size = ctx.driver.layout.context_size;
+    let state = ctx
+        .driver
+        .slots
+        .resources_mut(slot, max_slots)
+        .map_or(0, |r| crate::contexts::endpoint_state(&r.output_context, context_size, dci));
+    let began = uptime_ms();
     recover_after(ctx, slot, dci, XhciError::TransferCompletionTimeout, None);
+    let recovery_ms = uptime_ms().saturating_sub(began);
+    if let Some(seen) = ctx.driver.event_ring.take_gave_up() {
+        let said = super::gave_up_line::line(slot, dci, &seen, state, recovery_ms);
+        let _ = nonos_libc::slice::bytes::debug_line(said.as_bytes());
+    }
+}
+
+/// Milliseconds since boot; a clock that will not say reads as 0.
+fn uptime_ms() -> u64 {
+    u64::try_from(nonos_libc::mk_uptime_ms()).unwrap_or(0)
 }

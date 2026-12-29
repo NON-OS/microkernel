@@ -20041,6 +20041,7 @@
   "include": [
    ".cargo",
    "userland/capsule_driver_usb_hid/src/xhci/wire/constants.rs",
+   "userland/capsule_driver_usb_msc/src/xhci/call.rs",
    "userland/capsule_driver_usb_msc/src/xhci/wire.rs",
    "userland/capsule_driver_xhci/src",
    "userland/libc/src/broker/dma_order.rs",

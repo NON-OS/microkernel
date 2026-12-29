@@ -43,6 +43,8 @@ pub struct EventRing {
     /// The operational registers of the controller the ring was given to,
     /// 0 before `bring_up`; its waits look there for a failed controller.
     pub(super) op_base: u64,
+    /// What the last bulk wait that gave up saw, for its request's line.
+    pub(super) gave_up: Option<super::GaveUp>,
 }
 impl EventRing {
     pub fn new(pool: &DmaPool) -> XhciResult<Self> {
@@ -67,6 +69,7 @@ impl EventRing {
             armed: [None; ARMED],
             irq: IrqWait::new(0),
             op_base: 0,
+            gave_up: None,
         })
     }
 }

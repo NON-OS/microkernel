@@ -18,6 +18,7 @@
 //! that stalled.
 mod configure;
 mod configure_pipes;
+pub mod gave_up_line;
 mod max_packet;
 mod poll;
 pub(crate) mod reply;

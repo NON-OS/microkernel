@@ -18,6 +18,7 @@ mod dispatch;
 mod error;
 // The proofs reach the control data stage's region through it.
 pub(crate) mod handlers;
+pub mod late_line;
 pub mod mux;
 mod mux_address;
 mod mux_admit;

@@ -74,7 +74,12 @@ pub fn run(drivers: Vec<Driver>, mut waiting: Vec<Waiting<Found>>) -> ! {
             reply_with_status(&mut tx, &req, E_INVAL);
             continue;
         };
+        let came = uptime_ms();
         mux.dispatch(&req, body, &mut tx);
+        if let Some(said) = crate::server::late_line::late(req.op, uptime_ms().saturating_sub(came))
+        {
+            let _ = nonos_libc::slice::bytes::debug_line(said.as_bytes());
+        }
     }
 }
 
