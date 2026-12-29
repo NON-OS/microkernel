@@ -34,7 +34,9 @@ from nonos_libc_compare.suites import ROOT, SUITES
 LINUX = (ROOT / "userland/nonos_php/test/php-test.expected").read_text()
 RUNNER = (ROOT / "userland/nonos_php/suite/runner.c").read_text()
 # Boot 033 ran 2263 cases in 6 batches of 240 s.
-BOOTED_PER_SECOND = 2263 / (6 * 240)
+# The slowest booted pace measured: a shared boot of run 52533626407
+# reached case 5711 in 6 batches of BATCH_SECONDS, after hours of other rows.
+BOOTED_PER_SECOND = 5711 / (6 * 1080)
 
 NONOS = """[serial] [php-test] SKIP Zend/tests/assert/expect_015: starts another process
 [serial] [php-test] RUN 0 Zend/tests/001
