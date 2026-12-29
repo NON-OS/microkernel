@@ -87,6 +87,10 @@ pub mod insert;
 pub mod insert_markup;
 #[path = "../../../capsule_text_editor/src/editor/insert_newline.rs"]
 pub mod insert_newline;
+#[path = "../../../capsule_text_editor/src/editor/keep_ask.rs"]
+pub mod keep_ask;
+#[path = "../../../capsule_text_editor/src/editor/keep_call.rs"]
+pub mod keep_call;
 #[path = "../../../capsule_text_editor/src/editor/language.rs"]
 pub mod language;
 #[path = "../../../capsule_text_editor/src/editor/layout.rs"]

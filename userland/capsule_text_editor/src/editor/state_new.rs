@@ -49,6 +49,7 @@ impl State {
             path,
             path_len: 0,
             prompt: None,
+            keep_wait: None,
             prompt_path: [0u8; 256],
             prompt_len: 0,
             overwrite_armed: false,

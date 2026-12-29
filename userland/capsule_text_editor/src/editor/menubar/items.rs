@@ -18,6 +18,7 @@
 //! cannot perform is left out of the tables rather than drawn as a dead row.
 
 use alloc::vec::Vec;
+use core::sync::atomic::{AtomicBool, Ordering};
 use nonos_toolkit::widgets::Item;
 
 use super::tables;
@@ -37,7 +38,24 @@ pub(in crate::editor) enum MenuCmd {
     Markup(bool),
     /// View > Toggle Theme: the same cycle as the Ctrl+K T chord.
     Theme,
+    /// File > Save and Keep: saved, then Files is asked to keep it.
+    SaveKeep,
 }
+
+/// Whether this start keeps what the person asks to keep, as the kernel
+/// said once the window was up; shut until it has said.
+static KEEPS: AtomicBool = AtomicBool::new(false);
+
+pub(in crate::editor) fn set_keeps(keeps: bool) {
+    KEEPS.store(keeps, Ordering::Relaxed);
+}
+
+pub(in crate::editor) fn keeps() -> bool {
+    KEEPS.load(Ordering::Relaxed)
+}
+
+/// The words beside Save and Keep on a start that keeps nothing.
+pub(in crate::editor) const SHUT_WHY: &str = "nothing kept";
 
 pub(in crate::editor) type MenuRow = (Item<'static>, MenuCmd);
 
@@ -60,5 +78,9 @@ pub(in crate::editor) fn rows(title: usize) -> &'static [MenuRow] {
 
 /// Title `title`'s rows as menu items, in the order the dispatcher switches on.
 pub(in crate::editor) fn items(title: usize) -> Vec<Item<'static>> {
-    rows(title).iter().map(|&(item, _)| item).collect()
+    let shut = |&(item, cmd): &MenuRow| match cmd {
+        MenuCmd::SaveKeep if !keeps() => item.disabled().shortcut(SHUT_WHY),
+        _ => item,
+    };
+    rows(title).iter().map(shut).collect()
 }

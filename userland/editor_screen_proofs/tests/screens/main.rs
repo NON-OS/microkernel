@@ -18,4 +18,14 @@
 //! and the words its screens say.
 
 mod census;
+#[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
+mod deflate;
+#[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
+mod golden;
+mod keep;
+mod menu;
+#[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
+mod png;
+#[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
+mod shot;
 mod words;

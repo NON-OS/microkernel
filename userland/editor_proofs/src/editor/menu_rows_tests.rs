@@ -21,9 +21,10 @@ const KEPT: [&[(&str, MenuCmd)]; 8] = [
     &[("Keyboard Shortcuts", Info(0)), ("About NØNOS Docs", Info(1))],
 ];
 #[rustfmt::skip]
-const LATER: [(usize, usize, &str, MenuCmd); 17] = [
-    (0, 3, "Save As...", Ctrl(0x53, true)), (0, 4, "Export...", Ctrl(0x45, false)),
-    (0, 5, "Close Tab", CloseTab), (1, 3, "Copy", Ctrl(0x43, false)),
+const LATER: [(usize, usize, &str, MenuCmd); 18] = [
+    (0, 3, "Save As...", Ctrl(0x53, true)), (0, 4, "Save and Keep...", SaveKeep),
+    (0, 5, "Export...", Ctrl(0x45, false)),
+    (0, 6, "Close Tab", CloseTab), (1, 3, "Copy", Ctrl(0x43, false)),
     (1, 4, "Paste", Ctrl(0x56, false)), (1, 5, "Select All", Ctrl(0x41, false)),
     (1, 6, "Find...", Ctrl(0x46, false)), (1, 7, "Replace...", Ctrl(0x48, false)),
     (1, 8, "Replace All", Ctrl(0x48, true)), (2, 2, "Reset Zoom", Ctrl(0x30, false)),
@@ -32,7 +33,7 @@ const LATER: [(usize, usize, &str, MenuCmd); 17] = [
     (4, 3, "Toggle Comment", Ctrl(0x2F, false)), (5, 2, "Word Count", WordCount),
     (6, 3, "Delete Table", Table(3)),
 ];
-const COUNTS: [usize; 8] = [6, 9, 5, 4, 4, 3, 4, 2];
+const COUNTS: [usize; 8] = [7, 9, 5, 4, 4, 3, 4, 2];
 
 /// The keys that send `cmd`, worked out from the action, not the table.
 fn keys(cmd: MenuCmd) -> String {
