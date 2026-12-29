@@ -34,6 +34,7 @@ fn carried() -> Carried {
         skipped: 0,
         data: 0,
         data_left_out: 0,
+        data_unread: 0,
         wallpapers: Default::default(),
     }
 }

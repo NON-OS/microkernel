@@ -62,6 +62,12 @@ pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
         return Ok(Prepared { target, planned, carried });
     }
     let carried = gather(&mut VfsSource::new());
+    // A file a carried program reads that did not come along, the standard
+    // library of an interpreter, fails the install rather than leave a
+    // system whose programs cannot start.
+    if let Some(lost) = carried.lost() {
+        return Err(lost);
+    }
     let store = carried.store.clone();
     let planned = plan_install(&image, store, entropy, &mut target, &mut KernelTools)
         .map_err(|e| describe(e, None))?;
