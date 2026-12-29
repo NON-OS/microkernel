@@ -27,6 +27,8 @@ const WORK: (u32, u32, u32, u32) = (0, 28, 1920, 1052);
 const OWN: (u32, u32, u32, u32) = (200, 140, 900, 600);
 /// The scale of a 1920 by 1080 display, in quarters.
 const Q: u32 = 5;
+/// The least size of a window that fits a half.
+const LEAST: (u32, u32) = (300, 200);
 
 #[test]
 fn the_halves_stand_one_gap_apart_frame_to_frame() {
@@ -54,32 +56,40 @@ fn the_halves_know_the_frame_s_shadow() {
 fn left_then_back_returns_the_window_to_its_own_rect() {
     let mut s = SnapState::new();
     let left = half(Side::Left, WORK, Q);
-    assert_eq!(s.step(Side::Left, OWN, OWN, false, (WORK, Q)), Snap::Place(left));
-    assert_eq!(s.step(Side::Back, left, OWN, false, (WORK, Q)), Snap::Place(OWN));
-    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q)), Snap::Stay, "once only");
+    assert_eq!(s.step(Side::Left, OWN, OWN, false, (WORK, Q, LEAST)), Snap::Place(left));
+    assert_eq!(s.step(Side::Back, left, OWN, false, (WORK, Q, LEAST)), Snap::Place(OWN));
+    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q, LEAST)), Snap::Stay, "once only");
 }
 
 #[test]
 fn left_then_right_still_goes_back_to_the_rect_before_the_first() {
     let mut s = SnapState::new();
     let (left, right) = (half(Side::Left, WORK, Q), half(Side::Right, WORK, Q));
-    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
-    assert_eq!(s.step(Side::Right, left, OWN, false, (WORK, Q)), Snap::Place(right));
-    assert_eq!(s.step(Side::Right, right, OWN, false, (WORK, Q)), Snap::Stay, "already there");
-    assert_eq!(s.step(Side::Back, right, OWN, false, (WORK, Q)), Snap::Place(OWN));
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q, LEAST));
+    assert_eq!(s.step(Side::Right, left, OWN, false, (WORK, Q, LEAST)), Snap::Place(right));
+    assert_eq!(
+        s.step(Side::Right, right, OWN, false, (WORK, Q, LEAST)),
+        Snap::Stay,
+        "already there"
+    );
+    assert_eq!(s.step(Side::Back, right, OWN, false, (WORK, Q, LEAST)), Snap::Place(OWN));
 }
 
 #[test]
 fn up_is_the_green_button_and_down_leaves_full_screen_first() {
     let mut s = SnapState::new();
     let left = half(Side::Left, WORK, Q);
-    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
-    assert_eq!(s.step(Side::Full, left, OWN, false, (WORK, Q)), Snap::Toggle);
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q, LEAST));
+    assert_eq!(s.step(Side::Full, left, OWN, false, (WORK, Q, LEAST)), Snap::Toggle);
     let full = (0, 28, 1920, 1052);
-    assert_eq!(s.step(Side::Full, full, left, true, (WORK, Q)), Snap::Stay, "full already");
-    assert_eq!(s.step(Side::Back, full, left, true, (WORK, Q)), Snap::Toggle, "out of full screen");
+    assert_eq!(s.step(Side::Full, full, left, true, (WORK, Q, LEAST)), Snap::Stay, "full already");
     assert_eq!(
-        s.step(Side::Back, left, left, false, (WORK, Q)),
+        s.step(Side::Back, full, left, true, (WORK, Q, LEAST)),
+        Snap::Toggle,
+        "out of full screen"
+    );
+    assert_eq!(
+        s.step(Side::Back, left, left, false, (WORK, Q, LEAST)),
         Snap::Place(OWN),
         "then out of the half"
     );
@@ -90,28 +100,28 @@ fn a_half_from_full_screen_keeps_the_rect_out_of_it() {
     let mut s = SnapState::new();
     let full = (0, 28, 1920, 1052);
     let right = half(Side::Right, WORK, Q);
-    assert_eq!(s.step(Side::Right, full, OWN, true, (WORK, Q)), Snap::Place(right));
-    assert_eq!(s.step(Side::Back, right, right, false, (WORK, Q)), Snap::Place(OWN));
+    assert_eq!(s.step(Side::Right, full, OWN, true, (WORK, Q, LEAST)), Snap::Place(right));
+    assert_eq!(s.step(Side::Back, right, right, false, (WORK, Q, LEAST)), Snap::Place(OWN));
 }
 
 #[test]
 fn a_window_moved_by_hand_since_its_half_stays_where_it_was_put() {
     let mut s = SnapState::new();
-    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q, LEAST));
     let moved = (300, 200, 960, 1052);
-    assert_eq!(s.step(Side::Back, moved, moved, false, (WORK, Q)), Snap::Stay);
-    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q)), Snap::Stay);
-    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q)), Snap::Stay, "nothing kept");
+    assert_eq!(s.step(Side::Back, moved, moved, false, (WORK, Q, LEAST)), Snap::Stay);
+    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q, LEAST)), Snap::Stay);
+    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q, LEAST)), Snap::Stay, "nothing kept");
 }
 
 #[test]
 fn a_new_run_of_halves_keeps_the_rect_the_window_has_then() {
     let mut s = SnapState::new();
-    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q, LEAST));
     let moved = (300, 200, 700, 500);
     let right = half(Side::Right, WORK, Q);
-    assert_eq!(s.step(Side::Right, moved, moved, false, (WORK, Q)), Snap::Place(right));
-    assert_eq!(s.step(Side::Back, right, right, false, (WORK, Q)), Snap::Place(moved));
+    assert_eq!(s.step(Side::Right, moved, moved, false, (WORK, Q, LEAST)), Snap::Place(right));
+    assert_eq!(s.step(Side::Back, right, right, false, (WORK, Q, LEAST)), Snap::Place(moved));
 }
 
 #[test]
@@ -135,4 +145,20 @@ fn a_pointer_at_an_edge_names_that_side_and_none_inside() {
     assert_eq!(edge((0, 0), d, top), Some(Side::Full), "the corner is the top");
     assert_eq!(edge((960, 28), d, top), None);
     assert_eq!(edge((960, 1079), d, top), None, "the foot is no side");
+}
+
+/* A window that cannot be made as narrow or as low as a half stays where it
+ * is, and keeps nothing to go back to. */
+#[test]
+fn a_half_smaller_than_the_least_size_is_not_taken() {
+    let left = half(Side::Left, WORK, Q);
+    let mut s = SnapState::new();
+    let wide = (left.2 + 1, 200);
+    assert_eq!(s.step(Side::Left, OWN, OWN, false, (WORK, Q, wide)), Snap::Stay);
+    assert_eq!(s.step(Side::Right, OWN, OWN, false, (WORK, Q, wide)), Snap::Stay);
+    let tall = (300, left.3 + 1);
+    assert_eq!(s.step(Side::Left, OWN, OWN, false, (WORK, Q, tall)), Snap::Stay);
+    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q, wide)), Snap::Stay, "nothing kept");
+    let fits = (left.2, left.3);
+    assert_eq!(s.step(Side::Left, OWN, OWN, false, (WORK, Q, fits)), Snap::Place(left));
 }

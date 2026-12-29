@@ -124,19 +124,24 @@ impl SnapState {
 
     /// The step for `side` of a window at `now`, full screen when
     /// `maximized`, whose rect out of full screen is `saved`, in `work` on a
-    /// display of `quarters` of scale.
+    /// display of `quarters` of scale, made no smaller than `least`
+    /// (min_size.rs). A half narrower or lower than `least` is not taken:
+    /// the window stays where it is.
     pub fn step(
         &mut self,
         side: Side,
         now: Rect,
         saved: Rect,
         maximized: bool,
-        (work, quarters): (Rect, u32),
+        (work, quarters, least): (Rect, u32, (u32, u32)),
     ) -> Snap {
         let normal = if maximized { saved } else { now };
         match side {
             Side::Left | Side::Right => {
                 let to = half(side, work, quarters);
+                if to.2 < least.0 || to.3 < least.1 {
+                    return Snap::Stay;
+                }
                 // A new run of halves keeps the rect the window had before it.
                 if self.at != Some(normal) {
                     self.back = Some(normal);
