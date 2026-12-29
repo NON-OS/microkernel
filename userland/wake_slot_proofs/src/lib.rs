@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kept wakes (`try_wake/slots.rs`) and the sweep's step for one
-//! sleeper (`sweep_step.rs`) of the scheduler, over loom's atomics.
+//! The kept wakes (`try_wake/slots.rs`), the sweep's step for one sleeper
+//! (`sweep_step.rs`) and the slots that say which CPU is on which stack
+//! (`selection/on_cpu_slots.rs`) of the scheduler, over loom's atomics.
 
 #[cfg(test)]
 mod slot_sync {
@@ -31,4 +32,16 @@ mod slots;
 mod sweep_step;
 
 #[cfg(test)]
+mod on_cpu_sync {
+    pub(super) use loom::sync::atomic::{fence, AtomicU32, Ordering};
+}
+
+#[cfg(test)]
+#[path = "../../../src/process/scheduler/selection/on_cpu_slots.rs"]
+mod on_cpu_slots;
+
+#[cfg(test)]
 mod model_tests;
+
+#[cfg(test)]
+mod on_cpu_tests;

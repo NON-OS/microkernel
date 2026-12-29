@@ -28,8 +28,9 @@
 //! another CPU names in either slot. A switch writes `LEAVING` before
 //! `OWNED`, and a reader loads `OWNED` before `LEAVING`, so a reader that sees
 //! the new owner also sees the pid being left. `LEAVING` is cleared once the
-//! CPU is known to be off that stack: back in a restored context, or at its
-//! next timer tick, which can only arrive after the switch has completed.
+//! CPU is known to be off that stack: back in a restored context, at its
+//! next timer tick, which can only arrive after the switch has completed, or
+//! at its next switch, made from the stack of another pid.
 //!
 //! The single-CPU image keeps none of this: with one CPU there is no other
 //! claimant, and every entry point below is a no-op there.

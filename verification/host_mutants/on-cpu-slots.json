@@ -1,0 +1,50 @@
+[
+ {
+  "name": "put-out-pid-unsaid",
+  "file": "src/process/scheduler/selection/on_cpu_slots.rs",
+  "old": "                freed = leaving;",
+  "new": "                freed = 0;",
+  "crate": "userland/wake_slot_proofs",
+  "test": "on_cpu_tests"
+ },
+ {
+  "name": "undo-names-put-out-pid",
+  "file": "src/process/scheduler/selection/on_cpu_slots.rs",
+  "old": "    Entered { owned, leaving: if freed != 0 { 0 } else { leaving }, freed }",
+  "new": "    Entered { owned, leaving, freed }",
+  "crate": "userland/wake_slot_proofs",
+  "test": "on_cpu_tests"
+ },
+ {
+  "name": "release-keeps-name",
+  "file": "src/process/scheduler/selection/on_cpu_slots.rs",
+  "old": "        leaving_slot.store(0, Ordering::SeqCst);",
+  "new": "        let _ = leaving_slot;",
+  "crate": "userland/wake_slot_proofs",
+  "test": "on_cpu_tests"
+ },
+ {
+  "name": "announce-wakes-nobody",
+  "file": "src/process/scheduler/selection/on_cpu_slots.rs",
+  "old": "    if queued(left) {\n        wake_idle();\n    }",
+  "new": "    let _ = (queued, wake_idle, left);",
+  "crate": "userland/wake_slot_proofs",
+  "test": "on_cpu_tests"
+ },
+ {
+  "name": "owner-never-told",
+  "file": "src/process/scheduler/selection/on_cpu_slots.rs",
+  "old": "        return if cpu == me { Tell::Itself } else { Tell::Owner(cpu) };",
+  "new": "        return if cpu == me || cpu != me { Tell::Itself } else { Tell::Owner(cpu) };",
+  "crate": "userland/wake_slot_proofs",
+  "test": "on_cpu_tests"
+ },
+ {
+  "name": "leaving-written-after-owned",
+  "file": "src/process/scheduler/selection/on_cpu_slots.rs",
+  "old": "    if owned != next {\n        if owned != 0 {",
+  "new": "    if owned != next {\n        owned_slot.store(next, Ordering::SeqCst);\n        if owned != 0 {",
+  "crate": "userland/wake_slot_proofs",
+  "test": "on_cpu_tests"
+ }
+]
