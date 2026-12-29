@@ -34,6 +34,8 @@ pub struct ChatData {
     /// How many items the core sent, read or not: a page shorter than asked
     /// for is the start of the chat.
     pub listed: usize,
+    /// The person's place in it, for a group (group.rs).
+    pub standing: super::group::Standing,
 }
 
 pub fn chat(v: &Value) -> Option<ChatData> {
@@ -46,6 +48,8 @@ pub fn chat(v: &Value) -> Option<ChatData> {
         items: listed.iter().filter_map(item).collect(),
         unread: unread.clamp(0, u32::MAX as i64) as u32,
         listed: listed.len(),
+        standing: super::group::group(v.at(&["chatInfo", "groupInfo"]))
+            .map_or(super::group::Standing::Member, |g| g.2),
     })
 }
 

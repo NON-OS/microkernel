@@ -26,6 +26,7 @@ pub mod envelope;
 pub mod error;
 pub mod file;
 pub mod frame;
+pub mod group;
 pub mod item;
 pub mod json;
 pub mod link;

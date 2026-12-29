@@ -53,6 +53,8 @@ mod fixture;
 #[cfg(test)]
 mod flow_tests;
 #[cfg(test)]
+mod groups_tests;
+#[cfg(test)]
 pub mod history_tests;
 #[cfg(test)]
 mod home_tests;

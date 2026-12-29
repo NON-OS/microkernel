@@ -86,6 +86,16 @@ pub enum Cmd {
     Connect(String),
     /// `/_connect 1`: make a one-time invitation link.
     Invite,
+    /// `/_group 1 {"displayName":...}`: make a group with this name.
+    NewGroup(String),
+    /// `/_add #<group> <contact> member`: invite a contact as a member.
+    AddMember(i64, i64),
+    /// `/_join #<group>`: take an invitation.
+    JoinGroup(i64),
+    /// `/_leave #<group>`.
+    LeaveGroup(i64),
+    /// `/_members #<group>`: who is in it.
+    Members(i64),
     /// `/_files_folder /root/files`: where the core keeps files, in its box.
     FilesFolder,
     /// `/_send <ref> json [{fileSource,...}]`: a file already in the files
@@ -127,6 +137,15 @@ impl Cmd {
             Cmd::Connect(link) => format!("/_connect {USER_ID} {link}"),
             Cmd::Invite => format!("/_connect {USER_ID}"),
             Cmd::FilesFolder => format!("/_files_folder {FOLDER}"),
+            Cmd::NewGroup(name) => {
+                let mut q = String::new();
+                push_quoted(&mut q, name);
+                format!("/_group {USER_ID} {{\"displayName\":{q},\"fullName\":\"\"}}")
+            }
+            Cmd::AddMember(g, c) => format!("/_add #{g} {c} member"),
+            Cmd::JoinGroup(g) => format!("/_join #{g}"),
+            Cmd::LeaveGroup(g) => format!("/_leave #{g}"),
+            Cmd::Members(g) => format!("/_members #{g}"),
             Cmd::SendFile(c, name) => {
                 let mut path = String::new();
                 push_quoted(&mut path, &format!("{FOLDER}/{name}"));
