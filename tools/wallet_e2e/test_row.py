@@ -195,6 +195,18 @@ class Walking(unittest.TestCase):
         self.assertEqual(rs.proof_receive(w, (0, 0), 0, text.replace(rs.PAYEE, rs.DEPOSIT))[0], "PASS")
 
 
+class Devnet(unittest.TestCase):
+    def test_the_compiler_beside_the_python_named_is_the_one_devnet_finds(self):
+        with tempfile.TemporaryDirectory() as venv:
+            for name, does in (("python3", "vyper"), ("vyper", "exit 0")):
+                path = Path(venv, name)
+                path.write_text(f"#!/bin/sh\n{does}\n")
+                path.chmod(0o755)
+            self.assertIsNone(row.devnet(str(Path(venv, "python3"))))
+            Path(venv, "vyper").write_text("#!/bin/sh\necho no such source >&2\nexit 1\n")
+            self.assertIn("no such source", row.devnet(str(Path(venv, "python3"))))
+
+
 class NoNode(unittest.TestCase):
     def test_the_row_is_red_by_name_when_no_node_serves_the_fork(self):
         with tempfile.TemporaryDirectory() as out, \

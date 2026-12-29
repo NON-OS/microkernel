@@ -102,9 +102,12 @@ def devnet(python, port=BACK, limit_s=DEVNET_S):
     node = fork.local(port)
     fork.refuse_unless_local(node)
     out = tempfile.mkdtemp(prefix="wallet-row-devnet-")
+    # deploy_plan.py runs the vyper beside that python, by name.
+    env = dict(os.environ, PATH=os.pathsep.join(
+        [str(Path(python).parent.absolute()), os.environ.get("PATH", os.defpath)]))
     try:
         done = subprocess.run([python, "-I", "nox/vyper/tools/devnet.py", node, "--out", out],
-                              cwd=ROOT, capture_output=True, text=True, timeout=limit_s)
+                              cwd=ROOT, env=env, capture_output=True, text=True, timeout=limit_s)
     except subprocess.TimeoutExpired:
         return f"devnet.py took over {limit_s} s on the fork"
     except OSError as e:
