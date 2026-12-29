@@ -43,6 +43,10 @@ pub mod launchpad_pick;
 #[path = "../../../capsule_desktop_shell/src/state/scene/mod.rs"]
 pub mod shell_scene;
 
+/// The frame that passes Super and an arrow on to the focused window.
+#[path = "../../../capsule_desktop_shell/src/state/snap_frame.rs"]
+pub mod shell_snap_frame;
+
 /// How the wheel turns the pages of the Launchpad.
 #[path = "../../../capsule_desktop_shell/src/state/launchpad_wheel.rs"]
 pub mod launchpad_wheel;

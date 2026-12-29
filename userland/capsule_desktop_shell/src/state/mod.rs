@@ -63,6 +63,7 @@ pub mod says;
 pub mod scale;
 #[cfg(feature = "scene-direct")]
 pub mod scene;
+pub mod snap_frame;
 pub mod store_word;
 pub mod system_key;
 pub mod taskbar;

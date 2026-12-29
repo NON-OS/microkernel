@@ -32,6 +32,9 @@ pub const ORDER_MAX: usize = 64;
 #[derive(Default)]
 pub struct SwitchOrder {
     pub(super) recent: Vec<Win>,
+    /// Whether the first of `recent` holds focus now, as against having had
+    /// it last before the shell or no window took it.
+    pub(super) holds: bool,
     /// The run of presses in progress, if any.
     pub session: Option<Session>,
 }
@@ -41,6 +44,17 @@ impl SwitchOrder {
         self.recent.retain(|&r| r != w);
         self.recent.insert(0, w);
         self.recent.truncate(ORDER_MAX);
+        self.holds = true;
+    }
+
+    /// The window manager said focus went to the shell or to no window.
+    pub fn focus_left(&mut self) {
+        self.holds = false;
+    }
+
+    /// The app window that holds focus now, if one does.
+    pub fn focus(&self) -> Option<Win> {
+        self.recent.first().copied().filter(|_| self.holds)
     }
 
     /// Whether `w` taking focus moves it off the window that had it, as
@@ -59,6 +73,9 @@ impl SwitchOrder {
 
     /// Forget a window, here and in the run in progress.
     pub fn closed(&mut self, w: Win) {
+        if self.recent.first() == Some(&w) {
+            self.holds = false;
+        }
         self.recent.retain(|&r| r != w);
         if let Some(s) = self.session.as_mut() {
             s.forget(w);
