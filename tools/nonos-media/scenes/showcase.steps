@@ -172,22 +172,10 @@ click:left
 wait:0.4
 typed:clear
 idle:1:30
-# An agent at work: its window opens on the free left half beside the
-# Terminal and runs a goal on a model on this machine, step by step, read as
-# it goes. The window is closed before the City opens.
-typed:agent --model coder-1.5b "list the capsules that hold a network right"
-idle:5:900
-read:70
-glide:922,100
-wait:0.4
-click:left
-idle:1:30
-glide:1440,560
-wait:0.4
-click:left
-wait:0.4
-typed:clear
-idle:1:30
+# HOLD the agent: it runs in a development image built with the agent and
+# Tide, given the models drive, which this image is not; scenes/agent.steps
+# films it from that image (tools/nonos-media/docs/capture.md).
+#
 # The City on the left half, its first frame and the Agora.
 typed:city
 until:[CITY-FT]:120
