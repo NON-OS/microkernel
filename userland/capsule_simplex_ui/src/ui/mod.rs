@@ -22,6 +22,7 @@ mod bubble;
 mod bubble_draw;
 mod event;
 mod fit;
+mod hit;
 mod manifest;
 mod metrics;
 mod notify;

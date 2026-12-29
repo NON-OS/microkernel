@@ -19,6 +19,7 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use super::hit::{pane, Pane};
 use super::paint_chat::chat;
 use super::paint_connect::connect;
 use super::paint_core::core;
@@ -26,8 +27,6 @@ use super::paint_list::list;
 use super::paint_name::name;
 use super::paint_panel::panel;
 use super::view::{Span, View};
-use crate::model::focus::Focus;
-use crate::model::screen::Screen;
 
 pub fn paint(fb: &mut PaintBuffer, v: &View) {
     let (w, h) = (fb.width, fb.height);
@@ -35,12 +34,11 @@ pub fn paint(fb: &mut PaintBuffer, v: &View) {
     list(fb, v, list_w, h);
     fb.fill_rect(list_w, 0, 1, h, v.c.rule);
     let right = Span { x: list_w + 1, w: w.saturating_sub(list_w + 1) };
-    let waiting = v.model.chats.is_empty() || matches!(v.screen, Screen::Stopped(_));
-    match (&v.model.panel, v.model.focus) {
-        (_, Focus::Name | Focus::Named) => name(fb, v, right, h),
-        _ if v.screen != Screen::Chats && waiting => core(fb, v, right, h),
-        (_, Focus::Link) => connect(fb, v, right, h),
-        (Some(p), _) => panel(fb, v, p, right, h),
+    match (pane(v.model, v.screen), &v.model.panel) {
+        (Pane::Name, _) => name(fb, v, right, h),
+        (Pane::Core, _) => core(fb, v, right, h),
+        (Pane::Connect, _) => connect(fb, v, right, h),
+        (Pane::Panel, Some(p)) => panel(fb, v, p, right, h),
         _ => chat(fb, v, right, h),
     }
 }

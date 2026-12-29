@@ -22,7 +22,8 @@ use nonos_app_skeleton::PaintBuffer;
 use super::bubble::layout;
 use super::bubble_draw::draw;
 use super::fit::wrap;
-use super::metrics::{BODY_PX, COMPOSE_H, GAP, HEADER_H, LINE, PAD, SMALL_LINE, SMALL_PX};
+use super::hit::compose_at;
+use super::metrics::{BODY_PX, GAP, HEADER_H, LINE, PAD, SMALL_LINE, SMALL_PX};
 use super::paint_field::{field, Field};
 use super::paint_header::header;
 use super::view::{Span, View};
@@ -82,15 +83,15 @@ fn edge(chat: &Chat) -> Option<&'static str> {
 }
 
 pub fn chat(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
-    let (m, pad) = (v.m, v.m.px(PAD));
+    let m = v.m;
     fb.fill_rect(s.x, 0, s.w, h, v.c.ground);
-    let compose_y = h.saturating_sub(pad + m.px(COMPOSE_H));
+    let (fx, compose_y, fw, fh) = compose_at(m, s.x, s.w, h);
     let floor = compose_y.saturating_sub(m.px(GAP));
     items(fb, v, s, m.px(HEADER_H) + m.px(28), floor);
     header(fb, v, s);
     fb.fill_rect(s.x, floor, s.w, h - floor, v.c.ground);
     let focused = v.model.focus == Focus::Compose;
-    let f = Field { x: s.x + pad, y: compose_y, w: s.w - 2 * pad, h: m.px(COMPOSE_H), focused };
+    let f = Field { x: fx, y: compose_y, w: fw, h: fh, focused };
     let timed = v.model.current().is_some_and(|c| c.timer.is_some());
     field(fb, &f, &v.model.compose, if timed { HINT_TIMED } else { HINT }, m, &v.c);
 }
