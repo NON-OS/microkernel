@@ -138,6 +138,9 @@ pub fn goal<W: Write>(
         Ok(t) => t,
         Err(why) => {
             out.line(Role::Run.name(), &format!("not started: {why}"));
+            if let Some(s) = goal_sentence(0, 0) {
+                out.line(Role::Run.name(), &s);
+            }
             took(out, clock.now_ms().saturating_sub(begun));
             out.end();
             return Done { ended: vec![], code: NO_PLAN };
@@ -220,6 +223,16 @@ pub fn goal<W: Write>(
     finish(&runs, out, clock.now_ms().saturating_sub(begun))
 }
 
+/// What a person reads at the end of a goal that failed, whole or in part:
+/// one plain sentence; none when every file shipped.
+pub fn goal_sentence(shipped: usize, of: usize) -> Option<String> {
+    match (shipped, of) {
+        (0, _) => Some(String::from("The goal was not met: nothing was shipped.")),
+        (s, n) if s < n => Some(format!("The goal was met in part: {s} of {n} files shipped.")),
+        _ => None,
+    }
+}
+
 /// The end of each task, said, and the status of the command.
 /// How long the goal took, from the first ask of the planner to its end.
 fn took<W: Write>(out: &mut Printer<W>, ms: u64) {
@@ -246,6 +259,10 @@ fn finish<W: Write>(runs: &[Run], out: &mut Printer<W>, took_ms: u64) -> Done {
     }
     if runs.is_empty() {
         code = NOT_SHIPPED;
+    }
+    let shipped = ended.iter().filter(|(_, e)| matches!(e, Ended::Shipped { .. })).count();
+    if let Some(s) = goal_sentence(shipped, ended.len()) {
+        out.line(Role::Run.name(), &s);
     }
     took(out, took_ms);
     out.end();

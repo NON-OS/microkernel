@@ -50,30 +50,56 @@ pub trait Opener {
     fn close(&mut self, tier: &'static str);
 }
 
+/// Why no engine.tide answers this agent, as its wire says it (nonos.rs).
+pub const NOT_RUNNING: &str = "engine.tide is not running on this machine";
+
+/// What a person reads when no coder opened, from why each tier was
+/// refused: one plain sentence. A tier that is there and did not fit says
+/// more than the tiers that are not there at all.
+pub fn none_opened(refused: &[&str]) -> &'static str {
+    use tide_abi::{errno, Op};
+    let missing = agent_run::errno_line(Op::OpenModel, errno::ENOENT);
+    let no_memory = agent_run::errno_line(Op::OpenModel, errno::ENOMEM);
+    if refused.contains(&no_memory) {
+        "This machine has too little memory for a coder model, so nothing was started."
+    } else if !refused.is_empty() && refused.iter().all(|w| *w == missing) {
+        "No coder model is on this machine, so nothing was started."
+    } else if refused.contains(&NOT_RUNNING) {
+        "engine.tide is not running, so nothing was started."
+    } else {
+        "engine.tide opened no coder model, so nothing was started."
+    }
+}
+
 /// The coder to use, of the tiers in `order`: the largest that engine.tide
 /// holds in memory, since a streamed model reads the whole of itself from the
 /// drive for every token; the largest streamed one only when none is held,
 /// or when it is the one tier asked for. Each tier tried is said on `say`,
-/// and each opened and not used is closed.
+/// and each opened and not used is closed. When none opened, the sentence
+/// of none_opened.
 pub fn choose(
     order: &[&'static str],
     opener: &mut dyn Opener,
     say: &mut dyn FnMut(String),
-) -> Option<(&'static str, bool)> {
+) -> Result<(&'static str, bool), &'static str> {
     let mut streamed: Option<&'static str> = None;
+    let mut refused: Vec<&'static str> = Vec::new();
     for &tier in order {
         match opener.open(tier) {
-            Err(why) => say(format!("{tier}: {why}")),
+            Err(why) => {
+                say(format!("{tier}: {why}"));
+                refused.push(why);
+            }
             Ok(false) => {
                 if let Some(s) = streamed.take() {
                     opener.close(s);
                 }
                 say(format!("{tier}: held in memory"));
-                return Some((tier, false));
+                return Ok((tier, false));
             }
             Ok(true) if order.len() == 1 => {
                 say(format!("{tier}: streamed from the drive, as asked"));
-                return Some((tier, true));
+                return Ok((tier, true));
             }
             Ok(true) => {
                 if streamed.is_none() {
@@ -86,8 +112,11 @@ pub fn choose(
             }
         }
     }
-    streamed.map(|s| {
-        say(format!("{s}: no smaller model is held, so the streamed one is used"));
-        (s, true)
-    })
+    match streamed {
+        Some(s) => {
+            say(format!("{s}: no smaller model is held, so the streamed one is used"));
+            Ok((s, true))
+        }
+        None => Err(none_opened(&refused)),
+    }
 }

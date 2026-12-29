@@ -94,7 +94,7 @@ impl Wire for Ipc {
         match ipc_call(ENGINE_PORT, request, reply, u64::from(timeout_ms)) {
             n if n >= 0 => Ok(n as usize),
             ETIMEDOUT => Err("engine.tide did not answer in time"),
-            _ => Err("engine.tide is not running on this machine"),
+            _ => Err(models::NOT_RUNNING),
         }
     }
 }
@@ -243,9 +243,12 @@ pub fn run(args: &[String]) -> i32 {
     let mut out = Printer::new(std::io::stdout());
     let mut tides = Tides(Vec::new());
     let chosen = models::choose(&models::order(model), &mut tides, &mut |l| out.line("engine", &l));
-    let Some((tier, _)) = chosen else {
-        out.line("run", "not started: engine.tide opened no coder model");
-        return 4;
+    let tier = match chosen {
+        Ok((tier, _)) => tier,
+        Err(sentence) => {
+            out.line("run", &format!("not started: {sentence}"));
+            return 4;
+        }
     };
     let Some(mut coder) = tides.take(tier) else {
         out.line("run", "not started: engine.tide opened no coder model");

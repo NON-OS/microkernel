@@ -41,6 +41,9 @@ pub mod sealed;
 pub mod show;
 pub mod tide;
 mod tide_wire;
+
+/// How a call to engine.tide failed, in the words the run says.
+pub use tide_wire::errno_line;
 pub mod watch;
 
 pub use ports::{Answer, BoxEnd, Engine, Folder, TestBox, Verdict};
