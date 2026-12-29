@@ -114,8 +114,10 @@ static void verdict(int i, int status, int compare, const char *save)
 	 * named here instead (first_diff.h), never left blank. */
 	if (differs > 0 && !first[0]) r_test_first_diff(out, save, first, sizeof first);
 	if (status) {
+		char why[240];
+		r_test_error(out, why, sizeof why);
 		counts[C_FAIL]++;
-		record("FAIL %s (status %d)\n", c->name, status);
+		record("FAIL %s (status %d: %s)\n", c->name, status, why);
 	} else if (differs < 0) {
 		counts[C_FAIL]++;
 		record("FAIL %s (tools::Rdiff gave no answer)\n", c->name);

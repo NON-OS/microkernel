@@ -15,6 +15,10 @@
  *   text           anything else
  * No difference at all past the banner is said as such. Pure: no R, so a
  * host test holds every kind (test/first_diff_tests.c).
+ *
+ * For a case that ended with a status, the first line of its .Rout that
+ * starts with "Error", the message R stops on, with the line after it when
+ * R breaks the message after a colon (r_test_error).
  */
 #include <stddef.h>
 #include <stdio.h>
@@ -144,4 +148,42 @@ static int r_test_first_diff(const char *out, const char *save, char *first, siz
 		return -1;
 	}
 	return r_test_first_diff_of(got, gn, saved, sn, first, size);
+}
+
+/* The message R stopped on in got (a .Rout), into why; 0 when it holds no
+ * line that starts with "Error". */
+static int r_test_error_of(const char *got, size_t n, char *why, size_t size)
+{
+	size_t pos = 0;
+	struct fd_line l, next;
+	char a[112], b[112];
+	while (fd_next(got, n, &pos, &l)) {
+		if (l.len < 5 || memcmp(l.at, "Error", 5)) continue;
+		fd_show(a, sizeof a, &l);
+		size_t t = fd_trim(&l);
+		if (t && l.at[t - 1] == ':' && fd_next(got, n, &pos, &next)) {
+			while (next.len && (next.at[0] == ' ' || next.at[0] == '\t')) next.at++, next.len--;
+			fd_show(b, sizeof b, &next);
+			snprintf(why, size, "%s %s", a, b);
+		} else {
+			snprintf(why, size, "%s", a);
+		}
+		return 1;
+	}
+	snprintf(why, size, "no line of its .Rout starts with Error");
+	return 0;
+}
+
+/* The same for the file at out. */
+static void r_test_error(const char *out, char *why, size_t size)
+{
+	static char got[1 << 20];
+	FILE *f = fopen(out, "rb");
+	if (!f) {
+		snprintf(why, size, ".Rout not read");
+		return;
+	}
+	size_t n = fread(got, 1, sizeof got, f);
+	fclose(f);
+	r_test_error_of(got, n, why, size);
 }
