@@ -38,3 +38,11 @@ pub fn cpu_running(pid: u32) -> Option<usize> {
     }
     (0..crate::smp::cpu_count().min(MAX_CPUS)).find(|&cpu| OWNED[cpu].load(Ordering::SeqCst) == pid)
 }
+
+/// The pid `cpu` has as its own, 0 for none: for a line about that CPU.
+pub fn pid_owned_by(cpu: usize) -> u32 {
+    if !TRACKED || cpu >= MAX_CPUS {
+        return 0;
+    }
+    OWNED[cpu].load(Ordering::SeqCst)
+}

@@ -20,6 +20,8 @@
 pub(crate) mod clock;
 pub mod heartbeat;
 pub mod hooks;
+mod stall;
+pub mod stall_rule;
 pub mod state;
 pub mod tick;
 

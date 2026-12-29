@@ -36,7 +36,7 @@ mod thread_asid;
 mod thread_asid_owner;
 
 pub(crate) use dead::is_dead;
-pub use on_cpu_find::{cpu_holding, cpu_running};
+pub use on_cpu_find::{cpu_holding, cpu_running, pid_owned_by};
 pub(crate) use on_cpu_settle::{adopt_current, release_leaving};
 pub use on_cpu_space::cpu_on_tables;
 pub(crate) use on_cpu_space::leave_address_space;

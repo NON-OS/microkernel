@@ -194,6 +194,7 @@ pub mod syscall;
 mod syscall_heap_bounds_tests;
 #[cfg(test)]
 mod syscall_reads_once_tests;
+mod tick_stall;
 pub mod time;
 #[cfg(test)]
 mod user_len_bound_tests;
