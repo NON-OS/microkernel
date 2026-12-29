@@ -19,6 +19,10 @@
 
 pub(crate) mod clock;
 pub mod heartbeat;
+#[cfg(feature = "nonos-dev-attest")]
+pub(crate) mod held_off;
+#[cfg(feature = "nonos-dev-attest")]
+pub mod held_off_rule;
 pub mod hooks;
 mod stall;
 pub mod stall_rule;

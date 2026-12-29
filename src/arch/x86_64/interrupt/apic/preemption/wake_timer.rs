@@ -98,6 +98,14 @@ pub fn backstop() {
     }
 }
 
+/// When the timer of this CPU is armed to fire, in nanoseconds of the clock
+/// of the machine; `u64::MAX` for none. For the line of a development
+/// kernel that says a CPU held interrupts off (interrupts/timer/held_off.rs).
+#[cfg(feature = "nonos-dev-attest")]
+pub fn armed_ns() -> u64 {
+    ARMED[cpu()].load(Ordering::Relaxed)
+}
+
 /// A process on this CPU sleeps until `wake_ms`: the timer is armed sooner
 /// for it when its deadline comes before the next firing. Called with
 /// interrupts off, so the CPU cannot change under it.

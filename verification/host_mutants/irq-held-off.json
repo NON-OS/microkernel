@@ -1,0 +1,68 @@
+[
+ {
+  "name": "held-off-at-the-bound",
+  "file": "src/interrupts/timer/held_off_rule.rs",
+  "old": "    if ms > HELD_OFF_MS {",
+  "new": "    if ms >= HELD_OFF_MS {",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "irq_held_off"
+ },
+ {
+  "name": "held-off-early-said",
+  "file": "src/interrupts/timer/held_off_rule.rs",
+  "old": "    if now_ns <= armed_ns {\n        return None;\n    }",
+  "new": "    let now_ns = now_ns.max(armed_ns);",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "irq_held_off"
+ },
+ {
+  "name": "held-off-line-drops-rip",
+  "file": "src/interrupts/timer/held_off_rule.rs",
+  "old": "    put(&hex);",
+  "new": "    let _ = hex;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "irq_held_off"
+ },
+ {
+  "name": "held-off-user-said",
+  "file": "src/interrupts/timer/held_off.rs",
+  "old": "    if from_user {\n        return;\n    }",
+  "new": "    let _ = from_user;",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "irq_held_off"
+ },
+ {
+  "name": "held-off-ungated",
+  "file": "src/interrupts/isr/timer_trampoline/handler.rs",
+  "old": "    #[cfg(feature = \"nonos-dev-attest\")]\n    crate::interrupts::timer::held_off::look(from_user, frame.rip);",
+  "new": "    crate::interrupts::timer::held_off::look(from_user, frame.rip);",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "irq_held_off"
+ },
+ {
+  "name": "held-off-after-rearm",
+  "file": "src/interrupts/isr/timer_trampoline/handler.rs",
+  "old": "    crate::interrupts::timer::held_off::look(from_user, frame.rip);\n    timer::on_timer_fire();",
+  "new": "    timer::on_timer_fire();\n    crate::interrupts::timer::held_off::look(from_user, frame.rip);",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "irq_held_off"
+ }
+]
