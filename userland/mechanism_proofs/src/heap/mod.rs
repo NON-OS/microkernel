@@ -52,6 +52,8 @@ pub mod failed;
 #[path = "../../../../userland/libc/src/heap/growth.rs"]
 pub mod growth;
 #[cfg(test)]
+mod growth_double_tests;
+#[cfg(test)]
 #[path = "../../../../userland/libc/src/heap/growth_map.rs"]
 pub mod growth_map;
 #[cfg(test)]

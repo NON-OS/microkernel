@@ -33,7 +33,7 @@ const MIB: usize = 1 << 20;
 fn a_step_doubles_from_the_floor_to_a_piece_within_the_cap() {
     assert_eq!(step(0, 16 * MIB, 100), Some(FLOOR), "at least the floor");
     assert_eq!(step(FLOOR, 64 * MIB, 4 * KIB), Some(FLOOR), "doubles");
-    assert_eq!(step(FLOOR, 12 * MIB, 4 * KIB), Some(4 * MIB), "held to the cap");
+    assert_eq!(step(8 * MIB, 12 * MIB, 4 * KIB), Some(4 * MIB), "held to the cap");
     assert_eq!(step(256 * MIB, 1 << 30, 1), Some(STEP_MAX), "at most a piece");
     assert_eq!(step(0, 1 << 30, 100 * MIB + 1), Some(100 * MIB + 4 * KIB), "a big block");
     assert_eq!(step(16 * MIB, 16 * MIB, 1), None, "no room");

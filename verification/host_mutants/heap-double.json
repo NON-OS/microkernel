@@ -1,0 +1,58 @@
+[
+ {
+  "name": "heap-floor-as-before",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "pub const FLOOR: usize = 1 << 20;",
+  "new": "pub const FLOOR: usize = 8 << 20;",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "growth_double"
+ },
+ {
+  "name": "heap-floor-two-mib",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "pub const FLOOR: usize = 1 << 20;",
+  "new": "pub const FLOOR: usize = 2 << 20;",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "growth_double"
+ },
+ {
+  "name": "heap-step-never-doubles",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "mapped.clamp(FLOOR, STEP_MAX)",
+  "new": "mapped.clamp(FLOOR, FLOOR)",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "growth_double"
+ },
+ {
+  "name": "heap-step-only-the-block",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "Some(need.max(mapped.clamp(FLOOR, STEP_MAX).min(room)))",
+  "new": "Some(need)",
+  "crate": "userland/mechanism_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "growth_double"
+ },
+ {
+  "name": "heap-floor-unseen-by-acpi",
+  "file": "userland/libc/src/heap/growth.rs",
+  "old": "pub const FLOOR: usize = 1 << 20;",
+  "new": "pub const FLOOR: usize = 1 << 21;",
+  "crate": "userland/acpi_replay_proofs",
+  "args": [
+   "--test",
+   "heap_peak"
+  ],
+  "test": "fits_in_half"
+ }
+]
