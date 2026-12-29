@@ -126,3 +126,29 @@ fn a_private_file_of_another_is_not_named_to_a_caller_it_is_hidden_from() {
     assert_eq!(kept(&mut s, "/linux-private", PID + 1), (0, vec![]), "another caller");
     set_keeping(false);
 }
+
+#[test]
+fn the_reply_reads_back_through_the_client_and_a_cut_short_entry_ends_it() {
+    use crate::fm_logic::kept_body::{kept_body, KeptAs};
+    set_keeping(true);
+    install(&image(&[], Layout::Installer));
+    let mut s = Store::new();
+    home(&mut s);
+    put(&mut s, "/home/nonos/a.txt", b"first");
+    put(&mut s, "/home/nonos/b.txt", b"second");
+    assert_eq!(persist(&mut s, "/home/nonos/a.txt"), 0);
+    assert_eq!(persist(&mut s, "/home/nonos/b.txt"), 0);
+    put(&mut s, "/home/nonos/b.txt", b"second, changed");
+    let payload = [&PID.to_le_bytes()[..], &[11], b"/home/nonos"].concat();
+    let len = (payload.len() as u32).to_le_bytes();
+    let head = [&0x4E4F_5646u32.to_le_bytes()[..], &[1, 0], &OP_STORE_KEPT.to_le_bytes()];
+    let b = [&head.concat()[..], &[0; 8], &len, &payload].concat();
+    let rx = store_kept(&mut s, decode_request(&b).expect("a frame"), PID);
+    let body = &rx[HDR_LEN + 4..];
+    let want = vec![(b"a.txt".to_vec(), KeptAs::Same), (b"b.txt".to_vec(), KeptAs::Older)];
+    assert_eq!(kept_body(body), want);
+    assert_eq!(kept_body(&body[..body.len() - 1]), want[..1].to_vec(), "a name cut short");
+    assert_eq!(kept_body(&[9, 1, b'x']), vec![], "a way of standing it does not know");
+    assert_eq!(kept_body(&[1, 0]), vec![], "an empty name");
+    set_keeping(false);
+}
