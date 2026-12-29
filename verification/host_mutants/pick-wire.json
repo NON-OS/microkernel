@@ -1,0 +1,138 @@
+[
+  {
+    "name": "pick-taken-over",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "            _ => match self.pick.as_mut().filter(|p| p.owner == from.group) {",
+    "new": "            _ => match self.pick.as_mut() {",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-second-ask",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if self.pick.is_some() {\n            return reply(f.op, E_BUSY, &[]);\n        }\n",
+    "new": "",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-asker-behind",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if !from.in_front || from.group == 0 {",
+    "new": "        if from.group == 0 {",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-read-unchosen",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "            (READ | WRITE, Phase::Waiting) => reply(f.op, E_NOT_YET, &[]),\n            (READ, Phase::Open { .. })",
+    "new": "            (READ, Phase::Waiting | Phase::Open { .. })",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-chosen-after-refusal",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        let Some(p) = self.pick.as_mut().filter(|p| p.phase == Phase::Waiting) else {\n            return Chose::Not(E_NOPICK);\n        };\n        let Want::Open",
+    "new": "        let Some(p) = self.pick.as_mut() else {\n            return Chose::Not(E_NOPICK);\n        };\n        let Want::Open",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-open-past-max",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if size == 0 || size > max {",
+    "new": "        if size == 0 {",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-write-past-total",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        let end = done.checked_add(chunk.len() as u64).filter(|e| e <= total);",
+    "new": "        let end = done.checked_add(chunk.len() as u64);",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-read-out-of-order",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if offset != *done {\n            return reply(READ, E_ORDER, &[]);\n        }\n",
+    "new": "",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-write-out-of-order",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if offset != *done {\n            return reply(WRITE, E_ORDER, &[]);\n        }\n",
+    "new": "",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-write-over-unasked",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if store.exists(&path) && !replace {",
+    "new": "        if false {",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-cut-short-kept",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if let Some(Pick { phase: Phase::Save { part, .. }, .. }) = self.pick.take() {\n            store.remove(&part);\n        }",
+    "new": "        let _ = self.pick.take();",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-asker-gone-kept",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "        if alive && now_ms.saturating_sub(p.last_ms) <= IDLE_MS {",
+    "new": "        if now_ms.saturating_sub(p.last_ms) <= IDLE_MS {",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-idle-longer",
+    "file": "userland/nonos_pick_wire/src/desk.rs",
+    "old": "saturating_sub(p.last_ms) <= IDLE_MS {",
+    "new": "saturating_sub(p.last_ms) <= IDLE_MS * 2 {",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-name-slash",
+    "file": "userland/nonos_pick_wire/src/name.rs",
+    "old": "c == '/' || ",
+    "new": "",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-name-leading-dot",
+    "file": "userland/nonos_pick_wire/src/name.rs",
+    "old": "        && !s.starts_with('.')\n",
+    "new": "",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-name-turns",
+    "file": "userland/nonos_pick_wire/src/name.rs",
+    "old": " || turns(c));",
+    "new": "));",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  },
+  {
+    "name": "pick-decode-long-body",
+    "file": "userland/nonos_pick_wire/src/frame.rs",
+    "old": "        && body.len() == len;",
+    "new": "        && body.len() >= len;",
+    "crate": "userland/nonos_pick_wire",
+    "test": "tests"
+  }
+]

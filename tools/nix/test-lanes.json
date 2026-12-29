@@ -105,6 +105,7 @@
  "userland/nonos_nox_meter+devnet": "--features devnet",
  "userland/nonos_nox_receipt": "",
  "userland/nonos_nox_work": "",
+ "userland/nonos_pick_wire": "",
  "userland/nonos_pkg_drive": "",
  "userland/nonos_pkg_drive+testing": "--features testing",
  "userland/nonos_qr": "",
