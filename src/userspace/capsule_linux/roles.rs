@@ -62,6 +62,18 @@ pub(super) const RUN: Role = Role {
 /// terminal so the program's output reaches its window through the
 /// personality's mirrored stdout. One runs at a time: a second is refused its
 /// endpoint while the first holds it.
+pub(super) const KEEP: Role = Role {
+    name: "app.linux.keep",
+    port: 5188,
+    inbox: "endpoint.app.linux.keep.reply",
+    reply_port: 5189,
+    tag: b"[LINUX-KEEP] elf error:",
+    // It feeds a kept home's sealed files to the data volume for the run
+    // role beside it, and holds no other right the run role lacks: no
+    // Network, no LocalSign, and never a key to what it writes.
+    extra_caps: Capability::StreamImport.bit(),
+};
+
 pub(super) const TERMINAL: Role = Role {
     name: "app.linux.term",
     port: 5100,

@@ -22,7 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use super::role_spawn::spawn_role;
-use super::roles::{Role, INSTALL, RUN, TERMINAL};
+use super::roles::{Role, INSTALL, KEEP, RUN, TERMINAL};
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::userspace::sign_holder::LocalSignHolder;
 
@@ -59,6 +59,12 @@ pub fn spawn_run(package: &str) -> Result<u32, SpawnError> {
 
 /// Spawn the personality for the terminal's `linux` command. `argv` is the
 /// command as typed: `linux`, the program, then its arguments.
+/// The keep role beside the run of `package`, for a listing that keeps a
+/// home (keep_rule.rs); it ends by itself once the run role is gone.
+pub fn spawn_keep(package: &str) -> Result<u32, SpawnError> {
+    spawn(&KEEP, vec![String::from("keep"), String::from(package)])
+}
+
 pub fn spawn_terminal(argv: Vec<String>) -> Result<u32, SpawnError> {
     spawn(&TERMINAL, argv)
 }

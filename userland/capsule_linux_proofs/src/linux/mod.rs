@@ -38,6 +38,7 @@ pub mod file;
 pub mod guest;
 #[path = "../../../capsule_linux/src/linux/heap_choice.rs"]
 pub mod heap_choice;
+pub mod keep;
 pub mod net;
 pub mod pty;
 #[path = "../../../capsule_linux/src/linux/run_room.rs"]

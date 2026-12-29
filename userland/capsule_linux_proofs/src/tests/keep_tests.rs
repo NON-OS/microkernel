@@ -1,0 +1,316 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The keep role's writer (capsule_linux/src/linux/keep/rule.rs) over a
+//! data volume in memory that links a file only when it is whole and its
+//! hash is the one named, as the kernel's feed does, and that can lose its
+//! power before any one of its steps: a file said to be on the disk is
+//! there whole, and nothing else of the run's is ever linked.
+
+use std::collections::BTreeMap;
+
+use crate::linux::keep::rule::{Fault, Volume, Writer, FILE_MAX};
+use crate::linux::keep::wire::*;
+
+/// The volume's own hash, standing in for SHA-256 here.
+fn hash(b: &[u8]) -> [u8; 32] {
+    *blake3::hash(b).as_bytes()
+}
+
+/// A stream begun: its name, the hash named, its total and what came.
+type Stream = (Vec<u8>, [u8; 32], u64, Vec<u8>);
+
+#[derive(Default)]
+struct Mem {
+    linked: BTreeMap<Vec<u8>, Vec<u8>>,
+    stream: Option<Stream>,
+    /// Steps taken, and the step before which the power goes.
+    steps: usize,
+    cut_at: Option<usize>,
+    /// The next feed fails, as a volume that is full does.
+    fail_feed: bool,
+}
+
+impl Mem {
+    fn step(&mut self) -> Result<(), Fault> {
+        self.steps += 1;
+        if self.cut_at.is_some_and(|at| self.steps > at) {
+            // A cut: the stream fed so far is gone; what is linked stays.
+            self.stream = None;
+            return Err(Fault);
+        }
+        Ok(())
+    }
+}
+
+impl Volume for Mem {
+    fn begin(&mut self, name: &[u8], sha: &[u8; 32], total: u64) -> Result<(), Fault> {
+        self.step()?;
+        // One stream for each caller, as the kernel holds it.
+        if self.stream.is_some() {
+            return Err(Fault);
+        }
+        self.stream = Some((name.to_vec(), *sha, total, Vec::new()));
+        Ok(())
+    }
+    fn feed(&mut self, chunk: &[u8]) -> Result<(), Fault> {
+        self.step()?;
+        if core::mem::take(&mut self.fail_feed) {
+            return Err(Fault);
+        }
+        self.stream.as_mut().ok_or(Fault)?.3.extend_from_slice(chunk);
+        Ok(())
+    }
+    fn end(&mut self, keep: bool) -> Result<(), Fault> {
+        self.step()?;
+        let (name, sha, total, bytes) = self.stream.take().ok_or(Fault)?;
+        if !keep {
+            return Ok(());
+        }
+        if bytes.len() as u64 != total || hash(&bytes) != sha {
+            return Err(Fault);
+        }
+        self.linked.insert(name, bytes);
+        Ok(())
+    }
+    fn remove(&mut self, name: &[u8]) -> Result<(), Fault> {
+        self.step()?;
+        self.linked.remove(name);
+        Ok(())
+    }
+}
+
+const HOME: [u8; 8] = [0xab, 0xcd, 0, 1, 2, 3, 4, 5];
+
+/// Every chunk of `bytes` as delta or snapshot `seq`, `step` bytes at a
+/// time; the answers, in order.
+fn put_all(w: &mut Writer, m: &mut Mem, kind: u8, seq: u64, bytes: &[u8], step: usize) -> Vec<u8> {
+    let sha = hash(bytes);
+    let mut out = Vec::new();
+    let mut at = 0;
+    loop {
+        let chunk = &bytes[at..(at + step).min(bytes.len())];
+        let p = Put { kind, seq, offset: at as u64, total: bytes.len() as u64, sha, chunk };
+        let a = w.answer(m, true, PUT, &put_body(&p).unwrap());
+        out.push(a);
+        at += chunk.len();
+        if a != OK || at >= bytes.len() {
+            return out;
+        }
+    }
+}
+
+#[test]
+fn a_delta_fed_in_chunks_is_on_the_disk_only_once_linked() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    let bytes: Vec<u8> = (0..10_000u32).map(|i| i as u8).collect();
+    let answers = put_all(&mut w, &mut m, DELTA, 1, &bytes, 4096);
+    assert_eq!(answers, vec![OK, OK, ON_DISK]);
+    assert_eq!(m.linked[&name(&HOME, DELTA, 1)], bytes);
+    assert_eq!(w.last(DELTA), Some(1));
+    assert_eq!(w.last(SNAPSHOT), None);
+}
+
+#[test]
+fn the_name_is_the_homes_own_and_within_the_volume_rule() {
+    let n = name(&HOME, SNAPSHOT, 0x1f);
+    assert_eq!(n, b"/h-abcd000102030405-s000000000000001f");
+    assert!(n.len() <= 64);
+    assert!(n[1..].iter().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-'));
+    assert_ne!(name(&HOME, DELTA, 1), name(&HOME, SNAPSHOT, 1));
+}
+
+#[test]
+fn only_the_run_role_is_answered() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    let p = Put { kind: DELTA, seq: 1, offset: 0, total: 1, sha: hash(b"x"), chunk: b"x" };
+    assert_eq!(w.answer(&mut m, false, PUT, &put_body(&p).unwrap()), E_ACCES);
+    assert_eq!(w.answer(&mut m, false, DROP, &drop_body(DELTA, 1)), E_ACCES);
+    assert_eq!(m.steps, 0, "the volume is not asked");
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&p).unwrap()), ON_DISK);
+}
+
+#[test]
+fn numbers_only_rise_and_chunks_come_in_their_place() {
+    let (mut w, mut m) = (Writer::new(HOME, [Some(5), Some(2)]), Mem::default());
+    assert_eq!(put_all(&mut w, &mut m, DELTA, 5, b"old", 3), vec![E_SEQ], "not past the last");
+    assert_eq!(put_all(&mut w, &mut m, DELTA, 4, b"older", 5), vec![E_SEQ]);
+    assert_eq!(put_all(&mut w, &mut m, SNAPSHOT, 3, b"snap", 4), vec![ON_DISK], "its own kind");
+    let bytes = b"abcdefgh";
+    let sha = hash(bytes);
+    let at = |offset: u64, chunk: &'static [u8]| Put {
+        kind: DELTA,
+        seq: 6,
+        offset,
+        total: 8,
+        sha,
+        chunk,
+    };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&at(0, b"abc")).unwrap()), OK);
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&at(4, b"efgh")).unwrap()), E_SEQ, "a gap");
+    assert_eq!(
+        w.answer(&mut m, true, PUT, &put_body(&at(1, b"bcd")).unwrap()),
+        E_SEQ,
+        "an overlap"
+    );
+    let other = Put { total: 9, ..at(3, b"defgh") };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&other).unwrap()), E_SEQ, "another total");
+    let foreign = Put { seq: 7, ..at(3, b"defgh") };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&foreign).unwrap()), E_SEQ, "another file");
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&at(3, b"defgh")).unwrap()), ON_DISK);
+    assert_eq!(m.linked[&name(&HOME, DELTA, 6)], bytes);
+}
+
+#[test]
+fn a_chunk_with_no_file_begun_is_refused() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    let p = Put { kind: DELTA, seq: 1, offset: 2, total: 4, sha: hash(b"abcd"), chunk: b"cd" };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&p).unwrap()), E_SEQ);
+    assert_eq!(m.steps, 0);
+}
+
+#[test]
+fn a_file_past_the_room_is_refused_before_the_volume_is_asked() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    let p =
+        Put { kind: SNAPSHOT, seq: 1, offset: 0, total: FILE_MAX + 1, sha: [0; 32], chunk: b"" };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&p).unwrap()), E_FULL);
+    assert_eq!(m.steps, 0);
+}
+
+#[test]
+fn bytes_that_are_not_the_ones_named_are_never_linked() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    let p = Put { kind: DELTA, seq: 1, offset: 0, total: 3, sha: hash(b"abc"), chunk: b"abd" };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&p).unwrap()), E_IO);
+    assert!(m.linked.is_empty());
+    assert_eq!(w.last(DELTA), None, "not counted");
+}
+
+#[test]
+fn a_new_file_puts_down_the_one_left_part_fed() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    let sha = hash(b"abcdef");
+    let half = Put { kind: DELTA, seq: 1, offset: 0, total: 6, sha, chunk: b"abc" };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&half).unwrap()), OK);
+    assert_eq!(put_all(&mut w, &mut m, DELTA, 2, b"next", 4), vec![ON_DISK]);
+    assert!(!m.linked.contains_key(&name(&HOME, DELTA, 1)), "the part one is not linked");
+    let rest = Put { offset: 3, chunk: b"def", ..half };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&rest).unwrap()), E_SEQ);
+}
+
+#[test]
+fn a_drop_takes_the_file_away_and_any_part_of_it() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    assert_eq!(put_all(&mut w, &mut m, DELTA, 1, b"one", 3), vec![ON_DISK]);
+    assert_eq!(w.answer(&mut m, true, DROP, &drop_body(DELTA, 1)), OK);
+    assert!(m.linked.is_empty());
+    assert_eq!(w.answer(&mut m, true, DROP, &drop_body(DELTA, 9)), OK, "never there");
+    assert_eq!(w.answer(&mut m, true, DROP, &[DELTA]), E_LEN);
+    assert_eq!(w.answer(&mut m, true, DROP, &[7, 0, 0, 0, 0, 0, 0, 0, 0]), E_LEN);
+    assert_eq!(w.last(DELTA), Some(1), "a dropped number is not used again");
+}
+
+/// The power goes before each step of the volume in turn, over a snapshot
+/// and the deltas after it: whatever was said to be on the disk is there
+/// whole, every linked file is whole, and a file cut short is not linked.
+#[test]
+fn a_power_cut_at_every_step_leaves_only_whole_files() {
+    let files: Vec<(u8, u64, Vec<u8>)> = vec![
+        (SNAPSHOT, 1, (0..9000u32).map(|i| (i * 7) as u8).collect()),
+        (DELTA, 2, (0..5000u32).map(|i| (i * 3) as u8).collect()),
+        (DELTA, 3, b"short".to_vec()),
+    ];
+    let total_steps = {
+        let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+        for (kind, seq, bytes) in &files {
+            put_all(&mut w, &mut m, *kind, *seq, bytes, 4096);
+        }
+        m.steps
+    };
+    assert!(total_steps >= 9);
+    for cut in 0..=total_steps {
+        let mut m = Mem { cut_at: Some(cut), ..Mem::default() };
+        let mut w = Writer::new(HOME, [None, None]);
+        let mut on_disk = Vec::new();
+        for (kind, seq, bytes) in &files {
+            if put_all(&mut w, &mut m, *kind, *seq, bytes, 4096).last() == Some(&ON_DISK) {
+                on_disk.push(name(&HOME, *kind, *seq));
+            }
+        }
+        for n in &on_disk {
+            assert!(m.linked.contains_key(n), "cut {cut}: said on the disk and not there");
+        }
+        for (n, bytes) in &m.linked {
+            let whole = files.iter().find(|(k, s, _)| &name(&HOME, *k, *s) == n).unwrap();
+            assert_eq!(bytes, &whole.2, "cut {cut}: a linked file not whole");
+        }
+        assert!(m.stream.is_none() || cut >= total_steps, "cut {cut}: a stream left open");
+    }
+}
+
+#[test]
+fn a_frame_reads_back_and_one_that_does_not_is_refused() {
+    let body = drop_body(SNAPSHOT, 4);
+    let f = frame(DROP, 0, &body).unwrap();
+    assert_eq!(&f[..12], &[b'N', b'K', b'P', b'1', 2, 0, 0, 0, 9, 0, 0, 0]);
+    assert_eq!(request(&f), Some((DROP, &body[..])));
+    let mut bad = f.clone();
+    bad[5] = 1;
+    assert_eq!(request(&bad), None, "a request has status 0");
+    let mut op = f.clone();
+    op[4] = 3;
+    assert_eq!(request(&op), None);
+    assert_eq!(request(&f[..f.len() - 1]), None);
+    assert!(frame(PUT, 0, &vec![0; MAX_BODY + 1]).is_none());
+    let p = Put { kind: 2, seq: 1, offset: 0, total: 1, sha: [0; 32], chunk: b"x" };
+    assert_eq!(put_of(&put_body(&p).unwrap()), None, "no kind 2");
+    let over = Put { kind: DELTA, seq: 1, offset: 2, total: 2, sha: [0; 32], chunk: b"x" };
+    assert_eq!(put_of(&put_body(&over).unwrap()), None, "past its total");
+}
+
+#[test]
+fn a_keep_role_is_named_its_listing_and_nothing_more() {
+    const CORE: &[u8] = b"linux.kali.nonos-simplex-core";
+    assert_eq!(home_of(b"keep\0linux.kali.nonos-simplex-core"), Some(home_id(CORE)));
+    assert_ne!(home_id(CORE), home_id(b"linux.kali.nonos-simplex-chat"));
+    assert_eq!(home_of(b"run\0linux.kali.nonos-simplex-core"), None);
+    assert_eq!(home_of(b"keep\0Linux.Kali"), None, "lowercase only");
+    assert_eq!(home_of(b"keep\0a/b"), None);
+    assert_eq!(home_of(b"keep\0core\0more"), None);
+    assert_eq!(home_of(b"keep"), None);
+    assert_eq!(home_of(&[&b"keep\0"[..], &[b'a'; 65]].concat()), None, "past 64");
+}
+
+#[test]
+fn a_feed_the_volume_refuses_ends_the_file_and_it_is_not_linked() {
+    let (mut w, mut m) = (Writer::new(HOME, [None, None]), Mem::default());
+    let sha = hash(b"abcdefghi");
+    let first = Put { kind: DELTA, seq: 1, offset: 0, total: 9, sha, chunk: b"abc" };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&first).unwrap()), OK);
+    m.fail_feed = true;
+    let middle = Put { offset: 3, chunk: b"def", ..first };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&middle).unwrap()), E_IO, "said at once");
+    assert!(m.stream.is_none(), "the stream is put down");
+    let last = Put { offset: 6, chunk: b"ghi", ..first };
+    assert_eq!(w.answer(&mut m, true, PUT, &put_body(&last).unwrap()), E_SEQ, "not taken up again");
+    assert!(m.linked.is_empty());
+    assert_eq!(
+        put_all(&mut w, &mut m, DELTA, 1, b"abcdefghi", 9),
+        vec![ON_DISK],
+        "begun again whole"
+    );
+}

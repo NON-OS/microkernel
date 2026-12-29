@@ -1,0 +1,130 @@
+[
+  {
+    "name": "keep-any-sender",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if !from_run {\n            return E_ACCES;\n        }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-seq-may-repeat",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "is_some_and(|last| p.seq <= last)",
+    "new": "is_some_and(|last| p.seq < last)",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-no-room",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            if p.total > FILE_MAX {\n                return E_FULL;\n            }\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-chunk-any-place",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if !same || f.done != p.offset {",
+    "new": "        if !same {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-chunk-any-file",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if !same || f.done != p.offset {",
+    "new": "        if f.done != p.offset {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-on-disk-before-linked",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if vol.end(true).is_err() {\n            return E_IO;\n        }\n",
+    "new": "        let _ = vol.end(true);\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-last-not-kept",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        self.last[usize::from(kind == SNAPSHOT)] = Some(seq);\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-part-left-open",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        self.abandon(vol);\n            if vol.begin(",
+    "new": "            if vol.begin(",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-feed-error-ignored",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if !p.chunk.is_empty() && vol.feed(p.chunk).is_err() {",
+    "new": "        if !p.chunk.is_empty() && vol.feed(p.chunk).is_err() && false {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-name-one-kind",
+    "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+    "old": "    out.push(if kind == SNAPSHOT { b's' } else { b'd' });\n",
+    "new": "    out.push(b'd');\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-home-any-word",
+    "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+    "old": "(word == b\"keep\" && named",
+    "new": "(named",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-home-any-name",
+    "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+    "old": "    let named = (1..=64).contains(&package.len()) && package.iter().all(plain);",
+    "new": "    let named = !package.is_empty();",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-put-past-total",
+    "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+    "old": "(matches!(kind, DELTA | SNAPSHOT) && end <= total)",
+    "new": "(matches!(kind, DELTA | SNAPSHOT))",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-every-listing",
+    "file": "src/userspace/capsule_linux/keep_rule.rs",
+    "old": "    KEEPING.contains(&package)\n",
+    "new": "    !package.is_empty()\n",
+    "crate": "userland/kernel_proofs",
+    "test": "keep_tests"
+  },
+  {
+    "name": "keep-run-role-gets-stream-import",
+    "file": "src/userspace/capsule_linux/roles.rs",
+    "old": "    // A guest's own sockets are the socket model's to grant, not this.\n    extra_caps: 0,\n",
+    "new": "    extra_caps: Capability::StreamImport.bit(),\n",
+    "crate": "userland/spawn_bound_proofs",
+    "test": "linux_roles"
+  },
+  {
+    "name": "keep-role-gets-network",
+    "file": "src/userspace/capsule_linux/roles.rs",
+    "old": "    extra_caps: Capability::StreamImport.bit(),\n};\n\npub(super) const TERMINAL",
+    "new": "    extra_caps: Capability::StreamImport.bit() | Capability::Network.bit(),\n};\n\npub(super) const TERMINAL",
+    "crate": "userland/spawn_bound_proofs",
+    "test": "linux_roles"
+  }
+]
