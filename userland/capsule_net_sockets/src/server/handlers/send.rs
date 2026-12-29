@@ -15,10 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! SEND: a shut write half refuses; loopback and tunnel streams may hold the
-//! reply; a datagram to a loopback address is delivered here, never sent.
+//! reply; a datagram to a loopback address is delivered here to a socket of
+//! the same run, never sent, and one from a socket bound here alone to any
+//! other address is refused.
 
 use crate::clients::udp;
-use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_SEND};
+use crate::loopback::dgram_rule::{send_way, SendWay};
+use crate::protocol::{E_BAD_ADDR, E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_SEND};
 use crate::server::handlers::io::u32_at;
 use crate::server::handlers::mixnet_send::send_mixnet;
 use crate::server::parse_req::Request;
@@ -80,15 +83,19 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 fn send_socket(sock: Socket, payload: &[u8]) -> u16 {
     match sock.kind {
         Kind::Datagram => match (sock.local, sock.remote) {
-            // To this machine: queued here, never a frame (loopback/). A
-            // datagram no socket takes is dropped, as UDP drops it.
-            (Some(l), Some(r)) if crate::loopback::is_loopback(r.ip) => {
-                crate::loopback::dgram::deliver(l.port, r.port, payload);
-                E_OK
-            }
-            (Some(l), Some(r)) => udp::send(state::udp(), l.port, r.ip, r.port, payload)
-                .map(|_| E_OK)
-                .map_or(E_NO_TRANSPORT, |errno| errno),
+            (Some(l), Some(r)) => match send_way(sock.here_only, r.ip) {
+                // To this machine: queued here for a socket of this run,
+                // never a frame (loopback/). A datagram none takes is
+                // dropped, as UDP drops it, and answered the same.
+                SendWay::Here => {
+                    crate::loopback::dgram::deliver(sock.key.pid, l.port, r.port, payload);
+                    E_OK
+                }
+                SendWay::NetUdp => udp::send(state::udp(), l.port, r.ip, r.port, payload)
+                    .map(|_| E_OK)
+                    .map_or(E_NO_TRANSPORT, |errno| errno),
+                SendWay::Refused => E_BAD_ADDR,
+            },
             _ => E_NOT_CONNECTED,
         },
         Kind::Mixnet if sock.transport_handle != 0 => match sock.remote {

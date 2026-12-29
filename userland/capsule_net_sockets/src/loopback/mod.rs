@@ -21,6 +21,7 @@
 //! beyond the Network grant a capsule already needs to reach this service.
 
 pub mod dgram;
+pub mod dgram_rule;
 pub mod listen;
 pub mod rules;
 pub mod stream;

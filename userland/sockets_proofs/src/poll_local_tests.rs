@@ -82,6 +82,6 @@ fn a_loopback_datagram_waiting_is_readable() {
         s.bound = true;
     });
     assert_eq!(poll_as(72, key.handle), (E_OK, Some(0x02)), "writable only");
-    assert!(deliver(50000, 41000, b"x"));
+    assert!(deliver(72, 50000, 41000, b"x"));
     assert_eq!(poll_as(72, key.handle), (E_OK, Some(0x03)), "and now readable");
 }

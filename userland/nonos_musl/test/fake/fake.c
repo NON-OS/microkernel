@@ -386,6 +386,7 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 
 int fake_watch, fake_wake_refused, fake_watch_cap;
 struct fake_dest fake_sk_dest[128], fake_last_send_dest;
+unsigned char fake_last_bind_ip[4];
 int fake_host_op;
 char fake_host_name[256];
 long fake_sends, fake_last_send_len;
@@ -549,6 +550,9 @@ static uint16_t sockets(uint16_t op, const unsigned char *pl, size_t plen, unsig
 		put32(body, ++next_handle);
 		sk_level[next_handle & 127] = 0;
 		*blen = 4;
+		return 0;
+	case 3:                                        /* BIND handle, ip, port */
+		if (plen >= 8) memcpy(fake_last_bind_ip, pl + 4, 4);
 		return 0;
 	case 14:                                       /* CONNECT_NB: in progress, as net.sockets */
 		return 0;                                  /* answers it, loopback or not */

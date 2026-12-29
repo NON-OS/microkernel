@@ -54,6 +54,7 @@ impl Socket {
             bound: false,
             listening: false,
             looped: false,
+            here_only: false,
         }
     }
 }

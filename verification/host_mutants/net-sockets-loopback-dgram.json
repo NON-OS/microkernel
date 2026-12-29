@@ -2,24 +2,24 @@
  {
   "name": "net-sockets-loopback-dgram-bound-any-kind",
   "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
-  "old": ".first(|s| s.kind == Kind::Datagram && s.bound &&",
-  "new": ".first(|s| s.bound &&",
+  "old": "                && s.kind == Kind::Datagram\n",
+  "new": "",
   "test": "",
   "crate": "userland/sockets_proofs"
  },
  {
   "name": "net-sockets-loopback-dgram-bound-unbound",
   "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
-  "old": "s.kind == Kind::Datagram && s.bound && s.local",
-  "new": "s.kind == Kind::Datagram && s.local",
+  "old": "                && s.bound\n",
+  "new": "",
   "test": "",
   "crate": "userland/sockets_proofs"
  },
  {
   "name": "net-sockets-loopback-dgram-bound-any-port",
   "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
-  "old": "s.local.is_some_and(|l| l.port == port))",
-  "new": "s.local.is_some())",
+  "old": "&& s.local.is_some_and(|l| l.port == port)",
+  "new": "&& s.local.is_some()",
   "test": "",
   "crate": "userland/sockets_proofs"
  },

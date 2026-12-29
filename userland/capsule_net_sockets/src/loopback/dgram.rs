@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Loopback datagrams: one sent to 127.0.0.0/8 and a port goes into the
-//! queue of the datagram socket bound to that port, if any, as the RECV
-//! answer it will be: the address of the sender (127.0.0.1 and its bound port),
-//! then the payload. None bound, or a full queue, drops it, as UDP does.
+//! queue of the datagram socket of the same run bound to that port, if any,
+//! as the RECV answer it will be: the address of the sender (127.0.0.1 and
+//! its bound port), then the payload. None bound, a socket of another run
+//! only (dgram_rule.rs), or a full queue, drops it, as UDP does: a sender
+//! learns nothing of the ports of other runs.
 
 extern crate alloc;
 
@@ -26,6 +28,7 @@ use alloc::vec::Vec;
 
 use spin::Mutex;
 
+use super::dgram_rule::takes;
 use super::rules::dgram_fits;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 
@@ -37,17 +40,23 @@ struct Queue {
 
 static QUEUES: Mutex<Vec<Queue>> = Mutex::new(Vec::new());
 
-/// The datagram socket bound to `port`.
-fn bound_to(port: u16) -> Option<SocketKey> {
+/// The datagram socket of the run `owner` bound to `port`.
+pub fn bound_to(owner: u32, port: u16) -> Option<SocketKey> {
     SOCKETS
-        .first(|s| s.kind == Kind::Datagram && s.bound && s.local.is_some_and(|l| l.port == port))
+        .first(|s| {
+            takes(owner, s.key.pid)
+                && s.kind == Kind::Datagram
+                && s.bound
+                && s.local.is_some_and(|l| l.port == port)
+        })
         .map(|s| s.key)
 }
 
-/// Deliver `payload` from local port `from` to the socket bound to port
-/// `to`: true when it was queued, false when it was dropped.
-pub fn deliver(from: u16, to: u16, payload: &[u8]) -> bool {
-    let Some(key) = bound_to(to) else { return false };
+/// Deliver `payload` the run `sender` sends from its local port `from` to
+/// its socket bound to port `to`: true when it was queued, false when it was
+/// dropped.
+pub fn deliver(sender: u32, from: u16, to: u16, payload: &[u8]) -> bool {
+    let Some(key) = bound_to(sender, to) else { return false };
     let mut qs = QUEUES.lock();
     if !qs.iter().any(|q| q.key == key) {
         qs.push(Queue { key, held: VecDeque::new(), bytes: 0 });

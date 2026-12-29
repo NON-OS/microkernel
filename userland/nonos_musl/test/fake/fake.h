@@ -161,6 +161,8 @@ extern long fake_sends, fake_last_send_len;
 /* The last connect by name: its op (12 or 20, 0 for none since the reset)
  * and the name it carried. */
 extern int fake_host_op;
+/* The address the last BIND carried. */
+extern unsigned char fake_last_bind_ip[4];
 extern char fake_host_name[256];
 
 /* How many times each call reached a fake service. */

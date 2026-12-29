@@ -59,7 +59,7 @@ fn a_datagram_reaches_the_socket_bound_to_its_port_and_nothing_else_is_called() 
     let seen = calls();
     let _ = take_sent();
     let to = bound(100, 40000);
-    assert!(deliver(50000, 40000, b"x"));
+    assert!(deliver(100, 50000, 40000, b"x"));
     assert!(waiting(to));
     let mut out = [0u8; 64];
     assert_eq!(take(to, &mut out), Some(7));
@@ -76,8 +76,8 @@ fn a_datagram_no_socket_takes_is_dropped() {
     let _s = serial();
     let stream = SOCKETS.open(101, Kind::Stream).unwrap();
     SOCKETS.with(stream, |s| s.local = Some(LocalAddr4 { port: 40001 }));
-    assert!(!deliver(50000, 40001, b"x"), "a stream on the port is not a datagram socket");
-    assert!(!deliver(50000, 40002, b"x"), "nothing bound");
+    assert!(!deliver(101, 50000, 40001, b"x"), "a stream on the port is not a datagram socket");
+    assert!(!deliver(101, 50000, 40002, b"x"), "nothing bound");
 }
 
 #[test]
@@ -86,17 +86,17 @@ fn a_full_queue_drops_and_a_read_makes_room() {
     let _s = serial();
     let to = bound(102, 40003);
     for _ in 0..DGRAM_QUEUE {
-        assert!(deliver(1, 40003, b"d"));
+        assert!(deliver(102, 1, 40003, b"d"));
     }
-    assert!(!deliver(1, 40003, b"d"), "one past the count");
+    assert!(!deliver(102, 1, 40003, b"d"), "one past the count");
     let mut out = [0u8; 8];
     assert!(take(to, &mut out).is_some());
-    assert!(deliver(1, 40003, b"d"), "room again");
+    assert!(deliver(102, 1, 40003, b"d"), "room again");
     forget(to);
     assert!(!waiting(to));
     let big = vec![0u8; DGRAM_BYTES / 4];
-    assert!((0..4).all(|_| deliver(1, 40003, &big)));
-    assert!(!deliver(1, 40003, b"d"), "one past the bytes");
+    assert!((0..4).all(|_| deliver(102, 1, 40003, &big)));
+    assert!(!deliver(102, 1, 40003, b"d"), "one past the bytes");
 }
 
 #[test]

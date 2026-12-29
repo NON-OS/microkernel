@@ -55,7 +55,8 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
     }
     if sock.kind == Kind::Datagram {
         crate::loopback::dgram::forget(key);
-        if let Some(local) = sock.local {
+        // A socket bound here alone holds no port at net.udp to give back.
+        if let Some(local) = sock.local.filter(|_| !sock.here_only) {
             if let_go(udp::unbind(state::udp(), local.port), UDP_NO_PORT).is_err() {
                 return Err(E_NO_TRANSPORT);
             }

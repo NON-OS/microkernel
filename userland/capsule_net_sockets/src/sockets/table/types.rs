@@ -46,6 +46,9 @@ pub struct Socket {
     /// stream of a loopback pair, or a listener only loopback reaches. Its
     /// readiness is kept in tunnel_level, as a tunnel is.
     pub looped: bool,
+    /// A datagram socket bound here alone (loopback/dgram_rule.rs): net.udp
+    /// holds no port for it, and it sends only to loopback.
+    pub here_only: bool,
 }
 
 pub struct Table {

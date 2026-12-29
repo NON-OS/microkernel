@@ -46,6 +46,24 @@ SOCK_REVERTS = {
     "bind-route-eacces": ("bind_route_refused", "tests", [
         (SOCK, "\tcase S_NAME_REFUSED: return -EACCES;   /* also a datagram bind off Direct */\n", ""),
     ]),
+    # A bind that drops its address: the service would bind 127.0.0.1 as any.
+    "bind-carries-ip": ("bind_names_its_address", "tests", [
+        (SOCK, "\tmemcpy(b + 4, ip, 4);\n\tmemcpy(b + 8, &port, 2);\n\tlong r = sk_call(OP_BIND",
+              "\tmemcpy(b + 8, &port, 2);\n\tlong r = sk_call(OP_BIND"),
+    ]),
+    # getsockname naming any address whatever was bound.
+    "names-bound-ip": ("bind_names_its_address", "tests", [
+        (SOCK, "put_in(sa, len, o->local_ip, o->local_port);", "put_in(sa, len, any_ip, o->local_port);"),
+    ]),
+    # An implicit bind before a send taking a loopback address of its own.
+    "implicit-bind-any": ("bind_names_its_address", "tests", [
+        (SOCK, "\tif (!(st(o) & ST_BOUND) && (err = sk_bind_ephemeral(o, any_ip))) goto out;\n\tint connected",
+              "\tif (!(st(o) & ST_BOUND) && (err = sk_bind_ephemeral(o, ip))) goto out;\n\tint connected"),
+    ]),
+    # sendmsg passing control data, IP_PKTINFO among it, on to a send.
+    "sendmsg-control": ("sendmsg_control_refused", "tests", [
+        (SOCK, "\tif (m->msg_controllen) return -EOPNOTSUPP;\n", ""),
+    ]),
     # A bind to port 0 trying another port after a refusal no port escapes.
     "bind-route-stops": ("bind_route_refused", "tests", [
         (SOCK, "\t\tif (r != -EADDRINUSE) return r;", "\t\tif (!r) return r;"),

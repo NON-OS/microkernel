@@ -93,6 +93,8 @@ mod loopback_rate;
 #[cfg(test)]
 mod loopback_rules_tests;
 #[cfg(test)]
+mod loopback_run_tests;
+#[cfg(test)]
 mod loopback_stream_tests;
 #[cfg(test)]
 mod passive_tests;
