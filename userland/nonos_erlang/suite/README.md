@@ -35,7 +35,9 @@ nothing, `N` or `resume`.
 `init_per_suite`, `init_per_group` of each group on the way,
 `init_per_testcase`, the case, and the end functions in the reverse
 order, in one process of its own whose group leader is a sink
-(`erlang_test_sink.erl`), so what a case prints is not among the records.
+(`erlang_test_sink.erl`), so what a case prints is not among the records:
+it goes to `output.log` of the work directory, as does what logger reports
+(`erlang_test_out.erl`), and the console carries the records alone.
 The config holds `data_dir`, `priv_dir` (a fresh directory of its own)
 and, inside a group, its properties. `erlang_test_verdict.erl` gives the
 verdict as test_server gives it. A case still running after 180 s is

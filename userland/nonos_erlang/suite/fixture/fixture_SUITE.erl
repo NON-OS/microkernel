@@ -51,11 +51,11 @@ after_move(_Config) ->
     {ok, _} = file:read_file("cases.txt"),
     ok.
 
-%% What a case prints goes to a sink, not among the records.
+%% What a case prints, and what logger reports of it, goes to output.log.
 prints(_Config) ->
-    io:format("printed by the case~n"),
-    ct:pal("printed by ct:pal"),
-    ok.
+    io:format("printed by the case~n"), ct:pal("printed by ct:pal"),
+    {P, R} = spawn_monitor(fun() -> erlang:error(reported_by_logger) end),
+    receive {'DOWN', R, process, P, _} -> timer:sleep(200) end.
 
 exits(_Config) ->
     exit(gone).
