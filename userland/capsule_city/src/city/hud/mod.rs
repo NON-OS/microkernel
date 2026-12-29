@@ -16,7 +16,7 @@
 //! The heads-up display over the city: the mode, the numbers, the keys, and
 //! what the mode in play shows.
 
-mod agents;
+pub(crate) mod agents;
 pub(crate) mod agora;
 mod approvals;
 mod display;

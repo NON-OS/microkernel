@@ -20,6 +20,7 @@
 
 extern crate alloc;
 
+mod agents_more;
 mod agora_apart;
 mod agora_shots;
 mod agora_sizes;
