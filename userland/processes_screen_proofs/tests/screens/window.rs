@@ -71,7 +71,11 @@ fn shot((dw, dh, quarters): (u32, u32, u32), press: u8) -> Shot {
 fn the_process_manager_matches_its_goldens_on_each_canvas() {
     for canvas in CANVASES {
         for (name, press) in STATES {
-            check(name, &shot(canvas, press));
+            let drawn = shot(canvas, press);
+            if press == b'5' {
+                crate::half::line_up(drawn.w, drawn.h, &format!("{name} {}x{}", drawn.w, drawn.h));
+            }
+            check(name, &drawn);
         }
     }
     crate::half::check_halves();

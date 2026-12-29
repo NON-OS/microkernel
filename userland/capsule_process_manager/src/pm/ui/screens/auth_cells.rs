@@ -18,28 +18,20 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
-use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::theme::roles;
-use nonos_toolkit::widgets::text::{truncate, width};
 use nonos_toolkit::widgets::{Rect, Table};
 
 use super::super::matrix_geom::{self as geom, MATRIX};
 use super::super::table_geom::row_h;
-use super::super::text::valid;
 use super::super::tint::cap_tint;
 
 const DOT_RADIUS: u32 = 3;
 const RING_PAD: u32 = 2;
 
 /// Where each authority's mark is centred across a grid `head` draws in `at`:
-/// under its title, as the shared table draws it cut to its column.
+/// the middle of its column, where its head is centred.
 pub fn centres(head: &Table, at: Rect) -> Vec<u32> {
-    let px = scale().font(TextRole::Body.px());
-    let under = |label: &[u8], ink: Rect| ink.x + width(&truncate(valid(label), ink.w, px), px) / 2;
-    let title = |(k, (_, label)): (usize, &(u64, &[u8]))| {
-        head.head_rect(at, k + 1).map(|h| under(label, Table::text_rect(h)))
-    };
-    MATRIX.iter().enumerate().filter_map(title).collect()
+    (0..MATRIX.len()).filter_map(|k| head.head_rect(at, k + 1)).map(|h| h.x + h.w / 2).collect()
 }
 
 // A held authority is a filled dot in its risk-class colour; an unheld one leaves
