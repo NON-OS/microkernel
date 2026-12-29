@@ -58,7 +58,7 @@ pub use attest::{
     ATTEST_ENTRY_LEN, ATTEST_POLICY_LEN, ZK_PATH_ONLY, ZK_STARK,
 };
 pub use calls::{
-    keeping, mk_boot_disk, mk_cap_check, mk_getpid, mk_ipc_call_timeout, mk_keeping,
+    clock_runs, keeping, mk_boot_disk, mk_cap_check, mk_getpid, mk_ipc_call_timeout, mk_keeping,
     mk_service_lookup, mk_thread_group, mk_time_millis, mk_uptime_ms, nonos_display_dimensions,
     pass_ms,
 };

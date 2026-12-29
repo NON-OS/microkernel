@@ -36,8 +36,8 @@ fn body<'a>(text: &'a str, name: &str) -> &'a str {
 #[test]
 fn a_program_s_output_is_bounded_a_tick_in_bytes_and_in_time() {
     let io = src("jobs/external_io.rs");
-    assert!(io.contains("pub(super) const TICK_BUDGET: usize = 64 * 1024;"));
-    assert!(io.contains("pub(super) const TICK_MS: i64 = 8;"));
+    assert!(io.contains("pub(super) const TICK_BUDGET: usize = 1024 * 1024;"));
+    assert!(io.contains("pub(super) const TICK_MS: i64 = 20;"));
     let ext = src("jobs/external.rs");
     let step = body(&ext, "step_external");
     let reads = step.find("while taken < TICK_BUDGET {").expect("the byte bound");

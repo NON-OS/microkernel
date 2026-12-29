@@ -52,6 +52,10 @@ struct Child {
     ended: Option<i64>,
     /// The line it prints over and over while it runs, if it floods.
     floods: Option<Vec<u8>>,
+    /// Bytes it has still to print before it ends by itself, if it does.
+    left: Option<usize>,
+    /// Bytes printed so far, so each read goes on where the last stopped.
+    printed: usize,
 }
 
 std::thread_local! {
@@ -62,8 +66,16 @@ std::thread_local! {
 
 /// Name `pid` a running child of the caller, on this thread.
 pub fn host_child(pid: u64) {
-    CHILDREN
-        .with(|c| c.borrow_mut().push(Child { pid, stopped: false, ended: None, floods: None }));
+    CHILDREN.with(|c| {
+        c.borrow_mut().push(Child {
+            pid,
+            stopped: false,
+            ended: None,
+            floods: None,
+            left: None,
+            printed: 0,
+        })
+    });
 }
 
 /// Name `pid` a running child that prints `line` as fast as it is read,
@@ -71,6 +83,13 @@ pub fn host_child(pid: u64) {
 pub fn host_child_flood(pid: u64, line: &[u8]) {
     host_child(pid);
     with_child(pid, |k| k.floods = Some(line.to_vec()));
+}
+
+/// A child that prints `line` over and over until it has printed `total`
+/// bytes, then ends with status zero, as a program with a long report does.
+pub fn host_child_prints(pid: u64, line: &[u8], total: usize) {
+    host_child_flood(pid, line);
+    with_child(pid, |k| k.left = Some(total));
 }
 
 /// Whether child `pid` is stopped, and whether it has ended.
@@ -116,19 +135,30 @@ pub extern "C" fn mk_pid_alive(pid: u32) -> bool {
 pub fn mk_tty_set(_pid: u32, _streams: u64, _cols: u16, _rows: u16) -> i64 {
     ESRCH
 }
-/// What a flooding child has printed, as much as `len` holds, while it runs;
-/// nothing once it has stopped or ended; no stream for any other pid.
+/// What a flooding child has printed, as much as `len` holds, while it runs
+/// and up to the bytes it prints in all; nothing once it has stopped or
+/// ended; no stream for any other pid.
 pub fn mk_proc_output(pid: u32, buf: *mut u8, len: usize) -> i64 {
     let line = with_child(u64::from(pid), |k| {
-        k.floods.clone().map(|line| (line, !k.stopped && k.ended.is_none()))
+        let line = k.floods.clone()?;
+        if k.stopped || k.ended.is_some() {
+            return Some((line, 0, 0));
+        }
+        let len = k.left.map_or(len, |left| left.min(len));
+        let at = k.printed;
+        k.printed += len;
+        if let Some(left) = k.left.as_mut() {
+            *left -= len;
+            if *left == 0 {
+                k.ended = Some(0);
+            }
+        }
+        Some((line, at, len))
     });
-    let Some(Some((line, runs))) = line else { return ESRCH };
-    if !runs {
-        return 0;
-    }
+    let Some(Some((line, at, len))) = line else { return ESRCH };
     for i in 0..len {
         // SAFETY: the caller hands `len` writable bytes at `buf`.
-        unsafe { crate::user_mem::put(buf as usize + i, line[i % line.len()]) };
+        unsafe { crate::user_mem::put(buf as usize + i, line[(at + i) % line.len()]) };
     }
     len as i64
 }

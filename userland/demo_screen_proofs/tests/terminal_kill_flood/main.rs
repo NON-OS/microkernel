@@ -31,7 +31,7 @@ use demo_screen_proofs::job_probe::{in_front, jobs, put_in_front};
 use demo_screen_proofs::tab_probe::history_held;
 use demo_screen_proofs::term::Terminal;
 use nonos_app_skeleton::{App, InputEvent, InputKind, PaintBuffer, KEY_BACKSPACE, MOD_CTRL};
-use nonos_libc::{host_child_calls, host_child_flood, host_child_state, show};
+use nonos_libc::{clock_runs, host_child_calls, host_child_flood, host_child_state, show};
 
 struct Counting;
 
@@ -101,6 +101,9 @@ struct Run {
 
 fn run() -> Run {
     show(W, H, "driver.virtio_gpu0");
+    // A tick reads the program for as long as the clock allows, so the
+    // clock runs as the Terminal's does.
+    clock_runs();
     let mut px = vec![0u32; (W * H) as usize];
     let mut term = Terminal::new();
     term.on_event(key(u32::from(b'x'), 0));
