@@ -42,6 +42,8 @@ pub enum Confirm {
     Item(i64, bool),
     /// A contact and its chat.
     Chat(ChatRef),
+    /// The chats kept on this computer (keep.rs).
+    Forget,
 }
 
 /// A disappearing time in a few words.
@@ -94,6 +96,7 @@ impl Model {
             Confirm::Chat(_) => {
                 "delete this contact and the whole chat? Enter deletes, Esc keeps it"
             }
+            Confirm::Forget => super::keep::FORGET_ASK,
         });
         self.confirm = Some(ask);
         true
@@ -101,6 +104,14 @@ impl Model {
 
     /// The answer to what Delete asked: Enter (`everyone`), M, or Esc.
     pub(super) fn answer(&mut self, yes: bool, everyone: bool) {
+        if self.confirm == Some(Confirm::Forget) {
+            self.confirm = None;
+            self.notice.clear();
+            if yes && everyone {
+                self.forget();
+            }
+            return;
+        }
         let (Some(ask), Some(chat)) = (self.confirm.take(), self.selected) else { return };
         self.notice.clear();
         if !yes {
@@ -112,6 +123,7 @@ impl Model {
                 self.outbox.push(Cmd::DeleteItem(chat, id, all));
             }
             Confirm::Chat(c) => self.outbox.push(Cmd::DeleteChat(c)),
+            Confirm::Forget => {}
         }
     }
 

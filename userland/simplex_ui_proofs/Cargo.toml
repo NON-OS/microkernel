@@ -19,6 +19,8 @@ invitation-line = []
 [dependencies]
 # The window's colours are the toolkit's theme roles.
 nonos_toolkit = { path = "../toolkit", default-features = false }
+# The box wire the window frames its keep and room calls in.
+nonos_serve_wire = { path = "../nonos_serve_wire" }
 
 [dev-dependencies]
 nonos_qr = { path = "../nonos_qr" }

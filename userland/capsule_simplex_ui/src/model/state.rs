@@ -54,6 +54,8 @@ pub struct Model {
     pub address_asked: bool,
     /// Lines for the serial log, taken by the pump (dev_line.rs).
     pub serial: Vec<String>,
+    /// Calls on the core's box, taken by the pump (box_ask.rs).
+    pub box_out: Vec<super::box_ask::BoxAsk>,
     /// A message came in a chat that is not open, not yet noticed (notify.rs).
     pub unseen: bool,
     /// When the last notice was raised.
@@ -87,6 +89,7 @@ impl Model {
             panel: None,
             address_asked: false,
             serial: Vec::new(),
+            box_out: vec![super::box_ask::BoxAsk::Keep(nonos_serve_wire::boxed::KEEP_STATE)],
             unseen: false,
             noticed_at: None,
             in_front: true,

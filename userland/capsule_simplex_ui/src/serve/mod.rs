@@ -20,6 +20,7 @@
 //! window closes. Until then, and if it never answers, the window is offline
 //! and says so: it never shows a recorded session as if it were yours.
 
+pub mod boxcall;
 mod call;
 mod launch;
 mod lazy;
