@@ -43,11 +43,13 @@ pub const NOT_ALLOWED: &str =
     "SimpleX is software installed on this computer, and setup chose to run only NONOS \
      software. Setup asks again at the next start: power off, start again, and at Installed \
      software choose \"Also software installed here\". SimpleX then starts by itself.";
-/// The same on a computer that keeps setup's answers: setup does not ask again.
+/// The same on a computer that keeps setup's answers: setup asks again only
+/// when Settings asks it to, and the answer is given in setup.
 pub const NOT_ALLOWED_KEPT: &str =
     "SimpleX is software installed on this computer, and setup chose to run only NONOS \
-     software. This computer keeps setup's answers, so setup does not ask again at the next \
-     start, and no window can change that choice.";
+     software. To choose again, open Settings, then Security, and press \"Ask about installed \
+     software at the next start\". Start again, and at Installed software choose \"Also \
+     software installed here\". SimpleX then starts by itself.";
 
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
