@@ -22,7 +22,8 @@
 //! longer than the box): each shown whole or cut cleanly by the shell, never
 //! cut or clipped by the painter (the toolkit's text watch), and of the
 //! twenty, three up, the rest waiting their turn, every one up in the end.
-//! Its own binary, so its scale and Text size race no other frame.
+//! Its own binary, so its scale and Text size race no other frame; inside it
+//! one test at a time draws (`alone`), both being one for the whole process.
 //! SETUP_GOLDEN=update refreshes the frames.
 
 // The frames here are of the desktop with no dock (Cargo.toml).
@@ -36,6 +37,8 @@ mod golden;
 mod png;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
+
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use desktop_screen_proofs::desk::toolkit::text::watch;
 use desktop_screen_proofs::desk::{paint_seen, text_scale, Desk};
@@ -55,6 +58,13 @@ const SAID: [(&[u8], NotifyLevel); 3] = [
     (b"Files: the copy stopped, the disk is out of room", NotifyLevel::Error),
 ];
 
+static DRAWING: Mutex<()> = Mutex::new(());
+
+/// The scale and the Text size to this test alone, until the guard is dropped.
+fn alone() -> MutexGuard<'static, ()> {
+    DRAWING.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// Three notices put up a second apart, the last just now.
 fn three(c: &mut Context) {
     set_scale(c.scale);
@@ -71,6 +81,7 @@ fn over(top: u32, under: u32) -> u32 {
 
 #[test]
 fn a_full_panel_of_toasts_matches_its_goldens() {
+    let _alone = alone();
     assert_eq!(SAID[2].0.len(), TOAST_TEXT_MAX, "the last says as much as a toast holds");
     let (w, h) = (1920, 1080);
     for (name, steps) in [("desktop_09_toasts_three", 1), ("desktop_10_toasts_three_largest", 7)] {
@@ -130,6 +141,7 @@ fn shot_of(d: &Desk, w: u32, h: u32) -> Shot {
 
 #[test]
 fn twenty_at_once_a_long_one_and_hostile_text_match_their_goldens() {
+    let _alone = alone();
     let (w, h) = (1920, 1080);
     type Put = Box<dyn Fn(&mut Context)>;
     let cases: [(&str, Put); 3] = [
@@ -166,6 +178,7 @@ fn twenty_at_once_a_long_one_and_hostile_text_match_their_goldens() {
 
 #[test]
 fn of_twenty_at_once_every_one_is_up_in_turn() {
+    let _alone = alone();
     let (_, mut q) = paint_seen(1920, 1080, twenty, |c| c.toasts.clone());
     let mut shown: Vec<Vec<u8>> = Vec::new();
     let mut now = NOW;
