@@ -56,6 +56,27 @@ pub fn track_window_closed(state: &mut TaskbarState, pid: u32, window_id: u32) -
     Some(index)
 }
 
+/// Cap on windows kept after their process ended, to name their late close.
+const FORGOTTEN_MAX: usize = 16;
+
+/// Keep window `w`, forgotten as its process ended, until its close comes.
+pub fn note_forgotten(state: &mut TaskbarState, w: TrackedWindow) {
+    state.forgotten.retain(|f| !(f.window_id == w.window_id && f.pid == w.pid));
+    if state.forgotten.len() >= FORGOTTEN_MAX {
+        state.forgotten.remove(0);
+    }
+    state.forgotten.push(w);
+}
+
+/// The app of `pid` window `window_id` when it was forgotten as its process
+/// ended, taken once: its close, come after, is named by it. A kill from the
+/// Terminal or End in Processes ends the process first, so the shell finds it
+/// gone before the window manager says the window closed.
+pub fn take_forgotten(state: &mut TaskbarState, pid: u32, window_id: u32) -> Option<usize> {
+    let at = state.forgotten.iter().position(|w| w.window_id == window_id && w.pid == pid)?;
+    Some(state.forgotten.remove(at).app as usize)
+}
+
 /// The app of `pid` window `window_id`, when the shell saw it open. A
 /// focus notice for a window the shell tracks is named from here, not by
 /// asking the service registry for the instance names of each launcher app in

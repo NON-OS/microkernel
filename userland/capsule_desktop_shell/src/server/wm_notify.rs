@@ -16,7 +16,8 @@
 
 use super::dock_hooks;
 use crate::state::wm_notice::{decode_wm_notice, place_of, WmEvent};
-use crate::state::{app_of_window, focus_moved, Context, LAUNCHER_APPS, TOAST_WINDOW_ID};
+use crate::state::TOAST_WINDOW_ID;
+use crate::state::{app_of_window, focus_moved, take_forgotten, Context, LAUNCHER_APPS};
 use nonos_app_skeleton::log_line::say;
 
 pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
@@ -43,8 +44,13 @@ pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
         }
         WmEvent::Closed => {
             dock_hooks::full_screen(&mut ctx.taskbar, owner_pid, window_id, false);
-            // Named before the track below forgets the window.
-            let label = label_of(ctx, owner_pid, window_id);
+            // Named before the track below forgets the window, or from the
+            // window forgotten when its process ended first (a kill).
+            let label = label_of(ctx, owner_pid, window_id).or_else(|| {
+                take_forgotten(&mut ctx.taskbar, owner_pid, window_id)
+                    .and_then(|i| LAUNCHER_APPS.get(i))
+                    .map(|a| a.label)
+            });
             let _ = say(&super::close_line::closed(label, owner_pid, window_id));
         }
         WmEvent::Focused => {

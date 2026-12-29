@@ -18,7 +18,7 @@
 //! had come.
 
 use super::types::TaskbarState;
-use super::windows::track_window_closed;
+use super::windows::{note_forgotten, track_window_closed};
 
 /// Forget every window whose process `alive` says has ended, as if its close
 /// had come: the running mark, the menubar's app and the dock follow, and a
@@ -35,6 +35,9 @@ pub fn forget_dead_windows(state: &mut TaskbarState, alive: impl Fn(u32) -> bool
     #[cfg(feature = "desktop-dock")]
     super::dock_full::forget_dead_full_screen(state, &alive);
     while let Some(w) = state.windows.iter().find(|w| !alive(w.pid)).copied() {
+        // The close the window manager says often comes after this, and is
+        // named from here (take_forgotten).
+        note_forgotten(state, w);
         if let Some(index) = track_window_closed(state, w.pid, w.window_id) {
             lost |= 1u64.checked_shl(index as u32).unwrap_or(0);
         }

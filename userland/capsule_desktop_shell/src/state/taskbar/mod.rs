@@ -68,4 +68,4 @@ pub use reach::{reach_by, Reach};
 pub use route::raise_tracked;
 pub use run_window::{expect_run_window, run_window_app};
 pub use types::{TaskbarState, Uptime, TASKBAR_NO_ACTIVE};
-pub use windows::{app_of_window, track_window_closed, track_window_opened};
+pub use windows::{app_of_window, take_forgotten, track_window_closed, track_window_opened};
