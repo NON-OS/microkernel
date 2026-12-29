@@ -66,10 +66,10 @@ When both sides have joined, the core reports `contactConnected`. After that, me
 ## A live session or a kept home
 
 - **Live, the default.** A home lasts until the machine powers off. Turn it off and the profile, contacts and messages are gone, and so are the keys: nobody can read them later, including you. *booted* for homes in general (age and git, [Privacy apps](privacy-apps.md)); *design* for SimpleX.
-- **Kept.** On a machine installed to disk, with keeping chosen at setup, the home is kept across reboots, sealed under this machine key (kept homes). A write is kept once the core fsync returns, which SQLite does on each commit. *design*: kept homes are not in yet.
+- **Kept.** Type `/keep` in the SimpleX window. On a machine installed to disk the home is then kept across reboots, sealed under this machine key (kept homes), and the header says `saved` once a save is whole. A boot that keeps nothing cannot keep it, and the window says so and what to do. `/forget` asks first, then takes the kept home off the disk. *host-tested*
 - **The size limit.** On 2026-12-20 a kept home holds 16 MiB and 128 names ([`home.rs:32-34`](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L32-L34 "HOME_NAMES")); only the Monero and Telegram homes are allowed 64 MiB ([`home_listings.rs:76-77`](../../userland/capsule_linux/src/linux/app/home_listings.rs#L76-L77 "LARGER")). A busy profile, or received files, can pass that. Keep files out of the home, or expect the app to say when the home is full. *design*
 
-The app should show which one you have, live or kept, before you create a profile.
+The window says which one you have: the name screen, before the profile is made, says the session is live and how to keep it, and the header says `live` or `saved` after.
 
 ## How it reaches SimpleX servers
 

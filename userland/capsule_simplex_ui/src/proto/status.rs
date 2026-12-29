@@ -24,6 +24,9 @@ pub enum Status {
     Sending,
     /// Taken by a relay.
     Sent,
+    /// Not taken yet, and the core tries again by itself: the relay or the
+    /// contact is away for now (the core's `sndWarning`).
+    Waiting,
     /// The contact's client said it arrived.
     Delivered,
     /// The relay or the contact refused it.
@@ -43,7 +46,8 @@ impl Status {
                 Some("badMsgHash") => Status::Failed,
                 _ => Status::Delivered,
             },
-            "sndErrorAuth" | "sndError" | "sndWarning" => Status::Failed,
+            "sndWarning" => Status::Waiting,
+            "sndErrorAuth" | "sndError" => Status::Failed,
             "rcvNew" => Status::Unread,
             _ => Status::Read,
         }
@@ -54,6 +58,7 @@ impl Status {
         match self {
             Status::Sending => "sending",
             Status::Sent => "sent",
+            Status::Waiting => "not sent yet, trying again",
             Status::Delivered => "delivered",
             Status::Failed => "not sent",
             Status::Unread | Status::Read => "",

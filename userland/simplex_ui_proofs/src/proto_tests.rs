@@ -72,3 +72,25 @@ fn the_core_is_told_its_network_first_and_it_is_one_tor_can_carry() {
     assert!(!net.contains("smp-proxy"), "private routing left as the core has it");
     assert!(matches!(recorded(&net), Resp::Other(_)), "its answer changes nothing shown");
 }
+
+/// A message the core is still trying to deliver, its relay or contact away
+/// for now (`sndWarning`), is said as waiting, not as not sent: the core
+/// sends it once they are back. A refused one is not sent.
+#[test]
+fn a_message_on_its_way_reads_as_waiting_and_a_refused_one_as_not_sent() {
+    use crate::proto::json::parse;
+    use crate::proto::status::Status;
+    let read = |s: &str| Status::from_json(&parse(s).unwrap());
+    let waiting = read(
+        r#"{"type":"sndWarning","agentError":{"type":"BROKER","brokerErr":{"type":"TIMEOUT"}}}"#,
+    );
+    assert_eq!(waiting, Status::Waiting);
+    assert_eq!(waiting.label(), "not sent yet, trying again");
+    for refused in
+        [r#"{"type":"sndErrorAuth"}"#, r#"{"type":"sndError","agentError":{"type":"SMP"}}"#]
+    {
+        assert_eq!(read(refused), Status::Failed, "{refused}");
+        assert_eq!(read(refused).label(), "not sent");
+    }
+    assert_eq!(read(r#"{"type":"sndSent","sndProgress":"complete"}"#).label(), "sent");
+}
