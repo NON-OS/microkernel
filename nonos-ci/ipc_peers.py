@@ -46,6 +46,15 @@ from ipc_peers_reach import Crates, rs_files
 
 NAMES_FILE = "src/services/registry/system_names.txt"
 DISPLAYS_FILE = "src/services/registry/displays.rs"
+# A served box is reached at the wire's prefix and the capsule's name, for
+# each capsule the kernel's table pairs with a listing. No registered name
+# holds it, so a window that calls its box is held to it here too: SimpleX
+# looked up linux.serve.app.simplex unlisted and every lookup was refused.
+SERVES_FILE = "src/services/registry/serves.rs"
+WIRE_OPS_FILE = "userland/nonos_serve_wire/src/ops.rs"
+WIRE_PREFIX = re.compile(rb'ENDPOINT_PREFIX\s*:\s*&str\s*=\s*"([^"]+)"')
+SERVES_TABLE = re.compile(rb'SERVES\s*:[^=]*=\s*&\[(.*?)\];', re.S)
+SERVES_ROW = re.compile(rb'\(\s*"([a-z][a-z0-9_.-]*)"\s*,\s*[A-Z_][A-Z0-9_]*\s*\)')
 # Sends to a pid learnt at run time, which no literal names: the window manager
 # notifies the owner of every window, whatever app (notify_fanout, keys_notify, popup_done).
 BY_PID = {"capsule_wm": {"app.*"}}
@@ -71,8 +80,9 @@ BOX_OFF = {
 OFF_LIST = {"capsule_attack": {"wm"}, "capsule_stage_reaper": {"spawn_proof", "power"},
             "capsule_linux_box": BOX_OFF}
 PORT_CONST = re.compile(rb'const\s+\w*PORT\w*\s*:\s*u\d+\s*=\s*(\d[\d_]*)\s*;')
-# Never written as root.*: each network service and driver a capsule may reach is named.
-NAMED_ROOTS = {"net", "driver"}
+# Never written as root.*: each network service, driver and served box a
+# capsule may reach is named.
+NAMED_ROOTS = {"net", "driver", "linux"}
 LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
 MOUNT = re.compile(rb'#\[path\s*=\s*"([^"]+\.rs)"\]')
 LINE = re.compile(r"^CAPSULE_IPC_PEERS\s*:=(.*)$", re.M)
@@ -87,7 +97,18 @@ def names():
     with open(NAMES_FILE, encoding="utf-8") as f:
         out = {l.strip() for l in f if l.strip()}
     with open(DISPLAYS_FILE, "rb") as f:
-        return out | {m.decode() for m in LITERAL.findall(f.read())}
+        out |= {m.decode() for m in LITERAL.findall(f.read())}
+    return out | served()
+
+
+def served():
+    """Each name a box is served at: the wire's prefix and each capsule of
+    the kernel's table."""
+    with open(WIRE_OPS_FILE, "rb") as f:
+        prefix = WIRE_PREFIX.search(f.read()).group(1).decode()
+    with open(SERVES_FILE, "rb") as f:
+        table = SERVES_TABLE.search(COMMENT.sub(b"", f.read())).group(1)
+    return {prefix + m.decode() for m in SERVES_ROW.findall(table)}
 
 
 def literals(root):
