@@ -18,9 +18,10 @@
 //! a caller that holds ProcessSpawn, with words that name a box first. The
 //! box holds what its own signed manifest grants, the fewest rights a boxed
 //! run needs, so it is the one tool outside the subset bound (bound.rs): its
-//! caller needs no ForeignExec or FileSystem of its own to start it.
+//! caller needs no ForeignExec or FileSystem of its own to start it. The
+//! box is a run of its caller, as any tool is, and ends with it.
 
-use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_PERM};
+use crate::syscall::microkernel::errnos::{ERRNO_EXIST, ERRNO_INVAL, ERRNO_PERM};
 
 /// The name a caller starts the box by.
 pub(super) const TOOL: &[u8] = b"tool.linux.box";
@@ -56,9 +57,17 @@ pub(super) fn run(argv: &[u8]) -> Result<u32, i64> {
     if !crate::process::core::argv_bound::fits(&words) {
         return Err(crate::process::core::start_env::EnvRefused::TooBig.errno());
     }
-    crate::userspace::capsule_linux_box::spawn_box(words).map_err(|e| {
+    let pid = crate::userspace::capsule_linux_box::spawn_box(words).map_err(|e| {
         let line = alloc::format!("linux box spawn failed: {e:?}");
         crate::sys::boot_log::error(&line);
-        super::linux_terminal::spawn_errno(&e)
-    })
+        let errno = super::linux_terminal::spawn_errno(&e);
+        if errno == ERRNO_EXIST {
+            super::runs::note_busy(TOOL);
+        }
+        errno
+    })?;
+    // The box ends with the program that started it: a run stopped by
+    // Ctrl+C leaves no box behind to hold the box endpoint (runs.rs).
+    super::runs::record("tool.linux.box", pid, caller);
+    Ok(pid)
 }
