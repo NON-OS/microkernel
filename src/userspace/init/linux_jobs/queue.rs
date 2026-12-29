@@ -85,7 +85,7 @@ pub(crate) fn request_run(package: String) -> bool {
 /// is full: the caller answers busy and the window asks again, so an install
 /// that takes minutes over the mixnet still ends in the core's run, and a
 /// network outage does not start an install a tick.
-pub(crate) fn request_served_run(listing: String, package: String) -> bool {
+pub(crate) fn request_served_run(listing: String, package: String) -> super::served::Served {
     super::served::request(listing, package)
 }
 

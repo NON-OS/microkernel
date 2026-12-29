@@ -60,7 +60,7 @@ pub use early_rule::restored;
 pub use enrol::{confirm_dev_root, request_dev_root, request_local_build_root};
 pub use error::EnrolError;
 pub use latest::{latest_since, Latest};
-pub use local::{grant_local_root, restore_local_root, revoke_local_root};
+pub use local::{grant_local_root, local_root_enrolled, restore_local_root, revoke_local_root};
 pub use release::{check_release, enrol_release, fold, release_for, remove_release, ReleaseError};
 pub use release_record::{record as record_release, root_prefix};
 pub use release_rule::{Pin, Refusal as ReleaseRefusal};

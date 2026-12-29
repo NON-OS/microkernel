@@ -17,8 +17,9 @@
 //! `MkAppLaunch`: start the program a distribution package installed.
 
 use crate::services::registry::{caller_group, caller_owns, serves::LISTINGS};
-use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL, ERRNO_PERM};
+use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_BUSY, ERRNO_INVAL, ERRNO_PERM};
 use crate::userspace::capsule_linux::note_launch;
+use crate::userspace::init::Served;
 
 use super::app_install::id;
 
@@ -70,8 +71,18 @@ pub fn sys_app_launch(listing_ptr: u64, listing_len: u64, word_ptr: u64, word_le
     // install is init's own (request_served_run), for this one listing
     // admit_launch just paired, so the window never holds AppInstall. A free
     // launch runs what is already placed, as before.
+    // While setup's choice refuses software installed here, nothing is
+    // queued and the window is told so, rather than asking again for an
+    // install that would stop on that choice once more.
     let queued = match admitted {
-        Launch::Served => crate::userspace::init::request_served_run(listing, name),
+        Launch::Served => match crate::userspace::init::request_served_run(listing, name) {
+            Served::Queued => true,
+            Served::Waiting => false,
+            Served::NotAllowed => {
+                note_launch(None, "", None);
+                return ERRNO_ACCES;
+            }
+        },
         _ => crate::userspace::init::request_run(name),
     };
     match queued {
