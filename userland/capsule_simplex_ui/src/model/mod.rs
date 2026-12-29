@@ -29,6 +29,7 @@ pub mod delete;
 pub mod dev_line;
 pub mod files;
 pub mod focus;
+pub mod groups;
 pub mod history;
 pub mod home;
 pub mod items;

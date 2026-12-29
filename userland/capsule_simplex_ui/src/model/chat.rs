@@ -20,6 +20,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::proto::chat_ref::ChatRef;
+use crate::proto::group::Standing;
 use crate::proto::item::Item;
 use crate::proto::status::Status;
 
@@ -51,6 +52,10 @@ pub struct Chat {
     pub asked: Option<i64>,
     /// The disappearing time set with this contact, in seconds (delete.rs).
     pub timer: Option<u32>,
+    /// The person's place in it, for a group (groups.rs).
+    pub standing: Standing,
+    /// The other members' names, once asked for.
+    pub members: Vec<String>,
 }
 
 impl Chat {
@@ -68,6 +73,8 @@ impl Chat {
             newer,
             asked,
             timer,
+            standing: Standing::Member,
+            members: Vec::new(),
         }
     }
 

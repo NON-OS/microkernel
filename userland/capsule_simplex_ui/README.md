@@ -105,7 +105,11 @@ desktop notice of fixed words, never its text or a name
 (`src/model/notify.rs`). `/file <name>` sends a file in the core's files
 folder and `/save` takes the newest one offered there, by the names the box
 takes (`src/model/files.rs`, `src/model/box_file.rs`); a picture's preview
-is kept only small and of a known kind (`src/proto/file.rs`).
+is kept only small and of a known kind (`src/proto/file.rs`). `/group <name>`
+makes a group; in a group `/add <contact>` invites, `/join` takes an
+invitation, `/leave` leaves and `/members` lists who is in it, and a group
+the person left, was removed from or that ended takes no message
+(`src/model/groups.rs`).
 
 Before the core answers, the right pane says whether it is installing,
 starting or stopped and why (`src/model/screen.rs`); a relay the core cannot
@@ -140,5 +144,5 @@ manifest and trailer and their key manifest entries are in `nonos-data/trust/`
 ## Not done yet
 
 - Run against SERVE_ONE and the core on a boot: not yet.
-- Groups are read and shown; making and managing them, files and
-  notifications are not here yet. Disappearing messages are set per contact.
+- The box's own file calls: files reach the folder through the core
+  alone. Disappearing messages are set per contact, not per group.

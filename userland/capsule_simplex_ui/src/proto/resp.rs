@@ -55,6 +55,8 @@ pub enum Resp {
     /// `rcvFileAccepted`, `rcvFileStart`, `rcvFileComplete`, `rcvFileError`:
     /// items whose file moved on, put in place of what was shown.
     Updated(Vec<super::chat::ChatItem>),
+    /// A group made, joined, left or ended, and its members (group.rs).
+    Group(super::group::GroupEvent),
     /// `serverTestResult`: the server passed, or why it did not.
     ServerTest { passed: bool, why: String },
     /// `cmdOk` and the answers that only say a command was taken.

@@ -37,6 +37,7 @@ impl Model {
         });
         let chat = &mut self.chats[at];
         chat.name = data.name;
+        chat.standing = data.standing;
         chat.unread = data.unread;
         chat.loaded |= loaded;
         for item in data.items {

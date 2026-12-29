@@ -30,6 +30,12 @@ use crate::proto::cmd::Cmd;
 /// larger; this keeps one line on screen reasonable.
 pub const MAX_COMPOSE: usize = 4096;
 
+/// What follows `word` on a line that is `word` alone or `word` and more.
+fn argument<'a>(line: &'a str, word: &str) -> Option<&'a str> {
+    let rest = line.strip_prefix(word)?;
+    (rest.is_empty() || rest.starts_with(' ')).then(|| rest.trim())
+}
+
 impl Model {
     /// Sends the compose line, or runs it when it is a command; true when it
     /// went somewhere.
@@ -44,14 +50,25 @@ impl Model {
             }
         } else if let Some(Cmd::TestServer(address)) = command(&line) {
             self.ask_server(&address);
-        } else if let Some(name) = line.strip_prefix("/file ") {
-            self.send_file(name.trim());
+        } else if let Some(name) = argument(&line, "/group") {
+            self.new_group(name);
+        } else if let Some(name) = argument(&line, "/add") {
+            self.add_member(name);
+        } else if matches!(line.as_str(), "/join" | "/leave" | "/members") {
+            self.group_word(&line);
+        } else if let Some(name) = argument(&line, "/file") {
+            self.send_file(name);
         } else if line == "/save" {
             self.save_file();
         } else if let Some(cmd) = command(&line) {
             self.outbox.push(cmd);
         } else {
             let Some(chat) = self.selected else { return false };
+            let standing = self.current().map(|c| c.standing);
+            if let Some(why) = standing.and_then(super::groups::closed) {
+                self.notice = String::from(why);
+                return false;
+            }
             let timer = self.current().and_then(|c| c.timer);
             self.outbox.push(match timer {
                 Some(s) => Cmd::SendTimed(chat, line, s),

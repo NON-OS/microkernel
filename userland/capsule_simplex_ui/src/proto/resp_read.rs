@@ -81,6 +81,9 @@ fn server_test(v: &Value) -> Resp {
 
 pub fn resp(v: &Value) -> Option<Resp> {
     let kind = v.get("type").str()?;
+    if let Some(e) = super::group::event(kind, v) {
+        return Some(Resp::Group(e));
+    }
     Some(match kind {
         "apiChats" => Resp::Chats(v.get("chats").items().iter().filter_map(chat).collect()),
         "apiChat" => Resp::Chat(chat(v.get("chat"))?),
