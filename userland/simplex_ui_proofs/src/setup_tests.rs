@@ -16,7 +16,7 @@
 
 //! Setup's choice refuses software installed here: the window stops on it
 //! and says in plain words where setup asks again, on a start that keeps
-//! nothing, or that it will not, on one that keeps setup's answers. Only
+//! nothing, or where Settings asks it to, on one that keeps its answers. Only
 //! setup changes the choice, and only at a start, so the window asks the
 //! kernel again only when the person says so.
 
@@ -38,13 +38,18 @@ fn on_a_start_that_keeps_nothing_it_says_setup_asks_again_and_how() {
 }
 
 #[test]
-fn on_a_computer_that_keeps_setups_answers_it_never_promises_setup_asks_again() {
+fn on_a_computer_that_keeps_setups_answers_it_says_where_settings_asks_setup_again() {
     let mut s = Start::new();
     s.keeps = true;
     launch_at(&mut s, 0, EACCES);
     assert_eq!(s.phase, Phase::Stopped(NOT_ALLOWED_KEPT));
-    assert!(NOT_ALLOWED_KEPT.contains("setup does not ask again"), "{NOT_ALLOWED_KEPT}");
-    assert!(!NOT_ALLOWED_KEPT.contains("asks again at the next start"));
+    let row = "Ask about installed software at the next start";
+    for said in ["Settings, then Security", row, "Also software installed here"] {
+        assert!(NOT_ALLOWED_KEPT.contains(said), "{said}: {NOT_ALLOWED_KEPT}");
+    }
+    let security = include_str!("../../capsule_settings/src/settings/schema/blocks/security.rs");
+    assert!(security.contains(&format!("\"{row}\"")), "the row is where the window says");
+    assert!(!NOT_ALLOWED_KEPT.contains("Setup asks again at the next start"));
 }
 
 #[test]
