@@ -34,9 +34,6 @@ pub const EBUSY: i64 = -16;
 /// The launch answer while setup's choice refuses software installed here:
 /// init queued nothing, and asking again installs nothing until it changes.
 pub const EACCES: i64 = -13;
-/// How often a launch is asked again while setup refuses: an answer the
-/// kernel gives at once, with no install behind it.
-pub const SETUP_EVERY_MS: i64 = 5_000;
 /// The longest wait between two looks for the core's endpoint.
 pub const LOOK_MAX_MS: i64 = 4_000;
 

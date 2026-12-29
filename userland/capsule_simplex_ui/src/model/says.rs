@@ -37,11 +37,17 @@ pub const TRY_AGAIN: &str = "Try again  (Ctrl+R)";
 pub const SETTING_UP: &str = "SimpleX is being set up";
 /// Why the core stopped when the launch itself was refused.
 pub const NOT_SET_UP: &str = "SimpleX could not be set up; try again";
-/// The core is software installed here, which setup's choice does not run.
+/// The core is software installed here, which setup's choice does not run,
+/// on a start that keeps nothing: setup asks again at the next start.
 pub const NOT_ALLOWED: &str =
-    "SimpleX is software installed on this computer, and this computer was \
-     set up to run only NONOS software. To use it, allow \"Also software installed here\" at \
-     setup's Installed software step; SimpleX starts by itself once it is allowed.";
+    "SimpleX is software installed on this computer, and setup chose to run only NONOS \
+     software. Setup asks again at the next start: power off, start again, and at Installed \
+     software choose \"Also software installed here\". SimpleX then starts by itself.";
+/// The same on a computer that keeps setup's answers: setup does not ask again.
+pub const NOT_ALLOWED_KEPT: &str =
+    "SimpleX is software installed on this computer, and setup chose to run only NONOS \
+     software. This computer keeps setup's answers, so setup does not ask again at the next \
+     start, and no window can change that choice.";
 
 pub const NO_REQUEST: &str = "no one has asked to connect";
 
