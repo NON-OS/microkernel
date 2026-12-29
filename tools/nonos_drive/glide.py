@@ -19,7 +19,8 @@ where the pointer last was to pixel (X, Y) of a W x H grid (1920x1080
 unless given), whatever size the guest is drawn at, over MS milliseconds
 (by the distance unless given), 120 events a second, on a gentle arc, fast in the middle and
 slow at both ends (a minimum-jerk profile), then rests
-an instant before the next step. abs:X,Y still jumps. The path is worked
+an instant before the next step. A long reach goes a little past its point
+and comes back to it, as a hand does (reach()). abs:X,Y still jumps. The path is worked
 out from its ends alone, so a drive films the same way every time; the
 steps are still sent by the drive."""
 
@@ -29,6 +30,13 @@ import time
 RATE = 120
 BEND = 0.08
 SHORTEST_MS = 180
+# A reach longer than OVERSHOOT_FROM pixels goes past its point by
+# OVERSHOOT_PART of its length, at most OVERSHOOT_MAX, then settles back over
+# the last SETTLE_PART of its time.
+OVERSHOOT_FROM = 300
+OVERSHOOT_PART = 0.025
+OVERSHOOT_MAX = 12
+SETTLE_PART = 0.18
 
 
 def ease(t):
@@ -52,6 +60,22 @@ def path(start, end, ms):
     return points
 
 
+def reach(start, end, ms):
+    """The points of a glide as a hand makes it: as path(), and for a long reach
+    past `end` along the way it came, then back to `end`, `end` last, in as
+    many points as path() takes."""
+    n = max(1, round(ms * RATE / 1000))
+    length = math.dist(start, end)
+    if length <= OVERSHOOT_FROM or n < 6:
+        return path(start, end, ms)
+    by = min(OVERSHOOT_MAX, length * OVERSHOOT_PART)
+    (x0, y0), (x1, y1) = start, end
+    past = (round(x1 + (x1 - x0) / length * by), round(y1 + (y1 - y0) / length * by))
+    back = max(2, round(n * SETTLE_PART))
+    out = path(start, past, (n - back) * 1000 / RATE)[: n - back]
+    return out + path(past, end, back * 1000 / RATE)[:back]
+
+
 def duration(start, end):
     """The move time for the distance (Fitts law): longer reaches take longer,
     each at least SHORTEST_MS."""
@@ -69,7 +93,7 @@ def glide(q, arg, smooth, send):
     end, grid = numbers[:2], numbers[2:]
     start, was = getattr(q, "pointer", (None, None))
     if smooth and start is not None and was == grid:
-        for x, y in path(start, end, int(ms) if ms else duration(start, end)):
+        for x, y in reach(start, end, int(ms) if ms else duration(start, end)):
             send(q, x, y, *grid)
             time.sleep(1 / RATE)
     else:

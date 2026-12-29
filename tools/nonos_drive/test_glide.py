@@ -55,6 +55,18 @@ class Glide(unittest.TestCase):
         self.assertGreater(bow, 25)
         self.assertLess(bow, 60)
 
+    def test_a_long_reach_goes_past_and_comes_back(self):
+        start, end = (100, 500), (1500, 500)
+        points = glide.reach(start, end, 600)
+        self.assertEqual(len(points), len(glide.path(start, end, 600)))
+        self.assertEqual(points[-1], end)
+        furthest = max(x for x, _ in points)
+        self.assertGreater(furthest, end[0], "past the point")
+        self.assertLessEqual(furthest, end[0] + glide.OVERSHOOT_MAX)
+        short = glide.reach((100, 500), (300, 500), 300)
+        self.assertEqual(short, glide.path((100, 500), (300, 500), 300), "a short reach lands")
+        self.assertLessEqual(max(x for x, _ in short), 300)
+
     def test_ease_is_still_at_both_ends(self):
         self.assertEqual(glide.ease(0), 0)
         self.assertEqual(glide.ease(1), 1)
