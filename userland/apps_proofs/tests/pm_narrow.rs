@@ -128,6 +128,7 @@ fn one_window(w: u32, what: &str) {
 /// Every proof that sets the scale or the text size, in one test so no two race.
 #[test]
 fn nothing_is_cut_and_nothing_overlaps_from_the_narrowest_window_up() {
+    no_program_has_a_longer_name();
     the_folded_chip_reaches_every_filter();
     for q in [4, 5, 6, 8] {
         set_scale(q);
@@ -164,7 +165,6 @@ fn the_folded_chip_reaches_every_filter() {
 }
 
 /// The name column is measured by the longest name a program runs under.
-#[test]
 fn no_program_has_a_longer_name() {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../src/userspace");
     let (mut dirs, mut names) = (vec![std::path::PathBuf::from(root)], 0);
