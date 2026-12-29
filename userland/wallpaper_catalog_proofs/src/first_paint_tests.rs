@@ -72,3 +72,50 @@ fn the_built_in_picture_covers_the_surface() {
         assert!(want.iter().any(|&p| p != INK), "a picture, not ink");
     }
 }
+
+#[test]
+fn the_picture_is_decoded_into_a_buffer_of_its_own_size() {
+    use crate::wallpaper_decode::{decode_jpeg_with, zeroed};
+    let mut asked = Vec::new();
+    let img = decode_jpeg_with(EMBEDDED, |n| {
+        asked.push(n);
+        zeroed(n)
+    })
+    .expect("the built-in picture decodes");
+    assert_eq!(asked, [(img.width * img.height) as usize], "asked once, its own size");
+    assert_eq!(img.pixels.len(), asked[0]);
+}
+
+#[test]
+fn a_heap_that_refuses_the_buffer_leaves_no_picture() {
+    use crate::wallpaper_decode::decode_jpeg_with;
+    assert!(decode_jpeg_with(EMBEDDED, |_| None).is_none());
+    let mut asked = false;
+    assert!(decode_jpeg_with(b"not a picture", |_| {
+        asked = true;
+        None
+    })
+    .is_none());
+    assert!(!asked, "nothing is asked for bytes that are no picture");
+}
+
+#[test]
+fn the_buffer_is_the_size_the_header_says() {
+    use crate::wallpaper_decode::decode_jpeg_with;
+    let mut bytes = EMBEDDED.to_vec();
+    let sof = bytes.windows(2).position(|m| m == [0xFF, 0xC0]).expect("a baseline frame");
+    bytes[sof + 5..sof + 9].copy_from_slice(&[0, 32, 0, 64]);
+    let mut asked = Vec::new();
+    let _ = decode_jpeg_with(&bytes, |n| {
+        asked.push(n);
+        None
+    });
+    assert_eq!(asked, [64 * 32]);
+}
+
+#[test]
+fn a_buffer_the_heap_cannot_give_is_refused_not_ended_on() {
+    use crate::wallpaper_decode::zeroed;
+    assert!(zeroed(usize::MAX / 2).is_none());
+    assert_eq!(zeroed(6).as_deref(), Some(&[0u32; 6][..]));
+}
