@@ -164,3 +164,21 @@ fn init_forgives_when_it_first_sees_a_service_ended() {
     let spent = watch.find("let spent = state.restart_count() >= state.max_restarts();").unwrap();
     assert!(seen < forgive && forgive < spent, "before the restarts are counted");
 }
+
+/// Short of memory, only the services the desktop needs are started again;
+/// every other one waits, the wallpaper first among them, and starts again
+/// once memory is back.
+#[test]
+fn short_of_memory_only_the_desktop_is_started_again() {
+    use crate::watch_rule::{waits_for_memory, DESKTOP_FIRST, SHORT_BYTES};
+    let short = 7 << 20;
+    for name in DESKTOP_FIRST {
+        assert!(WATCHED.contains(name), "{name} is watched");
+        assert!(!waits_for_memory(name, short), "{name} comes first");
+    }
+    for name in ["wallpaper", "wallpaper_catalog", "image_codec", "keyring", "net_core"] {
+        assert!(waits_for_memory(name, short), "{name} waits for memory");
+        assert!(!waits_for_memory(name, SHORT_BYTES), "{name} starts again with memory back");
+    }
+    assert!(waits_for_memory("wallpaper", SHORT_BYTES - 1));
+}
