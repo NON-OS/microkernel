@@ -75,6 +75,9 @@ const CALL_MS: u32 = 10_000;
 const POLL_MS: u32 = 1_000;
 const POLL_TOKENS: u32 = 256;
 
+/// An answer read whole: its tokens and their text.
+type Answered = (Vec<u32>, Vec<u8>);
+
 /// An ask submitted and not yet answered.
 struct Pending {
     session: u64,
@@ -298,7 +301,7 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
         wait_ms: u32,
         buf: &mut [u8],
         piece: &mut dyn FnMut(&str),
-    ) -> Result<Option<(Vec<u32>, Vec<u8>)>, &'static str> {
+    ) -> Result<Option<Answered>, &'static str> {
         if self.clock.now_ms().saturating_sub(p.start) > self.budget_ms {
             return Err("engine.tide did not finish the answer in the time given");
         }
@@ -351,7 +354,7 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
         max_new: u32,
         buf: &mut [u8],
         piece: &mut dyn FnMut(&str),
-    ) -> Result<(Vec<u32>, Vec<u8>), &'static str> {
+    ) -> Result<Answered, &'static str> {
         let mut p = self.submit(model, session, prompt, max_new, buf)?;
         loop {
             if let Some(done) = self.poll_once(model, &mut p, POLL_MS, buf, piece)? {
