@@ -105,6 +105,27 @@ SUMMARY total 4 pass 2 fail 1 crash 0 timeout 0 skip 1
 """
 
 
+class ThreadOrder(unittest.TestCase):
+    """cpython-smoke: 7 from the thread, then 8, with only kernel lines,
+    which share the serial, between them."""
+
+    def pattern(self):
+        import tomllib
+        rows = tomllib.loads((Path(__file__).parent / "rows.toml").read_text())["row"]
+        row = next(r for r in rows if r["id"] == "cpython-smoke")
+        return next(c for c in row["pass"] if c.startswith("regex:(?m)^7"))
+
+    def test_kernel_lines_between_still_pass(self):
+        text = ("7\r\n[MUNMAP] pid=0x00DA name=thread size=0x4000 va=0x804C8000\r\n"
+                "[MUNMAP] pid=0x00D9 name=tool.cpython size=0x23000 va=0x804D5000\r\n8\r\n")
+        self.assertTrue(verdict([self.pattern()], text)[0])
+        self.assertTrue(verdict([self.pattern()], "7\n8\n")[0])
+
+    def test_any_other_line_or_order_fails(self):
+        for text in ("7\nTraceback\n8\n", "8\n7\n", "7\n", "17\n8\n"):
+            self.assertFalse(verdict([self.pattern()], text)[0], text)
+
+
 class Expected(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
