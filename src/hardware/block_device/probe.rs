@@ -44,8 +44,13 @@ pub fn tick(now_ms: u64) {
     let line = if !super::store_copy::read(PROBE_LBA, &mut copy) {
         Some(NO_COPY)
     } else {
-        let read = super::read_store(PROBE_LBA, &mut disk).is_ok();
-        said(read, copy == disk, waited)
+        // Inside the scope of the own I/O of the kernel: init holds no disk right.
+        let read = match super::volume_scope::probe_scope() {
+            Some(_scope) => super::read_store(PROBE_LBA, &mut disk),
+            None => Err(super::BlockDeviceError::NoCallerPid),
+        };
+        let caller = read.is_err_and(super::refusal::of_caller);
+        said(read.is_ok(), copy == disk, caller, waited)
     };
     if let Some(line) = line {
         crate::sys::serial::println(line.as_bytes());

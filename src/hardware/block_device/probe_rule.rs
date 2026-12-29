@@ -31,14 +31,23 @@ pub(super) const DIFFERS: &str =
     "[DISK-PROBE] a store sector read from the disk differs from the loader's copy";
 pub(super) const SILENT: &str = "[DISK-PROBE] the disk gave no store sector in a minute";
 pub(super) const NO_COPY: &str = "[DISK-PROBE] no loader copy of the store to compare with";
+pub(super) const REFUSED: &str =
+    "[DISK-PROBE] the block layer refused the probe as a caller, so it asked no disk";
 
 /// The line a try ends with, or None to try again: `read` whether the disk
-/// gave the sector, `same` whether it equals the copy, `waited_ms` since the
-/// first try.
-pub(super) const fn said(read: bool, same: bool, waited_ms: u64) -> Option<&'static str> {
+/// gave the sector, `same` whether it equals the copy, `caller` whether the
+/// read was refused as a refusal of the caller (refusal.rs), which no wait changes,
+/// `waited_ms` since the first try.
+pub(super) const fn said(
+    read: bool,
+    same: bool,
+    caller: bool,
+    waited_ms: u64,
+) -> Option<&'static str> {
     match (read, same) {
         (true, true) => Some(MATCHES),
         (true, false) => Some(DIFFERS),
+        (false, _) if caller => Some(REFUSED),
         (false, _) if waited_ms >= GIVE_UP_MS => Some(SILENT),
         (false, _) => None,
     }
