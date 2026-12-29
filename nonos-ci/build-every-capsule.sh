@@ -4,12 +4,20 @@
 # cannot build for the target has a row in nonos-ci/arch-reach/capsules.txt
 # saying why, and is left out; arch_reach_proofs holds that file's shape.
 #
-# Usage: build-every-capsule.sh <user target> [<shard>/<shards>] [--recheck]
+# Usage: build-every-capsule.sh <user target> [<shard>/<shards>] [--recheck | --from-cache]
 #   <shard>/<shards>  build only this shard's share of the capsules (1-based)
 #   --recheck         build only the excused capsules, and fail on any that
 #                     builds: its row is stale and must go. The shards split
 #                     the excused capsules among them, so the four shards of
-#                     the lane recheck each excuse once between them
+#                     the lane recheck each excuse once between them, all
+#                     but those --from-cache rechecks
+#   --from-cache      recheck the excused capsules whose program make builds
+#                     by the same commands for every target (a
+#                     target/upstream-* prebuilt made for x86_64 alone), each
+#                     from the flake build of that program, waited for in
+#                     the binary cache up to NONOS_CACHE_WAIT_S (default 7200)
+#                     and never built here: one not there by then fails by
+#                     name, not rechecked. No shard.
 #
 # The shares: the capsules of the build and the excused ones of the recheck
 # are dealt out together, longest first, each to the shard with the least
@@ -22,9 +30,12 @@
 #
 # A recheck of a capsule whose program make builds by the same commands for
 # every target (a target/upstream-* prebuilt made for x86_64 alone) takes
-# the flake's build of that program when the binary cache holds it, instead
-# of building it again for up to an hour: the commands are the same, so the
-# program is, and the machine check gives the verdict it would.
+# the flake build of that program from the binary cache, instead of
+# building it again for up to an hour: the commands are the same, so the
+# program is, and the machine check gives the verdict it would. Those
+# rechecks are --from-cache alone, in a job of their own, which waits for
+# the flake jobs to push the program: a shard never builds such a program,
+# and a recheck that found no program in the cache is never said done.
 #
 # Each capsule's own target directory is removed once its ELF is checked,
 # so the lane fits a runner's disk.
@@ -35,10 +46,11 @@ repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${repo_root}"
 
 target="${1:?usage: build-every-capsule.sh <user target> [k/n] [--recheck]}"
-shard="1/1" recheck=0
+shard="1/1" recheck=0 from_cache=0
 for arg in "${@:2}"; do
     case "${arg}" in
         --recheck) recheck=1 ;;
+        --from-cache) recheck=1 from_cache=1 ;;
         */*) shard="${arg}" ;;
         *) echo "build-every-capsule: unknown argument ${arg}" >&2; exit 2 ;;
     esac
@@ -84,12 +96,11 @@ share() {
 seconds=nonos-ci/arch-reach/seconds.txt
 [ -f "${seconds}" ] || seconds=/dev/null
 
-# For the recheck of a capsule whose program make builds the same for every
-# target: its prebuilt laid from the flake's build, if the binary cache holds
-# it. Laid only when make would run the very same commands for this target
-# as for x86_64; for anything else make builds it as before.
-lay_from_flake() {
-    local dir="$1" slug="" prebuilt="" bin="" out for_target for_x86
+# Whether `dir` is a capsule whose program make builds by the very same
+# commands for this target as for x86_64, a target/upstream-* prebuilt not
+# yet laid; its slug, prebuilt and bin on stdout when it is.
+same_everywhere() {
+    local dir="$1" slug="" prebuilt="" bin="" for_target for_x86
     read -r slug prebuilt bin <<< "$(python3 - "${dir}" <<'PY'
 import json, sys
 for f in ("tools/nix/capsules.json", "tools/nix/capsules-dev.json"):
@@ -103,8 +114,23 @@ PY
     for_target="$(make -n --no-print-directory NONOS_USER_TARGET="${target}" "${prebuilt}" 2>&1)" || return 1
     for_x86="$(make -n --no-print-directory NONOS_USER_TARGET=x86_64-nonos-user "${prebuilt}" 2>&1)" || return 1
     [ "${for_target}" = "${for_x86}" ] || return 1
-    out="$(nix build ".#capsule-${slug}" --no-link --print-out-paths --max-jobs 0 2>/dev/null)" || return 1
-    [ -f "${out}/${bin}" ] || return 1
+    echo "${slug} ${prebuilt} ${bin}"
+}
+
+# The prebuilt of such a capsule laid from the flake build, asked of the
+# binary cache alone (--max-jobs 0: nothing is built here) every
+# NONOS_CACHE_POLL_S until NONOS_CACHE_WAIT_S have passed; 1 when it never
+# came.
+lay_from_cache() {
+    local slug="$1" prebuilt="$2" bin="$3" out began="${SECONDS}"
+    local wait="${NONOS_CACHE_WAIT_S:-7200}" poll="${NONOS_CACHE_POLL_S:-60}"
+    while :; do
+        out="$(nix build ".#capsule-${slug}" --no-link --print-out-paths --max-jobs 0 2>/dev/null)" || out=""
+        [ -n "${out}" ] && [ -f "${out}/${bin}" ] && break
+        [ $((SECONDS - began)) -lt "${wait}" ] || return 1
+        echo "rechecking: the flake build of ${slug} is not in the binary cache yet; asked again in ${poll} s"
+        sleep "${poll}"
+    done
     mkdir -p "$(dirname "${prebuilt}")"
     cp "${out}/${bin}" "${prebuilt}"
     chmod u+w,+x "${prebuilt}"
@@ -120,9 +146,19 @@ known="$(bash nonos-ci/list-capsules.sh "${target}")"
 # one list.
 dirs="$(awk '{print $2}' <<< "${known}")"
 all_excused="$(grep -xF "${excused:-/}" <<< "${dirs}" || true)"
+# The excused capsules --from-cache rechecks, and the rest the shards share.
+cached=() shared=""
+while read -r dir; do
+    [ -n "${dir}" ] || continue
+    if same="$(same_everywhere "${dir}")"; then cached+=("${dir} ${same}"); else shared+="${dir}"$'\n'; fi
+done <<< "${all_excused}"
 to_build="$(grep -vxF "${excused:-/}" <<< "${dirs}" || true)"
-dealt="$(sed -n 's/^./recheck &/p' <<< "${all_excused}"; sed -n 's/^./build &/p' <<< "${to_build}")"
-mine_recheck="$(share recheck <<< "${dealt}")"
+dealt="$(sed -n 's/^./recheck &/p' <<< "${shared}"; sed -n 's/^./build &/p' <<< "${to_build}")"
+if [ "${from_cache}" -eq 1 ]; then
+    mine_recheck="$(printf '%s\n' "${cached[@]%% *}")"
+else
+    mine_recheck="$(share recheck <<< "${dealt}")"
+fi
 mine_build="$(share build <<< "${dealt}")"
 built=0 rechecked=0 bad=() stale=() e=0
 while read -r _ dir bin; do
@@ -144,9 +180,18 @@ while read -r _ dir bin; do
     if [ "${recheck}" -eq 1 ]; then
         # Stale only when it builds an ELF for this machine: the Go capsules
         # build, but as amd64 binaries, which is not a port.
-        rechecked=$((rechecked + 1))
+        echo "rechecking: ${dir} (${target})"
         how=""
-        if lay_from_flake "${dir}"; then how=" (the flake's build of its program, the same for every target)"; fi
+        if [ "${from_cache}" -eq 1 ]; then
+            read -r _ slug prebuilt pbin <<< "$(printf '%s\n' "${cached[@]}" | grep "^${dir} ")"
+            if ! lay_from_cache "${slug}" "${prebuilt}" "${pbin}"; then
+                bad+=("${dir}: the flake build of its program was not in the binary cache after ${NONOS_CACHE_WAIT_S:-7200} s, and is never built here: not rechecked")
+                echo "recheck: ${dir} (${target}) not rechecked: no flake build of its program in $((SECONDS - began)) s"
+                continue
+            fi
+            how=" (the flake build of its program, the same for every target)"
+        fi
+        rechecked=$((rechecked + 1))
         if make --no-print-directory NONOS_USER_TARGET="${target}" "${elf}" \
             < /dev/null > /dev/null 2>&1 \
             && python3 nonos-ci/elf-machine.py "${machine}" "${elf}" > /dev/null; then
@@ -173,8 +218,10 @@ for line in "${bad[@]}"; do echo "::error::${line}"; done
 for dir in "${stale[@]}"; do
     echo "::error::${dir} builds for ${target}: drop its row in nonos-ci/arch-reach/capsules.txt"
 done
-if [ "${recheck}" -eq 1 ]; then
-    echo "build-every-capsule: rechecked ${rechecked} of ${e} excused capsules (shard ${shard}) in ${SECONDS} s"
+if [ "${from_cache}" -eq 1 ]; then
+    echo "build-every-capsule: rechecked ${rechecked} of the ${#cached[@]} excused capsules whose program the binary cache gives in ${SECONDS} s"
+elif [ "${recheck}" -eq 1 ]; then
+    echo "build-every-capsule: rechecked ${rechecked} of ${e} excused capsules (shard ${shard}; ${#cached[@]} --from-cache) in ${SECONDS} s"
 else
     echo "build-every-capsule: ${built} capsules are ELFs for machine ${machine} (shard ${shard}) in ${SECONDS} s"
 fi
