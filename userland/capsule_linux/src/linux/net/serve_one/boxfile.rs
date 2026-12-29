@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 use nonos_serve_wire::boxed::{
     drop_of, get_of, keep_of, name_ok, put_of, room_body, B_OK, E_EXIST, E_FULL, E_IO, E_LEN,
     E_NAME, E_NOENT, E_NOHOME, E_SEQ, FILES_DIR, FILE_DROP, FILE_GET, FILE_PUT, FILE_ROOM, KEEP,
-    KEEP_FORGET, KEEP_ON, KEPT_LIVE, SAVED_NOT_YET,
+    KEEP_FORGET, KEEP_ON,
 };
 
 /// The most the files folder of a chat holds.
@@ -47,6 +47,17 @@ pub trait Files {
     fn remove(&mut self, name: &[u8]) -> Result<(), Fault>;
     /// The bytes every file in the folder holds.
     fn used(&mut self) -> Result<u64, Fault>;
+}
+
+/// The run's kept home, as the KEEP call needs it (keep/run.rs).
+pub trait Keeping {
+    /// Whether the chats are kept and how the last save went: the reply's
+    /// `kept u8 | saved u8`.
+    fn state(&mut self) -> [u8; 2];
+    /// Keep the home from now on, its whole on the disk before this returns.
+    fn keep(&mut self) -> Result<(), Fault>;
+    /// Keep it no more, and take what the disk holds of it away.
+    fn forget(&mut self) -> Result<(), Fault>;
 }
 
 /// The puts begun and not yet whole: each name with the total it named.
@@ -82,36 +93,34 @@ fn refused(status: u8) -> Answer {
 /// A run with no home of its own has no private `/root`: its files folder
 /// would be in the shared tree, which the core cannot write and whose
 /// listing the personality keeps (file/store/listed.rs), so a placed file
-/// could go unseen. Its file calls are refused.
-pub fn answer_in(files: Option<&mut dyn Files>, puts: &mut Puts, op: u8, body: &[u8]) -> Answer {
+/// could go unseen. Its file calls are refused, and so is keeping a home
+/// it does not have.
+pub fn answer_in(
+    files: Option<&mut dyn Files>,
+    keeping: &mut dyn Keeping,
+    puts: &mut Puts,
+    op: u8,
+    body: &[u8],
+) -> Answer {
     match files {
+        _ if op == KEEP => keep(keeping, files.is_some(), body),
         Some(f) => answer(f, puts, op, body),
-        None if op == KEEP => answer(&mut Absent, puts, op, body),
         None => refused(E_NOHOME),
     }
 }
 
-/// No folder to ask, for the calls that need none.
-struct Absent;
-
-impl Files for Absent {
-    fn size(&mut self, _: &[u8]) -> Result<Option<u64>, Fault> {
-        Err(Fault)
-    }
-    fn create(&mut self, _: &[u8]) -> Result<(), Fault> {
-        Err(Fault)
-    }
-    fn append(&mut self, _: &[u8], _: &[u8]) -> Result<(), Fault> {
-        Err(Fault)
-    }
-    fn read(&mut self, _: &[u8], _: u64, _: usize) -> Result<Vec<u8>, Fault> {
-        Err(Fault)
-    }
-    fn remove(&mut self, _: &[u8]) -> Result<(), Fault> {
-        Err(Fault)
-    }
-    fn used(&mut self) -> Result<u64, Fault> {
-        Err(Fault)
+/// The KEEP call: what was asked done, then where the home stands.
+fn keep(keeping: &mut dyn Keeping, home: bool, body: &[u8]) -> Answer {
+    let done = match keep_of(body) {
+        Some(KEEP_ON) if !home => return refused(E_NOHOME),
+        Some(KEEP_ON) => keeping.keep(),
+        Some(KEEP_FORGET) => keeping.forget(),
+        Some(_) => Ok(()),
+        None => return refused(E_LEN),
+    };
+    match done {
+        Ok(()) => (B_OK, keeping.state().to_vec()),
+        Err(Fault) => refused(E_IO),
     }
 }
 
@@ -124,13 +133,6 @@ pub fn answer(files: &mut dyn Files, puts: &mut Puts, op: u8, body: &[u8]) -> An
             Err(Fault) => refused(E_IO),
         },
         FILE_DROP => drop_of(body).map_or(refused(E_LEN), |n| drop(files, puts, n)),
-        // A live session keeps nothing: there is none to forget, and keeping
-        // is not offered here.
-        KEEP => match keep_of(body) {
-            Some(KEEP_ON) => refused(E_IO),
-            Some(KEEP_FORGET) | Some(_) => (B_OK, alloc::vec![KEPT_LIVE, SAVED_NOT_YET]),
-            None => refused(E_LEN),
-        },
         _ => refused(E_LEN),
     }
 }

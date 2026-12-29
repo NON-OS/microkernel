@@ -24,7 +24,7 @@ use std::collections::BTreeMap;
 use nonos_serve_wire::boxed::*;
 
 use crate::linux::net::serve_one::boxfile::{
-    answer, answer_in, Fault, Files, Puts, FILES_ROOM, PUTS_MAX,
+    answer, answer_in, Fault, Files, Keeping, Puts, FILES_ROOM, PUTS_MAX,
 };
 
 #[derive(Default)]
@@ -181,14 +181,68 @@ fn a_missing_file_a_broken_folder_and_a_bad_body_say_so() {
     assert_eq!(answer(&mut m, &mut p, FILE_ROOM, &[]).0, E_IO);
 }
 
+/// The run's kept home as the KEEP call sees it: what it was asked, and
+/// whether keeping can be had at all (a live session keeps nothing).
+#[derive(Default)]
+struct Home {
+    can_keep: bool,
+    kept: bool,
+    asked: Vec<u8>,
+}
+
+impl Keeping for Home {
+    fn state(&mut self) -> [u8; 2] {
+        match self.kept {
+            true => [KEPT_KEPT, SAVED_DONE],
+            false => [KEPT_LIVE, SAVED_NOT_YET],
+        }
+    }
+    fn keep(&mut self) -> Result<(), Fault> {
+        self.asked.push(KEEP_ON);
+        self.kept = self.can_keep;
+        if self.can_keep {
+            Ok(())
+        } else {
+            Err(Fault)
+        }
+    }
+    fn forget(&mut self) -> Result<(), Fault> {
+        self.asked.push(KEEP_FORGET);
+        self.kept = false;
+        Ok(())
+    }
+}
+
 #[test]
 fn a_live_session_keeps_nothing() {
-    let (mut m, mut p) = (Mem::default(), Puts::default());
+    let (mut m, mut p, mut h) = (Mem::default(), Puts::default(), Home::default());
     let live = (B_OK, vec![KEPT_LIVE, SAVED_NOT_YET]);
-    assert_eq!(answer(&mut m, &mut p, KEEP, &[KEEP_STATE]), live);
-    assert_eq!(answer(&mut m, &mut p, KEEP, &[KEEP_FORGET]), live);
-    assert_eq!(answer(&mut m, &mut p, KEEP, &[KEEP_ON]).0, E_IO, "not kept, and not said to be");
-    assert_eq!(answer(&mut m, &mut p, KEEP, &[3]).0, E_LEN);
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_STATE]), live);
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_FORGET]), live);
+    let on = answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_ON]);
+    assert_eq!(on.0, E_IO, "not kept, and not said to be");
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[3]).0, E_LEN);
+    assert_eq!(answer(&mut m, &mut p, KEEP, &[KEEP_STATE]).0, E_LEN, "not a file call");
+}
+
+/// Keeping is asked of the run's home, and the answer is where it stands
+/// once that is done; a run with no home keeps none.
+#[test]
+fn the_keep_call_keeps_and_forgets_the_home() {
+    let (mut m, mut p) = (Mem::default(), Puts::default());
+    let mut h = Home { can_keep: true, ..Home::default() };
+    let kept = (B_OK, vec![KEPT_KEPT, SAVED_DONE]);
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_ON]), kept);
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_STATE]), kept);
+    let live = (B_OK, vec![KEPT_LIVE, SAVED_NOT_YET]);
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_FORGET]), live);
+    assert_eq!(h.asked, vec![KEEP_ON, KEEP_FORGET]);
+    let mut none = Home { can_keep: true, ..Home::default() };
+    assert_eq!(answer_in(None, &mut none, &mut p, KEEP, &[KEEP_ON]).0, E_NOHOME);
+    assert_eq!(answer_in(None, &mut none, &mut p, KEEP, &[KEEP_FORGET]), live);
+    assert_eq!(none.asked, vec![KEEP_FORGET], "no home is kept, and forgetting is said");
+    assert_eq!(answer_in(Some(&mut m), &mut none, &mut p, KEEP, &[]).0, E_LEN);
+    assert_eq!(none.asked.len(), 1);
 }
 
 /// A run with no home has no private /root: its file calls are refused
@@ -198,19 +252,23 @@ fn a_run_with_no_home_takes_no_file() {
     let mut p = Puts::default();
     let mut body = vec![0u8; 64];
     let n = put_body(&mut body, &Put { offset: 0, total: 1, name: b"a", chunk: b"x" }).unwrap();
-    assert_eq!(answer_in(None, &mut p, FILE_PUT, &body[..n]).0, E_NOHOME);
+    assert_eq!(answer_in(None, &mut Home::default(), &mut p, FILE_PUT, &body[..n]).0, E_NOHOME);
     let n = get_body(&mut body, 0, 1, b"a").unwrap();
-    assert_eq!(answer_in(None, &mut p, FILE_GET, &body[..n]).0, E_NOHOME);
-    assert_eq!(answer_in(None, &mut p, FILE_ROOM, &[]).0, E_NOHOME);
+    assert_eq!(answer_in(None, &mut Home::default(), &mut p, FILE_GET, &body[..n]).0, E_NOHOME);
+    assert_eq!(answer_in(None, &mut Home::default(), &mut p, FILE_ROOM, &[]).0, E_NOHOME);
     let n = drop_body(&mut body, b"a").unwrap();
-    assert_eq!(answer_in(None, &mut p, FILE_DROP, &body[..n]).0, E_NOHOME);
+    assert_eq!(answer_in(None, &mut Home::default(), &mut p, FILE_DROP, &body[..n]).0, E_NOHOME);
     assert_eq!(
-        answer_in(None, &mut p, KEEP, &[KEEP_STATE]),
+        answer_in(None, &mut Home::default(), &mut p, KEEP, &[KEEP_STATE]),
         (B_OK, vec![KEPT_LIVE, SAVED_NOT_YET])
     );
     let mut m = Mem::default();
     let n = put_body(&mut body, &Put { offset: 0, total: 1, name: b"a", chunk: b"x" }).unwrap();
-    assert_eq!(answer_in(Some(&mut m), &mut p, FILE_PUT, &body[..n]).0, B_OK, "with a home");
+    assert_eq!(
+        answer_in(Some(&mut m), &mut Home::default(), &mut p, FILE_PUT, &body[..n]).0,
+        B_OK,
+        "with a home"
+    );
 }
 
 /// The folder a placed file lands in is the run's private one only when the

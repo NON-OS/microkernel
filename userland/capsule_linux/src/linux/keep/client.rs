@@ -22,10 +22,16 @@
 use nonos_app_skeleton::discover::lookup_service;
 use nonos_libc::ipc_call;
 
+use alloc::vec::Vec;
+
 use super::keeper::Keep;
+use super::key::Forget;
+use super::open::Disk;
 use super::record::hash;
+use super::rule::{Fault, Heads};
 use super::wire::{
-    drop_body, frame, name, put_body, Put, DROP, HEADER, MAX_BODY, OK, ON_DISK, PUT, PUT_HEAD,
+    drop_body, frame, name, put_body, Put, DROP, FORGET, HEADER, MAX_BODY, OK, ON_DISK, PUT,
+    PUT_HEAD,
 };
 
 pub const KEEP_ROLE: &[u8] = b"app.linux.keep";
@@ -76,4 +82,22 @@ impl Keep for Client {
 /// The volume's own hash of a record, which the keep role names its file by.
 fn sha256(b: &[u8]) -> [u8; 32] {
     nonos_hash::sha256(b)
+}
+
+impl Forget for Client {
+    fn forget(&mut self) -> bool {
+        self.call(FORGET, &[]) == Some(OK)
+    }
+}
+
+impl Heads for Client {
+    fn head(&mut self, name: &[u8], want: usize) -> Result<Option<Vec<u8>>, Fault> {
+        super::disk::head(name, want)
+    }
+}
+
+impl Disk for Client {
+    fn whole(&mut self, name: &[u8]) -> Result<Option<Vec<u8>>, Fault> {
+        super::disk::whole(name)
+    }
 }

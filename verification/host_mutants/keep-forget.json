@@ -1,0 +1,106 @@
+[
+  {
+    "name": "forget-keeps-key",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        if vol.remove(&name(&self.home, KEY, 0)).is_err() {\n            return E_IO;\n        }\n        let from",
+    "new": "        let from",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "forget-stand-kept",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "        self.stand = Stand::default();\n        OK\n",
+    "new": "        OK\n",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "forget-not-past-last",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": ".saturating_add(FORGET_PAST)",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "forget-not-before-snapshot",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "s.saturating_sub(DELTAS_MAX + 1).max(1)",
+    "new": "s",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "forget-any-body",
+    "file": "userland/capsule_linux/src/linux/keep/rule.rs",
+    "old": "            FORGET if body.is_empty() => self.forget(vol),",
+    "new": "            FORGET => self.forget(vol),",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "wire-no-forget",
+    "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+    "old": "matches!(head[4], PUT | DROP | FORGET)",
+    "new": "matches!(head[4], PUT | DROP)",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeping-over-kept",
+    "file": "userland/capsule_linux/src/linux/keep/key.rs",
+    "old": ".is_some() {\n        return Err(Unkeyed::Kept);",
+    "new": ".is_some() && false {\n        return Err(Unkeyed::Kept);",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeping-over-leftovers",
+    "file": "userland/capsule_linux/src/linux/keep/key.rs",
+    "old": "    if stand != Stand::default() && !store.forget() {",
+    "new": "    if false {",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "keeping-left-keyed",
+    "file": "userland/capsule_linux/src/linux/keep/key.rs",
+    "old": "        store.forget();\n        return Err(Unkeyed::Disk);",
+    "new": "        return Err(Unkeyed::Disk);",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "keep_"
+  },
+  {
+    "name": "box-keep-no-home",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        Some(KEEP_ON) if !home => return refused(E_NOHOME),\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "box-keep-state-unsaid",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        Ok(()) => (B_OK, keeping.state().to_vec()),",
+    "new": "        Ok(()) => (B_OK, alloc::vec![0, 0]),",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "box-keep-fault-unsaid",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        Err(Fault) => refused(E_IO),\n    }\n}",
+    "new": "        Err(Fault) => (B_OK, keeping.state().to_vec()),\n    }\n}",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  },
+  {
+    "name": "box-keep-as-file-call",
+    "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+    "old": "        _ if op == KEEP => keep(keeping, files.is_some(), body),\n",
+    "new": "",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "boxfile"
+  }
+]

@@ -22,9 +22,9 @@
 
 use alloc::vec::Vec;
 
-use super::keeper::Keep;
-use super::open::Disk;
-use super::record::hash;
+use super::keeper::{Keep, Keeper};
+use super::open::{standing, Disk};
+use super::record::{hash, Files, FIRST, NONCE};
 use super::rule::Stand;
 use super::wire::{name, KEY};
 
@@ -41,6 +41,9 @@ pub enum Unkeyed {
     Busy,
     /// Records are kept and their key is not.
     Gone,
+    /// A key is kept already: the home is opened at its start, never made
+    /// again over itself.
+    Kept,
     /// The disk did not read or did not take the key.
     Disk,
 }
@@ -53,23 +56,29 @@ pub trait Ring {
     fn open_key(&mut self, sealed: &[u8]) -> Result<[u8; 32], Unkeyed>;
 }
 
-/// The key of home `home`, standing at `stand`: the one kept beside it, or
-/// for a home with no record yet a new one, kept beside it first.
-pub fn home_key<D: Disk + ?Sized>(
-    disk: &mut D,
-    keep: &mut dyn Keep,
+/// What the keep role does for the run role besides keeping records.
+pub trait Forget {
+    /// The whole home taken away; true once the keep role says so.
+    fn forget(&mut self) -> bool;
+}
+
+/// The key of home `home`, standing at `stand`, as `store` (the disk read,
+/// and the keep role) holds it: the one kept beside it, or for a home with
+/// no record yet a new one, kept beside it first.
+pub fn home_key<S: Disk + Keep + ?Sized>(
+    store: &mut S,
     ring: &mut dyn Ring,
     home: &[u8; 8],
     stand: Stand,
 ) -> Result<[u8; 32], Unkeyed> {
-    match disk.whole(&name(home, KEY, 0)).map_err(|_| Unkeyed::Disk)? {
+    match store.whole(&name(home, KEY, 0)).map_err(|_| Unkeyed::Disk)? {
         Some(sealed) => ring.open_key(&sealed),
         None if stand != Stand::default() => Err(Unkeyed::Gone),
         None => {
             let (mut key, sealed) = ring.new_key()?;
             // As with a record: a put whose answer was lost may be on the
             // disk all the same, and is taken only if it is this key.
-            if keep.put(KEY, 0, &sealed) || keep.there(KEY, 0) == Some(hash(&sealed)) {
+            if store.put(KEY, 0, &sealed) || store.there(KEY, 0) == Some(hash(&sealed)) {
                 Ok(key)
             } else {
                 wipe(&mut key);
@@ -77,6 +86,36 @@ pub fn home_key<D: Disk + ?Sized>(
             }
         }
     }
+}
+
+/// The home `files`, kept from now on, as the person chose: what a home
+/// left without its key holds is taken away first, then a new key is kept
+/// beside the home and the whole of it is its first record. The keeper of
+/// it, or why there is none; a home whose first record was not taken is
+/// taken away again rather than left keyed and empty.
+pub fn start_keeping<S: Disk + Keep + Forget>(
+    store: &mut S,
+    ring: &mut dyn Ring,
+    home: &[u8; 8],
+    files: &Files,
+    nonce: &mut dyn FnMut() -> [u8; NONCE],
+) -> Result<Keeper, Unkeyed> {
+    if store.whole(&name(home, KEY, 0)).map_err(|_| Unkeyed::Disk)?.is_some() {
+        return Err(Unkeyed::Kept);
+    }
+    let stand = standing(store, home).map_err(|_| Unkeyed::Disk)?;
+    if stand != Stand::default() && !store.forget() {
+        return Err(Unkeyed::Disk);
+    }
+    let mut key = home_key(store, ring, home, Stand::default())?;
+    let mut k = Keeper::new(*home, key, Stand::default(), FIRST, 0);
+    wipe(&mut key);
+    if k.snapshot(files, nonce, store).is_err() {
+        drop(k);
+        store.forget();
+        return Err(Unkeyed::Disk);
+    }
+    Ok(k)
 }
 
 /// A key let go of.
