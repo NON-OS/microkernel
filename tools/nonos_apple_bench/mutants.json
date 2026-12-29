@@ -49,6 +49,9 @@
  {"name": "unseeded", "file": "guest.py", "old": "            ram.write(value)", "new": "            pass"},
  {"name": "not-el2", "file": "guest.py", "old": ",virtualization=on", "new": ""},
  {"name": "panel-in-the-arguments", "file": "machine.py", "old": "args, 40, PANEL, 0, STRIDE", "new": "args, 40, RAM, 0, STRIDE"},
+ {"name": "log-on-a-short-panel", "file": "machine.py", "old": "HEIGHT if desktop else LOG_HEIGHT", "new": "HEIGHT"},
+ {"name": "height-not-in-the-arguments", "file": "machine.py", "old": "STRIDE, WIDTH, height, DEPTH", "new": "STRIDE, WIDTH, HEIGHT, DEPTH"},
+ {"name": "half-a-panel-read", "file": "guest.py", "old": "machine.STRIDE * height", "new": "machine.STRIDE * machine.HEIGHT"},
  {"name": "ram-past-40-bits", "file": "machine.py", "old": "RAM, RAM_SIZE = 0x1_0000_0000", "new": "RAM, RAM_SIZE = 0x100_0000_0000"},
  {"name": "any-host", "file": "__main__.py", "old": "    if a.accel == \"hvf\" and ", "new": "    if False and "},
  {"name": "below-the-kernel", "file": "symbol.py", "old": "    if physical < load:", "new": "    if False:"}

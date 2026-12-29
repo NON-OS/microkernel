@@ -54,6 +54,13 @@ DART_PARAMS = (42 << 24 | 42 << 16, 16)
 # The panel of a MacBook Air M5: 2560 by 1664, 30-bit colour in 32.
 PANEL = RAM + 0xC000_0000
 WIDTH, HEIGHT, STRIDE, DEPTH = 2560, 1664, 10240, 30
+# A run judged by its log gets a panel twice as tall: a full panel moves its
+# older lines off, and the run is read from the last panel alone.
+LOG_HEIGHT = 2 * HEIGHT
+
+
+def height(desktop):
+    return HEIGHT if desktop else LOG_HEIGHT
 
 
 def _cpu(index, reg, state):
@@ -88,11 +95,11 @@ def adt():
     return bytes(out)
 
 
-def boot_args(adt_len):
+def boot_args(adt_len, height=HEIGHT):
     args = bytearray(112 + 608 + 16)
     struct.pack_into("<HH", args, 0, 2, 2)
     struct.pack_into("<QQQQ", args, 8, VIRT_BASE, RAM, RAM_SIZE, TOP)
-    struct.pack_into("<QQQQQQ", args, 40, PANEL, 0, STRIDE, WIDTH, HEIGHT, DEPTH)
+    struct.pack_into("<QQQQQQ", args, 40, PANEL, 0, STRIDE, WIDTH, height, DEPTH)
     struct.pack_into("<I", args, 88, SOC)
     struct.pack_into("<Q", args, 96, VIRT_BASE + (ADT - RAM))
     struct.pack_into("<I", args, 104, adt_len)

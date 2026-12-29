@@ -26,11 +26,11 @@ CORE = re.compile(r"PC=([0-9a-f]+).*?PSTATE=\S+ \S+ EL([0-3])", re.S)
 CPUS = {"hvf": "host", "tcg": "max"}
 
 
-def lay_out(folder, timer_fiq=False):
+def lay_out(folder, height=machine.HEIGHT, timer_fiq=False):
     """The files the guest starts from, its RAM with the seeds in it."""
     adt = machine.adt()
     (folder / "adt.bin").write_bytes(adt)
-    (folder / "args.bin").write_bytes(machine.boot_args(len(adt)))
+    (folder / "args.bin").write_bytes(machine.boot_args(len(adt), height))
     (folder / "stub.bin").write_bytes(machine.stub(timer_fiq))
     with open(folder / "ram.img", "wb") as ram:
         ram.truncate(machine.GUEST_GIB << 30)
@@ -71,32 +71,32 @@ def monitor(path, line):
         return answer()
 
 
-def panel(ram):
+def panel(ram, height):
     with open(ram, "rb") as f:
         f.seek(machine.PANEL - machine.VIRT_RAM)
-        return f.read(machine.STRIDE * machine.HEIGHT)
+        return f.read(machine.STRIDE * height)
 
 
-def run(qemu, accel, folder, boot_object, seconds, samples=4):
+def run(qemu, accel, folder, boot_object, seconds, height=machine.HEIGHT, samples=4):
     """Run for `seconds`: the panel, the registers, the (program counter,
     exception level) of the booting core sampled at the end, and whether QEMU
     was still running by then."""
     # On the cores of a Mac the run stays what it was: no tick was tried there.
-    lay_out(folder, timer_fiq=accel == "tcg")
+    lay_out(folder, height, timer_fiq=accel == "tcg")
     log = folder / "qemu.log"
     with open(log, "wb") as err:
         guest = subprocess.Popen(command(qemu, accel, folder, boot_object), stdin=subprocess.DEVNULL,
                                  stdout=err, stderr=err)
         try:
             guest.wait(timeout=seconds)
-            return panel(folder / "ram.img"), "", [], False
+            return panel(folder / "ram.img", height), "", [], False
         except subprocess.TimeoutExpired:
             at = []
             for _ in range(samples):
                 at += CORE.findall(monitor(folder / "mon.sock", "info registers"))
                 time.sleep(0.2)
             registers = monitor(folder / "mon.sock", "info registers -a")
-            return panel(folder / "ram.img"), registers, [(int(pc, 16), int(el)) for pc, el in at], True
+            return panel(folder / "ram.img", height), registers, [(int(pc, 16), int(el)) for pc, el in at], True
         finally:
             guest.kill()
             guest.wait()

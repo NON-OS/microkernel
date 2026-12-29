@@ -51,7 +51,7 @@ class Machine(unittest.TestCase):
     def test_nothing_the_guest_is_given_overlaps(self):
         end = machine.RAM + machine.RAM_SIZE
         spans = [(machine.LOAD, 200 << 20), (machine.ADT, len(machine.adt())), (machine.ARGS, 736),
-                 (machine.PANEL, machine.STRIDE * machine.HEIGHT), (machine.AIC, machine.AIC_LEN),
+                 (machine.PANEL, machine.STRIDE * machine.LOG_HEIGHT), (machine.AIC, machine.AIC_LEN),
                  (machine.PMGR, 1 << 20), (machine.UART, 0x4000), *[(d, machine.DART_LEN) for d in machine.DARTS],
                  *[(i, 0x9010) for i in machine.IMPL]]
         spans.sort()
@@ -65,6 +65,13 @@ class Machine(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<QQQQQQ", args, 40), (machine.PANEL, 0, 10240, 2560, 1664, 30))
         self.assertEqual(struct.unpack_from("<Q", args, 96)[0] - machine.VIRT_BASE + machine.RAM, machine.ADT)
         self.assertEqual(struct.unpack_from("<I", args, 104)[0], 0x1234)
+
+    def test_a_run_judged_by_its_log_has_a_panel_twice_as_tall(self):
+        self.assertEqual((machine.height(True), machine.height(False)), (1664, 3328))
+        with tempfile.TemporaryDirectory() as d:
+            guest.lay_out(Path(d), machine.height(False))
+            args = (Path(d) / "args.bin").read_bytes()
+        self.assertEqual(struct.unpack_from("<QQQ", args, 56), (10240, 2560, 3328))
 
     def test_emulated_timers_are_fiqs_and_a_mac_keeps_its_own(self):
         code = tick.code()
@@ -86,14 +93,14 @@ class Machine(unittest.TestCase):
 
 
 class Run(unittest.TestCase):
-    def go(self, how, seconds):
+    def go(self, how, seconds, height=machine.HEIGHT):
         with tempfile.TemporaryDirectory(prefix="nab-") as d:
             folder = Path(d)
             fake = folder / "qemu"
             known = f"#!{sys.executable}\nPANEL, ENDS = {machine.PANEL - machine.VIRT_RAM}, {how == 'ends'}\n"
             fake.write_text(known + FAKE)
             fake.chmod(0o755)
-            out = guest.run(str(fake), "tcg", folder, folder / "bench.bin", seconds, samples=2)
+            out = guest.run(str(fake), "tcg", folder, folder / "bench.bin", seconds, height, samples=2)
             self.assertFalse((folder / "ram.img").exists(), "the RAM of the guest is left behind")
             return out
 
@@ -102,6 +109,10 @@ class Run(unittest.TestCase):
         self.assertEqual((raw[:4], len(raw)), (b"lit!", machine.STRIDE * machine.HEIGHT))
         self.assertIn("info registers -a", registers)
         self.assertEqual((samples, alive), ([(0xFFFF800109480040, 1)] * 2, True))
+
+    def test_the_whole_of_a_taller_panel_is_read(self):
+        raw = self.go("ends", 30, machine.LOG_HEIGHT)[0]
+        self.assertEqual(len(raw), machine.STRIDE * machine.LOG_HEIGHT)
 
     def test_a_guest_that_ends_early_is_told_apart_and_its_panel_kept(self):
         raw, _, samples, alive = self.go("ends", 30)

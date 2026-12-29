@@ -32,7 +32,9 @@ nix develop --command make nonos-mk-apple-bench BENCH_SECONDS=45
 It ends with 0 only when the panel says `[INIT] Capsules spawned`, no line
 tells of a refusal, a stop or a trap, and the core is still in the kernel: one
 found at EL2 took a trap no one handles, which the panel cannot show
-([`judge.py:50`](../../tools/nonos_apple_bench/judge.py#L50 "judge")). `panel.txt` holds each line of text on the panel; a
+([`judge.py:50`](../../tools/nonos_apple_bench/judge.py#L50 "judge")). A run held to
+its log has a panel twice as tall as that of the M5, which keeps the lines of init on it
+([`machine.py:59`](../../tools/nonos_apple_bench/machine.py#L59 "LOG_HEIGHT")). `panel.txt` holds each line of text on the panel; a
 character no glyph of the boot log font matches is written as U+FFFD, never
 guessed ([`panel.py:26`](../../tools/nonos_apple_bench/panel.py#L26 "UNREADABLE")). `panel.png`, `registers.txt`, `build.log` and `qemu.log` lie
 beside it.
@@ -71,7 +73,7 @@ that trusts the keys of the run. The stage has a target folder of its own.
 |---|---|
 | RAM from address 2^40 | RAM at 4 GiB, since a guest address has 40 bits |
 | ten cores | one; the second stays in the tree as a core that never checks in |
-| the AIC3, with interrupts | memory holding its two info words; on emulated cores the timers come as FIQs through the GIC of `virt` ([`tick.py`](../../tools/nonos_apple_bench/tick.py)); on the cores of a Mac none is set up, and the desktop was not run there ([`machine.py:108`](../../tools/nonos_apple_bench/machine.py#L108 "seeds")) |
+| the AIC3, with interrupts | memory holding its two info words; on emulated cores the timers come as FIQs through the GIC of `virt` ([`tick.py`](../../tools/nonos_apple_bench/tick.py)); on the cores of a Mac none is set up, and the desktop was not run there ([`machine.py:115`](../../tools/nonos_apple_bench/machine.py#L115 "seeds")) |
 | the DARTs, their size and state as firmware left them | two of memory, their size chosen for the bench |
 | fast IPIs, SPRR, the CTRR locks, every other Apple register | reads of zero and dropped writes |
 | the watchdog, the power manager, the coprocessors, every device | none |
