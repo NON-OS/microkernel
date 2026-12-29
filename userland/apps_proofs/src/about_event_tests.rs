@@ -27,7 +27,7 @@ use crate::about::event::on_event;
 use crate::about::section::{Section, SECTIONS};
 use crate::about::state::State;
 use crate::about::ui::hit::{at, Target};
-use crate::about::ui::metrics::frame;
+use crate::about::ui::metrics::{frame, WIN_H, WIN_W};
 use crate::about::ui::proofs::sizes::{pane, Sizes};
 use crate::about::ui::proofs::{extent, lines};
 use crate::about::ui::status_bar::{keys, Key};
@@ -136,6 +136,16 @@ fn every_action_at_the_foot_answers_a_press_as_its_key_does() {
             Key::Change => assert_eq!(s.proofs.view, View::Board, "on the board X changes nothing"),
         }
     }
+}
+
+#[test]
+fn while_this_boot_is_read_the_foot_offers_esc_alone() {
+    let mut s = State::new();
+    (s.fb_w, s.fb_h) = (WIN_W, WIN_H);
+    assert!(s.proofs.board.is_none(), "nothing read yet");
+    let shown: Vec<Key> = keys(&s).into_iter().map(|(k, _)| k).collect();
+    assert_eq!(shown, [Key::Back]);
+    assert!(keys(&window()).len() > 1, "once read, the board's keys come back");
 }
 
 #[test]

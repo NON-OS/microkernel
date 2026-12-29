@@ -36,6 +36,10 @@ use crate::about::data::proofs::judge::step::Item;
 use crate::about::data::proofs::judge::verdict::Tone;
 use crate::about::view::{Proofs, View};
 
+/// What the board is read from, said while it is.
+const READING: &str = "The loader, the kernel signature, the rollback check, the STARK proof, \
+the kernel and every program, as this boot measured them, each checked in turn.";
+
 struct Head {
     title: String,
     ink: Opaque,
@@ -47,7 +51,8 @@ fn head(p: &Proofs, pane: &Rect, s: &Sizes) -> Head {
     let r = roles();
     let Some(b) = &p.board else {
         let title = String::from("Reading this boot");
-        return Head { title, ink: r.text, first: String::new(), second: String::new() };
+        let first = String::from(READING);
+        return Head { title, ink: r.text, first, second: String::new() };
     };
     if p.view == View::Programs {
         let step = b.step(Item::Programs);
