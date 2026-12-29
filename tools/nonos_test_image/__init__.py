@@ -20,6 +20,13 @@ chunk list at /toolchains/linux, as a full image carries the languages
 (nonos_dev_image/medium.py), from the folder tools/nonos-mirror-folder
 makes, each held to its pin before the build.
 
+A row that asks engine.tide for a Qwen tier names it on a `# Models:`
+line, and its machine is the guest of a class of engine.tide that holds the
+tier in memory (`--mem class-4g`, abi/engine.toml). The tiers are fetched
+to their pins before the build and packed on a models drive signed with
+the throwaway anchor of the copy (models.py); the stamp names it, and
+tools/nonos-drive-rows gives it to the boots of those rows alone.
+
 Before any build, tools/nonos-test-image judges the store's loaded bound
 from the sizes the build machine measured (sizes.py, store-sizes.txt) and
 says how much room is left. The packs of java-test and r-test are not in
@@ -30,6 +37,8 @@ import json
 from pathlib import Path
 
 from nonos_qemu.install_target import carries_tools
+
+from . import models
 
 PROFILE = "standard"
 ATTR = f"{PROFILE}-dev"
@@ -162,6 +171,7 @@ def stamp(root, rows, commit, which="all"):
     return {"image": IMAGE, "sha256": sha256(root / IMAGE), "commit": commit, "set": which,
             "args": build_args(rows), "features": features(rows),
             "drive": DRIVE if drive_needed(rows) else None,
+            "models": models.tiers(rows), "models_drive": models.DRIVE if models.tiers(rows) else None,
             "least_memory_mib": least_memory_mib(root), "kernel_mib": kernel_mib(root)}
 
 
@@ -189,6 +199,12 @@ def check(root, record):
 
 
 # The step memory is given in, as QEMU's firmware lays it out in whole steps.
+# The guest memory of each class of engine.tide (abi/engine.toml), as a
+# row names it: --mem class-4g is the guest that holds coder-1.5b. It is
+# refused when the least memory of the image is above it.
+from nonos_tide_ladder.table import MEMORY as _TIDE_MEMORY  # noqa: E402
+
+CLASS_MEM = {f"class-{name}": mem for name, mem in _TIDE_MEMORY.items()}
 MEM_STEP = 64
 # The least memory the firmware boots the loader in, below which no row can
 # reach the loader's own refusal.
@@ -207,7 +223,13 @@ def machine_args(machine, least=None, kernel=None):
     its copies and then finds too little left for the system."""
     args = list(machine)
     for i in range(len(args) - 1):
-        if args[i] == "--mem" and args[i + 1] == "least":
+        if args[i] == "--mem" and args[i + 1] in CLASS_MEM:
+            need = int(CLASS_MEM[args[i + 1]].rstrip("M"))
+            if isinstance(least, int) and least > need:
+                raise StampError(f"the system of {IMAGE} needs {least} MiB, more than the {args[i + 1]} "
+                                 f"guest of engine.tide ({need} MiB)")
+            args[i + 1] = CLASS_MEM[args[i + 1]]
+        elif args[i] == "--mem" and args[i + 1] == "least":
             if not isinstance(least, int) or least <= 0:
                 raise StampError(f"{STAMP} holds no least memory for --mem least; run make test-image")
             args[i + 1] = f"{-(-least // MEM_STEP) * MEM_STEP}M"
@@ -243,6 +265,20 @@ KEPT_MACHINE = {
     "first": ("--installed", "--lane", "target=virtio-blk", "--tpm"),
     "second": ("--installed", "--lane", "target=virtio-blk", "--tpm"),
 }
+
+
+def models_drive(root, record):
+    """The models drive the stamp names, or None when no row names a tier;
+    StampError when it is named and not there as a drive of models."""
+    drive = record.get("models_drive")
+    if drive is None:
+        return None
+    from nonos_qemu import pkg_drive
+    path = Path(root) / drive
+    if drive != models.DRIVE or not path.is_file() or pkg_drive.role_of(path) != pkg_drive.ROLES["models"]:
+        raise StampError(f"no models drive at {models.DRIVE}, for {', '.join(record.get('models') or [])}; "
+                         "run make test-image")
+    return path
 
 
 def read(root):

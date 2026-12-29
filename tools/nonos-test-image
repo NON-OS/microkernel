@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
-from nonos_test_image import early, sizes  # noqa: E402
+from nonos_test_image import early, models, sizes  # noqa: E402
 from nonos_test_image.rows import RegistryError, load, unlisted  # noqa: E402
 from nonos_dev_image import medium, medium_debs  # noqa: E402
 
@@ -101,6 +101,16 @@ def main(argv=None):
         if unhad:
             return 1
         print(f"nonos-test-image: on the stick at /toolchains/linux: {', '.join(wanted)}", flush=True)
+    # The files of each Qwen tier a row names, fetched and held to their pins
+    # before the build, so the models drive is packed from files the
+    # catalogue pins.
+    tiers = models.tiers(rows)
+    for tier, fetch in models.wanting(ROOT, tiers):
+        print(f"nonos-test-image: the files of {tier}, which a row names: {fetch}", flush=True)
+        if subprocess.run(fetch.split(), cwd=ROOT).returncode or models.wanting(ROOT, [tier]):
+            print(f"nonos-test-image: the files of {tier} are not there at their pins; no image built",
+                  file=sys.stderr)
+            return 1
     refused = early.laid(ROOT, cmd[2:], table)
     for line in refused:
         print(f"nonos-test-image: {line}", file=sys.stderr)
@@ -109,6 +119,14 @@ def main(argv=None):
     if subprocess.run(cmd, cwd=ROOT).returncode:
         print("nonos-test-image: tools/nonos-dev-image failed; no stamp written", file=sys.stderr)
         return 1
+    if tiers:
+        (ROOT / models.EMPTY).mkdir(parents=True, exist_ok=True)
+        for step in models.commands(ROOT, tiers):
+            if subprocess.run(step, cwd=ROOT / "target/dev/tree").returncode:
+                print(f"nonos-test-image: the models drive of {', '.join(tiers)} was not packed; no stamp written",
+                      file=sys.stderr)
+                return 1
+        print(f"nonos-test-image: {models.DRIVE}, the models drive of {', '.join(tiers)}", flush=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     record = ti.stamp(ROOT, rows, commit, a.set)
     path = ROOT / ti.STAMP

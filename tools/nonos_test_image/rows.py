@@ -80,6 +80,11 @@ FEATURE = re.compile(r"\bnonos-capsule-[a-z0-9-]+")
 # header: `# Medium: telegram-desktop`, each a listing of
 # nonos-data/market/images that the image lays at /toolchains/linux.
 MEDIUM_LINE = re.compile(r"^#\s*Medium:(.*)$", re.M)
+# The Qwen tiers a row asks engine.tide to open, named in the header of its
+# steps file: `# Models: coder-1.5b`, each a tier the pins of nonos_qwen_tier name. The
+# test image job packs their files on a models drive, and the boots of such
+# rows are given it (nonos_test_image.models_drive).
+MODELS_LINE = re.compile(r"^#\s*Models:(.*)$", re.M)
 PACKAGE = re.compile(r"[a-z0-9][a-z0-9._+-]{0,63}\Z")
 ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
 GLOBS = ("userland/**/*.steps",)
@@ -161,6 +166,7 @@ class Row:
     alone: bool = False
     kept: str = ""
     images: tuple = ()
+    models: tuple = ()
 
 
 @dataclass
@@ -185,6 +191,21 @@ def header(text):
 def medium_images(head):
     """The packages the Medium lines of a header name, sorted, each once."""
     return tuple(sorted({w for m in MEDIUM_LINE.findall(head) for w in m.split()}))
+
+
+def class_members(name):
+    """The tiers class `name` of engine.tide holds in memory, or None when
+    abi/engine.toml has no such class."""
+    from nonos_tide_ladder.table import classes
+    for cls, _free, _agents, members in classes():
+        if cls == name:
+            return tuple(t for t, _role, mode in members if mode == "held")
+    return None
+
+
+def model_tiers(head):
+    """The tiers the Models lines of a header name, sorted, each once."""
+    return tuple(sorted({w for m in MODELS_LINE.findall(head) for w in m.split()}))
 
 
 def scoped(step):
@@ -273,9 +294,28 @@ def load(root, text):
         bad = [p for p in images if not PACKAGE.match(p)]
         if bad:
             raise RegistryError(f"row {rid}: {steps} names {bad[0]!r} on its Medium line, which is no package name")
+        models = model_tiers(head)
+        if models:
+            from nonos_qwen_tier.pins import pins
+            known = pins()
+            unknown = [t for t in models if t not in known]
+            if unknown:
+                raise RegistryError(f"row {rid}: {steps} names {unknown[0]!r} on its Models line, which is no "
+                                    "Qwen tier (python3 tools/nonos-qwen-tier.py list)")
+            if kept:
+                raise RegistryError(f"row {rid}: a row of the kept disk boots the disk alone, with no models drive")
+            mem = [machine[i + 1] for i in range(len(machine) - 1) if machine[i] == "--mem"]
+            held = class_members(mem[-1][len("class-"):]) if mem and mem[-1].startswith("class-") else None
+            if held is None:
+                raise RegistryError(f"row {rid}: names a model and no --mem class-<name>: the guest is the "
+                                    "memory of a class of engine.tide (abi/engine.toml)")
+            not_held = [t for t in models if t not in held]
+            if not_held:
+                raise RegistryError(f"row {rid}: {not_held[0]} is not held in memory in the {mem[-1]} guest "
+                                    f"(abi/engine.toml holds {', '.join(held) or 'none'} there)")
         rows.append(Row(rid, steps, tuple(machine), prelude, body,
                         tuple(sorted(set(FEATURE.findall(head)))), "--rust-drive" in head, tuple(judge), alone, kept,
-                        images))
+                        images, models))
     for n, entry in enumerate(reg.get("skip", []), 1):
         if not isinstance(entry, dict) or not isinstance(entry.get("steps"), str) \
                 or not isinstance(entry.get("why"), str) or not entry["why"].strip():

@@ -217,6 +217,21 @@ pass = ["boot:[AUDIO] output driver.usb_audio0",
         "line:[SHELL] volume key: No sound output: No sound device; said on screen", "none:panicked at"]
 machine = ["--lane", "hda=none", "--fresh"]
 
+# The agent on coder-1.5b, in the 4096 MiB guest of the 4g class (the
+# heap rule of engine.tide holds coder-1.5b there, 1700 MiB free): the
+# models drive the test image packs from the Models line of its steps file
+# is given to its boot alone. It passes only when the box saw the sealed
+# test go red before any code, then the same test green, then the file
+# ship, in that order (the profile_verdicts.agent_live of the boot walk).
+[[row]]
+id = "agent-live"
+steps = "userland/tool_agent/test/agent-live.steps"
+machine = ["--mem", "class-4g"]
+pass = ["line:engine: coder-1.5b: held in memory", "line:run: type yes to have the coder write",
+        'regex:(?s)tester(?: \d+)?: (test_\w+\.py): 0 passed, [1-9]\d* failed, \d+ ms, before any code.*?tester(?: \d+)?: \1: [1-9]\d* passed, 0 failed, \d+ ms(?!, before).*?run: \w+\.py: shipped, sha256 [0-9a-f]{64}',
+        "none:run: not started:", "none:[PANIC]"]
+alone = true
+
 [[skip]]
 steps = "userland/nonos_zig/test/target-triple.steps"
 why = "it runs zig-test, a tool the kernel carries and starts by MkToolRun (src/userspace/tool_capsules/run.rs), so it never reaches the check of a manifest's triple at a load from the store it is named for; that needs a capsule in the store whose signed manifest names another target, which takes a publisher's signing key"
