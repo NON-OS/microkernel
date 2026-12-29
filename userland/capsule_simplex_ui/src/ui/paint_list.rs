@@ -19,8 +19,8 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::width;
-use super::fit::ellipsize;
-use super::metrics::{HEADER_H, PAD, ROW_H, SMALL_PX, TITLE_PX};
+use super::fit::pack;
+use super::metrics::{HEADER_H, PAD, ROW_H, SMALL_LINE, SMALL_PX, TITLE_PX};
 use super::paint_field::{field, Field};
 use super::paint_row::{row, Row};
 use super::view::View;
@@ -53,25 +53,26 @@ pub fn list(fb: &mut PaintBuffer, v: &View, w: u32, h: u32) {
     header(fb, v, w);
     let top = m.px(HEADER_H);
     fb.fill_rect(0, top - 1, w, 1, c.rule);
+    let keys = pack(&KEYS, "  ", SMALL_PX, w.saturating_sub(2 * m.px(PAD)));
+    let line_h = m.px(SMALL_LINE);
+    let below = (keys.len() as u32).saturating_sub(1) * line_h;
+    let keys_y = h.saturating_sub(m.px(PAD) + m.px(14) + below);
+    let band = keys_y.saturating_sub(m.px(8));
     let row_h = m.px(ROW_H);
     let shown = model.visible();
     let here = model.selected.and_then(|s| model.find(s));
     let pos = here.and_then(|i| shown.iter().position(|&s| s == i));
-    let fit = (h.saturating_sub(top) / row_h.max(1)) as usize;
+    let fit = (band.saturating_sub(top) / row_h.max(1)) as usize;
     for (n, &i) in shown.iter().enumerate().skip(first_row(pos, fit)).take(fit) {
         let y = top + (n - first_row(pos, fit)) as u32 * row_h;
         let r = Row { x: 0, y, w, h: row_h, selected: Some(i) == here };
         row(fb, &r, &model.chats[i], m, c);
     }
-    let keys_y = h.saturating_sub(m.px(PAD) + m.px(14));
-    fb.fill_rect(0, keys_y.saturating_sub(m.px(8)), w, h - keys_y + m.px(8), c.pane);
-    fb.text_ttf(
-        m.px(PAD) as i32,
-        keys_y as i32,
-        &ellipsize(KEYS, SMALL_PX, w - 2 * m.px(PAD)),
-        c.muted,
-        SMALL_PX,
-    );
+    fb.fill_rect(0, band, w, h - band, c.pane);
+    for (n, line) in keys.iter().enumerate() {
+        let y = keys_y + n as u32 * line_h;
+        fb.text_ttf(m.px(PAD) as i32, y as i32, line, c.muted, SMALL_PX);
+    }
     if shown.is_empty() {
         let says = if model.chats.is_empty() { "no chats yet" } else { "no chat matches" };
         fb.text_ttf(m.px(PAD) as i32, (top + m.px(PAD)) as i32, says, c.muted, SMALL_PX + 1.0);

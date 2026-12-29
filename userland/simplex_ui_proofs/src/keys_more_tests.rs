@@ -44,7 +44,7 @@ fn ctrl_a_accepts_the_oldest_request_and_says_when_there_is_none() {
 #[test]
 fn the_help_line_names_every_key_of_an_action() {
     for key in ["Ctrl+N", "Ctrl+D", "Ctrl+L", "Ctrl+A"] {
-        assert!(KEYS.contains(key), "{key}");
+        assert!(KEYS.iter().any(|k| k.starts_with(key)), "{key}");
     }
 }
 

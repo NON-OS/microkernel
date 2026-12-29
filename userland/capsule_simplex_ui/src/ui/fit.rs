@@ -42,6 +42,22 @@ pub fn ellipsize(text: &str, px: f32, max: u32) -> String {
     out
 }
 
+/// `items` laid on lines no wider than `max`, `gap` between two on a line:
+/// an item is never split across lines, and one wider than a line is cut.
+pub fn pack(items: &[&str], gap: &str, px: f32, max: u32) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for item in items {
+        match lines.last_mut() {
+            Some(line) if width(&[line.as_str(), gap, item].concat(), px) <= max => {
+                line.push_str(gap);
+                line.push_str(item);
+            }
+            _ => lines.push(ellipsize(item, px, max)),
+        }
+    }
+    lines
+}
+
 /// `text` wrapped at spaces into lines no wider than `max`; a word wider than
 /// a line is broken where it reaches the edge.
 pub fn wrap(text: &str, px: f32, max: u32) -> Vec<String> {

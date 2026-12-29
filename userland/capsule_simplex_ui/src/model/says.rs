@@ -55,7 +55,8 @@ pub fn link_words(conn: Conn) -> &'static str {
     }
 }
 
-pub const KEYS: &str = "Ctrl+N invite  Ctrl+D address  Ctrl+L connect  Ctrl+A accept";
+/// The keys of the actions, each with its word, for the foot of the list.
+pub const KEYS: [&str; 4] = ["Ctrl+N invite", "Ctrl+D address", "Ctrl+L connect", "Ctrl+A accept"];
 
 /// Where the profile about to be made is kept. Homes kept across reboots are
 /// not in yet (docs/using/simplex.md), so every session today is live.
