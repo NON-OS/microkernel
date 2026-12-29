@@ -295,7 +295,8 @@ pub fn no_room() -> Model {
     let mut m = chat_200();
     say(
         &mut m,
-        r#"{"type":"chatCmdError","chatError":{"type":"errorStore","storeError":{"type":"databaseFull"}}}"#,
+        // As the pinned core answers with its home on a full volume.
+        r#"{"type":"chatCmdError","chatError":{"type":"errorStore","storeError":{"type":"dBException","message":"SQLite3 returned ErrorError while attempting to perform step: cannot commit - no transaction is active"}}}"#,
     );
     m
 }

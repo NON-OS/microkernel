@@ -1,0 +1,42 @@
+[
+  {
+    "name": "full-never",
+    "file": "userland/capsule_simplex_ui/src/proto/error.rs",
+    "old": "    message.is_some_and(|m| FULL_SAID.iter().any(|said| m.contains(said)))",
+    "new": "    message.is_some_and(|_| false)",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "full-rollback-unknown",
+    "file": "userland/capsule_simplex_ui/src/proto/error.rs",
+    "old": "    [\"database or disk is full\", \"cannot commit - no transaction is active\"];",
+    "new": "    [\"database or disk is full\", \"database or disk is full\"];",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "message-shown",
+    "file": "userland/capsule_simplex_ui/src/proto/error.rs",
+    "old": "        true => format!(\"{words} {FULL}\"),\n        false => words,",
+    "new": "        true => format!(\"{words} {FULL}\"),\n        false => format!(\"{words} {}\", e.at(&[\"storeError\", \"message\"]).str().unwrap_or(\"\")),",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "full-any-message",
+    "file": "userland/capsule_simplex_ui/src/proto/error.rs",
+    "old": "    message.is_some_and(|m| FULL_SAID.iter().any(|said| m.contains(said)))",
+    "new": "    message.is_some()",
+    "crate": "userland/simplex_ui_proofs",
+    "test": "setup_tests"
+  },
+  {
+    "name": "enospc-as-eio",
+    "file": "userland/capsule_linux/src/linux/file/held/store_err.rs",
+    "old": "        \"no space left\" => errno::ENOSPC,",
+    "new": "        \"no space left\" => errno::EIO,",
+    "crate": "userland/capsule_linux_proofs",
+    "test": "room_errno"
+  }
+]
