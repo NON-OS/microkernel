@@ -56,9 +56,15 @@ fn net_core(taken: HashSet<u16>) -> Arc<Mutex<Vec<u16>>> {
 }
 
 pub(crate) fn bind_as(pid: u32, handle_no: u32, port: u16) -> u16 {
+    bind_to(pid, handle_no, [0, 0, 0, 0], port)
+}
+
+/// A BIND of `pid` socket `handle_no` to `ip`:`port`, its status.
+pub(crate) fn bind_to(pid: u32, handle_no: u32, ip: [u8; 4], port: u16) -> u16 {
     let _ = take_replies();
     let mut body = [0u8; 10];
     body[0..4].copy_from_slice(&handle_no.to_le_bytes());
+    body[4..8].copy_from_slice(&ip);
     body[8..10].copy_from_slice(&port.to_le_bytes());
     let mut tx = [0u8; 64];
     handle(pid, &Request { op: OP_BIND, request_id: 3 }, &body, &mut tx);

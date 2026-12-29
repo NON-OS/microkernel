@@ -54,6 +54,7 @@ struct nonos_ofd {
 	int sock_state;          /* bound, listening, connected bits: read and set atomically */
 	volatile int state_lock[1];  /* held by each change of state; guards local_port, the peer */
 	uint16_t local_port;
+	unsigned char local_ip[4];   /* the address bound: 0.0.0.0 for any */
 	unsigned char peer_ip[4];
 	uint16_t peer_port;
 	int shut_rd, shut_wr;

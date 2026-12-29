@@ -357,25 +357,32 @@ static struct nonos_ofd *sock_get(int fd, long *err)
 	return o;
 }
 
-static long sk_bind_port(struct nonos_ofd *o, uint16_t port)
+/* BIND to ip:port. The address goes to the service, which binds a datagram
+ * socket on 127.0.0.0/8 for loopback alone (capsule_net_sockets
+ * loopback/dgram_rule.rs). */
+static long sk_bind_port(struct nonos_ofd *o, const unsigned char ip[4], uint16_t port)
 {
 	unsigned char b[10] = {0};
 	memcpy(b, &o->handle, 4);
+	memcpy(b + 4, ip, 4);
 	memcpy(b + 8, &port, 2);
 	long r = sk_call(OP_BIND, b, sizeof b, 0, 0);
 	if (r < 0) return sk_result(OP_BIND, r);
 	o->local_port = port;
+	memcpy(o->local_ip, ip, 4);
 	st_set(o, ST_BOUND);
 	return 0;
 }
 
-static long sk_bind_ephemeral(struct nonos_ofd *o)
+static const unsigned char any_ip[4];
+
+static long sk_bind_ephemeral(struct nonos_ofd *o, const unsigned char ip[4])
 {
 	for (int tries = 0; tries < 16; tries++) {
 		uint16_t r16;
 		__nonos_trap(CRYPTO_RANDOM, (long)&r16, 2, 0, 0, 0, 0);
 		uint16_t port = 49152 + r16 % 16384;
-		long r = sk_bind_port(o, port);
+		long r = sk_bind_port(o, ip, port);
 		if (r != -EADDRINUSE) return r;
 	}
 	return -EADDRINUSE;
@@ -411,7 +418,7 @@ static long do_bind(int fd, const struct sockaddr *sa, socklen_t len)
 	LOCK(o->state_lock);
 	if ((err = get_in(sa, len, ip, &port))) goto out;
 	if (st(o) & ST_BOUND) { err = -EINVAL; goto out; }
-	err = port ? sk_bind_port(o, port) : sk_bind_ephemeral(o);
+	err = port ? sk_bind_port(o, ip, port) : sk_bind_ephemeral(o, ip);
 out:
 	UNLOCK(o->state_lock);
 	__nonos_ofd_put(o);
@@ -426,7 +433,7 @@ static long do_listen(int fd, int backlog)
 	if (!o) return err;
 	LOCK(o->state_lock);
 	if (o->sock_type != SOCK_STREAM) { err = -EOPNOTSUPP; goto out; }
-	if (!(st(o) & ST_BOUND) && (err = sk_bind_ephemeral(o))) goto out;
+	if (!(st(o) & ST_BOUND) && (err = sk_bind_ephemeral(o, any_ip))) goto out;
 	err = sk_result(OP_LISTEN, sk_call(OP_LISTEN, &o->handle, 4, 0, 0));
 	if (!err) st_set(o, ST_LISTENING);
 out:
@@ -500,7 +507,7 @@ static long do_connect(int fd, const struct sockaddr *sa, socklen_t len)
 	if ((err = get_in(sa, len, ip, &port))) goto out;
 	if (o->sock_type == SOCK_STREAM && (st(o) & ST_CONNECTED)) { err = -EISCONN; goto out; }
 	if (o->sock_type == SOCK_DGRAM && !(st(o) & ST_BOUND)
-	    && (err = sk_bind_ephemeral(o))) goto out;
+	    && (err = sk_bind_ephemeral(o, any_ip))) goto out;
 	memcpy(b, &o->handle, 4);
 	memcpy(b + 4, ip, 4);
 	memcpy(b + 8, &port, 2);
@@ -563,7 +570,7 @@ static long dgram_send_to(struct nonos_ofd *o, const void *buf, size_t len,
 	if (shut(&o->shut_wr)) return -EPIPE;
 	if (len > SK_MAX_SEND) return -EMSGSIZE;
 	LOCK(o->state_lock);
-	if (!(st(o) & ST_BOUND) && (err = sk_bind_ephemeral(o))) goto out;
+	if (!(st(o) & ST_BOUND) && (err = sk_bind_ephemeral(o, any_ip))) goto out;
 	int connected = st(o) & ST_CONNECTED;
 	int same = connected && !memcmp(o->peer_ip, ip, 4) && o->peer_port == port;
 	memcpy(b, &o->handle, 4);
@@ -768,7 +775,6 @@ static long do_recvfrom(int fd, void *buf, size_t len, int flags,
 static long do_names(int fd, struct sockaddr *sa, socklen_t *len, int peer)
 {
 	long err;
-	unsigned char any[4] = {0};
 	struct nonos_ofd *o = sock_get(fd, &err);
 	if (!o) return err;
 	LOCK(o->state_lock);
@@ -776,7 +782,7 @@ static long do_names(int fd, struct sockaddr *sa, socklen_t *len, int peer)
 		if (!(st(o) & ST_CONNECTED)) err = -ENOTCONN;
 		else put_in(sa, len, o->peer_ip, o->peer_port);
 	} else {
-		put_in(sa, len, any, o->local_port);
+		put_in(sa, len, o->local_ip, o->local_port);
 	}
 	UNLOCK(o->state_lock);
 	__nonos_ofd_put(o);

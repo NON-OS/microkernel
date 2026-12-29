@@ -96,6 +96,10 @@ pub(super) fn recv_socket(sock: Socket, out: &mut [u8]) -> Result<usize, u16> {
             if let Some(n) = crate::loopback::dgram::take(sock.key, out) {
                 return Ok(n);
             }
+            // Bound here alone: what loopback holds is all there is.
+            if sock.here_only {
+                return Err(E_NO_TRANSPORT);
+            }
             udp::recv(state::udp(), local.port, out).map_err(|_| E_NO_TRANSPORT)
         }
         Kind::Mixnet if sock.transport_handle != 0 => recv_mixnet(sock, out),

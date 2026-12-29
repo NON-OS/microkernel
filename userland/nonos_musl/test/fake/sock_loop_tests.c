@@ -6,7 +6,10 @@
  * chosen network refuses (status 15, capsule_net_sockets bind.rs) is
  * EACCES, and a bind to port 0 stops there instead of trying another port.
  * A blocking accept or stream read with nothing waiting sleeps out the wait,
- * and so does a poll with no inbox to sleep in.
+ * and so does a poll with no inbox to sleep in. A bind carries its address
+ * to the service, which binds a datagram socket on 127.0.0.0/8 for loopback
+ * alone, and getsockname gives that address back. sendmsg with control data,
+ * IP_PKTINFO among it, is refused, so no datagram names its own source.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -154,5 +157,48 @@ int poll_no_inbox_sleeps(void)
 	CHECK(fake_sleeps >= 4, "the 40 ms wait slept only %d times", fake_sleeps);
 	CHECK(fake_slept_ms <= (unsigned long)fake_sleeps * 5, "a sleep past the 5 ms slice: %lu ms in %d",
 	      fake_slept_ms, fake_sleeps);
+	return 0;
+}
+
+int bind_names_its_address(void)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(5000) }, got;
+	socklen_t len = sizeof got;
+	a.sin_addr.s_addr = htonl(0x7f000001);
+	long s = sk(SYS_socket, AF_INET, SOCK_DGRAM, 0, 0, 0, 0);
+	CHECK(s >= 0, "socket: %ld", s);
+	memset(fake_last_bind_ip, 0xee, 4);
+	long r = sk(SYS_bind, s, (long)&a, sizeof a, 0, 0, 0);
+	CHECK(r == 0, "bind: %ld", r);
+	CHECK(!memcmp(fake_last_bind_ip, "\x7f\0\0\x01", 4), "the bind carried %d.%d.%d.%d, not 127.0.0.1",
+	      fake_last_bind_ip[0], fake_last_bind_ip[1], fake_last_bind_ip[2], fake_last_bind_ip[3]);
+	r = sk(SYS_getsockname, s, (long)&got, (long)&len, 0, 0, 0);
+	CHECK(r == 0 && got.sin_addr.s_addr == htonl(0x7f000001) && got.sin_port == htons(5000),
+	      "getsockname: %ld, %08x:%u", r, (unsigned)ntohl(got.sin_addr.s_addr), ntohs(got.sin_port));
+	/* An implicit bind, before a send, is to any address. */
+	long c = sk(SYS_socket, AF_INET, SOCK_DGRAM, 0, 0, 0, 0);
+	CHECK(c >= 0, "socket: %ld", c);
+	memset(fake_last_bind_ip, 0xee, 4);
+	a.sin_addr.s_addr = htonl(0x0a000001);
+	r = sk(SYS_sendto, c, (long)"x", 1, 0, (long)&a, sizeof a);
+	CHECK(r == 1, "sendto: %ld", r);
+	CHECK(!memcmp(fake_last_bind_ip, "\0\0\0\0", 4), "the implicit bind was not to any address");
+	return 0;
+}
+
+int sendmsg_control_refused(void)
+{
+	struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(5000) };
+	a.sin_addr.s_addr = htonl(0x7f000001);
+	char ctl[64] = {0};
+	struct iovec v = { .iov_base = "x", .iov_len = 1 };
+	struct msghdr m = { .msg_name = &a, .msg_namelen = sizeof a, .msg_iov = &v, .msg_iovlen = 1,
+	                    .msg_control = ctl, .msg_controllen = sizeof ctl };
+	long s = sk(SYS_socket, AF_INET, SOCK_DGRAM, 0, 0, 0, 0);
+	CHECK(s >= 0, "socket: %ld", s);
+	long sends = fake_sends;
+	long r = sk(SYS_sendmsg, s, (long)&m, 0, 0, 0, 0);
+	CHECK(r == -EOPNOTSUPP, "sendmsg with control data returned %ld", r);
+	CHECK(fake_sends == sends, "a datagram went out");
 	return 0;
 }

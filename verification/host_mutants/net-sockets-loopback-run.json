@@ -1,0 +1,178 @@
+[
+ {
+  "name": "net-sockets-loopback-run-takes-any",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram_rule.rs",
+  "old": "    sender == owner\n",
+  "new": "    true\n",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-bind-at-never-here",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram_rule.rs",
+  "old": "    if is_loopback(ip) {\n        BindAt::Here",
+  "new": "    if false {\n        BindAt::Here",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-refused-here-any",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram_rule.rs",
+  "old": "    ip == [0, 0, 0, 0]\n",
+  "new": "    true\n",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-refused-here-never",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram_rule.rs",
+  "old": "    ip == [0, 0, 0, 0]\n",
+  "new": "    false\n",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-send-here-only-out",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram_rule.rs",
+  "old": "    } else if here_only {\n        SendWay::Refused",
+  "new": "    } else if false {\n        SendWay::Refused",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-send-loopback-out",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram_rule.rs",
+  "old": "    if is_loopback(to) {\n        SendWay::Here",
+  "new": "    if false {\n        SendWay::Here",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-bound-to-any-run",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "            takes(owner, s.key.pid)\n                &&",
+  "new": "            true\n                &&",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-deliver-to-receiver-run",
+  "file": "userland/capsule_net_sockets/src/loopback/dgram.rs",
+  "old": "let Some(key) = bound_to(sender, to) else",
+  "new": "let Some(key) = bound_to(0, to) else",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-bind-here-skipped",
+  "file": "userland/capsule_net_sockets/src/server/handlers/bind.rs",
+  "old": "        (Kind::Datagram, p) if bind_at(ip) == BindAt::Here => here(p),\n",
+  "new": "",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-bind-any-refused-ephemeral",
+  "file": "userland/capsule_net_sockets/src/server/handlers/bind.rs",
+  "old": "Err(E_ROUTE_REFUSED) if here_when_refused(ip) => here(0),",
+  "new": "Err(E_ROUTE_REFUSED) if false => here(0),",
+  "test": "bind_route",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-bind-any-refused-named",
+  "file": "userland/capsule_net_sockets/src/server/handlers/bind.rs",
+  "old": "Try::Refused(E_ROUTE_REFUSED) if here_when_refused(ip) => here(p),",
+  "new": "Try::Refused(E_ROUTE_REFUSED) if false => here(p),",
+  "test": "bind_route",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-bind-here-unmarked",
+  "file": "userland/capsule_net_sockets/src/server/handlers/bind.rs",
+  "old": "        s.here_only = here_only;\n",
+  "new": "",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-here-port-held-ignored",
+  "file": "userland/capsule_net_sockets/src/server/handlers/bind.rs",
+  "old": "        p if held(p) => None,\n",
+  "new": "",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-here-port-held-for-udp",
+  "file": "userland/capsule_net_sockets/src/server/handlers/bind.rs",
+  "old": "        (Kind::Datagram, p) if here_port(key.pid, p).is_none() => Err(E_NO_TRANSPORT),\n",
+  "new": "",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-bind-ip-dropped",
+  "file": "userland/capsule_net_sockets/src/server/handlers/bind.rs",
+  "old": "Ok((u32_at(body, 0)?, ip4_at(body, 4)?, u16_at(body, 8)?))",
+  "new": "Ok((u32_at(body, 0)?, [0, 0, 0, 0], u16_at(body, 8)?))",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-send-way-ignored",
+  "file": "userland/capsule_net_sockets/src/server/handlers/send.rs",
+  "old": "match send_way(sock.here_only, r.ip) {",
+  "new": "match send_way(false, r.ip) {",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-send-refused-sent",
+  "file": "userland/capsule_net_sockets/src/server/handlers/send.rs",
+  "old": "SendWay::Refused => E_BAD_ADDR,",
+  "new": "SendWay::Refused => E_OK,",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-send-answer-hangs",
+  "file": "userland/capsule_net_sockets/src/server/handlers/send.rs",
+  "old": "                    crate::loopback::dgram::deliver(sock.key.pid, l.port, r.port, payload);\n                    E_OK",
+  "new": "                    if !crate::loopback::dgram::deliver(sock.key.pid, l.port, r.port, payload) { return E_NO_TRANSPORT; }\n                    E_OK",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-recv-here-asks-udp",
+  "file": "userland/capsule_net_sockets/src/server/handlers/recv.rs",
+  "old": "            if sock.here_only {\n                return Err(E_NO_TRANSPORT);",
+  "new": "            if false {\n                return Err(E_NO_TRANSPORT);",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-release-here-unbinds",
+  "file": "userland/capsule_net_sockets/src/server/handlers/release.rs",
+  "old": "sock.local.filter(|_| !sock.here_only)",
+  "new": "sock.local",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-watch-here-asks-core",
+  "file": "userland/capsule_net_sockets/src/watch/serve_below.rs",
+  "old": "Kind::Datagram if sock.here_only && sock.local.is_some() => {",
+  "new": "Kind::Datagram if false => {",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ },
+ {
+  "name": "net-sockets-loopback-run-unwatch-here-asks-core",
+  "file": "userland/capsule_net_sockets/src/watch/serve_below.rs",
+  "old": "        Kind::Datagram if sock.here_only => Ok(()),\n",
+  "new": "",
+  "test": "loopback_run",
+  "crate": "userland/sockets_proofs"
+ }
+]

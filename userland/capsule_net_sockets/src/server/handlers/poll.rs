@@ -79,6 +79,10 @@ fn poll_socket(sock: Socket) -> Result<u8, u16> {
         Kind::Datagram => match sock.local {
             Some(local) => {
                 let held = u8::from(crate::loopback::dgram::waiting(sock.key));
+                // Bound here alone: writable, and readable by what is held.
+                if sock.here_only {
+                    return Ok(0x02 | held);
+                }
                 udp::poll(state::udp(), local.port).map(|b| b | held).or(match held {
                     0 => Err(E_NO_TRANSPORT),
                     _ => Ok(0x03),

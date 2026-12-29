@@ -34,7 +34,7 @@ fn a_loopback_datagram_rings_the_waiter_of_its_socket() {
     });
     assert_eq!(serve::watch(APP, &watch_body(key.handle, READ, 4, WAITER)), Ok(0));
     let _ = rung();
-    assert!(deliver(9, 5354, b"x"));
+    assert!(deliver(APP, 9, 5354, b"x"));
     let rang = rung();
     assert_eq!(rang.len(), 1, "one doorbell");
     assert_eq!((rang[0].0, &rang[0].2), (WAITER, &vec![Ready { token: 4, bits: READ }]));
