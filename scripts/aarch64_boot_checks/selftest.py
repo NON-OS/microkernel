@@ -86,7 +86,9 @@ def esp_confined():
         machines = [esp_args(d, "edk2.fd", store), uboot_args(d, "u-boot.bin")]
         desktop = desktop_args(d, "edk2.fd", store, "qmp.sock")
     alone = [f for f in desktop if f.startswith("virtio")]
-    return (all(confined(flags) for flags in machines) and "ramfb" in desktop
+    # Less than the image needs, and the loader starts nothing.
+    room = all(flags[flags.index("-m") + 1] == "2048" for flags in (*machines, desktop))
+    return (all(confined(flags) for flags in machines) and room and "ramfb" in desktop
             and alone == ["virtio-scsi-pci,id=scsi,disable-legacy=on,iommu_platform=on"])
 
 
