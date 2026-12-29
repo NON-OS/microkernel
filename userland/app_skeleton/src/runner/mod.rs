@@ -52,6 +52,7 @@ mod held;
 pub mod hide_steps;
 pub mod hover_part;
 mod idle;
+pub mod idle_keys;
 pub mod inbox;
 pub mod min_size;
 pub mod motion_follow;
