@@ -51,6 +51,7 @@ dependencies = [
  "nonos_app_skeleton",
  "nonos_drives",
  "nonos_inflate",
+ "nonos_pick_wire",
  "nonos_policy_proto",
  "nonos_toolkit",
 ]
@@ -94,6 +95,10 @@ version = "0.1.0"
 [[package]]
 name = "nonos_inflate"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_pick_wire"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_policy_client"

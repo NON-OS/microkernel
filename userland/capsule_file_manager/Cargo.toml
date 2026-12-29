@@ -21,6 +21,8 @@ path = "src/main.rs"
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
+# A file picked here for the program that asked (src/fm/pick.rs).
+nonos_pick_wire = { path = "../nonos_pick_wire" }
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }

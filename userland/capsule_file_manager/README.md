@@ -28,6 +28,14 @@ operations are IPC calls to `vfs_pool`; the project pid in each is the
 capsule, from `mk_getpid`. Opening an image (PNG, JPEG, BMP, GIF) asks
 the desktop shell to `OP_OPEN_WITH` the image viewer (`src/fm/open_with.rs`).
 
+A program whose window is in front may ask Files for one file, to open
+or to save, by the frames of `nonos_pick_wire`. The footer names that
+program by the name the kernel holds for the sender, and the person picks
+or says no here; the bytes go in chunks to or from that one process, which
+learns the plain name and size, never the folder (`src/fm/pick.rs`). A
+save onto a file already there asks first, and a save cut short is
+removed. The program gains no file right of its own.
+
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS = 0x1859`:

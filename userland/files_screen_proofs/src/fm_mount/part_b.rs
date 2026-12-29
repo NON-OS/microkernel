@@ -113,6 +113,14 @@ pub mod pane;
 pub mod perms;
 #[path = "../../../capsule_file_manager/src/fm/persist_meta.rs"]
 pub mod persist_meta;
+#[path = "../../../capsule_file_manager/src/fm/pick.rs"]
+pub mod pick;
+#[path = "../../../capsule_file_manager/src/fm/pick_foot.rs"]
+pub mod pick_foot;
+#[path = "../../../capsule_file_manager/src/fm/pick_sender.rs"]
+pub mod pick_sender;
+#[path = "../../../capsule_file_manager/src/fm/pick_store.rs"]
+pub mod pick_store;
 #[path = "../../../capsule_file_manager/src/fm/prefs.rs"]
 pub mod prefs;
 #[path = "../../../capsule_file_manager/src/fm/preview.rs"]

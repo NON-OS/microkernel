@@ -25,6 +25,10 @@ use super::state::State;
 
 pub fn open_selected(state: &mut State) -> EventOutcome {
     let Some(entry) = state.entries.get(state.cursor).cloned() else { return EventOutcome::Idle };
+    // While a program waits on a pick, a file is picked for it, never opened.
+    if let Some(outcome) = super::pick::chose(state, &entry) {
+        return outcome;
+    }
     // The journal is the only input the Home and Recents surfaces have, and the
     // vfs records a touch only for its own open path, so an open the manager
     // performs itself has to say so.
