@@ -38,6 +38,7 @@ impl Model {
                     read_open = true;
                 } else {
                     chat.unread += 1;
+                    self.unseen = true;
                 }
             }
             self.chats.insert(0, chat);

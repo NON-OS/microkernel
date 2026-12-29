@@ -24,6 +24,7 @@ mod event;
 mod fit;
 mod manifest;
 mod metrics;
+mod notify;
 mod paint;
 mod paint_chat;
 mod paint_connect;

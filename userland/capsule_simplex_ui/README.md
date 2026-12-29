@@ -100,7 +100,9 @@ again by itself after a wait that grows with each try
 compose line still takes `/invite`, `/address`, `/connect <link>` and
 `/accept` (`src/model/command.rs`), and `/server smp://<key>@<host>`, which
 the core tests before it becomes the person's own server
-(`src/model/servers.rs`).
+(`src/model/servers.rs`). A message in a chat that is not open raises one
+desktop notice of fixed words, never its text or a name
+(`src/model/notify.rs`).
 
 Before the core answers, the right pane says whether it is installing,
 starting or stopped and why (`src/model/screen.rs`); a relay the core cannot
