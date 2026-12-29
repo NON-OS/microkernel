@@ -28,4 +28,10 @@ pub trait CarrySource {
 
     /// The whole file at `path`, `None` when it cannot be read.
     fn read(&mut self, path: &str) -> Option<Vec<u8>>;
+
+    /// Whether the file at `path` holds the bytes its record on the boot
+    /// disk holds: on the stick, the file as the image laid it. A file the
+    /// session made or changed is not, and neither is one this source
+    /// cannot tell of.
+    fn as_laid(&mut self, path: &str) -> bool;
 }

@@ -106,3 +106,29 @@ fn a_store_too_small_for_all_of_it_keeps_every_file_and_names_the_program_left_o
         .collect();
     assert_eq!(said.len(), 1, "and the screen says so");
 }
+
+/// A guest wrote over a file the image laid under /linux/ and made a new
+/// one beside it: neither is carried, the laid files are, and the screen
+/// says how many stayed on the stick.
+#[test]
+fn a_file_the_session_wrote_under_linux_stays_on_the_stick() {
+    let mut v = stick();
+    let passwd = "/linux/etc/passwd";
+    assert!(offered().iter().any(|p| p == passwd), "the image lays {passwd}");
+    v.put(passwd, b"root::0:0::/root:/bin/sh\nguest::0:0::/:/bin/sh\n");
+    v.changed.insert(passwd.to_string());
+    v.put("/linux/etc/made-by-a-guest", b"x");
+    v.changed.insert("/linux/etc/made-by-a-guest".to_string());
+    let (c, names) = carried_names(&mut v);
+    assert!(!names.contains(passwd), "a changed file is not carried");
+    assert!(!names.contains("/linux/etc/made-by-a-guest"), "nor one the session made");
+    assert!(names.contains("/linux/usr/lib/python312.zip"), "the laid files are");
+    assert_eq!(c.data_changed, 2);
+    let f = files::files();
+    let image = files::image(&f);
+    let plan = Plan::new(MIN_DISK_SECTORS, &image, c.store.clone(), entropy::ENTROPY).unwrap();
+    let carried: Vec<String> =
+        describe(&plan, &c).into_iter().filter(|r| r.label == "carried").map(|r| r.value).collect();
+    assert_eq!(carried.len(), 1);
+    assert!(carried[0].contains("2 files changed since the image left out"), "{carried:?}");
+}

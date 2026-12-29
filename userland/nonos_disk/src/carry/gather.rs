@@ -21,7 +21,9 @@
 //! before the programs: carried after them, they would be what a full
 //! store leaves out, and a program carried without them, the interpreter
 //! without its standard library, could not start. A program the store has no room
-//! for is left out whole and counted on the screen.
+//! for is left out whole and counted on the screen. A file under /linux/
+//! is carried only as the image laid it: guests write that tree, and what a
+//! session wrote there stays on the stick, counted on the screen.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -49,9 +51,14 @@ pub fn gather(src: &mut dyn CarrySource) -> Carried {
         let all = src.list(tree).into_iter();
         all.filter(|p| p.starts_with(tree) && !p.ends_with('/')).collect()
     };
-    let (mut data, mut data_left_out, mut data_unread) = (0, 0, 0);
+    let (mut data, mut data_left_out, mut data_unread, mut data_changed) = (0, 0, 0, 0);
     for tree in DATA_TREES {
         for path in linux_data(&listed(src, tree)) {
+            // Guests write under /linux/; /usr/ stands as the image laid it.
+            if tree == "/linux/" && !src.as_laid(&path) {
+                data_changed += 1;
+                continue;
+            }
             let Some(file) = src.read(&path) else {
                 data_unread += 1;
                 continue;
@@ -95,6 +102,7 @@ pub fn gather(src: &mut dyn CarrySource) -> Carried {
         data,
         data_left_out,
         data_unread,
+        data_changed,
         wallpapers,
     }
 }
