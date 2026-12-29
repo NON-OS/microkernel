@@ -139,5 +139,5 @@ fn a_follow_is_due_at_the_live_end_every_two_seconds() {
     assert!(follow_due(true, 5000, 3000));
     assert!(!follow_due(true, 4999, 3000));
     assert!(!follow_due(false, 9000, 0), "a held or playing slider is not followed");
-    assert!(follow_due(true, 0, 0) == false);
+    assert!(!follow_due(true, 0, 0));
 }

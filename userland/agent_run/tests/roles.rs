@@ -46,7 +46,7 @@ impl Engine for Pieces {
     }
     fn ask_shown(&mut self, p: &str, n: u32, piece: &mut dyn FnMut(&str)) -> Answer {
         let a = self.ask(p, n)?;
-        a.split_inclusive('\n').for_each(|l| piece(l));
+        a.split_inclusive('\n').for_each(piece);
         Ok(a)
     }
 }
