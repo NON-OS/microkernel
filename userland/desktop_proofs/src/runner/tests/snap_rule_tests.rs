@@ -14,58 +14,72 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Super and an arrow: the left and right halves of the work area meet with
-//! no gap and no overlap, up is the green button, and down undoes the last
+//! Super and an arrow: the left and right halves of the work area stand one
+//! gap apart and one gap from its edges, frame to frame, up is the green button, and down undoes the last
 //! of them, out of full screen first, then out of a half to the rect the
 //! window had before it. A window moved by hand since has nothing to go
 //! back to.
 
+use super::super::snap_rule::halves::{at, GAP, SHADOW};
 use super::super::snap_rule::{edge, half, Side, Snap, SnapState, EDGE_PX};
 
 const WORK: (u32, u32, u32, u32) = (0, 28, 1920, 1052);
 const OWN: (u32, u32, u32, u32) = (200, 140, 900, 600);
+/// The scale of a 1920 by 1080 display, in quarters.
+const Q: u32 = 5;
 
 #[test]
-fn the_halves_meet_and_fill_the_work_area() {
-    for work in [WORK, (0, 56, 3840, 2104), (10, 28, 1281, 691)] {
-        let (l, r) = (half(Side::Left, work), half(Side::Right, work));
-        assert_eq!((l.0, l.1, l.3), (work.0, work.1, work.3));
-        assert_eq!((r.1, r.3), (work.1, work.3));
-        assert_eq!(l.0 + l.2, r.0, "no gap and no overlap at {work:?}");
-        assert_eq!(l.2 + r.2, work.2, "the odd pixel is the right half's");
+fn the_halves_stand_one_gap_apart_frame_to_frame() {
+    for (work, q) in [(WORK, Q), ((0, 56, 3840, 2104), 8), ((10, 28, 1281, 691), 4)] {
+        let (l, r) = (half(Side::Left, work, q), half(Side::Right, work, q));
+        let (g, m) = (at(GAP, q), at(SHADOW, q));
+        // The frame is the rect with the shadow taken off each side.
+        let (lf, rf) = ((l.0 + m, l.2 - 2 * m), (r.0 + m, r.2 - 2 * m));
+        assert_eq!(lf.0 - work.0, g, "left edge at {work:?}");
+        assert_eq!(rf.0 - (lf.0 + lf.1), g, "between the halves at {work:?}");
+        assert_eq!(work.0 + work.2 - (rf.0 + rf.1), g, "right edge at {work:?}");
+        assert_eq!((l.1 + m - work.1, work.1 + work.3 - (l.1 + l.3 - m)), (g, g), "top and foot");
+        assert_eq!((l.1, l.3), (r.1, r.3));
+        assert!(r.2 - l.2 <= 1, "the odd pixel is the right half's");
     }
+}
+
+/* The shadow the halves leave round a frame is the one the toolkit draws. */
+#[test]
+fn the_halves_know_the_frame_s_shadow() {
+    assert_eq!(SHADOW, nonos_toolkit::decorations::SHADOW_MARGIN);
 }
 
 #[test]
 fn left_then_back_returns_the_window_to_its_own_rect() {
     let mut s = SnapState::new();
-    let left = half(Side::Left, WORK);
-    assert_eq!(s.step(Side::Left, OWN, OWN, false, WORK), Snap::Place(left));
-    assert_eq!(s.step(Side::Back, left, OWN, false, WORK), Snap::Place(OWN));
-    assert_eq!(s.step(Side::Back, OWN, OWN, false, WORK), Snap::Stay, "once only");
+    let left = half(Side::Left, WORK, Q);
+    assert_eq!(s.step(Side::Left, OWN, OWN, false, (WORK, Q)), Snap::Place(left));
+    assert_eq!(s.step(Side::Back, left, OWN, false, (WORK, Q)), Snap::Place(OWN));
+    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q)), Snap::Stay, "once only");
 }
 
 #[test]
 fn left_then_right_still_goes_back_to_the_rect_before_the_first() {
     let mut s = SnapState::new();
-    let (left, right) = (half(Side::Left, WORK), half(Side::Right, WORK));
-    s.step(Side::Left, OWN, OWN, false, WORK);
-    assert_eq!(s.step(Side::Right, left, OWN, false, WORK), Snap::Place(right));
-    assert_eq!(s.step(Side::Right, right, OWN, false, WORK), Snap::Stay, "already there");
-    assert_eq!(s.step(Side::Back, right, OWN, false, WORK), Snap::Place(OWN));
+    let (left, right) = (half(Side::Left, WORK, Q), half(Side::Right, WORK, Q));
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
+    assert_eq!(s.step(Side::Right, left, OWN, false, (WORK, Q)), Snap::Place(right));
+    assert_eq!(s.step(Side::Right, right, OWN, false, (WORK, Q)), Snap::Stay, "already there");
+    assert_eq!(s.step(Side::Back, right, OWN, false, (WORK, Q)), Snap::Place(OWN));
 }
 
 #[test]
 fn up_is_the_green_button_and_down_leaves_full_screen_first() {
     let mut s = SnapState::new();
-    let left = half(Side::Left, WORK);
-    s.step(Side::Left, OWN, OWN, false, WORK);
-    assert_eq!(s.step(Side::Full, left, OWN, false, WORK), Snap::Toggle);
+    let left = half(Side::Left, WORK, Q);
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
+    assert_eq!(s.step(Side::Full, left, OWN, false, (WORK, Q)), Snap::Toggle);
     let full = (0, 28, 1920, 1052);
-    assert_eq!(s.step(Side::Full, full, left, true, WORK), Snap::Stay, "full already");
-    assert_eq!(s.step(Side::Back, full, left, true, WORK), Snap::Toggle, "out of full screen");
+    assert_eq!(s.step(Side::Full, full, left, true, (WORK, Q)), Snap::Stay, "full already");
+    assert_eq!(s.step(Side::Back, full, left, true, (WORK, Q)), Snap::Toggle, "out of full screen");
     assert_eq!(
-        s.step(Side::Back, left, left, false, WORK),
+        s.step(Side::Back, left, left, false, (WORK, Q)),
         Snap::Place(OWN),
         "then out of the half"
     );
@@ -75,29 +89,29 @@ fn up_is_the_green_button_and_down_leaves_full_screen_first() {
 fn a_half_from_full_screen_keeps_the_rect_out_of_it() {
     let mut s = SnapState::new();
     let full = (0, 28, 1920, 1052);
-    let right = half(Side::Right, WORK);
-    assert_eq!(s.step(Side::Right, full, OWN, true, WORK), Snap::Place(right));
-    assert_eq!(s.step(Side::Back, right, right, false, WORK), Snap::Place(OWN));
+    let right = half(Side::Right, WORK, Q);
+    assert_eq!(s.step(Side::Right, full, OWN, true, (WORK, Q)), Snap::Place(right));
+    assert_eq!(s.step(Side::Back, right, right, false, (WORK, Q)), Snap::Place(OWN));
 }
 
 #[test]
 fn a_window_moved_by_hand_since_its_half_stays_where_it_was_put() {
     let mut s = SnapState::new();
-    s.step(Side::Left, OWN, OWN, false, WORK);
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
     let moved = (300, 200, 960, 1052);
-    assert_eq!(s.step(Side::Back, moved, moved, false, WORK), Snap::Stay);
-    assert_eq!(s.step(Side::Back, OWN, OWN, false, WORK), Snap::Stay);
-    assert_eq!(s.step(Side::Back, OWN, OWN, false, WORK), Snap::Stay, "nothing kept");
+    assert_eq!(s.step(Side::Back, moved, moved, false, (WORK, Q)), Snap::Stay);
+    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q)), Snap::Stay);
+    assert_eq!(s.step(Side::Back, OWN, OWN, false, (WORK, Q)), Snap::Stay, "nothing kept");
 }
 
 #[test]
 fn a_new_run_of_halves_keeps_the_rect_the_window_has_then() {
     let mut s = SnapState::new();
-    s.step(Side::Left, OWN, OWN, false, WORK);
+    s.step(Side::Left, OWN, OWN, false, (WORK, Q));
     let moved = (300, 200, 700, 500);
-    let right = half(Side::Right, WORK);
-    assert_eq!(s.step(Side::Right, moved, moved, false, WORK), Snap::Place(right));
-    assert_eq!(s.step(Side::Back, right, right, false, WORK), Snap::Place(moved));
+    let right = half(Side::Right, WORK, Q);
+    assert_eq!(s.step(Side::Right, moved, moved, false, (WORK, Q)), Snap::Place(right));
+    assert_eq!(s.step(Side::Back, right, right, false, (WORK, Q)), Snap::Place(moved));
 }
 
 #[test]

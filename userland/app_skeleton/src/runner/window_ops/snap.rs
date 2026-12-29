@@ -29,7 +29,7 @@ use crate::discover::Peers;
 use crate::log_line::{say, Line};
 
 use super::super::boot::BootedApp;
-use super::super::chrome::work_area;
+use super::super::chrome::{quarters_for, work_area};
 use super::super::reopen::reopen;
 use super::super::request_id::next;
 use super::super::snap_rule::{Rect, Side, Snap};
@@ -46,7 +46,7 @@ pub(in crate::runner) fn apply_snap<A: App>(
     }
     let Ok(di) = compositor::display_info(peers.compositor, next(request_id)) else { return };
     let band = wm::bottom_band(peers.wm, next(request_id)).unwrap_or(0);
-    let work = work_area(di.width, di.height, band);
+    let work = (work_area(di.width, di.height, band), quarters_for(di.width, di.height));
     let b = &booted.binding;
     let now = (b.x, b.y, b.width, b.height);
     let (saved, maximized) = (booted.saved, booted.maximized);
