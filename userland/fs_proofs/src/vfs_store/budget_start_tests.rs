@@ -62,3 +62,13 @@ fn the_budget_is_set_once_and_no_piece_is_mapped_ahead() {
         assert!(!RUNNER.contains(gone) && !MAIN.contains(gone), "{gone}");
     }
 }
+
+/// Each growth of the heap is bounded to the machine (budget_size.rs
+/// step_for_ram) once the heap is made, before vfs serves a request.
+#[test]
+fn the_growth_step_is_sized_to_the_machine_before_serving() {
+    let step = MAIN.find("nonos_libc::heap_step_max(total.map_or(64 << 20, step_for_ram));");
+    let serve = MAIN.find("    server::run();");
+    let made = MAIN.find("first_heap(wanted, |bytes| heap_init_sized(bytes).is_ok())");
+    assert!(matches!((made, step, serve), (Some(m), Some(s), Some(r)) if m < s && s < r));
+}

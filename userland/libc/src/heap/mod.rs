@@ -38,6 +38,7 @@ pub use stats::{reset_peak, stats, Stats};
 pub mod exports {
     pub use super::failed::on_refused as heap_on_refused;
     pub use super::grow::grow as heap_grow;
+    pub use super::growth::set_step_max as heap_step_max;
     pub use super::init::INITIAL_HEAP_SIZE as HEAP_SIZE;
     pub use super::init::{
         init as heap_init, init_from as heap_init_from, init_sized as heap_init_sized, HeapError,

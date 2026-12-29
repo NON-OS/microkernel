@@ -51,9 +51,14 @@ impl Regions {
         }
     }
 
+    /// How many region slots are taken.
+    pub fn count(&self) -> usize {
+        self.count.load(Ordering::Acquire)
+    }
+
     /// Whether a range that does not meet the last region has no slot left.
     pub fn full(&self) -> bool {
-        self.count.load(Ordering::Acquire) == MAX
+        self.count() == MAX
     }
 
     /// Take `bytes` at `base` into the heap: the last region grows when the

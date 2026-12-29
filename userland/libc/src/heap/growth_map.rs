@@ -21,7 +21,7 @@
 use core::alloc::Layout;
 use core::sync::atomic::Ordering;
 
-use super::growth::{need, step, CAP, MAPPED};
+use super::growth::{need, step_max, step_within, CAP, MAPPED};
 use super::regions::Regions;
 
 /// Why a growth did not happen.
@@ -39,7 +39,9 @@ pub enum Why {
 pub(super) fn grow_once(regions: &Regions, layout: Layout) -> Result<(), Why> {
     let mapped = MAPPED.load(Ordering::Relaxed);
     let least = need(layout).checked_next_multiple_of(4096).unwrap_or(usize::MAX);
-    let mut bytes = step(mapped, CAP.load(Ordering::Relaxed), need(layout)).ok_or(Why::Cap)?;
+    let most = step_max(regions.count());
+    let mut bytes =
+        step_within(mapped, CAP.load(Ordering::Relaxed), need(layout), most).ok_or(Why::Cap)?;
     // Refused before mapping: whether the range would meet the last region is
     // unknown until it is mapped, and this way nothing is left to undo.
     if regions.full() {

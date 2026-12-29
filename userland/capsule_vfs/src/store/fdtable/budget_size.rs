@@ -35,6 +35,16 @@ pub const HEAP_BESIDE: usize = 160 << 20;
 
 static LIMIT: AtomicUsize = AtomicUsize::new(DATA_BYTES_MAX);
 
+/// The most one growth of the heap maps on a machine of `total` bytes: a
+/// 256th of its memory, a power of two from 4 to 64 MiB. Past it the heap
+/// grows by that much, so what vfs holds stays within it of what it uses
+/// (8 MiB at 2 GiB, 16 MiB at 4 GiB): 96 MiB mapped for some 90 used, where
+/// steps doubling to 64 MiB mapped 128.
+pub fn step_for_ram(total: u64) -> usize {
+    let share = usize::try_from(total / 256).unwrap_or(usize::MAX).clamp(4 << 20, 64 << 20);
+    1 << (usize::BITS - 1 - share.leading_zeros())
+}
+
 /// The budget for a machine with `total` bytes of memory.
 pub fn for_ram(total: u64) -> usize {
     usize::try_from(total / 4).unwrap_or(usize::MAX).clamp(DATA_BYTES_MAX, DATA_BYTES_CEIL)
@@ -65,6 +75,12 @@ pub fn set(budget: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_growth_step_is_a_256th_of_memory_as_a_power_of_two() {
+        let at = |g: u64| step_for_ram(g << 30) >> 20;
+        assert_eq!([1, 2, 3, 4, 6, 8, 16, 64].map(at), [4, 8, 8, 16, 16, 32, 64, 64]);
+    }
 
     #[test]
     fn the_budget_is_a_quarter_of_memory_within_its_bounds() {
