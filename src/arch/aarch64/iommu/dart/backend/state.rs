@@ -60,6 +60,8 @@ pub fn bring_up() -> Result<usize, &'static str> {
             tally.unmapped += 1;
             continue;
         };
+        // Said first: a DART that is off can take the machine down when read.
+        Line::new().str(b"[DART] reading ").hex(d.base).end();
         let words = [PARAMS3, PARAMS4, PROTECT].map(|r| window.read32(r));
         match Unit::probe(d.phandle, window) {
             Ok(unit) => units.push(unit),

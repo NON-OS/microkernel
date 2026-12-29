@@ -75,7 +75,7 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     }
     // A DART described wrongly leaves every DART out, and the boot goes on:
     // the devices behind them are refused DMA, never given it unconfined.
-    info.darts = dart::find(fdt);
+    info.darts = dart::find(fdt).and_then(|all| dart::named(fdt, &all));
     info.mtp = crate::arch::fdt::find::mtp::find(fdt);
     info.wdt = crate::arch::fdt::find::wdt::find(fdt);
     info.smc = crate::arch::fdt::find::smc::find(fdt);

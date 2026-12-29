@@ -64,6 +64,9 @@ stream in the tree iBoot starts from (macOS 26.7.3 on the M5, read
 2026-12-29), so they are left out and the DART kept
 ([test](../../userland/apple_stage1_proofs/src/tests/adt_dart_m5_tests.rs#L130 "the_pcie_mappers_of_an_m5_without_a_stream_cost_no_dart")). A phandle two mappers share names neither.
 
+The kernel brings up only the DARTs a device names in `iommus`
+([`named.rs:29`](../../src/arch/fdt/find/dart/named.rs#L29 "named")): one that is off with its device can fault when read.
+
 ### DARTs of several DART windows (row A-9a)
 
 USB-C needs `dart-usb0` and `dart-usb1`. On the M5 each has four windows
