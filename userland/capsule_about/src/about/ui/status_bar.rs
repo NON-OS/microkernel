@@ -70,6 +70,8 @@ fn shown(state: &State) -> &'static [Key] {
     match state.proofs.view {
         // The foot asks whether to copy, and has room for that alone.
         _ if state.proofs.warned => &[Key::Copy, Key::Back],
+        // While this boot is read there is nothing to open, copy or check.
+        View::Board if state.proofs.board.is_none() => &[Key::Back],
         View::Board => &[Key::Open, Key::Again, Key::Copy, Key::Code, Key::Verify, Key::Back],
         View::Programs => &[Key::Open, Key::Again, Key::Copy, Key::Back],
         View::Step(_) | View::Program(_) => &[Key::Again, Key::Copy, Key::Back],
