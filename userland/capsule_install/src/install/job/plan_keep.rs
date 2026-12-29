@@ -41,6 +41,9 @@ pub fn keep_plan(
         Keep::No(why) => return Err(String::from(why.text())),
     };
     let carried = gather(&mut DiskAnswers::new(&mut sink, &mut VfsSource::new()));
+    if let Some(lost) = carried.lost() {
+        return Err(lost);
+    }
     let plan = Plan::keep(&installed, image, carried.store.clone(), entropy)
         .map_err(|e| describe(e, None))?;
     Ok((carried, plan))

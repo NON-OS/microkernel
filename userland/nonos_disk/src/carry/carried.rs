@@ -38,7 +38,30 @@ pub struct Carried {
     /// the screen says (describe/shared.rs).
     pub data: usize,
     pub data_left_out: usize,
+    /// Files the vfs listed in those trees and would not return whole, or
+    /// whose path the store cannot hold.
+    pub data_unread: usize,
     /// The wallpapers kept at setup that were carried, and those that could
     /// not be.
     pub wallpapers: super::Wallpapers,
+}
+
+impl Carried {
+    /// What the install would lose of the files programs read, in plain
+    /// words, or None when every file listed was carried. A program the
+    /// store has no room for is left out whole and said on the screen; a
+    /// file a carried program reads is never left out quietly, so the
+    /// install fails instead.
+    pub fn lost(&self) -> Option<alloc::string::String> {
+        let n = self.data_left_out + self.data_unread;
+        let plural = if n == 1 { "" } else { "s" };
+        (n > 0).then(|| {
+            alloc::format!(
+                "{n} file{plural} the running system holds for its programs could not be carried \
+                 ({} past the room of the store, {} not read)",
+                self.data_left_out,
+                self.data_unread
+            )
+        })
+    }
 }

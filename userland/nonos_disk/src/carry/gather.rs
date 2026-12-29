@@ -33,7 +33,13 @@ use super::source::CarrySource;
 use super::wallpapers::carry_wallpapers;
 use crate::store::{StoreBuilder, StoreError};
 
-const TREES: [&str; 2] = ["/linux/", "/capsules/"];
+/// Where signed programs are carried from: the Linux guests, the capsules
+/// and the shell the image lays under /bin/.
+const TREES: [&str; 3] = ["/linux/", "/capsules/", "/bin/"];
+/// Where the files programs read are carried from: those of the Linux
+/// programs, and the system files under /usr/, the standard library of
+/// CPython among them, without which the installed cpython cannot start.
+const DATA_TREES: [&str; 2] = ["/linux/", "/usr/"];
 
 pub fn gather(src: &mut dyn CarrySource) -> Carried {
     let mut store = StoreBuilder::new();
@@ -43,13 +49,18 @@ pub fn gather(src: &mut dyn CarrySource) -> Carried {
         let all = src.list(tree).into_iter();
         all.filter(|p| p.starts_with(tree) && !p.ends_with('/')).collect()
     };
-    let (mut data, mut data_left_out) = (0, 0);
-    for path in linux_data(&listed(src, "/linux/")) {
-        let Some(file) = src.read(&path) else { continue };
-        match store.add_all(&[(path.as_str(), file.as_slice())]) {
-            Ok(()) => data += 1,
-            Err(StoreError::Full) => data_left_out += 1,
-            Err(_) => {}
+    let (mut data, mut data_left_out, mut data_unread) = (0, 0, 0);
+    for tree in DATA_TREES {
+        for path in linux_data(&listed(src, tree)) {
+            let Some(file) = src.read(&path) else {
+                data_unread += 1;
+                continue;
+            };
+            match store.add_all(&[(path.as_str(), file.as_slice())]) {
+                Ok(()) => data += 1,
+                Err(StoreError::Full) => data_left_out += 1,
+                Err(_) => data_unread += 1,
+            }
         }
     }
     let (mut programs, mut left_out, mut left_out_bytes, mut skipped) = (0, 0, 0, 0);
@@ -83,6 +94,7 @@ pub fn gather(src: &mut dyn CarrySource) -> Carried {
         skipped,
         data,
         data_left_out,
+        data_unread,
         wallpapers,
     }
 }
