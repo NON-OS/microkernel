@@ -33,6 +33,11 @@ use nonos_app_skeleton::{AppManifest, WindowKind};
 pub const WIDTH: u32 = 1240;
 pub const HEIGHT: u32 = 720;
 
+/// The least content size the Terminal lays out at: about seventy columns
+/// and fifteen rows at the default size, under a half of a 1366 by 768
+/// screen, so it opens on the right half of every screen from there up.
+pub const LEAST: (u32, u32) = (560, 360);
+
 const INPUT_KEY_DOWN_BIT: u32 = 1 << 0;
 
 pub fn manifest() -> AppManifest {
