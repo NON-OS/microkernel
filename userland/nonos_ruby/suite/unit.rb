@@ -43,6 +43,12 @@ module RubyTest
       return if defined?(@ready)
       ENV["PATH"] ||= DEFAULT_PATH
       require "test/unit"
+      # Files of the suite call Dir.mktmpdir without requiring tmpdir
+      # (test_eval.rb, test_gced_eval_location), as test-all has it loaded by
+      # a file before them in the same process. A round started by `resume`
+      # is a new process, so the runner loads it, and a file passes or fails
+      # the same in every round.
+      require "tmpdir"
       Test::Unit::Runner.class_variable_set(:@@stop_auto_run, true)
       require_relative "no_process"
       NoProcess.install
