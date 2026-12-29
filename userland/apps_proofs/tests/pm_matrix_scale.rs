@@ -20,15 +20,16 @@
 //! 1.5x and 2x in a window grown by the same scale. Its own binary, so setting
 //! the scale races no other test.
 
+use apps_proofs::metrics::metrics;
 use apps_proofs::pm::state::Screen;
 use apps_proofs::pm::ui::hit::Target;
 use apps_proofs::pm::ui::hover::hover_to;
-use apps_proofs::pm::ui::matrix_geom::{self, grid_h, LEGEND_H};
+use apps_proofs::pm::ui::matrix_geom::{self, grid_h, legend_h};
 use apps_proofs::pm::ui::pane_geom::pane_rect;
 use apps_proofs::pm::ui::table_geom::{row_h, row_y};
 use apps_proofs::pm_window::{at, laid, size, window};
 use nonos_app_skeleton::EventOutcome::{Idle, Repaint};
-use nonos_toolkit::design::scale::{scale, set_scale};
+use nonos_toolkit::design::scale::set_scale;
 
 #[test]
 fn the_matrix_names_a_row_by_its_name_or_cells_and_never_its_header_or_legend_at_every_scale() {
@@ -38,7 +39,7 @@ fn the_matrix_names_a_row_by_its_name_or_cells_and_never_its_header_or_legend_at
         let r = pane_rect(w, h, false);
         let laid = laid(&matrix_geom::cols(), r.w);
         assert!((r.x..r.x + r.w).all(|x| at(&state, x, r.y + 1).is_none()), "q={q}: header");
-        for slot in 0..matrix_geom::shown(6, 40, r.h) {
+        for slot in 0..matrix_geom::shown(6, 40, r.w, r.h) {
             let (y, i) = (r.y + row_y(slot), 6 + slot);
             let mut hover = at(&state, r.x + laid[1].0, y);
             assert!(at(&state, r.x, y) == Some(Target::Row(i)), "q={q}: name {i}");
@@ -48,10 +49,9 @@ fn the_matrix_names_a_row_by_its_name_or_cells_and_never_its_header_or_legend_at
             let next = at(&state, r.x + r.w - 1, y + row_h());
             assert!(hover_to(&mut hover, next) == Repaint, "q={q}");
         }
-        let legend = r.y + grid_h(r.h);
-        assert_eq!(r.y + r.h - legend, scale().px(LEGEND_H), "q={q}: the legend's band");
-        let named =
-            (legend..legend + scale().px(LEGEND_H)).any(|y| at(&state, r.x + 1, y).is_some());
+        let (legend, band) = (r.y + grid_h(r.w, r.h), legend_h(r.w, metrics().body_px));
+        assert_eq!(r.y + r.h - legend, band, "q={q}: the legend's band");
+        let named = (legend..legend + band).any(|y| at(&state, r.x + 1, y).is_some());
         assert!(!named, "q={q}: the legend names a row");
     }
     set_scale(4);

@@ -57,8 +57,8 @@ fn every_screens_rows_fit_its_pane(q: u32) {
     let t = table_rect(&pane);
     assert!(fits(pane.h) && fits(t.h) && t.y + t.h == pane.y + pane.h, "q={q}: table rows");
     let grid = pane_rect(w, h, false);
-    let n = matrix_geom::visible_rows(grid.h) as u32;
-    assert!(head_h() + n * row_h() <= matrix_geom::grid_h(grid.h), "q={q}: matrix rows");
+    let n = matrix_geom::visible_rows(grid.w, grid.h) as u32;
+    assert!(head_h() + n * row_h() <= matrix_geom::grid_h(grid.w, grid.h), "q={q}: matrix rows");
     let shown = sec_geom::visible(grid.h);
     assert!(shown > 0 && sec_geom::row_y(shown - 1) + s.px(ALERT_H) <= grid.h, "q={q}");
 }

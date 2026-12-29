@@ -29,3 +29,5 @@ mod ui;
 
 pub use app::ProcessManager;
 pub use state::{Filter, Row, State};
+/// The Authority screen's layout, for the host check that nothing in it is cut.
+pub use ui::matrix_geom::{entry_width, laid, HeadSet, Laid, MATRIX};
