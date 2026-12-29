@@ -22,13 +22,15 @@ use spin::Mutex;
 
 pub(super) const OWNER_CAP: usize = 64;
 pub(super) const EVENT_CAP: usize = 20;
-pub(super) const OWNER_ZERO: Owner = Owner { pid: 0, bytes: 0 };
+pub(super) const OWNER_ZERO: Owner = Owner { pid: 0, bytes: 0, unmaps: 0 };
 pub(super) const EVENT_ZERO: Event = Event { pid: 0, kind: 0, size: 0, va: 0, owner: 0, system: 0 };
 
 #[derive(Clone, Copy)]
 pub(super) struct Owner {
     pub pid: u32,
     pub bytes: u64,
+    /// Its unmaps so far, of which the first few are said (munmap_rule.rs).
+    pub unmaps: u32,
 }
 
 #[derive(Clone, Copy)]

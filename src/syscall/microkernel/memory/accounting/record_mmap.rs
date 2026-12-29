@@ -19,7 +19,7 @@
 
 use core::sync::atomic::Ordering;
 
-use super::state::{Event, EVENTS, EVENT_CAP, EVENT_CURSOR, OWNERS, SYSTEM_BYTES};
+use super::state::{Event, Owner, EVENTS, EVENT_CAP, EVENT_CURSOR, OWNERS, SYSTEM_BYTES};
 
 pub(crate) fn record_mmap(pid: u32, size: usize, va: u64) {
     let size = size as u64;
@@ -34,8 +34,7 @@ pub(crate) fn record_mmap(pid: u32, size: usize, va: u64) {
             owner.bytes = owner.bytes.saturating_add(size);
             total = owner.bytes;
         } else if let Some(owner) = owners.iter_mut().find(|o| o.pid == 0) {
-            owner.pid = pid;
-            owner.bytes = size;
+            *owner = Owner { pid, bytes: size, unmaps: 0 };
         }
     }
     let idx = EVENT_CURSOR.fetch_add(1, Ordering::Relaxed) % EVENT_CAP;

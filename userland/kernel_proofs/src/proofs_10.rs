@@ -51,6 +51,9 @@ pub mod steal_wait;
 /// A mapping refused for want of memory names who holds the most.
 #[path = "mem_short/mod.rs"]
 pub mod mem_short;
+/// The unmaps of a program the console says, and the count when it ends.
+#[path = "munmap_said/mod.rs"]
+pub mod munmap_said;
 
 /// Install and remove stop at a block before reading its frame as a table.
 #[path = "page_descend/mod.rs"]
