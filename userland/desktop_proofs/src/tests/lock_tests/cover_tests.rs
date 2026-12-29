@@ -110,6 +110,24 @@ fn the_lock_coming_and_going_is_said_on_serial() {
     assert!(check[at..].contains("words::UNLOCKED_LINE"));
 }
 
+/// Once the lock screen is drawn and the keys asked for, the shell says so,
+/// so a boot that goes silent after the up line shows whether the shell got
+/// through that work.
+#[test]
+fn the_lock_drawn_is_said_after_the_repaint_and_the_grab() {
+    let words = include_str!("../../../../capsule_desktop_shell/src/state/lock/words.rs");
+    assert!(words
+        .contains(r#"DRAWN_LINE: &[u8] = b"[SHELL] lock screen drawn, the keys asked for\n";"#));
+    let cover = include_str!("../../../../capsule_desktop_shell/src/server/lock/mod.rs");
+    let at = cover.find("pub(crate) fn cover(").expect("cover");
+    let body = &cover[at..at + cover[at..].find("\n}\n").expect("its end")];
+    let up = body.find("words::UP_LINE").expect("the up line");
+    let painted = body.find("repaint::repaint(ctx);").expect("the repaint");
+    let grabbed = body.find("grabs::sync(ctx);").expect("the grab");
+    let drawn = body.find("words::DRAWN_LINE").expect("the drawn line");
+    assert!(up < painted && painted < grabbed && grabbed < drawn);
+}
+
 /// A wrong passphrase, the prompt that chooses one, and where the chosen one
 /// is kept are said on serial too, so a boot of an installed disk can show
 /// its login refused and then let in; no line says what was typed.
