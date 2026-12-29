@@ -18,6 +18,7 @@
 //! short event ring, recorded on map and unmap and dumped on OOM.
 
 mod dump;
+mod munmap_rule;
 mod record_mmap;
 mod record_munmap;
 mod short;
@@ -26,5 +27,6 @@ mod state;
 
 pub use dump::dump_mmap_accounting;
 pub(super) use record_mmap::record_mmap;
+pub(crate) use record_munmap::program_ended;
 pub(super) use record_munmap::record_munmap;
 pub(super) use short::refused as refused_short;

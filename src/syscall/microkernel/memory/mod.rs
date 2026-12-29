@@ -36,6 +36,7 @@ mod space_lock;
 mod va;
 
 pub use accounting::dump_mmap_accounting;
+pub(crate) use accounting::program_ended as forget_unmaps;
 pub use frame_share::forget as forget_frame_share;
 pub use mmap::sys_mmap;
 pub use mprotect::sys_mprotect;
