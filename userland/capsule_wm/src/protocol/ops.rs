@@ -49,3 +49,7 @@ pub const OP_FOCUS_PASS: u16 = 0x0014;
 /// From the desktop shell only: OP_FOCUS_GRANT for an open another process
 /// asked of it, held only on the pass of the holder.
 pub const OP_FOCUS_GRANT_PASSED: u16 = 0x0015;
+/// From the process holding focus only: the keys go to the running process
+/// whose pid is the body (u32), once, as a grant does; for a window the person
+/// is sent to, as a program asking Files for a file (server/handlers/focus_hand.rs).
+pub const OP_FOCUS_HAND: u16 = 0x0016;

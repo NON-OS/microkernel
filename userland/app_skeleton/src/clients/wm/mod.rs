@@ -17,6 +17,7 @@
 mod bottom_band;
 mod close;
 mod focus;
+mod hand;
 mod maximize;
 mod minimize;
 mod move_window;
@@ -30,6 +31,7 @@ mod resize;
 pub use bottom_band::bottom_band;
 pub use close::window_close;
 pub use focus::window_focus;
+pub use hand::focus_hand;
 pub use maximize::window_maximize;
 pub use minimize::{window_minimize, window_restore};
 pub use move_window::window_move;

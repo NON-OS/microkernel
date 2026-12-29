@@ -96,7 +96,7 @@ pub fn handle(
 /// A grant to a running process focuses and raises its top window here and
 /// now, as a press would (focus/granted.rs), so the keys never stay behind
 /// with the window it covers. One about to start opens focused on its own.
-fn bring_forward(ctx: &mut Context, target: Target) {
+pub(super) fn bring_forward(ctx: &mut Context, target: Target) {
     let Target::Running { group, .. } = target else { return };
     let Some((pid, id)) = granted_window(&ctx.windows, |owner| group_of(owner) == Some(group))
     else {
