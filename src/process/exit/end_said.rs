@@ -36,7 +36,8 @@ pub(super) fn say(pcb: &ProcessControlBlock, status: i32, by_signal: bool) {
         return;
     }
     let current = crate::process::current_pid();
-    let other = current.filter(|&c| c != pid).and_then(|c| PROCESS_TABLE.find_by_pid(c));
+    let other =
+        current.filter(|&c| c != pid).and_then(|c| PROCESS_TABLE.try_find_by_pid(c).flatten());
     let current_group = other.as_ref().map_or(0, |o| o.thread_group_id());
     let who = by(pid, group, current, current_group);
     // Never wait on a name: this runs on the exit path, fault handlers too.

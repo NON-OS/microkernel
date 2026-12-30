@@ -61,6 +61,15 @@ pub(super) fn finalize_teardown(pid: Pid) {
     // id then, and the next owner of its slot would read that charge.
     crate::process::scheduler::preemption::proc_ticks::clear(pid);
     crate::process::accounting::clear(pid);
+    /*
+     * Its place in the mmap accounting, again: the teardown gave it up, but a
+     * thread torn down from another CPU while inside a mapping call finishes
+     * that call after, and its record took a new place under a pid that
+     * then ended, charged with bytes nothing gave back: the memory a refused
+     * mapping named as held by "gone". No CPU runs a thread of its group by
+     * now (devices::release_if_last above), so no record comes after this.
+     */
+    crate::syscall::microkernel::memory::forget_unmaps(pid);
     let _ = PROCESS_TABLE.terminate_process(pid);
     // After the removal: a walk that flags a record holds the table lock the
     // removal takes, so none flags it once it is gone.

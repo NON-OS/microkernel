@@ -37,7 +37,7 @@ pub(super) fn say<F: TrapFrame>(frame: &F, kind: FaultKind, cause: &TrapCause, s
     let Some(tid) = crate::process::current_pid() else {
         return;
     };
-    let Some(pcb) = crate::process::core::PROCESS_TABLE.find_by_pid(tid) else {
+    let Some(pcb) = crate::process::core::PROCESS_TABLE.try_find_by_pid(tid).flatten() else {
         return;
     };
     let pid = match pcb.thread_group_id() {
