@@ -26,6 +26,8 @@
 
 use desktop_screen_proofs::desk::toolkit::widgets::Tooltip;
 use desktop_screen_proofs::desk::{paint_seen, set_battery_state, text_scale};
+use desktop_screen_proofs::render::desktop_icons::bare as bare_now;
+use desktop_screen_proofs::render::desktop_icons::begin::{begin_rect, shows_whole, BEGIN_WORDS};
 use desktop_screen_proofs::render::measure_aa::measure_aa;
 use desktop_screen_proofs::render::tip_view::TIP_MAX_W;
 use desktop_screen_proofs::render::ui_font::set_scale;
@@ -35,7 +37,7 @@ use desktop_screen_proofs::state::indicators::battery_text::{
     battery_spoken, Ac, Battery, TimeLeft, SPOKEN_MAX,
 };
 use desktop_screen_proofs::state::volume::Speaker;
-use desktop_screen_proofs::state::Context;
+use desktop_screen_proofs::state::{track_window_closed, track_window_opened, Context};
 use nonos_audio_proto::{MasterVolume, OUTPUT_NO_DEVICE};
 
 use crate::golden::check;
@@ -235,6 +237,92 @@ fn shot((w, h, quarters): (u32, u32, u32), state: fn(&mut Context)) -> Shot {
     Shot { w, h, px }
 }
 
+/// The bottom quarter of `s`: the foot of the desk.
+fn foot(s: Shot) -> Shot {
+    let h = s.h / 4;
+    let from = (s.w * (s.h - h)) as usize;
+    Shot { w: s.w, h, px: s.px[from..].to_vec() }
+}
+
+/// No window open, as the desktop first comes up.
+fn bare(_: &mut Context) {}
+
+/// The Terminal's window open.
+fn one_window(c: &mut Context) {
+    c.taskbar.open[0] = true;
+}
+
+/// A window opened or closed changes the desk only when it is the first
+/// open or the last one's close; the shell shows the whole frame for those
+/// and the dock's or the menubar's part for the rest.
+fn the_first_window_and_the_last_close_show_the_whole_frame() {
+    type Change = fn(&mut Context);
+    let changes: [Change; 4] = [
+        |c| track_window_opened(&mut c.taskbar, 7, 70, 0),
+        |c| track_window_opened(&mut c.taskbar, 8, 80, 1),
+        |c| {
+            let _ = track_window_closed(&mut c.taskbar, 70, 7);
+        },
+        |c| {
+            let _ = track_window_closed(&mut c.taskbar, 80, 8);
+        },
+    ];
+    let mut seen = Vec::new();
+    let set = |c: &mut Context| {
+        set_scale(5);
+        for change in changes {
+            let was = bare_now(c);
+            change(c);
+            seen.push(shows_whole(was, c));
+        }
+    };
+    let _ = paint_seen(1920, 1080, set, |_| ());
+    assert_eq!(seen, [true, false, false, true], "first open, second, one closed, last");
+}
+
+/// The bare desk says where to begin, at its foot below every entry, whole
+/// at the largest Text size on every canvas and the smallest panel; the
+/// first window takes the line away and leaves the desk clear there, and a
+/// prompt that holds the keys hides it while it is up.
+fn the_bare_desk_says_where_to_begin() {
+    let canvases = CANVASES.iter().copied().chain([(1024, 768, 4)]);
+    for step in [1, text_scale::step_count() - 1] {
+        text_scale::set_steps(step);
+        for (w, h, quarters) in canvases.clone() {
+            let set = |c: &mut Context| {
+                set_scale(quarters);
+                bare(c);
+            };
+            let (d, r) = paint_seen(w, h, set, begin_rect);
+            let r = r.expect("a bare desk says where to begin");
+            let wide = measure_aa(BEGIN_WORDS, desktop_screen_proofs::render::ui_font::LABEL_PX);
+            assert!(r.w > wide && r.x > 0 && r.x + r.w < w, "{w}x{h} step {step}: {r:?}");
+            assert!(r.y + r.h <= h, "{w}x{h} step {step}: {r:?} past the foot");
+            let lit = (r.y..r.y + r.h).any(|y| d.desk[(y * w + r.x + r.w / 2) as usize] != 0);
+            assert!(lit, "{w}x{h} step {step}: nothing drawn at {r:?}");
+            let set = |c: &mut Context| {
+                set_scale(quarters);
+                one_window(c);
+            };
+            let (d, gone) = paint_seen(w, h, set, begin_rect);
+            assert_eq!(gone, None, "{w}x{h}: the line stays with a window open");
+            let clear = (r.y..r.y + r.h)
+                .all(|y| (r.x..r.x + r.w).all(|x| d.desk[(y * w + x) as usize] == 0));
+            assert!(clear, "{w}x{h} step {step}: the desk foot is not clear with a window open");
+        }
+    }
+    text_scale::set_steps(1);
+    the_first_window_and_the_last_close_show_the_whole_frame();
+    let set = |c: &mut Context| {
+        set_scale(5);
+        power_off(c);
+    };
+    let (_, held) = paint_seen(1920, 1080, set, begin_rect);
+    assert_eq!(held, None, "the line names a chord the shell holds under a prompt");
+    check("desktop_44_bare_begin", &foot(shot(CANVASES[0], bare)));
+    check("desktop_45_one_window", &foot(shot(CANVASES[0], one_window)));
+}
+
 /* One test: the scale is one setting for the process. */
 #[test]
 fn the_desktop_menus_and_power_off_match_their_goldens_on_each_canvas() {
@@ -265,4 +353,5 @@ fn the_desktop_menus_and_power_off_match_their_goldens_on_each_canvas() {
         check(name, &top(shot(CANVASES[0], state)));
     }
     set_battery_state(-19);
+    the_bare_desk_says_where_to_begin();
 }

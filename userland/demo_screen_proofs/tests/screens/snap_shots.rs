@@ -79,7 +79,8 @@ fn halves(w: u32, h: u32) -> Shot {
         super::frame::foot_top(w, h),
         "{w}x{h}: the gap at the foot"
     );
-    let d = desk::paint(w, h);
+    // The Terminal's window is open, so the desk under them is not bare.
+    let d = desk::paint_seen(w, h, |c| c.taskbar.open[0] = true, |_| ()).0;
     let mut px: Vec<u32> = d.desk.iter().map(|&s| over(FIELD, s)).collect();
     let windows = [
         (framed(&mut About::new(), left, false, q), left),
