@@ -92,7 +92,8 @@ pub unsafe extern "C" fn _start() -> ! {
     // The classes the start header shows of the kernel, before any table is read.
     hwcaps::declare();
     match memory::init() {
-        Some(sized) => server::run(on_disk::settle(sized)),
+        // Backed once the disk says which class it carries.
+        Some(sized) => server::run(memory::back(on_disk::settle(sized))),
         None => mk_exit(1),
     }
 }

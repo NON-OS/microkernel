@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The heap is sized once, from what the machine has free, and a class
-//! heap is backed as soon as it is made (`heap_back`). The largest class
-//! of abi/engine.toml [tiers_v1] the free memory reaches sizes it to the
+//! heap is backed once the disk is read (`back`, `heap_back`). The largest
+//! class of abi/engine.toml [tiers_v1] the free memory reaches sizes it to the
 //! class models, windows and caches.
 //! With no class, a quarter of what is free, between 64 MiB and 4 GiB, and
 //! models up to half the heap are held in memory; larger ones ride the
@@ -51,6 +51,28 @@ fn free_bytes() -> Option<usize> {
 pub struct Sized {
     pub budget: usize,
     pub class: Option<&'static Class>,
+    /// The class the heap was reserved for, its bytes and the free MiB then,
+    /// until the disk is read and the heap is backed (`back`).
+    pub reserved: Option<(&'static Class, u64, u64)>,
+}
+
+/// Backs the heap of the class the disk carries (on_disk.rs), now that it
+/// is read: none at all when it carries no class, so a machine without the
+/// models holds no memory for them and maps none at its start.
+pub fn back(sized: Sized) -> Sized {
+    let Some((first, heap, free_mib)) = sized.reserved else { return sized };
+    let want = crate::sizing::to_back(sized.class.and_then(|c| heap_bytes(c).ok()), heap);
+    let backed = want.is_some_and(crate::heap_back::back);
+    if want.is_some() && !backed {
+        crate::heap_steps::say_where();
+    }
+    let held = if backed { "backed" } else { "not backed" };
+    say(format_args!(
+        "[TIDE] tier {}: heap {} MiB of {free_mib} MiB free, {held}\n",
+        first.name,
+        heap >> 20
+    ));
+    sized
 }
 
 /// Makes the heap, or None when there is no heap at all.
@@ -65,17 +87,11 @@ pub fn init() -> Option<Sized> {
     match chosen.and_then(|c| Ok((c, heap_bytes(c)?, model_bytes(c)?))) {
         Ok((class, heap, models)) => match usize::try_from(heap).map(heap_init_sized) {
             Ok(Ok(())) => {
-                let backed = crate::heap_back::back(heap);
-                if !backed {
-                    crate::heap_steps::say_where();
-                }
-                let held = if backed { "backed" } else { "not backed" };
-                say(format_args!(
-                    "[TIDE] tier {}: heap {} MiB of {free_mib} MiB free, {held}\n",
-                    class.name,
-                    heap >> 20
-                ));
-                return Some(Sized { budget: models as usize, class: Some(class) });
+                return Some(Sized {
+                    budget: models as usize,
+                    class: Some(class),
+                    reserved: Some((class, heap, free_mib)),
+                });
             }
             Ok(Err(e)) => {
                 say(format_args!(
@@ -93,7 +109,11 @@ pub fn init() -> Option<Sized> {
                         heap >> 20,
                         models >> 20
                     ));
-                    return Some(Sized { budget: models as usize, class: Some(class) });
+                    return Some(Sized {
+                        budget: models as usize,
+                        class: Some(class),
+                        reserved: None,
+                    });
                 }
             }
             Err(_) => say(format_args!(
@@ -108,12 +128,12 @@ pub fn init() -> Option<Sized> {
     }
     for size in crate::text::heap_sizes(free) {
         if heap_init_sized(size).is_ok() {
-            return Some(Sized { budget: size / 2, class: None });
+            return Some(Sized { budget: size / 2, class: None, reserved: None });
         }
     }
     let fallback = heap_init().ok();
     if fallback.is_some() {
         note(b"[TIDE] memory: no sized heap; every model rides the tide\n");
     }
-    fallback.map(|()| Sized { budget: 0, class: None })
+    fallback.map(|()| Sized { budget: 0, class: None, reserved: None })
 }

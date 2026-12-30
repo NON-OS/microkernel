@@ -47,6 +47,7 @@ mod source;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;
 
+mod back_order_tests;
 mod crew_bed;
 mod crew_gate;
 mod crew_late_tests;

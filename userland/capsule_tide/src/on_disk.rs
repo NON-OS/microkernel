@@ -49,7 +49,11 @@ pub fn settle(sized: Sized) -> Sized {
         match lacks(class) {
             None => {
                 let budget = model_bytes(class).map_or(sized.budget, |b| b as usize);
-                return Sized { budget: budget.min(sized.budget), class: Some(class) };
+                return Sized {
+                    budget: budget.min(sized.budget),
+                    class: Some(class),
+                    reserved: sized.reserved,
+                };
             }
             Some((tier, file)) => note(
                 format!("[TIDE] class {}: skipped, {tier} is not on this disk: {file} is no volume file, no plan import of its size and on no models drive\n", class.name)
@@ -58,7 +62,7 @@ pub fn settle(sized: Sized) -> Sized {
         }
     }
     note(b"[TIDE] class: none carried whole by this disk; every model rides the tide\n");
-    Sized { budget: sized.budget, class: None }
+    Sized { budget: sized.budget, class: None, reserved: sized.reserved }
 }
 
 /// The first member of `class` the disk lacks, with its missing file.
