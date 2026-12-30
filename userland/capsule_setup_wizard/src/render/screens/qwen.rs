@@ -45,7 +45,7 @@ const WHERE: &[u8] = b"Qwen3 0.6B is on this stick and installs offline. Any oth
 const SESSION: &[u8] = b"Qwen3 0.6B is on this stick and installs offline. Any other tier is downloaded and checked against its signed SHA-256 pin. Either is held in memory and gone at power off.";
 
 /* No NONOS disk at all: nothing can hold a model. */
-const NO_DISK: &[u8] = b"This boot has no N\xD8NOS disk, so no model can be kept, not even in memory. Start from a N\xD8NOS stick, or choose Install on the Mode step for the tier an install runs.";
+const NO_DISK: &[u8] = b"This start has no N\xD8NOS disk to hold a model, so none is offered: Enter goes on without one. Choose Install on the Mode step to have one on the disk it writes.";
 
 /* The store has not settled: whether this boot has a disk is not known yet. */
 const FINDING: &[u8] =
@@ -86,7 +86,7 @@ pub fn draw(ctx: &Context) {
             lines::say(cv, y, said, Style::Hint, HINT)
         }
         None => {
-            let said = b"The memory of this computer could not be read, so no tier fits.";
+            let said = b"The memory of this computer could not be read, so no model is offered; qwen tiers in the Terminal lists them later.";
             lines::say(cv, y, said, Style::Hint, REFUSED)
         }
     };
