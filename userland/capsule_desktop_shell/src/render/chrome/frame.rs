@@ -212,10 +212,12 @@ fn after_band((new, flips, taken): (bool, bool, bool), apart: Rows) -> Pair {
     }
 }
 
-/// The desktop's icons go on the desk surface, under every window.
+/// The desktop's icons go on the desk surface, under every window, and on a
+/// bare desk the line where to begin.
 fn paint_desk(ctx: &mut Context) {
     super::clear_overlay::clear_overlay(ctx);
     super::super::desktop_icons::paint_desktop_icons(ctx);
+    super::super::desktop_icons::paint_begin(ctx);
 }
 
 /// One line when the heap refused the back frame, or gave it again.
