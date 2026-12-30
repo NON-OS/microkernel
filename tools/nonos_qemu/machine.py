@@ -210,9 +210,11 @@ def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=
     `net_extra` goes on the uplink network (netdev)."""
     swap = swaps or {}
     gpu = swap.get("gpu", f"virtio-vga,vectors=0,edid=on,xres={size[0]},yres={size[1]}")
-    # gpu=none: no display device of any kind, not even the VGA q35 adds by
-    # default when no display device is named.
-    args = (["-vga", "none"] if gpu == "none" else ["-device", gpu]) + \
+    # Always -vga none: q35 adds a standard VGA (1234:1111, which driver.bga
+    # takes) of its own unless a VGA-class device is named, and ramfb or
+    # bochs-display is none. The display a lane names is then the only one;
+    # gpu=none names none at all.
+    args = ["-vga", "none"] + ([] if gpu == "none" else ["-device", gpu]) + \
         ["-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
     card, uplink_slot = lab_card(lab == "first") if lab else ([], None)
     if lab == "first":
