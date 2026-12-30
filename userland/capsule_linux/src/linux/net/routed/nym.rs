@@ -36,6 +36,9 @@ const NOT_TEXT: &str = "the host name is not text";
 /// The opening of a stream to `dest` on named stream `stream` of net.socks5
 /// at `port`, or why none begins.
 pub fn begin(port: u32, dest: &Dest, stream: u32) -> Result<RouteOpening, &'static str> {
+    if super::onion::is_onion(&dest.host) {
+        return Err(super::onion::ON_NYM);
+    }
     let host = core::str::from_utf8(&dest.host).map_err(|_| NOT_TEXT)?;
     RouteOpening::begin_on(Route::Nym(port), host, dest.port, SLICE_MS, stream)
 }

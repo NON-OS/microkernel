@@ -24,6 +24,7 @@ mod errno;
 mod flush;
 mod flush_bound;
 mod line;
+mod onion;
 mod proxy;
 mod retry;
 mod retry_again;
