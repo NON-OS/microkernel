@@ -15,8 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The rig behind an onion service (onion.py): the pin is the one of
 fetch_pins.sh and the bundle is held to it; the onion key is made new by
-Tor and never handed back or written; the descriptor is published only
-once every upload is answered; a bootstrap that stops says Tor cannot be
+Tor and never handed back or written; the descriptor is published once
+every upload is answered, or once a minute has gone by since one was
+taken, and none taken says what the directories did; a bootstrap that stops says Tor cannot be
 reached; and the address a guest is given names the whole 56-letter
 service id."""
 
@@ -182,9 +183,9 @@ class Descriptor(unittest.TestCase):
         clock = Clock()
         ctl = Ctl(events=[ev("UPLOAD", SID, "A", " ID HSDIR_INDEX=1"), ev("UPLOAD", SID, "B", " ID HSDIR_INDEX=2"),
                           ev("UPLOADED", SID, "A"), ev("UPLOADED", "x" * 56, "B")], clock=clock)
-        # One taken, the other asked and answered only for another service: not done.
-        with self.assertRaises(onion.Unreachable):
-            onion.published(ctl, SID, clock=clock)
+        # One taken, the other asked and answered only for another service:
+        # done once SETTLE_S has gone by since the first was taken.
+        self.assertEqual(onion.published(ctl, SID, clock=clock), onion.SETTLE_S)
         ctl = Ctl(events=[ev("UPLOAD", SID, "A"), ev("UPLOAD", SID, "B"), ev("UPLOADED", SID, "A"),
                           ev("UPLOADED", "y" * 56, "B"), ev("FAILED", SID, "B", " REASON=UPLOAD_REJECTED")])
         self.assertEqual(onion.published(ctl, SID, clock=Clock()), 0)
@@ -192,9 +193,71 @@ class Descriptor(unittest.TestCase):
     def test_none_taken_says_why(self):
         clock = Clock()
         ctl = Ctl(events=[ev("UPLOAD", SID, "A"), ev("FAILED", SID, "A", " REASON=UPLOAD_REJECTED")], clock=clock)
-        with self.assertRaisesRegex(onion.Unreachable, "no hidden-service directory took the descriptor of the rig "
-                                    "in 300 s; uploads refused: REASON=UPLOAD_REJECTED"):
+        with self.assertRaisesRegex(onion.Unreachable, r"^no hidden-service directory took the descriptor of the "
+                                    r"rig in 300 s; 1 uploads to 1 directories, 1 refused, 0 never answered "
+                                    r"\(REASON=UPLOAD_REJECTED\)$"):
             onion.published(ctl, SID, clock=clock)
+
+    def test_uploads_never_answered_are_counted_not_called_refused(self):
+        clock = Clock()
+        ctl = Ctl(events=[ev("UPLOAD", SID, "A"), ev("UPLOAD", SID, "B"), ev("UPLOAD", SID, "A"),
+                          ev("FAILED", SID, "B", " REASON=UPLOAD_REJECTED")], clock=clock)
+        with self.assertRaisesRegex(onion.Unreachable, r"; 3 uploads to 2 directories, 1 refused, 2 never "
+                                    r"answered \(REASON=UPLOAD_REJECTED\)$"):
+            onion.published(ctl, SID, clock=clock)
+        self.assertEqual(clock.t, 300)
+
+    def test_no_upload_at_all_is_said(self):
+        clock = Clock()
+        with self.assertRaisesRegex(onion.Unreachable, "in 300 s; Tor asked no directory to take it$"):
+            onion.published(Ctl(clock=clock), SID, clock=clock)
+
+    def test_one_taken_with_others_silent_is_published_after_the_settle(self):
+        clock = Clock()
+        ctl = Ctl(events=[ev("UPLOAD", SID, "A"), ev("UPLOAD", SID, "B"), ev("UPLOADED", SID, "A")], clock=clock)
+        self.assertEqual(onion.published(ctl, SID, clock=clock), onion.SETTLE_S)
+
+    def test_the_settle_runs_from_the_first_taken_not_the_last(self):
+        clock = Clock()
+        timed = [(0, ev("UPLOAD", SID, "A")), (0, ev("UPLOAD", SID, "B")), (0, ev("UPLOAD", SID, "C")),
+                 (10, ev("UPLOADED", SID, "A")), (40, ev("UPLOADED", SID, "B"))]
+
+        class Late(Ctl):
+            def event(self, secs):
+                if timed and timed[0][0] <= secs:
+                    wait, line = timed.pop(0)
+                    clock.sleep(wait)
+                    return line
+                clock.sleep(secs)
+                return None
+        self.assertEqual(onion.published(Late(clock=clock), SID, clock=clock), 10 + onion.SETTLE_S)
+
+    def test_every_answer_in_ends_at_once(self):
+        clock = Clock()
+        ctl = Ctl(events=[ev("UPLOAD", SID, "A"), ev("UPLOAD", SID, "B"), ev("UPLOADED", SID, "A"),
+                          ev("UPLOADED", SID, "B")], clock=clock)
+        self.assertEqual(onion.published(ctl, SID, clock=clock), 0)
+
+
+class Warnings(unittest.TestCase):
+    def test_the_last_warnings_of_the_log_are_said_and_notices_are_not(self):
+        folder = Path(tempfile.mkdtemp())
+        (folder / "tor.log").write_text("".join(
+            f"Dec 30 09:00:0{i}.000 [{'warn' if i % 2 else 'notice'}] line {i}\n" for i in range(9)))
+        self.assertEqual(onion.warnings(folder, 2), "; Tor warned: line 5 | line 7")
+        self.assertEqual(onion.warnings(Path(tempfile.mkdtemp())), "")
+
+    def test_a_set_up_that_does_not_come_up_carries_them(self):
+        folder = Path(tempfile.mkdtemp())
+        r = onion.Rig("smp-server", "tor", folder, 15223, clock=Clock())
+        ctl = Ctl({"GETINFO status/bootstrap-phase": ['250-x PROGRESS=3 SUMMARY="Connecting"', "250 OK"]})
+        (folder / "tor").mkdir()
+        (folder / "tor/tor.log").write_text("Dec 30 [warn] Our clock is 2 hours behind the time published\n")
+        with mock.patch.object(onion, "start_tor", return_value=Tor()), \
+                mock.patch.object(onion, "Control", return_value=ctl):
+            with self.assertRaisesRegex(onion.Unreachable, r"stopped at 3% \(Connecting\) in 300 s; Tor warned: "
+                                        r"Our clock is 2 hours behind"):
+                r.up(None, None)
 
 
 class Socks(unittest.TestCase):

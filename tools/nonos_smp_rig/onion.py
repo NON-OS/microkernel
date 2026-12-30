@@ -24,9 +24,11 @@ a folder of its own. Once it has bootstrapped, its control port makes a
 new onion service in front of the server with ADD_ONION NEW:ED25519-V3
 and Flags=DiscardPK: Tor keeps the key in memory for this run only, never
 writes it and never hands it back, so no folder, log or artifact holds it.
-The rig waits until every upload of its descriptor has been answered, then
-reaches the service once through Tor itself, and says how long each of the
-three took. Tor that does not bootstrap says so by name (Unreachable)."""
+The rig waits until every upload of its descriptor has been answered, or,
+once a directory has taken it, SETTLE_S more: an upload whose circuit ends
+before the directory answers is never answered at all. It then reaches the
+service once through Tor itself, and says how long each of the three took.
+Tor that does not bootstrap says so by name (Unreachable)."""
 
 import hashlib
 import os
@@ -47,6 +49,8 @@ PORT = 5223
 BOOTSTRAP_S = 300
 DESCRIPTOR_S = 300
 FIRST_S = 300
+# How long uploads still unanswered are waited for once one is taken.
+SETTLE_S = 60
 SERVICE_ID = re.compile(r"[a-z2-7]{56}")
 
 
@@ -207,13 +211,20 @@ def add_onion(ctl, listen):
     return sid[0]
 
 
-def published(ctl, sid, secs=DESCRIPTOR_S, clock=time):
+def published(ctl, sid, secs=DESCRIPTOR_S, settle=SETTLE_S, clock=time):
     """Seconds until every upload of the descriptor of `sid` is answered, at
-    least one of them taken; Unreachable when none is in `secs`."""
+    least one of them taken, or until `settle` seconds after the first was
+    taken; Unreachable saying what the directories did when none took it in
+    `secs`."""
     began = clock.time()
-    asked, taken, failed = {}, 0, []
+    asked, uploads, taken, failed, first = {}, 0, 0, [], None
     while clock.time() - began < secs:
-        got = ctl.event(secs - (clock.time() - began))
+        left = secs - (clock.time() - began)
+        if first is not None:
+            left = min(left, first + settle - clock.time())
+            if left <= 0:
+                return clock.time() - began
+        got = ctl.event(left)
         if got is None:
             continue
         words = got.split()
@@ -222,15 +233,32 @@ def published(ctl, sid, secs=DESCRIPTOR_S, clock=time):
         what, hsdir = words[2], words[5]
         if what == "UPLOAD":
             asked[hsdir] = asked.get(hsdir, 0) + 1
+            uploads += 1
         elif what in ("UPLOADED", "FAILED") and asked.get(hsdir):
             asked[hsdir] -= 1
-            taken += what == "UPLOADED"
-            if what == "FAILED":
+            if what == "UPLOADED":
+                taken += 1
+                first = clock.time() if first is None else first
+            else:
                 failed.append(" ".join(w for w in words[6:] if w.startswith("REASON=")) or "no reason")
         if taken and not any(asked.values()):
             return clock.time() - began
-    why = f"; uploads refused: {', '.join(sorted(set(failed)))}" if failed else ""
-    raise Unreachable(f"no hidden-service directory took the descriptor of the rig in {secs} s{why}")
+    if taken:
+        return clock.time() - began
+    said = f"; {uploads} uploads to {len(asked)} directories, {len(failed)} refused, " \
+           f"{sum(asked.values())} never answered" if asked else "; Tor asked no directory to take it"
+    why = f" ({', '.join(sorted(set(failed)))})" if failed else ""
+    raise Unreachable(f"no hidden-service directory took the descriptor of the rig in {secs} s{said}{why}")
+
+
+def warnings(folder, n=5):
+    """The last `n` warnings of Tor's log in `folder`, as one line."""
+    try:
+        lines = (Path(folder) / "tor.log").read_text(errors="replace").splitlines()
+    except OSError:
+        return ""
+    said = [l.split("] ", 1)[-1] for l in lines if "[warn]" in l or "[err]" in l][-n:]
+    return f"; Tor warned: {' | '.join(said)}" if said else ""
 
 
 def socks_port(ctl):
@@ -301,8 +329,15 @@ class Rig:
         tor_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.tor = start_tor(self.tor_program, tor_dir)
         ctl = Control(tor_dir, clock=self.clock)
-        self.took["bootstrap"] = bootstrapped(ctl, self.tor, clock=self.clock)
-        sid = add_onion(ctl, self.listen)
+        try:
+            self.took["bootstrap"] = bootstrapped(ctl, self.tor, clock=self.clock)
+            sid = add_onion(ctl, self.listen)
+            return self.serve(ctl, sid, set_up, start)
+        except Unreachable as why:
+            raise Unreachable(f"{why}{warnings(tor_dir)}") from None
+
+    def serve(self, ctl, sid, set_up, start):
+        """The server behind `sid`, its descriptor published and reached."""
         onion = f"{sid}.onion"
         smp_dir = self.folder / "smp"
         address = set_up(self.server_program, smp_dir, self.listen, "127.0.0.1", PORT)
