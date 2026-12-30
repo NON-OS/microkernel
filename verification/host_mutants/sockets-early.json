@@ -1,0 +1,44 @@
+[
+ {
+  "name": "early-request-dropped",
+  "file": "userland/capsule_net_sockets/src/early.rs",
+  "old": "            answer(sender, &refusal(&rx));\n",
+  "new": "",
+  "crate": "userland/sockets_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "early"
+  ]
+ },
+ {
+  "name": "early-kernel-answered",
+  "file": "userland/capsule_net_sockets/src/early.rs",
+  "old": "if n > 0 && sender != 0 {",
+  "new": "if n > 0 {",
+  "crate": "userland/sockets_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "early"
+  ]
+ },
+ {
+  "name": "early-id-lost",
+  "file": "userland/capsule_net_sockets/src/early.rs",
+  "old": "    tx[12..16].copy_from_slice(&rx[12..16]);\n",
+  "new": "",
+  "crate": "userland/sockets_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "early"
+  ]
+ }
+]

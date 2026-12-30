@@ -23,6 +23,7 @@
 extern crate alloc;
 
 mod clients;
+mod early;
 mod loopback;
 mod protocol;
 mod server;
@@ -31,10 +32,9 @@ mod state;
 mod tunnel;
 mod watch;
 
-use nonos_libc::{heap_init, ipc_recv, mk_exit};
+use nonos_libc::{heap_init, ipc_recv_from, ipc_reply, mk_exit};
 
 const OWN_INBOX: u64 = 0;
-const RETRY_BACKOFF_MS: u64 = 250;
 
 /// # Safety
 /// The kernel enters here once, on the fresh stack of the capsule.
@@ -48,18 +48,19 @@ pub unsafe extern "C" fn _start() -> ! {
 }
 
 // The transports this capsule sits on are absent in every profile that does
-// not build them, so this wait has no bound. Retrying through `mk_yield`
-// left the capsule permanently runnable, which kept the scheduler off its
-// halt path and burned a whole core for the life of the boot. A timed
-// receive parks it off the run queue instead; no client can be served until
-// discovery succeeds, so a request landing inside the window is no more lost
-// than it is today.
+// not build them, so this wait has no bound. A timed receive parks the
+// capsule off the run queue rather than a yield loop keeping a core busy, and
+// each request that lands meanwhile is answered (early.rs).
 fn wait_for_setup() {
-    let mut idle = [0u8; 1];
-    loop {
-        if state::discover() {
-            return;
-        }
-        let _ = ipc_recv(OWN_INBOX, &mut idle[..], RETRY_BACKOFF_MS);
-    }
+    early::wait_with(
+        state::discover,
+        |rx| {
+            let mut sender = 0u32;
+            let n = ipc_recv_from(OWN_INBOX, rx, early::RETRY_BACKOFF_MS, &mut sender, None);
+            (n, sender)
+        },
+        |sender, tx| {
+            let _ = ipc_reply(sender, tx);
+        },
+    );
 }

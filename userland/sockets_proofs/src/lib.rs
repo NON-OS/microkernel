@@ -34,6 +34,10 @@ pub mod protocol;
 // The header decode and the refusal reply.
 pub mod server;
 
+// The answer to a caller that arrives before the transports are found.
+#[path = "../../capsule_net_sockets/src/early.rs"]
+pub mod early;
+
 // Readiness pushed to waiters: the watch table and the doorbell format.
 pub mod watch;
 
@@ -66,6 +70,8 @@ mod connect_ask_tests;
 mod connect_route_tests;
 #[cfg(test)]
 mod core_follow_tests;
+#[cfg(test)]
+mod early_tests;
 #[cfg(test)]
 mod envelope_tests;
 #[cfg(test)]
