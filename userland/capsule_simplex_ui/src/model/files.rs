@@ -52,9 +52,7 @@ pub fn state_words(s: FileState) -> String {
         FileState::Received => "in the files folder",
         FileState::Sending => "sent",
         FileState::Stopped => "stopped",
-        FileState::Waiting(w) => {
-            return format!("waiting: {}; the core keeps trying", why_words(w))
-        }
+        FileState::Waiting(w) => return format!("waiting: {}; SimpleX keeps trying", why_words(w)),
         FileState::NotReceived(w) => return format!("not received: {}", why_words(w)),
         FileState::NotSent(Why::Expired) => "not sent: the file server refused it",
         FileState::NotSent(w) => return format!("not sent: {}", why_words(w)),
@@ -69,7 +67,7 @@ pub fn why_words(w: Why) -> &'static str {
         Why::Blocked => "the file server blocked it",
         Why::Unreachable => "the file server cannot be reached",
         Why::OldServer => "the file server speaks another version",
-        Why::Other => "the core could not move it",
+        Why::Other => "SimpleX could not move it",
     }
 }
 

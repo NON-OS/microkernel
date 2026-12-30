@@ -73,7 +73,8 @@ the name contacts see, and starts the core again with
 `--user-display-name=<name>`, the name at most 76 bytes with no control
 characters ([`userland/capsule_simplex_ui/src/model/start_name.rs:25-36`](src/model/start_name.rs#L25-L36 "NAME_MAX")); a named core that ends is started at most 3
 times ([`userland/capsule_simplex_ui/src/model/start.rs:80-95`](src/model/start.rs#L80-L95 "launched")). A channel the core closes more than 3 times in a row
-stops the window with `the core keeps closing the channel`
+stops the window with `the chat program of SimpleX keeps stopping: press Try
+again, and if it goes on, restart the computer and open SimpleX once more`
 ([`userland/capsule_simplex_ui/src/model/start_lost.rs:26-46`](src/model/start_lost.rs#L26-L46 "MAX_LOSSES")). Until it answers the window is offline and says so; it
 never shows a recorded session ([`userland/capsule_simplex_ui/src/link/mod.rs:29-30`](src/link/mod.rs#L29-L30 "recorded")).
 

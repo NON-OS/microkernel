@@ -28,7 +28,8 @@ pub const MAX_STARTS: u8 = 3;
 /// minutes on an emulated machine.
 pub const WAIT_MS: i64 = 600_000;
 /// Why the window stopped on a core that ran and never listened.
-pub const DID_NOT_START: &str = "the core did not start";
+pub const DID_NOT_START: &str = "the chat program of SimpleX did not start: press Try again, and \
+     if it stops again, restart the computer and open SimpleX once more";
 /// MkAppLaunch's busy answer: a run is going.
 pub const EBUSY: i64 = -16;
 /// The launch answer while setup's choice refuses software installed here:

@@ -181,3 +181,19 @@ fn a_message_the_core_sent_before_it_stopped_is_not_sent_twice() {
     assert_eq!(m.outbox, [Cmd::Send(chat, format!("{text} and more"))]);
     assert!(m.notice.is_empty());
 }
+
+/// What the window says when its chat program stops or is lost names
+/// SimpleX, never "the core", and a stop says what to do next.
+#[test]
+fn a_stop_says_simplex_and_what_to_do() {
+    use crate::model::files::why_words;
+    use crate::model::lost::ALREADY_SENT;
+    use crate::proto::file::Why;
+    for said in [LOST, ALREADY_SENT, DID_NOT_START, KEEPS_CLOSING, why_words(Why::Other)] {
+        assert!(!said.contains("core"), "{said}");
+        assert!(said.contains("SimpleX"), "{said}");
+    }
+    for stop in [DID_NOT_START, KEEPS_CLOSING] {
+        assert!(stop.contains("Try again") && stop.contains("restart"), "{stop}");
+    }
+}

@@ -26,7 +26,8 @@ use super::start::{Phase, Start};
 pub const MAX_LOSSES: u8 = 3;
 
 /// What the window says when it stops starting the core again.
-pub const KEEPS_CLOSING: &str = "the core keeps closing the channel";
+pub const KEEPS_CLOSING: &str = "the chat program of SimpleX keeps stopping: press Try again, \
+     and if it goes on, restart the computer and open SimpleX once more";
 
 impl Start {
     /// The channel that was up is gone, at `now`. The next step waits a whole
