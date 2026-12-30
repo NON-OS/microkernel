@@ -56,6 +56,13 @@ pub const SETTING_UP: &str = "SimpleX is being set up";
 pub const SETTING_UP_NOTE: &str = "Its chat program is installed from the install medium, or from \
      the Marketplace over Tor when the medium does not carry it. This takes a few minutes, up to \
      about fifteen on a slow machine; the window goes on by itself.";
+/// The core's pane once the install has gone on past screen.rs INSTALL_MS.
+pub const SETTING_UP_LONG: &str = "SimpleX is still not set up";
+/// What is known then: only the time, since a failed install is tried
+/// again and answers as one still going.
+pub const SETTING_UP_LONG_NOTE: &str =
+    "Its chat program has not been installed in twenty minutes. \
+     It is tried again by itself; the Marketplace says why under SimpleX.";
 /// The core's pane while its first start runs.
 pub const STARTING: &str = "Starting SimpleX";
 /// What the first start waits for, and how long it may take: its runs are

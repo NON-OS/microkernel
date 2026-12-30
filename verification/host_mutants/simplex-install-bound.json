@@ -1,0 +1,62 @@
+[
+ {
+  "name": "install-never-long",
+  "file": "userland/capsule_simplex_ui/src/model/start.rs",
+  "old": "        self.install_long = self.install_since.is_some_and(|t| now.saturating_sub(t) >= INSTALL_MS);\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q screen_tests"
+  ]
+ },
+ {
+  "name": "install-counted-from-the-last-busy",
+  "file": "userland/capsule_simplex_ui/src/model/start.rs",
+  "old": "        self.install_since = self.installing.then(|| self.install_since.unwrap_or(now));\n",
+  "new": "        self.install_since = self.installing.then_some(now);\n",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q screen_tests"
+  ]
+ },
+ {
+  "name": "install-long-kept-after-a-run",
+  "file": "userland/capsule_simplex_ui/src/model/start.rs",
+  "old": "        self.install_long &= self.installing;\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q screen_tests"
+  ]
+ },
+ {
+  "name": "install-long-not-shown",
+  "file": "userland/capsule_simplex_ui/src/model/screen.rs",
+  "old": "        _ if s.installing && s.install_long => Screen::InstallingLong,\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q screen_tests"
+  ]
+ },
+ {
+  "name": "install-bound-the-promised-fifteen",
+  "file": "userland/capsule_simplex_ui/src/model/screen.rs",
+  "old": "pub const INSTALL_MS: i64 = 20 * 60_000;",
+  "new": "pub const INSTALL_MS: i64 = 15 * 60_000;",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q screen_tests"
+  ]
+ }
+]
