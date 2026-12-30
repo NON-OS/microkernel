@@ -30,6 +30,7 @@ pub fn hold_key(ctx: &mut Context, event: &InputEvent) -> u32 {
     let now = mk_uptime_ms().max(0) as u64;
     if !ctx.held_keys.hold(*event, now) {
         ctx.record(0);
+        ctx.keys_given_up = ctx.keys_given_up.saturating_add(1);
     }
     0
 }
@@ -52,6 +53,26 @@ pub fn take_notice(ctx: &mut Context, sender: u32, frame: &[u8]) -> bool {
 /// manager asked again while it is not, given up past the hold. How they
 /// ended, when they did.
 pub fn pump(ctx: &mut Context) -> Option<Ended> {
+    let ended = step(ctx);
+    if ended.is_some() {
+        tell_given_up(ctx);
+    }
+    ended
+}
+
+/// The shell told of held keys given up since it was last told, if any.
+fn tell_given_up(ctx: &mut Context) {
+    let now = ctx.keys_given_up.saturating_sub(ctx.keys_told);
+    if now == 0 {
+        return;
+    }
+    let shell = shell_pid(ctx);
+    if super::notice::tell_keys_given_up(shell, now, ctx.keys_given_up) {
+        ctx.keys_told = ctx.keys_given_up;
+    }
+}
+
+fn step(ctx: &mut Context) -> Option<Ended> {
     let now = mk_uptime_ms().max(0) as u64;
     match ctx.held_keys.step(now) {
         Step::Wait => None,
@@ -71,6 +92,7 @@ pub fn pump(ctx: &mut Context) -> Option<Ended> {
             for _ in 0..keys {
                 ctx.record(0);
             }
+            ctx.keys_given_up = ctx.keys_given_up.saturating_add(keys as u32);
             Some(Ended::Dropped { keys })
         }
     }

@@ -67,6 +67,8 @@ mod router_hover_first_tests;
 mod router_hover_tests;
 #[path = "router_key_tests.rs"]
 mod router_key_tests;
+#[path = "router_keys_given_up_tests.rs"]
+mod router_keys_given_up_tests;
 #[path = "router_parse_tests.rs"]
 mod router_parse_tests;
 #[path = "router_per_source_tests.rs"]

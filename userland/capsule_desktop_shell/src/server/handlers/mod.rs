@@ -30,6 +30,7 @@ pub mod input_menu_geometry;
 pub mod installed_launch;
 pub mod installed_launch_poll;
 pub mod instances;
+pub mod keys_given_up;
 pub mod launch_by_name;
 mod launch_children;
 mod launch_find;

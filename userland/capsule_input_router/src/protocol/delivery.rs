@@ -36,6 +36,9 @@ pub const DELIVERY_FLAG_WINDOW: u16 = 1;
 pub const NOTICE_UNPROVEN: u16 = 1;
 /// The auto-lock time passed with no input: the shell locks.
 pub const NOTICE_IDLE_LOCK: u16 = 2;
+/// Held keys were given up: the focus was not known within the hold. The
+/// event code carries how many since the last notice, x how many in all.
+pub const NOTICE_KEYS_GIVEN_UP: u16 = 3;
 /// The event kind a notice carries: none an input device posts.
 pub const NOTICE_KIND: u16 = 0xFFFF;
 

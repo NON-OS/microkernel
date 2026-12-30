@@ -24,7 +24,10 @@ mod ops;
 mod read_u32;
 
 pub use decode::parse;
-pub use delivery::{encode_delivery, DELIVERY_LEN, NOTICE_IDLE_LOCK, NOTICE_KIND, NOTICE_UNPROVEN};
+pub use delivery::{
+    encode_delivery, DELIVERY_LEN, NOTICE_IDLE_LOCK, NOTICE_KEYS_GIVEN_UP, NOTICE_KIND,
+    NOTICE_UNPROVEN,
+};
 pub use encode::{response_header, write_status};
 pub use errno::{E_ACCES, E_BAD_LEN, E_BAD_MAGIC, E_BAD_OP, E_BAD_VERSION, E_BUSY, E_INVAL};
 pub use header::{Request, HDR_LEN, MAGIC, VERSION};
