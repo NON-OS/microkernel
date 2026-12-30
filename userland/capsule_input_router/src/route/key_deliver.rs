@@ -39,6 +39,9 @@ pub fn deliver_key(ctx: &mut Context, pid: u32, event: &InputEvent) -> u32 {
     if !ctx.subscriptions.allows(pid, event.kind) {
         super::recent::note(ctx, pid, event.kind, 0);
         ctx.record(0);
+        if !is_up {
+            super::focus_hold::gave_up(ctx);
+        }
         return 0;
     }
     let delivered = deliver_one(pid, event);
@@ -48,6 +51,9 @@ pub fn deliver_key(ctx: &mut Context, pid: u32, event: &InputEvent) -> u32 {
     }
     if delivered == 0 {
         ctx.forget_pid(pid);
+        if !is_up {
+            super::focus_hold::gave_up(ctx);
+        }
     }
     ctx.record(delivered);
     delivered

@@ -13,8 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The notice of the router that it gave up keys it held while the focus was not
-//! known (capsule_input_router route/focus_hold.rs): said on the debug log
+//! The notice of the router that it gave up keys: held while the focus was
+//! not known, or pressed for a process that refused the send or takes no
+//! keys (capsule_input_router route/focus_hold.rs): said on the debug log
 //! with how many and how many in all, never which key or when, at the
 //! first, the eighth and the sixty-fourth notice. The router writes no log
 //! of its own. Which frame is the notice: state/router_notice.rs.
@@ -33,6 +34,7 @@ pub fn say(frame: &[u8]) {
         return;
     }
     let (now, total) = keys_given_up(frame);
-    let line = Line::new(b"SHELL").text(b"keys given up by the router, the focus not known: ");
+    let why = b"keys given up by the router, the focus not known or the send refused: ";
+    let line = Line::new(b"SHELL").text(why);
     let _ = log(&line.num(now.into()).text(b" now, ").num(total.into()).text(b" in all"));
 }

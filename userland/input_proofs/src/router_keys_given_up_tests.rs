@@ -161,3 +161,42 @@ fn the_shell_says_a_few_notices_a_boot_at_most() {
     let said: Vec<u32> = (0..=100_000).filter(|&n| keys_said_at(n)).collect();
     assert_eq!(said, [1, 8, 64]);
 }
+
+const C: u32 = 22;
+
+/// A key press the window in front cannot take, its inbox full: the router
+/// sends it nowhere else, counts it with the held keys given up and tells
+/// the shell at once. Its release, dropped too, adds nothing.
+#[test]
+fn a_press_the_focus_refuses_is_told_to_the_shell() {
+    let mut ctx = two_windows();
+    nonos_libc::set_full(A, true);
+    key_down(&mut ctx, I, 0);
+    let frames = nonos_libc::take_sent();
+    assert_eq!(told(&frames), vec![(1, 1)]);
+    assert!(frames.iter().all(|(pid, _)| *pid == SHELL), "no key to anyone else");
+    key_up(&mut ctx, I, 0);
+    assert!(told(&nonos_libc::take_sent()).is_empty(), "a release is no key given up");
+    nonos_libc::set_full(A, false);
+    key_down(&mut ctx, I, 0);
+    key_up(&mut ctx, I, 0);
+    assert!(told(&nonos_libc::take_sent()).is_empty(), "a key taken tells nothing");
+}
+
+/// The window in front belongs to a process that takes no keys: the press
+/// is given up and said, as one held too long would be.
+#[test]
+fn a_press_for_a_process_that_takes_no_keys_is_told_to_the_shell() {
+    let mut ctx = two_windows();
+    world::open(C, 0, 400, 100, 100);
+    world::set_focus(C);
+    key_down(&mut ctx, I, 0);
+    assert_eq!(told(&nonos_libc::take_sent()), vec![(1, 1)]);
+    key_up(&mut ctx, I, 0);
+    assert!(told(&nonos_libc::take_sent()).is_empty());
+    // Counted with the held keys: the next hold given up says the sum.
+    raise_unanswered();
+    key_down(&mut ctx, I, 0);
+    let _ = expire(&mut ctx);
+    assert_eq!(told(&nonos_libc::take_sent()), vec![(1, 2)]);
+}

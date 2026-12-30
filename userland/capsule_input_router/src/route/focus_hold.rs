@@ -61,6 +61,14 @@ pub fn pump(ctx: &mut Context) -> Option<Ended> {
 }
 
 /// The shell told of held keys given up since it was last told, if any.
+/// A key press the router could not hand to anyone: the send was refused or
+/// no one takes keys under that pid. Counted with the held keys given up,
+/// and the shell told at once, as at the end of a hold.
+pub fn gave_up(ctx: &mut Context) {
+    ctx.keys_given_up = ctx.keys_given_up.saturating_add(1);
+    tell_given_up(ctx);
+}
+
 fn tell_given_up(ctx: &mut Context) {
     let now = ctx.keys_given_up.saturating_sub(ctx.keys_told);
     if now == 0 {
