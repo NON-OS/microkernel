@@ -22,6 +22,7 @@ use super::runner::Runner;
 use super::Engine;
 use crate::tide::IoError;
 use alloc::vec::Vec;
+use tide_abi::EndState;
 
 impl Engine {
     /// Runs one wave: every wave session with work and background ones up
@@ -59,21 +60,53 @@ impl Engine {
     ) -> Result<usize, IoError> {
         let fitted = self.fit(chosen, budget);
         let proposals = self.proposal_limits(&fitted, budget, draft.is_some());
+        let riders: Vec<usize> = fitted.iter().map(|&(i, _, _)| i).collect();
         if let Some(d) = draft {
-            self.propose(d, &proposals)?;
+            if let Err(e) = self.propose(d, &proposals) {
+                return self.no_room(&riders, e);
+            }
         }
         self.propose_copies(&proposals);
         let plan = self.plan_rows(&fitted);
         if plan.rows.is_empty() {
             return Ok(0);
         }
-        let logits = runner.run(&plan.rows, &plan.tokens, &mut self.kvs, &plan.logits_for)?;
+        let logits = match runner.run(&plan.rows, &plan.tokens, &mut self.kvs, &plan.logits_for) {
+            Ok(logits) => logits,
+            Err(e) => return self.no_room(&riders, e),
+        };
         self.waves += 1;
         let made = self.finish(&plan, &logits);
         let n = |v: usize| v.min(u32::MAX as usize) as u32;
         let (sessions, rows, tokens) = (n(plan.riders.len()), n(plan.rows.len()), n(made));
         self.last_wave = Some(WaveDone { wave: self.waves, sessions, rows, tokens });
         Ok(made)
+    }
+
+    /// A wave the heap had no room for (Memory): the caches of every rider
+    /// cut back to the positions they held before it, and their running
+    /// requests ended with EndState::Memory, so each session is as it was
+    /// before the wave and takes a new request. A draft cache needs no cut:
+    /// its next pass writes from the positions it is known to hold. Any
+    /// other fault is handed back as it came.
+    fn no_room(&mut self, riders: &[usize], e: IoError) -> Result<usize, IoError> {
+        if e != IoError::Memory {
+            return Err(e);
+        }
+        for &i in riders {
+            let (slot, cached) = (self.sessions[i].slot, self.sessions[i].cached);
+            self.kvs[slot].truncate(cached);
+            let spec = self.sessions[i].spec;
+            let base = self.base_for(&spec);
+            let s = &mut self.sessions[i];
+            s.draft.proposed.clear();
+            if let Some(r) = s.request.as_mut().filter(|r| r.running()) {
+                r.state = EndState::Memory;
+                let (id, receipt) = (r.id, r.receipt(&base));
+                self.keep_receipt(id, receipt);
+            }
+        }
+        Ok(0)
     }
 
     /// Give whole riders a share of the rows left after their uncached tokens.

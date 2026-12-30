@@ -11,7 +11,7 @@ grader, so its rate can be read against the rate of the forge.
 from its pin, all three taken on 2026-12-21:
 
 - the model the forge asks on the 4 GB class
-  ([`abi/engine.toml:384`](../../abi/engine.toml#L384 "coder-1.5b")),
+  ([`abi/engine.toml:417`](../../abi/engine.toml#L417 "coder-1.5b")),
   Qwen2.5-Coder 1.5B Instruct Q4_K_M, at the sha256 the tree pins
   ([`userland/capsule_linux/src/linux/file/models/pinned_coder.rs:40`](../../userland/capsule_linux/src/linux/file/models/pinned_coder.rs#L40 "coder-1.5b"),
   [`benchmarks/agent-stacks/fetch_pins.sh:31`](fetch_pins.sh#L31 "model_sha")),

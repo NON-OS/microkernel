@@ -64,7 +64,7 @@ fn keeping_every_layer_is_the_model() {
     let rows: Vec<Row> = (0..3).map(|pos| Row { slot: 0, pos }).collect();
     let run = |cx: Ctx| {
         let mut kv = [KvCache::f16(cx.cfg)];
-        let h = forward(cx, &rows, &[3, 1, 4], &mut kv);
+        let h = forward(cx, &rows, &[3, 1, 4], &mut kv).unwrap();
         logits(cx, &h).iter().map(|v| v.to_bits()).collect::<Vec<u32>>()
     };
     assert_eq!(run(skip), run(cx));

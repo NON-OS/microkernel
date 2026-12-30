@@ -246,6 +246,9 @@ length    = 1
 stop      = 2
 cancelled = 3
 context   = 4
+# The heap had no room for a wave of the request: its session holds the
+# context it held before that wave and takes a new request.
+memory    = 5
 
 # The receipt of a finished request. Nothing in it depends on time, on
 # which other sessions shared a wave, or on the machine beyond its class:

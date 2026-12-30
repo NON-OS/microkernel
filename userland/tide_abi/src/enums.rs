@@ -70,5 +70,5 @@ wire_enum!(
 
 wire_enum!(
     /// Where a request stands, as poll and the receipt report it.
-    EndState { Running = 0, Length = 1, Stop = 2, Cancelled = 3, Context = 4 }
+    EndState { Running = 0, Length = 1, Stop = 2, Cancelled = 3, Context = 4, Memory = 5 }
 );

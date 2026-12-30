@@ -9,7 +9,7 @@ rows (wave and interactive sessions, background ones while slots are
 free, in session order) and hands it to the `Runner` of the model. The runner
 applies each layer to every row before the next layer is needed, then
 the output matrix, and the engine samples the logits of each row
-([`engine/finish.rs:30`](../../../userland/tide_engine/src/engine/finish.rs#L30 "step"), [`engine/runner.rs:25`](../../../userland/tide_engine/src/engine/runner.rs#L25 "Runner")).
+([`engine/finish.rs:31`](../../../userland/tide_engine/src/engine/finish.rs#L31 "step"), [`engine/runner.rs:25`](../../../userland/tide_engine/src/engine/runner.rs#L25 "Runner")).
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%

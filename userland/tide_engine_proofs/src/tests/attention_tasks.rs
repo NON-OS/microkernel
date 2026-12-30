@@ -47,10 +47,10 @@ fn rounds(rows: usize) -> (Vec<(usize, usize)>, usize, usize) {
     let prompt: Vec<Row> =
         (0..rows).flat_map(|slot| (0..3).map(move |pos| Row { slot, pos })).collect();
     let tokens: Vec<u32> = (0..prompt.len() as u32).map(|t| 1 + t % 7).collect();
-    forward(cx, &prompt, &tokens, &mut kv);
+    forward(cx, &prompt, &tokens, &mut kv).unwrap();
     let tally = Tally(Mutex::new(Vec::new()));
     let step: Vec<Row> = (0..rows).map(|slot| Row { slot, pos: 3 }).collect();
-    forward(Ctx { pool: &tally, ..cx }, &step, &vec![4; rows], &mut kv);
+    forward(Ctx { pool: &tally, ..cx }, &step, &vec![4; rows], &mut kv).unwrap();
     let c = m.cfg;
     let (kv_heads, _, hv) = c.cache();
     let heads = rows * c.n_head * hv;
@@ -83,7 +83,7 @@ fn a_prompt_in_blocks_decodes_its_cache_once_for_the_wave() {
     let cx = Ctx { pool: &tally, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let rows: Vec<Row> = (0..20).map(|pos| Row { slot: 0, pos }).collect();
     let tokens: Vec<u32> = (0..20).map(|t| 1 + t % 7).collect();
-    forward(cx, &rows, &tokens, &mut kv);
+    forward(cx, &rows, &tokens, &mut kv).unwrap();
     let (kv_heads, hd, hv) = m.cfg.cache();
     let rounds = tally.0.into_inner().unwrap();
     // Keys then values, each position of each cache head a chunk, once in

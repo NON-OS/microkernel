@@ -43,7 +43,8 @@ fn routes_are_the_most_probable_experts() {
         &(0..5).map(|pos| Row { slot: 0, pos }).collect::<Vec<_>>(),
         &[1, 2, 3, 4, 5],
         &mut [KvCache::f16(&m.cfg)],
-    );
+    )
+    .unwrap();
     let xf = ffn_input(cx, 1, &h);
     let routes = route(cx, 1, &xf);
     let Ffn::Moe { router, .. } = &m.refs.layers[1].ffn else { unreachable!() };
@@ -91,7 +92,7 @@ fn streamed_reads_only_the_experts_it_needs() {
     let before = io.bytes_read();
     let streamed = wave(&t, &mut io, &rows, &[9], &mut a, &[0]).unwrap();
     let read = io.bytes_read() - before;
-    let h = forward(cx, &rows, &[9], &mut b);
+    let h = forward(cx, &rows, &[9], &mut b).unwrap();
     assert_eq!(bits(&streamed), bits(&logits(cx, &h)), "the resident bits");
     let units: u64 = plan.units.iter().map(|u| u.bytes()).sum();
     let Ffn::Moe { gate, up, down, .. } = &m.refs.layers[0].ffn else { unreachable!() };
@@ -112,12 +113,12 @@ fn a_batch_equals_its_steps() {
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let tokens = [3u32, 17, 42, 5, 63, 0, 9];
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
-    let whole = forward(cx, &rows, &tokens, &mut [KvCache::f16(&m.cfg)]);
+    let whole = forward(cx, &rows, &tokens, &mut [KvCache::f16(&m.cfg)]).unwrap();
     let mut kv = [KvCache::f16(&m.cfg)];
     let stepped: Vec<f32> = tokens
         .iter()
         .enumerate()
-        .flat_map(|(pos, t)| forward(cx, &[Row { slot: 0, pos }], &[*t], &mut kv))
+        .flat_map(|(pos, t)| forward(cx, &[Row { slot: 0, pos }], &[*t], &mut kv).unwrap())
         .collect();
     assert_eq!(bits(&whole), bits(&stepped));
 }

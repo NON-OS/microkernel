@@ -18,8 +18,10 @@
 
 use crate::kv::KvCache;
 use crate::quant::{f16_to_f32, f32_to_f16};
+use crate::tide::IoError;
 use alloc::vec;
 use alloc::vec::Vec;
+use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::{Ctx, Row};
 
@@ -29,7 +31,16 @@ const BLOCKED_FROM: usize = 16;
 
 /// `q` holds the query heads of each row; the result, the attended values of each row.
 /// Every row keys and values are already in the cache of its session.
-pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -> Vec<f32> {
+/// The keys and values decoded for a row grow with its context: they are
+/// asked of the heap with a call that can fail, and Memory is the answer
+/// when it has no room, the rows' caches as the wave wrote them.
+pub fn attend(
+    cx: Ctx,
+    layer: usize,
+    rows: &[Row],
+    q: &[f32],
+    kvs: &[KvCache],
+) -> Result<Vec<f32>, IoError> {
     if rows.len() >= BLOCKED_FROM {
         return super::attention_rows::attend_rows(cx, layer, rows, q, kvs);
     }
@@ -37,13 +48,17 @@ pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -
     let (kv_heads, hd, hv) = c.cache();
     let group = c.n_head / kv_heads;
     let mut out = vec![0f32; rows.len() * c.n_head * hv];
+    let short = AtomicBool::new(false);
     // A task to each cache head of a row: its keys and values decoded once
     // for the `group` query heads that read them, not once for each.
     cx.pool.chunks(&mut out, group * hv, &|i, o| {
         let (row, cache_head) = (&rows[i / kv_heads], i % kv_heads);
         let kv = &kvs[row.slot];
         let n = row.pos + 1;
-        let (mut ks, mut vs) = (vec![0f32; n * hd], vec![0f32; n * hv]);
+        let (Some(mut ks), Some(mut vs)) = (zeroed(n * hd), zeroed(n * hv)) else {
+            short.store(true, Ordering::Relaxed);
+            return;
+        };
         for t in 0..n {
             kv.key(cx.kernels, layer, t, cache_head, &mut ks[t * hd..(t + 1) * hd]);
             kv.value(cx.kernels, layer, t, cache_head, &mut vs[t * hv..(t + 1) * hv]);
@@ -53,7 +68,18 @@ pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -
             one(cx, &q[at..at + hd], &ks, &vs, o);
         }
     });
-    out
+    match short.into_inner() {
+        true => Err(IoError::Memory),
+        false => Ok(out),
+    }
+}
+
+/// `n` zeros, asked of the heap with a call that can fail.
+pub(super) fn zeroed(n: usize) -> Option<Vec<f32>> {
+    let mut v = Vec::new();
+    v.try_reserve_exact(n).ok()?;
+    v.resize(n, 0.0);
+    Some(v)
 }
 
 /// The one head of one row over its `ks` and `vs`, every position up to its own

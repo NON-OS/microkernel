@@ -19,6 +19,7 @@ use super::{apply_layer, Ctx};
 use crate::kv::KvCache;
 use crate::model::{ModelRefs, Store};
 use crate::quant::dequantize_row;
+use crate::tide::IoError;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -43,8 +44,14 @@ pub fn embed(store: &dyn Store, m: &ModelRefs, tokens: &[u32]) -> Vec<f32> {
 }
 
 /// One pass of every layer over a batch: each row token embedded, then
-/// layer after layer. Returns the rows' final hidden states.
-pub fn forward(cx: Ctx, rows: &[Row], tokens: &[u32], kvs: &mut [KvCache]) -> Vec<f32> {
+/// layer after layer. Returns the rows' final hidden states, or Memory
+/// when the heap has no room for the attention of a row.
+pub fn forward(
+    cx: Ctx,
+    rows: &[Row],
+    tokens: &[u32],
+    kvs: &mut [KvCache],
+) -> Result<Vec<f32>, IoError> {
     forward_between(cx, rows, tokens, kvs, None)
 }
 
@@ -55,15 +62,15 @@ pub fn forward_between(
     tokens: &[u32],
     kvs: &mut [KvCache],
     between: Option<&dyn Fn()>,
-) -> Vec<f32> {
+) -> Result<Vec<f32>, IoError> {
     let mut h = embed(cx.store, cx.refs, tokens);
     for layer in 0..cx.cfg.n_layer {
-        apply_layer(cx, layer, rows, &mut h, kvs);
+        apply_layer(cx, layer, rows, &mut h, kvs)?;
         if let Some(f) = between {
             f();
         }
     }
-    h
+    Ok(h)
 }
 
 /// The layers `span` of a pass over the hidden states `h`: the part of a
@@ -76,8 +83,6 @@ pub fn forward_span(
     h: &mut [f32],
     kvs: &mut [KvCache],
     span: core::ops::Range<usize>,
-) {
-    for layer in span {
-        apply_layer(cx, layer, rows, h, kvs);
-    }
+) -> Result<(), IoError> {
+    span.into_iter().try_for_each(|layer| apply_layer(cx, layer, rows, h, kvs))
 }

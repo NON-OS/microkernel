@@ -52,13 +52,13 @@ impl Runner for Split<'_> {
         let (layers, e) = (self.first.cfg.n_layer, self.first.cfg.n_embd);
         let at = self.at.min(layers);
         let mut h = embed(self.first.store, self.first.refs, tokens);
-        forward_span(self.first, rows, &mut h, kvs, 0..at);
+        forward_span(self.first, rows, &mut h, kvs, 0..at)?;
         let mut h = (self.cross)(h)?;
         // States of another shape are not the states that were sent.
         if h.len() != rows.len() * e {
             return Err(IoError::Range);
         }
-        forward_span(self.second, rows, &mut h, kvs, at..layers);
+        forward_span(self.second, rows, &mut h, kvs, at..layers)?;
         let picked: Vec<f32> =
             logits_for.iter().flat_map(|r| h[r * e..(r + 1) * e].iter().copied()).collect();
         Ok(logits(self.second, &picked))

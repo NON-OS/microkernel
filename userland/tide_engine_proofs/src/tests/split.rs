@@ -82,7 +82,7 @@ fn parts_join_into_the_model() {
         let run = |file: &[u8], refs: &ModelRefs| {
             let store = Resident { file };
             let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &cfg, refs };
-            let h = forward(cx, &rows, &tokens, &mut [KvCache::f16(&cfg)]);
+            let h = forward(cx, &rows, &tokens, &mut [KvCache::f16(&cfg)]).unwrap();
             bits(&logits(cx, &h[2 * cfg.n_embd..]))
         };
         let want = run(&whole, &refs);

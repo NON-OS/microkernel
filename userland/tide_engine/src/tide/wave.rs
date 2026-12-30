@@ -93,7 +93,7 @@ pub fn wave(
             UnitKind::Layer(l) if moe => {
                 moe_layer(t, io, core, l, (rows, &mut h, kvs), next, ahead)?
             }
-            UnitKind::Layer(l) => apply_layer(cx, l, rows, &mut h, kvs),
+            UnitKind::Layer(l) => apply_layer(cx, l, rows, &mut h, kvs)?,
             UnitKind::Head { first, rows: n } => {
                 head(cx, &t.plan.out_norm, &h, logits_for, first, n, &mut logits)
             }

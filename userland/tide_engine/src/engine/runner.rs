@@ -78,7 +78,7 @@ impl Runner for Resident<'_> {
         kvs: &mut [KvCache],
         logits_for: &[usize],
     ) -> Result<Vec<f32>, IoError> {
-        let h = forward_between(self.cx, rows, tokens, kvs, self.between);
+        let h = forward_between(self.cx, rows, tokens, kvs, self.between)?;
         let e = self.cx.cfg.n_embd;
         let picked: Vec<f32> =
             logits_for.iter().flat_map(|r| h[r * e..(r + 1) * e].iter().copied()).collect();

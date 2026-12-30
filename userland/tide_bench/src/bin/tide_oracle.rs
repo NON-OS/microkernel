@@ -46,7 +46,8 @@ fn rate(m: &Loaded, k: &'static Kernels, threads: usize, prompt: &[u32], n: usiz
     let cx = Ctx { pool: &pool, kernels: k, store: &store, cfg: &m.cfg, refs: &m.refs };
     let mut kvs = [KvCache::f16(&m.cfg)];
     let mut step = |rows: &[Row], tokens: &[u32]| {
-        let h = forward(cx, rows, tokens, &mut kvs);
+        let h =
+            forward(cx, rows, tokens, &mut kvs).unwrap_or_else(|e| fail(format!("forward: {e:?}")));
         logits(cx, &h[h.len() - m.cfg.n_embd..])
     };
     let rows: Vec<Row> = (0..prompt.len()).map(|pos| Row { slot: 0, pos }).collect();

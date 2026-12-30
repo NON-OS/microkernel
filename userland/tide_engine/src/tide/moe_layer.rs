@@ -40,7 +40,7 @@ pub(super) fn moe_layer(
     ahead: Option<(usize, &Spans)>,
 ) -> Result<(), IoError> {
     let (c, cx) = (t.cfg, t.cx(core));
-    attention_block(cx, l, rows, h, kvs);
+    attention_block(cx, l, rows, h, kvs)?;
     let xf = ffn_input(cx, l, h);
     let routes = route(cx, l, &xf);
     if let Some(p) = t.hooks.profile {

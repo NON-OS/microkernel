@@ -28,7 +28,7 @@ use tide_abi::KvBits;
 /// fewest of `tries` passes through every layer, each on a cache of its
 /// own, timed by `clock` in nanoseconds, over the count of the layers. A
 /// pass of one token reads every weight of the layers once, as a decode
-/// wave does.
+/// wave does. u64::MAX when the heap has no room for a pass.
 pub fn layer_ns(cx: Ctx, tries: usize, clock: &mut dyn FnMut() -> u64) -> u64 {
     let (layers, rows) = (cx.cfg.n_layer, [Row { slot: 0, pos: 0 }]);
     let mut least = u64::MAX;
@@ -36,7 +36,9 @@ pub fn layer_ns(cx: Ctx, tries: usize, clock: &mut dyn FnMut() -> u64) -> u64 {
         let mut kvs = [KvCache::f16(cx.cfg)];
         let mut h = embed(cx.store, cx.refs, &[0]);
         let start = clock();
-        forward_span(cx, &rows, &mut h, &mut kvs, 0..layers);
+        if forward_span(cx, &rows, &mut h, &mut kvs, 0..layers).is_err() {
+            return u64::MAX;
+        }
         least = least.min(clock().saturating_sub(start));
     }
     least / layers.max(1) as u64

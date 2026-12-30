@@ -44,7 +44,7 @@ fn wave(pool: &dyn Pool) -> Vec<u32> {
     let cx = Ctx { pool, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let mut kvs = [KvCache::f16(&m.cfg), KvCache::f16(&m.cfg)];
     let (rs, toks): (Vec<Row>, Vec<u32>) = rows().into_iter().unzip();
-    bits(&forward(cx, &rs, &toks, &mut kvs))
+    bits(&forward(cx, &rs, &toks, &mut kvs).unwrap())
 }
 
 fn alone() -> Vec<u32> {
@@ -52,7 +52,10 @@ fn alone() -> Vec<u32> {
     let store = Resident { file: &m.file };
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let mut kvs = [KvCache::f16(&m.cfg), KvCache::f16(&m.cfg)];
-    rows().into_iter().flat_map(|(r, t)| bits(&forward(cx, &[r], &[t], &mut kvs))).collect()
+    rows()
+        .into_iter()
+        .flat_map(|(r, t)| bits(&forward(cx, &[r], &[t], &mut kvs).unwrap()))
+        .collect()
 }
 
 #[test]

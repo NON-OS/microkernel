@@ -32,7 +32,7 @@ fn added(m: &super::forward::Open, layer: usize, h: &[f32]) -> Vec<f32> {
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let rows: Vec<Row> = (0..h.len() / m.cfg.n_embd).map(|pos| Row { slot: 0, pos }).collect();
     let mut out = h.to_vec();
-    attention_block(cx, layer, &rows, &mut out, &mut [KvCache::f16(&m.cfg)]);
+    attention_block(cx, layer, &rows, &mut out, &mut [KvCache::f16(&m.cfg)]).unwrap();
     out.iter().zip(h).map(|(a, b)| a - b).collect()
 }
 

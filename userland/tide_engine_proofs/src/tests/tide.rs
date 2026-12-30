@@ -55,14 +55,14 @@ fn streamed_equals_resident() {
         [KvCache::f16(&m.cfg), KvCache::f16(&m.cfg)],
     );
     let streamed = wave(&t, &mut io, &rows, &tokens, &mut a, &[2, 4]).unwrap();
-    let h = forward(cx, &rows, &tokens, &mut b);
+    let h = forward(cx, &rows, &tokens, &mut b).unwrap();
     let e = m.cfg.n_embd;
     let picked: Vec<f32> = [2, 4].iter().flat_map(|r| h[r * e..(r + 1) * e].to_vec()).collect();
     assert_eq!(bits(&streamed), bits(&logits(cx, &picked)), "prefill");
 
     let next = [Row { slot: 0, pos: 3 }, Row { slot: 1, pos: 2 }];
     let streamed = wave(&t, &mut io, &next, &[7, 8], &mut a, &[0, 1]).unwrap();
-    let h = forward(cx, &next, &[7, 8], &mut b);
+    let h = forward(cx, &next, &[7, 8], &mut b).unwrap();
     assert_eq!(bits(&streamed), bits(&logits(cx, &h)), "decode");
     assert_eq!(io.most_in_flight, 2, "the next unit is read while one computes, never more");
 }

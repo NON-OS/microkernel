@@ -81,7 +81,8 @@ impl State {
         first
     }
 
-    /// A fresh conversation from `ids`: its first token, greedy.
+    /// A fresh conversation from `ids`: its first token, greedy; None when
+    /// it does not fit the context or the heap has no room for its pass.
     pub fn start(&mut self, ids: Vec<u32>) -> Option<u32> {
         if ids.is_empty() || ids.len() >= self.cfg.n_ctx {
             return None;
@@ -90,18 +91,18 @@ impl State {
         self.turn = false;
         let rows: Vec<Row> = (0..ids.len()).map(|pos| Row { slot: 0, pos }).collect();
         self.pos = ids.len();
-        self.last = sample(&self.step(&rows, &ids), &Sampling::GREEDY, ids.len() as u64);
+        self.last = sample(&self.step(&rows, &ids)?, &Sampling::GREEDY, ids.len() as u64);
         Some(self.last)
     }
 
     /// The token after the last, or None at the end of the context or,
-    /// in a chat, of the turn.
+    /// in a chat, of the turn, or when the heap has no room for its pass.
     pub fn next(&mut self) -> Option<u32> {
         if (self.turn && self.tok.ends(self.last)) || self.pos + 1 >= self.cfg.n_ctx {
             return None;
         }
         let pos = self.pos;
-        let l = self.step(&[Row { slot: 0, pos }], &[self.last]);
+        let l = self.step(&[Row { slot: 0, pos }], &[self.last])?;
         self.last = sample(&l, &Sampling::GREEDY, pos as u64 + 1);
         self.pos += 1;
         Some(self.last)
@@ -111,13 +112,14 @@ impl State {
         self.tok.decode(&[token])
     }
 
-    /// The logits after the last of `rows`.
-    fn step(&mut self, rows: &[Row], ids: &[u32]) -> Vec<f32> {
+    /// The logits after the last of `rows`; None when the heap has no room
+    /// for the pass.
+    fn step(&mut self, rows: &[Row], ids: &[u32]) -> Option<Vec<f32>> {
         let store = Resident { file: &self.file };
         let kernels = tide_engine::kernels::best();
         let cx =
             Ctx { pool: crate::pool(), kernels, store: &store, cfg: &self.cfg, refs: &self.refs };
-        let h = forward(cx, rows, ids, &mut self.kv);
-        logits(cx, &h[h.len() - self.cfg.n_embd..])
+        let h = forward(cx, rows, ids, &mut self.kv).ok()?;
+        Some(logits(cx, &h[h.len() - self.cfg.n_embd..]))
     }
 }

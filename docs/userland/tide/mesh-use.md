@@ -22,7 +22,7 @@ A pair can run a model neither machine holds whole. The first machine
 embeds the tokens and runs layers `0..at`; the hidden states cross the
 pair; the second runs the rest and the logits. `Split`
 ([`engine/split.rs:35`](../../../userland/tide_engine/src/engine/split.rs#L35 "Split")) is a runner of the engine that does a pass this way, over
-`forward_span` ([`forward/wave.rs:73`](../../../userland/tide_engine/src/forward/wave.rs#L73 "forward_span")). A layer reads and writes its
+`forward_span` ([`forward/wave.rs:80`](../../../userland/tide_engine/src/forward/wave.rs#L80 "forward_span")). A layer reads and writes its
 own rows of the caches and nothing of another layer, so the spans of a
 pass, run in order, are the pass.
 
@@ -39,7 +39,7 @@ time one layer takes it, and how many layers it has room for
 ([`src/split.rs:37`](../../../userland/tide_mesh/src/split.rs#L37 "split")). Of the splits both have room for, the
 one with the shortest pass is taken, so the faster machine takes as many
 layers as it holds; a model the two cannot hold between them has no split
-([`tests/splits.rs:31`](../../../userland/tide_mesh/src/tests/splits.rs#L31 "the_faster_machine_takes_as_many_layers_as_it_holds"), [`tests/splits.rs:41`](../../../userland/tide_mesh/src/tests/splits.rs#L41 "a_model_the_pair_cannot_hold_has_no_split")). A machine measures both itself ([`engine/measure.rs:32`](../../../userland/tide_engine/src/engine/measure.rs#L32 "layer_ns"), [`engine/measure.rs:64`](../../../userland/tide_engine/src/engine/measure.rs#L64 "room")): `layer_ns` times a
+([`tests/splits.rs:31`](../../../userland/tide_mesh/src/tests/splits.rs#L31 "the_faster_machine_takes_as_many_layers_as_it_holds"), [`tests/splits.rs:41`](../../../userland/tide_mesh/src/tests/splits.rs#L41 "a_model_the_pair_cannot_hold_has_no_split")). A machine measures both itself ([`engine/measure.rs:32`](../../../userland/tide_engine/src/engine/measure.rs#L32 "layer_ns"), [`engine/measure.rs:66`](../../../userland/tide_engine/src/engine/measure.rs#L66 "room")): `layer_ns` times a
 pass of one token through every layer, the fewest of its tries over the
 count of the layers, and `room` counts the layers its free bytes hold, each
 at the largest layer of the model, routed experts included, with the cache
