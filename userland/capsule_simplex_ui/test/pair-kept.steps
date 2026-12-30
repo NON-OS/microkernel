@@ -120,6 +120,8 @@ b:then:[SIMPLEX] name asked:600
 b:type:keptchatb
 b:key:ret
 b:then:[SIMPLEX] core ready:900
+a:logged:[ANON] hsdir ring whole:600
+b:logged:[ANON] hsdir ring whole:600
 a:type:/server {SMP}
 a:key:ret
 b:type:/server {SMP}

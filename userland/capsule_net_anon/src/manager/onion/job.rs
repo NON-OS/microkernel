@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! What one lookup holds while it runs.
 
 extern crate alloc;
@@ -74,6 +73,9 @@ pub struct OnionJob {
     pub step_deadline: u64,
     /// Responsible HSDirs not yet asked, in the order they will be.
     pub hsdirs: Vec<Relay>,
+    /// Opened before the ring was whole: the HSDirs are picked once it is
+    /// (manager/ring_rule.rs).
+    pub ring_waits: bool,
     /// Introduction points not yet tried.
     pub intro_points: Vec<IntroPoint>,
     pub cookie: [u8; 20],

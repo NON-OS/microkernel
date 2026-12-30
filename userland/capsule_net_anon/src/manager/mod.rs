@@ -56,6 +56,7 @@ mod pump;
 pub mod refresh_rule;
 mod relays;
 mod retire;
+pub mod ring_rule;
 mod roll;
 mod route_wait;
 pub mod route_wait_rule;

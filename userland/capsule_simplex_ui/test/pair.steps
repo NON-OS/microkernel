@@ -90,6 +90,8 @@ then:[SIMPLEX] name asked:600
 type:pairuser1
 key:ret
 then:[SIMPLEX] core ready:900
+a:logged:[ANON] hsdir ring whole:600
+b:logged:[ANON] hsdir ring whole:600
 a:type:/server {SMP}
 a:key:ret
 b:type:/server {SMP}

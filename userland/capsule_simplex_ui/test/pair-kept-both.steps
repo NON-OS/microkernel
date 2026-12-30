@@ -86,6 +86,8 @@ b:type:bobkept
 b:key:ret
 b:then:[SIMPLEX] core ready:900
 a:say:Both take the test server, an onion service over live Tor
+a:logged:[ANON] hsdir ring whole:600
+b:logged:[ANON] hsdir ring whole:600
 a:type:/server {SMP}
 a:key:ret
 b:type:/server {SMP}
