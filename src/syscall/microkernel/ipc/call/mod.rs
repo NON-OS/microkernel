@@ -23,9 +23,11 @@ mod marks;
 mod settle;
 mod silence;
 mod silence_table;
+mod stall_said;
 mod sys_ipc_call;
 mod token;
 mod verdict;
 
 pub(super) use late_drops::note_drop;
+pub(super) use stall_said::{undelivered, Undelivered};
 pub use sys_ipc_call::sys_ipc_call;

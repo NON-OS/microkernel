@@ -22,13 +22,17 @@
 //! thread holds its own: shared, one test's capture swallowed another's
 //! reply and its release sent a second one.
 
-use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize};
+use core::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, AtomicUsize};
 
 pub(super) struct Served {
     pub(super) sender: AtomicU32,
     pub(super) vouched: AtomicBool,
     pub(super) capture: AtomicBool,
     pub(super) captured_len: AtomicUsize,
+    /// Replies sent for the request being served (reply.rs).
+    pub(super) sent: AtomicU32,
+    /// The errno of the last reply the kernel refused, 0 for none.
+    pub(super) refused: AtomicI64,
 }
 
 impl Served {
@@ -38,6 +42,8 @@ impl Served {
             vouched: AtomicBool::new(false),
             capture: AtomicBool::new(false),
             captured_len: AtomicUsize::new(0),
+            sent: AtomicU32::new(0),
+            refused: AtomicI64::new(0),
         }
     }
 }

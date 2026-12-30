@@ -53,6 +53,21 @@ fn cpu() -> u32 {
     crate::smp::cpu_id() as u32
 }
 
+/// The last timed wait of `pid`: its deadline, the CPU it slept on and when
+/// the sweep woke it (0: not yet); None when the slot holds another pid.
+pub fn reading(pid: u32) -> Option<(u64, u32, u64)> {
+    let s = slot(pid);
+    if s.pid.load(Ordering::Acquire) != pid {
+        return None;
+    }
+    let got = (
+        s.deadline_ms.load(Ordering::Relaxed),
+        s.cpu.load(Ordering::Relaxed),
+        s.woken_ns.load(Ordering::Relaxed),
+    );
+    (s.pid.load(Ordering::Acquire) == pid).then_some(got)
+}
+
 /// `pid` sleeps until `deadline_ms`, on this CPU.
 pub(super) fn slept(pid: u32, deadline_ms: u64) {
     let s = slot(pid);

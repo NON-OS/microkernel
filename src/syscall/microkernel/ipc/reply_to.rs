@@ -59,6 +59,9 @@ pub fn sys_ipc_reply_to(request: u64, buf: u64, len: usize) -> i64 {
         }
         Err(_) => ERRNO_NOMEM,
     };
+    if rc < 0 {
+        super::call::undelivered(server, super::call::Undelivered::Errno(rc));
+    }
     // Delivered or not, the entry goes; a caller waiting on it looks once more.
     pending_reply::delivered(server, request);
     rc

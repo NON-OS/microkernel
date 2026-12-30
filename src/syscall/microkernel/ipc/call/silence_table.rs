@@ -27,7 +27,14 @@ static TABLE: Mutex<Silence> = Mutex::new(Silence::new(DEFAULT_MS));
 
 /// After the late call `token` of `pair` to `name`: unanswered on `site` when
 /// it ends a silence of the default's length, and any pair it evicted, by port.
-pub(super) fn report(site: &Site, (pair, token): (Pair, u64), name: &str, waited_ms: u64) {
+/// `said` runs after the unanswered line, when this call made the pair silent.
+pub(super) fn report(
+    site: &Site,
+    (pair, token): (Pair, u64),
+    name: &str,
+    waited_ms: u64,
+    said: impl FnOnce(),
+) {
     let now = crate::time::timestamp_millis();
     let [this, evicted] = TABLE.lock().late(pair, now.saturating_sub(waited_ms), now, token);
     if this.is_some() {
@@ -35,6 +42,9 @@ pub(super) fn report(site: &Site, (pair, token): (Pair, u64), name: &str, waited
     }
     if let Some(other) = evicted {
         site.silent(other.port);
+    }
+    if this.is_some() {
+        said();
     }
 }
 

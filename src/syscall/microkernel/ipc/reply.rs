@@ -48,6 +48,8 @@ pub fn sys_ipc_reply(dest_pid: u64, buf: u64, len: usize) -> i64 {
     // request this server dequeued last when it is that of this caller, else the
     // caller oldest (pending_reply/reply_rule.rs).
     let Some(token) = pending_reply::take_for_reply(caller_pid, &dest) else {
+        // Dropped with 0 to the server: noted for a starved call to say.
+        super::call::undelivered(caller_pid, super::call::Undelivered::NoEntry);
         return 0;
     };
     let from = StackName::proc(caller_pid);
@@ -56,5 +58,9 @@ pub fn sys_ipc_reply(dest_pid: u64, buf: u64, len: usize) -> i64 {
         Err(_) => return ERRNO_NOMEM,
     };
     msg.correlation = token;
-    deliver(caller_pid, dest_pid, &dest, msg)
+    let rc = deliver(caller_pid, dest_pid, &dest, msg);
+    if rc < 0 {
+        super::call::undelivered(caller_pid, super::call::Undelivered::Errno(rc));
+    }
+    rc
 }

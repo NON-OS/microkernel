@@ -50,7 +50,8 @@ pub use error::{InboxError, StrictEnqueueError};
 pub(crate) use inbox::sender_group;
 pub use owner_of::owner_of;
 pub use query::{
-    capacity, clear, exists, get_inbox_stats, is_empty, is_full, len, peek, try_dequeue_existing,
+    capacity, clear, exists, get_inbox_stats, is_empty, is_full, len, peek, probe,
+    try_dequeue_existing,
 };
 pub use register::{
     register_inbox, register_inbox_with_capacity, register_or_get_bootstrap_inbox, unregister_inbox,

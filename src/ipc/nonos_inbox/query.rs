@@ -39,6 +39,12 @@ pub fn len(module: &str) -> usize {
     REGISTRY.read().map.get(module).map(|i| i.len()).unwrap_or(0)
 }
 
+/// The depth of `module`, when its oldest message was queued, and whether a
+/// message of `correlation` is still queued; None for no such inbox.
+pub fn probe(module: &str, correlation: u64) -> Option<(usize, Option<u64>, bool)> {
+    REGISTRY.read().map.get(module).map(|i| i.probe(correlation))
+}
+
 pub fn is_full(module: &str) -> bool {
     REGISTRY.read().map.get(module).map(|i| i.is_full()).unwrap_or(false)
 }

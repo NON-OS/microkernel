@@ -68,6 +68,7 @@ mod orphan_tests;
 mod quarantine_tests;
 mod served_tests;
 mod shared_slot_tests;
+mod slow_line_tests;
 mod stale_slot_tests;
 mod stall_answer_tests;
 mod status_tests;
