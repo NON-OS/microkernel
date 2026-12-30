@@ -14,7 +14,9 @@
 -module(erlang_test_case).
 -export([run/2]).
 
+-ifndef(LIMIT).
 -define(LIMIT, 180).
+-endif.
 
 run(Name, Index) ->
     {ok, {Suite, Groups, Case}} = erlang_test_cases:name(Name),
@@ -42,12 +44,28 @@ guarded(Steps) ->
                  {'DOWN', Ref, process, Pid, {erlang_test_done, R}} -> R;
                  {'DOWN', Ref, process, Pid, Other} -> {fail, {died, Other}}
              after ?LIMIT * 1000 ->
+                     Where = where(Pid),
                      exit(Pid, kill),
                      receive {'DOWN', Ref, process, Pid, _} -> ok end,
-                     {timeout, io_lib:format("still running after ~b s", [?LIMIT])}
+                     {timeout, io_lib:format("still running after ~b s~ts", [?LIMIT, Where])}
              end,
     erlang_test_sink:stop(Sink),
     Result.
+
+%% Where a case that ran past its time was, taken before it is stopped: its
+%% status and the top of its stack, so a hang names the call it waits in.
+where(Pid) ->
+    case erlang:process_info(Pid, [status, current_stacktrace]) of
+        [{status, Status}, {current_stacktrace, Stack}] ->
+            Frames = [frame(F) || F <- lists:sublist(Stack, 3)],
+            io_lib:format(", ~p in ~ts", [Status, lists:join(" < ", Frames)]);
+        undefined ->
+            ""
+    end.
+
+frame({M, F, A, _}) when is_integer(A) -> io_lib:format("~p:~p/~b", [M, F, A]);
+frame({M, F, Args, _}) when is_list(Args) -> io_lib:format("~p:~p/~b", [M, F, length(Args)]);
+frame(_) -> "?".
 
 steps(Suite, Groups, Case, Config) ->
     case code:ensure_loaded(Suite) of
