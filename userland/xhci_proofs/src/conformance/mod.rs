@@ -38,6 +38,7 @@ mod bus_master_erst_tests;
 mod bus_master_tests;
 mod cap_tests;
 mod debounce_failed_tests;
+mod debounce_slow_tests;
 mod encoding_tests;
 mod erst_fetch_tests;
 mod halt_tests;

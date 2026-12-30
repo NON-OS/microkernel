@@ -22,7 +22,7 @@ pub(crate) mod drain_events;
 mod interrupt_out;
 pub(crate) mod isoch;
 pub(crate) mod park;
-mod port;
+pub(crate) mod port;
 pub(crate) mod ring_doorbell;
 pub(crate) mod transfer;
 pub use ack_irq::ack_irq;
