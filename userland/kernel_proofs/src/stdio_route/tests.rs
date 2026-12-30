@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::route::{
-    err_step, has_reader, may_drain, step, when_full, ErrRoute, ErrStep, Full, NotTheParent, Route,
-    Routes, StdinRoute, Step, MAX_HOPS, ROUTE_BITS, STDERR_BITS, STDIN_BITS,
+    err_step, has_reader, kept_after_end, may_drain, step, when_full, ErrRoute, ErrStep, Full,
+    NotTheParent, Route, Routes, StdinRoute, Step, MAX_HOPS, ROUTE_BITS, STDERR_BITS, STDIN_BITS,
 };
 
 #[test]
@@ -160,4 +160,14 @@ fn only_output_a_process_launched_has_a_reader() {
     assert!(!has_reader(Some(0)));
     // No record of it: nobody reads it either.
     assert!(!has_reader(None));
+}
+
+#[test]
+fn only_the_output_of_a_launched_leader_outlives_it() {
+    assert!(kept_after_end(70, true));
+    // A thread: its inbox holds replies, not output.
+    assert!(!kept_after_end(70, false));
+    // A child of the kernel: no parent will ever drain it.
+    assert!(!kept_after_end(0, true));
+    assert!(!kept_after_end(0, false));
 }

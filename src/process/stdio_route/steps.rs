@@ -82,6 +82,14 @@ pub fn has_reader(parent: Option<u32>) -> bool {
     parent.is_some_and(|p| may_drain(p, Some(p)).is_ok())
 }
 
+/// Whether the output of an ended process is kept until its parent drains
+/// it: never a thread's, whose inbox holds its replies, and only output
+/// with a reader. A child of the kernel kept would hold one of the few slots
+/// of the kept (process/exit/postmortem.rs) until a real child pushed it out.
+pub fn kept_after_end(parent: u32, leader: bool) -> bool {
+    leader && has_reader(Some(parent))
+}
+
 /// What a write to a full inbox, reached by `route`, comes to.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Full {

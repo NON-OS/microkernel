@@ -89,7 +89,8 @@ pub(super) fn end_record(pcb: &ProcessControlBlock, exit_code: i32, by_signal: b
      * goes below.
      */
     let native_leader = group == pid && crate::process::foreign::supervisor_of(pid).is_none();
-    if !keep || (group != 0 && group != pid) {
+    let leader = group == 0 || group == pid;
+    if !keep || !crate::process::stdio_route::kept_after_end(pcb.parent_pid(), leader) {
         super::postmortem::forget_thread(pid);
     } else {
         super::postmortem::retain(pid, pcb.parent_pid());
