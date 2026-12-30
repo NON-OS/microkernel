@@ -25,7 +25,7 @@ use crate::state::Context;
 const K_SPACE: u32 = 0x20;
 
 const OFF_MEANS: &[&[u8]] = &[
-    b"An app turned off is not started and does not open. Without Linux and Qwen, Linux packages do not run either.",
+    b"An app turned off is not started and does not open. Turning off Linux and Qwen also stops every Linux package.",
 ];
 
 const KEYS: &[Key] =
