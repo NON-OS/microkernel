@@ -18,6 +18,9 @@
 //! into parts in name order, each part at most one pack by a bound that
 //! holds whatever the layout, and a file too large for a pack of its own
 //! cut into pieces at a fixed size (piece.rs), each in a part of its own.
+//! A piece the image already cut (tools/nonos_linux_pack image_pieces.py,
+//! sized so it alone makes a pack) is a part of its own as it came: the
+//! build of that part says whether it fits.
 //! Every source borrows the package's bytes: nothing of it is copied here.
 
 use alloc::vec::Vec;
@@ -61,26 +64,29 @@ pub fn piece_room(name_len: usize) -> usize {
 }
 
 /// The parts of a package, each to be built as one pack; one part when it
-/// fits one pack, as it was before parts. `id` gives the first bytes of the
-/// BLAKE3 of a whole file, which each of its pieces names it by. Refused
-/// when a source is a piece already, a file is past what pieces reach, or
-/// it takes more than MAX_PARTS parts.
+/// fits one pack and holds no piece, as it was before parts. `id` gives the
+/// first bytes of the BLAKE3 of a whole file, which each of its pieces
+/// names it by. Refused when a file is past what pieces reach, or it takes
+/// more than MAX_PARTS parts.
 pub fn split<'a>(
     sources: Vec<Source<'a>>,
     id: impl Fn(&[u8]) -> [u8; DIGEST_LEN],
 ) -> Result<Vec<Vec<Source<'a>>>, Refused> {
     let mut sources = sources;
     sources.sort_by(|a, b| a.name.cmp(&b.name));
-    if sources.iter().any(|s| s.piece.is_some()) {
-        return Err(Refused::Build);
-    }
+    // The pieces of a file share its name, which a pack holds once.
+    let pieced = sources.iter().any(|s| s.piece.is_some());
     let total: usize = sources.iter().map(|s| cost(s, false)).sum();
-    if bound(total) <= MAX_PACK {
+    if bound(total) <= MAX_PACK && !pieced {
         return Ok(alloc::vec![sources]);
     }
     let mut parts: Vec<Vec<Source<'a>>> = Vec::new();
     let (mut open, mut used): (Vec<Source<'a>>, usize) = (Vec::new(), 0);
     for s in sources {
+        if s.piece.is_some() {
+            parts.push(alloc::vec![s]);
+            continue;
+        }
         if bound(cost(&s, false)) > MAX_PACK && s.kind == Kind::File {
             // Too large for a part of its own: each piece is one part.
             for p in pieces(&s, &id)? {

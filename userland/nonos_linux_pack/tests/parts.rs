@@ -24,7 +24,13 @@ mod common;
 use common::{src, vimish};
 use nonos_linux_pack::parts::{decode, encode, whole, Part, PARTS_MAGIC};
 use nonos_linux_pack::split::{piece_room, split, MAX_PARTS};
-use nonos_linux_pack::{build, Kind, Pack, Refused, Source, MAX_PACK, PAGE};
+use nonos_linux_pack::{build, Kind, Pack, Piece, Refused, Source, MAX_PACK, PAGE};
+use nonos_linux_pack::{ENTRY_LEN, HEADER_LEN, PIECE_LEN};
+
+/// The data alignment and page digest width of format.rs, as the image
+/// packer reads them (nonos_market_catalogue pack_size).
+const DATA_ALIGN: usize = 4096;
+const DIGEST_LEN: usize = 16;
 
 /// The size of simplex-chat v7.0.3, the core the window runs.
 const CORE: usize = 79_544_320;
@@ -123,15 +129,109 @@ fn small_files_past_one_pack_go_on_in_the_next() {
     }
 }
 
+/// The longest piece the image packer cuts (tools/nonos_linux_pack
+/// image_pieces.py `room`): whole pages that, with the head of a pack of
+/// it alone rounded up to the data, make at most one pack.
+fn image_room(name_len: usize) -> usize {
+    let mut n = MAX_PACK / PAGE * PAGE;
+    loop {
+        let head = HEADER_LEN + ENTRY_LEN + name_len + DIGEST_LEN * (n / PAGE) + PIECE_LEN;
+        if head.div_ceil(DATA_ALIGN) * DATA_ALIGN + n <= MAX_PACK {
+            return n;
+        }
+        n -= PAGE;
+    }
+}
+
+/// `body` cut as the image packer cuts it, each piece a source.
+fn image_pieces<'a>(name: &str, body: &'a [u8]) -> Vec<Source<'a>> {
+    let room = image_room(name.len());
+    let count = body.len().div_ceil(room) as u16;
+    let whole = id(body);
+    body.chunks(room)
+        .enumerate()
+        .map(|(n, chunk)| Source {
+            piece: Some(Piece {
+                number: n as u16,
+                count,
+                at: (n * room) as u64,
+                whole: body.len() as u64,
+                id: whole,
+            }),
+            ..src(name, Kind::File, false, chunk)
+        })
+        .collect()
+}
+
 #[test]
-fn a_source_already_a_piece_is_not_split() {
-    let core = noise(CORE, 5);
-    let mut pieced = split(vec![src("big", Kind::File, false, &core)], id).unwrap();
-    let piece = pieced.remove(0).remove(0);
-    assert!(piece.piece.is_some());
-    let small = noise(10, 1);
-    let again = vec![piece, src("small", Kind::File, false, &small)];
-    assert!(matches!(split(again, id), Err(Refused::Build)));
+fn pieces_the_image_cut_are_each_a_part_and_give_the_file_back() {
+    // The size of the LLVM library a package of llvm21-libs carries, past
+    // one pack, as the image delivers it: already in pieces.
+    let lib = noise(2 * MAX_PACK + 12_345, 11);
+    let name = "usr/lib/libLLVM.so.21.1";
+    let mut sources = image_pieces(name, &lib);
+    assert_eq!(sources.len(), 3);
+    sources.push(src("usr/lib/libLLVM.so.21", Kind::Link, false, b"libLLVM.so.21.1"));
+    sources.push(src("usr/share/licenses/llvm21-libs/LICENSE", Kind::File, false, b"Apache-2.0\n"));
+    let parts = split(sources, id).unwrap();
+    assert_eq!(parts.len(), 4, "each piece a part of its own, the rest in one");
+    let mut back = vec![0u8; lib.len()];
+    let (mut pieces, mut rest) = (0, 0);
+    for part in parts {
+        let bytes = build(part).unwrap();
+        assert!(bytes.len() <= MAX_PACK);
+        let p = Pack::parse(&bytes).unwrap();
+        if let Some(e) = p.find(name.as_bytes()) {
+            let piece = e.piece.expect("a piece");
+            assert_eq!((piece.whole as usize, piece.id), (lib.len(), id(&lib)));
+            let mut at = piece.at as usize;
+            for n in 0..e.pages.len() {
+                let page = p.page(&e, n).unwrap();
+                back[at..at + page.len()].copy_from_slice(page);
+                at += page.len();
+            }
+            pieces += 1;
+        }
+        rest += usize::from(p.find(b"usr/lib/libLLVM.so.21").is_some());
+    }
+    assert_eq!((pieces, rest), (3, 1), "every piece once, the rest once");
+    assert!(back == lib, "the whole put back is the library");
+}
+
+#[test]
+fn pieces_small_enough_to_share_a_pack_still_go_in_parts_of_their_own() {
+    // Two pieces of a file of three pages: one pack would name it twice.
+    let body = noise(3 * PAGE, 17);
+    let whole = id(&body);
+    let piece = |n: u16, at: usize, len: usize| Source {
+        piece: Some(Piece {
+            number: n,
+            count: 2,
+            at: at as u64,
+            whole: body.len() as u64,
+            id: whole,
+        }),
+        ..src("f", Kind::File, false, &body[at..at + len])
+    };
+    let parts = split(vec![piece(0, 0, 2 * PAGE), piece(1, 2 * PAGE, PAGE)], id).unwrap();
+    assert_eq!(parts.len(), 2);
+    assert!(parts.into_iter().all(|p| build(p).is_ok()));
+}
+
+#[test]
+fn a_piece_too_large_for_a_pack_of_its_own_is_refused() {
+    let lib = noise(3 * MAX_PACK, 13);
+    let mut sources = image_pieces("big", &lib);
+    let at = sources[0].piece.unwrap();
+    // Grown past what a pack of it alone holds, by a page.
+    let room = image_room(3);
+    let grown = &lib[..room + PAGE];
+    sources[0] = Source { piece: Some(at), ..src("big", Kind::File, false, grown) };
+    let parts = split(sources, id).unwrap();
+    assert!(matches!(
+        build(parts.into_iter().next().unwrap()),
+        Err(Refused::Build | Refused::TooLarge)
+    ));
 }
 
 fn part(n: u8) -> Part {
