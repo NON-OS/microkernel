@@ -23,7 +23,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import alpine, make, pages, pins, sources
+from . import alpine, drift, make, pages, pins, sources
 
 
 def checked(linux: Path, files: list) -> list:
@@ -78,6 +78,9 @@ def main(argv=None) -> int:
     ap.add_argument("--keep-alpine", action="store_true",
                     help="also keep every Alpine package the images are built from, under OUT/alpine")
     ap.add_argument("--alpine-mirror", help="Alpine's tree to build the images from, such as file://OUT/alpine")
+    ap.add_argument("--drift", action="store_true",
+                    help="make nothing; compare every package an image entry pins with Alpine's signed "
+                         "index of today and name each that drifted")
     ap.add_argument("--kept-alpine", metavar="URL",
                     help="a kept Alpine tree (such as one --keep-alpine laid) an image held to its committed "
                          "pin takes a version from when Alpine no longer lists it")
@@ -88,6 +91,12 @@ def main(argv=None) -> int:
     # directory (make.py), where a relative cache named a folder in the tree.
     a.out = a.out.resolve()
     a.cache = a.cache.resolve() if a.cache else None
+    if a.drift:
+        lines, ok = drift.report(pins.ROOT, (a.cache or a.out / ".cache") / "drift",
+                                 a.alpine_mirror or drift.MIRROR)
+        for line in lines:
+            print(f"mirror-folder: {line}")
+        return 0 if ok else 1
     linux = a.out / "linux"
     linux.mkdir(parents=True, exist_ok=True)
     # A replaced file is not made here, so a build of `--only` packages asks for today's alone.

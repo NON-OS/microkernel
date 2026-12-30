@@ -68,6 +68,13 @@ def said(package: str, e: dict, release: str, moved) -> str:
 def against_today(root: Path, packages: list, cache: Path, mirror: str = MIRROR, index=None) -> dict:
     """{package: said(...)} for each image of `packages`, each release's
     index read once."""
+    return {p: line for p, (line, _) in standing(root, packages, cache, mirror, index).items()}
+
+
+def standing(root: Path, packages: list, cache: Path, mirror: str = MIRROR, index=None) -> dict:
+    """{package: (said(...), whether every pin is listed today)} for each
+    image of `packages`, each release's index read once; an index that
+    could not be read is not a pin listed."""
     seen, out = {}, {}
     for p in packages:
         if p not in make.IMAGES:
@@ -80,5 +87,24 @@ def against_today(root: Path, packages: list, cache: Path, mirror: str = MIRROR,
                 seen[release] = str(why)
         e = entry(root, p)
         ix = seen[release]
-        out[p] = said(p, e, release, ix if isinstance(ix, str) else drifted(e["packages"], ix))
+        moved = ix if isinstance(ix, str) else drifted(e["packages"], ix)
+        out[p] = (said(p, e, release, moved), moved == [])
     return out
+
+
+def images(root: Path) -> list:
+    """Every image an entry pins and a recipe of make.py builds, sorted."""
+    return sorted(path.name[len("linux.nonos-image-"):-len(".json")]
+                  for path in (Path(root) / pins.IMAGES).glob("linux.nonos-image-*.json")
+                  if path.name[len("linux.nonos-image-"):-len(".json")] in make.IMAGES)
+
+
+def report(root: Path, cache: Path, mirror: str = MIRROR, index=None) -> tuple:
+    """(the line of each image, then a count; whether every pin of every
+    image is listed in Alpine's signed index today)."""
+    got = standing(root, images(root), cache, mirror, index)
+    moved = [p for p, (_, ok) in got.items() if not ok]
+    lines = [line for line, _ in got.values()]
+    lines.append(f"{len(got) - len(moved)} of {len(got)} images have every pin in Alpine today"
+                 + (f"; drifted: {', '.join(moved)}" if moved else ""))
+    return lines, not moved

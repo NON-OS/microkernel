@@ -143,6 +143,12 @@ entry does not pin enters the build, one that neither index lists is
 named and stops it, and the run says in one line which packages came
 from the kept tree ([image_pinned.py](../../tools/nonos_linux_pack/image_pinned.py#L62 "pinned")).
 
+`--drift` makes nothing: it compares every package an image entry pins
+with Alpine's signed index of today and names each that drifted, with its
+pin and what Alpine lists now, ending non-zero unless every pin holds
+([drift.py](../../tools/nonos_mirror_folder/drift.py#L102 "report")). The nightly run
+does this each day, so a pin is moved, or kept, before a build needs it.
+
 `--source-cache target/src-cache` also places each pinned source file the
 capsule builds fetched under `DIR/sources/`, named by its sha256, which
 `DIR/pages` serves as the builds ask the mirror for it ([sources.py](../../tools/nonos_mirror_folder/sources.py#L40 "copied")).
