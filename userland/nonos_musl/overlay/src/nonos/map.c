@@ -98,6 +98,20 @@ hidden long __nonos_munmap(uintptr_t addr, size_t len)
 	return r;
 }
 
+/* map_table.h: room for the table of kept ranges, straight from MkMmap,
+ * never itself kept. The map lock is held. */
+hidden void *__nonos_map_room(size_t bytes)
+{
+	bytes = (bytes + 4095) & ~(size_t)4095;
+	long r = __nonos_trap(MK_MMAP, 0, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	return r < 0 && r > -4096 ? 0 : (void *)r;
+}
+
+hidden void __nonos_map_unroom(void *at, size_t bytes)
+{
+	__nonos_trap(MK_MUNMAP, (uintptr_t)at, (bytes + 4095) & ~(size_t)4095, 0, 0, 0, 0);
+}
+
 /* A detached thread about to unmap its own stack (__unmapself.s), which
  * bypasses munmap: its ranges are forgotten first, under the map lock,
  * which still locks once musl has stopped locking (map_lock.c). */

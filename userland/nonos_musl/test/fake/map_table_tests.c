@@ -6,10 +6,13 @@
  * the table still has room for the ranges after them, and two reservations
  * side by side never joined. Before the pieces
  * were joined each took a range of its own: past 1024 the rest of the
- * reservation went unkept and MAP_FIXED over it was refused.
+ * reservation went unkept and MAP_FIXED over it was refused. A process of
+ * more ranges than the first room (the heap of OCaml grows by thousands)
+ * keeps every one, and a reservation cut among them keeps both parts.
  */
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include "map_table.h"
@@ -22,6 +25,10 @@
 
 void __nonos_map_take(void) {}
 void __nonos_map_give(void) {}
+/* The room of the table, as map.c takes it from the kernel. */
+static int rooms_out;
+void *__nonos_map_room(size_t bytes) { rooms_out++; return calloc(1, bytes); }
+void __nonos_map_unroom(void *at, size_t bytes) { (void)bytes; rooms_out--; free(at); }
 
 /* Whether pages [from, to) of the reservation are kept as one origin, all
  * with prot. */
@@ -88,11 +95,34 @@ static int map_table_holes(void)
 	return 0;
 }
 
+static int map_table_many(void)
+{
+	/* Three times the first room of ranges of their own, a page apart, then
+	 * a reservation cut in its middle as MAP_FIXED of another protection
+	 * cuts it (map.c remap): every range kept, both parts of the cut. */
+	unsigned long many = 3UL * MAP_TABLE_MAX;
+	uintptr_t far = BASE + 4 * PAGES * PG;
+	for (unsigned long i = 0; i < many; i++) __nonos_map_add(far + 2 * i * PG, PG, RW, 0);
+	__nonos_map_add(BASE, 32 * PG, PROT_NONE, 0);
+	int got;
+	uint64_t origin, kept_origin;
+	CHECK(__nonos_map_find(BASE, 32 * PG, &got, &kept_origin), "the reservation after the ranges is not kept");
+	__nonos_map_cut(BASE + 8 * PG, 8 * PG);
+	__nonos_map_add(BASE + 8 * PG, 8 * PG, RW, kept_origin);
+	CHECK(kept_as(16, 32, PROT_NONE), "the part above the cut is not kept");
+	CHECK(kept_as(8, 16, RW), "the cut part mapped again is not kept");
+	for (unsigned long i = 0; i < many; i++)
+		CHECK(__nonos_map_find(far + 2 * i * PG, PG, &got, &origin), "range %lu of %lu not kept", i, many);
+	CHECK(rooms_out == 1, "%d rooms held, the room before the last given back is", rooms_out);
+	return 0;
+}
+
 static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "map_table_up", map_table_up },
 	{ "map_table_down", map_table_down },
 	{ "map_table_origins", map_table_origins },
 	{ "map_table_holes", map_table_holes },
+	{ "map_table_many", map_table_many },
 	{ 0, 0 },
 };
 

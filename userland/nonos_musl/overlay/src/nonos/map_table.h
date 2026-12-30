@@ -16,10 +16,11 @@
  * instead of keeping it. */
 #define MAP_KEPT 0x1000
 
-/* Room for this many ranges. A range the table has no room for is not
- * kept, so MAP_FIXED over it is refused, never served on a guess, and
- * mprotect of it goes to MkMprotect as is (protect.c), which refuses
- * execute gained where the table would have mapped it afresh. */
+/* Room for this many ranges at first; a full table doubles (map_table.c).
+ * Only when the kernel gives no room for that is a range not kept, and
+ * then MAP_FIXED over it is refused, never served on a guess, and mprotect
+ * of it goes to MkMprotect as is (protect.c), which refuses execute gained
+ * where the table would have mapped it afresh. */
 #define MAP_TABLE_MAX 1024
 
 /* The map lock (map_lock.c): always taken, whether or not musl still
@@ -50,5 +51,10 @@ hidden void __nonos_map_keep(uintptr_t base, size_t len);
 /* [addr, addr + len), kept ranges of one origin, unmapped and mapped again
  * zeroed with prot (map.c). */
 hidden long __nonos_map_remap(uintptr_t addr, size_t len, int prot, uint64_t origin);
+
+/* Memory for the table itself, straight from the kernel and never kept in
+ * it (map.c), and its return; 0 when the kernel gives none. */
+hidden void *__nonos_map_room(size_t bytes);
+hidden void __nonos_map_unroom(void *at, size_t bytes);
 
 #endif
