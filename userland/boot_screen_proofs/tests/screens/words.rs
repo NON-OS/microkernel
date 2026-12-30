@@ -114,3 +114,20 @@ fn the_ledger_rows_read_in_words() {
     assert_eq!(version_seen(13, 14, false).as_bytes(), b"13, under floor 14");
     assert_eq!(version_seen(15, 14, true).as_bytes(), b"15, floor 14, disk only");
 }
+
+/// Kernel setup names a way out every keyboard has: S saves and starts, Esc
+/// starts without saving. F10, which many laptops send as a media key
+/// without Fn, is never the only key named for leaving.
+#[test]
+fn kernel_setup_names_keys_every_keyboard_has() {
+    use boot_screen_proofs::display::tui::screen::setup::{OPTIONS, READ};
+    for strip in [&OPTIONS[..], &READ[..]] {
+        let named = |key: &[u8], does: &[u8]| strip.iter().any(|&(k, d)| k == key && d == does);
+        assert!(named(b"S", b"Save and start"), "no letter key saves");
+        assert!(named(b"Esc", b"Start without saving"), "no Esc to leave");
+        for (key, _) in strip {
+            let f_key = key.len() > 1 && key[0] == b'F' && key[1..].iter().all(u8::is_ascii_digit);
+            assert!(!f_key, "{} is named", String::from_utf8_lossy(key));
+        }
+    }
+}

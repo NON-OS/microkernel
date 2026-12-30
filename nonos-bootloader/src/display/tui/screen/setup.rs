@@ -24,6 +24,21 @@ use super::super::scene::{Cover, Shade};
 use super::super::setup::{Cursor, Kind, Row, Source};
 use super::{Key, Sheet, AMBER, CYAN, INK, PAPER, WHITE};
 
+/// The keys of a section that changes: S saves on every keyboard, where F10
+/// on many laptops is a media key without Fn; F10 still saves. Esc starts
+/// without saving (setup/keys.rs).
+pub const OPTIONS: [Key<'static>; 6] = [
+    (b"\x18\x19", b"Option"),
+    (b"\x11\x10", b"Change"),
+    (b"Tab", b"Section"),
+    (b"U", b"Undo"),
+    (b"S", b"Save and start"),
+    (b"Esc", b"Start without saving"),
+];
+/// A section that is only read.
+pub const READ: [Key<'static>; 3] =
+    [(b"Tab", b"Section"), (b"S", b"Save and start"), (b"Esc", b"Start without saving")];
+
 pub const SHADES: [Shade; 2] =
     [Shade::Left(&[(0, 940), (1210, 950), (1478, 200), (1670, 0)]), Shade::Foot(194, 880)];
 
