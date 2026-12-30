@@ -4,18 +4,18 @@
   "name": "gcc",
   "version": "15.2.0-r9",
   "release_id": "nonos-image-gcc@15.2.0-r9",
-  "measurement": "6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465",
-  "package_hash": "6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465",
-  "package_url": "http://mirror.nonos.software:80/linux/6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/6921a768a48c1fb75db06d29e7a3d17420d28cc12e39c3027e449b5381e70465.image",
-  "image_size": 63694552,
+  "measurement": "f1324a6f5082f978f3d21677f7bad6d6ed41bb18c9b47cba8c689e5d7b090ea0",
+  "package_hash": "f1324a6f5082f978f3d21677f7bad6d6ed41bb18c9b47cba8c689e5d7b090ea0",
+  "package_url": "http://mirror.nonos.software:80/linux/f1324a6f5082f978f3d21677f7bad6d6ed41bb18c9b47cba8c689e5d7b090ea0.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/f1324a6f5082f978f3d21677f7bad6d6ed41bb18c9b47cba8c689e5d7b090ea0.image",
+  "image_size": 63696268,
   "list_size": 544,
   "chunk": 4194304,
   "publisher_signature": "",
   "packages": [
     "gcc-15.2.0-r9",
     "zlib-1.4-r0",
-    "musl-1.2.6-r7",
+    "musl-1.2.6-r9",
     "libstdc++-15.2.0-r9",
     "libgcc-15.2.0-r9",
     "mpfr4-4.2.2-r0",
@@ -29,7 +29,7 @@
     "zstd-libs-1.6.0-r1",
     "jansson-2.15.1-r0",
     "g++-15.2.0-r9",
-    "musl-dev-1.2.6-r7",
+    "musl-dev-1.2.6-r9",
     "libstdc++-dev-15.2.0-r9",
     "make-4.4.1-r4"
   ],
@@ -61,7 +61,7 @@
     {
       "name": "musl",
       "codec": "xz",
-      "stored": 360348,
+      "stored": 361832,
       "raw": 686080
     },
     {
@@ -145,7 +145,7 @@
     {
       "name": "musl-dev",
       "codec": "xz",
-      "stored": 2631036,
+      "stored": 2631268,
       "raw": 10342400
     },
     {
