@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import nonos_test_image as ti  # noqa: E402
+from nonos_smp_rig.onion import Unreachable  # noqa: E402
 
 
 def script():
@@ -178,7 +179,7 @@ class Films(unittest.TestCase):
             took = None
 
             def __init__(self, *args):
-                pass
+                self.folder = Path(args[2])
 
             def up(self, *args):
                 return "smp://x"
@@ -217,6 +218,50 @@ class Films(unittest.TestCase):
         self.assertEqual(taken, [("say:hello", film), ("key:ret", film)])
 
 
+class RigSetUp(unittest.TestCase):
+    """The rig is set up again, with a new Tor, when its first set-up does
+    not come up, before any guest starts; each set-up's Tor log is kept."""
+
+    def rigs(self, fails):
+        made = []
+
+        class Rig:
+            def __init__(self, folder):
+                self.folder, self.downs = Path(folder), 0
+                (self.folder / "tor").mkdir()
+                (self.folder / "tor/tor.log").write_text(f"log of set-up {len(made) + 1}\n")
+                made.append(self)
+
+            def up(self, set_up, start):
+                if len(made) <= fails:
+                    raise Unreachable(f"down {len(made)}")
+                return "smp://x"
+
+            def down(self):
+                self.downs += 1
+        return made, Rig
+
+    def test_a_set_up_that_does_not_come_up_is_made_again_once(self):
+        dp, out = script(), Path(tempfile.mkdtemp())
+        made, Rig = self.rigs(1)
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            (address, r), why = dp.rig_up(lambda: Rig(tempfile.mkdtemp()), out)
+        self.assertEqual((address, why, r), ("smp://x", None, made[1]))
+        self.assertEqual([m.downs for m in made], [1, 0])
+        self.assertIn("set-up 1 of 2: down 1", said.getvalue())
+        self.assertEqual((out / "rig-1/tor.log").read_text(), "log of set-up 1\n")
+        self.assertEqual((out / "rig-2/tor.log").read_text(), "log of set-up 2\n")
+
+    def test_two_that_do_not_come_up_give_the_walk_up_by_the_last(self):
+        dp, out = script(), Path(tempfile.mkdtemp())
+        made, Rig = self.rigs(2)
+        with contextlib.redirect_stdout(io.StringIO()):
+            up, why = dp.rig_up(lambda: Rig(tempfile.mkdtemp()), out)
+        self.assertEqual((up, why), (None, "set-up 2 of 2: down 2"))
+        self.assertEqual(len(made), dp.RIG_TRIES)
+        self.assertTrue((out / "rig-2/tor.log").is_file())
+
+
 class Memory(unittest.TestCase):
     """Two machines and the rig fit one runner: each machine of a walk on
     two boots with less than the default, every boot after its install;
@@ -231,7 +276,7 @@ class Memory(unittest.TestCase):
             took = None
 
             def __init__(self, *args):
-                pass
+                self.folder = Path(args[2])
 
             def up(self, *args):
                 return "smp://x"

@@ -1,0 +1,123 @@
+[
+ {
+  "name": "rig-settle-never",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": "            if left <= 0:\n                return clock.time() - began\n",
+  "new": "            if left <= 0:\n                left = 1\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-settle-from-the-start",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": "        if first is not None:\n            left = min(",
+  "new": "        if True:\n            left = min(",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-settle-reset-each-take",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": "                first = clock.time() if first is None else first\n",
+  "new": "                first = clock.time()\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-unanswered-called-taken",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": "    if taken:\n        return clock.time() - began\n    said",
+  "new": "    if uploads:\n        return clock.time() - began\n    said",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-uploads-counted-once-per-directory",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": "            uploads += 1\n",
+  "new": "            uploads = len(asked)\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-never-answered-left-out",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": ", \" \\\n           f\"{sum(asked.values())} never answered\"",
+  "new": ", \" \\\n           f\"0 never answered\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-warnings-dropped",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": "            raise Unreachable(f\"{why}{warnings(tor_dir)}\") from None",
+  "new": "            raise Unreachable(f\"{why}\") from None",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-notices-said-as-warnings",
+  "file": "tools/nonos_smp_rig/onion.py",
+  "old": "if \"[warn]\" in l or \"[err]\" in l",
+  "new": "if \"[\" in l",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_smp_rig.test_onion"
+  ]
+ },
+ {
+  "name": "rig-set-up-once",
+  "file": "tools/nonos-drive-pair",
+  "old": "RIG_TRIES = 2\n",
+  "new": "RIG_TRIES = 1\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_drive.test_drive_pair"
+  ]
+ },
+ {
+  "name": "rig-failed-set-up-left-running",
+  "file": "tools/nonos-drive-pair",
+  "old": "        r.down()\n    return None, why",
+  "new": "        pass\n    return None, why",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_drive.test_drive_pair"
+  ]
+ },
+ {
+  "name": "rig-tor-log-not-kept",
+  "file": "tools/nonos-drive-pair",
+  "old": "            for name in (\"tor/tor.log\", \"server.out\"):",
+  "new": "            for name in (\"server.out\",):",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_drive.test_drive_pair"
+  ]
+ }
+]

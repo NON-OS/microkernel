@@ -89,6 +89,10 @@ INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
 # "Only NONOS software" (as nonos_rustc/test/rustc-test.steps does).
 LOCAL_STEP = "then:[SETUP] screen 13 of 14: local software:300"
 ALLOW_KEYS = ("key:down", "wait:2", "key:ret")
+# How many times the rig is set up, each with a new Tor, before a walk is
+# given up: it is set up before any guest starts, so no guest step is ever
+# taken again.
+RIG_TRIES = 2
 # Setup's step of the network route: Tor is one row down from Nym.
 ROUTE_STEP = "then:[SETUP] screen 8 of 14: route:300"
 
@@ -117,6 +121,35 @@ def on_tor(steps):
     the Nym default, since the rig's server is an onion service only Tor
     reaches; ValueError when that step is not followed by one Enter."""
     return one_down(steps, ROUTE_STEP)
+
+
+def new_dir(made):
+    """A folder of its own for one set-up of the rig, kept in `made`."""
+    made.append(Path(tempfile.mkdtemp(prefix="smp-rig-")))
+    return made[-1]
+
+
+def rig_up(make, out, tries=RIG_TRIES):
+    """((address, rig), None) once a rig of `make()` is up, set up again
+    with a new Tor at most `tries` times in all, before any guest starts;
+    (None, why) of the last when none is. Each set-up's Tor log and server
+    output go to `out`/rig-N, which hold no key (onion.py)."""
+    why = None
+    for n in range(1, tries + 1):
+        r = make()
+        try:
+            return (r.up(rig.set_up, rig.start), r), None
+        except onion.Unreachable as e:
+            why = f"set-up {n} of {tries}: {e}"
+            print(f"nonos-drive-pair: {why}", flush=True)
+        finally:
+            kept = Path(out) / f"rig-{n}"
+            kept.mkdir(parents=True, exist_ok=True)
+            for name in ("tor/tor.log", "server.out"):
+                if (r.folder / name).is_file():
+                    shutil.copy(r.folder / name, kept / Path(name).name)
+        r.down()
+    return None, why
 
 
 def installed(side, boot, folder):
@@ -186,16 +219,16 @@ def main(argv=None):
         print(f"nonos-drive-pair: {why}", file=sys.stderr)
         return 1
     from qmp import Qmp
-    rig_dir = Path(tempfile.mkdtemp(prefix="smp-rig-"))
+    rig_dirs = []
     states = {s: Path(tempfile.mkdtemp(prefix=f"pair-{s}-")) for s in named}
-    served, boots, films = onion.Rig(program, tor, rig_dir, a.port), {}, {}
+    served, boots, films = None, {}, {}
     filming = contextlib.ExitStack()
     try:
-        try:
-            address = served.up(rig.set_up, rig.start)
-        except onion.Unreachable as why:
+        up, why = rig_up(lambda: onion.Rig(program, tor, new_dir(rig_dirs), a.port), a.out)
+        if up is None:
             print(f"nonos-drive-pair: {why}")
             return 1
+        address, served = up
         print(f"nonos-drive-pair: {onion.times(served.took)}", flush=True)
         machines, out = {}, {}
 
@@ -251,8 +284,9 @@ def main(argv=None):
                 pass
             machine.stop(qemu)
         filming.close()
-        served.down()
-        for d in (rig_dir, *states.values()):
+        if served is not None:
+            served.down()
+        for d in (*rig_dirs, *states.values()):
             shutil.rmtree(d, ignore_errors=True)
 
 
