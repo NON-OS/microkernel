@@ -41,10 +41,19 @@ pub const SIGN_IN: &str = "Connected, but it wants you to sign in";
 pub const SIGN_IN_WHY: &str =
     "It asks on a page of its own, which NØNOS does not open. S says why.";
 
+/// The line under it with no card: what can stand in for one.
+pub const NO_CARD_WHY: &str =
+    "A USB Ethernet adapter, or a phone sharing its connection over USB, can stand in for one.";
+
 /// The line under the Connection row, when there is one to say.
 pub fn link_note(state: &State) -> Option<&'static str> {
-    let bound = matches!(state.wifi_diag.net, NetStatus::Bound { .. });
-    (bound && state.wifi_diag.no_internet && state.wifi_diag.sign_in).then_some(SIGN_IN_WHY)
+    match state.wifi_diag.net {
+        NetStatus::NoCard => Some(NO_CARD_WHY),
+        NetStatus::Bound { .. } if state.wifi_diag.no_internet && state.wifi_diag.sign_in => {
+            Some(SIGN_IN_WHY)
+        }
+        _ => None,
+    }
 }
 
 pub fn link_state(state: &State) -> (ValBuf, Tone) {
