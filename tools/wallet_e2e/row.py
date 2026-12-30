@@ -6,14 +6,17 @@
 against a fork of mainnet, with no person asked, one line per case.
 
     python3 -I tools/wallet_e2e/row.py [--image IMG] [--out DIR] \\
-        [--node URL ...] [--python PY] [--dry-run]
+        [--node URL ...] [--dry-run]
 
 anvil (NOX_ANVIL or anvil on PATH) forks mainnet on 127.0.0.1:8555
 through the first public node that serves the fork (row_node.NODES, or
 each --node in turn); none serving it fails the row by that name.
-nox/vyper/tools/devnet.py, run by PY (devnet.py needs boa), lays the Vyper
-set on the fork as a development image expects it, and the relay of
-image.py serves it on 8545. The machine is installed from the sealed stick
+The fork is of block fork.FORK_BLOCK, past the depth 26 pool's first
+block, and holds what the wallet of a development image reads there:
+mainnet's NOX and USDC and that pool, which its Local dev chain names
+(chain_nets.rs); the relay of image.py serves it on 8545. Before any
+machine starts the fork is held to it (ready): the pool has code and the
+holders the fund case pays from hold enough, or the row is red by name. The machine is installed from the sealed stick
 to a kept disk (kept/install.steps), then boots from that disk with
 --dev-chain, so a restart keeps the wallet. Each case of row_steps.STEPS
 first makes the node do what the case needs, takes its keys and waits
@@ -29,7 +32,6 @@ the published test phrases of nonos_hd/tests/lonewolf_accounts.rs, the
 fork is stopped at the end, and every call goes to 127.0.0.1."""
 
 import argparse
-import os
 import shutil
 import subprocess
 import sys
@@ -51,7 +53,6 @@ import row_steps  # noqa: E402
 FRONT, BACK = image.FRONT, image.BACK
 NET_LANE = ("--lane", "iommu=intel")
 INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
-DEVNET_S = 1800
 OFF_WAIT_S = 180
 # Payments from outside the wallet, made on the fork with anvil methods.
 FUND_ETH = 10**18
@@ -97,26 +98,28 @@ def write(out, lines):
     fork.write_whole(str(out / "results.md"), lines_md(lines).splitlines())
 
 
-def devnet(python, port=BACK, limit_s=DEVNET_S):
-    """devnet.py on the fork: None once the Vyper set is laid, or why not."""
-    node = fork.local(port)
-    fork.refuse_unless_local(node)
-    out = tempfile.mkdtemp(prefix="wallet-row-devnet-")
-    # deploy_plan.py runs the vyper beside that python, by name.
-    env = dict(os.environ, PATH=os.pathsep.join(
-        [str(Path(python).parent.absolute()), os.environ.get("PATH", os.defpath)]))
-    try:
-        done = subprocess.run([python, "-I", "nox/vyper/tools/devnet.py", node, "--out", out],
-                              cwd=ROOT, env=env, capture_output=True, text=True, timeout=limit_s)
-    except subprocess.TimeoutExpired:
-        return f"devnet.py took over {limit_s} s on the fork"
-    except OSError as e:
-        return f"devnet.py did not start ({e.__class__.__name__})"
-    finally:
-        shutil.rmtree(out, ignore_errors=True)
-    if done.returncode != 0:
-        last = [l for l in (done.stderr or done.stdout).splitlines() if l.strip()][-1:]
-        return f"devnet.py failed on the fork: {last[0] if last else 'it said nothing'}"
+def balance_of(token, holder, port):
+    """`holder`'s units of `token` on the fork."""
+    data = "0x" + row_node.BALANCE_OF + holder[2:].lower().rjust(64, "0")
+    return int(image.rpc("eth_call", {"to": token, "data": data}, "latest", port=port) or "0x0", 16)
+
+
+def ready(port=BACK):
+    """None when the fork holds what the cases read, before any machine
+    starts: the pool the wallet opens, with code, and holders with enough
+    NOX and USDC for every payment the fund case makes; or why not, named
+    as the rig's."""
+    pool, _ = row_node.pool_pin()
+    code = image.rpc("eth_getCode", pool, "latest", port=port)
+    if not isinstance(code, str) or len(code) <= 2:
+        return f"the fork holds no code at the pool {pool} (fork block {fork.FORK_BLOCK})"
+    want = len(row_steps.funded(None))
+    for name, token, holder, units in (("NOX", image.NOX, image.NOX_HOLDER, FUND_NOX),
+                                       ("USDC", image.USDC, USDC_HOLDER, FUND_USDC)):
+        held = balance_of(token, holder, port)
+        if held < want * units:
+            return f"{name} holder {holder} holds {held} units at fork block {fork.FORK_BLOCK}, " \
+                   f"less than the {want * units} the fund case pays"
     return None
 
 
@@ -208,8 +211,11 @@ def pay(token, holder, to, units, port):
     image.rpc("anvil_impersonateAccount", holder, port=port)
     image.rpc("anvil_setBalance", holder, hex(10**18), port=port)
     data = "0x" + image.TRANSFER + to[2:].lower().rjust(64, "0") + format(units, "064x")
-    image.rpc("eth_sendTransaction", {"from": holder, "to": token, "data": data}, port=port)
+    h = image.rpc("eth_sendTransaction", {"from": holder, "to": token, "data": data}, port=port)
     image.rpc("anvil_stopImpersonatingAccount", holder, port=port)
+    receipt = image.rpc("eth_getTransactionReceipt", h, port=port) or {}
+    if receipt.get("status") != "0x1":
+        raise fork.Down(f"the fund payment of {units} units from {holder} did not run on the fork")
 
 
 class Machine:
@@ -265,7 +271,7 @@ class Machine:
 def dry_run(a, say=print):
     say(f"node    anvil on {fork.local(BACK)}, chain 31337, fork block {fork.FORK_BLOCK}, "
         f"through the first of: {', '.join(row_node.host(u) for u in a.node)}")
-    say(f"devnet  {a.python} -I nox/vyper/tools/devnet.py {fork.local(BACK)}")
+    say(f"pool    {row_node.pool_pin()[0]} with code on the fork, holders that cover the fund case")
     say(f"relay   {fork.local(FRONT)} to {fork.local(BACK)}")
     say(f"install {INSTALL_STEPS.relative_to(ROOT)} on {a.image}")
     for i, case in enumerate(cases.CASES, 1):
@@ -281,7 +287,6 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=Path("target/rows/wallet-fork"))
     ap.add_argument("--node", action="append", metavar="URL",
                     help="a public mainnet node to fork through, tried in the order given")
-    ap.add_argument("--python", default=sys.executable, help="the Python that runs devnet.py")
     ap.add_argument("--dry-run", action="store_true", help="print each step, run none")
     a = ap.parse_args(argv)
     a.node = a.node or list(row_node.NODES)
@@ -301,7 +306,7 @@ def main(argv=None):
     relay, box = None, Machine(a.image, a.out)
     try:
         print(f"row.py: the fork reads mainnet through {row_node.host(url)}", flush=True)
-        if why := devnet(a.python):
+        if why := ready():
             return say_red(a.out, why)
         heard = row_node.Heard()
         relay = image.Relay(FRONT, BACK, heard)

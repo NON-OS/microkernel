@@ -130,7 +130,8 @@ sys.exit(1)
 
 
 ANVIL = r'''#!/usr/bin/env python3
-# anvil on --port: chain 31337, code at every address, and nothing else.
+# anvil on --port: chain 31337, code at every address, every holder rich,
+# every transaction run, and nothing else.
 # Each answer ends its connection at once, so no closed one holds the port
 # from the next run of the test.
 import json, os, socket, struct, sys
@@ -138,7 +139,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 a = sys.argv[1:]
 with open(os.path.join(os.environ["FAKE_LOG"], "anvil.jsonl"), "a") as f:
     f.write(json.dumps(a) + "\n")
-said = {"eth_chainId": "0x7a69", "eth_getCode": "0x6000", "eth_blockNumber": "0x1"}
+said = {"eth_chainId": "0x7a69", "eth_getCode": "0x6000", "eth_blockNumber": "0x1",
+        "eth_call": hex(10**30), "eth_getTransactionReceipt": {"status": "0x1"}}
 class Node(BaseHTTPRequestHandler):
     def do_POST(self):
         ask = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -154,12 +156,6 @@ class Node(BaseHTTPRequestHandler):
         pass
 HTTPServer(("localhost", int(a[a.index("--port") + 1])), Node).serve_forever()
 '''
-
-DEVNET = r'''#!/bin/bash
-# The Python of the venv: devnet.py lays the set and says so.
-echo "$*" >> "$FAKE_LOG/devnet.log"
-'''
-
 
 def runnable(text):
     """`text` with its interpreter named by the path this machine has it at:
@@ -343,12 +339,8 @@ class AfterTheSeal(unittest.TestCase):
 
     @classmethod
     def start_wallet(cls, where):
-        """The wallet walk on the fork of the fake anvil, the venv a fake
-        that runs devnet.py, until its install boot starts."""
-        venv = Path(cls.env["RUNNER_TEMP"]) / "venv/bin"
-        venv.mkdir(parents=True)
-        (venv / "python3").write_text(runnable(DEVNET))
-        (venv / "python3").chmod(0o755)
+        """The wallet walk on the fork of the fake anvil, until its install
+        boot starts."""
         return cls.until_a_boot(where, step("wallet-fork", "Walk the wallet on a fork of mainnet"),
                                 NOX_ANVIL=str(cls.bin / "anvil"))
 
@@ -390,7 +382,7 @@ class AfterTheSeal(unittest.TestCase):
         self.assertEqual(len(boots), 1, said[-3000:])
         self.assertIs(boots[0].get("--model-drive"), True, boots)
 
-    def test_the_wallet_walk_forks_lays_the_set_and_installs(self):
+    def test_the_wallet_walk_forks_holds_the_fork_to_its_pool_and_installs(self):
         boots, said = self.wallet
         self.assertEqual(len(boots), 1, said[-3000:])
         self.assertTrue(boots[0]["--image"], boots[0])
@@ -398,7 +390,9 @@ class AfterTheSeal(unittest.TestCase):
         anvil = self.lines("anvil.jsonl")
         self.assertEqual(len(anvil), 1, said[-3000:])
         self.assertIn("--fork-url", anvil[0])
-        self.assertIn("nox/vyper/tools/devnet.py", (self.log / "devnet.log").read_text())
+        # At the block of the depth 26 pool, and no devnet set laid on it.
+        self.assertEqual(anvil[0][anvil[0].index("--fork-block-number") + 1], "26627896")
+        self.assertFalse((self.log / "devnet.log").exists())
 
     def test_each_pair_reads_its_steps_and_reaches_the_rig(self):
         for pid, walked in zip(self.pair_ids, self.rig):

@@ -46,8 +46,19 @@ MARK = "row:mark"
 RESTART = "row:restart"
 CLIP = re.compile(r"\[ROW-CLIP\] (\S+) (\d+)")
 TRANSFER = "a9059cbb"
-NO_POOL = ("the development chain names no shield pool (nonos_nox_config deploy/devnet.rs: "
-           "shield_pool None) and the mainnet pool is younger than the fork block")
+# The third anvil development account, which a withdrawal pays.
+THIRD = "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+# The calls of the depth 26 pool (capsule_wallet_nonos shield/pool_check.rs,
+# pool_spend_check.rs): a deposit pays, an insert, a private send and a
+# withdrawal settle.
+PAY, SETTLE_CALL = "0xea3fd77a", "0x1d521d84"
+# The second wallet of a private send is the second published phrase on
+# this image; the row's remove proves a wallet by its backup password
+# (remove/press.rs), and the one backup on /data is of WORDS.
+SECOND_WALLET = ("the row would restore the second published phrase on this image and remove "
+                 "it again, and its remove proves a wallet by the password of its own backup "
+                 "(remove/press.rs), which only WORDS has on /data: walked by a person with "
+                 "image.py")
 
 
 def press(n):
@@ -224,6 +235,43 @@ def proof_stuck(walk, mark, block, text):
     return "PASS", f"both payments ran once the node mined, nonces {nonces}"
 
 
+# The Private side from the Ethereum side's Home, then its Notes once a
+# reading of the pool has ended: each of its presses is off while a job
+# runs (button_flow.rs), so a press waits for the job before it.
+PRIVATE = [*press(2), "wait:3", *press(0), "wait:5"]
+NOTES = [*press(5), "wait:60", *press(10), "then:job pool sync: done:900"]
+CONFIRMED = ["then:job pool sync: starting:600", "then:job pool sync: done:900"]
+
+
+def pool_calls(walk, account, block, selector):
+    """The calls `account` sent the pool after `block` that start with
+    `selector`, each (value, ran)."""
+    pool = row_node.pool_pin()[0]
+    return [(t[1], t[3]) for t in row_node.sent_from(walk.port, account, block)
+            if t[0] == pool and t[2].lower().startswith(selector)]
+
+
+def proof_deposit(walk, mark, block, text):
+    paid = pool_calls(walk, DEPOSIT, block, PAY)
+    if len(paid) != 1 or paid[0] != (5 * 10**15, True):
+        return "FAIL", f"{len(paid)} deposits from {DEPOSIT} to the pool, {paid[:1]}"
+    inserted = pool_calls(walk, SETTLE, block, SETTLE_CALL)
+    if len(inserted) != 1 or not inserted[0][1]:
+        return "FAIL", f"the deposit ran, and {len(inserted)} inserts from the settle account"
+    return "PASS", "0.005 ETH paid into the pool from the deposit account, inserted by the settle account"
+
+
+def proof_withdraw(walk, mark, block, text):
+    settled = pool_calls(walk, SETTLE, block, SETTLE_CALL)
+    if len(settled) != 1 or not settled[0][1]:
+        return "FAIL", f"{len(settled)} settles from the settle account for the withdrawal"
+    before = int(row_node.rpc(walk.port, "eth_getBalance", THIRD, hex(block)) or "0x0", 16)
+    after = int(row_node.rpc(walk.port, "eth_getBalance", THIRD, "latest") or "0x0", 16)
+    if after - before != 10**15:
+        return "FAIL", f"the third account holds {after - before} wei more, not 10**15"
+    return "PASS", "0.001 ETH withdrawn from the pool to the third account, settled by the settle account"
+
+
 def funded(walk):
     """The accounts a case of `fund` pays into."""
     return [DEPOSIT, SETTLE]
@@ -253,7 +301,7 @@ STEPS = {
         "proof": proof_words,
     },
     "receive on both sides": {
-        "steps": ["key:esc", "wait:2", *press(3), "wait:10", "key:ret", "wait:3", *clip(),
+        "steps": ["key:esc", "wait:2", *press(3), "wait:60", "key:ret", "wait:3", *clip(),
                   *press(1), "wait:5", "key:ret", "wait:3", *clip()],
         "proof": proof_receive,
     },
@@ -263,10 +311,20 @@ STEPS = {
                   *pay_form(PAYEE, "1", asset=2)],
         "proof": proof_send,
     },
-    "deposit into the pool": {"cannot": NO_POOL},
-    "private send to a second wallet, from the settle account": {"cannot": NO_POOL},
-    "the second wallet receives it": {"cannot": NO_POOL},
-    "withdraw": {"cannot": NO_POOL},
+    "deposit into the pool": {
+        "steps": [*PRIVATE, *NOTES, *press(8), "type:0.005", "key:ret",
+                  "then:job pool deposit: done:600", *held(), *CONFIRMED,
+                  *press(8), "then:job pool prove: done:900", *held(), *CONFIRMED],
+        "proof": proof_deposit,
+    },
+    "private send to a second wallet, from the settle account": {"cannot": SECOND_WALLET},
+    "the second wallet receives it": {"cannot": SECOND_WALLET},
+    "withdraw": {
+        "steps": ["key:esc", "wait:2", *NOTES, *press(9), f"type:{THIRD}", "key:tab",
+                  "type:0.001", "key:ret", "then:job pool prove: done:900", *held(),
+                  *CONFIRMED],
+        "proof": proof_withdraw,
+    },
     "Activity on both sides after a restart": {
         "steps": [RESTART, *AGAIN, MARK, *DEV_CHAIN, *press(6), "wait:10", *press(1),
                   "wait:10"],

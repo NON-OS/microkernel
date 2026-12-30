@@ -376,9 +376,10 @@ jobs:
   # The wallet of the test image against a fork of mainnet, walked with no
   # person asked (tools/wallet_e2e/row.py): anvil on this runner, on
   # 127.0.0.1 only, forks mainnet through the first public node of
-  # row_node.NODES that serves it, devnet.py lays the Vyper set on the
-  # fork, and the machine, installed from the stick to a kept disk, boots
-  # with --dev-chain to reach it. Each case is judged by what the fork
+  # row_node.NODES that serves it at the block of the depth 26 pool, held
+  # to the pool and the payers of the fund case before any machine starts,
+  # and the machine, installed from the stick to a kept disk, boots with
+  # --dev-chain to reach it. Each case is judged by what the fork
   # holds after it and by the serial log; none answering is red by name.
   wallet-fork:
     needs: [commit, image]
@@ -421,21 +422,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/foundry"
           tar xzf "$RUNNER_TEMP/foundry.tgz" -C "$RUNNER_TEMP/foundry" anvil
           echo "NOX_ANVIL=$RUNNER_TEMP/foundry/anvil" >> "$GITHUB_ENV"
-      # What devnet.py needs to lay the Vyper set on the fork.
-      - name: The pinned compiler and test tools
-        working-directory: nox/vyper
-        run: |
-          set -euo pipefail
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r compiler.lock
-          "$RUNNER_TEMP/venv/bin/pip" install -r tests/requirements.txt
       # Above the bound of the walk, below the job, so what was walked is
       # uploaded.
       - name: Walk the wallet on a fork of mainnet
         timeout-minutes: 150
         run: |
-          nix develop --command python3 -I tools/wallet_e2e/row.py \
-            --python "$RUNNER_TEMP/venv/bin/python3" --out target/rows/wallet-fork
+          nix develop --command python3 -I tools/wallet_e2e/row.py --out target/rows/wallet-fork
       - name: The table of the wallet walk
         if: always()
         run: cat target/rows/wallet-fork/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

@@ -15,6 +15,7 @@ address. Every call goes through fork.post, so only 127.0.0.1 is asked."""
 import json
 import re
 import threading
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import fork
@@ -29,6 +30,7 @@ NODES = (
 NOX = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 BALANCE_OF = "70a08231"
+POOL_PIN = Path(__file__).resolve().parents[2] / "userland/nonos_nox_config/src/deploy/mainnet.rs"
 # A node that is slow to hand over the first state of the fork is given
 # this long for it.
 FIRST_READ_S = 120
@@ -170,6 +172,15 @@ def sent_from(port, account, since):
                         str(tx.get("input") or tx.get("data") or "0x"), receipt.get("status") == "0x1",
                         int(tx.get("nonce") or "0x0", 16)))
     return out
+
+
+def pool_pin(text=None):
+    """(address, first block) of the depth 26 pool as nonos_nox_config pins
+    it (MAINNET_SHIELD_POOL), the one the wallet's Local dev chain opens."""
+    text = POOL_PIN.read_text() if text is None else text
+    pin = text.split("pub const MAINNET_SHIELD_POOL", 1)[1]
+    address = "0x" + pin.split('hex20("', 1)[1].split('"', 1)[0]
+    return address, int(pin.split("block:", 1)[1].split(",", 1)[0].strip().replace("_", ""))
 
 
 def code_at(port, address):

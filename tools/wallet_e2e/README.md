@@ -81,7 +81,7 @@ or anvil.
 ## As a row, with no person asked
 
 ```
-python3 -I tools/wallet_e2e/row.py [--image IMG] [--out DIR] [--node URL ...] [--python PY]
+python3 -I tools/wallet_e2e/row.py [--image IMG] [--out DIR] [--node URL ...]
 ```
 
 `row.py` is the `wallet-fork` job of `.github/workflows/ci-test-rows.yml`.
@@ -89,8 +89,11 @@ It walks the same cases on the test image alone. anvil forks mainnet on
 127.0.0.1:8555 through the first public node of `row_node.NODES` (or each
 `--node`) that serves the fork, read back by the code of NOX at the fork
 block; when none does, the row fails naming each node and why.
-`nox/vyper/tools/devnet.py`, run by PY, lays the Vyper set on the fork, and
-the relay serves it on 8545. The machine is installed from the sealed
+The fork is of the block of the depth 26 pool, and holds what the wallet
+reads there: mainnet's NOX and USDC and that pool, which the Local dev
+chain names; before any machine starts the pool must have code and the
+payers of the fund case enough, or the row is red by name. The relay
+serves the fork on 8545. The machine is installed from the sealed
 stick to a kept disk, so a restart keeps the wallet, and boots from it with
 `--dev-chain`.
 
