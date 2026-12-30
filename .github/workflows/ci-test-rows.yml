@@ -467,7 +467,8 @@ jobs:
           pattern: rows-*
           path: target/rows-all
       # Every row of the registry once: a share that stopped leaves its rows
-      # said as not run, not missing.
+      # said as not run, not missing. What each row took goes beside it, for
+      # tools/nonos_test_image/seen.toml, which deals the shares of a walk.
       - name: One table of every row
         run: |
           set -euo pipefail
@@ -475,13 +476,16 @@ jobs:
           shopt -s nullglob
           walks=(target/rows-all/rows-*)
           status=0
-          python3 tools/nonos-drive-rows --out target/rows-table --table "${walks[@]:-target/rows-all/none}" || status=$?
+          python3 tools/nonos-drive-rows --out target/rows-table --seen target/rows-table/seen.toml \
+            --table "${walks[@]:-target/rows-all/none}" || status=$?
           cat target/rows-table/results.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: rows-table
-          path: target/rows-table/results.md
+          path: |
+            target/rows-table/results.md
+            target/rows-table/seen.toml
           retention-days: 30
           if-no-files-found: warn

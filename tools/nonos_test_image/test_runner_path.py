@@ -205,10 +205,11 @@ def share_holding(checkout_at, row):
     """The share of the `all` rows, dealt over OF machines, that holds `row`."""
     sys.path.insert(0, str(checkout_at / "tools"))
     import nonos_test_image as ti
-    from nonos_test_image import share
+    from nonos_test_image import seen, share
     from nonos_test_image.rows import load
     rows = ti.pick(checkout_at, load(checkout_at, (checkout_at / ti.REGISTRY).read_text())[0], "all")
-    return next(k for k in range(1, OF + 1) if row in {r.id for r in share.share_of(rows, k, OF)[0]})
+    took = seen.read(checkout_at)
+    return next(k for k in range(1, OF + 1) if row in {r.id for r in share.share_of(rows, k, OF, took)[0]})
 
 
 def step(job, name):
@@ -276,6 +277,11 @@ class AfterTheSeal(unittest.TestCase):
             "rows, _ = t.load(t.ROOT, (t.ROOT / t.ti.REGISTRY).read_text())\n"
             f"held = {{'{HELD}': 'app image {HELD} not had at its pin'}}\n"
             "sys.exit(t.after_seal(rows, 'all', held))\n"))
+        # A row that takes less memory than the kernel file needs reads its size
+        # from the stamp: the made-up kernel is given the size of a real one.
+        stamp = cls.built / "target/dev/test-image.json"
+        if stamp.is_file():
+            stamp.write_text(json.dumps(dict(json.loads(stamp.read_text()), kernel_mib=300)))
         packs = step("image", "Pack the image, its stamp, its packages drive and its models drive")
         cls.pack = cls.run_in(cls.built, RUNNER_TEMP=str(temp(cls.tmp / "image-temp")), script=packs)
 

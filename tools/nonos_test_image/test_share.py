@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 import nonos_test_image as ti  # noqa: E402
-from nonos_test_image import share  # noqa: E402
+from nonos_test_image import seen, share  # noqa: E402
 from nonos_test_image.rows import BETWEEN, Row, load, plan  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -291,7 +291,7 @@ class Table(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("share 2/7:", r.stdout)
         rows, _ = load(ROOT, (ROOT / ti.REGISTRY).read_text())
-        mine, _ = share.share_of(rows, 2, 7)
+        mine, _ = share.share_of(ti.pick(ROOT, rows, "all"), 2, 7, seen.read(ROOT))
         self.assertIn(f"{len(mine)} rows in", r.stdout)
         r = subprocess.run([sys.executable, str(ROOT / "tools/nonos-drive-rows"), "--plan", "--share", "9/7"],
                            capture_output=True, text=True, timeout=60)
