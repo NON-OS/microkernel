@@ -19,6 +19,7 @@ use super::BottomBand;
 use super::{Restack, SubscriptionList};
 use crate::focus::owed_keys::OwedKeys;
 use crate::focus::{FocusModel, Grants};
+use crate::protocol::pending_notices::Pending;
 use crate::window::WindowTable;
 use crate::z_order::ZStack;
 
@@ -36,6 +37,9 @@ pub struct Context {
     pub restack: Restack,
     /// KEYS notices the full inbox of an owner has not taken yet (focus/owed_keys.rs).
     pub owed_keys: OwedKeys,
+    /// Lifecycle and popup notices a full inbox has not taken yet
+    /// (protocol/pending_notices.rs).
+    pub pending: Pending,
     /// When the display size was last read (display_watch.rs).
     pub display: DisplayWatch,
     /// The band at the foot of the screen the shell keeps for its dock, if any

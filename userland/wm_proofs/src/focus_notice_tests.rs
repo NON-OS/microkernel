@@ -44,7 +44,12 @@ fn the_loop_tells_after_every_request_and_sweep() {
         let after = &RUN[at + step.len()..];
         let was = before.rfind("let was = ctx.focus.current();").expect("read before");
         assert!(at - was < 80, "{step}: read just before");
-        assert!(after.trim_start().starts_with("tell_if_moved(&mut ctx, was);"), "{step}");
+        // The waiting focus questions are answered first (focus_order_model_tests).
+        let after = after.trim_start();
+        let questions = "answer_waiting(&mut ctx, &mut held, &mut ahead, &mut tx);";
+        assert!(after.starts_with(questions), "{step}");
+        let after = after[questions.len()..].trim_start();
+        assert!(after.starts_with("tell_if_moved(&mut ctx, was);"), "{step}");
     }
 }
 

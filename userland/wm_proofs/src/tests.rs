@@ -32,6 +32,8 @@ mod focus_grant_tests;
 mod focus_hand_tests;
 #[path = "focus_notice_tests.rs"]
 mod focus_notice_tests;
+#[path = "focus_order_model_tests.rs"]
+mod focus_order_model_tests;
 #[path = "focus_pass_tests.rs"]
 mod focus_pass_tests;
 #[path = "full_screen_tests.rs"]
