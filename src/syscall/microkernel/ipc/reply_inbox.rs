@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `for_pid` names the reply inbox of a process: the one its PCB records, else the
-//! default `proc.<pid>`.
+//! `for_pid` names the inbox the calls of a process are answered in:
+//! `answers.<pid>` for a capsule spawned with a reply inbox, which stays the
+//! round trips' of the kernel alone (answers_name.rs), else `proc.<pid>`, as
+//! for a thread, which serves nothing.
 
 extern crate alloc;
 
@@ -24,6 +26,6 @@ use alloc::string::String;
 pub(super) fn for_pid(pid: u32) -> String {
     crate::process::get_process(pid)
         .and_then(|pcb| pcb.reply_inbox())
-        .map(|n| String::from(n.as_str()))
+        .map(|_| crate::ipc::nonos_inbox::answers_name::answers(pid))
         .unwrap_or_else(|| alloc::format!("proc.{}", pid))
 }

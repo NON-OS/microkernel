@@ -16,14 +16,15 @@
 
 //! The inboxes a dying process leaves, emptied and zeroed as they go.
 
+use super::answers_name::answers;
 use super::own_names;
 use super::registry::REGISTRY;
 
-/// Drop the per-process inboxes `proc.{pid}`, `stdin.{pid}`, `stdout.{pid}`
-/// and `stderr.{pid}` (own_names.rs) for a dying capsule, zeroing what is still
-/// queued in them: a child output and its input can be another private
-/// text. Called from `process::exit::teardown`. Returns the count dropped
-/// from `proc.{pid}`.
+/// Drop the per-process inboxes `proc.{pid}`, `answers.{pid}`, `stdin.{pid}`,
+/// `stdout.{pid}` and `stderr.{pid}` (own_names.rs, answers_name.rs) for a
+/// dying capsule, zeroing what is still queued in them: a child output and
+/// its input can be another private text. Called from
+/// `process::exit::teardown`. Returns the count dropped from `proc.{pid}`.
 /// Reply inboxes (`endpoint.<u64>`) are kernel-owned and intentionally left
 /// alone so a respawn reuses them; stale replies are filtered by the
 /// transport generation re-check.
@@ -33,12 +34,13 @@ pub fn unregister_for_pid(pid: u32) -> Option<usize> {
     unregister_all_but_output(pid)
 }
 
-/// Drop `proc.{pid}` and `stdin.{pid}`, zeroing what is queued in them, and
-/// keep `stdout.{pid}` and `stderr.{pid}`: nothing serves or reads a dead
-/// process requests or input, while its output is kept for its parent
-/// (postmortem.rs).
+/// Drop `proc.{pid}`, `answers.{pid}` and `stdin.{pid}`, zeroing what is
+/// queued in them, and keep `stdout.{pid}` and `stderr.{pid}`: nothing serves
+/// or reads a dead process requests or input, while its output is kept for
+/// its parent (postmortem.rs).
 pub fn unregister_all_but_output(pid: u32) -> Option<usize> {
     let _ = remove_zeroed(&own_names::stdin(pid));
+    let _ = remove_zeroed(&answers(pid));
     remove_zeroed(&own_names::requests(pid))
 }
 

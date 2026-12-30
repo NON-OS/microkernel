@@ -39,7 +39,7 @@ machine. `nix flake check` runs each one that has a `Cargo.lock` as
 `proofs-<name>`: the tests in release with overflow checks on, then clippy with
 warnings denied, except for the crates still listed as not lint clean. Explained
 in [Tests and proofs](../contributing/tests-and-proofs-proof-crates.md#proof-crates). Code:
-[`tools/nix/checks.nix:123`](../../tools/nix/checks.nix#L123 "proofs-").
+[`tools/nix/checks.nix:124`](../../tools/nix/checks.nix#L124 "proofs-").
 
 ## Publisher
 
@@ -54,11 +54,12 @@ Code: [`src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs:22`](../../sr
 ## Reply inbox
 
 The kernel-owned inbox the spawn path registers for each capsule under the name
-of its reply endpoint. Replies to that capsule `MkIpcCall` requests arrive
-there, and only one that carries the correlation token of the call is delivered.
+of its reply endpoint. The capsule answers the round trips of the kernel there.
+The answers to its own `MkIpcCall` requests arrive in `answers.<pid>`, which it
+owns, and only one that carries the correlation token of the call is delivered.
 Explained in [IPC](../kernel/ipc.md#the-model). Code:
-[`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:128`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L128 "run"),
-[`src/syscall/microkernel/ipc/reply_inbox.rs:24`](../../src/syscall/microkernel/ipc/reply_inbox.rs#L24 "for_pid").
+[`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:129`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L129 "run"),
+[`src/syscall/microkernel/ipc/reply_inbox.rs:26`](../../src/syscall/microkernel/ipc/reply_inbox.rs#L26 "for_pid").
 
 ## Role
 

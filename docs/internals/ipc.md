@@ -73,7 +73,7 @@ A send takes, in order: the `REGISTRY` read lock ([`src/ipc/nonos_inbox/registry
 | `total_cap` | [`budget/limits.rs:30`](../../src/ipc/nonos_inbox/budget/limits.rs#L30 "total_cap") | Half the heap, at most 96 MiB. |
 | `register_inbox` | [`register.rs:32`](../../src/ipc/nonos_inbox/register.rs#L32 "register_inbox") | Create a named inbox for an owner pid. |
 | `try_dequeue_existing` | [`query.rs:28`](../../src/ipc/nonos_inbox/query.rs#L28 "try_dequeue_existing") | Pop one message. |
-| `unregister_for_pid` | [`drop_pid.rs:30`](../../src/ipc/nonos_inbox/drop_pid.rs#L30 "unregister_for_pid") | Drop and zero the `proc`, `stdin`, `stdout` and `stderr` inboxes of a dying pid. |
+| `unregister_for_pid` | [`src/ipc/nonos_inbox/drop_pid.rs:31`](../../src/ipc/nonos_inbox/drop_pid.rs#L31 "unregister_for_pid") | Drop and zero the `proc`, `stdin`, `stdout` and `stderr` inboxes of a dying pid. |
 | `StrictEnqueueError` | [`error.rs:45`](../../src/ipc/nonos_inbox/error.rs#L45 "StrictEnqueueError") | `MissingInbox`, `DeadOwner`, `QueueFull` (message returned). |
 
 Paths in the table are under `src/ipc/nonos_inbox/`. Callers: the [syscall](syscall.md) IPC handlers, [kernel_core](kernel-core.md) spawn, which registers the inboxes of a capsule, and process teardown.
@@ -81,7 +81,7 @@ Paths in the table are under `src/ipc/nonos_inbox/`. Callers: the [syscall](sysc
 ## Limits
 
 - No auto-registration: a send to a name with no inbox fails ([`src/ipc/nonos_inbox/registry.rs:17`](../../src/ipc/nonos_inbox/registry.rs#L17 "registry")).
-- Kernel-owned reply inboxes (`endpoint.<u64>`) survive the death of a capsule; stale replies are filtered by a generation recheck, not by the inbox ([`src/ipc/nonos_inbox/drop_pid.rs:27`](../../src/ipc/nonos_inbox/drop_pid.rs#L27 "endpoint")).
+- Kernel-owned reply inboxes (`endpoint.<u64>`) survive the death of a capsule; stale replies are filtered by a generation recheck, not by the inbox ([`src/ipc/nonos_inbox/drop_pid.rs:28`](../../src/ipc/nonos_inbox/drop_pid.rs#L28 "endpoint")).
 
 ## Check it yourself
 

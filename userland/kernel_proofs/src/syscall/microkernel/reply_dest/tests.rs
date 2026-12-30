@@ -23,7 +23,6 @@ fn thread() -> Facts<'static> {
     Facts {
         recorded: "proc.41",
         names_now: "proc.41",
-        named: false,
         owner: Owner::Pid(TID),
         caller: TID,
         alive: true,
@@ -31,15 +30,9 @@ fn thread() -> Facts<'static> {
     }
 }
 
-/// A process's call: the reply inbox it was spawned with, held by the kernel.
+/// A capsule's call: `answers.<pid>`, its own inbox, owned by it.
 fn process() -> Facts<'static> {
-    Facts {
-        recorded: "endpoint.app.terminal.1.reply",
-        names_now: "endpoint.app.terminal.1.reply",
-        named: true,
-        owner: Owner::Kernel,
-        ..thread()
-    }
+    Facts { recorded: "answers.41", names_now: "answers.41", ..thread() }
 }
 
 #[test]
@@ -52,8 +45,8 @@ fn a_thread_and_a_process_are_each_answered() {
 fn an_inbox_the_caller_no_longer_names_is_refused() {
     let moved = Facts { names_now: "proc.42", ..thread() };
     assert_eq!(admit(&moved), Err(Refused::NotItsInbox));
-    // A pid reused by a process spawned with its own reply inbox.
-    let reused = Facts { names_now: "endpoint.app.files.1.reply", named: true, ..thread() };
+    // A pid reused by a capsule.
+    let reused = Facts { names_now: "answers.41", ..thread() };
     assert_eq!(admit(&reused), Err(Refused::NotItsInbox));
 }
 
@@ -61,9 +54,9 @@ fn an_inbox_the_caller_no_longer_names_is_refused() {
 fn an_inbox_registered_to_another_or_to_nobody_is_refused() {
     assert_eq!(admit(&Facts { owner: Owner::Pid(TID + 1), ..thread() }), Err(Refused::NotItsOwner));
     assert_eq!(admit(&Facts { owner: Owner::Missing, ..thread() }), Err(Refused::NotItsOwner));
-    // The kernel holds an inbox only for the process that was spawned with it.
+    // The kernel reads its own inboxes: no call is answered in one.
     assert_eq!(admit(&Facts { owner: Owner::Kernel, ..thread() }), Err(Refused::NotItsOwner));
-    assert_eq!(admit(&Facts { named: false, ..process() }), Err(Refused::NotItsOwner));
+    assert_eq!(admit(&Facts { owner: Owner::Kernel, ..process() }), Err(Refused::NotItsOwner));
 }
 
 #[test]
