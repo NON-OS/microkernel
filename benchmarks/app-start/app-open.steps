@@ -1,6 +1,6 @@
 # The app-open row of the test image: the applications of CMP-APP opened by
 # name at the Terminal console, each seen to draw its first frame and then
-# killed and seen closed. The walk to the console is the prelude every row
+# ended in Processes and seen closed. The walk to the console is the prelude every row
 # shares (userland/nonos_musl/test/libc-test.steps). It proves that each
 # application opens on the one image; the timed run of the same steps is
 # benchmarks/app-start/nonos_run.py. Built from benchmarks/app-start/nonos.py
@@ -65,69 +65,104 @@ type:files
 key:ret
 until:[APP] File Manager: first frame at:60
 wait:3
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/app.file_manager
+key:ret
+type:kk
+until:[WIN-CLOSE] Files closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill file_manager
-key:ret
-until:[WIN-CLOSE] Files closed:60
-wait:3
 type:editor
 key:ret
 until:[APP] Text Editor: first frame at:60
 wait:3
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/app.text_editor
+key:ret
+type:kk
+until:[WIN-CLOSE] Editor closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill text_editor
-key:ret
-until:[WIN-CLOSE] Editor closed:60
-wait:3
 type:calculator
 key:ret
 until:[APP] Calculator: first frame at:60
 wait:3
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/app.calculator
+key:ret
+type:kk
+until:[WIN-CLOSE] Calculator closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill calculator
-key:ret
-until:[WIN-CLOSE] Calculator closed:60
-wait:3
 type:settings
 key:ret
 until:[APP] NØNOS Settings: first frame at:60
 wait:3
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/app.settings
+key:ret
+type:kk
+until:[WIN-CLOSE] Settings closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill settings
-key:ret
-until:[WIN-CLOSE] Settings closed:60
-wait:3
 type:processes
 key:ret
 until:[APP] NØNOS Processes: first frame at:60
 wait:3
-key:ctrl+alt+t
-then:[APP] Terminal: window raised:60
-type:kill process_manager
-key:ret
+key:esc
 until:[WIN-CLOSE] Processes closed:60
 wait:3
+key:ctrl+alt+t
+then:[APP] Terminal: window raised:60
 type:video
 key:ret
 until:[APP] Video: first frame at:60
 wait:3
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/app.video_player
+key:ret
+type:kk
+until:[WIN-CLOSE] Video closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill video_player
-key:ret
-until:[WIN-CLOSE] Video closed:60
-wait:3
 type:browser
 key:ret
 until:[APP] NONOS Browser: first frame at:60
 wait:3
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/app.browser
+key:ret
+type:kk
+until:[WIN-CLOSE] Browser closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+wait:3
 key:ctrl+alt+t
 then:[APP] Terminal: window raised:60
-type:kill browser
-key:ret
-until:[WIN-CLOSE] Browser closed:60
-wait:3

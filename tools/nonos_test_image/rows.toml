@@ -327,7 +327,7 @@ pass = ["line:[APP] File Manager: first frame at",
         "line:[WIN-CLOSE] Video closed",
         "line:[APP] NONOS Browser: first frame at",
         "line:[WIN-CLOSE] Browser closed"]
-# Kills each app it opens, so its console is as it found it.
+# Ends each app it opens, so its console is as it found it.
 
 # How long each app takes to open, held to a bound: the asked line to the
 # window line within two seconds on a machine with KVM (app-open-time.steps).

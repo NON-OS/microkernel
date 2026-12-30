@@ -21,7 +21,7 @@
  {"name": "open-sees-old-lines", "file": "nonos.py", "old": "        since, t0 = len(serial()), clock()\n        step(\"key:ret\")\n        took", "new": "        since, t0 = 0, clock()\n        step(\"key:ret\")\n        took"},
  {"name": "open-timed-after-return", "file": "nonos.py", "old": "        since, t0 = len(serial()), clock()\n        step(\"key:ret\")\n        took", "new": "        since = len(serial())\n        step(\"key:ret\")\n        t0 = clock() + 1\n        took"},
  {"name": "silent-app-passed", "file": "nonos.py", "old": "        if took is None:\n            return figures, label\n", "new": "        if took is None:\n            continue\n"},
- {"name": "never-killed", "file": "nonos.py", "old": ", f\"type:kill {service}\")", "new": ")"},
+ {"name": "never-killed", "file": "nonos.py", "old": "\"type:kk\"", "new": "\"wait:1\""},
  {"name": "close-unchecked", "file": "nonos.py", "old": "is None:\n            return figures, f\"{label}, its close\"", "new": "is None and False:\n            return figures, f\"{label}, its close\""},
  {"name": "line-past-deadline", "file": "nonos.py", "old": "    while clock() - t0 < secs:\n", "new": "    while clock() - t0 < secs * 100:\n"},
  {"name": "table-low-median", "file": "summary.py", "old": "{v[len(v) // 2]:.2f}", "new": "{v[(len(v) - 1) // 2]:.2f}"}
