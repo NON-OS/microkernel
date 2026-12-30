@@ -17,6 +17,7 @@
 """One step of a drive: the forms nonos-drive's own help lists."""
 
 import os
+import re
 import sys
 import threading
 import time
@@ -190,6 +191,56 @@ def upto(serial, start, texts, secs):
 # Where the serial log stood when the last `upto` step began, by log: the
 # start of the last round, which an `ends:` step judges.
 ROUND = {}
+
+# The shift of the pointer steps of a row (`place:`), by its serial log and its
+# folder: a row of a batch writes into a folder of its own, so a shift taken
+# in a row ends with it.
+PLACE = {}
+AT = re.compile(r" at (-?\d+),(-?\d+)")
+
+
+def place(serial, out, arg):
+    """A `place:TEXT:X,Y` step: the pointer steps after it were written for
+    the window that the last line holding TEXT says opened at X,Y, and are
+    moved by where it really opened (the line ends `at A,B`). With no line
+    holding TEXT, or none saying where, the step did not happen. `place:`
+    alone ends the shift: what follows is in screen places again."""
+    key = (serial, str(out))
+    if not arg:
+        PLACE.pop(key, None)
+        print("  place: pointer steps in screen places", flush=True)
+        return True
+    text, _, where = arg.rpartition(":")
+    x, y = (int(v) for v in where.split(","))
+    try:
+        with open(serial, "rb") as f:
+            log = f.read().decode(errors="replace")
+    except FileNotFoundError:
+        log = ""
+    lines = [ln for ln in log.splitlines() if text in ln]
+    found = AT.search(lines[-1][lines[-1].index(text) + len(text):]) if lines else None
+    if not found:
+        print(f"  place {text!r}: NOT SEEN with a place", flush=True)
+        return False
+    dx, dy = int(found.group(1)) - x, int(found.group(2)) - y
+    PLACE[key] = (dx, dy)
+    print(f"  place {text!r}: opened {dx:+d},{dy:+d} from where the steps were written", flush=True)
+    return True
+
+
+def shifted(arg, by):
+    """The point of an abs: or glide: step moved by `by` (dx, dy), its grid
+    and its time kept."""
+    if not by:
+        return arg
+    point, colon, ms = arg.partition(":")
+    numbers = point.split(",")
+    try:
+        numbers[0] = str(int(numbers[0]) + by[0])
+        numbers[1] = str(int(numbers[1]) + by[1])
+    except (ValueError, IndexError):
+        return arg
+    return ",".join(numbers) + colon + ms
 
 
 def first_line(seen, texts):
@@ -601,8 +652,10 @@ def take(q, s, out, serial, film=None):
         dx, dy = (int(v) for v in arg.split(","))
         rel(q, dx, dy)
         time.sleep(0.1)
+    elif kind == "place":
+        return place(serial, out, arg)
     elif kind in ("abs", "glide"):
-        glide(q, arg, kind == "glide", absolute)
+        glide(q, shifted(arg, PLACE.get((serial, str(out)))), kind == "glide", absolute)
     elif kind == "click":
         click(q, arg or "left")
     elif kind in ("press", "release"):

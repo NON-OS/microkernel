@@ -17,11 +17,13 @@
 # cascade.rs) for Calculator, 880x596 at scale 1.25 on 1920x1080, opened
 # second after the Terminal: at 474,204, its title bar at y 238 and its
 # maximize control at x +1014 (toolkit decorations control_rect.rs). The
-# [WIN-OPEN] line says where it really opened; a boot that differs moves
-# these steps by the difference. That no drawn frame tears, a window at two
-# places or a stale pixel where it was, is the host proof
-# compositor_proofs scene/drag_full_tests.rs, step by step against a full
-# frame.
+# [WIN-OPEN] line says where it really opened, and the place: step after it
+# moves the window steps by the difference, so where an earlier row left the
+# cascade does not decide where the pointer lands; the bare place: once
+# full screen is on puts the steps back in screen places. That no drawn
+# frame tears, a window at two places or a stale pixel where it was, is the
+# host proof compositor_proofs scene/drag_full_tests.rs, step by step
+# against a full frame.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -76,6 +78,7 @@ then:[WORLD] stepped: the shell in front:60
 type:calculator
 key:ret
 until:[WIN-OPEN] Calculator opened:60
+place:[WIN-OPEN] Calculator opened:474,204
 wait:10
 shot:calculator-open
 abs:874,238
@@ -97,6 +100,7 @@ abs:1288,339
 wait:1
 click
 until:[WIN-FULL] Calculator full screen on:20
+place:
 wait:5
 shot:full-screen
 abs:1847,80
