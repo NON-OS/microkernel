@@ -33,7 +33,7 @@ use crate::wallet::etna::parts::value::value_block;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::state::State;
 
-use super::done_said::said;
+use super::done_said::{said, title};
 
 pub fn done(state: &State, fb: &mut PaintBuffer) {
     hits::clear();
@@ -41,7 +41,7 @@ pub fn done(state: &State, fb: &mut PaintBuffer) {
     let footer = [("Done", Weight::Primary, true)];
     let spec = FrameSpec {
         number: "05",
-        title: "Sent",
+        title: title(state),
         back: false,
         backdrop: Some(Backdrop::History),
         failure: state.failure,

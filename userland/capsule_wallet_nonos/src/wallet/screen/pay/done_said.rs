@@ -44,6 +44,23 @@ pub(super) fn said(state: &State) -> String {
     head.unwrap_or_else(|| String::from(said_before(state)))
 }
 
+/// The screen title: what became of the payment, so a payment that did
+/// not go, or will never land, is not headed as sent.
+pub fn title(state: &State) -> &'static str {
+    use crate::wallet::send::sent::Fate;
+    if !state.broadcast.ready {
+        return "Not sent";
+    }
+    match state.broadcast.sent.get(&state.broadcast.hash).map(|s| s.fate) {
+        Some(Fate::NotSent) => "Not sent",
+        Some(Fate::Replaced | Fate::Dropped) => "Not paid",
+        Some(Fate::InBlock { ok: false, .. } | Fate::Confirmed { ok: false }) => "Reverted",
+        Some(_) => "Sent",
+        None if state.broadcast.receipt_ready && !state.broadcast.receipt_ok => "Reverted",
+        None => "Sent",
+    }
+}
+
 fn said_before(state: &State) -> &'static str {
     let unknown =
         state.broadcast.ready && state.broadcast.unknown && !state.broadcast.receipt_ready;

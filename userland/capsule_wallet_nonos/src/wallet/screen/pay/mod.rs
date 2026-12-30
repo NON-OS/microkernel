@@ -20,7 +20,7 @@ pub mod click;
 mod click_all;
 mod click_step;
 mod done;
-mod done_said;
+pub mod done_said;
 pub mod key;
 mod key_address;
 mod show;
