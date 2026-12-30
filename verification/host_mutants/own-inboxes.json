@@ -34,7 +34,7 @@
  {
   "name": "spawn-registers-no-stdout",
   "file": "src/kernel_core/process_spawn/capsule_spawn/runner/install/own_inboxes.rs",
-  "old": "    nonos_inbox::register_inbox(&own_names::stdout(pid), pid)\n        .map_err(|_| SpawnError::ProcessCreation)?;\n",
+  "old": "        nonos_inbox::register_inbox(&own_names::stdout(pid), pid)\n            .map_err(|_| SpawnError::ProcessCreation)?;\n",
   "new": "",
   "test": "own_inboxes::",
   "crate": "userland/kernel_proofs"

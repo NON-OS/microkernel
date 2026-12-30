@@ -33,12 +33,14 @@ const OWN: &str = include_str!(
     "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/own_inboxes.rs"
 );
 
-const OWNS: [&str; 11] = [
+const OWNS: [&str; 13] = [
     "pub(super) fn register(pid: u32, stdio: Routes) -> Result<(), SpawnError> {",
     "nonos_inbox::register_inbox(&own_names::requests(pid), pid)",
     ".map_err(|_| SpawnError::ProcessCreation)?;",
+    "if has_reader(crate::process::get_parent_pid(pid)) {",
     "nonos_inbox::register_inbox(&own_names::stdout(pid), pid)",
     ".map_err(|_| SpawnError::ProcessCreation)?;",
+    "}",
     "if stdio.stderr == ErrRoute::Pipe {",
     "nonos_inbox::register_inbox(&own_names::stderr(pid), pid)",
     ".map_err(|_| SpawnError::ProcessCreation)?;",
