@@ -11,6 +11,11 @@
     tools/nonos-test-image --medium-command
                                       the tools/nonos-mirror-folder command that makes the app
                                       images the rows install from the stick, or nothing
+    tools/nonos-test-image --set S --make-medium
+                                      run that command, each image the folder lacks made on
+                                      its own; one that can not be made at its pin leaves the
+                                      image built without it, and the rows that install it
+                                      not run, with why (tools/nonos_test_image/lacking.py)
 
 What it holds and why: tools/nonos_test_image/__init__.py. The stamp,
 target/dev/test-image.json, names the image by sha256; tools/nonos-drive-rows
@@ -25,13 +30,43 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
-from nonos_test_image import early, models, sizes  # noqa: E402
+from nonos_test_image import early, lacking, models, sizes  # noqa: E402
 from nonos_test_image.rows import RegistryError, load, unlisted  # noqa: E402
 from nonos_dev_image import medium, medium_debs  # noqa: E402
+from nonos_mirror_folder import drift  # noqa: E402
 
-# What a person reads after the app images the folder lacks.
-MEDIUM_WHAT = "rows install these app images from the stick"
-MEDIUM_WITHOUT = "they are made once and kept: the folder is target/mirror, as tools/nonos-full reads it"
+
+def make_medium(wanted, run=subprocess.run):
+    """Make the app images `wanted` the folder lacks, and say which still do
+    not hold their pins; 0 whatever the maker said, as the build that
+    follows holds the folder to the pins and leaves out what it lacks."""
+    if not wanted:
+        return 0
+    run([sys.executable, str(ROOT / "tools/nonos-mirror-folder"), *medium.command(medium.FOLDER, wanted).split()[1:]],
+        cwd=ROOT)
+    held = lacking.held_back(ROOT, wanted)
+    for p, why in sorted(held.items()):
+        print(f"nonos-test-image: {p} is not at its pin, so the image is built without it: {why}", file=sys.stderr)
+    return 0
+
+
+def held_medium(wanted):
+    """{package: reason} of the app images of `wanted` the image is built
+    without, each reason naming its pin and how it stands against Alpine
+    today; the rest laid as the bundle the stick carries."""
+    held = lacking.held_back(ROOT, wanted, medium_debs.unhad(ROOT, wanted))
+    said = lacking.reasons(ROOT, held, drift.against_today(ROOT, sorted(held), ROOT / lacking.INDEXES)
+                           if held else {})
+    for line in said.values():
+        print(f"nonos-test-image: {line}", file=sys.stderr, flush=True)
+    made = lacking.made(wanted, held)
+    if made:
+        medium.lay(ROOT, tree=ti.MEDIUM_TREE, listings=made)
+        unhad = medium_debs.lay(ROOT, made, ROOT / ti.MEDIUM_TREE)
+        if unhad:
+            raise ValueError("; ".join(unhad))
+        print(f"nonos-test-image: on the stick at /toolchains/linux: {', '.join(made)}", flush=True)
+    return said
 
 
 def main(argv=None):
@@ -41,6 +76,8 @@ def main(argv=None):
                     help="the rows the image is for: all, desktop, or runners (those of an upstream toolchain)")
     ap.add_argument("--medium-command", action="store_true",
                     help="print the command that makes the app images the rows install from the stick")
+    ap.add_argument("--make-medium", action="store_true",
+                    help="make the app images the folder lacks; one not made at its pin holds back its rows")
     a = ap.parse_args(argv)
     try:
         rows, skipped = load(ROOT, (ROOT / ti.REGISTRY).read_text())
@@ -57,6 +94,8 @@ def main(argv=None):
         if wanted:
             print(medium.command(medium.FOLDER, wanted))
         return 0
+    if a.make_medium:
+        return make_medium(wanted)
     cmd = [sys.executable, str(ROOT / "tools/nonos-dev-image")] + ti.build_args(rows)
     if a.print:
         print(" ".join(["tools/nonos-dev-image"] + ti.build_args(rows)))
@@ -86,21 +125,17 @@ def main(argv=None):
     if refused:
         return 1
     # The app images a row installs from the stick, each held to its pin
-    # before hours of building, laid as the bundle the stick carries.
+    # before hours of building, laid as the bundle the stick carries, a
+    # catalogue content with the Debian packages it pins beside it. One not
+    # at its pin is left off, and the rows that install it are not run.
+    not_made = {}
     if wanted:
-        lacking = medium.lines(ROOT, listings=wanted, what=MEDIUM_WHAT, without=MEDIUM_WITHOUT)
-        for line in lacking:
-            print(f"nonos-test-image: {line}", file=sys.stderr)
-        if lacking:
+        try:
+            not_made = held_medium(wanted)
+        except ValueError as e:
+            print(f"nonos-test-image: {e}", file=sys.stderr)
             return 1
-        medium.lay(ROOT, tree=ti.MEDIUM_TREE, listings=wanted)
-        # A catalogue content brings the Debian packages it pins, beside it.
-        unhad = medium_debs.lay(ROOT, wanted, ROOT / ti.MEDIUM_TREE)
-        for line in unhad:
-            print(f"nonos-test-image: {line}", file=sys.stderr)
-        if unhad:
-            return 1
-        print(f"nonos-test-image: on the stick at /toolchains/linux: {', '.join(wanted)}", flush=True)
+        cmd = [sys.executable, str(ROOT / "tools/nonos-dev-image")] + ti.build_args(rows, not_made)
     # The files of each Qwen tier a row names, fetched and held to their pins
     # before the build, so the models drive is packed from files the
     # catalogue pins.
@@ -128,11 +163,13 @@ def main(argv=None):
                 return 1
         print(f"nonos-test-image: {models.DRIVE}, the models drive of {', '.join(tiers)}", flush=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    record = ti.stamp(ROOT, rows, commit, a.set)
+    record = ti.stamp(ROOT, rows, commit, a.set, not_made)
     path = ROOT / ti.STAMP
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
     print(f"nonos-test-image: {ti.IMAGE}, sha256 {record['sha256']}, stamped in {ti.STAMP}")
+    for row, why in sorted(record["rows_not_run"].items()):
+        print(f"nonos-test-image: row {row} is {why}", file=sys.stderr)
     return 0
 
 

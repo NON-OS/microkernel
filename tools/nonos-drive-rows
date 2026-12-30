@@ -46,6 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import nonos_test_image as ti  # noqa: E402
 from nonos_drive.batch import stamp  # noqa: E402
+from nonos_test_image.lacking import records as held_back  # noqa: E402
 from nonos_test_image.rows import BETWEEN, RegistryError, kept_chain, load, plan, shared_rows, unlisted  # noqa: E402
 from nonos_test_image.share import ShareError, parse, share_of  # noqa: E402
 from nonos_test_image.walk import JOBS, summary, table, walk_side_by_side  # noqa: E402
@@ -260,6 +261,12 @@ def main(argv=None):
     except ti.StampError as e:
         print(f"nonos-drive-rows: {e}", file=sys.stderr)
         return 1
+    # A row that installs an app image the test image was built without is
+    # not run, with the stamp's why; every other row walks.
+    not_run, rows = held_back(rows, record)
+    boots, chain = plan(rows), kept_chain(rows)
+    for rec in not_run:
+        print(f"nonos-drive-rows: {rec['row']}: {rec['reason']}", file=sys.stderr)
     sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
     from qmp import Qmp
     from nonos_drive import machine
@@ -309,10 +316,14 @@ def main(argv=None):
     reg = ROOT / ti.REGISTRY
     head = {"image": ti.IMAGE, "image_sha256": ti.sha256(img), "registry_sha256": hashlib.sha256(reg.read_bytes()).hexdigest(),
             "commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-            "plan": describe(boots, chain), "left_out": skipped, "started": stamp(time.time())}
+            "plan": describe(boots, chain), "left_out": skipped, "started": stamp(time.time()),
+            "not_made": record.get("not_made") or {}}
     with open(a.out / "results.jsonl", "w") as results:
-        records = walk_side_by_side(rows, ti.KEPT_MACHINE, open_boot, run, results, a.out, jobs=a.jobs,
-                                    keep=keep)
+        for rec in not_run:
+            results.write(json.dumps(rec) + "\n")
+        results.flush()
+        records = not_run + (walk_side_by_side(rows, ti.KEPT_MACHINE, open_boot, run, results, a.out,
+                                               jobs=a.jobs, keep=keep) if rows else [])
     counts, ok = summary(records)
     head.update(finished=stamp(time.time()), counts=counts, ok=ok,
                 boots=len({(r.get("group"), r["boot"]) for r in records}))

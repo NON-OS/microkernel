@@ -109,14 +109,15 @@ def images(rows):
     return sorted(set().union(*(r.images for r in rows)))
 
 
-def build_args(rows):
-    """The arguments of tools/nonos-dev-image that build the test image."""
+def build_args(rows, without=()):
+    """The arguments of tools/nonos-dev-image that build the test image,
+    the app images of `without` left off the stick (lacking.py)."""
     args = ["--profile", PROFILE, "--tide"]
     if drive_needed(rows):
         args.append("--rust-drive")
     for f in features(rows):
         args += ["--with-feature", f]
-    if images(rows):
+    if set(images(rows)) - set(without):
         args += ["--toolchain", f"linux={MEDIUM_TREE}"]
     return args
 
@@ -164,12 +165,16 @@ def kernel_mib(root):
     return len(kernel_of(root)) >> 20
 
 
-def stamp(root, rows, commit, which="all"):
+def stamp(root, rows, commit, which="all", not_made=None):
     """The record of a test image just built for the rows of set `which`, as
-    written beside it."""
+    written beside it: `not_made` is {package: reason} of the app images it
+    was built without, and each row that installs one is not run."""
+    from . import lacking
     root = Path(root)
+    not_made = dict(not_made or {})
     return {"image": IMAGE, "sha256": sha256(root / IMAGE), "commit": commit, "set": which,
-            "args": build_args(rows), "features": features(rows),
+            "args": build_args(rows, not_made), "features": features(rows),
+            "not_made": not_made, "rows_not_run": lacking.not_run(rows, not_made),
             "drive": DRIVE if drive_needed(rows) else None,
             "models": models.tiers(rows), "models_drive": models.DRIVE if models.tiers(rows) else None,
             "least_memory_mib": least_memory_mib(root), "kernel_mib": kernel_mib(root)}

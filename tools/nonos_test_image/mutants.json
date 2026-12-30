@@ -1100,7 +1100,7 @@
  {
   "name": "no-medium-bundle",
   "file": "tools/nonos_test_image/__init__.py",
-  "old": "    if images(rows):\n        args += [\"--toolchain\", f\"linux={MEDIUM_TREE}\"]\n",
+  "old": "    if set(images(rows)) - set(without):\n        args += [\"--toolchain\", f\"linux={MEDIUM_TREE}\"]\n",
   "new": ""
  },
  {
@@ -1138,5 +1138,119 @@
   "file": "tools/nonos_test_image/rows.toml",
   "old": "machine = [\"--mem\", \"class-4g\"]\n",
   "new": ""
+ },
+ {
+  "name": "lacking-row-held",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "        if miss:\n            out[r.id]",
+  "new": "        if False:\n            out[r.id]"
+ },
+ {
+  "name": "lacking-first-only",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "\"; \".join(said[p] for p in miss)",
+  "new": "said[miss[0]]"
+ },
+ {
+  "name": "lacking-folder-ignored",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "        out.setdefault(f.package, f\"{medium.FOLDER}/linux/{f.name}: {why}\")",
+  "new": "        pass"
+ },
+ {
+  "name": "lacking-closure-ignored",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "        if p in wanted:\n            out.setdefault(p, why)",
+  "new": "        if False:\n            out.setdefault(p, why)"
+ },
+ {
+  "name": "lacking-unwanted-held",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "        if p in wanted:\n            out.setdefault(p, why)",
+  "new": "        if True:\n            out.setdefault(p, why)"
+ },
+ {
+  "name": "lacking-alpine-unsaid",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "        out[p] = line + (f\"; {alpine[p]}\" if p in alpine else \"\")",
+  "new": "        out[p] = line"
+ },
+ {
+  "name": "lacking-pin-unsaid",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "not had at its pin {pinned_of(root, p)}:",
+  "new": "not had at its pin:"
+ },
+ {
+  "name": "lacking-walks-held",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "    return said, [r for r in rows if r.id not in back]",
+  "new": "    return said, list(rows)"
+ },
+ {
+  "name": "lacking-made-all",
+  "file": "tools/nonos_test_image/lacking.py",
+  "old": "    return [p for p in wanted if p not in held]",
+  "new": "    return list(wanted)"
+ },
+ {
+  "name": "build-args-without",
+  "file": "tools/nonos_test_image/__init__.py",
+  "old": "    if set(images(rows)) - set(without):",
+  "new": "    if images(rows):"
+ },
+ {
+  "name": "drift-version-unread",
+  "file": "tools/nonos_mirror_folder/drift.py",
+  "old": "        if got is None or got.version != version:",
+  "new": "        if got is None:"
+ },
+ {
+  "name": "drift-index-error",
+  "file": "tools/nonos_mirror_folder/drift.py",
+  "old": "        raise ValueError(f\"Alpine {release}: no signed index read from {mirror}: {why}\") from None",
+  "new": "        raise"
+ },
+ {
+  "name": "drift-unknown-unsaid",
+  "file": "tools/nonos_mirror_folder/drift.py",
+  "old": "            except ValueError as why:\n                seen[release] = str(why)",
+  "new": "            except ValueError:\n                seen[release] = []"
+ },
+ {
+  "name": "debs-unhad-silent",
+  "file": "tools/nonos_dev_image/medium_debs.py",
+  "old": "        except ValueError as why:\n            out[package] = str(why)\n",
+  "new": "        except ValueError:\n            pass\n"
+ },
+ {
+  "name": "rows-not-run-dropped",
+  "file": "tools/nonos-drive-rows",
+  "old": "        records = not_run + (walk_side_by_side(",
+  "new": "        records = (walk_side_by_side("
+ },
+ {
+  "name": "rows-not-run-unwritten",
+  "file": "tools/nonos-drive-rows",
+  "old": "            results.write(json.dumps(rec) + \"\\n\")\n        results.flush()",
+  "new": "            pass\n        results.flush()"
+ },
+ {
+  "name": "pairs-held-walk",
+  "file": "tools/nonos-drive-pairs",
+  "old": "        rec = held_back(p, said) or pairs.walk_one(",
+  "new": "        rec = pairs.walk_one("
+ },
+ {
+  "name": "make-medium-red",
+  "file": "tools/nonos-test-image",
+  "old": "        print(f\"nonos-test-image: {p} is not at its pin, so the image is built without it: {why}\", file=sys.stderr)\n    return 0",
+  "new": "        print(f\"nonos-test-image: {p} is not at its pin, so the image is built without it: {why}\", file=sys.stderr)\n    return 1 if held else 0"
+ },
+ {
+  "name": "make-medium-each-time",
+  "file": "tools/nonos-test-image",
+  "old": "    if not wanted:\n        return 0\n    run(",
+  "new": "    run("
  }
 ]
