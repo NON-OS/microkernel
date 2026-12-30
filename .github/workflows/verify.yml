@@ -273,19 +273,28 @@ jobs:
       # change, not on every push. A pull request reads the caches of main
       # and writes only its own.
       - name: Restore the extraction build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: verification/extraction/lean/.lake/build
-          key: extraction-lake-${{ hashFiles('verification/extraction/lean/lean-toolchain', 'verification/extraction/lean/lake-manifest.json') }}-${{ github.sha }}
+          key: extraction-lake-${{ hashFiles('verification/extraction/lean/lean-toolchain', 'verification/extraction/lean/lake-manifest.json') }}-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: |
             extraction-lake-${{ hashFiles('verification/extraction/lean/lean-toolchain', 'verification/extraction/lean/lake-manifest.json') }}-
       - name: Verify the refinement theorems
+        timeout-minutes: 125
         run: |
           set -euo pipefail
           if [ ! -d verification/extraction ]; then exit 0; fi
           cd verification/extraction/lean
           lake exe cache get
           lake build 2>&1 | tee /tmp/extraction-build.log
+      # Kept when the build failed or its time ran out too, so the next run
+      # goes on from the modules this one checked.
+      - name: Keep the extraction build
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: verification/extraction/lean/.lake/build
+          key: extraction-lake-${{ hashFiles('verification/extraction/lean/lean-toolchain', 'verification/extraction/lean/lake-manifest.json') }}-${{ github.sha }}-${{ github.run_attempt }}
       - name: Every axiom is stated and in the register
         run: |
           set -euo pipefail
