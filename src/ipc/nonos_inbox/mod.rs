@@ -32,6 +32,7 @@ pub mod answers_name;
 mod budget;
 mod drop_pid;
 mod enqueue;
+mod enqueue_wake;
 mod error;
 mod inbox;
 pub mod own_names;

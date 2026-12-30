@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The one send path into an inbox: it must exist, and unless the kernel
-//! owns it, its owner must still be alive; then the bounds of the inbox.
+//! owns it, its owner must still be alive; then the bounds of the inbox,
+//! and the owner woken once the message is in.
 
+use super::enqueue_wake::woken;
 use super::error::StrictEnqueueError;
 use super::registry::{KERNEL_OWNER, REGISTRY};
 use crate::ipc::nonos_channel::IpcMessage;
@@ -43,7 +45,14 @@ pub fn try_enqueue_strict(module: &str, mut msg: IpcMessage) -> Result<(), Stric
     if inbox.owner() != owner {
         return Err(StrictEnqueueError::DeadOwner);
     }
-    inbox.try_enqueue(msg).map_err(StrictEnqueueError::QueueFull)
+    let sent = inbox.try_enqueue(msg).map_err(StrictEnqueueError::QueueFull);
+    drop(reg);
+    // After the message is in, so a receiver that read its token before
+    // finding the inbox empty refuses to sleep (enqueue_wake.rs).
+    if let Some(pid) = woken(owner, KERNEL_OWNER, sent.is_ok()) {
+        crate::sched::wake_process(pid);
+    }
+    sent
 }
 
 fn owner_lives(pid: u32) -> bool {
