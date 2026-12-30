@@ -25,7 +25,7 @@ pub enum Status {
     /// Taken by a relay.
     Sent,
     /// Not taken yet, and the core tries again by itself: the relay or the
-    /// contact is away for now (the core's `sndWarning`).
+    /// contact is away (the core's `sndWarning`).
     Waiting,
     /// The contact's client said it arrived.
     Delivered,
