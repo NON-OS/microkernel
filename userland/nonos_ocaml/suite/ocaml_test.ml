@@ -12,7 +12,10 @@
  * change for the cases after it is put back: the settings of the
  * collector and a memory profile it left running, the state of Random,
  * the geometry of the standard formatters and the recording of
- * backtraces. *)
+ * backtraces. The heap is compacted after each case, so the pools a case
+ * grew go back and the next case starts on a heap of what is still live,
+ * as a program of its own would: every case shares one runtime, and before
+ * this the heap kept the highest of all the cases before it. *)
 
 exception Exit_code of int
 
@@ -44,7 +47,8 @@ let put_back () =
   Random.set_state random;
   Printexc.record_backtrace false;
   Format.(pp_set_geometry std_formatter ~max_indent:geometry.max_indent
-            ~margin:geometry.margin)
+            ~margin:geometry.margin);
+  Gc.compact ()
 
 (* The exit code of case I of CASES. *)
 let run cases i =

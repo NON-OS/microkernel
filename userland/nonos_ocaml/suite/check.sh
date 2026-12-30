@@ -61,7 +61,7 @@ records() { grep -E '^(SKIP|PASS|FAIL|CRASH|LEFT|SUMMARY|BATCH) ' "$@" || true; 
 "$P" resume > "$WORK/second" 2>&1 || true
 records "$WORK/first" "$WORK/second" -h | diff -u "$FIX/records.expected" - || fail "the records are not records.expected"
 "$P" resume > "$WORK/again" 2>&1 || fail "a resume after the summary failed"
-grep -qx 'SUMMARY total 11 pass 6 fail 3 crash 1 timeout 0 skip 1' "$WORK/again" || fail "a resume after the summary did not say it again"
+grep -qx 'SUMMARY total 13 pass 8 fail 3 crash 1 timeout 0 skip 1' "$WORK/again" || fail "a resume after the summary did not say it again"
 ! grep -q '^RUN ' "$WORK/again" || fail "a resume after the summary ran again"
 
 OCAML_TEST_BATCH=0 "$P" 3 > "$WORK/one" 2>&1 || true
@@ -73,10 +73,10 @@ printf 'Fatal error: exception T_basic_d_raise.F(_).Mine(4)\n' | cmp -s - "$WORK
 OCAML_TEST_BATCH=0 "$P" resume > "$WORK/next" 2>&1 || true
 [ "$(records "$WORK/next")" = "PASS basic/e_at_exit.ml
 BATCH stops before 5 basic/f_stdin.ml: run ocaml-test resume" ] || fail "a resume after a batch: $(paste -sd'|' "$WORK/next")"
-if "$P" 11 > "$WORK/past" 2>&1; then fail "a start past the list was taken"; fi
-grep -q 'usage: ocaml-test \[resume | N\], N from 0 to 10' "$WORK/past" || fail "a start past the list: $(cat "$WORK/past")"
+if "$P" 13 > "$WORK/past" 2>&1; then fail "a start past the list was taken"; fi
+grep -q 'usage: ocaml-test \[resume | N\], N from 0 to 12' "$WORK/past" || fail "a start past the list: $(cat "$WORK/past")"
 mkdir "$WORK/short-place"
 if OCAML_TEST_ROOT="$WORK/short-place" "$WORK/short" > "$WORK/short.out" 2>&1; then fail "a list shorter than the program was taken"; fi
-grep -qx 'ocaml-test: the program holds 10 cases, the list 9' "$WORK/short.out" || fail "a short list: $(cat "$WORK/short.out")"
+grep -qx 'ocaml-test: the program holds 12 cases, the list 11' "$WORK/short.out" || fail "a short list: $(cat "$WORK/short.out")"
 echo "nonos_ocaml suite check: records.expected, an exception written as the runtime writes it, a batch," \
 	"a start from N, a resume after the summary, a start past the list and a list short of the program hold"

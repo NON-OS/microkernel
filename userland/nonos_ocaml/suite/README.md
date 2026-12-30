@@ -53,7 +53,9 @@ carries or reading its records.
   runtime prints it and ends it with 2. After each case it puts back the
   settings of the collector, stops a memory profile, the state of
   `Random`, the recording of backtraces and the margin of the formatter,
-  and flushes every channel.
+  flushes every channel and compacts the heap, so the pools a case grew go
+  back and the next case starts on what is still live, as a program of its
+  own would (fixture cases `h_grow` and `h_heap`).
 - The runtime asks for at most 16 domains (`OCAMLRUNPARAM=d=16`, unless
   set): [`../calls.md`](../calls.md) says why.
 
