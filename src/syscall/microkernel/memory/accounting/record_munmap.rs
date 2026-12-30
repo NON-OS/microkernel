@@ -23,7 +23,7 @@
 use core::sync::atomic::Ordering;
 
 use super::munmap_rule::{said, unsaid, SAID_PER_PROGRAM};
-use super::state::{Event, EVENTS, EVENT_CAP, EVENT_CURSOR, SYSTEM_BYTES};
+use super::state::{holder, Event, EVENTS, EVENT_CAP, EVENT_CURSOR, SYSTEM_BYTES};
 
 pub(crate) fn record_munmap(pid: u32, size: usize, va: u64) {
     let size = size as u64;
@@ -31,12 +31,11 @@ pub(crate) fn record_munmap(pid: u32, size: usize, va: u64) {
         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| Some(v.saturating_sub(size)))
         .unwrap_or_else(|v| v);
     let system = old.saturating_sub(size);
-    let pcb = crate::process::core::PROCESS_TABLE.find_by_pid(pid);
-    // Counted on the block of the process, so every program has its count
+    // Counted on the block of its program, so every program has its count
     // and only its first unmaps are said. One gone from the table is said.
-    let (total, say) = match &pcb {
-        Some(pcb) => {
-            let (total, before) = pcb.mapped.unmapped(size);
+    let (total, say) = match holder(pid) {
+        Some(owner) => {
+            let (total, before) = owner.mapped.unmapped(size);
             (total, said(before))
         }
         None => (0, true),
@@ -48,7 +47,7 @@ pub(crate) fn record_munmap(pid: u32, size: usize, va: u64) {
     }
     let mut l = crate::sys::serial::Line::new();
     l.str(b"[MUNMAP] pid=").hex(pid as u64).str(b" name=");
-    match &pcb {
+    match crate::process::core::PROCESS_TABLE.find_by_pid(pid) {
         Some(pcb) => l.who(pcb.name.lock().as_bytes()),
         None => l.str(b"unknown"),
     };
@@ -56,13 +55,17 @@ pub(crate) fn record_munmap(pid: u32, size: usize, va: u64) {
     l.str(b" total_system=").hex(system).end();
 }
 
-/// `pid` has ended: the unmaps no line said are said in one, with the name
-/// it ran under, and its count starts again from zero.
+/// `pid` has ended: what its block still held goes back to the system total,
+/// as its address space does, and the unmaps no line said are said in one,
+/// with the name it ran under.
 pub(crate) fn program_ended(pid: u32) {
     let Some(pcb) = crate::process::core::PROCESS_TABLE.find_by_pid(pid) else {
         return;
     };
-    let more = unsaid(pcb.mapped.take_unmaps());
+    let (held, unmaps) = pcb.mapped.take();
+    let _ = SYSTEM_BYTES
+        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| Some(v.saturating_sub(held)));
+    let more = unsaid(unmaps);
     if more == 0 {
         return;
     }

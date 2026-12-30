@@ -37,6 +37,19 @@ pub(super) static EVENTS: Mutex<[Event; EVENT_CAP]> = Mutex::new([EVENT_ZERO; EV
 pub(super) static EVENT_CURSOR: AtomicUsize = AtomicUsize::new(0);
 pub(super) static SYSTEM_BYTES: AtomicU64 = AtomicU64::new(0);
 
+/// The block a mapping of `pid` is kept on: the leader of its thread group,
+/// whose address space it is, or its own while the leader is gone.
+pub(super) fn holder(
+    pid: u32,
+) -> Option<alloc::sync::Arc<crate::process::core::pcb::ProcessControlBlock>> {
+    let pcb = crate::process::core::PROCESS_TABLE.find_by_pid(pid)?;
+    let group = pcb.thread_group_id();
+    if group == 0 || group == pid {
+        return Some(pcb);
+    }
+    crate::process::core::PROCESS_TABLE.find_by_pid(group).or(Some(pcb))
+}
+
 /// Each process that holds mapped bytes, and how many.
 pub(super) fn owners() -> alloc::vec::Vec<(u32, u64)> {
     let mut all = alloc::vec::Vec::new();
