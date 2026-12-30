@@ -1,0 +1,66 @@
+[
+ {
+  "name": "ring-whole-always",
+  "file": "userland/capsule_net_anon/src/manager/ring_rule.rs",
+  "old": "    refreshing || asked >= missing.div_ceil(PER_REQUEST)",
+  "new": "    true",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ },
+ {
+  "name": "ring-whole-off-by-one",
+  "file": "userland/capsule_net_anon/src/manager/ring_rule.rs",
+  "old": "    refreshing || asked >= missing.div_ceil(PER_REQUEST)",
+  "new": "    refreshing || asked >= missing / PER_REQUEST",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ },
+ {
+  "name": "ring-widens-while-refreshing",
+  "file": "userland/capsule_net_anon/src/manager/ring_rule.rs",
+  "old": "    ready && !ring_whole(refreshing, asked, missing)",
+  "new": "    ready && !ring_whole(false, asked, missing)",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ },
+ {
+  "name": "lookup-never-waits",
+  "file": "userland/capsule_net_anon/src/manager/onion/open.rs",
+  "old": "    let ring_waits = !ring_whole(state.refreshing, state.dir.micro, state.missing);",
+  "new": "    let ring_waits = false;",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ },
+ {
+  "name": "lookup-keeps-no-hsdirs",
+  "file": "userland/capsule_net_anon/src/manager/onion/directory.rs",
+  "old": "        job.hsdirs = hsdirs_now(state, &job.lookup);\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ },
+ {
+  "name": "lookup-goes-before-the-ring",
+  "file": "userland/capsule_net_anon/src/manager/onion/directory.rs",
+  "old": "        if !ring_whole(state.refreshing, state.dir.micro, state.missing) {\n            return Ok(());\n        }\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ },
+ {
+  "name": "ready-never-widens",
+  "file": "userland/capsule_net_anon/src/manager/dir_tick.rs",
+  "old": "        return dir_join::widen(state);\n",
+  "new": "        let _ = state;\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ },
+ {
+  "name": "widen-keeps-old-relays",
+  "file": "userland/capsule_net_anon/src/manager/dir_join.rs",
+  "old": "    if batch.added > 0 {\n        (state.relays, state.exits.ports) = join(&state.entries, &state.micro);\n    }\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "ring_whole"
+ }
+]

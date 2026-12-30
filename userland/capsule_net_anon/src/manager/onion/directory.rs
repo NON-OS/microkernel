@@ -24,8 +24,10 @@ use crate::stream::{Stream, StreamStage, ONION};
 use crate::trace;
 
 use super::super::out::{free_id, send_data, send_relay};
+use super::super::ring_rule::ring_whole;
 use super::super::state::Manager;
 use super::circuits::{drop_circuit, open, start};
+use super::hsdirs::hsdirs_now;
 use super::job::OnionJob;
 
 /// The answer of an HSDir taken in: the descriptor checked and cached.
@@ -41,6 +43,14 @@ pub(super) const REASON_RESOLVEFAILED: u8 = 2;
 /// Advance the fetch. `Err` with the END reason when every responsible
 /// HSDir has been asked and none served a usable descriptor.
 pub(super) fn step(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<(), u8> {
+    if job.ring_waits {
+        if !ring_whole(state.refreshing, state.dir.micro, state.missing) {
+            return Ok(());
+        }
+        job.ring_waits = false;
+        job.hsdirs = hsdirs_now(state, &job.lookup);
+        trace::say_num(b"onion lookup has the whole hsdir ring for stream", job.stream as u64);
+    }
     let Some(id) = job.circuit else {
         return next_hsdir(state, job, now);
     };

@@ -67,6 +67,18 @@ pub fn tick(state: &mut Manager, now: u64) {
     }
 }
 
+/// A Ready directory's next batch: the relays joined again with what it
+/// brought, and the ring said whole once every batch was asked for.
+pub(super) fn widen(state: &mut Manager) {
+    let batch = gather_one(state);
+    if batch.added > 0 {
+        (state.relays, state.exits.ports) = join(&state.entries, &state.micro);
+    }
+    if batch.last {
+        trace::say_two(b"hsdir ring whole", state.relays.len() as u64, state.entries.len() as u64);
+    }
+}
+
 /// Say why a whole join drew no path, `why` being the hop nothing may fill,
 /// and wait before fetching again. Past the cold deadline, or once the
 /// directory serving meanwhile expires, Tor is unavailable for this reason.

@@ -43,6 +43,12 @@ pub fn tick(state: &mut Manager, now: u64) {
     if super::route_wait::holding(now) {
         return;
     }
+    // The rest of the microdescriptors behind a Ready directory, one batch
+    // a turn, not held back to the next consensus (ring_rule.rs).
+    let ready = state.bootstrap == Bootstrap::Ready;
+    if super::ring_rule::widens(ready, state.refreshing, state.dir.micro, state.missing) {
+        return dir_join::widen(state);
+    }
     if now < state.retry_after {
         return;
     }

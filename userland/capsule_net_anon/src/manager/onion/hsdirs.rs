@@ -41,6 +41,15 @@ pub(super) fn responsible(state: &Manager, lookup: &Lookup, clock: &Clock) -> Ve
     out
 }
 
+/// The same, by the clock of the consensus held now.
+pub(super) fn hsdirs_now(state: &Manager, lookup: &Lookup) -> Vec<Relay> {
+    let clock = Clock {
+        valid_after: state.valid_after,
+        interval: state.fresh_until.saturating_sub(state.valid_after),
+    };
+    responsible(state, lookup, &clock)
+}
+
 pub(super) fn shuffle<T>(items: &mut [T]) {
     for i in (1..items.len()).rev() {
         let mut bytes = [0u8; 8];

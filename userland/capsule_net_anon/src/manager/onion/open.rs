@@ -25,6 +25,7 @@ use crate::onion::period::Clock;
 use crate::trace;
 
 use super::super::out::{free_id, send_relay, SendError};
+use super::super::ring_rule::ring_whole;
 use super::super::state::Manager;
 use super::hsdirs::responsible;
 pub(super) use super::hsdirs::shuffle;
@@ -71,8 +72,10 @@ pub fn open(
         interval: state.fresh_until.saturating_sub(state.valid_after),
     };
     let lookup = Lookup::new(&identity, &clock).ok_or(SendError::BadOnion)?;
-    let hsdirs = responsible(state, &lookup, &clock);
-    if hsdirs.is_empty() {
+    let ring_waits = !ring_whole(state.refreshing, state.dir.micro, state.missing);
+    let hsdirs =
+        if ring_waits { alloc::vec::Vec::new() } else { responsible(state, &lookup, &clock) };
+    if hsdirs.is_empty() && !ring_waits {
         trace::say(b"onion lookup has no responsible hsdir");
         return Err(SendError::NoCircuit);
     }
@@ -99,6 +102,7 @@ pub fn open(
         deadline: now.saturating_add(LOOKUP_SECONDS),
         step_deadline: 0,
         hsdirs,
+        ring_waits,
         intro_points,
         cookie,
         rendezvous_point: None,
