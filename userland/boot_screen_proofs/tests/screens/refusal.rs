@@ -86,3 +86,37 @@ fn each_refusal_site_reaches_its_own_words() {
         assert_eq!(said, title, "{}", String::from_utf8_lossy(reason));
     }
 }
+
+/// Every reason the security policy refuses an entry for reaches the
+/// screen and the words written for it: the policy shows the reason it
+/// refused for (nonos-bootloader/src/boot/security/policy.rs), and each
+/// reason it can give has advice of its own.
+#[test]
+fn each_policy_refusal_shows_its_own_reason() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-bootloader/src");
+    let policy = std::fs::read_to_string(format!("{root}/boot/security/policy.rs")).unwrap();
+    assert!(
+        policy.contains("show_error_screen(enforcement.reason.as_bytes())"),
+        "the policy refusal shows a fixed line, not the reason it refused for"
+    );
+    let mut reasons = Vec::new();
+    let mut dirs = vec![std::path::PathBuf::from(format!("{root}/security/enforce"))];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                for piece in text.split("deny(\"").skip(1) {
+                    reasons.push(piece[..piece.find('"').unwrap()].to_string());
+                }
+            }
+        }
+    }
+    assert!(reasons.len() >= 9, "the policy gives {} reasons", reasons.len());
+    let unknown = advice(b"an unforeseen reason the tables do not name", false).title;
+    for reason in reasons {
+        assert_ne!(advice(reason.as_bytes(), false).title, unknown, "{reason} has no advice");
+    }
+}

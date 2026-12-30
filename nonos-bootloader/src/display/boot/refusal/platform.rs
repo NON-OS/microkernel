@@ -25,7 +25,7 @@ const REPAIR: &[u8] = b"Power off fully and try again. If it stays, clear the TP
 
 const DELETED: &[u8] = b"Part of the record of the oldest allowed release was deleted from the TPM. It is not started again by itself.";
 
-pub const PLATFORM: [(&[u8], Advice); 18] = [
+pub const PLATFORM: [(&[u8], Advice); 17] = [
     (b"Too little memory", Advice {
         title: b"This machine has too little memory",
         what: b"The kernel and the copies handed to it are in place, and what memory is left cannot hold the services N\xD8NOS starts. The line below says how much memory this machine has and the least N\xD8NOS starts in.",
@@ -76,11 +76,6 @@ pub const PLATFORM: [(&[u8], Advice); 18] = [
         title: b"The rollback record was deleted",
         what: DELETED,
         remedy: b"Clear the TPM in the firmware settings. That ends every key in it: first have ready your passphrase or recovery words, and the recovery key of any other system here, such as BitLocker. Then start the newest release you have.",
-    }),
-    (b"Security policy enforcement failed", Advice {
-        title: b"This machine lacks what the entry requires",
-        what: b"The entry you chose needs hardware or firmware settings this machine does not have on. The boot menu lists what is missing under each entry.",
-        remedy: b"Restart and choose an entry the menu shows as met here, or turn on Secure Boot, the TPM and RDRAND in the firmware.",
     }),
     (b"Insufficient entropy", Advice {
         title: b"Not enough randomness",
