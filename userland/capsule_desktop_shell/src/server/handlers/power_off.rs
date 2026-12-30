@@ -25,7 +25,7 @@ use crate::power_off_client::send::{send, Sent};
 use crate::server::repaint::repaint;
 use crate::state::dialog_keys::Choice;
 use crate::state::input_source_rule::Routed;
-use crate::state::power_off::{ASKED_LINE, POWER_OFF_FAILED};
+use crate::state::power_off::{ASKED_LINE, POWERING_OFF, POWER_OFF_FAILED};
 use crate::state::system_key::POWER_OFF_UNAVAILABLE;
 use crate::state::{Context, NotifyLevel};
 
@@ -50,6 +50,10 @@ pub fn answer(ctx: &mut Context, by: Routed, choice: Choice) {
     let go = ctx.trusted.power_off.answer(by, choice == Choice::Act);
     repaint(ctx);
     let Some(go) = go else { return };
+    // Said before the waits, which together may take tens of seconds; the
+    // shell runs nothing else until they end, so it stays up through them.
+    ctx.toasts.push_held(POWERING_OFF, NotifyLevel::Info, crate::server::toast_clock::now());
+    crate::render::sync_toast_layer(ctx);
     // The kept settings and a kept home go to the disk first, each within
     // its own wait, before the disks settle.
     if ctx.ports.policy_port != 0 {

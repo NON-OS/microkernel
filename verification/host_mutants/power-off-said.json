@@ -1,0 +1,50 @@
+[
+ {
+  "name": "power-off-says-nothing-while-it-waits",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/power_off.rs",
+  "old": "    ctx.toasts.push_held(POWERING_OFF, NotifyLevel::Info, crate::server::toast_clock::now());\n    crate::render::sync_toast_layer(ctx);\n",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q keep_save"
+  ]
+ },
+ {
+  "name": "power-off-said-but-not-shown",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/power_off.rs",
+  "old": "    ctx.toasts.push_held(POWERING_OFF, NotifyLevel::Info, crate::server::toast_clock::now());\n    crate::render::sync_toast_layer(ctx);\n    // The kept",
+  "new": "    ctx.toasts.push_held(POWERING_OFF, NotifyLevel::Info, crate::server::toast_clock::now());\n    // The kept",
+  "crate": "userland/desktop_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q keep_save"
+  ]
+ },
+ {
+  "name": "power-off-said-on-cancel-too",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/power_off.rs",
+  "old": "    let Some(go) = go else { return };\n    // Said before",
+  "new": "    // Said before",
+  "crate": "userland/desktop_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q keep_save"
+  ]
+ },
+ {
+  "name": "power-off-says-it-is-off",
+  "file": "userland/capsule_desktop_shell/src/state/power_off.rs",
+  "old": "b\"Saving what this computer keeps, then powering off\"",
+  "new": "b\"Powered off\"",
+  "crate": "userland/desktop_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/desktop_proofs && cargo test --offline -q keep_save"
+  ]
+ }
+]
