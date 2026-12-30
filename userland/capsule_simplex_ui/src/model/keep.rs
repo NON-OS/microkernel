@@ -50,8 +50,21 @@ impl Model {
     /// core ends with the window, so they go to the disk whole first. None
     /// for chats that live for the session alone.
     pub fn closing(&self) -> Option<BoxAsk> {
-        let kept = !self.home.is_empty() && self.home != "live";
-        kept.then_some(BoxAsk::Keep(KEEP_SAVE))
+        self.holds_kept().then_some(BoxAsk::Keep(KEEP_SAVE))
+    }
+
+    /// Whether the box said it keeps the chats of this computer.
+    pub fn holds_kept(&self) -> bool {
+        !self.home.is_empty() && self.home != "live"
+    }
+
+    /// The core ended before it listened, as one with no profile does, but
+    /// the box keeps the chats of a profile: it ended for another reason.
+    /// The start stops, to be tried again by itself, and no new name is
+    /// asked over the kept chats. True: the window must repaint.
+    pub fn ended_kept(&mut self, start: &mut super::start::Start) -> bool {
+        start.phase = super::start::Phase::Stopped(super::says::KEPT_ENDED);
+        self.stopped(super::says::KEPT_ENDED)
     }
 
     /// `/keep`.

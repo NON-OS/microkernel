@@ -1,0 +1,62 @@
+[
+ {
+  "name": "kept-chats-asked-a-name-anyway",
+  "file": "userland/capsule_simplex_ui/src/ui/start.rs",
+  "old": "            (Phase::Ask, _) if model.holds_kept() => return model.ended_kept(start),\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q start_name"
+  ]
+ },
+ {
+  "name": "kept-ended-start-left-asking",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        start.phase = super::start::Phase::Stopped(super::says::KEPT_ENDED);\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q start_name"
+  ]
+ },
+ {
+  "name": "kept-ended-said-as-no-profile",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        self.stopped(super::says::KEPT_ENDED)\n    }",
+  "new": "        self.asked_name()\n    }",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q start_name"
+  ]
+ },
+ {
+  "name": "live-chats-called-kept",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        !self.home.is_empty() && self.home != \"live\"\n",
+  "new": "        !self.home.is_empty()\n",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q start_name"
+  ]
+ },
+ {
+  "name": "unknown-chats-called-kept",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        !self.home.is_empty() && self.home != \"live\"\n",
+  "new": "        self.home != \"live\"\n",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q start_name"
+  ]
+ }
+]

@@ -18,10 +18,12 @@
 //! kernel admits the word, and typed into its own field, which starts empty.
 
 use crate::model::focus::{Focus, Key};
+use crate::model::says::KEPT_ENDED;
 use crate::model::start::{Phase, Start, DID_NOT_START, EVERY_MS, LOOK_MS, MAX_STARTS};
 use crate::model::start_name::{word, NAME_MAX, WORD_MAX};
 use crate::model::state::Model;
 use crate::start_tests::launch_at;
+use alloc::string::String;
 
 #[test]
 fn a_name_is_taken_only_when_asked_and_only_as_the_kernel_admits_it() {
@@ -125,4 +127,48 @@ fn the_rule_asked_again_with_says_what_to_type() {
     for c in ['#', '@', ',', '.', '/', '\'', '"', '`'] {
         assert!(NAME_RULE.contains(c), "{c}");
     }
+}
+
+/// A start brought to the point where its core ended unnamed, as one with
+/// no profile does.
+fn ended_unnamed() -> Start {
+    let mut s = Start::new();
+    let (_, at) = launch_at(&mut s, 0, 0);
+    let (_, _) = launch_at(&mut s, at + LOOK_MS, 0);
+    assert_eq!(s.phase, Phase::Ask);
+    s
+}
+
+#[test]
+fn chats_the_box_keeps_are_never_asked_a_new_name_over() {
+    let mut s = ended_unnamed();
+    let mut m = Model::new();
+    m.home = String::from("saved");
+    assert!(m.holds_kept());
+    assert!(m.ended_kept(&mut s));
+    assert_eq!(s.phase, Phase::Stopped(KEPT_ENDED));
+    assert_eq!(m.notice, KEPT_ENDED);
+    assert_ne!(m.focus, Focus::Name, "the name field is not opened over kept chats");
+    // Stopped, it is tried again by itself.
+    assert!(s.again_in(0).is_some());
+}
+
+#[test]
+fn only_chats_the_box_said_it_keeps_count_as_kept() {
+    let mut m = Model::new();
+    assert!(!m.holds_kept(), "before the box answers nothing is known kept");
+    m.home = String::from("live");
+    assert!(!m.holds_kept(), "live chats are of no profile the disk holds");
+    for word in ["saved", "not saved yet", "saving", "saved, nearly out of room"] {
+        m.home = String::from(word);
+        assert!(m.holds_kept(), "{word}");
+    }
+}
+
+#[test]
+fn the_window_stops_on_kept_chats_before_it_would_ask_a_name() {
+    let ui = include_str!("../../capsule_simplex_ui/src/ui/start.rs");
+    let kept = ui.find("(Phase::Ask, _) if model.holds_kept() => return model.ended_kept(start),");
+    let ask = ui.find("(Phase::Ask, f) if f != Focus::Name => return model.asked_name(),");
+    assert!(matches!((kept, ask), (Some(k), Some(a)) if k < a), "kept chats are looked at first");
 }

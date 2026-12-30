@@ -34,6 +34,9 @@ impl SimplexUi {
                 model.focus = Focus::Name;
                 String::from(crate::model::says::NAME_RULE)
             }
+            // Chats the box keeps are those of a profile: the core ended
+            // for another reason, and no new name is asked over them.
+            (Phase::Ask, _) if model.holds_kept() => return model.ended_kept(start),
             (Phase::Ask, f) if f != Focus::Name => return model.asked_name(),
             (Phase::Up, Focus::Name | Focus::Named) => {
                 model.focus = Focus::List;
