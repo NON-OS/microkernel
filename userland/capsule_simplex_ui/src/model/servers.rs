@@ -29,6 +29,11 @@ use crate::proto::cmd::Cmd;
 /// The longest server address the line takes, in bytes.
 pub const SERVER_MAX: usize = 512;
 
+/// Said after a failed test of a server whose host is a Tor onion service,
+/// which no network but Tor reaches.
+pub const ONION_ONLY_TOR: &str = "; a .onion server is reached over Tor only: if the network in \
+     Settings is Nym, choose Tor there, then type /server again";
+
 pub const NOT_A_SERVER: &str =
     "that is not an SMP server: it reads smp://<key>@<host>, with an optional :port";
 
@@ -86,8 +91,10 @@ impl Model {
         let Some(Server::Testing(address)) = self.server.take() else { return };
         let host = smp_host(&address).unwrap_or("");
         if !passed {
+            let onion = host.split(',').any(|h| h.to_ascii_lowercase().ends_with(".onion"));
+            let tor = if onion { ONION_ONLY_TOR } else { "" };
             self.notice = format!(
-                "the server at {host} did not answer the test ({why}): check its address, or keep the servers you had"
+                "the server at {host} did not answer the test ({why}): check its address, or keep the servers you had{tor}"
             );
             return;
         }

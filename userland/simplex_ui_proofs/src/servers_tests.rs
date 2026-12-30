@@ -21,7 +21,7 @@
 
 use crate::fixture::{event, ready};
 use crate::model::focus::Focus;
-use crate::model::servers::{smp_host, Server, NOT_A_SERVER, SERVER_MAX};
+use crate::model::servers::{smp_host, Server, NOT_A_SERVER, ONION_ONLY_TOR, SERVER_MAX};
 use crate::proto::cmd::Cmd;
 
 const SRV: &str = "smp://u2dS9sG8nMNURyZwqASV4yROM28Er0luVTx5X1CsMrU=@smp.example.org:5223";
@@ -125,4 +125,21 @@ fn a_line_that_is_not_a_server_is_refused_with_words() {
     assert!(m.outbox.is_empty());
     assert_eq!(m.notice, NOT_A_SERVER);
     assert!(m.server.is_none());
+}
+
+/// A server on a Tor onion service that failed its test says that only Tor
+/// reaches it and what to do on Nym; a server on a public name does not.
+#[test]
+fn a_failed_onion_server_says_only_tor_reaches_it() {
+    let onion = "smp://u2dS9sG8nMNURyZwqASV4yROM28Er0luVTx5X1CsMrU=@abcdefghijklmnopqrstuvwxyz234567abcdefghijklmnopqrstuvwx.onion:5223";
+    let failed = r#"{"type":"serverTestResult","testFailure":{"testStep":"TSConnect","testError":{"type":"BROKER","brokerErr":{"type":"HOST"}}}}"#;
+    let mut m = typed(&format!("/server {onion}"));
+    m.apply(event(failed));
+    assert!(m.notice.ends_with(ONION_ONLY_TOR), "{}", m.notice);
+    assert!(
+        ONION_ONLY_TOR.contains("choose Tor") && ONION_ONLY_TOR.ends_with("type /server again")
+    );
+    let mut m = typed(&format!("/server {SRV}"));
+    m.apply(event(failed));
+    assert!(!m.notice.contains("Tor"), "{}", m.notice);
 }
