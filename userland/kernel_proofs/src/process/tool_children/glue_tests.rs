@@ -37,7 +37,10 @@ fn teardown_reads_the_mark_before_the_zombie_and_lists_before_the_queue() {
 #[test]
 fn a_child_ended_with_its_tool_is_not_retained() {
     let f = body(TEARDOWN, "pub(super) fn end_record(");
-    assert!(f.contains("if !keep || (group != 0 && group != pid) {"));
+    assert!(f.contains("let leader = group == 0 || group == pid;"));
+    assert!(f.contains(
+        "if !keep || !crate::process::stdio_route::kept_after_end(pcb.parent_pid(), leader) {"
+    ));
     let e = body(CHILDREN, "pub(super) fn end(");
     assert!(e.contains("end_record(&child, ENDED_WITH_TOOL, true, false);"));
 }
