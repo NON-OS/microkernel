@@ -31,6 +31,12 @@ pub mod grant_window;
 pub mod held_list;
 #[path = "held_list_tests.rs"]
 mod held_list_tests;
+#[path = "../../../src/process/exit/end_said_rule.rs"]
+pub mod end_said_rule;
+#[path = "../../../src/arch/trap/contract/fault_said_rule.rs"]
+pub mod fault_said_rule;
+#[path = "end_said_tests.rs"]
+mod end_said_tests;
 /// A capsule over the image ceiling is refused at spawn.
 #[path = "image_ceiling/mod.rs"]
 pub mod image_ceiling;

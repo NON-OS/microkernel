@@ -60,6 +60,7 @@ pub(super) fn end_record(pcb: &ProcessControlBlock, exit_code: i32, by_signal: b
     let current = CURRENT_PID.load(Ordering::Acquire) == pid;
 
     super::end_note::note(pid, exit_code, by_signal);
+    super::end_said::say(pcb, exit_code, by_signal);
     pcb.exit_code.store(exit_code, Ordering::Release);
     // Read from the record: the `tool` predicate answers false for a zombie.
     let tool = pcb.hold.tool.load(Ordering::Acquire);
