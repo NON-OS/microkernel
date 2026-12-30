@@ -25,7 +25,7 @@ const REPAIR: &[u8] = b"Power off fully and try again. If it stays, clear the TP
 
 const DELETED: &[u8] = b"Part of the record of the oldest allowed release was deleted from the TPM. It is not started again by itself.";
 
-pub const PLATFORM: [(&[u8], Advice); 17] = [
+pub const PLATFORM: [(&[u8], Advice); 18] = [
     (b"Too little memory", Advice {
         title: b"This machine has too little memory",
         what: b"The kernel and the copies handed to it are in place, and what memory is left cannot hold the services N\xD8NOS starts. The line below says how much memory this machine has and the least N\xD8NOS starts in.",
@@ -91,6 +91,11 @@ pub const PLATFORM: [(&[u8], Advice); 17] = [
         title: b"This machine is not supported",
         what: b"The processor lacks a feature N\xD8NOS needs, such as NX or 36-bit physical addresses.",
         remedy: b"Use a 64-bit machine from the last ten years, or check the firmware settings.",
+    }),
+    (b"This CPU", Advice {
+        title: b"This machine is not supported",
+        what: b"The processor lacks a feature N\xD8NOS needs; the line below names it.",
+        remedy: b"Turn on NX (also called XD or execute disable) in the firmware settings if it is off, or use a 64-bit machine from the last ten years.",
     }),
     (b"Memory layout", Advice {
         title: b"The firmware layout is not supported",
