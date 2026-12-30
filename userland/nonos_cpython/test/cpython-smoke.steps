@@ -85,5 +85,5 @@ wait:60
 shot:py-06
 type:cpython -m pip install nothing-installed-here
 key:ret
-wait:60
+then:No matching distribution:300
 shot:py-07
