@@ -78,6 +78,95 @@ fn every_bound_on_the_path_of_a_block_from_a_stick_nests_in_the_one_outside_it()
     }
 }
 
+/// The crates that call a USB host over its wire: those whose code holds
+/// the wire's magic, the host servers, the proofs and the attack capsule
+/// left out.
+fn host_clients() -> Vec<std::path::PathBuf> {
+    let servers = [
+        "capsule_driver_xhci",
+        "capsule_driver_ehci",
+        "capsule_driver_ohci",
+        "capsule_driver_uhci",
+    ];
+    let mut out = Vec::new();
+    for crate_dir in std::fs::read_dir(format!("{ROOT}/userland")).expect("userland").flatten() {
+        let name = crate_dir.file_name().to_string_lossy().into_owned();
+        if servers.contains(&name.as_str()) || name.ends_with("_proofs") || name == "capsule_attack"
+        {
+            continue;
+        }
+        let src = crate_dir.path().join("src");
+        if rs_files(&src)
+            .iter()
+            .any(|f| std::fs::read_to_string(f).is_ok_and(|t| t.contains("0x4E58_4843")))
+        {
+            out.push(src);
+        }
+    }
+    out.sort();
+    out
+}
+
+fn rs_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            out.extend(rs_files(&p));
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            out.push(p);
+        }
+    }
+    out
+}
+
+#[test]
+fn every_client_of_the_host_wire_waits_what_this_server_counts_on() {
+    let clients = host_clients();
+    let names: Vec<String> = clients
+        .iter()
+        .map(|c| c.parent().and_then(|p| p.file_name()).unwrap().to_string_lossy().into_owned())
+        .collect();
+    for known in [
+        "capsule_driver_usb_hid",
+        "capsule_driver_usb_hub",
+        "capsule_driver_usb_msc",
+        "nonos_usbnet",
+    ] {
+        assert!(
+            names.iter().any(|n| n == known),
+            "{known} is no longer found as a client: {names:?}"
+        );
+    }
+    for src in &clients {
+        for file in rs_files(src) {
+            let text = std::fs::read_to_string(&file).expect("a source file");
+            if !text.contains("ipc_call(") {
+                continue;
+            }
+            let shown = file.strip_prefix(ROOT).unwrap_or(&file).display().to_string();
+            let rel = file
+                .to_string_lossy()
+                .split_once("/userland/")
+                .map(|(_, r)| format!("userland/{r}"));
+            let wait = bound(&rel.expect("under userland"), "CALL_TIMEOUT_MS");
+            assert_eq!(wait, CALLER_WAIT_MS, "{shown}: a caller of the host waits {wait} ms");
+            for call in text
+                .lines()
+                .filter(|l| l.contains("ipc_call(") && !l.trim_start().starts_with("use "))
+            {
+                let last =
+                    call.trim_end().trim_end_matches(';').trim_end_matches(')').rsplit(',').next();
+                assert_ne!(
+                    last.map(str::trim),
+                    Some("0"),
+                    "{shown}: a call to the host with no bound"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn the_reading_takes_the_literal_and_refuses_anything_else() {
     assert_eq!(bound(&format!("{XHCI}/server/late_line.rs"), "CALLER_WAIT_MS"), CALLER_WAIT_MS);
