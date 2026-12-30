@@ -23,7 +23,7 @@
 //! value with the one action bit added: writing back a PED of one would
 //! disable the very port being brought up.
 mod action;
-mod debounce;
+pub(crate) mod debounce;
 mod power;
 mod reset_port;
 mod wait_reset;
