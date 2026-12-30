@@ -30,6 +30,9 @@ pub(crate) mod text;
 /// The kernel's takeover rule, shared with trip_lock: a file is mounted once.
 #[path = "../../../../src/services/lifecycle/transport_rule.rs"]
 pub(crate) mod transport_rule;
+/// Every take naming its taker in the row (the leave leg's lock included).
+#[path = "../../../../src/services/lifecycle/transport_take.rs"]
+pub(crate) mod transport_take;
 mod world;
 mod world_c;
 mod world_h;

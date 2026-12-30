@@ -73,3 +73,24 @@ fn a_leg_carries_the_name_and_budget_its_lines_say() {
     let l = leg(&driver(), &[1]);
     assert_eq!((l.name, l.budget_ms), ("driver.test0", 1_000));
 }
+
+/// The leg names itself in the row a contender reads when it takes the lock.
+/// Taken behind that row, the row still named whoever took the lock before,
+/// a process since dead: a contender read it, took the lock over by the
+/// takeover rule, and drained the reply inbox the leg's flush answer lands
+/// in, so the flush went unanswered.
+#[test]
+fn a_leg_names_itself_so_no_contender_takes_its_lock_over() {
+    use crate::proofs::proofs_8::transport_takeover::transport_rule::takes_over;
+    use crate::services::lifecycle::transport::ROWS;
+    let d = driver();
+    let key = d.lock as *const spin::Mutex<()> as usize;
+    ROWS.lock().push((key, 9));
+    let mut leg = leg(&d, &[7]);
+    assert_eq!(leg.poll(), Poll::Waiting);
+    assert!(d.lock.is_locked(), "the leg holds the lock");
+    let named = ROWS.lock().iter().find(|r| r.0 == key).map(|r| r.1);
+    assert_eq!(named, Some(0), "the row still names the last taker");
+    // pid 9 has exited: what a contender would decide on each row.
+    assert!(takes_over(9, true, false) && !takes_over(0, true, false));
+}

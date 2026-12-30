@@ -38,6 +38,25 @@ pub mod transport {
         TransportFailure,
         ProtocolMismatch,
     }
+
+    /// The rows a contender reads (transport_lock.rs HOLDERS), and the
+    /// kernel's take through them: the leave runs as the kernel, pid 0.
+    #[cfg(test)]
+    pub static ROWS: spin::Mutex<alloc::vec::Vec<(usize, u32)>> =
+        spin::Mutex::new(alloc::vec::Vec::new());
+
+    #[cfg(test)]
+    pub fn try_lock_recorded(
+        lock: &'static spin::Mutex<()>,
+    ) -> Option<spin::MutexGuard<'static, ()>> {
+        let key = lock as *const spin::Mutex<()> as usize;
+        crate::proofs::proofs_8::transport_takeover::transport_take::take_noted(
+            &mut ROWS.lock(),
+            key,
+            0,
+            || lock.try_lock(),
+        )
+    }
 }
 
 pub mod transport_nowait;

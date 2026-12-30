@@ -18,6 +18,7 @@
 
 use super::leg::Leg;
 use super::rule::Poll;
+use crate::services::lifecycle::transport::try_lock_recorded;
 use crate::services::lifecycle::transport::TransportError;
 use crate::services::lifecycle::transport_nowait::{landed, post};
 
@@ -29,7 +30,7 @@ impl Leg {
     /// gone ends the leg.
     pub(crate) fn poll(&mut self) -> Poll {
         if self.held.is_none() {
-            match self.wire.lock.try_lock() {
+            match try_lock_recorded(self.wire.lock) {
                 Some(guard) => self.held = Some(guard),
                 None => return Poll::Waiting,
             }
