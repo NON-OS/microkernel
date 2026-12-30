@@ -15,12 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What `nox keep` says when the keep did not land: the vfs client's reason
-//! (vfs errmsg), but for a drive pulled out, said whole, as a person reads it.
+//! (vfs errmsg), but for a drive pulled out, and for a start that keeps
+//! nothing, said whole, as a person reads it.
 
-/// The line for a keep refused with the vfs client's `why`.
-pub fn refused(why: &str) -> &[u8] {
-    match why {
-        "drive removed" => b"The drive was removed; the file was not saved",
+/// What a keep on a start that keeps nothing is told, as Files tells it.
+pub const SHUT: &[u8] =
+    b"Keeping is shut: this computer was started so that nothing is kept after power off";
+
+/// The line for a keep refused with the vfs client's `why`, on a start that
+/// keeps (`keeps`, None when the kernel would not say).
+pub fn refused(why: &str, keeps: Option<bool>) -> &[u8] {
+    match (why, keeps) {
+        ("drive removed", _) => b"The drive was removed; the file was not saved",
+        ("access denied", Some(false)) => SHUT,
         _ => why.as_bytes(),
     }
 }
