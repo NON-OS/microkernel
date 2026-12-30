@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `for_capsule`: starts input, display, packet, NIC and storage path
-//! capsules in the High band and all others in Normal; the band lists and
+//! `for_capsule`: starts input, display, packet, NIC, storage path and USB
+//! host capsules in the High band and all others in Normal; the band lists and
 //! why each parks when idle are kept here.
 
 use super::priority_vm::{INTERACTIVE_VM, STORAGE_PATH_VM};
 use crate::process::core::Priority;
 use crate::services::registry::displays::DISPLAYS;
 use crate::services::registry::nics;
+use crate::services::registry::usb_hosts::USB_HOSTS;
 
 /// Capsules on the pointer/keyboard -> compositor -> scanout path; the
 /// display drivers that scan out are every name in `displays.rs`.
@@ -68,11 +69,21 @@ const STORAGE_PATH: [&str; 9] = [
     "driver.ufs0",
 ];
 
+/*
+ * The USB host controllers (registry/usb_hosts.rs). driver.usb_msc0 above
+ * moves every sector of a stick through its host, a call at a time, and
+ * waits on it: the host in the Normal band left a High storage driver
+ * waiting behind every runnable capsule. At boot, with the packages being
+ * checked on every CPU, its calls went past their wait, and a stick
+ * already bound was let go and lost the boot disk. A host parks the same
+ * way (`mk_ipc_recv_from` with a timeout, `mk_irq_wait` while a transfer
+ * is out), so the band stays empty on an idle bus.
+ */
 /// Scheduling band a freshly installed capsule starts in.
 pub(super) fn for_capsule(name: &str) -> Priority {
     let bands: [&[&str]; 5] =
         [&INTERACTIVE, &INTERACTIVE_VM, &PACKET_PATH, &STORAGE_PATH, &STORAGE_PATH_VM];
-    let banded = bands.iter().any(|band| band.contains(&name));
+    let banded = bands.iter().any(|band| band.contains(&name)) || USB_HOSTS.contains(&name);
     if DISPLAYS.contains(&name) || banded || nics::NICS.iter().any(|(card, _)| *card == name) {
         Priority::High
     } else {

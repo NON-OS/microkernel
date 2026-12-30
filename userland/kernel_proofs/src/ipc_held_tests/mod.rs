@@ -76,6 +76,7 @@ mod fido_tests;
 mod foreign_fronts;
 mod gates;
 mod held_to;
+mod host_band;
 mod names;
 mod power_off;
 mod radio_tests;
