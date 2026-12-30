@@ -48,7 +48,7 @@ mod open_said;
 mod open_words;
 pub use open_ask::open;
 pub use open_ensure::ensure;
-use open_ensure::{held, probe_then_open};
+use open_ensure::{held, probe_then_open, probe_then_pool};
 pub use open_lock::{forget_account, forget_network, lock};
 use open_retry::{answered, keyring_late, later, slow};
 pub use open_retry::{restarted, retry_due, retrying};

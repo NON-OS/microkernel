@@ -1,0 +1,57 @@
+[
+ {
+  "name": "pool-network-not-probed",
+  "file": "userland/capsule_wallet_nonos/src/wallet/shield/open_ensure.rs",
+  "old": "    if !here() && super::super::pool_open::there() {\n        return probe_then_pool(state);\n    }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/wallet_proofs && cargo test --offline -q shield_pool_probe"
+  ]
+ },
+ {
+  "name": "pool-opened-without-the-service",
+  "file": "userland/capsule_wallet_nonos/src/wallet/shield/open_ensure.rs",
+  "old": "    if state.shield.available() {\n        answered(state);\n        super::super::pool_open::ensure(state);",
+  "new": "    if true {\n        answered(state);\n        super::super::pool_open::ensure(state);",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/wallet_proofs && cargo test --offline -q shield_pool_probe"
+  ]
+ },
+ {
+  "name": "pool-never-looked-for-again",
+  "file": "userland/capsule_wallet_nonos/src/wallet/shield/open_ensure.rs",
+  "old": "    } else {\n        later(state);\n    }\n}\n\n/* Whether the service",
+  "new": "    }\n}\n\n/* Whether the service",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/wallet_proofs && cargo test --offline -q shield_pool_probe"
+  ]
+ },
+ {
+  "name": "pool-retry-not-for-the-pool",
+  "file": "userland/capsule_wallet_nonos/src/wallet/shield/open_retry.rs",
+  "old": "            } else if super::super::pool_open::there() && state.acct.address_ready {",
+  "new": "            } else if false {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/wallet_proofs && cargo test --offline -q shield_pool_probe"
+  ]
+ },
+ {
+  "name": "shield-screen-not-probed-on-the-pool",
+  "file": "userland/capsule_wallet_nonos/src/wallet/screen/shield/nav.rs",
+  "old": "if crate::wallet::shield::open::here() || crate::wallet::shield::pool_open::there() {",
+  "new": "if crate::wallet::shield::open::here() {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/wallet_proofs && cargo test --offline -q shield_pool_probe"
+  ]
+ }
+]
