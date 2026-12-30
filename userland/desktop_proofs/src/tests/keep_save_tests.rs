@@ -43,6 +43,22 @@ fn power_off_is_sent_after_the_save_and_whatever_it_said() {
 }
 
 #[test]
+fn power_off_says_what_it_does_before_it_waits() {
+    let answer = body(POWER_OFF, "pub fn answer(");
+    let said = answer.find("ctx.toasts.push_held(POWERING_OFF, NotifyLevel::Info");
+    let shown = answer.find("crate::render::sync_toast_layer(ctx);");
+    let keep = answer.find("nonos_policy_client::keep_now(");
+    let cancel = answer.find("let Some(go) = go else { return };");
+    assert!(said.is_some() && shown.is_some() && keep.is_some() && cancel.is_some());
+    assert!(cancel < said, "Cancel says nothing");
+    assert!(said < shown && shown < keep, "shown before the first wait");
+    let words = include_str!("../../../capsule_desktop_shell/src/state/power_off.rs");
+    assert!(words.contains(
+        "pub const POWERING_OFF: &[u8] = b\"Saving what this computer keeps, then powering off\";"
+    ));
+}
+
+#[test]
 fn a_lock_covers_the_screen_before_it_saves() {
     let cover = body(LOCK, "pub(crate) fn cover(");
     let covered = cover.find("ctx.lock.screen.lock()").unwrap();
