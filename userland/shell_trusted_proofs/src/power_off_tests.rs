@@ -69,4 +69,6 @@ fn nothing_is_sent_before_an_ask_or_on_cancel() {
 fn the_failure_fits_one_toast() {
     assert!(POWER_OFF_FAILED.len() <= TOAST_TEXT_MAX, "cut in a toast");
     assert!(POWER_OFF_FAILED.is_ascii());
+    let said = core::str::from_utf8(POWER_OFF_FAILED).unwrap();
+    assert!(said.contains("hold the power button"), "no way on: {said}");
 }
