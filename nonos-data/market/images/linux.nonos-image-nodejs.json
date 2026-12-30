@@ -4,18 +4,18 @@
   "name": "nodejs",
   "version": "26.15.1-r0",
   "release_id": "nonos-image-nodejs@26.15.1-r0",
-  "measurement": "2533c02104a65cc9df9a0c4eef4a3cc43cbb6c150aef9e106c6917992df91f08",
-  "package_hash": "2533c02104a65cc9df9a0c4eef4a3cc43cbb6c150aef9e106c6917992df91f08",
-  "package_url": "http://mirror.nonos.software:80/linux/2533c02104a65cc9df9a0c4eef4a3cc43cbb6c150aef9e106c6917992df91f08.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/2533c02104a65cc9df9a0c4eef4a3cc43cbb6c150aef9e106c6917992df91f08.image",
-  "image_size": 24487813,
+  "measurement": "8d5e79ba7938ea76391bf45b2543620ed157723b6cc8f7e03cd8cb48ddcbfac0",
+  "package_hash": "8d5e79ba7938ea76391bf45b2543620ed157723b6cc8f7e03cd8cb48ddcbfac0",
+  "package_url": "http://mirror.nonos.software:80/linux/8d5e79ba7938ea76391bf45b2543620ed157723b6cc8f7e03cd8cb48ddcbfac0.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/8d5e79ba7938ea76391bf45b2543620ed157723b6cc8f7e03cd8cb48ddcbfac0.image",
+  "image_size": 24489297,
   "list_size": 224,
   "chunk": 4194304,
   "publisher_signature": "",
   "packages": [
     "nodejs-26.15.1-r0",
     "zstd-libs-1.6.0-r1",
-    "musl-1.2.6-r7",
+    "musl-1.2.6-r9",
     "zlib-1.4-r0",
     "libstdc++-15.2.0-r9",
     "libgcc-15.2.0-r9",
@@ -52,7 +52,7 @@
     {
       "name": "musl",
       "codec": "xz",
-      "stored": 360348,
+      "stored": 361832,
       "raw": 686080
     },
     {
