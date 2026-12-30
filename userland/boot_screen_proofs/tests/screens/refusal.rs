@@ -71,7 +71,7 @@ fn every_refusal_says_what_happened_and_what_to_do() {
 /// reason no table names.
 #[test]
 fn each_refusal_site_reaches_its_own_words() {
-    let sites: [(&[u8], &[u8]); 4] = [
+    let sites: [(&[u8], &[u8]); 5] = [
         (b"Rollback: floor 15 above image index 14", b"This kernel is older than allowed"),
         (b"Rollback floor could not be raised to index 14", b"The TPM did not take this release"),
         (
@@ -79,6 +79,7 @@ fn each_refusal_site_reaches_its_own_words() {
             b"This machine is not supported",
         ),
         (b"This CPU addresses under 36 bits of physical memory", b"This machine is not supported"),
+        (b"kernel too small for measurement", b"The kernel is cut short"),
     ];
     for (reason, title) in sites {
         let said = advice(reason, false).title;
