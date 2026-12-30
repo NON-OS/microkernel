@@ -100,6 +100,19 @@ def count(serial, text):
         return f.read().count(text)
 
 
+def count_upto(serial, text, since):
+    """How often TEXT is in the log before byte `since`; the whole log when
+    `since` is None, or past the end of a log begun again."""
+    try:
+        with open(serial, "rb") as f:
+            data = f.read()
+    except FileNotFoundError:
+        return 0
+    if since is not None and since <= len(data):
+        data = data[:since]
+    return data.decode(errors="replace").count(text)
+
+
 # Where each serial log ended when the step before the current one began,
 # by log: what a `then:` step reads from.
 BEGAN = {}
@@ -323,9 +336,14 @@ def desktop(serial, secs):
         CLOCK.sleep(0.25)
 
 
-def after(serial, text, secs):
-    """TEXT once more than when the step began: a line every install says."""
-    seen, end = count(serial, text), CLOCK.time() + secs
+def after(serial, text, secs, since=None):
+    """TEXT once more than when the step began: a line every install says.
+    With `since`, once more than up to that place in the log: straight after
+    a key, the line that key brings about can come while the key step still
+    runs, and counted as there already, it was waited for in vain (a volume
+    key said its level before the step after it began, and the row failed
+    as if the key had been lost)."""
+    seen, end = count_upto(serial, text, since), CLOCK.time() + secs
     while CLOCK.time() < end:
         if count(serial, text) > seen:
             return True
@@ -598,7 +616,7 @@ def take(q, s, out, serial, film=None):
     if kind == "after":
         timed = arg.rsplit(":", 1)[-1].isdigit()
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
-        ok = after(serial, text, float(secs or 600))
+        ok = after(serial, text, float(secs or 600), before if sent_input else None)
         print(f"  after {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
         if not ok:
             dump(q, out)

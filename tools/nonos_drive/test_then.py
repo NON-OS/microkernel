@@ -249,3 +249,46 @@ class ThenAfterThen(unittest.TestCase):
 
         q = Keys(self)
         self.assertTrue(all(step.take(q, s, self.dir, self.serial) for s in prelude))
+
+
+class AfterAKey(unittest.TestCase):
+    """`after:` straight after a key counts its line from where the key
+    step began: a volume key said its level while the key step still ran,
+    and an `after:` that counted it as there already waited 30 s and failed
+    the row as if the key had been lost."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.serial = str(self.dir / "serial.log")
+        Path(self.serial).write_text("[SHELL] volume key: Volume 100%; said on screen\n")
+        for table in (step.BEGAN, step.LAST, step.THEN_END):
+            table.pop(self.serial, None)
+
+    def key_saying(self, line):
+        test = self
+
+        class Keys(Quiet):
+            def key(self, *keys, hold_ms=None):
+                with open(test.serial, "a") as f:
+                    f.write(line + "\n")
+                return {}
+
+        return Keys()
+
+    def test_the_line_a_key_brought_about_while_its_step_ran_is_counted(self):
+        q = self.key_saying("[SHELL] volume key: Volume 95%; said on screen")
+        self.assertTrue(step.take(q, "wait:0", self.dir, self.serial))
+        self.assertTrue(step.take(q, "key:volumedown", self.dir, self.serial))
+        self.assertTrue(step.take(q, "after:[SHELL] volume key: Volume :1", self.dir, self.serial))
+
+    def test_a_line_from_before_the_key_is_not_counted_as_its_answer(self):
+        q = self.key_saying("[SHELL] something else")
+        self.assertTrue(step.take(q, "wait:0", self.dir, self.serial))
+        self.assertTrue(step.take(q, "key:volumedown", self.dir, self.serial))
+        self.assertFalse(step.take(q, "after:[SHELL] volume key: Volume :1", self.dir, self.serial))
+
+    def test_without_a_key_before_it_the_whole_log_is_counted_as_before(self):
+        self.assertTrue(step.take(Quiet(), "wait:0", self.dir, self.serial))
+        with open(self.serial, "a") as f:
+            f.write("[SHELL] volume key: Volume 95%; said on screen\n")
+        self.assertFalse(step.take(Quiet(), "after:[SHELL] volume key: Volume :1", self.dir, self.serial))
