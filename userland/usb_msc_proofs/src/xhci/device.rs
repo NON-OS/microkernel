@@ -59,6 +59,9 @@ pub struct Device {
     /// The slots, addresses, and slot releases the controller was asked for.
     pub enabled: u32,
     pub addressed: Vec<u8>,
+    /// For a port, the address requests to come on it that fail E_NODEV, as
+    /// for a device that took no address; `u32::MAX` for one that never does.
+    pub no_address: Vec<(u8, u32)>,
     pub disabled: Vec<u8>,
     /// No controller has registered; how often one was looked up.
     pub unregistered: bool,

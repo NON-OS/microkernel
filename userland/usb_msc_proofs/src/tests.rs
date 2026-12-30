@@ -36,6 +36,8 @@ mod msc_csw_tests;
 pub(crate) mod msc_tests;
 #[path = "msc_wire_tests.rs"]
 mod msc_wire_tests;
+#[path = "port_again_tests.rs"]
+mod port_again_tests;
 #[path = "pull_write_tests.rs"]
 mod pull_write_tests;
 #[path = "reask_empty_tests.rs"]
