@@ -112,6 +112,9 @@ fn pulled() -> bool {
 /// One call to a device that answers, unless it has gone silent.
 pub fn call() -> Result<(), i32> {
     let (ms, answered) = cost();
+    // As xhci/call.rs hears driver.xhci0: a reply, or none in what the
+    // call could wait.
+    super::heard::heard(answered || ms <= left_ms(ms), left_ms(ms));
     spend(ms).and(if answered { Ok(()) } else { Err(E_IO) })
 }
 

@@ -28,7 +28,7 @@ impl Ports {
         for p in listed.iter().filter(|p| p.owner != PORT_CLAIMED) {
             let (due, opens) = match (self.0[usize::from(p.id)], p.owner == PORT_FREE) {
                 (Seen::NotOurs, _) => (false, false),
-                (Seen::Later { tries, next }, free) if tries >= TRIES => {
+                (Seen::Later { tries, next, .. }, free) if tries >= TRIES => {
                     (free && next.expired(), false)
                 }
                 (_, false) => (false, true),

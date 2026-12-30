@@ -19,7 +19,12 @@
 //! times, then after a wait that doubles; one whose device had no medium
 //! waits from the first, so an empty card reader is not reset every few
 //! seconds. A port no longer listed is forgotten, so a device plugged into
-//! it anew is asked at once.
+//! it anew is asked at once. A device that failed because driver.xhci0 did
+//! not answer is the controller's failure, not its own: it is asked again
+//! at once, then after 1, 2 and 4 s (`host_failed`), and none of that counts
+//! toward the wait a failing device takes, which past the block layer's
+//! 15 s and the disk probe's minute would have lost the boot disk to a slow
+//! controller.
 
 use crate::clock::Deadline;
 use crate::xhci::Port;
@@ -29,15 +34,21 @@ pub(super) const TRIES: u8 = 3;
 /// The first wait after them, doubled each time up to 80 seconds.
 const FIRST_MS: u64 = 5_000;
 const DOUBLINGS: u8 = 4;
+/// The waits before each ask after a failure of the host's: at once, then
+/// 1, 2 and 4 s. Past them, a host that still does not answer counts as a
+/// failure of the device's.
+pub const HOST_WAITS_MS: [u64; 4] = [0, 1_000, 2_000, 4_000];
 
 #[derive(Clone, Copy)]
 pub(super) enum Seen {
     New,
     /// Another class's device, or not the one served: not asked while it stays.
     NotOurs,
-    /// Failed, or had no medium, `tries` times in a row.
+    /// Failed, or had no medium, `tries` times in a row, and asked again
+    /// `host` times after failures of the host's.
     Later {
         tries: u8,
+        host: u8,
         next: Deadline,
     },
 }
@@ -67,9 +78,43 @@ impl Ports {
     /// first time.
     pub fn failed(&mut self, id: u8, empty: bool) {
         let seen = &mut self.0[usize::from(id)];
-        let before = if let Seen::Later { tries, .. } = *seen { tries } else { 0 };
+        let (before, host) =
+            if let Seen::Later { tries, host, .. } = *seen { (tries, host) } else { (0, 0) };
         let tries = if empty { before.max(TRIES - 1) } else { before }.saturating_add(1);
         let wait = tries.checked_sub(TRIES).map_or(0, |over| FIRST_MS << over.min(DOUBLINGS));
-        *seen = Seen::Later { tries, next: Deadline::after_ms(wait) };
+        *seen = Seen::Later { tries, host, next: Deadline::after_ms(wait) };
+    }
+
+    /// A device that failed because the host did not answer: asked again
+    /// after the next of `HOST_WAITS_MS`, its count of failures left as it
+    /// was; past the last, a failure as `failed` counts it.
+    pub fn host_failed(&mut self, id: u8) {
+        let seen = &mut self.0[usize::from(id)];
+        let (tries, host) =
+            if let Seen::Later { tries, host, .. } = *seen { (tries, host) } else { (0, 0) };
+        match HOST_WAITS_MS.get(usize::from(host)) {
+            Some(&wait) => {
+                *seen = Seen::Later { tries, host: host + 1, next: Deadline::after_ms(wait) }
+            }
+            None => self.failed(id, false),
+        }
+    }
+
+    /// A device served again: its next failure of the host's is asked
+    /// again at once, as the first was; its count of failures stays.
+    pub fn served(&mut self, id: u8) {
+        if let Seen::Later { host, .. } = &mut self.0[usize::from(id)] {
+            *host = 0;
+        }
+    }
+
+    /// `failed`, or `host_failed` when the last call to the host went
+    /// unanswered.
+    pub fn failed_by(&mut self, id: u8, empty: bool, host_silent: bool) {
+        if host_silent && !empty {
+            self.host_failed(id);
+        } else {
+            self.failed(id, empty);
+        }
     }
 }

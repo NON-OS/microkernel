@@ -24,6 +24,7 @@ use super::scanner::Scanner;
 use super::searching::{RESCAN_MS, SCAN_POLL_MS};
 use crate::clock::Deadline;
 use crate::state::State;
+use crate::xhci::unanswered;
 
 impl Scanner {
     pub(super) fn search(&mut self, state: &mut State) {
@@ -57,7 +58,7 @@ impl Scanner {
             }
             Some((_, port, Probe::Busy)) => self.report = Report::at(Stage::Busy, port, 0),
             Some((xhci, port, Probe::Failed(stage, e))) => {
-                self.ports_of(xhci, |p| p.failed(port, false));
+                self.ports_of(xhci, |p| p.failed_by(port, false, unanswered()));
                 self.report = Report::at(stage, port, e);
             }
         }

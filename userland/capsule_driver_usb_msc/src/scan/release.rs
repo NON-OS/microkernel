@@ -24,7 +24,7 @@ use super::scanner::Scanner;
 use crate::disk::Disk;
 use crate::protocol::{E_NODEV, E_NOMEDIUM};
 use crate::state::State;
-use crate::xhci::disable_slot;
+use crate::xhci::{disable_slot, unanswered};
 
 impl Scanner {
     /// Give the slot back and start the search over. The port waits as one
@@ -44,8 +44,9 @@ impl Scanner {
         if e == E_NOMEDIUM || !self.served.is_some_and(|s| s.has_serial()) {
             return self.end(xhci, disk, e);
         }
+        let host_silent = unanswered();
         disable_slot(xhci, disk.slot);
-        self.ports_of(xhci, |p| p.failed(disk.port, false));
+        self.ports_of(xhci, |p| p.failed_by(disk.port, false, host_silent));
         let gone = e == E_NODEV;
         self.report = Report::at(if gone { Stage::Gone } else { Stage::NotReady }, disk.port, e);
         self.left_on = (!gone).then_some((xhci, disk.port));

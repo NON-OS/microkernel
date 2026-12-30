@@ -20,6 +20,8 @@
 mod bulk;
 mod call;
 mod control;
+mod heard;
+pub mod heard_rule;
 #[path = "../../../nonos_usbnet/src/hosts.rs"]
 mod hosts;
 #[path = "../../../nonos_usbnet/src/hosts_first.rs"]
@@ -38,6 +40,7 @@ mod wire;
 
 pub use bulk::{bulk_in_on, bulk_out_on, reset_bulk_on};
 pub use control::{config_descriptor, control_in, control_no_data};
+pub use heard::unanswered;
 pub use hosts::Hosts;
 pub use lookup::{host, hosts};
 pub use pair::DATA_PAIR;

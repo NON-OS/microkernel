@@ -82,6 +82,7 @@ fn once(port: u32, op: u16, body: &[u8], resp: &mut [u8]) -> Result<usize, i32> 
     req[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     req[HDR_LEN..total].copy_from_slice(body);
     let n = ipc_call(port as u64, &req[..total], &mut resp[..], wait);
+    super::heard::heard(n != E_TIMEDOUT as i64, wait);
     if n == E_TIMEDOUT as i64 {
         return Err(E_TIMEDOUT);
     }

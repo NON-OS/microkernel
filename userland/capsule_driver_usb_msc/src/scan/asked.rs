@@ -27,7 +27,7 @@ use super::report::{Report, Stage};
 use super::scanner::Scanner;
 use crate::disk::Disk;
 use crate::protocol::E_NOMEDIUM;
-use crate::xhci::disable_slot;
+use crate::xhci::{disable_slot, unanswered};
 
 impl Scanner {
     pub(super) fn asked(&mut self, xhci: u32, step: Step) {
@@ -41,10 +41,11 @@ impl Scanner {
             Step::Failed(disk, Stage::Changed, e) => return self.end(xhci, disk, e),
             Step::Failed(disk, stage, e) => (disk, stage, e),
         };
+        let host_silent = unanswered();
         disable_slot(xhci, disk.slot);
         match stage {
             Stage::Other => self.ports_of(xhci, |p| p.set(disk.port, true)),
-            _ => self.ports_of(xhci, |p| p.failed(disk.port, e == E_NOMEDIUM)),
+            _ => self.ports_of(xhci, |p| p.failed_by(disk.port, e == E_NOMEDIUM, host_silent)),
         }
         self.report = Report { connected, closed, ..Report::at(stage, disk.port, e) };
     }
@@ -59,6 +60,7 @@ impl Scanner {
         if self.served.replace(id).is_some() {
             self.rebinds = self.rebinds.wrapping_add(1);
         }
+        self.ports_of(disk.xhci, |p| p.served(disk.port));
         let (aux, blocks, connected) = (disk.block_len, disk.blocks, self.report.connected);
         self.report = Report { aux, blocks, connected, ..Report::at(Stage::Bound, disk.port, 0) };
         (self.medium, self.searching) = (Medium::Ready(disk), false);
