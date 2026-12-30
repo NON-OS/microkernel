@@ -46,8 +46,11 @@ const UPDATED: Said = [
     UNPLUG,
     "The computer starts the new NØNOS from its own disk from now on.",
 ];
-const INSTALLED: Said =
-    ["NØNOS is on this disk.", UNPLUG, "The computer starts NØNOS from its own disk from now on."];
+/// The first start from the disk: the loader makes its own boot entry once
+/// it runs from it (nonos-bootloader boot_entry), and a firmware that does
+/// not try a disk without one says no disk can start.
+pub const FIRST_START: &str = "If the computer then says no disk can start, open its boot menu at power on and choose this disk once; NØNOS adds its own entry when it starts.";
+const INSTALLED: Said = ["NØNOS is on this disk.", UNPLUG, FIRST_START];
 
 pub fn paint(state: &State, cv: &mut Canvas) {
     let Some(o) = state.outcome.as_ref() else { return };

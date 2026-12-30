@@ -94,3 +94,14 @@ fn the_removed_screen_says_the_disk_has_no_table_left() {
     assert_eq!(said(true, true), said(true, false), "a removal, whatever else");
     assert_ne!(said(false, false), said(true, false));
 }
+
+/// A fresh install promises no start it cannot make: the installer writes no
+/// firmware boot entry, so the screen says what to do when the firmware does
+/// not try the disk, and that NØNOS makes its entry once it runs from it.
+#[test]
+fn a_fresh_install_says_what_to_do_if_the_disk_does_not_start() {
+    let [_, now, next] = said(false, false);
+    assert!(now.contains("Remove the USB stick"), "{now}");
+    assert!(next.contains("boot menu") && next.contains("choose this disk"), "{next}");
+    assert!(!next.contains("from now on"), "the install promises a start: {next}");
+}
