@@ -84,7 +84,12 @@ fn a_full_disk_or_a_start_that_keeps_nothing_is_said_and_keeps_the_copy_before()
         assert_eq!(call(&mut d, &mut s, front(EDITOR), STATE, &[]), (refused, vec![]));
         assert_eq!(s.kept.get(NOTES).map(Vec::as_slice), Some(&b"older"[..]));
     }
-    assert!(says(E_FULL).contains("full") && says(E_SHUT).contains("nothing is kept"));
+    assert!(
+        says(E_FULL).contains("room for kept files") && says(E_SHUT).contains("nothing is kept")
+    );
+    // The room for kept files is a fixed part of the disk: a full one is not
+    // a full disk, however much the disk has free.
+    assert!(!says(E_FULL).contains("disk is full"));
 }
 
 #[test]
