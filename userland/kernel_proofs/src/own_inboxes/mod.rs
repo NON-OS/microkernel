@@ -21,6 +21,9 @@
 
 #[path = "../../../../src/ipc/nonos_inbox/answers_name.rs"]
 mod answers_name;
+#[cfg(test)]
+#[path = "../../../../src/ipc/nonos_inbox/output_name.rs"]
+mod output_name;
 #[path = "../../../../src/ipc/nonos_inbox/own_names.rs"]
 mod own_names;
 #[path = "../../../../src/syscall/microkernel/ipc/sender_pid.rs"]
@@ -28,5 +31,7 @@ mod sender_pid;
 
 #[cfg(test)]
 mod answers_tests;
+#[cfg(test)]
+mod output_tests;
 #[cfg(test)]
 mod tests;

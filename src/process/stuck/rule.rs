@@ -119,13 +119,22 @@ pub struct Hop<'a> {
     pub user: Option<(u64, u64)>,
 }
 
-/// The line of `hops`, `waited_ms` the oldest message's wait, `ring` when
-/// the last waits on one before it; its length in `out`.
-pub fn line(out: &mut [u8; LINE_MAX], waited_ms: u64, hops: &[Hop<'_>], ring: bool) -> usize {
+/// The line of `hops`, `waited_ms` the wait of the oldest message and
+/// `inbox` the inbox it lies in, `ring` when the last waits on one before
+/// it; its length in `out`.
+pub fn line(
+    out: &mut [u8; LINE_MAX],
+    waited_ms: u64,
+    inbox: &[u8],
+    hops: &[Hop<'_>],
+    ring: bool,
+) -> usize {
     let mut w = Writer { out, n: 0 };
     w.put(b"[STUCK] unread ");
     w.dec(waited_ms);
-    w.put(b" ms:");
+    w.put(b" ms in ");
+    w.put(inbox);
+    w.put(b":");
     for (i, h) in hops.iter().enumerate() {
         w.put(if i == 0 { b" " } else { b" -> " });
         w.dec(u64::from(h.pid));

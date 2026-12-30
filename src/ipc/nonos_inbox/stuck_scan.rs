@@ -15,23 +15,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the inboxes hold, for the stuck line of a development kernel
-//! (process/stuck): each owned inbox's oldest message and how many wait.
+//! (process/stuck): the oldest message of each owned inbox, how many wait,
+//! and its name. The answers of calls and the output a capsule printed are
+//! passed over: neither is a request its owner left unread.
 //! Only tried, never waited for: it runs from the timer of the boot CPU.
 
 use super::answers_name::is_answers;
+use super::output_name::is_output;
 use super::registry::REGISTRY;
 
 /// For each inbox a process owns: its owner, when its oldest message came
-/// (ms) and how many wait. An inbox busy right now is passed over.
-pub fn each_waiting(mut f: impl FnMut(u32, u64, usize)) {
+/// (ms), how many wait, and its name. An inbox busy right now is passed over.
+pub fn each_waiting(mut f: impl FnMut(u32, u64, usize, &str)) {
     let Some(reg) = REGISTRY.try_read() else { return };
     for (name, inbox) in reg.map.iter() {
         let owner = inbox.owner();
-        if owner == super::registry::KERNEL_OWNER || is_answers(name) {
+        if owner == super::registry::KERNEL_OWNER || is_answers(name) || is_output(name) {
             continue;
         }
         if let Some((oldest, len)) = inbox.try_oldest() {
-            f(owner, oldest, len);
+            f(owner, oldest, len, name);
         }
     }
 }
