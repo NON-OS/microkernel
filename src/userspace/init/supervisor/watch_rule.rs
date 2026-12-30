@@ -58,6 +58,9 @@ pub(crate) const WATCHED: &[&str] = &[
     "image_codec",
     "shield",
     "acpi",
+    // The model engine: agents and chats reach it by name, and a crash
+    // of it would leave them without a model until the next start.
+    "engine.tide",
 ];
 
 pub(crate) fn is_watched(name: &str) -> bool {
