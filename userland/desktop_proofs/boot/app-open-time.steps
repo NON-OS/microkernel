@@ -9,6 +9,10 @@
 # (tools/nonos_drive/step.py, within), so a slow app fails as a slow app.
 # The bound is for a machine with KVM. Each app is ended in Process Manager
 # before the next, so the rows after it in the boot meet no window of it.
+# The File Manager is first brought up, opened or brought forward, and
+# ended there, so the open the row times is a true open: typed with one a
+# row before left open, `files` only brings it forward, no open line
+# follows, and the row timed a raise in place of an open.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -60,6 +64,21 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
+type:files
+key:ret
+upto:[APP] File Manager: first frame at|[APP] File Manager: window raised:60
+wait:3
+key:ctrl+alt+esc
+then:Processes: window open at:120
+wait:5
+type:/file_manager
+key:ret
+type:kk
+until:[WIN-CLOSE] Files closed:60
+key:esc
+then:[WIN-CLOSE] Processes closed:60
+key:ctrl+alt+t
+then:[APP] Terminal: window raised:60
 type:files
 key:ret
 within:[APP] File Manager: asked to open|[APP] File Manager: window open at:2
