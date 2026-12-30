@@ -32,6 +32,8 @@ pub mod line;
 pub mod linger;
 #[path = "../../../../../capsule_linux/src/linux/net/routed/nym_errno.rs"]
 pub mod nym_errno;
+#[path = "../../../../../capsule_linux/src/linux/net/routed/onion.rs"]
+pub mod onion;
 #[path = "../../../../../capsule_linux/src/linux/net/routed/queue.rs"]
 pub mod queue;
 #[path = "../../../../../capsule_linux/src/linux/net/routed/queue_state.rs"]
