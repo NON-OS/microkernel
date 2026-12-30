@@ -59,3 +59,29 @@ pub fn click(state: &mut State, press: Press) {
     on_event(state, e);
     presses(state);
 }
+
+/// A chord with Ctrl or Alt types nothing into the recovery words. Drawn
+/// frames share the scale, so this runs in the order sides.rs keeps.
+pub fn a_letter_with_ctrl_or_alt_held_types_nothing_into_the_words() {
+    use wallet_screen_proofs::wallet::state::VIEW_RECOVER;
+    let mut s = crate::side_states::opened(VIEW_RECOVER);
+    presses(&s);
+    key(&mut s, u32::from(b'a'));
+    assert_eq!(s.custody.recover_len, 1, "a plain letter is typed");
+    use nonos_app_skeleton::{MOD_ALT, MOD_CTRL};
+    for (code, flags) in [(b'v', MOD_CTRL), (b'V', MOD_CTRL), (b'c', MOD_CTRL), (b'b', MOD_ALT)] {
+        let e = InputEvent {
+            kind: InputKind::KeyDown,
+            flags,
+            code: u32::from(code),
+            x: 0,
+            y: 0,
+            delta_x: 0,
+            delta_y: 0,
+            timestamp_ns: 0,
+        };
+        on_event(&mut s, e);
+        presses(&s);
+    }
+    assert_eq!(s.custody.recover_len, 1, "a chord types nothing");
+}
