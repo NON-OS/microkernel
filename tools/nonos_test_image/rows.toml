@@ -415,7 +415,7 @@ pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
 # plainly, and never that one is ready.
 id = "bluetooth-none"
 steps = "userland/capsule_settings/test/bluetooth-none.steps"
-pass = ['regex:\[SETTINGS\] Bluetooth: (No Bluetooth controller found|Bluetooth is not running)', "none:[SETTINGS] Bluetooth: Controller ready"]
+pass = ['regex:\[SETTINGS\] Bluetooth: (No Bluetooth hardware found|Bluetooth is not running)', "none:[SETTINGS] Bluetooth: Controller ready"]
 
 [[row]]
 # The ACPI capsule says at boot what the machine offers for sleep, and that
