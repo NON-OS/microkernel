@@ -43,7 +43,7 @@ pub const GROUPS: &[(&[u8], &[u8])] = &[
     (b"session", b"id  whoami  date  uptime  latency"),
     (b"net", b"ping  ifconfig  nslookup  curl  nym"),
     (b"crypto", b"hash  rand  hex  b64  attest  pcr"),
-    (b"apps", b"market  install  pkg  git  nox  qwen"),
+    (b"apps", b"open  market  install  pkg  git  nox  qwen"),
 ];
 
 pub const DEEPER: &[(&[u8], &[u8])] = &[
