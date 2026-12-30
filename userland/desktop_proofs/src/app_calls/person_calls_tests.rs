@@ -24,7 +24,7 @@
 
 use std::path::{Path, PathBuf};
 
-const PROGRAMS: [&str; 10] = [
+const PROGRAMS: [&str; 12] = [
     "capsule_desktop_shell/src",
     "capsule_login/src",
     "capsule_file_manager/src",
@@ -35,6 +35,8 @@ const PROGRAMS: [&str; 10] = [
     "capsule_installer/src",
     "capsule_setup_wizard/src",
     "app_skeleton/src",
+    "capsule_image_viewer/src",
+    "capsule_linux/src",
 ];
 
 fn userland() -> PathBuf {
@@ -139,4 +141,26 @@ fn the_bounds_login_setup_and_ping_give() {
         .contains("pub const CALL_WAIT_MS: u64 = 5_000;"));
     let ping = read("capsule_terminal/src/command/builtin/ping/mod.rs");
     assert!(ping.contains("const CALL_WAIT_MS: u64 = DEADLINE_MS as u64;"));
+}
+
+/// A decode and a call to net.anon may take long, so they wait generously,
+/// and one with no answer in time says so where the person looks: the
+/// viewer's status line, the Linux program's terminal.
+#[test]
+fn the_viewer_and_the_linux_programs_wait_long_and_say_when_it_ran_out() {
+    let read = |p: &str| std::fs::read_to_string(userland().join(p)).expect(p);
+    let decode = read("capsule_image_viewer/src/viewer/decode.rs");
+    assert!(decode.contains("pub const DECODE_WAIT_MS: u64 = 30_000;"));
+    assert!(decode.contains("    if rc == E_TIMEDOUT {\n        return Err(NO_ANSWER);\n    }"));
+    let says = read("capsule_image_viewer/src/viewer/says.rs");
+    assert!(says.contains("\"codec no answer\" => \"the image decoder did not answer in 30 s\","));
+    let anon = read("capsule_linux/src/linux/net/anon_wait.rs");
+    assert!(anon.contains("pub const ANON_WAIT_MS: u64 = 30_000;"));
+    assert!(anon.contains("crate::linux::console::say(NO_ANSWER);"));
+    assert!(anon.contains("    if SAID.swap(true, Ordering::Relaxed) {\n        return;\n    }"));
+    for at in
+        ["capsule_linux/src/linux/net/anon_call.rs", "capsule_linux/src/linux/net/grant/ask.rs"]
+    {
+        assert!(read(at).contains("heard(n);"), "{at} says a call with no answer");
+    }
 }

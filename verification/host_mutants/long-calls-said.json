@@ -1,0 +1,60 @@
+[
+ {
+  "name": "decode-for-ever",
+  "file": "userland/capsule_image_viewer/src/viewer/decode.rs",
+  "old": "&mut rx[..], DECODE_WAIT_MS);",
+  "new": "&mut rx[..], 0);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "decode-silence-unsaid",
+  "file": "userland/capsule_image_viewer/src/viewer/says.rs",
+  "old": "        \"codec no answer\" => \"the image decoder did not answer in 30 s\",\n",
+  "new": "",
+  "crate": "userland/image_viewer_screen_proofs",
+  "test": "",
+  "args": ["--test", "decode_wait"]
+ },
+ {
+  "name": "decode-silence-a-file-fault",
+  "file": "userland/capsule_image_viewer/src/viewer/says.rs",
+  "old": "\"no codec\" | \"codec call failed\" | \"codec no answer\" => Some(decode_reason(err)),",
+  "new": "\"no codec\" | \"codec call failed\" => Some(decode_reason(err)),",
+  "crate": "userland/image_viewer_screen_proofs",
+  "test": "",
+  "args": ["--test", "decode_wait"]
+ },
+ {
+  "name": "anon-call-for-ever",
+  "file": "userland/capsule_linux/src/linux/net/anon_call.rs",
+  "old": "&mut rx[..], ANON_WAIT_MS);",
+  "new": "&mut rx[..], 0);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "nym-grant-for-ever",
+  "file": "userland/capsule_linux/src/linux/net/grant/ask.rs",
+  "old": "&mut rx[..], ANON_WAIT_MS);",
+  "new": "&mut rx[..], 0);",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "anon-miss-said-every-time",
+  "file": "userland/capsule_linux/src/linux/net/anon_wait.rs",
+  "old": "    if SAID.swap(true, Ordering::Relaxed) {\n        return;\n    }\n",
+  "new": "    SAID.store(true, Ordering::Relaxed);\n",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "anon-miss-unsaid",
+  "file": "userland/capsule_linux/src/linux/net/anon_call.rs",
+  "old": "    heard(n);\n",
+  "new": "    let _ = heard;\n",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ }
+]
