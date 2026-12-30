@@ -29,7 +29,7 @@ use settings_screen_proofs::settings::schema::rows::Tone;
 use settings_screen_proofs::settings::section::Section;
 use settings_screen_proofs::settings::state::State;
 use settings_screen_proofs::settings::ui::live_net::{
-    link_note, link_state, NO_INTERNET, NO_LEASE, SIGN_IN, SIGN_IN_WHY,
+    link_note, link_state, NO_CARD_WHY, NO_INTERNET, NO_LEASE, SIGN_IN, SIGN_IN_WHY,
 };
 use settings_screen_proofs::settings::ui::sign_in_page::{dialog, BODY, TITLE};
 use settings_screen_proofs::wifi::reach_read::{says_no_internet, says_sign_in};
@@ -269,4 +269,16 @@ fn the_sign_in_page_opens_nothing_and_sends_nothing() {
     assert!(status.contains("state.wifi_diag.sign_in_open &= state.wifi_diag.sign_in;"));
     let section = source("settings/state/set_section.rs");
     assert!(section.contains("state.wifi_diag.sign_in_open &= section == Section::Network;"));
+}
+
+/*
+ * With no card NØNOS can start, the Connection row said so and nothing
+ * more. The line under it now says what can stand in for a card.
+ */
+#[test]
+fn no_card_says_what_can_stand_in_for_one() {
+    let mut s = bound(false);
+    s.wifi_diag.net = NetStatus::NoCard;
+    assert_eq!(link_note(&s), Some(NO_CARD_WHY));
+    assert!(NO_CARD_WHY.contains("USB Ethernet adapter") && NO_CARD_WHY.contains("phone"));
 }
