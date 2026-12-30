@@ -16,17 +16,17 @@ A session belongs to its opener. The engine records the pid the kernel names as
 the sender of `open_session`, and answers `submit`, `poll`, `cancel`,
 `hibernate`, `resume`, `close_session` and `record` for that session only
 to that process, and so `depart`; any other gets `ENOENT`, the answer for a session that does
-not exist, so trying ids learns nothing ([`userland/tide_engine/src/service/table.rs:86-91`](../../userland/tide_engine/src/service/table.rs#L86-L91 "named")). Receipts name digests alone and
+not exist, so trying ids learns nothing ([`userland/tide_engine/src/service/table.rs:115-123`](../../userland/tide_engine/src/service/table.rs#L115-L123 "named")). Receipts name digests alone and
 are for anyone to check. Before a session opens and before each wave, the engine closes every
 session whose opener has exited, so its cache is freed, a request left running by a process that
 was stopped makes no more tokens, and a later process
 the kernel gives the same pid finds none of them ([`userland/tide_engine/src/service/sessions.rs:91`](../../userland/tide_engine/src/service/sessions.rs#L91 "reap_sessions"), [`userland/tide_engine/src/service/waves.rs:35`](../../userland/tide_engine/src/service/waves.rs#L35 "self.reap(host)")).
 A model is that of the process that opened it: only that process closes it, any other gets
-`ENOENT` ([`userland/tide_engine/src/service/models.rs:63`](../../userland/tide_engine/src/service/models.rs#L63 "m.owner == caller")).
+`ENOENT` ([`userland/tide_engine/src/service/models.rs:64`](../../userland/tide_engine/src/service/models.rs#L64 "m.owner == caller")).
 Only that process uses it, too: `open_session` on it or with it as the draft, `put_prefix`,
 `tokenize`, `detokenize`, `replay` and `arrive` from any other get `ENOENT`, the answer for a
 model that is not open, so trying handles learns nothing and nothing is opened or run on the
-model of another ([`userland/tide_engine/src/service/table.rs:78-84`](../../userland/tide_engine/src/service/table.rs#L78-L84 "model_of")). Before a model opens and before each wave,
+model of another ([`userland/tide_engine/src/service/table.rs:106-113`](../../userland/tide_engine/src/service/table.rs#L106-L113 "model_of")). Before a model opens and before each wave,
 the engine also closes each model whose opener has exited and that no session and no other model
 uses, so a program stopped before it closed its model leaves no copy of it behind
 ([`userland/tide_engine/src/service/sessions.rs:69-73`](../../userland/tide_engine/src/service/sessions.rs#L69-L73 "unused"), [`userland/tide_engine/src/service/models.rs:40`](../../userland/tide_engine/src/service/models.rs#L40 "self.reap(host)")).
@@ -34,7 +34,7 @@ uses, so a program stopped before it closed its model leaves no copy of it behin
 `put_prefix` processes a token prefix once and keeps its cache; sessions
 opened on that prefix start from it without recomputing or copying it ([`userland/tide_engine/src/engine/prefix.rs:16-17`](../../userland/tide_engine/src/engine/prefix.rs#L16-L17 "cache kept")). Its
 id is the SHA-256 of `"tide.prefix.v1"`, the model digest and the tokens ([`abi/engine.toml:163`](../../abi/engine.toml#L163 "tide.prefix.v1")).
-`put_prefix` runs the prefix at the 4-bit width, the one agents run at ([`userland/tide_engine/src/service/models.rs:76-90`](../../userland/tide_engine/src/service/models.rs#L76-L90 "Q4"));
+`put_prefix` runs the prefix at the 4-bit width, the one agents run at ([`userland/tide_engine/src/service/models.rs:77-91`](../../userland/tide_engine/src/service/models.rs#L77-L91 "Q4"));
 the engine computes it at another width once, when the first session at
 that width opens on it ([`userland/tide_engine/src/service/sessions.rs:55-59`](../../userland/tide_engine/src/service/sessions.rs#L55-L59 "another width")).
 

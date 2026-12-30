@@ -45,6 +45,7 @@ pub fn errno_line(op: Op, status: i32) -> &'static str {
         (_, ENOMEM) => "engine.tide has no memory for the coder model",
         (_, E2BIG) | (_, ERANGE) => "the ask is larger than engine.tide takes",
         (_, EACCES) => "engine.tide refused this agent",
+        (_, ESRCH) => "engine.tide started again since this model was opened",
         (_, ENOSYS) => "engine.tide does not offer what this agent asks",
         _ => "engine.tide refused the request",
     }

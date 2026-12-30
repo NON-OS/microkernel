@@ -18,6 +18,9 @@
 /// The errnos the engine answers with, as abi/syscalls.toml numbers them.
 pub mod errno {
     pub const ENOENT: i32 = -2;
+    /// A handle or session an engine.tide gave before it ended: the
+    /// engine that answers now never takes it for one of its own.
+    pub const ESRCH: i32 = -3;
     pub const EIO: i32 = -5;
     pub const E2BIG: i32 = -7;
     pub const ENOMEM: i32 = -12;

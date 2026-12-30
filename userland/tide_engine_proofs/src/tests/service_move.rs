@@ -67,7 +67,7 @@ fn a_session_moved_as_bytes_answers_as_where_it_stayed() {
     let kept = kept(&models);
     let mut h = Tiny::new(&kept);
     let (mut stays, _, sess) = started(&mut h, 0);
-    let (stayed, receipt) = finished(&mut stays, &mut h, sess, 1 << 40 | 1);
+    let (stayed, receipt) = finished(&mut stays, &mut h, sess, 1 << 32 | 1);
     let (mut a, _, sess) = started(&mut h, 2);
     assert_eq!(call_as(41, &mut a, &mut h, Op::Depart, &Handle { id: sess }, &[]).0, errno::ENOENT);
     let (st, body) = call(&mut a, &mut h, Op::Depart, &Handle { id: sess }, &[]);
