@@ -21,7 +21,7 @@
 //! during an eleven second bulk call began with six seconds of waits of its
 //! own and an abort, and its caller gave up at twelve.
 
-use crate::controller::budget::REQUEST_WAITS_MS;
+use crate::controller::budget::{REPLY_MS, REQUEST_WAITS_MS};
 use crate::protocol::{OP_BULK_IN, OP_CONTROLLER_STATUS, OP_HEALTHCHECK, OP_PORT_STATUS};
 use crate::rings::command::ABORT_TIMEOUT_MS;
 use crate::server::came::{came, too_late};
@@ -52,7 +52,7 @@ fn answered_by(came_ms: u64, taken_ms: u64) -> u64 {
     if too_late(false, came_ms, taken_ms) {
         return taken_ms;
     }
-    came_ms.saturating_add(REQUEST_WAITS_MS).max(taken_ms) + ABORT_TIMEOUT_MS + 1_000
+    came_ms.saturating_add(REQUEST_WAITS_MS).max(taken_ms) + ABORT_TIMEOUT_MS + REPLY_MS
 }
 
 #[test]
@@ -65,7 +65,7 @@ fn every_caller_behind_a_long_call_is_answered_in_its_own_time() {
             let taken = taken.max(arrived);
             let by = answered_by(arrived, taken);
             assert!(
-                by.saturating_sub(arrived) <= CALLER_WAIT_MS,
+                by.saturating_sub(arrived) < CALLER_WAIT_MS,
                 "came at {arrived}, taken at {taken}, answered {} ms after it came",
                 by - arrived
             );

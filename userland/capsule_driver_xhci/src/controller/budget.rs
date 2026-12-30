@@ -30,9 +30,18 @@ use nonos_libc::Deadline;
 use crate::rings::command::ABORT_TIMEOUT_MS;
 use crate::server::late_line::CALLER_WAIT_MS;
 
+/// The time a reply is given to reach its caller once the request ends.
+pub const REPLY_MS: u64 = 1_000;
+/// What the sum of a request's waits, one abort and its reply leaves of
+/// its caller's wait, so the answer comes before the caller stops waiting
+/// with time to spare, not at the same moment.
+pub const SPARE_MS: u64 = 1_000;
+
 /// What a request may spend in its waits: the caller's wait, less one
-/// abort's time and a second for the reply to reach it.
-pub const REQUEST_WAITS_MS: u64 = CALLER_WAIT_MS - ABORT_TIMEOUT_MS - 1_000;
+/// abort's time, the reply's and the spare.
+pub const REQUEST_WAITS_MS: u64 = CALLER_WAIT_MS - ABORT_TIMEOUT_MS - REPLY_MS - SPARE_MS;
+
+const _: () = assert!(REQUEST_WAITS_MS + ABORT_TIMEOUT_MS + REPLY_MS < CALLER_WAIT_MS);
 
 /// Milliseconds since boot by which the waits of the request being served
 /// end; 0 while none is served.

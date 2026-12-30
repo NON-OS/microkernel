@@ -1,0 +1,56 @@
+[
+ {
+  "name": "xhci-answers-as-caller-stops",
+  "file": "userland/capsule_driver_xhci/src/controller/budget.rs",
+  "old": "pub const SPARE_MS: u64 = 1_000;",
+  "new": "pub const SPARE_MS: u64 = 0;",
+  "crate": "userland/xhci_proofs",
+  "test": "",
+  "args": ["--lib"]
+ },
+ {
+  "name": "msc-deadline-past-kernel",
+  "file": "userland/capsule_driver_usb_msc/src/server/serve.rs",
+  "old": "pub const REQUEST_DEADLINE_MS: u64 = 30_000;",
+  "new": "pub const REQUEST_DEADLINE_MS: u64 = 36_000;",
+  "crate": "userland/xhci_proofs",
+  "test": "bounds_order",
+  "args": ["--lib"]
+ },
+ {
+  "name": "hid-waits-past-xhci",
+  "file": "userland/capsule_driver_usb_hid/src/xhci/call.rs",
+  "old": "pub const CALL_TIMEOUT_MS: u64 = 12_000;",
+  "new": "pub const CALL_TIMEOUT_MS: u64 = 11_000;",
+  "crate": "userland/xhci_proofs",
+  "test": "bounds_order",
+  "args": ["--lib"]
+ },
+ {
+  "name": "transfer-wait-past-request",
+  "file": "userland/capsule_driver_xhci/src/controller/transfer/wait_transfer_completion.rs",
+  "old": "const TRANSFER_TIMEOUT_MS: u64 = 5_000;",
+  "new": "const TRANSFER_TIMEOUT_MS: u64 = 6_000;",
+  "crate": "userland/xhci_proofs",
+  "test": "bounds_order",
+  "args": ["--lib"]
+ },
+ {
+  "name": "msc-floor-below-a-call",
+  "file": "userland/capsule_driver_usb_msc/src/server/serve.rs",
+  "old": "pub const START_FLOOR_MS: u64 = 12_000;",
+  "new": "pub const START_FLOOR_MS: u64 = 11_000;",
+  "crate": "userland/xhci_proofs",
+  "test": "bounds_order",
+  "args": ["--lib"]
+ },
+ {
+  "name": "msc-window-past-deadline",
+  "file": "userland/capsule_driver_usb_msc/src/disk/recover.rs",
+  "old": "pub const RECOVERY_MS: u64 = 8_000;",
+  "new": "pub const RECOVERY_MS: u64 = 13_000;",
+  "crate": "userland/xhci_proofs",
+  "test": "bounds_order",
+  "args": ["--lib"]
+ }
+]
