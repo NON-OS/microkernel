@@ -383,6 +383,8 @@ class AgentLive(unittest.TestCase):
             self.assertTrue(failed and want in failed[0], (want, failed))
 
     def test_the_walk_types_the_goal_and_yes_and_nothing_else(self):
-        typed = [l for l in (HERE / "agent-live.steps").read_text().splitlines() if l.startswith("type:")]
-        self.assertEqual(typed, ["type:agent --model coder-1.5b add two numbers", "type:yes"])
+        typed = [l for l in (HERE / "agent-live.steps").read_text().splitlines()
+                 if l.startswith(("type:", "reply:"))]
+        self.assertEqual(typed, ["type:agent --model coder-1.5b add two numbers",
+                                 "reply:run: type yes to have the coder write|run: not started:|agent: :yes"])
         self.assertEqual(profiles.full_stages()[2], (walk.AGENT, 1))

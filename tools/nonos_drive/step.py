@@ -129,7 +129,7 @@ THEN_END = {}
 # A key brings its line about while the key step still runs, so an `until:`
 # straight after one of them reads from where that step began.
 LAST = {}
-INPUT = ("key", "hold", "type", "click", "press", "release", "keydown", "keyup")
+INPUT = ("key", "hold", "type", "reply", "click", "press", "release", "keydown", "keyup")
 # How long a `within:` step waits for its first line, and polls between
 # reads: a fifth of a tenth of a second against a bound of seconds.
 WITHIN_WAIT, WITHIN_POLL = 120.0, 0.02
@@ -221,6 +221,11 @@ def upto(serial, start, texts, secs):
 # start of the last round, which an `ends:` step judges.
 ROUND = {}
 
+# Where the next `upto` reads from, by log, when a `reply:` typed nothing:
+# the round it judged is over, and its last line was said before the next
+# wait began.
+FROM = {}
+
 # The shift of the pointer steps of a row (`place:`), by its serial log and its
 # folder: a row of a batch writes into a folder of its own, so a shift taken
 # in a row ends with it.
@@ -302,6 +307,22 @@ def ends(serial, start, texts, secs):
             lines = seen.strip().splitlines()
             return None, lines[-1].strip() if lines else "nothing"
         CLOCK.sleep(0.25)
+
+
+def reply(serial, texts):
+    """What a `reply:` step reads of the last round, from where its `upto`
+    began: whether its first line of TEXTS is the question, the first text,
+    and that line. A round that ended another way asked nothing, and what
+    would be typed as the answer goes to whatever is in front instead."""
+    start = ROUND.get(serial, 0)
+    try:
+        with open(serial, "rb") as f:
+            f.seek(start if start <= os.path.getsize(serial) else 0)
+            seen = f.read().decode(errors="replace")
+    except FileNotFoundError:
+        seen = ""
+    hit, line = first_line(seen, texts)
+    return hit is not None and hit == texts[0], line
 
 
 def logged(serial, text, secs):
@@ -597,9 +618,9 @@ def take(q, s, out, serial, film=None):
     if kind == "rounds":
         return rounds(q, arg, out, serial, film)
     if kind == "upto":
-        ROUND[serial] = before
+        start = ROUND[serial] = FROM.pop(serial, before)
         texts, _, secs = arg.rpartition(":")
-        hit = upto(serial, before, texts.split("|"), float(secs))
+        hit = upto(serial, start, texts.split("|"), float(secs))
         print(f"  upto {texts!r}: {hit or 'none in ' + secs + ' s'}", flush=True)
         return True
     if kind == "ends":
@@ -688,6 +709,18 @@ def take(q, s, out, serial, film=None):
         return ok
     elif kind == "type":
         q.type_text(arg)
+    elif kind == "reply":
+        texts, _, words = arg.rpartition(":")
+        asked, line = reply(serial, texts.split("|"))
+        if not asked:
+            FROM[serial] = ROUND.get(serial, before)
+            print(f"  reply {words!r}: nothing typed, the round ended on: {line or 'no line of it'}", flush=True)
+            return True
+        q.type_text(words)
+        if not sent(q.key("ret"), "ret"):
+            return False
+        print(f"  reply {words!r}: typed to: {line}", flush=True)
+        time.sleep(0.3)
     elif kind == "move":
         dx, dy = (int(v) for v in arg.split(","))
         rel(q, dx, dy)

@@ -233,6 +233,10 @@ def check_step(s):
     elif kind == "power":
         if arg != "button":
             raise RowsError(f"power: {arg!r} is not button")
+    elif kind == "reply":
+        texts, _, words = arg.rpartition(":")
+        if not words or not all(texts.split("|")):
+            raise RowsError(f"reply: {arg!r} is not QUESTION|END|END:WORDS")
     elif kind in ("say", "type"):
         pass
     else:
