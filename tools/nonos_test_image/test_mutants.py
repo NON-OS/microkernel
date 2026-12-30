@@ -49,7 +49,8 @@ COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py",
         "tools/nonos_seal/toolchains.py", "Cargo.toml", "tools/nonos_qemu/__init__.py",
         "tools/nonos_qemu/install_target.py", "tools/nonos_qemu/pkg_drive.py", "tools/nonos_test_image/kept/install.steps",
         "tools/nonos_test_image/kept/first.steps", "tools/nonos_test_image/kept/second.steps",
-        "tools/nonos_test_image/lacking.py", "tools/nonos_test_image/test_lacking.py", "tools/nonos-drive-pairs",
+        "tools/nonos_test_image/lacking.py", "tools/nonos_test_image/test_lacking.py",
+        "tools/nonos_test_image/models.py", "tools/nonos_test_image/test_models.py", "tools/nonos-drive-pairs",
         "tools/nonos_test_image/kept/first-hour.steps", "tools/nonos_mirror_folder/drift.py",
         "tools/nonos_dev_image/medium_debs.py")
 # Read by the registry test, never mutated.
@@ -67,7 +68,8 @@ def suite(tree: Path) -> int:
         return subprocess.run([sys.executable, "-B", "-m", "unittest", "nonos_test_image.test_rows",
                                "nonos_test_image.test_walk", "nonos_test_image.test_judge", "nonos_test_image.test_share",
                                "nonos_test_image.test_sizes", "nonos_test_image.test_region",
-                               "nonos_test_image.test_printed.Units", "nonos_test_image.test_lacking"],
+                               "nonos_test_image.test_printed.Units", "nonos_test_image.test_lacking",
+                               "nonos_test_image.test_models"],
                               cwd=tree / "tools", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               check=False, timeout=300).returncode
     except subprocess.TimeoutExpired:
