@@ -38,14 +38,16 @@ impl Engine {
     }
 
     /// Runs one step of the interactive sessions alone, between the units
-    /// of a wave or on their own, and returns the tokens it made.
+    /// of a wave or on their own, and returns the tokens it made. The step
+    /// carries no more rows than a wave, so a long prompt of a chat is
+    /// written over several steps, as that of a wave session is.
     pub fn step_interactive(
         &mut self,
         runner: &mut dyn Runner,
         draft: Option<&mut dyn Runner>,
     ) -> Result<usize, IoError> {
         let chosen = self.chosen_interactive();
-        self.ride(runner, draft, &chosen, usize::MAX)
+        self.ride(runner, draft, &chosen, self.rows_per_wave)
     }
 
     fn ride(

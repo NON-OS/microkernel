@@ -60,7 +60,7 @@ pub use riding::Riding;
 pub use runner::{Resident, Runner, Streamed};
 pub use session::{Draft, Session, SessionSpec};
 pub use split::{Cross, Split};
-pub use state::{Engine, ModelId};
+pub use state::{Engine, ModelId, WAVE_ROWS};
 pub use submit::Submission;
 pub use verdict::{first_divergence, Verdict};
 pub use wave_plan::WavePlan;
