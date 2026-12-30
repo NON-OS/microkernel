@@ -68,6 +68,41 @@ class FakeAnvil:
         self.dir.cleanup()
 
 
+ROOT = os.path.dirname(os.path.dirname(HERE))
+POOL_PIN = os.path.join(ROOT, "userland/nonos_nox_config/src/deploy/mainnet.rs")
+POOL_RUN = os.path.join(ROOT, "tools/nonos_qemu/pool_run.sh")
+
+
+class ForkHoldsThePool(unittest.TestCase):
+    """The pool cases read the depth 26 shield pool of mainnet: a fork of a
+    block before its deployment has no pool at its address."""
+
+    def pinned_block(self):
+        pin = read(POOL_PIN).split("pub const MAINNET_SHIELD_POOL", 1)[1]
+        return int(pin.split("block:", 1)[1].split(",", 1)[0].strip().replace("_", ""))
+
+    def test_the_fork_is_past_the_first_block_of_the_pool(self):
+        self.assertGreater(int(fork.FORK_BLOCK), self.pinned_block())
+
+    def test_the_fork_is_the_block_the_pool_was_checked_at(self):
+        checked = read(POOL_PIN).split("read at finalized block ", 1)[1].split()[0]
+        self.assertEqual(int(fork.FORK_BLOCK), int(checked.replace(",", "")))
+        self.assertIn(f"block=${{FORK_BLOCK:-{fork.FORK_BLOCK}}}", read(POOL_RUN))
+
+    def test_anvil_is_started_at_that_block(self):
+        argv = []
+
+        def popen(args, **_):
+            argv.extend(args)
+            raise OSError("not started")
+
+        with mock.patch.object(fork.subprocess, "Popen", side_effect=popen), \
+                mock.patch.object(fork, "port_free", return_value=True):
+            with self.assertRaises(OSError):
+                fork.anvil_up("http://unused", 1, wait_s=0, anvil="anvil")
+        self.assertEqual(argv[argv.index("--fork-block-number") + 1], fork.FORK_BLOCK)
+
+
 class OnlyTheLocalFork(unittest.TestCase):
     def test_any_other_url_is_refused_before_a_socket_opens(self):
         with mock.patch.object(fork.urllib.request, "urlopen",

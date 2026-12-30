@@ -21,8 +21,9 @@ test and all of them passed; a name that matches nothing fails the case.
 `WAITING` marks a case whose change is not in this tree yet.
 
 With `--fork URL`, anvil (`NOX_ANVIL` or `anvil` on `PATH`) is started on
-127.0.0.1:8545 as chain 31337, a fork of mainnet at block 26,578,595 read
-through URL, and the cases with fork steps also run them:
+127.0.0.1:8545 as chain 31337, a fork of mainnet at block 26,627,896 read
+through URL, the block the depth 26 shield pool was checked at, so its
+pool cases find it, and the cases with fork steps also run them:
 
 - `devnet`: `nox/vyper/tools/devnet.py` signs and sends the deployment,
   the $NOX payments, a purchase and a metered channel on the fork.
