@@ -159,3 +159,12 @@ fn the_cores_answer_on_a_full_volume_is_said_as_no_room() {
         "the message is never shown"
     );
 }
+
+/// The starting pane shows on every start, the first and each one after, so
+/// its note says the long wait belongs to a first start only.
+#[test]
+fn the_starting_note_holds_for_a_later_start_too() {
+    use crate::model::says::STARTING_NOTE;
+    assert!(!STARTING_NOTE.starts_with("The first start"), "{STARTING_NOTE}");
+    assert!(STARTING_NOTE.contains("a later start"), "{STARTING_NOTE}");
+}
