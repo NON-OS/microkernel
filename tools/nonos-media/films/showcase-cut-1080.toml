@@ -1,0 +1,56 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "showcase-cut-1080"
+title = "NØNOS 0.9.4: Rough cut"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "neutral"
+style = "plate"
+audio = false
+deliver = ["h264:1920x1080", "av1:1920x1080"]
+poster_frame = 0
+hold = "the take of the development image with the agent, Tide and the models drive, and a SimpleX relay the take can reach with a real second machine"
+
+[masters]
+showcase-cut = { take = "../takes/showcase-cut-1080p60", sha256 = "pending" }
+
+[[shot]]
+master = "showcase-cut"
+in = 0
+out = "@idle:2:240"
+
+[[shot]]
+master = "showcase-cut"
+in = "@typed:quiet harbour lantern#2-30"
+out = "@then:[LINUX] installed+60"
+
+[[shot]]
+master = "showcase-cut"
+in = "@read:31-60"
+out = "@idle:3:300+60"
+
+[[shot]]
+master = "showcase-cut"
+in = "@read:32-60"
+out = "@idle:3:301+60"
+
+[[shot]]
+master = "showcase-cut"
+in = "@read:9-60"
+out = "@then:engine: coder-1.5b+60"
+
+[[shot]]
+master = "showcase-cut"
+in = "@read:45-60"
+out = "@then:before any code+60"
+
+[[shot]]
+master = "showcase-cut"
+in = "@read:22-60"
+out = "@then:passed, 0 failed+60"
+
+[[shot]]
+master = "showcase-cut"
+in = "@read:21-60"
+out = "@until:[ZS] every other cpu+120"

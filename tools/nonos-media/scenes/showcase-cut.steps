@@ -1,0 +1,225 @@
+# The showcase, rough cut first: one take at the pace of a person, from the
+# moment QEMU starts to the power off, on the development image built with
+# the agent and Tide and given the models drive (the image of agent.steps).
+# Power on, the loader and its ledger, the desktop, the Terminal with
+# SimpleX beside it, a file written and compiled, the agent at a real goal
+# with the City watching its work, and the Agora. Nothing is sped up and
+# nothing is staged: every wait below is a real one, on a line the system
+# prints, and each one marked WAIT is cut out of the rough cut
+# (films/make.py SHOWCASE_CUT), never shortened in the take.
+#
+# Power on: firmware, then the boot menu, one key away on the quiet screen.
+wait:3
+key:spc
+wait:3
+read:12
+key:ret
+# WAIT the loader checks the kernel and the kernel starts; the ledger stays
+# in the cut up to the moment the loader steps aside.
+until:stepped aside at:1500
+idle:2:240
+read:30
+# WAIT the system comes up to setup; setup itself is not in the cut.
+until:[SETUP-WIZARD] capsule spawned:1800
+# Setup, each screen read and answered as a person would, followed by the
+# line setup says for it. On the screen of the software this machine runs,
+# "Also software installed here" is chosen, one row down, as a person who
+# will use SimpleX does (tools/nonos-drive-pair).
+then:[SETUP] keyboard held:600
+idle:2:60
+read:20
+key:ret
+then:[SETUP] screen 2 of 14: time zone:300
+idle:1:60
+read:10
+key:ret
+then:[SETUP] screen 3 of 14: name:300
+idle:1:60
+read:8
+typed:nonos
+then:[SETUP] screen 4 of 14: host:300
+idle:1:60
+read:8
+typed:nonos
+then:[SETUP] screen 5 of 14: lock:300
+idle:1:60
+read:16
+typed:quiet harbour lantern
+then:[SETUP] lock: type the passphrase again:30
+read:4
+typed-slip:quiet harbour lantern
+then:[SETUP] screen 6 of 14: mode:300
+idle:1:60
+read:20
+key:ret
+then:[SETUP] screen 7 of 14: network:300
+idle:1:60
+read:12
+key:ret
+then:[SETUP] screen 8 of 14: route:300
+idle:1:60
+read:12
+key:ret
+then:[SETUP] screen 9 of 14: privacy:300
+idle:1:60
+read:12
+key:ret
+then:[SETUP] screen 10 of 14: appearance:300
+idle:1:60
+read:10
+key:ret
+then:[SETUP] screen 11 of 14: qwen:300
+idle:1:60
+read:14
+key:ret
+then:[SETUP] screen 12 of 14: apps:300
+idle:1:60
+read:12
+key:ret
+then:[SETUP] screen 13 of 14: local software:300
+idle:1:60
+read:20
+key:down
+wait:2
+key:ret
+then:[SETUP] screen 14 of 14: review:300
+idle:1:60
+read:24
+key:ret
+# WAIT setup applies its answers and the desktop starts.
+until:name=desktop_shell:1800
+then:[SHELL] lock screen up:900
+typed:quiet harbour lantern
+then:[SHELL] lock screen: unlocked:120
+key:esc
+idle:1:30
+read:5
+# The desktop, bare until the Terminal opens, says where to begin.
+read:8
+# The Terminal on the right half, SimpleX opened from it on the free left
+# half, its core installed from the image itself with nothing fetched.
+key:ctrl+alt+t
+wait:1.2
+idle:1:30
+typed:simplex
+until:[TERM-OPEN] SimpleX opened:60
+# WAIT the core of SimpleX installs into its box.
+then:[LINUX] installed:900
+# WAIT the core starts and answers the window.
+then:[SIMPLEX] core ready:300
+idle:2:60
+read:31
+# HOLD a SimpleX address and a chat: the take reaches no relay and a chat
+# needs a real second machine; filmed when both are there.
+#
+# A file written and compiled: SimpleX closed, the Editor on the free left
+# half, a small Go program typed by hand, one real error, its fix, the run.
+glide:922,100
+wait:0.4
+click:left
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:editor /home/nonos/hello.go
+wait:1.2
+idle:1:60
+read:6
+wrote:package main
+wrote:
+wrote:import "fmt"
+wrote:
+wrote:func main() {
+wrote:	fmt.Println("built on NONOS"
+wrote:}
+read:6
+keyed:ctrl+s
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:linux go build -o /home/nonos/hello /home/nonos/hello.go
+# WAIT the first build, which ends in the error.
+idle:3:300
+read:32
+glide:520,400
+wait:0.4
+click:left
+wait:0.4
+key:end
+keyed:shift+0
+read:4
+keyed:ctrl+s
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:linux go build -o /home/nonos/hello /home/nonos/hello.go
+# WAIT the second build.
+idle:3:301
+read:9
+typed:linux /home/nonos/hello
+read:7
+glide:922,100
+wait:0.4
+click:left
+idle:1:30
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:clear
+idle:1:30
+# The agent at a real goal, the City on the left half on its Work page,
+# which follows the work as the agent loop reports it (capsule_city
+# city/hud/work). The planner writes a test and seals it, the person says
+# yes, the test runs red before any code, the coder writes, the same test
+# runs green and the file ships.
+typed:city
+until:[CITY-FT]:120
+idle:2:60
+read:20
+glide:1440,560
+wait:0.4
+click:left
+wait:0.4
+typed:agent --model coder-1.5b "a Python function that tells a leap year"
+# WAIT the model loads into memory.
+then:engine: coder-1.5b: held in memory:900
+idle:2:60
+# WAIT the planner writes the test.
+then:run: type yes to have the coder write:3600
+read:45
+typed:yes
+# WAIT the test runs red in its box.
+then:before any code:3600
+read:22
+# WAIT the coder writes and the test runs again.
+then:passed, 0 failed:7200
+read:21
+then:: shipped, sha256 :3600
+idle:2:60
+read:60
+# The Agora, from the City: what the agents offer and ask.
+glide:480,560
+wait:0.4
+click:left
+wait:0.4
+key:a
+idle:1:30
+read:40
+key:esc
+idle:1:30
+glide:922,100
+wait:0.4
+click:left
+idle:1:30
+# Power off: the question, then the machine wipes its memory and stops.
+key:power
+idle:1:30
+read:8
+key:ret
+until:[ZS] every other cpu has halted: wiping memory:120

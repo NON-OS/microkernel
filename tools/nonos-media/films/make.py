@@ -43,6 +43,21 @@ SHIELD_HOLD = ("the shield service on the depth-26 pool, a dev kit pool and reci
 # A chapter card line, where the screen needs one.
 SHOWCASE_HOLD = ("rg and git on a source disk given to the take, a SimpleX relay the take can reach and a real "
                  "second machine, and the wallet on a named copy of mainnet")
+# The showcase, rough cut: the take of scenes/showcase-cut.steps from power on
+# to power off, each wait the scene marks WAIT cut out between two windows,
+# and setup left out; what stays runs in real time.
+SHOWCASE_CUT = [
+    (0, "@idle:2:240"),
+    ("@typed:quiet harbour lantern#2-30", "@then:[LINUX] installed+60"),
+    ("@read:31-60", "@idle:3:300+60"),
+    ("@read:32-60", "@idle:3:301+60"),
+    ("@read:9-60", "@then:engine: coder-1.5b+60"),
+    ("@read:45-60", "@then:before any code+60"),
+    ("@read:22-60", "@then:passed, 0 failed+60"),
+    ("@read:21-60", "@until:[ZS] every other cpu+120"),
+]
+SHOWCASE_CUT_HOLD = ("the take of the development image with the agent, Tide and the models drive, and a SimpleX "
+                     "relay the take can reach with a real second machine")
 LINES = {"shield": "Local dev chain. No public network.", "nox": "Local dev chain. No public network.",
          "apple": "The real serial boot of the aarch64 kernel, emulated under QEMU."}
 
@@ -343,6 +358,11 @@ def films(takes):
                 "poster_frame": 0, "hold": SHOWCASE_HOLD}
         out[name] = toml(film, masters({"showcase"}, raster, takes),
                          [("showcase", 0, "@until:[ZS] every other cpu+120", "", 0)])
+    film = {"id": "showcase-cut-1080", "title": f"{TITLE}: Rough cut", "licence": LICENCE, "raster": "1920x1080",
+            "fps": 60, "grade": "neutral", "style": "plate", "audio": False,
+            "deliver": ["h264:1920x1080", "av1:1920x1080"], "poster_frame": 0, "hold": SHOWCASE_CUT_HOLD}
+    out[film["id"]] = toml(film, masters({"showcase-cut"}, "1080p60", takes),
+                           [("showcase-cut", a, b, "", 0) for a, b in SHOWCASE_CUT])
     for loop in (0, 60):
         for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
             name = f"boot-{'loop' if loop else 'once'}-{size.split('x')[1]}"
