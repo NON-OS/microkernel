@@ -113,6 +113,9 @@ pub mod replace;
 #[path = "../../capsule_text_editor/src/editor/save_said.rs"]
 pub mod save_said;
 #[cfg(any(test, fuzzing))]
+#[path = "../../capsule_text_editor/src/editor/save_words.rs"]
+pub mod save_words;
+#[cfg(any(test, fuzzing))]
 #[path = "../../capsule_text_editor/src/editor/select_word.rs"]
 pub mod select_word;
 #[cfg(any(test, fuzzing))]
@@ -172,6 +175,8 @@ mod save_history_tests;
 mod save_said_tests;
 #[cfg(test)]
 mod save_tests;
+#[cfg(test)]
+mod save_words_tests;
 #[cfg(test)]
 mod scroll_tests;
 #[cfg(test)]

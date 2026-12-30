@@ -65,6 +65,8 @@ pub mod save_keep;
 pub mod save_point;
 #[path = "../../../capsule_text_editor/src/editor/save_said.rs"]
 pub mod save_said;
+#[path = "../../../capsule_text_editor/src/editor/save_words.rs"]
+pub mod save_words;
 #[path = "../../../capsule_text_editor/src/editor/sb_entry/mod.rs"]
 pub mod sb_entry;
 #[path = "../../../capsule_text_editor/src/editor/sb_menu/mod.rs"]

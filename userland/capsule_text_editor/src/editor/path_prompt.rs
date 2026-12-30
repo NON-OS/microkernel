@@ -35,7 +35,7 @@ pub(super) fn start(state: &mut State, op: PromptOp) -> EventOutcome {
     }
     state.status = match op {
         PromptOp::Open => b"open path, Enter to load, Esc cancels",
-        PromptOp::Save => b"save path, Enter to write, Esc cancels",
+        PromptOp::Save => super::save_words::save_prompt(state.path_len == 0),
         PromptOp::Export => b"export path: .md, .docx or .pdf, Esc cancels",
         PromptOp::Goto => b"go to line, Enter to jump, Esc cancels",
         PromptOp::Quick => b"open file, type part of the name, Esc cancels",
