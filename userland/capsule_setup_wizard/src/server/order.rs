@@ -34,7 +34,7 @@ pub const DONE: u8 = 14;
 
 /// Rail labels in screen order.
 pub const PHASE_NAMES: [&str; 6] =
-    ["Keyboard and time", "You", "Network", "Privacy", "Desktop", "Review"];
+    ["Keyboard and time", "You", "Mode and network", "Privacy", "Desktop", "Review"];
 
 /// The index of the phase that contains this screen.
 pub const fn phase(step: u8) -> usize {

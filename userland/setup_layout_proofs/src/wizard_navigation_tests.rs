@@ -5,7 +5,7 @@
 
 use super::order::{
     phase, review_target, APPEARANCE, DONE, HOST, KEYBOARD, LOCAL_SOFTWARE, LOCK, MODE, NAME,
-    NETWORK, PHASE_NAMES, PRIVACY, QWEN, REVIEW, TIME_ZONE,
+    NETWORK, PHASE_NAMES, PRIVACY, QWEN, REVIEW, ROUTE, TIME_ZONE,
 };
 use super::step::{review_key, Navigation, Outcome, K_ENTER};
 
@@ -106,6 +106,14 @@ fn changing_from_install_to_desktop_requires_a_lock_choice() {
     assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'5')), true), MODE);
     assert_eq!(nav.apply(MODE, Outcome::Advance, false), LOCK);
     assert_eq!(nav.apply(LOCK, Outcome::Advance, false), REVIEW);
+}
+
+#[test]
+fn each_step_sits_under_a_head_that_names_it() {
+    for (step, word) in [(MODE, "Mode"), (NETWORK, "network"), (ROUTE, "network")] {
+        let head = PHASE_NAMES[phase(step)];
+        assert!(head.contains(word), "step {step} sits under {head:?}");
+    }
 }
 
 #[test]
