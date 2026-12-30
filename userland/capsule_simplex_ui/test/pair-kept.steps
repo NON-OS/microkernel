@@ -5,11 +5,12 @@
 # service; b keeps a disk the installer writes first, with setup's "Also
 # software installed here" switched on and the network route on Tor
 # (nonos-drive-pair allowing, on_tor), and starts from it: the disk asks
-# for that consent again (capsule_setup_wizard keep/kept.rs) and the person gives it, then sets
-# the lock passphrase, as kept/first-hour.steps does. Both open SimpleX and
-# take the rig's server at {SMP}; a makes a one-time link and b joins. b
-# types /keep (capsule_simplex_ui model/keep.rs), a message from a is read
-# on b, and b powers off by the Power key, which saves the kept chats.
+# for that consent again (capsule_setup_wizard keep/kept.rs) and the
+# person gives it, then sets the lock passphrase, as kept/first-hour.steps
+# does. Both open SimpleX and take the rig's server at {SMP}; a makes a
+# one-time link and b joins. b types /keep (capsule_simplex_ui
+# model/keep.rs), a message from a is read on b, and b powers off by the
+# Power key, which saves the kept chats.
 # b starts again on its disk (restart), is unlocked, opens SimpleX on the
 # chats it kept, and a second message from a comes in over the contact
 # the first start made; the first message is on the shot of the chat.
