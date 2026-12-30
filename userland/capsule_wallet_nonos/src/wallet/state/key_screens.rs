@@ -20,6 +20,8 @@
 pub struct KeyScreens {
     /// The first press of a replace was made and said; the next goes on.
     pub armed: bool,
+    /// When the backup confirm was armed, by the uptime clock.
+    pub armed_at_ms: i64,
     /// The recovery words being typed are drawn, not masked.
     pub recover_shown: bool,
     /// Whether the import, the one-time backup, the restore and the export

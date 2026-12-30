@@ -25,6 +25,10 @@ use crate::input::{click as press, key};
 use crate::side_keys::presses;
 use crate::side_states;
 
+/// The pause event/custody/backup.rs keeps before a second press of the
+/// backup confirm is taken.
+const PAUSE_MS: i64 = 1_500;
+
 /// Create was pressed and the keyring is looking.
 pub fn making() -> State {
     let mut s = side_states::welcome();
@@ -98,13 +102,22 @@ pub fn finish_presses() {
     let mut s = words();
     key(&mut s, KEY_ENTER);
     assert!(s.keys.armed && s.custody.backup_count == 24, "one press never loses the words");
+    /* A held Enter or a double click: the second press comes too soon. */
+    key(&mut s, KEY_ENTER);
+    assert!(s.keys.armed && s.custody.backup_count == 24, "an Enter too soon is not taken");
+    press(&mut s, Press::Footer(0));
+    assert!(s.keys.armed && s.custody.backup_count == 24, "a click too soon is not taken");
+    nonos_libc::pass_ms(PAUSE_MS);
     key(&mut s, KEY_ENTER);
     assert!(s.keys.backup_active && s.vault.unfinished && !s.acct.address_ready);
     assert!(s.failure.is_some() && s.custody.backup_count == 24);
     /* Never kept on the disk: the confirmation alone finishes it. */
     s.vault.saved = false;
     key(&mut s, KEY_ENTER);
+    nonos_libc::pass_ms(PAUSE_MS);
     press(&mut s, Press::Footer(0));
     assert!(!s.keys.backup_active && !s.vault.unfinished && s.acct.address_ready);
     assert_eq!((s.custody.backup_count, s.custody.backup_words[1]), (0, 0));
+    /* The frames drawn after this one read the clock as it was. */
+    nonos_libc::pass_ms(-2 * PAUSE_MS);
 }
