@@ -36,6 +36,7 @@ version = "0.1.0"
 dependencies = [
  "city_neon",
  "city_scene",
+ "city_sense",
  "nonos_app_skeleton",
  "nonos_city",
  "nonos_eventlog",
@@ -51,6 +52,13 @@ dependencies = [
  "nonos_city",
  "nonos_eventlog",
  "nonos_scene",
+]
+
+[[package]]
+name = "city_sense"
+version = "0.1.0"
+dependencies = [
+ "nonos_eventlog",
 ]
 
 [[package]]

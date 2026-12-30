@@ -23,6 +23,8 @@ city_scene = { path = "../city_scene" }
 nonos_scene = { path = "../nonos_scene" }
 city_neon = { path = "../city_neon" }
 nonos_eventlog = { path = "../nonos_eventlog" }
+# The City's eyes, driven for a simulated week by tests/frames/heap_week.rs.
+city_sense = { path = "../city_sense" }
 nonos_hash = { path = "../nonos_hash" }
 # The display of the capsule, mounted by tests/hud as capsule_city links it.
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }

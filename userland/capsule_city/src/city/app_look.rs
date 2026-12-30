@@ -44,6 +44,7 @@ impl CityApp {
     /// Writes `event` at log time `t` and folds it, naming a record the
     /// log refuses.
     pub(super) fn write(&mut self, t: u64, event: &Event) {
+        super::log_room::keep_room(&mut self.log);
         let r = self.log.append(t, event);
         if self.hud.faults.note(self.now, r, Fault::Write).is_some() {
             self.fold();
@@ -54,6 +55,7 @@ impl CityApp {
         // A record the log refuses ends this look and is named; the next
         // look tries again.
         let (t, now) = (self.log_time(), self.now);
+        super::log_room::keep_room(&mut self.log);
         let r = self.eyes.look(&mut self.log, t);
         if let Some(why) = self.hud.faults.note(now, r, Fault::Look).and_then(|f| f.why) {
             self.hud.faults.raise(now, Fault::Unread(why));

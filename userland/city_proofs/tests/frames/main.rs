@@ -24,6 +24,7 @@ mod city {
     pub mod deco;
     pub mod grade;
     pub mod heap_say;
+    pub mod log_room;
     pub mod looks;
     mod looks_neon;
 }
@@ -46,6 +47,7 @@ mod grade_same;
 mod heap_4k;
 mod heap_hour;
 mod heap_say;
+mod heap_week;
 mod in_sight;
 mod layer_part;
 mod lit_cache;
