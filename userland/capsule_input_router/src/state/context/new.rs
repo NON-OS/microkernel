@@ -53,6 +53,8 @@ impl Context {
             next_request_id: 1,
             delivered_count: 0,
             dropped_count: 0,
+            keys_given_up: 0,
+            keys_told: 0,
             cursor_x: 0,
             cursor_y: 0,
             cursor_dirty: false,

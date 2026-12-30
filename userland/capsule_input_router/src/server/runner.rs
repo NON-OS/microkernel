@@ -84,8 +84,8 @@ pub fn run() -> ! {
 const WM_WATCH_MS: u64 = 1_000;
 
 /// Keys held for the focus moved on (route/focus_hold.rs). The router sees
-/// every key and writes nothing out: how held keys ended is told by
-/// nothing but where they arrive.
+/// every key and writes nothing out: held keys it gives up are told to the
+/// shell as a count, which says it (route/notice.rs).
 fn hold_on(ctx: &mut Context) {
     let _ = crate::route::focus_hold::pump(ctx);
 }

@@ -18,11 +18,14 @@
 //! carry NOTICE_UNPROVEN and whose event is no event (NOTICE_KIND), so a
 //! receiver that reads only the event drops it as a kind it does not know.
 //! It goes to the shell alone, which believes the frames of only the router.
+//! The same envelope tells the shell of the auto-lock and of held keys the
+//! router gave up.
 
 use nonos_libc::{ipc_send_to_pid, InputEvent};
 
 use crate::protocol::{
-    encode_delivery, DELIVERY_LEN, NOTICE_IDLE_LOCK, NOTICE_KIND, NOTICE_UNPROVEN,
+    encode_delivery, DELIVERY_LEN, NOTICE_IDLE_LOCK, NOTICE_KEYS_GIVEN_UP, NOTICE_KIND,
+    NOTICE_UNPROVEN,
 };
 
 /// Whether the notice reached `shell`.
@@ -35,13 +38,27 @@ pub fn tell_idle_lock(shell: u32) -> bool {
     notice(shell, NOTICE_IDLE_LOCK)
 }
 
+/// Held keys given up (route/focus_hold.rs): `now` since the last notice,
+/// `total` in all. The router writes no log; the shell says it.
+pub fn tell_keys_given_up(shell: u32, now: u32, total: u32) -> bool {
+    let event = InputEvent { code: now, x: total as i32, ..notice_event() };
+    send(shell, NOTICE_KEYS_GIVEN_UP, &event)
+}
+
+fn notice_event() -> InputEvent {
+    InputEvent { kind: NOTICE_KIND, ..InputEvent::default() }
+}
+
 fn notice(shell: u32, code: u16) -> bool {
+    send(shell, code, &notice_event())
+}
+
+fn send(shell: u32, code: u16, event: &InputEvent) -> bool {
     if shell == 0 {
         return false;
     }
-    let event = InputEvent { kind: NOTICE_KIND, ..InputEvent::default() };
     let mut frame = [0u8; DELIVERY_LEN];
-    encode_delivery(&mut frame, &event, None);
+    encode_delivery(&mut frame, event, None);
     frame[6..8].copy_from_slice(&code.to_le_bytes());
     ipc_send_to_pid(shell, &frame) >= 0
 }

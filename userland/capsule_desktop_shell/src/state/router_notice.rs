@@ -32,3 +32,24 @@ pub const NOTICE_IDLE_LOCK: u16 = 2;
 pub fn is_idle_lock(frame: &[u8]) -> bool {
     frame.get(6..8).is_some_and(|f| u16::from_le_bytes([f[0], f[1]]) == NOTICE_IDLE_LOCK)
 }
+
+/// The router gave up held keys: the focus was not known within its hold.
+pub const NOTICE_KEYS_GIVEN_UP: u16 = 3;
+
+pub fn is_keys_given_up(frame: &[u8]) -> bool {
+    frame.get(6..8).is_some_and(|f| u16::from_le_bytes([f[0], f[1]]) == NOTICE_KEYS_GIVEN_UP)
+}
+
+/// How many keys the notice says were given up since the last, and in all.
+pub fn keys_given_up(frame: &[u8]) -> (u32, u32) {
+    let word = |at: usize| {
+        frame.get(at..at + 4).map_or(0, |w| u32::from_le_bytes([w[0], w[1], w[2], w[3]]))
+    };
+    (word(12), word(16))
+}
+
+/// Whether the `n`th such notice is said: the first, the eighth and the
+/// sixty-fourth, a few lines a boot at most.
+pub fn keys_said_at(n: u32) -> bool {
+    matches!(n, 1 | 8 | 64)
+}

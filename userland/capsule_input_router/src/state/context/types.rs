@@ -46,6 +46,10 @@ pub struct Context {
     pub next_request_id: u32,
     pub delivered_count: u64,
     pub dropped_count: u64,
+    /// Held keys given up, past the hold or its room (route/focus_hold.rs),
+    /// and how many of them the shell has been told of.
+    pub keys_given_up: u32,
+    pub keys_told: u32,
     pub cursor_x: u32,
     pub cursor_y: u32,
     pub cursor_dirty: bool,

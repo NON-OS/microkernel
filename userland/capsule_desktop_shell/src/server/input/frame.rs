@@ -36,6 +36,11 @@ pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
         crate::server::lock::lock_idle(ctx);
         return true;
     }
+    // Held keys the router gave up: said on the log, a count and no key.
+    if crate::state::router_notice::is_keys_given_up(buf) {
+        handlers::keys_given_up::say(buf);
+        return true;
+    }
     // The notice of the router is no event: said, and nothing routed.
     if crate::state::router_notice::is_notice(buf) {
         handlers::bond_notice::say(ctx);
