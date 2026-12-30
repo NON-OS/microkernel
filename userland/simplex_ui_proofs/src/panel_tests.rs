@@ -78,3 +78,22 @@ fn a_link_up_to_code_max_fits_a_qr_code_and_no_longer() {
     let over = format!("{at}x");
     assert!(nonos_qr::encode(over.as_bytes(), nonos_qr::Ecc::Low).is_none(), "one more does not");
 }
+
+/// A link asked for says, until it comes, what it waits on and what to do
+/// when nothing comes; the link itself then takes the header.
+#[test]
+fn a_link_asked_for_says_what_it_waits_on_until_it_comes() {
+    use crate::model::says::{INVITATION, MAKING_ADDRESS, MAKING_LINK};
+    let mut m = ready();
+    m.on_key(Key::Invite);
+    assert_eq!(m.notice, MAKING_LINK);
+    answer(&mut m, "/_connect 1");
+    assert_eq!(m.notice, INVITATION);
+    let mut m = ready();
+    m.on_key(Key::Address);
+    assert_eq!(m.notice, MAKING_ADDRESS);
+    for (words, key) in [(MAKING_LINK, "Ctrl+N"), (MAKING_ADDRESS, "Ctrl+D")] {
+        assert!(words.contains("relay") && words.contains("Settings"), "{words}");
+        assert!(words.ends_with(&format!("press {key} again")), "{words}");
+    }
+}

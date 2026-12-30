@@ -44,6 +44,7 @@ pub struct Panel {
 impl Model {
     /// Ctrl+N: a new one-time invitation, shown when the core makes it.
     pub fn invite(&mut self) {
+        self.notice = String::from(super::says::MAKING_LINK);
         self.outbox.push(Cmd::Invite);
     }
 
@@ -53,6 +54,7 @@ impl Model {
             Some(link) => self.panel = Some(Panel { kind: PanelKind::Address, link: link.clone() }),
             None => {
                 self.address_asked = true;
+                self.notice = String::from(super::says::MAKING_ADDRESS);
                 self.outbox.push(Cmd::MakeAddress);
             }
         }
