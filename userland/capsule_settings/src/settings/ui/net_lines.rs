@@ -102,7 +102,7 @@ pub fn spoken(state: &State, i: usize) -> String {
 /// Said of a network anyone can join, which nothing encrypts.
 pub const OPEN: &str = "Not protected: others nearby can see what you send";
 /// Said of a protected network not saved here.
-pub const NEEDS_PASSWORD: &str = "Needs a password";
+pub const NEEDS_PASSWORD: &str = "Needs a passphrase";
 pub const SAVED: &str = "Saved";
 
 /// Whether a password is needed, or that none protects it: "Saved" for one
@@ -118,7 +118,7 @@ pub fn guard(saved: bool, secured: bool) -> (Option<&'static str>, Option<&'stat
 }
 
 /// The signal in words, then whether a password is needed: "Strong
-/// signal. Needs a password", "Weak signal. Not protected: ...".
+/// signal. Needs a passphrase", "Weak signal. Not protected: ...".
 pub fn note(state: &State, i: usize, out: &mut ValBuf) {
     let net = state.wifi_networks[i];
     out.push_str(signal_words(net.signal));

@@ -31,7 +31,7 @@ pub const ANSWER_GRACE_MS: i64 = 5_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum JoinStep {
-    /// The driver has the join: associating and checking the password.
+    /// The driver has the join: associating and checking the passphrase.
     Connecting,
     /// The driver has said nothing past its own budget.
     NoAnswer,
@@ -92,7 +92,7 @@ pub fn stuck(step: JoinStep) -> bool {
 }
 
 pub const CONNECTING: &str = "Connecting";
-pub const CONNECTING_NOTE: &str = "Joining the network and checking the password";
+pub const CONNECTING_NOTE: &str = "Joining the network and checking the passphrase";
 pub const NO_ANSWER: &str = "No answer";
 pub const NO_ANSWER_NOTE: &str = "None in 30 seconds; turn Wi-Fi off and on, then retry";
 pub const ADDRESS: &str = "Getting an address";

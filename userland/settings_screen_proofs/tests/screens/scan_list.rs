@@ -71,10 +71,10 @@ fn said_in_words() {
     let mut s = scanned(1);
     let want = [
         "Home. Strong signal. Saved",
-        "Riverside Library Public Wi-Fi. Good signal. Needs a password",
-        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Good signal. Needs a password",
+        "Riverside Library Public Wi-Fi. Good signal. Needs a passphrase",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Good signal. Needs a passphrase",
         "Station Cafe. Weak signal. Not protected: others nearby can see what you send",
-        "Network with no name shown. Strong signal. Needs a password",
+        "Network with no name shown. Strong signal. Needs a passphrase",
     ];
     for (i, w) in want.iter().enumerate() {
         assert_eq!(s.wifi_cursor, i);

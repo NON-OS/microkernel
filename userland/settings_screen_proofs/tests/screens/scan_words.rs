@@ -87,9 +87,9 @@ fn each_note_in_words() {
     let want = [
         "Good signal. Saved",
         "Weak signal. Saved. Not protected: others nearby can see what you send",
-        "Strong signal. Needs a password",
-        "Strong signal. Needs a password",
-        "Good signal. Needs a password",
+        "Strong signal. Needs a passphrase",
+        "Strong signal. Needs a passphrase",
+        "Good signal. Needs a passphrase",
         "Good signal. Not protected: others nearby can see what you send",
     ];
     for (i, w) in want.iter().enumerate() {

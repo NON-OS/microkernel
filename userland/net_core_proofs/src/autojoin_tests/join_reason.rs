@@ -44,7 +44,7 @@ fn a_wrong_passphrase_says_to_check_it() {
         said(-6, false),
         "[NET-CORE] saved Wi-Fi network not joined: The handshake did not finish; check the passphrase\n"
     );
-    assert!(said(-10, false).ends_with("WPA3: the access point did not accept the password\n"));
+    assert!(said(-10, false).ends_with("WPA3: the access point did not accept the passphrase\n"));
 }
 
 #[test]

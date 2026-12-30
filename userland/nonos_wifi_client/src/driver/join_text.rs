@@ -30,7 +30,7 @@ pub fn join_text(code: i32) -> &'static str {
         -7 => "Saved as WPA3, but it now offers only WPA2; not joined",
         -8 => "Open, TKIP and Enterprise networks are refused",
         -9 => "A passphrase is 8 to 63 characters, or 64 hex digits",
-        -10 => "WPA3: the access point did not accept the password",
+        -10 => "WPA3: the access point did not accept the passphrase",
         -11 => "The network did not match what it announced; not joined",
         -12 => "No secure random numbers yet; wait, then join again",
         -13 => "Not joined again: the network was left from Settings",
