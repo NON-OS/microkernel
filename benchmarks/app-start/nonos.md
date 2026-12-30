@@ -13,9 +13,9 @@ Terminal console by the walk the rows of the test image share
 types the name the launcher lists each application under and presses
 Return; the figure runs from that Return to the first
 `[APP] <title>: first frame at` line the application says on the serial
-([`benchmarks/app-start/nonos.py:71`](nonos.py#L71 "first frame")). It
-then raises the Terminal, kills the application by its service name and
-waits for its `[WIN-CLOSE]` line, so the next open is a new process. An
+([`benchmarks/app-start/nonos.py:87`](nonos.py#L87 "first frame")). It
+then ends the application in Processes, found there by its service name,
+and waits for its `[WIN-CLOSE]` line, so the next open is a new process. An
 application that says no first frame in 60 s, or a window that does not
 close, stops the walk of that boot and is counted, never timed.
 

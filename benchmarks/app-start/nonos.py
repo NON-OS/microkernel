@@ -17,8 +17,8 @@
 At the Terminal console each app is opened by the name the launcher lists
 it under, timed from the Return that runs the name to the first
 `[APP] <title>: first frame at` line the app says on the serial; then it
-is killed by its service name and its window seen closed, so the next open
-is a new process. The serial carries no clock of its own, so the time is
+is ended in Processes by its service name and its window seen closed, so the
+next open is a new process: the Terminal ends only what it started. The serial carries no clock of its own, so the time is
 the host clock on each side of a read of the log, every POLL_S: a figure
 is good to POLL_S and the time QEMU takes to write the line.
 
@@ -48,6 +48,22 @@ APPS = (
 )
 
 
+PROCESSES = "process_manager"
+
+
+def find(service):
+    """The steps that bring `service` up in Processes. Processes itself is in
+    front once opened, and closes by Escape."""
+    if service == PROCESSES:
+        return ()
+    return ("key:ctrl+alt+esc", f"type:/app.{service}", "key:ret")
+
+
+def end(service):
+    """The step that ends what find() brought up: k, and k again to confirm."""
+    return "key:esc" if service == PROCESSES else "type:kk"
+
+
 def after(serial, text, since, t0, secs, clock=time.monotonic, sleep=time.sleep):
     """Seconds from `t0` to the read that first shows `text` past byte
     `since` of `serial()`, or None when `secs` from `t0` pass first."""
@@ -72,26 +88,31 @@ def walk(step, serial, apps=APPS, clock=time.monotonic, sleep=time.sleep):
         if took is None:
             return figures, label
         figures.append((label, took))
-        for s in ("wait:3", "key:ctrl+alt+t", "wait:6", f"type:kill {service}"):
+        for s in ("wait:3", *(s for a in find(service) for s in (a, "wait:6"))):
             step(s)
         since, t0 = len(serial()), clock()
-        step("key:ret")
+        step(end(service))
         if after(serial, f"[WIN-CLOSE] {shown} closed", since, t0, CLOSE_S, clock, sleep) is None:
             return figures, f"{label}, its close"
-        step("wait:3")
+        for s in ("wait:3", *(() if service == PROCESSES else ("key:esc", "wait:3")), "key:ctrl+alt+t", "wait:6"):
+            step(s)
     return figures, None
 
 
 def row_body(apps=APPS):
     """The steps of the app-open row of the test image (app-open.steps) after
-    its prelude: each app opened, its first frame awaited, and killed, the
+    its prelude: each app opened, its first frame awaited, and ended, the
     same steps as walk() takes, with the waits of the drive instead of a
     clock. Image Viewer is left out: it is opened with a file."""
     out = []
     for label, name, title, shown, service in apps:
         if service == "image_viewer":
             continue
-        out += [f"type:{name}", "key:ret", f"until:[APP] {title}: first frame at:{OPEN_S}",
-                "wait:3", "key:ctrl+alt+t", "then:[APP] Terminal: window raised:60",
-                f"type:kill {service}", "key:ret", f"until:[WIN-CLOSE] {shown} closed:{CLOSE_S}", "wait:3"]
+        out += [f"type:{name}", "key:ret", f"until:[APP] {title}: first frame at:{OPEN_S}", "wait:3"]
+        for s in find(service):
+            out += [s] + (["then:Processes: window open at:120", "wait:5"] if s.startswith("key:ctrl") else [])
+        out += [end(service), f"until:[WIN-CLOSE] {shown} closed:{CLOSE_S}"]
+        if service != PROCESSES:
+            out += ["key:esc", "then:[WIN-CLOSE] Processes closed:60"]
+        out += ["wait:3", "key:ctrl+alt+t", "then:[APP] Terminal: window raised:60"]
     return out
