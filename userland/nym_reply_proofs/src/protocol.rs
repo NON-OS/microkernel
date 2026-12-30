@@ -34,7 +34,8 @@ pub mod limits;
 mod ops;
 
 pub use errno::{
-    E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION, E_BUSY, E_GATEWAY_PROTO, E_NO_SESSION, E_OK, E_PERM,
+    E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION, E_BUSY, E_GATEWAY_PROTO, E_NO_SESSION, E_NO_TCP, E_OK,
+    E_PERM,
 };
 pub use header::MAGIC;
 pub use limits::{IPC_PAYLOAD_MAX, WIRE_PACKET_MAX};

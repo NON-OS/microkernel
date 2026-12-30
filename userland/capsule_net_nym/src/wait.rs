@@ -16,26 +16,26 @@
 
 //! Waiting for the transport net.nym sits on.
 
-use nonos_libc::ipc_recv;
+use nonos_libc::{ipc_recv_from, ipc_reply};
 
-use crate::setup;
+use crate::{early, setup};
 
 const OWN_INBOX: u64 = 0;
-const RETRY_BACKOFF_MS: u64 = 250;
 
 // The transport this capsule sits on is absent in every profile that does
-// not build it, so this wait has no bound. Retrying through `mk_yield` left
-// the capsule permanently runnable, which kept the scheduler off its halt
-// path and burned a whole core for the life of the boot. A timed receive
-// parks it off the run queue instead; no client can be served until setup
-// succeeds, so a request landing inside the window is no more lost than it
-// is today.
+// not build it, so this wait has no bound. A timed receive parks the
+// capsule off the run queue rather than a yield loop keeping a core busy,
+// and each request that lands meanwhile is answered (early.rs).
 pub fn wait_for_setup() {
-    let mut idle = [0u8; 1];
-    loop {
-        if setup::run().is_ok() {
-            return;
-        }
-        let _ = ipc_recv(OWN_INBOX, &mut idle[..], RETRY_BACKOFF_MS);
-    }
+    early::wait_with(
+        || setup::run().is_ok(),
+        |rx| {
+            let mut sender = 0u32;
+            let n = ipc_recv_from(OWN_INBOX, rx, early::RETRY_BACKOFF_MS, &mut sender, None);
+            (n, sender)
+        },
+        |sender, tx| {
+            let _ = ipc_reply(sender, tx);
+        },
+    );
 }
