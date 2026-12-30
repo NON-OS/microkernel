@@ -16,7 +16,7 @@
 
 //! Which port to ask next, and which are given up on for now.
 
-use super::ports::{Ports, Seen, TRIES};
+use super::ports::{given_up, Ports, Seen, TRIES};
 use crate::xhci::{Port, PORT_CLAIMED, PORT_FREE};
 
 impl Ports {
@@ -28,6 +28,7 @@ impl Ports {
         for p in listed.iter().filter(|p| p.owner != PORT_CLAIMED) {
             let (due, opens) = match (self.0[usize::from(p.id)], p.owner == PORT_FREE) {
                 (Seen::NotOurs, _) => (false, false),
+                (Seen::Later { tries, .. }, _) if given_up(tries) => (false, false),
                 (Seen::Later { tries, next, .. }, free) if tries >= TRIES => {
                     (free && next.expired(), false)
                 }

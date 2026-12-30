@@ -34,6 +34,18 @@ pub(super) const TRIES: u8 = 3;
 /// The first wait after them, doubled each time up to 80 seconds.
 const FIRST_MS: u64 = 5_000;
 const DOUBLINGS: u8 = 4;
+/// Failures in a row after which a device still on its port is given up
+/// for good, until it leaves the port: the quick tries, then a wait of each
+/// length, then the longest a few more times, some five minutes in all. A
+/// start that was slow is asked again, each time after a port reset (the
+/// address of a bind resets it); a device that never answers stops being
+/// reset every 80 seconds. Binds the host did not answer are not added here.
+pub(super) const MOST_TRIES: u8 = TRIES + DOUBLINGS + 3;
+
+/// Whether a port with `tries` failures in a row is given up for good.
+pub(super) const fn given_up(tries: u8) -> bool {
+    tries >= MOST_TRIES
+}
 /// The waits before each ask after a failure of the host's: at once, then
 /// 1, 2 and 4 s. Past them, a host that still does not answer counts as a
 /// failure of the device's.

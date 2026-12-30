@@ -9,7 +9,7 @@ use super::device::setup;
 use super::window::cost;
 use super::wire::{DATA_AT, HDR_LEN, MAGIC, OP_ADDRESS_DEVICE, OP_DISABLE_SLOT, OP_ENABLE_SLOT};
 use crate::clock::advance;
-use crate::protocol::{E_AGAIN, E_INVAL, E_IO, E_TIMEDOUT};
+use crate::protocol::{E_AGAIN, E_INVAL, E_IO, E_NODEV, E_TIMEDOUT};
 
 /// nonos_libc's call, as the driver makes it (the crate root names this
 /// crate nonos_libc for it).
@@ -66,6 +66,10 @@ fn asked(op: u16, body: &[u8]) -> (i32, Vec<u8>) {
         }
         (OP_ADDRESS_DEVICE, &[slot, port]) => {
             d.addressed.push(port);
+            if let Some((_, left @ 1..)) = d.no_address.iter_mut().find(|(p, _)| *p == port) {
+                *left -= u32::from(*left != u32::MAX);
+                return (E_NODEV, vec![]);
+            }
             (0, vec![slot, port, 0, 0, 0, 0, 0, 0])
         }
         (OP_DISABLE_SLOT, &[slot]) => {
