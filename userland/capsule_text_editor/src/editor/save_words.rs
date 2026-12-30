@@ -25,3 +25,14 @@ pub fn save_prompt(untitled: bool) -> &'static [u8] {
         b"save path, Enter to write, Esc cancels"
     }
 }
+
+/// The status line once a save has landed: on a start that keeps nothing,
+/// that the file lasts until power off; where keeping can be asked for, how
+/// to ask. A document with formatting is told the file holds its text alone.
+pub fn saved(formatting: bool, keeps: bool) -> &'static [u8] {
+    match (formatting, keeps) {
+        (true, _) => b"saved the text; formatting goes out with Export (.docx, .pdf, .md)",
+        (false, true) => b"saved; File, Save and Keep keeps it after power off",
+        (false, false) => b"saved until power off: this start keeps nothing",
+    }
+}

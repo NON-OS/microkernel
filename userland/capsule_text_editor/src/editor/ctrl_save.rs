@@ -59,10 +59,6 @@ pub(super) fn write_to(state: &mut State, path: &[u8]) -> bool {
     state.mark_saved();
     super::notify::notify_saved(state);
     // The file takes the text; the ribbon's formatting is not in it.
-    state.status = if state.has_formatting() {
-        b"saved the text; formatting goes out with Export (.docx, .pdf, .md)"
-    } else {
-        b"saved"
-    };
+    state.status = super::save_words::saved(state.has_formatting(), super::menubar::keeps());
     true
 }

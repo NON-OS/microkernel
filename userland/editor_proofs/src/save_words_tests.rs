@@ -25,3 +25,14 @@ fn a_first_save_says_what_to_type() {
     let again = core::str::from_utf8(save_prompt(false)).unwrap();
     assert!(!again.contains("such as"), "a named document has its path to change: {again}");
 }
+
+#[test]
+fn a_save_says_how_long_the_file_stays() {
+    use crate::save_words::saved;
+    let shut = core::str::from_utf8(saved(false, false)).unwrap();
+    assert!(shut.contains("until power off") && shut.contains("keeps nothing"), "{shut}");
+    let open = core::str::from_utf8(saved(false, true)).unwrap();
+    assert!(open.contains("Save and Keep"), "where keeping is open it says how: {open}");
+    let styled = core::str::from_utf8(saved(true, false)).unwrap();
+    assert!(styled.contains("Export"), "formatting is said first: {styled}");
+}
