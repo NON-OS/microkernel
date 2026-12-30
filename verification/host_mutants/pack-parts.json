@@ -48,10 +48,22 @@
     "test": ""
   },
   {
-    "name": "split-pieces-again",
+    "name": "split-image-piece-mixed",
     "file": "userland/nonos_linux_pack/src/split.rs",
-    "old": "    if sources.iter().any(|s| s.piece.is_some()) {\n        return Err(Refused::Build);\n    }\n",
+    "old": "        if s.piece.is_some() {\n            parts.push(alloc::vec![s]);\n            continue;\n        }\n",
     "new": "",
+    "crate": "userland/nonos_linux_pack",
+    "args": [
+      "--test",
+      "parts"
+    ],
+    "test": ""
+  },
+  {
+    "name": "split-pieced-one-pack",
+    "file": "userland/nonos_linux_pack/src/split.rs",
+    "old": "    if bound(total) <= MAX_PACK && !pieced {",
+    "new": "    if bound(total) <= MAX_PACK {",
     "crate": "userland/nonos_linux_pack",
     "args": [
       "--test",
