@@ -43,3 +43,10 @@ pub fn model_bytes(class: &Class) -> Result<u64, Refusal> {
     }
     Ok(sum * MIB)
 }
+
+/// The bytes of heap backed once the disk is read: the heap of the class
+/// whose models it carries, inside the one reserved, and none when it
+/// carries no class, as models then ride the tide and need no held room.
+pub fn to_back(carried: Option<u64>, reserved: u64) -> Option<u64> {
+    carried.map(|heap| heap.min(reserved))
+}
