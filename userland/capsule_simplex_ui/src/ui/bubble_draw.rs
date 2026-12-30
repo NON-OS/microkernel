@@ -20,7 +20,7 @@
 use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::{width, Bubble};
-use super::metrics::{Metrics, BODY_PX, LINE, PAD, RADIUS, SMALL_LINE, SMALL_PX};
+use super::metrics::{body_px, small_px, Metrics, LINE, PAD, RADIUS, SMALL_LINE};
 use super::theme::Colors;
 use crate::proto::picture::Picture;
 
@@ -46,7 +46,7 @@ pub fn draw(
     }
     let mut ty = y + pad;
     if !b.author.is_empty() {
-        fb.text_ttf((bx + pad) as i32, ty as i32 - 2, &b.author, c.accent_text, SMALL_PX);
+        fb.text_ttf((bx + pad) as i32, ty as i32 - 2, &b.author, c.accent_text, small_px());
         ty += m.px(SMALL_LINE);
     }
     if let (Some((pw, ph)), Some(Picture::Shown { w, h, rgba })) = (b.pic, pic) {
@@ -54,10 +54,10 @@ pub fn draw(
         ty += ph + pad;
     }
     for line in &b.lines {
-        fb.text_ttf((bx + pad) as i32, ty as i32, line, c.text, BODY_PX);
+        fb.text_ttf((bx + pad) as i32, ty as i32, line, c.text, body_px());
         ty += m.px(LINE);
     }
-    let meta_x = bx + b.w - pad - width(&b.meta, SMALL_PX);
+    let meta_x = bx + b.w - pad - width(&b.meta, small_px());
     let tone = if b.failed { c.fail } else { c.muted };
-    fb.text_ttf(meta_x as i32, ty as i32, &b.meta, tone, SMALL_PX);
+    fb.text_ttf(meta_x as i32, ty as i32, &b.meta, tone, small_px());
 }

@@ -25,7 +25,7 @@ use super::fit::{ellipsize, wrap};
 use super::hit::{
     compose_at, way_chip, way_room, ways_at, ways_card, ways_words, ways_words_at, WAYS_WORDS_H,
 };
-use super::metrics::{BODY_PX, GAP, HEADER_H, PAD, SMALL_LINE, SMALL_PX, TITLE_PX};
+use super::metrics::{body_px, small_px, title_px, GAP, HEADER_H, PAD, SMALL_LINE};
 use super::paint_field::{field, Field};
 use super::paint_header::header;
 use super::sheet::card;
@@ -62,12 +62,12 @@ fn items(fb: &mut PaintBuffer, v: &View, s: Span, top: u32, bottom: u32) {
     }
     let x = (s.x + m.px(PAD)) as i32;
     if let Some(edge) = edge(chat).filter(|_| reached_oldest && y >= top + line) {
-        fb.text_ttf(x, (y - line) as i32, edge, v.c.muted, SMALL_PX);
+        fb.text_ttf(x, (y - line) as i32, edge, v.c.muted, small_px());
     }
     if chat.below > 0 {
         let bar = bottom.saturating_sub(line + m.px(GAP) / 2);
         fb.fill_rect(s.x, bar, s.w, bottom - bar, v.c.pane);
-        fb.text_ttf(x, bottom.saturating_sub(line) as i32, NEWER_BELOW, v.c.muted, SMALL_PX);
+        fb.text_ttf(x, bottom.saturating_sub(line) as i32, NEWER_BELOW, v.c.muted, small_px());
     }
 }
 
@@ -89,7 +89,7 @@ fn ways(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     let (x, mut y) = ways_words_at(m, s.x, s.w, h, words.len());
     let rows = ways_at(m, s.x, s.w, h, words.len());
     for line in &words {
-        fb.text_ttf(x as i32, y as i32, line, c.text, TITLE_PX);
+        fb.text_ttf(x as i32, y as i32, line, c.text, title_px());
         y += m.px(WAYS_WORDS_H);
     }
     for (&(x, y, w, h), way) in rows.iter().zip(WAYS.iter()) {
@@ -107,24 +107,24 @@ fn ways(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
         let room = way_room(m, w, way.keys);
         // Two lines when one is too narrow, as at the largest text in half a
         // screen; the row is tall enough for both at every size.
-        let mut lines = wrap(way.says, BODY_PX, room);
+        let mut lines = wrap(way.says, body_px(), room);
         if lines.len() > 2 {
             let rest = lines[1..].join(" ");
             lines.truncate(1);
-            lines.push(ellipsize(&rest, BODY_PX, room));
+            lines.push(ellipsize(&rest, body_px(), room));
         }
         let line = m.px(SMALL_LINE) + m.px(4);
         let block = line * lines.len() as u32;
         let mut text_y = (y + h / 2).saturating_sub(block / 2) as i32;
         for says in &lines {
-            fb.text_ttf((x + 2 * m.px(PAD)) as i32, text_y, says, c.text, BODY_PX);
+            fb.text_ttf((x + 2 * m.px(PAD)) as i32, text_y, says, c.text, body_px());
             text_y += line as i32;
         }
         let chip_x = (x + w).saturating_sub(m.px(PAD) + chip_w);
         let chip_y = y + (h - chip_h.min(h)) / 2;
         fb.stroke_round(chip_x, chip_y, chip_w, chip_h, chip_h / 2, 1, c.rule);
         let keys_y = (chip_y + chip_h / 2).saturating_sub(m.px(8)) as i32;
-        fb.text_ttf((chip_x + m.px(8)) as i32, keys_y, way.keys, c.muted, SMALL_PX);
+        fb.text_ttf((chip_x + m.px(8)) as i32, keys_y, way.keys, c.muted, small_px());
     }
 }
 

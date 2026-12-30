@@ -21,17 +21,17 @@ use alloc::string::String;
 
 use nonos_app_skeleton::{measure_ttf, PaintBuffer};
 
-use super::metrics::{Metrics, SMALL_PX};
+use super::metrics::{small_px, Metrics};
 use super::theme::Colors;
 
 /// Draws the count `n` right aligned at `right`; its width.
 pub fn badge(fb: &mut PaintBuffer, right: u32, y: u32, n: u32, m: Metrics, c: &Colors) -> u32 {
     let text = if n > 99 { String::from("99+") } else { format!("{n}") };
     let h = m.px(20);
-    let w = (measure_ttf(&text, SMALL_PX).max(0) as u32 + m.px(12)).max(h);
+    let w = (measure_ttf(&text, small_px()).max(0) as u32 + m.px(12)).max(h);
     let x = right.saturating_sub(w);
     fb.fill_round(x, y, w, h, h / 2, c.accent);
-    let tx = x + (w - measure_ttf(&text, SMALL_PX).max(0) as u32) / 2;
-    fb.text_ttf(tx as i32, (y + m.px(3)) as i32, &text, c.on_accent, SMALL_PX);
+    let tx = x + (w - measure_ttf(&text, small_px()).max(0) as u32) / 2;
+    fb.text_ttf(tx as i32, (y + m.px(3)) as i32, &text, c.on_accent, small_px());
     w
 }

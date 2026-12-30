@@ -22,7 +22,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
 
 use super::fit::wrap;
-use super::metrics::{BODY_PX, COMPOSE_H, HEADLINE_LINE, HEADLINE_PX, LINE, SMALL_LINE, SMALL_PX};
+use super::metrics::{body_px, headline_px, small_px, COMPOSE_H, HEADLINE_LINE, LINE, SMALL_LINE};
 use super::paint_field::{field, Field};
 use super::sheet::{card, card_at, inside, CARD_PAD};
 use super::view::{Span, View};
@@ -34,8 +34,8 @@ const ABOUT: &str = "Your contacts see this name. Enter starts SimpleX with it."
 /// The lines of the card, wrapped to `w`: what it is for, the notice when
 /// there is one, and what a live session keeps.
 fn lines(notice: &str, w: u32) -> (Vec<String>, Vec<String>, Vec<String>) {
-    let notice = if notice.is_empty() { Vec::new() } else { wrap(notice, SMALL_PX, w) };
-    (wrap(ABOUT, BODY_PX, w), notice, wrap(HOME_LIVE, SMALL_PX, w))
+    let notice = if notice.is_empty() { Vec::new() } else { wrap(notice, small_px(), w) };
+    (wrap(ABOUT, body_px(), w), notice, wrap(HOME_LIVE, small_px(), w))
 }
 
 pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
@@ -53,10 +53,10 @@ pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     let at = card_at(m, s.x, s.w, h, inner);
     card(fb, m, c, at);
     let (x, mut y, w) = inside(m, at);
-    fb.text_ttf(x as i32, y as i32, "Your name in SimpleX", c.text, HEADLINE_PX);
+    fb.text_ttf(x as i32, y as i32, "Your name in SimpleX", c.text, headline_px());
     y += m.px(HEADLINE_LINE);
     for line in &about {
-        fb.text_ttf(x as i32, y as i32, line, c.muted, BODY_PX);
+        fb.text_ttf(x as i32, y as i32, line, c.muted, body_px());
         y += m.px(LINE);
     }
     y += gap;
@@ -66,7 +66,7 @@ pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     if !notice.is_empty() {
         y += m.px(10);
         for line in &notice {
-            fb.text_ttf(x as i32, y as i32, line, c.text, SMALL_PX);
+            fb.text_ttf(x as i32, y as i32, line, c.text, small_px());
             y += m.px(SMALL_LINE);
         }
     }
@@ -74,7 +74,7 @@ pub fn name(fb: &mut PaintBuffer, v: &View, s: Span, h: u32) {
     fb.fill_rect(x, y, w, 1, c.rule);
     y += gap;
     for line in &live {
-        fb.text_ttf(x as i32, y as i32, line, c.muted, SMALL_PX);
+        fb.text_ttf(x as i32, y as i32, line, c.muted, small_px());
         y += m.px(SMALL_LINE);
     }
 }

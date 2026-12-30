@@ -25,7 +25,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::fit::{ellipsize, wrap};
-use super::metrics::{Metrics, HEADER_H, PAD, SMALL_LINE, SMALL_PX, TITLE_PX};
+use super::metrics::{small_px, title_px, Metrics, HEADER_H, PAD, SMALL_LINE};
 use super::view::{Span, View};
 
 pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
@@ -35,18 +35,18 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     fb.fill_rect(s.x, 0, s.w, bottom, c.ground);
     fb.fill_rect(s.x, bottom - 1, s.w, 1, c.rule);
     let carrier = crate::model::says::link_words(model.conn);
-    let cw = width(carrier, SMALL_PX);
+    let cw = width(carrier, small_px());
     let mut right = (s.x + s.w).saturating_sub(pad + cw);
-    fb.text_ttf(right as i32, m.px(20) as i32, carrier, c.muted, SMALL_PX);
+    fb.text_ttf(right as i32, m.px(20) as i32, carrier, c.muted, small_px());
     if let Some(word) = crate::model::home::word(&model.home) {
-        let (ww, gap) = (width(word, SMALL_PX) + 2 * m.px(6), m.px(10));
+        let (ww, gap) = (width(word, small_px()) + 2 * m.px(6), m.px(10));
         right = right.saturating_sub(ww + gap);
         fb.fill_rect(right, m.px(16), ww, m.px(20), c.selected);
-        fb.text_ttf((right + m.px(6)) as i32, m.px(20) as i32, word, c.text, SMALL_PX);
+        fb.text_ttf((right + m.px(6)) as i32, m.px(20) as i32, word, c.text, small_px());
     }
     let name = model.current().map_or("SimpleX", |chat| chat.name.as_str());
-    let name = ellipsize(name, TITLE_PX, right.saturating_sub(s.x + 2 * pad));
-    fb.text_ttf((s.x + pad) as i32, m.px(15) as i32, &name, c.text, TITLE_PX);
+    let name = ellipsize(name, title_px(), right.saturating_sub(s.x + 2 * pad));
+    fb.text_ttf((s.x + pad) as i32, m.px(15) as i32, &name, c.text, title_px());
     let room = s.w.saturating_sub(2 * pad);
     let lines = notice_lines(&model.notice, room);
     let said = lines.iter().flat_map(|l| l.split_whitespace());
@@ -55,7 +55,7 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     let ink = if model.route_down { c.fail } else { c.muted };
     for (i, line) in lines.iter().enumerate() {
         let y = bottom + m.px(6) + i as u32 * m.px(SMALL_LINE);
-        fb.text_ttf((s.x + pad) as i32, y as i32, line, ink, SMALL_PX);
+        fb.text_ttf((s.x + pad) as i32, y as i32, line, ink, small_px());
     }
 }
 
@@ -68,10 +68,10 @@ pub fn notice_lines(notice: &str, w: u32) -> Vec<String> {
     if notice.is_empty() {
         return Vec::new();
     }
-    let mut lines = wrap(notice, SMALL_PX, w);
+    let mut lines = wrap(notice, small_px(), w);
     if lines.len() > NOTICE_LINES {
         let rest = lines.split_off(NOTICE_LINES - 1).join(" ");
-        lines.push(ellipsize(&rest, SMALL_PX, w));
+        lines.push(ellipsize(&rest, small_px(), w));
     }
     lines
 }

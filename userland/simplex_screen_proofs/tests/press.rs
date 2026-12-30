@@ -33,7 +33,7 @@ use simplex_screen_proofs::proto::envelope::incoming;
 use simplex_screen_proofs::ui::hit::{
     compose_at, foot, press, rows, ways_at, ways_words, Press, KEY_GAP,
 };
-use simplex_screen_proofs::ui::metrics::{Metrics, PAD, SMALL_PX};
+use simplex_screen_proofs::ui::metrics::{small_px, Metrics, PAD};
 
 /// The content area the window opens with on a 720p canvas.
 const SIZE: (u32, u32) = (958, 536);
@@ -63,7 +63,7 @@ fn keys() -> Vec<(String, u32, u32)> {
     let m = Metrics::now();
     let list_w = m.list_w(SIZE.0);
     let f = foot(m, list_w, SIZE.1);
-    let width = |s: &str| measure_ttf(s, SMALL_PX).max(0) as u32;
+    let width = |s: &str| measure_ttf(s, small_px()).max(0) as u32;
     let mut out = Vec::new();
     for (n, line) in f.lines.iter().enumerate() {
         let mut left = m.px(PAD);
@@ -154,7 +154,7 @@ fn each_key_under_the_list_does_what_it_says_when_pressed() {
         assert_eq!(at(&m, x, y), Some(Press::Key(key)), "{word}");
     }
     let (x, y) = key_at("Ctrl+N invite");
-    let gap = x + measure_ttf("Ctrl+N invite", SMALL_PX) as u32 / 2 + 3;
+    let gap = x + measure_ttf("Ctrl+N invite", small_px()) as u32 / 2 + 3;
     assert_eq!(at(&m, gap, y), None, "the gap between two keys is none of them");
 }
 

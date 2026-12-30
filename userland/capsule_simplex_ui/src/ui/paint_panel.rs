@@ -26,7 +26,7 @@ use nonos_qr::{encode, Ecc};
 
 use super::fit::wrap;
 use super::metrics::{
-    Metrics, BODY_PX, HEADER_H, HEADLINE_LINE, HEADLINE_PX, LINE, PAD, SMALL_LINE, SMALL_PX,
+    body_px, headline_px, small_px, Metrics, HEADER_H, HEADLINE_LINE, LINE, PAD, SMALL_LINE,
 };
 use super::sheet::{card, card_at, inside, CARD_PAD};
 use super::view::{Span, View};
@@ -77,8 +77,8 @@ pub struct Plan {
 /// lines that are left.
 pub fn plan(m: Metrics, p: &Panel, pane_w: u32, h: u32) -> Plan {
     let w = card_at(m, 0, pane_w, h, 0).2.saturating_sub(2 * m.px(CARD_PAD));
-    let notes = wrap(words(p.kind).1, BODY_PX, w);
-    let all = wrap(&p.link, SMALL_PX, w);
+    let notes = wrap(words(p.kind).1, body_px(), w);
+    let all = wrap(&p.link, small_px(), w);
     let line = m.px(SMALL_LINE);
     let fixed = m.px(HEADLINE_LINE) + notes.len() as u32 * m.px(LINE) + 3 * m.px(GAP) + line;
     let floor = m.px(HEADER_H) + 2 * m.px(PAD) + 2 * m.px(CARD_PAD);
@@ -131,10 +131,10 @@ pub fn panel(fb: &mut PaintBuffer, v: &View, p: &Panel, s: Span, h: u32) {
     let at = card_at(m, s.x, s.w, h, laid.tall);
     card(fb, m, c, at);
     let (x, mut y, w) = inside(m, at);
-    fb.text_ttf(x as i32, y as i32, words(p.kind).0, c.text, HEADLINE_PX);
+    fb.text_ttf(x as i32, y as i32, words(p.kind).0, c.text, headline_px());
     y += m.px(HEADLINE_LINE);
     for line in &laid.notes {
-        fb.text_ttf(x as i32, y as i32, line, c.muted, BODY_PX);
+        fb.text_ttf(x as i32, y as i32, line, c.muted, body_px());
         y += m.px(LINE);
     }
     y += m.px(GAP);
@@ -142,11 +142,11 @@ pub fn panel(fb: &mut PaintBuffer, v: &View, p: &Panel, s: Span, h: u32) {
         code(fb, &p.link, (x, y, w), laid.module);
     } else {
         let say = "This link is too long for a code: copy it and send it.";
-        fb.text_ttf(x as i32, y as i32, say, c.muted, BODY_PX);
+        fb.text_ttf(x as i32, y as i32, say, c.muted, body_px());
     }
     y += laid.side + m.px(GAP);
     for line in &laid.link {
-        fb.text_ttf(x as i32, y as i32, line, c.text, SMALL_PX);
+        fb.text_ttf(x as i32, y as i32, line, c.text, small_px());
         y += m.px(SMALL_LINE);
     }
     y += m.px(GAP);
@@ -154,5 +154,5 @@ pub fn panel(fb: &mut PaintBuffer, v: &View, p: &Panel, s: Span, h: u32) {
         true => "Ctrl+C copies the link   Esc closes",
         false => "Ctrl+C copies all of it   Esc closes",
     };
-    fb.text_ttf(x as i32, y as i32, keys, c.muted, SMALL_PX);
+    fb.text_ttf(x as i32, y as i32, keys, c.muted, small_px());
 }

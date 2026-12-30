@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::measure_ttf;
 
 use super::fit::{pack, wrap};
-use super::metrics::{Metrics, COMPOSE_H, HEADER_H, PAD, ROW_H, SMALL_LINE, SMALL_PX, TITLE_PX};
+use super::metrics::{small_px, title_px, Metrics, COMPOSE_H, HEADER_H, PAD, ROW_H, SMALL_LINE};
 use super::sheet::{card_at, inside as card_inside};
 use crate::model::begin::WAYS;
 use crate::model::focus::{Focus, Key};
@@ -45,7 +45,7 @@ pub struct Foot {
 }
 
 pub fn foot(m: Metrics, w: u32, h: u32) -> Foot {
-    let lines = pack(&KEYS, KEY_GAP, SMALL_PX, w.saturating_sub(2 * m.px(PAD)));
+    let lines = pack(&KEYS, KEY_GAP, small_px(), w.saturating_sub(2 * m.px(PAD)));
     let line_h = m.px(SMALL_LINE);
     let below = (lines.len() as u32).saturating_sub(1) * line_h;
     let y = h.saturating_sub(m.px(PAD) + m.px(14) + below);
@@ -107,7 +107,7 @@ pub const WAYS_WORDS_GAP: u32 = 16;
 /// `w` wide: every line is drawn, so the card makes room for each.
 pub fn ways_words(m: Metrics, w: u32, words: &str) -> Vec<String> {
     let (_, _, inner) = card_inside(m, card_at(m, 0, w, 0, 0));
-    wrap(words, TITLE_PX, inner.min(m.px(WAY_MAX_W)))
+    wrap(words, title_px(), inner.min(m.px(WAY_MAX_W)))
 }
 
 /// The card the ways to begin stand on, in a right pane from `x`, `w` wide
@@ -136,7 +136,7 @@ pub fn ways_at(m: Metrics, x: u32, w: u32, h: u32, lines: usize) -> [(u32, u32, 
 
 /// The key chip of a way to begin: its width for `keys`, and its height.
 pub fn way_chip(m: Metrics, keys: &str) -> (u32, u32) {
-    let keys_w = measure_ttf(keys, SMALL_PX).max(0) as u32;
+    let keys_w = measure_ttf(keys, small_px()).max(0) as u32;
     (keys_w + 2 * m.px(8), m.px(SMALL_LINE) + m.px(8))
 }
 
@@ -164,7 +164,7 @@ fn inside(x: u32, y: u32, (rx, ry, rw, rh): (u32, u32, u32, u32)) -> bool {
 /// The key under the list at `x`, `y`, if any.
 fn key_at(m: Metrics, f: &Foot, x: u32, y: u32) -> Option<Key> {
     let line = f.lines.get((y.checked_sub(f.y)? / f.line_h.max(1)) as usize)?;
-    let width = |s: &str| measure_ttf(s, SMALL_PX).max(0) as u32;
+    let width = |s: &str| measure_ttf(s, small_px()).max(0) as u32;
     let mut left = m.px(PAD);
     for word in line.split(KEY_GAP) {
         let right = left + width(word);

@@ -19,7 +19,7 @@
 use nonos_app_skeleton::measure_ttf;
 use simplex_screen_proofs::model::says::KEYS;
 use simplex_screen_proofs::ui::fit::{ellipsize, pack, wrap};
-use simplex_screen_proofs::ui::metrics::{LIST_W, PAD, SMALL_PX};
+use simplex_screen_proofs::ui::metrics::{small_px, LIST_W, PAD};
 
 #[test]
 fn a_line_too_wide_is_cut_or_wrapped_within_its_width() {
@@ -34,11 +34,11 @@ fn a_line_too_wide_is_cut_or_wrapped_within_its_width() {
 #[test]
 fn the_keys_at_the_foot_of_the_list_are_whole_on_every_width() {
     for max in (60..=LIST_W * 2).step_by(7) {
-        let lines = pack(&KEYS, "  ", SMALL_PX, max);
+        let lines = pack(&KEYS, "  ", small_px(), max);
         for line in &lines {
-            assert!(measure_ttf(line, SMALL_PX).max(0) as u32 <= max, "{max}: {line}");
+            assert!(measure_ttf(line, small_px()).max(0) as u32 <= max, "{max}: {line}");
         }
-        let fit = |k: &&str| measure_ttf(k, SMALL_PX).max(0) as u32 <= max;
+        let fit = |k: &&str| measure_ttf(k, small_px()).max(0) as u32 <= max;
         if KEYS.iter().all(fit) {
             assert_eq!(
                 lines.join("  "),
@@ -47,7 +47,7 @@ fn the_keys_at_the_foot_of_the_list_are_whole_on_every_width() {
             );
         }
     }
-    let at_list = pack(&KEYS, "  ", SMALL_PX, LIST_W - 2 * PAD);
+    let at_list = pack(&KEYS, "  ", small_px(), LIST_W - 2 * PAD);
     assert!(at_list.len() > 1 && at_list.iter().all(|l| !l.contains("...")), "{at_list:?}");
 }
 
@@ -70,7 +70,7 @@ fn the_notice_is_wrapped_whole_on_a_half_width_window() {
     assert_eq!(lines.len(), NOTICE_LINES);
     assert!(lines[NOTICE_LINES - 1].ends_with("..."), "{lines:?}");
     for line in &lines {
-        assert!(measure_ttf(line, SMALL_PX).max(0) as u32 <= pane, "{line}");
+        assert!(measure_ttf(line, small_px()).max(0) as u32 <= pane, "{line}");
     }
     assert!(notice_lines("", pane).is_empty(), "no notice takes no line");
 }

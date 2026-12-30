@@ -20,7 +20,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use super::bubble::width;
 use super::hit::{foot, rows};
-use super::metrics::{HEADER_H, PAD, ROW_H, SMALL_PX, TITLE_PX};
+use super::metrics::{small_px, title_px, HEADER_H, PAD, ROW_H};
 use super::paint_field::{field, Field};
 use super::paint_row::{row, Row};
 use super::view::View;
@@ -36,9 +36,9 @@ fn header(fb: &mut PaintBuffer, v: &View, w: u32) {
         field(fb, &f, &model.search, "search chats", m, c);
         return;
     }
-    fb.text_ttf(pad as i32, m.px(15) as i32, "Chats", c.text, TITLE_PX);
-    let hint_x = w.saturating_sub(pad + width(SEARCH_HINT, SMALL_PX));
-    fb.text_ttf(hint_x as i32, m.px(20) as i32, SEARCH_HINT, c.muted, SMALL_PX);
+    fb.text_ttf(pad as i32, m.px(15) as i32, "Chats", c.text, title_px());
+    let hint_x = w.saturating_sub(pad + width(SEARCH_HINT, small_px()));
+    fb.text_ttf(hint_x as i32, m.px(20) as i32, SEARCH_HINT, c.muted, small_px());
 }
 
 pub fn list(fb: &mut PaintBuffer, v: &View, w: u32, h: u32) {
@@ -56,10 +56,10 @@ pub fn list(fb: &mut PaintBuffer, v: &View, w: u32, h: u32) {
     fb.fill_rect(0, f.band, w, h - f.band, c.pane);
     for (n, line) in f.lines.iter().enumerate() {
         let y = f.y + n as u32 * f.line_h;
-        fb.text_ttf(m.px(PAD) as i32, y as i32, line, c.muted, SMALL_PX);
+        fb.text_ttf(m.px(PAD) as i32, y as i32, line, c.muted, small_px());
     }
     if model.visible().is_empty() {
         let says = if model.chats.is_empty() { "no chats yet" } else { "no chat matches" };
-        fb.text_ttf(m.px(PAD) as i32, (top + m.px(PAD)) as i32, says, c.muted, SMALL_PX + 1.0);
+        fb.text_ttf(m.px(PAD) as i32, (top + m.px(PAD)) as i32, says, c.muted, small_px() + 1.0);
     }
 }
