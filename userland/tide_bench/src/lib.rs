@@ -68,6 +68,7 @@ mod workload;
 static ALLOC: kept::Kept = kept::Kept::new();
 
 pub use blocks::blocks;
+pub use kept_alloc::refusing;
 pub use class::{best, class_named, table};
 pub use header::header;
 pub use keeping::Keeping;

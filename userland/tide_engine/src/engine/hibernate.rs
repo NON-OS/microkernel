@@ -41,7 +41,8 @@ impl Engine {
             return Ok(());
         }
         let slot = self.sessions[at].slot;
-        vault.put(id, &self.kvs[slot].image()).map_err(|_| errno::EIO)?;
+        let image = self.kvs[slot].image().ok_or(errno::ENOMEM)?;
+        vault.put(id, &image).map_err(|_| errno::EIO)?;
         self.kvs[slot] = KvCache::new(self.kvs[slot].format, self.cfg.n_layer);
         if let Some((cfg, kvs)) = &mut self.draft {
             kvs[slot] = KvCache::f16(cfg);

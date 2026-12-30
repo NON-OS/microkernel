@@ -44,7 +44,7 @@ fn keys_wider_than_values() {
                 c.write(layer, pos, k, v);
             }
         }
-        let woken = KvCache::from_image(&c.image(), None).unwrap();
+        let woken = KvCache::from_image(&c.image().unwrap(), None).unwrap();
         assert_eq!(woken.format, f);
         // Each head reads back exactly what its format makes of the row.
         let coded = |f: KvFormat, x: &[f32], first: usize, n: usize| {
