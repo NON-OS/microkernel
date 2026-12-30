@@ -19,7 +19,7 @@
 //! interrupts came on again, at most sixteen times a boot, and only by a
 //! development kernel.
 
-use super::rule::{late_ms, line, HELD_OFF_MS, LINES_MAX, LINE_MAX};
+use super::rule::{held_off, late_ms, line, HELD_OFF_MS, LINES_MAX, LINE_MAX};
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../");
 const MS: u64 = 1_000_000;
@@ -37,6 +37,16 @@ fn a_firing_is_late_only_past_the_bound() {
     assert_eq!(late_ms(armed + 2_400 * MS + 7, armed), Some(2_400), "whole milliseconds");
     assert_eq!(late_ms(armed - MS, armed), None, "early");
     assert_eq!(late_ms(u64::MAX - 1, u64::MAX), None, "a timer armed for no time");
+}
+
+/// Interrupts were open for a firing taken in user mode and for one that
+/// ended the idle halt: neither says they were held off.
+#[test]
+fn only_a_firing_into_running_kernel_code_says_interrupts_were_held_off() {
+    assert!(held_off(false, false));
+    assert!(!held_off(true, false));
+    assert!(!held_off(false, true));
+    assert!(!held_off(true, true));
 }
 
 #[test]
@@ -72,7 +82,9 @@ fn only_a_development_kernel_looks_and_before_the_timer_is_armed_again() {
     let fire = text.find("timer::on_timer_fire();").unwrap();
     assert!(look < fire, "read before the firing arms the timer again");
     let held = src("src/interrupts/timer/held_off.rs");
-    assert!(held.contains("    if from_user {\n        return;\n    }"));
+    assert!(held.contains(
+        "    if !held_off(from_user, crate::process::accounting::is_idle()) {\n        return;\n    }"
+    ));
     assert!(held.contains("if SAID.fetch_add(1, Ordering::Relaxed) >= LINES_MAX {"));
     assert!(held.contains("try_write_line(&out[..n])"));
     assert_eq!(LINES_MAX, 16);

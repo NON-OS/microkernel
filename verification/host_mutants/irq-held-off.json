@@ -34,9 +34,20 @@
  },
  {
   "name": "held-off-user-said",
-  "file": "src/interrupts/timer/held_off.rs",
-  "old": "    if from_user {\n        return;\n    }",
-  "new": "    let _ = from_user;",
+  "file": "src/interrupts/timer/held_off_rule.rs",
+  "old": "    !from_user && !halted",
+  "new": "    !halted",
+  "crate": "userland/kernel_proofs",
+  "args": [
+   "--lib"
+  ],
+  "test": "irq_held_off"
+ },
+ {
+  "name": "held-off-idle-said",
+  "file": "src/interrupts/timer/held_off_rule.rs",
+  "old": "    !from_user && !halted",
+  "new": "    !from_user",
   "crate": "userland/kernel_proofs",
   "args": [
    "--lib"
