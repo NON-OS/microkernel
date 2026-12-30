@@ -70,6 +70,18 @@ pub enum Variant {
     TokenAfterCheck,
 }
 
+/// What a sender does once its message is in.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
+pub enum Sender {
+    /// `try_enqueue_strict`, which wakes the owner after the enqueue
+    /// (nonos_inbox/enqueue.rs), as every send path now does.
+    Wakes,
+    /// An enqueue and nothing after: what init did with the focus frame of a
+    /// new window instance (instance_spawn/boot_frame.rs) before the enqueue
+    /// woke the owner itself.
+    EnqueuesOnly,
+}
+
 /// Where the receiver is in one pass of the `recv_from_inbox` loop.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 enum Pc {
@@ -110,6 +122,7 @@ struct World {
     pc: Pc,
     passes: u8,
     senders: [Sp; 2],
+    kinds: [Sender; 2],
 }
 
 /// The most loop passes the search lets the receiver make. Each refused
@@ -120,9 +133,14 @@ const MAX_PASSES: u8 = 4;
 
 impl World {
     fn new(senders: usize) -> Self {
+        Self::with(&[Sender::Wakes; 2][..senders.min(2)])
+    }
+
+    fn with(kinds: &[Sender]) -> Self {
         let mut s = [Sp::Finished; 2];
-        for slot in s.iter_mut().take(senders) {
-            *slot = Sp::Enqueue;
+        let mut k = [Sender::Wakes; 2];
+        for (i, &kind) in kinds.iter().take(2).enumerate() {
+            (s[i], k[i]) = (Sp::Enqueue, kind);
         }
         World {
             generation: 0,
@@ -132,6 +150,7 @@ impl World {
             pc: Pc::ReadToken,
             passes: 0,
             senders: s,
+            kinds: k,
         }
     }
 
@@ -199,7 +218,10 @@ impl World {
         self.senders[i] = match self.senders[i] {
             Sp::Enqueue => {
                 self.queued += 1;
-                Sp::Bump
+                match self.kinds[i] {
+                    Sender::Wakes => Sp::Bump,
+                    Sender::EnqueuesOnly => Sp::Finished,
+                }
             }
             Sp::Bump => {
                 self.generation += 1;
@@ -236,6 +258,12 @@ impl World {
 pub fn find_stranding(v: Variant, senders: usize) -> Option<Vec<u8>> {
     let mut trace = Vec::new();
     search(&World::new(senders), v, &mut trace)
+}
+
+/// `find_stranding` with senders of these kinds, two at most.
+pub fn find_stranding_by(v: Variant, kinds: &[Sender]) -> Option<Vec<u8>> {
+    let mut trace = Vec::new();
+    search(&World::with(kinds), v, &mut trace)
 }
 
 fn search(w: &World, v: Variant, trace: &mut Vec<u8>) -> Option<Vec<u8>> {

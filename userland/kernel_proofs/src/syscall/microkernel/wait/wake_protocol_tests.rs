@@ -58,3 +58,29 @@ fn the_pass_bound_never_cuts_a_schedule_short() {
     assert!(max_passes(Variant::Kernel, 1) <= 1);
     assert!(max_passes(Variant::Kernel, 2) <= 2);
 }
+
+/// A sender that only enqueues strands a receiver that went to sleep first:
+/// the focus frame init gave a new window instance before the enqueue woke
+/// the owner. A receiver asleep on its first receive when the frame landed
+/// never woke, and the window never came.
+#[test]
+fn a_sender_that_only_enqueues_strands_a_receiver_asleep_before_it() {
+    use super::wake_protocol::{find_stranding_by, Sender};
+    let trace = find_stranding_by(Variant::Kernel, &[Sender::EnqueuesOnly]).expect("stranded");
+    let asleep_first = trace.iter().position(|&a| a == 1).expect("the sender ran");
+    assert!(asleep_first >= 3, "the receiver looked and slept before the enqueue: {trace:?}");
+    assert_eq!(
+        find_stranding_by(Variant::Kernel, &[Sender::EnqueuesOnly, Sender::Wakes]),
+        None,
+        "a later sender that wakes saves it, as on a machine where one came"
+    );
+}
+
+/// Every enqueue now wakes the owner, so no receive sleeps on mail, with
+/// one sender or two.
+#[test]
+fn when_every_enqueue_wakes_no_receiver_is_stranded() {
+    use super::wake_protocol::{find_stranding_by, Sender};
+    assert_eq!(find_stranding_by(Variant::Kernel, &[Sender::Wakes]), None);
+    assert_eq!(find_stranding_by(Variant::Kernel, &[Sender::Wakes, Sender::Wakes]), None);
+}

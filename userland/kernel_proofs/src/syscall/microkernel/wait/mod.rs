@@ -21,6 +21,13 @@
 mod rule;
 
 #[cfg(test)]
+#[path = "../../../../../../src/ipc/nonos_inbox/enqueue_wake.rs"]
+mod enqueue_wake;
+
+#[cfg(test)]
+mod enqueue_wake_tests;
+
+#[cfg(test)]
 mod tests;
 
 #[cfg(any(test, kani))]
