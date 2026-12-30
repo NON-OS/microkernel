@@ -93,7 +93,12 @@ def problem(step):
     if kind == "hold":
         keys, _, ms = arg.rpartition(":")
         return None if KEY.match(keys) and ms.isdigit() else "not KEYS:MS"
-    if kind == "type":
+    if kind == "reply":
+        texts, _, words = arg.rpartition(":")
+        if not texts or not all(texts.split("|")) or not words:
+            return "not QUESTION|END:WORDS"
+        arg = words
+    if kind in ("type", "reply"):
         try:
             for ch in arg:
                 keys_for(ch)
