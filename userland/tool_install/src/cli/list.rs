@@ -25,7 +25,7 @@ pub fn run() -> i32 {
     let found = survey();
     let disks = &found.disks;
     if found.raid_hides_disks() {
-        println!("Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then boot this stick again");
+        println!("Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then start from this stick again");
     }
     if disks.is_empty() {
         println!("no block driver is serving a disk on this boot");
