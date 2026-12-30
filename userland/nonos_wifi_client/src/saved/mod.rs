@@ -21,6 +21,7 @@ mod list_put;
 mod pass;
 mod pin;
 mod store;
+mod wait;
 mod write;
 
 pub use closed::{SavedFlags, SAVED_UNREADABLE};
@@ -29,4 +30,5 @@ pub use error::SavedError;
 pub use keep::{forget, pin_wpa3, saved_flags};
 pub use list::{SavedList, PASS_MAX, SLOTS};
 pub use store::{load, remember, remember_with};
+pub use wait::bound_store_calls;
 pub use write::{forget_all, keeps_state, sealing_ready};

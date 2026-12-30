@@ -5361,6 +5361,16 @@ else
     fail_with "a capsule's code names a service its CAPSULE_IPC_PEERS does not cover"
 fi
 
+# A High-band capsule that names a Normal-band service holds a row of
+# nonos-ci/ipc_bands.toml: each of its waits bounded, or none at all, and
+# nothing that verifies, hashes, decodes or proves runs High (ipc_bands).
+if bands_out="$(python3 -m unittest -q nonos-ci/test_ipc_bands.py 2>&1 && python3 nonos-ci/ipc_bands.py 2>&1)"; then
+    note ok "every High capsule's call to a Normal one is bounded or never waits (ipc_bands)"
+else
+    printf '%s\n' "${bands_out}" >&2
+    fail_with "a High capsule names a Normal one with no row, or a bound of ipc_bands.toml is gone"
+fi
+
 # Every crate with a Kani harness runs in verify.yml, or is excluded with the
 # finding that holds it out (NKA-2026-035).
 if kani_out="$(python3 nonos-ci/kani_matrix_check.py 2>&1)"; then

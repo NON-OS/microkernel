@@ -37,6 +37,7 @@ mod sent;
 mod server;
 mod setup;
 mod state;
+mod store_wait;
 mod udp_ports;
 mod watch;
 
@@ -55,5 +56,6 @@ pub unsafe extern "C" fn _start() -> ! {
     // re-evaluation. Registering first keeps net_core reachable while it waits, so
     // a client can see it is up but unbound instead of finding no service at all.
     register::all();
+    nonos_wifi_client::bound_store_calls(store_wait::STORE_WAIT_MS);
     server::run();
 }
