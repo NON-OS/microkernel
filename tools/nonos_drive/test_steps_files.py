@@ -109,6 +109,10 @@ def problem(step):
     if kind == "logged":
         text, _, secs = arg.rpartition(":")
         return None if arg and (not SECS.match(secs) or text) else "nothing to look for"
+    if kind == "place":
+        text, _, where = arg.rpartition(":")
+        ok = not arg or text and re.fullmatch(r"-?\d+,-?\d+", where)
+        return None if sep and ok else "not TEXT:X,Y"
     if kind in MOUSE:
         return None if arg in ("", "right") else "not a mouse button"
     if kind in PLAIN:
@@ -254,7 +258,8 @@ class StepsFiles(unittest.TestCase):
     def test_a_step_out_of_shape_is_caught(self):
         for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "then:", "click:middle", "type:\x01",
                     "rounds:SUMMARY:0:wait:1", "rounds::3:wait:1", "rounds:SUMMARY:3:",
-                    "rounds:SUMMARY:3:wait:1;jump:1", "rounds:S:3:rounds:S:3:wait:1", "desktop:soon", "logged:"):
+                    "rounds:SUMMARY:3:wait:1;jump:1", "rounds:S:3:rounds:S:3:wait:1", "desktop:soon", "logged:",
+                    "place:474,204", "place:[WIN-OPEN] x:474", "place"):
             self.assertIsNotNone(problem(bad), bad)
 
 

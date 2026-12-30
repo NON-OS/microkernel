@@ -194,6 +194,12 @@ def check_step(s):
         ints(where, (2, 4), kind)
         if ms and not (kind == "glide" and ms.isdigit()):
             raise RowsError(f"{kind}: {ms!r} after the point is not milliseconds of a glide")
+    elif kind == "place":
+        if arg:
+            text, _, where = arg.rpartition(":")
+            if not text:
+                raise RowsError(f"place: {arg!r} is not TEXT:X,Y")
+            ints(where, (2,), kind)
     elif kind in ("click", "press", "release"):
         if arg not in ("", "left", "right", "middle"):
             raise RowsError(f"{kind}: {arg!r} is not left, right or middle")
@@ -231,7 +237,7 @@ def check_step(s):
         pass
     else:
         raise RowsError(f"{s!r}: no step of kind {kind!r}")
-    if kind not in ("click", "press", "release", "regs", "say") and not colon:
+    if kind not in ("click", "press", "release", "regs", "say", "place") and not colon:
         raise RowsError(f"{kind}: needs a ':' and what follows it")
 
 
