@@ -95,6 +95,7 @@ pub(super) fn build_pcb(
         cwd: spin::Mutex::new(String::from("/")),
         set_child_tid: AtomicU64::new(0),
         tls_base: AtomicU64::new(0),
+        mapped: crate::process::core::pcb_mapped::Mapped::new(),
         label: spin::Mutex::new(crate::process::core::ThreadLabel::EMPTY),
         stack_base: AtomicU64::new(0),
         clone_flags: AtomicU64::new(0),

@@ -85,6 +85,11 @@ impl ProcessTable {
     pub fn each(&self, mut f: impl FnMut(&ProcessControlBlock)) {
         self.inner.read().iter().for_each(|p| f(p));
     }
+    /// `each` for a caller that must not wait: false, and nothing visited,
+    /// while the table is being written.
+    pub fn try_each(&self, mut f: impl FnMut(&ProcessControlBlock)) -> bool {
+        self.inner.try_read().map(|t| t.iter().for_each(|p| f(p))).is_some()
+    }
     /// `each` on the way to power-off: false, and nothing visited, when a CPU
     /// still running keeps the table.
     pub(crate) fn each_to_stop(&self, mut f: impl FnMut(&ProcessControlBlock)) -> bool {

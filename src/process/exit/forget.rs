@@ -39,6 +39,6 @@ pub(super) fn forget(pid: Pid) {
     // of a thread killed while it read the hashes of a bundle.
     crate::fs::toolchains::forget_reader(pid);
     crate::fs::toolchains::forget_claims(pid);
-    // Its place in the mmap accounting, with the unmaps no line said.
+    // The unmaps of its mmap count that no line said.
     crate::syscall::microkernel::memory::forget_unmaps(pid);
 }

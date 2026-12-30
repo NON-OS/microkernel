@@ -33,6 +33,7 @@ pub(crate) mod installing;
 mod local_build;
 pub mod pcb;
 pub mod pcb_hold;
+pub mod pcb_mapped;
 mod pcb_memory_share;
 mod pcb_ops;
 mod pcb_read;

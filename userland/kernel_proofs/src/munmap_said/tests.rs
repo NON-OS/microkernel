@@ -21,3 +21,43 @@ fn the_end_line_counts_every_unmap_no_line_said() {
     }
     assert_eq!(unsaid(u32::MAX), u32::MAX - 8);
 }
+
+const RECORD: &str =
+    include_str!("../../../../src/syscall/microkernel/memory/accounting/record_munmap.rs");
+
+/// Every program keeps its own count on its block, however many run: a
+/// desktop boot runs more than a table of 64 places held, and each program
+/// past it had every unmap said, a line each, a million in one share.
+#[test]
+fn each_of_many_programs_says_only_its_first_unmaps() {
+    let programs: Vec<super::pcb_mapped::Mapped> = (0..200).map(|_| Default::default()).collect();
+    for p in &programs {
+        p.mapped(300 * 4096);
+    }
+    let mut lines = 0;
+    for _ in 0..300 {
+        for p in &programs {
+            let (_, before) = p.unmapped(4096);
+            lines += usize::from(said(before));
+        }
+    }
+    assert_eq!(lines, 200 * 8);
+    for p in &programs {
+        assert_eq!(unsaid(p.take_unmaps()), 300 - 8);
+        assert_eq!(p.take_unmaps(), 0, "counted from zero again");
+    }
+    assert!(RECORD.contains("pcb.mapped.unmapped(size)"));
+    assert!(!RECORD.contains("OWNERS"), "no table of places to run out of");
+}
+
+#[test]
+fn the_bytes_of_a_program_go_up_and_down_with_its_mappings() {
+    let p = super::pcb_mapped::Mapped::new();
+    assert_eq!(p.mapped(8192), 8192);
+    assert_eq!(p.unmapped(4096), (4096, 0));
+    assert_eq!(p.unmapped(8192), (0, 1), "never below zero");
+    assert_eq!(p.mapped(4096), 4096);
+    assert_eq!(p.bytes(), 4096);
+    p.take_unmaps();
+    assert_eq!(p.bytes(), 0, "and its bytes with its count");
+}

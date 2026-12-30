@@ -20,13 +20,21 @@
 
 use core::sync::atomic::Ordering;
 
-use super::state::{EVENTS, EVENT_CAP, EVENT_CURSOR, OWNERS, SYSTEM_BYTES};
+use super::state::{EVENTS, EVENT_CAP, EVENT_CURSOR, SYSTEM_BYTES};
 
 pub fn dump_mmap_accounting() {
     crate::sys::serial::println(b"[OOM] mmap owners");
-    for owner in OWNERS.lock().iter().copied().filter(|o| o.pid != 0 && o.bytes != 0) {
-        let mut l = crate::sys::serial::Line::new();
-        l.str(b"[OOM] mmap pid=").hex(owner.pid as u64).str(b" bytes=").hex(owner.bytes).end();
+    // Off the heap, and never waiting: the heap may have run out while the
+    // process table was being written.
+    let read = crate::process::core::PROCESS_TABLE.try_each(|pcb| {
+        let bytes = pcb.mapped.bytes();
+        if bytes != 0 {
+            let mut l = crate::sys::serial::Line::new();
+            l.str(b"[OOM] mmap pid=").hex(pcb.pid as u64).str(b" bytes=").hex(bytes).end();
+        }
+    });
+    if !read {
+        crate::sys::serial::println(b"[OOM] mmap owners: the process table is being written");
     }
     let mut l = crate::sys::serial::Line::new();
     l.str(b"[OOM] mmap total_system=").hex(SYSTEM_BYTES.load(Ordering::Relaxed)).end();
