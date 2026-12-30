@@ -6,7 +6,8 @@
 # everyone and b sees it go. The prelude is simplex-stick.steps's, which
 # each machine walks: setup, unlock, the window opened and its core
 # installed from the stick (userland/capsule_linux/test/simplex-stick.steps),
-# setup's "Also software installed here" switched on as there.
+# setup's "Also software installed here" switched on as there, and its
+# network route on Tor, which alone reaches the rig's onion service.
 #
 # The [SIMPLEX] lines are the window's on a dev image only
 # (userland/capsule_simplex_ui/src/model/dev_line.rs). Each says what
@@ -47,6 +48,8 @@ key:ret
 then:[SETUP] screen 7 of 14: network:300
 key:ret
 then:[SETUP] screen 8 of 14: route:300
+key:down
+wait:2
 key:ret
 then:[SETUP] screen 9 of 14: privacy:300
 key:ret

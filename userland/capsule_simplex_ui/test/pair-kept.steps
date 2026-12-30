@@ -1,10 +1,11 @@
 # A chat kept across a power off, on two machines of one test image walked
 # as one by tools/nonos-drive-pair on the SimpleX rig
 # (tools/nonos_test_image/pairs.toml simplex-kept-chat). a starts from the
-# stick, as in pair.steps; b keeps a disk the installer writes first, with
-# setup's "Also software installed here" switched on (nonos-drive-pair
-# allowing), and starts from it: the disk asks for that consent again
-# (capsule_setup_wizard keep/kept.rs) and the person gives it, then sets
+# stick, as in pair.steps, on Tor, which alone reaches the rig's onion
+# service; b keeps a disk the installer writes first, with setup's "Also
+# software installed here" switched on and the network route on Tor
+# (nonos-drive-pair allowing, on_tor), and starts from it: the disk asks
+# for that consent again (capsule_setup_wizard keep/kept.rs) and the person gives it, then sets
 # the lock passphrase, as kept/first-hour.steps does. Both open SimpleX and
 # take the rig's server at {SMP}; a makes a one-time link and b joins. b
 # types /keep (capsule_simplex_ui model/keep.rs), a message from a is read
@@ -45,6 +46,8 @@ a:key:ret
 a:then:[SETUP] screen 7 of 14: network:300
 a:key:ret
 a:then:[SETUP] screen 8 of 14: route:300
+a:key:down
+a:wait:2
 a:key:ret
 a:then:[SETUP] screen 9 of 14: privacy:300
 a:key:ret

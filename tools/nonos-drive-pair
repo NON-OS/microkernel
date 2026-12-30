@@ -33,7 +33,8 @@ named by --kept keeps a disk: the installer writes it first, from the
 sealed stick, as the kept rows of the test image make theirs
 (nonos_test_image KEPT_MACHINE, kept/install.steps; that log is
 install.log), but with setup's "Also software installed here" switched
-on, as a person who will use SimpleX does, and the side boots from it
+on, as a person who will use SimpleX does, and its network route on Tor,
+which alone reaches the rig's onion service; the side boots from it
 alone. Its first start asks for that consent again, as setup does on a
 disk the stick wrote (capsule_setup_wizard keep/kept.rs), and the walk
 gives it there. A restart step of the walk
@@ -88,26 +89,42 @@ INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
 # "Only NONOS software" (as nonos_rustc/test/rustc-test.steps does).
 LOCAL_STEP = "then:[SETUP] screen 13 of 14: local software:300"
 ALLOW_KEYS = ("key:down", "wait:2", "key:ret")
+# Setup's step of the network route: Tor is one row down from Nym.
+ROUTE_STEP = "then:[SETUP] screen 8 of 14: route:300"
+
+
+def one_down(steps, at_step):
+    """The walk `steps` with the Enter that follows `at_step` replaced by
+    the row below it chosen (ALLOW_KEYS); ValueError when that step is not
+    there once, followed by one Enter."""
+    steps = list(steps)
+    at = [n for n, s in enumerate(steps) if s == at_step]
+    if len(at) != 1 or at[0] + 1 >= len(steps) or steps[at[0] + 1] != "key:ret":
+        raise ValueError(f"{INSTALL_STEPS.name}: no {at_step!r} followed by one Enter")
+    n = at[0] + 1
+    return [*steps[:n], *ALLOW_KEYS, *steps[n + 1:]]
 
 
 def allowing(steps):
     """The kept-install walk `steps` with setup's local software step
     switched on in place of the Enter that leaves it as it is; ValueError
     when that step is not followed by one Enter."""
-    steps = list(steps)
-    at = [n for n, s in enumerate(steps) if s == LOCAL_STEP]
-    if len(at) != 1 or at[0] + 1 >= len(steps) or steps[at[0] + 1] != "key:ret":
-        raise ValueError(f"{INSTALL_STEPS.name}: no {LOCAL_STEP!r} followed by one Enter")
-    n = at[0] + 1
-    return [*steps[:n], *ALLOW_KEYS, *steps[n + 1:]]
+    return one_down(steps, LOCAL_STEP)
+
+
+def on_tor(steps):
+    """The walk `steps` with setup's network route on Tor, one row down from
+    the Nym default, since the rig's server is an onion service only Tor
+    reaches; ValueError when that step is not followed by one Enter."""
+    return one_down(steps, ROUTE_STEP)
 
 
 def installed(side, boot, folder):
     """Write the kept disk of `side` from the sealed stick, as the kept-install
-    row does but with local software allowed; None once it is written, or
-    why not."""
+    row does but with local software allowed and the route on Tor; None
+    once it is written, or why not."""
     try:
-        steps = allowing(lines(INSTALL_STEPS.read_text()))
+        steps = on_tor(allowing(lines(INSTALL_STEPS.read_text())))
     except ValueError as why:
         return f"{side}: its kept disk was not written: {why}"
     q, serial = boot(side, ti.KEPT_MACHINE["install"], "install.log")
