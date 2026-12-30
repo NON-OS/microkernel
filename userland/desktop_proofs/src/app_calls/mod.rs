@@ -27,6 +27,10 @@ mod answer;
 #[path = "../../../app_skeleton/src/runner/unstick_rule.rs"]
 mod unstick_rule;
 
+#[path = "../../../app_skeleton/src/runner/unshown_rule.rs"]
+mod unshown_rule;
+
 mod person_calls_tests;
 mod tests;
+mod unshown_tests;
 mod unstick_tests;

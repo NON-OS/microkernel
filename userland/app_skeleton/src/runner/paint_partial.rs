@@ -52,7 +52,10 @@ pub(super) fn paint_partial<A: App>(
     let w = r.w.min(c.w - x);
     let h = r.h.min(c.h - y);
     let d = Damage { x: c.x + x, y: c.y + y, width: w, height: h };
-    let Some((i, stale)) = b.swap.acquire(ACQUIRE_MS) else { return false };
+    let Some((i, stale)) = b.swap.acquire(ACQUIRE_MS) else {
+        super::unshown_rule::note(super::unshown_rule::Why::NoBuffer);
+        return false;
+    };
     if whole_needed(stale, (d.x, d.y, d.width, d.height)) {
         booted.app.paint_whole_next();
         draw_whole(&mut booted.app, &booted.manifest, b, i, (frame, maximized));

@@ -40,7 +40,10 @@ pub(super) fn paint_hover<A: App>(
 ) -> bool {
     let (state, maximized) = (booted.painted.2, booted.maximized);
     let b = &mut booted.binding;
-    let Some((i, _)) = b.swap.acquire(ACQUIRE_MS) else { return false };
+    let Some((i, _)) = b.swap.acquire(ACQUIRE_MS) else {
+        super::unshown_rule::note(super::unshown_rule::Why::NoBuffer);
+        return false;
+    };
     draw_whole(&mut booted.app, &booted.manifest, b, i, (state, maximized));
     let x = part.x.min(b.width);
     let y = part.y.min(b.height);
