@@ -26,8 +26,8 @@
  {
   "name": "proc-output-drains-requests",
   "file": "src/syscall/microkernel/proc_output.rs",
-  "old": "own_names::stdout(target)",
-  "new": "own_names::requests(target)",
+  "old": "own_names::stdout(pid)",
+  "new": "own_names::requests(pid)",
   "test": "own_inboxes::",
   "crate": "userland/kernel_proofs"
  },
