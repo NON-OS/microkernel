@@ -17,7 +17,8 @@
 //! What a process has mapped by mmap and not unmapped, and how many unmaps it
 //! has made, kept on its own block (syscall/microkernel/memory/accounting):
 //! every process has one, however many run, so the first unmaps of each are
-//! said and the rest counted, as munmap_rule.rs means.
+//! said and the rest counted, as munmap_rule.rs means. A thread's mappings
+//! are its program's, so they are kept on the block of its group's leader.
 
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
@@ -55,10 +56,10 @@ impl Mapped {
         (old.saturating_sub(size), before)
     }
 
-    /// The unmaps so far, counted from zero again, bytes with them.
-    pub fn take_unmaps(&self) -> u32 {
-        self.bytes.store(0, Ordering::Relaxed);
-        self.unmaps.swap(0, Ordering::Relaxed)
+    /// The bytes it still holds and its unmaps so far, both from zero again:
+    /// the program ended, and what it held goes back to the system total.
+    pub fn take(&self) -> (u64, u32) {
+        (self.bytes.swap(0, Ordering::Relaxed), self.unmaps.swap(0, Ordering::Relaxed))
     }
 }
 

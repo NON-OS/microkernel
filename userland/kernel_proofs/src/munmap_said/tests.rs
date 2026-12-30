@@ -43,10 +43,10 @@ fn each_of_many_programs_says_only_its_first_unmaps() {
     }
     assert_eq!(lines, 200 * 8);
     for p in &programs {
-        assert_eq!(unsaid(p.take_unmaps()), 300 - 8);
-        assert_eq!(p.take_unmaps(), 0, "counted from zero again");
+        assert_eq!(unsaid(p.take().1), 300 - 8);
+        assert_eq!(p.take(), (0, 0), "counted from zero again");
     }
-    assert!(RECORD.contains("pcb.mapped.unmapped(size)"));
+    assert!(RECORD.contains("owner.mapped.unmapped(size)"));
     assert!(!RECORD.contains("OWNERS"), "no table of places to run out of");
 }
 
@@ -58,6 +58,22 @@ fn the_bytes_of_a_program_go_up_and_down_with_its_mappings() {
     assert_eq!(p.unmapped(8192), (0, 1), "never below zero");
     assert_eq!(p.mapped(4096), 4096);
     assert_eq!(p.bytes(), 4096);
-    p.take_unmaps();
-    assert_eq!(p.bytes(), 0, "and its bytes with its count");
+    assert_eq!(p.take(), (4096, 2), "what it still held, given back at its end");
+    assert_eq!(p.bytes(), 0);
 }
+
+/// What an ended program still held goes back to the system total: the
+/// total of a test share otherwise climbed by every run that ended mapped,
+/// past the memory of the machine. A thread's mappings are its program's.
+#[test]
+fn an_ended_program_gives_back_what_it_held_and_threads_count_on_their_program() {
+    assert!(RECORD.contains("let (held, unmaps) = pcb.mapped.take();"));
+    assert!(RECORD.contains("Some(v.saturating_sub(held))"));
+    assert!(RECORD.contains("match holder(pid) {"));
+    assert!(STATE.contains("crate::process::core::PROCESS_TABLE.find_by_pid(group).or(Some(pcb))"));
+    assert!(MMAP.contains("let total = match holder(pid) {"));
+}
+
+const STATE: &str = include_str!("../../../../src/syscall/microkernel/memory/accounting/state.rs");
+const MMAP: &str =
+    include_str!("../../../../src/syscall/microkernel/memory/accounting/record_mmap.rs");

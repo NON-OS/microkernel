@@ -19,7 +19,7 @@
 
 use core::sync::atomic::Ordering;
 
-use super::state::{Event, EVENTS, EVENT_CAP, EVENT_CURSOR, SYSTEM_BYTES};
+use super::state::{holder, Event, EVENTS, EVENT_CAP, EVENT_CURSOR, SYSTEM_BYTES};
 
 pub(crate) fn record_mmap(pid: u32, size: usize, va: u64) {
     let size = size as u64;
@@ -27,8 +27,8 @@ pub(crate) fn record_mmap(pid: u32, size: usize, va: u64) {
         .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| Some(v.saturating_add(size)))
         .unwrap_or_else(|v| v);
     let system = old.saturating_add(size);
-    // Charged to the block of the process, which every process has.
-    let total = match crate::process::core::PROCESS_TABLE.find_by_pid(pid) {
+    // Charged to the block of its program, which every process has.
+    let total = match holder(pid) {
         Some(pcb) => pcb.mapped.mapped(size),
         None => size,
     };
