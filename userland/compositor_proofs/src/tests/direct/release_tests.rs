@@ -27,7 +27,10 @@ use crate::swapchain::swapchain_damage::Damage;
 fn release(r: &mut Retiring, layer: u64, plane: Option<u64>) -> Vec<u64> {
     let mut out = Vec::new();
     let shown = |h: u64| plane == Some(h) || h == layer;
-    r.release_unshown(shown, |h| out.push(h));
+    r.release_unshown(shown, |h| {
+        out.push(h);
+        true
+    });
     out
 }
 

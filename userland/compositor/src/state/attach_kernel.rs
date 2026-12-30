@@ -22,6 +22,7 @@ use nonos_libc::{
 
 use super::answer_rule::Owners;
 use super::attach::SurfaceKernel;
+use super::hand_back::ReleaseFence;
 use crate::sw_blitter::Surface;
 
 /// The real surface registry, through its two syscalls.
@@ -57,6 +58,12 @@ impl SurfaceKernel for Kernel {
 
     fn short_of_memory(&self) -> bool {
         matches!(LAST_REFUSAL.load(Ordering::Relaxed), ENOMEM | ENOTSUP)
+    }
+}
+
+impl ReleaseFence for Kernel {
+    fn signal(&mut self, handle: u64) -> bool {
+        nonos_libc::mk_surface_fence_release(handle) >= 0
     }
 }
 

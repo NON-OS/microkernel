@@ -176,10 +176,22 @@ fn a_content_is_held_from_its_release_while_a_layer_draws_it() {
     let drawn =
         |s: &SceneTable, h: u64| s.layers().any(|l| l.surface_handle == h || l.content.handle == h);
     let mut released = Vec::new();
-    retiring.release_unshown(|h| drawn(&scene, h), |h| released.push(h));
+    retiring.release_unshown(
+        |h| drawn(&scene, h),
+        |h| {
+            released.push(h);
+            true
+        },
+    );
     assert!(released.is_empty(), "drawn as content, still read");
     scene.set_content(7, 70, Content::default()).unwrap();
-    retiring.release_unshown(|h| drawn(&scene, h), |h| released.push(h));
+    retiring.release_unshown(
+        |h| drawn(&scene, h),
+        |h| {
+            released.push(h);
+            true
+        },
+    );
     assert_eq!(released, vec![71]);
 }
 

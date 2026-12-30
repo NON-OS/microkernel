@@ -230,5 +230,45 @@
   "new": "at.px(FIELD_W)",
   "test": "every_word_of_the_lock",
   "crate": "userland/desktop_proofs"
+ },
+ {
+  "name": "hand-back-never-mapped",
+  "file": "userland/compositor/src/state/hand_back.rs",
+  "old": "    if cached {\n",
+  "new": "    if cached || !cached {\n",
+  "crate": "userland/compositor_proofs",
+  "test": "covered"
+ },
+ {
+  "name": "hand-back-stays-mapped",
+  "file": "userland/compositor/src/state/hand_back.rs",
+  "old": "    k.release(handle);\n",
+  "new": "",
+  "crate": "userland/compositor_proofs",
+  "test": "covered"
+ },
+ {
+  "name": "hand-back-short-given-up",
+  "file": "userland/compositor/src/state/hand_back.rs",
+  "old": "return !k.short_of_memory();",
+  "new": "return true;",
+  "crate": "userland/compositor_proofs",
+  "test": "covered"
+ },
+ {
+  "name": "hand-back-unmaps-the-cache",
+  "file": "userland/compositor/src/state/hand_back.rs",
+  "old": "        k.signal(handle);\n        return true;",
+  "new": "        k.signal(handle);\n        return k.release(handle);",
+  "crate": "userland/compositor_proofs",
+  "test": "covered"
+ },
+ {
+  "name": "retire-drops-one-not-taken",
+  "file": "userland/compositor/src/state/retire.rs",
+  "old": "shown(h) || !release(h)",
+  "new": "shown(h) || (!release(h) && false)",
+  "crate": "userland/compositor_proofs",
+  "test": "covered"
  }
 ]
