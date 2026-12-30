@@ -125,3 +125,18 @@ pub fn half(mut s: State, shown: Shown) -> State {
     s.holding = Some((shown, press));
     s
 }
+
+#[test]
+fn a_review_says_the_payment_is_signed_while_it_goes_out() {
+    use wallet_screen_proofs::wallet::screen::side::review_box::signed_now;
+    let mut s = review();
+    assert_eq!(signed_now(&s), "Nothing is signed yet");
+    /* Signed bytes as the keyring leaves them; no keyring signs on the host. */
+    wallet_screen_proofs::wallet::state::record_tx(&mut s, b"send", &[2, 1, 1], [0x5e; 32]);
+    let did = wallet_screen_proofs::wallet::send::did(&s, &draft());
+    s.tx.did = Some(did);
+    s.tx.from = s.acct.address;
+    wallet_screen_proofs::wallet::act::broadcast(&mut s, Purpose::Pay);
+    assert!(wallet_screen_proofs::wallet::act::running(&s), "it goes out");
+    assert_eq!(signed_now(&s), "Signed and sending");
+}

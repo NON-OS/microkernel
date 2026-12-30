@@ -26,7 +26,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
 
 use super::pinned::Pinned;
-use super::review_box::{review_box, seen, signed, way, Room, Row};
+use super::review_box::{review_box, seen, signed_now, way, Room, Row};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px};
 use crate::wallet::screen::receive_address::checksummed_text;
@@ -205,7 +205,7 @@ pub fn review_private(state: &State, fb: &mut PaintBuffer, d: &Draft) {
     let (p, all) = review_all(state, d);
     y = p.first(fb, c, y);
     let room = Room { x: c.x, y, w: c.w, bottom: p.bottom(c) };
-    review_box(fb, &room, &p.amount, signed(state.hold), &all);
+    review_box(fb, &room, &p.amount, signed_now(state), &all);
     p.foot(fb, c);
     super::sign_row::sign_row(state, fb, c, Some(d), "Cancel");
 }

@@ -27,7 +27,7 @@ use nonos_toolkit::widgets::Rect;
 use super::actions::{actions, top};
 use super::notice::notice;
 use super::pinned::Pinned;
-use super::review_box::{review_box, signed, Room, Row};
+use super::review_box::{review_box, signed_now, Room, Row};
 use crate::wallet::event::hold_sign;
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{line, plain, px, wrapped};
@@ -71,7 +71,7 @@ pub fn review_call(state: &State, fb: &mut PaintBuffer, r: &Call) {
     if !r.rows.is_empty() {
         let bottom = still.map_or(c.y + c.h, |p| p.bottom(c));
         /* Sent or ended, nothing is left to sign, so nothing is said of it. */
-        let status = r.sign.map_or("", |_| signed(state.hold));
+        let status = r.sign.map_or("", |_| signed_now(state));
         let amount = still.map_or("", |p| &p.amount);
         review_box(fb, &Room { x: c.x, y, w: c.w, bottom }, amount, status, &r.rows);
     }
