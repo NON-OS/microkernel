@@ -21,7 +21,7 @@ use nonos_app_skeleton::{measure_ttf, PaintBuffer};
 
 use super::badge::badge;
 use super::fit::ellipsize;
-use super::metrics::{Metrics, NAME_PX, PAD, SMALL_PX};
+use super::metrics::{name_px, small_px, Metrics, PAD};
 use super::theme::Colors;
 use crate::model::chat::Chat;
 use crate::proto::item::clock;
@@ -43,23 +43,23 @@ pub fn row(fb: &mut PaintBuffer, r: &Row, chat: &Chat, m: Metrics, c: &Colors) {
     let right = r.x + r.w - pad;
     let last = chat.last();
     let time = last.map(|i| clock(&i.ts)).unwrap_or("");
-    let time_w = measure_ttf(time, SMALL_PX).max(0) as u32;
+    let time_w = measure_ttf(time, small_px()).max(0) as u32;
     fb.text_ttf(
         right.saturating_sub(time_w) as i32,
         (r.y + m.px(12)) as i32,
         time,
         c.muted,
-        SMALL_PX,
+        small_px(),
     );
     let name_w = r.w.saturating_sub(3 * pad + time_w);
-    let name = ellipsize(&chat.name, NAME_PX, name_w);
-    fb.text_ttf((r.x + pad) as i32, (r.y + m.px(10)) as i32, &name, c.text, NAME_PX);
+    let name = ellipsize(&chat.name, name_px(), name_w);
+    fb.text_ttf((r.x + pad) as i32, (r.y + m.px(10)) as i32, &name, c.text, name_px());
     let mut text_w = r.w.saturating_sub(2 * pad);
     if chat.unread > 0 {
         let used = badge(fb, right, r.y + m.px(34), chat.unread, m, c) + m.px(8);
         text_w = text_w.saturating_sub(used);
     }
-    let preview = ellipsize(&chat.preview(), SMALL_PX + 1.0, text_w);
-    fb.text_ttf((r.x + pad) as i32, (r.y + m.px(35)) as i32, &preview, c.muted, SMALL_PX + 1.0);
+    let preview = ellipsize(&chat.preview(), small_px() + 1.0, text_w);
+    fb.text_ttf((r.x + pad) as i32, (r.y + m.px(35)) as i32, &preview, c.muted, small_px() + 1.0);
     fb.fill_rect(r.x + pad, r.y + r.h - 1, r.w.saturating_sub(2 * pad), 1, c.rule);
 }

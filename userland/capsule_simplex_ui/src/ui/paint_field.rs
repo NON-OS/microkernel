@@ -19,7 +19,7 @@
 
 use nonos_app_skeleton::{measure_ttf, PaintBuffer};
 
-use super::metrics::{Metrics, BODY_PX, RADIUS};
+use super::metrics::{body_px, Metrics, RADIUS};
 use super::theme::Colors;
 
 pub struct Field {
@@ -33,7 +33,7 @@ pub struct Field {
 /// The longest tail of `text` no wider than `max`.
 fn tail(text: &str, max: u32) -> &str {
     let mut start = 0;
-    while measure_ttf(&text[start..], BODY_PX).max(0) as u32 > max {
+    while measure_ttf(&text[start..], body_px()).max(0) as u32 > max {
         start += text[start..].chars().next().map_or(1, char::len_utf8);
     }
     &text[start..]
@@ -49,10 +49,10 @@ pub fn field(fb: &mut PaintBuffer, f: &Field, text: &str, hint: &str, m: Metrics
     if text.is_empty() {
         // The hint starts past the caret, so the caret never covers it.
         let after = if f.focused { m.px(6) } else { 0 };
-        fb.text_ttf((f.x + inset + after) as i32, ty, hint, c.muted, BODY_PX);
+        fb.text_ttf((f.x + inset + after) as i32, ty, hint, c.muted, body_px());
     }
     let shown = tail(text, f.w.saturating_sub(2 * inset + 2));
-    let end = fb.text_ttf((f.x + inset) as i32, ty, shown, c.text, BODY_PX);
+    let end = fb.text_ttf((f.x + inset) as i32, ty, shown, c.text, body_px());
     if f.focused {
         let caret_x = if text.is_empty() { (f.x + inset) as i32 } else { end };
         fb.fill_rect(caret_x.max(0) as u32 + 1, f.y + m.px(9), 2, f.h - 2 * m.px(9), c.accent);

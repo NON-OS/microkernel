@@ -47,7 +47,7 @@ use simplex_screen_proofs::model::screen::Screen;
 use simplex_screen_proofs::model::state::Model;
 use simplex_screen_proofs::ui::fit::wrap;
 use simplex_screen_proofs::ui::hit::{way_room, ways_at, ways_card, ways_words};
-use simplex_screen_proofs::ui::metrics::{Metrics, BODY_PX, PAD};
+use simplex_screen_proofs::ui::metrics::{body_px, drawn, Metrics, PAD};
 use simplex_screen_proofs::ui::paint::paint;
 use simplex_screen_proofs::ui::paint_panel::{plan, MODULE_PX};
 use simplex_screen_proofs::ui::sheet::card_at;
@@ -60,8 +60,11 @@ use shot::Shot;
 /// The AAA floor (WCAG 1.4.6) the high-contrast roles keep.
 const AAA_FLOOR: f64 = 7.0;
 
-/// The screen the window is full on, and the share of its width it takes.
+/// The screens the window is full on, and the share of its width it takes:
+/// 1080p, drawn one to one, and the denser two, drawn at their own scale.
+/// The goldens are of the 1080p screen.
 const SCREEN: (u32, u32) = (1920, 1080);
+const SCREENS: [(u32, u32); 3] = [SCREEN, (2560, 1440), (3840, 2160)];
 const SIZES: [(&str, u32); 2] = [("full", 1), ("half", 2)];
 
 type Drawn = (&'static str, fn() -> Model);
@@ -72,9 +75,9 @@ const FIRST: [Drawn; 4] = [
     ("simplex_large_chat", states::chat_200),
 ];
 
-/// The content of a window full screen, or `share` of its width.
-fn area(share: u32) -> (u32, u32) {
-    let c = content_rect_at(SCREEN.0 / share, SCREEN.1, false, quarters_for(SCREEN.0, SCREEN.1));
+/// The content of a window full on `screen`, or `share` of its width.
+fn area((sw, sh): (u32, u32), share: u32) -> (u32, u32) {
+    let c = content_rect_at(sw / share, sh, false, quarters_for(sw, sh));
     (c.w, c.h)
 }
 
@@ -103,36 +106,44 @@ fn the_first_screens_read_whole_at_the_largest_text_in_high_contrast() {
         let r = wcag::ratio(ink, c.pane);
         assert!(r >= AAA_FLOOR, "{what} on the card reads at {r:.2}:1 in high contrast");
     }
-    let m = Metrics::now();
-    for (size, share) in SIZES {
-        let (w, h) = area(share);
-        let (x, pw) = pane(m, w);
-        for inner in [0, h / 2] {
-            let (cx, _, cw, _) = card_at(m, x, pw, h, inner);
-            assert!(
-                cx >= x + m.px(PAD) && cx + cw + m.px(PAD) <= x + pw,
-                "{size}: a card past its pane"
-            );
-        }
-        let words = ways_words(m, pw, NO_CHATS);
-        assert_eq!(words.join(" "), NO_CHATS, "{size}: the words above the ways are cut");
-        let (_, top, _, tall) = ways_card(m, x, pw, h, words.len());
-        assert!(top + tall <= h, "{size}: the ways to begin run off the window");
-        for (&(_, _, rw, _), way) in ways_at(m, x, pw, h, words.len()).iter().zip(WAYS.iter()) {
-            let lines = wrap(way.says, BODY_PX, way_room(m, rw, way.keys));
-            assert!(lines.len() <= 2, "{size}: {:?} takes {} lines", way.says, lines.len());
-            assert_eq!(lines.join(" "), way.says, "{size}: a way to begin is cut");
-        }
-        let Some(panel) = states::first_invite().panel else {
-            panic!("the invitation state shows no panel");
-        };
-        let laid = plan(m, &panel, pw, h);
-        assert!(laid.module >= MODULE_PX, "{size}: a module is {} pixels", laid.module);
-        assert!(laid.link.len() >= 2, "{size}: the link has no line to know it by");
-        let (_, top, _, tall) = card_at(m, x, pw, h, laid.tall);
-        assert!(top + tall <= h, "{size}: the invitation runs off the window");
-        for (name, state) in FIRST {
-            check(&format!("{name}_{size}"), &shot((w, h), &state()));
+    let at: Vec<u32> = SCREENS.iter().map(|&(w, h)| drawn(quarters_for(w, h))).collect();
+    assert_eq!(at, [4, 5, 6], "1080p one to one, 1440p at 1.25, 4K at 1.5");
+    for screen in SCREENS {
+        learn_display(screen.0, screen.1);
+        let m = Metrics::now();
+        for (share_name, share) in SIZES {
+            let size = format!("{share_name} of {}x{}", screen.0, screen.1);
+            let (w, h) = area(screen, share);
+            let (x, pw) = pane(m, w);
+            for inner in [0, h / 2] {
+                let (cx, _, cw, _) = card_at(m, x, pw, h, inner);
+                assert!(
+                    cx >= x + m.px(PAD) && cx + cw + m.px(PAD) <= x + pw,
+                    "{size}: a card past its pane"
+                );
+            }
+            let words = ways_words(m, pw, NO_CHATS);
+            assert_eq!(words.join(" "), NO_CHATS, "{size}: the words above the ways are cut");
+            let (_, top, _, tall) = ways_card(m, x, pw, h, words.len());
+            assert!(top + tall <= h, "{size}: the ways to begin run off the window");
+            for (&(_, _, rw, _), way) in ways_at(m, x, pw, h, words.len()).iter().zip(WAYS.iter()) {
+                let lines = wrap(way.says, body_px(), way_room(m, rw, way.keys));
+                assert!(lines.len() <= 2, "{size}: {:?} takes {} lines", way.says, lines.len());
+                assert_eq!(lines.join(" "), way.says, "{size}: a way to begin is cut");
+            }
+            let Some(panel) = states::first_invite().panel else {
+                panic!("the invitation state shows no panel");
+            };
+            let laid = plan(m, &panel, pw, h);
+            assert!(laid.module >= MODULE_PX, "{size}: a module is {} pixels", laid.module);
+            assert!(laid.link.len() >= 2, "{size}: the link has no line to know it by");
+            let (_, top, _, tall) = card_at(m, x, pw, h, laid.tall);
+            assert!(top + tall <= h, "{size}: the invitation runs off the window");
+            if screen == SCREEN {
+                for (name, state) in FIRST {
+                    check(&format!("{name}_{share_name}"), &shot((w, h), &state()));
+                }
+            }
         }
     }
     store::replace(theme_of(0, false));

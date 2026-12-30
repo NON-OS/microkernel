@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::measure_ttf;
 
 use super::fit::wrap;
-use super::metrics::{Metrics, BODY_PX, LINE, PAD, SMALL_LINE, SMALL_PX};
+use super::metrics::{body_px, small_px, Metrics, LINE, PAD, SMALL_LINE};
 use crate::proto::item::{clock, Item};
 use crate::proto::picture::{fit, Picture};
 use crate::proto::status::Status;
@@ -64,15 +64,15 @@ pub fn layout(item: &Item, max_w: u32, m: Metrics) -> Bubble {
         Some(Picture::Shown { w, h, .. }) => Some(fit(*w, *h, room, m.px(PIC_H))),
         _ => None,
     };
-    let lines = wrap(&text, BODY_PX, room);
+    let lines = wrap(&text, body_px(), room);
     let timed = if item.timed { "  disappears" } else { "" };
     let meta = match item.status.label() {
         "" => format!("{}{timed}", clock(&item.ts)),
         said => format!("{}  {said}{timed}", clock(&item.ts)),
     };
     let author = if item.sent { String::new() } else { item.author.clone() };
-    let widest = lines.iter().map(|l| width(l, BODY_PX)).max().unwrap_or(0);
-    let inner = widest.max(width(&meta, SMALL_PX)).max(width(&author, SMALL_PX));
+    let widest = lines.iter().map(|l| width(l, body_px())).max().unwrap_or(0);
+    let inner = widest.max(width(&meta, small_px())).max(width(&author, small_px()));
     let inner = inner.max(pic.map_or(0, |p| p.0));
     let head = if author.is_empty() { 0 } else { m.px(SMALL_LINE) };
     let pic_h = pic.map_or(0, |p| p.1 + pad);
