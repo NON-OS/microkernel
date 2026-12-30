@@ -70,5 +70,8 @@ fn g7_every_listed_spin_lock_is_marked_where_it_is_taken() {
             }
         }
     }
-    assert_eq!(seen, 4, "the listed takes moved: HOLDERS twice, the look's rows, forget's rows");
+    assert_eq!(
+        seen, 5,
+        "the listed takes moved: HOLDERS three times (with the leave leg's), the look's rows, forget's rows"
+    );
 }

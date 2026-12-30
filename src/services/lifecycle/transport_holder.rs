@@ -38,7 +38,7 @@ pub(crate) fn forget(pid: u32) {
     let _quiet = super::rest_mark::quiet();
     let mut holders = HOLDERS.lock();
     for &(key, _) in holders.iter().filter(|h| h.1 == pid) {
-        // SAFETY: every key is a `&'static Mutex<()>` given to `lock_yielding`.
+        // SAFETY: every key is a `&'static Mutex<()>` given to `lock_yielding` or `try_lock_recorded`.
         let lock = unsafe { &*(key as *const Mutex<()>) };
         if lock.is_locked() {
             // SAFETY: held, its row names the old holder, which is finalized.

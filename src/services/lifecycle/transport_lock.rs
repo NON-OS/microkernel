@@ -26,6 +26,8 @@ extern crate alloc;
 use alloc::vec::Vec;
 use spin::{Mutex, MutexGuard};
 
+use super::transport_take::take_noted;
+
 /// (lock address, the pid that last took it), taken around every acquisition,
 /// so a held lock's row names its holder.
 pub(super) static HOLDERS: Mutex<Vec<(usize, u32)>> = Mutex::new(Vec::new());
@@ -41,11 +43,7 @@ pub fn lock_yielding(lock: &'static Mutex<()>) -> MutexGuard<'static, ()> {
         {
             let _quiet = super::rest_mark::quiet();
             let mut holders = HOLDERS.lock();
-            if let Some(guard) = lock.try_lock() {
-                match holders.iter_mut().find(|h| h.0 == key) {
-                    Some(h) => h.1 = me,
-                    None => holders.push((key, me)),
-                }
+            if let Some(guard) = take_noted(&mut holders, key, me, || lock.try_lock()) {
                 return guard;
             }
             if holders
@@ -61,4 +59,15 @@ pub fn lock_yielding(lock: &'static Mutex<()>) -> MutexGuard<'static, ()> {
         super::reply_rest::rest(round);
         round = round.saturating_add(1);
     }
+}
+
+/// The lock if it is free now, its row naming this caller as `lock_yielding`
+/// names it: a taker the row did not name left the row of the last one, and
+/// a contender finding that one dead took the lock over from under it.
+pub fn try_lock_recorded(lock: &'static Mutex<()>) -> Option<MutexGuard<'static, ()>> {
+    let key = lock as *const Mutex<()> as usize;
+    let me = crate::process::current_pid().unwrap_or(0);
+    let _quiet = super::rest_mark::quiet();
+    let mut holders = HOLDERS.lock();
+    take_noted(&mut holders, key, me, || lock.try_lock())
 }

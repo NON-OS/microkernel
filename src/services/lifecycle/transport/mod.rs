@@ -26,7 +26,7 @@ extern crate alloc;
 mod frame;
 mod round_trip;
 
-pub use super::transport_lock::lock_yielding;
+pub use super::transport_lock::{lock_yielding, try_lock_recorded};
 pub use frame::{
     decode_v1_response, encode_request, next_request_id, try_encode_request, DecodedResponse,
     ResponseBytes, TransportError, FRAME_HDR_LEN,

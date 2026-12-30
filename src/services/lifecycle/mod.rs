@@ -40,6 +40,7 @@ mod transport_holder;
 mod transport_lock;
 pub mod transport_nowait;
 mod transport_rule;
+mod transport_take;
 mod trip_back;
 mod trip_guard;
 mod trip_lock;

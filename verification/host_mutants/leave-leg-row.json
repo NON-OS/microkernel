@@ -1,0 +1,32 @@
+[
+ {
+  "name": "leave-leg-takes-unrecorded",
+  "file": "src/hardware/block_device/leave/leg_poll.rs",
+  "old": "match try_lock_recorded(self.wire.lock) {",
+  "new": "match self.wire.lock.try_lock() {",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "leave_rule"
+  ]
+ },
+ {
+  "name": "take-leaves-the-row",
+  "file": "src/services/lifecycle/transport_take.rs",
+  "old": "        Some(h) => h.1 = me,\n",
+  "new": "        Some(_) => {}\n",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "leave_rule"
+  ]
+ }
+]
