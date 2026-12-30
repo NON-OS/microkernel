@@ -49,7 +49,7 @@ def commands(root, tier_names):
     ed = tree / ".keys/nonos_trust_anchor_ed25519.seed"
     ml = tree / ".keys/nonos_trust_anchor_mldsa65.seed"
     for key in (ed, ml):
-        if tree not in key.resolve().parents:
+        if tree.resolve() not in key.resolve().parents:
             raise SystemExit(f"{key}: a key outside the copy; only the keys of the copy sign the drive")
     packer = tree / PACKER
     adds = [w for rel, _, _ in files(tier_names) for w in ("--add", f"{Path(rel).name}={root / rel}")]

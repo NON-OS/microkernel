@@ -1116,6 +1116,18 @@
   "new": "            if False:\n"
  },
  {
+  "name": "models-key-outside-taken",
+  "file": "tools/nonos_test_image/models.py",
+  "old": "        if tree.resolve() not in key.resolve().parents:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "models-linked-copy-refused",
+  "file": "tools/nonos_test_image/models.py",
+  "old": "        if tree.resolve() not in key.resolve().parents:\n",
+  "new": "        if tree not in key.resolve().parents:\n"
+ },
+ {
   "name": "models-drive-role-unread",
   "file": "tools/nonos_test_image/__init__.py",
   "old": " or pkg_drive.role_of(path) != pkg_drive.ROLES[\"models\"]:",
