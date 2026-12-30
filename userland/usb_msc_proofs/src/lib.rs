@@ -64,6 +64,8 @@ mod deadline_tests;
 #[cfg(any(test, feature = "harness"))]
 pub mod fixture;
 #[cfg(test)]
+mod host_slow_tests;
+#[cfg(test)]
 mod hostile_config_tests;
 /// Configurations a hostile or broken device might send.
 #[cfg(test)]

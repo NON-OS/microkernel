@@ -19226,6 +19226,7 @@
    "userland/capsule_driver_usb_msc/src/span",
    "userland/capsule_driver_usb_msc/src/state",
    "userland/capsule_driver_usb_msc/src/xhci/call.rs",
+   "userland/capsule_driver_usb_msc/src/xhci/heard_rule.rs",
    "userland/capsule_driver_usb_msc/src/xhci/port_list.rs",
    "userland/capsule_driver_usb_msc/src/xhci/reply.rs",
    "userland/capsule_driver_usb_msc/src/xhci/slot.rs",

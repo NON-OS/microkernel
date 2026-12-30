@@ -61,6 +61,10 @@ fn every_bound_on_the_path_of_a_block_from_a_stick_nests_in_the_one_outside_it()
     // A request begun has one whole call to driver.xhci0, after a step.
     assert!(step + floor <= deadline && floor >= msc_call);
     assert!(window + recovery <= deadline);
+    // usb_msc takes a call left unanswered this long as the host's.
+    let answers = bound(&format!("{MSC}/xhci/heard_rule.rs"), "HOST_ANSWERS_MS");
+    assert_eq!(answers, REQUEST_WAITS_MS + ABORT_TIMEOUT_MS + REPLY_MS);
+    assert!(answers < msc_call);
     // Every caller of driver.xhci0 waits what this server counts on.
     assert_eq!((msc_call, hid_call), (CALLER_WAIT_MS, CALLER_WAIT_MS));
     // Each wait on a request's path is held to the request's waits.
