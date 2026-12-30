@@ -137,8 +137,11 @@ pub const HOME_LIVE: &str = "This session is live: when the computer powers off,
 pub const NOT_KEPT: &str = "the chats could not be kept on this computer: a boot that keeps \
      nothing (amnesic, or from the stick) cannot keep them; on an installed system, type /keep again";
 
-pub const CONNECTING: &str = "connecting over Tor, which can take a few minutes; the chat appears \
-     once their app is online, and for an address once they accept";
+/// Said as the link is given to the core, before it answers: what comes
+/// next, over the network route setup chose, Tor or Nym.
+pub const CONNECTING: &str = "the link goes to SimpleX, which connects over the network route; \
+     this can take a few minutes; the chat appears once their app is online, and for an address \
+     once they accept";
 
 /// In place of a call: the phone side has a call button, and this window
 /// takes no call.

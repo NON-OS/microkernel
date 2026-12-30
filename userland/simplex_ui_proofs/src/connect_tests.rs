@@ -160,3 +160,17 @@ fn a_link_typed_after_connect_on_the_message_line_is_read_as_a_pasted_one() {
     assert!(m.outbox.is_empty(), "nothing is sent: {:?}", m.outbox);
     assert_eq!(m.notice, NOT_A_LINK);
 }
+
+#[test]
+fn the_words_of_a_link_given_and_of_no_relay_name_only_what_was_seen() {
+    use crate::model::route::NO_ROUTE;
+    use crate::model::says::CONNECTING;
+    // Given before the core answers, on either route setup chose.
+    assert!(CONNECTING.starts_with("the link goes to SimpleX"));
+    assert!(!CONNECTING.contains("Tor") && !CONNECTING.contains("Nym"));
+    // A relay not reached is all errorAgent BROKER says: the route or the
+    // relay, not the route alone.
+    assert!(NO_ROUTE.starts_with("no SimpleX relay reached yet"));
+    assert!(NO_ROUTE.contains("the network route or the relay"));
+    assert!(!NO_ROUTE.contains("Tor or Nym is not carrying"));
+}

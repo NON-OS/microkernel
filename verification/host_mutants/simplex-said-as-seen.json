@@ -1,0 +1,38 @@
+[
+ {
+  "name": "link-said-over-tor-alone",
+  "file": "userland/capsule_simplex_ui/src/model/says.rs",
+  "old": "\"the link goes to SimpleX, which connects over the network route; ",
+  "new": "\"the link goes to SimpleX, which connects over Tor; ",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q connect_tests"
+  ]
+ },
+ {
+  "name": "link-said-connected-already",
+  "file": "userland/capsule_simplex_ui/src/model/says.rs",
+  "old": "\"the link goes to SimpleX, which",
+  "new": "\"connected: SimpleX",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q connect_tests"
+  ]
+ },
+ {
+  "name": "no-relay-blames-the-route",
+  "file": "userland/capsule_simplex_ui/src/model/route.rs",
+  "old": "the network route or the relay is not answering",
+  "new": "Tor or Nym is not carrying it",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q connect_tests"
+  ]
+ }
+]
