@@ -1,0 +1,107 @@
+[
+ {
+  "name": "given-up-place-never-taken-back",
+  "file": "src/syscall/microkernel/ipc/pending_reply/reclaim.rs",
+  "old": "queued.position(|(pid, gave_up)| gave_up && (!own || pid == caller))",
+  "new": "queued.position(|_| false)",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "ipc_reply_token::freed_place_tests"
+  ]
+ },
+ {
+  "name": "waiting-place-taken-back",
+  "file": "src/syscall/microkernel/ipc/pending_reply/reclaim.rs",
+  "old": "|(pid, gave_up)| gave_up && (!own || pid == caller)",
+  "new": "|(pid, _gave_up)| !own || pid == caller",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "ipc_reply_token::freed_place_tests"
+  ]
+ },
+ {
+  "name": "full-share-takes-another-callers-place",
+  "file": "src/syscall/microkernel/ipc/pending_reply/reclaim.rs",
+  "old": "gave_up && (!own || pid == caller)",
+  "new": "gave_up",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "ipc_reply_token::freed_place_tests"
+  ]
+ },
+ {
+  "name": "full-service-takes-only-own-places",
+  "file": "src/syscall/microkernel/ipc/pending_reply/reclaim.rs",
+  "old": "gave_up && (!own || pid == caller)",
+  "new": "gave_up && pid == caller",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "ipc_reply_token::freed_place_tests"
+  ]
+ },
+ {
+  "name": "share-counted-past-its-end",
+  "file": "src/syscall/microkernel/ipc/pending_reply/reclaim.rs",
+  "old": "let own = mine >= MAX_PER_CALLER;",
+  "new": "let own = mine > MAX_PER_CALLER;",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "ipc_reply_token::freed_place_tests"
+  ]
+ },
+ {
+  "name": "push-frees-no-place",
+  "file": "src/syscall/microkernel/ipc/pending_reply/push.rs",
+  "old": "            queue.remove(at);\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "ipc_reply_token::freed_place_tests"
+  ]
+ },
+ {
+  "name": "push-never-asks-for-a-place",
+  "file": "src/syscall/microkernel/ipc/pending_reply/push.rs",
+  "old": "    if !admits(queue.len(), mine) {\n        if let Some(at) = reclaim(queue.iter().map(|e| (e.pid, e.given_up)), caller_pid) {\n            queue.remove(at);\n        }\n    }\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "ipc_reply_token::freed_place_tests"
+  ]
+ }
+]

@@ -16,11 +16,13 @@
 
 //! `push` queues a caller awaiting the reply of a server, refusing with
 //! `Refused::Gone` for a dead server or `Refused::Busy` when the caller
-//! already holds its share of the places of the server.
+//! already holds its share of the places of the server, none of them a
+//! call that gave up (reclaim.rs).
 
 use alloc::string::String;
 
 use super::entry::Entry;
+use super::reclaim::reclaim;
 use super::share::admits;
 use super::state::PENDING;
 
@@ -45,6 +47,12 @@ pub(in crate::syscall::microkernel::ipc) fn push(
         return Err(Refused::Gone);
     }
     let queue = &mut map.entry(server_pid).or_default().calls;
+    let mine = queue.iter().filter(|e| e.pid == caller_pid).count();
+    if !admits(queue.len(), mine) {
+        if let Some(at) = reclaim(queue.iter().map(|e| (e.pid, e.given_up)), caller_pid) {
+            queue.remove(at);
+        }
+    }
     let mine = queue.iter().filter(|e| e.pid == caller_pid).count();
     if admits(queue.len(), mine) {
         let request = super::request_ids::next(server_pid);

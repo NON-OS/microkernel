@@ -22,6 +22,8 @@
  * every other caller with EBUSY. The tests hold one caller to its share.
  */
 
+#[path = "../../../../src/syscall/microkernel/ipc/pending_reply/reclaim.rs"]
+pub mod reclaim;
 #[path = "../../../../src/syscall/microkernel/ipc/pending_reply/share.rs"]
 pub mod share;
 mod tests;
