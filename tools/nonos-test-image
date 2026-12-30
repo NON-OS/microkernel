@@ -154,6 +154,15 @@ def main(argv=None):
     if subprocess.run(cmd, cwd=ROOT).returncode:
         print("nonos-test-image: tools/nonos-dev-image failed; no stamp written", file=sys.stderr)
         return 1
+    return after_seal(rows, a.set, not_made)
+
+
+def after_seal(rows, which, not_made):
+    """What follows the seal: the models drive of the tiers the rows name,
+    packed in the copy, then the stamp. target/dev/tree is the link of the
+    copy to where its files live (nonos_dev_image/paths.py), as on a runner;
+    tools/nonos_test_image/test_runner_path.py walks this on such a link."""
+    tiers = models.tiers(rows)
     if tiers:
         (ROOT / models.EMPTY).mkdir(parents=True, exist_ok=True)
         for step in models.commands(ROOT, tiers):
@@ -163,7 +172,7 @@ def main(argv=None):
                 return 1
         print(f"nonos-test-image: {models.DRIVE}, the models drive of {', '.join(tiers)}", flush=True)
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    record = ti.stamp(ROOT, rows, commit, a.set, not_made)
+    record = ti.stamp(ROOT, rows, commit, which, not_made)
     path = ROOT / ti.STAMP
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
