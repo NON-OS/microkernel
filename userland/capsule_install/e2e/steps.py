@@ -18,6 +18,8 @@
 import os
 import time
 
+from qmp import let_go
+
 
 def until(serial, text, secs):
     """TEXT printed on serial after the step began, within SECS: a line an
@@ -47,8 +49,9 @@ def step(q, s, out, serial):
     elif kind == "shot":
         q.shot(os.path.join(out, arg + ".png"))
     elif kind == "key":
-        q.key(*arg.split("+"))
-        time.sleep(0.3)
+        keys = arg.split("+")
+        q.key(*keys)
+        time.sleep(let_go(len(keys), least=0.3))
     elif kind == "type":
         q.type_text(arg)
     elif kind == "until":

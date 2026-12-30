@@ -32,6 +32,7 @@ ROOT = HERE.parents[1]
 MUTANTS = json.loads((HERE / "batch_mutants.json").read_text())
 COPY = ("tools/nonos_drive/__init__.py", "tools/nonos_drive/batch.py", "tools/nonos_drive/test_batch.py",
         "tools/nonos-drive-batch", "userland/capsule_install/e2e/steps.py",
+        "userland/capsule_install/e2e/qmp.py",
         *(f"tools/nonos_drive/{m}.py" for m in ("step", "caption", "dump", "glide", "plug", "steer")))
 
 

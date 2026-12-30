@@ -16,16 +16,22 @@
 
 """What a type: step sends: every printable US character as the keys that
 type it, so a boot's typed line reaches the guest whole, and a character with
-no key refused before anything is sent, never dropped."""
+no key refused before anything is sent, never dropped. And that a step after
+a key: or hold: step finds every key of it up."""
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "userland/capsule_install/e2e"))
 
+import steps  # noqa: E402
 from qmp import Qmp, keys_for  # noqa: E402
+
+from . import step  # noqa: E402
 
 
 class Keys(unittest.TestCase):
@@ -112,6 +118,71 @@ class Typing(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             typed("ab", sent=sent)
         self.assertEqual(sent.events, tap("a"))
+
+
+class Queue:
+    """QEMU's two ways in, on a clock of its own: send-key returns at once
+    and queues its presses and releases a hold time apart, measured on QEMU
+    11.1; input-send-event goes in now, past that queue."""
+
+    def __init__(self):
+        self.now, self.events = 0.0, []
+
+    def sleep(self, secs):
+        self.now += secs
+
+    def cmd(self, name, **args):
+        if name == "input-send-event":
+            for e in args["events"]:
+                self.events.append((self.now, e["data"]["key"]["data"], e["data"]["down"]))
+            return {"return": {}}
+        keys = [k["data"] for k in args["keys"]]
+        for n, (key, down) in enumerate(tap(*keys)):
+            self.events.append((self.now + n * args["hold-time"] / 1000, key, down))
+        return {"return": {}}
+
+    def held_at(self, letter):
+        """The keys down as `letter` goes down."""
+        held = set()
+        for _, key, down in sorted(self.events, key=lambda e: e[0]):
+            if key == letter:
+                return held
+            (held.add if down else held.discard)(key)
+        raise AssertionError(f"{letter} was never pressed")
+
+
+class LetGo(unittest.TestCase):
+    def held(self, module, act, first):
+        """The keys still down as the letter typed after step `first` lands."""
+        queue, q = Queue(), Qmp.__new__(Qmp)
+        q.cmd = queue.cmd
+        with tempfile.TemporaryDirectory() as d, mock.patch("time.sleep", queue.sleep):
+            for s in (first, "type:k"):
+                self.assertTrue(act(q, s, Path(d), str(Path(d) / "serial.log")), module)
+        return queue.held_at("k")
+
+    def test_a_letter_typed_after_a_chord_finds_no_key_of_it_down(self):
+        for first in ("key:ctrl+alt+t", "key:ctrl+alt+shift+f", "key:ctrl+c", "key:ret",
+                      "hold:ctrl+alt:300", "hold:w:300"):
+            self.assertEqual(self.held("drive", step.run, first), set(), first)
+
+    def test_the_walks_of_the_installer_let_go_too(self):
+        for first in ("key:ctrl+alt+t", "key:meta_l+spc", "key:ret"):
+            self.assertEqual(self.held("install", steps.step, first), set(), first)
+
+    def test_a_pulse_of_a_walk_is_over_before_the_next(self):
+        queue, q = Queue(), Qmp.__new__(Qmp)
+        q.cmd = queue.cmd
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("")
+            with mock.patch("time.sleep", queue.sleep), mock.patch("time.time", lambda: queue.now):
+                self.assertFalse(step.seek(q, str(serial), [["w", "d"]], "near Stall", 3.0))
+        ups = [t for t, _, down in queue.events if not down]
+        starts = [t for n, (t, _, _) in enumerate(queue.events) if n % 4 == 0]
+        for n, start in enumerate(starts[1:], 1):
+            self.assertLess(max(ups[: 2 * n]), start)
+        self.assertGreater(len(starts), 2)
 
 
 if __name__ == "__main__":

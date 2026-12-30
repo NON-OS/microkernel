@@ -41,6 +41,15 @@ def keys_for(ch):
     raise ValueError(f"cannot type {ch!r}: no key for it on a US keyboard")
 
 
+def let_go(count, hold_ms=80, least=0.0):
+    """Seconds to wait after `Qmp.key` of `count` keys before anything else
+    is sent, at least `least`. send-key returns at once: QEMU then takes the
+    hold time after each press and each release, so the last of the keys comes
+    up 2 * count - 1 holds later, and the events of type_text do not queue
+    behind them. A letter sent sooner reaches the guest with Ctrl or Alt down."""
+    return max(least, (2 * count - 1) * hold_ms / 1000 + 0.05)
+
+
 class Qmp:
     def __init__(self, path, wait=30.0):
         end = time.time() + wait

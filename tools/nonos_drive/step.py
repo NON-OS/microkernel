@@ -22,6 +22,7 @@ import sys
 import threading
 import time
 
+from qmp import let_go
 from steps import until
 
 from .batch import desktop_state
@@ -333,7 +334,7 @@ def seek(q, serial, groups, text, secs):
         keys = groups[n % len(groups)]
         q.key(*(keys if (n // len(groups)) % 2 == 0 else keys[::-1]), hold_ms=200)
         n += 1
-        time.sleep(0.25)
+        time.sleep(let_go(len(keys), 200))
         # A let-go that reaches the machine late walks on past the place, so
         # it counts only once the figure is still there after the pulses.
         now = count(serial, text)
@@ -623,14 +624,16 @@ def take(q, s, out, serial, film=None):
         if not shot(q.shot(str(out / f"{arg}.png")), out / f"{arg}.png"):
             return False
     elif kind == "key":
-        if not sent(q.key(*arg.split("+")), arg):
+        keys = arg.split("+")
+        if not sent(q.key(*keys), arg):
             return False
-        time.sleep(0.3)
+        time.sleep(let_go(len(keys), least=0.3))
     elif kind == "hold":
         keys, _, ms = arg.rpartition(":")
-        if not sent(q.key(*keys.split("+"), hold_ms=int(ms)), keys):
+        names = keys.split("+")
+        if not sent(q.key(*names, hold_ms=int(ms)), keys):
             return False
-        time.sleep(int(ms) / 1000 + 0.3)
+        time.sleep(let_go(len(names), int(ms), least=int(ms) / 1000 + 0.3))
     elif kind == "seek":
         keys, text, secs = arg.split(":", 2)
         ok = seek(q, serial, [k.split("+") for k in keys.split(",")], text, float(secs))

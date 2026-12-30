@@ -298,5 +298,41 @@
   "file": "tools/nonos_drive/stuck_read.py",
   "old": "    if head[:4] != b\"\\x7fELF\" or head[4] != 2:\n        raise ValueError(\"not an ELF64 file\")\n",
   "new": ""
+ },
+ {
+  "name": "let-go-as-one-hold",
+  "file": "userland/capsule_install/e2e/qmp.py",
+  "old": "(2 * count - 1) * hold_ms / 1000 + 0.05",
+  "new": "hold_ms / 1000 + 0.05"
+ },
+ {
+  "name": "let-go-the-least-alone",
+  "file": "userland/capsule_install/e2e/qmp.py",
+  "old": "return max(least, (2 * count - 1) * hold_ms / 1000 + 0.05)",
+  "new": "return least"
+ },
+ {
+  "name": "key-step-one-pause",
+  "file": "tools/nonos_drive/step.py",
+  "old": "time.sleep(let_go(len(keys), least=0.3))",
+  "new": "time.sleep(0.3)"
+ },
+ {
+  "name": "hold-step-one-pause",
+  "file": "tools/nonos_drive/step.py",
+  "old": "time.sleep(let_go(len(names), int(ms), least=int(ms) / 1000 + 0.3))",
+  "new": "time.sleep(int(ms) / 1000 + 0.3)"
+ },
+ {
+  "name": "seek-pulse-one-pause",
+  "file": "tools/nonos_drive/step.py",
+  "old": "time.sleep(let_go(len(keys), 200))",
+  "new": "time.sleep(0.25)"
+ },
+ {
+  "name": "install-key-one-pause",
+  "file": "userland/capsule_install/e2e/steps.py",
+  "old": "time.sleep(let_go(len(keys), least=0.3))",
+  "new": "time.sleep(0.3)"
  }
 ]
