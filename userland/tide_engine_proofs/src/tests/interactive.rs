@@ -119,3 +119,54 @@ fn a_long_prompt_spans_waves_and_changes_nothing() {
         assert_eq!(capped(cap, true), whole, "at most {cap} rows a wave, drafted");
     }
 }
+
+/// The most rows any step of the lane of a chat carried, and the receipt
+/// of its request: an interactive session asking `prompt`, its engine
+/// capped at `cap` rows a wave when one is given.
+fn chat(cap: Option<usize>, prompt: &[u32]) -> (Receipt, usize) {
+    let m = open("qwen3");
+    let store = Whole { file: &m.file };
+    let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
+    let mut e = Engine::new(m.cfg, ID);
+    if let Some(cap) = cap {
+        e.set_rows_per_wave(cap);
+    }
+    let s = e.open_session(SessionSpec { priority: Priority::Interactive, ..spec(7) }).unwrap();
+    let r = e.submit(s, ask(prompt, 4)).unwrap();
+    let mut most = 0;
+    loop {
+        let made = e.step_interactive(&mut Resident::new(cx), None).unwrap();
+        if let Some(wave) = e.take_wave() {
+            most = most.max(wave.rows as usize);
+        }
+        if made == 0 && e.status(0).sessions_active == 0 {
+            break;
+        }
+    }
+    (e.receipt(r).unwrap(), most)
+}
+
+/// The rows of a wave are what its scratch is sized by, so a chat obeys
+/// the cap a wave session does: its long prompt is written over several
+/// steps of its lane, and it makes the tokens it makes in one.
+#[test]
+fn a_chat_writes_a_long_prompt_within_the_rows_of_a_wave() {
+    let prompt: Vec<u32> = (0..12u32).map(|t| (t * 5 + 1) % 64).collect();
+    let (whole, rows) = chat(Some(usize::MAX), &prompt);
+    assert_eq!(rows, prompt.len(), "uncapped, the prompt goes in one step");
+    for cap in [1, 4, 5] {
+        let (capped, most) = chat(Some(cap), &prompt);
+        assert!(most <= cap, "{most} rows in a step of a {cap}-row lane");
+        assert_eq!(capped, whole, "at most {cap} rows a step");
+    }
+}
+
+/// An engine caps its waves from the start: no request, however long its
+/// prompt, sizes the scratch of a wave past WAVE_ROWS rows.
+#[test]
+fn an_engine_caps_the_rows_of_a_wave_from_the_start() {
+    let m = open("qwen3");
+    let e = Engine::new(m.cfg, ID);
+    assert_eq!(e.rows_per_wave(), tide_engine::engine::WAVE_ROWS);
+    const { assert!(tide_engine::engine::WAVE_ROWS < usize::MAX) };
+}

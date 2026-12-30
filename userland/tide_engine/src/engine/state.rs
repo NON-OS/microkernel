@@ -35,6 +35,12 @@ pub struct ModelId {
     pub engine_version: u32,
 }
 
+/// The rows a wave carries unless the host sets another cap. A wave holds
+/// scratch for each of its rows in every layer it runs (the activations of
+/// the feed-forward among them), so this bounds the scratch of a wave
+/// whatever a request asks: a longer prompt is written over several waves.
+pub const WAVE_ROWS: usize = 256;
+
 pub struct Engine {
     pub cfg: Config,
     pub(super) sessions: Vec<Session>,
@@ -101,16 +107,21 @@ impl Engine {
             draft: None,
             accepted: 0,
             prefixes: Vec::new(),
-            rows_per_wave: usize::MAX,
+            rows_per_wave: WAVE_ROWS,
             last_wave: None,
             memo: Memo::default(),
             lessons: Lessons::default(),
         }
     }
 
-    /// Caps the rows a wave carries (at least one); unlimited by default.
+    /// Caps the rows a wave carries (at least one); WAVE_ROWS by default.
     pub fn set_rows_per_wave(&mut self, rows: usize) {
         self.rows_per_wave = rows.max(1);
+    }
+
+    /// The most rows a wave of either lane carries.
+    pub fn rows_per_wave(&self) -> usize {
+        self.rows_per_wave
     }
 
     /// The last wave run since the host last asked, for its event log.
