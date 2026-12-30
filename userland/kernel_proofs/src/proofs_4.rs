@@ -17,12 +17,20 @@
 //! Host proofs, group 4 of 9: test modules mounted by path
 //! from proofs.rs, each at its own file.
 
+#[path = "../../../src/process/exit/end_said_rule.rs"]
+pub mod end_said_rule;
+#[path = "end_said_tests.rs"]
+mod end_said_tests;
 /// The entropy capsule's bytes, health-tested and mixed.
 #[path = "entropy_health/mod.rs"]
 pub mod entropy_health;
+#[path = "../../../src/arch/trap/contract/fault_said_rule.rs"]
+pub mod fault_said_rule;
 /// A claimed function is reset at claim and at release (K10a).
 #[path = "function_reset/mod.rs"]
 pub mod function_reset;
+#[path = "gone_owner_tests.rs"]
+mod gone_owner_tests;
 /// A holder's grant window and quota.
 #[path = "grant_window/mod.rs"]
 pub mod grant_window;
@@ -31,12 +39,6 @@ pub mod grant_window;
 pub mod held_list;
 #[path = "held_list_tests.rs"]
 mod held_list_tests;
-#[path = "../../../src/process/exit/end_said_rule.rs"]
-pub mod end_said_rule;
-#[path = "../../../src/arch/trap/contract/fault_said_rule.rs"]
-pub mod fault_said_rule;
-#[path = "end_said_tests.rs"]
-mod end_said_tests;
 /// A capsule over the image ceiling is refused at spawn.
 #[path = "image_ceiling/mod.rs"]
 pub mod image_ceiling;
