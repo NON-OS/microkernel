@@ -43,8 +43,8 @@ const BACK: Key = ("Esc", "Back");
 pub fn draw(ctx: &Context) {
     let (sub, keys): (&[u8], &[Key]) = match ctx.lock.stage {
         Stage::New if ctx.navigation.can_defer_lock() && ctx.lock.new.is_empty() => (
-            b"Type a passphrase, or press Enter to choose the mode first.",
-            &[TYPE, ("Enter", "Choose the mode first"), BACK],
+            b"Type a passphrase. To install to a disk, press Enter and choose Install first.",
+            &[TYPE, ("Enter", "Install first"), BACK],
         ),
         Stage::New => (b"Type a passphrase for the lock screen.", &[TYPE, NEXT, BACK]),
         Stage::Again => (b"Type the same passphrase again.", &[TYPE, NEXT, ("Esc", "Start over")]),
