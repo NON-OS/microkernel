@@ -19,7 +19,7 @@ Notices show at the bottom right, three at a time, the oldest at the top. More t
 
 | Menu | Rows |
 |---|---|
-| App name, or `Desktop` | `Focus Window` (or `Refresh Desktop`), `About this system`, `Display Input`, `Power Off` |
+| App name, or `Desktop` | `Focus Window` (or `Refresh Desktop`), `About this system`, `Switch monitor input`, `Power Off` |
 | `File` | `New Folder`, `New File`, `Open Files` |
 | `View` | `Refresh Desktop` |
 | `Go` | `Terminal`, `Browser`, `Settings` |
