@@ -19,10 +19,14 @@
 //! server never receives its own lines as requests from itself and a parent
 //! draining a child's output never takes the child's requests.
 
+#[path = "../../../../src/ipc/nonos_inbox/answers_name.rs"]
+mod answers_name;
 #[path = "../../../../src/ipc/nonos_inbox/own_names.rs"]
 mod own_names;
 #[path = "../../../../src/syscall/microkernel/ipc/sender_pid.rs"]
 mod sender_pid;
 
+#[cfg(test)]
+mod answers_tests;
 #[cfg(test)]
 mod tests;

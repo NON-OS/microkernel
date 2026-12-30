@@ -28,6 +28,7 @@
 //! called from `process::exit::finalize_teardown` to drop a dying capsule
 //! `proc.{pid}` inbox along with everything still queued in it.
 
+pub mod answers_name;
 mod budget;
 mod drop_pid;
 mod enqueue;

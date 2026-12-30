@@ -49,7 +49,7 @@ What each line rests on:
   the mixes are taken from the signed directory.
 - Device memory is `Confined` only by a current document of the TPM, at the time
   it was signed. A document that says open stands however old it is, and a group
-  that two devices share is not confined ([`userland/capsule_about/src/about/data/proofs/judge/machine.rs:119-146`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L119-L146 "memory_of")).
+  that two devices share is not confined ([`userland/capsule_about/src/about/data/proofs/judge/machine.rs:118-145`](../../userland/capsule_about/src/about/data/proofs/judge/machine.rs#L118-L145 "memory_of")).
 - Every line but the two records of the loader counts as proven only over a
   proven kernel ([`userland/capsule_about/src/about/data/proofs/judge/step.rs:93-99`](../../userland/capsule_about/src/about/data/proofs/judge/step.rs#L93-L99 "backed")).
 
@@ -98,7 +98,7 @@ The `attest` service, `systems.nonos.attest`, listens on port 4444
 any capsule that holds `IPC`, the bit a service
 [endpoint](../overview/glossary-dma-pool.md#endpoint) asks of senders by default
 (`required_caps`,
-[`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:121`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L121 "required_caps")).
+[`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:122`](../../src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs#L122 "required_caps")).
 `OP_PROOF_INVARIANTS` returns seven invariants, each with a verdict
 (`INVARIANTS`, `userland/capsule_attest/src/state/invariants/table.rs`).
 Three are checked against the live process table: `SECRETS NOT LOGGED`,

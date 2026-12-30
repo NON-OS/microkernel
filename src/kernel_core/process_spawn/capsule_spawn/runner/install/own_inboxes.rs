@@ -22,6 +22,7 @@
 extern crate alloc;
 
 use super::super::super::spec::SpawnError;
+use crate::ipc::nonos_inbox::answers_name::{answers, ANSWERS_CAPACITY};
 use crate::ipc::nonos_inbox::{self, own_names};
 use crate::process::stdio_route::{ErrRoute, Routes};
 
@@ -47,5 +48,12 @@ pub(super) fn register(pid: u32, stdio: Routes) -> Result<(), SpawnError> {
      * capsule has one, and a parent refused by a full one feeds it later.
      */
     nonos_inbox::register_inbox_with_capacity(&own_names::stdin(pid), pid, STDIN_CAPACITY)
+        .map_err(|_| SpawnError::ProcessCreation)
+}
+
+/// `answers.<pid>`, for a capsule spawned with a reply inbox: its own calls
+/// are answered there (ipc/reply_inbox.rs).
+pub(super) fn register_answers(pid: u32) -> Result<(), SpawnError> {
+    nonos_inbox::register_inbox_with_capacity(&answers(pid), pid, ANSWERS_CAPACITY)
         .map_err(|_| SpawnError::ProcessCreation)
 }

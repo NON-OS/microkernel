@@ -64,6 +64,7 @@ fn code(src: &str) -> Vec<&str> {
 const GIVEN_BACK: &[(&str, &str)] = &[
     ("adopt_endpoint(params.reply_inbox, pid", "release_reply_name(reply.as_str(), pid)"),
     ("own_inboxes::register(pid", "nonos_inbox::unregister_for_pid(pid)"),
+    ("own_inboxes::register_answers(pid", "nonos_inbox::unregister_for_pid(pid)"),
     ("load_elf_into_pid(", "address_space::lifecycle::release(&pcb)"),
     ("allocate_kernel_stack(pid)", "defer_kernel_stack_release(pid)"),
     ("allocate_user_stack(pid)", "address_space::lifecycle::release(&pcb)"),

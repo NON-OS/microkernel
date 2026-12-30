@@ -64,6 +64,10 @@ impl Inbox {
         drop(q);
         self.stats.record_dequeue();
         #[cfg(feature = "nonos-dev-attest")]
+        if crate::ipc::nonos_inbox::answers_name::is_answers(&msg.to) {
+            return Some(msg);
+        }
+        #[cfg(feature = "nonos-dev-attest")]
         crate::process::stuck::drained(self.owner);
         Some(msg)
     }

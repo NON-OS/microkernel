@@ -24,7 +24,7 @@
 pub(crate) enum Owner {
     /// Not registered.
     Missing,
-    /// A spawn's reply inbox, which the kernel holds for the process.
+    /// A spawn's reply inbox: the kernel reads it, so no call is answered there.
     Kernel,
     Pid(u32),
 }
@@ -35,8 +35,6 @@ pub(crate) struct Facts<'a> {
     pub(crate) recorded: &'a str,
     /// The inbox the caller's pid names now.
     pub(crate) names_now: &'a str,
-    /// Whether that name is the process's own reply inbox, not `proc.<pid>`.
-    pub(crate) named: bool,
     pub(crate) owner: Owner,
     pub(crate) caller: u32,
     /// The caller is in the table and neither a zombie nor terminated.
@@ -60,12 +58,7 @@ pub(crate) fn admit(f: &Facts) -> Result<(), Refused> {
     if f.names_now != f.recorded {
         return Err(Refused::NotItsInbox);
     }
-    let owned = match f.owner {
-        Owner::Pid(p) => p == f.caller,
-        Owner::Kernel => f.named,
-        Owner::Missing => false,
-    };
-    if !owned {
+    if f.owner != Owner::Pid(f.caller) {
         return Err(Refused::NotItsOwner);
     }
     if !f.reachable {

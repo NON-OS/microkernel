@@ -39,7 +39,6 @@ pub(super) fn admits(server: u32, inbox: &str, caller: u32) -> bool {
     let facts = Facts {
         recorded: inbox,
         names_now: &names_now,
-        named: pcb.as_ref().and_then(|p| p.reply_inbox()).is_some(),
         owner,
         caller,
         alive,

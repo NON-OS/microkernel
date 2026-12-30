@@ -107,6 +107,7 @@ fn finish(
         .map_err(|_| SpawnError::EndpointCollision)?;
     super::place::kept(params.on_behalf_of).and(super::parent_live::live(pid, parent))?;
     super::own_inboxes::register(pid, params.stdio)?;
+    super::own_inboxes::register_answers(pid)?;
     let entry = load_elf_into_pid((image, verdict.measurement()), pid, params.debug_tag)?;
     super::staged_run::loaded(params, image)?;
     let caps = params.caps_bits;
