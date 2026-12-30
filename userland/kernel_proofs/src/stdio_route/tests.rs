@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::route::{
-    may_drain, NotTheParent, err_step, step, when_full, ErrRoute, ErrStep, Full, Route, Routes, StdinRoute, Step, MAX_HOPS, ROUTE_BITS,
-    STDERR_BITS, STDIN_BITS,
+    err_step, has_reader, may_drain, step, when_full, ErrRoute, ErrStep, Full, NotTheParent, Route,
+    Routes, StdinRoute, Step, MAX_HOPS, ROUTE_BITS, STDERR_BITS, STDIN_BITS,
 };
 
 #[test]
@@ -24,7 +24,10 @@ fn zero_is_what_every_start_had_before() {
     // A request with nothing set, as every caller sent until now, keeps the
     // the inbox of capsule and its drop-when-full.
     assert_eq!(Routes::from_request(0), Some(Routes::DEFAULT));
-    assert_eq!(Routes::DEFAULT, Routes { stdout: Route::Own, stderr: ErrRoute::Stdout, stdin: StdinRoute::Own });
+    assert_eq!(
+        Routes::DEFAULT,
+        Routes { stdout: Route::Own, stderr: ErrRoute::Stdout, stdin: StdinRoute::Own }
+    );
     // And stderr with it, one stream as before stderr had a route.
     assert_eq!(err_step(Routes::DEFAULT.stderr), ErrStep::AsStdout);
     assert_eq!(step(Route::Own), Step::Inbox(Route::Own));
@@ -50,9 +53,15 @@ fn each_set_of_routes_reads_back_from_its_bits() {
 
 #[test]
 fn every_bit_outside_the_three_fields_is_refused() {
-    for bit in (0..32).map(|b| 1u32 << b).filter(|b| b & (ROUTE_BITS | STDERR_BITS | STDIN_BITS) == 0) {
+    for bit in
+        (0..32).map(|b| 1u32 << b).filter(|b| b & (ROUTE_BITS | STDERR_BITS | STDIN_BITS) == 0)
+    {
         assert_eq!(Routes::from_request(bit), None, "bit {bit:#x}");
-        assert_eq!(Routes::from_request(bit | 1 | (1 << 2) | (1 << 4)), None, "bit {bit:#x} with all three routes");
+        assert_eq!(
+            Routes::from_request(bit | 1 | (1 << 2) | (1 << 4)),
+            None,
+            "bit {bit:#x} with all three routes"
+        );
     }
     assert_eq!(Routes::from_request(u32::MAX), None);
 }
@@ -83,13 +92,19 @@ fn stdin_values_not_yet_given_a_meaning_are_refused() {
 #[test]
 fn the_three_routes_are_independent() {
     let r = Routes::from_request(3 | (1 << 4)).expect("null stdout, inherited stdin");
-    assert_eq!(r, Routes { stdout: Route::Null, stderr: ErrRoute::Stdout, stdin: StdinRoute::Parent });
+    assert_eq!(
+        r,
+        Routes { stdout: Route::Null, stderr: ErrRoute::Stdout, stdin: StdinRoute::Parent }
+    );
     let r = Routes::from_request(1).expect("piped stdout, own stdin");
     assert_eq!(r, Routes { stdout: Route::Pipe, stderr: ErrRoute::Stdout, stdin: StdinRoute::Own });
     let r = Routes::from_request(1 | (1 << 2)).expect("both piped");
     assert_eq!(r, Routes { stdout: Route::Pipe, stderr: ErrRoute::Pipe, stdin: StdinRoute::Own });
     let r = Routes::from_request(2 | (3 << 2) | (1 << 4)).expect("inherited stdout, no stderr");
-    assert_eq!(r, Routes { stdout: Route::Parent, stderr: ErrRoute::Null, stdin: StdinRoute::Parent });
+    assert_eq!(
+        r,
+        Routes { stdout: Route::Parent, stderr: ErrRoute::Null, stdin: StdinRoute::Parent }
+    );
 }
 
 #[test]
@@ -135,4 +150,14 @@ fn only_the_parent_may_drain_a_childs_output() {
             assert_eq!(ok, parent == Some(caller), "caller {caller} parent {parent:?}");
         }
     }
+}
+
+#[test]
+fn only_output_a_process_launched_has_a_reader() {
+    assert!(has_reader(Some(7)));
+    assert!(has_reader(Some(u32::MAX)));
+    // Started by the kernel at boot: no process may drain it.
+    assert!(!has_reader(Some(0)));
+    // No record of it: nobody reads it either.
+    assert!(!has_reader(None));
 }

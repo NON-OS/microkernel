@@ -16,15 +16,16 @@
 
 //! The inboxes a capsule owns from its first moment (own_names.rs):
 //! `proc.<pid>`, where its requests arrive, `stdin.<pid>`, what its parent
-//! feeds it, and `stdout.<pid>`, what it prints, for its parent to drain;
-//! and `stderr.<pid>` for a child whose parent pipes its stderr apart.
+//! feeds it, and `stdout.<pid>`, what it prints, for its parent to drain,
+//! when a process launched it; and `stderr.<pid>` for a child whose parent
+//! pipes its stderr apart.
 
 extern crate alloc;
 
 use super::super::super::spec::SpawnError;
 use crate::ipc::nonos_inbox::answers_name::{answers, ANSWERS_CAPACITY};
 use crate::ipc::nonos_inbox::{self, own_names};
-use crate::process::stdio_route::{ErrRoute, Routes};
+use crate::process::stdio_route::{has_reader, ErrRoute, Routes};
 
 /// Messages a capsule's stdin inbox holds before its parent is told EBUSY.
 const STDIN_CAPACITY: usize = 64;
@@ -32,8 +33,15 @@ const STDIN_CAPACITY: usize = 64;
 pub(super) fn register(pid: u32, stdio: Routes) -> Result<(), SpawnError> {
     nonos_inbox::register_inbox(&own_names::requests(pid), pid)
         .map_err(|_| SpawnError::ProcessCreation)?;
-    nonos_inbox::register_inbox(&own_names::stdout(pid), pid)
-        .map_err(|_| SpawnError::ProcessCreation)?;
+    /*
+     * Only where a process launched it, so a parent may drain it: what a
+     * child of the kernel prints goes to serial alone, never held in an
+     * inbox that fills once and stays full for the whole boot.
+     */
+    if has_reader(crate::process::get_parent_pid(pid)) {
+        nonos_inbox::register_inbox(&own_names::stdout(pid), pid)
+            .map_err(|_| SpawnError::ProcessCreation)?;
+    }
     /*
      * Only where something reads it: any other stderr goes by a route that
      * ends in some process's stdout, a parent's stderr pipe, or nowhere.

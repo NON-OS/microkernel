@@ -75,6 +75,13 @@ pub fn may_drain(caller: u32, parent: Option<u32>) -> Result<(), NotTheParent> {
     }
 }
 
+/// Whether the output of a process whose parent is `parent` has a reader:
+/// only a process may drain it (`may_drain`), so a child of the kernel,
+/// parent 0, has none, and nothing it prints is kept for one.
+pub fn has_reader(parent: Option<u32>) -> bool {
+    parent.is_some_and(|p| may_drain(p, Some(p)).is_ok())
+}
+
 /// What a write to a full inbox, reached by `route`, comes to.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Full {
