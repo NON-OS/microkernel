@@ -32,6 +32,8 @@ pub(crate) const NOT_IN_A_RELEASE: &str =
      is not part of it.";
 
 pub(crate) fn dispatch(op: u16, body: &str) -> (i32, String) {
+    // The prover's pool, before any work of the wallet's (pool.rs).
+    crate::pool::ready();
     let fields: Vec<&str> = if body.is_empty() { Vec::new() } else { body.split('\n').collect() };
     match op {
         OP_LOCK => now(ops::lock()),

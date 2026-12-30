@@ -6829,6 +6829,8 @@
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_shield/src/pool_rule.rs",
+   "userland/capsule_shield/src/pool_rule_test.rs",
    "userland/capsule_shield_vectors",
    "userland/libc"
   ],
@@ -16971,6 +16973,8 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_shield/src/pool_rule.rs",
+   "userland/capsule_shield/src/pool_rule_test.rs",
    "userland/capsule_shield_vectors/src",
    "userland/capsule_shield_vectors/vectors",
    "userland/shield_vectors_proofs"

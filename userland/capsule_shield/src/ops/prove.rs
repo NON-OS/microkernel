@@ -27,7 +27,7 @@ use super::{refuse, Answer};
 /// The open wallet, made ready to prove: a thread for the prover, and the
 /// shipped periodic cache in its folder.
 pub(super) fn prover() -> Result<Arc<Wallet>, String> {
-    if crate::pool::workers() == 0 {
+    if crate::pool::ready() == 0 {
         return refuse("No thread could be started for the prover.");
     }
     /* The folder and the wallet are taken and the lock let go before the cache is written:

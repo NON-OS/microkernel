@@ -18,13 +18,17 @@
 //!
 //! nox_prover runs its parallel phases on rayon's global pool, and the work
 //! runs on the pool's workers, not on the job thread that called it. So the
-//! pool is built here once, before any job: one worker per core the kernel
-//! has online (std::thread::available_parallelism, from MkProcStat), each
-//! with a stack sized here, since a NONOS thread stack is a plain heap
-//! allocation with no guard page beneath it. When that many workers cannot
-//! be had, one; the proof is the same bytes either way, only slower.
+//! pool is built here once, before any job: a worker for each core the
+//! kernel has online but one (std::thread::available_parallelism, from
+//! MkProcStat; nonos.shield's pool_rule.rs), each with a stack sized here,
+//! since a NONOS thread stack is a plain heap allocation with no guard page
+//! beneath it. When that many workers cannot be had, one; the proof is the
+//! same bytes either way, only slower.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[path = "../../capsule_shield/src/pool_rule.rs"]
+mod pool_rule;
 
 /// A worker's stack: four times the 2 MiB a rayon worker gets on Linux and
 /// on the phones, where the same prover runs.
@@ -36,12 +40,13 @@ fn build(threads: usize) -> bool {
     rayon::ThreadPoolBuilder::new().num_threads(threads).stack_size(STACK).build_global().is_ok()
 }
 
-/// Build the pool: a worker per online core, or one.
+/// Build the pool: a worker for each online core but one, or one.
 pub fn start() {
     let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
-    let built = if build(cores) {
-        cores
-    } else if cores > 1 && build(1) {
+    let want = pool_rule::workers_for(cores);
+    let built = if build(want) {
+        want
+    } else if want > 1 && build(1) {
         1
     } else {
         0

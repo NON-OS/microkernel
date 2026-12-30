@@ -16,10 +16,10 @@
 
 //! Test 5, on the machine: the four pinned production wallet vectors proved
 //! by the nox_prover nonos.shield links, built as nonos.shield is built
-//! (the std layer, its heap, a rayon worker per online core), each proof
-//! and its format 7 form held to the pinned bytes. One serial line per
-//! check, PASS or FAIL, then a DONE line with the count. Development
-//! images only.
+//! (the std layer, its heap, a rayon worker for each online core but
+//! one), each proof and its format 7 form held to the pinned bytes. One
+//! serial line per check, PASS or FAIL, then a DONE line with the count.
+//! Development images only.
 //!
 //! The first vector proves from nothing, as a wallet with no cache would,
 //! and the tree it builds must be the cache nonos.shield ships. The other
