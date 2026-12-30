@@ -13,7 +13,7 @@ A caller sends 16-byte `frame_v1` frames and a body to the service
 (4621) ([`abi/engine.toml:18`](../../../abi/engine.toml#L18 "size_bytes"),
 [`capsule_tide/Capsule.mk:8`](../../../userland/capsule_tide/Capsule.mk#L8 "CAPSULE_SERVICE_ENDPOINT"),
 [`capsule_tide/Capsule.mk:9`](../../../userland/capsule_tide/Capsule.mk#L9 "CAPSULE_REPLY_ENDPOINT")). Errors are
-negative errnos from `abi/syscalls.toml` ([`src/error.rs:26`](../../../userland/tide_abi/src/error.rs#L26 "EINVAL")).
+negative errnos from `abi/syscalls.toml` ([`src/error.rs:29`](../../../userland/tide_abi/src/error.rs#L29 "EINVAL")).
 
 | Op | Number | What it does |
 |---|---|---|
@@ -91,8 +91,9 @@ second as a kernel log line for the producer of the event log
 
 | Errno | When |
 |---|---|
-| `EINVAL` | A malformed frame or a count that disagrees with the length ([`src/error.rs:46`](../../../userland/tide_abi/src/error.rs#L46 "WireError")) |
+| `EINVAL` | A malformed frame or a count that disagrees with the length ([`src/error.rs:49`](../../../userland/tide_abi/src/error.rs#L49 "WireError")) |
 | `ENOENT` | No such model, session, prefix or request, or one another process opened ([`engine/sessions.rs:73`](../../../userland/tide_engine/src/engine/sessions.rs#L73 "ENOENT")) |
+| `ESRCH` | A model, session or request of an engine.tide that ended, refused by the engine started again ([`service/table.rs:94`](../../../userland/tide_engine/src/service/table.rs#L94 "this_start")) |
 | `EACCES` | A digest the catalogue does not pin, or bytes that do not hash to it ([`host/open.rs:61`](../../../userland/capsule_tide/src/host/open.rs#L61 "EACCES")) |
 | `ENOMEM` | No room in the heap for the whole cache of a request ([`engine/sessions.rs:93`](../../../userland/tide_engine/src/engine/sessions.rs#L93 "ENOMEM")) |
 | `EBUSY` | The session already has a request running ([`engine/submit.rs:42`](../../../userland/tide_engine/src/engine/submit.rs#L42 "EBUSY")) |

@@ -25,8 +25,9 @@ use tide_abi::{Handle, Op, Poll, Reader, Submit, TokensReply, WireError, MAX_FRA
 const POLL_MAX: usize = (MAX_FRAME_BYTES - 16 - 32) / 4;
 
 /// Each engine numbers its requests from 1; the request of the ABI id is the
-/// model handle above the number of the engine, unique across engines.
-pub(super) const LOCAL_BITS: u32 = 40;
+/// model handle above the number of the engine, unique across engines and,
+/// the handle naming the start of the engine, across its starts.
+pub(super) const LOCAL_BITS: u32 = 32;
 
 pub(super) fn global(model: u32, local: u64) -> u64 {
     (model as u64) << LOCAL_BITS | local

@@ -48,30 +48,58 @@ pub(super) struct Named {
 pub struct Service {
     pub(super) models: Vec<Model>,
     pub(super) sessions: Vec<Named>,
+    /// What this start of the engine is named by: the high bits of every
+    /// handle (its low 16) and session id (all 32) it gives.
+    start: u32,
     next_handle: u32,
-    next_session: u64,
+    next_session: u32,
 }
 
 impl Default for Service {
     fn default() -> Service {
-        Service { models: Vec::new(), sessions: Vec::new(), next_handle: 1, next_session: 1 }
+        Service::started(0)
     }
 }
 
 impl Service {
+    /// The service of a start of the engine named `start`, a number no
+    /// other start of it on the machine has (engine.tide gives its pid): a
+    /// handle or session of an engine that ended is refused with ESRCH,
+    /// never taken for one the engine that answers now gave.
+    pub fn started(start: u32) -> Service {
+        Service { models: Vec::new(), sessions: Vec::new(), start, next_handle: 1, next_session: 1 }
+    }
+
     pub(super) fn new_handle(&mut self) -> u32 {
-        let h = self.next_handle;
-        self.next_handle += 1;
-        h
+        loop {
+            let h = (self.start & 0xffff) << 16 | self.next_handle;
+            self.next_handle = self.next_handle % 0xffff + 1;
+            if !self.models.iter().any(|m| m.handle == h) {
+                return h;
+            }
+        }
     }
 
     pub(super) fn session_id(&mut self) -> u64 {
-        let s = self.next_session;
-        self.next_session += 1;
-        s
+        loop {
+            let s = u64::from(self.start) << 32 | u64::from(self.next_session);
+            self.next_session = self.next_session % u32::MAX + 1;
+            if !self.sessions.iter().any(|n| n.id == s) {
+                return s;
+            }
+        }
+    }
+
+    /// ESRCH for a handle another start of the engine gave.
+    pub(super) fn this_start(&self, handle: u32) -> Result<(), i32> {
+        match handle >> 16 == self.start & 0xffff {
+            true => Ok(()),
+            false => Err(errno::ESRCH),
+        }
     }
 
     pub(super) fn model(&mut self, handle: u32) -> Result<&mut Model, i32> {
+        self.this_start(handle)?;
         self.models.iter_mut().find(|m| m.handle == handle).ok_or(errno::ENOENT)
     }
 
@@ -79,6 +107,7 @@ impl Service {
     /// opened it does. Anyone else is answered as for a model that is not
     /// open, so trying handles learns nothing.
     pub(super) fn model_of(&mut self, handle: u32, caller: u32) -> Result<&mut Model, i32> {
+        self.this_start(handle)?;
         let mine = |m: &&mut Model| m.handle == handle && m.owner == caller;
         self.models.iter_mut().find(mine).ok_or(errno::ENOENT)
     }
@@ -87,6 +116,9 @@ impl Service {
     /// opened it does. Anyone else is answered as for a session that does
     /// not exist, so trying ids learns nothing.
     pub(super) fn named(&self, id: u64, caller: u32) -> Result<Named, i32> {
+        if id >> 32 != u64::from(self.start) {
+            return Err(errno::ESRCH);
+        }
         let mine = |s: &&Named| s.id == id && s.owner == caller;
         self.sessions.iter().find(mine).copied().ok_or(errno::ENOENT)
     }

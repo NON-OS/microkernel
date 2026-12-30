@@ -198,6 +198,10 @@ fn each_failure_ends_the_ask_with_its_line() {
         (vec![(Op::OpenModel, Say::Fail(errno::ENOENT))], "the coder model is not on this machine"),
         (vec![(Op::OpenSession, Say::Fail(errno::EBUSY))], "engine.tide is busy with other work"),
         (
+            vec![(Op::Submit, Say::Fail(errno::ESRCH))],
+            "engine.tide started again since this model was opened",
+        ),
+        (
             vec![(Op::OpenModel, Say::Fail(errno::ENOMEM))],
             "engine.tide has no memory for the coder model",
         ),

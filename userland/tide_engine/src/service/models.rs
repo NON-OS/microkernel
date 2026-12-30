@@ -56,6 +56,7 @@ impl Service {
         let h: Handle = only(r)?;
         done(r)?;
         let handle = u32::try_from(h.id).map_err(|_| errno::EINVAL)?;
+        self.this_start(handle)?;
         // Another process is answered as for a model that is not open.
         let at = self
             .models

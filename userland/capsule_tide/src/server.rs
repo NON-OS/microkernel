@@ -32,7 +32,9 @@ const WAVE_WIDTH: usize = 32;
 pub fn run(sized: crate::memory::Sized) -> ! {
     crate::stats::workers(crate::workers::hire());
     let mut host = TideHost::new(sized.budget, sized.class);
-    let mut service = Service::default();
+    // Its handles and sessions are named by this start, its pid, so those
+    // of an engine.tide that ended are refused, never taken for its own.
+    let mut service = Service::started(nonos_libc::mk_getpid());
     #[cfg(feature = "gate")]
     crate::gate::run(&mut host, &mut service);
     let (mut inbox, mut outbox) = (vec![0u8; MAX_FRAME_BYTES], vec![0u8; MAX_FRAME_BYTES]);
@@ -40,8 +42,7 @@ pub fn run(sized: crate::memory::Sized) -> ! {
         // Idle, the receive waits IDLE_MS, and a night runs if nothing came.
         let wait = if service.busy() { MK_IPC_NO_WAIT } else { crate::night::IDLE_MS };
         let mut sender = 0u32;
-        let got =
-            ipc_recv_from(SERVICE_PORT, &mut inbox[..], wait, &mut sender, None);
+        let got = ipc_recv_from(SERVICE_PORT, &mut inbox[..], wait, &mut sender, None);
         if let (Ok(n), true) = (usize::try_from(got), sender != 0) {
             // A message that is no frame gets no reply: there is no op to
             // answer it under, and the wait of the caller ends it. The

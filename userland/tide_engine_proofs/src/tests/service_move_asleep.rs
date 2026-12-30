@@ -31,7 +31,7 @@ fn a_session_asleep_moved_as_bytes_answers_as_where_it_stayed() {
     let kept = kept(&models);
     let mut h = Tiny::new(&kept);
     let (mut stays, _, sess) = started(&mut h, 0);
-    let stayed = finished(&mut stays, &mut h, sess, 1 << 40 | 1);
+    let stayed = finished(&mut stays, &mut h, sess, 1 << 32 | 1);
     let (mut a, _, sess) = started(&mut h, 2);
     assert_eq!(call(&mut a, &mut h, Op::Hibernate, &Handle { id: sess }, &[]).0, 0);
     assert_eq!(h.shelf.0.len(), 1, "its cache is in the vault");

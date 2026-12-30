@@ -9,18 +9,19 @@ body of the call ([`abi/engine.toml:17-25`](../../abi/engine.toml#L17-L25 "frame
 a negative errno from `abi/syscalls.toml` `[errors]`, in which case it has
 no body ([`abi/engine.toml:15-16`](../../abi/engine.toml#L15-L16 "flags.reply")). A body that carries tokens ends in a `u32` array whose length a
 count field before it gives ([`abi/engine.toml:3-4`](../../abi/engine.toml#L3-L4 "u32 array")); a frame whose length disagrees with its counts
-is `EINVAL` ([`userland/tide_abi/src/error.rs:31-36`](../../userland/tide_abi/src/error.rs#L31-L36 "Trailing")). A frame is at most 1 MiB, the IPC message limit ([`abi/engine.toml:11`](../../abi/engine.toml#L11 "max_frame_bytes")).
+is `EINVAL` ([`userland/tide_abi/src/error.rs:34-39`](../../userland/tide_abi/src/error.rs#L34-L39 "Trailing")). A frame is at most 1 MiB, the IPC message limit ([`abi/engine.toml:11`](../../abi/engine.toml#L11 "max_frame_bytes")).
 
 | Errno | When |
 |---|---|
-| `EINVAL` | Malformed frame, unknown enum value, a count that disagrees with the length ([`userland/tide_abi/src/error.rs:47-53`](../../userland/tide_abi/src/error.rs#L47-L53 "errno")) |
-| `ENOSYS` | An op this engine version does not know ([`userland/tide_abi/src/error.rs:49`](../../userland/tide_abi/src/error.rs#L49 "UnknownOp")) |
-| `ENOENT` | No such model handle, session, prefix or request, a session another process opened ([`userland/tide_engine/src/service/table.rs:88-91`](../../userland/tide_engine/src/service/table.rs#L88-L91 "named")), a model another process opened, named by any call ([`userland/tide_engine/src/service/table.rs:81-84`](../../userland/tide_engine/src/service/table.rs#L81-L84 "model_of")), or the close of such a model ([`userland/tide_engine/src/service/models.rs:63`](../../userland/tide_engine/src/service/models.rs#L63 "m.owner == caller")) |
+| `EINVAL` | Malformed frame, unknown enum value, a count that disagrees with the length ([`userland/tide_abi/src/error.rs:50-56`](../../userland/tide_abi/src/error.rs#L50-L56 "errno")) |
+| `ENOSYS` | An op this engine version does not know ([`userland/tide_abi/src/error.rs:52`](../../userland/tide_abi/src/error.rs#L52 "UnknownOp")) |
+| `ENOENT` | No such model handle, session, prefix or request, a session another process opened ([`userland/tide_engine/src/service/table.rs:117-123`](../../userland/tide_engine/src/service/table.rs#L117-L123 "named")), a model another process opened, named by any call ([`userland/tide_engine/src/service/table.rs:109-113`](../../userland/tide_engine/src/service/table.rs#L109-L113 "model_of")), or the close of such a model ([`userland/tide_engine/src/service/models.rs:64`](../../userland/tide_engine/src/service/models.rs#L64 "m.owner == caller")) |
+| `ESRCH` | A model handle, session or request an engine.tide gave before it ended: each carries the start of the engine that gave it, and the engine started again refuses it, never taking it for one of its own ([`userland/tide_engine/src/service/table.rs:94-99`](../../userland/tide_engine/src/service/table.rs#L94-L99 "this_start"), [`userland/tide_engine/src/service/table.rs:118-121`](../../userland/tide_engine/src/service/table.rs#L118-L121 "ESRCH")) |
 | `EACCES` | A model digest the signed catalogue does not pin ([`userland/capsule_tide/src/host/open.rs:61`](../../userland/capsule_tide/src/host/open.rs#L61 "EACCES")) |
 | `ENOMEM` | No room in the heap for the cache a request needs ([`userland/tide_engine/src/engine/sessions.rs:87-94`](../../userland/tide_engine/src/engine/sessions.rs#L87-L94 "admit_cache")) |
 | `EBUSY` | The session already has a request running ([`userland/tide_engine/src/engine/submit.rs:41-42`](../../userland/tide_engine/src/engine/submit.rs#L41-L42 "EBUSY")) |
 | `ERANGE` | The request would run past the context of the model ([`userland/tide_engine/src/engine/sessions.rs:88-89`](../../userland/tide_engine/src/engine/sessions.rs#L88-L89 "ERANGE")) |
-| `E2BIG` | More tokens than one frame can carry ([`userland/tide_abi/src/error.rs:50`](../../userland/tide_abi/src/error.rs#L50 "TooBig")) |
+| `E2BIG` | More tokens than one frame can carry ([`userland/tide_abi/src/error.rs:53`](../../userland/tide_abi/src/error.rs#L53 "TooBig")) |
 | `EIO` | The drive failed a read the tide needed ([`userland/capsule_tide/src/host/open.rs:84`](../../userland/capsule_tide/src/host/open.rs#L84 "EIO")) |
 
 ## Models
