@@ -50,13 +50,22 @@ fn the_count_is_of_the_window_and_every_cookie_jar() {
     let raw = "HTTP/1.1 200 OK\r\nSet-Cookie: a=1\r\nSet-Cookie: b=2\r\n\r\n";
     absorb(Network::Tor, &url_of("https://www.clear-all.example/"), raw.as_bytes(), NOW);
     absorb(Network::Nym, &url_of("https://clear-all.example/"), raw.as_bytes(), NOW);
-    let k = of(&shell);
+    // The jars are the process's, and other tests fill them meanwhile: the
+    // count is held to the sites read the same before it and behind it.
+    let sites = || {
+        let mut sites = cookie_sites();
+        sites.sort();
+        sites.dedup();
+        sites
+    };
+    let still = (0..1_000).find_map(|_| {
+        let (before, k) = (sites(), of(&shell));
+        (before == sites()).then_some((before, k))
+    });
+    let (sites, k) = still.expect("the jars hold still for one count");
     assert_eq!((k.visits, k.downloads), (1, 1));
-    assert!(k.sites >= 1, "a site with cookies on two networks is one site");
-    let mut sites = cookie_sites();
-    sites.sort();
-    sites.dedup();
-    assert_eq!(k.sites, sites.len());
+    assert_eq!(sites.iter().filter(|s| *s == "clear-all.example").count(), 1);
+    assert_eq!(k.sites, sites.len(), "a site with cookies on two networks is one site");
     forget_site("clear-all.example");
     assert!(!cookie_sites().iter().any(|s| s == "clear-all.example"));
 }
