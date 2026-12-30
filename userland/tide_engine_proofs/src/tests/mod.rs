@@ -56,6 +56,7 @@ mod gguf_edges;
 mod held;
 pub(crate) mod hibernate;
 mod heap_refusal;
+mod wave_room;
 mod hibernate_damage;
 mod interactive;
 mod jury;

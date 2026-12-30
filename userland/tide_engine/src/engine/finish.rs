@@ -19,7 +19,7 @@
 use super::copy::COPY_MAX;
 use super::events::WaveDone;
 use super::runner::Runner;
-use super::Engine;
+use super::{Engine, WAVE_LOGITS};
 use crate::tide::IoError;
 use alloc::vec::Vec;
 use tide_abi::EndState;
@@ -71,7 +71,13 @@ impl Engine {
         if plan.rows.is_empty() {
             return Ok(0);
         }
-        let logits = match runner.run(&plan.rows, &plan.tokens, &mut self.kvs, &plan.logits_for) {
+        // The room held for the wave is given to it, and taken again after.
+        let held = core::mem::take(&mut self.held).capacity();
+        let ran = runner.run(&plan.rows, &plan.tokens, &mut self.kvs, &plan.logits_for);
+        if held > 0 {
+            let _ = self.held.try_reserve_exact(held);
+        }
+        let logits = match ran {
             Ok(logits) => logits,
             Err(e) => return self.no_room(&riders, e),
         };
@@ -119,6 +125,9 @@ impl Engine {
     ) -> Vec<(usize, usize)> {
         let has_model = has_runner && self.draft.is_some();
         let mut spare = fitted.iter().fold(budget, |left, &(_, rows, _)| left.saturating_sub(rows));
+        // Every whole rider gives a row of logits, and so does each draft token.
+        let whole = fitted.iter().filter(|&&(_, _, whole)| whole).count();
+        spare = spare.min(WAVE_LOGITS.saturating_sub(whole));
         fitted
             .iter()
             .filter(|&&(_, _, whole)| whole)

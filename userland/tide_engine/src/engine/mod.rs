@@ -51,7 +51,7 @@ mod verdict;
 mod wave_plan;
 
 pub use hibernate::Vault;
-pub use measure::{cache_bytes, layer_bytes, layer_ns, room};
+pub use measure::{cache_bytes, layer_bytes, layer_ns, room, wave_bytes};
 pub use owned::Held;
 pub use prefix::Prefix;
 pub use record::{replay, ReplayError};
@@ -60,7 +60,7 @@ pub use riding::Riding;
 pub use runner::{Resident, Runner, Streamed};
 pub use session::{Draft, Session, SessionSpec};
 pub use split::{Cross, Split};
-pub use state::{Engine, ModelId, WAVE_ROWS};
+pub use state::{Engine, ModelId, WaveRoom, WAVE_LOGITS, WAVE_ROWS};
 pub use submit::Submission;
 pub use verdict::{first_divergence, Verdict};
 pub use wave_plan::WavePlan;

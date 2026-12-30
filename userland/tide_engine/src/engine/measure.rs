@@ -44,6 +44,28 @@ pub fn layer_ns(cx: Ctx, tries: usize, clock: &mut dyn FnMut() -> u64) -> u64 {
     least / layers.max(1) as u64
 }
 
+/// The bytes a wave of `rows` rows, `logits` of them giving logits, works
+/// in beside the caches, from the dimensions of the model: in a layer the
+/// hidden states and their norm, Q, K and V, the attended values, their
+/// projection and the product a matmul copies out (`4·n_embd` with the
+/// head widths), then the wider of the feed-forward (gate, up, their
+/// product and its copy, `4·n_ff`) and the experts a row is routed to
+/// with their scores; at the head the norm and the copy a matmul prepares
+/// of each row, and two copies of each logits row. The keys and values a row meets grow with its context and are
+/// asked of the heap apart (`forward::attend`), so they are not in it.
+pub fn wave_bytes(cfg: &Config, rows: usize, logits: usize) -> u64 {
+    let (c, f32s) = (cfg, 4u64);
+    let heads = c.n_head * (c.head_dim + c.head_dim_v);
+    let attention = 4 * c.n_embd + c.q_dim() + c.kv_dim() + c.kv_dim_v() + heads;
+    let latent = c.kv_rank + c.n_rot + c.q_rank;
+    let experts = c.experts.map_or(0, |x| {
+        x.count + x.used * (c.n_embd + 3 * x.n_ff) + c.n_embd + x.shared * 4 * x.n_ff
+    });
+    let row = (attention + latent + (4 * c.n_ff).max(experts)) as u64;
+    let head = (2 * c.n_embd + 2 * c.n_vocab) as u64;
+    f32s * (rows as u64 * row + logits as u64 * head)
+}
+
 /// The bytes of every tensor of a layer, its routed experts with them.
 pub fn layer_bytes(layer: &LayerRefs) -> u64 {
     let routed = match &layer.ffn {

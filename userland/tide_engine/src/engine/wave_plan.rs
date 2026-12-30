@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Which sessions ride the next wave, and the rows they bring.
 
-use super::Engine;
+use super::{Engine, WAVE_LOGITS};
 use crate::forward::Row;
 use alloc::vec::Vec;
 use tide_abi::Priority;
@@ -58,21 +58,25 @@ impl Engine {
     }
 
     /// What each chosen session writes this wave, within the wave row
-    /// budget: its uncached tokens whole (and room for its draft
-    /// proposals) or, for a long prompt, the part that fits; sessions past
-    /// the budget wait for the next wave. Returns (index, rows, whole).
+    /// budget and WAVE_LOGITS: its uncached tokens whole (and room for its
+    /// draft proposals) or, for a long prompt, the part that fits; sessions
+    /// past either budget wait for the next wave. A session that writes
+    /// all of its tokens takes a row of logits; the proposals checked with
+    /// it are held to the rest (`proposal_limits`). Returns (index, rows,
+    /// whole).
     pub fn fit(&self, chosen: &[usize], budget: usize) -> Vec<(usize, usize, bool)> {
-        let mut used = 0;
+        let (mut used, mut logits) = (0, 0);
         let mut out = Vec::new();
         for &i in chosen {
             let s = &self.sessions[i];
             let (room, need) = (budget.saturating_sub(used), s.uncached().len());
-            if room == 0 {
+            let rows = need.min(room);
+            if room == 0 || (rows == need && logits == WAVE_LOGITS) {
                 break;
             }
-            let rows = need.min(room);
             let draft = if rows == need { (s.spec.draft_k as usize).min(room - rows) } else { 0 };
             used += rows + draft;
+            logits += usize::from(rows == need);
             out.push((i, rows, rows == need));
         }
         out
