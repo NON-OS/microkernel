@@ -61,6 +61,8 @@ pub const KEEP: u8 = 5;
 pub const KEEP_STATE: u8 = 0;
 pub const KEEP_ON: u8 = 1;
 pub const KEEP_FORGET: u8 = 2;
+/// The window closes: a kept home whole on the disk now, as before a lock.
+pub const KEEP_SAVE: u8 = 3;
 
 /// `KEEP`'s reply: whether the chats are kept, and how the last save went.
 pub const KEPT_LIVE: u8 = 0;

@@ -74,6 +74,12 @@ impl Keeping for RunKeeping {
     fn forget(&mut self) -> Result<(), Fault> {
         crate::linux::keep::forget(&Self::listing()?).map_err(|()| Fault)
     }
+    fn save(&mut self) -> Result<(), Fault> {
+        match crate::linux::keep::save_now() {
+            nonos_serve_wire::save::NOT_SAVED => Err(Fault),
+            _ => Ok(()),
+        }
+    }
 }
 
 /// The op a frame that did not read names, when it is one.

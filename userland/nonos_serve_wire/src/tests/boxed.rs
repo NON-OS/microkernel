@@ -164,7 +164,8 @@ fn drop_keep_and_room_read_back() {
     assert_eq!(keep_of(&[KEEP_STATE]), Some(0));
     assert_eq!(keep_of(&[KEEP_ON]), Some(1));
     assert_eq!(keep_of(&[KEEP_FORGET]), Some(2));
-    assert_eq!(keep_of(&[3]), None);
+    assert_eq!(keep_of(&[KEEP_SAVE]), Some(3));
+    assert_eq!(keep_of(&[4]), None);
     assert_eq!(keep_of(&[]), None);
     assert_eq!(keep_of(&[0, 0]), None);
     assert_eq!(room_of(&room_body(5, 1 << 30)), Some((5, 1 << 30)));

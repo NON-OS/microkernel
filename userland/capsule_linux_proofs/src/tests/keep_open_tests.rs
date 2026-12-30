@@ -374,3 +374,24 @@ fn a_home_whose_first_record_was_not_taken_is_not_left_keyed() {
     assert_eq!(shelf.forgets, 1);
     assert!(shelf.files.is_empty(), "no key with no home beside it");
 }
+
+/// Started while the keyring is still locked: the kept home is refused, so
+/// its program does not start on another (keep/run.rs open, start_home.rs),
+/// and nothing of it is written or taken away; once unlocked it opens with
+/// every chat it held.
+#[test]
+fn a_kept_home_under_a_locked_keyring_waits_whole_for_the_unlock() {
+    let (mut shelf, mut ring, n) = (Shelf::default(), Keyring::default(), Cell::new(0));
+    let mut view = Files::new();
+    view.insert(b"/root/.simplex/chat.db".to_vec(), b"the chat".to_vec());
+    let mut k = start_keeping(&mut shelf, &mut ring, &HOME, &view, &mut nonces(&n)).unwrap();
+    run(&Op::Write(b"/root/.simplex/chat.db", 0, b"THE"), &mut view, &mut k, &mut shelf, &n);
+    let (stand, before) = (k.stand(), shelf.files.clone());
+    ring.locked = true;
+    assert_eq!(home_key(&mut shelf, &mut ring, &HOME, stand), Err(Unkeyed::Locked));
+    assert_eq!(shelf.files, before, "nothing written, nothing taken away");
+    assert_eq!((ring.made, shelf.forgets), (1, 0), "no new key over it");
+    ring.locked = false;
+    let key = home_key(&mut shelf, &mut ring, &HOME, stand).unwrap();
+    assert_eq!(reopen(&mut shelf, &key).unwrap().files, view, "every chat it held");
+}
