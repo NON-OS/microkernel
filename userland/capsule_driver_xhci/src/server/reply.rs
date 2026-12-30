@@ -34,6 +34,7 @@ pub use super::vouch::{vouch, vouched};
 pub fn set_sender(pid: u32) {
     served(|s| s.sender.store(pid, Ordering::Relaxed));
     super::vouch::unvouch();
+    begin_request();
 }
 
 /// The pid of the client whose request is being served, 0 for the kernel.
@@ -63,9 +64,31 @@ pub fn send(msg: &[u8]) {
         return;
     }
     let pid = sender();
-    if pid != 0 {
-        let _ = ipc_reply(pid, msg);
-    } else {
-        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, msg);
-    }
+    let rc = if pid != 0 { ipc_reply(pid, msg) } else { ipc_send(KERNEL_REPLY_ENDPOINT, msg) };
+    served(|s| {
+        s.sent.fetch_add(1, Ordering::Relaxed);
+        if rc < 0 {
+            s.refused.store(rc, Ordering::Relaxed);
+        }
+    });
+}
+
+/// A request is taken: no reply sent for it yet, none refused.
+pub fn begin_request() {
+    served(|s| {
+        s.sent.store(0, Ordering::Relaxed);
+        s.refused.store(0, Ordering::Relaxed);
+    });
+}
+
+/// The replies sent for the request since `begin_request`; the loop
+/// answers one that got none (runner.rs).
+pub fn replies() -> u32 {
+    served(|s| s.sent.load(Ordering::Relaxed))
+}
+
+/// The errno of a reply the kernel refused since `begin_request`, if any.
+pub fn refused() -> Option<i64> {
+    let rc = served(|s| s.refused.load(Ordering::Relaxed));
+    (rc < 0).then_some(rc)
 }

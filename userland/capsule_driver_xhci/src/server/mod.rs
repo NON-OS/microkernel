@@ -50,6 +50,7 @@ pub(crate) mod runner;
 mod sender_holds;
 mod served;
 mod service_interrupts;
+pub mod slow_line;
 mod sweep;
 mod vouch;
 pub use runner::run;

@@ -85,6 +85,18 @@ impl Inbox {
     pub(in crate::ipc::nonos_inbox) fn capacity(&self) -> usize {
         self.capacity
     }
+
+    /// The messages queued, when the oldest was queued, and whether one of
+    /// `correlation` (not 0) is among them: read under the queue lock alone.
+    pub(in crate::ipc::nonos_inbox) fn probe(
+        &self,
+        correlation: u64,
+    ) -> (usize, Option<u64>, bool) {
+        let q = self.queue.lock();
+        let oldest = q.msgs.front().map(|(m, _, _)| m.timestamp_ms);
+        let holds = correlation != 0 && q.msgs.iter().any(|(m, _, _)| m.correlation == correlation);
+        (q.msgs.len(), oldest, holds)
+    }
 }
 
 /// An inbox unregistered or replaced with messages still queued gives their

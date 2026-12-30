@@ -39,6 +39,7 @@ pub use sleep_table::deadline_of;
 pub use sleep_table::next_wake;
 pub use sweep::check_sleeping_processes;
 pub use wait_reading::ran_here;
+pub use wait_reading::reading as wait_reading;
 pub use wake::wake_process;
 pub use wake_gen::wake_token;
 pub use wakeup::wakeup;

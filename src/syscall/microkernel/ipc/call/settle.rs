@@ -64,8 +64,15 @@ pub(super) fn settle(
         match no_answer(rc == ERRNO_TIMEDOUT, waited.0, DEFAULT_MS, waited.1) {
             // A late call alone says nothing: a poll may miss. Only a pair
             // silent the default's length is reported (silence.rs).
-            NoAnswer::Late => silence_table::report(&STARVED, (pair, token), &endpoint.name, waited.1),
-            NoAnswer::Starved => STARVED.starved(&endpoint.name, rc),
+            NoAnswer::Late => {
+                silence_table::report(&STARVED, (pair, token), &endpoint.name, waited.1, || {
+                    super::stall_said::starved(endpoint, pid, token, waited.1)
+                })
+            }
+            NoAnswer::Starved => {
+                STARVED.starved(&endpoint.name, rc);
+                super::stall_said::starved(endpoint, pid, token, waited.1);
+            }
         }
     }
     display_marks(&endpoint.name, call.0, call.1, call.2, rc);
