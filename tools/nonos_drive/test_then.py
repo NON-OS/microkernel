@@ -181,3 +181,71 @@ class Then(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Quiet:
+    """A machine whose monitor answers nothing, for the dump a missed step
+    takes."""
+
+    def cmd(self, *a, **k):
+        return {}
+
+    def shot(self, path):
+        return {}
+
+
+class ThenAfterThen(unittest.TestCase):
+    """A `then:` straight after another reads from where the line of the
+    first ends: two lines a key brought about, both said while the key step
+    ran, are each met. A `then:` read only from where the first began, past
+    both, and the first-hour walk waited 1800 s for a desktop shell spawned
+    32 lines after the consent its step before had found."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.serial = str(self.dir / "serial.log")
+        Path(self.serial).write_text("")
+        for table in (step.BEGAN, step.LAST, step.THEN_END):
+            table.pop(self.serial, None)
+
+    def said(self, *lines):
+        with open(self.serial, "a") as f:
+            f.write("".join(line + "\n" for line in lines))
+
+    def test_lines_a_key_brought_about_together_are_each_met(self):
+        step.run(None, "wait:0", self.dir, self.serial)
+        step.run(None, "wait:0", self.dir, self.serial)
+        self.said("[SETUP] consent given again and kept on this disk",
+                  "[SPAWN] name=desktop_shell pid=0x31")
+        self.assertTrue(step.run(None, "then:[SETUP] consent given again:0", self.dir, self.serial))
+        self.assertTrue(step.run(None, "then:name=desktop_shell:0", self.dir, self.serial))
+
+    def test_a_line_said_before_the_one_the_step_before_met_is_still_not(self):
+        step.run(None, "wait:0", self.dir, self.serial)
+        step.run(None, "wait:0", self.dir, self.serial)
+        self.said("[SPAWN] name=desktop_shell pid=0x31",
+                  "[SETUP] consent given again and kept on this disk")
+        self.assertTrue(step.run(None, "then:[SETUP] consent given again:0", self.dir, self.serial))
+        self.assertFalse(step.take(Quiet(), "then:name=desktop_shell:0", self.dir, self.serial))
+
+    def test_the_prelude_of_the_first_hour_meets_its_shell(self):
+        prelude = ["then:[SETUP] keyboard held:0", "key:down", "wait:0", "key:ret",
+                   "then:[SETUP] consent given again and kept on this disk:0",
+                   "then:name=desktop_shell:0"]
+        self.said("[SETUP] keyboard held")
+
+        class Keys:
+            def __init__(self, test):
+                self.test, self.rets = test, 0
+
+            def key(self, *keys, hold_ms=None):
+                if keys == ("ret",):
+                    self.test.said("[SETUP] consent given again and kept on this disk",
+                                   "[SPAWN] name=desktop_shell pid=0x31")
+                return {}
+
+            def cmd(self, *a, **k):
+                return {}
+
+        q = Keys(self)
+        self.assertTrue(all(step.take(q, s, self.dir, self.serial) for s in prelude))
