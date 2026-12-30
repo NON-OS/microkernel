@@ -123,3 +123,11 @@ fn help_prints_these_rows_and_help_of_one_command_breaks_them_to_fit() {
     assert!(words.contains("let cols = self.sb.vt.cols();"), "to the screen's own width");
     assert!(words.contains("if self.sb.capturing() {"), "a pipe gets the one line");
 }
+
+#[test]
+fn bare_help_names_the_command_that_opens_an_app() {
+    let rows = bare_help();
+    let row = rows.iter().find(|r| r.trim_start().starts_with("open ")).expect("an open row");
+    assert!(row.contains("files"), "it names an app to open: {row:?}");
+    assert!(listed().contains(&&b"open"[..]), "open is in a group");
+}

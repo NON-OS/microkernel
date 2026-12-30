@@ -76,6 +76,7 @@ pub const LINES: &[(&[u8], &[u8])] = &[
     (b"b64", b"base64, and back"),
     (b"attest", b"what was checked at boot"),
     (b"pcr", b"the measured-boot hashes"),
+    (b"open", b"open files, editor or settings"),
     (b"market", b"the apps you can install"),
     (b"install", b"check and start an app"),
     (b"pkg", b"add, remove or list packages"),
