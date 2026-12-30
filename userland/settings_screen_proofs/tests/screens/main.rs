@@ -35,6 +35,7 @@ mod no_radio;
 #[path = "../../../setup_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod power;
+mod route_reach;
 mod scan_list;
 mod scan_words;
 mod security;

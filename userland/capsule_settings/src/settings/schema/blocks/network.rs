@@ -26,10 +26,17 @@ pub const APPS_NOTE: &str = "Every app that is turned on can use the network. Ea
 pub const STATUS_NOTE: &str = "Where this device stands with the DHCP client. \
 This system uses IPv4; IPv6 isn't supported yet.";
 
+/// The default network's note, ending with what each route reaches: a
+/// .onion name only over Tor, as a guest's stream is refused on Nym
+/// (capsule_linux routed/onion.rs).
+pub const DEFAULT_NOTE: &str =
+    "What the browser starts on and Qwen downloads take. A route never falls back. \
+Tor reaches .onion names too; Nym reaches none, so a SimpleX server on .onion needs Tor.";
+
 pub const NETWORK: &[Block] = &[
     Block {
         title: "Default network",
-        note: Some("What the browser starts on and Qwen downloads take. A route never falls back."),
+        note: Some(DEFAULT_NOTE),
         pill: Pill::None,
         rows: &[
             Row::Field(Field::NetworkRoute),
