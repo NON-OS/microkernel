@@ -1,0 +1,215 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Each pair in which a High-band capsule names a Normal-band service, and why
+# it can not hold the High one behind the Normal band (nonos-ci/ipc_bands.py).
+# `bounded`: each wait is a call whose timeout is one of `bounds`, a constant
+# of the file named. `never-waits`: no call of the pair waits on the callee:
+# the name is looked up to check a sender, or sent to with mk_ipc_send, which
+# the kernel queues or refuses at once, or never sent to at all.
+
+# What verifies, hashes, decodes or proves: a High program that computes long
+# starves the desktop, so none of these may ever be High.
+[never_high]
+names = ["app.*", "crypto_pool", "image_codec", "nonos.shield", "shield_vectors",
+         "nonos.prove.fetch", "vfs_pool", "vfs"]
+
+[[pair]]
+caller = "compositor"
+callee = "desktop_shell"
+verdict = "never-waits"
+why = "looks the shell up to check that a request is the shell's, and tells it of a share with mk_ipc_send"
+
+[[pair]]
+caller = "compositor"
+callee = "wallpaper"
+verdict = "never-waits"
+why = "looks the wallpaper up to know its window by pid"
+
+[[pair]]
+caller = "compositor"
+callee = "wm"
+verdict = "never-waits"
+why = "looks wm up to check who may raise a window"
+
+[[pair]]
+caller = "input_router"
+callee = "app.boot_splash"
+verdict = "never-waits"
+why = "a name of grab_rule, looked up to check who may hold the keyboard"
+
+[[pair]]
+caller = "input_router"
+callee = "app.input_probe"
+verdict = "never-waits"
+why = "a name of grab_rule, looked up to check who may hold the keyboard"
+
+[[pair]]
+caller = "input_router"
+callee = "app.install"
+verdict = "never-waits"
+why = "a name of grab_rule, looked up to check who may hold the keyboard"
+
+[[pair]]
+caller = "input_router"
+callee = "app.setup_wizard"
+verdict = "never-waits"
+why = "a name of grab_rule, looked up to check who may hold the keyboard"
+
+[[pair]]
+caller = "input_router"
+callee = "desktop_shell"
+verdict = "never-waits"
+why = "looked up to check a sender, and told of an idle lock and of pointer events with mk_ipc_send_to_pid"
+
+[[pair]]
+caller = "input_router"
+callee = "policy"
+verdict = "bounded"
+bounds = ["userland/capsule_input_router/src/clients/policy.rs:REPLY_TIMEOUT_MS"]
+why = "reads the pointer speed and the lock times, each call bounded"
+
+[[pair]]
+caller = "input_router"
+callee = "wm"
+verdict = "bounded"
+bounds = ["userland/capsule_input_router/src/clients/wire/call.rs:GUI_CALL_TIMEOUT_MS"]
+why = "asks wm which window has focus or is on top, each call bounded"
+
+[[pair]]
+caller = "driver.ps2_kbd0"
+callee = "policy"
+verdict = "bounded"
+bounds = ["userland/policy_client/src/watch.rs:ASK_TIMEOUT_MS"]
+why = "reads the keyboard layout on a key press, at most once a second, each call bounded"
+
+[[pair]]
+caller = "driver.virtio_input0"
+callee = "policy"
+verdict = "bounded"
+bounds = ["userland/policy_client/src/watch.rs:ASK_TIMEOUT_MS"]
+why = "reads the keyboard layout on a key press, at most once a second, each call bounded"
+
+[[pair]]
+caller = "driver.ahci0"
+callee = "power"
+verdict = "never-waits"
+why = "named by libc's power_op, which the driver links and never calls; its own power_off is the disk's"
+
+[[pair]]
+caller = "driver.nvme0"
+callee = "power"
+verdict = "never-waits"
+why = "named by libc's power_op, which the driver links and never calls; its own power_off is the disk's"
+
+[[pair]]
+caller = "driver.sdhci0"
+callee = "power"
+verdict = "never-waits"
+why = "named by libc's power_op, which the driver links and never calls; its own power_off is the card's"
+
+[[pair]]
+caller = "driver.rtl8852be0"
+callee = "power"
+verdict = "never-waits"
+why = "named by libc's power_op, which the driver links and never calls; its own power_off is the radio's"
+
+[[pair]]
+caller = "net.core"
+callee = "vfs_pool"
+verdict = "bounded"
+bounds = ["userland/capsule_net_core/src/store_wait.rs:STORE_WAIT_MS"]
+why = "reads and writes the saved Wi-Fi networks; each request was unbounded and is now bounded for the whole process"
+
+[[pair]]
+caller = "net.core"
+callee = "policy"
+verdict = "bounded"
+bounds = ["userland/capsule_net_core/src/autojoin/machine/consts.rs:CALL_MS",
+          "userland/policy_client/src/call.rs:REPLY_TIMEOUT_MS"]
+why = "reads whether to join and the network route, each call bounded"
+
+[[pair]]
+caller = "net.core"
+callee = "net.sockets"
+verdict = "never-waits"
+why = "looked up by pid to check who may listen"
+
+[[pair]]
+caller = "net.core"
+callee = "net.nym"
+verdict = "never-waits"
+why = "looked up by pid for the carrier gate"
+
+[[pair]]
+caller = "net.core"
+callee = "net.anon"
+verdict = "never-waits"
+why = "looked up by pid for the carrier gate"
+
+[[pair]]
+caller = "net.core"
+callee = "net.tcp"
+verdict = "never-waits"
+why = "a name net.core registers for itself"
+
+[[pair]]
+caller = "net.core"
+callee = "net.udp"
+verdict = "never-waits"
+why = "a name net.core registers for itself"
+
+[[pair]]
+caller = "net.core"
+callee = "net.dhcp.client"
+verdict = "never-waits"
+why = "a name net.core registers for itself"
+
+[[pair]]
+caller = "net.core"
+callee = "net.dns"
+verdict = "never-waits"
+why = "a name net.core registers for itself"
+
+[[pair]]
+caller = "net.core"
+callee = "net.ip"
+verdict = "never-waits"
+why = "a name net.core registers for itself"
+
+[[pair]]
+caller = "net.core"
+callee = "app.settings"
+verdict = "never-waits"
+why = "a reader of the sent ledger, looked up to check a sender"
+
+[[pair]]
+caller = "net.core"
+callee = "app.settings.1"
+verdict = "never-waits"
+why = "a reader of the sent ledger, looked up to check a sender"
+
+[[pair]]
+caller = "net.core"
+callee = "app.settings.2"
+verdict = "never-waits"
+why = "a reader of the sent ledger, looked up to check a sender"
+
+[[pair]]
+caller = "net.core"
+callee = "clipboard"
+verdict = "never-waits"
+why = "named by app_skeleton, which nonos_wifi_client links for its vfs client alone"
+
+[[pair]]
+caller = "net.core"
+callee = "desktop_shell"
+verdict = "never-waits"
+why = "named by app_skeleton, which nonos_wifi_client links for its vfs client alone"
+
+[[pair]]
+caller = "net.core"
+callee = "wm"
+verdict = "never-waits"
+why = "named by app_skeleton, which nonos_wifi_client links for its vfs client alone"

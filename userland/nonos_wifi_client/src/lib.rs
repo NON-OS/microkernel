@@ -33,8 +33,9 @@ pub use driver::{
 pub use join_wire::{parse_link, JoinFlags, LastJoin, LinkEnded, AKM_SAE};
 pub use network::{ScanNetwork, SSID_MAX};
 pub use saved::{
-    forget, forget_all, keeps_state, load, pin_wpa3, remember, remember_with, saved_flags,
-    sealing_ready, Dropped, SavedError, SavedFlags, SavedList, PASS_MAX, SAVED_UNREADABLE, SLOTS,
+    bound_store_calls, forget, forget_all, keeps_state, load, pin_wpa3, remember, remember_with,
+    saved_flags, sealing_ready, Dropped, SavedError, SavedFlags, SavedList, PASS_MAX,
+    SAVED_UNREADABLE, SLOTS,
 };
 pub use shown::ShownName;
 pub use wipe::wipe;
