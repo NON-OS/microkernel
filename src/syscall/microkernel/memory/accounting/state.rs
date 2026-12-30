@@ -14,24 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Memory accounting state: bytes mapped per process, the ring of recent
-//! events and the system total.
+//! Memory accounting state: the ring of recent events and the system total.
+//! What each process mapped is kept on its block (process/core/pcb_mapped.rs).
 
 use core::sync::atomic::{AtomicU64, AtomicUsize};
 use spin::Mutex;
 
-pub(super) const OWNER_CAP: usize = 64;
 pub(super) const EVENT_CAP: usize = 20;
-pub(super) const OWNER_ZERO: Owner = Owner { pid: 0, bytes: 0, unmaps: 0 };
 pub(super) const EVENT_ZERO: Event = Event { pid: 0, kind: 0, size: 0, va: 0, owner: 0, system: 0 };
-
-#[derive(Clone, Copy)]
-pub(super) struct Owner {
-    pub pid: u32,
-    pub bytes: u64,
-    /// Its unmaps so far, of which the first few are said (munmap_rule.rs).
-    pub unmaps: u32,
-}
 
 #[derive(Clone, Copy)]
 pub(super) struct Event {
@@ -43,7 +33,18 @@ pub(super) struct Event {
     pub system: u64,
 }
 
-pub(super) static OWNERS: Mutex<[Owner; OWNER_CAP]> = Mutex::new([OWNER_ZERO; OWNER_CAP]);
 pub(super) static EVENTS: Mutex<[Event; EVENT_CAP]> = Mutex::new([EVENT_ZERO; EVENT_CAP]);
 pub(super) static EVENT_CURSOR: AtomicUsize = AtomicUsize::new(0);
 pub(super) static SYSTEM_BYTES: AtomicU64 = AtomicU64::new(0);
+
+/// Each process that holds mapped bytes, and how many.
+pub(super) fn owners() -> alloc::vec::Vec<(u32, u64)> {
+    let mut all = alloc::vec::Vec::new();
+    crate::process::core::PROCESS_TABLE.each(|pcb| {
+        let bytes = pcb.mapped.bytes();
+        if bytes != 0 {
+            all.push((pcb.pid, bytes));
+        }
+    });
+    all
+}

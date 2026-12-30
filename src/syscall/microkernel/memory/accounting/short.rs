@@ -22,7 +22,7 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use super::short_rule::{largest, mib};
-use super::state::OWNERS;
+use super::state::owners;
 
 static SAID: AtomicBool = AtomicBool::new(false);
 const SHOWN: usize = 8;
@@ -32,8 +32,7 @@ pub(crate) fn refused(pid: u32, pages: u64, why: &str) {
     if SAID.swap(true, Ordering::Relaxed) {
         return;
     }
-    let owners: alloc::vec::Vec<(u32, u64)> =
-        OWNERS.lock().iter().map(|o| (o.pid, o.bytes)).collect();
+    let owners = owners();
     let total: u64 = owners.iter().map(|o| o.1).sum();
     let free = crate::memory::phys::allocator::phys_total_free_frames() as u64 * 4096;
     let mut l = crate::sys::serial::Line::new();

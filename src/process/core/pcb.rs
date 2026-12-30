@@ -137,6 +137,8 @@ pub struct ProcessControlBlock {
     pub cwd: Mutex<String>,
     pub set_child_tid: AtomicU64,
     pub tls_base: AtomicU64,
+    /// Its mmap bytes and unmaps, for the [MUNMAP] lines (pcb_mapped.rs).
+    pub mapped: super::pcb_mapped::Mapped,
     /// The name the program gave this thread (thread_label.rs); never a
     /// process name.
     pub label: Mutex<super::thread_label::ThreadLabel>,

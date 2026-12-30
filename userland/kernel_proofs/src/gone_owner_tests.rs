@@ -35,7 +35,6 @@ fn an_ended_pid_gives_its_place_up_once_no_cpu_runs_its_group() {
         FORGET.contains("crate::syscall::microkernel::memory::forget_unmaps(pid);"),
         "and at the teardown"
     );
-    // A record takes a new place for a pid it does not find: why the second
-    // forget is needed at all.
-    assert!(RECORD.contains("find(|o| o.pid == 0)"));
+    // A record is charged to the block of the process, which goes with it.
+    assert!(RECORD.contains("Some(pcb) => pcb.mapped.mapped(size),"));
 }
