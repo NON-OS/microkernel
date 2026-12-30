@@ -100,7 +100,8 @@ pub fn open(
         streamed: false,
         cpu_class: kernels.class,
     };
-    let (runner, held, mib) = runner(&keep, parts, kernels, Model { cfg, refs }, req, room, &mut info)?;
+    let (runner, held, mib) =
+        runner(&keep, parts, kernels, Model { cfg, refs }, req, room, &mut info)?;
     // A streamed mixture holding experts in memory serves the fitted model.
     if held > 0 && info.streamed {
         fitted = req.fitted_sha256;
@@ -108,6 +109,16 @@ pub fn open(
     let id = ModelId { sha256: req.model_sha256, cpu_class: kernels.class, engine_version: 1 };
     let mut engine = Engine::new(cfg, id);
     engine.set_fitted(fitted);
+    // The working memory of a wave is held now, so a model that opens can
+    // also run a wave; with no room for it the open is refused, the sizes
+    // on the kernel log.
+    if let Err(r) = engine.hold_wave() {
+        crate::stats::say(format_args!(
+            "[TIDE] open: no room for a wave: {} bytes for {} rows, {} of logits\n",
+            r.bytes, r.rows, r.logits
+        ));
+        return Err(errno::ENOMEM);
+    }
     #[cfg(feature = "gate")]
     let words = agent_tokens::Vocab::read(&g).ok();
     let opened = Opened {

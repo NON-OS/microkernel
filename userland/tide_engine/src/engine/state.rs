@@ -16,11 +16,11 @@
 //! The state of the engine: one model, its sessions and their caches, the
 //! receipts of finished requests, and the counters status reports.
 
-use super::memo::Memo;
-use crate::adapt::Lessons;
 use super::events::WaveDone;
+use super::memo::Memo;
 use super::prefix::Prefix;
 use super::Session;
+use crate::adapt::Lessons;
 use crate::kv::KvCache;
 use crate::model::Config;
 use alloc::collections::VecDeque;
@@ -41,6 +41,21 @@ pub struct ModelId {
 /// whatever a request asks: a longer prompt is written over several waves.
 pub const WAVE_ROWS: usize = 256;
 
+/// The rows of a wave that give logits, at most: a row of logits is as
+/// wide as the vocabulary, so this bounds what the head of a wave holds
+/// however many sessions ride or drafts are checked. Riders past it, and
+/// draft tokens past it, wait for the next wave.
+pub const WAVE_LOGITS: usize = 64;
+
+/// The working memory of a wave a model needs held for it, and the wave it
+/// is for: the sizes an open names when the heap has no room for it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WaveRoom {
+    pub bytes: u64,
+    pub rows: usize,
+    pub logits: usize,
+}
+
 pub struct Engine {
     pub cfg: Config,
     pub(super) sessions: Vec<Session>,
@@ -57,6 +72,10 @@ pub struct Engine {
     pub(super) draft: Option<(Config, Vec<KvCache>)>,
     pub(super) accepted: u64,
     pub(super) prefixes: Vec<Prefix>,
+    /// The working memory of a wave held from the open of the model on
+    /// (`hold_wave`), given back to the heap while a wave runs and taken
+    /// again after it, so caches never take the room a wave needs.
+    pub(super) held: Vec<u8>,
     /// The most rows one wave carries; a longer prompt is written over
     /// several waves, so no layer of a wave runs long.
     pub(super) rows_per_wave: usize,
@@ -108,6 +127,7 @@ impl Engine {
             accepted: 0,
             prefixes: Vec::new(),
             rows_per_wave: WAVE_ROWS,
+            held: Vec::new(),
             last_wave: None,
             memo: Memo::default(),
             lessons: Lessons::default(),
@@ -122,6 +142,30 @@ impl Engine {
     /// The most rows a wave of either lane carries.
     pub fn rows_per_wave(&self) -> usize {
         self.rows_per_wave
+    }
+
+    /// What a wave of this engine works in: `wave_bytes` of the model for
+    /// its rows and WAVE_LOGITS logits.
+    pub fn wave_room(&self) -> WaveRoom {
+        let (rows, logits) = (self.rows_per_wave, WAVE_LOGITS.min(self.rows_per_wave));
+        WaveRoom { bytes: super::wave_bytes(&self.cfg, rows, logits), rows, logits }
+    }
+
+    /// Holds the working memory of a wave, asked of the heap with a call
+    /// that can fail: the host calls it when it opens the model, after
+    /// any `set_rows_per_wave`, and refuses the open with the sizes it
+    /// gives back when the heap has no room, so a model that opens can
+    /// also run a wave.
+    pub fn hold_wave(&mut self) -> Result<(), WaveRoom> {
+        let want = self.wave_room();
+        self.held = Vec::new();
+        let bytes = usize::try_from(want.bytes).map_err(|_| want)?;
+        self.held.try_reserve_exact(bytes).map_err(|_| want)
+    }
+
+    /// The bytes held for a wave now.
+    pub fn wave_held(&self) -> usize {
+        self.held.capacity()
     }
 
     /// The last wave run since the host last asked, for its event log.

@@ -38,7 +38,10 @@ the host runs the lane (`Engine::step_interactive`) from a hook the
 resident runner calls after each layer and the tide after each unit, so a
 chat never waits for a whole wave. A wave can also cap its rows
 (`set_rows_per_wave`), writing a long prompt over several waves so no
-layer runs long. The proofs show the lane makes the tokens a wave session
+layer runs long. A wave gives at most `WAVE_LOGITS` rows of logits, and the
+working memory of a wave of its rows, bounded from the dimensions of the
+model (`wave_bytes`), is held from the open of the model on (`hold_wave`),
+so the caches of sessions never take it. The proofs show the lane makes the tokens a wave session
 would, and that any row cap, with or without a draft, changes no receipt.
 
 The host decides how much of the time the lane takes: after each layer

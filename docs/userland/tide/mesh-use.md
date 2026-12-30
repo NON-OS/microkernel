@@ -39,7 +39,7 @@ time one layer takes it, and how many layers it has room for
 ([`src/split.rs:37`](../../../userland/tide_mesh/src/split.rs#L37 "split")). Of the splits both have room for, the
 one with the shortest pass is taken, so the faster machine takes as many
 layers as it holds; a model the two cannot hold between them has no split
-([`tests/splits.rs:31`](../../../userland/tide_mesh/src/tests/splits.rs#L31 "the_faster_machine_takes_as_many_layers_as_it_holds"), [`tests/splits.rs:41`](../../../userland/tide_mesh/src/tests/splits.rs#L41 "a_model_the_pair_cannot_hold_has_no_split")). A machine measures both itself ([`engine/measure.rs:32`](../../../userland/tide_engine/src/engine/measure.rs#L32 "layer_ns"), [`engine/measure.rs:66`](../../../userland/tide_engine/src/engine/measure.rs#L66 "room")): `layer_ns` times a
+([`tests/splits.rs:31`](../../../userland/tide_mesh/src/tests/splits.rs#L31 "the_faster_machine_takes_as_many_layers_as_it_holds"), [`tests/splits.rs:41`](../../../userland/tide_mesh/src/tests/splits.rs#L41 "a_model_the_pair_cannot_hold_has_no_split")). A machine measures both itself ([`engine/measure.rs:32`](../../../userland/tide_engine/src/engine/measure.rs#L32 "layer_ns"), [`engine/measure.rs:88`](../../../userland/tide_engine/src/engine/measure.rs#L88 "room")): `layer_ns` times a
 pass of one token through every layer, the fewest of its tries over the
 count of the layers, and `room` counts the layers its free bytes hold, each
 at the largest layer of the model, routed experts included, with the cache

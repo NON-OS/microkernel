@@ -24,6 +24,28 @@ thread_local! {
     /// The largest block this thread is given; none larger, as a heap held to
     /// its class has no room for it. Unlimited unless a test sets it.
     static LIMIT: Cell<usize> = const { Cell::new(usize::MAX) };
+    /// The bytes this thread holds while a test measures it, and the most
+    /// it held; none counted outside `measuring`.
+    static LIVE: Cell<Option<(isize, isize)>> = const { Cell::new(None) };
+}
+
+/// Counts `delta` bytes given (or, below zero, given back) on this thread.
+fn held(delta: isize) {
+    let _ = LIVE.try_with(|c| {
+        if let Some((now, most)) = c.get() {
+            c.set(Some((now + delta, most.max(now + delta))));
+        }
+    });
+}
+
+/// Runs `f` and gives back what it gave, with the most bytes the blocks
+/// asked on this thread while it ran held at a time, above what was held
+/// when it started: the working memory of `f`.
+pub fn measuring<T>(f: impl FnOnce() -> T) -> (T, u64) {
+    LIVE.with(|c| c.set(Some((0, 0))));
+    let out = f();
+    let most = LIVE.with(|c| c.take()).map_or(0, |(_, most)| most);
+    (out, most.max(0) as u64)
 }
 
 fn refused(size: usize) -> bool {
@@ -55,7 +77,11 @@ unsafe impl GlobalAlloc for Kept {
         }
         let kept = if l.size() >= LARGE { self.take(l) } else { None };
         // SAFETY: `l` is the caller layout, of non-zero size per the contract of this trait.
-        kept.unwrap_or_else(|| unsafe { System.alloc(l) })
+        let p = kept.unwrap_or_else(|| unsafe { System.alloc(l) });
+        if !p.is_null() {
+            held(l.size() as isize);
+        }
+        p
     }
 
     /// As `alloc`, every byte zero.
@@ -71,11 +97,16 @@ unsafe impl GlobalAlloc for Kept {
             if let Some(p) = self.take(l) {
                 // SAFETY: `p` is a block of `l.size()` bytes that no one else holds.
                 unsafe { core::ptr::write_bytes(p, 0, l.size()) };
+                held(l.size() as isize);
                 return p;
             }
         }
         // SAFETY: `l` is the caller layout, of non-zero size per the contract of this trait.
-        unsafe { System.alloc_zeroed(l) }
+        let p = unsafe { System.alloc_zeroed(l) };
+        if !p.is_null() {
+            held(l.size() as isize);
+        }
+        p
     }
 
     /// Shelves `p` when it is large and there is room, else frees it.
@@ -84,6 +115,7 @@ unsafe impl GlobalAlloc for Kept {
     ///
     /// `GlobalAlloc` contract for this method.
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        held(-(l.size() as isize));
         if l.size() < LARGE || !self.keep(p, l) {
             // SAFETY: `p` came from `System` (directly or off the shelf) with layout `l`.
             unsafe { System.dealloc(p, l) }
@@ -102,7 +134,11 @@ unsafe impl GlobalAlloc for Kept {
         if l.size() < LARGE && size < LARGE {
             // SAFETY: `p` came from `System` with layout `l`; the caller
             // keeps the contract of this trait for `size`.
-            return unsafe { System.realloc(p, l, size) };
+            let q = unsafe { System.realloc(p, l, size) };
+            if !q.is_null() {
+                held(size as isize - l.size() as isize);
+            }
+            return q;
         }
         let Ok(new) = Layout::from_size_align(size, l.align()) else {
             return core::ptr::null_mut();

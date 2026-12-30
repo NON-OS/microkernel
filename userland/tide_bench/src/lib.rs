@@ -68,10 +68,10 @@ mod workload;
 static ALLOC: kept::Kept = kept::Kept::new();
 
 pub use blocks::blocks;
-pub use kept_alloc::refusing;
 pub use class::{best, class_named, table};
 pub use header::header;
 pub use keeping::Keeping;
+pub use kept_alloc::{measuring, refusing};
 pub use load::Loaded;
 pub use rss::peak_rss_text;
 pub use streamed::Streamed;
