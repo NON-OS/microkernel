@@ -105,7 +105,7 @@ pub(crate) const DESKTOP_FIRST: &[&str] = &["compositor", "wm", "desktop_shell",
 /// Free memory under which only the services of DESKTOP_FIRST are started
 /// again. On a machine at its least memory the wallpaper ended for want of a
 /// heap, and was started again and again, each time refused the frames to
-/// load it, while the window manager it waited beside never came back.
+/// load it, while the wm it waited beside never came back.
 pub(crate) const SHORT_BYTES: u64 = 32 << 20;
 
 /// Whether `name`, ended and due a restart, waits for memory instead: with
