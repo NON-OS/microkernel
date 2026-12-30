@@ -6,22 +6,27 @@
 # passphrase. `calculator` at the console opens Calculator, and the shell
 # says `[WIN-OPEN] Calculator opened: pid <p> window <w> at <x>,<y>`, where
 # the window manager put it (capsule_desktop_shell/src/server/window_line.rs).
-# The pointer takes its title bar and drags it down and left in eight
+# The pointer takes its title bar and drags it right and down in eight
 # steps of 25 by 12 or 13 pixels, shot halfway,
 # then presses its maximize control, and the shell says `[WIN-FULL]
 # Calculator full screen on`; the control again, in the full-screen title
 # bar, and `[WIN-FULL] Calculator full screen off`. Process Manager
 # ends it: `[WIN-CLOSE] Calculator closed`.
 #
-# The pointer places are those of the cascade (capsule_wm window_open
-# cascade.rs) for Calculator, 880x596 at scale 1.25 on 1920x1080, opened
-# second after the Terminal: at 474,204, its title bar at y 238 and its
-# maximize control at x +1014 (toolkit decorations control_rect.rs). The
-# [WIN-OPEN] line says where it really opened, and the place: step after it
-# moves the window steps by the difference, so where an earlier row left the
-# cascade does not decide where the pointer lands; the bare place: once
-# full screen is on puts the steps back in screen places. That no drawn
-# frame tears, a window at two places or a stale pixel where it was, is the
+# The pointer places are those of the set place Calculator opens in, the
+# left half of 1920x1080 at scale 1.25 with its gap (capsule_wm
+# window_open halves.rs), 956 wide at 7,65: its title bar at y 100 and
+# its maximize control at x +870 (toolkit decorations control_rect.rs).
+# The drag goes right and down, where the half has room; left it would
+# meet the edge of the screen. The maximize control is pressed where the
+# drag left it, so a drag that moved nothing misses it and the
+# full-screen line never comes.
+# The [WIN-OPEN] line says where it really opened, and the place: step
+# after it moves the window steps by the difference, so where an earlier
+# row left a window does not decide where the pointer lands; the bare
+# place: once full screen is on puts the steps back in screen places. That
+# no drawn frame tears, a window at two places or a stale pixel where it
+# was, is the
 # host proof compositor_proofs scene/drag_full_tests.rs, step by step
 # against a full frame.
 until:[SETUP-WIZARD] capsule spawned:1800
@@ -78,25 +83,25 @@ then:[WORLD] stepped: the shell in front:60
 type:calculator
 key:ret
 until:[WIN-OPEN] Calculator opened:60
-place:[WIN-OPEN] Calculator opened:474,204
+place:[WIN-OPEN] Calculator opened:7,65
 wait:10
 shot:calculator-open
-abs:874,238
+abs:407,100
 wait:1
 press
-abs:849,250
-abs:824,263
-abs:799,275
-abs:774,288
+abs:432,112
+abs:457,125
+abs:482,137
+abs:507,150
 shot:drag-half
-abs:749,300
-abs:724,313
-abs:699,325
-abs:674,338
+abs:532,162
+abs:557,175
+abs:582,187
+abs:607,200
 release
 wait:3
 shot:dragged
-abs:1288,339
+abs:1077,200
 wait:1
 click
 until:[WIN-FULL] Calculator full screen on:20
