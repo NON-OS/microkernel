@@ -24,7 +24,8 @@ pub const WRONG_ONE: &str = "Wrong passphrase";
 pub const WRONG_MANY: &str = "wrong entries in a row";
 pub const WAIT_BEFORE: &str = "Next try in";
 pub const SECONDS: &str = "s";
-pub const NO_ANSWER: &str = "The keyring did not answer. The screen stays locked.";
+pub const NO_ANSWER: &str =
+    "The keyring did not answer. Type the passphrase again and press Enter.";
 /// Under the field while it is not known whether a passphrase is set.
 pub const NOT_READY: &str = "The lock is not ready yet. The screen stays locked until it is.";
 /// Past the deadline for the record, over Try again and Power off.
