@@ -4,18 +4,18 @@
   "name": "telegram-desktop",
   "version": "6.3.4-r0",
   "release_id": "nonos-image-telegram-desktop@6.3.4-r0",
-  "measurement": "4769273650f3f915b75a8ea96ada71684e1c2545a852a7508172728e6b41b484",
-  "package_hash": "4769273650f3f915b75a8ea96ada71684e1c2545a852a7508172728e6b41b484",
-  "package_url": "http://mirror.nonos.software:80/linux/4769273650f3f915b75a8ea96ada71684e1c2545a852a7508172728e6b41b484.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/4769273650f3f915b75a8ea96ada71684e1c2545a852a7508172728e6b41b484.image",
-  "image_size": 167471589,
+  "measurement": "3dc1ede2fd23916f2ae08a9ccec8df48eff0de66e4dca9ae873a012d0b35ae9a",
+  "package_hash": "3dc1ede2fd23916f2ae08a9ccec8df48eff0de66e4dca9ae873a012d0b35ae9a",
+  "package_url": "http://mirror.nonos.software:80/linux/3dc1ede2fd23916f2ae08a9ccec8df48eff0de66e4dca9ae873a012d0b35ae9a.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/3dc1ede2fd23916f2ae08a9ccec8df48eff0de66e4dca9ae873a012d0b35ae9a.image",
+  "image_size": 167471569,
   "list_size": 1312,
   "chunk": 4194304,
   "publisher_signature": "",
   "packages": [
     "telegram-desktop-6.3.4-r0",
     "zlib-1.4-r0",
-    "musl-1.2.5-r24",
+    "musl-1.2.5-r25",
     "libxxhash-0.8.3-r0",
     "libxkbcommon-1.12.2-r0",
     "libxml2-2.13.9-r2",
@@ -283,7 +283,7 @@
     {
       "name": "musl",
       "codec": "xz",
-      "stored": 359608,
+      "stored": 359588,
       "raw": 675840
     },
     {
