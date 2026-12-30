@@ -39,13 +39,12 @@ pub(super) fn refuse_install_without_installer() {
     if HAS_INSTALLER || !crate::boot::handoff::install_requested() {
         return;
     }
-    boot_log::show_notice(
+    boot_log::error("install requested, but this image has no installer; stopping");
+    boot_log::stop_at_notice(
         b"Install NONOS: this image has no installer",
         &[
             b"This kernel was built without the installer, so it cannot install NONOS.",
-            b"Nothing was written to any disk. Restart and choose another boot entry.",
+            b"Nothing was written to any disk. Start it again and choose another boot entry.",
         ],
-    );
-    boot_log::error("install requested, but this image has no installer; stopping");
-    crate::arch::halt_loop()
+    )
 }

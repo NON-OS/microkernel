@@ -48,6 +48,5 @@ pub fn stop_with(step: &str, detail: &str, more: &[u8]) -> ! {
         }
     }
     lines[n] = HINT;
-    boot_log::show_notice(TITLE, &lines[..=n]);
-    crate::arch::halt_loop()
+    boot_log::stop_at_notice(TITLE, &lines[..=n])
 }

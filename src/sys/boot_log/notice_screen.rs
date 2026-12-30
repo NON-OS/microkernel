@@ -34,6 +34,21 @@ const TITLE_COLOR: u32 = 0x00FF_E08A;
 const TEXT_COLOR: u32 = 0x00FF_FFFF;
 const BLANK: u32 = 0x0000_0000;
 
+/// The last line of a notice the boot stops at: nothing past it reads a key
+/// or restarts the machine, so the power button is the one way on.
+pub const HOLD_POWER: &[u8] =
+    b"Nothing here answers a key: hold the power button until the computer turns off.";
+
+/// Show `title` and up to four `lines` with the power button named under
+/// them, then stop this CPU for good.
+pub fn stop_at_notice(title: &[u8], lines: &[&[u8]]) -> ! {
+    let mut all: [&[u8]; 5] = [HOLD_POWER; 5];
+    let n = lines.len().min(4);
+    all[..n].copy_from_slice(&lines[..n]);
+    show_notice(title, &all[..=n]);
+    crate::arch::halt_loop()
+}
+
 pub fn show_notice(title: &[u8], lines: &[&[u8]]) {
     let Some(fb) = screen() else {
         return;

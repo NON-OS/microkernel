@@ -33,7 +33,7 @@ mod state;
 pub(crate) use draw::{fill_rect, scale};
 pub(crate) use font::get_char_bitmap;
 pub use init::{init_after_fb, take_screen};
-pub use notice_screen::show_notice;
+pub use notice_screen::{show_notice, stop_at_notice};
 pub use output::{error, fatal_line, info, mirror, ok, stage, warn};
 pub use owner::{disable_display, has_screen, on_screen, yield_screen};
 pub(crate) use panic_screen::draw_text;

@@ -143,3 +143,8 @@ pub mod ipc_peer_list;
 pub mod thought_grant;
 #[path = "thought_kv/mod.rs"]
 pub mod thought_kv;
+
+/// Every boot stop at a notice names the power button.
+#[cfg(test)]
+#[path = "stop_notice_tests.rs"]
+mod stop_notice_tests;
