@@ -88,7 +88,12 @@ class Machine(unittest.TestCase):
         at = steps.index(self.dp.LOCAL_STEP) + 1
         self.assertEqual(steps[at], "key:ret", "the kept rows leave setup's choice as it is")
         allowed = [*steps[:at], "key:down", "wait:2", "key:ret", *steps[at + 1:]]
-        self.assertEqual([s for _, s in walked], allowed, "the same walk, with local software switched on")
+        route = allowed.index(self.dp.ROUTE_STEP) + 1
+        self.assertEqual(allowed[route], "key:ret", "the kept rows leave the route on its default")
+        on_tor = [*allowed[:route], "key:down", "wait:2", "key:ret", *allowed[route + 1:]]
+        self.assertEqual(
+            [s for _, s in walked], on_tor, "the same walk, with local software switched on and the route on Tor"
+        )
         rows = (ROOT / "tools/nonos_test_image/rows.toml").read_text()
         self.assertIn('steps = "tools/nonos_test_image/kept/install.steps"\nkept = "install"', rows)
 
@@ -105,6 +110,32 @@ class Machine(unittest.TestCase):
         for wrong in ([local], [local, "key:down"], ["key:ret"], [local, "key:ret", local, "key:ret"]):
             with self.assertRaises(ValueError):
                 self.dp.allowing(wrong)
+
+    def test_the_route_is_put_on_tor_at_its_own_step_alone(self):
+        route = self.dp.ROUTE_STEP
+        got = self.dp.on_tor(["key:ret", route, "key:ret", "then:x:1", "key:ret"])
+        self.assertEqual(got, ["key:ret", route, "key:down", "wait:2", "key:ret", "then:x:1", "key:ret"])
+        for wrong in ([route], [route, "key:down"], ["key:ret"], [route, "key:ret", route, "key:ret"]):
+            with self.assertRaises(ValueError):
+                self.dp.on_tor(wrong)
+
+    def test_every_rig_walk_that_runs_setup_puts_its_route_on_tor(self):
+        """The rig's server is an onion service only Tor reaches, and setup's
+        route is Nym by default: each side a pair walk takes through setup
+        itself chooses Tor, one row down, as a kept side's install does."""
+        rig = ROOT / "userland/capsule_simplex_ui/test"
+        walks = sorted(rig.glob("pair*.steps"))
+        self.assertTrue(walks)
+        seen = 0
+        for walk in walks:
+            steps = list(self.dp.lines(walk.read_text()))
+            for n, step in enumerate(steps):
+                if step.endswith(self.dp.ROUTE_STEP):
+                    seen += 1
+                    pre = step[: len(step) - len(self.dp.ROUTE_STEP)]
+                    want = [f"{pre}key:down", f"{pre}wait:2", f"{pre}key:ret"]
+                    self.assertEqual(steps[n + 1 : n + 4], want, walk.name)
+        self.assertGreaterEqual(seen, 2, "pair.steps and pair-kept.steps take a side through setup")
 
     def test_an_install_walk_with_no_local_software_step_boots_nothing(self):
         self.dp.allowing = lambda steps: (_ for _ in ()).throw(ValueError("no step"))
