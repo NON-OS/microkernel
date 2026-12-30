@@ -2,8 +2,8 @@
  {
   "name": "record-shadow-as-tpm",
   "file": "nonos-bootloader/src/boot/crypto/rollback/held.rs",
-  "old": "HeldTo { floor, state: ROLLBACK_STATE_DISK }",
-  "new": "HeldTo { floor, state: ROLLBACK_STATE_TPM }",
+  "old": "Floor::ShadowOnly(floor) => HeldTo { floor, state: ROLLBACK_STATE_DISK }",
+  "new": "Floor::ShadowOnly(floor) => HeldTo { floor, state: ROLLBACK_STATE_TPM }",
   "test": "rollback_record",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"

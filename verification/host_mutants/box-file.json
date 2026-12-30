@@ -90,7 +90,7 @@
   {
     "name": "boxfile-keep-says-kept",
     "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
-    "old": "            Some(KEEP_ON) => refused(E_IO),\n",
+    "old": "        Some(KEEP_ON) => keeping.keep(),\n",
     "new": "",
     "crate": "userland/capsule_linux_proofs",
     "test": "boxfile"
@@ -98,16 +98,16 @@
   {
     "name": "boxfile-no-home-asks-the-folder",
     "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
-    "old": "        None if op == KEEP => answer(&mut Absent, puts, op, body),\n        None => refused(E_NOHOME),\n",
-    "new": "        None => answer(&mut Absent, puts, op, body),\n",
+    "old": "        None => refused(E_NOHOME),\n",
+    "new": "        None => {\n            struct Absent;\n            impl Files for Absent {\n                fn size(&mut self, _: &[u8]) -> Result<Option<u64>, Fault> {\n                    Err(Fault)\n                }\n                fn create(&mut self, _: &[u8]) -> Result<(), Fault> {\n                    Err(Fault)\n                }\n                fn append(&mut self, _: &[u8], _: &[u8]) -> Result<(), Fault> {\n                    Err(Fault)\n                }\n                fn read(&mut self, _: &[u8], _: u64, _: usize) -> Result<Vec<u8>, Fault> {\n                    Err(Fault)\n                }\n                fn remove(&mut self, _: &[u8]) -> Result<(), Fault> {\n                    Err(Fault)\n                }\n                fn used(&mut self) -> Result<u64, Fault> {\n                    Err(Fault)\n                }\n            }\n            answer(&mut Absent, puts, op, body)\n        }\n",
     "crate": "userland/capsule_linux_proofs",
     "test": "boxfile"
   },
   {
     "name": "boxfile-no-home-keep-refused",
     "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
-    "old": "        None if op == KEEP => answer(&mut Absent, puts, op, body),\n",
-    "new": "",
+    "old": "        _ if op == KEEP => keep(keeping, files.is_some(), body),\n",
+    "new": "        Some(_) if op == KEEP => keep(keeping, files.is_some(), body),\n",
     "crate": "userland/capsule_linux_proofs",
     "test": "boxfile"
   }

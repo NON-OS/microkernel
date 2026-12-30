@@ -2,7 +2,7 @@
  {
   "name": "unplug-row-waits-for-no-output",
   "file": "tools/nonos_test_image/rows.toml",
-  "old": "\"line:[AUDIO] output driver.usb_audio0\", \"none:[AUDIO] no output device\",",
+  "old": "\"boot:[AUDIO] output driver.usb_audio0\", \"none:[AUDIO] no output device\",",
   "new": "\"line:[AUDIO] no output device, playback refused\",",
   "cmd": [
    "sh",

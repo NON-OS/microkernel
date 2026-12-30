@@ -58,8 +58,8 @@
  {
   "name": "medium-debs-unchecked",
   "file": "tools/nonos_dev_image/medium_debs.py",
-  "old": "            asset_debs.fetched([p], pool, kept, fetch)",
-  "new": "            kept.mkdir(parents=True, exist_ok=True)\n            (kept / f\"{p[3]}.deb\").write_bytes(fetch(asset_debs.url(pool, p[2])))",
+  "old": "            asset_debs.fetched([p], pool, kept, fetch)\n        except ValueError as why:\n            bad.append(str(why))",
+  "new": "            kept.mkdir(parents=True, exist_ok=True)\n            (kept / f\"{p[3]}.deb\").write_bytes(fetch(asset_debs.url(pool, p[2])))\n        except ValueError as why:\n            bad.append(str(why))",
   "crate": "tools",
   "cmd": [
    "python3",

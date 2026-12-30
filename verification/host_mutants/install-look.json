@@ -715,7 +715,7 @@
   {
     "name": "install-writing-without-warning",
     "file": "userland/capsule_install/src/install/ui/keys.rs",
-    "old": "            warning = \"Do not power off\";\n",
+    "old": "            warning = held(state);\n",
     "new": "",
     "crate": "userland/install_screen_proofs",
     "test": "esc::",

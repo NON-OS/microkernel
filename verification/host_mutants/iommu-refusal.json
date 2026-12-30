@@ -98,8 +98,8 @@
  {
   "name": "refusal-stop-without-its-line",
   "file": "src/memory/iommu/no_iommu_stop.rs",
-  "old": "crate::boot::stop(\"IOMMU\", needs.line());",
-  "new": "crate::boot::stop(\"IOMMU\", \"\");",
+  "old": "            _ => needs.line(),",
+  "new": "            _ => \"\",",
   "test": "confine_posture::",
   "crate": "userland/kernel_proofs"
  },
@@ -130,7 +130,7 @@
  {
   "name": "unconsented-goes-on",
   "file": "src/memory/iommu/no_iommu_rule.rs",
-  "old": "    !unit_in_service && !refusing_boot && !(built && consent)\n",
+  "old": "    !(unit_in_service || refusing_boot || (built && consent))\n",
   "new": "    false\n",
   "test": "confine_posture::",
   "crate": "userland/kernel_proofs"

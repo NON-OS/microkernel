@@ -167,8 +167,8 @@
   {
     "name": "drive-pair-plain-install",
     "file": "tools/nonos-drive-pair",
-    "old": "        steps = allowing(lines(INSTALL_STEPS.read_text()))",
-    "new": "        steps = list(lines(INSTALL_STEPS.read_text()))",
+    "old": "        steps = on_tor(allowing(lines(INSTALL_STEPS.read_text())))",
+    "new": "        steps = on_tor(list(lines(INSTALL_STEPS.read_text())))",
     "crate": "tools",
     "cmd": [
       "python3",

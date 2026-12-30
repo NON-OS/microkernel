@@ -34,7 +34,7 @@
  {
   "name": "home-quota-dropped",
   "file": "userland/capsule_linux/src/linux/file/system/space/quota/allow.rs",
-  "old": "    held_to(now, then, HOME, HOME_NAMES)?;\n",
+  "old": "    held_to(now, then, home, HOME_NAMES)?;\n",
   "new": "",
   "crate": "userland/capsule_linux_proofs",
   "test": "home"

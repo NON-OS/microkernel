@@ -2,8 +2,8 @@
  {
   "name": "amd-vi-taken-as-unconfined",
   "file": "scripts/bootmatrix/iommu.py",
-  "old": "\"amd-iommu\": (\"amd-vi\", \"1\")}",
-  "new": "\"amd-iommu\": (\"amd-vi\", \"0\")}",
+  "old": "\"amd-iommu\": (\"amd-vi\", \"1\"),",
+  "new": "\"amd-iommu\": (\"amd-vi\", \"0\"),",
   "cmd": [
    "sh",
    "-c",
@@ -13,8 +13,8 @@
  {
   "name": "amd-vi-remap-unread",
   "file": "scripts/bootmatrix/iommu.py",
-  "old": "\"amd-iommu\": \"[AMD-VI] every other requester id blocked\"}",
-  "new": "\"amd-iommu\": \"[VT-D] enumerated devices blocked until claimed\"}",
+  "old": "\"amd-iommu\": \"[AMD-VI] every other requester id blocked\",",
+  "new": "\"amd-iommu\": \"[VT-D] enumerated devices blocked until claimed\",",
   "cmd": [
    "sh",
    "-c",
@@ -24,7 +24,7 @@
  {
   "name": "amd-vi-unit-unread",
   "file": "scripts/bootmatrix/iommu.py",
-  "old": "    if cell.iommu == \"amd-iommu\" and AMD_VI_UP not in text:\n",
+  "old": "    if AMD_VI_UP not in text:\n",
   "new": "    if False:\n",
   "cmd": [
    "sh",

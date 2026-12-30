@@ -145,7 +145,7 @@
  {
   "name": "i2cpci-wait-never-ends",
   "file": "userland/capsule_driver_i2c_pci/src/setup/sequence/late.rs",
-  "old": "    bound.declared_none = false;\n",
+  "old": "    first.declared_none = false;\n",
   "new": "",
   "cmd": [
    "sh",
@@ -156,8 +156,8 @@
  {
   "name": "i2cpci-runner-never-asks",
   "file": "userland/capsule_driver_i2c_pci/src/server/runner.rs",
-  "old": "            (driver, bound) = crate::setup::bind_late(driver, &dev);",
-  "new": "            bound = false;",
+  "old": "            let ended = crate::setup::bind_late(&mut buses, &cands);",
+  "new": "            let ended = false;",
   "cmd": [
    "sh",
    "-c",

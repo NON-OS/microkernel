@@ -42,7 +42,7 @@
  {
   "name": "prove-told-on-the-answer",
   "file": "userland/capsule_prove/src/job/answer.rs",
-  "old": "j.answered |= j.stage == Stage::Failed;",
+  "old": "j.answered = j.stage == Stage::Failed;",
   "new": "j.told |= j.stage == Stage::Failed;",
   "test": "job_",
   "crate": "userland/prove_proofs"
@@ -50,8 +50,8 @@
  {
   "name": "prove-a-frame-reads-nothing",
   "file": "userland/capsule_prove/src/job/state_ops.rs",
-  "old": "        self.told |= self.answered;\n",
-  "new": "",
+  "old": "        self.told |= self.answered && rc == 0;\n",
+  "new": "        let _ = rc;\n",
   "test": "job_",
   "crate": "userland/prove_proofs"
  },

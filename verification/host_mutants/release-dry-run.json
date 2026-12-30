@@ -158,7 +158,7 @@
  {
   "name": "dry-aggregate-seal-step-unchecked",
   "file": "tools/nonos_seal/dry_run.py",
-  "old": "    if \"aggregate-root\" not in run.read(\"tools/nonos_seal/chain.py\"):",
+  "old": "    if \"signed_root.install(\" not in run.read(\"tools/nonos_seal/chain.py\"):",
   "new": "    if False:",
   "cmd": [
    "python3",

@@ -145,8 +145,8 @@
   {
     "name": "resize-motion-reaches-the-app",
     "file": "userland/app_skeleton/src/runner/drag/motion.rs",
-    "old": "        return PointerAction::Held;",
-    "new": "        return PointerAction::None;",
+    "old": "        state.resizing = Some((edges, base, now));\n        return PointerAction::Held;",
+    "new": "        state.resizing = Some((edges, base, now));\n        return PointerAction::None;",
     "crate": "userland/desktop_proofs",
     "test": "frame_held",
     "args": [

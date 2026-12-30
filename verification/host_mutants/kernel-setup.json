@@ -489,11 +489,11 @@
  },
  {
   "name": "setup-opens-below-what-was-asked",
-  "file": "nonos-bootloader/src/setup/choose.rs",
+  "file": "nonos-bootloader/src/setup/start.rs",
   "old": "    choices.set(POLICY, loaded.hardened() as u8);\n",
   "new": "",
   "crate": "nonos-bootloader/boot_proofs",
-  "test": "setup_tests::saved"
+  "test": "setup_tests::start"
  },
  {
   "name": "floor-state-from-the-save-counter",
@@ -922,7 +922,7 @@
  {
   "name": "wizard-offers-an-installer-that-cannot-start",
   "file": "userland/capsule_setup_wizard/src/keep/choice.rs",
-  "old": "        INSTALL if keeps_nothing => None,\n",
+  "old": "        INSTALL if install_shut => None,\n",
   "new": "",
   "crate": "userland/kernel_proofs",
   "test": "setup_outcome"

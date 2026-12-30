@@ -90,8 +90,8 @@
  {
   "name": "wm-grant-last-millisecond-refused",
   "file": "userland/capsule_wm/src/focus/focus_grant.rs",
-  "old": "now_ms - issued > GRANT_MS",
-  "new": "now_ms - issued >= GRANT_MS",
+  "old": "now_ms - issued > good_for",
+  "new": "now_ms - issued >= good_for",
   "crate": "userland/wm_proofs",
   "test": "focus_grant_edge"
  },

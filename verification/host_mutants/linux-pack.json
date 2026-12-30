@@ -18,15 +18,15 @@
  {
   "name": "pack-unwritten-still-swapped",
   "file": "userland/capsule_linux/src/linux/file/store/pack/swap.rs",
-  "old": "        false => Err(Held::Unwritten),\n    };",
-  "new": "        false => gone(s, &at),\n    };",
+  "old": "        refused => Err(held(refused)),\n    };",
+  "new": "        _ => gone(s, at),\n    };",
   "crate": "userland/capsule_linux_proofs",
   "test": "a_pack_the_store_will_not_take_leaves_the_old_one_serving"
  },
  {
   "name": "pack-trailer-left-on-take",
   "file": "userland/capsule_linux/src/linux/file/store/pack/swap.rs",
-  "old": "    s.unlink(&trailer_path(package));\n",
+  "old": "    s.unlink(&trailer_of(at));\n",
   "new": "",
   "crate": "userland/capsule_linux_proofs",
   "test": "taking_a_pack_out_leaves_nothing_of_it"

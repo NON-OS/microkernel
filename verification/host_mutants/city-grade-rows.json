@@ -146,8 +146,8 @@
  {
   "name": "grade-scale-rb-spill",
   "file": "userland/capsule_city/src/city/grade_ink.rs",
-  "old": "    let rb = ((c & 0x00FF_00FF) * k >> 8) & 0x00FF_00FF;",
-  "new": "    let rb = ((c & 0x00FF_00FF) * k >> 8) & 0x00FF_FFFF;",
+  "old": "    let rb = (((c & 0xFF_00FF) * k) >> 8) & 0xFF_00FF;",
+  "new": "    let rb = (((c & 0xFF_00FF) * k) >> 8) & 0xFF_FFFF;",
   "test": "grade",
   "args": [
    "--test",

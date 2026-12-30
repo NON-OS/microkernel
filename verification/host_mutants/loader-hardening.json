@@ -281,8 +281,8 @@
  {
   "name": "readable-end-wraps",
   "file": "nonos-bootloader/src/paging/readable.rs",
-  "old": "base.checked_add(size - 1).is_some_and(|last| last <= LAST_READABLE)",
-  "new": "base.wrapping_add(size - 1) <= LAST_READABLE",
+  "old": "base.checked_add(size - 1).is_some_and(|last| LAST_READABLE.checked_sub(last).is_some())",
+  "new": "LAST_READABLE.checked_sub(base.wrapping_add(size - 1)).is_some()",
   "test": "readable",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
@@ -290,8 +290,8 @@
  {
   "name": "readable-empty-refused",
   "file": "nonos-bootloader/src/paging/readable.rs",
-  "old": "size == 0 || ",
-  "new": "size != 0 && ",
+  "old": "    size == 0\n        || base",
+  "new": "    size != 0\n        && base",
   "test": "readable",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"

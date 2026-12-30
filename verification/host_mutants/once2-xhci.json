@@ -24,8 +24,8 @@
  {
   "name": "xhci-wait-gives-up",
   "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
-  "old": "                w.tries = w.tries.saturating_add(1);\n",
-  "new": "                w.tries = w.tries.saturating_add(1);\n                waiting.remove(i);\n                continue;\n",
+  "old": "            waiting.push(w);\n",
+  "new": "",
   "cmd": [
    "sh",
    "-c",
@@ -35,8 +35,8 @@
  {
   "name": "xhci-wait-ignores-rest",
   "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
-  "old": "        if !w.due.expired() {",
-  "new": "        if false {",
+  "old": "position(|w| w.due.expired())",
+  "new": "position(|_| true)",
   "cmd": [
    "sh",
    "-c",
@@ -46,7 +46,7 @@
  {
   "name": "xhci-wait-no-new-rest",
   "file": "userland/capsule_driver_xhci/src/setup/waiting.rs",
-  "old": "                w.due = Deadline::after_ms(rest_after(w.tries, took));\n",
+  "old": "            w.due = Deadline::after_ms(rest_after(w.tries, took));\n",
   "new": "",
   "cmd": [
    "sh",
