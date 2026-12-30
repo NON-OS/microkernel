@@ -25,11 +25,13 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
+use crate::wallet::act::Action;
 use crate::wallet::look::ink::{CYAN, ROW_LINE, TEXT};
 use crate::wallet::look::kind::Kind;
 use crate::wallet::look::pen::{broken, line, plain, px, right, width};
 use crate::wallet::look::shapes::{frame, rule};
 use crate::wallet::send::hold::Hold;
+use crate::wallet::state::State;
 
 /// One row: its name, its value, and whether the value is set in mono.
 pub struct Row {
@@ -85,6 +87,15 @@ pub fn signed(hold: Hold) -> &'static str {
         "Keep holding to sign"
     } else {
         "Nothing is signed yet"
+    }
+}
+
+/// What the review says of the signature on `state`: signed and going
+/// out while the payment is sent, else as the hold stands.
+pub fn signed_now(state: &State) -> &'static str {
+    match state.action {
+        Some(Action::Broadcast { .. }) => "Signed and sending",
+        _ => signed(state.hold),
     }
 }
 
