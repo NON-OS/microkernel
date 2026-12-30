@@ -755,7 +755,7 @@ fn the_ledger_never_lies_on_the_mark() {
             });
             clear("large ledger", size, &shot);
             let foot = load::cover(&s).at(0.0, load::MARK_FOOT).1 as i32;
-            let first = shot.texts.iter().find(|t| t.text == b"Measure").unwrap();
+            let first = shot.texts.iter().find(|t| t.text == b"Kernel hash").unwrap();
             assert!(first.at.1 >= foot, "{size:?} large {large}: {} on {foot}", first.at.1);
         }
     }
@@ -827,7 +827,7 @@ fn a_display_too_small_has_no_sheet() {
 /// The brightest pixel of the art under the ledger: from its first line to the
 /// foot of its last, across its whole width.
 fn under_the_ledger(shot: &Shot, right: impl Fn(i32) -> i32) -> u32 {
-    let label = |t: &&Said| CHECKS.iter().any(|k| k.0.eq_ignore_ascii_case(&t.text));
+    let label = |t: &&Said| CHECKS.iter().any(|k| load::named(k.0) == t.text);
     let of = |f: fn(&Said) -> i32| shot.texts.iter().filter(label).map(f);
     let (left, top) = (of(|t| t.at.0).min().unwrap(), of(|t| t.at.1).min().unwrap());
     let foot = of(|t| t.at.3).max().unwrap();

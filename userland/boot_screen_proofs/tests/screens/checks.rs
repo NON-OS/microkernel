@@ -17,7 +17,7 @@
 //! The checks of a boot, driven as the loader drives them, and what the
 //! display shows of them.
 
-use boot_screen_proofs::display::boot::ledger::{calibrate, live, settle};
+use boot_screen_proofs::display::boot::ledger::{calibrate, live, settle, version_seen};
 use boot_screen_proofs::display::boot::ledger::{IMAGE, MEASURE, PROOF, ROLLBACK, SIGNATURE};
 use boot_screen_proofs::display::boot::stage::StageStatus::{Running, Success, Unchecked};
 use boot_screen_proofs::display::text::Text;
@@ -36,7 +36,7 @@ fn value(i: usize) -> Text {
     match i {
         MEASURE => Text::new().hex(&[0x6f, 0x1c, 0x3a, 0x9e, 0x52, 0xd7, 0x08, 0xb4, 0xe1]),
         SIGNATURE => Text::new().push(b"Ed25519 + ML-DSA-65"),
-        ROLLBACK => Text::new().push(b"14, floor 14"),
+        ROLLBACK => version_seen(14, 14, false),
         PROOF => Text::new().hex(&[0x9e, 0x0d, 0x44, 0xb1, 0x7a, 0xc3, 0xf2, 0x08, 0x5d]),
         _ => Text::new().size(23_400_000),
     }
