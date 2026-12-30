@@ -23,11 +23,40 @@
 use crate::fixture::ready;
 use crate::model::route::{no_route, NO_ROUTE};
 use crate::model::says::NOT_SET_UP;
-use crate::model::screen::{screen, Screen};
+use crate::model::screen::{screen, Screen, INSTALL_MS};
 use crate::model::start::{Phase, Start, EBUSY, EVERY_MS};
 use crate::proto::envelope::Incoming;
 use crate::proto::resp::Resp;
 use crate::start_tests::launch_at;
+
+#[test]
+fn an_install_past_its_bound_is_said_to_be_still_not_set_up_and_no_more() {
+    let mut s = Start::new();
+    let (_, first) = launch_at(&mut s, 0, EBUSY);
+    let mut at = first;
+    while at < first + INSTALL_MS - EVERY_MS {
+        (_, at) = launch_at(&mut s, at + EVERY_MS, EBUSY);
+        assert_eq!(screen(Some(&s)), Screen::Installing, "within the bound, at {at} ms");
+    }
+    while at < first + INSTALL_MS + EVERY_MS {
+        (_, at) = launch_at(&mut s, at + EVERY_MS, EBUSY);
+    }
+    assert_eq!(screen(Some(&s)), Screen::InstallingLong, "counted from the first busy answer");
+    launch_at(&mut s, at + EVERY_MS, 0);
+    assert_eq!(screen(Some(&s)), Screen::Starting, "placed at last, it starts");
+}
+
+#[test]
+fn the_words_past_the_bound_claim_only_the_time_and_the_tries() {
+    use crate::model::says::{SETTING_UP_LONG, SETTING_UP_LONG_NOTE, SETTING_UP_NOTE};
+    assert!(SETTING_UP_NOTE.contains("fifteen") && INSTALL_MS > 15 * 60_000);
+    assert!(SETTING_UP_LONG_NOTE.contains("twenty minutes") && INSTALL_MS == 20 * 60_000);
+    assert!(!SETTING_UP_LONG.contains("being set up"));
+    let paint = include_str!("../../capsule_simplex_ui/src/ui/paint_core.rs");
+    assert!(
+        paint.contains("Screen::InstallingLong => (SETTING_UP_LONG, SETTING_UP_LONG_NOTE, \"\"),")
+    );
+}
 
 #[test]
 fn busy_answers_before_any_run_are_the_install_and_a_run_is_the_start() {

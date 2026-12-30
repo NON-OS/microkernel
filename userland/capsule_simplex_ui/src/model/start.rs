@@ -27,6 +27,8 @@
 
 use alloc::string::String;
 
+use super::screen::INSTALL_MS;
+
 pub use super::start_phase::{
     look_gap, Phase, Step, DID_NOT_START, EACCES, EBUSY, EVERY_MS, LOOK_MS, MAX_STARTS, WAIT_MS,
 };
@@ -51,6 +53,10 @@ pub struct Start {
     /// Every launch so far answered busy before any run: init installs the
     /// core's listing first (screen.rs).
     pub installing: bool,
+    /// When the first busy answer of the install came, while it lasts.
+    pub(super) install_since: Option<i64>,
+    /// The install has gone on past INSTALL_MS (screen.rs).
+    pub install_long: bool,
     /// When the window stopped on the core, from the tick after (start_again.rs).
     pub(super) stopped_at: Option<i64>,
     /// Tries of its own since the endpoint last answered or the person asked.
@@ -77,6 +83,8 @@ impl Start {
             starts: 0,
             started: 0,
             installing: false,
+            install_since: None,
+            install_long: false,
             stopped_at: None,
             tries: 0,
             setup_refuses: false,
@@ -95,6 +103,7 @@ impl Start {
             return Step { launch: None, look: false };
         }
         self.last = now;
+        self.install_long = self.install_since.is_some_and(|t| now.saturating_sub(t) >= INSTALL_MS);
         self.ran_out(now);
         let launch = if let Phase::Launch(w) = &self.phase { Some(w.clone()) } else { None };
         // The endpoint is looked for less often the longer it stays away.
@@ -111,6 +120,8 @@ impl Start {
         let (named, word) = (w.is_some() || self.again, w.clone());
         // A busy answer leaves the probe asking; any other ends it.
         self.note_install(rc);
+        self.install_since = self.installing.then(|| self.install_since.unwrap_or(now));
+        self.install_long &= self.installing;
         self.setup_refuses = rc == EACCES;
         let probe = rc != EBUSY && core::mem::take(&mut self.probe);
         self.phase = match rc {

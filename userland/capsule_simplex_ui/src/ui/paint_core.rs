@@ -21,7 +21,10 @@ use nonos_app_skeleton::PaintBuffer;
 use super::fit::wrap;
 use super::metrics::{body_px, small_px, title_px, HEADER_H, LINE, PAD};
 use super::view::{Span, View};
-use crate::model::says::{SETTING_UP, SETTING_UP_NOTE, STARTING, STARTING_NOTE, TRY_AGAIN};
+use crate::model::says::{
+    SETTING_UP, SETTING_UP_LONG, SETTING_UP_LONG_NOTE, SETTING_UP_NOTE, STARTING, STARTING_NOTE,
+    TRY_AGAIN,
+};
 use crate::model::screen::Screen;
 use crate::model::start_again::again_words as again_in;
 
@@ -32,6 +35,7 @@ const BUTTON_H: u32 = 34;
 fn words(screen: Screen) -> (&'static str, &'static str, &'static str) {
     match screen {
         Screen::Installing => (SETTING_UP, SETTING_UP_NOTE, ""),
+        Screen::InstallingLong => (SETTING_UP_LONG, SETTING_UP_LONG_NOTE, ""),
         Screen::Starting => (STARTING, STARTING_NOTE, ""),
         Screen::Stopped(_) => ("SimpleX stopped", "", TRY_AGAIN),
         Screen::Chats => ("", "", ""),

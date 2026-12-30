@@ -21,10 +21,19 @@
 
 use super::start::{Phase, Start, EBUSY};
 
+/// How long an install is said to take at most (says.rs SETTING_UP_NOTE,
+/// "about fifteen" minutes) and a little more: past it the pane says only
+/// that it is still not set up. Init tries a failed install again by
+/// itself, answering busy all the while, so the window cannot tell a slow
+/// one from a failed one.
+pub const INSTALL_MS: i64 = 20 * 60_000;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Screen {
     /// Init is installing the core's listing.
     Installing,
+    /// The install has gone on past INSTALL_MS.
+    InstallingLong,
     /// The core was started and its endpoint has not answered yet.
     Starting,
     /// Nothing more is tried until the person starts it again; why.
@@ -39,6 +48,7 @@ pub fn screen(start: Option<&Start>) -> Screen {
     match s.phase {
         Phase::Up | Phase::Ask => Screen::Chats,
         Phase::Stopped(why) => Screen::Stopped(why),
+        _ if s.installing && s.install_long => Screen::InstallingLong,
         _ if s.installing => Screen::Installing,
         _ => Screen::Starting,
     }
