@@ -42,10 +42,15 @@ pub use verifier::{Known, Verifier};
 /// The Caps Lock bit of an input event's modifiers (app_skeleton's MOD_CAPS).
 pub const CAPS: u16 = 1 << 4;
 
-/// What the screen says of Caps Lock, when nothing else is said under the
-/// field: a passphrase typed with it on is typed wrong.
-pub fn caps_note(caps: bool, said: &str) -> Option<&'static str> {
-    (caps && said.is_empty()).then_some(words::CAPS_ON)
+/// What the screen says under the field, `said`, with Caps Lock named after
+/// it while it is on: a passphrase typed with it on is typed wrong, and a
+/// wrong entry is when that matters most.
+pub fn with_caps(caps: bool, said: &str) -> alloc::string::String {
+    match (caps, said.is_empty()) {
+        (false, _) => alloc::string::String::from(said),
+        (true, true) => alloc::string::String::from(words::CAPS_ON),
+        (true, false) => alloc::format!("{said}. {}", words::CAPS_ON),
+    }
 }
 
 /// Everything the shell holds for the lock.
