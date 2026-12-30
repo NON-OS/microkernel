@@ -34,13 +34,15 @@ from nonos_drive import step  # noqa: E402
 
 class Keys:
     def __init__(self):
-        self.keys, self.lock, self.overlap = [], threading.Lock(), False
+        self.keys, self.calls = [], 0
+        self.lock, self.overlap = threading.Lock(), False
 
     def cmd(self, *_, **__):
         """The dump of a wait that did not happen, one call at a time too."""
         if not self.lock.acquire(blocking=False):
             self.overlap = True
             return {}
+        self.calls += 1
         step.time.sleep(0.05)
         self.lock.release()
         return {}
@@ -121,9 +123,19 @@ class Awake(unittest.TestCase):
                 step.run(q, s, self.dir, self.serial)
             with self.subTest(s):
                 self.assertGreaterEqual(len(q.keys), 2)
-                self.assertFalse(q.overlap)
+
+    def test_a_tap_never_meets_a_call_of_the_step(self):
+        # On the clock of the wall: the dump of the missed line holds the
+        # socket for longer than the taps stand apart.
+        step.CLOCK = self.clock
+        q = Keys()
+        self.assertFalse(step.run(q, "then:never:1", self.dir, self.serial))
+        self.assertGreater(q.calls, 0)
+        self.assertFalse(q.overlap)
 
     def test_a_key_step_sends_only_its_key(self):
+        # On the clock of the wall, as the step itself waits its key out.
+        step.CLOCK = self.clock
         q = Keys()
         self.assertTrue(step.run(q, "key:ret", self.dir, self.serial))
         self.assertEqual(q.keys, [("ret",)])
