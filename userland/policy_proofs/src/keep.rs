@@ -26,7 +26,7 @@ mod snapshot;
 #[path = "../../capsule_policy/src/keep/tick.rs"]
 mod tick;
 
-pub use tick::{tick, written_now};
+pub use tick::{now, tick, written_now};
 
 thread_local! {
     static DISK: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) };
@@ -35,6 +35,11 @@ thread_local! {
 /// The record on the disk, if one was ever written.
 pub fn on_disk() -> Option<Vec<u8>> {
     DISK.with(|d| d.borrow().clone())
+}
+
+/// A disk that holds no record, so the next write is seen.
+pub fn wipe_disk() {
+    DISK.with(|d| *d.borrow_mut() = None);
 }
 
 mod attempt {

@@ -23,3 +23,10 @@ pub const OP_SET: u16 = 0x0002;
  * header's field word is unused on both sides.
  */
 pub const OP_STATUS: u16 = 0x0003;
+
+/*
+ * Addresses no field either: the kept settings are written now, without the
+ * wait for changes to go quiet, as Power Off asks before the disks settle.
+ * It writes only changes not yet on the disk, so asking again writes nothing.
+ */
+pub const OP_KEEP: u16 = 0x0004;

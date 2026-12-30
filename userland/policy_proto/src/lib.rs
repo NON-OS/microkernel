@@ -64,5 +64,5 @@ pub use field_str_max::str_max_of;
 pub use hdr::{Header, HDR_LEN};
 pub use kind::{KIND_BOOL, KIND_BYTES, KIND_I8, KIND_STR, KIND_U64, KIND_U8};
 pub use limits::{IPC_PAYLOAD_MAX, STR_MAX};
-pub use ops::{OP_GET, OP_SET, OP_STATUS};
+pub use ops::{OP_GET, OP_KEEP, OP_SET, OP_STATUS};
 pub use service::{POLICY_REPLY_PORT, POLICY_SERVICE_NAME, POLICY_SERVICE_PORT};

@@ -66,3 +66,8 @@ pub fn call_within<'a>(
 ) -> Option<Reply<'a>> {
     None
 }
+
+/// No store to keep anything: nothing is on the disk.
+pub fn keep_now(_port: u32) -> bool {
+    false
+}

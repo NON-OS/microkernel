@@ -57,3 +57,27 @@ fn the_shell_waits_no_longer_than_its_reason_names() {
     assert_eq!(call.matches("ipc_call(").count(), 1, "asked once");
     assert!(CLIENT.contains("const RUN_ROLE: &[u8] = b\"app.linux.run\";"));
 }
+
+const POLICY_KEEP: &str = include_str!("../../../policy_client/src/keep.rs");
+
+#[test]
+fn power_off_asks_the_settings_kept_before_it_is_sent() {
+    let answer = body(POWER_OFF, "pub fn answer(");
+    let keep = answer.find("let _ = nonos_policy_client::keep_now(ctx.ports.policy_port);");
+    let save = answer.find("keep_client::save_now(nonos_serve_wire::save::WHY_POWER_OFF)");
+    let send = answer.find("send(go, rid)");
+    assert!(keep.is_some() && save.is_some() && send.is_some());
+    assert!(keep < save && save < send, "kept first, and its answer waits on nothing");
+    assert!(answer.contains("if ctx.ports.policy_port != 0 {"), "no store, no ask");
+}
+
+#[test]
+fn the_settings_keep_is_one_call_within_its_wait() {
+    let call = body(POLICY_KEEP, "pub fn keep_now(");
+    assert!(call.contains("call_within(port, OP_KEEP, 0, 0, &mut rx, KEEP_WAIT_MS)"));
+    assert_eq!(call.matches("call_within(").count(), 1, "asked once");
+    assert!(
+        POLICY_KEEP.contains("pub const KEEP_WAIT_MS: u64 = 3_000;"),
+        "within the power-off wait"
+    );
+}

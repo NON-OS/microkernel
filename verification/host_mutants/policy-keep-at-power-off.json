@@ -1,0 +1,149 @@
+[
+ {
+  "name": "keep-op-not-served",
+  "file": "userland/capsule_policy/src/server/serve.rs",
+  "old": "    if hdr.op == OP_KEEP {\n",
+  "new": "    if hdr.op == OP_KEEP && false {\n",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "keep-op-says-not-kept",
+  "file": "userland/capsule_policy/src/server/serve.rs",
+  "old": "true => respond::ok(sender, OP_KEEP, hdr.field, hdr.kind, &[]),",
+  "new": "true => respond::err(sender, OP_KEEP, hdr.field, hdr.kind, E_NOT_READY),",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "keep-now-before-the-restore",
+  "file": "userland/capsule_policy/src/keep/tick.rs",
+  "old": "pub fn now() -> bool {\n    if !crate::restore::settled() {\n        return false;\n    }\n",
+  "new": "pub fn now() -> bool {\n",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "keep-now-writes-again",
+  "file": "userland/capsule_policy/src/keep/tick.rs",
+  "old": "    if c == WRITTEN.load(Ordering::Relaxed) {\n        return true;\n    }\n    SEEN.store(c, Ordering::Relaxed);\n",
+  "new": "    SEEN.store(c, Ordering::Relaxed);\n",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "keep-now-written-says-not",
+  "file": "userland/capsule_policy/src/keep/tick.rs",
+  "old": "    if c == WRITTEN.load(Ordering::Relaxed) {\n        return true;\n    }\n    SEEN",
+  "new": "    if c == WRITTEN.load(Ordering::Relaxed) {\n        return false;\n    }\n    SEEN",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "keep-now-writes-nothing",
+  "file": "userland/capsule_policy/src/keep/tick.rs",
+  "old": "    SEEN.store(c, Ordering::Relaxed);\n    write(c, mk_uptime_ms().max(0) as u64)\n",
+  "new": "    SEEN.store(c, Ordering::Relaxed);\n    false\n",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "amnesic-keep-says-not",
+  "file": "userland/capsule_policy/src/keep/tick.rs",
+  "old": "        WRITTEN.store(c, Ordering::Relaxed);\n        return true;\n",
+  "new": "        WRITTEN.store(c, Ordering::Relaxed);\n        return false;\n",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "kept-write-says-not",
+  "file": "userland/capsule_policy/src/keep/tick.rs",
+  "old": "        NOT_BEFORE.store(now.saturating_add(RETRY_MS), Ordering::Relaxed);\n    }\n    kept\n",
+  "new": "        NOT_BEFORE.store(now.saturating_add(RETRY_MS), Ordering::Relaxed);\n    }\n    false\n",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "keeper-loop-writes-nothing",
+  "file": "userland/capsule_policy/src/keep/tick.rs",
+  "old": "    let _ = write(c, now);\n",
+  "new": "",
+  "crate": "userland/policy_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "power-off-asks-no-keep",
+  "file": "userland/capsule_desktop_shell/src/server/handlers/power_off.rs",
+  "old": "        let _ = nonos_policy_client::keep_now(ctx.ports.policy_port);\n",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "keep_save"
+  ]
+ },
+ {
+  "name": "keep-asks-another-op",
+  "file": "userland/policy_client/src/keep.rs",
+  "old": "call_within(port, OP_KEEP, 0, 0, &mut rx, KEEP_WAIT_MS)",
+  "new": "call_within(port, OP_KEEP + 1, 0, 0, &mut rx, KEEP_WAIT_MS)",
+  "crate": "userland/desktop_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "keep_save"
+  ]
+ }
+]
