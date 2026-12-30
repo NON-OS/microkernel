@@ -412,7 +412,8 @@ pass = ["line:[SHELL] sleep key: NONOS does not sleep; said on screen"]
 
 [[row]]
 # The Bluetooth page of Settings on a machine with no controller says so
-# plainly, and never that one is ready.
+# plainly, and never that one is ready: the words of its controller row
+# (test_bluetooth_row.py holds them to capsule_settings).
 id = "bluetooth-none"
 steps = "userland/capsule_settings/test/bluetooth-none.steps"
 pass = ['regex:\[SETTINGS\] Bluetooth: (No Bluetooth hardware found|Bluetooth is not running)', "none:[SETTINGS] Bluetooth: Controller ready"]
