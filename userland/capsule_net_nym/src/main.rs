@@ -25,6 +25,7 @@ extern crate alloc;
 mod ack;
 mod crypto;
 mod directory_sync;
+mod early;
 mod gateway_client;
 mod json;
 mod message;

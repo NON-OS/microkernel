@@ -25,6 +25,9 @@ extern crate alloc;
 
 pub mod cover_model;
 pub mod crypto;
+/// The answer to a caller that arrives before the gateway transport is up.
+#[path = "../../capsule_net_nym/src/early.rs"]
+pub mod early;
 pub mod gateway_binary;
 pub mod gateway_client;
 pub mod message;
@@ -82,6 +85,8 @@ mod delivery_tests;
 mod destination_tests;
 #[cfg(test)]
 mod directory_lease;
+#[cfg(test)]
+mod early_tests;
 #[cfg(test)]
 mod fragment_header_tests;
 #[cfg(test)]
