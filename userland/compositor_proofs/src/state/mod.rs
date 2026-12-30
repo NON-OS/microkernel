@@ -44,6 +44,8 @@ pub mod direct_rule;
 pub mod display_rule;
 #[path = "../../../compositor/src/state/flood.rs"]
 pub mod flood;
+#[path = "../../../compositor/src/state/hand_back.rs"]
+pub mod hand_back;
 #[path = "../../../compositor/src/state/hidden.rs"]
 pub mod hidden;
 #[path = "../../../compositor/src/state/indicator.rs"]

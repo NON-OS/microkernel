@@ -19,18 +19,18 @@
 //! draw in it again. A buffer the kernel no longer has shared to us (its
 //! owner exited or freed it) is let go all the same.
 
+use crate::state::attach_kernel::Kernel;
+use crate::state::hand_back::hand_back;
 use crate::state::Context;
 
 pub fn release(ctx: &mut Context) {
     if ctx.retiring.is_empty() {
         return;
     }
-    let (scene, plane) = (&ctx.scene, ctx.direct.plane);
+    let (scene, plane, attach) = (&ctx.scene, ctx.direct.plane, &ctx.attach);
     // The plane may still scan a buffer no layer shows: it waits for the
     // flip that replaced it.
     let drawn = |h: u64| scene.layers().any(|l| l.surface_handle == h || l.content.handle == h);
     let shown = |h: u64| plane == Some(h) || drawn(h);
-    ctx.retiring.release_unshown(shown, |h| {
-        let _ = nonos_libc::mk_surface_fence_release(h);
-    });
+    ctx.retiring.release_unshown(shown, |h| hand_back(&mut Kernel, attach.holds(h), h));
 }

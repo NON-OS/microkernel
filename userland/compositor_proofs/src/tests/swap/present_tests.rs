@@ -107,10 +107,22 @@ fn held_buffers_are_released_once_no_layer_shows_them() {
     let mut r = Retiring::new();
     assert!(r.hold(5) && r.hold(6) && r.hold(5), "a buffer held twice is held once");
     let mut released = Vec::new();
-    r.release_unshown(|h| h == 6, |h| released.push(h));
+    r.release_unshown(
+        |h| h == 6,
+        |h| {
+            released.push(h);
+            true
+        },
+    );
     assert_eq!(released, [5]);
     released.clear();
-    r.release_unshown(|_| false, |h| released.push(h));
+    r.release_unshown(
+        |_| false,
+        |h| {
+            released.push(h);
+            true
+        },
+    );
     assert_eq!(released, [6]);
     assert!(r.is_empty());
 }
@@ -124,7 +136,13 @@ fn a_full_hold_refuses_rather_than_releasing_early() {
     assert!(!r.has_room());
     assert!(!r.hold(1000));
     let mut released = 0;
-    r.release_unshown(|_| true, |_| released += 1);
+    r.release_unshown(
+        |_| true,
+        |_| {
+            released += 1;
+            true
+        },
+    );
     assert_eq!(released, 0, "every one still shown: none let go");
 }
 

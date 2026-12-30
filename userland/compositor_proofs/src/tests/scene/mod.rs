@@ -20,7 +20,7 @@ mod answer_rule_tests;
 mod answers_tests;
 mod attach_cache_tests;
 mod attach_exit_tests;
-mod attach_kernel;
+pub(crate) mod attach_kernel;
 mod attach_reap_tests;
 mod attach_rig;
 mod attach_tests;

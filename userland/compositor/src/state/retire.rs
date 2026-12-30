@@ -45,17 +45,19 @@ impl Retiring {
     }
 
     /// Hand every held buffer no layer shows to `release`, and stop holding
-    /// it. One a layer shows again (a client that presented it once more)
-    /// stays held until it is replaced.
-    pub fn release_unshown(&mut self, shown: impl Fn(u64) -> bool, mut release: impl FnMut(u64)) {
+    /// it once that answers true. One a layer shows again (a client that
+    /// presented it once more) stays held until it is replaced.
+    pub fn release_unshown(
+        &mut self,
+        shown: impl Fn(u64) -> bool,
+        mut release: impl FnMut(u64) -> bool,
+    ) {
         let mut kept = 0;
         for i in 0..self.count {
             let h = self.held[i];
-            if shown(h) {
+            if shown(h) || !release(h) {
                 self.held[kept] = h;
                 kept += 1;
-            } else {
-                release(h);
             }
         }
         self.count = kept;

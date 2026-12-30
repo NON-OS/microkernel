@@ -124,6 +124,7 @@ impl World {
             let j = handles.iter().position(|&x| x == h).expect("ours");
             fence[j] += 1;
             held.retain(|&x| x != h);
+            true
         });
     }
 
