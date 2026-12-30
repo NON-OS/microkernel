@@ -23,12 +23,9 @@ use super::fatal;
 use super::frame::TrapFrame;
 use super::signal;
 
-pub(super) fn deliver_user_fault<F: TrapFrame>(
-    _frame: &F,
-    kind: FaultKind,
-    _cause: &TrapCause,
-) -> ! {
+pub(super) fn deliver_user_fault<F: TrapFrame>(frame: &F, kind: FaultKind, cause: &TrapCause) -> ! {
     let signo = signal::fault_to_signal(kind);
+    super::fault_said::say(frame, kind, cause, signo);
     crate::process::terminate_process_on_fault(signo)
 }
 

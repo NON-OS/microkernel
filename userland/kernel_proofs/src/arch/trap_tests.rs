@@ -47,6 +47,16 @@ mod contract {
     pub use delivery::deliver;
     pub use frame::TrapFrame;
 
+    /// The development line of a user fault says nothing here; its words
+    /// are held apart (end_said_tests.rs).
+    mod fault_said {
+        use super::cause::TrapCause;
+        use super::class::FaultKind;
+        use super::frame::TrapFrame;
+
+        pub(super) fn say<F: TrapFrame>(_: &F, _: FaultKind, _: &TrapCause, _: u8) {}
+    }
+
     mod fatal {
         use super::cause::TrapCause;
         use super::frame::TrapFrame;
