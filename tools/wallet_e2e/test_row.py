@@ -121,7 +121,8 @@ class Walking(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out, \
                 mock.patch.object(row_node, "head", lambda port: m.block), \
                 mock.patch.object(row_node, "sent_from", mined(m)), \
-                mock.patch.object(row.image, "rpc", lambda *a, **k: rpc_calls.append(a[0]) or "0x1"):
+                mock.patch.object(row.image, "rpc", lambda *a, **k: rpc_calls.append(a[0]) or (
+                    {"status": "0x1"} if a[0] == "eth_getTransactionReceipt" else "0x1")):
             lines = row.walk(w, drive, Path(out), say=order.append)
             md = (Path(out) / "results.md").read_text()
         return lines, md, relay, rpc_calls, m
@@ -141,9 +142,15 @@ class Walking(unittest.TestCase):
             self.assertEqual(v[name], "PASS", name)
         self.assertEqual(v["send ETH, NOX and USDC"], "FAIL")
         self.assertEqual(v["slow node"], "FAIL")
-        for name in ("deposit into the pool", "withdraw"):
+        said = {name: [l for l in lines if name in l][0] for name in v}
+        self.assertEqual(v["deposit into the pool"], "FAIL")
+        self.assertIn("0 deposits from", said["deposit into the pool"])
+        self.assertEqual(v["withdraw"], "FAIL")
+        self.assertIn("0 settles from the settle account", said["withdraw"])
+        for name in ("private send to a second wallet, from the settle account",
+                     "the second wallet receives it"):
             self.assertEqual(v[name], "FAIL")
-            self.assertIn("names no shield pool", [l for l in lines if name in l][0])
+            self.assertIn("its own backup", said[name])
         self.assertEqual(v["two nodes that disagree"], "NOT RUN")
         self.assertTrue(relay.up and relay.delay == 0.0, "the node put back after each case")
         self.assertIn("evm_setAutomine", calls)
@@ -195,16 +202,76 @@ class Walking(unittest.TestCase):
         self.assertEqual(rs.proof_receive(w, (0, 0), 0, text.replace(rs.PAYEE, rs.DEPOSIT))[0], "PASS")
 
 
-class Devnet(unittest.TestCase):
-    def test_the_compiler_beside_the_python_named_is_the_one_devnet_finds(self):
-        with tempfile.TemporaryDirectory() as venv:
-            for name, does in (("python3", "vyper"), ("vyper", "exit 0")):
-                path = Path(venv, name)
-                path.write_text(f"#!/bin/sh\n{does}\n")
-                path.chmod(0o755)
-            self.assertIsNone(row.devnet(str(Path(venv, "python3"))))
-            Path(venv, "vyper").write_text("#!/bin/sh\necho no such source >&2\nexit 1\n")
-            self.assertIn("no such source", row.devnet(str(Path(venv, "python3"))))
+class Pool(unittest.TestCase):
+    """The pool cases are judged by the pool's own calls on the fork, and
+    the fork is held to what they read before any machine starts."""
+
+    POOL = row_node.pool_pin()[0]
+
+    def walk_with(self, sent, balances=None):
+        w = row.Walk(row_node.Heard(), Relay())
+
+        def sent_from(port, account, since):
+            return [t for a, b, t in sent if a == account and b > since]
+
+        def rpc(port, method, *params):
+            assert method == "eth_getBalance"
+            return hex((balances or {}).get(params[1], 0))
+        return w, mock.patch.multiple(row_node, sent_from=sent_from, rpc=rpc)
+
+    def test_the_pin_read_is_the_wallets(self):
+        self.assertEqual(row_node.pool_pin(), (self.POOL, 26_627_829))
+        self.assertLess(26_627_829, int(row.fork.FORK_BLOCK), "the fork holds the pool")
+
+    def test_a_deposit_and_its_insert_pass_and_either_alone_fails(self):
+        pay = (rs.DEPOSIT, 101, (self.POOL, 5 * 10**15, rs.PAY + "00", True, 0))
+        insert = (rs.SETTLE, 102, (self.POOL, 0, rs.SETTLE_CALL + "00", True, 0))
+        for sent, verdict in (([pay, insert], "PASS"), ([pay], "FAIL"), ([insert], "FAIL")):
+            w, patched = self.walk_with(sent)
+            with patched:
+                self.assertEqual(rs.proof_deposit(w, (0, 0), 100, "")[0], verdict, sent)
+        other = (rs.DEPOSIT, 101, (self.POOL, 4 * 10**15, rs.PAY + "00", True, 0))
+        w, patched = self.walk_with([other, insert])
+        with patched:
+            self.assertEqual(rs.proof_deposit(w, (0, 0), 100, "")[0], "FAIL", "another amount")
+
+    def test_a_withdrawal_passes_only_when_the_third_account_holds_its_amount_more(self):
+        settle = (rs.SETTLE, 101, (self.POOL, 0, rs.SETTLE_CALL + "00", True, 1))
+        w, patched = self.walk_with([settle], {"0x64": 0, "latest": 10**15})
+        with patched:
+            self.assertEqual(rs.proof_withdraw(w, (0, 0), 100, "")[0], "PASS")
+        w, patched = self.walk_with([settle], {"0x64": 0, "latest": 0})
+        with patched:
+            self.assertEqual(rs.proof_withdraw(w, (0, 0), 100, "")[0], "FAIL")
+
+    def test_a_fork_without_the_pool_or_with_short_holders_is_red_before_any_machine(self):
+        def fork_with(code, nox, usdc):
+            def rpc(method, *params, port=None):
+                if method == "eth_getCode":
+                    return code
+                held = nox if params[0]["to"] == row.image.NOX else usdc
+                return hex(held)
+            return mock.patch.object(row.image, "rpc", rpc)
+        enough = (2 * row.FUND_NOX, 2 * row.FUND_USDC)
+        with fork_with("0x6080", *enough):
+            self.assertIsNone(row.ready())
+        with fork_with("0x", *enough):
+            self.assertIn("no code at the pool", row.ready())
+        with fork_with("0x6080", 2 * row.FUND_NOX - 1, 2 * row.FUND_USDC):
+            self.assertIn("NOX holder", row.ready())
+        with fork_with("0x6080", 2 * row.FUND_NOX, 0):
+            self.assertIn("USDC holder", row.ready())
+
+    def test_a_fund_payment_that_does_not_run_is_said_as_the_forks(self):
+        def rpc(method, *params, port=None):
+            return {"status": "0x0"} if method == "eth_getTransactionReceipt" else "0xab"
+        with mock.patch.object(row.image, "rpc", rpc):
+            with self.assertRaisesRegex(row.fork.Down, "did not run on the fork"):
+                row.pay(row.image.NOX, row.image.NOX_HOLDER, rs.DEPOSIT, 1, 8555)
+
+    def test_the_row_runs_no_devnet_set_the_wallet_does_not_read(self):
+        text = Path(row.__file__).read_text()
+        self.assertNotIn("devnet.py", text.split('"""', 2)[2])
 
 
 class NoNode(unittest.TestCase):
