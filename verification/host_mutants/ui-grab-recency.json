@@ -46,8 +46,8 @@
   {
     "name": "survives-a-later-window-press",
     "file": "userland/capsule_input_router/src/route/pointer/route_to_window.rs",
-    "old": "    let delivered = deliver_one(target.owner_pid, &routed);\n    crate::route::recent::note(ctx, target.owner_pid, routed.kind, delivered);\n",
-    "new": "    let delivered = deliver_one(target.owner_pid, &routed);\n",
+    "old": "    let delivered = deliver_to(target.owner_pid, Some(target.window_id), &routed);\n    crate::route::recent::note(ctx, target.owner_pid, routed.kind, delivered);\n",
+    "new": "    let delivered = deliver_to(target.owner_pid, Some(target.window_id), &routed);\n",
     "crate": "userland/input_proofs",
     "test": "grab_",
     "args": [
@@ -79,8 +79,8 @@
   {
     "name": "press-route-unrecorded",
     "file": "userland/capsule_input_router/src/route/pointer/route_to_press.rs",
-    "old": "    let delivered = deliver_one(press.pid, &routed);\n    crate::route::recent::note(ctx, press.pid, routed.kind, delivered);\n",
-    "new": "    let delivered = deliver_one(press.pid, &routed);\n",
+    "old": "    let delivered = deliver_to(press.pid, press.window, &routed);\n    crate::route::recent::note(ctx, press.pid, routed.kind, delivered);\n",
+    "new": "    let delivered = deliver_to(press.pid, press.window, &routed);\n",
     "crate": "userland/input_proofs",
     "test": "grab_",
     "args": [
@@ -112,8 +112,8 @@
   {
     "name": "pad-button-not-a-press",
     "file": "userland/capsule_input_router/src/route/recent.rs",
-    "old": " | INPUT_KIND_TOUCH | PAD_BUTTON_DOWN)",
-    "new": " | INPUT_KIND_TOUCH)",
+    "old": " | INPUT_KIND_TOUCH | PAD_BUTTON_DOWN\n",
+    "new": " | INPUT_KIND_TOUCH\n",
     "crate": "userland/input_proofs",
     "test": "grab_",
     "args": [

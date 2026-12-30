@@ -729,7 +729,7 @@
  },
  {
   "name": "mt7921-seal-esp-without-package",
-  "file": "tools/nonos_seal/media.py",
+  "file": "tools/nonos_seal/esp.py",
   "old": "if firmware and os.path.isdir(firmware):",
   "new": "if False:",
   "test": "",
@@ -743,8 +743,8 @@
  {
   "name": "mt7921-seal-hands-esp-nothing",
   "file": "tools/nonos_seal/__main__.py",
-  "old": "approval, firmware)",
-  "new": "approval)",
+  "old": "approval, firmware, floor_gate.staged())",
+  "new": "approval, None, floor_gate.staged())",
   "test": "",
   "cmd": [
    "python3",

@@ -146,8 +146,8 @@
  {
   "name": "full-booted-offline",
   "file": "tools/nonos_boot_walk/profiles.py",
-  "old": "            _, off, log = walk.boot(img, state, out / \"first\", walk.STAGES[walk.FIRST], held,\n                                    (\"--stick\", *NAT,",
-  "new": "            _, off, log = walk.boot(img, state, out / \"first\", walk.STAGES[walk.FIRST], held,\n                                    (\"--stick\", *OFFLINE,",
+  "old": "full_stages(), held,\n                                    (\"--stick\", *NAT,",
+  "new": "full_stages(), held,\n                                    (\"--stick\", *OFFLINE,",
   "cmd": [
    "python3",
    "-m",

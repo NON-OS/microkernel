@@ -24,7 +24,7 @@
  {
   "name": "heap-step-never-doubles",
   "file": "userland/libc/src/heap/growth.rs",
-  "old": "mapped.clamp(FLOOR, STEP_MAX)",
+  "old": "mapped.clamp(FLOOR, most)",
   "new": "mapped.clamp(FLOOR, FLOOR)",
   "crate": "userland/mechanism_proofs",
   "args": [
@@ -35,7 +35,7 @@
  {
   "name": "heap-step-only-the-block",
   "file": "userland/libc/src/heap/growth.rs",
-  "old": "Some(need.max(mapped.clamp(FLOOR, STEP_MAX).min(room)))",
+  "old": "Some(need.max(mapped.clamp(FLOOR, most).min(room)))",
   "new": "Some(need)",
   "crate": "userland/mechanism_proofs",
   "args": [

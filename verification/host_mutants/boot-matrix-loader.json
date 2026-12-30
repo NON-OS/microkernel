@@ -2,8 +2,8 @@
  {
   "name": "eth-standard-loader",
   "file": "scripts/bootmatrix/loader.py",
-  "old": "POLICY = {\"up\": \"standard-qemu\", \"smp\": \"standard-qemu\", \"eth\": \"dev-qemu\"}",
-  "new": "POLICY = {\"up\": \"standard-qemu\", \"smp\": \"standard-qemu\", \"eth\": \"standard-qemu\"}",
+  "old": "POLICY = {\"up\": \"standard-qemu\", \"smp\": \"standard-qemu\", \"eth\": \"dev-qemu\", \"usb\": \"standard-qemu\"}",
+  "new": "POLICY = {\"up\": \"standard-qemu\", \"smp\": \"standard-qemu\", \"eth\": \"standard-qemu\", \"usb\": \"standard-qemu\"}",
   "cmd": [
    "sh",
    "-c",

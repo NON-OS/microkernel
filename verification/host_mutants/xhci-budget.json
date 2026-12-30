@@ -35,8 +35,8 @@
  {
   "name": "budget-no-room-for-abort",
   "file": "userland/capsule_driver_xhci/src/controller/budget.rs",
-  "old": "CALLER_WAIT_MS - ABORT_TIMEOUT_MS - 1_000;",
-  "new": "CALLER_WAIT_MS - 1_000;",
+  "old": "CALLER_WAIT_MS - ABORT_TIMEOUT_MS - REPLY_MS - SPARE_MS;",
+  "new": "CALLER_WAIT_MS - REPLY_MS - SPARE_MS;",
   "crate": "userland/xhci_proofs",
   "args": [
    "--lib"

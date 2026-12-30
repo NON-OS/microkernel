@@ -2,8 +2,8 @@
  {
   "name": "awake-not-held",
   "file": "tools/nonos_drive/step.py",
-  "old": "        with Awake(q):\n            return take(q, s, out, serial, film)",
-  "new": "        return take(q, s, out, serial, film)",
+  "old": "        with Awake(q), Quiet(serial, awaited(s)):\n            return take(q, s, out, serial, film)",
+  "new": "        with Quiet(serial, awaited(s)):\n            return take(q, s, out, serial, film)",
   "cmd": [
    "python3",
    "-m",
@@ -41,8 +41,8 @@
  {
   "name": "awake-left-running",
   "file": "tools/nonos_drive/step.py",
-  "old": "        self.stop.set()\n",
-  "new": "",
+  "old": "        self.stop.set()\n        if self.thread.is_alive():\n            self.thread.join()\n\n\n# A step that waits for a line",
+  "new": "        if self.thread.is_alive():\n            self.thread.join()\n\n\n# A step that waits for a line",
   "cmd": [
    "timeout",
    "60",

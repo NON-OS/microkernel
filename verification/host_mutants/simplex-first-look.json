@@ -47,8 +47,8 @@
  {
   "name": "way-words-cut-to-one-line",
   "file": "userland/capsule_simplex_ui/src/ui/paint_chat.rs",
-  "old": "        let mut lines = wrap(way.says, BODY_PX, room);",
-  "new": "        let mut lines = alloc::vec![ellipsize(way.says, BODY_PX, room)];",
+  "old": "        let mut lines = wrap(way.says, body_px(), room);",
+  "new": "        let mut lines = alloc::vec![ellipsize(way.says, body_px(), room)];",
   "crate": "userland/simplex_screen_proofs",
   "cmd": [
    "cargo",

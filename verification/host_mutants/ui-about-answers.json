@@ -42,8 +42,8 @@
   {
     "name": "open-memory-is-only-unproven",
     "file": "userland/capsule_about/src/about/data/proofs/judge/answers.rs",
-    "old": "State::Failed => (\"Yes, memory is open\", because(on)),",
-    "new": "State::Failed => (\"Not proven\", because(on)),",
+    "old": "(State::Failed, _) => (\"Yes, memory is open\", because(on)),",
+    "new": "(State::Failed, _) => (\"Not proven\", because(on)),",
     "crate": "userland/attest_doc_proofs",
     "test": "answers_tests"
   },

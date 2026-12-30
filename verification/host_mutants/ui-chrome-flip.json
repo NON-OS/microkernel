@@ -46,8 +46,8 @@
   {
     "name": "flipped-though-refused",
     "file": "userland/capsule_desktop_shell/src/render/chrome/show.rs",
-    "old": "if ctx.chrome.flips() && submit(ctx, ctx.chrome.next_handle(), chrome_z) {",
-    "new": "if ctx.chrome.flips() {\n        let _ = submit(ctx, ctx.chrome.next_handle(), chrome_z);",
+    "old": "    if chrome.taken() {\n        ctx.chrome.flipped();",
+    "new": "    if ctx.chrome.flips() && chrome != Sent::Same {\n        ctx.chrome.flipped();",
     "crate": "userland/desktop_proofs",
     "test": "surface_flip",
     "args": [
@@ -57,8 +57,8 @@
   {
     "name": "flip-adds-a-layer",
     "file": "userland/compositor/src/state/scene/submit.rs",
-    "old": "if slot.in_use && slot.owner_pid == layer.owner_pid && slot.z == layer.z {",
-    "new": "if slot.in_use && slot.owner_pid == layer.owner_pid && slot.z == layer.z && slot.surface_handle == layer.surface_handle {",
+    "old": "&& slot.z == layer.z\n            {",
+    "new": "&& slot.z == layer.z && slot.surface_handle == layer.surface_handle\n            {",
     "crate": "userland/compositor_proofs",
     "test": "flip_submit",
     "args": [

@@ -46,8 +46,8 @@
  {
   "name": "bringup-loop-bypassed",
   "file": "userland/libc/src/bringup/run.rs",
-  "old": "    attempts(attempt, uptime, sleep).inspect_err(|err| say_gave_up(driver, err))",
-  "new": "    let _ = (uptime, sleep);\n    let mut attempt = attempt;\n    attempt().inspect_err(|err| say_gave_up(driver, err))",
+  "old": "    attempts_until(attempt, settled, uptime, sleep).inspect_err(|err| say_gave_up(driver, err))",
+  "new": "    let _ = (settled, uptime, sleep);\n    let mut attempt = attempt;\n    attempt().inspect_err(|err| say_gave_up(driver, err))",
   "cmd": [
    "sh",
    "-c",

@@ -34,8 +34,8 @@
   {
     "name": "starting-no-time",
     "file": "userland/capsule_simplex_ui/src/model/says.rs",
-    "old": "This can take up to ten \\\n     minutes",
-    "new": "This can take a while",
+    "old": "can take up to ten \\\n     minutes",
+    "new": "can take a while",
     "crate": "userland/simplex_ui_proofs",
     "test": "setup_tests"
   },

@@ -178,8 +178,8 @@
  {
   "name": "publisher-tagged-local",
   "file": "src/syscall/microkernel/capsule_verify/gate.rs",
-  "old": "measured(&p.measurement, PUBLISHER);",
-  "new": "measured(&p.measurement, crate::process::foreign::seal::kind::LOCAL);",
+  "old": "measured(p.measurement(), PUBLISHER);",
+  "new": "measured(p.measurement(), crate::process::foreign::seal::kind::LOCAL);",
   "crate": "userland/kernel_proofs",
   "test": "each_measurement_is_kept_under_the_call_that_verified_it"
  },

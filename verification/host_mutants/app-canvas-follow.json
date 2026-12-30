@@ -50,8 +50,8 @@
  {
   "name": "app-canvas-larger-than-area",
   "file": "userland/app_skeleton/src/runner/canvas_rule.rs",
-  "old": "    let (nw, nh) = settle((w, h), opened, Some((area_w, area_h)));",
-  "new": "    let (nw, nh) = settle((w, h), opened, Some((width, height)));",
+  "old": "    let (nw, nh) = settle_at((w, h), least, Some((area_w, area_h)));",
+  "new": "    let (nw, nh) = settle_at((w, h), least, Some((width, height)));",
   "test": "",
   "args": [
    "--test",

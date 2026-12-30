@@ -295,8 +295,8 @@
   {
     "name": "setup-owed-commit-not-redrawn",
     "file": "userland/capsule_setup_wizard/src/server/wait.rs",
-    "old": " || art || ctx.commits.owed()",
-    "new": " || art",
+    "old": " || kept || ctx.commits.owed()",
+    "new": " || kept",
     "crate": "userland/setup_screen_proofs",
     "test": "shown::",
     "args": [

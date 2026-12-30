@@ -14,8 +14,8 @@
  {
   "name": "desktop-reshape-old-scale-kept",
   "file": "userland/capsule_desktop_shell/src/server/reshape.rs",
-  "old": "    ctx.scale = crate::state::scale::quarters_for(o.width, o.height);",
-  "new": "    let _ = crate::state::scale::quarters_for(o.width, o.height);",
+  "old": "    ctx.scale = crate::state::scale::quarters_for(mw, mh);",
+  "new": "    let _ = crate::state::scale::quarters_for(mw, mh);",
   "test": "",
   "args": [
    "--test",

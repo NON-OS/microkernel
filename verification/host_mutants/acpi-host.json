@@ -182,8 +182,8 @@
  {
   "name": "acpi-acting-ops-short",
   "file": "userland/capsule_acpi/src/release/rule.rs",
-  "old": "pub const ACTING_OPS: [u8; 5] = [4, 5, 10, 13, 20];",
-  "new": "pub const ACTING_OPS: [u8; 5] = [4, 5, 10, 13, 13];",
+  "old": "pub const ACTING_OPS: [u8; 4] = [5, 10, 13, 20];",
+  "new": "pub const ACTING_OPS: [u8; 4] = [5, 10, 13, 13];",
   "test": "",
   "args": [],
   "crate": "userland/capsule_acpi_proofs"
