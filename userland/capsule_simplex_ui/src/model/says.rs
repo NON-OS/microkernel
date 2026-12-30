@@ -20,6 +20,15 @@ use super::focus::Conn;
 
 /// The notice beside a one-time link the core just made.
 pub const INVITATION: &str = "a one-time link for one person: show the code or copy the link";
+/// While the core makes a link it asked its relay for: what it waits on,
+/// and what to do when nothing comes.
+pub const MAKING_LINK: &str = "making a one-time link: SimpleX asks its relay over the network \
+     chosen in Settings, which can take a few minutes; if no link comes, check that network, then \
+     press Ctrl+N again";
+/// The same for the address, made once on its relay.
+pub const MAKING_ADDRESS: &str = "making your address: SimpleX asks its relay over the network \
+     chosen in Settings, which can take a few minutes; if none comes, check that network, then \
+     press Ctrl+D again";
 
 /// The core could not read a link that looked like one.
 pub const BAD_LINK: &str = "SimpleX could not read that link: ask them to send it again, then \
