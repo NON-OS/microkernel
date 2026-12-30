@@ -164,7 +164,7 @@ fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
         );
         assert_eq!(
             m.notice,
-            "“big.zip”: waiting: the file server cannot be reached; the core keeps trying"
+            "“big.zip”: waiting: the file server cannot be reached; SimpleX keeps trying"
         );
     }
     let expired = r#"{"type":"rcvError","rcvFileError":{"type":"auth"}}"#;
@@ -224,10 +224,10 @@ fn a_file_server_out_of_reach_or_a_file_gone_from_it_is_said_in_words() {
         FileState::NotReceived(Why::Other),
         "only the start of the core's own words is read"
     );
-    assert_eq!(m.notice, "“big.zip”: not received: the core could not move it");
+    assert_eq!(m.notice, "“big.zip”: not received: SimpleX could not move it");
     let shown =
         file_line(&open(&m).items.iter().find(|i| i.id == 30).unwrap().file.clone().unwrap());
-    assert_eq!(shown, "file big.zip (12 bytes), not received: the core could not move it");
+    assert_eq!(shown, "file big.zip (12 bytes), not received: SimpleX could not move it");
     assert!(!shown.contains('x'), "the core's own words are not shown");
 }
 

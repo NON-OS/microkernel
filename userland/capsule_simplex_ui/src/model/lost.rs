@@ -28,7 +28,7 @@ use super::state::Model;
 use crate::proto::cmd::Cmd;
 
 /// The notice while the core is started again.
-pub const LOST: &str = "the channel to the core closed; starting it again";
+pub const LOST: &str = "SimpleX lost its chat program; starting it again";
 
 impl Model {
     /// Each command in the outbox, oldest first, to `send`, which answers
@@ -66,7 +66,7 @@ impl Model {
 /// The notice when a message the core may have sent before it stopped is
 /// in the chat already.
 pub const ALREADY_SENT: &str =
-    "a message that was going when the core stopped is in the chat already, so it was not sent again";
+    "a message that was going when SimpleX stopped is in the chat already, so it was not sent again";
 
 impl Model {
     /// The chats are back after a lost channel: the first message waiting
