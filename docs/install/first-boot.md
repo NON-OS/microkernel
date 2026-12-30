@@ -58,7 +58,7 @@ The rail on the left names the six phases the steps belong to, and the last line
    - `Tor`: onion routing through three relays, much faster than the mixnet. Someone watching both ends at once could match the traffic.
    - `Direct`: no anonymity network, and offered only by a development or lab build. Every site, the model mirror and your own network see the address of this machine. The wallet still reads the chain over [Nym](../overview/glossary-linux-personality.md#nym-mixnet) or Tor.
 
-   A route that fails never falls back to another, and Settings changes the choice later. See [Privacy networks](../using/privacy-network.md).
+   Tor reaches `.onion` names too; Nym reaches none, so a SimpleX server on `.onion` needs Tor ([`route.rs:53-54`](../../userland/capsule_setup_wizard/src/render/screens/route.rs#L53-L54 "REACH")). A route that fails never falls back to another, and Settings changes the choice later. See [Privacy networks](../using/privacy-network.md).
 9. Privacy. Three statements, with no switch:
    - Every network driver, wired, Wi-Fi or USB, sends from a random MAC address drawn at each start, never from the one the card was made with. The one exception is Hyper-V: with MAC spoofing off, the host drops a drawn address, and the driver uses the one the host assigned ([netvsc](../../userland/capsule_driver_netvsc/docs/contract.md#the-station-address)).
    - Shutdown and reboot wipe process memory, kernel stacks and held keys. The [data volume](../overview/glossary-claim-epoch.md#data-volume) key and a few other kernel statics stay. The desktop Power Off and the installers' restart run that wipe ([Device secrets and keys](../security/device-secrets-and-keys-storage.md#wiped-at-shutdown-and-reboot)).

@@ -45,7 +45,13 @@ const AFTER: &[&[u8]] = &[
     b"The browser and the Terminal use it. A route that fails never falls back to another.",
     b"The browser can switch for one page, and Settings changes this later.",
     b"App installs and Qwen models download over Tor whatever you choose here.",
+    REACH,
 ];
+
+/// What each route reaches: a .onion name only over Tor, as a Linux
+/// program's stream is refused on Nym (capsule_linux routed/onion.rs).
+pub const REACH: &[u8] =
+    b"Tor reaches .onion names too; Nym reaches none, so a SimpleX server on .onion needs Tor.";
 
 /// The route the row stands for, as nonos_policy_proto::route has it. A
 /// row past the ones offered is the default, the mixnet.
