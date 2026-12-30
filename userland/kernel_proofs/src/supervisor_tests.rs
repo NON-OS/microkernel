@@ -182,3 +182,16 @@ fn short_of_memory_only_the_desktop_is_started_again() {
     }
     assert!(waits_for_memory("wallpaper", SHORT_BYTES - 1));
 }
+
+/// The model engine is started again when it ends, under the limits every
+/// watched service has: a crash of engine.tide leaves agents and chats
+/// without a model only until its restart, not until the next start of the
+/// machine. Short of memory it waits, as every service but the desktop does,
+/// since it asks for a large heap.
+#[test]
+fn the_model_engine_is_started_again_and_waits_for_memory() {
+    use crate::watch_rule::{waits_for_memory, SHORT_BYTES};
+    assert!(is_watched("engine.tide"), "a crash of the engine is not final");
+    assert!(waits_for_memory("engine.tide", SHORT_BYTES - 1));
+    assert!(!waits_for_memory("engine.tide", SHORT_BYTES));
+}
