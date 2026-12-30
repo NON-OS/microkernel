@@ -21,14 +21,15 @@
 use super::types::Disk;
 use crate::protocol::{E_IO, E_TIMEDOUT};
 use crate::state::{Said, State};
-use crate::xhci::{control_no_data, reset_bulk, Window};
+use crate::xhci::{control_no_data, reset_bulk, room_ms, Window};
 
 const CLEAR_FEATURE: (u8, u8) = (0x02, 0x01);
 const MASS_STORAGE_RESET: (u8, u8) = (0x21, 0xFF);
 /// A reset's own time, whatever the command it follows had left: long
 /// enough for driver.xhci0 to finish a transfer that call stopped waiting
-/// on, then the five requests.
-const RECOVERY_MS: u64 = 8_000;
+/// on, then the five requests. A reset with less than this left of its
+/// request or step is not begun (`reset_recovery`).
+pub const RECOVERY_MS: u64 = 8_000;
 
 /// Clear a halted pipe in the controller, then the device's halt feature.
 pub fn clear_halt(disk: &Disk, dir_in: bool) -> Result<(), i32> {
@@ -42,7 +43,13 @@ pub fn clear_halt(disk: &Disk, dir_in: bool) -> Result<(), i32> {
 /// pipes are cleared even when the device refuses the class reset (BOT 1.0,
 /// 5.3.4, names the reset then both clears, as recalled): a halt left on
 /// either side fails every command after it.
+/// One that no longer fits in what its request or step has left is not
+/// begun: the request fails `E_TIMEDOUT`, and the check that follows takes
+/// the device up afresh (scan/check.rs).
 pub fn reset_recovery(disk: &Disk) -> Result<(), i32> {
+    if room_ms(RECOVERY_MS) < RECOVERY_MS {
+        return Err(E_TIMEDOUT);
+    }
     let _window = Window::open(RECOVERY_MS);
     let mut result =
         control_no_data(disk.xhci, disk.slot, MASS_STORAGE_RESET, 0, disk.interface as u16);

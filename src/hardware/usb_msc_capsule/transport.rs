@@ -24,7 +24,7 @@ use spin::Mutex;
 
 use super::error::DriverUsbMscError as E;
 use super::protocol::*;
-use super::status::lift;
+use super::status::{asks_again, lift};
 use crate::services::lifecycle::transport;
 
 /// 0x1_0000_0013: the reply inbox the capsule's spawn registers.
@@ -34,9 +34,24 @@ const SENDER_NAME: &str = "kernel.driver_usb_msc";
 static TRANSPORT_LOCK: Mutex<()> = Mutex::new(());
 pub(super) static SEQ: AtomicU32 = AtomicU32::new(1);
 
-/// Send `op` with `body`; the reply's data on status 0.
+/// Send `op` with `body`; the reply's data on status 0. A request the
+/// driver took too late to serve, untouched, is sent again (`asks_again`),
+/// each send with the transport's own wait.
 pub(super) fn round_trip(op: u16, body: &[u8]) -> Result<Vec<u8>, E> {
     let _caller = super::capability::gate_call()?;
+    let mut tries = 0;
+    loop {
+        let (status, data) = send(op, body)?;
+        if asks_again(status, tries) {
+            tries += 1;
+            continue;
+        }
+        return lift(status).map(|()| data);
+    }
+}
+
+/// One send of `op` with `body`: the status and data of its reply.
+fn send(op: u16, body: &[u8]) -> Result<(i32, Vec<u8>), E> {
     let request_id = transport::next_request_id(&SEQ);
     let request = encode_request(op, request_id, body);
     let _guard = transport::lock_yielding(&TRANSPORT_LOCK);
@@ -55,7 +70,7 @@ pub(super) fn round_trip(op: u16, body: &[u8]) -> Result<Vec<u8>, E> {
         transport::TransportError::TransportFailure => E::TransportFailure,
         transport::TransportError::ProtocolMismatch => E::ProtocolMismatch,
     })?;
-    lift(resp.status).map(|()| resp.body)
+    Ok((resp.status, resp.body))
 }
 
 /// The lock, sender and reply inbox, as the leave phase holds them: the same

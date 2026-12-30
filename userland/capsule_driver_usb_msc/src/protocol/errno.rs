@@ -20,6 +20,9 @@ pub const E_IO: i32 = -5;
 pub const E_NXIO: i32 = -6;
 pub const E_AGAIN: i32 = -11;
 pub const E_ACCES: i32 = -13;
+/// A block request that came too late to be served in its caller's time:
+/// the device was not touched, so it is safe to send again.
+pub const E_BUSY: i32 = -16;
 pub const E_NODEV: i32 = -19;
 pub const E_INVAL: i32 = -22;
 pub const E_MSGSIZE: i32 = -90;

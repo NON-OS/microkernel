@@ -25,7 +25,7 @@ fn fails(key: u8, asc: u8) -> [Answer; 3] {
 fn generation(server: &mut Server) -> (usize, u32) {
     let mut tx = vec![0u8; 64 * 1024];
     let _ = sent();
-    server.serve(0, &frame(OP_GET_STATE, 9, &[]), &mut tx);
+    server.serve(0, &frame(OP_GET_STATE, 9, &[]), &mut tx, crate::clock::at());
     let at = HDR_LEN + STATUS_LEN + BEFORE;
     (sent()[0].data, u32::from_le_bytes([tx[at], tx[at + 1], tx[at + 2], tx[at + 3]]))
 }

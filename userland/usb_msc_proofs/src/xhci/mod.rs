@@ -35,5 +35,5 @@ pub use pairs::{reset_bulk_on, DATA_PAIR};
 pub use port_list::Port;
 pub use ports::connected_ports;
 pub use slot::{address_device, disable_slot, enable_slot};
-pub use window::{left_ms, Window, XHCI_GIVES_UP_MS};
+pub use window::{left_ms, room_ms, window_rule, Bound, Window, XHCI_GIVES_UP_MS};
 pub use wire::{BULK_MAX, CONFIG_READ_MAX, E_BUSY, E_PIPE, PORT_CLAIMED, PORT_FREE};

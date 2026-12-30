@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The server loop: a request, then one step of the search for the device
-//! or of its check, each in its own window (`serve`).
+//! The server loop: the requests queued, then one step of the search for
+//! the device or of its check, each in its own window (`serve`).
 
 use alloc::vec;
 
@@ -25,6 +25,11 @@ use super::serve::Server;
 use crate::protocol::{BLK_HEADER_LEN, BLK_MAX_BYTES, HDR_LEN, STATUS_LEN};
 
 const SERVICE_INBOX: u64 = 0;
+/// Requests served back to back at most before a step.
+const RUN_MAX: usize = 16;
+/// The look for one more queued request after a request: a wait of 0
+/// would wait for ever.
+const AGAIN_LOOK_MS: u64 = 1;
 
 pub fn run() -> ! {
     let mut rx = vec![0u8; HDR_LEN + BLK_HEADER_LEN + BLK_MAX_BYTES];
@@ -36,11 +41,25 @@ pub fn run() -> ! {
      */
     let self_pid = mk_getpid();
     loop {
-        let wait = server.scanner.wait_ms();
-        let mut sender = 0u32;
-        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, None);
-        if n > 0 && sender != self_pid {
-            server.serve(sender, &rx[..n as usize], &mut tx);
+        let mut wait = server.scanner.wait_ms();
+        /*
+         * Every request already queued is served before the next step: one
+         * queued behind a slow one would otherwise wait a step more and be
+         * answered past the kernel's wait. One with no time left costs
+         * nothing (`E_BUSY`), so `RUN_MAX` of them in a row is a bound
+         * only, not a wait.
+         */
+        for _ in 0..RUN_MAX {
+            let mut sender = 0u32;
+            let mut queued = 0u64;
+            let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, Some(&mut queued));
+            if n <= 0 {
+                break;
+            }
+            if sender != self_pid {
+                server.serve(sender, &rx[..n as usize], &mut tx, queued);
+            }
+            wait = AGAIN_LOOK_MS;
         }
         server.step();
     }
