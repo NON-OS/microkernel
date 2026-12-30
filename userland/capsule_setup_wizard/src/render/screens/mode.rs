@@ -26,7 +26,7 @@ const MODES: &[Row] = &[
     Row {
         name: b"USB live",
         value: b"Unavailable",
-        help: b"Would keep encrypted state on this stick. N\xD8NOS keeps state only on an NVMe, SATA or virtio disk today, and has no passphrase-keyed volume.",
+        help: b"Would keep your files on this stick, locked by your passphrase. Not ready yet: N\xD8NOS keeps files only on a disk built into the computer today.",
         about: b"",
         shut: true,
     },
