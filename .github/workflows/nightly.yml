@@ -49,6 +49,25 @@ jobs:
   build-budget:
     uses: ./.github/workflows/ci-build-budget.yml
 
+  # Every Alpine package an app image entry pins, against the signed index
+  # Alpine serves today (each verified under the pinned keys): each that
+  # drifted is named with its pin and what Alpine lists now, so a pin is
+  # moved, or the kept tree carries it, before a build needs it.
+  alpine-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Each pinned Alpine package against today
+        run: |
+          set -euo pipefail
+          status=0
+          python3 tools/nonos-mirror-folder --out "$RUNNER_TEMP/drift" --drift | tee "$RUNNER_TEMP/drift.txt" || status=$?
+          sed 's/^mirror-folder: /- /' "$RUNNER_TEMP/drift.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
   attestation:
     needs: [build, trust-chain, adversarial, supply-chain, evidence, runtime, reproducible]
     if: always()
