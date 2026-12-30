@@ -48,6 +48,8 @@ pub fn retry_due(state: &mut State) -> bool {
             state.shield_ui.link.retry_at_ms = None;
             if here() && state.acct.address_ready {
                 probe_then_open(state);
+            } else if super::super::pool_open::there() && state.acct.address_ready {
+                probe_then_pool(state);
             }
             true
         }

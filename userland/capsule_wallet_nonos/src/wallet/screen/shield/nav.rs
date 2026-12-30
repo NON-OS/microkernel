@@ -32,7 +32,7 @@ pub fn open(state: &mut State) -> EventOutcome {
     state.shield_ui.absent_hidden = false;
     state.shield_ui.failure = None;
     state.failure = None;
-    if crate::wallet::shield::open::here() {
+    if crate::wallet::shield::open::here() || crate::wallet::shield::pool_open::there() {
         state.shield = crate::wallet::shield::probe::probe();
     }
     if crate::wallet::shield::open::here() && state.shield.available() {

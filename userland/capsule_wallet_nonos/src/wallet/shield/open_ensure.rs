@@ -23,6 +23,9 @@ use super::*;
  * private address is there wherever it is shown. Quiet when no service
  * runs: the screen asking says so itself. */
 pub fn ensure(state: &mut State) {
+    if !here() && super::super::pool_open::there() {
+        return probe_then_pool(state);
+    }
     if !here() || state.shield_ui.opened || state.shield_ui.waiting.is_some() || retrying(state) {
         return;
     }
@@ -36,6 +39,23 @@ pub(super) fn probe_then_open(state: &mut State) {
     state.shield = super::super::probe::probe();
     if state.shield.available() {
         open(state);
+    } else {
+        later(state);
+    }
+}
+
+/* On a network of the depth 26 pool: look for the service, as the older
+ * pool's open does, then open this account in the pool and read it, so the
+ * Private side has its pool, its nox1 and its buttons. A service not up yet
+ * is looked for again by itself, waiting longer each time. */
+pub(super) fn probe_then_pool(state: &mut State) {
+    if state.shield_ui.pool_open || state.shield_ui.waiting.is_some() || retrying(state) {
+        return;
+    }
+    state.shield = super::super::probe::probe();
+    if state.shield.available() {
+        answered(state);
+        super::super::pool_open::ensure(state);
     } else {
         later(state);
     }
