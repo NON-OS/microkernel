@@ -34,7 +34,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
             true
         }
         Err(e) => {
-            state.scrollback.push_error(refused(e));
+            state.scrollback.push_error(refused(e, nonos_libc::keeping()));
             false
         }
     }

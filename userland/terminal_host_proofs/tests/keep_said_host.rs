@@ -32,13 +32,18 @@ const ENODEV: i32 = -19;
 #[test]
 fn a_keep_no_drive_took_says_the_drive_was_removed() {
     assert_eq!(errmsg(ENODEV), "drive removed");
-    assert_eq!(refused(errmsg(ENODEV)), b"The drive was removed; the file was not saved");
+    assert_eq!(
+        refused(errmsg(ENODEV), Some(true)),
+        b"The drive was removed; the file was not saved"
+    );
 }
 
 #[test]
 fn every_other_reason_is_said_as_the_client_names_it() {
     for status in [-2, -5, -13, -28, -99] {
-        assert_eq!(refused(errmsg(status)), errmsg(status).as_bytes(), "{status}");
+        for keeps in [Some(true), None] {
+            assert_eq!(refused(errmsg(status), keeps), errmsg(status).as_bytes(), "{status}");
+        }
     }
 }
 
@@ -50,5 +55,15 @@ fn a_read_from_a_drive_pulled_out_stays_the_read_failure() {
 #[test]
 fn the_keep_says_its_refusal_through_the_words() {
     let keep = include_str!("../../capsule_terminal/src/command/builtin/nox/keep.rs");
-    assert!(keep.contains("state.scrollback.push_error(refused(e));"));
+    assert!(keep.contains("state.scrollback.push_error(refused(e, nonos_libc::keeping()));"));
+}
+
+/// On a start that keeps nothing vfs refuses every keep (capsule_vfs
+/// persist_gate.rs, EACCES): the line says keeping is shut, as Files does,
+/// not a bare "access denied".
+#[test]
+fn a_keep_on_a_start_that_keeps_nothing_says_keeping_is_shut() {
+    const EACCES: i32 = -13;
+    assert_eq!(refused(errmsg(EACCES), Some(false)), keep_said::SHUT);
+    assert!(keep_said::SHUT.starts_with(b"Keeping is shut"));
 }
