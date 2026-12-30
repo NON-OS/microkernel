@@ -67,27 +67,16 @@ impl OwedKeys {
         self.slots[OWED_MAX - 1] = Some(notice);
     }
 
-    /// Send `notice` now, `tries` times at most with `wait` between, while
-    /// `full` says the project's inbox was full; still full after the last
-    /// try, it is owed. Delivered, or refused for good, it settles what was
-    /// owed that window.
-    pub fn tell(
-        &mut self,
-        notice: Owed,
-        tries: u32,
-        mut full: impl FnMut(&Owed) -> bool,
-        mut wait: impl FnMut(),
-    ) {
-        for attempt in 0..tries {
-            if !full(&notice) {
-                self.settled(notice.owner_pid, notice.window_id);
-                return;
-            }
-            if attempt + 1 < tries {
-                wait();
-            }
+    /// Send `notice` now, tried once: `full` says whether the inbox of the
+    /// owner was full, and then it is owed, offered again on later turns and
+    /// never waited on here. Delivered, or refused for good, it settles what
+    /// was owed that window.
+    pub fn tell(&mut self, notice: Owed, mut full: impl FnMut(&Owed) -> bool) {
+        if full(&notice) {
+            self.owe(notice);
+        } else {
+            self.settled(notice.owner_pid, notice.window_id);
         }
-        self.owe(notice);
     }
 
     /// A notice for this window was delivered: nothing is owed it any more.

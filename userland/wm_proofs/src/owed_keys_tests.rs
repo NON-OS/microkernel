@@ -19,12 +19,12 @@
 //! its inbox while its client starts (no seat bound yet, or the client
 //! behind on what it was sent), and the input router fills it with pointer
 //! frames meanwhile. The one KEYS notice used to be offered a few times and
-//! dropped, and the window never took a key.
+//! dropped, and the window never took a key. It is now tried once and owed,
+//! and no other window waits while it is.
 
 use crate::focus::model::FocusedRef;
 use crate::focus::notice::keys_notices;
 use crate::focus::owed_keys::{Owed, OwedKeys, OWED_MAX};
-use crate::protocol::notify_send::{offer, BUSY_TRIES, EBUSY};
 
 const GUEST: u32 = 40;
 const WINDOW: u32 = 0x4C4E_0001;
@@ -61,8 +61,12 @@ fn a_notice_offered_once_to_a_full_inbox_was_lost() {
     let mut inbox = Inbox::full();
     for (owner_pid, window_id, has) in focus_comes(None).into_iter().flatten() {
         let n = Owed { owner_pid, window_id, has };
-        let gone = offer(|| if inbox.send(&n) { EBUSY } else { 0 }, || {});
-        assert!(!gone, "a full inbox is not a gone one");
+        // Offered a few times, then given up: nothing keeps it.
+        for _ in 0..8 {
+            if !inbox.send(&n) {
+                break;
+            }
+        }
     }
     inbox.room = 8;
     assert!(
@@ -76,7 +80,7 @@ fn a_notice_a_full_inbox_refused_lands_once_the_owner_reads() {
     let (mut owed, mut inbox) = (OwedKeys::new(), Inbox::full());
     for (owner_pid, window_id, has) in focus_comes(None).into_iter().flatten() {
         let n = Owed { owner_pid, window_id, has };
-        owed.tell(n, BUSY_TRIES, |n| inbox.send(n), || {});
+        owed.tell(n, |n| inbox.send(n));
     }
     assert!(inbox.got.is_empty() && !owed.is_empty(), "owed while the inbox is full");
     // Turns pass with the guest still not reading: it stays owed.
@@ -95,8 +99,8 @@ fn only_the_latest_word_on_a_windows_keyboard_is_owed() {
     let (mut owed, mut inbox) = (OwedKeys::new(), Inbox::full());
     let gained = Owed { owner_pid: GUEST, window_id: WINDOW, has: true };
     let lost = Owed { has: false, ..gained };
-    owed.tell(gained, BUSY_TRIES, |n| inbox.send(n), || {});
-    owed.tell(lost, BUSY_TRIES, |n| inbox.send(n), || {});
+    owed.tell(gained, |n| inbox.send(n));
+    owed.tell(lost, |n| inbox.send(n));
     inbox.room = 8;
     owed.offer_again(|n| inbox.send(n));
     assert_eq!(inbox.got, vec![lost], "the window is told it lost the keyboard, once");
@@ -106,9 +110,9 @@ fn only_the_latest_word_on_a_windows_keyboard_is_owed() {
 fn a_notice_delivered_now_settles_one_owed_before() {
     let (mut owed, mut inbox) = (OwedKeys::new(), Inbox::full());
     let gained = Owed { owner_pid: GUEST, window_id: WINDOW, has: true };
-    owed.tell(gained, BUSY_TRIES, |n| inbox.send(n), || {});
+    owed.tell(gained, |n| inbox.send(n));
     inbox.room = 1;
-    owed.tell(gained, BUSY_TRIES, |n| inbox.send(n), || {});
+    owed.tell(gained, |n| inbox.send(n));
     assert!(owed.is_empty());
     owed.offer_again(|n| inbox.send(n));
     assert_eq!(inbox.got.len(), 1, "not told twice");
@@ -140,9 +144,13 @@ fn a_full_table_gives_way_oldest_first() {
 }
 
 #[test]
-fn the_tries_before_owing_yield_between_them() {
-    let (mut owed, mut inbox, mut waits) = (OwedKeys::new(), Inbox::full(), 0);
+fn a_full_inbox_is_tried_once_and_owed_without_a_wait() {
+    let (mut owed, mut inbox, mut tries) = (OwedKeys::new(), Inbox::full(), 0);
     let n = Owed { owner_pid: GUEST, window_id: WINDOW, has: true };
-    owed.tell(n, BUSY_TRIES, |n| inbox.send(n), || waits += 1);
-    assert_eq!(waits, BUSY_TRIES as usize - 1);
+    owed.tell(n, |n| {
+        tries += 1;
+        inbox.send(n)
+    });
+    assert_eq!(tries, 1, "tried once, nothing waited on");
+    assert!(!owed.is_empty(), "owed for a later turn");
 }

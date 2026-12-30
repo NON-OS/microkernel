@@ -19,30 +19,23 @@
 //! broadcast to lifecycle subscribers is focus_notify; this one names only
 //! the window of the project, so no app learns which other app is in front.
 
-use nonos_libc::{ipc_send_to_pid, mk_pid_alive, mk_yield};
+use nonos_libc::{ipc_send_to_pid, mk_pid_alive};
 
 use crate::focus::model::FocusedRef;
 use crate::focus::notice::keys_notices;
 use crate::focus::owed_keys::Owed;
-use crate::protocol::notify_send::{sent, Sent, BUSY_TRIES};
+use crate::protocol::notify_send::{sent, Sent};
 use crate::protocol::{encode_notify, NOTIFY_KIND_KEYS, NOTIFY_LEN};
 use crate::state::Context;
 
 /// Tell the project of the window that lost the keyboard and the one that took
-/// it. A notice the full inbox of the project does not take within a few yields is
-/// owed, and offered again each turn (resend_owed), so a window never misses
-/// the word that it has the keyboard.
+/// it. A notice the full inbox of the project does not take at once is owed,
+/// and offered again each turn (resend_owed), so a window never misses the
+/// word that it has the keyboard, and no other window waits on its inbox.
 pub fn tell_owners(ctx: &mut Context, was: Option<FocusedRef>, now: Option<FocusedRef>) {
     for (owner_pid, window_id, has) in keys_notices(was, now).into_iter().flatten() {
         let notice = Owed { owner_pid, window_id, has };
-        ctx.owed_keys.tell(
-            notice,
-            BUSY_TRIES,
-            |n| send(n) == Sent::Again,
-            || {
-                let _ = mk_yield();
-            },
-        );
+        ctx.owed_keys.tell(notice, |n| send(n) == Sent::Again);
     }
 }
 

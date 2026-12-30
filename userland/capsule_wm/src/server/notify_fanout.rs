@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{ipc_send_to_pid, mk_yield};
+use nonos_libc::ipc_send_to_pid;
 
-use crate::protocol::notify_send::offer;
+use crate::protocol::notify_send::sent;
+use crate::protocol::pending_notices::Notice;
 use crate::protocol::{encode_notify, NOTIFY_LEN};
 use crate::state::Context;
 
+/// Tell every subscriber, each tried once: a full inbox keeps the notice
+/// waiting for that subscriber (resend_pending), and a gone one is dropped.
 pub fn broadcast(
     ctx: &mut Context,
     event_kind: u32,
@@ -32,17 +35,40 @@ pub fn broadcast(
     encode_notify(&mut frame, event_kind, owner_pid, window_id, x, y);
     let mut stale = [0u32; crate::state::subscriptions::MAX_SUBSCRIBERS];
     let mut stale_count = 0usize;
+    let mut to = [0u32; crate::state::subscriptions::MAX_SUBSCRIBERS];
+    let mut n = 0usize;
     for pid in ctx.subscriptions.iter() {
-        let send = || ipc_send_to_pid(pid, frame.as_ref());
-        let gone = offer(send, || {
-            let _ = mk_yield();
-        });
+        if n < to.len() {
+            to[n] = pid;
+            n += 1;
+        }
+    }
+    for &pid in to.iter().take(n) {
+        let gone = send(ctx, Notice { to: pid, frame });
         if gone && stale_count < stale.len() {
             stale[stale_count] = pid;
             stale_count += 1;
         }
     }
     for pid in stale.iter().take(stale_count) {
+        ctx.subscriptions.remove_pid(*pid);
+    }
+}
+
+/// Send `notice`, tried once; true when its receiver is gone.
+pub fn send(ctx: &mut Context, notice: Notice) -> bool {
+    let gone = ctx.pending.send(notice, |n| sent(ipc_send_to_pid(n.to, n.frame.as_ref())));
+    if gone {
+        ctx.pending.forget(notice.to);
+    }
+    gone
+}
+
+/// Offer the waiting notices once more; a subscriber found gone is dropped.
+pub fn resend_pending(ctx: &mut Context) {
+    let mut gone = [0u32; crate::state::subscriptions::MAX_SUBSCRIBERS];
+    let n = ctx.pending.offer_again(|n| sent(ipc_send_to_pid(n.to, n.frame.as_ref())), &mut gone);
+    for pid in gone.iter().take(n) {
         ctx.subscriptions.remove_pid(*pid);
     }
 }
