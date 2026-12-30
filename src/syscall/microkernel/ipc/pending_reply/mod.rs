@@ -29,6 +29,7 @@ mod owed;
 mod pop;
 mod push;
 mod queue;
+mod reclaim;
 mod remove;
 mod reply_rule;
 mod request_ids;

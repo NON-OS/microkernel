@@ -38,6 +38,7 @@ mod served_rule;
 use crate::proofs::proofs_8::ipc_death::{entry, queue};
 
 mod answered_tests;
+mod freed_place_tests;
 mod given_up_race;
 mod given_up_tests;
 mod late_answer_tests;
