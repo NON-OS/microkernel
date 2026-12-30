@@ -127,7 +127,10 @@ jobs:
       # The app images rows install from the stick (a `# Medium:` line of
       # their steps file), each built from Alpine to its pin once and kept:
       # the folder holds only files that hold their pins, and
-      # tools/nonos-mirror-folder makes only what it lacks.
+      # tools/nonos-mirror-folder makes only what it lacks. One that can not
+      # be made at its pin leaves the image built without it, and each row
+      # that installs it not run with the reason, so the walk ends red
+      # (tools/nonos_test_image/lacking.py).
       - name: Which app images the stick carries
         id: medium
         env:
@@ -148,12 +151,17 @@ jobs:
           if [ "${#entries[@]}" -gt 0 ]; then
             echo "key=test-medium-$(cat "${entries[@]}" | sha256sum | cut -c1-32)" >> "$GITHUB_OUTPUT"
           fi
+      # Restored and saved apart, so the images made are kept however a
+      # later step ends, and a run that made some of them gives the next
+      # run those to start from.
       - name: Restore the app images the stick carries
         if: steps.medium.outputs.command != ''
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: target/mirror/linux
-          key: ${{ steps.medium.outputs.key }}
+          key: ${{ steps.medium.outputs.key }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ steps.medium.outputs.key }}-
       - name: Make the app images the stick lacks
         if: steps.medium.outputs.command != ''
         env:
@@ -161,10 +169,15 @@ jobs:
         run: |
           set -euo pipefail
           began=$SECONDS
-          read -ra made < <(python3 tools/nonos-test-image --set "$SET" --medium-command)
-          nix develop --command python3 "${made[@]}"
+          nix develop --command python3 tools/nonos-test-image --set "$SET" --make-medium
           rm -rf target/mirror/.cache
           echo "app images for the stick ready in $(( (SECONDS - began) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the app images made for the next run
+        if: ${{ !cancelled() && steps.medium.outputs.command != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: target/mirror/linux
+          key: ${{ steps.medium.outputs.key }}-${{ github.run_id }}
       - name: Build the test image (${{ matrix.set }} rows)
         env:
           SET: ${{ matrix.set }}
@@ -173,6 +186,9 @@ jobs:
           began=$SECONDS
           nix develop --command python3 tools/nonos-test-image --set "$SET"
           echo "test image built in $(( (SECONDS - began) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
+          python3 -c 'import json; s = json.load(open("target/dev/test-image.json"))
+          for p, why in sorted((s.get("not_made") or {}).items()): print(f"- built without {p}: {why}")' \
+            >> "$GITHUB_STEP_SUMMARY"
       # The image is mostly unwritten blocks: tar keeps them as holes and
       # zstd packs the rest, so the jobs below download a fraction of it.
       # The models drive holds the Qwen tiers rows name on a `# Models:`

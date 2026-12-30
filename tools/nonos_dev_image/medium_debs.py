@@ -46,6 +46,23 @@ def get(url):
         return r.read()
 
 
+def unhad(root, packages, cache=CACHE, fetch=get):
+    """{package: why} for each of `packages` whose pinned Debian closure can
+    not be had at its pins, the first package that could not be named; each
+    that can is fetched into `cache`, so lay() then finds it there."""
+    sys.path.insert(0, str(Path(root) / "tools"))
+    from nonos_market_catalogue import asset_debs
+    kept, out = Path(root) / cache, {}
+    for package in packages:
+        try:
+            want = pins(root, [package])
+            for pool, p in want:
+                asset_debs.fetched([p], pool, kept, fetch)
+        except ValueError as why:
+            out[package] = str(why)
+    return out
+
+
 def lay(root, packages, tree, cache=CACHE, fetch=get):
     """Each pinned package of `packages` into `tree`, named as on the
     medium; [] or the lines naming what could not be had. Nothing in
