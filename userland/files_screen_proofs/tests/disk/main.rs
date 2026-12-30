@@ -68,7 +68,7 @@ fn the_vfs_words_for_full_and_read_only_are_said_plainly() {
     assert!(!met.note(Err(NO_SPACE)));
     assert_eq!(met.words(b"done", b"some", b"none"), SOME_FULL, "full is said first");
     let mut other = Refusals::default();
-    other.note(Err("busy"));
+    other.note(Err("not found"));
     assert_eq!(other.words(b"done", b"some", b"none"), b"none");
     assert_eq!(other.why("delete failed"), "delete failed");
 }

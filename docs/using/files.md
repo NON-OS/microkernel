@@ -69,7 +69,7 @@ Files works with the mouse and with single keys. Press `?` for the key list; Spa
 | `t` | Tag or untag. ([`event_browse.rs:46`](../../userland/capsule_file_manager/src/fm/event_browse.rs#L46 "Tag")) |
 | `s` | Sort by name, size, date or type in turn. ([`event_actions.rs:42`](../../userland/capsule_file_manager/src/fm/event_actions.rs#L42 "code")) |
 | `/` | Filter; type to search. ([`event_modes.rs:23`](../../userland/capsule_file_manager/src/fm/event_modes.rs#L23 "code")) |
-| `Esc` | Close the window. While a large file is being copied, cancel the copy instead. ([`app.rs:63`](../../userland/capsule_file_manager/src/fm/app.rs#L63 "KEY_ESC")) |
+| `Esc` | Close the window. While a large file is being copied, cancel the copy instead. ([`userland/capsule_file_manager/src/fm/app.rs:84`](../../userland/capsule_file_manager/src/fm/app.rs#L84 "KEY_ESC")) |
 
 - Search finds files by name and by content. Content matching skips files over 1 MiB and binary files, which are still matched by name ([`search.rs:69`](../../userland/capsule_vfs/src/store/fdtable/search.rs#L69 "SEARCH_MAX_FILE_BYTES")).
 - Results appear as they are found: the store is searched a page at a time, each page at most 256 files and 4 MiB of their text ([`search_page.rs:28-30`](../../userland/capsule_vfs/src/store/fdtable/search_page.rs#L28-L30 "PAGE_FILES")), and Esc stops a search under way, keeping the results found so far ([`event_query.rs:41`](../../userland/capsule_file_manager/src/fm/event_query.rs#L41 "stop_search")).
@@ -87,7 +87,7 @@ The file store refuses a write with "no room" (`ENOSPC`) past these limits, inst
 
 - 8192 names in all, and one program may create at most a quarter of them ([`types.rs:20`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L20 "MAX_FILES"), [`budget.rs:40`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L40 "NAMES_PER_OWNER")).
 - 256 MiB for one file ([`types.rs:26`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L26 "MAX_FILE_BYTES")).
-- A quarter of the machine memory for all programs' files together, at least 160 MiB and at most 4 GiB ([`budget_size.rs:39-40`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L39-L40 "for_ram"), [`budget_size.rs:31`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L31 "DATA_BYTES_CEIL")). The packages NØNOS itself staged at boot do not count against it ([`budget.rs:29-31`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L29-L31 "Owner")).
+- A quarter of the machine memory for all programs' files together, at least 160 MiB and at most 4 GiB ([`userland/capsule_vfs/src/store/fdtable/budget_size.rs:49-50`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L49-L50 "for_ram"), [`budget_size.rs:31`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L31 "DATA_BYTES_CEIL")). The packages NØNOS itself staged at boot do not count against it ([`budget.rs:29-31`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L29-L31 "Owner")).
 
 ## See also
 
