@@ -35,13 +35,13 @@ fn step(pool: &dyn Pool, kernels: &Kernels, beside: bool) -> Vec<u32> {
     let mut kvs = [KvCache::f16(&m.cfg), KvCache::f16(&m.cfg)];
     let a = [1u32, 2, 3, 4];
     let b = [60u32, 50, 40, 30, 20, 10];
-    forward(cx, &(0..4).map(|pos| Row { slot: 0, pos }).collect::<Vec<_>>(), &a, &mut kvs);
-    forward(cx, &(0..6).map(|pos| Row { slot: 1, pos }).collect::<Vec<_>>(), &b, &mut kvs);
+    forward(cx, &(0..4).map(|pos| Row { slot: 0, pos }).collect::<Vec<_>>(), &a, &mut kvs).unwrap();
+    forward(cx, &(0..6).map(|pos| Row { slot: 1, pos }).collect::<Vec<_>>(), &b, &mut kvs).unwrap();
     let h = if beside {
         let rows = [Row { slot: 1, pos: 6 }, Row { slot: 0, pos: 4 }];
-        forward(cx, &rows, &[7, 8], &mut kvs)[m.cfg.n_embd..].to_vec()
+        forward(cx, &rows, &[7, 8], &mut kvs).unwrap()[m.cfg.n_embd..].to_vec()
     } else {
-        forward(cx, &[Row { slot: 0, pos: 4 }], &[8], &mut kvs)
+        forward(cx, &[Row { slot: 0, pos: 4 }], &[8], &mut kvs).unwrap()
     };
     bits(&h)
 }

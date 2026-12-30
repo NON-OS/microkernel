@@ -341,6 +341,7 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             EndState::Length => Err("the answer ran past the length allowed"),
             EndState::Cancelled => Err("engine.tide stopped the answer half way"),
             EndState::Context => Err("the ask did not fit the context of the coder model"),
+            EndState::Memory => Err("engine.tide had no room in memory for the answer"),
         }
     }
 

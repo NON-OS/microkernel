@@ -22,6 +22,7 @@ use super::Ctx;
 use super::{matmul, rms_norm, swiglu, Row};
 use crate::kv::KvCache;
 use crate::model::{Attn, Config, Ffn, Store, TensorRef};
+use crate::tide::IoError;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -50,9 +51,16 @@ fn norm_heads(x: &mut [f32], w: &[f32], eps: f32) {
 }
 
 /// Applies layer `layer` to the hidden state of every row in `h`, writing each
-/// row keys and values into the cache of its session.
-pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut [KvCache]) {
-    attention_block(cx, layer, rows, h, kvs);
+/// row keys and values into the cache of its session. Memory when the heap
+/// has no room for the attention of a row (`attend`).
+pub fn apply_layer(
+    cx: Ctx,
+    layer: usize,
+    rows: &[Row],
+    h: &mut [f32],
+    kvs: &mut [KvCache],
+) -> Result<(), IoError> {
+    attention_block(cx, layer, rows, h, kvs)?;
     let x = ffn_input(cx, layer, h);
     let out = match &cx.refs.layers[layer].ffn {
         Ffn::Dense { gate, up, down } => swiglu(cx, gate, up, down, &x),
@@ -64,22 +72,30 @@ pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut
         }
     };
     h.iter_mut().zip(&out).for_each(|(a, b)| *a += b);
+    Ok(())
 }
 
 /// The attention half of a layer, added into `h`.
-pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut [KvCache]) {
+pub fn attention_block(
+    cx: Ctx,
+    layer: usize,
+    rows: &[Row],
+    h: &mut [f32],
+    kvs: &mut [KvCache],
+) -> Result<(), IoError> {
     let l = &cx.refs.layers[layer];
     let x = normed(cx.store, cx.cfg, &l.attn_norm, h);
     let q = match &l.attn {
         Attn::Gqa { .. } => gqa(cx, layer, rows, &x, kvs),
         Attn::Mla { .. } => super::mla::project(cx, layer, rows, &x, kvs),
     };
-    let mut attended = attend(cx, layer, rows, &q, kvs);
+    let mut attended = attend(cx, layer, rows, &q, kvs)?;
     if cx.cfg.absorbed {
         attended = super::mla_absorb::values(cx, layer, &attended);
     }
     let o = matmul(cx, &l.o, &attended);
     h.iter_mut().zip(&o).for_each(|(a, b)| *a += b);
+    Ok(())
 }
 
 /// Q, K and V for every row, turned; K and V written to the caches, Q

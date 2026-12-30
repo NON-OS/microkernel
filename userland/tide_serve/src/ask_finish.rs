@@ -28,6 +28,9 @@ impl Model<'_> {
         let closed = self.engine.close_session(p.session).map_err(|n| format!("close: errno {n}"));
         let record = record?;
         closed?;
+        if state == EndState::Memory {
+            return Err("the engine had no room in memory for the answer".into());
+        }
         if state == EndState::Stop {
             p.tokens.pop();
         }

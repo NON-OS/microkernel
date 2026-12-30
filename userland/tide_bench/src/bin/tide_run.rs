@@ -107,7 +107,14 @@ fn main() {
         let cx = Ctx { pool: &threads, kernels, store: &store, cfg: &m.cfg, refs: &m.refs };
         let mut kvs = [KvCache::f16(&m.cfg)];
         generate(&prompt, n, |rows, tokens| {
-            logits(cx, &last(&m.cfg, forward(cx, rows, tokens, &mut kvs)))
+            logits(
+                cx,
+                &last(
+                    &m.cfg,
+                    forward(cx, rows, tokens, &mut kvs)
+                        .unwrap_or_else(|e| fail(format!("forward: {e:?}"))),
+                ),
+            )
         })
     };
     let ids: Vec<String> = out.iter().map(u32::to_string).collect();

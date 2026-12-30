@@ -44,7 +44,8 @@ token the request runs, so a request that asks for tokens with no input on a
 session whose every token is cached is `EINVAL`
 ([`userland/tide_engine/src/engine/submit.rs:44`](../../userland/tide_engine/src/engine/submit.rs#L44 "sampled")). `poll` hands back the tokens generated
 so far and the state of the request: running, or finished by length, by a stop
-token, by `cancel`, or by reaching the context limit ([`abi/engine.toml:243-248`](../../abi/engine.toml#L243-L248 "tokens_v1.state")).
+token, by `cancel`, by reaching the context limit, or for want of room: a wave of the
+request the heap could not hold, its session left with the context it held ([`abi/engine.toml:243-251`](../../abi/engine.toml#L243-L251 "tokens_v1.state")).
 
 `depart` closes a session of the caller and answers its image (spec, context
 and request, closed by a SHA-256; [`userland/tide_engine/src/engine/moved_read.rs:63`](../../userland/tide_engine/src/engine/moved_read.rs#L63 "sum")); `arrive` opens it as a session of the caller

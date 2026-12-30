@@ -51,7 +51,7 @@ fn last_logits(file: &[u8]) -> Vec<u32> {
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &cfg, refs: &refs };
     let tokens = [3u32, 1, 4, 1, 5];
     let rows: Vec<Row> = (0..5).map(|pos| Row { slot: 0, pos }).collect();
-    let h = forward(cx, &rows, &tokens, &mut [KvCache::f16(&cfg)]);
+    let h = forward(cx, &rows, &tokens, &mut [KvCache::f16(&cfg)]).unwrap();
     bits(&logits(cx, &h[4 * cfg.n_embd..]))
 }
 

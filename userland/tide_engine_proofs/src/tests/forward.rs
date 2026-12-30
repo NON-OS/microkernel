@@ -64,11 +64,11 @@ fn prefill_equals_stepping(arch: &'static str) {
     let tokens = [3u32, 17, 42, 5, 63, 0, 9];
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
     let mut kv = [KvCache::f16(&m.cfg)];
-    let whole = forward(cx, &rows, &tokens, &mut kv);
+    let whole = forward(cx, &rows, &tokens, &mut kv).unwrap();
     let mut kv1 = [KvCache::f16(&m.cfg)];
     let mut stepped = Vec::new();
     for (pos, t) in tokens.iter().enumerate() {
-        stepped.extend(forward(cx, &[Row { slot: 0, pos }], &[*t], &mut kv1));
+        stepped.extend(forward(cx, &[Row { slot: 0, pos }], &[*t], &mut kv1).unwrap());
     }
     assert_eq!(bits(&whole), bits(&stepped), "{arch}: batch and steps differ");
     let l = logits(cx, &whole[whole.len() - m.cfg.n_embd..]);

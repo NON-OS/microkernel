@@ -30,10 +30,12 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
+use super::attention::zeroed;
 use super::{Ctx, Row};
 use crate::kernels::attend::heads as heads_of;
 use crate::kv::KvCache;
 use crate::quant::{f16_to_f32, f32_to_f16};
+use crate::tide::IoError;
 
 /// Rows one task takes.
 const ROWS: usize = 8;
@@ -44,15 +46,15 @@ pub(super) fn attend_rows(
     rows: &[Row],
     q: &[f32],
     kvs: &[KvCache],
-) -> Vec<f32> {
+) -> Result<Vec<f32>, IoError> {
     let c = cx.cfg;
     let ((kv_heads, hd, hv), heads) = (c.cache(), c.n_head);
     let group = heads / kv_heads;
     let per_row = heads * hv;
     let decoded: Vec<Decoded> = sessions(rows)
         .into_iter()
-        .map(|(slot, n)| decode(cx, layer, &kvs[slot], slot, n))
-        .collect();
+        .map(|(slot, n)| decode(cx, layer, &kvs[slot], slot, n).ok_or(IoError::Memory))
+        .collect::<Result<_, _>>()?;
     let mut out = vec![0f32; rows.len() * per_row];
     cx.pool.chunks(&mut out, ROWS * per_row, &|task, o| {
         let first = task * ROWS;
@@ -85,7 +87,7 @@ pub(super) fn attend_rows(
             }
         }
     });
-    out
+    Ok(out)
 }
 
 /// The keys and values of one session, each cache head in turn, `n`
@@ -111,12 +113,12 @@ fn sessions(rows: &[Row]) -> Vec<(usize, usize)> {
 }
 
 /// The first `n` keys and values of every cache head of `kv`, a position
-/// of a head to each chunk of the pool.
-fn decode(cx: Ctx, layer: usize, kv: &KvCache, slot: usize, n: usize) -> Decoded {
+/// of a head to each chunk of the pool; None when the heap has no room for
+/// them, asked before a key is decoded.
+fn decode(cx: Ctx, layer: usize, kv: &KvCache, slot: usize, n: usize) -> Option<Decoded> {
     let (kv_heads, hd, hv) = cx.cfg.cache();
-    let mut keys = vec![0f32; kv_heads * n * hd];
+    let (mut keys, mut values) = (zeroed(kv_heads * n * hd)?, zeroed(kv_heads * n * hv)?);
     cx.pool.chunks(&mut keys, hd, &|i, o| kv.key(cx.kernels, layer, i % n, i / n, o));
-    let mut values = vec![0f32; kv_heads * n * hv];
     cx.pool.chunks(&mut values, hv, &|i, o| kv.value(cx.kernels, layer, i % n, i / n, o));
-    Decoded { slot, n, keys, values }
+    Some(Decoded { slot, n, keys, values })
 }

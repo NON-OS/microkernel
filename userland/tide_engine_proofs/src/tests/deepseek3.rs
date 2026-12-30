@@ -100,12 +100,12 @@ pub(crate) fn agree(m: &Open) {
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let tokens: Vec<u32> = (0..24u32).map(|i| (i * 5 + 1) % 64).collect();
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
-    let whole = forward(cx, &rows, &tokens, &mut [KvCache::f16(&m.cfg)]);
+    let whole = forward(cx, &rows, &tokens, &mut [KvCache::f16(&m.cfg)]).unwrap();
     let mut kv = [KvCache::f16(&m.cfg)];
     let steps: Vec<f32> = tokens
         .iter()
         .enumerate()
-        .flat_map(|(pos, t)| forward(cx, &[Row { slot: 0, pos }], &[*t], &mut kv))
+        .flat_map(|(pos, t)| forward(cx, &[Row { slot: 0, pos }], &[*t], &mut kv).unwrap())
         .collect();
     assert_eq!(bits(&whole), bits(&steps));
     let mut io = Memory::new(&m.file);

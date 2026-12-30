@@ -27,7 +27,7 @@ fn tops(cx: Ctx, prefix: &[u32], question: &[u32], continuation: &[u32], bits: K
     let tokens: Vec<u32> = prefix.iter().chain(question).chain(continuation).copied().collect();
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
     let Some(cache) = KvCache::for_model(cx.cfg, bits) else { return Vec::new() };
-    let h = forward(cx, &rows, &tokens, &mut [cache]);
+    let Ok(h) = forward(cx, &rows, &tokens, &mut [cache]) else { return Vec::new() };
     let e = cx.cfg.n_embd;
     let from = prefix.len() + question.len() - 1;
     let l = logits(cx, &h[from * e..(tokens.len() - 1) * e]);

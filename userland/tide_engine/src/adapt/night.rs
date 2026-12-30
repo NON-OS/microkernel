@@ -51,11 +51,14 @@ pub struct Night {
     pub bytes: u64,
 }
 
-/// The examples of one lesson on the drafter `cx`.
+/// The examples of one lesson on the drafter `cx`; none when the heap has
+/// no room for its pass.
 fn examples_of(cx: Ctx, lesson: &Lesson) -> Vec<Example> {
     let seq: Vec<u32> = lesson.context.iter().chain(&lesson.answer).copied().collect();
     let rows: Vec<Row> = (0..seq.len()).map(|pos| Row { slot: 0, pos }).collect();
-    let h = forward(cx, &rows, &seq, &mut [KvCache::f16(cx.cfg)]);
+    let Ok(h) = forward(cx, &rows, &seq, &mut [KvCache::f16(cx.cfg)]) else {
+        return Vec::new();
+    };
     let e = cx.cfg.n_embd;
     let first = lesson.context.len().max(1);
     (first..seq.len()).map(|t| example(cx, &h[(t - 1) * e..t * e], seq[t])).collect()

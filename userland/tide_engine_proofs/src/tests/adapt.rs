@@ -42,7 +42,7 @@ fn hidden(m: &Open, tokens: &[u32]) -> Vec<f32> {
     let store = Resident { file: &m.file };
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
-    forward(cx, &rows, tokens, &mut [KvCache::f16(&m.cfg)])
+    forward(cx, &rows, tokens, &mut [KvCache::f16(&m.cfg)]).unwrap()
 }
 
 /// The target greedy continuation of `prompt`, `n` tokens.
