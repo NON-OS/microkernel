@@ -273,3 +273,17 @@ fn the_list_says_a_file_or_a_picture_a_last_message_carries() {
     page(&mut m, &[mine.replace(r#""content":"#, r#""file":{"fileId":32,"fileName":"a.txt","fileSize":3,"fileStatus":{"type":"sndStored"}},"content":"#)]);
     assert_eq!(open(&m).preview(), "you: file a.txt");
 }
+
+/// A file on its way out is said to be sending, and sent only once the file
+/// server has all of it.
+#[test]
+fn a_file_is_sent_only_once_it_is_whole() {
+    let mut m = opened(1, 3);
+    for (state, said) in
+        [("sndStored", "sending"), ("sndTransfer", "sending"), ("sndComplete", "sent")]
+    {
+        page(&mut m, &[with_file(20, "notes.txt", state)]);
+        let f = open(&m).items.iter().find(|i| i.id == 20).unwrap().file.clone().unwrap();
+        assert_eq!(file_line(&f), format!("file notes.txt (12 bytes), {said}"), "{state}");
+    }
+}

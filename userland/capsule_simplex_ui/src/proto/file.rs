@@ -32,8 +32,10 @@ pub enum FileState {
     Receiving,
     /// Received whole, in the files folder.
     Received,
-    /// Sent, or being sent.
+    /// Being sent: stored for the file server or on its way there.
     Sending,
+    /// Sent whole to the file server, for the other side to take.
+    Sent,
     /// The core keeps trying, and says why it waits.
     Waiting(Why),
     /// Receiving it ended without the file.
@@ -106,7 +108,8 @@ fn state(s: &Value) -> FileState {
         "rcvInvitation" => FileState::Offered,
         "rcvAccepted" | "rcvTransfer" => FileState::Receiving,
         "rcvComplete" => FileState::Received,
-        "sndStored" | "sndTransfer" | "sndComplete" => FileState::Sending,
+        "sndStored" | "sndTransfer" => FileState::Sending,
+        "sndComplete" => FileState::Sent,
         "rcvWarning" => FileState::Waiting(why(s.get("rcvFileError"))),
         "sndWarning" => FileState::Waiting(why(s.get("sndFileError"))),
         "rcvError" => FileState::NotReceived(why(s.get("rcvFileError"))),
