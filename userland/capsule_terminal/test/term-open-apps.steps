@@ -138,7 +138,7 @@ shot:simplex_ui
 key:ctrl+alt+esc
 then:Processes: window open at:120
 wait:5
-type:/simplex_ui
+type:/app.simplex
 key:ret
 type:kk
 until:[WIN-CLOSE] SimpleX closed:60
