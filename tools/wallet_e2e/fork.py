@@ -22,7 +22,11 @@ import urllib.request
 
 LOCAL = re.compile(r"^http://127\.0\.0\.1:([0-9]{1,5})$")
 CHAIN = "0x7a69"  # 31337
-FORK_BLOCK = "26578595"
+# The pool cases need the depth 26 shield pool on the fork: the block its
+# whole runtime was read at and checked against its source, after its first
+# deployment transaction (MAINNET_SHIELD_POOL, nonos_nox_config
+# deploy/mainnet.rs), and the block tools/nonos_qemu/pool_run.sh forks at.
+FORK_BLOCK = "26627896"
 
 
 class NotLocal(ValueError):
