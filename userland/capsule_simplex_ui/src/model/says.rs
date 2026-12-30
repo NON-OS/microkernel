@@ -63,6 +63,10 @@ pub const SETTING_UP_LONG: &str = "SimpleX is still not set up";
 pub const SETTING_UP_LONG_NOTE: &str =
     "Its chat program has not been installed in twenty minutes. \
      It is tried again by itself; the Marketplace says why under SimpleX.";
+/// On the name card once the name is given: the first start with it makes
+/// the databases, waited for up to start_phase.rs WAIT_MS.
+pub const STARTING_NAMED: &str =
+    "starting SimpleX with this name; a first start can take up to ten minutes";
 /// The core's pane while its first start runs.
 pub const STARTING: &str = "Starting SimpleX";
 /// What the first start waits for, and how long it may take: its runs are
