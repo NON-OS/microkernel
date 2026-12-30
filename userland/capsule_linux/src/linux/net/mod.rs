@@ -23,6 +23,7 @@ mod anon_answer;
 mod anon_call;
 mod anon_ops;
 mod anon_stream;
+mod anon_wait;
 mod anon_wire;
 mod api;
 mod bind;

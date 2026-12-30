@@ -59,6 +59,7 @@ pub fn decode_reason(err: &'static str) -> &'static str {
     match err {
         "no codec" => "the image decoder is not running",
         "codec call failed" => "the image decoder did not answer",
+        "codec no answer" => "the image decoder did not answer in 30 s",
         "decode error" => "the file is damaged or not an image the decoder reads",
         "vfs ipc failed" => "the file store did not answer",
         "vfs open failed" | "vfs read failed" | "input/output error" => {
@@ -72,7 +73,7 @@ pub fn decode_reason(err: &'static str) -> &'static str {
 /// fails the same way, so the gallery says it once over the red tiles.
 pub fn decoder_trouble(err: &'static str) -> Option<&'static str> {
     match err {
-        "no codec" | "codec call failed" => Some(decode_reason(err)),
+        "no codec" | "codec call failed" | "codec no answer" => Some(decode_reason(err)),
         _ => None,
     }
 }

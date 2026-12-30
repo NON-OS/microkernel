@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::discover::lookup_service;
 use nonos_app_skeleton::wire::build_request;
 use nonos_libc::{
-    ipc_call, mk_munmap, slice::into::surface_attach_into, mk_surface_release, SurfaceDescriptor,
+    ipc_call, mk_munmap, mk_surface_release, slice::into::surface_attach_into, SurfaceDescriptor,
 };
 
 use super::decode_op::op_for;
@@ -19,6 +19,14 @@ pub struct Decoded {
     pub h: u32,
 }
 
+/// How long a decode waits for the codec: generous, a large image takes it
+/// a while, but not for ever, so a codec that never answers leaves the
+/// window with a line that says so (says.rs).
+pub const DECODE_WAIT_MS: u64 = 30_000;
+/// What a decode with no answer in time fails with.
+pub const NO_ANSWER: &str = "codec no answer";
+const E_TIMEDOUT: i64 = -110;
+
 pub fn decode(bytes: &[u8], name: &[u8]) -> Result<Decoded, &'static str> {
     let op = op_for(name)?;
     let svc = lookup_service(b"image_codec").ok_or("no codec")?;
@@ -28,9 +36,12 @@ pub fn decode(bytes: &[u8], name: &[u8]) -> Result<Decoded, &'static str> {
     payload[8..16].copy_from_slice(&in_len.to_le_bytes());
     let tx = build_request(NIMG, op, 1, &payload);
     let mut rx = [0u8; 56];
-    let rc = ipc_call(svc.port as u64, &tx, &mut rx[..], 0);
+    let rc = ipc_call(svc.port as u64, &tx, &mut rx[..], DECODE_WAIT_MS);
     let _ = mk_surface_release(in_handle);
     let _ = mk_munmap(in_base, in_pad);
+    if rc == E_TIMEDOUT {
+        return Err(NO_ANSWER);
+    }
     if rc < 48 {
         return Err("codec call failed");
     }

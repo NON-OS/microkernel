@@ -28,6 +28,7 @@ use linux_net_grant::wire::{
 };
 use nonos_libc::ipc_call;
 
+use super::super::anon_wait::ANON_WAIT_MS;
 use super::kept::policy;
 
 /// The front a stream goes through.
@@ -78,7 +79,8 @@ fn ask(front: Front, port: u32) -> bool {
             let mark = if by_box { SOCKS_GRANT_BOX } else { SOCKS_GRANT_POLICY };
             let tx = [&[mark][..], &body].concat();
             let mut rx = [0u8; 2];
-            let n = ipc_call(port as u64, &tx, &mut rx[..], 0);
+            let n = ipc_call(port as u64, &tx, &mut rx[..], ANON_WAIT_MS);
+            super::super::anon_wait::heard(n);
             n == 1 && rx[0] == GRANTED
         }
     }
