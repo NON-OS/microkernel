@@ -32,7 +32,8 @@ const QUIET_MS: u64 = 1_000;
 ///
 /// By design a change made in the last QUIET_MS, or while a failed write
 /// waits out RETRY_MS, is not on the disk yet: if policy restarts then, it
-/// starts from the record as last written (restore/). Writing on every
+/// starts from the record as last written (restore/). Power Off does not
+/// wait for it: it asks `now` first. Writing on every
 /// change would close that window at the cost of a write per step of a
 /// slider, and a store whose write fails would be asked again every pass.
 const RETRY_MS: u64 = 5_000;
@@ -67,21 +68,42 @@ pub fn tick() {
     if !quiet || now < NOT_BEFORE.load(Ordering::Relaxed) {
         return;
     }
+    let _ = write(c, now);
+}
+
+/// Write the changes not yet on the disk at once, without waiting for them
+/// to go quiet or for the retry after a failed write: Power Off asks it. True when
+/// the disk holds every change, or this boot keeps nothing.
+pub fn now() -> bool {
+    if !crate::restore::settled() {
+        return false;
+    }
+    let c = CHANGES.load(Ordering::Relaxed);
+    if c == WRITTEN.load(Ordering::Relaxed) {
+        return true;
+    }
+    SEEN.store(c, Ordering::Relaxed);
+    write(c, mk_uptime_ms().max(0) as u64)
+}
+
+/// Keep the store as change count `c` holds it: whether the disk holds it.
+fn write(c: u32, now: u64) -> bool {
     // An amnesic boot keeps nothing; the count is taken as written, so
     // turning Persistent on later writes on the next change.
     if get_bool::get(Field::Persistent) != Some(true) {
         WRITTEN.store(c, Ordering::Relaxed);
-        return;
+        return true;
     }
     // Kept only once vfs has read all of the store, so the record is not
     // written beside entries it has yet to walk.
     if !crate::restore::store_whole() {
         NOT_BEFORE.store(now.saturating_add(QUIET_MS), Ordering::Relaxed);
-        return;
+        return false;
     }
     let kept = super::attempt::once();
     WRITTEN.store(written_after(WRITTEN.load(Ordering::Relaxed), c, kept), Ordering::Relaxed);
     if !kept {
         NOT_BEFORE.store(now.saturating_add(RETRY_MS), Ordering::Relaxed);
     }
+    kept
 }

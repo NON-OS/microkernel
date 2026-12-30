@@ -23,8 +23,8 @@
 
 use nonos_libc::{take_replies, SETTER_PID};
 use nonos_policy_proto::{
-    decode_field, kind_of, Header, E_ACCES, E_BAD_LEN, E_INVAL, E_OK, HDR_LEN, IPC_PAYLOAD_MAX,
-    KIND_STR, OP_GET, OP_SET, OP_STATUS, STR_MAX,
+    decode_field, kind_of, Header, E_ACCES, E_BAD_LEN, E_INVAL, E_NOT_READY, E_OK, HDR_LEN,
+    IPC_PAYLOAD_MAX, KIND_STR, OP_GET, OP_KEEP, OP_SET, OP_STATUS, STR_MAX,
 };
 
 use crate::server::serve::serve;
@@ -74,6 +74,10 @@ fn check(sender: u32, f: &[u8]) -> u16 {
     };
     assert_eq!((reply.op, reply.field), (req.op, req.field), "the reply names its request");
     let body_fits = f.len() - HDR_LEN >= usize::from(req.payload_len);
+    if body_fits && req.op == OP_KEEP {
+        assert!([E_OK, E_NOT_READY].contains(&reply.status) && payload.is_empty());
+        return reply.status;
+    }
     let field = decode_field(req.field);
     if !body_fits || field.is_none() || ![OP_GET, OP_SET].contains(&req.op) {
         assert_eq!(reply.status, E_INVAL);
@@ -103,7 +107,7 @@ fn any_frame_from_any_sender_is_answered_once() {
         let r = xorshift(&mut s);
         let op = match r % 8 {
             0 => xorshift(&mut s) as u16,
-            1 => OP_STATUS,
+            1 => [OP_STATUS, OP_KEEP][(xorshift(&mut s) & 1) as usize],
             2..=4 => OP_GET,
             _ => OP_SET,
         };
@@ -130,7 +134,9 @@ fn any_frame_from_any_sender_is_answered_once() {
         let mut f = frame(op, field, xorshift(&mut s) as u8, len_field, &body);
         match (r >> 40) & 31 {
             0 | 1 => f.truncate((xorshift(&mut s) % (HDR_LEN as u64 + 2)) as usize),
-            2 => f = (0..(xorshift(&mut s) % 40) as usize).map(|_| xorshift(&mut s) as u8).collect(),
+            2 => {
+                f = (0..(xorshift(&mut s) % 40) as usize).map(|_| xorshift(&mut s) as u8).collect()
+            }
             _ => {}
         }
         let sender = if (r >> 48) & 1 == 0 { SETTER_PID } else { STRANGER_PID };
@@ -161,10 +167,10 @@ fn boundary_frames() {
     let (reply, _) = answer(SETTER_PID, &frame(OP_SET, hostname, 0, u16::MAX, b"node"));
     assert_eq!(reply.status, E_INVAL);
     // Every op number the service could be asked, and the largest.
-    for op in [0, OP_GET, OP_SET, OP_STATUS, OP_STATUS + 1, u16::MAX] {
+    for op in [0, OP_GET, OP_SET, OP_STATUS, OP_KEEP, OP_KEEP + 1, u16::MAX] {
         let (reply, _) = answer(STRANGER_PID, &frame(op, hostname, 0, 0, &[]));
         let want = match op {
-            OP_GET => E_OK,
+            OP_GET | OP_KEEP => E_OK,
             OP_SET => E_ACCES,
             _ => E_INVAL,
         };

@@ -19,7 +19,9 @@
 //! The loop only receives; everything a frame's bytes decide happens here,
 //! so the proofs drive the same path the service runs.
 
-use nonos_policy_proto::{decode_field, Header, E_BAD_LEN, E_INVAL, HDR_LEN, OP_GET, OP_SET};
+use nonos_policy_proto::{
+    decode_field, Header, E_BAD_LEN, E_INVAL, E_NOT_READY, HDR_LEN, OP_GET, OP_KEEP, OP_SET,
+};
 
 use super::{handle_get, handle_set, respond};
 
@@ -36,6 +38,14 @@ pub fn serve(sender: u32, frame: &[u8]) {
         respond::err(sender, hdr.op, hdr.field, hdr.kind, E_INVAL);
         return;
     };
+    // Names no field: the kept settings, written now (keep/tick.rs).
+    if hdr.op == OP_KEEP {
+        match crate::keep::now() {
+            true => respond::ok(sender, OP_KEEP, hdr.field, hdr.kind, &[]),
+            false => respond::err(sender, OP_KEEP, hdr.field, hdr.kind, E_NOT_READY),
+        }
+        return;
+    }
     let Some(field) = decode_field(hdr.field) else {
         respond::err(sender, hdr.op, hdr.field, hdr.kind, E_INVAL);
         return;

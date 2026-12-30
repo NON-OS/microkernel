@@ -25,12 +25,14 @@
 
 mod call;
 mod get;
+mod keep;
 mod lookup;
 mod status;
 mod watch;
 
 pub use call::{call, call_within, Reply};
 pub use get::{get_bool, get_bool_within, get_i8, get_str, get_u64, get_u8, get_u8_within};
+pub use keep::{keep_now, KEEP_WAIT_MS};
 pub use lookup::lookup;
 pub use status::status;
 pub use watch::Watch;

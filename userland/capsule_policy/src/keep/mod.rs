@@ -30,4 +30,4 @@ mod snapshot;
 mod tick;
 mod write_steps;
 
-pub use tick::{tick, written_now};
+pub use tick::{now, tick, written_now};

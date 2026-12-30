@@ -50,7 +50,11 @@ pub fn answer(ctx: &mut Context, by: Routed, choice: Choice) {
     let go = ctx.trusted.power_off.answer(by, choice == Choice::Act);
     repaint(ctx);
     let Some(go) = go else { return };
-    // A kept home goes to the disk whole first, within the save's wait.
+    // The kept settings and a kept home go to the disk first, each within
+    // its own wait, before the disks settle.
+    if ctx.ports.policy_port != 0 {
+        let _ = nonos_policy_client::keep_now(ctx.ports.policy_port);
+    }
     let _ = crate::keep_client::save_now(nonos_serve_wire::save::WHY_POWER_OFF);
     let rid = ctx.issue_request_id();
     let said = match send(go, rid) {
