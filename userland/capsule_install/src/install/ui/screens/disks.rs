@@ -37,10 +37,10 @@ use crate::install::survey::watching;
 
 const NO_DISK: &str = "No driver is serving a disk yet, so there is nowhere to install for now.";
 const CONNECT: &str = "This list looks again every two seconds, and R looks now: a disk whose driver comes up late appears here without a restart. If none does, check that an NVMe or SATA disk is fitted and enabled in the firmware setup.";
-const RAID: &str = "Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then boot this stick again.";
+pub const RAID: &str = "Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then start from this stick again.";
 const RAID_WHY: &str = "With it on, the disks sit behind a RAID controller NØNOS has no driver for. A Windows already on this computer may need switching to AHCI first, or it will not start after the change.";
 const WATCHING: &str = "Looking again every two seconds. R looks now.";
-const NOTE: &str = "The disk you choose is erased completely, unless it holds a NØNOS you update. The stick you booted from cannot be chosen.";
+pub const NOTE: &str = "The disk you choose is erased completely, unless it holds a NØNOS you update. The stick you started from cannot be chosen.";
 
 pub fn paint(state: &State, cv: &mut Canvas) {
     let l = cv.l;

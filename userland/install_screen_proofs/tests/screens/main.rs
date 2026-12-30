@@ -47,6 +47,7 @@ mod serial_lines;
 #[path = "../../../setup_screen_proofs/tests/screens/shot.rs"]
 mod shot;
 mod shots;
+mod stick_words;
 mod toolchains;
 mod twins;
 mod waits;

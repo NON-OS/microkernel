@@ -33,7 +33,7 @@ anywhere after the command. The word is the one the list prints beside each disk
 
 `src/cli/list.rs` prints one row a disk under `word disk size bus holds`. With Intel RST/VMD on in the
 firmware, it first says so: `Intel RST/VMD is on: set the BIOS storage mode to AHCI (or
-turn VMD off), then boot this stick again` (`src/cli/list.rs:27-28`). With no disk at all it
+turn VMD off), then start from this stick again` (`src/cli/list.rs:27-28`). With no disk at all it
 says `no block driver is serving a disk on this boot` and exits 2. A word two disks share is
 flagged, since `write` refuses it. The disk the machine booted from is left off the list
 (`nonos_blk_client/src/disks/scan.rs`).

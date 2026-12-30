@@ -56,7 +56,7 @@ Some rows are not targets, and say why:
 - A controller that gave no disk reads, for example, `SATA controller found, no disk on it (empty, or its driver did not start)`. Many laptops have a SATA controller with nothing on it beside an NVMe disk; that line is then expected and harmless.
 - A disk whose first sectors do not read reads `its first sectors did not read:` with the driver status, and `not offered`.
 
-USB disks never appear: the list asks the drivers named above, and the USB storage driver is not one of them. While the list has nothing to install to, or a driver is missing, it looks again every two seconds, or after four times as long as the last look took when that is longer. Press `r` to look at once. With no disk and an Intel RST or VMD controller on the bus, the screen says `Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then boot this stick again.` It adds that a Windows already on the computer may need switching to AHCI first, or it will not start after the change.
+USB disks never appear: the list asks the drivers named above, and the USB storage driver is not one of them. While the list has nothing to install to, or a driver is missing, it looks again every two seconds, or after four times as long as the last look took when that is longer. Press `r` to look at once. With no disk and an Intel RST or VMD controller on the bus, the screen says `Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then start from this stick again.` It adds that a Windows already on the computer may need switching to AHCI first, or it will not start after the change.
 
 ## The confirmation word
 
