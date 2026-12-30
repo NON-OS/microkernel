@@ -88,11 +88,12 @@ class Place(unittest.TestCase):
     def test_the_drag_row_moves_its_window_steps_and_not_the_full_screen_ones(self):
         steps = (ROOT / "userland/desktop_proofs/boot/drag-full.steps").read_text().splitlines()
         steps = [s for s in steps if s and not s.startswith("#")]
-        start = steps.index(f"place:{OPENED}:474,204")
+        start = steps.index(f"place:{OPENED}:7,65")
         end = steps.index("place:")
         self.assertLess(steps.index(f"until:{OPENED}:60"), start, "placed once it opened")
-        self.assertIn("abs:874,238", steps[start:end], "the title bar is moved")
-        self.assertIn("abs:1288,339", steps[start:end], "the maximize control is moved")
+        self.assertIn("abs:407,100", steps[start:end], "the title bar is moved")
+        # Pressed where the drag left it: 200 right and 100 down of +870,+35.
+        self.assertIn("abs:1077,200", steps[start:end], "the maximize control is moved")
         self.assertIn("abs:1847,80", steps[end:], "the full screen title bar is not")
 
 
