@@ -28,8 +28,22 @@ use tide_abi::errno;
 /// Where sleeping sessions' caches are kept, by session id.
 pub trait Vault {
     fn put(&mut self, key: u64, bytes: &[u8]) -> Result<(), IoError>;
-    /// The bytes kept under `key`, removed from the vault.
-    fn take(&mut self, key: u64) -> Result<Vec<u8>, IoError>;
+    /// The bytes kept under `key`, left in the vault: an image is removed
+    /// only once the session it holds is awake, so a session the heap has
+    /// no room to wake sleeps on with its image kept.
+    fn read(&mut self, key: u64) -> Result<Vec<u8>, IoError>;
+    /// Removes the bytes kept under `key`.
+    fn remove(&mut self, key: u64) -> Result<(), IoError>;
+}
+
+/// The answer to a wake that failed: ENOMEM when the heap had no room for
+/// the image or its rows, EIO for the drive or an image that came back
+/// changed.
+fn refusal(e: IoError) -> i32 {
+    match e {
+        IoError::Memory => errno::ENOMEM,
+        _ => errno::EIO,
+    }
 }
 
 impl Engine {
@@ -69,11 +83,12 @@ impl Engine {
                 Some(Arc::clone(&p.ok_or(errno::ENOENT)?.cache))
             }
         };
-        let image = vault.take(id).map_err(|_| errno::EIO)?;
-        let cache = KvCache::from_image(&image, base).ok_or(errno::EIO)?;
+        let image = vault.read(id).map_err(refusal)?;
+        let cache = KvCache::from_image(&image, base).map_err(refusal)?;
         if cache.len() != self.sessions[at].cached {
             return Err(errno::EIO);
         }
+        vault.remove(id).map_err(|_| errno::EIO)?;
         let slot = self.sessions[at].slot;
         self.kvs[slot] = cache;
         self.sessions[at].asleep = false;

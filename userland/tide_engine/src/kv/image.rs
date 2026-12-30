@@ -21,6 +21,7 @@
 
 use super::rows::Rows;
 use super::{KvCache, KvFormat};
+use crate::tide::IoError;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use nonos_hash::sha256;
@@ -33,6 +34,15 @@ fn word(b: &[u8], at: usize) -> u64 {
     let mut w = [0u8; 8];
     w.copy_from_slice(&b[at..at + 8]);
     u64::from_le_bytes(w)
+}
+
+/// Each layer rows from its `each` bytes of `body`, their room asked of
+/// the heap with a call that can fail.
+fn fill(layers: &mut [Rows], f: &KvFormat, body: &[u8], each: usize) -> Result<(), IoError> {
+    for (rows, chunk) in layers.iter_mut().zip(body.chunks_exact(each.max(1))) {
+        *rows = Rows::try_from_raw(f, chunk).ok_or(IoError::Memory)?;
+    }
+    Ok(())
 }
 
 impl KvCache {
@@ -58,30 +68,32 @@ impl KvCache {
     }
 
     /// The cache an image holds, on `base` when it was made on a prefix of
-    /// that length; None for an image that is not one this cache could make.
-    pub fn from_image(bytes: &[u8], base: Option<Arc<KvCache>>) -> Option<KvCache> {
-        let sealed = bytes.len().checked_sub(32)?;
+    /// that length. Range for an image that is not one this cache could make,
+    /// Memory when the heap has no room for its rows, asked with a call
+    /// that can fail.
+    pub fn from_image(bytes: &[u8], base: Option<Arc<KvCache>>) -> Result<KvCache, IoError> {
+        let sealed = bytes.len().checked_sub(32).ok_or(IoError::Range)?;
         let (bytes, digest) = bytes.split_at(sealed);
         if bytes.len() < HEADER
             || sha256(bytes) != digest
             || u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) != MAGIC
         {
-            return None;
+            return Err(IoError::Range);
         }
-        let bits =
-            KvBits::from_u32(u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]])).ok()?;
+        let bits = KvBits::from_u32(u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]))
+            .map_err(|_| IoError::Range)?;
         let [width, key_width, layers, base_len] =
             [8, 16, 24, 32].map(|at| word(bytes, at) as usize);
         let format = KvFormat { bits, width, key_width };
         if base.as_ref().map_or(0, |b| b.len()) != base_len
             || base.as_ref().is_some_and(|b| b.format != format)
         {
-            return None;
+            return Err(IoError::Range);
         }
         let per_position = format.keys().row_bytes() + format.row_bytes();
         let body = &bytes[HEADER..];
         if layers == 0 || per_position == 0 || !body.len().is_multiple_of(layers * per_position) {
-            return None;
+            return Err(IoError::Range);
         }
         let own = body.len() / (layers * per_position);
         let mut c = match base {
@@ -89,16 +101,12 @@ impl KvCache {
             None => KvCache::new(format, layers),
         };
         if c.k.len() != layers {
-            return None;
+            return Err(IoError::Range);
         }
         let (kb, vb) = (own * format.keys().row_bytes(), own * format.row_bytes());
         let (keys, values) = body.split_at(layers * kb);
-        for (rows, chunk) in c.k.iter_mut().zip(keys.chunks_exact(kb.max(1))) {
-            *rows = Rows::from_raw(&format.keys(), chunk);
-        }
-        for (rows, chunk) in c.v.iter_mut().zip(values.chunks_exact(vb.max(1))) {
-            *rows = Rows::from_raw(&format, chunk);
-        }
-        Some(c)
+        fill(&mut c.k, &format.keys(), keys, kb)?;
+        fill(&mut c.v, &format, values, vb)?;
+        Ok(c)
     }
 }

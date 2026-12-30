@@ -67,7 +67,7 @@ flowchart LR
 ### KV cache, receipts and replay
 
 - A session cache holds 16, 8 or 4 bits a value (the 4-bit form keeps keys at Q8_0, values at Q4_0); a session on a shared prefix holds only its own positions, and shared positions are counted once. [`userland/tide_engine/src/kv/format.rs:45`](../../../userland/tide_engine/src/kv/format.rs#L45 "split"), [`userland/tide_engine/src/kv/cache.rs:60`](../../../userland/tide_engine/src/kv/cache.rs#L60 "on"), [`userland/tide_engine/src/kv/head.rs:58`](../../../userland/tide_engine/src/kv/head.rs#L58 "held")
-- A session can sleep, its cache put in a vault, and wake where it stopped; its running request waits. [`userland/tide_engine/src/engine/hibernate.rs:38`](../../../userland/tide_engine/src/engine/hibernate.rs#L38 "hibernate")
+- A session can sleep, its cache put in a vault, and wake where it stopped; its running request waits. [`userland/tide_engine/src/engine/hibernate.rs:52`](../../../userland/tide_engine/src/engine/hibernate.rs#L52 "hibernate")
 - An inference record replays in a fresh deterministic session, answering whether the output came again token for token. [`userland/tide_abi/src/replay.rs:26`](../../../userland/tide_abi/src/replay.rs#L26 "ReplayCall")
 
 ### The capsule, the clients and the tools

@@ -10,7 +10,7 @@ since 4-bit keys change too many of the tokens of a model ([`userland/tide_engin
 and many may exist; an idle one is
 hibernated to the SSD as a kernel object and resumed exactly ([`userland/tide_engine/src/engine/hibernate.rs:16-19`](../../userland/tide_engine/src/engine/hibernate.rs#L16-L19 "vault")), by the
 engine under memory pressure or by the agent with `hibernate` and
-`resume` ([`userland/tide_engine/src/engine/hibernate.rs:100-110`](../../userland/tide_engine/src/engine/hibernate.rs#L100-L110 "idle")).
+`resume` ([`userland/tide_engine/src/engine/hibernate.rs:111-122`](../../userland/tide_engine/src/engine/hibernate.rs#L111-L122 "idle")).
 
 A session belongs to its opener. The engine records the pid the kernel names as
 the sender of `open_session`, and answers `submit`, `poll`, `cancel`,
