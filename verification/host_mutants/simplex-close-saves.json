@@ -45,8 +45,8 @@
  {
   "name": "closing-saves-live-chats",
   "file": "userland/capsule_simplex_ui/src/model/keep.rs",
-  "old": "let kept = !self.home.is_empty() && self.home != \"live\";",
-  "new": "let kept = !self.home.is_empty();",
+  "old": "        !self.home.is_empty() && self.home != \"live\"\n",
+  "new": "        !self.home.is_empty()\n",
   "crate": "userland/simplex_ui_proofs",
   "cmd": [
    "cargo",
@@ -60,8 +60,8 @@
  {
   "name": "closing-saves-before-the-box-said",
   "file": "userland/capsule_simplex_ui/src/model/keep.rs",
-  "old": "let kept = !self.home.is_empty() && self.home != \"live\";",
-  "new": "let kept = self.home != \"live\";",
+  "old": "        !self.home.is_empty() && self.home != \"live\"\n",
+  "new": "        self.home != \"live\"\n",
   "crate": "userland/simplex_ui_proofs",
   "cmd": [
    "cargo",

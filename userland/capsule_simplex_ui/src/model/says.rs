@@ -80,6 +80,10 @@ pub const NOT_ALLOWED_KEPT: &str =
      software installed here\". SimpleX then starts by itself.";
 
 /// The notice while the core has no profile and its name is asked for.
+/// The core ended before it listened while the box keeps the chats, so it
+/// had a profile: ended for another reason, said as seen.
+pub const KEPT_ENDED: &str =
+    "SimpleX ended before it answered; this computer keeps its chats, so no new name is asked";
 pub const NO_PROFILE: &str = "SimpleX has no profile on this computer yet";
 
 pub const NO_REQUEST: &str = "no one has asked to connect";
