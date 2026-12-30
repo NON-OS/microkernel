@@ -49,6 +49,12 @@ pub struct Model {
     pub route_down: bool,
     /// The box's word for where the chats are held, once it says (home.rs).
     pub home: String,
+    /// When the box was last asked where the kept chats stand (keep.rs).
+    pub keep_looked: i64,
+    /// Since when the core is up and the chats have not come (says.rs).
+    pub link_waited: Option<i64>,
+    /// That wait has gone on past LINK_LONG_MS.
+    pub link_long: bool,
     /// The message Up and Down picked in the open chat (delete.rs).
     pub picked: Option<i64>,
     /// What Delete asked, waiting for its answer.
@@ -106,6 +112,9 @@ impl Model {
             server: None,
             route_down: false,
             home: String::new(),
+            keep_looked: 0,
+            link_waited: None,
+            link_long: false,
             picked: None,
             confirm: None,
             requests: Vec::new(),

@@ -23,13 +23,17 @@ use alloc::string::String;
 
 use nonos_serve_wire::boxed::{
     keep_reply_of, room_of, says, E_IO, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON, KEEP_SAVE,
-    KEPT_KEPT, SAVED_DONE, SAVED_NEAR_FULL, SAVED_UNFINISHED,
+    KEEP_STATE, KEPT_KEPT, SAVED_DONE, SAVED_NEAR_FULL, SAVED_UNFINISHED,
 };
 
 use super::box_ask::{BoxAnswer, BoxAsk};
 use super::delete::Confirm;
 use super::dev_line::Step;
 use super::state::Model;
+
+/// How often the box is asked where kept chats stand, so the header follows
+/// a save that ends, or one left unfinished, within this long.
+pub const KEEP_LOOK_MS: i64 = 10_000;
 
 pub const FORGET_ASK: &str =
     "forget the kept chats on this computer? Enter forgets them, Esc keeps them";
@@ -65,6 +69,38 @@ impl Model {
     pub fn ended_kept(&mut self, start: &mut super::start::Start) -> bool {
         start.phase = super::start::Phase::Stopped(super::says::KEPT_ENDED);
         self.stopped(super::says::KEPT_ENDED)
+    }
+
+    /// At `now`, while the box keeps the chats: asked again where they stand
+    /// every KEEP_LOOK_MS, one ask at a time, so "saved" is what the box last
+    /// said and never older than that.
+    pub fn look_keep(&mut self, now: i64) {
+        let asked = self.box_out.iter().any(|a| matches!(a, BoxAsk::Keep(_)));
+        if !self.holds_kept() || asked || now.saturating_sub(self.keep_looked) < KEEP_LOOK_MS {
+            return;
+        }
+        self.keep_looked = now;
+        self.box_out.push(BoxAsk::Keep(KEEP_STATE));
+    }
+
+    /// At `now`, `up` when the core is up: the wait for the channel and the
+    /// chat list counted from then, and said past LINK_LONG_MS.
+    pub fn note_link(&mut self, now: i64, up: bool) {
+        let waiting = up && self.conn != super::focus::Conn::Ready;
+        self.link_waited = waiting.then(|| self.link_waited.unwrap_or(now));
+        self.link_long =
+            self.link_waited.is_some_and(|t| now.saturating_sub(t) >= super::says::LINK_LONG_MS);
+    }
+
+    /// The header's word for the channel, with how long it was waited for.
+    pub fn link_header(&self) -> &'static str {
+        use super::focus::Conn;
+        use super::says::{link_words, LINK_DOWN_LONG, LINK_WAITING_LONG};
+        match (self.link_long, self.conn) {
+            (true, Conn::Offline) => LINK_DOWN_LONG,
+            (true, Conn::Waiting) => LINK_WAITING_LONG,
+            _ => link_words(self.conn),
+        }
     }
 
     /// `/keep`.

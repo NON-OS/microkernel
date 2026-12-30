@@ -182,3 +182,53 @@ fn the_close_asks_the_save_and_closes_whatever_it_answers() {
         "no longer than the shell waits"
     );
 }
+
+#[test]
+fn kept_chats_are_asked_after_every_keep_look_one_ask_at_a_time() {
+    use crate::model::box_ask::BoxAsk;
+    use crate::model::keep::KEEP_LOOK_MS;
+    use nonos_serve_wire::boxed::KEEP_STATE;
+    let mut m = crate::model::state::Model::new();
+    m.box_out.clear();
+    m.look_keep(KEEP_LOOK_MS);
+    assert!(m.box_out.is_empty(), "nothing kept, nothing asked");
+    m.home = alloc::string::String::from("not saved yet");
+    m.look_keep(KEEP_LOOK_MS);
+    assert_eq!(m.box_out, [BoxAsk::Keep(KEEP_STATE)]);
+    m.look_keep(3 * KEEP_LOOK_MS);
+    assert_eq!(m.box_out.len(), 1, "one ask at a time");
+    m.box_out.clear();
+    m.look_keep(KEEP_LOOK_MS + KEEP_LOOK_MS - 1);
+    assert!(m.box_out.is_empty(), "not before KEEP_LOOK_MS");
+    m.look_keep(2 * KEEP_LOOK_MS);
+    assert_eq!(m.box_out, [BoxAsk::Keep(KEEP_STATE)]);
+    let app = include_str!("../../capsule_simplex_ui/src/ui/app.rs");
+    assert!(app.contains("self.model.look_keep(now);"));
+}
+
+#[test]
+fn the_wait_for_the_channel_and_the_list_is_said_past_its_bound_and_counted_while_up() {
+    use crate::model::focus::Conn;
+    use crate::model::says::{LINK_DOWN, LINK_DOWN_LONG, LINK_LONG_MS, LINK_WAITING_LONG};
+    let mut m = crate::model::state::Model::new();
+    m.note_link(0, false);
+    m.note_link(10 * LINK_LONG_MS, false);
+    assert_eq!(m.link_header(), LINK_DOWN, "the core starting is not this wait");
+    m.note_link(10 * LINK_LONG_MS, true);
+    m.note_link(11 * LINK_LONG_MS - 1, true);
+    assert_eq!(m.link_header(), LINK_DOWN);
+    m.note_link(11 * LINK_LONG_MS, true);
+    assert_eq!(m.link_header(), LINK_DOWN_LONG);
+    m.conn = Conn::Waiting;
+    assert_eq!(m.link_header(), LINK_WAITING_LONG);
+    m.conn = Conn::Ready;
+    m.note_link(12 * LINK_LONG_MS, true);
+    assert_eq!(m.link_header(), "", "nothing once the chats are there");
+    m.conn = Conn::Waiting;
+    m.note_link(12 * LINK_LONG_MS + 1, true);
+    assert_eq!(m.link_header(), crate::model::says::LINK_WAITING, "counted again from then");
+    let app = include_str!("../../capsule_simplex_ui/src/ui/app.rs");
+    assert!(app.contains("self.model.note_link(now, up);"));
+    let header = include_str!("../../capsule_simplex_ui/src/ui/paint_header.rs");
+    assert!(header.contains("let carrier = model.link_header();"));
+}

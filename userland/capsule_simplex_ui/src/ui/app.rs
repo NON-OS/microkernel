@@ -75,6 +75,9 @@ impl App for SimplexUi {
     fn on_tick(&mut self) -> bool {
         self.link.tick();
         let now = mk_uptime_ms();
+        self.model.look_keep(now);
+        let up = self.link.start().map_or(true, |s| s.phase == crate::model::start::Phase::Up);
+        self.model.note_link(now, up);
         let again = self.link.start().and_then(|s| s.again_in(now)).map(|ms| (ms + 999) / 1000);
         let counted = again != self.again_s;
         self.again_s = again;

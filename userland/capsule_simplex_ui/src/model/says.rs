@@ -105,6 +105,14 @@ pub const NO_REQUEST: &str = "no one has asked to connect";
 pub const LINK_DOWN: &str = "not connected";
 pub const LINK_WAITING: &str = "connecting";
 
+/// The header's words once the core is up and the channel, or the chat list
+/// on it, has not come for LINK_LONG_MS: only how long, and that the window
+/// still waits, since nothing more is known.
+pub const LINK_DOWN_LONG: &str = "no answer for a minute; still waiting";
+pub const LINK_WAITING_LONG: &str = "no chat list for a minute; still waiting";
+/// How long the hello and the chat list are waited for before it is said.
+pub const LINK_LONG_MS: i64 = 60_000;
+
 /// The header's word for how far the window is: none once it is ready.
 pub fn link_words(conn: Conn) -> &'static str {
     match conn {
