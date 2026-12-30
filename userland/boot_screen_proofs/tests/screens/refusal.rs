@@ -65,3 +65,18 @@ fn every_refusal_says_what_happened_and_what_to_do() {
         assert!(a.remedy.ends_with(b"."), "{}: remedy is not a sentence", name_of(reason));
     }
 }
+
+/// The reason each refusal site passes reaches the words written for it,
+/// not those of a reason that starts the same way, nor the screen for a
+/// reason no table names.
+#[test]
+fn each_refusal_site_reaches_its_own_words() {
+    let sites: [(&[u8], &[u8]); 2] = [
+        (b"Rollback: floor 15 above image index 14", b"This kernel is older than allowed"),
+        (b"Rollback floor could not be raised to index 14", b"The TPM did not take this release"),
+    ];
+    for (reason, title) in sites {
+        let said = advice(reason, false).title;
+        assert_eq!(said, title, "{}", String::from_utf8_lossy(reason));
+    }
+}

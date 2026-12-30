@@ -25,11 +25,16 @@ const REPAIR: &[u8] = b"Power off fully and try again. If it stays, clear the TP
 
 const DELETED: &[u8] = b"Part of the record of the oldest allowed release was deleted from the TPM. It is not started again by itself.";
 
-pub const PLATFORM: [(&[u8], Advice); 16] = [
+pub const PLATFORM: [(&[u8], Advice); 17] = [
     (b"Too little memory", Advice {
         title: b"This machine has too little memory",
         what: b"The kernel and the copies handed to it are in place, and what memory is left cannot hold the services N\xD8NOS starts. The line below says how much memory this machine has and the least N\xD8NOS starts in.",
         remedy: b"Give the machine at least that much memory, or start N\xD8NOS on one that has it.",
+    }),
+    (b"Rollback floor could not be raised", Advice {
+        title: b"The TPM did not take this release",
+        what: b"This kernel is newer than the oldest release the TPM allows, and the TPM did not record it as the new oldest. Hardened and Air-Gapped start only once it does.",
+        remedy: b"Restart once. If it stops here again, start Standard from the boot menu and report this screen with the model of the machine.",
     }),
     (b"Rollback", Advice {
         title: b"This kernel is older than allowed",
