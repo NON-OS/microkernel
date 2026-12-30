@@ -92,8 +92,10 @@ class Place(unittest.TestCase):
         end = steps.index("place:")
         self.assertLess(steps.index(f"until:{OPENED}:60"), start, "placed once it opened")
         self.assertIn("abs:407,100", steps[start:end], "the title bar is moved")
-        # Pressed where the drag left it: 200 right and 100 down of +870,+35.
-        self.assertIn("abs:1077,200", steps[start:end], "the maximize control is moved")
+        # Pressed where the drag left it: 200 right of +870,+35, along the
+        # title bar, since a window as tall as the half barely moves down.
+        self.assertIn("abs:1077,100", steps[start:end], "the maximize control is moved")
+        self.assertIn("abs:607,100", steps[start:end], "the drag stays on the title bar's line")
         self.assertIn("abs:1847,80", steps[end:], "the full screen title bar is not")
 
 

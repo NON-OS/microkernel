@@ -6,8 +6,8 @@
 # passphrase. `calculator` at the console opens Calculator, and the shell
 # says `[WIN-OPEN] Calculator opened: pid <p> window <w> at <x>,<y>`, where
 # the window manager put it (capsule_desktop_shell/src/server/window_line.rs).
-# The pointer takes its title bar and drags it right and down in eight
-# steps of 25 by 12 or 13 pixels, shot halfway,
+# The pointer takes its title bar and drags it right in eight steps of 25
+# pixels, shot halfway,
 # then presses its maximize control, and the shell says `[WIN-FULL]
 # Calculator full screen on`; the control again, in the full-screen title
 # bar, and `[WIN-FULL] Calculator full screen off`. Process Manager
@@ -17,10 +17,13 @@
 # left half of 1920x1080 at scale 1.25 with its gap (capsule_wm
 # window_open halves.rs), 956 wide at 7,65: its title bar at y 100 and
 # its maximize control at x +870 (toolkit decorations control_rect.rs).
-# The drag goes right and down, where the half has room; left it would
-# meet the edge of the screen. The maximize control is pressed where the
-# drag left it, so a drag that moved nothing misses it and the
-# full-screen line never comes.
+# The drag goes right, along the title bar: left it would meet the edge
+# of the screen, and a window as tall as the half moves down only until
+# its bottom meets the screen's, 7 pixels (app_skeleton window_ops
+# move_window.rs). The maximize control is pressed where the drag left
+# it, so a drag that moved nothing misses it and the full-screen line
+# never comes. That the press begins the drag at these sizes is the host
+# proof desktop_proofs runner/tests/drag_tests/half.rs.
 # The [WIN-OPEN] line says where it really opened, and the place: step
 # after it moves the window steps by the difference, so where an earlier
 # row left a window does not decide where the pointer lands; the bare
@@ -89,19 +92,19 @@ shot:calculator-open
 abs:407,100
 wait:1
 press
-abs:432,112
-abs:457,125
-abs:482,137
-abs:507,150
+abs:432,100
+abs:457,100
+abs:482,100
+abs:507,100
 shot:drag-half
-abs:532,162
-abs:557,175
-abs:582,187
-abs:607,200
+abs:532,100
+abs:557,100
+abs:582,100
+abs:607,100
 release
 wait:3
 shot:dragged
-abs:1077,200
+abs:1077,100
 wait:1
 click
 until:[WIN-FULL] Calculator full screen on:20
