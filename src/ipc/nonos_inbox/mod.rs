@@ -35,6 +35,8 @@ mod enqueue;
 mod enqueue_wake;
 mod error;
 mod inbox;
+#[cfg(feature = "nonos-dev-attest")]
+mod output_name;
 pub mod own_names;
 mod owner_of;
 mod query;

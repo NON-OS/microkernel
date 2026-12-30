@@ -31,6 +31,21 @@ use crate::process::core::{ProcessState, PROCESS_TABLE};
 /// Programs looked at in one pass, at most.
 const SEEN_MAX: usize = 32;
 const NAME_MAX: usize = 24;
+/// The inbox named in the line: `proc.<pid>` and the like fit.
+const INBOX_MAX: usize = 32;
+
+/// The name of an inbox, kept without the heap.
+#[derive(Clone, Copy)]
+struct Inbox([u8; INBOX_MAX], usize);
+
+impl Inbox {
+    fn of(name: &str) -> Self {
+        let n = name.len().min(INBOX_MAX);
+        let mut b = [0u8; INBOX_MAX];
+        b[..n].copy_from_slice(&name.as_bytes()[..n]);
+        Inbox(b, n)
+    }
+}
 
 static TOLD: Mutex<Told> = Mutex::new(Told::new());
 
@@ -61,33 +76,34 @@ fn group_drained(group: u32) -> Option<u64> {
 pub fn look() {
     let Some(mut told) = TOLD.try_lock() else { return };
     let now = crate::time::timestamp_millis();
-    // Each program's oldest unread message and the pid whose inbox holds it.
-    let mut seen = [(0u32, u64::MAX, 0u32); SEEN_MAX];
+    // The oldest unread message of each program, the pid whose inbox holds
+    // it, and that inbox.
+    let mut seen = [(0u32, u64::MAX, 0u32, Inbox([0; INBOX_MAX], 0)); SEEN_MAX];
     let mut count = 0;
-    crate::ipc::nonos_inbox::stuck_scan::each_waiting(|owner, oldest, _| {
+    crate::ipc::nonos_inbox::stuck_scan::each_waiting(|owner, oldest, _, name| {
         let group = group_of(owner);
         match seen[..count].iter_mut().find(|s| s.0 == group) {
-            Some(s) if oldest < s.1 => *s = (group, oldest, owner),
+            Some(s) if oldest < s.1 => *s = (group, oldest, owner, Inbox::of(name)),
             Some(_) => {}
             None if count < SEEN_MAX => {
-                seen[count] = (group, oldest, owner);
+                seen[count] = (group, oldest, owner, Inbox::of(name));
                 count += 1;
             }
             None => {}
         }
     });
-    for &(group, oldest, owner) in &seen[..count] {
+    for &(group, oldest, owner, inbox) in &seen[..count] {
         if !stuck(now, oldest, group_drained(group)) {
             told.read_again(group);
             continue;
         }
         if told.tell(group) {
-            say(now, now.saturating_sub(oldest), owner);
+            say(now, now.saturating_sub(oldest), owner, &inbox.0[..inbox.1]);
         }
     }
 }
 
-fn say(now: u64, waited: u64, owner: u32) {
+fn say(now: u64, waited: u64, owner: u32, inbox: &[u8]) {
     let (pids, len, ring) = chain(owner, crate::syscall::microkernel::ipc::waits_on);
     let mut names = [[0u8; NAME_MAX]; HOPS + 1];
     let mut name_len = [0usize; HOPS + 1];
@@ -103,7 +119,7 @@ fn say(now: u64, waited: u64, owner: u32) {
         }
     }
     let mut queued = [0usize; HOPS + 1];
-    crate::ipc::nonos_inbox::stuck_scan::each_waiting(|o, _, n| {
+    crate::ipc::nonos_inbox::stuck_scan::each_waiting(|o, _, n, _| {
         if let Some(i) = pids[..len].iter().position(|&p| p == o) {
             queued[i] += n;
         }
@@ -129,7 +145,7 @@ fn say(now: u64, waited: u64, owner: u32) {
         };
     }
     let mut out = [0u8; LINE_MAX];
-    let n = line(&mut out, waited, &hops[..len], ring);
+    let n = line(&mut out, waited, inbox, &hops[..len], ring);
     let _ = crate::sys::serial::core::try_write_line(&out[..n]);
 }
 

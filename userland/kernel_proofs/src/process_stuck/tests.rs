@@ -102,11 +102,11 @@ fn the_line_names_each_program_and_what_it_does() {
         user: None,
     };
     let mut out = [0u8; LINE_MAX];
-    let n = line(&mut out, 7_500, &[a, b], true);
+    let n = line(&mut out, 7_500, b"proc.78", &[a, b], true);
     let said = std::str::from_utf8(&out[..n]).unwrap();
     assert_eq!(
         said,
-        "[STUCK] unread 7500 ms: 78 settings sleeping call 20 for 61000 ms asleep with no deadline \
+        "[STUCK] unread 7500 ms in proc.78: 78 settings sleeping call 20 for 61000 ms asleep with no deadline \
          in the sleep table queued 3 rip 0x0000000040001234 rsp 0x000000007fff0000 -> 12 policy \
          ready until 9000 queued 0 -> ring"
     );
