@@ -29,15 +29,7 @@ use crate::display::text::Text;
 use crate::display::tui::screen::{setup as art, Key};
 use crate::display::tui::text::{setup, Sink};
 
-const OPTIONS: [Key<'static>; 5] = [
-    (b"\x18\x19", b"Option"),
-    (b"\x11\x10", b"Change"),
-    (b"Tab", b"Section"),
-    (b"U", b"Undo"),
-    (b"F10", b"Save and start"),
-];
-/// A section that is only read.
-const READ: [Key<'static>; 2] = [(b"Tab", b"Section"), (b"F10", b"Save and start")];
+use crate::display::tui::screen::setup::{OPTIONS, READ};
 const REVIEW: [Key<'static>; 2] = [(b"Enter", b"Save and start"), (b"Esc", b"Back")];
 const KEEP: [Key<'static>; 2] = [(b"Enter", b"Keep"), (b"Esc", b"Go back")];
 
