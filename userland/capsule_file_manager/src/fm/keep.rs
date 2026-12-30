@@ -44,9 +44,11 @@ pub const SHUT: &[u8] =
 pub const KEPT: &[u8] = b"Kept: it will be here after power off";
 pub const FORGOT: &[u8] = b"Removed from disk: it will be gone at power off";
 pub const NOTHING: &[u8] = b"Select a file or folder to keep";
-/// A keep the disk had no room for: a copy kept before stands as it was.
+/// A keep the room for kept files had no room for: that room is a fixed part
+/// of the disk however large the disk is (nonos_disk_map container.rs), and
+/// a copy kept before stands as it was.
 pub const KEEP_FULL: &[u8] =
-    b"The disk is full: nothing more was kept, and what was kept before is as it was";
+    b"The room for kept files is full: nothing more was kept, and what was kept before is as it was";
 pub const SOME_NOT_KEPT: &[u8] = b"Some files could not be kept";
 pub const SOME_NOT_REMOVED: &[u8] = b"Some files could not be removed from disk";
 
@@ -59,7 +61,9 @@ pub fn shorter(status: &[u8]) -> &'static [&'static str] {
             "Keeping is shut on this start",
             "Keeping is shut",
         ],
-        s if s == KEEP_FULL => &["The disk is full: nothing more was kept", "The disk is full"],
+        s if s == KEEP_FULL => {
+            &["The room for kept files is full: nothing more was kept", "Kept files are full"]
+        }
         s if s == FORGOT => &["Removed from disk: gone at power off", "Removed from disk"],
         _ => &[],
     }

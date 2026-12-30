@@ -31,7 +31,8 @@ pub const FILES_BUSY: &[u8] = b"saved, not kept: Files is answering another prog
 pub const NO_NAME: &[u8] = b"give the file a name with Save As first, then Save and Keep";
 pub const LONG_PATH: &[u8] =
     b"saved, not kept: Files keeps a path of plain ASCII names, at most 96 characters";
-pub const FULL: &[u8] = b"saved, not kept: the disk is full, and a copy kept before is as it was";
+pub const FULL: &[u8] =
+    b"saved, not kept: the room for kept files is full, and a copy kept before is as it was";
 pub const SHUT: &[u8] =
     b"Keeping is shut: this computer was started so that nothing is kept after power off";
 pub const ALREADY: &[u8] = b"Files is asking the person already: answer there first";

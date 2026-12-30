@@ -112,7 +112,9 @@ pub fn says(status: u8) -> &'static str {
         E_NAME => "not a plain file name",
         E_IO => "Files could not read or write the file",
         E_NOT_YET => "no file is picked yet",
-        E_FULL => "the disk is full: the file was not kept, and a copy kept before is as it was",
+        E_FULL => {
+            "the room for kept files is full: the file was not kept, and a copy kept before is as it was"
+        }
         E_SHUT => "this computer was started so that nothing is kept after power off",
         _ => "refused",
     }

@@ -91,6 +91,9 @@ fn a_full_disk_says_so_and_the_copy_kept_before_stands() {
     d.record_room = 4;
     d.entries.insert(NOTES.into(), Some(vec![7; 64]));
     assert_eq!(keep_on(&mut d, true, &file(NOTES)), KEEP_FULL);
+    // The room for kept files is a fixed part of the disk, so a full one
+    // is said as that and never as a full disk.
+    assert!(KEEP_FULL.starts_with(b"The room for kept files is full"));
     d.power_off_and_start();
     assert_eq!(d.bytes(NOTES), Some(&b"small"[..]), "the old copy, whole");
 }
