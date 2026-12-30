@@ -1,5 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The driver's call window (its xhci/window.rs), kept per test thread so
+//! The driver's call window (its xhci/window.rs), on its own arithmetic
+//! (window_rule.rs), kept per test thread so
 //! tests running side by side do not share one, and the time each call to
 //! the scripted controller spends under it.
 
@@ -13,10 +14,34 @@ use crate::protocol::{E_IO, E_TIMEDOUT};
 const CALL_MS: u64 = 1;
 /// How long driver.xhci0 waits on a transfer the device never completes.
 pub const XHCI_GIVES_UP_MS: u64 = 5_000;
-const NONE: u64 = u64::MAX;
+
+#[path = "../../../capsule_driver_usb_msc/src/xhci/window_rule.rs"]
+pub mod window_rule;
+use window_rule::{room, window_end, NONE};
 
 thread_local! {
     static END_MS: Cell<u64> = const { Cell::new(NONE) };
+    static HARD_MS: Cell<u64> = const { Cell::new(NONE) };
+}
+
+pub struct Bound {
+    outer: u64,
+}
+
+impl Bound {
+    pub fn until(end: u64) -> Self {
+        Self { outer: HARD_MS.with(|h| h.replace(end)) }
+    }
+}
+
+impl Drop for Bound {
+    fn drop(&mut self) {
+        HARD_MS.with(|h| h.set(self.outer));
+    }
+}
+
+pub fn room_ms(cap: u64) -> u64 {
+    now_ms().map_or(0, |now| room(now, HARD_MS.with(Cell::get), cap))
 }
 
 pub struct Window {
@@ -25,7 +50,8 @@ pub struct Window {
 
 impl Window {
     pub fn open(ms: u64) -> Self {
-        let end = now_ms().map_or(0, |t| t.saturating_add(ms).min(NONE - 1));
+        let hard = HARD_MS.with(Cell::get);
+        let end = now_ms().map_or(0, |t| window_end(t, ms, hard));
         Self { outer: END_MS.with(|e| e.replace(end)) }
     }
 }

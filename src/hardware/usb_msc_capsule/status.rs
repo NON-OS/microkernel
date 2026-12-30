@@ -23,6 +23,7 @@ use super::error::DriverUsbMscError as E;
 const E_NXIO: i32 = -6;
 const E_AGAIN: i32 = -11;
 const E_ACCES: i32 = -13;
+const E_BUSY: i32 = -16;
 const E_NODEV: i32 = -19;
 const E_INVAL: i32 = -22;
 const E_MSGSIZE: i32 = -90;
@@ -40,7 +41,7 @@ pub(super) fn lift(status: i32) -> Result<(), E> {
          * failed in a row. Read as a device failure, one timeout while the
          * block layer chose its disk passed a live stick over for the boot.
          */
-        E_AGAIN | E_TIMEDOUT => E::NotReady,
+        E_AGAIN | E_TIMEDOUT | E_BUSY => E::NotReady,
         /* No medium in the reader is no disk there. */
         E_NODEV | E_NOMEDIUM => E::NoDevice,
         E_ACCES => E::AccessDenied,
@@ -51,4 +52,17 @@ pub(super) fn lift(status: i32) -> Result<(), E> {
         /* E_IO, and any status the driver does not document. */
         _ => E::DeviceFailure,
     })
+}
+
+/// A block request is sent again this many times at most while the driver
+/// answers it `E_BUSY`.
+pub(super) const BUSY_TRIES: u32 = 2;
+
+/// Whether a request answered `status`, sent again `tries` times already,
+/// is sent once more. Only `E_BUSY`: the driver answers it to a request
+/// that came too late to be served in time, before it touches the device,
+/// so a write sent again is made once. Every other status, a timeout among
+/// them, may follow a command the device took, and is the answer.
+pub(super) const fn asks_again(status: i32, tries: u32) -> bool {
+    status == E_BUSY && tries < BUSY_TRIES
 }

@@ -10,17 +10,16 @@ use crate::scan::Medium;
 use crate::server::respond::{sent, Reply};
 use crate::server::serve::Server;
 
-/// The longest a step may take: its window, the longer with no device served
-/// (scan/step_window.rs), a reset after a failed command (disk/recover.rs
-/// RECOVERY_MS), and a slot given back (xhci/slot.rs RELEASE_MS).
-pub const STEP_BOUND_MS: u64 = crate::scan::step_window::SEARCH_STEP_MS + 8_000 + 6_000;
+/// The longest a step may take: the hard end its window, a reset after a
+/// failed command and a slot given back all share (server/serve.rs).
+pub const STEP_BOUND_MS: u64 = crate::server::serve::STEP_BOUND_MS;
 
 /// The one reply to a request of `op` with `body` from `sender`, and no step
 /// yet: for a test that changes the device before the step that follows.
 pub fn answer(server: &mut Server, sender: u32, op: u16, body: &[u8]) -> Reply {
     let mut tx = vec![0u8; 64 * 1024];
     let _ = sent();
-    server.serve(sender, &frame(op, 7, body), &mut tx);
+    server.serve(sender, &frame(op, 7, body), &mut tx, at());
     let replies = sent();
     assert_eq!(replies.len(), 1, "one reply a request: {replies:?}");
     replies[0]

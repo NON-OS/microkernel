@@ -1,0 +1,91 @@
+[
+ {
+  "name": "deadline-from-taking",
+  "file": "userland/capsule_driver_usb_msc/src/server/serve.rs",
+  "old": "        let _bound = Bound::until(queued_ms.saturating_add(REQUEST_DEADLINE_MS));",
+  "new": "        let _bound = Bound::until(crate::clock::now_ms().unwrap_or(0).saturating_add(REQUEST_DEADLINE_MS) + queued_ms * 0);",
+  "crate": "userland/usb_msc_proofs",
+  "test": "deadline"
+ },
+ {
+  "name": "late-request-begun",
+  "file": "userland/capsule_driver_usb_msc/src/server/serve.rs",
+  "old": "        if block && room_ms(START_FLOOR_MS) < START_FLOOR_MS {",
+  "new": "        if block && room_ms(START_FLOOR_MS) < 1 {",
+  "crate": "userland/usb_msc_proofs",
+  "test": "deadline"
+ },
+ {
+  "name": "window-outlasts-hard-end",
+  "file": "userland/capsule_driver_usb_msc/src/xhci/window_rule.rs",
+  "old": "    if end < hard {\n        end\n    } else {\n        hard\n    }",
+  "new": "    let _ = hard;\n    end",
+  "crate": "userland/usb_msc_proofs",
+  "test": "deadline"
+ },
+ {
+  "name": "reset-begun-without-room",
+  "file": "userland/capsule_driver_usb_msc/src/disk/recover.rs",
+  "old": "    if room_ms(RECOVERY_MS) < RECOVERY_MS {\n        return Err(E_TIMEDOUT);\n    }\n",
+  "new": "",
+  "crate": "userland/usb_msc_proofs",
+  "test": "deadline"
+ },
+ {
+  "name": "step-unbounded",
+  "file": "userland/capsule_driver_usb_msc/src/server/serve.rs",
+  "old": "        let _bound = Bound::until(now.saturating_add(STEP_BOUND_MS));",
+  "new": "        let _bound = Bound::until(now.saturating_add(STEP_BOUND_MS * 4));",
+  "crate": "userland/usb_msc_proofs",
+  "test": ""
+ },
+ {
+  "name": "kernel-resends-touched",
+  "file": "src/hardware/usb_msc_capsule/status.rs",
+  "old": "    status == E_BUSY && tries < BUSY_TRIES",
+  "new": "    (status == E_BUSY || status == E_TIMEDOUT) && tries < BUSY_TRIES",
+  "crate": "userland/kernel_proofs",
+  "test": "usb_msc",
+  "args": [
+   "--lib"
+  ]
+ },
+ {
+  "name": "kernel-resends-for-ever",
+  "file": "src/hardware/usb_msc_capsule/status.rs",
+  "old": "    status == E_BUSY && tries < BUSY_TRIES",
+  "new": "    status == E_BUSY",
+  "crate": "userland/kernel_proofs",
+  "test": "usb_msc",
+  "args": [
+   "--lib"
+  ]
+ },
+ {
+  "name": "kernel-busy-a-failure",
+  "file": "src/hardware/usb_msc_capsule/status.rs",
+  "old": "        E_AGAIN | E_TIMEDOUT | E_BUSY => E::NotReady,",
+  "new": "        E_AGAIN | E_TIMEDOUT => E::NotReady,",
+  "crate": "userland/kernel_proofs",
+  "test": "usb_msc",
+  "args": [
+   "--lib"
+  ]
+ },
+ {
+  "name": "queued-time-dropped",
+  "file": "userland/capsule_driver_usb_msc/src/server/runner.rs",
+  "old": "&mut sender, Some(&mut queued));",
+  "new": "&mut sender, None);",
+  "crate": "userland/usb_msc_proofs",
+  "test": "deadline"
+ },
+ {
+  "name": "one-request-a-step",
+  "file": "userland/capsule_driver_usb_msc/src/server/runner.rs",
+  "old": "const RUN_MAX: usize = 16;",
+  "new": "const RUN_MAX: usize = 1;",
+  "crate": "userland/usb_msc_proofs",
+  "test": "deadline"
+ }
+]

@@ -59,6 +59,8 @@ mod bot_sweep_tests;
 mod change_tests;
 #[cfg(test)]
 mod csw_shape_tests;
+#[cfg(test)]
+mod deadline_tests;
 #[cfg(any(test, feature = "harness"))]
 pub mod fixture;
 #[cfg(test)]

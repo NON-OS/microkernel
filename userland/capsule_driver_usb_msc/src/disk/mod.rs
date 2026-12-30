@@ -40,6 +40,7 @@ pub use capacity::{capacity, sync_cache};
 pub use inquiry::inquiry;
 pub use lun::max_lun;
 pub use ready::{test_ready, Unit};
+pub use recover::RECOVERY_MS;
 pub use scsi_io::{read, write};
 pub use serial::serial;
 pub use types::Disk;

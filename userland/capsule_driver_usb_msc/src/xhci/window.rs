@@ -20,17 +20,44 @@
 //! calls it makes. A call with nothing left is not sent, and fails
 //! `E_TIMEDOUT`. A window opened inside another replaces it until it
 //! closes: a reset after a command that ran out of time gets time of its
-//! own, so the timeout still ends in a reset.
+//! own, so the timeout still ends in a reset, but never past the hard end
+//! of the request or step it is part of (`Bound`): a reset with no room
+//! left is not begun (window_rule.rs).
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
+use super::window_rule::{room, window_end, NONE};
 use crate::clock::now_ms;
-
-/// No window open: each call waits its own whole timeout.
-const NONE: u64 = u64::MAX;
 
 /// The uptime the open window closes at. One thread runs this driver.
 static END_MS: AtomicU64 = AtomicU64::new(NONE);
+
+/// The hard end of the request or step being served, NONE between them.
+static HARD_MS: AtomicU64 = AtomicU64::new(NONE);
+
+/// The hard end of one request or step: no window inside it outlasts it.
+pub struct Bound {
+    outer: u64,
+}
+
+impl Bound {
+    /// Everything done until this drops ends by uptime `end`.
+    pub fn until(end: u64) -> Self {
+        Self { outer: HARD_MS.swap(end, Ordering::Relaxed) }
+    }
+}
+
+impl Drop for Bound {
+    fn drop(&mut self) {
+        HARD_MS.store(self.outer, Ordering::Relaxed);
+    }
+}
+
+/// What is left of the hard end, at most `cap`; nothing once the clock
+/// cannot be read.
+pub fn room_ms(cap: u64) -> u64 {
+    now_ms().map_or(0, |now| room(now, HARD_MS.load(Ordering::Relaxed), cap))
+}
 
 /// An open window; the one it was opened in is back when it drops.
 pub struct Window {
@@ -39,7 +66,8 @@ pub struct Window {
 
 impl Window {
     pub fn open(ms: u64) -> Self {
-        let end = now_ms().map_or(0, |t| t.saturating_add(ms).min(NONE - 1));
+        let hard = HARD_MS.load(Ordering::Relaxed);
+        let end = now_ms().map_or(0, |t| window_end(t, ms, hard));
         Self { outer: END_MS.swap(end, Ordering::Relaxed) }
     }
 }
