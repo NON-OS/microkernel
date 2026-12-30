@@ -27,7 +27,7 @@ from pathlib import Path
 
 from nonos_market_catalogue.sources import RELEASE
 
-from . import image_box, image_build, image_entry, image_vendor
+from . import image_box, image_build, image_entry, image_pinned, image_vendor
 
 MIRROR = "https://dl-cdn.alpinelinux.org/alpine"
 # 4 MiB: on the mixnet each chunk is one round trip on the kept stream, and a
@@ -53,6 +53,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--vendor", metavar="NAME@VERSION=LOCK",
                    help="a Rust program's source and every crate LOCK names, shipped at /usr/src "
                         "(image_vendor.py), beside any --files")
+    p.add_argument("--pinned", type=Path, metavar="ENTRY",
+                   help="hold the build to this committed entry: only the name-versions it pins go in")
+    p.add_argument("--kept", metavar="URL",
+                   help="with --pinned, a kept Alpine tree a pinned version is taken from when Alpine "
+                        "no longer lists it, its own signed index verified under the same keys")
     p.add_argument("--no-gtk-caches", action="store_true",
                    help="leave GTK's caches out; the device then builds them at every launch")
     return p
@@ -73,15 +78,34 @@ def shipped_files(a, into: Path, cache: Path):
     return into
 
 
+def held_index(a, cache: Path) -> tuple:
+    """(index, where each package is fetched from, pins): today's whole
+    index, or with --pinned only what the committed entry pins, a version
+    Alpine no longer lists from the --kept tree, said in one line."""
+    if not a.pinned:
+        return image_build.index(a.mirror, cache, a.release), None, None
+    e = image_pinned.committed(a.pinned, a.package)
+    kept = (lambda: image_pinned.texts(a.kept, cache / "kept", a.release)) if a.kept else None
+    ix, source, back = image_pinned.pinned(e["packages"], lambda: image_pinned.texts(a.mirror, cache, a.release),
+                                           kept)
+    if back:
+        print(f"nonos-linux-pack image: {a.package}: from the kept Alpine tree {a.kept}: {', '.join(back)}")
+    return ix, {n: a.kept if s == "kept" else a.mirror for n, s in source.items()}, e["packages"]
+
+
 def main(argv) -> int:
     a = parser().parse_args(argv)
+    if a.kept and not a.pinned:
+        print(f"nonos-linux-pack image: {a.package}: --kept is for a build held to a committed pin (--pinned)")
+        return 1
     cache = a.cache or a.out / "cache"
     with tempfile.TemporaryDirectory() as shipped:
         try:
             files = shipped_files(a, Path(shipped), cache)
-            ix = image_build.index(a.mirror, cache, a.release)
+            ix, where, pins = held_index(a, cache)
             built = image_build.build(ix, a.mirror, cache, a.package, tuple(a.extras), a.chunk,
-                                      not a.no_gtk_caches, files, a.program, a.release)
+                                      not a.no_gtk_caches, files, a.program, a.release,
+                                      **({"where": where, "pins": pins} if pins else {}))
         except (ValueError, OSError) as why:
             print(f"nonos-linux-pack image: {a.package}: {why}")
             return 1

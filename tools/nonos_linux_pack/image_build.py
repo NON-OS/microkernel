@@ -30,7 +30,7 @@ from nonos_market_catalogue.apkindex import text
 from nonos_market_catalogue.fetch import fetch
 from nonos_market_catalogue.sources import ARCH, BRANCHES, INDEX_CAP, RELEASE
 
-from . import image_carried, image_closure, image_files, image_format, image_gtk, image_members
+from . import image_carried, image_closure, image_files, image_format, image_gtk, image_members, image_pinned
 from .image_index import Index
 
 # A package may inflate past what the device inflates in one piece
@@ -73,16 +73,23 @@ def carried_out(name: str, tar: bytes, image: list) -> bytes:
 
 
 def build(ix: Index, mirror: str, cache: Path, name: str, extras: tuple, chunk: int, gtk: bool = True,
-          shipped: Path = None, program: str = None, release: str = RELEASE) -> dict:
+          shipped: Path = None, program: str = None, release: str = RELEASE, where: dict = None,
+          pins: list = None) -> dict:
     """The image, its chunk list, the measurement and what went in: the
     the members of the closure, each without the files the NONOS image carries
     (image_carried.py), then the files `shipped` holds (image_files.py), then
     The caches of GTK when the closure carries GTK
     tools and `gtk` asks for them (image_gtk.py). `program` is the listed
-    the program of the package, whose member goes first when that package is cut."""
+    the program of the package, whose member goes first when that package is cut.
+    `where` names the tree a package is fetched from when not `mirror`, and
+    with `pins` the closure must be exactly those name-versions
+    (image_pinned.py)."""
     pkgs = image_closure.closure(ix, name, extras)
+    if pins is not None:
+        image_pinned.held(pkgs, pins)
     image = image_carried.carried()
-    packages = [(p.name, carried_out(p.name, files(mirror, cache, p, release), image)) for p in pkgs]
+    packages = [(p.name, carried_out(p.name, files((where or {}).get(p.name, mirror), cache, p, release), image))
+                for p in pkgs]
     parts = image_members.members(packages, program)
     if shipped is not None:
         parts = parts + [image_files.member(shipped)]

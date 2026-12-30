@@ -60,7 +60,7 @@ nonos_market_catalogue.test_image_listing` in `tools`.
 ## The size
 
 The device takes an image up to 1 GiB ([nonos_app_image](../../userland/nonos_app_image/src/format.rs#L38 "MAX_IMAGE")) and
-fetches it in 4 MiB chunks ([image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L33 "CHUNK")). A re-pin within one Alpine release keeps
+fetches it in 4 MiB chunks ([image_cli.py](../../tools/nonos_linux_pack/image_cli.py#L35 "CHUNK")). A re-pin within one Alpine release keeps
 an image the size it was; a move to a newer release changes the size, and
 the page of the image says by how much.
 
@@ -134,6 +134,14 @@ package is held to the size and checksum the kept signed index gives it
 ([alpine.py](../../tools/nonos_mirror_folder/alpine.py#L82 "problems")). Alpine drops a version from its CDN once a
 newer one replaces it; `--alpine-mirror file://DIR/alpine` then builds the
 same images from the kept tree alone.
+
+`--kept-alpine URL` mixes the two for an image held to its committed
+entry: each version the entry pins comes from Alpine's signed index of
+today, and one Alpine no longer lists from the kept tree at `URL`, whose
+own signed index is verified under the same pinned keys. No version the
+entry does not pin enters the build, one that neither index lists is
+named and stops it, and the run says in one line which packages came
+from the kept tree ([image_pinned.py](../../tools/nonos_linux_pack/image_pinned.py#L62 "pinned")).
 
 `--source-cache target/src-cache` also places each pinned source file the
 capsule builds fetched under `DIR/sources/`, named by its sha256, which

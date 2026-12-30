@@ -88,6 +88,19 @@ class Alpine(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--mirror") + 1], "file:///kept/alpine")
         self.assertNotIn("--mirror", make.image_command("nodejs", Path("o"), Path("c")))
 
+    def test_a_kept_tree_holds_the_build_to_its_committed_entry(self):
+        cmd = make.image_command("nodejs", Path("o"), Path("c"), kept="file:///kept/alpine")
+        self.assertEqual(cmd[cmd.index("--kept") + 1], "file:///kept/alpine")
+        self.assertTrue(cmd[cmd.index("--pinned") + 1].endswith("images/linux.nonos-image-nodejs.json"))
+        plain = make.image_command("nodejs", Path("o"), Path("c"), "file:///kept/alpine")
+        self.assertNotIn("--pinned", plain)
+        self.assertNotIn("--kept", plain)
+        ran = []
+        with mock.patch.object(make, "image", lambda *a, **k: ran.append(k)):
+            f = pins.File("x.image", 1, "00", "image", "nodejs", "e.json")
+            main.made(Path("L"), [f], [], Path("C"), kept="file:///kept/alpine")
+        self.assertEqual(ran[0]["kept"], "file:///kept/alpine")
+
     def test_each_image_names_the_release_it_is_built_from(self):
         self.assertEqual(make.release_of("gcc"), "v3.25")
         self.assertEqual(make.release_of("clang23"), "v3.25")

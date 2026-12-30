@@ -62,15 +62,18 @@ def release_of(package: str) -> str:
 DARKFI = "tools/nonos-darkfi-contents (docs/using/darkfi.md), which keeps it in the source cache"
 
 
-def image_command(package: str, out: Path, cache: Path, mirror: str = None) -> list:
+def image_command(package: str, out: Path, cache: Path, mirror: str = None, kept: str = None) -> list:
+    """The build of `package`'s image; with `kept`, held to its committed
+    entry, a pinned version Alpine no longer lists taken from that tree."""
+    held = ["--pinned", str(ROOT / pins.IMAGES / f"linux.nonos-image-{package}.json"), "--kept", kept] if kept else []
     return [sys.executable, "-m", "nonos_linux_pack", "image", "--package", package, *IMAGES[package],
-            "--out", str(out), "--cache", str(cache), *(["--mirror", mirror] if mirror else [])]
+            "--out", str(out), "--cache", str(cache), *(["--mirror", mirror] if mirror else []), *held]
 
 
-def image(package: str, linux: Path, cache: Path, run=subprocess.run, mirror: str = None) -> None:
+def image(package: str, linux: Path, cache: Path, run=subprocess.run, mirror: str = None, kept: str = None) -> None:
     """Build `package`'s image and put its .image and .chunks in `linux`."""
     with tempfile.TemporaryDirectory() as d:
-        if run(image_command(package, Path(d), cache, mirror), cwd=ROOT / "tools").returncode != 0:
+        if run(image_command(package, Path(d), cache, mirror, kept), cwd=ROOT / "tools").returncode != 0:
             return
         for made in Path(d).iterdir():
             if made.suffix in (".image", ".chunks"):

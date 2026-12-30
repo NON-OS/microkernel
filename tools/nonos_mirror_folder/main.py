@@ -51,7 +51,7 @@ def recipes() -> dict:
     return {a["package"]: a for a in apps if isinstance(a, dict) and a.get("kind") == "source"}
 
 
-def made(linux: Path, files: list, places: list, cache: Path, mirror: str = None) -> None:
+def made(linux: Path, files: list, places: list, cache: Path, mirror: str = None, kept: str = None) -> None:
     """Make each file of `files` that does not hold its pin yet."""
     lacking = checked(linux, files)
     by_recipe = recipes()
@@ -60,7 +60,8 @@ def made(linux: Path, files: list, places: list, cache: Path, mirror: str = None
     for package in sorted({f.package for f, _ in lacking if f.kind != "content" and f.where != pins.INDEX}):
         if package in make.IMAGES:
             print(f"mirror-folder: building the image of {package}")
-            make.image(package, linux, cache / "alpine" / make.release_of(package), mirror=mirror)
+            make.image(package, linux, cache / "alpine" / make.release_of(package), mirror=mirror,
+                       **({"kept": kept} if kept else {}))
     for f, _ in lacking:
         if f.kind == "content" and f.where != pins.INDEX:
             make.content(f, linux, places, by_recipe.get(f.package))
@@ -77,6 +78,9 @@ def main(argv=None) -> int:
     ap.add_argument("--keep-alpine", action="store_true",
                     help="also keep every Alpine package the images are built from, under OUT/alpine")
     ap.add_argument("--alpine-mirror", help="Alpine's tree to build the images from, such as file://OUT/alpine")
+    ap.add_argument("--kept-alpine", metavar="URL",
+                    help="a kept Alpine tree (such as one --keep-alpine laid) an image held to its committed "
+                         "pin takes a version from when Alpine no longer lists it")
     ap.add_argument("--source-cache", type=Path,
                     help="a source cache builds filled (NONOS_SRC_CACHE): its files go to OUT/sources")
     a = ap.parse_args(argv)
@@ -93,7 +97,7 @@ def main(argv=None) -> int:
         sys.path.insert(0, str(pins.ROOT / "tools"))
         from nonos_linux_sources import cache
         source_cache = os.environ.get("NONOS_LINUX_SOURCES_CACHE") or str(cache.where())
-        made(linux, files, [a.sources, source_cache], a.cache or a.out / ".cache", a.alpine_mirror)
+        made(linux, files, [a.sources, source_cache], a.cache or a.out / ".cache", a.alpine_mirror, a.kept_alpine)
     bad = checked(linux, files)
     gone = kept_alpine(a, [f.package for f in files if f.kind != "content"]) if a.keep_alpine else []
     for f, why in bad:
