@@ -67,16 +67,18 @@ fn free_past_the_budget_never_reads_as_more_than_empty() {
 }
 
 #[test]
-fn a_write_refused_for_room_says_the_disk_is_full() {
+fn a_write_refused_for_room_says_there_is_no_room_where_it_goes() {
     assert_eq!(errmsg(-28), NO_SPACE);
     assert!(no_space(errmsg(-28)));
     assert_eq!(said(errmsg(-28)), FULL);
     assert_eq!(said(errmsg(-2)), b"not found", "any other refusal is said as it was");
     assert!(!no_space(errmsg(-19)));
-    assert!(FULL.starts_with(b"The disk is full"));
+    assert!(FULL.starts_with(b"No room left where it goes"));
     for words in [FULL, SOME_FULL] {
         let text = core::str::from_utf8(words).unwrap();
-        assert!(text.to_lowercase().contains("the disk is full"), "{text}");
+        // The store answers full in memory too, where no disk is written.
+        assert!(!text.to_lowercase().contains("disk"), "{text}");
+        assert!(text.contains("no room left") || text.contains("No room left"), "{text}");
         assert!(text.ends_with("delete files to make room"), "{text}");
     }
 }

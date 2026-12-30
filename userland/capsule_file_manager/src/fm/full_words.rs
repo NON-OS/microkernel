@@ -32,13 +32,14 @@ pub const DRIVE_REMOVED: &str = "drive removed";
 pub const GONE: &[u8] = b"The drive was removed: nothing on it can be used until it is back";
 /// Some of several asked of a drive that was pulled out.
 pub const SOME_GONE: &[u8] = b"Some items could not be done: their drive was removed";
-/// A write that did not fit.
-pub const FULL: &[u8] = b"The disk is full: delete files to make room";
+/// A write that did not fit: on the disk, or in memory on a start that keeps
+/// nothing, where the store answers full the same way (capsule_vfs budget).
+pub const FULL: &[u8] = b"No room left where it goes: delete files to make room";
 /// A write to a disk served read only.
 pub const CAN_ONLY_READ: &[u8] = b"This disk can only be read";
 /// Some of several writes did not fit.
 pub const SOME_FULL: &[u8] =
-    b"Some items could not be done: the disk is full; delete files to make room";
+    b"Some items could not be done: no room left where they go; delete files to make room";
 /// A copy whose source stopped answering, as a file on a drive pulled out
 /// does: the part made is gone.
 pub const LOST: &[u8] = b"The copy stopped: the file could no longer be read, so nothing was kept";
