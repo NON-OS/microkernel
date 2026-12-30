@@ -21,6 +21,8 @@
 pub const NO_SPACE: &str = "no space left";
 /// What `errmsg` says for EROFS: the disk, or the tree, is served read only.
 pub const READ_ONLY: &str = "read-only";
+/// What `errmsg` says for EBUSY: another program holds the file open.
+pub const BUSY: &str = "busy";
 
 #[must_use]
 pub fn errmsg(status: i32) -> &'static str {
@@ -30,7 +32,7 @@ pub fn errmsg(status: i32) -> &'static str {
         -9 => "bad handle",
         -11 => "try again",
         -13 => "access denied",
-        -16 => "busy",
+        -16 => BUSY,
         -17 => "already exists",
         // vfs answers ENODEV for a keep no disk took: the drive holding the
         // store was pulled out, or no drive holds it.

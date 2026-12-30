@@ -55,7 +55,7 @@ pub use chmod::chmod;
 pub use copy::copy;
 pub use deadline::{set_deadline_ms, TIMEOUT};
 pub use dirstat::dirstat;
-pub use errmsg::{errmsg, read_refused, NO_SPACE, READ_ONLY};
+pub use errmsg::{errmsg, read_refused, BUSY, NO_SPACE, READ_ONLY};
 pub use journal_list::journal_list;
 pub use journal_touch::journal_touch;
 pub use kept_body::{kept_body, KeptAs};
