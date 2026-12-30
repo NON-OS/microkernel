@@ -29,11 +29,22 @@ use crate::procstat::{Snapshot, STATE_ZOMBIE};
 /// kernel tells only a parent how its child ended.
 pub const EXIT_UNKNOWN: i32 = -1;
 
+/// How far the share of busy ticks moves, in permille, before a new load is
+/// worth a record: less does not change what the city draws.
+pub const LOAD_STEP: u16 = 25;
+/// From this share on every change is a record, so the city crosses into a
+/// brownout at the look that crossed it.
+pub const LOAD_HIGH: u16 = 900;
+/// How far resident memory moves, in KiB, before a new load is worth one.
+pub const MEM_STEP_KB: u64 = 1024;
+
 #[derive(Default)]
 pub struct Watcher {
     /// The pids last seen alive, with the ticks of that look.
     alive: BTreeMap<u32, ()>,
     ticks: Option<(u64, u64)>,
+    /// The load last written: a look whose load is no different is not one.
+    written: Option<ComputeLoad>,
 }
 
 impl Watcher {
@@ -72,12 +83,25 @@ impl Watcher {
             log.append(t_ms, &Event::CapsuleExit(CapsuleExit { pid: *pid, code: EXIT_UNKNOWN }))?;
             written += 1;
         }
-        if let Some(load) = self.load(snap) {
+        if let Some(load) = self.load(snap).filter(|l| self.worth(l)) {
             log.append(t_ms, &Event::ComputeLoad(load))?;
+            self.written = Some(load);
             written += 1;
         }
         self.alive = now;
         Ok(written)
+    }
+
+    /// Whether `load` differs from the one last written by what the city
+    /// can show: the share by LOAD_STEP, or at all from LOAD_HIGH; the count
+    /// of processes; resident memory by MEM_STEP_KB.
+    fn worth(&self, load: &ComputeLoad) -> bool {
+        let Some(was) = self.written else { return true };
+        let busy = load.busy_permille.abs_diff(was.busy_permille);
+        busy >= LOAD_STEP
+            || (busy > 0 && load.busy_permille.max(was.busy_permille) >= LOAD_HIGH)
+            || load.processes != was.processes
+            || load.mem_kb.abs_diff(was.mem_kb) >= MEM_STEP_KB
     }
 
     /// The share of ticks spent running since the last look, and what is

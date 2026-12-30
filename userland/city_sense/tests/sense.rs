@@ -137,3 +137,37 @@ fn a_line_for_the_city_that_does_not_read_is_counted_and_named() {
     let odd = s.look(&mut w, 3, &[1, 2, 3], &[], None).unwrap();
     assert_eq!(odd.why, Some("a process table this reader does not know"));
 }
+
+/// The busy shares of the loads `w` holds, in order.
+fn loads(w: &LogWriter) -> Vec<u16> {
+    LogReader::new(w.bytes())
+        .unwrap()
+        .filter_map(|r| match r.unwrap().event().unwrap() {
+            Event::ComputeLoad(l) => Some(l.busy_permille),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_load_is_written_when_the_city_can_show_it_changed() {
+    let (mut w, mut s) = (log(), Sense::new());
+    let one = [(7, 1, "shell", 0)];
+    // Each look a thousand ticks on, busy for `share` permille of both CPUs.
+    let (mut total, mut busy) = (1000, 0);
+    let mut look = |s: &mut Sense, w: &mut LogWriter, t: u64, share: u64| {
+        total += 1000;
+        busy += 2 * share;
+        s.look(w, t, &table(total, busy, &one), &[], None).unwrap();
+    };
+    look(&mut s, &mut w, 0, 0);
+    for (t, share) in
+        [120, 130, 110, 140, 160, 150, 890, 905, 910, 940, 951, 951].iter().enumerate()
+    {
+        look(&mut s, &mut w, t as u64 + 1, *share);
+    }
+    // 130, 110 and 140 sit within a step of 120; 160 is past it, 150 is not;
+    // from 900 every change is kept, so 951 is written once and the brownout
+    // is crossed at the look that crossed it.
+    assert_eq!(loads(&w), [120, 160, 890, 905, 910, 940, 951]);
+}
