@@ -39,11 +39,23 @@ class GpuLanes(unittest.TestCase):
         with self.assertRaises(lanes.LaneError):
             lanes.plan(["gpu=bga", "vmware-svga"], "/d")
 
+    def test_every_display_lane_turns_off_the_vga_q35_adds(self):
+        """q35 adds a standard VGA, the Bochs card driver.bga takes, unless
+        -vga none is given or a VGA-class device is named; ramfb and
+        bochs-display are not, so a gop-only machine had a card to drive."""
+        for lane in (None, "gpu=gop-only", "bochs-display", "gpu=bga", "vmware-svga", "gpu=none"):
+            swaps = lanes.plan([lane], "/d").swaps if lane else None
+            args = machine.devices("nat", "/s", None, swaps)
+            self.assertEqual(args[:2], ["-vga", "none"], lane)
+        gop = machine.devices("nat", "/s", None, lanes.plan(["gpu=gop-only"], "/d").swaps)
+        shown = [a for n, a in enumerate(gop) if n and gop[n - 1] == "-device"]
+        self.assertEqual([a for a in shown if a in ("VGA", "ramfb") or "vga" in a], ["ramfb"])
+
     def test_the_no_display_lane_has_no_display_device(self):
         plain = machine.devices("nat", "/s", None)
         none = machine.devices("nat", "/s", None, lanes.plan(["gpu=none"], "/d").swaps)
-        self.assertEqual([a for a in plain if a not in none], [plain[1]])
-        self.assertTrue(plain[1].startswith("virtio-vga"))
+        self.assertEqual([a for a in plain if a not in none], [plain[3]])
+        self.assertTrue(plain[3].startswith("virtio-vga"))
         # Without -vga none, q35 adds a standard VGA of its own when no display
         # device is named, and the firmware hands its framebuffer over.
         self.assertEqual(none[:2], ["-vga", "none"])

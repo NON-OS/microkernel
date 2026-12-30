@@ -62,7 +62,7 @@ class LaneHosts(unittest.TestCase):
         self.assertIn("-device usb-ccid,bus=xhci.0", " ".join(p.args))
         args = machine.devices("nat", None, None, p.swaps)
         self.assertIn("usb-net,bus=xhci.0,netdev=net0", args)
-        self.assertEqual(args[1], "bochs-display")
+        self.assertEqual(args[2:4], ["-device", "bochs-display"])
         self.assertEqual(lanes.plan(["gpu=bga"], "/d").swaps, {"gpu": "VGA"})
 
 if __name__ == "__main__":
