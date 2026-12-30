@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_app_skeleton::input::text::{text_char, typed_char};
 use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind};
 
 use crate::wallet::state::State;
@@ -32,6 +33,11 @@ pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
                 if let Some(out) = crate::wallet::screen::pay::key::paste(state) {
                     return out;
                 }
+            }
+            /* A chord with Ctrl, Alt or Meta is a command, never text: no
+             * field takes a bare v from a paste it cannot do. */
+            if text_char(event.code).is_some() && typed_char(&event).is_none() {
+                return EventOutcome::Idle;
             }
             super::on_key::on_key(state, event.code)
         }

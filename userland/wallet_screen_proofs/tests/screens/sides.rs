@@ -186,6 +186,7 @@ fn rules() {
     crate::backup_states::check_again();
     crate::restore_states::restore_flow();
     crate::restore_states::restore_rules();
+    crate::input::a_letter_with_ctrl_or_alt_held_types_nothing_into_the_words();
     crate::scroll_rules::scroll_all();
     crate::pins::pins_all();
 }
