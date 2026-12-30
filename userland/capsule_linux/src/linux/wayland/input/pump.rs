@@ -84,11 +84,15 @@ pub fn pump(guest: &mut Guest) {
         let n = next(&mut rx, &mut sender);
         match took(n, DELIVERY_LEN_V1) {
             Took::Done => break,
-            // Not input: the desktop shell focus-self (control.rs), else
-            // the keyboard notice of the window manager, if it is one.
+            // Not input: the shell's save now while nothing is served
+            // (save_taken.rs), the desktop shell focus-self (control.rs),
+            // else the keyboard notice of the window manager, if it is one.
             Took::Skip => {
                 flush(guest, &mut held);
                 let frame = &rx[..n as usize];
+                if crate::linux::net::serve_one::answer_save(frame, sender) {
+                    continue;
+                }
                 if !super::control::took(guest, frame, sender) {
                     super::focus::notice(guest, frame, sender);
                 }

@@ -1,0 +1,17 @@
+[
+ {
+  "name": "input-pump-drops-save-now",
+  "file": "userland/capsule_linux/src/linux/wayland/input/pump.rs",
+  "old": "                if crate::linux::net::serve_one::answer_save(frame, sender) {\n                    continue;\n                }\n",
+  "new": "",
+  "crate": "userland/capsule_wayland_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--test",
+   "save_now_unserved"
+  ]
+ }
+]
