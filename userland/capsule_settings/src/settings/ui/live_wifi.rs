@@ -95,7 +95,7 @@ pub const NOT_JOINED: &str = "Not joined";
 
 /// The row's value when the password was not the network's, and what is
 /// said under it.
-pub const WRONG_PASSWORD: &str = "Wrong password";
+pub const WRONG_PASSWORD: &str = "Wrong passphrase";
 pub const WRONG_PASSWORD_NOTE: &str = "Check it, then C on the network tries again";
 
 /// The row's value when the network was not heard when joined, and what is

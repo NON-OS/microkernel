@@ -29,7 +29,7 @@ A Wi-Fi join ends with one of these lines:
 | `The handshake did not finish; check the passphrase` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L29 "handshake")) | a wrong passphrase ends here; type it again |
 | `A passphrase is 8 to 63 characters, or 64 hex digits` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L32 "passphrase")) | the passphrase has the wrong length |
 | `Open, TKIP and Enterprise networks are refused` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L31 "Enterprise")) | NONOS cannot join this network |
-| `WPA3: the access point did not accept the password` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L33 "WPA3")) | type the password again |
+| `WPA3: the access point did not accept the passphrase` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L33 "WPA3")) | type the passphrase again |
 | `This driver cannot join networks yet` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L39 "CANNOT_JOIN")) | the iwlwifi driver cannot join on this card |
 | `The driver did not answer` ([join_text.rs](../../userland/nonos_wifi_client/src/driver/join_text.rs#L40 "NO_REPLY")) | the driver stopped answering; collect the log |
 

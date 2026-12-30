@@ -22,7 +22,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
  - WPA2-Personal (CCMP): joins with AKM 2; a wrong passphrase reads "The handshake did
  not finish; check the passphrase".
  - WPA3-Personal, hash-to-element only (SAE PWE 1): joins with AKM 8; a wrong password
- reads "WPA3: the access point did not accept the password".
+ reads "WPA3: the access point did not accept the passphrase".
  - WPA3-Personal, hunting-and-pecking (PWE 0): joins with AKM 8.
  - WPA3 transition mode: joins with AKM 8 (SAE preferred) and the network is saved as
  WPA3; if the AP later drops SAE the join is refused with "Saved as WPA3, but the

@@ -59,7 +59,7 @@ are, so its hash differs from the runner record.
 
 ## Limits
 
-- The Wi-Fi pane note reads `Joins WPA2 and WPA3 networks with a password.
+- The Wi-Fi pane note reads `Joins WPA2 and WPA3 networks with a passphrase.
   Open networks are refused.`
   ([`userland/capsule_settings/src/settings/schema/blocks/wifi.rs:30`](../../../userland/capsule_settings/src/settings/schema/blocks/wifi.rs#L30 "note")),
   as the drivers run it: they join SAE
