@@ -90,6 +90,20 @@ tools/nonos-media/media capture \
   --qemu-arg=-device --qemu-arg=virtio-blk-pci,drive=lane-pkg-models,serial=NONOS-MODELS
 ```
 
+The rough cut of the showcase is filmed from that same image, with the same
+drive and memory (`scenes/showcase-cut.steps`); `films/showcase-cut-1080.toml`
+cuts each wait the scene marks WAIT and leaves setup out:
+
+```sh
+tools/nonos-media/media capture \
+  --image target/dev/tree/target/release/standard-dev/nonos.img --scene showcase-cut \
+  --raster 1080p60 --out tools/nonos-media/takes/showcase-cut-1080p60 \
+  --qemu-arg=-m --qemu-arg=4096 \
+  --qemu-arg=-drive \
+  --qemu-arg=file=target/dev/tree/target/dev/models-test.img,format=raw,if=none,id=lane-pkg-models,readonly=on \
+  --qemu-arg=-device --qemu-arg=virtio-blk-pci,drive=lane-pkg-models,serial=NONOS-MODELS
+```
+
 The other scenes need more than the city image booted live: `privacy-airgap`
 and `install-disk` start in the boot menu, `first-run` on an image that runs
 setup, `nox-install` and `transfer` on the local dev chain, `python-pip` and
