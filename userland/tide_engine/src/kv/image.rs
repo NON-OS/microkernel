@@ -36,10 +36,13 @@ fn word(b: &[u8], at: usize) -> u64 {
 }
 
 impl KvCache {
-    /// The positions of the cache as bytes.
-    pub fn image(&self) -> Vec<u8> {
+    /// The positions of the cache as bytes; None when the heap has no room
+    /// for them, asked before a byte is written, so a session the heap
+    /// cannot put to sleep stays as it was.
+    pub fn image(&self) -> Option<Vec<u8>> {
         let own = self.len() - self.base_len;
-        let mut out = Vec::with_capacity(HEADER + self.bytes());
+        let mut out = Vec::new();
+        out.try_reserve_exact(HEADER + self.bytes() + 32).ok()?;
         out.extend_from_slice(&MAGIC.to_le_bytes());
         out.extend_from_slice(&(self.format.bits as u32).to_le_bytes());
         let f = self.format;
@@ -51,7 +54,7 @@ impl KvCache {
         }
         let digest = sha256(&out);
         out.extend_from_slice(&digest);
-        out
+        Some(out)
     }
 
     /// The cache an image holds, on `base` when it was made on a prefix of
