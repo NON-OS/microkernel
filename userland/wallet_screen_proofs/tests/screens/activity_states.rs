@@ -324,3 +324,27 @@ impl Words for [(String, String); 2] {
 pub fn a_send() -> Sent {
     sent(1, 5, Act::Pay, ODD, Fate::Waiting)
 }
+
+#[test]
+fn the_last_payment_screen_is_titled_by_what_became_of_it() {
+    use wallet_screen_proofs::wallet::screen::pay::done_said::title;
+    let mut s = empty();
+    assert_eq!(title(&s), "Not sent", "the network did not take it");
+    s.broadcast.ready = true;
+    assert_eq!(title(&s), "Sent", "taken, nothing heard yet");
+    for (fate, said) in [
+        (Fate::Waiting, "Sent"),
+        (Fate::Confirmed { ok: true }, "Sent"),
+        (Fate::InBlock { block: 9, ok: false }, "Reverted"),
+        (Fate::Confirmed { ok: false }, "Reverted"),
+        (Fate::NotSent, "Not sent"),
+        (Fate::Replaced, "Not paid"),
+        (Fate::Dropped, "Not paid"),
+    ] {
+        let one = sent(3, 60, Act::Pay, (0, 1), fate);
+        s.broadcast.hash = one.hash;
+        s.broadcast.sent.list.clear();
+        s.broadcast.sent.list.push(one);
+        assert_eq!(title(&s), said, "{fate:?}");
+    }
+}
