@@ -21,7 +21,7 @@ use uefi::prelude::*;
 
 use super::held::held_to;
 use crate::boot::util::fatal_reset;
-use crate::display::boot::ledger::{live, ROLLBACK};
+use crate::display::boot::ledger::{live, version_seen, ROLLBACK};
 use crate::display::text::Text;
 use crate::display::{log_warn, show_error_screen};
 use crate::handoff::types::HeldTo;
@@ -93,9 +93,7 @@ fn stopped(st: &mut SystemTable<Boot>, why: &NoFloor) -> ! {
 /* The index of the image against `floor`, refused below it when the profile
  * signs. A floor the disk alone holds is no check passed. */
 fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, floor: u64, index: u64, disk: bool) {
-    let seen = Text::new().dec(index).push(if index < floor { b" < " } else { b" \xB3 " });
-    let seen = seen.dec(floor).push(if disk { b", disk only" } else { b"" });
-    live::note(ROLLBACK, seen);
+    live::note(ROLLBACK, version_seen(index, floor, disk));
     if index < floor && mode.requires_signature() {
         log_error("rollback", "rollback index below the floor");
         let msg = format!("Rollback: floor {} above image index {}", floor, index);

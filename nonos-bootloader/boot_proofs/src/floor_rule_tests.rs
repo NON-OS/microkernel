@@ -72,7 +72,9 @@ fn a_floor_the_disk_alone_holds_is_no_check_passed() {
     let source = include_str!("../../src/boot/crypto/rollback/floor.rs");
     let held = source.split("fn held(").nth(1).unwrap();
     let unchecked = "if index < floor || disk {\n        crate::display::StageStatus::Unchecked";
-    assert!(held.contains(unchecked) && held.contains("disk only"));
+    let said = include_str!("../../src/display/boot/ledger/said.rs");
+    assert!(held.contains(unchecked) && held.contains("version_seen(index, floor, disk)"));
+    assert!(said.contains("if disk { b\", disk only\""));
     // The serial console prints the value as the line settles.
     let off = source.split("Floor::Unprotected =>").nth(1).unwrap();
     assert!(off.find("live::note(") < off.find("live::event("));

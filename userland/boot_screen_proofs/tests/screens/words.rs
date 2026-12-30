@@ -21,6 +21,8 @@
 
 use std::path::Path;
 
+use boot_screen_proofs::display::boot::ledger::version_seen;
+use boot_screen_proofs::display::tui::screen::load::named;
 use boot_screen_proofs::display::version::version_label;
 
 const SRC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../nonos-bootloader/src");
@@ -91,4 +93,24 @@ fn the_screens_name_the_release_in_version() {
     let label = version_label();
     let shown: String = label.as_bytes().iter().map(|&b| b as char).collect();
     assert_eq!(shown, want);
+}
+
+/// The ledger names each check the loader runs in words on the screen, its
+/// serial name kept for the lines, and says the version against its floor
+/// in words, every number it found still there.
+#[test]
+fn the_ledger_rows_read_in_words() {
+    let rows: [(&[u8], &[u8]); 5] = [
+        (b"MEASURE", b"Kernel hash"),
+        (b"SIGNATURE", b"Signed with"),
+        (b"ROLLBACK", b"Version"),
+        (b"PROOF", b"Build proof"),
+        (b"IMAGE", b"Kernel size"),
+    ];
+    for (serial, words) in rows {
+        assert_eq!(named(serial), words, "{}", String::from_utf8_lossy(serial));
+    }
+    assert_eq!(version_seen(14, 14, false).as_bytes(), b"14, floor 14");
+    assert_eq!(version_seen(13, 14, false).as_bytes(), b"13, under floor 14");
+    assert_eq!(version_seen(15, 14, true).as_bytes(), b"15, floor 14, disk only");
 }

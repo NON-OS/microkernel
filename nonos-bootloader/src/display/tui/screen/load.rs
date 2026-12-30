@@ -178,8 +178,27 @@ fn ledger(c: &mut Canvas<'_>, s: &Sheet, v: &Verify<'_>, x: i32) {
         let from = x + s.px(VALUE);
         let room = end - s.px(12) - from;
         value.draw(c, from, mono, &short(k.value, |t| value.width(t) <= room), ink(1000));
-        label.draw(c, x, label.baseline(y, pitch), &sentence(k.label), ink(800));
+        label.draw(c, x, label.baseline(y, pitch), &named(k.label), ink(800));
         y += pitch;
+    }
+}
+
+/// What the screen calls each of the loader's checks, in words, the hash or
+/// the value it found beside it: the serial lines keep the loader's names.
+pub const NAMED: [(&[u8], &[u8]); 5] = [
+    (b"MEASURE", b"Kernel hash"),
+    (b"SIGNATURE", b"Signed with"),
+    (b"ROLLBACK", b"Version"),
+    (b"PROOF", b"Build proof"),
+    (b"IMAGE", b"Kernel size"),
+];
+
+/// The words for the check the loader names `label`; a name it has none for
+/// as a sentence.
+pub fn named(label: &[u8]) -> alloc::vec::Vec<u8> {
+    match NAMED.iter().find(|(name, _)| *name == label) {
+        Some((_, words)) => words.to_vec(),
+        None => sentence(label),
     }
 }
 

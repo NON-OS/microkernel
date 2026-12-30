@@ -24,9 +24,11 @@ pub mod live;
 mod mirror;
 mod model;
 mod passed;
+mod said;
 mod state;
 mod view;
 
 pub use beat::settle;
 pub use clock::calibrate;
+pub use said::version_seen;
 pub use state::{IMAGE, MEASURE, PROOF, ROLLBACK, SIGNATURE};
