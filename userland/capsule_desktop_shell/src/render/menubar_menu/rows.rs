@@ -42,7 +42,7 @@ pub(super) const DESKTOP_ITEMS: &[Row] = &[
 pub(super) const DESKTOP_ITEMS: &[Row] =
     &[("Refresh Desktop", A::RefreshDesktop), ABOUT, INPUT, POWER_OFF];
 const ABOUT: Row = ("About this system", A::About);
-const INPUT: Row = ("Display Input", A::DisplayInput);
+const INPUT: Row = ("Switch monitor input", A::DisplayInput);
 const POWER_OFF: Row = ("Power Off", A::PowerOff);
 pub(super) const FILE_ITEMS: &[Row] =
     &[("New Folder", A::NewFolder), ("New File", A::NewFile), ("Open Files", A::OpenFiles)];
