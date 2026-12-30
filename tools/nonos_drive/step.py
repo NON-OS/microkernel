@@ -106,6 +106,12 @@ BEGAN = {}
 # When each step began, by log, as CLOCK keeps it: where a `within:` step
 # counts from when its first line was already there.
 BEGAN_AT = {}
+# Where the line a `then:` step found ends, by log. A `then:` straight after
+# another reads from there: the lines a key brings about can all come while
+# the key step runs, and a second `then:` that read only from where the
+# first began waited for good on a line already said (first-hour, the
+# desktop shell spawned 32 lines after the consent its step waited for).
+THEN_END = {}
 # The step last taken, by log, and the steps that send the machine input.
 # A key brings its line about while the key step still runs, so an `until:`
 # straight after one of them reads from where that step began.
@@ -128,17 +134,26 @@ def size(serial):
 def then(serial, start, text, secs):
     """TEXT printed since `start`, within SECS: after a key, the line that
     key brings about, though it came while the key step still ran."""
+    return then_at(serial, start, text, secs) is not None
+
+
+def then_at(serial, start, text, secs):
+    """`then`, with where in the log the line found ends: None when it did
+    not come within SECS."""
     end = CLOCK.time() + secs
+    needle = text.encode(errors="replace")
     while True:
         try:
             with open(serial, "rb") as f:
-                f.seek(start if start <= os.path.getsize(serial) else 0)
-                if text in f.read().decode(errors="replace"):
-                    return True
+                at = start if start <= os.path.getsize(serial) else 0
+                f.seek(at)
+                found = f.read().find(needle)
+                if found >= 0:
+                    return at + found + len(needle)
         except FileNotFoundError:
             pass
         if CLOCK.time() >= end:
-            return False
+            return None
         CLOCK.sleep(0.25)
 
 
@@ -535,6 +550,7 @@ def run(q, s, out, serial, film=None):
 def take(q, s, out, serial, film=None):
     """Take step `s` (run)."""
     kind, _, arg = s.partition(":")
+    after_then = LAST.get(serial) == "then"
     sent_input, LAST[serial] = LAST.get(serial) in INPUT, kind
     before, BEGAN[serial] = BEGAN.get(serial, 0), size(serial)
     before_at, BEGAN_AT[serial] = BEGAN_AT.get(serial, CLOCK.time()), CLOCK.time()
@@ -552,7 +568,10 @@ def take(q, s, out, serial, film=None):
     if kind == "then":
         timed = arg.rsplit(":", 1)[-1].isdigit()
         text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
-        ok = then(serial, before, text, float(secs or 600))
+        start = min(before, THEN_END[serial]) if after_then and serial in THEN_END else before
+        ok = then(serial, start, text, float(secs or 600))
+        found = then_at(serial, start, text, 0) if ok else None
+        THEN_END[serial] = size(serial) if found is None else found
         print(f"  then {text!r}: {'seen' if ok else 'NOT SEEN'}", flush=True)
         if not ok:
             dump(q, out)
