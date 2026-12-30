@@ -23,6 +23,8 @@ use crate::setup::WindowBinding;
 use crate::swap::{on_layer, parts_block, with_parts, Damage, Part, Pending};
 use crate::wire::NO_ANSWER;
 
+use super::unshown_rule::{note, Why};
+
 /// How long a frame waits for the compositor to release a buffer: a few
 /// of its frames. Past it the frame is given up and painted whole later.
 pub(super) const ACQUIRE_MS: u64 = 50;
@@ -62,6 +64,9 @@ pub(super) fn present_parts(
 /// buffer is free again; none in time, the buffer is held as the
 /// compositor's, which may yet take it, and never drawn in meanwhile.
 fn settle(binding: &mut WindowBinding, pending: Pending, answer: Result<(), &'static str>) -> bool {
+    if let Err(e) = answer {
+        note(if e == NO_ANSWER { Why::NoAnswer } else { Why::Refused });
+    }
     match answer {
         Ok(()) => binding.swap.settle(pending, true).is_ok(),
         Err(NO_ANSWER) => {

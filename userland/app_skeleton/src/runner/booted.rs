@@ -53,4 +53,7 @@ pub(super) struct BootedApp<A: App> {
     /// When a present with no answer has held its buffer since (unstick.rs).
     #[cfg(feature = "runtime")]
     pub unstick: super::unstick_rule::Unstick,
+    /// Since when its frames have gone unshown (unshown.rs).
+    #[cfg(feature = "runtime")]
+    pub unshown: super::unshown_rule::Unshown,
 }

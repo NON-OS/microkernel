@@ -83,6 +83,9 @@ pub mod text_follow;
 mod theme_follow;
 pub mod tick_grid;
 #[cfg(feature = "runtime")]
+mod unshown;
+pub mod unshown_rule;
+#[cfg(feature = "runtime")]
 mod unstick;
 #[cfg(feature = "runtime")]
 mod unstick_rule;

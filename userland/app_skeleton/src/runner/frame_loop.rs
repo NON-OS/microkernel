@@ -61,6 +61,8 @@ pub(super) fn frame_loop<A: App>(
         super::display_follow::follow_display(booted, peers, request_id);
         // A present the compositor never took: fresh buffers, in time.
         super::unstick::unstick(booted, peers, request_id);
+        // Frames unshown for long, input unread: said, and why.
+        super::unshown::unshown(booted);
         let now = mk_uptime_ms();
         let retrying = !booted.primed || !booted.input_ready;
         let ms = pace::wait_ms(

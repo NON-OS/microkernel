@@ -67,6 +67,8 @@ pub(super) fn boot<A: App>(
         seen: super::canvas_rule::Seen::new(mk_uptime_ms()),
         #[cfg(feature = "runtime")]
         unstick: super::unstick_rule::Unstick::default(),
+        #[cfg(feature = "runtime")]
+        unshown: super::unshown_rule::Unshown::default(),
     })
 }
 

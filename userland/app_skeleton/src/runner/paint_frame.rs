@@ -25,6 +25,7 @@ use super::changed_band::{present_rows, Shown};
 use super::paint_draw::draw;
 use super::present_frame::{present, present_parts, ACQUIRE_MS};
 use super::request_id::next;
+use super::unshown_rule::{note, Why};
 
 /*
  * The compositor reads the buffer a window's layer shows whenever it
@@ -56,7 +57,10 @@ pub(super) fn paint<A: App>(
     peers: &Peers,
     request_id: &mut u32,
 ) -> bool {
-    let Some((i, _)) = binding.swap.acquire(ACQUIRE_MS) else { return false };
+    let Some((i, _)) = binding.swap.acquire(ACQUIRE_MS) else {
+        note(Why::NoBuffer);
+        return false;
+    };
     draw_whole(app, manifest, binding, i, frame);
     let whole = Damage { x: 0, y: 0, width: binding.width, height: binding.height };
     if !present(binding, peers.compositor, next(request_id), i, whole) {
@@ -80,7 +84,10 @@ pub(super) fn paint_changed<A: App>(
     peers: &Peers,
     request_id: &mut u32,
 ) -> bool {
-    let Some((i, _)) = binding.swap.acquire(ACQUIRE_MS) else { return false };
+    let Some((i, _)) = binding.swap.acquire(ACQUIRE_MS) else {
+        note(Why::NoBuffer);
+        return false;
+    };
     draw_whole(app, manifest, binding, i, frame);
     let (width, height) = (binding.width, binding.height);
     let shown = match binding.swap.shown().filter(|&j| j != i) {

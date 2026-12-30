@@ -1,0 +1,42 @@
+[
+ {
+  "name": "unshown-at-once",
+  "file": "userland/app_skeleton/src/runner/unshown_rule.rs",
+  "old": "        if self.said || now.saturating_sub(since) < UNSHOWN_MS {",
+  "new": "        if self.said || now.saturating_sub(since) < 0 {",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "unshown-said-each-pass",
+  "file": "userland/app_skeleton/src/runner/unshown_rule.rs",
+  "old": "        self.said = true;\n",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "unshown-shown-forgotten",
+  "file": "userland/app_skeleton/src/runner/unshown_rule.rs",
+  "old": "            *self = Unshown::default();\n",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "unshown-reason-lost",
+  "file": "userland/app_skeleton/src/runner/unshown_rule.rs",
+  "old": "    LAST.store(why as u8, Ordering::Relaxed);",
+  "new": "    let _ = why;",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ },
+ {
+  "name": "unshown-never-said",
+  "file": "userland/app_skeleton/src/runner/frame_loop.rs",
+  "old": "        super::unshown::unshown(booted);\n",
+  "new": "",
+  "crate": "userland/desktop_proofs",
+  "test": "app_calls"
+ }
+]
