@@ -19,6 +19,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [The exposure map](audit.md) | see which capsule can reach the network, storage or devices, and on whose signature |
 | [Command-line tools](command-line-tools.md) | run `grex`, `jsonxf`, `tokei`, `rg` and the other five tools that ship, and give them files |
 | [Files](files.md) | find your files, and learn exactly what survives a reboot |
+| [Little memory](small-memory.md) | what starts and what waits to be opened on a machine with under 2 GiB free |
 | [Settings](settings.md) | see every Settings panel and what each row changes |
 | [Keyboard layouts](keyboard-layouts.md) | choose a layout at first boot and switch it while you type |
 | [Sound and media](audio.md) | play music and video, set the volume, and learn why a machine may be silent |
@@ -34,7 +35,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Build software with local agents](agents.md) | give a prompt and its tests, approve the tests once, and let local models build, test, review and ship it |
 | [Privacy apps](privacy-apps.md) | install the privacy apps from the Marketplace, and learn what each protects and what it does not |
 | [Monero wallet](monero.md) | make or restore a Monero wallet, choose its node, and keep its seed |
-| [SimpleX Chat](simplex.md) | message with no user identifiers: a profile, a contact, where messages are kept, over Tor (first draft) |
+| [SimpleX Chat](simplex.md) | message with no user identifiers: a profile, a contact, where messages are kept, who asks before a yes, a phone on the other side, half the screen |
 | [DarkFi](darkfi.md) | install the software-rendered chat app of DarkFi, DarkIRC, its wallet and a local dev chain, and how they reach their peers over Tor |
 | [Marketplace](marketplace.md) | install Qwen tiers and Linux packages, or a signed `.nonos` package file |
 | [Wallet](wallet.md) | hold keys and make payments |
