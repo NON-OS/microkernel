@@ -19,7 +19,7 @@
 
 use super::advice::Advice;
 
-pub const KERNEL: [(&[u8], Advice); 7] = [
+pub const KERNEL: [(&[u8], Advice); 8] = [
     (b"Kernel not found", Advice {
         title: b"No kernel on this disk",
         what: b"The loader looked for EFI/nonos/kernel.bin on the EFI partition and found no kernel.",
@@ -29,6 +29,11 @@ pub const KERNEL: [(&[u8], Advice); 7] = [
         title: b"The kernel could not be read",
         what: b"The loader found the kernel on the EFI partition but could not read it whole: this machine has too little free memory for it, or the disk would not read.",
         remedy: b"Give the machine more memory; if it has enough, write the boot media again.",
+    }),
+    (b"kernel too small", Advice {
+        title: b"The kernel is cut short",
+        what: b"The kernel file on the EFI partition is shorter than any kernel, so the writing of the boot media did not finish.",
+        remedy: b"Write the release image to the boot media again, and wait until the writing tool says it is done before removing it.",
     }),
     (b"Kernel not signed", Advice {
         title: b"The kernel is not signed",
