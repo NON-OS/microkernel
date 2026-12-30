@@ -36,6 +36,7 @@ mod grade;
 mod heap_say;
 mod hud;
 mod least;
+mod log_room;
 mod look;
 mod look_lines;
 mod looks;

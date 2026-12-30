@@ -98,6 +98,18 @@ impl LogWriter {
         Ok(head.seq)
     }
 
+    /// Bytes the log can take before its buffer has to grow.
+    pub fn spare(&self) -> usize {
+        self.bytes.capacity() - self.bytes.len()
+    }
+
+    /// Grows the buffer to take `more` bytes past what it holds, and no
+    /// more: a writer that grows in steps of its own choosing, in place of
+    /// the doubling a push past the end makes.
+    pub fn reserve(&mut self, more: usize) {
+        self.bytes.reserve_exact(more);
+    }
+
     pub fn bytes(&self) -> &[u8] {
         &self.bytes
     }
