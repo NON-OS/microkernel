@@ -197,3 +197,32 @@ fn a_stop_says_simplex_and_what_to_do() {
         assert!(stop.contains("Try again") && stop.contains("restart"), "{stop}");
     }
 }
+
+#[test]
+fn a_message_held_for_a_core_not_back_is_said_and_the_words_go_once_it_is() {
+    use crate::model::focus::Key;
+    use crate::model::lost::HELD;
+    let mut m = ready();
+    assert!(m.on_key(Key::Tab));
+    crate::key_tests::type_text(&mut m, "hi");
+    assert!(m.on_key(Key::Enter));
+    assert_ne!(m.notice, HELD, "a core that has said its chats takes it at once");
+    m.lost();
+    crate::key_tests::type_text(&mut m, "later");
+    assert!(m.on_key(Key::Enter));
+    assert_eq!(m.notice, HELD);
+    assert!(!m.flush(|_| true), "it waits");
+    let chats = crate::fixture::recorded("/_get chats 1 pcc=on");
+    assert!(m.apply(Incoming { corr: None, resp: chats }));
+    assert!(m.notice.is_empty(), "said no more once the chats are back");
+}
+
+#[test]
+fn a_named_start_says_how_long_it_may_take() {
+    use crate::model::says::STARTING_NAMED;
+    use crate::model::start::WAIT_MS;
+    assert_eq!(WAIT_MS, 10 * 60_000);
+    assert!(STARTING_NAMED.contains("up to ten minutes"));
+    let ui = include_str!("../../capsule_simplex_ui/src/ui/start.rs");
+    assert!(ui.contains("String::from(crate::model::says::STARTING_NAMED)"));
+}

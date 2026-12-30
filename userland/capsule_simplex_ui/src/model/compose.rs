@@ -95,6 +95,9 @@ impl Model {
                 Some(s) => Cmd::SendTimed(chat, line, s),
                 None => Cmd::Send(chat, line),
             });
+            if self.conn != super::focus::Conn::Ready {
+                self.notice = String::from(super::lost::HELD);
+            }
             self.show_newest();
         }
         self.compose.clear();

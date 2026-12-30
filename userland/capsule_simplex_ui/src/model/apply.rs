@@ -38,7 +38,7 @@ impl Model {
                     self.say_step(super::dev_line::Step::CoreReady);
                 }
                 self.conn = Conn::Ready;
-                if self.notice == LOST {
+                if self.notice == LOST || self.notice == super::lost::HELD {
                     self.notice.clear();
                 }
                 for data in list {

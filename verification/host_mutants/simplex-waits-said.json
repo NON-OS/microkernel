@@ -1,0 +1,50 @@
+[
+ {
+  "name": "held-message-said-nothing",
+  "file": "userland/capsule_simplex_ui/src/model/compose.rs",
+  "old": "            if self.conn != super::focus::Conn::Ready {\n                self.notice = String::from(super::lost::HELD);\n            }\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q lost_tests"
+  ]
+ },
+ {
+  "name": "held-said-of-every-message",
+  "file": "userland/capsule_simplex_ui/src/model/compose.rs",
+  "old": "            if self.conn != super::focus::Conn::Ready {",
+  "new": "            if true {",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q lost_tests"
+  ]
+ },
+ {
+  "name": "held-words-left-up",
+  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+  "old": "if self.notice == LOST || self.notice == super::lost::HELD {",
+  "new": "if self.notice == LOST {",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q lost_tests"
+  ]
+ },
+ {
+  "name": "named-start-said-without-its-bound",
+  "file": "userland/capsule_simplex_ui/src/ui/start.rs",
+  "old": "String::from(crate::model::says::STARTING_NAMED)",
+  "new": "\"starting SimpleX\".into()",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q lost_tests"
+  ]
+ }
+]

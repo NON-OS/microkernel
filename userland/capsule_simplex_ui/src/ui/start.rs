@@ -29,7 +29,9 @@ impl SimplexUi {
         let model = &mut self.model;
         let Some(start) = self.link.start() else { return false };
         let say = match (start.phase.clone(), model.focus) {
-            (Phase::Ask, Focus::Named) if start.named(&model.name) => "starting SimpleX".into(),
+            (Phase::Ask, Focus::Named) if start.named(&model.name) => {
+                String::from(crate::model::says::STARTING_NAMED)
+            }
             (Phase::Ask, Focus::Named) => {
                 model.focus = Focus::Name;
                 String::from(crate::model::says::NAME_RULE)

@@ -27,6 +27,10 @@ use super::focus::Conn;
 use super::state::Model;
 use crate::proto::cmd::Cmd;
 
+/// The notice of a message given while the core has not said its chats
+/// (flush holds it): it goes once the core has.
+pub const HELD: &str = "the message waits until SimpleX is back and has listed its chats";
+
 /// The notice while the core is started again.
 pub const LOST: &str = "SimpleX lost its chat program; starting it again";
 
