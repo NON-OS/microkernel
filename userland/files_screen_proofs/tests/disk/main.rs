@@ -59,7 +59,7 @@ fn clip(path: &str) -> Clip {
 fn the_vfs_words_for_full_and_read_only_are_said_plainly() {
     assert_eq!(errmsg(-28), NO_SPACE);
     assert_eq!(errmsg(-30), READ_ONLY);
-    assert!(FULL.starts_with(b"The disk is full"));
+    assert!(FULL.starts_with(b"No room left where it goes"));
     assert_eq!(CAN_ONLY_READ, b"This disk can only be read");
     let mut met = Refusals::default();
     assert!(met.note(Ok(())));
