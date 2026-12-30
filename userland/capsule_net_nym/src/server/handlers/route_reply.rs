@@ -33,7 +33,7 @@ use crate::trace;
 /// block keys the client handed out is. The key names the session the block
 /// was built for, and that session alone receives what it opens.
 pub fn route_reply(tcp_port: u32, payload: &[u8]) {
-    trace::say_num(b"pushed message bytes", payload.len() as u64);
+    trace::tally::count(trace::tally::Kind::Pushed);
     // An acknowledgement is a fragment id under its own iv and nothing else,
     // so its width names it. It is not a reply and will not open as one. What
     // it says is that the fragment it names arrived, which is the only word
@@ -47,7 +47,7 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
                 crate::server::waiting() as u64,
             );
         } else {
-            trace::say(b"fragment acknowledged again, or not one of ours");
+            trace::tally::count(trace::tally::Kind::AckAgain);
         }
         return;
     }
@@ -55,10 +55,16 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
         // Not sealed to one of our blocks: a message another client sealed
         // to the address of this client, or nothing for us at all.
         if !super::route_forward::route_forward(payload) {
-            trace::say_num(
-                b"push dropped: no reply block key matched, keys held",
-                keys_held() as u64,
-            );
+            // With no reply block out, nothing can be a reply to us: it is
+            // our own loop cover back, which no key opens, as it is built.
+            if keys_held() != 0 {
+                trace::tally::count(trace::tally::Kind::Unopened);
+            } else {
+                trace::tally::count(trace::tally::Kind::OwnLoopBack);
+                if trace::tally::first_own_loop() {
+                    trace::say(b"own loop cover back: no reply block opens it, as built; counted");
+                }
+            }
         }
         return;
     };

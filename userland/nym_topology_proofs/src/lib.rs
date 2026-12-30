@@ -34,6 +34,8 @@ mod refresh_tests;
 #[cfg(test)]
 mod requester_tests;
 #[cfg(test)]
+mod tally_tests;
+#[cfg(test)]
 mod tls_entry_tests;
 #[cfg(test)]
 mod tls_words_tests;

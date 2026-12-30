@@ -55,7 +55,7 @@ pub fn route_forward(payload: &[u8]) -> bool {
     };
     // Sealed to this client, but nobody listens: dropped, unanswered.
     let Some(owner) = INBOX.lock().holder() else {
-        trace::say(b"push dropped: mail for this address, and no session listens");
+        trace::tally::count(trace::tally::Kind::Unheard);
         return true;
     };
     // A fragment is acknowledged only once its message can reach the

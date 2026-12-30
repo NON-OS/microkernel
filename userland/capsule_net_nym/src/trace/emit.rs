@@ -46,6 +46,16 @@ pub fn say_two(stage: &[u8], first: u64, second: u64) {
     debug_line(&bytes[..len]);
 }
 
+/// Report a stage with as many numbers as it names, in order.
+pub fn say_counts(stage: &[u8], values: &[u64]) {
+    let mut line = Line::new(stage);
+    for &value in values {
+        line.num(value);
+    }
+    let (bytes, len) = line.finish();
+    debug_line(&bytes[..len]);
+}
+
 /// Report a step alongside a slice of text something else produced.
 ///
 /// The text comes from elsewhere, so it is written as bytes rather than interpreted.
