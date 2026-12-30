@@ -24,6 +24,7 @@ mod answer_in_time_tests;
 mod bench;
 mod bench_driver;
 mod bench_second;
+mod bounds_order_tests;
 mod bulk_reply_tests;
 mod came_tests;
 mod config_page_tests;
