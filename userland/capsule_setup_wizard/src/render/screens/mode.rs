@@ -19,7 +19,7 @@ const MODES: &[Row] = &[
     Row {
         name: b"Amnesic",
         value: b"Default",
-        help: b"Runs in memory and keeps none of this session. The one thing it may write to a disk is that you withdraw a consent an earlier boot kept there. Setup runs again on the next boot. To install later, type open install in the Terminal.",
+        help: b"Runs in memory and keeps nothing after power off; setup runs again on the next start. Its one write to a disk is taking back a permission you gave on an earlier start. To install later, type open install in the Terminal.",
         about: b"",
         shut: false,
     },
