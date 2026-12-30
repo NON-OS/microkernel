@@ -26,10 +26,18 @@ use super::text_items::{at, flat, flat_body, naming};
 fn the_screens_are_shown_only_by_a_machine_that_halts() {
     let callers = [
         ("arch/power/stranded.rs", "fn stranded(", "show_notice("),
-        ("boot/stop.rs", "pub fn stop_with(", "show_notice("),
-        ("kernel_core/init/entry/install_refusal.rs", "fn refuse_install", "show_notice("),
-        ("kernel_core/init/entry/loader_refusal.rs", "fn refuse_unchecked_loader(", "show_notice("),
-        ("kernel_core/init/entry/loader_refusal.rs", "fn refuse_unproven_kernel(", "show_notice("),
+        ("boot/stop.rs", "pub fn stop_with(", "stop_at_notice("),
+        ("kernel_core/init/entry/install_refusal.rs", "fn refuse_install", "stop_at_notice("),
+        (
+            "kernel_core/init/entry/loader_refusal.rs",
+            "fn refuse_unchecked_loader(",
+            "stop_at_notice(",
+        ),
+        (
+            "kernel_core/init/entry/loader_refusal.rs",
+            "fn refuse_unproven_kernel(",
+            "stop_at_notice(",
+        ),
     ];
     let shown: Vec<String> =
         ["panic_screen(", "show_notice("].into_iter().flat_map(naming).collect();
@@ -38,11 +46,21 @@ fn the_screens_are_shown_only_by_a_machine_that_halts() {
     assert_eq!(shown.iter().filter(|f| !want.contains(&f.as_str())).count(), 0, "{shown:?}");
     let stop = flat_body("boot/stop.rs", "pub fn stop(");
     assert_eq!(stop, "stop_with(step,detail,b\"\")", "the plain stop is the stop with no more");
+    /* The stop at a notice shows it and halts, in that order and once. */
+    let halts = flat_body("sys/boot_log/notice_screen.rs", "pub fn stop_at_notice(");
+    let after = &halts[at(&halts, "show_notice(")..];
+    assert!(after.ends_with("crate::arch::halt_loop()"), "the stop at a notice goes on");
+    assert_eq!(after.matches("halt_loop").count(), 1);
     for (rel, head, show) in callers {
         let b = flat_body(rel, head);
         let after = &b[at(&b, &flat(show))..];
-        assert!(after.ends_with("crate::arch::halt_loop()"), "{rel} goes on past its halt");
         assert!(!after.contains("return") && !after.contains('?'), "{rel} returns past it");
+        if show == "stop_at_notice(" {
+            /* The call is the last thing the stop does, and it never returns. */
+            assert!(!after.contains(';') && after.ends_with(')'), "{rel} goes on past its stop");
+            continue;
+        }
+        assert!(after.ends_with("crate::arch::halt_loop()"), "{rel} goes on past its halt");
         assert_eq!(after.matches("halt_loop").count(), 1, "{rel}");
     }
 }

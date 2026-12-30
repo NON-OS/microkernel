@@ -49,9 +49,8 @@ pub(super) fn refuse_unchecked_loader(v: Verdict) {
             ],
         ),
     };
-    boot_log::show_notice(title, &lines);
     boot_log::error("bootloader not admitted by the kernel's check; stopping");
-    crate::arch::halt_loop()
+    boot_log::stop_at_notice(title, &lines)
 }
 
 /*
@@ -64,13 +63,12 @@ pub(super) fn refuse_unproven_kernel() {
     if may_start(said, cfg!(feature = "nonos-release")) {
         return;
     }
-    boot_log::show_notice(
+    boot_log::error("release kernel started without a checked STARK; stopping");
+    boot_log::stop_at_notice(
         b"The STARK proof of this kernel was not checked",
         &[
             b"The bootloader did not say that it checked one, and a release needs it.",
             b"No program was started. Boot a release with the bootloader it came with.",
         ],
-    );
-    boot_log::error("release kernel started without a checked STARK; stopping");
-    crate::arch::halt_loop()
+    )
 }
