@@ -15,11 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Sleeping sessions' caches kept on the data volume: each image fed as a
 //! file whose length and SHA-256 are known before the first byte, so the
-//! volume links it only whole and unchanged, then read back and removed
-//! when the session wakes.
+//! volume links it only whole and unchanged, then read back when the
+//! session wakes and removed once it is awake.
 
 use crate::text::sleep_name;
-use alloc::vec;
 use alloc::vec::Vec;
 use nonos_hash::sha256;
 use nonos_libc::data::{mk_data_feed, mk_data_feed_begin, mk_data_feed_end, mk_data_remove};
@@ -27,9 +26,10 @@ use nonos_libc::{mk_data_read, mk_data_stat};
 use tide_engine::engine::Vault;
 use tide_engine::tide::IoError;
 
+mod read;
+
 /// The most one feed call takes.
 const CHUNK: usize = 1 << 20;
-const READ: usize = 4 << 20;
 
 pub struct VolumeVault;
 
@@ -49,21 +49,16 @@ impl Vault for VolumeVault {
         }
     }
 
-    fn take(&mut self, key: u64) -> Result<Vec<u8>, IoError> {
+    fn read(&mut self, key: u64) -> Result<Vec<u8>, IoError> {
         let n = sleep_name(key);
         let len = usize::try_from(mk_data_stat(&n)).map_err(|_| IoError::Device)?;
-        let mut out = vec![0u8; len];
-        let mut at = 0;
-        while at < len {
-            let end = (at + READ).min(len);
-            match mk_data_read(&n, at as u64, &mut out[at..end]) {
-                got if got > 0 => at += got as usize,
-                _ => return Err(IoError::Device),
-            }
+        read::whole(len, |at, into| mk_data_read(&n, at, into))
+    }
+
+    fn remove(&mut self, key: u64) -> Result<(), IoError> {
+        match mk_data_remove(&sleep_name(key)) {
+            n if n < 0 => Err(IoError::Device),
+            _ => Ok(()),
         }
-        if mk_data_remove(&n) < 0 {
-            return Err(IoError::Device);
-        }
-        Ok(out)
     }
 }

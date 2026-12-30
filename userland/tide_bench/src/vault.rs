@@ -46,11 +46,15 @@ impl Vault for Directory {
         Ok(())
     }
 
-    fn take(&mut self, key: u64) -> Result<Vec<u8>, IoError> {
+    fn read(&mut self, key: u64) -> Result<Vec<u8>, IoError> {
+        std::fs::read(self.path(key)).map_err(|_| IoError::Range)
+    }
+
+    fn remove(&mut self, key: u64) -> Result<(), IoError> {
         let path = self.path(key);
-        let bytes = std::fs::read(&path).map_err(|_| IoError::Range)?;
+        let len = std::fs::metadata(&path).map_err(|_| IoError::Range)?.len();
         std::fs::remove_file(path).map_err(|_| IoError::Device)?;
-        self.held -= bytes.len() as u64;
-        Ok(bytes)
+        self.held -= len;
+        Ok(())
     }
 }

@@ -37,8 +37,16 @@ impl Vault for Shelf {
         Ok(())
     }
 
-    fn take(&mut self, key: u64) -> Result<Vec<u8>, IoError> {
-        self.0.remove(&key).ok_or(IoError::Range)
+    fn read(&mut self, key: u64) -> Result<Vec<u8>, IoError> {
+        let kept = self.0.get(&key).ok_or(IoError::Range)?;
+        let mut bytes = Vec::new();
+        bytes.try_reserve_exact(kept.len()).map_err(|_| IoError::Memory)?;
+        bytes.extend_from_slice(kept);
+        Ok(bytes)
+    }
+
+    fn remove(&mut self, key: u64) -> Result<(), IoError> {
+        self.0.remove(&key).map(drop).ok_or(IoError::Range)
     }
 }
 

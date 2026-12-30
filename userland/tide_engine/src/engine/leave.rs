@@ -67,7 +67,7 @@ impl Engine {
             return Err(errno::E2BIG);
         }
         if let (true, Some(vault)) = (asleep, vault) {
-            vault.take(id).map_err(|_| errno::EIO)?;
+            vault.remove(id).map_err(|_| errno::EIO)?;
         }
         self.close_session(id)?;
         Ok(out)

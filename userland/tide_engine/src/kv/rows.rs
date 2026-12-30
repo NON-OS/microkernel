@@ -65,6 +65,15 @@ impl Rows {
         Rows { bytes: raw.to_vec(), row: f.row_bytes() }
     }
 
+    /// The rows an image holds, their room asked of the allocator with a
+    /// call that can fail: None when the heap has no room.
+    pub fn try_from_raw(f: &KvFormat, raw: &[u8]) -> Option<Rows> {
+        let mut bytes = Vec::new();
+        bytes.try_reserve_exact(raw.len()).ok()?;
+        bytes.extend_from_slice(raw);
+        Some(Rows { bytes, row: f.row_bytes() })
+    }
+
     pub fn bytes(&self) -> usize {
         self.bytes.len()
     }

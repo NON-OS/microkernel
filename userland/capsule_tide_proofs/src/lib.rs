@@ -16,7 +16,8 @@
 //! the names of capsule_tide, its stats line and its heap sizes, held to what
 //! the data volume accepts, what the event log reads and what the machine
 //! has; the blocks its direct reads cover and check; and which requests
-//! it serves a fitted model; and the heap and the keeping of each class.
+//! it serves a fitted model; the heap and the keeping of each class; and
+//! the read of the image of a sleeping session.
 
 #![cfg(test)]
 
@@ -46,6 +47,8 @@ mod sizing;
 mod source;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;
+#[path = "../../capsule_tide/src/vault/read.rs"]
+mod vault_read;
 
 mod back_order_tests;
 mod crew_bed;
@@ -67,3 +70,4 @@ mod offline_tests;
 mod tests;
 mod tier_tests;
 mod tune_tests;
+mod vault_read_tests;

@@ -71,8 +71,8 @@ flowchart LR
   ([`tide_bench/Cargo.toml:92`](../../../userland/tide_bench/Cargo.toml#L92 "tide-replay")).
 - Hibernation: an idle session cache moves to the volume with its
   SHA-256 and comes back byte for byte
-  ([`engine/hibernate.rs:38`](../../../userland/tide_engine/src/engine/hibernate.rs#L38 "hibernate"),
-  [`kv/image.rs:52`](../../../userland/tide_engine/src/kv/image.rs#L52 "digest")).
+  ([`engine/hibernate.rs:52`](../../../userland/tide_engine/src/engine/hibernate.rs#L52 "hibernate"),
+  [`kv/image.rs:65`](../../../userland/tide_engine/src/kv/image.rs#L65 "digest")).
 - Speculative waves with a draft model, which change the number of waves
   and never the tokens ([`engine/draft.rs:20`](../../../userland/tide_engine/src/engine/draft.rs#L20 "speculation")).
 
