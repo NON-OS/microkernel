@@ -1,0 +1,122 @@
+[
+ {
+  "name": "keep-look-never",
+  "file": "userland/capsule_simplex_ui/src/ui/app.rs",
+  "old": "        self.model.look_keep(now);\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "keep-look-asks-on-top",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        let asked = self.box_out.iter().any(|a| matches!(a, BoxAsk::Keep(_)));\n",
+  "new": "        let asked = false;\n",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "keep-look-when-live",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        if !self.holds_kept() || asked",
+  "new": "        if asked",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "keep-look-every-tick",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        self.keep_looked = now;\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "unlike-receipt-not-sent",
+  "file": "userland/capsule_simplex_ui/src/proto/status.rs",
+  "old": "Some(\"badMsgHash\") => Status::DeliveredUnlike,",
+  "new": "Some(\"badMsgHash\") => Status::Failed,",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "unknown-sent-state-read",
+  "file": "userland/capsule_simplex_ui/src/proto/status.rs",
+  "old": "            t if t.starts_with(\"snd\") => Status::Unknown,\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "link-wait-counted-while-starting",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "        let waiting = up && self.conn",
+  "new": "        let waiting = self.conn",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "link-wait-restarted-each-tick",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "self.link_waited.unwrap_or(now)",
+  "new": "now",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "link-wait-never-said",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "            (true, Conn::Offline) => LINK_DOWN_LONG,\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ },
+ {
+  "name": "link-wait-not-fed",
+  "file": "userland/capsule_simplex_ui/src/ui/app.rs",
+  "old": "        self.model.note_link(now, up);\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/simplex_ui_proofs && cargo test --offline -q"
+  ]
+ }
+]

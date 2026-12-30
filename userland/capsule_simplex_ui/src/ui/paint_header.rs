@@ -34,7 +34,7 @@ pub fn header(fb: &mut PaintBuffer, v: &View, s: Span) {
     let bottom = m.px(HEADER_H);
     fb.fill_rect(s.x, 0, s.w, bottom, c.ground);
     fb.fill_rect(s.x, bottom - 1, s.w, 1, c.rule);
-    let carrier = crate::model::says::link_words(model.conn);
+    let carrier = model.link_header();
     let cw = width(carrier, small_px());
     let mut right = (s.x + s.w).saturating_sub(pad + cw);
     fb.text_ttf(right as i32, m.px(20) as i32, carrier, c.muted, small_px());

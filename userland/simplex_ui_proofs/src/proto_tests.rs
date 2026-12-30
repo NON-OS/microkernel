@@ -95,6 +95,29 @@ fn a_message_on_its_way_reads_as_waiting_and_a_refused_one_as_not_sent() {
     assert_eq!(read(r#"{"type":"sndSent","sndProgress":"complete"}"#).label(), "sent");
 }
 
+/// A receipt is what the contact's client said: one whose hash is not that
+/// of the message sent still says it arrived, never that it was not sent,
+/// and a sent state this window does not know is said as not known.
+#[test]
+fn a_receipt_is_said_as_it_came_and_an_unknown_state_as_unknown() {
+    use crate::proto::json::parse;
+    use crate::proto::status::Status;
+    let read = |s: &str| Status::from_json(&parse(s).unwrap());
+    let unlike =
+        read(r#"{"type":"sndRcvd","msgRcptStatus":"badMsgHash","sndProgress":"complete"}"#);
+    assert_eq!(unlike, Status::DeliveredUnlike);
+    assert_eq!(unlike.label(), "delivered, but their copy does not match");
+    let ok = read(r#"{"type":"sndRcvd","msgRcptStatus":"ok","sndProgress":"complete"}"#);
+    assert_eq!(ok.label(), "delivered");
+    let new = read(r#"{"type":"sndSomethingLater"}"#);
+    assert_eq!(new, Status::Unknown);
+    assert_eq!(new.label(), "delivery not known");
+    assert_eq!(read(r#"{"type":"rcvRead"}"#).label(), "", "a received one shows none");
+    for s in [unlike, ok, new] {
+        assert_ne!(s.label(), "not sent");
+    }
+}
+
 /// A phone has a call button, and a contact may press it: the window takes
 /// no call, and says so in the chat instead of the core's bare word.
 #[test]

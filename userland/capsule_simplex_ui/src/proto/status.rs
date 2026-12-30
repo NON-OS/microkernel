@@ -29,12 +29,17 @@ pub enum Status {
     Waiting,
     /// The contact's client said it arrived.
     Delivered,
+    /// The contact's client said it arrived, but its copy's hash is not that
+    /// of the message sent (the core's `sndRcvd` with `badMsgHash`).
+    DeliveredUnlike,
     /// The relay or the contact refused it.
     Failed,
     /// Received and not yet read here.
     Unread,
     /// Received and read.
     Read,
+    /// Sent by us, in a state this window does not know: said as such.
+    Unknown,
 }
 
 impl Status {
@@ -43,12 +48,13 @@ impl Status {
             "sndNew" => Status::Sending,
             "sndSent" => Status::Sent,
             "sndRcvd" => match status.get("msgRcptStatus").str() {
-                Some("badMsgHash") => Status::Failed,
+                Some("badMsgHash") => Status::DeliveredUnlike,
                 _ => Status::Delivered,
             },
             "sndWarning" => Status::Waiting,
             "sndErrorAuth" | "sndError" => Status::Failed,
             "rcvNew" => Status::Unread,
+            t if t.starts_with("snd") => Status::Unknown,
             _ => Status::Read,
         }
     }
@@ -60,7 +66,9 @@ impl Status {
             Status::Sent => "sent",
             Status::Waiting => "not sent yet, trying again",
             Status::Delivered => "delivered",
+            Status::DeliveredUnlike => "delivered, but their copy does not match",
             Status::Failed => "not sent",
+            Status::Unknown => "delivery not known",
             Status::Unread | Status::Read => "",
         }
     }
