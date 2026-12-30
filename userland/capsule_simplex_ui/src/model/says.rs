@@ -51,8 +51,8 @@ pub const SETTING_UP_NOTE: &str = "Its chat program is installed from the instal
 pub const STARTING: &str = "Starting SimpleX";
 /// What the first start waits for, and how long it may take: its runs are
 /// waited for up to start_phase.rs WAIT_MS, ten minutes.
-pub const STARTING_NOTE: &str = "The first start makes its databases. This can take up to ten \
-     minutes on a slow machine; the window goes on by itself.";
+pub const STARTING_NOTE: &str = "A first start makes its databases, which can take up to ten \
+     minutes on a slow machine; a later start takes moments. The window goes on by itself.";
 /// Why the core stopped when the launch itself was refused.
 pub const NOT_SET_UP: &str = "SimpleX could not be set up. Press Ctrl+R to try again; if it \
      fails again, the Marketplace says why under SimpleX.";
