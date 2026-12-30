@@ -26,6 +26,11 @@ const MAGIC: u32 = 0x4E58_4843;
 const VERSION: u16 = 1;
 /// The wire I/O error, for a call that brought no reply.
 pub const E_IO: i32 = -5;
+/// What driver.xhci0 counts on each caller waiting, and answers inside
+/// (capsule_driver_xhci server/late_line.rs, CALLER_WAIT_MS). A call with
+/// no bound waited for ever on a host that never answered it; past this,
+/// the call is an I/O error the hub handles as any other.
+const CALL_TIMEOUT_MS: u64 = 12_000;
 
 pub const OP_PORT_STATUS: u16 = 0x0003;
 pub const OP_ENABLE_SLOT: u16 = 0x0004;
@@ -56,7 +61,7 @@ pub fn call(port: u32, op: u16, body: &[u8], data: &mut [u8]) -> (i32, usize) {
     out[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     out[HDR_LEN..].copy_from_slice(body);
     let mut resp = [0u8; HDR_LEN + 4 + REPLY_MAX];
-    let n = ipc_call(port as u64, out, &mut resp[..], 0);
+    let n = ipc_call(port as u64, out, &mut resp[..], CALL_TIMEOUT_MS);
     let ok = n >= (HDR_LEN + 4) as i64 && resp[0..4] == MAGIC.to_le_bytes();
     if !ok {
         return (E_IO, 0);
