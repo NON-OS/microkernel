@@ -84,4 +84,13 @@ impl App for SimplexUi {
     fn tick_interval_ms(&self) -> i64 {
         TICK_MS
     }
+
+    /// Kept chats go to the disk whole before the window closes, as the
+    /// core ends with it; the window closes whatever the box answers.
+    fn close_requested(&mut self) -> bool {
+        if let Some(ask) = self.model.closing() {
+            let _ = crate::serve::boxcall::box_call(&ask);
+        }
+        true
+    }
 }

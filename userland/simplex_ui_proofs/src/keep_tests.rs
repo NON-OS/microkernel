@@ -22,7 +22,8 @@
 
 use nonos_serve_wire::boxed::{
     box_decode, box_put, says, BOX_HEADER, E_BUSY, E_NOHOME, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON,
-    KEEP_STATE, KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NEAR_FULL, SAVED_NOT_YET, SAVED_UNFINISHED,
+    KEEP_SAVE, KEEP_STATE, KEPT_KEPT, KEPT_LIVE, SAVED_DONE, SAVED_NEAR_FULL, SAVED_NOT_YET,
+    SAVED_UNFINISHED,
 };
 
 use crate::fixture::ready;
@@ -144,4 +145,40 @@ fn a_keep_the_box_could_not_store_says_why_and_what_to_do() {
 fn the_name_screen_says_how_to_keep_the_chats() {
     use crate::model::says::HOME_LIVE;
     assert!(HOME_LIVE.contains("powers off") && HOME_LIVE.contains("type /keep"));
+}
+
+const APP: &str = include_str!("../../capsule_simplex_ui/src/ui/app.rs");
+const BOX_CALL: &str = include_str!("../../capsule_simplex_ui/src/serve/boxcall.rs");
+
+#[test]
+fn closing_the_window_saves_kept_chats_and_only_kept_ones() {
+    let mut m = ready();
+    assert_eq!(m.closing(), None, "before the box said where they stand");
+    answered(&mut m, &BoxAsk::Keep(KEEP_STATE), KEEP, 0, &[KEPT_LIVE, SAVED_NOT_YET]);
+    assert_eq!(m.closing(), None, "chats of the session alone");
+    for saved in [SAVED_NOT_YET, SAVED_UNFINISHED, SAVED_NEAR_FULL, SAVED_DONE] {
+        answered(&mut m, &BoxAsk::Keep(KEEP_STATE), KEEP, 0, &[KEPT_KEPT, saved]);
+        assert_eq!(m.closing(), Some(BoxAsk::Keep(KEEP_SAVE)));
+    }
+    let f = BoxAsk::Keep(KEEP_SAVE).frame().unwrap();
+    let got = box_decode(&f).unwrap();
+    assert_eq!((got.op, got.body), (KEEP, &[KEEP_SAVE][..]));
+    line(&mut m, "/forget");
+    m.on_key(Key::Enter);
+    answered(&mut m, &BoxAsk::Keep(KEEP_FORGET), KEEP, 0, &[KEPT_LIVE, SAVED_NOT_YET]);
+    assert_eq!(m.closing(), None, "forgotten chats are not saved");
+}
+
+#[test]
+fn the_close_asks_the_save_and_closes_whatever_it_answers() {
+    let at = APP.find("fn close_requested(&mut self) -> bool {").expect("the window closes it");
+    let body = &APP[at..at + APP[at..].find("\n    }\n").unwrap()];
+    assert!(body.contains("if let Some(ask) = self.model.closing() {"));
+    assert!(body.contains("let _ = crate::serve::boxcall::box_call(&ask);"));
+    assert!(body.trim_end().ends_with("true"), "it never keeps the window");
+    assert!(BOX_CALL.contains("BoxAsk::Keep(KEEP_SAVE) => SAVE_WAIT_MS,"));
+    assert!(
+        BOX_CALL.contains("const SAVE_WAIT_MS: u64 = 5_000;"),
+        "no longer than the shell waits"
+    );
 }

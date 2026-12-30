@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::{BOX_MAX_BODY, GET_MAX, KEEP_FORGET, NAME_MAX};
+use super::{BOX_MAX_BODY, GET_MAX, KEEP_SAVE, NAME_MAX};
 
 /// Whether `name` is one the files folder takes: 1 to NAME_MAX bytes, no
 /// '/', not "." or "..", no leading '.', no control byte.
@@ -109,7 +109,7 @@ pub fn drop_body(out: &mut [u8], name: &[u8]) -> Option<usize> {
 /// KEEP's request: what to do.
 pub fn keep_of(b: &[u8]) -> Option<u8> {
     match b {
-        [what] if *what <= KEEP_FORGET => Some(*what),
+        [what] if *what <= KEEP_SAVE => Some(*what),
         _ => None,
     }
 }

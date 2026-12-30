@@ -20,12 +20,15 @@
 use alloc::vec;
 
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
-use nonos_serve_wire::boxed::{BOX_HEADER, BOX_MAX_BODY};
+use nonos_serve_wire::boxed::{BOX_HEADER, BOX_MAX_BODY, KEEP_SAVE};
 
 use super::call::CALL_WAIT_MS;
 use crate::model::box_ask::{answer, BoxAnswer, BoxAsk};
 
 const SERVICE: &[u8] = b"linux.serve.app.simplex";
+/// How long the save a closing window asks may take: as long as the shell
+/// waits for a save before Power Off (nonos_serve_wire::save).
+const SAVE_WAIT_MS: u64 = 5_000;
 
 /// The box's answer to `ask`; None while the run role is not there or the
 /// answer does not read.
@@ -36,6 +39,10 @@ pub fn box_call(ask: &BoxAsk) -> Option<BoxAnswer> {
         return None;
     }
     let mut got = vec![0u8; BOX_HEADER + BOX_MAX_BODY];
-    let n = ipc_call(u64::from(port), &frame, &mut got[..], CALL_WAIT_MS);
+    let wait = match ask {
+        BoxAsk::Keep(KEEP_SAVE) => SAVE_WAIT_MS,
+        _ => CALL_WAIT_MS,
+    };
+    let n = ipc_call(u64::from(port), &frame, &mut got[..], wait);
     answer(ask, got.get(..usize::try_from(n).ok()?)?)
 }

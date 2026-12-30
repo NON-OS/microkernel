@@ -22,8 +22,8 @@
 use alloc::string::String;
 
 use nonos_serve_wire::boxed::{
-    keep_reply_of, room_of, says, E_IO, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON, KEPT_KEPT,
-    SAVED_DONE, SAVED_NEAR_FULL, SAVED_UNFINISHED,
+    keep_reply_of, room_of, says, E_IO, FILE_ROOM, KEEP, KEEP_FORGET, KEEP_ON, KEEP_SAVE,
+    KEPT_KEPT, SAVED_DONE, SAVED_NEAR_FULL, SAVED_UNFINISHED,
 };
 
 use super::box_ask::{BoxAnswer, BoxAsk};
@@ -46,6 +46,14 @@ pub fn keep_word(kept: u8, saved: u8) -> &'static str {
 }
 
 impl Model {
+    /// The call made as the window closes while the box keeps the chats: the
+    /// core ends with the window, so they go to the disk whole first. None
+    /// for chats that live for the session alone.
+    pub fn closing(&self) -> Option<BoxAsk> {
+        let kept = !self.home.is_empty() && self.home != "live";
+        kept.then_some(BoxAsk::Keep(KEEP_SAVE))
+    }
+
     /// `/keep`.
     pub(super) fn keep_on(&mut self) {
         self.box_out.push(BoxAsk::Keep(KEEP_ON));

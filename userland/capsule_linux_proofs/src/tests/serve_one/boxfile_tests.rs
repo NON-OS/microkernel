@@ -187,6 +187,7 @@ fn a_missing_file_a_broken_folder_and_a_bad_body_say_so() {
 struct Home {
     can_keep: bool,
     kept: bool,
+    save_fails: bool,
     asked: Vec<u8>,
 }
 
@@ -211,6 +212,27 @@ impl Keeping for Home {
         self.kept = false;
         Ok(())
     }
+    fn save(&mut self) -> Result<(), Fault> {
+        self.asked.push(KEEP_SAVE);
+        if self.save_fails {
+            Err(Fault)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+/// The window closing asks the box to put a kept home on the disk whole
+/// before its core is ended with it, and is told when that failed.
+#[test]
+fn the_window_closing_saves_the_home_and_hears_a_failed_save() {
+    let (mut m, mut p) = (Mem::default(), Puts::default());
+    let mut h = Home { can_keep: true, kept: true, ..Home::default() };
+    let saved = answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_SAVE]);
+    assert_eq!(saved, (B_OK, vec![KEPT_KEPT, SAVED_DONE]));
+    assert_eq!(h.asked, vec![KEEP_SAVE], "asked of the home, once");
+    h.save_fails = true;
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_SAVE]).0, E_IO);
 }
 
 #[test]
@@ -221,7 +243,7 @@ fn a_live_session_keeps_nothing() {
     assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_FORGET]), live);
     let on = answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[KEEP_ON]);
     assert_eq!(on.0, E_IO, "not kept, and not said to be");
-    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[3]).0, E_LEN);
+    assert_eq!(answer_in(Some(&mut m), &mut h, &mut p, KEEP, &[4]).0, E_LEN);
     assert_eq!(answer(&mut m, &mut p, KEEP, &[KEEP_STATE]).0, E_LEN, "not a file call");
 }
 

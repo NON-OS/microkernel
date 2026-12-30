@@ -1,0 +1,105 @@
+[
+ {
+  "name": "keep-save-not-read",
+  "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+  "old": "[what] if *what <= KEEP_SAVE => Some(*what),",
+  "new": "[what] if *what < KEEP_SAVE => Some(*what),",
+  "crate": "userland/nonos_serve_wire",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q"
+  ]
+ },
+ {
+  "name": "keep-save-not-read-by-the-box",
+  "file": "userland/nonos_serve_wire/src/boxed/body.rs",
+  "old": "[what] if *what <= KEEP_SAVE => Some(*what),",
+  "new": "[what] if *what < KEEP_SAVE => Some(*what),",
+  "crate": "userland/capsule_linux_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "boxfile_tests"
+  ]
+ },
+ {
+  "name": "keep-save-saves-nothing",
+  "file": "userland/capsule_linux/src/linux/net/serve_one/boxfile.rs",
+  "old": "        Some(KEEP_SAVE) => keeping.save(),\n",
+  "new": "",
+  "crate": "userland/capsule_linux_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "boxfile_tests"
+  ]
+ },
+ {
+  "name": "closing-saves-live-chats",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "let kept = !self.home.is_empty() && self.home != \"live\";",
+  "new": "let kept = !self.home.is_empty();",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "keep_tests"
+  ]
+ },
+ {
+  "name": "closing-saves-before-the-box-said",
+  "file": "userland/capsule_simplex_ui/src/model/keep.rs",
+  "old": "let kept = !self.home.is_empty() && self.home != \"live\";",
+  "new": "let kept = self.home != \"live\";",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "keep_tests"
+  ]
+ },
+ {
+  "name": "closing-asks-no-save",
+  "file": "userland/capsule_simplex_ui/src/ui/app.rs",
+  "old": "            let _ = crate::serve::boxcall::box_call(&ask);\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "keep_tests"
+  ]
+ },
+ {
+  "name": "closing-save-waits-a-plain-call",
+  "file": "userland/capsule_simplex_ui/src/serve/boxcall.rs",
+  "old": "        BoxAsk::Keep(KEEP_SAVE) => SAVE_WAIT_MS,\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "cmd": [
+   "cargo",
+   "test",
+   "--offline",
+   "-q",
+   "--lib",
+   "keep_tests"
+  ]
+ }
+]

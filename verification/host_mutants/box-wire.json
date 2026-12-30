@@ -58,7 +58,7 @@
   {
     "name": "box-keep-any",
     "file": "userland/nonos_serve_wire/src/boxed/body.rs",
-    "old": "        [what] if *what <= KEEP_FORGET => Some(*what),\n",
+    "old": "        [what] if *what <= KEEP_SAVE => Some(*what),\n",
     "new": "        [what] => Some(*what),\n",
     "crate": "userland/nonos_serve_wire",
     "test": "boxed"

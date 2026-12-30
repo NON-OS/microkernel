@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 use nonos_serve_wire::boxed::{
     drop_of, get_of, keep_of, name_ok, put_of, room_body, B_OK, E_EXIST, E_FULL, E_IO, E_LEN,
     E_NAME, E_NOENT, E_NOHOME, E_SEQ, FILES_DIR, FILE_DROP, FILE_GET, FILE_PUT, FILE_ROOM, KEEP,
-    KEEP_FORGET, KEEP_ON,
+    KEEP_FORGET, KEEP_ON, KEEP_SAVE,
 };
 
 /// The most the files folder of a chat holds.
@@ -58,6 +58,8 @@ pub trait Keeping {
     fn keep(&mut self) -> Result<(), Fault>;
     /// Keep it no more, and take what the disk holds of it away.
     fn forget(&mut self) -> Result<(), Fault>;
+    /// Its whole on the disk now, if it is kept: its window is closing.
+    fn save(&mut self) -> Result<(), Fault>;
 }
 
 /// The puts begun and not yet whole: each name with the total it named.
@@ -115,6 +117,7 @@ fn keep(keeping: &mut dyn Keeping, home: bool, body: &[u8]) -> Answer {
         Some(KEEP_ON) if !home => return refused(E_NOHOME),
         Some(KEEP_ON) => keeping.keep(),
         Some(KEEP_FORGET) => keeping.forget(),
+        Some(KEEP_SAVE) => keeping.save(),
         Some(_) => Ok(()),
         None => return refused(E_LEN),
     };
