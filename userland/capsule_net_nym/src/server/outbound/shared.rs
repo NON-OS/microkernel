@@ -51,6 +51,11 @@ pub(super) fn say_minute() {
     let [real, drop, looped] = [0, 1, 2].map(|i| SENT[i].swap(0, Ordering::Relaxed));
     trace::say_two(b"sender minute: real, cover", real, drop + looped);
     trace::say_two(b"sender minute: drop cover, loop cover", drop, looped);
+    let counts = trace::tally::take();
+    if trace::tally::worth_saying(&counts) {
+        trace::say_counts(b"minute in: gateway took, frames, pushes", &counts[..3]);
+        trace::say_counts(b"minute back: cover acks, own loops, unopened, unheard", &counts[3..]);
+    }
 }
 
 pub(super) fn random() -> u64 {

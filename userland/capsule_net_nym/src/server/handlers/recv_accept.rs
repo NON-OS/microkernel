@@ -23,7 +23,7 @@ use crate::state::with_gateway_key;
 use crate::trace;
 
 pub(super) fn accept(tcp_port: u32, frame: &[u8]) {
-    trace::say_num(b"gateway frame bytes", frame.len() as u64);
+    trace::tally::count(trace::tally::Kind::FrameIn);
     let Some(incoming) = with_gateway_key(|key| parse_blob(frame, key)).flatten() else {
         trace::say(b"frame dropped: failed to authenticate under the session key");
         return;

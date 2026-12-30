@@ -41,6 +41,9 @@ pub fn note_control(text: &[u8]) -> Said {
     }
     if let Some(message) = field(text, "message") {
         quote(b"gateway says", message.as_bytes());
+    } else if kind.as_deref() == Some("send") {
+        // The gateway's word for each packet it took: counted, not said.
+        trace::tally::count(trace::tally::Kind::GatewaySend);
     } else if let Some(kind) = kind.as_ref() {
         quote(b"gateway control", kind.as_bytes());
     } else {

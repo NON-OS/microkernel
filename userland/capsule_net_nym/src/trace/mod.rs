@@ -22,6 +22,7 @@
 //! visible, so every step that can refuse says so and why.
 
 mod emit;
+pub mod tally;
 mod write;
 
-pub use emit::{say, say_num, say_text, say_two};
+pub use emit::{say, say_counts, say_num, say_text, say_two};
