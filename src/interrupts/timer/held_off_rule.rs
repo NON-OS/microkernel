@@ -31,6 +31,14 @@ pub const LINE_MAX: usize = 96;
 
 const NS_PER_MS: u64 = 1_000_000;
 
+/// Whether a firing that came late says interrupts were held off: not one
+/// taken in user mode, nor one that ended the idle halt (`sti; hlt`), as
+/// interrupts were open the whole time in both; its lateness is the CPU or
+/// its timer not run.
+pub const fn held_off(from_user: bool, halted: bool) -> bool {
+    !from_user && !halted
+}
+
 /// How late, in whole milliseconds, a firing at `now_ns` came for a timer
 /// armed for `armed_ns`, when that is past the bound; None for one on time,
 /// and so for a timer armed for no time (`u64::MAX`).
