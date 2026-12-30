@@ -20,6 +20,11 @@ use super::super::*;
 const SETTLE_SHORT: &str = "The Private side's 0x account holds too little ETH for this \
     network fee. Its address is on Receive, on the Private side.";
 
+/// A token payment whose fee the ETH held does not cover: the fee is paid
+/// in ETH whatever the token.
+const TOKEN_FEE_SHORT: &str = "Not enough ETH for the network fee. A token payment pays \
+    its fee in ETH, so this account needs some ETH as well.";
+
 /// The draft once the ETH held is known to cover its amount and its fee.
 pub(super) fn fund(state: &State, draft: Draft, eth: Option<u128>) -> Result<Draft, &'static str> {
     let eth = eth
@@ -38,6 +43,7 @@ pub(super) fn fund(state: &State, draft: Draft, eth: Option<u128>) -> Result<Dra
     if draft.value.saturating_add(draft.fee_cap_wei()) > eth {
         return Err(match draft.from {
             crate::wallet::send::Sender::Settle => SETTLE_SHORT,
+            crate::wallet::send::Sender::Open if draft.asset != ASSET_ETH => TOKEN_FEE_SHORT,
             crate::wallet::send::Sender::Open => {
                 "Not enough ETH for the amount and the network fee."
             }
