@@ -3,7 +3,7 @@
 use alloc::format;
 use alloc::string::String;
 
-use super::super::review_lines::{local_line, mode_line, net_line, route_line};
+use super::super::review_lines::{local_line, lock_line, mode_line, net_line, route_line};
 use super::super::{appearance, keyboard, mode, timezone};
 use super::table::{Answer, Table};
 use super::told;
@@ -40,7 +40,11 @@ pub fn draw(ctx: &Context) {
             Answer::edit("1", "Keyboard", latin1(keyboard::label(ctx.kbd_sel))),
             Answer::edit("2", "Time zone", latin1(&tz[..tz_len])),
         ],
-        &[Answer::edit("3", "Name", name), Answer::edit("4", "Computer", latin1(ctx.host.shown()))],
+        &[
+            Answer::edit("3", "Name", name),
+            Answer::edit("4", "Computer", latin1(ctx.host.shown()))
+                .means(lock_line(ctx).map(latin1).unwrap_or_default()),
+        ],
         &[
             Answer::edit("5", "Mode", latin1(kind)).means(latin1(means)),
             Answer::edit("6", "Wi-Fi", latin1(joined)).means(latin1(net_line(ctx))),

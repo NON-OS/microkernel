@@ -50,3 +50,23 @@ fn review_of_an_install_says_the_installer_opens() {
         check("setup_14_review_install", &install);
     }
 }
+
+#[test]
+fn review_says_a_passphrase_was_chosen_and_never_its_length() {
+    use setup_screen_proofs::lock::Stage;
+    for (w, h) in MODES {
+        let none = frame(REVIEW, w, h, |_| {});
+        let chosen = |text: &str| {
+            frame(REVIEW, w, h, |ctx| {
+                for ch in text.chars() {
+                    let _ = ctx.lock.new.push(ch);
+                }
+                ctx.lock.stage = Stage::Chosen;
+            })
+        };
+        let (short, long) = (chosen("eight ch"), chosen("a much longer passphrase than that"));
+        assert!(short.px != none.px, "a chosen passphrase is said at {w}x{h}");
+        assert!(short.px == long.px, "the length of the passphrase showed at {w}x{h}");
+        check("setup_14_review_lock_chosen", &short);
+    }
+}

@@ -55,6 +55,17 @@ pub fn route_line(ctx: &Context) -> &'static [u8] {
     }
 }
 
+/// Whether a lock screen passphrase was chosen, never how long it is, with
+/// none chosen the desktop asking for one when it starts. An install sets
+/// none here: the system it writes asks, and the mode's line says where.
+pub fn lock_line(ctx: &Context) -> Option<&'static [u8]> {
+    match (mode::keeps(ctx), ctx.lock.stage) {
+        (true, _) => None,
+        (false, crate::lock::Stage::Chosen) => Some(b"Lock screen passphrase chosen"),
+        (false, _) => Some(b"No lock screen passphrase: the desktop asks for one"),
+    }
+}
+
 /// Named here too, since finishing is what grants or revokes it.
 pub fn local_line(ctx: &Context) -> &'static [u8] {
     match (ctx.local_sel, mode::keeps(ctx)) {
