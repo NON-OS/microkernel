@@ -30,6 +30,7 @@ use super::answer::{answer, refused};
 use super::aside::set_aside;
 use super::aside_queue::KEPT_MAX as ASIDE_MAX;
 use super::owner::{look, owns};
+use super::save_taken::SHELL;
 use super::served::SERVED;
 use crate::linux::net::sock;
 
@@ -37,8 +38,6 @@ const OWN_INBOX: u64 = 0;
 /// Requests taken in one turn; the kernel lets a caller have 8 waiting.
 /// Frames kept for the input pump count apart, up to ASIDE_MAX.
 const BATCH: usize = 16;
-/// The desktop shell, the one sender a save now is answered for.
-const SHELL: &[u8] = b"desktop_shell";
 
 /// How often the serve loop looks while a connection is open, until the
 /// kernel wakes it when a frame arrives.

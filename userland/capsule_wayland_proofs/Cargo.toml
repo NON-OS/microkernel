@@ -33,6 +33,9 @@ nonos_app_skeleton = { package = "capsule_wayland_proofs_skeleton_shim", path = 
 nonos_toolkit = { path = "../toolkit", default-features = false }
 # The row kernels the bridge paint, blend and scale paths call.
 nonos_pixel_rows = { path = "../nonos_pixel_rows" }
+# The save now the shell asks the run role, which the input pump answers
+# while nothing is served (net/serve_one/save_taken.rs).
+nonos_serve_wire = { path = "../nonos_serve_wire" }
 # The host sockets, descriptors and mappings, for the server binary.
 libc = "0.2"
 

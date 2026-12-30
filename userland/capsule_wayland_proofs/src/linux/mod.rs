@@ -51,6 +51,25 @@ pub mod net {
         pub fn take_aside(_into: &mut [u8]) -> Option<(usize, u32)> {
             None
         }
+
+        thread_local! {
+            static SAVES: core::cell::RefCell<Vec<u32>> = const { core::cell::RefCell::new(Vec::new()) };
+        }
+
+        /// The shell's save now, as save_taken.rs takes it: a save frame is
+        /// answered there and is not input; here its sender is noted.
+        pub fn answer_save(frame: &[u8], sender: u32) -> bool {
+            let save = nonos_serve_wire::save::is_save(frame);
+            if save {
+                SAVES.with(|s| s.borrow_mut().push(sender));
+            }
+            save
+        }
+
+        /// The senders whose save now the input pump answered.
+        pub fn saves_answered() -> Vec<u32> {
+            SAVES.with(|s| s.borrow().clone())
+        }
     }
 }
 
