@@ -71,7 +71,7 @@ target = a[a.index("--target-dir") + 1]
 os.makedirs(os.path.join(target, "release"), exist_ok=True)
 packer = os.path.join(target, "release", "nonos-drive-pack")
 with open(packer, "w") as f:
-    f.write("""#!/usr/bin/env python3
+    f.write(f"#!{sys.executable}" + """
 import sys
 a = sys.argv
 roles = {"packages": 1, "models": 2}
@@ -161,6 +161,14 @@ echo "$*" >> "$FAKE_LOG/devnet.log"
 '''
 
 
+def runnable(text):
+    """`text` with its interpreter named by the path this machine has it at:
+    a build sandbox has no /bin/bash and no /usr/bin/env."""
+    first, rest = text.split("\n", 1)
+    at = {"#!/bin/bash": shutil.which("bash"), "#!/usr/bin/env python3": sys.executable}[first]
+    return f"#!{at}\n{rest}"
+
+
 def kernel_elf():
     """A kernel the loader would load: one PT_LOAD of 1 MiB at 2 MiB, in a
     file of more than a MiB, as a kernel is: the stamp counts it in MiB."""
@@ -239,7 +247,7 @@ class AfterTheSeal(unittest.TestCase):
         cls.bin.mkdir()
         cls.log.mkdir()
         for name, text in (("nix", NIX), ("cargo", CARGO), ("zstd", ZSTD), ("qemu.py", QEMU), ("anvil", ANVIL)):
-            (cls.bin / name).write_text(text)
+            (cls.bin / name).write_text(runnable(text))
             (cls.bin / name).chmod(0o755)
         cls.env = dict(os.environ, PATH=f"{cls.bin}:{os.environ['PATH']}", FAKE_BIN=str(cls.bin),
                        FAKE_LOG=str(cls.log), GITHUB_STEP_SUMMARY=str(cls.tmp / "summary.md"),
@@ -303,7 +311,7 @@ class AfterTheSeal(unittest.TestCase):
         cls.wallet = cls.start_wallet(cls.fresh)
         cls.rig = [cls.run_in(cls.fresh, script=step("pairs", "Walk ${{ matrix.pair }}"), PAIR=pid,
                               NONOS_SMP_RIG_CACHE=str(cls.tmp / "rig-cache"), **NO_NET) for pid in cls.pair_ids]
-        (cls.fresh / "tools/nonos-drive-pair").write_text(PAIR)
+        (cls.fresh / "tools/nonos-drive-pair").write_text(runnable(PAIR))
         cls.pairs = [cls.run_in(cls.fresh, script=step("pairs", "Walk ${{ matrix.pair }}"), PAIR=pid)
                      for pid in cls.pair_ids]
 
@@ -339,7 +347,7 @@ class AfterTheSeal(unittest.TestCase):
         that runs devnet.py, until its install boot starts."""
         venv = Path(cls.env["RUNNER_TEMP"]) / "venv/bin"
         venv.mkdir(parents=True)
-        (venv / "python3").write_text(DEVNET)
+        (venv / "python3").write_text(runnable(DEVNET))
         (venv / "python3").chmod(0o755)
         return cls.until_a_boot(where, step("wallet-fork", "Walk the wallet on a fork of mainnet"),
                                 NOX_ANVIL=str(cls.bin / "anvil"))
