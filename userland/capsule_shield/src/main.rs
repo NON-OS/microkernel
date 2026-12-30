@@ -38,6 +38,7 @@ mod jobs;
 mod ops;
 mod periodic;
 mod pool;
+mod pool_rule;
 mod random;
 mod reply;
 mod secret;
@@ -46,6 +47,5 @@ mod shield_fresh;
 mod steps;
 
 fn main() {
-    pool::start();
     service::run();
 }

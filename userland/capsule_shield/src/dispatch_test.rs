@@ -77,3 +77,12 @@ fn every_build_opens_the_mainnet_pool() {
     assert_eq!(dispatch(OP_LOCK, "").0, STATUS_OK);
     assert_eq!(field(&dispatch(OP_POOL_STATE, "").1, "open"), Some("0"));
 }
+
+#[test]
+fn the_first_request_builds_the_prover_pool_and_start_does_not() {
+    let _ = dispatch(0, "");
+    assert!(crate::pool::built());
+    assert!(crate::pool::ready() >= 1);
+    let main = include_str!("main.rs");
+    assert!(!main.contains("pool::"), "the pool is built at start again");
+}
