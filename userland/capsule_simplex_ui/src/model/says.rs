@@ -33,6 +33,16 @@ pub const MAKING_ADDRESS: &str = "making your address: SimpleX asks its relay ov
 /// The core could not read a link that looked like one.
 pub const BAD_LINK: &str = "SimpleX could not read that link: ask them to send it again, then \
      paste all of it here with Ctrl+L and Ctrl+V";
+/// The relay no longer gives the link out: its one use is spent, or whoever
+/// made it took it back.
+pub const USED_LINK: &str = "that link was used already or taken back: ask them for a new one, \
+     then paste it here with Ctrl+L and Ctrl+V";
+/// The link leads to someone the person has.
+pub const HAVE_THEM: &str = "nothing new to connect: that link is of someone in your chats, or of \
+     someone you are connecting to already";
+/// The link leads to a group the core did not join.
+pub const GROUP_SHUT: &str = "that group was not joined: you are in it or joining it already, or \
+     it needs a newer SimpleX";
 /// A name the core would not take on its first start.
 pub const NAME_RULE: &str = "SimpleX takes a name of letters, digits and single spaces, at most \
      50 characters, with none of # @ , . / ' \" `: type another and press Enter";

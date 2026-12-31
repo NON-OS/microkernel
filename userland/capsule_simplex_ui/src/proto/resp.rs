@@ -42,6 +42,9 @@ pub enum Resp {
     Invitation(String),
     /// `sentConfirmation`, `sentInvitation`: a connection we started is under way.
     Connecting,
+    /// `connectionPlan`, `contactAlreadyExists`: the core opened nothing for
+    /// the link, as the person has who it leads to, or is on the way there.
+    NotConnected { group: bool },
     /// `chatItemsDeleted`: items deleted, here, by the other side or by their
     /// time; each with the mark left in its place, when one is.
     /// The flag is true when the other side deleted them, not the person

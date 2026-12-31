@@ -98,6 +98,10 @@ pub fn resp(v: &Value) -> Option<Resp> {
         "userContactLinkCreated" => Resp::Address(link_in(v, "connLinkContact", "connReqContact")?),
         "invitation" => Resp::Invitation(link_in(v, "connLinkInvitation", "connReqInvitation")?),
         "sentConfirmation" | "sentInvitation" => Resp::Connecting,
+        "connectionPlan" => Resp::NotConnected {
+            group: v.at(&["connectionPlan", "type"]).str() == Some("groupLink"),
+        },
+        "contactAlreadyExists" => Resp::NotConnected { group: false },
         "chatItemsDeleted" => deleted(v),
         "groupChatItemsDeleted" => group_deleted(v)?,
         "contactDeleted" => Resp::ChatDeleted(contact(v)?.0),
