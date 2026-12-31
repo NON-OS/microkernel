@@ -53,6 +53,45 @@ linux python3 < hello.py
 linux nodejs < hello.js
 ```
 
-Not tested on NONOS in this release: each image was laid out and run on a
-Linux host, where every compiler built and ran a hello program and cargo
-built a crate with one vendored dependency offline.
+## Building in a box
+
+A build keeps its work in the home of the program, so the home of each
+toolchain image is sized for a build as it opens, from what the file store
+holds on the machine: half the bytes of the store, and the names one program
+may make there less the 1536 of its scratch folders, 80 MiB and 512 names on the
+smallest machine and 1 GiB and 6656 names from 8 GiB of memory
+([home.rs:66-78](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L66-L78 "build_home"),
+[home_listings.rs:163](../../userland/capsule_linux/src/linux/app/home_listings.rs#L163 "BUILDS")).
+A build past it fails with "No space left on device", and the Terminal
+says once a run that the home is full, with its size and names
+([files and persistence](files-persistence.md#the-home-of-a-linux-app)).
+
+Measured on a Linux host with the images' own toolchains: cargo building
+ripgrep 15.2.0 with no incremental state leaves 106 MB in 469 names; go
+building a program that serves HTTP keeps 92 MB of cache in 1702 names,
+and as much again of work while it builds.
+
+- Go keeps that work in the home, not in the 16 MiB of `/tmp`, and cargo
+  keeps no incremental state, which a first build in a new box pays for in
+  names with nothing to reuse: each box starts with `GOTMPDIR=/root` and
+  `CARGO_INCREMENTAL=0`, and a setting of your own replaces either
+  ([env.rs:63-64](../../userland/capsule_linux/src/linux/env.rs#L63-L64 "GOTMPDIR")).
+- The image keeps the sources of ripgrep 15.2.0, with its vendored crates,
+  at `/usr/src/ripgrep-15.2.0`, read-only. Build it where it lies, into a
+  folder of the home:
+
+```
+cargo build --offline --locked --manifest-path /usr/src/ripgrep-15.2.0/Cargo.toml --config /usr/src/ripgrep-15.2.0/.cargo/config.toml --target-dir rgt
+linux rust rgt/debug/rg --version
+```
+
+What a program in a box prints stays in the Terminal; `> file` keeps it in
+a NONOS file ([Linux programs: files and network](linux-programs-files-and-network.md)).
+
+Not shown on a booted NONOS yet: the rows lang-c, lang-rust, lang-go and
+lang-node-python of the test image build and run each language this way
+and pass on what the built program printed
+([rows.toml](../../tools/nonos_test_image/rows.toml)); no boot has run them
+in this release. Each image was laid out and run on a Linux host, where
+every compiler built and ran a hello program and cargo built a crate with
+one vendored dependency offline.

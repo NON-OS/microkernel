@@ -6,7 +6,9 @@
 # A language word installs its image from the stick on first use and runs
 # inside it (capsule_terminal language.rs); what it prints stays on the
 # screen, so its row waits for the [TERM-LANG] line the Terminal leaves when
-# the word ends, with its status, and keeps a picture of the output.
+# the word ends, with its status, and keeps a picture of the output. What a
+# program it built prints goes to a file of /home (the own > of the shell) and
+# cpython prints it, so the item passes on the own words of the built program.
 # `own` are the lines the item's own command prints, which no file of the
 # tree holds; `upstream` those a program built from pinned sources prints.
 # rg and sd hold no Debug (their Capsule.mk), so their output is written to a
@@ -29,28 +31,35 @@ steps = ["type:cc --version", "key:ret",
          "key:ret", "wait:20",
          "type:cc -o hello hello.c", "key:ret",
          "until:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:600",
-         "type:linux --in gcc ./hello", "key:ret", "wait:20", "shot:c-hello"]
-own = ["[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0"]
+         "type:linux --in gcc ./hello > /home/full-run-c.txt", "key:ret", "wait:20",
+         "type:cpython -c \"print('full-run'+' c', open('/home/full-run-c.txt').read().strip())\"",
+         "key:ret", "until:full-run c hello from C:180", "shot:c-hello"]
+own = ["[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0", "full-run c hello from C"]
 
 [[item]]
 stage = "terminal"
 name = "make and C"
-steps = ['''type:linux --in gcc sh -c "printf 'run: hello\n\t./hello\n' > Makefile && rm -f hello"''',
+steps = ['''type:linux --in gcc sh -c "printf 'run: hello\n\t./hello > made.txt\n' > Makefile && rm -f hello"''',
          "key:ret", "wait:20",
          "type:make run", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600", "shot:make"]
-own = ["[TERM-LANG] linux.nonos-image-gcc: make ended with status 0"]
+         "until:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600",
+         "type:linux --in gcc cat made.txt > /home/full-run-make.txt", "key:ret", "wait:20",
+         "type:cpython -c \"print('full-run'+' make', open('/home/full-run-make.txt').read().strip())\"",
+         "key:ret", "until:full-run make hello from C:180", "shot:make"]
+own = ["[TERM-LANG] linux.nonos-image-gcc: make ended with status 0", "full-run make hello from C"]
 
 [[item]]
 stage = "terminal"
 name = "cargo build of ripgrep 15, offline"
 steps = ["type:cargo --version", "key:ret",
          "until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:2400",
-         "type:linux --in rust sh -c \"cp -r /usr/src/ripgrep-15.2.0 rg15\"", "key:ret", "wait:60",
-         "type:cargo build --offline --config rg15/.cargo/config.toml --manifest-path rg15/Cargo.toml",
-         "key:ret", "until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:3600",
-         "type:linux --in rust rg15/target/debug/rg --version", "key:ret", "wait:20", "shot:cargo"]
-own = ["[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0"]
+         "type:cargo build --offline --locked --manifest-path /usr/src/ripgrep-15.2.0/Cargo.toml --config /usr/src/ripgrep-15.2.0/.cargo/config.toml --target-dir rgt",
+         "key:ret", "until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:5400",
+         '''type:linux --in rust sh -c "printf 'one\nfull-run needle 7\n' > needle.txt"''', "key:ret", "wait:20",
+         "type:linux --in rust rgt/debug/rg -n needle needle.txt > /home/full-run-rg15.txt", "key:ret", "wait:20",
+         "type:cpython -c \"print('full-run'+' rg15', open('/home/full-run-rg15.txt').read().strip())\"",
+         "key:ret", "until:full-run rg15 2:full-run needle 7:180", "shot:cargo"]
+own = ["[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0", "full-run rg15 2:full-run needle 7"]
 
 [[item]]
 stage = "terminal"
@@ -61,8 +70,10 @@ steps = ["type:go version", "key:ret",
          "key:ret", "wait:20",
          "type:go build -C hi -o hi .", "key:ret",
          "until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800",
-         "type:linux --in go hi/hi", "key:ret", "wait:20", "shot:go"]
-own = ["[TERM-LANG] linux.nonos-image-go: go ended with status 0"]
+         "type:linux --in go hi/hi > /home/full-run-go.txt", "key:ret", "wait:20",
+         "type:cpython -c \"print('full-run'+' go', open('/home/full-run-go.txt').read().strip())\"",
+         "key:ret", "until:full-run go hello from Go:180", "shot:go"]
+own = ["[TERM-LANG] linux.nonos-image-go: go ended with status 0", "full-run go hello from Go"]
 
 [[item]]
 stage = "terminal"
@@ -71,9 +82,10 @@ steps = ["type:node --version", "key:ret",
          "until:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:1800",
          '''type:linux --in nodejs sh -c "printf 'console.log(\042hello from node\042, 6*7)\n' > hi.js"''',
          "key:ret", "wait:20",
-         "type:node hi.js", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:600", "shot:node"]
-own = ["[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0"]
+         "type:linux --in nodejs node hi.js > /home/full-run-node.txt", "key:ret", "wait:30",
+         "type:cpython -c \"print('full-run'+' node', open('/home/full-run-node.txt').read().strip())\"",
+         "key:ret", "until:full-run node hello from node 42:180", "shot:node"]
+own = ["[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0", "full-run node hello from node 42"]
 
 [[item]]
 stage = "terminal"
