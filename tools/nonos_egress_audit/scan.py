@@ -23,7 +23,7 @@ import re
 from .lexer import code, host_of, uncomment
 
 TLDS = ("net|org|com|io|co|systems|xyz|dev|app|eth|onion|anyone|ai|cloud|info|me|tv|cc"
-        "|de|uk|fr|nl|ch|eu|us|ca|jp|ru|cn|se|no|fi|at|be|pl|cz|sh|to|gg|ly|is|im")
+        "|de|uk|fr|nl|ch|eu|us|ca|jp|ru|cn|se|no|fi|at|be|pl|cz|sh|to|gg|ly|is|im|network|software")
 HOST = re.compile(r'["\']((?:https?|wss?)://[^"\'\s]+|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:%s))'
                   r'[:/"\']' % TLDS, re.I)
 QUAD = re.compile(r"(?:\[|Ipv4Addr::new\()\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,"

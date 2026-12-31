@@ -59,12 +59,14 @@ class Egress(Case):
         main = self.root / "userland/capsule_dial/src/main.rs"
         main.write_text(main.read_text() + 'const A: Ipv4Addr = Ipv4Addr::new(198, 51, 100, 9);\n'
                         'const B: &str = "198.51.100.10:8080";\n'
+                        "const D: &str = \"rpc.example.network\";\n"
                         "/* const C: &str = \"https://hidden.example.org\";\n*/\n")
         (main.parent / "fetch.py").write_text("URL = 'https://Upper.Example.NET/x'\n")
         found = audit(self.root, "")[1]
         self.assertIn("198.51.100.9", found)
         self.assertIn("198.51.100.10", found, "an address written as a dotted string, port and all")
         self.assertIn("upper.example.net", found)
+        self.assertIn("rpc.example.network", found, "a longer ending is a host too")
         self.assertNotIn("hidden.example.org", found)
 
     def test_a_colour_blend_does_not_make_a_table_an_address(self):
