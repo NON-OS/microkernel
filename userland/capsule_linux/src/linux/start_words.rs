@@ -22,7 +22,11 @@ use alloc::format;
 use alloc::string::String;
 
 /// Markers whose step has already said why, in words, to the Terminal.
-const SAID: [&[u8]; 2] = [b"[LINUX] unproven program\n", b"[LINUX] listed arguments refused\n"];
+const SAID: [&[u8]; 3] = [
+    b"[LINUX] unproven program\n",
+    b"[LINUX] listed arguments refused\n",
+    b"[LINUX] not started in its image\n",
+];
 
 /// What each marker means, in a few words.
 const WHY: [(&[u8], &str); 9] = [

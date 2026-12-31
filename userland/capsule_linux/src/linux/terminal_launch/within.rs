@@ -14,15 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `linux --in <image> <program>`: a program of an installed app image run
-//! inside that image, as the Terminal's language words name one (`make` of
-//! the gcc image, `npm` of nodejs). The image's closure is loaded first, so
-//! its packs and the programs it keeps under the box (guest/links_box.rs)
-//! are what the program finds; the program starts as the image's own
-//! program would exec it, inside the listing's box and its home
-//! (start_guest.rs); and a `#!` script starts its interpreter with the
-//! script as its first argument, as an execve of it would. Without the
-//! image installed, nothing runs and that is said.
+//! `linux --in <image> <program>`: a program run inside an installed app
+//! image, as the Terminal's language words name one (`make` of the gcc
+//! image, `npm` of nodejs) and as a person names one they built there
+//! (`./hello`). The image's closure is loaded first, so its packs and the
+//! programs it keeps under the box (guest/links_box.rs) are what the
+//! program finds. The image's own program is proved and its box and home
+//! opened, and then the one named starts as an execve of it would
+//! (call/spawn/exec_resolve.rs): a path without a leading `/` is in the
+//! home, a `#!` script starts its interpreter, and a program the image has
+//! not is BusyBox's own, `sh` among them. Without the image installed,
+//! nothing runs and that is said.
 
 use alloc::format;
 use alloc::vec::Vec;
@@ -30,9 +32,12 @@ use core::cell::RefCell;
 
 use super::super::launch::Launch;
 use super::find::text;
+use crate::linux::abi::errno;
+use crate::linux::app::bind;
+use crate::linux::call::spawn::exec_resolve::{resolve, Program};
 use crate::linux::file::family::{choose, run_name};
 use crate::linux::file::{key, store_read};
-use crate::linux::guest::Links;
+use crate::linux::guest::{Guest, Links};
 use crate::linux::say::say;
 
 struct In(RefCell<Option<Vec<u8>>>);
@@ -40,6 +45,10 @@ struct In(RefCell<Option<Vec<u8>>>);
 unsafe impl Sync for In {}
 
 static IN: In = In(RefCell::new(None));
+
+/// The step a program that did not start in its image ends at, which has
+/// said why (start_words.rs).
+const NOT_STARTED: &[u8] = b"[LINUX] not started in its image\n";
 
 /// The image `--in` named, kept for the launch.
 pub(in crate::linux) fn name(word: &[u8]) {
@@ -51,8 +60,8 @@ pub(super) fn named() -> Option<Vec<u8>> {
     IN.0.borrow().clone()
 }
 
-/// `program` of the image `word`, with `args`; None, said, when the image
-/// is not installed or the program cannot be read.
+/// The program of the image `word`, to start `program` in with `args`;
+/// None, said, when the image is not installed or its program unread.
 pub(super) fn launch(word: &[u8], program: &[u8], args: Vec<Vec<u8>>, max: u32) -> Option<Launch> {
     let Some(pkg) = crate::linux::install::image_word(word) else {
         say(format!("linux: --in {}: no app image is named so\n", text(word)).as_bytes());
@@ -65,29 +74,50 @@ pub(super) fn launch(word: &[u8], program: &[u8], args: Vec<Vec<u8>>, max: u32) 
         return None;
     };
     crate::linux::file::pack::run_closure(crate::linux::install::closure(pkg));
-    let links = Links::try_load().ok();
-    let (named, path) = super::super::terminal_path::find(program, links.as_ref());
-    let read = |path: &[u8]| match store_read(&key(path), max) {
-        Ok(bytes) => Some(bytes),
+    let bytes = match store_read(&key(&own), max) {
+        Ok(bytes) => bytes,
         Err(why) => {
-            say(format!("linux: --in {}: {} unread: {why}\n", text(word), text(path)).as_bytes());
-            None
+            say(format!("linux: --in {}: {} unread: {why}\n", text(word), text(&own)).as_bytes());
+            return None;
         }
     };
-    let bytes = read(&path)?;
-    let (path, bytes, args, argv0) = match crate::linux::call::spawn::exec_shebang::parse(&bytes) {
-        Some(interp) => {
-            let at = match &links {
-                Some(l) => l.follow(interp.path, true),
-                None => interp.path,
-            };
-            let mut words: Vec<Vec<u8>> = interp.arg.into_iter().collect();
-            words.push(named);
-            words.extend(args);
-            (at.clone(), read(&at)?, words, None)
-        }
-        None => (path.clone(), bytes, args, (path != named).then_some(named)),
+    // A bare name is looked for along the PATH, as a shell does; a path is
+    // left as typed, for the home it may be in is not open yet.
+    let first = match program.contains(&b'/') {
+        true => program.to_vec(),
+        false => super::super::terminal_path::find(program, Links::try_load().ok().as_ref()).0,
     };
-    let under = read(&own)?;
-    Some(Launch { argv0, under: Some((own, under)), ..Launch::store(path, bytes, args) })
+    let mut inside = alloc::vec![first];
+    inside.extend(args);
+    Some(Launch { inside: Some(inside), ..Launch::store(own, bytes, Vec::new()) })
+}
+
+/// `named`, a program and its arguments, read and proved for `guest`, whose
+/// box and home are those of its image, and the guest's box narrowed to it.
+/// A script runs under the policy of its interpreter, never wider than the
+/// box of the image.
+pub(in crate::linux) fn step_in(
+    guest: &mut Guest,
+    named: &[Vec<u8>],
+) -> Result<Program, &'static [u8]> {
+    let first = named.first().map_or(&b""[..], |n| &n[..]);
+    let program = resolve(&guest.links, &guest.cwd, first, named).map_err(|e| {
+        let why = match e {
+            e if e == errno::fail(errno::ENOENT) => "no such program in the image or in its home",
+            e if e == errno::fail(errno::EPERM) => "nothing vouches for it on this machine",
+            e if e == errno::fail(errno::ELOOP) => "its scripts name each other without end",
+            _ => "it could not be read",
+        };
+        say(format!("linux: {} does not start: {why}\n", text(first)).as_bytes());
+        NOT_STARTED
+    })?;
+    let app = match program.argv.len() == named.len() {
+        true => program.app,
+        false => bind(&program.path, &program.bytes).map_err(|why| {
+            say(format!("linux: {} does not start: {why}\n", text(first)).as_bytes());
+            NOT_STARTED
+        })?,
+    };
+    guest.app = guest.app.exec(&crate::linux::boxed::exec_program(app));
+    Ok(program)
 }

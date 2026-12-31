@@ -33,22 +33,6 @@ pub(super) use prove::prove;
  */
 pub(super) fn start(guest: &mut Guest, launch: Launch) -> Result<(), &'static [u8]> {
     let (path, bytes) = (&launch.path[..], &launch.bytes[..]);
-    /* Run inside an image: its own program, proved first, is what the
-     * program starts as an exec of (terminal_launch/within.rs). */
-    let under = match &launch.under {
-        Some((own, image)) => match prove(own, image, &launch.origin) {
-            Ok(app) => Some(app),
-            Err(why) => {
-                let line = alloc::format!(
-                    "linux: {} does not run: the proof of its image's program was refused ({why})\n",
-                    alloc::string::String::from_utf8_lossy(path)
-                );
-                say(line.as_bytes());
-                return Err(&b"[LINUX] unproven program\n"[..]);
-            }
-        },
-        None => None,
-    };
     guest.app = match prove(path, bytes, &launch.origin) {
         Ok(app) => app,
         Err(why) => {
@@ -67,26 +51,33 @@ pub(super) fn start(guest: &mut Guest, launch: Launch) -> Result<(), &'static [u
         super::net::grant::keep(guest.app.policy.encode());
         super::start_time::reached(super::start_time::PROVED);
     }
-    // Its home is the listing's, and its box no more than the listing's.
-    let home = under.as_ref().map(|u| (u.policy.listing_id, u.policy.program_blake3));
-    if let Some(under) = under {
-        guest.app = under.exec(&super::boxed::exec_program(guest.app));
-    }
     guest.app = super::boxed::narrow(guest.app);
     super::terminal_hand::to_terminal(guest)?;
     super::seal_note::seal_app(&guest.app.app_id);
     super::app::grant(&guest.app);
-    let (listing, program) =
-        home.unwrap_or((guest.app.policy.listing_id, guest.app.policy.program_blake3));
-    let key = super::app::home_key(&listing, &program);
+    let policy = guest.app.policy;
+    let key = super::app::home_key(&policy.listing_id, &policy.program_blake3);
     super::start_home::open(guest, key)?;
+    // Run inside an image: this is its program, whose box and home are now
+    // the guest's, and the one named starts in them (within.rs).
+    let named = match &launch.inside {
+        Some(named) => Some(super::terminal_launch::within::step_in(guest, named)?),
+        None => None,
+    };
+    let bytes = named.as_ref().map_or(bytes, |n| &n.bytes[..]);
     let (image, entry, interp_base) = image::program(guest, bytes).map_err(|e| e.why())?;
     if run {
         super::start_time::reached(super::start_time::LOADED);
     }
     guest.map(STACK_TOP - STACK_SIZE, STACK_SIZE, true, false);
-    let mut argv = alloc::vec![launch.argv0.clone().unwrap_or_else(|| path.to_vec())];
-    argv.extend(super::app::start_args(&launch, &guest.app.policy)?);
+    let argv = match named {
+        Some(named) => named.argv,
+        None => {
+            let mut argv = alloc::vec![launch.argv0.clone().unwrap_or_else(|| path.to_vec())];
+            argv.extend(super::app::start_args(&launch, &guest.app.policy)?);
+            argv
+        }
+    };
     let env = super::env::with_pwd(&guest.cwd, super::gtk_prep::mesa());
     let rsp = image::build(guest, STACK_TOP, &image, interp_base, &argv, &env)
         .ok_or(&b"[LINUX] stack refused\n"[..])?;
