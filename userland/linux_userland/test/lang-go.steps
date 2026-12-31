@@ -39,6 +39,10 @@ key:ret
 then:[SETUP] screen 12 of 14: apps:300
 key:ret
 then:[SETUP] screen 13 of 14: local software:300
+# One row down, "Also software installed here": without it the install of a
+# language stops with nothing written.
+key:down
+wait:2
 key:ret
 then:[SETUP] screen 14 of 14: review:300
 shot:review
