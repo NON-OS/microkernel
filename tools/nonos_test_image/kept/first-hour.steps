@@ -14,8 +14,10 @@
 #     capsule_terminal nox/open_name.rs)
 #   a text written in the Editor window, saved by Ctrl+S to the path it asks
 #     for (capsule_text_editor ctrl_save.rs, path_prompt.rs), and read back
-#     by CPython on serial as kept/second.steps reads its file; the Terminal
-#     way of keeping a file is the kept-first row (kept/first.steps)
+#     by CPython on serial as kept/second.steps reads its file; it is kept
+#     past power off by File, Save and Keep and the yes in Files (Editor
+#     save_keep.rs, Files pick.rs); the Terminal way of keeping a file is
+#     the kept-first row (kept/first.steps)
 #   lock by Super+L and unlock: lock-wake.steps (capsule_desktop_shell/test)
 #   power off by the Power key: tools/nonos_boot_walk/off.steps
 #   start, unlock and the text read on serial: kept/second.steps
@@ -135,6 +137,29 @@ a:type:/home/first-hour.txt
 a:key:ret
 a:wait:5
 a:shot:saved
+# Save alone lasts until power off. File, Save and Keep asks Files, whose
+# window takes the yes.
+a:key:f10
+a:wait:1
+a:key:down
+a:key:down
+a:key:down
+a:key:down
+a:wait:1
+a:shot:keep-row
+a:key:ret
+a:wait:3
+a:shot:keep-asked
+a:key:ctrl+alt+t
+a:then:[APP] Terminal: window raised:60
+a:type:files
+a:key:ret
+a:then:[APP] File Manager: window raised:60
+a:wait:3
+a:shot:keep-yes
+a:key:ret
+a:none:[VFS] refused persist:15
+a:shot:kept
 # Ctrl+` goes to the window in front; the Terminal, still in its shell, is
 # raised by Ctrl+Alt+T instead.
 a:key:ctrl+alt+t
