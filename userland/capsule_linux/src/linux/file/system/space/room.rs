@@ -20,8 +20,8 @@
 /* The room a mount has. */
 
 use super::super::super::{private, resolve};
-use super::super::declared::{HOME_NAMES, PRIVATE, PRIVATE_NAMES};
-use super::home_size::home_bytes;
+use super::super::declared::{PRIVATE, PRIVATE_NAMES};
+use super::home_size::{home_bytes, home_names};
 use super::quota::names_free;
 use super::used::{copies, kept, under};
 
@@ -53,8 +53,8 @@ pub fn of(point: &str, opts: &str) -> Result<Room, i64> {
             Ok(Room {
                 blocks: home_bytes() / BSIZE,
                 free: home_bytes().saturating_sub(now.bytes) / BSIZE,
-                files: HOME_NAMES,
-                files_free: HOME_NAMES.saturating_sub(now.names),
+                files: home_names(),
+                files_free: home_names().saturating_sub(now.names),
             })
         }
         /* The scratch mounts share one quota, of bytes and of names. */

@@ -25,5 +25,5 @@
 mod allow;
 mod kept;
 
-pub use allow::{allows, copies_allow, home_allows};
+pub use allow::{allows, copies_allow, home_allows_in};
 pub use kept::{names_free, Kept};

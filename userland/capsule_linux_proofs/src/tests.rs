@@ -26,6 +26,7 @@ mod attest_seen_tests;
 mod attest_words_tests;
 mod box_only_tests;
 mod boxed;
+mod build_env_tests;
 mod calls;
 mod chown_found_tests;
 mod committed_policy_tests;
