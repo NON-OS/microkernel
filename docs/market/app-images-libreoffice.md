@@ -14,8 +14,8 @@ is the one on [the build page](app-images-build.md), with `--release v3.25`. The
 
 | | 7.6.7.2-r0 | 25.8.7.3-r5 |
 |---|---|---|
-| measurement | `21c53553…b68538` | `4ed8c773…09ce13` ([entry](../../nonos-data/market/images/linux.nonos-image-libreoffice.json#L7 "measurement")) |
-| image | 225048892 bytes | 323791411 bytes |
+| measurement | `21c53553…b68538` | `c7daac9f…498b4c` ([entry](../../nonos-data/market/images/linux.nonos-image-libreoffice.json#L7 "measurement")) |
+| image | 225048892 bytes | 323793183 bytes |
 | packages | 245 | 309 |
 | image version | 1 | 2 (files larger than a pack, `libLLVM.so.23.1` among them, in pieces) |
 
