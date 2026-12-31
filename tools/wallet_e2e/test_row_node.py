@@ -35,6 +35,14 @@ def request(body):
     return b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: " + str(len(raw)).encode() + b"\r\n\r\n" + raw
 
 
+class Behind:
+    """What stands for the public nodes in the tests of fork_from."""
+    url = "http://127.0.0.1:1"
+
+    def said(self):
+        return "a.example: too many requests"
+
+
 class ForkFrom(unittest.TestCase):
     def setUp(self):
         self.stopped = []
@@ -43,59 +51,41 @@ class ForkFrom(unittest.TestCase):
     def tearDown(self):
         fork.stop = self.real_stop
 
-    def test_the_first_node_that_serves_the_fork_is_taken(self):
-        nodes = {"https://a.example": (None, "anvil exited (1) before it answered"),
-                 "https://b.example": (Node(), None), "https://c.example": (Node(), None)}
-        answers = {"https://b.example": "0x", "https://c.example": "0x6080"}
-        tried = []
-
-        def start(url, port):
-            tried.append(url)
-            self.url = url
-            return nodes[url]
-
-        node, url = row_node.fork_from(list(nodes), 8555, start, 
-                                       lambda to, method, *a, **k: [] if method == "eth_getLogs"
-                                       else answers[self.url])
-        self.assertEqual(url, "https://c.example")
-        self.assertEqual(tried, list(nodes))
-        self.assertEqual(len(self.stopped), 1, "the node that served no code is stopped")
-
-    def test_none_answering_is_red_with_each_node_and_why(self):
-        def ask(*a, **k):
-            raise fork.Down("eth_getCode: the node did not answer (TimeoutError)")
-
-        with self.assertRaises(row_node.NoNode) as e:
-            row_node.fork_from(["https://a.example/k", "https://b.example"], 8555,
-                               lambda url, port: (Node(), None), ask)
-        said = str(e.exception)
-        self.assertIn("no public mainnet node served the fork", said)
-        self.assertIn("a.example: eth_getCode", said)
-        self.assertIn("b.example: eth_getCode", said)
-        self.assertNotIn("/k", said, "a node is named by its host")
-
-    def test_no_nodes_is_red_too(self):
-        with self.assertRaises(row_node.NoNode):
-            row_node.fork_from([], 8555, lambda *a: (Node(), None), lambda *a, **k: "0x60")
-
-
-    def test_a_node_that_serves_no_logs_of_the_pool_is_passed_over(self):
+    def refused(self, start=lambda url, port: (Node(), None), code="0x6080", logs=(), unfit=None):
         def ask(to, method, *a, **k):
-            if method != "eth_getLogs":
-                return "0x6080"
-            if self.url == "https://a.example":
-                raise fork.Down("eth_getLogs: up to a 10 block range")
-            self.assertEqual(int(a[0]["fromBlock"], 16), row_node.pool_pin()[1])
-            return []
+            got = list(logs) if method == "eth_getLogs" and logs is not None else code
+            if isinstance(got, Exception):
+                raise got
+            return got
+        try:
+            row_node.fork_from(Behind(), 8555, start, ask, unfit or (lambda port: None))
+        except row_node.NoNode as e:
+            return str(e)
+        return None
 
-        def start(url, port):
-            self.url = url
-            return Node(), None
+    def test_a_fork_counts_once_all_the_cases_read_is_there(self):
+        self.assertIsNone(self.refused())
+        self.assertEqual(self.stopped, [])
 
-        urls = ["https://a.example", "https://b.example"]
-        self.assertEqual(row_node.fork_from(urls, 8555, start, ask)[1], urls[1])
-        with self.assertRaisesRegex(row_node.NoNode, "a.example: it serves no logs of the pool"):
-            row_node.fork_from(urls[:1], 8555, start, ask)
+    def test_each_thing_missing_stops_it_and_is_said_with_the_nodes(self):
+        def down(port):
+            raise fork.Down("eth_call: pruned history unavailable")
+        for say, how in (("no code for the NOX contract", {"code": "0x"}),
+                         ("no logs of the pool", {"logs": None}),
+                         ("eth_getCode: no answer", {"code": fork.Down("eth_getCode: no answer")}),
+                         ("the holder is short", {"unfit": lambda port: "the holder is short"}),
+                         ("pruned history", {"unfit": down})):
+            self.stopped.clear()
+            why = self.refused(**how)
+            self.assertIn("no public mainnet node served the fork", why)
+            self.assertIn(say, why)
+            self.assertIn("a.example: too many requests", why)
+            self.assertEqual(len(self.stopped), 1, say)
+
+    def test_anvil_not_up_is_said(self):
+        why = self.refused(start=lambda url, port: (None, "anvil not found"))
+        self.assertIn("anvil not found", why)
+        self.assertEqual(self.stopped, [])
 
 
 class Mined(unittest.TestCase):

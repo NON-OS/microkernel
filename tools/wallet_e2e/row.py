@@ -9,8 +9,8 @@ against a fork of mainnet, with no person asked, one line per case.
         [--node URL ...] [--dry-run]
 
 anvil (NOX_ANVIL or anvil on PATH) forks mainnet on 127.0.0.1:8555
-through the first public node that serves the fork (row_node.NODES, or
-each --node in turn); none serving it fails the row by that name.
+through public nodes (row_public.NODES, or each --node), one request
+through any that answers it; none answering fails the row by that name.
 The fork is of block fork.FORK_BLOCK, past the depth 26 pool's first
 block, and holds what the wallet of a development image reads there:
 mainnet's NOX and USDC and that pool, which its Local dev chain names
@@ -49,6 +49,7 @@ import cases  # noqa: E402
 import fork  # noqa: E402
 import image  # noqa: E402
 import row_node  # noqa: E402
+import row_public  # noqa: E402
 import row_steps  # noqa: E402
 
 FRONT, BACK = image.FRONT, image.BACK
@@ -310,7 +311,7 @@ class Machine:
 
 def dry_run(a, say=print):
     say(f"node    anvil on {fork.local(BACK)}, chain 31337, fork block {fork.FORK_BLOCK}, "
-        f"through the first of: {', '.join(row_node.host(u) for u in a.node)}")
+        f"through any of: {', '.join(row_public.host(u) for u in a.node)}")
     say(f"pool    {row_node.pool_pin()[0]} with code on the fork, holders that cover the fund case")
     say(f"relay   {fork.local(FRONT)} to {fork.local(BACK)}")
     say(f"install {INSTALL_STEPS.relative_to(ROOT)} on {a.image}")
@@ -326,10 +327,10 @@ def main(argv=None):
     ap.add_argument("--image", default=ti.IMAGE)
     ap.add_argument("--out", type=Path, default=Path("target/rows/wallet-fork"))
     ap.add_argument("--node", action="append", metavar="URL",
-                    help="a public mainnet node to fork through, tried in the order given")
+                    help="a public mainnet node to fork through, asked in the order given")
     ap.add_argument("--dry-run", action="store_true", help="print each step, run none")
     a = ap.parse_args(argv)
-    a.node = a.node or list(row_node.NODES)
+    a.node = a.node or list(row_public.NODES)
     missing = [c["case"] for c in cases.CASES if c["case"] not in row_steps.STEPS]
     if missing:
         raise SystemExit(f"row.py: no row steps for: {'; '.join(missing)}")
@@ -339,15 +340,14 @@ def main(argv=None):
     a.out.mkdir(parents=True, exist_ok=True)
     if not fork.port_free(FRONT):
         return say_red(a.out, f"port {FRONT} is taken")
+    public = row_public.Public(a.node)
     try:
-        node, url = row_node.fork_from(a.node, BACK)
+        node = row_node.fork_from(public, BACK, unfit=ready)
     except row_node.NoNode as e:
+        public.close()
         return say_red(a.out, str(e))
     relay, box = None, Machine(a.image, a.out)
     try:
-        print(f"row.py: the fork reads mainnet through {row_node.host(url)}", flush=True)
-        if why := ready():
-            return say_red(a.out, why)
         heard = row_node.Heard()
         relay = image.Relay(FRONT, BACK, heard)
         state = Walk(heard, relay)
@@ -377,6 +377,8 @@ def main(argv=None):
         if relay:
             relay.close()
         fork.stop(node)
+        public.close()
+        print(f"row.py: the fork read mainnet through {public.counts()}", flush=True)
     print("\n".join(lines))
     return 1 if any(not l.startswith(("PASS", "NOT RUN")) for l in lines) else 0
 

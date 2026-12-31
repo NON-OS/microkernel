@@ -1,0 +1,46 @@
+[
+ {
+  "name": "an-error-taken-as-an-answer",
+  "file": "tools/wallet_e2e/row_public.py",
+  "old": "        if error is not None or \"result\" not in one:",
+  "new": "        if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_public"
+  ]
+ },
+ {
+  "name": "a-tired-node-asked-first",
+  "file": "tools/wallet_e2e/row_public.py",
+  "old": "key=lambda u: at[u] if at[u] > now else 0.0)",
+  "new": "key=lambda u: 0.0)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_public"
+  ]
+ },
+ {
+  "name": "a-node-never-rested",
+  "file": "tools/wallet_e2e/row_public.py",
+  "old": "if at[u] > now else 0.0)",
+  "new": "if at[u] else 0.0)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_public"
+  ]
+ },
+ {
+  "name": "one-round-only",
+  "file": "tools/wallet_e2e/row_public.py",
+  "old": "        for n in range(ROUNDS):",
+  "new": "        for n in range(1):",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_public"
+  ]
+ }
+]

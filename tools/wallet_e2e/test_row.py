@@ -337,7 +337,7 @@ class NoNode(unittest.TestCase):
                 mock.patch.object(row_node, "fork_from", side_effect=AssertionError("a node started")):
             self.assertEqual(row.main(["--dry-run", "--node", "https://n.example/key"]), 0)
         text = said.getvalue()
-        self.assertIn("through the first of: n.example", text)
+        self.assertIn("through any of: n.example", text)
         self.assertNotIn("/key", text)
         self.assertEqual(len(re.findall(r"^\d\d ", text, re.M)), len(cases.CASES))
 

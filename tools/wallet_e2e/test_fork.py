@@ -366,5 +366,20 @@ class RunLines(unittest.TestCase):
         self.assertLess(time.monotonic() - began, 5)
 
 
+class Port(unittest.TestCase):
+    def test_a_port_is_free_once_its_listener_is_gone_and_not_before(self):
+        with socket.socket() as heard:
+            heard.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            heard.bind(("127.0.0.1", 0))
+            heard.listen()
+            port = heard.getsockname()[1]
+            self.assertFalse(fork.port_free(port))
+            asker = socket.create_connection(("127.0.0.1", port))
+            heard.accept()[0].close()
+            asker.recv(1)
+            asker.close()
+        self.assertTrue(fork.port_free(port), "its last connection still closes")
+
+
 if __name__ == "__main__":
     unittest.main()
