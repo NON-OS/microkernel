@@ -2,8 +2,8 @@
 # checks of the loader, the desktop, what runs and what the kernel proves of
 # it, the City and its street, then a program written key by key in the
 # Editor and run in the Terminal, where fireworks turn into the words.
-# films/new-year-1080.toml cuts the waits and setup out; what stays runs in real
-# time.
+# films/new-year-1080.toml cuts the waits out and keeps a glance at the screens
+# of setup; what stays runs in real time.
 #
 # Power on: firmware, then the boot menu, one key away on the quiet screen.
 wait:3
@@ -14,17 +14,16 @@ key:ret
 # WAIT the loader checks the kernel and the kernel starts; the ledger stays
 # in the cut up to the moment the loader steps aside.
 until:stepped aside at:1500
-idle:2:240
-read:30
-# WAIT the system comes up to setup; setup itself is not in the cut.
-until:[SETUP-WIZARD] capsule spawned:1800
+# On a fast machine the first screen of setup is up before the loader steps
+# aside, so its line is looked for in the whole log. It is answered within
+# the 8 s it waits for a key before it offers a keyboard on screen.
+logged:[SETUP] keyboard held:1800
 # Setup, each screen read and answered as a person would, followed by the
 # line setup says for it. On the screen of the software this machine runs,
 # "Also software installed here" is chosen, one row down, as a person who
 # will use SimpleX does (tools/nonos-drive-pair).
-then:[SETUP] keyboard held:600
-idle:2:60
-read:20
+idle:1:60
+read:8
 key:ret
 then:[SETUP] screen 2 of 14: time zone:300
 idle:1:60
@@ -121,7 +120,7 @@ idle:1:30
 # fixture, which Esc leaves for the live city of this machine; only that one
 # is in the cut: in letters, as the neon city, then down on its street.
 typed:city
-until:[TERM-OPEN] City opened:60
+then:[TERM-OPEN] City opened:60
 wait:3
 key:meta_l+up
 wait:2

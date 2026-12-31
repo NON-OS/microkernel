@@ -9,7 +9,7 @@ film follows.
 cd tools/nonos-media
 ./media sound bed --seconds 90 --out sound/bed.wav
 ./media sound pulse --seconds 30 --out sound/pulse.wav
-./media sound song --bars 5,11,8,9,3 --out sound/new-year.wav
+./media sound song --bars 5,19,8,9,3 --out sound/new-year.wav
 python3 films/make.py                        # pins the takes and sounds into the EDLs
 ./media build films/hero.toml --out out/hero-edit.mkv
 ./media encode films/hero.toml out/hero-edit.mkv --out out/hero --i18n i18n

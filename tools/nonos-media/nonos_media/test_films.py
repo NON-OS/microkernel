@@ -16,7 +16,7 @@ from pathlib import Path
 from . import edl, presets
 
 HERE = Path(__file__).resolve().parents[1]
-KINDS = {"until", "after", "wait", "pause", "say", "shot", "key", "hold", "seek", "goto", "type", "move", "abs",
+KINDS = {"until", "logged", "after", "wait", "pause", "say", "shot", "key", "hold", "seek", "goto", "type", "move", "abs",
          "click", "press", "release", "regs", "unplug", "qr", "browse", "flip", "strip", "button", "typed", "typed-slip", "wrote", "read", "keyed", "idle", "glide", "then", "line", "absent"}
 
 
