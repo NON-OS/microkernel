@@ -19,16 +19,11 @@
 //! most, sharing the one wait of the pass with the quiet streams, and each gets
 //! its turn within as many passes as there are streams.
 
-use super::routed_quiet_tests::pass;
+use super::routed_quiet_tests::{pass, LOOP};
 #[path = "../../../capsule_linux/src/linux/net/routed/opening_turn.rs"]
 mod opening_turn;
 
 use opening_turn::{may_step, turn};
-use std::sync::Mutex;
-
-/// pass.rs keeps one flag for the one serve loop of the capsule; the tests here
-/// take turns with it, as the passes of the loop do.
-static LOOP: Mutex<()> = Mutex::new(());
 
 const STEP: &str = include_str!("../../../capsule_linux/src/linux/net/routed/step.rs");
 const DRIVE: &str = include_str!("../../../capsule_linux/src/linux/net/routed/drive.rs");
