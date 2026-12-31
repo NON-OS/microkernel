@@ -24,7 +24,7 @@ use super::prompts::Words;
 
 const TITLE: &str = "Power off and wipe memory?";
 const NOTE: &str = "Every window closes and memory is wiped before the machine turns off. \
-Anything not saved is gone.";
+Anything not kept is gone, a saved file too.";
 
 pub(super) fn words() -> Words {
     Words { title: TITLE.into(), body: NOTE.into(), buttons: POWER_OFF, warn_cut: None }
