@@ -45,6 +45,37 @@ a:key:esc
 a:wait:3
 a:key:ctrl+grave_accent
 a:then:[WORLD] stepped: the shell in front:60
+a:type:run settings
+a:key:ret
+a:until:Settings: first frame at:60
+a:wait:5
+a:key:tab
+a:wait:2
+a:key:tab
+a:wait:2
+a:key:tab
+a:wait:2
+a:key:tab
+a:wait:2
+a:key:home
+a:wait:2
+a:key:down
+a:wait:2
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:key:left
+a:wait:1
+a:logged:[SETTINGS] auto-lock never:30
+a:key:esc
+a:wait:10
 a:type:simplex
 a:key:ret
 a:until:[TERM-OPEN] SimpleX opened:60
@@ -75,6 +106,37 @@ b:key:esc
 b:wait:3
 b:key:ctrl+grave_accent
 b:then:[WORLD] stepped: the shell in front:60
+b:type:run settings
+b:key:ret
+b:until:Settings: first frame at:60
+b:wait:5
+b:key:tab
+b:wait:2
+b:key:tab
+b:wait:2
+b:key:tab
+b:wait:2
+b:key:tab
+b:wait:2
+b:key:home
+b:wait:2
+b:key:down
+b:wait:2
+b:key:left
+b:wait:1
+b:key:left
+b:wait:1
+b:key:left
+b:wait:1
+b:key:left
+b:wait:1
+b:key:left
+b:wait:1
+b:key:left
+b:wait:1
+b:logged:[SETTINGS] auto-lock never:30
+b:key:esc
+b:wait:10
 b:type:simplex
 b:key:ret
 b:until:[TERM-OPEN] SimpleX opened:60
@@ -92,7 +154,8 @@ a:type:/server {SMP}
 a:key:ret
 b:type:/server {SMP}
 b:key:ret
-a:wait:30
+a:then:[SIMPLEX] server set:600
+b:then:[SIMPLEX] server set:600
 a:say:a makes a one-time link; b joins with it
 a:key:ctrl+n
 a:grab:LINK:\[SIMPLEX\] invitation: (\S+):900
