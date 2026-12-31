@@ -45,6 +45,9 @@ pub struct Model {
     pub address: Option<String>,
     /// The link shown whole, as a QR code and its text (panel.rs).
     pub panel: Option<super::panel::Panel>,
+    /// A link was handed to the core and nothing was pressed since: the one
+    /// who connects through it is whom the person waits for (connect.rs).
+    pub joining: bool,
     /// The core could not reach a relay, and nothing has crossed one since.
     pub route_down: bool,
     /// The box's word for where the chats are held, once it says (home.rs).
@@ -101,6 +104,7 @@ impl Model {
             resent: false,
             address: None,
             panel: None,
+            joining: false,
             address_asked: false,
             serial: Vec::new(),
             box_out: vec![super::box_ask::BoxAsk::Keep(nonos_serve_wire::boxed::KEEP_STATE)],

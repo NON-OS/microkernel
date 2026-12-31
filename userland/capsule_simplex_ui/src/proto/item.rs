@@ -27,6 +27,9 @@ pub struct Item {
     pub id: i64,
     /// Written here, not received.
     pub sent: bool,
+    /// Words or a file a person sent, not a line of the chat's own, such as
+    /// what each side allows, which the core lists as an item too.
+    pub said: bool,
     /// The member who wrote it, in a group; empty in a direct chat.
     pub author: String,
     pub text: String,
@@ -47,6 +50,9 @@ pub struct Item {
 /// not kept.
 pub const DELETED: &str = "message deleted";
 
+/// The item that heads a chat in the core's own apps: it says nothing.
+const BANNER: &str = "chatBanner";
+
 fn text_of(item: &Value) -> String {
     if item.at(&["content", "type"]).str() == Some("rcvCall") {
         return String::from(crate::model::says::NO_CALLS);
@@ -57,6 +63,9 @@ fn text_of(item: &Value) -> String {
 }
 
 pub fn item(item: &Value) -> Option<Item> {
+    if item.at(&["content", "type"]).str() == Some(BANNER) {
+        return None;
+    }
     let meta = item.get("meta");
     let dir = item.get("chatDir");
     let sent = matches!(dir.get("type").str()?, "directSnd" | "groupSnd" | "localSnd");
@@ -65,6 +74,7 @@ pub fn item(item: &Value) -> Option<Item> {
     Some(Item {
         id: meta.get("itemId").int()?,
         sent,
+        said: *item.at(&["content", "msgContent"]) != Value::Null,
         author: super::clean::name(author),
         text: if deleted { String::from(DELETED) } else { text_of(item) },
         ts: super::clean::words(meta.get("itemTs").str().unwrap_or("")),

@@ -61,6 +61,8 @@ pub mod history_tests;
 #[cfg(test)]
 mod home_tests;
 #[cfg(test)]
+mod joined_tests;
+#[cfg(test)]
 mod json_tests;
 #[cfg(test)]
 mod keep_tests;

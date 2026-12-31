@@ -76,12 +76,7 @@ impl Model {
                 if self.find(chat).is_none() {
                     self.chats.insert(0, Chat::new(chat, name));
                 }
-                // With no chat open the pane takes no letter, so the first
-                // contact's chat opens for the first message to them.
-                if self.selected.is_none() {
-                    self.selected = Some(chat);
-                    self.open_selected();
-                }
+                self.open_joined(chat);
             }
             Resp::Address(link) => self.take_address(link),
             Resp::Invitation(link) => {

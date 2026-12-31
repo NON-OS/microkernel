@@ -29,21 +29,21 @@ a server can tie your contacts together by. On NØNOS it comes in two parts:
   ([`userland/capsule_simplex_ui/src/model/asking.rs:17-41`](../../userland/capsule_simplex_ui/src/model/asking.rs#L17-L41 "WHOLE")).
 - **Deleting and forgetting ask first.** Deleting a message or a contact asks, with Esc keeping
   it ([`userland/capsule_simplex_ui/src/model/delete.rs:91-99`](../../userland/capsule_simplex_ui/src/model/delete.rs#L91-L99 "notice")), and so does `/forget`
-  ([`userland/capsule_simplex_ui/src/model/keep.rs:34-35`](../../userland/capsule_simplex_ui/src/model/keep.rs#L34-L35 "FORGET_ASK")).
+  ([`userland/capsule_simplex_ui/src/model/keep.rs:38-39`](../../userland/capsule_simplex_ui/src/model/keep.rs#L38-L39 "FORGET_ASK")).
 
 ## The first screens
 
 1. While the core installs: `SimpleX is being set up`, a few minutes, up to about fifteen on a
    slow machine; the window goes on by itself
-   ([`userland/capsule_simplex_ui/src/model/says.rs:45-49`](../../userland/capsule_simplex_ui/src/model/says.rs#L45-L49 "SETTING_UP")).
+   ([`userland/capsule_simplex_ui/src/model/says.rs:64-68`](../../userland/capsule_simplex_ui/src/model/says.rs#L64-L68 "SETTING_UP")).
 2. Its first start: `Starting SimpleX`, while it makes its databases, up to ten minutes on a slow
-   machine ([`userland/capsule_simplex_ui/src/model/says.rs:51-55`](../../userland/capsule_simplex_ui/src/model/says.rs#L51-L55 "STARTING")). If it stops, `Try again
-   (Ctrl+R)` starts it again ([`userland/capsule_simplex_ui/src/model/says.rs:43`](../../userland/capsule_simplex_ui/src/model/says.rs#L43 "TRY_AGAIN")).
+   machine ([`userland/capsule_simplex_ui/src/model/says.rs:81-85`](../../userland/capsule_simplex_ui/src/model/says.rs#L81-L85 "STARTING")). If it stops, `Try again
+   (Ctrl+R)` starts it again ([`userland/capsule_simplex_ui/src/model/says.rs:62`](../../userland/capsule_simplex_ui/src/model/says.rs#L62 "TRY_AGAIN")).
 3. Your name: `Your name in SimpleX`; your contacts see it, and Enter starts SimpleX with it
    ([`userland/capsule_simplex_ui/src/ui/paint_name.rs:32`](../../userland/capsule_simplex_ui/src/ui/paint_name.rs#L32 "ABOUT"), `:56`). Letters, digits and single
    spaces, at most 50 characters ([`userland/capsule_simplex_ui/src/model/start_name.rs:38-59`](../../userland/capsule_simplex_ui/src/model/start_name.rs#L38-L59 "CORE_CHARS")).
    The same card says the session is live and that `/keep` keeps it
-   ([`userland/capsule_simplex_ui/src/model/says.rs:112-113`](../../userland/capsule_simplex_ui/src/model/says.rs#L112-L113 "HOME_LIVE")).
+   ([`userland/capsule_simplex_ui/src/model/says.rs:154-155`](../../userland/capsule_simplex_ui/src/model/says.rs#L154-L155 "HOME_LIVE")).
 4. With no chat open, three ways to begin stand where the message field would be:
    **Invite someone with a one-time link** (Ctrl+N), **Show your address, for anyone to
    connect** (Ctrl+D) and **Paste a link someone gave you** (Ctrl+L)
@@ -61,14 +61,15 @@ with a phone.
   ([`userland/capsule_simplex_ui/src/ui/paint_panel.rs:46-56`](../../userland/capsule_simplex_ui/src/ui/paint_panel.rs#L46-L56 "words")). The code is drawn dark on white,
   each module at least three pixels ([`userland/capsule_simplex_ui/src/ui/paint_panel.rs:36-44`](../../userland/capsule_simplex_ui/src/ui/paint_panel.rs#L36-L44 "DARK")),
   with the link under it; Ctrl+C copies the link. On the phone, scan it from the new chat
-  button.
+  button. Once they connect, the link closes and their chat opens for the first message
+  ([`userland/capsule_simplex_ui/src/model/connect.rs:85-100`](../../userland/capsule_simplex_ui/src/model/connect.rs#L85-L100 "open_joined")).
 - **They invite.** Ctrl+L, paste with Ctrl+V, Enter. A link must start with `https://` or
   `simplex:/`, in any case, so the short links of recent phone apps are taken too
-  ([`userland/capsule_simplex_ui/src/model/connect.rs:30-41`](../../userland/capsule_simplex_ui/src/model/connect.rs#L30-L41 "SCHEMES")). `/connect <link>` does the same
+  ([`userland/capsule_simplex_ui/src/model/connect.rs:33-44`](../../userland/capsule_simplex_ui/src/model/connect.rs#L33-L44 "SCHEMES")). `/connect <link>` does the same
   ([`userland/capsule_simplex_ui/src/model/compose.rs:51-57`](../../userland/capsule_simplex_ui/src/model/compose.rs#L51-L57 "argument")).
 - **Waiting.** After a link: `connecting over Tor, which can take a few minutes; the chat appears
   once their app is online, and for an address once they accept`
-  ([`userland/capsule_simplex_ui/src/model/says.rs:120-121`](../../userland/capsule_simplex_ui/src/model/says.rs#L120-L121 "CONNECTING")).
+  ([`userland/capsule_simplex_ui/src/model/says.rs:164-165`](../../userland/capsule_simplex_ui/src/model/says.rs#L164-L165 "CONNECTING")).
 - **Delivery.** Under a sent message: `sending`, `sent`, `not sent yet, trying again`,
   `delivered` or `not sent` ([`userland/capsule_simplex_ui/src/proto/status.rs:57-66`](../../userland/capsule_simplex_ui/src/proto/status.rs#L57-L66 "label")). A phone
   can turn delivery receipts off, so `delivered` may never come.
@@ -80,7 +81,7 @@ with a phone.
   ([`userland/capsule_simplex_ui/src/model/delete.rs:130-143`](../../userland/capsule_simplex_ui/src/model/delete.rs#L130-L143 "step_timer")).
 - **Calls.** The window takes none; a call from the phone shows as `they tried to call: calls do
   not work in this window, so write instead`
-  ([`userland/capsule_simplex_ui/src/model/says.rs:125`](../../userland/capsule_simplex_ui/src/model/says.rs#L125 "NO_CALLS")).
+  ([`userland/capsule_simplex_ui/src/model/says.rs:170`](../../userland/capsule_simplex_ui/src/model/says.rs#L170 "NO_CALLS")).
 
 ## On half the screen
 
@@ -99,10 +100,10 @@ and in high contrast ([`userland/simplex_screen_proofs/tests/large_contrast/main
 - **Live, the default.** The profile, contacts and messages last until the computer powers off,
   and their keys with them.
 - **Kept.** `/keep` keeps them on an installed system; a boot that keeps nothing says it cannot
-  ([`userland/capsule_simplex_ui/src/model/says.rs:117-118`](../../userland/capsule_simplex_ui/src/model/says.rs#L117-L118 "NOT_KEPT")). The header says `live`, `saving`,
+  ([`userland/capsule_simplex_ui/src/model/says.rs:159-160`](../../userland/capsule_simplex_ui/src/model/says.rs#L159-L160 "NOT_KEPT")). The header says `live`, `saving`,
   `saved`, `not saved yet` or `saved, nearly out of room`
   ([`userland/capsule_simplex_ui/src/model/keep.rs:38-46`](../../userland/capsule_simplex_ui/src/model/keep.rs#L38-L46 "keep_word")), and `/room` asks how much room is
-  left ([`userland/capsule_simplex_ui/src/model/keep.rs:111-124`](../../userland/capsule_simplex_ui/src/model/keep.rs#L111-L124 "ask_room")).
+  left ([`userland/capsule_simplex_ui/src/model/keep.rs:168-181`](../../userland/capsule_simplex_ui/src/model/keep.rs#L168-L181 "ask_room")).
 - **The size limit.** A kept home holds 16 MiB and 128 names
   ([`userland/capsule_linux/src/linux/file/system/declared/home.rs:32-34`](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L32-L34 "HOME")); only the Monero and
   Telegram homes are allowed 64 MiB

@@ -84,7 +84,7 @@ impl Chat {
 
     /// What the list says of the chat's last message: its words, or the
     /// file or picture it carries when it has none, after "you: " when the
-    /// person wrote it.
+    /// person wrote it; a line of the chat's own stands as it is.
     pub fn preview(&self) -> String {
         let Some(i) = self.last() else { return String::from("no messages yet") };
         let what = match (&i.file, &i.preview) {
@@ -93,7 +93,7 @@ impl Chat {
             (None, Some(_)) => String::from("picture"),
             (None, None) => String::new(),
         };
-        if i.sent {
+        if i.sent && i.said {
             alloc::format!("you: {what}")
         } else {
             what
