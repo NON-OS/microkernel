@@ -46,13 +46,14 @@ pub const KEY_LEN: usize = 32;
 /// most 64 bytes, and a home's carries a prefix of 15.
 pub const LISTING_MAX: usize = 48;
 
-/// Whether `listing` names a listing a home may be kept for: lowercase
-/// letters, digits, `.`, `-` and `_`, from 1 to LISTING_MAX bytes.
+/// Whether `listing` names a listing a home may be kept for, as its run is
+/// named (`deb:` before a Debian package): lowercase letters, digits, `.`,
+/// `-`, `_` and `:`, from 1 to LISTING_MAX bytes.
 pub fn listing_ok(listing: &[u8]) -> bool {
     (1..=LISTING_MAX).contains(&listing.len())
         && listing
             .iter()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(b))
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-:".contains(b))
 }
 
 fn request(seq: u32, op: u16, listing: &[u8], sealed: &[u8]) -> Option<Secret> {

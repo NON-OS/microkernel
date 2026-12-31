@@ -181,12 +181,13 @@ pub fn home_id(package: &[u8]) -> [u8; 8] {
 }
 
 /// The home a keep role's arguments name: `keep`, then the listing whose
-/// home it is, and nothing more.
+/// home it is as its run is named (`deb:nonos-simplex-core`), and nothing more.
 pub fn home_of(args: &[u8]) -> Option<[u8; 8]> {
     let mut parts = args.split(|b| *b == 0).filter(|p| !p.is_empty());
     let (word, package) = (parts.next()?, parts.next()?);
-    let plain =
-        |b: &u8| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'_');
+    let plain = |b: &u8| {
+        b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'_' | b':')
+    };
     let named = (1..=64).contains(&package.len()) && package.iter().all(plain);
     (word == b"keep" && named && parts.next().is_none()).then(|| home_id(package))
 }

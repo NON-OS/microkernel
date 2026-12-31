@@ -19,8 +19,9 @@
 //! role writes nothing until the run role asks, and a live session asks
 //! nothing.
 
-/// The listings that keep a home.
-pub(crate) const KEEPING: [&str; 1] = ["linux.kali.nonos-simplex-core"];
+/// The runs that keep a home, each named as the personality is given it
+/// (family.rs package_arg): the listing `linux.kali.nonos-simplex-core`.
+pub(crate) const KEEPING: [&str; 1] = ["deb:nonos-simplex-core"];
 
 pub fn keeps(package: &str) -> bool {
     KEEPING.contains(&package)
