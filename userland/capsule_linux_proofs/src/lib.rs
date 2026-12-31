@@ -105,6 +105,10 @@ pub mod home_rule;
 #[path = "../../capsule_linux/src/linux/start_words.rs"]
 pub mod start_words;
 
+/// The permission bits of a file, given or by where it lies.
+#[path = "../../capsule_linux/src/linux/file/held/modes.rs"]
+pub mod modes;
+
 /// The toolchain images, and whether a run of one starts what it makes.
 #[path = "../../capsule_linux/src/linux/app/home_listings.rs"]
 pub mod home_listings;

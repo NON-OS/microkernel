@@ -58,14 +58,10 @@ pub fn of(guest: &Guest, named: alloc::vec::Vec<u8>, follow: bool) -> Result<Met
         let mode = modes::of(&full).unwrap_or(modes::FILE);
         return Ok(at(&full, S_IFREG | mode, size, t));
     }
-    let Ok((size, is_dir, mtime, writable)) = store::stat_full(&resolve::key(&full)) else {
+    let Ok((size, is_dir, mtime, _)) = store::stat_full(&resolve::key(&full)) else {
         return built_in(&full).ok_or(errno::ENOENT);
     };
     let kind = if is_dir { S_IFDIR } else { S_IFREG };
-    let default = match (writable, is_dir) {
-        (false, _) => modes::SHARED,
-        (true, true) => modes::DIR,
-        (true, false) => modes::FILE,
-    };
+    let default = modes::default_of(crate::linux::file::is_private(&full), is_dir);
     Ok(at(&full, kind | modes::of(&full).unwrap_or(default), size, mtime))
 }

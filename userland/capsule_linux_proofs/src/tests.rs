@@ -52,6 +52,7 @@ mod keep_run_tests;
 mod keep_stop_tests;
 mod keep_tests;
 mod made_here_tests;
+mod modes_tests;
 mod perms_target_tests;
 mod policy_domain_tests;
 mod refused_decided_tests;

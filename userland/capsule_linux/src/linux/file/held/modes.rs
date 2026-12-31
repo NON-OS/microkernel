@@ -46,6 +46,17 @@ pub const SHARED: u32 = 0o755;
 pub const FILE: u32 = 0o644;
 pub const DIR: u32 = 0o755;
 
+/// The mode of a path no guest gave one. What is outside the folders of the
+/// family is the shared tree, an app image an install laid in the store
+/// among it, whose files the store itself may still write: a guest may not.
+pub fn default_of(private: bool, is_dir: bool) -> u32 {
+    match (private, is_dir) {
+        (false, _) => SHARED,
+        (true, true) => DIR,
+        (true, false) => FILE,
+    }
+}
+
 pub fn of(path: &[u8]) -> Option<u32> {
     MODES.0.borrow().iter().find(|(p, _)| p == path).map(|(_, m)| *m)
 }
