@@ -38,7 +38,7 @@ pub(super) fn import_from(
     let mut guard = VOLUME.write();
     let state = guard.as_mut().ok_or(VolumeError::NotMounted)?;
     let (key, mount) = (&state.key, &mut state.mount);
-    let mut stream = FileStream::new();
+    let mut stream = FileStream::new_boxed().ok_or(VolumeError::NoMemory)?;
     let got = stream_in(key, mount, &mut stream, at, bytes)?;
     if &got != want {
         let (g, w) = (hex32(&got), hex32(want));

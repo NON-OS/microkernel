@@ -37,6 +37,32 @@ impl FileStream {
         FileStream { tree: TreeWriter::new(), size: 0, tail: [0u8; PLAIN_BLOCK_BYTES], tail_len: 0 }
     }
 
+    /// The writer on the heap, None when the heap has no room for it. A
+    /// writer holds a block and a pointer block per level, some kilobytes,
+    /// so one that lives across calls is kept off the kernel stack; out of
+    /// line, so the value is built in this frame and no caller's.
+    #[inline(never)]
+    pub fn boxed(self) -> Option<alloc::boxed::Box<Self>> {
+        let layout = core::alloc::Layout::new::<Self>();
+        // SAFETY: the layout is that of `Self`, which is not zero sized.
+        let p = unsafe { alloc::alloc::alloc(layout) }.cast::<Self>();
+        if p.is_null() {
+            return None;
+        }
+        // SAFETY: `p` is a fresh allocation of `Self`'s layout, written once
+        // and then owned by the box alone.
+        unsafe {
+            p.write(self);
+            Some(alloc::boxed::Box::from_raw(p))
+        }
+    }
+
+    /// A new writer on the heap, as `boxed`.
+    #[inline(never)]
+    pub fn new_boxed() -> Option<alloc::boxed::Box<Self>> {
+        Self::new().boxed()
+    }
+
     /// Bytes taken so far.
     pub fn size(&self) -> u64 {
         self.size

@@ -29,7 +29,7 @@ pub(super) fn close_file(
     mount: &mut BlockFsMount,
     node_lba: u64,
     node: &mut BlockFsNode,
-    mut tree: TreeWriter,
+    tree: &mut TreeWriter,
     size: u64,
 ) -> Result<(), BlockFsError> {
     let mut store = SealedStore { key, mount };

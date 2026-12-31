@@ -27,17 +27,19 @@ use super::mark::read;
 use super::mark_codec::decode;
 use crate::fs::blockfs::{self, BlockFsError, FileStream};
 use crate::fs::cryptoblock::PLAIN_BLOCK_BYTES;
+use alloc::boxed::Box;
 
 /* Sectors kept free beyond the data: an index, a node, a record. */
 const SPARE_SECTORS: u64 = 64;
 /* Sectors each saved mark takes: its blocks, its index, the header. */
 const MARK_SECTORS: u64 = 16;
 
+#[inline(never)]
 pub(super) fn resume(
     name: &[u8],
     want: &[u8; 32],
     bytes: u64,
-) -> Result<(PinHash, FileStream), StreamError> {
+) -> Result<(PinHash, Box<FileStream>), StreamError> {
     let guard = VOLUME.read();
     let s = guard.as_ref().ok_or(VolumeError::NotMounted)?;
     match blockfs::resolve(&s.key, &s.mount, name) {
@@ -46,7 +48,10 @@ pub(super) fn resume(
         Err(e) => return Err(VolumeError::BlockFs(e).into()),
     }
     let kept = read(&s.key, &s.mount, name)?.and_then(|b| decode(&b, want, bytes));
-    let (hash, stream) = kept.unwrap_or_else(|| (PinHash::new(), FileStream::new()));
+    let (hash, stream) = match kept {
+        Some(k) => k,
+        None => (PinHash::new(), FileStream::new_boxed().ok_or(VolumeError::NoMemory)?),
+    };
     let data = (bytes - stream.size()).div_ceil(PLAIN_BLOCK_BYTES as u64);
     let pointers = data.div_ceil(PLAIN_BLOCK_BYTES as u64 / 8 - 1);
     let marks = (bytes - stream.size()).div_ceil(MARK_EVERY) * MARK_SECTORS;

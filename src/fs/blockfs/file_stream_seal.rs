@@ -26,7 +26,7 @@ use crate::fs::cryptoblock::PLAIN_BLOCK_BYTES;
 impl FileStream {
     /// Seal the last partial block, write the index, and point the node at it.
     pub fn finish(
-        mut self,
+        &mut self,
         key: &[u8; 32],
         mount: &mut BlockFsMount,
         node_lba: u64,
@@ -35,7 +35,7 @@ impl FileStream {
         if self.tail_len > 0 {
             self.seal_tail(key, mount)?;
         }
-        close_file(key, mount, node_lba, node, self.tree, self.size)
+        close_file(key, mount, node_lba, node, &mut self.tree, self.size)
     }
 
     pub(super) fn seal_tail(
