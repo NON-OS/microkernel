@@ -22,8 +22,10 @@ The pinned C Tor (benchmarks/anon-network/fetch_pins.sh names its bundle
 and sha256; read from there, so there is one pin) runs on this machine in
 a folder of its own. Once it has bootstrapped, its control port makes a
 new onion service in front of the server with ADD_ONION NEW:ED25519-V3
-and Flags=DiscardPK: Tor keeps the key in memory for this run only, never
-writes it and never hands it back, so no folder, log or artifact holds it.
+and Flags=DiscardPK,Detach: Tor keeps the key in memory for this run only,
+never writes it and never hands it back, so no folder, log or artifact
+holds it, and keeps the service until Tor itself ends: without Detach it
+ends with the control connection that made it, which up() lets go.
 The rig waits until every upload of its descriptor has been answered, or,
 once a directory has taken it, SETTLE_S more: an upload whose circuit ends
 before the directory answers is never answered at all. It then reaches the
@@ -199,10 +201,10 @@ def bootstrapped(ctl, tor, secs=BOOTSTRAP_S, clock=time):
 
 def add_onion(ctl, listen):
     """A new onion service on PORT in front of 127.0.0.1:`listen`, its key
-    kept by Tor alone (DiscardPK); its service id, the 56 letters before
+    kept by Tor alone (DiscardPK), up until Tor ends (Detach); its service id, the 56 letters before
     .onion. ValueError when Tor hands back a key all the same."""
     ctl.call("SETEVENTS HS_DESC")
-    reply = ctl.call(f"ADD_ONION NEW:ED25519-V3 Flags=DiscardPK Port={PORT},127.0.0.1:{int(listen)}")
+    reply = ctl.call(f"ADD_ONION NEW:ED25519-V3 Flags=DiscardPK,Detach Port={PORT},127.0.0.1:{int(listen)}")
     if any("PrivateKey" in r for r in reply):
         raise ValueError("Tor handed back the key of the onion service; it is never to leave Tor")
     sid = [r.split("=", 1)[1] for r in reply if r[4:].startswith("ServiceID=")]
