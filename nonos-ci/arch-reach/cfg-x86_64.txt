@@ -136,7 +136,7 @@ src/kernel_core/init/platform/hardware_broker.rs 3
     GPIO, SCI or NUMA refresh; DT
     devices walked by arch
 
-src/kernel_core/process_spawn/kernel_stack.rs 7
+src/kernel_core/process_spawn/kernel_stack.rs 8
     a kernel stack from the buddy allocator above a guard page. Elsewhere: aarch64 takes a
     slot of its stack window (arch::aarch64::mmu::alloc_thread_stack)
 

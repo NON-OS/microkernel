@@ -23,13 +23,13 @@ A wait through `lock_responsive` is watched by its own loop ([`src/smp/spin_wait
 2. `again()` after each failed try: when `due` says the wait has lasted `REPORT_MS` and has not been reported, it sets `reported` and calls `report` once ([`src/smp/long_wait.rs:66-72`](../../src/smp/long_wait.rs#L66-L72 "again")).
 3. `taken(self)` once the lock is held: it calls `note`, so a later waiter can name this holder ([`src/smp/long_wait.rs:75-77`](../../src/smp/long_wait.rs#L75-L77 "taken")).
 
-`due` is `!reported && now - start >= REPORT_MS`, with a saturating subtraction ([`src/smp/spin_watch.rs:40-42`](../../src/smp/spin_watch.rs#L40-L42 "due")). `REPORT_MS` is 1000 ms ([`src/smp/spin_watch.rs:25`](../../src/smp/spin_watch.rs#L25 "REPORT_MS")). A wait is therefore reported at most once, however long it lasts.
+`due` is `!reported && now - start >= REPORT_MS`, with a saturating subtraction ([`src/smp/spin_watch.rs:41-43`](../../src/smp/spin_watch.rs#L41-L43 "due")). `REPORT_MS` is 1000 ms ([`src/smp/spin_watch.rs:25`](../../src/smp/spin_watch.rs#L25 "REPORT_MS")). A wait is therefore reported at most once, however long it lasts.
 
 The kernel `Watch` is `Kernel` in `long_wait_kernel.rs`, and `smp::LongWait` is `LongWait<Kernel>` ([`src/smp/long_wait_kernel.rs:27-30`](../../src/smp/long_wait_kernel.rs#L27-L30 "LongWait"), [`src/smp/mod.rs:79`](../../src/smp/mod.rs#L79 "LongWait")). Its four calls are `timestamp_millis`, `stack_mark`, the stuck-spin `report`, and `note` with `shared` false: every `LongWait` take is noted as a writer ([`src/smp/long_wait_kernel.rs:32-48`](../../src/smp/long_wait_kernel.rs#L32-L48 "Kernel")).
 
 ## The table of takers
 
-`note` writes the last taker of a lock into one of `SLOTS`, 64, slots chosen by the lock address ([`src/smp/spin_watch.rs:28`](../../src/smp/spin_watch.rs#L28 "SLOTS"), [`src/smp/spin_watch.rs:35`](../../src/smp/spin_watch.rs#L35 "slot_of")). It stores 0 as the lock first, then the site, stack mark and reader flag, all relaxed, and the lock address last with release ([`src/smp/spin_holders.rs:53-60`](../../src/smp/spin_holders.rs#L53-L60 "note")). `taker` reads them back and answers `None` when another lock has used the slot since, or no site was written ([`src/smp/spin_holders.rs:64-72`](../../src/smp/spin_holders.rs#L64-L72 "taker")). Nothing is cleared on release, so the last taker of a lock somebody waits on is its holder.
+`note` writes the last taker of a lock into one of `SLOTS`, 64, slots chosen by the lock address ([`src/smp/spin_watch.rs:28`](../../src/smp/spin_watch.rs#L28 "SLOTS"), [`src/smp/spin_watch.rs:37`](../../src/smp/spin_watch.rs#L37 "slot_of")). It stores 0 as the lock first, then the site, stack mark and reader flag, all relaxed, and the lock address last with release ([`src/smp/spin_holders.rs:53-60`](../../src/smp/spin_holders.rs#L53-L60 "note")). `taker` reads them back and answers `None` when another lock has used the slot since, or no site was written ([`src/smp/spin_holders.rs:64-72`](../../src/smp/spin_holders.rs#L64-L72 "taker")). Nothing is cleared on release, so the last taker of a lock somebody waits on is its holder.
 
 ## The report
 
@@ -49,7 +49,7 @@ The verdict comes from `judge`, given the frame of the holder, the frame of the 
 | `Other` | a writer take with the waiter inside its known stack and the holder outside it; in any other case, frames `CHAIN_SPAN` or more apart |
 | `Likely` | any other case (a reader take, the stack top unknown, or the waiter outside it) with frames less than `CHAIN_SPAN` apart |
 
-`CHAIN_SPAN` is 32 KiB ([`src/smp/spin_watch.rs:31`](../../src/smp/spin_watch.rs#L31 "CHAIN_SPAN")). `stack_top` reads `kernel_stack_top` from the per-CPU block and answers 0 when the CPU or block is unknown; only the x86_64 switch path writes that field ([`src/smp/spin_report.rs:74-79`](../../src/smp/spin_report.rs#L74-L79 "stack_top")).
+`CHAIN_SPAN` is one process kernel stack, 64 KiB, 32 KiB on aarch64 ([`src/smp/spin_watch.rs:32-33`](../../src/smp/spin_watch.rs#L32-L33 "CHAIN_SPAN")). `stack_top` reads `kernel_stack_top` from the per-CPU block and answers 0 when the CPU or block is unknown; only the x86_64 switch path writes that field ([`src/smp/spin_report.rs:74-79`](../../src/smp/spin_report.rs#L74-L79 "stack_top")).
 
 ## Order of operations in one wait
 

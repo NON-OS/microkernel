@@ -39,18 +39,30 @@ const PAGE_SIZE: usize = 4096;
 #[cfg(not(target_arch = "aarch64"))]
 pub(crate) const KERNEL_STACK_PAGES: usize = (KERNEL_STACK_SIZE + PAGE_SIZE - 1) / PAGE_SIZE;
 
+// Every task the machine may have alive holds one guarded stack at once,
+// all cut from the vmap window, which holds nothing else; the window hands
+// out whole buddy blocks, so a stack and its guard take the block above them.
+#[cfg(not(target_arch = "aarch64"))]
+const _: () = {
+    use crate::memory::buddy_alloc::{order_to_size, size_to_order};
+    let block = order_to_size(size_to_order((KERNEL_STACK_PAGES + 1) * PAGE_SIZE));
+    assert!(
+        crate::process::core::table::MAX_TASKS * block <= crate::memory::layout::VMAP_SIZE as usize
+    );
+};
+
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum KernelStackError {
     NoSuchProcess,
     Allocation,
 }
 
-/// Allocate a 32 KiB kernel-only stack above a guard page and stash its top
+/// Allocate a 64 KiB kernel-only stack above a guard page and stash its top
 /// on the PCB. Returns the top (16-byte aligned). The base is page-aligned
 /// and `KERNEL_STACK_SIZE` a multiple of the page size, so
 /// `top - KERNEL_STACK_SIZE` is the base `free_guarded` takes back.
 ///
-/// On aarch64 the stack is a slot of the stack window instead, whose 32 KiB
+/// On aarch64 the stack is a 32 KiB slot of the stack window instead, whose 32 KiB
 /// below it are never mapped and whose overrun the exception entry stops
 /// (`arch::aarch64::mmu::alloc_thread_stack`).
 pub(crate) fn allocate_kernel_stack(pid: Pid) -> Result<u64, KernelStackError> {
@@ -71,7 +83,9 @@ pub(crate) fn allocate_kernel_stack(pid: Pid) -> Result<u64, KernelStackError> {
 }
 
 #[cfg(not(target_arch = "aarch64"))]
-fn allocate_guarded_stack(pcb: &crate::process::core::ProcessControlBlock) -> Result<u64, KernelStackError> {
+fn allocate_guarded_stack(
+    pcb: &crate::process::core::ProcessControlBlock,
+) -> Result<u64, KernelStackError> {
     let base = allocate_guarded(KERNEL_STACK_PAGES).map_err(|e| {
         let mut l = crate::sys::serial::Line::new();
         l.str(b"[KSTACK] alloc err: ").str(buddy_err_name(e).as_bytes()).end();

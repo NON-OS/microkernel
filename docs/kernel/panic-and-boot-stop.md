@@ -46,7 +46,7 @@ These are the steps that stop the boot this way, with the step text the `[FATAL]
 | `cpu: SSE bring-up failed` | `enable_sse_avx` ([`src/arch/x86_64/boot/validation/sse_avx.rs:74`](../../src/arch/x86_64/boot/validation/sse_avx.rs#L74 "enable_sse_avx")) |
 | `Init process creation failed` | `boot::stop` after `create_process` ([`src/process/core/table/create.rs:34`](../../src/process/core/table/create.rs#L34 "create_process")) |
 | `Init address space creation failed` | `create_address_space` ([`src/process/core/table/create.rs:34`](../../src/process/core/table/create.rs#L34 "create_process")) |
-| `Init kernel stack allocation failed` | `allocate_kernel_stack` ([`src/kernel_core/process_spawn/kernel_stack.rs:56`](../../src/kernel_core/process_spawn/kernel_stack.rs#L56 "allocate_kernel_stack")) |
+| `Init kernel stack allocation failed` | `allocate_kernel_stack` ([`src/kernel_core/process_spawn/kernel_stack.rs:68`](../../src/kernel_core/process_spawn/kernel_stack.rs#L68 "allocate_kernel_stack")) |
 
 Three of these show no band. `memory: init_mmu failed`, `memory: protection flags unreadable` and `cpu: SSE bring-up failed` happen after the low identity map is gone and before the kernel maps the framebuffer, so they reach the serial console only; see the next section.
 
