@@ -84,6 +84,29 @@ POWER = "userland/capsule_acpi/src/power/say.rs"
 BOX = "userland/capsule_linux/src/linux/boxed/line.rs"
 BOX_LOG = "userland/capsule_terminal/src/jobs/box_draw.rs"
 XATTR = "userland/capsule_linux/test/xattr.steps"
+LANG = "userland/capsule_terminal/src/command/builtin/language.rs"
+LANG_STEPS = "userland/linux_userland/test/lang-{}.steps"
+
+
+def term_lang(word, listing, program):
+    """The [TERM-LANG] line the Terminal leaves as language word `word` ends
+    with status 0, and the pieces of language.rs that give it."""
+    return (f"[TERM-LANG] {listing}: {program} ended with status 0", [
+        (LANG, f'(b"{word}", b"{listing}", b"{program}"),'),
+        (LANG, 'let status = alloc::format!(" ended with status {status}\\n");'),
+        (LANG, '[&b"[TERM-LANG] "[..], listing, b": ", program, status.as_bytes()].concat()')])
+
+
+def lang_lines(row, said, steps):
+    """The line cpython prints in row lang-`row` from the file a built
+    program wrote, said to start with `said`, before its output and with
+    it: each (text, the pieces of its steps file that give it)."""
+    path = LANG_STEPS.format(row)
+    head = [(path, piece) for piece in steps[:1]]
+    out = {said: head}
+    for text, pieces in steps[1:]:
+        out[f"{said} {text}"] = head + [(path, piece) for piece in pieces]
+    return out
 
 # Lines no string holds: the line, and each (file, text) that gives it,
 # read for there each time. A value a run computes, a line a program built
@@ -164,6 +187,43 @@ BUILT = {
     '{"1": 2} 2212294583 d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35': [
         ("userland/nonos_cpython/test/cpython-smoke.steps",
          "print(json.dumps({1: 2}), zlib.crc32(b'1'), hashlib.sha256(b'2').hexdigest())")],
+    **dict(term_lang(*w) for w in (
+        ("cc", "linux.nonos-image-gcc", "cc"), ("make", "linux.nonos-image-gcc", "make"),
+        ("cargo", "linux.nonos-image-rust", "cargo"), ("go", "linux.nonos-image-go", "go"),
+        ("node", "linux.nonos-image-nodejs", "node"),
+        ("python3", "linux.nonos-image-python3", "python3"))),
+    **lang_lines("c", "lang-c built and ran:", [
+        "print('lang-c'+' built and ran:', open('/home/lang-c.txt').read().strip())",
+        ("hello from C", ["puts(\\042hello from C\\042)", "type:linux --in gcc ./hello > /home/lang-c.txt"])]),
+    **lang_lines("c", "lang-make built and ran:", [
+        "print('lang-make'+' built and ran:', open('/home/lang-make.txt').read().strip())",
+        ("hello from C", ["puts(\\042hello from C\\042)", "again: hello.c\\n\\tcc -o again hello.c",
+                          "type:linux --in gcc ./again > /home/lang-make.txt"])]),
+    **lang_lines("rust", "lang-rust built and ran:", [
+        "print('lang-rust'+' built and ran:', open('/home/lang-rust.txt').read().strip())",
+        ("Hello, world!", ["type:cargo new --vcs none hi",
+                           "type:linux --in rust hi/target/debug/hi > /home/lang-rust.txt"])]),
+    **lang_lines("rust", "lang-rg found:", [
+        "print('lang-rg'+' found:', open('/home/lang-rg.txt').read().strip(), '|', "
+        "open('/home/lang-rgv.txt').readline().strip())"]),
+    **lang_lines("go", "lang-go built and ran:", [
+        "print('lang-go'+' built and ran:', open('/home/lang-go.txt').read().strip())",
+        ("hello from Go 42", ["fmt.Println(\\042hello from Go\\042, 6*7)",
+                              "type:linux --in go hi/hi > /home/lang-go.txt"])]),
+    **lang_lines("go", "lang-go net/http built and ran:", [
+        "print('lang-go'+' net/http built and ran:', open('/home/lang-goweb.txt').read().strip())",
+        ("200 served by net/http /lang", ["fmt.Fprint(w, \\042served by net/http \\042, r.URL.Path)",
+                                          "httptest.NewRequest(\\042GET\\042, \\042/lang\\042, nil)",
+                                          "fmt.Println(rec.Code, rec.Body.String())",
+                                          "type:linux --in go web/web > /home/lang-goweb.txt"])]),
+    **lang_lines("node-python", "lang-node ran:", [
+        "print('lang-node'+' ran:', open('/home/lang-node.txt').read().strip())",
+        ("hello from node 42", ["console.log(\\042hello from node\\042, 6*7)",
+                                "type:linux --in nodejs node hi.js > /home/lang-node.txt"])]),
+    **lang_lines("node-python", "lang-python ran:", [
+        "print('lang-python'+' ran:', open('/home/lang-python.txt').read().strip())",
+        ("hello from python 42", ["print(\\042hello from python\\042, 6*7)",
+                                  "type:linux --in python3 python3 hi.py > /home/lang-python.txt"])]),
     "[KEPT-FILE] keptmark1": [
         ("tools/nonos_test_image/kept/first.steps", "type:echo keptmark1 > /docs/kept-check"),
         ("tools/nonos_test_image/kept/second.steps", "print('[KEPT-FILE]', open(p).read().strip()")],

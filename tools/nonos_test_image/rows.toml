@@ -235,6 +235,47 @@ pass = ["line:engine: coder-1.5b: held in memory", "line:run: type yes to have t
         "none:run: not started:", "none:[PANIC]"]
 alone = true
 
+
+# Compiling in the Terminal, each language in its own image installed from
+# the stick (`# Medium:`), alone in its boot so a build has the machine:
+# each row passes on what the program it built printed, which a box prints
+# to the Terminal only, so cpython prints it to serial from a file of
+# /home. A home or a store too small for the build would say so, and the
+# row fails on it.
+[[row]]
+id = "lang-c"
+steps = "userland/linux_userland/test/lang-c.steps"
+pass = ["line:lang-c built and ran: hello from C", "line:lang-make built and ran: hello from C",
+        "none:ENOSPC", "none:No space left on device", "none:home is full", "none:panicked at",
+        "none:Traceback"]
+alone = true
+
+[[row]]
+id = "lang-rust"
+steps = "userland/linux_userland/test/lang-rust.steps"
+pass = ["line:lang-rust built and ran: Hello, world!",
+        "regex:lang-rg found: 2:lang needle 7 \\| ripgrep 15\\.2\\.0",
+        "none:ENOSPC", "none:No space left on device", "none:home is full", "none:panicked at",
+        "none:Traceback"]
+alone = true
+
+[[row]]
+id = "lang-go"
+steps = "userland/linux_userland/test/lang-go.steps"
+pass = ["line:lang-go built and ran: hello from Go 42",
+        "line:lang-go net/http built and ran: 200 served by net/http /lang",
+        "none:ENOSPC", "none:No space left on device", "none:home is full", "none:panicked at",
+        "none:Traceback"]
+alone = true
+
+[[row]]
+id = "lang-node-python"
+steps = "userland/linux_userland/test/lang-node-python.steps"
+pass = ["line:lang-node ran: hello from node 42", "line:lang-python ran: hello from python 42",
+        "none:ENOSPC", "none:No space left on device", "none:home is full", "none:panicked at",
+        "none:Traceback"]
+alone = true
+
 [[skip]]
 steps = "userland/nonos_zig/test/target-triple.steps"
 why = "it runs zig-test, a tool the kernel carries and starts by MkToolRun (src/userspace/tool_capsules/run.rs), so it never reaches the check of a manifest's triple at a load from the store it is named for; that needs a capsule in the store whose signed manifest names another target, which takes a publisher's signing key"
