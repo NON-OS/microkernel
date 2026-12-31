@@ -7,7 +7,8 @@
 a whole bar is a cut on the beat. Fm, Db, Ab and Eb, a bar each, through
 five parts: an intro, a groove with drums, a break that builds, a drop with
 the lead, and an outro. Half a second of silence stands before the drop,
-and a hit falls on each of its first three bars."""
+and a hit falls on each of its first three bars. Nothing glides in pitch:
+the build is drums and an opening filter, with no riser."""
 
 import numpy as np
 
@@ -114,20 +115,21 @@ def hat(rng, open_):
 
 def hit(rng):
     t = clock(3.2)
-    low = np.sin(2 * np.pi * np.cumsum(34 + 70 * np.exp(-t * 9)) / RATE) * np.exp(-t * 1.7)
+    low = np.sin(2 * np.pi * 41.2 * t) * np.exp(-t * 2.4) * np.minimum(t / 0.004, 1)
     noise = rng.standard_normal((len(t), 2))
     return (1.1 * placed(low) + 0.45 * filtered(noise, 5200) * np.exp(-t * 3.2)[:, None]
             + 0.16 * filtered(noise, 6000, high=True) * np.exp(-t * 1.9)[:, None])
 
 
-def rise(rng, seconds):
-    t = clock(seconds)
-    u = t / seconds
-    noise = rng.standard_normal((len(t), 2))
-    air = sum(filtered(noise, c, high=True) * np.clip(1 - abs(u * 4 - k), 0, 1)[:, None]
-              for k, c in enumerate((300, 900, 2200, 4500, 8000)))
-    tone = filtered(saw(np.cumsum(hertz(53) * 2 ** (u * 2)) / RATE), 3500)
-    return 0.35 * air * (u ** 2.2)[:, None] + 0.10 * placed(tone * u ** 2.5)
+def keys(note, seconds):
+    """An electric piano note: a sine bent by another at its own pitch, and
+    a short tine three octaves up."""
+    t = clock(seconds + 0.5)
+    f = hertz(note)
+    bend = 1.6 * np.exp(-t * 5) * np.sin(2 * np.pi * f * t)
+    x = np.sin(2 * np.pi * f * t + bend) + 0.10 * np.exp(-t * 14) * np.sin(16 * np.pi * f * t)
+    gone = np.clip((seconds + 0.5 - t) / 0.5, 0, 1)
+    return x * np.exp(-t * 1.3) * np.minimum(t / 0.003, 1) * gone
 
 
 def song(intro, groove, brk, drop, outro):
@@ -217,16 +219,14 @@ def song(intro, groove, brk, drop, outro):
         for beat, note, length in HOOK:
             at = c + turn * 4 * BAR + beat * BEAT
             if at <= d:
-                x = supersaw(rng, (note, note + 12), length * BEAT * 0.95, 0.09, 5)
-                add(lead, at, x * np.linspace(1, 0.55, len(x))[:, None], 0.42)
+                x = keys(note, length * BEAT) + 0.45 * keys(note + 12, length * BEAT)
+                add(lead, at, placed(x, -0.15), 0.62)
     lead = echoed(filtered(lead, 7000), BEAT * 0.75, 0.35, 4)
 
     hits = np.zeros((n, 2))
     boom = hit(rng)
     for at, gain in ((0.05, 0.45), (a, 0.55), (b, 0.45), (c, 1.0), (c + BAR, 0.88), (c + 2 * BAR, 0.76), (d, 0.8)):
         add(hits, at, boom, gain)
-    add(hits, c - 4, rise(rng, 3.5))
-    add(hits, a - 2, rise(rng, 2), 0.5)
 
     # One room for all of it.
     u = clock(2.6)
