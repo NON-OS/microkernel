@@ -1,0 +1,34 @@
+[
+ {
+  "name": "far-failure-drops-the-link",
+  "file": "userland/capsule_net_anon/src/manager/circuit_answer.rs",
+  "old": "why != BuildError::Link && !circuit.hops.is_empty()",
+  "new": "false",
+  "crate": "userland/anon_onion_proofs",
+  "test": "build_alone"
+ },
+ {
+  "name": "silent-guard-keeps-the-link",
+  "file": "userland/capsule_net_anon/src/manager/circuit_answer.rs",
+  "old": "why != BuildError::Link && !circuit.hops.is_empty()",
+  "new": "why != BuildError::Link",
+  "crate": "userland/anon_onion_proofs",
+  "test": "build_alone"
+ },
+ {
+  "name": "failed-build-not-destroyed",
+  "file": "userland/capsule_net_anon/src/manager/circuit_answer.rs",
+  "old": "        let _ = link.send(&destroy(id).encode());\n",
+  "new": "        let _ = (link, destroy(id));\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "build_alone"
+ },
+ {
+  "name": "failed-build-stays-building",
+  "file": "userland/capsule_net_anon/src/manager/circuit_answer.rs",
+  "old": "    state.circuits[index].stage = CircuitStage::Dead;\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "build_alone"
+ }
+]

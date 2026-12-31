@@ -19,7 +19,9 @@
 use nonos_libc::mk_uptime_ms;
 
 use crate::cell::Cell;
-use crate::circuit::{answer, ask_extend, destroy, BuildError, CircuitStage, Pending, Purpose, HOP_MS};
+use crate::circuit::{
+    answer, ask_extend, destroy, BuildError, CircuitStage, Pending, Purpose, HOP_MS,
+};
 use crate::protocol::HOPS;
 use crate::trace;
 
@@ -56,27 +58,29 @@ pub fn arrived(state: &mut Manager, index: usize, mut cell: Cell, now: u64) {
 }
 
 /*
- * A failed build leaves the far end holding whatever hops did come up, and
- * this side cannot tell which. The link is dropped rather than reused: a half
- * built circuit sharing it would have its cells read against the wrong
- * digest for the life of the connection.
+ * A build whose first hop came up shows that the guard still answers, so the
+ * link is good and only this path is not: a relay further on refused it or
+ * said nothing. That circuit ends alone and the ones beside it keep their
+ * streams. With no hop up the guard itself refused or is silent, and the
+ * link is opened anew.
+ *
+ * An onion circuit ends at a relay the service chose, or at one picked for
+ * one lookup, and those fail far more often than a general path: its lookup
+ * tries another, and the link always stays.
  */
 pub fn failed(state: &mut Manager, index: usize, why: BuildError) {
-    trace::say_num(why.said(), state.circuits[index].id as u64);
-    if state.circuits[index].purpose == Purpose::Onion {
-        return onion_failed(state, index);
+    let circuit = &state.circuits[index];
+    trace::say_num(why.said(), circuit.id as u64);
+    let guard_answers = why != BuildError::Link && !circuit.hops.is_empty();
+    if circuit.purpose == Purpose::Onion || guard_answers {
+        return end_alone(state, index);
     }
     lost(state);
 }
 
-/*
- * An onion circuit ends at a relay the service chose (an introduction point)
- * or one picked for one lookup, and those fail far more often than a general
- * path. Dropping the link for each would tear down every working circuit with
- * it, so the circuit alone is destroyed and marked dead: its id is never
- * reused, so a stray cell for it later is simply not routed.
- */
-fn onion_failed(state: &mut Manager, index: usize) {
+/// End the circuit at `index` and nothing else on the link. Its id is never
+/// reused, so a stray cell for it later is not routed.
+fn end_alone(state: &mut Manager, index: usize) {
     let id = state.circuits[index].id;
     if let Some(link) = state.link.as_mut() {
         let _ = link.send(&destroy(id).encode());
