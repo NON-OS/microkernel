@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The node side of the wallet-fork row (row.py), with no person asked.
 
-A fork of mainnet is taken from the first public node of NODES that
-serves it, each tried in turn; when none does, NoNode names each one and
-why, and the row is red by that name. What the wallet asks through the
+A fork of mainnet is read through the public nodes of row_public.NODES,
+each request by any of them that answers it; when none does, NoNode names
+each one and why, and the row is red by that name. What the wallet asks through the
 relay the image dials (image.Relay) is heard here: the accounts whose
 balance or nonce it reads, and each raw transaction it sends. What a case
 did is then read back from the fork itself: the balances, the
@@ -17,18 +17,9 @@ import re
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import fork
 
-# Public mainnet nodes that serve the fork block and the logs of the pool
-# without a key, in the order they are tried.
-NODES = (
-    "https://eth.api.pocket.network",
-    "https://mainnet.rpc.buidlguidl.com",
-    "https://rpc.mevblocker.io",
-    "https://ethereum-rpc.polkachu.com",
-)
 NOX = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 BALANCE_OF = "70a08231"
@@ -36,6 +27,8 @@ POOL_PIN = Path(__file__).resolve().parents[2] / "userland/nonos_nox_config/src/
 # A node that is slow to hand over the first state of the fork is given
 # this long for it.
 FIRST_READ_S = 120
+# anvil reads its own accounts at the fork block before it answers.
+START_S = 180
 # The methods whose first parameter is the account the wallet holds.
 ACCOUNT_READS = ("eth_getBalance", "eth_getTransactionCount")
 ACCOUNT = re.compile(r"^0x[0-9a-fA-F]{40}$")
@@ -45,36 +38,30 @@ class NoNode(RuntimeError):
     """No public node served the fork."""
 
 
-def host(url):
-    return urlsplit(url).hostname or url
+def started(url, port):
+    return fork.anvil_up(url, port, wait_s=START_S)
 
 
-def fork_from(urls, port, start=fork.anvil_up, ask=fork.post):
-    """anvil on `port`, a fork read through the first of `urls` that
-    serves it: (node, url). A node counts only once the fork has read the
-    NOX contract and the first logs of the pool from it, as anvil answers
-    its chain id before it has read any state, and asks its node for the
-    logs of the blocks before the fork; NoNode names every node tried and why it was passed over."""
-    passed = []
-    for url in urls:
-        node, why = start(url, port)
-        if node is None:
-            passed.append(f"{host(url)}: {why}")
-            continue
+def fork_from(public, port, start=started, ask=fork.post, unfit=lambda port: None):
+    """anvil on `port`, a fork read through `public` (row_public.Public). It
+    counts only once it has read the NOX contract and the first logs of the
+    pool, as anvil answers its chain id before it has read any state and
+    asks for the logs of the blocks before the fork, and once `unfit` has
+    nothing to say of it; else NoNode says why, and what each node said."""
+    node, why = start(public.url, port)
+    if node is not None:
         try:
             code = ask(fork.local(port), "eth_getCode", NOX, "latest", timeout=FIRST_READ_S)
+            if not isinstance(code, str) or len(code) <= 2:
+                why = "it read no code for the NOX contract"
+            elif not logs_of_pool(port, ask):
+                why = "it read no logs of the pool"
+            elif not (why := unfit(port)):
+                return node
         except fork.Down as e:
             why = str(e)
-        else:
-            if not isinstance(code, str) or len(code) <= 2:
-                why = "the fork read no code for the NOX contract through it"
-            elif not logs_of_pool(port, ask):
-                why = "it serves no logs of the pool"
-            else:
-                return node, url
         fork.stop(node)
-        passed.append(f"{host(url)}: {why}")
-    raise NoNode("no public mainnet node served the fork: " + "; ".join(passed))
+    raise NoNode(f"no public mainnet node served the fork: {why} ({public.said()})")
 
 
 def logs_of_pool(port, ask=fork.post):

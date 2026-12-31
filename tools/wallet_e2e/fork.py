@@ -69,8 +69,10 @@ def post(url, method, *params, timeout=30):
 
 
 def port_free(port):
-    """Whether nothing listens on 127.0.0.1:port."""
+    """Whether nothing listens on 127.0.0.1:port. The connections of a node
+    stopped a moment ago still close there, which keeps no other from it."""
     with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             s.bind(("127.0.0.1", port))
         except OSError:
