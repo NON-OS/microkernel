@@ -38,6 +38,7 @@ same scene on the same image lines up with the last one."""
 import contextlib
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -119,9 +120,10 @@ KEEP_GB = 150
 TAKE_GB = {"1080p60": 60, "2160p60": 240}
 
 
-def free_gb(raster):
-    """The free space a take at `raster` needs before it starts, in GB."""
-    return KEEP_GB + TAKE_GB[raster]
+def free_gb(raster, minutes=15):
+    """The free space a take of `minutes` at `raster` needs before it
+    starts, in GB."""
+    return KEEP_GB + math.ceil(TAKE_GB[raster] * minutes / 15)
 
 
 def qemu_args(size, extra=()):

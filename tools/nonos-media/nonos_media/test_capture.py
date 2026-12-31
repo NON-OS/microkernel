@@ -108,6 +108,7 @@ class RoomTest(unittest.TestCase):
     def test_a_take_leaves_the_host_what_it_keeps_free(self):
         for raster, written in capture.TAKE_GB.items():
             self.assertEqual(capture.free_gb(raster) - written, capture.KEEP_GB)
+        self.assertEqual(capture.free_gb("1080p60", 1) - capture.KEEP_GB, capture.TAKE_GB["1080p60"] / 15)
         self.assertEqual(capture.TAKE_GB["2160p60"], 4 * capture.TAKE_GB["1080p60"])
 
     def test_every_raster_has_its_room(self):
