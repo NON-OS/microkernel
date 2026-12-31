@@ -84,6 +84,7 @@ wait:5
 type:USER_TIMEOUTS_LATE_MS=30 libc-test 3
 key:ret
 until:PASS nonos/user_rendezvous:600
-shot:user-rendezvous
+# No picture between the two: QEMU stands still while it writes one, about a
+# quarter of a second, and a timed wait of nonos/user_timeouts then ends late.
 then:PASS nonos/user_timeouts:600
 shot:user-timeouts
