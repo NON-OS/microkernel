@@ -26,6 +26,9 @@ class PaceTest(unittest.TestCase):
     def test_the_rough_cut_goes_at_the_pace_of_a_person(self):
         self.assertEqual(pace.problems(scene("showcase-cut")), [])
 
+    def test_the_new_year_goes_at_the_pace_of_a_person(self):
+        self.assertEqual(pace.problems(scene("new-year")), [])
+
     def test_pasted_text_fails(self):
         self.assertTrue(pace.problems(["type:ls /home", "key:ret"]))
 
