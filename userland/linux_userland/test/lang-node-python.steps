@@ -64,27 +64,29 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
+# Each program is waited for by the line of its own end, read since the key
+# that started it: a line typed while one still runs goes to that program.
 type:node --version
 key:ret
-until:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:1800
+then:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:1800
 type:linux --in nodejs sh -c "printf 'console.log(\042hello from node\042, 6*7)\n' > hi.js"
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:linux --in nodejs node hi.js > /home/lang-node.txt
 key:ret
-wait:30
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-node'+' ran:', open('/home/lang-node.txt').read().strip())"
 key:ret
 until:lang-node ran::180
 type:python3 --version
 key:ret
-until:[TERM-LANG] linux.nonos-image-python3: python3 ended with status 0:1800
+then:[TERM-LANG] linux.nonos-image-python3: python3 ended with status 0:1800
 type:linux --in python3 sh -c "printf 'print(\042hello from python\042, 6*7)\n' > hi.py"
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:linux --in python3 python3 hi.py > /home/lang-python.txt
 key:ret
-wait:30
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-python'+' ran:', open('/home/lang-python.txt').read().strip())"
 key:ret
 until:lang-python ran::180

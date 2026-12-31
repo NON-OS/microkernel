@@ -65,30 +65,32 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
+# Each program is waited for by the line of its own end, read since the key
+# that started it: a line typed while one still runs goes to that program.
 type:go version
 key:ret
-until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800
+then:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800
 type:linux --in go sh -c "mkdir -p hi && printf 'module hi\n\ngo 1.27\n' > hi/go.mod && printf 'package main\n\nimport \042fmt\042\n\nfunc main() { fmt.Println(\042hello from Go\042, 6*7) }\n' > hi/main.go"
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:go build -C hi -o hi .
 key:ret
-until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800
+then:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800
 type:linux --in go hi/hi > /home/lang-go.txt
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-go'+' built and ran:', open('/home/lang-go.txt').read().strip())"
 key:ret
 until:lang-go built and ran::180
 type:linux --in go sh -c "mkdir -p web && printf 'module web\n\ngo 1.27\n' > web/go.mod && printf 'package main\n\nimport (\n\t\042fmt\042\n\t\042net/http\042\n\t\042net/http/httptest\042\n)\n\nfunc main() {\n\th := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, \042served by net/http \042, r.URL.Path) })\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(\042GET\042, \042/lang\042, nil))\n\tfmt.Println(rec.Code, rec.Body.String())\n}\n' > web/main.go"
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:go build -C web -o web .
 key:ret
-until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:3600
+then:[TERM-LANG] linux.nonos-image-go: go ended with status 0:3600
 type:linux --in go web/web > /home/lang-goweb.txt
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-go'+' net/http built and ran:', open('/home/lang-goweb.txt').read().strip())"
 key:ret
 until:lang-go net/http built and ran::180

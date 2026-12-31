@@ -65,27 +65,29 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
+# Each program is waited for by the line of its own end, read since the key
+# that started it: a line typed while one still runs goes to that program.
 type:cc --version
 key:ret
-until:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:1800
+then:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:1800
 type:linux --in gcc sh -c "printf '\043include <stdio.h>\nint main(void){puts(\042hello from C\042);return 0;}\n' > hello.c && printf 'again: hello.c\n\tcc -o again hello.c\n' > Makefile"
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cc -o hello hello.c
 key:ret
-until:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:600
+then:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:600
 type:linux --in gcc ./hello > /home/lang-c.txt
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-c'+' built and ran:', open('/home/lang-c.txt').read().strip())"
 key:ret
 until:lang-c built and ran::180
 type:make again
 key:ret
-until:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600
+then:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600
 type:linux --in gcc ./again > /home/lang-make.txt
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-make'+' built and ran:', open('/home/lang-make.txt').read().strip())"
 key:ret
 until:lang-make built and ran::180

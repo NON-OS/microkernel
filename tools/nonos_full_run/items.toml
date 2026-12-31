@@ -26,12 +26,12 @@ own = ["full-run python 42"]
 stage = "terminal"
 name = "C: hello built and run"
 steps = ["type:cc --version", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:1800",
+         "then:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:1800",
          '''type:linux --in gcc sh -c "printf '\043include <stdio.h>\nint main(void){puts(\042hello from C\042);return 0;}\n' > hello.c"''',
-         "key:ret", "wait:20",
+         "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:cc -o hello hello.c", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:600",
-         "type:linux --in gcc ./hello > /home/full-run-c.txt", "key:ret", "wait:20",
+         "then:[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0:600",
+         "type:linux --in gcc ./hello > /home/full-run-c.txt", "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:cpython -c \"print('full-run'+' c', open('/home/full-run-c.txt').read().strip())\"",
          "key:ret", "until:full-run c hello from C:180", "shot:c-hello"]
 own = ["[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0", "full-run c hello from C"]
@@ -40,10 +40,10 @@ own = ["[TERM-LANG] linux.nonos-image-gcc: cc ended with status 0", "full-run c 
 stage = "terminal"
 name = "make and C"
 steps = ['''type:linux --in gcc sh -c "printf 'run: hello\n\t./hello > made.txt\n' > Makefile && rm -f hello"''',
-         "key:ret", "wait:20",
+         "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:make run", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600",
-         "type:linux --in gcc cat made.txt > /home/full-run-make.txt", "key:ret", "wait:20",
+         "then:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600",
+         "type:linux --in gcc cat made.txt > /home/full-run-make.txt", "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:cpython -c \"print('full-run'+' make', open('/home/full-run-make.txt').read().strip())\"",
          "key:ret", "until:full-run make hello from C:180", "shot:make"]
 own = ["[TERM-LANG] linux.nonos-image-gcc: make ended with status 0", "full-run make hello from C"]
@@ -52,11 +52,11 @@ own = ["[TERM-LANG] linux.nonos-image-gcc: make ended with status 0", "full-run 
 stage = "terminal"
 name = "cargo build of ripgrep 15, offline"
 steps = ["type:cargo --version", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:2400",
+         "then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:2400",
          "type:cargo build --offline --locked --manifest-path /usr/src/ripgrep-15.2.0/Cargo.toml --config /usr/src/ripgrep-15.2.0/.cargo/config.toml --target-dir rgt",
-         "key:ret", "until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:5400",
-         '''type:linux --in rust sh -c "printf 'one\nfull-run needle 7\n' > needle.txt"''', "key:ret", "wait:20",
-         "type:linux --in rust rgt/debug/rg -n needle needle.txt > /home/full-run-rg15.txt", "key:ret", "wait:20",
+         "key:ret", "then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:5400",
+         '''type:linux --in rust sh -c "printf 'one\nfull-run needle 7\n' > needle.txt"''', "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
+         "type:linux --in rust rgt/debug/rg -n needle needle.txt > /home/full-run-rg15.txt", "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:cpython -c \"print('full-run'+' rg15', open('/home/full-run-rg15.txt').read().strip())\"",
          "key:ret", "until:full-run rg15 2:full-run needle 7:180", "shot:cargo"]
 own = ["[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0", "full-run rg15 2:full-run needle 7"]
@@ -65,12 +65,12 @@ own = ["[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0", "full-ru
 stage = "terminal"
 name = "go build of a module"
 steps = ["type:go version", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800",
+         "then:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800",
          '''type:linux --in go sh -c "mkdir -p hi && printf 'module hi\n\ngo 1.27\n' > hi/go.mod && printf 'package main\n\nimport \042fmt\042\n\nfunc main() { fmt.Println(\042hello from Go\042) }\n' > hi/main.go"''',
-         "key:ret", "wait:20",
+         "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:go build -C hi -o hi .", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800",
-         "type:linux --in go hi/hi > /home/full-run-go.txt", "key:ret", "wait:20",
+         "then:[TERM-LANG] linux.nonos-image-go: go ended with status 0:1800",
+         "type:linux --in go hi/hi > /home/full-run-go.txt", "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:cpython -c \"print('full-run'+' go', open('/home/full-run-go.txt').read().strip())\"",
          "key:ret", "until:full-run go hello from Go:180", "shot:go"]
 own = ["[TERM-LANG] linux.nonos-image-go: go ended with status 0", "full-run go hello from Go"]
@@ -79,10 +79,10 @@ own = ["[TERM-LANG] linux.nonos-image-go: go ended with status 0", "full-run go 
 stage = "terminal"
 name = "node script"
 steps = ["type:node --version", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:1800",
+         "then:[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0:1800",
          '''type:linux --in nodejs sh -c "printf 'console.log(\042hello from node\042, 6*7)\n' > hi.js"''',
-         "key:ret", "wait:20",
-         "type:linux --in nodejs node hi.js > /home/full-run-node.txt", "key:ret", "wait:30",
+         "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
+         "type:linux --in nodejs node hi.js > /home/full-run-node.txt", "key:ret", "then:[TERM-JOB] the job in front ended with status 0:180",
          "type:cpython -c \"print('full-run'+' node', open('/home/full-run-node.txt').read().strip())\"",
          "key:ret", "until:full-run node hello from node 42:180", "shot:node"]
 own = ["[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0", "full-run node hello from node 42"]
@@ -91,7 +91,7 @@ own = ["[TERM-LANG] linux.nonos-image-nodejs: node ended with status 0", "full-r
 stage = "terminal"
 name = "npm --version"
 steps = ["type:npm --version", "key:ret",
-         "until:[TERM-LANG] linux.nonos-image-nodejs: npm ended with status 0:600", "shot:npm"]
+         "then:[TERM-LANG] linux.nonos-image-nodejs: npm ended with status 0:600", "shot:npm"]
 own = ["[TERM-LANG] linux.nonos-image-nodejs: npm ended with status 0"]
 
 [[item]]
