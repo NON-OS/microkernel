@@ -25,6 +25,7 @@ use super::super::hex::{as_str, hex32};
 use super::super::import_record::{record, suffixed};
 use super::reread::reread;
 use crate::fs::blockfs::{self, BlockFsMount, FileStream, MODE_FILE};
+use alloc::boxed::Box;
 
 type Key = [u8; 32];
 
@@ -32,7 +33,7 @@ pub(super) fn link(
     k: &Key,
     m: &mut BlockFsMount,
     name: &[u8],
-    stream: FileStream,
+    stream: Box<FileStream>,
     want: &[u8; 32],
 ) -> Result<(), VolumeError> {
     let bs = VolumeError::BlockFs;
@@ -52,7 +53,7 @@ fn seal(
     k: &Key,
     m: &mut BlockFsMount,
     lba: u64,
-    stream: FileStream,
+    mut stream: Box<FileStream>,
     want: &[u8; 32],
 ) -> Result<(), VolumeError> {
     let bytes = stream.size();

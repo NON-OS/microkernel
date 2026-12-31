@@ -45,5 +45,5 @@ pub fn write_file(
         store.put(lba, &block)?;
         tree.push(&mut store, lba).map_err(fault)?;
     }
-    close_file(key, mount, node_lba, node, tree, data.len() as u64)
+    close_file(key, mount, node_lba, node, &mut tree, data.len() as u64)
 }

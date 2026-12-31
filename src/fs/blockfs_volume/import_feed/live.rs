@@ -20,6 +20,7 @@
 //! its last saved mark on the volume is what outlives a reboot.
 //!
 
+use alloc::boxed::Box;
 use spin::Mutex;
 
 use super::hash::PinHash;
@@ -40,7 +41,9 @@ pub(super) struct Live {
     pub(super) name_len: usize,
     pub(super) want: [u8; 32],
     pub(super) bytes: u64,
-    pub(super) stream: FileStream,
+    /* On the heap: a live stream is moved whole as it is begun, put down
+     * and finished, each time under the deep calls of a seal. */
+    pub(super) stream: Box<FileStream>,
     pub(super) hash: PinHash,
     /* Where the last mark on the volume stands. */
     pub(super) marked: u64,
@@ -52,7 +55,7 @@ impl Live {
         name: &[u8],
         want: &[u8; 32],
         bytes: u64,
-        stream: FileStream,
+        stream: Box<FileStream>,
         hash: PinHash,
     ) -> Self {
         let mut n = [0u8; NAME_MAX];
