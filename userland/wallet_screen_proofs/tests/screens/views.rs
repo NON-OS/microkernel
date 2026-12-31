@@ -87,4 +87,6 @@ fn the_wallet_screens_match_their_goldens_at_each_scale() {
     crate::sides::check_all();
     crate::half::check_halves();
     crate::half::fee_notices_whole();
+    #[cfg(feature = "dev-chain")]
+    crate::row_walk::the_row_presses_what_it_means_to();
 }

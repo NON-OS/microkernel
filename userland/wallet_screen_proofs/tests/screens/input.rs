@@ -25,6 +25,12 @@ use wallet_screen_proofs::wallet::state::State;
 use crate::side_keys::presses;
 
 pub fn key(state: &mut State, code: u32) {
+    sent(state, code);
+    presses(state);
+}
+
+/// A key to the frame last drawn, none drawn after it.
+pub fn sent(state: &mut State, code: u32) {
     let e = InputEvent {
         kind: InputKind::KeyDown,
         flags: 0,
@@ -36,7 +42,6 @@ pub fn key(state: &mut State, code: u32) {
         timestamp_ns: 0,
     };
     on_event(state, e);
-    presses(state);
 }
 
 /// Press `press` with the pointer at the middle of where it was drawn.

@@ -88,7 +88,9 @@ def anvil_up(url, port, wait_s=60.0, anvil=None):
         return None, f"port {port} is taken"
     node = subprocess.Popen(
         [anvil, "--port", str(port), "--chain-id", "31337", "--hardfork", "osaka",
-         "--fork-url", url, "--fork-block-number", FORK_BLOCK],
+         "--fork-url", url, "--fork-block-number", FORK_BLOCK,
+         # A public node that asks for less is asked again, a second later at first.
+         "--retries", "10", "--fork-retry-backoff", "1000"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     until = time.monotonic() + wait_s
     while time.monotonic() < until:
