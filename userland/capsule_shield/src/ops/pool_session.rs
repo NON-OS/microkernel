@@ -22,7 +22,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 use shield_pool_wallet::Session;
-use shield_wire::Values;
+use shield_wire::{Values, POOL_BUSY as BUSY};
 
 static SESSION: Mutex<Option<Session>> = Mutex::new(None);
 /// The state, and what reached the account.
@@ -33,7 +33,8 @@ static LOCKED: AtomicBool = AtomicBool::new(false);
 #[cfg(test)]
 pub(crate) static GATE: Mutex<()> = Mutex::new(());
 
-const BUSY: &str = "the shield is busy";
+/// What a job a lock stopped answers.
+pub(super) const SHUT: &str = "The shield was locked.";
 
 /// Runs `work` on the open session; refused when none is open. A lock
 /// that came while `work` ran drops the session here, and the work with it.
@@ -44,9 +45,15 @@ pub(super) fn with<T>(work: impl FnOnce(&mut Session) -> Result<T, String>) -> R
     if LOCKED.swap(false, Ordering::SeqCst) {
         *slot = None;
         forget();
-        return Err(String::from("The shield was locked."));
+        return Err(String::from(SHUT));
     }
     done
+}
+
+/// Whether a lock waits for the job that holds the session, so that job
+/// asks nothing more.
+pub(super) fn locked() -> bool {
+    LOCKED.load(Ordering::SeqCst)
 }
 
 /// Opens `session` in place of the one held, unless a job holds it.

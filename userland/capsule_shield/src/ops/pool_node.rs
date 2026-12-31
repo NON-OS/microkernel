@@ -73,6 +73,9 @@ pub(super) fn refused(reply: &[u8]) -> bool {
 
 impl Chain for Node {
     fn ask(&mut self, body: &[u8]) -> Result<Vec<u8>, String> {
+        if super::pool_session::locked() {
+            return Err(String::from(super::pool_session::SHUT));
+        }
         let text =
             core::str::from_utf8(body).map_err(|_| String::from("the request is not text"))?;
         let tor = &self.tor;

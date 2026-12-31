@@ -22,6 +22,8 @@ pub const STATUS_OK: i32 = 0;
 pub const STATUS_STARTED: i32 = 1;
 /// The worker is busy with another job.
 pub const STATUS_BUSY: i32 = 2;
+/// Why the pool account is not opened while a job holds the one before it.
+pub const POOL_BUSY: &str = "the shield is busy";
 /// Refused, with `why` naming the reason in one sentence.
 pub const STATUS_REFUSED: i32 = 3;
 /// Not a request this service reads.

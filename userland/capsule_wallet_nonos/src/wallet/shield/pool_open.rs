@@ -22,7 +22,7 @@ use alloc::string::String;
 
 use shield_wire::{
     field, hex, OP_POOL_CLAIM, OP_POOL_DEPOSIT, OP_POOL_OPEN, OP_POOL_OWED, OP_POOL_RECEIVED,
-    OP_POOL_SPEND, OP_POOL_SYNC, STATUS_OK,
+    OP_POOL_SPEND, OP_POOL_SYNC, POOL_BUSY, STATUS_OK,
 };
 
 use super::client::call;
@@ -71,6 +71,8 @@ pub fn ensure(state: &mut State) {
     if !state.shield_ui.pool_open {
         match open(state) {
             Ok(()) => state.shield_ui.pool_open = true,
+            /* The read of the account before it ends first: asked again. */
+            Err(why) if why.ends_with(POOL_BUSY) => return super::open::restarted(state),
             Err(why) => return state.shield_ui.failure = Some(why),
         }
     }
