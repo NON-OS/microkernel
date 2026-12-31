@@ -18,3 +18,4 @@ mod bpe_tests;
 mod bytes_tests;
 mod chat_tests;
 mod pre_tests;
+mod texts_tests;

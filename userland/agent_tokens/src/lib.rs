@@ -27,6 +27,7 @@ pub mod bpe;
 pub mod bytes;
 pub mod chat;
 pub mod pre;
+pub mod texts;
 pub mod vocab;
 
 pub use chat::chat;
