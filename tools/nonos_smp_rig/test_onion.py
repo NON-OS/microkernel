@@ -138,7 +138,7 @@ class Key(unittest.TestCase):
         ctl = Ctl({"ADD_ONION": [f"250-ServiceID={SID}", "250 OK"]})
         self.assertEqual(onion.add_onion(ctl, 15223), SID)
         self.assertEqual(ctl.sent, ["SETEVENTS HS_DESC",
-                                    "ADD_ONION NEW:ED25519-V3 Flags=DiscardPK Port=5223,127.0.0.1:15223"])
+                                    "ADD_ONION NEW:ED25519-V3 Flags=DiscardPK,Detach Port=5223,127.0.0.1:15223"])
 
     def test_a_key_handed_back_is_refused(self):
         ctl = Ctl({"ADD_ONION": [f"250-ServiceID={SID}", "250-PrivateKey=ED25519-V3:abc", "250 OK"]})
