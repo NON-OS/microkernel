@@ -1,0 +1,13 @@
+[
+ {
+  "name": "tick-locks-the-realtime-queue",
+  "file": "src/process/scheduler/realtime.rs",
+  "old": "    QUEUED.load(Ordering::Acquire)\n",
+  "new": "    !get_rt_queue().lock().is_empty()\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/tick_origin_proofs && cargo test -q --offline -- reader_tests"
+  ]
+ }
+]

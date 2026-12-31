@@ -66,3 +66,15 @@ fn every_arch_reaches_the_lock_free_tick_with_its_origin() {
         ],
     );
 }
+
+/// The tick interrupts code of its own CPU that may hold the lock of the realtime
+/// queue, so what it asks of the queue is one load.
+#[test]
+fn the_tick_reads_the_realtime_queue_without_its_lock() {
+    let queue = code("process/scheduler/realtime.rs");
+    let asked = &queue[queue.find("pub fn has_realtime_tasks() -> bool {").expect("asked")..];
+    let body = &asked[..asked.find('}').expect("its end")];
+    assert!(body.contains("QUEUED.load(Ordering::Acquire)"));
+    assert!(!body.contains("lock()") && !body.contains("get_rt_queue"));
+    assert_eq!(queue.matches(".lock()").count(), queue.matches("QUEUED.store(").count());
+}

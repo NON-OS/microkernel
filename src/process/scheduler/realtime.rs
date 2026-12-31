@@ -20,21 +20,30 @@
 
 use super::runqueue::RunQueue;
 use super::task::{Priority, Task};
+use core::sync::atomic::{AtomicBool, Ordering};
 use spin::{Mutex, Once};
 
 static REALTIME_RUNQUEUE: Once<Mutex<RunQueue>> = Once::new();
+
+/// Whether a task is queued, written under the lock of the queue and read by the
+/// tick without it: a tick may interrupt the holder on its own CPU.
+static QUEUED: AtomicBool = AtomicBool::new(false);
 
 fn get_rt_queue() -> &'static Mutex<RunQueue> {
     REALTIME_RUNQUEUE.call_once(|| Mutex::new(RunQueue::new()))
 }
 
 pub fn init() {
-    get_rt_queue().lock().clear();
+    let mut rq = get_rt_queue().lock();
+    rq.clear();
+    QUEUED.store(false, Ordering::Release);
 }
 
 pub fn spawn_realtime(task: Task) {
     if task.priority == Priority::RealTime {
-        get_rt_queue().lock().push(task);
+        let mut rq = get_rt_queue().lock();
+        rq.push(task);
+        QUEUED.store(true, Ordering::Release);
     }
 }
 
@@ -46,8 +55,10 @@ pub fn run_realtime_tasks() {
             rq.push(task);
         }
     }
+    QUEUED.store(false, Ordering::Release);
 }
 
+/// Asked by every tick, so it takes no lock.
 pub fn has_realtime_tasks() -> bool {
-    !get_rt_queue().lock().is_empty()
+    QUEUED.load(Ordering::Acquire)
 }
