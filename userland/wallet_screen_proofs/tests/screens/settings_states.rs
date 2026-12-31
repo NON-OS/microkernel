@@ -19,12 +19,14 @@
 //! switch refused.
 
 use nonos_nox_config::Contract;
+use shield_wire::{OP_POOL_CLAIM, OP_POOL_DEPOSIT, OP_POOL_OWED, OP_POOL_SPEND, OP_POOL_SYNC};
 use wallet_screen_proofs::wallet::chain::NETWORKS;
 use wallet_screen_proofs::wallet::screen::hits::Press;
 use wallet_screen_proofs::wallet::screen::settings::click::click as settings_click;
 use wallet_screen_proofs::wallet::screen::settings::words::{here, listed};
+use wallet_screen_proofs::wallet::state::shield_ui::Waiting;
 use wallet_screen_proofs::wallet::state::side::Side;
-use wallet_screen_proofs::wallet::state::{State, VIEW_SETTINGS};
+use wallet_screen_proofs::wallet::state::{switch_to, State, VIEW_SETTINGS};
 
 use crate::side_keys::{column, presses};
 use crate::side_states::{opened, routed};
@@ -67,10 +69,35 @@ fn rows_come_with_their_contracts() {
     }
 }
 
+const BUSY: &str = "A payment or a shield job is under way on this network. \
+                    Let it finish, then change the network.";
+
+/// A job that pays holds the network it pays on. One that only reads the pool
+/// does not: the switch ends it, and what it read goes with it.
+fn a_read_of_the_pool_does_not_hold_the_network() {
+    let with = |op| {
+        let mut s = settings();
+        s.shield_ui.waiting = Some(Waiting { op, since_ms: 0 });
+        s
+    };
+    for op in [OP_POOL_DEPOSIT, OP_POOL_SPEND, OP_POOL_CLAIM] {
+        let mut s = with(op);
+        assert_eq!(switch_to(&mut s, 1), Err(BUSY), "op {op}");
+        assert!(s.shield_ui.waiting.is_some());
+    }
+    for op in [OP_POOL_SYNC, OP_POOL_OWED] {
+        let mut s = with(op);
+        assert_eq!(switch_to(&mut s, 1), Ok(true), "op {op}");
+        assert!(s.shield_ui.waiting.is_none_or(|w| w.op != op), "op {op}");
+        assert_eq!(switch_to(&mut s, 0), Ok(true));
+    }
+}
+
 /// The chips, then every row once an account is open; before that only
 /// the three that bring one here. A refusal is dismissed by pressing it.
 pub fn settings_presses() {
     rows_come_with_their_contracts();
+    a_read_of_the_pool_does_not_hold_the_network();
     let chips: Vec<Press> = (0..NETWORKS.len() as u8).map(Press::Network).collect();
     let rows: Vec<Press> = [0, 1, 2, 3, 7, 8].map(Press::Row).into();
     assert_eq!(presses(&settings()), [column(Side::Private), chips.clone(), rows.clone()].concat());

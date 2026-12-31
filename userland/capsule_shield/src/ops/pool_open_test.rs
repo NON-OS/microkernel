@@ -17,7 +17,7 @@
 use shield_wire::field;
 
 use super::super::pool_state::pool_state;
-use super::super::{lock, pool_address};
+use super::super::{lock, pool_address, pool_session};
 use super::pool_open;
 
 const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon \
@@ -60,5 +60,20 @@ fn an_account_opens_on_a_pool_answers_its_state_and_closes_at_lock() {
     assert_eq!(field(state.text(), "held"), None);
 
     lock().expect("locks");
+    assert_eq!(pool_state().expect("a state").text().trim_end(), "open=0");
+
+    // A lock while a job holds the account: the job is told, and once it
+    // ends the account is closed, whatever the job made of it.
+    pool_open(&["1", POOL, "100", WORDS]).expect("opens again");
+    let ran = pool_session::with(|_| {
+        assert!(!pool_session::locked());
+        lock().expect("locks");
+        assert!(pool_session::locked(), "the job asks a node nothing more");
+        let Err(why) = pool_open(&["1", POOL, "100", WORDS]) else { panic!("opened under a job") };
+        assert!(why.ends_with(shield_wire::POOL_BUSY), "the wallet asks again on it: {why}");
+        Ok(())
+    });
+    assert_eq!(ran, Err(String::from(pool_session::SHUT)));
+    assert!(!pool_session::locked());
     assert_eq!(pool_state().expect("a state").text().trim_end(), "open=0");
 }
