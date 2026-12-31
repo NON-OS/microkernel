@@ -57,6 +57,7 @@ fn the_home_step_says_its_home_folder() {
 fn a_step_that_said_why_already_is_not_said_twice() {
     assert_eq!(refused(PERL, b"[LINUX] unproven program\n"), None);
     assert_eq!(refused(PERL, b"[LINUX] listed arguments refused\n"), None);
+    assert_eq!(refused(PERL, b"[LINUX] not started in its image\n"), None);
 }
 
 #[test]

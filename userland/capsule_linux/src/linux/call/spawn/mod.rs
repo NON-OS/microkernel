@@ -25,7 +25,7 @@ mod exec_built_in;
 mod exec_clear;
 pub(crate) mod exec_jit;
 mod exec_load;
-mod exec_resolve;
+pub(crate) mod exec_resolve;
 mod exec_rewrite;
 pub(crate) mod exec_shebang;
 mod exec_threads;
