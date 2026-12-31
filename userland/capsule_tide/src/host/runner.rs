@@ -22,7 +22,6 @@ use crate::fitted::Asked;
 use crate::volume::Volume;
 use crate::workers::Hands;
 use alloc::boxed::Box;
-use alloc::vec;
 use tide_abi::{errno, ModelInfo, OpenModel, ALLOW_FITTED};
 use tide_engine::engine::{Held, Riding, Runner};
 use tide_engine::kernels::Kernels;
@@ -59,7 +58,7 @@ pub(super) fn runner(
 ) -> Result<(Box<dyn Runner>, u64, u32), i32> {
     let span = parts.len();
     if keep.holds(span) {
-        let mut file = vec![0u8; span as usize];
+        let mut file = super::weights::room_for(span)?;
         parts.read_into(0, &mut file).map_err(|_| errno::EIO)?;
         Ok((
             Box::new(Held { pool: Hands, kernels, file, cfg, refs, head: None }),

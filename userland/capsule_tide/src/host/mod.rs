@@ -22,5 +22,6 @@ mod open;
 mod runner;
 mod serve;
 mod state;
+mod weights;
 
 pub use state::{Opened, TideHost};
