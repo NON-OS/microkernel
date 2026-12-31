@@ -110,6 +110,20 @@ def whole(progress_text, mark=(0, 0, 0)):
     return True, f"{frames} frames, none dropped or duplicated"
 
 
+# What the build host keeps free whatever is filmed, in GB: its store starts
+# to collect below that.
+KEEP_GB = 150
+# The most a take writes, its lossless grab and its master side by side: a
+# megabyte a frame at 1080p60 for a quarter of an hour, four times the
+# pixels at 2160p60.
+TAKE_GB = {"1080p60": 60, "2160p60": 240}
+
+
+def free_gb(raster):
+    """The free space a take at `raster` needs before it starts, in GB."""
+    return KEEP_GB + TAKE_GB[raster]
+
+
 def qemu_args(size, extra=()):
     """The guest at the master raster, with an absolute pointer for abs:
     steps."""

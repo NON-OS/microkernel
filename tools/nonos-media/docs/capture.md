@@ -47,8 +47,8 @@ prompt or the name of the host or its user (`leaks.py`).
 ## Capturing a scene
 
 On the KVM build host, from a clean checkout at the film commit, with the
-image built by `make dev-image PROFILE=city`, and 250 GB free beside the
-takes (the command refuses with less):
+image built by `make dev-image PROFILE=city`, and 210 GB free beside the
+takes at 1080p60 or 390 GB at 2160p60 (the command refuses with less):
 
 ```sh
 image=target/dev/tree/target/release/city-dev/nonos.img

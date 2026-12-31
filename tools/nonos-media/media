@@ -50,16 +50,12 @@ def steps_of(scene, values=None):
     return steps
 
 
-# A take writes a lossless grab and its master side by side; the build
-# host films only with this much free beside them.
-FREE_GB = 250
-
-
 def do_capture(a):
     Path(a.out).mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(a.out).free // 10**9
-    if free < FREE_GB:
-        print(f"media: {free} GB free at the take folder; a capture needs {FREE_GB} GB")
+    need = capture.free_gb(a.raster)
+    if free < need:
+        print(f"media: {free} GB free at the take folder; a capture at {a.raster} needs {need} GB")
         return 2
     command = (f"tools/nonos-media/media capture --image {a.image} --scene {a.scene} --raster {a.raster} "
                f"--machine {a.machine}{' --companion' if a.companion else ''} --out {a.out}")

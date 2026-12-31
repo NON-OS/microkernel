@@ -104,6 +104,16 @@ class MarkTest(unittest.TestCase):
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg")
+class RoomTest(unittest.TestCase):
+    def test_a_take_leaves_the_host_what_it_keeps_free(self):
+        for raster, written in capture.TAKE_GB.items():
+            self.assertEqual(capture.free_gb(raster) - written, capture.KEEP_GB)
+        self.assertEqual(capture.TAKE_GB["2160p60"], 4 * capture.TAKE_GB["1080p60"])
+
+    def test_every_raster_has_its_room(self):
+        self.assertEqual(set(capture.TAKE_GB), set(capture.RASTERS))
+
+
 class MasterTest(unittest.TestCase):
     def test_master_starts_on_the_marked_frame(self):
         with tempfile.TemporaryDirectory() as tmp:

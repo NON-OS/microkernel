@@ -10,7 +10,7 @@ pipeline it uses.
 
 - KVM, QEMU (`qemu-system-x86_64`), Xvfb, ffmpeg with libx264 and libaom,
   Python 3 with numpy and Pillow, from a clean checkout at the film commit.
-- 250 GB free beside the takes: `media capture` refuses with less.
+- 210 GB free beside the takes at 1080p60, 390 GB at 2160p60: `media capture` refuses with less.
 - The Kali VM disk below, prepared once, kept read-only: each take runs it
   as a snapshot (`snapshot=on`), so every take starts from the same disk.
 
