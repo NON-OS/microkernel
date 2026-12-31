@@ -75,6 +75,12 @@ pub const WRITE: u8 = 5;
 pub const END: u8 = 6;
 /// Files is asked to keep, at the person's word, a file the asker saved.
 pub const ASK_KEEP: u8 = 7;
+/// Whether `frame` asks the person for something, which only the window in
+/// front may do: Files looks up who is in front for these ops alone.
+pub fn is_ask(frame: &[u8]) -> bool {
+    matches!(frame.get(4), Some(&(ASK_OPEN | ASK_SAVE | ASK_KEEP)))
+}
+
 /// The last op a frame may carry.
 pub const LAST_OP: u8 = ASK_KEEP;
 

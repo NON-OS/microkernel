@@ -1,0 +1,10 @@
+[
+ {
+  "name": "keep-is-no-ask",
+  "file": "userland/nonos_pick_wire/src/lib.rs",
+  "old": "ASK_OPEN | ASK_SAVE | ASK_KEEP)))",
+  "new": "ASK_OPEN | ASK_SAVE)))",
+  "crate": "userland/nonos_pick_wire",
+  "test": "keep"
+ }
+]

@@ -105,6 +105,18 @@ fn only_the_window_in_front_asks_and_only_the_asker_hears() {
 }
 
 #[test]
+fn every_op_the_desk_refuses_to_a_window_behind_is_an_ask() {
+    let mut s = saved();
+    let behind = Sender { group: EDITOR, in_front: false, name: "text_editor" };
+    for op in 1..=LAST_OP {
+        let refused = call(&mut Desk::new(), &mut s, behind, op, &[]).0 == E_UNSEEN;
+        assert_eq!(is_ask(&pick_frame(op, 0, &[]).unwrap()), refused, "op {op}");
+    }
+    assert!(is_ask(&pick_frame(ASK_KEEP, 0, &ask_keep_body(NOTES).unwrap()).unwrap()));
+    assert!(!is_ask(b"NPK"), "too short to say");
+}
+
+#[test]
 fn a_keep_names_one_whole_plain_path() {
     for good in [NOTES, "/a", "/home/nonos/trip/day 1.txt"] {
         assert_eq!(ask_keep_of(&ask_keep_body(good).unwrap()), Some(good), "{good:?}");

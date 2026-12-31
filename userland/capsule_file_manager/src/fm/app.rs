@@ -19,7 +19,7 @@ use nonos_app_skeleton::{
 };
 
 use nonos_libc::{ipc_reply, mk_pid_alive, mk_uptime_ms};
-use nonos_pick_wire::{is_pick, Sender, ASK_OPEN, ASK_SAVE};
+use nonos_pick_wire::{is_ask, is_pick, Sender};
 
 use super::clipboard_paste::{cancel_copy, tick_copy};
 use super::copy_job::PER_TICK;
@@ -154,8 +154,7 @@ impl App for FileManager {
         if !is_pick(frame) {
             return false;
         }
-        let asking = matches!(frame.get(4), Some(&ASK_OPEN | &ASK_SAVE));
-        let facts = super::pick_sender::facts(sender, asking);
+        let facts = super::pick_sender::facts(sender, is_ask(frame));
         let from = Sender { group: facts.group, in_front: facts.in_front, name: &facts.name };
         let mut store = VfsStore { owner_pid: self.state.owner_pid };
         let reply = super::pick::heard(&mut self.state, &from, frame, now_ms(), &mut store);
