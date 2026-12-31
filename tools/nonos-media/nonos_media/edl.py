@@ -250,8 +250,20 @@ def timeline(pieces):
     return out
 
 
+def seek(p, fps):
+    """The input arguments that open a take at its shot. Every frame of a
+    master is a key frame; half a frame early lands on the shot's first
+    frame whatever way the container rounded its time."""
+    return ["-ss", f"{(p.start - 0.5) / fps:.6f}"] if seeks(p) else []
+
+
+def seeks(p):
+    return p.kind == "take" and p.start > 0 and not p.beside
+
+
 def chain(p, i, size, fps, grade):
     w, h = size
+    first = 0 if seeks(p) else p.start
     # One rate and one time base on every chain, so xfade and concat take
     # a card (image frames) beside a take (Matroska) alike.
     even = f"fps={fps},settb=1/{fps},format=gbrp"
@@ -279,9 +291,9 @@ def chain(p, i, size, fps, grade):
         # Every Nth real frame, none blended: the time-lapse shows only
         # frames the machine drew.
         lapse = (f"select='not(mod(n\\,{p.speed}))',setpts=N/{fps}/TB,")
-        return (f"[{i}:v]trim=start_frame={p.start}:end_frame={p.start + p.frames * p.speed},setpts=PTS-STARTPTS,"
+        return (f"[{i}:v]trim=start_frame={first}:end_frame={first + p.frames * p.speed},setpts=PTS-STARTPTS,"
                 f"{lapse}{cut}{fit}{look},{even},trim=end_frame={p.frames}[v{i}]")
-    return (f"[{i}:v]trim=start_frame={p.start}:end_frame={p.start + p.frames},setpts=PTS-STARTPTS,"
+    return (f"[{i}:v]trim=start_frame={first}:end_frame={first + p.frames},setpts=PTS-STARTPTS,"
             f"{cut}{fit}{look},{even}[v{i}]")
 
 
@@ -336,7 +348,7 @@ def command(edl, pieces, out, base=None):
         elif p.kind == "still":
             inputs += ["-framerate", str(fps), "-i", str(p.src)]
         else:
-            inputs += ["-i", str(p.src)]
+            inputs += [*seek(p, fps), "-i", str(p.src)]
     sounds = []
     for a in edl.get("audio", []):
         f = base / a["file"]
