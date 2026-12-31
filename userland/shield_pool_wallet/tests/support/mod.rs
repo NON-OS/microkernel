@@ -42,6 +42,8 @@ pub struct Node {
     pub asked: Vec<String>,
     /// Refuse the request with this number, counted from 1.
     pub fail_at: Option<usize>,
+    /// The most blocks this node serves the logs of, as its error says.
+    pub widest: Option<u64>,
     /// Transfers and payments the pool holds and this node returns no log of.
     pub dropped: (u64, u64),
     /// What the pool stores for the token, and what the token says.
@@ -94,6 +96,15 @@ impl Chain for Node {
         self.asked.push(req["method"].as_str().unwrap().to_string());
         if self.fail_at == Some(self.asked.len()) {
             return Err(String::from("the circuit closed"));
+        }
+        let blocks = &req["params"][0];
+        let wide =
+            |most: u64| quantity(&blocks["toBlock"]) - quantity(&blocks["fromBlock"]) >= most;
+        if req["method"] == "eth_getLogs" && self.widest.is_some_and(wide) {
+            let error = json!({"code": -32005, "message": "block range too large"});
+            return Ok(
+                serde_json::to_vec(&json!({"jsonrpc": "2.0", "id": 1, "error": error})).unwrap()
+            );
         }
         let result = match req["method"].as_str().unwrap() {
             "eth_blockNumber" => json!(format!("0x{:x}", self.head)),

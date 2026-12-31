@@ -97,3 +97,23 @@ fn what_reached_a_wallet_is_listed_without_its_change_and_forgotten_with_the_vie
     let last = bob.received().0.last().map(row);
     assert_eq!(last, Some((ETH, 4, 30_000, false)));
 }
+
+#[test]
+fn a_node_that_serves_narrow_pages_is_read_in_them_and_reads_the_same() {
+    let (mut node, mut alice, _) = paid_pool();
+    node.widest = Some(1_000);
+    let read = alice.sync(&mut node, &|_, _| {}).unwrap();
+    assert_eq!((read.head, read.events), (12_000, 4));
+    assert_eq!(alice.held(), [held(ETH, 0, 12, 2), held(TOKEN, 0, 9, 1)]);
+}
+
+#[test]
+fn a_node_that_refuses_every_page_is_said_to_refuse() {
+    let (mut node, mut alice, _) = paid_pool();
+    node.widest = Some(10);
+    assert_eq!(alice.sync(&mut node, &|_, _| {}).unwrap_err(), Stop::Refused);
+    // One page of each width, then no more: a refusal is not asked past.
+    assert_eq!(node.asked.iter().filter(|m| *m == "eth_getLogs").count(), 2);
+    node.widest = None;
+    assert_eq!(alice.sync(&mut node, &|_, _| {}).unwrap().events, 4);
+}

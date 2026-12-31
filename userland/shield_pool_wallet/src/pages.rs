@@ -18,12 +18,16 @@
 //! the events the core reads.
 
 use nonos_eth_rpc::{
-    parse_call_word, parse_logs, parse_u64, request_block_number, request_eth_call_at, request_logs,
+    parse_call_word, parse_logs, parse_u64, request_block_number, request_eth_call_at,
+    request_logs, rpc_error,
 };
 use shield_pool_chain::{paid, settled, Event, Log, PAY_TOPIC, TRANSFER_TOPIC};
 use stark8::keccak::keccak256;
 
 use crate::{Chain, Stop};
+
+/// The blocks of a page once a node refused the widest (LOG_PAGE_BLOCKS).
+pub(crate) const PAGE_LEAST: u64 = 1_000;
 
 /// The newest block the node knows.
 pub(crate) fn head(chain: &mut dyn Chain) -> Result<u64, Stop> {
@@ -47,6 +51,11 @@ pub(crate) fn counts(chain: &mut dyn Chain, pool: &[u8; 20], at: u64) -> Result<
     Ok((count_of(chain, pool, "count()", at)?, count_of(chain, pool, "tail()", at)?))
 }
 
+/// Why `reply` holds no logs: an error the node gave, or something else.
+fn not_logs(reply: &[u8]) -> Stop {
+    rpc_error(reply).map_or(Stop::Reply, |_| Stop::Refused)
+}
+
 /// The logs of `pool` with the topic of `signature` in the blocks
 /// `from..=to`. A log of another address or topic is not what was asked.
 fn logs(
@@ -57,7 +66,7 @@ fn logs(
 ) -> Result<Vec<(u64, Log)>, Stop> {
     let topic = keccak256(signature.as_bytes());
     let reply = chain.ask(&request_logs(pool, &topic, from, to, 1)).map_err(Stop::Chain)?;
-    let read = parse_logs(&reply).ok_or(Stop::Reply)?;
+    let read = parse_logs(&reply).ok_or_else(|| not_logs(&reply))?;
     let mut out = Vec::with_capacity(read.len());
     for log in read {
         let within = (from..=to).contains(&log.block);
