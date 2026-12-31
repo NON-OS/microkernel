@@ -131,7 +131,7 @@ sys.exit(1)
 
 ANVIL = r'''#!/usr/bin/env python3
 # anvil on --port: chain 31337, code at every address, every holder rich,
-# every transaction run, and nothing else.
+# every transaction run, no logs, and nothing else.
 # Each answer ends its connection at once, so no closed one holds the port
 # from the next run of the test.
 import json, os, socket, struct, sys
@@ -140,7 +140,8 @@ a = sys.argv[1:]
 with open(os.path.join(os.environ["FAKE_LOG"], "anvil.jsonl"), "a") as f:
     f.write(json.dumps(a) + "\n")
 said = {"eth_chainId": "0x7a69", "eth_getCode": "0x6000", "eth_blockNumber": "0x1",
-        "eth_call": hex(10**30), "eth_getTransactionReceipt": {"status": "0x1"}}
+        "eth_call": hex(10**30), "eth_getTransactionReceipt": {"status": "0x1"},
+        "eth_getLogs": []}
 class Node(BaseHTTPRequestHandler):
     def do_POST(self):
         ask = json.loads(self.rfile.read(int(self.headers["Content-Length"])))

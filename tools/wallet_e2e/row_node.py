@@ -15,17 +15,19 @@ address. Every call goes through fork.post, so only 127.0.0.1 is asked."""
 import json
 import re
 import threading
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import fork
 
-# Public mainnet nodes that serve the fork block without a key, in the
-# order they are tried.
+# Public mainnet nodes that serve the fork block and the logs of the pool
+# without a key, in the order they are tried.
 NODES = (
-    "https://eth-mainnet.public.blastapi.io",
+    "https://ethereum-rpc.polkachu.com",
+    "https://eth.api.pocket.network",
+    "https://mainnet.rpc.buidlguidl.com",
     "https://rpc.mevblocker.io",
-    "https://eth-pokt.nodies.app",
 )
 NOX = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
@@ -50,8 +52,9 @@ def host(url):
 def fork_from(urls, port, start=fork.anvil_up, ask=fork.post):
     """anvil on `port`, a fork read through the first of `urls` that
     serves it: (node, url). A node counts only once the fork has read the
-    NOX contract from it, as anvil answers its chain id before it has read
-    any state; NoNode names every node tried and why it was passed over."""
+    NOX contract and the first logs of the pool from it, as anvil answers
+    its chain id before it has read any state, and asks its node for the
+    logs of the blocks before the fork; NoNode names every node tried and why it was passed over."""
     passed = []
     for url in urls:
         node, why = start(url, port)
@@ -63,12 +66,38 @@ def fork_from(urls, port, start=fork.anvil_up, ask=fork.post):
         except fork.Down as e:
             why = str(e)
         else:
-            if isinstance(code, str) and len(code) > 2:
+            if not isinstance(code, str) or len(code) <= 2:
+                why = "the fork read no code for the NOX contract through it"
+            elif not logs_of_pool(port, ask):
+                why = "it serves no logs of the pool"
+            else:
                 return node, url
-            why = "the fork read no code for the NOX contract through it"
         fork.stop(node)
         passed.append(f"{host(url)}: {why}")
     raise NoNode("no public mainnet node served the fork: " + "; ".join(passed))
+
+
+def logs_of_pool(port, ask=fork.post):
+    """Whether the fork gives the logs of the pool from its first block, as
+    the wallet asks for them."""
+    address, first = pool_pin()
+    span = {"address": address, "fromBlock": hex(first), "toBlock": fork.FORK_BLOCK_HEX}
+    try:
+        return isinstance(ask(fork.local(port), "eth_getLogs", span, timeout=FIRST_READ_S), list)
+    except fork.Down:
+        return False
+
+
+def mined(port, sent, wait_s=FIRST_READ_S, rest=time.sleep):
+    """The receipt of `sent` once the fork has mined it, or {} when it has
+    not in `wait_s`: a transaction that reads state for the first time waits
+    on the node behind the fork."""
+    for _ in range(wait_s):
+        receipt = rpc(port, "eth_getTransactionReceipt", sent)
+        if receipt:
+            return receipt
+        rest(1)
+    return {}
 
 
 class Heard:

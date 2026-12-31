@@ -27,6 +27,7 @@ CHAIN = "0x7a69"  # 31337
 # deployment transaction (MAINNET_SHIELD_POOL, nonos_nox_config
 # deploy/mainnet.rs), and the block tools/nonos_qemu/pool_run.sh forks at.
 FORK_BLOCK = "26627896"
+FORK_BLOCK_HEX = hex(int(FORK_BLOCK))
 
 
 class NotLocal(ValueError):
